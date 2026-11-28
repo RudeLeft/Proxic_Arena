@@ -309,7 +309,21 @@ Causes, most likely first:
 3. The worker ran out of memory. One JVM per deck, ~611 MB each
    (Phase 0A).
 
-Server log: `forge worker probe:` at startup.
+Server log: `forge worker probe:` at startup. Since spec 0126 a check
+that got no answer is asked once more by itself before the player sees
+"could not be checked", and the log says why it was silent:
+
+```text
+card checker gave no answer: request=BUILD_DECK step=reply after=6120ms checker exited with code 1; stderr tail: ...
+deck check gave no answer: deck=<id>; asking once more
+deck check retry: deck=<id> answered            (or: no answer again)
+```
+
+`step` is the step that got nothing (`WORKER_READY`, `reply` or
+`unreadable reply`); "still running after 120s (timed out)" in place of
+"exited with code N" means the checker never answered; the stderr tail
+is the checker's last few KB of output (an out-of-memory error shows
+here). Code 137 is a kill (often the out-of-memory killer).
 
 ---
 
