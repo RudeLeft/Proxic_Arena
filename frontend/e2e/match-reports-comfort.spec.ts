@@ -421,7 +421,12 @@ test("a report replays by R and by its medallion, the table unchanged after; Bra
               .evaluateAll((els) => els.map((e) => e.getAttribute("aria-label")));
             const numbers = await page.locator(".gs-known-n").allTextContents();
             await page.mouse.move(0, 0);
-            await page.waitForTimeout(300);
+            // Waited for, not read once after 300 ms (P11 test sweep, habit 3):
+            // the cards' slide back can take longer on a slow runner. The count
+            // is still checked after the game.
+            await expect(page.locator(".gs-known"))
+              .toHaveCount(0, { timeout: 5_000 })
+              .catch(() => undefined);
             const gone = await page.locator(".gs-known").count();
             // The guest's page: nothing, at rest or pointing at the host's Library.
             const guestRest = await knownInDom(guest);
@@ -469,6 +474,12 @@ test("a report replays by R and by its medallion, the table unchanged after; Bra
             await expect(sw).toBeVisible({ timeout: 5_000 });
             await realClick(page, sw);
             await expect(sw).toHaveAttribute("aria-checked", "true");
+            // The bigger size waited for (habit 3): the switch can be checked a
+            // render before the life total's new size is drawn.
+            await expect
+              .poll(size, { timeout: 5_000 })
+              .not.toBe(off)
+              .catch(() => undefined);
             const on = await size();
             await page.keyboard.press("Escape");
             await page.waitForTimeout(400);

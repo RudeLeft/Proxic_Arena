@@ -130,6 +130,14 @@ test("the card being cast stays at its stack spot, hides from the opponent, then
             expect(Math.abs(centre.dx), "at its stack spot across, for a target").toBeLessThan(2);
             expect(Math.abs(centre.dy), "at its stack spot down, for a target").toBeLessThan(2);
             // F-0044-B: the opponent sees its back and who, never its name.
+            // Polled (P11 test sweep, habit 3): the other page draws the spell
+            // later than the caster's own settled (settle()'s note).
+            await expect
+              .poll(async () => (await castCard(other))?.back ?? false, {
+                timeout: 15_000,
+                message: "the opponent sees the cast card's back",
+              })
+              .toBe(true);
             const seen = await castCard(other);
             expect(seen?.back).toBe(true);
             expect(seen?.label).toMatch(/is casting a spell/);

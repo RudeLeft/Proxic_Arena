@@ -221,6 +221,18 @@ test("refresh, disconnect, a second tab and a closed browser change nothing", as
               entry.frame.decisionId === decisionId,
           ),
       );
+    // The answers and their replies waited for, not read once after the 3 s
+    // (P11 test sweep, habit 3): on a slow runner the worker's accept and
+    // refusal can come later. The exact counts are still checked below.
+    await expect
+      .poll(
+        () =>
+          about("out", "DECISION_RESPONSE").length >= 2 &&
+          about("in", "DECISION_ACCEPTED").length + about("in", "DECISION_REFUSED").length >= 2,
+        { timeout: 20_000 },
+      )
+      .toBe(true)
+      .catch(() => undefined);
     const sent = about("out", "DECISION_RESPONSE").length;
     const accepted = about("in", "DECISION_ACCEPTED").length;
     // Both answers really went out. Without this the test passes

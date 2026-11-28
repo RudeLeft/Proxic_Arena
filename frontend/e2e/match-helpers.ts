@@ -1360,6 +1360,34 @@ export async function shootWithPointer(page: Page, file: string, points: [number
 }
 
 /**
+ * The table's cards have stopped moving (P11 test sweep, habit 3): no
+ * animation that ends (a glide, a tap, a tidy-up) still running on anything
+ * under `.bf-cards`; endless ones (a breath, a sway) do not count. Waited for
+ * instead of a glide's length, which a slow runner overruns. True when they
+ * stopped, false when time ran out (the caller's check then says what is
+ * wrong; nothing throws here).
+ */
+export const cardsAtRest = (page: Page, timeout = 10_000) =>
+  page
+    .waitForFunction(
+      () =>
+        !document.getAnimations().some((a) => {
+          const target = (a.effect as KeyframeEffect | null)?.target;
+          return (
+            a.playState === "running" &&
+            a.effect?.getComputedTiming().iterations !== Infinity &&
+            !!target?.closest(".bf-cards")
+          );
+        }),
+      undefined,
+      { timeout, polling: 50 },
+    )
+    .then(
+      () => true,
+      () => false,
+    );
+
+/**
  * The card being cast is drawn and has stopped moving: none of its own
  * animations (its rise, fade-in or step aside) still running -- the sway is
  * on a child and does not move its box. Poll it instead of waiting the

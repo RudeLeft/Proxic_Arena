@@ -87,12 +87,15 @@ test("an unknown user gets the same message as a wrong password", async ({ page 
   await page.getByLabel("Username").fill("definitely-not-a-user");
   await page.getByLabel("Password", { exact: true }).fill("whatever");
   await page.getByRole("button", { name: "Sign in" }).click();
+  // Its words waited for, not only the alert (P11 test sweep, habit 3).
+  await expect(page.getByRole("alert")).not.toBeEmpty();
   const unknown = await page.getByRole("alert").textContent();
 
   await page.goto("/login");
   await page.getByLabel("Username").fill(username);
   await page.getByLabel("Password", { exact: true }).fill("definitely not the password");
   await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(page.getByRole("alert")).not.toBeEmpty();
   const wrong = await page.getByRole("alert").textContent();
 
   expect(unknown).toBe(wrong);

@@ -452,7 +452,8 @@ test.describe("Phase 10's moments, timed (spec 0090)", () => {
       });
       document.dispatchEvent(new Event("visibilitychange"));
     });
-    expect((await phases()).every((p) => p.state === "paused")).toBe(true);
+    // Polled (P11 test sweep, habit 3): the page's pause can land after the event's dispatch returns.
+    await expect.poll(async () => (await phases()).every((p) => p.state === "paused")).toBe(true);
     await page.evaluate(() => {
       Object.defineProperty(document, "hidden", { configurable: true, get: () => false });
       Object.defineProperty(document, "visibilityState", {
@@ -461,6 +462,7 @@ test.describe("Phase 10's moments, timed (spec 0090)", () => {
       });
       document.dispatchEvent(new Event("visibilitychange"));
     });
+    await expect.poll(async () => (await phases()).every((p) => p.state === "running")).toBe(true);
     const back = await phases();
     expect(back.every((p) => p.state === "running")).toBe(true);
     expect(Math.max(...back.map((p) => p.at)) - Math.min(...back.map((p) => p.at))).toBeLessThan(

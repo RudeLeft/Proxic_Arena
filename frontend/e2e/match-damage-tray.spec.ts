@@ -67,10 +67,13 @@ test("two blockers: the damage is one tray, filled in, one click", async ({ brow
         const tray = panel.locator('.gs-win.gs-tray[data-kind="assignCombatDamage"]');
         if ((await tray.count()) > 0) {
           const blockers = tray.locator(".gs-win-damage-one[data-object-id^='card:']");
-          expect(
-            await blockers.count(),
-            "two or more blockers, as pictures",
-          ).toBeGreaterThanOrEqual(2);
+          // Polled (P11 test sweep, habit 3): the tray can draw before its pictures.
+          await expect
+            .poll(() => blockers.count(), {
+              timeout: 5_000,
+              message: "two or more blockers, as pictures",
+            })
+            .toBeGreaterThanOrEqual(2);
           await expect(tray.locator(".gs-win-left")).toHaveText("Damage left: 0");
           await expect(tray.locator(".gs-win-tile-caption").first()).toContainText("needs");
           if (trays === 0) await page.screenshot({ path: "test-results/seen/damage-tray.png" });

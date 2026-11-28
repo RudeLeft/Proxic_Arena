@@ -92,6 +92,18 @@ test("a sacrifice is answered by clicking your own creature, and cannot be cance
         if (await discardIfAsked(page)) continue;
 
         if ((await page.locator(SACRIFICE).count()) > 0) {
+          // The window has only just opened: its words and its lit creatures
+          // waited for (P11 test sweep, habit 3); each is still checked below.
+          await expect
+            .poll(async () => (await question(page)).prompt, { timeout: 5_000 })
+            .toContain("Innocent Blood")
+            .catch(() => undefined);
+          await expect
+            .poll(() => panel.locator('.bf-cards button[data-choosable="true"]').count(), {
+              timeout: 5_000,
+            })
+            .toBeGreaterThan(0)
+            .catch(() => undefined);
           const { heading, prompt } = await question(page);
           expect(heading).toContain("Choose what to sacrifice");
           // What is asking is named: on the other player's spell, the

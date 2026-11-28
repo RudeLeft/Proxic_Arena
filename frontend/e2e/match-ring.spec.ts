@@ -173,14 +173,24 @@ test("the Ring-bearer, the Ring and the dungeon room show on the board", async (
 
     const why = (await ended()) ? ` (the game ended: ${await ended()})` : "";
     expect(await seen(/the Ring has tempted/), `the Ring never tempted anyone${why}`).toBe(true);
-    expect(
-      await seen(/Command zone: .*The Ring/),
-      `the Ring is not in the command zone${why}`,
-    ).toBe(true);
+    // Polled, not read once (P11 test sweep, habit 3): the command zone and
+    // the bearers are each page's own drawing of the last board, and the two
+    // pages draw it at different moments.
+    await expect
+      .poll(() => seen(/Command zone: .*The Ring/), {
+        timeout: 15_000,
+        message: `the Ring is not in the command zone${why}`,
+      })
+      .toBe(true);
     expect(await seen(/Undercity \(room: /), `no dungeon room was shown${why}`).toBe(true);
     // Public: both players see the same Ring-bearers.
-    expect(await bearers(host).count()).toBeGreaterThan(0);
-    expect(await bearers(guest).count()).toBe(await bearers(host).count());
+    await expect.poll(() => bearers(host).count(), { timeout: 15_000 }).toBeGreaterThan(0);
+    await expect
+      .poll(async () => (await bearers(guest).count()) === (await bearers(host).count()), {
+        timeout: 15_000,
+        message: "both players see the same Ring-bearers",
+      })
+      .toBe(true);
     await host.screenshot({ path: "test-results/seen/ring-host.png", fullPage: true });
     await guest.screenshot({ path: "test-results/seen/ring-guest.png", fullPage: true });
   } finally {

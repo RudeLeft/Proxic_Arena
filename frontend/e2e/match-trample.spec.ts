@@ -154,8 +154,16 @@ test("trample: Change split keeps it all on the blocker and the defender is told
             .getAttribute("data-step", SOON)
             .catch(() => null)) ?? ""
         ).trim();
+        // The guest's own page past combat too (P11 test sweep, habit 3): its
+        // life is read there, and it can draw the damage board after the host.
+        const guestStep = (
+          (await guest
+            .locator(".gs-steps")
+            .getAttribute("data-step", SOON)
+            .catch(() => null)) ?? ""
+        ).trim();
         // Past combat: Main 2 (or the next turn, when the rest was passed for it).
-        if (step !== "" && !/combat/i.test(step)) {
+        if (step !== "" && !/combat/i.test(step) && guestStep !== "" && !/combat/i.test(guestStep)) {
           now.lifeAfter = await lifeOf(guest, "viewer");
           if (now.split) {
             // The defender's window, a state to wait for.

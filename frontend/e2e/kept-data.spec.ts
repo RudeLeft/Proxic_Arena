@@ -175,8 +175,10 @@ test("Admin asks nothing while its browser tab is hidden, and reads again on com
       (window as unknown as { __hidden: boolean }).__hidden = false;
       document.dispatchEvent(new Event("visibilitychange"));
     });
-    await expect.poll(() => asked).toEqual(expect.arrayContaining(["/api/admin/accounts"]));
-    expect(asked.some((path) => path === "/api/admin/overview")).toBe(true);
+    // Both waited for (P11 test sweep, habit 3): the overview can be asked after the accounts.
+    await expect
+      .poll(() => asked)
+      .toEqual(expect.arrayContaining(["/api/admin/accounts", "/api/admin/overview"]));
   } finally {
     await context.close();
   }

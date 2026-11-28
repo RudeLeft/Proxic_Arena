@@ -93,7 +93,32 @@ test("flyers hover, tapped ones rest; a creature that just came in shows its z's
           (await page.locator(".gs-turn-value").first().allTextContents())[0] ?? ""
         ).trim();
 
-        for (const c of await creatures(page)) {
+        // A card read on the pass it first shows can still be landing (P11
+        // test sweep, habit 3): its look is polled by id, a few seconds,
+        // before it is checked. Gone or tapped meanwhile counts as settled.
+        const again = async (id: string) => (await creatures(page)).find((n) => n.id === id);
+        for (const first of await creatures(page)) {
+          let c = first;
+          if (c.name === "Birds of Paradise" && !c.tapped) {
+            await expect
+              .poll(
+                async () => {
+                  const n = await again(c.id);
+                  return !n || n.tapped || (n.fly && n.moving && n.shadow);
+                },
+                { timeout: 5_000 },
+              )
+              .toBe(true)
+              .catch(() => undefined);
+            c = (await again(c.id)) ?? c;
+          }
+          if (c.zz > 0 && c.zz !== 3) {
+            await expect
+              .poll(async () => [0, 3].includes((await again(c.id))?.zz ?? 0), { timeout: 5_000 })
+              .toBe(true)
+              .catch(() => undefined);
+            c = (await again(c.id)) ?? c;
+          }
           if (c.name === "Birds of Paradise" && !c.tapped) {
             expect(
               c.fly && c.moving && c.shadow,
@@ -124,6 +149,13 @@ test("flyers hover, tapped ones rest; a creature that just came in shows its z's
         // Two turns later (its controller's next), the z's are gone.
         for (const [id, at] of sickOn) {
           if (at.page !== page || !turn || !at.turn || Number(turn) < Number(at.turn) + 2) continue;
+          // The z's fading out, waited for (habit 3).
+          await expect
+            .poll(async () => (await creatures(page)).find((c) => c.id === id)?.zz ?? 0, {
+              timeout: 5_000,
+            })
+            .toBe(0)
+            .catch(() => undefined);
           const now = (await creatures(page)).find((c) => c.id === id);
           if (now) {
             expect(now.zz, `${now.name} still sick on its controller's next turn`).toBe(0);

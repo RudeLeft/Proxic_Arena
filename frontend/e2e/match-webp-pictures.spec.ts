@@ -133,7 +133,7 @@ const stackPictures = (page: Page) =>
   );
 
 /** Each of [pictures] drew, and its answer was a WebP under the cache rule. */
-function expectWebp(
+async function expectWebp(
   where: string,
   pictures: Drawn[] | { src: string; natural: number }[],
   answers: Map<string, { type: string; cache: string; status: number }>,
@@ -141,6 +141,12 @@ function expectWebp(
   expect(pictures.length, `${where}: pictures shown`).toBeGreaterThan(0);
   for (const picture of pictures) {
     expect(picture.natural, `${where}: ${picture.src} drew`).toBeGreaterThan(0);
+    // Polled (P11 test sweep, habit 3): the page can draw a picture before the
+    // test's own "response" handler has recorded its answer.
+    await expect
+      .poll(() => answers.has(picture.src), { timeout: 5_000 })
+      .toBe(true)
+      .catch(() => undefined);
     const answer = answers.get(picture.src);
     expect(answer, `${where}: ${picture.src} was fetched`).toBeDefined();
     expect(answer!.type, `${where}: ${picture.src}`).toBe("image/webp");
@@ -190,7 +196,7 @@ test("card pictures come as WebP and draw: the Deck Depot's close-up, the hand, 
     const zoom = host.getByRole("dialog");
     await expect(zoom.locator("img")).toHaveAttribute("src", /\?size=full$/, { timeout: 30_000 });
     const depot = await drawn(host, ".pa-zoom img");
-    expectWebp("Deck Depot close-up", depot, hostAnswers);
+    await expectWebp("Deck Depot close-up", depot, hostAnswers);
     await host.screenshot({ path: shot("depot-close-up") });
     await host.keyboard.press("Escape");
 
@@ -216,7 +222,7 @@ test("card pictures come as WebP and draw: the Deck Depot's close-up, the hand, 
           { timeout: 30_000 },
         )
         .toBe(true);
-      expectWebp(
+      await expectWebp(
         `${who}'s hand`,
         await drawn(page, '.bf-cards [data-zone="viewer:hand"] img'),
         answers,
@@ -306,15 +312,15 @@ test("card pictures come as WebP and draw: the Deck Depot's close-up, the hand, 
 
     // The stack: the Elves' picture as it was cast and while it waited there.
     const casterStack = await stackPictures(caster!);
-    expectWebp("the caster's stack", casterStack, casterAnswers);
-    expectWebp("the other player's stack", await stackPictures(other), otherAnswers);
+    await expectWebp("the caster's stack", casterStack, casterAnswers);
+    await expectWebp("the other player's stack", await stackPictures(other), otherAnswers);
 
     // The art window: the crop, for both players.
     const crop = await drawn(caster!, `.bf-cards button[data-controller="viewer"] ${ART}`);
-    expectWebp("the caster's art window", crop, casterAnswers);
+    await expectWebp("the caster's art window", crop, casterAnswers);
     const theirs = other.locator(`.bf-cards button[data-controller="opponent"] ${ART}`);
     await expect(theirs.first()).toBeVisible({ timeout: 30_000 });
-    expectWebp(
+    await expectWebp(
       "the other player's art window",
       await drawn(other, `.bf-cards button[data-controller="opponent"] ${ART}`),
       otherAnswers,
@@ -329,7 +335,7 @@ test("card pictures come as WebP and draw: the Deck Depot's close-up, the hand, 
     const scan = caster!.locator("img.bf-read-scan");
     await expect(scan).toHaveAttribute("src", /\?size=full$/, { timeout: 30_000 });
     const closeUp = await drawn(caster!, "img.bf-read-scan");
-    expectWebp("a close-up", closeUp, casterAnswers);
+    await expectWebp("a close-up", closeUp, casterAnswers);
     await caster!.waitForTimeout(600); // its fade-in, for the eye
     await caster!.screenshot({ path: shot("close-up") });
 
@@ -344,7 +350,7 @@ test("card pictures come as WebP and draw: the Deck Depot's close-up, the hand, 
       await img.decode().catch(() => undefined);
       return { src, natural: img.naturalWidth, complete: img.complete };
     }, old);
-    expectWebp("an old per-match address", [oldDrawn], casterAnswers);
+    await expectWebp("an old per-match address", [oldDrawn], casterAnswers);
   } finally {
     await clearEverything(host).catch(() => undefined);
     await host.context().close();

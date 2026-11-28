@@ -231,12 +231,15 @@ test("the status tray's list says what things do, beside the tray; Space and Pee
     );
     await expect(myTray.locator(".gs-chip-more")).toBeVisible();
     // Never a lone "+N": something shows beside it in each tray.
+    // Polled (P11 test sweep, habit 3): only my tray was waited for above.
     for (const tray of [myTray, theirTray]) {
-      expect(
-        await tray
-          .locator(".gs-chip:not(.gs-chip-more), .gs-mana, .gs-count, .gs-map, .gs-emblem")
-          .count(),
-      ).toBeGreaterThan(0);
+      await expect
+        .poll(() =>
+          tray
+            .locator(".gs-chip:not(.gs-chip-more), .gs-mana, .gs-count, .gs-map, .gs-emblem")
+            .count(),
+        )
+        .toBeGreaterThan(0);
     }
 
     // Opened, beside the tray: left of the column, clear of the steps,

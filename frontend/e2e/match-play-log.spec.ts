@@ -115,6 +115,30 @@ async function readLog(log: Locator) {
 }
 
 const rect = async (l: Locator) => (await l.boundingBox())!;
+/**
+ * Where a window is once it has stopped moving (P11 test sweep, habit 3): it
+ * slides clear on release and is placed again after a reload, so a box read
+ * at once can be mid-slide. Two reads 100 ms apart that agree.
+ */
+async function restingRect(l: Locator) {
+  let last = await rect(l);
+  await expect
+    .poll(
+      async () => {
+        await l.page().waitForTimeout(100);
+        const now = await rect(l);
+        const still =
+          Math.abs(now.x - last.x) < 0.5 &&
+          Math.abs(now.y - last.y) < 0.5 &&
+          Math.abs(now.width - last.width) < 0.5;
+        last = now;
+        return still;
+      },
+      { timeout: 10_000, message: "the window came to rest" },
+    )
+    .toBe(true);
+  return last;
+}
 const overlap = (
   a: { x: number; y: number; width: number; height: number },
   b: { x: number; y: number; width: number; height: number },
@@ -172,6 +196,7 @@ test("each player's play log, the floating window and the window of its own", as
       names[page === host ? "host" : "guest"] = plates.join("|");
     }
     const logs: Record<string, { text: string; cards: string[] }[]> = {};
+    const me = { host: await playerName(host), guest: await playerName(guest) };
     for (const [who, page] of [
       ["host", host],
       ["guest", guest],
@@ -179,10 +204,26 @@ test("each player's play log, the floating window and the window of its own", as
       const log = await openLog(page);
       await expect(log.locator(".gs-log-ent").first()).toBeVisible({ timeout: 30_000 });
       await expect(chatOf(page).getByRole("tab", { name: /^Chat/ })).toBeVisible();
+      // The log read once it holds what is checked below (P11 test sweep,
+      // habit 3): its later lines can draw after the first one shows.
+      const names = [me.host, me.guest];
+      await expect
+        .poll(
+          async () => {
+            const lines = await readLog(log);
+            return names.every(
+              (name) =>
+                lines.some((l) => l.text.startsWith(`${name} drew `)) &&
+                lines.some((l) => l.text.startsWith(`${name} played `)),
+            );
+          },
+          { timeout: 15_000 },
+        )
+        .toBe(true)
+        .catch(() => undefined);
       logs[who] = await readLog(log);
       await page.screenshot({ path: join(shots, `log-${who}.png`) });
     }
-    const me = { host: await playerName(host), guest: await playerName(guest) };
     for (const [who, other] of [
       ["host", "guest"],
       ["guest", "host"],
@@ -232,7 +273,8 @@ test("each player's play log, the floating window and the window of its own", as
     await chatOf(host)
       .getByRole("tab", { name: /^Play log/ })
       .click();
-    for (const zone of await keepClear(host)) expect(overlap(await rect(win), zone)).toBe(false);
+    const floated = await restingRect(win);
+    for (const zone of await keepClear(host)) expect(overlap(floated, zone)).toBe(false);
     // Dragged by its top bar onto the column with the action button...
     const head = win.locator(".gs-cw-head .gs-cw-title");
     const start = await rect(head);
@@ -243,7 +285,7 @@ test("each player's play log, the floating window and the window of its own", as
     await expect(host.locator(".gs-cw-zone")).not.toHaveCount(0);
     await host.mouse.up();
     // ...it slides just clear on release.
-    const dropped = await rect(win);
+    const dropped = await restingRect(win);
     for (const zone of await keepClear(host)) expect(overlap(dropped, zone)).toBe(false);
     expect(dropped.x + dropped.width).toBeLessThanOrEqual(rail.x);
     // Resized from its corner.
@@ -252,14 +294,14 @@ test("each player's play log, the floating window and the window of its own", as
     await host.mouse.down();
     await host.mouse.move(corner.x - 60, corner.y - 100, { steps: 6 });
     await host.mouse.up();
-    const resized = await rect(win);
+    const resized = await restingRect(win);
     expect(resized.width).toBeLessThan(dropped.width);
     await host.screenshot({ path: join(shots, "floating.png") });
     // Remembered across a refresh.
     await host.reload();
     const back = chatOf(host);
     await back.getByRole("button", { name: /^Open the game chat/ }).click({ timeout: 60_000 });
-    const kept = await rect(back.getByTestId("game-chat-window"));
+    const kept = await restingRect(back.getByTestId("game-chat-window"));
     expect(Math.abs(kept.x - resized.x)).toBeLessThan(2);
     expect(Math.abs(kept.y - resized.y)).toBeLessThan(2);
     expect(Math.abs(kept.width - resized.width)).toBeLessThan(2);

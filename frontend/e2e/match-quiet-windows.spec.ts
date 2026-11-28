@@ -292,6 +292,11 @@ test("your spell's short target window; no window for Mist Raven's bounce, a pla
               timeout: 5_000,
             });
             await page.screenshot({ path: join(SHOTS, "0109-report-picture-dim-guest.png") });
+            // The lit tile can come a render after the dim (P11 test sweep,
+            // habit 3): waited for, then read; the test still checks which.
+            await expect(page.locator(".gs-lit").first())
+              .toBeAttached({ timeout: 5_000 })
+              .catch(() => undefined);
             const litTile = await page
               .locator(".gs-lit")
               .evaluateAll((els): string[] =>
@@ -317,6 +322,10 @@ test("your spell's short target window; no window for Mist Raven's bounce, a pla
               timeout: 5_000,
             });
             await page.screenshot({ path: join(SHOTS, "0109-report-undimmed-guest.png") });
+            // And the lit tile can linger a render after the dim goes (habit 3).
+            await expect(page.locator(".gs-lit, .gs-screen.gs-report-pointing"))
+              .toHaveCount(0, { timeout: 5_000 })
+              .catch(() => undefined);
             const undimmed =
               (await page.locator(".gs-lit, .gs-screen.gs-report-pointing").count()) === 0;
             st.report = { said, pointedDim, clicked, litTile, undimmed: !!spot && undimmed };

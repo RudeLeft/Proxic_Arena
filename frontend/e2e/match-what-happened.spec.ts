@@ -114,7 +114,14 @@ test("counters, triggers and reveals say what happened", async ({ browser }) => 
             .click({ button: "right", timeout: 3_000 })
             .catch(() => undefined);
           const dialog = page.getByRole("dialog", { name: /Ajani's Pridemate, on the stack/ });
-          if (await dialog.isVisible().catch(() => false)) {
+          // Its opening waited for, a little (P11 test sweep, habit 3): one
+          // read at once missed a close-up that opened a frame later.
+          if (
+            await dialog.waitFor({ state: "visible", timeout: 2_000 }).then(
+              () => true,
+              () => false,
+            )
+          ) {
             // Read at once: the trigger resolves, and its close-up goes, as
             // soon as nobody holds it.
             const words = ((await dialog.textContent().catch(() => null)) ?? "").replace(

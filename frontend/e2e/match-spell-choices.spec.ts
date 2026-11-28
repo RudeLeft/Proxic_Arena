@@ -311,6 +311,12 @@ test("Arc Lightning's split stands at its ripples, blue-violet; Spellskite swing
               )
             )[0];
             hostOgre = ogreTo ?? "";
+            // The pointed-at target lifts on its own render (P11 test sweep,
+            // habit 3): waited for before the one read below, which checks it.
+            await expect
+              .poll(() => page.locator('[data-lifted="true"]').count(), { timeout: 5_000 })
+              .toBeGreaterThan(0)
+              .catch(() => undefined);
             await host.screenshot({ path: join(SHOTS, "spell-choices-arc-pointed.png") });
             arc = {
               beams: await beams.count(),
@@ -350,7 +356,28 @@ test("Arc Lightning's split stands at its ripples, blue-violet; Spellskite swing
           // spell can resolve at the end of its rest, and a screenshot can
           // stall on CI (CI 2026-11-20 saw the peek gone by the time it was
           // counted).
-          await page.waitForTimeout(700);
+          // Waited for until the peek has risen and stopped (P11 test sweep,
+          // habit 3), not a fixed 700 ms: short enough to read it before the
+          // spell resolves, long enough on a slow runner.
+          await page
+            .waitForFunction(
+              (to) => {
+                const peek = to ? document.querySelector(`[data-peek-of="${to}"]`) : null;
+                return (
+                  !!peek &&
+                  peek
+                    .getAnimations({ subtree: true })
+                    .every(
+                      (a) =>
+                        a.playState !== "running" ||
+                        a.effect?.getComputedTiming().iterations === Infinity,
+                    )
+                );
+              },
+              to,
+              { timeout: 3_000, polling: 50 },
+            )
+            .catch(() => undefined);
           const seen = await page.evaluate(
             ({ to, id }) => {
               const box = (el: Element | null) => {

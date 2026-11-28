@@ -32,6 +32,7 @@ import {
   sharedDeck,
   startAMatch,
   watchGame,
+  cardsAtRest,
 } from "./match-helpers";
 
 const pkg = join(process.cwd(), "..", "Test Deck", "sacrifice-deck.zip");
@@ -149,7 +150,18 @@ test("tapping Swamps by clicking the same spot: each click taps an untapped one,
             mark("tidied", page, { lands: now.length });
             // The tidy-up glides; then the Swamps are one pile again, at the
             // spot that was clicked (the row's first place).
-            await page.waitForTimeout(1_500);
+            // Waited for, not read after a fixed 1.5 s (P11 test sweep, habit
+            // 3): the glide can overrun it on a slow runner. Checked below.
+            await expect
+              .poll(
+                async () => {
+                  const h = await hitAt(page, paying!.x, paying!.y);
+                  return !!h && /Swamp/.test(h.label) && !h.tapped && (h.pile ?? 1) >= 3;
+                },
+                { timeout: 10_000 },
+              )
+              .toBe(true)
+              .catch(() => undefined);
             const hit = await hitAt(page, paying!.x, paying!.y);
             expect(hit?.label, "the Swamp pile back at the clicked spot").toContain("Swamp");
             expect(hit?.tapped).toBe(false);
@@ -168,7 +180,7 @@ test("tapping Swamps by clicking the same spot: each click taps an untapped one,
         const k = await kind(page);
         if (k === "applyManaToCost" && payer === page && paidAt === 0) {
           // A payment step: click the spot the Swamp pile stood at.
-          await page.waitForTimeout(600); // the step's own pictures settle
+          await cardsAtRest(page); // the step's own pictures settle (habit 3: waited for)
           if (!paying) {
             const pile = (await lands(page)).find((l) => !l.tapped);
             expect(pile, "an untapped Swamp pile to click").toBeTruthy();
@@ -190,7 +202,20 @@ test("tapping Swamps by clicking the same spot: each click taps an untapped one,
           clicks += 1;
           // The game taps it: one untapped Swamp fewer than before.
           await expect.poll(() => untappedSwamps(page), { timeout: 15_000 }).toBe(swampsBefore - 1);
-          await page.waitForTimeout(700); // the glide to the tapped group
+          // The glide to the tapped group, waited for (habit 3), not 700 ms:
+          // until the tapped group is left of every untapped pile in its row,
+          // and nothing moves. Checked below, as before.
+          const leftOfAll = (now: Awaited<ReturnType<typeof lands>>) =>
+            now
+              .filter((a) => a.tapped)
+              .every((t) =>
+                now.filter((a) => !a.tapped && Math.abs(a.y - t.y) < 30).every((u) => t.x < u.x),
+              );
+          await expect
+            .poll(async () => leftOfAll(await lands(page)), { timeout: 10_000 })
+            .toBe(true)
+            .catch(() => undefined);
+          await cardsAtRest(page);
           const after = await lands(page);
           // No untapped pile moved: each still-untapped one is where it was (0 px).
           for (const l of after.filter((a) => !a.tapped)) {

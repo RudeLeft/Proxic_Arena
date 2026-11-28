@@ -197,11 +197,11 @@ test("printed combat squares in combat; a Stifled ping crumbles with a window to
               .catch(() => "")) ?? "";
           if (/main ?2|end|cleanup/i.test(step)) {
             await expect
-              .poll(() => squaresNow(host), { timeout: 5_000 })
+              .poll(() => squaresNow(host), { timeout: 15_000 }) // habit 3: was 5 s
               .toBe(0)
               .catch(() => undefined);
             await expect
-              .poll(() => squaresNow(guest), { timeout: 5_000 })
+              .poll(() => squaresNow(guest), { timeout: 15_000 })
               .toBe(0)
               .catch(() => undefined);
             afterCombat = { host: await squaresNow(host), guest: await squaresNow(guest) };
@@ -282,7 +282,18 @@ test("printed combat squares in combat; a Stifled ping crumbles with a window to
         if (kind === "declareBlockers") {
           if (!isHost && attacked && !blocked) {
             // As the attack is declared: the squares on both pages.
-            await page.waitForTimeout(700);
+            // Both pages' records waited for, not read after a fixed 700 ms
+            // (P11 test sweep, habit 3): the host's page can draw the squares
+            // later than the guest's. The squares are still checked after.
+            const both = (seen: Seen) =>
+              seen.squares.some((s) => s.startsWith("Typhoid Rats")) &&
+              seen.squares.some((s) => s.startsWith("Youthful Knight"));
+            await expect
+              .poll(async () => both(await seenOf(host)) && both(await seenOf(guest)), {
+                timeout: 10_000,
+              })
+              .toBe(true)
+              .catch(() => undefined);
             await host.screenshot({ path: join(SHOTS, "outcomes-combat-host.png") });
             await guest.screenshot({ path: join(SHOTS, "outcomes-combat-guest.png") });
             atAttack = { host: await seenOf(host), guest: await seenOf(guest) };
@@ -817,7 +828,12 @@ test("menace pops at a refused lone block on both pages; a player's prevent-the-
         if (axed && salves >= 2 && !partial) {
           const used = await seenA6(guest);
           if (used.used.length >= 2) {
-            await host.waitForTimeout(2_000);
+            // The host's second tick waited for, not a fixed 2 s (habit 3).
+            await expect
+              .poll(async () => (await seenA6(host)).used.length, { timeout: 15_000 })
+              .toBeGreaterThanOrEqual(2)
+              .catch(() => undefined);
+            await host.waitForTimeout(500); // a pale shield, if one wrongly came, has its frame
             partial = { host: await seenA6(host), guest: await seenA6(guest) };
             break;
           }
