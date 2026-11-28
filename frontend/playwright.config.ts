@@ -53,8 +53,14 @@ export default defineConfig({
   // then the worker handshake.
   timeout: 45_000,
   expect: { timeout: 15_000 },
-  // A flaky E2E that is retried until green is not evidence.
-  retries: 0,
+  // One retry on CI only, 0 here (owner 2026-11-28, "Sweep + one logged
+  // retry"; AGENTS TEST-013 item 4). A test that passes only on its retry is
+  // a flake, never a pass: Playwright marks it "flaky" in the JSON report
+  // below, and ci/flaky-report.mjs lists it in the job summary and as a
+  // warning at its first attempt's failing line; that attempt's trace and
+  // screenshot stay in test-results/ (retain-on-failure keeps every failed
+  // attempt's) and are uploaded. A test that fails twice fails the job.
+  retries: process.env.CI ? 1 : 0,
   // One worker, because every spec drives ONE server with ONE deck
   // database. Run in parallel, decks.spec and sharing.spec clear and
   // re-import the same account's decks at the same time, and the
@@ -62,7 +68,14 @@ export default defineConfig({
   // which is worse than a slower suite: it teaches you to re-run
   // failures instead of reading them.
   workers: 1,
-  reporter: [["list"]],
+  // CI also writes the JSON report ci/flaky-report.mjs reads (PROXIC_E2E_JSON
+  // names it when a job runs Playwright more than once).
+  reporter: process.env.CI
+    ? [
+        ["list"],
+        ["json", { outputFile: process.env.PROXIC_E2E_JSON ?? "playwright-report/results.json" }],
+      ]
+    : [["list"]],
   use: {
     baseURL: process.env.PROXIC_E2E_URL ?? "http://127.0.0.1:8080",
     trace: "retain-on-failure",

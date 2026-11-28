@@ -677,7 +677,10 @@ Phase 11 passes when all of these hold:
     raised for the owner, never quietly loosened (P11-R7).
 7. **CI green 5 times in a row with no re-run:** five consecutive full CI
    runs on main, each a different pushed commit, green on the first
-   attempt. No job re-run, and Playwright `retries` stays 0. The Lab's
+   attempt. No job re-run, and no browser test reported flaky (owner
+   2026-11-28, "Sweep + one logged retry": Playwright retries once on CI,
+   and a run with a test that passed only on its retry does not count
+   toward the five; AGENTS TEST-013 item 4). The Lab's
    own second game for a scenario that "never reached its moment" is
    allowed, but each use is listed.
 8. **Flakes table: no Open row.** Each is fixed, or quarantined with its

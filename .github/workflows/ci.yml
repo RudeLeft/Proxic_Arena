@@ -189,6 +189,9 @@ jobs:
       - run: python3 -I scripts/check-deltas.py --self-test
       # AGENTS EVID-006: live docs name code by file and symbol, never by line number.
       - run: python3 -I scripts/check-doc-refs.py --self-test && python3 -I scripts/check-doc-refs.py
+      # AGENTS TEST-013 item 4 (owner 2026-11-28): the report of browser tests that
+      # passed only on their retry finds a flaky and a failed test in a made-up report.
+      - run: node ci/flaky-report.mjs --self-test
 
       - run: npm ci
         working-directory: frontend
@@ -953,6 +956,18 @@ jobs:
             npx playwright test --project=match "${files[@]}"
           fi
 
+      # Owner 2026-11-28, "Sweep + one logged retry" (AGENTS TEST-013 item 4):
+      # CI gives a browser test one retry, and a test that passed only on it is
+      # a flake, never a quiet pass. Each is a warning at its failing line and a
+      # row in this job's summary, with the first attempt's error and where its
+      # trace and screenshot are in the uploaded report.
+      - name: Tests that passed only on their retry
+        id: flaky
+        if: ${{ !cancelled() }}
+        env:
+          PROXIC_REPORT_LABEL: ${{ matrix.part }}
+        run: node ci/flaky-report.mjs frontend/playwright-report/results.json
+
       - name: Server log, if anything failed
         # cancelled(): a shard stopped at its time limit leaves its evidence
         # too (2026-11-02: a cancelled shard left nothing to read).
@@ -977,7 +992,8 @@ jobs:
           retention-days: 7
 
       - uses: actions/upload-artifact@v6.0.0
-        if: failure() || cancelled()
+        # Also when a test needed its retry: its first attempt's evidence.
+        if: failure() || cancelled() || fromJSON(steps.flaky.outputs.count || '0') > 0
         with:
           name: playwright-report-${{ strategy.job-index }}
           # test-results/ holds what a failure leaves -- screenshots, the
@@ -1082,6 +1098,7 @@ jobs:
         working-directory: frontend
         env:
           PROXIC_E2E_ENGINES: ${{ matrix.engine }}
+          PROXIC_E2E_JSON: playwright-report/hidden-tab.json
         run: npx playwright test --project=${{ matrix.engine }} hidden-tab.spec.ts
       # Spec 0121, F-0121-G: the game's and the Deck Depot's pictures come as WebP and draw.
       - name: Card pictures come as WebP and draw in ${{ matrix.engine }}
@@ -1089,7 +1106,14 @@ jobs:
         working-directory: frontend
         env:
           PROXIC_E2E_ENGINES: ${{ matrix.engine }}
+          PROXIC_E2E_JSON: playwright-report/webp-pictures.json
         run: npx playwright test --project=${{ matrix.engine }} match-webp-pictures.spec.ts
+      # As in the browser tests: a test that passed only on its retry is listed.
+      - name: Tests that passed only on their retry
+        if: ${{ !cancelled() }}
+        env:
+          PROXIC_REPORT_LABEL: ${{ matrix.engine }}
+        run: node ci/flaky-report.mjs frontend/playwright-report/hidden-tab.json frontend/playwright-report/webp-pictures.json
       - name: Server log, if anything failed
         if: failure() || cancelled()
         run: docker compose -f docker-compose.yml -f docker-compose.ci.yml logs --tail 200 arena-server
@@ -1113,6 +1137,7 @@ jobs:
           # Not the signed-in browser profiles the measure keeps (state-*.json).
           path: |
             frontend/test-results/
+            frontend/playwright-report/
             !frontend/test-results/**/state-*.json
           retention-days: 7
 

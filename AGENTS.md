@@ -565,7 +565,18 @@ Release-blocking. Treat every rule here as security, not presentation.
      inspected.
   4. **Flakes:** a test that fails at random is a defect. Record it in
      ROADMAP's flake list with its failing line, and fix it or quarantine
-     it with a reason — never just rerun it and move on.
+     it with a reason — never just rerun it and move on. *(amended
+     2026-11-28, owner, by prompt: "Sweep + one logged retry".)* CI gives
+     a browser test ONE retry; locally it gets none, and the Lab and unit
+     tests get none. Every pass on the retry is a flake, never a pass: CI
+     lists it in the job summary and as a warning at its failing line,
+     with the first attempt's error, and uploads that attempt's trace and
+     screenshot. The coordinator records it in ROADMAP's flake list with
+     its failing line from the job summary, then fixes or quarantines it.
+     A test that fails both attempts fails the job. **Gate:**
+     `ci/flaky-report.mjs` after every browser run in CI, and its
+     `--self-test` in CI's checks; `retries` in
+     `frontend/playwright.config.ts` is 1 only when `CI` is set.
   _REVIEW._
 
 ---
