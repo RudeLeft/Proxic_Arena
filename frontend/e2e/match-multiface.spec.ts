@@ -51,22 +51,13 @@ test("a two-faced card turns over: same card, Forge's other face, no borrowed pi
 
   try {
     const deckName = await sharedDeck(host, guest, delverPackage);
-    // DEALT (spec 0098; P11 test sweep, habit 2). Undealt, Delver had to be
-    // drawn and cast, and then an upkeep reveal show an instant or sorcery,
-    // each a gamble. The host opens with Delver and Islands and every card
-    // on top is an instant or sorcery, so the first upkeep with Delver out
-    // flips it; the guest holds only Islands (no Counterspell meets it).
-    const islands = (n: number) => Array.from({ length: n }, () => "Island");
-    await startAMatch(host, guest, deckName, {
-      settle: false,
-      deal: {
-        host: {
-          hand: ["Island", "Delver of Secrets", ...islands(5)],
-          top: ["Opt", "Consider", "Think Twice", "Brainstorm", "Impulse", "Opt"],
-        },
-        guest: { hand: islands(7), top: islands(6) },
-      },
-    });
+    // NOT dealt (P11 test sweep, habit 2, tried): a deal naming "Delver of
+    // Secrets" is refused for an imported deck ("labDeal wants 1 Delver of
+    // Secrets, the deck has 0": the deck's entry is named with both faces,
+    // the card in the library with its front; by LabDeal's source, naming both
+    // faces would pass that count and then match no card). Left to the mulligans below until the
+    // test-only deal matches a two-faced card by either name.
+    await startAMatch(host, guest, deckName, { settle: false });
 
     const mine = matchPanel(host).locator(
       '.bf-cards button[data-controller="viewer"][data-object-id]:not([data-zone="viewer:hand"])',
