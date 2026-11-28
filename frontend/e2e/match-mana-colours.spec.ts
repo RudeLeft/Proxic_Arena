@@ -29,6 +29,7 @@ import {
   sharedDeck,
   startAMatch,
   watchGame,
+  SOON,
 } from "./match-helpers";
 
 const pkg = join(process.cwd(), "..", "Test Deck", "mana-colours-deck.zip");
@@ -132,7 +133,13 @@ test("a colour tapped for is no window for anyone; no priority dot on either pla
           );
           const listed = panel.locator(".gs-question li button, .gs-win li button");
           if ((await mana.count()) > 0) {
-            const land = LANDS.test(await mana.first().innerText());
+            // Bounded (P11 test sweep, habit 4): the payment can end after the count.
+            const land = LANDS.test(
+              await mana
+                .first()
+                .innerText(SOON)
+                .catch(() => ""),
+            );
             await clickUnlessCombat(mana);
             if (land) taps.set(page, taps.get(page)! + 1);
           } else if ((await listed.count()) > 0) await clickUnlessCombat(listed);

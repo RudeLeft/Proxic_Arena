@@ -46,6 +46,7 @@ import {
   sharedDeck,
   startAMatch,
   watchGame,
+  SOON,
 } from "./match-helpers";
 
 test.describe.configure({ timeout: 1_200_000 });
@@ -410,7 +411,12 @@ test("the game screen's words: the act button, a look-at-the-top report, a count
             .locator(".gs-win li button:not(:disabled), .gs-question li button:not(:disabled)")
             .filter({ hasNotText: /^Island\b/ });
           if ((await listed.count()) > 0) {
-            const label = ((await listed.first().textContent()) ?? "").trim();
+            const label = (
+              (await listed
+                .first()
+                .textContent(SOON)
+                .catch(() => null)) ?? ""
+            ).trim();
             console.log(`0113 dig listed: ${label}`);
             if (await realClick(page, listed.first())) st.digPicked = label;
             continue;

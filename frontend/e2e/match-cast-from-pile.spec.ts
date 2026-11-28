@@ -35,6 +35,7 @@ import {
   sharedDeck,
   startAMatch,
   watchGame,
+  SOON,
 } from "./match-helpers";
 
 test.describe.configure({ timeout: 1_200_000 });
@@ -95,7 +96,7 @@ test("a card you may cast from your graveyard: no window, and a click on it cast
       const gone = clicked
         ? (await fan.and(panel.locator(`[data-object-id="${clicked}"]`)).count()) === 0
         : false;
-      if (castSeen && gone && (await exiled.innerText()) !== "0") break;
+      if (castSeen && gone && (await exiled.innerText(SOON).catch(() => "0")) !== "0") break;
 
       const live = (await asking(host)) ? host : (await asking(guest)) ? guest : null;
       if (!live) {
@@ -124,15 +125,34 @@ test("a card you may cast from your graveyard: no window, and a click on it cast
             "its breath",
           ).toHaveCount(1);
           await host.screenshot({ path: "test-results/seen/cast-from-pile-before.png" });
-          clicked = await castable.first().getAttribute("data-object-id");
+          // Bounded (P11 test sweep, habit 4): the card can stop being castable
+          // (the move passed, the mana went) between the look and these; one
+          // that timed out looks again instead of waiting out the test.
+          const id = await castable
+            .first()
+            .getAttribute("data-object-id", SOON)
+            .catch(() => null);
+          if (!id) continue;
           // A real pointer click on the card, as a player would.
-          await castable.first().click({ timeout: 10_000 });
+          if (
+            await castable
+              .first()
+              .click({ timeout: 10_000 })
+              .then(
+                () => true,
+                () => false,
+              )
+          )
+            clicked = id;
           continue;
         }
         if (
           !sawDim &&
           (await fan.count()) > 0 &&
-          (await fan.getAttribute("data-unpayable")) === "true"
+          (await fan
+            .first()
+            .getAttribute("data-unpayable", SOON)
+            .catch(() => null)) === "true"
         ) {
           // Not enough mana yet: dimmed, as a hand card is (§7.54), and still no window.
           await expect(yourMoveWindow(host)).toHaveCount(0);

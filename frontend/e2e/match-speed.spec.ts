@@ -640,6 +640,7 @@ async function playAndTime(
         .catch(() => null);
       if (done.has("cast") && kind === "declareAttackers") {
         const life = await theirLife(host);
+        if (Number.isNaN(life)) continue; // the plate went (habit 4): look again
         const power = (await attackers(host)).reduce((s, a) => s + a.power, 0);
         if (!done.has("combat")) {
           rows.push(

@@ -78,6 +78,13 @@ export default defineConfig({
     : [["list"]],
   use: {
     baseURL: process.env.PROXIC_E2E_URL ?? "http://127.0.0.1:8080",
+    // P11 test sweep (2026-11-28), habit 4: no action waits for ever. Without
+    // a bound, a click or a read of an element that has gone (a question
+    // answered, a window closed) waited out the test's own timeout, 10-25
+    // minutes of a CI machine. A game loop's own actions use a shorter bound
+    // and look again (match-helpers.ts SOON, orLookAgain); this is the net
+    // under everything else. Waits that are meant to be long say so.
+    actionTimeout: 60_000,
     trace: "retain-on-failure",
     screenshot: "only-on-failure",
   },

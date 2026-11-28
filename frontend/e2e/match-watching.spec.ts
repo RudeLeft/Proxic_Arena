@@ -42,6 +42,7 @@ import {
   sharedDeck,
   startAMatch,
   watchGame,
+  SOON,
 } from "./match-helpers";
 
 const pkg = join(process.cwd(), "..", "Test Deck", "ci-deck.zip");
@@ -57,7 +58,7 @@ const turnOf = async (page: Page) =>
     (await page
       .locator(".gs-turn-value")
       .first()
-      .textContent()
+      .textContent({ timeout: 1_000 })
       .catch(() => "0")) ?? 0,
   );
 
@@ -355,7 +356,7 @@ test("life steps down at each hit, and a life below zero shows on the shield and
               .some((a) => a.id === "fight-clock" && a.playState === "running"),
           ))
         ) {
-          const life = (await guestLife.textContent()) ?? "";
+          const life = (await guestLife.textContent(SOON).catch(() => null)) ?? "";
           seen.add(life);
           const file = shot(
             `life-fight-${String(runs).padStart(2, "0")}-frame-${String(++n).padStart(3, "0")}-life-${life}.png`,

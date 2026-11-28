@@ -43,6 +43,7 @@ import {
   startAMatch,
   TARGETING,
   watchGame,
+  SOON,
 } from "./match-helpers";
 
 test.describe.configure({ timeout: 1_200_000 });
@@ -248,7 +249,7 @@ test("past seven places the fan shows six and a +N; a real click opens the pile,
               const hidden = ids.find((id) => !shown.includes(id));
               castBehind = hidden !== undefined;
               const card = viewer.locator(`.gs-castable[data-object-id="${hidden ?? ids[0]}"]`);
-              const label = (await card.getAttribute("aria-label")) ?? "";
+              const label = (await card.getAttribute("aria-label", SOON).catch(() => null)) ?? "";
               if (await realClick(page, card)) {
                 castName = /^(Think Twice|Deep Analysis|Dream Twist)/.exec(label)?.[1] ?? null;
                 await viewer.waitFor({ state: "detached", timeout: 10_000 });
@@ -258,7 +259,11 @@ test("past seven places the fan shows six and a +N; a real click opens the pile,
           } else if ((await land.count()) > 0) pick = land;
         }
         if (pick && (await pick.count()) > 0) {
-          const what = (await pick.first().textContent()) ?? "";
+          const what =
+            (await pick
+              .first()
+              .textContent(SOON)
+              .catch(() => null)) ?? "";
           if (await realClick(page, pick.first())) {
             if (/Glimpse/.test(what)) glimpseCast = true;
           }

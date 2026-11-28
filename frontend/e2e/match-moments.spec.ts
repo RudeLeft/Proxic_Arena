@@ -47,6 +47,7 @@ import {
   sharedDeck,
   startAMatch,
   watchGame,
+  SOON,
 } from "./match-helpers";
 
 test.describe.configure({ timeout: 1_500_000 });
@@ -112,7 +113,12 @@ async function payWith(page: Page, names: RegExp[]): Promise<string | null> {
       )
       .filter({ hasText: name });
     if ((await source.count()) > 0) {
-      const what = ((await source.first().textContent()) ?? "").slice(0, 30);
+      const what = (
+        (await source
+          .first()
+          .textContent(SOON)
+          .catch(() => null)) ?? ""
+      ).slice(0, 30);
       if (await realClickIf(page, source.first(), PAYING)) return what;
     }
   }
@@ -393,7 +399,11 @@ test("moments never clicked: a cast from exile and from the graveyard, a Treasur
         if (isHost && st.jailerClicked && !st.bearExiled) {
           const bear = choosableOn(host, "opponent", /^Grizzly Bears/);
           if ((await bear.count()) > 0) {
-            const id = (await bear.first().getAttribute("data-object-id")) ?? "";
+            const id =
+              (await bear
+                .first()
+                .getAttribute("data-object-id", SOON)
+                .catch(() => null)) ?? "";
             if (await realClick(host, bear.first())) st.bearExiled = id;
             continue;
           }

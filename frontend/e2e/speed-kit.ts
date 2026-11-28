@@ -284,8 +284,15 @@ export async function attackers(host: Page) {
     );
 }
 
+// Bounded (P11 test sweep, habit 4): read in match-speed's game loop, where
+// the plate can be gone (the end screen); NaN then, and the loop goes round.
 export const theirLife = async (host: Page) =>
-  Number(await host.locator(".gs-seat-opponent .gs-life").getAttribute("data-life"));
+  Number(
+    await host
+      .locator(".gs-seat-opponent .gs-life")
+      .getAttribute("data-life", { timeout: 5_000 })
+      .catch(() => "NaN"),
+  );
 
 /** Attack with creatures whose power adds up to less than the guest's life (all, if it does). */
 export async function attackLeavingThemAlive(host: Page, life: number): Promise<boolean> {

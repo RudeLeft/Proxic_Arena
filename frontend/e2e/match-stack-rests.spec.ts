@@ -49,6 +49,7 @@ import {
   startAMatch,
   TARGETING,
   watchGame,
+  SOON,
 } from "./match-helpers";
 
 test.describe.configure({ timeout: 1_200_000 });
@@ -274,7 +275,11 @@ test("a creature nobody can answer rests on the stack with its ring on both page
           } else if ((await land.count()) > 0) pick = land;
         }
         if (pick && (await pick.count()) > 0) {
-          const what = (await pick.first().textContent()) ?? "";
+          const what =
+            (await pick
+              .first()
+              .textContent(SOON)
+              .catch(() => null)) ?? "";
           if (await realClick(page, pick)) {
             if (/Raging Goblin/.test(what)) goblinCast = true;
             if (/Shock/.test(what)) shockCast = true;

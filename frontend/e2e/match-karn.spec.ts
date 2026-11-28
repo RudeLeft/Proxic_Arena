@@ -68,7 +68,14 @@ async function theWindowHolds(guest: Page, host: Page) {
     "game 1's table moved under the window",
   ).toBeLessThan(8);
   expect(await told(host)).toBe(false);
-  await panel.locator(".gs-reveal .gs-reveal-close").click();
+  // Bounded (P11 test sweep, habit 4): the window holds the table at most 4 s
+  // and then closes itself; on a slow runner the checks above can use that
+  // up, and an unbounded click on a close button that has gone waits out the
+  // test. Either way the sweep below must follow.
+  await panel
+    .locator(".gs-reveal .gs-reveal-close")
+    .click({ timeout: 2_000 })
+    .catch(() => undefined);
   await expect
     .poll(async () => (await sweeping.count()) + ((await land.count()) === 0 ? 1 : 0), {
       timeout: 5_000,

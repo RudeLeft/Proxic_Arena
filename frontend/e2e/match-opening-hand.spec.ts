@@ -10,7 +10,15 @@ import { expect, test, type Page } from "@playwright/test";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { secondPassword, secondUser, signIn, signInAs } from "./helpers";
-import { boardCards, clearEverything, matchPanel, sharedDeck, startAMatch } from "./match-helpers";
+import {
+  boardCards,
+  clearEverything,
+  matchPanel,
+  orLookAgain,
+  sharedDeck,
+  SOON,
+  startAMatch,
+} from "./match-helpers";
 
 const pkg = join(process.cwd(), "..", "Test Deck", "leyline-deck.zip");
 
@@ -47,64 +55,69 @@ test("the opening hand: play or draw, a mulligan put back by clicking, a Leyline
         )
           break;
         let acted = false;
-        for (const page of [host, guest]) {
-          const window = page.locator(".gs-opening");
-          if ((await window.count()) === 0) continue;
-          // Spec 0089 (Q2 A) -- the one window stays between the opening's
-          // questions (waiting for the next) and while Keep closes it: nothing
-          // to answer there.
-          if (
-            (await window.getAttribute("data-waiting")) === "true" ||
-            ((await window.getAttribute("class")) ?? "").includes("gs-opening-closing")
-          )
-            continue;
-          const title = (await page.locator(".gs-opening-title").textContent()) ?? "";
-          const line = (await page.locator(".gs-opening-line").textContent()) ?? "";
-          const buttons = page.locator(".gs-opening-button");
-          // The question's kind, not its words (PROTO-006, spec 0113).
-          if ((await window.getAttribute("data-kind")) === "tuckCardsViaMulligan") {
-            expect(title).toMatch(/^Put one card back/);
-            await page.locator(".gs-opening-card:not(:disabled)").first().click();
-            await expect(page.locator(".gs-opening-back")).toHaveCount(1);
-            await buttons.first().click();
-            putBack = true;
-            if (page === host) {
-              // The game counts the mulligan once the card is back; the
-              // other player is told, in the column or, while choosing their
-              // own hand, over it.
-              await expect
-                .poll(
-                  async () =>
-                    (await guest.locator(".gs-waiting, .gs-opening-line").allTextContents()).join(
-                      " ",
-                    ),
-                  { timeout: 20_000 },
-                )
-                .toMatch(/mulliganed once/i);
-              toldMulligan = true;
+        // Bounded (P11 test sweep, habit 4, as afde9d61): the window can close
+        // or move to its next question between its count and these reads and
+        // clicks; a timed-out one looks again instead of waiting out the test.
+        await orLookAgain(async () => {
+          for (const page of [host, guest]) {
+            const window = page.locator(".gs-opening");
+            if ((await window.count()) === 0) continue;
+            // Spec 0089 (Q2 A) -- the one window stays between the opening's
+            // questions (waiting for the next) and while Keep closes it: nothing
+            // to answer there.
+            if (
+              (await window.getAttribute("data-waiting", SOON)) === "true" ||
+              ((await window.getAttribute("class", SOON)) ?? "").includes("gs-opening-closing")
+            )
+              continue;
+            const title = (await page.locator(".gs-opening-title").textContent(SOON)) ?? "";
+            const line = (await page.locator(".gs-opening-line").textContent(SOON)) ?? "";
+            const buttons = page.locator(".gs-opening-button");
+            // The question's kind, not its words (PROTO-006, spec 0113).
+            if ((await window.getAttribute("data-kind", SOON)) === "tuckCardsViaMulligan") {
+              expect(title).toMatch(/^Put one card back/);
+              await page.locator(".gs-opening-card:not(:disabled)").first().click(SOON);
+              await expect(page.locator(".gs-opening-back")).toHaveCount(1);
+              await buttons.first().click(SOON);
+              putBack = true;
+              if (page === host) {
+                // The game counts the mulligan once the card is back; the
+                // other player is told, in the column or, while choosing their
+                // own hand, over it.
+                await expect
+                  .poll(
+                    async () =>
+                      (await guest.locator(".gs-waiting, .gs-opening-line").allTextContents()).join(
+                        " ",
+                      ),
+                    { timeout: 20_000 },
+                  )
+                  .toMatch(/mulliganed once/i);
+                toldMulligan = true;
+              }
+            } else if (/Tick the cards/.test(line) && !ticked) {
+              const card = page.locator(".gs-opening-card:not(:disabled)").first();
+              const name = ((await card.getAttribute("aria-label", SOON)) ?? "").split(",")[0]!;
+              await card.click(SOON);
+              await expect(buttons.first()).toHaveText(/Begin with one in play/);
+              ticked = { page, name };
+              await buttons.first().click(SOON);
+            } else if (
+              page === host &&
+              /Your opening hand/.test(title) &&
+              !mulliganed &&
+              !/Tick/.test(line)
+            ) {
+              await page.locator(".gs-opening-button", { hasText: "Mulligan" }).click(SOON);
+              mulliganed = true;
+            } else {
+              await buttons.first().click(SOON);
             }
-          } else if (/Tick the cards/.test(line) && !ticked) {
-            const card = page.locator(".gs-opening-card:not(:disabled)").first();
-            const name = ((await card.getAttribute("aria-label")) ?? "").split(",")[0]!;
-            await card.click();
-            await expect(buttons.first()).toHaveText(/Begin with one in play/);
-            ticked = { page, name };
-            await buttons.first().click();
-          } else if (
-            page === host &&
-            /Your opening hand/.test(title) &&
-            !mulliganed &&
-            !/Tick/.test(line)
-          ) {
-            mulliganed = true;
-            await page.locator(".gs-opening-button", { hasText: "Mulligan" }).click();
-          } else {
-            await buttons.first().click();
+            acted = true;
+            await page.waitForTimeout(300);
+            break;
           }
-          acted = true;
-          await page.waitForTimeout(300);
-          break;
-        }
+        });
         if (!acted) await host.waitForTimeout(150);
       }
       if (!(ticked && putBack)) await clearEverything(host);

@@ -37,6 +37,7 @@ import {
   sharedDeck,
   startAMatch,
   watchGame,
+  SOON,
 } from "./match-helpers";
 
 const pkg = join(process.cwd(), "..", "Test Deck", "card-trays-deck.zip");
@@ -104,7 +105,8 @@ test("the card trays: order, rows, a hidden zone, the split and the piles, answe
 
         const tray = panel.locator(TRAY).first();
         if ((await tray.count()) > 0) {
-          const kind = (await tray.getAttribute("data-kind")) ?? "";
+          // Bounded (P11 test sweep, habit 4): the tray can close after its count.
+          const kind = (await tray.getAttribute("data-kind", SOON).catch(() => null)) ?? "";
           const title = ((await tray.locator(".gs-win-title").allTextContents())[0] ?? "").trim();
           const tiles = tray.locator("button.gs-win-tile");
 
@@ -198,7 +200,12 @@ test("the card trays: order, rows, a hidden zone, the split and the piles, answe
         // Ponder's shuffle question: Done and Shuffle instead answered it.
         const bubble = panel.locator(".gs-win");
         if ((await bubble.count()) > 0) {
-          const words = ((await bubble.first().textContent()) ?? "").toLowerCase();
+          const words = (
+            (await bubble
+              .first()
+              .textContent(SOON)
+              .catch(() => "")) ?? ""
+          ).toLowerCase();
           if (words.includes("shuffle the library")) askedAgain.push("Ponder's shuffle");
         }
 
@@ -248,7 +255,13 @@ test("the card trays: order, rows, a hidden zone, the split and the piles, answe
         }
         const spell = hand.filter({ hasText: SPELLS });
         if ((await spell.count()) > 0) {
-          const name = ((await spell.first().textContent()) ?? "").match(SPELLS)?.[1] ?? "";
+          const name =
+            (
+              (await spell
+                .first()
+                .textContent(SOON)
+                .catch(() => "")) ?? ""
+            ).match(SPELLS)?.[1] ?? "";
           lastCast.set(page, name);
           await click(spell);
           const popup = page.locator(".gs-popup .gs-option");

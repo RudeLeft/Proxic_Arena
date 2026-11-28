@@ -39,6 +39,7 @@ import {
   sharedDeck,
   startAMatch,
   watchGame,
+  SOON,
 } from "./match-helpers";
 
 test.describe.configure({ timeout: 1_200_000 });
@@ -147,7 +148,12 @@ test("trample: Change split keeps it all on the blocker and the defender is told
       // A combat's damage is over: read the guest's life (and its report).
       const now = combats[combats.length - 1];
       if (now && now.lifeAfter === undefined && blocked && !atStop) {
-        const step = ((await host.locator(".gs-steps").getAttribute("data-step")) ?? "").trim();
+        const step = (
+          (await host
+            .locator(".gs-steps")
+            .getAttribute("data-step", SOON)
+            .catch(() => null)) ?? ""
+        ).trim();
         // Past combat: Main 2 (or the next turn, when the rest was passed for it).
         if (step !== "" && !/combat/i.test(step)) {
           now.lifeAfter = await lifeOf(guest, "viewer");
@@ -249,13 +255,17 @@ test("trample: Change split keeps it all on the blocker and the defender is told
           // − on the guest until nothing goes to them, + on the Elf until nothing is left.
           for (
             let i = 0;
-            i < 10 && (await player.locator(".gs-win-stepper b").textContent()) !== "0";
+            i < 10 &&
+            (await player
+              .locator(".gs-win-stepper b")
+              .textContent(SOON)
+              .catch(() => "0")) !== "0";
             i++
           )
             await realClick(page, player.getByRole("button", { name: "One less" }));
           for (let i = 0; i < 10; i++) {
             const more = blocker.getByRole("button", { name: "One more" });
-            if (await more.isDisabled()) break;
+            if (await more.isDisabled(SOON).catch(() => true)) break;
             await realClick(page, more);
           }
           await expect(tray.locator(".gs-win-left")).toHaveText("Damage left: 0");
@@ -314,7 +324,12 @@ test("trample: Change split keeps it all on the blocker and the defender is told
         }
         let pick: Locator | null = null;
         if ((await page.locator('button[data-zone="stack"]').count()) === 0) {
-          const step = ((await page.locator(".gs-steps").getAttribute("data-step")) ?? "").trim();
+          const step = (
+            (await page
+              .locator(".gs-steps")
+              .getAttribute("data-step", SOON)
+              .catch(() => null)) ?? ""
+          ).trim();
           if (/main/i.test(step)) {
             if ((await inHand(page, /^Forest/).count()) > 0) pick = inHand(page, /^Forest/);
             else if (isHost && !cast && (await inHand(page, /^Garruk's Companion/).count()) > 0)
@@ -324,7 +339,11 @@ test("trample: Change split keeps it all on the blocker and the defender is told
           }
         }
         if (pick && (await pick.count()) > 0) {
-          const what = (await pick.first().textContent()) ?? "";
+          const what =
+            (await pick
+              .first()
+              .textContent(SOON)
+              .catch(() => null)) ?? "";
           if ((await realClick(page, pick.first())) && /Companion/.test(what)) cast = true;
         } else await clickNow(passButton(page));
       }

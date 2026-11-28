@@ -30,6 +30,7 @@ import {
   sharedDeck,
   startAMatch,
   watchGame,
+  SOON,
 } from "./match-helpers";
 
 const pkg = join(process.cwd(), "..", "Test Deck", "landing-deck.zip");
@@ -252,8 +253,12 @@ test("sliding the mouse along a 7-card hand shows each whole card clear of the f
         if ((await elves.count()) === 0) {
           if ((await forest.count()) > 0) {
             const points = await handPoints(page);
-            const id = await forest.first().getAttribute("data-object-id");
-            const p = points.find((q) => q.id === id)!;
+            const id = await forest
+              .first()
+              .getAttribute("data-object-id", SOON)
+              .catch(() => null);
+            const p = points.find((q) => q.id === id);
+            if (!p) continue;
             await page.mouse.move(p.x, p.y, { steps: 8 });
             await page.waitForTimeout(300);
             mark("forest", page);
@@ -277,7 +282,10 @@ test("sliding the mouse along a 7-card hand shows each whole card clear of the f
           points = again;
           if (same) break;
         }
-        const id = await elves.first().getAttribute("data-object-id");
+        const id = await elves
+          .first()
+          .getAttribute("data-object-id", SOON)
+          .catch(() => null);
         const p = points.find((q) => q.id === id);
         if (!p) continue;
         // From above the hand (the Forest's play closed the fan up under a

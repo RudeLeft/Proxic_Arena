@@ -30,6 +30,7 @@ import {
   sharedDeck,
   startAMatch,
   watchGame,
+  SOON,
 } from "./match-helpers";
 
 const pkg = join(process.cwd(), "..", "Test Deck", "what-happened-deck.zip");
@@ -146,7 +147,7 @@ test("counters, triggers and reveals say what happened", async ({ browser }) => 
             "title",
             /Ajani's Pridemate's trigger: .* gained 1 life \(Soul Warden\)/,
           );
-          await chip.hover();
+          await chip.hover(SOON).catch(() => undefined);
           await page.screenshot({ path: "test-results/seen/0045-counter.png" });
           counter = true;
         }

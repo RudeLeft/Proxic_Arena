@@ -34,6 +34,7 @@ import {
   sharedDeck,
   startAMatch,
   watchGame,
+  SOON,
 } from "./match-helpers";
 import { attackWithAll, hostsMove, matchPanel, step } from "./speed-kit";
 
@@ -233,8 +234,18 @@ test("only what changed: taps, a targeted cast, combat, reload, a cut, a second 
         .getAttribute("data-kind", { timeout: 200 })
         .catch(() => null);
       if (kind === "declareAttackers" && !done.has("combat") && (await attackWithAll(host))) {
-        await matchPanel(host).locator("button.gs-act-combat:not([disabled])").click();
-        done.add("combat");
+        // Bounded (P11 test sweep, habit 4): the attack button or the card can
+        // go between the look and the click; a click that timed out looks again.
+        if (
+          await matchPanel(host)
+            .locator("button.gs-act-combat:not([disabled])")
+            .click(SOON)
+            .then(
+              () => true,
+              () => false,
+            )
+        )
+          done.add("combat");
         continue;
       }
       const growth = host.locator('[data-zone="viewer:hand"][data-choosable="true"]', {
@@ -246,8 +257,16 @@ test("only what changed: taps, a targeted cast, combat, reload, a cut, a second 
         (await growth.count()) > 0 &&
         (await host.locator('.bf-cards [data-zone^="viewer:"][data-pt]').count()) > 0
       ) {
-        await growth.first().click();
-        done.add("cast");
+        if (
+          await growth
+            .first()
+            .click(SOON)
+            .then(
+              () => true,
+              () => false,
+            )
+        )
+          done.add("cast");
       }
       for (const p of [host, guest]) await step(p, true);
       await host.waitForTimeout(150);

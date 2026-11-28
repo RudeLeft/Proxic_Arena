@@ -50,6 +50,7 @@ import {
   sharedDeck,
   startAMatch,
   watchGame,
+  SOON,
 } from "./match-helpers";
 
 const pkg = join(process.cwd(), "..", "Test Deck", "sacrifice-deck.zip");
@@ -263,8 +264,10 @@ function barterContexts(browser: Browser) {
 /** Really click one of this page's lit creatures; then wait until that card is no longer offered. */
 async function sacrificeOne(page: Page): Promise<{ id: string; name: string } | null> {
   const card = litCreature(page).first();
-  const id = (await card.getAttribute("data-object-id").catch(() => null)) ?? "";
-  const name = ((await card.textContent().catch(() => "")) ?? "").trim();
+  // Bounded (P11 test sweep, habit 4): `.catch` alone waits out the test when
+  // the lit creature goes between the loop's count and these reads.
+  const id = (await card.getAttribute("data-object-id", SOON).catch(() => null)) ?? "";
+  const name = ((await card.textContent(SOON).catch(() => "")) ?? "").trim();
   if (!id || !(await realClick(page, card))) return null;
   await expect
     .poll(

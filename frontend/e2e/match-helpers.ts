@@ -13,7 +13,14 @@
 //
 // Every locator here was read off the running application.
 
-import { expect, test, type BrowserContext, type Locator, type Page } from "@playwright/test";
+import {
+  errors,
+  expect,
+  test,
+  type BrowserContext,
+  type Locator,
+  type Page,
+} from "@playwright/test";
 import { execFileSync } from "node:child_process";
 import { basename, extname, join } from "node:path";
 import { importPackage, noticeCard, secondUser, shareOpenDeckWith, testUser } from "./helpers";
@@ -508,6 +515,30 @@ export async function isAsked(page: Page): Promise<boolean> {
       .locator(".gs-question, .gs-your-move, .gs-combat, .gs-win, .gs-opening, .gs-discard")
       .count()) > 0
   );
+}
+
+/**
+ * A short bound for one action inside a game loop (P11 test sweep, habit 4,
+ * as afde9d61): the element it names can go between the loop's look and the
+ * action (the question answered, the window closed, the card no longer
+ * playable), and an unbounded action then waits for the rest of the test.
+ */
+export const SOON = { timeout: 5_000 };
+
+/**
+ * One pass of a game loop's step whose actions are bounded (SOON): an action
+ * that timed out because its element went means "look again" -- the step
+ * returns false and the loop goes round -- never a hang or a failure. Any
+ * other error, an `expect` among them, still fails the test.
+ */
+export async function orLookAgain(step: () => Promise<unknown>): Promise<boolean> {
+  try {
+    await step();
+    return true;
+  } catch (e) {
+    if (e instanceof errors.TimeoutError) return false;
+    throw e;
+  }
 }
 
 /**

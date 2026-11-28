@@ -25,6 +25,7 @@ import {
   sharedDeck,
   startAMatch,
   discardIfAsked,
+  SOON,
 } from "./match-helpers";
 
 test.describe.configure({ timeout: 900_000 });
@@ -88,11 +89,24 @@ test("a Leyline in the opening hand can begin the game on the battlefield, uncas
             await expect(panel.getByText(/They aren't cast and cost nothing/)).toBeVisible();
             await page.screenshot({ path: "test-results/seen/leyline-offer.png", fullPage: true });
 
-            began.push({ page, name: labels[0]!.split(/ [·—] /)[0]! });
-            await options.first().click();
+            // Bounded (P11 test sweep, habit 4): the offer can go between the
+            // look and the click; a click that timed out looks again.
+            if (
+              await options
+                .first()
+                .click(SOON)
+                .then(
+                  () => true,
+                  () => false,
+                )
+            )
+              began.push({ page, name: labels[0]!.split(/ [·—] /)[0]! });
           } else {
             // One is enough: "no more" is the other answer to test.
-            await panel.getByRole("button", { name: "Pass" }).click();
+            await panel
+              .getByRole("button", { name: "Pass" })
+              .click(SOON)
+              .catch(() => undefined);
           }
           handled = true;
           break;
