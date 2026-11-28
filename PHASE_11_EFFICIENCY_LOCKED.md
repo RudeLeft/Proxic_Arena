@@ -4527,3 +4527,71 @@ Test-only; no product code changed. Branch `p11-b3-build`; each flake's row in R
 - **Owner decision, 2026-11-28 ("Leave it", Option C):** `match-stack-rests:82` (CI 45906524872). The server's 3400 ms allowance stays. The test now owes the full 2.5 s only when the card arrived in time, and otherwise what the server's hold leaves (cc3f7889). Spec 0105 has the owner note beside Amendment 2.
 - **Left Open:** `match-damage-tray` (a Keep never answered; a different cause from `settlePregame`; keep the server log next time); the rest of the `settlePregame` row's symptoms (in the `WORKER_UNREACHABLE` hour); Lab `unreachable` (ante), which is being changed on another branch.
 - **Evidence (stack A rebuilt from this branch):** `match-numbers` 3/3; `match-big-combat` 3/3, and bitten with the page's `data-attacking` removed; `match-stack-rests` 3/3, with four faked records (two fail as they should, two late arrivals pass); `ci-speed --alone admin auth` 6/6 after the auth fix (1 of 3 failed before it); `fixes0089screen` 10/10 under a Docker build, bitten three ways; the full gates.
+
+**P11-B6 progress, 2026-11-28 (moments never seen live; branch `p11-b6-build`):**
+
+*The count.* Every Lab game CI plays (78 scripts, 442 games, every one exit 0) was run on
+56580806 with traces kept, and each trace read for the moments, off the
+boards both seats were sent (a scratch counter, not committed: a Class on a
+battlefield and an ability of it on the stack; a token named Treasure, and a
+payment's mana from it; the monarch designation changing seats; a move graveyard
+or exile -> stack by the card's own owner). The browser specs were read for
+the same (SOURCE: their decks and their clicks).
+
+| Moment | Lab games (RUN, 442) | Browser specs (SOURCE) |
+|---|---|---|
+| A Class cast / levelled | 0 / 0 | 0 |
+| A Treasure made / spent for mana | 3 (Strike It Rich; Blooming Blast's gift; Fain, the Broker) / 1 (`spent-treasures`) | 0 (no browser deck makes one) |
+| The monarch passing | 1 (`players-monarch`: Thorn of the Black Rose, Bob -> Alice) | 0 (`match-state` makes a monarch; nobody takes it) |
+| Your own card cast from your graveyard | 3 (Think Twice's flashback, Uro's escape, Commit // Memory's aftermath) | 2 click it (`match-cast-from-pile`, `match-last-jumps`: Think Twice) |
+| Your own card cast from exile | 8 (adventures x3, plot, suspend, cascade x2, a battle) | 0 |
+
+So the row was half out of date: a Treasure, the monarch passing and
+graveyard casts had been seen in the Lab (and graveyard casts clicked);
+what had never been seen anywhere was a Class, and no browser game had
+made a Treasure, passed the monarch or cast from exile. The corpus cards
+for these (Ranger Class, Deadly Dispute, Palace Jailer's exile-until) had
+never been played at all.
+
+*Lab games:* `scripts/check-moments.py` (in CI's list): `class` (Ranger
+Class: cast, its Wolf; Level 2 then Level 3, each only after the last; the
+Level 2 attack trigger's counter on the Wolf; at Level 3 a Grizzly Bears cast
+from the top of the library, which Alice alone is shown, Bob never its id
+before the cast), `dispute` (Deadly Dispute: a Rats sacrificed as its cost,
+two drawn that Bob is never told, a Treasure; the Treasure pays for a second
+Rats and its move says `spent`), `jailer` (Palace Jailer: Alice the monarch,
+Bob's Bears exiled; Bob's attack takes the monarch and the Bears comes
+back). Both seats checked in each. Three runs, 3/3 OK each (11-12 s); the
+hidden checks and the wording check over their traces (snapshot-first,
+hidden-hands, hidden-log, kinds, hidden-tops, hidden-mulligans,
+hidden-information, wording, deltas): all OK, three times. The two new
+hidden guards bite: Bob's boards given Alice's `libraryTop`, or her hand's
+ids, and each scenario says WRONG. Ledger: Ranger Class and Deadly Dispute
+PASSED, Palace Jailer's evidence extended.
+
+*Real-click game:* `e2e/match-moments.spec.ts`, deck
+`protocol/fixtures/moments-deck` (built in CI), dealt (spec 0098). The host
+really clicks: Smitten Swordmaster, then Curry Favor in its panel; the
+Knight in the exile fan later (cast from exile); Ranger Class, later on the
+battlefield, then Level 2 in its panel; Deadly Dispute and a Spirit token as
+its cost; the Treasure to pay Level 2; Lingering Souls, then again in the
+graveyard fan (flashback, then exiled); Palace Jailer and one of the guest's
+Bears. The guest attacks; the monarch's crown moves to the guest's plate on
+both pages and the Bears comes back. Stills of each moment, both pages,
+1920x1080. Stack B: passed 4 of 5 runs (202-212 s; the first of them with temporary
+debug stills, since removed); the other failed
+before its game, opening a room, while the whole server answered in 10-15 s
+(ROADMAP's flake list). At CI speed (`node ci/ci-speed.mjs --alone`, 4x CPU)
+it passed in 4.7 min, 0 delta mismatches on either page. It bites: with the
+exile fan emptied in the page (`pileFan.ts` `fanCards`, a test-only edit,
+reverted) the Knight never stands in the fan and the game stalls, failed.
+
+*Found (reported to the owner, not built):* **the board never says which
+level a Class is at.** The worker sends Ranger Class the same at Levels 1, 2
+and 3 (no field changes; RUN, `check-moments.py class` prints it), so the
+card on the table looks the same at every level, on both pages (stills
+`b6-2-class-level-2-*`); only its ability panel tells (Level 3 "can't be used
+right now" until Level 2). Forge keeps it (`CardView#getClassLevel`).
+Left open: whether and how the board should show a Class's level is the
+owner's question (it would be a new board fact from the worker and a mark on
+the card: a spec, not B6). Not pushed; CI has not run these yet.
