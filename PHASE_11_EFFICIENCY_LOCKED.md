@@ -4592,6 +4592,8 @@ and 3 (no field changes; RUN, `check-moments.py class` prints it), so the
 card on the table looks the same at every level, on both pages (stills
 `b6-2-class-level-2-*`); only its ability panel tells (Level 3 "can't be used
 right now" until Level 2). Forge keeps it (`CardView#getClassLevel`).
-Left open: whether and how the board should show a Class's level is the
-owner's question (it would be a new board fact from the worker and a mark on
-the card: a spec, not B6). Not pushed; CI has not run these yet.
+**Owner answer 2026-11-28 (by prompt; canvas `Proxic canvases/class-level-mark.html`):
+"Phase 12 list" (Option A):** a Class's level goes with Phase 12's card
+statuses (it was already on that list, "Class level", since 2026-11-13) and is
+designed there with the other gold squares, on both screens. Nothing changes in
+Phase 11.
