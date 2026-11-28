@@ -162,7 +162,13 @@ test("Admin asks nothing while its browser tab is hidden, and reads again on com
     // The other tabs' lists are read ahead once the page is drawn: let them land.
     await page.waitForTimeout(1_000);
     const asked: string[] = [];
-    page.on("request", (r) => asked.push(new URL(r.url()).pathname));
+    // The data it asks for, not its code: at CI speed the page's later code
+    // chunks were still loading here (CPU 4x, P11 test sweep: nine
+    // /assets/*.js after the 1 s), which is no re-read of a list.
+    page.on("request", (r) => {
+      const path = new URL(r.url()).pathname;
+      if (path.startsWith("/api/")) asked.push(path);
+    });
     await page.evaluate(() => {
       (window as unknown as { __hidden: boolean }).__hidden = true;
       document.dispatchEvent(new Event("visibilitychange"));
