@@ -65,7 +65,26 @@ test("a card you may cast from your graveyard: no window, and a click on it cast
 
   try {
     const deckName = await sharedDeck(host, guest, delverPackage);
-    await startAMatch(host, guest, deckName, { settle: false });
+    // DEALT (spec 0098; P11 test sweep, habit 2). Undealt, Think Twice had to
+    // be drawn, cast and its flashback paid for by luck, and twice on CI the
+    // game stood or ended first ("the game has not moved for 120 s", "the
+    // game ended before the test was done: ... turn 94"; ROADMAP's flakes).
+    // The host opens with Think Twice and the lands to cast it and then its
+    // flashback ({2}{U}); the guest holds only Islands, so no Counterspell
+    // meets either cast. Mulligans and digging below stay as a fallback.
+    await startAMatch(host, guest, deckName, {
+      settle: false,
+      deal: {
+        host: {
+          hand: ["Island", "Island", "Island", "Think Twice", "Island", "Opt", "Island"],
+          top: ["Island", "Think Twice", "Island", "Island", "Island", "Island"],
+        },
+        guest: {
+          hand: ["Island", "Island", "Island", "Island", "Island", "Island", "Island"],
+          top: ["Island", "Island", "Island", "Island", "Island", "Island"],
+        },
+      },
+    });
 
     const panel = matchPanel(host);
     // Think Twice in the fan beside the host's plate, from the graveyard.

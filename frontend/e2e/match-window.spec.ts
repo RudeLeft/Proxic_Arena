@@ -61,7 +61,30 @@ test("your own spell counts down from 5 and resolves; a click on the countdown r
     await signInAs(guest, secondUser, secondPassword);
     await clearEverything(guest);
     const deck = await sharedDeck(host, guest, pkg);
-    await startAMatch(host, guest, deck);
+    // DEALT (spec 0098; P11 test sweep, habit 2). Undealt, each of the four
+    // windows needed two burn spells in hand and three untapped Mountains by
+    // luck, and once the opponent died on turn 37 before the next step (the
+    // note below). The host opens with four Mountains and three Shocks and
+    // draws lands and more burn: four Shocks, a Bolt and a Strike are 14 damage, so the
+    // opponent outlives all four windows. The guest holds only Mountains.
+    const mountains = (n: number) => Array.from({ length: n }, () => "Mountain");
+    await startAMatch(host, guest, deck, {
+      deal: {
+        host: {
+          hand: ["Mountain", "Mountain", "Shock", "Mountain", "Shock", "Mountain", "Shock"],
+          top: [
+            "Mountain",
+            "Shock",
+            "Mountain",
+            "Lightning Bolt",
+            "Mountain",
+            "Lightning Strike",
+            "Mountain",
+          ],
+        },
+        guest: { hand: mountains(7), top: mountains(7) },
+      },
+    });
 
     // Spec 0004's Hold button is gone (F-0005-D).
     await expect(matchPanel(host).locator("button.gs-hold")).toHaveCount(0);
@@ -229,6 +252,9 @@ test("your own spell counts down from 5 and resolves; a click on the countdown r
     // Closed, or a page left signed in follows the player into the next
     // test's game and answers for them there.
   } finally {
+    // The game ended here, not left running for the next spec (P11 test sweep, habit 5).
+    await clearEverything(host).catch(() => undefined);
+    await clearEverything(guest).catch(() => undefined);
     await host.context().close();
     await guest.context().close();
   }

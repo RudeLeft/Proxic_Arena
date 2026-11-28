@@ -49,7 +49,39 @@ test("two blockers: the damage is one tray, filled in, one click", async ({ brow
 
   try {
     const deck = await sharedDeck(host, guest, pkg);
-    await startAMatch(host, guest, deck);
+    // DEALT (spec 0098; P11 test sweep, habit 2). Undealt, the double block
+    // needed the host's big attacker and the guest's two creatures out
+    // together by luck. The host opens with Forests, an Elf, Centaur Courser
+    // and Craw Wurm; the guest with Forests and three Grizzly Bears, so two
+    // of them can block one big attacker.
+    await startAMatch(host, guest, deck, {
+      deal: {
+        host: {
+          hand: [
+            "Forest",
+            "Llanowar Elves",
+            "Forest",
+            "Centaur Courser",
+            "Forest",
+            "Craw Wurm",
+            "Forest",
+          ],
+          top: ["Forest", "Giant Spider", "Forest", "Forest", "Forest"],
+        },
+        guest: {
+          hand: [
+            "Forest",
+            "Grizzly Bears",
+            "Forest",
+            "Grizzly Bears",
+            "Forest",
+            "Grizzly Bears",
+            "Forest",
+          ],
+          top: ["Forest", "Forest", "Forest", "Forest"],
+        },
+      },
+    });
     let trays = 0;
     let onePointAsked = 0;
     const deadline = Date.now() + 780_000;

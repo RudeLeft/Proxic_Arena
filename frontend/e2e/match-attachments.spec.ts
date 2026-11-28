@@ -46,7 +46,38 @@ test("attachments are drawn with what they modify, on either side of the table",
 
   try {
     const deckName = await sharedDeck(host, guest, attachmentPackage);
-    await startAMatch(host, guest, deckName);
+    // DEALT (spec 0098; P11 test sweep, habit 2). Undealt, the host needed
+    // Raging Goblin, Bonesplitter, Rabbit Battery and Pacifism and both
+    // colours of land, and the guest Grizzly Bears and Forests, all by luck.
+    // Each now opens with them.
+    await startAMatch(host, guest, deckName, {
+      deal: {
+        host: {
+          hand: [
+            "Mountain",
+            "Raging Goblin",
+            "Plains",
+            "Bonesplitter",
+            "Mountain",
+            "Pacifism",
+            "Rabbit Battery",
+          ],
+          top: ["Mountain", "Plains", "Mountain", "Mountain", "Plains", "Mountain"],
+        },
+        guest: {
+          hand: [
+            "Forest",
+            "Forest",
+            "Grizzly Bears",
+            "Forest",
+            "Grizzly Bears",
+            "Forest",
+            "Forest",
+          ],
+          top: ["Forest", "Forest", "Forest", "Forest"],
+        },
+      },
+    });
 
     // PHASE_07: the board draws an Aura or Equipment as a name tag on its
     // host, in the host's slot (AMENDMENT 4); a tag's label says whose it is.

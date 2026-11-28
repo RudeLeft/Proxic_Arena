@@ -129,7 +129,29 @@ test("seven Goblins die: no order question for copies, one target, one yes to al
   await clearEverything(guest);
   try {
     const deck = await sharedDeck(host, guest, pkg);
-    await startAMatch(host, guest, deck);
+    // DEALT (spec 0098; P11 test sweep, habit 2). Undealt, the host had to
+    // draw Boggart Shenanigans, three Goblins and a wipe (4 of 60 each) by
+    // luck inside 13 minutes. The host opens with the lands, Boggart
+    // Shenanigans, two Goblin makers and Pyroclasm, and draws more lands, a
+    // third maker and a second wipe; the guest, who only passes, holds lands.
+    const mountains = (n: number) => Array.from({ length: n }, () => "Mountain");
+    await startAMatch(host, guest, deck, {
+      deal: {
+        host: {
+          hand: [
+            "Mountain",
+            "Mountain",
+            "Boggart Shenanigans",
+            "Dragon Fodder",
+            "Mountain",
+            "Krenko's Command",
+            "Pyroclasm",
+          ],
+          top: ["Mountain", "Hordeling Outburst", "Mountain", "Pyroclasm", "Mountain", "Mountain"],
+        },
+        guest: { hand: mountains(7), top: mountains(6) },
+      },
+    });
 
     // A wipe was put on the stack with the Goblins on the table; they died
     // when the Goblin count then fell to none.

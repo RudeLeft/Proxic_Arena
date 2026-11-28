@@ -57,7 +57,26 @@ test("under Mindslaver the controller answers for the other player and sees thei
 
   try {
     const deckName = await sharedDeck(host, guest, slaverPackage);
-    await startAMatch(host, guest, deckName, { settle: false });
+    // DEALT (spec 0098; P11 test sweep, habit 2): the host opens with
+    // Mindslaver (undealt, 4 of 60, kept only after up to two mulligans).
+    // The mulligan rule below stays as a fallback.
+    await startAMatch(host, guest, deckName, {
+      settle: false,
+      deal: {
+        host: {
+          hand: [
+            "Mindslaver",
+            "Mountain",
+            "Mountain",
+            "Mountain",
+            "Mountain",
+            "Mountain",
+            "Mountain",
+          ],
+          top: ["Mountain", "Mountain", "Mountain", "Mountain", "Mountain", "Mountain"],
+        },
+      },
+    });
 
     const controlling = matchPanel(host).getByRole("heading", {
       name: new RegExp(`Playing for ${secondUser}`),

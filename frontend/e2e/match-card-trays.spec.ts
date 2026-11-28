@@ -83,7 +83,16 @@ test("the card trays: order, rows, a hidden zone, the split and the piles, answe
 
   try {
     const deck = await sharedDeck(host, guest, pkg);
-    await startAMatch(host, guest, deck);
+    // DEALT (spec 0098; P11 test sweep, habit 2). Undealt, all five trays
+    // had to come from whatever the bots drew inside 13 minutes. Each seat
+    // opens with lands of both colours, Ponder, Preordain, Demonic Tutor and
+    // Brainstorm, and draws lands, Fact or Fiction (the split and the piles)
+    // and Impulse.
+    const dealt = {
+      hand: ["Island", "Island", "Swamp", "Ponder", "Preordain", "Demonic Tutor", "Brainstorm"],
+      top: ["Island", "Fact or Fiction", "Island", "Impulse", "Swamp", "Island"],
+    };
+    await startAMatch(host, guest, deck, { deal: { host: dealt, guest: dealt } });
     const required = ["order", "rows", "hidden", "split", "piles"];
     const deadline = Date.now() + 780_000;
 

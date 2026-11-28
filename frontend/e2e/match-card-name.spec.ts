@@ -60,7 +60,23 @@ test("naming a card is a search over Forge's names, and the pick is one of them"
 
   try {
     const deckName = await sharedDeck(host, guest, namingPackage);
-    await startAMatch(host, guest, deckName);
+    // DEALT (spec 0098; P11 test sweep, habit 2). Undealt, both naming cards
+    // (4 of 60 each) had to be drawn by luck; CI once missed the Needle (the
+    // note below). Each seat opens with lands, a Pithing Needle and a
+    // Phyrexian Revoker, so both naming questions come on the first turns.
+    const dealt = {
+      hand: [
+        "Mountain",
+        "Pithing Needle",
+        "Mountain",
+        "Phyrexian Revoker",
+        "Mountain",
+        "Mountain",
+        "Mountain",
+      ],
+      top: ["Mountain", "Mountain", "Mountain", "Mountain"],
+    };
+    await startAMatch(host, guest, deckName, { deal: { host: dealt, guest: dealt } });
 
     const seen = { any: false, nonland: false };
     const naming = /^Name a (nonland )?card$/;

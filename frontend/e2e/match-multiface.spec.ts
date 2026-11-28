@@ -51,7 +51,22 @@ test("a two-faced card turns over: same card, Forge's other face, no borrowed pi
 
   try {
     const deckName = await sharedDeck(host, guest, delverPackage);
-    await startAMatch(host, guest, deckName, { settle: false });
+    // DEALT (spec 0098; P11 test sweep, habit 2). Undealt, Delver had to be
+    // drawn and cast, and then an upkeep reveal show an instant or sorcery,
+    // each a gamble. The host opens with Delver and Islands and every card
+    // on top is an instant or sorcery, so the first upkeep with Delver out
+    // flips it; the guest holds only Islands (no Counterspell meets it).
+    const islands = (n: number) => Array.from({ length: n }, () => "Island");
+    await startAMatch(host, guest, deckName, {
+      settle: false,
+      deal: {
+        host: {
+          hand: ["Island", "Delver of Secrets", ...islands(5)],
+          top: ["Opt", "Consider", "Think Twice", "Brainstorm", "Impulse", "Opt"],
+        },
+        guest: { hand: islands(7), top: islands(6) },
+      },
+    });
 
     const mine = matchPanel(host).locator(
       '.bf-cards button[data-controller="viewer"][data-object-id]:not([data-zone="viewer:hand"])',

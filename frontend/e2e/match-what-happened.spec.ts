@@ -69,7 +69,23 @@ test("counters, triggers and reveals say what happened", async ({ browser }) => 
   let sawTray = false;
   const landTurn = new Map<Page, string>();
   try {
-    await startAMatch(host, guest, deck);
+    // DEALT (spec 0098; P11 test sweep, habit 2). Undealt, Soul Warden,
+    // Pridemate and Ringleader (4 of 60 each) had to come by luck inside 12
+    // minutes. Each seat opens with the lands for both colours, Soul Warden
+    // and two Pridemates, and draws Goblin Ringleader at its fourth land.
+    const dealt = {
+      hand: [
+        "Plains",
+        "Plains",
+        "Soul Warden",
+        "Ajani's Pridemate",
+        "Mountain",
+        "Ajani's Pridemate",
+        "Mountain",
+      ],
+      top: ["Mountain", "Goblin Ringleader", "Plains", "Mountain", "Ajani's Pridemate", "Plains"],
+    };
+    await startAMatch(host, guest, deck, { deal: { host: dealt, guest: dealt } });
     const end = Date.now() + 720_000;
     const watch = watchGame([host, guest], () => ({ counter, revealed, closeUp, sawWords }));
     // CI run 45925233990: the loop once ended on the close-up alone, before

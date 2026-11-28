@@ -64,7 +64,24 @@ test("poison, energy and the monarch show on the board as Forge's state", async 
 
   try {
     const deckName = await sharedDeck(host, guest, statePackage);
-    await startAMatch(host, guest, deckName);
+    // DEALT (spec 0098; P11 test sweep, habit 2). Undealt, an infect
+    // creature, an energy card and a Palace card had to be drawn by luck,
+    // and nobody blocks, so the game could end on poison before the monarch
+    // showed. Each seat opens with Glistener Elf, Servant of the Conduit and
+    // Palace Jailer and the lands for them.
+    const dealt = {
+      hand: [
+        "Forest",
+        "Glistener Elf",
+        "Plains",
+        "Servant of the Conduit",
+        "Forest",
+        "Plains",
+        "Palace Jailer",
+      ],
+      top: ["Forest", "Plains", "Forest", "Plains", "Forest", "Plains"],
+    };
+    await startAMatch(host, guest, deckName, { deal: { host: dealt, guest: dealt } });
 
     // Spec 0038: counters and markers are in the status trays.
     const totals = (page: Page) => matchPanel(page).locator(".gs-seat, .gs-status");
