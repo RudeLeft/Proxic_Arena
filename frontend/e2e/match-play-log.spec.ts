@@ -196,7 +196,8 @@ test("each player's play log, the floating window and the window of its own", as
       names[page === host ? "host" : "guest"] = plates.join("|");
     }
     const logs: Record<string, { text: string; cards: string[] }[]> = {};
-    const me = { host: await playerName(host), guest: await playerName(guest) };
+    // Each log opened first: a player's name is read off their own log.
+    const opened: Record<string, Locator> = {};
     for (const [who, page] of [
       ["host", host],
       ["guest", guest],
@@ -204,6 +205,14 @@ test("each player's play log, the floating window and the window of its own", as
       const log = await openLog(page);
       await expect(log.locator(".gs-log-ent").first()).toBeVisible({ timeout: 30_000 });
       await expect(chatOf(page).getByRole("tab", { name: /^Chat/ })).toBeVisible();
+      opened[who] = log;
+    }
+    const me = { host: await playerName(host), guest: await playerName(guest) };
+    for (const [who, page] of [
+      ["host", host],
+      ["guest", guest],
+    ] as const) {
+      const log = opened[who]!;
       // The log read once it holds what is checked below (P11 test sweep,
       // habit 3): its later lines can draw after the first one shows.
       const names = [me.host, me.guest];
