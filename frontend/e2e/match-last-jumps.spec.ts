@@ -256,6 +256,18 @@ function q3Over(flashes: Flash[]) {
   return last >= 0 && flashes.at(-1)!.t - flashes[last]!.t > 1500;
 }
 
+/**
+ * "A frame of grace" at a moment (P11 test sweep, habit 1, as 45d8ed72 and
+ * 37fa24f2): the frame gap the page really had there, never less than the
+ * 50 ms this spec always allowed. A fixed 50 ms was three frames on a fast
+ * machine and less than one on a slow runner (60-100 ms frames at 4x CPU),
+ * so the frame just before a swap was judged as if it came after it.
+ */
+function graceAt(samples: { t: number }[], i: number) {
+  const gap = i > 0 ? samples[i]!.t - samples[i - 1]!.t : 0;
+  return Math.max(50, gap);
+}
+
 /** Q2's look on one page, from its frames (F-0099-C, E, and Amendment 1's F-0099-M). */
 function checkQ2(name: string, samples: Sample[], tile: 0 | 1) {
   const firstGhost = samples.findIndex((s) => s.ghost > 0.15);
@@ -294,24 +306,31 @@ function checkQ2(name: string, samples: Sample[], tile: 0 | 1) {
   const n0 = Number(start[0]);
   // A frame of grace at each end (the two runs swap on the same frame).
   const one = (s: Sample) => s.tiles[tile]!.length === 1;
-  const held = samples.filter((s) => s.t < samples[lastGhost]!.t - 50 && one(s));
+  const held = samples.filter(
+    (s) => s.t < samples[lastGhost]!.t - graceAt(samples, lastGhost) && one(s),
+  );
   for (const s of held)
     expect(Number(s.tiles[tile]![0]), `${name}: the number at ${s.t.toFixed(0)} ms`).toBe(n0);
   // Q3: never 2 before Village Rites' card has gone (its ghost drawn last).
-  const beforeSpell = samples.filter((s) => s.t < samples[lastSpell]!.t - 50 && one(s));
+  const beforeSpell = samples.filter(
+    (s) => s.t < samples[lastSpell]!.t - graceAt(samples, lastSpell) && one(s),
+  );
   for (const s of beforeSpell)
     expect(
       Number(s.tiles[tile]![0]),
       `${name}: the number at ${s.t.toFixed(0)} ms, Village Rites still on its way`,
     ).toBeLessThanOrEqual(n0 + 1);
-  const later = samples.filter((s) => s.t > samples[lastGhost]!.t + 300);
+  // And the catching up after a landing: 300 ms, or two of the page's frames
+  // there if those are longer (habit 1).
+  const catchUp = Math.max(300, 2 * graceAt(samples, lastGhost), 2 * graceAt(samples, lastSpell));
+  const later = samples.filter((s) => s.t > samples[lastGhost]!.t + catchUp);
   expect(
     later.some((s) => Number(s.tiles[tile]![0]) >= n0 + 1),
     `${name}: the number counts the Agent once it has landed`,
   ).toBe(true);
   // ... and it ends at 2: both cards counted, once each.
   const both = Math.max(samples[lastGhost]!.t, samples[lastSpell]!.t);
-  const settled = samples.filter((s) => s.t > both + 300 && s.t < both + 1500 && one(s));
+  const settled = samples.filter((s) => s.t > both + catchUp && s.t < both + 1500 && one(s));
   expect(settled.length, `${name}: frames after both landed`).toBeGreaterThan(0);
   for (const s of settled)
     expect(Number(s.tiles[tile]![0]), `${name}: the number at ${s.t.toFixed(0)} ms`).toBe(n0 + 2);
@@ -353,10 +372,16 @@ function checkFlash(name: string, flashes: Flash[], tile: 0 | 1) {
   expect(toExile, `${name}: nearer the Exile tile than the Graveyard tile`).toBeLessThan(toGrave);
   const first = flashes.find((s) => s.exile[tile]!.length === 1)!;
   const n0 = Number(first.exile[tile]![0]);
-  for (const s of flashes.filter((s) => s.t < flashes[last]!.t - 50 && s.exile[tile]!.length === 1))
+  for (const s of flashes.filter(
+    (s) => s.t < flashes[last]!.t - graceAt(flashes, last) && s.exile[tile]!.length === 1,
+  ))
     expect(Number(s.exile[tile]![0]), `${name}: the Exile number at ${s.t.toFixed(0)} ms`).toBe(n0);
   expect(
-    flashes.some((s) => s.t > flashes[last]!.t + 300 && Number(s.exile[tile]![0]) === n0 + 1),
+    flashes.some(
+      (s) =>
+        s.t > flashes[last]!.t + Math.max(300, 2 * graceAt(flashes, last)) &&
+        Number(s.exile[tile]![0]) === n0 + 1,
+    ),
     `${name}: the Exile number counts it once it has landed`,
   ).toBe(true);
 }

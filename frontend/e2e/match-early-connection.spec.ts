@@ -310,6 +310,26 @@ test("into the game by the early connection: reload, a second tab, spectate; no 
           }, 1_500);
         });
       });
+      // The page's own clock for the fallback (P11 test sweep, habit 1): when
+      // each game connection was made and when one heard its close, in the
+      // page. The test's own clock adds the trip from the route to the page
+      // and back as a Playwright event, which a slow runner stretches.
+      await page.addInitScript(() => {
+        const log: { url: string; made?: number; closed?: number }[] = [];
+        (window as unknown as { __sockets: typeof log }).__sockets = log;
+        const Real = window.WebSocket;
+        window.WebSocket = class extends Real {
+          constructor(url: string | URL, protocols?: string | string[]) {
+            super(url, protocols);
+            const entry: { url: string; made?: number; closed?: number } = {
+              url: new URL(String(url), location.href).pathname,
+              made: performance.now(),
+            };
+            log.push(entry);
+            this.addEventListener("close", () => (entry.closed = performance.now()));
+          }
+        };
+      });
       await guest.close();
       void page.goto("/game").catch(() => undefined);
       await expect.poll(() => routed, { timeout: 30_000 }).toBe(true);
@@ -330,8 +350,24 @@ test("into the game by the early connection: reload, a second tab, spectate; no 
       console.log(
         `[early] ended while loading: the page's own connection ${fallbackMs} ms after the 4003`,
       );
-      // At once, not after a reconnect's wait (MATCH_RECONNECT_DELAYS starts at 500 ms).
-      expect(fallbackMs).toBeLessThan(450);
+      // At once, not after a reconnect's wait (MATCH_RECONNECT_DELAYS starts at
+      // 500 ms): judged on the page's own clock, from the early connection's
+      // close to the game's own connection being made (habit 1).
+      const inPage = await page.evaluate(() => {
+        const log = (
+          window as unknown as {
+            __sockets: { url: string; made?: number; closed?: number }[];
+          }
+        ).__sockets;
+        const early = log.find((s) => s.url === "/ws/matches/current" && s.closed !== undefined);
+        const own = log.find(
+          (s) => s.url.startsWith("/ws/matches/") && s.url !== "/ws/matches/current",
+        );
+        return early && own ? own.made! - early.closed! : null;
+      });
+      console.log(`[early] on the page's clock: ${inPage?.toFixed(0)} ms`);
+      expect(inPage, "the page saw the early connection close, then made its own").not.toBeNull();
+      expect(inPage!).toBeLessThan(450);
       await expect
         .poll(
           async () =>

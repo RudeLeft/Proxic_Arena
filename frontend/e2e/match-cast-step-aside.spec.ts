@@ -238,7 +238,14 @@ test("paying with an Elf under the casting card: it steps aside, the Elf taps in
               ).toFixed(0)}, sideways ${Math.max(...mine.map((s) => Math.abs(s.dx))).toFixed(0)}`,
             );
             // F-0091-B: it went up (the payer's cards are below it) and aside...
-            expect(asideMine.length, "frames with the card stepping aside").toBeGreaterThan(10);
+            // How long it stood aside, not how many frames were drawn meanwhile
+            // (P11 test sweep, habit 1): "more than 10 frames" was 170 ms at 60
+            // fps, and a stalled runner draws far fewer frames in the same time.
+            expect(asideMine.length, "frames with the card stepping aside").toBeGreaterThan(1);
+            expect(
+              asideMine.at(-1)!.t - asideMine[0]!.t,
+              "the card stood aside for a while (ms)",
+            ).toBeGreaterThan(150);
             expect(Math.min(...mine.map((s) => s.dy)), "moved up").toBeLessThan(-60);
             expect(Math.max(...mine.map((s) => Math.abs(s.dx))), "and aside").toBeGreaterThan(20);
             // ...and came back to its exact place (or flew on, if this paid it all).

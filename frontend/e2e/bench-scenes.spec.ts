@@ -198,18 +198,21 @@ test.describe("Phase 10's moments, timed (spec 0090)", () => {
       // bring every clock up to now first (CI run 45896843614: wash, two
       // animations "28.2 ms left" each, identical; the same code passed an
       // hour before on d08294d6).
-      await page.evaluate(
+      // And those two frames' gap is the page's own frame here: "within a
+      // frame" is that, never less than the 20 ms allowed before (P11 test
+      // sweep, habit 1; a frame at 4x CPU or on a busy runner is 33-67 ms).
+      const frame = await page.evaluate(
         () =>
-          new Promise<void>((done) =>
-            requestAnimationFrame(() => requestAnimationFrame(() => done())),
+          new Promise<number>((done) =>
+            requestAnimationFrame((a) => requestAnimationFrame((b) => done(b - a))),
           ),
       );
       const still = await left();
       hurried[scene] = { moving: n, stillRunningAfter160ms: still.length };
       // Each finished (or within a frame of it) a tenth of a second later.
       expect(
-        still.filter((a) => a.left > 20),
-        `${scene}: animations a key did not hurry`,
+        still.filter((a) => a.left > Math.max(20, frame)),
+        `${scene}: animations a key did not hurry (a frame here: ${frame.toFixed(1)} ms)`,
       ).toEqual([]);
     }
     console.log(JSON.stringify({ hurried }));

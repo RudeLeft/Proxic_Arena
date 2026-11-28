@@ -163,7 +163,12 @@ test("trample: Change split keeps it all on the blocker and the defender is told
             .catch(() => null)) ?? ""
         ).trim();
         // Past combat: Main 2 (or the next turn, when the rest was passed for it).
-        if (step !== "" && !/combat/i.test(step) && guestStep !== "" && !/combat/i.test(guestStep)) {
+        if (
+          step !== "" &&
+          !/combat/i.test(step) &&
+          guestStep !== "" &&
+          !/combat/i.test(guestStep)
+        ) {
           now.lifeAfter = await lifeOf(guest, "viewer");
           if (now.split) {
             // The defender's window, a state to wait for.

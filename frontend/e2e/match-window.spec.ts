@@ -23,6 +23,7 @@ import {
   sharedDeck,
   startAMatch,
   watchGame,
+  SOON,
 } from "./match-helpers";
 
 const pkg = join(process.cwd(), "..", "Test Deck", "interaction-deck.zip");
@@ -91,26 +92,42 @@ test("your own spell counts down from 5 and resolves; a click on the countdown r
 
         if (page === host && (await windowButton.count()) > 0) {
           if (!ranOut && ranOutFrom === null) {
+            // "Still counting after 2.5 s" is 2.5 s after the window was seen,
+            // measured (P11 test sweep, habit 1): the life read, the checks
+            // and the picture before it took part of a fixed 2.5 s wait on a
+            // slow runner, and the window could run out under the test.
+            const seenAt = Date.now();
             // F-0005-B: let it run out -- no click at all.
             ranOutFrom = await opponentLife(page);
             // F-0035-H: it starts from 5, and is still counting past 2 s.
             await expect(windowButton).toContainText(/Resolves in [45]/);
             await expect(windowButton).toContainText("Click to resolve it now.");
-            await host.screenshot({ path: "test-results/seen/window-counting.png" });
-            await page.waitForTimeout(2_500);
+            await page.waitForTimeout(Math.max(0, seenAt + 2_500 - Date.now()));
             await expect(windowButton, "still counting after 2.5 s").toHaveCount(1);
+            await host.screenshot({ path: "test-results/seen/window-counting.png" });
             await expect(windowButton, "the countdown ends by itself").toHaveCount(0, {
               timeout: 6_000,
             });
           } else if (ranOut && !clicked && clickedFrom === null) {
             // F-0035-H: a click on the countdown resolves it now -- an ordinary Pass.
             clickedFrom = await opponentLife(page);
+            // The time it had left, read off the window itself (habit 1): "in
+            // N" is more than N - 1 seconds, so going within N - 1 s of the
+            // click is before it would have run out. Was a fixed 3.5 s.
+            const left = Number(
+              /Resolves in (\d)/.exec(
+                (await windowButton.textContent(SOON).catch(() => "")) ?? "",
+              )?.[1] ?? 5,
+            );
             const before = Date.now();
             await click(windowButton);
             await expect(windowButton, "a click resolves at once").toHaveCount(0, {
               timeout: 3_000,
             });
-            expect(Date.now() - before, "well before the countdown ran out").toBeLessThan(3_500);
+            expect(left, "clicked with time left on the countdown").toBeGreaterThanOrEqual(2);
+            expect(Date.now() - before, "well before the countdown ran out").toBeLessThan(
+              (left - 1) * 1_000,
+            );
           } else if (ranOut && clicked && !paused) {
             // Amendment 13 (item 1): the pause in the circle stops the
             // countdown; it waits past when it would have run out, then a

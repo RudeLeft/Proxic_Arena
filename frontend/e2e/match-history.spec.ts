@@ -208,7 +208,14 @@ test("history sent once: reload, a cut connection, a spectator and a second tab 
     expect(viewerSockets.opened[0]!.first!["kept"], "a spectator's first board is whole").toBe(
       undefined,
     );
-    await playOn(20_000);
+    // Played until it has happened, as above, not for a fixed 20 s (P11 test
+    // sweep, habit 1): a slow runner can play no trimmed board in 20 s.
+    const trimmedOn = (o: { whole: { trimmed: Record<string, number> } } | undefined) =>
+      Object.values(o?.whole.trimmed ?? {}).reduce((a, b) => a + b, 0);
+    for (let end = Date.now() + 120_000; Date.now() < end; ) {
+      await playOn(3_000);
+      if (trimmedOn(viewerSockets.opened[0]) > 0 && Date.now() > end - 100_000) break;
+    }
     expect(
       Object.values(viewerSockets.opened[0]!.whole.trimmed).reduce((a, b) => a + b, 0),
       "the spectator was sent trimmed boards too",
@@ -237,7 +244,10 @@ test("history sent once: reload, a cut connection, a spectator and a second tab 
     sameAcrossConnections("spectator, reloaded", viewerSockets, 1);
 
     // The game goes on over the new connections, trimmed again...
-    await playOn(25_000);
+    for (let end = Date.now() + 120_000; Date.now() < end; ) {
+      await playOn(3_000);
+      if (trimmedOn(hostSockets.opened[1]) > 0 && Date.now() > end - 95_000) break;
+    }
     expect(
       Object.values(hostSockets.opened[1]!.whole.trimmed).reduce((a, b) => a + b, 0),
       "the host's new connection is trimmed too",
