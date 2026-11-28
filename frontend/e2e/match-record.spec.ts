@@ -123,6 +123,9 @@ test("a real match leaves a record of every question, answer and refusal, for th
     const records = host.getByRole("region", { name: "Game records" });
     await expect(records.getByRole("link", { name: /Download record/ }).first()).toBeVisible();
   } finally {
+    // The game ended here, not left running for the next spec (P11 test sweep, habit 5).
+    await clearEverything(host).catch(() => undefined);
+    await clearEverything(guest).catch(() => undefined);
     await host.context().close();
     await guest.context().close();
   }

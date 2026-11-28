@@ -418,6 +418,9 @@ test("only what changed: taps, a targeted cast, combat, reload, a cut, a second 
         `switches ${JSON.stringify(switches)}`,
     );
   } finally {
+    // The game ended here, not left running for the next spec (P11 test sweep, habit 5).
+    await clearEverything(host).catch(() => undefined);
+    await clearEverything(guest).catch(() => undefined);
     await host.context().close();
     await guest.context().close();
   }

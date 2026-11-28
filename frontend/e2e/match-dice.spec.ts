@@ -324,6 +324,9 @@ test("dice tumble on the stack; the roll, sector, sprocket and crank windows say
     await expect(crank.getByRole("button", { name: "Crank", exact: true })).toBeVisible();
     await guest.screenshot({ path: "test-results/seen/w17-crank.png" });
   } finally {
+    // The game ended here, not left running for the next spec (P11 test sweep, habit 5).
+    await clearEverything(host).catch(() => undefined);
+    await clearEverything(guest).catch(() => undefined);
     await hostContext.close();
     await guestContext.close();
   }

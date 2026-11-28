@@ -121,7 +121,27 @@ export class Link {
     this.socket?.end();
   }
 
+  /**
+   * The page has gone (closed, or its context): stop for good (P11 test sweep,
+   * habit 5). Without this the relay kept its server socket open and went on
+   * handing messages to a page that was gone ("Target page closed", on into
+   * the next spec's trace), and the server went on hearing a live
+   * connection for a player whose tab had closed.
+   */
+  shutDown() {
+    this.done = true;
+    this.stalled = true;
+    if (this.spam) clearInterval(this.spam);
+    this.spam = null;
+    if (this.timer) clearTimeout(this.timer);
+    this.timer = null;
+    this.backlog = [];
+    this.backlogBytes = 0;
+    this.socket?.destroy();
+  }
+
   resume() {
+    if (this.done) return;
     this.stalled = false;
     if (this.spam) clearInterval(this.spam);
     this.spam = null;
@@ -372,10 +392,18 @@ export function newestSent(
  */
 export async function slowLink(page: Page, options: LinkOptions): Promise<Link[]> {
   const links: Link[] = [];
+  // Every link of this page stops when the page goes (habit 5): see shutDown.
+  let closed = false;
+  page.once("close", () => {
+    closed = true;
+    for (const link of links) link.shutDown();
+  });
   await page.routeWebSocket("**/ws/matches/**", async (route) => {
     const link = new Link(route, options);
     links.push(link);
+    if (closed) return link.shutDown();
     await link.open(page.context());
+    if (closed) link.shutDown();
   });
   return links;
 }

@@ -205,6 +205,9 @@ test("a click with nothing asked selects and does not attack; a cancelled target
 
     await clearEverything(host);
   } finally {
+    // The game ended here, not left running for the next spec (P11 test sweep, habit 5).
+    await clearEverything(host).catch(() => undefined);
+    await clearEverything(guest).catch(() => undefined);
     await host.context().close();
     await guest.context().close();
   }

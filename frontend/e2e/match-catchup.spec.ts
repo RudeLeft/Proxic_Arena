@@ -304,6 +304,9 @@ test("a stalled page catches up: replay, skip, jump with the window, a refresh s
       .toBe(windowsBefore);
     expect.soft(link().url, "a fresh page names no board").not.toContain("resume=");
   } finally {
+    // The game ended here, not left running for the next spec (P11 test sweep, habit 5).
+    await clearEverything(host).catch(() => undefined);
+    await clearEverything(guest).catch(() => undefined);
     await hostContext.close();
     await guestContext.close();
   }

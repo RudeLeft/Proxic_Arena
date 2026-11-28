@@ -267,6 +267,9 @@ test("history sent once: reload, a cut connection, a spectator and a second tab 
     );
     await second.close();
   } finally {
+    // The game ended here, not left running for the next spec (P11 test sweep, habit 5).
+    await clearEverything(host).catch(() => undefined);
+    await clearEverything(guest).catch(() => undefined);
     await host.context().close();
     await guest.context().close();
     await viewer.context().close();

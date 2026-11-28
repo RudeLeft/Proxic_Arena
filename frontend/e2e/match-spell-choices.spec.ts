@@ -664,6 +664,9 @@ test("Arc Lightning's split stands at its ripples, blue-violet; Spellskite swing
       "the peek card stands at the tile",
     ).toBeLessThan(200);
   } finally {
+    // The game ended here, not left running for the next spec (P11 test sweep, habit 5).
+    await clearEverything(host).catch(() => undefined);
+    await clearEverything(guest).catch(() => undefined);
     await host.context().close();
     await guest.context().close();
   }

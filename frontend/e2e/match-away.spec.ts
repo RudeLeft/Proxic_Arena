@@ -123,6 +123,9 @@ test("an away player: Away on their plate, then a window beside it with Keep wai
     await expect(away).toHaveCount(0);
     await expect(theirPlate.locator(".gs-seat-away")).toBeVisible();
   } finally {
+    // The game ended here, not left running for the next spec (P11 test sweep, habit 5).
+    await clearEverything(guest).catch(() => undefined);
     await guestContext.close();
+    await hostContext.close().catch(() => undefined);
   }
 });
