@@ -1,0 +1,9 @@
+12 Forest
+12 Swamp
+12 Plains
+4 Ranger Class
+4 Deadly Dispute
+4 Palace Jailer
+4 Lingering Souls
+4 Smitten Swordmaster
+4 Grizzly Bears

@@ -7,6 +7,7 @@
     "match-pause.spec.ts": 100,
     "match-speed.spec.ts": 420,
     "match-small-fixes.spec.ts": 202,
+    "match-moments.spec.ts": 210,
     "match-watching.spec.ts": 195,
     "match-cast-step-aside.spec.ts": 189,
     "match-sacrifice.spec.ts": 168,

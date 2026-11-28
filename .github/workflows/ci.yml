@@ -892,6 +892,13 @@ jobs:
           node scripts/make-ci-deck.mjs "Test Deck/pages-deck.zip" protocol/fixtures/pages-deck
           node scripts/make-ci-deck.mjs "Test Deck/pages-bad-picture-deck.zip" protocol/fixtures/pages-deck "--not-a-picture=Lightning Bolt"
 
+      # Phase 11 P11-B6 -- Ranger Class, Deadly Dispute, Palace Jailer, Lingering
+      # Souls and Smitten Swordmaster, for the real-click game of the moments no
+      # browser game had clicked (match-moments.spec.ts).
+      - name: Build the moments deck package
+        run: |
+          node scripts/make-ci-deck.mjs "Test Deck/moments-deck.zip" protocol/fixtures/moments-deck
+
       # Spec 0095 -- the owner's mono-green deck on both seats, for the
       # real-game speed test (match-speed.spec.ts).
       - name: Build the green deck package
