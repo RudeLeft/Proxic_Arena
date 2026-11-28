@@ -959,6 +959,23 @@ jobs:
         if: failure() || cancelled()
         run: docker compose -f docker-compose.yml -f docker-compose.ci.yml logs --tail 200 arena-server
 
+      # Spec 0126: the whole server log as well, kept as a file. The 200
+      # lines above did not reach back to the moment a deck check gave no
+      # answer (CI run 46174852258, match-stolen-picture). Named per
+      # machine: job-index, since a part's name holds a "/".
+      - name: Keep the whole server log, if anything failed
+        if: failure() || cancelled()
+        run: >-
+          docker compose -f docker-compose.yml -f docker-compose.ci.yml logs --no-color --timestamps arena-server
+          > "$RUNNER_TEMP/server-log.txt" 2>&1 || true
+      - uses: actions/upload-artifact@v6.0.0
+        if: failure() || cancelled()
+        with:
+          name: server-log-browser-${{ strategy.job-index }}
+          path: ${{ runner.temp }}/server-log.txt
+          if-no-files-found: ignore
+          retention-days: 7
+
       - uses: actions/upload-artifact@v6.0.0
         if: failure() || cancelled()
         with:
@@ -1076,6 +1093,19 @@ jobs:
       - name: Server log, if anything failed
         if: failure() || cancelled()
         run: docker compose -f docker-compose.yml -f docker-compose.ci.yml logs --tail 200 arena-server
+      # Spec 0126: the whole server log as well, as the browser machines keep it.
+      - name: Keep the whole server log, if anything failed
+        if: failure() || cancelled()
+        run: >-
+          docker compose -f docker-compose.yml -f docker-compose.ci.yml logs --no-color --timestamps arena-server
+          > "$RUNNER_TEMP/server-log.txt" 2>&1 || true
+      - uses: actions/upload-artifact@v6.0.0
+        if: failure() || cancelled()
+        with:
+          name: server-log-engines-${{ matrix.engine }}
+          path: ${{ runner.temp }}/server-log.txt
+          if-no-files-found: ignore
+          retention-days: 7
       - uses: actions/upload-artifact@v6.0.0
         if: always()
         with:
