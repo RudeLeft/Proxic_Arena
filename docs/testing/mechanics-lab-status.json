@@ -361,7 +361,7 @@
       "tests": "P6-AO, §6.97",
       "scenario": "The monarch designation.",
       "result": "PASSED",
-      "evidence": "scripts/check-player-state.py (worker, in CI) and frontend/e2e/match-state.spec.ts (browser), 2026-10-20. Entering makes its controller the monarch, a Forge designation on the player, shown as 'monarch'."
+      "evidence": "scripts/check-player-state.py (worker, in CI) and frontend/e2e/match-state.spec.ts (browser), 2026-10-20. Entering makes its controller the monarch, a Forge designation on the player, shown as 'monarch'. P11-B6, 2026-11-28: scripts/check-moments.py jailer (worker, in CI, three runs): Alice becomes the monarch and exiles Bob's Grizzly Bears (exiledBy Palace Jailer); Bob's Bears hits her, the monarch passes to Bob and the exiled Bears comes back to his battlefield, both seats."
     },
     "White Plume Adventurer": {
       "owner": "P6_REQUIRED",
@@ -567,6 +567,22 @@
       "scenario": "Alice's Lightning Bolt at Bob's Grizzly Bears; Bob casts Deflecting Swat at it and turns it on Alice.",
       "result": "PASSED",
       "evidence": "scripts/check-spell-choices.py swat, run in CI (2026-11-22, spec 0116). Deflecting Swat's target question has one option for the Bolt, \"Lightning Bolt on the stack\" (target:stack:), and no card on the stack; the Bolt then aims at Alice for both seats, and Alice gets the report \"Bob changed your Lightning Bolt's target to you.\" (Its free-cast condition is not checked here.)"
+    },
+    "Ranger Class": {
+      "owner": "P8_COVERAGE",
+      "required": "Exploratory",
+      "tests": "P11-B6",
+      "scenario": "Cast (its Wolf made), Level 2 then Level 3, each offered only after the level before; the Level 2 attack trigger's counter; at Level 3 a creature cast from the top of the library.",
+      "result": "PASSED",
+      "evidence": "scripts/check-moments.py class (worker, in CI), 2026-11-28, three runs. Both seats: the Class's two levels are its abilities on the stack (\"Level 2\", \"Level 3\"), the Wolf token gets its +1/+1 counter when Alice attacks, and Grizzly Bears moves library -> stack; Alice alone is shown her top card (libraryTop, uses cast), Bob never its id before the cast. Found: the board never says which level the Class is at (no field changes between levels); reported to the owner, P11-B6."
+    },
+    "Deadly Dispute": {
+      "owner": "P8_COVERAGE",
+      "required": "Exploratory",
+      "tests": "P11-B6",
+      "scenario": "A creature sacrificed as its cost; two cards drawn and a Treasure token made; the Treasure sacrificed for mana.",
+      "result": "PASSED",
+      "evidence": "scripts/check-moments.py dispute (worker, in CI), 2026-11-28, three runs. Both seats: Typhoid Rats moves to the graveyard `sacrificed`; Alice's Treasure token (an artifact) appears; a second Rats is paid with the Treasure's mana and the Treasure's move says `spent`; Bob is never sent the ids of the two cards drawn."
     }
   }
 }
