@@ -1,0 +1,128 @@
+package net.barnflix.proxic.deck
+
+import java.io.File
+import java.io.InputStream
+import java.util.concurrent.TimeUnit
+
+// Spec 0126 -- why a card checker gave no answer, for the log only.
+//
+// A deck check that got no DECK_BUILT once said nothing at all: the
+// checker's stderr was discarded and the null was silent (CI run
+// 46174852258, match-stolen-picture). These pieces keep just enough to
+// say why: the last few KB of what the checker wrote to stderr, and a
+// one-line account of how the exchange ended. No player sees any of it.
+
+/** How much of the checker's stderr is kept: the tail only, never all of it. */
+internal const val STDERR_TAIL_BYTES = 4096
+
+/** The default card-checker command: this JVM's java, the worker jar, and Forge's res folder. */
+internal fun workerCommand(
+    jar: File,
+    resRoot: String?,
+): List<String> =
+    buildList {
+        add(javaExecutable())
+        add("-jar")
+        add(jar.absolutePath)
+        resRoot?.let { add(it) }
+    }
+
+private fun javaExecutable(): String {
+    val home = System.getProperty("java.home")
+    val name = if (System.getProperty("os.name").startsWith("Windows")) "java.exe" else "java"
+    val candidate = File(File(home, "bin"), name)
+    return if (candidate.isFile) candidate.absolutePath else "java"
+}
+
+/**
+ * Drains a process's stderr on a daemon thread, keeping only the last
+ * [limit] bytes. Draining matters as much as keeping: an undrained pipe
+ * fills and stalls the process that writes to it.
+ */
+internal class StderrTail(
+    stream: InputStream,
+    private val limit: Int = STDERR_TAIL_BYTES,
+) {
+    private val ring = ByteArray(limit)
+    private var written = 0L
+    private val lock = Any()
+    private val thread =
+        Thread {
+            runCatching {
+                val chunk = ByteArray(1024)
+                while (true) {
+                    val n = stream.read(chunk)
+                    if (n < 0) break
+                    synchronized(lock) {
+                        for (i in 0 until n) {
+                            ring[(written % limit).toInt()] = chunk[i]
+                            written++
+                        }
+                    }
+                }
+            }
+        }.apply {
+            isDaemon = true
+            name = "card-checker-stderr"
+            start()
+        }
+
+    /**
+     * The kept tail as one log-safe line: lines joined with " | ",
+     * control characters dropped. Waits up to [waitMillis] for the
+     * stream to end first, so a checker that just died has said its
+     * last words.
+     */
+    fun text(waitMillis: Long = 1000): String {
+        // join(0) would wait forever: only wait when asked to.
+        if (waitMillis > 0) thread.join(waitMillis)
+        val bytes =
+            synchronized(lock) {
+                if (written <= limit) {
+                    ring.copyOf(written.toInt())
+                } else {
+                    val start = (written % limit).toInt()
+                    ring.copyOfRange(start, limit) + ring.copyOfRange(0, start)
+                }
+            }
+        return String(bytes, Charsets.UTF_8)
+            .lines()
+            .map { line -> line.filter { it >= ' ' }.trim() }
+            .filter { it.isNotEmpty() }
+            .joinToString(" | ")
+    }
+}
+
+/**
+ * Spec 0126 -- one started checker, watched: when it started and the
+ * tail of its stderr, so a silent exchange can say how it ended.
+ */
+internal class CheckerRun(
+    private val request: String,
+    val process: Process,
+    private val timeoutSeconds: Long,
+) {
+    private val startedNanos = System.nanoTime()
+    private val stderr = StderrTail(process.errorStream)
+
+    /**
+     * One line: what was asked, which step got nothing, how long it took,
+     * whether the checker exited (and its code) or was still running at
+     * the deadline, and its stderr tail. Call it BEFORE the process is
+     * shut down, or every checker looks like it exited.
+     */
+    fun silence(step: String): String {
+        val millis = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - startedNanos)
+        val alive = process.isAlive
+        val ending =
+            if (alive) {
+                "still running after ${timeoutSeconds}s (timed out)"
+            } else {
+                "exited with code ${process.exitValue()}"
+            }
+        // A live checker's stderr has not ended: take what is there now.
+        val tail = stderr.text(waitMillis = if (alive) 0 else 1000).ifEmpty { "(none)" }
+        return "card checker gave no answer: request=$request step=$step after=${millis}ms " +
+            "checker $ending; stderr tail: $tail"
+    }
+}

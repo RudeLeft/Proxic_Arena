@@ -133,7 +133,15 @@ data class ForgeDeckBuild(
     val checked: Boolean = true,
 )
 
-class CardResolver(private val config: ServerConfig) {
+class CardResolver(
+    private val config: ServerConfig,
+    /**
+     * Spec 0126 -- the command that starts one card checker for a jar.
+     * Production always uses [workerCommand]; only a test passes a
+     * stand-in checker process here.
+     */
+    private val command: (File) -> List<String> = { workerCommand(it, config.forgeResRoot) },
+) {
     private val log = LoggerFactory.getLogger(CardResolver::class.java)
     private val json = Json { ignoreUnknownKeys = true }
 
@@ -218,11 +226,13 @@ class CardResolver(private val config: ServerConfig) {
             }
 
         val reply =
-            runCatching { exchange(request, File(jar), timeoutSeconds) }.getOrNull()
+            runCatching { exchange(request, File(jar), timeoutSeconds) }
+                .onFailure { log.warn("card checker failed: request=BUILD_DECK {}", it.toString()) }
+                .getOrNull()
                 ?: return ForgeDeckBuild(0, emptyMap(), emptyList(), checked = false)
 
         if (reply["type"]?.jsonPrimitive?.content != "DECK_BUILT") {
-            log.warn("card checker could not build the deck")
+            log.warn("card checker could not build the deck: reply type {}", reply["type"]?.jsonPrimitive?.content)
             return ForgeDeckBuild(0, emptyMap(), emptyList(), checked = false)
         }
         return ForgeDeckBuild(
@@ -275,27 +285,33 @@ class CardResolver(private val config: ServerConfig) {
         jar: File,
         timeoutSeconds: Long,
     ): JsonObject? {
-        val command =
-            buildList {
-                add(javaExecutable())
-                add("-jar")
-                add(jar.absolutePath)
-                config.forgeResRoot?.let { add(it) }
-            }
-        val process =
-            ProcessBuilder(command)
-                .redirectError(ProcessBuilder.Redirect.DISCARD)
-                .start()
+        // Spec 0126: the tail of stderr is kept (a few KB) so a silent
+        // checker can say why; it was discarded before.
+        val run =
+            CheckerRun(
+                request = request["type"]?.jsonPrimitive?.content ?: "?",
+                process = ProcessBuilder(command(jar)).start(),
+                timeoutSeconds = timeoutSeconds,
+            )
+        val process = run.process
         try {
             val reader = process.inputStream.bufferedReader()
             val writer = process.outputStream.bufferedWriter()
             // The worker announces WORKER_READY unprompted.
-            readLine(reader, process, timeoutSeconds) ?: return null
+            if (readLine(reader, process, timeoutSeconds) == null) {
+                log.warn(run.silence("WORKER_READY"))
+                return null
+            }
             writer.write(json.encodeToString(JsonObject.serializer(), request))
             writer.write("\n")
             writer.flush()
-            val reply = readLine(reader, process, timeoutSeconds) ?: return null
-            return runCatching { json.parseToJsonElement(reply).jsonObject }.getOrNull()
+            val reply = readLine(reader, process, timeoutSeconds)
+            val frame = reply?.let { runCatching { json.parseToJsonElement(it).jsonObject }.getOrNull() }
+            if (frame == null) {
+                val step = if (reply == null) "reply" else "unreadable reply"
+                log.warn(run.silence(step))
+            }
+            return frame
         } finally {
             shutdown(process)
         }
@@ -306,15 +322,8 @@ class CardResolver(private val config: ServerConfig) {
         jar: File,
         timeoutSeconds: Long,
     ): List<CardResolution> {
-        val command =
-            buildList {
-                add(javaExecutable())
-                add("-jar")
-                add(jar.absolutePath)
-                config.forgeResRoot?.let { add(it) }
-            }
         val process =
-            ProcessBuilder(command)
+            ProcessBuilder(command(jar))
                 // Forge logs its 33,980-script load to stderr. Discarded
                 // here; Phase 6 will want it captured per match.
                 .redirectError(ProcessBuilder.Redirect.DISCARD)
@@ -415,13 +424,6 @@ class CardResolver(private val config: ServerConfig) {
             // ~611 MB per worker: a leaked one is not a small leak.
             process.destroyForcibly()
         }
-    }
-
-    private fun javaExecutable(): String {
-        val home = System.getProperty("java.home")
-        val name = if (System.getProperty("os.name").startsWith("Windows")) "java.exe" else "java"
-        val candidate = File(File(home, "bin"), name)
-        return if (candidate.isFile) candidate.absolutePath else "java"
     }
 }
 

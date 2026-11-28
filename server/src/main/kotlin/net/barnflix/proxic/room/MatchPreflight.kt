@@ -4,8 +4,10 @@ import net.barnflix.proxic.PlayerWords
 import net.barnflix.proxic.deck.CardResolver
 import net.barnflix.proxic.deck.DeckEntry
 import net.barnflix.proxic.deck.DeckViolation
+import net.barnflix.proxic.deck.ForgeDeckBuild
 import net.barnflix.proxic.deck.OpenFormat
 import net.barnflix.proxic.deck.ParsedDeck
+import org.slf4j.LoggerFactory
 import java.util.UUID
 import javax.sql.DataSource
 
@@ -81,6 +83,8 @@ class MatchPreflight(
     private val dataSource: DataSource,
     private val resolver: CardResolver,
 ) : DeckPreflight {
+    private val log = LoggerFactory.getLogger(MatchPreflight::class.java)
+
     /**
      * Check one player's deck, from stored state only.
      *
@@ -106,9 +110,7 @@ class MatchPreflight(
         // reading of the card. §5.99 — the message that reaches a
         // browser is ours; Forge's own diagnostics, paths and traces are
         // not forwarded.
-        val built =
-            runCatching { resolver.buildDeck(entries) }.getOrNull()
-                ?: return notChecked()
+        val built = buildWithOneRetry(deckId, entries) ?: return notChecked()
 
         val violations = OpenFormat.validate(ParsedDeck(null, entries), built.sections)
         if (violations.isNotEmpty()) {
@@ -126,6 +128,32 @@ class MatchPreflight(
         }
 
         return DeckCheck(DeckVerdict.VALID, "")
+    }
+
+    /**
+     * Spec 0126 -- the deck built in Forge, asked once more by itself when
+     * the first checker gave no answer (no DECK_BUILT: it died, stayed
+     * silent or threw). A real answer, refusal or not, is never re-asked.
+     * When the second try gets nothing too, its unchecked build (or null,
+     * if it threw) goes on exactly as one silent try always did: Open
+     * Format's sizes first, then [notChecked]. Why the first was silent is logged by
+     * [CardResolver]; the retry's outcome is logged here.
+     */
+    private fun buildWithOneRetry(
+        deckId: UUID,
+        entries: List<DeckEntry>,
+    ): ForgeDeckBuild? {
+        val first = runCatching { resolver.buildDeck(entries) }.getOrNull()
+        if (first != null && first.checked) return first
+        log.warn("deck check gave no answer: deck={}; asking once more", deckId)
+        val second = runCatching { resolver.buildDeck(entries) }.getOrNull()
+        val answered = second != null && second.checked
+        log.warn(
+            "deck check retry: deck={} {}",
+            deckId,
+            if (answered) "answered" else "no answer again",
+        )
+        return second ?: first
     }
 
     /** Spec 0114 (W2-106): one sentence per problem, joined with a space, never a semicolon chain. */

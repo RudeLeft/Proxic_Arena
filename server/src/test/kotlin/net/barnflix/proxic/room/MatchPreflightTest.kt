@@ -1,5 +1,8 @@
 package net.barnflix.proxic.room
 
+import ch.qos.logback.classic.Logger
+import ch.qos.logback.classic.spi.ILoggingEvent
+import ch.qos.logback.core.read.ListAppender
 import net.barnflix.proxic.Database
 import net.barnflix.proxic.FreshDatabase
 import net.barnflix.proxic.ServerConfig
@@ -7,7 +10,9 @@ import net.barnflix.proxic.TestPostgres
 import net.barnflix.proxic.auth.Accounts
 import net.barnflix.proxic.auth.Role
 import net.barnflix.proxic.deck.CardResolver
+import net.barnflix.proxic.deck.fakeChecker
 import org.junit.jupiter.api.Assumptions.assumeTrue
+import org.slf4j.LoggerFactory
 import org.testcontainers.DockerClientFactory
 import java.util.UUID
 import kotlin.test.AfterTest
@@ -159,6 +164,62 @@ class MatchPreflightTest {
         val withWorker = config().copy(forgeWorkerJar = workerJar.path, forgeResRoot = resRoot.path)
         val check = MatchPreflight(database!!.dataSource(), CardResolver(withWorker)).validate(deckId)
         assertEquals(DeckVerdict.VALID, check.verdict, check.detail)
+    }
+
+    /**
+     * Spec 0126 (item 3) -- the deck check, asked through a stand-in
+     * checker process that follows [script] (see [FakeChecker]). Returns
+     * the check, how many checkers were started, and the preflight's log.
+     */
+    private fun checkWith(script: String): Triple<DeckCheck, Int, List<String>> {
+        val dir = java.nio.file.Files.createTempDirectory("preflight-retry").toFile()
+        val jar = java.io.File(dir, "worker.jar").apply { writeText("stand-in") }
+        val state = java.io.File(dir, "starts")
+        val appender = ListAppender<ILoggingEvent>().apply { start() }
+        val logger = LoggerFactory.getLogger(MatchPreflight::class.java) as Logger
+        logger.addAppender(appender)
+        try {
+            val resolver = CardResolver(config().copy(forgeWorkerJar = jar.path), fakeChecker(state, script))
+            val check = MatchPreflight(database!!.dataSource(), resolver).validate(deckOf(60))
+            return Triple(check, state.readText().trim().toInt(), appender.list.map { it.formattedMessage })
+        } finally {
+            logger.detachAppender(appender)
+            dir.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun `0126 a check with no answer is asked once more, and the second answer starts the game`() {
+        val (check, starts, log) = checkWith("exit,built")
+        assertEquals(DeckVerdict.VALID, check.verdict, check.detail)
+        assertEquals(2, starts)
+        assertTrue(log.any { it.startsWith("deck check gave no answer") && it.endsWith("asking once more") }, "$log")
+        assertTrue(log.any { it.startsWith("deck check retry") && it.endsWith("answered") }, "$log")
+    }
+
+    @Test
+    fun `0126 no answer twice shows today's message`() {
+        val (check, starts, log) = checkWith("exit,exit")
+        assertEquals(DeckVerdict.FORGE_RESOLUTION_ERROR, check.verdict, check.detail)
+        assertEquals("The deck could not be checked right now. Try again in a moment.", check.detail)
+        assertEquals(2, starts, "asked once more, and only once")
+        assertTrue(log.any { it.startsWith("deck check retry") && it.contains("no answer again") }, "$log")
+    }
+
+    @Test
+    fun `0126 a real refusal is not asked again`() {
+        val (check, starts, log) = checkWith("refuse,built")
+        assertEquals(DeckVerdict.FORGE_RESOLUTION_ERROR, check.verdict, check.detail)
+        assertEquals("This card is not supported yet: Test Creature 1.", check.detail)
+        assertEquals(1, starts)
+        assertTrue(log.none { it.startsWith("deck check") }, "$log")
+    }
+
+    @Test
+    fun `0126 an answer the first time starts one checker only`() {
+        val (check, starts, _) = checkWith("built,built")
+        assertEquals(DeckVerdict.VALID, check.verdict, check.detail)
+        assertEquals(1, starts)
     }
 
     /** Spec 0114: [lines] (quantity to name) as the deck's stored entries. */

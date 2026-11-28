@@ -1,0 +1,80 @@
+package net.barnflix.proxic.deck
+
+import java.io.File
+
+/**
+ * Spec 0126 -- a stand-in card checker, started as a real process.
+ *
+ * Test sources only: production never sees it. Each start reads how many
+ * times it has been started from [args] 0 (a file), and does the action
+ * at that position of the comma-separated script in [args] 1:
+ *
+ * - `exit`: write two lines to stderr and exit with code 3 before saying
+ *   WORKER_READY (a checker that died).
+ * - `loud`: write ~100 KB to stderr, then exit with code 4 (the tail is kept, not all of it).
+ * - `hang`: say WORKER_READY, read the request, then say nothing (a silent checker).
+ * - `built`: answer DECK_BUILT with nothing unresolved.
+ * - `refuse`: answer DECK_BUILT naming the first card as not found (a real refusal).
+ */
+object FakeChecker {
+    @JvmStatic
+    fun main(args: Array<String>) {
+        val state = File(args[0])
+        val attempt = state.takeIf { it.isFile }?.readText()?.trim()?.toIntOrNull() ?: 0
+        state.writeText((attempt + 1).toString())
+        when (args[1].split(",").getOrElse(attempt) { "exit" }) {
+            "exit" -> {
+                System.err.println("fake checker: loading cards")
+                System.err.println("fake checker: out of memory, giving up")
+                System.err.flush()
+                kotlin.system.exitProcess(3)
+            }
+            "loud" -> {
+                repeat(2000) { System.err.println("fake checker noise line $it ..............................") }
+                System.err.println("fake checker: last words")
+                System.err.flush()
+                kotlin.system.exitProcess(4)
+            }
+            "hang" -> {
+                say("""{"type":"WORKER_READY"}""")
+                readlnOrNull()
+                Thread.sleep(60_000)
+            }
+            "built" -> answer(refuse = false)
+            "refuse" -> answer(refuse = true)
+        }
+    }
+
+    private fun answer(refuse: Boolean) {
+        say("""{"type":"WORKER_READY"}""")
+        val request = readlnOrNull().orEmpty()
+        val first = Regex("\"name\":\"([^\"]+)\"").find(request)?.groupValues?.get(1) ?: "?"
+        val unresolved = if (refuse) "[\"$first (NOT_FOUND)\"]" else "[]"
+        say("""{"type":"DECK_BUILT","totalCards":60,"countsByName":{},"unresolved":$unresolved,"sections":{}}""")
+        readlnOrNull()
+    }
+
+    private fun say(line: String) {
+        println(line)
+        System.out.flush()
+    }
+}
+
+/**
+ * The command that starts [FakeChecker] in place of the worker jar: this
+ * JVM's java with only the test classes and the Kotlin library on its
+ * class path (the whole test class path can exceed Windows' command limit).
+ */
+internal fun fakeChecker(
+    state: File,
+    script: String,
+): (File) -> List<String> =
+    {
+        val java = File(File(System.getProperty("java.home"), "bin"), "java").path
+        val classPath =
+            listOf(FakeChecker::class.java, Unit::class.java)
+                .map { File(it.protectionDomain.codeSource.location.toURI()).path }
+                .distinct()
+                .joinToString(File.pathSeparator)
+        listOf(java, "-cp", classPath, FakeChecker::class.java.name, state.path, script)
+    }
