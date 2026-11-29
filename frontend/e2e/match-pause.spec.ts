@@ -277,6 +277,13 @@ test("a dropped connection pauses the game for everyone; the player comes back, 
     await shot(host, "0120-back-goes-on.png");
     await goesOn.click({ timeout: 10_000 });
     await expect(goesOn).toHaveCount(0);
+    // The watcher writes "gone" on the frame after the look leaves the page:
+    // wait for that frame (CI run 46238825361 read it a frame early, NaN).
+    await host.waitForFunction(
+      () => (window as unknown as { goesOnGone?: number }).goesOnGone !== undefined,
+      null,
+      { polling: "raf", timeout: 5_000 },
+    );
     const look = await host.evaluate(() => {
       const w = window as unknown as { goesOnSeen?: number; goesOnGone?: number };
       return (w.goesOnGone ?? NaN) - (w.goesOnSeen ?? NaN);
