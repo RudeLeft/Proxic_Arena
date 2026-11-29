@@ -367,8 +367,12 @@ set-password <username>
 revoke-sessions <username>
 ```
 
-Each command that needs a password prompts for it. `--password-stdin`
-reads it from stdin instead, which is the automation path.
+Each command that needs a password prompts for it, twice; two that
+differ are refused as "The two passwords don't match." `--password-stdin`
+reads it from stdin instead, which is the automation path: the first
+line, less its line break (`\n` or `\r\n`) and nothing else, so a
+passphrase's own spaces are kept as signing in keeps them (owner
+2026-11-29; it was trimmed, `AdminTool.firstLine`).
 
 - A password **given as an argument is refused**, not used with a
   warning (§3.58): a warned-about password is still in shell history

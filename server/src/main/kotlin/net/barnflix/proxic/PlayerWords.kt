@@ -56,4 +56,18 @@ object PlayerWords {
 
     /** A size in whole megabytes, rounded up so a file one byte over its limit never reads as the limit. */
     fun megabytes(bytes: Long): String = "${ceil(bytes / BYTES_PER_MB).toLong()} MB"
+
+    private val PICTURE_EXTENSIONS = setOf("png", "jpg", "jpeg", "webp", "avif", "gif", "svg", "ico")
+
+    /**
+     * The words for a missing `/assets/` file (owner 2026-11-29): a picture
+     * is "no longer available"; a script, stylesheet or font is a page left
+     * open across an update, and reloading fetches the new build's names.
+     */
+    fun missingAsset(path: String): String =
+        if (path.substringAfterLast('/').substringAfterLast('.', "").lowercase() in PICTURE_EXTENSIONS) {
+            "That picture is no longer available."
+        } else {
+            "That file is no longer available. Reload the page."
+        }
 }

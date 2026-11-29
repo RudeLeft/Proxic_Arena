@@ -1,12 +1,19 @@
 package net.barnflix.proxic.auth
 
+import ch.qos.logback.classic.Level
+import ch.qos.logback.classic.LoggerContext
+import ch.qos.logback.classic.spi.ILoggingEvent
+import ch.qos.logback.core.read.ListAppender
+import org.slf4j.LoggerFactory
 import java.io.PrintWriter
+import java.net.ConnectException
 import java.sql.Connection
 import java.sql.SQLTransientConnectionException
 import java.util.logging.Logger
 import javax.sql.DataSource
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 /**
@@ -17,7 +24,11 @@ import kotlin.test.assertTrue
 class AdminToolDatabaseDownTest {
     private object Down : DataSource {
         override fun getConnection(): Connection =
-            throw SQLTransientConnectionException("Connection is not available, request timed out after 10000ms.")
+            throw SQLTransientConnectionException(
+                "Connection to db.example:5432 refused, password=hunter2",
+                "08001",
+                ConnectException("db.example"),
+            )
 
         override fun getConnection(
             username: String?,
@@ -53,5 +64,27 @@ class AdminToolDatabaseDownTest {
             result.message,
         )
         assertTrue('\n' !in result.message)
+    }
+
+    /** Owner 2026-11-29: the log line is the kind, SQL state and root cause class, never the message. */
+    @Test
+    fun `the log line names the failure without the driver's message`() {
+        val appender = ListAppender<ILoggingEvent>().also { it.start() }
+        val logger = (LoggerFactory.getILoggerFactory() as LoggerContext).getLogger(AdminTool::class.java)
+        logger.level = Level.INFO
+        logger.addAppender(appender)
+        try {
+            val sessions = Sessions(Down)
+            AdminTool(Accounts(Down, sessions), sessions, Down).runSafely(listOf("list"))
+        } finally {
+            logger.detachAppender(appender)
+        }
+        val line = appender.list.single { it.formattedMessage.startsWith("arena-admin:") }.formattedMessage
+        assertEquals(
+            "arena-admin: database unreachable: " +
+                "SQLTransientConnectionException (SQL state 08001; caused by ConnectException)",
+            line,
+        )
+        assertFalse("hunter2" in line || "db.example" in line, line)
     }
 }

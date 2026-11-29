@@ -421,7 +421,7 @@ class LobbyService(
             if (text.isEmpty()) return
             if (text.length > MAX_CHAT_LENGTH) {
                 return reply(
-                    errorMessage("MESSAGE_TOO_LONG", "Keep it under $MAX_CHAT_LENGTH characters."),
+                    errorMessage("MESSAGE_TOO_LONG", "Keep it to $MAX_CHAT_LENGTH characters or fewer."),
                 )
             }
             if (!chat.allow(me)) {

@@ -218,9 +218,23 @@ class ConfigAndStaticTest {
             val missing = client.get("/assets/app-missing.js")
             assertEquals(HttpStatusCode.NotFound, missing.status)
             assertFalse(missing.bodyAsText().contains("id=root"))
+            // Owner 2026-11-29: its own words, not the global "That page doesn't exist."
+            val said = missing.bodyAsText()
+            assertTrue(said.contains("That file is no longer available. Reload the page."), said)
             // Negative control: the asset that DOES exist still serves.
             assertEquals(HttpStatusCode.OK, client.get("/assets/app.js").status)
         }
+
+    /** Owner 2026-11-29: a missing script says reload; a missing picture keeps its words. */
+    @Test
+    fun `a missing build file says reload, a missing picture says picture`() {
+        for (path in listOf("/assets/app-missing.js", "/assets/index-abc.css", "/assets/font.woff2", "/assets/x")) {
+            assertEquals("That file is no longer available. Reload the page.", PlayerWords.missingAsset(path), path)
+        }
+        for (path in listOf("/assets/mana-W.svg", "/assets/back.PNG", "/assets/art.webp")) {
+            assertEquals("That picture is no longer available.", PlayerWords.missingAsset(path), path)
+        }
+    }
 
     /**
      * HEAD must be answered wherever GET is.

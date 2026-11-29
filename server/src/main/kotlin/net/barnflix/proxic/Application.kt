@@ -88,6 +88,9 @@ fun main() {
     }.start(wait = true)
 }
 
+/** Set on a 404 whose words the global 404 handler must not replace. */
+private val OWN_NOT_FOUND_WORDS: io.ktor.util.AttributeKey<Unit> = io.ktor.util.AttributeKey("proxic.own-404-words")
+
 /** The authenticated caller, once a route has established one. */
 val PRINCIPAL_KEY: io.ktor.util.AttributeKey<Principal> =
     io.ktor.util.AttributeKey("proxic.principal")
@@ -265,6 +268,9 @@ private fun Application.installPluginsAndDependencies(config: ServerConfig): Dep
             )
         }
         status(HttpStatusCode.NotFound) { call, _ ->
+            // A missing /assets/ file keeps its own words (owner
+            // 2026-11-29); every other 404 is said one way.
+            if (call.attributes.contains(OWN_NOT_FOUND_WORDS)) return@status
             call.respond(
                 HttpStatusCode.NotFound,
                 ErrorResponse("NOT_FOUND", "That page doesn't exist.", call.callId),
@@ -392,9 +398,13 @@ private fun Application.installRoutes(
                 // bundle -- a stale cached page looks like a code bug.
                 // Spec 0060: it says no-store (installSignedInGate), so no
                 // browser or cache keeps the failure.
+                // Owner 2026-11-29: mostly a script or stylesheet a page
+                // left open across an update still names, so a picture
+                // keeps the picture words and anything else says reload.
+                call.attributes.put(OWN_NOT_FOUND_WORDS, Unit)
                 call.respond(
                     HttpStatusCode.NotFound,
-                    ErrorResponse("NOT_FOUND", "That picture is no longer available.", call.callId),
+                    ErrorResponse("NOT_FOUND", PlayerWords.missingAsset(path), call.callId),
                 )
             } else if (indexHtml.isFile) {
                 // The page names THIS build's scripts by their hashed

@@ -3,6 +3,8 @@ package net.barnflix.proxic.auth
 import net.barnflix.proxic.Database
 import net.barnflix.proxic.PlayerWords
 import net.barnflix.proxic.ServerConfig
+import java.io.ByteArrayOutputStream
+import java.io.InputStream
 import javax.sql.DataSource
 import kotlin.system.exitProcess
 
@@ -60,10 +62,13 @@ class AdminTool(
     private val sessions: Sessions,
     private val dataSource: DataSource,
     private val prompt: PasswordPrompt = ConsolePasswordPrompt,
+    /** Where `--password-stdin` reads from. Replaced in tests. */
+    private val stdin: InputStream = System.`in`,
     /**
      * "Your password was changed", as the Account page and a reset link
      * send it (spec 0026). Nothing when no email is set up; a failure is
      * logged by the sender and never undoes the change.
+     * Last, so a trailing lambda is still this.
      */
     private val passwordChanged: (User) -> Unit = {},
 ) {
@@ -78,8 +83,11 @@ class AdminTool(
         try {
             run(args)
         } catch (e: java.sql.SQLException) {
-            // Spec 0115 (W3-033): the driver's own words go to the log, not the line.
-            log.warn("arena-admin: database unreachable: {}", e.message?.lineSequence()?.first())
+            // Spec 0115 (W3-033): nothing of the driver's goes on the line.
+            // Owner 2026-11-29: nor its message in the log, which can carry
+            // a URL or host; the kind, SQL state and root cause class only,
+            // as the server's own log line (Database.describeFailure).
+            log.warn("arena-admin: database unreachable: {}", Database.describeFailure(e))
             AdminResult.failure("The database could not be reached. Check that it is running.")
         }
 
@@ -133,14 +141,10 @@ class AdminTool(
         }
 
         val password =
-            (
-                if (args.contains("--password-stdin")) {
-                    readPasswordFromStdin()
-                } else {
-                    readNewPassword()
-                }
-            ) ?: return AdminResult.failure(NO_TERMINAL)
-        PasswordHasher.rejectionReason(password)?.let { return AdminResult.failure(it) }
+            when (val choice = passwordFor(args)) {
+                is PasswordChoice.Refused -> return AdminResult.failure(choice.words)
+                is PasswordChoice.Chosen -> choice.password
+            }
 
         val user = accounts.createUser(username, password, role, (displayName ?: username).trim())
         return AdminResult.ok("Created ${user.username} (${user.role}) ${user.userId}")
@@ -215,14 +219,10 @@ class AdminTool(
                 ?: return AdminResult.failure("No user named \"$username\".")
 
         val password =
-            (
-                if (args.contains("--password-stdin")) {
-                    readPasswordFromStdin()
-                } else {
-                    readNewPassword()
-                }
-            ) ?: return AdminResult.failure(NO_TERMINAL)
-        PasswordHasher.rejectionReason(password)?.let { return AdminResult.failure(it) }
+            when (val choice = passwordFor(args)) {
+                is PasswordChoice.Refused -> return AdminResult.failure(choice.words)
+                is PasswordChoice.Chosen -> choice.password
+            }
 
         accounts.changePassword(user.userId, password, user.username)
         log.authEvent(
@@ -259,8 +259,10 @@ class AdminTool(
     }
 
     /**
-     * Read a password from stdin, for automation (`--password-stdin`).
+     * The password `create` or `set-password` sets, checked, or what to
+     * say instead.
      *
+     * With `--password-stdin` it is read from stdin, for automation.
      * §3.58 forbids a password in command-line ARGUMENTS, shell
      * history, Compose YAML and Git, and PREFERS interactive input.
      * It does not forbid stdin, and stdin is the established secure
@@ -276,22 +278,32 @@ class AdminTool(
      * bootstrap credential — which §3.57 forbids outright, and
      * rightly.
      */
-    private fun readPasswordFromStdin(): String? =
-        generateSequence(::readlnOrNull)
-            .firstOrNull()
-            ?.trim()
-            ?.takeIf { it.isNotEmpty() }
+    private fun passwordFor(args: List<String>): PasswordChoice {
+        val read =
+            if (args.contains("--password-stdin")) {
+                firstLine(stdin)?.takeIf { it.isNotEmpty() }?.let { PasswordChoice.Chosen(it) }
+                    ?: PasswordChoice.Refused(NO_TERMINAL)
+            } else {
+                readNewPassword()
+            }
+        if (read !is PasswordChoice.Chosen) return read
+        return PasswordHasher.rejectionReason(read.password)?.let { PasswordChoice.Refused(it) } ?: read
+    }
 
-    /** Ask twice; a typo in a password nobody can see is a lockout. */
-    private fun readNewPassword(): String? {
-        val first = prompt.read("New password: ") ?: return null
-        val second = prompt.read("Repeat password: ") ?: return null
+    /**
+     * Ask twice; a typo in a password nobody can see is a lockout.
+     * Owner 2026-11-29: a mismatch says so; it said "at least 12
+     * characters" whatever was typed. Not yet checked ([passwordFor]).
+     */
+    internal fun readNewPassword(): PasswordChoice {
+        val first = prompt.read("New password: ") ?: return PasswordChoice.Refused(NO_TERMINAL)
+        val second = prompt.read("Repeat password: ") ?: return PasswordChoice.Refused(NO_TERMINAL)
         val password = String(first)
         val repeat = String(second)
         first.fill('\u0000')
         second.fill('\u0000')
-        if (password != repeat) return ""
-        return password
+        if (password != repeat) return PasswordChoice.Refused(PASSWORDS_DIFFER)
+        return PasswordChoice.Chosen(password)
     }
 
     private fun activeAdminCount(): Int =
@@ -305,6 +317,26 @@ class AdminTool(
         }
 
     companion object {
+        internal const val PASSWORDS_DIFFER = "The two passwords don't match."
+
+        /**
+         * The first line of [input], without its line break (`\n` or
+         * `\r\n`); null when there is nothing at all. Owner 2026-11-29:
+         * nothing else is taken off. It was trimmed, and a passphrase
+         * that begins or ends with a space was set without it, though
+         * signing in never strips one (PasswordHasher).
+         */
+        internal fun firstLine(input: InputStream): String? {
+            val bytes = ByteArrayOutputStream()
+            var b = input.read()
+            if (b == -1) return null
+            while (b != -1 && b != '\n'.code) {
+                bytes.write(b)
+                b = input.read()
+            }
+            return bytes.toString(Charsets.UTF_8).removeSuffix("\r")
+        }
+
         private const val NO_TERMINAL =
             "No interactive terminal. Run this with `docker compose exec` (not `-T`), " +
                 "so a password can be typed rather than piped."
@@ -328,6 +360,14 @@ class AdminTool(
             history; a pipe is not.
             """.trimIndent()
     }
+}
+
+/** A password to set, or the words that refuse it. */
+internal sealed interface PasswordChoice {
+    /** Not a data class: its string form must never show the password. */
+    class Chosen(val password: String) : PasswordChoice
+
+    class Refused(val words: String) : PasswordChoice
 }
 
 /**

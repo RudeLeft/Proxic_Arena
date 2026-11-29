@@ -142,7 +142,34 @@ class AdminToolTest {
         val mismatched = toolWith(ScriptedPrompt(goodPassword, "something else entirely"))
         val result = mismatched.run(listOf("create", "RudeLeft", "--admin"))
         assertEquals(1, result.exitCode)
+        // Owner 2026-11-29: said as a mismatch, not as "at least 12 characters".
+        assertEquals("The two passwords don't match.", result.message)
         assertNull(accounts.findByUsername("RudeLeft"))
+    }
+
+    @Test
+    fun `set-password says a mistyped repeat does not match, and keeps the old password`() {
+        tool.run(listOf("create", "Player"))
+        val mismatched = toolWith(ScriptedPrompt("a different long passphrase", "a different long passphrasf"))
+        val result = mismatched.run(listOf("set-password", "Player"))
+        assertEquals(1, result.exitCode)
+        assertEquals("The two passwords don't match.", result.message)
+        assertTrue(accounts.login("Player", goodPassword) is LoginResult.Success)
+    }
+
+    @Test
+    fun `--password-stdin keeps a passphrase's spaces and drops only the line break`() {
+        val piped =
+            AdminTool(
+                accounts,
+                sessions,
+                database!!.dataSource(),
+                stdin = "  my long passphrase  \n".byteInputStream(),
+            )
+        val result = piped.run(listOf("create", "Spacey", "--password-stdin"))
+        assertEquals(0, result.exitCode, result.message)
+        assertTrue(accounts.login("Spacey", "  my long passphrase  ") is LoginResult.Success)
+        assertTrue(accounts.login("Spacey", "my long passphrase") is LoginResult.Failed)
     }
 
     // --- creating accounts ------------------------------------------

@@ -107,10 +107,24 @@ private fun isDeckBuilder(path: String): Boolean = path.startsWith("/api/deck-bu
 private fun ApplicationCall.isOpenAccountRoute(path: String): Boolean =
     path == "/api/auth/me" || (path in OPEN_POSTS && request.httpMethod == HttpMethod.Post)
 
+/**
+ * This machine's own addresses, as a socket writes them: IPv4, and IPv6
+ * in both its short and Java's long form. "localhost" is not an address
+ * any socket reports; it is what Ktor's test engine writes as its peer's
+ * address, kept so the in-process tests stay inside.
+ */
 private val LOOPBACK = setOf("127.0.0.1", "::1", "0:0:0:0:0:0:0:1", "localhost")
 
-/** From inside the box: the TCP peer, never a forwarded header a client can write. */
-private fun ApplicationCall.fromInside(): Boolean = request.local.remoteHost in LOOPBACK
+/** Whether a peer's address, as written (never looked up), is this machine. */
+internal fun isLoopbackAddress(address: String): Boolean = address in LOOPBACK
+
+/**
+ * From inside the box: the TCP peer, never a forwarded header a client
+ * can write. PHASE_11 P11-E9 (as `clientSource`): the address as written,
+ * not `remoteHost`, which may look the address up in reverse DNS on the
+ * request's thread before an outsider is told "not found".
+ */
+private fun ApplicationCall.fromInside(): Boolean = isLoopbackAddress(request.local.remoteAddress)
 
 /**
  * Spec 0114 -- who the gate let in, for a route outside the database

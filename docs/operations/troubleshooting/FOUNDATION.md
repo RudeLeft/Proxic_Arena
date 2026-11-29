@@ -126,8 +126,12 @@ the wrong thing.
 **A script tag 404s, or the browser reports a syntax error inside the
 bundle.** A missing asset under `/assets/` returns a JSON 404, never
 `index.html` — if it returned HTML the browser would report it as a
-syntax error in your JavaScript. Usually a stale cached page asking
-for a hashed file that a rebuild replaced. Hard-refresh.
+syntax error in your JavaScript. Its words are "That file is no longer
+available. Reload the page." ("That picture is no longer available."
+for a missing picture there), the only 404 the global "That page
+doesn't exist." does not replace (owner 2026-11-29,
+`PlayerWords.missingAsset`). Usually a stale cached page asking for a hashed
+file that a rebuild replaced. Hard-refresh.
 
 ## A React route returns 404
 

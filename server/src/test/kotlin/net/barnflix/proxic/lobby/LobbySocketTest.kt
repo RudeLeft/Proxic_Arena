@@ -437,6 +437,25 @@ class LobbySocketTest {
             }
         }
 
+    /** Owner 2026-11-29: exactly 500 is allowed, so the words say "or fewer", not "under". */
+    @Test
+    fun `500 characters are sent and 501 are refused in words that match`() =
+        testApplication {
+            application { module(config()) }
+            val client = createClient { install(ClientWebSockets) }
+            val token = tokenFor("RudeLeft")
+
+            client.webSocket("/ws/user", { header(HttpHeaders.Cookie, "$SESSION_COOKIE=$token") }) {
+                await("PRESENCE")
+                say("""{"type":"CHAT","text":"${"x".repeat(500)}"}""")
+                assertEquals(500, await("CHAT")!!["text"]!!.jsonPrimitive.content.length)
+                say("""{"type":"CHAT","text":"${"y".repeat(501)}"}""")
+                val refused = await("ERROR")!!
+                assertEquals("MESSAGE_TOO_LONG", refused["errorCode"]!!.jsonPrimitive.content)
+                assertEquals("Keep it to 500 characters or fewer.", refused["detail"]!!.jsonPrimitive.content)
+            }
+        }
+
     // --- reactions (spec 0007) ---------------------------------------------
 
     /** A reaction reaches everybody, says who sent it, and can be taken back. */
