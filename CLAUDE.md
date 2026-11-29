@@ -17,9 +17,10 @@ owner 2026-11-06, version 1.45.0, in `docs/history/phases/phase-09/`.
 **Phase 10 (animation: nothing on the battlefield jumps) is COMPLETE**
 — accepted by the owner 2026-11-19, version 1.73.0, in
 `docs/history/phases/phase-10/`. **Phase 11 (efficiency: net code,
-loading and redraw) is LOCKED and ACTIVE** (2026-11-19),
-`PHASE_11_EFFICIENCY_LOCKED.md`; its work started after 1.74.0 (1.76.0
-was its first release). See AGENTS.md
+loading and redraw) is COMPLETE** — accepted by the owner 2026-11-29, in
+`docs/history/phases/phase-11/` (its exit gate lists what was not met);
+no phase is active. Next is the 1.77.0 release, only on the owner's OK,
+then Phase 12 when the owner says go. See AGENTS.md
 "Current work". Who applies each Magic rule, and the proof, is
 `docs/architecture/RULES_COVERAGE.md`.
 Read `docs/architecture/PHASE_00_ACCEPTED_DECISIONS.md` before any

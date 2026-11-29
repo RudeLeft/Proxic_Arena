@@ -1,6 +1,8 @@
 # Phase 11 — Efficiency: net code, loading and redraw
 
-**Status: LOCKED and ACTIVE, 2026-11-19.** The owner locked this paper on
+**Status: COMPLETE 2026-11-29** (owner: "I accept phase 11", after
+playing main at f7e11475; exit gate `PHASE_11_EXIT_GATE.md`, which lists
+what was not met). Was: **LOCKED and ACTIVE, 2026-11-19.** The owner locked this paper on
 2026-11-19 (third draft, after the owner's directions of 2026-11-19: every
 page, avatars, every major browser). Its work starts once 1.74.0 (specs
 0104-0107, the owner's feedback of 2026-11-19) is released. Any change

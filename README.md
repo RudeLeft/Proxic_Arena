@@ -101,9 +101,18 @@ play a real game of Magic, run by Forge, on a graphical battlefield in
 the style of MTG Arena — cards clicked to play, target, attack and
 block, each player seeing only what Forge lets them see — with every
 page built: sign in, Lobby, Deck Depot, Account, Admin. What each of
-the eleven phases (0A and 1-10) proved is in `docs/history/phases/`; what changed in
+the twelve phases (0A and 1-11) proved is in `docs/history/phases/`; what changed in
 each release is `CHANGELOG.md`; what is next, and how new features are
 specified and approved, is `ROADMAP.md`.
+
+**Phase 11 is complete** (`docs/history/phases/phase-11/`, accepted
+2026-11-29): the screen redraws only what changed, the game sends only
+what changed (compressed, history once, deltas), every page starts its
+code, data and connection at once and keeps what it read, pictures are
+WebP, a slow or dropped connection catches up and a dropped player pauses
+the game -- measured before and after in Chromium and WebKit, with
+Firefox in CI. Its exit gate lists what was not met. Its release, 1.77.0,
+is next, on the owner's OK; no phase is active.
 
 **Phase 10 is complete** (`docs/history/phases/phase-10/`, 1.73.0):
 nothing on the battlefield jumps -- every card that changes place, side

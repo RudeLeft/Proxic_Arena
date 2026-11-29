@@ -1,7 +1,7 @@
 # 0121 — Phase 11 P11-E11: card pictures as WebP
 
 **Status:** **Approved by the owner 2026-11-27 (by prompt: "Approve it").** Built 2026-11-27 (As built, at the end). Phase 11, item P11-E11 (step 8 of the recommended order).
-**Owner decisions:** already made, in `PHASE_11_EFFICIENCY_LOCKED.md`:
+**Owner decisions:** already made, in `docs/history/phases/phase-11/PHASE_11_EFFICIENCY_LOCKED.md`:
 
 - **Decision 8** (2026-11-19): card pictures move to a lighter format, **WebP**, with a side-by-side canvas first.
 - **Owner answers, 2026-11-27** (by prompt, after the canvas `Proxic canvases/webp-e11.html`): **WebP quality 80 for all three kinds of picture**: the table's picture, the art crop **and** the close-up ("I honestly cannot tell at 80"). The Deck Builder sending WebP itself is a separate ROADMAP row for later, **not** this spec.
@@ -24,7 +24,7 @@ Measured 2026-11-27 (research for P11-E11; scripts and results in the scratch fo
   A browser fetches all three for a card it sees in a game (the close-up is fetched ahead, spec 0015), about 328 KB per different picture today and about 200 KB at WebP 80. **A 60-card deck of 24 different cards: 7.9 MB to about 4.8 MB the first time an opponent sees it (about 3.1 MB less); a 100-card deck of 60 different cards: about 7.7 MB less.** Every first view crosses the home uplink (`private`, spec 0052), so this is what E11 is for.
 - **The look** (RUN). Scored with SSIM against the unsqueezed picture: WebP 80 scores as well as today's JPEG on 94% of table pictures and 98% of art crops (the rest within 0.007 and 0.015). The close-up is made from the Deck Builder's JPEG, so it is squeezed a second time and measures below today (SSIM 0.919 against 0.938); the owner judged it on the canvas's 3x zoom strip and could not tell (2026-11-27).
 - **The cost** (RUN, one core of the owner's PC; the Unraid box is to be measured, P11-R5). WebP 80 takes about 30 ms for a table picture and about 100 ms for a close-up; today's JPEG about 10 ms. Method 6 saves about 2% more for 70% more time, so method 4.
-- **Every supported browser shows WebP** (`PHASE_11_EFFICIENCY_LOCKED.md`, F3's "Picture formats" row; AGENTS UI-007). The app already serves WebP files: the deck icons (`DeckIcons.kt`, `frontend/src/assets/deck-icons/`).
+- **Every supported browser shows WebP** (`docs/history/phases/phase-11/PHASE_11_EFFICIENCY_LOCKED.md`, F3's "Picture formats" row; AGENTS UI-007). The app already serves WebP files: the deck icons (`DeckIcons.kt`, `frontend/src/assets/deck-icons/`).
 
 ## What this reverses (amends specs 0051 and 0015)
 
