@@ -15,7 +15,7 @@ mechanism is `docs/architecture/DECK_IMPORT_PIPELINE.md`.
 
 ---
 
-## `NOT_A_ZIP` — "The upload is not a readable ZIP archive."
+## `NOT_A_ZIP` — "That file isn't a deck file Arena can open. Export the deck again from the Deck Builder."
 
 The upload is not a readable ZIP. A `.zip` extension is not
 evidence.
@@ -24,7 +24,7 @@ Usually the wrong file. Send the deck again from Proxic Deck Builder
 (Arena's Decks page has no upload since spec 0022); a renamed decklist
 is not a package.
 
-## `NO_FILE` — "No package was uploaded."
+## `NO_FILE` — "No deck file arrived. Try sending it again."
 
 The send arrived with no file in it, or with an empty one
 (`DeckRoutes.kt` `handleImport`, for both the browser's import and the
@@ -34,14 +34,26 @@ Usually a send cut off before the package was attached, or a package
 file that is 0 bytes on disk. Send the deck again from Proxic Deck
 Builder; if the package file itself is empty, export it again.
 
-## `NO_DECK_LIST` — no decklist in the package
+`NOT_A_FILE`, with the same words, is the package check's own guard
+(`PackageInspector.kt` `inspect`: the saved upload is not a file).
+`handleImport` refuses a missing upload as `NO_FILE` first, so a send
+reaches it only if the saved upload vanished in between; do the same:
+send again.
+
+## `EMPTY_ARCHIVE` — "This deck file is empty. Export the deck again."
+
+A readable ZIP with nothing inside it (`PackageInspector.kt` `examine`).
+Deck Builder never exports one; something made or emptied the archive.
+Export the deck again and send that.
+
+## `NO_DECK_LIST` — "This deck file has no deck list in it."
 
 The archive has no `.txt` at its root.
 
 Likely an archive made by hand, or one where the decklist was put in
 a folder. The decklist must be at the top level.
 
-## `MULTIPLE_DECK_LISTS`
+## `MULTIPLE_DECK_LISTS` — "This deck file has two deck lists in it. It should have one."
 
 Two or more `.txt` files at the root. Arena will not guess which one
 is the deck — importing the wrong one silently would hand you a deck
@@ -52,19 +64,23 @@ you did not build.
 The message names the line number and what was wrong.
 
 ```text
-Line 7: line is not '<quantity> <card name> [SET:NUMBER]'
+Line 7: This line should be a number of copies and then a card name, for example "4 Lightning Bolt".
 ```
+
+The other reasons (`DeckList.kt`): "The number of copies is missing or
+is not a number.", "This line has no card name.", and, with no line
+number, "The deck list has no cards in it."
 
 Nearly always a hand-edited decklist. The grammar is in the format
 document §3.1.
 
-## `DECK_NOT_LEGAL` — the deck breaks Open Format
+## `DECK_NOT_LEGAL` — "The deck is not legal in Open Format."
 
-Every problem is listed at once:
+Every problem is listed at once (`OpenFormat.kt` `validate`):
 
 ```text
-Open Format requires at least 60 cards; this deck has 54.
-Open Format allows at most 4 copies of "Fiery Temper"; this deck has 5.
+Open Format requires at least 60 cards. This deck has 54.
+Open Format allows at most four copies of "Fiery Temper". This deck has five.
 ```
 
 Open Format is 60–100 cards, at most 4 of any card, basic lands
@@ -136,7 +152,7 @@ has no size we can read." The codes above are in the server's log
 ("picture real_cards/... refused: NOT_A_PICTURE"), not the problem lines.
 
 A file the archive itself declares as over 16 MB is refused before any
-picture is read, as `ENTRY_TOO_LARGE` on its own rather than under
+picture is read, as `ENTRY_TOO_LARGE` (below) rather than under
 `INVALID_ARTWORK`.
 
 Re-export. If it recurs for the same card, the cached art in Deck
@@ -156,7 +172,22 @@ images (300 and 200 before spec 0051). A 100-card deck of entirely
 distinct cards is well inside them, so a package past these is not a
 normal export.
 
-## `DECK_TEXT_TOO_LARGE` — the decklist is too big
+## `ENTRY_TOO_LARGE` — "One of the files inside this deck file is too big (... MB; the most is 16 MB)."
+
+One file inside the archive is over 16 MB (`PackageLimits.kt`
+`MAX_ENTRY_BYTES`; `PackageInspector.kt` `entryRejection`). A card
+picture from Deck Builder is far smaller, so something put a very large
+file in the package. Export the deck again; if it recurs for the same
+card, the cached picture for it in Deck Builder is probably damaged.
+
+## `UNCOMPRESSED_TOO_LARGE` — "This deck file is too big once unpacked (more than 200 MB)."
+
+The files inside, added up, come to more than 200 MB (`PackageLimits.kt`
+`MAX_UNCOMPRESSED_BYTES`). A real export unpacks to about its own size,
+and a package is at most 150 MB, so this is not a normal export. Export
+the deck again.
+
+## `DECK_TEXT_TOO_LARGE` — "The deck list is too long to import. Remove some lines and send it again."
 
 The decklist `.txt` is over 1 MB (`PackageLimits.kt`
 `MAX_DECK_TEXT_BYTES`; checked in `DeckImporter.kt`). A real 100-card
@@ -165,7 +196,7 @@ decklist is a few kilobytes, so this is not a decklist.
 Not produced by Deck Builder. Something replaced or padded the
 decklist; export again.
 
-## `COMPRESSION_RATIO` — the package expands too much
+## `COMPRESSION_RATIO` — "This deck file unpacks to far more than its size, so Arena won't open it. Export the deck again."
 
 A real export expands at a ratio of about **1.0001**, because PNGs
 are already compressed. A ratio above 10 is not a well-packed deck.
@@ -178,8 +209,18 @@ decklist, a PNG or JPEG in `real_cards/`, a JPEG in `art_crops/`
 (spec 0051), or `pictures.json` (spec 0022).
 
 Not produced by Deck Builder. Something rebuilt the archive.
+`UNSAFE_PATH` says "This deck file can't be opened safely. Export the
+deck again from the Deck Builder."; the other two name the file.
 
-## `PICTURE_NOT_HELD` — a picture was named but not sent
+## `UNSUPPORTED_COMPRESSION` — "This deck file can't be opened safely. Export the deck again from the Deck Builder."
+
+A file inside the archive is packed some way other than stored or
+deflated, which includes an encrypted (password-protected) ZIP
+(`PackageInspector.kt` `entryRejection`). Deck Builder uses deflate, so
+something re-packed the archive: export the deck again and send that,
+never a re-zipped or password-protected copy.
+
+## `PICTURE_NOT_HELD` — "Some pictures were not sent and are not in any of your decks."
 
 The package's `pictures.json` named a picture by its hash instead of
 sending it, but none of the sender's own decks uses that picture
@@ -188,7 +229,7 @@ player's decks already hold, so this means a deck was deleted between
 that question and the send. Send again: the Deck Builder asks again
 and sends the picture in full.
 
-## `DUPLICATE_PACKAGE` — already imported
+## `DUPLICATE_PACKAGE` — "You already have this deck: "...""
 
 You imported the byte-for-byte identical package before (the check is
 per account since PHASE 4 AMENDMENT 4: another player may import the
@@ -198,7 +239,7 @@ delete it first.
 A deck with any change — one card, one different printing — has a
 different checksum and imports normally.
 
-## `DECK_NAME_TAKEN` — "You already have a deck called ..."
+## `DECK_NAME_TAKEN` — "You already have a deck called "...". Choose another name."
 
 You already have a deck with that name (PHASE_07 §7.65: a player's
 deck names are unique to that player; capitals and surrounding spaces
@@ -210,7 +251,7 @@ player's deck of the same name does not count.
 The Deck Builder asks for another name and sends again with it. Or
 rename or delete your existing deck first.
 
-## `INVALID_DECK_NAME` — "A deck name is 1 to 80 characters on one line."
+## `INVALID_DECK_NAME` — "A deck name can be up to 80 characters, on one line."
 
 A name you typed (a new name for a send, or a rename) is empty, longer
 than 80 characters, or has a line break or other control character in
@@ -219,7 +260,7 @@ never refused: it is shortened instead.
 
 Type a shorter name on one line.
 
-## `IMPORT_DISABLED`
+## `IMPORT_DISABLED` — "Deck import is disabled on this server."
 
 `DECK_IMPORT_ENABLED=false` on this server. Only importing is off
 (the Deck Builder's sends included); reading, renaming, deleting,
@@ -228,13 +269,13 @@ compose file passes it through, so on the Compose/Unraid stack it is
 only off if someone added it to the `arena-server` environment; remove
 it there (or set `true`) and Compose Up again.
 
-## `IMPORT_FAILED` — "The package could not be imported." / "The deck could not be stored."
+## `IMPORT_FAILED` — "The deck could not be added. Try sending it again."
 
 Not a package mistake: the server failed while importing
-(`DeckImporter.kt`). "Could not be imported" is an unexpected error
-anywhere in the import, logged as `import <id> failed unexpectedly`
-with its stack trace; "could not be stored" is the database refusing
-the deck's rows, logged as `persisting deck <id> failed`. Nothing is
+(`DeckImporter.kt`). The player sees the same words for both causes;
+the log tells them apart: an unexpected error anywhere in the import is
+logged as `import <id> failed unexpectedly` with its stack trace, and
+the database refusing the deck's rows as `persisting deck <id> failed`. Nothing is
 kept from a failed import: the staging folder is cleaned up and the
 deck's rows are rolled back.
 
