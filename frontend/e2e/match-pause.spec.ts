@@ -251,14 +251,42 @@ test("a dropped connection pauses the game for everyone; the player comes back, 
     // OK was for the whole drop: the window does not come back with "back" (answer 2).
     await expect(host.getByRole("alertdialog")).toHaveCount(0);
     await shot(host, "0120-back-catching-up.png");
-    await expect
-      .poll(() => hostTap.first("MATCH_RESUMED", backAt) !== null, { timeout: 15_000 })
-      .toBe(true);
+    // "The game goes on" lasts only 1 s (pause.tsx BACK_LOOK_MS), so the
+    // test waits for it in the page, frame by frame, and clicks at once.
+    // CI run 46235273007: waiting on the tap's MATCH_RESUMED with
+    // `expect.poll` (its checks 1 s apart by then) spent 941 ms of that
+    // second before the click began; the look ended itself under the click.
+    // The page notes when the look came and went, to prove the click ended it.
+    await host.evaluate(() => {
+      const w = window as unknown as { goesOnSeen?: number; goesOnGone?: number };
+      const here = () => document.querySelector('[data-paused="goes-on"]') !== null;
+      const watch = () => {
+        if (w.goesOnSeen === undefined && here()) w.goesOnSeen = performance.now();
+        if (w.goesOnSeen !== undefined && !here()) w.goesOnGone = performance.now();
+        else requestAnimationFrame(watch);
+      };
+      requestAnimationFrame(watch);
+    });
     const goesOn = host.locator('[data-paused="goes-on"]');
-    await expect(goesOn).toBeVisible({ timeout: 2_000 });
+    await host.waitForFunction(
+      () => (window as unknown as { goesOnSeen?: number }).goesOnSeen !== undefined,
+      null,
+      { polling: "raf", timeout: 15_000 },
+    );
+    expect(hostTap.first("MATCH_RESUMED", backAt), "the look follows MATCH_RESUMED").not.toBeNull();
     await shot(host, "0120-back-goes-on.png");
     await goesOn.click({ timeout: 10_000 });
     await expect(goesOn).toHaveCount(0);
+    const look = await host.evaluate(() => {
+      const w = window as unknown as { goesOnSeen?: number; goesOnGone?: number };
+      return (w.goesOnGone ?? NaN) - (w.goesOnSeen ?? NaN);
+    });
+    console.log(
+      `[pause] "The game goes on" went ${Math.round(look)} ms after it came (clicked at once)`,
+    );
+    // On its own the look lasts 1 s (ended at a 250 ms tick past it): gone
+    // well inside that, the click ended it (answer 3).
+    expect(look, "the click ended the look, not its own 1 s").toBeLessThan(800);
     await expect(host.locator(".gs-pause-dim")).toHaveCount(0);
     console.log(
       `[pause] back: MATCH_RESUMED ${hostTap.first("MATCH_RESUMED", backAt)!.at - backAt} ms after the line came back`,
