@@ -112,8 +112,8 @@ what changed (compressed, history once, deltas), every page starts its
 code, data and connection at once and keeps what it read, pictures are
 WebP, a slow or dropped connection catches up and a dropped player pauses
 the game -- measured before and after in Chromium and WebKit, with
-Firefox in CI. Its exit gate lists what was not met. Its release, 1.77.0,
-is next, on the owner's OK; no phase is active.
+Firefox in CI. Its exit gate lists what was not met. 1.77.0 released
+2026-11-29; no phase is active, and next is Phase 12 when the owner says go.
 
 **Phase 10 is complete** (`docs/history/phases/phase-10/`, 1.73.0):
 nothing on the battlefield jumps -- every card that changes place, side
