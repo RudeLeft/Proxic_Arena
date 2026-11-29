@@ -329,8 +329,13 @@ test("number questions: the dial for X, a kicker and energy; one tray for a spli
         // X of 2), Fireball and Comet Storm with 4, Everflowing Chalice
         // with 2 (kicked once), Harnessed Lightning on a creature. Forked
         // Bolt never: 2 damage over two targets is 1 and 1, never asked.
+        // On the battlefield only (a creature row, "viewer:creature-1"...):
+        // `.bf-cards` holds the hand too, and a Gray Ogre in hand counted
+        // as one out, so the split spells went on two players with no third
+        // target and the two-target step was never asked (CI run
+        // 46217707380, turn 53; ROADMAP's flakes).
         const creatures = await page
-          .locator(".bf-cards button[data-object-id]")
+          .locator('.bf-cards button[data-object-id][data-zone*=":creature"]')
           .filter({ hasText: /^(Gray Ogre|Hill Giant)/ })
           .count();
         const unseen = (kind: string) => !seen.has(kind);

@@ -157,10 +157,25 @@ test("Admin asks nothing while its browser tab is hidden, and reads again on com
   const page = await context.newPage();
   try {
     await signIn(page);
+    // The other five tabs' lists are read ahead once, when the open tab's
+    // lists and the numbers are in (AdminPage `readAhead`): all five answered
+    // before the watch starts. A fixed 1 s settle was not enough: on CI the
+    // numbers came after it, and the read-ahead's five lists were counted
+    // as re-reads while hidden (CI run 46217707380; ROADMAP's flakes).
+    const READ_AHEAD = [
+      "/api/admin/rooms",
+      "/api/admin/matches",
+      "/api/admin/reports",
+      "/api/admin/sign-ins",
+      "/api/admin/computers",
+    ];
+    const answered: string[] = [];
+    page.on("response", (r) => answered.push(new URL(r.url()).pathname));
     await page.goto("/admin");
     await expect(accountRows(page).first()).toBeVisible();
-    // The other tabs' lists are read ahead once the page is drawn: let them land.
-    await page.waitForTimeout(1_000);
+    await expect
+      .poll(() => answered, { timeout: 30_000 })
+      .toEqual(expect.arrayContaining(READ_AHEAD));
     const asked: string[] = [];
     // The data it asks for, not its code: at CI speed the page's later code
     // chunks were still loading here (CPU 4x, P11 test sweep: nine
