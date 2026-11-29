@@ -120,13 +120,17 @@ One worker per request, whole deck at once: Forge costs ~2.8 s and
 ~611 MB to load, so a worker per card would be 40 GB for a 65-card
 deck.
 
-Four outcomes: `RESOLVED`, `NOT_FOUND`, `PRINTING_MISMATCH`,
-`UNAVAILABLE`. `NOT_FOUND` and `UNAVAILABLE` refuse the import, naming
+Outcomes: `RESOLVED`, `NOT_FOUND`, `PRINTING_MISMATCH`,
+`UNAVAILABLE`, `USES_STICKERS` (below). `NOT_FOUND` and `UNAVAILABLE` refuse the import, naming
 the card. `PRINTING_MISMATCH` is accepted since spec 0024 (owner
 2026-10-27): the line keeps its printing and picture, and Forge plays
 the printing it has (`resolved_set`, `resolved_number`) -- except for a
 card whose printing changes what it does (`printingMatters`), which is
-refused as before.
+refused as before. A fifth, `USES_STICKERS` (spec 0129, owner
+2026-11-29): Forge has the card, and it uses Unfinity's stickers, which
+aren't playable yet; refused, naming the card ("Line 2, _____ Goblin uses
+stickers, which aren't playable yet. Take it out to play this deck."),
+and left out of the deck rules (`CardPool`).
 
 ### Picture validation
 

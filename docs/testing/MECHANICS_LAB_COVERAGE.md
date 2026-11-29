@@ -16,7 +16,8 @@ Proxic has actually done with it (from `mechanics-lab-status.json`).
 
 - **275 entries, 390 cards**, 14 of them multiface.
 - **Forge resolves all of them** to the printing the TXT names, against the pinned Forge
-  (4ec5f1a2). None refused. `MechanicsLabCorpusTest`, which pins that list.
+  (583714b8, forge-2.0.16; 4ec5f1a2 until spec 0129). None refused. `MechanicsLabCorpusTest`,
+  which pins that list.
 - **Forge builds a deck** from the corpus and **a real game starts** with it as both
   libraries. `MechanicsLabCorpusTest`.
 - **Every one of the 275 images** passes the importer's validation, every entry finds its

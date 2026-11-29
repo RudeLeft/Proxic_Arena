@@ -10,8 +10,8 @@ database, no network, and no credentials.
 ## Pinned Forge
 
 ```text
-forge.commit   4ec5f1a2c32fa90ecb983a72b9eb47aa5c5d7676
-forge.release  forge-2.0.15
+forge.commit   583714b8bfbd9cb04f8bc39ad95861190caf7691
+forge.release  forge-2.0.16
 ```
 
 `forge-pin.properties` is the single source. The image build clones the
@@ -21,10 +21,10 @@ with, to an administrator (since spec 0114 a player's answer carries no
 engine fields); the worker reports its own at startup and the server refuses a
 mismatch (below).
 
-**Patches:** two, owner-approved, applied at image build only
-(`forge_patches/0001-leyline-last-known-state.patch`,
-`0002-replacement-last-state-index.patch`; AGENTS VEND-002,
-`forge_patches/README.md`). The vendored checkout
+**Patches:** one, owner-approved, applied at image build only
+(`forge_patches/0001-leyline-last-known-state.patch`; AGENTS VEND-002,
+`forge_patches/README.md`). A second, `0002`, was dropped at the move to
+forge-2.0.16 (owner 2026-11-29, spec 0129). The vendored checkout
 `spikes/forge-phase0a/forge-upstream` is never edited (VEND-001);
 `scripts/check-integrity.py` proves it is at the pinned commit with no
 change. That script reads the commit from `forge-pin.properties`

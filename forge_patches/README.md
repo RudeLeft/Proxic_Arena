@@ -1,8 +1,10 @@
 # Forge patches
 
-**Two local Forge patches are approved.** Each one below is a patch file
-in this directory, applied by the Docker build to a fresh clone of the
-pinned commit in `../forge-pin.properties`. The vendored checkout under
+**One local Forge patch is applied: 0001.** It is a patch file in this
+directory, applied by the Docker build to a fresh clone of the pinned
+commit in `../forge-pin.properties`. Patch 0002 was approved too and was
+dropped at the move to forge-2.0.16 (owner, 2026-11-29; below), its file
+removed; its record stays here. The vendored checkout under
 `spikes/` is never edited (`scripts/check-integrity.py` holds it to the
 pin). A patched Forge must be reproducible from upstream plus these
 files, and nothing else.
@@ -26,7 +28,7 @@ update's before/after report.
 | | |
 |---|---|
 | File | `0001-leyline-last-known-state.patch` |
-| Applies to | Forge `4ec5f1a2c32fa90ecb983a72b9eb47aa5c5d7676` (forge-2.0.15), `forge-game/src/main/java/forge/game/GameAction.java` |
+| Applies to | Forge `583714b8bfbd9cb04f8bc39ad95861190caf7691` (forge-2.0.16; written for `4ec5f1a2`, forge-2.0.15, and applies to both unchanged), `forge-game/src/main/java/forge/game/GameAction.java` |
 | Change | One call, `game.copyLastState()`, at the end of `GameAction.runOpeningHandActions` |
 | Approved | By the owner, 2026-10-20 ("Fix it in the engine") |
 | Regression test | `scripts/check-leyline.py` (in CI) |
@@ -57,11 +59,36 @@ each.
 
 ---
 
+**At forge-2.0.16 (spec 0129):** still needed. Forge 2.0.16's
+`runOpeningHandActions` still ends without refreshing the last-known
+state; the patch applies cleanly and `check-leyline.py` passes with it
+(RUN, 2026-11-29).
+
+---
+
 ## 0002 — Replacement effects: index the last-known battlefield once per check
+
+**DROPPED at forge-2.0.16, by the owner, 2026-11-29** (spec 0129, by
+prompt: "Drop it for now but add it to phase 12 we need to fix it
+later"). Why: Forge 2.0.16 reorganised `ReplacementHandler.getReplacementList`,
+so the patch no longer applies (the linear-looking `.get(c)` call is still
+there). The file is removed; the record below is kept. Redoing it is on
+the Phase 12 list (ROADMAP).
+
+What the move found (RUN and SOURCE, spec 0129): the cost the patch took
+away is gone upstream too. Forge 2.0.16's `FCollection.get(obj)` -- the
+lookup the patch replaced -- now builds a hash table for any collection
+over 64 elements (`FCollection`, "LAZY_HASH_THRESHOLD"), and
+`getReplacementList` skips a card with no replacement effects before it
+looks anything up. `scripts/check-token-speed.py` without the patch, on
+the development machine: **38.9 s** for the activation that makes 2,048
+Goblins (forge-2.0.15: 110 s without, 41 s with), inside CI's 100 s
+budget, which is unchanged. So the Phase 12 item may be only to confirm
+that no patch is needed; that is the owner's to decide.
 
 | | |
 |---|---|
-| File | `0002-replacement-last-state-index.patch` |
+| File | `0002-replacement-last-state-index.patch` (removed 2026-11-29; in git history) |
 | Applies to | Forge `4ec5f1a2c32fa90ecb983a72b9eb47aa5c5d7676` (forge-2.0.15), `forge-game/src/main/java/forge/game/replacement/ReplacementHandler.java` |
 | Change | In `getReplacementList`, the last-known battlefield is put in a `HashMap` once per call, and each card is looked up there instead of with `CardCollectionView.get(card)` |
 | Approved | By the owner, 2026-10-21 ("Patch Forge + slim our updates"), after the measurement below |

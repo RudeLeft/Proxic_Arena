@@ -68,6 +68,7 @@ own human screen or a rule that leaves no choice:
 | `chooseNumberForCostReduction` | the whole reduction | Forge's human screen asks only in its "full control" mode |
 | `chooseManaFromPool` (Forge's automatic pool payment, a tie) | the first | as Forge's screen; only reached while a cost is checked |
 | `sideboard` | none | Open Format has no sideboard (FMT-002) |
+| `sideboardsByItself`, `getSideboardingReport` (forge-2.0.16) | Forge's defaults: no, nothing | Read only while sideboarding between games, which one game a match never reaches (spec 0129; `UnreachableQuestionsTest`) |
 | A question while Forge only *checks* whether a cost can be paid (assist) | none asked | `CHECKING` guard: a check is not a payment |
 | Convoke, improvise, waterbend or delve while Forge only *checks* a cost (can it be paid? what does it cost now?) | none asked; the check counts what those cards COULD pay -- Forge's AI matcher `ComputerUtilMana.getConvokeOrImproviseFromList` over cards with no mana ability of their own (`MatchController.couldConvoke`), and for delve as many graveyard cards as count | `CHECKING` guard, owner 2026-11-08: Forge asks these even in test mode, so Venerated Loxodon in hand asked "tap a creature for Convoke" twice per priority and Treasure Cruise about ten delve questions. Casting still asks, card by card. `check-costs` delve/convoke/improvise: no question outside a cast, dimmed exactly when lands and those cards cannot pay |
 | A question interrupted while a match is being stopped | the first answer | Only as the game ends; recorded in the Phase 8 exit gate |
@@ -81,7 +82,11 @@ P8-G), never guessing.
 - A few dozen real cards Forge cannot play at all (digital-only Alchemy,
   some promos; ~26 measured 2026-10-02, before the joke sets were added):
   refused at import, and the Deck Builder warns on export.
-- Forge's own bugs: two carried as patches (`forge_patches/`); more fixed
-  in Forge 2.0.16 (planned on the ROADMAP).
-- Not offered: multiplayer, the casual variants, Unfinity stickers (until
-  Forge 2.0.16), clocks or time limits.
+- Forge's own bugs: one carried as a patch (`forge_patches/0001`, the
+  Leyline); the second (0002, token speed) dropped at Forge 2.0.16, whose
+  own lookup made it unneeded in the measured case (spec 0129; looked at
+  again in Phase 12).
+- Not offered: multiplayer, the casual variants, Unfinity stickers (Forge
+  2.0.16 plays them, but a deck holding a card that uses stickers is
+  refused: owner 2026-11-29, spec 0129; the sticker windows are on the
+  Phase 12 list), clocks or time limits.

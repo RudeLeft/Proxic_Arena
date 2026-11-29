@@ -273,7 +273,7 @@ To build it:
 ```bash
 git clone https://github.com/Card-Forge/forge.git third_party/forge
 cd third_party/forge
-git checkout 4ec5f1a2c32fa90ecb983a72b9eb47aa5c5d7676
+git checkout 583714b8bfbd9cb04f8bc39ad95861190caf7691
 for patch in ../../forge_patches/*.patch; do git apply --whitespace=nowarn "$patch"; done
 mvn install -DskipTests -pl forge-core,forge-game,forge-ai -am
 cd ../..
@@ -434,9 +434,9 @@ systems and by `scripts/check-integrity.py` (since 2026-11-04; it read
 `PHASE_00_ACCEPTED_DECISIONS.md` before):
 
 ```text
-forge.commit=4ec5f1a2c32fa90ecb983a72b9eb47aa5c5d7676
-forge.release=forge-2.0.15
-forge.maven.version=2.0.15
+forge.commit=583714b8bfbd9cb04f8bc39ad95861190caf7691
+forge.release=forge-2.0.16
+forge.maven.version=2.0.16
 ```
 
 The server reports it at `/api/version`. The worker reports its own,

@@ -24,6 +24,11 @@ Chosen over `master` after a full review of the 197-commit delta
 would add three abstract `PlayerController` methods and a new mechanic
 for no identified benefit. See `forge-pin-delta-review.md`.
 
+**Amended 2026-11-29 (owner decision, spec 0129):** the pin is
+**forge-2.0.16, `583714b8bfbd9cb04f8bc39ad95861190caf7691`**, after the
+update procedure below and the before/after report in
+`docs/features/0129-forge-2-0-16.md`. `forge-pin.properties` holds it.
+
 ## Forge packaging model
 
 Build from a **complete, unmodified upstream checkout**, selecting
@@ -58,7 +63,9 @@ pin. See `forge_patches/README.md`.
 
 **Amended later (owner decision):** a second patch,
 `forge_patches/0002-replacement-last-state-index.patch`, is approved and
-applied the same way; `forge_patches/README.md` lists both.
+applied the same way; `forge_patches/README.md` lists both. *Dropped
+2026-11-29 (owner decision, spec 0129):* 0002 no longer applies to
+forge-2.0.16 and is not carried; its record stays in that README.
 
 *As of 2026-11-18 (a documentation check):* "no reflection" held for
 Phase 0A only. The worker now makes two reflective reads of Forge
