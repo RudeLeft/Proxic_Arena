@@ -87,6 +87,8 @@ Worker 4/4 caught: W1 any attacker's too-few-blockers told (unit), W2 told again
 
 ### On the local stack (RUN, stack A rebuilt from this branch, build e7faab11, PROXIC_TEST_DEALS on, 2026-11-28)
 
+*As of 2026-11-28, a documentation check:* e7faab11 was a branch commit; on main the same change is aae108f5.
+
 - **Real-click game** (`match-outcomes.spec.ts`, second test; deck `protocol/fixtures/menace-prevention-deck`):
   - The host really attacks with Boggart Brute. The guest really clicks Grizzly Bears, then the Brute, then Done blocking. The note "Boggart Brute has menace: block it with two or more creatures." shows, and the Bears stay blocking.
   - Both pages' recorders saw the menace square's pop-on at the attack (450 ms at this pace) and then the why-pulse at the refusal (625 ms, `WHY_PULSE_MS`).

@@ -509,7 +509,7 @@ server/                    Kotlin/Ktor — HTTP, WS, sessions
 forge-worker/              Java/Maven — Forge, one JVM per match
 frontend/                  React + Vite — board is DOM + SVG; PixiJS a contingency
   e2e/                     Playwright, against a running stack
-protocol/                  shared fixtures (four messages, test decks)
+protocol/                  shared fixtures (four messages, test decks, delta boards)
 database/                  see its README — migrations are NOT here
 config/                    detekt configuration
 docs/

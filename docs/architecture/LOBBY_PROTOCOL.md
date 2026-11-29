@@ -391,7 +391,7 @@ or a reaction that is not one of the six.
 // to the HOST, over HTTP — who, never why
 {
   "errorCode": "SETUP_NOT_READY",
-  "detail": "Not everyone is ready yet.",
+  "detail": "A seat needs attention before the game can start.",
   "seats": [{ "userId": "…", "needsAttention": true }]
 }
 

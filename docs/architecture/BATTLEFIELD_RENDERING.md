@@ -371,7 +371,7 @@ while something moves.
 (`benchScenes.ts`): a 31-card board wipe, a 64-token wave, a 10-creature
 combat with first strike, 20 flyers, the day/night wash, a whole army
 breathing "you can pick this", storm x10, a report window gathering five
-reports. `frontend/e2e/bench-scenes.spec.ts` is in the browser suite (so
+reports, and (since spec 0108) a flyer with a tab, lit mid-bob. `frontend/e2e/bench-scenes.spec.ts` is in the browser suite (so
 CI runs it, headless) and holds each scene, three runs at 1920x1080, to a
 budget in `benchBudgets.ts`: the 95th-percentile frame interval <= 100 ms
 (50 until 2026-11-16, raised from CI's own numbers: headless frames come

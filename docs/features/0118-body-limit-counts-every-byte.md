@@ -2,6 +2,7 @@
 
 **Status:** Approved 2026-11-25 (owner, by prompt: "Fix it now").
 Not part of a phase. Its own small spec, shipping in the next release.
+*As of 2026-11-28 (a documentation check):* built 2026-11-25 (af8c2ebe, As built); on main, not yet released.
 **Owner decisions:**
 
 - 2026-11-25, by prompt: **"Fix it now"**, as its own small spec in the next release. Players and the Deck Builder must see no difference for a legitimate request.

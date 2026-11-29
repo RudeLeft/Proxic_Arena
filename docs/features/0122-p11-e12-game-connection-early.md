@@ -304,6 +304,7 @@ the lobby's connection (who is online, the game chat, invitations) arrives
 about a third of a second later than today, after the table; the players'
 pictures on the table arrive when they always did. With the lobby's first, Chrome gains
 nothing on a refresh (Safari's engine gains either way). Reverting commit
-ebfd1fdc gives the lobby-first order.
+ebfd1fdc gives the lobby-first order. (*As of 2026-11-28, a documentation
+check:* ebfd1fdc was a branch commit; on main the same change is 8fe072c6.)
 
 **Owner answer 2026-11-27 (by prompt):** "Table first" -- the game's connection opens first, as built (ebfd1fdc kept). Asked first why both load: the lobby's connection carries the game chat, the other player's name and picture, and online status, so both stay.

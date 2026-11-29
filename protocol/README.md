@@ -13,7 +13,8 @@ only** — no Magic concepts. Game messages arrive in Phase 6.
 If one side's model drifts from the other, a test fails rather than a
 game breaking at runtime. Its folders are test decks (each with a
 README, except `goblin-deck`, which `match-stolen-picture.spec.ts`
-describes), not messages; the match and lobby messages are proven by the
+describes), not messages, apart from `delta/`: the board fixtures of
+"Only what changed" below; the match and lobby messages are proven by the
 tests named in `docs/architecture/MATCH_PROTOCOL.md` and
 `LOBBY_PROTOCOL.md`.
 

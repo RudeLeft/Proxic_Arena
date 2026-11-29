@@ -461,7 +461,7 @@ game is **not proven**; what was checked:
   refused, `LiveMatch.answer`). Stack A's whole log (every whole-machine run
   of the day): every pause before a game was RUNNING either went on about 8 s
   later or was a game a test ended on purpose; none was left paused.
-- **Two narrow holes, closed (server, unit tests bitten).** (1) A match paused
+- **Three narrow holes, closed (server, unit tests bitten).** (1) A match paused
   in the moment between its `LiveMatch` being registered and its worker's
   process starting was taken for a finished game and forgotten: it stayed
   paused for ever, every answer refused. "Gone" is now a worker that was

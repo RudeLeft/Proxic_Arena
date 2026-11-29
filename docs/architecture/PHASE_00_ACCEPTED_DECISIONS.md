@@ -176,6 +176,12 @@ filtered later (AGENTS HID-001).
 Full per-viewer snapshots, not deltas. A prior dedup attempt measured
 one saved snapshot in 27 and was reverted.
 
+*As of 2026-11-28 (a documentation check):* still so from the worker to
+the server. From the server to each page, since P11-D4 (spec 0117) a
+page that asks is sent each board as a `MATCH_DELTA` made from that
+viewer's full snapshots, and
+since P11-D3 history goes as "keep N" counts (`MATCH_STATE_VISIBILITY.md`).
+
 ## Hidden-information strategy
 
 Ask Forge **both** questions, per card, per viewer:

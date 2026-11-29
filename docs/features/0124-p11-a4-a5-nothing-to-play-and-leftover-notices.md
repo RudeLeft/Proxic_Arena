@@ -115,7 +115,7 @@ None.
 
 ## As built (2026-11-27)
 
-Commits 37ea3792 (worker, Lab) and 452cf289 (page, tests, the passing-deck fixture), on branch `p11-a4-build` from origin/main 6b4df553. RUN unless marked.
+Commits 37ea3792 (worker, Lab) and 452cf289 (page, tests, the passing-deck fixture), on branch `p11-a4-build` from origin/main 6b4df553 (*as of 2026-11-28, a documentation check:* on main they are 842ac2cf and fa67b62f). RUN unless marked.
 
 **What a player notices.** Items 1-5 of "What the player sees", as written. ~~Also (built to Q1's letter, and a point for the owner, below): once you have passed your Main 2 holding cards you chose not to play, the End step can say "Passing · Nothing to play: …" (true there: nothing can be played at the End step) and pauses 0.4 s, where 1.76.0 showed the normal line.~~ Answered by the owner 2026-11-28, "Ordinary button" (item 6): built, below ("Owner answer 2026-11-28, as built").
 

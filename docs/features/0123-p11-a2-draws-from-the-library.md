@@ -80,7 +80,7 @@ None.
 
 ## As built (2026-11-27)
 
-Page only, as "The change" says (commit 915cfe09; the browser test and its CI line in the next commit). Built on origin/main 6b4df553. Stack A (port 8080) rebuilt from this branch for every RUN below; the Lab traces are the 432 of 2026-11-22 (the lead's scratch `b4-mycheck/`), replayed into today's page (a page-only change).
+Page only, as "The change" says (commit 915cfe09, a branch commit; on main c941bbe6, *as of 2026-11-28, a documentation check*; the browser test and its CI line in the next commit). Built on origin/main 6b4df553. Stack A (port 8080) rebuilt from this branch for every RUN below; the Lab traces are the 432 of 2026-11-22 (the lead's scratch `b4-mycheck/`), replayed into today's page (a page-only change).
 
 **What a player notices.** A drawn card now lifts off its owner's Library tile and glides to the hand: your own turns face up on the way; the other player's is a card back the whole way. The Library number drops by one as each card leaves the tile. A draw a spell made waits for the spell: Village Rites glows, then its two cards leave a beat apart (the number 50, 49, 48 with them). A surveil or mill in the same update goes first, then the draw.
 
