@@ -1,6 +1,7 @@
 package net.barnflix.proxic.room
 
 import net.barnflix.proxic.PlayerWords
+import net.barnflix.proxic.deck.CardResolution
 import net.barnflix.proxic.deck.CardResolver
 import net.barnflix.proxic.deck.DeckEntry
 import net.barnflix.proxic.deck.DeckViolation
@@ -124,7 +125,7 @@ class MatchPreflight(
         if (!built.checked) return notChecked()
 
         if (built.unresolved.isNotEmpty()) {
-            return DeckCheck(DeckVerdict.FORGE_RESOLUTION_ERROR, notSupported(built.unresolved))
+            return DeckCheck(DeckVerdict.FORGE_RESOLUTION_ERROR, refused(built))
         }
 
         return DeckCheck(DeckVerdict.VALID, "")
@@ -158,6 +159,18 @@ class MatchPreflight(
 
     /** Spec 0114 (W2-106): one sentence per problem, joined with a space, never a semicolon chain. */
     private fun sentences(violations: List<DeckViolation>) = violations.joinToString(" ") { it.detail }
+
+    /**
+     * Spec 0129: a card that uses stickers in the owner's sentence, one each
+     * ("_____ Goblin uses stickers, which aren't playable yet. Take it out to
+     * play this deck."), then the other refused cards as spec 0114 has them.
+     */
+    private fun refused(built: ForgeDeckBuild): String {
+        val others = built.unresolved.filterNot { it in built.stickers }
+        val sentences = built.stickers.distinct().map(CardResolution::stickerWords)
+        return (sentences + listOfNotNull(others.takeIf { it.isNotEmpty() }?.let(::notSupported)))
+            .joinToString(" ")
+    }
 
     /** Spec 0114 (W2-107): "These cards are not supported yet: A, B, C and two more." */
     private fun notSupported(unresolved: List<String>): String {

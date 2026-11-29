@@ -41,17 +41,17 @@ import java.util.function.Predicate;
  * ACCEPTED Forge architecture, and this is it: the file Phase 0A
  * generated and proved a real game against.
  *
- * ISO-003 asks whether copied code still matches. It does: the pin
- * has not moved (4ec5f1a2, forge-2.0.15), and these signatures were
- * generated from THAT jar by javap rather than transcribed. The
+ * ISO-003 asks whether copied code still matches. It does: when the
+ * pin moved to forge-2.0.16 (583714b8, spec 0129) these signatures were
+ * regenerated from THAT jar by javap rather than transcribed. The
  * build fails loudly if Forge ever disagrees, which is the check
  * that matters more than reading.
  *
  * Phase 0A §0A.6 — GENERATED Strategy A adapter base.
  *
- * Every one of Forge's 109 abstract PlayerController declarations is
+ * Every one of Forge's 112 abstract PlayerController declarations is
  * overridden here with a LOUD failure. Generated from `javap` output
- * against forge-game-2.0.15.jar, so the signatures are authoritative
+ * against forge-game-2.0.16.jar, so the signatures are authoritative
  * rather than hand-transcribed.
  *
  * Why loud, and why generated:
@@ -68,7 +68,8 @@ import java.util.function.Predicate;
  * which turns "a decision we never implemented" from a silent
  * behavioural hole into a visible list.
  *
- * DO NOT hand-edit. Regenerate if the Forge pin moves; the diff is then
+ * DO NOT hand-edit. Regenerate if the Forge pin moves, with
+ * scripts/generate-controller-base.py (spec 0129); the diff is then
  * the decision-surface change. Each stub passes its own arguments to
  * `loud` (PHASE_08 P8-G, 2026-10-23), so a regeneration keeps that.
  */
@@ -112,7 +113,7 @@ public abstract class GeneratedControllerBase extends PlayerController {
      * through an exception whose survival is Forge's choice.
      *
      * Static because a worker process hosts one game at a time, and
-     * because `loud` is static -- the 109 generated overrides below
+     * because `loud` is static -- the 112 generated overrides below
      * call it without an instance.
      */
     private static volatile java.util.function.Consumer<String> watcher = method -> { };
@@ -515,6 +516,24 @@ public abstract class GeneratedControllerBase extends PlayerController {
     @Override
     public java.lang.String chooseSector(forge.game.card.Card a0, java.lang.String a1, java.util.List<java.lang.String> a2) {
         loud("chooseSector", a0, a1, a2);
+        return null;
+    }
+
+    @Override
+    public forge.game.card.sticker.Sticker chooseSticker(java.util.List<forge.game.card.sticker.Sticker> a0, forge.game.card.Card a1, forge.game.spellability.SpellAbility a2, boolean a3) {
+        loud("chooseSticker", a0, a1, a2, a3);
+        return null;
+    }
+
+    @Override
+    public int chooseStickerNamePosition(forge.game.card.sticker.Sticker a0, forge.game.card.Card a1) {
+        loud("chooseStickerNamePosition", a0, a1);
+        return 0;
+    }
+
+    @Override
+    public forge.game.card.Card chooseCardToKeepStickers(forge.game.card.CardCollectionView a0) {
+        loud("chooseCardToKeepStickers", a0);
         return null;
     }
 

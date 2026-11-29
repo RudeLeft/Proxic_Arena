@@ -531,9 +531,11 @@ jobs:
           res: spikes/forge-phase0a/forge-upstream/forge-gui/res
           jar: forge-worker/target/forge-worker-0.1.0.jar
         run: |
-          # forge_patches/0002: thousands of tokens at once (Krenko, Mob Boss)
-          # stay playable. A benchmark: 110 s without the patch, ~41 s with it
-          # on a development machine; the CI budget is generous.
+          # Thousands of tokens at once (Krenko, Mob Boss) stay playable. A
+          # benchmark, on a development machine: forge-2.0.15 took 110 s without
+          # forge_patches/0002 and ~41 s with it; forge-2.0.16, with the patch
+          # dropped (owner 2026-11-29, spec 0129), 38.9 s -- Forge's own lookup
+          # is hashed now. The CI budget is generous and unchanged.
           timeout 900 python3 -I scripts/check-token-speed.py "$jar" "$res" 100
           # §6.29: a player's pregame thinking time is not Forge's start budget.
           python3 -I scripts/check-start-budget.py "$jar" "$res"

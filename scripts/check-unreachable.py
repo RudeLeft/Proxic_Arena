@@ -14,6 +14,11 @@ never calls). These need Forge's card files, or a real game:
                 Plan, a Conspiracy. A deck holding it is refused before the
                 game (Forge's variant cards never resolve into a Proxic
                 deck), while the same deck without it plays
+  stickers      chooseSticker, chooseStickerNamePosition, chooseCardToKeepStickers
+                (spec 0129): a deck holding a card that uses stickers is refused
+                before the game, as USES_STICKERS (owner 2026-11-29: keep
+                refusing them), while the same deck without it plays; neither
+                game asks a sticker question
   unknown-card  revealUnsupported: Forge marks a card "unsupported" only when
                 its card files do not have it. A deck naming such a card
                 is refused before the game, so Forge never gets to say so
@@ -163,6 +168,33 @@ def ante():
                "begins, with the card's picture; the opponent is told nothing; no grey notice", found)
 
 
+STICKER_QUESTIONS = {"chooseSticker", "chooseStickerNamePosition", "chooseCardToKeepStickers"}
+
+
+def stickers():
+    with_it = game("stickers", [("Mountain", 56), ("_____ Goblin", 4)])
+    with_it.run(lambda g, f: DEFAULT, until=lambda g: g.turn >= 2, max_turn=3)
+    without = game("stickers-without", [("Mountain", 56), ("Goblin Piker", 4)])
+    without.run(lambda g, f: DEFAULT, until=lambda g: g.turn >= 2, max_turn=3)
+    error = with_it.error or {}
+    found = {"with _____ Goblin": with_it.stopped_badly(), "detail": error.get("detail"),
+             "asked": sorted({a[1] for a in with_it.asked} | {a[1] for a in without.asked}),
+             "without it": without.stopped_badly() or f"turn {without.turn}"}
+    if died(with_it, without):
+        return "inconclusive", f"the worker stopped before the proof: {died(with_it, without)}", found
+    problems = []
+    if error.get("errorCode") != "DECK_UNRESOLVED":
+        problems.append(f"a deck with _____ Goblin should be refused before the game: {found['with _____ Goblin']}")
+    elif "USES_STICKERS" not in json.dumps(error):
+        problems.append(f"refused, but not as a card that uses stickers: {error}")
+    if STICKER_QUESTIONS & set(found["asked"]):
+        problems.append(f"a sticker question was asked: {sorted(STICKER_QUESTIONS & set(found['asked']))}")
+    if not started(without):
+        problems.append(f"the same deck without it should play: {found['without it']}")
+    return ("wrong", "; ".join(problems), found) if problems else         ("ok", "a deck with a card that uses stickers is refused before the game; without it, the same deck "
+               "plays; no sticker question was asked", found)
+
+
 def unknown_card():
     g = game("unknown-card", [("Swamp", 59), ("Zzyzx Not A Real Card", 1)])
     g.run(lambda g, f: DEFAULT, until=lambda g: g.turn >= 2, max_turn=3)
@@ -174,7 +206,8 @@ def unknown_card():
     return "ok", "a deck naming a card Forge does not have is refused before the game", found
 
 
-SCENARIOS = {"shards": shards, "backup-plan": backup_plan, "unknown-card": unknown_card, "ante": ante}
+SCENARIOS = {"shards": shards, "backup-plan": backup_plan, "stickers": stickers, "unknown-card": unknown_card,
+             "ante": ante}
 
 if __name__ == "__main__":
     codes = []

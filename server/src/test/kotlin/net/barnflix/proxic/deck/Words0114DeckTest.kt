@@ -149,6 +149,15 @@ class Words0114DeckTest {
             CardResolution.wordsFor(CardResolution.Status.UNAVAILABLE),
         )
         assertEquals(null, CardResolution.wordsFor(CardResolution.Status.RESOLVED))
+        // Spec 0129.
+        assertEquals(
+            "This card uses stickers, which aren't playable yet.",
+            CardResolution.wordsFor(CardResolution.Status.USES_STICKERS),
+        )
+        assertEquals(
+            "_____ Goblin uses stickers, which aren't playable yet. Take it out to play this deck.",
+            CardResolution.stickerWords("_____ Goblin"),
+        )
     }
 
     // --- pictures (W2-086, W2-087) ------------------------------------

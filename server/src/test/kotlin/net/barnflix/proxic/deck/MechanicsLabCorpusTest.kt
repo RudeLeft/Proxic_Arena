@@ -237,7 +237,8 @@ class MechanicsLabCorpusTest {
         /**
          * Measured 2026-10-20 against the pinned Forge (4ec5f1a2):
          * NONE. All 275 entries resolve to the printing the TXT
-         * names, promo and List printings included.
+         * names, promo and List printings included. Measured again
+         * 2026-11-29 at forge-2.0.16 (583714b8, spec 0129): NONE.
          *
          * PHASE_02 recorded "roughly 26 unsupported cards in the
          * Mechanics Lab corpus"; that number is the Deck Builder's

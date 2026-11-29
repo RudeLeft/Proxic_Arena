@@ -75,8 +75,9 @@ class FoundationTest {
             val body = client.get("/api/version").bodyAsText()
             val v = json.decodeFromString(VersionInfo.serializer(), body)
             assertEquals(1, v.protocolVersion)
-            assertEquals("forge-2.0.15", v.forgeRelease)
-            assertEquals("4ec5f1a2c32fa90ecb983a72b9eb47aa5c5d7676", v.forgeCommit)
+            // Spec 0129: forge-2.0.16 (was forge-2.0.15, 4ec5f1a2).
+            assertEquals("forge-2.0.16", v.forgeRelease)
+            assertEquals("583714b8bfbd9cb04f8bc39ad95861190caf7691", v.forgeCommit)
             assertTrue(v.javaVersion.isNotBlank())
         }
 

@@ -108,6 +108,20 @@ class Words0114ImportTest {
         assertEquals(listOf("Line 4, Foo: Arena doesn't know this card yet."), result.problems)
     }
 
+    /** Spec 0129, F-0129-C: a card that uses stickers is refused in the owner's words, naming it. */
+    @Test
+    fun `0129 a card that uses stickers`() {
+        val deck = "// Words\n\n59 Mountain [FRA:287]\n1 _____ Goblin\n"
+        val result = refused(zipOf("stickers.zip", "Deck.txt" to deck.toByteArray()))
+        assertEquals("CARDS_NOT_RESOLVED", result.code)
+        assertEquals(
+            listOf(
+                "Line 4, _____ Goblin uses stickers, which aren't playable yet. Take it out to play this deck.",
+            ),
+            result.problems,
+        )
+    }
+
     @Test
     fun `W2-086 and W2-136 a picture that is not a picture, with no code in front`() {
         val result =

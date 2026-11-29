@@ -1075,6 +1075,8 @@ public final class GameHost {
      */
     private final java.util.List<Moves.Move> movesMade =
             java.util.Collections.synchronizedList(new java.util.ArrayList<>());
+    /** Spec 0129 -- the card Forge is destroying: it says so just before it moves it. */
+    private final DestroyWatch destroying = new DestroyWatch();
     /** Sacrificed cards: Forge says so just BEFORE it moves them. */
     private final java.util.Set<Integer> sacrificing =
             java.util.Collections.synchronizedSet(new java.util.HashSet<>());
@@ -1105,6 +1107,9 @@ public final class GameHost {
                 if (Spent.isSpent(game, sacrificed.card().getId())) {
                     spending.add(sacrificed.card().getId());
                 }
+            } else if (event instanceof forge.game.event.GameEventCardDestroyed) {
+                Game now = game;
+                destroying.destroyed(now != null && now.getTracker().isFrozen());
             } else if (event instanceof forge.game.event.GameEventSpellResolved resolved) {
                 spellResolved(resolved);
             } else if (event instanceof forge.game.event.GameEventCardPhased phased && phased.card() != null) {
@@ -1138,6 +1143,8 @@ public final class GameHost {
                 seen.forget(card.getId());
                 String from = Moves.zoneName(moved.from() == null ? null : moved.from().zoneType());
                 String to = Moves.zoneName(moved.to() == null ? null : moved.to().zoneType());
+                // Spec 0129 -- taken from every move, so the mark never outlives its card.
+                boolean destroyedNow = destroying.moved(from);
                 // Spec 0103, item 4 -- a library's known top: a draw pops it,
                 // anything else moved into or within that library forgets it.
                 Integer fromSeat = seatOfZone(moved.from());
@@ -1167,7 +1174,7 @@ public final class GameHost {
                         if (spending.remove(card.getId())) {
                             spentNow.add(card.getId());
                         }
-                    } else if (card.wasDestroyed()) {
+                    } else if (destroyedNow) {
                         why = "destroyed";
                     }
                 }

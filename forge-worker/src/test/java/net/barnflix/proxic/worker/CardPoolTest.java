@@ -93,11 +93,17 @@ class CardPoolTest {
         assertTrue(asked > 3000, "the sample covered the pool: " + asked);
     }
 
-    /** And a printing it leaves out is refused: the 2026-10-23 refusals, at this pin. */
+    /**
+     * And a printing it leaves out is refused. Until forge-2.0.15 this was
+     * one of the 2026-10-23 refusals, Island MDD 294; forge-2.0.16 added the
+     * MDD set and lists it now (spec 0129), so the unlisted printing is one
+     * no set has: Island M21 999.
+     */
     @Test
     void anUnlistedPrintingIsRefused() {
-        assertFalse(printings("Island").contains("MDD 294"));
-        assertEquals("PRINTING_MISMATCH", runtime.resolve("Island", "MDD", "294").status);
+        assertTrue(printings("Island").contains("MDD 294"), "forge-2.0.16 has MDD");
+        assertFalse(printings("Island").contains("M21 999"));
+        assertEquals("PRINTING_MISMATCH", runtime.resolve("Island", "M21", "999").status);
         assertTrue(printings("Island").contains("M21 263"));
         assertTrue(printings("Space Beleren").contains("UNF 178"));
     }
@@ -111,7 +117,7 @@ class CardPoolTest {
         ForgeRuntime.Resolution unknown = runtime.resolve("Foo the Unprinted", null, null);
         assertEquals("NOT_FOUND", unknown.status);
         assertEquals("Arena doesn't know this card yet.", unknown.detail);
-        ForgeRuntime.Resolution other = runtime.resolve("Island", "MDD", "294");
+        ForgeRuntime.Resolution other = runtime.resolve("Island", "M21", "999");
         assertEquals("PRINTING_MISMATCH", other.status);
         for (ForgeRuntime.Resolution r : List.of(unknown, other)) {
             assertFalse(r.detail.toLowerCase(java.util.Locale.ROOT).contains("forge"), r.detail);
@@ -208,6 +214,10 @@ class CardPoolTest {
      * what they do are marked, and only those: 24 at forge-2.0.15. A
      * printing that only shows another name (Adeline's Godzilla-style
      * flavour name) plays the same and is not marked.
+     *
+     * Spec 0129: forge-2.0.16 marks 25 -- Costume Shop is new -- but Costume
+     * Shop uses stickers, so it is refused and not in the pool: the pool
+     * still lists 24, and Forge's own count is 25.
      */
     @Test
     void cardsWhosePrintingMattersAreMarked() {
@@ -219,6 +229,15 @@ class CardPoolTest {
             }
         }
         assertEquals(24, marked.size(), "marked: " + marked);
+        java.util.Set<String> forgeMarks = new java.util.TreeSet<>();
+        for (forge.item.PaperCard card : allPlayableKinds()) {
+            if (ForgeRuntime.Resolution.printingMatters(card.getRules())) {
+                forgeMarks.add(card.getName());
+            }
+        }
+        assertEquals(25, forgeMarks.size(), "Forge marks: " + forgeMarks);
+        assertTrue(forgeMarks.contains("Costume Shop"), "new at forge-2.0.16");
+        assertNull(BY_NAME.get("Costume Shop"), "Costume Shop uses stickers: not in the pool");
         assertTrue(marked.contains("Everythingamajig"));
         assertTrue(marked.contains("Balloon Stand"), "an Attraction's lights differ by printing");
         assertFalse(marked.contains("Lightning Bolt"));
@@ -228,6 +247,70 @@ class CardPoolTest {
         assertEquals("PRINTING_MISMATCH", attraction.status);
         assertTrue(attraction.printingMatters);
         assertFalse(runtime.resolve("Lightning Bolt", "ZZZ", "1").printingMatters);
+    }
+
+    /** Forge's main cards, and the Contraptions and Attractions it files with its variant cards. */
+    private static List<forge.item.PaperCard> allPlayableKinds() {
+        List<forge.item.PaperCard> cards = new ArrayList<>();
+        for (forge.item.PaperCard card : forge.StaticData.instance().getCommonCards().getUniqueCards()) {
+            cards.add(card);
+        }
+        for (forge.item.PaperCard card : forge.StaticData.instance().getVariantCards().getUniqueCards()) {
+            if (ForgeRuntime.Resolution.sectionOf(card) != null) {
+                cards.add(card);
+            }
+        }
+        return cards;
+    }
+
+    /**
+     * Spec 0129, F-0129-A -- a card that uses stickers is found from Forge's
+     * own card script (its PutSticker abilities, StickerPlaced triggers and
+     * "stickered" tests), refused by the deck check in any printing with its
+     * own status, and left out of the pool the Deck Builder reads. A card
+     * that only has stickers in its name plays; a plain card plays.
+     */
+    @Test
+    void cardsThatUseStickersAreRefusedAndLeftOut() {
+        java.util.Set<String> sticker = new java.util.TreeSet<>();
+        for (forge.item.PaperCard card : allPlayableKinds()) {
+            if (ForgeRuntime.Resolution.usesStickers(card.getRules())) {
+                sticker.add(card.getName());
+            }
+        }
+        assertEquals(45, sticker.size(), "the cards that use stickers at forge-2.0.16: " + sticker);
+        for (String name : List.of("_____ Goblin", "Costume Shop", "Aerialephant", "Wee Champion", "Big Winner")) {
+            assertTrue(sticker.contains(name), name + " uses stickers");
+            assertNull(BY_NAME.get(name), name + " is not in the pool");
+            ForgeRuntime.Resolution answer = runtime.resolve(name, null, null);
+            assertEquals("USES_STICKERS", answer.status, name);
+            assertEquals("Uses stickers, which aren't playable yet.", answer.detail);
+        }
+        assertEquals("USES_STICKERS", runtime.resolve("_____ Goblin", "ZZZ", "1").status, "in any printing");
+        assertFalse(sticker.contains("\"Name Sticker\" Goblin"), "a name, not a sticker: it rolls a die");
+        assertEquals("RESOLVED", runtime.resolve("\"Name Sticker\" Goblin", null, null).status);
+        assertNotNull(BY_NAME.get("\"Name Sticker\" Goblin"));
+        assertEquals("RESOLVED", runtime.resolve("Lightning Bolt", null, null).status);
+    }
+
+    /**
+     * Spec 0129, F-0129-B -- the deck a match is played with never holds a
+     * card that uses stickers, nor a sticker sheet: buildDeckObject (import's
+     * and the match's one path) leaves both out and says so, and the deck
+     * it builds has no sticker-sheet section -- the only place a player's
+     * sheets come from (RegisteredPlayer#getStickerSheets) -- so Forge's
+     * three sticker questions cannot be asked (UnreachableQuestionsTest).
+     */
+    @Test
+    void aMatchDeckNeverHoldsStickers() {
+        ForgeRuntime.BuiltDeck built = runtime.buildDeckObject(List.of(
+                new ForgeRuntime.DeckRequest("Mountain", null, null, 58),
+                new ForgeRuntime.DeckRequest("_____ Goblin", null, null, 1),
+                new ForgeRuntime.DeckRequest("Ancestral Hot Dog Minotaur", null, null, 1)), "stickers");
+        assertEquals(List.of("_____ Goblin (USES_STICKERS)", "Ancestral Hot Dog Minotaur (NOT_FOUND)"),
+                built.unresolved);
+        assertFalse(built.deck.has(forge.deck.DeckSection.Stickers), "no sticker sheets in a Proxic deck");
+        assertEquals(58, built.deck.getMain().countAll());
     }
 
     /**

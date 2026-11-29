@@ -285,6 +285,33 @@ class MatchPreflightTest {
     }
 
     /**
+     * Spec 0129, F-0129-C (the room's half): a deck with a card that uses
+     * stickers is refused before the game, in the owner's words, naming the
+     * card; any other refused card keeps spec 0114's sentence after it.
+     */
+    @Test
+    fun `0129 a card that uses stickers is refused by name`() {
+        val workerJar = java.io.File("../forge-worker/target/forge-worker-0.1.0.jar")
+        val resRoot = java.io.File("../spikes/forge-phase0a/forge-upstream/forge-gui/res")
+        assumeTrue(workerJar.isFile, "SKIPPED: build the worker first")
+        assumeTrue(resRoot.isDirectory, "SKIPPED: no Forge resource checkout")
+        val withWorker = config().copy(forgeWorkerJar = workerJar.path, forgeResRoot = resRoot.path)
+        val preflight = MatchPreflight(database!!.dataSource(), CardResolver(withWorker))
+        val alone = preflight.validate(deckWith(59 to "Mountain", 1 to "_____ Goblin"))
+        assertEquals(DeckVerdict.FORGE_RESOLUTION_ERROR, alone.verdict, alone.detail)
+        assertEquals(
+            "_____ Goblin uses stickers, which aren't playable yet. Take it out to play this deck.",
+            alone.detail,
+        )
+        val mixed = preflight.validate(deckWith(58 to "Mountain", 1 to "Costume Shop", 1 to "Not A Card One"))
+        assertEquals(
+            "Costume Shop uses stickers, which aren't playable yet. Take it out to play this deck. " +
+                "This card is not supported yet: Not A Card One.",
+            mixed.detail,
+        )
+    }
+
+    /**
      * A deck with 60 cards across 15 distinct names, or 61 with one
      * name appearing five times.
      */

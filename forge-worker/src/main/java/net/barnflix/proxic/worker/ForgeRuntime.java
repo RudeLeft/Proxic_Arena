@@ -277,6 +277,13 @@ public final class ForgeRuntime {
     public static final class Resolution {
         /** Spec 0114 (W2-001): an unknown card's words, as a player reads them. */
         public static final String NOT_FOUND_WORDS = "Arena doesn't know this card yet.";
+        /**
+         * Spec 0129: a card that uses stickers, as a player reads it after
+         * "Line 12, _____ Goblin". The server words it again by status.
+         */
+        public static final String STICKERS_WORDS = "Uses stickers, which aren't playable yet.";
+        /** Spec 0129: the status of a card Forge has that uses stickers -- refused, never played. */
+        public static final String USES_STICKERS = "USES_STICKERS";
         public final String status;
         public final String detail;
         public final String actualSet;
@@ -326,6 +333,9 @@ public final class ForgeRuntime {
         }
 
         static Resolution resolved(PaperCard card) {
+            if (usesStickers(card.getRules())) {
+                return stickers(card);
+            }
             return new Resolution("RESOLVED", null, card.getEdition(),
                     card.getCollectorNumber(), categoryOf(card), sectionOf(card), backFaceOf(card),
                     colorsOf(card), printingMatters(card.getRules()));
@@ -340,6 +350,9 @@ public final class ForgeRuntime {
         }
 
         static Resolution printingMismatch(String requested, PaperCard got) {
+            if (usesStickers(got.getRules())) {
+                return stickers(got);
+            }
             return new Resolution(
                     "PRINTING_MISMATCH",
                     "Arena doesn't have this printing of this card (asked for " + requested
@@ -349,13 +362,88 @@ public final class ForgeRuntime {
         }
 
         /**
+         * Spec 0129 (owner, 2026-11-29: "keep refusing sticker decks for
+         * now") -- a card Forge has that uses stickers is refused, in any
+         * printing, as the deck check's own answer: import and the room's
+         * deck check refuse the deck, and the match's own deck build
+         * (buildDeckObject) leaves it out and fails the match, so it never
+         * reaches a game. Forge's own card, its printing: what the server
+         * shows next to the line.
+         */
+        static Resolution stickers(PaperCard card) {
+            return new Resolution(USES_STICKERS, STICKERS_WORDS, card.getEdition(),
+                    card.getCollectorNumber(), categoryOf(card), sectionOf(card), backFaceOf(card),
+                    colorsOf(card), printingMatters(card.getRules()));
+        }
+
+        /** Forge's ability kind that puts a sticker on a card: "DB$ PutSticker". */
+        private static final java.util.regex.Pattern PUTS_A_STICKER = java.util.regex.Pattern.compile(
+                "\\$\\s*" + forge.game.ability.ApiType.PutSticker.name() + "\\b");
+        /** Forge's trigger on a sticker being placed: "Mode$ StickerPlaced". */
+        private static final java.util.regex.Pattern ON_A_STICKER = java.util.regex.Pattern.compile(
+                "Mode\\$\\s*" + forge.game.trigger.TriggerType.StickerPlaced.name() + "\\b");
+        /** Forge's card property for a card with a sticker on it: "Permanent.stickered", "stickeredWith Art". */
+        private static final java.util.regex.Pattern ASKS_FOR_A_STICKER =
+                java.util.regex.Pattern.compile("[.+]stickered");
+
+        /**
+         * Spec 0129 -- does this card use stickers? Read from Forge's own
+         * card script, in Forge's own words for them, never from a list of
+         * names: an ability of Forge's sticker kind (ApiType.PutSticker --
+         * _____ Goblin, Costume Shop, Aerialephant), a trigger on a sticker
+         * being placed (TriggerType.StickerPlaced -- Wee Champion), or a
+         * test for a stickered permanent (Forge's "stickered" property --
+         * Big Winner). Measured on forge-2.0.16: 45 cards. A card named for
+         * stickers that does not use them ("Name Sticker" Goblin rolls a
+         * die) is not one; the sticker sheets themselves are Forge's variant
+         * cards, never in a Proxic deck (lookup).
+         */
+        static boolean usesStickers(forge.card.CardRules rules) {
+            java.util.List<forge.card.ICardFace> faces = new java.util.ArrayList<>();
+            if (rules.getAllFaces() != null) {
+                faces.addAll(rules.getAllFaces());
+            }
+            faces.add(rules.getMainPart());
+            if (rules.hasFunctionalVariants()) {
+                for (String variant : rules.getSupportedFunctionalVariants()) {
+                    faces.add(rules.getMainPart().getFunctionalVariant(variant));
+                }
+            }
+            for (forge.card.ICardFace face : faces) {
+                if (face != null && stickerScript(face)) {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        private static boolean stickerScript(forge.card.ICardFace face) {
+            java.util.List<String> lines = new java.util.ArrayList<>();
+            face.getAbilities().forEach(lines::add);
+            face.getTriggers().forEach(lines::add);
+            face.getStaticAbilities().forEach(lines::add);
+            face.getReplacements().forEach(lines::add);
+            face.getKeywords().forEach(lines::add);
+            face.getVariables().forEach(v -> lines.add(v.getValue()));
+            for (String line : lines) {
+                if (line != null && (PUTS_A_STICKER.matcher(line).find() || ON_A_STICKER.matcher(line).find()
+                        || ASKS_FOR_A_STICKER.matcher(line).find())) {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        /**
          * Spec 0024 -- does a printing of this card change what it does?
          * Forge files a card that differs by printing as "functional
          * variants". It also files a printing that only shows another name
          * (Godzilla series, Universes Within) that way, with a flavour name
          * on the variant's face; that one plays the same, so it does not
          * count. Measured on forge-2.0.15: 24 cards -- 21 Attractions,
-         * Everythingamajig, Garbage Elemental, Sly Spy.
+         * Everythingamajig, Garbage Elemental, Sly Spy; forge-2.0.16 adds
+         * Costume Shop (25), an Attraction that uses stickers, so refused
+         * anyway (spec 0129).
          */
         static boolean printingMatters(forge.card.CardRules rules) {
             if (!rules.hasFunctionalVariants()) {

@@ -30,6 +30,9 @@ private val COLOR_LETTERS = Regex("^W?U?B?R?G?$")
 /** The worker's " (NOT_FOUND)" after an unresolved name in BUILD_DECK's reply. */
 private val STATUS_SUFFIX = Regex("""\s*\([A-Z_]+\)$""")
 
+/** Spec 0129 -- the worker's status for a card that uses stickers, after its name in BUILD_DECK's reply. */
+private const val STICKERS_SUFFIX = " (USES_STICKERS)"
+
 /** What Forge said about one requested entry. */
 data class CardResolution(
     val name: String,
@@ -74,7 +77,12 @@ data class CardResolution(
     val playable: Boolean
         get() = status == Status.RESOLVED || (status == Status.PRINTING_MISMATCH && !printingMatters)
 
-    enum class Status { RESOLVED, NOT_FOUND, PRINTING_MISMATCH, UNAVAILABLE }
+    /**
+     * Spec 0129: USES_STICKERS -- Forge has the card, and it uses stickers,
+     * which aren't playable yet (owner 2026-11-29): refused like a card
+     * Forge does not know, in its own words.
+     */
+    enum class Status { RESOLVED, NOT_FOUND, PRINTING_MISMATCH, UNAVAILABLE, USES_STICKERS }
 
     companion object {
         /** Spec 0114 (W2-099, W2-100): the card checker could not be asked, said once for the deck. */
@@ -91,7 +99,17 @@ data class CardResolution(
                 Status.NOT_FOUND -> "Arena doesn't know this card yet."
                 Status.PRINTING_MISMATCH -> "Arena doesn't have this printing of this card."
                 Status.UNAVAILABLE -> "The cards could not be checked just now."
+                Status.USES_STICKERS -> "This card uses stickers, which aren't playable yet."
             }
+
+        /**
+         * Spec 0129 -- a card that uses stickers, by name, in the owner's
+         * words (2026-11-29 canvas, Option A): "_____ Goblin uses stickers,
+         * which aren't playable yet. Take it out to play this deck."
+         */
+        fun stickerWords(name: String): String = "$name $STICKER_WORDS"
+
+        private const val STICKER_WORDS = "uses stickers, which aren't playable yet. Take it out to play this deck."
     }
 }
 
@@ -127,6 +145,8 @@ data class ForgeDeckBuild(
     val totalCards: Int,
     val countsByName: Map<String, Int>,
     val unresolved: List<String>,
+    /** Spec 0129 -- of [unresolved], the cards that use stickers. */
+    val stickers: List<String> = emptyList(),
     /** Phase 8 Amendment 3 — contraption and attraction cards: name to section. */
     val sections: Map<String, String> = emptyMap(),
     /** False when the card checker could not be asked at all (spec 0114: said once, not as a card). */
@@ -244,6 +264,10 @@ class CardResolver(
             // The worker writes "Name (NOT_FOUND)"; a player reads the name only (W2-107).
             unresolved =
                 reply["unresolved"]?.jsonArray?.map { it.jsonPrimitive.content.replace(STATUS_SUFFIX, "") }
+                    .orEmpty(),
+            stickers =
+                reply["unresolved"]?.jsonArray?.map { it.jsonPrimitive.content }
+                    ?.filter { it.endsWith(STICKERS_SUFFIX) }?.map { it.removeSuffix(STICKERS_SUFFIX) }
                     .orEmpty(),
             sections =
                 reply["sections"]?.jsonObject?.mapValues { it.value.jsonPrimitive.content }

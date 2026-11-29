@@ -1,4 +1,4 @@
-"""Thousands of tokens at once stay playable. forge_patches/0002, owner report 2026-10-21.
+"""Thousands of tokens at once stay playable. Owner report 2026-10-21 (forge_patches/0002, dropped at 2.0.16).
 
     python -I scripts/check-token-speed.py <worker.jar> <res-root> [budget-seconds]
 
@@ -11,7 +11,12 @@ Measured on the development machine: 110 s without patch 0002 (Forge looked
 every card up in the last-known battlefield by a linear scan, for every
 card moved: cubic in the token count), 40 s with it. The default budget, 75 s,
 sits between. It is a benchmark: a slower machine needs a larger budget,
-given as the third argument, and the patched/unpatched pair is what matters.
+given as the third argument (CI gives 100 s).
+
+Spec 0129: at forge-2.0.16 patch 0002 is dropped (owner 2026-11-29; to be
+looked at again in Phase 12) and the same activation took 38.9 s without
+it: Forge's FCollection.get now looks up by a hash table for a large
+collection, which is the cost the patch took away.
 
 Exit 0 within the budget, 1 over it, 2 when the game never got there.
 """

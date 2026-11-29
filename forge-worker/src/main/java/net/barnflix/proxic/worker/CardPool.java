@@ -49,6 +49,10 @@ import java.util.TreeSet;
  * <p>Contraptions and Attractions are filed with Forge's variant cards;
  * they are included, as {@code ForgeRuntime.lookup} includes them, and
  * no other variant card is (a plane or a scheme stays unplayable).
+ *
+ * <p>Spec 0129: a card that uses stickers is left out, as import refuses it
+ * ({@code ForgeRuntime.Resolution.usesStickers}), so the Deck Builder warns
+ * about it as about any card Arena cannot play.
  */
 final class CardPool {
 
@@ -146,6 +150,9 @@ final class CardPool {
     }
 
     private static void add(Map<String, Entry> cards, PaperCard card) {
+        if (ForgeRuntime.Resolution.usesStickers(card.getRules())) {
+            return;
+        }
         Entry entry = cards.computeIfAbsent(card.getName(), name -> new Entry(card));
         String number = card.getCollectorNumber();
         // A printing with no collector number cannot be asked for by

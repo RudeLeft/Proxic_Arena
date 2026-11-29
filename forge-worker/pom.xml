@@ -39,7 +39,7 @@
          from that file and is never written here. This is only the
          artifact version. A server test asserts the two agree, so
          they cannot drift apart unnoticed. -->
-    <forge.maven.version>2.0.15</forge.maven.version>
+    <forge.maven.version>2.0.16</forge.maven.version>
   </properties>
 
   <dependencies>

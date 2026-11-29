@@ -701,6 +701,10 @@ private fun notPlayable(
     entry: DeckEntry,
     resolution: CardResolution?,
 ): String {
+    // Spec 0129: the owner's sentence names the card itself.
+    if (resolution?.status == CardResolution.Status.USES_STICKERS) {
+        return "Line ${entry.lineNumber}, ${CardResolution.stickerWords(entry.name)}"
+    }
     val detail =
         if (resolution?.printingMatters == true) {
             "This card works differently in each printing, and Arena doesn't have this one."

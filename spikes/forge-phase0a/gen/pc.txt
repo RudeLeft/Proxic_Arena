@@ -16,9 +16,12 @@ public abstract class forge.game.player.PlayerController {
   public abstract void playSpellAbilityNoStack(forge.game.spellability.SpellAbility, boolean);
   public abstract java.util.List<forge.game.spellability.SpellAbility> orderSimultaneousSa(java.util.List<forge.game.spellability.SpellAbility>);
   public abstract void orderAndPlaySimultaneousSa(java.util.List<forge.game.spellability.SpellAbility>);
+  protected final boolean playedByTeammate(forge.game.spellability.SpellAbility);
   public abstract boolean playTrigger(forge.game.card.Card, forge.game.trigger.WrappedAbility, boolean);
   public abstract boolean playSaFromPlayEffect(forge.game.spellability.SpellAbility);
   public abstract java.util.List<forge.item.PaperCard> sideboard(forge.deck.Deck, forge.game.GameType, java.lang.String);
+  public boolean sideboardsByItself();
+  public java.util.List<java.lang.String> getSideboardingReport();
   public abstract java.util.List<forge.item.PaperCard> chooseCardsYouWonToAddToDeck(java.util.List<forge.item.PaperCard>);
   public abstract java.util.Map<forge.game.card.Card, java.lang.Integer> assignCombatDamage(forge.game.card.Card, forge.game.card.CardCollectionView, forge.game.card.CardCollectionView, int, forge.game.GameEntity, boolean);
   public abstract java.util.Map<forge.game.GameEntity, java.lang.Integer> divideShield(forge.game.card.Card, java.util.Map<forge.game.GameEntity, java.lang.Integer>, int);
@@ -80,6 +83,9 @@ public abstract class forge.game.player.PlayerController {
   public abstract java.lang.String chooseSomeType(java.lang.String, forge.game.spellability.SpellAbility, java.util.Collection<java.lang.String>, boolean);
   public final java.lang.String chooseSomeType(java.lang.String, forge.game.spellability.SpellAbility, java.util.Collection<java.lang.String>);
   public abstract java.lang.String chooseSector(forge.game.card.Card, java.lang.String, java.util.List<java.lang.String>);
+  public abstract forge.game.card.sticker.Sticker chooseSticker(java.util.List<forge.game.card.sticker.Sticker>, forge.game.card.Card, forge.game.spellability.SpellAbility, boolean);
+  public abstract int chooseStickerNamePosition(forge.game.card.sticker.Sticker, forge.game.card.Card);
+  public abstract forge.game.card.Card chooseCardToKeepStickers(forge.game.card.CardCollectionView);
   public final java.lang.String chooseSector(forge.game.card.Card, java.lang.String);
   public abstract java.util.List<forge.game.card.Card> chooseContraptionsToCrank(java.util.List<forge.game.card.Card>);
   public abstract int chooseSprocket(forge.game.card.Card, java.util.List<java.lang.Integer>);

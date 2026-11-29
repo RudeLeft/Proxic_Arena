@@ -100,6 +100,8 @@ final class PlayLog {
     /** Cards public where they are now, as every seat may name them. */
     private final Map<Integer, JsonObject> publicNames = new HashMap<>();
     private final Set<Integer> sacrificing = new HashSet<>();
+    /** Spec 0129 -- the card Forge is destroying (forge-2.0.16 no longer marks it). */
+    private final DestroyWatch destroying = new DestroyWatch();
     private final Set<Integer> landsPlayed = new HashSet<>();
 
     PlayLog(Game game, java.util.function.Function<Player, Integer> seatOf) {
@@ -801,6 +803,8 @@ final class PlayLog {
                     "into their graveyard"));
         } else if (event instanceof forge.game.event.GameEventCardSacrificed sacrificed && sacrificed.card() != null) {
             sacrificing.add(sacrificed.card().getId());
+        } else if (event instanceof forge.game.event.GameEventCardDestroyed) {
+            destroying.destroyed(game != null && game.getTracker().isFrozen());
         } else if (event instanceof forge.game.event.GameEventCardChangeZone moved && moved.card() != null) {
             moved(moved);
         }
@@ -1226,6 +1230,7 @@ final class PlayLog {
         String route = from + "-" + to;
         int owner = toSeat != null && toSeat > 0 ? toSeat : fromSeat == null ? 0 : fromSeat;
         boolean sacrificed = "battlefield".equals(from) && sacrificing.remove(id);
+        boolean destroyed = destroying.moved(from);
         switch (route) {
             case "library-hand" -> {
                 // A draw or a search: Forge counts the draw just after the move.
@@ -1238,7 +1243,7 @@ final class PlayLog {
                 boolean creature = card != null ? card.isCreature()
                         : view.getCurrentState() != null && view.getCurrentState().isCreature();
                 String said = sacrificed ? null
-                        : creature ? " died" : view.wasDestroyed() ? " was destroyed" : null;
+                        : creature ? " died" : destroyed ? " was destroyed" : null;
                 int controller = fromSeat == null ? 0 : fromSeat;
                 setKind(fact, "death");
                 if (sacrificed) {

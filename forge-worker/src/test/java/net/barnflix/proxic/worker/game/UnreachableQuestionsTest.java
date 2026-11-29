@@ -127,6 +127,59 @@ class UnreachableQuestionsTest {
     }
 
     /**
+     * Spec 0129 -- forge-2.0.16's two sideboarding entries, sideboardsByItself
+     * and getSideboardingReport: Forge reads them only in Match's
+     * between-games sideboarding, beside sideboard itself (above: one game
+     * per match), and the worker keeps Forge's own defaults (no; nothing to
+     * report), so even read they would change nothing.
+     */
+    @Test
+    void theSideboardingReportIsOnlyBetweenGames() throws Exception {
+        for (String name : List.of("sideboardsByItself", "getSideboardingReport")) {
+            Method entry = PlayerController.class.getMethod(name);
+            assertEquals(List.of("forge/game/Match.class"), callersOf(entry), name + " is read elsewhere now");
+            assertEquals(PlayerController.class, MatchController.class.getMethod(name).getDeclaringClass(),
+                    name + ": the worker keeps Forge's default");
+        }
+        assertEquals(1, GameHost.matchRules().getGamesPerMatch(), "one game per match");
+    }
+
+    /**
+     * Spec 0129 -- forge-2.0.16's three sticker questions. chooseSticker and
+     * chooseStickerNamePosition are asked only by PutStickerEffect, and only
+     * with a sticker left on one of the player's sticker sheets; a card has
+     * stickers only from PutStickerEffect (Card#addSticker), and
+     * chooseCardToKeepStickers is asked (GameAction) only of a stickered
+     * card. A player's sheets come only from RegisteredPlayer's
+     * getStickerSheets -- the deck's sticker-sheet section -- and a Proxic
+     * deck never has one (CardPoolTest.aMatchDeckNeverHoldsStickers). So
+     * none can be asked, even of a sticker card that reached a game some
+     * other way; and decks holding one are refused before the game
+     * (CardPoolTest, scripts/check-unreachable.py "stickers").
+     */
+    @Test
+    void theStickerQuestionsNeedASheetNoPlayerHas() throws Exception {
+        Class<?> sticker = Class.forName("forge.game.card.sticker.Sticker");
+        Class<?> card = forge.game.card.Card.class;
+        assertEquals(List.of("forge/game/ability/effects/PutStickerEffect.class"),
+                callersOf(PlayerController.class.getMethod("chooseSticker", List.class, card,
+                        forge.game.spellability.SpellAbility.class, boolean.class)));
+        assertEquals(List.of("forge/game/ability/effects/PutStickerEffect.class"),
+                callersOf(PlayerController.class.getMethod("chooseStickerNamePosition", sticker, card)));
+        assertEquals(List.of("forge/game/GameAction.class"),
+                callersOf(PlayerController.class.getMethod("chooseCardToKeepStickers",
+                        forge.game.card.CardCollectionView.class)));
+        assertEquals(List.of("forge/game/ability/effects/PutStickerEffect.class"),
+                callersOf(card.getMethod("addSticker", Class.forName("forge.game.card.sticker.AppliedSticker")))
+                        .stream().filter(c -> !c.equals("forge/game/card/Card.class")).toList(),
+                "only PutStickerEffect puts a sticker on a card");
+        List<String> sheets = callersOf(forge.game.player.RegisteredPlayer.class.getMethod("getStickerSheets"))
+                .stream().filter(c -> !c.equals("forge/game/player/RegisteredPlayer.class")).sorted().toList();
+        assertEquals(List.of("forge/game/ability/effects/SubgameEffect.class", "forge/game/player/Player.class"),
+                sheets, "a player's sheets come from the deck's sticker-sheet section only");
+    }
+
+    /**
      * "Your deck has cards the computer cannot play" (revealAISkipCards):
      * Forge sends it only with the cards a controller complained about,
      * and the worker's controller never complains -- it keeps Forge's own

@@ -102,7 +102,9 @@ class CardResolverTest {
         // Spec 0114 (W2-101): fixed words by status; what Forge returned
         // instead is kept in the fields, never in a player's sentence.
         assertEquals("Arena doesn't have this printing of this card.", results[0].detail)
-        assertEquals("TRK", results[0].actualSet)
+        // The printing Forge offers instead is its own pick: TRK at forge-2.0.15,
+        // MDD (a set new in it) at forge-2.0.16 (spec 0129).
+        assertEquals("MDD", results[0].actualSet)
     }
 
     /**
