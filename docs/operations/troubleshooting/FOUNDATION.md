@@ -57,14 +57,31 @@ The words below are `checks.database` in the JSON. With the database
 down the command shows only the `503`, and the Status page cannot help:
 every signed-in request checks the session in the database, so signing
 in fails and the page offers "Sign in" (one already open shows the
-database as unavailable). Read the server log instead: `database health
-check failed: <exception class>` (`Database.kt` `health`) says that the
-check failed and the kind of error, such as
-`SQLTransientConnectionException`, and nothing more: the exception's
-message can carry the host or credentials, so it is never logged. For
-the reason itself, read the database's own log (`docker compose logs
-postgres`) and check `PROXIC_DATABASE_URL` and the credentials in
-`.env`.
+database as unavailable). Read the server log instead (`Database.kt`
+`health`, worded by `Database.describeFailure`):
+
+```text
+database health check failed: PSQLException (SQL state 08006; caused by ConnectException)
+```
+
+That is the kind of error, the database's own standard error code (the
+SQL state, when one is given) and the kind of error underneath (when
+there is one), and nothing more: the exception's message can carry the
+host or credentials, so no message text is ever logged. The first two
+characters of the SQL state say which family the failure is in:
+
+| SQL state | Meaning |
+| --- | --- |
+| `08xxx` | Connection: the database is down, not reachable on that host and port, or dropped the connection (`08001` could not connect, `08006` connection failed). |
+| `28xxx` | Sign-in refused: the user name or password in `.env` is wrong (`28P01`). |
+| `53xxx` | Out of resources: too many connections, or the disk or memory is full (`53300` too many connections). |
+
+A line that fails before the database answers at all, such as
+`SQLTransientConnectionException (caused by ConnectException)`, has no
+SQL state. The pool's own start-up line, `could not create the
+connection pool: ...`, uses the same words. For the reason itself, read
+the database's own log (`docker compose logs postgres`) and check
+`PROXIC_DATABASE_URL` and the credentials in `.env`.
 
 | `checks.database` | Meaning |
 | --- | --- |

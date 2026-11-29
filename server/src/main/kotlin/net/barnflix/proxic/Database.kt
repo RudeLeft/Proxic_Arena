@@ -4,6 +4,7 @@ import com.zaxxer.hikari.HikariConfig
 import com.zaxxer.hikari.HikariDataSource
 import org.flywaydb.core.Flyway
 import org.slf4j.LoggerFactory
+import java.sql.SQLException
 import javax.sql.DataSource
 
 /**
@@ -67,9 +68,11 @@ class Database private constructor(
             }
         } catch (e: Exception) {
             // The message can carry the host and, in some drivers, the
-            // credentials, so only the exception's class is logged, and
-            // nothing reaches a client (§1.26).
-            log.warn("database health check failed: {}", e.javaClass.simpleName)
+            // credentials, so no message text is logged: only the
+            // exception's class, the database's SQL state and the class
+            // of the error underneath ([describeFailure]); nothing
+            // reaches a client (§1.26).
+            log.warn("database health check failed: {}", describeFailure(e))
             "unreachable"
         }
 
@@ -92,6 +95,37 @@ class Database private constructor(
 
     companion object {
         private val log = LoggerFactory.getLogger(Database::class.java)
+        private val SQL_STATE = Regex("[0-9A-Z]{5}")
+
+        /**
+         * A failure in words that are safe to log (§1.26, owner 2026-11-29).
+         *
+         * "PSQLException (SQL state 08006; caused by ConnectException)":
+         * the exception's class, the standard SQL state of the first
+         * [SQLException] in the cause chain, and the class of the
+         * deepest cause. Never a message, URL, host or password: those
+         * are exactly what an exception's message carries. The state is
+         * left out when no SQLException carries one, "caused by" when
+         * there is no cause; a cause cycle stops the walk.
+         */
+        internal fun describeFailure(e: Throwable): String {
+            val chain = mutableListOf<Throwable>()
+            var current: Throwable? = e
+            while (current != null && chain.none { it === current }) {
+                chain += current
+                current = current.cause
+            }
+            // Only a well-formed five-character state is trusted: a
+            // driver is free to put any text in that field.
+            val sqlState = chain.firstNotNullOfOrNull { (it as? SQLException)?.sqlState?.takeIf(SQL_STATE::matches) }
+            val parts =
+                listOfNotNull(
+                    sqlState?.let { "SQL state $it" },
+                    chain.last().takeIf { chain.size > 1 }?.let { "caused by ${it.javaClass.simpleName}" },
+                )
+            val name = e.javaClass.simpleName
+            return if (parts.isEmpty()) name else "$name (${parts.joinToString("; ")})"
+        }
 
         /**
          * Build a pool, or null when there isn't one to build.
@@ -139,9 +173,10 @@ class Database private constructor(
                 }
             return runCatching { Database(HikariDataSource(hikari)) }
                 .onFailure {
-                    // The URL can embed a password, so only the
-                    // exception TYPE is logged (§1.26).
-                    log.error("could not create the connection pool: {}", it.javaClass.simpleName)
+                    // The URL can embed a password, so no message text
+                    // is logged: only the exception's class, its SQL
+                    // state and the class underneath (§1.26).
+                    log.error("could not create the connection pool: {}", describeFailure(it))
                 }
                 .getOrNull()
         }

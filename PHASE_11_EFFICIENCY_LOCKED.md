@@ -509,7 +509,7 @@ step in "Recommended order".
 | P11-B6 | **Moments never seen live.** Partly covered already (fetch lands, crew, energy, becoming monarch, suspend, Banishing Light, Uro). Nothing deals a Class or a Treasure token, or passes the monarch. Own casts from a graveyard or exile have never been clicked. Count the traces, add Lab games, one real-click game. | M | last, before the play-through |
 | P11-B7 | **Browser tests robust by default:** `hitPoint` is copied in two specs, `settle` lives only in `match-speed`, and 10 specs click by raw position; 6 fix commits for CI-only timing since 2026-11-15. One shared `hitPoint`/clamp and `settle` in `e2e/match-helpers.ts`, and a CI-speed local run (CPU slowed, in shard order) before a new spec is committed. D6's throttled-link tests build on it. | M | second |
 | P11-B8 | **0109's reveal guard has no failing Lab scenario** (straggler 34): `ActionReports.quiet` (test 3, `Causes.revealedNow`) is unproven by any game, since no corpus card bounces, returns or counters while revealing. Name a card and add a Lab game (HID-004). | S | with B4 |
-| P11-B9 | **Documentation tidy-up** (stragglers 27, 29): stale code comments (TestDeals.kt, WorkerMain `--lab-deal`, the Dockerfile/pom "two checks", Application.kt `/ws/system`, stepAside "is casting", the notifyOfValue Javadoc, QuestionWindows "seat 2", PackageInspector `isUnsafePath`, DeckRoutes); troubleshooting: DECK_IMPORT lacks five refusal codes, MATCH_RUNTIME's "No game yet" entry is dead, FOUNDATION's database health log shows only the error's class name. Then, as the phase's last item, the **documentation audit** (paused after pass 10) runs again until a pass finds nothing (owner 2026-11-21). | S | last |
+| P11-B9 | **Documentation tidy-up** (stragglers 27, 29): stale code comments (TestDeals.kt, WorkerMain `--lab-deal`, the Dockerfile/pom "two checks", Application.kt `/ws/system`, stepAside "is casting", the notifyOfValue Javadoc, QuestionWindows "seat 2", PackageInspector `isUnsafePath`, DeckRoutes); troubleshooting: DECK_IMPORT lacks five refusal codes, MATCH_RUNTIME's "No game yet" entry is dead, FOUNDATION's database health log shows only the error's class name (owner 2026-11-29: the health log adds the SQL state and root cause class (built); see "Progress: P11-B9"). Then, as the phase's last item, the **documentation audit** (paused after pass 10) runs again until a pass finds nothing (owner 2026-11-21). | S | last |
 
 ### Recommended order
 
@@ -4621,3 +4621,23 @@ right now" until Level 2). Forge keeps it (`CardView#getClassLevel`).
 statuses (it was already on that list, "Class level", since 2026-11-13) and is
 designed there with the other gold squares, on both screens. Nothing changes in
 Phase 11.
+
+## Progress: P11-B9, the database health log (2026-11-29)
+
+**Owner answer 2026-11-29 (by prompt, "Add the error code"):** the health log
+adds the SQL state and root cause class (built). `Database.kt`
+`Database.describeFailure` words both the health line (`Database.health`) and
+the pool-creation line (`Database.connect`): the error's class, the SQL state of
+the first `SQLException` in the cause chain, and the deepest cause's class, for
+example `database health check failed: PSQLException (SQL state 08006; caused
+by ConnectException)`. No message text, URL, host or password (§1.26); a cause
+cycle stops the walk. `DatabaseFailureLogTest` proves it (no Docker) and bites:
+with the message added to the line, all 5 tests fail. FOUNDATION's troubleshooting
+entry shows the new line and what an SQL state family means.
+
+**Owner answer 2026-11-29, "Phase 12 list":** a spell with an extra non-mana
+cost (Deadly Dispute, about 215 spells) shows no mana cost on its button.
+Cause: worker `MatchController.costOf` takes Forge's cost text, which for a
+spell is only the "As an additional cost" sentence; `describe` then drops it as
+a duplicate of the description. Smallest fix: for spells, use the mana cost.
+Check a flashback/escape card first. Nothing changes in Phase 11.
