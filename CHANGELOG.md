@@ -4,6 +4,44 @@ What changed for players and for whoever runs the server, in plain
 words, newest first. Each release on GitHub carries the same notes
 (1.43.0 was not published on its own: its notes are in 1.44.0's).
 
+## 1.77.0 — 2026-11-29
+
+Phase 11 is complete: games send far less, catch up after a hiccup, and pause when a player's connection drops. Pictures are lighter, the game connects sooner, and a handful of small fixes on the table.
+
+**For whoever runs the server**
+- Nothing to do: no database change and no new settings. Update as usual (Check for Updates, then Update Stack).
+- On its first start after the update, the server quietly makes smaller copies of every card picture it already has, in the background. Games work normally while it does; it uses some CPU for a while on a big collection, once.
+
+**Much less sent during a game**
+- After the first board, each player is sent only what changed, not the whole table again. A full board still comes on joining, reconnecting, a restart and once a turn.
+- Card pictures are sent as WebP: about 3 MB less for a 60-card deck the first time an opponent sees it, with no visible difference.
+
+**Steadier when the connection isn't**
+- A slow or patchy connection never slows the other player down.
+- After a short stall, the moves you missed replay quickly ("Catching up…", tap to skip). After a long one, you go straight to now with a "While you were away" window listing what happened.
+- If a player's connection really drops, the game pauses for both: nobody can move, "Connection dropped" shows, and play goes on when they're back. After 10 minutes the other player can end the game and win.
+- If a player leaves before the first turn, the other can end the game after the same wait. Nobody wins, nothing is recorded, and the room opens again. Both players are told.
+- A browser tab you aren't looking at no longer counts as a drop.
+
+**Quicker to open**
+- The game's connection starts while the page is still loading, so a reload or a game opened from its link is about a third of a second sooner.
+- Admin opens at once, and pages you've already visited show their lists straight away while they refresh.
+
+**On the table**
+- A drawn card lifts off its owner's Library and glides to the hand; the Library number drops as each card leaves.
+- "Nothing to play" is checked again at every step of your turn, and gives way to "Bob's move" while the other player acts.
+- Ante cards show in a report window after the opening hand.
+- When a lone block is refused because the attacker has menace, the attacker's menace mark pops on both screens.
+- A player's "prevent the next N damage" shows as a pale badge on the life shield, counting down as it stops damage.
+- If "End the game" is refused because the game is already over, the player who pressed it is now told.
+
+**Small fixes**
+- A game that couldn't be checked before it started is now checked once more by itself, so it just starts a few seconds later.
+- Chat now says "Keep it to 500 characters or fewer." (exactly 500 was always allowed).
+- A page left open across an update that asks for an old file is told to reload, instead of "That page doesn't exist."
+- arena-admin: two passwords that don't match now say so, and a password fed in with --password-stdin keeps any spaces it has.
+- The server's size limit on what can be sent to it now counts every byte, however a request is sent (it could be sidestepped before).
+
 ## 1.76.0 — 2026-11-25
 
 Phase 11 has started: the game and its pages do less work and send less data. Nothing looks different; things are just quicker, most of all on a slow connection. Plus one fix from the 1.75.0 walk-through.
