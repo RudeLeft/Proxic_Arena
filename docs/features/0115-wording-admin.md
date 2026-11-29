@@ -32,6 +32,8 @@ A few lines:
 `Window wording list 2026-11-19 - second sweep.md` §2f and §4 (SOURCE) and the third pass's admin table (SOURCE: 13 admin sections, "clean beyond List 2" except row 53). Re-read at main 1f813795. Only the owner sees these; they were listed so the scope decision could be made with them in view.
 
 - **Where** (SOURCE): `frontend/src/admin.ts` (`purgeText`, `workerText`, `outcomeText`, `idleText`, `lastUsedText`, `uptimeText`), `frontend/src/AdminPage.tsx` (`RoomsPanel`, `AccountRow`, `RecordsPanel`, `KIND_WORDS`, `SignInsPanel`), `frontend/src/AdminInvites.tsx` (`untilText`), and under `server/src/main/kotlin/net/barnflix/proxic/`: `admin/AdminRoutes.kt`, `admin/AdminInviteRoutes.kt`, `admin/AdminMatches.kt` (`endingOf`, `finishedWords`), `auth/Mailer.kt` (`reasonFor`), `auth/PasswordResets.kt`, `auth/MailSettings.kt` (`problemWith`), `admin/AdminRenameRoutes.kt`, `admin/AdminPurgeRoutes.kt`, `auth/AdminTool.kt` (the command-line tool), `report/ReportReadme.kt`.
+
+  *As of 2026-11-28 (a documentation check):* `MailSettings.kt`'s check is named `problem`, not `problemWith`; no `problemWith` was ever in the code.
 - **One that is more than words** (SOURCE, `W3-022`): `AdminMatches.endingOf` can send the worker's raw failure detail (a class name) to the admin page, and `admin.ts`'s `REASON_WORDS` falls back to raw text for any code not in its list. The fix sends the code only and gives every code the server can store its words; the detail stays in the log.
 
 ## What the owner sees

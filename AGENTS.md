@@ -72,8 +72,8 @@ jumps, P10-R1) closed 2026-11-19 with version 1.73.0
 `PHASE_11_EFFICIENCY_LOCKED.md` -- efficiency: the screen redraws only
 what changed, the game sends only what changed, every page loads fast, in
 Chrome, Edge, Firefox and Safari; plus catch-up after a stall and a hard
-pause while a player is away. Its work starts once 1.74.0 (specs
-0104-0107) is released.
+pause while a player is away. Its work started once 1.74.0 (specs
+0104-0107) was released; 1.76.0 was its first release.
 
 Read `docs/architecture/PHASE_00_ACCEPTED_DECISIONS.md` first: it
 carries the locked architectural facts (pin, adapter, process model,
@@ -115,6 +115,7 @@ you were asked to do, stop and say so.
 | `docs/architecture/MATCH_STATE_VISIBILITY.md` | **Who may see what, decided by Forge.** Read before touching `ViewerSnapshot`. |
 | `docs/architecture/MATCH_ACTION_MODEL.md` | How a player acts; selection vs action. |
 | `docs/architecture/MATCH_ASSET_AUTHORIZATION.md` | Card pictures during a match: identity, authorization, retrieval. |
+| `docs/architecture/PLAYER_WORDS.md` | How player-facing words are written (specs 0113-0115), with the exceptions; `scripts/check-wording.py` enforces them. |
 | `docs/testing/MECHANICS_LAB_COVERAGE.md` | The card-by-card regression ledger (generated; edit `mechanics-lab-status.json`). |
 | `Test Deck/` | Mechanics Lab corpus. Read-only test input. |
 | `../Proxic_Arena_OLD/` | Reference implementation, bug-history archive, executable evidence. |
@@ -435,6 +436,11 @@ Release-blocking. Treat every rule here as security, not presentation.
   `frontend/tools/measure/`); Firefox does not start on the owner's PC
   (side-by-side activation of its "mozglue" fails with the Visual C++
   runtimes installed, 2026-11-21), so its runs are CI's (Linux).
+  *(As of 2026-11-28, a documentation check:* P11-F1's CI part landed
+  2026-11-21: ci.yml's "Other engines" job runs the loading measure, the
+  hidden tab and the WebP pictures in Firefox and WebKit, but it is
+  `continue-on-error` and `publish` does not need it, so it is not yet the
+  gate; still owed: a short game played to its end there.)
   _REVIEW until the gate lands, then AUTO._
 
 ---

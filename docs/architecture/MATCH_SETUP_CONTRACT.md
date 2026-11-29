@@ -271,6 +271,11 @@ checked at the same time, at most two JVMs at once
 gets its own problem, and a check that throws fails preparation as
 before. With a shared deck Start match pays for one Forge start, not
 two; with two decks, for the slower of the two, not their sum.
+*Since spec 0126 (2026-11-28):* a check that gets no answer at all (the
+checker died, stayed silent or threw) is asked once more by itself; a
+real answer, refusal or not, is never asked again, and both tries are
+logged (`MatchPreflight.buildWithOneRetry`; why the checker was silent,
+`deck/CheckerProcess.kt`).
 
 ---
 

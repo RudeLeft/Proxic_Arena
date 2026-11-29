@@ -18,7 +18,8 @@ owner 2026-11-06, version 1.45.0, in `docs/history/phases/phase-09/`.
 — accepted by the owner 2026-11-19, version 1.73.0, in
 `docs/history/phases/phase-10/`. **Phase 11 (efficiency: net code,
 loading and redraw) is LOCKED and ACTIVE** (2026-11-19),
-`PHASE_11_EFFICIENCY_LOCKED.md`; its work starts after 1.74.0. See AGENTS.md
+`PHASE_11_EFFICIENCY_LOCKED.md`; its work started after 1.74.0 (1.76.0
+was its first release). See AGENTS.md
 "Current work". Who applies each Magic rule, and the proof, is
 `docs/architecture/RULES_COVERAGE.md`.
 Read `docs/architecture/PHASE_00_ACCEPTED_DECISIONS.md` before any

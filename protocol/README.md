@@ -1398,9 +1398,10 @@ CAUGHT_UP     (nothing)         browser -> server: the page's table is live
 ## The game pauses while a player's connection is down (Phase 11, spec 0120, 2026-11-27)
 
 A player's game connection that drops pauses the game for everyone: nobody
-moves until the player is back and caught up (owner 2026-11-26; Amendment 1
-2026-11-27: a tab the browser freezes counts as a drop, a tab only hidden
-never does).
+moves until the player is back and caught up (owner 2026-11-26; Amendment 2
+2026-11-27, which withdrew Amendment 1: a tab that is hidden or frozen counts
+as connected while its connection is open, since the browser answers its
+pings; only a connection that really drops pauses the game).
 
 ```text
 (pings)       server -> browser, PLAYERS' match connections only: a WebSocket

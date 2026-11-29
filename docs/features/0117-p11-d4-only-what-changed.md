@@ -1,6 +1,6 @@
 # 0117 — Phase 11 P11-D4: each player is sent only what changed (`MATCH_DELTA`)
 
-**Status:** Approved 2026-11-23 (owner, by prompt: "Approve"; decisions 3-5 below answered A, A, A). Phase 11 item P11-D4, step 5 of the recommended order. A protocol change, so it gets a full spec and the owner's approval of its decisions (`PHASE_11_EFFICIENCY_LOCKED.md`, "How work runs"). **Built after P11-B4** (the hidden-information script in CI), which the paper puts before D4 and which isn't done yet (`.github/workflows/ci.yml` still lists `check-hidden-information` as "run only by hand").
+**Status:** Approved 2026-11-23 (owner, by prompt: "Approve"; decisions 3-5 below answered A, A, A). Phase 11 item P11-D4, step 5 of the recommended order. A protocol change, so it gets a full spec and the owner's approval of its decisions (`PHASE_11_EFFICIENCY_LOCKED.md`, "How work runs"). **Built after P11-B4** (the hidden-information script in CI), which the paper puts before D4 and which isn't done yet (`.github/workflows/ci.yml` still lists `check-hidden-information` as "run only by hand"). *As of 2026-11-28 (a documentation check):* P11-B4 was done before this was built (247212b9, As built); CI runs `check-hidden-information.py`.
 **Owner decisions:** two are already made, in the Phase 11 paper's "Owner decisions on the draft (2026-11-19)":
 
 - **1. Full-picture fallback: yes.** Every update is numbered and names the update it builds on. A page that gets one that doesn't follow asks for a full picture. Full pictures go on join, reconnect, a new game (Karn's restart too), on request, and once at the start of every turn as a checkpoint. A server switch turns "only what changed" off. CI proves the rebuilt view equals the full view for every seat and spectator.
@@ -375,6 +375,7 @@ real game, per seat (seat 1 / seat 2)          before                  after    
 - **What a player could notice: nothing** (RUN: the jump check identical, the gate's 0 mismatches). A resync, which only a bug can cause, shows nothing (decision 3); at worst one move arrives without its glide.
 - **Spectators stay on whole boards** in production until `PROXIC_SPECTATOR_DELTAS` defaults to true (decision 2): when the players' deltas have shipped, CI has stayed green, and the live server's log shows no "asked for a full board" lines over the owner's games in that release. The Unraid compose file needs nothing.
 - **Proposed edit to a locked rule (P11-R4), for the owner to approve, not made:** P11-R4's gate lists five hidden checks; it should also name `check-hidden-information.py` (P11-B4's board-shape check), which CI now runs over the rebuilt boards with the other five. Suggested text: "...the existing hidden checks (`check-hidden-hands.py`, `check-hidden-log.py`, `check-hidden-tops.py`, `check-hidden-mulligans.py`, `check-snapshot-first.py`, `check-hidden-information.py`) must pass over it."
+  *As of 2026-11-28 (a documentation check):* the owner approved this edit on 2026-11-25 ("Add it"); it is P11-R4's amendment in `PHASE_11_EFFICIENCY_LOCKED.md`.
 
 ## Amendments
 

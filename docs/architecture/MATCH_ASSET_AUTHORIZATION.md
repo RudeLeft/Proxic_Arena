@@ -80,8 +80,10 @@ Served only if **all** hold:
   public seat);
 - that seat's snapshots have referenced this asset.
 
-Otherwise **404** (the route says "No such asset", and the global
-handler rewrites every 404 to `NOT_FOUND` "No such endpoint.") -- the same answer as an asset that
+Otherwise **404** (the route says "That picture is no longer available.",
+and the global handler rewrites every 404 to `NOT_FOUND` "That page
+doesn't exist."; before spec 0114, "No such asset" and "No such
+endpoint.") -- the same answer as an asset that
 does not exist, so a refusal never confirms what is in an opponent's
 deck.
 
@@ -130,7 +132,7 @@ chip (P6-BG). There is still no lookup outside the match.
 
 `Cache-Control: private, max-age=31536000, immutable` on both the match
 route and `/api/pictures/{sha}` (corrected 2026-11-18; code:
-`match/MatchRoutes.kt`, `matchAssetRoute`; `deck/PictureRoutes.kt`, `pictureRoutes`). `private`
+`match/MatchRoutes.kt`, `matchAssetRoute`; `deck/PictureRoutes.kt`, `pictureRoutes`; since spec 0121 both answer through `respondPicture` there, which also names the picture's type, WebP, JPEG or PNG). `private`
 because Cloudflare sits in front of the server and a
 shared cache could serve one viewer's authorised image to somebody never
 shown it. A browser may keep its own copy: an id is a content hash, so

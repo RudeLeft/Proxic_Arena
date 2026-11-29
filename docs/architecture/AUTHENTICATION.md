@@ -437,6 +437,13 @@ the lifetime of the process.
   revoked session ends a connection that is already open. Revocation
   that only refused *new* connections would leave the live one — the
   dangerous one — untouched.
+- **Off the event loop** (2026-11-26): every session check, the
+  sockets' included, runs on the IO threads (`auth/AuthGates.kt`
+  `authenticateOffLoop`; `SessionsOffLoopTest`). A socket's handler runs
+  on its connection's event loop, shared with live games' sockets, and a
+  check is a query plus a commit of `last_active_at`: on a slow disk the
+  lobby sockets' 30-second re-checks once held both seats' game sockets
+  silent for 10 s.
 - Logs carry connection id, session id and user id. Never the token:
   logs are copied, shipped and kept.
 

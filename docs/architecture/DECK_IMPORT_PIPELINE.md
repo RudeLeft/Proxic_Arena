@@ -177,6 +177,10 @@ A derivative that is not smaller than its original is deleted; the
 original is served instead. Since spec 0121 the copies are made by libwebp's
 `cwebp` (a child process per picture); if it fails or is missing, the
 import still succeeds with spec 0051's JPEG copies, and it is logged.
+Pictures stored before that get their WebP copies from one background
+pass at server start (`ZoomCopy.fillInBackground`), which logs what it
+did (`picture copies: WebP copies made for N of M pictures stored
+earlier ...`) and, with the encoder missing, only says how many wait.
 
 ### Cleanup
 

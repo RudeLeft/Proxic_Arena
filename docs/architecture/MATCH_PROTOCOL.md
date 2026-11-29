@@ -66,7 +66,7 @@ moment as "who am I" (`frontend/src/early.ts`), before it knows which game
 it is in, so the server says which. `/ws/matches/current` asks what
 `/api/matches/current` asks (`MatchStore.activeMatchOf`: `LAUNCHING` or
 `RUNNING`) and then runs exactly the id route's player connection
-(`player` in `MatchSocket.kt`): the same hello naming the game, board,
+(`player` in `PlayerOpen.kt`): the same hello naming the game, board,
 question, pings, queue, deltas and seat link. `/ws/matches/watch/{roomId}`
 finds the room's game as `/api/matches/watch/{roomId}` does and runs the
 spectator path (`spectate`): the public view only. A player of that game is
@@ -273,6 +273,11 @@ the table may send `END_FOR_AWAY`, and the server sends the worker
 `CONCEDE` for the other seat, so the winner is still Forge's. The server
 checks the time itself; the page only says when to offer it. A game is
 never ended by a timer.
+*As of 2026-11-28 (a documentation check):* since spec 0120 the 10
+minutes count from the other player's GAME connection dropping, not the
+lobby's, or end sooner once that seat's paused time this game is spent
+(below; code: server/src/main/kotlin/net/barnflix/proxic/match/SeatLinks.kt,
+`awayAt`).
 
 **Stops (spec 0035; was PHASE_07 §7.53, AMENDMENT 13).** One rule for
 every player, nothing to save (`STOPS`, `PASS_TURN` and

@@ -184,8 +184,8 @@ Expected, exactly:
 ```
 
 `http://<unraid-ip>:8765` should answer with the sign-in page. The five
-indicators are on the **Status** page (`/status`), which needs a
-sign-in, so open `https://proxic.barnflix.net/status` after Step 5:
+indicators are on the **Status** page (`/status`), which needs an
+administrator's sign-in (spec 0114), so open `https://proxic.barnflix.net/status` after Step 5:
 all five should read **Ready**.
 
 > **Signing in will not work on the LAN address, by design.** A browser
@@ -200,7 +200,7 @@ If an indicator is not Ready:
 | Indicator | Where to look |
 | --- | --- |
 | Database | `docker compose logs postgres`; check `POSTGRES_PASSWORD` |
-| Forge Runtime | the five-state table in `FOUNDATION.md` |
+| Rules engine | the five-state table in `FOUNDATION.md` |
 | WebSocket | the tunnel must pass `Upgrade` (Step 9, item 3) |
 | Pixi Renderer | the browser console |
 
@@ -285,7 +285,8 @@ for the first and third):
    curl -s -o /dev/null -w '%{http_code}\n' https://proxic.barnflix.net/api/version        # 401
    curl -s -o /dev/null -w '%{http_code}\n' https://proxic.barnflix.net/api/health/ready   # 404
    ```
-3. **The live connection works through the tunnel.** Signed in, the
+3. **The live connection works through the tunnel.** Signed in as an
+   administrator, the
    Status page's WebSocket indicator reads **Ready** (its connection is
    `/ws/system`), and on the lobby the browser's network panel shows
    **101** for `/ws/user`. A page that loads while
@@ -350,12 +351,13 @@ PROXIC_ROOM_WARNING_MINUTES=5     how long before closing the room says so
 Leave them out to keep the defaults.
 
 
-## Never set: PROXIC_TEST_DEALS (spec 0098), PROXIC_TEST_TIMING (P11-D0)
+## Never set: PROXIC_TEST_DEALS (spec 0098), PROXIC_TEST_TIMING (P11-D0), PROXIC_TEST_DELTA_CHECK (P11-D4)
 
 `PROXIC_TEST_DEALS` is a switch for automated tests only: it lets a test
 choose the cards a game deals. `PROXIC_TEST_TIMING` is another: it writes a
 timing line to the logs for every board and message (Phase 11's
-measurements). Neither must **ever** be set on this server -- not in the
-settings file, not in a compose file. The production compose files do not
+measurements). `PROXIC_TEST_DELTA_CHECK` adds the whole board to every
+update so a test can compare the two (P11-D4). None of them must **ever**
+be set on this server -- not in the settings file, not in a compose file. The production compose files do not
 pass them to the container, and the project's checks fail if they ever do
 (`scripts/check-test-switch.py`).

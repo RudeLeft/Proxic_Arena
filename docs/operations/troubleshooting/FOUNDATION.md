@@ -15,7 +15,8 @@ That command prints the JSON only when every check passes (a check
 that reads `unconfigured`, such as no database on a bare development
 run, does not count as failing). When one fails the server answers 503, and the image's wget (BusyBox) prints
 just `wget: server returned error: HTTP/1.1 503 Service Unavailable`,
-not the body. Sign in and open the **Status** page (`/status`): it
+not the body. Sign in as an administrator and open the **Status** page
+(`/status`; administrators only since spec 0114): it
 reads `/api/system/status`, which answers 200 even when a check fails,
 and shows the database and the Forge worker in its own words --
 "Ready", "Not configured", "Not found", "Unreachable", "Version
@@ -23,7 +24,7 @@ mismatch", "Data files missing" (the readiness words `ok`,
 `unconfigured`, `missing`, `unreachable`, `incompatible`,
 `resources-missing`). It has **no data-folder indicator**: readiness
 also checks `dataRoot`, so a 503 while the Status page shows Database
-and Forge Runtime "Ready" means `/data` is not writable (see
+and Rules engine "Ready" means `/data` is not writable (see
 `DECK_IMPORT.md`, "`dataRoot` is not `ok`"). The Forge worker's state
 is also in the server log: `forge worker probe: <state>`.
 

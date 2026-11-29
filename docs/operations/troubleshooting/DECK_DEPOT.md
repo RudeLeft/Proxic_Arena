@@ -54,8 +54,8 @@ decks** for the name it gives.
 In order of likelihood:
 
 1. **You are signed in as somebody else.** The library is per
-   account. Your Account page (`/account`) shows your username, and the
-   Status page says "Signed in as" and your display name.
+   account. Your Account page (`/account`) shows your username and
+   display name.
 2. **It is under the other heading.** A deck someone shared with you
    appears in **Shared with me**, never in **My decks** (§4.60).
 3. **The import did not finish.** A failed import leaves nothing at
@@ -85,7 +85,8 @@ so nothing is lost in between.
 ## Sharing says the user does not exist
 
 The server answers `SHARE_USER_NOT_FOUND` with a 404, which reaches the
-browser as `NOT_FOUND` "No such endpoint." like every 404 (below). The
+browser as `NOT_FOUND` "That page doesn't exist." like every 404
+(below; "No such endpoint." before spec 0114). The
 Share panel's **Choose a player** list
 holds every other active account the deck is not yet shared with, so
 this means no name was sent, or the account was removed after the page
@@ -140,7 +141,9 @@ Two different things, and only one is a fault:
   effect on the next request.
 - **Images still appear in their browser.** Expected (§4.36).
   Artwork is `Cache-Control: private`, so no shared cache holds it,
-  but their own browser may until the entry expires. Revocation
+  but their own browser may until the entry expires (a picture is kept
+  a year: `private, max-age=31536000, immutable`, `PictureRoutes.kt`
+  `respondPicture`). Revocation
   governs the server, not pixels already delivered — and no server
   setting prevents a screenshot.
 

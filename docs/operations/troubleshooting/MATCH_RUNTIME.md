@@ -24,6 +24,12 @@ signed in.
 
 - **The other player is being asked something.** Only the player Forge
   is waiting on sees a question. Check the other screen.
+- **A player's connection dropped** (spec 0120). The act button says
+  "Connection dropped" with a clock counting up, that player's picture is
+  greyed with "Dropped" (then "Away · N min"), and the game is paused --
+  the server takes no answer from either seat -- until they are back. After
+  10 minutes away the one still there may end the game (spec 0054). How it
+  works: `docs/features/0120-p11-hard-pause.md`.
 - **The match died.** If the server restarted, every running match is
   ended (`FAILED_RUNTIME`, `SERVER_RESTARTED`) and the page says the game
   stopped; refresh. A match does not survive a restart by design.

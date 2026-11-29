@@ -61,7 +61,12 @@ game spec on one, the game specs (`match*.spec.ts`) dealt over eight
 (six until 2026-11-29, when the deal had grown to ~18 min a machine) by
 their measured time (`ci/browser-shard.mjs`, times in
 `ci/browser-durations.json`). A green run takes about 18-20 minutes
-(the runs on main of 2026-11-17 and 2026-11-18).
+(the runs on main of 2026-11-17 and 2026-11-18). Since 2026-11-28 a
+browser test gets one retry, and a test that passed only on it is listed
+as a flake in the run's summary, never a quiet pass (AGENTS TEST-013).
+Two more machines ("Other engines", Phase 11 P11-F1) load every page and
+check a hidden tab and the WebP pictures in Firefox and WebKit; they are
+not yet part of the gate: a failure there does not stop a release.
 
 **Before committing a new or changed browser spec**, run it at CI speed
 on the local stack: `node ci/ci-speed.mjs <spec> ...` (from the project

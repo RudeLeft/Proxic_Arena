@@ -140,7 +140,7 @@ deck contents, the Deck Depot share graph (§5.141).
 ### `avatar` (P11-E5, owner 2026-11-22)
 
 Each seat's avatar, the same for every viewer: the name of one of the
-set (`avatar-07` .. `avatar-132`), or `null` for the default face. It is
+set (`avatar-01` .. `avatar-132`), or `null` for the default face. It is
 always present, `null` included; a client that finds it absent is
 talking to an older server and asks elsewhere (`lobbyView.ts`
 `avatarOf`). Only an **active** account's avatar is sent, as `PLAYERS`

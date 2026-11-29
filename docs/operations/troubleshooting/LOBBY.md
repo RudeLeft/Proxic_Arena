@@ -71,9 +71,9 @@ With no room yet, clicking it offers **Open a room**, and the
 invitation is for that one. Otherwise it is greyed, with the reason
 beside it:
 
-- "Only the host of a room invites" (§5.17),
+- "Only the room's host can invite players" (§5.17),
 - "Your room has no free seat" — or it is starting a match (§5.22),
-- "One invitation at a time" — withdraw the one you sent first,
+- "You can send one invitation at a time" — withdraw the one you sent first,
 - "<name> is already in a room".
 
 An offline player has no Invite button: invitations go to online
@@ -260,7 +260,7 @@ An empty seat counts: a one-player Open Format match is not a match.
 
 ## Preparation was refused
 
-> **SETUP_NOT_READY** — Not everyone is ready yet.
+> **SETUP_NOT_READY** — A seat needs attention before the game can start.
 
 The host sees **which** seats need attention. Each affected player
 sees **why**, on their own screen, under "Your deck needs attention".
@@ -299,8 +299,8 @@ Causes, most likely first:
    JSON when all is well, and only a `503` when a check fails. A worker
    that is not configured is not a failure for readiness: it answers
    `200` with `"forgeWorker":"unconfigured"`. `missing` or `unreachable`
-   give the `503`, and the signed-in Status page then names the state.
-   If its Forge Runtime says "Not configured", "Not found" or
+   give the `503`, and the Status page (administrators only) then names
+   the state. If its Rules engine says "Not configured", "Not found" or
    "Unreachable", the preflight
    deliberately **fails closed**: a server that cannot check decks
    must not launch matches with unchecked ones.
