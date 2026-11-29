@@ -378,10 +378,12 @@ action (END_TURN)         spec 0102, item 3: an end-the-turn effect resolved
 action (SKIP)             spec 0102, item 3: a skip effect resolved (Forge
                           puts a BeginTurn or BeginPhase replacement into the
                           skipping player's command zone: Meditate,
-                          Fatespinner, Moment of Silence): "Bob's spell: you
-                          skip your next turn." / "... you skip your combat."
-                          ("Bob's spell: Bob skips their next turn." to
-                          another reader), told when the effect resolves --
+                          Fatespinner, Moment of Silence): "Bob's Meditate:
+                          you skip your next turn." / "Bob's Fatespinner:
+                          you skip your next combat." ("Bob's Meditate: Bob
+                          skips their next turn." to another reader; the
+                          card by its name since spec 0113, W1-156), told
+                          when the effect resolves --
                           Forge fires nothing when the turn or step is later
                           skipped -- to every seat but its controller; its
                           card: the card that did it. Public
@@ -433,9 +435,9 @@ notices                   spec 0124 (owner Q4 "Remove both"): always empty
                           longer sent
 passing                   spec 0097, item 2: this seat's own turn is being
                           passed for it, nothing it can play: {turn, why
-                          ("2 lands, no land in hand")}, in that seat's
-                          boards during that turn only; the act button
-                          says "Passing" / "Nothing to play · {why}". The
+                          ("Two lands; no land in hand", spec 0113)}, in
+                          that seat's boards during that turn only; the act
+                          button says "Passing" / "Nothing to play: {why}". The
                           grey "Nothing you can play this turn" notice is
                           no longer sent. Spec 0124 (owner Q1 "Every
                           step"): re-checked at every priority point of
@@ -591,7 +593,7 @@ player.commandWords       Phase 9 W-21: one entry per `command` entry, in
                           {name} alone for the Ring; public, as `command` is
 decision.notNow           on a priority question: each of the asked player's
                           permanents' abilities NOT offered now, as
-                          {objectId: [{label, why}]} ("Needs 7 loyalty");
+                          {objectId: [{label, why}]} ("Needs 7 loyalty (it has 3).");
                           words only, to the asked seat only (Phase 9 W-16)
                           Spec 0061, item 1: and a hand card whose every
                           option throws it away (cycling, landcycling,
@@ -701,7 +703,7 @@ snapshot.action           who did what to a library or hand, in this
                           out of a graveyard or exile ("Bob returned
                           Grizzly Bears to their hand.", "You exiled ...
                           from Bob's graveyard."); a mill says "Bob milled
-                          10 cards."; these three go to every seat but the
+                          ten cards." (11 and up in figures); these three go to every seat but the
                           one who did it (spec 0097, item 7; they went to
                           both when the subject was the other player). A card
                           out of a graveyard or face-up exile is shown as

@@ -1,6 +1,6 @@
 # 0117 — Phase 11 P11-D4: each player is sent only what changed (`MATCH_DELTA`)
 
-**Status:** Approved 2026-11-23 (owner, by prompt: "Approve"; decisions 3-5 below answered A, A, A). Phase 11 item P11-D4, step 5 of the recommended order. A protocol change, so it gets a full spec and the owner's approval of its decisions (`PHASE_11_EFFICIENCY_LOCKED.md`, "How work runs"). **Built after P11-B4** (the hidden-information script in CI), which the paper puts before D4 and which isn't done yet (`.github/workflows/ci.yml` still lists `check-hidden-information` as "run only by hand"). *As of 2026-11-28 (a documentation check):* P11-B4 was done before this was built (247212b9, As built); CI runs `check-hidden-information.py`.
+**Status:** Approved 2026-11-23 (owner, by prompt: "Approve"; decisions 3-5 below answered A, A, A). Phase 11 item P11-D4, step 5 of the recommended order. A protocol change, so it gets a full spec and the owner's approval of its decisions (`PHASE_11_EFFICIENCY_LOCKED.md`, "How work runs"). **Built after P11-B4** (the hidden-information script in CI), which the paper puts before D4 and which isn't done yet (`.github/workflows/ci.yml` still lists `check-hidden-information` as "run only by hand"). *As of 2026-11-28 (a documentation check):* P11-B4 was done before this was built (247212b9, As built); CI runs `check-hidden-information.py`. Built 2026-11-22 to 2026-11-25 (2915b1ed to b0e1f4ba, As built below); on main, not yet released.
 **Owner decisions:** two are already made, in the Phase 11 paper's "Owner decisions on the draft (2026-11-19)":
 
 - **1. Full-picture fallback: yes.** Every update is numbered and names the update it builds on. A page that gets one that doesn't follow asks for a full picture. Full pictures go on join, reconnect, a new game (Karn's restart too), on request, and once at the start of every turn as a checkpoint. A server switch turns "only what changed" off. CI proves the rebuilt view equals the full view for every seat and spectator.
@@ -332,7 +332,7 @@ All RUN on the owner's PC, the first local stack built from this branch; Playwri
 
 ### Measuring
 
-Before is 247212b9 (P11-B4, the build just before this spec); after is this branch at 513c0d8c, whose server and page are this commit's. Each was built from its own worktree onto the first local stack with `PROXIC_TEST_DELTA_CHECK=false`. The redraw measure's real game at 1x, 3 runs each, bundled Chromium. Medians of 3, with the range.
+Before is 247212b9 (P11-B4, the build just before this spec); after is this branch at 513c0d8c, whose server and page are this commit's (*as of 2026-11-28, a documentation check:* 513c0d8c was the branch before its rebase; on main the same change is b0e1f4ba). Each was built from its own worktree onto the first local stack with `PROXIC_TEST_DELTA_CHECK=false`. The redraw measure's real game at 1x, 3 runs each, bundled Chromium. Medians of 3, with the range.
 
 ```text
 Lab, scripts/measure-wire.py over the 1.75.0 run's traces (players' boards; the model is deterministic, one run)

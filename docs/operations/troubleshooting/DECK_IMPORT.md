@@ -68,7 +68,9 @@ Line 7: This line should be a number of copies and then a card name, for example
 ```
 
 The other reasons (`DeckList.kt`): "The number of copies is missing or
-is not a number.", "This line has no card name.", and, with no line
+is not a number.", "A card needs at least one copy.", "2,000
+copies is too many; a line can have at most 1,000." (the line's own
+number), "This line has no card name.", and, with no line
 number, "The deck list has no cards in it."
 
 Nearly always a hand-edited decklist. The grammar is in the format

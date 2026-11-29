@@ -212,8 +212,8 @@ DECISION_OPTIONS        decisionId, query, total, options   (search results; eac
                         with cost? and types?, Phase 9 W-12, and use?)
 DECISION_SEARCH_REFUSED decisionId, reason
 CONCEDE_ACCEPTED        the concession went to Forge; the end follows (PHASE_07 §7.55)
-CONCEDE_REFUSED         reason: NOT_A_PLAYER, UNREACHABLE, NOT_STARTED, GAME_OVER
-                        (and the worker's NO_GAME, NO_SEAT)
+CONCEDE_REFUSED         reason: NOT_A_PLAYER, UNREACHABLE (the server's); NOT_STARTED,
+                        GAME_OVER, NO_SEAT, NO_GAME (the worker's, `GameHost.concede`)
 SERVER_STOPPING         spec 0056: the server is stopping under this game (an
                         update); it ends as FAILED_RUNTIME / SERVER_RESTARTED
                         with no result. No other fields: the page has the words

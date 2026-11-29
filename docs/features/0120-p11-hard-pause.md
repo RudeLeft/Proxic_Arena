@@ -248,7 +248,9 @@ The owner chose "count it as a drop" (Amendment 1).
   below) (`Limits.MATCH_PING_MS`,
   `MATCH_PONG_WAIT_MS`, Ktor's own per-session pinger); opening and closing
   go to `MatchPauses`; CAUGHT_UP to `SeatLinks.caughtUp`. The match socket no
-  longer reads the lobby's presence.
+  longer reads the lobby's presence. *(As of 2026-11-28, a documentation
+  check: the player connection's pings and its CAUGHT_UP moved from
+  `MatchSocket` to `match/PlayerOpen.kt` with spec 0122, 270e4431.)*
 - `MatchWorker.hold` sends nothing to a worker that has gone (a game over:
   its players' connections close after it).
 - **Page** (`frontend/src/`): `match.ts`: `paused` (by seat: `key`, the

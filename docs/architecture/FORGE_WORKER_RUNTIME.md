@@ -17,7 +17,8 @@ forge.release  forge-2.0.15
 `forge-pin.properties` is the single source. The image build clones the
 release tag and **fails if the tag does not resolve to the pinned
 commit**. `/api/version` reports the commit the running server was built
-with; the worker reports its own at startup and the server refuses a
+with, to an administrator (since spec 0114 a player's answer carries no
+engine fields); the worker reports its own at startup and the server refuses a
 mismatch (below).
 
 **Patches:** two, owner-approved, applied at image build only
