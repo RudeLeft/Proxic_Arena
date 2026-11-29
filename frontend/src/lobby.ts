@@ -354,6 +354,32 @@ export function updateReason(state: LobbyState, room: RoomView): string | null {
   return state.updateWaiting && room.status !== "IN_MATCH" ? UPDATE_WAITING_ROOM : null;
 }
 
+/** Spec 0128 -- the codes of a game "End the game" ended before its first turn, per side. */
+export const AWAY_BEFORE_START = "AWAY_BEFORE_START";
+export const ENDED_WHILE_AWAY = "ENDED_WHILE_AWAY";
+
+/**
+ * The words for a TERMINATED game: abandoned (§6.162), or (spec 0128, owner
+ * 2026-11-29, Option B) ended with no winner before the first turn because
+ * the other player was away (the player left waiting), or while this player
+ * was away (the away player). By the code, never by words (PROTO-006).
+ */
+function terminatedWords(
+  state: LobbyState,
+  failureCode: string | null,
+  participants: MatchSeatView[],
+  awaySeat: unknown,
+): string {
+  if (failureCode === ENDED_WHILE_AWAY)
+    return "The game was ended while you were away. It hadn't started, so nobody won, and the room is open again.";
+  if (failureCode === AWAY_BEFORE_START) {
+    const away = participants.find((seat) => seat.seatNumber === awaySeat)?.userId;
+    const name = state.players.find((p) => p.userId === away)?.displayName ?? "The other player";
+    return `The game ended with no winner. ${name} left before it started, and the room is open again.`;
+  }
+  return "The game was abandoned. Nobody won it, and the room is open again.";
+}
+
 /**
  * Apply one server message.
  *
@@ -618,13 +644,19 @@ export function reduceLobby(state: LobbyState, message: Record<string, unknown>)
         // §6.162 — somebody ended it on purpose. Not a failure
         // and not a result: nobody won, and the wording has to
         // say that rather than implying something went wrong.
+        // Spec 0128 -- or "End the game" ended it before the first turn:
+        // the same ending, told from this player's side of it. That one may
+        // come late (on the next connect of a page that was closed): it
+        // never takes away a different game this page is in.
+        const late =
+          failureCode !== null && state.match !== null && state.match.matchId !== matchId;
         return {
           ...state,
-          match: null,
+          match: late ? state.match : null,
           notice: {
             kind: "info",
-            errorCode: status,
-            detail: "The game was abandoned. Nobody won it, and the room is open again.",
+            errorCode: failureCode ?? status,
+            detail: terminatedWords(state, failureCode, participants, message["awaySeat"]),
             aboutMatch: true,
           },
         };

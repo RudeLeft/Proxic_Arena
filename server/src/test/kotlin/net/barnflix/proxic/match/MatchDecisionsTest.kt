@@ -397,28 +397,69 @@ class MatchDecisionsTest {
     }
 
     /**
-     * Spec 0127 -- THE REPORTED BUG. Bob dropped while the opening hands
-     * were being chosen; Alice pressed "End the game", which sent Bob's
-     * concession; the game refused it (NOT_STARTED). The refusal went to
-     * Bob, whose page is closed, and Alice was never told. Now it is
-     * Alice's, as the button's answer, and Bob is told nothing.
+     * Spec 0127 -- THE REPORTED BUG. Bob was away; Alice pressed "End the
+     * game", which sent Bob's concession; the game refused it. The refusal
+     * went to Bob, whose page is closed, and Alice was never told. Now it is
+     * Alice's, as the button's answer, and Bob is told nothing. (Spec 0128:
+     * NOT_STARTED no longer comes back as a refusal; GAME_OVER still does.)
      */
     @Test
     fun `a refused away ending goes to the player who pressed End the game`() {
-        val decisions = MatchDecisions(announcer)
+        val ended = mutableListOf<Int>()
+        val decisions = MatchDecisions(announcer, endBeforeStart = { _, seat -> ended += seat })
+        val live = live()
+        val now = 1_800_000_000_000L
+        kotlin.test.assertNull(live.endForAway(alice, now, { seat -> if (seat == 2) now else null }) { true })
+
+        decisions.handle(live, WorkerEvent.ConcedeRefused(seat = 2, reason = "GAME_OVER"))
+
+        assertEquals(listOf("alice/AWAY_END_REFUSED:GAME_OVER"), told)
+        assertTrue(live.awayEnds.isEmpty(), "the requester is forgotten once answered")
+        assertEquals(emptyList(), ended, "a game that is over was ended again")
+
+        // Answered once: a later refusal for Bob's seat is Bob's own again.
+        told.clear()
+        decisions.handle(live, WorkerEvent.ConcedeRefused(seat = 2, reason = "NO_SEAT"))
+        assertEquals(listOf("bob/CONCEDE_REFUSED:NO_SEAT"), told)
+    }
+
+    /**
+     * Spec 0128 (owner 2026-11-29, Option B) -- Bob left before the first
+     * turn; Alice pressed "End the game"; the game refused Bob's concession
+     * because it has not started. Not a refusal any more: the match ends
+     * with no winner, as Abandon match does, for Bob's seat. Nobody is sent
+     * AWAY_END_REFUSED (the lobby's MATCH message tells both players).
+     */
+    @Test
+    fun `End the game before the first turn ends the game with no winner`() {
+        val ended = mutableListOf<Int>()
+        val decisions = MatchDecisions(announcer, endBeforeStart = { _, seat -> ended += seat })
         val live = live()
         val now = 1_800_000_000_000L
         kotlin.test.assertNull(live.endForAway(alice, now, { seat -> if (seat == 2) now else null }) { true })
 
         decisions.handle(live, WorkerEvent.ConcedeRefused(seat = 2, reason = "NOT_STARTED"))
 
-        assertEquals(listOf("alice/AWAY_END_REFUSED:NOT_STARTED"), told)
+        assertEquals(listOf(2), ended)
+        assertEquals(emptyList(), told)
         assertTrue(live.awayEnds.isEmpty(), "the requester is forgotten once answered")
+    }
 
-        // Answered once: a later refusal for Bob's seat is Bob's own again.
-        told.clear()
-        decisions.handle(live, WorkerEvent.ConcedeRefused(seat = 2, reason = "GAME_OVER"))
-        assertEquals(listOf("bob/CONCEDE_REFUSED:GAME_OVER"), told)
+    /**
+     * Spec 0128 -- only "End the game" ends it: a player's OWN concession
+     * refused before the first turn is still their CONCEDE_REFUSED (Abandon
+     * match is theirs to press), and nothing ends.
+     */
+    @Test
+    fun `your own concession before the first turn ends nothing`() {
+        val ended = mutableListOf<Int>()
+        val decisions = MatchDecisions(announcer, endBeforeStart = { _, seat -> ended += seat })
+        val live = live()
+
+        decisions.handle(live, WorkerEvent.ConcedeRefused(seat = 2, reason = "NOT_STARTED"))
+
+        assertEquals(listOf("bob/CONCEDE_REFUSED:NOT_STARTED"), told)
+        assertEquals(emptyList(), ended)
     }
 
     /** Spec 0127 -- a player's own concession refused is still theirs, as before. */

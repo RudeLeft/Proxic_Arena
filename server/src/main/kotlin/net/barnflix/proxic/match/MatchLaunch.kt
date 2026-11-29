@@ -214,14 +214,25 @@ fun interface MatchAnnouncer {
      *
      * [failureCode] is null unless the match failed.
      * [outcome] is null unless it finished (§6.149).
+     * [awaySeat] (spec 0128) is null unless the match ended with no winner
+     * before its first turn, TERMINATED as Abandon match, because the player
+     * left waiting pressed "End the game" for that away seat.
      */
     suspend fun matchChanged(
         match: Match,
         failureCode: String?,
         outcome: GameOutcome?,
+        awaySeat: Int?,
     )
 
+    /** Every match change but spec 0128's ending before the first turn. */
+    suspend fun matchChanged(
+        match: Match,
+        failureCode: String?,
+        outcome: GameOutcome?,
+    ) = matchChanged(match, failureCode, outcome, null)
+
     companion object {
-        val NONE = MatchAnnouncer { _, _, _ -> }
+        val NONE = MatchAnnouncer { _, _, _, _ -> }
     }
 }

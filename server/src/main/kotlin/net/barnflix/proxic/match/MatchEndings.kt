@@ -111,14 +111,24 @@ internal class MatchEndings(
      * whose match has wedged was previously unleavable,
      * unclosable and unpreparable until the 24-hour sweep.
      */
-    fun abandoned(match: Match) {
+    fun abandoned(
+        match: Match,
+        // Spec 0128 -- the away seat, when "End the game" ended it before the
+        // first turn (the game refused the concession: NOT_STARTED). Still no
+        // winner and no result (§6.153); only the players' words differ.
+        awaySeat: Int? = null,
+    ) {
         if (!records.recordTerminated(match.matchId, clock())) {
             // Already over. Someone else abandoned it, or it
             // finished between the check and here.
             return
         }
-        log.info("match ${match.matchId}: TERMINATED by a participant")
-        giveTheRoomBack(match.copy(status = MatchStatus.TERMINATED), null, null)
+        if (awaySeat == null) {
+            log.info("match ${match.matchId}: TERMINATED by a participant")
+        } else {
+            log.info("match ${match.matchId}: TERMINATED before the first turn, seat $awaySeat away (spec 0128)")
+        }
+        giveTheRoomBack(match.copy(status = MatchStatus.TERMINATED), null, null, awaySeat)
     }
 
     /**
@@ -166,6 +176,8 @@ internal class MatchEndings(
         match: Match,
         failureCode: String?,
         outcome: GameOutcome?,
+        // Spec 0128 -- ended before the first turn for this away seat (MatchAnnouncer.matchChanged).
+        awaySeat: Int? = null,
     ) {
         // D4 (lock review) — OPEN, both players still seated with
         // their decks, readiness reset. The locked §6.151 says
@@ -174,7 +186,7 @@ internal class MatchEndings(
         // finished a game are the likeliest to want another.
         records.releaseRoom(match.roomId)
 
-        tell("match") { announcer.matchChanged(match, failureCode, outcome) }
+        tell("match") { announcer.matchChanged(match, failureCode, outcome, awaySeat) }
         // Spec 0067 — and whoever is watching: the result, then a clean close.
         tell("spectator") { spectators.ended(match, failureCode, outcome) }
         rooms?.find(match.roomId)?.let { room ->

@@ -982,6 +982,9 @@ export function GameScreen({
   const [keptWaiting, setKeptWaiting] = useState<number | null>(null);
   // Answer 2 -- the pause window, once per drop: OK closes it for this drop.
   const [pauseOk, setPauseOk] = useState<number | null>(null);
+  // Spec 0128 -- the first turn has begun: before it, End the game ends the
+  // game with no winner (the away window says so).
+  const started = (game.board?.turn ?? 0) > 0;
   const awayLong =
     !watching &&
     live &&
@@ -2841,27 +2844,6 @@ export function GameScreen({
                     onOk={() => setPauseOk(goneSince)}
                   />
                 )}
-                {awayLong && !finished && (
-                  // W-26 (Amendment 20): a game window beside their plate.
-                  <AwayWindow
-                    name={theirName}
-                    face={
-                      <Avatar
-                        avatar={theirId ? avatarOf(lobby, theirId) : null}
-                        size={48}
-                        rank={theirId ? rankOf(lobby, theirId) : undefined}
-                      />
-                    }
-                    minutes={game.awayMinutes}
-                    note={awayEndText(game.awayEnd, theirName, game.awayMinutes)}
-                    sent={game.awayEnd === "SENT"}
-                    onWait={() => setKeptWaiting(goneSince)}
-                    onEnd={() => {
-                      setGame((previous) => ({ ...previous, awayEnd: null }));
-                      socketRef.current?.endForAway();
-                    }}
-                  />
-                )}
               </>
             }
             rail={
@@ -3152,6 +3134,41 @@ export function GameScreen({
                   >
                     {gameWindow(geometry)}
                   </WindowFacts.Provider>
+                  {awayLong && !finished && (
+                    // W-26 (Amendment 20): a game window beside their plate.
+                    // Spec 0128 (owner 2026-11-29): in front of this player's
+                    // own windows (the opening questions), so End the game can
+                    // be pressed without answering first; Keep waiting puts it
+                    // away and their question is in front again. Its own layer,
+                    // placed as the table's top layer (.bf-top) is.
+                    <div
+                      className="gs-away-front"
+                      style={{
+                        width: geometry.play.w,
+                        ["--rail-scale" as string]: String(geometry.height / 900),
+                      }}
+                    >
+                      <AwayWindow
+                        name={theirName}
+                        face={
+                          <Avatar
+                            avatar={theirId ? avatarOf(lobby, theirId) : null}
+                            size={48}
+                            rank={theirId ? rankOf(lobby, theirId) : undefined}
+                          />
+                        }
+                        minutes={game.awayMinutes}
+                        note={awayEndText(game.awayEnd, theirName, game.awayMinutes, started)}
+                        sent={game.awayEnd === "SENT"}
+                        started={started}
+                        onWait={() => setKeptWaiting(goneSince)}
+                        onEnd={() => {
+                          setGame((previous) => ({ ...previous, awayEnd: null }));
+                          socketRef.current?.endForAway();
+                        }}
+                      />
+                    </div>
+                  )}
                   {handOrder.map((id, i) => {
                     const box = at(id);
                     return box ? (

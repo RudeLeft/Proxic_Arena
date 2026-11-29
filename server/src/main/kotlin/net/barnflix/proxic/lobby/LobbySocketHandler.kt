@@ -131,6 +131,14 @@ class LobbyService(
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val goneSince = ConcurrentHashMap<UUID, Job>()
 
+    /**
+     * Spec 0128 — a game that ended before its first turn while this player
+     * had no lobby connection: its MATCH message, sent on their next connect
+     * and then dropped. One per player (the latest); kept in memory only, so
+     * a server restart forgets it (the game is over either way).
+     */
+    private val untold = ConcurrentHashMap<UUID, JsonObject>()
+
     private val presenceOf = PresenceTurns()
 
     init {
@@ -200,31 +208,33 @@ class LobbyService(
      * belongs to. The audit that followed the "leave room" bug
      * found this path missing entirely: launching announced
      * nothing, and RUNNING announced nothing to anybody.
+     *
+     * Spec 0128 -- [awaySeat]: ended with no winner before the first turn
+     * by "End the game" for that seat. Each player hears their own side of
+     * it: the one left waiting AWAY_BEFORE_START, the away player
+     * ENDED_WHILE_AWAY, both with the away seat (the page names them from
+     * its own list). A player with no lobby connection now (their page
+     * closed) is told on their next connect, once ([untold]).
      */
     override suspend fun matchChanged(
         match: net.barnflix.proxic.match.Match,
         failureCode: String?,
         outcome: net.barnflix.proxic.match.GameOutcome?,
+        awaySeat: Int?,
     ) {
         for (viewer in match.participants) {
-            val seats =
-                match.participants.map { seat ->
-                    Triple(
-                        seat.userId.toString(),
-                        seat.seatNumber,
-                        seat.deckName.takeIf { seat.userId == viewer.userId },
-                    )
-                }
-            hub.sendTo(
-                viewer.userId,
-                matchMessage(
-                    match.matchId.toString(),
-                    match.status.name,
-                    failureCode,
-                    seats,
-                    outcome,
-                ),
-            )
+            if (awaySeat == null) {
+                hub.sendTo(viewer.userId, matchFor(match, viewer.userId, failureCode, outcome))
+                continue
+            }
+            val code = if (viewer.seatNumber == awaySeat) "ENDED_WHILE_AWAY" else "AWAY_BEFORE_START"
+            val message =
+                JsonObject(
+                    matchFor(match, viewer.userId, code, null) +
+                        ("awaySeat" to kotlinx.serialization.json.JsonPrimitive(awaySeat)),
+                )
+            if (hub.entryFor(viewer.userId) == null) untold[viewer.userId] = message
+            hub.sendTo(viewer.userId, message)
         }
         // A match starting or ending changes a room's line in the list.
         publishRooms()
@@ -286,6 +296,8 @@ class LobbyService(
             standings()?.let { hub.sendTo(user.userId, standingsMessage(it)) }
             // Spec 0041 Amendment 3 — renamed while away: told now, once.
             renameNotice(user.userId)?.let { hub.sendTo(user.userId, renamedMessage(it)) }
+            // Spec 0128 — a game ended while their page was closed: told now, once.
+            untold.remove(user.userId)?.let { hub.sendTo(user.userId, it) }
 
             // ...and everybody learns about it, but only if the user was
             // not already here in another tab (§5.6).
@@ -534,3 +546,20 @@ class LobbyService(
 private fun JsonObject.text(key: String): String? = runCatching { this[key]?.jsonPrimitive?.content }.getOrNull()
 
 private fun JsonObject.uuid(key: String): UUID? = text(key)?.let { runCatching { UUID.fromString(it) }.getOrNull() }
+
+/** §6.17 -- the MATCH message as [viewer] sees it: their own deck by name, nobody else's. */
+private fun matchFor(
+    match: net.barnflix.proxic.match.Match,
+    viewer: UUID,
+    failureCode: String?,
+    outcome: net.barnflix.proxic.match.GameOutcome?,
+): JsonObject =
+    matchMessage(
+        match.matchId.toString(),
+        match.status.name,
+        failureCode,
+        match.participants.map { seat ->
+            Triple(seat.userId.toString(), seat.seatNumber, seat.deckName.takeIf { seat.userId == viewer })
+        },
+        outcome,
+    )

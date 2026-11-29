@@ -224,9 +224,12 @@ AWAY_END_ACCEPTED       spec 0054: the other player's concession went to Forge
 AWAY_END_REFUSED        reason: NOT_AWAY (back, or not gone long enough),
                         NOT_A_PLAYER, UNREACHABLE; spec 0127: also sent
                         later, after AWAY_END_ACCEPTED, when the game refused
-                        that concession (the worker's NOT_STARTED, GAME_OVER,
-                        NO_SEAT), to the player who pressed the button, never
-                        to the away player (LiveMatch.awayEnds)
+                        that concession (the worker's GAME_OVER, NO_SEAT), to
+                        the player who pressed the button, never to the away
+                        player (LiveMatch.awayEnds); spec 0128: the worker's
+                        NOT_STARTED (before the first turn) is not sent: the
+                        match ends TERMINATED with no winner, as Abandon
+                        (the lobby's MATCH, failureCode AWAY_BEFORE_START)
 ```
 
 A `DECISION_REQUEST` reaches only the player Forge is waiting on.

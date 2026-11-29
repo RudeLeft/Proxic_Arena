@@ -17,6 +17,13 @@ import org.slf4j.LoggerFactory
 
 class MatchDecisions(
     private val announcer: DecisionAnnouncer,
+    /**
+     * Spec 0128 -- "End the game" refused by the game because the game has
+     * not started (NOT_STARTED): the match ends with no winner, as Abandon
+     * match does, for this away seat. The runtime's (it owns the process,
+     * the record and the room); it must not block this thread.
+     */
+    private val endBeforeStart: (LiveMatch, Int) -> Unit = { _, _ -> },
     /** P11-D6 -- the server's clock, for each board's and step's `sentAt` (tests fix it). */
     private val clock: () -> Long = System::currentTimeMillis,
 ) {
@@ -114,22 +121,7 @@ class MatchDecisions(
                 }
             }
 
-            // §7.55 — to the player who conceded, and nobody else.
-            // Spec 0127 -- a concession "End the game" sent for an away
-            // seat goes back to the player who pressed it, as that
-            // button's answer; the away player is told nothing.
-            is WorkerEvent.ConcedeRefused -> {
-                val asker = live.awayEnds.remove(event.seat)
-                if (asker != null) {
-                    tell { announcer.deliver(live.match.matchId, asker, awayEndMessage(event.reason)) }
-                } else {
-                    live.match.participants
-                        .firstOrNull { it.seatNumber == event.seat }
-                        ?.let { seat ->
-                            tell { announcer.concedeRefused(live.match.matchId, seat.userId, event.reason) }
-                        }
-                }
-            }
+            is WorkerEvent.ConcedeRefused -> concedeRefused(live, event)
 
             is WorkerEvent.Refused -> {
                 live.release(event.decisionId)
@@ -147,6 +139,31 @@ class MatchDecisions(
                     }
                 }
             }
+        }
+    }
+
+    // §7.55 — to the player who conceded, and nobody else.
+    // Spec 0127 -- a concession "End the game" sent for an away
+    // seat goes back to the player who pressed it, as that
+    // button's answer; the away player is told nothing.
+    // Spec 0128 (owner 2026-11-29, Option B) -- refused because the
+    // game has not started: no refusal, the game ends with no winner.
+    private fun concedeRefused(
+        live: LiveMatch,
+        event: WorkerEvent.ConcedeRefused,
+    ) {
+        val asker = live.awayEnds.remove(event.seat)
+        if (asker != null && event.reason == NOT_STARTED) {
+            runCatching { endBeforeStart(live, event.seat) }
+                .onFailure { log.warn("match ${live.match.matchId}: the game was not ended", it) }
+        } else if (asker != null) {
+            tell { announcer.deliver(live.match.matchId, asker, awayEndMessage(event.reason)) }
+        } else {
+            live.match.participants
+                .firstOrNull { it.seatNumber == event.seat }
+                ?.let { seat ->
+                    tell { announcer.concedeRefused(live.match.matchId, seat.userId, event.reason) }
+                }
         }
     }
 
@@ -239,3 +256,6 @@ class MatchDecisions(
             .onFailure { log.warn("a decision message was not delivered", it) }
     }
 }
+
+/** The worker's refusal of a concession while the opening hands are chosen (GameHost.concede). */
+private const val NOT_STARTED = "NOT_STARTED"

@@ -45,14 +45,31 @@ class MatchRuntime(
 
     private val records = MatchRecords(dataSource)
 
-    /** Who gets told what the worker says. */
-    private val routing = MatchDecisions(decisions)
-
     /** What is written down, and who is told, when a match stops. */
     private val endings = MatchEndings(records, announcer, rooms, roomAnnouncer, clock, spectatorsTold)
 
     /** Every match this process is running. §6.159 bounds the size. */
     private val live = ConcurrentHashMap<UUID, LiveMatch>()
+
+    /**
+     * Who gets told what the worker says. Spec 0128: "End the game" before
+     * the first turn ends the match as [abandon] does (no winner, the room
+     * back), for the away seat; on its own thread, because the refusal
+     * arrives on the pump thread and stopping the worker waits on it.
+     */
+    private val routing =
+        MatchDecisions(decisions, endBeforeStart = { game, awaySeat ->
+            val id = game.match.matchId
+            Thread(
+                {
+                    runCatching {
+                        live.remove(id)?.worker?.stop()
+                        endings.abandoned(game.match, awaySeat)
+                    }.onFailure { log.error("match $id: ending it before the first turn threw", it) }
+                },
+                "proxic-match-away-end-$id",
+            ).apply { isDaemon = true }.start()
+        })
 
     /** Spec 0052 — the pictures the games this process is running may show. */
     val picturesInPlay: Set<String>
@@ -155,7 +172,12 @@ class MatchRuntime(
                 // match nobody can join is 611 MB of nothing.
                 worker.stop()
                 live.remove(match.matchId)
-                records.recordFailure(match.matchId, result.code, clock())
+                if (!records.recordFailure(match.matchId, result.code, clock())) {
+                    // Spec 0128 -- ended while it started (its worker was
+                    // stopped for that): already told, and not a failure.
+                    log.info("match ${match.matchId}: the start stopped; the match had already ended")
+                    return result
+                }
                 log.warn("match ${match.matchId}: FAILED_STARTUP ${result.code} ${result.detail}")
 
                 // GIVE THE ROOM BACK. Without this a failed start

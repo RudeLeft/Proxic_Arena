@@ -40,19 +40,21 @@ internal class MatchRecords(private val dataSource: DataSource) {
         matchId: UUID,
         code: String,
         at: Instant,
-    ) {
+    ): Boolean =
         dataSource.connection.use { connection ->
+            // Spec 0128 -- only a start still LAUNCHING: a match ended while
+            // it started (Abandon, or "End the game" before the first turn,
+            // which stops the worker and so fails the start) stays TERMINATED.
             connection.prepareStatement(
                 "UPDATE match SET status = 'FAILED_STARTUP', failure_code = ?, ended_at = ? " +
-                    "WHERE match_id = ?",
+                    "WHERE match_id = ? AND status = 'LAUNCHING'",
             ).use {
                 it.setString(1, code)
                 it.setTimestamp(2, java.sql.Timestamp.from(at))
                 it.setObject(3, matchId)
-                it.executeUpdate()
+                it.executeUpdate() == 1
             }
         }
-    }
 
     /**
      * A failed start gives the room back.

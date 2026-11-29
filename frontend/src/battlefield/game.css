@@ -2763,6 +2763,17 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   display: grid;
   place-items: center;
 }
+/* Spec 0128 (owner 2026-11-29) -- the away window's own layer, placed as
+   .bf-top is (the play area's top left) but above the game windows (.gs-win,
+   .gs-opening), so it is in front of the player's own opening question. */
+.gs-away-front {
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 0;
+  z-index: 30001;
+  pointer-events: none;
+}
 /* On their plate, from the moment they drop. */
 .gs-seat-away {
   display: inline-block;

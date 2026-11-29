@@ -54,6 +54,8 @@ Out (and why):
 
 None.
 
+**Superseded in part by spec 0128** (owner 2026-11-29, by prompt, Option B): the `NOT_STARTED` case. "End the game" before the first turn now ends the game with no winner, as Abandon match does, instead of this refusal window; the away window comes in front of the player's own opening question. F-0127-A now uses `GAME_OVER`, and F-0127-F's real-click game (`match-away-end-refused.spec.ts`) was replaced by 0128's (`match-away-before-start.spec.ts`). The `GAME_OVER`, `NO_SEAT` and `NO_GAME` handling here is unchanged; the page still words `NOT_STARTED` (`awayEndReport`), which the server no longer sends for an away ending.
+
 ## As built
 
 Built 2026-11-29 on `p11-end-refused` (from 59d2cbff).

@@ -215,7 +215,7 @@ class UpdateWaitsForGamesTest {
                     forgeResRoot = heard.path,
                     dataRoot = java.io.File(scratch, "data").path,
                 ),
-                announcer = { match, code, outcome -> announced += "MATCH ${match.status} $code $outcome" },
+                announcer = { match, code, outcome, _ -> announced += "MATCH ${match.status} $code $outcome" },
                 rooms = rooms,
             )
 

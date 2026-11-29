@@ -559,7 +559,7 @@ class MatchLauncherTest {
             MatchRuntime(
                 source(),
                 config(),
-                announcer = { match, code, _ -> told += "MATCH ${match.status} $code" },
+                announcer = { match, code, _, _ -> told += "MATCH ${match.status} $code" },
                 rooms = rooms,
                 roomAnnouncer = watchRoom,
             )

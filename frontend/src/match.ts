@@ -1806,13 +1806,15 @@ export function awayEndText(
   awayEnd: string | null | undefined,
   name: string,
   awayMinutes = 10,
+  // Spec 0128 -- before the first turn nobody concedes: the game just ends.
+  started = true,
 ): string | null {
   switch (awayEnd) {
     case null:
     case undefined:
       return null;
     case "SENT":
-      return `Ending the game: ${name} concedes.`;
+      return started ? `Ending the game: ${name} concedes.` : "Ending the game.";
     case "NOT_AWAY":
       return `${name} is back, or hasn't been gone ${countWords(awayMinutes, "minute")} yet.`;
     case "UNREACHABLE":

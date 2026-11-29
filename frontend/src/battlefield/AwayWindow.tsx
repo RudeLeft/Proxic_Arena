@@ -14,6 +14,7 @@ export function AwayWindow({
   minutes,
   note,
   sent,
+  started = true,
   onWait,
   onEnd,
 }: {
@@ -26,6 +27,12 @@ export function AwayWindow({
   note: string | null;
   /** End the game was sent; waiting for the server. */
   sent: boolean;
+  /**
+   * Spec 0128 (owner 2026-11-29, Option B) -- the first turn has begun. Before
+   * it, End the game ends the game with no winner (as Abandon match), so the
+   * window does not promise a win.
+   */
+  started?: boolean;
   onWait: () => void;
   onEnd: () => void;
 }) {
@@ -45,7 +52,11 @@ export function AwayWindow({
           <h2 className="gs-win-title">{title}</h2>
         </div>
       </div>
-      <p className="gs-win-prompt">Ending the game counts as {name} conceding: you win.</p>
+      <p className="gs-win-prompt">
+        {started
+          ? `Ending the game counts as ${name} conceding: you win.`
+          : "The game hasn't started, so ending it now means nobody wins."}
+      </p>
       {note && (
         <p className="gs-win-prompt gs-win-notice" role="alert">
           {note}
@@ -65,7 +76,7 @@ export function AwayWindow({
           disabled={sent}
           onClick={onEnd}
         >
-          End the game. You win.
+          {started ? "End the game. You win." : "End the game"}
         </button>
       </div>
     </div>

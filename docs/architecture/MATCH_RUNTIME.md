@@ -59,7 +59,10 @@ FAILED_STARTUP                   └─a participant abandoned────▶ TE
 ```
 
 Abandon is accepted from `LAUNCHING` too (also `TERMINATED`). A
-concession and spec 0054's "End the game" are Forge results: `ENDED`.
+concession and spec 0054's "End the game" are Forge results: `ENDED`;
+except "End the game" before the first turn, which the game refuses
+(`NOT_STARTED`) and which then ends the match as Abandon does,
+`TERMINATED` with no winner (spec 0128, `MatchDecisions` `concedeRefused`).
 
 Enforced by the `match.status` CHECK. `ENDED` is the only status with a
 Forge result; the others record **no winner** (§6.153). A late failure
