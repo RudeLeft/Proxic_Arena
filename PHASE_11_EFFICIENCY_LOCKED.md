@@ -4641,3 +4641,46 @@ Cause: worker `MatchController.costOf` takes Forge's cost text, which for a
 spell is only the "As an additional cost" sentence; `describe` then drops it as
 a duplicate of the description. Smallest fix: for spells, use the mana cost.
 Check a flashback/escape card first. Nothing changes in Phase 11.
+
+## Progress: the 2026-11-29 audit findings (2026-11-29)
+
+Canvas `Proxic canvases/audit-findings-1129.html`; owner answers by prompt.
+
+**Question 1, "Leave it":** the sign-in limit (`AuthRoutes.kt`
+`clientSource`) counts attempts by the `CF-Connecting-IP` or
+`X-Forwarded-For` label from any peer, so a device on the home network that
+reaches port 8765 directly could write a different address on each guess and
+never be slowed. The owner treats the home network as trusted; nothing
+changes.
+
+**Question 2 ("Yes, fix all four") and the arena-admin question ("Yes, add
+both"):** six small fixes, built, each with a unit test:
+
+1. A missing `/assets/` file (a script or stylesheet a page left open across
+   an update still names) said "That picture is no longer available.", and the
+   global 404 handler replaced even that with "That page doesn't exist." It
+   now says "That file is no longer available. Reload the page." (a picture
+   there keeps the picture words; `PlayerWords.missingAsset`), and
+   is the one 404 the global handler leaves alone (`OWN_NOT_FOUND_WORDS`).
+   `ConfigAndStaticTest`.
+2. Chat refuses 501 characters or more (exactly 500 is sent): "Keep it under
+   500 characters." is now "Keep it to 500 characters or fewer."
+   (`LobbySocketHandler.kt` `say`). `LobbySocketTest`.
+3. The health checks' inside test (`SignedInGate.kt` `fromInside`) reads the
+   peer's address as written (`remoteAddress`, `isLoopbackAddress`), as P11-E9
+   did for `clientSource`, not `remoteHost`, which may look it up in reverse
+   DNS first. `HealthInsideTest`, on a real socket: 200 from 127.0.0.1, 404
+   from 127.0.0.2. With `remoteHost` back it fails from 127.0.0.1 on the
+   owner's PC (RUN: the name Windows looked up for 127.0.0.1 is not one in
+   the set).
+4. `arena-admin` with the database down logged the driver's message; it
+   logs `Database.describeFailure` (kind, SQL state, root cause class), like
+   the server's line. `AdminToolDatabaseDownTest`.
+5. `arena-admin create` and `set-password`: two passwords that differ said
+   "A password must be at least 12 characters long."; they say "The two
+   passwords don't match." `AdminToolPasswordReadTest`, `AdminToolTest`.
+6. `--password-stdin` trimmed the password; it drops only the line break
+   (`\n` or `\r\n`), so "  my long passphrase  " is set as typed
+   (`AdminTool.firstLine`). `AdminToolPasswordReadTest`, `AdminToolTest`.
+
+Every one bites: with each fix undone in turn, its test fails.
