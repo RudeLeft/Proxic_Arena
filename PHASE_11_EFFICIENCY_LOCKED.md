@@ -4684,3 +4684,5 @@ both"):** six small fixes, built, each with a unit test:
    (`AdminTool.firstLine`). `AdminToolPasswordReadTest`, `AdminToolTest`.
 
 Every one bites: with each fix undone in turn, its test fails.
+
+**Admin's read-ahead while hidden (owner 2026-11-29, by prompt, after the pros and cons):** kept as built. Opening Admin reads the open tab and the numbers, then the other five tabs' lists once (`AdminPage.tsx` `readAhead`), even if the tab is hidden by then; coming back reads the open tab and the numbers again if 30 s have passed, and a tab click shows its kept list and reads it fresh. This one-time read is the deliberate exception to P11-E7's "nothing while hidden"; the 30 s refresh never runs hidden. Found while fixing the kept-data flake of CI run 46217707380.

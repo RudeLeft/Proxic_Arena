@@ -300,6 +300,8 @@ Built by: server / pages (the builders), lead. "Proved by": server tests in `ser
 | W2-157 | pages | done | "Type a message…" | p chat test; `fixes0064.test.tsx` |
 | W2-158 | server | done | "Something changed. Press Start match again." / "That game type is no longer offered." | W (one refusal); the rest code |
 
+*(2026-11-29, owner, by prompt: "Yes, fix all four".)* W2-139's picture half was never served: the global 404 handler replaced it with "That page doesn't exist.". A missing `/assets/` file now keeps its own words: a picture says "That picture is no longer available.", any other file "That file is no longer available. Reload the page." (`PlayerWords.missingAsset`, `Application.kt` `OWN_NOT_FOUND_WORDS`).
+
 ### Spec mismatches (built to what the code allows)
 
 - **The Deck Depot has no upload control** (spec 0022 removed it; `decks.spec` checks there is no file input). So F-0114-F's "really uploads ... through the Deck Depot's own upload control, and the page shows the two new sentences" cannot be done: a deck arrives from the Deck Builder, which shows Arena's words in its own window. The test sends the packages through the import route with the player's own session (as `decks.spec` does) and reads the reply's words; there is no still of them, as no Arena page shows them.
