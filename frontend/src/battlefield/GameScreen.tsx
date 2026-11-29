@@ -56,6 +56,7 @@ import {
   settleCatchUp,
   concessionText,
   awayEndText,
+  awayEndReport,
   connectMatch,
   type Decision,
   type DecisionOption,
@@ -957,6 +958,10 @@ export function GameScreen({
   const theirSeat = match.participants.find((seat) => seat.userId !== me)?.seatNumber ?? null;
   const theirName =
     lobby.players.find((p) => p.userId === theirId)?.displayName ?? "The other player";
+  // Spec 0127 -- the game refused the ending "End the game" sent: told to
+  // this player (the one who pressed it) in the report window; none once the
+  // result is on screen (it says the game is over), none for a spectator.
+  const awayRefusal = watching || finished ? null : awayEndReport(game.awayEnd, theirName);
   // Spec 0120 -- the pause: who dropped, and how this page shows it (pause.tsx).
   const seatName = (seat: number) =>
     game.board?.players.find((p) => p.seat === seat)?.name ??
@@ -3101,8 +3106,18 @@ export function GameScreen({
                       onClose={catchUp.closeAway}
                     />
                   )}
+                  {/* Spec 0127 -- "End the game" refused by the game: the report window, until closed. */}
+                  {awayRefusal && !catchUp.away && (
+                    <RevealTray
+                      reveal={awayRefusal}
+                      geometry={geometry}
+                      atTop={windowed}
+                      artUrl={artUrl}
+                      onClose={() => setGame((previous) => ({ ...previous, awayEnd: null }))}
+                    />
+                  )}
                   {/* P11-D6 -- reports gather while the table catches up, and open once it is live. */}
-                  {reveal && !catching && !catchUp.away && (
+                  {reveal && !catching && !catchUp.away && !awayRefusal && (
                     <RevealTray
                       viewerSeat={board?.seat ?? 0}
                       replay={

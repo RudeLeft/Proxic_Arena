@@ -432,6 +432,8 @@ interface DecisionAnnouncer {
      * `sentAt`, kept for a resume: SeatReplay), to that viewer alone. A
      * default that sends it as [snapshot] or [step] would (the tests'
      * announcers); the hub sends the message itself, its id and time kept.
+     * Spec 0127 -- also an AWAY_END_REFUSED, to the player who pressed End
+     * the game (MatchDecisions): sent as it is, nothing kept.
      */
     suspend fun deliver(
         matchId: java.util.UUID,

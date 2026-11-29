@@ -446,6 +446,12 @@ class LiveMatchTest {
 
         assertNull(match.endForAway(alice, now, bobGone(10), send))
         assertEquals(listOf(2), conceded, "Bob's seat concedes, so Alice wins")
+        // Spec 0127 -- who asked is kept for the game's answer; a refused
+        // check (above) kept nothing, and a send that failed keeps nothing.
+        assertEquals(mapOf(2 to alice), match.awayEnds.toMap())
+        val other = live()
+        assertEquals("UNREACHABLE", other.endForAway(alice, now, bobGone(10)) { false })
+        assertTrue(other.awayEnds.isEmpty(), "a concession never sent is nobody's to answer")
     }
 
     private companion object {

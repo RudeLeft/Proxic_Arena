@@ -89,6 +89,28 @@ class MatchDecisionsTest {
             ) {
                 spectated += message
             }
+
+            override suspend fun concedeRefused(
+                matchId: UUID,
+                userId: UUID,
+                reason: String,
+            ) {
+                told += "${name(userId)}/CONCEDE_REFUSED:$reason"
+            }
+
+            // Spec 0127 -- End the game's answer is a message delivered as it is.
+            override suspend fun deliver(
+                matchId: UUID,
+                userId: UUID,
+                message: kotlinx.serialization.json.JsonObject,
+            ) {
+                val type = (message["type"] as? kotlinx.serialization.json.JsonPrimitive)?.content
+                if (type == "AWAY_END_REFUSED") {
+                    told += "${name(userId)}/AWAY_END_REFUSED:${message["reason"]?.toString()?.trim('"')}"
+                } else {
+                    super.deliver(matchId, userId, message)
+                }
+            }
         }
 
     /** Phase 9 Amendment 22 — every frame sent to spectators. */
@@ -372,5 +394,58 @@ class MatchDecisionsTest {
 
         assertTrue(told.isEmpty(), "results went to $told")
         assertEquals(emptyList(), live.pending()?.options, "results nobody was shown became answerable")
+    }
+
+    /**
+     * Spec 0127 -- THE REPORTED BUG. Bob dropped while the opening hands
+     * were being chosen; Alice pressed "End the game", which sent Bob's
+     * concession; the game refused it (NOT_STARTED). The refusal went to
+     * Bob, whose page is closed, and Alice was never told. Now it is
+     * Alice's, as the button's answer, and Bob is told nothing.
+     */
+    @Test
+    fun `a refused away ending goes to the player who pressed End the game`() {
+        val decisions = MatchDecisions(announcer)
+        val live = live()
+        val now = 1_800_000_000_000L
+        kotlin.test.assertNull(live.endForAway(alice, now, { seat -> if (seat == 2) now else null }) { true })
+
+        decisions.handle(live, WorkerEvent.ConcedeRefused(seat = 2, reason = "NOT_STARTED"))
+
+        assertEquals(listOf("alice/AWAY_END_REFUSED:NOT_STARTED"), told)
+        assertTrue(live.awayEnds.isEmpty(), "the requester is forgotten once answered")
+
+        // Answered once: a later refusal for Bob's seat is Bob's own again.
+        told.clear()
+        decisions.handle(live, WorkerEvent.ConcedeRefused(seat = 2, reason = "GAME_OVER"))
+        assertEquals(listOf("bob/CONCEDE_REFUSED:GAME_OVER"), told)
+    }
+
+    /** Spec 0127 -- a player's own concession refused is still theirs, as before. */
+    @Test
+    fun `a refused concession of your own still comes to you`() {
+        val decisions = MatchDecisions(announcer)
+        val live = live()
+
+        decisions.handle(live, WorkerEvent.ConcedeRefused(seat = 1, reason = "NOT_STARTED"))
+
+        assertEquals(listOf("alice/CONCEDE_REFUSED:NOT_STARTED"), told)
+    }
+
+    /**
+     * Spec 0127 -- Bob comes back and concedes himself after Alice's ending
+     * was sent: that concession is Bob's, and so is its refusal.
+     */
+    @Test
+    fun `the away player's own concession takes the refusal back`() {
+        val decisions = MatchDecisions(announcer)
+        val live = live()
+        val now = 1_800_000_000_000L
+        live.endForAway(alice, now, { seat -> if (seat == 2) now else null }) { true }
+        kotlin.test.assertNull(live.concede(bob) { true })
+
+        decisions.handle(live, WorkerEvent.ConcedeRefused(seat = 2, reason = "GAME_OVER"))
+
+        assertEquals(listOf("bob/CONCEDE_REFUSED:GAME_OVER"), told)
     }
 }

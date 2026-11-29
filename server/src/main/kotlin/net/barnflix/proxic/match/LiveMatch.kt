@@ -151,6 +151,16 @@ class LiveMatch(
     val spectators: MutableSet<UUID> = java.util.concurrent.ConcurrentHashMap.newKeySet()
 
     /**
+     * Spec 0127 -- a concession sent for an away seat by "End the game"
+     * ([endForAway]): the conceding seat, and the player who pressed the
+     * button. The worker's refusal of that concession goes to them, never
+     * to the away player (MatchDecisions). Taken off when the refusal comes,
+     * or when the seat concedes for itself ([concede]); the match's end
+     * drops the rest with this object.
+     */
+    val awayEnds: java.util.concurrent.ConcurrentHashMap<Int, UUID> = java.util.concurrent.ConcurrentHashMap()
+
+    /**
      * The latest board this user's seat was sent, carrying (spec 0064) the
      * seat's WHOLE play log so far instead of only that round's lines: what
      * a connection that just arrived needs. The lines are all from rounds up
@@ -340,6 +350,8 @@ fun LiveMatch.concede(
     send: (Int) -> Boolean = worker::concede,
 ): String? {
     val seat = seatOf(userId) ?: return "NOT_A_PLAYER"
+    // Spec 0127 -- their own concession now: its refusal is theirs.
+    awayEnds.remove(seat)
     return if (send(seat)) null else "UNREACHABLE"
 }
 
@@ -379,7 +391,13 @@ fun LiveMatch.endForAway(
     val other = match.participants.firstOrNull { it.userId != userId } ?: return "NOT_A_PLAYER"
     val opens = awayAt(other.seatNumber) ?: return "NOT_AWAY"
     if (opens > now) return "NOT_AWAY"
-    return if (send(other.seatNumber)) null else "UNREACHABLE"
+    // Spec 0127 -- remembered BEFORE the send, so a refusal that comes
+    // back at once still finds who asked (the worker may refuse it:
+    // the opening hands are still being chosen, or the game is over).
+    awayEnds[other.seatNumber] = userId
+    if (send(other.seatNumber)) return null
+    awayEnds.remove(other.seatNumber, userId)
+    return "UNREACHABLE"
 }
 
 /** Spec 0064 — how many play log lines are kept per seat for a match. */

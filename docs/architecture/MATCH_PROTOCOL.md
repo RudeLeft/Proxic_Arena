@@ -222,7 +222,11 @@ SERVER_STOPPING         spec 0056: the server is stopping under this game (an
                         with no result. No other fields: the page has the words
 AWAY_END_ACCEPTED       spec 0054: the other player's concession went to Forge
 AWAY_END_REFUSED        reason: NOT_AWAY (back, or not gone long enough),
-                        NOT_A_PLAYER, UNREACHABLE
+                        NOT_A_PLAYER, UNREACHABLE; spec 0127: also sent
+                        later, after AWAY_END_ACCEPTED, when the game refused
+                        that concession (the worker's NOT_STARTED, GAME_OVER,
+                        NO_SEAT), to the player who pressed the button, never
+                        to the away player (LiveMatch.awayEnds)
 ```
 
 A `DECISION_REQUEST` reaches only the player Forge is waiting on.

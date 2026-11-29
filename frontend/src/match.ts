@@ -1818,8 +1818,44 @@ export function awayEndText(
     case "UNREACHABLE":
       return "The game did not receive that. It may have stopped.";
     default:
-      return "The game could not be ended that way.";
+      // Spec 0127 -- the game's own refusal is told in the report window.
+      return awayEndReport(awayEnd, name) ? null : "The game could not be ended that way.";
   }
+}
+
+/** Spec 0127 -- the reasons the GAME gives for refusing "End the game" (after it was sent). */
+const AWAY_END_GAME_REFUSALS = new Set(["NOT_STARTED", "GAME_OVER", "NO_SEAT", "NO_GAME"]);
+
+/** Spec 0127 -- where to leave a game that cannot be ended for the away player. */
+const LEAVE_FROM_MENU =
+  "You can leave it from the game menu: Abandon match ends it with no winner.";
+
+/**
+ * Spec 0127 (owner 2026-11-29, Option A) -- the game refused the concession
+ * "End the game" sent for the away player: the report window for the player
+ * who pressed it (the game's own, under its shield), or null when this is not
+ * such a refusal. The away player is never told.
+ */
+export function awayEndReport(
+  awayEnd: string | null | undefined,
+  name: string,
+): SnapshotReveal | null {
+  if (!awayEnd || !AWAY_END_GAME_REFUSALS.has(awayEnd)) return null;
+  const report = {
+    key: `away-end:${awayEnd}`,
+    title: "End the game",
+    cards: [],
+    byWords: "The game",
+    source: "End the game",
+  };
+  if (awayEnd === "NOT_STARTED")
+    return {
+      ...report,
+      said: "The game couldn't be ended yet.",
+      why: `The game hasn't started yet, so it can't be ended for ${name}. ${LEAVE_FROM_MENU}`,
+    };
+  if (awayEnd === "GAME_OVER") return { ...report, said: "The game is already over." };
+  return { ...report, said: "The game couldn't be ended.", why: LEAVE_FROM_MENU };
 }
 
 /** §6.104 and friends, in words a player can act on. */

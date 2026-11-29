@@ -115,10 +115,21 @@ class MatchDecisions(
             }
 
             // §7.55 — to the player who conceded, and nobody else.
-            is WorkerEvent.ConcedeRefused ->
-                live.match.participants
-                    .firstOrNull { it.seatNumber == event.seat }
-                    ?.let { seat -> tell { announcer.concedeRefused(live.match.matchId, seat.userId, event.reason) } }
+            // Spec 0127 -- a concession "End the game" sent for an away
+            // seat goes back to the player who pressed it, as that
+            // button's answer; the away player is told nothing.
+            is WorkerEvent.ConcedeRefused -> {
+                val asker = live.awayEnds.remove(event.seat)
+                if (asker != null) {
+                    tell { announcer.deliver(live.match.matchId, asker, awayEndMessage(event.reason)) }
+                } else {
+                    live.match.participants
+                        .firstOrNull { it.seatNumber == event.seat }
+                        ?.let { seat ->
+                            tell { announcer.concedeRefused(live.match.matchId, seat.userId, event.reason) }
+                        }
+                }
+            }
 
             is WorkerEvent.Refused -> {
                 live.release(event.decisionId)
