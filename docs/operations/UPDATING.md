@@ -56,8 +56,9 @@ push to main
 **How the run is laid out** (owner's "Faster CI Plan", 2026-11-05;
 nothing tests less): the server tests on three machines, the Mechanics
 Lab on three (longest scenarios first) plus one for its two timing
-benchmarks, and the browser tests on seven: everything that is not a
-game spec on one, the game specs (`match*.spec.ts`) dealt over six by
+benchmarks, and the browser tests on nine: everything that is not a
+game spec on one, the game specs (`match*.spec.ts`) dealt over eight
+(six until 2026-11-29, when the deal had grown to ~18 min a machine) by
 their measured time (`ci/browser-shard.mjs`, times in
 `ci/browser-durations.json`). A green run takes about 18-20 minutes
 (the runs on main of 2026-11-17 and 2026-11-18).

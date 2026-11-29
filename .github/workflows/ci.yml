@@ -21,13 +21,14 @@
 #
 # The long tiers run on several machines at once (owner, 2026-10-21:
 # "the checks take longer and longer"): server tests in three parts,
-# the Mechanics Lab in three, the browser suite on seven. The repository
+# the Mechanics Lab in three, the browser suite on nine. The repository
 # is public, so the extra machines cost nothing, and every part is
 # defined as "the rest" or dealt from the folder itself -- a new test
 # can never fall between them.
 #
 # 2026-11-05, owner's "Faster CI Plan" (nothing tests less): the game
-# specs are dealt over six machines by measured time, the rest on one;
+# specs are dealt over six machines by measured time (eight since
+# 2026-11-29), the rest on one;
 # the Lab starts its longest scenarios first, over three machines, with
 # its two timing benchmarks on their own; a push to main no longer
 # cancels the run in progress; and a push that changes only
@@ -561,19 +562,25 @@ jobs:
     runs-on: ubuntu-26.04
     needs: [changes, build]
     if: needs.changes.outputs.code == 'true'
-    # About twice the slowest machine's normal run (~10 min after the
-    # 2026-11-05 split): a failure ends sooner than the old 45.
+    # 2026-11-29: each game machine is dealt ~14 min of games
+    # (`node ci/browser-shard.mjs --check 8`) plus ~2 min of setup, so a
+    # normal run is ~16 min and 25 leaves room for a test's one CI retry
+    # (AGENTS TEST-013 item 4) while a hung machine still ends sooner than
+    # the old 45. Over six machines the deal had grown to ~18 min each and
+    # machine 4 hit the limit (run 46214730647); when the deal nears 18 min
+    # again, add machines or refresh ci/browser-durations.json, do not
+    # raise this.
     timeout-minutes: 25
-    # Seven machines, each with its own server and database, so the
+    # Nine machines, each with its own server and database, so the
     # test accounts on one cannot trip over another's. "other" is every
     # spec that is not a game spec; the game specs (match*.spec.ts) are
-    # dealt over six by measured time (ci/browser-shard.mjs). Playwright's
+    # dealt over eight by measured time (ci/browser-shard.mjs). Playwright's
     # own --shard split by count in file order, so one machine got every
     # real game and decided every run (~24 of ~27 min, 2026-11-05).
     strategy:
       fail-fast: false
       matrix:
-        part: [other, match 1/6, match 2/6, match 3/6, match 4/6, match 5/6, match 6/6]
+        part: [other, match 1/8, match 2/8, match 3/8, match 4/8, match 5/8, match 6/8, match 7/8, match 8/8]
     steps:
       - uses: actions/checkout@v5.1.0
       - uses: actions/setup-node@v5.0.0
@@ -931,7 +938,7 @@ jobs:
       # Every game spec dealt to exactly one machine, or this fails.
       - name: The deal covers every game spec
         if: matrix.part == 'other'
-        run: node ci/browser-shard.mjs --check 6
+        run: node ci/browser-shard.mjs --check 8
 
       - name: Run the browser suite
         working-directory: frontend
@@ -950,8 +957,8 @@ jobs:
           if [ "$PART" = other ]; then
             npx playwright test --project=other
           else
-            k=${PART#match }; k=${k%/6}
-            mapfile -t files < <(node ../ci/browser-shard.mjs "$k" 6)
+            k=${PART#match }; k=${k%/8}
+            mapfile -t files < <(node ../ci/browser-shard.mjs "$k" 8)
             printf 'game specs here:\n'; printf '  %s\n' "${files[@]}"
             npx playwright test --project=match "${files[@]}"
           fi
