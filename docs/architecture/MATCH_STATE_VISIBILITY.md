@@ -170,7 +170,11 @@ When Forge reveals cards to a player ("look at the top card",
 face up, never a grey notice since spec 0075; spec 0097, item 9: a reveal
 with no tray, before a game has begun, is only logged), in Forge's
 wording ("Looking at your library: ...", "Looking at RudeLeft's hand:
-Plains"; `MatchController.java`, `tellRevealed`). Delver of Secrets' look reaches its controller before the
+Plains"; `MatchController.java`, `tellRevealed`; *as of 2026-11-28, a
+documentation check:* since spec 0113 the title is in our own words,
+built from Forge's message, `PlainWords.revealTitle`: "<card> revealed
+cards from your library", and "Looking at ..." only when Forge
+sent none). Delver of Secrets' look reaches its controller before the
 "Reveal?" question (P6-J). How a reveal is drawn is Phase 7's.
 
 **Who did it (PHASE_09 Amendment 12).** When a spell or ability

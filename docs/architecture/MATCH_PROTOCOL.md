@@ -58,6 +58,8 @@ back in the match (§6.114).
 /ws/matches/watch/{roomId}?deltas=1
                                  spec 0122: a page load of /watch/<room>: the
                                  game that room is playing, as a spectator
+                                 (deltas only while PROXIC_SPECTATOR_DELTAS
+                                 is on, default off)
 ```
 
 **The early addresses (spec 0122, P11-E12).** On a reload or a new tab of
@@ -211,7 +213,8 @@ MATCH_ASKING            seat: the seat being asked now, or null -- nobody is,
 DECISION_OPTIONS        decisionId, query, total, options   (search results; each
                         with cost? and types?, Phase 9 W-12, and use?)
 DECISION_SEARCH_REFUSED decisionId, reason
-CONCEDE_ACCEPTED        the concession went to Forge; the end follows (PHASE_07 §7.55)
+CONCEDE_ACCEPTED        the concession went to Forge; the end follows, or a later
+                        CONCEDE_REFUSED with the worker's reason (PHASE_07 §7.55)
 CONCEDE_REFUSED         reason: NOT_A_PLAYER, UNREACHABLE (the server's); NOT_STARTED,
                         GAME_OVER, NO_SEAT, NO_GAME (the worker's, `GameHost.concede`)
 SERVER_STOPPING         spec 0056: the server is stopping under this game (an
@@ -320,6 +323,7 @@ only the entries that connection's page lacks, and `kept` says how many of
 its own to keep; the page rebuilds the whole board before reading it
 (`protocol/README.md`, `kept`; `BoardHistory.kt`, `history.ts`). Since
 P11-D4 a page that asks (`?deltas=1`) is sent each board as a `MATCH_DELTA`
+(a spectator's only while `PROXIC_SPECTATOR_DELTAS` is on, default off)
 from the board that connection was last sent (`BoardStream.kt`,
 `BoardDelta.kt`; the page `delta.ts`): whole on a connection's first board,
 a new game, every new turn (the checkpoint), a resync, and whenever the
@@ -468,8 +472,8 @@ PAUSED             spec 0120: the game is paused (a player's connection is
 A search on a question that is not searchable is refused with
 `DECISION_SEARCH_REFUSED`, reason `NOT_SEARCHABLE`.
 
-and an `actionId` that was not offered is refused before Forge sees it
-(P6-Q). Two tabs answering at once: exactly one is accepted (P6-R).
+An `actionId` that was not offered is refused `STALE_DECISION` before
+Forge sees it (P6-Q). Two tabs answering at once: exactly one is accepted (P6-R).
 Clients branch on `reason`, never on text.
 
 ## Nested interaction
@@ -512,7 +516,8 @@ dropped connection.
 board it holds (`resume=<gameEpoch>.<stateRevision>`, its delta base; a
 fresh page or a refresh never does). The server keeps each seat's last 40
 boards and the steps between them as sent (`SeatReplay.kt`, the public
-view's for spectators) and answers from the seat's OWN list: the messages
+view's for spectators, used only while `PROXIC_SPECTATOR_CATCHUP` is on,
+default off) and answers from the seat's OWN list: the messages
 after that board, announced by `MATCH_CATCHUP` (the first board whole, then
 deltas through the new connection's stream); nothing at all when the page
 holds the newest; today's whole board otherwise. A connection that stays

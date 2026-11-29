@@ -48,7 +48,7 @@ legality, the rest ────────────── legalityByForge
     ▼
 artwork ───────────────────────── ArtStore.store
     │  one member at a time into staging, decoded, hashed
-    │  stored content-addressed; display derivative generated
+    │  stored content-addressed; table and close-up copies made
     │  pictures.json: each named picture must be in one of the
     │  owner's decks (PICTURE_NOT_HELD otherwise), spec 0022
     ▼
@@ -132,7 +132,7 @@ refused as before.
 
 Magic bytes (PNG, or JPEG since spec 0051), then the size from the
 header, then a real decode -- except a picture whose hash is already
-stored, which is kept without decoding it again (its bytes were decoded
+stored with its copies, which is kept without decoding it again (its bytes were decoded
 when first stored). The extension is never trusted — a picture
 that is really a payload must not reach disk under a name the browser
 might serve.

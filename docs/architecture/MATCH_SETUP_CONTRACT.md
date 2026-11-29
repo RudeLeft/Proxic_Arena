@@ -236,7 +236,8 @@ NOT_READY                mark yourself ready
 NOT_CONNECTED            reload the lobby
 ACCESS_REVOKED           the deck is no longer yours to use
 INVALID_FOR_PRESET       Open Format: which rule, in the detail
-FORGE_RESOLUTION_ERROR   Forge could not build it
+FORGE_RESOLUTION_ERROR   Forge could not build it, or the deck could not be
+                         checked right now (no answer, even asked again: spec 0126)
 ```
 
 §5.99: these are application-level messages. No stack traces, no

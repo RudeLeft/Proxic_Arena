@@ -5,8 +5,8 @@
 # declared here: adding a test that quietly assumes its way out of
 # running breaks the build until somebody writes down why.
 #
-# Everything here skips for one reason: it needs the real Proxic
-# Deck Builder export, which is gitignored because it carries
+# Most entries here skip for one reason (the others say why beside
+# them): they need the real Proxic Deck Builder export, which is gitignored because it carries
 # Wizards of the Coast artwork. The generated CI fixture
 # (protocol/fixtures/ci-deck) is a legal stand-in for "a valid
 # package", but it cannot stand in for "a real export" -- these

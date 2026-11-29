@@ -3,8 +3,8 @@
 Prints ``code=true`` or ``code=false`` (for $GITHUB_OUTPUT). Owner's
 "Faster CI Plan", 2026-11-05: a push that changes only documentation runs
 the checks alone -- docs are not in the image, so there is nothing new to
-test, and the checks job still runs the ledger and question-record checks
-that read docs/testing/.
+test, and the checks job still runs the ledger check that reads
+docs/testing/.
 
 Compared with the last commit that passed EVERYTHING -- the revision label
 on :latest, which only a fully green run on main promotes -- not with the

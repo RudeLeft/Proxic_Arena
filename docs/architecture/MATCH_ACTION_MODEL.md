@@ -15,12 +15,23 @@ infers legality. An id that was not offered is refused before Forge sees
 it (P6-Q). Forge offers some things that will fail -- a spell nobody can
 pay for -- and undoes them when they do; the client must not "fix" that
 by hiding options on its own judgement (§6.142; see the Phase 7 notes).
+*As of 2026-11-28 (a documentation check):* one option is the worker's
+own, not Forge's: "Change split" for a blocked trampler (spec 0107,
+`CombatChoices.SPLIT`; nothing goes to Forge). And what Forge says cannot
+be used now (restrictions, timing, nothing to target: spec 0108) is left
+out before it is offered; a spell nobody can pay for is still offered.
 
 ## Selection is not action
 
 Selecting or focusing an object and performing a game action are
 different things (§6.53). Clicking a card shows what it can do; it does
 not do it.
+*As of 2026-11-28 (a documentation check):* since Phase 7 §7.27 and
+its Amendment 12, a click on a card with exactly one option IS that
+choice, unless the option throws the card away (spec 0061) or some of its
+abilities cannot be used now; a click on an attacker or blocker takes it
+back (spec 0042). A card with nothing to do is only selected
+(`frontend/src/battlefield/interaction.ts`, `clickOn`).
 
 **Prohibited as a general rule:**
 
@@ -31,7 +42,9 @@ Creature click = Attack
 Attacking is a **combat-context** decision Forge asks for in the declare
 attackers step ("Choose a creature to attack with, or pass to stop
 attacking"), offering exactly the creatures that may attack, one at a
-time; blocking is the same (P6-V). A creature on the battlefield outside
+time (*as of 2026-11-28, a documentation check:* plus "All attack" when
+two or more can, Phase 7 Amendment 13, and a take-back for each one
+already declared; `CombatChoices.java`); blocking is the same (P6-V). A creature on the battlefield outside
 that context offers only what Forge says it can do there -- often nothing.
 Agent of Kotis on the battlefield offers nothing; in the graveyard it
 offers Renew (P6-AA).
@@ -45,7 +58,8 @@ action:3:card:57     one thing it can DO: Forge's own id for the ability
 
 The number is the ability's id in Forge (`SpellAbility.getId()`), so an
 action keeps its id from one question to the next and two never share
-one (a position in the offer did both by chance, CI 2026-10-21). One
+one (a position in the offer did both by chance, CI 2026-10-21; an
+ability id offered twice gets a suffix, `action:3-4:card:57`). One
 question still numbers by position: "which ability?" for one card
 (`action:<n>:card:<id>`, `MatchController.java`), where every option is
 the same card's and the list is asked once.

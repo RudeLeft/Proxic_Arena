@@ -271,7 +271,7 @@ Structural, in order, before anything is extracted
 
 | Check | Refusal |
 | --- | --- |
-| A readable file | `NOT_A_FILE` |
+| A readable file | `NOT_A_FILE` (a missing or empty upload is refused before this, by the route: `400 NO_FILE`) |
 | ≤ 150 MB | `ARCHIVE_TOO_LARGE` |
 | Really a ZIP | `NOT_A_ZIP` |
 | ≤ 600 entries (300 before spec 0051) | `TOO_MANY_ENTRIES` |

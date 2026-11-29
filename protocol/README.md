@@ -1003,7 +1003,7 @@ at ..." notice either; since spec 0097 (item 9) a reveal with no window
 Spec 0083 (17): a card revealed from an opening hand before the game
 began (Chancellor of the Annex) is the other player's `reveal`, with `by`,
 `source` (the card) and `said` ("Bob revealed Chancellor of the Annex from
-their opening hand"); it lasts through the first turn. Identical
+their opening hand."); it lasts through the first turn. Identical
 replacement effects applied without a question (two Leylines of the Void)
 are no notice ("they do the same thing here...") but `pulse`: {key
 "pulse:N", cards ["card:N", ...]}, their permanents face up on the

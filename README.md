@@ -205,7 +205,7 @@ Three rules shape all of it:
 | Server | Kotlin 1.9.24, Ktor 2.3.13 (Netty 4.1.139), Java 17 (Temurin 17.0.20) |
 | Database | PostgreSQL 16.15, Flyway 10.22.0, HikariCP 5.1.0 |
 | Frontend | React 18.3.1, React Router 7.18.4, Vite 7.3.7, TypeScript 5.5.4; board is DOM + SVG. PixiJS 8.22.0 installed as a measured contingency (`docs/architecture/BATTLEFIELD_RENDERING.md`); the Status page (administrators only since spec 0114) uses it for its renderer check |
-| Worker | Java 17, Maven, `forge-core` + `forge-game`, and `forge-ai` for two checks (can this be paid now? what does it cost now?) |
+| Worker | Java 17, Maven, `forge-core` + `forge-game`, and `forge-ai` for three checks (can this be paid now? what does it cost now? which cards could convoke or improvise it?) |
 | Tests | Vitest 5, JUnit 5, Testcontainers 1.21.3, Playwright 1.64.1 |
 | Analysis | ESLint 9, Prettier 3, ktlint 1.x (Gradle plugin 12.1.1), detekt 1.23.6 |
 
@@ -223,7 +223,8 @@ hardening. See `docs/history/phases/phase-01/PHASE_01_BASELINE_REVIEW.md`.
 Every library and base image version is pinned exactly. The one
 exception is the app's own image, which the compose files take as
 `ghcr.io/rudeleft/proxic_arena:latest`: CI promotes a build to `latest`
-only after every check passes.
+only after every required check passes (the Firefox and WebKit "Other
+engines" machines are not yet part of the gate).
 
 ## Project locations
 
@@ -526,7 +527,7 @@ forge_patches/             owner-approved Forge fixes; see its README
 scripts/                   Mechanics Lab scenarios (check-*.py), tools
 Test Deck/                 Mechanics Lab corpus (read-only input)
 spikes/                    Phase 0A measurement harnesses
-ci/                        CI helpers: browser-test sharding, skip list, docs-only check
+ci/                        CI helpers: browser-test sharding, skip list, docs-only check, flake report, CI-speed runs, measuring kit, second local stack
 ```
 
 ## Where to start reading

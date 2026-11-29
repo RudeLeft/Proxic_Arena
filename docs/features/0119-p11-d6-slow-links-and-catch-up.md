@@ -250,7 +250,7 @@ no new message, no new word, no `protocolVersion` bump.
   resync's answer) goes through the same queue, so their order with live
   messages is the queue's. A resync's board is read when it is queued
   (`Outgoing.Resend`), so every live board queued after it is the same or
-  newer. `fellBehind` closes a connection that fell behind with **4002
+  newer. *(As of 2026-11-28, a documentation check: a player's connection is opened and greeted in `match/PlayerOpen.kt` since spec 0122, 270e4431; `fellBehind` stays in `MatchSocket`.)* `fellBehind` closes a connection that fell behind with **4002
   "behind"** if that close can be written within 2 s, and ends the session
   either way (a page that stopped reading cannot take the close). Players and
   spectators alike. Every connection's close line now says how its queue went
@@ -426,7 +426,7 @@ rule).
   sentAt)`, `stepMessage`), keeps it, and queues it for the seat under the
   replay's lock (`DecisionAnnouncer.deliver`); `MatchSocket` opens a
   connection, greets it and gives it its first boards under the same lock, so
-  no live board falls between what a resume reads and what follows it.
+  no live board falls between what a resume reads and what follows it. *(As of 2026-11-28, a documentation check: a player's connection is opened and greeted in `match/PlayerOpen.kt` since spec 0122, 270e4431; `fellBehind` stays in `MatchSocket`.)*
   `MatchResume.kt` (new): `firstBoards` (MATCH_CATCHUP and the kept messages
   after the page's board, the first whole through the new connection's
   BoardStream; nothing when the page holds the newest; today's whole board

@@ -128,7 +128,7 @@ jobs:
     name: Static analysis and unit tests
     runs-on: ubuntu-26.04
     # Every push, documentation included: it runs the Mechanics Lab ledger
-    # check and the question record, which read docs/testing/.
+    # check, which reads docs/testing/, and the question record.
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v5.1.0
@@ -364,7 +364,7 @@ jobs:
       # its own worker process and none depends on timing. Each prints its
       # whole output when it finishes, so the log stays readable. Each has
       # five minutes -- you-choose, cost-kinds, who-did-it, card-actions and shapes
-      # fifteen (combat-choices too since spec 0107's seven trample games: about
+      # fifteen (always-choose, stops and stack-rests too; combat-choices since spec 0107's seven trample games: about
       # 2 minutes locally, 2026-11-19): they hold many games each; cost-kinds took about 9.5 minutes in CI
       # (2026-11-05) and once ran past ten with every game passing; shapes' twelve
       # games took 187-282 s on green runs (2026-11-18) and twice ran out of its
@@ -597,7 +597,7 @@ jobs:
       - name: Start the candidate stack
         run: |
           docker pull "$IMAGE:$CANDIDATE_TAG"
-          # Ephemeral secrets: this database exists for ten minutes
+          # Ephemeral secrets: this database exists for one run
           # and is thrown away. The real ones live on the host and
           # are never in this repository.
           {

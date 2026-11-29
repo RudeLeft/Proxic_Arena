@@ -239,7 +239,8 @@ named, as P11-R5 and Rules above say. Not measured here.
   With its CI neighbour at 4x CPU (`ci/ci-speed.mjs`): match-stolen-picture,
   then this, both passed (30.4 s). Its whole CI machine (match 2/6, 13 files, 14
   tests) at 4x CPU (`ci-speed.mjs --whole`): 14 passed in 17.0 min, this spec
-  30.8 s. `ci/browser-durations.json`: 45 s.
+  30.8 s. `ci/browser-durations.json`: 45 s
+  *(30 s since 3ead2942's refresh: a documentation check, 2026-11-28)*.
 - F-0121-I, the look (TEST-011): the same spec with
   `PROXIC_WEBP_DECK=<Basic_Mono_Green_60_Card_Deck.zip>` (real scans), 1920x1080,
   after the one-time pass: the hand, the Elves on the stack, the Forest's

@@ -327,7 +327,7 @@ lines follow (`creature-2`, ...):
   shrinking").** A side with more kinds of line than its band holds no
   longer steps down for that alone. At each size, before the next size
   step: first the other permanents **share the land line** -- lands from
-  its left end as always, the others from its right end (the oldest at
+  their anchor (§7d since spec 0093; its left end before), the others from its right end (the oldest at
   the very end, each newer one further in, so none moves when one
   arrives), `SHARE_GAP` = half a reference pitch between the two; then,
   if that line would leave a card showing less than `SHOW_MIN`

@@ -1,7 +1,8 @@
 # Changelog
 
 What changed for players and for whoever runs the server, in plain
-words, newest first. Each release on GitHub carries the same notes.
+words, newest first. Each release on GitHub carries the same notes
+(1.43.0 was not published on its own: its notes are in 1.44.0's).
 
 ## 1.76.0 — 2026-11-25
 
@@ -1038,7 +1039,7 @@ One look for every notice, on every page and in a game.
 - The game's own messages (a coin flip, a card revealed, a choice the opponent made) are small cards top right of the table instead of over your creatures. Clicks go straight through them.
 - "Reconnecting to the game" is the same kind of card, and goes by itself once the connection is back.
 
-## 1.28.0 — 2026-11-01
+## 1.28.0 — 2026-11-02
 
 Decks of up to 100 cards, sent as light pictures, and each card's own art
 on the table.
