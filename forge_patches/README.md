@@ -72,8 +72,10 @@ state; the patch applies cleanly and `check-leyline.py` passes with it
 prompt: "Drop it for now but add it to phase 12 we need to fix it
 later"). Why: Forge 2.0.16 reorganised `ReplacementHandler.getReplacementList`,
 so the patch no longer applies (the linear-looking `.get(c)` call is still
-there). The file is removed; the record below is kept. Redoing it is on
-the Phase 12 list (ROADMAP).
+there). The file is removed; the record below is kept. Redoing it was put on
+the Phase 12 list, then taken off by the owner the same day ("Take it
+off"): Forge 2.0.16's own lookup is hashed and Krenko's 2,048 Goblins
+take 38.9 s with no patch, inside the unchanged 100 s budget.
 
 What the move found (RUN and SOURCE, spec 0129): the cost the patch took
 away is gone upstream too. Forge 2.0.16's `FCollection.get(obj)` -- the
