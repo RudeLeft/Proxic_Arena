@@ -1,7 +1,8 @@
 // Spec 0091 (owner 2026-11-13, C · the casting card steps aside) -- while
 // a card under the casting card is spent, sacrificed or tapped to pay for
 // the spell, the casting card and its cost pips (or, for the other player,
-// the face-down back and its line) slide aside just far enough to uncover
+// the face-down back, with no line under it since spec 0097 item 8) slide
+// aside just far enough to uncover
 // it, the card's own movement plays in full view, and the casting card
 // glides back to its place once it is over. It never stays aside (spec
 // 0068, Amendment 1).

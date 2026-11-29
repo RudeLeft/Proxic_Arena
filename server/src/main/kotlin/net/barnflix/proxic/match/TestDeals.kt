@@ -23,16 +23,18 @@ import java.util.concurrent.ConcurrentHashMap
 // The Mechanics Lab deals set cards (the worker's `labDeal`, accepted only
 // by a worker started with --lab-deal); browser tests had no way to, so a
 // game spec waited on the shuffle and failed when it never dealt the card
-// (match-loyalty, match-ring: ROADMAP's flakes). This lets a browser test
-// queue a deal for the NEXT match between two named accounts.
+// (match-loyalty and match-ring, ROADMAP flakes until this fixed them on
+// 2026-11-16). This lets a browser test queue a deal for the NEXT match
+// between two named accounts.
 //
 // Off unless PROXIC_TEST_DEALS=true, which only docker-compose.local.yml
 // and docker-compose.ci.yml set (scripts/check-test-switch.py fails CI if
-// the production compose files or the Dockerfile ever do). Off, none of
-// this exists: no store, no route (POST /api/matches/test-deal is a 404),
-// and the worker is started without --lab-deal, so it refuses any deal.
+// the production compose files or the Dockerfile mention it at all, or if
+// either override stops setting it). Off, none of this exists: no store,
+// no route (POST /api/matches/test-deal is a 404), and the worker is
+// started without --lab-deal, so it refuses any deal.
 //
-// Why an endpoint and not a field on the match start: §6.10 says the
+// Why an endpoint and not a field on the match start: PHASE_06 §6.10 says the
 // browser supplies ONLY the setup id when it starts a match -- not seats,
 // not decks, not Forge options. A deal field on that request would put a
 // Forge option into the production request body, switch or not. A route
