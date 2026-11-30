@@ -4,6 +4,25 @@ What changed for players and for whoever runs the server, in plain
 words, newest first. Each release on GitHub carries the same notes
 (1.43.0 was not published on its own: its notes are in 1.44.0's).
 
+## 1.78.0 — 2026-11-30
+
+The rules engine moves from Forge 2.0.15 to 2.0.16: its rules fixes and about 485 new cards. Games look and play as before.
+
+**For whoever runs the server**
+- Nothing to set and no database change. Update as usual (Check for Updates, then Update Stack). The first build fetches the new rules engine itself, so it takes a little longer than usual.
+- The Deck Builder picks up the new card list from your server by itself; nothing to update there.
+
+**New cards and rules fixes**
+- About 485 new cards from five new sets can be played.
+- Forge's own rules fixes come with it: cards entering at the same time, mana refunds, an endless loop of triggers now ends the game in a draw, and corrections to about 40 card scripts.
+- Costume Shop joins the cards where the printing you choose matters.
+
+**Unfinity sticker cards**
+- Cards that put stickers on things (for example "_____ Goblin") aren't playable yet. A deck with one is refused in plain words: "_____ Goblin uses stickers, which aren't playable yet. Take it out to play this deck." Making them playable is planned for later.
+
+**Checked before release**
+- Every one of the test games was played again on the new engine and watched from both seats: no card jumps.
+
 ## 1.77.0 — 2026-11-29
 
 Phase 11 is complete: games send far less, catch up after a hiccup, and pause when a player's connection drops. Pictures are lighter, the game connects sooner, and a handful of small fixes on the table.

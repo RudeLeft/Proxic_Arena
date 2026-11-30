@@ -6,7 +6,7 @@ exported by Proxic Deck Builder, and play a real game of Magic
 adjudicated by Forge — not by a hand-written approximation of the
 rules.
 
-**Version 1.77.0 (2026-11-29).** The main build was completed in 1.1.0,
+**Version 1.78.0 (2026-11-30).** The main build was completed in 1.1.0,
 with every question Forge can ask answered (Phase 8); 1.2.0 added the
 redesigned lobby with avatars, a friendlier chat and card close-ups in
 the Deck Depot; 1.3.0 added online/away badges, the Hall of Champions,
@@ -96,7 +96,8 @@ it pays and adds a play log and a floating window to the game chat;
 1.74.0 always lets you make your own choices, rests every spell nobody can answer on the stack with a countdown ring, paces the table a little slower, fans your playable graveyard cards beside the pile, and splits a trampler's damage for you;
 1.75.0 keeps a flyer and its equipment together, holds your cast at its spot on the stack, shows soulbond pairs, says who is choosing in Barter in Blood, and puts every screen, page and email in plain English;
 1.76.0 starts Phase 11 (efficiency): a compressed game connection, quicker sign-in, pages that load about twice as fast on slow connections, less redrawing per click, and one target button for a spell on the stack;
-1.77.0 completes Phase 11: each player is sent only what changed, catch-up after a stall, the game pauses while a player's connection is down, lighter WebP pictures, the game's connection starting early, and a handful of table fixes.
+1.77.0 completes Phase 11: each player is sent only what changed, catch-up after a stall, the game pauses while a player's connection is down, lighter WebP pictures, the game's connection starting early, and a handful of table fixes;
+1.78.0 moves the rules engine to Forge 2.0.16: its rules fixes and about 485 new cards; decks with Unfinity's sticker cards are refused for now.
 Two players
 play a real game of Magic, run by Forge, on a graphical battlefield in
 the style of MTG Arena — cards clicked to play, target, attack and
