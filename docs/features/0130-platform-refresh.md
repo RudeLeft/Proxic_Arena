@@ -114,6 +114,12 @@ TypeScript 5.9's DOM types give an element's `textContent` as `string` (no longe
 | `cloudflare/cloudflared` (profile `edge`, not used live) | 2026.10.0 | 2026.11.2, by digest |
 | `maven:3.9.16-eclipse-temurin-17` | unchanged: its digest is still the newest | |
 
+**Proof (RUN 2026-12-01, on 4b66925d + b959b241):**
+
+- Local gates all PASS: worker tests forward and reversed (Forge 2.0.16 card data), server ktlint + detekt + tests (919 tests, 0 failures; the 66 skipped are the ones that need Forge's card data or a built worker, as before; the database tests ran on `postgres:16.16-alpine`), `npm ci`, tsc, eslint, prettier, vitest, vite build, doc refs, check-deltas, as-sent traces, test switch.
+- The image built on the second local stack (port 8081): Java 17.0.21.1 in the runtime image, with logback 1.6.8, Netty 4.1.141, the 42.7.15 driver and Kotlin 1.9.25 in `/app/lib`; PostgreSQL 16.16 healthy.
+- `e2e/match.spec.ts` against it: "two players reach a real Forge game and one of them is asked to act" passed (both seats: 3 deltas, 2 whole boards, 0 resyncs, 0 mismatches); its second test is `test.fixme`, as on main. A frame from the run's trace shows the opening hand: seven card pictures, "Keep these seven" and "Mulligan", both players at 20 life with 58 cards in library.
+
 **Held, and why:**
 
 - Gradle 8.10.2 → 8.14.x, ktlint-gradle 12.1.1 → 12.3.0, detekt 1.23.6 → 1.23.8: step 3 moves them together with Kotlin 2.0 (detekt 1.23.7+ is built on Kotlin 2.0, and ktlint-gradle 12.2+ brings a newer ktlint with new rules).
