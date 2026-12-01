@@ -1,6 +1,6 @@
 # 0130 — Platform refresh: every library, tool and base image brought current
 
-**Status:** **Approved by the owner 2026-12-01 (by prompt)**; step 1 built 2026-12-01 (As built, at the end). Steps 2-10 to follow, one at a time.
+**Status:** **Approved by the owner 2026-12-01 (by prompt)**; steps 1 and 2 built 2026-12-01 (As built, at the end). Steps 3-10 to follow, one at a time.
 
 **Owner decisions** (2026-12-01, by prompt), verbatim as given:
 
@@ -129,3 +129,39 @@ TypeScript 5.9's DOM types give an element's `textContent` as `string` (no longe
 - The local PC's Node is 24.21.0; installing a newer one is a system install, which the owner's download rule excludes. CI and the image use 24.23.0.
 
 **Step 1 follow-up, 2026-12-01: Playwright held at 1.64.1.** CI run 46751831166 (6c7e9dc2), "Other engines (firefox)": four tests crashed the page in Firefox at `frontend/e2e/helpers.ts` `shareOpenDeckWith`'s `evaluateAll` (via `match-helpers.ts` `sharedDeck`), and the loading measure the same way; "Page crashed" on both attempts; WebKit and Chromium passed. Playwright 1.65.0-1.65.2 all ship Firefox 159 (rev 1572), whose main-world script handling changed from 1.64.1's Firefox 157 (rev 1555). Proof, on Linux in CI with no other change: branch `ff-bisect-1641` with only `@playwright/test` at 1.64.1, run 46759345755: the Firefox job passed. Not reproducible on Windows. A player's own Firefox never runs Playwright's injected script, so this is the test tool, not the game. `@playwright/test` stays 1.64.1 until a Playwright release with a fixed Firefox; re-check at step 8.
+
+### Step 2 — Java 25 (2026-12-01)
+
+Temurin 25.0.5.1+2 (2026-11-17) is the newest Java 25, checked against Adoptium's API and Docker Hub on 2026-12-01 (RUN).
+
+| | Old | New |
+| --- | --- | --- |
+| Runtime image | `eclipse-temurin:17.0.21.1_2-jre-alpine` | `eclipse-temurin:25.0.5.1_2-jre-alpine`, by digest |
+| Server build image | `eclipse-temurin:17.0.21.1_2-jdk-alpine` | `eclipse-temurin:25.0.5.1_2-jdk-alpine`, by digest, with the 17 JDK image's `/opt/java/openjdk` copied in for Gradle to run on (below) |
+| Worker build image | `maven:3.9.16-eclipse-temurin-17` | `maven:3.9.16-eclipse-temurin-25`, by digest (it carries Temurin 25.0.4.1; below) |
+| Server toolchain (`jvmToolchain`) | 17 | 25 |
+| Server bytecode | 17 (from the toolchain) | 17, now stated: Kotlin `jvmTarget` and Java `release` |
+| Worker bytecode (`maven.compiler.release`) | 17 | 17, unchanged (Forge 2.0.16 is release 17; nothing needed more) |
+| CI `setup-java` | 17 (×4) | 25 + 17 for the two Gradle jobs (17 last, so it stays `JAVA_HOME`); 25 for the two Lab jobs |
+
+**What Java 25 needed, and why the bytecode stays 17's:**
+
+- **Kotlin 1.9.25 cannot emit Java 25 bytecode** (its newest target is 21; Kotlin 2.0's is 22), so a bare `jvmToolchain(25)` fails: "Inconsistent JVM-target compatibility detected for tasks 'compileJava' (25) and 'compileKotlin' (21)" (RUN). It does compile against Java 25's library and its tests run on 25, so `server/build.gradle.kts` keeps the toolchain at 25 and states the bytecode, 17, for both compilers. Moving step 3 (Kotlin 2.0) first would not change this: no Kotlin the owner chose (2.0.x) targets 25.
+- **detekt 1.23.6** took its target from the toolchain and refused it ("Invalid value (25) passed to --jvm-target"); its tasks now say 17, the bytecode it analyses.
+- **Gradle 8.10.2 cannot run on Java 25**: its build-script compiler (Kotlin 1.9) fails parsing the version, `IllegalArgumentException: 25.0.5.1` in `JavaVersion.parse` (RUN). Gradle 9.1 is the first to run on 25 (step 5). Until then Gradle runs on a Java 17 and finds the 25 toolchain through `JAVA_HOME_25_X64` (`gradle.properties` `org.gradle.java.installations.fromEnv`; auto-download off): setup-java sets that variable in CI, the Dockerfile's server stage sets it, a developer sets it by hand (README Prerequisites).
+- `server/gradle.lockfile`: `--write-locks` changed nothing (the toolchain is not a dependency).
+- The maven image: the newest `3.9.16-eclipse-temurin-25` (2026-09-26) carries Temurin 25.0.4.1, one patch behind; the images with 25.0.5.1 are Maven 3.10.x (3.10.0 on 2026-11-20, 3.10.2 on 2026-12-01), a minor Maven move outside this step. It only compiles release-17 bytecode; the worker runs on the runtime image's 25.0.5.1.
+
+**Warnings on Java 25 (recorded; none stops anything, no `--add-opens` is needed):**
+
+- Server (`docker logs`, once at start): Netty 4.1.141's `PlatformDependent0` calls `sun.misc.Unsafe::allocateMemory` ("terminally deprecated ... will be removed in a future release"), and Netty's `NativeLibraryUtil` calls `System::loadLibrary` ("restricted method ... Use --enable-native-access=ALL-UNNAMED"). Netty 4.2 is step 4.
+- Worker (its stderr, which the server discards; seen in a Lab trace's stderr log): Guava's `AbstractFuture$UnsafeAtomicHelper` (inside Forge) calls `sun.misc.Unsafe::objectFieldOffset`, same wording. Not printed on Java 17.
+- Gradle's own client, when started on 25: `System::load` by `net.rubygrapefruit.platform` (native access). Gradle runs on 17 anyway.
+
+**Proof (RUN 2026-12-01, on 9b154556 + this change):**
+
+- Local gates all PASS, with Java 25 really compiling and testing: Maven on `JAVA_HOME` = Temurin 25.0.5.1 (every one of the worker's 42 surefire reports says `java.version` 25.0.5.1); Gradle's daemon on Temurin 17.0.20.1, its Kotlin compile's `jdkHome` the 25 JDK and its "Gradle Test Executor" started with the 25 JDK's `java.exe` (`--debug`). Server: 919 tests, 0 failures, 66 skipped (the same 66 as step 1); compiled classes are major version 61 (Java 17).
+- The image on the second local stack (port 8081): `java -version` in the container says Temurin 25.0.5.1+2; the worker jar's manifest says `Build-Jdk-Spec: 25`, `Java-Version: 17`. The worker JVM the server starts is the image's own java (`ForgeWorker.kt` `javaExecutable`), and the image has no other.
+- `e2e/match.spec.ts` against it: "two players reach a real Forge game and one of them is asked to act" passed (both seats: 3 deltas, 2 whole boards, 0 resyncs, 0 mismatches); its second test is `test.fixme`, as on main. A frame from the run's trace: turn 1, both players at 20 life with 58 cards in library, seven card pictures in hand.
+- The Mechanics Lab with that image's worker jar and resources, on Temurin 25.0.5.1: all 79 scenarios CI plays (the 48 required among them, `check-leyline` too) exit 0, none needed its second game; then over their 447 traces, snapshot-first, hidden hands, hidden log, kinds, hidden mulligans, hidden information, hidden tops and wording all OK; `check-start-budget` OK. `scripts/play-a-game.py` played a whole game (10 turns, 1,842 decisions, `LifeReachedZero`). Its two "play log skipped GameEventCardChangeZone: NullPointerException" lines are printed on Java 17 too, with the same jar.
+- `check-token-speed`: 2,048 Goblin tokens in **33.8 s** on Java 25; the same jar on Java 17 on the same PC the same afternoon, 37.4 s (38.9 s when Forge 2.0.16 went in). (By mistake the Lab's first pass ran on the PC's Java 17; its 79 scenarios also all passed, so the 25-built jar runs on 17 as well.)
