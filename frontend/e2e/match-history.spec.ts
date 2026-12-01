@@ -212,7 +212,7 @@ test("history sent once: reload, a cut connection, a spectator and a second tab 
     // sweep, habit 1): a slow runner can play no trimmed board in 20 s.
     const trimmedOn = (o: { whole: { trimmed: Record<string, number> } } | undefined) =>
       Object.values(o?.whole.trimmed ?? {}).reduce((a, b) => a + b, 0);
-    for (let end = Date.now() + 120_000; Date.now() < end; ) {
+    for (let end = Date.now() + 120_000; Date.now() < end;) {
       await playOn(3_000);
       if (trimmedOn(viewerSockets.opened[0]) > 0 && Date.now() > end - 100_000) break;
     }
@@ -244,7 +244,7 @@ test("history sent once: reload, a cut connection, a spectator and a second tab 
     sameAcrossConnections("spectator, reloaded", viewerSockets, 1);
 
     // The game goes on over the new connections, trimmed again...
-    for (let end = Date.now() + 120_000; Date.now() < end; ) {
+    for (let end = Date.now() + 120_000; Date.now() < end;) {
       await playOn(3_000);
       if (trimmedOn(hostSockets.opened[1]) > 0 && Date.now() > end - 95_000) break;
     }

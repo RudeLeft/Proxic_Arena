@@ -284,8 +284,7 @@ export async function traced(
   const got = await Promise.all(probes.map((p) => records(p.page)));
   await browser.stopTracing();
   const trace = JSON.parse(readFileSync(file, "utf8")) as
-    | { traceEvents: TraceEvent[] }
-    | TraceEvent[];
+    { traceEvents: TraceEvent[] } | TraceEvent[];
   rmSync(file, { force: true });
   const events = Array.isArray(trace) ? trace : trace.traceEvents;
   const traceSynced: boolean[] = [];

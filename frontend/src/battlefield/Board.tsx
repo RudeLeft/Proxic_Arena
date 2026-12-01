@@ -1413,8 +1413,7 @@ interface Ghost extends Drawn {
    * swapped for a different picture; drawn above the stack still there.
    */
   stack?:
-    | { low: string; high: string; kind: string; does: string | null; whose: string }
-    | undefined;
+    { low: string; high: string; kind: string; does: string | null; whose: string } | undefined;
   zIndex?: number;
   /**
    * Spec 0091 Amendment 1 -- not drawn at all for this long: a stack card

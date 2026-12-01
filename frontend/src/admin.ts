@@ -340,8 +340,7 @@ async function inviteCall(
     return { ok: false, message: "The server could not be reached." };
   }
   const answer = (await response.json().catch(() => null)) as
-    | (InviteSent & { detail?: string })
-    | null;
+    (InviteSent & { detail?: string }) | null;
   if (response.ok && answer?.link) return { ok: true, sent: answer };
   return { ok: false, message: answer?.detail ?? "That did not work." };
 }
@@ -732,8 +731,7 @@ async function mailCall(
     return { ok: false, message: "The server could not be reached." };
   }
   const answer = (await response.json().catch(() => null)) as
-    | (MailSettingsView & { detail?: string })
-    | null;
+    (MailSettingsView & { detail?: string }) | null;
   if (response.ok && answer) return { ok: true, view: answer };
   return { ok: false, message: answer?.detail ?? "That did not work." };
 }

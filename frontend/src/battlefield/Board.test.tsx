@@ -1222,14 +1222,13 @@ describe("Board lines and effects", () => {
     const view = render(scene(1));
     calls.length = 0;
     view.rerender(scene(2));
-    const moved = ["card:211", "card:212", "card:213"].map(
-      (id) =>
-        calls.find(
-          (c) =>
-            c.element.querySelector(
-              `:scope > button[data-object-id="${id}"], :scope > .bf-flight > button[data-object-id="${id}"]`,
-            ) !== null,
-        )!,
+    const moved = ["card:211", "card:212", "card:213"].map((id) =>
+      calls.find(
+        (c) =>
+          c.element.querySelector(
+            `:scope > button[data-object-id="${id}"], :scope > .bf-flight > button[data-object-id="${id}"]`,
+          ) !== null,
+      )!,
     );
     expect(moved.map((c) => c.options.duration)).toEqual([paced(650), paced(650), paced(650)]);
     expect(moved.map((c) => c.options.delay).sort((p, q) => Number(p) - Number(q))).toEqual([

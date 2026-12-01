@@ -353,7 +353,7 @@ export function placeBadges(
   for (const h of heights) {
     for (;;) {
       let y = next;
-      for (let moved = true; moved; ) {
+      for (let moved = true; moved;) {
         moved = false;
         for (const [a, b] of bands)
           if (y < b && y + h > a) {

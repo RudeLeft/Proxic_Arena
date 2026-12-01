@@ -495,8 +495,8 @@ describe("F-0089-B · the opening-hand window deals, sweeps back, deals again an
       }),
     );
     expect(win.querySelectorAll(".gs-opening-leaving")).toHaveLength(7);
-    const redealt = [...win.querySelectorAll(".gs-opening-hand .gs-opening-card")].map(
-      (el) => runsOn(el).at(-1)!,
+    const redealt = [...win.querySelectorAll(".gs-opening-hand .gs-opening-card")].map((el) =>
+      runsOn(el).at(-1)!,
     );
     expect(redealt.map((r) => Number(r.options.delay))).toEqual(
       second.map((_, i) => REDEAL_AT + dealAt(i, false)),

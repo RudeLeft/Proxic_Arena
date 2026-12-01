@@ -259,8 +259,7 @@ export async function setDeckIcon(
 
 /** §4.72 — every outcome the owner needs to be told about. */
 export type ShareOutcome =
-  | { ok: true; created: boolean; recipient: ShareRecipient }
-  | { ok: false; message: string };
+  { ok: true; created: boolean; recipient: ShareRecipient } | { ok: false; message: string };
 
 /**
  * Share a deck with a username — §4.32, §4.72.

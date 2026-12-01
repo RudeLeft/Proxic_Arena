@@ -10,12 +10,7 @@ import { primedFetch } from "./early";
 
 /** §1.70 — the six states that must be distinguishable. */
 export type ServiceState =
-  | "loading"
-  | "ready"
-  | "degraded"
-  | "unavailable"
-  | "disconnected"
-  | "version-mismatch";
+  "loading" | "ready" | "degraded" | "unavailable" | "disconnected" | "version-mismatch";
 
 export interface VersionInfo {
   proxicVersion: string;

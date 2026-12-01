@@ -3572,8 +3572,8 @@
 .pa-hp-band {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 460px;
-  background: radial-gradient(70% 160% at 8% 0%, rgba(240, 196, 76, 0.11), transparent 60%),
-    var(--pa-panel);
+  background:
+    radial-gradient(70% 160% at 8% 0%, rgba(240, 196, 76, 0.11), transparent 60%), var(--pa-panel);
 }
 .pa-hp-season {
   min-width: 0;
