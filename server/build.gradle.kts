@@ -76,9 +76,18 @@ dependencies {
     testImplementation("org.testcontainers:junit-jupiter:$testcontainersVersion")
 }
 
+// Spec 0130 step 2: compiled against, and tested on, Java 25 (the
+// toolchain; gradle.properties says where Gradle finds it). The bytecode
+// stays Java 17's, like the worker's: Kotlin 1.9 can emit at most Java 21
+// bytecode and Kotlin 2.0 at most 22, so neither can say 25, and without
+// these two lines the build refuses ("Inconsistent JVM-target
+// compatibility ... (25) and (21)", RUN 2026-12-01). The image runs it on 25.
 kotlin {
-    jvmToolchain(17)
+    jvmToolchain(25)
+    compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17) }
 }
+
+tasks.withType<JavaCompile>().configureEach { options.release.set(17) }
 
 // The Forge pin comes from ONE file, shared with the Maven worker
 // build (§1.25). Generating a resource rather than hardcoding a
@@ -158,6 +167,12 @@ detekt {
     // The generated build-info source set is not ours to style.
     source.setFrom("src/main/kotlin", "src/test/kotlin")
 }
+
+// detekt takes its JVM target from the toolchain (25), which its Kotlin
+// 1.9 cannot read ("Invalid value (25) passed to --jvm-target", RUN
+// 2026-12-01); it analyses for the bytecode the build emits (above).
+tasks.withType<io.gitlab.arturbosch.detekt.Detekt>().configureEach { jvmTarget = "17" }
+tasks.withType<io.gitlab.arturbosch.detekt.DetektCreateBaselineTask>().configureEach { jvmTarget = "17" }
 
 tasks.test {
     useJUnitPlatform()

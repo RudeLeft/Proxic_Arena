@@ -213,11 +213,11 @@ Three rules shape all of it:
 
 | | |
 | --- | --- |
-| Server | Kotlin 1.9.25, Ktor 2.3.13 (Netty 4.1.141), Java 17 (Temurin 17.0.21) |
+| Server | Kotlin 1.9.25, Ktor 2.3.13 (Netty 4.1.141), Java 25 (Temurin 25.0.5.1; compiled to Java 17 bytecode, Gradle 8.10.2 itself runs on Java 17) |
 | Database | PostgreSQL 16.16, Flyway 10.22.0, HikariCP 5.1.0 |
 | Frontend | React 18.3.1, React Router 7.18.7, Vite 7.3.8, TypeScript 5.9.3; board is DOM + SVG. PixiJS 8.23.0 installed as a measured contingency (`docs/architecture/BATTLEFIELD_RENDERING.md`); the Status page (administrators only since spec 0114) uses it for its renderer check |
-| Worker | Java 17, Maven, `forge-core` + `forge-game`, and `forge-ai` for three checks (can this be paid now? what does it cost now? which cards could convoke or improvise it?) |
-| Tests | Vitest 5, JUnit 5, Testcontainers 1.21.4, Playwright 1.65.2 |
+| Worker | Java 25 (built with it, runs on it; Java 17 bytecode, as Forge 2.0.16), Maven 3.9.16, `forge-core` + `forge-game`, and `forge-ai` for three checks (can this be paid now? what does it cost now? which cards could convoke or improvise it?) |
+| Tests | Vitest 5, JUnit 5, Testcontainers 1.21.4, Playwright 1.64.1 (held, spec 0130 step 1 follow-up) |
 | Analysis | ESLint 9, Prettier 3, ktlint 1.x (Gradle plugin 12.1.1), detekt 1.23.6 |
 
 The server container runs as non-root with every Linux capability
@@ -250,7 +250,9 @@ engines" machines are not yet part of the gate).
 ## Prerequisites
 
 - **Docker Desktop** (Engine 29+) with the WSL2 backend
-- **Java 17** (a JDK, for building outside Docker)
+- **Java 25** (a JDK, for building outside Docker), plus **Java 17** to
+  run Gradle 8.10.2: `JAVA_HOME` the 17, `JAVA_HOME_25_X64` the 25
+  (`gradle.properties`)
 - **Node 24** (for the frontend outside Docker)
 - **Maven 3.9** (for the Forge worker)
 - A local checkout of upstream Forge at the pinned commit, **if you

@@ -33,7 +33,8 @@ in `PHASE_00_ACCEPTED_DECISIONS.md` until 2026-11-04, owner).
 
 ## Build
 
-Multi-stage `Dockerfile`, `worker` stage (Maven, Temurin 17):
+Multi-stage `Dockerfile`, `worker` stage (Maven, Temurin 25; the worker's bytecode stays Java 17,
+spec 0130 step 2):
 
 1. clone the pinned Forge release, verify the commit;
 2. `git apply` every `forge_patches/*.patch` (a patch that does not

@@ -132,10 +132,15 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v5.1.0
+      # Spec 0130 step 2: Java 25 compiles and tests the server (the Gradle
+      # toolchain, found through JAVA_HOME_25_X64: gradle.properties); Gradle
+      # 8.10.2 itself cannot run on 25, so 17, listed last, stays JAVA_HOME.
       - uses: actions/setup-java@v5.7.0
         with:
           distribution: temurin
-          java-version: "17"
+          java-version: |
+            25
+            17
       # The server's downloaded libraries, kept between runs (owner
       # 2026-11-26, after Maven Central's 429 "Too Many Requests" twice in
       # two days: runs 45656729144 and 45887592156). Keyed on the locked
@@ -228,10 +233,15 @@ jobs:
         shard: [1, 2, 3]
     steps:
       - uses: actions/checkout@v5.1.0
+      # Spec 0130 step 2: Java 25 compiles and tests the server (the Gradle
+      # toolchain, found through JAVA_HOME_25_X64: gradle.properties); Gradle
+      # 8.10.2 itself cannot run on 25, so 17, listed last, stays JAVA_HOME.
       - uses: actions/setup-java@v5.7.0
         with:
           distribution: temurin
-          java-version: "17"
+          java-version: |
+            25
+            17
       # The server's downloaded libraries, kept between runs (owner
       # 2026-11-26, after Maven Central's 429 "Too Many Requests" twice in
       # two days: runs 45656729144 and 45887592156). Keyed on the locked
@@ -328,10 +338,11 @@ jobs:
         shard: [1, 2, 3]
     steps:
       - uses: actions/checkout@v5.1.0
+      # Spec 0130 step 2: the Forge worker runs on Java 25, as in the image.
       - uses: actions/setup-java@v5.7.0
         with:
           distribution: temurin
-          java-version: "17"
+          java-version: "25"
       - uses: docker/login-action@v4.6.0
         with:
           registry: ghcr.io
@@ -507,10 +518,11 @@ jobs:
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v5.1.0
+      # Spec 0130 step 2: the Forge worker runs on Java 25, as in the image.
       - uses: actions/setup-java@v5.7.0
         with:
           distribution: temurin
-          java-version: "17"
+          java-version: "25"
       - uses: docker/login-action@v4.6.0
         with:
           registry: ghcr.io

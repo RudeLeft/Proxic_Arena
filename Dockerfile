@@ -24,7 +24,13 @@ COPY protocol/ /protocol/
 RUN npm run build
 
 # --- Stage 2: server --------------------------------------------------
-FROM eclipse-temurin:17.0.21.1_2-jdk-alpine@sha256:c4ca466f9ff25bdb4d28ff87199655c027d37b00226469e61d53f5fa11aae873 AS server
+# Spec 0130 step 2: the server is compiled and tested with Java 25 (the
+# Gradle toolchain, found through JAVA_HOME_25_X64: gradle.properties).
+# Gradle 8.10.2 itself cannot run on Java 25 (Gradle 9.1+ can, step 5),
+# so Gradle runs on Temurin 17, copied in from its own pinned image.
+FROM eclipse-temurin:25.0.5.1_2-jdk-alpine@sha256:22edbb1021420ae6e248519d1af07577742314d67d4c60fcbb2e285b7e47fa78 AS server
+COPY --from=eclipse-temurin:17.0.21.1_2-jdk-alpine@sha256:c4ca466f9ff25bdb4d28ff87199655c027d37b00226469e61d53f5fa11aae873 /opt/java/openjdk /opt/gradle-jdk
+ENV JAVA_HOME=/opt/gradle-jdk     JAVA_HOME_25_X64=/opt/java/openjdk
 WORKDIR /src
 # Wrapper and build scripts first: dependency resolution is the slow
 # part and must not be invalidated by a source edit.
@@ -60,7 +66,9 @@ RUN ./gradlew --no-daemon :server:installDist -x test
 #
 # Forge is built from source here because no published artifact
 # exists for forge-core/forge-game at this pin.
-FROM maven:3.9.16-eclipse-temurin-17@sha256:1a352420f7aba21f5ad08df31bab55f74c013fb491f1ae8ab1dd7ff9ed698584 AS worker
+# Built with Java 25 (spec 0130 step 2); the bytecode stays Java 17's
+# (forge-worker/pom.xml maven.compiler.release, like Forge 2.0.16's own).
+FROM maven:3.9.16-eclipse-temurin-25@sha256:93b8a14ea2f412782e4e842651273b4d903e35cc496284f178fbbe2d67d00976 AS worker
 
 # The pin, from the same file the other two builds read (§1.25).
 COPY forge-pin.properties /pin.properties
@@ -107,7 +115,9 @@ COPY forge-pin.properties /build/forge-pin.properties
 RUN cd /build/forge-worker && mvn -q -B package
 
 # --- Stage 4: runtime -------------------------------------------------
-FROM eclipse-temurin:17.0.21.1_2-jre-alpine@sha256:2b4113ae80e31f103b284dd3bc3e008add670cf8555417b5b289fa1128f2f0a3 AS runtime
+# Java 25 runs the server and every Forge worker it starts: the worker
+# JVM is this image's own java (ForgeWorker.kt javaExecutable).
+FROM eclipse-temurin:25.0.5.1_2-jre-alpine@sha256:69c2a26e9894016e274c880fa542956d005b3755f84db765145185e87405bd89 AS runtime
 
 # Non-root (§1.59). The app writes to /data, which is a volume, and the
 # JVMs to /tmp, a tmpfs (docker-compose.yml).
