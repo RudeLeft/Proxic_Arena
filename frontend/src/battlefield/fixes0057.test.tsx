@@ -235,7 +235,7 @@ describe("a chosen cost: the effect, 'Cancel' and the action (F-0057-D)", () => 
     ).container;
     expect(c.querySelector(".gs-win-title")!.textContent).toBe("Sacrifice Elvish Eulogist?");
     // The question is not said twice: the line is the effect.
-    expect(c.textContent!.split("Sacrifice Elvish Eulogist?").length - 1).toBe(1);
+    expect(c.textContent.split("Sacrifice Elvish Eulogist?").length - 1).toBe(1);
     expect(c.querySelector(".gs-cost-effect")!.textContent).toBe(
       "You gain 1 life for each Elf card in your graveyard.",
     );

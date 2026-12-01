@@ -56,7 +56,7 @@ services:
   init-data:
     labels:
       net.unraid.docker.icon: "https://raw.githubusercontent.com/RudeLeft/Proxic_Arena/main/docs/assets/proxic-arena-icon.png"
-    image: alpine:3.24.3@sha256:b3413572228e34bd1c9245f5565e6cd127005655e8a7899aef33d8e83255c9e6
+    image: alpine:3.24.4@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf
     user: root
     command: sh -c "chown -R 100:101 /data && chmod 0755 /data"
     volumes:

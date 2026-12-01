@@ -4,8 +4,8 @@
 // floating `latest` in production dependencies).
 
 plugins {
-    kotlin("jvm") version "1.9.24" apply false
-    kotlin("plugin.serialization") version "1.9.24" apply false
+    kotlin("jvm") version "1.9.25" apply false
+    kotlin("plugin.serialization") version "1.9.25" apply false
     // Static analysis (PHASE_01 1.87). ktlint owns formatting;
     // detekt owns the things that are legal Kotlin and still wrong.
     id("org.jlleitschuh.gradle.ktlint") version "12.1.1" apply false

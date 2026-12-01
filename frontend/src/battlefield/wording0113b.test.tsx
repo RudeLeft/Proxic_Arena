@@ -725,7 +725,7 @@ describe("the status tray and the plate's marks", () => {
       />,
     ).container;
     const more = c.querySelector(".gs-chip-more")!;
-    const n = Number(more.textContent!.slice(1));
+    const n = Number(more.textContent.slice(1));
     const words = ["Zero", "One", "Two", "Three", "Four", "Five", "Six"];
     expect(more.getAttribute("aria-label")).toBe(`${words[n]} more. Show everything`);
   });

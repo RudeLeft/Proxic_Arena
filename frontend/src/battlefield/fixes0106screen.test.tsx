@@ -446,7 +446,7 @@ describe("F-0106-F · the fan's +N opens the pile viewer, on the real game scree
     act(() => c.querySelector<HTMLButtonElement>('[data-fan-more="opponent"] button')!.click());
     const tab = (name: string) =>
       [...c.querySelectorAll<HTMLButtonElement>('.gs-viewer [role="tab"]')].find((t) =>
-        t.textContent!.startsWith(name),
+        t.textContent.startsWith(name),
       )!;
     act(() => tab("Alice's exile").click());
     const viewer = c.querySelector<HTMLElement>(".gs-viewer")!;

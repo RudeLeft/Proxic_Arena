@@ -244,7 +244,7 @@ describe("the status tray's list (W-21)", () => {
     expect(list.textContent).toContain("Liliana, Defiant Necromancer's emblem");
     expect(list.textContent).toContain("Whenever a creature dies");
     // Each thing once: the command zone is not said twice.
-    expect(list.textContent!.split("Liliana, Defiant Necromancer").length - 1).toBe(1);
+    expect(list.textContent.split("Liliana, Defiant Necromancer").length - 1).toBe(1);
     act(() => {
       fireEvent.keyDown(window, { key: "Escape" });
     });

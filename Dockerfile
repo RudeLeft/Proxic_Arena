@@ -6,14 +6,14 @@
 
 # --- Stage 1: frontend ------------------------------------------------
 # Pinned by DIGEST, not just by tag (§1.58). A tag is a moving
-# pointer: `node:24.22.1-alpine` can be republished, and the build
+# pointer: `node:24.23.0-alpine` can be republished, and the build
 # that worked yesterday is then not the build that runs today. The
 # digest is the image. The tag is kept alongside it because a bare
 # digest tells a reader nothing about what it is.
 #
 # These are manifest-LIST digests, so they still resolve per
 # architecture -- amd64 here and on the Unraid host.
-FROM node:24.22.1-alpine@sha256:06d7adf3e0ef61a13f1d28682726366f97a15aa1888c934d3ecec86c33918b53 AS frontend
+FROM node:24.23.0-alpine@sha256:da569d43a16b0fb87cfd57abdbf55e8bf7175a19683ebca4328bbddb68061a4c AS frontend
 WORKDIR /src
 # package files first, so a source-only change does not re-resolve
 # every dependency.
@@ -24,7 +24,7 @@ COPY protocol/ /protocol/
 RUN npm run build
 
 # --- Stage 2: server --------------------------------------------------
-FROM eclipse-temurin:17.0.20.1_1-jdk-alpine@sha256:5a7fe9fcd65085bbf218a4060f08f1346b8bfd13d9f9942e2db6719cc8a11e22 AS server
+FROM eclipse-temurin:17.0.21.1_2-jdk-alpine@sha256:c4ca466f9ff25bdb4d28ff87199655c027d37b00226469e61d53f5fa11aae873 AS server
 WORKDIR /src
 # Wrapper and build scripts first: dependency resolution is the slow
 # part and must not be invalidated by a source edit.
@@ -107,7 +107,7 @@ COPY forge-pin.properties /build/forge-pin.properties
 RUN cd /build/forge-worker && mvn -q -B package
 
 # --- Stage 4: runtime -------------------------------------------------
-FROM eclipse-temurin:17.0.20.1_1-jre-alpine@sha256:c4a33e6ddb738fe4be0a28a613ea0940cec42d25d7263c3e2238c43354cb19b0 AS runtime
+FROM eclipse-temurin:17.0.21.1_2-jre-alpine@sha256:2b4113ae80e31f103b284dd3bc3e008add670cf8555417b5b289fa1128f2f0a3 AS runtime
 
 # Non-root (§1.59). The app writes to /data, which is a volume, and the
 # JVMs to /tmp, a tmpfs (docker-compose.yml).

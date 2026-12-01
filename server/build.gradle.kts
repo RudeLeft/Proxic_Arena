@@ -65,6 +65,11 @@ dependencies {
     testImplementation("io.ktor:ktor-client-content-negotiation-jvm:$ktorVersion")
     testImplementation(kotlin("test"))
     testImplementation("org.junit.jupiter:junit-jupiter:$junitVersion")
+    // The launcher must match the engine. Without it Gradle 8 runs its
+    // own bundled launcher, and JUnit 5.12+ then fails discovery with
+    // "OutputDirectoryCreator not available" (RUN 2026-12-01, spec 0130
+    // step 1, on 5.14.5).
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher:${junitVersion.replaceFirst("5.", "1.")}")
     // A throwaway PostgreSQL per run, so migrations are proven
     // against a clean database and never against dev data.
     testImplementation("org.testcontainers:postgresql:$testcontainersVersion")

@@ -1,0 +1,123 @@
+# 0130 — Platform refresh: every library, tool and base image brought current
+
+**Status:** **Approved by the owner 2026-12-01 (by prompt)**; step 1 built 2026-12-01 (As built, at the end). Steps 2-10 to follow, one at a time.
+
+**Owner decisions** (2026-12-01, by prompt), verbatim as given:
+
+1. **Java 25.**
+2. **Kotlin 2.0.x for now** (detekt has no stable release for newer Kotlin; move to the newest Kotlin when detekt ships a stable one).
+3. **PostgreSQL 18.7 at the end.** The owner's rule for the whole refresh: "the most recent version of software that is stable and supported".
+4. **TypeScript 5.9.x.**
+5. **Node stays 24.**
+6. **Downloads are approved for this refresh only, from official sources:** JDK (Adoptium), Gradle distributions (services.gradle.org), Maven Central, npm, Playwright browsers, Docker Hub base images. Nothing else may be downloaded or installed (no global npm, no pip, no npx-fetched tools, no system installs).
+
+## Why
+
+Two ROADMAP rows, both from the owner 2026-11-26 and planned for Phase 14, moved forward by the owner 2026-12-01 to before Phase 12:
+
+- **Platform refresh** — the big moves, each tested on its own: Java 17 to the current long-term version, Ktor 2 to 3 with Kotlin 2 and Gradle 9, React 18 to 19; then every smaller library and base image brought current.
+- **PostgreSQL 19** — the database moved off 16 with a tested backup and restore of the Unraid data first. The owner's target is now **PostgreSQL 18.7** (decision 3: the newest that is stable and supported; 19 has no bug-fix release yet).
+
+Nothing a player sees. AGENTS "Current work" lets a dependency refresh go without a spec; this one has a spec because it is ten steps, several of them majors with known breaking changes, and the order and each step's proof are worth agreeing once.
+
+## What a player notices
+
+Nothing. Every step's proof includes one real-click game on the local stack (AGENTS TEST-011), so "nothing" is checked, not assumed.
+
+## The ten steps, in order
+
+Each step is its own commit (or commits), with all local gates PASS, the image built and one real-click game played on the second local stack (port 8081) before the next step starts. A step that needs an owner decision stops and asks (ESC-001).
+
+| # | Step | Proof |
+| --- | --- | --- |
+| 1 | **Patch and minor updates, no majors.** Server libraries within their lines, the worker's test library, the frontend's tools and libraries within their majors, Node 24's newest release, Temurin 17's newest patch, the other base images' newest patch. Prettier's formatting changes in their own commit. | Gates; image on stack B; `match.spec.ts`. |
+| 2 | **Java 25**: Temurin 25 images, CI `setup-java`, the Gradle toolchain. The worker's bytecode stays `release 17` unless something needs more. | Gates on 25; the worker plays a game (`scripts/play-a-game.py`); image on stack B; a real-click game. |
+| 3 | **Kotlin 2.0.x + ktlint-gradle + detekt 1.23.8, on Gradle 8.14.x**, still Ktor 2. | ktlint and detekt clean with no new suppressions; gates; a real-click game. |
+| 4 | **Ktor 3** (the newest 3.x that works with Kotlin 2.0.x) + Netty 4.2 + kotlinx. Ktor 3 limits a multipart upload to 50 MiB by default; our deck limit is 150 MB (`PackageLimits.MAX_ARCHIVE_BYTES`), so `DeckRoutes.kt`'s `receiveMultipart` sets `formFieldLimit` from it. | A test that sends a 50-150 MB package and is accepted (and fails without `formFieldLimit`); WebSocket and deck routes green; a real-click game. |
+| 5 | **Gradle 9.x.** | Gates; lockfile rewritten; CI's server shards green. |
+| 6 | **Flyway, HikariCP, Testcontainers 2** (the newest stable of each). | Every migration from empty on a clean database; database tests green; a real-click game. |
+| 7 | **React 19** + `@types/react`/`@types/react-dom` + Testing Library + `eslint-plugin-react-hooks`. | `e2e/speed-kit.ts` and `tools/measure/timeline-probe.ts` (they walk React's fibers) re-proved to measure, not to read nothing; `fixes0096.test.tsx`; the full vitest suite; a real-click game. |
+| 8 | **Vite 8 + `@vitejs/plugin-react`**, then **ESLint 10**, **TypeScript 5.9** (if step 1 did not already), **jsdom**, each pushed separately. | `earlyFiles()` and `early.test.ts` re-proved (the built file names the early loader reads); the loading measure; a real-click game. |
+| 9 | **GitHub Actions majors** (checkout, setup-java, setup-node, cache, upload/download-artifact, docker actions). | A full CI run green on the pushed commit. |
+| 10 | **PostgreSQL 18.7**, last. A written and rehearsed Unraid backup and restore runbook in `docs/operations/` first; the image's data path changes from 18 on (`/var/lib/postgresql`, not `/var/lib/postgresql/data`), so the Unraid volume mapping changes with it. The owner is present for the live move. | The runbook rehearsed on a copy of real data (dump, restore on 18.7, row counts match); every suite green on 18.7; the live move with the owner. |
+
+## Rules and boundaries
+
+- AGENTS ENV-003: every version exact, every base image by digest, each checked against its official registry when chosen.
+- The server's dependency lock (`server/gradle.lockfile`) is rewritten with `--write-locks` whenever a version changes, and committed with it.
+- No major version in step 1. A minor that changes our code or config (a removed API, a new default we rely on) is held to the step that owns that area, and said so.
+- VEND-005 is untouched: Forge's pin does not move in this spec.
+
+## Acceptance tests
+
+Per step, the Proof column above. For the whole spec: every step's As built entry filled in with the versions moved (old → new), what was held and why, the gates, and the real-click result.
+
+## As built
+
+### Step 1 — patch and minor updates (2026-12-01)
+
+Versions checked against Maven Central, the Gradle Plugin Portal, npm, nodejs.org, Adoptium and Docker Hub on 2026-12-01 (RUN).
+
+**Server** (`gradle.properties`, `build.gradle.kts`, lock rewritten):
+
+| | Old | New |
+| --- | --- | --- |
+| Kotlin (and the serialization plugin) | 1.9.24 | 1.9.25 |
+| PostgreSQL JDBC driver | 42.7.14 | 42.7.15 |
+| Logback | 1.5.38 | 1.6.8 |
+| JUnit Jupiter | 5.10.2 | 5.14.5 |
+| Netty (BOM) | 4.1.139.Final | 4.1.141.Final |
+| Testcontainers | 1.21.3 | 1.21.4 |
+| BouncyCastle | 1.86 | 1.87 |
+| Angus Mail | 2.0.3 | 2.0.5 |
+| `kotlinxSerializationVersion` pin | 1.6.3 | removed (declared in `gradle.properties`, read by nothing) |
+
+JUnit 5.14 needed one line: the first server run failed every test at discovery ("OutputDirectoryCreator not available; probably due to unaligned versions of the junit-platform-engine and junit-platform-launcher jars", RUN), because Gradle 8 supplies its own older launcher. `server/build.gradle.kts` now declares `junit-platform-launcher` at the matching 1.14.5 (`testRuntimeOnly`), as Gradle's own JUnit guidance says.
+
+Logback 1.6.0 only removed deprecated members (its `release_1.6.0.txt`); none is used here (`logback.xml`, `RecentLogLines`, two tests that read `ListAppender`), and it still runs on Java 11+ with SLF4J 2.0.
+
+**Worker** (`forge-worker/pom.xml`): JUnit Jupiter 5.10.2 → 5.14.5. The Maven plugins (surefire 3.2.5, shade 3.5.3, properties 1.2.1) are already the newest of their lines.
+
+**Frontend** (`package.json`, exact pins; `npm audit fix` moved two transitive packages, cross-spawn 7.0.6 → 7.1.2 and ws 8.22.0 → 8.23.1, for GHSA-ghv9-86vm-4v8m and GHSA-37g9-w4hg-h9qr; `npm audit` now finds 0):
+
+| | Old | New |
+| --- | --- | --- |
+| @playwright/test | 1.64.1 | 1.65.2 |
+| vitest | 5.0.5 | 5.1.2 |
+| prettier | 3.3.3 | 3.10.1 (its formatting in its own commit) |
+| pixi.js | 8.22.0 | 8.23.0 |
+| react-router-dom | 7.18.4 | 7.18.7 |
+| typescript-eslint | 8.72.0 | 8.74.0 |
+| @testing-library/react | 16.0.1 | 16.3.3 |
+| @testing-library/dom | 10.4.0 | 10.4.2 |
+| typescript | 5.5.4 | 5.9.3 |
+| eslint, @eslint/js | 9.9.1 | 9.39.5 |
+| eslint-plugin-react-hooks | 5.1.0 | 5.2.0 |
+| jsdom | 25.0.0 | 25.0.1 |
+| vite | 7.3.7 | 7.3.8 |
+| @types/node | 24.19.2 | 24.19.4 |
+| @types/react | 18.3.3 | 18.3.32 |
+| @types/react-dom | 18.3.0 | 18.3.7 |
+| html-to-image | 1.11.11 | 1.11.13 |
+
+TypeScript 5.9's DOM types give an element's `textContent` as `string` (no longer `string | null`), so typescript-eslint's `no-unnecessary-type-assertion` flagged four `textContent!` in tests (`StatusTray.test.tsx`, `fixes0057.test.tsx`, `fixes0106screen.test.tsx`, `wording0113b.test.tsx`); the `!` is gone (`eslint --fix`), nothing else changed.
+
+**Node and images:**
+
+| | Old | New |
+| --- | --- | --- |
+| Node (`.nvmrc`, CI `setup-node` ×3) | 24.22.1 | 24.23.0 |
+| `node:*-alpine` (Dockerfile) | 24.22.1 | 24.23.0, by digest |
+| `eclipse-temurin:*-jdk-alpine`, `*-jre-alpine` | 17.0.20.1_1 | 17.0.21.1_2, by digest |
+| `postgres:*-alpine` (compose, dev compose, Testcontainers) | 16.15 | 16.16, by digest (a minor release: same data files, no dump) |
+| `alpine` (Unraid `init-data`) | 3.24.3 | 3.24.4, by digest |
+| `cloudflare/cloudflared` (profile `edge`, not used live) | 2026.10.0 | 2026.11.2, by digest |
+| `maven:3.9.16-eclipse-temurin-17` | unchanged: its digest is still the newest | |
+
+**Held, and why:**
+
+- Gradle 8.10.2 → 8.14.x, ktlint-gradle 12.1.1 → 12.3.0, detekt 1.23.6 → 1.23.8: step 3 moves them together with Kotlin 2.0 (detekt 1.23.7+ is built on Kotlin 2.0, and ktlint-gradle 12.2+ brings a newer ktlint with new rules).
+- Ktor 2.3.13, HikariCP 5.1.0, Flyway 10.22.0: already the newest of their lines; their next lines are steps 4 and 6.
+- Worker gson 2.14.0 → 2.15.0: a runtime library beside Forge's own; not a plugin, so outside step 1's worker scope.
+- Every major (React 19, Vite 8, ESLint 10, jsdom 26+, `@vitejs/plugin-react` 5+, `eslint-plugin-react-hooks` 6+, TypeScript 6/7, JUnit 6, Java 25, Ktor 3, Gradle 9, Testcontainers 2, PostgreSQL 18): their own steps.
+- The local PC's Node is 24.21.0; installing a newer one is a system install, which the owner's download rule excludes. CI and the image use 24.23.0.

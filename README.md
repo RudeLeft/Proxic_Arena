@@ -213,11 +213,11 @@ Three rules shape all of it:
 
 | | |
 | --- | --- |
-| Server | Kotlin 1.9.24, Ktor 2.3.13 (Netty 4.1.139), Java 17 (Temurin 17.0.20) |
-| Database | PostgreSQL 16.15, Flyway 10.22.0, HikariCP 5.1.0 |
-| Frontend | React 18.3.1, React Router 7.18.4, Vite 7.3.7, TypeScript 5.5.4; board is DOM + SVG. PixiJS 8.22.0 installed as a measured contingency (`docs/architecture/BATTLEFIELD_RENDERING.md`); the Status page (administrators only since spec 0114) uses it for its renderer check |
+| Server | Kotlin 1.9.25, Ktor 2.3.13 (Netty 4.1.141), Java 17 (Temurin 17.0.21) |
+| Database | PostgreSQL 16.16, Flyway 10.22.0, HikariCP 5.1.0 |
+| Frontend | React 18.3.1, React Router 7.18.7, Vite 7.3.8, TypeScript 5.9.3; board is DOM + SVG. PixiJS 8.23.0 installed as a measured contingency (`docs/architecture/BATTLEFIELD_RENDERING.md`); the Status page (administrators only since spec 0114) uses it for its renderer check |
 | Worker | Java 17, Maven, `forge-core` + `forge-game`, and `forge-ai` for three checks (can this be paid now? what does it cost now? which cards could convoke or improvise it?) |
-| Tests | Vitest 5, JUnit 5, Testcontainers 1.21.3, Playwright 1.64.1 |
+| Tests | Vitest 5, JUnit 5, Testcontainers 1.21.4, Playwright 1.65.2 |
 | Analysis | ESLint 9, Prettier 3, ktlint 1.x (Gradle plugin 12.1.1), detekt 1.23.6 |
 
 The server container runs as non-root with every Linux capability

@@ -27,7 +27,7 @@ import java.util.UUID
 /** The shared server, started on first use. */
 object TestPostgres {
     private val server: PostgreSQLContainer<*> by lazy {
-        PostgreSQLContainer("postgres:16.15-alpine")
+        PostgreSQLContainer("postgres:16.16-alpine")
             .withDatabaseName("proxic_admin")
             .withUsername("proxic")
             .withPassword("test-only-not-a-secret")
