@@ -153,7 +153,7 @@ export function earlyPageFor(path: string): EarlyPage | null {
   );
 }
 
-/** A built chunk, as much of it as `earlyFilesOf` reads (Rollup's OutputChunk). */
+/** A built chunk, as much of it as `earlyFilesOf` reads (Rolldown's OutputChunk, Vite 8). */
 export interface BuiltChunk {
   fileName: string;
   isEntry: boolean;

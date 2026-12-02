@@ -1,7 +1,7 @@
 /// <reference types="vitest/config" />
 import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
-import { earlyFilesOf, isManaPicture } from "./src/earlyPages";
+import { earlyFilesOf, isManaPicture } from "./src/earlyPages.ts";
 
 /**
  * P11-E5 -- each signed-in page's built files, written into index.html (a
@@ -31,7 +31,7 @@ function earlyFiles(): Plugin {
               ]
             : [],
         );
-        // File names are hashes (build.rollupOptions.output below): no "<" to escape.
+        // File names are hashes (build.rolldownOptions.output below): no "<" to escape.
         const json = JSON.stringify(earlyFilesOf(chunks));
         return {
           html,
@@ -81,7 +81,8 @@ export default defineConfig({
     // board's code (src/battlefield/manaPictures.ts). Everything else keeps
     // Vite's own rule (inlined under 4 KB).
     assetsInlineLimit: (file) => (isManaPicture(file) ? false : undefined),
-    rollupOptions: {
+    // Vite 8 bundles with Rolldown: `rolldownOptions` (was `rollupOptions`).
+    rolldownOptions: {
       output: {
         entryFileNames: "assets/[hash].js",
         chunkFileNames: "assets/[hash].js",

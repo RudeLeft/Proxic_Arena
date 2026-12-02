@@ -3,7 +3,11 @@
   "compilerOptions": {
     // The browser tests import page files, which use Vite's asset imports and
     // import.meta.glob (P11-B5).
-    "types": ["vitest/globals", "node", "vite/client"]
+    "types": ["vitest/globals", "node", "vite/client"],
+    // vite.config.ts (checked here through the tools that import it) names
+    // "./src/earlyPages.ts" with its extension, as Vite 8's native config
+    // loader asks (spec 0130 step 8).
+    "allowImportingTsExtensions": true
   },
   "include": [
     "e2e",

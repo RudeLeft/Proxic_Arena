@@ -373,3 +373,60 @@ Versions checked against npm on 2026-12-01 (RUN). **React 19.3.1** (2026-10-14) 
 - The image on the second local stack (port 8081): its bundle carries React 19.3.1 and no 18.3.1.
 - Browser specs against it, one worker: `match.spec.ts` (the real game: both seats 3 deltas, 2 whole boards, 0 resyncs, 0 mismatches; its second test is `test.fixme`, as on main), `lobby.spec.ts`, `decks.spec.ts`, `battlefield.spec.ts`, `match-pause.spec.ts` (a silent drop paused the game for the host in 6.2 s; back, it resumed 5.3 s after; 62 deltas, 0 mismatches), `kept-data.spec.ts`: **38 passed, 2 skipped** (the `fixme`, and `match-moments.spec.ts`, whose deck CI builds); then with that deck built (`scripts/make-ci-deck.mjs`, as CI does) `match-moments.spec.ts` **passed** (121 deltas each seat, 0 mismatches). Plus `match-speed.spec.ts` above.
 - 1920x1080 screenshots, React 18 image then React 19 image, same accounts and data: the lobby identical to the pixel; the Deck Depot (list, and a deck open) 6 and 7 pixels apart; Admin differs only in its counts (sign-ins and sessions made between the two runs). The game board mid-turn (`match-speed.spec.ts`'s moments): same layout, plates, phase list, hand fan and table rows.
+
+### Step 8 — the frontend's build and test tools (2026-12-02)
+
+Versions checked against npm on 2026-12-02 (RUN). One commit per tool, each proven before the next.
+
+#### 8a — Vite 8.4.1
+
+| | Old | New |
+| --- | --- | --- |
+| vite | 7.3.8 | 8.4.1 (the newest; a patch of 8.4.0, 2026-11-26) |
+| @vitejs/plugin-react | 4.7.0 | 6.3.1 (the newest; it takes `vite ^8`) |
+| vitest | 5.1.2 | 5.1.2, unchanged: the newest, and it takes `vite ^6.4 \|\| ^7 \|\| ^8` |
+
+Vite 8 bundles with Rolldown instead of Rollup and esbuild (`npm ci` installs 13 packages fewer). `npm audit`: 0 vulnerabilities.
+
+**What Vite 8 needed:**
+
+- `vite.config.ts`: `build.rollupOptions` is `build.rolldownOptions` (Vite 8's name; the old one is a deprecated alias). The file names are unchanged: `assets/[hash].js`, `assets/[hash][extname]`.
+- `vite.config.ts` imports `./src/earlyPages.ts` with its extension: Vite 8 warned on every build that the extensionless import will not work with its native config loader (planned as a later major's default). `tsconfig.e2e.json`, which checks `vite.config.ts` through `tools/bundle/manaFiles.test.ts`, allows the extension (`allowImportingTsExtensions`; the project already has `noEmit`).
+- `earlyPages.ts`: a comment (Rolldown's `OutputChunk`). Nothing else: the `earlyFiles()` plugin's `transformIndexHtml` still gets `ctx.bundle`, and Rolldown's chunks still carry `fileName`, `isEntry`, `imports`, `moduleIds` and Vite's `viteMetadata.importedCss`.
+
+**`earlyFiles()` and the build output, re-proved** (the same source built with 7.3.8 and with 8.4.1):
+
+- `early.test.ts` and `tools/bundle/manaFiles.test.ts` pass, and the built `index.html`'s `pa-early` block has the same shape: 33 files (29 scripts, 4 styles); per page `/play` 17, `/hall` 16, `/decks` 15, `/account` 13, `/admin` 14, `/game` 22, `/watch/` 22, `/status` 3, styles in the same places.
+- Every built file is still `assets/<8-character hash>.<ext>` (375 files, none other), the manifest is still `.vite/manifest.json` with one entry, and the server's sign-in file list (`SignedInGate.signInFiles`, read from it) is the same 14 files: 1 script, 1 style, 1 WebP, 11 fonts. The 240 WebP pictures, 68 PNGs (the mana symbols among them, still files) and 11 fonts are byte for byte the same sizes. `index.html` still has the font preload, the entry script, its style and `pa-early`.
+- The build takes 0.36 s instead of 3.8 s, and no longer warns about a chunk over 500 kB.
+
+**Bundle sizes (gzip -9 of `dist/assets`, RUN):**
+
+| | Vite 7.3.8 | Vite 8.4.1 |
+| --- | --- | --- |
+| entry script | 299,135 B (95,167 gz) | 296,806 B (93,102 gz) |
+| entry style | 3,407 gz | 3,436 gz |
+| all scripts | 38 files, 2,239,311 B (705,348 gz) | 51 files, 1,798,610 B (568,107 gz) |
+| all styles | 5 files, 50,618 gz | 5 files, 50,537 gz |
+| largest script | 847,192 B (242,002 gz; PixiJS, the Status page's renderer check) | 311,821 B (101,686 gz) |
+
+Rolldown leaves out more of PixiJS that is never used: the Status page's first visit went from 409.6 KB to 298.7 KB.
+
+**The loading measure (P11-E4/E5), before and after, on stack B** (`node ci/measure.mjs loading --runs 3 --engines chromium --links local,slow4g`, the whole measure, three runs each, medians; RUN):
+
+| Slow 4G | first visit KB, before → after | usable cold ms | usable reload ms |
+| --- | --- | --- | --- |
+| sign-in | 180.7 → 178.8 | 1225 → 1225 | 206 → 214 |
+| lobby | 260.5 → 257.8 | 2234 → 2265 | 689 → 689 |
+| Hall | 485.2 → 482.0 | 2197 → 2267 | 694 → 702 |
+| Deck Depot | 364.0 → 360.8 | 2200 → 2243 | 681 → 690 |
+| Account | 225.0 → 234.4 | 2149 → 2187 | 694 → 713 |
+| Admin | 272.1 → 269.6 | 2138 → 2231 | 691 → 691 |
+| Status | 409.6 → 298.7 | 1738 → 1761 | 719 → 715 |
+| game | 689.4 → 667.4 | 3479 → 3374 | 689 → 692 |
+| spectate | 686.6 → 672.3 | 3457 → 3428 | 703 → 689 |
+| room, Start match at once | 359.5 → 329.7 | 4656 → 4332 | |
+
+First-visit bytes went down everywhere but Account (one run of three fetched one more chunk ahead: 222.5, 234.4, 234.4; locally all three were 222.5, down from 225.1). The pages' cold times came out 1-4% slower in that pair of runs, an hour apart, so the same pages were measured again back to back (slow 4G only, three runs each, Vite 8 then a Vite 7 image of the same source): sign-in 1251 → 1229, lobby 2296 → 2260, Hall 2215 → 2250, Deck Depot 2193 → 2217, Account 2144 → 2217, Admin 2206 → 2192, Status 1751 → 1749; reloads 686-730 → 686-717. No direction: each page within ±3.4%, inside the measure's own ±10%. Not worse. Every reload stays under E5's 900 ms; the cold pages were over E5's 2.0 s before this step too (Phase 11's exit gate).
+
+**Proof (RUN 2026-12-02):** tsc (app and e2e), eslint, prettier, vitest **2,058 tests, 0 failures**, vite build. The image on stack B (its `index.html` names the same entry as the local Vite 8 build): `match.spec.ts`, `lobby.spec.ts`, `decks.spec.ts`, `battlefield.spec.ts`, `match-webp-pictures.spec.ts`: **35 passed, 2 skipped** (`match.spec.ts`'s `test.fixme`, and `decks.spec.ts`'s real Deck Builder export, not yet copied into the worktree; it ran at the end of step 8).
