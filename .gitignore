@@ -55,3 +55,9 @@ data/
 # directory nothing told git to ignore.
 frontend/test-results/
 frontend/playwright-report/
+
+# --- The owner's keep folder and local working copies (2026-12-02) ---
+# Notes, canvases, videos, backups, archives and the Forge download live in
+# local/; git worktrees live in .worktrees/. Neither is ever committed.
+/local/
+/.worktrees/
