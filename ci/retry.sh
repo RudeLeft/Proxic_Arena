@@ -10,7 +10,7 @@
 # failed to do request: Get https://ghcr.io/v2/...: EOF" (CI runs
 # 46751831166 "Server tests (1/3)", 46816518813 "Browser tests (match
 # 1/8)"; ROADMAP Flakes). Only for commands that are safe to repeat: a
-# pull, never a test.
+# pull or a sign-in (ci/ghcr-login.sh), never a test.
 #
 # RETRY_TRIES (default 3) tries in all, RETRY_WAIT (default 15) seconds
 # between them.
