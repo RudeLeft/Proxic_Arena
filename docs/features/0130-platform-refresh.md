@@ -1,6 +1,6 @@
 # 0130 — Platform refresh: every library, tool and base image brought current
 
-**Status:** **Approved by the owner 2026-12-01 (by prompt)**; steps 1-7 and 3b built 2026-12-01 (As built, at the end; step 7 held `eslint-plugin-react-hooks` at 5.2.0 for an owner decision, decided 2026-12-02: 7.1.1 with the two rules 5.x had, spec 0131). Steps 8-10 to follow, then the server's Java 25 bytecode (Later, below the steps), one at a time.
+**Status:** **Approved by the owner 2026-12-01 (by prompt)**; steps 1-7 and 3b built 2026-12-01 (As built, at the end; step 7 held `eslint-plugin-react-hooks` at 5.2.0 for an owner decision, decided 2026-12-02: 7.1.1 with the two rules 5.x had, spec 0131). Step 8 built 2026-12-02 (Vite 8, ESLint 10, jsdom 31; Playwright stays 1.64.1). Steps 9-10 to follow, then the server's Java 25 bytecode (Later, below the steps), one at a time.
 
 **Owner decisions** (2026-12-01, by prompt), verbatim as given:
 
@@ -461,3 +461,13 @@ First-visit bytes went down everywhere but Account (one run of three fetched one
 - **React stopped hearing `animationend`.** jsdom 31 has no `AnimationEvent`, but its style now knows `WebkitAnimation`; React chooses which event to listen for from those two, and with that pair it listens for `webkitAnimationEnd`, so an `onAnimationEnd` never heard the `animationend` the tests fire (and every browser sends). Two tests caught it: `fixes0058` (the "Nothing to do" note never left) and `fixes0083` (a Room's door stayed "opening"). Every browser we support has `AnimationEvent`, so the test page gets one too: `src/test-env.ts`, imported first by `test-setup.ts`, before react-dom loads.
 
 **Proof (RUN 2026-12-02):** vitest **2,058 tests, 0 failures**, twice; tsc (app and e2e), eslint, prettier.
+
+#### 8d — Playwright re-checked: stays 1.64.1
+
+npm on 2026-12-02 (RUN): the newest stable `@playwright/test` is still **1.65.2** (2026-12-01), the line whose Firefox 159 crashes in `helpers.ts` `shareOpenDeckWith` on Linux (step 1 follow-up); 1.66.0 exists only as `next` alphas (`1.66.0-alpha-2026-12-02`). No newer release to try, so no test branch was pushed and no CI run was started. `@playwright/test` stays **1.64.1**; check again when 1.66.0 is stable.
+
+#### Step 8's proof, on the last commit (RUN 2026-12-02)
+
+- Local gates all PASS: worker tests forward and reversed, server ktlint + detekt + tests, `npm ci`, tsc (app and e2e), eslint, prettier, vitest (2,058), vite build, doc refs, check-deltas, as-sent traces, test switch. (A first run had vitest's `pauseScreen.test.tsx` ten-minute test time out at 5.2 s against its 5 s limit while the stack B image was building beside it; it takes 0.7 s alone on jsdom 31 and on jsdom 25, and 2.8-2.9 s inside a full run on either, so not this step's. The run that counts had nothing beside it.)
+- The image on stack B, browser specs, one worker: `match.spec.ts` (the real game: both seats 8 and 6 deltas, 0 resyncs, 0 mismatches; its second test is `test.fixme`), `lobby.spec.ts`, `decks.spec.ts` (with the real Deck Builder export this time: "a real package imports and its artwork renders" passed), `battlefield.spec.ts`, `match-webp-pictures.spec.ts`: **36 passed, 1 skipped** (the `fixme`).
+- Looked at, 1920x1080: the lobby (players, Play a game, Open rooms, chat), the Status page (every row Ready, "Pixi Renderer Ready", one live renderer: PixiJS still works after Rolldown left out its unused parts), and a frame of `match.spec.ts`'s game: the opening hand's seven card pictures, "Keep these seven" and "Mulligan", both players at 20 life with 58 cards in library.
