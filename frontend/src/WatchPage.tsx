@@ -36,12 +36,18 @@ export default function WatchPage() {
   const [match, setMatch] = useState<MatchView | null>(null);
   // The room has no game to spectate, and we had none on screen.
   const [none, setNone] = useState(false);
+  // Another room (Spectate another game): start afresh, while the new room
+  // is drawn (spec 0131: an effect did it a render later, so the last
+  // room's game was drawn once more under the new address).
+  const [shownRoom, setShownRoom] = useState(roomId);
+  if (shownRoom !== roomId) {
+    setShownRoom(roomId);
+    setMatch(null);
+    setNone(false);
+  }
 
   useEffect(() => {
     let cancelled = false;
-    // Another room (Spectate another game): start afresh.
-    setMatch(null);
-    setNone(false);
     const look = () =>
       void watchRoomAnswer(roomId).then((answer) => {
         if (cancelled) return;

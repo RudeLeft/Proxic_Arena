@@ -28,6 +28,7 @@ import {
   type ReactNode,
 } from "react";
 import { useShownPlate } from "./lifeTicks";
+import { useQuestionState } from "./questionState";
 import { PoisonBadge, poisonOf } from "./PoisonBadge";
 import { PreventBadge } from "./PreventBadge";
 import { DayMedallion } from "./DayMedallion";
@@ -99,7 +100,7 @@ import { sameProps } from "./sameProps";
 import { preparedMarkBox } from "./copies";
 import { clickOn, questionOf, type Question } from "./interaction";
 import { DISCARD_KIND, discardCount, discardWords, togglePick } from "./discard";
-import { PAY_HOLD_MS, payMarks, withPick, withoutPick, type PayMark } from "./payPicks";
+import { NO_MARKS, PAY_HOLD_MS, payMarks, withPick, withoutPick, type PayMark } from "./payPicks";
 import { BURST_MS, LoadingRing, useVortexHandover } from "./LoadingRing";
 import { stackSpotBoxes } from "./effects";
 import { OPPONENT_HAND_ORIGIN, type Box, type Geometry } from "./layout";
@@ -292,6 +293,10 @@ export const THEIR_SPELL_HOLD_MS = FLIP_MS + REVEAL_HOLD_MS + FLY_MS + LANDING_B
  * resolving, 380 ms, then the 400 ms swing; the Board says when it lands).
  */
 const SWING_HOLD_MS = 1500; // not paced: a limit (spec 0106)
+/** Spec 0131 -- no card lit (W-17): one set, so a new question shows it without a new object. */
+const NONE_LIT: ReadonlySet<string> = new Set();
+/** Spec 0131 -- no card picked to discard. */
+const NO_PICKS: string[] = [];
 
 /** Spec 0100, item 8 -- a stack entry on both boards aims at something new (as many targets, one changed). */
 export function retargeted(was: Snapshot, now: Snapshot): boolean {
@@ -647,7 +652,9 @@ export function GameScreen({
   }, [sweepShown, restartDone]);
   const shownBoard = restarting
     ? (restarting.sweep ?? restarting.held)
-    : (dealRef.current?.board ?? swingHeld ?? (held && !askedNow ? held : latest));
+    : // Spec 0131 -- a held spell is never drawn once you are asked or the
+      // table catches up (the effects above drop it a render later).
+      (dealRef.current?.board ?? swingHeld ?? (held && !askedNow && !catching ? held : latest));
   const board = useMemo(
     () => turnedRound(shownBoard, watching && flipped),
     [shownBoard, watching, flipped],
@@ -891,22 +898,24 @@ export function GameScreen({
   const chosenTargets = useMemo(() => new Set(question?.chosen ?? []), [question]);
   // Spec 0070 -- the cards picked so far to pay a cost: marked, and a click takes one back.
   // Held between a pick and the next question (payPicks.ts PAY_HOLD_MS).
-  const [heldPicks, setHeldPicks] = useState<ReadonlyMap<string, PayMark>>(() => new Map());
+  // Spec 0131 -- "none" is always the one NO_MARKS, and the question's own
+  // marks are worked out once per question: setting them from the effect
+  // changes nothing when no cost is being paid (no second render), and
+  // while one is, the marks drawn are the same object (nothing redrawn).
+  const [heldPicks, setHeldPicks] = useState<ReadonlyMap<string, PayMark>>(NO_MARKS);
+  const askedMarks = useMemo(() => payMarks(decision), [decision]);
   useEffect(() => {
     if (decision) {
-      setHeldPicks(payMarks(decision));
+      setHeldPicks(askedMarks);
       return;
     }
-    const timer = window.setTimeout(() => setHeldPicks(new Map()), PAY_HOLD_MS);
+    const timer = window.setTimeout(() => setHeldPicks(NO_MARKS), PAY_HOLD_MS);
     return () => window.clearTimeout(timer);
-  }, [decision]);
+  }, [decision, askedMarks]);
   // Once answered (awaiting its receipt) the held marks show: the card just
   // clicked is marked at once.
   const answeredPick = decision !== null && game.awaiting === decision.decisionId;
-  const payPicks = useMemo(
-    () => (decision && !answeredPick ? payMarks(decision) : heldPicks),
-    [decision, answeredPick, heldPicks],
-  );
+  const payPicks = decision && !answeredPick ? askedMarks : heldPicks;
   // Owner 2026-10-21: what each hand card's cast costs right now.
   // Spec 0058, item 2: from every snapshot of your hand (`costNow`), not only
   // the options of a "what will you play" question -- so the cost stays
@@ -928,8 +937,11 @@ export function GameScreen({
     return dim;
   }, [question]);
 
-  const [selected, setSelected] = useState<string | null>(null);
-  const [offer, setOffer] = useState<DecisionOption[] | null>(null);
+  // Spec 0131 -- the card selected and what it offers belong to one
+  // question: a new one is drawn without them from its first render.
+  const asking = decision?.decisionId ?? null;
+  const [selected, setSelected] = useQuestionState<string | null>(asking, null);
+  const [offer, setOffer] = useQuestionState<DecisionOption[] | null>(asking, null);
   // B7 (owner 2026-10-21): a card clicked that cannot act now says why,
   // briefly, beside it -- not a window.
   // Phase 9 W-16: in the ability panel, until clicked away (it faded).
@@ -1065,25 +1077,19 @@ export function GameScreen({
       }),
     [data, match.participants, lobby],
   );
-  const [listOpen, setListOpen] = useState(false);
-
-  // A new question (or none) clears what the last one had picked.
-  useEffect(() => {
-    setSelected(null);
-    setOffer(null);
-    setListOpen(false);
-  }, [decision?.decisionId]);
+  // A new question (or none) starts without what the last one had picked
+  // (spec 0131: kept with its question, not cleared a render late).
+  const [listOpen, setListOpen] = useQuestionState(asking, false);
 
   // PHASE_09 W-06 (owner 2026-10-30) -- what the player chose to answer
   // once for many copies of one trigger: "Same target for all" (ticked to
   // start) and "Yes to all".
   const [copies, setCopies] = useState<Copies | null>(null);
-  const [sameTarget, setSameTarget] = useState(true);
+  // Spec 0131 -- ticked afresh for each first copy's question, from its
+  // first render (kept with its question).
+  const [sameTarget, setSameTarget] = useQuestionState(asking, true);
   // The last question answered, by the player or for them: never twice.
   const answered = useRef<number | null>(null);
-  useEffect(() => {
-    if (decision && isCopyTarget(decision) && decision.about?.copy === 1) setSameTarget(true);
-  }, [decision]);
 
   const answer = useCallback(
     (actionId: string | null) => {
@@ -1121,7 +1127,7 @@ export function GameScreen({
       setOffer(null);
       socketRef.current?.answer(decision.decisionId, actionId);
     },
-    [decision, sameTarget, refusedWhilePaused],
+    [decision, sameTarget, refusedWhilePaused, setSelected, setOffer],
   );
 
   // PHASE_09 W-05, W-06 -- answers the player already gave: the same
@@ -1561,9 +1567,9 @@ export function GameScreen({
     }
   }
   // W-17 -- the cards lit while a sector or sprocket choice is pointed at.
-  const [lit, setLit] = useState<ReadonlySet<string>>(() => new Set());
-  const lightCards = useCallback((ids: readonly string[]) => setLit(new Set(ids)), []);
-  useEffect(() => setLit(new Set()), [decision?.decisionId]);
+  // Spec 0131 -- kept with its question: a new one starts with none lit.
+  const [lit, setLit] = useQuestionState<ReadonlySet<string>>(asking, NONE_LIT);
+  const lightCards = useCallback((ids: readonly string[]) => setLit(new Set(ids)), [setLit]);
   // W-17 -- the dice rolled: each tumbles once, when first seen; the ones
   // rolled before this page opened (a reload, a late join) don't.
   const rollsBefore = useRef<number | null>(null);
@@ -1708,6 +1714,12 @@ export function GameScreen({
   const quietStack = useRef(new Set<string>());
   if (hiddenStack) quietStack.current.add(hiddenStack);
   const arrived = useRef<number | null>(null);
+  // Spec 0131 (the "Yes to all" blink) -- the copy the page answered itself
+  // stays answered for you until the game takes the answer. After the last
+  // copy the count is 0 (afterAuto), so autoAnswer no longer says so, and
+  // for the few ms until the receipt the yes/no bubble was drawn again for
+  // a question already answered yes.
+  const [copyAnswered, setCopyAnswered] = useState<number | null>(null);
   useEffect(() => {
     if (!decision) return;
     // Whether a question ends the player's choice is decided once, as it
@@ -1779,6 +1791,7 @@ export function GameScreen({
     const auto = autoAnswer(decision, copies);
     if (auto !== null && copies) {
       setCopies(afterAuto(decision, copies));
+      setCopyAnswered(decision.decisionId);
       answer(auto);
     }
   }, [decision, copies, orderQueue, modeQueue, openingQueue, plan, handOrder, answer]);
@@ -1787,6 +1800,7 @@ export function GameScreen({
   const answeredForYou =
     !!decision &&
     (autoAnswer(decision, copies) !== null ||
+      (copyAnswered === decision.decisionId && game.awaiting === decision.decisionId) ||
       (decision.kind === "orderSimultaneousAbilities" && orderQueue.length > 0) ||
       (decision.kind === "chooseModeForAbility" &&
         modeQueue !== null &&
@@ -1832,7 +1846,7 @@ export function GameScreen({
   // one it does not offer: the rest stay selected, with why.
   const [marked, setMarked] = useState<string[]>([]);
   // Spec 0061, item 3 -- the hand cards picked to discard, not yet confirmed.
-  const [discardPick, setDiscardPick] = useState<string[]>([]);
+  const [discardPicked, setDiscardPick] = useState<string[]>([]);
   const [combatNote, setCombatNote] = useState<string | null>(null);
   const planHandled = useRef<number | null>(null);
   const declaring = decision && DECLARE_KINDS.has(decision.kind) ? decision.kind : null;
@@ -1849,7 +1863,8 @@ export function GameScreen({
         : null,
     [decision],
   );
-  const [naming, setNaming] = useState<string | null>(null);
+  // Spec 0131 -- a new question ends a look-up (kept with its question).
+  const [naming, setNaming] = useQuestionState<string | null>(asking, null);
   // Set below, once the search it uses exists.
   const nameCardRef = useRef<(objectId: string) => void>(() => undefined);
   const boardChoosable = useMemo(() => {
@@ -1874,6 +1889,14 @@ export function GameScreen({
   // Spec 0061, item 3 -- the picks belong to one discard: another question
   // ends them, and a card no longer offered is no longer picked.
   const discarding = decision?.kind === DISCARD_KIND ? decision : null;
+  // Spec 0131 -- what is drawn is worked out from the question on screen,
+  // so the picks never outlast their discard by a paint; the effect below
+  // only tidies what is kept.
+  const discardPick = useMemo(() => {
+    if (!discarding) return discardPicked.length === 0 ? discardPicked : NO_PICKS;
+    const kept = discardPicked.filter((id) => discarding.options.some((o) => o.objectId === id));
+    return kept.length === discardPicked.length ? discardPicked : kept;
+  }, [discarding, discardPicked]);
   useEffect(() => {
     if (!discarding) {
       setDiscardPick((picked) => (picked.length > 0 ? [] : picked));
@@ -2015,11 +2038,11 @@ export function GameScreen({
           : null,
       );
     },
-    [question, answer, decision, marked, aimAt, board, payPicks],
+    [question, answer, decision, marked, aimAt, board, payPicks, setSelected, setOffer],
   );
 
   // P11-C4 -- the gear's callbacks, the same on every board.
-  const toggleList = useCallback(() => setListOpen((open) => !open), []);
+  const toggleList = useCallback(() => setListOpen((open) => !open), [setListOpen]);
   const concede = useCallback(() => {
     setGame((previous) => ({ ...previous, concession: null }));
     socketRef.current?.concede();
@@ -2204,7 +2227,7 @@ export function GameScreen({
       setNaming(card.name);
       search(card.name);
     },
-    [board, decision, nameable, search],
+    [board, decision, nameable, search, setSelected, setNaming],
   );
   nameCardRef.current = nameCard;
   useEffect(() => {
@@ -2212,9 +2235,7 @@ export function GameScreen({
     const exact = decision.results.options.find((o) => o.label === naming);
     setNaming(null);
     if (exact) answer(exact.actionId);
-  }, [naming, decision, answer]);
-  // A new question ends a look-up.
-  useEffect(() => setNaming(null), [decision?.decisionId]);
+  }, [naming, decision, answer, setNaming]);
 
   // Spec 0043 -- while "Let it all resolve" holds: pass each time the
   // player is asked whether to respond, until the stack is empty or holds

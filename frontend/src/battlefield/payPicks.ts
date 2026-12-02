@@ -39,7 +39,8 @@ function toneOf(tone: string): PayTone {
   return (PAY_TONES as readonly string[]).includes(tone) ? (tone as PayTone) : "other";
 }
 
-const NO_MARKS: ReadonlyMap<string, PayMark> = new Map();
+/** No card picked to pay: one map, so "none" is never a new object (spec 0131). */
+export const NO_MARKS: ReadonlyMap<string, PayMark> = new Map();
 
 /** Each card picked so far for the cost being paid, by object id ("card:12"). */
 export function payMarks(decision: Decision | null | undefined): ReadonlyMap<string, PayMark> {

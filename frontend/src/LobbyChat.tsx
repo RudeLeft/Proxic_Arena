@@ -18,6 +18,7 @@ import {
 import { MAX_CHAT_LENGTH, type ChatLine, type LobbyState } from "./lobby";
 import { ICON, avatarOf, chatItems, holdsBelt, presenceOf, rankOf, unreadAfter } from "./lobbyView";
 import { BeltMark } from "./BeltMark";
+import { useMinute } from "./useMinute";
 import { PICKER, REACTIONS } from "./chatEmoji";
 import { Avatar } from "./avatars";
 import { setTitleCount } from "./tabTitle";
@@ -52,6 +53,8 @@ export function ChatPanel({
   className?: string;
 }) {
   const headingId = useId();
+  // Spec 0131 -- "away N minutes" on each face moves with the clock.
+  const now = useMinute();
   const [draft, setDraft] = useState("");
   const [pickerOpen, setPickerOpen] = useState(false);
   /** The line whose reaction row is up: pointed at, tapped or focused. */
@@ -179,7 +182,7 @@ export function ChatPanel({
                   avatar={avatarOf(lobby, item.fromUserId)}
                   size={ICON}
                   rank={rankOf(lobby, item.fromUserId)}
-                  {...presenceOf(lobby, item.fromUserId, item.displayName, Date.now())}
+                  {...presenceOf(lobby, item.fromUserId, item.displayName, now)}
                 />
               </span>
               <div className="pa-chat-body">

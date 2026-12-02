@@ -65,10 +65,84 @@ const SEEN = "test-results/seen";
 // Arsonist?" after Boggart Shenanigans' "Yes to all 17".
 const BOGGART = "Boggart Shenanigans";
 
-/** The card a yes/no bubble asks about: its "from" line, "<name>: seven copies on the stack" (spec 0113). */
-async function bubbleCard(page: Page): Promise<string> {
-  const from = await page.locator(".gs-bubble .gs-win-from").first().textContent();
-  return (from ?? "").replace(/: \S+ cop(?:y|ies) on the stack$/, "").trim();
+/**
+ * The card a yes/no bubble asks about: its "from" line, "<name>: seven
+ * copies on the stack" (spec 0113). Null when the bubble went before it was
+ * read (it was there when counted): the loop looks again. Spec 0131: never
+ * a 60 s wait on a window gone a few ms later (CI run 46824747098) -- a
+ * window that should not have been drawn at all is the page's watcher's to
+ * report (`watchBoggartWindows`).
+ */
+async function bubbleCard(page: Page): Promise<string | null> {
+  const from = await page
+    .locator(".gs-bubble .gs-win-from")
+    .first()
+    .textContent({ timeout: 2_000 })
+    .catch(() => null);
+  return from === null ? null : from.replace(/: \S+ cop(?:y|ies) on the stack$/, "").trim();
+}
+
+/** Spec 0131 -- what the page's watcher saw: a Boggart Shenanigans yes window drawn after Yes to all. */
+type Blink = { how: "added" | "frame"; at: number; from: string };
+
+/**
+ * Spec 0131 (the "Yes to all" blink) -- from the click on "Yes to all", every
+ * Boggart Shenanigans yes window the page draws is noted, frame by frame
+ * (requestAnimationFrame) and as it is put in (a MutationObserver's records,
+ * so one drawn and taken away between two frames is caught too). The window
+ * clicked stays until the game takes the answer; any other one -- one added
+ * after it, or one seen after it went -- is a window for a copy the page
+ * answers itself, and must never be drawn.
+ */
+function watchBoggartWindows(card: string): void {
+  const w = window as unknown as { boggartBlinks: Blink[] };
+  const blinks: Blink[] = [];
+  w.boggartBlinks = blinks;
+  const asks = (el: Element) =>
+    (el.querySelector(".gs-win-from")?.textContent ?? "").startsWith(card) &&
+    el.querySelector("button.gs-win-btn-main") !== null;
+  const windows = () => [...document.querySelectorAll(".gs-bubble")].filter(asks);
+  const clicked = new WeakSet(windows());
+  let gone = false;
+  const frame = () => {
+    const shown = windows();
+    if (shown.length === 0) gone = true;
+    for (const el of shown) {
+      if (gone || !clicked.has(el)) {
+        blinks.push({
+          how: "frame",
+          at: performance.now(),
+          from: el.querySelector(".gs-win-from")?.textContent ?? "",
+        });
+      }
+    }
+    requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
+  new MutationObserver((records) => {
+    for (const record of records) {
+      for (const node of record.addedNodes) {
+        if (!(node instanceof Element)) continue;
+        const found = [
+          ...(node.matches(".gs-bubble") ? [node] : []),
+          ...node.querySelectorAll(".gs-bubble"),
+        ].filter(asks);
+        for (const el of found) {
+          if (clicked.has(el)) continue;
+          blinks.push({
+            how: "added",
+            at: performance.now(),
+            from: el.querySelector(".gs-win-from")?.textContent ?? "",
+          });
+        }
+      }
+    }
+  }).observe(document.body, { subtree: true, childList: true });
+}
+async function boggartBlinks(page: Page | null): Promise<Blink[]> {
+  return page
+    ? page.evaluate(() => (window as unknown as { boggartBlinks?: Blink[] }).boggartBlinks ?? [])
+    : [];
 }
 
 /** The host's untapped Mountains, piles counted. */
@@ -183,6 +257,9 @@ test("seven Goblins die: no order question for copies, one target, one yes to al
     while (Date.now() < deadline && !(await settled())) {
       if (await ended()) break;
       await watch.check();
+      // Spec 0131 -- a blink fails at once, with what was drawn.
+      const blinked = await boggartBlinks(actPage);
+      expect(blinked, "a Boggart Shenanigans yes window was drawn after Yes to all").toEqual([]);
       if (cast && !died && (await goblins(host)) === 0) died = true;
       for (const page of [host, guest]) {
         await page.mouse.move(0, 0);
@@ -246,6 +323,7 @@ test("seven Goblins die: no order question for copies, one target, one yes to al
         const all = page.getByRole("button", { name: /^Yes to all \w+$/ });
         if ((await all.count()) > 0) {
           const card = await bubbleCard(page);
+          if (card === null) continue;
           if (yesFor.has(card)) throw new Error(`asked yes again after Yes to all (${card})`);
           yesFor.add(card);
           if (card !== BOGGART) {
@@ -274,6 +352,7 @@ test("seven Goblins die: no order question for copies, one target, one yes to al
               });
             }
           });
+          await page.evaluate(watchBoggartWindows, BOGGART);
           actPage = page;
           await clickNow(all);
           continue;
@@ -285,6 +364,7 @@ test("seven Goblins die: no order question for copies, one target, one yes to al
           .filter({ hasNotText: /^Yes to all/ });
         if ((await yes.count()) > 0) {
           const card = await bubbleCard(page);
+          if (card === null) continue;
           if (yesFor.has(card)) throw new Error(`asked yes again after Yes to all (${card})`);
           // After a batch of copies, a plain "Yes" means the bubble missed them.
           if (card === BOGGART && (copies > 1 || yesToAll > 0)) {
@@ -396,6 +476,10 @@ test("seven Goblins die: no order question for copies, one target, one yes to al
     expect(yesToAll, "the first yes offered Yes to all").toBe(copies);
     // The page answered the rest: every copy hit the opponent (or killed them).
     expect(await settled(), "every copy dealt 1 after one Yes to all").toBe(true);
+    // Spec 0131 -- not one frame of a copy's yes window after Yes to all.
+    const blinks = await boggartBlinks(actPage);
+    console.log(`Boggart windows drawn after Yes to all: ${JSON.stringify(blinks)}`);
+    expect(blinks, "a Boggart Shenanigans yes window was drawn after Yes to all").toEqual([]);
     await host.screenshot({ path: `${SEEN}/after-yes-to-all.png` });
     // Spec 0058, item 5 -- while the copies went on the stack the button
     // said so, rather than cycling through each question's own words.

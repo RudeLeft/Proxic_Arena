@@ -117,7 +117,13 @@ function Header() {
   // button; following a link closes it.
   const [menuOpen, setMenuOpen] = useState(false);
   const { pathname } = useLocation();
-  useEffect(() => setMenuOpen(false), [pathname]);
+  // Spec 0131 -- closed while the new page is drawn, not by an effect a
+  // render later (the open menu was painted over the new page once).
+  const [menuPage, setMenuPage] = useState(pathname);
+  if (menuPage !== pathname) {
+    setMenuPage(pathname);
+    setMenuOpen(false);
+  }
   // P11-E7/E8 — a header link starts its page's data with the click, beside
   // its code (early.ts `startVisit`); not for the page already open.
   const visit = (to: string) => () => {

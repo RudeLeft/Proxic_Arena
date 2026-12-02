@@ -66,16 +66,7 @@ import { ChatPanel } from "./LobbyChat";
 import { BeltMark } from "./BeltMark";
 import { remindHolder, shortDate } from "./hall";
 import { capitalNumber, countWords, numberWord } from "./words";
-import { everyWhileShown } from "./shownTimer";
-
-/** Spec 0009 — the clock for "Away 7 min" and "last seen"; every 15 s so
- * spec 0054's "closes in 5 minutes" warning is on time. P11-E15: resting
- * while the tab is hidden, and read again the moment it is shown. */
-function useMinute(): number {
-  const [now, setNow] = useState(() => Date.now());
-  useEffect(() => everyWhileShown(() => setNow(Date.now()), 15_000), []);
-  return now;
-}
+import { useMinute } from "./useMinute";
 
 /** Straight after Invite the pointer is still on the button; Withdraw waits this long. */
 const SETTLE_MS = 2200;
@@ -1005,7 +996,7 @@ function YourRoom({
               avatar={avatarOf(lobby, member.userId)}
               size={SEAT_AVATAR}
               rank={rankOf(lobby, member.userId)}
-              {...presenceOf(lobby, member.userId, member.displayName, Date.now())}
+              {...presenceOf(lobby, member.userId, member.displayName, now)}
             />
             <span className="pa-seat-text">
               <span className="pa-seat-name">

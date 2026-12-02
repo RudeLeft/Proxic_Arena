@@ -45,6 +45,7 @@ import type { LobbyState } from "./lobby";
 import { ICON, SEAT_AVATAR, avatarOf, type Rank } from "./lobbyView";
 import { numberWord, timesWord } from "./words";
 import { useLobbyConnection } from "./shell/LobbyConnection";
+import { useMinute } from "./useMinute";
 
 const PLACES: { place: number; label: string; trophy: string; rank: Rank }[] = [
   { place: 1, label: "First place", trophy: trophyGold, rank: 1 },
@@ -76,7 +77,9 @@ export default function HallPage() {
   const failed = kept.failed;
   const [scope, setScope] = useState<"season" | "all">("season");
   const [tab, setTab] = useState<Tab>("Records");
-  const now = Date.now();
+  // Spec 0131 -- "Trophies are handed out in…" and the belt's countdown
+  // move with the clock, not only when something else redraws the page.
+  const now = useMinute();
 
   // Read on opening (useKept), and again whenever a finished game moves the
   // standings (the server sends STANDINGS to everybody then). Not again for
