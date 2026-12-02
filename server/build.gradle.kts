@@ -128,7 +128,9 @@ val arenaAdmin by tasks.registering(CreateStartScripts::class) {
 tasks.named<Sync>("installDist") {
     into("bin") {
         from(arenaAdmin)
-        fileMode = 493 // rwxr-xr-x: the script must be executable
+        // The script must be executable. (`fileMode = 493` is deprecated
+        // from Gradle 8.14 on; spec 0130 step 3.)
+        filePermissions { unix("rwxr-xr-x") }
     }
     // The scripts are regenerated on every build, so a re-run finds
     // the previous copy already in place.
@@ -151,6 +153,9 @@ val resolveLibraries by tasks.registering {
 }
 
 ktlint {
+    // The ktlint itself, pinned (ENV-003) rather than the plugin's default
+    // (1.5.0 for plugin 14.2.0): 1.8.0 is the newest stable, spec 0130 step 3.
+    version.set("1.8.0")
     // ktlint 1.x cannot PARSE this build script (it fails on
     // `runKtlintFormatOverKotlinScripts`, not on a style rule), so
     // linting .kts here would mean a permanently red task that says
@@ -169,8 +174,9 @@ detekt {
 }
 
 // detekt takes its JVM target from the toolchain (25), which its Kotlin
-// 1.9 cannot read ("Invalid value (25) passed to --jvm-target", RUN
-// 2026-12-01); it analyses for the bytecode the build emits (above).
+// cannot read (detekt 1.23.6 on Kotlin 1.9: "Invalid value (25) passed to
+// --jvm-target", RUN 2026-12-01; 1.23.8 is on Kotlin 2.0, whose highest
+// is 22); it analyses for the bytecode the build emits (above).
 tasks.withType<io.gitlab.arturbosch.detekt.Detekt>().configureEach { jvmTarget = "17" }
 tasks.withType<io.gitlab.arturbosch.detekt.DetektCreateBaselineTask>().configureEach { jvmTarget = "17" }
 

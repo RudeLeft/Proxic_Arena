@@ -134,7 +134,7 @@ jobs:
       - uses: actions/checkout@v5.1.0
       # Spec 0130 step 2: Java 25 compiles and tests the server (the Gradle
       # toolchain, found through JAVA_HOME_25_X64: gradle.properties); Gradle
-      # 8.10.2 itself cannot run on 25, so 17, listed last, stays JAVA_HOME.
+      # 8 itself (8.14.8 too) cannot run on 25, so 17, listed last, stays JAVA_HOME.
       - uses: actions/setup-java@v5.7.0
         with:
           distribution: temurin
@@ -235,7 +235,7 @@ jobs:
       - uses: actions/checkout@v5.1.0
       # Spec 0130 step 2: Java 25 compiles and tests the server (the Gradle
       # toolchain, found through JAVA_HOME_25_X64: gradle.properties); Gradle
-      # 8.10.2 itself cannot run on 25, so 17, listed last, stays JAVA_HOME.
+      # 8 itself (8.14.8 too) cannot run on 25, so 17, listed last, stays JAVA_HOME.
       - uses: actions/setup-java@v5.7.0
         with:
           distribution: temurin

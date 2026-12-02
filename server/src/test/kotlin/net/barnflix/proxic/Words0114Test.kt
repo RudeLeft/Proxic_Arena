@@ -64,7 +64,7 @@ class Words0114Test {
         Room(UUID.randomUUID(), UUID.randomUUID(), "open-format", 2, RoomStatus.OPEN, 1, members.toList())
 
     @Test
-    fun `W2-118 a room with no host is "A room"`() {
+    fun `W2-118 a room with no host is called A room`() {
         assertEquals("A room", room().displayName())
         val pat = RoomMember(UUID.randomUUID(), "pat", "Pat", 1, null, null, false, true)
         assertEquals("Pat's room", room(pat).displayName())

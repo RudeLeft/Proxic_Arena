@@ -149,7 +149,7 @@ fun Route.userSocket(
                     // The lobby owns everything else it recognises.
                     // It answers the client itself, because most of
                     // its replies go to OTHER connections too.
-                    type != null && message != null && session?.handles(type) == true ->
+                    type != null && session?.handles(type) == true ->
                         session.handle(type, message)
 
                     else ->

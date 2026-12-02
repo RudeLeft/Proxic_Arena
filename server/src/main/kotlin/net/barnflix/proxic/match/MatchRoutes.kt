@@ -146,7 +146,7 @@ fun Route.matchRoutes(
             call.respond(CurrentMatchResponse(match?.viewFor(callerId())))
         }
 
-        /**
+        /*
          * §6.162 — the escape hatch.
          *
          * A match that has stopped responding leaves its room
