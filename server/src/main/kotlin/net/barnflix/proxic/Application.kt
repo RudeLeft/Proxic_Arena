@@ -8,7 +8,7 @@ import io.ktor.server.http.content.*
 import io.ktor.server.netty.*
 import io.ktor.server.plugins.autohead.*
 import io.ktor.server.plugins.callid.*
-import io.ktor.server.plugins.callloging.*
+import io.ktor.server.plugins.calllogging.*
 import io.ktor.server.plugins.contentnegotiation.*
 import io.ktor.server.plugins.statuspages.*
 import io.ktor.server.request.*
@@ -75,10 +75,10 @@ import net.barnflix.proxic.room.matchSetupRoutes
 import net.barnflix.proxic.room.roomRoutes
 import org.slf4j.event.Level
 import java.io.File
-import java.time.Duration
 import java.util.UUID
 import java.util.concurrent.atomic.AtomicLong
 import kotlin.system.exitProcess
+import kotlin.time.Duration.Companion.seconds
 
 /**
  * Arena Server — Phase 1 Application Foundation.
@@ -104,13 +104,18 @@ fun main() {
     embeddedServer(
         Netty,
         configure = {
+            // Ktor 3 (spec 0130 step 4): the port and host are a connector
+            // here, beside the engine's settings; Ktor 3 has no overload
+            // taking both a port and an engine configuration.
+            connector {
+                port = config.port
+                host = config.host
+            }
             // §1.100 — a connection that opens and then says nothing
             // holds a thread and a socket. These bound both ends.
             requestReadTimeoutSeconds = Limits.REQUEST_READ_TIMEOUT_SECONDS
             responseWriteTimeoutSeconds = Limits.RESPONSE_WRITE_TIMEOUT_SECONDS
         },
-        port = config.port,
-        host = config.host,
     ) {
         module(config)
     }.start(wait = true)
@@ -264,9 +269,9 @@ private fun Application.installPluginsAndDependencies(config: ServerConfig): Dep
     installHttpEfficiency()
 
     install(WebSockets) {
-        // Ktor 2.x takes java.time.Duration here, not kotlin.time.
-        pingPeriod = Duration.ofSeconds(Limits.WS_PING_SECONDS)
-        timeout = Duration.ofSeconds(Limits.WS_TIMEOUT_SECONDS)
+        // Ktor 3 takes kotlin.time.Duration here (Ktor 2 took java.time's).
+        pingPeriod = Limits.WS_PING_SECONDS.seconds
+        timeout = Limits.WS_TIMEOUT_SECONDS.seconds
         // §1.100 — a hostile or broken client must not be able to
         // make the server allocate without bound. Idle sockets are
         // handled by the ping/timeout pair above: a peer that stops
@@ -324,7 +329,7 @@ private fun Application.installPluginsAndDependencies(config: ServerConfig): Dep
             .onFailure { log.error("database migration failed; continuing degraded", it) }
     }
 
-    environment.monitor.subscribe(ApplicationStopped) { database?.close() }
+    monitor.subscribe(ApplicationStopped) { database?.close() }
 
     // §1.65 — one handshake at startup. A worker costs ~611 MB and
     // ~2.8 s, so probing per readiness request would be a
@@ -553,6 +558,8 @@ private fun Route.databaseRoutes(
     // everybody, the launcher refuses new games, the Admin page switches it.
     val updateWaiting = UpdateWaiting()
     val lobby = lobbyService(database, roomService, lobbyHub, accountChanges, updateWaiting)
+    // Before ApplicationStopped closes the database (spec 0130 step 4).
+    application.monitor.subscribe(ApplicationStopping) { lobby.timers.cancel() }
     // PHASE_06 §6.107-§6.109 — where a decision reaches a
     // human, and the runtime that publishes into it. Both live
     // out here with the other sockets rather than inside
@@ -799,7 +806,7 @@ private fun Route.startCategoryFill(
             filledSome = { hallCache?.invalidate() },
         )
     categoryFill.start()
-    application.environment.monitor.subscribe(ApplicationStopped) { categoryFill.stop() }
+    application.monitor.subscribe(ApplicationStopped) { categoryFill.stop() }
 }
 
 /**

@@ -65,7 +65,13 @@ class StuckSocketWireTest {
     fun `a socket that stops reading holds up neither the pump nor the other player`() {
         val server = embeddedServer(Netty, port = 0, host = "127.0.0.1", module = app).start(wait = false)
         try {
-            val port = runBlocking { server.resolvedConnectors().first().port }
+            val port =
+                runBlocking {
+                    server.engine
+                        .resolvedConnectors()
+                        .first()
+                        .port
+                }
             val stuck = open(port, "alice", receiveBuffer = 4 * 1024)
             val reader = open(port, "bob")
             stuck.use {

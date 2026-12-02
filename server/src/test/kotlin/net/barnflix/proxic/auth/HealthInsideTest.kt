@@ -60,7 +60,13 @@ class HealthInsideTest {
                 }
             }.start(wait = false)
         try {
-            val port = runBlocking { server.resolvedConnectors().first().port }
+            val port =
+                runBlocking {
+                    server.engine
+                        .resolvedConnectors()
+                        .first()
+                        .port
+                }
             assertEquals(200, statusFrom(null, port, "/api/health/live"), "from 127.0.0.1")
             assertEquals(200, statusFrom(null, port, "/api/health/ready"), "from 127.0.0.1")
             assertEquals(404, statusFrom("127.0.0.2", port, "/api/health/live"), "from 127.0.0.2")

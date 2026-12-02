@@ -175,7 +175,13 @@ class EarlyMatchSocketsTest {
                 Thread.sleep(50)
             }
             assertNotNull(live.pending(), "the impostor's question never arrived")
-            val port = runBlocking { server.resolvedConnectors().first().port }
+            val port =
+                runBlocking {
+                    server.engine
+                        .resolvedConnectors()
+                        .first()
+                        .port
+                }
             val match = MatchStore(source()).find(launched.match.matchId)!!
             assertEquals(MatchStatus.RUNNING, match.status)
             return body(Game(runtime, hub, match, room, port))

@@ -10,6 +10,7 @@ import io.ktor.server.application.ApplicationCall
 import io.ktor.server.application.call
 import io.ktor.server.application.install
 import io.ktor.server.plugins.compression.Compression
+import io.ktor.server.plugins.compression.CompressionConfig
 import io.ktor.server.plugins.compression.condition
 import io.ktor.server.plugins.compression.gzip
 import io.ktor.server.plugins.compression.matchContentType
@@ -51,6 +52,11 @@ internal fun compressible(
 
 fun Application.installHttpEfficiency() {
     install(Compression) {
+        // Answers only. Ktor 3's Compression also unpacks gzipped REQUEST
+        // bodies by default (Mode.All); Ktor 2's never did, and BodySizeLimit
+        // (Limits.kt) counts the bytes a route reads as the bytes sent, so a
+        // small gzipped body must not become a large one (spec 0130 step 4).
+        mode = CompressionConfig.Mode.CompressResponse
         gzip {
             minimumSize(MIN_COMPRESSED_BYTES)
             // The types worth compressing; everything else (pictures, fonts) goes as it is.

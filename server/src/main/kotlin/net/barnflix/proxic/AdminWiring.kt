@@ -24,7 +24,7 @@ internal fun Route.startSessionMaintenance(
             alsoSweep = { signIns.purge() },
         )
     maintenance.start()
-    application.environment.monitor.subscribe(ApplicationStopped) {
+    application.monitor.subscribe(ApplicationStopped) {
         maintenance.stop()
     }
 }

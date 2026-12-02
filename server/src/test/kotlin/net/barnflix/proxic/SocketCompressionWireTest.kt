@@ -36,7 +36,13 @@ class SocketCompressionWireTest {
     ): T {
         val server = embeddedServer(Netty, port = 0, host = "127.0.0.1", module = app).start(wait = false)
         try {
-            val port = runBlocking { server.resolvedConnectors().first().port }
+            val port =
+                runBlocking {
+                    server.engine
+                        .resolvedConnectors()
+                        .first()
+                        .port
+                }
             return body(port)
         } finally {
             server.stop(0, 1_000)

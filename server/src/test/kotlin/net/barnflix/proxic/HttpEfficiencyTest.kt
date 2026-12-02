@@ -6,13 +6,18 @@ import io.ktor.client.request.post
 import io.ktor.client.request.setBody
 import io.ktor.client.statement.HttpResponse
 import io.ktor.client.statement.bodyAsText
-import io.ktor.client.statement.readBytes
+import io.ktor.client.statement.readRawBytes
 import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.contentType
+import io.ktor.server.request.receiveChannel
+import io.ktor.server.response.respondText
+import io.ktor.server.routing.post
+import io.ktor.server.routing.routing
 import io.ktor.server.testing.ApplicationTestBuilder
 import io.ktor.server.testing.testApplication
+import io.ktor.utils.io.toByteArray
 import net.barnflix.proxic.auth.Accounts
 import net.barnflix.proxic.auth.CSRF_COOKIE
 import net.barnflix.proxic.auth.Role
@@ -131,7 +136,7 @@ class HttpEfficiencyTest {
         }
 
     private suspend fun HttpResponse.bytes(): ByteArray {
-        val raw = readBytes()
+        val raw = readRawBytes()
         val gzipped = headers[HttpHeaders.ContentEncoding] == "gzip"
         return if (gzipped) GZIPInputStream(raw.inputStream()).readBytes() else raw
     }
@@ -213,7 +218,7 @@ class HttpEfficiencyTest {
                 assertEquals(HttpStatusCode.NotModified, again.status)
                 assertEquals(tag, again.headers[HttpHeaders.ETag])
                 assertEquals(listOf("no-cache"), again.headers.getAll(HttpHeaders.CacheControl))
-                assertEquals(0, again.readBytes().size)
+                assertEquals(0, again.readRawBytes().size)
             }
             val changed = client.get("/lobby") { header(HttpHeaders.IfNoneMatch, "W/\"something-else\"") }
             assertEquals(HttpStatusCode.OK, changed.status)
@@ -269,6 +274,53 @@ class HttpEfficiencyTest {
         assertFalse(compressible(io.ktor.http.HttpMethod.Post, "/api/admin/invites"))
         assertFalse(compressible(io.ktor.http.HttpMethod.Head, "/assets/x.js"))
     }
+
+    /**
+     * Spec 0130 step 4: Ktor 3's Compression also unpacks a gzipped REQUEST
+     * by default (Mode.All); ours answers only, as Ktor 2's did, so the body
+     * limit (Limits.kt) counts the bytes a route reads. A route reading the
+     * raw body gets the gzip bytes as sent. Without `mode = CompressResponse`
+     * in installHttpEfficiency it gets the unpacked text (RUN 2026-12-01).
+     * (A typed `receive<T>()` is not reached by the unpacking either way:
+     * ContentNegotiation reads first.)
+     */
+    @Test
+    fun `a gzipped request body is not unpacked`() =
+        testApplication {
+            application {
+                installHttpEfficiency()
+                routing {
+                    post("/echo") {
+                        call.respondText(
+                            call
+                                .receiveChannel()
+                                .toByteArray()
+                                .size
+                                .toString(),
+                        )
+                    }
+                }
+            }
+            val text = "the quick brown fox ".repeat(100).toByteArray()
+            val packed =
+                java.io
+                    .ByteArrayOutputStream()
+                    .also { out ->
+                        java.util.zip
+                            .GZIPOutputStream(out)
+                            .use { it.write(text) }
+                    }.toByteArray()
+            val answer =
+                client.post("/echo") {
+                    header(HttpHeaders.ContentEncoding, "gzip")
+                    setBody(packed)
+                }
+            assertEquals(
+                packed.size.toString(),
+                answer.bodyAsText(),
+                "the route read the bytes as sent, not ${text.size}",
+            )
+        }
 
     @Test
     fun `the page names its build by a hash the page can compare, and nothing else`() {

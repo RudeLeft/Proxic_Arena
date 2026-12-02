@@ -5,7 +5,7 @@ import io.ktor.client.request.header
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
 import io.ktor.client.statement.HttpResponse
-import io.ktor.client.statement.readBytes
+import io.ktor.client.statement.readRawBytes
 import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
@@ -173,7 +173,7 @@ class WebpRoutesTest {
                 assertEquals(HttpStatusCode.OK, answer.status, address)
                 assertEquals("image/webp", answer.headers[HttpHeaders.ContentType], address)
                 assertEquals(CACHE, answer.headers[HttpHeaders.CacheControl], address)
-                assertEquals(bytes, answer.readBytes().size, "$address: the WebP copy")
+                assertEquals(bytes, answer.readRawBytes().size, "$address: the WebP copy")
             }
             assertEquals(HttpStatusCode.Unauthorized, client.get("/api/pictures/$sha").status, "no session")
             assertEquals(HttpStatusCode.NotFound, getAs(pat, "/api/pictures/${"e".repeat(64)}").status)
@@ -184,14 +184,14 @@ class WebpRoutesTest {
             for (address in listOf("/api/pictures/$sha", "/api/decks/$deck/assets/$sha")) {
                 val full = getAs(pat, "$address?size=full")
                 assertEquals(ContentType.Image.JPEG.toString(), full.headers[HttpHeaders.ContentType], address)
-                assertEquals(OLD_CLOSE_UP, full.readBytes().size)
+                assertEquals(OLD_CLOSE_UP, full.readRawBytes().size)
                 val small = getAs(pat, address)
                 assertEquals(ContentType.Image.PNG.toString(), small.headers[HttpHeaders.ContentType], address)
                 assertEquals(CACHE, small.headers[HttpHeaders.CacheControl], address)
-                assertEquals(OLD_TABLE, small.readBytes().size)
+                assertEquals(OLD_TABLE, small.readRawBytes().size)
             }
             pngTable.delete()
-            assertEquals(ORIGINAL, getAs(pat, "/api/pictures/$sha").readBytes().size, "then the original")
+            assertEquals(ORIGINAL, getAs(pat, "/api/pictures/$sha").readRawBytes().size, "then the original")
         }
 
     private companion object {

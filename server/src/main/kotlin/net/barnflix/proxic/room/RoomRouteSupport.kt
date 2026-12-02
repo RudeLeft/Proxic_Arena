@@ -6,7 +6,7 @@ import io.ktor.server.application.call
 import io.ktor.server.plugins.callid.callId
 import io.ktor.server.request.receive
 import io.ktor.server.response.respond
-import io.ktor.util.pipeline.PipelineContext
+import io.ktor.server.routing.RoutingContext
 import net.barnflix.proxic.ErrorResponse
 import net.barnflix.proxic.PRINCIPAL_KEY
 import java.util.UUID
@@ -23,7 +23,7 @@ import java.util.UUID
 // that does not exist give the same 404, and a rule spelled out at
 // nine call sites is a rule that is wrong at one of them.
 
-internal typealias Handler = PipelineContext<Unit, ApplicationCall>
+internal typealias Handler = RoutingContext
 
 internal fun Handler.callerId(): UUID = call.attributes[PRINCIPAL_KEY].user.userId
 

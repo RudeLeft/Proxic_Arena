@@ -7,10 +7,10 @@ import io.ktor.server.plugins.callid.callId
 import io.ktor.server.request.receive
 import io.ktor.server.response.respond
 import io.ktor.server.routing.Route
+import io.ktor.server.routing.RoutingContext
 import io.ktor.server.routing.get
 import io.ktor.server.routing.post
 import io.ktor.server.routing.route
-import io.ktor.util.pipeline.PipelineContext
 import kotlinx.serialization.Serializable
 import net.barnflix.proxic.ErrorResponse
 import net.barnflix.proxic.PRINCIPAL_KEY
@@ -266,7 +266,7 @@ private fun Route.watchRoute(
 
 // --- plumbing ---------------------------------------------------------------
 
-private typealias Handler = PipelineContext<Unit, ApplicationCall>
+private typealias Handler = RoutingContext
 
 private fun Handler.callerId(): UUID = call.attributes[PRINCIPAL_KEY].user.userId
 

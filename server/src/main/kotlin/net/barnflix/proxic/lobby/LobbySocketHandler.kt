@@ -1,6 +1,7 @@
 package net.barnflix.proxic.lobby
 
 import io.ktor.websocket.Frame
+import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -17,6 +18,7 @@ import net.barnflix.proxic.room.RoomAnnouncer
 import net.barnflix.proxic.room.RoomService
 import net.barnflix.proxic.room.RoomStatus
 import net.barnflix.proxic.room.directoryEntry
+import org.slf4j.LoggerFactory
 import java.time.Duration
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
@@ -130,7 +132,24 @@ class LobbyService(
             },
         )
     }
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+
+    /**
+     * The lobby's timers (an invitation's offline grace, [departed]),
+     * cancelled when the server stops, before the database closes
+     * (Application.kt). A timer that fails (its database gone mid-query)
+     * is logged here rather than left to the thread's default handler.
+     * Found at spec 0130 step 4: a grace timer outliving its server read
+     * the closed pool, and Ktor 3's test host reports any such uncaught
+     * failure as a later test's.
+     */
+    val timers: Job = SupervisorJob()
+    private val scope =
+        CoroutineScope(
+            timers + Dispatchers.Default +
+                CoroutineExceptionHandler { _, failure ->
+                    LoggerFactory.getLogger(LobbyService::class.java).warn("a lobby timer failed", failure)
+                },
+        )
     private val goneSince = ConcurrentHashMap<UUID, Job>()
 
     /**

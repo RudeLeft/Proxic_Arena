@@ -68,7 +68,7 @@ fun stopMatchesWithServer(
     matchRuntime: MatchRuntime,
     hub: MatchHub,
 ) {
-    route.application.environment.monitor.subscribe(ApplicationStopPreparing) {
+    route.application.monitor.subscribe(ApplicationStopPreparing) {
         val stopped = matchRuntime.stopAll { match -> tellServerStopping(hub, match) }
         if (stopped > 0) {
             log.warn("server stopping: $stopped game(s) could not be finished; their players were told")
@@ -78,7 +78,7 @@ fun stopMatchesWithServer(
         }
     }
     // Whatever began after that (nothing should): stopped all the same.
-    route.application.environment.monitor.subscribe(ApplicationStopped) {
+    route.application.monitor.subscribe(ApplicationStopped) {
         matchRuntime.stopAll()
     }
 }

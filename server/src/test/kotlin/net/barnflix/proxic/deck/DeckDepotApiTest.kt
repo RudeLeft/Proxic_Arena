@@ -7,7 +7,7 @@ import io.ktor.client.request.post
 import io.ktor.client.request.setBody
 import io.ktor.client.statement.HttpResponse
 import io.ktor.client.statement.bodyAsText
-import io.ktor.client.statement.readBytes
+import io.ktor.client.statement.readRawBytes
 import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
@@ -415,13 +415,13 @@ class DeckDepotApiTest {
 
             val small = getAs(pat, "/api/decks/$deck/assets/$sha")
             val full = getAs(pat, "/api/decks/$deck/assets/$sha?size=full")
-            assertEquals(SMALL_BYTES, small.readBytes().size, "the grid's copy")
-            assertEquals(FULL_BYTES, full.readBytes().size, "the full scan")
+            assertEquals(SMALL_BYTES, small.readRawBytes().size, "the grid's copy")
+            assertEquals(FULL_BYTES, full.readRawBytes().size, "the full scan")
             // Spec 0015 — once the light close-up copy exists, the zoom gets it, as a JPEG.
             zoom.mkdirs()
             java.io.File(zoom, "$sha.jpg").writeBytes(ByteArray(SMALL_BYTES + 1) { 3 })
             val closeUp = getAs(pat, "/api/decks/$deck/assets/$sha?size=full")
-            assertEquals(SMALL_BYTES + 1, closeUp.readBytes().size, "the close-up copy")
+            assertEquals(SMALL_BYTES + 1, closeUp.readRawBytes().size, "the close-up copy")
             assertEquals(ContentType.Image.JPEG, closeUp.contentType()?.withoutParameters())
             assertEquals(ContentType.Image.PNG, small.contentType()?.withoutParameters())
             zoom.deleteRecursively()

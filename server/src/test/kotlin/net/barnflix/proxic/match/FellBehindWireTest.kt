@@ -71,7 +71,13 @@ class FellBehindWireTest {
     fun `a socket that stops reading is cut off and its connection ends`() {
         val server = embeddedServer(Netty, port = 0, host = "127.0.0.1", module = app).start(wait = false)
         try {
-            val port = runBlocking { server.resolvedConnectors().first().port }
+            val port =
+                runBlocking {
+                    server.engine
+                        .resolvedConnectors()
+                        .first()
+                        .port
+                }
             val stuck = open(port, "alice", receiveBuffer = 4 * 1024, path = "/cut")
             val reader = open(port, "bob", path = "/cut")
             stuck.use {

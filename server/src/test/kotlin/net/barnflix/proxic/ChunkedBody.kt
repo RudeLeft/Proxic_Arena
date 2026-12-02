@@ -18,7 +18,8 @@ class ChunkedBody(
         var at = 0
         while (at < bytes.size) {
             val size = minOf(PIECE_BYTES, bytes.size - at)
-            channel.writeFully(bytes, at, size)
+            // Ktor 3: (array, startIndex, endIndex), not Ktor 2's (array, offset, length).
+            channel.writeFully(bytes, at, at + size)
             channel.flush()
             at += size
         }

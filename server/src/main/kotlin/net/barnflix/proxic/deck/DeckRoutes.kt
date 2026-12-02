@@ -3,21 +3,23 @@ package net.barnflix.proxic.deck
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.content.PartData
 import io.ktor.http.content.forEachPart
-import io.ktor.http.content.streamProvider
 import io.ktor.server.application.ApplicationCall
 import io.ktor.server.application.call
+import io.ktor.server.request.path
 import io.ktor.server.request.receiveMultipart
 import io.ktor.server.response.respond
 import io.ktor.server.routing.Route
+import io.ktor.server.routing.RoutingContext
 import io.ktor.server.routing.delete
 import io.ktor.server.routing.get
 import io.ktor.server.routing.post
 import io.ktor.server.routing.route
-import io.ktor.util.pipeline.PipelineContext
+import io.ktor.utils.io.readAvailable
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import net.barnflix.proxic.ErrorResponse
+import net.barnflix.proxic.Limits
 import net.barnflix.proxic.PRINCIPAL_KEY
 import net.barnflix.proxic.PlayerWords
 import net.barnflix.proxic.ServerConfig
@@ -381,7 +383,7 @@ fun Route.deckRoutes(
 }
 
 /** The deck id in the path, or null when it is not a uuid. */
-internal fun PipelineContext<Unit, ApplicationCall>.deckIdOrNull(): UUID? =
+internal fun RoutingContext.deckIdOrNull(): UUID? =
     call.parameters["deckId"]?.let { runCatching { UUID.fromString(it) }.getOrNull() }
 
 internal fun ShareRecipient.view(): ShareRecipientView =
@@ -401,7 +403,7 @@ internal fun ShareRecipient.view(): ShareRecipientView =
  * attribute rather than taking a user id from anywhere a client can
  * influence (§4.6).
  */
-internal fun PipelineContext<Unit, ApplicationCall>.callerId(): UUID = call.attributes[PRINCIPAL_KEY].user.userId
+internal fun RoutingContext.callerId(): UUID = call.attributes[PRINCIPAL_KEY].user.userId
 
 private fun deckDetail(
     dataSource: DataSource,
@@ -536,8 +538,7 @@ private fun deleteDeck(
     }
 
 /** The Ktor handler receiver, aliased so the signature fits a line. */
-internal typealias ImportContext =
-    io.ktor.util.pipeline.PipelineContext<Unit, io.ktor.server.application.ApplicationCall>
+internal typealias ImportContext = RoutingContext
 
 /**
  * The import handler, extracted because `deckRoutes` had grown past
@@ -575,7 +576,12 @@ internal suspend fun ImportContext.handleImport(
     try {
         var bytes = 0L
         var tooLarge = false
-        call.receiveMultipart().forEachPart { part ->
+        // Ktor 3 caps one part at 50 MiB unless told otherwise, and a deck
+        // package is up to 150 MB (spec 0130 step 4). The cap is set to the
+        // route's own body limit, which the whole body is counted against
+        // (BodySizeLimit): no part can reach it, so the limits that refuse an
+        // upload stay ours -- that count, and MAX_ARCHIVE_BYTES below.
+        call.receiveMultipart(formFieldLimit = Limits.bodyLimitFor(call.request.path())).forEachPart { part ->
             if (part is PartData.FormItem && part.name == "name") {
                 typedName = part.value
             }
@@ -586,24 +592,25 @@ internal suspend fun ImportContext.handleImport(
                 originalName = part.originalFileName
                     ?.substringAfterLast('/')
                     ?.substringAfterLast('\\') ?: originalName
+                // Ktor 3: the part's bytes as a channel (`provider`), read
+                // a piece at a time as before (`streamProvider` is deprecated).
+                val input = part.provider()
                 upload.outputStream().use { out ->
-                    part.streamProvider().use { input ->
-                        val buffer = ByteArray(64 * 1024)
-                        while (true) {
-                            val read = input.read(buffer)
-                            if (read <= 0) break
-                            bytes += read
-                            // Carry-forward C1: the route's
-                            // OWN limit. The global body
-                            // limit is 1 MB and must stay
-                            // there, or every endpoint would
-                            // accept a deck-sized body.
-                            if (bytes > PackageLimits.MAX_ARCHIVE_BYTES) {
-                                tooLarge = true
-                                return@use
-                            }
-                            out.write(buffer, 0, read)
+                    val buffer = ByteArray(64 * 1024)
+                    while (true) {
+                        val read = input.readAvailable(buffer, 0, buffer.size)
+                        if (read < 0) break
+                        bytes += read
+                        // Carry-forward C1: the route's
+                        // OWN limit. The global body
+                        // limit is 1 MB and must stay
+                        // there, or every endpoint would
+                        // accept a deck-sized body.
+                        if (bytes > PackageLimits.MAX_ARCHIVE_BYTES) {
+                            tooLarge = true
+                            return@use
                         }
+                        out.write(buffer, 0, read)
                     }
                 }
             }

@@ -37,7 +37,7 @@ internal fun Route.startRoomMaintenance(
             },
         )
     roomMaintenance.start()
-    application.environment.monitor.subscribe(ApplicationStopped) {
+    application.monitor.subscribe(ApplicationStopped) {
         roomMaintenance.stop()
     }
 }

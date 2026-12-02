@@ -8,7 +8,7 @@ import io.ktor.client.request.put
 import io.ktor.client.request.setBody
 import io.ktor.client.statement.HttpResponse
 import io.ktor.client.statement.bodyAsText
-import io.ktor.client.statement.readBytes
+import io.ktor.client.statement.readRawBytes
 import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
@@ -555,7 +555,7 @@ class AdminApiTest {
             val got = call(admin, "GET", "/api/admin/matches/$matchId/record")
             assertEquals(HttpStatusCode.OK, got.status)
             assertTrue(got.headers[HttpHeaders.ContentDisposition].orEmpty().contains("attachment"))
-            val bytes = got.readBytes()
+            val bytes = got.readRawBytes()
             val text =
                 java.util.zip
                     .GZIPInputStream(bytes.inputStream())
@@ -671,7 +671,7 @@ class AdminApiTest {
             val zip = call(admin, "GET", "/api/admin/reports/$number/zip")
             assertEquals(HttpStatusCode.OK, zip.status)
             val entries = mutableMapOf<String, String>()
-            java.util.zip.ZipInputStream(zip.readBytes().inputStream()).use { input ->
+            java.util.zip.ZipInputStream(zip.readRawBytes().inputStream()).use { input ->
                 generateSequence { input.nextEntry }.forEach { entries[it.name] = input.readBytes().decodeToString() }
             }
             val folder = "proxic-report-$number/"

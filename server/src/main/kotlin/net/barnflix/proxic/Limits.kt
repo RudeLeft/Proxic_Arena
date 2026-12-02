@@ -19,6 +19,8 @@ import io.ktor.server.response.respond
 import io.ktor.util.AttributeKey
 import io.ktor.utils.io.ByteReadChannel
 import io.ktor.utils.io.WriterScope
+import io.ktor.utils.io.readAvailable
+import io.ktor.utils.io.writeFully
 import io.ktor.utils.io.writer
 import kotlinx.coroutines.Job
 import kotlinx.serialization.json.Json
@@ -176,8 +178,8 @@ internal fun ApplicationCall.bodyTooLarge(): ErrorResponse =
  *    instead, whatever the call answers after that is replaced, here in
  *    the send pipeline, by the same 413 the first gate gives.
  *
- * No request decompression is installed (Ktor 2.3's Compression only
- * encodes answers), so the bytes counted are the bytes the route reads.
+ * No request decompression is installed (Ktor's Compression plugin is
+ * configured to encode answers only; HttpEfficiency.kt), so the bytes counted are the bytes the route reads.
  * WebSocket frames are bounded by `MAX_WS_FRAME_BYTES`, not here.
  */
 val BodySizeLimit =
@@ -199,7 +201,8 @@ val BodySizeLimit =
             if (call.isWebSocketUpgrade()) return@on body
             val limit = Limits.bodyLimitFor(call.request.path())
             val counter = call.application.writer(autoFlush = true) { countInto(call, body, limit) }
-            call.attributes.put(BODY_COUNTER, counter)
+            // Ktor 3: a WriterJob is no longer a Job; it carries one.
+            call.attributes.put(BODY_COUNTER, counter.job)
             counter.channel
         }
 
@@ -253,7 +256,8 @@ private suspend fun WriterScope.countInto(
                     call.request.path(),
                     limit,
                 )
-                channel.close(BodyTooLargeException(limit))
+                // Ktor 3: cancel(cause) is what Ktor 2's close(cause) did.
+                channel.cancel(BodyTooLargeException(limit))
                 return
             }
             channel.writeFully(buffer, 0, read)
@@ -261,6 +265,6 @@ private suspend fun WriterScope.countInto(
     } catch (cancelled: CancellationException) {
         throw cancelled
     } catch (failed: Throwable) {
-        channel.close(failed)
+        channel.cancel(failed)
     }
 }

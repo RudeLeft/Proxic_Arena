@@ -236,5 +236,5 @@ fun Route.startPictureCleanup(
 ) {
     val schedule = PictureCleanupSchedule(PictureCleanup(dataSource, dataRoot, inPlay), application.log)
     schedule.start()
-    application.environment.monitor.subscribe(ApplicationStopped) { schedule.stop() }
+    application.monitor.subscribe(ApplicationStopped) { schedule.stop() }
 }

@@ -233,7 +233,7 @@ internal suspend fun ApplicationCall.answer(
     }
 }
 
-private suspend fun io.ktor.util.pipeline.PipelineContext<Unit, ApplicationCall>.createAccount(admin: AdminServices) {
+private suspend fun io.ktor.server.routing.RoutingContext.createAccount(admin: AdminServices) {
     val by = call.asAdmin(admin) ?: return
     val body =
         runCatching { call.receive<CreateAccountRequest>() }.getOrNull()
@@ -276,7 +276,7 @@ private suspend fun io.ktor.util.pipeline.PipelineContext<Unit, ApplicationCall>
     admin.accountsChanged()
 }
 
-private suspend fun io.ktor.util.pipeline.PipelineContext<Unit, ApplicationCall>.changeStatus(admin: AdminServices) {
+private suspend fun io.ktor.server.routing.RoutingContext.changeStatus(admin: AdminServices) {
     val by = call.asAdmin(admin) ?: return
     val userId = call.userIdParam() ?: return
     val status =
@@ -294,7 +294,7 @@ private suspend fun io.ktor.util.pipeline.PipelineContext<Unit, ApplicationCall>
     }
 }
 
-private suspend fun io.ktor.util.pipeline.PipelineContext<Unit, ApplicationCall>.changeRole(admin: AdminServices) {
+private suspend fun io.ktor.server.routing.RoutingContext.changeRole(admin: AdminServices) {
     val by = call.asAdmin(admin) ?: return
     val userId = call.userIdParam() ?: return
     val role =
@@ -312,7 +312,7 @@ private suspend fun io.ktor.util.pipeline.PipelineContext<Unit, ApplicationCall>
     }
 }
 
-private suspend fun io.ktor.util.pipeline.PipelineContext<Unit, ApplicationCall>.signOut(admin: AdminServices) {
+private suspend fun io.ktor.server.routing.RoutingContext.signOut(admin: AdminServices) {
     val by = call.asAdmin(admin) ?: return
     val userId = call.userIdParam() ?: return
     val (change, revoked) = admin.adminAccounts.signOutEverywhere(userId)
@@ -321,7 +321,7 @@ private suspend fun io.ktor.util.pipeline.PipelineContext<Unit, ApplicationCall>
     }
 }
 
-private suspend fun io.ktor.util.pipeline.PipelineContext<Unit, ApplicationCall>.forceClose(admin: AdminServices) {
+private suspend fun io.ktor.server.routing.RoutingContext.forceClose(admin: AdminServices) {
     val by = call.asAdmin(admin) ?: return
     val roomId =
         call.parameters["roomId"]?.let { runCatching { UUID.fromString(it) }.getOrNull() }
