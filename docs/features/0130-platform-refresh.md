@@ -1,6 +1,6 @@
 # 0130 — Platform refresh: every library, tool and base image brought current
 
-**Status:** **Approved by the owner 2026-12-01 (by prompt)**; steps 1-3 built 2026-12-01 (As built, at the end). Steps 4-10 to follow, one at a time.
+**Status:** **Approved by the owner 2026-12-01 (by prompt)**; steps 1-3 and 3b built 2026-12-01 (As built, at the end). Steps 4-10 to follow, then the server's Java 25 bytecode (Later, below the steps), one at a time.
 
 **Owner decisions** (2026-12-01, by prompt), verbatim as given:
 
@@ -33,6 +33,7 @@ Each step is its own commit (or commits), with all local gates PASS, the image b
 | 1 | **Patch and minor updates, no majors.** Server libraries within their lines, the worker's test library, the frontend's tools and libraries within their majors, Node 24's newest release, Temurin 17's newest patch, the other base images' newest patch. Prettier's formatting changes in their own commit. | Gates; image on stack B; `match.spec.ts`. |
 | 2 | **Java 25**: Temurin 25 images, CI `setup-java`, the Gradle toolchain. The worker's bytecode stays `release 17` unless something needs more. | Gates on 25; the worker plays a game (`scripts/play-a-game.py`); image on stack B; a real-click game. |
 | 3 | **Kotlin 2.0.x + ktlint-gradle + detekt 1.23.8, on Gradle 8.14.x**, still Ktor 2. | ktlint and detekt clean with no new suppressions; gates; a real-click game. |
+| 3b | **The worker's bytecode to Java 25** (owner 2026-12-01, by prompt: "Worker now, server later"): `forge-worker/pom.xml` `maven.compiler.release` 17 → 25. Forge 2.0.16's own jars stay release 17. No worker code changes in this step; from here on the worker MAY use Java 25 language features. Everything that runs the worker jar must be Java 25 (it already is in the image and CI's Lab jobs; developers' Lab scripts need a Java 25 `java`). | The jar's own classes are class-file major version 69; gates; every Lab scenario CI plays on Java 25 (+ `check-token-speed`); image on stack B; a real-click game. |
 | 4 | **Ktor 3** (the newest 3.x that works with Kotlin 2.0.x) + Netty 4.2 + kotlinx. Ktor 3 limits a multipart upload to 50 MiB by default; our deck limit is 150 MB (`PackageLimits.MAX_ARCHIVE_BYTES`), so `DeckRoutes.kt`'s `receiveMultipart` sets `formFieldLimit` from it. | A test that sends a 50-150 MB package and is accepted (and fails without `formFieldLimit`); WebSocket and deck routes green; a real-click game. |
 | 5 | **Gradle 9.x.** | Gates; lockfile rewritten; CI's server shards green. |
 | 6 | **Flyway, HikariCP, Testcontainers 2** (the newest stable of each). | Every migration from empty on a clean database; database tests green; a real-click game. |
@@ -40,6 +41,8 @@ Each step is its own commit (or commits), with all local gates PASS, the image b
 | 8 | **Vite 8 + `@vitejs/plugin-react`**, then **ESLint 10**, **TypeScript 5.9** (if step 1 did not already), **jsdom**, each pushed separately. | `earlyFiles()` and `early.test.ts` re-proved (the built file names the early loader reads); the loading measure; a real-click game. |
 | 9 | **GitHub Actions majors** (checkout, setup-java, setup-node, cache, upload/download-artifact, docker actions). | A full CI run green on the pushed commit. |
 | 10 | **PostgreSQL 18.7**, last. A written and rehearsed Unraid backup and restore runbook in `docs/operations/` first; the image's data path changes from 18 on (`/var/lib/postgresql`, not `/var/lib/postgresql/data`), so the Unraid volume mapping changes with it. The owner is present for the live move. | The runbook rehearsed on a copy of real data (dump, restore on 18.7, row counts match); every suite green on 18.7; the live move with the owner. |
+
+**Later, not one of the ten: the server's bytecode to Java 25** (owner 2026-12-01, "Worker now, server later"). The server stays Java 17 bytecode (`server/build.gradle.kts`: Kotlin `jvmTarget` and Java `release`) because Kotlin 2.0.x, the newest detekt 1.23.8 can analyse, emits at most Java 22 bytecode. When detekt has a stable release for Kotlin 2.3+ (the first Kotlin that targets Java 25), Kotlin moves up (owner decision 2) and the server's `jvmTarget`, Java `release` and detekt `jvmTarget` go to 25 together, with the same proof as a step (gates, image on stack B, a real-click game).
 
 ## Rules and boundaries
 
@@ -193,3 +196,28 @@ Versions checked against Maven Central, the Gradle Plugin Portal and services.gr
 - Local gates all PASS: worker tests forward and reversed (Maven on Temurin 25.0.5.1), server ktlint + detekt + tests (Gradle's daemon on Temurin 17.0.20.1, toolchain 25): 919 tests, 0 failures, 66 skipped (the same 66 as steps 1 and 2); `npm ci`, tsc, eslint, prettier, vitest, vite build, doc refs, check-deltas, as-sent traces, test switch.
 - The image on the second local stack (port 8081): `kotlin-stdlib-2.0.21`, Ktor 2.3.13 and logback 1.6.8 in `/app/lib`, Temurin 25.0.5.1; no error in the server's log.
 - `e2e/match.spec.ts` against it: "two players reach a real Forge game and one of them is asked to act" passed (both seats: 3 deltas, 2 whole boards, 0 resyncs, 0 mismatches); its second test is `test.fixme`, as on main.
+
+### Step 3b — the worker's bytecode to Java 25 (2026-12-01)
+
+Owner decision 2026-12-01, by prompt: "Worker now, server later". The server's half is the "Later" item under the steps.
+
+| | Old | New |
+| --- | --- | --- |
+| Worker bytecode (`forge-worker/pom.xml` `maven.compiler.release`) | 17 (class-file major version 61) | 25 (major version 69) |
+| Forge 2.0.16's own jars inside the worker jar | 17 | 17, unchanged (Forge's own build) |
+| maven-shade-plugin | 3.5.3 | 3.5.3, unchanged (below) |
+| Worker code | | unchanged; from here on it MAY use Java 25 language features |
+
+**What it needed:**
+
+- **Nothing in the code.** The worker already ran on Java 25 everywhere (the image, CI's two Lab jobs, and the server tests' worker where CI runs it, which the Gradle test JVM starts from its own `java.home`, the 25 toolchain); only its bytecode moves. A Java 17 `java` now stops it at once with `UnsupportedClassVersionError`.
+- **maven-shade-plugin 3.5.3 is enough**: it copies the worker's classes unread, because the worker has no relocation and no `minimizeJar`. Its ASM 9.7 cannot read Java 25 class files ("Unsupported class file major version 69"; ASM 9.8 reads them, RUN), so adding either needs a shade built on ASM 9.8+; `pom.xml` says so beside the release.
+- Everything that runs the jar says Java 25: CI's two Lab jobs (`java-version: "25"` since step 2; their comments now say it MUST be 25), the Dockerfile's worker stage comment, `FORGE_WORKER_RUNTIME.md`, the README (Worker row, and Prerequisites: Maven and the Lab scripts `scripts/check-*.py`, `scripts/play-a-game.py` need a Java 25 `java`; one shell for both with Gradle pointed at the 17 by `GRADLE_OPTS`), and the troubleshooting page's "run the worker by hand". The Lab scripts call `java` from `PATH` and assume nothing about its version; nothing in `ci/` runs the jar.
+
+**Proof (RUN 2026-12-01, on 38c37112 + this change):**
+
+- The jar: all 113 of the worker's own classes (`net/barnflix/**`) are major version 69 (`javap -v .../WorkerMain.class`: "major version: 69"); Forge's (`forge/game/Game.class`) stay 61. Manifest `Build-Jdk-Spec: 25`, `Java-Version: 25`. The same in the image's `/app/forge/forge-worker.jar`.
+- Local gates all PASS: worker tests forward and reversed (Maven on Temurin 25.0.5.1; all 42 surefire reports say `java.version` 25.0.5.1), server ktlint + detekt + tests (Gradle's daemon on Temurin 17.0.20.1, toolchain 25): 919 tests, 0 failures, 66 skipped (the same 66 as steps 1-3); `npm ci`, tsc, eslint, prettier, vitest, vite build, doc refs, check-deltas, as-sent traces, test switch.
+- The image on the second local stack (port 8081): its worker stage compiled and tested the worker (`mvn package`); `java -version` in the container says Temurin 25.0.5.1+2; the match's worker log shows Forge's start and no error. `e2e/match.spec.ts` against it: "two players reach a real Forge game and one of them is asked to act" passed (both seats: 3 deltas, 2 whole boards, 0 resyncs, 0 mismatches); its second test is `test.fixme`, as on main.
+- The Mechanics Lab with that image's worker jar and resources, on Temurin 25.0.5.1 (the run refuses to start unless `java -version` says 25): all 79 scenarios CI plays (the 48 required among them, `check-leyline` too) exit 0, none needed its second game; then over their 447 traces (111,386 boards), snapshot-first, hidden hands, hidden log, hidden tops, hidden mulligans, hidden information, kinds and wording all OK, each saying the same over the boards as `check-deltas.py` rebuilt them (0 boards rebuilt differently); every answered question was asked; `check-start-budget` OK.
+- `check-token-speed`: 2,048 Goblin tokens in **38.8 s** and 39.3 s (the image's jar), 38.1 s (a local release-25 build), against 37.1 s and 37.5 s for the same source built to release 17, all on Java 25, one after another on the same PC: the same within noise. (Step 2's 33.8 s was the same PC on another afternoon; a first run straight after the 79 scenarios took 58.3 s, which the runs alone did not repeat.)

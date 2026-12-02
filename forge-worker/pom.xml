@@ -27,7 +27,15 @@
     only. forge-gui is Swing-coupled and a browser cannot speak it.
   -->
   <properties>
-    <maven.compiler.release>17</maven.compiler.release>
+    <!-- Java 25 bytecode (spec 0130 step 3b, owner 2026-12-01): the
+         worker only ever runs on Java 25 (the image, CI's Lab jobs, a
+         developer's Lab scripts), so it may use Java 25's language.
+         Forge 2.0.16's own jars stay Java 17 bytecode, which 25 runs.
+         maven-shade-plugin 3.5.3 copies these classes unread (no
+         relocation, no minimizeJar); its ASM 9.7 refuses Java 25 class
+         files ("Unsupported class file major version 69"; 9.8 reads
+         them), so adding either needs a shade built on ASM 9.8+. -->
+    <maven.compiler.release>25</maven.compiler.release>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 
     <!-- The one value that CANNOT come from ../forge-pin.properties.

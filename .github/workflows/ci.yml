@@ -338,7 +338,8 @@ jobs:
         shard: [1, 2, 3]
     steps:
       - uses: actions/checkout@v5.1.0
-      # Spec 0130 step 2: the Forge worker runs on Java 25, as in the image.
+      # Spec 0130 step 2: the Forge worker runs on Java 25, as in the image;
+      # since step 3b it is Java 25 bytecode, so it MUST (17 cannot load it).
       - uses: actions/setup-java@v5.7.0
         with:
           distribution: temurin
@@ -518,7 +519,8 @@ jobs:
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v5.1.0
-      # Spec 0130 step 2: the Forge worker runs on Java 25, as in the image.
+      # Spec 0130 step 2: the Forge worker runs on Java 25, as in the image;
+      # since step 3b it is Java 25 bytecode, so it MUST (17 cannot load it).
       - uses: actions/setup-java@v5.7.0
         with:
           distribution: temurin

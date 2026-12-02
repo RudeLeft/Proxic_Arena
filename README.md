@@ -216,7 +216,7 @@ Three rules shape all of it:
 | Server | Kotlin 2.0.21 (K2), Ktor 2.3.13 (Netty 4.1.141), Java 25 (Temurin 25.0.5.1; compiled to Java 17 bytecode, Gradle 8.14.8 itself runs on Java 17) |
 | Database | PostgreSQL 16.16, Flyway 10.22.0, HikariCP 5.1.0 |
 | Frontend | React 18.3.1, React Router 7.18.7, Vite 7.3.8, TypeScript 5.9.3; board is DOM + SVG. PixiJS 8.23.0 installed as a measured contingency (`docs/architecture/BATTLEFIELD_RENDERING.md`); the Status page (administrators only since spec 0114) uses it for its renderer check |
-| Worker | Java 25 (built with it, runs on it; Java 17 bytecode, as Forge 2.0.16), Maven 3.9.16, `forge-core` + `forge-game`, and `forge-ai` for three checks (can this be paid now? what does it cost now? which cards could convoke or improvise it?) |
+| Worker | Java 25 (built with it, runs on it; Java 25 bytecode since spec 0130 step 3b, so it needs Java 25 to run; Forge 2.0.16's own jars are Java 17 bytecode), Maven 3.9.16, `forge-core` + `forge-game`, and `forge-ai` for three checks (can this be paid now? what does it cost now? which cards could convoke or improvise it?) |
 | Tests | Vitest 5, JUnit 5, Testcontainers 1.21.4, Playwright 1.64.1 (held, spec 0130 step 1 follow-up) |
 | Analysis | ESLint 9, Prettier 3, ktlint 1.8.0 (Gradle plugin 14.2.0), detekt 1.23.8 |
 
@@ -252,7 +252,13 @@ engines" machines are not yet part of the gate).
 - **Docker Desktop** (Engine 29+) with the WSL2 backend
 - **Java 25** (a JDK, for building outside Docker), plus **Java 17** to
   run Gradle 8.14.8: `JAVA_HOME` the 17, `JAVA_HOME_25_X64` the 25
-  (`gradle.properties`)
+  (`gradle.properties`). The Forge worker is Java 25 bytecode (spec 0130
+  step 3b), so **Maven and the Mechanics Lab scripts need Java 25**:
+  `JAVA_HOME` the 25 when you run `mvn`, and the `java` on your `PATH`
+  the 25 when you run `scripts/check-*.py` or `scripts/play-a-game.py`
+  (on Java 17 the worker stops at once with `UnsupportedClassVersionError`).
+  One shell for both: `JAVA_HOME` and `PATH` the 25, and Gradle pointed
+  at the 17 with `GRADLE_OPTS=-Dorg.gradle.java.home=<the 17>`.
 - **Node 24** (for the frontend outside Docker)
 - **Maven 3.9** (for the Forge worker)
 - A local checkout of upstream Forge at the pinned commit, **if you

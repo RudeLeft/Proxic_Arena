@@ -176,7 +176,9 @@ action differs for each:
 
 Readiness, `/status` and the log carry only the state's word, never a
 detail. Run the worker directly — it is a normal program and will tell you
-what it thinks:
+what it thinks (with a Java 25 `java`: the worker is Java 25 bytecode
+since spec 0130 step 3b, and an older Java stops it at once with
+`UnsupportedClassVersionError`):
 
 ```bash
 echo '{"type":"VERIFY_RESOURCES"}' | java -jar forge-worker/target/forge-worker-0.1.0.jar /path/to/forge-gui/res

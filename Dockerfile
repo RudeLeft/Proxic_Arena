@@ -66,8 +66,9 @@ RUN ./gradlew --no-daemon :server:installDist -x test
 #
 # Forge is built from source here because no published artifact
 # exists for forge-core/forge-game at this pin.
-# Built with Java 25 (spec 0130 step 2); the bytecode stays Java 17's
-# (forge-worker/pom.xml maven.compiler.release, like Forge 2.0.16's own).
+# Built with Java 25 (spec 0130 step 2), to Java 25 bytecode since step 3b
+# (forge-worker/pom.xml maven.compiler.release); Forge 2.0.16's own jars
+# stay Java 17 bytecode. It runs on the runtime image's Java 25.
 FROM maven:3.9.16-eclipse-temurin-25@sha256:93b8a14ea2f412782e4e842651273b4d903e35cc496284f178fbbe2d67d00976 AS worker
 
 # The pin, from the same file the other two builds read (§1.25).

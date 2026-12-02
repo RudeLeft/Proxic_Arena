@@ -33,8 +33,9 @@ in `PHASE_00_ACCEPTED_DECISIONS.md` until 2026-11-04, owner).
 
 ## Build
 
-Multi-stage `Dockerfile`, `worker` stage (Maven, Temurin 25; the worker's bytecode stays Java 17,
-spec 0130 step 2):
+Multi-stage `Dockerfile`, `worker` stage (Maven, Temurin 25; the worker's own classes are Java 25
+bytecode since spec 0130 step 3b, so the jar runs on Java 25 only; Forge 2.0.16's
+jars inside it stay Java 17 bytecode):
 
 1. clone the pinned Forge release, verify the commit;
 2. `git apply` every `forge_patches/*.patch` (a patch that does not
