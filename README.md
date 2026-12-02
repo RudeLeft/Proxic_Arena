@@ -213,7 +213,7 @@ Three rules shape all of it:
 
 | | |
 | --- | --- |
-| Server | Kotlin 2.0.21 (K2), Ktor 3.2.4 (Netty 4.2.21; kotlinx-coroutines 1.10.2, kotlinx-serialization 1.8.1, kotlinx-io 0.7.0; Ktor 3.2 is the newest line built with a Kotlin 2.0 can read), Java 25 (Temurin 25.0.5.1; compiled to Java 17 bytecode, Gradle 8.14.8 itself runs on Java 17) |
+| Server | Kotlin 2.0.21 (K2), Ktor 3.2.4 (Netty 4.2.21; kotlinx-coroutines 1.10.2, kotlinx-serialization 1.8.1, kotlinx-io 0.7.0; Ktor 3.2 is the newest line built with a Kotlin 2.0 can read), Java 25 (Temurin 25.0.5.1; compiled to Java 17 bytecode), Gradle 9.9.3 (runs on Java 17: Kotlin 2.0.21 cannot run inside Java 25) |
 | Database | PostgreSQL 16.16, Flyway 10.22.0, HikariCP 5.1.0 |
 | Frontend | React 18.3.1, React Router 7.18.7, Vite 7.3.8, TypeScript 5.9.3; board is DOM + SVG. PixiJS 8.23.0 installed as a measured contingency (`docs/architecture/BATTLEFIELD_RENDERING.md`); the Status page (administrators only since spec 0114) uses it for its renderer check |
 | Worker | Java 25 (built with it, runs on it; Java 25 bytecode since spec 0130 step 3b, so it needs Java 25 to run; Forge 2.0.16's own jars are Java 17 bytecode), Maven 3.9.16, `forge-core` + `forge-game`, and `forge-ai` for three checks (can this be paid now? what does it cost now? which cards could convoke or improvise it?) |
@@ -251,8 +251,9 @@ engines" machines are not yet part of the gate).
 
 - **Docker Desktop** (Engine 29+) with the WSL2 backend
 - **Java 25** (a JDK, for building outside Docker), plus **Java 17** to
-  run Gradle 8.14.8: `JAVA_HOME` the 17, `JAVA_HOME_25_X64` the 25
-  (`gradle.properties`). The Forge worker is Java 25 bytecode (spec 0130
+  run Gradle 9.9.3 (Kotlin 2.0.21, which compiles the server and runs
+  detekt inside Gradle, cannot run on Java 25): `JAVA_HOME` the 17,
+  `JAVA_HOME_25_X64` the 25 (`gradle.properties`). The Forge worker is Java 25 bytecode (spec 0130
   step 3b), so **Maven and the Mechanics Lab scripts need Java 25**:
   `JAVA_HOME` the 25 when you run `mvn`, and the `java` on your `PATH`
   the 25 when you run `scripts/check-*.py` or `scripts/play-a-game.py`

@@ -26,8 +26,9 @@ RUN npm run build
 # --- Stage 2: server --------------------------------------------------
 # Spec 0130 step 2: the server is compiled and tested with Java 25 (the
 # Gradle toolchain, found through JAVA_HOME_25_X64: gradle.properties).
-# Gradle 8 (8.14.8 too) cannot run on Java 25 (Gradle 9.1+ can, step 5),
-# so Gradle runs on Temurin 17, copied in from its own pinned image.
+# Gradle runs on Temurin 17, copied in from its own pinned image: Gradle
+# 9.9.3 could run on 25, but Kotlin 2.0.21 (detekt 1.23.8's) cannot run
+# inside a Java 25 JVM (gradle.properties; spec 0130 step 5).
 FROM eclipse-temurin:25.0.5.1_2-jdk-alpine@sha256:22edbb1021420ae6e248519d1af07577742314d67d4c60fcbb2e285b7e47fa78 AS server
 COPY --from=eclipse-temurin:17.0.21.1_2-jdk-alpine@sha256:c4ca466f9ff25bdb4d28ff87199655c027d37b00226469e61d53f5fa11aae873 /opt/java/openjdk /opt/gradle-jdk
 ENV JAVA_HOME=/opt/gradle-jdk     JAVA_HOME_25_X64=/opt/java/openjdk

@@ -14,16 +14,20 @@ plugins {
     id("io.gitlab.arturbosch.detekt")
 }
 
-val ktorVersion: String by project
-val logbackVersion: String by project
-val junitVersion: String by project
-val hikariVersion: String by project
-val postgresVersion: String by project
-val flywayVersion: String by project
-val testcontainersVersion: String by project
-val bouncycastleVersion: String by project
-val nettyVersion: String by project
-val angusMailVersion: String by project
+// The pins in gradle.properties. (`val x: String by project` is deprecated
+// from Gradle 9.x on, removed in 10; spec 0130 step 5.)
+fun pinned(name: String): String = providers.gradleProperty(name).get()
+
+val ktorVersion = pinned("ktorVersion")
+val logbackVersion = pinned("logbackVersion")
+val junitVersion = pinned("junitVersion")
+val hikariVersion = pinned("hikariVersion")
+val postgresVersion = pinned("postgresVersion")
+val flywayVersion = pinned("flywayVersion")
+val testcontainersVersion = pinned("testcontainersVersion")
+val bouncycastleVersion = pinned("bouncycastleVersion")
+val nettyVersion = pinned("nettyVersion")
+val angusMailVersion = pinned("angusMailVersion")
 
 dependencies {
     implementation("io.ktor:ktor-server-core-jvm:$ktorVersion")
@@ -65,7 +69,7 @@ dependencies {
     testImplementation("io.ktor:ktor-client-content-negotiation-jvm:$ktorVersion")
     testImplementation(kotlin("test"))
     testImplementation("org.junit.jupiter:junit-jupiter:$junitVersion")
-    // The launcher must match the engine. Without it Gradle 8 runs its
+    // The launcher must match the engine. Without it Gradle runs its
     // own bundled launcher, and JUnit 5.12+ then fails discovery with
     // "OutputDirectoryCreator not available" (RUN 2026-12-01, spec 0130
     // step 1, on 5.14.5).
@@ -97,7 +101,7 @@ val forgePin = Properties().apply {
     rootProject.file("forge-pin.properties").inputStream().use { load(it) }
 }
 
-val generateBuildInfo by tasks.registering(WriteProperties::class) {
+val generateBuildInfo = tasks.register<WriteProperties>("generateBuildInfo") {
     destinationFile.set(layout.buildDirectory.file("generated/resources/build-info.properties"))
     forgePin.forEach { k, v -> property(k.toString(), v.toString()) }
 }
@@ -118,7 +122,7 @@ application {
 //
 // Its own start script rather than a flag on the server, so running
 // it cannot accidentally start an HTTP listener.
-val arenaAdmin by tasks.registering(CreateStartScripts::class) {
+val arenaAdmin = tasks.register<CreateStartScripts>("arenaAdmin") {
     mainClass.set("net.barnflix.proxic.auth.AdminToolKt")
     applicationName = "arena-admin"
     outputDir = layout.buildDirectory.dir("scripts").get().asFile
@@ -143,7 +147,7 @@ tasks.named<Sync>("installDist") {
 // `dependencies` alone fetched the list but not the jars, so every
 // server edit downloaded them all from Maven Central again, and a 429
 // there failed the image build (2026-11-28, run 46098892635).
-val resolveLibraries by tasks.registering {
+tasks.register("resolveLibraries") {
     description = "Downloads the libraries the image build compiles and runs with."
     val wanted =
         listOf("compileClasspath", "runtimeClasspath", "kotlinCompilerClasspath", "kotlinCompilerPluginClasspathMain")
