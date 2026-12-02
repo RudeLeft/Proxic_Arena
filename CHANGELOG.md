@@ -4,6 +4,27 @@ What changed for players and for whoever runs the server, in plain
 words, newest first. Each release on GitHub carries the same notes
 (1.43.0 was not published on its own: its notes are in 1.44.0's).
 
+## 1.79.0 — 2026-12-02
+
+A full refresh of everything the game is built on: newer, supported versions of Java, the server, the web pages and every tool, plus a handful of small fixes found along the way. Games look and play as before.
+
+**For whoever runs the server**
+- Update as usual (Check for Updates, then Update Stack). The server runs on Java 25 now and works with your current database.
+- **The database move to PostgreSQL 18.7 is a separate step, not two clicks.** A new major version of the database can't open the old one's files, so it's a backup, a move and a restore, done once, with the site down for about half an hour and your old data kept. Follow `docs/operations/POSTGRES_18_UPGRADE.md`, step by step. Until you do, nothing changes for the database.
+
+**Small fixes**
+- A new question no longer shows the previous question's picks, targets or lit cards for a moment.
+- "Yes to all" for copies of a trigger no longer flashes a yes/no window for the last copy.
+- "Away for three minutes" in lobby chat and the Hall's countdowns now tick by themselves.
+- The phone menu closes before the next page shows, and switching between watched games no longer shows the old game for a moment.
+- When "Stop sharing" a deck fails, its message now stays on screen.
+- Deck uploads up to the full size limit keep working on the new server.
+
+**Under the hood**
+- Java 25, Ktor 3, Gradle 9, Kotlin 2.0, React 19, Vite 8, and the newest database libraries, test tools and code checkers.
+- Pages download a little less (the game page about 3% less, the Status page about a quarter less).
+- The automated tests retry a dropped image download by themselves.
+
 ## 1.78.0 — 2026-11-30
 
 The rules engine moves from Forge 2.0.15 to 2.0.16: its rules fixes and about 485 new cards. Games look and play as before.
