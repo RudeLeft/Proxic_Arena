@@ -77,10 +77,10 @@ jobs:
     outputs:
       code: ${{ steps.classify.outputs.code }}
     steps:
-      - uses: actions/checkout@v5.1.0
+      - uses: actions/checkout@v7.0.1
         with:
           fetch-depth: 0
-      - uses: docker/login-action@v4.6.0
+      - uses: docker/login-action@v4.8.0
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
@@ -98,9 +98,9 @@ jobs:
     if: needs.changes.outputs.code == 'true'
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v5.1.0
+      - uses: actions/checkout@v7.0.1
       - uses: docker/setup-buildx-action@v4.4.1
-      - uses: docker/login-action@v4.6.0
+      - uses: docker/login-action@v4.8.0
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
@@ -131,14 +131,15 @@ jobs:
     # check, which reads docs/testing/, and the question record.
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v5.1.0
+      - uses: actions/checkout@v7.0.1
       # Spec 0130 step 2: Java 25 compiles and tests the server (the Gradle
       # toolchain, found through JAVA_HOME_25_X64: gradle.properties); Gradle
       # runs on 17, listed last so it stays JAVA_HOME, because Kotlin 2.0.21
       # cannot run inside a Java 25 JVM (gradle.properties; spec 0130 step 5).
-      - uses: actions/setup-java@v5.7.0
+      - uses: actions/setup-java@v6.3.0
         with:
           distribution: temurin
+          problem-matcher: true  # setup-java turned it off by default in 6.3.0; on, as before
           java-version: |
             25
             17
@@ -155,7 +156,7 @@ jobs:
           key: gradle-${{ runner.os }}-${{ hashFiles('server/gradle.lockfile', 'gradle.properties', 'gradle/wrapper/gradle-wrapper.properties', 'build.gradle.kts', 'settings.gradle.kts') }}
           restore-keys: |
             gradle-${{ runner.os }}-
-      - uses: actions/setup-node@v5.0.0
+      - uses: actions/setup-node@v7.2.0
         with:
           node-version: "24.23.0"
           cache: npm
@@ -233,14 +234,15 @@ jobs:
       matrix:
         shard: [1, 2, 3]
     steps:
-      - uses: actions/checkout@v5.1.0
+      - uses: actions/checkout@v7.0.1
       # Spec 0130 step 2: Java 25 compiles and tests the server (the Gradle
       # toolchain, found through JAVA_HOME_25_X64: gradle.properties); Gradle
       # runs on 17, listed last so it stays JAVA_HOME, because Kotlin 2.0.21
       # cannot run inside a Java 25 JVM (gradle.properties; spec 0130 step 5).
-      - uses: actions/setup-java@v5.7.0
+      - uses: actions/setup-java@v6.3.0
         with:
           distribution: temurin
+          problem-matcher: true  # setup-java turned it off by default in 6.3.0; on, as before
           java-version: |
             25
             17
@@ -262,7 +264,7 @@ jobs:
           restore-keys: |
             gradle-server-${{ runner.os }}-
             gradle-${{ runner.os }}-
-      - uses: docker/login-action@v4.6.0
+      - uses: docker/login-action@v4.8.0
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
@@ -275,7 +277,8 @@ jobs:
       # image that was just built with them.
       - name: Take the Forge worker and resources from the image
         run: |
-          docker pull "$IMAGE:$CANDIDATE_TAG"
+          # A pull that fails on the network is tried again (ci/retry.sh).
+          sh ci/retry.sh docker pull "$IMAGE:$CANDIDATE_TAG"
           id=$(docker create "$IMAGE:$CANDIDATE_TAG")
           mkdir -p forge-worker/target spikes/forge-phase0a/forge-upstream/forge-gui
           docker cp "$id:/app/forge/forge-worker.jar" \
@@ -339,14 +342,15 @@ jobs:
       matrix:
         shard: [1, 2, 3]
     steps:
-      - uses: actions/checkout@v5.1.0
+      - uses: actions/checkout@v7.0.1
       # Spec 0130 step 2: the Forge worker runs on Java 25, as in the image;
       # since step 3b it is Java 25 bytecode, so it MUST (17 cannot load it).
-      - uses: actions/setup-java@v5.7.0
+      - uses: actions/setup-java@v6.3.0
         with:
           distribution: temurin
+          problem-matcher: true  # setup-java turned it off by default in 6.3.0; on, as before
           java-version: "25"
-      - uses: docker/login-action@v4.6.0
+      - uses: docker/login-action@v4.8.0
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
@@ -359,7 +363,7 @@ jobs:
       # image that was just built with them.
       - name: Take the Forge worker and resources from the image
         run: |
-          docker pull "$IMAGE:$CANDIDATE_TAG"
+          sh ci/retry.sh docker pull "$IMAGE:$CANDIDATE_TAG"
           id=$(docker create "$IMAGE:$CANDIDATE_TAG")
           mkdir -p forge-worker/target spikes/forge-phase0a/forge-upstream/forge-gui
           docker cp "$id:/app/forge/forge-worker.jar" \
@@ -495,14 +499,14 @@ jobs:
           # which reads both halves of the Lab together.
           python3 -I scripts/check-questions-asked.py --summarise "$traces"/*.jsonl             > "$RUNNER_TEMP/questions-asked-$shard.txt"
 
-      - uses: actions/upload-artifact@v6.0.0
+      - uses: actions/upload-artifact@v7.0.2
         if: failure() || cancelled()
         with:
           name: mechanics-lab-traces-${{ matrix.shard }}
           path: ${{ runner.temp }}/lab-traces/
           retention-days: 7
 
-      - uses: actions/upload-artifact@v6.0.0
+      - uses: actions/upload-artifact@v7.0.2
         with:
           name: questions-asked-${{ matrix.shard }}
           path: ${{ runner.temp }}/questions-asked-${{ matrix.shard }}.txt
@@ -520,21 +524,22 @@ jobs:
     if: needs.changes.outputs.code == 'true'
     timeout-minutes: 25
     steps:
-      - uses: actions/checkout@v5.1.0
+      - uses: actions/checkout@v7.0.1
       # Spec 0130 step 2: the Forge worker runs on Java 25, as in the image;
       # since step 3b it is Java 25 bytecode, so it MUST (17 cannot load it).
-      - uses: actions/setup-java@v5.7.0
+      - uses: actions/setup-java@v6.3.0
         with:
           distribution: temurin
+          problem-matcher: true  # setup-java turned it off by default in 6.3.0; on, as before
           java-version: "25"
-      - uses: docker/login-action@v4.6.0
+      - uses: docker/login-action@v4.8.0
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
       - name: Take the Forge worker and resources from the image
         run: |
-          docker pull "$IMAGE:$CANDIDATE_TAG"
+          sh ci/retry.sh docker pull "$IMAGE:$CANDIDATE_TAG"
           id=$(docker create "$IMAGE:$CANDIDATE_TAG")
           mkdir -p forge-worker/target spikes/forge-phase0a/forge-upstream/forge-gui
           docker cp "$id:/app/forge/forge-worker.jar" \
@@ -567,8 +572,8 @@ jobs:
     if: needs.changes.outputs.code == 'true'
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v5.1.0
-      - uses: actions/download-artifact@v7.0.0
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/download-artifact@v8.0.2
         with:
           pattern: questions-asked-*
           merge-multiple: true
@@ -600,13 +605,13 @@ jobs:
       matrix:
         part: [other, match 1/8, match 2/8, match 3/8, match 4/8, match 5/8, match 6/8, match 7/8, match 8/8]
     steps:
-      - uses: actions/checkout@v5.1.0
-      - uses: actions/setup-node@v5.0.0
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-node@v7.2.0
         with:
           node-version: "24.23.0"
           cache: npm
           cache-dependency-path: frontend/package-lock.json
-      - uses: docker/login-action@v4.6.0
+      - uses: docker/login-action@v4.8.0
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
@@ -614,7 +619,7 @@ jobs:
 
       - name: Start the candidate stack
         run: |
-          docker pull "$IMAGE:$CANDIDATE_TAG"
+          sh ci/retry.sh docker pull "$IMAGE:$CANDIDATE_TAG"
           # Ephemeral secrets: this database exists for one run
           # and is thrown away. The real ones live on the host and
           # are never in this repository.
@@ -626,6 +631,9 @@ jobs:
             echo "APP_ENV=production"
             echo "PROXIC_CI_IMAGE=$IMAGE:$CANDIDATE_TAG"
           } > .env
+          # The database image too (Docker Hub), so "up" has nothing left to
+          # download; the candidate is already here (pull_policy: never).
+          sh ci/retry.sh docker compose -f docker-compose.yml -f docker-compose.ci.yml pull postgres
           docker compose -f docker-compose.yml -f docker-compose.ci.yml up -d
           # From inside the box: the health checks do not exist from
           # outside it (owner 2026-10-24), and the version needs a
@@ -1008,7 +1016,7 @@ jobs:
         run: >-
           docker compose -f docker-compose.yml -f docker-compose.ci.yml logs --no-color --timestamps arena-server
           > "$RUNNER_TEMP/server-log.txt" 2>&1 || true
-      - uses: actions/upload-artifact@v6.0.0
+      - uses: actions/upload-artifact@v7.0.2
         if: failure() || cancelled()
         with:
           name: server-log-browser-${{ strategy.job-index }}
@@ -1016,7 +1024,7 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
-      - uses: actions/upload-artifact@v6.0.0
+      - uses: actions/upload-artifact@v7.0.2
         # Also when a test needed its retry: its first attempt's evidence.
         if: failure() || cancelled() || fromJSON(steps.flaky.outputs.count || '0') > 0
         with:
@@ -1050,20 +1058,20 @@ jobs:
       matrix:
         engine: [firefox, webkit]
     steps:
-      - uses: actions/checkout@v5.1.0
-      - uses: actions/setup-node@v5.0.0
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-node@v7.2.0
         with:
           node-version: "24.23.0"
           cache: npm
           cache-dependency-path: frontend/package-lock.json
-      - uses: docker/login-action@v4.6.0
+      - uses: docker/login-action@v4.8.0
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
       - name: Start the candidate stack
         run: |
-          docker pull "$IMAGE:$CANDIDATE_TAG"
+          sh ci/retry.sh docker pull "$IMAGE:$CANDIDATE_TAG"
           {
             echo "POSTGRES_DB=proxic"
             echo "POSTGRES_USER=proxic"
@@ -1072,6 +1080,9 @@ jobs:
             echo "APP_ENV=production"
             echo "PROXIC_CI_IMAGE=$IMAGE:$CANDIDATE_TAG"
           } > .env
+          # The database image too (Docker Hub), so "up" has nothing left to
+          # download; the candidate is already here (pull_policy: never).
+          sh ci/retry.sh docker compose -f docker-compose.yml -f docker-compose.ci.yml pull postgres
           docker compose -f docker-compose.yml -f docker-compose.ci.yml up -d
           for _ in $(seq 1 60); do
             if docker compose -f docker-compose.yml -f docker-compose.ci.yml exec -T arena-server wget -qO- http://127.0.0.1:8080/api/health/ready > /dev/null 2>&1; then break; fi
@@ -1148,14 +1159,14 @@ jobs:
         run: >-
           docker compose -f docker-compose.yml -f docker-compose.ci.yml logs --no-color --timestamps arena-server
           > "$RUNNER_TEMP/server-log.txt" 2>&1 || true
-      - uses: actions/upload-artifact@v6.0.0
+      - uses: actions/upload-artifact@v7.0.2
         if: failure() || cancelled()
         with:
           name: server-log-engines-${{ matrix.engine }}
           path: ${{ runner.temp }}/server-log.txt
           if-no-files-found: ignore
           retention-days: 7
-      - uses: actions/upload-artifact@v6.0.0
+      - uses: actions/upload-artifact@v7.0.2
         if: always()
         with:
           name: engines-${{ matrix.engine }}
@@ -1179,7 +1190,7 @@ jobs:
       && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     timeout-minutes: 15
     steps:
-      - uses: docker/login-action@v4.6.0
+      - uses: docker/login-action@v4.8.0
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
