@@ -7,6 +7,7 @@
 
 import { act, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { asColour } from "../test-css";
 import type { SnapshotCard, SnapshotPayment } from "../match";
 import { CastingCard, costPips } from "./CastingCard";
 import type { Box, Geometry } from "./layout";
@@ -107,8 +108,8 @@ describe("each mana to the symbol it paid, in its colour (F-0062-A)", () => {
     expect(pips.map((p) => p.dataset.paidBy)).toEqual(["G", "B", "B", "B"]);
     expect(pips[1]!.dataset.ball).toBe("13:0");
     // Lit in the colour of the mana: green's body, and black's pale ring.
-    expect(pips[0]!.style.boxShadow).toContain(MANA_BALL.G!.body);
-    expect(pips[2]!.style.boxShadow).toContain(MANA_BALL.B!.glow);
+    expect(pips[0]!.style.boxShadow).toContain(asColour(MANA_BALL.G!.body));
+    expect(pips[2]!.style.boxShadow).toContain(asColour(MANA_BALL.B!.glow));
   });
 
   it("Sol Ring's two grey mana: one step, two balls, two generic pips", () => {
@@ -311,7 +312,7 @@ describe("the balls fly, are hurried, and are not drawn with reduced motion (F-0
     // The last mana: one ball, a black one, to the fourth pip (the second generic).
     expect(balls()).toHaveLength(1);
     const ball = balls()[0]!;
-    expect((ball.element as HTMLElement).style.background).toContain(MANA_BALL.B!.body);
+    expect((ball.element as HTMLElement).style.background).toContain(asColour(MANA_BALL.B!.body));
     expect(ball.options.duration).toBe(BALL_MS);
     const pip = document.querySelector('[data-ball="13:0"]')!;
     expect(pip.classList.contains("gs-cast-pip-generic")).toBe(true);
@@ -344,7 +345,9 @@ describe("the balls fly, are hurried, and are not drawn with reduced motion (F-0
     expect(c.querySelectorAll(".gs-cast-pip")).toHaveLength(0);
     expect(c.getAttribute("data-ball-for")).toBe("card:40");
     expect(balls()).toHaveLength(1);
-    expect((balls()[0]!.element as HTMLElement).style.background).toContain(MANA_BALL.G!.body);
+    expect((balls()[0]!.element as HTMLElement).style.background).toContain(
+      asColour(MANA_BALL.G!.body),
+    );
   });
 
   it("a click hurries the balls to their end", () => {

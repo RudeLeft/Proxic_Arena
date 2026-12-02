@@ -11,6 +11,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { act, fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { STYLE_PX } from "../test-css";
 import { EMPTY_LOBBY, type MatchView } from "../lobby";
 import { reduceMatch, type MatchState } from "../match";
 import { geometry } from "./layout";
@@ -198,7 +199,9 @@ describe("the reading card along a 7-card hand (F-0094-A)", () => {
         expect(parseFloat(read.style.height)).toBeCloseTo(g.cardH * HAND_READ, 3);
         // The hand card rose only HAND_RISE of its height...
         const risen = at(slotOf(c, x.id)).y;
-        expect(restY.get(x.id)! - risen).toBeCloseTo(HAND_RISE * g.cardH, 3);
+        expect(Math.abs(restY.get(x.id)! - risen - HAND_RISE * g.cardH)).toBeLessThanOrEqual(
+          STYLE_PX,
+        );
         // ...and the reading card is above it and the whole fan.
         const bottom = at(read).y + parseFloat(read.style.height);
         expect(bottom).toBeLessThan(Math.min(fanTop, risen));

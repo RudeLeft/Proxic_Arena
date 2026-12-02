@@ -312,7 +312,7 @@ const where = anchors(g);
 /** Where a transform (translate3d, rotate, scale(s) or scale(sx, sy)) puts a card's centre. */
 function centre(transform: string, origin: string) {
   const m =
-    /translate3d\(([-\d.e]+)px, ([-\d.e]+)px, 0\) rotate\(([-\d.e]+)deg\) scale\(([-\d.e]+)(?:, ([-\d.e]+))?\)/.exec(
+    /translate3d\(([-\d.e]+)px, ([-\d.e]+)px, 0(?:px)?\) rotate\(([-\d.e]+)deg\) scale\(([-\d.e]+)(?:, ([-\d.e]+))?\)/.exec(
       transform,
     )!;
   const [ox, oy] = origin.split(" ").map((v) => Number(v.replace("px", "")));

@@ -8,6 +8,8 @@
 // with the text ...", and the subtler one is a query that passes
 // because a PREVIOUS test rendered the thing it was looking for.
 
+// First, before react-dom loads: the browser's AnimationEvent (test-env.ts).
+import "./test-env";
 import { cleanup } from "@testing-library/react";
 import { afterEach } from "vitest";
 

@@ -8,6 +8,7 @@
 
 import { fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { asTransform } from "../test-css";
 import { Board, type BoardCard, type BoardHandCard, type StackView } from "./Board";
 import { anchors, AT_ZONE_SCALE, paced, type AnchorId } from "./motion";
 import { geometry } from "./layout";
@@ -218,7 +219,7 @@ const delayOf = (c: Call) => Number(c.options.delay ?? 0);
 /** Where a transform (translate3d, rotate, scale(s) or scale(sx, sy)) puts a card's centre. */
 function centre(transform: string, origin: string) {
   const m =
-    /translate3d\(([-\d.e]+)px, ([-\d.e]+)px, 0\) rotate\(([-\d.e]+)deg\) scale\(([-\d.e]+)(?:, ([-\d.e]+))?\)/.exec(
+    /translate3d\(([-\d.e]+)px, ([-\d.e]+)px, 0(?:px)?\) rotate\(([-\d.e]+)deg\) scale\(([-\d.e]+)(?:, ([-\d.e]+))?\)/.exec(
       transform,
     )!;
   const [ox, oy] = origin.split(" ").map((v) => Number(v.replace("px", "")));
@@ -577,13 +578,15 @@ describe("F-0074-C · countered: struck by the beam, grey ash, to the graveyard"
     const run = runOf(ghost)!;
     expect(Number(run.options.duration)).toBe(COUNTER_MS);
     // Where it is until the strike, grey ash after it, then into Alice's graveyard.
-    expect(String(frameAt(run, STRIKE_MS - 30).transform)).toBe(String(run.frames[0]!.transform));
+    expect(asTransform(frameAt(run, STRIKE_MS - 30).transform)).toBe(
+      asTransform(String(run.frames[0]!.transform)),
+    );
     expect(String(frameAt(run, STRIKE_MS + 400).filter)).toMatch(/grayscale\(1\)/);
     const last = centre(String(run.frames.at(-1)!.transform), ghost.style.transformOrigin);
     expect(near(last, where["viewer:graveyard"])).toBe(true);
     // It sets off only once the countering spell has resolved; no word pill (Amendment 1).
-    expect(String(frameAt(run, COUNTER_GO_MS - 1).transform)).toBe(
-      String(frameAt(run, COUNTER_GO_MS - 100).transform),
+    expect(asTransform(frameAt(run, COUNTER_GO_MS - 1).transform)).toBe(
+      asTransform(String(frameAt(run, COUNTER_GO_MS - 100).transform)),
     );
     // The Counterspell itself resolved as always: it glows, then goes.
     const cs = ghostsOf(view.container, counterspell.id)[0]!;
@@ -646,7 +649,7 @@ describe("F-0074-D · out of a graveyard or exile: risen, shown, then where it g
     const backRun = runOf(newBack)!;
     expect(delayOf(backRun)).toBe(RESOLVE_MS);
     expect(backRun.frames[0]!.opacity).toBe(0);
-    expect(String(backRun.frames.at(-1)!.transform)).toBe(newBack.style.transform);
+    expect(asTransform(backRun.frames.at(-1)!.transform)).toBe(newBack.style.transform);
     for (let i = 0; i < run.frames.length; i++) {
       // One picture at a time, but for a sliver while edge-on (under a fifth of its width).
       if (Number(run.frames[i]!.opacity) * Number(backRun.frames[i]!.opacity) > 0) {
@@ -680,7 +683,7 @@ describe("F-0074-D · out of a graveyard or exile: risen, shown, then where it g
     const o = slot.style.transformOrigin;
     expect(near(centre(String(run.frames[0]!.transform), o), where["viewer:graveyard"])).toBe(true);
     expect(centre(String(frameAt(run, SHOW_RISE_MS).transform), o).s).toBeCloseTo(SHOW_SCALE, 3);
-    expect(String(run.frames.at(-1)!.transform)).toBe(slot.style.transform);
+    expect(asTransform(run.frames.at(-1)!.transform)).toBe(slot.style.transform);
     // The graveyard's number drops as it rises out.
     expect(tileAt(view.container, "viewer:graveyard", 0)).toEqual(["1"]);
   });

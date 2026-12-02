@@ -5,6 +5,7 @@
 
 import { fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { styled } from "../test-css";
 import type { Decision, DecisionOption, Snapshot, SnapshotCard, SnapshotReveal } from "../match";
 import { Board } from "./Board";
 import { CastingFlight, castingStackBox } from "./CastingCard";
@@ -533,7 +534,7 @@ describe("the card being cast (F-0057-B, as specs 0068 and 0110)", () => {
       />,
     ).container;
     const flying = c.querySelector<HTMLElement>(".gs-cast-leaving")!;
-    expect(flying.style.left).toBe(`${middle.x}px`);
-    expect(flying.style.top).toBe(`${middle.y}px`);
+    expect(flying.style.left).toBe(styled("left", `${middle.x}px`));
+    expect(flying.style.top).toBe(styled("top", `${middle.y}px`));
   });
 });

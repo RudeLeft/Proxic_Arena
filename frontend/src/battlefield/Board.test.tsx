@@ -2,6 +2,7 @@
 
 import { act, fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { asTransform } from "../test-css";
 import {
   Board,
   SLOT_CARD,
@@ -358,7 +359,7 @@ describe("Board movement", () => {
     expect(slot.classList.contains("bf-pulled")).toBe(true);
     expect(view.container.querySelectorAll(".bf-tethers path")).toHaveLength(1);
     const pull = calls.find((c) => c.element === slot)!;
-    expect(String(pull.frames.at(-1)!.transform)).toBe((slot as HTMLElement).style.transform);
+    expect(asTransform(pull.frames.at(-1)!.transform)).toBe((slot as HTMLElement).style.transform);
     // It leans into the turn mid-flight.
     const middle = String(pull.frames[10]!.transform);
     expect(middle).not.toContain("rotate(0deg)");
@@ -512,7 +513,7 @@ describe("Board movement", () => {
     expect(rise).toHaveLength(1);
     expect(rise[0]!.frames[0]!.opacity).toBe(0);
     expect(rise[0]!.frames.at(-1)!.opacity).toBe(1);
-    expect(String(rise[0]!.frames.at(-1)!.transform)).toBe(host.style.transform);
+    expect(asTransform(rise[0]!.frames.at(-1)!.transform)).toBe(host.style.transform);
     expect(host.style.zIndex).toBe("4601"); // above the dimmed table while it runs
     // Not also flipped (A-09): no flip ghost, nothing turned on its card.
     expect(view.container.querySelector("[data-flip]")).toBeNull();
@@ -527,7 +528,7 @@ describe("Board movement", () => {
     expect(partner.getAttribute("data-fate")).toBeNull();
     expect(view.container.querySelectorAll(`[data-ghost-of="${b.id}"]`)).toHaveLength(1);
     const pulled = calls.find((c) => c.element === partner)!;
-    expect(String(pulled.frames[0]!.transform)).toBe(partnerWas);
+    expect(asTransform(pulled.frames[0]!.transform)).toBe(asTransform(partnerWas));
     expect(pulled.frames.at(-1)!.opacity).toBe(0);
     // The burst, in the meld's colour: the dim, the flash, the ring, 30 sparks.
     const burst = view.container.querySelector('.bf-merge[data-merge="meld"]') as HTMLElement;
@@ -657,8 +658,8 @@ describe("Board movement", () => {
       expect(own.closest(".bf-slot")).toBe(before);
       const glides = calls.filter((c) => c.element === before);
       expect(glides).toHaveLength(1);
-      expect(String(glides[0]!.frames.at(-1)!.transform)).toBe(
-        (before as HTMLElement).style.transform,
+      expect(asTransform(glides[0]!.frames.at(-1)!.transform)).toBe(
+        asTransform((before as HTMLElement).style.transform),
       );
     } else {
       // Joined a pile: a ghost travels into the pile's spot, unfaded.
@@ -671,8 +672,8 @@ describe("Board movement", () => {
       )!;
       const pile = view.container.querySelector(`[data-object-id="${joined.ids[0]}"]`)!;
       expect(pile.getAttribute("data-pile")).toBe(String(joined.ids.length));
-      expect(String(call.frames.at(-1)!.transform)).toBe(
-        (pile.closest(".bf-slot") as HTMLElement).style.transform,
+      expect(asTransform(call.frames.at(-1)!.transform)).toBe(
+        asTransform((pile.closest(".bf-slot") as HTMLElement).style.transform),
       );
     }
   });
@@ -1434,7 +1435,7 @@ describe("Board lines and effects", () => {
     // The dead: drawn at once, at their combat spots, until they shatter.
     for (const id of ["card:201", "card:211", "card:212"]) {
       const ghost = view.container.querySelector<HTMLElement>(`[data-ghost-of="${id}"]`)!;
-      expect(ghost.style.transform).toBe(combatSpot(id));
+      expect(ghost.style.transform).toBe(asTransform(combatSpot(id)));
       expect(ghost.getAttribute("data-fought")).toBe("true");
     }
     // The living: drawn where they stood in combat, not at home (the token
@@ -1444,7 +1445,7 @@ describe("Board lines and effects", () => {
       const slot = view.container
         .querySelector(`[data-object-id="${id}"]`)!
         .closest<HTMLElement>(".bf-slot")!;
-      expect(slot.style.transform).toBe(combatSpot(id));
+      expect(slot.style.transform).toBe(asTransform(combatSpot(id)));
     }
     // Nothing glides home yet, and the fights start at once.
     expect(
@@ -1481,12 +1482,14 @@ describe("Board lines and effects", () => {
       size,
     );
     expect(corpse.style.transform).toBe(
-      placement(
-        home.boxes.get("card:214")!,
-        home.geometry.cardW,
-        home.geometry.cardH,
-        TAPPED_ORIGIN,
-      ).transform,
+      asTransform(
+        placement(
+          home.boxes.get("card:214")!,
+          home.geometry.cardW,
+          home.geometry.cardH,
+          TAPPED_ORIGIN,
+        ).transform,
+      ),
     );
     // A Glide home, from where it fought, at once.
     const glide = calls.find((c) => c.element === corpse)!;
@@ -1767,8 +1770,8 @@ describe("Board: back to a hand or a library (A-14)", () => {
     const lift = calls.filter((c) => c.element === slot);
     expect(lift).toHaveLength(1);
     expect(lift[0]!.options.duration).toBe(RETURN_MS);
-    expect(String(lift[0]!.frames[0]!.transform)).toBe(from);
-    expect(String(lift[0]!.frames.at(-1)!.transform)).toBe(slot.style.transform);
+    expect(asTransform(lift[0]!.frames[0]!.transform)).toBe(asTransform(from));
+    expect(asTransform(lift[0]!.frames.at(-1)!.transform)).toBe(slot.style.transform);
     expect(lift[0]!.frames.every((f) => f.opacity === 1)).toBe(true);
     // Spec 0075: no word pill -- the report window explains it.
   });
@@ -1795,10 +1798,10 @@ describe("Board: back to a hand or a library (A-14)", () => {
     // Never the old faint glide in from the stack for that back: only this.
     expect(into).toHaveLength(1);
     // The same path from where it was to the new back's place; one fades as the other appears.
-    expect(String(out.frames[0]!.transform)).toBe(from);
-    expect(String(into[0]!.frames[0]!.transform)).toBe(from);
-    expect(String(into[0]!.frames.at(-1)!.transform)).toBe(back.style.transform);
-    expect(String(out.frames.at(-1)!.transform)).toBe(back.style.transform);
+    expect(asTransform(out.frames[0]!.transform)).toBe(asTransform(from));
+    expect(asTransform(into[0]!.frames[0]!.transform)).toBe(asTransform(from));
+    expect(asTransform(into[0]!.frames.at(-1)!.transform)).toBe(back.style.transform);
+    expect(asTransform(out.frames.at(-1)!.transform)).toBe(back.style.transform);
     expect(out.frames.at(-1)!.opacity).toBe(0);
     expect(into[0]!.frames[0]!.opacity).toBe(0);
     expect(into[0]!.frames.at(-1)!.opacity).toBe(1);

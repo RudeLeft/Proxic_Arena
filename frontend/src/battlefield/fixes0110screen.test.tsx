@@ -28,6 +28,7 @@ import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { expectNearPx } from "../test-css";
 import { EMPTY_LOBBY, type MatchView } from "../lobby";
 import { reduceMatch, type MatchState } from "../match";
 import { FLIP_MS, HOLD_MS } from "./CastingCard";
@@ -180,11 +181,7 @@ const near = (a: { x: number; y: number }, b: { x: number; y: number }, by = 0.5
   Math.abs(a.x - b.x) <= by && Math.abs(a.y - b.y) <= by;
 const atPlace = (el: Element | null, box: Box = place) => {
   expect(el).not.toBeNull();
-  const b = styleBox(el!);
-  expect(b.x).toBeCloseTo(box.x, 3);
-  expect(b.y).toBeCloseTo(box.y, 3);
-  expect(b.w).toBeCloseTo(box.w, 3);
-  expect(b.h).toBeCloseTo(box.h, 3);
+  expectNearPx(styleBox(el!), { x: box.x, y: box.y, w: box.w, h: box.h });
 };
 /** The board's Grizzly Bears: where its slot is drawn (the board moves slots by transform). */
 const slotBox = (c: ParentNode, id: string) => {

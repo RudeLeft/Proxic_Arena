@@ -286,11 +286,11 @@ describe("F-0092-C · the z's never meet", () => {
 
   it(`above ${ZZ_SYNC_AT} sick creatures: in step, each z still a third apart`, () => {
     const view = render(drawBoard(sickOnes(ZZ_SYNC_AT + 2)));
-    for (const z of zDelays(view.container)) expect(z).toEqual([-0, -ZZ_GAP_MS, -2 * ZZ_GAP_MS]);
+    for (const z of zDelays(view.container)) expect(z).toEqual([0, -ZZ_GAP_MS, -2 * ZZ_GAP_MS]);
     expect(view.container.querySelector('.bf-zz[data-in-step="true"]')).not.toBeNull();
     view.rerender(drawBoard(sickOnes(4)));
     // Fewer again: still in step (going out of step would jump them).
-    for (const z of zDelays(view.container)) expect(z[0]).toBe(-0);
+    for (const z of zDelays(view.container)) expect(z[0]).toBe(0);
   });
 
   it("the tab hidden: the z's stop; shown again, they go on (the Board does it)", () => {

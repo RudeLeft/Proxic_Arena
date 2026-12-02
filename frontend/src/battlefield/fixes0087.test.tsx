@@ -9,6 +9,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { asTransform } from "../test-css";
 import { Board, type StackView } from "./Board";
 import { FAN_CLOSE_MS, FAN_RISE_MS, FAN_SINK_MS, fanWords } from "./FanCards";
 import {
@@ -392,7 +393,7 @@ describe("F-0087-A · E · the fan beside the plate", () => {
     expect(fanEl(c, "card:10")!.querySelector('[data-sign="graveyard"]')).toBeTruthy();
     expect(dart.querySelector('[data-object-id="card:12"]')!.textContent).toContain("Lava Dart");
     const box = fanBoxes(fanCards(stageBoard(1)), g).get("card:12")!;
-    expect(dart.style.transform).toBe(`translate3d(${box.x}px, ${box.y}px, 0)`);
+    expect(dart.style.transform).toBe(asTransform(`translate3d(${box.x}px, ${box.y}px, 0)`));
     expect(Number(dart.style.zIndex)).toBeLessThan(10000);
   });
 

@@ -445,3 +445,19 @@ First-visit bytes went down everywhere but Account (one run of three fetched one
 **New findings, fixed, no rule changed.** ESLint 10's `js.configs.recommended` adds `no-useless-assignment`; it found 7, each a variable given a first value that no path ever reads, because every branch (or both `try` and `catch`) assigns it before it is used. Each is now declared without the dead value, and TypeScript's definite-assignment check proves every path still assigns it: `ReportDialog.tsx` (`shot`), `battlefield/GameChat.tsx` (`win`), `battlefield/OpeningHand.tsx` (`title`, `line`, `buttons`: all three branches set them), `battlefield/theirCast.ts` (`faceUp`: graveyard, exile and library each set it), and `battlefield/fixes0088.test.tsx` (`middle`, now a `const` where it is first known). No behaviour changes.
 
 **Proof (RUN 2026-12-02):** eslint 0 problems with `--max-warnings=0`; tsc (app and e2e), prettier, vitest **2,058 tests, 0 failures**.
+
+#### 8c — jsdom 31.0.1 (tests only)
+
+| | Old | New |
+| --- | --- | --- |
+| jsdom | 25.0.1 | 31.0.1 (the newest; it needs Node `^24.15`: the PC has 24.21.0, CI and the image 24.23.0) |
+| vitest | 5.1.2 | 5.1.2, unchanged: the newest stable (5.2.0 is a beta), and it already takes `vite ^8` and any jsdom |
+
+`npm audit`: 0 vulnerabilities. Nothing that ships changed: jsdom runs only under vitest.
+
+**What jsdom 31 needed: the tests, not the app.** On first run 46 of the 2,058 tests failed, in 16 test files, for two reasons, both jsdom becoming more like a browser:
+
+- **Inline styles are kept as a browser keeps them.** jsdom 29 replaced the `cssstyle` package with its own CSS object model, and an element's `style` now reads back the way Chrome's does: numbers to six significant digits (`765.0507679484452px` reads `765.051px`), a bare `0` length as `0px`, `-0` as `0`, hex colours as `rgb()`, a box shadow's colour first. Our code hands the browser raw strings (a keyframe's transform, a `placement()` in full precision), and the tests compared those strings with what the element's style said, which only matched while jsdom kept strings as given. A new test-only helper, `src/test-css.ts`, puts a value through the same door before comparing: `asTransform`, `asColour`, `styled(property, value)` (each throws on a value the style refuses, so two refused values never compare equal); and positions read back out of a style are compared within `STYLE_PX`, 0.01 px (six significant digits keep 0.005 px of a coordinate on any screen under 10,000 px; a centre or a difference adds two), with `expectNearPx`. Six transform parsers accept `0px` for `translate3d`'s z, and two z-delay checks expect `0`, not `-0`. Files: `Board.test.tsx`, `fixes0057`, `0062`, `0068`, `0073`, `0074`, `0079`, `0081`, `0087`, `0091`, `0092`, `0094`, `0099`, `0106`, `0110screen`, `0123` (`.test.tsx`). Every check still checks what it did: moving `placement()`'s x by 1 px (a one-off mutation, reverted) failed 15 of these tests.
+- **React stopped hearing `animationend`.** jsdom 31 has no `AnimationEvent`, but its style now knows `WebkitAnimation`; React chooses which event to listen for from those two, and with that pair it listens for `webkitAnimationEnd`, so an `onAnimationEnd` never heard the `animationend` the tests fire (and every browser sends). Two tests caught it: `fixes0058` (the "Nothing to do" note never left) and `fixes0083` (a Room's door stayed "opening"). Every browser we support has `AnimationEvent`, so the test page gets one too: `src/test-env.ts`, imported first by `test-setup.ts`, before react-dom loads.
+
+**Proof (RUN 2026-12-02):** vitest **2,058 tests, 0 failures**, twice; tsc (app and e2e), eslint, prettier.

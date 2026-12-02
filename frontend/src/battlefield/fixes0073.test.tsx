@@ -7,6 +7,7 @@
 
 import { act, fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { asTransform } from "../test-css";
 import { Board, type BoardCard, type BoardHandCard, type StackView } from "./Board";
 import { MOVE_MS, type AnchorId } from "./motion";
 import { PEEL_MS, TOKEN_AFTER_MS, TOKEN_BEAT_ABILITY_MS, TOKEN_BEAT_MS, TOKEN_MS } from "./piles";
@@ -160,7 +161,7 @@ const end = (c: Call) => Number(c.options.delay ?? 0) + Number(c.options.duratio
 /** Where a transform puts a card's centre (cardW x cardH about `origin`, in px). */
 function centre(transform: string, origin: string) {
   const m =
-    /translate3d\(([-\d.e]+)px, ([-\d.e]+)px, 0\) rotate\([-\d.e]+deg\) scale\(([-\d.e]+)/.exec(
+    /translate3d\(([-\d.e]+)px, ([-\d.e]+)px, 0(?:px)?\) rotate\([-\d.e]+deg\) scale\(([-\d.e]+)/.exec(
       transform,
     )!;
   const [ox, oy] = origin.split(" ").map((v) => Number(v.replace("px", "")));
@@ -207,7 +208,7 @@ describe("F-0073-A · a card joining a pile glides onto it; the number ticks as 
     const pile = slotOf(view.container, f1.id);
     const [ghost] = ghostsOf(view.container, f3.id);
     const flight = runOf(ghost!)!;
-    expect(String(flight.frames.at(-1)!.transform)).toBe(pile.style.transform);
+    expect(asTransform(flight.frames.at(-1)!.transform)).toBe(pile.style.transform);
     const lands = end(flight);
     expect(lands).toBe(MOVE_MS);
     expect(badgeAt(view.container, f1.id, 0)).toEqual(["×2"]);
@@ -233,14 +234,14 @@ describe("F-0073-A · a card joining a pile glides onto it; the number ticks as 
     expect(back.querySelector(".bf-opp-back")).toBeTruthy(); // a card back: nothing named yet
     const backRun = runOf(back)!;
     const faceRun = runOf(face)!;
-    expect(String(backRun.frames[0]!.transform)).toBe(middle);
+    expect(asTransform(backRun.frames[0]!.transform)).toBe(asTransform(middle));
     expect(backRun.frames[0]!.opacity).toBe(1);
     expect(backRun.frames.at(-1)!.opacity).toBe(0);
     // One picture at a time: the face unseen until the back has turned away.
     for (let i = 0; i < faceRun.frames.length; i++) {
       expect(Number(faceRun.frames[i]!.opacity) + Number(backRun.frames[i]!.opacity)).toBe(1);
     }
-    expect(String(faceRun.frames.at(-1)!.transform)).toBe(pile.style.transform);
+    expect(asTransform(faceRun.frames.at(-1)!.transform)).toBe(pile.style.transform);
     // The last back does not fly off to his graveyard: the fan closes on the gap.
     expect(ghostsOf(view.container, "hidden-hand:2:4")).toHaveLength(0);
     expect(badgeAt(view.container, m1.id, MOVE_MS - 1)).toEqual(["×2"]);
@@ -264,8 +265,8 @@ describe("F-0073-A · a card joining a pile glides onto it; the number ticks as 
     view.rerender(draw([f1, b1, b2]));
     const [ghost] = ghostsOf(view.container, b2.id);
     expect(ghost).toBeTruthy();
-    expect(String(runOf(ghost!)!.frames.at(-1)!.transform)).toBe(
-      slotOf(view.container, b1.id).style.transform,
+    expect(asTransform(runOf(ghost!)!.frames.at(-1)!.transform)).toBe(
+      asTransform(slotOf(view.container, b1.id).style.transform),
     );
     expect(badgeAt(view.container, b1.id, MOVE_MS - 1)).toEqual([]);
     expect(badgeAt(view.container, b1.id, MOVE_MS)).toEqual(["×2"]);
@@ -307,8 +308,8 @@ describe("F-0073-B · tokens spark out of their source and join one by one", () 
       expect(Math.abs(at.x - from.x)).toBeLessThan(2);
       expect(Math.abs(at.y - from.y)).toBeLessThan(2);
       // ...and lands on the pile.
-      expect(String(run.frames.at(-1)!.transform)).toBe(
-        slotOf(view.container, s1.id).style.transform,
+      expect(asTransform(run.frames.at(-1)!.transform)).toBe(
+        asTransform(slotOf(view.container, s1.id).style.transform),
       );
     });
     // A spark on the spell for each.
@@ -349,7 +350,7 @@ describe("F-0073-B · tokens spark out of their source and join one by one", () 
     const start = centre(String(first.frames[0]!.transform), own.style.transformOrigin);
     expect(Math.abs(start.x - krenkoAt.x)).toBeLessThan(2);
     expect(Math.abs(start.y - krenkoAt.y)).toBeLessThan(2);
-    expect(String(first.frames.at(-1)!.transform)).toBe(own.style.transform);
+    expect(asTransform(first.frames.at(-1)!.transform)).toBe(own.style.transform);
     view.rerender(draw([plains, krenko, g1], { stack: [ability(2)] }));
     calls.length = 0;
     view.rerender(draw([plains, krenko, g1, g2, g3]));
@@ -390,7 +391,7 @@ describe("F-0073-C · one card of a pile destroyed or exiled peels off it", () =
     expect(ghost!.style.opacity).toBe("0"); // the pile draws it until it lifts
     const run = runOf(ghost!)!;
     expect(run.options.fill).toBe("forwards");
-    expect(String(run.frames[0]!.transform)).toBe(pile);
+    expect(asTransform(run.frames[0]!.transform)).toBe(asTransform(pile));
     // Off the top: up and to the right, then the shatter's shake from there.
     const lifted = run.frames.find(
       (f) => Math.abs(Number(f.offset) - PEEL_MS / Number(run.options.duration)) < 1e-9,
@@ -420,9 +421,9 @@ describe("F-0073-C · one card of a pile destroyed or exiled peels off it", () =
     view.rerender(draw([f2, f3]));
     expect(ghostsOf(view.container, f1.id)[0]!.dataset.peel).toBe("true");
     const heir = slotOf(view.container, f2.id);
-    expect(heir.style.transform).toBe(pile);
+    expect(heir.style.transform).toBe(asTransform(pile));
     const glide = runOf(heir);
-    if (glide) expect(String(glide.frames[0]!.transform)).toBe(pile); // no jump
+    if (glide) expect(asTransform(glide.frames[0]!.transform)).toBe(asTransform(pile)); // no jump
     expect(badgeAt(view.container, f2.id, 0)).toEqual(["×2"]);
   });
 });

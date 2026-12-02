@@ -10,6 +10,7 @@
 
 import { act, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { expectNearPx } from "../test-css";
 import { EMPTY_LOBBY, type MatchView } from "../lobby";
 import { reduceMatch, type MatchState } from "../match";
 import {
@@ -360,7 +361,7 @@ describe("F-0091-A · three Treasures under the casting card pay for Hill Giant"
     expect(ghost(c, "card:61")!.dataset["fate"]).toBe("spent");
     expect(ghostDelay(c, "card:61")).toBeGreaterThanOrEqual(ASIDE_MS);
     // The card's own place never changes: still the stack's next slot, under the movement.
-    expect(styleBox(card)).toMatchObject({ x: place.x, y: place.y });
+    expectNearPx(styleBox(card), { x: place.x, y: place.y });
     // Held until the fold is done, then 0.25 s later back.
     const backAt = Number(first!.frames[2]!.offset) * total;
     expect(backAt).toBeGreaterThanOrEqual(ASIDE_MS + 320 + 450 + BACK_AFTER_MS);
@@ -453,7 +454,7 @@ describe("F-0091-B · Village Rites' covered Bears; Llanowar Elves under it tapp
     expect(castCard(c)).toBeNull();
     const leaving = c.querySelector<HTMLElement>(".gs-cast-leaving")!;
     expect(leaving).not.toBeNull();
-    expect(styleBox(leaving)).toMatchObject({ x: place.x, y: place.y });
+    expectNearPx(styleBox(leaving), { x: place.x, y: place.y });
   });
 
   it("Amendment 1: its spell resolves while it is held aside -- it flies from there to the stack spot, never shown twice", async () => {
@@ -583,7 +584,7 @@ describe("spec 0110 · what it covers follows the stack under it", () => {
     const theirs = [...others(2, "creature"), permanent("card:61", 2, "Goblin Guide")];
     board({ casting: [giant()], battlefield: theirs, stack: nine });
     const low = castingStackBox(g, 9);
-    expect(styleBox(castCard(c)!)).toMatchObject({ x: low.x, y: low.y });
+    expectNearPx(styleBox(castCard(c)!), { x: low.x, y: low.y });
     // At the empty stack's slot the Goblin Guide would be under it; at this one it is not.
     const guideBox = slotBox(c, "card:61");
     expect(covers(cover, guideBox)).toBe(true);

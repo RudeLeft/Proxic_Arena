@@ -11,6 +11,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { act, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { expectNearPx } from "../test-css";
 import { EMPTY_LOBBY, type MatchView } from "../lobby";
 import { reduceMatch, type MatchState } from "../match";
 import { FLIP_MS, HOLD_MS, castingStackBox } from "./CastingCard";
@@ -233,18 +234,18 @@ describe("the casting card stays in its one place (F-0068-A, the place as spec 0
     board({ casting: [wurm] });
     // Paying with the Elf.
     ask("applyManaToCost", elf.id, { owing: "{4}{G}{G}" });
-    expect(centreOf(castCard(c)!)).toEqual(placeCentre(1920, 947));
+    expectNearPx(centreOf(castCard(c)!), placeCentre(1920, 947));
     // A target on the other side of the table.
     ask("chooseTargets", goblin.id);
-    expect(centreOf(castCard(c)!)).toEqual(placeCentre(1920, 947));
+    expectNearPx(centreOf(castCard(c)!), placeCentre(1920, 947));
     expect(castCard(c)!.dataset["docked"]).toBeUndefined();
     // Between questions: still there.
     send({ type: "DECISION_CLEARED", decisionId: asked });
-    expect(centreOf(castCard(c)!)).toEqual(placeCentre(1920, 947));
+    expectNearPx(centreOf(castCard(c)!), placeCentre(1920, 947));
     // A bigger window: the new place.
     size = { width: 2560, height: 1440 };
     act(() => resized.forEach((callback) => callback()));
-    expect(centreOf(castCard(c)!)).toEqual(placeCentre(2560, 1440));
+    expectNearPx(centreOf(castCard(c)!), placeCentre(2560, 1440));
   });
 
   it("for an optional cost asked while it is still in the hand", () => {
@@ -252,7 +253,7 @@ describe("the casting card stays in its one place (F-0068-A, the place as spec 0
     board({ hand: [wurm] });
     ask("chooseOptionalCosts", wurm.id, { about: { name: "Craw Wurm" } });
     expect(castCard(c)).not.toBeNull();
-    expect(centreOf(castCard(c)!)).toEqual(placeCentre(1920, 947));
+    expectNearPx(centreOf(castCard(c)!), placeCentre(1920, 947));
   });
 });
 
@@ -276,7 +277,7 @@ describe("see-through over what it covers (F-0068-B)", () => {
     // Moved off (on the table, nothing to click): solid again, never moved.
     pointAt(c.querySelector('[data-testid="battlefield"]')!, mid.x, mid.y);
     expect(card.dataset["seeThrough"]).toBeUndefined();
-    expect(centreOf(card)).toEqual(mid);
+    expectNearPx(centreOf(card), mid);
   });
 
   it("a choosable card outside the card does not fade it; the keyboard's focus on one under it does", () => {
@@ -356,7 +357,7 @@ describe("the other player's reveal is held at its place (F-0068-C, the place as
     board({ casting: [{ ...bolt, faceDown: true, known: false, name: "Face-down" }] });
     const back = castCard(c)!;
     expect(back.querySelector(".gs-cast-back")).not.toBeNull();
-    expect(centreOf(back)).toEqual(placeCentre(1920, 947));
+    expectNearPx(centreOf(back), placeCentre(1920, 947));
     // Cast: on the stack. (Bob's hand did not grow: not cancelled.)
     board({
       players: [
@@ -370,7 +371,7 @@ describe("the other player's reveal is held at its place (F-0068-C, the place as
     const leaving = c.querySelector<HTMLElement>(".gs-cast-leaving")!;
     expect(leaving).not.toBeNull();
     expect(leaving.querySelector(".gs-cast-turn")).not.toBeNull();
-    expect(centreOf(leaving)).toEqual(placeCentre(1920, 947));
+    expectNearPx(centreOf(leaving), placeCentre(1920, 947));
     const moves = () =>
       animations.filter(
         (a) =>
@@ -380,7 +381,7 @@ describe("the other player's reveal is held at its place (F-0068-C, the place as
     expect(moves()).toHaveLength(0); // held, still at its place
     act(() => void vi.advanceTimersByTime(20));
     expect(moves()).toHaveLength(1); // then into the stack, from there
-    expect(centreOf(leaving)).toEqual(placeCentre(1920, 947));
+    expectNearPx(centreOf(leaving), placeCentre(1920, 947));
   });
 });
 

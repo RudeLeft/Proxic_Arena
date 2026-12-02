@@ -7,6 +7,7 @@
 
 import { render } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
+import { asTransform } from "../test-css";
 import { FanMoreView } from "./FanCards";
 import {
   FAN_PLACES,
@@ -138,7 +139,9 @@ describe("F-0106-D · the +N card", () => {
     expect(button.querySelector(".bf-card-back")).toBeTruthy();
     expect(button.textContent).toBe("+3");
     const wrap = c.querySelector<HTMLElement>("[data-fan-more]")!;
-    expect(wrap.style.transform).toBe(`translate3d(${more.box.x}px, ${more.box.y}px, 0)`);
+    expect(wrap.style.transform).toBe(
+      asTransform(`translate3d(${more.box.x}px, ${more.box.y}px, 0)`),
+    );
     button.click();
     expect(onOpen).toHaveBeenCalledWith(more);
   });
