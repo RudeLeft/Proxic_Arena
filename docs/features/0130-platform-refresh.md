@@ -1,6 +1,6 @@
 # 0130 — Platform refresh: every library, tool and base image brought current
 
-**Status:** **Approved by the owner 2026-12-01 (by prompt)**; steps 1-6 and 3b built 2026-12-01 (As built, at the end). Steps 7-10 to follow, then the server's Java 25 bytecode (Later, below the steps), one at a time.
+**Status:** **Approved by the owner 2026-12-01 (by prompt)**; steps 1-7 and 3b built 2026-12-01 (As built, at the end; step 7 holds `eslint-plugin-react-hooks` at 5.2.0 for an owner decision). Steps 8-10 to follow, then the server's Java 25 bytecode (Later, below the steps), one at a time.
 
 **Owner decisions** (2026-12-01, by prompt), verbatim as given:
 
@@ -324,3 +324,52 @@ Versions checked against Maven Central on 2026-12-01 (RUN): each is the newest r
 - Local gates all PASS (Gradle 9.9.3 on Temurin 17.0.20.1, Maven, the toolchain and the tests on Temurin 25.0.5.1): worker tests forward and reversed; server ktlint + detekt + tests, **922 tests, 0 failures, 64 skipped** (64, as in step 4, because the real exports were in this worktree's `Test Deck/` for the browser specs); the database tests ran against Testcontainers 2.0.5 (its log: "Container postgres@sha256:f2f98726... started"); `npm ci`, tsc, eslint, prettier, vitest, vite build, doc refs, check-deltas, as-sent traces, test switch. (A first run failed only on ktlint's `chain-method-continuation` in `TestPostgres.kt`, fixed by `ktlintFormat`.)
 - The image on stack B: `flyway-core-13.13.0`, `flyway-database-postgresql-13.13.0`, `HikariCP-7.1.0` in `/app/lib`, no Jackson; no error in the server's log.
 - `e2e/match.spec.ts` against it: "two players reach a real Forge game and one of them is asked to act" passed (both seats: 3 deltas, 2 whole boards, 0 resyncs, 0 mismatches); its second test is `test.fixme`, as on main. `match-concede.spec.ts`'s two tests passed too (a concession Forge scores, and an abandon).
+
+### Step 7 — React 19.3.1 (2026-12-01)
+
+Versions checked against npm on 2026-12-01 (RUN). **React 19.3.1** (2026-10-14) is the newest stable React, and a patch release of the newest minor (19.3.0, 2026-09-09), so the owner's rule (the newest stable with patch releases) picks it; 19.2.9, 19.1.10 and 19.0.9 came out the same day as back-ports. `react-dom` 19.3.1 requires exactly `react ^19.3.1`.
+
+| | Old | New |
+| --- | --- | --- |
+| react, react-dom | 18.3.1 | 19.3.1 |
+| @types/react | 18.3.32 | 19.3.3 (the newest; its `ts5.9` tag) |
+| @types/react-dom | 18.3.7 | 19.3.0 (the newest) |
+| @testing-library/react | 16.3.3 | 16.3.3, unchanged: already the newest, and it takes React 18 or 19 |
+| @testing-library/dom | 10.4.2 | 10.4.2, unchanged: the newest |
+| react-router-dom | 7.18.7 | 7.18.7, unchanged: the newest 7.x; it takes `react >=18` |
+| pixi.js, html-to-image | 8.23.0, 1.11.13 | unchanged: neither depends on React |
+| eslint-plugin-react-hooks | 5.2.0 | **5.2.0, held for an owner decision** (below) |
+
+`npm audit`: 0 vulnerabilities.
+
+**What React 19 needed:**
+
+- `battlefield/thisTurn.tsx`: React 19's types have no global `JSX` namespace; `JSX` is imported from `react` (`type JSX`).
+- `battlefield/replay.tsx`: the replay layer's `inert` was written `{...{ inert: "" }}`, React 18's way to get the attribute through (18 did not know `inert`). React 19 knows it as a boolean and its types refuse a string; it is plain `inert` now, and the page still gets `inert=""` (`fixes0103screen.test.tsx` checks the attribute).
+- `DecksPage.tsx` `SharePanel` (a real fault React 19 brought out): when "Stop sharing" fails because the server cannot be reached, the panel sets its message and then reads the share list again, which fails too; the failed read set the list to nothing and the whole panel, message included, disappeared. React 18 painted the message for a moment first; React 19 renders both together, so the player never saw "Sharing could not be stopped. Try again." A read again that fails now keeps the list that is shown (the first read failing still shows no panel, as before). `wording0114pages.test.tsx` "says counts in words..." failed on React 19 without this (2 of 2 runs) and passes with it (3 of 3).
+- `battlefield/pauseScreen.test.tsx`: React 19's `act()` costs more per call than 18's. One test lets ten minutes pass in 50 ms steps (12,000 `act` calls): 1.2 s alone and 3.3 s in the full run on React 18, 1.5 s alone and 8.5 s in the full run on React 19, past the 5 s limit. Its nine-minute stretch now goes a second at a time (`tick(ms, step)`); what it checks is unchanged. 0.7 s now.
+- Nothing else: no `defaultProps`, `propTypes`, string refs, `findDOMNode`, `react-dom/test-utils` or no-argument `useRef` in the code; `act` comes from Testing Library; `forwardRef` still works. The vitest run prints no React warning.
+
+**The probes that read React's insides still measure.** `e2e/speed-kit.ts`'s RECORDER and `tools/measure/timeline-probe.ts` stand in for React's DevTools hook; React 19.3.1 still calls `inject` and `onCommitFiberRoot`, its fiber tags (function 0, class 1, host 5, forwardRef 11, memo 14 and 15) and its `PerformedWork` flag (1) are unchanged, and `__reactProps$` (`fixes0096.test.tsx`) is still the props key. Re-proved on the page, not assumed:
+
+- A one-off check (not committed) signed in at 1920x1080 and opened the Deck Depot, the lobby and Admin with each probe installed, on stack B with step 6's React 18 image and then this one: timeline-probe's commits 6, 11, 8 (React 18) and 5, 6, 5 (React 19); the RECORDER's fiber walk 5, 11, 7 commits with 52, 91, 81 components rendered (React 18) and 5, 6, 5 commits with 52, 55, 61 (React 19); no walk error and no empty commit in either. React 19 needs fewer commits to load the lobby and Admin; the Deck Depot is the same.
+- `e2e/match-speed.spec.ts` (spec 0095's real game), same PC, before and after: re-renders per game update (GameScreen / a plate):
+
+| Moment | React 18, 1x | React 19, 1x | React 18, 4x | React 19, 4x (two runs) |
+| --- | --- | --- | --- | --- |
+| hover (renders/s) | 20.5 | 19.4 | 20 | 10.7; 16 |
+| cast | 1 / 0.4 (100 updates, 335 renders/s) | 1.1 / 0.4 (71, 321) | 0.9 / 0.4 (80, 277) | 1.3 / 0.5 (33, 189); 0.8 / 0.4 (101, 278) |
+| combat | 0.9 / 0.4 (172, 374) | 0.8 / 0.3 (177, 341) | 0.7 / 0.4 (118, 235) | 0.7 / 0.3 (123, 222); 0.8 / 0.4 (183, 344) |
+| end | 1.4 / 0.7 (33, 90) | 1.2 / 0.7 (33, 81) | 1.1 / 0.6 (33, 81) | 1.0 / 0.7 (23, 78); 1.1 / 0.6 (33, 77) |
+
+  Non-zero and alike, within every count budget (2 per update); idle renders and repaints 0 both. The page's JavaScript per update at 4x: React 18 cast 8.5 and combat 9.15 ms (over its 8.5 budget: that run failed on it); React 19 first run cast 13.28 (over 12; a moment that caught only 33 updates, the test's own share 5.1 ms of it) and combat 7.37; second run cast 5.53 and combat 5.71, passing. The 1x test passed on both; deltas 0 mismatches and 0 resyncs throughout. The glow comparison (F-0095-B) gave the same numbers on both.
+
+**eslint-plugin-react-hooks 7.x: held at 5.2.0 for an owner decision.** 7.1.1 (2026-04-17, the newest) adds the React Compiler's rules to `recommended`. Run on this code it reports **686 errors**: `react-hooks/refs` 588 (23 files; 406 in `GameScreen.tsx`, 131 in `Board.tsx`: a ref read during render, as in `AdminPage.tsx`'s `latest.current = { lists, overviewData }`, the "latest value" pattern the speed work relies on), `set-state-in-effect` 49 (18 files, e.g. `Shell.tsx`'s `useEffect(() => setMenuOpen(false), [pathname])`), `purity` 27 (`Date.now()` in render), `immutability` 15, `preserve-manual-memoization` 7. Too many to fix inside a version step and mostly deliberate patterns, so neither fixed nor silenced: the choice is the owner's (keep 5.2.0; take 7.x with only the two rules 5.x has; or take 7.x and rework the flagged code as its own spec). React 19 runs with 5.2.0's rules unchanged (it says nothing new).
+
+**Proof (RUN 2026-12-01, on 62cab421 + this change):**
+
+- Local gates all PASS: worker tests forward and reversed; server ktlint + detekt + tests, 922 tests, 0 failures, 64 skipped (step 6's; 64 because the real exports were in this worktree's `Test Deck/` for the browser specs); `npm ci`, tsc (app and e2e), eslint, prettier, vitest, vite build, doc refs, check-deltas, as-sent traces, test switch.
+- vitest **2,045 tests, 0 failures** (the same 2,045 as on React 18, run on 62cab421).
+- The image on the second local stack (port 8081): its bundle carries React 19.3.1 and no 18.3.1.
+- Browser specs against it, one worker: `match.spec.ts` (the real game: both seats 3 deltas, 2 whole boards, 0 resyncs, 0 mismatches; its second test is `test.fixme`, as on main), `lobby.spec.ts`, `decks.spec.ts`, `battlefield.spec.ts`, `match-pause.spec.ts` (a silent drop paused the game for the host in 6.2 s; back, it resumed 5.3 s after; 62 deltas, 0 mismatches), `kept-data.spec.ts`: **38 passed, 2 skipped** (the `fixme`, and `match-moments.spec.ts`, whose deck CI builds); then with that deck built (`scripts/make-ci-deck.mjs`, as CI does) `match-moments.spec.ts` **passed** (121 deltas each seat, 0 mismatches). Plus `match-speed.spec.ts` above.
+- 1920x1080 screenshots, React 18 image then React 19 image, same accounts and data: the lobby identical to the pixel; the Deck Depot (list, and a deck open) 6 and 7 pixels apart; Admin differs only in its counts (sign-ins and sessions made between the two runs). The game board mid-turn (`match-speed.spec.ts`'s moments): same layout, plates, phase list, hand fan and table rows.

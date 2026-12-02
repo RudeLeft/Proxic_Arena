@@ -180,11 +180,16 @@ const backAt = (seat: number, droppedMsAgo: number) =>
     back: true,
   });
 const resumed = (seat: number) => message({ type: "MATCH_RESUMED", seat });
-/** Time passes as on a real page. */
-function tick(ms: number) {
-  for (let t = 0; t < ms; t += 50)
+/**
+ * Time passes as on a real page, [step] ms at a time. Spec 0130 step 7: a
+ * long stretch goes a second at a time; React 19's act() costs more per call
+ * than 18's, and ten minutes in 50 ms steps (12,000 calls) outran the test's
+ * 5 s on a busy full run.
+ */
+function tick(ms: number, step = 50) {
+  for (let t = 0; t < ms; t += step)
     act(() => {
-      vi.advanceTimersByTime(Math.min(50, ms - t));
+      vi.advanceTimersByTime(Math.min(step, ms - t));
     });
 }
 const act0 = (c: HTMLElement) => c.querySelector<HTMLElement>(".gs-paused");
@@ -377,7 +382,7 @@ describe("F-0120-H · the pause on the game screen", () => {
     tick(2_000);
     expect(pill(c, 2)).toBe("Away · 1 min");
     expect(pauseWin(c)).not.toBeNull();
-    tick(9 * 60_000);
+    tick(9 * 60_000, 1_000);
     expect(pauseWin(c)).toBeNull();
     expect(c.querySelector(".gs-away-win:not(.gs-pause-win)")).not.toBeNull();
   });

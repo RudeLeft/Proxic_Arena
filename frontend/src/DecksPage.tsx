@@ -395,8 +395,13 @@ function SharePanel({ detail, onChanged }: { detail: DeckDetail; onChanged: () =
   const [busy, setBusy] = useState(false);
   const selectId = useId();
 
+  // A read again that fails keeps the list shown: emptying it would take the
+  // whole panel away, and with it the message saying what went wrong (React
+  // 19 renders the message and the empty list together; React 18 showed the
+  // message for a moment first).
   const refresh = useCallback(async () => {
-    setList(await listShares(detail.deckId));
+    const next = await listShares(detail.deckId);
+    setList((shown) => next ?? shown);
   }, [detail.deckId]);
 
   useEffect(() => {

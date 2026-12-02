@@ -6,7 +6,7 @@
 // the list in words, beside the plate. Both plates, both players: public.
 // Forge's own numbers (players[i].thisTurn); nothing is counted here.
 
-import { useState } from "react";
+import { useState, type JSX } from "react";
 import type { ThisTurn } from "../match";
 import { countWords } from "../words";
 

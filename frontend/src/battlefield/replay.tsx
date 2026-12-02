@@ -184,7 +184,7 @@ export function ReplayLayer({
       data-replay-stage={stage}
       // The plates' column stays the live one: the layer covers the table only.
       style={{ clipPath: `inset(0 calc(100% - ${playW}px) 0 0)` }}
-      {...{ inert: "" }}
+      inert
     >
       <Board
         battlefield={data.battlefield}
