@@ -2,7 +2,8 @@ package net.barnflix.proxic
 
 import org.flywaydb.core.Flyway
 import org.postgresql.ds.PGSimpleDataSource
-import org.testcontainers.containers.PostgreSQLContainer
+import org.testcontainers.postgresql.PostgreSQLContainer
+import org.testcontainers.utility.DockerImageName
 import java.sql.DriverManager
 import java.util.UUID
 
@@ -26,9 +27,17 @@ import java.util.UUID
 
 /** The shared server, started on first use. */
 object TestPostgres {
-    private val server: PostgreSQLContainer<*> by lazy {
-        PostgreSQLContainer("postgres:16.16-alpine")
-            .withDatabaseName("proxic_admin")
+    // Testcontainers 2 (spec 0130 step 6): the module's class lives in
+    // org.testcontainers.postgresql and takes no self type; the 1.x
+    // org.testcontainers.containers one is deprecated.
+    private val server: PostgreSQLContainer by lazy {
+        // postgres:16.16-alpine, the same image as docker-compose.yml, by
+        // digest (ENV-003; spec 0130 step 6: Testcontainers took the tag only).
+        PostgreSQLContainer(
+            DockerImageName
+                .parse("postgres@sha256:f2f98726820d0342055351c6e9d36e705f5bfffb3dd53ff556325114b08afb6d")
+                .asCompatibleSubstituteFor("postgres"),
+        ).withDatabaseName("proxic_admin")
             .withUsername("proxic")
             .withPassword("test-only-not-a-secret")
             .also { it.start() }

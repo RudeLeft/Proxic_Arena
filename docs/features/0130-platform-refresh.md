@@ -1,6 +1,6 @@
 # 0130 — Platform refresh: every library, tool and base image brought current
 
-**Status:** **Approved by the owner 2026-12-01 (by prompt)**; steps 1-5 and 3b built 2026-12-01 (As built, at the end). Steps 6-10 to follow, then the server's Java 25 bytecode (Later, below the steps), one at a time.
+**Status:** **Approved by the owner 2026-12-01 (by prompt)**; steps 1-6 and 3b built 2026-12-01 (As built, at the end). Steps 7-10 to follow, then the server's Java 25 bytecode (Later, below the steps), one at a time.
 
 **Owner decisions** (2026-12-01, by prompt), verbatim as given:
 
@@ -294,3 +294,33 @@ Gradle 9.9.3 (2026-11-27) is the newest Gradle, checked against services.gradle.
 - The image on the second local stack (port 8081): its server stage downloaded Gradle 9.9.3 (checked against the pinned SHA-256) and ran `resolveLibraries` and `installDist` with it ("Welcome to Gradle 9.9.3!") on the stage's `/opt/gradle-jdk` 17; the container's `java -version` says Temurin 25.0.5.1+2; `ktor-server-core-jvm-3.2.4`, `netty-codec-http-4.2.21.Final` and `kotlin-stdlib-2.1.21` in `/app/lib`, as in step 4; no error in the server's log.
 - `e2e/match.spec.ts` against it: "two players reach a real Forge game and one of them is asked to act" passed (both seats: 3 deltas, 2 whole boards, 0 resyncs, 0 mismatches); its second test is `test.fixme`, as on main.
 - CI's server shards (the spec's proof for this step) run when this is pushed.
+
+### Step 6 — Flyway 13, HikariCP 7, Testcontainers 2 (2026-12-01)
+
+Versions checked against Maven Central on 2026-12-01 (RUN): each is the newest release of its library. The database server stays PostgreSQL 16.16 until step 10.
+
+| | Old | New |
+| --- | --- | --- |
+| Flyway (`flyway-core`, `flyway-database-postgresql`) | 10.22.0 | 13.13.0 (2026-11-19); `flyway-database-postgresql` now also brings `flyway-database-cockroachdb` (CockroachDB became its own module in 13.2) |
+| HikariCP | 5.1.0 | 7.1.0 |
+| Testcontainers | 1.21.4 (`postgresql`, `junit-jupiter`) | 2.0.5 (`testcontainers-postgresql`, `testcontainers-junit-jupiter`: Testcontainers 2 renamed its modules) |
+| JUnit Jupiter | 5.14.5 | 5.14.5, unchanged (below) |
+
+`server/gradle.lockfile` rewritten with `--write-locks`. Flyway 13 no longer pulls Jackson (`jackson-databind` became optional in 13.5 and is unused here), so five Jackson 2.15.2 jars leave the image's `/app/lib`; Testcontainers 2 drops JUnit 4 and hamcrest from the test classpath.
+
+**Checked, and how handled:**
+
+- **Flyway's PostgreSQL support.** Redgate's "Supported databases and versions" page lists PostgreSQL 12-18 for the open-source (Foundational) edition, and its PostgreSQL page names 18 as a verified version, so 16 now and 18.7 at step 10 are both covered. The `flyway-database-postgresql` module is still the one to add beside `flyway-core`.
+- **Flyway's defaults are unchanged.** `Flyway.configure()` read with `jshell` against both jars (RUN): `validateOnMigrate` true, `cleanDisabled` true, `outOfOrder` false, `baselineOnMigrate` false, `placeholderReplacement` true, table `flyway_schema_history`, `validateMigrationNaming` false, `ignoreMigrationPatterns` `*:future`, `mixed` false, `group` false, encoding UTF-8, `failOnMissingLocations` false: the same in 10.22.0 and 13.13.0. `Database.kt` `migrate` and `TestPostgres` keep their settings as they were. The removals in 11-13 (`cleanOnValidationError`, the Redgate-only report and drift options, TOML/JSON moved to `flyway-core-utilities`) touch nothing used here; Flyway 13's report file is not written by the API (none in the container after a start). The log gains Flyway's "Environment: default" line.
+- **HikariCP's defaults that changed:** `keepaliveTime` 0 (never) → 2 minutes (6.2.1), `maximumPoolSize` -1 → 10 (we set 10 already), `maxLifetime` variance 2.5% → 25% (6.1.0), and an `SQLTimeoutException` no longer evicts its connection (6.2.0). Read the same way, every other default is the same (`connectionTimeout` 30 s, which we set to 10 s; `idleTimeout` 10 min; `maxLifetime` 30 min; `validationTimeout` 5 s; leak detection off; `initializationFailTimeout` 1, which we set to -1). `Database.kt` `connect` now states `keepaliveTime = 120_000` itself, so a check that idle connections are alive is our choice, not the library's. No configuration name changed. `Database.describeFailure` still gives the SQL state: `DatabaseFailureLogTest`'s five tests, including the pool-creation line, pass on 7.1.0.
+- **Testcontainers 2:** `TestPostgres.kt` uses `org.testcontainers.postgresql.PostgreSQLContainer` (no self type; the 1.x `org.testcontainers.containers` class is deprecated) and now names the image by digest, the same `postgres:16.16-alpine` digest as `docker-compose.yml` (it was the tag alone). `DockerClientFactory`, which the database tests use to skip when Docker is absent, did not move. Nothing uses Testcontainers' JUnit annotations; the renamed module is kept as it was.
+- **JUnit stays 5.14.5, the newest 5.x.** JUnit 6.1.3 is the newest stable, but JUnit 6's own release notes set "Java 17 and Kotlin 2.2 baseline" ("Minimum required Kotlin version is now 2.2"), and Kotlin stays 2.0.21 (owner decision 2), so JUnit 6 is not supported here. It moves with Kotlin.
+- **No migration changed** (`git diff 4cf5f7d6 -- server/src/main/resources/db/migration` is empty).
+
+**The upgrade path (RUN 2026-12-01, stack B on port 8081):** stack B emptied (`down -v` on its own project), then started on step 5's image (Flyway 10.22.0, HikariCP 5.1.0: `/app/lib` read) with no build: Flyway 10 applied all 38 migrations. The CI test accounts were created (`arena-admin`, as `ci/local-stack-b.sh` does), then `match-concede.spec.ts` and `match.spec.ts` played on it: a deck imported (Basic Mono Red, 11 pictures), and three matches, one **ENDED** by a concession ("winner:seat 2 on turn 1 (seat 1 conceded)") and two abandoned. Every table's row count and an MD5 of its whole contents were taken, `flyway_schema_history` included (38 rows, every checksum). Then the new image (Flyway 13.13.0, HikariCP 7.1.0) was started on the same volume: "Successfully validated 38 migrations", "Schema "public" is up to date. No migration necessary.", `flyway applied=0`; no repair, no warning. The same counts and hashes taken again: **identical, every table, the schema history's checksums included**. Then the same two specs on the new image, signing in with the accounts made under the old one: they passed, reusing the deck imported under Flyway 10 (`imported_deck` and `art_asset` unchanged); only the matches, rooms, sessions and sign-ins they made were added. A clean database is the gates' path: the server tests migrate every database from empty through `TestPostgres` (38 migrations, `target=039`), and `DatabaseTest`, `DeckOwnershipMigrationTest` and `PasswordResetTest` migrate from empty or to a set version.
+
+**Proof (RUN 2026-12-01, on 4cf5f7d6 + this change):**
+
+- Local gates all PASS (Gradle 9.9.3 on Temurin 17.0.20.1, Maven, the toolchain and the tests on Temurin 25.0.5.1): worker tests forward and reversed; server ktlint + detekt + tests, **922 tests, 0 failures, 64 skipped** (64, as in step 4, because the real exports were in this worktree's `Test Deck/` for the browser specs); the database tests ran against Testcontainers 2.0.5 (its log: "Container postgres@sha256:f2f98726... started"); `npm ci`, tsc, eslint, prettier, vitest, vite build, doc refs, check-deltas, as-sent traces, test switch. (A first run failed only on ktlint's `chain-method-continuation` in `TestPostgres.kt`, fixed by `ktlintFormat`.)
+- The image on stack B: `flyway-core-13.13.0`, `flyway-database-postgresql-13.13.0`, `HikariCP-7.1.0` in `/app/lib`, no Jackson; no error in the server's log.
+- `e2e/match.spec.ts` against it: "two players reach a real Forge game and one of them is asked to act" passed (both seats: 3 deltas, 2 whole boards, 0 resyncs, 0 mismatches); its second test is `test.fixme`, as on main. `match-concede.spec.ts`'s two tests passed too (a concession Forge scores, and an abandon).

@@ -169,6 +169,12 @@ class Database private constructor(
                     minimumIdle = 2
                     connectionTimeout = 10_000
                     poolName = "proxic-pool"
+                    // An idle connection is checked every two minutes, so
+                    // one the network dropped is replaced before a player's
+                    // request meets it. HikariCP 6.2.1 made this the
+                    // default (5.1.0's was 0, never); stated here so the
+                    // choice is ours, not the library's (spec 0130 step 6).
+                    keepaliveTime = 120_000
                     // Negative = never fail fast; see (1) above.
                     initializationFailTimeout = -1
                 }

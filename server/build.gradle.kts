@@ -76,8 +76,8 @@ dependencies {
     testRuntimeOnly("org.junit.platform:junit-platform-launcher:${junitVersion.replaceFirst("5.", "1.")}")
     // A throwaway PostgreSQL per run, so migrations are proven
     // against a clean database and never against dev data.
-    testImplementation("org.testcontainers:postgresql:$testcontainersVersion")
-    testImplementation("org.testcontainers:junit-jupiter:$testcontainersVersion")
+    testImplementation("org.testcontainers:testcontainers-postgresql:$testcontainersVersion")
+    testImplementation("org.testcontainers:testcontainers-junit-jupiter:$testcontainersVersion")
 }
 
 // Spec 0130 step 2: compiled against, and tested on, Java 25 (the
