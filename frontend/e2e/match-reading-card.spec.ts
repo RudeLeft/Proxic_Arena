@@ -66,6 +66,24 @@ async function handPoints(page: Page) {
   });
 }
 
+/**
+ * [handPoints] once the hand has stopped moving: read again every 250 ms
+ * until two reads agree (up to 5 s). A card just drawn lifts off the
+ * Library tile and the fan closes up to take it (spec 0123) -- points read
+ * during that glide are where the cards were, not where they stop.
+ */
+async function settledHandPoints(page: Page) {
+  let points = await handPoints(page);
+  for (let i = 0; i < 20; i++) {
+    await page.waitForTimeout(250);
+    const again = await handPoints(page);
+    const same = JSON.stringify(again) === JSON.stringify(points);
+    points = again;
+    if (same) break;
+  }
+  return points;
+}
+
 /** What the page shows while [id] is pointed at, the pointer at (x, y). */
 async function seenAt(page: Page, id: string, x: number, y: number) {
   return page.evaluate(
@@ -195,7 +213,10 @@ test("sliding the mouse along a 7-card hand shows each whole card clear of the f
 
         // --- slide along the hand (once, with seven cards or more) ---------
         if (slid === 0) {
-          const points = await handPoints(page);
+          // Settled first (CI run 46824747098, the 2026-11-28 sweep): on a
+          // turn this seat drew on (eight cards), its move can come while
+          // the drawn card is still lifting in and the fan closing up.
+          const points = await settledHandPoints(page);
           if (points.length < 7) {
             await clickNow(passButton(page));
             continue;
@@ -293,14 +314,7 @@ test("sliding the mouse along a 7-card hand shows each whole card clear of the f
         }
         // The hand as it stands once it has stopped moving (the Forest left
         // it a moment ago and the fan closes up with a glide).
-        let points = await handPoints(page);
-        for (let i = 0; i < 20; i++) {
-          await page.waitForTimeout(250);
-          const again = await handPoints(page);
-          const same = JSON.stringify(again) === JSON.stringify(points);
-          points = again;
-          if (same) break;
-        }
+        const points = await settledHandPoints(page);
         const id = await elves
           .first()
           .getAttribute("data-object-id", SOON)
