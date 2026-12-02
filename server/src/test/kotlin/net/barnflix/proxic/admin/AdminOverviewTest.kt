@@ -142,7 +142,7 @@ class AdminOverviewTest {
                     "computers" to "0",
                 )
             for ((key, value) in expected) assertEquals(value, n[key].toString(), key)
-            assertTrue(n["server"].toString().contains("\"database\":\"PostgreSQL 16"), n.toString())
+            assertTrue(n["server"].toString().contains("\"database\":\"PostgreSQL 18"), n.toString())
 
             // A day that began after every attempt counts none of them today;
             // the 24-hour list still names three.

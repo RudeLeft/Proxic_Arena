@@ -28,6 +28,18 @@
 # A dedicated subdirectory keeps the data away from whatever writes
 # those, and away from the previous deployment's files.
 #
+# PostgreSQL 18 (spec 0130 step 10) makes this hold by itself as well:
+# the folder is mounted at /var/lib/postgresql and the database lives
+# one level down, in v2/postgres/18/docker, which initdb creates. Stray
+# files at the top of v2/postgres no longer stop it. A later major
+# (19/docker) lands beside 18/docker in the same folder.
+#
+# Moving from 16 is NOT automatic: docs/operations/POSTGRES_18_UPGRADE.md
+# (back up, move the 16 folder aside, restore into 18). If this file
+# meets the 16 files still at the top of v2/postgres, the 18 image
+# refuses to start ("Error: in 18+, these Docker images are configured
+# to store database data in a format...") and touches nothing.
+#
 # Run on the real host; the port note below came out of doing it.
 
 name: proxic-arena
@@ -35,7 +47,7 @@ name: proxic-arena
 services:
   postgres:
     volumes:
-      - /mnt/user/appdata/proxic_arena/v2/postgres:/var/lib/postgresql/data
+      - /mnt/user/appdata/proxic_arena/v2/postgres:/var/lib/postgresql
 
   # One-shot: make the bind-mounted data directory writable by the
   # server, then exit.

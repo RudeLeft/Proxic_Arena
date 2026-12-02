@@ -14,14 +14,16 @@ name: proxic-arena-dev
 
 services:
   postgres:
-    image: postgres:16.16-alpine@sha256:f2f98726820d0342055351c6e9d36e705f5bfffb3dd53ff556325114b08afb6d
+    image: postgres:18.7-alpine@sha256:0115267ab5a509022df9319c77be365cef335adb71556c75f60f5360ee247e71
     restart: unless-stopped
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-proxic}
       POSTGRES_USER: ${POSTGRES_USER:-proxic}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-devonly}
     volumes:
-      - postgres-dev-data:/var/lib/postgresql/data
+      # PostgreSQL 18's layout: one mount, data in 18/docker under it
+      # (see docker-compose.yml).
+      - postgres-dev-data:/var/lib/postgresql
     # Localhost-only mapping, which §1.39 permits in development.
     # Bound to 127.0.0.1 explicitly: "5432:5432" would expose the
     # database to the LAN.

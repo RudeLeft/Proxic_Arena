@@ -222,8 +222,12 @@ There is no listing, so nothing here lets a player enumerate art.
 ```text
 container                 host
 /data            ──▶      /mnt/user/appdata/proxic_arena/v2/data
-/var/lib/postgresql/data ─▶ /mnt/user/appdata/proxic_arena/v2/postgres
+/var/lib/postgresql ──▶   /mnt/user/appdata/proxic_arena/v2/postgres
+                          (the database itself in its 18/docker folder)
 ```
+
+PostgreSQL 16 mounted `/var/lib/postgresql/data` instead; spec 0130
+step 10 moved to 18 and its layout (`docs/operations/POSTGRES_18_UPGRADE.md`).
 
 Bind mounts under `appdata`, where Unraid's backup routines look.
 Verified to survive `docker compose down`, container recreation and

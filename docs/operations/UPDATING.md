@@ -11,6 +11,14 @@ Unraid -> Docker -> Compose -> proxic-arena
 That is the whole procedure. What follows is why it works, how to
 confirm it worked, and what to do when it does not.
 
+> **One update is not two clicks: PostgreSQL 16 to 18** (spec 0130
+> step 10). A new major version of the database cannot open the old
+> one's files, so it is a backup, a move and a restore, done once, by
+> hand, with the site down for a while:
+> [`POSTGRES_18_UPGRADE.md`](POSTGRES_18_UPGRADE.md). Do not `git pull`
+> the compose files for that release without it: the database refuses
+> to start (and loses nothing) until the runbook's steps are done.
+
 ---
 
 ## Why it used to need a terminal
@@ -87,6 +95,13 @@ once: one run per stack, each with its own database and test accounts.
 Point a run at it with `PROXIC_E2E_URL=http://127.0.0.1:8081` and, for
 the specs that reach into the server, `PROXIC_E2E_CONTAINER=proxic-arena-b-arena-server-1`.
 The first stack keeps 8080 and the project name `proxic-arena`.
+
+**Local stacks after PostgreSQL 18** (spec 0130 step 10): a stack whose
+volume was made by PostgreSQL 16 stops at its database after the
+compose files move to 18 (`Error: in 18+, these Docker images are
+configured...` in the postgres log; nothing lost). Keep its data with
+`POSTGRES_18_UPGRADE.md`, or, for test data only,
+`docker compose -p <project> down -v` and make the stack again.
 
 - **A push to main never cancels the run in progress.** It waits; a
   burst of pushes becomes one follow-up run of the newest commit.

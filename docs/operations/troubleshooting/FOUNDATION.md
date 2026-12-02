@@ -249,6 +249,40 @@ If it holds only those two metadata files, use a dedicated
 subdirectory rather than clearing them, because whatever wrote them
 will write them again.
 
+Since PostgreSQL 18 (spec 0130 step 10) the folder is mounted at
+`/var/lib/postgresql` and `initdb` makes its own subfolder in it,
+`18/docker`, so files at the top of `v2/postgres` no longer stop it.
+
+## PostgreSQL 18 will not start: "Error: in 18+, these Docker images are configured to store database data in a format..."
+
+```text
+Error: in 18+, these Docker images are configured to store database data in a
+       format which is compatible with "pg_ctlcluster" ...
+       Counter to that, there appears to be PostgreSQL data in:
+         /var/lib/postgresql
+```
+
+The 18 image found a PostgreSQL **16** database where it expected its
+own (`PG_VERSION` at the top of the mount, or a mount at the old
+`/var/lib/postgresql/data`). It refuses rather than start an empty
+database beside it: nothing has been changed or lost, and the server
+waits for a healthy database, so the site is down.
+
+Cause: the compose files were updated to 18 (a `git pull`) without the
+upgrade steps. Before refusing, the image made one empty folder,
+`18/docker`, inside the 16 folder (seen in the rehearsal); after
+`docker compose down`, `rmdir` it (`v2/postgres/18/docker`, then
+`v2/postgres/18`) so the 16 folder is as it was. Either do them now, from the start
+(`docs/operations/POSTGRES_18_UPGRADE.md`: back up, move the 16 folder
+aside, restore into 18), or go back to 16 for now with that runbook's
+Rollback section (the 16 folder is still where it was, so only the
+compose files go back).
+
+On a **local** stack the same message means its named volume still
+holds a 16 database. The same runbook works there; for a stack holding
+only test data, `docker compose -p <project> down -v` and recreating its
+test accounts (`ci/local-stack-b.sh` for stack B) is quicker.
+
 ## Starting the dev stack broke the production stack
 
 Symptom: `docker compose -f docker-compose.dev.yml up` succeeds, and

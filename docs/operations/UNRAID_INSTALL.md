@@ -237,7 +237,7 @@ mounted, the stack came back unattended, and readiness reported
 
 ```text
 /mnt/user/appdata/proxic_arena/src/          repository, compose files, .env
-/mnt/user/appdata/proxic_arena/v2/postgres   database
+/mnt/user/appdata/proxic_arena/v2/postgres   database (PostgreSQL 18 keeps it in 18/docker)
 /mnt/user/appdata/proxic_arena/v2/data       card art and uploads (/data)
 ```
 
@@ -249,7 +249,12 @@ The `v2/` level is not decoration. *Found by deploying:* Unraid's
 compose tooling writes `name` and `project_name` files into appdata
 subdirectories, and PostgreSQL's `initdb` **refuses a data directory
 that is not empty** — two 8-byte files were enough to restart-loop
-the database.
+the database. (Under PostgreSQL 18 the database lives one folder
+further down, `v2/postgres/18/docker`, which `initdb` makes itself, so
+those files no longer matter; the `v2/` level stays.)
+
+**Moving an existing install from PostgreSQL 16 to 18** is not an
+ordinary update: `POSTGRES_18_UPGRADE.md`.
 
 ## Everyday commands
 

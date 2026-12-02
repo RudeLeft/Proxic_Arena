@@ -1,6 +1,6 @@
 # 0130 — Platform refresh: every library, tool and base image brought current
 
-**Status:** **Approved by the owner 2026-12-01 (by prompt)**; steps 1-7 and 3b built 2026-12-01 (As built, at the end; step 7 held `eslint-plugin-react-hooks` at 5.2.0 for an owner decision, decided 2026-12-02: 7.1.1 with the two rules 5.x had, spec 0131). Step 8 built 2026-12-02 (Vite 8, ESLint 10, jsdom 31; Playwright stays 1.64.1). Step 9 built 2026-12-02 (GitHub Actions; a retry for pulling the candidate image; its proof is CI's run of the pushed commit). Step 10 to follow, then the server's Java 25 bytecode (Later, below the steps), one at a time.
+**Status:** **Approved by the owner 2026-12-01 (by prompt)**; steps 1-7 and 3b built 2026-12-01 (As built, at the end; step 7 held `eslint-plugin-react-hooks` at 5.2.0 for an owner decision, decided 2026-12-02: 7.1.1 with the two rules 5.x had, spec 0131). Step 8 built 2026-12-02 (Vite 8, ESLint 10, jsdom 31; Playwright stays 1.64.1). Step 9 built 2026-12-02 (GitHub Actions; a retry for pulling the candidate image; its proof is CI's run of the pushed commit). Step 10 built and rehearsed 2026-12-02 (PostgreSQL 18.7; the Unraid runbook `docs/operations/POSTGRES_18_UPGRADE.md`, rehearsed with its rollback on stack B); the live move waits for the owner. Then the server's Java 25 bytecode (Later, below the steps), one at a time.
 
 **Owner decisions** (2026-12-01, by prompt), verbatim as given:
 
@@ -506,3 +506,56 @@ Tested locally (RUN): a command that always fails (exit 7) ran 3 times and `retr
 **Checks (RUN 2026-12-02):** `actionlint` is not installed (not installed for this, per decision 6). Both workflows load with Python's `yaml` (10 jobs and 1), and a script over the loaded YAML checked: every `uses:` pinned `owner/name@vX.Y.Z`, every `setup-java` has `problem-matcher: true`, every step that runs `docker pull` runs it through `ci/retry.sh`, and both stacks pull the database before `up`. `scripts/check-question-record.py` (reads `ci.yml`'s Lab list): OK.
 
 **Local gates (RUN 2026-12-02, on this step's files):** worker tests forward and reversed, server ktlint + detekt + tests, `npm ci`, tsc (app and e2e), eslint, prettier, vite build, doc refs, check-deltas, as-sent traces, test switch: PASS. vitest: the first full run had one test time out, `pauseScreen.test.tsx` "the plate says Dropped for a minute, then Away · N min…" at 6.1 s against its 5 s limit (the same test as in step 8's first run; nothing in this step touches the frontend); alone it passed (13 of 13, 2.9 s), and the full suite then passed, **2,058 tests, 0 failures**. Recorded in ROADMAP Flakes. The step's proof is CI's run of the pushed commit (the Proof column).
+
+### Step 10 — PostgreSQL 18.7: built and rehearsed (2026-12-02); the live move waits for the owner
+
+Built and rehearsed only: nothing touched the Unraid host. The live move is the owner's, with the runbook, `docs/operations/POSTGRES_18_UPGRADE.md` (the Proof column's last item).
+
+| | Old | New |
+| --- | --- | --- |
+| `postgres` image (`docker-compose.yml`, `docker-compose.dev.yml`, `TestPostgres.kt`) | `16.16-alpine@sha256:f2f98726...` | `18.7-alpine@sha256:0115267ab5a509022df9319c77be365cef335adb71556c75f60f5360ee247e71` |
+| the database's mount (`docker-compose.yml`, `docker-compose.dev.yml`, `docker-compose.unraid.yml`) | `/var/lib/postgresql/data` | `/var/lib/postgresql` (the data in its `18/docker` folder) |
+| PostgreSQL JDBC driver, Flyway | 42.7.15, 13.13.0 | unchanged: each the newest on Maven Central (2026-12-02) |
+
+Checked (RUN 2026-12-02): Docker Hub's newest 18.x is 18.7 (`18.7-alpine` pushed 2026-11-21; no `18.8` tag); the digest is the tag's manifest list (`docker buildx imagetools inspect`). Flyway 13.13.0 on 18.7 logs `Database: ... (PostgreSQL 18.7)`, validates, and gives no unsupported-version warning; the 42.7.15 driver connects (server, Testcontainers, the rehearsal). `docker-compose.ci.yml` names no database image (CI takes it from `docker-compose.yml`); no migration changed.
+
+**The mount, and why the image's own PGDATA.** From 18 the official image's `PGDATA` is `/var/lib/postgresql/18/docker` and its volume `/var/lib/postgresql` (docker-library/postgres#1259). We take that as it is rather than setting `PGDATA` back to `.../data`: one mount at `/var/lib/postgresql`, the data in a folder named for its major. That is what keeps the next major sane: 19 makes `19/docker` beside `18/docker` in the same mount, so both are visible to one container (the shape `pg_upgrade --link` needs) and nothing has to be re-mounted. On Unraid the host folder stays `v2/postgres`, so the database is `v2/postgres/18/docker`; the 16 files are moved aside to `v2/postgres-16`. Two bonuses, both seen in the rehearsal: (1) the "directory exists but is not empty" problem (`name`/`project_name` files from the Compose plugin) cannot recur, because `initdb` makes its own subfolder; (2) the new compose files meeting the 16 files (a `git pull` without the runbook) cannot start an empty database: the 18 image refuses, restart-looping with `Error: in 18+, these Docker images are configured to store database data in a format...`, and the server never starts. Kept, not renamed: the local named volumes (`postgres-data`, `postgres-dev-data`), so a developer's 16 stack fails the same loud way rather than coming up empty (UPDATING.md, "Local stacks after PostgreSQL 18"). The Unraid `init-data` helper is about `/data` (the server's uid) and is unchanged; the init problem it was thought to work around is the `v2/` subfolder, now explained in `docker-compose.unraid.yml` beside the new mapping.
+
+**18's new defaults, and whether they matter (RUN on both versions):** data checksums on for a new cluster (16's: off) — they block `pg_upgrade` from 16 but not a dump and restore, which is one reason the runbook dumps; `password_encryption` `scram-sha-256` on both, and the database role's stored password is SCRAM on 16, so 18's MD5 deprecation does not apply; `io_method` `worker` (new in 18, nothing to set); every database `libc`, `en_US.utf8`, UTF8 on both, so text sorts as before. The `POSTGRES_*` variables are unchanged.
+
+**Why dump and restore, not `pg_upgrade`:** `pg_upgrade` needs the 16 and 18 binaries in one container (the official images carry one each), and refuses a 16 cluster without checksums into an 18 one with them. The dump is plain SQL, and the 16 folder is never written to, so it stays the rollback.
+
+**Rehearsal (RUN 2026-12-02, stack B, port 8081).** The runbook's commands, step by step, with the Unraid folders played by one Docker volume (`/mnt/user/appdata/proxic_arena` as a volume, `v2/postgres` a subpath of it mounted exactly where `docker-compose.unraid.yml` mounts it; the `mv`/`mkdir`/`ls` run in a helper container at the same absolute paths). Stack B began on main's files (2bc99aa0: `postgres:16.16-alpine`, image built from that commit), the CI test accounts, then real data by real clicks (`decks.spec.ts`, `match.spec.ts`, `match-concede.spec.ts` twice, `belt-records.spec.ts`, `match-outcomes.spec.ts`, `match-alternate-win.spec.ts`): 25 tables; non-empty: `app_user` 6, `art_asset` 30, `deck_entry` 28, `deck_share` 3, `deck_token` 1, `imported_deck` 4 (with pictures), `match` 8 (three finished: two concessions, one Laboratory Maniac win on turn 19; five ended early), `match_participant` 16, `match_setup` 8, `room` 10, `sign_in_event` 33, `user_session` 33, `flyway_schema_history` 38 (V001-V039). The runbook's fingerprint (per table: row count and an MD5 of the MD5s of every row's text, sorted `COLLATE "C"`) before and after:
+
+| Step (runbook) | Time | Result |
+| --- | --- | --- |
+| 1 pre-checks | 9.6 s | 16.16, healthy; `v2/postgres` 48.2 MB |
+| 2 Appdata Backup (stand-in: stop, `tar` of `v2`, start) | 15.8 s | 7.2 MB archive; stack healthy again |
+| 3 stop the server | 2.2 s | postgres alone, healthy |
+| 4a fingerprint | 0.5 s | 25 lines |
+| 4b `pg_dumpall` + checks | 0.7 s | `DUMP-EXIT-OK`, 81.6 KB, "dump complete" line, 25 `COPY public.` = 25 tables |
+| 5 `down` | 1.5 s | nothing running |
+| (extra) the new files with the 16 folder still in place | — | 18 refused (`Error: in 18+...`, restart loop); 16 data untouched, but the image had made an empty `18/docker` inside the 16 folder before refusing — removed with `rmdir`; the runbook (step 8) and FOUNDATION.md now say so |
+| 6 move aside, `mkdir` | 0.7 s | `PG_VERSION` 16 in `postgres-16`; new `postgres` empty (then `name` and `project_name` put in it on purpose, as Unraid's tooling does) |
+| 7 new compose files, pull postgres | 1.6 s | the two `grep` lines as in the runbook |
+| 8 postgres 18 alone, to healthy | 6.3 s | `postgres (PostgreSQL) 18.7`, "ready to accept connections", `v2/postgres/18/docker/PG_VERSION` = 18; the stray files ignored |
+| 9 restore (`psql` < dump) | 0.9 s | exactly 2 `ERROR`s: role and database "already exist" |
+| 10a fingerprint on 18, `diff` | 0.5 s | **IDENTICAL**: every count and hash |
+| 10b `up -d`, to healthy | 8.2 s | `Schema "public" is up to date. No migration necessary.`, `flyway applied=0 target=null`; readiness all `ok`; no error in the log |
+| 11 the browser | ~2 min | signed in as RudeLeft (the old account); Deck Depot listed the 4 old decks, Basic_Mono_Red_65 opened with its pictures; Hall of Champions kept the belt, the records (fastest win, longest game turn 19) and "three of five" games for both players; then `match.spec.ts`: 1 passed (13.6 s; its second test is skipped on every run) |
+
+**Rollback rehearsed** after a game had been played on 18 (so 18 held 1 more match, 2 participants, 1 room, 3 sign-ins): `down`, `postgres` → `postgres-18-rolled-back`, `postgres-16` → `postgres` (3.1 s), main's compose files, `up` to healthy (14.1 s): `postgres (PostgreSQL) 16.16`, the fingerprint **identical to step 4's** (the 18-only game gone, as the runbook says), Flyway up to date, readiness `ok`, signed in (signed out first: the session made on 18 was gone), Deck Depot's 4 decks, and `match.spec.ts` 1 passed (13.8 s).
+
+**At scale (RUN, throwaway containers):** a 16 database of a 1.2 GB folder (3 million rows, one index): `pg_dumpall` 4.6 s (477 MB), restore into 18 33.6 s, the same two expected errors, every row there. The runbook plans for several times that on Unraid's disks.
+
+Afterwards stack B was taken down with its volumes (`down -v`) and the rehearsal's own volume removed; the copied `.env` was deleted; stack A was not touched.
+
+**Release notes (draft for the release that ships step 10; `CHANGELOG.md` at release time):**
+
+> PostgreSQL, the database, moves from 16 to 18.7. Nothing a player sees.
+>
+> **For whoever runs the server — this one is not two clicks.** PostgreSQL 18 cannot read the files PostgreSQL 16 wrote, so the move is a backup, a copy and a restore, done once by hand with the site down for about half an hour: follow `docs/operations/POSTGRES_18_UPGRADE.md`, step by step, before anything else. Do not `git pull` or press Update Stack for this release without it: the database will refuse to start (nothing is lost; the runbook puts it right). The old database is kept beside the new one, and the runbook's Rollback goes back to it in a couple of minutes.
+
+**Two tests named the old major.** The first gate run failed two server tests, both because they assert the Admin page's server state reads "PostgreSQL 16" and it now (correctly) read `"database":"PostgreSQL 18.7"` from the Testcontainers database: `AdminApiTest` "the server state names the version, the database and the worker" and `AdminOverviewTest` (line 145). Both now expect "PostgreSQL 18". The frontend tests that say "PostgreSQL 16" are made-up page data, not the server's answer, and are unchanged.
+
+**Local gates (RUN 2026-12-02, on this step's files):** worker tests forward and reversed; server ktlint + detekt + tests, **922 tests, 0 failures, 64 skipped** (as in step 6), on Testcontainers `postgres@sha256:0115267a...` (the Admin test's answer: "PostgreSQL 18.7"); `npm ci`, tsc (app and e2e), eslint, prettier, vitest, vite build, doc refs, check-deltas, as-sent traces, test switch: all PASS. Merged compose configurations checked with `docker compose config`: the base file, `+ unraid` (one postgres volume, `/mnt/user/appdata/proxic_arena/v2/postgres -> /var/lib/postgresql`: the override replaces the base mount, same target), `+ local`, `+ ci`, and the dev file all name 18.7 by digest and mount `/var/lib/postgresql`. CI's run of the pushed commit is the rest of "every suite green on 18.7".

@@ -214,7 +214,7 @@ Three rules shape all of it:
 | | |
 | --- | --- |
 | Server | Kotlin 2.0.21 (K2), Ktor 3.2.4 (Netty 4.2.21; kotlinx-coroutines 1.10.2, kotlinx-serialization 1.8.1, kotlinx-io 0.7.0; Ktor 3.2 is the newest line built with a Kotlin 2.0 can read), Java 25 (Temurin 25.0.5.1; compiled to Java 17 bytecode), Gradle 9.9.3 (runs on Java 17: Kotlin 2.0.21 cannot run inside Java 25) |
-| Database | PostgreSQL 16.16, Flyway 13.13.0 (supports PostgreSQL 12-18), HikariCP 7.1.0 |
+| Database | PostgreSQL 18.7 (since spec 0130 step 10; moving a 16 database: `docs/operations/POSTGRES_18_UPGRADE.md`), Flyway 13.13.0 (supports PostgreSQL 12-18), HikariCP 7.1.0, PostgreSQL JDBC driver 42.7.15 |
 | Frontend | React 19.3.1, React Router 7.18.7, Vite 8.4.1 (Rolldown), TypeScript 5.9.3; board is DOM + SVG. PixiJS 8.23.0 installed as a measured contingency (`docs/architecture/BATTLEFIELD_RENDERING.md`); the Status page (administrators only since spec 0114) uses it for its renderer check |
 | Worker | Java 25 (built with it, runs on it; Java 25 bytecode since spec 0130 step 3b, so it needs Java 25 to run; Forge 2.0.16's own jars are Java 17 bytecode), Maven 3.9.16, `forge-core` + `forge-game`, and `forge-ai` for three checks (can this be paid now? what does it cost now? which cards could convoke or improvise it?) |
 | Tests | Vitest 5.1.2 with jsdom 31.0.1, JUnit 5.14.5 (JUnit 6 needs Kotlin 2.2), Testcontainers 2.0.5, Playwright 1.64.1 (held, spec 0130 step 1 follow-up) |
@@ -502,6 +502,11 @@ architecture — amd64 here and on the Unraid host.
 
 > This does not apply to the Forge pin, which is a different kind of
 > decision entirely. See the Forge update warning above.
+
+> **PostgreSQL's MAJOR version is not a digest swap either.** A minor
+> release (16.15 to 16.16) reads the same data files; a major one (16 to
+> 18) cannot open them, and needs the database dumped and restored. That
+> is a runbook, rehearsed first: `docs/operations/POSTGRES_18_UPGRADE.md`.
 
 ## Secrets
 

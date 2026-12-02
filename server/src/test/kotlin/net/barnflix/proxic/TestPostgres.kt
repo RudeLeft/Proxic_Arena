@@ -31,11 +31,12 @@ object TestPostgres {
     // org.testcontainers.postgresql and takes no self type; the 1.x
     // org.testcontainers.containers one is deprecated.
     private val server: PostgreSQLContainer by lazy {
-        // postgres:16.16-alpine, the same image as docker-compose.yml, by
-        // digest (ENV-003; spec 0130 step 6: Testcontainers took the tag only).
+        // postgres:18.7-alpine, the same image as docker-compose.yml, by
+        // digest (ENV-003; spec 0130 step 6: Testcontainers took the tag only;
+        // step 10: 16.16 -> 18.7).
         PostgreSQLContainer(
             DockerImageName
-                .parse("postgres@sha256:f2f98726820d0342055351c6e9d36e705f5bfffb3dd53ff556325114b08afb6d")
+                .parse("postgres@sha256:0115267ab5a509022df9319c77be365cef335adb71556c75f60f5360ee247e71")
                 .asCompatibleSubstituteFor("postgres"),
         ).withDatabaseName("proxic_admin")
             .withUsername("proxic")

@@ -527,7 +527,7 @@ class AdminApiTest {
         testApplication {
             application { module(config()) }
             val body = call(session("RudeLeft"), "GET", "/api/admin/server").bodyAsText()
-            assertTrue(body.contains("\"database\":\"PostgreSQL 16"), body)
+            assertTrue(body.contains("\"database\":\"PostgreSQL 18"), body)
             assertTrue(body.contains("\"forgeWorker\":\"unconfigured\""), body)
             assertTrue(body.contains("\"gamesRunning\":0"), body)
         }
