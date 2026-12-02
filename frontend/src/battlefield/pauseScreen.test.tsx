@@ -377,7 +377,9 @@ describe("F-0120-H · the pause on the game screen", () => {
   it("the plate says Dropped for a minute, then Away · N min; the away window replaces the pause window at its time", () => {
     const c = open();
     pausedAt(2);
-    tick(59_000);
+    // One-second steps: the threshold is a minute, and 50 ms steps here were
+    // ~1,200 renders that timed out on a busy PC (ROADMAP Flakes).
+    tick(59_000, 1_000);
     expect(pill(c, 2)).toBe("Dropped");
     tick(2_000);
     expect(pill(c, 2)).toBe("Away · 1 min");
