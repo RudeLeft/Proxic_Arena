@@ -161,7 +161,12 @@
   /* Under the plate, as its own shadow was (the rail's transform makes it
      the stacking context: above the rail, below every plate's content). */
   z-index: -1;
-  animation: 2.4s ease-in-out infinite;
+  /* Longhands, not a shorthand without a name: Vite 8's CSS minifier
+     (Lightning CSS) turned "animation: 2.4s ease-in-out infinite" into
+     "animation: none", and the glow stood still (spec 0130 step 8a). */
+  animation-duration: 2.4s;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
 }
 .gs-seat-deciding::before {
   box-shadow:
