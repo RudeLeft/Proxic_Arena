@@ -155,15 +155,15 @@ export function OpeningHand({
       now.includes(id) ? now.filter((p) => p !== id) : now.length < most ? [...now, id] : now,
     );
 
-  let title = "";
-  let line = "";
+  let title: string;
+  let line: string;
   let buttons: {
     key: string;
     word: string;
     sub?: string | undefined;
     quiet?: boolean;
     act: () => void;
-  }[] = [];
+  }[];
   let pickable: (card: SnapshotCard) => boolean = () => false;
   let most = 0;
   let pickWord = "";

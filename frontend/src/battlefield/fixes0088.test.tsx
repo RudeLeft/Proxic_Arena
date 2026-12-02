@@ -521,7 +521,6 @@ describe("F-0088-A · the board: the tile glows, the card rises and is shown, th
         rail={<Tiles />}
       />
     );
-    let middle: Box | null = null;
     const view = render(fan(5));
     const back = view.container.querySelector('[data-object-id="hidden-hand:2:2"]')!;
     const slot = back.closest<HTMLElement>(".bf-slot")!;
@@ -530,7 +529,7 @@ describe("F-0088-A · the board: the tile glows, the card rises and is shown, th
         .replace("translate3d", "")
         .match(/-?[\d.]+/g)
         ?.map(Number) ?? [];
-    middle = { x: t[0]!, y: t[1]!, w: 0, h: 0, scale: 1, rotation: 0, z: 0 };
+    const middle: Box = { x: t[0]!, y: t[1]!, w: 0, h: 0, scale: 1, rotation: 0, z: 0 };
     view.rerender(fan(4));
     const rise = riseOf(slotOf(view.container, "stack:8"))!;
     expect(rise).toBeTruthy();

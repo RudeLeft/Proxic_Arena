@@ -141,7 +141,7 @@ export function ReportButton({ place, game }: { place: "header" | "game"; game?:
     setBusy(true);
     logLine("report", "Report pressed");
     // The picture first, before the form covers the screen.
-    let shot: string | null = null;
+    let shot: string | null;
     try {
       // Spec 0086, Amendment 2 (owner 2026-11-14) -- a JPEG, not a PNG: a
       // board full of card art was over 1 MB as a PNG (the report was

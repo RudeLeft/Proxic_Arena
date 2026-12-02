@@ -430,3 +430,18 @@ Rolldown leaves out more of PixiJS that is never used: the Status page's first v
 First-visit bytes went down everywhere but Account (one run of three fetched one more chunk ahead: 222.5, 234.4, 234.4; locally all three were 222.5, down from 225.1). The pages' cold times came out 1-4% slower in that pair of runs, an hour apart, so the same pages were measured again back to back (slow 4G only, three runs each, Vite 8 then a Vite 7 image of the same source): sign-in 1251 → 1229, lobby 2296 → 2260, Hall 2215 → 2250, Deck Depot 2193 → 2217, Account 2144 → 2217, Admin 2206 → 2192, Status 1751 → 1749; reloads 686-730 → 686-717. No direction: each page within ±3.4%, inside the measure's own ±10%. Not worse. Every reload stays under E5's 900 ms; the cold pages were over E5's 2.0 s before this step too (Phase 11's exit gate).
 
 **Proof (RUN 2026-12-02):** tsc (app and e2e), eslint, prettier, vitest **2,058 tests, 0 failures**, vite build. The image on stack B (its `index.html` names the same entry as the local Vite 8 build): `match.spec.ts`, `lobby.spec.ts`, `decks.spec.ts`, `battlefield.spec.ts`, `match-webp-pictures.spec.ts`: **35 passed, 2 skipped** (`match.spec.ts`'s `test.fixme`, and `decks.spec.ts`'s real Deck Builder export, not yet copied into the worktree; it ran at the end of step 8).
+
+#### 8b — ESLint 10.16.0
+
+| | Old | New |
+| --- | --- | --- |
+| eslint | 9.39.5 | 10.16.0 (the newest) |
+| @eslint/js | 9.39.5 | 10.0.1 (the newest; it takes `eslint ^10`) |
+| typescript-eslint | 8.74.0 | 8.74.0, unchanged: the newest stable, and it takes `eslint ^8.57 \|\| ^9 \|\| ^10` and `typescript >=4.8.4 <6.1` |
+| eslint-plugin-react-hooks | 7.1.1 | 7.1.1, unchanged (spec 0131): it takes `eslint ^10`; still only `rules-of-hooks` and `exhaustive-deps` |
+
+`eslint.config.js` is unchanged: it was already a flat config, which is all ESLint 10 reads. `npm audit`: 0 vulnerabilities.
+
+**New findings, fixed, no rule changed.** ESLint 10's `js.configs.recommended` adds `no-useless-assignment`; it found 7, each a variable given a first value that no path ever reads, because every branch (or both `try` and `catch`) assigns it before it is used. Each is now declared without the dead value, and TypeScript's definite-assignment check proves every path still assigns it: `ReportDialog.tsx` (`shot`), `battlefield/GameChat.tsx` (`win`), `battlefield/OpeningHand.tsx` (`title`, `line`, `buttons`: all three branches set them), `battlefield/theirCast.ts` (`faceUp`: graveyard, exile and library each set it), and `battlefield/fixes0088.test.tsx` (`middle`, now a `const` where it is first known). No behaviour changes.
+
+**Proof (RUN 2026-12-02):** eslint 0 problems with `--max-warnings=0`; tsc (app and e2e), prettier, vitest **2,058 tests, 0 failures**.

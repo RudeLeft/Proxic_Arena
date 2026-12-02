@@ -85,7 +85,7 @@ function onPhone(): boolean {
 
 /** The second browser window, with this page's styles, ready to be drawn into. */
 function openPopOut(name: string): { win: Window; root: HTMLElement } | null {
-  let win: Window | null = null;
+  let win: Window | null;
   try {
     win = window.open("", name, "popup=yes,width=440,height=720");
   } catch {

@@ -90,7 +90,7 @@ export function castOrigin(
       back: shown === null && hidden > 0 ? Math.floor((hidden - 1) / 2) : null,
     };
   }
-  let faceUp = false;
+  let faceUp: boolean;
   if (zone === "graveyard") faceUp = true;
   else if (zone === "exile") {
     const there = was(previous?.exile);
