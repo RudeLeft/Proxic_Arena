@@ -473,25 +473,7 @@ class DeckImporter(
                         }
                 }
 
-                // §7.59 — a picture that is no entry's front face: the back
-                // of a card that turns over, kept by that face's name. Not
-                // a printing's own picture (spec 0053): its line has it.
-                val fronts = (deck.entries + deck.tokens).map { it.frontFaceName.lowercase() }.toSet()
-                for ((face, stored) in art.filterKeys { it !in fronts && !isPrintingKey(it) }) {
-                    connection
-                        .prepareStatement(
-                            """
-                            INSERT INTO deck_face_art (deck_id, face_name, art_sha256)
-                            VALUES (?, ?, ?) ON CONFLICT (deck_id, face_name) DO NOTHING
-                            """.trimIndent(),
-                        ).use { statement ->
-                            statement.setObject(1, deckId)
-                            statement.setString(2, face)
-                            statement.setString(3, stored.sha256)
-                            statement.executeUpdate()
-                        }
-                }
-
+                insertFaceArt(connection, deckId, deck, art)
                 insertTokens(connection, deckId, deck.tokens, art)
                 insertCrops(connection, deckId, prepared.crops)
 
@@ -761,6 +743,34 @@ private class Artwork(
     fun mapFor(member: String): MutableMap<String, StoredArt> {
         val crop = member.startsWith(PackageInspector.CROP_DIRECTORY)
         return if (crop) crops else pictures
+    }
+}
+
+/**
+ * §7.59 — a picture that is no entry's front face: the back of a card that
+ * turns over, kept by that face's name. Not a printing's own picture (spec
+ * 0053): its line has it.
+ */
+private fun insertFaceArt(
+    connection: java.sql.Connection,
+    deckId: UUID,
+    deck: ParsedDeck,
+    art: Map<String, StoredArt>,
+) {
+    val fronts = (deck.entries + deck.tokens).map { it.frontFaceName.lowercase() }.toSet()
+    for ((face, stored) in art.filterKeys { it !in fronts && !isPrintingKey(it) }) {
+        connection
+            .prepareStatement(
+                """
+                INSERT INTO deck_face_art (deck_id, face_name, art_sha256)
+                VALUES (?, ?, ?) ON CONFLICT (deck_id, face_name) DO NOTHING
+                """.trimIndent(),
+            ).use { statement ->
+                statement.setObject(1, deckId)
+                statement.setString(2, face)
+                statement.setString(3, stored.sha256)
+                statement.executeUpdate()
+            }
     }
 }
 

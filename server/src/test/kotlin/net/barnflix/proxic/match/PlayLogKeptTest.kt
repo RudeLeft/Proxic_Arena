@@ -184,7 +184,8 @@ class PlayLogKeptTest {
         val shown =
             Json
                 .parseToJsonElement(
-                    """{"seat":2,"stateRevision":12,"battlefield":[{"id":"card:7","name":"Lightning Bolt"}],"hand":[]}""",
+                    """{"seat":2,"stateRevision":12,""" +
+                        """"battlefield":[{"id":"card:7","name":"Lightning Bolt"}],"hand":[]}""",
                 ).jsonObject
         live.snapshotTaken(2, shown)
         val kept =

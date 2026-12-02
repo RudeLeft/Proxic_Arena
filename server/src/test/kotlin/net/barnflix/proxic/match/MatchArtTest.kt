@@ -41,29 +41,6 @@ class MatchArtTest {
             ),
         )
 
-    private fun snapshot(vararg cards: String): JsonObject =
-        Json
-            .parseToJsonElement(
-                """{"seat":1,"battlefield":[${cards.joinToString(",")}],"hand":[],"players":[]}""",
-            ).jsonObject
-
-    private fun card(
-        id: String,
-        seat: Int,
-        name: String,
-        known: Boolean = true,
-    ) = """{"id":"$id","seat":$seat,"name":"$name","known":$known,"tapped":false,"faceDown":false}"""
-
-    private fun artOf(
-        state: JsonObject,
-        index: Int = 0,
-    ): String? =
-        state["battlefield"]!!
-            .jsonArray[index]
-            .jsonObject["art"]
-            ?.jsonPrimitive
-            ?.content
-
     /** P6-X — a visible card maps to its owner's imported artwork. */
     @Test
     fun `a card the viewer can see carries its owner's art`() {
@@ -484,13 +461,6 @@ class MatchArtTest {
         assertEquals(false, art.mayFetch(alice, bolt))
     }
 
-    private fun printed(
-        id: String,
-        seat: Int,
-        name: String,
-        printing: String,
-    ) = """{"id":"$id","seat":$seat,"name":"$name","known":true,"printing":"$printing"}"""
-
     /**
      * And not by its back. The stored image is the FRONT, so a
      * transformed card showing it would be showing the wrong card;
@@ -504,12 +474,6 @@ class MatchArtTest {
 
         assertNull(artOf(seen))
     }
-
-    private fun token(
-        id: String,
-        controller: Int,
-        name: String,
-    ) = """{"id":"$id","seat":$controller,"name":"$name","known":true,"token":true}"""
 
     /**
      * Spec 0022, F-0022-B, owner S4 — Pongify gives Bob an Ape. Bob's deck
@@ -554,15 +518,6 @@ class MatchArtTest {
 
         assertEquals(avacyn, artOf(art.annotate(snapshot(token("card:7", alice, "Avacyn")), alice)))
     }
-
-    private fun owned(
-        id: String,
-        controller: Int,
-        owner: Int,
-        name: String,
-        known: Boolean = true,
-    ) = """{"id":"$id","seat":$controller,"owner":$owner,"name":"$name",""" +
-        """"known":$known,"tapped":false,"faceDown":false}"""
 
     /**
      * Spec 0049 — a creature Alice took from Bob (Control Magic) sits on
@@ -694,16 +649,6 @@ class MatchArtTest {
                 bob to mapOf("${MatchArt.CROP}black lotus" to lotusCrop),
             ),
         )
-
-    private fun cropOf(
-        state: JsonObject,
-        index: Int = 0,
-    ): String? =
-        state["battlefield"]!!
-            .jsonArray[index]
-            .jsonObject["crop"]
-            ?.jsonPrimitive
-            ?.content
 
     /** Spec 0051, F-0051-E — a card wears its art crop beside its picture, and may fetch both. */
     @Test
@@ -888,3 +833,58 @@ class MatchArtTest {
         assertEquals(tokenAngel, artOf(art.annotate(snapshot(goblin), alice)))
     }
 }
+
+private fun snapshot(vararg cards: String): JsonObject =
+    Json
+        .parseToJsonElement(
+            """{"seat":1,"battlefield":[${cards.joinToString(",")}],"hand":[],"players":[]}""",
+        ).jsonObject
+
+private fun card(
+    id: String,
+    seat: Int,
+    name: String,
+    known: Boolean = true,
+) = """{"id":"$id","seat":$seat,"name":"$name","known":$known,"tapped":false,"faceDown":false}"""
+
+private fun artOf(
+    state: JsonObject,
+    index: Int = 0,
+): String? =
+    state["battlefield"]!!
+        .jsonArray[index]
+        .jsonObject["art"]
+        ?.jsonPrimitive
+        ?.content
+
+private fun printed(
+    id: String,
+    seat: Int,
+    name: String,
+    printing: String,
+) = """{"id":"$id","seat":$seat,"name":"$name","known":true,"printing":"$printing"}"""
+
+private fun token(
+    id: String,
+    controller: Int,
+    name: String,
+) = """{"id":"$id","seat":$controller,"name":"$name","known":true,"token":true}"""
+
+private fun owned(
+    id: String,
+    controller: Int,
+    owner: Int,
+    name: String,
+    known: Boolean = true,
+) = """{"id":"$id","seat":$controller,"owner":$owner,"name":"$name",""" +
+    """"known":$known,"tapped":false,"faceDown":false}"""
+
+private fun cropOf(
+    state: JsonObject,
+    index: Int = 0,
+): String? =
+    state["battlefield"]!!
+        .jsonArray[index]
+        .jsonObject["crop"]
+        ?.jsonPrimitive
+        ?.content

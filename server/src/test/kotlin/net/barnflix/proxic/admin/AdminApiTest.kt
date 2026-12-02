@@ -154,44 +154,6 @@ class AdminApiTest {
         }
     }
 
-    private val everyRoute =
-        listOf(
-            "GET" to "/api/admin/accounts",
-            "POST" to "/api/admin/accounts",
-            "PUT" to "/api/admin/accounts/{id}/status",
-            "PUT" to "/api/admin/accounts/{id}/role",
-            "POST" to "/api/admin/accounts/{id}/password-reset",
-            "PUT" to "/api/admin/accounts/{id}/email",
-            // Spec 0041 Amendment 3 — renaming a player.
-            "PUT" to "/api/admin/accounts/{id}/display-name",
-            "POST" to "/api/admin/accounts/{id}/sign-out",
-            "GET" to "/api/admin/rooms",
-            "POST" to "/api/admin/rooms/{room}/close",
-            "GET" to "/api/admin/computers",
-            "POST" to "/api/admin/computers/{room}/remove",
-            "GET" to "/api/admin/server",
-            // P11-E7 — the tiles' and tabs' numbers.
-            "GET" to "/api/admin/overview?since=2026-01-01T00:00:00Z",
-            "GET" to "/api/admin/sign-ins",
-            "GET" to "/api/admin/matches",
-            "GET" to "/api/admin/matches/{room}/record",
-            // Spec 0039 — the Reports tab.
-            "GET" to "/api/admin/reports",
-            "GET" to "/api/admin/reports/1",
-            "PUT" to "/api/admin/reports/1",
-            "DELETE" to "/api/admin/reports/1",
-            "GET" to "/api/admin/reports/1/files/screen.png",
-            "GET" to "/api/admin/reports/1/zip",
-            // Spec 0048 — the Belt and records tab.
-            "GET" to "/api/admin/belt",
-            "POST" to "/api/admin/belt/reset",
-            "POST" to "/api/admin/purge/preview",
-            "POST" to "/api/admin/purge",
-            // Spec 0056 — "Update waiting".
-            "GET" to "/api/admin/update-waiting",
-            "POST" to "/api/admin/update-waiting",
-        )
-
     @Test
     fun `a player reaches no admin route, and nobody signed out does either`() =
         testApplication {
@@ -773,3 +735,41 @@ class AdminApiTest {
             assertTrue(refused.bodyAsText().contains("That was too much to send at once."), refused.bodyAsText())
         }
 }
+
+private val everyRoute =
+    listOf(
+        "GET" to "/api/admin/accounts",
+        "POST" to "/api/admin/accounts",
+        "PUT" to "/api/admin/accounts/{id}/status",
+        "PUT" to "/api/admin/accounts/{id}/role",
+        "POST" to "/api/admin/accounts/{id}/password-reset",
+        "PUT" to "/api/admin/accounts/{id}/email",
+        // Spec 0041 Amendment 3 — renaming a player.
+        "PUT" to "/api/admin/accounts/{id}/display-name",
+        "POST" to "/api/admin/accounts/{id}/sign-out",
+        "GET" to "/api/admin/rooms",
+        "POST" to "/api/admin/rooms/{room}/close",
+        "GET" to "/api/admin/computers",
+        "POST" to "/api/admin/computers/{room}/remove",
+        "GET" to "/api/admin/server",
+        // P11-E7 — the tiles' and tabs' numbers.
+        "GET" to "/api/admin/overview?since=2026-01-01T00:00:00Z",
+        "GET" to "/api/admin/sign-ins",
+        "GET" to "/api/admin/matches",
+        "GET" to "/api/admin/matches/{room}/record",
+        // Spec 0039 — the Reports tab.
+        "GET" to "/api/admin/reports",
+        "GET" to "/api/admin/reports/1",
+        "PUT" to "/api/admin/reports/1",
+        "DELETE" to "/api/admin/reports/1",
+        "GET" to "/api/admin/reports/1/files/screen.png",
+        "GET" to "/api/admin/reports/1/zip",
+        // Spec 0048 — the Belt and records tab.
+        "GET" to "/api/admin/belt",
+        "POST" to "/api/admin/belt/reset",
+        "POST" to "/api/admin/purge/preview",
+        "POST" to "/api/admin/purge",
+        // Spec 0056 — "Update waiting".
+        "GET" to "/api/admin/update-waiting",
+        "POST" to "/api/admin/update-waiting",
+    )

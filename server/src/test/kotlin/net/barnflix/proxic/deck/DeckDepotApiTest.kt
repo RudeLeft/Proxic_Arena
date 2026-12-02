@@ -455,7 +455,8 @@ class DeckDepotApiTest {
                     }
                 connection
                     .prepareStatement(
-                        "INSERT INTO deck_face_art (deck_id, face_name, art_sha256) VALUES (?, 'insectile aberration', ?)",
+                        "INSERT INTO deck_face_art (deck_id, face_name, art_sha256) " +
+                            "VALUES (?, 'insectile aberration', ?)",
                     ).use {
                         it.setObject(1, deck)
                         it.setString(2, back)

@@ -83,7 +83,8 @@ class Invites(
         dataSource.connection.use { connection ->
             connection
                 .prepareStatement(
-                    "INSERT INTO account_invite (invite_id, token_hash, email, role, invited_by, created_at, expires_at) " +
+                    "INSERT INTO account_invite " +
+                        "(invite_id, token_hash, email, role, invited_by, created_at, expires_at) " +
                         "VALUES (?, ?, ?, ?, ?, ?, ?)",
                 ).use {
                     it.setObject(1, inviteId)
@@ -239,7 +240,8 @@ class Invites(
             // Spec 0026 — the invitation's address is where a password reset goes.
             connection
                 .prepareStatement(
-                    "UPDATE app_user SET email = (SELECT email FROM account_invite WHERE invite_id = ?) WHERE user_id = ?",
+                    "UPDATE app_user SET email = (SELECT email FROM account_invite WHERE invite_id = ?) " +
+                        "WHERE user_id = ?",
                 ).use {
                     it.setObject(1, claimed.first)
                     it.setObject(2, user.userId)

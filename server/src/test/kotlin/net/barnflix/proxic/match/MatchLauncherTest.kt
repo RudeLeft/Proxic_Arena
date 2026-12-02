@@ -27,6 +27,7 @@ import java.util.concurrent.Callable
 import java.util.concurrent.CyclicBarrier
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
+import javax.sql.DataSource
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -158,30 +159,6 @@ class MatchLauncherTest {
         val setup = assertIs<PrepareResult.Prepared>(prepared, "could not prepare: $prepared")
         return rooms.find(room.roomId)!! to UUID.fromString(setup.setup.setupId)
     }
-
-    /**
-     * P6-BC -- imported deck storage, as one comparable value: every
-     * column of every row in the four tables an import writes, in a
-     * fixed order.
-     */
-    private fun deckStorage(): String =
-        source().connection.use { connection ->
-            listOf(
-                "SELECT * FROM imported_deck ORDER BY deck_id",
-                "SELECT * FROM deck_entry ORDER BY entry_id",
-                "SELECT * FROM deck_share ORDER BY 1, 2",
-                "SELECT * FROM art_asset ORDER BY 1",
-            ).joinToString("\n") { query ->
-                connection.createStatement().use { statement ->
-                    statement.executeQuery(query).use { rows ->
-                        val columns = rows.metaData.columnCount
-                        buildList {
-                            while (rows.next()) add((1..columns).joinToString("|") { rows.getString(it) ?: "NULL" })
-                        }.joinToString("\n", prefix = "$query\n")
-                    }
-                }
-            }
-        }
 
     private fun matchCount(): Int =
         source().connection.use { connection ->
@@ -628,7 +605,7 @@ class MatchLauncherTest {
                 ).use { it.executeUpdate() }
         }
         // P6-BC -- the imported decks, every row, before anything runs.
-        val decksBefore = deckStorage()
+        val decksBefore = deckStorage(source())
         val launched = assertIs<LaunchResult.Launched>(launcher().launch(setupId, room.hostUserId))
         val matchId = launched.match.matchId
 
@@ -710,7 +687,7 @@ class MatchLauncherTest {
             // P6-BC -- and the decks the match was played with are
             // exactly as imported: every column of every deck, entry,
             // share and art row.
-            assertEquals(decksBefore, deckStorage(), "a match changed imported deck storage")
+            assertEquals(decksBefore, deckStorage(source()), "a match changed imported deck storage")
         } finally {
             runtime.stopAll()
             scratch.deleteRecursively()
@@ -804,14 +781,6 @@ class MatchLauncherTest {
         val after = rooms.find(room.roomId)!!
         assertEquals(RoomStatus.IN_MATCH, after.status)
         assertEquals(2, after.members.size)
-    }
-
-    private fun assertRefused(
-        result: RoomResult,
-        what: String,
-    ) {
-        val refused = assertIs<RoomResult.Refused>(result, "$what was allowed during a match")
-        assertEquals(RoomError.MatchInProgress, refused.error, "$what gave the wrong reason")
     }
 
     // --- P6-B, the one that matters -----------------------------------------
@@ -975,3 +944,35 @@ class MatchLauncherTest {
         }
     }
 }
+
+private fun assertRefused(
+    result: RoomResult,
+    what: String,
+) {
+    val refused = assertIs<RoomResult.Refused>(result, "$what was allowed during a match")
+    assertEquals(RoomError.MatchInProgress, refused.error, "$what gave the wrong reason")
+}
+
+/**
+ * P6-BC -- imported deck storage, as one comparable value: every
+ * column of every row in the four tables an import writes, in a
+ * fixed order.
+ */
+private fun deckStorage(source: DataSource): String =
+    source.connection.use { connection ->
+        listOf(
+            "SELECT * FROM imported_deck ORDER BY deck_id",
+            "SELECT * FROM deck_entry ORDER BY entry_id",
+            "SELECT * FROM deck_share ORDER BY 1, 2",
+            "SELECT * FROM art_asset ORDER BY 1",
+        ).joinToString("\n") { query ->
+            connection.createStatement().use { statement ->
+                statement.executeQuery(query).use { rows ->
+                    val columns = rows.metaData.columnCount
+                    buildList {
+                        while (rows.next()) add((1..columns).joinToString("|") { rows.getString(it) ?: "NULL" })
+                    }.joinToString("\n", prefix = "$query\n")
+                }
+            }
+        }
+    }

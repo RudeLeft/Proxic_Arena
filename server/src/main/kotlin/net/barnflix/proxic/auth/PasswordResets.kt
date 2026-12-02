@@ -95,7 +95,8 @@ class PasswordResets(
                 }
             connection
                 .prepareStatement(
-                    "INSERT INTO password_reset (reset_id, user_id, token_hash, requested_by, created_at, expires_at) " +
+                    "INSERT INTO password_reset " +
+                        "(reset_id, user_id, token_hash, requested_by, created_at, expires_at) " +
                         "VALUES (?, ?, ?, ?, ?, ?)",
                 ).use {
                     it.setObject(1, UUID.randomUUID())
