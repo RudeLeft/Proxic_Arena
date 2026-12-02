@@ -1003,6 +1003,16 @@ test("lines and combat effects follow the game (Amendments 4 and 7)", async ({ p
         ),
       ...scene.stack.filter((s) => s.source).map((s) => `source ${s.source}>${s.id}`),
     ];
+    // A spell's target line is drawn once its stack card has landed, which
+    // can be a moment after the last movement stops (CI run 46801173685, step
+    // 7: Lightning Bolt's line not yet there on a one-shot read). Wait for
+    // the lines to match, then read them once for the checks below.
+    await expect
+      .poll(async () => (await readLines()).map((l) => `${l.kind} ${l.from}>${l.to}`).sort(), {
+        timeout: 10_000,
+        message: `${what}: lines`,
+      })
+      .toEqual([...want].sort());
     const atRest = await readLines();
     expect(atRest.map((l) => `${l.kind} ${l.from}>${l.to}`).sort(), `${what}: lines`).toEqual(
       [...want].sort(),
