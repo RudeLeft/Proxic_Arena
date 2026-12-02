@@ -36,7 +36,8 @@ class Database private constructor(
      */
     fun migrate(): Int {
         val result =
-            Flyway.configure()
+            Flyway
+                .configure()
                 .dataSource(dataSource)
                 .locations("classpath:db/migration")
                 // The database starts empty, so there is no legacy schema
@@ -177,8 +178,7 @@ class Database private constructor(
                     // is logged: only the exception's class, its SQL
                     // state and the class underneath (§1.26).
                     log.error("could not create the connection pool: {}", describeFailure(it))
-                }
-                .getOrNull()
+                }.getOrNull()
         }
     }
 }

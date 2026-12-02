@@ -131,7 +131,9 @@ fun Route.accountRoutes(
         if (!call.csrfOk(config)) return@post
         val principal = call.requireAuth(sessions) ?: return@post
         val avatar =
-            runCatching { call.receive<AvatarRequest>() }.getOrNull()?.avatar
+            runCatching { call.receive<AvatarRequest>() }
+                .getOrNull()
+                ?.avatar
                 ?.takeIf { it.matches(AVATAR) }
                 ?: return@post call.respond(
                     HttpStatusCode.UnprocessableEntity,
@@ -144,10 +146,14 @@ fun Route.accountRoutes(
 }
 
 @Serializable
-data class EmailView(val email: String?)
+data class EmailView(
+    val email: String?,
+)
 
 @Serializable
-data class EmailChangeRequest(val email: String = "")
+data class EmailChangeRequest(
+    val email: String = "",
+)
 
 /**
  * Spec 0026 — your email address, where a password reset goes. Since

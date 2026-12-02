@@ -87,18 +87,21 @@ data class DirectoryHold(
  * Its own class rather than one more RoomService function: reading
  * the whole list is the directory's job, not a person's action.
  */
-class RoomList internal constructor(private val store: RoomStore) {
+class RoomList internal constructor(
+    private val store: RoomStore,
+) {
     fun active(): List<Room> =
         store.withConnection { connection ->
             val ids =
-                connection.prepareStatement(
-                    "SELECT room_id FROM room WHERE status IN ('OPEN', 'READY_FOR_MATCH', 'IN_MATCH') " +
-                        "ORDER BY created_at",
-                ).use { statement ->
-                    statement.executeQuery().use { rows ->
-                        buildList { while (rows.next()) add(rows.getObject(1, java.util.UUID::class.java)) }
+                connection
+                    .prepareStatement(
+                        "SELECT room_id FROM room WHERE status IN ('OPEN', 'READY_FOR_MATCH', 'IN_MATCH') " +
+                            "ORDER BY created_at",
+                    ).use { statement ->
+                        statement.executeQuery().use { rows ->
+                            buildList { while (rows.next()) add(rows.getObject(1, java.util.UUID::class.java)) }
+                        }
                     }
-                }
             ids.mapNotNull { store.load(connection, it) }
         }
 }
@@ -109,7 +112,9 @@ class RoomList internal constructor(private val store: RoomStore) {
  * caller ends the match first (with no winner) rather than orphaning
  * a worker and a game (§6.152's reason).
  */
-class RoomAdmin internal constructor(private val store: RoomStore) {
+class RoomAdmin internal constructor(
+    private val store: RoomStore,
+) {
     fun forceClose(roomId: java.util.UUID): Boolean =
         store.inTransaction { connection ->
             val room = store.lockedRoom(connection, roomId) ?: return@inTransaction false

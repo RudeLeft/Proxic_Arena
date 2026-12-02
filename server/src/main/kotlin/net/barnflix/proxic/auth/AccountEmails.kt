@@ -92,7 +92,11 @@ object EmailFrame {
 }
 
 /** One email: what [Mailer.send] needs besides the address. */
-data class AccountEmail(val subject: String, val text: String, val html: String) {
+data class AccountEmail(
+    val subject: String,
+    val text: String,
+    val html: String,
+) {
     val images: List<InlineImage> get() = listOf(EmailFrame.logo)
 }
 

@@ -72,22 +72,28 @@ object PasswordHasher {
      */
     fun rejectionReason(password: String): String? =
         when {
-            password.length < MIN_PASSWORD_LENGTH ->
+            password.length < MIN_PASSWORD_LENGTH -> {
                 "A password must be at least $MIN_PASSWORD_LENGTH characters long."
+            }
 
             // §3.16: whitespace is NOT stripped — a space is a character
             // like any other, and trimming would silently change the
             // password someone chose. But an all-whitespace password is
             // a mistake, not a choice.
-            password.isBlank() -> "A password can't be only spaces."
+            password.isBlank() -> {
+                "A password can't be only spaces."
+            }
 
             // An unbounded password is a denial-of-service vector:
             // Argon2 cost grows with input, and §3.15 asks for at least
             // 128 accepted. 1024 is well past any real passphrase.
-            password.length > MAX_PASSWORD_LENGTH ->
+            password.length > MAX_PASSWORD_LENGTH -> {
                 "A password may be at most $MAX_PASSWORD_LENGTH characters."
+            }
 
-            else -> null
+            else -> {
+                null
+            }
         }
 
     /** Hash a password with a fresh random salt (§3.14). */
@@ -144,7 +150,8 @@ object PasswordHasher {
         parallelism: Int,
     ): ByteArray {
         val parameters =
-            Argon2Parameters.Builder(Argon2Parameters.ARGON2_id)
+            Argon2Parameters
+                .Builder(Argon2Parameters.ARGON2_id)
                 .withVersion(Argon2Parameters.ARGON2_VERSION_13)
                 .withMemoryAsKB(memoryKib)
                 .withIterations(iterations)

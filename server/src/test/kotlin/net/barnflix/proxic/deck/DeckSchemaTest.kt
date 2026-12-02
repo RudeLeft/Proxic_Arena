@@ -37,17 +37,19 @@ class DeckSchemaTest {
 
         val c = container!!
         database =
-            Database.connect(
-                ServerConfig(
-                    host = "0.0.0.0",
-                    port = 0,
-                    databaseUrl = c.jdbcUrl,
-                    forgeWorkerJar = null,
-                    dataRoot = "build/test-data",
-                    databasePasswordValue = c.password,
-                    databaseUserValue = c.username,
-                ),
-            )!!.also { it.migrate() }
+            Database
+                .connect(
+                    ServerConfig(
+                        host = "0.0.0.0",
+                        port = 0,
+                        databaseUrl = c.jdbcUrl,
+                        forgeWorkerJar = null,
+                        dataRoot = "build/test-data",
+                        databasePasswordValue = c.password,
+                        databaseUserValue = c.username,
+                    ),
+                )!!
+                .also { it.migrate() }
     }
 
     @AfterTest
@@ -76,36 +78,40 @@ class DeckSchemaTest {
         name: String = "Test Deck",
     ): UUID {
         val id = UUID.randomUUID()
-        connection.prepareStatement(
-            """
-            INSERT INTO imported_deck
-              (deck_id, display_name, source_filename, package_sha256,
-               total_cards, distinct_cards, import_schema_version, owner_user_id)
-            VALUES (?, ?, ?, ?, 65, 11, 1, ?)
-            """.trimIndent(),
-        ).use { statement ->
-            statement.setObject(1, id)
-            statement.setString(2, name)
-            statement.setString(3, "$name.zip")
-            statement.setString(4, checksum)
-            // PHASE_04 §4.16 — there is no such thing as an
-            // ownerless deck any more, so even a schema test needs a
-            // user. That constraint is the point of the phase.
-            statement.setObject(5, ownerId())
-            statement.executeUpdate()
-        }
+        connection
+            .prepareStatement(
+                """
+                INSERT INTO imported_deck
+                  (deck_id, display_name, source_filename, package_sha256,
+                   total_cards, distinct_cards, import_schema_version, owner_user_id)
+                VALUES (?, ?, ?, ?, 65, 11, 1, ?)
+                """.trimIndent(),
+            ).use { statement ->
+                statement.setObject(1, id)
+                statement.setString(2, name)
+                statement.setString(3, "$name.zip")
+                statement.setString(4, checksum)
+                // PHASE_04 §4.16 — there is no such thing as an
+                // ownerless deck any more, so even a schema test needs a
+                // user. That constraint is the point of the phase.
+                statement.setObject(5, ownerId())
+                statement.executeUpdate()
+            }
         return id
     }
 
     /** Created on first use; every deck needs an owner (§4.16). */
     private fun ownerId(): UUID {
-        val accounts = net.barnflix.proxic.auth.Accounts(database!!.dataSource())
+        val accounts =
+            net.barnflix.proxic.auth
+                .Accounts(database!!.dataSource())
         accounts.findByUsername("RudeLeft")?.let { return it.userId }
-        return accounts.createUser(
-            "RudeLeft",
-            "a perfectly fine passphrase",
-            net.barnflix.proxic.auth.Role.ADMIN,
-        ).userId
+        return accounts
+            .createUser(
+                "RudeLeft",
+                "a perfectly fine passphrase",
+                net.barnflix.proxic.auth.Role.ADMIN,
+            ).userId
     }
 
     private val checksumA = "a".repeat(64)
@@ -115,13 +121,15 @@ class DeckSchemaTest {
     fun `V002 applies and creates exactly the Phase 2 tables`() =
         withConnection { connection ->
             val tables = mutableListOf<String>()
-            connection.createStatement().executeQuery(
-                """
-                SELECT table_name FROM information_schema.tables
-                WHERE table_schema = 'public' AND table_name <> 'flyway_schema_history'
-                ORDER BY table_name
-                """.trimIndent(),
-            ).use { rows -> while (rows.next()) tables += rows.getString(1) }
+            connection
+                .createStatement()
+                .executeQuery(
+                    """
+                    SELECT table_name FROM information_schema.tables
+                    WHERE table_schema = 'public' AND table_name <> 'flyway_schema_history'
+                    ORDER BY table_name
+                    """.trimIndent(),
+                ).use { rows -> while (rows.next()) tables += rows.getString(1) }
 
             // This test owns PHASE 2's tables; DatabaseTest owns the
             // EXACT set for the whole schema and is where §1.36's
@@ -174,29 +182,31 @@ class DeckSchemaTest {
     fun `art is shared between decks rather than copied`() =
         withConnection { connection ->
             val art = "c".repeat(64)
-            connection.prepareStatement(
-                "INSERT INTO art_asset (content_sha256, byte_size) VALUES (?, 123456)",
-            ).use {
-                it.setString(1, art)
-                it.executeUpdate()
-            }
+            connection
+                .prepareStatement(
+                    "INSERT INTO art_asset (content_sha256, byte_size) VALUES (?, 123456)",
+                ).use {
+                    it.setString(1, art)
+                    it.executeUpdate()
+                }
 
             val first = insertDeck(connection, checksumA, "First")
             val second = insertDeck(connection, checksumB, "Second")
             for ((index, deck) in listOf(first, second).withIndex()) {
-                connection.prepareStatement(
-                    """
-                    INSERT INTO deck_entry
-                      (deck_id, line_number, quantity, card_name, source_text,
-                       resolution_status, art_sha256)
-                    VALUES (?, ?, 4, 'Lightning Bolt', '4 Lightning Bolt', 'RESOLVED', ?)
-                    """.trimIndent(),
-                ).use {
-                    it.setObject(1, deck)
-                    it.setInt(2, index + 1)
-                    it.setString(3, art)
-                    it.executeUpdate()
-                }
+                connection
+                    .prepareStatement(
+                        """
+                        INSERT INTO deck_entry
+                          (deck_id, line_number, quantity, card_name, source_text,
+                           resolution_status, art_sha256)
+                        VALUES (?, ?, 4, 'Lightning Bolt', '4 Lightning Bolt', 'RESOLVED', ?)
+                        """.trimIndent(),
+                    ).use {
+                        it.setObject(1, deck)
+                        it.setInt(2, index + 1)
+                        it.setString(3, art)
+                        it.executeUpdate()
+                    }
             }
 
             // One row of art, two decks referencing it (§2.135).
@@ -216,29 +226,32 @@ class DeckSchemaTest {
     fun `art still in use cannot be deleted`() =
         withConnection { connection ->
             val art = "d".repeat(64)
-            connection.prepareStatement(
-                "INSERT INTO art_asset (content_sha256, byte_size) VALUES (?, 1)",
-            ).use {
-                it.setString(1, art)
-                it.executeUpdate()
-            }
+            connection
+                .prepareStatement(
+                    "INSERT INTO art_asset (content_sha256, byte_size) VALUES (?, 1)",
+                ).use {
+                    it.setString(1, art)
+                    it.executeUpdate()
+                }
             val deck = insertDeck(connection, checksumA)
-            connection.prepareStatement(
-                """
-                INSERT INTO deck_entry
-                  (deck_id, line_number, quantity, card_name, source_text,
-                   resolution_status, art_sha256)
-                VALUES (?, 1, 4, 'Lightning Bolt', '4 Lightning Bolt', 'RESOLVED', ?)
-                """.trimIndent(),
-            ).use {
-                it.setObject(1, deck)
-                it.setString(2, art)
-                it.executeUpdate()
-            }
+            connection
+                .prepareStatement(
+                    """
+                    INSERT INTO deck_entry
+                      (deck_id, line_number, quantity, card_name, source_text,
+                       resolution_status, art_sha256)
+                    VALUES (?, 1, 4, 'Lightning Bolt', '4 Lightning Bolt', 'RESOLVED', ?)
+                    """.trimIndent(),
+                ).use {
+                    it.setObject(1, deck)
+                    it.setString(2, art)
+                    it.executeUpdate()
+                }
 
             val failure =
                 runCatching {
-                    connection.prepareStatement("DELETE FROM art_asset WHERE content_sha256 = ?")
+                    connection
+                        .prepareStatement("DELETE FROM art_asset WHERE content_sha256 = ?")
                         .use {
                             it.setString(1, art)
                             it.executeUpdate()
@@ -252,18 +265,20 @@ class DeckSchemaTest {
     fun `deleting a deck removes its entries`() =
         withConnection { connection ->
             val deck = insertDeck(connection, checksumA)
-            connection.prepareStatement(
-                """
-                INSERT INTO deck_entry
-                  (deck_id, line_number, quantity, card_name, source_text, resolution_status)
-                VALUES (?, 1, 4, 'Fiery Temper', '4 Fiery Temper', 'RESOLVED')
-                """.trimIndent(),
-            ).use {
-                it.setObject(1, deck)
-                it.executeUpdate()
-            }
+            connection
+                .prepareStatement(
+                    """
+                    INSERT INTO deck_entry
+                      (deck_id, line_number, quantity, card_name, source_text, resolution_status)
+                    VALUES (?, 1, 4, 'Fiery Temper', '4 Fiery Temper', 'RESOLVED')
+                    """.trimIndent(),
+                ).use {
+                    it.setObject(1, deck)
+                    it.executeUpdate()
+                }
 
-            connection.prepareStatement("DELETE FROM imported_deck WHERE deck_id = ?")
+            connection
+                .prepareStatement("DELETE FROM imported_deck WHERE deck_id = ?")
                 .use {
                     it.setObject(1, deck)
                     it.executeUpdate()
@@ -281,16 +296,17 @@ class DeckSchemaTest {
         // succeeds, so a NULL here is normal, not a defect.
         withConnection { connection ->
             val deck = insertDeck(connection, checksumA)
-            connection.prepareStatement(
-                """
-                INSERT INTO deck_entry
-                  (deck_id, line_number, quantity, card_name, source_text, resolution_status)
-                VALUES (?, 1, 4, 'Obscure Promo', '4 Obscure Promo', 'RESOLVED')
-                """.trimIndent(),
-            ).use {
-                it.setObject(1, deck)
-                it.executeUpdate()
-            }
+            connection
+                .prepareStatement(
+                    """
+                    INSERT INTO deck_entry
+                      (deck_id, line_number, quantity, card_name, source_text, resolution_status)
+                    VALUES (?, 1, 4, 'Obscure Promo', '4 Obscure Promo', 'RESOLVED')
+                    """.trimIndent(),
+                ).use {
+                    it.setObject(1, deck)
+                    it.executeUpdate()
+                }
         }
     }
 
@@ -300,16 +316,17 @@ class DeckSchemaTest {
             val deck = insertDeck(connection, checksumA)
             val failure =
                 runCatching {
-                    connection.prepareStatement(
-                        """
-                        INSERT INTO deck_entry
-                          (deck_id, line_number, quantity, card_name, source_text, resolution_status)
-                        VALUES (?, 1, 0, 'Fiery Temper', '0 Fiery Temper', 'RESOLVED')
-                        """.trimIndent(),
-                    ).use {
-                        it.setObject(1, deck)
-                        it.executeUpdate()
-                    }
+                    connection
+                        .prepareStatement(
+                            """
+                            INSERT INTO deck_entry
+                              (deck_id, line_number, quantity, card_name, source_text, resolution_status)
+                            VALUES (?, 1, 0, 'Fiery Temper', '0 Fiery Temper', 'RESOLVED')
+                            """.trimIndent(),
+                        ).use {
+                            it.setObject(1, deck)
+                            it.executeUpdate()
+                        }
                 }.exceptionOrNull()
             assertTrue(failure != null, "a quantity of zero was accepted")
         }

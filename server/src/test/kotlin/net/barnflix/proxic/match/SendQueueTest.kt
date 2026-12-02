@@ -216,7 +216,9 @@ class SendQueueTest {
         val first = runBlocking { (socket.receive() as Frame.Text).readText() }
         assertEquals("MATCH_SNAPSHOT", json(first)["type"]!!.jsonPrimitive.content)
         runBlocking { delay(300) }
-        val steps = connection.board.counts.values.sum()
+        val steps =
+            connection.board.counts.values
+                .sum()
         assertEquals(2, steps, "board 1 sent, board 2 being written; 3-5 never moved the stream")
         assertEquals("1/2", connection.board.sent(), "the base is the board being written, not a queued one")
         // The page's reconnect: a new connection, no base, so its first board is whole.

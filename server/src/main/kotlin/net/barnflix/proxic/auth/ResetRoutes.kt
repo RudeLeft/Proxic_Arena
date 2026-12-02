@@ -23,10 +23,15 @@ import net.barnflix.proxic.ServerConfig
 //   POST /api/auth/reset        the new password; signs the player in
 
 @Serializable
-data class ResetPeekRequest(val token: String = "")
+data class ResetPeekRequest(
+    val token: String = "",
+)
 
 @Serializable
-data class ResetRequest(val token: String = "", val password: String = "")
+data class ResetRequest(
+    val token: String = "",
+    val password: String = "",
+)
 
 private val RESET_INVALID =
     ErrorResponse(
@@ -69,8 +74,9 @@ fun Route.resetRoutes(
                     call.respond(HttpStatusCode.Gone, RESET_INVALID)
                 }
 
-                is ResetResult.Refused ->
+                is ResetResult.Refused -> {
                     call.respond(HttpStatusCode.UnprocessableEntity, ErrorResponse(result.code, result.detail, null))
+                }
 
                 is ResetResult.Done -> {
                     signIns?.record(SignInKind.SIGNED_IN, result.user.username, call.clientSource())

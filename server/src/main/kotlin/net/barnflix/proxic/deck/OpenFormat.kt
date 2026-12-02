@@ -66,9 +66,18 @@ object OpenFormat {
      */
     internal val BASIC_LAND_NAMES =
         setOf(
-            "plains", "island", "swamp", "mountain", "forest", "wastes",
-            "snow-covered plains", "snow-covered island", "snow-covered swamp",
-            "snow-covered mountain", "snow-covered forest", "snow-covered wastes",
+            "plains",
+            "island",
+            "swamp",
+            "mountain",
+            "forest",
+            "wastes",
+            "snow-covered plains",
+            "snow-covered island",
+            "snow-covered swamp",
+            "snow-covered mountain",
+            "snow-covered forest",
+            "snow-covered wastes",
         )
 
     fun isBasicLand(name: String): Boolean = name.substringBefore(" // ").trim().lowercase() in BASIC_LAND_NAMES

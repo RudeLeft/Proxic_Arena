@@ -40,7 +40,10 @@ internal suspend fun Handler.respondRoom(
     announcer: RoomAnnouncer,
 ) {
     when (result) {
-        is RoomResult.Refused -> respondRefusal(result.error)
+        is RoomResult.Refused -> {
+            respondRefusal(result.error)
+        }
+
         is RoomResult.Ok -> {
             announcer.roomChanged(result.room)
             call.respond(RoomResponse(rooms.views.of(result.room, callerId())))

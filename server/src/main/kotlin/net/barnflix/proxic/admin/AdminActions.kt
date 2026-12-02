@@ -50,7 +50,9 @@ enum class AdminAction {
     UPDATE_WAITING_OFF,
 }
 
-class AdminActions(private val dataSource: DataSource) {
+class AdminActions(
+    private val dataSource: DataSource,
+) {
     private val log = LoggerFactory.getLogger(AdminActions::class.java)
 
     fun record(
@@ -69,15 +71,16 @@ class AdminActions(private val dataSource: DataSource) {
         )
         runCatching {
             dataSource.connection.use { connection ->
-                connection.prepareStatement(
-                    "INSERT INTO admin_action (admin_user_id, action, target, detail) VALUES (?, ?, ?, ?)",
-                ).use {
-                    it.setObject(1, adminUserId)
-                    it.setString(2, action.name)
-                    it.setString(3, target)
-                    it.setString(4, detail)
-                    it.executeUpdate()
-                }
+                connection
+                    .prepareStatement(
+                        "INSERT INTO admin_action (admin_user_id, action, target, detail) VALUES (?, ?, ?, ?)",
+                    ).use {
+                        it.setObject(1, adminUserId)
+                        it.setString(2, action.name)
+                        it.setString(3, target)
+                        it.setString(4, detail)
+                        it.executeUpdate()
+                    }
             }
         }.onFailure { log.warn("an admin action was not recorded: {}", it.toString()) }
     }

@@ -38,7 +38,12 @@ class RecentLogLines : AppenderBase<ILoggingEvent>() {
         }
     }
 
-    data class Line(val at: Long, val matchId: String?, val playerId: String?, val text: String)
+    data class Line(
+        val at: Long,
+        val matchId: String?,
+        val playerId: String?,
+        val text: String,
+    )
 
     companion object {
         const val CAPACITY = 20_000

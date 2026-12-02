@@ -93,14 +93,19 @@ class MatchRoutesTest {
 
     private val json = Json { ignoreUnknownKeys = true }
 
-    private data class Creds(val session: String, val csrf: String)
+    private data class Creds(
+        val session: String,
+        val csrf: String,
+    )
 
     private suspend fun ApplicationTestBuilder.signIn(username: String): Creds {
         val cookies =
-            client.post("/api/auth/login") {
-                contentType(ContentType.Application.Json)
-                setBody("""{"username":"$username","password":"$password"}""")
-            }.headers.getAll(HttpHeaders.SetCookie)!!
+            client
+                .post("/api/auth/login") {
+                    contentType(ContentType.Application.Json)
+                    setBody("""{"username":"$username","password":"$password"}""")
+                }.headers
+                .getAll(HttpHeaders.SetCookie)!!
 
         fun cookie(name: String) = cookies.first { it.startsWith("$name=") }.substringAfter("=").substringBefore(";")
 
@@ -113,7 +118,10 @@ class MatchRoutesTest {
     }
 
     private suspend fun HttpResponse.errorCode(): String =
-        json.parseToJsonElement(bodyAsText()).jsonObject["errorCode"]!!.jsonPrimitive.content
+        json
+            .parseToJsonElement(bodyAsText())
+            .jsonObject["errorCode"]!!
+            .jsonPrimitive.content
 
     private fun source() = Database.connect(config())!!.dataSource()
 
@@ -143,19 +151,27 @@ class MatchRoutesTest {
 
         val deckId = UUID.randomUUID()
         source().connection.use { connection ->
-            connection.prepareStatement(
-                """
-                INSERT INTO imported_deck
-                    (deck_id, display_name, source_filename, package_sha256,
-                     total_cards, distinct_cards, import_schema_version, owner_user_id)
-                VALUES (?, 'Mono Red', 'test.zip', ?, 60, 15, 1, ?)
-                """.trimIndent(),
-            ).use {
-                it.setObject(1, deckId)
-                it.setString(2, deckId.toString().replace("-", "").repeat(2).take(64))
-                it.setObject(3, host)
-                it.executeUpdate()
-            }
+            connection
+                .prepareStatement(
+                    """
+                    INSERT INTO imported_deck
+                        (deck_id, display_name, source_filename, package_sha256,
+                         total_cards, distinct_cards, import_schema_version, owner_user_id)
+                    VALUES (?, 'Mono Red', 'test.zip', ?, 60, 15, 1, ?)
+                    """.trimIndent(),
+                ).use {
+                    it.setObject(1, deckId)
+                    it.setString(
+                        2,
+                        deckId
+                            .toString()
+                            .replace("-", "")
+                            .repeat(2)
+                            .take(64),
+                    )
+                    it.setObject(3, host)
+                    it.executeUpdate()
+                }
         }
         DeckSharing(source(), DeckAuthorization(source())).share(deckId, host, "Pat")
 
@@ -463,8 +479,11 @@ class MatchRoutesTest {
                     setBody("""{"setupId":"$setupId"}""")
                 }
             val matchId =
-                json.parseToJsonElement(launched.bodyAsText())
-                    .jsonObject["match"]!!.jsonObject["matchId"]!!.jsonPrimitive.content
+                json
+                    .parseToJsonElement(launched.bodyAsText())
+                    .jsonObject["match"]!!
+                    .jsonObject["matchId"]!!
+                    .jsonPrimitive.content
 
             val real = client.get("/api/matches/$matchId") { signedBy(stranger) }
             val invented = client.get("/api/matches/${UUID.randomUUID()}") { signedBy(stranger) }
@@ -495,8 +514,11 @@ class MatchRoutesTest {
                     setBody("""{"setupId":"$setupId"}""")
                 }
             val matchId =
-                json.parseToJsonElement(launched.bodyAsText())
-                    .jsonObject["match"]!!.jsonObject["matchId"]!!.jsonPrimitive.content
+                json
+                    .parseToJsonElement(launched.bodyAsText())
+                    .jsonObject["match"]!!
+                    .jsonObject["matchId"]!!
+                    .jsonPrimitive.content
 
             val guest = signIn("Pat")
             // By id rather than `current`: see the note above about
@@ -505,8 +527,11 @@ class MatchRoutesTest {
             val seen = client.get("/api/matches/$matchId") { signedBy(guest) }
             val guestId = userId("Pat")
             val seats =
-                json.parseToJsonElement(seen.bodyAsText())
-                    .jsonObject["match"]!!.jsonObject["participants"]!!.jsonArray
+                json
+                    .parseToJsonElement(seen.bodyAsText())
+                    .jsonObject["match"]!!
+                    .jsonObject["participants"]!!
+                    .jsonArray
                     .map { it.jsonObject }
 
             val mine = seats.first { it["userId"]!!.jsonPrimitive.content == "$guestId" }

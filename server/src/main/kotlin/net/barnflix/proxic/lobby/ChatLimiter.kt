@@ -21,7 +21,10 @@ class ChatLimiter(
     private val refillEvery: Duration = Duration.ofSeconds(2),
     private val clock: () -> Instant = Instant::now,
 ) {
-    private data class Bucket(val tokens: Int, val lastRefill: Instant)
+    private data class Bucket(
+        val tokens: Int,
+        val lastRefill: Instant,
+    )
 
     private val buckets = ConcurrentHashMap<UUID, Bucket>()
 

@@ -258,16 +258,27 @@ class MechanicsLabCorpusTest {
          */
         fun sha256(file: File): String {
             val text = file.readBytes().toString(Charsets.UTF_8).replace("\r\n", "\n")
-            return MessageDigest.getInstance("SHA-256")
+            return MessageDigest
+                .getInstance("SHA-256")
                 .digest(text.toByteArray(Charsets.UTF_8))
                 .joinToString("") { "%02x".format(it) }
         }
 
-        data class CoverageRow(val category: String, val quantity: Int, val card: String, val mechanics: String)
+        data class CoverageRow(
+            val category: String,
+            val quantity: Int,
+            val card: String,
+            val mechanics: String,
+        )
 
         /** The CSV, read as CSV: a mechanics cell may hold commas inside quotes. */
         fun coverageRows(): List<CoverageRow> {
-            val lines = COVERAGE.readText(Charsets.UTF_8).removePrefix("").lines().filter { it.isNotBlank() }
+            val lines =
+                COVERAGE
+                    .readText(Charsets.UTF_8)
+                    .removePrefix("")
+                    .lines()
+                    .filter { it.isNotBlank() }
             return lines.drop(1).map { line ->
                 val cells = splitCsv(line)
                 CoverageRow(cells[0], cells[1].toInt(), cells[2], cells.getOrElse(3) { "" })
@@ -286,12 +297,19 @@ class MechanicsLabCorpusTest {
                         cell.append('"')
                         i++
                     }
-                    c == '"' -> quoted = !quoted
+
+                    c == '"' -> {
+                        quoted = !quoted
+                    }
+
                     c == ',' && !quoted -> {
                         cells += cell.toString()
                         cell.clear()
                     }
-                    else -> cell.append(c)
+
+                    else -> {
+                        cell.append(c)
+                    }
                 }
                 i++
             }

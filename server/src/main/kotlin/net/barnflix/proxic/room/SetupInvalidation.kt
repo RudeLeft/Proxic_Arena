@@ -41,25 +41,27 @@ internal fun invalidateReadySetups(
     // The seats first: once the header says INVALIDATED this query
     // would no longer match it, and the rows would be orphaned in
     // exactly the way that caused the bug.
-    connection.prepareStatement(
-        """
-        DELETE FROM match_setup_player
-         WHERE setup_id IN (
-               SELECT setup_id FROM match_setup
-                WHERE room_id = ? AND status = 'READY'
-             )
-        """.trimIndent(),
-    ).use {
-        it.setObject(1, roomId)
-        it.executeUpdate()
-    }
+    connection
+        .prepareStatement(
+            """
+            DELETE FROM match_setup_player
+             WHERE setup_id IN (
+                   SELECT setup_id FROM match_setup
+                    WHERE room_id = ? AND status = 'READY'
+                 )
+            """.trimIndent(),
+        ).use {
+            it.setObject(1, roomId)
+            it.executeUpdate()
+        }
 
-    return connection.prepareStatement(
-        "UPDATE match_setup SET status = 'INVALIDATED' WHERE room_id = ? AND status = 'READY'",
-    ).use {
-        it.setObject(1, roomId)
-        it.executeUpdate()
-    }
+    return connection
+        .prepareStatement(
+            "UPDATE match_setup SET status = 'INVALIDATED' WHERE room_id = ? AND status = 'READY'",
+        ).use {
+            it.setObject(1, roomId)
+            it.executeUpdate()
+        }
 }
 
 /**

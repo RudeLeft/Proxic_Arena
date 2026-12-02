@@ -29,7 +29,10 @@ class HallCache(
     private val keep: Boolean = true,
     private val load: () -> Hall,
 ) {
-    private class Kept(val generation: Long, val hall: Hall)
+    private class Kept(
+        val generation: Long,
+        val hall: Hall,
+    )
 
     private val generation = AtomicLong()
     private val kept = AtomicReference<Kept?>(null)

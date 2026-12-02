@@ -65,49 +65,51 @@ class DeckCategoryFill(
 
     private fun decksNeedingIt(): List<UUID> =
         dataSource.connection.use { connection ->
-            connection.prepareStatement(
-                """
-                SELECT DISTINCT d.deck_id FROM imported_deck d
-                  JOIN deck_entry e ON e.deck_id = d.deck_id
-                 WHERE e.card_category IS NULL OR NOT d.faces_checked OR d.colors IS NULL
-                """.trimIndent(),
-            ).use { statement ->
-                statement.executeQuery().use { rows ->
-                    buildList { while (rows.next()) add(rows.getObject(1, UUID::class.java)) }
+            connection
+                .prepareStatement(
+                    """
+                    SELECT DISTINCT d.deck_id FROM imported_deck d
+                      JOIN deck_entry e ON e.deck_id = d.deck_id
+                     WHERE e.card_category IS NULL OR NOT d.faces_checked OR d.colors IS NULL
+                    """.trimIndent(),
+                ).use { statement ->
+                    statement.executeQuery().use { rows ->
+                        buildList { while (rows.next()) add(rows.getObject(1, UUID::class.java)) }
+                    }
                 }
-            }
         }
 
     /** True when Forge answered for at least one card of [deckId]. */
     private fun fill(deckId: UUID): Boolean {
         val entries =
             dataSource.connection.use { connection ->
-                connection.prepareStatement(
-                    """
-                    SELECT line_number, quantity, card_name, set_code, collector_number, source_text
-                      FROM deck_entry
-                     WHERE deck_id = ?
-                     ORDER BY line_number
-                    """.trimIndent(),
-                ).use { statement ->
-                    statement.setObject(1, deckId)
-                    statement.executeQuery().use { rows ->
-                        buildList {
-                            while (rows.next()) {
-                                add(
-                                    DeckEntry(
-                                        quantity = rows.getInt(2),
-                                        name = rows.getString(3),
-                                        setCode = rows.getString(4),
-                                        collectorNumber = rows.getString(5),
-                                        sourceText = rows.getString(6),
-                                        lineNumber = rows.getInt(1),
-                                    ),
-                                )
+                connection
+                    .prepareStatement(
+                        """
+                        SELECT line_number, quantity, card_name, set_code, collector_number, source_text
+                          FROM deck_entry
+                         WHERE deck_id = ?
+                         ORDER BY line_number
+                        """.trimIndent(),
+                    ).use { statement ->
+                        statement.setObject(1, deckId)
+                        statement.executeQuery().use { rows ->
+                            buildList {
+                                while (rows.next()) {
+                                    add(
+                                        DeckEntry(
+                                            quantity = rows.getInt(2),
+                                            name = rows.getString(3),
+                                            setCode = rows.getString(4),
+                                            collectorNumber = rows.getString(5),
+                                            sourceText = rows.getString(6),
+                                            lineNumber = rows.getInt(1),
+                                        ),
+                                    )
+                                }
                             }
                         }
                     }
-                }
             }
         if (entries.isEmpty()) return true
 
@@ -119,28 +121,30 @@ class DeckCategoryFill(
         if (answers.isEmpty()) return false
 
         dataSource.connection.use { connection ->
-            connection.prepareStatement(
-                "UPDATE deck_entry SET card_category = COALESCE(card_category, ?), back_face_name = ? " +
-                    "WHERE deck_id = ? AND line_number = ?",
-            ).use { statement ->
-                for (entry in entries) {
-                    val answer = answers[entry.name.lowercase()] ?: continue
-                    statement.setString(1, answer.category)
-                    statement.setString(2, answer.backFace)
-                    statement.setObject(3, deckId)
-                    statement.setInt(4, entry.lineNumber)
-                    statement.addBatch()
+            connection
+                .prepareStatement(
+                    "UPDATE deck_entry SET card_category = COALESCE(card_category, ?), back_face_name = ? " +
+                        "WHERE deck_id = ? AND line_number = ?",
+                ).use { statement ->
+                    for (entry in entries) {
+                        val answer = answers[entry.name.lowercase()] ?: continue
+                        statement.setString(1, answer.category)
+                        statement.setString(2, answer.backFace)
+                        statement.setObject(3, deckId)
+                        statement.setInt(4, entry.lineNumber)
+                        statement.addBatch()
+                    }
+                    statement.executeBatch()
                 }
-                statement.executeBatch()
-            }
-            connection.prepareStatement(
-                "UPDATE imported_deck SET faces_checked = TRUE, colors = COALESCE(colors, ?) WHERE deck_id = ?",
-            ).use {
-                // Spec 0012 — the deck's colours, for its suggested icon.
-                it.setString(1, DeckIcons.deckColors(resolved))
-                it.setObject(2, deckId)
-                it.executeUpdate()
-            }
+            connection
+                .prepareStatement(
+                    "UPDATE imported_deck SET faces_checked = TRUE, colors = COALESCE(colors, ?) WHERE deck_id = ?",
+                ).use {
+                    // Spec 0012 — the deck's colours, for its suggested icon.
+                    it.setString(1, DeckIcons.deckColors(resolved))
+                    it.setObject(2, deckId)
+                    it.executeUpdate()
+                }
         }
         return true
     }

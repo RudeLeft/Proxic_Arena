@@ -50,7 +50,12 @@ data class HallGame(
         /** The result as MatchRecords wrote it; null for anything that is not a result. */
         fun result(summary: String?): Triple<Int?, Int?, Int?>? {
             if (summary == null) return null
-            val conceded = CONCEDED.find(summary)?.groupValues?.get(1)?.toInt()
+            val conceded =
+                CONCEDED
+                    .find(summary)
+                    ?.groupValues
+                    ?.get(1)
+                    ?.toInt()
             WIN.find(summary)?.let { return Triple(it.groupValues[1].toInt(), it.groupValues[2].toInt(), conceded) }
             DRAW.find(summary)?.let { return Triple(null, it.groupValues[1].toInt(), null) }
             return null
@@ -59,7 +64,9 @@ data class HallGame(
 }
 
 /** Every finished two-player game, oldest first; and who may appear on the boards. */
-class HallGameSource(private val dataSource: DataSource) {
+class HallGameSource(
+    private val dataSource: DataSource,
+) {
     /** Active accounts: a disabled one leaves the boards (spec 0011's rule, kept). */
     fun activeUsers(): Set<UUID> =
         dataSource.connection.use { connection ->
@@ -88,45 +95,46 @@ class HallGameSource(private val dataSource: DataSource) {
 
     fun games(): List<HallGame> =
         dataSource.connection.use { connection ->
-            connection.prepareStatement(
-                """
-                SELECT m.match_id, m.ended_at, m.result_summary,
-                       p.user_id, p.seat_number, p.deck_id, p.deck_name_snapshot, d.icon, d.colors
-                  FROM match m
-                  JOIN match_participant p ON p.match_id = m.match_id
-                  LEFT JOIN imported_deck d ON d.deck_id = p.deck_id
-                 WHERE m.status = 'ENDED' AND m.ended_at IS NOT NULL
-                 ORDER BY m.ended_at, m.match_id, p.seat_number
-                """.trimIndent(),
-            ).use { statement ->
-                statement.executeQuery().use { rows ->
-                    val seats = LinkedHashMap<UUID, MutableList<HallSeat>>()
-                    val heads = LinkedHashMap<UUID, Pair<Instant, String?>>()
-                    while (rows.next()) {
-                        val matchId = rows.getObject(1, UUID::class.java)
-                        heads[matchId] = rows.getTimestamp(2).toInstant() to rows.getString(3)
-                        val deckId = rows.getObject(6, UUID::class.java)
-                        val name = rows.getString(7)
-                        seats.getOrPut(matchId) { mutableListOf() } +=
-                            HallSeat(
-                                userId = rows.getObject(4, UUID::class.java),
-                                seat = rows.getInt(5),
-                                deck =
-                                    HallDeck(
-                                        key = deckId?.toString() ?: "name:$name",
-                                        name = name,
-                                        icon = rows.getString(8),
-                                        colors = rows.getString(9),
-                                    ),
-                            )
-                    }
-                    heads.mapNotNull { (matchId, head) ->
-                        val (winner, turn, conceded) = HallGame.result(head.second) ?: return@mapNotNull null
-                        val players = seats.getValue(matchId)
-                        if (players.size != 2) return@mapNotNull null
-                        HallGame(matchId, head.first, players, winner, turn, conceded)
+            connection
+                .prepareStatement(
+                    """
+                    SELECT m.match_id, m.ended_at, m.result_summary,
+                           p.user_id, p.seat_number, p.deck_id, p.deck_name_snapshot, d.icon, d.colors
+                      FROM match m
+                      JOIN match_participant p ON p.match_id = m.match_id
+                      LEFT JOIN imported_deck d ON d.deck_id = p.deck_id
+                     WHERE m.status = 'ENDED' AND m.ended_at IS NOT NULL
+                     ORDER BY m.ended_at, m.match_id, p.seat_number
+                    """.trimIndent(),
+                ).use { statement ->
+                    statement.executeQuery().use { rows ->
+                        val seats = LinkedHashMap<UUID, MutableList<HallSeat>>()
+                        val heads = LinkedHashMap<UUID, Pair<Instant, String?>>()
+                        while (rows.next()) {
+                            val matchId = rows.getObject(1, UUID::class.java)
+                            heads[matchId] = rows.getTimestamp(2).toInstant() to rows.getString(3)
+                            val deckId = rows.getObject(6, UUID::class.java)
+                            val name = rows.getString(7)
+                            seats.getOrPut(matchId) { mutableListOf() } +=
+                                HallSeat(
+                                    userId = rows.getObject(4, UUID::class.java),
+                                    seat = rows.getInt(5),
+                                    deck =
+                                        HallDeck(
+                                            key = deckId?.toString() ?: "name:$name",
+                                            name = name,
+                                            icon = rows.getString(8),
+                                            colors = rows.getString(9),
+                                        ),
+                                )
+                        }
+                        heads.mapNotNull { (matchId, head) ->
+                            val (winner, turn, conceded) = HallGame.result(head.second) ?: return@mapNotNull null
+                            val players = seats.getValue(matchId)
+                            if (players.size != 2) return@mapNotNull null
+                            HallGame(matchId, head.first, players, winner, turn, conceded)
+                        }
                     }
                 }
-            }
         }
 }

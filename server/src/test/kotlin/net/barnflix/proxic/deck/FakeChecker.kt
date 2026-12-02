@@ -20,7 +20,12 @@ object FakeChecker {
     @JvmStatic
     fun main(args: Array<String>) {
         val state = File(args[0])
-        val attempt = state.takeIf { it.isFile }?.readText()?.trim()?.toIntOrNull() ?: 0
+        val attempt =
+            state
+                .takeIf { it.isFile }
+                ?.readText()
+                ?.trim()
+                ?.toIntOrNull() ?: 0
         state.writeText((attempt + 1).toString())
         when (args[1].split(",").getOrElse(attempt) { "exit" }) {
             "exit" -> {
@@ -29,19 +34,27 @@ object FakeChecker {
                 System.err.flush()
                 kotlin.system.exitProcess(3)
             }
+
             "loud" -> {
                 repeat(2000) { System.err.println("fake checker noise line $it ..............................") }
                 System.err.println("fake checker: last words")
                 System.err.flush()
                 kotlin.system.exitProcess(4)
             }
+
             "hang" -> {
                 say("""{"type":"WORKER_READY"}""")
                 readlnOrNull()
                 Thread.sleep(60_000)
             }
-            "built" -> answer(refuse = false)
-            "refuse" -> answer(refuse = true)
+
+            "built" -> {
+                answer(refuse = false)
+            }
+
+            "refuse" -> {
+                answer(refuse = true)
+            }
         }
     }
 
@@ -73,8 +86,12 @@ internal fun fakeChecker(
         val java = File(File(System.getProperty("java.home"), "bin"), "java").path
         val classPath =
             listOf(FakeChecker::class.java, Unit::class.java)
-                .map { File(it.protectionDomain.codeSource.location.toURI()).path }
-                .distinct()
+                .map {
+                    File(
+                        it.protectionDomain.codeSource.location
+                            .toURI(),
+                    ).path
+                }.distinct()
                 .joinToString(File.pathSeparator)
         listOf(java, "-cp", classPath, FakeChecker::class.java.name, state.path, script)
     }

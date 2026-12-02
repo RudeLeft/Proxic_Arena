@@ -29,19 +29,35 @@ import java.util.UUID
 // and every failure the same answer.
 
 @Serializable
-data class DeviceCodeResponse(val code: String, val expiresAt: String)
+data class DeviceCodeResponse(
+    val code: String,
+    val expiresAt: String,
+)
 
 @Serializable
-data class DeviceView(val deviceId: String, val name: String, val createdAt: String, val lastUsedAt: String?)
+data class DeviceView(
+    val deviceId: String,
+    val name: String,
+    val createdAt: String,
+    val lastUsedAt: String?,
+)
 
 @Serializable
-data class DevicesResponse(val devices: List<DeviceView>)
+data class DevicesResponse(
+    val devices: List<DeviceView>,
+)
 
 @Serializable
-data class DeviceLinkRequest(val code: String = "", val deviceName: String = "")
+data class DeviceLinkRequest(
+    val code: String = "",
+    val deviceName: String = "",
+)
 
 @Serializable
-data class DeviceLinkResponse(val token: String, val user: UserView)
+data class DeviceLinkResponse(
+    val token: String,
+    val user: UserView,
+)
 
 private val CODE_INVALID =
     ErrorResponse("CODE_INVALID", "That code is not valid. Make a new one on Arena's Account page.", null)
@@ -51,7 +67,8 @@ private const val LINK_KEY = "<device-link>"
 
 /** The device token from `Authorization: Bearer`, or null. */
 internal fun ApplicationCall.bearerToken(): String? =
-    request.header("Authorization")
+    request
+        .header("Authorization")
         ?.takeIf { it.startsWith("Bearer ", ignoreCase = true) }
         ?.substring("Bearer ".length)
         ?.trim()

@@ -47,7 +47,11 @@ class LiveMatch(
      * whether the game is paused ([SeatLinks]); kept across Karn's restart
      * (the same match), so the pause budget carries on. Dies with the match.
      */
-    val links: SeatLinks = SeatLinks({ net.barnflix.proxic.room.RoomTimeouts.active.away.toMillis() }),
+    val links: SeatLinks =
+        SeatLinks({
+            net.barnflix.proxic.room.RoomTimeouts.active.away
+                .toMillis()
+        }),
     /**
      * How an authorised SEARCH reaches the worker (P6-AG). Before
      * `send`, so a test's trailing lambda still means `send`.
@@ -128,7 +132,8 @@ class LiveMatch(
     val turn: Int?
         get() =
             snapshots.values.firstNotNullOfOrNull { state ->
-                (state as? kotlinx.serialization.json.JsonObject)?.get("turn")
+                (state as? kotlinx.serialization.json.JsonObject)
+                    ?.get("turn")
                     ?.let { runCatching { it.jsonPrimitive.intOrNull }.getOrNull() }
             }
 
@@ -148,7 +153,9 @@ class LiveMatch(
      * Spec 0047 — who is watching (allowed to fetch the pictures the
      * public view showed). Added when their connection opens.
      */
-    val spectators: MutableSet<UUID> = java.util.concurrent.ConcurrentHashMap.newKeySet()
+    val spectators: MutableSet<UUID> =
+        java.util.concurrent.ConcurrentHashMap
+            .newKeySet()
 
     /**
      * Spec 0127 -- a concession sent for an away seat by "End the game"
@@ -194,9 +201,10 @@ class LiveMatch(
      * and false when the next question had already taken its place.
      */
     fun answered(decisionId: Long): Boolean =
-        pending.getAndUpdate { current ->
-            if (current?.decisionId == decisionId) null else current
-        }?.decisionId == decisionId
+        pending
+            .getAndUpdate { current ->
+                if (current?.decisionId == decisionId) null else current
+            }?.decisionId == decisionId
 
     /**
      * Who may answer the question outstanding right now.
@@ -474,14 +482,21 @@ class SeatPlayLogs {
             out: MutableSet<String>,
         ) {
             when (node) {
-                is kotlinx.serialization.json.JsonArray -> node.forEach { collectIds(it, out) }
-                is kotlinx.serialization.json.JsonObject ->
+                is kotlinx.serialization.json.JsonArray -> {
+                    node.forEach { collectIds(it, out) }
+                }
+
+                is kotlinx.serialization.json.JsonObject -> {
                     node.forEach { (key, value) ->
                         val text = (value as? kotlinx.serialization.json.JsonPrimitive)?.content ?: ""
                         if (key in ID_KEYS && text.startsWith("card:")) out += text
                         collectIds(value, out)
                     }
-                else -> Unit
+                }
+
+                else -> {
+                    Unit
+                }
             }
         }
     }

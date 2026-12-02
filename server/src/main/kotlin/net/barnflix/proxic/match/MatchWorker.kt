@@ -52,10 +52,15 @@ data class WorkerSeat(
 )
 
 sealed interface WorkerStart {
-    data class Running(val turn: Int) : WorkerStart
+    data class Running(
+        val turn: Int,
+    ) : WorkerStart
 
     /** §6.15 — it did not start, and this is why. */
-    data class Failed(val code: String, val detail: String) : WorkerStart
+    data class Failed(
+        val code: String,
+        val detail: String,
+    ) : WorkerStart
 }
 
 class MatchWorker(
@@ -256,30 +261,43 @@ class MatchWorker(
         lastHeard = System.nanoTime()
         when (type) {
             "DECISION_REQUEST" -> waitingOnPlayer = true
+
             // Not ERROR: a refused answer leaves the question open.
             "DECISION_ACCEPTED", "GAME_STARTED", "GAME_ENDED" -> waitingOnPlayer = false
         }
         when (type) {
-            "GAME_STARTED" ->
+            "GAME_STARTED" -> {
                 startResult.offer(WorkerStart.Running(frame["turn"]?.jsonPrimitive?.int ?: 0))
+            }
 
-            "DECISION_REQUEST" ->
+            "DECISION_REQUEST" -> {
                 readDecisionFrame(frame)?.let { raise(WorkerEvent.Decision(it)) }
+            }
 
             // A board for one seat, or (AMENDMENT 13) a step for everyone.
-            "MATCH_SNAPSHOT", "MATCH_STEP" -> readState(frame)?.let { raise(it) }
+            "MATCH_SNAPSHOT", "MATCH_STEP" -> {
+                readState(frame)?.let { raise(it) }
+            }
 
-            "GAME_ENDED" ->
+            "GAME_ENDED" -> {
                 readOutcomeFrame(frame)?.let { raise(WorkerEvent.Ended(it)) }
+            }
 
-            "DECISION_ACCEPTED" ->
+            "DECISION_ACCEPTED" -> {
                 readDecisionId(frame)?.let { raise(WorkerEvent.Answered(it)) }
+            }
 
-            "DECISION_OPTIONS" -> readOptionsFrame(frame)?.let { raise(it) }
+            "DECISION_OPTIONS" -> {
+                readOptionsFrame(frame)?.let { raise(it) }
+            }
 
-            "ERROR" -> onError(frame)
+            "ERROR" -> {
+                onError(frame)
+            }
 
-            else -> Unit
+            else -> {
+                Unit
+            }
         }
         MatchTiming.workerFrameDone(matchId)
     }

@@ -26,7 +26,10 @@ class LoginThrottle(
     private val window: Duration = Duration.ofMinutes(15),
     private val clock: () -> Instant = Instant::now,
 ) {
-    private data class Attempts(val count: Int, val first: Instant)
+    private data class Attempts(
+        val count: Int,
+        val first: Instant,
+    )
 
     private val failures = ConcurrentHashMap<String, Attempts>()
 

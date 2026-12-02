@@ -50,11 +50,16 @@ data class AdminAccountView(
 
 /** What an account change came to. */
 sealed interface AdminChange {
-    data class Done(val username: String) : AdminChange
+    data class Done(
+        val username: String,
+    ) : AdminChange
 
     data object NotFound : AdminChange
 
-    data class Refused(val code: String, val detail: String) : AdminChange
+    data class Refused(
+        val code: String,
+        val detail: String,
+    ) : AdminChange
 }
 
 class AdminAccounts(
@@ -70,44 +75,45 @@ class AdminAccounts(
     fun list(): List<AdminAccountView> =
         dataSource.connection.use { connection ->
             val admins = activeAdmins(connection, lock = false)
-            connection.prepareStatement(
-                """
-                SELECT u.user_id, u.username, u.display_name, u.role, u.status,
-                       (SELECT count(*) FROM user_session s
-                         WHERE s.user_id = u.user_id AND s.revoked_at IS NULL AND s.expires_at > now()),
-                       (SELECT max(e.at) FROM sign_in_event e
-                         WHERE e.user_id = u.user_id AND e.kind = 'SIGNED_IN'),
-                       u.email,
-                       (SELECT count(*) FROM device_link d
-                         WHERE d.user_id = u.user_id AND d.revoked_at IS NULL),
-                       CASE WHEN u.status = 'ACTIVE' THEN u.avatar END
-                  FROM app_user u
-                 ORDER BY u.status = 'ACTIVE' DESC, u.role = 'ADMIN' DESC, lower(u.display_name)
-                """.trimIndent(),
-            ).use { statement ->
-                statement.executeQuery().use { rows ->
-                    buildList {
-                        while (rows.next()) {
-                            val userId = rows.getObject(1, UUID::class.java)
-                            add(
-                                AdminAccountView(
-                                    userId = userId.toString(),
-                                    username = rows.getString(2),
-                                    displayName = rows.getString(3),
-                                    role = rows.getString(4),
-                                    status = rows.getString(5),
-                                    sessions = rows.getInt(6),
-                                    lastSignInAt = rows.getTimestamp(7)?.toInstant()?.toString(),
-                                    lastAdmin = admins == listOf(userId),
-                                    email = rows.getString(8),
-                                    computers = rows.getInt(9),
-                                    avatar = rows.getString(10),
-                                ),
-                            )
+            connection
+                .prepareStatement(
+                    """
+                    SELECT u.user_id, u.username, u.display_name, u.role, u.status,
+                           (SELECT count(*) FROM user_session s
+                             WHERE s.user_id = u.user_id AND s.revoked_at IS NULL AND s.expires_at > now()),
+                           (SELECT max(e.at) FROM sign_in_event e
+                             WHERE e.user_id = u.user_id AND e.kind = 'SIGNED_IN'),
+                           u.email,
+                           (SELECT count(*) FROM device_link d
+                             WHERE d.user_id = u.user_id AND d.revoked_at IS NULL),
+                           CASE WHEN u.status = 'ACTIVE' THEN u.avatar END
+                      FROM app_user u
+                     ORDER BY u.status = 'ACTIVE' DESC, u.role = 'ADMIN' DESC, lower(u.display_name)
+                    """.trimIndent(),
+                ).use { statement ->
+                    statement.executeQuery().use { rows ->
+                        buildList {
+                            while (rows.next()) {
+                                val userId = rows.getObject(1, UUID::class.java)
+                                add(
+                                    AdminAccountView(
+                                        userId = userId.toString(),
+                                        username = rows.getString(2),
+                                        displayName = rows.getString(3),
+                                        role = rows.getString(4),
+                                        status = rows.getString(5),
+                                        sessions = rows.getInt(6),
+                                        lastSignInAt = rows.getTimestamp(7)?.toInstant()?.toString(),
+                                        lastAdmin = admins == listOf(userId),
+                                        email = rows.getString(8),
+                                        computers = rows.getInt(9),
+                                        avatar = rows.getString(10),
+                                    ),
+                                )
+                            }
                         }
                     }
                 }
-            }
         }
 
     /** Enable or disable. Disabling ends every session (§3.110's tool did the same). */
@@ -203,12 +209,17 @@ class AdminAccounts(
                     }
                 val result =
                     when {
-                        username == null -> AdminChange.NotFound
-                        losesAdmin && admins == listOf(userId) ->
+                        username == null -> {
+                            AdminChange.NotFound
+                        }
+
+                        losesAdmin && admins == listOf(userId) -> {
                             AdminChange.Refused(
                                 "LAST_ADMIN",
                                 "$username is the only active administrator. Make somebody else one first.",
                             )
+                        }
+
                         else -> {
                             change(connection)
                             AdminChange.Done(username)
@@ -226,12 +237,13 @@ class AdminAccounts(
         connection: Connection,
         lock: Boolean,
     ): List<UUID> =
-        connection.prepareStatement(
-            "SELECT user_id FROM app_user WHERE role = 'ADMIN' AND status = 'ACTIVE' ORDER BY user_id" +
-                if (lock) " FOR UPDATE" else "",
-        ).use { statement ->
-            statement.executeQuery().use { rows ->
-                buildList { while (rows.next()) add(rows.getObject(1, UUID::class.java)) }
+        connection
+            .prepareStatement(
+                "SELECT user_id FROM app_user WHERE role = 'ADMIN' AND status = 'ACTIVE' ORDER BY user_id" +
+                    if (lock) " FOR UPDATE" else "",
+            ).use { statement ->
+                statement.executeQuery().use { rows ->
+                    buildList { while (rows.next()) add(rows.getObject(1, UUID::class.java)) }
+                }
             }
-        }
 }

@@ -136,29 +136,30 @@ class AdminPurgeTest {
         val values = given.toMutableMap()
         val jsonColumns = mutableSetOf<String>()
         db.dataSource().connection.use { c ->
-            c.prepareStatement(
-                """
-                SELECT column_name, data_type FROM information_schema.columns
-                 WHERE table_name = ? AND is_nullable = 'NO' AND column_default IS NULL
-                """.trimIndent(),
-            ).use { s ->
-                s.setString(1, table)
-                s.executeQuery().use { rows ->
-                    while (rows.next()) {
-                        val name = rows.getString(1)
-                        if (name in values) continue
-                        values[name] =
-                            when (rows.getString(2)) {
-                                "uuid" -> UUID.randomUUID()
-                                "integer", "bigint", "smallint" -> 1
-                                "boolean" -> false
-                                "timestamp with time zone" -> java.sql.Timestamp.from(Instant.now())
-                                "jsonb", "json" -> "{}".also { jsonColumns += name }
-                                else -> "x" + UUID.randomUUID().toString().take(8)
-                            }
+            c
+                .prepareStatement(
+                    """
+                    SELECT column_name, data_type FROM information_schema.columns
+                     WHERE table_name = ? AND is_nullable = 'NO' AND column_default IS NULL
+                    """.trimIndent(),
+                ).use { s ->
+                    s.setString(1, table)
+                    s.executeQuery().use { rows ->
+                        while (rows.next()) {
+                            val name = rows.getString(1)
+                            if (name in values) continue
+                            values[name] =
+                                when (rows.getString(2)) {
+                                    "uuid" -> UUID.randomUUID()
+                                    "integer", "bigint", "smallint" -> 1
+                                    "boolean" -> false
+                                    "timestamp with time zone" -> java.sql.Timestamp.from(Instant.now())
+                                    "jsonb", "json" -> "{}".also { jsonColumns += name }
+                                    else -> "x" + UUID.randomUUID().toString().take(8)
+                                }
+                        }
                     }
                 }
-            }
             val columns = values.keys.toList()
             val marks = columns.joinToString { if (it in jsonColumns) "?::jsonb" else "?" }
             c.prepareStatement("INSERT INTO $table (${columns.joinToString()}) VALUES ($marks)").use { s ->

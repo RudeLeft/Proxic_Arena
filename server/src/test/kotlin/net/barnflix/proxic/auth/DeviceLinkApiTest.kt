@@ -80,18 +80,26 @@ class DeviceLinkApiTest {
             databaseUserValue = container!!.username,
         )
 
-    private class Signed(val token: String, val csrf: String) {
+    private class Signed(
+        val token: String,
+        val csrf: String,
+    ) {
         val cookies get() = "$SESSION_COOKIE=$token; $CSRF_COOKIE=$csrf"
     }
 
     private fun HttpResponse.cookie(name: String): String =
-        headers.getAll(HttpHeaders.SetCookie)!!.first { it.startsWith("$name=") }
-            .substringAfter("=").substringBefore(";")
+        headers
+            .getAll(HttpHeaders.SetCookie)!!
+            .first { it.startsWith("$name=") }
+            .substringAfter("=")
+            .substringBefore(";")
 
     private fun HttpResponse.field(name: String): String =
-        Json.parseToJsonElement(
-            kotlinx.coroutines.runBlocking { bodyAsText() },
-        ).jsonObject[name]!!.jsonPrimitive.content
+        Json
+            .parseToJsonElement(
+                kotlinx.coroutines.runBlocking { bodyAsText() },
+            ).jsonObject[name]!!
+            .jsonPrimitive.content
 
     private suspend fun ApplicationTestBuilder.signIn(username: String): Signed {
         val response =

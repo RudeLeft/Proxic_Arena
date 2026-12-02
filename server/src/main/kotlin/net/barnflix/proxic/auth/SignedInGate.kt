@@ -149,6 +149,7 @@ fun Application.installSignedInGate(
                 call.respond(HttpStatusCode.NotFound, ErrorResponse("NOT_FOUND", "No such page.", null))
                 finish()
             }
+
             // Docker's own check runs inside the box; from outside there is none.
             path.startsWith("/api/health/") -> {
                 if (!call.fromInside()) {
@@ -156,9 +157,19 @@ fun Application.installSignedInGate(
                     finish()
                 }
             }
-            call.isOpenAccountRoute(path) -> Unit
-            call.isDeckRules(path) -> Unit
-            isDeckBuilder(path) -> Unit
+
+            call.isOpenAccountRoute(path) -> {
+                Unit
+            }
+
+            call.isDeckRules(path) -> {
+                Unit
+            }
+
+            isDeckBuilder(path) -> {
+                Unit
+            }
+
             path == "/api" || path.startsWith("/api/") || path == "/ws/system" -> {
                 val principal = call.principal(sessions)
                 if (principal == null) {
@@ -171,6 +182,7 @@ fun Application.installSignedInGate(
                     call.attributes.put(SIGNED_IN, principal)
                 }
             }
+
             path.startsWith("/assets/") -> {
                 val public = publicFiles?.contains(path) == true
                 if (!public) {
@@ -182,7 +194,10 @@ fun Application.installSignedInGate(
                     }
                 }
             }
-            else -> Unit
+
+            else -> {
+                Unit
+            }
         }
     }
 
@@ -205,12 +220,19 @@ private fun Application.keepOnlySuccesses() {
         if (call.response.headers.contains(HttpHeaders.CacheControl)) return@intercept
         val status = (subject as? OutgoingContent)?.status ?: call.response.status() ?: HttpStatusCode.OK
         when {
-            !status.isSuccess() -> call.response.headers.append(HttpHeaders.CacheControl, "no-store")
-            call.attributes.getOrNull(SIGNED_IN_ASSET) == true ->
+            !status.isSuccess() -> {
+                call.response.headers.append(HttpHeaders.CacheControl, "no-store")
+            }
+
+            call.attributes.getOrNull(SIGNED_IN_ASSET) == true -> {
                 call.response.headers.append(HttpHeaders.CacheControl, "private, max-age=31536000, immutable")
+            }
+
             // P11-E3: the sign-in screen's own files, the same for everyone
             // and named by their hash, kept by anyone for ever.
-            else -> call.response.headers.append(HttpHeaders.CacheControl, "public, max-age=31536000, immutable")
+            else -> {
+                call.response.headers.append(HttpHeaders.CacheControl, "public, max-age=31536000, immutable")
+            }
         }
     }
 }

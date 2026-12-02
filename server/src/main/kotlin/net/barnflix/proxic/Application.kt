@@ -105,7 +105,9 @@ private val connectionSequence = AtomicLong(0)
  * exists to name connections. This one goes down again, and a leak
  * here would quietly refuse every future connection.
  */
-private val openConnections = java.util.concurrent.atomic.AtomicInteger(0)
+private val openConnections =
+    java.util.concurrent.atomic
+        .AtomicInteger(0)
 
 /**
  * The ONE serializer used for WebSocket frames.
@@ -138,7 +140,8 @@ private val wireJson =
 fun Application.module(config: ServerConfig = ServerConfig.fromEnvironment()) {
     // TEST ONLY -- Phase 11 P11-D0. Timing marks in the log, off unless
     // PROXIC_TEST_TIMING=true (the local override only).
-    net.barnflix.proxic.match.MatchTiming.enable(config.testTiming)
+    net.barnflix.proxic.match.MatchTiming
+        .enable(config.testTiming)
     val dependencies = installPluginsAndDependencies(config)
     installRoutes(config, dependencies)
 }
@@ -492,15 +495,25 @@ private fun Route.databaseRoutes(
     database: Database,
     health: HealthChecks,
 ) {
-    val sessions = net.barnflix.proxic.auth.Sessions(database.dataSource())
-    val accounts = net.barnflix.proxic.auth.Accounts(database.dataSource(), sessions)
-    val throttle = net.barnflix.proxic.auth.LoginThrottle()
+    val sessions =
+        net.barnflix.proxic.auth
+            .Sessions(database.dataSource())
+    val accounts =
+        net.barnflix.proxic.auth
+            .Accounts(database.dataSource(), sessions)
+    val throttle =
+        net.barnflix.proxic.auth
+            .LoginThrottle()
     // PHASE_07 §7.67 — sign-in attempts an administrator can read.
-    val signIns = net.barnflix.proxic.auth.SignInLog(database.dataSource())
+    val signIns =
+        net.barnflix.proxic.auth
+            .SignInLog(database.dataSource())
     startSessionMaintenance(sessions, throttle, signIns)
     // Owner 2026-10-24: a stranger gets the sign-in screen and nothing else.
     application.installSignedInGate(sessions, File(config.staticRoot))
-    val accountChanges = net.barnflix.proxic.auth.AccountChanges() // spec 0006
+    val accountChanges =
+        net.barnflix.proxic.auth
+            .AccountChanges() // spec 0006
 
     val reach = accountReach(config, database, accounts, sessions) // specs 0014, 0021, 0026
     route("/api") { authRoutes(config, accounts, sessions, throttle, signIns, accountChanges, reach.links) }
@@ -519,12 +532,17 @@ private fun Route.databaseRoutes(
     val roomService =
         net.barnflix.proxic.room.RoomService(
             database.dataSource(),
-            net.barnflix.proxic.deck.DeckAuthorization(database.dataSource()),
+            net.barnflix.proxic.deck
+                .DeckAuthorization(database.dataSource()),
         )
-    val lobbyHub = net.barnflix.proxic.lobby.LobbyHub()
+    val lobbyHub =
+        net.barnflix.proxic.lobby
+            .LobbyHub()
     // Spec 0056 — "Update waiting", off at every start: the lobby tells
     // everybody, the launcher refuses new games, the Admin page switches it.
-    val updateWaiting = net.barnflix.proxic.admin.UpdateWaiting()
+    val updateWaiting =
+        net.barnflix.proxic.admin
+            .UpdateWaiting()
     val lobby = lobbyService(database, roomService, lobbyHub, accountChanges, updateWaiting)
     // PHASE_06 §6.107-§6.109 — where a decision reaches a
     // human, and the runtime that publishes into it. Both live
@@ -535,11 +553,15 @@ private fun Route.databaseRoutes(
     // upgrade with a 401 the browser reports as "connection
     // failed".
     // P11-D4 -- only what changed (MATCH_DELTA), behind its switches.
-    val matchHub = net.barnflix.proxic.match.matchHubFor(config, application.log)
+    val matchHub =
+        net.barnflix.proxic.match
+            .matchHubFor(config, application.log)
     // TEST ONLY -- spec 0098. Null unless PROXIC_TEST_DEALS=true (the local
     // and CI overrides only): then no route below and no deal for any match.
     val testDeals =
-        net.barnflix.proxic.match.TestDeals().takeIf { config.testDeals }
+        net.barnflix.proxic.match
+            .TestDeals()
+            .takeIf { config.testDeals }
             ?.also { application.log.warn("PROXIC_TEST_DEALS is on: tests may deal set cards. Never in production.") }
     val matchRuntime =
         net.barnflix.proxic.match.MatchRuntime(
@@ -553,13 +575,15 @@ private fun Route.databaseRoutes(
             testDeals = testDeals,
         )
     lobby.spectatable = { roomId -> matchRuntime.spectatableRoom(roomId) } // spec 0067: "Starting..." until then
-    net.barnflix.proxic.match.stopMatchesWithServer(this, matchRuntime, matchHub) // spec 0056: told first
+    net.barnflix.proxic.match
+        .stopMatchesWithServer(this, matchRuntime, matchHub) // spec 0056: told first
 
     userSocket(sessions, config, lobby)
 
     matchSocket(
         sessions,
-        net.barnflix.proxic.match.MatchStore(database.dataSource()),
+        net.barnflix.proxic.match
+            .MatchStore(database.dataSource()),
         matchRuntime,
         matchHub,
         config,
@@ -612,14 +636,18 @@ private fun Route.databaseRoutes(
         // has to put right: readiness nobody is behind, and a setup
         // frozen for players who have all gone. Before the routes
         // open, so no client is ever served a room claiming either.
-        net.barnflix.proxic.room.RoomRecovery(database.dataSource(), application.log).recover()
+        net.barnflix.proxic.room
+            .RoomRecovery(database.dataSource(), application.log)
+            .recover()
 
         // §6.157 — and every match, because a worker is a CHILD
         // PROCESS of this server and died with the last one.
         // Without this, /api/matches/current hands players back a
         // match whose Forge is gone and both of them wait for a
         // decision that will never arrive.
-        net.barnflix.proxic.match.MatchRecovery(database.dataSource(), application.log).recover()
+        net.barnflix.proxic.match
+            .MatchRecovery(database.dataSource(), application.log)
+            .recover()
 
         startCategoryFill(config, database, lobby.hall)
 
@@ -630,7 +658,12 @@ private fun Route.databaseRoutes(
         // lobby is the announcer: an HTTP response reaches
         // the caller, and the other members learn through
         // the socket they already hold.
-        roomRoutes(roomService, lobby, net.barnflix.proxic.room.RoomIdle(database.dataSource()))
+        roomRoutes(
+            roomService,
+            lobby,
+            net.barnflix.proxic.room
+                .RoomIdle(database.dataSource()),
+        )
 
         // PHASE_05 §5.91-§5.117 — prepare and cancel a
         // match setup. Preparation starts nothing; it
@@ -639,10 +672,12 @@ private fun Route.databaseRoutes(
         matchSetupRoutes(
             net.barnflix.proxic.room.MatchSetupService(
                 database.dataSource(),
-                net.barnflix.proxic.deck.DeckAuthorization(database.dataSource()),
+                net.barnflix.proxic.deck
+                    .DeckAuthorization(database.dataSource()),
                 net.barnflix.proxic.room.MatchPreflight(
                     database.dataSource(),
-                    net.barnflix.proxic.deck.CardResolver(config),
+                    net.barnflix.proxic.deck
+                        .CardResolver(config),
                 ),
                 lobbyHub,
             ),
@@ -660,7 +695,8 @@ private fun Route.databaseRoutes(
                 DeckAuthorization(database.dataSource()),
                 updateWaiting = { updateWaiting.on },
             ),
-            net.barnflix.proxic.match.MatchStore(database.dataSource()),
+            net.barnflix.proxic.match
+                .MatchStore(database.dataSource()),
             matchRuntime,
             rooms = roomService,
             roomAnnouncer = lobby,
@@ -691,7 +727,8 @@ private fun Route.databaseRoutes(
             net.barnflix.proxic.deck.DeckImporter(
                 config,
                 database.dataSource(),
-                net.barnflix.proxic.deck.CardResolver(config),
+                net.barnflix.proxic.deck
+                    .CardResolver(config),
             )
         deckRoutes(
             config = config,
@@ -726,17 +763,23 @@ private fun lobbyService(
     // account change (the Belt reset and the purge say so too) and a deck
     // the Hall shows changing (the deck routes are told it in databaseRoutes).
     hallCache: net.barnflix.proxic.hall.HallCache =
-        net.barnflix.proxic.hall.HallCache.of(HallGameSource(database.dataSource())),
+        net.barnflix.proxic.hall.HallCache
+            .of(HallGameSource(database.dataSource())),
 ) = net.barnflix.proxic.lobby.LobbyService(
     hub,
     roomService,
-    accounts = net.barnflix.proxic.lobby.AccountNames(database.dataSource())::active,
+    accounts = net.barnflix.proxic.lobby
+        .AccountNames(database.dataSource())::active,
     accountChanges = accountChanges,
-    standings = net.barnflix.proxic.lobby.StandingsSource(database.dataSource(), hallCache)::standings,
+    standings = net.barnflix.proxic.lobby
+        .StandingsSource(database.dataSource(), hallCache)::standings,
     hall = hallCache,
-    gameSeats = net.barnflix.proxic.lobby.GameSeats(database.dataSource())::of,
-    chatted = net.barnflix.proxic.room.RoomIdle(database.dataSource())::chatted,
-    renameNotice = net.barnflix.proxic.auth.Renames(database.dataSource())::takeNotice,
+    gameSeats = net.barnflix.proxic.lobby
+        .GameSeats(database.dataSource())::of,
+    chatted = net.barnflix.proxic.room
+        .RoomIdle(database.dataSource())::chatted,
+    renameNotice = net.barnflix.proxic.auth
+        .Renames(database.dataSource())::takeNotice,
     updateWaiting = updateWaiting,
 )
 
@@ -753,14 +796,16 @@ private fun Route.startCategoryFill(
     // Spec 0015 — close-up copies for pictures imported before they existed;
     // since spec 0121 the WebP copies, made once from the originals.
     net.barnflix.proxic.deck.ZoomCopy.fillInBackground(
-        net.barnflix.proxic.deck.ArtStore(java.io.File(config.dataRoot)),
+        net.barnflix.proxic.deck
+            .ArtStore(java.io.File(config.dataRoot)),
         application.log,
     )
     if (config.forgeWorkerJar?.let { java.io.File(it).isFile } != true) return
     val categoryFill =
         net.barnflix.proxic.deck.DeckCategoryFill(
             database.dataSource(),
-            net.barnflix.proxic.deck.CardResolver(config),
+            net.barnflix.proxic.deck
+                .CardResolver(config),
             application.log,
             filledSome = { hallCache?.invalidate() },
         )
@@ -844,12 +889,16 @@ private fun Route.systemWebSocket(config: ServerConfig) {
                 }
 
                 when (msg.type) {
-                    "PING" -> sendEnvelope("PONG", emptyMap(), msg.messageId)
-                    else ->
+                    "PING" -> {
+                        sendEnvelope("PONG", emptyMap(), msg.messageId)
+                    }
+
+                    else -> {
                         sendEnvelope(
                             "ERROR",
                             mapOf("errorCode" to "UNKNOWN_TYPE", "type" to msg.type),
                         )
+                    }
                 }
             }
         } finally {

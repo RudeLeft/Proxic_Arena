@@ -22,9 +22,13 @@ import javax.sql.DataSource
 
 /** What a purge is of. */
 sealed interface PurgeScope {
-    data class Player(val userId: UUID) : PurgeScope
+    data class Player(
+        val userId: UUID,
+    ) : PurgeScope
 
-    data class Before(val at: Instant) : PurgeScope
+    data class Before(
+        val at: Instant,
+    ) : PurgeScope
 
     data object Everything : PurgeScope
 }
@@ -58,9 +62,15 @@ class AdminPurge(
         dataSource.connection.use { connection ->
             val games = matchesOf(connection, scope)
             when (scope) {
-                is PurgeScope.Player -> PurgeCounts(games.size, against(connection, scope.userId, games))
-                is PurgeScope.Before -> PurgeCounts(games.size)
-                PurgeScope.Everything ->
+                is PurgeScope.Player -> {
+                    PurgeCounts(games.size, against(connection, scope.userId, games))
+                }
+
+                is PurgeScope.Before -> {
+                    PurgeCounts(games.size)
+                }
+
+                PurgeScope.Everything -> {
                     PurgeCounts(
                         games = count(connection, "SELECT count(*) FROM match"),
                         decks = count(connection, "SELECT count(*) FROM imported_deck"),
@@ -70,6 +80,7 @@ class AdminPurge(
                         accountsKept = count(connection, "SELECT count(*) FROM app_user"),
                         refused = refusedNow(connection),
                     )
+                }
             }
         }
 
@@ -115,11 +126,18 @@ class AdminPurge(
     ): List<UUID> {
         val sql =
             when (scope) {
-                is PurgeScope.Player ->
+                is PurgeScope.Player -> {
                     "SELECT DISTINCT m.match_id FROM match m JOIN match_participant p ON p.match_id = m.match_id " +
                         "WHERE p.user_id = ? AND $FINISHED"
-                is PurgeScope.Before -> "SELECT m.match_id FROM match m WHERE m.ended_at < ? AND $FINISHED"
-                PurgeScope.Everything -> "SELECT m.match_id FROM match m WHERE $FINISHED"
+                }
+
+                is PurgeScope.Before -> {
+                    "SELECT m.match_id FROM match m WHERE m.ended_at < ? AND $FINISHED"
+                }
+
+                PurgeScope.Everything -> {
+                    "SELECT m.match_id FROM match m WHERE $FINISHED"
+                }
             }
         return connection.prepareStatement(sql).use { statement ->
             when (scope) {
@@ -127,9 +145,11 @@ class AdminPurge(
                 is PurgeScope.Before -> statement.setTimestamp(1, java.sql.Timestamp.from(scope.at))
                 PurgeScope.Everything -> Unit
             }
-            statement.executeQuery().use { rows ->
-                buildList { while (rows.next()) add(rows.getObject(1, UUID::class.java)) }
-            }.filterNot(isLive)
+            statement
+                .executeQuery()
+                .use { rows ->
+                    buildList { while (rows.next()) add(rows.getObject(1, UUID::class.java)) }
+                }.filterNot(isLive)
         }
     }
 
@@ -140,18 +160,19 @@ class AdminPurge(
         games: List<UUID>,
     ): Map<String, Int> {
         if (games.isEmpty()) return emptyMap()
-        return connection.prepareStatement(
-            """
-            SELECT u.username, count(*) FROM match_participant p JOIN app_user u ON u.user_id = p.user_id
-             WHERE p.match_id = ANY (?) AND p.user_id <> ? GROUP BY u.username ORDER BY count(*) DESC, u.username
-            """.trimIndent(),
-        ).use { statement ->
-            statement.setArray(1, connection.createArrayOf("uuid", games.toTypedArray()))
-            statement.setObject(2, userId)
-            statement.executeQuery().use { rows ->
-                buildMap { while (rows.next()) put(rows.getString(1), rows.getInt(2)) }
+        return connection
+            .prepareStatement(
+                """
+                SELECT u.username, count(*) FROM match_participant p JOIN app_user u ON u.user_id = p.user_id
+                 WHERE p.match_id = ANY (?) AND p.user_id <> ? GROUP BY u.username ORDER BY count(*) DESC, u.username
+                """.trimIndent(),
+            ).use { statement ->
+                statement.setArray(1, connection.createArrayOf("uuid", games.toTypedArray()))
+                statement.setObject(2, userId)
+                statement.executeQuery().use { rows ->
+                    buildMap { while (rows.next()) put(rows.getString(1), rows.getInt(2)) }
+                }
             }
-        }
     }
 
     /** "A game is being played", or null: a fresh start waits for none to be. */
@@ -221,7 +242,9 @@ class AdminPurge(
 }
 
 /** Spec 0048 — Reset the Belt: from now nobody holds it; the next game's winner takes it. */
-class BeltReset(private val dataSource: DataSource) {
+class BeltReset(
+    private val dataSource: DataSource,
+) {
     fun reset(by: UUID): Instant =
         dataSource.connection.use { connection ->
             connection.prepareStatement("INSERT INTO belt_reset (reset_by) VALUES (?) RETURNING reset_at").use { s ->

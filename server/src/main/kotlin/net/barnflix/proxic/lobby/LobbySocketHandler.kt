@@ -96,7 +96,9 @@ class LobbyService(
     private val renameNotice: (UUID) -> String? = { null },
     /** Spec 0056 — "Update waiting": everybody hears it change; a newcomer hears it is on. */
     private val updateWaiting: net.barnflix.proxic.admin.UpdateWaiting? = null,
-) : LobbySocketHandler, RoomAnnouncer, net.barnflix.proxic.match.MatchAnnouncer {
+) : LobbySocketHandler,
+    RoomAnnouncer,
+    net.barnflix.proxic.match.MatchAnnouncer {
     private val live = ConcurrentHashMap<String, LobbyConnection>()
 
     /**
@@ -374,7 +376,9 @@ class LobbyService(
         chat.evictIdle()
     }
 
-    private inner class Session(private val connection: LobbyConnection) : LobbySession {
+    private inner class Session(
+        private val connection: LobbyConnection,
+    ) : LobbySession {
         override fun handles(type: String?): Boolean = type in HANDLED
 
         override suspend fun handle(
@@ -383,16 +387,26 @@ class LobbyService(
         ) {
             when (type) {
                 "INVITE" -> invite(message)
+
                 "INVITE_ACCEPT" -> accept(message)
+
                 "INVITE_DECLINE" -> desk.drop(connection.user, asHost = false, asked = false)
+
                 "INVITE_WITHDRAW" -> desk.drop(connection.user, asHost = true, asked = false)
+
                 // Spec 0016 R3 — Ask to join, and the host's answer.
                 "JOIN_ASK" -> ask(message)
+
                 "JOIN_CANCEL" -> desk.drop(connection.user, asHost = false, asked = true)
+
                 "JOIN_ACCEPT" -> desk.admit(connection.user, ::reply, ::roomChanged)
+
                 "JOIN_DECLINE" -> desk.drop(connection.user, asHost = true, asked = true)
+
                 "CHAT" -> say(message)
+
                 "ACTIVITY" -> activity(message)
+
                 "REACT" -> react(message)
             }
         }
@@ -448,7 +462,9 @@ class LobbyService(
                         connection.user.displayName,
                     ),
                     text,
-                    java.time.Instant.now().toString(),
+                    java.time.Instant
+                        .now()
+                        .toString(),
                 )
             relay(message, line)
         }
@@ -505,7 +521,14 @@ class LobbyService(
             val away = runCatching { message["away"]?.jsonPrimitive?.booleanOrNull }.getOrNull() ?: return
             presenceOf.take(me) {
                 val before = hub.entryFor(me)?.awaySince
-                connection.awaySince = if (away) java.time.Instant.now().minus(IDLE) else null
+                connection.awaySince =
+                    if (away) {
+                        java.time.Instant
+                            .now()
+                            .minus(IDLE)
+                    } else {
+                        null
+                    }
                 val after = hub.entryFor(me)?.awaySince
                 if ((before == null) != (after == null)) hub.broadcast(awayMessage(me, after))
             }

@@ -89,20 +89,28 @@ class UpdateWaitsForGamesTest {
     ): UUID {
         val deckId = UUID.randomUUID()
         source().connection.use { connection ->
-            connection.prepareStatement(
-                """
-                INSERT INTO imported_deck
-                    (deck_id, display_name, source_filename, package_sha256,
-                     total_cards, distinct_cards, import_schema_version, owner_user_id)
-                VALUES (?, ?, 'test.zip', ?, 60, 15, 1, ?)
-                """.trimIndent(),
-            ).use {
-                it.setObject(1, deckId)
-                it.setString(2, name)
-                it.setString(3, deckId.toString().replace("-", "").repeat(2).take(64))
-                it.setObject(4, ownerId)
-                it.executeUpdate()
-            }
+            connection
+                .prepareStatement(
+                    """
+                    INSERT INTO imported_deck
+                        (deck_id, display_name, source_filename, package_sha256,
+                         total_cards, distinct_cards, import_schema_version, owner_user_id)
+                    VALUES (?, ?, 'test.zip', ?, 60, 15, 1, ?)
+                    """.trimIndent(),
+                ).use {
+                    it.setObject(1, deckId)
+                    it.setString(2, name)
+                    it.setString(
+                        3,
+                        deckId
+                            .toString()
+                            .replace("-", "")
+                            .repeat(2)
+                            .take(64),
+                    )
+                    it.setObject(4, ownerId)
+                    it.executeUpdate()
+                }
         }
         return deckId
     }
@@ -128,15 +136,16 @@ class UpdateWaitsForGamesTest {
 
     private fun matchRow(matchId: UUID): Triple<String, String?, String?> =
         source().connection.use { connection ->
-            connection.prepareStatement(
-                "SELECT status, result_summary, failure_code FROM match WHERE match_id = ?",
-            ).use {
-                it.setObject(1, matchId)
-                it.executeQuery().use { rows ->
-                    rows.next()
-                    Triple(rows.getString(1), rows.getString(2), rows.getString(3))
+            connection
+                .prepareStatement(
+                    "SELECT status, result_summary, failure_code FROM match WHERE match_id = ?",
+                ).use {
+                    it.setObject(1, matchId)
+                    it.executeQuery().use { rows ->
+                        rows.next()
+                        Triple(rows.getString(1), rows.getString(2), rows.getString(3))
+                    }
                 }
-            }
         }
 
     /**
@@ -179,16 +188,20 @@ class UpdateWaitsForGamesTest {
     fun `a server stop tells the players and ends the game as the server was updated`() {
         val (room, setupId) = preparedRoom()
         source().connection.use { connection ->
-            connection.prepareStatement(
-                "INSERT INTO deck_entry (deck_id, line_number, quantity, card_name, source_text, " +
-                    "resolution_status) SELECT deck_id, 1, 60, 'Mountain', '60 Mountain', 'RESOLVED' " +
-                    "FROM imported_deck",
-            ).use { it.executeUpdate() }
+            connection
+                .prepareStatement(
+                    "INSERT INTO deck_entry (deck_id, line_number, quantity, card_name, source_text, " +
+                        "resolution_status) SELECT deck_id, 1, 60, 'Mountain', '60 Mountain', 'RESOLVED' " +
+                        "FROM imported_deck",
+                ).use { it.executeUpdate() }
         }
         val launched = assertIs<LaunchResult.Launched>(launcher().launch(setupId, room.hostUserId))
         val matchId = launched.match.matchId
 
-        val scratch = java.nio.file.Files.createTempDirectory("proxic-stop").toFile()
+        val scratch =
+            java.nio.file.Files
+                .createTempDirectory("proxic-stop")
+                .toFile()
         val heard = java.io.File(scratch, "heard.txt")
         val version = net.barnflix.proxic.BuildInfo.PROTOCOL_VERSION
         val jar =

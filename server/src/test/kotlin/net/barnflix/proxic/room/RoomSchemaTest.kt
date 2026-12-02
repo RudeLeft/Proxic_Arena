@@ -44,17 +44,19 @@ class RoomSchemaTest {
             TestPostgres.fresh()
 
         database =
-            Database.connect(
-                ServerConfig(
-                    host = "0.0.0.0",
-                    port = 0,
-                    databaseUrl = container!!.jdbcUrl,
-                    forgeWorkerJar = null,
-                    dataRoot = "build/test-rooms",
-                    databasePasswordValue = container!!.password,
-                    databaseUserValue = container!!.username,
-                ),
-            )!!.also { it.migrate() }
+            Database
+                .connect(
+                    ServerConfig(
+                        host = "0.0.0.0",
+                        port = 0,
+                        databaseUrl = container!!.jdbcUrl,
+                        forgeWorkerJar = null,
+                        dataRoot = "build/test-rooms",
+                        databasePasswordValue = container!!.password,
+                        databaseUserValue = container!!.username,
+                    ),
+                )!!
+                .also { it.migrate() }
 
         val accounts = Accounts(database.dataSource())
         accounts.createUser("RudeLeft", "a perfectly fine passphrase", Role.ADMIN)
@@ -78,19 +80,20 @@ class RoomSchemaTest {
     private fun insertDeck(): UUID {
         val deckId = UUID.randomUUID()
         withConnection { connection ->
-            connection.prepareStatement(
-                """
-                INSERT INTO imported_deck
-                    (deck_id, display_name, source_filename, package_sha256, total_cards,
-                     distinct_cards, import_schema_version, owner_user_id)
-                VALUES (?, 'Deck', 'Deck.zip', ?, 65, 11, 1, ?)
-                """.trimIndent(),
-            ).use {
-                it.setObject(1, deckId)
-                it.setString(2, "%064x".format(java.math.BigInteger(200, java.util.Random())))
-                it.setObject(3, host)
-                it.executeUpdate()
-            }
+            connection
+                .prepareStatement(
+                    """
+                    INSERT INTO imported_deck
+                        (deck_id, display_name, source_filename, package_sha256, total_cards,
+                         distinct_cards, import_schema_version, owner_user_id)
+                    VALUES (?, 'Deck', 'Deck.zip', ?, 65, 11, 1, ?)
+                    """.trimIndent(),
+                ).use {
+                    it.setObject(1, deckId)
+                    it.setString(2, "%064x".format(java.math.BigInteger(200, java.util.Random())))
+                    it.setObject(3, host)
+                    it.executeUpdate()
+                }
         }
         return deckId
     }
@@ -101,18 +104,19 @@ class RoomSchemaTest {
     ): UUID {
         val roomId = UUID.randomUUID()
         withConnection { connection ->
-            connection.prepareStatement(
-                """
-                INSERT INTO room (room_id, host_user_id, preset_id, desired_player_count, status)
-                VALUES (?, ?, 'OPEN_FORMAT_1V1', ?, ?)
-                """.trimIndent(),
-            ).use {
-                it.setObject(1, roomId)
-                it.setObject(2, host)
-                it.setInt(3, players)
-                it.setString(4, status)
-                it.executeUpdate()
-            }
+            connection
+                .prepareStatement(
+                    """
+                    INSERT INTO room (room_id, host_user_id, preset_id, desired_player_count, status)
+                    VALUES (?, ?, 'OPEN_FORMAT_1V1', ?, ?)
+                    """.trimIndent(),
+                ).use {
+                    it.setObject(1, roomId)
+                    it.setObject(2, host)
+                    it.setInt(3, players)
+                    it.setString(4, status)
+                    it.executeUpdate()
+                }
         }
         return roomId
     }
@@ -125,17 +129,18 @@ class RoomSchemaTest {
         ready: Boolean = false,
     ) {
         withConnection { connection ->
-            connection.prepareStatement(
-                "INSERT INTO room_member (room_id, user_id, seat_number, selected_deck_id, ready) " +
-                    "VALUES (?, ?, ?, ?, ?)",
-            ).use {
-                it.setObject(1, roomId)
-                it.setObject(2, userId)
-                it.setInt(3, seatNumber)
-                it.setObject(4, deckId)
-                it.setBoolean(5, ready)
-                it.executeUpdate()
-            }
+            connection
+                .prepareStatement(
+                    "INSERT INTO room_member (room_id, user_id, seat_number, selected_deck_id, ready) " +
+                        "VALUES (?, ?, ?, ?, ?)",
+                ).use {
+                    it.setObject(1, roomId)
+                    it.setObject(2, userId)
+                    it.setInt(3, seatNumber)
+                    it.setObject(4, deckId)
+                    it.setBoolean(5, ready)
+                    it.executeUpdate()
+                }
         }
     }
 
@@ -270,16 +275,17 @@ class RoomSchemaTest {
     ): UUID {
         val setupId = UUID.randomUUID()
         withConnection { connection ->
-            connection.prepareStatement(
-                "INSERT INTO match_setup (setup_id, room_id, source_room_revision, preset_id, status) " +
-                    "VALUES (?, ?, ?, 'OPEN_FORMAT_1V1', ?)",
-            ).use {
-                it.setObject(1, setupId)
-                it.setObject(2, roomId)
-                it.setLong(3, revision)
-                it.setString(4, status)
-                it.executeUpdate()
-            }
+            connection
+                .prepareStatement(
+                    "INSERT INTO match_setup (setup_id, room_id, source_room_revision, preset_id, status) " +
+                        "VALUES (?, ?, ?, 'OPEN_FORMAT_1V1', ?)",
+                ).use {
+                    it.setObject(1, setupId)
+                    it.setObject(2, roomId)
+                    it.setLong(3, revision)
+                    it.setString(4, status)
+                    it.executeUpdate()
+                }
         }
         return setupId
     }
@@ -321,19 +327,20 @@ class RoomSchemaTest {
         val roomId = room()
         val setupId = setup(roomId, "READY")
         withConnection { connection ->
-            connection.prepareStatement(
-                // display_name since V007 (§5.105, §5.106): the
-                // snapshot keeps the name the match was prepared
-                // with rather than joining the live account.
-                "INSERT INTO match_setup_player " +
-                    "(setup_id, user_id, seat_number, deck_id, display_name) " +
-                    "VALUES (?, ?, 1, ?, 'RudeLeft')",
-            ).use {
-                it.setObject(1, setupId)
-                it.setObject(2, host)
-                it.setObject(3, deck)
-                it.executeUpdate()
-            }
+            connection
+                .prepareStatement(
+                    // display_name since V007 (§5.105, §5.106): the
+                    // snapshot keeps the name the match was prepared
+                    // with rather than joining the live account.
+                    "INSERT INTO match_setup_player " +
+                        "(setup_id, user_id, seat_number, deck_id, display_name) " +
+                        "VALUES (?, ?, 1, ?, 'RudeLeft')",
+                ).use {
+                    it.setObject(1, setupId)
+                    it.setObject(2, host)
+                    it.setObject(3, deck)
+                    it.executeUpdate()
+                }
         }
 
         val refused =

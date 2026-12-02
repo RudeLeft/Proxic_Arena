@@ -34,22 +34,25 @@ class MatchDecisions(
         event: WorkerEvent,
     ) {
         when (event) {
-            is WorkerEvent.Decision -> ask(live, event.request)
+            is WorkerEvent.Decision -> {
+                ask(live, event.request)
+            }
 
             // §6.103 — the gate accepted an answer, so the
             // question is closed. Cleared by id, because the NEXT
             // question may already have arrived -- and then nobody
             // is told "nobody is asked" (spec 0002), because somebody is.
-            is WorkerEvent.Answered ->
+            is WorkerEvent.Answered -> {
                 if (live.answered(event.decisionId)) {
                     everyone(live) { user -> announcer.asking(live.match.matchId, user, null) }
                     tell { announcer.spectate(live.match.matchId, askingMessage(null)) }
                 }
+            }
 
             // Spec 0047 — seat 0 is the PUBLIC view, built by the worker
             // with no viewer: stored for spectators who arrive, and sent
             // to spectators only. No participant sits at seat 0.
-            is WorkerEvent.Snapshot ->
+            is WorkerEvent.Snapshot -> {
                 if (event.seat == PUBLIC_SEAT) {
                     publicView(live, event)
                 } else {
@@ -73,13 +76,17 @@ class MatchDecisions(
                             "dur" to dur,
                         )
                     }
-                    val user = live.match.participants.firstOrNull { it.seatNumber == event.seat }?.userId
+                    val user =
+                        live.match.participants
+                            .firstOrNull { it.seatNumber == event.seat }
+                            ?.userId
                     synchronized(live.replay) {
                         live.snapshotTaken(event.seat, state)
                         live.replay.keep(event.seat, message)
                         user?.let { tell { announcer.deliver(live.match.matchId, it, message) } }
                     }
                 }
+            }
 
             // Not this class's business: the match LIFECYCLE
             // belongs to the runtime, which owns the database row,
@@ -87,7 +94,9 @@ class MatchDecisions(
             // swept into an `else` so that adding a new event
             // still breaks the build here and makes somebody
             // decide where it belongs.
-            is WorkerEvent.Ended, WorkerEvent.Stopped -> Unit
+            is WorkerEvent.Ended, WorkerEvent.Stopped -> {
+                Unit
+            }
 
             // P6-AG — shown to the asked player, and only what was
             // shown may then be answered.
@@ -121,7 +130,9 @@ class MatchDecisions(
                 }
             }
 
-            is WorkerEvent.ConcedeRefused -> concedeRefused(live, event)
+            is WorkerEvent.ConcedeRefused -> {
+                concedeRefused(live, event)
+            }
 
             is WorkerEvent.Refused -> {
                 live.release(event.decisionId)

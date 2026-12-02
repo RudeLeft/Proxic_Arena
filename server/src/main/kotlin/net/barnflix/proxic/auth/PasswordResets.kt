@@ -22,21 +22,33 @@ import javax.sql.DataSource
 /** What became of "Send password reset". */
 sealed interface ResetSend {
     /** [to] is the address with most of it hidden: "p•••@gmail.com". */
-    data class Sent(val to: String) : ResetSend
+    data class Sent(
+        val to: String,
+    ) : ResetSend
 
     data object NotFound : ResetSend
 
-    data class Refused(val code: String, val detail: String) : ResetSend
+    data class Refused(
+        val code: String,
+        val detail: String,
+    ) : ResetSend
 }
 
 /** What became of the link. */
 sealed interface ResetResult {
-    data class Done(val user: User, val sessionId: UUID, val token: String) : ResetResult
+    data class Done(
+        val user: User,
+        val sessionId: UUID,
+        val token: String,
+    ) : ResetResult
 
     /** Used, cancelled, expired, disabled or never real: all the same. */
     data object Invalid : ResetResult
 
-    data class Refused(val code: String, val detail: String) : ResetResult
+    data class Refused(
+        val code: String,
+        val detail: String,
+    ) : ResetResult
 }
 
 class PasswordResets(
@@ -53,13 +65,14 @@ class PasswordResets(
         since: Instant,
     ): Int =
         dataSource.connection.use { connection ->
-            connection.prepareStatement(
-                "SELECT count(*) FROM password_reset WHERE user_id = ? AND created_at > ?",
-            ).use {
-                it.setObject(1, userId)
-                it.setTimestamp(2, Timestamp.from(since))
-                it.executeQuery().use { rows -> if (rows.next()) rows.getInt(1) else 0 }
-            }
+            connection
+                .prepareStatement(
+                    "SELECT count(*) FROM password_reset WHERE user_id = ? AND created_at > ?",
+                ).use {
+                    it.setObject(1, userId)
+                    it.setTimestamp(2, Timestamp.from(since))
+                    it.executeQuery().use { rows -> if (rows.next()) rows.getInt(1) else 0 }
+                }
         }
 
     /** A new link for [userId]; any earlier one dies. Returns the code and when it expires. */
@@ -71,26 +84,28 @@ class PasswordResets(
         val now = clock()
         val expiresAt = now.plus(LIFETIME)
         dataSource.connection.use { connection ->
-            connection.prepareStatement(
-                "UPDATE password_reset SET cancelled_at = ? " +
-                    "WHERE user_id = ? AND used_at IS NULL AND cancelled_at IS NULL",
-            ).use {
-                it.setTimestamp(1, Timestamp.from(now))
-                it.setObject(2, userId)
-                it.executeUpdate()
-            }
-            connection.prepareStatement(
-                "INSERT INTO password_reset (reset_id, user_id, token_hash, requested_by, created_at, expires_at) " +
-                    "VALUES (?, ?, ?, ?, ?, ?)",
-            ).use {
-                it.setObject(1, UUID.randomUUID())
-                it.setObject(2, userId)
-                it.setString(3, SessionTokens.hash(token))
-                it.setObject(4, requestedBy)
-                it.setTimestamp(5, Timestamp.from(now))
-                it.setTimestamp(6, Timestamp.from(expiresAt))
-                it.executeUpdate()
-            }
+            connection
+                .prepareStatement(
+                    "UPDATE password_reset SET cancelled_at = ? " +
+                        "WHERE user_id = ? AND used_at IS NULL AND cancelled_at IS NULL",
+                ).use {
+                    it.setTimestamp(1, Timestamp.from(now))
+                    it.setObject(2, userId)
+                    it.executeUpdate()
+                }
+            connection
+                .prepareStatement(
+                    "INSERT INTO password_reset (reset_id, user_id, token_hash, requested_by, created_at, expires_at) " +
+                        "VALUES (?, ?, ?, ?, ?, ?)",
+                ).use {
+                    it.setObject(1, UUID.randomUUID())
+                    it.setObject(2, userId)
+                    it.setString(3, SessionTokens.hash(token))
+                    it.setObject(4, requestedBy)
+                    it.setTimestamp(5, Timestamp.from(now))
+                    it.setTimestamp(6, Timestamp.from(expiresAt))
+                    it.executeUpdate()
+                }
         }
         return token to expiresAt
     }
@@ -135,28 +150,30 @@ class PasswordResets(
 
     private fun live(token: String): UUID? =
         dataSource.connection.use { connection ->
-            connection.prepareStatement(
-                "SELECT user_id FROM password_reset " +
-                    "WHERE token_hash = ? AND used_at IS NULL AND cancelled_at IS NULL AND expires_at > ?",
-            ).use {
-                it.setString(1, SessionTokens.hash(token))
-                it.setTimestamp(2, Timestamp.from(clock()))
-                it.executeQuery().use { rows -> if (rows.next()) rows.getObject(1, UUID::class.java) else null }
-            }
+            connection
+                .prepareStatement(
+                    "SELECT user_id FROM password_reset " +
+                        "WHERE token_hash = ? AND used_at IS NULL AND cancelled_at IS NULL AND expires_at > ?",
+                ).use {
+                    it.setString(1, SessionTokens.hash(token))
+                    it.setTimestamp(2, Timestamp.from(clock()))
+                    it.executeQuery().use { rows -> if (rows.next()) rows.getObject(1, UUID::class.java) else null }
+                }
         }
 
     private fun claim(token: String): UUID? =
         dataSource.connection.use { connection ->
-            connection.prepareStatement(
-                "UPDATE password_reset SET used_at = ? " +
-                    "WHERE token_hash = ? AND used_at IS NULL AND cancelled_at IS NULL AND expires_at > ? " +
-                    "RETURNING user_id",
-            ).use {
-                it.setTimestamp(1, Timestamp.from(clock()))
-                it.setString(2, SessionTokens.hash(token))
-                it.setTimestamp(3, Timestamp.from(clock()))
-                it.executeQuery().use { rows -> if (rows.next()) rows.getObject(1, UUID::class.java) else null }
-            }
+            connection
+                .prepareStatement(
+                    "UPDATE password_reset SET used_at = ? " +
+                        "WHERE token_hash = ? AND used_at IS NULL AND cancelled_at IS NULL AND expires_at > ? " +
+                        "RETURNING user_id",
+                ).use {
+                    it.setTimestamp(1, Timestamp.from(clock()))
+                    it.setString(2, SessionTokens.hash(token))
+                    it.setTimestamp(3, Timestamp.from(clock()))
+                    it.executeQuery().use { rows -> if (rows.next()) rows.getObject(1, UUID::class.java) else null }
+                }
         }
 
     companion object {
@@ -235,10 +252,17 @@ class ResetDesk(
         // A link nobody received is no use to anyone, and must not count against the limit.
         if (delivery != Delivery.Sent) resets.discard(token)
         return when (delivery) {
-            Delivery.Sent -> ResetSend.Sent(PasswordResets.mask(email))
-            Delivery.NotSetUp ->
+            Delivery.Sent -> {
+                ResetSend.Sent(PasswordResets.mask(email))
+            }
+
+            Delivery.NotSetUp -> {
                 ResetSend.Refused("EMAIL_NOT_SET_UP", "No email account is set up. Add one on the Email tab.")
-            is Delivery.Failed -> ResetSend.Refused("EMAIL_FAILED", "The email didn't go: ${delivery.why}")
+            }
+
+            is Delivery.Failed -> {
+                ResetSend.Refused("EMAIL_FAILED", "The email didn't go: ${delivery.why}")
+            }
         }
     }
 

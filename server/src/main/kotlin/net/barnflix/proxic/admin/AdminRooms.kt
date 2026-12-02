@@ -26,7 +26,9 @@ data class AdminRoomView(
 )
 
 @Serializable
-data class AdminRoomsResponse(val rooms: List<AdminRoomView>)
+data class AdminRoomsResponse(
+    val rooms: List<AdminRoomView>,
+)
 
 @Serializable
 data class ServerStateView(
@@ -38,7 +40,10 @@ data class ServerStateView(
 )
 
 /** What a force close came to. */
-data class ClosedRoom(val name: String, val matchEnded: Boolean)
+data class ClosedRoom(
+    val name: String,
+    val matchEnded: Boolean,
+)
 
 class AdminRooms(
     private val rooms: RoomService,
@@ -59,7 +64,8 @@ class AdminRooms(
         var matchEnded = false
         if (room.status == RoomStatus.IN_MATCH) {
             val match =
-                room.members.firstNotNullOfOrNull { matches.activeMatchOf(it.userId) }
+                room.members
+                    .firstNotNullOfOrNull { matches.activeMatchOf(it.userId) }
                     ?.takeIf { it.roomId == roomId }
             if (match != null) {
                 // Stops the worker, records TERMINATED (no winner) and

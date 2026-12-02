@@ -18,10 +18,15 @@ import javax.sql.DataSource
 // nothing, as with rename and delete (§4.65, §4.66).
 
 @Serializable
-data class IconRequest(val icon: String? = null)
+data class IconRequest(
+    val icon: String? = null,
+)
 
 @Serializable
-data class IconResponse(val deckId: String, val icon: String?)
+data class IconResponse(
+    val deckId: String,
+    val icon: String?,
+)
 
 fun Route.iconRoute(
     dataSource: DataSource,
@@ -36,23 +41,29 @@ fun Route.iconRoute(
                 ErrorResponse("INVALID_DECK_ID", "That deck doesn't exist.", null),
             )
         when (authorization.accessFor(callerId(), deckId)) {
-            DeckAccess.NO_ACCESS ->
+            DeckAccess.NO_ACCESS -> {
                 return@put call.respond(
                     HttpStatusCode.NotFound,
                     ErrorResponse("DECK_NOT_FOUND", "No such deck.", null),
                 )
+            }
 
-            DeckAccess.SHARED ->
+            DeckAccess.SHARED -> {
                 return@put call.respond(
                     HttpStatusCode.Forbidden,
                     ErrorResponse("DECK_OWNER_REQUIRED", "Only the owner can change this deck's icon.", null),
                 )
+            }
 
-            DeckAccess.OWNER -> Unit
+            DeckAccess.OWNER -> {
+                Unit
+            }
         }
 
         val icon =
-            runCatching { call.receive<IconRequest>() }.getOrNull()?.icon
+            runCatching { call.receive<IconRequest>() }
+                .getOrNull()
+                ?.icon
                 .also { chosen ->
                     if (chosen != null && chosen !in DeckIcons.NAMES) {
                         return@put call.respond(

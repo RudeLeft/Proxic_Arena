@@ -41,17 +41,19 @@ class RoomPurgeTest {
         )
         container = TestPostgres.fresh()
         database =
-            Database.connect(
-                ServerConfig(
-                    host = "0.0.0.0",
-                    port = 0,
-                    databaseUrl = container!!.jdbcUrl,
-                    forgeWorkerJar = null,
-                    dataRoot = "build/test-room-purge",
-                    databasePasswordValue = container!!.password,
-                    databaseUserValue = container!!.username,
-                ),
-            )!!.also { it.migrate() }
+            Database
+                .connect(
+                    ServerConfig(
+                        host = "0.0.0.0",
+                        port = 0,
+                        databaseUrl = container!!.jdbcUrl,
+                        forgeWorkerJar = null,
+                        dataRoot = "build/test-room-purge",
+                        databasePasswordValue = container!!.password,
+                        databaseUserValue = container!!.username,
+                    ),
+                )!!
+                .also { it.migrate() }
         val accounts = Accounts(source())
         for (name in listOf("RudeLeft", "Pat")) accounts.createUser(name, "a perfectly fine passphrase", Role.PLAYER)
     }
@@ -97,19 +99,27 @@ class RoomPurgeTest {
         val guest = userId("Pat")
         val deckId = UUID.randomUUID()
         source().connection.use { connection ->
-            connection.prepareStatement(
-                """
-                INSERT INTO imported_deck
-                    (deck_id, display_name, source_filename, package_sha256,
-                     total_cards, distinct_cards, import_schema_version, owner_user_id)
-                VALUES (?, 'Mono Red', 'test.zip', ?, 60, 15, 1, ?)
-                """.trimIndent(),
-            ).use {
-                it.setObject(1, deckId)
-                it.setString(2, deckId.toString().replace("-", "").repeat(2).take(64))
-                it.setObject(3, host)
-                it.executeUpdate()
-            }
+            connection
+                .prepareStatement(
+                    """
+                    INSERT INTO imported_deck
+                        (deck_id, display_name, source_filename, package_sha256,
+                         total_cards, distinct_cards, import_schema_version, owner_user_id)
+                    VALUES (?, 'Mono Red', 'test.zip', ?, 60, 15, 1, ?)
+                    """.trimIndent(),
+                ).use {
+                    it.setObject(1, deckId)
+                    it.setString(
+                        2,
+                        deckId
+                            .toString()
+                            .replace("-", "")
+                            .repeat(2)
+                            .take(64),
+                    )
+                    it.setObject(3, host)
+                    it.executeUpdate()
+                }
         }
         DeckSharing(source(), DeckAuthorization(source())).share(deckId, host, "Pat")
         val rooms = RoomService(source(), DeckAuthorization(source()))
@@ -146,13 +156,14 @@ class RoomPurgeTest {
                 it.setObject(1, roomId)
                 it.executeUpdate()
             }
-            connection.prepareStatement(
-                "UPDATE room SET status = 'CLOSED', last_activity_at = now() - ?::interval WHERE room_id = ?",
-            ).use {
-                it.setString(1, "$daysAgo days")
-                it.setObject(2, roomId)
-                it.executeUpdate()
-            }
+            connection
+                .prepareStatement(
+                    "UPDATE room SET status = 'CLOSED', last_activity_at = now() - ?::interval WHERE room_id = ?",
+                ).use {
+                    it.setString(1, "$daysAgo days")
+                    it.setObject(2, roomId)
+                    it.executeUpdate()
+                }
         }
     }
 

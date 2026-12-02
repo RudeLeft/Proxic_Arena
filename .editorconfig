@@ -20,6 +20,11 @@ indent_size = 2
 # Expanding every one would be a large, permanent diff against the
 # ecosystem's idiom in exchange for nothing.
 ktlint_standard_no-wildcard-imports = disabled
+# detekt's MaxLineLength (config/detekt.yml) is 120. ktlint's own default
+# for its code style is 140, and from ktlint 1.x's newer rules on it JOINS
+# lines up to that length, so the two tools disagreed (spec 0130 step 3,
+# ktlint 1.8.0). One limit, the one detekt already had.
+max_line_length = 120
 
 [*.md]
 trim_trailing_whitespace = false

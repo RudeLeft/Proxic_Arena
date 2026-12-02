@@ -86,20 +86,28 @@ class TestDealLaunchTest {
     ): UUID {
         val deckId = UUID.randomUUID()
         source().connection.use { connection ->
-            connection.prepareStatement(
-                """
-                INSERT INTO imported_deck
-                    (deck_id, display_name, source_filename, package_sha256,
-                     total_cards, distinct_cards, import_schema_version, owner_user_id)
-                VALUES (?, ?, 'test.zip', ?, 60, 15, 1, ?)
-                """.trimIndent(),
-            ).use {
-                it.setObject(1, deckId)
-                it.setString(2, name)
-                it.setString(3, deckId.toString().replace("-", "").repeat(2).take(64))
-                it.setObject(4, ownerId)
-                it.executeUpdate()
-            }
+            connection
+                .prepareStatement(
+                    """
+                    INSERT INTO imported_deck
+                        (deck_id, display_name, source_filename, package_sha256,
+                         total_cards, distinct_cards, import_schema_version, owner_user_id)
+                    VALUES (?, ?, 'test.zip', ?, 60, 15, 1, ?)
+                    """.trimIndent(),
+                ).use {
+                    it.setObject(1, deckId)
+                    it.setString(2, name)
+                    it.setString(
+                        3,
+                        deckId
+                            .toString()
+                            .replace("-", "")
+                            .repeat(2)
+                            .take(64),
+                    )
+                    it.setObject(4, ownerId)
+                    it.executeUpdate()
+                }
         }
         return deckId
     }
@@ -132,15 +140,19 @@ class TestDealLaunchTest {
     private fun startGameSent(deals: (UUID, UUID) -> TestDeals?): kotlinx.serialization.json.JsonObject {
         val (room, setupId) = preparedRoom()
         source().connection.use { connection ->
-            connection.prepareStatement(
-                "INSERT INTO deck_entry (deck_id, line_number, quantity, card_name, source_text, " +
-                    "resolution_status) SELECT deck_id, 1, 60, 'Mountain', '60 Mountain', 'RESOLVED' " +
-                    "FROM imported_deck",
-            ).use { it.executeUpdate() }
+            connection
+                .prepareStatement(
+                    "INSERT INTO deck_entry (deck_id, line_number, quantity, card_name, source_text, " +
+                        "resolution_status) SELECT deck_id, 1, 60, 'Mountain', '60 Mountain', 'RESOLVED' " +
+                        "FROM imported_deck",
+                ).use { it.executeUpdate() }
         }
         val store = deals(userId("RudeLeft"), userId("Pat"))
         val launched = assertIs<LaunchResult.Launched>(launcher().launch(setupId, room.hostUserId))
-        val scratch = java.nio.file.Files.createTempDirectory("proxic-deal").toFile()
+        val scratch =
+            java.nio.file.Files
+                .createTempDirectory("proxic-deal")
+                .toFile()
         val heard = java.io.File(scratch, "heard.txt")
         val version = net.barnflix.proxic.BuildInfo.PROTOCOL_VERSION
         val jar =
@@ -165,7 +177,8 @@ class TestDealLaunchTest {
         try {
             assertIs<WorkerStart.Running>(runtime.beginBlocking(launched.match))
             val line = ImpostorWorker.linesHeard(heard).first { it.contains("START_GAME") }
-            return kotlinx.serialization.json.Json.parseToJsonElement(line) as kotlinx.serialization.json.JsonObject
+            return kotlinx.serialization.json.Json
+                .parseToJsonElement(line) as kotlinx.serialization.json.JsonObject
         } finally {
             runtime.stopAll()
             scratch.deleteRecursively()

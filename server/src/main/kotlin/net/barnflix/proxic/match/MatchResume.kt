@@ -67,7 +67,11 @@ internal fun firstBoards(
             resume.after.forEach { message -> connection.offer(Outgoing.Message(message)) }
             resume.after.size
         }
-        Resume.Newest -> 0
+
+        Resume.Newest -> {
+            0
+        }
+
         Resume.Whole -> {
             stored()?.let { state -> connection.offer(Outgoing.Message(snapshotMessage(state))) }
             -1

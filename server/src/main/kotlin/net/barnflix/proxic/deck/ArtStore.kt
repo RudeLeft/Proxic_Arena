@@ -28,9 +28,14 @@ data class StoredArt(
 )
 
 sealed interface ArtResult {
-    data class Ok(val art: StoredArt) : ArtResult
+    data class Ok(
+        val art: StoredArt,
+    ) : ArtResult
 
-    data class Rejected(val code: String, val detail: String) : ArtResult
+    data class Rejected(
+        val code: String,
+        val detail: String,
+    ) : ArtResult
 }
 
 class ArtStore(

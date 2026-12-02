@@ -30,7 +30,12 @@ class Seasons(
         return months.filter { it < current }
     }
 
-    fun endsAt(month: YearMonth): Instant = month.plusMonths(1).atDay(1).atStartOfDay(zone).toInstant()
+    fun endsAt(month: YearMonth): Instant =
+        month
+            .plusMonths(1)
+            .atDay(1)
+            .atStartOfDay(zone)
+            .toInstant()
 
     /** The month's games that ended by [until]. */
     fun gamesIn(

@@ -74,20 +74,21 @@ class DatabaseTest {
             // owns the schema -- V001 itself creates no tables (§1.36).
             it.dataSource().connection.use { conn ->
                 conn.createStatement().use { st ->
-                    st.executeQuery(
-                        "SELECT version, success FROM flyway_schema_history ORDER BY installed_rank",
-                    ).use { rows ->
-                        assertTrue(rows.next(), "no migration was recorded")
-                        assertEquals("001", rows.getString("version"))
-                        assertTrue(rows.getBoolean("success"))
-                        // Later migrations must have succeeded too.
-                        while (rows.next()) {
-                            assertTrue(
-                                rows.getBoolean("success"),
-                                "migration ${rows.getString("version")} failed",
-                            )
+                    st
+                        .executeQuery(
+                            "SELECT version, success FROM flyway_schema_history ORDER BY installed_rank",
+                        ).use { rows ->
+                            assertTrue(rows.next(), "no migration was recorded")
+                            assertEquals("001", rows.getString("version"))
+                            assertTrue(rows.getBoolean("success"))
+                            // Later migrations must have succeeded too.
+                            while (rows.next()) {
+                                assertTrue(
+                                    rows.getBoolean("success"),
+                                    "migration ${rows.getString("version")} failed",
+                                )
+                            }
                         }
-                    }
                 }
             }
 
@@ -113,75 +114,76 @@ class DatabaseTest {
             db.migrate()
             db.dataSource().connection.use { conn ->
                 conn.createStatement().use { st ->
-                    st.executeQuery(
-                        """
-                        SELECT table_name FROM information_schema.tables
-                        WHERE table_schema = 'public' AND table_name <> 'flyway_schema_history'
-                        """.trimIndent(),
-                    ).use { rows ->
-                        val tables = buildList { while (rows.next()) add(rows.getString(1)) }
-                        // Phase 2: imported_deck, deck_entry, art_asset.
-                        // Phase 3: app_user, user_session.
-                        // Phase 4: deck_share. Ownership is a COLUMN
-                        // on imported_deck, not a table -- §4.10.
-                        // Phase 5: room, room_member, match_setup,
-                        // match_setup_player. NOT a chat table:
-                        // messages are ephemeral by owner decision
-                        // D3, and a table would be the first step
-                        // towards the retention policy that decision
-                        // exists to avoid.
-                        // Phase 6: match, match_participant. This
-                        // is the match RECORD, not match history: it
-                        // says what is running and what ran, and
-                        // §6.186 still forbids a history UI, a
-                        // replay system and ratings.
-                        // Phase 7 (§7.67, Amendment 9): sign_in_event
-                        // and admin_action, what the Admin page reads.
-                        // Records of attempts and of administrators'
-                        // actions, not of play.
-                        // Phase 7 (§7.59): deck_face_art, a deck's back-face
-                        // pictures. (Amendment 13's player_stops went with
-                        // spec 0035: one stops rule, nothing to save.)
-                        // Spec 0014: account_invite, invitations; and
-                        // mail_settings, the Email account tab's one row.
-                        // Spec 0021: device_code and device_link, a
-                        // computer linked to download the deck rules.
-                        // Spec 0022: deck_token, a deck's token pictures.
-                        // Spec 0026: password_reset, emailed reset links.
-                        // Spec 0039: bug_report, players' reports and ideas.
-                        // Still forbidden until their own phases:
-                        // friends, ratings, spectators.
-                        assertEquals(
-                            listOf(
-                                "account_invite",
-                                "admin_action",
-                                "app_user",
-                                "art_asset",
-                                "belt_reset",
-                                "bug_report",
-                                "deck_crop_art",
-                                "deck_entry",
-                                "deck_face_art",
-                                "deck_share",
-                                "deck_token",
-                                "device_code",
-                                "device_link",
-                                "imported_deck",
-                                "mail_settings",
-                                "match",
-                                "match_participant",
-                                "match_setup",
-                                "match_setup_player",
-                                "password_reset",
-                                "room",
-                                "room_member",
-                                "sign_in_event",
-                                "user_session",
-                            ),
-                            tables.sorted(),
-                            "unexpected schema: $tables",
-                        )
-                    }
+                    st
+                        .executeQuery(
+                            """
+                            SELECT table_name FROM information_schema.tables
+                            WHERE table_schema = 'public' AND table_name <> 'flyway_schema_history'
+                            """.trimIndent(),
+                        ).use { rows ->
+                            val tables = buildList { while (rows.next()) add(rows.getString(1)) }
+                            // Phase 2: imported_deck, deck_entry, art_asset.
+                            // Phase 3: app_user, user_session.
+                            // Phase 4: deck_share. Ownership is a COLUMN
+                            // on imported_deck, not a table -- §4.10.
+                            // Phase 5: room, room_member, match_setup,
+                            // match_setup_player. NOT a chat table:
+                            // messages are ephemeral by owner decision
+                            // D3, and a table would be the first step
+                            // towards the retention policy that decision
+                            // exists to avoid.
+                            // Phase 6: match, match_participant. This
+                            // is the match RECORD, not match history: it
+                            // says what is running and what ran, and
+                            // §6.186 still forbids a history UI, a
+                            // replay system and ratings.
+                            // Phase 7 (§7.67, Amendment 9): sign_in_event
+                            // and admin_action, what the Admin page reads.
+                            // Records of attempts and of administrators'
+                            // actions, not of play.
+                            // Phase 7 (§7.59): deck_face_art, a deck's back-face
+                            // pictures. (Amendment 13's player_stops went with
+                            // spec 0035: one stops rule, nothing to save.)
+                            // Spec 0014: account_invite, invitations; and
+                            // mail_settings, the Email account tab's one row.
+                            // Spec 0021: device_code and device_link, a
+                            // computer linked to download the deck rules.
+                            // Spec 0022: deck_token, a deck's token pictures.
+                            // Spec 0026: password_reset, emailed reset links.
+                            // Spec 0039: bug_report, players' reports and ideas.
+                            // Still forbidden until their own phases:
+                            // friends, ratings, spectators.
+                            assertEquals(
+                                listOf(
+                                    "account_invite",
+                                    "admin_action",
+                                    "app_user",
+                                    "art_asset",
+                                    "belt_reset",
+                                    "bug_report",
+                                    "deck_crop_art",
+                                    "deck_entry",
+                                    "deck_face_art",
+                                    "deck_share",
+                                    "deck_token",
+                                    "device_code",
+                                    "device_link",
+                                    "imported_deck",
+                                    "mail_settings",
+                                    "match",
+                                    "match_participant",
+                                    "match_setup",
+                                    "match_setup_player",
+                                    "password_reset",
+                                    "room",
+                                    "room_member",
+                                    "sign_in_event",
+                                    "user_session",
+                                ),
+                                tables.sorted(),
+                                "unexpected schema: $tables",
+                            )
+                        }
                 }
             }
         }

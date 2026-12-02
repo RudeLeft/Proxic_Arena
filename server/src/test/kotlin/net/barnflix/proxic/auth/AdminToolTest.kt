@@ -37,7 +37,9 @@ class AdminToolTest {
      * second — the failure looked like a product bug and was a
      * harness bug.
      */
-    private class ScriptedPrompt(private vararg val answers: String) : PasswordPrompt {
+    private class ScriptedPrompt(
+        private vararg val answers: String,
+    ) : PasswordPrompt {
         private var index = 0
 
         override fun read(prompt: String): CharArray? {
@@ -48,7 +50,9 @@ class AdminToolTest {
     }
 
     /** Always answers the same password; for tests that create several users. */
-    private class FixedPrompt(private val password: String) : PasswordPrompt {
+    private class FixedPrompt(
+        private val password: String,
+    ) : PasswordPrompt {
         override fun read(prompt: String): CharArray = password.toCharArray()
     }
 
@@ -64,17 +68,19 @@ class AdminToolTest {
             TestPostgres.fresh()
 
         database =
-            Database.connect(
-                ServerConfig(
-                    host = "0.0.0.0",
-                    port = 0,
-                    databaseUrl = container!!.jdbcUrl,
-                    forgeWorkerJar = null,
-                    dataRoot = "build/test-data",
-                    databasePasswordValue = container!!.password,
-                    databaseUserValue = container!!.username,
-                ),
-            )!!.also { it.migrate() }
+            Database
+                .connect(
+                    ServerConfig(
+                        host = "0.0.0.0",
+                        port = 0,
+                        databaseUrl = container!!.jdbcUrl,
+                        forgeWorkerJar = null,
+                        dataRoot = "build/test-data",
+                        databasePasswordValue = container!!.password,
+                        databaseUserValue = container!!.username,
+                    ),
+                )!!
+                .also { it.migrate() }
 
         sessions = Sessions(database!!.dataSource())
         accounts = Accounts(database!!.dataSource(), sessions)

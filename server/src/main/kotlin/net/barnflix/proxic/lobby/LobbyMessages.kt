@@ -85,7 +85,14 @@ fun presenceChange(
         put("username", entry.username)
         put("displayName", entry.displayName)
         // Spec 0009 — "last seen just now" from the moment they left.
-        if (!online) put("lastSeenAt", java.time.Instant.now().toString())
+        if (!online) {
+            put(
+                "lastSeenAt",
+                java.time.Instant
+                    .now()
+                    .toString(),
+            )
+        }
     }
 
 /** You have been invited. The only way into a room (AMENDMENT 1). */

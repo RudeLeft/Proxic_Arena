@@ -40,7 +40,9 @@ class MatchRuntime(
     private val spectatorsTold: SpectatorsTold = SpectatorsTold.NONE,
     /** TEST ONLY -- spec 0098: null (always, in production) unless PROXIC_TEST_DEALS is on. */
     private val testDeals: TestDeals? = null,
-) : MatchStarter, MatchControl, MatchAssets {
+) : MatchStarter,
+    MatchControl,
+    MatchAssets {
     private val log = LoggerFactory.getLogger(MatchRuntime::class.java)
 
     private val records = MatchRecords(dataSource)
@@ -90,7 +92,9 @@ class MatchRuntime(
     ): Boolean {
         val running = live[matchId] ?: return false
         val seat =
-            running.match.participants.firstOrNull { it.userId == userId }?.seatNumber
+            running.match.participants
+                .firstOrNull { it.userId == userId }
+                ?.seatNumber
                 // Spec 0047 — a spectator, what the public view showed.
                 ?: PUBLIC_SEAT.takeIf { userId in running.spectators }
                 ?: return false
@@ -124,25 +128,29 @@ class MatchRuntime(
                     // §6.151 — the match lifecycle is the
                     // runtime's: the database row, the room and
                     // the process. Decisions are routing's.
-                    is WorkerEvent.Ended ->
+                    is WorkerEvent.Ended -> {
                         endings.finish(
                             running,
                             event.outcome,
                             alreadyGone = live.remove(match.matchId) == null,
                         )
+                    }
 
                     // §6.154 — a pipe that closed is not a result.
                     // A RUNNING match whose process is gone is
                     // FAILED_RUNTIME, and never a win for whoever
                     // happened to still be connected.
-                    WorkerEvent.Stopped ->
+                    WorkerEvent.Stopped -> {
                         endings.finish(
                             running,
                             GameOutcome(GameOutcome.FAILED, null, 0),
                             alreadyGone = live.remove(match.matchId) == null,
                         )
+                    }
 
-                    else -> routing.handle(running, event)
+                    else -> {
+                        routing.handle(running, event)
+                    }
                 }
             }
         // §6.126 — the art each seat brought, read once. A deck

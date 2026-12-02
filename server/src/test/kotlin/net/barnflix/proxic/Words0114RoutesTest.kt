@@ -79,9 +79,12 @@ class Words0114RoutesTest {
         }
 
     private suspend fun ApplicationTestBuilder.session(username: String): String =
-        login(username).headers.getAll(HttpHeaders.SetCookie)!!
+        login(username)
+            .headers
+            .getAll(HttpHeaders.SetCookie)!!
             .first { it.startsWith("$SESSION_COOKIE=") }
-            .substringAfter("=").substringBefore(";")
+            .substringAfter("=")
+            .substringBefore(";")
 
     private suspend fun ApplicationTestBuilder.getAs(
         session: String,

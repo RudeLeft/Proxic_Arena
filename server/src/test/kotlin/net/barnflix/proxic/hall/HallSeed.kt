@@ -21,25 +21,33 @@ object HallSeed {
         count: Int,
     ): List<UUID> =
         dataSource.connection.use { connection ->
-            connection.prepareStatement(
-                """
-                INSERT INTO imported_deck
-                    (deck_id, display_name, source_filename, package_sha256, total_cards, distinct_cards,
-                     import_schema_version, owner_user_id, colors)
-                VALUES (?, ?, 'seed.zip', ?, 60, 20, 1, ?, 'RG')
-                """.trimIndent(),
-            ).use { statement ->
-                val ids = List(count) { UUID.randomUUID() }
-                ids.forEachIndexed { index, id ->
-                    statement.setObject(1, id)
-                    statement.setString(2, "Seed deck ${index + 1}")
-                    statement.setString(3, id.toString().replace("-", "").repeat(2).take(64))
-                    statement.setObject(4, owners[index % owners.size])
-                    statement.addBatch()
+            connection
+                .prepareStatement(
+                    """
+                    INSERT INTO imported_deck
+                        (deck_id, display_name, source_filename, package_sha256, total_cards, distinct_cards,
+                         import_schema_version, owner_user_id, colors)
+                    VALUES (?, ?, 'seed.zip', ?, 60, 20, 1, ?, 'RG')
+                    """.trimIndent(),
+                ).use { statement ->
+                    val ids = List(count) { UUID.randomUUID() }
+                    ids.forEachIndexed { index, id ->
+                        statement.setObject(1, id)
+                        statement.setString(2, "Seed deck ${index + 1}")
+                        statement.setString(
+                            3,
+                            id
+                                .toString()
+                                .replace("-", "")
+                                .repeat(2)
+                                .take(64),
+                        )
+                        statement.setObject(4, owners[index % owners.size])
+                        statement.addBatch()
+                    }
+                    statement.executeBatch()
+                    ids
                 }
-                statement.executeBatch()
-                ids
-            }
         }
 
     /**

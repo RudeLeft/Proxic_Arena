@@ -29,7 +29,8 @@ class ArtStoreTest {
         height: Int,
     ): File {
         val bytes =
-            ByteBuffer.allocate(24)
+            ByteBuffer
+                .allocate(24)
                 .put(byteArrayOf(-119, 80, 78, 71, 13, 10, 26, 10))
                 .putInt(13)
                 .put("IHDR".toByteArray(Charsets.US_ASCII))

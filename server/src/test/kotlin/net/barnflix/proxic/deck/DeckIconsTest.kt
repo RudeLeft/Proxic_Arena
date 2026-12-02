@@ -11,7 +11,8 @@ class DeckIconsTest {
     fun `the server knows exactly the icons the Deck Depot ships`() {
         // The Gradle test runs in server/; the files are the frontend's.
         val shipped =
-            File("../frontend/src/assets/deck-icons").listFiles()!!
+            File("../frontend/src/assets/deck-icons")
+                .listFiles()!!
                 .map { it.name.removeSuffix(".webp") }
                 .toSet()
         assertEquals(100, DeckIcons.NAMES.size)

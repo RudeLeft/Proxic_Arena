@@ -97,14 +97,19 @@ class RoomRoutesTest {
      * /api/decks (C4). A test that carried only the session would
      * prove the routes work for a client that cannot exist.
      */
-    private data class Creds(val session: String, val csrf: String)
+    private data class Creds(
+        val session: String,
+        val csrf: String,
+    )
 
     private suspend fun ApplicationTestBuilder.signIn(username: String): Creds {
         val cookies =
-            client.post("/api/auth/login") {
-                contentType(ContentType.Application.Json)
-                setBody("""{"username":"$username","password":"$password"}""")
-            }.headers.getAll(HttpHeaders.SetCookie)!!
+            client
+                .post("/api/auth/login") {
+                    contentType(ContentType.Application.Json)
+                    setBody("""{"username":"$username","password":"$password"}""")
+                }.headers
+                .getAll(HttpHeaders.SetCookie)!!
 
         fun cookie(name: String) = cookies.first { it.startsWith("$name=") }.substringAfter("=").substringBefore(";")
 
@@ -129,7 +134,10 @@ class RoomRoutesTest {
     private fun String.withoutRequestId(): String = replace(Regex(""","requestId":"[^"]*\""""), "")
 
     private suspend fun HttpResponse.errorCode(): String =
-        json.parseToJsonElement(bodyAsText()).jsonObject["errorCode"]!!.jsonPrimitive.content
+        json
+            .parseToJsonElement(bodyAsText())
+            .jsonObject["errorCode"]!!
+            .jsonPrimitive.content
 
     private suspend fun HttpClient.createRoom(creds: Creds): JsonObject = post("/api/rooms") { signedBy(creds) }.room()
 
@@ -189,8 +197,20 @@ class RoomRoutesTest {
             assertEquals("OPEN", room["status"]!!.jsonPrimitive.content)
             val members = room["members"]!!.jsonArray
             assertEquals(1, members.size)
-            assertEquals(true, members[0].jsonObject["isHost"]!!.jsonPrimitive.content.toBoolean())
-            assertEquals(1, members[0].jsonObject["seatNumber"]!!.jsonPrimitive.content.toInt())
+            assertEquals(
+                true,
+                members[0]
+                    .jsonObject["isHost"]!!
+                    .jsonPrimitive.content
+                    .toBoolean(),
+            )
+            assertEquals(
+                1,
+                members[0]
+                    .jsonObject["seatNumber"]!!
+                    .jsonPrimitive.content
+                    .toInt(),
+            )
         }
 
     /** §5.5 — one room at a time, so a second ask is refused. */
@@ -228,9 +248,10 @@ class RoomRoutesTest {
 
             val created = client.createRoom(token)
             val after =
-                client.get("/api/rooms/current") {
-                    signedBy(token)
-                }.room()
+                client
+                    .get("/api/rooms/current") {
+                        signedBy(token)
+                    }.room()
             assertEquals(created["roomId"], after["roomId"])
         }
 
@@ -312,8 +333,11 @@ class RoomRoutesTest {
 
             // The guest's own view names it.
             val mine =
-                client.get("/api/rooms/$roomId") { signedBy(guest) }.room()["members"]!!
-                    .jsonArray.map { it.jsonObject }
+                client
+                    .get("/api/rooms/$roomId") { signedBy(guest) }
+                    .room()["members"]!!
+                    .jsonArray
+                    .map { it.jsonObject }
                     .first { it["userId"]!!.jsonPrimitive.content == "$guestId" }
             assertEquals("Pat's secret brew", mine["selectedDeckName"]!!.jsonPrimitive.content)
 
@@ -328,7 +352,10 @@ class RoomRoutesTest {
             // ...but they can still see that the seat is decided,
             // which is what §5.46 says setup needs.
             val theirs =
-                hostResponse.room()["members"]!!.jsonArray.map { it.jsonObject }
+                hostResponse
+                    .room()["members"]!!
+                    .jsonArray
+                    .map { it.jsonObject }
                     .first { it["userId"]!!.jsonPrimitive.content == "$guestId" }
             assertEquals(true, theirs["deckSelected"]!!.jsonPrimitive.content.toBoolean())
         }
@@ -437,8 +464,11 @@ class RoomRoutesTest {
             // It landed on Pat, because the server read the session
             // and not the body.
             val seats =
-                client.get("/api/rooms/$roomId") { signedBy(guest) }.room()["members"]!!
-                    .jsonArray.map { it.jsonObject }
+                client
+                    .get("/api/rooms/$roomId") { signedBy(guest) }
+                    .room()["members"]!!
+                    .jsonArray
+                    .map { it.jsonObject }
             val theHost = seats.first { it["userId"]!!.jsonPrimitive.content == hostId }
             val pat = seats.first { it["userId"]!!.jsonPrimitive.content == "$guestId" }
             assertEquals(false, theHost["deckSelected"]!!.jsonPrimitive.content.toBoolean())
@@ -466,9 +496,10 @@ class RoomRoutesTest {
 
             // The refusal must not have moved anything.
             val still =
-                client.get("/api/rooms/$roomId") {
-                    signedBy(host)
-                }.room()
+                client
+                    .get("/api/rooms/$roomId") {
+                        signedBy(host)
+                    }.room()
             assertEquals("OPEN", still["status"]!!.jsonPrimitive.content)
         }
 
@@ -713,8 +744,10 @@ class RoomRoutesTest {
             assertEquals(HttpStatusCode.OK, response.status)
 
             val presets =
-                json.parseToJsonElement(response.bodyAsText())
-                    .jsonObject["presets"]!!.jsonArray
+                json
+                    .parseToJsonElement(response.bodyAsText())
+                    .jsonObject["presets"]!!
+                    .jsonArray
             assertEquals(1, presets.size)
             assertEquals(
                 "OPEN_FORMAT_1V1",
@@ -775,20 +808,28 @@ class RoomRoutesTest {
         val deckId = UUID.randomUUID()
         Database.connect(config())!!.use { database ->
             database.dataSource().connection.use { connection ->
-                connection.prepareStatement(
-                    """
-                    INSERT INTO imported_deck
-                        (deck_id, display_name, source_filename, package_sha256,
-                         total_cards, distinct_cards, import_schema_version, owner_user_id)
-                    VALUES (?, ?, 'test.zip', ?, 60, 15, 1, ?)
-                    """.trimIndent(),
-                ).use {
-                    it.setObject(1, deckId)
-                    it.setString(2, name)
-                    it.setString(3, deckId.toString().replace("-", "").repeat(2).take(64))
-                    it.setObject(4, ownerId)
-                    it.executeUpdate()
-                }
+                connection
+                    .prepareStatement(
+                        """
+                        INSERT INTO imported_deck
+                            (deck_id, display_name, source_filename, package_sha256,
+                             total_cards, distinct_cards, import_schema_version, owner_user_id)
+                        VALUES (?, ?, 'test.zip', ?, 60, 15, 1, ?)
+                        """.trimIndent(),
+                    ).use {
+                        it.setObject(1, deckId)
+                        it.setString(2, name)
+                        it.setString(
+                            3,
+                            deckId
+                                .toString()
+                                .replace("-", "")
+                                .repeat(2)
+                                .take(64),
+                        )
+                        it.setObject(4, ownerId)
+                        it.executeUpdate()
+                    }
             }
         }
         return deckId
@@ -810,7 +851,8 @@ class RoomRoutesTest {
             val rooms =
                 RoomService(
                     database.dataSource(),
-                    net.barnflix.proxic.deck.DeckAuthorization(database.dataSource()),
+                    net.barnflix.proxic.deck
+                        .DeckAuthorization(database.dataSource()),
                 )
             check(rooms.join(UUID.fromString(roomId), userId) is RoomResult.Ok) {
                 "could not seat $username"

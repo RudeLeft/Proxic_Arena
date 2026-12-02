@@ -56,7 +56,9 @@ data class Invitation(
 
 /** What [Invitations.offer] decided. */
 sealed interface OfferResult {
-    data class Sent(val invitation: Invitation) : OfferResult
+    data class Sent(
+        val invitation: Invitation,
+    ) : OfferResult
 
     /** The host already has one out (one at a time). */
     data object HostHasOne : OfferResult

@@ -29,7 +29,10 @@ const val CSRF_COOKIE = "proxicarena_csrf"
 const val CSRF_HEADER = "X-CSRF-Token"
 
 @Serializable
-data class LoginRequest(val username: String = "", val password: String = "")
+data class LoginRequest(
+    val username: String = "",
+    val password: String = "",
+)
 
 @Serializable
 data class UserView(
@@ -46,17 +49,26 @@ data class UserView(
 )
 
 @Serializable
-data class MeResponse(val authenticated: Boolean, val user: UserView? = null)
+data class MeResponse(
+    val authenticated: Boolean,
+    val user: UserView? = null,
+)
 
 @Serializable
-data class LogoutAllResponse(val revokedSessions: Int)
+data class LogoutAllResponse(
+    val revokedSessions: Int,
+)
 
 @Serializable
-data class DisplayNameRequest(val displayName: String = "")
+data class DisplayNameRequest(
+    val displayName: String = "",
+)
 
 /** Spec 0006 — "avatar-01".."avatar-132", or null for the default picture. */
 @Serializable
-data class AvatarRequest(val avatar: String? = null)
+data class AvatarRequest(
+    val avatar: String? = null,
+)
 
 /** Spec 0021's linked computers and spec 0026's password resets: an account's reach beyond the browser. */
 class AccountLinks(

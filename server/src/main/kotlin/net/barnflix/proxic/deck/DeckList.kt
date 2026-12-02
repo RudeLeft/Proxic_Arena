@@ -62,10 +62,15 @@ data class ParsedDeck(
 }
 
 sealed interface DeckParseResult {
-    data class Ok(val deck: ParsedDeck) : DeckParseResult
+    data class Ok(
+        val deck: ParsedDeck,
+    ) : DeckParseResult
 
     /** [line] is 1-based, or 0 when the problem is the file itself. */
-    data class Invalid(val reason: String, val line: Int) : DeckParseResult
+    data class Invalid(
+        val reason: String,
+        val line: Int,
+    ) : DeckParseResult
 }
 
 object DeckListParser {
@@ -112,19 +117,26 @@ object DeckListParser {
             val lineNumber = index + 1
             val line = raw.trim()
             when {
-                line.isEmpty() -> Unit
+                line.isEmpty() -> {
+                    Unit
+                }
 
                 // Checked before the name, so a deck with no name line
                 // never takes "Tokens" as its name.
-                line.equals(TOKENS_MARKER, ignoreCase = true) -> inTokens = true
+                line.equals(TOKENS_MARKER, ignoreCase = true) -> {
+                    inTokens = true
+                }
 
                 line.startsWith("//") -> {
                     // First comment is the deck name; the trailing
                     // "(format)" is stripped and discarded.
                     if (declaredName == null) {
                         declaredName =
-                            line.removePrefix("//").trim()
-                                .substringBeforeLast(" (").trim()
+                            line
+                                .removePrefix("//")
+                                .trim()
+                                .substringBeforeLast(" (")
+                                .trim()
                                 .ifEmpty { null }
                     }
                 }

@@ -124,15 +124,16 @@ class DeckBuilderApiTest {
     private val packageBytes by lazy { zip(exportEntries) }
 
     private fun zip(entries: Map<String, ByteArray>): ByteArray =
-        ByteArrayOutputStream().also { bytes ->
-            ZipOutputStream(bytes).use { out ->
-                for ((name, content) in entries) {
-                    out.putNextEntry(ZipEntry(name))
-                    out.write(content)
-                    out.closeEntry()
+        ByteArrayOutputStream()
+            .also { bytes ->
+                ZipOutputStream(bytes).use { out ->
+                    for ((name, content) in entries) {
+                        out.putNextEntry(ZipEntry(name))
+                        out.write(content)
+                        out.closeEntry()
+                    }
                 }
-            }
-        }.toByteArray()
+            }.toByteArray()
 
     private fun sha256(bytes: ByteArray): String {
         val digest = MessageDigest.getInstance("SHA-256").digest(bytes)
@@ -146,16 +147,25 @@ class DeckBuilderApiTest {
 
     // --- linking, as the Account page and the Deck Builder do it ---
 
-    private class Signed(val token: String, val csrf: String) {
+    private class Signed(
+        val token: String,
+        val csrf: String,
+    ) {
         val cookies get() = "$SESSION_COOKIE=$token; $CSRF_COOKIE=$csrf"
     }
 
     private fun HttpResponse.cookie(name: String): String =
-        headers.getAll(HttpHeaders.SetCookie)!!.first { it.startsWith("$name=") }
-            .substringAfter("=").substringBefore(";")
+        headers
+            .getAll(HttpHeaders.SetCookie)!!
+            .first { it.startsWith("$name=") }
+            .substringAfter("=")
+            .substringBefore(";")
 
     private suspend fun HttpResponse.field(name: String): String =
-        Json.parseToJsonElement(bodyAsText()).jsonObject[name]!!.jsonPrimitive.content
+        Json
+            .parseToJsonElement(bodyAsText())
+            .jsonObject[name]!!
+            .jsonPrimitive.content
 
     private suspend fun ApplicationTestBuilder.signIn(username: String): Signed {
         val response =
@@ -168,14 +178,16 @@ class DeckBuilderApiTest {
 
     private suspend fun ApplicationTestBuilder.linkedToken(who: Signed): String {
         val code =
-            client.post("/api/auth/device-codes") {
-                header(HttpHeaders.Cookie, who.cookies)
-                header(CSRF_HEADER, who.csrf)
-            }.field("code")
-        return client.post("/api/auth/device-link") {
-            contentType(ContentType.Application.Json)
-            setBody("""{"code":"$code","deviceName":"Desktop"}""")
-        }.field("token")
+            client
+                .post("/api/auth/device-codes") {
+                    header(HttpHeaders.Cookie, who.cookies)
+                    header(CSRF_HEADER, who.csrf)
+                }.field("code")
+        return client
+            .post("/api/auth/device-link") {
+                contentType(ContentType.Application.Json)
+                setBody("""{"code":"$code","deviceName":"Desktop"}""")
+            }.field("token")
     }
 
     private suspend fun ApplicationTestBuilder.send(
@@ -454,7 +466,8 @@ class DeckBuilderApiTest {
             val statuses =
                 Database.connect(config())!!.use { database ->
                     database.dataSource().connection.use { connection ->
-                        connection.createStatement()
+                        connection
+                            .createStatement()
                             .executeQuery("SELECT collector_number, resolution_status FROM deck_entry")
                             .use { buildMap { while (it.next()) put(it.getString(1), it.getString(2)) } }
                     }
@@ -495,7 +508,8 @@ class DeckBuilderApiTest {
                     // Each line keeps the printing it asked for, so in a game
                     // each Mountain is built from its own printing.
                     val played =
-                        connection.createStatement()
+                        connection
+                            .createStatement()
                             .executeQuery("SELECT collector_number, resolved_number FROM deck_entry")
                             .use { buildMap { while (it.next()) put(it.getString(1), it.getString(2)) } }
                     assertEquals(

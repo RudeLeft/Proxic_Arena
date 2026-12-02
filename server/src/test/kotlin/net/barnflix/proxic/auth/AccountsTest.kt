@@ -42,17 +42,19 @@ class AccountsTest {
             TestPostgres.fresh()
 
         database =
-            Database.connect(
-                ServerConfig(
-                    host = "0.0.0.0",
-                    port = 0,
-                    databaseUrl = container!!.jdbcUrl,
-                    forgeWorkerJar = null,
-                    dataRoot = "build/test-data",
-                    databasePasswordValue = container!!.password,
-                    databaseUserValue = container!!.username,
-                ),
-            )!!.also { it.migrate() }
+            Database
+                .connect(
+                    ServerConfig(
+                        host = "0.0.0.0",
+                        port = 0,
+                        databaseUrl = container!!.jdbcUrl,
+                        forgeWorkerJar = null,
+                        dataRoot = "build/test-data",
+                        databasePasswordValue = container!!.password,
+                        databaseUserValue = container!!.username,
+                    ),
+                )!!
+                .also { it.migrate() }
         sessions = Sessions(database!!.dataSource())
         accounts = Accounts(database!!.dataSource(), sessions)
     }
@@ -149,7 +151,9 @@ class AccountsTest {
         val token = (accounts.login("RudeLeft", password) as LoginResult.Success).token
 
         database!!.dataSource().connection.use { connection ->
-            connection.createStatement().executeQuery("SELECT token_sha256 FROM user_session")
+            connection
+                .createStatement()
+                .executeQuery("SELECT token_sha256 FROM user_session")
                 .use { rows ->
                     assertTrue(rows.next())
                     val stored = rows.getString(1)
@@ -237,13 +241,14 @@ class AccountsTest {
         // that expired before it was created is not a state worth
         // simulating.
         database!!.dataSource().connection.use { connection ->
-            connection.prepareStatement(
-                "UPDATE user_session SET created_at = ?, expires_at = ?, last_active_at = now()",
-            ).use {
-                it.setTimestamp(1, Timestamp.from(Instant.now().minus(31, ChronoUnit.DAYS)))
-                it.setTimestamp(2, Timestamp.from(Instant.now().minusSeconds(60)))
-                it.executeUpdate()
-            }
+            connection
+                .prepareStatement(
+                    "UPDATE user_session SET created_at = ?, expires_at = ?, last_active_at = now()",
+                ).use {
+                    it.setTimestamp(1, Timestamp.from(Instant.now().minus(31, ChronoUnit.DAYS)))
+                    it.setTimestamp(2, Timestamp.from(Instant.now().minusSeconds(60)))
+                    it.executeUpdate()
+                }
         }
         // Active as of a moment ago, and still refused: the absolute
         // ceiling is independent of activity.
@@ -263,8 +268,10 @@ class AccountsTest {
         assertNotNull(sessions.authenticate(token))
 
         database!!.dataSource().connection.use { connection ->
-            connection.createStatement()
-                .executeQuery("SELECT last_active_at FROM user_session").use { rows ->
+            connection
+                .createStatement()
+                .executeQuery("SELECT last_active_at FROM user_session")
+                .use { rows ->
                     rows.next()
                     val refreshed = rows.getTimestamp(1).toInstant()
                     assertTrue(refreshed.isAfter(stale.plus(1, ChronoUnit.DAYS)), "clock not refreshed")

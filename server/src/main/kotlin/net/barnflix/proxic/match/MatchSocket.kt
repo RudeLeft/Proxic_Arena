@@ -76,7 +76,8 @@ fun Route.matchSocket(
         if (match != null && seat == null && mayWatch(match, runtime)) {
             // P11-D6 -- a spectator coming back resumes too, only while the switch is on (decision 2).
             val back =
-                ResumePoint.parse(call.request.queryParameters["resume"])
+                ResumePoint
+                    .parse(call.request.queryParameters["resume"])
                     .takeIf { hub.deltas.spectatorCatchup }
             spectate(matchId!!, principal.user, runtime, hub, asks.spectators, back)
             return@webSocket
@@ -279,7 +280,14 @@ private suspend fun tellPlayers(
     runtime: MatchRuntime,
     hub: MatchHub,
 ) {
-    val players = runtime.liveMatch(matchId)?.match?.participants?.map { it.userId }?.distinct().orEmpty()
+    val players =
+        runtime
+            .liveMatch(matchId)
+            ?.match
+            ?.participants
+            ?.map { it.userId }
+            ?.distinct()
+            .orEmpty()
     val message = watchingNow(matchId, hub)
     players.forEach { player -> hub.sendTo(matchId, player, message) }
 }
@@ -332,11 +340,12 @@ internal fun handle(
 
         // PHASE_07 §7.55 — nothing is read from it at all: who
         // concedes is the session's, and for their own seat only.
-        "CONCEDE" ->
+        "CONCEDE" -> {
             when (val refusal = runtime.concede(matchId, userId)) {
                 null -> concedeAcceptedMessage()
                 else -> concedeRefusedMessage(refusal)
             }
+        }
 
         // Spec 0088 (Q3 C) — the player closed their report window, which
         // showed reports up to `upTo` (a stamp the worker gave). Only that
@@ -359,7 +368,9 @@ internal fun handle(
 
         // A newer client saying something this server has not
         // heard of is ignored rather than disconnected.
-        else -> null
+        else -> {
+            null
+        }
     }
 }
 

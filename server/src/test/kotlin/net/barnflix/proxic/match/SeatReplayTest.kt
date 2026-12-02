@@ -79,7 +79,12 @@ class SeatReplayTest {
         val from6 = assertIs<Resume.Catchup>(replay.resume(1, ResumePoint(1, 6)))
         // After board 6: its step, then boards 7..45 and their steps.
         assertEquals(1 + 39 * 2, from6.after.size)
-        assertEquals("MATCH_STEP", from6.after.first()["type"]!!.jsonPrimitive.content)
+        assertEquals(
+            "MATCH_STEP",
+            from6.after
+                .first()["type"]!!
+                .jsonPrimitive.content,
+        )
         assertEquals(0, replay.size(2))
     }
 
@@ -141,8 +146,7 @@ class SeatReplayTest {
         kept(live.replay, 1, 10, 11)
         kept(live.replay, 2, 10, 11, 12)
         kept(live.replay, PUBLIC_SEAT, 10, 11, 12)
-        val seatOf = {
-                r: Resume ->
+        val seatOf = { r: Resume ->
             assertIs<Resume.Catchup>(r).after.map { seatIn(it) }.toSet()
         }
         assertEquals(setOf("1"), seatOf(playerResume(live, 1, ResumePoint(1, 10))))

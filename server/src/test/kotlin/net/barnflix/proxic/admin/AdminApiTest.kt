@@ -101,7 +101,10 @@ class AdminApiTest {
             db.dataSource().connection.use { c -> c.createStatement().executeQuery(query).use(read) }
         }
 
-    private class Session(val token: String, val csrf: String)
+    private class Session(
+        val token: String,
+        val csrf: String,
+    )
 
     private suspend fun ApplicationTestBuilder.signIn(
         username: String,
@@ -118,9 +121,11 @@ class AdminApiTest {
         val response = signIn(username)
 
         fun cookie(name: String) =
-            response.headers.getAll(HttpHeaders.SetCookie)!!
+            response.headers
+                .getAll(HttpHeaders.SetCookie)!!
                 .first { it.startsWith("$name=") }
-                .substringAfter("=").substringBefore(";")
+                .substringAfter("=")
+                .substringBefore(";")
         return Session(cookie(SESSION_COOKIE), cookie(CSRF_COOKIE))
     }
 
@@ -353,7 +358,9 @@ class AdminApiTest {
             application { module(config()) }
             val token =
                 database().use { db ->
-                    val devices = net.barnflix.proxic.auth.DeviceLinks(db.dataSource())
+                    val devices =
+                        net.barnflix.proxic.auth
+                            .DeviceLinks(db.dataSource())
                     val code = devices.makeCode(userId("Pat")).code
                     val token = devices.link(code, "PAT-PC")!!.token
                     assertNotNull(devices.authenticate(token, "203.0.113.7"))
@@ -374,7 +381,9 @@ class AdminApiTest {
             assertEquals(HttpStatusCode.NotFound, call(admin, "POST", "/api/admin/computers/$deviceId/remove").status)
             assertFalse(call(admin, "GET", "/api/admin/computers").bodyAsText().contains("PAT-PC"))
             database().use { db ->
-                val devices = net.barnflix.proxic.auth.DeviceLinks(db.dataSource())
+                val devices =
+                    net.barnflix.proxic.auth
+                        .DeviceLinks(db.dataSource())
                 assertNull(devices.authenticate(token), "the link is dead")
             }
             val recorded =
@@ -431,7 +440,8 @@ class AdminApiTest {
             val admin = session("RudeLeft")
             val body = call(admin, "GET", "/api/admin/accounts").bodyAsText()
             val accounts =
-                kotlinx.serialization.json.Json.parseToJsonElement(body)
+                kotlinx.serialization.json.Json
+                    .parseToJsonElement(body)
                     .let { it as kotlinx.serialization.json.JsonObject }["accounts"]
                     .let { it as kotlinx.serialization.json.JsonArray }
                     .associate {
@@ -444,7 +454,11 @@ class AdminApiTest {
 
             val ids = listOf(userId("Pat"), userId("Gone"), userId("RudeLeft"), UUID.randomUUID())
             val looked =
-                database().use { net.barnflix.proxic.lobby.AccountNames(it.dataSource()).avatarsOf(ids) }
+                database().use {
+                    net.barnflix.proxic.lobby
+                        .AccountNames(it.dataSource())
+                        .avatarsOf(ids)
+                }
             assertEquals(mapOf(userId("Pat") to "avatar-07", userId("RudeLeft") to "avatar-01"), looked)
 
             // And "who am I" names your own.
@@ -516,7 +530,12 @@ class AdminApiTest {
             val roomId =
                 database().use { db ->
                     val source = db.dataSource()
-                    val rooms = RoomService(source, net.barnflix.proxic.deck.DeckAuthorization(source))
+                    val rooms =
+                        RoomService(
+                            source,
+                            net.barnflix.proxic.deck
+                                .DeckAuthorization(source),
+                        )
                     val created = rooms.create(userId("Pat"), "Pat's table")
                     assertTrue(created is net.barnflix.proxic.room.RoomResult.Ok)
                     created.room.roomId
@@ -575,7 +594,11 @@ class AdminApiTest {
             assertEquals(HttpStatusCode.OK, got.status)
             assertTrue(got.headers[HttpHeaders.ContentDisposition].orEmpty().contains("attachment"))
             val bytes = got.readBytes()
-            val text = java.util.zip.GZIPInputStream(bytes.inputStream()).bufferedReader().readText()
+            val text =
+                java.util.zip
+                    .GZIPInputStream(bytes.inputStream())
+                    .bufferedReader()
+                    .readText()
             assertTrue(text.contains("\"from\":\"worker\""), text)
             assertTrue(text.contains("DECISION_REQUEST"), text)
 
@@ -723,7 +746,9 @@ class AdminApiTest {
                 body[0] = 0xFF.toByte()
                 body[1] = 0xD8.toByte()
                 body[2] = 0xFF.toByte()
-                return java.util.Base64.getEncoder().encodeToString(body)
+                return java.util.Base64
+                    .getEncoder()
+                    .encodeToString(body)
             }
 
             fun report(picture: String) =

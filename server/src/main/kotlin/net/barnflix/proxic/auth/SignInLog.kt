@@ -28,7 +28,9 @@ data class SignInView(
     val address: String? = null,
 )
 
-class SignInLog(private val dataSource: DataSource) {
+class SignInLog(
+    private val dataSource: DataSource,
+) {
     private val log = LoggerFactory.getLogger(SignInLog::class.java)
 
     /**
@@ -43,19 +45,20 @@ class SignInLog(private val dataSource: DataSource) {
     ) {
         runCatching {
             dataSource.connection.use { connection ->
-                connection.prepareStatement(
-                    """
-                    INSERT INTO sign_in_event (kind, username, user_id, address)
-                    VALUES (?, ?, (SELECT user_id FROM app_user WHERE username_normalized = ?), ?)
-                    """.trimIndent(),
-                ).use {
-                    val normalized = Usernames.normalize(username)
-                    it.setString(1, kind.name)
-                    it.setString(2, normalized)
-                    it.setString(3, normalized)
-                    it.setString(4, address?.take(MAX_ADDRESS))
-                    it.executeUpdate()
-                }
+                connection
+                    .prepareStatement(
+                        """
+                        INSERT INTO sign_in_event (kind, username, user_id, address)
+                        VALUES (?, ?, (SELECT user_id FROM app_user WHERE username_normalized = ?), ?)
+                        """.trimIndent(),
+                    ).use {
+                        val normalized = Usernames.normalize(username)
+                        it.setString(1, kind.name)
+                        it.setString(2, normalized)
+                        it.setString(3, normalized)
+                        it.setString(4, address?.take(MAX_ADDRESS))
+                        it.executeUpdate()
+                    }
             }
         }.onFailure { log.warn("a sign-in record was not written: {}", it.toString()) }
     }
@@ -66,33 +69,34 @@ class SignInLog(private val dataSource: DataSource) {
         limit: Int = 200,
     ): List<SignInView> =
         dataSource.connection.use { connection ->
-            connection.prepareStatement(
-                """
-                SELECT at, kind, username, user_id IS NOT NULL, address
-                  FROM sign_in_event
-                 WHERE at > now() - ?::interval
-                 ORDER BY at DESC, event_id DESC
-                 LIMIT ?
-                """.trimIndent(),
-            ).use { statement ->
-                statement.setString(1, "${window.seconds} seconds")
-                statement.setInt(2, limit)
-                statement.executeQuery().use { rows ->
-                    buildList {
-                        while (rows.next()) {
-                            add(
-                                SignInView(
-                                    at = rows.getTimestamp(1).toInstant().toString(),
-                                    kind = rows.getString(2),
-                                    username = rows.getString(3),
-                                    known = rows.getBoolean(4),
-                                    address = rows.getString(5),
-                                ),
-                            )
+            connection
+                .prepareStatement(
+                    """
+                    SELECT at, kind, username, user_id IS NOT NULL, address
+                      FROM sign_in_event
+                     WHERE at > now() - ?::interval
+                     ORDER BY at DESC, event_id DESC
+                     LIMIT ?
+                    """.trimIndent(),
+                ).use { statement ->
+                    statement.setString(1, "${window.seconds} seconds")
+                    statement.setInt(2, limit)
+                    statement.executeQuery().use { rows ->
+                        buildList {
+                            while (rows.next()) {
+                                add(
+                                    SignInView(
+                                        at = rows.getTimestamp(1).toInstant().toString(),
+                                        kind = rows.getString(2),
+                                        username = rows.getString(3),
+                                        known = rows.getBoolean(4),
+                                        address = rows.getString(5),
+                                    ),
+                                )
+                            }
                         }
                     }
                 }
-            }
         }
 
     /** Forget attempts older than [retention]; a diagnostics window, not an archive. */

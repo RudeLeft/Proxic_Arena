@@ -73,9 +73,8 @@ suspend fun ApplicationCall.principal(sessions: Sessions): Principal? {
  * gave up on the silence, 4001, and came back). Every session check goes
  * through here; `SessionsOffLoopTest` holds the line.
  */
-internal suspend fun Sessions.authenticateOffLoop(token: String): Principal? {
-    return withContext(Dispatchers.IO) { authenticate(token) }
-}
+internal suspend fun Sessions.authenticateOffLoop(token: String): Principal? =
+    withContext(Dispatchers.IO) { authenticate(token) }
 
 /**
  * Require a session, or answer 401 and return null.

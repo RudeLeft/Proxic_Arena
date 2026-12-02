@@ -54,16 +54,24 @@ class DeckOwnershipMigrationTest {
         dataSource: DataSource,
         version: String,
     ) {
-        Flyway.configure()
+        Flyway
+            .configure()
             .dataSource(dataSource)
             .locations("classpath:db/migration")
-            .target(org.flywaydb.core.api.MigrationVersion.fromVersion(version))
-            .load()
+            .target(
+                org.flywaydb.core.api.MigrationVersion
+                    .fromVersion(version),
+            ).load()
             .migrate()
     }
 
     private fun migrateAll(dataSource: DataSource) {
-        Flyway.configure().dataSource(dataSource).locations("classpath:db/migration").load().migrate()
+        Flyway
+            .configure()
+            .dataSource(dataSource)
+            .locations("classpath:db/migration")
+            .load()
+            .migrate()
     }
 
     /** `(Connection) -> Unit`: a @Test returning a value is SKIPPED by JUnit. */
@@ -81,20 +89,21 @@ class DeckOwnershipMigrationTest {
     ): UUID {
         val deckId = UUID.randomUUID()
         withConnection(dataSource) { connection ->
-            connection.prepareStatement(
-                """
-                INSERT INTO imported_deck
-                    (deck_id, display_name, source_filename, package_sha256, total_cards,
-                     distinct_cards, import_schema_version)
-                VALUES (?, ?, ?, ?, 65, 11, 1)
-                """.trimIndent(),
-            ).use {
-                it.setObject(1, deckId)
-                it.setString(2, name)
-                it.setString(3, "$name.zip")
-                it.setString(4, "%064x".format(java.math.BigInteger(130, java.util.Random())))
-                it.executeUpdate()
-            }
+            connection
+                .prepareStatement(
+                    """
+                    INSERT INTO imported_deck
+                        (deck_id, display_name, source_filename, package_sha256, total_cards,
+                         distinct_cards, import_schema_version)
+                    VALUES (?, ?, ?, ?, 65, 11, 1)
+                    """.trimIndent(),
+                ).use {
+                    it.setObject(1, deckId)
+                    it.setString(2, name)
+                    it.setString(3, "$name.zip")
+                    it.setString(4, "%064x".format(java.math.BigInteger(130, java.util.Random())))
+                    it.executeUpdate()
+                }
         }
         return deckId
     }
@@ -103,15 +112,16 @@ class DeckOwnershipMigrationTest {
         var present = false
         withConnection(dataSource) { connection ->
             connection.createStatement().use { statement ->
-                statement.executeQuery(
-                    """
-                    SELECT count(*) FROM information_schema.columns
-                    WHERE table_name = 'imported_deck' AND column_name = 'owner_user_id'
-                    """.trimIndent(),
-                ).use { rows ->
-                    rows.next()
-                    present = rows.getInt(1) > 0
-                }
+                statement
+                    .executeQuery(
+                        """
+                        SELECT count(*) FROM information_schema.columns
+                        WHERE table_name = 'imported_deck' AND column_name = 'owner_user_id'
+                        """.trimIndent(),
+                    ).use { rows ->
+                        rows.next()
+                        present = rows.getInt(1) > 0
+                    }
             }
         }
         return present
@@ -123,14 +133,15 @@ class DeckOwnershipMigrationTest {
     ): UUID? {
         var owner: UUID? = null
         withConnection(dataSource) { connection ->
-            connection.prepareStatement(
-                "SELECT owner_user_id FROM imported_deck WHERE deck_id = ?",
-            ).use { statement ->
-                statement.setObject(1, deckId)
-                statement.executeQuery().use { rows ->
-                    if (rows.next()) owner = rows.getObject(1, UUID::class.java)
+            connection
+                .prepareStatement(
+                    "SELECT owner_user_id FROM imported_deck WHERE deck_id = ?",
+                ).use { statement ->
+                    statement.setObject(1, deckId)
+                    statement.executeQuery().use { rows ->
+                        if (rows.next()) owner = rows.getObject(1, UUID::class.java)
+                    }
                 }
-            }
         }
         return owner
     }
@@ -195,16 +206,17 @@ class DeckOwnershipMigrationTest {
 
         withConnection(dataSource) { connection ->
             connection.createStatement().use { statement ->
-                statement.executeQuery(
-                    """
-                    SELECT is_nullable FROM information_schema.columns
-                    WHERE table_name = 'imported_deck' AND column_name = 'owner_user_id'
-                    """.trimIndent(),
-                ).use { rows ->
-                    rows.next()
-                    // §4.16 — no permanent ownerless decks.
-                    assertEquals("NO", rows.getString(1))
-                }
+                statement
+                    .executeQuery(
+                        """
+                        SELECT is_nullable FROM information_schema.columns
+                        WHERE table_name = 'imported_deck' AND column_name = 'owner_user_id'
+                        """.trimIndent(),
+                    ).use { rows ->
+                        rows.next()
+                        // §4.16 — no permanent ownerless decks.
+                        assertEquals("NO", rows.getString(1))
+                    }
             }
         }
     }
@@ -229,16 +241,17 @@ class DeckOwnershipMigrationTest {
 
         fun share() =
             withConnection(dataSource) { connection ->
-                connection.prepareStatement(
-                    "INSERT INTO deck_share (share_id, deck_id, shared_with_user_id, created_by_user_id) " +
-                        "VALUES (?, ?, ?, ?)",
-                ).use {
-                    it.setObject(1, UUID.randomUUID())
-                    it.setObject(2, deck)
-                    it.setObject(3, pat)
-                    it.setObject(4, owner)
-                    it.executeUpdate()
-                }
+                connection
+                    .prepareStatement(
+                        "INSERT INTO deck_share (share_id, deck_id, shared_with_user_id, created_by_user_id) " +
+                            "VALUES (?, ?, ?, ?)",
+                    ).use {
+                        it.setObject(1, UUID.randomUUID())
+                        it.setObject(2, deck)
+                        it.setObject(3, pat)
+                        it.setObject(4, owner)
+                        it.executeUpdate()
+                    }
             }
 
         share()
@@ -262,16 +275,17 @@ class DeckOwnershipMigrationTest {
         val pat = accounts.findByUsername("Pat")!!.userId
 
         withConnection(dataSource) { connection ->
-            connection.prepareStatement(
-                "INSERT INTO deck_share (share_id, deck_id, shared_with_user_id, created_by_user_id) " +
-                    "VALUES (?, ?, ?, ?)",
-            ).use {
-                it.setObject(1, UUID.randomUUID())
-                it.setObject(2, deck)
-                it.setObject(3, pat)
-                it.setObject(4, owner)
-                it.executeUpdate()
-            }
+            connection
+                .prepareStatement(
+                    "INSERT INTO deck_share (share_id, deck_id, shared_with_user_id, created_by_user_id) " +
+                        "VALUES (?, ?, ?, ?)",
+                ).use {
+                    it.setObject(1, UUID.randomUUID())
+                    it.setObject(2, deck)
+                    it.setObject(3, pat)
+                    it.setObject(4, owner)
+                    it.executeUpdate()
+                }
             connection.prepareStatement("DELETE FROM imported_deck WHERE deck_id = ?").use {
                 it.setObject(1, deck)
                 it.executeUpdate()
@@ -305,16 +319,17 @@ class DeckOwnershipMigrationTest {
         val failed =
             runCatching {
                 withConnection(dataSource) { connection ->
-                    connection.prepareStatement(
-                        "INSERT INTO deck_share (share_id, deck_id, shared_with_user_id, created_by_user_id) " +
-                            "VALUES (?, ?, ?, ?)",
-                    ).use {
-                        it.setObject(1, UUID.randomUUID())
-                        it.setObject(2, UUID.randomUUID())
-                        it.setObject(3, UUID.randomUUID())
-                        it.setObject(4, owner)
-                        it.executeUpdate()
-                    }
+                    connection
+                        .prepareStatement(
+                            "INSERT INTO deck_share (share_id, deck_id, shared_with_user_id, created_by_user_id) " +
+                                "VALUES (?, ?, ?, ?)",
+                        ).use {
+                            it.setObject(1, UUID.randomUUID())
+                            it.setObject(2, UUID.randomUUID())
+                            it.setObject(3, UUID.randomUUID())
+                            it.setObject(4, owner)
+                            it.executeUpdate()
+                        }
                 }
             }.isFailure
         assertTrue(failed, "a share referencing nothing was accepted")
@@ -330,21 +345,22 @@ class DeckOwnershipMigrationTest {
         checksum: String,
     ) {
         withConnection(dataSource) { connection ->
-            connection.prepareStatement(
-                """
-                INSERT INTO imported_deck
-                    (deck_id, display_name, source_filename, package_sha256, total_cards,
-                     distinct_cards, import_schema_version, owner_user_id)
-                VALUES (?, ?, ?, ?, 65, 11, 1, ?)
-                """.trimIndent(),
-            ).use {
-                it.setObject(1, UUID.randomUUID())
-                it.setString(2, name)
-                it.setString(3, "$name.zip")
-                it.setString(4, checksum)
-                it.setObject(5, owner)
-                it.executeUpdate()
-            }
+            connection
+                .prepareStatement(
+                    """
+                    INSERT INTO imported_deck
+                        (deck_id, display_name, source_filename, package_sha256, total_cards,
+                         distinct_cards, import_schema_version, owner_user_id)
+                    VALUES (?, ?, ?, ?, 65, 11, 1, ?)
+                    """.trimIndent(),
+                ).use {
+                    it.setObject(1, UUID.randomUUID())
+                    it.setString(2, name)
+                    it.setString(3, "$name.zip")
+                    it.setString(4, checksum)
+                    it.setObject(5, owner)
+                    it.executeUpdate()
+                }
         }
     }
 
@@ -369,15 +385,16 @@ class DeckOwnershipMigrationTest {
 
         var decks = 0
         withConnection(dataSource) { connection ->
-            connection.prepareStatement(
-                "SELECT count(*) FROM imported_deck WHERE package_sha256 = ?",
-            ).use { statement ->
-                statement.setString(1, checksum)
-                statement.executeQuery().use { rows ->
-                    rows.next()
-                    decks = rows.getInt(1)
+            connection
+                .prepareStatement(
+                    "SELECT count(*) FROM imported_deck WHERE package_sha256 = ?",
+                ).use { statement ->
+                    statement.setString(1, checksum)
+                    statement.executeQuery().use { rows ->
+                        rows.next()
+                        decks = rows.getInt(1)
+                    }
                 }
-            }
         }
         assertEquals(2, decks, "each owner should hold their own copy")
     }

@@ -36,7 +36,9 @@ import java.util.UUID
 private const val MATCH_ID = "matchId"
 
 @Serializable
-data class LaunchRequest(val setupId: String = "")
+data class LaunchRequest(
+    val setupId: String = "",
+)
 
 @Serializable
 data class MatchParticipantView(
@@ -65,11 +67,15 @@ data class MatchView(
 )
 
 @Serializable
-data class MatchResponse(val match: MatchView)
+data class MatchResponse(
+    val match: MatchView,
+)
 
 /** §6.114 — null is a real answer: you are in no match. */
 @Serializable
-data class CurrentMatchResponse(val match: MatchView? = null)
+data class CurrentMatchResponse(
+    val match: MatchView? = null,
+)
 
 /** Built per viewer, for the reason [MatchParticipantView] gives. */
 private fun Match.viewFor(viewerId: UUID): MatchView =
@@ -115,7 +121,10 @@ fun Route.matchRoutes(
                     ?: return@post respondBadRequest("That match could not be started. Press Start match again.")
 
             when (val result = launcher.launch(setupId, callerId())) {
-                is LaunchResult.Refused -> respondRefusal(result.error)
+                is LaunchResult.Refused -> {
+                    respondRefusal(result.error)
+                }
+
                 is LaunchResult.Launched -> {
                     // TELL THE OTHER PLAYER. The room just became
                     // IN_MATCH and a match exists; without this

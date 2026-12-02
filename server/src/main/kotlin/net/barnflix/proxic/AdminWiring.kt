@@ -40,10 +40,12 @@ internal fun deckAccessFor(
 ) = net.barnflix.proxic.room.RoomDeckAccess(
     net.barnflix.proxic.room.RoomDeckWatch(
         database.dataSource(),
-        net.barnflix.proxic.deck.DeckAuthorization(database.dataSource()),
+        net.barnflix.proxic.deck
+            .DeckAuthorization(database.dataSource()),
     ),
     lobby,
-    net.barnflix.proxic.room.DeckRecipients(database.dataSource()),
+    net.barnflix.proxic.room
+        .DeckRecipients(database.dataSource()),
     hallChanged = { lobby.hall?.invalidate() },
 )
 
@@ -56,7 +58,9 @@ internal class AdminParts(
     val runtime: net.barnflix.proxic.match.MatchRuntime,
     val lobby: net.barnflix.proxic.lobby.LobbyService,
     /** Spec 0056 — the one switch the lobby and the launcher also read. */
-    val updateWaiting: net.barnflix.proxic.admin.UpdateWaiting = net.barnflix.proxic.admin.UpdateWaiting(),
+    val updateWaiting: net.barnflix.proxic.admin.UpdateWaiting =
+        net.barnflix.proxic.admin
+            .UpdateWaiting(),
 )
 
 /**
@@ -69,7 +73,9 @@ internal class AccountReach(
     val resets: net.barnflix.proxic.auth.ResetDesk,
     val devices: net.barnflix.proxic.auth.DeviceLinks,
 ) {
-    val links = net.barnflix.proxic.auth.AccountLinks(devices, resets)
+    val links =
+        net.barnflix.proxic.auth
+            .AccountLinks(devices, resets)
 }
 
 /** PHASE_07 §7.67 — the Admin API's dependencies, and the server state it reports. */
@@ -82,7 +88,8 @@ internal fun adminServices(
     val adminRooms =
         net.barnflix.proxic.admin.AdminRooms(
             parts.rooms,
-            net.barnflix.proxic.match.MatchStore(database.dataSource()),
+            net.barnflix.proxic.match
+                .MatchStore(database.dataSource()),
             parts.runtime,
             parts.lobby,
         )
@@ -93,16 +100,21 @@ internal fun adminServices(
         config = config,
         sessions = parts.sessions,
         adminAccounts =
-            net.barnflix.proxic.admin.AdminAccounts(database.dataSource(), parts.accounts, parts.sessions),
+            net.barnflix.proxic.admin
+                .AdminAccounts(database.dataSource(), parts.accounts, parts.sessions),
         records =
             net.barnflix.proxic.admin.AdminRecords(
-                net.barnflix.proxic.admin.AdminActions(database.dataSource()),
+                net.barnflix.proxic.admin
+                    .AdminActions(database.dataSource()),
                 parts.signIns,
-                net.barnflix.proxic.admin.AdminMatches(database.dataSource(), config.gameRecords()),
+                net.barnflix.proxic.admin
+                    .AdminMatches(database.dataSource(), config.gameRecords()),
             ),
         rooms = adminRooms,
         accountsChanged = { parts.lobby.accountChanges?.changed() },
-        renames = net.barnflix.proxic.auth.Renames(database.dataSource()),
+        renames =
+            net.barnflix.proxic.auth
+                .Renames(database.dataSource()),
         renamed = { userId -> parts.lobby.accountChanges?.renamed(userId) },
         // Spec 0056 — the switch, and the games it waits for.
         updateWaiting = parts.updateWaiting,
@@ -111,7 +123,9 @@ internal fun adminServices(
                 net.barnflix.proxic.admin.RunningGameView(
                     matchId = game.match.matchId.toString(),
                     players =
-                        game.match.participants.sortedBy { it.seatNumber }.joinToString(" vs ") { it.displayName },
+                        game.match.participants
+                            .sortedBy { it.seatNumber }
+                            .joinToString(" vs ") { it.displayName },
                     turn = game.turn,
                 )
             }
@@ -119,9 +133,13 @@ internal fun adminServices(
         inviteDesk = inviteDesk(config, parts, mail),
         mailSettings = mail,
         resetDesk = reach.resets,
-        computers = net.barnflix.proxic.admin.AdminComputers(database.dataSource()),
+        computers =
+            net.barnflix.proxic.admin
+                .AdminComputers(database.dataSource()),
         // Spec 0039 — the Reports tab.
-        reports = net.barnflix.proxic.report.Reports(database.dataSource(), config.dataRoot, config.gameRecords()),
+        reports =
+            net.barnflix.proxic.report
+                .Reports(database.dataSource(), config.dataRoot, config.gameRecords()),
         // Spec 0048 — the Belt and records tab.
         recordsDesk =
             net.barnflix.proxic.admin.AdminRecordsDesk(
@@ -132,11 +150,13 @@ internal fun adminServices(
                     config.dataRoot,
                     parts.runtime::isLive,
                 ) { parts.runtime.runningCount },
-                net.barnflix.proxic.admin.BeltReset(database.dataSource()),
+                net.barnflix.proxic.admin
+                    .BeltReset(database.dataSource()),
                 // P11-E10 — the lobby's kept Hall, which a reset drops.
                 hall =
                     parts.lobby.hall ?: net.barnflix.proxic.hall.HallCache.uncached(
-                        net.barnflix.proxic.hall.HallGameSource(database.dataSource()),
+                        net.barnflix.proxic.hall
+                            .HallGameSource(database.dataSource()),
                     ),
             ),
         serverState = {
@@ -147,7 +167,10 @@ internal fun adminServices(
                     if (status.database == "ok") database.serverVersion() ?: "PostgreSQL" else status.database,
                 forgeWorker = status.forgeRuntime,
                 gamesRunning = parts.runtime.runningCount,
-                uptimeSeconds = java.lang.management.ManagementFactory.getRuntimeMXBean().uptime / 1000,
+                uptimeSeconds =
+                    java.lang.management.ManagementFactory
+                        .getRuntimeMXBean()
+                        .uptime / 1000,
             )
         },
     )
@@ -181,13 +204,22 @@ internal fun accountReach(
     val log = org.slf4j.LoggerFactory.getLogger("net.barnflix.proxic.resets")
     val desk =
         net.barnflix.proxic.auth.ResetDesk(
-            resets = net.barnflix.proxic.auth.PasswordResets(database.dataSource(), accounts, sessions),
-            addresses = net.barnflix.proxic.auth.EmailAddresses(database.dataSource()),
+            resets =
+                net.barnflix.proxic.auth
+                    .PasswordResets(database.dataSource(), accounts, sessions),
+            addresses =
+                net.barnflix.proxic.auth
+                    .EmailAddresses(database.dataSource()),
             mailer = SmtpMailer(settings::current, log),
             emailReady = { settings.current().configured },
             publicOrigin = config.publicOrigin,
         )
-    return AccountReach(settings, desk, net.barnflix.proxic.auth.DeviceLinks(database.dataSource()))
+    return AccountReach(
+        settings,
+        desk,
+        net.barnflix.proxic.auth
+            .DeviceLinks(database.dataSource()),
+    )
 }
 
 /** Spec 0014 amendment 1 — the Email tab's settings, sealed with the server's secret. */
@@ -197,5 +229,6 @@ private fun mailSettings(
 ) = net.barnflix.proxic.auth.MailSettings(
     database.dataSource(),
     config.sessionSecret(),
-    net.barnflix.proxic.auth.MailConfig.fromEnvironment(),
+    net.barnflix.proxic.auth.MailConfig
+        .fromEnvironment(),
 )

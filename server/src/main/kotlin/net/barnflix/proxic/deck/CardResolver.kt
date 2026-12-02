@@ -258,20 +258,31 @@ class CardResolver(
         return ForgeDeckBuild(
             totalCards = reply["totalCards"]?.jsonPrimitive?.content?.toIntOrNull() ?: 0,
             countsByName =
-                reply["countsByName"]?.jsonObject?.mapValues {
-                    it.value.jsonPrimitive.content.toIntOrNull() ?: 0
-                }.orEmpty(),
+                reply["countsByName"]
+                    ?.jsonObject
+                    ?.mapValues {
+                        it.value.jsonPrimitive.content
+                            .toIntOrNull() ?: 0
+                    }.orEmpty(),
             // The worker writes "Name (NOT_FOUND)"; a player reads the name only (W2-107).
             unresolved =
-                reply["unresolved"]?.jsonArray?.map { it.jsonPrimitive.content.replace(STATUS_SUFFIX, "") }
+                reply["unresolved"]
+                    ?.jsonArray
+                    ?.map { it.jsonPrimitive.content.replace(STATUS_SUFFIX, "") }
                     .orEmpty(),
             stickers =
-                reply["unresolved"]?.jsonArray?.map { it.jsonPrimitive.content }
-                    ?.filter { it.endsWith(STICKERS_SUFFIX) }?.map { it.removeSuffix(STICKERS_SUFFIX) }
+                reply["unresolved"]
+                    ?.jsonArray
+                    ?.map { it.jsonPrimitive.content }
+                    ?.filter { it.endsWith(STICKERS_SUFFIX) }
+                    ?.map { it.removeSuffix(STICKERS_SUFFIX) }
                     .orEmpty(),
             sections =
-                reply["sections"]?.jsonObject?.mapValues { it.value.jsonPrimitive.content }
-                    ?.filterValues { it in OpenFormat.SIDE_DECKS }.orEmpty(),
+                reply["sections"]
+                    ?.jsonObject
+                    ?.mapValues { it.value.jsonPrimitive.content }
+                    ?.filterValues { it in OpenFormat.SIDE_DECKS }
+                    .orEmpty(),
         )
     }
 
@@ -412,14 +423,17 @@ class CardResolver(
                 actualSet = (card["actualSet"] as? JsonPrimitive)?.content,
                 actualNumber = (card["actualNumber"] as? JsonPrimitive)?.content,
                 category =
-                    (card["category"] as? JsonPrimitive)?.content
+                    (card["category"] as? JsonPrimitive)
+                        ?.content
                         ?.takeIf { it in setOf("LAND", "CREATURE", "SPELL") },
                 backFace = (card["backFace"] as? JsonPrimitive)?.content,
                 colors =
-                    (card["colors"] as? JsonPrimitive)?.content
+                    (card["colors"] as? JsonPrimitive)
+                        ?.content
                         ?.takeIf { COLOR_LETTERS.matches(it) },
                 section =
-                    (card["section"] as? JsonPrimitive)?.content
+                    (card["section"] as? JsonPrimitive)
+                        ?.content
                         ?.takeIf { it in OpenFormat.SIDE_DECKS },
                 printingMatters = (card["printingMatters"] as? JsonPrimitive)?.booleanOrNull == true,
             )

@@ -92,7 +92,9 @@ sealed interface LaunchError {
      * split still applies: it does not say WHY that player's deck
      * failed.
      */
-    data class RevalidationFailed(override val detail: String) : LaunchError {
+    data class RevalidationFailed(
+        override val detail: String,
+    ) : LaunchError {
         override val code = "LAUNCH_REVALIDATION_FAILED"
     }
 
@@ -108,9 +110,13 @@ sealed interface LaunchError {
 }
 
 sealed interface LaunchResult {
-    data class Launched(val match: Match) : LaunchResult
+    data class Launched(
+        val match: Match,
+    ) : LaunchResult
 
-    data class Refused(val error: LaunchError) : LaunchResult
+    data class Refused(
+        val error: LaunchError,
+    ) : LaunchResult
 }
 
 /**

@@ -50,12 +50,21 @@ object Usernames {
     fun rejectionReason(username: String): String? {
         val trimmed = username.trim()
         return when {
-            trimmed.length < 3 -> "A username must be at least three characters long."
-            trimmed.length > 32 -> "A username can be at most 32 characters."
-            !trimmed.matches(Regex("[A-Za-z0-9._-]+")) ->
-                "A username can use only letters, numbers, dots (.), underscores (_) and hyphens (-)."
+            trimmed.length < 3 -> {
+                "A username must be at least three characters long."
+            }
 
-            else -> null
+            trimmed.length > 32 -> {
+                "A username can be at most 32 characters."
+            }
+
+            !trimmed.matches(Regex("[A-Za-z0-9._-]+")) -> {
+                "A username can use only letters, numbers, dots (.), underscores (_) and hyphens (-)."
+            }
+
+            else -> {
+                null
+            }
         }
     }
 }
@@ -104,13 +113,17 @@ object SessionTokens {
     fun generate(): String = encoder.encodeToString(ByteArray(SessionPolicy.TOKEN_BYTES).also(random::nextBytes))
 
     fun hash(token: String): String =
-        MessageDigest.getInstance("SHA-256")
+        MessageDigest
+            .getInstance("SHA-256")
             .digest(token.toByteArray(Charsets.UTF_8))
             .joinToString("") { "%02x".format(it) }
 }
 
 sealed interface LoginResult {
-    data class Success(val principal: Principal, val token: String) : LoginResult
+    data class Success(
+        val principal: Principal,
+        val token: String,
+    ) : LoginResult
 
     /**
      * §3.42, §3.43, §3.44 — ONE failure for every reason.
@@ -123,7 +136,9 @@ sealed interface LoginResult {
     data object Failed : LoginResult
 
     /** §3.46 — throttled, not locked (§3.47). */
-    data class TooManyAttempts(val retryAfterSeconds: Long) : LoginResult
+    data class TooManyAttempts(
+        val retryAfterSeconds: Long,
+    ) : LoginResult
 }
 
 class Accounts(
@@ -169,19 +184,20 @@ class Accounts(
                 status = AccountStatus.ACTIVE,
             )
         dataSource.connection.use { connection ->
-            connection.prepareStatement(
-                "INSERT INTO app_user (user_id, username, username_normalized, display_name, " +
-                    "password_hash, role, status) VALUES (?, ?, ?, ?, ?, ?, ?)",
-            ).use { statement ->
-                statement.setObject(1, user.userId)
-                statement.setString(2, user.username)
-                statement.setString(3, Usernames.normalize(username))
-                statement.setString(4, user.displayName)
-                statement.setString(5, PasswordHasher.hash(password))
-                statement.setString(6, user.role.name)
-                statement.setString(7, user.status.name)
-                statement.executeUpdate()
-            }
+            connection
+                .prepareStatement(
+                    "INSERT INTO app_user (user_id, username, username_normalized, display_name, " +
+                        "password_hash, role, status) VALUES (?, ?, ?, ?, ?, ?, ?)",
+                ).use { statement ->
+                    statement.setObject(1, user.userId)
+                    statement.setString(2, user.username)
+                    statement.setString(3, Usernames.normalize(username))
+                    statement.setString(4, user.displayName)
+                    statement.setString(5, PasswordHasher.hash(password))
+                    statement.setString(6, user.role.name)
+                    statement.setString(7, user.status.name)
+                    statement.executeUpdate()
+                }
         }
         log.authEvent(
             AuthEvent.USER_CREATED,
@@ -254,13 +270,14 @@ class Accounts(
         dataSource.connection.use { connection ->
             updatePasswordHash(connection, userId, PasswordHasher.hash(newPassword))
             // Spec 0026 — a reset link sent before this change is dead now.
-            connection.prepareStatement(
-                "UPDATE password_reset SET cancelled_at = now() " +
-                    "WHERE user_id = ? AND used_at IS NULL AND cancelled_at IS NULL",
-            ).use {
-                it.setObject(1, userId)
-                it.executeUpdate()
-            }
+            connection
+                .prepareStatement(
+                    "UPDATE password_reset SET cancelled_at = now() " +
+                        "WHERE user_id = ? AND used_at IS NULL AND cancelled_at IS NULL",
+                ).use {
+                    it.setObject(1, userId)
+                    it.executeUpdate()
+                }
         }
         val revoked = sessions.revokeAllForUser(userId)
         // The one PASSWORD_CHANGED for every path (the Account page, a
@@ -280,7 +297,8 @@ class Accounts(
         status: AccountStatus,
     ) {
         dataSource.connection.use { connection ->
-            connection.prepareStatement("UPDATE app_user SET status = ? WHERE user_id = ?")
+            connection
+                .prepareStatement("UPDATE app_user SET status = ? WHERE user_id = ?")
                 .use {
                     it.setString(1, status.name)
                     it.setObject(2, userId)
@@ -312,7 +330,8 @@ class Accounts(
         displayName: String,
     ) {
         dataSource.connection.use { connection ->
-            connection.prepareStatement("UPDATE app_user SET display_name = ? WHERE user_id = ?")
+            connection
+                .prepareStatement("UPDATE app_user SET display_name = ? WHERE user_id = ?")
                 .use {
                     it.setString(1, displayName.trim())
                     it.setObject(2, userId)
@@ -345,7 +364,10 @@ class Accounts(
     }
 }
 
-private data class LoginRow(val user: User, val passwordHash: String)
+private data class LoginRow(
+    val user: User,
+    val passwordHash: String,
+)
 
 // Plain queries on a connection the caller holds; outside [Accounts]
 // because they use nothing of it (and detekt counts its functions).
@@ -353,39 +375,41 @@ private fun findForLogin(
     connection: Connection,
     normalized: String,
 ): LoginRow? =
-    connection.prepareStatement(
-        "SELECT user_id, username, display_name, role, status, password_hash " +
-            "FROM app_user WHERE username_normalized = ?",
-    ).use { statement ->
-        statement.setString(1, normalized)
-        statement.executeQuery().use { rows ->
-            if (!rows.next()) return null
-            LoginRow(
-                user =
-                    User(
-                        userId = rows.getObject(1, UUID::class.java),
-                        username = rows.getString(2),
-                        displayName = rows.getString(3),
-                        role = Role.valueOf(rows.getString(4)),
-                        status = AccountStatus.valueOf(rows.getString(5)),
-                    ),
-                passwordHash = rows.getString(6),
-            )
+    connection
+        .prepareStatement(
+            "SELECT user_id, username, display_name, role, status, password_hash " +
+                "FROM app_user WHERE username_normalized = ?",
+        ).use { statement ->
+            statement.setString(1, normalized)
+            statement.executeQuery().use { rows ->
+                if (!rows.next()) return null
+                LoginRow(
+                    user =
+                        User(
+                            userId = rows.getObject(1, UUID::class.java),
+                            username = rows.getString(2),
+                            displayName = rows.getString(3),
+                            role = Role.valueOf(rows.getString(4)),
+                            status = AccountStatus.valueOf(rows.getString(5)),
+                        ),
+                    passwordHash = rows.getString(6),
+                )
+            }
         }
-    }
 
 private fun updatePasswordHash(
     connection: Connection,
     userId: UUID,
     hash: String,
 ) {
-    connection.prepareStatement(
-        "UPDATE app_user SET password_hash = ?, password_changed_at = now() WHERE user_id = ?",
-    ).use {
-        it.setString(1, hash)
-        it.setObject(2, userId)
-        it.executeUpdate()
-    }
+    connection
+        .prepareStatement(
+            "UPDATE app_user SET password_hash = ?, password_changed_at = now() WHERE user_id = ?",
+        ).use {
+            it.setString(1, hash)
+            it.setObject(2, userId)
+            it.executeUpdate()
+        }
 }
 
 /**
@@ -396,7 +420,9 @@ private fun updatePasswordHash(
  * browser is still allowed to act as them. They change for
  * different reasons.
  */
-class Sessions(private val dataSource: DataSource) {
+class Sessions(
+    private val dataSource: DataSource,
+) {
     /**
      * Resolve a token to its principal, or null.
      *
@@ -439,12 +465,13 @@ class Sessions(private val dataSource: DataSource) {
                     }
                 }
 
-            connection.prepareStatement(
-                "UPDATE user_session SET last_active_at = now() WHERE session_id = ?",
-            ).use {
-                it.setObject(1, principal.sessionId)
-                it.executeUpdate()
-            }
+            connection
+                .prepareStatement(
+                    "UPDATE user_session SET last_active_at = now() WHERE session_id = ?",
+                ).use {
+                    it.setObject(1, principal.sessionId)
+                    it.executeUpdate()
+                }
 
             return principal
         }
@@ -453,13 +480,14 @@ class Sessions(private val dataSource: DataSource) {
     /** §3.33 — this session only. */
     fun revokeSession(sessionId: UUID) {
         dataSource.connection.use { connection ->
-            connection.prepareStatement(
-                "UPDATE user_session SET revoked_at = now() " +
-                    "WHERE session_id = ? AND revoked_at IS NULL",
-            ).use {
-                it.setObject(1, sessionId)
-                it.executeUpdate()
-            }
+            connection
+                .prepareStatement(
+                    "UPDATE user_session SET revoked_at = now() " +
+                        "WHERE session_id = ? AND revoked_at IS NULL",
+                ).use {
+                    it.setObject(1, sessionId)
+                    it.executeUpdate()
+                }
         }
     }
 
@@ -473,28 +501,31 @@ class Sessions(private val dataSource: DataSource) {
      */
     fun revokeAllForUser(userId: UUID): Int =
         dataSource.connection.use { connection ->
-            connection.prepareStatement(
-                "UPDATE device_link SET revoked_at = now() " +
-                    "WHERE user_id = ? AND revoked_at IS NULL",
-            ).use {
-                it.setObject(1, userId)
-                it.executeUpdate()
-            }
-            connection.prepareStatement(
-                "UPDATE user_session SET revoked_at = now() " +
-                    "WHERE user_id = ? AND revoked_at IS NULL",
-            ).use {
-                it.setObject(1, userId)
-                it.executeUpdate()
-            }
+            connection
+                .prepareStatement(
+                    "UPDATE device_link SET revoked_at = now() " +
+                        "WHERE user_id = ? AND revoked_at IS NULL",
+                ).use {
+                    it.setObject(1, userId)
+                    it.executeUpdate()
+                }
+            connection
+                .prepareStatement(
+                    "UPDATE user_session SET revoked_at = now() " +
+                        "WHERE user_id = ? AND revoked_at IS NULL",
+                ).use {
+                    it.setObject(1, userId)
+                    it.executeUpdate()
+                }
         }
 
     /** §3.90 — sessions that can never be used again. */
     fun purgeExpiredSessions(): Int =
         dataSource.connection.use { connection ->
-            connection.prepareStatement(
-                "DELETE FROM user_session WHERE expires_at < now() - interval '30 days'",
-            ).use { it.executeUpdate() }
+            connection
+                .prepareStatement(
+                    "DELETE FROM user_session WHERE expires_at < now() - interval '30 days'",
+                ).use { it.executeUpdate() }
         }
 
     /** Open a session and return the token. Called only by [Accounts.login]. */
@@ -502,19 +533,20 @@ class Sessions(private val dataSource: DataSource) {
         val token = SessionTokens.generate()
         val sessionId = UUID.randomUUID()
         dataSource.connection.use { connection ->
-            connection.prepareStatement(
-                "INSERT INTO user_session (session_id, user_id, token_sha256, expires_at) " +
-                    "VALUES (?, ?, ?, ?)",
-            ).use { statement ->
-                statement.setObject(1, sessionId)
-                statement.setObject(2, userId)
-                statement.setString(3, SessionTokens.hash(token))
-                statement.setTimestamp(
-                    4,
-                    Timestamp.from(Instant.now().plus(SessionPolicy.ABSOLUTE)),
-                )
-                statement.executeUpdate()
-            }
+            connection
+                .prepareStatement(
+                    "INSERT INTO user_session (session_id, user_id, token_sha256, expires_at) " +
+                        "VALUES (?, ?, ?, ?)",
+                ).use { statement ->
+                    statement.setObject(1, sessionId)
+                    statement.setObject(2, userId)
+                    statement.setString(3, SessionTokens.hash(token))
+                    statement.setTimestamp(
+                        4,
+                        Timestamp.from(Instant.now().plus(SessionPolicy.ABSOLUTE)),
+                    )
+                    statement.executeUpdate()
+                }
         }
         return sessionId to token
     }

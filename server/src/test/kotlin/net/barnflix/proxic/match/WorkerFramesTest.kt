@@ -579,7 +579,8 @@ class WorkerFramesTest {
     private fun entry(
         name: String,
         quantity: Int,
-    ) = net.barnflix.proxic.deck.DeckEntry(quantity, name, null, null, "$quantity $name", 1)
+    ) = net.barnflix.proxic.deck
+        .DeckEntry(quantity, name, null, null, "$quantity $name", 1)
 
     /**
      * §6.70 — a question says which game of the match it is in,

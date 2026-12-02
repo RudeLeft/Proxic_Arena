@@ -44,7 +44,11 @@ class DeckRules(
     private val arenaVersion: String = BuildInfo.PROXIC_VERSION,
 ) {
     /** One built document: its version (the ETag), and its bytes plain and gzipped. */
-    class Document(val version: String, val json: ByteArray, val gzip: ByteArray)
+    class Document(
+        val version: String,
+        val json: ByteArray,
+        val gzip: ByteArray,
+    )
 
     private val log = LoggerFactory.getLogger(DeckRules::class.java)
     private val folder = File(dataRoot, "deck-rules")

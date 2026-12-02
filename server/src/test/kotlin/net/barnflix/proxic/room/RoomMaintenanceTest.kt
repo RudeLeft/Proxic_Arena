@@ -141,15 +141,16 @@ class RoomMaintenanceTest {
 
     private fun memberCount(roomId: UUID): Int =
         database!!.dataSource().connection.use { connection ->
-            connection.prepareStatement(
-                "SELECT count(*) FROM room_member WHERE room_id = ?",
-            ).use {
-                it.setObject(1, roomId)
-                it.executeQuery().use { rows ->
-                    rows.next()
-                    rows.getInt(1)
+            connection
+                .prepareStatement(
+                    "SELECT count(*) FROM room_member WHERE room_id = ?",
+                ).use {
+                    it.setObject(1, roomId)
+                    it.executeQuery().use { rows ->
+                        rows.next()
+                        rows.getInt(1)
+                    }
                 }
-            }
         }
 
     /**
@@ -166,12 +167,13 @@ class RoomMaintenanceTest {
 
         // Straight to IN_MATCH, which is what launching does.
         database!!.dataSource().connection.use { connection ->
-            connection.prepareStatement(
-                "UPDATE room SET status = 'IN_MATCH' WHERE room_id = ?",
-            ).use {
-                it.setObject(1, room.roomId)
-                it.executeUpdate()
-            }
+            connection
+                .prepareStatement(
+                    "UPDATE room SET status = 'IN_MATCH' WHERE room_id = ?",
+                ).use {
+                    it.setObject(1, room.roomId)
+                    it.executeUpdate()
+                }
         }
 
         val recorder = Recorder()
@@ -312,7 +314,9 @@ class RoomMaintenanceTest {
         }
         ageRoom(room.roomId, Duration.ofMinutes(150))
 
-        net.barnflix.proxic.match.MatchRecords(database!!.dataSource()).releaseRoom(room.roomId)
+        net.barnflix.proxic.match
+            .MatchRecords(database!!.dataSource())
+            .releaseRoom(room.roomId)
 
         assertEquals(0, maintenance(Recorder()).sweep())
         assertEquals("OPEN", statusOf(room.roomId))
@@ -405,13 +409,14 @@ class RoomMaintenanceTest {
         by: Duration,
     ) {
         database!!.dataSource().connection.use { connection ->
-            connection.prepareStatement(
-                "UPDATE room SET last_activity_at = now() - ?::interval WHERE room_id = ?",
-            ).use {
-                it.setString(1, "${by.toSeconds()} seconds")
-                it.setObject(2, roomId)
-                it.executeUpdate()
-            }
+            connection
+                .prepareStatement(
+                    "UPDATE room SET last_activity_at = now() - ?::interval WHERE room_id = ?",
+                ).use {
+                    it.setString(1, "${by.toSeconds()} seconds")
+                    it.setObject(2, roomId)
+                    it.executeUpdate()
+                }
         }
     }
 }

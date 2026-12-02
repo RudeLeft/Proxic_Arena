@@ -51,17 +51,19 @@ class SessionsOffLoopTest {
         )
         container = TestPostgres.fresh()
         database =
-            Database.connect(
-                ServerConfig(
-                    host = "0.0.0.0",
-                    port = 0,
-                    databaseUrl = container!!.jdbcUrl,
-                    forgeWorkerJar = null,
-                    dataRoot = "build/test-data",
-                    databasePasswordValue = container!!.password,
-                    databaseUserValue = container!!.username,
-                ),
-            )!!.also { it.migrate() }
+            Database
+                .connect(
+                    ServerConfig(
+                        host = "0.0.0.0",
+                        port = 0,
+                        databaseUrl = container!!.jdbcUrl,
+                        forgeWorkerJar = null,
+                        dataRoot = "build/test-data",
+                        databasePasswordValue = container!!.password,
+                        databaseUserValue = container!!.username,
+                    ),
+                )!!
+                .also { it.migrate() }
         sessions = Sessions(database!!.dataSource())
         accounts = Accounts(database!!.dataSource(), sessions)
     }

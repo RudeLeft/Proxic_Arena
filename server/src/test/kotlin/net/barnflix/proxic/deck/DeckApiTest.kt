@@ -91,7 +91,8 @@ class DeckApiTest {
     private fun seedUser() {
         net.barnflix.proxic.Database.connect(config())!!.use { database ->
             database.migrate()
-            net.barnflix.proxic.auth.Accounts(database.dataSource())
+            net.barnflix.proxic.auth
+                .Accounts(database.dataSource())
                 .createUser("RudeLeft", testPassword, net.barnflix.proxic.auth.Role.ADMIN)
         }
     }
@@ -111,7 +112,8 @@ class DeckApiTest {
             response.headers
                 .getAll(HttpHeaders.SetCookie)
                 ?.firstOrNull { it.startsWith("$name=") }
-                ?.substringAfter("=")?.substringBefore(";")
+                ?.substringAfter("=")
+                ?.substringBefore(";")
         sessionCookie = cookie(net.barnflix.proxic.auth.SESSION_COOKIE)
         csrfToken = cookie(net.barnflix.proxic.auth.CSRF_COOKIE)
     }
@@ -209,10 +211,11 @@ class DeckApiTest {
                     setBody(uploadBody())
                 }
             val deckId =
-                json.decodeFromString(
-                    ImportAcceptedResponse.serializer(),
-                    first.bodyAsText(),
-                ).deckId
+                json
+                    .decodeFromString(
+                        ImportAcceptedResponse.serializer(),
+                        first.bodyAsText(),
+                    ).deckId
 
             val second =
                 client.post("/api/decks/import") {
@@ -318,13 +321,15 @@ class DeckApiTest {
             signIn()
 
             val deckId =
-                json.decodeFromString(
-                    ImportAcceptedResponse.serializer(),
-                    client.post("/api/decks/import") {
-                        authed()
-                        setBody(uploadBody())
-                    }.bodyAsText(),
-                ).deckId
+                json
+                    .decodeFromString(
+                        ImportAcceptedResponse.serializer(),
+                        client
+                            .post("/api/decks/import") {
+                                authed()
+                                setBody(uploadBody())
+                            }.bodyAsText(),
+                    ).deckId
 
             assertEquals(HttpStatusCode.NoContent, client.delete("/api/decks/$deckId") { authed() }.status)
             assertEquals(HttpStatusCode.NotFound, client.get("/api/decks/$deckId") { authed() }.status)

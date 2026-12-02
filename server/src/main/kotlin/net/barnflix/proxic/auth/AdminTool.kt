@@ -33,7 +33,10 @@ import kotlin.system.exitProcess
  * the command line is refused" a real assertion instead of a
  * promise.
  */
-data class AdminResult(val exitCode: Int, val message: String) {
+data class AdminResult(
+    val exitCode: Int,
+    val message: String,
+) {
     companion object {
         fun ok(message: String) = AdminResult(0, message)
 
@@ -153,26 +156,28 @@ class AdminTool(
     private fun list(): AdminResult {
         val rows = StringBuilder("username              role    status    sessions\n")
         dataSource.connection.use { connection ->
-            connection.createStatement().executeQuery(
-                """
-                SELECT u.username, u.role, u.status,
-                       (SELECT count(*) FROM user_session s
-                        WHERE s.user_id = u.user_id
-                          AND s.revoked_at IS NULL AND s.expires_at > now())
-                FROM app_user u ORDER BY u.username
-                """.trimIndent(),
-            ).use { result ->
-                while (result.next()) {
-                    rows.append(
-                        "%-21s %-7s %-9s %d%n".format(
-                            result.getString(1),
-                            result.getString(2),
-                            result.getString(3),
-                            result.getInt(4),
-                        ),
-                    )
+            connection
+                .createStatement()
+                .executeQuery(
+                    """
+                    SELECT u.username, u.role, u.status,
+                           (SELECT count(*) FROM user_session s
+                            WHERE s.user_id = u.user_id
+                              AND s.revoked_at IS NULL AND s.expires_at > now())
+                    FROM app_user u ORDER BY u.username
+                    """.trimIndent(),
+                ).use { result ->
+                    while (result.next()) {
+                        rows.append(
+                            "%-21s %-7s %-9s %d%n".format(
+                                result.getString(1),
+                                result.getString(2),
+                                result.getString(3),
+                                result.getInt(4),
+                            ),
+                        )
+                    }
                 }
-            }
         }
         return AdminResult.ok(rows.toString().trimEnd())
     }
@@ -308,12 +313,14 @@ class AdminTool(
 
     private fun activeAdminCount(): Int =
         dataSource.connection.use { connection ->
-            connection.createStatement().executeQuery(
-                "SELECT count(*) FROM app_user WHERE role = 'ADMIN' AND status = 'ACTIVE'",
-            ).use {
-                it.next()
-                it.getInt(1)
-            }
+            connection
+                .createStatement()
+                .executeQuery(
+                    "SELECT count(*) FROM app_user WHERE role = 'ADMIN' AND status = 'ACTIVE'",
+                ).use {
+                    it.next()
+                    it.getInt(1)
+                }
         }
 
     companion object {
@@ -365,9 +372,13 @@ class AdminTool(
 /** A password to set, or the words that refuse it. */
 internal sealed interface PasswordChoice {
     /** Not a data class: its string form must never show the password. */
-    class Chosen(val password: String) : PasswordChoice
+    class Chosen(
+        val password: String,
+    ) : PasswordChoice
 
-    class Refused(val words: String) : PasswordChoice
+    class Refused(
+        val words: String,
+    ) : PasswordChoice
 }
 
 /**
@@ -398,8 +409,11 @@ fun main(args: Array<String>) {
         // The same email account the server sends with; without one (or
         // without the server's secret) nothing is sent and nothing fails.
         val notify: (User) -> Unit =
-            runCatching { net.barnflix.proxic.accountReach(config, it, accounts, sessions).resets }
-                .getOrNull()
+            runCatching {
+                net.barnflix.proxic
+                    .accountReach(config, it, accounts, sessions)
+                    .resets
+            }.getOrNull()
                 ?.let { desk -> desk::passwordChanged }
                 ?: {}
         val tool = AdminTool(accounts, sessions, it.dataSource(), passwordChanged = notify)

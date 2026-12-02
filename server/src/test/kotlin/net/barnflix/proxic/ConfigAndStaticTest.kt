@@ -51,7 +51,8 @@ class ConfigAndStaticTest {
     @Test
     fun `production refuses to start without a real session secret`() {
         assertTrue(
-            env(mapOf("APP_ENV" to "production")).startupProblems()
+            env(mapOf("APP_ENV" to "production"))
+                .startupProblems()
                 .any { it.contains("SESSION_SECRET") },
         )
         // The placeholder from .env.example looks configured and is not.

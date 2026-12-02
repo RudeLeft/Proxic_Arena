@@ -202,9 +202,11 @@ data class DecisionRequest(
      */
     val unpicks: Set<String>
         get() =
-            (picking?.get("picked") as? JsonArray).orEmpty().mapNotNull {
-                ((it as? JsonObject)?.get("actionId") as? JsonPrimitive)?.contentOrNull
-            }.toSet()
+            (picking?.get("picked") as? JsonArray)
+                .orEmpty()
+                .mapNotNull {
+                    ((it as? JsonObject)?.get("actionId") as? JsonPrimitive)?.contentOrNull
+                }.toSet()
 }
 
 /** Why the worker refused an answer. §6.101's list, as it comes back. */
@@ -295,22 +297,34 @@ data class GameOutcome(
  */
 sealed interface WorkerEvent {
     /** Forge is blocked, waiting for a human. */
-    data class Decision(val request: DecisionRequest) : WorkerEvent
+    data class Decision(
+        val request: DecisionRequest,
+    ) : WorkerEvent
 
     /** The gate took an answer. Authoritative; the server's own checks are a pre-filter. */
-    data class Answered(val decisionId: Long) : WorkerEvent
+    data class Answered(
+        val decisionId: Long,
+    ) : WorkerEvent
 
     /** The gate refused one, and this is the reason it gave. */
-    data class Refused(val decisionId: Long, val reason: DecisionRefusal) : WorkerEvent
+    data class Refused(
+        val decisionId: Long,
+        val reason: DecisionRefusal,
+    ) : WorkerEvent
 
     /** §7.55 — the worker refused a concession (e.g. NOT_STARTED), for [seat]. */
-    data class ConcedeRefused(val seat: Int, val reason: String) : WorkerEvent
+    data class ConcedeRefused(
+        val seat: Int,
+        val reason: String,
+    ) : WorkerEvent
 
     /**
      * AMENDMENT 13 — the game moved to a step nobody is asked at: turn,
      * step, active and priority seat. Public, the same for every seat.
      */
-    data class Step(val state: kotlinx.serialization.json.JsonObject) : WorkerEvent
+    data class Step(
+        val state: kotlinx.serialization.json.JsonObject,
+    ) : WorkerEvent
 
     /**
      * P6-AG — what a search of a searchable question found.
@@ -327,7 +341,9 @@ sealed interface WorkerEvent {
     ) : WorkerEvent
 
     /** §6.151 — the game is over, and this is what Forge said. */
-    data class Ended(val outcome: GameOutcome) : WorkerEvent
+    data class Ended(
+        val outcome: GameOutcome,
+    ) : WorkerEvent
 
     /**
      * §6.40 — what ONE seat can see, as the worker built it.
@@ -338,8 +354,10 @@ sealed interface WorkerEvent {
      * filter here would be a second opinion about visibility,
      * and the one that matters is Forge's.
      */
-    data class Snapshot(val seat: Int, val state: kotlinx.serialization.json.JsonObject) :
-        WorkerEvent
+    data class Snapshot(
+        val seat: Int,
+        val state: kotlinx.serialization.json.JsonObject,
+    ) : WorkerEvent
 
     /**
      * The worker stopped talking — §6.154.

@@ -42,7 +42,8 @@ object TestPostgres {
     private val template: String by lazy {
         val name = "t_template_" + UUID.randomUUID().toString().replace("-", "")
         admin("CREATE DATABASE $name")
-        Flyway.configure()
+        Flyway
+            .configure()
             .dataSource(dataSourceFor(name))
             .locations("classpath:db/migration")
             .baselineOnMigrate(false)

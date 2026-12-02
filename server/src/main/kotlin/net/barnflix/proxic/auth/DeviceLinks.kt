@@ -36,7 +36,10 @@ object DevicePolicy {
 }
 
 /** A fresh code, shown once on the Account page. */
-data class DeviceCode(val code: String, val expiresAt: Instant)
+data class DeviceCode(
+    val code: String,
+    val expiresAt: Instant,
+)
 
 /** A linked computer, as its owner sees it in the list. */
 data class LinkedDevice(
@@ -47,7 +50,10 @@ data class LinkedDevice(
 )
 
 /** A code traded for a token: the token is shown to the Deck Builder once. */
-data class NewDeviceLink(val user: User, val token: String)
+data class NewDeviceLink(
+    val user: User,
+    val token: String,
+)
 
 class DeviceLinks(
     private val dataSource: DataSource,
@@ -67,20 +73,22 @@ class DeviceLinks(
         dataSource.connection.use { connection ->
             connection.autoCommit = false
             try {
-                connection.prepareStatement(
-                    "DELETE FROM device_code WHERE user_id = ? AND used_at IS NULL",
-                ).use {
-                    it.setObject(1, userId)
-                    it.executeUpdate()
-                }
-                connection.prepareStatement(
-                    "INSERT INTO device_code (code_hash, user_id, expires_at) VALUES (?, ?, ?)",
-                ).use {
-                    it.setString(1, SessionTokens.hash(code))
-                    it.setObject(2, userId)
-                    it.setTimestamp(3, Timestamp.from(expiresAt))
-                    it.executeUpdate()
-                }
+                connection
+                    .prepareStatement(
+                        "DELETE FROM device_code WHERE user_id = ? AND used_at IS NULL",
+                    ).use {
+                        it.setObject(1, userId)
+                        it.executeUpdate()
+                    }
+                connection
+                    .prepareStatement(
+                        "INSERT INTO device_code (code_hash, user_id, expires_at) VALUES (?, ?, ?)",
+                    ).use {
+                        it.setString(1, SessionTokens.hash(code))
+                        it.setObject(2, userId)
+                        it.setTimestamp(3, Timestamp.from(expiresAt))
+                        it.executeUpdate()
+                    }
                 connection.commit()
             } catch (e: java.sql.SQLException) {
                 connection.rollback()
@@ -107,25 +115,27 @@ class DeviceLinks(
         val name = deviceName.trim().take(DevicePolicy.MAX_NAME).ifBlank { "Deck Builder" }
         dataSource.connection.use { connection ->
             val userId =
-                connection.prepareStatement(
-                    "UPDATE device_code SET used_at = now() " +
-                        "WHERE code_hash = ? AND used_at IS NULL AND expires_at > ? RETURNING user_id",
-                ).use {
-                    it.setString(1, SessionTokens.hash(code))
-                    it.setTimestamp(2, Timestamp.from(clock()))
-                    it.executeQuery().use { rows -> if (rows.next()) rows.getObject(1, UUID::class.java) else null }
-                } ?: return null
+                connection
+                    .prepareStatement(
+                        "UPDATE device_code SET used_at = now() " +
+                            "WHERE code_hash = ? AND used_at IS NULL AND expires_at > ? RETURNING user_id",
+                    ).use {
+                        it.setString(1, SessionTokens.hash(code))
+                        it.setTimestamp(2, Timestamp.from(clock()))
+                        it.executeQuery().use { rows -> if (rows.next()) rows.getObject(1, UUID::class.java) else null }
+                    } ?: return null
             val user = activeUser(connection, userId) ?: return null
             val token = SessionTokens.generate()
-            connection.prepareStatement(
-                "INSERT INTO device_link (device_id, user_id, name, token_hash) VALUES (?, ?, ?, ?)",
-            ).use {
-                it.setObject(1, UUID.randomUUID())
-                it.setObject(2, userId)
-                it.setString(3, name)
-                it.setString(4, SessionTokens.hash(token))
-                it.executeUpdate()
-            }
+            connection
+                .prepareStatement(
+                    "INSERT INTO device_link (device_id, user_id, name, token_hash) VALUES (?, ?, ?, ?)",
+                ).use {
+                    it.setObject(1, UUID.randomUUID())
+                    it.setObject(2, userId)
+                    it.setString(3, name)
+                    it.setString(4, SessionTokens.hash(token))
+                    it.executeUpdate()
+                }
             return NewDeviceLink(user, token)
         }
     }
@@ -141,27 +151,29 @@ class DeviceLinks(
         if (token.isBlank()) return null
         dataSource.connection.use { connection ->
             val found =
-                connection.prepareStatement(
-                    "SELECT d.device_id, d.user_id FROM device_link d " +
-                        "JOIN app_user u ON u.user_id = d.user_id " +
-                        "WHERE d.token_hash = ? AND d.revoked_at IS NULL AND u.status = 'ACTIVE'",
-                ).use {
-                    it.setString(1, SessionTokens.hash(token))
-                    it.executeQuery().use { rows ->
-                        if (rows.next()) {
-                            rows.getObject(1, UUID::class.java) to rows.getObject(2, UUID::class.java)
-                        } else {
-                            null
+                connection
+                    .prepareStatement(
+                        "SELECT d.device_id, d.user_id FROM device_link d " +
+                            "JOIN app_user u ON u.user_id = d.user_id " +
+                            "WHERE d.token_hash = ? AND d.revoked_at IS NULL AND u.status = 'ACTIVE'",
+                    ).use {
+                        it.setString(1, SessionTokens.hash(token))
+                        it.executeQuery().use { rows ->
+                            if (rows.next()) {
+                                rows.getObject(1, UUID::class.java) to rows.getObject(2, UUID::class.java)
+                            } else {
+                                null
+                            }
                         }
-                    }
-                } ?: return null
-            connection.prepareStatement(
-                "UPDATE device_link SET last_used_at = now(), last_used_from = ? WHERE device_id = ?",
-            ).use {
-                it.setString(1, from)
-                it.setObject(2, found.first)
-                it.executeUpdate()
-            }
+                    } ?: return null
+            connection
+                .prepareStatement(
+                    "UPDATE device_link SET last_used_at = now(), last_used_from = ? WHERE device_id = ?",
+                ).use {
+                    it.setString(1, from)
+                    it.setObject(2, found.first)
+                    it.executeUpdate()
+                }
             return activeUser(connection, found.second)
         }
     }
@@ -169,26 +181,27 @@ class DeviceLinks(
     /** The player's own linked computers, newest first. */
     fun list(userId: UUID): List<LinkedDevice> =
         dataSource.connection.use { connection ->
-            connection.prepareStatement(
-                "SELECT device_id, name, created_at, last_used_at FROM device_link " +
-                    "WHERE user_id = ? AND revoked_at IS NULL ORDER BY created_at DESC",
-            ).use {
-                it.setObject(1, userId)
-                it.executeQuery().use { rows ->
-                    buildList {
-                        while (rows.next()) {
-                            add(
-                                LinkedDevice(
-                                    deviceId = rows.getObject(1, UUID::class.java),
-                                    name = rows.getString(2),
-                                    createdAt = rows.getTimestamp(3).toInstant(),
-                                    lastUsedAt = rows.getTimestamp(4)?.toInstant(),
-                                ),
-                            )
+            connection
+                .prepareStatement(
+                    "SELECT device_id, name, created_at, last_used_at FROM device_link " +
+                        "WHERE user_id = ? AND revoked_at IS NULL ORDER BY created_at DESC",
+                ).use {
+                    it.setObject(1, userId)
+                    it.executeQuery().use { rows ->
+                        buildList {
+                            while (rows.next()) {
+                                add(
+                                    LinkedDevice(
+                                        deviceId = rows.getObject(1, UUID::class.java),
+                                        name = rows.getString(2),
+                                        createdAt = rows.getTimestamp(3).toInstant(),
+                                        lastUsedAt = rows.getTimestamp(4)?.toInstant(),
+                                    ),
+                                )
+                            }
                         }
                     }
                 }
-            }
         }
 
     /** Remove one of the player's own computers. False when it is not theirs, or already gone. */
@@ -197,36 +210,38 @@ class DeviceLinks(
         deviceId: UUID,
     ): Boolean =
         dataSource.connection.use { connection ->
-            connection.prepareStatement(
-                "UPDATE device_link SET revoked_at = now() " +
-                    "WHERE device_id = ? AND user_id = ? AND revoked_at IS NULL",
-            ).use {
-                it.setObject(1, deviceId)
-                it.setObject(2, userId)
-                it.executeUpdate() == 1
-            }
+            connection
+                .prepareStatement(
+                    "UPDATE device_link SET revoked_at = now() " +
+                        "WHERE device_id = ? AND user_id = ? AND revoked_at IS NULL",
+                ).use {
+                    it.setObject(1, deviceId)
+                    it.setObject(2, userId)
+                    it.executeUpdate() == 1
+                }
         }
 
     private fun activeUser(
         connection: java.sql.Connection,
         userId: UUID,
     ): User? =
-        connection.prepareStatement(
-            "SELECT user_id, username, display_name, role, status FROM app_user " +
-                "WHERE user_id = ? AND status = 'ACTIVE'",
-        ).use {
-            it.setObject(1, userId)
-            it.executeQuery().use { rows ->
-                if (!rows.next()) return null
-                User(
-                    userId = rows.getObject(1, UUID::class.java),
-                    username = rows.getString(2),
-                    displayName = rows.getString(3),
-                    role = Role.valueOf(rows.getString(4)),
-                    status = AccountStatus.valueOf(rows.getString(5)),
-                )
+        connection
+            .prepareStatement(
+                "SELECT user_id, username, display_name, role, status FROM app_user " +
+                    "WHERE user_id = ? AND status = 'ACTIVE'",
+            ).use {
+                it.setObject(1, userId)
+                it.executeQuery().use { rows ->
+                    if (!rows.next()) return null
+                    User(
+                        userId = rows.getObject(1, UUID::class.java),
+                        username = rows.getString(2),
+                        displayName = rows.getString(3),
+                        role = Role.valueOf(rows.getString(4)),
+                        status = AccountStatus.valueOf(rows.getString(5)),
+                    )
+                }
             }
-        }
 
     companion object {
         /** A typed code as stored: upper case, letters and digits only; null when it cannot be one. */

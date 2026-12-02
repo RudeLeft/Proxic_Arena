@@ -97,11 +97,15 @@ class SocketCompression private constructor(
                 val ok =
                     when (key) {
                         SERVER_NO_CONTEXT -> value.isEmpty().also { resetOutgoing = true }
+
                         CLIENT_NO_CONTEXT -> value.isEmpty()
+
                         // A smaller server window can't be made with java.util.zip.
                         SERVER_MAX_BITS -> value.trim('"').toIntOrNull() == WINDOW_BITS
+
                         // Any client window inflates with ours; nothing to answer.
                         CLIENT_MAX_BITS -> value.isEmpty() || value.trim('"').toIntOrNull() in 8..WINDOW_BITS
+
                         else -> false
                     }
                 if (!ok) return null

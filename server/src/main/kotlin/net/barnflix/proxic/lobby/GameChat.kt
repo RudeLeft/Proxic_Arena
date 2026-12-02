@@ -16,32 +16,35 @@ import javax.sql.DataSource
 private const val END_SCREEN_MINUTES = 30
 
 /** Who is seated in a player's game, for its chat. */
-class GameSeats(private val dataSource: DataSource) {
+class GameSeats(
+    private val dataSource: DataSource,
+) {
     /** The players of [userId]'s game, them included; null when they have none. */
     fun of(userId: UUID): List<UUID>? =
         dataSource.connection.use { connection ->
-            connection.prepareStatement(
-                """
-                SELECT o.user_id
-                  FROM match_participant o
-                 WHERE o.match_id = (
-                       SELECT m.match_id
-                         FROM match m
-                         JOIN match_participant p ON p.match_id = m.match_id
-                        WHERE p.user_id = ?
-                          AND (m.status IN ('LAUNCHING', 'RUNNING')
-                               OR m.ended_at > now() - make_interval(mins => ?))
-                        ORDER BY m.created_at DESC
-                        LIMIT 1)
-                """.trimIndent(),
-            ).use { statement ->
-                statement.setObject(1, userId)
-                statement.setInt(2, END_SCREEN_MINUTES)
-                statement.executeQuery().use { rows ->
-                    buildList { while (rows.next()) add(rows.getObject(1, UUID::class.java)) }
-                        .takeIf { it.isNotEmpty() }
+            connection
+                .prepareStatement(
+                    """
+                    SELECT o.user_id
+                      FROM match_participant o
+                     WHERE o.match_id = (
+                           SELECT m.match_id
+                             FROM match m
+                             JOIN match_participant p ON p.match_id = m.match_id
+                            WHERE p.user_id = ?
+                              AND (m.status IN ('LAUNCHING', 'RUNNING')
+                                   OR m.ended_at > now() - make_interval(mins => ?))
+                            ORDER BY m.created_at DESC
+                            LIMIT 1)
+                    """.trimIndent(),
+                ).use { statement ->
+                    statement.setObject(1, userId)
+                    statement.setInt(2, END_SCREEN_MINUTES)
+                    statement.executeQuery().use { rows ->
+                        buildList { while (rows.next()) add(rows.getObject(1, UUID::class.java)) }
+                            .takeIf { it.isNotEmpty() }
+                    }
                 }
-            }
         }
 }
 

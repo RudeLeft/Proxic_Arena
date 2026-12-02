@@ -99,7 +99,9 @@ data class ShareListResponse(
 )
 
 @Serializable
-data class ShareRequest(val username: String = "")
+data class ShareRequest(
+    val username: String = "",
+)
 
 /**
  * The Deck Depot library — PHASE_04 §4.58, §4.59, §4.61.
@@ -335,13 +337,14 @@ fun Route.deckRoutes(
             //                 lie they can disprove (§4.66)
             //   stranger   -> 404, because they cannot (§4.65)
             when (authorization.accessFor(callerId(), deckId)) {
-                DeckAccess.NO_ACCESS ->
+                DeckAccess.NO_ACCESS -> {
                     return@delete call.respond(
                         HttpStatusCode.NotFound,
                         ErrorResponse("DECK_NOT_FOUND", "No such deck.", null),
                     )
+                }
 
-                DeckAccess.SHARED ->
+                DeckAccess.SHARED -> {
                     return@delete call.respond(
                         HttpStatusCode.Forbidden,
                         ErrorResponse(
@@ -350,8 +353,11 @@ fun Route.deckRoutes(
                             null,
                         ),
                     )
+                }
 
-                DeckAccess.OWNER -> Unit
+                DeckAccess.OWNER -> {
+                    Unit
+                }
             }
 
             // §5.50 — BEFORE the row goes. Afterwards the foreign
@@ -404,64 +410,66 @@ private fun deckDetail(
 ): DeckDetail? =
     dataSource.connection.use { connection ->
         val summary =
-            connection.prepareStatement(
-                """
-                SELECT d.display_name, d.total_cards, d.distinct_cards, d.imported_at,
-                       u.display_name
-                  FROM imported_deck d
-                  JOIN app_user u ON u.user_id = d.owner_user_id
-                 WHERE d.deck_id = ?
-                """.trimIndent(),
-            ).use { statement ->
-                statement.setObject(1, deckId)
-                statement.executeQuery().use { rows ->
-                    if (!rows.next()) return@use null
-                    listOf(
-                        rows.getString(1),
-                        rows.getInt(2),
-                        rows.getInt(3),
-                        rows.getTimestamp(4).toInstant().toString(),
-                        rows.getString(5),
-                    )
-                }
-            } ?: return@use null
+            connection
+                .prepareStatement(
+                    """
+                    SELECT d.display_name, d.total_cards, d.distinct_cards, d.imported_at,
+                           u.display_name
+                      FROM imported_deck d
+                      JOIN app_user u ON u.user_id = d.owner_user_id
+                     WHERE d.deck_id = ?
+                    """.trimIndent(),
+                ).use { statement ->
+                    statement.setObject(1, deckId)
+                    statement.executeQuery().use { rows ->
+                        if (!rows.next()) return@use null
+                        listOf(
+                            rows.getString(1),
+                            rows.getInt(2),
+                            rows.getInt(3),
+                            rows.getTimestamp(4).toInstant().toString(),
+                            rows.getString(5),
+                        )
+                    }
+                } ?: return@use null
 
         val entries =
-            connection.prepareStatement(
-                """
-                SELECT e.line_number, e.quantity, e.card_name, e.set_code, e.collector_number,
-                       e.resolution_status, e.art_sha256, e.card_category,
-                       e.back_face_name, f.art_sha256
-                  FROM deck_entry e
-                  LEFT JOIN deck_face_art f
-                    ON f.deck_id = e.deck_id AND f.face_name = lower(e.back_face_name)
-                 WHERE e.deck_id = ? ORDER BY e.line_number
-                """.trimIndent(),
-            ).use { statement ->
-                statement.setObject(1, deckId)
-                statement.executeQuery().use { rows ->
-                    buildList {
-                        while (rows.next()) {
-                            val art = rows.getString(7)
-                            val backArt = rows.getString(10)
-                            add(
-                                DeckEntryView(
-                                    lineNumber = rows.getInt(1),
-                                    quantity = rows.getInt(2),
-                                    cardName = rows.getString(3),
-                                    setCode = rows.getString(4),
-                                    collectorNumber = rows.getString(5),
-                                    resolutionStatus = rows.getString(6),
-                                    artUrl = art?.let { "/api/pictures/$it" },
-                                    category = rows.getString(8),
-                                    backFaceName = backArt?.let { rows.getString(9) },
-                                    backArtUrl = backArt?.let { "/api/pictures/$it" },
-                                ),
-                            )
+            connection
+                .prepareStatement(
+                    """
+                    SELECT e.line_number, e.quantity, e.card_name, e.set_code, e.collector_number,
+                           e.resolution_status, e.art_sha256, e.card_category,
+                           e.back_face_name, f.art_sha256
+                      FROM deck_entry e
+                      LEFT JOIN deck_face_art f
+                        ON f.deck_id = e.deck_id AND f.face_name = lower(e.back_face_name)
+                     WHERE e.deck_id = ? ORDER BY e.line_number
+                    """.trimIndent(),
+                ).use { statement ->
+                    statement.setObject(1, deckId)
+                    statement.executeQuery().use { rows ->
+                        buildList {
+                            while (rows.next()) {
+                                val art = rows.getString(7)
+                                val backArt = rows.getString(10)
+                                add(
+                                    DeckEntryView(
+                                        lineNumber = rows.getInt(1),
+                                        quantity = rows.getInt(2),
+                                        cardName = rows.getString(3),
+                                        setCode = rows.getString(4),
+                                        collectorNumber = rows.getString(5),
+                                        resolutionStatus = rows.getString(6),
+                                        artUrl = art?.let { "/api/pictures/$it" },
+                                        category = rows.getString(8),
+                                        backFaceName = backArt?.let { rows.getString(9) },
+                                        backArtUrl = backArt?.let { "/api/pictures/$it" },
+                                    ),
+                                )
+                            }
                         }
                     }
                 }
-            }
 
         DeckDetail(
             deckId = deckId.toString(),
@@ -483,29 +491,30 @@ private fun deckTokens(
     connection: java.sql.Connection,
     deckId: UUID,
 ): List<DeckTokenView> =
-    connection.prepareStatement(
-        """
-        SELECT quantity, token_name, set_code, collector_number, art_sha256
-          FROM deck_token WHERE deck_id = ? ORDER BY line_number
-        """.trimIndent(),
-    ).use { statement ->
-        statement.setObject(1, deckId)
-        statement.executeQuery().use { rows ->
-            buildList {
-                while (rows.next()) {
-                    add(
-                        DeckTokenView(
-                            quantity = rows.getInt(1),
-                            name = rows.getString(2),
-                            setCode = rows.getString(3),
-                            collectorNumber = rows.getString(4),
-                            artUrl = rows.getString(5)?.let { "/api/pictures/$it" },
-                        ),
-                    )
+    connection
+        .prepareStatement(
+            """
+            SELECT quantity, token_name, set_code, collector_number, art_sha256
+              FROM deck_token WHERE deck_id = ? ORDER BY line_number
+            """.trimIndent(),
+        ).use { statement ->
+            statement.setObject(1, deckId)
+            statement.executeQuery().use { rows ->
+                buildList {
+                    while (rows.next()) {
+                        add(
+                            DeckTokenView(
+                                quantity = rows.getInt(1),
+                                name = rows.getString(2),
+                                setCode = rows.getString(3),
+                                collectorNumber = rows.getString(4),
+                                artUrl = rows.getString(5)?.let { "/api/pictures/$it" },
+                            ),
+                        )
+                    }
                 }
             }
         }
-    }
 
 /**
  * §2.79, §2.80 — remove the deck and its entries.
@@ -574,7 +583,8 @@ internal suspend fun ImportContext.handleImport(
                 // The uploaded filename is a LABEL, never a
                 // path: it is used for display and nothing
                 // else (§2.61).
-                originalName = part.originalFileName?.substringAfterLast('/')
+                originalName = part.originalFileName
+                    ?.substringAfterLast('/')
                     ?.substringAfterLast('\\') ?: originalName
                 upload.outputStream().use { out ->
                     part.streamProvider().use { input ->
@@ -667,7 +677,7 @@ private suspend fun ImportContext.importAndRespond(
             importer.import(request.upload, request.originalName, request.owner, requestedName)
         }
     when (val result = outcome) {
-        is ImportResult.Imported ->
+        is ImportResult.Imported -> {
             call.respond(
                 HttpStatusCode.Created,
                 ImportAcceptedResponse(
@@ -681,8 +691,9 @@ private suspend fun ImportContext.importAndRespond(
                     tokenPictures = result.tokenPictures,
                 ),
             )
+        }
 
-        is ImportResult.Duplicate ->
+        is ImportResult.Duplicate -> {
             call.respond(
                 // 409: the request was understood and refused
                 // because the deck already exists (owner
@@ -695,8 +706,9 @@ private suspend fun ImportContext.importAndRespond(
                     listOf(result.existingDeckId.toString()),
                 ),
             )
+        }
 
-        is ImportResult.NameTaken ->
+        is ImportResult.NameTaken -> {
             call.respond(
                 // 409 like a duplicate package, but a different
                 // code: this one is fixed by choosing a name.
@@ -707,11 +719,13 @@ private suspend fun ImportContext.importAndRespond(
                     listOf(result.displayName),
                 ),
             )
+        }
 
-        is ImportResult.Rejected ->
+        is ImportResult.Rejected -> {
             call.respond(
                 HttpStatusCode.UnprocessableEntity,
                 ImportRejectedResponse(result.code, result.detail, result.problems),
             )
+        }
     }
 }

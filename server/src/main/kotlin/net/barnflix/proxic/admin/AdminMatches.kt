@@ -42,7 +42,10 @@ data class AdminMatchView(
 )
 
 @Serializable
-data class AdminMatchesResponse(val matches: List<AdminMatchView>, val keepDays: Long)
+data class AdminMatchesResponse(
+    val matches: List<AdminMatchView>,
+    val keepDays: Long,
+)
 
 class AdminMatches(
     private val dataSource: DataSource,
@@ -51,46 +54,47 @@ class AdminMatches(
     /** The most recent matches, newest first. */
     fun list(limit: Int = RECENT): List<AdminMatchView> =
         dataSource.connection.use { connection ->
-            connection.prepareStatement(
-                """
-                SELECT m.match_id, m.status, m.created_at, m.ended_at,
-                       m.result_summary, m.failure_code,
-                       string_agg(p.display_name_snapshot, ' vs ' ORDER BY p.seat_number) AS players,
-                       string_agg(p.seat_number || '=' || p.display_name_snapshot, '|') AS seats
-                  FROM match m
-                  LEFT JOIN match_participant p ON p.match_id = m.match_id
-                 GROUP BY m.match_id
-                 ORDER BY m.created_at DESC
-                 LIMIT ?
-                """.trimIndent(),
-            ).use { statement ->
-                statement.setInt(1, limit)
-                statement.executeQuery().use { rows ->
-                    buildList {
-                        while (rows.next()) {
-                            val id = rows.getObject("match_id", UUID::class.java)
-                            val file = records.fileFor(id)
-                            add(
-                                AdminMatchView(
-                                    matchId = id.toString(),
-                                    status = rows.getString("status"),
-                                    createdAt = rows.getTimestamp("created_at").toInstant().toString(),
-                                    endedAt = rows.getTimestamp("ended_at")?.toInstant()?.toString(),
-                                    players = rows.getString("players").orEmpty(),
-                                    recordBytes = file.takeIf { it.isFile }?.length(),
-                                    ending =
-                                        endingOf(
-                                            rows.getString("status"),
-                                            rows.getString("result_summary"),
-                                            rows.getString("failure_code"),
-                                            seatNames(rows.getString("seats")),
-                                        ),
-                                ),
-                            )
+            connection
+                .prepareStatement(
+                    """
+                    SELECT m.match_id, m.status, m.created_at, m.ended_at,
+                           m.result_summary, m.failure_code,
+                           string_agg(p.display_name_snapshot, ' vs ' ORDER BY p.seat_number) AS players,
+                           string_agg(p.seat_number || '=' || p.display_name_snapshot, '|') AS seats
+                      FROM match m
+                      LEFT JOIN match_participant p ON p.match_id = m.match_id
+                     GROUP BY m.match_id
+                     ORDER BY m.created_at DESC
+                     LIMIT ?
+                    """.trimIndent(),
+                ).use { statement ->
+                    statement.setInt(1, limit)
+                    statement.executeQuery().use { rows ->
+                        buildList {
+                            while (rows.next()) {
+                                val id = rows.getObject("match_id", UUID::class.java)
+                                val file = records.fileFor(id)
+                                add(
+                                    AdminMatchView(
+                                        matchId = id.toString(),
+                                        status = rows.getString("status"),
+                                        createdAt = rows.getTimestamp("created_at").toInstant().toString(),
+                                        endedAt = rows.getTimestamp("ended_at")?.toInstant()?.toString(),
+                                        players = rows.getString("players").orEmpty(),
+                                        recordBytes = file.takeIf { it.isFile }?.length(),
+                                        ending =
+                                            endingOf(
+                                                rows.getString("status"),
+                                                rows.getString("result_summary"),
+                                                rows.getString("failure_code"),
+                                                seatNames(rows.getString("seats")),
+                                            ),
+                                    ),
+                                )
+                            }
                         }
                     }
                 }
-            }
         }
 
     val keepDays: Long get() = records.keep.toDays()
@@ -145,10 +149,13 @@ class AdminMatches(
 
         /** "1=RudeLeft|2=Pat" -> {1: RudeLeft, 2: Pat}. */
         fun seatNames(seats: String?): Map<Int, String> =
-            seats.orEmpty().split('|').mapNotNull { pair ->
-                val (seat, name) = pair.split('=', limit = 2).takeIf { it.size == 2 } ?: return@mapNotNull null
-                seat.toIntOrNull()?.let { it to name }
-            }.toMap()
+            seats
+                .orEmpty()
+                .split('|')
+                .mapNotNull { pair ->
+                    val (seat, name) = pair.split('=', limit = 2).takeIf { it.size == 2 } ?: return@mapNotNull null
+                    seat.toIntOrNull()?.let { it to name }
+                }.toMap()
 
         private val REASON = Regex("""\(([^)]*)\)""")
         private val QUOTED = Regex("""'([^']+)'""")

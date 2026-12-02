@@ -126,7 +126,9 @@ fun interface SpectatorsTold {
  * told how it ended instead of nothing. The outcome is public: the Hall of
  * Champions shows it.
  */
-class SpectatorEndings(private val spectators: MatchWatchers) : SpectatorsTold {
+class SpectatorEndings(
+    private val spectators: MatchWatchers,
+) : SpectatorsTold {
     private val kept =
         java.util.Collections.synchronizedMap(
             object : LinkedHashMap<UUID, JsonObject>() {

@@ -48,23 +48,36 @@ data class CreateAccountRequest(
 )
 
 @Serializable
-data class StatusRequest(val status: String = "")
+data class StatusRequest(
+    val status: String = "",
+)
 
 @Serializable
-data class RoleRequest(val role: String = "")
+data class RoleRequest(
+    val role: String = "",
+)
 
 /** Spec 0026 — an account's email address, from the Admin page. */
 @Serializable
-data class AccountEmailRequest(val email: String = "")
+data class AccountEmailRequest(
+    val email: String = "",
+)
 
 @Serializable
-data class AccountsResponse(val accounts: List<AdminAccountView>)
+data class AccountsResponse(
+    val accounts: List<AdminAccountView>,
+)
 
 @Serializable
-data class SignInsResponse(val events: List<SignInView>)
+data class SignInsResponse(
+    val events: List<SignInView>,
+)
 
 @Serializable
-data class DoneResponse(val username: String, val detail: String)
+data class DoneResponse(
+    val username: String,
+    val detail: String,
+)
 
 /** What is written down: admin actions, and the sign-in attempts the page reads. */
 class AdminRecords(
@@ -201,14 +214,16 @@ internal suspend fun ApplicationCall.answer(
     said: (String) -> String,
 ) {
     when (change) {
-        AdminChange.NotFound ->
+        AdminChange.NotFound -> {
             respond(HttpStatusCode.NotFound, ErrorResponse("ACCOUNT_NOT_FOUND", "No such account.", null))
+        }
 
-        is AdminChange.Refused ->
+        is AdminChange.Refused -> {
             respond(
                 if (change.code == "LAST_ADMIN") HttpStatusCode.Conflict else HttpStatusCode.UnprocessableEntity,
                 ErrorResponse(change.code, change.detail, null),
             )
+        }
 
         is AdminChange.Done -> {
             admin.records.actions.record(by.user.userId, by.user.username, action, change.username, detail)
@@ -265,7 +280,9 @@ private suspend fun io.ktor.util.pipeline.PipelineContext<Unit, ApplicationCall>
     val by = call.asAdmin(admin) ?: return
     val userId = call.userIdParam() ?: return
     val status =
-        runCatching { call.receive<StatusRequest>() }.getOrNull()?.status
+        runCatching { call.receive<StatusRequest>() }
+            .getOrNull()
+            ?.status
             ?.let { s -> AccountStatus.entries.firstOrNull { it.name == s } }
             ?: return call.respond(
                 HttpStatusCode.BadRequest,
@@ -281,7 +298,9 @@ private suspend fun io.ktor.util.pipeline.PipelineContext<Unit, ApplicationCall>
     val by = call.asAdmin(admin) ?: return
     val userId = call.userIdParam() ?: return
     val role =
-        runCatching { call.receive<RoleRequest>() }.getOrNull()?.role
+        runCatching { call.receive<RoleRequest>() }
+            .getOrNull()
+            ?.role
             ?.let { r -> Role.entries.firstOrNull { it.name == r } }
             ?: return call.respond(
                 HttpStatusCode.BadRequest,

@@ -93,8 +93,13 @@ object ImpostorWorker {
 
     /** The impostor's pid, from the first line it wrote. */
     fun pidOf(heard: File): Long? =
-        heard.takeIf { it.isFile }?.readLines()?.firstOrNull { it.startsWith("pid ") }
-            ?.removePrefix("pid ")?.trim()?.toLongOrNull()
+        heard
+            .takeIf { it.isFile }
+            ?.readLines()
+            ?.firstOrNull { it.startsWith("pid ") }
+            ?.removePrefix("pid ")
+            ?.trim()
+            ?.toLongOrNull()
 
     /** Everything the server sent it, in order. */
     fun linesHeard(heard: File): List<String> {

@@ -90,14 +90,23 @@ private suspend fun DefaultWebSocketServerSession.watchEarly(
         // HID-001 -- a player of this game is never given their seat here, nor
         // the public view as a stand-in: the address is not theirs (the API
         // answers 409 "This is your own game"). Nothing is sent before the close.
-        match != null && match.participants.any { it.userId == user.userId } -> close(noGame())
+        match != null && match.participants.any { it.userId == user.userId } -> {
+            close(noGame())
+        }
+
         match != null && mayWatch(match, runtime) -> {
             val asks = hub.deltas.asked(call.request.queryParameters["deltas"])
             spectate(match.matchId, user, runtime, hub, asks.spectators, resumeFrom = null)
         }
+
         // Spec 0067 -- the room's game just ended here: told how, then closed normally.
-        match == null && toldTheEnd(roomId?.let { hub.endings.lastIn(it) }, hub) -> Unit
+        match == null && toldTheEnd(roomId?.let { hub.endings.lastIn(it) }, hub) -> {
+            Unit
+        }
+
         // No room, no game, or one not yet past its opening hands.
-        else -> close(noGame())
+        else -> {
+            close(noGame())
+        }
     }
 }

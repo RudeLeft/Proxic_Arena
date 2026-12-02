@@ -113,21 +113,29 @@ class MatchSetupServiceTest {
     ): UUID {
         val deckId = UUID.randomUUID()
         database!!.dataSource().connection.use { connection ->
-            connection.prepareStatement(
-                """
-                INSERT INTO imported_deck
-                    (deck_id, display_name, source_filename, package_sha256,
-                     total_cards, distinct_cards, import_schema_version,
-                     owner_user_id)
-                VALUES (?, ?, 'test.zip', ?, 60, 15, 1, ?)
-                """.trimIndent(),
-            ).use {
-                it.setObject(1, deckId)
-                it.setString(2, name)
-                it.setString(3, deckId.toString().replace("-", "").repeat(2).take(64))
-                it.setObject(4, ownerId)
-                it.executeUpdate()
-            }
+            connection
+                .prepareStatement(
+                    """
+                    INSERT INTO imported_deck
+                        (deck_id, display_name, source_filename, package_sha256,
+                         total_cards, distinct_cards, import_schema_version,
+                         owner_user_id)
+                    VALUES (?, ?, 'test.zip', ?, 60, 15, 1, ?)
+                    """.trimIndent(),
+                ).use {
+                    it.setObject(1, deckId)
+                    it.setString(2, name)
+                    it.setString(
+                        3,
+                        deckId
+                            .toString()
+                            .replace("-", "")
+                            .repeat(2)
+                            .take(64),
+                    )
+                    it.setObject(4, ownerId)
+                    it.executeUpdate()
+                }
         }
         return deckId
     }
@@ -283,7 +291,10 @@ class MatchSetupServiceTest {
         assertEquals(RoomStatus.OPEN, after.status)
         assertNull(setups().readySetup(room.roomId))
         assertTrue(
-            after.members.first { it.userId == guest }.ready.not(),
+            after.members
+                .first { it.userId == guest }
+                .ready
+                .not(),
             "the rejected player's readiness should be cleared",
         )
         assertTrue(
@@ -373,7 +384,8 @@ class MatchSetupServiceTest {
         val deleted =
             runCatching {
                 database!!.dataSource().connection.use { connection ->
-                    connection.prepareStatement("DELETE FROM imported_deck WHERE deck_id = ?")
+                    connection
+                        .prepareStatement("DELETE FROM imported_deck WHERE deck_id = ?")
                         .use {
                             it.setObject(1, deckId)
                             it.executeUpdate()
@@ -397,7 +409,8 @@ class MatchSetupServiceTest {
         val deleted =
             runCatching {
                 database!!.dataSource().connection.use { connection ->
-                    connection.prepareStatement("DELETE FROM imported_deck WHERE deck_id = ?")
+                    connection
+                        .prepareStatement("DELETE FROM imported_deck WHERE deck_id = ?")
                         .use {
                             it.setObject(1, deckId)
                             it.executeUpdate()

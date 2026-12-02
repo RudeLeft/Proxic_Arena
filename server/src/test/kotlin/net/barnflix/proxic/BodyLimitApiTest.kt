@@ -74,11 +74,17 @@ class BodyLimitApiTest {
             databaseUserValue = container!!.username,
         )
 
-    private class Signed(val token: String, val csrf: String)
+    private class Signed(
+        val token: String,
+        val csrf: String,
+    )
 
     private fun HttpResponse.cookie(name: String): String =
-        headers.getAll(HttpHeaders.SetCookie)!!.first { it.startsWith("$name=") }
-            .substringAfter("=").substringBefore(";")
+        headers
+            .getAll(HttpHeaders.SetCookie)!!
+            .first { it.startsWith("$name=") }
+            .substringAfter("=")
+            .substringBefore(";")
 
     private suspend fun ApplicationTestBuilder.signIn(): Signed {
         val response =
@@ -96,8 +102,13 @@ class BodyLimitApiTest {
     }
 
     private suspend fun HttpResponse.errorCode(): String? =
-        runCatching { Json.parseToJsonElement(bodyAsText()).jsonObject["errorCode"]?.jsonPrimitive?.content }
-            .getOrNull()
+        runCatching {
+            Json
+                .parseToJsonElement(bodyAsText())
+                .jsonObject["errorCode"]
+                ?.jsonPrimitive
+                ?.content
+        }.getOrNull()
 
     private suspend fun HttpResponse.assertTooLarge(what: String) {
         val text = bodyAsText()
@@ -115,7 +126,8 @@ class BodyLimitApiTest {
         testApplication {
             application { module(config()) }
             val limit = Limits.bodyLimitFor(deviceLink)
-            client.post(deviceLink) { setBody(ChunkedBody(ChunkedBody.padded(wrongCode, limit + 1))) }
+            client
+                .post(deviceLink) { setBody(ChunkedBody(ChunkedBody.padded(wrongCode, limit + 1))) }
                 .assertTooLarge("chunked, limit + 1")
         }
 
@@ -136,10 +148,11 @@ class BodyLimitApiTest {
         testApplication {
             application { module(config()) }
             val limit = Limits.bodyLimitFor(deviceLink)
-            client.post(deviceLink) {
-                contentType(ContentType.Application.Json)
-                setBody(String(ChunkedBody.padded(wrongCode, limit + 1)))
-            }.assertTooLarge("declared, limit + 1")
+            client
+                .post(deviceLink) {
+                    contentType(ContentType.Application.Json)
+                    setBody(String(ChunkedBody.padded(wrongCode, limit + 1)))
+                }.assertTooLarge("declared, limit + 1")
         }
 
     /** F-0118-D: a real link, as the Deck Builder sends it, still works -- declared or chunked. */
@@ -151,7 +164,11 @@ class BodyLimitApiTest {
             repeat(2) { attempt ->
                 val made = client.post("/api/auth/device-codes") { authed(pat) }
                 assertEquals(HttpStatusCode.OK, made.status, made.bodyAsText())
-                val code = Json.parseToJsonElement(made.bodyAsText()).jsonObject["code"]!!.jsonPrimitive.content
+                val code =
+                    Json
+                        .parseToJsonElement(made.bodyAsText())
+                        .jsonObject["code"]!!
+                        .jsonPrimitive.content
                 val body = """{"code":"$code","deviceName":"Pat's desktop"}"""
                 val linked =
                     client.post(deviceLink) {
@@ -178,10 +195,11 @@ class BodyLimitApiTest {
             // and nothing is saved; that answer means the body was read whole.
             val empty = """{"kind":"PROBLEM","answers":{"happened":"  "}}"""
 
-            client.post("/api/reports") {
-                authed(pat)
-                setBody(ChunkedBody(ChunkedBody.padded(empty, limit + 1)))
-            }.assertTooLarge("report, chunked, limit + 1")
+            client
+                .post("/api/reports") {
+                    authed(pat)
+                    setBody(ChunkedBody(ChunkedBody.padded(empty, limit + 1)))
+                }.assertTooLarge("report, chunked, limit + 1")
 
             val atLimit =
                 client.post("/api/reports") {

@@ -18,20 +18,23 @@ import javax.sql.DataSource
 /** The worker's reason a match stopped, as long as anybody needs to read it. */
 private const val MAX_FAILURE_DETAIL = 2000
 
-internal class MatchRecords(private val dataSource: DataSource) {
+internal class MatchRecords(
+    private val dataSource: DataSource,
+) {
     /** §6.17 — Forge reached the running milestone. */
     fun recordRunning(
         matchId: UUID,
         at: Instant,
     ) {
         dataSource.connection.use { connection ->
-            connection.prepareStatement(
-                "UPDATE match SET status = 'RUNNING', started_at = ? WHERE match_id = ?",
-            ).use {
-                it.setTimestamp(1, java.sql.Timestamp.from(at))
-                it.setObject(2, matchId)
-                it.executeUpdate()
-            }
+            connection
+                .prepareStatement(
+                    "UPDATE match SET status = 'RUNNING', started_at = ? WHERE match_id = ?",
+                ).use {
+                    it.setTimestamp(1, java.sql.Timestamp.from(at))
+                    it.setObject(2, matchId)
+                    it.executeUpdate()
+                }
         }
     }
 
@@ -45,15 +48,16 @@ internal class MatchRecords(private val dataSource: DataSource) {
             // Spec 0128 -- only a start still LAUNCHING: a match ended while
             // it started (Abandon, or "End the game" before the first turn,
             // which stops the worker and so fails the start) stays TERMINATED.
-            connection.prepareStatement(
-                "UPDATE match SET status = 'FAILED_STARTUP', failure_code = ?, ended_at = ? " +
-                    "WHERE match_id = ? AND status = 'LAUNCHING'",
-            ).use {
-                it.setString(1, code)
-                it.setTimestamp(2, java.sql.Timestamp.from(at))
-                it.setObject(3, matchId)
-                it.executeUpdate() == 1
-            }
+            connection
+                .prepareStatement(
+                    "UPDATE match SET status = 'FAILED_STARTUP', failure_code = ?, ended_at = ? " +
+                        "WHERE match_id = ? AND status = 'LAUNCHING'",
+                ).use {
+                    it.setString(1, code)
+                    it.setTimestamp(2, java.sql.Timestamp.from(at))
+                    it.setObject(3, matchId)
+                    it.executeUpdate() == 1
+                }
         }
 
     /**
@@ -72,28 +76,30 @@ internal class MatchRecords(private val dataSource: DataSource) {
         // acted on. CI's slower runner caught a test reading it.
         net.barnflix.proxic.room.MatchSetupStore(dataSource).inTransaction { connection ->
             val released =
-                connection.prepareStatement(
-                    // Spec 0054: back in the lobby with a fresh clock -- it was
-                    // counted from the game's start, and a room back from a
-                    // two-hour game closed at the next sweep.
-                    "UPDATE room SET status = 'OPEN', revision = revision + 1, last_activity_at = now() " +
-                        "WHERE room_id = ? AND status = 'IN_MATCH'",
-                ).use {
-                    it.setObject(1, roomId)
-                    it.executeUpdate()
-                }
+                connection
+                    .prepareStatement(
+                        // Spec 0054: back in the lobby with a fresh clock -- it was
+                        // counted from the game's start, and a room back from a
+                        // two-hour game closed at the next sweep.
+                        "UPDATE room SET status = 'OPEN', revision = revision + 1, last_activity_at = now() " +
+                            "WHERE room_id = ? AND status = 'IN_MATCH'",
+                    ).use {
+                        it.setObject(1, roomId)
+                        it.executeUpdate()
+                    }
             // ONLY if this call is the one that unlocked it. The
             // readiness clear is unconditional SQL and would
             // otherwise un-ready a room that is merely prepared --
             // a release arriving late for a room that had already
             // moved on would quietly undo everybody's tick.
             if (released == 0) return@inTransaction
-            connection.prepareStatement(
-                "UPDATE room_member SET ready = FALSE WHERE room_id = ?",
-            ).use {
-                it.setObject(1, roomId)
-                it.executeUpdate()
-            }
+            connection
+                .prepareStatement(
+                    "UPDATE room_member SET ready = FALSE WHERE room_id = ?",
+                ).use {
+                    it.setObject(1, roomId)
+                    it.executeUpdate()
+                }
         }
     }
 
@@ -112,19 +118,20 @@ internal class MatchRecords(private val dataSource: DataSource) {
     ) {
         val failed = outcome.kind == GameOutcome.FAILED
         dataSource.connection.use { connection ->
-            connection.prepareStatement(
-                "UPDATE match SET status = ?, result_summary = ?, failure_code = ?, " +
-                    "failure_detail = ?, ended_at = ? WHERE match_id = ? AND status = 'RUNNING'",
-            ).use {
-                it.setString(1, if (failed) "FAILED_RUNTIME" else "ENDED")
-                it.setString(2, if (failed) null else summaryOf(outcome))
-                it.setString(3, if (failed) "WORKER_STOPPED" else null)
-                // Why, for the Admin page (V016); never for the players.
-                it.setString(4, if (failed) outcome.detail?.take(MAX_FAILURE_DETAIL) else null)
-                it.setTimestamp(5, java.sql.Timestamp.from(at))
-                it.setObject(6, matchId)
-                it.executeUpdate()
-            }
+            connection
+                .prepareStatement(
+                    "UPDATE match SET status = ?, result_summary = ?, failure_code = ?, " +
+                        "failure_detail = ?, ended_at = ? WHERE match_id = ? AND status = 'RUNNING'",
+                ).use {
+                    it.setString(1, if (failed) "FAILED_RUNTIME" else "ENDED")
+                    it.setString(2, if (failed) null else summaryOf(outcome))
+                    it.setString(3, if (failed) "WORKER_STOPPED" else null)
+                    // Why, for the Admin page (V016); never for the players.
+                    it.setString(4, if (failed) outcome.detail?.take(MAX_FAILURE_DETAIL) else null)
+                    it.setTimestamp(5, java.sql.Timestamp.from(at))
+                    it.setObject(6, matchId)
+                    it.executeUpdate()
+                }
         }
     }
 
@@ -138,12 +145,19 @@ internal class MatchRecords(private val dataSource: DataSource) {
      */
     private fun summaryOf(outcome: GameOutcome): String =
         when (outcome.kind) {
-            GameOutcome.WINNER ->
+            GameOutcome.WINNER -> {
                 "winner:seat ${outcome.winningSeat} on turn ${outcome.turn}" +
                     (outcome.reason?.let { " ($it)" } ?: "") +
                     (outcome.concededSeat?.let { " (seat $it conceded)" } ?: "")
-            GameOutcome.DRAW -> "draw on turn ${outcome.turn}"
-            else -> "no result on turn ${outcome.turn}"
+            }
+
+            GameOutcome.DRAW -> {
+                "draw on turn ${outcome.turn}"
+            }
+
+            else -> {
+                "no result on turn ${outcome.turn}"
+            }
         }
 
     /**
@@ -166,14 +180,15 @@ internal class MatchRecords(private val dataSource: DataSource) {
     ): Boolean =
         dataSource.connection.use { connection ->
             // Spec 0056 — the restart's own code (MatchRecovery), and no summary: no result.
-            connection.prepareStatement(
-                "UPDATE match SET status = 'FAILED_RUNTIME', failure_code = 'SERVER_RESTARTED', ended_at = ? " +
-                    "WHERE match_id = ? AND status IN ('LAUNCHING', 'RUNNING')",
-            ).use {
-                it.setTimestamp(1, java.sql.Timestamp.from(at))
-                it.setObject(2, matchId)
-                it.executeUpdate() == 1
-            }
+            connection
+                .prepareStatement(
+                    "UPDATE match SET status = 'FAILED_RUNTIME', failure_code = 'SERVER_RESTARTED', ended_at = ? " +
+                        "WHERE match_id = ? AND status IN ('LAUNCHING', 'RUNNING')",
+                ).use {
+                    it.setTimestamp(1, java.sql.Timestamp.from(at))
+                    it.setObject(2, matchId)
+                    it.executeUpdate() == 1
+                }
         }
 
     fun recordTerminated(
@@ -181,14 +196,15 @@ internal class MatchRecords(private val dataSource: DataSource) {
         at: Instant,
     ): Boolean =
         dataSource.connection.use { connection ->
-            connection.prepareStatement(
-                "UPDATE match SET status = 'TERMINATED', ended_at = ? " +
-                    "WHERE match_id = ? AND status IN ('LAUNCHING', 'RUNNING')",
-            ).use {
-                it.setTimestamp(1, java.sql.Timestamp.from(at))
-                it.setObject(2, matchId)
-                it.executeUpdate() == 1
-            }
+            connection
+                .prepareStatement(
+                    "UPDATE match SET status = 'TERMINATED', ended_at = ? " +
+                        "WHERE match_id = ? AND status IN ('LAUNCHING', 'RUNNING')",
+                ).use {
+                    it.setTimestamp(1, java.sql.Timestamp.from(at))
+                    it.setObject(2, matchId)
+                    it.executeUpdate() == 1
+                }
         }
 
     /**
@@ -229,10 +245,11 @@ internal class MatchRecords(private val dataSource: DataSource) {
      */
     fun artFor(match: Match): Map<Int, Map<String, String>> =
         dataSource.connection.use { connection ->
-            match.participants.mapNotNull { participant ->
-                val deckId = participant.deckId ?: return@mapNotNull null
-                participant.seatNumber to artOf(connection, deckId)
-            }.toMap()
+            match.participants
+                .mapNotNull { participant ->
+                    val deckId = participant.deckId ?: return@mapNotNull null
+                    participant.seatNumber to artOf(connection, deckId)
+                }.toMap()
         }
 
     /**
@@ -247,33 +264,34 @@ internal class MatchRecords(private val dataSource: DataSource) {
         connection: Connection,
         deckId: UUID,
     ): List<DeckEntry> =
-        connection.prepareStatement(
-            """
-            SELECT quantity, card_name, resolved_set, resolved_number,
-                   source_text, line_number
-              FROM deck_entry
-             WHERE deck_id = ?
-             ORDER BY line_number
-            """.trimIndent(),
-        ).use { statement ->
-            statement.setObject(1, deckId)
-            statement.executeQuery().use { rows ->
-                buildList {
-                    while (rows.next()) {
-                        add(
-                            DeckEntry(
-                                quantity = rows.getInt(1),
-                                name = rows.getString(2),
-                                setCode = rows.getString(3),
-                                collectorNumber = rows.getString(4),
-                                sourceText = rows.getString(5),
-                                lineNumber = rows.getInt(6),
-                            ),
-                        )
+        connection
+            .prepareStatement(
+                """
+                SELECT quantity, card_name, resolved_set, resolved_number,
+                       source_text, line_number
+                  FROM deck_entry
+                 WHERE deck_id = ?
+                 ORDER BY line_number
+                """.trimIndent(),
+            ).use { statement ->
+                statement.setObject(1, deckId)
+                statement.executeQuery().use { rows ->
+                    buildList {
+                        while (rows.next()) {
+                            add(
+                                DeckEntry(
+                                    quantity = rows.getInt(1),
+                                    name = rows.getString(2),
+                                    setCode = rows.getString(3),
+                                    collectorNumber = rows.getString(4),
+                                    sourceText = rows.getString(5),
+                                    lineNumber = rows.getInt(6),
+                                ),
+                            )
+                        }
                     }
                 }
             }
-        }
 }
 
 /**
@@ -287,30 +305,31 @@ private fun artOf(
     connection: Connection,
     deckId: UUID,
 ): Map<String, String> =
-    connection.prepareStatement(
-        """
-        SELECT card_name, art_sha256, resolved_set, resolved_number
-          FROM deck_entry
-         WHERE deck_id = ? AND art_sha256 IS NOT NULL
-        """.trimIndent(),
-    ).use { statement ->
-        statement.setObject(1, deckId)
-        statement.executeQuery().use { rows ->
-            buildMap {
-                while (rows.next()) {
-                    put(rows.getString(1), rows.getString(2))
-                    // P6-BD -- and by the printing Forge resolved, which
-                    // is what a snapshot names ("M10/242"), so two
-                    // printings of one card keep their own pictures.
-                    val set = rows.getString(3)
-                    val number = rows.getString(4)
-                    if (set != null && number != null) {
-                        put("${MatchArt.PRINTING}$set/$number|${rows.getString(1)}", rows.getString(2))
+    connection
+        .prepareStatement(
+            """
+            SELECT card_name, art_sha256, resolved_set, resolved_number
+              FROM deck_entry
+             WHERE deck_id = ? AND art_sha256 IS NOT NULL
+            """.trimIndent(),
+        ).use { statement ->
+            statement.setObject(1, deckId)
+            statement.executeQuery().use { rows ->
+                buildMap {
+                    while (rows.next()) {
+                        put(rows.getString(1), rows.getString(2))
+                        // P6-BD -- and by the printing Forge resolved, which
+                        // is what a snapshot names ("M10/242"), so two
+                        // printings of one card keep their own pictures.
+                        val set = rows.getString(3)
+                        val number = rows.getString(4)
+                        if (set != null && number != null) {
+                            put("${MatchArt.PRINTING}$set/$number|${rows.getString(1)}", rows.getString(2))
+                        }
                     }
                 }
             }
-        }
-    } + faceArtOf(connection, deckId) + tokenArtOf(connection, deckId) +
+        } + faceArtOf(connection, deckId) + tokenArtOf(connection, deckId) +
         cropArtOf(connection, deckId).let {
             it + printingCropsOf(connection, deckId, it)
         }
@@ -345,28 +364,29 @@ private fun printingCropsOf(
     deckId: UUID,
     crops: Map<String, String>,
 ): Map<String, String> =
-    connection.prepareStatement(
-        """
-        SELECT card_name, set_code, collector_number, resolved_set, resolved_number
-          FROM deck_entry
-         WHERE deck_id = ? AND set_code IS NOT NULL AND collector_number IS NOT NULL
-           AND resolved_set IS NOT NULL AND resolved_number IS NOT NULL
-        """.trimIndent(),
-    ).use { statement ->
-        statement.setObject(1, deckId)
-        statement.executeQuery().use { rows ->
-            buildMap {
-                while (rows.next()) {
-                    val front = rows.getString(1).substringBefore(" // ").trim()
-                    val crop = crops[MatchArt.CROP + printingKey(front, rows.getString(2), rows.getString(3))]
-                    if (crop != null) {
-                        val printing = "${rows.getString(4)}/${rows.getString(5)}"
-                        put(MatchArt.cropOfPrinting(printing, front), crop)
+    connection
+        .prepareStatement(
+            """
+            SELECT card_name, set_code, collector_number, resolved_set, resolved_number
+              FROM deck_entry
+             WHERE deck_id = ? AND set_code IS NOT NULL AND collector_number IS NOT NULL
+               AND resolved_set IS NOT NULL AND resolved_number IS NOT NULL
+            """.trimIndent(),
+        ).use { statement ->
+            statement.setObject(1, deckId)
+            statement.executeQuery().use { rows ->
+                buildMap {
+                    while (rows.next()) {
+                        val front = rows.getString(1).substringBefore(" // ").trim()
+                        val crop = crops[MatchArt.CROP + printingKey(front, rows.getString(2), rows.getString(3))]
+                        if (crop != null) {
+                            val printing = "${rows.getString(4)}/${rows.getString(5)}"
+                            put(MatchArt.cropOfPrinting(printing, front), crop)
+                        }
                     }
                 }
             }
         }
-    }
 
 /**
  * §7.59 — the other faces' pictures (a back face, by its own name,
@@ -394,18 +414,24 @@ private fun tokenArtOf(
     connection: Connection,
     deckId: UUID,
 ): Map<String, String> =
-    connection.prepareStatement(
-        "SELECT token_name, art_sha256 FROM deck_token " +
-            "WHERE deck_id = ? AND art_sha256 IS NOT NULL ORDER BY line_number",
-    ).use { statement ->
-        statement.setObject(1, deckId)
-        statement.executeQuery().use { rows ->
-            buildMap {
-                while (rows.next()) {
-                    val name = rows.getString(1).substringBefore(" // ").trim().lowercase()
-                    // The first line of a name wins, as a deck lists it.
-                    putIfAbsent(MatchArt.TOKEN + name, rows.getString(2))
+    connection
+        .prepareStatement(
+            "SELECT token_name, art_sha256 FROM deck_token " +
+                "WHERE deck_id = ? AND art_sha256 IS NOT NULL ORDER BY line_number",
+        ).use { statement ->
+            statement.setObject(1, deckId)
+            statement.executeQuery().use { rows ->
+                buildMap {
+                    while (rows.next()) {
+                        val name =
+                            rows
+                                .getString(1)
+                                .substringBefore(" // ")
+                                .trim()
+                                .lowercase()
+                        // The first line of a name wins, as a deck lists it.
+                        putIfAbsent(MatchArt.TOKEN + name, rows.getString(2))
+                    }
                 }
             }
         }
-    }

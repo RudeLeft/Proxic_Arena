@@ -86,18 +86,19 @@ class RoomService(
     fun roomOf(userId: UUID): Room? =
         store.withConnection { connection ->
             val roomId =
-                connection.prepareStatement(
-                    """
-                    SELECT m.room_id FROM room_member m
-                      JOIN room r ON r.room_id = m.room_id
-                     WHERE m.user_id = ? AND r.status IN ('OPEN', 'READY_FOR_MATCH', 'IN_MATCH')
-                    """.trimIndent(),
-                ).use { statement ->
-                    statement.setObject(1, userId)
-                    statement.executeQuery().use { rows ->
-                        if (rows.next()) rows.getObject(1, UUID::class.java) else null
+                connection
+                    .prepareStatement(
+                        """
+                        SELECT m.room_id FROM room_member m
+                          JOIN room r ON r.room_id = m.room_id
+                         WHERE m.user_id = ? AND r.status IN ('OPEN', 'READY_FOR_MATCH', 'IN_MATCH')
+                        """.trimIndent(),
+                    ).use { statement ->
+                        statement.setObject(1, userId)
+                        statement.executeQuery().use { rows ->
+                            if (rows.next()) rows.getObject(1, UUID::class.java) else null
+                        }
                     }
-                }
             roomId?.let { store.load(connection, it) }
         }
 
@@ -124,19 +125,20 @@ class RoomService(
                 }
 
                 val roomId = UUID.randomUUID()
-                connection.prepareStatement(
-                    """
-                    INSERT INTO room (room_id, host_user_id, preset_id, desired_player_count, status, name)
-                    VALUES (?, ?, ?, ?, 'OPEN', ?)
-                    """.trimIndent(),
-                ).use {
-                    it.setObject(1, roomId)
-                    it.setObject(2, hostUserId)
-                    it.setString(3, PRESET_OPEN_FORMAT)
-                    it.setInt(4, OPEN_FORMAT_PLAYERS)
-                    it.setString(5, name)
-                    it.executeUpdate()
-                }
+                connection
+                    .prepareStatement(
+                        """
+                        INSERT INTO room (room_id, host_user_id, preset_id, desired_player_count, status, name)
+                        VALUES (?, ?, ?, ?, 'OPEN', ?)
+                        """.trimIndent(),
+                    ).use {
+                        it.setObject(1, roomId)
+                        it.setObject(2, hostUserId)
+                        it.setString(3, PRESET_OPEN_FORMAT)
+                        it.setInt(4, OPEN_FORMAT_PLAYERS)
+                        it.setString(5, name)
+                        it.executeUpdate()
+                    }
                 store.seat(connection, roomId, hostUserId, seatNumber = 1)
                 RoomResult.Ok(store.load(connection, roomId)!!)
             }
@@ -157,18 +159,22 @@ class RoomService(
                         ?: return@inTransaction RoomResult.Refused(RoomError.NotFound)
 
                 when {
-                    room.status != RoomStatus.OPEN ->
+                    room.status != RoomStatus.OPEN -> {
                         RoomResult.Refused(RoomError.NotOpen)
+                    }
 
-                    room.isMember(userId) ->
+                    room.isMember(userId) -> {
                         RoomResult.Refused(RoomError.AlreadyMember)
+                    }
 
-                    store.activeRoomOf(connection, userId, includeInMatch = true) != null ->
+                    store.activeRoomOf(connection, userId, includeInMatch = true) != null -> {
                         RoomResult.Refused(RoomError.AlreadyInARoom)
+                    }
 
-                    room.isFull() ->
+                    room.isFull() -> {
                         // §5.22 — never silently create another seat.
                         RoomResult.Refused(RoomError.Full)
+                    }
 
                     else -> {
                         // §5.27 — the next free seat, not a chosen one.
@@ -239,23 +245,29 @@ class RoomService(
             stale(room, expectedRevision)?.let { return@inTransaction it }
 
             when {
-                !room.isHost(hostUserId) -> RoomResult.Refused(RoomError.HostRequired)
+                !room.isHost(hostUserId) -> {
+                    RoomResult.Refused(RoomError.HostRequired)
+                }
 
                 // §6.152 — and the host cannot remove somebody out
                 // of a game they are playing.
-                room.status == RoomStatus.IN_MATCH ->
+                room.status == RoomStatus.IN_MATCH -> {
                     RoomResult.Refused(RoomError.MatchInProgress)
+                }
 
                 // Leaving is `leave`. Removing yourself as host would
                 // close the room through a door marked "kick", which
                 // is the kind of surprise that makes people distrust
                 // a control.
-                targetUserId == hostUserId ->
+                targetUserId == hostUserId -> {
                     RoomResult.Refused(
                         RoomError.InvalidConfiguration("The host cannot remove themselves."),
                     )
+                }
 
-                !room.isMember(targetUserId) -> RoomResult.Refused(RoomError.NotFound)
+                !room.isMember(targetUserId) -> {
+                    RoomResult.Refused(RoomError.NotFound)
+                }
 
                 else -> {
                     store.removeMember(connection, roomId, targetUserId)
@@ -315,39 +327,47 @@ class RoomService(
             stale(room, expectedRevision)?.let { return@inTransaction it }
 
             when {
-                !room.isHost(hostUserId) -> RoomResult.Refused(RoomError.HostRequired)
+                !room.isHost(hostUserId) -> {
+                    RoomResult.Refused(RoomError.HostRequired)
+                }
 
                 // §6.152 — and the host cannot remove somebody out
                 // of a game they are playing.
-                room.status == RoomStatus.IN_MATCH ->
+                room.status == RoomStatus.IN_MATCH -> {
                     RoomResult.Refused(RoomError.MatchInProgress)
+                }
 
-                room.status != RoomStatus.OPEN -> RoomResult.Refused(RoomError.NotOpen)
+                room.status != RoomStatus.OPEN -> {
+                    RoomResult.Refused(RoomError.NotOpen)
+                }
 
-                count != OPEN_FORMAT_PLAYERS ->
+                count != OPEN_FORMAT_PLAYERS -> {
                     RoomResult.Refused(
                         RoomError.InvalidConfiguration(
                             "Open Format is a two-player game.",
                         ),
                     )
+                }
 
                 // §5.35 — a seat cannot be configured away from the
                 // person sitting in it.
-                count < room.members.size ->
+                count < room.members.size -> {
                     RoomResult.Refused(
                         RoomError.InvalidConfiguration(
                             "Someone is sitting in a seat this change would remove.",
                         ),
                     )
+                }
 
                 else -> {
-                    connection.prepareStatement(
-                        "UPDATE room SET desired_player_count = ? WHERE room_id = ?",
-                    ).use {
-                        it.setInt(1, count)
-                        it.setObject(2, roomId)
-                        it.executeUpdate()
-                    }
+                    connection
+                        .prepareStatement(
+                            "UPDATE room SET desired_player_count = ? WHERE room_id = ?",
+                        ).use {
+                            it.setInt(1, count)
+                            it.setObject(2, roomId)
+                            it.executeUpdate()
+                        }
                     // §5.36 — a material configuration change
                     // invalidates readiness. Everyone agreed to the
                     // old shape, not this one.
@@ -382,29 +402,35 @@ class RoomService(
             stale(room, expectedRevision)?.let { return@inTransaction it }
 
             when {
-                !room.isMember(userId) -> RoomResult.Refused(RoomError.NotFound)
+                !room.isMember(userId) -> {
+                    RoomResult.Refused(RoomError.NotFound)
+                }
 
-                room.status != RoomStatus.OPEN -> RoomResult.Refused(RoomError.NotOpen)
+                room.status != RoomStatus.OPEN -> {
+                    RoomResult.Refused(RoomError.NotOpen)
+                }
 
-                deckId != null && !deckAuthorization.canUseDeck(userId, deckId) ->
+                deckId != null && !deckAuthorization.canUseDeck(userId, deckId) -> {
                     // §4.65 again: this is also the answer for a deck
                     // that does not exist, so a member cannot probe
                     // which deck ids are real.
                     RoomResult.Refused(RoomError.DeckNotUsable)
+                }
 
                 else -> {
-                    connection.prepareStatement(
-                        // Changing a deck drops readiness: everyone
-                        // else agreed to be ready alongside the old
-                        // choice.
-                        "UPDATE room_member SET selected_deck_id = ?, ready = FALSE " +
-                            "WHERE room_id = ? AND user_id = ?",
-                    ).use {
-                        it.setObject(1, deckId)
-                        it.setObject(2, roomId)
-                        it.setObject(3, userId)
-                        it.executeUpdate()
-                    }
+                    connection
+                        .prepareStatement(
+                            // Changing a deck drops readiness: everyone
+                            // else agreed to be ready alongside the old
+                            // choice.
+                            "UPDATE room_member SET selected_deck_id = ?, ready = FALSE " +
+                                "WHERE room_id = ? AND user_id = ?",
+                        ).use {
+                            it.setObject(1, deckId)
+                            it.setObject(2, roomId)
+                            it.setObject(3, userId)
+                            it.executeUpdate()
+                        }
                     store.touch(connection, roomId)
                     RoomResult.Ok(store.load(connection, roomId)!!)
                 }
@@ -457,27 +483,29 @@ class RoomService(
                     // §5.51 — access went away under them. Clear the
                     // selection rather than leaving a seat pointing
                     // at a deck they may not use.
-                    connection.prepareStatement(
-                        "UPDATE room_member SET selected_deck_id = NULL, ready = FALSE " +
-                            "WHERE room_id = ? AND user_id = ?",
-                    ).use {
-                        it.setObject(1, roomId)
-                        it.setObject(2, userId)
-                        it.executeUpdate()
-                    }
+                    connection
+                        .prepareStatement(
+                            "UPDATE room_member SET selected_deck_id = NULL, ready = FALSE " +
+                                "WHERE room_id = ? AND user_id = ?",
+                        ).use {
+                            it.setObject(1, roomId)
+                            it.setObject(2, userId)
+                            it.executeUpdate()
+                        }
                     store.touch(connection, roomId)
                     return@inTransaction RoomResult.Refused(RoomError.DeckNotUsable)
                 }
             }
 
-            connection.prepareStatement(
-                "UPDATE room_member SET ready = ? WHERE room_id = ? AND user_id = ?",
-            ).use {
-                it.setBoolean(1, ready)
-                it.setObject(2, roomId)
-                it.setObject(3, userId)
-                it.executeUpdate()
-            }
+            connection
+                .prepareStatement(
+                    "UPDATE room_member SET ready = ? WHERE room_id = ? AND user_id = ?",
+                ).use {
+                    it.setBoolean(1, ready)
+                    it.setObject(2, roomId)
+                    it.setObject(3, userId)
+                    it.executeUpdate()
+                }
             store.touch(connection, roomId)
             RoomResult.Ok(store.load(connection, roomId)!!)
         }

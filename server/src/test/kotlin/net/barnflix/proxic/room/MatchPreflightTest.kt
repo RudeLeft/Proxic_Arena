@@ -146,20 +146,21 @@ class MatchPreflightTest {
 
         val deckId = deckOf(60, withEntries = false)
         database!!.dataSource().connection.use { connection ->
-            connection.prepareStatement(
-                """
-                INSERT INTO deck_entry
-                    (deck_id, line_number, quantity, card_name, set_code, collector_number,
-                     source_text, resolution_status, resolved_set, resolved_number)
-                VALUES (?, 1, 59, 'Mountain', 'M10', '242', '59 Mountain', 'RESOLVED', 'M10', '242'),
-                       (?, 2, 1, 'Lightning Bolt', 'ZZZ', '1', '1 Lightning Bolt [ZZZ:1]',
-                        'PRINTING_MISMATCH', 'M10', '146')
-                """.trimIndent(),
-            ).use {
-                it.setObject(1, deckId)
-                it.setObject(2, deckId)
-                it.executeUpdate()
-            }
+            connection
+                .prepareStatement(
+                    """
+                    INSERT INTO deck_entry
+                        (deck_id, line_number, quantity, card_name, set_code, collector_number,
+                         source_text, resolution_status, resolved_set, resolved_number)
+                    VALUES (?, 1, 59, 'Mountain', 'M10', '242', '59 Mountain', 'RESOLVED', 'M10', '242'),
+                           (?, 2, 1, 'Lightning Bolt', 'ZZZ', '1', '1 Lightning Bolt [ZZZ:1]',
+                            'PRINTING_MISMATCH', 'M10', '146')
+                    """.trimIndent(),
+                ).use {
+                    it.setObject(1, deckId)
+                    it.setObject(2, deckId)
+                    it.executeUpdate()
+                }
         }
         val withWorker = config().copy(forgeWorkerJar = workerJar.path, forgeResRoot = resRoot.path)
         val check = MatchPreflight(database!!.dataSource(), CardResolver(withWorker)).validate(deckId)
@@ -172,7 +173,10 @@ class MatchPreflightTest {
      * the check, how many checkers were started, and the preflight's log.
      */
     private fun checkWith(script: String): Triple<DeckCheck, Int, List<String>> {
-        val dir = java.nio.file.Files.createTempDirectory("preflight-retry").toFile()
+        val dir =
+            java.nio.file.Files
+                .createTempDirectory("preflight-retry")
+                .toFile()
         val jar = java.io.File(dir, "worker.jar").apply { writeText("stand-in") }
         val state = java.io.File(dir, "starts")
         val appender = ListAppender<ILoggingEvent>().apply { start() }
@@ -226,23 +230,24 @@ class MatchPreflightTest {
     private fun deckWith(vararg lines: Pair<Int, String>): UUID {
         val deckId = deckOf(lines.sumOf { it.first }, withEntries = false)
         database!!.dataSource().connection.use { connection ->
-            connection.prepareStatement(
-                """
-                INSERT INTO deck_entry
-                    (deck_id, line_number, quantity, card_name, source_text, resolution_status)
-                VALUES (?, ?, ?, ?, ?, 'RESOLVED')
-                """.trimIndent(),
-            ).use { statement ->
-                lines.forEachIndexed { index, (quantity, name) ->
-                    statement.setObject(1, deckId)
-                    statement.setInt(2, index + 1)
-                    statement.setInt(3, quantity)
-                    statement.setString(4, name)
-                    statement.setString(5, "$quantity $name")
-                    statement.addBatch()
+            connection
+                .prepareStatement(
+                    """
+                    INSERT INTO deck_entry
+                        (deck_id, line_number, quantity, card_name, source_text, resolution_status)
+                    VALUES (?, ?, ?, ?, ?, 'RESOLVED')
+                    """.trimIndent(),
+                ).use { statement ->
+                    lines.forEachIndexed { index, (quantity, name) ->
+                        statement.setObject(1, deckId)
+                        statement.setInt(2, index + 1)
+                        statement.setInt(3, quantity)
+                        statement.setString(4, name)
+                        statement.setString(5, "$quantity $name")
+                        statement.addBatch()
+                    }
+                    statement.executeBatch()
                 }
-                statement.executeBatch()
-            }
         }
         return deckId
     }
@@ -324,48 +329,57 @@ class MatchPreflightTest {
         val owner = Accounts(database!!.dataSource()).findByUsername("RudeLeft")!!.userId
 
         database!!.dataSource().connection.use { connection ->
-            connection.prepareStatement(
-                """
-                INSERT INTO imported_deck
-                    (deck_id, display_name, source_filename, package_sha256,
-                     total_cards, distinct_cards, import_schema_version, owner_user_id)
-                VALUES (?, 'Test deck', 'test.zip', ?, ?, 15, 1, ?)
-                """.trimIndent(),
-            ).use {
-                it.setObject(1, deckId)
-                it.setString(2, deckId.toString().replace("-", "").repeat(2).take(64))
-                it.setInt(3, total)
-                it.setObject(4, owner)
-                it.executeUpdate()
-            }
+            connection
+                .prepareStatement(
+                    """
+                    INSERT INTO imported_deck
+                        (deck_id, display_name, source_filename, package_sha256,
+                         total_cards, distinct_cards, import_schema_version, owner_user_id)
+                    VALUES (?, 'Test deck', 'test.zip', ?, ?, 15, 1, ?)
+                    """.trimIndent(),
+                ).use {
+                    it.setObject(1, deckId)
+                    it.setString(
+                        2,
+                        deckId
+                            .toString()
+                            .replace("-", "")
+                            .repeat(2)
+                            .take(64),
+                    )
+                    it.setInt(3, total)
+                    it.setObject(4, owner)
+                    it.executeUpdate()
+                }
 
             if (!withEntries) return@use
             // Non-basic names, so the copy limit actually applies.
             val perEntry = if (fiveOfOne) 5 else 4
             var remaining = total
             var line = 1
-            connection.prepareStatement(
-                """
-                INSERT INTO deck_entry
-                    (deck_id, line_number, quantity, card_name, source_text,
-                     resolution_status)
-                VALUES (?, ?, ?, ?, ?, 'RESOLVED')
-                """.trimIndent(),
-            ).use { statement ->
-                while (remaining > 0) {
-                    val quantity = minOf(perEntry, remaining)
-                    val name = "Test Creature $line"
-                    statement.setObject(1, deckId)
-                    statement.setInt(2, line)
-                    statement.setInt(3, quantity)
-                    statement.setString(4, name)
-                    statement.setString(5, "$quantity $name")
-                    statement.addBatch()
-                    remaining -= quantity
-                    line++
+            connection
+                .prepareStatement(
+                    """
+                    INSERT INTO deck_entry
+                        (deck_id, line_number, quantity, card_name, source_text,
+                         resolution_status)
+                    VALUES (?, ?, ?, ?, ?, 'RESOLVED')
+                    """.trimIndent(),
+                ).use { statement ->
+                    while (remaining > 0) {
+                        val quantity = minOf(perEntry, remaining)
+                        val name = "Test Creature $line"
+                        statement.setObject(1, deckId)
+                        statement.setInt(2, line)
+                        statement.setInt(3, quantity)
+                        statement.setString(4, name)
+                        statement.setString(5, "$quantity $name")
+                        statement.addBatch()
+                        remaining -= quantity
+                        line++
+                    }
+                    statement.executeBatch()
                 }
-                statement.executeBatch()
-            }
         }
         return deckId
     }

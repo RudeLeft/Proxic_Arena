@@ -188,7 +188,11 @@ class LobbyHub(
         message: JsonObject,
     ) {
         val text = message.toString()
-        connections.filterKeys { it != userId }.values.flatten().forEach { it.deliver(text) }
+        connections
+            .filterKeys { it != userId }
+            .values
+            .flatten()
+            .forEach { it.deliver(text) }
     }
 
     suspend fun broadcast(message: JsonObject) {

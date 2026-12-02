@@ -53,18 +53,20 @@ class StandingsSourceTest {
         container =
             TestPostgres.fresh()
         database =
-            Database.connect(
-                ServerConfig(
-                    host = "0.0.0.0",
-                    port = 0,
-                    databaseUrl = container!!.jdbcUrl,
-                    forgeWorkerJar = null,
-                    dataRoot = "build/test-standings",
-                    secureCookies = false,
-                    databasePasswordValue = container!!.password,
-                    databaseUserValue = container!!.username,
-                ),
-            )!!.also { it.migrate() }
+            Database
+                .connect(
+                    ServerConfig(
+                        host = "0.0.0.0",
+                        port = 0,
+                        databaseUrl = container!!.jdbcUrl,
+                        forgeWorkerJar = null,
+                        dataRoot = "build/test-standings",
+                        secureCookies = false,
+                        databasePasswordValue = container!!.password,
+                        databaseUserValue = container!!.username,
+                    ),
+                )!!
+                .also { it.migrate() }
         val accounts = Accounts(source())
         for (name in listOf("RudeLeft", "Pat")) {
             accounts.createUser(name, "a perfectly fine passphrase", Role.PLAYER)
@@ -89,19 +91,27 @@ class StandingsSourceTest {
     private fun insertDeck(ownerId: UUID): UUID {
         val deckId = UUID.randomUUID()
         source().connection.use { connection ->
-            connection.prepareStatement(
-                """
-                INSERT INTO imported_deck
-                    (deck_id, display_name, source_filename, package_sha256,
-                     total_cards, distinct_cards, import_schema_version, owner_user_id)
-                VALUES (?, 'Mono Red', 'test.zip', ?, 60, 15, 1, ?)
-                """.trimIndent(),
-            ).use {
-                it.setObject(1, deckId)
-                it.setString(2, deckId.toString().replace("-", "").repeat(2).take(64))
-                it.setObject(3, ownerId)
-                it.executeUpdate()
-            }
+            connection
+                .prepareStatement(
+                    """
+                    INSERT INTO imported_deck
+                        (deck_id, display_name, source_filename, package_sha256,
+                         total_cards, distinct_cards, import_schema_version, owner_user_id)
+                    VALUES (?, 'Mono Red', 'test.zip', ?, 60, 15, 1, ?)
+                    """.trimIndent(),
+                ).use {
+                    it.setObject(1, deckId)
+                    it.setString(
+                        2,
+                        deckId
+                            .toString()
+                            .replace("-", "")
+                            .repeat(2)
+                            .take(64),
+                    )
+                    it.setObject(3, ownerId)
+                    it.executeUpdate()
+                }
         }
         return deckId
     }
@@ -109,7 +119,8 @@ class StandingsSourceTest {
     /** Every game's recorded end, oldest first (for a failure's message). */
     private fun endedAt(): List<Instant> =
         source().connection.use { connection ->
-            connection.createStatement()
+            connection
+                .createStatement()
                 .executeQuery("SELECT ended_at FROM match WHERE ended_at IS NOT NULL ORDER BY ended_at")
                 .use { buildList { while (it.next()) add(it.getTimestamp(1).toInstant()) } }
         }
@@ -121,7 +132,12 @@ class StandingsSourceTest {
     }
 
     /** A room with both players seated on a shared deck. */
-    private class Table(val rooms: RoomService, val roomId: UUID, val host: UUID, val guest: UUID)
+    private class Table(
+        val rooms: RoomService,
+        val roomId: UUID,
+        val host: UUID,
+        val guest: UUID,
+    )
 
     private fun table(): Table {
         val rooms = RoomService(source(), DeckAuthorization(source()))

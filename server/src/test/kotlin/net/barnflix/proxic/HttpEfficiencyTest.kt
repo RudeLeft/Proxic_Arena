@@ -97,7 +97,10 @@ class HttpEfficiencyTest {
         return dir
     }
 
-    private class Person(val cookie: String, val csrf: String)
+    private class Person(
+        val cookie: String,
+        val csrf: String,
+    )
 
     private suspend fun ApplicationTestBuilder.signIn(username: String): Person {
         val answer =
@@ -108,7 +111,8 @@ class HttpEfficiencyTest {
         assertEquals(HttpStatusCode.OK, answer.status, answer.bodyAsText())
 
         fun value(name: String) =
-            answer.headers.getAll(HttpHeaders.SetCookie)!!
+            answer.headers
+                .getAll(HttpHeaders.SetCookie)!!
                 .first { it.startsWith("$name=") }
                 .substringAfter("=")
                 .substringBefore(";")
@@ -227,7 +231,13 @@ class HttpEfficiencyTest {
             for (path in listOf("/", "/assets/entry.js", "/assets/entry.css", "/assets/lobby.js")) {
                 val answer = read(path, rude)
                 assertEquals("gzip", answer.headers[HttpHeaders.ContentEncoding], path)
-                assertTrue(answer.headers.getAll(HttpHeaders.Vary).orEmpty().any { "Accept-Encoding" in it }, path)
+                assertTrue(
+                    answer.headers
+                        .getAll(HttpHeaders.Vary)
+                        .orEmpty()
+                        .any { "Accept-Encoding" in it },
+                    path,
+                )
             }
             val list = read("/api/admin/sign-ins", rude)
             assertEquals("gzip", list.headers[HttpHeaders.ContentEncoding])

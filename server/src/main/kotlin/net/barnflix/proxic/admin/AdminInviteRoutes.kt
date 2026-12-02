@@ -25,10 +25,16 @@ import java.util.UUID
 // still be sent by hand. It is never stored readable and never listed.
 
 @Serializable
-data class InviteRequest(val email: String = "", val role: String = "PLAYER")
+data class InviteRequest(
+    val email: String = "",
+    val role: String = "PLAYER",
+)
 
 @Serializable
-data class InvitesResponse(val invites: List<InviteView>, val emailReady: Boolean)
+data class InvitesResponse(
+    val invites: List<InviteView>,
+    val emailReady: Boolean,
+)
 
 @Serializable
 data class InviteSent(

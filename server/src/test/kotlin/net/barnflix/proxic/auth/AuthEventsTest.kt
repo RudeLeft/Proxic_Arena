@@ -115,7 +115,8 @@ class AuthEventsTest {
                 }
 
             fun cookie(name: String) =
-                ok.headers.getAll(HttpHeaders.SetCookie)!!
+                ok.headers
+                    .getAll(HttpHeaders.SetCookie)!!
                     .first { it.startsWith("$name=") }
                     .substringBefore(';')
             // Signing out takes the CSRF token, as the page sends it.
@@ -167,7 +168,8 @@ class AuthEventsTest {
                 }
 
             fun cookie(name: String) =
-                ok.headers.getAll(HttpHeaders.SetCookie)!!
+                ok.headers
+                    .getAll(HttpHeaders.SetCookie)!!
                     .first { it.startsWith("$name=") }
                     .substringBefore(';')
             val csrf = cookie(CSRF_COOKIE)
@@ -186,7 +188,9 @@ class AuthEventsTest {
             val database = Database.connect(config())!!
             val sessions = Sessions(database.dataSource())
             val pat = accounts.createUser("Pat", password, Role.PLAYER)
-            val admin = net.barnflix.proxic.admin.AdminAccounts(database.dataSource(), accounts, sessions)
+            val admin =
+                net.barnflix.proxic.admin
+                    .AdminAccounts(database.dataSource(), accounts, sessions)
             admin.setStatus(pat.userId, AccountStatus.DISABLED)
             admin.setStatus(pat.userId, AccountStatus.ACTIVE)
             admin.setRole(pat.userId, Role.ADMIN)
@@ -243,11 +247,15 @@ class AuthEventsTest {
                 }
             val raw = response.headers.getAll(HttpHeaders.SetCookie)!!
             val token =
-                raw.first { it.startsWith("$SESSION_COOKIE=") }
-                    .substringAfter("=").substringBefore(";")
+                raw
+                    .first { it.startsWith("$SESSION_COOKIE=") }
+                    .substringAfter("=")
+                    .substringBefore(";")
             val csrf =
-                raw.first { it.startsWith("$CSRF_COOKIE=") }
-                    .substringAfter("=").substringBefore(";")
+                raw
+                    .first { it.startsWith("$CSRF_COOKIE=") }
+                    .substringAfter("=")
+                    .substringBefore(";")
 
             // Also exercise a wrong password, because a failure
             // handler is where a "helpful" log line tends to go.

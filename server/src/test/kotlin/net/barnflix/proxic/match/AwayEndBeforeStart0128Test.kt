@@ -44,18 +44,20 @@ class AwayEndBeforeStart0128Test {
         )
         container = TestPostgres.fresh()
         database =
-            Database.connect(
-                ServerConfig(
-                    host = "0.0.0.0",
-                    port = 0,
-                    databaseUrl = container!!.jdbcUrl,
-                    forgeWorkerJar = null,
-                    dataRoot = "build/test-match-launch",
-                    secureCookies = false,
-                    databasePasswordValue = container!!.password,
-                    databaseUserValue = container!!.username,
-                ),
-            )!!.also { it.migrate() }
+            Database
+                .connect(
+                    ServerConfig(
+                        host = "0.0.0.0",
+                        port = 0,
+                        databaseUrl = container!!.jdbcUrl,
+                        forgeWorkerJar = null,
+                        dataRoot = "build/test-match-launch",
+                        secureCookies = false,
+                        databasePasswordValue = container!!.password,
+                        databaseUserValue = container!!.username,
+                    ),
+                )!!
+                .also { it.migrate() }
         val accounts = Accounts(source())
         for (name in listOf("RudeLeft", "Pat")) accounts.createUser(name, "a perfectly fine passphrase", Role.PLAYER)
     }
@@ -75,19 +77,27 @@ class AwayEndBeforeStart0128Test {
     private fun insertDeck(ownerId: UUID): UUID {
         val deckId = UUID.randomUUID()
         source().connection.use { connection ->
-            connection.prepareStatement(
-                """
-                INSERT INTO imported_deck
-                    (deck_id, display_name, source_filename, package_sha256,
-                     total_cards, distinct_cards, import_schema_version, owner_user_id)
-                VALUES (?, 'Mono Red', 'test.zip', ?, 60, 15, 1, ?)
-                """.trimIndent(),
-            ).use {
-                it.setObject(1, deckId)
-                it.setString(2, deckId.toString().replace("-", "").repeat(2).take(64))
-                it.setObject(3, ownerId)
-                it.executeUpdate()
-            }
+            connection
+                .prepareStatement(
+                    """
+                    INSERT INTO imported_deck
+                        (deck_id, display_name, source_filename, package_sha256,
+                         total_cards, distinct_cards, import_schema_version, owner_user_id)
+                    VALUES (?, 'Mono Red', 'test.zip', ?, 60, 15, 1, ?)
+                    """.trimIndent(),
+                ).use {
+                    it.setObject(1, deckId)
+                    it.setString(
+                        2,
+                        deckId
+                            .toString()
+                            .replace("-", "")
+                            .repeat(2)
+                            .take(64),
+                    )
+                    it.setObject(3, ownerId)
+                    it.executeUpdate()
+                }
         }
         return deckId
     }
@@ -112,15 +122,16 @@ class AwayEndBeforeStart0128Test {
 
     private fun matchRow(matchId: UUID): Triple<String, String?, String?> =
         source().connection.use { connection ->
-            connection.prepareStatement(
-                "SELECT status, result_summary, failure_code FROM match WHERE match_id = ?",
-            ).use {
-                it.setObject(1, matchId)
-                it.executeQuery().use { rows ->
-                    rows.next()
-                    Triple(rows.getString(1), rows.getString(2), rows.getString(3))
+            connection
+                .prepareStatement(
+                    "SELECT status, result_summary, failure_code FROM match WHERE match_id = ?",
+                ).use {
+                    it.setObject(1, matchId)
+                    it.executeQuery().use { rows ->
+                        rows.next()
+                        Triple(rows.getString(1), rows.getString(2), rows.getString(3))
+                    }
                 }
-            }
         }
 
     @Test

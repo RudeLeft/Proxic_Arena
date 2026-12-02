@@ -82,15 +82,17 @@ class AdminGateTest {
     }
 
     private suspend fun ApplicationTestBuilder.login(username: String): String =
-        client.post("/api/auth/login") {
-            contentType(ContentType.Application.Json)
-            setBody("""{"username":"$username","password":"$password"}""")
-        }.let { response ->
-            response.headers.getAll(HttpHeaders.SetCookie)!!
-                .first { it.startsWith("$SESSION_COOKIE=") }
-                .substringAfter("=")
-                .substringBefore(";")
-        }
+        client
+            .post("/api/auth/login") {
+                contentType(ContentType.Application.Json)
+                setBody("""{"username":"$username","password":"$password"}""")
+            }.let { response ->
+                response.headers
+                    .getAll(HttpHeaders.SetCookie)!!
+                    .first { it.startsWith("$SESSION_COOKIE=") }
+                    .substringAfter("=")
+                    .substringBefore(";")
+            }
 
     private suspend fun ApplicationTestBuilder.visitAdmin(token: String?): HttpResponse =
         client.request("/test-only/admin") {

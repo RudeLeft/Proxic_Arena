@@ -34,13 +34,19 @@ import javax.sql.DataSource
 // site cannot set an Authorization header on a cross-site request.
 
 @Serializable
-data class DeckNamesResponse(val names: List<String>)
+data class DeckNamesResponse(
+    val names: List<String>,
+)
 
 @Serializable
-data class PicturesKnownRequest(val sha256: List<String>)
+data class PicturesKnownRequest(
+    val sha256: List<String>,
+)
 
 @Serializable
-data class PicturesKnownResponse(val known: List<String>)
+data class PicturesKnownResponse(
+    val known: List<String>,
+)
 
 /** The most hashes one question may ask about: a package's picture limit. */
 private val MAX_ASKED = PackageLimits.MAX_IMAGE_COUNT
@@ -100,12 +106,13 @@ internal fun deckNames(
     ownerUserId: UUID,
 ): List<String> =
     dataSource.connection.use { connection ->
-        connection.prepareStatement(
-            "SELECT display_name FROM imported_deck WHERE owner_user_id = ? ORDER BY lower(display_name)",
-        ).use { statement ->
-            statement.setObject(1, ownerUserId)
-            statement.executeQuery().use { rows ->
-                buildList { while (rows.next()) add(rows.getString(1)) }
+        connection
+            .prepareStatement(
+                "SELECT display_name FROM imported_deck WHERE owner_user_id = ? ORDER BY lower(display_name)",
+            ).use { statement ->
+                statement.setObject(1, ownerUserId)
+                statement.executeQuery().use { rows ->
+                    buildList { while (rows.next()) add(rows.getString(1)) }
+                }
             }
-        }
     }

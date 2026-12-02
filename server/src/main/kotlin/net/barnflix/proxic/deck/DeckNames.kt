@@ -41,7 +41,12 @@ object DeckNames {
      * rather than refused, because the player did not choose it.
      */
     fun derived(raw: String): String {
-        val name = raw.filterNot { it.isISOControl() }.trim().take(MAX_LENGTH).trim()
+        val name =
+            raw
+                .filterNot { it.isISOControl() }
+                .trim()
+                .take(MAX_LENGTH)
+                .trim()
         return name.ifEmpty { "Imported deck" }
     }
 
@@ -67,21 +72,22 @@ object DeckNames {
         name: String,
         except: UUID? = null,
     ): Boolean =
-        connection.prepareStatement(
-            """
-            SELECT 1 FROM imported_deck
-             WHERE owner_user_id = ?
-               AND lower(btrim(display_name)) = lower(btrim(?))
-               AND (?::uuid IS NULL OR deck_id <> ?::uuid)
-             LIMIT 1
-            """.trimIndent(),
-        ).use { statement ->
-            statement.setObject(1, ownerUserId)
-            statement.setString(2, name)
-            statement.setObject(3, except)
-            statement.setObject(4, except)
-            statement.executeQuery().use { it.next() }
-        }
+        connection
+            .prepareStatement(
+                """
+                SELECT 1 FROM imported_deck
+                 WHERE owner_user_id = ?
+                   AND lower(btrim(display_name)) = lower(btrim(?))
+                   AND (?::uuid IS NULL OR deck_id <> ?::uuid)
+                 LIMIT 1
+                """.trimIndent(),
+            ).use { statement ->
+                statement.setObject(1, ownerUserId)
+                statement.setString(2, name)
+                statement.setObject(3, except)
+                statement.setObject(4, except)
+                statement.executeQuery().use { it.next() }
+            }
 
     /** Whether [ownerUserId] already has a deck called [name] — its own connection. */
     fun taken(

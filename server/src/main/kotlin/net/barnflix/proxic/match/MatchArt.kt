@@ -114,33 +114,52 @@ class MatchArt(
                         // lets them see, the graveyards, exile. They had
                         // no pictures, so a revealed hand, a graveyard
                         // card looked at, a Reanimate target were bare.
-                        "battlefield", "hand", "casting", "otherHands", "graveyard", "exile" -> zone(key)
+                        "battlefield", "hand", "casting", "otherHands", "graveyard", "exile" -> {
+                            zone(key)
+                        }
+
                         // Spec 0086 -- an emblem's tile wears the picture of the
                         // card that made it (its planeswalker), from that card's
                         // owner's deck; the worker names it as it names any card.
-                        "emblems" -> zone(key)
+                        "emblems" -> {
+                            zone(key)
+                        }
+
                         // Spec 0088 (Q4 C) -- a library's top card, sent only to a
                         // viewer the game lets see it: its picture, as any card shown.
-                        "libraryTop" -> zone(key)
+                        "libraryTop" -> {
+                            zone(key)
+                        }
+
                         // Spec 0103, item 4 -- the cards this viewer put on top of
                         // its own library (sent to the owner alone): their pictures.
-                        "knownTop" -> zone(key)
+                        "knownTop" -> {
+                            zone(key)
+                        }
+
                         // Spec 0082 -- a copy on its way onto the stack wears its picture as it will there.
-                        "stack", "copying" ->
+                        "stack", "copying" -> {
                             (value as? JsonArray)?.map { stackArt(it.jsonObject, allowed) }?.let(::JsonArray)
+                        }
+
                         // Spec 0045 -- the cards Forge showed this seat; Phase 9
                         // Amendment 12 -- and a report's cards this seat may know.
-                        "reveal", "action" ->
+                        "reveal", "action" -> {
                             (value as? JsonObject)?.let { reveal -> reportPictures(reveal, ::cards) }
+                        }
+
                         // Spec 0064 -- each card a play log line names to this seat
                         // (the worker named it only if this seat may identify it)
                         // wears its picture, so pointing at the name shows the card.
-                        "playLog" ->
-                            (value as? JsonArray)?.let {
-                                    lines ->
+                        "playLog" -> {
+                            (value as? JsonArray)?.let { lines ->
                                 JsonArray(lines.map { pictured(it) { part -> card(part, allowed) } })
                             }
-                        else -> null
+                        }
+
+                        else -> {
+                            null
+                        }
                     }
                 put(key, rewritten ?: value)
             }
@@ -358,7 +377,12 @@ class MatchArt(
         private fun seatOf(
             entry: JsonObject,
             key: String,
-        ): Int? = entry[key]?.jsonPrimitive?.content?.toIntOrNull()?.takeIf { it > 0 }
+        ): Int? =
+            entry[key]
+                ?.jsonPrimitive
+                ?.content
+                ?.toIntOrNull()
+                ?.takeIf { it > 0 }
     }
 }
 
@@ -387,14 +411,21 @@ private fun reportPictures(
         report.forEach { (key, value) ->
             val rewritten =
                 when (key) {
-                    "cards" -> cards(value)
-                    "gathered" ->
+                    "cards" -> {
+                        cards(value)
+                    }
+
+                    "gathered" -> {
                         (value as? JsonArray)?.let { rows ->
                             JsonArray(
                                 rows.map { row -> (row as? JsonObject)?.let { reportPictures(it, cards) } ?: row },
                             )
                         }
-                    else -> null
+                    }
+
+                    else -> {
+                        null
+                    }
                 }
             put(key, rewritten ?: value)
         }

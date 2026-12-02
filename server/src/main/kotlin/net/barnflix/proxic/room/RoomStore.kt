@@ -16,7 +16,9 @@ import javax.sql.DataSource
 // decides, and writes must do all three inside the same one -- which
 // is the entire reason two people cannot take the last seat.
 
-internal class RoomStore(private val dataSource: DataSource) {
+internal class RoomStore(
+    private val dataSource: DataSource,
+) {
     fun <T> inTransaction(body: (Connection) -> T): T =
         dataSource.connection.use { connection ->
             connection.autoCommit = false
@@ -46,7 +48,8 @@ internal class RoomStore(private val dataSource: DataSource) {
         connection: Connection,
         roomId: UUID,
     ): Room? {
-        connection.prepareStatement("SELECT room_id FROM room WHERE room_id = ? FOR UPDATE")
+        connection
+            .prepareStatement("SELECT room_id FROM room WHERE room_id = ? FOR UPDATE")
             .use { statement ->
                 statement.setObject(1, roomId)
                 statement.executeQuery().use { rows ->
@@ -72,20 +75,21 @@ internal class RoomStore(private val dataSource: DataSource) {
         userId: UUID,
         includeInMatch: Boolean = false,
     ): UUID? =
-        connection.prepareStatement(
-            """
-            SELECT m.room_id FROM room_member m
-              JOIN room r ON r.room_id = m.room_id
-             WHERE m.user_id = ?
-               AND (r.status IN ('OPEN', 'READY_FOR_MATCH') OR (? AND r.status = 'IN_MATCH'))
-            """.trimIndent(),
-        ).use { statement ->
-            statement.setObject(1, userId)
-            statement.setBoolean(2, includeInMatch)
-            statement.executeQuery().use { rows ->
-                if (rows.next()) rows.getObject(1, UUID::class.java) else null
+        connection
+            .prepareStatement(
+                """
+                SELECT m.room_id FROM room_member m
+                  JOIN room r ON r.room_id = m.room_id
+                 WHERE m.user_id = ?
+                   AND (r.status IN ('OPEN', 'READY_FOR_MATCH') OR (? AND r.status = 'IN_MATCH'))
+                """.trimIndent(),
+            ).use { statement ->
+                statement.setObject(1, userId)
+                statement.setBoolean(2, includeInMatch)
+                statement.executeQuery().use { rows ->
+                    if (rows.next()) rows.getObject(1, UUID::class.java) else null
+                }
             }
-        }
 
     fun seat(
         connection: Connection,
@@ -94,14 +98,15 @@ internal class RoomStore(private val dataSource: DataSource) {
         seatNumber: Int,
     ) {
         try {
-            connection.prepareStatement(
-                "INSERT INTO room_member (room_id, user_id, seat_number) VALUES (?, ?, ?)",
-            ).use {
-                it.setObject(1, roomId)
-                it.setObject(2, userId)
-                it.setInt(3, seatNumber)
-                it.executeUpdate()
-            }
+            connection
+                .prepareStatement(
+                    "INSERT INTO room_member (room_id, user_id, seat_number) VALUES (?, ?, ?)",
+                ).use {
+                    it.setObject(1, roomId)
+                    it.setObject(2, userId)
+                    it.setInt(3, seatNumber)
+                    it.executeUpdate()
+                }
         } catch (e: java.sql.SQLException) {
             // §5.5 (V036) — two tabs raced past activeRoomOf: the
             // database's one-room index is the guard.
@@ -120,26 +125,28 @@ internal class RoomStore(private val dataSource: DataSource) {
         roomId: UUID,
         userId: UUID,
     ) {
-        connection.prepareStatement(
-            "DELETE FROM room_member WHERE room_id = ? AND user_id = ?",
-        ).use {
-            it.setObject(1, roomId)
-            it.setObject(2, userId)
-            it.executeUpdate()
-        }
+        connection
+            .prepareStatement(
+                "DELETE FROM room_member WHERE room_id = ? AND user_id = ?",
+            ).use {
+                it.setObject(1, roomId)
+                it.setObject(2, userId)
+                it.executeUpdate()
+            }
     }
 
     fun close(
         connection: Connection,
         roomId: UUID,
     ) {
-        connection.prepareStatement(
-            "UPDATE room SET status = 'CLOSED', revision = revision + 1, " +
-                "last_activity_at = now() WHERE room_id = ?",
-        ).use {
-            it.setObject(1, roomId)
-            it.executeUpdate()
-        }
+        connection
+            .prepareStatement(
+                "UPDATE room SET status = 'CLOSED', revision = revision + 1, " +
+                    "last_activity_at = now() WHERE room_id = ?",
+            ).use {
+                it.setObject(1, roomId)
+                it.executeUpdate()
+            }
         // §5.79 — an unconsumed setup does not survive its room.
         // Found while wiring match setup: without this a closed
         // room left a READY snapshot behind, and Phase 6 would
@@ -158,12 +165,13 @@ internal class RoomStore(private val dataSource: DataSource) {
         connection: Connection,
         roomId: UUID,
     ) {
-        connection.prepareStatement(
-            "UPDATE room_member SET ready = FALSE WHERE room_id = ?",
-        ).use {
-            it.setObject(1, roomId)
-            it.executeUpdate()
-        }
+        connection
+            .prepareStatement(
+                "UPDATE room_member SET ready = FALSE WHERE room_id = ?",
+            ).use {
+                it.setObject(1, roomId)
+                it.executeUpdate()
+            }
     }
 
     /**
@@ -177,12 +185,13 @@ internal class RoomStore(private val dataSource: DataSource) {
         connection: Connection,
         roomId: UUID,
     ) {
-        connection.prepareStatement(
-            "UPDATE room SET revision = revision + 1, last_activity_at = now() WHERE room_id = ?",
-        ).use {
-            it.setObject(1, roomId)
-            it.executeUpdate()
-        }
+        connection
+            .prepareStatement(
+                "UPDATE room SET revision = revision + 1, last_activity_at = now() WHERE room_id = ?",
+            ).use {
+                it.setObject(1, roomId)
+                it.executeUpdate()
+            }
     }
 
     fun load(
@@ -190,66 +199,68 @@ internal class RoomStore(private val dataSource: DataSource) {
         roomId: UUID,
     ): Room? {
         val room =
-            connection.prepareStatement(
-                """
-                SELECT host_user_id, preset_id, desired_player_count, status, revision,
-                       name, last_activity_at
-                  FROM room WHERE room_id = ?
-                """.trimIndent(),
-            ).use { statement ->
-                statement.setObject(1, roomId)
-                statement.executeQuery().use { rows ->
-                    if (!rows.next()) {
-                        null
-                    } else {
-                        Room(
-                            roomId = roomId,
-                            hostUserId = rows.getObject(1, UUID::class.java),
-                            presetId = rows.getString(2),
-                            desiredPlayerCount = rows.getInt(3),
-                            status = RoomStatus.valueOf(rows.getString(4)),
-                            revision = rows.getLong(5),
-                            members = emptyList(),
-                            name = rows.getString(6),
-                            lastActivityAt = rows.getTimestamp(7).toInstant(),
-                        )
-                    }
-                }
-            } ?: return null
-
-        val members =
-            connection.prepareStatement(
-                """
-                SELECT m.user_id, u.username, u.display_name, m.seat_number,
-                       m.selected_deck_id, d.display_name, m.ready
-                  FROM room_member m
-                  JOIN app_user u ON u.user_id = m.user_id
-                  LEFT JOIN imported_deck d ON d.deck_id = m.selected_deck_id
-                 WHERE m.room_id = ?
-                 ORDER BY m.seat_number
-                """.trimIndent(),
-            ).use { statement ->
-                statement.setObject(1, roomId)
-                statement.executeQuery().use { rows ->
-                    buildList {
-                        while (rows.next()) {
-                            val userId = rows.getObject(1, UUID::class.java)
-                            add(
-                                RoomMember(
-                                    userId = userId,
-                                    username = rows.getString(2),
-                                    displayName = rows.getString(3),
-                                    seatNumber = rows.getInt(4),
-                                    selectedDeckId = rows.getObject(5, UUID::class.java),
-                                    selectedDeckName = rows.getString(6),
-                                    ready = rows.getBoolean(7),
-                                    isHost = userId == room.hostUserId,
-                                ),
+            connection
+                .prepareStatement(
+                    """
+                    SELECT host_user_id, preset_id, desired_player_count, status, revision,
+                           name, last_activity_at
+                      FROM room WHERE room_id = ?
+                    """.trimIndent(),
+                ).use { statement ->
+                    statement.setObject(1, roomId)
+                    statement.executeQuery().use { rows ->
+                        if (!rows.next()) {
+                            null
+                        } else {
+                            Room(
+                                roomId = roomId,
+                                hostUserId = rows.getObject(1, UUID::class.java),
+                                presetId = rows.getString(2),
+                                desiredPlayerCount = rows.getInt(3),
+                                status = RoomStatus.valueOf(rows.getString(4)),
+                                revision = rows.getLong(5),
+                                members = emptyList(),
+                                name = rows.getString(6),
+                                lastActivityAt = rows.getTimestamp(7).toInstant(),
                             )
                         }
                     }
+                } ?: return null
+
+        val members =
+            connection
+                .prepareStatement(
+                    """
+                    SELECT m.user_id, u.username, u.display_name, m.seat_number,
+                           m.selected_deck_id, d.display_name, m.ready
+                      FROM room_member m
+                      JOIN app_user u ON u.user_id = m.user_id
+                      LEFT JOIN imported_deck d ON d.deck_id = m.selected_deck_id
+                     WHERE m.room_id = ?
+                     ORDER BY m.seat_number
+                    """.trimIndent(),
+                ).use { statement ->
+                    statement.setObject(1, roomId)
+                    statement.executeQuery().use { rows ->
+                        buildList {
+                            while (rows.next()) {
+                                val userId = rows.getObject(1, UUID::class.java)
+                                add(
+                                    RoomMember(
+                                        userId = userId,
+                                        username = rows.getString(2),
+                                        displayName = rows.getString(3),
+                                        seatNumber = rows.getInt(4),
+                                        selectedDeckId = rows.getObject(5, UUID::class.java),
+                                        selectedDeckName = rows.getString(6),
+                                        ready = rows.getBoolean(7),
+                                        isHost = userId == room.hostUserId,
+                                    ),
+                                )
+                            }
+                        }
+                    }
                 }
-            }
 
         return room.copy(members = members)
     }

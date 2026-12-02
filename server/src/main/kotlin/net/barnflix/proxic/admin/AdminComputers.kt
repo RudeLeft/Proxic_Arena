@@ -37,57 +37,63 @@ data class AdminComputerView(
 )
 
 @Serializable
-data class AdminComputersResponse(val computers: List<AdminComputerView>)
+data class AdminComputersResponse(
+    val computers: List<AdminComputerView>,
+)
 
-class AdminComputers(private val dataSource: DataSource) {
+class AdminComputers(
+    private val dataSource: DataSource,
+) {
     /** Every live link, most recently used first; never used ones last, newest link first. */
     fun list(): List<AdminComputerView> =
         dataSource.connection.use { connection ->
-            connection.prepareStatement(
-                """
-                SELECT d.device_id, u.user_id, u.username, u.display_name, d.name,
-                       d.created_at, d.last_used_at, d.last_used_from
-                  FROM device_link d
-                  JOIN app_user u ON u.user_id = d.user_id
-                 WHERE d.revoked_at IS NULL
-                 ORDER BY d.last_used_at DESC NULLS LAST, d.created_at DESC
-                """.trimIndent(),
-            ).use { statement ->
-                statement.executeQuery().use { rows ->
-                    buildList {
-                        while (rows.next()) {
-                            add(
-                                AdminComputerView(
-                                    deviceId = rows.getObject(1, UUID::class.java).toString(),
-                                    userId = rows.getObject(2, UUID::class.java).toString(),
-                                    username = rows.getString(3),
-                                    displayName = rows.getString(4),
-                                    name = rows.getString(5),
-                                    linkedAt = rows.getTimestamp(6).toInstant().toString(),
-                                    lastUsedAt = rows.getTimestamp(7)?.toInstant()?.toString(),
-                                    lastUsedFrom = rows.getString(8),
-                                ),
-                            )
+            connection
+                .prepareStatement(
+                    """
+                    SELECT d.device_id, u.user_id, u.username, u.display_name, d.name,
+                           d.created_at, d.last_used_at, d.last_used_from
+                      FROM device_link d
+                      JOIN app_user u ON u.user_id = d.user_id
+                     WHERE d.revoked_at IS NULL
+                     ORDER BY d.last_used_at DESC NULLS LAST, d.created_at DESC
+                    """.trimIndent(),
+                ).use { statement ->
+                    statement.executeQuery().use { rows ->
+                        buildList {
+                            while (rows.next()) {
+                                add(
+                                    AdminComputerView(
+                                        deviceId = rows.getObject(1, UUID::class.java).toString(),
+                                        userId = rows.getObject(2, UUID::class.java).toString(),
+                                        username = rows.getString(3),
+                                        displayName = rows.getString(4),
+                                        name = rows.getString(5),
+                                        linkedAt = rows.getTimestamp(6).toInstant().toString(),
+                                        lastUsedAt = rows.getTimestamp(7)?.toInstant()?.toString(),
+                                        lastUsedFrom = rows.getString(8),
+                                    ),
+                                )
+                            }
                         }
                     }
                 }
-            }
         }
 
     /** Ends one link; the player's username and the computer's name, or null when it was already gone. */
     fun remove(deviceId: UUID): Pair<String, String>? =
         dataSource.connection.use { connection ->
-            connection.prepareStatement(
-                """
-                UPDATE device_link d SET revoked_at = now()
-                  FROM app_user u
-                 WHERE d.device_id = ? AND d.revoked_at IS NULL AND u.user_id = d.user_id
-                RETURNING u.username, d.name
-                """.trimIndent(),
-            ).use {
-                it.setObject(1, deviceId)
-                it.executeQuery().use { rows -> if (rows.next()) rows.getString(1) to rows.getString(2) else null }
-            }
+            connection
+                .prepareStatement(
+                    """
+                    UPDATE device_link d SET revoked_at = now()
+                      FROM app_user u
+                     WHERE d.device_id = ? AND d.revoked_at IS NULL AND u.user_id = d.user_id
+                    RETURNING u.username, d.name
+                    """.trimIndent(),
+                ).use {
+                    it.setObject(1, deviceId)
+                    it.executeQuery().use { rows -> if (rows.next()) rows.getString(1) to rows.getString(2) else null }
+                }
         }
 }
 

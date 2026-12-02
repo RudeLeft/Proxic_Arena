@@ -242,13 +242,15 @@ class OpenFormatTest {
         val few = contraptions.take(14)
         val small = deckOf(*(listOf("60 Mountain [FRA:287]") + few.map { "1 $it" }).toTypedArray())
         assertTrue(
-            OpenFormat.validate(small, few.associateWith { "CONTRAPTIONS" })
+            OpenFormat
+                .validate(small, few.associateWith { "CONTRAPTIONS" })
                 .any { it.code == "CONTRAPTIONS_DECK_TOO_SMALL" },
         )
         val lines = listOf("60 Mountain [FRA:287]", "2 Contraption 1") + contraptions.drop(1).map { "1 $it" }
         val twice = deckOf(*lines.toTypedArray())
         val violation =
-            OpenFormat.validate(twice, contraptions.associateWith { "CONTRAPTIONS" })
+            OpenFormat
+                .validate(twice, contraptions.associateWith { "CONTRAPTIONS" })
                 .single { it.code == "TOO_MANY_COPIES" }
         assertTrue(violation.detail.contains("Contraption 1"), violation.detail)
     }
@@ -271,7 +273,8 @@ class OpenFormatTest {
         val attractions = (1..9).map { "Attraction $it" }
         val deck = deckOf(*(listOf("60 Mountain [FRA:287]") + attractions.map { "1 $it" }).toTypedArray())
         assertTrue(
-            OpenFormat.validate(deck, attractions.associateWith { "ATTRACTIONS" })
+            OpenFormat
+                .validate(deck, attractions.associateWith { "ATTRACTIONS" })
                 .any { it.code == "ATTRACTIONS_DECK_TOO_SMALL" },
         )
     }

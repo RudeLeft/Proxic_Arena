@@ -41,7 +41,12 @@ class PasswordResetTest {
     private val newPassword = "a brand new passphrase"
 
     /** What the fake mail account was asked to send. */
-    private class Sent(val to: String, val subject: String, val text: String, val html: String)
+    private class Sent(
+        val to: String,
+        val subject: String,
+        val text: String,
+        val html: String,
+    )
 
     private val outbox = mutableListOf<Sent>()
     private var mailWorks = true
@@ -120,8 +125,13 @@ class PasswordResetTest {
                 user = container!!.username
                 password = container!!.password
             }
-        Flyway.configure().dataSource(dataSource).locations("classpath:db/migration")
-            .target(MigrationVersion.fromVersion("25")).load().migrate()
+        Flyway
+            .configure()
+            .dataSource(dataSource)
+            .locations("classpath:db/migration")
+            .target(MigrationVersion.fromVersion("25"))
+            .load()
+            .migrate()
         val accounts = Accounts(dataSource)
         val admin = accounts.createUser("RudeLeft", password, Role.ADMIN)
         val sam = accounts.createUser("Sam", password, Role.PLAYER)
@@ -137,7 +147,12 @@ class PasswordResetTest {
                 """.trimIndent(),
             )
         }
-        Flyway.configure().dataSource(dataSource).locations("classpath:db/migration").load().migrate()
+        Flyway
+            .configure()
+            .dataSource(dataSource)
+            .locations("classpath:db/migration")
+            .load()
+            .migrate()
         assertEquals("sam@example.com", EmailAddresses(dataSource).of(sam.userId), "the newest invitation's address")
         assertNull(EmailAddresses(dataSource).of(accounts.findByUsername("Old")!!.userId), "no invitation, no address")
 
@@ -241,8 +256,11 @@ class PasswordResetTest {
         }
 
     private fun HttpResponse.cookie(name: String): String =
-        headers.getAll(HttpHeaders.SetCookie)!!.first { it.startsWith("$name=") }
-            .substringAfter("=").substringBefore(";")
+        headers
+            .getAll(HttpHeaders.SetCookie)!!
+            .first { it.startsWith("$name=") }
+            .substringAfter("=")
+            .substringBefore(";")
 
     @Test
     fun `F-0026-D the link's page sets the password, ends every session and signs the player in`() =

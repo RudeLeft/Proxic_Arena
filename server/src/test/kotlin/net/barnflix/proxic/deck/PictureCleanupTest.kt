@@ -42,17 +42,19 @@ class PictureCleanupTest {
         )
         val c = TestPostgres.fresh().also { container = it }
         db =
-            Database.connect(
-                ServerConfig(
-                    host = "0.0.0.0",
-                    port = 0,
-                    databaseUrl = c.jdbcUrl,
-                    forgeWorkerJar = null,
-                    dataRoot = root.path,
-                    databasePasswordValue = c.password,
-                    databaseUserValue = c.username,
-                ),
-            )!!.also { it.migrate() }
+            Database
+                .connect(
+                    ServerConfig(
+                        host = "0.0.0.0",
+                        port = 0,
+                        databaseUrl = c.jdbcUrl,
+                        forgeWorkerJar = null,
+                        dataRoot = root.path,
+                        databasePasswordValue = c.password,
+                        databaseUserValue = c.username,
+                    ),
+                )!!
+                .also { it.migrate() }
         val accounts = Accounts(db.dataSource())
         accounts.createUser("RudeLeft", "a password long enough", Role.ADMIN)
         owner = accounts.findByUsername("RudeLeft")!!.userId
@@ -112,20 +114,28 @@ class PictureCleanupTest {
     ): UUID {
         val deckId = UUID.randomUUID()
         db.dataSource().connection.use { connection ->
-            connection.prepareStatement(
-                """
-                INSERT INTO imported_deck
-                    (deck_id, display_name, source_filename, package_sha256, total_cards,
-                     distinct_cards, import_schema_version, owner_user_id)
-                VALUES (?, ?, 'd.zip', ?, 60, 1, 1, ?)
-                """.trimIndent(),
-            ).use {
-                it.setObject(1, deckId)
-                it.setString(2, "Deck $deckId")
-                it.setString(3, UUID.randomUUID().toString().replace("-", "").repeat(2))
-                it.setObject(4, owner)
-                it.executeUpdate()
-            }
+            connection
+                .prepareStatement(
+                    """
+                    INSERT INTO imported_deck
+                        (deck_id, display_name, source_filename, package_sha256, total_cards,
+                         distinct_cards, import_schema_version, owner_user_id)
+                    VALUES (?, ?, 'd.zip', ?, 60, 1, 1, ?)
+                    """.trimIndent(),
+                ).use {
+                    it.setObject(1, deckId)
+                    it.setString(2, "Deck $deckId")
+                    it.setString(
+                        3,
+                        UUID
+                            .randomUUID()
+                            .toString()
+                            .replace("-", "")
+                            .repeat(2),
+                    )
+                    it.setObject(4, owner)
+                    it.executeUpdate()
+                }
             val sql =
                 if (crop) {
                     "INSERT INTO deck_crop_art (deck_id, face_name, art_sha256) VALUES (?, 'mountain', ?)"

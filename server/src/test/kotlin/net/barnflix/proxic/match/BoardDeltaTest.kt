@@ -176,17 +176,33 @@ class BoardDeltaTest {
             val field = listOf("battlefield", "hand", "graveyard", "stack", "players").random(random)
             val list = (base[field] as? JsonArray)?.toMutableList() ?: mutableListOf()
             when (random.nextInt(6)) {
-                0 -> if (list.isNotEmpty()) list.removeAt(random.nextInt(list.size))
-                1 -> if (field != "players") list.add(random.nextInt(list.size + 1), card("card:${9000 + n}"))
-                2 -> list.shuffle(random)
-                3 ->
+                0 -> {
+                    if (list.isNotEmpty()) list.removeAt(random.nextInt(list.size))
+                }
+
+                1 -> {
+                    if (field != "players") list.add(random.nextInt(list.size + 1), card("card:${9000 + n}"))
+                }
+
+                2 -> {
+                    list.shuffle(random)
+                }
+
+                3 -> {
                     if (list.isNotEmpty()) {
                         val i = random.nextInt(list.size)
                         val tapped = JsonPrimitive(random.nextBoolean())
                         list[i] = JsonObject((list[i] as JsonObject) + ("tapped" to tapped))
                     }
-                4 -> out["extraKey$n"] = JsonPrimitive(n)
-                else -> out.remove(base.keys.filter { it !in HISTORY_KEYS }.random(random))
+                }
+
+                4 -> {
+                    out["extraKey$n"] = JsonPrimitive(n)
+                }
+
+                else -> {
+                    out.remove(base.keys.filter { it !in HISTORY_KEYS }.random(random))
+                }
             }
             if (base[field] is JsonArray) out[field] = JsonArray(list)
             out["stateRevision"] = JsonPrimitive(n + 100_000)
@@ -199,7 +215,12 @@ class BoardDeltaTest {
         val a = board(1)
         val moved = a.getValue("battlefield").jsonArray.let { JsonArray(it.drop(1) + it.first()) }
         val delta = BoardDelta.diff(a, board(2, moved.map { it.jsonObject }))
-        val patch = delta.getValue("lists").jsonObject.getValue("battlefield").jsonObject
+        val patch =
+            delta
+                .getValue("lists")
+                .jsonObject
+                .getValue("battlefield")
+                .jsonObject
         assertNull(patch["drop"])
         assertNull(patch["put"])
         assertEquals(20, patch.getValue("order").jsonArray.size)
@@ -243,8 +264,18 @@ class BoardDeltaTest {
         assertEquals(SNAPSHOT_TYPE, stream.step(board(1), DiffMemo()).type)
         val next = stream.step(board(2, (1..20).map { card("card:$it", it == 3) }), DiffMemo())
         assertEquals(DELTA_TYPE, next.type)
-        assertEquals(1L, next.body.getValue("from").jsonPrimitive.long)
-        assertEquals(2L, next.body.getValue("to").jsonPrimitive.long)
+        assertEquals(
+            1L,
+            next.body
+                .getValue("from")
+                .jsonPrimitive.long,
+        )
+        assertEquals(
+            2L,
+            next.body
+                .getValue("to")
+                .jsonPrimitive.long,
+        )
     }
 
     @Test
@@ -306,7 +337,13 @@ class BoardDeltaTest {
         val next = board(6, (1..20).map { card("card:$it", it == 2) })
         val step = stream.step(next, DiffMemo())
         assertEquals(DELTA_TYPE, step.type)
-        assertEquals(5L, step.body.getValue("from").jsonPrimitive.long, "built on the board before the stale one")
+        assertEquals(
+            5L,
+            step.body
+                .getValue("from")
+                .jsonPrimitive.long,
+            "built on the board before the stale one",
+        )
         assertEquals(next, page.take(step))
     }
 
@@ -321,9 +358,21 @@ class BoardDeltaTest {
             val stored = board(2, extra = mapOf("payments" to pay))
             stream.resend(out) { stored }
             val texts = (1..3).map { (out.tryReceive().getOrThrow() as Frame.Text).readText() }
-            val types = texts.map { Json.parseToJsonElement(it).jsonObject.getValue("type").jsonPrimitive.content }
+            val types =
+                texts.map {
+                    Json
+                        .parseToJsonElement(it)
+                        .jsonObject
+                        .getValue("type")
+                        .jsonPrimitive.content
+                }
             assertEquals(listOf(SNAPSHOT_TYPE, DELTA_TYPE, SNAPSHOT_TYPE), types)
-            val resent = Json.parseToJsonElement(texts[2]).jsonObject.getValue("state").jsonObject
+            val resent =
+                Json
+                    .parseToJsonElement(texts[2])
+                    .jsonObject
+                    .getValue("state")
+                    .jsonObject
             assertEquals(stored, resent, "whole, history lists too")
             // The next board builds on the resent one.
             val third = board(3, (1..20).map { card("card:$it", it == 1) }, extra = mapOf("payments" to pay))
@@ -436,7 +485,9 @@ class BoardDeltaTest {
 
     @Test
     fun `the switches -- players on and spectators off unless set, the test check off unless set`() {
-        val none = net.barnflix.proxic.ServerConfig.fromEnvironment { null }
+        val none =
+            net.barnflix.proxic.ServerConfig
+                .fromEnvironment { null }
         assertTrue(none.matchDeltas)
         assertFalse(none.spectatorDeltas)
         assertFalse(none.testDeltaCheck)

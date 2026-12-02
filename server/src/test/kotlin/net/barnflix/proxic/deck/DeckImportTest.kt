@@ -70,7 +70,9 @@ class DeckImportTest {
             )
         database = Database.connect(config)!!.also { it.migrate() }
         importer = DeckImporter(config, database!!.dataSource(), CardResolver(config))
-        val accounts = net.barnflix.proxic.auth.Accounts(database!!.dataSource())
+        val accounts =
+            net.barnflix.proxic.auth
+                .Accounts(database!!.dataSource())
         accounts.createUser("RudeLeft", "a perfectly fine passphrase", net.barnflix.proxic.auth.Role.ADMIN)
         owner = accounts.findByUsername("RudeLeft")!!.userId
     }
@@ -130,7 +132,9 @@ class DeckImportTest {
             val original = javax.imageio.ImageIO.read(store.originalPath(hash))
             // Spec 0121: a WebP where the encoder is (ImageIO reads no WebP), a JPEG where not.
             val scaled =
-                webpSize(derivative) ?: javax.imageio.ImageIO.read(derivative).let { it.width to it.height }
+                webpSize(derivative) ?: javax.imageio.ImageIO
+                    .read(derivative)
+                    .let { it.width to it.height }
             assertTrue(
                 scaled.first < original.width,
                 "the derivative should have fewer pixels: " +
@@ -211,9 +215,21 @@ class DeckImportTest {
         val down = DeckImporter(noWorker, database!!.dataSource(), CardResolver(noWorker))
         val contraptions =
             listOf(
-                "Goblin Slingshot", "Auto-Key", "Boomflinger", "Buzz Buggy", "Dogsnail Engine", "Bee-Bee Gun",
-                "Hard Hat Area", "Head Banger", "Inflation Station", "Oaken Power Suit", "Pet Project",
-                "Rapid Prototyper", "Targeting Rocket", "Thud-for-Duds", "Twiddlestick Charger",
+                "Goblin Slingshot",
+                "Auto-Key",
+                "Boomflinger",
+                "Buzz Buggy",
+                "Dogsnail Engine",
+                "Bee-Bee Gun",
+                "Hard Hat Area",
+                "Head Banger",
+                "Inflation Station",
+                "Oaken Power Suit",
+                "Pet Project",
+                "Rapid Prototyper",
+                "Targeting Rocket",
+                "Thud-for-Duds",
+                "Twiddlestick Charger",
             )
         val zip = File("build/contraptions-unchecked.zip")
         ZipOutputStream(zip.outputStream()).use { out ->
@@ -263,7 +279,10 @@ class DeckImportTest {
     ): File {
         val image =
             java.util.zip.ZipFile(realExport).use { source ->
-                source.entries().asSequence().first { it.name.endsWith(".png") }
+                source
+                    .entries()
+                    .asSequence()
+                    .first { it.name.endsWith(".png") }
                     .let { entry -> source.getInputStream(entry).use { it.readBytes() } }
             }
         ZipOutputStream(file.outputStream()).use { out ->
@@ -299,13 +318,15 @@ class DeckImportTest {
 
         val row =
             database!!.dataSource().connection.use { connection ->
-                connection.createStatement().executeQuery(
-                    "SELECT set_code, collector_number, resolution_status, resolved_set, resolved_number, " +
-                        "art_sha256 FROM deck_entry WHERE card_name = 'Lightning Bolt'",
-                ).use { rows ->
-                    assertTrue(rows.next())
-                    (1..6).map { rows.getString(it) }
-                }
+                connection
+                    .createStatement()
+                    .executeQuery(
+                        "SELECT set_code, collector_number, resolution_status, resolved_set, resolved_number, " +
+                            "art_sha256 FROM deck_entry WHERE card_name = 'Lightning Bolt'",
+                    ).use { rows ->
+                        assertTrue(rows.next())
+                        (1..6).map { rows.getString(it) }
+                    }
             }
         assertEquals(listOf("ZZZ", "1", "PRINTING_MISMATCH"), row.take(3), "the player's printing is kept")
         assertTrue(row[3] != null && row[3] != "ZZZ" && row[4] != null, "Forge's printing is recorded: $row")
@@ -521,7 +542,8 @@ class DeckImportTest {
 
     private fun categories(): Map<String, String?> =
         database!!.dataSource().connection.use { connection ->
-            connection.createStatement()
+            connection
+                .createStatement()
                 .executeQuery("SELECT card_name, card_category FROM deck_entry")
                 .use { rows -> buildMap { while (rows.next()) put(rows.getString(1), rows.getString(2)) } }
         }
@@ -601,14 +623,16 @@ class DeckImportTest {
 
     private fun deckColors(): String? =
         database!!.dataSource().connection.use { connection ->
-            connection.createStatement()
+            connection
+                .createStatement()
                 .executeQuery("SELECT colors FROM imported_deck")
                 .use { rows -> if (rows.next()) rows.getString(1) else null }
         }
 
     private fun backFaces(): Map<String, String?> =
         database!!.dataSource().connection.use { connection ->
-            connection.createStatement()
+            connection
+                .createStatement()
                 .executeQuery("SELECT card_name, back_face_name FROM deck_entry")
                 .use { rows -> buildMap { while (rows.next()) put(rows.getString(1), rows.getString(2)) } }
         }
@@ -647,7 +671,9 @@ class DeckImportTest {
                         // One fewer Mountain: a different deck, the
                         // same art.
                         val text =
-                            source.getInputStream(entry).readBytes()
+                            source
+                                .getInputStream(entry)
+                                .readBytes()
                                 .toString(Charsets.UTF_8)
                                 .replace("25 Mountain", "24 Mountain")
                         out.write(text.toByteArray())

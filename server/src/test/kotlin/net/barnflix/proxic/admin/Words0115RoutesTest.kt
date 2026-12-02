@@ -91,7 +91,10 @@ class Words0115RoutesTest {
         database().use { return Accounts(it.dataSource()).findByUsername(username)!!.userId }
     }
 
-    private class Session(val token: String, val csrf: String)
+    private class Session(
+        val token: String,
+        val csrf: String,
+    )
 
     private suspend fun ApplicationTestBuilder.session(username: String): Session {
         val response =
@@ -101,9 +104,11 @@ class Words0115RoutesTest {
             }
 
         fun cookie(name: String) =
-            response.headers.getAll(HttpHeaders.SetCookie)!!
+            response.headers
+                .getAll(HttpHeaders.SetCookie)!!
                 .first { it.startsWith("$name=") }
-                .substringAfter("=").substringBefore(";")
+                .substringAfter("=")
+                .substringBefore(";")
         return Session(cookie(SESSION_COOKIE), cookie(CSRF_COOKIE))
     }
 
@@ -167,7 +172,12 @@ class Words0115RoutesTest {
             val roomId =
                 database().use { db ->
                     val source = db.dataSource()
-                    val rooms = RoomService(source, net.barnflix.proxic.deck.DeckAuthorization(source))
+                    val rooms =
+                        RoomService(
+                            source,
+                            net.barnflix.proxic.deck
+                                .DeckAuthorization(source),
+                        )
                     val created = rooms.create(pat, "Pat's table")
                     (created as net.barnflix.proxic.room.RoomResult.Ok).room.roomId
                 }

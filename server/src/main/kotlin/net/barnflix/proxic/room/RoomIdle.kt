@@ -9,20 +9,23 @@ import javax.sql.DataSource
 // RoomStore are at detekt's function limit, and because these are the
 // sweep's and the chat's doors, not a player's.
 
-class RoomIdle(dataSource: DataSource) {
+class RoomIdle(
+    dataSource: DataSource,
+) {
     private val store = RoomStore(dataSource)
 
     /** Every room waiting in the lobby, as it is now. */
     fun lobbyRooms(): List<Room> =
         store.withConnection { connection ->
             val ids =
-                connection.prepareStatement(
-                    "SELECT room_id FROM room WHERE status IN ('OPEN', 'READY_FOR_MATCH')",
-                ).use { statement ->
-                    statement.executeQuery().use { rows ->
-                        buildList { while (rows.next()) add(rows.getObject(1, UUID::class.java)) }
+                connection
+                    .prepareStatement(
+                        "SELECT room_id FROM room WHERE status IN ('OPEN', 'READY_FOR_MATCH')",
+                    ).use { statement ->
+                        statement.executeQuery().use { rows ->
+                            buildList { while (rows.next()) add(rows.getObject(1, UUID::class.java)) }
+                        }
                     }
-                }
             ids.mapNotNull { store.load(connection, it) }
         }
 
@@ -84,16 +87,17 @@ class RoomIdle(dataSource: DataSource) {
      */
     fun chatted(userId: UUID): Boolean =
         store.withConnection { connection ->
-            connection.prepareStatement(
-                """
-                UPDATE room SET last_activity_at = now()
-                 WHERE status IN ('OPEN', 'READY_FOR_MATCH')
-                   AND last_activity_at < now() - interval '1 minute'
-                   AND room_id IN (SELECT room_id FROM room_member WHERE user_id = ?)
-                """.trimIndent(),
-            ).use {
-                it.setObject(1, userId)
-                it.executeUpdate() > 0
-            }
+            connection
+                .prepareStatement(
+                    """
+                    UPDATE room SET last_activity_at = now()
+                     WHERE status IN ('OPEN', 'READY_FOR_MATCH')
+                       AND last_activity_at < now() - interval '1 minute'
+                       AND room_id IN (SELECT room_id FROM room_member WHERE user_id = ?)
+                    """.trimIndent(),
+                ).use {
+                    it.setObject(1, userId)
+                    it.executeUpdate() > 0
+                }
         }
 }

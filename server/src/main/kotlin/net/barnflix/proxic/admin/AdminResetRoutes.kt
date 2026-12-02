@@ -38,11 +38,20 @@ fun Route.adminResetRoutes(admin: AdminServices) {
                     ErrorResponse("NO_DATABASE", "Password resets aren't available on this server.", null),
                 )
         when (val sent = withContext(Dispatchers.IO) { desk.send(userId, by.user.userId) }) {
-            ResetSend.NotFound -> call.respond(HttpStatusCode.NotFound, NOT_FOUND)
-            is ResetSend.Refused ->
+            ResetSend.NotFound -> {
+                call.respond(HttpStatusCode.NotFound, NOT_FOUND)
+            }
+
+            is ResetSend.Refused -> {
                 call.respond(HttpStatusCode.UnprocessableEntity, ErrorResponse(sent.code, sent.detail, null))
+            }
+
             is ResetSend.Sent -> {
-                val username = desk.addresses.user(userId)?.username.orEmpty()
+                val username =
+                    desk.addresses
+                        .user(userId)
+                        ?.username
+                        .orEmpty()
                 // Who and to which account; never the link (§7.67, spec 0026).
                 admin.records.actions.record(
                     by.user.userId,
@@ -68,7 +77,9 @@ fun Route.adminResetRoutes(admin: AdminServices) {
         val addresses = desk.addresses
         val user = addresses.user(userId) ?: return@put call.respond(HttpStatusCode.NotFound, NOT_FOUND)
         val email =
-            runCatching { call.receive<AccountEmailRequest>() }.getOrNull()?.email
+            runCatching { call.receive<AccountEmailRequest>() }
+                .getOrNull()
+                ?.email
                 ?.let(Emails::normalize)
                 ?: return@put call.respond(
                     HttpStatusCode.UnprocessableEntity,

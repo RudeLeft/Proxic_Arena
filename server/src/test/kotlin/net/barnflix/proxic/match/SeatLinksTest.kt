@@ -253,7 +253,13 @@ class SeatLinksTest {
         assertNull(paused["back"])
         assertNull(paused["endNow"])
         // A page that opens meanwhile is told the pause first.
-        assertEquals("MATCH_PAUSED", pauses.greeting(live).single()["type"]!!.jsonPrimitive.content)
+        assertEquals(
+            "MATCH_PAUSED",
+            pauses
+                .greeting(live)
+                .single()["type"]!!
+                .jsonPrimitive.content,
+        )
         now += 3_000
         pauses.opened(live, 2, "c", hold)
         assertEquals("true", page.last("MATCH_PAUSED")["back"]!!.jsonPrimitive.content)
@@ -340,7 +346,9 @@ class SeatLinksTest {
             while (true) {
                 val frame = channel.tryReceive().getOrNull() ?: break
                 val text = (frame as io.ktor.websocket.Frame.Text).readText()
-                told += kotlinx.serialization.json.Json.parseToJsonElement(text) as JsonObject
+                told +=
+                    kotlinx.serialization.json.Json
+                        .parseToJsonElement(text) as JsonObject
             }
             return told.last { it["type"]!!.jsonPrimitive.content == type }
         }

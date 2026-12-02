@@ -86,12 +86,15 @@ class HallMeasure {
                     application { module(config) }
                     val client = createClient { install(ClientWebSockets) }
                     val token =
-                        client.post("/api/auth/login") {
-                            contentType(ContentType.Application.Json)
-                            setBody("""{"username":"Seat1","password":"$password"}""")
-                        }.headers.getAll(HttpHeaders.SetCookie)!!
+                        client
+                            .post("/api/auth/login") {
+                                contentType(ContentType.Application.Json)
+                                setBody("""{"username":"Seat1","password":"$password"}""")
+                            }.headers
+                            .getAll(HttpHeaders.SetCookie)!!
                             .first { it.startsWith("$SESSION_COOKIE=") }
-                            .substringAfter("=").substringBefore(";")
+                            .substringAfter("=")
+                            .substringBefore(";")
                     val hallTimes = mutableListOf<Double>()
                     repeat(WARM + REPEAT) { round ->
                         val began = System.nanoTime()
@@ -139,11 +142,12 @@ class HallMeasure {
 
     private fun timed(work: () -> Any?): Double {
         val times =
-            (0 until WARM + REPEAT).map {
-                val began = System.nanoTime()
-                work()
-                (System.nanoTime() - began) / 1e6
-            }.drop(WARM)
+            (0 until WARM + REPEAT)
+                .map {
+                    val began = System.nanoTime()
+                    work()
+                    (System.nanoTime() - began) / 1e6
+                }.drop(WARM)
         return times.sorted()[REPEAT / 2]
     }
 

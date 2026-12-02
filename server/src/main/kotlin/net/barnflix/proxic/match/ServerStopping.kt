@@ -50,7 +50,10 @@ suspend fun tellServerStopping(
     match: Match,
 ) {
     val message = serverStoppingMessage()
-    match.participants.map { it.userId }.distinct().forEach { player -> hub.sendTo(match.matchId, player, message) }
+    match.participants
+        .map { it.userId }
+        .distinct()
+        .forEach { player -> hub.sendTo(match.matchId, player, message) }
     hub.spectate(match.matchId, message)
 }
 

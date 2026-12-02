@@ -78,7 +78,12 @@ class SpectatingTest {
             }
             assertTrue(player.all().isEmpty(), "players hear the end as the lobby's MATCH")
             // A spectator whose connection dropped at the end is told it on return.
-            assertEquals("WINNER", hub.endings.of(match.matchId)!!["outcome"]!!.jsonPrimitive.content)
+            assertEquals(
+                "WINNER",
+                hub.endings
+                    .of(match.matchId)!!["outcome"]!!
+                    .jsonPrimitive.content,
+            )
             assertNull(hub.endings.of(UUID.randomUUID()))
         }
 

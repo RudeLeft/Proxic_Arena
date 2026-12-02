@@ -73,7 +73,9 @@ data class ServerConfig(
     /** PHASE_07 §7.56 — how many days a match's game record is kept. */
     val matchRecordDays: Long = net.barnflix.proxic.match.GameRecords.DEFAULT_DAYS,
     /** Spec 0054 — how long a room in the lobby may sit, in minutes. */
-    val roomTimeouts: net.barnflix.proxic.room.RoomTimeouts = net.barnflix.proxic.room.RoomTimeouts(),
+    val roomTimeouts: net.barnflix.proxic.room.RoomTimeouts =
+        net.barnflix.proxic.room
+            .RoomTimeouts(),
     /**
      * TEST ONLY -- spec 0098 (PROXIC_TEST_DEALS=true). Browser tests may
      * deal set cards (match/TestDeals.kt). Set only by the local and CI
@@ -118,7 +120,8 @@ data class ServerConfig(
 ) {
     /** Where match game records live (§7.56). */
     fun gameRecords(): net.barnflix.proxic.match.GameRecords =
-        net.barnflix.proxic.match.GameRecords(dataRoot, java.time.Duration.ofDays(matchRecordDays))
+        net.barnflix.proxic.match
+            .GameRecords(dataRoot, java.time.Duration.ofDays(matchRecordDays))
 
     val isProduction: Boolean get() = appEnv.equals("production", ignoreCase = true)
 
@@ -206,7 +209,9 @@ data class ServerConfig(
 
         /** Spec 0054 — each limit, in whole minutes; unset or not a number keeps the default. */
         private fun roomTimeouts(getenv: (String) -> String?): net.barnflix.proxic.room.RoomTimeouts {
-            val defaults = net.barnflix.proxic.room.RoomTimeouts()
+            val defaults =
+                net.barnflix.proxic.room
+                    .RoomTimeouts()
 
             fun minutes(
                 name: String,

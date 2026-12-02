@@ -21,10 +21,16 @@ import net.barnflix.proxic.ServerConfig
 // answer, so a guesser learns nothing.
 
 @Serializable
-data class JoinPeekRequest(val token: String = "")
+data class JoinPeekRequest(
+    val token: String = "",
+)
 
 @Serializable
-data class JoinPeekResponse(val email: String, val invitedBy: String, val suggestedUsername: String)
+data class JoinPeekResponse(
+    val email: String,
+    val invitedBy: String,
+    val suggestedUsername: String,
+)
 
 @Serializable
 data class JoinRequest(
@@ -107,8 +113,9 @@ fun Route.joinRoutes(
                     call.respond(HttpStatusCode.Gone, INVALID)
                 }
 
-                is JoinResult.Refused ->
+                is JoinResult.Refused -> {
                     call.respond(HttpStatusCode.UnprocessableEntity, ErrorResponse(result.code, result.detail, null))
+                }
 
                 is JoinResult.Joined -> {
                     signIns?.record(SignInKind.SIGNED_IN, result.user.username, call.clientSource())

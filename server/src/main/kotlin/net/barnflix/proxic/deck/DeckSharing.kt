@@ -13,7 +13,10 @@ import javax.sql.DataSource
 
 /** Somebody a deck could be shared with — PHASE_07 Amendment 10. */
 @kotlinx.serialization.Serializable
-data class ShareCandidate(val username: String, val displayName: String)
+data class ShareCandidate(
+    val username: String,
+    val displayName: String,
+)
 
 /**
  * Who a deck is shared with (§4.99).
@@ -33,12 +36,19 @@ data class ShareRecipient(
 
 /** What a share attempt did, or why it did nothing (§4.101). */
 sealed interface ShareResult {
-    data class Created(val recipient: ShareRecipient) : ShareResult
+    data class Created(
+        val recipient: ShareRecipient,
+    ) : ShareResult
 
     /** §4.33 — asking twice is not an error worth punishing. */
-    data class AlreadyShared(val recipient: ShareRecipient) : ShareResult
+    data class AlreadyShared(
+        val recipient: ShareRecipient,
+    ) : ShareResult
 
-    data class Rejected(val code: String, val detail: String) : ShareResult
+    data class Rejected(
+        val code: String,
+        val detail: String,
+    ) : ShareResult
 }
 
 class DeckSharing(
@@ -98,16 +108,17 @@ class DeckSharing(
 
         return dataSource.connection.use { connection ->
             val inserted =
-                connection.prepareStatement(
-                    "INSERT INTO deck_share (share_id, deck_id, shared_with_user_id, created_by_user_id) " +
-                        "VALUES (?, ?, ?, ?) ON CONFLICT (deck_id, shared_with_user_id) DO NOTHING",
-                ).use { statement ->
-                    statement.setObject(1, UUID.randomUUID())
-                    statement.setObject(2, deckId)
-                    statement.setObject(3, recipient.userId)
-                    statement.setObject(4, ownerId)
-                    statement.executeUpdate()
-                }
+                connection
+                    .prepareStatement(
+                        "INSERT INTO deck_share (share_id, deck_id, shared_with_user_id, created_by_user_id) " +
+                            "VALUES (?, ?, ?, ?) ON CONFLICT (deck_id, shared_with_user_id) DO NOTHING",
+                    ).use { statement ->
+                        statement.setObject(1, UUID.randomUUID())
+                        statement.setObject(2, deckId)
+                        statement.setObject(3, recipient.userId)
+                        statement.setObject(4, ownerId)
+                        statement.executeUpdate()
+                    }
             // ON CONFLICT DO NOTHING rather than a second check:
             // two share requests racing both pass a check-then-insert,
             // and §4.104 asks for that case to end in one row rather
@@ -138,13 +149,14 @@ class DeckSharing(
             return ShareResult.Rejected("DECK_OWNER_REQUIRED", "Only the owner can manage this deck.")
         }
         dataSource.connection.use { connection ->
-            connection.prepareStatement(
-                "DELETE FROM deck_share WHERE deck_id = ? AND shared_with_user_id = ?",
-            ).use { statement ->
-                statement.setObject(1, deckId)
-                statement.setObject(2, recipientId)
-                statement.executeUpdate()
-            }
+            connection
+                .prepareStatement(
+                    "DELETE FROM deck_share WHERE deck_id = ? AND shared_with_user_id = ?",
+                ).use { statement ->
+                    statement.setObject(1, deckId)
+                    statement.setObject(2, recipientId)
+                    statement.executeUpdate()
+                }
         }
         return null
     }
@@ -152,33 +164,34 @@ class DeckSharing(
     /** §4.99 — for the owner's eyes only; the route enforces that. */
     fun recipientsOf(deckId: UUID): List<ShareRecipient> =
         dataSource.connection.use { connection ->
-            connection.prepareStatement(
-                """
-                SELECT u.user_id, u.username, u.display_name, s.created_at,
-                       CASE WHEN u.status = 'ACTIVE' THEN u.avatar END
-                  FROM deck_share s
-                  JOIN app_user u ON u.user_id = s.shared_with_user_id
-                 WHERE s.deck_id = ?
-                 ORDER BY s.created_at
-                """.trimIndent(),
-            ).use { statement ->
-                statement.setObject(1, deckId)
-                statement.executeQuery().use { rows ->
-                    buildList {
-                        while (rows.next()) {
-                            add(
-                                ShareRecipient(
-                                    userId = rows.getObject(1, UUID::class.java),
-                                    username = rows.getString(2),
-                                    displayName = rows.getString(3),
-                                    sharedAt = rows.getTimestamp(4).toInstant().toString(),
-                                    avatar = rows.getString(5),
-                                ),
-                            )
+            connection
+                .prepareStatement(
+                    """
+                    SELECT u.user_id, u.username, u.display_name, s.created_at,
+                           CASE WHEN u.status = 'ACTIVE' THEN u.avatar END
+                      FROM deck_share s
+                      JOIN app_user u ON u.user_id = s.shared_with_user_id
+                     WHERE s.deck_id = ?
+                     ORDER BY s.created_at
+                    """.trimIndent(),
+                ).use { statement ->
+                    statement.setObject(1, deckId)
+                    statement.executeQuery().use { rows ->
+                        buildList {
+                            while (rows.next()) {
+                                add(
+                                    ShareRecipient(
+                                        userId = rows.getObject(1, UUID::class.java),
+                                        username = rows.getString(2),
+                                        displayName = rows.getString(3),
+                                        sharedAt = rows.getTimestamp(4).toInstant().toString(),
+                                        avatar = rows.getString(5),
+                                    ),
+                                )
+                            }
                         }
                     }
                 }
-            }
         }
 
     /**
@@ -193,24 +206,25 @@ class DeckSharing(
         ownerId: UUID,
     ): List<ShareCandidate> =
         dataSource.connection.use { connection ->
-            connection.prepareStatement(
-                """
-                SELECT u.username, u.display_name
-                  FROM app_user u
-                 WHERE u.status = 'ACTIVE'
-                   AND u.user_id <> ?
-                   AND NOT EXISTS (
-                       SELECT 1 FROM deck_share s
-                        WHERE s.deck_id = ? AND s.shared_with_user_id = u.user_id)
-                 ORDER BY lower(u.display_name), u.username_normalized
-                """.trimIndent(),
-            ).use { statement ->
-                statement.setObject(1, ownerId)
-                statement.setObject(2, deckId)
-                statement.executeQuery().use { rows ->
-                    buildList { while (rows.next()) add(ShareCandidate(rows.getString(1), rows.getString(2))) }
+            connection
+                .prepareStatement(
+                    """
+                    SELECT u.username, u.display_name
+                      FROM app_user u
+                     WHERE u.status = 'ACTIVE'
+                       AND u.user_id <> ?
+                       AND NOT EXISTS (
+                           SELECT 1 FROM deck_share s
+                            WHERE s.deck_id = ? AND s.shared_with_user_id = u.user_id)
+                     ORDER BY lower(u.display_name), u.username_normalized
+                    """.trimIndent(),
+                ).use { statement ->
+                    statement.setObject(1, ownerId)
+                    statement.setObject(2, deckId)
+                    statement.executeQuery().use { rows ->
+                        buildList { while (rows.next()) add(ShareCandidate(rows.getString(1), rows.getString(2))) }
+                    }
                 }
-            }
         }
 
     private fun existingShare(
@@ -218,7 +232,10 @@ class DeckSharing(
         recipientId: UUID,
     ): ShareRecipient? = recipientsOf(deckId).firstOrNull { it.userId == recipientId }
 
-    private data class FoundUser(val userId: UUID, val status: AccountStatus)
+    private data class FoundUser(
+        val userId: UUID,
+        val status: AccountStatus,
+    )
 
     /**
      * Exact username lookup, normalized the way accounts are (§4.29).
@@ -230,20 +247,21 @@ class DeckSharing(
      */
     private fun findUser(username: String): FoundUser? =
         dataSource.connection.use { connection ->
-            connection.prepareStatement(
-                "SELECT user_id, status FROM app_user WHERE username_normalized = ?",
-            ).use { statement ->
-                statement.setString(1, Usernames.normalize(username))
-                statement.executeQuery().use { rows ->
-                    if (!rows.next()) {
-                        null
-                    } else {
-                        FoundUser(
-                            rows.getObject(1, UUID::class.java),
-                            AccountStatus.valueOf(rows.getString(2)),
-                        )
+            connection
+                .prepareStatement(
+                    "SELECT user_id, status FROM app_user WHERE username_normalized = ?",
+                ).use { statement ->
+                    statement.setString(1, Usernames.normalize(username))
+                    statement.executeQuery().use { rows ->
+                        if (!rows.next()) {
+                            null
+                        } else {
+                            FoundUser(
+                                rows.getObject(1, UUID::class.java),
+                                AccountStatus.valueOf(rows.getString(2)),
+                            )
+                        }
                     }
                 }
-            }
         }
 }

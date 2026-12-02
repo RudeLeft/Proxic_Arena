@@ -102,20 +102,28 @@ class MatchLauncherTest {
     ): UUID {
         val deckId = UUID.randomUUID()
         source().connection.use { connection ->
-            connection.prepareStatement(
-                """
-                INSERT INTO imported_deck
-                    (deck_id, display_name, source_filename, package_sha256,
-                     total_cards, distinct_cards, import_schema_version, owner_user_id)
-                VALUES (?, ?, 'test.zip', ?, 60, 15, 1, ?)
-                """.trimIndent(),
-            ).use {
-                it.setObject(1, deckId)
-                it.setString(2, name)
-                it.setString(3, deckId.toString().replace("-", "").repeat(2).take(64))
-                it.setObject(4, ownerId)
-                it.executeUpdate()
-            }
+            connection
+                .prepareStatement(
+                    """
+                    INSERT INTO imported_deck
+                        (deck_id, display_name, source_filename, package_sha256,
+                         total_cards, distinct_cards, import_schema_version, owner_user_id)
+                    VALUES (?, ?, 'test.zip', ?, 60, 15, 1, ?)
+                    """.trimIndent(),
+                ).use {
+                    it.setObject(1, deckId)
+                    it.setString(2, name)
+                    it.setString(
+                        3,
+                        deckId
+                            .toString()
+                            .replace("-", "")
+                            .repeat(2)
+                            .take(64),
+                    )
+                    it.setObject(4, ownerId)
+                    it.executeUpdate()
+                }
         }
         return deckId
     }
@@ -187,15 +195,16 @@ class MatchLauncherTest {
 
     private fun matchRow(matchId: UUID): Triple<String, String?, String?> =
         source().connection.use { connection ->
-            connection.prepareStatement(
-                "SELECT status, result_summary, failure_code FROM match WHERE match_id = ?",
-            ).use {
-                it.setObject(1, matchId)
-                it.executeQuery().use { rows ->
-                    rows.next()
-                    Triple(rows.getString(1), rows.getString(2), rows.getString(3))
+            connection
+                .prepareStatement(
+                    "SELECT status, result_summary, failure_code FROM match WHERE match_id = ?",
+                ).use {
+                    it.setObject(1, matchId)
+                    it.executeQuery().use { rows ->
+                        rows.next()
+                        Triple(rows.getString(1), rows.getString(2), rows.getString(3))
+                    }
                 }
-            }
         }
 
     // --- how a game ends — §6.149, §6.151, §6.154 ---------------------------
@@ -505,7 +514,9 @@ class MatchLauncherTest {
         // §6.19 — the names are SNAPSHOTS, captured at launch.
         assertEquals(
             setOf("RudeLeft", "Pat"),
-            launched.match.participants.map { it.displayName }.toSet(),
+            launched.match.participants
+                .map { it.displayName }
+                .toSet(),
         )
         assertTrue(launched.match.participants.all { it.deckName == "Mono Red" })
 
@@ -609,18 +620,22 @@ class MatchLauncherTest {
     fun `a finished match stops its worker and leaves nothing behind`() {
         val (room, setupId) = preparedRoom()
         source().connection.use { connection ->
-            connection.prepareStatement(
-                "INSERT INTO deck_entry (deck_id, line_number, quantity, card_name, source_text, " +
-                    "resolution_status) SELECT deck_id, 1, 60, 'Mountain', '60 Mountain', 'RESOLVED' " +
-                    "FROM imported_deck",
-            ).use { it.executeUpdate() }
+            connection
+                .prepareStatement(
+                    "INSERT INTO deck_entry (deck_id, line_number, quantity, card_name, source_text, " +
+                        "resolution_status) SELECT deck_id, 1, 60, 'Mountain', '60 Mountain', 'RESOLVED' " +
+                        "FROM imported_deck",
+                ).use { it.executeUpdate() }
         }
         // P6-BC -- the imported decks, every row, before anything runs.
         val decksBefore = deckStorage()
         val launched = assertIs<LaunchResult.Launched>(launcher().launch(setupId, room.hostUserId))
         val matchId = launched.match.matchId
 
-        val scratch = java.nio.file.Files.createTempDirectory("proxic-end").toFile()
+        val scratch =
+            java.nio.file.Files
+                .createTempDirectory("proxic-end")
+                .toFile()
         val dataRoot = java.io.File(scratch, "data")
         val heard = java.io.File(scratch, "heard.txt")
         val version = net.barnflix.proxic.BuildInfo.PROTOCOL_VERSION
@@ -679,7 +694,10 @@ class MatchLauncherTest {
             assertEquals(false, stillThere, "the worker process $pid outlived its match")
 
             val left =
-                dataRoot.walkTopDown().filter { it.isFile }.map { it.relativeTo(dataRoot).invariantSeparatorsPath }
+                dataRoot
+                    .walkTopDown()
+                    .filter { it.isFile }
+                    .map { it.relativeTo(dataRoot).invariantSeparatorsPath }
                     .toList()
             // The worker's log (Phase 6) and the game record (PHASE_07 §7.56):
             // both kept on purpose, and nothing else.
@@ -710,12 +728,13 @@ class MatchLauncherTest {
     fun `a match is built from the printing the import resolved`() {
         val (room, setupId) = preparedRoom()
         source().connection.use { connection ->
-            connection.prepareStatement(
-                "INSERT INTO deck_entry (deck_id, line_number, quantity, card_name, set_code, " +
-                    "collector_number, source_text, resolution_status, resolved_set, resolved_number) " +
-                    "SELECT deck_id, 1, 60, 'Lightning Bolt', 'LEA', '161', '60 Lightning Bolt (LEA) 161', " +
-                    "'RESOLVED', 'A25', '141' FROM imported_deck",
-            ).use { it.executeUpdate() }
+            connection
+                .prepareStatement(
+                    "INSERT INTO deck_entry (deck_id, line_number, quantity, card_name, set_code, " +
+                        "collector_number, source_text, resolution_status, resolved_set, resolved_number) " +
+                        "SELECT deck_id, 1, 60, 'Lightning Bolt', 'LEA', '161', '60 Lightning Bolt (LEA) 161', " +
+                        "'RESOLVED', 'A25', '141' FROM imported_deck",
+                ).use { it.executeUpdate() }
         }
         val launched = assertIs<LaunchResult.Launched>(launcher().launch(setupId, room.hostUserId))
 
@@ -915,19 +934,21 @@ class MatchLauncherTest {
 
         // The room's own reference goes first; that is Phase 5's.
         source().connection.use { connection ->
-            connection.prepareStatement(
-                "UPDATE room_member SET ready = FALSE, selected_deck_id = NULL " +
-                    "WHERE selected_deck_id = ?",
-            ).use {
-                it.setObject(1, deckId)
-                it.executeUpdate()
-            }
+            connection
+                .prepareStatement(
+                    "UPDATE room_member SET ready = FALSE, selected_deck_id = NULL " +
+                        "WHERE selected_deck_id = ?",
+                ).use {
+                    it.setObject(1, deckId)
+                    it.executeUpdate()
+                }
         }
 
         val deleted =
             runCatching {
                 source().connection.use { connection ->
-                    connection.prepareStatement("DELETE FROM imported_deck WHERE deck_id = ?")
+                    connection
+                        .prepareStatement("DELETE FROM imported_deck WHERE deck_id = ?")
                         .use {
                             it.setObject(1, deckId)
                             it.executeUpdate()
@@ -941,15 +962,16 @@ class MatchLauncherTest {
 
         // And the match still says what was played.
         source().connection.use { connection ->
-            connection.prepareStatement(
-                "SELECT deck_name_snapshot, deck_id FROM match_participant LIMIT 1",
-            ).use {
-                it.executeQuery().use { rows ->
-                    rows.next()
-                    assertEquals("Mono Red", rows.getString(1))
-                    assertEquals(null, rows.getObject(2))
+            connection
+                .prepareStatement(
+                    "SELECT deck_name_snapshot, deck_id FROM match_participant LIMIT 1",
+                ).use {
+                    it.executeQuery().use { rows ->
+                        rows.next()
+                        assertEquals("Mono Red", rows.getString(1))
+                        assertEquals(null, rows.getObject(2))
+                    }
                 }
-            }
         }
     }
 }

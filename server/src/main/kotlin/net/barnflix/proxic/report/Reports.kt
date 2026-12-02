@@ -45,7 +45,9 @@ data class ReportSubmission(
 )
 
 @Serializable
-data class ReportSent(val number: Int)
+data class ReportSent(
+    val number: Int,
+)
 
 @Serializable
 data class ReportListItem(
@@ -61,10 +63,16 @@ data class ReportListItem(
 )
 
 @Serializable
-data class ReportsResponse(val reports: List<ReportListItem>, val newCount: Int)
+data class ReportsResponse(
+    val reports: List<ReportListItem>,
+    val newCount: Int,
+)
 
 @Serializable
-data class ReportFile(val name: String, val bytes: Long)
+data class ReportFile(
+    val name: String,
+    val bytes: Long,
+)
 
 @Serializable
 data class ReportDetail(
@@ -82,10 +90,15 @@ data class ReportDetail(
 )
 
 @Serializable
-data class ReportChange(val status: String? = null, val adminNote: String? = null)
+data class ReportChange(
+    val status: String? = null,
+    val adminNote: String? = null,
+)
 
 /** Why a submission was refused, in the player's words. */
-class ReportRefused(message: String) : Exception(message)
+class ReportRefused(
+    message: String,
+) : Exception(message)
 
 /** Refused, in the player's words, unless [ok]. */
 private fun check(
@@ -189,66 +202,71 @@ class Reports(
 
     fun list(): ReportsResponse =
         dataSource.connection.use { connection ->
-            connection.prepareStatement(
-                """
-                SELECT r.number, r.kind, r.status, r.summary, u.username, r.created_at, r.context, r.attached
-                  FROM bug_report r JOIN app_user u ON u.user_id = r.user_id
-                 ORDER BY r.created_at DESC
-                 LIMIT $LIST
-                """.trimIndent(),
-            ).use { statement ->
-                statement.executeQuery().use { rows ->
-                    val items =
-                        buildList {
-                            while (rows.next()) {
-                                add(
-                                    ReportListItem(
-                                        number = rows.getInt("number"),
-                                        kind = rows.getString("kind"),
-                                        status = rows.getString("status"),
-                                        summary = rows.getString("summary"),
-                                        username = rows.getString("username"),
-                                        createdAt = rows.getTimestamp("created_at").toInstant().toString(),
-                                        where = whereOf(contextOf(rows.getString("context"))),
-                                        attached = rows.getString("attached").split(',').filter { it.isNotEmpty() },
-                                    ),
-                                )
+            connection
+                .prepareStatement(
+                    """
+                    SELECT r.number, r.kind, r.status, r.summary, u.username, r.created_at, r.context, r.attached
+                      FROM bug_report r JOIN app_user u ON u.user_id = r.user_id
+                     ORDER BY r.created_at DESC
+                     LIMIT $LIST
+                    """.trimIndent(),
+                ).use { statement ->
+                    statement.executeQuery().use { rows ->
+                        val items =
+                            buildList {
+                                while (rows.next()) {
+                                    add(
+                                        ReportListItem(
+                                            number = rows.getInt("number"),
+                                            kind = rows.getString("kind"),
+                                            status = rows.getString("status"),
+                                            summary = rows.getString("summary"),
+                                            username = rows.getString("username"),
+                                            createdAt = rows.getTimestamp("created_at").toInstant().toString(),
+                                            where = whereOf(contextOf(rows.getString("context"))),
+                                            attached = rows.getString("attached").split(',').filter { it.isNotEmpty() },
+                                        ),
+                                    )
+                                }
                             }
-                        }
-                    ReportsResponse(items, items.count { it.status == "NEW" })
+                        ReportsResponse(items, items.count { it.status == "NEW" })
+                    }
                 }
-            }
         }
 
     fun detail(number: Int): ReportDetail? =
         dataSource.connection.use { connection ->
-            connection.prepareStatement(
-                """
-                SELECT r.*, u.username FROM bug_report r JOIN app_user u ON u.user_id = r.user_id
-                 WHERE r.number = ?
-                """.trimIndent(),
-            ).use { statement ->
-                statement.setInt(1, number)
-                statement.executeQuery().use { rows ->
-                    if (!rows.next()) return null
-                    ReportDetail(
-                        number = number,
-                        kind = rows.getString("kind"),
-                        status = rows.getString("status"),
-                        summary = rows.getString("summary"),
-                        username = rows.getString("username"),
-                        createdAt = rows.getTimestamp("created_at").toInstant().toString(),
-                        answers = json.parseToJsonElement(rows.getString("answers")) as JsonObject,
-                        context = json.parseToJsonElement(rows.getString("context")) as JsonObject,
-                        matchId = rows.getObject("match_id", UUID::class.java)?.toString(),
-                        adminNote = rows.getString("admin_note"),
-                        files =
-                            FILES.mapNotNull { name ->
-                                File(folderOf(number), name).takeIf { it.isFile }?.let { ReportFile(name, it.length()) }
-                            },
-                    )
+            connection
+                .prepareStatement(
+                    """
+                    SELECT r.*, u.username FROM bug_report r JOIN app_user u ON u.user_id = r.user_id
+                     WHERE r.number = ?
+                    """.trimIndent(),
+                ).use { statement ->
+                    statement.setInt(1, number)
+                    statement.executeQuery().use { rows ->
+                        if (!rows.next()) return null
+                        ReportDetail(
+                            number = number,
+                            kind = rows.getString("kind"),
+                            status = rows.getString("status"),
+                            summary = rows.getString("summary"),
+                            username = rows.getString("username"),
+                            createdAt = rows.getTimestamp("created_at").toInstant().toString(),
+                            answers = json.parseToJsonElement(rows.getString("answers")) as JsonObject,
+                            context = json.parseToJsonElement(rows.getString("context")) as JsonObject,
+                            matchId = rows.getObject("match_id", UUID::class.java)?.toString(),
+                            adminNote = rows.getString("admin_note"),
+                            files =
+                                FILES.mapNotNull { name ->
+                                    File(
+                                        folderOf(number),
+                                        name,
+                                    ).takeIf { it.isFile }?.let { ReportFile(name, it.length()) }
+                                },
+                        )
+                    }
                 }
-            }
         }
 
     /** Status and the private note; false when there is no such report or the status is not one. */
@@ -259,17 +277,18 @@ class Reports(
         if (change.status != null && change.status !in STATUSES) return false
         val note = change.adminNote?.take(MAX_ANSWER)
         return dataSource.connection.use { connection ->
-            connection.prepareStatement(
-                """
-                UPDATE bug_report SET status = COALESCE(?, status), admin_note = COALESCE(?, admin_note)
-                 WHERE number = ?
-                """.trimIndent(),
-            ).use {
-                it.setString(1, change.status)
-                it.setString(2, note)
-                it.setInt(3, number)
-                it.executeUpdate() == 1
-            }
+            connection
+                .prepareStatement(
+                    """
+                    UPDATE bug_report SET status = COALESCE(?, status), admin_note = COALESCE(?, admin_note)
+                     WHERE number = ?
+                    """.trimIndent(),
+                ).use {
+                    it.setString(1, change.status)
+                    it.setString(2, note)
+                    it.setInt(3, number)
+                    it.executeUpdate() == 1
+                }
         }
     }
 
@@ -365,14 +384,21 @@ class Reports(
             return JsonObject(
                 answers.mapValues { (_, value) ->
                     when (value) {
-                        is JsonPrimitive -> JsonPrimitive((value.contentOrNull ?: "").take(MAX_ANSWER))
-                        is JsonArray ->
+                        is JsonPrimitive -> {
+                            JsonPrimitive((value.contentOrNull ?: "").take(MAX_ANSWER))
+                        }
+
+                        is JsonArray -> {
                             JsonArray(
                                 value.take(MAX_ANSWERS).map {
                                     JsonPrimitive((it as? JsonPrimitive)?.contentOrNull.orEmpty().take(MAX_ANSWER))
                                 },
                             )
-                        else -> throw ReportRefused("That answer is not one the form gives.")
+                        }
+
+                        else -> {
+                            throw ReportRefused("That answer is not one the form gives.")
+                        }
                     }
                 },
             )
@@ -417,23 +443,24 @@ private class ReportRows(
 ) {
     fun insert(report: NewReport): Int =
         dataSource.connection.use { connection ->
-            connection.prepareStatement(
-                """
-                INSERT INTO bug_report (user_id, kind, summary, answers, context, match_id)
-                VALUES (?, ?, ?, ?::jsonb, ?::jsonb, ?) RETURNING number
-                """.trimIndent(),
-            ).use {
-                it.setObject(1, report.userId)
-                it.setString(2, report.kind)
-                it.setString(3, report.summary)
-                it.setString(4, report.answers.toString())
-                it.setString(5, report.context.toString())
-                it.setObject(6, report.matchId)
-                it.executeQuery().use { row ->
-                    row.next()
-                    row.getInt(1)
+            connection
+                .prepareStatement(
+                    """
+                    INSERT INTO bug_report (user_id, kind, summary, answers, context, match_id)
+                    VALUES (?, ?, ?, ?::jsonb, ?::jsonb, ?) RETURNING number
+                    """.trimIndent(),
+                ).use {
+                    it.setObject(1, report.userId)
+                    it.setString(2, report.kind)
+                    it.setString(3, report.summary)
+                    it.setString(4, report.answers.toString())
+                    it.setString(5, report.context.toString())
+                    it.setObject(6, report.matchId)
+                    it.executeQuery().use { row ->
+                        row.next()
+                        row.getInt(1)
+                    }
                 }
-            }
         }
 
     fun setAttached(

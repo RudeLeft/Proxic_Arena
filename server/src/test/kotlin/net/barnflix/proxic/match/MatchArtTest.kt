@@ -42,9 +42,10 @@ class MatchArtTest {
         )
 
     private fun snapshot(vararg cards: String): JsonObject =
-        Json.parseToJsonElement(
-            """{"seat":1,"battlefield":[${cards.joinToString(",")}],"hand":[],"players":[]}""",
-        ).jsonObject
+        Json
+            .parseToJsonElement(
+                """{"seat":1,"battlefield":[${cards.joinToString(",")}],"hand":[],"players":[]}""",
+            ).jsonObject
 
     private fun card(
         id: String,
@@ -56,7 +57,12 @@ class MatchArtTest {
     private fun artOf(
         state: JsonObject,
         index: Int = 0,
-    ): String? = state["battlefield"]!!.jsonArray[index].jsonObject["art"]?.jsonPrimitive?.content
+    ): String? =
+        state["battlefield"]!!
+            .jsonArray[index]
+            .jsonObject["art"]
+            ?.jsonPrimitive
+            ?.content
 
     /** P6-X — a visible card maps to its owner's imported artwork. */
     @Test
@@ -112,11 +118,12 @@ class MatchArtTest {
     fun `a spell on the stack carries its caster's art, and a face-down one none`() {
         val art = art()
         val state =
-            Json.parseToJsonElement(
-                """{"seat":2,"battlefield":[],"hand":[],"players":[],"stack":[
+            Json
+                .parseToJsonElement(
+                    """{"seat":2,"battlefield":[],"hand":[],"players":[],"stack":[
                 {"id":"stack:1","name":"Lightning Bolt","controller":1,"kind":"spell"},
                 {"id":"stack:2","name":"Face-down","controller":1,"kind":"spell"}]}""",
-            ).jsonObject
+                ).jsonObject
 
         val seen = art.annotate(state, bob)
         val stack = seen["stack"]!!.jsonArray
@@ -135,18 +142,33 @@ class MatchArtTest {
     fun `revealed cards and the card being cast carry their art`() {
         val art = art()
         val state =
-            Json.parseToJsonElement(
-                """{"seat":1,"battlefield":[],"hand":[],"players":[],
+            Json
+                .parseToJsonElement(
+                    """{"seat":1,"battlefield":[],"hand":[],"players":[],
                 "casting":[${card("card:3", alice, "Lightning Bolt")}],
                 "reveal":{"key":"reveal:1","title":"Goblin Ringleader revealed:",
                 "cards":[${card("card:9", bob, "Black Lotus")}]}}""",
-            ).jsonObject
+                ).jsonObject
 
         val seen = art.annotate(state, alice)
-        assertEquals(bolt, seen["casting"]!!.jsonArray[0].jsonObject["art"]?.jsonPrimitive?.content)
+        assertEquals(
+            bolt,
+            seen["casting"]!!
+                .jsonArray[0]
+                .jsonObject["art"]
+                ?.jsonPrimitive
+                ?.content,
+        )
         val reveal = seen["reveal"]!!.jsonObject
         assertEquals("Goblin Ringleader revealed:", reveal["title"]?.jsonPrimitive?.content)
-        assertEquals(secret, reveal["cards"]!!.jsonArray[0].jsonObject["art"]?.jsonPrimitive?.content)
+        assertEquals(
+            secret,
+            reveal["cards"]!!
+                .jsonArray[0]
+                .jsonObject["art"]
+                ?.jsonPrimitive
+                ?.content,
+        )
         assertTrue(art.mayFetch(alice, secret), "shown, so fetchable")
         assertFalse(art.mayFetch(bob, secret), "only the seat it was shown to")
     }
@@ -156,13 +178,21 @@ class MatchArtTest {
     fun `a known library top carries its art`() {
         val art = art()
         val state =
-            Json.parseToJsonElement(
-                """{"seat":1,"battlefield":[],"hand":[],"players":[],
+            Json
+                .parseToJsonElement(
+                    """{"seat":1,"battlefield":[],"hand":[],"players":[],
                 "knownTop":[${card("known:1:0", alice, "Plains")}]}""",
-            ).jsonObject
+                ).jsonObject
 
         val seen = art.annotate(state, alice)
-        assertEquals(plains, seen["knownTop"]!!.jsonArray[0].jsonObject["art"]?.jsonPrimitive?.content)
+        assertEquals(
+            plains,
+            seen["knownTop"]!!
+                .jsonArray[0]
+                .jsonObject["art"]
+                ?.jsonPrimitive
+                ?.content,
+        )
     }
 
     /**
@@ -174,19 +204,34 @@ class MatchArtTest {
     fun `gathered reports and a library's top card carry their art`() {
         val art = art()
         val state =
-            Json.parseToJsonElement(
-                """{"seat":1,"battlefield":[],"hand":[],"players":[],
+            Json
+                .parseToJsonElement(
+                    """{"seat":1,"battlefield":[],"hand":[],"players":[],
                 "libraryTop":[${card("card:12", alice, "Plains")}],
                 "action":{"key":"action:3","said":"Bob surveilled 1.","cards":[],
                 "gathered":[{"key":"action:1","said":"Bob searched.",
                 "cards":[${card("action:1:0", bob, "Black Lotus")}]}]}}""",
-            ).jsonObject
+                ).jsonObject
 
         val seen = art.annotate(state, alice)
-        assertEquals(plains, seen["libraryTop"]!!.jsonArray[0].jsonObject["art"]?.jsonPrimitive?.content)
+        assertEquals(
+            plains,
+            seen["libraryTop"]!!
+                .jsonArray[0]
+                .jsonObject["art"]
+                ?.jsonPrimitive
+                ?.content,
+        )
         val row = seen["action"]!!.jsonObject["gathered"]!!.jsonArray[0].jsonObject
         assertEquals("Bob searched.", row["said"]?.jsonPrimitive?.content)
-        assertEquals(secret, row["cards"]!!.jsonArray[0].jsonObject["art"]?.jsonPrimitive?.content)
+        assertEquals(
+            secret,
+            row["cards"]!!
+                .jsonArray[0]
+                .jsonObject["art"]
+                ?.jsonPrimitive
+                ?.content,
+        )
         assertTrue(art.mayFetch(alice, secret), "shown in a gathered row, so fetchable")
         assertFalse(art.mayFetch(bob, secret), "only the seat it was shown to")
     }
@@ -310,7 +355,11 @@ class MatchArtTest {
         assertEquals(1, seen["battlefield"]!!.jsonArray.size)
         assertEquals(
             "card:1",
-            seen["battlefield"]!!.jsonArray[0].jsonObject["id"]?.jsonPrimitive?.content,
+            seen["battlefield"]!!
+                .jsonArray[0]
+                .jsonObject["id"]
+                ?.jsonPrimitive
+                ?.content,
         )
     }
 
@@ -557,10 +606,11 @@ class MatchArtTest {
     fun `a spell cast from an opponent's library wears its owner's picture`() {
         val art = art()
         val state =
-            Json.parseToJsonElement(
-                """{"seat":1,"battlefield":[],"hand":[],"players":[],"stack":[
+            Json
+                .parseToJsonElement(
+                    """{"seat":1,"battlefield":[],"hand":[],"players":[],"stack":[
                 {"id":"stack:1","name":"Black Lotus","controller":1,"owner":2,"kind":"spell"}]}""",
-            ).jsonObject
+                ).jsonObject
 
         val stack = art.annotate(state, alice)["stack"]!!.jsonArray
         assertEquals(secret, stack[0].jsonObject["art"]?.jsonPrimitive?.content)
@@ -576,20 +626,25 @@ class MatchArtTest {
     fun `a revealed hand, the graveyards and exile carry their pictures`() {
         val art = art()
         val state =
-            Json.parseToJsonElement(
-                """{"seat":1,"battlefield":[],"hand":[],"players":[],
+            Json
+                .parseToJsonElement(
+                    """{"seat":1,"battlefield":[],"hand":[],"players":[],
                 "otherHands":[${owned("card:1", bob, bob, "Black Lotus")}],
                 "graveyard":[${owned("card:2", alice, alice, "Lightning Bolt")}],
                 "exile":[${owned("card:3", bob, bob, "Plains")},
                          ${owned("card:4", bob, bob, "Black Lotus", known = false)}]}""",
-            ).jsonObject
+                ).jsonObject
 
         val seen = art.annotate(state, alice)
 
         fun artIn(
             zone: String,
             index: Int = 0,
-        ) = seen[zone]!!.jsonArray[index].jsonObject["art"]?.jsonPrimitive?.content
+        ) = seen[zone]!!
+            .jsonArray[index]
+            .jsonObject["art"]
+            ?.jsonPrimitive
+            ?.content
 
         assertEquals(secret, artIn("otherHands"))
         assertEquals(bolt, artIn("graveyard"))
@@ -604,11 +659,12 @@ class MatchArtTest {
     fun `an emblem carries the picture of the card that made it`() {
         val art = art()
         val state =
-            Json.parseToJsonElement(
-                """{"seat":2,"battlefield":[],"hand":[],"players":[],
+            Json
+                .parseToJsonElement(
+                    """{"seat":2,"battlefield":[],"hand":[],"players":[],
                 "emblems":[{"id":"card:70","seat":1,"from":"card:5","name":"Lightning Bolt","owner":1,"known":true},
                            {"id":"card:71","seat":1,"known":false}]}""",
-            ).jsonObject
+                ).jsonObject
 
         val seen = art.annotate(state, bob)
         val emblems = seen["emblems"]!!.jsonArray
@@ -642,7 +698,12 @@ class MatchArtTest {
     private fun cropOf(
         state: JsonObject,
         index: Int = 0,
-    ): String? = state["battlefield"]!!.jsonArray[index].jsonObject["crop"]?.jsonPrimitive?.content
+    ): String? =
+        state["battlefield"]!!
+            .jsonArray[index]
+            .jsonObject["crop"]
+            ?.jsonPrimitive
+            ?.content
 
     /** Spec 0051, F-0051-E — a card wears its art crop beside its picture, and may fetch both. */
     @Test
@@ -699,10 +760,11 @@ class MatchArtTest {
         assertEquals(apeCrop, cropOf(seen))
 
         val state =
-            Json.parseToJsonElement(
-                """{"seat":2,"battlefield":[],"hand":[],"players":[],"stack":[
+            Json
+                .parseToJsonElement(
+                    """{"seat":2,"battlefield":[],"hand":[],"players":[],"stack":[
                 {"id":"stack:1","name":"Lightning Bolt","controller":1,"owner":1,"kind":"spell"}]}""",
-            ).jsonObject
+                ).jsonObject
         val stack = art.annotate(state, bob)["stack"]!!.jsonArray
         assertEquals(boltCrop, stack[0].jsonObject["crop"]?.jsonPrimitive?.content)
     }
@@ -776,12 +838,13 @@ class MatchArtTest {
         val bobsBolt = "9".repeat(64)
         val art = MatchArt(mapOf(alice to mapOf("Fork" to plains), bob to mapOf("Lightning Bolt" to bobsBolt)))
         val state =
-            Json.parseToJsonElement(
-                """{"seat":1,"battlefield":[],"hand":[],"players":[],"stack":[
+            Json
+                .parseToJsonElement(
+                    """{"seat":1,"battlefield":[],"hand":[],"players":[],"stack":[
                 {"id":"stack:3","name":"Lightning Bolt","owner":1,"controller":1,"kind":"spell","copy":true,
                  "artOwner":2},
                 {"id":"stack:2","name":"Lightning Bolt","owner":2,"controller":2,"kind":"spell"}]}""",
-            ).jsonObject
+                ).jsonObject
         val stack = art.annotate(state, alice)["stack"]!!.jsonArray
         assertEquals(bobsBolt, stack[0].jsonObject["art"]?.jsonPrimitive?.content)
         assertEquals(bobsBolt, stack[1].jsonObject["art"]?.jsonPrimitive?.content)
@@ -793,11 +856,12 @@ class MatchArtTest {
         val bobsBolt = "9".repeat(64)
         val art = MatchArt(mapOf(alice to mapOf("Fork" to plains), bob to mapOf("Lightning Bolt" to bobsBolt)))
         val state =
-            Json.parseToJsonElement(
-                """{"seat":1,"battlefield":[],"hand":[],"players":[],"stack":[],"copying":[
+            Json
+                .parseToJsonElement(
+                    """{"seat":1,"battlefield":[],"hand":[],"players":[],"stack":[],"copying":[
                 {"id":"copying:40","source":"card:90","name":"Lightning Bolt","owner":1,"controller":1,
                  "kind":"spell","copy":true,"copyOf":"stack:2","artOwner":2,"aiming":true}]}""",
-            ).jsonObject
+                ).jsonObject
         val copying = art.annotate(state, alice)["copying"]!!.jsonArray
         assertEquals(bobsBolt, copying[0].jsonObject["art"]?.jsonPrimitive?.content)
         assertTrue(art.mayFetch(alice, bobsBolt), "shown, so fetchable")

@@ -55,30 +55,32 @@ class RoomDeckWatch(
     fun releaseDeck(deckId: UUID): List<Room> =
         store.inTransaction { connection ->
             val roomIds =
-                connection.prepareStatement(
-                    """
-                    SELECT DISTINCT m.room_id
-                      FROM room_member m
-                      JOIN room r ON r.room_id = m.room_id
-                     WHERE m.selected_deck_id = ?
-                       AND r.status IN ('OPEN', 'READY_FOR_MATCH')
-                    """.trimIndent(),
-                ).use { statement ->
-                    statement.setObject(1, deckId)
-                    statement.executeQuery().use { rows ->
-                        buildList { while (rows.next()) add(rows.getObject(1, UUID::class.java)) }
+                connection
+                    .prepareStatement(
+                        """
+                        SELECT DISTINCT m.room_id
+                          FROM room_member m
+                          JOIN room r ON r.room_id = m.room_id
+                         WHERE m.selected_deck_id = ?
+                           AND r.status IN ('OPEN', 'READY_FOR_MATCH')
+                        """.trimIndent(),
+                    ).use { statement ->
+                        statement.setObject(1, deckId)
+                        statement.executeQuery().use { rows ->
+                            buildList { while (rows.next()) add(rows.getObject(1, UUID::class.java)) }
+                        }
                     }
-                }
 
             roomIds.mapNotNull { roomId ->
-                connection.prepareStatement(
-                    "UPDATE room_member SET ready = FALSE, selected_deck_id = NULL " +
-                        "WHERE room_id = ? AND selected_deck_id = ?",
-                ).use {
-                    it.setObject(1, roomId)
-                    it.setObject(2, deckId)
-                    it.executeUpdate()
-                }
+                connection
+                    .prepareStatement(
+                        "UPDATE room_member SET ready = FALSE, selected_deck_id = NULL " +
+                            "WHERE room_id = ? AND selected_deck_id = ?",
+                    ).use {
+                        it.setObject(1, roomId)
+                        it.setObject(2, deckId)
+                        it.executeUpdate()
+                    }
                 store.touch(connection, roomId)
                 store.load(connection, roomId)
             }
@@ -88,20 +90,21 @@ class RoomDeckWatch(
     fun roomsHolding(deckId: UUID): List<Room> =
         store.withConnection { connection ->
             val roomIds =
-                connection.prepareStatement(
-                    """
-                    SELECT DISTINCT m.room_id
-                      FROM room_member m
-                      JOIN room r ON r.room_id = m.room_id
-                     WHERE m.selected_deck_id = ?
-                       AND r.status IN ('OPEN', 'READY_FOR_MATCH')
-                    """.trimIndent(),
-                ).use { statement ->
-                    statement.setObject(1, deckId)
-                    statement.executeQuery().use { rows ->
-                        buildList { while (rows.next()) add(rows.getObject(1, UUID::class.java)) }
+                connection
+                    .prepareStatement(
+                        """
+                        SELECT DISTINCT m.room_id
+                          FROM room_member m
+                          JOIN room r ON r.room_id = m.room_id
+                         WHERE m.selected_deck_id = ?
+                           AND r.status IN ('OPEN', 'READY_FOR_MATCH')
+                        """.trimIndent(),
+                    ).use { statement ->
+                        statement.setObject(1, deckId)
+                        statement.executeQuery().use { rows ->
+                            buildList { while (rows.next()) add(rows.getObject(1, UUID::class.java)) }
+                        }
                     }
-                }
             roomIds.mapNotNull { store.load(connection, it) }
         }
 
@@ -125,14 +128,15 @@ class RoomDeckWatch(
                 val deckId = member.selectedDeckId ?: continue
                 if (deckAuthorization.canUseDeck(member.userId, deckId)) continue
 
-                connection.prepareStatement(
-                    "UPDATE room_member SET selected_deck_id = NULL, ready = FALSE " +
-                        "WHERE room_id = ? AND user_id = ?",
-                ).use {
-                    it.setObject(1, roomId)
-                    it.setObject(2, member.userId)
-                    it.executeUpdate()
-                }
+                connection
+                    .prepareStatement(
+                        "UPDATE room_member SET selected_deck_id = NULL, ready = FALSE " +
+                            "WHERE room_id = ? AND user_id = ?",
+                    ).use {
+                        it.setObject(1, roomId)
+                        it.setObject(2, member.userId)
+                        it.executeUpdate()
+                    }
                 changed = true
             }
 

@@ -46,7 +46,10 @@ import java.util.concurrent.ConcurrentHashMap
 
 /** One seat's deal, by card name: the opening hand, then the draws after it, in order. */
 @Serializable
-data class SeatDeal(val hand: List<String> = emptyList(), val top: List<String> = emptyList())
+data class SeatDeal(
+    val hand: List<String> = emptyList(),
+    val top: List<String> = emptyList(),
+)
 
 @Serializable
 data class TestDealSeat(
@@ -56,7 +59,9 @@ data class TestDealSeat(
 )
 
 @Serializable
-data class TestDealRequest(val players: List<TestDealSeat> = emptyList())
+data class TestDealRequest(
+    val players: List<TestDealSeat> = emptyList(),
+)
 
 /** The deals queued for the next match between two accounts; one each pair, taken once. */
 class TestDeals(
@@ -64,14 +69,21 @@ class TestDeals(
     /** A deal nobody's match took (a test that failed before Start) is forgotten. */
     private val keep: Duration = Duration.ofMinutes(KEEP_MINUTES),
 ) {
-    private data class Pending(val deals: Map<UUID, SeatDeal>, val at: Instant)
+    private data class Pending(
+        val deals: Map<UUID, SeatDeal>,
+        val at: Instant,
+    )
 
     private val pending = ConcurrentHashMap<Set<UUID>, Pending>()
 
     /** Queue [deals] (account -> its seat's deal) for the next match these accounts play together. */
     fun queue(deals: Map<UUID, SeatDeal>) {
         val now = clock()
-        pending.entries.removeIf { it.value.at.plus(keep).isBefore(now) }
+        pending.entries.removeIf {
+            it.value.at
+                .plus(keep)
+                .isBefore(now)
+        }
         if (pending.size >= MAX_PENDING) pending.clear()
         pending[deals.keys] = Pending(deals.toMap(), now)
     }
@@ -96,13 +108,31 @@ class TestDeals(
 internal fun testDealProblem(request: TestDealRequest): String? {
     val names = request.players.map { it.username.trim().lowercase(java.util.Locale.ROOT) }
     return when {
-        request.players.size != TestDeals.SEATS -> "A test deal names the two players of one match."
-        names.toSet().size != names.size || names.any { it.isEmpty() } -> "Two different usernames."
-        request.players.any { it.hand.size > TestDeals.MAX_HAND } -> "At most seven cards for a hand."
-        request.players.any { it.top.size > TestDeals.MAX_TOP } -> "At most sixty cards for the top."
-        request.players.any { seat -> (seat.hand + seat.top).any { it.isBlank() || it.length > TestDeals.MAX_NAME } } ->
+        request.players.size != TestDeals.SEATS -> {
+            "A test deal names the two players of one match."
+        }
+
+        names.toSet().size != names.size || names.any { it.isEmpty() } -> {
+            "Two different usernames."
+        }
+
+        request.players.any { it.hand.size > TestDeals.MAX_HAND } -> {
+            "At most seven cards for a hand."
+        }
+
+        request.players.any { it.top.size > TestDeals.MAX_TOP } -> {
+            "At most sixty cards for the top."
+        }
+
+        request.players.any { seat ->
+            (seat.hand + seat.top).any { it.isBlank() || it.length > TestDeals.MAX_NAME }
+        } -> {
             "Every card is named."
-        else -> null
+        }
+
+        else -> {
+            null
+        }
     }
 }
 

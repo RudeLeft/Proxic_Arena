@@ -44,7 +44,11 @@ class SocketCompressionWireTest {
     }
 
     /** A websocket client written out by hand: the handshake, then raw frames. */
-    private class RawSocket(port: Int, path: String, offer: String?) : AutoCloseable {
+    private class RawSocket(
+        port: Int,
+        path: String,
+        offer: String?,
+    ) : AutoCloseable {
         private val socket = Socket("127.0.0.1", port).apply { soTimeout = 5_000 }
         private val input = DataInputStream(socket.getInputStream())
         val responseHeaders: Map<String, String>

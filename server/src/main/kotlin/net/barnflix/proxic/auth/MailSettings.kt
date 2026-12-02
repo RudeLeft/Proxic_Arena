@@ -47,7 +47,9 @@ data class MailSettingsInput(
 private const val DEFAULT_PORT = 587
 
 /** AES-256-GCM, keyed from the server's secret. A sealed value is nonce + ciphertext. */
-class SecretBox(secret: String) {
+class SecretBox(
+    secret: String,
+) {
     private val key = SecretKeySpec(derive(secret), "AES")
     private val random = SecureRandom()
 
@@ -56,7 +58,11 @@ class SecretBox(secret: String) {
         val cipher = Cipher.getInstance(ALGORITHM)
         cipher.init(Cipher.ENCRYPT_MODE, key, GCMParameterSpec(TAG_BITS, nonce))
         val sealed = cipher.doFinal(plain.toByteArray(Charsets.UTF_8))
-        return ByteBuffer.allocate(nonce.size + sealed.size).put(nonce).put(sealed).array()
+        return ByteBuffer
+            .allocate(nonce.size + sealed.size)
+            .put(nonce)
+            .put(sealed)
+            .array()
     }
 
     /** Null when it cannot be opened: the server's secret changed since it was saved. */
@@ -85,7 +91,9 @@ class SecretBox(secret: String) {
 sealed interface MailSave {
     data object Saved : MailSave
 
-    data class Refused(val detail: String) : MailSave
+    data class Refused(
+        val detail: String,
+    ) : MailSave
 }
 
 /** The Email tab's settings, and which settings the mailer uses now. */
@@ -138,25 +146,26 @@ class MailSettings(
                 else -> box?.seal(input.password) ?: return MailSave.Refused(NO_SECRET)
             }
         dataSource.connection.use { connection ->
-            connection.prepareStatement(
-                """
-                INSERT INTO mail_settings (id, host, port, security, username, from_address, password_sealed, updated_at, updated_by)
-                VALUES (1, ?, ?, ?, ?, ?, ?, now(), ?)
-                ON CONFLICT (id) DO UPDATE SET host = EXCLUDED.host, port = EXCLUDED.port,
-                    security = EXCLUDED.security, username = EXCLUDED.username,
-                    from_address = EXCLUDED.from_address, password_sealed = EXCLUDED.password_sealed,
-                    updated_at = now(), updated_by = EXCLUDED.updated_by
-                """.trimIndent(),
-            ).use {
-                it.setString(1, input.host.trim())
-                it.setInt(2, input.port)
-                it.setString(3, input.security)
-                it.setString(4, input.username.trim().ifEmpty { null })
-                it.setString(5, input.from.trim())
-                it.setBytes(6, sealed)
-                it.setObject(7, by)
-                it.executeUpdate()
-            }
+            connection
+                .prepareStatement(
+                    """
+                    INSERT INTO mail_settings (id, host, port, security, username, from_address, password_sealed, updated_at, updated_by)
+                    VALUES (1, ?, ?, ?, ?, ?, ?, now(), ?)
+                    ON CONFLICT (id) DO UPDATE SET host = EXCLUDED.host, port = EXCLUDED.port,
+                        security = EXCLUDED.security, username = EXCLUDED.username,
+                        from_address = EXCLUDED.from_address, password_sealed = EXCLUDED.password_sealed,
+                        updated_at = now(), updated_by = EXCLUDED.updated_by
+                    """.trimIndent(),
+                ).use {
+                    it.setString(1, input.host.trim())
+                    it.setInt(2, input.port)
+                    it.setString(3, input.security)
+                    it.setString(4, input.username.trim().ifEmpty { null })
+                    it.setString(5, input.from.trim())
+                    it.setBytes(6, sealed)
+                    it.setObject(7, by)
+                    it.executeUpdate()
+                }
         }
         return MailSave.Saved
     }
@@ -170,13 +179,29 @@ class MailSettings(
 
     private fun problem(input: MailSettingsInput): String? =
         when {
-            input.host.isBlank() -> "Enter the email server's address, for example smtp.gmail.com."
-            input.port !in 1..MAX_PORT -> "The port is a number from 1 to 65535 (usually 587)."
-            input.security !in setOf("starttls", "ssl") -> "Choose STARTTLS (port 587) or SSL (port 465)."
-            input.from.isBlank() -> "Enter who the email comes from, for example Proxic Arena <you@gmail.com>."
-            runCatching { jakarta.mail.internet.InternetAddress(input.from.trim(), true) }.isFailure ->
+            input.host.isBlank() -> {
+                "Enter the email server's address, for example smtp.gmail.com."
+            }
+
+            input.port !in 1..MAX_PORT -> {
+                "The port is a number from 1 to 65535 (usually 587)."
+            }
+
+            input.security !in setOf("starttls", "ssl") -> {
+                "Choose STARTTLS (port 587) or SSL (port 465)."
+            }
+
+            input.from.isBlank() -> {
+                "Enter who the email comes from, for example Proxic Arena <you@gmail.com>."
+            }
+
+            runCatching { jakarta.mail.internet.InternetAddress(input.from.trim(), true) }.isFailure -> {
                 "\"From\" must be an email address, for example Proxic Arena <you@gmail.com>."
-            else -> null
+            }
+
+            else -> {
+                null
+            }
         }
 
     private fun storedSealed(): ByteArray? =
@@ -191,21 +216,22 @@ class MailSettings(
     private fun stored(): Pair<MailConfig, String>? =
         dataSource.connection.use { connection ->
             connection.createStatement().use { statement ->
-                statement.executeQuery(
-                    "SELECT host, port, security, username, from_address, password_sealed, updated_at " +
-                        "FROM mail_settings WHERE id = 1",
-                ).use { rows ->
-                    if (!rows.next()) return null
-                    val password = rows.getBytes(6)?.let { sealed -> box?.open(sealed) }
-                    MailConfig(
-                        host = rows.getString(1),
-                        port = rows.getInt(2),
-                        username = rows.getString(4),
-                        password = password,
-                        from = rows.getString(5),
-                        security = rows.getString(3),
-                    ) to rows.getTimestamp(7).toInstant().toString()
-                }
+                statement
+                    .executeQuery(
+                        "SELECT host, port, security, username, from_address, password_sealed, updated_at " +
+                            "FROM mail_settings WHERE id = 1",
+                    ).use { rows ->
+                        if (!rows.next()) return null
+                        val password = rows.getBytes(6)?.let { sealed -> box?.open(sealed) }
+                        MailConfig(
+                            host = rows.getString(1),
+                            port = rows.getInt(2),
+                            username = rows.getString(4),
+                            password = password,
+                            from = rows.getString(5),
+                            security = rows.getString(3),
+                        ) to rows.getTimestamp(7).toInstant().toString()
+                    }
             }
         }
 

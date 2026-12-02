@@ -89,7 +89,8 @@ class AuthApiTest {
         }
 
     private fun HttpResponse.cookie(name: String): String? =
-        headers.getAll(HttpHeaders.SetCookie)
+        headers
+            .getAll(HttpHeaders.SetCookie)
             ?.firstOrNull { it.startsWith("$name=") }
             ?.substringAfter("=")
             ?.substringBefore(";")
@@ -318,24 +319,28 @@ class AuthApiTest {
 
             assertEquals(
                 HttpStatusCode.Forbidden,
-                client.post("/api/auth/logout") {
-                    header(HttpHeaders.Cookie, "$SESSION_COOKIE=$session; $CSRF_COOKIE=$csrf")
-                }.status,
+                client
+                    .post("/api/auth/logout") {
+                        header(HttpHeaders.Cookie, "$SESSION_COOKIE=$session; $CSRF_COOKIE=$csrf")
+                    }.status,
                 "no CSRF header should be refused",
             )
             assertEquals(
                 HttpStatusCode.Forbidden,
-                client.post("/api/auth/logout") {
-                    header(HttpHeaders.Cookie, "$SESSION_COOKIE=$session; $CSRF_COOKIE=$csrf")
-                    header(CSRF_HEADER, csrf)
-                    header(HttpHeaders.Origin, "https://elsewhere.example")
-                }.status,
+                client
+                    .post("/api/auth/logout") {
+                        header(HttpHeaders.Cookie, "$SESSION_COOKIE=$session; $CSRF_COOKIE=$csrf")
+                        header(CSRF_HEADER, csrf)
+                        header(HttpHeaders.Origin, "https://elsewhere.example")
+                    }.status,
                 "a foreign origin should be refused",
             )
             assertTrue(
-                client.get("/api/auth/me") {
-                    header(HttpHeaders.Cookie, "$SESSION_COOKIE=$session")
-                }.bodyAsText().contains("RudeLeft"),
+                client
+                    .get("/api/auth/me") {
+                        header(HttpHeaders.Cookie, "$SESSION_COOKIE=$session")
+                    }.bodyAsText()
+                    .contains("RudeLeft"),
                 "a refused sign-out still signed the player out",
             )
         }
@@ -452,7 +457,10 @@ class AuthApiTest {
 
             assertEquals(HttpStatusCode.NoContent, choose("""{"avatar":"avatar-07"}""").status)
             Database.connect(config())!!.use { database ->
-                val listed = net.barnflix.proxic.lobby.AccountNames(database.dataSource()).active()
+                val listed =
+                    net.barnflix.proxic.lobby
+                        .AccountNames(database.dataSource())
+                        .active()
                 assertEquals("avatar-07", listed.single { it.username == "RudeLeft" }.avatar)
             }
             assertEquals(HttpStatusCode.NoContent, choose("""{"avatar":"avatar-132"}""").status, "the last of the 132")
@@ -715,18 +723,21 @@ class AuthApiTest {
             val csrf = response.cookie(CSRF_COOKIE)!!
             assertEquals(
                 HttpStatusCode.Forbidden,
-                client.post("/api/auth/logout-all") {
-                    header(HttpHeaders.Cookie, "$SESSION_COOKIE=$session; $CSRF_COOKIE=$csrf")
-                }.status,
+                client
+                    .post("/api/auth/logout-all") {
+                        header(HttpHeaders.Cookie, "$SESSION_COOKIE=$session; $CSRF_COOKIE=$csrf")
+                    }.status,
                 "no CSRF header should be refused",
             )
 
             // ...and the session still works, because a refused
             // request must change nothing.
             assertTrue(
-                client.get("/api/auth/me") {
-                    header(HttpHeaders.Cookie, "$SESSION_COOKIE=$session")
-                }.bodyAsText().contains("RudeLeft"),
+                client
+                    .get("/api/auth/me") {
+                        header(HttpHeaders.Cookie, "$SESSION_COOKIE=$session")
+                    }.bodyAsText()
+                    .contains("RudeLeft"),
             )
         }
 

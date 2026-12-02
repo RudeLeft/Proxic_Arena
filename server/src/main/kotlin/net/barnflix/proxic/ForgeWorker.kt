@@ -28,7 +28,9 @@ import java.util.concurrent.TimeUnit
  * resources missing, protocol mismatch. Every one of those is a
  * [Result] here, not an exception that escapes.
  */
-class ForgeWorker(private val config: ServerConfig) {
+class ForgeWorker(
+    private val config: ServerConfig,
+) {
     private val log = LoggerFactory.getLogger(ForgeWorker::class.java)
     private val json = Json { ignoreUnknownKeys = true }
 
@@ -47,17 +49,23 @@ class ForgeWorker(private val config: ServerConfig) {
         data object Missing : Result
 
         /** Spawned, but never answered, or died first. */
-        data class Unreachable(val detail: String) : Result
+        data class Unreachable(
+            val detail: String,
+        ) : Result
 
         /**
          * It answered, and we must not use it. Kept separate from
          * [Unreachable] because the operator action is different:
          * a mismatch is "you shipped the wrong jar", not "it is down".
          */
-        data class Incompatible(val detail: String) : Result
+        data class Incompatible(
+            val detail: String,
+        ) : Result
 
         /** It runs, but Forge's own data files are not usable. */
-        data class ResourcesMissing(val detail: String) : Result
+        data class ResourcesMissing(
+            val detail: String,
+        ) : Result
     }
 
     @Volatile

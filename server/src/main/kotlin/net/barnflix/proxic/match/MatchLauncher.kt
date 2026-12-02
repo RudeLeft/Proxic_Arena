@@ -157,13 +157,14 @@ class MatchLauncher(
         connection: Connection,
         setupId: UUID,
     ): Boolean =
-        connection.prepareStatement(
-            "UPDATE match_setup SET status = 'CONSUMED' " +
-                "WHERE setup_id = ? AND status = 'READY'",
-        ).use {
-            it.setObject(1, setupId)
-            it.executeUpdate() == 1
-        }
+        connection
+            .prepareStatement(
+                "UPDATE match_setup SET status = 'CONSUMED' " +
+                    "WHERE setup_id = ? AND status = 'READY'",
+            ).use {
+                it.setObject(1, setupId)
+                it.executeUpdate() == 1
+            }
 
     // --- writing the record --------------------------------------------------
 
@@ -172,48 +173,50 @@ class MatchLauncher(
         setup: StoredSetup,
     ): Match {
         val matchId = UUID.randomUUID()
-        connection.prepareStatement(
-            """
-            INSERT INTO match
-                (match_id, setup_id, room_id, status, preset_id,
-                 forge_commit, forge_release, worker_protocol_version,
-                 public_protocol_version, created_at)
-            VALUES (?, ?, ?, 'LAUNCHING', ?, ?, ?, ?, ?, ?)
-            """.trimIndent(),
-        ).use {
-            it.setObject(1, matchId)
-            it.setObject(2, setup.setupId)
-            it.setObject(3, setup.roomId)
-            it.setString(4, setup.presetId)
-            // §6.18 — what RAN, from the server's own build facts.
-            it.setString(5, BuildInfo.FORGE_COMMIT)
-            it.setString(6, BuildInfo.FORGE_RELEASE)
-            it.setInt(7, BuildInfo.PROTOCOL_VERSION)
-            it.setInt(8, BuildInfo.PROTOCOL_VERSION)
-            it.setTimestamp(9, java.sql.Timestamp.from(clock()))
-            it.executeUpdate()
-        }
-
-        connection.prepareStatement(
-            """
-            INSERT INTO match_participant
-                (match_id, user_id, seat_number, team_id, deck_id,
-                 deck_name_snapshot, display_name_snapshot)
-            VALUES (?, ?, ?, ?, ?, ?, ?)
-            """.trimIndent(),
-        ).use { statement ->
-            for (seat in setup.seats) {
-                statement.setObject(1, matchId)
-                statement.setObject(2, seat.userId)
-                statement.setInt(3, seat.seatNumber)
-                statement.setNull(4, java.sql.Types.INTEGER)
-                statement.setObject(5, seat.deckId)
-                statement.setString(6, seat.deckName)
-                statement.setString(7, seat.displayName)
-                statement.addBatch()
+        connection
+            .prepareStatement(
+                """
+                INSERT INTO match
+                    (match_id, setup_id, room_id, status, preset_id,
+                     forge_commit, forge_release, worker_protocol_version,
+                     public_protocol_version, created_at)
+                VALUES (?, ?, ?, 'LAUNCHING', ?, ?, ?, ?, ?, ?)
+                """.trimIndent(),
+            ).use {
+                it.setObject(1, matchId)
+                it.setObject(2, setup.setupId)
+                it.setObject(3, setup.roomId)
+                it.setString(4, setup.presetId)
+                // §6.18 — what RAN, from the server's own build facts.
+                it.setString(5, BuildInfo.FORGE_COMMIT)
+                it.setString(6, BuildInfo.FORGE_RELEASE)
+                it.setInt(7, BuildInfo.PROTOCOL_VERSION)
+                it.setInt(8, BuildInfo.PROTOCOL_VERSION)
+                it.setTimestamp(9, java.sql.Timestamp.from(clock()))
+                it.executeUpdate()
             }
-            statement.executeBatch()
-        }
+
+        connection
+            .prepareStatement(
+                """
+                INSERT INTO match_participant
+                    (match_id, user_id, seat_number, team_id, deck_id,
+                     deck_name_snapshot, display_name_snapshot)
+                VALUES (?, ?, ?, ?, ?, ?, ?)
+                """.trimIndent(),
+            ).use { statement ->
+                for (seat in setup.seats) {
+                    statement.setObject(1, matchId)
+                    statement.setObject(2, seat.userId)
+                    statement.setInt(3, seat.seatNumber)
+                    statement.setNull(4, java.sql.Types.INTEGER)
+                    statement.setObject(5, seat.deckId)
+                    statement.setString(6, seat.deckName)
+                    statement.setString(7, seat.displayName)
+                    statement.addBatch()
+                }
+                statement.executeBatch()
+            }
 
         // THE SETUP'S SEATS ARE NOW REDUNDANT, so they go.
         //
@@ -233,7 +236,8 @@ class MatchLauncher(
         //
         // The match_setup row itself survives, status CONSUMED,
         // as proof the preparation happened.
-        connection.prepareStatement("DELETE FROM match_setup_player WHERE setup_id = ?")
+        connection
+            .prepareStatement("DELETE FROM match_setup_player WHERE setup_id = ?")
             .use {
                 it.setObject(1, setup.setupId)
                 it.executeUpdate()
@@ -263,14 +267,15 @@ class MatchLauncher(
         roomId: UUID,
         status: RoomStatus,
     ) {
-        connection.prepareStatement(
-            "UPDATE room SET status = ?, revision = revision + 1, " +
-                "last_activity_at = now() WHERE room_id = ?",
-        ).use {
-            it.setString(1, status.name)
-            it.setObject(2, roomId)
-            it.executeUpdate()
-        }
+        connection
+            .prepareStatement(
+                "UPDATE room SET status = ?, revision = revision + 1, " +
+                    "last_activity_at = now() WHERE room_id = ?",
+            ).use {
+                it.setString(1, status.name)
+                it.setObject(2, roomId)
+                it.executeUpdate()
+            }
     }
 
     // --- reading ---------------------------------------------------------------
@@ -307,30 +312,31 @@ class MatchLauncher(
         setupId: UUID,
     ): StoredSetup? {
         val header =
-            connection.prepareStatement(
-                """
-                SELECT s.room_id, s.preset_id, s.status, r.status, r.host_user_id
-                  FROM match_setup s
-                  JOIN room r ON r.room_id = s.room_id
-                 WHERE s.setup_id = ?
-                   FOR UPDATE OF s, r
-                """.trimIndent(),
-            ).use { statement ->
-                statement.setObject(1, setupId)
-                statement.executeQuery().use { rows ->
-                    if (!rows.next()) {
-                        null
-                    } else {
-                        Header(
-                            roomId = rows.getObject(1, UUID::class.java),
-                            presetId = rows.getString(2),
-                            status = rows.getString(3),
-                            roomStatus = rows.getString(4),
-                            hostUserId = rows.getObject(5, UUID::class.java),
-                        )
+            connection
+                .prepareStatement(
+                    """
+                    SELECT s.room_id, s.preset_id, s.status, r.status, r.host_user_id
+                      FROM match_setup s
+                      JOIN room r ON r.room_id = s.room_id
+                     WHERE s.setup_id = ?
+                       FOR UPDATE OF s, r
+                    """.trimIndent(),
+                ).use { statement ->
+                    statement.setObject(1, setupId)
+                    statement.executeQuery().use { rows ->
+                        if (!rows.next()) {
+                            null
+                        } else {
+                            Header(
+                                roomId = rows.getObject(1, UUID::class.java),
+                                presetId = rows.getString(2),
+                                status = rows.getString(3),
+                                roomStatus = rows.getString(4),
+                                hostUserId = rows.getObject(5, UUID::class.java),
+                            )
+                        }
                     }
-                }
-            } ?: return null
+                } ?: return null
 
         return StoredSetup(
             setupId = setupId,
@@ -364,35 +370,36 @@ class MatchLauncher(
         connection: Connection,
         setupId: UUID,
     ): List<StoredSeat> =
-        connection.prepareStatement(
-            """
-            SELECT p.user_id, p.seat_number, p.deck_id, p.display_name,
-                   d.display_name, u.status
-              FROM match_setup_player p
-              JOIN app_user u ON u.user_id = p.user_id
-              LEFT JOIN imported_deck d ON d.deck_id = p.deck_id
-             WHERE p.setup_id = ?
-             ORDER BY p.seat_number
-            """.trimIndent(),
-        ).use { statement ->
-            statement.setObject(1, setupId)
-            statement.executeQuery().use { rows ->
-                buildList {
-                    while (rows.next()) {
-                        add(
-                            StoredSeat(
-                                userId = rows.getObject(1, UUID::class.java),
-                                seatNumber = rows.getInt(2),
-                                deckId = rows.getObject(3, UUID::class.java),
-                                deckName = rows.getString(5) ?: "a deck that no longer exists",
-                                displayName = rows.getString(4),
-                                accountActive = rows.getString(6) == "ACTIVE",
-                            ),
-                        )
+        connection
+            .prepareStatement(
+                """
+                SELECT p.user_id, p.seat_number, p.deck_id, p.display_name,
+                       d.display_name, u.status
+                  FROM match_setup_player p
+                  JOIN app_user u ON u.user_id = p.user_id
+                  LEFT JOIN imported_deck d ON d.deck_id = p.deck_id
+                 WHERE p.setup_id = ?
+                 ORDER BY p.seat_number
+                """.trimIndent(),
+            ).use { statement ->
+                statement.setObject(1, setupId)
+                statement.executeQuery().use { rows ->
+                    buildList {
+                        while (rows.next()) {
+                            add(
+                                StoredSeat(
+                                    userId = rows.getObject(1, UUID::class.java),
+                                    seatNumber = rows.getInt(2),
+                                    deckId = rows.getObject(3, UUID::class.java),
+                                    deckName = rows.getString(5) ?: "a deck that no longer exists",
+                                    displayName = rows.getString(4),
+                                    accountActive = rows.getString(6) == "ACTIVE",
+                                ),
+                            )
+                        }
                     }
                 }
             }
-        }
 
     private fun refuse(error: LaunchError): LaunchResult = LaunchResult.Refused(error)
 

@@ -84,34 +84,36 @@ class WebpRoutesTest {
         Database.connect(config())!!.use { database ->
             val owner = Accounts(database.dataSource()).findByUsername("Pat")!!.userId
             database.dataSource().connection.use { connection ->
-                connection.prepareStatement(
-                    """
-                    INSERT INTO imported_deck
-                        (deck_id, display_name, source_filename, package_sha256, total_cards,
-                         distinct_cards, import_schema_version, owner_user_id)
-                    VALUES (?, 'WebP', 'WebP.zip', ?, 60, 1, 1, ?)
-                    """.trimIndent(),
-                ).use {
-                    it.setObject(1, deckId)
-                    it.setString(2, "a".repeat(64))
-                    it.setObject(3, owner)
-                    it.executeUpdate()
-                }
+                connection
+                    .prepareStatement(
+                        """
+                        INSERT INTO imported_deck
+                            (deck_id, display_name, source_filename, package_sha256, total_cards,
+                             distinct_cards, import_schema_version, owner_user_id)
+                        VALUES (?, 'WebP', 'WebP.zip', ?, 60, 1, 1, ?)
+                        """.trimIndent(),
+                    ).use {
+                        it.setObject(1, deckId)
+                        it.setString(2, "a".repeat(64))
+                        it.setObject(3, owner)
+                        it.executeUpdate()
+                    }
                 connection.prepareStatement("INSERT INTO art_asset (content_sha256, byte_size) VALUES (?, 1)").use {
                     it.setString(1, sha)
                     it.executeUpdate()
                 }
-                connection.prepareStatement(
-                    """
-                    INSERT INTO deck_entry (deck_id, line_number, quantity, card_name, source_text,
-                                            resolution_status, art_sha256)
-                    VALUES (?, 1, 60, 'Mountain', '60 Mountain', 'RESOLVED', ?)
-                    """.trimIndent(),
-                ).use {
-                    it.setObject(1, deckId)
-                    it.setString(2, sha)
-                    it.executeUpdate()
-                }
+                connection
+                    .prepareStatement(
+                        """
+                        INSERT INTO deck_entry (deck_id, line_number, quantity, card_name, source_text,
+                                                resolution_status, art_sha256)
+                        VALUES (?, 1, 60, 'Mountain', '60 Mountain', 'RESOLVED', ?)
+                        """.trimIndent(),
+                    ).use {
+                        it.setObject(1, deckId)
+                        it.setString(2, sha)
+                        it.executeUpdate()
+                    }
             }
         }
         return deckId
@@ -135,9 +137,11 @@ class WebpRoutesTest {
                 contentType(ContentType.Application.Json)
                 setBody("""{"username":"Pat","password":"$password"}""")
             }
-        return response.headers.getAll(HttpHeaders.SetCookie)!!
+        return response.headers
+            .getAll(HttpHeaders.SetCookie)!!
             .first { it.startsWith("$SESSION_COOKIE=") }
-            .substringAfter("=").substringBefore(";")
+            .substringAfter("=")
+            .substringBefore(";")
     }
 
     private suspend fun ApplicationTestBuilder.getAs(

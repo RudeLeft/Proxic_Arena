@@ -86,12 +86,15 @@ class LobbySocketTest {
         )
 
     private suspend fun ApplicationTestBuilder.tokenFor(username: String): String =
-        client.post("/api/auth/login") {
-            contentType(ContentType.Application.Json)
-            setBody("""{"username":"$username","password":"$password"}""")
-        }.headers.getAll(HttpHeaders.SetCookie)!!
+        client
+            .post("/api/auth/login") {
+                contentType(ContentType.Application.Json)
+                setBody("""{"username":"$username","password":"$password"}""")
+            }.headers
+            .getAll(HttpHeaders.SetCookie)!!
             .first { it.startsWith("$SESSION_COOKIE=") }
-            .substringAfter("=").substringBefore(";")
+            .substringAfter("=")
+            .substringBefore(";")
 
     private val json = Json { ignoreUnknownKeys = true }
 
@@ -174,7 +177,8 @@ class LobbySocketTest {
             // P11-E5 -- the guest wears one; the host the default face.
             Database.connect(config())!!.use { database ->
                 database.dataSource().connection.use {
-                    it.createStatement()
+                    it
+                        .createStatement()
                         .executeUpdate("UPDATE app_user SET avatar = 'avatar-07' WHERE username = 'Pat'")
                 }
             }
@@ -204,7 +208,10 @@ class LobbySocketTest {
                     // carries the guest.
                     assertEquals(
                         1,
-                        host.await("ROOM")!!["room"]!!.jsonObject["members"]!!.jsonArray.size,
+                        host
+                            .await("ROOM")!!["room"]!!
+                            .jsonObject["members"]!!
+                            .jsonArray.size,
                     )
 
                     val patId = userId("Pat")
@@ -588,7 +595,9 @@ class LobbySocketTest {
                 client.webSocket("/ws/user", { header(HttpHeaders.Cookie, "$SESSION_COOKIE=$newcomer") }) {
                     val presence = await("PRESENCE")!!
                     val rude =
-                        presence["users"]!!.jsonArray.map { it.jsonObject }
+                        presence["users"]!!
+                            .jsonArray
+                            .map { it.jsonObject }
                             .first { it["displayName"]!!.jsonPrimitive.content == "RudeLeft" }
                     assertTrue(rude["awaySince"] != null, "the newcomer sees RudeLeft away: $rude")
 
@@ -618,23 +627,29 @@ class LobbySocketTest {
      */
     private suspend fun ApplicationTestBuilder.createRoom(username: String): UUID {
         val cookies =
-            client.post("/api/auth/login") {
-                contentType(ContentType.Application.Json)
-                setBody("""{"username":"$username","password":"$password"}""")
-            }.headers.getAll(HttpHeaders.SetCookie)!!
+            client
+                .post("/api/auth/login") {
+                    contentType(ContentType.Application.Json)
+                    setBody("""{"username":"$username","password":"$password"}""")
+                }.headers
+                .getAll(HttpHeaders.SetCookie)!!
 
         fun cookie(name: String) = cookies.first { it.startsWith("$name=") }.substringAfter("=").substringBefore(";")
 
         val csrf = cookie(CSRF_COOKIE)
         val body =
-            client.post("/api/rooms") {
-                header(HttpHeaders.Cookie, "$SESSION_COOKIE=${cookie(SESSION_COOKIE)}; $CSRF_COOKIE=$csrf")
-                header(CSRF_HEADER, csrf)
-            }.bodyAsText()
+            client
+                .post("/api/rooms") {
+                    header(HttpHeaders.Cookie, "$SESSION_COOKIE=${cookie(SESSION_COOKIE)}; $CSRF_COOKIE=$csrf")
+                    header(CSRF_HEADER, csrf)
+                }.bodyAsText()
 
         return UUID.fromString(
-            json.parseToJsonElement(body).jsonObject["room"]!!
-                .jsonObject["roomId"]!!.jsonPrimitive.content,
+            json
+                .parseToJsonElement(body)
+                .jsonObject["room"]!!
+                .jsonObject["roomId"]!!
+                .jsonPrimitive.content,
         )
     }
 }

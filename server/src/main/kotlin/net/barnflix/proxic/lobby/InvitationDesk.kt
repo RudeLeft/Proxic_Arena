@@ -107,20 +107,25 @@ class InvitationDesk(
         val refusal =
             when {
                 room == null || !room.isHost(me) -> "ROOM_HOST_REQUIRED" to "Open a room first."
+
                 room.isFull() -> "ROOM_FULL" to "Your room is full."
+
                 targetId == me -> "CANNOT_INVITE_YOURSELF" to "You can't invite yourself."
+
                 // D2 — online only.
                 hub.entryFor(targetId) == null -> "USER_NOT_ONLINE" to "That player is not signed in."
+
                 // One room at a time (§5.5): accepting would be refused,
                 // so the invitation is refused now, where it explains.
                 rooms.roomOf(targetId) != null -> "PLAYER_IN_A_ROOM" to "That player is already in a room."
+
                 else -> null
             }
         if (refusal != null) return reply(errorMessage(refusal.first, refusal.second))
 
         val target = hub.entryFor(targetId)!!
         when (invitations.offer(me, room!!.roomId, targetId)) {
-            OfferResult.HostHasOne ->
+            OfferResult.HostHasOne -> {
                 reply(
                     if (invitations.outgoingFrom(me)?.asked == true) {
                         errorMessage("ONE_INVITATION_AT_A_TIME", "Answer the request to join first.")
@@ -128,14 +133,16 @@ class InvitationDesk(
                         errorMessage("ONE_INVITATION_AT_A_TIME", "Withdraw your invitation before sending another.")
                     },
                 )
+            }
 
-            OfferResult.PlayerHasOne ->
+            OfferResult.PlayerHasOne -> {
                 reply(
                     errorMessage(
                         "PLAYER_ALREADY_INVITED",
                         "${target.displayName} already has an invitation waiting.",
                     ),
                 )
+            }
 
             is OfferResult.Sent -> {
                 val from = PresenceEntry(me, host.username, host.displayName)
@@ -190,9 +197,14 @@ class InvitationDesk(
         if (refusal != null) return reply(errorMessage(refusal.first, refusal.second))
 
         when (invitations.offer(room!!.hostUserId, roomId, me, asked = true)) {
-            OfferResult.HostHasOne -> reply(errorMessage("SEAT_HELD", "That seat is already held for somebody."))
-            OfferResult.PlayerHasOne ->
+            OfferResult.HostHasOne -> {
+                reply(errorMessage("SEAT_HELD", "That seat is already held for somebody."))
+            }
+
+            OfferResult.PlayerHasOne -> {
                 reply(errorMessage("ONE_AT_A_TIME", "You already have an invitation or a request waiting."))
+            }
+
             is OfferResult.Sent -> {
                 val host = entry(room.hostUserId) ?: return
                 val asker = PresenceEntry(me, player.username, player.displayName)

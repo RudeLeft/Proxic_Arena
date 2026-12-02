@@ -144,19 +144,23 @@ fun Route.userSocket(
                     }.getOrNull()
                 val type = message?.get("type")?.toString()?.trim('"')
                 when {
-                    type == "PING" -> sendFrame("PONG", buildJsonObject {})
+                    type == "PING" -> {
+                        sendFrame("PONG", buildJsonObject {})
+                    }
 
                     // The lobby owns everything else it recognises.
                     // It answers the client itself, because most of
                     // its replies go to OTHER connections too.
-                    type != null && session?.handles(type) == true ->
+                    type != null && session?.handles(type) == true -> {
                         session.handle(type, message)
+                    }
 
-                    else ->
+                    else -> {
                         sendFrame(
                             "ERROR",
                             buildJsonObject { put("errorCode", "UNKNOWN_TYPE") },
                         )
+                    }
                 }
             }
         } catch (expected: TimeoutCancellationException) {

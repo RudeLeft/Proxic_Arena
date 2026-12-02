@@ -91,9 +91,10 @@ class DeckDepotApiTest {
         }
     }
 
-    private fun userId(username: String): UUID {
-        return database().use { Accounts(it.dataSource()).findByUsername(username)!!.userId }
-    }
+    private fun userId(username: String): UUID =
+        database().use {
+            Accounts(it.dataSource()).findByUsername(username)!!.userId
+        }
 
     /** `(Connection) -> Unit`: JUnit silently skips a @Test returning a value. */
     private fun withConnection(body: (Connection) -> Unit) {
@@ -122,42 +123,45 @@ class DeckDepotApiTest {
         val deckId = UUID.randomUUID()
         val ownerId = userId(owner)
         withConnection { connection ->
-            connection.prepareStatement(
-                """
-                INSERT INTO imported_deck
-                    (deck_id, display_name, source_filename, package_sha256, total_cards,
-                     distinct_cards, import_schema_version, owner_user_id)
-                VALUES (?, ?, ?, ?, 65, 11, 1, ?)
-                """.trimIndent(),
-            ).use {
-                it.setObject(1, deckId)
-                it.setString(2, name)
-                it.setString(3, "$name.zip")
-                it.setString(4, "%064x".format(java.math.BigInteger(200, java.util.Random())))
-                it.setObject(5, ownerId)
-                it.executeUpdate()
-            }
-            if (withArt) {
-                writeArtFile()
-                connection.prepareStatement(
-                    "INSERT INTO art_asset (content_sha256, byte_size) VALUES (?, 1) " +
-                        "ON CONFLICT DO NOTHING",
-                ).use {
-                    it.setString(1, sha)
-                    it.executeUpdate()
-                }
-                connection.prepareStatement(
+            connection
+                .prepareStatement(
                     """
-                    INSERT INTO deck_entry
-                        (deck_id, line_number, quantity, card_name, source_text,
-                         resolution_status, art_sha256)
-                    VALUES (?, 1, 1, 'Mountain', '1 Mountain', 'RESOLVED', ?)
+                    INSERT INTO imported_deck
+                        (deck_id, display_name, source_filename, package_sha256, total_cards,
+                         distinct_cards, import_schema_version, owner_user_id)
+                    VALUES (?, ?, ?, ?, 65, 11, 1, ?)
                     """.trimIndent(),
                 ).use {
                     it.setObject(1, deckId)
-                    it.setString(2, sha)
+                    it.setString(2, name)
+                    it.setString(3, "$name.zip")
+                    it.setString(4, "%064x".format(java.math.BigInteger(200, java.util.Random())))
+                    it.setObject(5, ownerId)
                     it.executeUpdate()
                 }
+            if (withArt) {
+                writeArtFile()
+                connection
+                    .prepareStatement(
+                        "INSERT INTO art_asset (content_sha256, byte_size) VALUES (?, 1) " +
+                            "ON CONFLICT DO NOTHING",
+                    ).use {
+                        it.setString(1, sha)
+                        it.executeUpdate()
+                    }
+                connection
+                    .prepareStatement(
+                        """
+                        INSERT INTO deck_entry
+                            (deck_id, line_number, quantity, card_name, source_text,
+                             resolution_status, art_sha256)
+                        VALUES (?, 1, 1, 'Mountain', '1 Mountain', 'RESOLVED', ?)
+                        """.trimIndent(),
+                    ).use {
+                        it.setObject(1, deckId)
+                        it.setString(2, sha)
+                        it.executeUpdate()
+                    }
             }
         }
         return deckId
@@ -169,20 +173,24 @@ class DeckDepotApiTest {
         by: String,
     ) {
         withConnection { connection ->
-            connection.prepareStatement(
-                "INSERT INTO deck_share (share_id, deck_id, shared_with_user_id, created_by_user_id) " +
-                    "VALUES (?, ?, ?, ?)",
-            ).use {
-                it.setObject(1, UUID.randomUUID())
-                it.setObject(2, deckId)
-                it.setObject(3, userId(with))
-                it.setObject(4, userId(by))
-                it.executeUpdate()
-            }
+            connection
+                .prepareStatement(
+                    "INSERT INTO deck_share (share_id, deck_id, shared_with_user_id, created_by_user_id) " +
+                        "VALUES (?, ?, ?, ?)",
+                ).use {
+                    it.setObject(1, UUID.randomUUID())
+                    it.setObject(2, deckId)
+                    it.setObject(3, userId(with))
+                    it.setObject(4, userId(by))
+                    it.executeUpdate()
+                }
         }
     }
 
-    private class Session(val token: String, val csrf: String)
+    private class Session(
+        val token: String,
+        val csrf: String,
+    )
 
     private suspend fun ApplicationTestBuilder.signIn(username: String): Session {
         val response =
@@ -192,9 +200,11 @@ class DeckDepotApiTest {
             }
 
         fun cookie(name: String) =
-            response.headers.getAll(HttpHeaders.SetCookie)!!
+            response.headers
+                .getAll(HttpHeaders.SetCookie)!!
                 .first { it.startsWith("$name=") }
-                .substringAfter("=").substringBefore(";")
+                .substringAfter("=")
+                .substringBefore(";")
         return Session(cookie(SESSION_COOKIE), cookie(CSRF_COOKIE))
     }
 
@@ -436,25 +446,28 @@ class DeckDepotApiTest {
             display.mkdirs()
             java.io.File(display, "$back.png").writeBytes(ByteArray(SMALL_BYTES) { 3 })
             withConnection { connection ->
-                connection.prepareStatement(
-                    "INSERT INTO art_asset (content_sha256, byte_size) VALUES (?, 1) ON CONFLICT DO NOTHING",
-                ).use {
-                    it.setString(1, back)
-                    it.executeUpdate()
-                }
-                connection.prepareStatement(
-                    "INSERT INTO deck_face_art (deck_id, face_name, art_sha256) VALUES (?, 'insectile aberration', ?)",
-                ).use {
-                    it.setObject(1, deck)
-                    it.setString(2, back)
-                    it.executeUpdate()
-                }
-                connection.prepareStatement(
-                    "UPDATE deck_entry SET back_face_name = 'Insectile Aberration' WHERE deck_id = ?",
-                ).use {
-                    it.setObject(1, deck)
-                    it.executeUpdate()
-                }
+                connection
+                    .prepareStatement(
+                        "INSERT INTO art_asset (content_sha256, byte_size) VALUES (?, 1) ON CONFLICT DO NOTHING",
+                    ).use {
+                        it.setString(1, back)
+                        it.executeUpdate()
+                    }
+                connection
+                    .prepareStatement(
+                        "INSERT INTO deck_face_art (deck_id, face_name, art_sha256) VALUES (?, 'insectile aberration', ?)",
+                    ).use {
+                        it.setObject(1, deck)
+                        it.setString(2, back)
+                        it.executeUpdate()
+                    }
+                connection
+                    .prepareStatement(
+                        "UPDATE deck_entry SET back_face_name = 'Insectile Aberration' WHERE deck_id = ?",
+                    ).use {
+                        it.setObject(1, deck)
+                        it.executeUpdate()
+                    }
             }
             application { module(config()) }
 
@@ -554,7 +567,8 @@ class DeckDepotApiTest {
             assertEquals(HttpStatusCode.NotFound, response.status)
 
             assertTrue(
-                getAs(signIn("RudeLeft"), "/api/decks/$deck/shares").bodyAsText()
+                getAs(signIn("RudeLeft"), "/api/decks/$deck/shares")
+                    .bodyAsText()
                     .contains("\"shareCount\":0"),
             )
         }

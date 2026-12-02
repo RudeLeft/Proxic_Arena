@@ -106,11 +106,13 @@ class RoomMaintenance(
                     announcer.roomClosed(room.roomId, members, "HOST_AWAY")
                     1
                 }
+
                 is IdleStep.Idle -> {
                     val members = idle.close(room.roomId) ?: return@runBlocking 0
                     announcer.roomClosed(room.roomId, members, "IDLE_${step.limit.toMinutes()}")
                     1
                 }
+
                 is IdleStep.GuestAway -> {
                     val now = idle.removeAway(room.roomId, step.userId) ?: return@runBlocking 0
                     announcer.removedFromRoom(room.roomId, step.userId, "AWAY")

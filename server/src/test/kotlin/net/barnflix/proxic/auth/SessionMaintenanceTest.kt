@@ -98,16 +98,17 @@ class SessionMaintenanceTest {
         days: Int,
     ) {
         withConnection(database) { connection ->
-            connection.prepareStatement(
-                "UPDATE user_session SET expires_at = now() - make_interval(days => ?), " +
-                    "created_at = now() - make_interval(days => ? + 30), " +
-                    "last_active_at = now() - make_interval(days => ? + 30)",
-            ).use {
-                it.setInt(1, days)
-                it.setInt(2, days)
-                it.setInt(3, days)
-                it.executeUpdate()
-            }
+            connection
+                .prepareStatement(
+                    "UPDATE user_session SET expires_at = now() - make_interval(days => ?), " +
+                        "created_at = now() - make_interval(days => ? + 30), " +
+                        "last_active_at = now() - make_interval(days => ? + 30)",
+                ).use {
+                    it.setInt(1, days)
+                    it.setInt(2, days)
+                    it.setInt(3, days)
+                    it.executeUpdate()
+                }
         }
     }
 

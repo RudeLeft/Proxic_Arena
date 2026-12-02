@@ -171,7 +171,9 @@ sealed interface RoomError {
     }
 
     /** §5.35 — cannot shrink below the seats already occupied. */
-    data class InvalidConfiguration(override val detail: String) : RoomError {
+    data class InvalidConfiguration(
+        override val detail: String,
+    ) : RoomError {
         override val code = "INVALID_ROOM_CONFIGURATION"
     }
 
@@ -181,7 +183,9 @@ sealed interface RoomError {
      * Not a failure of the user: the answer is to show them the room
      * as it is now and let them choose again.
      */
-    data class StaleRevision(val current: Long) : RoomError {
+    data class StaleRevision(
+        val current: Long,
+    ) : RoomError {
         override val code = "ROOM_REVISION_STALE"
         override val detail = "The room changed while you were deciding."
     }
@@ -189,7 +193,11 @@ sealed interface RoomError {
 
 /** The result of any room operation: the new state, or why not. */
 sealed interface RoomResult {
-    data class Ok(val room: Room) : RoomResult
+    data class Ok(
+        val room: Room,
+    ) : RoomResult
 
-    data class Refused(val error: RoomError) : RoomResult
+    data class Refused(
+        val error: RoomError,
+    ) : RoomResult
 }

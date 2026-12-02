@@ -51,17 +51,19 @@ class RoomServiceTest {
             TestPostgres.fresh()
 
         database =
-            Database.connect(
-                ServerConfig(
-                    host = "0.0.0.0",
-                    port = 0,
-                    databaseUrl = container!!.jdbcUrl,
-                    forgeWorkerJar = null,
-                    dataRoot = "build/test-room-service",
-                    databasePasswordValue = container!!.password,
-                    databaseUserValue = container!!.username,
-                ),
-            )!!.also { it.migrate() }
+            Database
+                .connect(
+                    ServerConfig(
+                        host = "0.0.0.0",
+                        port = 0,
+                        databaseUrl = container!!.jdbcUrl,
+                        forgeWorkerJar = null,
+                        dataRoot = "build/test-room-service",
+                        databasePasswordValue = container!!.password,
+                        databaseUserValue = container!!.username,
+                    ),
+                )!!
+                .also { it.migrate() }
 
         val accounts = Accounts(database.dataSource())
         for (name in listOf("RudeLeft", "Pat", "Sam", "Casey")) {
@@ -91,19 +93,20 @@ class RoomServiceTest {
     private fun deck(owner: UUID): UUID {
         val deckId = UUID.randomUUID()
         withConnection { connection ->
-            connection.prepareStatement(
-                """
-                INSERT INTO imported_deck
-                    (deck_id, display_name, source_filename, package_sha256, total_cards,
-                     distinct_cards, import_schema_version, owner_user_id)
-                VALUES (?, 'Deck', 'Deck.zip', ?, 65, 11, 1, ?)
-                """.trimIndent(),
-            ).use {
-                it.setObject(1, deckId)
-                it.setString(2, "%064x".format(java.math.BigInteger(200, java.util.Random())))
-                it.setObject(3, owner)
-                it.executeUpdate()
-            }
+            connection
+                .prepareStatement(
+                    """
+                    INSERT INTO imported_deck
+                        (deck_id, display_name, source_filename, package_sha256, total_cards,
+                         distinct_cards, import_schema_version, owner_user_id)
+                    VALUES (?, 'Deck', 'Deck.zip', ?, 65, 11, 1, ?)
+                    """.trimIndent(),
+                ).use {
+                    it.setObject(1, deckId)
+                    it.setString(2, "%064x".format(java.math.BigInteger(200, java.util.Random())))
+                    it.setObject(3, owner)
+                    it.executeUpdate()
+                }
         }
         return deckId
     }
@@ -114,16 +117,17 @@ class RoomServiceTest {
         by: UUID,
     ) {
         withConnection { connection ->
-            connection.prepareStatement(
-                "INSERT INTO deck_share (share_id, deck_id, shared_with_user_id, created_by_user_id) " +
-                    "VALUES (?, ?, ?, ?)",
-            ).use {
-                it.setObject(1, UUID.randomUUID())
-                it.setObject(2, deckId)
-                it.setObject(3, with)
-                it.setObject(4, by)
-                it.executeUpdate()
-            }
+            connection
+                .prepareStatement(
+                    "INSERT INTO deck_share (share_id, deck_id, shared_with_user_id, created_by_user_id) " +
+                        "VALUES (?, ?, ?, ?)",
+                ).use {
+                    it.setObject(1, UUID.randomUUID())
+                    it.setObject(2, deckId)
+                    it.setObject(3, with)
+                    it.setObject(4, by)
+                    it.executeUpdate()
+                }
         }
     }
 
@@ -259,9 +263,10 @@ class RoomServiceTest {
 
         val pool = Executors.newFixedThreadPool(2)
         val results =
-            listOf(guest, casey).map { user ->
-                pool.submit<RoomResult> { rooms.join(room.roomId, user) }
-            }.map { it.get(30, TimeUnit.SECONDS) }
+            listOf(guest, casey)
+                .map { user ->
+                    pool.submit<RoomResult> { rooms.join(room.roomId, user) }
+                }.map { it.get(30, TimeUnit.SECONDS) }
         pool.shutdown()
 
         assertEquals(1, results.count { it is RoomResult.Ok }, "exactly one join should win")
@@ -412,13 +417,14 @@ class RoomServiceTest {
         assertTrue(rooms.find(room.roomId)!!.member(guest)!!.ready)
 
         withConnection { connection ->
-            connection.prepareStatement(
-                "DELETE FROM deck_share WHERE deck_id = ? AND shared_with_user_id = ?",
-            ).use {
-                it.setObject(1, hostDeck)
-                it.setObject(2, guest)
-                it.executeUpdate()
-            }
+            connection
+                .prepareStatement(
+                    "DELETE FROM deck_share WHERE deck_id = ? AND shared_with_user_id = ?",
+                ).use {
+                    it.setObject(1, hostDeck)
+                    it.setObject(2, guest)
+                    it.executeUpdate()
+                }
         }
 
         val after = watch.revalidate(room.roomId)!!

@@ -38,11 +38,15 @@ internal const val ROOM_ID = "roomId"
 private const val EXPECTED_REVISION = "expectedRoomRevision"
 
 @Serializable
-data class RoomResponse(val room: RoomView)
+data class RoomResponse(
+    val room: RoomView,
+)
 
 /** §5.139 — null is a real answer, not a missing one: no room. */
 @Serializable
-data class CurrentRoomResponse(val room: RoomView? = null)
+data class CurrentRoomResponse(
+    val room: RoomView? = null,
+)
 
 @Serializable
 data class SelectDeckRequest(
@@ -141,7 +145,10 @@ private fun Route.lifecycleRoutes(
             )
         }
         when (val result = rooms.create(callerId(), name)) {
-            is RoomResult.Refused -> respondRefusal(result.error)
+            is RoomResult.Refused -> {
+                respondRefusal(result.error)
+            }
+
             is RoomResult.Ok -> {
                 announcer.roomChanged(result.room)
                 call.respond(HttpStatusCode.Created, RoomResponse(rooms.views.of(result.room, callerId())))
@@ -157,10 +164,18 @@ private fun Route.lifecycleRoutes(
         // Read the membership BEFORE the mutation. Afterwards there
         // is nobody left to tell: leaving removes the leaver, and a
         // host leaving removes everybody.
-        val before = rooms.find(roomId)?.members?.map { it.userId }.orEmpty()
+        val before =
+            rooms
+                .find(roomId)
+                ?.members
+                ?.map { it.userId }
+                .orEmpty()
 
         when (val result = rooms.leave(roomId, callerId())) {
-            is RoomResult.Refused -> respondRefusal(result.error)
+            is RoomResult.Refused -> {
+                respondRefusal(result.error)
+            }
+
             is RoomResult.Ok -> {
                 if (result.room.status == RoomStatus.CLOSED) {
                     announcer.roomClosed(roomId, before, "HOST_LEFT")
@@ -175,10 +190,18 @@ private fun Route.lifecycleRoutes(
     // §5.78, §5.79 — the host closes it.
     post("/{$ROOM_ID}/close") {
         val roomId = roomIdOrNull() ?: return@post respondBadRoomId()
-        val before = rooms.find(roomId)?.members?.map { it.userId }.orEmpty()
+        val before =
+            rooms
+                .find(roomId)
+                ?.members
+                ?.map { it.userId }
+                .orEmpty()
 
         when (val result = rooms.close(roomId, callerId())) {
-            is RoomResult.Refused -> respondRefusal(result.error)
+            is RoomResult.Refused -> {
+                respondRefusal(result.error)
+            }
+
             is RoomResult.Ok -> {
                 announcer.roomClosed(roomId, before, "CLOSED_BY_HOST")
                 call.respond(RoomResponse(rooms.views.of(result.room, callerId())))
@@ -228,7 +251,10 @@ private fun Route.memberRoutes(
         val expected = call.request.queryParameters[EXPECTED_REVISION]?.toLongOrNull()
 
         when (val result = rooms.remove(roomId, callerId(), targetId, expected)) {
-            is RoomResult.Refused -> respondRefusal(result.error)
+            is RoomResult.Refused -> {
+                respondRefusal(result.error)
+            }
+
             is RoomResult.Ok -> {
                 // §5.81 — the removed user is told separately,
                 // because they are no longer in the list that gets

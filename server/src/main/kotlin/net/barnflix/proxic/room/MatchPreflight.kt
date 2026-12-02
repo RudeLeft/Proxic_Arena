@@ -212,33 +212,34 @@ class MatchPreflight(
      */
     private fun entriesOf(deckId: UUID): List<DeckEntry>? =
         dataSource.connection.use { connection ->
-            connection.prepareStatement(
-                """
-                SELECT quantity, card_name, resolved_set, resolved_number,
-                       source_text, line_number
-                  FROM deck_entry
-                 WHERE deck_id = ?
-                 ORDER BY line_number
-                """.trimIndent(),
-            ).use { statement ->
-                statement.setObject(1, deckId)
-                statement.executeQuery().use { rows ->
-                    buildList {
-                        while (rows.next()) {
-                            add(
-                                DeckEntry(
-                                    quantity = rows.getInt(1),
-                                    name = rows.getString(2),
-                                    setCode = rows.getString(3),
-                                    collectorNumber = rows.getString(4),
-                                    sourceText = rows.getString(5),
-                                    lineNumber = rows.getInt(6),
-                                ),
-                            )
+            connection
+                .prepareStatement(
+                    """
+                    SELECT quantity, card_name, resolved_set, resolved_number,
+                           source_text, line_number
+                      FROM deck_entry
+                     WHERE deck_id = ?
+                     ORDER BY line_number
+                    """.trimIndent(),
+                ).use { statement ->
+                    statement.setObject(1, deckId)
+                    statement.executeQuery().use { rows ->
+                        buildList {
+                            while (rows.next()) {
+                                add(
+                                    DeckEntry(
+                                        quantity = rows.getInt(1),
+                                        name = rows.getString(2),
+                                        setCode = rows.getString(3),
+                                        collectorNumber = rows.getString(4),
+                                        sourceText = rows.getString(5),
+                                        lineNumber = rows.getInt(6),
+                                    ),
+                                )
+                            }
                         }
                     }
                 }
-            }
         }
 
     private companion object {

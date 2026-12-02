@@ -68,22 +68,24 @@ class RoomRecovery(
     /** §5.213 — the setup goes, and the room returns to OPEN. */
     private fun invalidatePreparedRooms(connection: java.sql.Connection): Int {
         val roomIds =
-            connection.prepareStatement(
-                "SELECT room_id FROM room WHERE status = 'READY_FOR_MATCH'",
-            ).use { statement ->
-                statement.executeQuery().use { rows ->
-                    buildList { while (rows.next()) add(rows.getObject(1, UUID::class.java)) }
+            connection
+                .prepareStatement(
+                    "SELECT room_id FROM room WHERE status = 'READY_FOR_MATCH'",
+                ).use { statement ->
+                    statement.executeQuery().use { rows ->
+                        buildList { while (rows.next()) add(rows.getObject(1, UUID::class.java)) }
+                    }
                 }
-            }
 
         for (roomId in roomIds) {
             invalidateReadySetups(connection, roomId)
-            connection.prepareStatement(
-                "UPDATE room SET status = 'OPEN', revision = revision + 1 WHERE room_id = ?",
-            ).use {
-                it.setObject(1, roomId)
-                it.executeUpdate()
-            }
+            connection
+                .prepareStatement(
+                    "UPDATE room SET status = 'OPEN', revision = revision + 1 WHERE room_id = ?",
+                ).use {
+                    it.setObject(1, roomId)
+                    it.executeUpdate()
+                }
         }
         return roomIds.size
     }
@@ -96,13 +98,14 @@ class RoomRecovery(
      * otherwise keep abandoned rooms alive forever.
      */
     private fun clearReadiness(connection: java.sql.Connection): Int =
-        connection.prepareStatement(
-            """
-            UPDATE room_member SET ready = FALSE
-             WHERE ready
-               AND room_id IN (SELECT room_id FROM room WHERE status IN ('OPEN', 'READY_FOR_MATCH'))
-            """.trimIndent(),
-        ).use { it.executeUpdate() }
+        connection
+            .prepareStatement(
+                """
+                UPDATE room_member SET ready = FALSE
+                 WHERE ready
+                   AND room_id IN (SELECT room_id FROM room WHERE status IN ('OPEN', 'READY_FOR_MATCH'))
+                """.trimIndent(),
+            ).use { it.executeUpdate() }
 }
 
 /**
@@ -158,22 +161,25 @@ class RoomDeckAccess(
  * matters, and re-checking each of them against `canUseDeck` sorts
  * the ones who still may from the ones who no longer do.
  */
-class DeckRecipients(private val dataSource: DataSource) {
+class DeckRecipients(
+    private val dataSource: DataSource,
+) {
     fun possibleHolders(deckId: UUID): List<UUID> =
         dataSource.connection.use { connection ->
-            connection.prepareStatement(
-                """
-                SELECT DISTINCT m.user_id
-                  FROM room_member m
-                  JOIN room r ON r.room_id = m.room_id
-                 WHERE m.selected_deck_id = ?
-                   AND r.status IN ('OPEN', 'READY_FOR_MATCH')
-                """.trimIndent(),
-            ).use { statement ->
-                statement.setObject(1, deckId)
-                statement.executeQuery().use { rows ->
-                    buildList { while (rows.next()) add(rows.getObject(1, UUID::class.java)) }
+            connection
+                .prepareStatement(
+                    """
+                    SELECT DISTINCT m.user_id
+                      FROM room_member m
+                      JOIN room r ON r.room_id = m.room_id
+                     WHERE m.selected_deck_id = ?
+                       AND r.status IN ('OPEN', 'READY_FOR_MATCH')
+                    """.trimIndent(),
+                ).use { statement ->
+                    statement.setObject(1, deckId)
+                    statement.executeQuery().use { rows ->
+                        buildList { while (rows.next()) add(rows.getObject(1, UUID::class.java)) }
+                    }
                 }
-            }
         }
 }

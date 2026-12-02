@@ -121,14 +121,15 @@ class MatchSetupService(
         }
 
     /** The live snapshot for a room, for Phase 6 and for the UI. */
-    fun readySetup(roomId: UUID): MatchSetupView? {
-        return setups.inTransaction { connection -> setups.readySetup(connection, roomId) }
-    }
+    fun readySetup(roomId: UUID): MatchSetupView? =
+        setups.inTransaction { connection -> setups.readySetup(connection, roomId) }
 
     // --- step 1 ------------------------------------------------------------
 
     private sealed interface FirstPass {
-        data class Answer(val result: PrepareResult) : FirstPass
+        data class Answer(
+            val result: PrepareResult,
+        ) : FirstPass
 
         data class Proceed(
             val revision: Long,
@@ -210,31 +211,37 @@ class MatchSetupService(
         room.members.mapNotNull { member ->
             val deckId = member.selectedDeckId
             when {
-                deckId == null ->
+                deckId == null -> {
                     SeatProblem(member.userId, "DECK_REQUIRED", "Choose a deck.")
+                }
 
                 // §5.42, §5.51 — asked again here, because a share
                 // revoked since the selection is revoked now.
-                !deckAuthorization.canUseDeck(member.userId, deckId) ->
+                !deckAuthorization.canUseDeck(member.userId, deckId) -> {
                     SeatProblem(
                         member.userId,
                         DeckVerdict.ACCESS_REVOKED.name,
                         "That deck is no longer available to you. Choose another.",
                     )
+                }
 
-                !member.ready ->
+                !member.ready -> {
                     SeatProblem(member.userId, "NOT_READY", "Mark yourself ready.")
+                }
 
                 // §5.92 — present, not merely seated. A player who
                 // closed the tab cannot answer Forge's first prompt.
-                !presence.isOnline(member.userId) ->
+                !presence.isOnline(member.userId) -> {
                     SeatProblem(
                         member.userId,
                         "NOT_CONNECTED",
                         "You are not connected. Reload the lobby.",
                     )
+                }
 
-                else -> null
+                else -> {
+                    null
+                }
             }
         }
 
@@ -284,16 +291,17 @@ class MatchSetupService(
         roomId: UUID,
         userIds: List<UUID>,
     ) {
-        connection.prepareStatement(
-            "UPDATE room_member SET ready = FALSE WHERE room_id = ? AND user_id = ?",
-        ).use { statement ->
-            for (userId in userIds) {
-                statement.setObject(1, roomId)
-                statement.setObject(2, userId)
-                statement.addBatch()
+        connection
+            .prepareStatement(
+                "UPDATE room_member SET ready = FALSE WHERE room_id = ? AND user_id = ?",
+            ).use { statement ->
+                for (userId in userIds) {
+                    statement.setObject(1, roomId)
+                    statement.setObject(2, userId)
+                    statement.addBatch()
+                }
+                statement.executeBatch()
             }
-            statement.executeBatch()
-        }
         rooms.touch(connection, roomId)
     }
 

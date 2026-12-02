@@ -57,7 +57,9 @@ class Words0114ImportTest {
             )
         database = Database.connect(config)!!.also { it.migrate() }
         importer = DeckImporter(config, database!!.dataSource(), CardResolver(config))
-        val accounts = net.barnflix.proxic.auth.Accounts(database!!.dataSource())
+        val accounts =
+            net.barnflix.proxic.auth
+                .Accounts(database!!.dataSource())
         accounts.createUser("RudeLeft", "a perfectly fine passphrase", net.barnflix.proxic.auth.Role.PLAYER)
         owner = accounts.findByUsername("RudeLeft")!!.userId
     }
@@ -94,7 +96,10 @@ class Words0114ImportTest {
     /** The real export's first picture, a real PNG. */
     private val realPicture: ByteArray by lazy {
         java.util.zip.ZipFile(realExport).use { source ->
-            source.entries().asSequence().first { it.name.endsWith(".png") }
+            source
+                .entries()
+                .asSequence()
+                .first { it.name.endsWith(".png") }
                 .let { entry -> source.getInputStream(entry).use { it.readBytes() } }
         }
     }

@@ -83,10 +83,12 @@ class AskToJoinTest {
     private val json = Json { ignoreUnknownKeys = true }
 
     private suspend fun ApplicationTestBuilder.cookiesFor(username: String): List<String> =
-        client.post("/api/auth/login") {
-            contentType(ContentType.Application.Json)
-            setBody("""{"username":"$username","password":"$password"}""")
-        }.headers.getAll(HttpHeaders.SetCookie)!!
+        client
+            .post("/api/auth/login") {
+                contentType(ContentType.Application.Json)
+                setBody("""{"username":"$username","password":"$password"}""")
+            }.headers
+            .getAll(HttpHeaders.SetCookie)!!
 
     private fun List<String>.value(name: String): String {
         val cookie = first { it.startsWith("$name=") }
@@ -96,15 +98,20 @@ class AskToJoinTest {
     private suspend fun ApplicationTestBuilder.createRoom(username: String): UUID {
         val cookies = cookiesFor(username)
         val body =
-            client.post("/api/rooms") {
-                header(
-                    HttpHeaders.Cookie,
-                    "$SESSION_COOKIE=${cookies.value(SESSION_COOKIE)}; $CSRF_COOKIE=${cookies.value(CSRF_COOKIE)}",
-                )
-                header(CSRF_HEADER, cookies.value(CSRF_COOKIE))
-            }.bodyAsText()
+            client
+                .post("/api/rooms") {
+                    header(
+                        HttpHeaders.Cookie,
+                        "$SESSION_COOKIE=${cookies.value(SESSION_COOKIE)}; $CSRF_COOKIE=${cookies.value(CSRF_COOKIE)}",
+                    )
+                    header(CSRF_HEADER, cookies.value(CSRF_COOKIE))
+                }.bodyAsText()
         return UUID.fromString(
-            json.parseToJsonElement(body).jsonObject["room"]!!.jsonObject["roomId"]!!.jsonPrimitive.content,
+            json
+                .parseToJsonElement(body)
+                .jsonObject["room"]!!
+                .jsonObject["roomId"]!!
+                .jsonPrimitive.content,
         )
     }
 
@@ -114,13 +121,14 @@ class AskToJoinTest {
         path: String,
     ): Int {
         val cookies = cookiesFor(username)
-        return client.post(path) {
-            header(
-                HttpHeaders.Cookie,
-                "$SESSION_COOKIE=${cookies.value(SESSION_COOKIE)}; $CSRF_COOKIE=${cookies.value(CSRF_COOKIE)}",
-            )
-            header(CSRF_HEADER, cookies.value(CSRF_COOKIE))
-        }.status.value
+        return client
+            .post(path) {
+                header(
+                    HttpHeaders.Cookie,
+                    "$SESSION_COOKIE=${cookies.value(SESSION_COOKIE)}; $CSRF_COOKIE=${cookies.value(CSRF_COOKIE)}",
+                )
+                header(CSRF_HEADER, cookies.value(CSRF_COOKIE))
+            }.status.value
     }
 
     private fun userId(username: String): UUID =

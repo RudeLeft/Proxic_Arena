@@ -18,10 +18,11 @@ import kotlin.test.assertTrue
 /** Spec 0021 — the deck rules document: built once per Forge, from OpenFormat and the worker. */
 class DeckRulesTest {
     private val pool =
-        Json.parseToJsonElement(
-            """{"type":"CARD_POOL","cards":[{"name":"Lightning Bolt","faces":["Lightning Bolt"],""" +
-                """"printings":["M10 146"]}],"editions":[],"setCodes":{"M10":"M10"}}""",
-        ).jsonObject
+        Json
+            .parseToJsonElement(
+                """{"type":"CARD_POOL","cards":[{"name":"Lightning Bolt","faces":["Lightning Bolt"],""" +
+                    """"printings":["M10 146"]}],"editions":[],"setCodes":{"M10":"M10"}}""",
+            ).jsonObject
 
     private fun folder(): File = Files.createTempDirectory("deck-rules").toFile().also { it.deleteOnExit() }
 

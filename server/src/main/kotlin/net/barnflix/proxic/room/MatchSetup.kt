@@ -75,14 +75,18 @@ sealed interface PrepareResult {
     ) : PrepareResult
 
     /** A room- or host-level refusal: §5.92's first two lines. */
-    data class Refused(val error: RoomError) : PrepareResult
+    data class Refused(
+        val error: RoomError,
+    ) : PrepareResult
 
     /**
      * The table is not ready. §5.101 governs who sees what: the
      * host learns WHICH seats need attention, and each problem's
      * detail goes only to the player it is about.
      */
-    data class NotReady(val problems: List<SeatProblem>) : PrepareResult
+    data class NotReady(
+        val problems: List<SeatProblem>,
+    ) : PrepareResult
 }
 
 /**

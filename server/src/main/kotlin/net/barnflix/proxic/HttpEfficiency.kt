@@ -117,7 +117,11 @@ internal fun buildTag(buildId: String? = BuildInfo.buildId): String? {
     return sha256Hex(id.toByteArray()).take(BUILD_TAG_HEX)
 }
 
-private class Page(val stamp: Pair<Long, Long>, val bytes: ByteArray, val tag: String)
+private class Page(
+    val stamp: Pair<Long, Long>,
+    val bytes: ByteArray,
+    val tag: String,
+)
 
 /** index.html as sent, by its file's size and time (the file changes only with a new build). */
 private val pages = ConcurrentHashMap<String, Page>()

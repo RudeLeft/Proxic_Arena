@@ -139,7 +139,11 @@ class MatchPauses internal constructor(
 
     /** What a connection that just opened is told first: every pause under way. */
     internal fun greeting(live: LiveMatch?): List<JsonObject> =
-        live?.links?.pauses().orEmpty().map { pausedMessage(it.seat, it.since, it.awayAt, it.back, clock()) }
+        live
+            ?.links
+            ?.pauses()
+            .orEmpty()
+            .map { pausedMessage(it.seat, it.since, it.awayAt, it.back, clock()) }
 
     private fun apply(
         live: LiveMatch,

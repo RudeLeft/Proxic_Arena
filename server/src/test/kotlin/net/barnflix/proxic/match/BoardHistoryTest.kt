@@ -101,10 +101,22 @@ class BoardHistoryTest {
         stream.next(board(1, payments = (1..24).map { pay(it) }))
         val sent = stream.next(board(2, payments = (2..25).map { pay(it) }))
         assertEquals<List<JsonElement>>(listOf(pay(25)), sent.historyOf("payments"))
-        assertEquals(23, sent[KEPT_KEY]!!.jsonObject["payments"]!!.jsonPrimitive.content.toInt())
+        assertEquals(
+            23,
+            sent[KEPT_KEY]!!
+                .jsonObject["payments"]!!
+                .jsonPrimitive.content
+                .toInt(),
+        )
         val same = stream.next(board(3, payments = (2..25).map { pay(it) }))
         assertNull(same["payments"], "nothing new: the list is not sent")
-        assertEquals(24, same[KEPT_KEY]!!.jsonObject["payments"]!!.jsonPrimitive.content.toInt())
+        assertEquals(
+            24,
+            same[KEPT_KEY]!!
+                .jsonObject["payments"]!!
+                .jsonPrimitive.content
+                .toInt(),
+        )
     }
 
     @Test
@@ -121,7 +133,12 @@ class BoardHistoryTest {
         assertEquals<List<JsonElement>>(stripped, sent.historyOf("payments"))
         assertFalse(sent.toString().contains("card:103"), "the stripped id is not sent again")
         assertSameHistory(full, page.take(sent))
-        assertFalse(page.held.getValue("payments").toString().contains("card:103"))
+        assertFalse(
+            page.held
+                .getValue("payments")
+                .toString()
+                .contains("card:103"),
+        )
     }
 
     @Test
@@ -175,15 +192,28 @@ class BoardHistoryTest {
             var next = 1
             for (rev in 1..60) {
                 when (random.nextInt(6)) {
-                    0, 1 -> payments = (payments + pay(next++)).takeLast(24)
-                    2 ->
+                    0, 1 -> {
+                        payments = (payments + pay(next++)).takeLast(24)
+                    }
+
+                    2 -> {
                         if (payments.isNotEmpty()) {
                             val i = random.nextInt(payments.size)
                             payments = payments.toMutableList().also { it[i] = pay(1000 + i, from = "unseen") }
                         }
-                    3 -> notices = (notices + "notice ${random.nextInt(3)}").takeLast(6)
-                    4 -> if (random.nextInt(10) == 0) payments = emptyList()
-                    else -> Unit
+                    }
+
+                    3 -> {
+                        notices = (notices + "notice ${random.nextInt(3)}").takeLast(6)
+                    }
+
+                    4 -> {
+                        if (random.nextInt(10) == 0) payments = emptyList()
+                    }
+
+                    else -> {
+                        Unit
+                    }
                 }
                 val full = board(rev, payments = payments, notices = notices)
                 val sent = stream.next(full)
@@ -209,7 +239,11 @@ class BoardHistoryTest {
 
             fun read(channel: Channel<Frame>): JsonObject {
                 val text = (channel.tryReceive().getOrThrow() as Frame.Text).readText()
-                return Json.parseToJsonElement(text).jsonObject.getValue("state").jsonObject
+                return Json
+                    .parseToJsonElement(text)
+                    .jsonObject
+                    .getValue("state")
+                    .jsonObject
             }
             hub.watchers.open(matchId, alice, "c1", first)
             val one = board(1, payments = (1..3).map { pay(it) })

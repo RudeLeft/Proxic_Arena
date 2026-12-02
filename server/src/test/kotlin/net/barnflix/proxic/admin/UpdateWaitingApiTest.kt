@@ -84,7 +84,10 @@ class UpdateWaitingApiTest {
             databaseUserValue = container!!.username,
         )
 
-    private class Session(val token: String, val csrf: String)
+    private class Session(
+        val token: String,
+        val csrf: String,
+    )
 
     private suspend fun ApplicationTestBuilder.session(username: String): Session {
         val response =
@@ -94,9 +97,11 @@ class UpdateWaitingApiTest {
             }
 
         fun cookie(name: String) =
-            response.headers.getAll(HttpHeaders.SetCookie)!!
+            response.headers
+                .getAll(HttpHeaders.SetCookie)!!
                 .first { it.startsWith("$name=") }
-                .substringAfter("=").substringBefore(";")
+                .substringAfter("=")
+                .substringBefore(";")
         return Session(cookie(SESSION_COOKIE), cookie(CSRF_COOKIE))
     }
 

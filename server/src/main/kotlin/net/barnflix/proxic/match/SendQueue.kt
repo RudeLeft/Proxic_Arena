@@ -72,10 +72,14 @@ internal sealed interface Outgoing {
      * board queued after it is the same or newer, and every one before it
      * older or the same.
      */
-    class Resend(val stored: JsonObject?) : Outgoing
+    class Resend(
+        val stored: JsonObject?,
+    ) : Outgoing
 
     /** The socket closed with [reason], after everything before it; nothing after it is sent. */
-    class Close(val reason: CloseReason) : Outgoing
+    class Close(
+        val reason: CloseReason,
+    ) : Outgoing
 
     /**
      * P11-D6 (spec 0119) -- MATCH_BEAT: nothing else went out for a while.

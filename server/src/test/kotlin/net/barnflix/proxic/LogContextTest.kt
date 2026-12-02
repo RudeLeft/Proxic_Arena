@@ -23,7 +23,8 @@ class LogContextTest {
         val pattern =
             javaClass.classLoader
                 .getResourceAsStream("logback.xml")!!
-                .bufferedReader().readText()
+                .bufferedReader()
+                .readText()
 
         for (field in LogContext.ALL) {
             assertTrue(

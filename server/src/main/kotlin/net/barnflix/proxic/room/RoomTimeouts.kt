@@ -42,10 +42,14 @@ sealed interface IdleStep {
     data object HostAway : IdleStep
 
     /** A guest has been offline too long: they leave the room. */
-    data class GuestAway(val userId: UUID) : IdleStep
+    data class GuestAway(
+        val userId: UUID,
+    ) : IdleStep
 
     /** Nothing happened for [limit]: the room closes. */
-    data class Idle(val limit: Duration) : IdleStep
+    data class Idle(
+        val limit: Duration,
+    ) : IdleStep
 }
 
 /**

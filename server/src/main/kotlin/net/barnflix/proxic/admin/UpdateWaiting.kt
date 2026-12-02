@@ -64,4 +64,6 @@ data class UpdateWaitingView(
 )
 
 @Serializable
-data class UpdateWaitingRequest(val on: Boolean? = null)
+data class UpdateWaitingRequest(
+    val on: Boolean? = null,
+)

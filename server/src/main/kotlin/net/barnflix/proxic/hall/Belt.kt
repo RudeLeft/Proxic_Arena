@@ -125,7 +125,12 @@ class Belt(
     private fun leaderAt(
         at: Instant,
         holder: UUID,
-    ): UUID? = seasons.table(seasons.monthOf(at), at).ranked(1, counted).firstOrNull { it.userId != holder }?.userId
+    ): UUID? =
+        seasons
+            .table(seasons.monthOf(at), at)
+            .ranked(1, counted)
+            .firstOrNull { it.userId != holder }
+            ?.userId
 
     private fun take(
         to: UUID,

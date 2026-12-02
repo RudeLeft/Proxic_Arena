@@ -48,7 +48,9 @@ enum class DeckAccess {
  * cached map and never from anything the client said. A share
  * revoked a second ago must not still be in force.
  */
-class DeckAuthorization(private val dataSource: DataSource) {
+class DeckAuthorization(
+    private val dataSource: DataSource,
+) {
     /**
      * §4.45 — the single entry point.
      *
@@ -63,30 +65,31 @@ class DeckAuthorization(private val dataSource: DataSource) {
         deckId: UUID,
     ): DeckAccess =
         dataSource.connection.use { connection ->
-            connection.prepareStatement(
-                """
-                SELECT CASE
-                         WHEN d.owner_user_id = ? THEN 'OWNER'
-                         WHEN s.share_id IS NOT NULL THEN 'SHARED'
-                         ELSE 'NO_ACCESS'
-                       END
-                  FROM imported_deck d
-                  LEFT JOIN deck_share s
-                         ON s.deck_id = d.deck_id AND s.shared_with_user_id = ?
-                 WHERE d.deck_id = ?
-                """.trimIndent(),
-            ).use { statement ->
-                statement.setObject(1, userId)
-                statement.setObject(2, userId)
-                statement.setObject(3, deckId)
-                statement.executeQuery().use { rows ->
-                    // No row at all means the deck does not exist,
-                    // which the caller must not be able to tell apart
-                    // from "not yours" (§4.65). Both are NO_ACCESS
-                    // here, and both answer 404 at the route.
-                    if (!rows.next()) DeckAccess.NO_ACCESS else DeckAccess.valueOf(rows.getString(1))
+            connection
+                .prepareStatement(
+                    """
+                    SELECT CASE
+                             WHEN d.owner_user_id = ? THEN 'OWNER'
+                             WHEN s.share_id IS NOT NULL THEN 'SHARED'
+                             ELSE 'NO_ACCESS'
+                           END
+                      FROM imported_deck d
+                      LEFT JOIN deck_share s
+                             ON s.deck_id = d.deck_id AND s.shared_with_user_id = ?
+                     WHERE d.deck_id = ?
+                    """.trimIndent(),
+                ).use { statement ->
+                    statement.setObject(1, userId)
+                    statement.setObject(2, userId)
+                    statement.setObject(3, deckId)
+                    statement.executeQuery().use { rows ->
+                        // No row at all means the deck does not exist,
+                        // which the caller must not be able to tell apart
+                        // from "not yours" (§4.65). Both are NO_ACCESS
+                        // here, and both answer 404 at the route.
+                        if (!rows.next()) DeckAccess.NO_ACCESS else DeckAccess.valueOf(rows.getString(1))
+                    }
                 }
-            }
         }
 
     /**
@@ -118,28 +121,29 @@ class DeckAuthorization(private val dataSource: DataSource) {
             // 0022 — and its token pictures; spec 0051 — and its art
             // crops (2026-11-04: left out, while ownedPictures counted
             // them).
-            connection.prepareStatement(
-                """
-                SELECT 1 FROM deck_entry WHERE deck_id = ? AND art_sha256 = ?
-                UNION ALL
-                SELECT 1 FROM deck_face_art WHERE deck_id = ? AND art_sha256 = ?
-                UNION ALL
-                SELECT 1 FROM deck_token WHERE deck_id = ? AND art_sha256 = ?
-                UNION ALL
-                SELECT 1 FROM deck_crop_art WHERE deck_id = ? AND art_sha256 = ?
-                 LIMIT 1
-                """.trimIndent(),
-            ).use { statement ->
-                statement.setObject(1, deckId)
-                statement.setString(2, assetSha256)
-                statement.setObject(3, deckId)
-                statement.setString(4, assetSha256)
-                statement.setObject(5, deckId)
-                statement.setString(6, assetSha256)
-                statement.setObject(7, deckId)
-                statement.setString(8, assetSha256)
-                statement.executeQuery().use { it.next() }
-            }
+            connection
+                .prepareStatement(
+                    """
+                    SELECT 1 FROM deck_entry WHERE deck_id = ? AND art_sha256 = ?
+                    UNION ALL
+                    SELECT 1 FROM deck_face_art WHERE deck_id = ? AND art_sha256 = ?
+                    UNION ALL
+                    SELECT 1 FROM deck_token WHERE deck_id = ? AND art_sha256 = ?
+                    UNION ALL
+                    SELECT 1 FROM deck_crop_art WHERE deck_id = ? AND art_sha256 = ?
+                     LIMIT 1
+                    """.trimIndent(),
+                ).use { statement ->
+                    statement.setObject(1, deckId)
+                    statement.setString(2, assetSha256)
+                    statement.setObject(3, deckId)
+                    statement.setString(4, assetSha256)
+                    statement.setObject(5, deckId)
+                    statement.setString(6, assetSha256)
+                    statement.setObject(7, deckId)
+                    statement.setString(8, assetSha256)
+                    statement.executeQuery().use { it.next() }
+                }
         }
     }
 

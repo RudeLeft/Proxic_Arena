@@ -54,13 +54,15 @@ fun Route.shareRoutes(
         when (val result = sharing.share(deckId, callerId(), body.username)) {
             // §4.33 — asking twice is idempotent, and says so
             // with 200 rather than 201.
-            is ShareResult.AlreadyShared ->
+            is ShareResult.AlreadyShared -> {
                 call.respond(HttpStatusCode.OK, result.recipient.view())
+            }
 
-            is ShareResult.Created ->
+            is ShareResult.Created -> {
                 call.respond(HttpStatusCode.Created, result.recipient.view())
+            }
 
-            is ShareResult.Rejected ->
+            is ShareResult.Rejected -> {
                 call.respond(
                     when (result.code) {
                         "DECK_OWNER_REQUIRED" -> HttpStatusCode.Forbidden
@@ -69,6 +71,7 @@ fun Route.shareRoutes(
                     },
                     ErrorResponse(result.code, result.detail, null),
                 )
+            }
         }
     }
 
@@ -83,15 +86,16 @@ fun Route.shareRoutes(
             )
 
         when (authorization.accessFor(callerId(), deckId)) {
-            DeckAccess.NO_ACCESS ->
+            DeckAccess.NO_ACCESS -> {
                 return@get call.respond(
                     HttpStatusCode.NotFound,
                     ErrorResponse("DECK_NOT_FOUND", "No such deck.", null),
                 )
+            }
 
             // §4.71 — the recipient can see the deck, so 403
             // rather than a 404 that they could disprove.
-            DeckAccess.SHARED ->
+            DeckAccess.SHARED -> {
                 return@get call.respond(
                     HttpStatusCode.Forbidden,
                     ErrorResponse(
@@ -100,8 +104,11 @@ fun Route.shareRoutes(
                         null,
                     ),
                 )
+            }
 
-            DeckAccess.OWNER -> Unit
+            DeckAccess.OWNER -> {
+                Unit
+            }
         }
 
         val recipients = sharing.recipientsOf(deckId).map { it.view() }

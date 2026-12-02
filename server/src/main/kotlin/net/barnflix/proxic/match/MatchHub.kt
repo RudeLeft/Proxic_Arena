@@ -47,13 +47,22 @@ internal class Connection(
 
     private suspend fun write(item: Outgoing): Boolean {
         when (item) {
-            is Outgoing.Message -> deliver(item.message, item.text, item.memo)
-            is Outgoing.Resend -> board.resend(outgoing) { item.stored }
+            is Outgoing.Message -> {
+                deliver(item.message, item.text, item.memo)
+            }
+
+            is Outgoing.Resend -> {
+                board.resend(outgoing) { item.stored }
+            }
+
             is Outgoing.Close -> {
                 outgoing.send(Frame.Close(item.reason))
                 return false
             }
-            is Outgoing.Beat -> outgoing.send(Frame.Text(beatMessage(board.lastSent()).toString()))
+
+            is Outgoing.Beat -> {
+                outgoing.send(Frame.Text(beatMessage(board.lastSent()).toString()))
+            }
         }
         return true
     }
@@ -89,8 +98,10 @@ class MatchWatchers {
         connection.queue.start(scope) { waiting, oldest -> behind(connection, waiting, oldest) }
         watchers
             .computeIfAbsent(matchId) { ConcurrentHashMap() }
-            .computeIfAbsent(userId) { java.util.concurrent.ConcurrentHashMap.newKeySet() }
-            .add(connection)
+            .computeIfAbsent(userId) {
+                java.util.concurrent.ConcurrentHashMap
+                    .newKeySet()
+            }.add(connection)
         return connection
     }
 

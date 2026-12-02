@@ -30,9 +30,14 @@ data class InspectedPackage(
 )
 
 sealed interface PackageResult {
-    data class Ok(val inspected: InspectedPackage) : PackageResult
+    data class Ok(
+        val inspected: InspectedPackage,
+    ) : PackageResult
 
-    data class Rejected(val code: String, val detail: String) : PackageResult
+    data class Rejected(
+        val code: String,
+        val detail: String,
+    ) : PackageResult
 }
 
 object PackageInspector {
@@ -143,8 +148,11 @@ object PackageInspector {
 
             when (memberKind(name)) {
                 MemberKind.PICTURES -> pictures = name
+
                 MemberKind.DECK_TEXT -> deckTexts += name
+
                 MemberKind.IMAGE -> images += name
+
                 // §2.32 — nested archives are not extracted, and are
                 // not silently ignored either: an unexpected member
                 // means this is not the package we think it is.
@@ -170,7 +178,7 @@ object PackageInspector {
         // archive from wherever it was saved, so the two match only
         // by coincidence (inspection finding 4).
         return when (deckTexts.size) {
-            1 ->
+            1 -> {
                 PackageResult.Ok(
                     InspectedPackage(
                         deckTextEntry = deckTexts.single(),
@@ -181,18 +189,21 @@ object PackageInspector {
                         uncompressedBytes = uncompressed,
                     ),
                 )
+            }
 
-            0 ->
+            0 -> {
                 PackageResult.Rejected(
                     "NO_DECK_LIST",
                     "This deck file has no deck list in it.",
                 )
+            }
 
-            else ->
+            else -> {
                 PackageResult.Rejected(
                     "MULTIPLE_DECK_LISTS",
                     "This deck file has ${PlayerWords.number(deckTexts.size)} deck lists in it. It should have one.",
                 )
+            }
         }
     }
 

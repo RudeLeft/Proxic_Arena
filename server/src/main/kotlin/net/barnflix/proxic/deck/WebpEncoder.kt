@@ -29,7 +29,9 @@ fun interface WebpEncoder {
 }
 
 /** The encoder is not on this machine: every picture keeps today's JPEG copies (spec 0121 scope 5). */
-class EncoderMissing(message: String) : Exception(message)
+class EncoderMissing(
+    message: String,
+) : Exception(message)
 
 /**
  * libwebp's `cwebp`, one child process per picture: quality 80, method 4
@@ -158,15 +160,24 @@ fun webpSize(file: File): Pair<Int, Int>? {
     val u24 = { at: Int -> u(at) or (u(at + 1) shl 8) or (u(at + 2) shl 16) }
     return when (ascii(12)) {
         // Lossy: the frame's start code, then 14-bit width and height.
-        "VP8 " -> ((u(26) or (u(27) shl 8)) and 0x3fff) to ((u(28) or (u(29) shl 8)) and 0x3fff)
+        "VP8 " -> {
+            ((u(26) or (u(27) shl 8)) and 0x3fff) to ((u(28) or (u(29) shl 8)) and 0x3fff)
+        }
+
         // Lossless: a signature byte, then 14 bits each, less one.
         "VP8L" -> {
             val bits = u(21) or (u(22) shl 8) or (u(23) shl 16) or (u(24) shl 24)
             ((bits and 0x3fff) + 1) to (((bits shr 14) and 0x3fff) + 1)
         }
+
         // Extended: 24 bits each, less one.
-        "VP8X" -> (u24(24) + 1) to (u24(27) + 1)
-        else -> null
+        "VP8X" -> {
+            (u24(24) + 1) to (u24(27) + 1)
+        }
+
+        else -> {
+            null
+        }
     }
 }
 

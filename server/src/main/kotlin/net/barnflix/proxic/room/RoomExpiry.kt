@@ -9,7 +9,9 @@ import javax.sql.DataSource
 // is what is left of the 24-hour expiry it replaced: removing the
 // records of rooms that closed, after a diagnostics window.
 
-internal class RoomExpiry(private val dataSource: DataSource) {
+internal class RoomExpiry(
+    private val dataSource: DataSource,
+) {
     /**
      * §5.126 — finished rooms are kept briefly, then removed.
      *
@@ -27,19 +29,20 @@ internal class RoomExpiry(private val dataSource: DataSource) {
      */
     fun purgeFinished(retention: Duration): Int =
         dataSource.connection.use { connection ->
-            connection.prepareStatement(
-                """
-                DELETE FROM room
-                 WHERE status IN ('CLOSED', 'EXPIRED')
-                   AND last_activity_at < now() - ?::interval
-                   AND NOT EXISTS (
-                         SELECT 1 FROM match m
-                          WHERE m.room_id = room.room_id AND m.status IN ('LAUNCHING', 'RUNNING')
-                       )
-                """.trimIndent(),
-            ).use {
-                it.setString(1, "${retention.toSeconds()} seconds")
-                it.executeUpdate()
-            }
+            connection
+                .prepareStatement(
+                    """
+                    DELETE FROM room
+                     WHERE status IN ('CLOSED', 'EXPIRED')
+                       AND last_activity_at < now() - ?::interval
+                       AND NOT EXISTS (
+                             SELECT 1 FROM match m
+                              WHERE m.room_id = room.room_id AND m.status IN ('LAUNCHING', 'RUNNING')
+                           )
+                    """.trimIndent(),
+                ).use {
+                    it.setString(1, "${retention.toSeconds()} seconds")
+                    it.executeUpdate()
+                }
         }
 }

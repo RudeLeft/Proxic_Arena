@@ -33,7 +33,11 @@ import java.util.UUID
 fun readDecisionFrame(frame: JsonObject): DecisionRequest? =
     runCatching {
         DecisionRequest(
-            decisionId = frame.getValue("decisionId").jsonPrimitive.content.toLong(),
+            decisionId =
+                frame
+                    .getValue("decisionId")
+                    .jsonPrimitive.content
+                    .toLong(),
             // §6.37 — BOTH seats, and neither inferred from the
             // other. A frame missing either is unreadable rather
             // than half-understood: guessing the authorised seat
@@ -41,7 +45,11 @@ fun readDecisionFrame(frame: JsonObject): DecisionRequest? =
             actedForSeat = frame.getValue("actedForSeat").jsonPrimitive.int,
             authorisedSeat = frame.getValue("authorisedSeat").jsonPrimitive.int,
             kind = frame["kind"]?.jsonPrimitive?.content ?: "unknown",
-            stateVersion = frame.getValue("stateVersion").jsonPrimitive.content.toLong(),
+            stateVersion =
+                frame
+                    .getValue("stateVersion")
+                    .jsonPrimitive.content
+                    .toLong(),
             options = readOptions(frame["options"]),
             // Absent means optional, which is the safe default:
             // an older worker that does not send it cannot
@@ -53,16 +61,20 @@ fun readDecisionFrame(frame: JsonObject): DecisionRequest? =
             gameEpoch = frame["gameEpoch"]?.jsonPrimitive?.contentOrNull?.toIntOrNull() ?: 1,
             // B7 -- object id to reason; anything not a string pair is dropped.
             unavailable =
-                (frame["unavailable"] as? JsonObject).orEmpty().mapNotNull { (objectId, reason) ->
-                    (reason as? JsonPrimitive)?.contentOrNull?.let { objectId to it }
-                }.toMap(),
+                (frame["unavailable"] as? JsonObject)
+                    .orEmpty()
+                    .mapNotNull { (objectId, reason) ->
+                        (reason as? JsonPrimitive)?.contentOrNull?.let { objectId to it }
+                    }.toMap(),
             notNow = frame["notNow"] as? JsonObject,
             owing = (frame["owing"] as? JsonPrimitive)?.contentOrNull,
             refused = (frame["refused"] as? JsonPrimitive)?.contentOrNull,
             about =
-                (frame["about"] as? JsonObject).orEmpty().mapNotNull { (key, value) ->
-                    (value as? JsonPrimitive)?.contentOrNull?.let { key to it }
-                }.toMap(),
+                (frame["about"] as? JsonObject)
+                    .orEmpty()
+                    .mapNotNull { (key, value) ->
+                        (value as? JsonPrimitive)?.contentOrNull?.let { key to it }
+                    }.toMap(),
             looking = (frame["looking"] as? JsonArray).orEmpty().mapNotNull { it as? JsonObject },
             arrange = frame["arrange"] as? JsonObject,
             window = (frame["window"] as? JsonPrimitive)?.booleanOrNull == true,
@@ -80,7 +92,11 @@ fun readDecisionFrame(frame: JsonObject): DecisionRequest? =
 fun readOptionsFrame(frame: JsonObject): WorkerEvent.Options? =
     runCatching {
         WorkerEvent.Options(
-            decisionId = frame.getValue("decisionId").jsonPrimitive.content.toLong(),
+            decisionId =
+                frame
+                    .getValue("decisionId")
+                    .jsonPrimitive.content
+                    .toLong(),
             seat = frame.getValue("seat").jsonPrimitive.int,
             query = frame["query"]?.jsonPrimitive?.contentOrNull.orEmpty(),
             options = readOptions(frame["options"]),

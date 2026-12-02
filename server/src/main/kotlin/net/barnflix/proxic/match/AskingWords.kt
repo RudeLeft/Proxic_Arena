@@ -37,21 +37,48 @@ fun doingWord(
     val zone = (arrange?.get("zone") as? JsonPrimitive)?.contentOrNull
     val owner = (arrange?.get("owner") as? JsonPrimitive)?.intOrNull
     return when {
-        request.kind == "chooseSpellAbilityToPlay" -> null
-        arrange?.containsKey("split") == true -> "Splitting the cards"
-        arrange?.containsKey("piles") == true -> "Choosing a pile"
-        request.kind == "declareAttackers" || request.kind == "chooseDefender" -> "Choosing attackers"
-        request.kind == "declareBlockers" || request.kind == "chooseBlockTarget" -> "Choosing blockers"
-        request.kind == "chooseSector" -> "Choosing a sector"
-        request.kind == "chooseSingleCardFace" && arrange?.containsKey("dungeons") == true -> "Choosing a dungeon"
-        request.kind == "choosePermanentsToSacrifice" ->
+        request.kind == "chooseSpellAbilityToPlay" -> {
+            null
+        }
+
+        arrange?.containsKey("split") == true -> {
+            "Splitting the cards"
+        }
+
+        arrange?.containsKey("piles") == true -> {
+            "Choosing a pile"
+        }
+
+        request.kind == "declareAttackers" || request.kind == "chooseDefender" -> {
+            "Choosing attackers"
+        }
+
+        request.kind == "declareBlockers" || request.kind == "chooseBlockTarget" -> {
+            "Choosing blockers"
+        }
+
+        request.kind == "chooseSector" -> {
+            "Choosing a sector"
+        }
+
+        request.kind == "chooseSingleCardFace" && arrange?.containsKey("dungeons") == true -> {
+            "Choosing a dungeon"
+        }
+
+        request.kind == "choosePermanentsToSacrifice" -> {
             if (readerSeat != null && readerSeat in request.nextSeats) {
                 "$SACRIFICING\u00A0· you choose next"
             } else {
                 SACRIFICING
             }
-        zone == "hand" && owner != null && readerSeat == owner && owner != request.authorisedSeat ->
+        }
+
+        zone == "hand" && owner != null && readerSeat == owner && owner != request.authorisedSeat -> {
             "Choosing from your hand"
-        else -> "Choosing"
+        }
+
+        else -> {
+            "Choosing"
+        }
     }
 }

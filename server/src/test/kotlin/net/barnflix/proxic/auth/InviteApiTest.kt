@@ -67,11 +67,17 @@ class InviteApiTest {
             databaseUserValue = container!!.username,
         )
 
-    private class Signed(val token: String, val csrf: String)
+    private class Signed(
+        val token: String,
+        val csrf: String,
+    )
 
     private fun HttpResponse.cookie(name: String): String =
-        headers.getAll(HttpHeaders.SetCookie)!!.first { it.startsWith("$name=") }
-            .substringAfter("=").substringBefore(";")
+        headers
+            .getAll(HttpHeaders.SetCookie)!!
+            .first { it.startsWith("$name=") }
+            .substringAfter("=")
+            .substringBefore(";")
 
     private suspend fun ApplicationTestBuilder.signIn(username: String): Signed {
         val response =
@@ -143,7 +149,10 @@ class InviteApiTest {
             val sent = invite(signIn("RudeLeft"), "kim@example.com")
             assertEquals(HttpStatusCode.Created, sent.status, sent.bodyAsText())
             val code =
-                Json.parseToJsonElement(sent.bodyAsText()).jsonObject["link"]!!.jsonPrimitive.content
+                Json
+                    .parseToJsonElement(sent.bodyAsText())
+                    .jsonObject["link"]!!
+                    .jsonPrimitive.content
                     .substringAfter("#")
 
             suspend fun join(name: String) =

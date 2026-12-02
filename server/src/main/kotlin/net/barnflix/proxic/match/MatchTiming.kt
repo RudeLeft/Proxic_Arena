@@ -101,7 +101,11 @@ object MatchTiming {
         read: Long,
     ) {
         if (!on) return
-        val message = runCatching { kotlinx.serialization.json.Json.parseToJsonElement(text) as JsonObject }.getOrNull()
+        val message =
+            runCatching {
+                kotlinx.serialization.json.Json
+                    .parseToJsonElement(text) as JsonObject
+            }.getOrNull()
         mark(
             "in",
             read,

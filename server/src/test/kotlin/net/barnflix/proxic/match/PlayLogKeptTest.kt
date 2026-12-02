@@ -56,10 +56,11 @@ class PlayLogKeptTest {
         rev: Int,
         vararg lines: String,
     ): JsonObject =
-        Json.parseToJsonElement(
-            """{"seat":$seat,"stateRevision":$rev,"battlefield":[],"hand":[],"players":[],
+        Json
+            .parseToJsonElement(
+                """{"seat":$seat,"stateRevision":$rev,"battlefield":[],"hand":[],"players":[],
                "playLog":[${lines.joinToString(",")}]}""",
-        ).jsonObject
+            ).jsonObject
 
     private fun line(
         n: Int,
@@ -106,7 +107,13 @@ class PlayLogKeptTest {
         for (n in 1..(PLAY_LOG_KEPT + 25)) live.snapshotTaken(1, state(1, n, line(n, n, "\"x\"")))
         val kept = live.playLogs.of(1)
         assertEquals(PLAY_LOG_KEPT, kept.size)
-        assertEquals("26", kept.first().jsonObject["n"]!!.jsonPrimitive.content)
+        assertEquals(
+            "26",
+            kept
+                .first()
+                .jsonObject["n"]!!
+                .jsonPrimitive.content,
+        )
     }
 
     /**
@@ -164,16 +171,29 @@ class PlayLogKeptTest {
         val bolt = """{"name":"Lightning Bolt","known":true,"id":"card:7","owner":1,"seat":1}"""
         live.snapshotTaken(2, state(2, 10, line(1, 10, """{"player":1}""", "\" cast \"", bolt)))
         live.snapshotTaken(2, state(2, 11))
-        val sent = live.snapshotFor(bob)!!["playLog"]!!.jsonArray[0].jsonObject["parts"]!!.jsonArray[2].jsonObject
+        val sent =
+            live
+                .snapshotFor(bob)!!["playLog"]!!
+                .jsonArray[0]
+                .jsonObject["parts"]!!
+                .jsonArray[2]
+                .jsonObject
         assertEquals("Lightning Bolt", sent["name"]!!.jsonPrimitive.content, "the name is history")
         assertNull(sent["id"], "the id is a live handle on a card Bob can't see now")
         // While the board shows it, the id stays (a close-up can open).
         val shown =
-            Json.parseToJsonElement(
-                """{"seat":2,"stateRevision":12,"battlefield":[{"id":"card:7","name":"Lightning Bolt"}],"hand":[]}""",
-            ).jsonObject
+            Json
+                .parseToJsonElement(
+                    """{"seat":2,"stateRevision":12,"battlefield":[{"id":"card:7","name":"Lightning Bolt"}],"hand":[]}""",
+                ).jsonObject
         live.snapshotTaken(2, shown)
-        val kept = live.snapshotFor(bob)!!["playLog"]!!.jsonArray[0].jsonObject["parts"]!!.jsonArray[2].jsonObject
+        val kept =
+            live
+                .snapshotFor(bob)!!["playLog"]!!
+                .jsonArray[0]
+                .jsonObject["parts"]!!
+                .jsonArray[2]
+                .jsonObject
         assertEquals("card:7", kept["id"]!!.jsonPrimitive.content)
     }
 }

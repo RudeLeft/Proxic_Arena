@@ -180,7 +180,12 @@ object ZoomCopy {
      */
     private fun childCpuMillis(): Long? =
         runCatching {
-            val fields = File("/proc/self/stat").readText().substringAfterLast(')').trim().split(' ')
+            val fields =
+                File("/proc/self/stat")
+                    .readText()
+                    .substringAfterLast(')')
+                    .trim()
+                    .split(' ')
             // After the name: field 3 is fields[0], so cutime (16) and cstime (17) are 13 and 14.
             (fields[CUTIME].toLong() + fields[CSTIME].toLong()) * MILLIS_PER_TICK
         }.getOrNull()

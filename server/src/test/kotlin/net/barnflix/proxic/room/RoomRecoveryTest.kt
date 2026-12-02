@@ -79,19 +79,27 @@ class RoomRecoveryTest {
     private fun insertDeck(ownerId: UUID): UUID {
         val deckId = UUID.randomUUID()
         source().connection.use { connection ->
-            connection.prepareStatement(
-                """
-                INSERT INTO imported_deck
-                    (deck_id, display_name, source_filename, package_sha256,
-                     total_cards, distinct_cards, import_schema_version, owner_user_id)
-                VALUES (?, 'A deck', 'test.zip', ?, 60, 15, 1, ?)
-                """.trimIndent(),
-            ).use {
-                it.setObject(1, deckId)
-                it.setString(2, deckId.toString().replace("-", "").repeat(2).take(64))
-                it.setObject(3, ownerId)
-                it.executeUpdate()
-            }
+            connection
+                .prepareStatement(
+                    """
+                    INSERT INTO imported_deck
+                        (deck_id, display_name, source_filename, package_sha256,
+                         total_cards, distinct_cards, import_schema_version, owner_user_id)
+                    VALUES (?, 'A deck', 'test.zip', ?, 60, 15, 1, ?)
+                    """.trimIndent(),
+                ).use {
+                    it.setObject(1, deckId)
+                    it.setString(
+                        2,
+                        deckId
+                            .toString()
+                            .replace("-", "")
+                            .repeat(2)
+                            .take(64),
+                    )
+                    it.setObject(3, ownerId)
+                    it.executeUpdate()
+                }
         }
         return deckId
     }
@@ -139,7 +147,8 @@ class RoomRecoveryTest {
         val deleted =
             runCatching {
                 source().connection.use { connection ->
-                    connection.prepareStatement("DELETE FROM imported_deck WHERE deck_id = ?")
+                    connection
+                        .prepareStatement("DELETE FROM imported_deck WHERE deck_id = ?")
                         .use {
                             it.setObject(1, deckId)
                             it.executeUpdate()
@@ -288,12 +297,13 @@ class RoomRecoveryTest {
         val deckId = insertDeck(userId("RudeLeft"))
         val room = readyRoom(deckId)
         source().connection.use { connection ->
-            connection.prepareStatement(
-                "UPDATE room SET last_activity_at = now() - interval '30 hours' WHERE room_id = ?",
-            ).use {
-                it.setObject(1, room.roomId)
-                it.executeUpdate()
-            }
+            connection
+                .prepareStatement(
+                    "UPDATE room SET last_activity_at = now() - interval '30 hours' WHERE room_id = ?",
+                ).use {
+                    it.setObject(1, room.roomId)
+                    it.executeUpdate()
+                }
         }
 
         RoomRecovery(source(), log).recover()

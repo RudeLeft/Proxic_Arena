@@ -71,41 +71,45 @@ class PictureCleanup(
     private fun mark(now: Instant): Pair<Int, Int> =
         dataSource.connection.use { connection ->
             val again =
-                connection.prepareStatement(
-                    "UPDATE art_asset a SET unused_since = NULL WHERE unused_since IS NOT NULL AND $USED",
-                ).use { it.executeUpdate() }
+                connection
+                    .prepareStatement(
+                        "UPDATE art_asset a SET unused_since = NULL WHERE unused_since IS NOT NULL AND $USED",
+                    ).use { it.executeUpdate() }
             val marked =
-                connection.prepareStatement(
-                    "UPDATE art_asset a SET unused_since = ? WHERE unused_since IS NULL AND NOT $USED",
-                ).use { statement ->
-                    statement.setTimestamp(1, Timestamp.from(now))
-                    statement.executeUpdate()
-                }
+                connection
+                    .prepareStatement(
+                        "UPDATE art_asset a SET unused_since = ? WHERE unused_since IS NULL AND NOT $USED",
+                    ).use { statement ->
+                        statement.setTimestamp(1, Timestamp.from(now))
+                        statement.executeUpdate()
+                    }
             marked to again
         }
 
     private fun unusedSince(before: Instant): Set<String> =
         dataSource.connection.use { connection ->
-            connection.prepareStatement(
-                "SELECT content_sha256 FROM art_asset WHERE unused_since IS NOT NULL AND unused_since < ?",
-            ).use { statement ->
-                statement.setTimestamp(1, Timestamp.from(before))
-                statement.executeQuery().use { rows ->
-                    buildSet { while (rows.next()) add(rows.getString(1)) }
+            connection
+                .prepareStatement(
+                    "SELECT content_sha256 FROM art_asset WHERE unused_since IS NOT NULL AND unused_since < ?",
+                ).use { statement ->
+                    statement.setTimestamp(1, Timestamp.from(before))
+                    statement.executeQuery().use { rows ->
+                        buildSet { while (rows.next()) add(rows.getString(1)) }
+                    }
                 }
-            }
         }
 
     /** The row goes only while still unused, checked in the same statement. */
     private fun deleteRow(sha: String): Boolean =
         dataSource.connection.use { connection ->
             runCatching {
-                connection.prepareStatement(
-                    "DELETE FROM art_asset a WHERE content_sha256 = ? AND unused_since IS NOT NULL AND NOT $USED",
-                ).use { statement ->
-                    statement.setString(1, sha)
-                    statement.executeUpdate() == 1
-                }
+                connection
+                    .prepareStatement(
+                        "DELETE FROM art_asset a WHERE content_sha256 = ? AND unused_since IS NOT NULL AND NOT $USED",
+                    ).use { statement ->
+                        statement.setString(1, sha)
+                        statement.executeUpdate() == 1
+                    }
             }.getOrDefault(false)
         }
 
@@ -116,9 +120,10 @@ class PictureCleanup(
     ): Boolean = filesOf(sha).any { Instant.ofEpochMilli(it.lastModified()) > now.minus(keep) }
 
     private fun filesOf(sha: String): List<File> =
-        folders.flatMap { folder ->
-            FILE_KINDS.map { File(File(folder, sha.substring(0, 2)), "$sha.$it") }
-        }.filter { it.isFile }
+        folders
+            .flatMap { folder ->
+                FILE_KINDS.map { File(File(folder, sha.substring(0, 2)), "$sha.$it") }
+            }.filter { it.isFile }
 
     private fun deleteFiles(sha: String): Long =
         filesOf(sha).sumOf { file ->

@@ -133,7 +133,9 @@ fun Room.viewFor(
  * room answer and ROOM message goes through here (`RoomService.views`), so
  * the room data and PLAYERS name the same faces.
  */
-class RoomViews(private val names: AccountNames) {
+class RoomViews(
+    private val names: AccountNames,
+) {
     fun of(
         room: Room,
         viewerId: UUID,

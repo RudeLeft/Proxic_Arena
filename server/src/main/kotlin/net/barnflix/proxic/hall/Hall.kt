@@ -147,7 +147,11 @@ class Hall(
             val table = RatingTable()
             for (game in upToNow.filter { seasons.monthOf(it.endedAt) == month }) gains[game.matchId] = table.play(game)
         }
-        val taken = belt.events.filter { it.change == BeltChange.TAKEN }.map { it.at to it.to }.toSet()
+        val taken =
+            belt.events
+                .filter { it.change == BeltChange.TAKEN }
+                .map { it.at to it.to }
+                .toSet()
         val results =
             upToNow.takeLast(LATEST).map { game ->
                 val winner = game.winner

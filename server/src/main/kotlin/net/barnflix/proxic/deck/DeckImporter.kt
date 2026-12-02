@@ -34,13 +34,21 @@ sealed interface ImportResult {
     ) : ImportResult
 
     /** One reason, or many: a player fixing one problem per upload is worse. */
-    data class Rejected(val code: String, val detail: String, val problems: List<String>) :
-        ImportResult
+    data class Rejected(
+        val code: String,
+        val detail: String,
+        val problems: List<String>,
+    ) : ImportResult
 
-    data class Duplicate(val existingDeckId: UUID, val displayName: String) : ImportResult
+    data class Duplicate(
+        val existingDeckId: UUID,
+        val displayName: String,
+    ) : ImportResult
 
     /** PHASE_07 §7.65 — the owner already has a deck by this name. */
-    data class NameTaken(val displayName: String) : ImportResult
+    data class NameTaken(
+        val displayName: String,
+    ) : ImportResult
 }
 
 /**
@@ -131,10 +139,13 @@ class DeckImporter(
         // 1-3. Structure and limits, before anything is extracted.
         val inspected =
             when (val result = PackageInspector.inspect(upload)) {
-                is PackageResult.Rejected ->
+                is PackageResult.Rejected -> {
                     return ImportResult.Rejected(result.code, result.detail, emptyList())
+                }
 
-                is PackageResult.Ok -> result.inspected
+                is PackageResult.Ok -> {
+                    result.inspected
+                }
             }
 
         // §2.72 — the checksum, and the owner's D3 duplicate rule.
@@ -282,7 +293,10 @@ class DeckImporter(
                         log.info("picture {} refused: {}", member, stored.code)
                         problems += stored.detail
                     }
-                    is ArtResult.Ok -> into.mapFor(member)[pictureKeyOf(member)] = stored.art
+
+                    is ArtResult.Ok -> {
+                        into.mapFor(member)[pictureKeyOf(member)] = stored.art
+                    }
                 }
                 extracted.delete()
             }
@@ -390,70 +404,73 @@ class DeckImporter(
                     connection.rollback()
                     return ImportResult.NameTaken(displayName)
                 }
-                connection.prepareStatement(
-                    """
-                    INSERT INTO imported_deck
-                      (deck_id, display_name, source_filename, package_sha256,
-                       total_cards, distinct_cards, import_schema_version, owner_user_id,
-                       faces_checked, colors)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, TRUE, ?)
-                    """.trimIndent(),
-                ).use { statement ->
-                    statement.setObject(1, deckId)
-                    statement.setString(2, displayName)
-                    statement.setString(3, originalFilename)
-                    statement.setString(4, checksum)
-                    statement.setInt(5, deck.totalCards)
-                    statement.setInt(6, deck.entries.size)
-                    statement.setInt(7, manifestSchemaVersion)
-                    statement.setObject(8, prepared.ownerUserId)
-                    // Spec 0012 — for the icon the Deck Depot suggests.
-                    statement.setString(9, DeckIcons.deckColors(resolutions.values))
-                    statement.executeUpdate()
-                }
+                connection
+                    .prepareStatement(
+                        """
+                        INSERT INTO imported_deck
+                          (deck_id, display_name, source_filename, package_sha256,
+                           total_cards, distinct_cards, import_schema_version, owner_user_id,
+                           faces_checked, colors)
+                        VALUES (?, ?, ?, ?, ?, ?, ?, ?, TRUE, ?)
+                        """.trimIndent(),
+                    ).use { statement ->
+                        statement.setObject(1, deckId)
+                        statement.setString(2, displayName)
+                        statement.setString(3, originalFilename)
+                        statement.setString(4, checksum)
+                        statement.setInt(5, deck.totalCards)
+                        statement.setInt(6, deck.entries.size)
+                        statement.setInt(7, manifestSchemaVersion)
+                        statement.setObject(8, prepared.ownerUserId)
+                        // Spec 0012 — for the icon the Deck Depot suggests.
+                        statement.setString(9, DeckIcons.deckColors(resolutions.values))
+                        statement.executeUpdate()
+                    }
 
                 for (stored in (art.values + prepared.crops.values).distinctBy { it.sha256 }) {
                     // Another deck may already have this art, which
                     // is the point of content addressing.
-                    connection.prepareStatement(
-                        """
-                        INSERT INTO art_asset (content_sha256, byte_size)
-                        VALUES (?, ?) ON CONFLICT (content_sha256) DO NOTHING
-                        """.trimIndent(),
-                    ).use {
-                        it.setString(1, stored.sha256)
-                        it.setLong(2, stored.byteSize)
-                        it.executeUpdate()
-                    }
+                    connection
+                        .prepareStatement(
+                            """
+                            INSERT INTO art_asset (content_sha256, byte_size)
+                            VALUES (?, ?) ON CONFLICT (content_sha256) DO NOTHING
+                            """.trimIndent(),
+                        ).use {
+                            it.setString(1, stored.sha256)
+                            it.setLong(2, stored.byteSize)
+                            it.executeUpdate()
+                        }
                 }
 
                 for (entry in deck.entries) {
                     val resolution = resolutions[entry.resolutionKey]
-                    connection.prepareStatement(
-                        """
-                        INSERT INTO deck_entry
-                          (deck_id, line_number, quantity, card_name, set_code,
-                           collector_number, source_text, resolution_status,
-                           resolved_set, resolved_number, art_sha256, card_category,
-                           back_face_name)
-                        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-                        """.trimIndent(),
-                    ).use { statement ->
-                        statement.setObject(1, deckId)
-                        statement.setInt(2, entry.lineNumber)
-                        statement.setInt(3, entry.quantity)
-                        statement.setString(4, entry.name)
-                        statement.setString(5, entry.setCode)
-                        statement.setString(6, entry.collectorNumber)
-                        statement.setString(7, entry.sourceText)
-                        statement.setString(8, resolution?.status?.name ?: "UNAVAILABLE")
-                        statement.setString(9, resolution?.actualSet)
-                        statement.setString(10, resolution?.actualNumber)
-                        statement.setString(11, pictureFor(art, entry)?.sha256)
-                        statement.setString(12, resolution?.category)
-                        statement.setString(13, resolution?.backFace)
-                        statement.executeUpdate()
-                    }
+                    connection
+                        .prepareStatement(
+                            """
+                            INSERT INTO deck_entry
+                              (deck_id, line_number, quantity, card_name, set_code,
+                               collector_number, source_text, resolution_status,
+                               resolved_set, resolved_number, art_sha256, card_category,
+                               back_face_name)
+                            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                            """.trimIndent(),
+                        ).use { statement ->
+                            statement.setObject(1, deckId)
+                            statement.setInt(2, entry.lineNumber)
+                            statement.setInt(3, entry.quantity)
+                            statement.setString(4, entry.name)
+                            statement.setString(5, entry.setCode)
+                            statement.setString(6, entry.collectorNumber)
+                            statement.setString(7, entry.sourceText)
+                            statement.setString(8, resolution?.status?.name ?: "UNAVAILABLE")
+                            statement.setString(9, resolution?.actualSet)
+                            statement.setString(10, resolution?.actualNumber)
+                            statement.setString(11, pictureFor(art, entry)?.sha256)
+                            statement.setString(12, resolution?.category)
+                            statement.setString(13, resolution?.backFace)
+                            statement.executeUpdate()
+                        }
                 }
 
                 // §7.59 — a picture that is no entry's front face: the back
@@ -461,17 +478,18 @@ class DeckImporter(
                 // a printing's own picture (spec 0053): its line has it.
                 val fronts = (deck.entries + deck.tokens).map { it.frontFaceName.lowercase() }.toSet()
                 for ((face, stored) in art.filterKeys { it !in fronts && !isPrintingKey(it) }) {
-                    connection.prepareStatement(
-                        """
-                        INSERT INTO deck_face_art (deck_id, face_name, art_sha256)
-                        VALUES (?, ?, ?) ON CONFLICT (deck_id, face_name) DO NOTHING
-                        """.trimIndent(),
-                    ).use { statement ->
-                        statement.setObject(1, deckId)
-                        statement.setString(2, face)
-                        statement.setString(3, stored.sha256)
-                        statement.executeUpdate()
-                    }
+                    connection
+                        .prepareStatement(
+                            """
+                            INSERT INTO deck_face_art (deck_id, face_name, art_sha256)
+                            VALUES (?, ?, ?) ON CONFLICT (deck_id, face_name) DO NOTHING
+                            """.trimIndent(),
+                        ).use { statement ->
+                            statement.setObject(1, deckId)
+                            statement.setString(2, face)
+                            statement.setString(3, stored.sha256)
+                            statement.executeUpdate()
+                        }
                 }
 
                 insertTokens(connection, deckId, deck.tokens, art)
@@ -529,21 +547,22 @@ class DeckImporter(
         ownerUserId: UUID,
     ): ImportResult.Duplicate? {
         dataSource.connection.use { connection ->
-            connection.prepareStatement(
-                "SELECT deck_id, display_name FROM imported_deck " +
-                    "WHERE package_sha256 = ? AND owner_user_id = ?",
-            ).use { statement ->
-                statement.setString(1, checksum)
-                statement.setObject(2, ownerUserId)
-                statement.executeQuery().use { rows ->
-                    if (rows.next()) {
-                        return ImportResult.Duplicate(
-                            rows.getObject(1, UUID::class.java),
-                            rows.getString(2),
-                        )
+            connection
+                .prepareStatement(
+                    "SELECT deck_id, display_name FROM imported_deck " +
+                        "WHERE package_sha256 = ? AND owner_user_id = ?",
+                ).use { statement ->
+                    statement.setString(1, checksum)
+                    statement.setObject(2, ownerUserId)
+                    statement.executeQuery().use { rows ->
+                        if (rows.next()) {
+                            return ImportResult.Duplicate(
+                                rows.getObject(1, UUID::class.java),
+                                rows.getString(2),
+                            )
+                        }
                     }
                 }
-            }
         }
         return null
     }
@@ -557,24 +576,25 @@ private fun insertTokens(
     art: Map<String, StoredArt>,
 ) {
     for (token in tokens) {
-        connection.prepareStatement(
-            """
-            INSERT INTO deck_token
-              (deck_id, line_number, quantity, token_name, set_code, collector_number,
-               source_text, art_sha256)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-            """.trimIndent(),
-        ).use { statement ->
-            statement.setObject(1, deckId)
-            statement.setInt(2, token.lineNumber)
-            statement.setInt(3, token.quantity)
-            statement.setString(4, token.name)
-            statement.setString(5, token.setCode)
-            statement.setString(6, token.collectorNumber)
-            statement.setString(7, token.sourceText)
-            statement.setString(8, art[token.frontFaceName.lowercase()]?.sha256)
-            statement.executeUpdate()
-        }
+        connection
+            .prepareStatement(
+                """
+                INSERT INTO deck_token
+                  (deck_id, line_number, quantity, token_name, set_code, collector_number,
+                   source_text, art_sha256)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                """.trimIndent(),
+            ).use { statement ->
+                statement.setObject(1, deckId)
+                statement.setInt(2, token.lineNumber)
+                statement.setInt(3, token.quantity)
+                statement.setString(4, token.name)
+                statement.setString(5, token.setCode)
+                statement.setString(6, token.collectorNumber)
+                statement.setString(7, token.sourceText)
+                statement.setString(8, art[token.frontFaceName.lowercase()]?.sha256)
+                statement.executeUpdate()
+            }
     }
 }
 
@@ -618,32 +638,33 @@ internal fun ownedPictures(
 ): Map<String, Long> {
     if (hashes.isEmpty()) return emptyMap()
     dataSource.connection.use { connection ->
-        connection.prepareStatement(
-            """
-            SELECT a.content_sha256, a.byte_size
-              FROM art_asset a
-             WHERE a.content_sha256 = ANY (?)
-               AND EXISTS (
-                     SELECT 1 FROM imported_deck d
-                      WHERE d.owner_user_id = ?
-                        AND (EXISTS (SELECT 1 FROM deck_entry e
-                                      WHERE e.deck_id = d.deck_id AND e.art_sha256 = a.content_sha256)
-                          OR EXISTS (SELECT 1 FROM deck_face_art f
-                                      WHERE f.deck_id = d.deck_id AND f.art_sha256 = a.content_sha256)
-                          OR EXISTS (SELECT 1 FROM deck_token t
-                                      WHERE t.deck_id = d.deck_id AND t.art_sha256 = a.content_sha256)
-                          OR EXISTS (SELECT 1 FROM deck_crop_art c
-                                      WHERE c.deck_id = d.deck_id AND c.art_sha256 = a.content_sha256)))
-            """.trimIndent(),
-        ).use { statement ->
-            statement.setArray(1, connection.createArrayOf("text", hashes.toTypedArray()))
-            statement.setObject(2, ownerUserId)
-            statement.executeQuery().use { rows ->
-                return buildMap {
-                    while (rows.next()) put(rows.getString(1), rows.getLong(2))
+        connection
+            .prepareStatement(
+                """
+                SELECT a.content_sha256, a.byte_size
+                  FROM art_asset a
+                 WHERE a.content_sha256 = ANY (?)
+                   AND EXISTS (
+                         SELECT 1 FROM imported_deck d
+                          WHERE d.owner_user_id = ?
+                            AND (EXISTS (SELECT 1 FROM deck_entry e
+                                          WHERE e.deck_id = d.deck_id AND e.art_sha256 = a.content_sha256)
+                              OR EXISTS (SELECT 1 FROM deck_face_art f
+                                          WHERE f.deck_id = d.deck_id AND f.art_sha256 = a.content_sha256)
+                              OR EXISTS (SELECT 1 FROM deck_token t
+                                          WHERE t.deck_id = d.deck_id AND t.art_sha256 = a.content_sha256)
+                              OR EXISTS (SELECT 1 FROM deck_crop_art c
+                                          WHERE c.deck_id = d.deck_id AND c.art_sha256 = a.content_sha256)))
+                """.trimIndent(),
+            ).use { statement ->
+                statement.setArray(1, connection.createArrayOf("text", hashes.toTypedArray()))
+                statement.setObject(2, ownerUserId)
+                statement.executeQuery().use { rows ->
+                    return buildMap {
+                        while (rows.next()) put(rows.getString(1), rows.getLong(2))
+                    }
                 }
             }
-        }
     }
 }
 
@@ -659,7 +680,8 @@ internal fun ownedPictures(
  * drift.
  */
 internal fun frontNameOf(member: String): String =
-    member.substringAfterLast('/')
+    member
+        .substringAfterLast('/')
         // Spec 0051: a JPEG, and an art crop (art_crops/), are named alike.
         .replace(PICTURE_EXTENSION, "")
         .substringBeforeLast(" [")
@@ -722,7 +744,8 @@ private fun notPlayable(
  * A problem names the card, never the file inside the deck file.
  */
 internal fun pictureName(member: String): String =
-    member.substringAfterLast('/')
+    member
+        .substringAfterLast('/')
         .replace(PICTURE_EXTENSION, "")
         .substringBeforeLast(" [")
         .trim()
@@ -748,14 +771,15 @@ private fun insertCrops(
     crops: Map<String, StoredArt>,
 ) {
     for ((face, stored) in crops) {
-        connection.prepareStatement(
-            "INSERT INTO deck_crop_art (deck_id, face_name, art_sha256) VALUES (?, ?, ?)",
-        ).use { statement ->
-            statement.setObject(1, deckId)
-            statement.setString(2, face)
-            statement.setString(3, stored.sha256)
-            statement.executeUpdate()
-        }
+        connection
+            .prepareStatement(
+                "INSERT INTO deck_crop_art (deck_id, face_name, art_sha256) VALUES (?, ?, ?)",
+            ).use { statement ->
+                statement.setObject(1, deckId)
+                statement.setString(2, face)
+                statement.setString(3, stored.sha256)
+                statement.executeUpdate()
+            }
     }
 }
 

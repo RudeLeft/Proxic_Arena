@@ -9,7 +9,9 @@ import javax.sql.DataSource
 // SQL only, the same seam RoomStore has. MatchLauncher owns the one
 // write that matters; this owns the reads.
 
-class MatchStore(private val dataSource: DataSource) {
+class MatchStore(
+    private val dataSource: DataSource,
+) {
     fun find(matchId: UUID): Match? = dataSource.connection.use { connection -> load(connection, matchId) }
 
     /**
@@ -28,22 +30,23 @@ class MatchStore(private val dataSource: DataSource) {
     fun activeMatchOf(userId: UUID): Match? =
         dataSource.connection.use { connection ->
             val matchId =
-                connection.prepareStatement(
-                    """
-                    SELECT m.match_id
-                      FROM match m
-                      JOIN match_participant p ON p.match_id = m.match_id
-                     WHERE p.user_id = ?
-                       AND m.status IN ('LAUNCHING', 'RUNNING')
-                     ORDER BY m.created_at DESC
-                     LIMIT 1
-                    """.trimIndent(),
-                ).use { statement ->
-                    statement.setObject(1, userId)
-                    statement.executeQuery().use { rows ->
-                        if (rows.next()) rows.getObject(1, UUID::class.java) else null
+                connection
+                    .prepareStatement(
+                        """
+                        SELECT m.match_id
+                          FROM match m
+                          JOIN match_participant p ON p.match_id = m.match_id
+                         WHERE p.user_id = ?
+                           AND m.status IN ('LAUNCHING', 'RUNNING')
+                         ORDER BY m.created_at DESC
+                         LIMIT 1
+                        """.trimIndent(),
+                    ).use { statement ->
+                        statement.setObject(1, userId)
+                        statement.executeQuery().use { rows ->
+                            if (rows.next()) rows.getObject(1, UUID::class.java) else null
+                        }
                     }
-                }
             matchId?.let { load(connection, it) }
         }
 
@@ -52,24 +55,25 @@ class MatchStore(private val dataSource: DataSource) {
         matchId: UUID,
     ): Match? {
         val header =
-            connection.prepareStatement(
-                "SELECT setup_id, room_id, status, preset_id, failure_code FROM match WHERE match_id = ?",
-            ).use { statement ->
-                statement.setObject(1, matchId)
-                statement.executeQuery().use { rows ->
-                    if (!rows.next()) {
-                        null
-                    } else {
-                        Header(
-                            setupId = rows.getObject(1, UUID::class.java),
-                            roomId = rows.getObject(2, UUID::class.java),
-                            status = MatchStatus.valueOf(rows.getString(3)),
-                            presetId = rows.getString(4),
-                            failureCode = rows.getString(5),
-                        )
+            connection
+                .prepareStatement(
+                    "SELECT setup_id, room_id, status, preset_id, failure_code FROM match WHERE match_id = ?",
+                ).use { statement ->
+                    statement.setObject(1, matchId)
+                    statement.executeQuery().use { rows ->
+                        if (!rows.next()) {
+                            null
+                        } else {
+                            Header(
+                                setupId = rows.getObject(1, UUID::class.java),
+                                roomId = rows.getObject(2, UUID::class.java),
+                                status = MatchStatus.valueOf(rows.getString(3)),
+                                presetId = rows.getString(4),
+                                failureCode = rows.getString(5),
+                            )
+                        }
                     }
-                }
-            } ?: return null
+                } ?: return null
 
         return Match(
             matchId = matchId,
@@ -94,31 +98,32 @@ class MatchStore(private val dataSource: DataSource) {
         connection: Connection,
         matchId: UUID,
     ): List<MatchParticipant> =
-        connection.prepareStatement(
-            """
-            SELECT user_id, seat_number, deck_id, deck_name_snapshot,
-                   display_name_snapshot, team_id
-              FROM match_participant
-             WHERE match_id = ?
-             ORDER BY seat_number
-            """.trimIndent(),
-        ).use { statement ->
-            statement.setObject(1, matchId)
-            statement.executeQuery().use { rows ->
-                buildList {
-                    while (rows.next()) {
-                        add(
-                            MatchParticipant(
-                                userId = rows.getObject(1, UUID::class.java),
-                                seatNumber = rows.getInt(2),
-                                deckId = rows.getObject(3, UUID::class.java),
-                                deckName = rows.getString(4),
-                                displayName = rows.getString(5),
-                                teamId = rows.getObject(6) as? Int,
-                            ),
-                        )
+        connection
+            .prepareStatement(
+                """
+                SELECT user_id, seat_number, deck_id, deck_name_snapshot,
+                       display_name_snapshot, team_id
+                  FROM match_participant
+                 WHERE match_id = ?
+                 ORDER BY seat_number
+                """.trimIndent(),
+            ).use { statement ->
+                statement.setObject(1, matchId)
+                statement.executeQuery().use { rows ->
+                    buildList {
+                        while (rows.next()) {
+                            add(
+                                MatchParticipant(
+                                    userId = rows.getObject(1, UUID::class.java),
+                                    seatNumber = rows.getInt(2),
+                                    deckId = rows.getObject(3, UUID::class.java),
+                                    deckName = rows.getString(4),
+                                    displayName = rows.getString(5),
+                                    teamId = rows.getObject(6) as? Int,
+                                ),
+                            )
+                        }
                     }
                 }
             }
-        }
 }

@@ -127,7 +127,9 @@ object Limits {
 }
 
 /** Spec 0118 -- what a body that passed its route's limit is failed with, mid-read. */
-class BodyTooLargeException(val limit: Long) : IOException("request body over $limit bytes")
+class BodyTooLargeException(
+    val limit: Long,
+) : IOException("request body over $limit bytes")
 
 /** Set on a call whose body passed its limit while it was read: how many bytes had been read. */
 private val BODY_LIMIT_PASSED = AttributeKey<Long>("proxic.body-limit-passed")
@@ -218,7 +220,9 @@ private fun ApplicationCall.isWebSocketUpgrade(): Boolean =
         request.headers[HttpHeaders.Upgrade].equals("websocket", ignoreCase = true)
 
 /** The 413 as JSON, already encoded, so it replaces any answer whatever that answer's type. */
-private class BodyTooLargeAnswer(json: String) : OutgoingContent.ByteArrayContent() {
+private class BodyTooLargeAnswer(
+    json: String,
+) : OutgoingContent.ByteArrayContent() {
     private val bytes = json.toByteArray(Charsets.UTF_8)
     override val contentType = ContentType.Application.Json.withCharset(Charsets.UTF_8)
     override val contentLength = bytes.size.toLong()

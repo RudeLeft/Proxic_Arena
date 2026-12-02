@@ -84,12 +84,15 @@ class LobbyDirectoryTest {
         )
 
     private suspend fun ApplicationTestBuilder.tokenFor(username: String): String =
-        client.post("/api/auth/login") {
-            contentType(ContentType.Application.Json)
-            setBody("""{"username":"$username","password":"$password"}""")
-        }.headers.getAll(HttpHeaders.SetCookie)!!
+        client
+            .post("/api/auth/login") {
+                contentType(ContentType.Application.Json)
+                setBody("""{"username":"$username","password":"$password"}""")
+            }.headers
+            .getAll(HttpHeaders.SetCookie)!!
             .first { it.startsWith("$SESSION_COOKIE=") }
-            .substringAfter("=").substringBefore(";")
+            .substringAfter("=")
+            .substringBefore(";")
 
     private val json = Json { ignoreUnknownKeys = true }
 
@@ -248,7 +251,11 @@ class LobbyDirectoryTest {
                 var seats = 0
                 while (seats < 2) {
                     val rooms = host.await("ROOMS")!!["rooms"]!!.jsonArray
-                    seats = rooms.single().jsonObject["seats"]!!.jsonArray.size
+                    seats =
+                        rooms
+                            .single()
+                            .jsonObject["seats"]!!
+                            .jsonArray.size
                 }
             }
         }
@@ -301,32 +308,40 @@ class LobbyDirectoryTest {
         name: String? = null,
     ): UUID {
         val cookies =
-            client.post("/api/auth/login") {
-                contentType(ContentType.Application.Json)
-                setBody("""{"username":"$username","password":"$password"}""")
-            }.headers.getAll(HttpHeaders.SetCookie)!!
+            client
+                .post("/api/auth/login") {
+                    contentType(ContentType.Application.Json)
+                    setBody("""{"username":"$username","password":"$password"}""")
+                }.headers
+                .getAll(HttpHeaders.SetCookie)!!
 
         fun cookie(name: String) = cookies.first { it.startsWith("$name=") }.substringAfter("=").substringBefore(";")
 
         val csrf = cookie(CSRF_COOKIE)
         val body =
-            client.post("/api/rooms") {
-                header(HttpHeaders.Cookie, "$SESSION_COOKIE=${cookie(SESSION_COOKIE)}; $CSRF_COOKIE=$csrf")
-                header(CSRF_HEADER, csrf)
-                if (name != null) {
-                    contentType(ContentType.Application.Json)
-                    setBody(Json.encodeToString(CreateRoom.serializer(), CreateRoom(name)))
-                }
-            }.bodyAsText()
+            client
+                .post("/api/rooms") {
+                    header(HttpHeaders.Cookie, "$SESSION_COOKIE=${cookie(SESSION_COOKIE)}; $CSRF_COOKIE=$csrf")
+                    header(CSRF_HEADER, csrf)
+                    if (name != null) {
+                        contentType(ContentType.Application.Json)
+                        setBody(Json.encodeToString(CreateRoom.serializer(), CreateRoom(name)))
+                    }
+                }.bodyAsText()
 
         return UUID.fromString(
-            json.parseToJsonElement(body).jsonObject["room"]!!
-                .jsonObject["roomId"]!!.jsonPrimitive.content,
+            json
+                .parseToJsonElement(body)
+                .jsonObject["room"]!!
+                .jsonObject["roomId"]!!
+                .jsonPrimitive.content,
         )
     }
 
     @kotlinx.serialization.Serializable
-    private data class CreateRoom(val name: String)
+    private data class CreateRoom(
+        val name: String,
+    )
 
     /** Opening a room, for the status code alone; the room is closed again. */
     private suspend fun ApplicationTestBuilder.createRoomStatus(
@@ -334,10 +349,12 @@ class LobbyDirectoryTest {
         name: String,
     ): Int {
         val cookies =
-            client.post("/api/auth/login") {
-                contentType(ContentType.Application.Json)
-                setBody("""{"username":"$username","password":"$password"}""")
-            }.headers.getAll(HttpHeaders.SetCookie)!!
+            client
+                .post("/api/auth/login") {
+                    contentType(ContentType.Application.Json)
+                    setBody("""{"username":"$username","password":"$password"}""")
+                }.headers
+                .getAll(HttpHeaders.SetCookie)!!
 
         fun cookie(name: String) = cookies.first { it.startsWith("$name=") }.substringAfter("=").substringBefore(";")
 
@@ -352,8 +369,11 @@ class LobbyDirectoryTest {
             }
         if (response.status.value == 201) {
             val roomId =
-                json.parseToJsonElement(response.bodyAsText()).jsonObject["room"]!!
-                    .jsonObject["roomId"]!!.jsonPrimitive.content
+                json
+                    .parseToJsonElement(response.bodyAsText())
+                    .jsonObject["room"]!!
+                    .jsonObject["roomId"]!!
+                    .jsonPrimitive.content
             client.post("/api/rooms/$roomId/close") {
                 header(HttpHeaders.Cookie, auth)
                 header(CSRF_HEADER, csrf)

@@ -124,7 +124,10 @@ class EarlyMatchSocketsTest {
             assertIs<LaunchResult.Launched>(
                 MatchLauncher(source(), DeckAuthorization(source())).launch(setupId, room.hostUserId),
             )
-        val scratch = java.nio.file.Files.createTempDirectory("proxic-early").toFile()
+        val scratch =
+            java.nio.file.Files
+                .createTempDirectory("proxic-early")
+                .toFile()
         val heard = File(scratch, "heard.txt")
         val v = net.barnflix.proxic.BuildInfo.PROTOCOL_VERSION
         val board = { seat: Int, secret: String ->
@@ -188,26 +191,35 @@ class EarlyMatchSocketsTest {
         val guest = userId("Pat")
         val deckId = UUID.randomUUID()
         source().connection.use { connection ->
-            connection.prepareStatement(
-                """
-                INSERT INTO imported_deck
-                    (deck_id, display_name, source_filename, package_sha256,
-                     total_cards, distinct_cards, import_schema_version, owner_user_id)
-                VALUES (?, 'Mono Red', 'test.zip', ?, 60, 1, 1, ?)
-                """.trimIndent(),
-            ).use {
-                it.setObject(1, deckId)
-                it.setString(2, deckId.toString().replace("-", "").repeat(2).take(64))
-                it.setObject(3, host)
-                it.executeUpdate()
-            }
-            connection.prepareStatement(
-                "INSERT INTO deck_entry (deck_id, line_number, quantity, card_name, source_text, " +
-                    "resolution_status) VALUES (?, 1, 60, 'Mountain', '60 Mountain', 'RESOLVED')",
-            ).use {
-                it.setObject(1, deckId)
-                it.executeUpdate()
-            }
+            connection
+                .prepareStatement(
+                    """
+                    INSERT INTO imported_deck
+                        (deck_id, display_name, source_filename, package_sha256,
+                         total_cards, distinct_cards, import_schema_version, owner_user_id)
+                    VALUES (?, 'Mono Red', 'test.zip', ?, 60, 1, 1, ?)
+                    """.trimIndent(),
+                ).use {
+                    it.setObject(1, deckId)
+                    it.setString(
+                        2,
+                        deckId
+                            .toString()
+                            .replace("-", "")
+                            .repeat(2)
+                            .take(64),
+                    )
+                    it.setObject(3, host)
+                    it.executeUpdate()
+                }
+            connection
+                .prepareStatement(
+                    "INSERT INTO deck_entry (deck_id, line_number, quantity, card_name, source_text, " +
+                        "resolution_status) VALUES (?, 1, 60, 'Mountain', '60 Mountain', 'RESOLVED')",
+                ).use {
+                    it.setObject(1, deckId)
+                    it.executeUpdate()
+                }
         }
         DeckSharing(source(), DeckAuthorization(source())).share(deckId, host, "Pat")
         val room = (rooms.create(host) as RoomResult.Ok).room
@@ -247,10 +259,22 @@ class EarlyMatchSocketsTest {
                 // Spec 0120: a player's 2 s pings, from the open.
                 assertTrue(it.pings >= 1, "no ping within 2.6 s (MATCH_PING_MS)")
                 // Spec 0120: this connection is the seat's link.
-                assertFalse(game.runtime.liveMatch(game.match.matchId)!!.links.paused, "paused with seat 1 linked")
+                assertFalse(
+                    game.runtime
+                        .liveMatch(game.match.matchId)!!
+                        .links.paused,
+                    "paused with seat 1 linked",
+                )
             }
             // Its only connection gone: seat 1 drops, as on the id route.
-            assertTrue(waitFor { game.runtime.liveMatch(game.match.matchId)!!.links.paused }, "the close was no drop")
+            assertTrue(
+                waitFor {
+                    game.runtime
+                        .liveMatch(game.match.matchId)!!
+                        .links.paused
+                },
+                "the close was no drop",
+            )
         }
 
     @Test
@@ -357,7 +381,9 @@ class EarlyMatchSocketsTest {
     private fun JsonObject.type() = this["type"]?.jsonPrimitive?.content
 
     /** A websocket opened by hand: every frame read, pings counted, the close kept. */
-    private inner class Seen(private val socket: Socket) : AutoCloseable {
+    private inner class Seen(
+        private val socket: Socket,
+    ) : AutoCloseable {
         private val input = DataInputStream(socket.getInputStream())
         private val texts = mutableListOf<String>()
         var pings = 0
@@ -391,7 +417,10 @@ class EarlyMatchSocketsTest {
                     }
                 val payload = ByteArray(length.toInt()).also(input::readFully)
                 when (first and 0x0f) {
-                    0x1 -> texts += String(payload)
+                    0x1 -> {
+                        texts += String(payload)
+                    }
+
                     0x8 -> {
                         closeCode =
                             if (payload.size >= 2) {
@@ -402,7 +431,10 @@ class EarlyMatchSocketsTest {
                             }
                         closeReason = String(payload.drop(2).toByteArray())
                     }
-                    0x9 -> pings += 1
+
+                    0x9 -> {
+                        pings += 1
+                    }
                 }
             }
         }

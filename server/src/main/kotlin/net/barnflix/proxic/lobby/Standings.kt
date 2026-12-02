@@ -56,40 +56,45 @@ class StandingsSource(
     private val clock: () -> Instant = Instant::now,
 ) {
     /** P11-E10 -- the places last worked out: under which Hall, and until when they hold. */
-    private class Kept(val generation: Long, val until: Instant, val standings: Standings)
+    private class Kept(
+        val generation: Long,
+        val until: Instant,
+        val standings: Standings,
+    )
 
     private val kept = AtomicReference<Kept?>(null)
 
     fun records(): List<PlayerRecord> =
         dataSource.connection.use { connection ->
-            connection.prepareStatement(
-                """
-                SELECT p.user_id,
-                       count(*) FILTER (WHERE m.result_summary LIKE 'winner:seat ' || p.seat_number || ' %'),
-                       count(*),
-                       max(m.ended_at) FILTER (WHERE m.result_summary LIKE 'winner:seat ' || p.seat_number || ' %')
-                  FROM match_participant p
-                  JOIN match m ON m.match_id = p.match_id
-                  JOIN app_user u ON u.user_id = p.user_id
-                 WHERE m.status = 'ENDED' AND u.status = 'ACTIVE'
-                 GROUP BY p.user_id
-                """.trimIndent(),
-            ).use { statement ->
-                statement.executeQuery().use { rows ->
-                    buildList {
-                        while (rows.next()) {
-                            add(
-                                PlayerRecord(
-                                    userId = rows.getObject(1, UUID::class.java),
-                                    wins = rows.getInt(2),
-                                    games = rows.getInt(3),
-                                    lastWinAt = rows.getTimestamp(4)?.toInstant(),
-                                ),
-                            )
+            connection
+                .prepareStatement(
+                    """
+                    SELECT p.user_id,
+                           count(*) FILTER (WHERE m.result_summary LIKE 'winner:seat ' || p.seat_number || ' %'),
+                           count(*),
+                           max(m.ended_at) FILTER (WHERE m.result_summary LIKE 'winner:seat ' || p.seat_number || ' %')
+                      FROM match_participant p
+                      JOIN match m ON m.match_id = p.match_id
+                      JOIN app_user u ON u.user_id = p.user_id
+                     WHERE m.status = 'ENDED' AND u.status = 'ACTIVE'
+                     GROUP BY p.user_id
+                    """.trimIndent(),
+                ).use { statement ->
+                    statement.executeQuery().use { rows ->
+                        buildList {
+                            while (rows.next()) {
+                                add(
+                                    PlayerRecord(
+                                        userId = rows.getObject(1, UUID::class.java),
+                                        wins = rows.getInt(2),
+                                        games = rows.getInt(3),
+                                        lastWinAt = rows.getTimestamp(4)?.toInstant(),
+                                    ),
+                                )
+                            }
                         }
                     }
                 }
-            }
         }
 
     /**

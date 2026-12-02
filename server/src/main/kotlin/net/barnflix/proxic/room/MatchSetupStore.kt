@@ -13,7 +13,9 @@ import javax.sql.DataSource
 // prepared statement. Everything that writes takes a Connection,
 // because preparation decides and writes inside one transaction.
 
-internal class MatchSetupStore(private val dataSource: DataSource) {
+internal class MatchSetupStore(
+    private val dataSource: DataSource,
+) {
     fun <T> inTransaction(body: (Connection) -> T): T =
         dataSource.connection.use { connection ->
             connection.autoCommit = false
@@ -35,28 +37,29 @@ internal class MatchSetupStore(private val dataSource: DataSource) {
         roomId: UUID,
     ): MatchSetupView? {
         val header =
-            connection.prepareStatement(
-                """
-                SELECT setup_id, source_room_revision, preset_id, status, created_at
-                  FROM match_setup
-                 WHERE room_id = ? AND status = 'READY'
-                """.trimIndent(),
-            ).use { statement ->
-                statement.setObject(1, roomId)
-                statement.executeQuery().use { rows ->
-                    if (!rows.next()) {
-                        null
-                    } else {
-                        Header(
-                            setupId = rows.getObject(1, UUID::class.java),
-                            revision = rows.getLong(2),
-                            presetId = rows.getString(3),
-                            status = rows.getString(4),
-                            createdAt = rows.getTimestamp(5).toInstant(),
-                        )
+            connection
+                .prepareStatement(
+                    """
+                    SELECT setup_id, source_room_revision, preset_id, status, created_at
+                      FROM match_setup
+                     WHERE room_id = ? AND status = 'READY'
+                    """.trimIndent(),
+                ).use { statement ->
+                    statement.setObject(1, roomId)
+                    statement.executeQuery().use { rows ->
+                        if (!rows.next()) {
+                            null
+                        } else {
+                            Header(
+                                setupId = rows.getObject(1, UUID::class.java),
+                                revision = rows.getLong(2),
+                                presetId = rows.getString(3),
+                                status = rows.getString(4),
+                                createdAt = rows.getTimestamp(5).toInstant(),
+                            )
+                        }
                     }
-                }
-            } ?: return null
+                } ?: return null
 
         val players = playersOf(connection, header.setupId)
         return MatchSetupView(
@@ -83,30 +86,31 @@ internal class MatchSetupStore(private val dataSource: DataSource) {
         connection: Connection,
         setupId: UUID,
     ): List<MatchSetupPlayer> =
-        connection.prepareStatement(
-            """
-            SELECT user_id, display_name, seat_number, deck_id
-              FROM match_setup_player
-             WHERE setup_id = ?
-             ORDER BY seat_number
-            """.trimIndent(),
-        ).use { statement ->
-            statement.setObject(1, setupId)
-            statement.executeQuery().use { rows ->
-                buildList {
-                    while (rows.next()) {
-                        add(
-                            MatchSetupPlayer(
-                                userId = rows.getObject(1, UUID::class.java).toString(),
-                                displayName = rows.getString(2),
-                                seatNumber = rows.getInt(3),
-                                deckId = rows.getObject(4, UUID::class.java).toString(),
-                            ),
-                        )
+        connection
+            .prepareStatement(
+                """
+                SELECT user_id, display_name, seat_number, deck_id
+                  FROM match_setup_player
+                 WHERE setup_id = ?
+                 ORDER BY seat_number
+                """.trimIndent(),
+            ).use { statement ->
+                statement.setObject(1, setupId)
+                statement.executeQuery().use { rows ->
+                    buildList {
+                        while (rows.next()) {
+                            add(
+                                MatchSetupPlayer(
+                                    userId = rows.getObject(1, UUID::class.java).toString(),
+                                    displayName = rows.getString(2),
+                                    seatNumber = rows.getInt(3),
+                                    deckId = rows.getObject(4, UUID::class.java).toString(),
+                                ),
+                            )
+                        }
                     }
                 }
             }
-        }
 
     /**
      * Write the snapshot.
@@ -122,43 +126,45 @@ internal class MatchSetupStore(private val dataSource: DataSource) {
         createdAt: Instant,
     ): UUID {
         val setupId = UUID.randomUUID()
-        connection.prepareStatement(
-            """
-            INSERT INTO match_setup
-                (setup_id, room_id, source_room_revision, preset_id, status, created_at)
-            VALUES (?, ?, ?, ?, 'READY', ?)
-            """.trimIndent(),
-        ).use {
-            it.setObject(1, setupId)
-            it.setObject(2, room.roomId)
-            it.setLong(3, room.revision)
-            it.setString(4, room.presetId)
-            it.setTimestamp(5, Timestamp.from(createdAt))
-            it.executeUpdate()
-        }
-
-        connection.prepareStatement(
-            """
-            INSERT INTO match_setup_player
-                (setup_id, user_id, seat_number, deck_id, team_id, display_name)
-            VALUES (?, ?, ?, ?, ?, ?)
-            """.trimIndent(),
-        ).use { statement ->
-            for (member in room.members) {
-                statement.setObject(1, setupId)
-                statement.setObject(2, member.userId)
-                statement.setInt(3, member.seatNumber)
-                // Not null by this point: the service refuses to
-                // prepare a room where anyone has no deck, and the
-                // column is NOT NULL so a bug here fails loudly
-                // rather than writing an unlaunchable snapshot.
-                statement.setObject(4, member.selectedDeckId)
-                statement.setNull(5, java.sql.Types.INTEGER)
-                statement.setString(6, member.displayName)
-                statement.addBatch()
+        connection
+            .prepareStatement(
+                """
+                INSERT INTO match_setup
+                    (setup_id, room_id, source_room_revision, preset_id, status, created_at)
+                VALUES (?, ?, ?, ?, 'READY', ?)
+                """.trimIndent(),
+            ).use {
+                it.setObject(1, setupId)
+                it.setObject(2, room.roomId)
+                it.setLong(3, room.revision)
+                it.setString(4, room.presetId)
+                it.setTimestamp(5, Timestamp.from(createdAt))
+                it.executeUpdate()
             }
-            statement.executeBatch()
-        }
+
+        connection
+            .prepareStatement(
+                """
+                INSERT INTO match_setup_player
+                    (setup_id, user_id, seat_number, deck_id, team_id, display_name)
+                VALUES (?, ?, ?, ?, ?, ?)
+                """.trimIndent(),
+            ).use { statement ->
+                for (member in room.members) {
+                    statement.setObject(1, setupId)
+                    statement.setObject(2, member.userId)
+                    statement.setInt(3, member.seatNumber)
+                    // Not null by this point: the service refuses to
+                    // prepare a room where anyone has no deck, and the
+                    // column is NOT NULL so a bug here fails loudly
+                    // rather than writing an unlaunchable snapshot.
+                    statement.setObject(4, member.selectedDeckId)
+                    statement.setNull(5, java.sql.Types.INTEGER)
+                    statement.setString(6, member.displayName)
+                    statement.addBatch()
+                }
+                statement.executeBatch()
+            }
         return setupId
     }
 
@@ -179,13 +185,14 @@ internal class MatchSetupStore(private val dataSource: DataSource) {
         roomId: UUID,
         status: RoomStatus,
     ) {
-        connection.prepareStatement(
-            "UPDATE room SET status = ?, revision = revision + 1, " +
-                "last_activity_at = now() WHERE room_id = ?",
-        ).use {
-            it.setString(1, status.name)
-            it.setObject(2, roomId)
-            it.executeUpdate()
-        }
+        connection
+            .prepareStatement(
+                "UPDATE room SET status = ?, revision = revision + 1, " +
+                    "last_activity_at = now() WHERE room_id = ?",
+            ).use {
+                it.setString(1, status.name)
+                it.setObject(2, roomId)
+                it.executeUpdate()
+            }
     }
 }

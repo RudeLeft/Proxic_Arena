@@ -35,7 +35,11 @@ class ServerStoppingTest {
 
     private fun Channel<Frame>.type(): String? =
         tryReceive().getOrNull()?.let { frame ->
-            Json.parseToJsonElement((frame as Frame.Text).readText()).jsonObject["type"]?.jsonPrimitive?.content
+            Json
+                .parseToJsonElement((frame as Frame.Text).readText())
+                .jsonObject["type"]
+                ?.jsonPrimitive
+                ?.content
         }
 
     @Test

@@ -95,7 +95,14 @@ class HallTest {
                 (1..4).map { game("New", "A", "New") }
         val view = hall(games).view(clock, id("A"))
         assertEquals(listOf(1, 2, 3, 4), view.season.places.map { it.place })
-        assertEquals("D", name(view.season.places.last().userId))
+        assertEquals(
+            "D",
+            name(
+                view.season.places
+                    .last()
+                    .userId,
+            ),
+        )
         assertEquals(listOf("New"), view.qualifying.map { name(it.userId) }, "4 games: still playing in")
         assertEquals(4, view.qualifying.single().games)
     }
@@ -176,7 +183,11 @@ class HallTest {
                 listOf(game("Bree", "Pat", "Bree", turn = 30, conceded = "Pat"))
         val view = hall(games).view(clock, id("Ash"))
 
-        fun badges(who: String) = view.board.first { name(it.userId) == who }.badges.map { it.key }
+        fun badges(who: String) =
+            view.board
+                .first { name(it.userId) == who }
+                .badges
+                .map { it.key }
 
         assertTrue("speed-demon" in badges("Pat"), "won on turn 5")
         assertTrue("deck-master" in badges("Pat"), "five decks")
@@ -184,7 +195,11 @@ class HallTest {
         // Spec 0114 (W2-151): the run in words, never "On Fire · 6".
         assertEquals(
             "On Fire: six wins in a row",
-            view.board.first { name(it.userId) == "Bree" }.badges.first { it.key == "on-fire" }.label,
+            view.board
+                .first { name(it.userId) == "Bree" }
+                .badges
+                .first { it.key == "on-fire" }
+                .label,
         )
         assertTrue("giant-slayer" in badges("Bree"), "beat the leader")
         assertTrue("never-conceded" !in badges("Pat"), "fewer than ten games, and conceded once")

@@ -23,10 +23,15 @@ import net.barnflix.proxic.auth.MailSettingsInput
 // (the view says only whether one is saved), never in the action record.
 
 @Serializable
-data class EmailTestRequest(val to: String = "")
+data class EmailTestRequest(
+    val to: String = "",
+)
 
 @Serializable
-data class EmailTestResult(val sent: Boolean, val detail: String)
+data class EmailTestResult(
+    val sent: Boolean,
+    val detail: String,
+)
 
 fun Route.adminEmailRoutes(admin: AdminServices) {
     val settings = admin.mailSettings ?: return
@@ -46,11 +51,12 @@ fun Route.adminEmailRoutes(admin: AdminServices) {
                     ErrorResponse("INVALID_REQUEST", "Expected the email account's settings.", null),
                 )
         when (val result = settings.save(input, by.user.userId)) {
-            is MailSave.Refused ->
+            is MailSave.Refused -> {
                 call.respond(
                     HttpStatusCode.UnprocessableEntity,
                     ErrorResponse("INVALID_EMAIL_SETTINGS", result.detail, null),
                 )
+            }
 
             MailSave.Saved -> {
                 // What changed, never the password: only whether one was set.
@@ -79,10 +85,17 @@ fun Route.adminEmailRoutes(admin: AdminServices) {
                 )
         val result =
             when (val delivery = withContext(Dispatchers.IO) { desk.test(to) }) {
-                Delivery.Sent -> EmailTestResult(true, "Sent to $to. Check that inbox (and its spam folder).")
-                Delivery.NotSetUp ->
+                Delivery.Sent -> {
+                    EmailTestResult(true, "Sent to $to. Check that inbox (and its spam folder).")
+                }
+
+                Delivery.NotSetUp -> {
                     EmailTestResult(false, "No email account is set up yet. Fill in the settings and save first.")
-                is Delivery.Failed -> EmailTestResult(false, delivery.why)
+                }
+
+                is Delivery.Failed -> {
+                    EmailTestResult(false, delivery.why)
+                }
             }
         call.respond(result)
     }

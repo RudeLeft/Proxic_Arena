@@ -125,13 +125,23 @@ private suspend fun ApplicationCall.scopeOf(
 ): PurgeScope? {
     val scope =
         when (request.scope) {
-            "player" -> request.userId?.let { runCatching { UUID.fromString(it) }.getOrNull() }?.let(PurgeScope::Player)
-            "before" ->
+            "player" -> {
+                request.userId?.let { runCatching { UUID.fromString(it) }.getOrNull() }?.let(PurgeScope::Player)
+            }
+
+            "before" -> {
                 request.before
                     ?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
                     ?.let { PurgeScope.Before(it.atStartOfDay(desk.zone).toInstant()) }
-            "everything" -> PurgeScope.Everything
-            else -> null
+            }
+
+            "everything" -> {
+                PurgeScope.Everything
+            }
+
+            else -> {
+                null
+            }
         }
     if (scope == null) refuse("INVALID_PURGE", "Choose a player, a date, or a fresh start.")
     return scope

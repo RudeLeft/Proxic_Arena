@@ -131,16 +131,21 @@ class HallTriggersTest {
     /** What a Hall page shows that a trigger can change: the board (who, and their deck) and the Belt. */
     private fun summary(view: HallView) = view.board.map { it.userId to it.deck } to view.belt.holder
 
-    private class Session(val token: String, val csrf: String) {
+    private class Session(
+        val token: String,
+        val csrf: String,
+    ) {
         val cookie get() = "$SESSION_COOKIE=$token; $CSRF_COOKIE=$csrf"
     }
 
     private suspend fun ApplicationTestBuilder.session(username: String): Session {
         val cookies =
-            client.post("/api/auth/login") {
-                contentType(ContentType.Application.Json)
-                setBody("""{"username":"$username","password":"$password"}""")
-            }.headers.getAll(HttpHeaders.SetCookie)!!
+            client
+                .post("/api/auth/login") {
+                    contentType(ContentType.Application.Json)
+                    setBody("""{"username":"$username","password":"$password"}""")
+                }.headers
+                .getAll(HttpHeaders.SetCookie)!!
 
         fun cookie(name: String) = cookies.first { it.startsWith("$name=") }.substringAfter("=").substringBefore(";")
         return Session(cookie(SESSION_COOKIE), cookie(CSRF_COOKIE))
@@ -258,7 +263,12 @@ class HallTriggersTest {
     fun `a deck's new icon, or its deletion, is never answered from the kept Hall`() =
         testApplication {
             application { module(config()) }
-            val leader = fresh().view(Instant.now(), players.first()).board.first().userId
+            val leader =
+                fresh()
+                    .view(Instant.now(), players.first())
+                    .board
+                    .first()
+                    .userId
             val name = listOf("Ann", "Bea", "Cal")[players.indexOf(UUID.fromString(leader))]
             val owner = session(name)
             val before = summary(served(owner))
@@ -274,7 +284,13 @@ class HallTriggersTest {
             }
             val after = summary(fresh().view(Instant.now(), players.first()))
             assertNotEquals(before, after, "the icon moved the Hall (else this proves nothing)")
-            assertEquals("skull", after.first.first().second?.icon)
+            assertEquals(
+                "skull",
+                after.first
+                    .first()
+                    .second
+                    ?.icon,
+            )
             assertEquals(after, summary(served(owner)))
 
             // And deleted: its games keep its name, nothing more.
@@ -363,30 +379,32 @@ class HallTriggersTest {
     ) {
         val matchId = UUID.randomUUID()
         source.connection.use { connection ->
-            connection.prepareStatement(
-                """
-                INSERT INTO match (match_id, setup_id, room_id, status, preset_id, forge_commit, forge_release,
-                                   worker_protocol_version, public_protocol_version, started_at, ended_at,
-                                   result_summary)
-                VALUES (?, ?, ?, 'ENDED', 'open-format', 'test', 'test', 1, 1, now(), now(), 'winner:seat 1 on turn 7')
-                """.trimIndent(),
-            ).use {
-                it.setObject(1, matchId)
-                it.setObject(2, UUID.randomUUID())
-                it.setObject(3, UUID.randomUUID())
-                it.executeUpdate()
-            }
-            for ((seat, player) in listOf(winner, loser).withIndex()) {
-                connection.prepareStatement(
-                    "INSERT INTO match_participant " +
-                        "(match_id, user_id, seat_number, deck_name_snapshot, display_name_snapshot) " +
-                        "VALUES (?, ?, ?, 'Seed deck', 'x')",
+            connection
+                .prepareStatement(
+                    """
+                    INSERT INTO match (match_id, setup_id, room_id, status, preset_id, forge_commit, forge_release,
+                                       worker_protocol_version, public_protocol_version, started_at, ended_at,
+                                       result_summary)
+                    VALUES (?, ?, ?, 'ENDED', 'open-format', 'test', 'test', 1, 1, now(), now(), 'winner:seat 1 on turn 7')
+                    """.trimIndent(),
                 ).use {
                     it.setObject(1, matchId)
-                    it.setObject(2, player)
-                    it.setInt(3, seat + 1)
+                    it.setObject(2, UUID.randomUUID())
+                    it.setObject(3, UUID.randomUUID())
                     it.executeUpdate()
                 }
+            for ((seat, player) in listOf(winner, loser).withIndex()) {
+                connection
+                    .prepareStatement(
+                        "INSERT INTO match_participant " +
+                            "(match_id, user_id, seat_number, deck_name_snapshot, display_name_snapshot) " +
+                            "VALUES (?, ?, ?, 'Seed deck', 'x')",
+                    ).use {
+                        it.setObject(1, matchId)
+                        it.setObject(2, player)
+                        it.setInt(3, seat + 1)
+                        it.executeUpdate()
+                    }
             }
         }
     }

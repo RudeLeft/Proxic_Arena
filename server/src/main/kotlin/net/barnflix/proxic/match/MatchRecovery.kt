@@ -73,10 +73,11 @@ class MatchRecovery(
      * position, and is the easier one to forget.
      */
     private fun failRunningMatches(connection: java.sql.Connection): Int =
-        connection.prepareStatement(
-            "UPDATE match SET status = 'FAILED_RUNTIME', failure_code = 'SERVER_RESTARTED', " +
-                "ended_at = now() WHERE status IN ('LAUNCHING', 'RUNNING')",
-        ).use { it.executeUpdate() }
+        connection
+            .prepareStatement(
+                "UPDATE match SET status = 'FAILED_RUNTIME', failure_code = 'SERVER_RESTARTED', " +
+                    "ended_at = now() WHERE status IN ('LAUNCHING', 'RUNNING')",
+            ).use { it.executeUpdate() }
 
     /**
      * The rooms those matches locked, given back.
@@ -99,10 +100,11 @@ class MatchRecovery(
      * a room back from a long game closed at the first sweep.
      */
     private fun releaseRooms(connection: java.sql.Connection): Int =
-        connection.prepareStatement(
-            "UPDATE room SET status = 'OPEN', revision = revision + 1, last_activity_at = now() " +
-                "WHERE status = 'IN_MATCH'",
-        ).use { it.executeUpdate() }
+        connection
+            .prepareStatement(
+                "UPDATE room SET status = 'OPEN', revision = revision + 1, last_activity_at = now() " +
+                    "WHERE status = 'IN_MATCH'",
+            ).use { it.executeUpdate() }
 
     /**
      * And nobody is left ticked.
@@ -113,8 +115,9 @@ class MatchRecovery(
      * still IN_MATCH, which is what identifies them.
      */
     private fun clearReadiness(connection: java.sql.Connection): Int =
-        connection.prepareStatement(
-            "UPDATE room_member SET ready = FALSE WHERE ready = TRUE AND room_id IN (" +
-                "SELECT room_id FROM room WHERE status = 'IN_MATCH')",
-        ).use { it.executeUpdate() }
+        connection
+            .prepareStatement(
+                "UPDATE room_member SET ready = FALSE WHERE ready = TRUE AND room_id IN (" +
+                    "SELECT room_id FROM room WHERE status = 'IN_MATCH')",
+            ).use { it.executeUpdate() }
 }

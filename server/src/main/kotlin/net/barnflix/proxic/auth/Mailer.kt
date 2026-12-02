@@ -62,11 +62,17 @@ sealed interface Delivery {
     data object NotSetUp : Delivery
 
     /** Why, in words an administrator can act on; never a password. */
-    data class Failed(val why: String) : Delivery
+    data class Failed(
+        val why: String,
+    ) : Delivery
 }
 
 /** A picture the HTML shows as `cid:<contentId>`, carried inside the email itself. */
-class InlineImage(val contentId: String, val bytes: ByteArray, val mimeType: String = "image/png")
+class InlineImage(
+    val contentId: String,
+    val bytes: ByteArray,
+    val mimeType: String = "image/png",
+)
 
 /** Sends one email. */
 fun interface Mailer {
@@ -181,17 +187,30 @@ class SmtpMailer(
         internal fun reasonFor(e: jakarta.mail.MessagingException): String {
             val causes = generateSequence<Throwable>(e) { it.cause }.toList()
             return when {
-                e is jakarta.mail.AuthenticationFailedException ->
+                e is jakarta.mail.AuthenticationFailedException -> {
                     "The email server refused the username or password. For Gmail, use an app password."
-                causes.any { it is java.net.UnknownHostException } ->
+                }
+
+                causes.any { it is java.net.UnknownHostException } -> {
                     "Couldn't find that email server. Check its address."
-                causes.any { it is java.net.ConnectException || it is java.net.SocketTimeoutException } ->
+                }
+
+                causes.any { it is java.net.ConnectException || it is java.net.SocketTimeoutException } -> {
                     "Couldn't reach the email server. Check the address, the port and the security choice."
-                causes.any { it is javax.net.ssl.SSLException } ->
+                }
+
+                causes.any { it is javax.net.ssl.SSLException } -> {
                     "The secure connection failed. Port 587 goes with STARTTLS, port 465 with SSL."
-                e is jakarta.mail.SendFailedException -> "The email server refused that address."
+                }
+
+                e is jakarta.mail.SendFailedException -> {
+                    "The email server refused that address."
+                }
+
                 // The class name is in the log line above, never in the sentence (spec 0115, W3-024).
-                else -> "The email server refused the message. Check the settings and try again."
+                else -> {
+                    "The email server refused the message. Check the settings and try again."
+                }
             }
         }
     }

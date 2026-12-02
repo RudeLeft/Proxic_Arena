@@ -45,17 +45,19 @@ class DeckAuthorizationTest {
             TestPostgres.fresh()
 
         database =
-            Database.connect(
-                ServerConfig(
-                    host = "0.0.0.0",
-                    port = 0,
-                    databaseUrl = container!!.jdbcUrl,
-                    forgeWorkerJar = null,
-                    dataRoot = "build/test-deck-auth",
-                    databasePasswordValue = container!!.password,
-                    databaseUserValue = container!!.username,
-                ),
-            )!!.also { it.migrate() }
+            Database
+                .connect(
+                    ServerConfig(
+                        host = "0.0.0.0",
+                        port = 0,
+                        databaseUrl = container!!.jdbcUrl,
+                        forgeWorkerJar = null,
+                        dataRoot = "build/test-deck-auth",
+                        databasePasswordValue = container!!.password,
+                        databaseUserValue = container!!.username,
+                    ),
+                )!!
+                .also { it.migrate() }
 
         val accounts = Accounts(database.dataSource())
         accounts.createUser("RudeLeft", password, Role.ADMIN)
@@ -86,21 +88,22 @@ class DeckAuthorizationTest {
     ): UUID {
         val deckId = UUID.randomUUID()
         withConnection { connection ->
-            connection.prepareStatement(
-                """
-                INSERT INTO imported_deck
-                    (deck_id, display_name, source_filename, package_sha256, total_cards,
-                     distinct_cards, import_schema_version, owner_user_id)
-                VALUES (?, ?, ?, ?, 65, 11, 1, ?)
-                """.trimIndent(),
-            ).use {
-                it.setObject(1, deckId)
-                it.setString(2, name)
-                it.setString(3, "$name.zip")
-                it.setString(4, "%064x".format(java.math.BigInteger(200, java.util.Random())))
-                it.setObject(5, ownedBy)
-                it.executeUpdate()
-            }
+            connection
+                .prepareStatement(
+                    """
+                    INSERT INTO imported_deck
+                        (deck_id, display_name, source_filename, package_sha256, total_cards,
+                         distinct_cards, import_schema_version, owner_user_id)
+                    VALUES (?, ?, ?, ?, 65, 11, 1, ?)
+                    """.trimIndent(),
+                ).use {
+                    it.setObject(1, deckId)
+                    it.setString(2, name)
+                    it.setString(3, "$name.zip")
+                    it.setString(4, "%064x".format(java.math.BigInteger(200, java.util.Random())))
+                    it.setObject(5, ownedBy)
+                    it.executeUpdate()
+                }
         }
         return deckId
     }
@@ -111,25 +114,27 @@ class DeckAuthorizationTest {
         sha: String,
     ) {
         withConnection { connection ->
-            connection.prepareStatement(
-                "INSERT INTO art_asset (content_sha256, byte_size) " +
-                    "VALUES (?, 1) ON CONFLICT DO NOTHING",
-            ).use {
-                it.setString(1, sha)
-                it.executeUpdate()
-            }
-            connection.prepareStatement(
-                """
-                INSERT INTO deck_entry
-                    (deck_id, line_number, quantity, card_name, source_text,
-                     resolution_status, art_sha256)
-                VALUES (?, 1, 1, 'Mountain', '1 Mountain', 'resolved', ?)
-                """.trimIndent(),
-            ).use {
-                it.setObject(1, deckId)
-                it.setString(2, sha)
-                it.executeUpdate()
-            }
+            connection
+                .prepareStatement(
+                    "INSERT INTO art_asset (content_sha256, byte_size) " +
+                        "VALUES (?, 1) ON CONFLICT DO NOTHING",
+                ).use {
+                    it.setString(1, sha)
+                    it.executeUpdate()
+                }
+            connection
+                .prepareStatement(
+                    """
+                    INSERT INTO deck_entry
+                        (deck_id, line_number, quantity, card_name, source_text,
+                         resolution_status, art_sha256)
+                    VALUES (?, 1, 1, 'Mountain', '1 Mountain', 'resolved', ?)
+                    """.trimIndent(),
+                ).use {
+                    it.setObject(1, deckId)
+                    it.setString(2, sha)
+                    it.executeUpdate()
+                }
         }
     }
 
@@ -139,16 +144,17 @@ class DeckAuthorizationTest {
         by: UUID,
     ) {
         withConnection { connection ->
-            connection.prepareStatement(
-                "INSERT INTO deck_share (share_id, deck_id, shared_with_user_id, created_by_user_id) " +
-                    "VALUES (?, ?, ?, ?)",
-            ).use {
-                it.setObject(1, UUID.randomUUID())
-                it.setObject(2, deckId)
-                it.setObject(3, with)
-                it.setObject(4, by)
-                it.executeUpdate()
-            }
+            connection
+                .prepareStatement(
+                    "INSERT INTO deck_share (share_id, deck_id, shared_with_user_id, created_by_user_id) " +
+                        "VALUES (?, ?, ?, ?)",
+                ).use {
+                    it.setObject(1, UUID.randomUUID())
+                    it.setObject(2, deckId)
+                    it.setObject(3, with)
+                    it.setObject(4, by)
+                    it.executeUpdate()
+                }
         }
     }
 
@@ -157,13 +163,14 @@ class DeckAuthorizationTest {
         from: UUID,
     ) {
         withConnection { connection ->
-            connection.prepareStatement(
-                "DELETE FROM deck_share WHERE deck_id = ? AND shared_with_user_id = ?",
-            ).use {
-                it.setObject(1, deckId)
-                it.setObject(2, from)
-                it.executeUpdate()
-            }
+            connection
+                .prepareStatement(
+                    "DELETE FROM deck_share WHERE deck_id = ? AND shared_with_user_id = ?",
+                ).use {
+                    it.setObject(1, deckId)
+                    it.setObject(2, from)
+                    it.executeUpdate()
+                }
         }
     }
 
@@ -208,7 +215,9 @@ class DeckAuthorizationTest {
         val sharing = DeckSharing(dataSource(), auth)
         val tries = 8
         val start = java.util.concurrent.CountDownLatch(1)
-        val pool = java.util.concurrent.Executors.newFixedThreadPool(tries)
+        val pool =
+            java.util.concurrent.Executors
+                .newFixedThreadPool(tries)
         val results =
             try {
                 (1..tries)
@@ -310,19 +319,21 @@ class DeckAuthorizationTest {
         val mine = deck("With_Crop", owner)
         val crop = "c".repeat(64)
         withConnection { connection ->
-            connection.prepareStatement(
-                "INSERT INTO art_asset (content_sha256, byte_size) VALUES (?, 1) ON CONFLICT DO NOTHING",
-            ).use {
-                it.setString(1, crop)
-                it.executeUpdate()
-            }
-            connection.prepareStatement(
-                "INSERT INTO deck_crop_art (deck_id, face_name, art_sha256) VALUES (?, 'Mountain', ?)",
-            ).use {
-                it.setObject(1, mine)
-                it.setString(2, crop)
-                it.executeUpdate()
-            }
+            connection
+                .prepareStatement(
+                    "INSERT INTO art_asset (content_sha256, byte_size) VALUES (?, 1) ON CONFLICT DO NOTHING",
+                ).use {
+                    it.setString(1, crop)
+                    it.executeUpdate()
+                }
+            connection
+                .prepareStatement(
+                    "INSERT INTO deck_crop_art (deck_id, face_name, art_sha256) VALUES (?, 'Mountain', ?)",
+                ).use {
+                    it.setObject(1, mine)
+                    it.setString(2, crop)
+                    it.executeUpdate()
+                }
         }
         assertTrue(auth.mayViewAsset(owner, mine, crop), "the owner could not see their deck's crop")
         assertFalse(auth.mayViewAsset(stranger, mine, crop), "a stranger saw a private deck's crop")

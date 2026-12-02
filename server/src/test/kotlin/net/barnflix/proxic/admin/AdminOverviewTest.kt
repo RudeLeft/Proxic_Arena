@@ -113,9 +113,11 @@ class AdminOverviewTest {
             val admin = signIn("RudeLeft")
 
             fun cookie(name: String) =
-                admin.headers.getAll(HttpHeaders.SetCookie)!!
+                admin.headers
+                    .getAll(HttpHeaders.SetCookie)!!
                     .first { it.startsWith("$name=") }
-                    .substringAfter("=").substringBefore(";")
+                    .substringAfter("=")
+                    .substringBefore(";")
             val csrf = cookie(CSRF_COOKIE)
             val cookies = "$SESSION_COOKIE=${cookie(SESSION_COOKIE)}; $CSRF_COOKIE=$csrf"
             val hourAgo = Instant.now().minusSeconds(3600)
