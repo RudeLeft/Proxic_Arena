@@ -25,17 +25,14 @@ _MANUAL._   only a human can judge it
 CURRENT PROJECT  (build here)
 C:\Users\Eric\Desktop\Claude Working Folder\Proxic_Arena
 
-OLD REFERENCE PROJECT  (read only)
-C:\Users\Eric\Desktop\Claude Working Folder\Proxic_Arena_OLD
-
 SIBLING PROJECT  (read only, permanently separate)
 C:\Users\Eric\Desktop\Claude Working Folder\Proxic_Deck_Builder
 ```
 
-```text
-READ OLD
-BUILD NEW
-```
+The old implementation (`Proxic_Arena_OLD`) was deleted by the owner on
+2026-12-02 (ISO-001); its lessons live on in `docs/history/` and in the
+rules below. Only its Complete Build Plan was kept, in the owner's
+git-ignored `local/notes/`.
 
 ---
 
@@ -120,7 +117,6 @@ you were asked to do, stop and say so.
 | `docs/architecture/PLAYER_WORDS.md` | How player-facing words are written (specs 0113-0115), with the exceptions; `scripts/check-wording.py` enforces them. |
 | `docs/testing/MECHANICS_LAB_COVERAGE.md` | The card-by-card regression ledger (generated; edit `mechanics-lab-status.json`). |
 | `Test Deck/` | Mechanics Lab corpus. Read-only test input. |
-| `../Proxic_Arena_OLD/` | Reference implementation, bug-history archive, executable evidence. |
 
 ---
 
@@ -196,8 +192,12 @@ you were asked to do, stop and say so.
 
 ## ISO — Isolation boundaries
 
-- **ISO-001 — MUST NOT:** Modify, rename, delete or build inside
-  `Proxic_Arena_OLD`. Read, inspect, compare and copy from it freely.
+- **ISO-001 — RETIRED 2026-12-02 (owner, by prompt):** `Proxic_Arena_OLD`, the
+  previous implementation, was deleted once nothing in it was needed
+  ("if none of the contents benefits us right now don't save an archive
+  just delete it"). Its lessons are in `docs/history/` and in these rules;
+  its Complete Build Plan is kept in the owner's git-ignored
+  `local/notes/`. `scripts/check-integrity.py` no longer checks it.
   _REVIEW._
 - **ISO-002 — MUST NOT:** Write into `Proxic_Deck_Builder`. It is a
   permanently separate project handled in its own session; no merge is
@@ -632,7 +632,6 @@ coupling the browser directly to Forge
 dropping or adding a supported format
 changing the Scryfall / Forge responsibility boundary
 discarding a proven safety mechanism from the old project
-modifying anything in Proxic_Arena_OLD
 changing an approved feature spec, or anything in docs/history/
 abandoning process-per-match isolation without evidence
 locking geometry that has not been observed rendering

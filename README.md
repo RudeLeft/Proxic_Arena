@@ -243,7 +243,7 @@ engines" machines are not yet part of the gate).
 | | |
 | --- | --- |
 | **This repository** | `Proxic_Arena` — the authoritative project |
-| Previous implementation | `../Proxic_Arena_OLD` — **read-only** reference and bug-history archive. Never write to it. |
+| Previous implementation | `Proxic_Arena_OLD`, deleted by the owner 2026-12-02 (AGENTS ISO-001, retired); its lessons are in `docs/history/`. |
 | Deck Builder | `../Proxic_Deck_Builder` — a permanently separate sibling. Read and copy freely; never write. No merge is planned. |
 
 ---

@@ -39,14 +39,10 @@ FMT-005.
 
 This session is scoped to `Proxic_Arena` (this folder) only.
 
-- `../Proxic_Arena_OLD` is the previous implementation: **read-only
-  reference**, bug-history archive and executable evidence. Never write
-  to it. See AGENTS.md ISO-001.
+- The previous implementation, `Proxic_Arena_OLD`, was deleted by the
+  owner on 2026-12-02 (AGENTS.md ISO-001, retired); its lessons are in
+  `docs/history/`.
 - `../Proxic_Deck_Builder` is a permanently separate sibling project
   handled in its own session. No merge is planned or expected. Read and
   copy freely; never write. See AGENTS.md ISO-002.
 
-```text
-READ OLD
-BUILD NEW
-```

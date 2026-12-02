@@ -1,7 +1,7 @@
 """Project integrity, as a run. P6-BM.
 
-PHASE_06 P6-BM: verify Proxic_Arena_OLD unchanged, Proxic_Deck_Builder
-unchanged, the canonical Test Deck TXT and CSV unchanged, and the
+PHASE_06 P6-BM: verify Proxic_Deck_Builder unchanged (Proxic_Arena_OLD
+was deleted by the owner on 2026-12-02 and is no longer checked), the canonical Test Deck TXT and CSV unchanged, and the
 pinned Forge tree free of unapproved Proxic edits. Required evidence:
 an integrity check.
 
@@ -13,7 +13,7 @@ READ-ONLY everywhere (AGENTS ISO-001, ISO-002, VEND-001): every probe is
 written outside docs/testing/evidence/p6-bm-integrity.json, and that
 only with --record.
 
-  siblings     ../Proxic_Arena_OLD and ../Proxic_Deck_Builder: HEAD is
+  siblings     ../Proxic_Deck_Builder: HEAD is
                the recorded one and the working tree is clean
   Test Deck    the canonical TXT and CSV match their committed bytes
                and their recorded SHA-256
@@ -34,8 +34,7 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 BASELINE = ROOT / "docs/testing/evidence/p6-bm-integrity.json"
-SIBLINGS = {"Proxic_Arena_OLD": ROOT.parent / "Proxic_Arena_OLD",
-            "Proxic_Deck_Builder": ROOT.parent / "Proxic_Deck_Builder"}
+SIBLINGS = {"Proxic_Deck_Builder": ROOT.parent / "Proxic_Deck_Builder"}
 CORPUS = ["Test Deck/Testing Deck/Proxic_Arena_Mechanics_Lab_SOURCE.txt",
           "Test Deck/Testing Deck/Proxic_Arena_Mechanics_Lab_Coverage.csv"]
 FORGE = ROOT / "spikes/forge-phase0a/forge-upstream"
