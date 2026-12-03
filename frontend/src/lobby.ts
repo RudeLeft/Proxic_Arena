@@ -257,6 +257,23 @@ export interface Standings {
   belt: string | null;
   /** Spec 0048 — when the holder must finish a game by; null when nobody holds it. */
   beltDefendBy?: string | null;
+  /** Spec 0133 — how many times the holder has defended the Belt (0 with no holder). */
+  beltDefences?: number;
+  /** Spec 0133 — the last finished games, newest first (at most three). */
+  results?: GameResult[];
+}
+
+/**
+ * Spec 0133 — one finished game for "Around the Arena": a win (with the
+ * loser, and whether they conceded) or a draw (the two players). Results are
+ * public; names and faces come from PLAYERS.
+ */
+export interface GameResult {
+  winner: string;
+  loser: string;
+  turn: number | null;
+  draw: boolean;
+  conceded: boolean;
 }
 
 export interface LobbyState {
@@ -596,6 +613,11 @@ export function reduceLobby(state: LobbyState, message: Record<string, unknown>)
           last: asStanding(message["last"]),
           belt: asString(message["belt"]),
           beltDefendBy: asString(message["beltDefendBy"]),
+          beltDefences: typeof message["beltDefences"] === "number" ? message["beltDefences"] : 0,
+          results: (Array.isArray(message["results"]) ? message["results"] : [])
+            .map(asGameResult)
+            .filter((r): r is GameResult => r !== null)
+            .slice(0, 3),
         },
       };
 
@@ -891,6 +913,22 @@ function asStanding(value: unknown): Standing | null {
   const games = row["games"];
   if (!userId || typeof wins !== "number" || typeof games !== "number") return null;
   return { userId, wins, games };
+}
+
+function asGameResult(value: unknown): GameResult | null {
+  if (typeof value !== "object" || value === null) return null;
+  const row = value as Record<string, unknown>;
+  const winner = asString(row["winner"]);
+  const loser = asString(row["loser"]);
+  if (!winner || !loser) return null;
+  const turn = row["turn"];
+  return {
+    winner,
+    loser,
+    turn: typeof turn === "number" ? turn : null,
+    draw: row["draw"] === true,
+    conceded: row["conceded"] === true,
+  };
 }
 
 function asPresenceList(value: unknown): PresenceUser[] {

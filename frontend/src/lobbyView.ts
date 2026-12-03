@@ -10,7 +10,7 @@
 // button say so before anybody presses it.
 
 import { knownAvatar } from "./knownAvatars";
-import type { ChatLine, DirectoryRoom, LobbyState, PresenceUser } from "./lobby";
+import type { ChatLine, DirectoryRoom, GameResult, LobbyState, PresenceUser } from "./lobby";
 import { capital, countWords } from "./words";
 
 /** What the Invite control on one player's row is. */
@@ -21,8 +21,12 @@ export type InviteControl =
   | { kind: "invite"; needsRoom: boolean }
   /** Your one invitation is out to this player. */
   | { kind: "invited" }
-  /** Dim, with the reason for anybody who asks. */
-  | { kind: "blocked"; why: string };
+  /**
+   * Not now, with the reason for anybody who asks. Spec 0133 (review #3): a
+   * player in a room or a game shows that [word] instead of a faded button;
+   * a reason of your own (no free seat...) shows nothing.
+   */
+  | { kind: "blocked"; why: string; word?: "In a room" | "In a game" };
 
 export interface PlayerRow {
   user: PresenceUser;
@@ -70,14 +74,19 @@ export function playerRows(lobby: LobbyState, me: string, now: number = Date.now
     else if (invited) where = `Invited to ${mine?.name ?? "your room"}`;
     else if (declined) where = "Declined your invitation";
     else if (inMyRoom) where = "In your room";
-    else if (seatedIn?.status === "IN_MATCH") where = "In a game";
+    // Spec 0133: "Playing Late game", with the word "In a game" beside it.
+    else if (seatedIn?.status === "IN_MATCH") where = `Playing ${seatedIn.name}`;
     else if (seatedIn) where = `In ${seatedIn.name}`;
     else where = "In the lobby";
     let control: InviteControl;
     if (!isOnline || inMyRoom) control = { kind: "none" };
     else if (invited) control = { kind: "invited" };
     else if (seatedIn)
-      control = { kind: "blocked", why: `${user.displayName} is already in a room` };
+      control = {
+        kind: "blocked",
+        why: `${user.displayName} is already in a room`,
+        word: seatedIn.status === "IN_MATCH" ? "In a game" : "In a room",
+      };
     else if (mine === null) control = { kind: "invite", needsRoom: true };
     else if (!iHost) control = { kind: "blocked", why: "Only the room's host can invite players" };
     else if (!roomOpen || !openSeat)
@@ -265,6 +274,51 @@ export function statusOf(
   if (here) return { kind: "online", label: "Online" };
   const seen = lobby.players.find((p) => p.userId === userId)?.lastSeenAt;
   return { kind: "offline", label: seen ? `Offline · last seen ${agoText(seen, now)}` : "Offline" };
+}
+
+/**
+ * Spec 0133 — an offline player's line in the Players list: "Last here
+ * yesterday", from the `lastSeenAt` PLAYERS already carries; "Offline" when
+ * no session of theirs remains to say.
+ */
+export function lastHere(lobby: LobbyState, userId: string, now: number): string {
+  const seen = lobby.players.find((p) => p.userId === userId)?.lastSeenAt;
+  return seen ? `Last here ${agoText(seen, now)}` : "Offline";
+}
+
+/**
+ * Spec 0133 — the Lobby's title line: "Five players online · two rooms open
+ * · one game being played", from what the lobby already has.
+ */
+export function lobbyCounts(lobby: LobbyState): string {
+  const games = lobby.rooms.filter((room) => room.status === "IN_MATCH").length;
+  const rooms = lobby.rooms.length - games;
+  const online = lobby.presence.length;
+  return [
+    `${capital(countWords(online, "player"))} online`,
+    `${countWords(rooms, "room")} open`,
+    `${countWords(games, "game")} being played`,
+  ].join(" · ");
+}
+
+/**
+ * Spec 0133 — one finished game in words, for "Around the Arena": the
+ * winner (in bold on the page) and the rest of the line. "Pat" + "beat
+ * RudeLeft on turn 12"; "Dana" + "and Bree drew on turn 15". Names are the
+ * PLAYERS list's; a player no longer on it is "a former player".
+ */
+export function resultWords(
+  result: GameResult,
+  nameOf: (userId: string) => string | null,
+): { first: string; rest: string } {
+  const name = (userId: string) => nameOf(userId) ?? "a former player";
+  const turn = result.turn !== null ? ` on turn ${result.turn}` : "";
+  const first = capital(name(result.winner));
+  if (result.draw) return { first, rest: `and ${name(result.loser)} drew${turn}` };
+  return {
+    first,
+    rest: `beat ${name(result.loser)}${turn}${result.conceded ? ` · ${name(result.loser)} conceded` : ""}`,
+  };
 }
 
 /** The badge an avatar wears, and its words for a screen reader: "Dana, away for seven minutes". */

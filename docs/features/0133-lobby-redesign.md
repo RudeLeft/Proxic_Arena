@@ -91,3 +91,87 @@ hidden information (STANDINGS carries only finished results, which everyone may 
 ## Amendments
 
 None.
+
+## As built (2026-12-03, branch p0133)
+
+Built on branch `p0133` from `beeb3272` (0132's shared style). "RUN" = run here on this tree; "SOURCE" =
+read from the code; "INFERENCE" = not proven (EVID-001). Evidence pictures and numbers are in the owner's
+git-ignored `local/notes/p0133/`.
+
+### What changed, by scope item
+
+| Item | Where |
+|---|---|
+| 1 Title row | `LobbyPage.tsx` `LobbyPage`: `.pa-page-head` with "Lobby" (`.pa-page-title`, now visible), the count line from `lobbyView.ts` `lobbyCounts` ("Four players online · one room open · one game being played", number words per PLAYER_WORDS), and the room-name box with **Open a room** in `.pa-page-actions` while you are in no room. The "Play a game" panel is gone. The page stops at 1,800 px (`.pa-lobby-page`). |
+| 2 Players | `PlayersPanel`: "Players" panel title, "N in this Arena", two `.pa-group` headings **Online N** / **Offline N**, always open (the fold button and its state are gone). You are in the Online list by name, marked "(you)" (`.pa-player-row-you`). Offline rows: faces greyed, "Last here yesterday" from PLAYERS' `lastSeenAt` (`lobbyView.ts` `lastHere`; "Offline" when no session remains, so no "Never signed in"). A player in a room or a game shows the word "In a room" / "In a game" (`InviteControl` `blocked.word`, `.pa-player-word`); a reason of your own (no free seat, not the host, one invitation at a time) shows nothing, its reason in the row's tooltip. A player in a game reads "Playing <room>" under the name. |
+| 3 Open rooms | `RoomCard`: a grid card, the room's name in the card-title face (`.pa-name-lg`), its state line, seats as two boxes ("Host · choosing a deck", "Held for you", "+ Open seat"). The invitation for you is first (as `sortRooms` already did) with the gold edge, a gold "Invitation for you" tag, "RudeLeft invited you · your seat is held for you · closes in 31 minutes" and Decline / Accept (`InvitationTop`). UI-004: if the invitation's room is not on the list yet, `InvitationCard` draws the gold card from the invitation alone. `PageNotices.tsx` skips the invitation pop-up while the page is `/play` (`notices.ts` `invitationPopUpOn`); everywhere else it shows as before, its Accept still seats you and goes to the Lobby. The chime and the tab count are unchanged. |
+| 4 Games being played | Its own panel; `GameRow` (exported): two faces, the room's name, "Cole vs Dana", the Live state (`.pa-live`, now a dot and a word, the dot still pulsing) and Spectate, or the greyed "Starting…" (spec 0067). Running games are no longer under Open rooms. |
+| 5 Around the Arena | `AroundTheArena`: the holder's face (the same picture the Players list draws), name with the Belt mark, "Defended twice · defend by Wed, Dec 9" (`timesWord`; "Not defended yet"), the last three results ("Pat beat RudeLeft on turn 12", "· RudeLeft conceded", "Dana and Bree drew on turn 15"; `lobbyView.ts` `resultWords`, names from PLAYERS, "a former player" for one no longer listed) and a quiet "Open the Hall →" link. No belt picture (it would be a new request). |
+| 6 Your room | `YourRoom` unchanged in behaviour; its top is a panel head with a gold "Your room" tag, the name as the panel title and the state as a status word; the gold hero look (`.pa-room-mine`). |
+| 7 Chat | `LobbyChat.tsx` `ChatPanel`: on a page (`look="page"`) the title is `.pa-panel-title`, the note "everyone in the lobby" when nothing is unread, and an empty chat says "No messages yet. Say hello."; the game's chat (`look="game"`) is unchanged. |
+
+**Server (STANDINGS).** `lobby/Standings.kt`: `Standings` gains `beltDefences` and `results`
+(`GameResult` {winner, loser, turn, draw, conceded}, newest first, at most three), built in
+`StandingsSource.standings()` inside the kept answer (one build per Hall generation, P11-E10; `builds`
+counts them). `hall/Hall.kt` `games` is now readable (read for the latest three; no new pass per player).
+`standingsMessage` adds `beltDefences` (only with a holder) and `results`. `frontend/src/lobby.ts` reads
+both (`GameResult`, `asGameResult`); an older message reads as none. `docs/architecture/LOBBY_PROTOCOL.md`
+says so. The Lobby makes no `/api/hall` read.
+
+**Departures from canvas 1.** The players column is 19vw (365 px at 1920, up to 380), not 340: at 340 the
+spec 0060 check (a 12-letter name with the Belt mark, and "Away 59 min · in the lobby", beside Invite)
+failed (RUN), so the owner's earlier rule wins. The chat is 21vw (403 px at 1920). The canvas's "your seat
+is held for 31 minutes" is the room's own closing time when it is near ("closes in 31 minutes"): the lobby
+is not told how long an invitation holds. The canvas's 24 px faces in Games being played are the lobby's
+40 px faces (F-0020-A allows only 40 and 56).
+
+### Acceptance tests (RUN, this tree, stack B)
+
+- **F-0133-A**: `lobby0133.test.tsx` (groups always open, no `aria-expanded` in Players, "Last here
+  yesterday", greyed offline faces, the words, no disabled button, "(you)" in name order); browser:
+  `01-lobby-players-game-around-*.png`, `playersText` in `facts-*.json`.
+- **F-0133-B**: unit (the gold card first, Accept / Decline send `INVITE_ACCEPT` / `INVITE_DECLINE`, one
+  Accept on the page; the unlisted-room card); browser, two players: `lobby.spec.ts` "a host invites
+  somebody…" (gold card, 0 pop-ups, Accept seats the guest), "declined", "withdraws"; screenshots
+  `04-invitation-on-lobby-*.png` (`popUpsOnLobby: 0`). Every `match-*` spec now accepts through the gold
+  card (`match-helpers.ts` `inviteIn`), so `match-report` (a real game) did it too (TEST-012).
+- **F-0133-C**: unit (`PageNoticesProvider` leaves the pop-up off on `/play`, shows it on `/hall`;
+  `invitationPopUpOn` for every page); browser: `lobby.spec.ts` "an invitation reaches you on another page
+  as the pop-up…" (the Hall; Accept → `/play`, seated); `05-invitation-on-hall-*.png`, then
+  `06-own-room-hero-guest-*.png`.
+- **F-0133-D**: unit and browser (`01-…png`: Cole vs Dana under Games being played, Live, Spectate;
+  `openRoomsHasGame: 0`); `match-watching` / `match-pause` find Spectate in `article.pa-game-row`.
+- **F-0133-E**: unit (holder, "Defended twice · defend by …", three result lines; no `/api/hall` fetch);
+  browser: `02-around-*.png`, `hallReadsOnLobby: 0` over a whole lobby load.
+- **F-0133-F**: `StandingsAroundTest` (server): six asks, one build, one read of the games; an
+  invalidation, one more build; the defences (2) and the three results newest first, a draw and a
+  concession among them, a game after "now" left out; the message's fields.
+- **F-0133-G**: see "Loading" below.
+- **F-0133-H**: `local/notes/p0133/*-1920x1080.png` and `*-2560x1440.png` (owner).
+- **Bites (TEST-004), RUN**: the kept answer not kept → the F-0133-F test fails; the pop-up shown on the
+  Lobby → 2 tests fail; no fallback card → the UI-004 test fails; games left in Open rooms → F-0133-D
+  fails; no word → F-0133-A fails; results not read → 2 tests fail.
+- **Browser specs on stack B** (Edge, no retries): `lobby`, `notices`, `sharing`, `kept-data`,
+  `match-report`, `match-watching`, `match-pause`, `foundation`, `auth`: 50 passed, 2 skipped (their own
+  conditions). The spec 0060 column test's widths were moved to the new column (365 / 380).
+
+### Loading (F-0133-G; `ci/measure.mjs loading`, 3 runs, Chromium, local and slow 4G, stack B, compared with the same session's "after 0132", `local/notes/p0133/loading-run/summary.md`)
+
+- **Lobby usable inside ±10% everywhere**: local cold 400 ms (386), reload 336 (341), in-app first 46 (44),
+  in-app again 44 (54); slow 4G cold 2,276 (2,261), reload 687 (691), in-app first 46 (42).
+- **Bytes**: lobby cold +43.6 KB local, +2 requests: the card-title font (35.7 KB, allowed by 0132, now
+  used on the Lobby for the first time) and **one avatar**; STANDINGS +0.5 KB of socket. Slow 4G cold
+  +73.7 KB, of which +31.8 KB of script with the same 23 chunks (INFERENCE: the measure's window now ends
+  later, at the avatar, so more of the pages fetched ahead after usable is counted; not proven).
+- **Not met: "no new avatar requests on the Lobby".** The measure's player sees 1 avatar fetch (0 before)
+  and 2 faces drawn (0 before): Pat, offline, in the Offline group that is now always open (owner
+  decision 2), and the same picture in Around the Arena. On slow 4G it comes 498 ms after usable; 0 swaps.
+  Always-open Offline and P11-E2 ("no page draws more faces than today") cannot both hold for an offline
+  player with a picture: an owner call.
+- FCP local cold 376 ms median (60): bimodal (380 / 376 / 44); the "after 0132" run had the same 376
+  in one of its three, so it is noise of the measure, not this change (INFERENCE).
+
+### Not done, or open
+
+- The avatar limit above (owner call).
+- WebKit and Firefox were not measured (as the baseline).

@@ -1,0 +1,392 @@
+// @vitest-environment jsdom
+
+// Spec 0133 -- the Lobby redesign, drawn from a lobby state: the title row
+// and its count, Players in two groups that never fold (with "(you)", "Last
+// here ..." and a word instead of a faded Invite), the invitation as the gold
+// card at the top of Open rooms (and nowhere else on the Lobby), Games being
+// played apart from Open rooms, Around the Arena from STANDINGS alone, and the
+// chat's empty line. The browser specs drive the same things between two real
+// players (e2e/lobby.spec.ts).
+
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import { MemoryRouter, Route, Routes } from "react-router";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { AuthState } from "./auth";
+import { EMPTY_LOBBY, reduceLobby, type DirectoryRoom, type LobbyState } from "./lobby";
+import { forgetKept } from "./kept";
+import { invitationPopUpOn } from "./notices";
+
+interface Held {
+  auth: AuthState;
+  lobby: LobbyState;
+  sent: unknown[];
+}
+
+const held: Held = vi.hoisted(() => ({
+  auth: { status: "loading" },
+  lobby: {} as LobbyState,
+  sent: [],
+}));
+
+const send = (message: unknown) => held.sent.push(message);
+const setLobby = () => {};
+
+vi.mock("./AuthContext", () => ({
+  useAuth: () => ({
+    state: held.auth,
+    signIn: () => Promise.resolve(null),
+    signOut: () => Promise.resolve(),
+    signOutEverywhere: () => Promise.resolve(1),
+    sessionExpired: () => {},
+    setUser: () => {},
+  }),
+  RequireAuth: ({ children }: { children: unknown }) => children,
+}));
+vi.mock("./shell/LobbyConnection", () => ({
+  useLobbyConnection: () => ({ lobby: held.lobby, setLobby, send }),
+}));
+
+import LobbyPage from "./LobbyPage";
+import { PageNoticesProvider, usePageNotices } from "./shell/PageNotices";
+
+const NOW = Date.now();
+const me = { userId: "u-pat", username: "pat", displayName: "Pat", role: "PLAYER" };
+const rude = { userId: "u-rude", username: "rudeleft", displayName: "RudeLeft" };
+const ash = { userId: "u-ash", username: "ash", displayName: "Ash" };
+const cole = { userId: "u-cole", username: "cole", displayName: "Cole" };
+const dana = { userId: "u-dana", username: "dana", displayName: "Dana" };
+const bree = {
+  userId: "u-bree",
+  username: "bree",
+  displayName: "Bree",
+  lastSeenAt: new Date(NOW - 26 * 3_600_000).toISOString(),
+};
+const eli = { userId: "u-eli", username: "eli", displayName: "Eli" };
+
+const room = (over: Partial<DirectoryRoom>): DirectoryRoom => ({
+  roomId: "r",
+  name: "Room",
+  hostUserId: "u",
+  status: "OPEN",
+  desiredPlayerCount: 2,
+  seats: [],
+  clearsAt: null,
+  held: null,
+  ...over,
+});
+
+const friday = room({
+  roomId: "r-friday",
+  name: "Friday night",
+  hostUserId: rude.userId,
+  seats: [
+    { seatNumber: 1, userId: rude.userId, displayName: "RudeLeft", ready: false, isHost: true },
+  ],
+  held: { userId: me.userId, displayName: "Pat", asked: false },
+});
+const ashRoom = room({
+  roomId: "r-ash",
+  name: "Ash's room",
+  hostUserId: ash.userId,
+  seats: [{ seatNumber: 1, userId: ash.userId, displayName: "Ash", ready: true, isHost: true }],
+});
+const lateGame = room({
+  roomId: "r-late",
+  name: "Late game",
+  hostUserId: cole.userId,
+  status: "IN_MATCH",
+  spectatable: true,
+  seats: [
+    { seatNumber: 1, userId: cole.userId, displayName: "Cole", ready: true, isHost: true },
+    { seatNumber: 2, userId: dana.userId, displayName: "Dana", ready: true, isHost: false },
+  ],
+});
+
+/** Pat's lobby just after RudeLeft invites him, as on canvas 1. */
+function patsLobby(over: Partial<LobbyState> = {}): LobbyState {
+  const withStandings = reduceLobby(
+    { ...EMPTY_LOBBY, players: [me, rude, ash, cole, dana, bree, eli] },
+    {
+      type: "STANDINGS",
+      podium: [],
+      belt: me.userId,
+      beltDefendBy: "2026-12-09T20:00:00Z",
+      beltDefences: 2,
+      results: [
+        { winner: me.userId, loser: rude.userId, turn: 12, draw: false, conceded: false },
+        { winner: ash.userId, loser: cole.userId, turn: 9, draw: false, conceded: true },
+        { winner: dana.userId, loser: bree.userId, turn: 15, draw: true, conceded: false },
+      ],
+    },
+  );
+  return {
+    ...withStandings,
+    connection: "open",
+    presence: [me, rude, ash, cole, dana],
+    rooms: [ashRoom, friday, lateGame],
+    invitation: { roomId: friday.roomId, roomName: friday.name, from: rude },
+    ...over,
+  };
+}
+
+const serve = () =>
+  vi.stubGlobal(
+    "fetch",
+    vi.fn((url: string) =>
+      Promise.resolve(
+        new Response(
+          JSON.stringify(url === "/api/decks" ? { mine: [], sharedWithMe: [] } : { room: null }),
+          { status: url === "/api/decks" || url.startsWith("/api/rooms") ? 200 : 404 },
+        ),
+      ),
+    ),
+  );
+
+const settle = () =>
+  act(async () => {
+    for (let i = 0; i < 6; i++) await Promise.resolve();
+  });
+
+const lobbyPage = async () => {
+  serve();
+  const view = render(
+    <MemoryRouter initialEntries={["/play"]}>
+      <LobbyPage />
+    </MemoryRouter>,
+  );
+  await settle();
+  return view;
+};
+
+beforeEach(() => {
+  forgetKept();
+  held.auth = { status: "authenticated", user: me };
+  held.lobby = patsLobby();
+  held.sent = [];
+});
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+  document.body.innerHTML = "";
+});
+
+describe("STANDINGS for Around the Arena (spec 0133)", () => {
+  it("reads the defences and the results, newest first, and drops a malformed one", () => {
+    const state = reduceLobby(EMPTY_LOBBY, {
+      type: "STANDINGS",
+      podium: [],
+      belt: "u-pat",
+      beltDefences: 2,
+      results: [
+        { winner: "u-pat", loser: "u-rude", turn: 12, draw: false, conceded: true },
+        { winner: "u-ash" },
+        { winner: "u-dana", loser: "u-bree", draw: true },
+      ],
+    });
+    expect(state.standings?.beltDefences).toBe(2);
+    expect(state.standings?.results).toEqual([
+      { winner: "u-pat", loser: "u-rude", turn: 12, draw: false, conceded: true },
+      { winner: "u-dana", loser: "u-bree", turn: null, draw: true, conceded: false },
+    ]);
+  });
+
+  it("an older server's STANDINGS (no new fields) reads as none", () => {
+    const state = reduceLobby(EMPTY_LOBBY, { type: "STANDINGS", podium: [] });
+    expect(state.standings?.beltDefences).toBe(0);
+    expect(state.standings?.results).toEqual([]);
+  });
+});
+
+describe("the Lobby page (spec 0133)", () => {
+  it("1: one title row with a live count and Open a room; no 'Play a game' panel", async () => {
+    held.lobby = patsLobby({ invitation: null });
+    await lobbyPage();
+    expect(screen.getByRole("heading", { level: 1, name: "Lobby" })).toBeTruthy();
+    expect(
+      screen.getByText("Five players online · two rooms open · one game being played"),
+    ).toBeTruthy();
+    const head = document.querySelector(".pa-page-head")!;
+    expect(within(head as HTMLElement).getByRole("button", { name: "Open a room" })).toBeTruthy();
+    expect(screen.queryByText("Play a game")).toBeNull();
+  });
+
+  it("F-0133-A: Online and Offline always open, last seen, words not faded buttons, (you)", async () => {
+    await lobbyPage();
+    const players = screen.getByRole("region", { name: "Players" });
+    const online = within(players).getByRole("list", { name: /^Online/ });
+    const offline = within(players).getByRole("list", { name: /^Offline/ });
+    expect(within(players).getByRole("heading", { name: "Online 5" })).toBeTruthy();
+    expect(within(players).getByRole("heading", { name: "Offline 2" })).toBeTruthy();
+    // Nothing to fold.
+    expect(within(players).queryByRole("button", { name: /Offline/ })).toBeNull();
+    expect(players.querySelector("[aria-expanded]")).toBeNull();
+    // Offline: greyed, with the last-seen line from PLAYERS.
+    expect(within(offline).getByText("Last here yesterday")).toBeTruthy();
+    expect(within(offline).getByText("Offline")).toBeTruthy();
+    expect(offline.querySelectorAll(".pa-player-face-off").length).toBe(2);
+    // A word, not a faded button.
+    const row = (name: string) => within(online).getByText(name).closest("li")!;
+    expect(within(row("RudeLeft")).getByText("In a room")).toBeTruthy();
+    expect(within(row("Cole")).getByText("In a game")).toBeTruthy();
+    expect(within(row("Cole")).queryByRole("button")).toBeNull();
+    expect(players.querySelector("button[disabled]")).toBeNull();
+    // You, in your place (by name: after Dana), marked.
+    expect(within(row("Pat")).getByText("(you)")).toBeTruthy();
+    const names = [...online.querySelectorAll(".pa-player-name")].map(
+      (n) => n.firstChild?.textContent,
+    );
+    expect(names).toEqual(["Ash", "Cole", "Dana", "Pat", "RudeLeft"]);
+  });
+
+  it("F-0133-B: the invitation is the gold card at the top of Open rooms, and Accept and Decline send", async () => {
+    await lobbyPage();
+    const rooms = screen.getByRole("region", { name: "Open rooms" });
+    const cards = within(rooms).getAllByRole("article");
+    expect(cards[0]!.getAttribute("aria-labelledby")).toBeTruthy();
+    expect(within(cards[0]!).getByRole("heading", { name: "Friday night" })).toBeTruthy();
+    expect(cards[0]!.className).toContain("pa-room-invited");
+    expect(within(cards[0]!).getByText("Invitation for you")).toBeTruthy();
+    expect(within(cards[0]!).getByText(/^RudeLeft invited you · your seat is held/)).toBeTruthy();
+    expect(within(cards[0]!).getByText("Held for you")).toBeTruthy();
+    fireEvent.click(within(cards[0]!).getByRole("button", { name: "Accept" }));
+    fireEvent.click(within(cards[0]!).getByRole("button", { name: "Decline" }));
+    expect(held.sent).toEqual([
+      { type: "INVITE_ACCEPT", roomId: "r-friday" },
+      { type: "INVITE_DECLINE" },
+    ]);
+    // Only one Accept on the page: the card's.
+    expect(screen.getAllByRole("button", { name: "Accept" })).toHaveLength(1);
+  });
+
+  it("UI-004: an invitation whose room the list has not brought yet is still a gold card", async () => {
+    held.lobby = patsLobby({ rooms: [ashRoom] });
+    await lobbyPage();
+    const rooms = screen.getByRole("region", { name: "Open rooms" });
+    const first = within(rooms).getAllByRole("article")[0]!;
+    expect(within(first).getByText("Invitation for you")).toBeTruthy();
+    fireEvent.click(within(first).getByRole("button", { name: "Accept" }));
+    expect(held.sent).toEqual([{ type: "INVITE_ACCEPT", roomId: "r-friday" }]);
+  });
+
+  it("F-0133-D: a running game is under Games being played, not Open rooms", async () => {
+    await lobbyPage();
+    const rooms = screen.getByRole("region", { name: "Open rooms" });
+    const games = screen.getByRole("region", { name: "Games being played" });
+    expect(within(rooms).queryByText("Late game")).toBeNull();
+    const game = within(games).getByRole("article", { name: "Late game" });
+    expect(game.textContent).toContain("Cole vs Dana");
+    expect(within(game).getByText("Live")).toBeTruthy();
+    expect(
+      within(game)
+        .getByRole("link", { name: /Spectate/ })
+        .getAttribute("href"),
+    ).toBe("/watch/r-late");
+  });
+
+  it("F-0133-E: Around the Arena shows the holder, defences, defend-by and the last three results", async () => {
+    await lobbyPage();
+    const around = screen.getByRole("region", { name: "Around the Arena" });
+    expect(around.querySelector(".pa-around-holder")!.textContent).toContain("Pat");
+    expect(within(around).getByText(/^Defended twice · defend by /)).toBeTruthy();
+    const lines = [...around.querySelectorAll(".pa-around-result")].map((li) => li.textContent);
+    expect(lines).toEqual([
+      "WPat beat RudeLeft on turn 12",
+      "WAsh beat Cole on turn 9 · Cole conceded",
+      "DDana and Bree drew on turn 15",
+    ]);
+    expect(within(around).getByRole("link", { name: "Open the Hall →" }).getAttribute("href")).toBe(
+      "/hall",
+    );
+  });
+
+  it("F-0133-E: Around the Arena reads nothing of its own (no /api/hall)", async () => {
+    await lobbyPage();
+    const asked = (globalThis.fetch as unknown as { mock: { calls: [string][] } }).mock.calls.map(
+      (call) => call[0],
+    );
+    expect(asked.filter((url) => url.startsWith("/api/hall"))).toEqual([]);
+  });
+
+  it("7: the chat's title is a panel title, and an empty chat says so", async () => {
+    await lobbyPage();
+    const chat = screen.getByRole("region", { name: "Chat" });
+    expect(chat.querySelector("h2")!.className).toContain("pa-panel-title");
+    expect(within(chat).getByText("No messages yet. Say hello.")).toBeTruthy();
+  });
+
+  it("6: your own room is the hero at the top of the middle column, and Open a room goes", async () => {
+    held.lobby = patsLobby({
+      invitation: null,
+      room: {
+        roomId: "r-mine",
+        name: "Pat's room",
+        hostUserId: me.userId,
+        presetId: "open-format",
+        desiredPlayerCount: 2,
+        status: "OPEN",
+        revision: 1,
+        everyoneReady: false,
+        members: [
+          {
+            ...me,
+            seatNumber: 1,
+            ready: false,
+            isHost: true,
+            deckSelected: false,
+            selectedDeckId: null,
+            selectedDeckName: null,
+          },
+        ],
+      },
+    });
+    await lobbyPage();
+    const main = document.querySelector(".pa-lobby-main")!;
+    const hero = main.firstElementChild!;
+    expect(hero.className).toContain("pa-room-mine");
+    expect(within(hero as HTMLElement).getByText("Your room")).toBeTruthy();
+    expect(within(hero as HTMLElement).getByRole("heading", { name: "Pat's room" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Open a room" })).toBeNull();
+    expect(screen.getByRole("list", { name: "Getting the game going" })).toBeTruthy();
+  });
+});
+
+describe("the invitation's pop-up (spec 0133, question A; UI-004)", () => {
+  it("is not shown on the Lobby, and is on every other page", () => {
+    expect(invitationPopUpOn("/play")).toBe(false);
+    for (const path of ["/hall", "/decks", "/account", "/admin", "/game", "/watch/r"]) {
+      expect(invitationPopUpOn(path), path).toBe(true);
+    }
+  });
+
+  function Titles() {
+    return (
+      <ul>
+        {usePageNotices().map((n) => (
+          <li key={n.key}>{n.title}</li>
+        ))}
+      </ul>
+    );
+  }
+  const noticesOn = (path: string) => {
+    serve();
+    render(
+      <MemoryRouter initialEntries={[path]}>
+        <PageNoticesProvider>
+          <Routes>
+            <Route path="*" element={<Titles />} />
+          </Routes>
+        </PageNoticesProvider>
+      </MemoryRouter>,
+    );
+  };
+
+  it("the provider leaves it off while the Lobby is the page shown", () => {
+    noticesOn("/play");
+    expect(screen.queryByText("RudeLeft invited you to Friday night")).toBeNull();
+  });
+
+  it("the provider shows it on the Hall", () => {
+    noticesOn("/hall");
+    expect(screen.getByText("RudeLeft invited you to Friday night")).toBeTruthy();
+  });
+});

@@ -289,8 +289,12 @@ describe("the lobby (W2-033..W2-040)", () => {
     const taken = document.querySelector(".pa-room-taken")!;
     expect(taken.textContent).toBe("One of two seats taken");
     expect(taken.getAttribute("data-taken")).toBe("1/2");
-    expect(screen.getByText("One online")).toBeTruthy();
-    expect(screen.getByRole("button", { name: /^Offline \(one player\)/ })).toBeTruthy();
+    // Spec 0133 (2): titled groups, always open, nothing to fold.
+    expect(screen.getByText("Three in this Arena")).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Online 2" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Offline 1" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: /^Offline/ })).toBeNull();
+    expect(screen.getByText("Last here two hours ago")).toBeTruthy();
   });
 
   it("W2-038: nobody else online", async () => {
@@ -298,7 +302,9 @@ describe("the lobby (W2-033..W2-040)", () => {
     serve({ "/api/decks": () => json(library()) });
     page(<LobbyPage />);
     await settle();
-    expect(screen.getByText("Nobody else online")).toBeTruthy();
+    // Spec 0133 (2): you are in the Online group, so it is never empty.
+    expect(screen.getByText("Nobody else is online right now.")).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Online 1" })).toBeTruthy();
   });
 
   it("W2-035: a deck in the room's list", async () => {

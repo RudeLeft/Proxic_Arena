@@ -17,7 +17,7 @@
 
 import { test, expect, type Page, type WebSocket } from "@playwright/test";
 import { noticeCard, secondPassword, secondUser, signIn, signInAs, testUser } from "./helpers";
-import { chooseDeck, inviteIn, openRoom, seatOf, yourRoom } from "./match-helpers";
+import { chooseDeck, invitationCard, inviteIn, openRoom, seatOf, yourRoom } from "./match-helpers";
 
 /**
  * Leave or close whatever room this user is in.
@@ -101,18 +101,18 @@ test("a host invites somebody who is online, and they take the empty seat", asyn
       .click();
     await expect(playerRow(host, secondUser)).toContainText("Invited to Kitchen Table");
 
-    // The guest is asked on a card (spec 0050), and may put it aside
-    // with ×: the invitation then waits on the room's row.
-    const card = noticeCard(guest, `${testUser} invited you to Kitchen Table`);
-    await expect(card).toContainText("One seat is held for you.");
-    await guest.waitForTimeout(400); // past the slide-in
-    await guest.screenshot({ path: "test-results/seen/lobby-invitation.png" });
-    await card.getByRole("button", { name: /^Close:/ }).click();
-    await expect(card).toHaveCount(0);
+    // Spec 0133 (F-0133-B) — on the Lobby the invitation is only the gold
+    // card at the top of Open rooms, with Accept and Decline: no pop-up.
     const kitchen = guest.getByRole("article", { name: "Kitchen Table" });
-    // Spec 0016 (14) — said in full on the card, with Accept and Decline.
-    await expect(kitchen).toContainText(`${testUser} has invited you to join Kitchen Table`);
+    await expect(kitchen).toHaveClass(/pa-room-invited/);
+    await expect(kitchen).toContainText("Invitation for you");
+    await expect(kitchen).toContainText(`${testUser} invited you`);
+    await expect(
+      guest.getByRole("region", { name: "Open rooms" }).locator("article").first(),
+    ).toContainText("Kitchen Table");
     await expect(kitchen.getByRole("button", { name: "Decline" })).toBeVisible();
+    await expect(noticeCard(guest, "invited you to")).toHaveCount(0);
+    await guest.screenshot({ path: "test-results/seen/lobby-invitation.png" });
     await kitchen.getByRole("button", { name: "Accept" }).click();
 
     // BOTH sides learn, from one message with one source of truth.
@@ -311,7 +311,7 @@ test("an invitation can be declined; the host is told and the seat stays open", 
       .getByRole("button", { name: new RegExp(`^Invite ${secondUser}$`, "i") })
       .click();
 
-    const card = noticeCard(guest, "invited you to");
+    const card = invitationCard(guest);
     await expect(card).toBeVisible();
     await card.getByRole("button", { name: "Decline" }).click();
 
@@ -365,14 +365,15 @@ test("Ask to join: the host declines, then accepts, and everybody sees the held 
   });
 });
 
-test("an invitation reaches you on another page as the same card, and Accept works from there", async ({
+test("an invitation reaches you on another page as the pop-up, and Accept seats you in the Lobby", async ({
   browser,
 }) => {
-  // Spec 0050 (F-0050-A) — the same card as in the Lobby; Accept seats
-  // you and takes you to the Lobby.
+  // Spec 0050 (F-0050-A), spec 0133 (F-0133-C) — off the Lobby the
+  // invitation is the pop-up (UI-004: your way in from any page); Accept
+  // seats you and takes you to the Lobby.
   await twoPlayers(browser, async (host, guest) => {
-    await guest.getByRole("link", { name: "Deck Depot" }).click();
-    await expect(guest).toHaveURL(/\/decks$/);
+    await guest.getByRole("link", { name: "Hall of Champions" }).click();
+    await expect(guest).toHaveURL(/\/hall$/);
     await openRoom(host, "Top Bar Table");
     await players(host)
       .getByRole("button", { name: new RegExp(`^Invite ${secondUser}$`, "i") })
@@ -381,7 +382,7 @@ test("an invitation reaches you on another page as the same card, and Accept wor
     const notice = noticeCard(guest, `${testUser} invited you to Top Bar Table`);
     await expect(notice).toBeVisible();
     await guest.waitForTimeout(400); // past the slide-in
-    await guest.screenshot({ path: "test-results/seen/depot-invitation.png" });
+    await guest.screenshot({ path: "test-results/seen/hall-invitation.png" });
     await notice.getByRole("button", { name: "Accept" }).click();
     await expect(guest).toHaveURL(/\/play$/);
     await expect(yourRoom(guest)).toBeVisible();
@@ -396,7 +397,7 @@ test("a host withdraws an invitation, and the player is told", async ({ browser 
       name: new RegExp(`^Invite ${secondUser}$`, "i"),
     });
     await invite.click();
-    const card = noticeCard(guest, "invited you to");
+    const card = invitationCard(guest);
     await expect(card).toBeVisible();
 
     // Straight after Invite the button is a statement, not an undo;
@@ -624,16 +625,12 @@ test("the Hall of Champions has its own page, fits one screen, and the season le
     await expect(chat.getByRole("img", { name: "Reigning Proxic Champion" }).first()).toBeVisible();
     return;
   }
-  // Keep looking: a leader who signed out a moment ago (another test's
-  // player) moves into the folded Offline list after the first look.
+  // Spec 0133: the Offline group is always open, so a leader who signed out
+  // a moment ago (another test's player) is still in the list.
   const players = page.getByRole("region", { name: "Players" });
-  const folded = players.locator('button.pa-offline-toggle[aria-expanded="false"]');
-  await expect(async () => {
-    if (await folded.isVisible()) await folded.click();
-    await expect(players.getByRole("img", { name: "Reigning Proxic Champion" })).toBeVisible({
-      timeout: 1_000,
-    });
-  }).toPass({ timeout: 20_000 });
+  await expect(players.getByRole("img", { name: "Reigning Proxic Champion" }).first()).toBeVisible({
+    timeout: 20_000,
+  });
 });
 
 test("the Hall's leaderboard spreads out, every badge shows and the trophies fill their boxes", async ({
@@ -760,10 +757,12 @@ test("spec 0060: a 12-letter name and its away line fit the players column, whic
       const row = playerRow(host, longName);
       await expect(row).toBeVisible();
       const seen: Record<string, number> = {};
+      // Spec 0133: the players column is 19vw now (300 to 380 px), beside a
+      // wider chat; it still grows with the screen.
       for (const [width, height, column] of [
-        [1920, 1080, 384],
-        [1920, 947, 384],
-        [2560, 1440, 400],
+        [1920, 1080, 365],
+        [1920, 947, 365],
+        [2560, 1440, 380],
       ] as const) {
         await host.setViewportSize({ width, height });
         const at = `${width}x${height}`;

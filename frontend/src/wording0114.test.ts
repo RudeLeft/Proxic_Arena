@@ -189,7 +189,10 @@ describe("W2-019..W2-029: the lobby's lists", () => {
       status: "IN_MATCH",
       seats: [{ seatNumber: 1, userId: pat.userId, displayName: "Pat", ready: true, isHost: true }],
     });
-    expect(row({ ...base, rooms: [playing] }, pat.userId).where).toBe("In a game");
+    // Spec 0133: "Playing <room>" under the name, the word "In a game" beside it.
+    const inGame = row({ ...base, rooms: [playing] }, pat.userId);
+    expect(inGame.where).toBe(`Playing ${playing.name}`);
+    expect(inGame.control).toMatchObject({ kind: "blocked", word: "In a game" });
   });
 });
 

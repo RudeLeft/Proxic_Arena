@@ -20,7 +20,8 @@ class Hall(
     private val resets: List<Instant> = emptyList(),
     private val counted: (UUID) -> Boolean,
 ) {
-    private val games = games.sortedWith(compareBy<HallGame> { it.endedAt }.thenBy { it.matchId })
+    /** Every finished game, oldest first (spec 0133: the lobby's latest results read it). */
+    val games = games.sortedWith(compareBy<HallGame> { it.endedAt }.thenBy { it.matchId })
     private val seasons = Seasons(this.games, zone)
 
     /** This season's four places, for the lobby's rings (STANDINGS). */

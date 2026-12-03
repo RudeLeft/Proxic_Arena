@@ -151,6 +151,19 @@ export function setupProblemLine(problem: { errorCode: string; detail: string })
   return problem.detail.trim() || "Your deck can't be used for this game. Choose another.";
 }
 
+/** The Lobby's address. */
+export const LOBBY_PATH = "/play";
+
+/**
+ * Spec 0133 (owner, question A: "Lobby card, pop-up elsewhere") — on the
+ * Lobby an invitation is only the gold card at the top of Open rooms, so the
+ * pop-up shows on every page but that one. It is the invited player's way in
+ * from anywhere else (UI-004), and its Accept goes to the Lobby.
+ */
+export function invitationPopUpOn(pathname: string): boolean {
+  return pathname !== LOBBY_PATH;
+}
+
 /** Spec 0050 — a new version during a game waits until the game is over. */
 export function versionWaits(pathname: string, matchStatus: string | null): boolean {
   return (

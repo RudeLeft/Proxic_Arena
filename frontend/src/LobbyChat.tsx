@@ -163,12 +163,21 @@ export function ChatPanel({
   return (
     <section className={`pa-panel pa-chat ${className}`} aria-labelledby={headingId}>
       <div className="pa-panel-head">
-        <h2 id={headingId}>{title}</h2>
-        {unread > 0 && (
+        {/* Spec 0133 (7) -- on a page, the panel title in the card-title face;
+            the game's chat keeps its own look. */}
+        <h2 id={headingId} className={look === "page" ? "pa-panel-title" : undefined}>
+          {title}
+        </h2>
+        {unread > 0 ? (
           <span className="pa-panel-note pa-chat-unread">{capitalNumber(unread)} new</span>
+        ) : (
+          look === "page" && <span className="pa-panel-note">everyone in the lobby</span>
         )}
       </div>
       <div className="pa-chat-log" role="log" ref={logRef} onScroll={scrolled}>
+        {items.length === 0 && look === "page" && (
+          <p className="pa-chat-empty">No messages yet. Say hello.</p>
+        )}
         {items.map((item) => {
           if (item.kind === "new") {
             return (

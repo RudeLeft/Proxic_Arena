@@ -8,10 +8,12 @@ import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
 import kotlinx.serialization.json.putJsonObject
 import net.barnflix.proxic.hall.HallCache
+import net.barnflix.proxic.hall.HallGame
 import net.barnflix.proxic.hall.HallGameSource
 import net.barnflix.proxic.hall.RatingLine
 import java.time.Instant
 import java.util.UUID
+import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.atomic.AtomicReference
 import javax.sql.DataSource
 
@@ -43,6 +45,28 @@ data class Standings(
     val belt: UUID? = null,
     /** Spec 0048 — when the holder must finish a game by, for their reminder. */
     val beltDefendBy: Instant? = null,
+    /** Spec 0133 — how many times the holder has defended the Belt. */
+    val beltDefences: Int = 0,
+    /** Spec 0133 — the newest finished games, newest first (at most [LATEST_RESULTS]). */
+    val results: List<GameResult> = emptyList(),
+) {
+    companion object {
+        /** Spec 0133 — "Around the Arena" shows the last three results. */
+        const val LATEST_RESULTS = 3
+    }
+}
+
+/**
+ * Spec 0133 — one finished game, as everybody may see it (results are
+ * public): who won and who lost (for a draw, the two players), on which
+ * turn, and whether the loser conceded. Names come from `PLAYERS`.
+ */
+data class GameResult(
+    val winner: UUID,
+    val loser: UUID,
+    val turn: Int?,
+    val draw: Boolean,
+    val conceded: Boolean,
 )
 
 /**
@@ -63,6 +87,10 @@ class StandingsSource(
     )
 
     private val kept = AtomicReference<Kept?>(null)
+    private val built = AtomicInteger()
+
+    /** Spec 0133 (F-0133-F) — how many times the places have been worked out, not handed out again. */
+    val builds: Int get() = built.get()
 
     fun records(): List<PlayerRecord> =
         dataSource.connection.use { connection ->
@@ -112,11 +140,42 @@ class StandingsSource(
 
         fun record(line: RatingLine) = PlayerRecord(line.userId, line.wins, line.games, null)
         val belt = hall.belt(now)
+        // Spec 0133 — the Belt's defences and the last results ride in the same
+        // kept answer: worked out once per Hall generation (P11-E10), never per
+        // connection.
+        val results =
+            hall.games
+                .asReversed()
+                .asSequence()
+                .filter { !it.endedAt.isAfter(now) }
+                .take(Standings.LATEST_RESULTS)
+                .mapNotNull(::resultOf)
+                .toList()
+        built.incrementAndGet()
         val standings =
-            Standings(places.podium.map(::record), places.last?.let(::record), belt.holder, belt.defendBy)
+            Standings(
+                places.podium.map(::record),
+                places.last?.let(::record),
+                belt.holder,
+                belt.defendBy,
+                if (belt.holder != null) belt.defences else 0,
+                results,
+            )
         kept.set(Kept(generation, hall.steadyUntil(now), standings))
         return standings
     }
+}
+
+/** Spec 0133 — a finished game as STANDINGS says it; null for anything that is not one. */
+private fun resultOf(game: HallGame): GameResult? {
+    val winner = game.winner
+    val loser = game.loser
+    if (winner != null && loser != null) {
+        val conceded = game.concededSeat == loser.seat
+        return GameResult(winner.userId, loser.userId, game.turn, draw = false, conceded = conceded)
+    }
+    if (game.winnerSeat != null || game.seats.size != 2) return null
+    return GameResult(game.seats[0].userId, game.seats[1].userId, game.turn, draw = true, conceded = false)
 }
 
 /** `STANDINGS` — the same for everybody (spec 0011). */
@@ -137,6 +196,22 @@ fun standingsMessage(standings: Standings): JsonObject =
         standings.belt?.let { put("belt", it.toString()) }
         // Spec 0048 — the holder's defend-by date, for the lobby's reminder.
         standings.beltDefendBy?.let { put("beltDefendBy", it.toString()) }
+        // Spec 0133 — for "Around the Arena": the holder's defences, and the
+        // last finished games (public results; names come from PLAYERS).
+        standings.belt?.let { put("beltDefences", standings.beltDefences) }
+        putJsonArray("results") {
+            standings.results.forEach { result ->
+                add(
+                    buildJsonObject {
+                        put("winner", result.winner.toString())
+                        put("loser", result.loser.toString())
+                        result.turn?.let { put("turn", it) }
+                        put("draw", result.draw)
+                        put("conceded", result.conceded)
+                    },
+                )
+            }
+        }
     }
 
 private fun JsonObjectBuilder.putRecord(record: PlayerRecord) {

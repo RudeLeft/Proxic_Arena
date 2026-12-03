@@ -21,7 +21,7 @@ import {
 import { lifeIsLong, turnedRound } from "./GameScreen";
 import { EMPTY_MATCH, reduceMatch, type Snapshot } from "../match";
 import { EMPTY_LOBBY, reduceLobby } from "../lobby";
-import { RoomCard } from "../LobbyPage";
+import { GameRow } from "../LobbyPage";
 
 const box = (x: number, y: number): Box => ({ x, y, w: 100, h: 140, scale: 1, rotation: 0, z: 1 });
 
@@ -263,16 +263,8 @@ describe("the lobby: Starting... until the board is up, then Spectate (F-0067-G)
     const lobby = rooms(spectatable);
     return render(
       <MemoryRouter>
-        <RoomCard
-          room={lobby.rooms[0]!}
-          lobby={lobby}
-          me={me}
-          now={Date.now()}
-          onAccept={() => {}}
-          onDecline={() => {}}
-          onAsk={() => {}}
-          onCancelAsk={() => {}}
-        />
+        {/* Spec 0133 (4): a game being played is a row under "Games being played". */}
+        <GameRow room={lobby.rooms[0]!} lobby={lobby} me={me} />
       </MemoryRouter>,
     );
   };
@@ -281,7 +273,7 @@ describe("the lobby: Starting... until the board is up, then Spectate (F-0067-G)
     card(false);
     expect(screen.getByRole("button", { name: "Starting…" })).toHaveProperty("disabled", true);
     expect(screen.queryByRole("link", { name: /Spectate/ })).toBeNull();
-    expect(screen.queryByText("LIVE")).toBeNull();
+    expect(screen.queryByText("Live")).toBeNull();
   });
 
   it("Spectate with a LIVE badge once the board is up", () => {
@@ -289,7 +281,8 @@ describe("the lobby: Starting... until the board is up, then Spectate (F-0067-G)
     const link = screen.getByRole("link", { name: /Spectate/ });
     expect(link.getAttribute("href")).toBe("/watch/r1");
     expect(link.textContent).toBe("Spectate");
-    expect(screen.getByText("LIVE")).toBeTruthy();
+    // Spec 0133: "Live" as a state (a dot and a word), its dot still pulsing.
+    expect(screen.getByText("Live")).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Starting…" })).toBeNull();
   });
 

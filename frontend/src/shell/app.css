@@ -1189,21 +1189,6 @@
   background: var(--pa-panel);
   min-width: 0;
 }
-.pa-lobby .pa-panel-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 16px 18px 12px;
-}
-.pa-lobby .pa-panel-head h2 {
-  margin: 0;
-  font-size: var(--pa-size-sm);
-  font-weight: 600;
-  letter-spacing: var(--pa-track-caps);
-  text-transform: uppercase;
-  color: var(--pa-label);
-}
 .pa-lobby .pa-panel-note {
   font-size: var(--pa-size-md);
   color: var(--pa-muted);
@@ -1413,20 +1398,6 @@
   font-weight: 600;
   color: var(--pa-ink-bright);
 }
-.pa-open-panel {
-  padding: 22px 24px;
-}
-.pa-open-title {
-  margin: 0;
-  font-size: var(--pa-size-xl);
-  font-weight: 600;
-  color: var(--pa-ink-bright);
-}
-.pa-open-sub {
-  margin: 6px 0 14px;
-  font-size: var(--pa-size-base);
-  color: var(--pa-sub);
-}
 .pa-lobby .pa-open-room {
   padding: 0;
   border-top: 0;
@@ -1452,12 +1423,8 @@
   padding: 20px 24px 14px;
 }
 .pa-room-title {
-  margin: 0;
   min-width: 0;
   overflow-wrap: anywhere;
-  font-size: var(--pa-size-xl);
-  font-weight: 600;
-  color: var(--pa-ink-bright);
 }
 .pa-status {
   padding: 4px 10px;
@@ -1714,10 +1681,6 @@
   border-radius: 0;
   background: var(--pa-field);
 }
-.pa-lobby .pa-room-card .pa-room-name {
-  flex: none;
-  font-size: var(--pa-size-base);
-}
 .pa-room-invite-line {
   white-space: normal;
   color: #f0dcb6;
@@ -1864,7 +1827,359 @@
 }
 .pa-lobby .pa-other-rooms .pa-group-empty {
   margin: 0;
-  padding: 0 18px 16px;
+  padding: 16px 20px 18px;
+}
+
+/* --- Lobby redesign (spec 0133, canvas 1, owner 2026-12-03) ---------------
+ * One title row with Open a room; Players in two titled groups, always open;
+ * your room as the gold hero; Open rooms as cards with the invitation for you
+ * on top in gold; Games being played and Around the Arena as their own
+ * panels; the chat's title in the card-title face. The page's width stops at
+ * 1,800 px, as the canvas does. */
+.pa-lobby-page {
+  width: 100%;
+  max-width: 1800px;
+  margin: 0 auto;
+}
+.pa-lobby-page[hidden] {
+  display: none;
+}
+.pa-lobby .pa-open-room {
+  flex-wrap: nowrap;
+}
+.pa-lobby .pa-open-room .pa-input {
+  flex: 0 1 280px;
+  width: 280px;
+}
+.pa-lobby .pa-lobby-layout {
+  /* Canvas 1 draws the players column at 340 px; it is 19vw (365 at 1920, up
+     to 380) so spec 0060's 12-letter name, the Belt mark and the away line
+     still fit beside Invite. */
+  grid-template-columns: clamp(300px, 19vw, 380px) minmax(0, 1fr) clamp(320px, 21vw, 420px);
+  gap: 24px;
+}
+.pa-lobby .pa-panel {
+  border-radius: 10px;
+  background: linear-gradient(180deg, #131922, var(--pa-panel) 120px);
+}
+.pa-lobby .pa-lobby-players {
+  max-height: calc(100vh - 236px);
+  min-height: 360px;
+}
+.pa-player-groups {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 12px 10px 8px;
+}
+.pa-player-groups .pa-group {
+  margin: 6px 10px 8px;
+}
+.pa-player-groups .pa-group-later {
+  margin-top: 18px;
+}
+.pa-group-n {
+  color: var(--pa-muted);
+  letter-spacing: 0.06em;
+}
+.pa-lobby .pa-player-list,
+.pa-lobby .pa-player-list-offline {
+  flex: none;
+  overflow: visible;
+  padding: 0;
+}
+.pa-lobby .pa-player-row {
+  padding: 8px 10px;
+  border-radius: 8px;
+}
+.pa-lobby .pa-player-row-you {
+  background: var(--pa-raised);
+}
+.pa-player-you {
+  font-weight: 400;
+  color: var(--pa-muted);
+}
+.pa-player-row-off .pa-player-name {
+  color: #a7aeb8;
+}
+.pa-player-face-off {
+  opacity: 1;
+  filter: grayscale(1) brightness(0.6);
+}
+/* Review #3: a word where a faded Invite button was. */
+.pa-player-word {
+  flex: none;
+  font-family: var(--pa-display);
+  font-weight: 700;
+  font-size: var(--pa-size-sm);
+  line-height: 1;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--pa-muted);
+  white-space: nowrap;
+}
+.pa-lobby .pa-player-where {
+  font-size: var(--pa-size-sm);
+}
+
+/* Your room: the gold hero. */
+.pa-lobby .pa-room-mine {
+  border: 1px solid #4a3a22;
+  border-radius: 10px;
+  background: linear-gradient(180deg, #1a1812, #121620 160px);
+  box-shadow: inset 0 1px 0 rgb(240 196 119 / 25%);
+}
+.pa-lobby .pa-room-top {
+  margin-bottom: 16px;
+}
+.pa-lobby .pa-room-mine .pa-seat,
+.pa-lobby .pa-room-mine .pa-step {
+  border-radius: 8px;
+}
+
+/* Open rooms: cards. */
+.pa-lobby .pa-room-list {
+  gap: 12px;
+  padding: 16px 20px 18px;
+}
+.pa-lobby .pa-room-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px 18px;
+  padding: 16px 18px;
+  border: 1px solid var(--pa-line);
+  border-radius: 10px;
+  background: var(--pa-raised);
+}
+.pa-lobby .pa-room-invited {
+  border-color: #7a5a2a;
+  background:
+    linear-gradient(90deg, rgb(224 164 74 / 12%), rgb(224 164 74 / 2%) 60%), var(--pa-raised);
+  box-shadow: inset 3px 0 0 var(--pa-brass);
+}
+.pa-room-head {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+.pa-room-invite-tag {
+  margin-bottom: 4px;
+}
+.pa-lobby .pa-room-card .pa-room-name {
+  flex: none;
+  max-width: 100%;
+  font-weight: 700;
+}
+.pa-room-sub {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  font-size: var(--pa-size-md);
+  color: var(--pa-muted);
+}
+.pa-lobby .pa-room-sub .pa-room-line {
+  font-size: var(--pa-size-md);
+}
+.pa-lobby .pa-room-invite-line {
+  color: var(--pa-muted);
+}
+.pa-lobby .pa-room-action {
+  margin-left: 0;
+  justify-self: end;
+  gap: 10px;
+}
+.pa-lobby .pa-room-seats {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.pa-lobby .pa-room-seat {
+  gap: 12px;
+  min-height: 60px;
+  padding: 10px 12px;
+  border: 1px solid var(--pa-line-soft);
+  border-radius: 8px;
+  background: var(--pa-field);
+}
+.pa-lobby .pa-room-seat-name small {
+  color: var(--pa-muted);
+  font-size: var(--pa-size-sm);
+}
+.pa-lobby .pa-room-seat-held {
+  border: 1px dashed #7a5a2a;
+}
+.pa-lobby .pa-room-seat-held .pa-room-seat-name small {
+  color: var(--pa-brass-hi);
+}
+.pa-lobby .pa-room-seat-open {
+  border: 1px dashed var(--pa-line-strong);
+  color: var(--pa-muted);
+}
+.pa-lobby .pa-room-seat-empty {
+  display: grid;
+  place-items: center;
+  border-style: solid;
+  border-color: transparent;
+  background: #222a35;
+  color: var(--pa-muted);
+  font-size: var(--pa-size-lg);
+}
+.pa-lobby .pa-group-empty {
+  margin: 0;
+  padding: 16px 20px 18px;
+}
+
+/* Games being played. */
+.pa-game-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 10px 12px;
+}
+.pa-game-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 12px;
+  border-radius: 8px;
+}
+.pa-game-row:hover {
+  background: var(--pa-raised);
+}
+.pa-game-faces {
+  flex: none;
+  display: flex;
+}
+.pa-game-faces > * + * {
+  margin-left: -10px;
+}
+.pa-game-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.pa-game-name {
+  margin: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.pa-game-who {
+  font-size: var(--pa-size-md);
+  color: var(--pa-muted);
+}
+.pa-game-vs {
+  color: var(--pa-brass);
+}
+/* Live: a state, a dot and a word (spec 0132), its dot still pulsing (spec 0067). */
+.pa-lobby .pa-live {
+  padding: 0;
+  border: 0;
+  background: none;
+  gap: 7px;
+  font-family: var(--pa-text);
+  font-weight: 400;
+  font-size: var(--pa-size-md);
+  letter-spacing: normal;
+  color: var(--pa-label);
+}
+.pa-lobby .pa-live i {
+  width: 8px;
+  height: 8px;
+  background: var(--pa-bad-dot);
+}
+.pa-game-row .pa-room-watch {
+  flex: none;
+  margin-left: 8px;
+  text-decoration: none;
+}
+
+/* Around the Arena. */
+.pa-around-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: 24px;
+  padding: 16px 20px 18px;
+}
+.pa-around-belt {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+}
+.pa-around-label {
+  font-family: var(--pa-display);
+  font-weight: 700;
+  font-size: var(--pa-size-xs);
+  line-height: 1;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--pa-muted);
+}
+.pa-around-holder {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+}
+.pa-around-sub {
+  margin-top: 4px;
+  font-size: var(--pa-size-md);
+  color: var(--pa-muted);
+}
+.pa-around-results {
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.pa-around-result {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--pa-line-soft);
+  font-size: var(--pa-size-base);
+}
+.pa-around-result:last-child {
+  border-bottom: 0;
+}
+.pa-around-result b {
+  font-weight: 600;
+}
+.pa-around-mark {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  border-radius: 4px;
+  background: rgb(79 182 127 / 18%);
+  color: var(--pa-ok);
+  font-family: var(--pa-display);
+  font-weight: 700;
+  font-size: var(--pa-size-sm);
+  line-height: 1;
+}
+.pa-around-mark-draw {
+  background: #1d2530;
+  color: #c1c8d2;
+}
+
+.pa-lobby .pa-chat-log {
+  border-top: 0;
+}
+/* Chat: an empty one says so. */
+.pa-chat-empty {
+  margin: 16px 0 0;
+  font-size: var(--pa-size-md);
+  color: var(--pa-muted);
 }
 
 /* Chat -- spec 0007 (owner 2026-10-24): the time beside the name, your
@@ -1877,7 +2192,8 @@
   display: flex;
   flex-direction: column;
   background: var(--pa-panel);
-  height: calc(100vh - 150px);
+  /* Spec 0133: under the page's title row. */
+  height: calc(100vh - 236px);
   min-height: 360px;
 }
 .pa-chat-unread {

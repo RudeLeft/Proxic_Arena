@@ -128,9 +128,13 @@ describe("the players list (Amendment 11)", () => {
     const state = lobby({ rooms: [theirs, playing] });
     expect(row(state, sam.userId)).toMatchObject({
       where: "In Late night",
-      control: { kind: "blocked", why: "Sam is already in a room" },
+      control: { kind: "blocked", why: "Sam is already in a room", word: "In a room" },
     });
-    expect(row(state, pat.userId).where).toBe("In a game");
+    // Spec 0133: where they are playing, and the word "In a game" beside it.
+    expect(row(state, pat.userId)).toMatchObject({
+      where: `Playing ${playing.name}`,
+      control: { kind: "blocked", word: "In a game" },
+    });
   });
 
   it("a guest does not invite, and a full room has no seat to offer", () => {

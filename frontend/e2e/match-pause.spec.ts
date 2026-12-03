@@ -156,7 +156,7 @@ test("a dropped connection pauses the game for everyone; the player comes back, 
     await drive([host, guest], 8_000);
     await viewer.goto("/play", { timeout: 60_000 });
     await viewer
-      .locator("article.pa-room-card")
+      .locator("article.pa-game-row")
       .getByRole("link", { name: /Spectate/ })
       .click({ timeout: 60_000 });
     await expect(viewer.getByTestId("spectating-chip")).toBeVisible({ timeout: 60_000 });

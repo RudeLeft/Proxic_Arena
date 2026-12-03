@@ -39,6 +39,7 @@ import {
   selectDeck,
   setReady,
   type DirectoryRoom,
+  type DirectorySeat,
   type LobbyState,
   type RoomFailure,
   type RoomResult,
@@ -51,9 +52,12 @@ import {
   ICON,
   SEAT_AVATAR,
   holdsBelt,
+  lastHere,
+  lobbyCounts,
   presenceOf,
   playerRows,
   rankOf,
+  resultWords,
   roomAction,
   roomLine,
   roomStatus,
@@ -65,7 +69,7 @@ import { DeckIcon, iconOf } from "./deckIcons";
 import { ChatPanel } from "./LobbyChat";
 import { BeltMark } from "./BeltMark";
 import { remindHolder, shortDate } from "./hall";
-import { capitalNumber, countWords, numberWord } from "./words";
+import { capital, capitalNumber, countWords, numberWord, timesWord } from "./words";
 import { useMinute } from "./useMinute";
 
 /** Straight after Invite the pointer is still on the button; Withdraw waits this long. */
@@ -98,6 +102,8 @@ export default function LobbyPage() {
   // Owner 2026-10-22: removing a player asks first -- a misclick otherwise
   // throws a friend out of the room.
   const [removing, setRemoving] = useState<string | null>(null);
+  const [roomName, setRoomName] = useState("");
+  const nameId = useId();
 
   // §5.119 — a refresh lands you back in the room, and §6.114 back in
   // the match. Asked over HTTP as well as awaited on the socket,
@@ -270,59 +276,93 @@ export default function LobbyPage() {
 
   if (!me) return null;
 
+  const openRoom = (event: FormEvent) => {
+    event.preventDefault();
+    const name = roomName;
+    setRoomName("");
+    void run(() => createRoom(fetch, name));
+  };
+
   return (
     <main className="pa-main pa-lobby">
-      <h1 className="pa-visually-hidden">Lobby</h1>
-
       {/* Behind a game the lobby is out of reach -- of the mouse already, and
           now of the keyboard and screen readers too (2026-10-24 review). The
           game has its own chat. */}
-      <div className="pa-lobby-layout" hidden={!!lobby.match}>
-        <PlayersPanel
-          lobby={lobby}
-          me={me.userId}
-          onInvite={invite}
-          onWithdraw={() => send({ type: "INVITE_WITHDRAW" })}
-        />
-        <RoomsColumn
-          lobby={lobby}
-          me={me.userId}
-          library={library}
-          busy={busy}
-          starting={starting}
-          onOpen={(name) => void run(() => createRoom(fetch, name))}
-          onAccept={(roomId) => send({ type: "INVITE_ACCEPT", roomId })}
-          onDecline={() => send({ type: "INVITE_DECLINE" })}
-          onAsk={(roomId) => send({ type: "JOIN_ASK", roomId })}
-          onCancelAsk={() => send({ type: "JOIN_CANCEL" })}
-          onAnswerAsk={(yes) => send({ type: yes ? "JOIN_ACCEPT" : "JOIN_DECLINE" })}
-          onSelectDeck={(deckId) => {
-            if (room) void run(() => selectDeck(room.roomId, deckId, room.revision));
-          }}
-          onReady={(ready) => {
-            if (room) void run(() => setReady(room.roomId, ready, room.revision));
-          }}
-          onStart={() => void startMatch()}
-          onCancelStart={() => {
-            if (room) void run(() => cancelPreparation(room.roomId));
-          }}
-          onRemove={(userId) => setRemoving(userId)}
-          onClose={() => {
-            if (room) void runLeaving(() => closeRoom(room.roomId));
-          }}
-          onLeave={() => {
-            if (room) void runLeaving(() => leaveRoom(room.roomId));
-          }}
-          onKeepOpen={() => {
-            if (room) void run(() => keepRoomOpen(room.roomId));
-          }}
-        />
-        <ChatPanel
-          lobby={lobby}
-          me={me?.userId ?? null}
-          onSay={(text) => send({ type: "CHAT", text })}
-          onReact={(lineId, emoji, on) => send({ type: "REACT", lineId, emoji, on })}
-        />
+      <div className="pa-lobby-page" hidden={!!lobby.match}>
+        {/* Spec 0133 (1) -- one title row: "Lobby", a live count, and Open a
+            room in it (the "Play a game" panel is gone). */}
+        <header className="pa-page-head pa-lobby-head">
+          <div>
+            <h1 className="pa-page-title">Lobby</h1>
+            <div className="pa-page-sub">{lobbyCounts(lobby)}</div>
+          </div>
+          {!room && (
+            // Amendment 9 — rooms are opened on demand, and may be named.
+            <form className="pa-page-actions pa-open-room" onSubmit={openRoom}>
+              <label className="pa-visually-hidden" htmlFor={nameId}>
+                Room name (optional)
+              </label>
+              <input
+                id={nameId}
+                className="pa-input"
+                value={roomName}
+                maxLength={40}
+                placeholder="Room name (optional)"
+                autoComplete="off"
+                onChange={(event) => setRoomName(event.target.value)}
+              />
+              <button type="submit" className="pa-btn pa-btn-main" disabled={busy}>
+                Open a room
+              </button>
+            </form>
+          )}
+        </header>
+        <div className="pa-lobby-layout">
+          <PlayersPanel
+            lobby={lobby}
+            me={me.userId}
+            onInvite={invite}
+            onWithdraw={() => send({ type: "INVITE_WITHDRAW" })}
+          />
+          <RoomsColumn
+            lobby={lobby}
+            me={me.userId}
+            library={library}
+            busy={busy}
+            starting={starting}
+            onAccept={(roomId) => send({ type: "INVITE_ACCEPT", roomId })}
+            onDecline={() => send({ type: "INVITE_DECLINE" })}
+            onAsk={(roomId) => send({ type: "JOIN_ASK", roomId })}
+            onCancelAsk={() => send({ type: "JOIN_CANCEL" })}
+            onAnswerAsk={(yes) => send({ type: yes ? "JOIN_ACCEPT" : "JOIN_DECLINE" })}
+            onSelectDeck={(deckId) => {
+              if (room) void run(() => selectDeck(room.roomId, deckId, room.revision));
+            }}
+            onReady={(ready) => {
+              if (room) void run(() => setReady(room.roomId, ready, room.revision));
+            }}
+            onStart={() => void startMatch()}
+            onCancelStart={() => {
+              if (room) void run(() => cancelPreparation(room.roomId));
+            }}
+            onRemove={(userId) => setRemoving(userId)}
+            onClose={() => {
+              if (room) void runLeaving(() => closeRoom(room.roomId));
+            }}
+            onLeave={() => {
+              if (room) void runLeaving(() => leaveRoom(room.roomId));
+            }}
+            onKeepOpen={() => {
+              if (room) void run(() => keepRoomOpen(room.roomId));
+            }}
+          />
+          <ChatPanel
+            lobby={lobby}
+            me={me?.userId ?? null}
+            onSay={(text) => send({ type: "CHAT", text })}
+            onReact={(lineId, emoji, on) => send({ type: "REACT", lineId, emoji, on })}
+          />
+        </div>
       </div>
 
       {removing && room && (
@@ -373,13 +413,26 @@ function PlayersPanel({
   // Spec 0009: "Away 7 min" counts on by itself.
   const now = useMinute();
   const rows = useMemo(() => playerRows(lobby, me, now), [lobby, me, now]);
-  const online = rows.filter((row) => row.online);
+  // Spec 0133 (2) -- you, marked "(you)", in your place among the others online.
+  const you = useMemo<PlayerRow | null>(() => {
+    const user =
+      lobby.players.find((p) => p.userId === me) ?? lobby.presence.find((p) => p.userId === me);
+    if (!user) return null;
+    const room = lobby.room;
+    return {
+      user,
+      online: true,
+      where: room ? `In ${room.name}` : "In the lobby",
+      tone: "plain",
+      control: { kind: "none" },
+    };
+  }, [lobby.players, lobby.presence, lobby.room, me]);
+  const online = [...rows.filter((row) => row.online), ...(you ? [you] : [])].sort((a, b) =>
+    a.user.displayName.localeCompare(b.user.displayName),
+  );
   const offline = rows.filter((row) => !row.online);
-  const onlineCount = lobby.presence.filter((p) => p.userId !== me).length;
   // The account list always holds you, so an empty one has not come yet.
   const loaded = lobby.players.length > 0;
-  // Spec 0006: the offline accounts fold away, closed until asked for.
-  const [offlineOpen, setOfflineOpen] = useState(false);
   const outgoingTo = lobby.outgoing?.to.userId ?? null;
 
   // Straight after Invite the pointer is still on the button, so
@@ -391,69 +444,80 @@ function PlayersPanel({
     return () => window.clearTimeout(timer);
   }, [outgoingTo]);
 
-  const line = (row: PlayerRow) => (
-    <li key={row.user.userId} className="pa-player-row">
-      <span className={row.online ? "pa-player-face" : "pa-player-face pa-player-face-off"}>
-        <Avatar
-          avatar={row.user.avatar}
-          size={ICON}
-          rank={rankOf(lobby, row.user.userId)}
-          {...presenceOf(lobby, row.user.userId, row.user.displayName, now)}
+  const line = (row: PlayerRow) => {
+    const isYou = row.user.userId === me;
+    return (
+      <li
+        key={row.user.userId}
+        className={`pa-player-row${row.online ? "" : " pa-player-row-off"}${isYou ? " pa-player-row-you" : ""}`}
+        title={row.control.kind === "blocked" && !row.control.word ? row.control.why : undefined}
+      >
+        <span className={row.online ? "pa-player-face" : "pa-player-face pa-player-face-off"}>
+          <Avatar
+            avatar={row.user.avatar}
+            size={ICON}
+            rank={rankOf(lobby, row.user.userId)}
+            {...presenceOf(lobby, row.user.userId, row.user.displayName, now)}
+          />
+        </span>
+        <span className="pa-player-text">
+          <span className={`pa-player-name${row.online ? "" : " pa-player-offline"}`}>
+            {row.user.displayName}
+            {holdsBelt(lobby, row.user.userId) && <BeltMark />}
+            {isYou && <span className="pa-player-you"> (you)</span>}
+          </span>
+          <span className="pa-player-where">
+            <span className={`pa-where-${row.tone}`}>
+              {row.online ? row.where : lastHere(lobby, row.user.userId, now)}
+            </span>
+          </span>
+        </span>
+        <InviteButton
+          row={row}
+          settled={settled === row.user.userId}
+          onInvite={() => onInvite(row)}
+          onWithdraw={onWithdraw}
         />
-      </span>
-      <span className="pa-player-text">
-        <span className={`pa-player-name${row.online ? "" : " pa-player-offline"}`}>
-          {row.user.displayName}
-          {holdsBelt(lobby, row.user.userId) && <BeltMark />}
-        </span>
-        <span className="pa-player-where">
-          <span className={`pa-where-${row.tone}`}>{row.where}</span>
-        </span>
-      </span>
-      <InviteButton
-        row={row}
-        settled={settled === row.user.userId}
-        onInvite={() => onInvite(row)}
-        onWithdraw={onWithdraw}
-      />
-    </li>
-  );
+      </li>
+    );
+  };
 
+  const total = online.length + offline.length;
   return (
     <section className="pa-panel pa-lobby-players" aria-labelledby="players-heading">
       <div className="pa-panel-head">
-        <h2 id="players-heading">Players</h2>
-        <span className="pa-panel-note">
-          {onlineCount === 0 ? "Nobody else online" : `${capitalNumber(onlineCount)} online`}
-        </span>
+        <h2 id="players-heading" className="pa-panel-title">
+          Players
+        </h2>
+        {loaded && <span className="pa-panel-note">{capitalNumber(total)} in this Arena</span>}
       </div>
-      <ul className="pa-player-list">
-        {/* Not before the first list has come: "nobody" was a lie for the
-            moment a refresh takes (owner 2026-10-24). */}
-        {loaded && rows.length === 0 && (
-          <li className="pa-group-empty">Nobody else has an account yet.</li>
-        )}
-        {loaded && rows.length > 0 && online.length === 0 && (
-          <li className="pa-group-empty">Nobody else is online right now.</li>
-        )}
-        {online.map(line)}
-      </ul>
-      {offline.length > 0 && (
-        <>
-          <button
-            type="button"
-            className="pa-offline-toggle"
-            aria-expanded={offlineOpen}
-            onClick={() => setOfflineOpen((open) => !open)}
-          >
-            <span>Offline ({countWords(offline.length, "player")})</span>
-            <span aria-hidden="true">{offlineOpen ? "▾" : "▸"}</span>
-          </button>
-          {offlineOpen && (
-            <ul className="pa-player-list pa-player-list-offline">{offline.map(line)}</ul>
+      {/* Spec 0133 (2) -- two titled groups, always open: nothing to fold. */}
+      <div className="pa-player-groups">
+        <h3 className="pa-group" id="players-online">
+          Online <span className="pa-group-n">{online.length}</span>
+        </h3>
+        <ul className="pa-player-list" aria-labelledby="players-online">
+          {/* Not before the first list has come: "nobody" was a lie for the
+              moment a refresh takes (owner 2026-10-24). */}
+          {loaded && rows.length === 0 && (
+            <li className="pa-group-empty">Nobody else has an account yet.</li>
           )}
-        </>
-      )}
+          {loaded && rows.length > 0 && rows.every((row) => !row.online) && (
+            <li className="pa-group-empty">Nobody else is online right now.</li>
+          )}
+          {online.map(line)}
+        </ul>
+        {offline.length > 0 && (
+          <>
+            <h3 className="pa-group pa-group-later" id="players-offline">
+              Offline <span className="pa-group-n">{offline.length}</span>
+            </h3>
+            <ul className="pa-player-list pa-player-list-offline" aria-labelledby="players-offline">
+              {offline.map(line)}
+            </ul>
+          </>
+        )}
+      </div>
     </section>
   );
 }
@@ -501,17 +565,14 @@ function InviteButton({
         </button>
       );
     case "blocked":
-      return (
-        <button
-          type="button"
-          className="pa-btn pa-btn-sm pa-invite pa-invite-blocked"
-          disabled
-          aria-label={`Invite ${name}: ${row.control.why}`}
-          title={row.control.why}
-        >
-          Invite
-        </button>
-      );
+      // Spec 0133 (review #3) -- a word, not a faded button: "In a room",
+      // "In a game". A reason of your own (no free seat) shows nothing here;
+      // the row's tooltip says it.
+      return row.control.word ? (
+        <span className="pa-player-word" title={row.control.why}>
+          {row.control.word}
+        </span>
+      ) : null;
   }
 }
 
@@ -523,7 +584,6 @@ function RoomsColumn({
   library,
   busy,
   starting,
-  onOpen,
   onAccept,
   onDecline,
   onAsk,
@@ -543,7 +603,6 @@ function RoomsColumn({
   library: DeckLibrary;
   busy: boolean;
   starting: boolean;
-  onOpen: (name: string) => void;
   onAccept: (roomId: string) => void;
   onDecline: () => void;
   onAsk: (roomId: string) => void;
@@ -559,8 +618,6 @@ function RoomsColumn({
   /** Spec 0054 — Keep it open, from the warning. */
   onKeepOpen: () => void;
 }) {
-  const [name, setName] = useState("");
-  const nameId = useId();
   // Re-read the clock each minute so "Closes in" stays honest.
   const now = useMinute();
 
@@ -569,17 +626,19 @@ function RoomsColumn({
     lobby.rooms.filter((room) => room.roomId !== mine?.roomId),
     lobby,
   );
+  // Spec 0133 (4) -- games being played have their own panel.
+  const open = others.filter((room) => room.status !== "IN_MATCH");
+  const games = others.filter((room) => room.status === "IN_MATCH");
+  // UI-004 -- the invitation is always answerable on the Lobby, where the
+  // pop-up no longer shows: if its room is not on the list yet, its card is
+  // drawn from the invitation itself.
+  const invitation = lobby.invitation;
+  const unlisted = invitation && !open.some((room) => room.roomId === invitation.roomId);
   // Your own room is drawn from the room the server sent YOU, which is
   // always at least as fresh as the list; the list only adds when it closes.
   const listedMine = mine
     ? (lobby.rooms.find((r) => r.roomId === mine.roomId) ?? asListed(mine))
     : null;
-
-  const open = (event: FormEvent) => {
-    event.preventDefault();
-    onOpen(name);
-    setName("");
-  };
 
   // Spec 0048 — the holder, two days or less before the Belt is due.
   const defendBy = lobby.standings?.beltDefendBy ?? null;
@@ -593,7 +652,7 @@ function RoomsColumn({
           Defend your belt by {shortDate(defendBy)}: finish a game, or it passes on.
         </p>
       )}
-      {mine && listedMine ? (
+      {mine && listedMine && (
         <YourRoom
           room={mine}
           listed={listedMine}
@@ -613,40 +672,18 @@ function RoomsColumn({
           onLeave={onLeave}
           onKeepOpen={onKeepOpen}
         />
-      ) : (
-        // Amendment 9 — rooms are opened on demand, and may be named.
-        <section className="pa-panel pa-open-panel" aria-labelledby="open-heading">
-          <h2 id="open-heading" className="pa-open-title">
-            Play a game
-          </h2>
-          <p className="pa-open-sub">
-            Open a room and invite somebody, or ask to join a room below.
-          </p>
-          <form className="pa-open-room" onSubmit={open}>
-            <label className="pa-visually-hidden" htmlFor={nameId}>
-              Room name (optional)
-            </label>
-            <input
-              id={nameId}
-              className="pa-input"
-              value={name}
-              maxLength={40}
-              placeholder="Room name (optional)"
-              autoComplete="off"
-              onChange={(event) => setName(event.target.value)}
-            />
-            <button type="submit" className="pa-btn pa-btn-main" disabled={busy}>
-              Open a room
-            </button>
-          </form>
-        </section>
       )}
 
       <section className="pa-panel pa-other-rooms" aria-labelledby="rooms-heading">
         <div className="pa-panel-head">
-          <h2 id="rooms-heading">{mine ? "Other rooms" : "Open rooms"}</h2>
+          <h2 id="rooms-heading" className="pa-panel-title">
+            Open rooms
+          </h2>
+          <span className="pa-panel-note">
+            {mine ? "Rooms other players have open" : "Ask for a seat, or open your own"}
+          </span>
         </div>
-        {others.length === 0 ? (
+        {open.length === 0 && !unlisted ? (
           // Not before the lists have come (the account list always holds
           // you): "no rooms" was a lie for the moment a refresh takes.
           lobby.players.length > 0 && (
@@ -656,7 +693,16 @@ function RoomsColumn({
           )
         ) : (
           <div className="pa-room-list">
-            {others.map((room) => (
+            {unlisted && invitation && (
+              <InvitationCard
+                roomId={invitation.roomId}
+                roomName={invitation.roomName}
+                from={invitation.from.displayName}
+                onAccept={onAccept}
+                onDecline={onDecline}
+              />
+            )}
+            {open.map((room) => (
               <RoomCard
                 key={room.roomId}
                 room={room}
@@ -672,6 +718,26 @@ function RoomsColumn({
           </div>
         )}
       </section>
+
+      <section className="pa-panel pa-games" aria-labelledby="games-heading">
+        <div className="pa-panel-head">
+          <h2 id="games-heading" className="pa-panel-title">
+            Games being played
+          </h2>
+          <span className="pa-panel-note">{capital(countWords(games.length, "game"))}</span>
+        </div>
+        {games.length === 0 ? (
+          lobby.players.length > 0 && <p className="pa-group-empty">Nobody is playing right now.</p>
+        ) : (
+          <div className="pa-game-list">
+            {games.map((room) => (
+              <GameRow key={room.roomId} room={room} lobby={lobby} me={me} />
+            ))}
+          </div>
+        )}
+      </section>
+
+      <AroundTheArena lobby={lobby} />
     </div>
   );
 }
@@ -696,9 +762,83 @@ function asListed(room: RoomView): DirectoryRoom {
   };
 }
 
+/** The gold top of an invitation's card, and its Accept and Decline (spec 0133, 3). */
+function InvitationTop({
+  headingId,
+  roomId,
+  roomName,
+  line,
+  onAccept,
+  onDecline,
+}: {
+  headingId: string;
+  roomId: string;
+  roomName: string;
+  line: string;
+  onAccept: (roomId: string) => void;
+  onDecline: () => void;
+}) {
+  return (
+    <>
+      <div className="pa-room-head">
+        <span className="pa-tag pa-tag-gold pa-room-invite-tag">Invitation for you</span>
+        <h3 id={headingId} className="pa-name pa-name-lg pa-room-name">
+          {roomName}
+        </h3>
+        <span className="pa-room-sub pa-room-invite-line">{line}</span>
+      </div>
+      <span className="pa-room-action">
+        <button type="button" className="pa-btn" onClick={onDecline}>
+          Decline
+        </button>
+        <button type="button" className="pa-btn pa-btn-main" onClick={() => onAccept(roomId)}>
+          Accept
+        </button>
+      </span>
+    </>
+  );
+}
+
+/** UI-004 -- an invitation whose room the list does not have yet: still answerable. */
+function InvitationCard({
+  roomId,
+  roomName,
+  from,
+  onAccept,
+  onDecline,
+}: {
+  roomId: string;
+  roomName: string;
+  from: string;
+  onAccept: (roomId: string) => void;
+  onDecline: () => void;
+}) {
+  const headingId = useId();
+  return (
+    <article className="pa-room pa-room-card pa-room-invited" aria-labelledby={headingId}>
+      <InvitationTop
+        headingId={headingId}
+        roomId={roomId}
+        roomName={roomName}
+        line={`${from} invited you · your seat is held for you`}
+        onAccept={onAccept}
+        onDecline={onDecline}
+      />
+    </article>
+  );
+}
+
+/** What a seat on somebody's room card is doing: "Host · choosing a deck". */
+function seatLine(seat: DirectorySeat): string {
+  const doing = seat.ready ? "deck chosen" : "choosing a deck";
+  return seat.isHost ? `Host · ${doing}` : capital(doing);
+}
+
 /**
  * Somebody else's room — spec 0016 R1-R3: its seats as anybody may see
- * them, where it stands, and what you can do about it.
+ * them, where it stands, and what you can do about it. Spec 0133 (3): a
+ * card with its name in the card-title face; the invitation for you on top,
+ * in gold, with Accept and Decline.
  */
 export function RoomCard({
   room,
@@ -732,14 +872,48 @@ export function RoomCard({
       aria-labelledby={headingId}
     >
       {action.kind === "invited" ? (
-        // Spec 0016 (14) — said in full, where you would look.
-        <h3 id={headingId} className="pa-room-name pa-room-invite-line">
-          {host} has invited you to join {room.name}
-        </h3>
+        <InvitationTop
+          headingId={headingId}
+          roomId={room.roomId}
+          roomName={room.name}
+          line={`${host} invited you · your seat is held for you${closes ? ` · ${closes.charAt(0).toLowerCase()}${closes.slice(1)}` : ""}`}
+          onAccept={onAccept}
+          onDecline={onDecline}
+        />
       ) : (
-        <h3 id={headingId} className="pa-room-name">
-          {room.name}
-        </h3>
+        <>
+          <div className="pa-room-head">
+            <h3 id={headingId} className="pa-name pa-name-lg pa-room-name">
+              {room.name}
+            </h3>
+            <span className="pa-room-sub">
+              <span className={`pa-room-line pa-room-line-${line.tone}`}>
+                <span aria-hidden="true" className="pa-room-line-dot" />
+                {line.text}
+              </span>
+              {closes && <span className="pa-room-closes">{closes}</span>}
+            </span>
+          </div>
+          <span className="pa-room-action">
+            {action.kind === "asked" && (
+              <>
+                <span className="pa-room-note">Asked to join</span>
+                <button type="button" className="pa-btn" onClick={onCancelAsk}>
+                  Cancel
+                </button>
+              </>
+            )}
+            {action.kind === "ask" && (
+              <button
+                type="button"
+                className="pa-btn pa-btn-second"
+                onClick={() => onAsk(room.roomId)}
+              >
+                Ask to join
+              </button>
+            )}
+          </span>
+        </>
       )}
       <div className="pa-room-seats">
         {room.seats.map((seat) => (
@@ -753,13 +927,14 @@ export function RoomCard({
               <span className="pa-name-line">
                 {seat.displayName}
                 {holdsBelt(lobby, seat.userId) && <BeltMark />}
+                {seat.ready && (
+                  <span className="pa-room-seat-ready" aria-label="ready">
+                    {" "}
+                    ✓
+                  </span>
+                )}
               </span>
-              {seat.ready && (
-                <span className="pa-room-seat-ready" aria-label="ready">
-                  {" "}
-                  ✓
-                </span>
-              )}
+              <small>{seatLine(seat)}</small>
             </span>
           </span>
         ))}
@@ -780,78 +955,177 @@ export function RoomCard({
             </span>
           ) : (
             <span key={`open-${index}`} className="pa-room-seat pa-room-seat-open">
-              <span aria-hidden="true" className="pa-room-seat-empty" />
+              <span aria-hidden="true" className="pa-room-seat-empty">
+                +
+              </span>
               <span className="pa-room-seat-name">Open seat</span>
             </span>
           ),
         )}
       </div>
-      <div className="pa-room-foot">
-        <span className={`pa-room-line pa-room-line-${line.tone}`}>
-          <span aria-hidden="true" className="pa-room-line-dot" />
-          {line.text}
+    </article>
+  );
+}
+
+/**
+ * Spec 0133 (4) -- a game being played, in its own panel: the room's name,
+ * who is playing, Live and Spectate (spec 0047; spec 0067: a greyed
+ * "Starting…" while they load and choose their hands, so the row does not shift).
+ */
+export function GameRow({
+  room,
+  lobby,
+  me,
+}: {
+  room: DirectoryRoom;
+  lobby: LobbyState;
+  me: string;
+}) {
+  const headingId = useId();
+  const players = room.seats.map((seat) => seat.displayName);
+  const mine = room.seats.some((seat) => seat.userId === me);
+  return (
+    <article className="pa-game-row" aria-labelledby={headingId}>
+      <span className="pa-game-faces">
+        {room.seats.map((seat) => (
+          <Avatar
+            key={seat.userId}
+            avatar={avatarOf(lobby, seat.userId)}
+            size={ICON}
+            rank={rankOf(lobby, seat.userId)}
+          />
+        ))}
+      </span>
+      <span className="pa-game-text">
+        <h3 id={headingId} className="pa-name pa-game-name">
+          {room.name}
+        </h3>
+        <span className="pa-game-who">
+          {players.map((name, index) => (
+            <span key={`${name}-${index}`}>
+              {index > 0 && <span className="pa-game-vs"> vs </span>}
+              {name}
+              {holdsBelt(lobby, room.seats[index]?.userId) && <BeltMark />}
+            </span>
+          ))}
         </span>
-        {closes && <span className="pa-room-closes">{closes}</span>}
-        <span className="pa-room-action">
-          {/* Spec 0047 — a game being played: spectate it. Spec 0067 (items
-            4 B and 5 A) -- a pulsing LIVE badge and Spectate once the board
-            is up; a greyed "Starting…" in its place while they load and
-            choose their hands, so the card does not shift. */}
-          {room.status === "IN_MATCH" &&
-            !room.seats.some((seat) => seat.userId === me) &&
-            (room.spectatable ? (
-              <>
-                <span className="pa-live" aria-hidden="true">
-                  <i />
-                  LIVE
-                </span>
-                <Link
-                  className="pa-btn pa-btn-second pa-room-watch"
-                  to={`/watch/${room.roomId}`}
-                  aria-label={`Spectate ${room.name}, live`}
-                >
-                  Spectate
-                </Link>
-              </>
-            ) : (
-              <button type="button" className="pa-btn pa-room-watch pa-room-starting" disabled>
-                Starting…
-              </button>
-            ))}
-          {action.kind === "invited" && (
-            <>
-              <button
-                type="button"
-                className="pa-btn pa-btn-main"
-                onClick={() => onAccept(room.roomId)}
-              >
-                Accept
-              </button>
-              <button type="button" className="pa-btn" onClick={onDecline}>
-                Decline
-              </button>
-            </>
-          )}
-          {action.kind === "asked" && (
-            <>
-              <span className="pa-room-note">Asked to join</span>
-              <button type="button" className="pa-btn" onClick={onCancelAsk}>
-                Cancel
-              </button>
-            </>
-          )}
-          {action.kind === "ask" && (
-            <button
-              type="button"
-              className="pa-btn pa-btn-second"
-              onClick={() => onAsk(room.roomId)}
+      </span>
+      {!mine &&
+        (room.spectatable ? (
+          <>
+            <span className="pa-live">
+              <i aria-hidden="true" />
+              Live
+            </span>
+            <Link
+              className="pa-btn pa-btn-sm pa-room-watch"
+              to={`/watch/${room.roomId}`}
+              aria-label={`Spectate ${room.name}, live`}
             >
-              Ask to join
-            </button>
-          )}
+              Spectate
+            </Link>
+          </>
+        ) : (
+          <button
+            type="button"
+            className="pa-btn pa-btn-sm pa-room-watch pa-room-starting"
+            disabled
+          >
+            Starting…
+          </button>
+        ))}
+    </article>
+  );
+}
+
+/**
+ * Spec 0133 (5) -- "Around the Arena": the Belt holder, their defences and
+ * defend-by date, and the last three finished games, all from STANDINGS
+ * (no read of its own, P11-E10), with faces only of players already on the
+ * page (P11-E2). A quiet way to the Hall.
+ */
+function AroundTheArena({ lobby }: { lobby: LobbyState }) {
+  const standings = lobby.standings;
+  const holder = standings?.belt ?? null;
+  const nameOf = (userId: string) =>
+    lobby.players.find((p) => p.userId === userId)?.displayName ??
+    lobby.presence.find((p) => p.userId === userId)?.displayName ??
+    null;
+  const holderName = holder ? nameOf(holder) : null;
+  const defences = standings?.beltDefences ?? 0;
+  const defendBy = standings?.beltDefendBy ?? null;
+  const results = standings?.results ?? [];
+  return (
+    <section className="pa-panel pa-around" aria-labelledby="around-heading">
+      <div className="pa-panel-head">
+        <h2 id="around-heading" className="pa-panel-title">
+          Around the Arena
+        </h2>
+        <span className="pa-panel-note">from the Hall of Champions</span>
+        <span className="pa-panel-actions">
+          <Link className="pa-btn pa-btn-sm pa-btn-quiet" to="/hall">
+            Open the Hall →
+          </Link>
         </span>
       </div>
-    </article>
+      <div className="pa-around-body">
+        <div className="pa-around-belt">
+          {holder && holderName ? (
+            <>
+              <Avatar
+                avatar={avatarOf(lobby, holder)}
+                size={SEAT_AVATAR}
+                rank={rankOf(lobby, holder)}
+              />
+              <div>
+                <div className="pa-around-label">Belt holder</div>
+                <div className="pa-name pa-name-lg pa-around-holder">
+                  {holderName}
+                  <BeltMark />
+                </div>
+                <div className="pa-around-sub">
+                  {defences === 0 ? "Not defended yet" : `Defended ${timesWord(defences)}`}
+                  {defendBy ? ` · defend by ${shortDate(defendBy)}` : ""}
+                </div>
+              </div>
+            </>
+          ) : (
+            <div>
+              <div className="pa-around-label">Belt holder</div>
+              <div className="pa-around-sub">Nobody holds the Belt yet.</div>
+            </div>
+          )}
+        </div>
+        <div className="pa-around-latest">
+          <div className="pa-around-label">Latest games</div>
+          {results.length === 0 ? (
+            <div className="pa-around-sub">No games have finished yet.</div>
+          ) : (
+            <ul className="pa-around-results">
+              {results.map((result, index) => {
+                const words = resultWords(result, nameOf);
+                return (
+                  <li
+                    key={`${result.winner}-${result.loser}-${index}`}
+                    className="pa-around-result"
+                  >
+                    <span
+                      className={`pa-around-mark${result.draw ? " pa-around-mark-draw" : ""}`}
+                      aria-hidden="true"
+                    >
+                      {result.draw ? "D" : "W"}
+                    </span>
+                    <span>
+                      <b>{words.first}</b> {words.rest}
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </div>
+      </div>
+    </section>
   );
 }
 
@@ -943,11 +1217,18 @@ function YourRoom({
 
   return (
     <article className="pa-panel pa-room pa-room-mine" aria-labelledby={headingId}>
-      <div className="pa-room-top">
-        <h2 id={headingId} className="pa-room-title">
+      {/* Spec 0133 (6) -- the gold hero panel at the top of the middle column;
+          how it works is unchanged. */}
+      <div className="pa-panel-head pa-room-top">
+        <span className="pa-tag pa-tag-gold pa-room-yours">Your room</span>
+        <h2 id={headingId} className="pa-panel-title pa-room-title">
           {room.name}
         </h2>
-        <span className={`pa-status${playing ? " pa-status-playing" : ""}`}>{status}</span>
+        <span
+          className={`pa-status-word ${playing || checking ? "pa-status-word-warn" : "pa-status-word-ok"}`}
+        >
+          {status}
+        </span>
         {closes && <span className="pa-room-closes">{closes}</span>}
         {/* The seat count, for screen readers and the tests: the seats say it to the eye. */}
         <span

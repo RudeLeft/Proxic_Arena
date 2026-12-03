@@ -23,7 +23,7 @@ import {
 } from "@playwright/test";
 import { execFileSync } from "node:child_process";
 import { basename, extname, join } from "node:path";
-import { importPackage, noticeCard, secondUser, shareOpenDeckWith, testUser } from "./helpers";
+import { importPackage, secondUser, shareOpenDeckWith, testUser } from "./helpers";
 import { geometry } from "../src/battlefield/layout";
 import { castingStackBox } from "../src/battlefield/stepAside";
 
@@ -423,16 +423,21 @@ export async function openRoom(page: Page, name?: string) {
   await expect(yourRoom(page)).toBeVisible();
 }
 
+/** Spec 0133 — the invitation for you: the gold card at the top of Open rooms in the Lobby. */
+export const invitationCard = (page: Page) =>
+  page.getByRole("region", { name: "Open rooms" }).locator("article.pa-room-invited");
+
 /**
- * The host invites [guestName] from the Players list and the guest
- * accepts on the invitation's card (spec 0050); both seats are then filled.
+ * The host invites [guestName] from the Players list and the guest accepts
+ * on the invitation's card: in the Lobby, the gold room card (spec 0133; the
+ * pop-up shows only on other pages). Both seats are then filled.
  */
 export async function inviteIn(host: Page, guest: Page, guestName: string) {
   await host
     .getByRole("region", { name: "Players" })
     .getByRole("button", { name: new RegExp(`^Invite ${guestName}$`, "i") })
     .click();
-  await noticeCard(guest, "invited you to").getByRole("button", { name: "Accept" }).click();
+  await invitationCard(guest).getByRole("button", { name: "Accept" }).click();
   await expect(yourRoom(host).locator(".pa-room-taken")).toHaveAttribute("data-taken", "2/2");
   await expect(yourRoom(guest)).toBeVisible();
 }

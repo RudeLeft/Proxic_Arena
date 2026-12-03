@@ -126,7 +126,8 @@ test("a third player spectates: Starting…, Spectate, the log, Switch sides, a 
     await startAMatch(host, guest, deck, { settle: false });
 
     // F-0067-G: while they load and choose their hands, "Starting…", greyed.
-    const room = viewer.locator("article.pa-room-card", { hasText: testUser });
+    // Spec 0133 (4): a game being played is a row under "Games being played".
+    const room = viewer.locator("article.pa-game-row", { hasText: testUser });
     const starting = room.getByRole("button", { name: "Starting…" });
     await expect(starting).toBeVisible({ timeout: 120_000 });
     await expect(starting).toBeDisabled();
@@ -136,7 +137,7 @@ test("a third player spectates: Starting…, Spectate, the log, Switch sides, a 
     await settlePregame(host, guest);
     const spectate = room.getByRole("link", { name: /Spectate/ });
     await expect(spectate).toBeVisible({ timeout: 60_000 });
-    await expect(room.locator(".pa-live")).toHaveText("LIVE");
+    await expect(room.locator(".pa-live")).toHaveText("Live");
     await room.screenshot({ path: shot("02-lobby-spectate.png") });
     await spectate.click();
     await expect(viewer).toHaveURL(/\/watch\//);
@@ -318,7 +319,7 @@ test("life steps down at each hit, and a life below zero shows on the shield and
     const deck = await sharedDeck(host, guest, goblins);
     await startAMatch(host, guest, deck);
     await viewer.goto("/play");
-    const spectate = viewer.locator("article.pa-room-card").getByRole("link", { name: /Spectate/ });
+    const spectate = viewer.locator("article.pa-game-row").getByRole("link", { name: /Spectate/ });
     await expect(spectate).toBeVisible({ timeout: 60_000 });
     await spectate.click();
     await expect(viewer.getByTestId("spectating-chip")).toBeVisible({ timeout: 60_000 });

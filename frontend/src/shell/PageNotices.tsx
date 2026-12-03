@@ -23,9 +23,11 @@ import { buildTagOf, isNewBuild } from "../status";
 import { useSettled } from "../useSettled";
 import { useLobbyConnection } from "./LobbyConnection";
 import {
+  LOBBY_PATH,
   NEWS_MS,
   goneOf,
   inArrival,
+  invitationPopUpOn,
   lobbyNoticeOf,
   newsOf,
   setupProblemLine,
@@ -158,7 +160,7 @@ export function PageNoticesProvider({ children }: { children: ReactNode }) {
   }, [lobby.renamedTo, auth, setUser, setLobby]);
 
   const toLobby = useCallback(() => {
-    if (pathname !== "/play") void navigate("/play");
+    if (pathname !== LOBBY_PATH) void navigate(LOBBY_PATH);
   }, [navigate, pathname]);
 
   const inGame = versionWaits(pathname, lobby.match?.status ?? null);
@@ -193,7 +195,8 @@ export function PageNoticesProvider({ children }: { children: ReactNode }) {
       });
     }
     const invitation = lobby.invitation;
-    if (invitation && asideInvite !== invitation.roomId) {
+    // Spec 0133 — on the Lobby the invitation is its gold room card only.
+    if (invitation && asideInvite !== invitation.roomId && invitationPopUpOn(pathname)) {
       list.push({
         key: `invited-${invitation.roomId}`,
         tone: "gold",
@@ -303,6 +306,7 @@ export function PageNoticesProvider({ children }: { children: ReactNode }) {
     stale,
     versionClosed,
     inGame,
+    pathname,
     send,
     setLobby,
     signOut,

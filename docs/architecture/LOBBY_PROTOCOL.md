@@ -308,7 +308,14 @@ Hall page's own data is `GET /api/hall` (signed in). Since spec 0019
 `STANDINGS` also carries `belt` (the Champion's Belt holder's `userId`,
 absent when nobody holds it), for the mark beside their name, and since
 spec 0048 `beltDefendBy` (the holder's defend-by date, for the lobby's
-reminder).
+reminder). Since spec 0133 it also carries, for the Lobby's "Around the
+Arena", `beltDefences` (how many times the holder has defended the Belt;
+absent when nobody holds it) and `results`: the last three finished games,
+newest first, each `winner`, `loser` (user ids; for a draw, the two
+players), `turn` (absent when not recorded), `draw` and `conceded` (the
+loser conceded). Results are public; names and faces come from `PLAYERS`.
+Both are worked out inside the same kept answer (`Standings.kt`
+`StandingsSource.standings`), so the Lobby makes no `/api/hall` read.
 
 **P11-E10 (kept in memory):** the server reads the finished games once
 and keeps them (`hall/HallCache.kt` `HallCache`), for `STANDINGS` and
