@@ -36,6 +36,10 @@ data class HallGame(
     val winnerSeat: Int?,
     val turn: Int?,
     val concededSeat: Int?,
+    /** Spec 0135 -- when the game started (Longest game by time); null when it was never written. */
+    val startedAt: Instant? = null,
+    /** Spec 0135 -- the card an alternate win came from (Forge's "has won due to effect of 'X'"). */
+    val altWinCard: String? = null,
 ) {
     val winner: HallSeat? get() = seats.firstOrNull { it.seat == winnerSeat }
     val loser: HallSeat? get() = winnerSeat?.let { w -> seats.firstOrNull { it.seat != w } }
@@ -49,6 +53,14 @@ data class HallGame(
         private val WIN = Regex("""^winner:seat (\d+) on turn (\d+)""")
         private val DRAW = Regex("""^draw on turn (\d+)""")
         private val CONCEDED = Regex("""\(seat (\d+) conceded\)""")
+        private val ALTERNATE = Regex("""^winner:seat \d+ on turn \d+ \(has won due to (?:the )?effect of '(.+?)'\)""")
+
+        /**
+         * Spec 0135 (Alternate Ending) -- the card named in an alternate win's
+         * reason, which MatchRecords keeps in the summary as Forge said it
+         * (P6-AP); null for any other result.
+         */
+        fun alternateWinCard(summary: String?): String? = summary?.let { ALTERNATE.find(it)?.groupValues?.get(1) }
 
         /** The result as MatchRecords wrote it; null for anything that is not a result. */
         fun result(summary: String?): Triple<Int?, Int?, Int?>? {
@@ -65,6 +77,13 @@ data class HallGame(
         }
     }
 }
+
+/** A finished game's own row: when it ended, Forge's result, and when it started. */
+private class Head(
+    val endedAt: Instant,
+    val summary: String?,
+    val startedAt: Instant?,
+)
 
 /** Every finished two-player game, oldest first; and who may appear on the boards. */
 class HallGameSource(
@@ -101,7 +120,7 @@ class HallGameSource(
             connection
                 .prepareStatement(
                     """
-                    SELECT m.match_id, m.ended_at, m.result_summary,
+                    SELECT m.match_id, m.ended_at, m.result_summary, m.started_at,
                            p.user_id, p.seat_number, p.deck_id, p.deck_name_snapshot, d.icon, d.colors
                       FROM match m
                       JOIN match_participant p ON p.match_id = m.match_id
@@ -112,30 +131,44 @@ class HallGameSource(
                 ).use { statement ->
                     statement.executeQuery().use { rows ->
                         val seats = LinkedHashMap<UUID, MutableList<HallSeat>>()
-                        val heads = LinkedHashMap<UUID, Pair<Instant, String?>>()
+                        val heads = LinkedHashMap<UUID, Head>()
                         while (rows.next()) {
                             val matchId = rows.getObject(1, UUID::class.java)
-                            heads[matchId] = rows.getTimestamp(2).toInstant() to rows.getString(3)
-                            val deckId = rows.getObject(6, UUID::class.java)
-                            val name = rows.getString(7)
+                            heads[matchId] =
+                                Head(
+                                    rows.getTimestamp(2).toInstant(),
+                                    rows.getString(3),
+                                    rows.getTimestamp(4)?.toInstant(),
+                                )
+                            val deckId = rows.getObject(7, UUID::class.java)
+                            val name = rows.getString(8)
                             seats.getOrPut(matchId) { mutableListOf() } +=
                                 HallSeat(
-                                    userId = rows.getObject(4, UUID::class.java),
-                                    seat = rows.getInt(5),
+                                    userId = rows.getObject(5, UUID::class.java),
+                                    seat = rows.getInt(6),
                                     deck =
                                         HallDeck(
                                             key = deckId?.toString() ?: "name:$name",
                                             name = name,
-                                            icon = rows.getString(8),
-                                            colors = rows.getString(9),
+                                            icon = rows.getString(9),
+                                            colors = rows.getString(10),
                                         ),
                                 )
                         }
                         heads.mapNotNull { (matchId, head) ->
-                            val (winner, turn, conceded) = HallGame.result(head.second) ?: return@mapNotNull null
+                            val (winner, turn, conceded) = HallGame.result(head.summary) ?: return@mapNotNull null
                             val players = seats.getValue(matchId)
                             if (players.size != 2) return@mapNotNull null
-                            HallGame(matchId, head.first, players, winner, turn, conceded)
+                            HallGame(
+                                matchId,
+                                head.endedAt,
+                                players,
+                                winner,
+                                turn,
+                                conceded,
+                                head.startedAt,
+                                HallGame.alternateWinCard(head.summary),
+                            )
                         }
                     }
                 }

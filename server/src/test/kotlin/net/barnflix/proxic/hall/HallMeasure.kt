@@ -46,7 +46,7 @@ class HallMeasure {
         val sizes = System.getProperty("proxic.measure.hall").split(",").map { it.trim().toInt() }
         println(
             "HALL-MEASURE games | load hall() | view() | standings() | GET /api/hall | " +
-                "join->ROOMS | join->STANDINGS | STANDINGS bytes",
+                "join->ROOMS | join->STANDINGS | STANDINGS bytes | /api/hall bytes | gzipped",
         )
         for (size in sizes) measure(size)
     }
@@ -80,6 +80,8 @@ class HallMeasure {
                 val bytes = standingsMessage(StandingsSource(source).standings()).toString().length
 
                 var http = 0.0
+                var hallBytes = 0
+                var hallGzip = 0
                 var rooms = 0.0
                 var joined = 0.0
                 testApplication {
@@ -98,7 +100,20 @@ class HallMeasure {
                     val hallTimes = mutableListOf<Double>()
                     repeat(WARM + REPEAT) { round ->
                         val began = System.nanoTime()
-                        client.get("/api/hall") { header(HttpHeaders.Cookie, "$SESSION_COOKIE=$token") }.bodyAsText()
+                        val body =
+                            client
+                                .get("/api/hall") { header(HttpHeaders.Cookie, "$SESSION_COOKIE=$token") }
+                                .bodyAsText()
+                        // Spec 0135: the answer's size (UTF-8 bytes, before any compression).
+                        hallBytes = body.toByteArray().size
+                        hallGzip =
+                            java.io
+                                .ByteArrayOutputStream()
+                                .also { out ->
+                                    java.util.zip
+                                        .GZIPOutputStream(out)
+                                        .use { it.write(body.toByteArray()) }
+                                }.size()
                         if (round >= WARM) hallTimes += (System.nanoTime() - began) / 1e6
                     }
                     http = hallTimes.sorted()[REPEAT / 2]
@@ -123,7 +138,7 @@ class HallMeasure {
                     joined = joinTimes.sorted()[REPEAT / 2]
                 }
                 println(
-                    "HALL-MEASURE %6d | %8.2f | %8.2f | %8.2f | %8.2f | %8.2f | %8.2f | %d".format(
+                    "HALL-MEASURE %6d | %8.2f | %8.2f | %8.2f | %8.2f | %8.2f | %8.2f | %d | %d | %d".format(
                         size,
                         load,
                         view,
@@ -132,6 +147,8 @@ class HallMeasure {
                         rooms,
                         joined,
                         bytes,
+                        hallBytes,
+                        hallGzip,
                     ),
                 )
             }

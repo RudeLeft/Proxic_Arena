@@ -137,6 +137,7 @@ describe("the Hall reads /api/hall once per load (P11-E16)", () => {
     await settle();
     for (const answer of answers) answer();
     await settle();
-    expect(screen.getByText(/Season/)).toBeTruthy();
+    // The title row's season line (spec 0135's wall also names "Season Champion").
+    expect(screen.getByText(/Season \d/)).toBeTruthy();
   });
 });

@@ -324,6 +324,17 @@ and, for a run, `from`; the opponent is always a player the answer already
 names, so `avatars` gains nobody. A game ended by a concession counts for no
 record and no badge (`hall/Highlights.kt`); it still counts for the rating,
 the boards, the Belt and the latest results.
+Since spec 0135 `GET /api/hall` also carries `badges` (the badge wall: for
+each badge somebody on the boards has, its `key` and its `holders`, newest
+first, each `userId`, `at` when it was earned and, for the `games` badge,
+`level` 1 to 3: Regular, Veteran, Centurion) and `progress` (the viewer's
+own `key`, `have`, `need` for each badge that counts towards something);
+each row's `badges` gain a `tier` (`common`, `rare`, `epic`, `legendary`)
+and come best first. The wall's players are not added to `avatars`: the page
+draws a face only for a player that map already has, and counts the rest.
+There are seven more records (`most-games`, `season-wins`, `peak-rating`,
+`biggest-upset`, `belt-reign`, `belt-defences`, `longest-time`). All of it
+is worked out in the Hall's one walk over the games (`hall/HallWalk.kt`).
 
 **P11-E10 (kept in memory):** the server reads the finished games once
 and keeps them (`hall/HallCache.kt` `HallCache`), for `STANDINGS` and

@@ -1,5 +1,6 @@
 // The Hall of Champions — spec 0018 (owner 2026-10-26/27), laid out again by
-// spec 0134 (canvas 2, pins 1-5, owner 2026-12-03).
+// spec 0134 (canvas 2, pins 1-5, owner 2026-12-03), with spec 0135's badge
+// wall below the first screen (pin 6) and medallions in the leaderboard.
 //
 // Its own page: a title row (the season, and your own place), the Champion's
 // Belt as the gold hero beside the season's podium, then the leaderboard
@@ -12,7 +13,7 @@
 // STANDINGS message says so). Every face it draws is one the Hall's own
 // `avatars` names (Phase 11: no new pictures).
 
-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { useKept } from "./kept";
 import trophyBronze from "./assets/trophies/trophy-bronze.webp";
 import trophyGold from "./assets/trophies/trophy-gold.webp";
@@ -23,9 +24,22 @@ import { useAuth } from "./AuthContext";
 import { Avatar } from "./avatars";
 import { FitName } from "./FitName";
 import { DeckIcon, iconOf } from "./deckIcons";
+import { Glyph, HallSymbols } from "./hallSymbols";
 import {
+  badgeInfo,
   badgeName,
   badgeTip,
+  bestBadges,
+  earnedText,
+  filterWall,
+  progressText,
+  tierOf,
+  TIER_WORDS,
+  wallEntries,
+  type WallEntry,
+  type WallFilter,
+} from "./hallBadges";
+import {
   fetchHall,
   BELT_DAYS,
   defendShare,
@@ -48,6 +62,7 @@ import {
   type HallQualifying,
   type HallRecord,
   type HallRow,
+  type HallRowBadge,
 } from "./hall";
 import type { LobbyState } from "./lobby";
 import { ICON, SEAT_AVATAR, agoText, avatarOf, type Rank } from "./lobbyView";
@@ -115,51 +130,55 @@ export default function HallPage() {
 
   return (
     <main className="pa-main pa-hall-page">
-      <header className="pa-page-head pa-hp-title">
-        <div>
-          <h1 className="pa-page-title">Hall of Champions</h1>
-          {hall && (
-            <div className="pa-page-sub">
-              Season {hall.season.number} · {monthName(hall.season.month)} ·{" "}
-              <span className="pa-hp-left">
-                trophies are handed out in <b>{timeLeft(hall.season.endsAt, now)}</b>, then everyone
-                starts again at 1000
-              </span>
+      <HallSymbols />
+      <div className="pa-hp-screen">
+        <header className="pa-page-head pa-hp-title">
+          <div>
+            <h1 className="pa-page-title">Hall of Champions</h1>
+            {hall && (
+              <div className="pa-page-sub">
+                Season {hall.season.number} · {monthName(hall.season.month)} ·{" "}
+                <span className="pa-hp-left">
+                  trophies are handed out in <b>{timeLeft(hall.season.endsAt, now)}</b>, then
+                  everyone starts again at 1000
+                </span>
+              </div>
+            )}
+          </div>
+          {standing && (
+            <div className="pa-page-actions pa-hp-you" data-testid="hall-you">
+              <span className="pa-hp-you-label">You</span>
+              <span className="pa-name">{standing.main}</span>
+              <span className="pa-hp-you-sub">{standing.sub}</span>
             </div>
           )}
-        </div>
-        {standing && (
-          <div className="pa-page-actions pa-hp-you" data-testid="hall-you">
-            <span className="pa-hp-you-label">You</span>
-            <span className="pa-name">{standing.main}</span>
-            <span className="pa-hp-you-sub">{standing.sub}</span>
-          </div>
+        </header>
+        {!hall ? (
+          <p className="pa-group-empty">
+            {failed ? "The Hall of Champions could not be loaded. Try again shortly." : "Loading…"}
+          </p>
+        ) : (
+          <>
+            <div className="pa-hp-hero-row">
+              <BeltPanel hall={hall} lobby={lobby} now={now} />
+              <Podium hall={hall} lobby={lobby} />
+            </div>
+            <div className="pa-hp-lower">
+              <Board
+                rows={scope === "season" ? hall.board : hall.allTime}
+                scope={scope}
+                onScope={setScope}
+                qualifying={scope === "season" ? hall.qualifying : []}
+                lobby={lobby}
+                me={me}
+                now={now}
+              />
+              <Side hall={hall} tab={tab} onTab={setTab} lobby={lobby} me={me} />
+            </div>
+          </>
         )}
-      </header>
-      {!hall ? (
-        <p className="pa-group-empty">
-          {failed ? "The Hall of Champions could not be loaded. Try again shortly." : "Loading…"}
-        </p>
-      ) : (
-        <>
-          <div className="pa-hp-hero-row">
-            <BeltPanel hall={hall} lobby={lobby} now={now} />
-            <Podium hall={hall} lobby={lobby} />
-          </div>
-          <div className="pa-hp-lower">
-            <Board
-              rows={scope === "season" ? hall.board : hall.allTime}
-              scope={scope}
-              onScope={setScope}
-              qualifying={scope === "season" ? hall.qualifying : []}
-              lobby={lobby}
-              me={me}
-              now={now}
-            />
-            <Side hall={hall} tab={tab} onTab={setTab} lobby={lobby} me={me} />
-          </div>
-        </>
-      )}
+      </div>
+      {hall && <BadgeWall hall={hall} lobby={lobby} me={me} />}
     </main>
   );
 }
@@ -174,6 +193,7 @@ function BeltPanel({ hall, lobby, now }: { hall: Hall; lobby: LobbyState; now: n
     <section className="pa-panel pa-hp-belt" aria-label="The Champion's Belt">
       <img
         className="pa-hp-belt-art"
+        fetchPriority="low"
         src={belt}
         alt="The Champion's Belt"
         width={270}
@@ -184,7 +204,7 @@ function BeltPanel({ hall, lobby, now }: { hall: Hall; lobby: LobbyState; now: n
         {hall.belt.holder ? (
           <>
             <div className="pa-hp-holder">
-              <Avatar avatar={avatarOf(lobby, hall.belt.holder)} size={SEAT_AVATAR} />
+              <Avatar avatar={avatarOf(lobby, hall.belt.holder)} size={SEAT_AVATAR} first eager />
               <FitName
                 as="b"
                 className="pa-hp-holder-name"
@@ -287,12 +307,25 @@ function PodiumPlace({
       className={`pa-hp-place pa-hp-p${slot.place}${holder ? "" : " pa-hp-place-empty"}`}
       aria-label={slot.label}
     >
-      <img className="pa-hp-cup" src={slot.trophy} alt="" width={96} height={96} />
+      <img
+        className="pa-hp-cup"
+        src={slot.trophy}
+        alt=""
+        width={96}
+        height={96}
+        fetchPriority="low"
+      />
       <span className="pa-hp-place-label">{slot.short}</span>
       {holder ? (
         <>
           <span className="pa-hp-who">
-            <Avatar avatar={avatarOf(lobby, holder.userId)} size={ICON} rank={slot.rank} />
+            <Avatar
+              avatar={avatarOf(lobby, holder.userId)}
+              size={ICON}
+              rank={slot.rank}
+              first
+              eager
+            />
             <FitName as="b" name={nameIn(lobby, holder.userId)} />
           </span>
           <span className="pa-hp-stat">{ratingText(holder.rating)}</span>
@@ -344,28 +377,30 @@ function RatingHelp() {
   );
 }
 
-/** Today's badge chips, in their own column: the first two, then "+N" with the rest in its tooltip. */
+/** A badge's words for its tooltip and a screen reader: "Belt Holder, Legendary: Holds the Champion's Belt right now." */
+function badgeWords(badge: HallRowBadge): string {
+  return `${badgeName(badge)}, ${TIER_WORDS[tierOf(badge)]}: ${badgeTip(badge)}`;
+}
+
+/** Spec 0135 — the leaderboard's badges as small medallions: the best three by tier, then "+N". */
 function Badges({ badges }: { badges: HallRow["badges"] }) {
   if (badges.length === 0) return null;
-  const shown = badges.slice(0, 2);
-  const rest = badges.slice(2);
+  const { shown, rest } = bestBadges(badges);
   return (
     <span className="pa-hp-badges">
-      {/* Spec 0019 — each badge says how it was earned. */}
       {shown.map((badge) => (
         <span
           key={badge.key}
-          className={`pa-hp-badge pa-hp-badge-${badge.key}`}
-          title={badgeTip(badge)}
+          className={`pa-hp-chip pa-tier-${tierOf(badge)}`}
+          role="img"
+          aria-label={`${badgeName(badge)}, ${TIER_WORDS[tierOf(badge)]}`}
+          title={badgeWords(badge)}
         >
-          {badgeName(badge)}
+          <Glyph name={badgeInfo(badge.key)?.symbol ?? "star"} />
         </span>
       ))}
       {rest.length > 0 && (
-        <span
-          className="pa-hp-badge pa-hp-badge-more"
-          title={rest.map((b) => `${badgeName(b)}: ${badgeTip(b)}`).join("\n")}
-        >
+        <span className="pa-hp-badge-more" title={rest.map(badgeWords).join("\n")}>
           +{rest.length}
         </span>
       )}
@@ -500,7 +535,7 @@ function Board({
 function PlayerCell({ lobby, userId }: { lobby: LobbyState; userId: string }) {
   return (
     <span className="pa-hp-player">
-      <Avatar avatar={avatarOf(lobby, userId)} size={ICON} />
+      <Avatar avatar={avatarOf(lobby, userId)} size={ICON} first />
       <b>{nameIn(lobby, userId)}</b>
     </span>
   );
@@ -592,16 +627,19 @@ function QualifyingRow({
   );
 }
 
-/** Spec 0134 — each record's mark, drawn in the page (no picture file): bolt, flame, hourglass, cards. */
-const RECORD_MARKS: Record<string, ReactNode> = {
-  "fastest-win": <path d="M13.5 2 4 14h7l-1.5 8L19 10h-7z" />,
-  "win-streak": (
-    <path d="M12 2c1 4 6 6.5 6 12a6 6 0 0 1-12 0c0-3 1.6-4.6 2.6-6.6.6 1.6 1.6 2.6 2.4 3.1C11.6 8 12.2 5 12 2z" />
-  ),
-  "longest-game": <path d="M6 2h12v5l-4.5 5L18 17v5H6v-5l4.5-5L6 7z" />,
-  "deck-count": (
-    <path d="M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm3 5 2 4 2-4z" />
-  ),
+/** Spec 0134/0135 — each record's mark, drawn from the page's symbols (no picture file). */
+const RECORD_MARKS: Record<string, string> = {
+  "fastest-win": "bolt",
+  "win-streak": "flame",
+  "longest-game": "glass",
+  "deck-count": "cards",
+  "most-games": "scroll",
+  "season-wins": "star",
+  "peak-rating": "crown",
+  "biggest-upset": "target",
+  "belt-reign": "shield",
+  "belt-defences": "fist",
+  "longest-time": "clock",
 };
 
 function RecordCard({ record, lobby }: { record: HallRecord; lobby: LobbyState }) {
@@ -610,15 +648,11 @@ function RecordCard({ record, lobby }: { record: HallRecord; lobby: LobbyState }
   const mark = RECORD_MARKS[record.key];
   return (
     <li className="pa-hp-rec-card">
-      {mark && (
-        <svg className="pa-hp-rec-mark" viewBox="0 0 24 24" aria-hidden="true">
-          {mark}
-        </svg>
-      )}
+      {mark && <Glyph name={mark} className="pa-hp-rec-mark" />}
       <span className="pa-hp-rec-label">{record.label}</span>
       <span className="pa-hp-rec-value">{recordValue(record)}</span>
       <span className="pa-hp-rec-holder">
-        <Avatar avatar={avatarOf(lobby, record.userId)} size={ICON} />
+        <Avatar avatar={avatarOf(lobby, record.userId)} size={ICON} first />
         <span className="pa-name">{name(record.userId)}</span>
       </span>
       {/* One line; a long deck name ends in "…", whole in the tooltip. */}
@@ -776,5 +810,148 @@ function Side({
         </div>
       )}
     </section>
+  );
+}
+
+const FILTERS: { value: WallFilter; label: string }[] = [
+  { value: "everyone", label: "Everyone's" },
+  { value: "mine", label: "Mine" },
+  { value: "todo", label: "Still to earn" },
+];
+
+/** Faces shown on a medallion before "+N". */
+const FACES = 5;
+
+/**
+ * Spec 0135 pin 6 — the badge wall, below the first screen: every badge as
+ * a medallion (bronze, silver, violet, glowing gold, the tier also in
+ * words), who has it as faces (hover one: when they earned it), and for one
+ * the viewer hasn't, how close they are. Faces only for players the Hall
+ * already names (its `avatars`): the rest are counted, never fetched.
+ */
+function BadgeWall({ hall, lobby, me }: { hall: Hall; lobby: LobbyState; me: string | null }) {
+  const headingId = useId();
+  const [filter, setFilter] = useState<WallFilter>("everyone");
+  const entries = wallEntries(hall, me);
+  const mine = entries.filter((e) => e.mine).length;
+  const shown = filterWall(entries, filter);
+  const [year, month] = hall.season.month.split("-").map(Number);
+  const seasonEnds = new Date(Date.UTC(year!, month, 1)).toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    timeZone: "UTC",
+  });
+  return (
+    <section className="pa-panel pa-hp-wall" aria-labelledby={headingId}>
+      <div className="pa-panel-head">
+        <h2 id={headingId} className="pa-panel-title">
+          Badges
+        </h2>
+        <span className="pa-panel-note" data-testid="badge-count">
+          {me ? `You have ${numberWord(mine)} of ${entries.length}` : `${entries.length} badges`}
+        </span>
+        <span className="pa-panel-actions pa-hp-seg" role="group" aria-label="Which badges">
+          {FILTERS.map((f) => (
+            <button
+              key={f.value}
+              type="button"
+              className={`pa-btn pa-btn-sm ${filter === f.value ? "pa-btn-second" : "pa-btn-quiet"}`}
+              aria-pressed={filter === f.value}
+              onClick={() => setFilter(f.value)}
+            >
+              {f.label}
+            </button>
+          ))}
+        </span>
+      </div>
+      {shown.length === 0 ? (
+        <p className="pa-group-empty pa-hp-empty">
+          {filter === "mine"
+            ? "No badges yet: win a game for your first."
+            : "You have every badge."}
+        </p>
+      ) : (
+        <ul className="pa-hp-wall-grid">
+          {shown.map((entry) => (
+            <WallBadge
+              key={entry.info.key}
+              entry={entry}
+              hall={hall}
+              lobby={lobby}
+              seasonLine={`This season ends ${seasonEnds}`}
+            />
+          ))}
+        </ul>
+      )}
+      <p className="pa-hp-wall-note">
+        Earned badges first, then badges you're close to, then the rest. Hover a face to see when
+        that player earned it.
+      </p>
+    </section>
+  );
+}
+
+const SEASON_BADGES = new Set(["season-champion", "podium", "wooden-spoon"]);
+
+function WallBadge({
+  entry,
+  hall,
+  lobby,
+  seasonLine,
+}: {
+  entry: WallEntry;
+  hall: Hall;
+  lobby: LobbyState;
+  seasonLine: string;
+}) {
+  const known = hall.avatars ?? {};
+  const faces = entry.holders.filter((h) => h.userId in known);
+  const shown = faces.slice(0, FACES);
+  const more = entry.holders.length - shown.length;
+  const locked = !entry.mine;
+  const progress = locked || entry.progress?.next ? entry.progress : null;
+  return (
+    <li
+      className={`pa-hp-medal-card pa-tier-${entry.tier}${locked ? " pa-hp-locked" : ""}`}
+      data-badge={entry.info.key}
+    >
+      <span className="pa-hp-medal">
+        <Glyph name={entry.info.symbol} />
+      </span>
+      <span className="pa-name pa-hp-medal-name">{entry.name}</span>
+      <span className="pa-hp-medal-how">{entry.info.how}</span>
+      <span className="pa-hp-tier">{TIER_WORDS[entry.tier]}</span>
+      {locked && <span className="pa-visually-hidden">Not earned yet.</span>}
+      <span className="pa-hp-medal-by">
+        {entry.holders.length === 0 && <span className="pa-hp-medal-none">Nobody yet</span>}
+        {shown.map((holder) => {
+          const words = earnedText(holder, nameIn(lobby, holder.userId));
+          return (
+            <span key={holder.userId} className="pa-hp-face" tabIndex={0} aria-label={words}>
+              <Avatar avatar={avatarOf(lobby, holder.userId)} size={ICON} />
+              <span className="pa-hp-face-tip" role="tooltip">
+                {words}
+              </span>
+            </span>
+          );
+        })}
+        {more > 0 && (
+          <span className="pa-hp-medal-more" aria-label={`and ${countWords(more, "other player")}`}>
+            +{more}
+          </span>
+        )}
+      </span>
+      {progress && progress.need > 0 && progress.have > 0 && (
+        <span className="pa-hp-medal-prog">
+          <span className="pa-hp-bar" aria-hidden="true">
+            <i style={{ width: `${Math.min(1, progress.have / progress.need) * 100}%` }} />
+          </span>
+          {progressText(progress)}
+        </span>
+      )}
+      {locked && !progress && SEASON_BADGES.has(entry.info.key) && (
+        <span className="pa-hp-medal-prog">{seasonLine}</span>
+      )}
+    </li>
   );
 }

@@ -15,7 +15,7 @@ import java.util.UUID
 
 class Hall(
     games: List<HallGame>,
-    zone: ZoneId,
+    private val zone: ZoneId,
     /** Spec 0048 -- the admin's belt resets, oldest first. */
     private val resets: List<Instant> = emptyList(),
     private val counted: (UUID) -> Boolean,
@@ -58,11 +58,17 @@ class Hall(
         viewer: UUID,
     ): HallView {
         val month = seasons.monthOf(now)
-        val seasonGames = seasons.gamesIn(month, now)
         val upToNow = games.filter { !it.endedAt.isAfter(now) }
         val belt = Belt(upToNow, seasons, counted, resets).at(now)
-        val highlights = Highlights(upToNow, seasonGames)
-        val table = RatingTable.of(seasonGames)
+        // Spec 0135 -- the one walk: the season's and all time's tables, the
+        // finished seasons, Latest's gains, and every badge's and record's counts.
+        val walk = HallWalk(upToNow, seasons, month, zone)
+        walk.seasonBadges(counted)
+        walk.beltBadges(belt.reigns)
+        walk.records.belt(belt.reigns, now)
+        val highlights = Highlights(upToNow, walk, belt)
+        val seasonGames = walk.seasonGames
+        val table = walk.season
         val dayAgo = seasons.table(month, now.minus(DAY))
         val rivalries = highlights.rivalries(counted)
         return HallView(
@@ -80,9 +86,8 @@ class Hall(
                     table.ranked(Seasons.RANKED, counted),
                     dayAgo.ranked(Seasons.RANKED, counted),
                     highlights,
-                    belt,
                 ),
-            allTime = rows(RatingTable.of(upToNow).ranked(Seasons.RANKED, counted), null, highlights, belt),
+            allTime = rows(walk.allTime.ranked(Seasons.RANKED, counted), null, highlights),
             qualifying = qualifyingRows(table, seasonGames, counted),
             records =
                 highlights.records(counted).map {
@@ -103,8 +108,10 @@ class Hall(
                     .maxByOrNull { it.games }
                     ?.let { if (it.a == viewer) it else Rivalry(it.b, it.a, it.bWins, it.aWins, it.draws) }
                     ?.toView(),
-            latest = latest(upToNow, belt),
-            past = seasons.pastMonths(month).map { seasonView(it, seasons.table(it)) },
+            latest = latest(upToNow, belt, walk.gains),
+            past = seasons.pastMonths(month).map { seasonView(it, walk.finished[it] ?: RatingTable()) },
+            badges = wallView(highlights, counted),
+            progress = highlights.progress(viewer).map { BadgeProgressView(it.kind.key, it.have, it.need) },
         )
     }
 
@@ -123,7 +130,6 @@ class Hall(
         ranked: List<RatingLine>,
         before: List<RatingLine>?,
         highlights: Highlights,
-        belt: BeltState,
     ): List<RowView> =
         ranked.mapIndexed { index, line ->
             val was = before?.indexOfFirst { it.userId == line.userId }?.takeIf { it >= 0 }
@@ -137,7 +143,7 @@ class Hall(
                 losses = line.losses,
                 draws = line.draws,
                 form = line.form.takeLast(FORM).toString(),
-                badges = highlights.badges(line.userId, belt.holder).map { BadgeView(it.key, it.label) },
+                badges = highlights.badges(line.userId).map { BadgeView(it.key, it.label, it.tier.name.lowercase()) },
                 deck = line.favourite?.let { DeckView(it.name, it.icon, it.colors) },
             )
         }
@@ -146,12 +152,8 @@ class Hall(
     private fun latest(
         upToNow: List<HallGame>,
         belt: BeltState,
+        gains: Map<UUID, Int>,
     ): List<LatestView> {
-        val gains = HashMap<UUID, Int>()
-        for (month in upToNow.map { seasons.monthOf(it.endedAt) }.distinct()) {
-            val table = RatingTable()
-            for (game in upToNow.filter { seasons.monthOf(it.endedAt) == month }) gains[game.matchId] = table.play(game)
-        }
         val taken =
             belt.events
                 .filter { it.change == BeltChange.TAKEN }
@@ -231,5 +233,23 @@ internal fun qualifyingRows(
             form = line.form.takeLast(Hall.FORM).toString(),
             last = last,
         )
+    }
+}
+
+/** Spec 0135 -- the badge wall: every badge somebody on the boards has, in the catalogue's order. */
+internal fun wallView(
+    highlights: Highlights,
+    counted: (UUID) -> Boolean,
+): List<BadgeWallView> {
+    val wall = highlights.wall(counted)
+    return BadgeKind.entries.mapNotNull { kind ->
+        wall[kind]?.let { holders ->
+            BadgeWallView(
+                kind.key,
+                holders.map { (who, earned) ->
+                    BadgeHolderView(who.toString(), earned.at.toString(), earned.level.takeIf { it > 0 })
+                },
+            )
+        }
     }
 }

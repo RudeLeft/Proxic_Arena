@@ -1,0 +1,309 @@
+package net.barnflix.proxic.hall
+
+import java.time.Instant
+import java.time.YearMonth
+import java.time.ZoneId
+import java.util.UUID
+
+// The Hall's one walk over the finished games -- spec 0135 (Phase 11 limits,
+// "one pass").
+//
+// Everything the Hall works out game by game is worked out here, in one pass
+// over the games oldest first, with per-player running counts: each season's
+// table as it was played (the gains Latest shows, the past seasons' places,
+// this season's board), the all-time table, the badges and the records.
+// Never one filter over all games per player or per month (that was the
+// cost in Highlights.badges and in Latest's and Past seasons' month filters,
+// and they are gone).
+
+class HallWalk(
+    games: List<HallGame>,
+    private val seasons: Seasons,
+    private val current: YearMonth,
+    private val zone: ZoneId,
+) {
+    /** This season's table, as it stands. */
+    var season = RatingTable()
+        private set
+
+    /** This season's games (oldest first). */
+    val seasonGames = mutableListOf<HallGame>()
+
+    val allTime = RatingTable()
+
+    /** Each finished season's table (a month before this one that had a game). */
+    val finished = LinkedHashMap<YearMonth, RatingTable>()
+
+    /** What each win was worth to the winner in its season's table (Latest). */
+    val gains = HashMap<UUID, Int>()
+
+    val counts = PlayerCounts(zone)
+    val records = RecordCounts()
+
+    init {
+        var month: YearMonth? = null
+        var table = RatingTable()
+        for (game in games) {
+            val at = seasons.monthOf(game.endedAt)
+            if (at != month) {
+                month?.let { finish(it, table) }
+                month = at
+                table = RatingTable()
+                records.newSeason()
+            }
+            play(game, table, at == current)
+        }
+        month?.let { finish(it, table) }
+    }
+
+    private fun play(
+        game: HallGame,
+        table: RatingTable,
+        thisSeason: Boolean,
+    ) {
+        val winner = game.winner?.userId
+        val loser = game.loser?.userId
+        // Before the game: the ratings it was played at, and this season's leader (Giant Slayer).
+        val gap = if (winner != null && loser != null) table.line(loser).rating - table.line(winner).rating else 0
+        val leader = if (thisSeason && winner != null) table.ranked(Seasons.RANKED).firstOrNull()?.userId else null
+        gains[game.matchId] = table.play(game)
+        allTime.play(game)
+        if (thisSeason) seasonGames += game
+        counts.game(game, gap, thisSeason && leader != null && leader == loser, thisSeason)
+        if (game.playedOut && winner != null) {
+            records.win(game, gap, table.line(winner).rating, seasons.monthOf(game.endedAt).toString())
+        }
+        if (game.playedOut) game.seats.forEach { records.played(it.userId, counts.playedOut(it.userId), game.endedAt) }
+    }
+
+    private fun finish(
+        month: YearMonth,
+        table: RatingTable,
+    ) {
+        if (month == current) {
+            season = table
+        } else if (month < current) {
+            finished[month] = table
+        }
+    }
+
+    /**
+     * Season badges, for the finished seasons only, at each season's end:
+     * Season Champion (first), Podium (top three), Wooden Spoon (Last, with
+     * four or more ranked).
+     */
+    fun seasonBadges(counted: (UUID) -> Boolean) {
+        for ((month, table) in finished) {
+            val places = Places.of(table, counted)
+            val ended = seasons.endsAt(month)
+            places.podium.firstOrNull()?.let { counts.ledger.earn(it.userId, BadgeKind.SEASON_CHAMPION, ended) }
+            places.podium.forEach { counts.ledger.earn(it.userId, BadgeKind.PODIUM, ended) }
+            places.last?.let { counts.ledger.earn(it.userId, BadgeKind.WOODEN_SPOON, ended) }
+        }
+    }
+
+    /** The Belt's badges from its reigns: Usurper (took it from its holder), Iron Wall (three defences in one). */
+    fun beltBadges(reigns: List<Reign>) {
+        for (reign in reigns) {
+            if (reign.usurped) counts.ledger.earn(reign.holder, BadgeKind.USURPER, reign.from)
+            reign.defences.getOrNull(IRON_WALL - 1)?.let { counts.ledger.earn(reign.holder, BadgeKind.IRON_WALL, it) }
+        }
+    }
+
+    companion object {
+        const val IRON_WALL = 3
+    }
+}
+
+/** A run of played-out wins: how many, when it began and last grew, and when it reached On Fire's three. */
+class Run(
+    val count: Int,
+    val from: Instant?,
+    val to: Instant?,
+    val hot: Instant?,
+)
+
+/**
+ * Each player's running counts, game by game, and the badges they earn.
+ * Spec 0134's rule: a game ended by a concession earns nothing; in a run
+ * (On Fire, the longest streak, Nemesis) a conceded win is passed over and
+ * a conceded loss ends it, as a loss.
+ */
+class PlayerCounts(
+    private val zone: ZoneId,
+) {
+    val ledger = BadgeLedger()
+
+    /** The current run of wins, and each player's best. */
+    val run = HashMap<UUID, Run>()
+    val bestRun = HashMap<UUID, Run>()
+
+    private val playedOut = HashMap<UUID, Int>()
+    private val everyGame = HashMap<UUID, Int>()
+    private val tenthGame = HashMap<UUID, Instant>()
+    private val conceded = HashSet<UUID>()
+
+    /** Played-out wins with each deck. */
+    val deckWins = HashMap<UUID, HashMap<String, Int>>()
+
+    /** Iron Man: the day of the last game, games that day, and the best day. */
+    private val day = HashMap<UUID, Pair<java.time.LocalDate, Int>>()
+    val bestDay = HashMap<UUID, Int>()
+
+    private val nemeses = Nemeses(ledger)
+
+    /** This season's Giant Slayer and Speed Demon (today's rules), with their dates. */
+    val seasonal = HashMap<UUID, LinkedHashMap<BadgeKind, Instant>>()
+
+    fun playedOut(userId: UUID): Int = playedOut[userId] ?: 0
+
+    fun gamesPlayed(userId: UUID): Int = everyGame[userId] ?: 0
+
+    fun neverConceded(userId: UUID): Instant? = tenthGame[userId]?.takeIf { userId !in conceded }
+
+    fun hasConceded(userId: UUID): Boolean = userId in conceded
+
+    /** The best run a player has going against one opponent (Nemesis's progress). */
+    fun nemesisRun(userId: UUID): Int = nemeses.best(userId)
+
+    fun game(
+        game: HallGame,
+        gap: Int,
+        beatLeader: Boolean,
+        thisSeason: Boolean,
+    ) {
+        for (seat in game.seats) {
+            val who = seat.userId
+            val games = (everyGame[who] ?: 0) + 1
+            everyGame[who] = games
+            if (game.concededSeat == seat.seat) conceded += who
+            if (games == Highlights.NEVER_CONCEDED_GAMES) tenthGame[who] = game.endedAt
+            runOf(game, who)
+        }
+        nemeses.game(game)
+        if (!game.playedOut) return
+        for (seat in game.seats) played(game, seat.userId)
+        val winner = game.winner ?: return
+        won(game, winner, gap)
+        if (thisSeason && beatLeader) seasonal(winner.userId, BadgeKind.GIANT_SLAYER, game.endedAt)
+        if (thisSeason && (game.turn ?: Int.MAX_VALUE) <= Highlights.SPEED_TURN) {
+            seasonal(winner.userId, BadgeKind.SPEED_DEMON, game.endedAt)
+        }
+    }
+
+    private fun seasonal(
+        userId: UUID,
+        kind: BadgeKind,
+        at: Instant,
+    ) {
+        seasonal.getOrPut(userId) { LinkedHashMap() }.putIfAbsent(kind, at)
+    }
+
+    /** Badges every played-out game can earn its players: the games levels, Night Owl, Iron Man, Peacemaker. */
+    private fun played(
+        game: HallGame,
+        who: UUID,
+    ) {
+        val at = game.endedAt
+        val count = (playedOut[who] ?: 0) + 1
+        playedOut[who] = count
+        val level = BadgeKind.GAME_LEVELS.indexOf(count) + 1
+        if (level > 0) ledger.earn(who, BadgeKind.GAMES, at, level)
+        val local = at.atZone(zone)
+        if (local.hour < NIGHT_ENDS) ledger.earn(who, BadgeKind.NIGHT_OWL, at)
+        val date = local.toLocalDate()
+        val today = day[who]?.takeIf { it.first == date }?.second?.plus(1) ?: 1
+        day[who] = date to today
+        if (today > (bestDay[who] ?: 0)) bestDay[who] = today
+        if (today == IRON_MAN) ledger.earn(who, BadgeKind.IRON_MAN, at)
+        if (game.winnerSeat == null) ledger.earn(who, BadgeKind.PEACEMAKER, at)
+    }
+
+    /** Badges a played-out win can earn the winner. */
+    private fun won(
+        game: HallGame,
+        winner: HallSeat,
+        gap: Int,
+    ) {
+        val who = winner.userId
+        val at = game.endedAt
+        ledger.earn(who, BadgeKind.FIRST_BLOOD, at)
+        if ((game.turn ?: 0) >= MARATHON) ledger.earn(who, BadgeKind.MARATHON, at)
+        if (gap >= UPSET) ledger.earn(who, BadgeKind.UPSET, at)
+        if (game.altWinCard != null) ledger.earn(who, BadgeKind.ALTERNATE_ENDING, at)
+        val decks = deckWins.getOrPut(who) { HashMap() }
+        val withDeck = (decks[winner.deck.key] ?: 0) + 1
+        decks[winner.deck.key] = withDeck
+        if (withDeck == LOYAL) ledger.earn(who, BadgeKind.LOYAL, at)
+        if (decks.size == Highlights.DECK_MASTER && withDeck == 1) ledger.earn(who, BadgeKind.DECK_MASTER, at)
+    }
+
+    /** On Fire's run and the longest streak (spec 0134's rule for concessions). */
+    private fun runOf(
+        game: HallGame,
+        who: UUID,
+    ) {
+        val won = game.winner?.userId == who
+        if (won && !game.playedOut) return
+        val before = run[who]
+        val now =
+            if (won) {
+                val count = (before?.count ?: 0) + 1
+                Run(
+                    count,
+                    before?.from?.takeIf { before.count > 0 } ?: game.endedAt,
+                    game.endedAt,
+                    if (count == Highlights.ON_FIRE) game.endedAt else before?.hot,
+                )
+            } else {
+                Run(0, null, null, null)
+            }
+        run[who] = now
+        if (now.count > (bestRun[who]?.count ?: 0)) bestRun[who] = now
+    }
+
+    companion object {
+        const val MARATHON = 20
+        const val UPSET = 100
+        const val LOYAL = 10
+        const val IRON_MAN = 5
+        const val NEMESIS = 5
+
+        /** Night Owl: a game finished from 00:00 to 04:59, the server's time. */
+        const val NIGHT_ENDS = 5
+    }
+}
+
+/** Nemesis: for each pair, who is on a run against the other, and how long. */
+class Nemeses(
+    private val ledger: BadgeLedger,
+) {
+    private val pairs = HashMap<Pair<UUID, UUID>, Pair<UUID, Int>>()
+
+    /** The best run [userId] has going against one opponent (Nemesis's progress). */
+    fun best(userId: UUID): Int = pairs.values.filter { it.first == userId }.maxOfOrNull { it.second } ?: 0
+
+    /** Nemesis: five played-out wins in a row over the same player (a draw or a loss to them ends it). */
+    fun game(game: HallGame) {
+        val (a, b) = game.seats.map { it.userId }.sorted()
+        val key = a to b
+        val winner = game.winner?.userId
+        val state = pairs[key]
+        when {
+            winner == null -> {
+                pairs.remove(key)
+            }
+
+            !game.playedOut -> {
+                // A conceded win is passed over; a conceded loss ends the loser's run.
+                if (state != null && state.first != winner) pairs.remove(key)
+            }
+
+            else -> {
+                val count = if (state?.first == winner) state.second + 1 else 1
+                pairs[key] = winner to count
+                if (count == PlayerCounts.NEMESIS) ledger.earn(winner, BadgeKind.NEMESIS, game.endedAt)
+            }
+        }
+    }
+}

@@ -47,6 +47,31 @@ data class BeltView(
 data class BadgeView(
     val key: String,
     val label: String,
+    /** Spec 0135 -- "common", "rare", "epic" or "legendary": the medallion's ring. */
+    val tier: String = "common",
+)
+
+/** Spec 0135 -- a player who has a badge, and when they earned it (Regular/Veteran/Centurion: [level] 1-3). */
+@Serializable
+data class BadgeHolderView(
+    val userId: String,
+    val at: String,
+    val level: Int? = null,
+)
+
+/** Spec 0135 -- one badge on the wall: who has it, newest first. */
+@Serializable
+data class BadgeWallView(
+    val key: String,
+    val holders: List<BadgeHolderView>,
+)
+
+/** Spec 0135 -- how far the viewer is towards a badge they do not have yet ("31 / 100"). */
+@Serializable
+data class BadgeProgressView(
+    val key: String,
+    val have: Int,
+    val need: Int,
 )
 
 @Serializable
@@ -148,6 +173,14 @@ data class HallView(
      * from that list.
      */
     val avatars: Map<String, String?> = emptyMap(),
+    /**
+     * Spec 0135 -- the badge wall: each badge somebody has, with who and when.
+     * Its players are not added to [named] (no new faces): the page draws a
+     * face only for a player [avatars] already has, and counts the rest.
+     */
+    val badges: List<BadgeWallView> = emptyList(),
+    /** Spec 0135 -- the viewer's progress towards the badges that count. */
+    val progress: List<BadgeProgressView> = emptyList(),
 ) {
     /** Every player this Hall names, by id. */
     fun named(): Set<String> =

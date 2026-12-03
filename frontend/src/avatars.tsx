@@ -133,6 +133,14 @@ export const RANK_WORDS: Record<Rank, string> = {
  *
  * Spec 0011 — with [rank], a gold, silver, bronze or muddy ring inside
  * the same square, and a medal on the other corner (1, 2, 3 or a pile).
+ *
+ * Spec 0135 — [first]: a face drawn on a page's arrival (the Hall's Belt,
+ * podium, rows and record cards) is asked for ahead of the page's fonts and
+ * decorations (`fetchpriority="high"`), so on a slow link it is not queued
+ * behind the card-title font. [eager] as well for the faces always at the
+ * top of the first screen (the Belt holder, the podium): asked for as soon as
+ * they are drawn, not a layout later. Nothing more is asked for: the same
+ * pictures, sooner; a face further down stays lazy.
  */
 export function Avatar({
   avatar,
@@ -141,6 +149,8 @@ export function Avatar({
   status,
   statusLabel,
   rank,
+  first = false,
+  eager = false,
 }: {
   avatar: string | null | undefined;
   size?: number;
@@ -148,6 +158,8 @@ export function Avatar({
   status?: PresenceKind;
   statusLabel?: string;
   rank?: Rank | undefined;
+  first?: boolean;
+  eager?: boolean;
 }) {
   const { src, onError } = useRecoveringSrc(avatarUrl(avatar));
   const picture = (
@@ -158,7 +170,8 @@ export function Avatar({
       width={size}
       height={size}
       alt={label ?? ""}
-      loading="lazy"
+      loading={eager ? "eager" : "lazy"}
+      fetchPriority={first ? "high" : undefined}
       decoding="async"
     />
   );

@@ -2,7 +2,7 @@
 // each Hall of Champions badge means.
 
 import { describe, expect, it } from "vitest";
-import { badgeTip } from "./hall";
+import { badgeTip } from "./hallBadges";
 import { EMPTY_LOBBY, reduceLobby, type LobbyState, type RoomView } from "./lobby";
 import { holdsBelt } from "./lobbyView";
 

@@ -7,9 +7,8 @@ import { describe, expect, it } from "vitest";
 import { login } from "./auth";
 import { ICON_SHEETS } from "./deckIcons";
 import { displayNameMissing, MAX_DISPLAY_NAME, passwordMissing, passwordRule } from "./fieldChecks";
+import { badgeName, badgeTip } from "./hallBadges";
 import {
-  badgeName,
-  badgeTip,
   defendText,
   everyDays,
   formWords,

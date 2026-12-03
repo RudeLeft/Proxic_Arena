@@ -1,0 +1,170 @@
+package net.barnflix.proxic.hall
+
+import java.time.Duration
+import java.time.Instant
+import java.util.UUID
+
+// The Hall's records -- spec 0018 H4 (today's four), spec 0135 (seven more).
+//
+// Each player's best for each record is kept as the walk goes (HallWalk);
+// the record is the best of the players still on the boards. A tie goes to
+// whoever set it first: a player's best only moves when it is beaten, not
+// equalled, and between players the earlier date wins. (Today's Longest win
+// streak and Most decks won with keep their own tie rule, by player.) Only
+// played-out games set a record (spec 0134).
+
+/** A player's best for one record. */
+class Best(
+    val value: Int,
+    val at: Instant?,
+    val detail: String = "",
+    val from: Instant? = null,
+)
+
+class RecordCounts {
+    /** Each record's best per player; [LOWEST] records keep the lowest. */
+    private val bests = HashMap<String, HashMap<UUID, Best>>()
+    private val seasonWins = HashMap<UUID, Int>()
+
+    fun newSeason() = seasonWins.clear()
+
+    private fun offer(
+        key: String,
+        userId: UUID,
+        best: Best,
+    ) {
+        val mine = bests.getOrPut(key) { HashMap() }
+        val before = mine[userId]
+        val better =
+            before == null ||
+                if (key in LOWEST) best.value < before.value else best.value > before.value
+        if (better) mine[userId] = best
+    }
+
+    /** A played-out game finished: [count] is the player's played-out games so far. */
+    fun played(
+        userId: UUID,
+        count: Int,
+        at: Instant,
+    ) = offer(MOST_GAMES, userId, Best(count, at))
+
+    /** A played-out win: its turn, time, the rating gap it beat, the rating it reached, and its season ("2026-11"). */
+    fun win(
+        game: HallGame,
+        gap: Int,
+        rating: Int,
+        month: String,
+    ) {
+        val winner = game.winner!!.userId
+        val beaten = game.loser!!.userId.toString()
+        val at = game.endedAt
+        game.turn?.let {
+            offer(FASTEST_WIN, winner, Best(it, at, game.winner!!.deck.name))
+            offer(LONGEST_GAME, winner, Best(it, at, beaten))
+        }
+        val wins = (seasonWins[winner] ?: 0) + 1
+        seasonWins[winner] = wins
+        offer(SEASON_WINS, winner, Best(wins, at, month))
+        offer(PEAK_RATING, winner, Best(rating, at))
+        if (gap > 0) offer(BIGGEST_UPSET, winner, Best(gap, at, beaten))
+        game.startedAt?.let { started ->
+            val minutes = Duration.between(started, at).toMinutes().toInt()
+            if (minutes > 0) offer(LONGEST_TIME, winner, Best(minutes, at, beaten, started))
+        }
+    }
+
+    /** The Belt's records from its reigns: the most days held, and the most played-out defences in one. */
+    fun belt(
+        reigns: List<Reign>,
+        now: Instant,
+    ) {
+        for (reign in reigns) {
+            val days = Duration.between(reign.from, reign.to ?: now).toDays().toInt()
+            // Set when the reign reached that many days.
+            val reached = reign.from.plus(Duration.ofDays(days.toLong()))
+            if (days > 0) {
+                offer(BELT_REIGN, reign.holder, Best(days, reached, if (reign.to == null) "now" else "", reign.from))
+            }
+            if (reign.defences.isNotEmpty()) {
+                offer(BELT_DEFENCES, reign.holder, Best(reign.defences.size, reign.defences.last(), "", reign.from))
+            }
+        }
+    }
+
+    /** The record holder among [counted] players: the best value, then the earliest. */
+    private fun holder(
+        key: String,
+        counted: (UUID) -> Boolean,
+    ): Pair<UUID, Best>? {
+        val byValue =
+            if (key in
+                LOWEST
+            ) {
+                compareBy<Map.Entry<UUID, Best>> { it.value.value }
+            } else {
+                compareByDescending { it.value.value }
+            }
+        return bests[key]
+            ?.entries
+            ?.filter { counted(it.key) }
+            ?.minWithOrNull(byValue.thenBy { it.value.at ?: Instant.MAX }.thenBy { it.key })
+            ?.let { it.key to it.value }
+    }
+
+    /** Every record that has a holder, today's four first, in the spec's order. */
+    fun records(
+        counts: PlayerCounts,
+        counted: (UUID) -> Boolean,
+    ): List<HallRecord> =
+        buildList {
+            fun add(
+                key: String,
+                label: String,
+            ) = holder(key, counted)?.let { (who, best) ->
+                add(HallRecord(key, label, who, best.value, best.detail, best.at, best.from))
+            }
+            add(FASTEST_WIN, "Fastest win")
+            counts.bestRun
+                .filter { counted(it.key) && it.value.count > 0 }
+                .maxWithOrNull(compareBy<Map.Entry<UUID, Run>> { it.value.count }.thenByDescending { it.key })
+                ?.let {
+                    add(
+                        HallRecord(
+                            "win-streak",
+                            "Longest win streak",
+                            it.key,
+                            it.value.count,
+                            "",
+                            it.value.to,
+                            it.value.from,
+                        ),
+                    )
+                }
+            add(LONGEST_GAME, "Longest game")
+            counts.deckWins
+                .filter { counted(it.key) }
+                .maxWithOrNull(
+                    compareBy<Map.Entry<UUID, HashMap<String, Int>>> { it.value.size }.thenByDescending { it.key },
+                )?.let { add(HallRecord("deck-count", "Most decks won with", it.key, it.value.size, "")) }
+            add(MOST_GAMES, "Most games played")
+            add(SEASON_WINS, "Most wins in a season")
+            add(PEAK_RATING, "Highest rating ever")
+            add(BIGGEST_UPSET, "Biggest upset")
+            add(BELT_REIGN, "Longest Belt reign")
+            add(BELT_DEFENCES, "Most Belt defences")
+            add(LONGEST_TIME, "Longest game (time)")
+        }
+
+    companion object {
+        const val FASTEST_WIN = "fastest-win"
+        const val LONGEST_GAME = "longest-game"
+        const val MOST_GAMES = "most-games"
+        const val SEASON_WINS = "season-wins"
+        const val PEAK_RATING = "peak-rating"
+        const val BIGGEST_UPSET = "biggest-upset"
+        const val BELT_REIGN = "belt-reign"
+        const val BELT_DEFENCES = "belt-defences"
+        const val LONGEST_TIME = "longest-time"
+        private val LOWEST = setOf(FASTEST_WIN)
+    }
+}

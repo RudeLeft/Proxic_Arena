@@ -214,14 +214,20 @@ describe("spec 0134 · the Belt and the podium (F-0134-C)", () => {
 });
 
 describe("spec 0134 · the leaderboard", () => {
-  it("has a badge column with today's chips, two then +N", async () => {
+  it("has a badge column (spec 0135: medallions, the best three by tier, then +N)", async () => {
     await open(hall());
     const first = document.querySelector("tbody tr.pa-hp-r1")!;
-    const chips = [...first.querySelectorAll(".pa-hp-badge")].map((b) => b.textContent);
-    expect(chips).toEqual(["Belt Holder", "On Fire", "+1"]);
-    expect(first.querySelector(".pa-hp-badge-more")!.getAttribute("title")).toBe(
-      "Giant Slayer: Beat the player leading the season, this season.",
+    // The tooltip says it all; the name (a screen reader's) is the badge and its tier.
+    const chips = [...first.querySelectorAll(".pa-hp-chip")].map((b) => b.getAttribute("title"));
+    expect(chips).toEqual([
+      "Belt Holder, Legendary: Holds the Champion's Belt right now.",
+      "On Fire, Epic: Three wins in a row (a loss or a draw ends the run).",
+      "Giant Slayer, Rare: Beat the player leading the season, this season.",
+    ]);
+    expect(first.querySelector(".pa-hp-chip")!.getAttribute("aria-label")).toBe(
+      "Belt Holder, Legendary",
     );
+    expect(first.querySelector(".pa-hp-badge-more")).toBeNull();
   });
 
   it("F-0134-B: with nobody ranked, a qualifying player is a full row", async () => {

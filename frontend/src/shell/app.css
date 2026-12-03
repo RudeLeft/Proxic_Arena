@@ -3784,15 +3784,28 @@
   .pa-app:has(.pa-hall-page) {
     height: 100vh;
   }
+  /* Spec 0135: the first screen is still the window's height (H6); the
+   * badge wall is below it, and the page scrolls to it ("Pat scrolls to
+   * Badges"). The window itself never scrolls: the page does. */
   .pa-hall-page {
+    /* The containing block of anything placed absolutely inside it (a
+     * screen reader's words on a locked medallion), so it scrolls and is
+     * clipped with the page instead of making the window scroll. */
+    position: relative;
     min-height: 0;
-    overflow: hidden;
+    overflow-x: hidden;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    padding: 24px 32px;
+  }
+  .pa-hp-screen {
+    height: 100%;
+    min-height: 0;
     display: grid;
     grid-template-rows: auto auto minmax(0, 1fr);
     gap: 20px;
-    padding: 24px 32px;
   }
-  .pa-hall-page > .pa-page-head {
+  .pa-hp-screen > .pa-page-head {
     margin-bottom: 0;
   }
 }
@@ -4150,34 +4163,79 @@
 }
 .pa-hp-badges {
   display: flex;
-  gap: 4px;
+  align-items: center;
+  gap: 6px;
   overflow: hidden;
 }
-/* Today's badge chips, restyled (medallions are spec 0135's). */
-.pa-hp-badge {
+/* Spec 0135 -- a badge is a medallion: a symbol in a ring, bronze for
+ * Common, silver for Rare, violet for Epic, glowing gold for Legendary
+ * (owner decision 3). The symbol is drawn from the page's own set
+ * (hallSymbols.tsx): no picture file. The tier is also in words. */
+.pa-tier-common {
+  --pa-ring: conic-gradient(from 200deg, #6b4a2e, #c58b57, #6b4a2e, #a06a3c, #6b4a2e);
+  --pa-ring-ink: #e0b48a;
+  --pa-tier-word: #c58b57;
+}
+.pa-tier-rare {
+  --pa-ring: conic-gradient(from 200deg, #6d7682, #e2e8ef, #6d7682, #b8c1cc, #6d7682);
+  --pa-ring-ink: #e8eef5;
+  --pa-tier-word: #c9d1db;
+}
+.pa-tier-epic {
+  --pa-ring: conic-gradient(from 200deg, #4b3aa0, #a89cff, #4b3aa0, #8a7ef0, #4b3aa0);
+  --pa-ring-ink: #cfc8ff;
+  --pa-tier-word: #a89cff;
+}
+.pa-tier-legendary {
+  --pa-ring: conic-gradient(from 200deg, #8a5a1c, #ffd98a, #8a5a1c, #f0b44f, #8a5a1c);
+  --pa-ring-ink: #ffe2a3;
+  --pa-tier-word: #f0c477;
+  --pa-ring-glow: 0 0 22px rgb(240 180 79 / 35%);
+}
+.pa-hp-chip,
+.pa-hp-medal {
+  position: relative;
   flex: none;
-  padding: 3px 8px;
-  border-radius: 13px;
-  background: #1d2530;
-  font-size: var(--pa-size-xs);
-  font-weight: 600;
-  line-height: 1.3;
-  white-space: nowrap;
-  color: #c1c8d2;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--pa-ring);
+  color: var(--pa-ring-ink);
+  box-shadow: var(--pa-ring-glow, none);
+}
+.pa-hp-chip::before,
+.pa-hp-medal::before {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #2a3240, #121821);
+}
+.pa-hp-chip svg,
+.pa-hp-medal svg {
+  position: relative;
+  fill: currentColor;
+}
+.pa-hp-chip {
+  width: 26px;
+  height: 26px;
   cursor: help;
 }
-.pa-hp-badge-on-fire {
-  background: rgb(240 140 80 / 16%);
-  color: #f4b38a;
+.pa-hp-chip.pa-tier-legendary {
+  box-shadow: 0 0 8px rgb(240 180 79 / 35%);
 }
-.pa-hp-badge-belt,
-.pa-hp-badge-giant-slayer {
-  background: rgb(224 164 74 / 14%);
-  color: var(--pa-brass-hi);
+.pa-hp-chip svg {
+  width: 14px;
+  height: 14px;
 }
+/* Counts in the numbers face (Barlow 700, preloaded): the same width on
+ * every computer, so a fixed-width cell never cuts them (b1847c05's rule). */
 .pa-hp-badge-more {
-  background: transparent;
+  font-family: var(--pa-display);
+  font-weight: 700;
+  font-size: var(--pa-size-sm);
   color: var(--pa-muted);
+  cursor: help;
 }
 .pa-hp-rating {
   font-family: var(--pa-display);
@@ -4538,12 +4596,163 @@
     width: 12%;
   }
 }
+/* 6 · The badge wall (spec 0135, canvas 2 pin 6). */
+.pa-hp-symbols {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+.pa-hp-wall {
+  margin-top: 24px;
+}
+.pa-hp-wall > .pa-panel-head .pa-panel-actions {
+  margin-left: auto;
+}
+.pa-hp-wall-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 14px;
+  margin: 0;
+  padding: 18px 20px 22px;
+  list-style: none;
+}
+.pa-hp-medal-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 16px 10px 14px;
+  border: 1px solid var(--pa-line-soft);
+  border-radius: 12px;
+  background: #161c26;
+  text-align: center;
+}
+.pa-hp-medal {
+  width: 76px;
+  height: 76px;
+  margin-bottom: 10px;
+}
+.pa-hp-medal::before {
+  inset: 6px;
+}
+.pa-hp-medal svg {
+  width: 34px;
+  height: 34px;
+}
+.pa-hp-medal-name {
+  font-size: var(--pa-size-base);
+  color: var(--pa-ink-hi);
+}
+.pa-hp-medal-how {
+  min-height: 36px;
+  margin: 4px 0 8px;
+  font-size: var(--pa-size-sm);
+  line-height: 1.35;
+  color: var(--pa-muted);
+}
+.pa-hp-tier {
+  font-family: var(--pa-display);
+  font-weight: 700;
+  font-size: var(--pa-size-xs);
+  line-height: 1;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--pa-tier-word);
+}
+.pa-hp-medal-by {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 40px;
+  margin-top: 10px;
+}
+.pa-hp-face {
+  position: relative;
+  display: inline-flex;
+  margin-left: -8px;
+  border: 2px solid #161c26;
+  border-radius: 50%;
+  outline: none;
+}
+.pa-hp-face:first-child {
+  margin-left: 0;
+}
+.pa-hp-face:focus-visible {
+  border-color: var(--pa-brass);
+}
+.pa-hp-face-tip {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  z-index: 2;
+  display: none;
+  padding: 6px 10px;
+  border: 1px solid var(--pa-line);
+  border-radius: 6px;
+  background: #0d1118;
+  font-size: var(--pa-size-sm);
+  white-space: nowrap;
+  color: var(--pa-ink);
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.pa-hp-face:hover .pa-hp-face-tip,
+.pa-hp-face:focus .pa-hp-face-tip {
+  display: block;
+}
+.pa-hp-medal-more {
+  margin-left: 6px;
+  font-family: var(--pa-display);
+  font-weight: 700;
+  font-size: var(--pa-size-sm);
+  color: var(--pa-muted);
+}
+.pa-hp-medal-none {
+  font-size: var(--pa-size-sm);
+  color: var(--pa-muted);
+}
+.pa-hp-medal-prog {
+  margin-top: 8px;
+  font-family: var(--pa-display);
+  font-weight: 700;
+  font-size: var(--pa-size-xs);
+  letter-spacing: 0.06em;
+  color: var(--pa-muted);
+}
+.pa-hp-medal-prog .pa-hp-bar {
+  width: 90px;
+}
+/* Not earned yet: greyed (the words say it too). */
+.pa-hp-locked .pa-hp-medal {
+  filter: grayscale(1) brightness(0.55);
+  box-shadow: none;
+}
+.pa-hp-locked .pa-hp-medal-name {
+  color: #9aa1ab;
+}
+.pa-hp-wall-note {
+  margin: 0;
+  padding: 0 20px 18px;
+  font-size: var(--pa-size-sm);
+  color: var(--pa-muted);
+}
+@media (min-width: 2400px) {
+  .pa-hp-wall-grid {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+  }
+}
+
 /* A phone or a narrow window: stack, and let the page scroll (owner H6). */
 @media (max-width: 1099px) {
-  .pa-hall-page {
+  .pa-hall-page,
+  .pa-hp-screen {
     display: flex;
     flex-direction: column;
     gap: 16px;
+  }
+  .pa-hp-wall-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
   .pa-hp-hero-row,
   .pa-hp-lower {

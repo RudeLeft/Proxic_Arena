@@ -4,25 +4,31 @@ import net.barnflix.proxic.PlayerWords
 import java.time.Instant
 import java.util.UUID
 
-// Badges, records and rivalries — spec 0018 H4.
+// Badges, records and rivalries — spec 0018 H4, spec 0135.
 //
 // All from the finished games, all time unless a badge says "this
 // season". Only what the games record: badges that need more (life
-// totals, say) wait until the games keep it.
+// totals, say) wait until the games keep it (spec 0136).
+//
+// Spec 0135: the badges and records are counted in the Hall's one walk over
+// the games (HallWalk: per-player running counts, never a filter over all
+// games per player); this class puts each player's badges together from it.
 //
 // Spec 0134 (owner decision 2, "only played-out games"): a game ended by
 // a concession ("(seat S conceded)", parsed into HallGame.concededSeat)
 // counts for no record and no badge. It still counts for the rating,
 // wins, form, the leaderboard, the Belt and Latest (Hall.kt), and for
-// the rivalries. In a run of wins (On Fire, Longest win streak) a
+// the rivalries. In a run of wins (On Fire, Longest win streak, Nemesis) a
 // conceded win is passed over, neither adding to the run nor ending it;
 // a conceded loss is still a loss and ends it. Never Conceded is about
 // the player's own concessions, so it reads every game, as before.
 
-/** A badge on the leaderboard: a key the page styles, and its words. */
+/** A badge on the leaderboard: a key the page styles, its words, and its tier ("rare"). */
 data class Badge(
     val key: String,
     val label: String,
+    val tier: Tier = Tier.COMMON,
+    val level: Int = 0,
 )
 
 /** A record: what, who, the figure, a line of detail, and when (spec 0134: the card's date). */
@@ -34,7 +40,7 @@ data class HallRecord(
     val detail: String,
     /** When it was set: the game's end, or a run's last game. */
     val at: Instant? = null,
-    /** A run's first game (Longest win streak). */
+    /** A run's first game (Longest win streak), a reign's first day. */
     val from: Instant? = null,
 )
 
@@ -51,146 +57,78 @@ data class Rivalry(
 
 class Highlights(
     private val all: List<HallGame>,
-    private val season: List<HallGame>,
+    private val walk: HallWalk,
+    private val belt: BeltState,
 ) {
-    /** A run of wins: how many, and its first and last game's end. */
-    private class Run(
-        val count: Int,
-        val from: Instant?,
-        val to: Instant?,
-    )
+    private val counts get() = walk.counts
 
-    /**
-     * Each player's current run (On Fire) and best run (Longest win streak),
-     * all time, in one pass. A draw or a loss ends a run; a conceded win is
-     * passed over (spec 0134).
-     */
-    private val runs: Pair<Map<UUID, Run>, Map<UUID, Run>> by lazy {
-        val run = HashMap<UUID, Run>()
-        val best = HashMap<UUID, Run>()
-        for (game in all) {
-            for (seat in game.seats) {
-                val won = game.winner?.userId == seat.userId
-                if (won && !game.playedOut) continue
-                val before = run[seat.userId]
-                val now =
-                    if (won) {
-                        Run(
-                            (before?.count ?: 0) + 1,
-                            before?.from?.takeIf { before.count > 0 } ?: game.endedAt,
-                            game.endedAt,
-                        )
-                    } else {
-                        Run(0, null, null)
-                    }
-                run[seat.userId] = now
-                if (now.count > (best[seat.userId]?.count ?: 0)) best[seat.userId] = now
-            }
-        }
-        run to best
-    }
-
-    /** Distinct decks each player has won a played-out game with, all time. */
-    private val decksWonWith: Map<UUID, Int> by lazy {
-        all
-            .filter { it.playedOut }
-            .mapNotNull { it.winner }
-            .groupBy { it.userId }
-            .mapValues { (_, seats) -> seats.map { it.deck.key }.distinct().size }
-    }
-
-    /** Players who beat the season's leader (as it stood just before) this season. */
-    private val giantSlayers: Set<UUID> by lazy {
-        val table = RatingTable()
-        val slayers = HashSet<UUID>()
-        for (game in season) {
-            val leader = table.ranked(Seasons.RANKED).firstOrNull()?.userId
-            if (leader != null && game.playedOut &&
-                game.loser?.userId == leader
-            ) {
-                game.winner?.let { slayers += it.userId }
-            }
-            table.play(game)
-        }
-        slayers
-    }
-
-    fun badges(
-        userId: UUID,
-        beltHolder: UUID?,
-    ): List<Badge> =
+    /** Every badge [userId] has now, best tier first, then the newest (spec 0135's leaderboard order). */
+    fun earned(userId: UUID): List<Earned> =
         buildList {
-            if (userId == beltHolder) add(Badge("belt", "Belt Holder"))
-            val streak = runs.first[userId]?.count ?: 0
-            if (streak >= ON_FIRE) add(Badge("on-fire", "On Fire: ${PlayerWords.number(streak)} wins in a row"))
-            if (userId in giantSlayers) add(Badge("giant-slayer", "Giant Slayer"))
-            if (season.any {
-                    it.playedOut && it.winner?.userId == userId && (it.turn ?: Int.MAX_VALUE) <= SPEED_TURN
-                }
-            ) {
-                add(Badge("speed-demon", "Speed Demon"))
+            addAll(counts.ledger.of(userId))
+            if (userId == belt.holder) add(Earned(BadgeKind.BELT, belt.since ?: Belt.START))
+            counts.run[userId]?.takeIf { it.count >= ON_FIRE }?.let {
+                add(Earned(BadgeKind.ON_FIRE, it.hot ?: it.to ?: Instant.EPOCH, run = it.count))
             }
-            val played = all.filter { it.seatOf(userId) != null }
-            if (played.size >= NEVER_CONCEDED_GAMES && played.none { it.concededSeat == it.seatOf(userId)?.seat }) {
-                add(Badge("never-conceded", "Never Conceded"))
-            }
-            if ((decksWonWith[userId] ?: 0) >= DECK_MASTER) add(Badge("deck-master", "Deck Master"))
-        }
+            counts.seasonal[userId]?.forEach { (kind, at) -> add(Earned(kind, at)) }
+            counts.neverConceded(userId)?.let { add(Earned(BadgeKind.NEVER_CONCEDED, it)) }
+        }.sortedWith(BEST_FIRST)
 
-    fun records(counted: (UUID) -> Boolean): List<HallRecord> =
-        buildList {
-            val wins = all.filter { it.playedOut && it.turn != null && it.winner?.userId?.let(counted) == true }
-            wins
-                .minWithOrNull(compareBy<HallGame> { it.turn }.thenBy { it.endedAt })
-                ?.let { game ->
-                    val winner = game.winner!!
-                    add(
-                        HallRecord(
-                            "fastest-win",
-                            "Fastest win",
-                            winner.userId,
-                            game.turn!!,
-                            winner.deck.name,
-                            game.endedAt,
-                        ),
-                    )
-                }
-            runs.second
-                .filter { counted(it.key) && it.value.count > 0 }
-                .maxWithOrNull(compareBy<Map.Entry<UUID, Run>> { it.value.count }.thenByDescending { it.key })
-                ?.let {
-                    add(
-                        HallRecord(
-                            "win-streak",
-                            "Longest win streak",
-                            it.key,
-                            it.value.count,
-                            "",
-                            it.value.to,
-                            it.value.from,
-                        ),
-                    )
-                }
-            wins
-                .maxWithOrNull(compareBy<HallGame> { it.turn }.thenByDescending { it.endedAt })
-                ?.let { game ->
-                    val beaten = game.loser!!.userId.toString()
-                    add(
-                        HallRecord(
-                            "longest-game",
-                            "Longest game",
-                            game.winner!!.userId,
-                            game.turn!!,
-                            beaten,
-                            game.endedAt,
-                        ),
-                    )
-                }
-            decksWonWith
-                .filter { counted(it.key) }
-                .maxWithOrNull(compareBy<Map.Entry<UUID, Int>> { it.value }.thenByDescending { it.key })
-                ?.let { add(HallRecord("deck-count", "Most decks won with", it.key, it.value, "")) }
+    /** The leaderboard's badges for [userId], best first. */
+    fun badges(userId: UUID): List<Badge> = earned(userId).map { it.toBadge() }
+
+    /** Who has each badge, newest first: for the badge wall (only players still on the boards). */
+    fun wall(counted: (UUID) -> Boolean): Map<BadgeKind, List<Pair<UUID, Earned>>> {
+        val players = (counts.ledger.players + listOfNotNull(belt.holder) + counts.run.keys + counts.seasonal.keys)
+        val byKind = HashMap<BadgeKind, MutableList<Pair<UUID, Earned>>>()
+        for (who in players.filter(counted)) {
+            for (badge in earned(who)) byKind.getOrPut(badge.kind) { mutableListOf() } += who to badge
         }
+        return byKind.mapValues { (_, holders) -> holders.sortedWith(NEWEST) }
+    }
+
+    /** How far [userId] is towards each badge that counts towards something ("31 / 100"). */
+    fun progress(userId: UUID): List<Progress> {
+        val have = earned(userId).associateBy { it.kind }
+        return buildList {
+            val played = counts.playedOut(userId)
+            BadgeKind.GAME_LEVELS
+                .firstOrNull { it > played }
+                ?.let { add(Progress(BadgeKind.GAMES, played, it)) }
+
+            fun towards(
+                kind: BadgeKind,
+                count: Int,
+                need: Int,
+            ) {
+                if (kind !in have) add(Progress(kind, minOf(count, need), need))
+            }
+            if (!counts.hasConceded(
+                    userId,
+                )
+            ) {
+                towards(BadgeKind.NEVER_CONCEDED, counts.gamesPlayed(userId), NEVER_CONCEDED_GAMES)
+            }
+            val decks = counts.deckWins[userId]
+            towards(BadgeKind.DECK_MASTER, decks?.size ?: 0, DECK_MASTER)
+            towards(BadgeKind.LOYAL, decks?.values?.maxOrNull() ?: 0, PlayerCounts.LOYAL)
+            towards(BadgeKind.NEMESIS, counts.nemesisRun(userId), PlayerCounts.NEMESIS)
+            towards(BadgeKind.IRON_MAN, counts.bestDay[userId] ?: 0, PlayerCounts.IRON_MAN)
+            towards(BadgeKind.ON_FIRE, counts.run[userId]?.count ?: 0, ON_FIRE)
+            if (userId == belt.holder) {
+                towards(
+                    BadgeKind.IRON_WALL,
+                    belt.reigns
+                        .lastOrNull()
+                        ?.defences
+                        ?.size ?: 0,
+                    HallWalk.IRON_WALL,
+                )
+            }
+        }
+    }
+
+    fun records(counted: (UUID) -> Boolean): List<HallRecord> = walk.records.records(counts, counted)
 
     /** Every pairing that has played, most games first. */
     fun rivalries(counted: (UUID) -> Boolean): List<Rivalry> =
@@ -209,9 +147,21 @@ class Highlights(
             }.sortedWith(compareByDescending<Rivalry> { it.games }.thenBy { it.a })
 
     companion object {
+        private val NEWEST = compareByDescending<Pair<UUID, Earned>> { it.second.at }.thenBy { it.first }
         const val ON_FIRE = 3
         const val SPEED_TURN = 5
         const val NEVER_CONCEDED_GAMES = 10
         const val DECK_MASTER = 5
     }
+}
+
+/** A badge in the leaderboard's words: "On Fire: four wins in a row", "Veteran", "Usurper". */
+fun Earned.toBadge(): Badge {
+    val label =
+        when (kind) {
+            BadgeKind.ON_FIRE -> "On Fire: ${PlayerWords.number(run)} wins in a row"
+            BadgeKind.GAMES -> BadgeKind.gamesName(level)
+            else -> kind.title
+        }
+    return Badge(kind.key, label, tier, level)
 }

@@ -24,6 +24,21 @@ data class BeltEvent(
     val to: UUID?,
 )
 
+/**
+ * Spec 0135 -- one holder's time with the Belt: from [from] until [to] (null:
+ * still holding it), the played-out defences' dates, and whether it was
+ * taken by beating the holder in a played-out game (Usurper). Defences and
+ * takings in a game ended by a concession still count for the Belt itself,
+ * but for no badge or record (spec 0134), so they are not listed here.
+ */
+data class Reign(
+    val holder: UUID,
+    val from: Instant,
+    val to: Instant?,
+    val defences: List<Instant>,
+    val usurped: Boolean,
+)
+
 data class BeltState(
     val holder: UUID?,
     val since: Instant?,
@@ -31,6 +46,8 @@ data class BeltState(
     val events: List<BeltEvent>,
     /** Spec 0048 -- when the holder must have finished a game by; null with no holder. */
     val defendBy: Instant? = null,
+    /** Spec 0135 -- every reign, oldest first, the last one open while somebody holds it. */
+    val reigns: List<Reign> = emptyList(),
 )
 
 class Belt(
@@ -46,6 +63,11 @@ class Belt(
     private val events = mutableListOf<BeltEvent>()
     private val lastPlayed = HashMap<UUID, Instant>()
 
+    // Spec 0135 -- the reign being walked: its played-out defences, and how it began.
+    private val reigns = mutableListOf<Reign>()
+    private var reignDefences = mutableListOf<Instant>()
+    private var usurped = false
+
     fun at(now: Instant): BeltState {
         holder = firstHolder()
         since = holder?.let { START }
@@ -59,7 +81,8 @@ class Belt(
         vacateIfIdle(now)
         val current = holder
         val defendBy = current?.let { listOfNotNull(since, lastPlayed[it]).maxOrNull()?.plus(IDLE) }
-        return BeltState(current, since, defences, events.toList(), defendBy)
+        val open = current?.let { listOf(Reign(it, since ?: START, null, reignDefences.toList(), usurped)) }.orEmpty()
+        return BeltState(current, since, defences, events.toList(), defendBy, reigns.toList() + open)
     }
 
     /** Every reset before [at]: the Belt goes to nobody (the idle rule first, as it fell due). */
@@ -71,6 +94,7 @@ class Belt(
             val reset = pending.removeFirst()
             vacateIfIdle(reset)
             events += BeltEvent(reset, BeltChange.RESET, holder, null)
+            closeReign(reset)
             holder = null
             since = reset
             defences = 0
@@ -98,9 +122,19 @@ class Belt(
         val winner = game.winner?.userId ?: return
         val current = holder
         when {
-            current == null -> take(winner, game.endedAt, BeltChange.TAKEN)
-            current == winner -> defences++
-            game.seatOf(current) != null -> take(winner, game.endedAt, BeltChange.TAKEN)
+            current == null -> {
+                take(winner, game.endedAt, BeltChange.TAKEN)
+            }
+
+            current == winner -> {
+                defences++
+                if (game.playedOut) reignDefences += game.endedAt
+            }
+
+            game.seatOf(current) != null -> {
+                take(winner, game.endedAt, BeltChange.TAKEN)
+                usurped = game.playedOut
+            }
         }
     }
 
@@ -138,9 +172,17 @@ class Belt(
         change: BeltChange,
     ) {
         events += BeltEvent(at, change, holder, to)
+        closeReign(at)
         holder = to
         since = at
         defences = 0
+    }
+
+    /** Spec 0135 -- the holder's reign ends at [at] (the next starts with no defences, not usurped). */
+    private fun closeReign(at: Instant) {
+        holder?.let { reigns += Reign(it, since ?: START, at, reignDefences.toList(), usurped) }
+        reignDefences = mutableListOf()
+        usurped = false
     }
 
     companion object {

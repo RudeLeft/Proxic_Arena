@@ -5,7 +5,7 @@
 
 import { learnAvatars } from "./knownAvatars";
 import { primedFetch } from "./early";
-import { capital, countWords, numberWord } from "./words";
+import { countWords, numberWord } from "./words";
 
 export interface HallDeck {
   name: string;
@@ -40,8 +40,40 @@ export interface HallRow {
   losses: number;
   draws: number;
   form: string;
-  badges: { key: string; label: string }[];
+  /** Best first (spec 0135: the best tier, then the newest). */
+  badges: HallRowBadge[];
   deck: HallDeck | null;
+}
+
+/** Spec 0135 — a badge's tier: the medallion's ring, and its word. */
+export type Tier = "common" | "rare" | "epic" | "legendary";
+
+export interface HallRowBadge {
+  key: string;
+  label: string;
+  /** Spec 0135; absent from an older server. */
+  tier?: Tier;
+}
+
+/** Spec 0135 — a player who has a badge, and when they earned it. */
+export interface HallBadgeHolder {
+  userId: string;
+  at: string;
+  /** Regular 1, Veteran 2, Centurion 3 (the "games" badge only). */
+  level?: number | null;
+}
+
+/** Spec 0135 — one badge on the wall: who has it, newest first. */
+export interface HallWallBadge {
+  key: string;
+  holders: HallBadgeHolder[];
+}
+
+/** Spec 0135 — how far the viewer is towards a badge ("31 of 100"). */
+export interface HallProgress {
+  key: string;
+  have: number;
+  need: number;
 }
 
 export interface HallRecord {
@@ -119,6 +151,10 @@ export interface Hall {
    * lobby's list arrives. Names still come from that list.
    */
   avatars?: Record<string, string | null>;
+  /** Spec 0135 — the badge wall; absent from an older server. */
+  badges?: HallWallBadge[];
+  /** Spec 0135 — the viewer's progress towards the badges that count. */
+  progress?: HallProgress[];
 }
 
 /** The Hall, or null when it could not be read. */
@@ -193,55 +229,12 @@ export function remindHolder(defendBy: string | null | undefined, now: number): 
   return !!defendBy && Date.parse(defendBy) - now <= REMIND_MS;
 }
 
-/**
- * Spec 0114 (W2-151) -- a badge's name on its chip: "On Fire", never the run
- * the server writes after it ("On Fire: six wins in a row"), which the
- * tooltip says ({@link badgeTip}). Keeps the chip as short as it was.
- */
-export function badgeName(badge: { label: string }): string {
-  return badge.label.split(/:| · /)[0]!.trim();
-}
-
-/** Spec 0019 — what a badge means, for its tooltip. */
-export function badgeTip(badge: { key: string; label: string }): string {
-  switch (badge.key) {
-    case "belt":
-      return "Holds the Champion's Belt right now.";
-    case "on-fire": {
-      return `${capital(numberWord(runOf(badge.label)))} wins in a row (a loss or a draw ends the run).`;
-    }
-    case "giant-slayer":
-      return "Beat the player leading the season, this season.";
-    case "speed-demon":
-      return "Won a game by turn five this season.";
-    case "never-conceded":
-      return "Played ten or more games and never conceded one.";
-    case "deck-master":
-      return "Won with five or more different decks.";
-    default:
-      return badge.label;
-  }
-}
-
 /** "1,184" */
 export const ratingText = (rating: number) => rating.toLocaleString("en");
 
 /** "won nine of 12", "won three of five" */
 export const wonText = (wins: number, games: number) =>
   `won ${numberWord(wins)} of ${numberWord(games)}`;
-
-/**
- * The run in an On Fire badge's label, whether the server writes it in
- * digits ("On Fire · 5") or words ("On Fire: five wins in a row"); three,
- * the badge's least, when it says neither.
- */
-function runOf(label: string): number {
-  const digits = label.match(/\d+/)?.[0];
-  if (digits) return Number(digits);
-  const words = label.toLowerCase().split(/[^a-z]+/);
-  for (let n = 10; n >= 0; n--) if (words.includes(numberWord(n))) return n;
-  return 3;
-}
 
 /** Win share, whole percent; draws count as games. */
 export function winPercent(row: Pick<HallRow, "wins" | "losses" | "draws">): number {
@@ -317,16 +310,49 @@ export function recordDetail(record: HallRecord, name: (userId: string) => strin
     }
     case "deck-count":
       return "different decks";
+    // Spec 0135's records.
+    case "most-games":
+      return ["games played out", when].filter(Boolean).join(" · ");
+    case "season-wins":
+      return record.detail ? `${monthName(record.detail)} ${record.detail.slice(0, 4)}` : when;
+    case "peak-rating":
+      return when ? `reached ${when}` : "";
+    case "biggest-upset":
+    case "longest-time":
+      return [`beat ${name(record.detail)}`, when].filter(Boolean).join(" · ");
+    case "belt-reign": {
+      const from = record.from ? dayText(record.from) : "";
+      if (record.detail === "now") return from ? `since ${from}, and holding` : "and holding";
+      return from && when ? `from ${from}` : when;
+    }
+    case "belt-defences":
+      return record.from ? `in the reign from ${dayText(record.from)}` : when;
     default:
       return [record.detail, when].filter(Boolean).join(" · ");
   }
 }
 
-/** Spec 0134 — a record's figure: "Turn 4" for a turn, the number otherwise. */
+/**
+ * Spec 0134 — a record's figure: "Turn 4" for a turn, the number otherwise;
+ * spec 0135: "1,140" for a rating, "220 points", "12 days", "95 minutes".
+ */
 export function recordValue(record: Pick<HallRecord, "key" | "value">): string {
-  return record.key === "fastest-win" || record.key === "longest-game"
-    ? `Turn ${record.value}`
-    : String(record.value);
+  const v = record.value;
+  switch (record.key) {
+    case "fastest-win":
+    case "longest-game":
+      return `Turn ${v}`;
+    case "peak-rating":
+      return ratingText(v);
+    case "biggest-upset":
+      return `${v} ${v === 1 ? "point" : "points"}`;
+    case "belt-reign":
+      return `${v} ${v === 1 ? "day" : "days"}`;
+    case "longest-time":
+      return `${v} ${v === 1 ? "minute" : "minutes"}`;
+    default:
+      return String(v);
+  }
 }
 
 /**

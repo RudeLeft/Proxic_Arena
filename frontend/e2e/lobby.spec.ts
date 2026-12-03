@@ -733,6 +733,68 @@ test("the Hall: Belt hero, podium with First centred and tallest, one screen (sp
   await page.screenshot({ path: "test-results/seen/hall-2560.png" });
 });
 
+test("the Hall's badge wall: below the first screen, 21 medallions drawn in the page, filters and earn dates (spec 0135)", async ({
+  page,
+}) => {
+  // F-0135-C (browser) and F-0135-E (no picture requests from the
+  // medallions). Whatever games this database holds: the first screen is
+  // still the window (H6), the wall is under it and the page scrolls to it,
+  // every badge is there, in the server's order of what the viewer has, and
+  // the only pictures the Hall asks for are the faces and the pictures it
+  // already had (trophies, Belt).
+  await signIn(page);
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  const pictures: string[] = [];
+  page.on("request", (r) => {
+    if (r.resourceType() === "image") pictures.push(new URL(r.url()).pathname);
+  });
+  await page.goto("/hall");
+  const wall = page.getByRole("region", { name: "Badges" });
+  await wall.locator(".pa-hp-medal-card").first().waitFor();
+  const first = await page.evaluate(() => ({
+    fits: document.documentElement.scrollHeight <= window.innerHeight,
+    wallTop: document.querySelector(".pa-hp-wall")!.getBoundingClientRect().top,
+  }));
+  expect(first.fits).toBe(true);
+  expect(first.wallTop).toBeGreaterThanOrEqual(1080 - 30);
+  await wall.scrollIntoViewIfNeeded();
+  await expect(wall.locator(".pa-hp-medal-card")).toHaveCount(21);
+  const hall = (await (await page.request.get("/api/hall")).json()) as {
+    badges: { key: string; holders: { userId: string }[] }[];
+  };
+  const me = (await (await page.request.get("/api/auth/me")).json()) as {
+    user: { userId: string };
+  };
+  const mine = hall.badges.filter((b) => b.holders.some((h) => h.userId === me.user.userId));
+  await expect(wall.getByTestId("badge-count")).toHaveText(new RegExp(`of 21$`));
+  // Mine: exactly the badges the server says the viewer has; Still to earn: the others.
+  await wall.getByRole("button", { name: "Mine" }).click();
+  await expect(wall.locator(".pa-hp-medal-card")).toHaveCount(mine.length || 0);
+  await wall.getByRole("button", { name: "Still to earn" }).click();
+  await expect(wall.locator(".pa-hp-medal-card")).toHaveCount(21 - mine.length);
+  await expect(wall.locator(".pa-hp-medal-card:not(.pa-hp-locked)")).toHaveCount(0);
+  await wall.getByRole("button", { name: "Everyone's" }).click();
+  // A face's hover says when that player earned it.
+  const face = wall.locator(".pa-hp-face").first();
+  if ((await face.count()) > 0) {
+    await face.hover();
+    await expect(face.getByRole("tooltip")).toBeVisible();
+    await expect(face.getByRole("tooltip")).toHaveText(/(earned it on|since) [A-Z][a-z]{2} \d+$/);
+  }
+  // No picture comes from a medallion: they are <use> of the page's symbols.
+  expect(await wall.locator(".pa-hp-medal img, .pa-hp-chip img").count()).toBe(0);
+  // Every picture fetched is one the page shows outside a medallion (faces,
+  // trophies, the Belt, deck icons, the logo): addresses are hashed, so they
+  // are matched against the page's own <img>s.
+  const shown = await page.evaluate(() =>
+    [...document.images]
+      .filter((img) => !img.closest(".pa-hp-medal, .pa-hp-chip"))
+      .map((img) => new URL(img.currentSrc || img.src).pathname),
+  );
+  expect(pictures.filter((p) => !shown.includes(p))).toEqual([]);
+  await page.screenshot({ path: "test-results/seen/hall-badge-wall.png" });
+});
+
 test("spec 0060: a 12-letter name and its away line fit the players column, which grows with the screen", async ({
   browser,
 }) => {
