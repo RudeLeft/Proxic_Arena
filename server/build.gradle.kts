@@ -21,6 +21,8 @@ fun pinned(name: String): String = providers.gradleProperty(name).get()
 val ktorVersion = pinned("ktorVersion")
 val logbackVersion = pinned("logbackVersion")
 val slf4jVersion = pinned("slf4jVersion")
+val typesafeConfigVersion = pinned("typesafeConfigVersion")
+val jansiVersion = pinned("jansiVersion")
 val junitVersion = pinned("junitVersion")
 val hikariVersion = pinned("hikariVersion")
 val postgresVersion = pinned("postgresVersion")
@@ -49,6 +51,10 @@ dependencies {
     // Ktor) resolves to the pinned patch (spec 0130 follow-up, 2026-12-02).
     constraints {
         implementation("org.slf4j:slf4j-api:$slf4jVersion")
+        // Ktor's config reader and console colours, same reason (second
+        // audit follow-up, 2026-12-02).
+        implementation("com.typesafe:config:$typesafeConfigVersion")
+        implementation("org.fusesource.jansi:jansi:$jansiVersion")
     }
 
     // Database (PHASE_01 1.36-1.38). The driver and Flyway are
