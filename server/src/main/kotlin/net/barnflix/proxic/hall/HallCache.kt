@@ -18,11 +18,12 @@ import java.util.concurrent.atomic.AtomicReference
 //   a deck the Hall    DeckAccessListener.deckShown (its icon, its colours,
 //   shows              its deletion)
 //
-// What is kept is the Hall itself, never an answer worked out from it for a
-// moment in time: every view, place and Belt is still worked out for "now"
-// on each read (Hall takes `now` everywhere), so a season ending or a Belt
-// falling due needs no invalidation. StandingsSource keeps its places for as
-// long as Hall.steadyUntil says they hold.
+// What is kept is the Hall itself; what is worked out from it is kept only
+// for as long as it holds for "now" (Hall takes `now` everywhere), so a
+// season ending or a Belt falling due needs no invalidation. StandingsSource
+// keeps its places for as long as Hall.steadyUntil says they hold; spec 0136
+// keeps the Hall's walk, badges and records with the Hall (HallKept) until
+// the season ends, the defend-by date passes or an open reign gains a day.
 
 class HallCache(
     /** No keeping when false: every read goes to the database (tests that write and read straight away). */

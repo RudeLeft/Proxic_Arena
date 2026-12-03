@@ -225,19 +225,22 @@ git-ignored `local/notes/p0136/`.
   Alice's; a mulligan, Alice one, Bob none. Each counted once: either seat's boards alone give the same
   numbers as both seats' through the routing. Also: self-damage is nobody's damage dealt, an unnamed
   source is the opponent's; the most in one turn and spells per turn added up at the turn's change.
-- **F-0136-B** (real game on stack B, `match-alternate-win.spec.ts`, Edge, one worker, no retries: 1
-  passed, 1.4 min, `local/notes/p0136/e2e-alternate-win.txt`). The database afterwards
-  (`db-after-real-game.txt`): the game `ENDED`, "winner:seat 1 on turn 40 (has won due to effect of
-  'Laboratory Maniac')", and **one `match_player_numbers` row per player**: RudeLeft (seat 1) 4 spells,
-  most 1 in a turn, 1 mulligan, life 20 throughout, no damage; Pat (seat 2) all zero, life 20. The game
-  ended by an alternate win, so `loss_reason` is NULL there (the worker sends none for one; the card is
-  in the summary). The end reason being saved is proven by the unit half,
-  `match/GameNumbersSavedTest`: the recorded Glistener Elves game through the real routing and the real
-  ending (`MatchEndings.finish` with that game's GAME_ENDED) saves two rows (Alice 10 poison) and
-  `loss_reason = 'Poisoned'`, the Hall's one query reads them back, a second ending writes nothing more,
-  and a failed or abandoned game saves none. **Not done:** a real browser game that ends by life, poison
-  or an empty library (none of the existing match specs plays one to its end; a new dealt burn game was
-  not written).
+- **F-0136-B** (real games on stack B). None of the existing match specs plays a game to a life, poison
+  or empty-library ending (they stop at their moment, concede, or win by Laboratory Maniac), so a new
+  real-browser test does: `match-game-numbers.spec.ts`, dealt (spec 0098) with the menace-prevention
+  deck: the host REALLY casts Lightning Bolt and Lava Axe at the guest (real clicks on the card, the
+  lands and the guest's life) until the guest is at 0; the page shows "You won". RUN (Edge, one worker,
+  no retries): 1 passed, 2.2 min (`local/notes/p0136/e2e-game-numbers.txt`). The database afterwards
+  (`db-after-life-game.txt`): the game `ENDED`, "winner:seat 1 on turn 14", **`loss_reason`
+  `LifeReachedZero`**, and one `match_player_numbers` row per player: RudeLeft (seat 1) 22 damage dealt
+  (four Bolts and two Axes), most 6 in a turn, 7 spells (most 2 in a turn), life 20 throughout, the
+  opponent at -2 at the end; Pat (seat 2) 22 life lost, lowest -2, life -2 at the end. The Brute was
+  cast but never attacked (the test attacks only when the game asks for attackers; it did not here).
+  Earlier, `match-alternate-win.spec.ts` (1 passed, 1.4 min): one row per player and `loss_reason` NULL
+  (an alternate win; the worker sends none, the card is in the summary). A poison or empty-library
+  ending is proven in unit only (`match/GameNumbersSavedTest`: the recorded Glistener Elves game
+  through the real routing and the real ending saves `Poisoned` and two rows; the Hall's one query
+  reads them back; a second ending writes nothing more; a failed or abandoned game saves none).
 - **F-0136-C** (server unit, `hall/HallNumbersTest`): each of the ten badges earned and just missed
   (15/14, -10/-9, no life lost/one, 3/4, 40/39, Poisoned/LifeReachedZero, Milled/Poisoned, 10/9, 5/4,
   two mulligans/one; the winner-only ones not earned by a loser), the tiers; each of the seven records
@@ -269,43 +272,51 @@ git-ignored `local/notes/p0136/`.
   ktlint/detekt/tests, npm ci, tsc, eslint, prettier, vitest, vite build, doc refs, check-deltas,
   as-sent-traces, test-switch): **0 FAIL** (`local/notes/p0136/gates.txt`). `check-wording.py --source`:
   1,730 strings, 0 hits; `check-software-index.py`: OK.
-- The Hall measure's "every game with numbers" row was taken before the last change to
-  `RecordCounts.numbers` (one array per player instead of a map per record); not measured again after
-  it (the machine's spread had grown too wide by then to tell).
 
 ### Hall speed and size (F-0135-D's measure, RUN)
 
-`HallMeasure`, `-PmeasureHall=500,2000,10000`, with two test-only changes: `HallSeed` now gives every
+**Spec 0135's fallback, applied** (coordinator 2026-12-03: the limit is the spec's, not an owner's
+call). `hall/HallKept.kt` `HallKept`: everything worked out from the finished games alone -- the one
+walk (the tables and every badge and record, old and new), the Belt, the badge wall, the records and
+the rivalries -- is worked out by the first view of a Hall just read (the Hall is read again at each
+game end, `HallCache`) and kept with it, until the season ends, the holder's defend-by date passes or
+an open reign gains a day ("Longest Belt reign" counts whole days), or a view asks for a moment before
+the kept one or after a game the kept part did not count. A request only puts the views together
+(the viewer's progress and rival, the day-ago table, Latest). The Hall still reads once, with one join.
+`HallKeptTest`: a second request reuses what was worked out; a new reign day, a new season, an earlier
+moment and a game finished after the kept moment are each worked out again (bites: the "until" check
+removed fails one test; the game count check removed failed none until the last test was added).
+
+`HallMeasure`, `-PmeasureHall=0,500,2000,10000`, with three test-only changes: `HallSeed` gives every
 seeded game its players' numbers (the worst case; `-PmeasureHallNumbers=false` seeds the games as they
-are today, with none) and runs `ANALYZE` after seeding, as a real database's autovacuum would. Without
-it Postgres planned the join on a fresh table as nearly empty: 20,000 index look-ups, about 16 ms, which
-no real game record of that size would get (`local/notes/p0136/hallmeasure-*.txt`; the first, un-analysed
-measures are kept). "Before" is this tree with the Hall's query as it was (no join): the same seeding,
-the same machine, interleaved run by run (the machine's spread moved a lot over the afternoon; only
-interleaved runs compare). Medians of three runs at 10,000 games, in ms:
+are today, with none) and runs `ANALYZE` after seeding, as a real database's autovacuum would (without
+it Postgres planned the join on a fresh table as 20,000 index look-ups, about 16 ms, which no real
+record of that size would get); and a column "first view()": a fresh Hall's first view (the kept
+part being worked out, once per game end). "Before" is this tree with `Hall.kt` as at `fe342ea5` and
+the Hall's query without the join, the same seeding; the three runs alternate before / after (today's
+data) / after (every game numbered), on the same machine (`local/notes/p0136/hallmeasure-kept.txt`;
+the earlier measures are kept beside it). At 10,000 games, in ms, three runs each:
 
 ```text
-                                  load hall()        view()             standings()        GET /api/hall
-before (old query)                35.4 / 30.9 / 38.4 21.9 / 24.6 / 23.4 35.7 / 35.1 / 37.2 24.8 / 40.8 / 35.7
-after, games as today (none)      29.6 / 31.8 / 39.4 21.3 / 21.8 / 21.9 38.4 / 43.1 / 40.6 25.2 / 26.8 / 27.1
-after, every game with numbers    46.9 / 48.1 / 47.4 24.8 / 26.3 / 27.1 49.6 / 51.9 / 57.5 28.1 / 35.2 / 32.5
+                                  view()             GET /api/hall      first view()       load hall()        standings()
+before                            26.8 / 22.6 / 19.4 23.7 / 16.7 / 25.4 26.7 / 17.9 / 18.6 26.6 / 26.0 / 29.1 29.7 / 29.9 / 30.9
+after, games as today (none)       1.3 /  1.4 /  1.3  5.0 / 11.6 /  4.0 20.0 / 20.1 / 22.8 31.3 / 31.9 / 31.7 32.0 / 42.4 / 35.8
+after, every game with numbers     1.5 /  0.7 /  1.4  7.8 /  4.8 /  9.3 23.5 / 21.5 / 25.2 47.4 / 45.7 / 47.9 52.6 / 51.0 / 57.9
 ```
 
-- **With today's games (none have numbers): inside 10%** for the load, the view and `GET /api/hall`;
-  `standings()` (a fresh, uncached load plus the places) reads 3-16% above in these runs. At 500 and
-  2,000 games the load is 3.5-10.3 against 3.1-8.2.
-- **Not inside 10% when every one of 10,000 games has numbers** (years of play at today's rate,
-  INFERENCE): the load about +35% (12 ms), the view +10-15%, `standings()` +40-55%. The cost is reading
-  20,000 more rows of numbers in the one query; packing them into one column (instead of eleven) and
-  reading it in place took the load from 57-75 ms to 47-48. The load runs once per game end (`HallCache`;
-  `STANDINGS` is kept per Hall generation), never per request; `GET /api/hall` is served from the kept
-  Hall. A way inside 10% even then is spec 0135's own fallback (keep the numbers' badges and records
-  with the cached generation, or a per-player summary written at game end): not built, it changes the
-  approved "one join" design (owner's call).
-- **`/api/hall` at 10,000 games:** today's games 38,237 bytes (3,977-3,991 gzipped), the same as before
-  (38,004-38,237: the seeding is relative to now, so Night Owl's and Iron Man's holders drift by the
-  hour); every game with numbers 53,792 bytes (4,864-4,881 gzipped): the ten badges' holders and the
-  seven records. Still one read.
+- **Per request (`view()`, `GET /api/hall`): inside 10% in both cases, by a long way** -- about a
+  twentieth of before for `view()`, a quarter to a half for the whole request. Same at 500 and 2,000
+  games (`view()` 0.5-1.3 and 0.5-0.7 against 3.3-8.4 and 6.7-8.4).
+- **Once per game end:** the first view (the walk, now also every number badge and record, with
+  `RecordCounts.numbers`' one array per player) 20-23 ms today and 21-25 with every game numbered,
+  against 18-27 for a view before; the load 31-32 against 26-29 today (+5 ms: the join, and one
+  column, empty for every game from before) and 46-48 with every game numbered (reading 20,000 rows of
+  numbers; packed into one column read in place, it was 57-75 with eleven columns); `standings()` (a
+  fresh, uncached load plus the places) moves with the load.
+- **`/api/hall` at 10,000 games:** today's games 37,783 bytes (3,965-3,985 gzipped), the same as
+  before (the seeding is relative to the hour, so Night Owl's and Iron Man's holders drift a little
+  between measures); every game with numbers 53,338 (4,862-4,887 gzipped): the ten badges' holders
+  and the seven records. Still one read.
 
 ### Loading (RUN)
 
@@ -335,20 +346,26 @@ Goblin Swarm"), `3-wall-top-*` ("You have five of 31"; Swarm, Against the Odds, 
 deleted: the ten start empty ("Nobody yet"), except Flawless, which RudeLeft earned in the real game
 (an alternate win without losing a life: the rule as written).
 
+Side by side with canvas 2 (`local/canvases/redesign-1203-2-hall.src.html`, pinned as
+`canvas2-badges.png` and `canvas2-records.png`): the record cards match the canvas's new ones (the
+label in Barlow 700 capitals, the figure in Barlow 700 -- "47", "63 life", "Won at 1" --, the holder's
+face and name, the line "vs Ash · Dec 12", "Boros Rush · Dec 10", "beat Dana · Dec 9"); the medallions
+match in ring colour by tier (Haymaker violet, Flawless gold with its glow, the Rare ones silver),
+name, line, tier in words and "Nobody yet". `real-games-2/`: after both real games, the new record
+cards from real play only ("22 · vs Pat", "6", "Won at 20"...). Every figure in a fixed-width place is
+Barlow 700 (0135's rule for CI's Linux fonts: `.pa-hp-rec-value`, `.pa-hp-rec-label`).
+
 ### Departures
 
+- No "New" tags (as 0135); "three life" in words where the canvas has "3 life" (PLAYER_WORDS).
 - Each new badge has its own drawn symbol; canvas 2 reused four (Haymaker the fist, Flawless the shield,
   Back from the Brink the skull, Venomous the drop), which older badges already wear. The records reuse
   symbols as 0135's do (Most damage in one game the canvas's fist).
 - Record cards show only records somebody holds (as 0135's); the seven new ones appear as games set
   them. The wall's ten medallions say "Nobody yet" until earned.
-- Hall speed with every game numbered is outside 10% (above): reported, not hidden.
-- F-0136-B's real game ended by an alternate win (no loss reason); the loss reason is proven in unit.
 
 ### Not done, or open
 
-- A real browser game that ends by life, poison or an empty library, checked in the database.
-- Hall speed inside 10% at 10,000 numbered games (owner's call: keep the numbers' part with the cached
-  generation, or a per-player summary).
+- A real browser game that ends by poison or an empty library (life: done, above).
 - WebKit and Firefox were not measured; CI's Linux fonts were not seen here (the new badge words wrap
   as 0135's do; figures are Barlow 700).

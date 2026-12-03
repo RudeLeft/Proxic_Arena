@@ -53,24 +53,23 @@ class Hall(
         return Belt(played, seasons, counted, resets).at(now)
     }
 
+    /** Spec 0136 -- the part worked out from the finished games alone, kept with this Hall ([HallKept]). */
+    private val kept = HallKept(this.games, seasons, zone, resets, counted)
+
     fun view(
         now: Instant,
         viewer: UUID,
     ): HallView {
         val month = seasons.monthOf(now)
-        val upToNow = games.filter { !it.endedAt.isAfter(now) }
-        val belt = Belt(upToNow, seasons, counted, resets).at(now)
-        // Spec 0135 -- the one walk: the season's and all time's tables, the
-        // finished seasons, Latest's gains, and every badge's and record's counts.
-        val walk = HallWalk(upToNow, seasons, month, zone)
-        walk.seasonBadges(counted)
-        walk.beltBadges(belt.reigns)
-        walk.records.belt(belt.reigns, now)
-        val highlights = Highlights(upToNow, walk, belt)
+        val kept = kept.at(now, month)
+        val upToNow = games.subList(0, kept.count)
+        val belt = kept.belt
+        val walk = kept.walk
+        val highlights = kept.highlights
         val seasonGames = walk.seasonGames
         val table = walk.season
         val dayAgo = seasons.table(month, now.minus(DAY))
-        val rivalries = highlights.rivalries(counted)
+        val rivalries = kept.rivalries
         return HallView(
             season = seasonView(month, table),
             belt =
@@ -89,18 +88,7 @@ class Hall(
                 ),
             allTime = rows(walk.allTime.ranked(Seasons.RANKED, counted), null, highlights),
             qualifying = qualifyingRows(table, seasonGames, counted),
-            records =
-                highlights.records(counted).map {
-                    RecordView(
-                        it.key,
-                        it.label,
-                        it.userId.toString(),
-                        it.value,
-                        it.detail,
-                        it.at?.toString(),
-                        it.from?.toString(),
-                    )
-                },
+            records = kept.records,
             rivalries = rivalries.take(RIVALRIES).map { it.toView() },
             rival =
                 rivalries
@@ -110,7 +98,7 @@ class Hall(
                     ?.toView(),
             latest = latest(upToNow, belt, walk.gains),
             past = seasons.pastMonths(month).map { seasonView(it, walk.finished[it] ?: RatingTable()) },
-            badges = wallView(highlights, counted),
+            badges = kept.wall,
             progress = highlights.progress(viewer).map { BadgeProgressView(it.kind.key, it.have, it.need) },
         )
     }

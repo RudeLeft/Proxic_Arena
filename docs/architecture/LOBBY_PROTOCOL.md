@@ -356,7 +356,14 @@ Hall shows changes its icon, colours or is deleted
 (`DeckAccessListener.deckShown`). Every answer is still worked out for
 the moment it is asked; the places a join is handed are reused only
 until the season ends or the Belt holder's defend-by date passes
-(`Hall.steadyUntil`). The messages are unchanged.
+(`Hall.steadyUntil`). Since spec 0136 (spec 0135's fallback) the part of
+`GET /api/hall` worked out from the finished games alone -- the one walk,
+every badge and record, the Belt, the badge wall and the rivalries -- is
+worked out by the first view of a Hall just read and kept with it
+(`hall/HallKept.kt` `HallKept`), until the season ends, the holder's
+defend-by date passes or an open reign gains a day; a request only puts the
+views together (the viewer's own progress and rival included). The messages
+are unchanged.
 
 ---
 

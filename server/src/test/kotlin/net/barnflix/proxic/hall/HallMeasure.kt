@@ -46,7 +46,7 @@ class HallMeasure {
         val sizes = System.getProperty("proxic.measure.hall").split(",").map { it.trim().toInt() }
         println(
             "HALL-MEASURE games | load hall() | view() | standings() | GET /api/hall | " +
-                "join->ROOMS | join->STANDINGS | STANDINGS bytes | /api/hall bytes | gzipped",
+                "join->ROOMS | join->STANDINGS | STANDINGS bytes | /api/hall bytes | gzipped | first view()",
         )
         for (size in sizes) measure(size)
     }
@@ -84,6 +84,18 @@ class HallMeasure {
                 val load = timed { hallSource.hall() }
                 val hall = hallSource.hall()
                 val view = timed { hall.view(Instant.now(), players.first()) }
+                // Spec 0136 -- the first view of a Hall just read (after a game end): the
+                // walk, the badges and the records worked out, before they are kept.
+                val games = hallSource.games()
+                val resets = hallSource.resets()
+                val firstView =
+                    timed {
+                        Hall(
+                            games,
+                            java.time.ZoneId.systemDefault(),
+                            resets,
+                        ) { true }.view(Instant.now(), players.first())
+                    }
                 val standings = timed { StandingsSource(source).standings() }
                 val bytes = standingsMessage(StandingsSource(source).standings()).toString().length
 
@@ -146,7 +158,7 @@ class HallMeasure {
                     joined = joinTimes.sorted()[REPEAT / 2]
                 }
                 println(
-                    "HALL-MEASURE %6d | %8.2f | %8.2f | %8.2f | %8.2f | %8.2f | %8.2f | %d | %d | %d".format(
+                    "HALL-MEASURE %6d | %8.2f | %8.2f | %8.2f | %8.2f | %8.2f | %8.2f | %d | %d | %d | %8.2f".format(
                         size,
                         load,
                         view,
@@ -157,6 +169,7 @@ class HallMeasure {
                         bytes,
                         hallBytes,
                         hallGzip,
+                        firstView,
                     ),
                 )
             }
