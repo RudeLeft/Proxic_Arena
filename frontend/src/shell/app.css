@@ -1172,8 +1172,8 @@
  * the older room classes above. */
 .pa-lobby .pa-lobby-layout {
   display: grid;
-  /* Spec 0060: the players column grows with the screen -- 365 px at 1920,
-   * never under 300 or over 380 -- so a 12-letter name and "Away 6 min ·
+  /* Spec 0060: the players column grows with the screen -- 384 px at 1920,
+   * never under 300 or over 400 -- so a 12-letter name and "Away 6 min ·
    * in the lobby" fit beside the picture and the Invite button. */
   grid-template-columns: clamp(300px, 20vw, 400px) minmax(0, 1fr) 340px;
   grid-template-areas: "players main chat";
@@ -1852,10 +1852,11 @@
   width: 280px;
 }
 .pa-lobby .pa-lobby-layout {
-  /* Canvas 1 draws the players column at 340 px; it is 19vw (365 at 1920, up
-     to 380) so spec 0060's 12-letter name, the Belt mark and the away line
-     still fit beside Invite. */
-  grid-template-columns: clamp(300px, 19vw, 380px) minmax(0, 1fr) clamp(320px, 21vw, 420px);
+  /* Canvas 1 draws the players column at 340 px; it stays 20vw (384 at 1920,
+     up to 400), as before spec 0133, so spec 0060's 12-letter name, the Belt
+     mark and the away line fit beside Invite in every browser's fallback
+     font too (19vw failed on CI's Linux Chromium, run 47148914989). */
+  grid-template-columns: clamp(300px, 20vw, 400px) minmax(0, 1fr) clamp(320px, 21vw, 420px);
   gap: 24px;
 }
 .pa-lobby .pa-panel {

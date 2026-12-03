@@ -757,12 +757,12 @@ test("spec 0060: a 12-letter name and its away line fit the players column, whic
       const row = playerRow(host, longName);
       await expect(row).toBeVisible();
       const seen: Record<string, number> = {};
-      // Spec 0133: the players column is 19vw now (300 to 380 px), beside a
+      // Spec 0133: the players column stays 20vw (300 to 400 px), beside a
       // wider chat; it still grows with the screen.
       for (const [width, height, column] of [
-        [1920, 1080, 365],
-        [1920, 947, 365],
-        [2560, 1440, 380],
+        [1920, 1080, 384],
+        [1920, 947, 384],
+        [2560, 1440, 400],
       ] as const) {
         await host.setViewportSize({ width, height });
         const at = `${width}x${height}`;

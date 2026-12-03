@@ -124,7 +124,7 @@ counts them). `hall/Hall.kt` `games` is now readable (read for the latest three;
 both (`GameResult`, `asGameResult`); an older message reads as none. `docs/architecture/LOBBY_PROTOCOL.md`
 says so. The Lobby makes no `/api/hall` read.
 
-**Departures from canvas 1.** The players column is 19vw (365 px at 1920, up to 380), not 340: at 340 the
+**Departures from canvas 1.** The players column is 20vw (384 px at 1920, up to 400; first built at 19vw, which failed spec 0060's check on CI's Linux Chromium, run 47148914989, so it went back to the width it had), not 340: at 340 the
 spec 0060 check (a 12-letter name with the Belt mark, and "Away 59 min · in the lobby", beside Invite)
 failed (RUN), so the owner's earlier rule wins. The chat is 21vw (403 px at 1920). The canvas's "your seat
 is held for 31 minutes" is the room's own closing time when it is near ("closes in 31 minutes"): the lobby
