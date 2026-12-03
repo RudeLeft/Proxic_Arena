@@ -4,6 +4,18 @@ What changed for players and for whoever runs the server, in plain
 words, newest first. Each release on GitHub carries the same notes
 (1.43.0 was not published on its own: its notes are in 1.44.0's).
 
+## 1.80.0 — 2026-12-02
+
+Security and upkeep. Games look and play exactly as before.
+
+**For whoever runs the server**
+- Update as usual (Check for Updates, then Update Stack). Nothing else to do; the database stays as it is.
+
+**Under the hood**
+- The server's operating system now carries Alpine's newest security fixes (OpenSSL, expat, zlib, BusyBox and a few more). Every new server build picks them up, and the automated checks refuse a build that's missing any.
+- React Router 8 for the web pages, and newer versions of two small server libraries.
+- A new list of every piece of software the game uses, with its version and whether it's held back and why. The automated checks keep it in step with the code, so nothing is lost track of again.
+
 ## 1.79.0 — 2026-12-02
 
 A full refresh of everything the game is built on: newer, supported versions of Java, the server, the web pages and every tool, plus a handful of small fixes found along the way. Games look and play as before.
