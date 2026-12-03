@@ -747,6 +747,8 @@ private fun Route.databaseRoutes(
             // decision, with the switch kept because the
             // endpoint is unauthenticated until Phase 3.
             importEnabled = config.deckImportEnabled,
+            // Spec 0137 — each deck's record, from the Hall's kept games.
+            hall = lobby.hall,
         )
 
         deckRulesRoutes(config, sessions, reach.devices) // spec 0021

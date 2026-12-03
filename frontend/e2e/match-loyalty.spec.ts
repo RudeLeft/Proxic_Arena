@@ -105,12 +105,12 @@ test("a planeswalker ability is paid for, and modal cards ask which mode", async
       ).sharedWithMe.some((deck) => deck.displayName === deckName);
 
     if (!(await guestCanSee())) {
-      // THIS deck's row, by its own View button: "View <name>".
+      // THIS deck's row, the whole of it a button: "Open <name>" (spec 0137).
       await host
         .getByRole("region", { name: "My decks" })
         .getByRole("listitem")
         .filter({ hasText: deckName })
-        .getByRole("button", { name: "view" })
+        .getByRole("button", { name: /^Open / })
         .first()
         .click();
       await shareOpenDeckWith(host, secondUser);

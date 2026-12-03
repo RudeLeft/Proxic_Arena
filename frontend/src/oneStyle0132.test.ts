@@ -51,6 +51,7 @@ const NOT_A_BUTTON_KIND: Record<string, string> = {
   "pa-offline-toggle": "a fold",
   "pa-library-fold": "a fold",
   "pa-reports-row": "a whole row that opens a report",
+  "pa-deck-row": "a whole row that opens a deck (spec 0137)",
   "pa-admin-signin-line": "a whole row that opens a sign-in",
   "pa-admin-menu-warn": "a menu item",
   "pa-zoom-step": "the card close-up's arrows",

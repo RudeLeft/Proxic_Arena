@@ -62,6 +62,16 @@ There is no global listing (§4.62). The endpoint that used to return
 every deck in the database now returns only what you may open — a
 behaviour change to a live endpoint, not a new feature.
 
+Since spec 0137 each deck in either list also carries `wins` and
+`losses`: the asking player's own results with that deck, from the
+games already saved (a concession counts as the game it was; a draw is
+neither; another player's games with a deck shared with them are
+theirs). They are worked out from the Hall's kept game list
+(`hall/HallCache.kt`, `hall/DeckRecords.kt` `DeckRecords.of`, applied by
+`deck/DeckRoutes.kt` `withRecords`): no read of their own and no query
+per deck. A deck never played, and every deck when the routes are
+mounted without the Hall (tests), reads 0 and 0.
+
 ---
 
 ## Sharing

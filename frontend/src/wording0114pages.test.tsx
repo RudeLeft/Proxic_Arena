@@ -447,13 +447,14 @@ describe("the Deck Depot (W2-045..W2-053)", () => {
     expect(screen.getByText("60 cards · shared with one player")).toBeTruthy();
     expect(screen.getByLabelText("Two decks")).toBeTruthy();
 
-    fireEvent.click(screen.getByRole("button", { name: "View Burn" }));
+    fireEvent.click(screen.getByRole("button", { name: "Open Burn" }));
     expect(await screen.findByRole("group", { name: "Creatures, one card" })).toBeTruthy();
     expect(screen.getByRole("group", { name: "Lands, 24 cards" })).toBeTruthy();
     expect(screen.getByLabelText("Four copies")).toBeTruthy();
     expect(screen.getByLabelText("One copy")).toBeTruthy();
     expect(screen.getByLabelText("Tokens, three pictures")).toBeTruthy();
-    expect(screen.getByText("Different cards")).toBeTruthy();
+    // Spec 0137 (canvas 3, approved): the stats bar's label is "Different".
+    expect(screen.getByText("Different")).toBeTruthy();
     expect(screen.queryByText("Distinct")).toBeNull();
 
     const stop = await screen.findByRole("button", { name: "Stop sharing with Pat" });

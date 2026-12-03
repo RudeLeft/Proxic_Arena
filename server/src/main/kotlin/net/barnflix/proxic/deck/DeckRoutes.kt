@@ -23,6 +23,8 @@ import net.barnflix.proxic.Limits
 import net.barnflix.proxic.PRINCIPAL_KEY
 import net.barnflix.proxic.PlayerWords
 import net.barnflix.proxic.ServerConfig
+import net.barnflix.proxic.hall.DeckRecords
+import net.barnflix.proxic.hall.HallCache
 import java.io.File
 import java.util.UUID
 import javax.sql.DataSource
@@ -76,7 +78,32 @@ data class DeckSummary(
     val colors: String? = null,
     /** Spec 0012 — the owner's chosen icon; null shows the suggestion from [colors]. */
     val icon: String? = null,
+    /**
+     * Spec 0137 — the asking player's wins and losses with this deck, from the
+     * games already saved (concessions count; a draw is neither). From the
+     * Hall's kept games ([withRecords]), not a read of their own.
+     */
+    val wins: Int = 0,
+    val losses: Int = 0,
 )
+
+/**
+ * Spec 0137 — [library] with [userId]'s record on each deck, from the Hall's
+ * kept games: one pass over them, no read and no query per deck. Null [hall]
+ * (the tests that mount the deck routes alone) leaves every record at 0–0.
+ */
+fun withRecords(
+    library: DeckLibrary,
+    hall: HallCache?,
+    userId: UUID,
+): DeckLibrary {
+    if (hall == null || (library.mine.isEmpty() && library.sharedWithMe.isEmpty())) return library
+    val records = DeckRecords.of(hall.hall().games, userId)
+    if (records.isEmpty()) return library
+
+    fun DeckSummary.scored() = records[deckId]?.let { copy(wins = it.wins, losses = it.losses) } ?: this
+    return DeckLibrary(library.mine.map { it.scored() }, library.sharedWithMe.map { it.scored() })
+}
 
 @Serializable
 data class ShareRecipientView(
@@ -185,6 +212,9 @@ fun Route.deckRoutes(
     // predate rooms entirely, still describe a Deck Depot on its
     // own.
     deckAccess: DeckAccessListener = DeckAccessListener.NONE,
+    // Spec 0137 — the Hall's kept games, for each deck's record. Optional for
+    // the same reason as [deckAccess]: tests of the Depot alone have no Hall.
+    hall: HallCache? = null,
 ) {
     val artStore = ArtStore(File(config.dataRoot))
     val authorization = DeckAuthorization(dataSource)
@@ -208,7 +238,8 @@ fun Route.deckRoutes(
         // (Phase 4 carry-forward C3), not a new feature: a user must
         // not be able to enumerate decks they cannot open.
         get {
-            call.respond(authorization.library(callerId()))
+            val caller = callerId()
+            call.respond(withRecords(authorization.library(caller), hall, caller))
         }
 
         // §2.78

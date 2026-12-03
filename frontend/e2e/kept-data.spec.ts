@@ -63,7 +63,7 @@ test("a revisit draws the kept lists at once; signing out forgets them, so the n
       }
     ).mine.map((d) => d.displayName);
     await header(page, "Deck Depot").click();
-    await expect(page.getByRole("heading", { name: "Deck library" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Library", exact: true })).toBeVisible();
     if (rudesDecks.length > 0) await expect(myDecks(page).first()).toBeVisible();
     await header(page, "Hall of Champions").click();
     await expect(page.getByRole("heading", { name: "Leaderboard" })).toBeVisible();
@@ -109,10 +109,10 @@ test("a revisit draws the kept lists at once; signing out forgets them, so the n
     await page.getByRole("button", { name: "Sign in" }).click();
     await expect(page).not.toHaveURL(/\/login/);
     await header(page, "Deck Depot").click();
-    await expect(page.getByRole("heading", { name: "Deck library" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Library", exact: true })).toBeVisible();
     await page.waitForTimeout(500);
     const library = page
-      .getByRole("heading", { name: "Deck library" })
+      .getByRole("heading", { name: "Library", exact: true })
       .locator("xpath=ancestor::section[1]");
     await expect(library.getByRole("listitem")).toHaveCount(0);
     for (const name of rudesDecks)

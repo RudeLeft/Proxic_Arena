@@ -454,7 +454,8 @@ const READY = `window.__ready = (() => {
     hall: () => text("h2", /^Leaderboard$/),
     decks: () => {
       if (!seen(q("#library-heading"))) return false;
-      const h = [...document.querySelectorAll("h3")].find((e) => e.textContent.trim() === "My decks");
+      // Spec 0137: the group's count is drawn in its heading ("My decks 3").
+      const h = [...document.querySelectorAll("h3")].find((e) => /^My decks/.test(e.textContent.trim()));
       return seen(h?.closest("section")?.querySelector("li"));
     },
     account: () => seen(q("#avatar-head")),

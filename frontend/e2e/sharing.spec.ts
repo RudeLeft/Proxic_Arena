@@ -104,7 +104,10 @@ test("a deck is private until shared, visible once shared, and gone once revoked
   expect((await guest.request.get(`/api/decks/${deckId}`)).status()).toBe(404);
 
   // --- User A shares ----------------------------------------------
-  await owner.getByRole("button", { name: "view" }).first().click();
+  await owner
+    .getByRole("button", { name: /^Open / })
+    .first()
+    .click();
   await expect(owner.getByRole("heading", { name: "Shared with", exact: true })).toBeVisible();
   await shareOpenDeckWith(owner, secondUser);
   // Specific, because `/Shared with/` also matches the
@@ -119,11 +122,14 @@ test("a deck is private until shared, visible once shared, and gone once revoked
   await guest.reload();
   const sharedPanel = guest.getByRole("region", { name: "Shared with me" });
   await expect(sharedPanel.locator(".pa-deck-name", { hasText: deckName })).toBeVisible();
-  // §4.59, §4.73 — and it says whose it is.
-  await expect(guest.getByText(new RegExp(`shared by ${testUser}`))).toBeVisible();
+  // §4.59, §4.73 — and it says whose it is (spec 0137: "from RudeLeft · 60 cards").
+  await expect(sharedPanel.getByText(new RegExp(`from ${testUser} · `))).toBeVisible();
 
   // §4.22 — the recipient may open it, artwork and all.
-  await guest.getByRole("button", { name: "view" }).first().click();
+  await guest
+    .getByRole("button", { name: /^Open / })
+    .first()
+    .click();
   const art = guest.getByRole("region", { name: "Cards" }).getByRole("img").first();
   await expect(art).toBeVisible();
   // Captured NOW, while the deck is still visible: after the revoke

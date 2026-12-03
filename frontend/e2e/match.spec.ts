@@ -107,7 +107,10 @@ test("two players reach a real Forge game and one of them is asked to act", asyn
     };
 
     if (!(await guestCanSee())) {
-      await host.getByRole("button", { name: "view" }).first().click({ timeout: 30_000 });
+      await host
+        .getByRole("button", { name: /^Open / })
+        .first()
+        .click({ timeout: 30_000 });
       await shareOpenDeckWith(host, secondUser);
       await expect.poll(guestCanSee, { timeout: 30_000 }).toBe(true);
     }

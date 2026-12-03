@@ -78,11 +78,13 @@ test("decks come from the Deck Builder, and the Depot sends you to link a comput
 }) => {
   // Spec 0022, owner S3 -- no upload box; where it was, the way to link.
   await page.goto("/decks");
+  // Spec 0137 -- an empty library shows the whole explanation (F-0137-D).
+  await expect(page.getByRole("heading", { name: "Your library is empty" })).toBeVisible();
   await expect(page.getByText("Decks come from the Proxic Deck Builder")).toBeVisible();
   await expect(page.locator('input[type="file"]')).toHaveCount(0);
   // The format rules are not spelled out here (owner 2026-10-24).
   await expect(page.getByText(/60.65 cards/)).toHaveCount(0);
-  await page.getByRole("link", { name: "Link a computer on your Account page" }).click();
+  await page.getByRole("link", { name: "Link a computer" }).click();
   await expect(page).toHaveURL(/\/account$/);
   await expect(page.getByRole("region", { name: "Deck Builder" })).toBeVisible();
 });
@@ -107,7 +109,7 @@ test("a real package imports and its artwork renders", async ({ page }) => {
   // §2.87 — the images actually render. Checking naturalWidth, not
   // merely that the element exists: a broken image is still an
   // <img>, and the point of this test is the pipeline.
-  await page.getByRole("button", { name: "view" }).click();
+  await page.getByRole("button", { name: /^Open / }).click();
   const cards = page.getByRole("region", { name: "Cards" }).getByRole("img");
   await expect(cards).toHaveCount(11);
   // Amendment 10 — banded the way Forge sorted them; the bands add
@@ -246,14 +248,14 @@ test("a card opens large, steps through the deck, turns over, and the size is re
   const pkg = delverPackage(mkdtempSync(join(tmpdir(), "proxic-e2e-")));
   await page.goto("/decks");
   await importPackage(page, pkg);
-  await page.getByRole("button", { name: "View Delver Zoom" }).click();
+  await page.getByRole("button", { name: "Open Delver Zoom" }).click();
 
-  // Lands first, then creatures: Island is 1 of 2, Delver 2 of 2.
+  // Spec 0137: creatures first, then lands: Delver is 1 of 2, Island 2 of 2.
   const delver = page.getByRole("button", { name: "Zoom Delver of Secrets" });
   await delver.click();
   const zoom = page.getByRole("dialog", { name: "Delver of Secrets" });
   await expect(zoom).toBeVisible();
-  await expect(zoom).toContainText("4 copies · 2 of 2");
+  await expect(zoom).toContainText("4 copies · 1 of 2");
   await expect(zoom.getByRole("img", { name: "Delver of Secrets" })).toHaveAttribute(
     "src",
     /\?size=full$/,
@@ -267,7 +269,7 @@ test("a card opens large, steps through the deck, turns over, and the size is re
     .toBeGreaterThan(0);
 
   await page.keyboard.press("ArrowRight");
-  await expect(page.getByRole("dialog", { name: "Island" })).toContainText("56 copies · 1 of 2");
+  await expect(page.getByRole("dialog", { name: "Island" })).toContainText("56 copies · 2 of 2");
   await expect(page.getByRole("button", { name: "Turn over" })).toHaveCount(0);
   await page.keyboard.press("ArrowLeft");
 
@@ -289,7 +291,7 @@ test("a card opens large, steps through the deck, turns over, and the size is re
   // S1 -- the size survives a reload.
   await page.getByRole("button", { name: "Large" }).click();
   await page.reload();
-  await page.getByRole("button", { name: "View Delver Zoom" }).click();
+  await page.getByRole("button", { name: "Open Delver Zoom" }).click();
   await expect(page.getByRole("button", { name: "Large" })).toHaveAttribute("aria-pressed", "true");
 });
 
@@ -305,11 +307,10 @@ test("a failed delete says so, and the deck stays", async ({ page }) => {
   await page.route("**/api/decks/*", (route) =>
     route.request().method() === "DELETE" ? route.fulfill({ status: 500 }) : route.fallback(),
   );
-  await page.getByRole("button", { name: "Delete Phone Deck" }).click();
-  await page
-    .getByRole("region", { name: "My decks" })
-    .getByRole("button", { name: "Delete", exact: true })
-    .click();
+  // Spec 0137: Delete is in the open deck's header, and asks first.
+  await page.getByRole("button", { name: "Open Phone Deck" }).click();
+  await page.getByRole("button", { name: "Delete deck" }).click();
+  await page.getByRole("alert").getByRole("button", { name: "Delete", exact: true }).click();
   await expect(page.getByText("That deck could not be deleted. Try again.")).toBeVisible();
   await page.unroute("**/api/decks/*");
 });
@@ -350,7 +351,7 @@ test("one name per player: a clash asks for another, rename refuses one, delete 
   await expect(mine.getByRole("listitem")).toHaveCount(2);
 
   // Rename, refused into a name you use, then accepted.
-  await page.getByRole("button", { name: "View Clash Deck II" }).click();
+  await page.getByRole("button", { name: "Open Clash Deck II" }).click();
   await expect(page.getByRole("heading", { name: "Clash Deck II" })).toBeVisible();
   await page.getByRole("button", { name: "Rename" }).click();
   const name = page.getByLabel("Deck name");
@@ -366,16 +367,18 @@ test("one name per player: a clash asks for another, rename refuses one, delete 
     page.getByRole("region", { name: "Cards" }).getByRole("group", { name: "Lands, 61 cards" }),
   ).toBeVisible();
 
-  // Delete asks first; Keep keeps it.
-  await page.getByRole("button", { name: "Delete Sixty-one Mountains" }).click();
-  await expect(mine.getByText("Delete Sixty-one Mountains?")).toBeVisible();
+  // Delete asks first; Keep keeps it. Spec 0137 (F-0137-B): it is in the open
+  // deck's header, never in the list.
+  await expect(mine.getByRole("button", { name: /Delete/ })).toHaveCount(0);
+  await page.getByRole("button", { name: "Delete deck" }).click();
+  await expect(page.getByRole("alert")).toContainText("Delete Sixty-one Mountains?");
   await page.getByRole("button", { name: "Keep" }).click();
   await expect(mine.getByRole("listitem")).toHaveCount(2);
-  await page.getByRole("button", { name: "Delete Sixty-one Mountains" }).click();
-  await mine.getByRole("button", { name: "Delete", exact: true }).click();
+  await page.getByRole("button", { name: "Delete deck" }).click();
+  await page.getByRole("alert").getByRole("button", { name: "Delete", exact: true }).click();
   await expect(mine.getByRole("listitem")).toHaveCount(1);
   // It was open; it is not any more.
-  await expect(page.getByText("Choose View on a deck")).toBeVisible();
+  await expect(page.getByText("Pick a deck from your library")).toBeVisible();
 });
 
 test("a deck selected in a room can be renamed, and the other player sees the new name", async ({
@@ -413,7 +416,7 @@ test("a deck selected in a room can be renamed, and the other player sees the ne
     // RudeLeft renames it in the Deck Depot, through real clicks.
     const renamed = `Renamed Room ${stamp}`;
     await host.goto("/decks");
-    await host.getByRole("button", { name: `View ${deck}` }).click();
+    await host.getByRole("button", { name: `Open ${deck}` }).click();
     // exact: the deck's own name has "Rename" in it.
     await host.getByRole("button", { name: "Rename", exact: true }).click();
     await host.getByLabel("Deck name").fill(renamed);
@@ -454,7 +457,7 @@ test("an imported deck shows the icon its colours suggest, keeps the one chosen,
 
   const row = page.locator(".pa-deck-row", { hasText: "Delver Zoom" });
   await expect(row.locator("img.pa-deck-icon")).toHaveAttribute("data-icon", "water");
-  await page.getByRole("button", { name: "View Delver Zoom" }).click();
+  await page.getByRole("button", { name: "Open Delver Zoom" }).click();
 
   // Changed: the Goblin, from Families, kept across a reload.
   await page.getByRole("button", { name: "Change icon" }).click();
@@ -500,7 +503,7 @@ test("a deck's token pictures show in their own band, outside the card count", a
   const pkg = apePackage(mkdtempSync(join(tmpdir(), "proxic-e2e-")));
   await page.goto("/decks");
   await importPackage(page, pkg);
-  await page.getByRole("button", { name: "View Ape Pictures" }).click();
+  await page.getByRole("button", { name: "Open Ape Pictures" }).click();
 
   const cards = page.getByRole("region", { name: "Cards" });
   await expect(cards.getByRole("group", { name: "Lands, 60 cards" })).toBeVisible();

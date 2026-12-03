@@ -1,11 +1,14 @@
-// The Deck Depot — PHASE_07 §7.65 and Amendment 10, over Phase 4; spec 0008.
+// The Deck Depot — PHASE_07 §7.65 and Amendment 10, over Phase 4; spec 0008;
+// laid out again by spec 0137 (canvas 3 of the 2026-12-03 redesign).
 //
-// The canvas's Depot: where decks come from on the left with the
-// library under it, the open deck on the right with who holds it and
-// its cards. Still not a deck builder (§2.87): decks are made in Proxic
-// Deck Builder, and since spec 0022 a linked Deck Builder sends them
-// here; the upload box is gone (owner S3). Spec 0008 adds a card's
-// close-up (click it), a card size and the phone fixes.
+// The library on the left, the open deck on the right. Still not a deck
+// builder (§2.87): decks are made in Proxic Deck Builder, and since spec 0022
+// a linked Deck Builder sends them here. Spec 0008 added a card's close-up
+// (click it), a card size and the phone fixes. Spec 0137: the whole library
+// row opens its deck (no View or Delete in the list), Delete moved into the
+// open deck's header, set apart, and the header carries the deck's colors,
+// numbers and record. The Depot still never opens a deck by itself: card
+// pictures load only after a click (Phase 11, spec 0132's limits).
 //
 // Everything a player may do here the server decides again: hiding
 // Rename, Delete and Share on a deck lent to you is the courtesy, the
@@ -23,6 +26,7 @@ import {
   revokeShare,
   setDeckIcon,
   shareDeck,
+  type CardBand,
   type DeckDetail,
   type DeckEntryView,
   type DeckLibrary,
@@ -37,174 +41,327 @@ import { ICON, avatarOf } from "./lobbyView";
 import { useLobbyConnection } from "./shell/LobbyConnection";
 import { useAuth } from "./AuthContext";
 import { DECKS_KEY, useKept } from "./kept";
-import { capital, countWords } from "./words";
+import { capital, capitalNumber, countWords } from "./words";
+// The board's own mana symbol files (P11-E6: one built file each). A row
+// asks only for its deck's colors, when it is drawn.
+import { symbolUrl } from "./battlefield/manaPictures";
 
 /** Spec 0008 — the narrow layout, where the open deck sits below the library. */
 const PHONE = "(max-width: 720px)";
 const narrow = () => typeof window !== "undefined" && window.matchMedia?.(PHONE).matches === true;
 
-/**
- * Spec 0022 (owner S3) — decks come from a linked Proxic Deck Builder,
- * so where the upload box was, the page says so and sends you to the
- * Account page, where a computer is linked.
- */
-function DeckBuilderPanel() {
+/** Spec 0137 — the "Find a deck" box shows once there are more than this many decks. */
+export const FIND_FROM = 8;
+
+// --- colors (spec 0012's `colors`, WUBRG order) --------------------------------
+
+const COLOR_NAMES: Record<string, string> = {
+  W: "white",
+  U: "blue",
+  B: "black",
+  R: "red",
+  G: "green",
+};
+
+/** "Mono-green", "White and blue", "Three colors", "Colorless"; null when not known yet. */
+export function colorWords(colors: string | null | undefined): string | null {
+  if (colors === null || colors === undefined) return null;
+  const names = [...colors].map((c) => COLOR_NAMES[c]).filter((n): n is string => !!n);
+  if (names.length === 0) return "Colorless";
+  if (names.length === 1) return `Mono-${names[0]}`;
+  if (names.length === 2) return capital(`${names[0]} and ${names[1]}`);
+  return `${capitalNumber(names.length)} colors`;
+}
+
+/** The deck's colors as the board's mana symbols. Nothing until its colors are known. */
+function ColorPips({ colors, size }: { colors: string | null | undefined; size: number }) {
+  if (colors === null || colors === undefined) return null;
+  const symbols = colors === "" ? ["C"] : [...colors].filter((c) => c in COLOR_NAMES);
   return (
-    <section className="pa-section" aria-labelledby="add-heading">
-      <div className="pa-section-head">
-        <h2 id="add-heading">Add a deck</h2>
-      </div>
-      <div className="pa-section-body pa-builder-panel">
-        <p className="pa-builder-title">Decks come from the Proxic Deck Builder</p>
-        <p className="pa-builder-text">
-          Link your computer once on your Account page. After that, the Proxic Arena Export button
-          in the Deck Builder sends the deck, its card pictures and its tokens straight here.
-        </p>
-        <Link className="pa-btn pa-builder-link" to="/account">
-          Link a computer on your Account page
-        </Link>
-        <p className="pa-builder-note">
-          Already linked? Export from the Deck Builder and the deck appears in your library.
-        </p>
-      </div>
-    </section>
+    <span className="pa-pips" role="img" aria-label={colorWords(colors) ?? ""}>
+      {symbols.map((symbol) => (
+        <img
+          key={symbol}
+          src={symbolUrl(symbol)}
+          width={size}
+          height={size}
+          alt=""
+          draggable={false}
+        />
+      ))}
+    </span>
   );
+}
+
+// --- the library -----------------------------------------------------------------
+
+/** "Three decks of yours · one shared with you" (spec 0137, the title row). */
+export function depotCounts(library: DeckLibrary | null): string {
+  if (!library) return "";
+  const mine = library.mine.length;
+  const shared = library.sharedWithMe.length;
+  if (mine + shared === 0) return "No decks yet";
+  const yours = `${capital(countWords(mine, "deck"))} of yours`;
+  return shared > 0 ? `${yours} · ${numberOf(shared)} shared with you` : yours;
+}
+
+const numberOf = (n: number) => countWords(n, "deck").replace(/ decks?$/, "");
+
+/** A row's one line: "60 cards · shared with two players", "from Ash · 60 cards". */
+function rowLine(deck: DeckSummary, owned: boolean): string {
+  const cards = `${deck.totalCards} cards`;
+  if (!owned) return `from ${deck.ownerDisplayName} · ${cards}`;
+  const holders = deck.shareCount ?? 0;
+  return holders > 0 ? `${cards} · shared with ${countWords(holders, "player")}` : cards;
 }
 
 /**
  * One group of the library — My decks or Shared with me, never merged
- * (§4.59, §4.60): a deck lent to you is not yours to delete, and the
- * page does not offer to.
+ * (§4.59, §4.60). Spec 0137: the whole row is the button that opens the
+ * deck; nothing else is in the list.
  */
 function DeckGroup({
   title,
   decks,
+  count,
   empty,
   owned,
   openId,
-  onView,
-  onDelete,
+  onOpen,
 }: {
   title: string;
   decks: DeckSummary[];
+  /** The group's whole count, however many "Find a deck" leaves. */
+  count: number | null;
   empty: string;
   owned: boolean;
   openId: string | null;
-  onView: (deckId: string) => void;
-  /** True when the deck went. */
-  onDelete?: (deckId: string) => Promise<boolean>;
+  onOpen: (deckId: string) => void;
 }) {
   const headingId = useId();
-  // Amendment 10 — Delete asks first, on the row.
-  const [confirming, setConfirming] = useState<string | null>(null);
-  // Spec 0008 — a delete that did not happen says so, on its row.
-  const [failed, setFailed] = useState<string | null>(null);
-
-  const meta = (deck: DeckSummary) => {
-    const cards = `${deck.totalCards} cards`;
-    if (!owned) return `${cards} · shared by ${deck.ownerDisplayName}`;
-    const holders = deck.shareCount ?? 0;
-    return holders > 0 ? `${cards} · shared with ${countWords(holders, "player")}` : cards;
-  };
-
   return (
     // A named region each, so "My decks" is a landmark a screen
     // reader can jump to (found by reading the page's own
     // accessibility tree, AGENTS TEST-011).
-    <section aria-labelledby={headingId}>
-      <h3 id={headingId} className="pa-group-head">
+    <section className="pa-deck-group" aria-labelledby={headingId}>
+      <h3 id={headingId} className="pa-group">
         {title}
+        {count !== null && (
+          <span className="pa-group-n" aria-hidden="true">
+            {count}
+          </span>
+        )}
       </h3>
-      {decks.length === 0 && <p className="pa-group-empty">{empty}</p>}
+      {decks.length === 0 && <p className="pa-deck-group-empty">{empty}</p>}
       <ul className="pa-decks">
-        {decks.map((deck) => (
-          <li
-            key={deck.deckId}
-            className={`pa-deck-row${deck.deckId === openId ? " pa-deck-row-open" : ""}`}
-          >
-            {confirming === deck.deckId ? (
-              <>
-                <span className="pa-deck-text" role="alert">
-                  <span className="pa-deck-name pa-deck-name-wrap">Delete {deck.displayName}?</span>
-                  <span className="pa-deck-meta">
-                    This can’t be undone, and everyone it is shared with loses it.
-                  </span>
-                </span>
-                <button
-                  type="button"
-                  className="pa-btn pa-btn-sm pa-btn-danger"
-                  onClick={() => {
-                    setConfirming(null);
-                    setFailed(null);
-                    void onDelete?.(deck.deckId).then((gone) => {
-                      if (!gone) setFailed(deck.deckId);
-                    });
-                  }}
-                >
-                  Delete
-                </button>
-                <button
-                  type="button"
-                  className="pa-btn pa-btn-sm"
-                  onClick={() => setConfirming(null)}
-                >
-                  Keep
-                </button>
-              </>
-            ) : (
-              <>
+        {decks.map((deck) => {
+          const open = deck.deckId === openId;
+          return (
+            <li key={deck.deckId}>
+              <button
+                type="button"
+                className={`pa-deck-row${open ? " pa-deck-row-open" : ""}`}
+                aria-label={`Open ${deck.displayName}`}
+                aria-pressed={open}
+                onClick={() => onOpen(deck.deckId)}
+              >
                 {/* Spec 0012 — the deck's icon, its owner's choice or the suggestion. */}
-                <DeckIcon name={iconOf(deck)} size={48} />
+                <DeckIcon name={iconOf(deck)} size={52} />
                 <span className="pa-deck-text">
-                  <span className="pa-deck-name">{deck.displayName}</span>
-                  {failed === deck.deckId ? (
-                    <span className="pa-deck-meta pa-deck-meta-bad" role="alert">
-                      That deck could not be deleted. Try again.
-                    </span>
-                  ) : (
-                    <span className="pa-deck-meta">{meta(deck)}</span>
-                  )}
+                  <span className="pa-name pa-deck-name">{deck.displayName}</span>
+                  <span className="pa-deck-meta">{rowLine(deck, owned)}</span>
                 </span>
-                <button
-                  type="button"
-                  className="pa-btn pa-btn-sm"
-                  aria-label={`View ${deck.displayName}`}
-                  aria-pressed={deck.deckId === openId}
-                  onClick={() => onView(deck.deckId)}
-                >
-                  View
-                </button>
-                {owned && onDelete && (
-                  <button
-                    type="button"
-                    className="pa-btn pa-btn-sm pa-btn-quiet"
-                    aria-label={`Delete ${deck.displayName}`}
-                    onClick={() => setConfirming(deck.deckId)}
-                  >
-                    Delete
-                  </button>
-                )}
-              </>
-            )}
-          </li>
-        ))}
+                <ColorPips colors={deck.colors} size={18} />
+                <span className="pa-deck-chev" aria-hidden="true">
+                  ›
+                </span>
+              </button>
+            </li>
+          );
+        })}
       </ul>
     </section>
   );
 }
 
-/** The open deck's name, whose it is, rename (yours only) and its numbers. */
+/** Spec 0022's explanation of where decks come from, and the way to link a computer. */
+function WhereDecksComeFrom({ linkClass }: { linkClass: string }) {
+  return (
+    <>
+      <p className="pa-depot-explain">
+        Link your computer once on your Account page. After that, the Deck Builder’s Proxic Arena
+        button sends a deck here with its card pictures and tokens.
+      </p>
+      <Link className={linkClass} to="/account">
+        Link a computer
+      </Link>
+    </>
+  );
+}
+
+/** Spec 0137 — "Add a deck" as one line at the foot of the library, with How. */
+function AddLine() {
+  const [how, setHow] = useState(false);
+  const howId = useId();
+  return (
+    <div className="pa-depot-add">
+      <div className="pa-depot-add-line">
+        <span className="pa-depot-add-mark" aria-hidden="true">
+          i
+        </span>
+        <span className="pa-depot-add-text">
+          New decks come from the Proxic Deck Builder on a linked computer.
+        </span>
+        <button
+          type="button"
+          className="pa-btn pa-btn-sm pa-btn-quiet"
+          aria-expanded={how}
+          aria-controls={howId}
+          onClick={() => setHow(!how)}
+        >
+          How
+        </button>
+      </div>
+      <div id={howId} className="pa-depot-how" hidden={!how}>
+        {how && <WhereDecksComeFrom linkClass="pa-btn pa-btn-sm pa-btn-second" />}
+      </div>
+    </div>
+  );
+}
+
+/** Spec 0137 — no decks at all: the whole explanation, with Link a computer. */
+function EmptyLibrary() {
+  return (
+    <section className="pa-section pa-panel pa-depot-empty" aria-labelledby="empty-heading">
+      <span className="pa-depot-empty-mark" aria-hidden="true">
+        ⇣
+      </span>
+      <h2 id="empty-heading" className="pa-name pa-name-lg">
+        Your library is empty
+      </h2>
+      <p className="pa-depot-empty-lead">Decks come from the Proxic Deck Builder.</p>
+      <WhereDecksComeFrom linkClass="pa-btn pa-btn-main" />
+    </section>
+  );
+}
+
+/** Spec 0137 — before any deck is clicked. The icon is one the library already drew. */
+function PickADeck({ icon, failed }: { icon: string | null; failed: boolean }) {
+  return (
+    <section className="pa-section pa-panel pa-depot-empty" aria-labelledby="open-heading">
+      {icon && !failed && (
+        <span className="pa-depot-pick-icon">
+          <DeckIcon name={icon} size={72} />
+        </span>
+      )}
+      <h2 id="open-heading" className="pa-name pa-name-lg">
+        {failed ? "That deck could not be opened" : "Pick a deck from your library"}
+      </h2>
+      <p
+        className={`pa-depot-empty-lead${failed ? " pa-open-failed" : ""}`}
+        role={failed ? "alert" : undefined}
+      >
+        {failed
+          ? "It may have been deleted, or the server did not answer. Pick it again to try once more."
+          : "Its cards, colors and who it’s shared with will show here."}
+      </p>
+    </section>
+  );
+}
+
+// --- the open deck ---------------------------------------------------------------
+
+/** "Nov 28", or nothing for a date that cannot be read. */
+function sentOn(importedAt: string): string | null {
+  const when = new Date(importedAt);
+  if (!importedAt || Number.isNaN(when.getTime())) return null;
+  return when.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+}
+
+const STRIP: { label: string; className: string }[] = [
+  { label: "Lands", className: "pa-mix-land" },
+  { label: "Creatures", className: "pa-mix-creature" },
+  { label: "Spells", className: "pa-mix-spell" },
+];
+
+/** The stats bar: Cards, Different, the type strip from the sections drawn, Record. */
+function DeckStats({
+  detail,
+  bands,
+  summary,
+}: {
+  detail: DeckDetail;
+  bands: CardBand[];
+  summary: DeckSummary | undefined;
+}) {
+  const parts = STRIP.map((part) => ({
+    ...part,
+    count: bands.find((band) => band.label === part.label)?.count ?? 0,
+  })).filter((part) => part.count > 0);
+  const counted = parts.reduce((sum, part) => sum + part.count, 0);
+  const wins = summary?.wins ?? 0;
+  const losses = summary?.losses ?? 0;
+  return (
+    <dl className="pa-deck-stats">
+      <div className="pa-deck-stat">
+        <dt>Cards</dt>
+        <dd className="pa-number">{detail.totalCards}</dd>
+      </div>
+      <div className="pa-deck-stat">
+        <dt>Different</dt>
+        <dd className="pa-number">{detail.distinctCards}</dd>
+      </div>
+      <div className="pa-deck-stat pa-deck-stat-mix">
+        <dt>{parts.map((part) => `${part.label} ${part.count}`).join(" · ") || "Cards by type"}</dt>
+        <dd className="pa-mix" aria-hidden="true">
+          {parts.map((part) => (
+            <i
+              key={part.label}
+              className={part.className}
+              style={{ width: `${(100 * part.count) / counted}%` }}
+            />
+          ))}
+        </dd>
+      </div>
+      <div className="pa-deck-stat">
+        <dt>Record</dt>
+        {/* A score, not a sentence: the line between is drawn, so no dash
+            is written (PLAYER_WORDS). */}
+        <dd
+          className="pa-number pa-deck-record"
+          aria-label={`${capital(countWords(wins, "win"))}, ${countWords(losses, "loss", "losses")}`}
+        >
+          <span>{wins}</span>
+          <span className="pa-deck-record-line" />
+          <span>{losses}</span>
+        </dd>
+      </div>
+    </dl>
+  );
+}
+
+/**
+ * The open deck's header (spec 0137): its icon, name, colors and buttons,
+ * then Delete deck set apart at the end, the stats bar, and who holds it.
+ */
 function OpenDeck({
   detail,
   summary,
+  bands,
   onRenamed,
   onIcon,
+  onDelete,
+  onShared,
 }: {
   detail: DeckDetail;
-  /** Spec 0012 — the library's line for this deck: its colours and icon. */
+  /** Spec 0012 — the library's line for this deck: its colors, icon and record. */
   summary: DeckSummary | undefined;
+  bands: CardBand[];
   onRenamed: (displayName: string) => Promise<void>;
   onIcon: () => Promise<void>;
+  /** True when the deck went. */
+  onDelete: (deckId: string) => Promise<boolean>;
+  onShared: () => Promise<void>;
 }) {
   const [renaming, setRenaming] = useState(false);
   // Spec 0022 — a deck now arrives from the Deck Builder, not from this
@@ -217,6 +374,11 @@ function OpenDeck({
   const [name, setName] = useState(detail.displayName);
   const [problem, setProblem] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  // Amendment 10 — Delete asks first; spec 0137 moved it here from the row.
+  const [confirming, setConfirming] = useState(false);
+  // Spec 0008 — a delete that did not happen says so.
+  const [deleteFailed, setDeleteFailed] = useState(false);
+  const deleteButton = useRef<HTMLButtonElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
   const renameButton = useRef<HTMLButtonElement | null>(null);
   const nameId = useId();
@@ -267,19 +429,22 @@ function OpenDeck({
     closeIcons();
   };
 
-  const stats = [
-    { key: "Cards", value: String(detail.totalCards) },
-    { key: "Different cards", value: String(detail.distinctCards) },
-    { key: "Format", value: "Open" },
-  ];
+  const keep = () => {
+    setConfirming(false);
+    requestAnimationFrame(() => deleteButton.current?.focus());
+  };
+
+  const colors = colorWords(summary?.colors);
+  const sent = sentOn(detail.importedAt);
+  const whose = owned ? "Your deck" : `From ${detail.ownerDisplayName ?? "its owner"}`;
 
   return (
-    <section className="pa-section" aria-labelledby="open-heading">
-      <div className="pa-section-head">
-        <h2 id="open-heading">Open deck</h2>
-      </div>
-      <div className="pa-open">
-        <div className="pa-open-name">
+    <section className="pa-section pa-panel pa-deck-hero" aria-labelledby="open-heading">
+      <div className="pa-deck-head">
+        <span className="pa-deck-head-icon">
+          <DeckIcon name={icon} size={120} />
+        </span>
+        <div className="pa-deck-head-text">
           {renaming ? (
             <form onSubmit={(event) => void save(event)} className="pa-rename">
               <label className="pa-visually-hidden" htmlFor={nameId}>
@@ -318,49 +483,86 @@ function OpenDeck({
             </form>
           ) : (
             <>
-              <div className="pa-open-title-row">
-                <DeckIcon name={icon} size={64} />
-                <h3 className="pa-open-title">{detail.displayName}</h3>
-                {/* Only for a deck you own: renaming one lent to you
-                    would rename it for its owner (§7.65). */}
-                {owned && (
+              <div className="pa-deck-head-label">{sent ? `${whose} · sent ${sent}` : whose}</div>
+              <h2 id="open-heading" className="pa-deck-head-name">
+                {detail.displayName}
+              </h2>
+              <div className="pa-deck-head-colors">
+                <ColorPips colors={summary?.colors} size={22} />
+                <span>{colors ? `${colors} · Open Format` : "Open Format"}</span>
+              </div>
+            </>
+          )}
+        </div>
+        {/* Only for a deck you own: renaming one lent to you would rename
+            it for its owner (§7.65), and deleting it is not yours to do. */}
+        {owned && !renaming && (
+          <div className="pa-deck-head-actions">
+            {confirming ? (
+              <div className="pa-deck-confirm" role="alert">
+                <p className="pa-deck-confirm-text">
+                  <span className="pa-deck-confirm-ask">Delete {detail.displayName}?</span>
+                  <span>This can’t be undone, and everyone it is shared with loses it.</span>
+                </p>
+                <div className="pa-btn-row">
                   <button
-                    ref={renameButton}
                     type="button"
-                    className="pa-btn pa-btn-sm"
+                    className="pa-btn pa-btn-danger"
                     onClick={() => {
-                      setName(detail.displayName);
-                      setRenaming(true);
+                      setConfirming(false);
+                      setDeleteFailed(false);
+                      void onDelete(detail.deckId).then((gone) => {
+                        if (!gone) setDeleteFailed(true);
+                      });
                     }}
                   >
-                    Rename
+                    Delete
                   </button>
-                )}
-                {owned && !choosingIcon && (
+                  <button type="button" className="pa-btn" onClick={keep}>
+                    Keep
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <>
+                <button
+                  ref={renameButton}
+                  type="button"
+                  className="pa-btn"
+                  onClick={() => {
+                    setName(detail.displayName);
+                    setRenaming(true);
+                  }}
+                >
+                  Rename
+                </button>
+                {!choosingIcon && (
                   <button
                     ref={changeIconButton}
                     type="button"
-                    className="pa-btn pa-btn-sm"
+                    className="pa-btn"
                     onClick={() => setChoosingIcon(true)}
                   >
                     Change icon
                   </button>
                 )}
-              </div>
-              <div className="pa-open-owner">
-                {owned ? "Yours" : `Shared by ${detail.ownerDisplayName ?? "its owner"}`}
-              </div>
-            </>
-          )}
-        </div>
-        <dl className="pa-stats">
-          {stats.map((stat) => (
-            <div key={stat.key} className="pa-stat">
-              <dt>{stat.key}</dt>
-              <dd>{stat.value}</dd>
-            </div>
-          ))}
-        </dl>
+                <button
+                  ref={deleteButton}
+                  type="button"
+                  className="pa-btn pa-btn-danger pa-deck-delete"
+                  onClick={() => setConfirming(true)}
+                >
+                  Delete deck
+                </button>
+              </>
+            )}
+            {deleteFailed && !confirming && (
+              <p className="pa-deck-delete-failed" role="alert">
+                That deck could not be deleted. Try again.
+              </p>
+            )}
+          </div>
+        )}
       </div>
       {owned && choosingIcon && (
         <DeckIconPicker
@@ -374,29 +576,33 @@ function OpenDeck({
           cancelLabel="Cancel"
         />
       )}
+      <DeckStats detail={detail} bands={bands} summary={summary} />
+      <ShareLine key={`share-${detail.deckId}`} detail={detail} onChanged={onShared} />
     </section>
   );
 }
 
 /**
  * Who holds this deck, and lending it — PHASE_04 §4.70-§4.72 and
- * Amendment 10's list of players.
+ * Amendment 10's list of players; spec 0137 puts it on one line under the
+ * deck's header.
  *
  * Shown only for a deck you own. The list is fetched, not inferred:
  * `null` from the server means "not yours to see", which is different
- * from nobody holding it, and the panel then does not exist at all.
+ * from nobody holding it, and the line then does not exist at all.
  * Keyed by deck in the page, so it never shows the last deck's list.
  */
-function SharePanel({ detail, onChanged }: { detail: DeckDetail; onChanged: () => Promise<void> }) {
+function ShareLine({ detail, onChanged }: { detail: DeckDetail; onChanged: () => Promise<void> }) {
   const { lobby } = useLobbyConnection();
   const [list, setList] = useState<ShareList | null>(null);
   const [chosen, setChosen] = useState("");
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const selectId = useId();
+  const helpId = useId();
 
   // A read again that fails keeps the list shown: emptying it would take the
-  // whole panel away, and with it the message saying what went wrong (React
+  // whole line away, and with it the message saying what went wrong (React
   // 19 renders the message and the empty list together; React 18 showed the
   // message for a moment first).
   const refresh = useCallback(async () => {
@@ -405,8 +611,8 @@ function SharePanel({ detail, onChanged }: { detail: DeckDetail; onChanged: () =
   }, [detail.deckId]);
 
   useEffect(() => {
-    void refresh();
-  }, [refresh]);
+    if (detail.access !== "SHARED") void refresh();
+  }, [refresh, detail.access]);
 
   if (detail.access === "SHARED" || list === null) return null;
 
@@ -444,12 +650,12 @@ function SharePanel({ detail, onChanged }: { detail: DeckDetail; onChanged: () =
   };
 
   return (
-    <section className="pa-section" aria-labelledby="shared-heading">
-      <div className="pa-section-head">
-        <h2 id="shared-heading">Shared with</h2>
-      </div>
+    <div className="pa-deck-share" role="group" aria-labelledby="shared-heading">
+      <h3 id="shared-heading" className="pa-deck-share-label">
+        Shared with
+      </h3>
       <div className="pa-chips">
-        {list.shares.length === 0 && <span className="pa-group-empty">Nobody yet.</span>}
+        {list.shares.length === 0 && <span className="pa-deck-share-none">Nobody yet.</span>}
         {list.shares.map((recipient) => (
           <span key={recipient.userId} className="pa-chip">
             {/* Their picture, as the lobby shows it (owner 2026-10-24). */}
@@ -475,10 +681,11 @@ function SharePanel({ detail, onChanged }: { detail: DeckDetail; onChanged: () =
             id={selectId}
             className="pa-select"
             value={chosen}
+            aria-describedby={helpId}
             onChange={(event) => setChosen(event.target.value)}
           >
             <option value="">
-              {list.candidates.length === 0 ? "Nobody else to share with" : "Choose a player"}
+              {list.candidates.length === 0 ? "Nobody else to share with" : "Share with a player…"}
             </option>
             {list.candidates.map((candidate) => (
               <option key={candidate.username} value={candidate.username}>
@@ -492,22 +699,19 @@ function SharePanel({ detail, onChanged }: { detail: DeckDetail; onChanged: () =
             <path d="M1 1 L5.5 5.5 L10 1" />
           </svg>
         </span>
-        <button type="submit" className="pa-btn" disabled={busy || !chosen}>
+        <button type="submit" className="pa-btn pa-btn-second" disabled={busy || !chosen}>
           {busy ? "Sharing…" : "Share"}
         </button>
-        <p className="pa-help">
-          Players this deck is already shared with are not listed, and neither are you.
-        </p>
-        {message && (
-          <p
-            className={`pa-share-message${message.ok ? "" : " pa-share-message-bad"}`}
-            role="status"
-          >
-            {message.text}
-          </p>
-        )}
       </form>
-    </section>
+      <p id={helpId} className="pa-visually-hidden">
+        Players this deck is already shared with are not listed, and neither are you.
+      </p>
+      {message && (
+        <p className={`pa-share-message${message.ok ? "" : " pa-share-message-bad"}`} role="status">
+          {message.text}
+        </p>
+      )}
+    </div>
   );
 }
 
@@ -531,12 +735,23 @@ function savedSize(): CardSize {
   }
 }
 
-/** §2.87 and Amendment 10 — the cards, banded as Forge sorted them; click one to zoom. */
-function CardsPanel({ detail }: { detail: DeckDetail }) {
+/** Spec 0137 (canvas 3) — creatures first, then spells, then lands. */
+const SHOWN_ORDER = ["Creatures", "Spells", "Lands"];
+
+/** The sections in the order the page shows them; any other band (not sorted yet) last. */
+export function shownBands(entries: DeckEntryView[]): CardBand[] {
+  const rank = (band: CardBand) => {
+    const at = SHOWN_ORDER.indexOf(band.label);
+    return at === -1 ? SHOWN_ORDER.length : at;
+  };
+  return [...bandsOf(entries)].sort((a, b) => rank(a) - rank(b));
+}
+
+/** §2.87 and Amendment 10 — the cards, in sections as Forge sorted them; click one to zoom. */
+function CardsPanel({ detail, bands }: { detail: DeckDetail; bands: CardBand[] }) {
   const [size, setSize] = useState<CardSize>(savedSize);
   const [zoomed, setZoomed] = useState<number | null>(null);
-  const bands = bandsOf(detail.entries);
-  // The close-up steps through the deck in the order the bands show it.
+  // The close-up steps through the deck in the order the sections show it.
   const order: DeckEntryView[] = bands.flatMap((band) => band.entries);
 
   const choose = (next: CardSize) => {
@@ -560,22 +775,26 @@ function CardsPanel({ detail }: { detail: DeckDetail }) {
   };
 
   return (
-    <section className="pa-section" aria-labelledby="cards-heading">
-      <div className="pa-section-head">
-        <h2 id="cards-heading">Cards</h2>
-        <span className="pa-spacer" />
-        <div className="pa-size-switch" role="group" aria-label="Card size">
-          {SIZES.map((option) => (
-            <button
-              key={option.value}
-              type="button"
-              className="pa-size-option"
-              aria-pressed={size === option.value}
-              onClick={() => choose(option.value)}
-            >
-              {option.label}
-            </button>
-          ))}
+    <section className="pa-section pa-panel" aria-labelledby="cards-heading">
+      <div className="pa-panel-head">
+        <h2 id="cards-heading" className="pa-panel-title">
+          Cards
+        </h2>
+        <span className="pa-panel-note">grouped by type</span>
+        <div className="pa-panel-actions">
+          <div className="pa-size-switch" role="group" aria-label="Card size">
+            {SIZES.map((option) => (
+              <button
+                key={option.value}
+                type="button"
+                className="pa-size-option"
+                aria-pressed={size === option.value}
+                onClick={() => choose(option.value)}
+              >
+                {option.label}
+              </button>
+            ))}
+          </div>
         </div>
       </div>
       {bands.map((band) => (
@@ -585,7 +804,7 @@ function CardsPanel({ detail }: { detail: DeckDetail }) {
           aria-label={`${band.label}, ${countWords(band.count, "card")}`}
         >
           <div className="pa-band-head" aria-hidden="true">
-            <span>{band.label}</span>
+            <span className="pa-band-title">{band.label}</span>
             <span className="pa-band-count">{band.count}</span>
           </div>
           <div className="pa-card-grid" data-size={size}>
@@ -605,13 +824,15 @@ function CardsPanel({ detail }: { detail: DeckDetail }) {
                     ) : (
                       <span className="pa-card-noart">No art</span>
                     )}
-                    <span
-                      className="pa-card-qty"
-                      aria-label={capital(countWords(entry.quantity, "copy"))}
-                    >
-                      {entry.quantity}
-                    </span>
                   </button>
+                  {/* The copy count on a gold-ringed coin over the corner
+                      (spec 0137); outside the picture's clipped box. */}
+                  <span
+                    className="pa-card-qty"
+                    aria-label={capital(countWords(entry.quantity, "copy"))}
+                  >
+                    {entry.quantity}
+                  </span>
                   <figcaption>{entry.cardName}</figcaption>
                 </figure>
               );
@@ -637,7 +858,7 @@ function TokensBand({ detail, size }: { detail: DeckDetail; size: CardSize }) {
   return (
     <div role="group" aria-label={`Tokens, ${countWords(tokens.length, "picture")}`}>
       <div className="pa-band-head" aria-hidden="true">
-        <span>Tokens</span>
+        <span className="pa-band-title">Tokens</span>
         <span className="pa-band-count">{tokens.length}</span>
       </div>
       <p className="pa-band-note">
@@ -675,12 +896,14 @@ export default function DecksPage() {
   const library: DeckLibrary | "failed" | null = kept.value ?? (kept.failed ? "failed" : null);
   const [open, setOpen] = useState<DeckDetail | null>(null);
   const [openFailed, setOpenFailed] = useState(false);
+  const [find, setFind] = useState("");
   /** Spec 0008 — on a phone the library folds while a deck is open. */
   const [libraryFolded, setLibraryFolded] = useState(false);
   // The deck asked for last: a slower answer for an earlier click is
-  // dropped, so two quick Views always show the second (spec 0008).
+  // dropped, so two quick clicks always show the second (spec 0008).
   const asked = useRef<string | null>(null);
   const mainRef = useRef<HTMLDivElement | null>(null);
+  const findId = useId();
 
   const refresh = kept.refresh;
 
@@ -700,26 +923,43 @@ export default function DecksPage() {
   }, []);
 
   const shown = library === null || library === "failed" ? null : library;
-  const total = shown ? shown.mine.length + shown.sharedWithMe.length : 0;
+  const mine = shown?.mine ?? [];
+  const sharedWithMe = shown?.sharedWithMe ?? [];
+  const total = mine.length + sharedWithMe.length;
   const folded = libraryFolded && open !== null;
+  // Spec 0137 — "Find a deck" once there are more than eight.
+  const finding = total > FIND_FROM ? find.trim().toLowerCase() : "";
+  const found = (decks: DeckSummary[]) =>
+    finding ? decks.filter((deck) => deck.displayName.toLowerCase().includes(finding)) : decks;
+  const summary = open
+    ? [...mine, ...sharedWithMe].find((d) => d.deckId === open.deckId)
+    : undefined;
+  const bands = open ? shownBands(open.entries) : [];
+  const firstIcon = total > 0 ? iconOf((mine[0] ?? sharedWithMe[0])!) : null;
 
   return (
     <main className="pa-main pa-depot">
-      <h1 className="pa-visually-hidden">Deck Depot</h1>
+      <header className="pa-page-head">
+        <div>
+          <h1 className="pa-page-title">Deck Depot</h1>
+          <div className="pa-page-sub">{depotCounts(shown) || " "}</div>
+        </div>
+      </header>
       <div className="pa-depot-layout">
         <div className="pa-depot-side">
-          <DeckBuilderPanel />
-
           <section
-            className={`pa-section${folded ? " pa-library-folded" : ""}`}
+            className={`pa-section pa-panel pa-depot-library${folded ? " pa-library-folded" : ""}`}
             aria-labelledby="library-heading"
           >
-            <div className="pa-section-head">
-              <h2 id="library-heading">Deck library</h2>
-              <span className="pa-spacer" />
-              <span className="pa-count" aria-label={capital(countWords(total, "deck"))}>
-                {total}
-              </span>
+            <div className="pa-panel-head">
+              <h2 id="library-heading" className="pa-panel-title">
+                Library
+              </h2>
+              {shown && (
+                <span className="pa-panel-note" aria-label={capital(countWords(total, "deck"))}>
+                  {countWords(total, "deck")}
+                </span>
+              )}
               <button
                 type="button"
                 className="pa-library-fold"
@@ -741,32 +981,54 @@ export default function DecksPage() {
               </div>
             ) : (
               <div className="pa-library-groups">
+                {total > FIND_FROM && (
+                  <div className="pa-depot-find">
+                    <label className="pa-visually-hidden" htmlFor={findId}>
+                      Find a deck
+                    </label>
+                    <input
+                      id={findId}
+                      type="search"
+                      className="pa-input"
+                      placeholder="Find a deck…"
+                      value={find}
+                      onChange={(event) => setFind(event.target.value)}
+                    />
+                  </div>
+                )}
                 <DeckGroup
                   title="My decks"
-                  decks={shown?.mine ?? []}
-                  empty={shown ? "Nothing imported yet." : "Loading…"}
+                  decks={found(mine)}
+                  count={shown ? mine.length : null}
+                  empty={
+                    !shown
+                      ? "Loading…"
+                      : finding && mine.length > 0
+                        ? "None of yours by that name."
+                        : "Nothing imported yet."
+                  }
                   owned
                   openId={open?.deckId ?? null}
-                  onView={view}
-                  onDelete={async (deckId) => {
-                    const gone = await deleteDeck(deckId);
-                    if (gone) {
-                      setOpen((current) => (current?.deckId === deckId ? null : current));
-                      await refresh();
-                    }
-                    return gone;
-                  }}
+                  onOpen={view}
                 />
                 <DeckGroup
                   title="Shared with me"
-                  decks={shown?.sharedWithMe ?? []}
-                  empty={shown ? "Nobody has shared a deck with you." : "Loading…"}
+                  decks={found(sharedWithMe)}
+                  count={shown ? sharedWithMe.length : null}
+                  empty={
+                    !shown
+                      ? "Loading…"
+                      : finding && sharedWithMe.length > 0
+                        ? "None shared with you by that name."
+                        : "Nobody has shared a deck with you."
+                  }
                   owned={false}
                   openId={open?.deckId ?? null}
-                  onView={view}
+                  onOpen={view}
                 />
               </div>
             )}
+            {total > 0 && <AddLine />}
           </section>
         </div>
 
@@ -776,32 +1038,29 @@ export default function DecksPage() {
               <OpenDeck
                 key={open.deckId}
                 detail={open}
-                summary={[...(shown?.mine ?? []), ...(shown?.sharedWithMe ?? [])].find(
-                  (deck) => deck.deckId === open.deckId,
-                )}
+                summary={summary}
+                bands={bands}
                 onIcon={refresh}
+                onShared={refresh}
                 onRenamed={async (displayName) => {
                   setOpen((current) => (current ? { ...current, displayName } : current));
                   await refresh();
                 }}
+                onDelete={async (deckId) => {
+                  const gone = await deleteDeck(deckId);
+                  if (gone) {
+                    setOpen((current) => (current?.deckId === deckId ? null : current));
+                    await refresh();
+                  }
+                  return gone;
+                }}
               />
-              <SharePanel key={`share-${open.deckId}`} detail={open} onChanged={refresh} />
-              <CardsPanel key={`cards-${open.deckId}`} detail={open} />
+              <CardsPanel key={`cards-${open.deckId}`} detail={open} bands={bands} />
             </>
+          ) : shown && total === 0 && !openFailed ? (
+            <EmptyLibrary />
           ) : (
-            <section className="pa-section" aria-labelledby="open-heading">
-              <div className="pa-section-head">
-                <h2 id="open-heading">Open deck</h2>
-              </div>
-              <p
-                className={`pa-open-empty${openFailed ? " pa-open-failed" : ""}`}
-                role={openFailed ? "alert" : undefined}
-              >
-                {openFailed
-                  ? "That deck could not be opened. It may have been deleted, or the server did not answer."
-                  : "Choose View on a deck to see its cards and who it is shared with."}
-              </p>
-            </section>
+            <PickADeck icon={firstIcon} failed={openFailed} />
           )}
         </div>
       </div>

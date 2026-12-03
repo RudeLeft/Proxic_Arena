@@ -120,7 +120,10 @@ test("two players choose decks, ready up, and the host prepares the match", asyn
     expect(library.mine).toHaveLength(1);
     const deckName = library.mine[0]!.displayName;
 
-    await host.getByRole("button", { name: "view" }).first().click();
+    await host
+      .getByRole("button", { name: /^Open / })
+      .first()
+      .click();
     await expect(host.getByRole("heading", { name: "Shared with", exact: true })).toBeVisible();
     await shareOpenDeckWith(host, secondUser);
     // Specific, because `/Shared with/` also matches the

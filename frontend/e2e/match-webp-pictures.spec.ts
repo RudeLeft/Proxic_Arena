@@ -189,7 +189,7 @@ test("card pictures come as WebP and draw: the Deck Depot's close-up, the hand, 
       .getByRole("region", { name: "My decks" })
       .getByRole("listitem")
       .filter({ hasText: deckName })
-      .getByRole("button", { name: "view" })
+      .getByRole("button", { name: /^Open / })
       .first()
       .click();
     await host.getByRole("button", { name: "Zoom Llanowar Elves" }).first().click();

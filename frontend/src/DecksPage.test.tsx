@@ -148,8 +148,8 @@ describe("the page (C1)", () => {
         <DecksPage />
       </MemoryRouter>,
     );
-    fireEvent.click(await screen.findByRole("button", { name: "View Burn" }));
-    fireEvent.click(screen.getByRole("button", { name: "View Goblins" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Open Burn" }));
+    fireEvent.click(screen.getByRole("button", { name: "Open Goblins" }));
     expect(await screen.findByRole("heading", { name: "Goblins" })).toBeTruthy();
 
     // Burn's answer comes last: it must not replace the deck asked for last.

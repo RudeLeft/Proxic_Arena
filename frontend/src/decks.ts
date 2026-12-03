@@ -21,6 +21,12 @@ export interface DeckSummary {
   colors?: string | null;
   /** Spec 0012 — the owner's chosen icon; absent shows the suggestion from [colors]. */
   icon?: string | null;
+  /**
+   * Spec 0137 — your wins and losses with this deck, from the games already
+   * saved (concessions count, a draw is neither); absent from an older server.
+   */
+  wins?: number;
+  losses?: number;
 }
 
 /**
