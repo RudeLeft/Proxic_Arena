@@ -1,6 +1,6 @@
 # 0130 — Platform refresh: every library, tool and base image brought current
 
-**Status:** **Approved by the owner 2026-12-01 (by prompt)**; steps 1-7 and 3b built 2026-12-01 (As built, at the end; step 7 held `eslint-plugin-react-hooks` at 5.2.0 for an owner decision, decided 2026-12-02: 7.1.1 with the two rules 5.x had, spec 0131). Step 8 built 2026-12-02 (Vite 8, ESLint 10, jsdom 31; Playwright stays 1.64.1). Step 9 built 2026-12-02 (GitHub Actions; a retry for pulling the candidate image; its proof is CI's run of the pushed commit). Step 10 built and rehearsed 2026-12-02 (PostgreSQL 18.7; the Unraid runbook `docs/operations/POSTGRES_18_UPGRADE.md`, rehearsed with its rollback on stack B); the live move waits for the owner. Then the server's Java 25 bytecode (Later, below the steps), one at a time.
+**Status:** **Approved by the owner 2026-12-01 (by prompt)**; steps 1-7 and 3b built 2026-12-01 (As built, at the end; step 7 held `eslint-plugin-react-hooks` at 5.2.0 for an owner decision, decided 2026-12-02: 7.1.1 with the two rules 5.x had, spec 0131). Step 8 built 2026-12-02 (Vite 8, ESLint 10, jsdom 31; Playwright stays 1.64.1; 1.65.2 tried on CI 2026-12-02, same Firefox crash, step 8e). Step 9 built 2026-12-02 (GitHub Actions; a retry for pulling the candidate image; its proof is CI's run of the pushed commit). Step 10 built and rehearsed 2026-12-02 (PostgreSQL 18.7; the Unraid runbook `docs/operations/POSTGRES_18_UPGRADE.md`, rehearsed with its rollback on stack B); the live move waits for the owner. Then the server's Java 25 bytecode (Later, below the steps), one at a time.
 
 **Owner decisions** (2026-12-01, by prompt), verbatim as given:
 
@@ -472,6 +472,17 @@ First-visit bytes went down everywhere but Account (one run of three fetched one
 #### 8d — Playwright re-checked: stays 1.64.1
 
 npm on 2026-12-02 (RUN): the newest stable `@playwright/test` is still **1.65.2** (2026-12-01), the line whose Firefox 159 crashes in `helpers.ts` `shareOpenDeckWith` on Linux (step 1 follow-up); 1.66.0 exists only as `next` alphas (`1.66.0-alpha-2026-12-02`). No newer release to try, so no test branch was pushed and no CI run was started. `@playwright/test` stays **1.64.1**; check again when 1.66.0 is stable.
+
+#### 8e — Playwright 1.65.2 tried on CI: Firefox still crashes, stays 1.64.1
+
+Owner, by prompt, 2026-12-02: "Try 1.65.2 on a test branch" (move if Firefox no longer crashes, otherwise stay held and record why). Branch `test/playwright-1.65.2` (commit a7494181: only `@playwright/test` 1.64.1 -> 1.65.2, its lock file, the index and README), CI run 47018973597 (workflow_dispatch), RUN 2026-12-02:
+
+- 1.65.2 brings Chromium 159.0.8154.6 (rev 1255), WebKit 27.2 (rev 2388) and **Firefox 159.0, rev 1572: the same build that crashed in step 1** (`node_modules/playwright-core/browsers.json`; CI's log: "Firefox 159.0 (playwright firefox v1572)").
+- "Other engines (firefox)" **failed with the same crash**: `locator.evaluateAll: Page crashed` at `e2e/helpers.ts` `shareOpenDeckWith`'s `evaluateAll` (via `match-helpers.ts` `sharedDeck`), in `e2e/match-webp-pictures.spec.ts` "card pictures come as WebP and draw" on both attempts (flaky-report: "0 flaky, 1 failed on every attempt") and in both of `tools/measure/loading.spec.ts`'s game measures ("room, game and spectate" and "start match"). The page-loading measure and `hidden-tab.spec.ts` passed. Deterministic, the step 1 signature, so not a flake and not re-run.
+- Everything else passed with Chromium 159 and WebKit 27.2, no retries: "Browser tests" (other) 97 passed, the eight match shards 92 passed, "Other engines (webkit)" 6 passed; every flaky-report "0 flaky". The run's conclusion reads "success" only because "Other engines" is `continue-on-error`; promotion was skipped (not main).
+- Not a behaviour change in the game: the crash is in Playwright's own injected main-world evaluate, which a player's Firefox never runs (step 1 follow-up).
+
+`@playwright/test` stays **1.64.1** (the pin on main never moved; the trial branch is not merged). Lifts with a Playwright that ships a newer Firefox build than rev 1572 and passes the "Other engines" job; 1.66.0 is still only `next` alphas.
 
 #### Step 8's proof, on the last commit (RUN 2026-12-02)
 
