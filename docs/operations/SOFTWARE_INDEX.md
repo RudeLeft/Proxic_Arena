@@ -218,7 +218,7 @@ Actions are pinned by exact tag, not by commit.
 
 | Software | Version we use | Where it's set | Shipped? | Status |
 | --- | --- | --- | --- | --- |
-| Python scripts (`scripts/*.py`, `ci/*.py`) | any Python 3 with its standard library | run with `python -I` | Build | No third-party modules (checked 2026-12-02), except `scripts/check-card-title-font.py`'s font check (spec 0132), which needs the PC's fontTools and is run without `-I`; its `--self-test` (CI) is standard library only. |
+| Python scripts (`scripts/*.py`, `ci/*.py`) | any Python 3 with its standard library | run with `python -I` | Build | No third-party modules (checked 2026-12-02). |
 | Node scripts (`ci/*.mjs`, `scripts/*.mjs`) | Node 24 | | Build | Node's own modules, plus the project's TypeScript and Playwright. |
 | `scripts/run-production-check.ps1` | PowerShell 7 | | PC | |
 | `scripts/unraid-setup.sh` | the host's shell | | Host | Uses `openssl` if the host has it. |
@@ -236,7 +236,6 @@ owner's call. Nothing here ships.
 | Maven | 3.9.16 | 3.10.2 | A 3.9 still builds the worker. |
 | Node.js / npm | 24.21.0 / 11.19.0 | 24.23.0 / 11.21.3 | **Misses two Node security releases** (24.22.1, 24.22.3). |
 | Python | 3.14.6 | 3.14.10 | |
-| fontTools (Python; cuts the card-title font, spec 0132) | 4.68.0 | | Used by hand to make `frontend/src/assets/fonts/card-title.woff2` and by `scripts/check-card-title-font.py`; the command is in `frontend/src/assets/fonts/README`. Not a project dependency. |
 | Docker Desktop (engine, Compose, Buildx) | 29.9.3, 5.7.1, 0.38.1 | 29.10.1, 5.8.1, 0.39.1 | |
 | Git / GitHub CLI | 2.55.0 / 2.102.0 | 2.56.1 / 2.106.0 | |
 | Browser for local browser tests | Microsoft Edge 158 | (Chrome 159 is current) | `PROXIC_E2E_CHANNEL` defaults to `msedge`; updates itself. |

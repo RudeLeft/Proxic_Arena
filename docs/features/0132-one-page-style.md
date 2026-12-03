@@ -124,7 +124,12 @@ None open. All were answered on the canvas (2026-12-03).
 
 ## Amendments
 
-None.
+**Amendment 1 (owner, 2026-12-03, by prompt: "Keep today's full font").** Scope item 10 is not
+applied: the card-title font stays the owner's full file (35,724 bytes), so the battlefield is
+pixel-identical (F-0132-C). The trimmed copy passed F-0132-B (35,419 card names, none needing a
+dropped letter) but let the font's own contextual "n" before "g" take effect on the board (a few
+pixels, shown to the owner magnified). The trim check script and its CI line are not kept. The
+first-visit growth this spec allows is the full font, about 35 KB, once per browser.
 
 ## As built (2026-12-03, branch p0132)
 
@@ -145,7 +150,7 @@ Built on branch `p0132` from `5e3a96c3`. "RUN" = run here on this tree; "SOURCE"
 | 7 Top bar | `.pa-tab`: Barlow capitals, the page you are on with a gold underline on the header's bottom edge and a soft glow (on screens over 720 px; the phone menu, spec 0006, is unchanged). Report is `.pa-btn .pa-btn-sm .pa-btn-second`, Sign out `.pa-btn .pa-btn-sm` (`Shell.tsx`, `ReportDialog.tsx` `ReportButton`). |
 | 8 Sign in | `LoginPage.tsx`: "Sign in" (`.pa-page-title`) at the top of the form; the notice moved into a slot inside the form (`.pa-signin-slot`, 48 px kept when empty) above the button; the column is held from the top (`.pa-signin-steady`) so a taller notice (the short wait) cannot move the form either; the closing line "Forgot your password? Ask the person who runs this Arena to send you a reset link." |
 | 9 Report window | `ReportDialog.tsx`, `report.css`: a panel top with the title ("Report a problem" / "Suggest an idea") in the card-title face and a quiet ✕; the two kinds as tabs in the top bar's Barlow capitals; the example starts "For example:" and every placeholder is dim (#6f7782) and italic; "Which cards?" is drawn, and its cards sent, only when "Where were you?" is "In a game". Buttons: Cancel quiet, Send main; Admin › Reports: Download (.zip) second (never a main beside Delete), Delete danger, Keep and Save note small plain. |
-| 10 Card-title font | `frontend/src/assets/fonts/card-title.woff2` trimmed with the spec's command: **35,724 → 25,248 bytes** (RUN; fontTools 4.68.0). Not preloaded (`index.html` preloads only Barlow 700, unchanged); `font-display: swap` kept. The command and the check are in `frontend/src/assets/fonts/README`. |
+| 10 Card-title font | **Undone by Amendment 1: the full file is kept.** Measured first: `frontend/src/assets/fonts/card-title.woff2` trimmed with the spec's command: **35,724 → 25,248 bytes** (RUN; fontTools 4.68.0). Not preloaded (`index.html` preloads only Barlow 700, unchanged); `font-display: swap` kept. The command and the check are in `frontend/src/assets/fonts/README`. |
 
 Also: `scripts/check-card-title-font.py` (F-0132-B; its `--self-test` added to `ci.yml`, standard library only),
 `docs/operations/SOFTWARE_INDEX.md` (fontTools on the PC; the script's exception to "standard library only"),
