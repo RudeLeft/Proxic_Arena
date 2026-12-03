@@ -232,7 +232,8 @@ dropped but the three its chown needs (CHOWN, FOWNER, DAC_OVERRIDE) and
 `cloudflared` service (profile `edge`, not used live) has no extra
 hardening. See `docs/history/phases/phase-01/PHASE_01_BASELINE_REVIEW.md`.
 
-Every library and base image version is pinned exactly. The one
+Every library and base image version is pinned exactly, and listed in
+`docs/operations/SOFTWARE_INDEX.md`. The one
 exception is the app's own image, which the compose files take as
 `ghcr.io/rudeleft/proxic_arena:latest`: CI promotes a build to `latest`
 only after every required check passes (the Firefox and WebKit "Other
@@ -552,7 +553,7 @@ config/                    detekt configuration
 docs/
   architecture/            how the game works today (kept current)
   features/                one spec per feature; template in README.md
-  operations/              Unraid install, updating, rollback
+  operations/              Unraid install, updating, rollback, software index
     troubleshooting/       FOUNDATION, DECK_IMPORT, AUTHENTICATION,
                            DECK_DEPOT, LOBBY, MATCH_RUNTIME
   decisions/               ADRs
@@ -592,3 +593,6 @@ ci/                        CI helpers: browser-test sharding, skip list, docs-on
 9. `docs/operations/UNRAID_INSTALL.md` — installing on the host and
    checking it from outside through the tunnel. It has been run against
    the real host and carries the corrections that deployment found.
+10. `docs/operations/SOFTWARE_INDEX.md` — every piece of software we use,
+   its version, where it is set, what is held and why, and how to check
+   each layer for updates.
