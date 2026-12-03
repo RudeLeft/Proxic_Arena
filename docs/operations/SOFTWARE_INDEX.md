@@ -189,7 +189,7 @@ Actions are pinned by exact tag, not by commit.
 | actions/checkout | `v7.0.1` | `actions/checkout` | Build | Current. |
 | actions/setup-java | `v6.3.0` | `actions/setup-java` | Build | Current. |
 | actions/setup-node | `v7.2.0` | `actions/setup-node` | Build | Current. |
-| actions/cache | `v6.1.0` | `actions/cache` | Build | Current. |
+| actions/cache (and its `restore` and `save` halves) | `v6.1.0` | `actions/cache`, `actions/cache/restore`, `actions/cache/save` | Build | Current. The browser's system packages are restored and saved in two steps (`ci/browser-deps.sh`), so a job that later runs out of time still keeps them. |
 | actions/upload-artifact | `v7.0.2` | `actions/upload-artifact` | Build | Current. |
 | actions/download-artifact | `v8.0.2` | `actions/download-artifact` | Build | Current. |
 | docker/setup-buildx-action | `v4.4.1` | `docker/setup-buildx-action` | Build | Current. |

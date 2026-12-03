@@ -991,7 +991,8 @@ jobs:
       # The browser's system packages, kept between runs (ci/browser-deps.sh:
       # the runner's Ubuntu mirror was slow enough three times to time jobs out).
       - name: The browser's system packages
-        uses: actions/cache@v6.1.0
+        id: apt
+        uses: actions/cache/restore@v6.1.0
         with:
           path: ~/apt-debs
           key: apt-debs-${{ runner.os }}-chromium-${{ steps.playwright.outputs.image }}-${{ steps.playwright.outputs.version }}
@@ -1002,6 +1003,15 @@ jobs:
         working-directory: frontend
       - run: sh ../ci/browser-deps.sh chromium "$HOME/apt-debs"
         working-directory: frontend
+      # Saved at once, not when the job ends: a job that later runs out of
+      # time (the very case this is for) still keeps what it downloaded.
+      - name: Keep the browser's system packages
+        if: steps.apt.outputs.cache-hit != 'true'
+        continue-on-error: true
+        uses: actions/cache/save@v6.1.0
+        with:
+          path: ~/apt-debs
+          key: apt-debs-${{ runner.os }}-chromium-${{ steps.playwright.outputs.image }}-${{ steps.playwright.outputs.version }}
 
       # Every game spec dealt to exactly one machine, or this fails.
       - name: The deal covers every game spec
@@ -1165,7 +1175,8 @@ jobs:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ matrix.engine }}-${{ steps.playwright.outputs.version }}
       - name: The browser's system packages
-        uses: actions/cache@v6.1.0
+        id: apt
+        uses: actions/cache/restore@v6.1.0
         with:
           path: ~/apt-debs
           key: apt-debs-${{ runner.os }}-${{ matrix.engine }}-${{ steps.playwright.outputs.image }}-${{ steps.playwright.outputs.version }}
@@ -1176,6 +1187,13 @@ jobs:
         working-directory: frontend
       - run: sh ../ci/browser-deps.sh ${{ matrix.engine }} "$HOME/apt-debs"
         working-directory: frontend
+      - name: Keep the browser's system packages
+        if: steps.apt.outputs.cache-hit != 'true'
+        continue-on-error: true
+        uses: actions/cache/save@v6.1.0
+        with:
+          path: ~/apt-debs
+          key: apt-debs-${{ runner.os }}-${{ matrix.engine }}-${{ steps.playwright.outputs.image }}-${{ steps.playwright.outputs.version }}
       - name: Every page in ${{ matrix.engine }} (the loading measure, printed)
         working-directory: frontend
         env:
