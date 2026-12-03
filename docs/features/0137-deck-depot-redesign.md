@@ -75,7 +75,7 @@ None.
 
 ## As built (2026-12-03, branch p0137)
 
-Built on branch `p0137` from `6940d5aa` (0132-0136), rebased onto `c8f1e771`. "RUN" = run here on this
+Built on branch `p0137` from `6940d5aa` (0132-0136), rebased onto `a3121e5a`. "RUN" = run here on this
 tree; "SOURCE" = read from the code; "INFERENCE" = not proven (EVID-001). Evidence pictures and numbers
 are in the owner's git-ignored `local/notes/p0137/`.
 
@@ -184,7 +184,7 @@ answer within 15 s; then 7 of 7 passed; recorded in ROADMAP's flake list, not in
 
 The full local gate set (worker both orders, server ktlint/detekt/tests, npm ci, tsc, eslint, prettier,
 vitest, vite build, doc refs, check-deltas, as-sent-traces, test-switch) after the rebase onto
-`c8f1e771`: 0 FAIL on the final tree (a first pass failed only doc refs, on the flake row's line number,
+`a3121e5a`: 0 FAIL on the final tree (a first pass failed only doc refs, on the flake row's line number,
 which now names its commit). `check-wording.py --source`: 0 hits.
 
 ### Not done, or open
