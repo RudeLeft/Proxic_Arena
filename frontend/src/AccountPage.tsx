@@ -1,10 +1,18 @@
-// The Account page — PHASE_07 §7.66, spec 0006 (the avatar).
+// The Account page — PHASE_07 §7.66, spec 0006 (the avatar), laid out again
+// by spec 0138 (canvas 4 of the 2026-12-03 redesign, owner-approved).
+//
+// Two columns: you on the left (Profile, Your season, Sounds), keeping your
+// account safe on the right (Email, Password, Deck Builder computers, Sign
+// out everywhere). Every section does exactly what it did before; only its
+// place and look changed. At 1920x1080 the page fits without scrolling
+// (F-0138-B).
 //
 // Its own file since 2026-10-24: it was in LoginPage.tsx, and so in the
 // code a stranger receives with the sign-in screen, avatar pictures and
 // all. Now it loads only after signing in (routes.tsx, lazily).
 
 import { useState, type FormEvent } from "react";
+import { Link } from "react-router";
 import { AccountEmail } from "./AccountEmail";
 import { useAuth } from "./AuthContext";
 import { DeckBuilderLink } from "./DeckBuilderLink";
@@ -21,28 +29,101 @@ import {
   passwordRule,
 } from "./fieldChecks";
 import { AVATARS, Avatar } from "./avatars";
+import { fetchHall, ratingText, seasonFacts } from "./hall";
+import { HALL_KEY, useKept } from "./kept";
 import { learnAvatars } from "./knownAvatars";
 import { avatarOf } from "./lobbyView";
 import { useLobbyConnection } from "./shell/LobbyConnection";
 import { playChime, setSoundsOn, soundsOn } from "./sounds";
 import { countWords } from "./words";
 
-export function AccountPage() {
-  const { state, signOut, signOutEverywhere, setUser } = useAuth();
-  const [displayName, setDisplayName] = useState(
-    state.status === "authenticated" ? state.user.displayName : "",
-  );
-  const [nameMessage, setNameMessage] = useState<{ ok: boolean; text: string } | null>(null);
-  const [passwordMessage, setPasswordMessage] = useState<{ ok: boolean; text: string } | null>(
-    null,
-  );
-  const [sessionMessage, setSessionMessage] = useState<{ ok: boolean; text: string } | null>(null);
-  const [currentPassword, setCurrentPassword] = useState("");
-  const [newPassword, setNewPassword] = useState("");
-  const [newAgain, setNewAgain] = useState("");
+/** The role in words (PHASE_07 §7.66), never the server's enum. */
+const roleWords = (role: string) => (role === "ADMIN" ? "Administrator" : "Player");
 
+/** Spec 0138 — the display name's hint (review #10), replacing "Needed, up to 12 characters". */
+export const DISPLAY_NAME_HINT = `Up to ${MAX_DISPLAY_NAME} letters. Shown in the lobby, at the table and in chat.`;
+
+export function AccountPage() {
+  const { state } = useAuth();
   if (state.status !== "authenticated") return null;
   const user = state.user;
+
+  return (
+    <main className="pa-main pa-account">
+      <header className="pa-page-head">
+        <div>
+          <h1 className="pa-page-title">Account</h1>
+          <div className="pa-page-sub">
+            Signed in as {user.displayName} · {roleWords(user.role)}
+          </div>
+        </div>
+      </header>
+      <div className="pa-account-columns">
+        <div className="pa-account-column">
+          <ProfilePanel />
+          <SeasonPanel />
+          <SoundsSection />
+        </div>
+        <div className="pa-account-column">
+          {/* Spec 0026 — where a password reset goes. */}
+          <AccountEmail />
+          <PasswordPanel />
+          <DeckBuilderLink />
+          <SignOutEverywhere />
+        </div>
+      </div>
+    </main>
+  );
+}
+
+/**
+ * Spec 0138 (pin 2) — Profile: today's Identity, Display name and Avatar in
+ * one gold panel, so you see yourself as the others do.
+ *
+ * Spec 0006 (owner 2026-10-24) — your avatar, from the owner's set (132
+ * since 2026-10-28). Saved with your account; everybody's Players list is
+ * told at once, so the lobby shows it without a reload. Your current one
+ * comes from that same list. The set opens on request (owner 2026-10-28):
+ * 132 pictures would otherwise fill the page.
+ */
+function ProfilePanel() {
+  const { state, setUser } = useAuth();
+  const { lobby } = useLobbyConnection();
+  const user = state.status === "authenticated" ? state.user : null;
+  const me = user?.userId ?? null;
+  // P11-E2: known from /api/auth/me before the lobby's list arrives.
+  const saved = me ? avatarOf(lobby, me) : null;
+  const [chosen, setChosen] = useState<string | null>(null);
+  const [avatarMessage, setAvatarMessage] = useState<{ ok: boolean; text: string } | null>(null);
+  const [open, setOpen] = useState(false);
+  // P11-E2 — the 132 pictures are fetched once the set is first opened, not
+  // with the page (WebKit fetched all of them, folded, on every visit).
+  const [opened, setOpened] = useState(false);
+  const current = chosen ?? saved;
+
+  const [displayName, setDisplayName] = useState(user?.displayName ?? "");
+  const [nameMessage, setNameMessage] = useState<{ ok: boolean; text: string } | null>(null);
+
+  if (!user) return null;
+
+  const choose = async (avatar: string) => {
+    const before = chosen;
+    setChosen(avatar);
+    setAvatarMessage(null);
+    const response = await apiFetch("/api/auth/avatar", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ avatar }),
+    });
+    if (response.ok) {
+      if (me) learnAvatars([[me, avatar]]);
+      setOpen(false);
+      setAvatarMessage({ ok: true, text: "Avatar saved." });
+    } else {
+      setChosen(before);
+      setAvatarMessage({ ok: false, text: "That avatar could not be saved. Try again." });
+    }
+  };
 
   const saveDisplayName = async (event: FormEvent) => {
     event.preventDefault();
@@ -60,6 +141,207 @@ export function AccountPage() {
       setNameMessage({ ok: false, text: body?.detail ?? "That display name could not be saved." });
     }
   };
+
+  return (
+    <section className="pa-panel pa-account-hero" aria-labelledby="profile-head">
+      <div className="pa-panel-head">
+        <h2 className="pa-panel-title" id="profile-head">
+          Profile
+        </h2>
+        <span className="pa-panel-note">how other players see you</span>
+      </div>
+      <div className="pa-account-body">
+        <div className="pa-account-me">
+          <span className="pa-account-face">
+            {/* The one avatar fetched on arrival, as before (P11-E2); asked for at once. */}
+            <Avatar avatar={current} size={120} label="Your avatar" eager first />
+          </span>
+          <div className="pa-account-me-text">
+            <div className="pa-name pa-account-name">{user.displayName}</div>
+            <div className="pa-account-who">
+              {/* Shown for information. The server never trusts it coming
+                  back -- authorisation is decided from the session (§3.19). */}
+              <span className="pa-tag">{roleWords(user.role)}</span>
+              <span className="pa-account-username">
+                username: <span>{user.username}</span> (doesn&apos;t change)
+              </span>
+            </div>
+            <button
+              type="button"
+              className="pa-btn pa-btn-second pa-avatar-toggle"
+              aria-expanded={open}
+              aria-controls="avatar-choices"
+              onClick={() => {
+                setOpened(true);
+                setOpen((was) => !was);
+              }}
+            >
+              {open ? "Close" : "Change avatar"}
+              <span aria-hidden="true" className="pa-avatar-toggle-mark">
+                {open ? "▴" : "▾"}
+              </span>
+            </button>
+          </div>
+        </div>
+        <div
+          id="avatar-choices"
+          className="pa-avatar-grid"
+          role="group"
+          aria-label="Choose your avatar"
+          hidden={!open}
+        >
+          {opened &&
+            AVATARS.map((avatar, index) => (
+              <button
+                key={avatar}
+                type="button"
+                className={`pa-avatar-choice${avatar === current ? " pa-avatar-chosen" : ""}`}
+                aria-pressed={avatar === current}
+                aria-label={`Avatar ${index + 1}`}
+                onClick={() => void choose(avatar)}
+              >
+                <Avatar avatar={avatar} size={64} />
+              </button>
+            ))}
+        </div>
+        {avatarMessage && <Message {...avatarMessage} />}
+
+        <form className="pa-account-field" onSubmit={(event) => void saveDisplayName(event)}>
+          <label className="pa-label" htmlFor="display-name">
+            Display name
+          </label>
+          <div className="pa-account-inline">
+            <CheckedInput
+              ok={displayNameOk(displayName)}
+              id="display-name"
+              aria-describedby="display-rule"
+              value={displayName}
+              maxLength={MAX_DISPLAY_NAME}
+              required
+              onChange={(event) => setDisplayName(event.target.value)}
+            />
+            <button type="submit" className="pa-btn" disabled={!displayNameOk(displayName)}>
+              Save
+            </button>
+          </div>
+          {/* Spec 0041: required, at most 12, so every place shows it whole. */}
+          <p className="pa-account-hint" id="display-rule">
+            {DISPLAY_NAME_HINT}
+          </p>
+          {nameMessage && <Message {...nameMessage} />}
+        </form>
+      </div>
+    </section>
+  );
+}
+
+/**
+ * Spec 0138 (pin 3) — Your season: place, rating and badges, from the Hall.
+ *
+ * Read through the Hall's own kept entry (`HALL_KEY`), and only when nothing
+ * is kept: a player who has been to the Hall this tab reads nothing new. Not
+ * one of Account's early reads (earlyPages.ts), so it never delays the page
+ * being usable; drawn when it lands, in a space kept for it (the tiles keep
+ * their height empty), so nothing below moves.
+ */
+function SeasonPanel() {
+  const { state } = useAuth();
+  const me = state.status === "authenticated" ? state.user.userId : null;
+  const { value: hall, failed } = useKept(me, HALL_KEY, fetchHall, { onlyIfMissing: true });
+  const facts = hall ? seasonFacts(hall, me) : null;
+  const qualifying = facts?.kind === "qualifying";
+  return (
+    <section className="pa-panel" aria-labelledby="season-head">
+      <div className="pa-panel-head">
+        <h2 className="pa-panel-title" id="season-head">
+          Your season
+        </h2>
+        <span className="pa-panel-note">
+          {failed ? "the Hall could not be read just now" : "from the Hall of Champions"}
+        </span>
+        <div className="pa-panel-actions">
+          <Link className="pa-btn pa-btn-sm pa-btn-quiet" to="/hall">
+            Open the Hall <span aria-hidden="true">→</span>
+          </Link>
+        </div>
+      </div>
+      <div className="pa-account-body pa-season-tiles" aria-busy={!facts && !failed}>
+        <div className={`pa-season-tile${qualifying ? " pa-season-tile-wide" : ""}`}>
+          <div className="pa-season-label">Place</div>
+          <div className="pa-season-value">
+            {facts?.kind === "ranked" && <span className="pa-number">#{facts.place}</span>}
+            {facts?.kind === "qualifying" && (
+              <>
+                <span className="pa-season-words">Playing their way in · </span>
+                <span className="pa-number">{facts.games} of 5</span>
+              </>
+            )}
+          </div>
+        </div>
+        {!qualifying && (
+          <div className="pa-season-tile">
+            <div className="pa-season-label">Rating</div>
+            <div className="pa-season-value">
+              {facts?.kind === "ranked" && (
+                <span className="pa-number">{ratingText(facts.rating)}</span>
+              )}
+            </div>
+          </div>
+        )}
+        <div className="pa-season-tile">
+          <div className="pa-season-label">Badges</div>
+          <div className="pa-season-value">
+            {facts && <span className="pa-number">{facts.badges}</span>}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/** Spec 0050 — the chime for an invitation or a request to join; kept in this browser. */
+function SoundsSection() {
+  const [on, setOn] = useState(soundsOn);
+  return (
+    <section className="pa-panel" aria-labelledby="sounds-head">
+      <div className="pa-panel-head">
+        <h2 className="pa-panel-title" id="sounds-head">
+          Sounds
+        </h2>
+      </div>
+      <div className="pa-account-body pa-account-line">
+        <div className="pa-account-line-text">
+          <div className="pa-account-strong">Chime for invitations</div>
+          <div className="pa-account-sub">
+            A soft chime when someone invites you or asks to join your room. Saved in this browser.
+          </div>
+        </div>
+        <label className="pa-sound-switch">
+          <input
+            type="checkbox"
+            role="switch"
+            checked={on}
+            onChange={(event) => {
+              setOn(event.target.checked);
+              setSoundsOn(event.target.checked);
+              if (event.target.checked) playChime();
+            }}
+          />
+          <span>{on ? "On" : "Off"}</span>
+        </label>
+      </div>
+    </section>
+  );
+}
+
+function PasswordPanel() {
+  const { signOut } = useAuth();
+  const [passwordMessage, setPasswordMessage] = useState<{ ok: boolean; text: string } | null>(
+    null,
+  );
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [newAgain, setNewAgain] = useState("");
 
   const changePassword = async (event: FormEvent) => {
     event.preventDefault();
@@ -86,100 +368,29 @@ export function AccountPage() {
     }
   };
 
-  const everywhere = async () => {
-    const revoked = await signOutEverywhere();
-    if (revoked === null) {
-      // Saying "signed out everywhere" when the call failed would be
-      // a lie about security, and the sessions elsewhere really are
-      // still live.
-      setSessionMessage({ ok: false, text: "Those sessions could not be ended. Try again." });
-      return;
-    }
-    setSessionMessage({
-      ok: true,
-      text: `Signed out of ${countWords(revoked, "session")}. You'll be taken to sign in.`,
-    });
-    window.setTimeout(() => void signOut(), 1200);
-  };
-
   return (
-    <main className="pa-main">
-      <div className="pa-column">
-        {/* No title on screen (owner 2026-10-25): the menu already says it. */}
-        <h1 className="pa-visually-hidden">Account</h1>
-
-        <section className="pa-section" aria-labelledby="identity">
-          <div className="pa-section-head">
-            <h2 id="identity">Identity</h2>
-          </div>
-          <div className="pa-row">
-            <span className="pa-row-key">Username</span>
-            <span className="pa-row-value">{user.username}</span>
-          </div>
-          <div className="pa-row">
-            <span className="pa-row-key">Role</span>
-            {/* Shown for information. The server never trusts it coming
-                back -- authorisation is decided from the session (§3.19). */}
-            <span className="pa-row-value">
-              {user.role === "ADMIN" ? "Administrator" : "Player"}
-            </span>
-          </div>
-        </section>
-
-        <section className="pa-section" aria-labelledby="display">
-          <div className="pa-section-head">
-            <h2 id="display">Display name</h2>
-          </div>
-          <form
-            className="pa-form pa-form-inline"
-            onSubmit={(event) => void saveDisplayName(event)}
-          >
-            <CheckedInput
-              ok={displayNameOk(displayName)}
-              aria-label="Display name"
-              aria-describedby="display-rule"
-              value={displayName}
-              maxLength={MAX_DISPLAY_NAME}
-              required
-              onChange={(event) => setDisplayName(event.target.value)}
-            />
-            <button type="submit" className="pa-btn" disabled={!displayNameOk(displayName)}>
-              Save
-            </button>
-            {/* Spec 0041: required, at most 12, so every place shows it whole. */}
-            <CheckRule id="display-rule" ok={displayNameOk(displayName)}>
-              Needed, up to {MAX_DISPLAY_NAME} characters
-            </CheckRule>
-            <p className="pa-help">
-              This is the name other players see in the lobby and across the table. Your username
-              does not change.
-            </p>
-            {nameMessage && <Message {...nameMessage} />}
-          </form>
-        </section>
-
-        <AvatarPicker />
-
-        {/* Spec 0026 — where a password reset goes. */}
-        <AccountEmail />
-
-        <section className="pa-section" aria-labelledby="password-head">
-          <div className="pa-section-head">
-            <h2 id="password-head">Password</h2>
-          </div>
-          <form className="pa-form" onSubmit={(event) => void changePassword(event)}>
-            <label className="pa-label" htmlFor="current">
-              Current password
-            </label>
-            <input
-              className="pa-input"
-              id="current"
-              type="password"
-              autoComplete="current-password"
-              value={currentPassword}
-              onChange={(event) => setCurrentPassword(event.target.value)}
-              required
-            />
+    <section className="pa-panel" aria-labelledby="password-head">
+      <div className="pa-panel-head">
+        <h2 className="pa-panel-title" id="password-head">
+          Password
+        </h2>
+      </div>
+      <form className="pa-account-body" onSubmit={(event) => void changePassword(event)}>
+        <label className="pa-label" htmlFor="current">
+          Current password
+        </label>
+        <input
+          className="pa-input"
+          id="current"
+          type="password"
+          autoComplete="current-password"
+          value={currentPassword}
+          onChange={(event) => setCurrentPassword(event.target.value)}
+          required
+        />
+        {/* Spec 0138: the two new-password boxes side by side. */}
+        <div className="pa-account-pair">
+          <div>
             <label className="pa-label" htmlFor="new">
               New password
             </label>
@@ -196,7 +407,9 @@ export function AccountPage() {
             <CheckRule id="new-check" ok={passwordOk(newPassword)}>
               {passwordRule(newPassword)}
             </CheckRule>
-            {/* Spec 0041: typed twice, so a slip can't lock you out. */}
+          </div>
+          {/* Spec 0041: typed twice, so a slip can't lock you out. */}
+          <div>
             <label className="pa-label" htmlFor="new-again">
               New password again
             </label>
@@ -221,109 +434,80 @@ export function AccountPage() {
                   ? "Matches"
                   : "Doesn't match yet"}
             </CheckRule>
-            {/* The consequence stated before the button, not after it. */}
-            <div className="pa-notice pa-notice-warn" style={{ marginBottom: 16 }}>
-              <span aria-hidden="true" className="pa-notice-mark" />
-              <span className="pa-notice-text">
-                Changing your password ends every session on every device, including this one, and
-                unlinks every computer linked to the Deck Builder. You will be signed out here and
-                will need to sign in again.
-              </span>
-            </div>
-            <button
-              type="submit"
-              className="pa-btn"
-              disabled={
-                currentPassword.length === 0 || passwordMissing(newPassword, newAgain).length > 0
-              }
-            >
-              Change password
-            </button>
-            {/* Said once the change is started, not on every visit. */}
-            {(currentPassword || newPassword || newAgain) && (
-              <StillMissing
-                lead="To change your password, add:"
-                items={[
-                  ...(currentPassword.length === 0 ? ["your current password"] : []),
-                  ...passwordMissing(newPassword, newAgain),
-                ]}
-              />
-            )}
-            {passwordMessage && <Message {...passwordMessage} />}
-          </form>
-        </section>
-
-        <DeckBuilderLink />
-
-        <SoundsSection />
-
-        <section className="pa-section" aria-labelledby="sessions">
-          <div className="pa-section-head">
-            <h2 id="sessions">Sessions</h2>
           </div>
-          {/* §3.34 — signing out of THIS device is in the header on every
-              page; this is the act you cannot do from there. */}
-          <div className="pa-row">
-            <span className="pa-row-key" style={{ flexBasis: 240 }}>
-              <span className="pa-row-value" style={{ display: "block", color: "#eee2c4" }}>
-                Sign out everywhere
-              </span>
-              <span className="pa-help" style={{ display: "block" }}>
-                Ends every session on every device, including this one, and unlinks every computer
-                linked to the Deck Builder. Reach for this after using a shared computer, or if you
-                think somebody else has your password.
-              </span>
-            </span>
-            <button
-              type="button"
-              className="pa-btn pa-btn-danger"
-              onClick={() => void everywhere()}
-            >
-              Sign out everywhere
-            </button>
-          </div>
-          {sessionMessage && (
-            <div className="pa-form">
-              <Message {...sessionMessage} />
-            </div>
-          )}
-        </section>
-      </div>
-    </main>
+        </div>
+        {/* The consequence stated before the button, not after it. */}
+        <div className="pa-notice pa-notice-warn pa-account-warning">
+          <span aria-hidden="true" className="pa-notice-mark" />
+          <span className="pa-notice-text">
+            Changing your password signs you out everywhere, this computer included, and unlinks
+            your Deck Builder computers.
+          </span>
+        </div>
+        <button
+          type="submit"
+          className="pa-btn"
+          disabled={
+            currentPassword.length === 0 || passwordMissing(newPassword, newAgain).length > 0
+          }
+        >
+          Change password
+        </button>
+        {/* Said once the change is started, not on every visit. */}
+        {(currentPassword || newPassword || newAgain) && (
+          <StillMissing
+            lead="To change your password, add:"
+            items={[
+              ...(currentPassword.length === 0 ? ["your current password"] : []),
+              ...passwordMissing(newPassword, newAgain),
+            ]}
+          />
+        )}
+        {passwordMessage && <Message {...passwordMessage} />}
+      </form>
+    </section>
   );
 }
 
-/** Spec 0050 — the chime for an invitation or a request to join; kept in this browser. */
-function SoundsSection() {
-  const [on, setOn] = useState(soundsOn);
+/** §3.34 — signing out of THIS device is in the header on every page; this is the act you cannot do from there. */
+function SignOutEverywhere() {
+  const { signOut, signOutEverywhere } = useAuth();
+  const [sessionMessage, setSessionMessage] = useState<{ ok: boolean; text: string } | null>(null);
+
+  const everywhere = async () => {
+    const revoked = await signOutEverywhere();
+    if (revoked === null) {
+      // Saying "signed out everywhere" when the call failed would be
+      // a lie about security, and the sessions elsewhere really are
+      // still live.
+      setSessionMessage({ ok: false, text: "Those sessions could not be ended. Try again." });
+      return;
+    }
+    setSessionMessage({
+      ok: true,
+      text: `Signed out of ${countWords(revoked, "session")}. You'll be taken to sign in.`,
+    });
+    window.setTimeout(() => void signOut(), 1200);
+  };
+
   return (
-    <section className="pa-section" aria-labelledby="sounds-head">
-      <div className="pa-section-head">
-        <h2 id="sounds-head">Sounds</h2>
+    <section className="pa-panel" aria-labelledby="sessions-head">
+      <div className="pa-panel-head">
+        <h2 className="pa-panel-title" id="sessions-head">
+          Sign out everywhere
+        </h2>
       </div>
-      <div className="pa-row">
-        <span className="pa-row-key" style={{ flexBasis: 240 }}>
-          <span className="pa-row-value" style={{ display: "block", color: "#eee2c4" }}>
-            Chime for invitations
-          </span>
-          <span className="pa-help" style={{ display: "block" }}>
-            A soft chime when someone invites you or asks to join your room. Nothing else makes a
-            sound. Saved in this browser.
-          </span>
-        </span>
-        <label className="pa-sound-switch">
-          <input
-            type="checkbox"
-            role="switch"
-            checked={on}
-            onChange={(event) => {
-              setOn(event.target.checked);
-              setSoundsOn(event.target.checked);
-              if (event.target.checked) playChime();
-            }}
-          />
-          <span>{on ? "On" : "Off"}</span>
-        </label>
+      <div className="pa-account-body">
+        <div className="pa-account-line">
+          <div className="pa-account-sub pa-account-line-text">
+            Ends every session on every device, this one included, and unlinks your Deck Builder
+            computers. Use it after a shared computer, or if someone else may know your password.
+          </div>
+          <button type="button" className="pa-btn pa-btn-danger" onClick={() => void everywhere()}>
+            Sign out everywhere
+          </button>
+        </div>
+        {sessionMessage && <Message {...sessionMessage} />}
       </div>
     </section>
   );
@@ -333,105 +517,10 @@ function Message({ ok, text }: { ok: boolean; text: string }) {
   return (
     <div
       role={ok ? "status" : "alert"}
-      className={`pa-notice ${ok ? "pa-notice-ok" : "pa-notice-bad"}`}
-      style={{ flexBasis: "100%", marginTop: 12 }}
+      className={`pa-notice ${ok ? "pa-notice-ok" : "pa-notice-bad"} pa-account-message`}
     >
       <span aria-hidden="true" className="pa-notice-mark" />
       <span className="pa-notice-text">{text}</span>
     </div>
-  );
-}
-
-/**
- * Spec 0006 (owner 2026-10-24) — your avatar, from the owner's set (132
- * since 2026-10-28). Saved with your account; everybody's Players list is
- * told at once, so the lobby shows it without a reload. Your current one
- * comes from that same list. The set opens on request (owner 2026-10-28):
- * 132 pictures would otherwise fill the page.
- */
-function AvatarPicker() {
-  const { state } = useAuth();
-  const { lobby } = useLobbyConnection();
-  const me = state.status === "authenticated" ? state.user.userId : null;
-  // P11-E2: known from /api/auth/me before the lobby's list arrives.
-  const saved = me ? avatarOf(lobby, me) : null;
-  const [chosen, setChosen] = useState<string | null>(null);
-  const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
-  const [open, setOpen] = useState(false);
-  // P11-E2 — the 132 pictures are fetched once the set is first opened, not
-  // with the page (WebKit fetched all of them, folded, on every visit).
-  const [opened, setOpened] = useState(false);
-  const current = chosen ?? saved;
-
-  const choose = async (avatar: string) => {
-    const before = chosen;
-    setChosen(avatar);
-    setMessage(null);
-    const response = await apiFetch("/api/auth/avatar", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ avatar }),
-    });
-    if (response.ok) {
-      if (me) learnAvatars([[me, avatar]]);
-      setOpen(false);
-      setMessage({ ok: true, text: "Avatar saved." });
-    } else {
-      setChosen(before);
-      setMessage({ ok: false, text: "That avatar could not be saved. Try again." });
-    }
-  };
-
-  return (
-    <section className="pa-section" aria-labelledby="avatar-head">
-      <div className="pa-section-head">
-        <h2 id="avatar-head">Avatar</h2>
-      </div>
-      <div className="pa-avatar-current">
-        <Avatar avatar={current} size={72} label="Your avatar" />
-        <div className="pa-avatar-current-text">
-          <p className="pa-help">
-            Shown beside your name in the lobby, on your seat in a room, and in chat.
-          </p>
-          <button
-            type="button"
-            className="pa-btn pa-avatar-toggle"
-            aria-expanded={open}
-            aria-controls="avatar-choices"
-            onClick={() => {
-              setOpened(true);
-              setOpen((was) => !was);
-            }}
-          >
-            {open ? "Close" : "Choose an avatar"}
-            <span aria-hidden="true" className="pa-avatar-toggle-mark">
-              {open ? "▴" : "▾"}
-            </span>
-          </button>
-        </div>
-      </div>
-      <div
-        id="avatar-choices"
-        className="pa-avatar-grid"
-        role="group"
-        aria-label="Choose your avatar"
-        hidden={!open}
-      >
-        {opened &&
-          AVATARS.map((avatar, index) => (
-            <button
-              key={avatar}
-              type="button"
-              className={`pa-avatar-choice${avatar === current ? " pa-avatar-chosen" : ""}`}
-              aria-pressed={avatar === current}
-              aria-label={`Avatar ${index + 1}`}
-              onClick={() => void choose(avatar)}
-            >
-              <Avatar avatar={avatar} size={64} />
-            </button>
-          ))}
-      </div>
-      {message && <Message {...message} />}
-    </section>
   );
 }

@@ -14,7 +14,7 @@
 // `avatars` names (Phase 11: no new pictures).
 
 import { useEffect, useId, useRef, useState } from "react";
-import { useKept } from "./kept";
+import { HALL_KEY, useKept } from "./kept";
 import trophyBronze from "./assets/trophies/trophy-bronze.webp";
 import trophyGold from "./assets/trophies/trophy-gold.webp";
 import trophyLast from "./assets/trophies/trophy-last.webp";
@@ -101,7 +101,7 @@ export default function HallPage() {
   // P11-E8 — the Hall is kept for the tab: a revisit draws it at once and
   // reads it again behind (the latest read wins; none lands after the page
   // has gone: kept.ts).
-  const kept = useKept(me, "hall", fetchHall);
+  const kept = useKept(me, HALL_KEY, fetchHall);
   const hall = kept.value ?? null;
   const failed = kept.failed;
   const [scope, setScope] = useState<"season" | "all">("season");

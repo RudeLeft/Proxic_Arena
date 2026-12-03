@@ -51,7 +51,7 @@ vi.mock("html-to-image", () => ({
   toPng: () => Promise.resolve("data:image/png;base64,iVBORw0KGgo"),
 }));
 
-import { AccountPage } from "./AccountPage";
+import { AccountPage, DISPLAY_NAME_HINT } from "./AccountPage";
 import { Avatar } from "./avatars";
 import DecksPage from "./DecksPage";
 import { shareDeck } from "./decks";
@@ -112,9 +112,11 @@ describe("the account pages (W2-008..W2-017)", () => {
   it("W2-008, W2-014, W2-015, W2-016: the Account page", async () => {
     serve({});
     page(<AccountPage />);
-    expect(screen.getByText("Needed, up to 12 characters")).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Choose an avatar" })).toBeTruthy();
-    expect(screen.queryByText(/Choose an avatar \(/)).toBeNull();
+    // Spec 0138 (review #10): the hint replaced "Needed, up to 12 characters".
+    expect(screen.getByText(DISPLAY_NAME_HINT)).toBeTruthy();
+    expect(screen.queryByText("Needed, up to 12 characters")).toBeNull();
+    expect(screen.getByRole("button", { name: "Change avatar" })).toBeTruthy();
+    expect(screen.queryByText(/Change avatar \(/)).toBeNull();
     expect(screen.queryByRole("button", { name: "Sign out all" })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Sign out everywhere" }));
     expect(

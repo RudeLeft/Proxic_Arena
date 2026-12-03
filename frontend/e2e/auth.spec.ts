@@ -31,8 +31,9 @@ test("the address everyone types leads in, and every page says who you are", asy
   await expect(pages.getByRole("link", { name: "Lobby" })).toBeVisible();
   await pages.getByRole("link", { name: "Account" }).click();
   await expect(page).toHaveURL(/\/account$/);
-  // Identity and role (§3.69), on the Account page.
-  await expect(page.getByText("Administrator")).toBeVisible();
+  // Identity and role (§3.69), on the Account page (spec 0138: the role's tag;
+  // the title row's "Signed in as … · Administrator" says it too).
+  await expect(page.getByText("Administrator", { exact: true })).toBeVisible();
 
   // ...and out again, from the header, back to Sign in.
   await page.getByRole("button", { name: "Sign out", exact: true }).click();
@@ -234,11 +235,12 @@ test("the avatars fold away, open on request, and a pick saves and folds them ag
 }) => {
   await signInAs(page, secondUser, secondPassword);
   await page.goto("/account");
-  const section = page.getByRole("region", { name: "Avatar" });
+  // Spec 0138: the avatar is in the Profile panel, opened by "Change avatar".
+  const section = page.getByRole("region", { name: "Profile" });
   const choices = section.getByRole("group", { name: "Choose your avatar" });
   await expect(choices).toBeHidden();
   // Spec 0114 (W2-016): the button no longer shows the count; the 132 are counted below.
-  const open = section.getByRole("button", { name: "Choose an avatar", exact: true });
+  const open = section.getByRole("button", { name: "Change avatar", exact: true });
   await expect(open).toHaveAttribute("aria-expanded", "false");
   await open.click();
   await expect(choices).toBeVisible();
@@ -247,7 +249,7 @@ test("the avatars fold away, open on request, and a pick saves and folds them ag
   await expect(section.getByRole("status")).toContainText("Avatar saved.");
   await expect(choices).toBeHidden();
   await page.reload();
-  await section.getByRole("button", { name: /Choose an avatar/ }).click();
+  await section.getByRole("button", { name: /Change avatar/ }).click();
   await expect(choices.getByRole("button", { name: "Avatar 132", exact: true })).toHaveAttribute(
     "aria-pressed",
     "true",

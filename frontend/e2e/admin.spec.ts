@@ -151,10 +151,13 @@ test("an administrator invites someone, who makes their own account; then sends 
     // The player sees it on the Account page and changes it there, with no
     // password asked (owner 2026-10-28); the Admin page shows the new one.
     await playerPage.goto("/account");
-    const email = playerPage.getByRole("region", { name: "Email address" });
-    await expect(email.getByLabel("Email address")).toHaveValue(`${username}.new@example.com`);
+    // Spec 0138: the panel is "Email"; its Save button is named for what it saves.
+    const email = playerPage.getByRole("region", { name: "Email", exact: true });
+    await expect(email.getByLabel("Email address", { exact: true })).toHaveValue(
+      `${username}.new@example.com`,
+    );
     await expect(email.getByLabel("Current password")).toHaveCount(0);
-    await email.getByLabel("Email address").fill(`${username}.mine@example.com`);
+    await email.getByLabel("Email address", { exact: true }).fill(`${username}.mine@example.com`);
     await email.getByRole("button", { name: "Save email address" }).click();
     await expect(email.getByRole("status")).toContainText("Email address saved.");
     await admin.reload();

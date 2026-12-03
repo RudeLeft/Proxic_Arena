@@ -56,7 +56,8 @@ describe("the Deck Builder panel", () => {
     const calls = server([]);
     render(<DeckBuilderLink />);
     await settle();
-    expect(screen.getByText("No computers are linked.")).toBeTruthy();
+    // Spec 0138: the count beside the panel's title.
+    expect(screen.getByText("none linked")).toBeTruthy();
 
     fireEvent.click(screen.getByRole("button", { name: "Link a computer" }));
     await settle();
@@ -72,11 +73,12 @@ describe("the Deck Builder panel", () => {
     await settle();
     expect(screen.getByText("Pat's desktop")).toBeTruthy();
     expect(screen.getByText(/not used yet/)).toBeTruthy();
+    expect(screen.getByText("one linked")).toBeTruthy();
 
     fireEvent.click(screen.getByRole("button", { name: "Remove Pat's desktop" }));
     await settle();
     expect(screen.queryByText("Pat's desktop")).toBeNull();
-    expect(screen.getByText("No computers are linked.")).toBeTruthy();
+    expect(screen.getByText("none linked")).toBeTruthy();
   });
 });
 

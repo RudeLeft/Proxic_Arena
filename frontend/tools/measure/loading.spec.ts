@@ -458,7 +458,8 @@ const READY = `window.__ready = (() => {
       const h = [...document.querySelectorAll("h3")].find((e) => /^My decks/.test(e.textContent.trim()));
       return seen(h?.closest("section")?.querySelector("li"));
     },
-    account: () => seen(q("#avatar-head")),
+    // Spec 0138: the Profile panel (the avatar's own heading before it).
+    account: () => seen(q("#profile-head")),
     // P11-E7: the accounts themselves, not "Loading accounts…" (an li too,
     // which the check took for the list until 2026-11-25), and the open
     // tab's data in: the tab counts (0 until a read lands) and the panel not

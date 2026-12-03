@@ -1,0 +1,214 @@
+// @vitest-environment jsdom
+
+// Spec 0138 — Account in two columns. "Your season" reads /api/hall once,
+// through the Hall's own kept entry, and not at all after a Hall visit in the
+// same tab (F-0138-C); it is not one of Account's early reads; its tiles hold
+// their space before the answer lands. The picker's pictures are fetched only
+// once it is opened (P11-E2). The layout itself (two columns, fits 1920x1080)
+// is checked in the browser.
+
+import { act, fireEvent, render, screen } from "@testing-library/react";
+import { MemoryRouter } from "react-router";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { AuthState } from "./auth";
+import { EMPTY_LOBBY } from "./lobby";
+import { HALL_KEY, forgetKept, keepFor } from "./kept";
+
+const held: { auth: AuthState } = vi.hoisted(() => ({ auth: { status: "loading" } }));
+
+vi.mock("./AuthContext", () => ({
+  useAuth: () => ({
+    state: held.auth,
+    signOut: () => Promise.resolve(),
+    signOutEverywhere: () => Promise.resolve(1),
+    setUser: () => {},
+  }),
+}));
+const lobby: { value: unknown } = vi.hoisted(() => ({ value: null }));
+vi.mock("./shell/LobbyConnection", () => ({
+  useLobbyConnection: () => ({ lobby: lobby.value, setLobby: () => {}, send: () => {} }),
+}));
+
+import { AccountPage, DISPLAY_NAME_HINT } from "./AccountPage";
+import { AVATARS } from "./avatars";
+import { earlyPageFor } from "./earlyPages";
+import type { Hall } from "./hall";
+
+const me = { userId: "u-pat", username: "Pat", displayName: "Pat", role: "PLAYER" };
+
+const row = (userId: string, rank: number, rating: number, badges: number) => ({
+  userId,
+  rank,
+  move: null,
+  rating,
+  change: 0,
+  wins: 1,
+  losses: 0,
+  draws: 0,
+  form: "W",
+  badges: Array.from({ length: badges }, (_, i) => ({ key: `b${i}`, label: `B${i}` })),
+  deck: null,
+});
+
+const hall = (board: ReturnType<typeof row>[], qualifying: Hall["qualifying"] = []): Hall => ({
+  season: { number: 1, month: "2026-12", endsAt: "2027-01-01T00:00:00Z", places: [] },
+  belt: { holder: null, since: null, defences: 0 },
+  board,
+  allTime: [],
+  qualifying,
+  records: [],
+  rivalries: [],
+  rival: null,
+  latest: [],
+  past: [],
+  badges: [
+    { key: "first-win", holders: [{ userId: "u-pat", at: "2026-12-01T00:00:00Z" }] },
+    { key: "regular", holders: [{ userId: "u-sam", at: "2026-12-01T00:00:00Z" }] },
+  ],
+});
+
+let hallReads = 0;
+let answer: () => Promise<Response>;
+
+function serve(body: Hall) {
+  hallReads = 0;
+  answer = () => Promise.resolve(new Response(JSON.stringify(body), { status: 200 }));
+  vi.stubGlobal(
+    "fetch",
+    vi.fn((url: string) => {
+      if (url === "/api/hall") {
+        hallReads += 1;
+        return answer();
+      }
+      if (url === "/api/auth/email")
+        return Promise.resolve(new Response(JSON.stringify({ email: null })));
+      if (url === "/api/auth/devices")
+        return Promise.resolve(new Response(JSON.stringify({ devices: [] })));
+      return Promise.resolve(new Response(null, { status: 404 }));
+    }),
+  );
+}
+
+const page = () =>
+  render(
+    <MemoryRouter>
+      <AccountPage />
+    </MemoryRouter>,
+  );
+
+const settle = () =>
+  act(async () => {
+    for (let i = 0; i < 8; i++) await Promise.resolve();
+  });
+
+const tiles = () =>
+  [...document.querySelectorAll(".pa-season-tile")].map((tile) => tile.textContent);
+
+beforeEach(() => {
+  forgetKept();
+  held.auth = { status: "authenticated", user: me };
+  lobby.value = EMPTY_LOBBY;
+});
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+  document.body.innerHTML = "";
+});
+
+describe("Account, spec 0138", () => {
+  it("has the title row, the two columns' panels in order, and the new hint", async () => {
+    serve(hall([row("u-pat", 1, 1086, 7)]));
+    page();
+    await settle();
+    expect(screen.getByRole("heading", { level: 1, name: "Account" })).toBeTruthy();
+    expect(screen.getByText("Signed in as Pat · Player")).toBeTruthy();
+    const columns = [...document.querySelectorAll(".pa-account-column")].map((column) =>
+      [...column.querySelectorAll("h2")].map((h) => h.textContent),
+    );
+    expect(columns).toEqual([
+      ["Profile", "Your season", "Sounds"],
+      ["Email", "Password", "Deck Builder computers", "Sign out everywhere"],
+    ]);
+    expect(screen.getByText(DISPLAY_NAME_HINT)).toBeTruthy();
+    expect(DISPLAY_NAME_HINT).toBe(
+      "Up to 12 letters. Shown in the lobby, at the table and in chat.",
+    );
+    expect(screen.getByText("username:", { exact: false }).textContent).toBe(
+      "username: Pat (doesn't change)",
+    );
+  });
+
+  it("F-0138-C: Your season reads the Hall once, and shows place, rating and badges", async () => {
+    serve(hall([row("u-sam", 1, 1200, 2), row("u-pat", 2, 1086, 7)]));
+    const first = page();
+    await settle();
+    expect(hallReads).toBe(1);
+    expect(tiles()).toEqual(["Place#2", "Rating1,086", "Badges7"]);
+    // Back to Account later in the tab: drawn from what was kept, nothing read.
+    first.unmount();
+    page();
+    expect(tiles()).toEqual(["Place#2", "Rating1,086", "Badges7"]);
+    await settle();
+    expect(hallReads).toBe(1);
+  });
+
+  it("F-0138-C: after a Hall visit in the same tab, Account reads nothing new", async () => {
+    serve(hall([row("u-pat", 1, 1086, 7)]));
+    // What the Hall page keeps under its own key when it is visited.
+    keepFor("u-pat", HALL_KEY, hall([row("u-pat", 1, 1086, 7)]));
+    page();
+    await settle();
+    expect(hallReads).toBe(0);
+    expect(tiles()).toEqual(["Place#1", "Rating1,086", "Badges7"]);
+  });
+
+  it("F-0138-C: the tiles hold their space while the Hall is read", async () => {
+    serve(hall([row("u-pat", 1, 1086, 7)]));
+    let land: () => void = () => {};
+    const body = JSON.stringify(hall([row("u-pat", 1, 1086, 7)]));
+    answer = () =>
+      new Promise((resolve) => {
+        land = () => resolve(new Response(body, { status: 200 }));
+      });
+    page();
+    await settle();
+    // Not landed: the three tiles and their labels are already drawn.
+    expect(tiles()).toEqual(["Place", "Rating", "Badges"]);
+    expect(document.querySelectorAll(".pa-season-value")).toHaveLength(3);
+    land();
+    await settle();
+    expect(tiles()).toEqual(["Place#1", "Rating1,086", "Badges7"]);
+  });
+
+  it("a player still playing their way in: the games of five, and the badges they hold", async () => {
+    serve(hall([row("u-sam", 1, 1200, 2)], [{ userId: "u-pat", games: 3, wins: 1 }]));
+    page();
+    await settle();
+    expect(tiles()).toEqual(["PlacePlaying their way in · 3 of 5", "Badges1"]);
+  });
+
+  it("a failed read says so in the panel, and the page still works", async () => {
+    serve(hall([]));
+    answer = () => Promise.resolve(new Response(null, { status: 500 }));
+    page();
+    await settle();
+    expect(screen.getByText("the Hall could not be read just now")).toBeTruthy();
+    expect(tiles()).toEqual(["Place", "Rating", "Badges"]);
+  });
+
+  it("is not one of Account's early reads (P11-E5)", () => {
+    expect(earlyPageFor("/account")?.data("/account")).toEqual([]);
+  });
+
+  it("P11-E2: one avatar on arrival; the picker's pictures only once it is opened", async () => {
+    serve(hall([]));
+    page();
+    await settle();
+    expect(document.querySelectorAll("img")).toHaveLength(1);
+    fireEvent.click(screen.getByRole("button", { name: "Change avatar" }));
+    expect(document.querySelectorAll("#avatar-choices img")).toHaveLength(AVATARS.length);
+    expect(screen.getByRole("button", { name: "Close" }).getAttribute("aria-expanded")).toBe(
+      "true",
+    );
+  });
+});

@@ -1,4 +1,4 @@
-// The Account page's "Email address" — spec 0026.
+// The Account page's "Email" panel — spec 0026; laid out by spec 0138.
 //
 // Where a password reset goes. The old address is told when it changes
 // (no password asked since owner 2026-10-28).
@@ -50,38 +50,51 @@ export function AccountEmail() {
   };
 
   return (
-    <section className="pa-section" aria-labelledby="email-head">
-      <div className="pa-section-head">
-        <h2 id="email-head">Email address</h2>
+    <section className="pa-panel" aria-labelledby="email-head">
+      <div className="pa-panel-head">
+        <h2 className="pa-panel-title" id="email-head">
+          Email
+        </h2>
+        <span className="pa-panel-note">for password resets</span>
       </div>
-      <form className="pa-form" onSubmit={(event) => void save(event)}>
-        <p className="pa-help">
+      <form className="pa-account-body" onSubmit={(event) => void save(event)}>
+        <label className="pa-label" htmlFor="account-email">
+          Email address
+        </label>
+        <div className="pa-account-inline">
+          <input
+            className="pa-input"
+            id="account-email"
+            type="email"
+            autoComplete="email"
+            placeholder="you@example.com"
+            aria-describedby="account-email-hint"
+            value={draft}
+            onChange={(event) => setDraft(event.target.value)}
+            required
+          />
+          {/* "Save" on screen (canvas 4); its name says what it saves, as there are two. */}
+          <button
+            type="submit"
+            className="pa-btn"
+            aria-label="Save email address"
+            disabled={draft.trim() === (email ?? "")}
+          >
+            Save
+          </button>
+        </div>
+        {/* Its line kept while the address is read, so nothing moves when it lands. */}
+        <p className="pa-account-hint" id="account-email-hint">
           {email === undefined
             ? " "
             : email
               ? "Password resets are sent here."
               : "You have no email address yet. Add one so a forgotten password can be reset."}
         </p>
-        <label className="pa-label" htmlFor="account-email">
-          Email address
-        </label>
-        <input
-          className="pa-input"
-          id="account-email"
-          type="email"
-          autoComplete="email"
-          value={draft}
-          onChange={(event) => setDraft(event.target.value)}
-          required
-        />
-        <button type="submit" className="pa-btn" disabled={draft.trim() === (email ?? "")}>
-          Save email address
-        </button>
         {message && (
           <div
             role={message.ok ? "status" : "alert"}
-            className={`pa-notice ${message.ok ? "pa-notice-ok" : "pa-notice-bad"}`}
-            style={{ marginTop: 12 }}
+            className={`pa-notice ${message.ok ? "pa-notice-ok" : "pa-notice-bad"} pa-account-message`}
           >
             <span aria-hidden="true" className="pa-notice-mark" />
             <span className="pa-notice-text">{message.text}</span>

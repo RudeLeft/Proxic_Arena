@@ -25,6 +25,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 /** The deck library (`/api/decks`): the Deck Depot's and the lobby's deck list. */
 export const DECKS_KEY = "decks";
+/** The Hall (`/api/hall`): the Hall of Champions' data, and Account's "Your season" (spec 0138). */
+export const HALL_KEY = "hall";
 
 interface Kept {
   user: string;
@@ -110,11 +112,16 @@ export interface KeptData<T> {
  * The data at [key], read by [read] on every visit (and on `refresh`), drawn
  * from what [user] was kept until the answer lands. [key] or [user] null:
  * nothing to read (not signed in, or the data is not needed now).
+ *
+ * Spec 0138 -- [onlyIfMissing]: read on a visit only when nothing is kept for
+ * [user] at [key] (Account's "Your season" borrows the Hall's entry: a player
+ * who has been to the Hall this tab reads nothing new). `refresh` still reads.
  */
 export function useKept<T>(
   user: string | null,
   key: string | null,
   read: () => Promise<T | null>,
+  { onlyIfMissing = false }: { onlyIfMissing?: boolean } = {},
 ): KeptData<T> {
   const [shown, setShown] = useState<{
     key: string | null;
@@ -147,9 +154,12 @@ export function useKept<T>(
     setShown({ key, user, value });
   }, [key, user]);
 
+  const skipIfKept = useRef(onlyIfMissing);
+  skipIfKept.current = onlyIfMissing;
   useEffect(() => {
+    if (skipIfKept.current && key && keptFor<T>(user, key) !== undefined) return;
     void refresh();
-  }, [refresh]);
+  }, [refresh, key, user]);
 
   // Another key or person: what is kept for that, at once, in this same draw.
   const value =

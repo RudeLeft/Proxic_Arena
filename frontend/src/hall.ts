@@ -393,6 +393,30 @@ export function lastGameText(
 }
 
 /** Spec 0134 — "#1 · 1,086 · three badges" on the title row, or how close you are. */
+/** Spec 0138 — Account's "Your season": what the Hall says about [me]. */
+export type SeasonFacts =
+  | { kind: "ranked"; place: number; rating: number; badges: number }
+  | { kind: "qualifying"; games: number; badges: number };
+
+/**
+ * Spec 0138 — [me]'s place, rating and badge count on [hall]'s board; or,
+ * still playing their way in (or with no game yet), the games played of the
+ * five. Badges: the leaderboard row's, as the Hall's own title row counts
+ * them; off the board, the wall's badges [me] holds.
+ */
+export function seasonFacts(
+  hall: Pick<Hall, "board" | "qualifying" | "badges">,
+  me: string | null,
+): SeasonFacts | null {
+  if (!me) return null;
+  const row = hall.board.find((r) => r.userId === me);
+  if (row)
+    return { kind: "ranked", place: row.rank, rating: row.rating, badges: row.badges.length };
+  const held = (hall.badges ?? []).filter((b) => b.holders.some((h) => h.userId === me)).length;
+  const q = hall.qualifying.find((r) => r.userId === me);
+  return { kind: "qualifying", games: q?.games ?? 0, badges: held };
+}
+
 export function standingText(
   hall: Pick<Hall, "board" | "qualifying">,
   me: string | null,

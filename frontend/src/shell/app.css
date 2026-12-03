@@ -3468,23 +3468,275 @@
 
 /* An update happened while this page was open (Shell.tsx NewVersion).
  * Above everything, the game screen included. */
-/* Spec 0050 — the Sounds switch on Account. */
+/* --- Account, spec 0138 (canvas 4 of the 2026-12-03 redesign) ------------
+   Two columns: you on the left (Profile, Your season, Sounds), keeping your
+   account safe on the right (Email, Password, Deck Builder computers, Sign
+   out everywhere). Panels as the other pages' (10 px corners, the soft top);
+   Profile is the gold hero. No filter anywhere here: the picker repeats its
+   132 tiles, and Linux WebKit draws filters in software (spec 0135's Hall).
+   At 1920x1080 the page fits without scrolling (F-0138-B), so its spacing is
+   a little tighter than the canvas's. */
+
+main.pa-main.pa-account {
+  max-width: 1464px;
+  margin: 0 auto;
+  padding: 20px 32px 16px;
+}
+.pa-account .pa-page-head {
+  margin-bottom: 16px;
+  padding-bottom: 14px;
+}
+.pa-account-columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px 24px;
+  align-items: start;
+}
+.pa-account-column {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.pa-account .pa-panel {
+  min-width: 0;
+  border: 1px solid var(--pa-line);
+  border-radius: 10px;
+  background: linear-gradient(180deg, #131922, var(--pa-panel) 120px);
+}
+.pa-account .pa-account-hero {
+  border-color: #4a3a22;
+  background: linear-gradient(180deg, #1a1812, #121620 160px);
+  box-shadow: inset 0 1px 0 rgb(240 196 119 / 25%);
+}
+.pa-account .pa-panel-head {
+  padding: 12px 20px 10px;
+}
+/* Explicit: the Phase 1 stylesheet makes every <form> a flex column. */
+.pa-account-body {
+  display: block;
+  margin: 0;
+  padding: 12px 20px 14px;
+}
+/* The Phase 1 stylesheet gives a form's labels a top margin. */
+.pa-account .pa-label {
+  margin: 0 0 6px;
+}
+.pa-account .pa-input {
+  min-height: 40px;
+  margin-bottom: 0;
+  border-radius: 6px;
+}
+.pa-account .pa-check-mark {
+  top: 20px;
+}
+.pa-account-hint {
+  margin: 6px 0 0;
+  font-size: var(--pa-size-sm);
+  line-height: 1.45;
+  color: var(--pa-muted);
+}
+.pa-account-message {
+  margin-top: 12px;
+}
+.pa-account-sub {
+  font-size: var(--pa-size-md);
+  line-height: 1.45;
+  color: var(--pa-muted);
+}
+.pa-account-strong {
+  font-weight: 600;
+  color: var(--pa-ink);
+}
+/* A box and its button on one line (display name, email address). */
+.pa-account-inline {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+.pa-account-inline > .pa-input,
+.pa-account-inline > .pa-check-field {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.pa-account-inline .pa-check-field .pa-input {
+  margin-bottom: 0;
+}
+/* Words on the left, a control on the right (Sounds, Sign out everywhere, a linked computer). */
+.pa-account-line {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.pa-account-line-text {
+  flex: 1;
+  min-width: 0;
+}
+
+/* 2 · Profile: the big avatar, the name in the card-title face, the role. */
+.pa-account-me {
+  display: grid;
+  grid-template-columns: 126px minmax(0, 1fr);
+  align-items: center;
+  gap: 22px;
+}
+.pa-account-face {
+  display: block;
+  width: 120px;
+  height: 120px;
+  border: 3px solid #6b5328;
+  border-radius: 50%;
+  line-height: 0;
+}
+.pa-account-face .pa-avatar {
+  width: 120px;
+  height: 120px;
+}
+.pa-account-name {
+  font-size: var(--pa-size-2xl);
+  line-height: var(--pa-leading-heading);
+  color: var(--pa-ink-hi);
+  overflow-wrap: anywhere;
+}
+.pa-account-who {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  margin: 6px 0 12px;
+}
+/* Barlow 700, the weight index.html preloads: the shared tag's 600 fetches a
+   second Barlow file (spec 0132's and 0137's measures). */
+.pa-account .pa-tag {
+  font-weight: 700;
+}
+.pa-account-username {
+  font-size: var(--pa-size-md);
+  color: var(--pa-muted);
+}
+.pa-account-field {
+  display: block;
+  margin: 18px 0 0;
+  padding: 0;
+  border: 0;
+}
+
+/* 3 · Your season: three tiles; their values keep their height while the
+   Hall is read, so nothing moves when it lands (F-0138-C). */
+.pa-season-tiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.pa-season-tile {
+  min-width: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--pa-line-soft);
+  border-radius: 8px;
+  background: var(--pa-raised);
+}
+.pa-season-tile-wide {
+  grid-column: span 2;
+}
+.pa-season-label {
+  font-family: var(--pa-display);
+  font-weight: 700;
+  font-size: var(--pa-size-xs);
+  line-height: 1;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--pa-muted);
+}
+.pa-season-value {
+  display: flex;
+  align-items: baseline;
+  height: 32px;
+  margin-top: 8px;
+  overflow: hidden;
+  white-space: nowrap;
+  font-size: var(--pa-size-2xl);
+  line-height: 32px;
+  color: var(--pa-ink-hi);
+}
+.pa-season-words {
+  white-space: pre;
+  font-size: var(--pa-size-base);
+  color: var(--pa-label);
+}
+
+/* Password: the two new boxes side by side; the warning before the button. */
+.pa-account-body > .pa-input {
+  margin-bottom: 12px;
+}
+.pa-account-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 12px;
+}
+.pa-account-pair .pa-check-field .pa-input {
+  margin-bottom: 6px;
+}
+.pa-account-pair .pa-check-rule {
+  margin: 0 0 10px;
+}
+.pa-account-warning {
+  margin: 0 0 14px;
+}
+.pa-account-warning .pa-notice-text {
+  font-size: var(--pa-size-md);
+}
+
+/* Spec 0050 — the Sounds switch: a real checkbox (role="switch"), drawn as
+   a slider; "On" / "Off" beside it, so it is never colour alone. */
 .pa-sound-switch {
+  flex: none;
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
+  font-size: var(--pa-size-md);
   color: var(--pa-label);
   cursor: pointer;
 }
+.pa-sound-switch span {
+  min-width: 2em;
+}
 .pa-sound-switch input {
+  appearance: none;
+  position: relative;
+  flex: none;
+  width: 44px;
+  height: 24px;
+  margin: 0;
+  border-radius: 12px;
+  background: var(--pa-off-dot);
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+.pa-sound-switch input::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
   width: 18px;
   height: 18px;
-  accent-color: var(--pa-brass);
+  border-radius: 50%;
+  background: #fff;
+  transition: left 0.15s ease;
+}
+.pa-sound-switch input:checked {
+  background: var(--pa-ok-dot);
+}
+.pa-sound-switch input:checked::after {
+  left: 23px;
+}
+.pa-sound-switch input:focus-visible {
+  outline: 2px solid var(--pa-brass);
+  outline-offset: 2px;
 }
 
-/* --- Account: Deck Builder (spec 0021) ------------------------------------ */
+/* Deck Builder computers (specs 0021 and 0022). */
 .pa-device-intro {
-  margin: 0 0 14px;
+  margin: 0;
 }
 .pa-device-code {
   display: flex;
@@ -3504,39 +3756,23 @@
   letter-spacing: var(--pa-track-caps);
   color: #f3e4c8;
 }
-.pa-device-head {
+.pa-device-list {
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.pa-device-row {
+  padding: 10px 0 0;
   border-top: 1px solid var(--pa-line-soft);
 }
-.pa-device-head h3 {
-  margin: 0;
-  font-size: var(--pa-size-xs);
-  font-weight: 400;
-  letter-spacing: var(--pa-track-caps);
-  text-transform: uppercase;
-  color: var(--pa-sub);
+.pa-device-row + .pa-device-row {
+  margin-top: 10px;
 }
 
-/* --- Account: avatar (spec 0006) ----------------------------------------- */
-.pa-avatar-current {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  padding: 14px 15px 4px;
-}
-.pa-avatar-current .pa-help {
-  margin: 0;
-}
-/* Owner 2026-10-28 — the 132 pictures open on request, in a scrolling box. */
-.pa-avatar-current-text {
-  display: grid;
-  justify-items: start;
-  gap: 10px;
-  min-width: 0;
-}
-.pa-avatar-toggle {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
+/* The avatar picker (spec 0006): the 132 open on request, in a scrolling
+   box, and are fetched only then (P11-E2). */
+.pa-avatar-toggle-mark {
+  font-size: var(--pa-size-sm);
 }
 /* The grid's own display would otherwise win over [hidden]. */
 .pa-avatar-grid[hidden] {
@@ -3545,14 +3781,15 @@
 .pa-avatar-grid:not([hidden]) {
   max-height: 440px;
   overflow-y: auto;
-  margin: 12px 15px 0;
+  margin: 16px 0 0;
   border: 1px solid var(--pa-line-soft);
+  border-radius: 8px;
 }
 .pa-avatar-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
   gap: 8px;
-  padding: 12px 15px 16px;
+  padding: 12px;
 }
 .pa-avatar-choice {
   display: grid;
@@ -3579,6 +3816,31 @@
 .pa-avatar-chosen,
 .pa-avatar-chosen:hover {
   border-color: var(--pa-brass);
+}
+
+/* Narrower than the supported screens (best effort, UI-006): one column. */
+@media (max-width: 1100px) {
+  .pa-account-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 560px) {
+  main.pa-main.pa-account {
+    padding: 20px 14px;
+  }
+  .pa-account-me {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pa-account-pair,
+  .pa-season-tiles {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pa-season-tile-wide {
+    grid-column: auto;
+  }
+  .pa-account-line {
+    flex-wrap: wrap;
+  }
 }
 
 /* --- Phone header (spec 0006) -------------------------------------------- */
