@@ -598,6 +598,17 @@ Release-blocking. Treat every rule here as security, not presentation.
   assume Windows path separators, in anything that ships. _REVIEW._
 - **ENV-003 — MUST:** Pin dependency versions. No floating `latest` in
   production dependencies or base images. _REVIEW._
+  **One exception** *(owner 2026-12-02, by prompt: "Update them in our
+  build")*: the runtime image's stage runs `apk upgrade`, so it takes
+  Alpine's newest security builds at build time instead of only what the
+  pinned digest held. The base digest still fixes the Alpine release
+  (3.24) and the JRE; `libwebp-tools` stays pinned. Why: a current digest
+  is not current packages — the Temurin JRE image was rebuilt 2026-11-20,
+  before Alpine's late-November fixes (OpenSSL 3.5.10 with high-rated
+  CVEs, expat, zlib, BusyBox), found by the second platform audit of
+  2026-12-02. Gate: `ci/check-os-fixes.sh` on every candidate image (CI
+  "Mechanics Lab timings") fails if anything in it is still
+  `apk list --upgradable`. _AUTO._
 - **ENV-004 — MUST NOT:** Write code containing backslash escapes through
   a shell heredoc; heredocs eat them. Use the file-writing tools.
   _REVIEW._

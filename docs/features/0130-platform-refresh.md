@@ -595,3 +595,30 @@ The owner's platform audit of 2026-12-02 found seven pieces behind with no recor
 - **Babel**: `npm update @babel/core`. The lockfile stays exact; what moved is only Babel's own tree: the `@babel/*` packages to 7.29.17, and under its `helper-compilation-targets` browserslist 4.29.6, caniuse-lite 1.0.30001829, electron-to-chromium 1.5.497, node-releases 2.0.67, baseline-browser-mapping 2.11.41, update-browserslist-db 1.4.0 and semver 6.3.2 (nothing else uses those). `package.json` is unchanged. `npm audit`: 0 vulnerabilities.
 
 **Local gates (RUN 2026-12-02, on all seven):** worker tests forward and reversed; server ktlint + detekt + tests, **922 tests, 0 failures, 62 skipped**; `npm ci`, tsc (app and e2e), eslint, prettier, vitest, vite build, doc refs, check-deltas, as-sent traces, test switch: all PASS. The stack-B image above was built before the lock was rewritten, so it still carried SLF4J 2.0.19 (the lock wins over the new constraint until rewritten); CI's image of the pushed commit is the first with 2.0.20.
+
+### Second audit follow-up, 2026-12-02
+
+A second, independent platform audit the same day (owner's notes, `local/notes/Platform versions 2026-12-02 (second pass).md`) found what the first had listed as "Not checked". Owner decisions, 2026-12-02, by prompt: the runtime image's operating-system packages, "Update them in our build"; Typesafe Config and Jansi pinned like SLF4J; React Router 8, "Yes, as its own small step". Three commits, one per item.
+
+#### The runtime image takes Alpine's security fixes at build time
+
+A current digest is not current packages. The runtime base `eclipse-temurin:25.0.5.1_2-jre-alpine@sha256:69c2a26e...` is still what Docker Hub serves for the tag, but its publisher last rebuilt it on 2026-11-20, before Alpine 3.24's late-November and December fixes: OpenSSL 3.5.10 (seven CVEs, five rated high), expat 2.11.0 (three), zlib 1.4 (one), BusyBox r32 (one). The audit found none of them reachable in Proxic (Java uses its own TLS and its own zlib), but they ship, and an image scanner flags them.
+
+- **`Dockerfile` runtime stage:** `apk upgrade --no-cache` before the existing `apk add --no-cache libwebp-tools=1.6.0-r0` (still pinned). The layer is keyed on `PROXIC_REVISION` (CI passes the commit), so the registry build cache (`mode=max`) cannot quietly reuse an old upgrade; the `ARG` moved up from the labels to there. A local build without a revision may reuse its own cached layer; the image that ships is CI's.
+- **The rule, amended with its gate:** AGENTS ENV-003 records the owner's exception and why; README "Updating a base image" and the `Dockerfile`'s §1.58 comment say the same. The gate is `ci/check-os-fixes.sh <image>`: as root in a throwaway container, `apk update` then `apk list --upgradable`, which must print nothing. CI runs it on every candidate image in "Mechanics Lab timings" (that job already pulls the image once). It is not retried: a network failure there is rare, and a retry would hide a stale image.
+- **The database image is unchanged.** `postgres:18.7-alpine` is used as published (OpenSSL 3.5.9-r0, libxml2 2.13.9-r2 behind); it moves when its digest does. The audit found its fixes unreachable too (private network, no TLS, no XML functions).
+
+**Proof (RUN 2026-12-02, stack B on port 8081; stack A not touched):**
+
+| Package (Alpine 3.24.4) | Before (image `ffb938e8f9e4`) | After (this build) |
+| --- | --- | --- |
+| openssl, libssl3, libcrypto3 | 3.5.9-r1 | 3.5.10-r0 |
+| libexpat | 2.10.0-r0 | 2.11.0-r0 |
+| zlib | 1.3.2-r1 | 1.4-r0 |
+| busybox, busybox-binsh, ssl_client | 1.37.0-r31 | 1.37.0-r32 |
+| apk-tools, libapk | 3.0.9-r0 | 3.0.11-r0 |
+| libffi | 3.5.2-r1 | 3.8.2-r0 |
+| libwebp, libwebp-tools | 1.6.0-r0 | 1.6.0-r0 (pinned) |
+
+- `ci/check-os-fixes.sh` bites: on the old image it failed (exit 1) and listed exactly those 11 packages; on the new one, "OK". The build log shows `apk upgrade` taking the same 11 (apk-tools first, then 9) and nothing else.
+- The server started healthy (`/api/health/live` ok, running as `proxic`); `cwebp -version` 1.6.0 (libsharpyuv 0.4.2) in the container. `e2e/match-webp-pictures.spec.ts` against it passed (25.3 s): the Deck Depot's close-up, the hand, the stack, an art window and a close-up all answered `image/webp` and drew (host and guest 8 deltas, 0 resyncs, 0 mismatches), so `cwebp` with the new zlib makes real pictures.

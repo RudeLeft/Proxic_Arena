@@ -564,6 +564,11 @@ jobs:
           docker cp "$id:/app/forge/res" \
             spikes/forge-phase0a/forge-upstream/forge-gui/res
           docker rm "$id" > /dev/null
+      # AGENTS ENV-003's exception (owner 2026-12-02): the runtime stage runs
+      # `apk upgrade`, so nothing in the candidate may have a newer Alpine
+      # build. Here because this job already pulled the image, once.
+      - name: The image carries Alpine's newest fixes
+        run: sh ci/check-os-fixes.sh "$IMAGE:$CANDIDATE_TAG"
       - name: Timings
         env:
           res: spikes/forge-phase0a/forge-upstream/forge-gui/res

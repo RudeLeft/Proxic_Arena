@@ -9,7 +9,9 @@
 # pointer: `node:24.23.0-alpine` can be republished, and the build
 # that worked yesterday is then not the build that runs today. The
 # digest is the image. The tag is kept alongside it because a bare
-# digest tells a reader nothing about what it is.
+# digest tells a reader nothing about what it is. One exception (AGENTS
+# ENV-003, owner 2026-12-02): the runtime stage also takes Alpine's
+# newest security fixes at build time (`apk upgrade`, Stage 4).
 #
 # These are manifest-LIST digests, so they still resolve per
 # architecture -- amd64 here and on the Unraid host.
@@ -129,7 +131,23 @@ RUN addgroup -S proxic && adduser -S -G proxic proxic
 # `cwebp` run as a child process per picture (a crash or a hang stays in
 # that process, never in the server and its games). Pinned with the image
 # (ENV-003): Alpine 3.24's package; a new base image brings its own.
-RUN apk add --no-cache libwebp-tools=1.6.0-r0 && cwebp -version
+#
+# `apk upgrade` first: AGENTS ENV-003's one exception to "the digest is
+# the image" (owner 2026-12-02). The base digest above was rebuilt by its
+# publisher on 2026-11-20, before Alpine 3.24's late-November fixes
+# (OpenSSL 3.5.10 with high-rated CVEs, expat, zlib, BusyBox), and a
+# current digest does not mean current packages. So this stage takes
+# Alpine's newest 3.24 builds at build time; the base digest still fixes
+# the Alpine release and the JRE. ci/check-os-fixes.sh proves it on every
+# candidate image (nothing left `apk list --upgradable`).
+#
+# PROXIC_REVISION (the commit; CI passes it) keys this layer, so a build
+# cache cannot quietly reuse last month's upgrade. A local build gets
+# "unknown" and may reuse it; the CI image is what ships.
+ARG PROXIC_REVISION=unknown
+RUN echo "Alpine fixes for ${PROXIC_REVISION}" && \
+    apk upgrade --no-cache && \
+    apk add --no-cache libwebp-tools=1.6.0-r0 && cwebp -version
 
 WORKDIR /app
 COPY --from=server  /src/server/build/install/server/ /app/
@@ -168,8 +186,8 @@ ARG PROXIC_BUILD_ID=dev
 ENV PROXIC_BUILD_ID=${PROXIC_BUILD_ID}
 
 # OCI labels, so `docker inspect` answers the same question without
-# the server running at all.
-ARG PROXIC_REVISION=unknown
+# the server running at all. (PROXIC_REVISION is declared above, at the
+# `apk upgrade`.)
 LABEL org.opencontainers.image.title="Proxic Arena"       org.opencontainers.image.source="https://github.com/RudeLeft/Proxic_Arena"       org.opencontainers.image.revision="${PROXIC_REVISION}"       org.opencontainers.image.licenses="NOASSERTION"
 
 # Unraid's Docker tab, from the IMAGE rather than the compose file.
