@@ -12,7 +12,7 @@
 // running in another room.
 
 import { useEffect, useState } from "react";
-import { Navigate, useNavigate, useParams } from "react-router-dom";
+import { Navigate, useNavigate, useParams } from "react-router";
 import { useAuth } from "./AuthContext";
 import { GameScreen, SPECTATE_LOADING_WORDS } from "./battlefield/GameScreen";
 import { LoadingRing } from "./battlefield/LoadingRing";

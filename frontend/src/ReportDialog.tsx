@@ -6,7 +6,7 @@
 // form. The game carries on behind it; nobody else is told.
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { useLocation } from "react-router-dom";
+import { useLocation } from "react-router";
 import { toJpeg } from "html-to-image";
 import { apiFetch } from "./auth";
 import { logLine, recentLog } from "./reportLog";

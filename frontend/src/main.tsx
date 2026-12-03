@@ -2,7 +2,7 @@
 
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import { BrowserRouter } from "react-router-dom";
+import { BrowserRouter } from "react-router";
 import { AuthProvider } from "./AuthContext";
 import { ErrorBoundary } from "./ErrorBoundary";
 import { AppRoutes } from "./routes";

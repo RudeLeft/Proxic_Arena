@@ -8,7 +8,7 @@
 // underneath, as it does on every page.
 
 import { useEffect, useState } from "react";
-import { Navigate, useNavigate } from "react-router-dom";
+import { Navigate, useNavigate } from "react-router";
 import { useAuth } from "./AuthContext";
 import { GameScreen } from "./battlefield/GameScreen";
 import { LoadingRing } from "./battlefield/LoadingRing";

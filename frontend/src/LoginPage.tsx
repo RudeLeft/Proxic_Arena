@@ -3,7 +3,7 @@
 // carries the basics' styles and nothing of the signed-in pages.
 
 import { useState, type FormEvent } from "react";
-import { Navigate, useNavigate } from "react-router-dom";
+import { Navigate, useNavigate } from "react-router";
 import { useAuth } from "./AuthContext";
 import type { LoginFailure } from "./auth";
 import logo from "./assets/logo-840.webp";

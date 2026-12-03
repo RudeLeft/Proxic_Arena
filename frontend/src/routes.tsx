@@ -6,7 +6,7 @@
 // placeholder for a stranger to read).
 
 import { lazy, Suspense, type ReactNode } from "react";
-import { Navigate, Route, Routes } from "react-router-dom";
+import { Navigate, Route, Routes } from "react-router";
 import { LoginPage } from "./LoginPage";
 // Spec 0014 — loaded with Sign in: a stranger with an invitation link must
 // be able to open it, and the build serves strangers only Sign in's files.

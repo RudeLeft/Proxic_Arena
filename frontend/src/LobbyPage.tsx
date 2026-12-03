@@ -18,7 +18,7 @@
 // page (spec 0050, the Shell).
 
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type FormEvent } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router";
 import { useAuth } from "./AuthContext";
 import { gameStarting } from "./early";
 import { useLobbyConnection } from "./shell/LobbyConnection";

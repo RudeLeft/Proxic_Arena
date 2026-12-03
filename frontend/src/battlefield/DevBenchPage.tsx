@@ -28,7 +28,7 @@
 // Not linked from anywhere, signed-in only, and labelled: not a game.
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useSearchParams } from "react-router";
 import { Board, type BoardCard } from "./Board";
 // The game screen's own marks (the "you can pick this" glow) and windows.
 import "./game.css";

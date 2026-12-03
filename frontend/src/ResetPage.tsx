@@ -7,7 +7,7 @@
 // link reads the same, so a guesser learns nothing.
 
 import { useEffect, useState, type FormEvent } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router";
 import { useAuth } from "./AuthContext";
 import { apiFetch, type AuthUser } from "./auth";
 import {

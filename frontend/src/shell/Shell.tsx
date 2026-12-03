@@ -10,7 +10,7 @@
 import { ReportButton } from "../ReportDialog";
 import { logLine } from "../reportLog";
 import { useEffect, useState } from "react";
-import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
+import { NavLink, Outlet, useLocation, useNavigate } from "react-router";
 import { useAuth } from "../AuthContext";
 import { preloadGame, preloadPages, startVisit } from "../early";
 import { NoticeStack } from "../NoticeStack";

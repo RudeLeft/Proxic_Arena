@@ -4,7 +4,7 @@
 // browser-like page without a server: fetch answers as the server would.
 
 import { act, fireEvent, render, screen } from "@testing-library/react";
-import { MemoryRouter } from "react-router-dom";
+import { MemoryRouter } from "react-router";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import DecksPage from "./DecksPage";
 import { CardZoom } from "./CardZoom";

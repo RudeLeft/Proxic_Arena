@@ -21,7 +21,7 @@
 // on the stack, an Equip choice (§7 step 5's lines and effects).
 
 import { useMemo } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useSearchParams } from "react-router";
 import { Board } from "./Board";
 import { applyChanges, combatScript, syntheticBoard, syntheticFans } from "./fixture";
 import { scenarioBoard, scenarioLabel } from "./scenarios";

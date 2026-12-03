@@ -7,7 +7,7 @@
 // the socket's list still wins once it lands.
 
 import { act, render, screen } from "@testing-library/react";
-import { MemoryRouter } from "react-router-dom";
+import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { fetchAccounts } from "./admin";
 import { fetchAuthState } from "./auth";

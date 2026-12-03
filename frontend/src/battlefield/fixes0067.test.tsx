@@ -6,7 +6,7 @@
 // reconnect.test.ts), and the lobby's Starting... / Spectate (F-0067-G).
 
 import { act, render, screen } from "@testing-library/react";
-import { MemoryRouter } from "react-router-dom";
+import { MemoryRouter } from "react-router";
 import { afterEach, describe, expect, it } from "vitest";
 import { planFights, type CombatWave, type Stand } from "./fights";
 import type { Box } from "./layout";

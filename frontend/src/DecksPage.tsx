@@ -12,7 +12,7 @@
 // refusal is the protection (§4.71, §4.80).
 
 import { useCallback, useEffect, useId, useRef, useState, type FormEvent } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 import {
   bandsOf,
   deleteDeck,

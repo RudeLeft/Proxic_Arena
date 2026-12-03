@@ -8,7 +8,7 @@
 
 import { act, render, screen } from "@testing-library/react";
 import { StrictMode } from "react";
-import { MemoryRouter } from "react-router-dom";
+import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Hall } from "./hall";
 import { EMPTY_LOBBY, type LobbyState, type Standings } from "./lobby";
