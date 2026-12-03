@@ -97,6 +97,12 @@ picture each (measured: about 6 KB, arriving about 0.5 s after the page is usabl
 swap and nothing moving). Faces for online players, rooms, games and Around the Arena still come
 only from players already on the page.
 
+**Amendment 2 (owner, 2026-12-03: "it's shrunk horizontally and that just limits the various
+sections, it squishes the boxes … This is only for the lobby").** The Lobby uses the whole width of
+the screen again, inside the 20 px edges it had before this spec: the 1,800 px stop canvas 1 drew is
+removed (`.pa-lobby-page`). At 1920 that gives every column 40 px more width in all (60 px edges
+became 20); at 2560, 760 px more. Only the Lobby changes; the other pages keep their widths.
+
 
 ## As built (2026-12-03, branch p0133)
 
@@ -108,7 +114,7 @@ git-ignored `local/notes/p0133/`.
 
 | Item | Where |
 |---|---|
-| 1 Title row | `LobbyPage.tsx` `LobbyPage`: `.pa-page-head` with "Lobby" (`.pa-page-title`, now visible), the count line from `lobbyView.ts` `lobbyCounts` ("Four players online · one room open · one game being played", number words per PLAYER_WORDS), and the room-name box with **Open a room** in `.pa-page-actions` while you are in no room. The "Play a game" panel is gone. The page stops at 1,800 px (`.pa-lobby-page`). |
+| 1 Title row | `LobbyPage.tsx` `LobbyPage`: `.pa-page-head` with "Lobby" (`.pa-page-title`, now visible), the count line from `lobbyView.ts` `lobbyCounts` ("Four players online · one room open · one game being played", number words per PLAYER_WORDS), and the room-name box with **Open a room** in `.pa-page-actions` while you are in no room. The "Play a game" panel is gone. The page stopped at 1,800 px (`.pa-lobby-page`) until Amendment 2; it now uses the whole width. |
 | 2 Players | `PlayersPanel`: "Players" panel title, "N in this Arena", two `.pa-group` headings **Online N** / **Offline N**, always open (the fold button and its state are gone). You are in the Online list by name, marked "(you)" (`.pa-player-row-you`). Offline rows: faces greyed, "Last here yesterday" from PLAYERS' `lastSeenAt` (`lobbyView.ts` `lastHere`; "Offline" when no session remains, so no "Never signed in"). A player in a room or a game shows the word "In a room" / "In a game" (`InviteControl` `blocked.word`, `.pa-player-word`); a reason of your own (no free seat, not the host, one invitation at a time) shows nothing, its reason in the row's tooltip. A player in a game reads "Playing <room>" under the name. |
 | 3 Open rooms | `RoomCard`: a grid card, the room's name in the card-title face (`.pa-name-lg`), its state line, seats as two boxes ("Host · choosing a deck", "Held for you", "+ Open seat"). The invitation for you is first (as `sortRooms` already did) with the gold edge, a gold "Invitation for you" tag, "RudeLeft invited you · your seat is held for you · closes in 31 minutes" and Decline / Accept (`InvitationTop`). UI-004: if the invitation's room is not on the list yet, `InvitationCard` draws the gold card from the invitation alone. `PageNotices.tsx` skips the invitation pop-up while the page is `/play` (`notices.ts` `invitationPopUpOn`); everywhere else it shows as before, its Accept still seats you and goes to the Lobby. The chime and the tab count are unchanged. |
 | 4 Games being played | Its own panel; `GameRow` (exported): two faces, the room's name, "Cole vs Dana", the Live state (`.pa-live`, now a dot and a word, the dot still pulsing) and Spectate, or the greyed "Starting…" (spec 0067). Running games are no longer under Open rooms. |

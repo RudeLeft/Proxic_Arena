@@ -1834,12 +1834,11 @@
  * One title row with Open a room; Players in two titled groups, always open;
  * your room as the gold hero; Open rooms as cards with the invitation for you
  * on top in gold; Games being played and Around the Arena as their own
- * panels; the chat's title in the card-title face. The page's width stops at
- * 1,800 px, as the canvas does. */
+ * panels; the chat's title in the card-title face. The page uses the whole
+ * width, as the lobby did before (owner 2026-12-03, Amendment 2: the canvas's
+ * 1,800 px stop only narrowed every box), inside .pa-lobby's 20 px edges. */
 .pa-lobby-page {
   width: 100%;
-  max-width: 1800px;
-  margin: 0 auto;
 }
 .pa-lobby-page[hidden] {
   display: none;
