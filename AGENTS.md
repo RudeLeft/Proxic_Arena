@@ -92,6 +92,7 @@ you were asked to do, stop and say so.
 | `docs/features/` | One spec per feature (`README.md` has the template). An owner-approved spec is the authority for its feature, as a locked phase was. |
 | `docs/history/phases/phase-NN/` | **Frozen.** The main build's phase documents (specifications, amendments, deliverables, audits, exit gates, research). Never edited (PHASE-002). The code cites them by section, e.g. "PHASE_06 §6.17". Phase 0's **rules** still bind (`PHASE_00_..._SUPERSEDED.md`); Phase 0B's deferred-question triggers still apply (PHASE-004). |
 | `docs/operations/` | Installing, updating and rolling back on Unraid; `troubleshooting/` when something misbehaves. |
+| `docs/operations/SOFTWARE_INDEX.md` | Every piece of software we use: version, where it is set, shipped or not, held and why, how to check for updates. Kept in step with the code (ENV-005). |
 | `docs/decisions/` | Lasting decision records (`0001-phase1-toolchain-conflict.md`; `0002-forge-2-0-16.md`, the move to forge-2.0.16, spec 0129). |
 | `docs/architecture/PHASE_00_ACCEPTED_DECISIONS.md` | **The locked architecture.** Read before any production code. |
 | `docs/architecture/OPEN_FORMAT.md` | The only supported play mode. Read before anything format-related. |
@@ -612,6 +613,15 @@ Release-blocking. Treat every rule here as security, not presentation.
 - **ENV-004 — MUST NOT:** Write code containing backslash escapes through
   a shell heredoc; heredocs eat them. Use the file-writing tools.
   _REVIEW._
+- **ENV-005 — MUST:** Keep `docs/operations/SOFTWARE_INDEX.md` saying
+  what the code says. Every version set in the code (a pin, a plugin, a
+  package, an image's tag and digest, an Action, the Forge pin) matches
+  the index, and a commit that changes a version updates the index in
+  the same commit. *(Owner 2026-12-02, by prompt: "Yes, add the check";
+  three platform audits that day each found software the last had
+  missed, and the index is the one list of all of it.)* Gate:
+  `scripts/check-software-index.py` (and its `--self-test`), in CI's
+  "Static analysis and unit tests". _AUTO._
 
 ---
 

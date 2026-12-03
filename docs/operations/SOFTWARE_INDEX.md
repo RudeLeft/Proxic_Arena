@@ -10,6 +10,12 @@ Gradle Plugin Portal, services.gradle.org, npm, nodejs.org, Adoptium,
 Docker Hub, Alpine's package index, GitHub releases and the GitHub
 Advisory Database).
 
+**Kept in step with the code.** `scripts/check-software-index.py` (CI,
+"Static analysis and unit tests"; AGENTS ENV-005) reads the versions set
+in the code and fails if this page does not say the same. A version
+change updates this page in the same commit. How the check reads the
+tables is at the end.
+
 How to read the tables:
 
 - **Version we use** is what the code sets. Images also show the first
@@ -296,3 +302,31 @@ anything; the image ones need an image built on a local stack
    tracker (YouTrack) and release notes, not only as advisories.
 8. **Java.** Adoptium:
    `https://api.adoptium.net/v3/assets/latest/25/hotspot?image_type=jre&os=alpine-linux&architecture=x64`.
+
+## How the check reads this page
+
+`scripts/check-software-index.py` reads the versions from the code:
+`gradle.properties`; the plugins in `build.gradle.kts`; the server's
+toolchain, code level and ktlint in `server/build.gradle.kts`; the
+Gradle wrapper; `frontend/package.json` (`dependencies`,
+`devDependencies`, `engines`); `.nvmrc`; every image in the
+`Dockerfile`, the compose files and `TestPostgres.kt`, with its digest;
+the `Dockerfile`'s pinned `apk` package; `forge-worker/pom.xml`;
+`forge-pin.properties`'s Forge lines; and in the workflows every `uses:`,
+`runs-on`, `java-version` and `node-version`.
+
+For each one it needs a row here whose **Where it's set** cell names that
+setting in backticks (`ktorVersion`, `react-router`, `postgres`,
+`actions/checkout`, ...) and whose **Version we use** cell holds the same
+value in backticks (a digest as its first 12 characters). It also fails
+when such a row's version cell holds a backticked value the code does not
+set, so an old version cannot linger. Our own release number
+(`forge-pin.properties` `proxic.version`, `VERSION`) is not listed: it
+changes with every release. Versions in the code that the check does not
+read (the lockfiles' transitive versions, CI's unpinned tools) are kept
+here by hand at each audit.
+
+```text
+python -I scripts/check-software-index.py              check the tree
+python -I scripts/check-software-index.py --self-test  the check's own cases
+```

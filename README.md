@@ -384,6 +384,7 @@ cd frontend && npm run e2e                   # browser tests (Playwright)
 ./gradlew :server:ktlintCheck :server:detekt # Kotlin analysis
 cd frontend && npm run lint                  # ESLint (types: npx tsc --noEmit)
 python -I scripts/check-blocks.py <worker.jar> <forge res>  # Mechanics Lab games (menace, reasons)
+python -I scripts/check-software-index.py    # every version in the code is in docs/operations/SOFTWARE_INDEX.md
 ```
 
 Run the server suite and the browser tests **one at a time**: the
