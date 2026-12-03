@@ -4192,8 +4192,16 @@
   font-size: var(--pa-size-sm);
   font-weight: 600;
 }
+/* Won · Lost · Drawn in the numbers face (spec 0132's role), Barlow 700, the
+   preloaded weight: the same width on every computer. In Segoe UI a
+   qualifying row's "0 · 1 · 0" (50 px) only just fitted under Win %, and
+   CI's Linux fallback font cut it (run 47159074517); Barlow is 39 px. */
+.pa-hp-rec {
+  font-family: var(--pa-display);
+  font-weight: 700;
+}
 .pa-hp-rec b {
-  font-weight: 600;
+  font-weight: 700;
   color: var(--pa-hp-win-ink);
 }
 .pa-hp-rec i {
