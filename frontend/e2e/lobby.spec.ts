@@ -599,8 +599,9 @@ test("the Hall of Champions has its own page, fits one screen, and the season le
   const hall = (await (await page.request.get("/api/hall")).json()) as {
     season: { number: number; places: { place: number; userId: string }[] };
   };
-  const band = page.getByRole("region", { name: "This season" });
-  await expect(band).toContainText(`Season ${hall.season.number}`);
+  // Spec 0134: the season is named in the title row; the places in the podium.
+  const band = page.getByRole("main");
+  await expect(page.locator(".pa-page-sub")).toContainText(`Season ${hall.season.number}`);
   await expect(page.getByRole("region", { name: "Leaderboard" })).toBeVisible();
   await expect(page.getByRole("img", { name: "The Champion's Belt" })).toBeVisible();
   await page.screenshot({ path: "test-results/seen/hall-of-champions.png" });
@@ -633,14 +634,14 @@ test("the Hall of Champions has its own page, fits one screen, and the season le
   });
 });
 
-test("the Hall's leaderboard spreads out, every badge shows and the trophies fill their boxes", async ({
+test("the Hall: Belt hero, podium with First centred and tallest, one screen (spec 0134)", async ({
   page,
 }) => {
-  // Owner 2026-10-28. At each width: the two leaderboard buttons stand
-  // apart, no place's name is cut off, and the page fits one screen. On a
-  // big screen the column titles spread across the table, every badge
-  // shows, the Belt is wider and the trophies fill their boxes. A loss is
-  // red, not pink.
+  // Owner 2026-10-28, laid out again by spec 0134 (canvas 2, F-0134-C). At
+  // each size: the two leaderboard buttons stand apart, no place's name is
+  // cut off, and the page fits one screen (owner H6). The podium reads
+  // Second, First, Third, Last, with First in the middle and its trophy the
+  // tallest; the Belt is the wide gold panel. A loss is red, not pink.
   await signIn(page);
   // AGENTS UI-006: the supported screen, in a browser window and full
   // screen, and a bigger one.
@@ -657,12 +658,15 @@ test("the Hall's leaderboard spreads out, every badge shows and the trophies fil
       const [season, all] = [...document.querySelectorAll(".pa-hp-seg button")].map((b) =>
         b.getBoundingClientRect(),
       );
-      const titles = [...document.querySelectorAll(".pa-hp-table th")].map((th) => {
-        const range = document.createRange();
-        range.selectNodeContents(th);
-        return range.getBoundingClientRect().left;
+      const places = [...document.querySelectorAll(".pa-hp-places > li")].map((li) => {
+        const cup = li.querySelector(".pa-hp-cup")!.getBoundingClientRect();
+        const at = li.getBoundingClientRect();
+        return {
+          label: li.getAttribute("aria-label"),
+          cup: cup.height,
+          mid: at.left + at.width / 2,
+        };
       });
-      const table = box(document.querySelector(".pa-hp-table"));
       const lossBox = document.querySelector(".pa-hp-form-L");
       return {
         buttonGap: all!.left - season!.right,
@@ -672,15 +676,8 @@ test("the Hall's leaderboard spreads out, every badge shows and the trophies fil
         ]
           .filter((b) => b.scrollWidth > b.clientWidth)
           .map((b) => b.textContent),
-        ratingAt: table && titles.length > 2 ? (titles[2]! - table.left) / table.width : null,
-        hiddenBadges: [...document.querySelectorAll(".pa-hp-badge:not(.pa-hp-badge-more)")].filter(
-          (b) => getComputedStyle(b).display === "none",
-        ).length,
+        places,
         belt: box(document.querySelector(".pa-hp-belt"))!.width,
-        cups: [...document.querySelectorAll(".pa-hp-cup")].map(
-          (c) => c.getBoundingClientRect().height,
-        ),
-        place: box(document.querySelector(".pa-hp-place"))!.height,
         loss: lossBox ? getComputedStyle(lossBox).backgroundColor : null,
         fits: document.documentElement.scrollHeight <= window.innerHeight,
       };
@@ -723,12 +720,15 @@ test("the Hall's leaderboard spreads out, every badge shows and the trophies fil
     });
     expect(long.cut, at).toEqual([]);
     expect(long.grew, at).toBeLessThanOrEqual(0);
-    if (width === 1920) {
-      if (seen.ratingAt !== null) expect(seen.ratingAt, at).toBeLessThan(0.5);
-      expect(seen.hiddenBadges, at).toBe(0);
-      expect(seen.belt, at).toBeGreaterThanOrEqual(500);
-      for (const cup of seen.cups) expect(cup, at).toBeGreaterThanOrEqual(seen.place - 24);
-    }
+    expect(
+      seen.places.map((p) => p.label),
+      at,
+    ).toEqual(["Second place", "First place", "Third place", "Last place"]);
+    const [second, first, third, last] = seen.places;
+    expect(first!.mid, at).toBeGreaterThan(second!.mid);
+    expect(first!.mid, at).toBeLessThan(third!.mid);
+    for (const other of [second!, third!, last!]) expect(first!.cup, at).toBeGreaterThan(other.cup);
+    expect(seen.belt, at).toBeGreaterThanOrEqual(500);
   }
   await page.screenshot({ path: "test-results/seen/hall-2560.png" });
 });

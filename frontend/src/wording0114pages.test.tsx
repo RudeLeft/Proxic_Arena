@@ -521,23 +521,34 @@ describe("the Hall (W2-055..W2-067, W2-154)", () => {
     held.lobby = { ...EMPTY_LOBBY, players: [me, pat, sam] };
     serve({ "/api/hall": () => json(hall()) });
     page(<HallPage />);
-    expect(await screen.findByText("First place")).toBeTruthy();
-    expect(screen.getByText("Second place")).toBeTruthy();
-    expect(screen.getByText("Third place")).toBeTruthy();
-    expect(screen.getByText(/· defended three times/)).toBeTruthy();
+    // Spec 0134: the podium says "First", "Second"... and each place is named whole.
+    await screen.findAllByLabelText("First place");
+    const place = (label: string) => document.querySelector(`li[aria-label="${label}"]`)!;
+    // In the podium's order: Second, First (centred), Third, Last.
+    expect(
+      [...document.querySelectorAll(".pa-hp-places > li")].map((li) =>
+        li.getAttribute("aria-label"),
+      ),
+    ).toEqual(["Second place", "First place", "Third place", "Last place"]);
+    expect(place("Second place").textContent).toContain("Second");
+    expect(place("Last place").textContent).toContain("Nobody yet");
+    expect(document.querySelector(".pa-hp-held")!.textContent).toMatch(/· defended three times$/);
     expect(
       screen.getByText(
-        "Finish a game every seven days, or the belt passes to the top-rated active player.",
+        "Beat the holder to take the Belt. If the holder doesn't finish a game for seven days, it passes to the top-rated active player.",
       ),
     ).toBeTruthy();
     expect(screen.getByRole("columnheader", { name: "Rank" })).toBeTruthy();
+    expect(screen.getByRole("columnheader", { name: "Badges" })).toBeTruthy();
     expect(screen.getByRole("columnheader", { name: "Won · Lost · Drawn" })).toBeTruthy();
     expect(screen.getByRole("columnheader", { name: "Favorite deck" })).toBeTruthy();
     expect(screen.getByLabelText("Up two places")).toBeTruthy();
     expect(screen.getByLabelText("Down one place")).toBeTruthy();
     expect(screen.getAllByLabelText("Last five: won, lost, drawn, won, won").length).toBe(2);
-    expect(screen.getByText("Playing their way in · five games to be ranked")).toBeTruthy();
-    expect(document.querySelector(".pa-hp-q")!.textContent).toMatch(/two of five$/);
+    expect(
+      screen.getByRole("heading", { name: "Playing their way in five games to be ranked" }),
+    ).toBeTruthy();
+    expect(document.querySelector(".pa-hp-q .pa-hp-progress")!.textContent).toMatch(/two of five$/);
     fireEvent.click(screen.getByRole("tab", { name: "Rivalries" }));
     const score = screen.getByLabelText("three wins to one");
     expect(score.textContent).toBe("3 to 1");
@@ -556,10 +567,13 @@ describe("the Hall (W2-055..W2-067, W2-154)", () => {
       "/api/hall": () => json(hall({ belt: { ...base.belt, defences: 1 }, board: [] })),
     });
     page(<HallPage />);
-    expect(await screen.findByText(/· defended once/)).toBeTruthy();
+    await screen.findAllByLabelText("First place");
+    expect(document.querySelector(".pa-hp-held")!.textContent).toMatch(/· defended once$/);
+    // Spec 0134: the qualifying player still has a full row under the line.
     expect(
       screen.getByText("Nobody is ranked yet: five finished games put a player on the board."),
     ).toBeTruthy();
+    expect(document.querySelectorAll(".pa-hp-q").length).toBe(1);
   });
 
   it("W2-056: a place's ring is read aloud in words", () => {

@@ -55,7 +55,6 @@ const NOT_A_BUTTON_KIND: Record<string, string> = {
   "pa-admin-menu-warn": "a menu item",
   "pa-zoom-step": "the card close-up's arrows",
   "pa-zoom-close": "the card close-up's close",
-  "pa-hp-help-button": "a round help mark",
   "pa-card-art": "a card picture",
 };
 
@@ -99,7 +98,8 @@ describe("spec 0132: one button family outside the game screen (F-0132-G)", () =
         if (/\bpa-btn\b/.test(tag)) return false;
         // A tab, a radio answer or a menu item: not a button kind.
         if (/role="(tab|radio|menuitem|menuitemradio)"/.test(tag)) return false;
-        // One side of a two-way switch, styled by its group (the Hall's season/all).
+        // One side of a two-way switch, styled by its group (spec 0134: the Hall's
+        // season/all are now the family's small buttons).
         if (/aria-pressed=/.test(tag) && !/className=/.test(tag)) return false;
         return !Object.keys(NOT_A_BUTTON_KIND).some((name) =>
           new RegExp(`\\b${name}\\b`).test(tag),

@@ -47,9 +47,11 @@ test("the Hall says when the holder must defend the Belt, and the rule; after a 
   await expect(page.getByTestId("belt-defend")).toHaveText(
     /^Defend by \w{3}, \w{3} \d{1,2} · four days left$/,
   );
+  // Spec 0134: the rule in the canvas's words, and the date in gold.
   await expect(belt).toContainText(
-    "Finish a game every seven days, or the belt passes to the top-rated active player.",
+    "Beat the holder to take the Belt. If the holder doesn't finish a game for seven days, it passes to the top-rated active player.",
   );
+  await expect(page.getByTestId("belt-defend").locator("b")).toHaveText(/^\w{3}, \w{3} \d{1,2}$/);
   const bar = await page.locator(".pa-hp-defend-bar i").evaluate((el) => {
     const parent = el.parentElement!.getBoundingClientRect().width;
     return el.getBoundingClientRect().width / parent;

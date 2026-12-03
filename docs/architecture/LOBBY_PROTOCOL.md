@@ -316,6 +316,14 @@ players), `turn` (absent when not recorded), `draw` and `conceded` (the
 loser conceded). Results are public; names and faces come from `PLAYERS`.
 Both are worked out inside the same kept answer (`Standings.kt`
 `StandingsSource.standings`), so the Lobby makes no `/api/hall` read.
+Since spec 0134 `GET /api/hall` (`hall/HallView.kt`) gives each
+`qualifying` player `losses`, `draws`, `form` (the last five) and `last`
+(their last game this season: `result` win, loss or draw, `opponent`, absent
+for a disabled account, `turn`, `at`), and each record `at` (when it was set)
+and, for a run, `from`; the opponent is always a player the answer already
+names, so `avatars` gains nobody. A game ended by a concession counts for no
+record and no badge (`hall/Highlights.kt`); it still counts for the rating,
+the boards, the Belt and the latest results.
 
 **P11-E10 (kept in memory):** the server reads the finished games once
 and keeps them (`hall/HallCache.kt` `HallCache`), for `STANDINGS` and

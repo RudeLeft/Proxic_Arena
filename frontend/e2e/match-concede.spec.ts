@@ -28,6 +28,23 @@ async function twoPlayers(browser: import("@playwright/test").Browser) {
   return { host, guest };
 }
 
+interface HallNow {
+  board: { userId: string; wins: number }[];
+  qualifying: { userId: string; wins: number }[];
+  records: unknown[];
+  latest: { kind: string; players: string[]; turn: number | null }[];
+}
+
+/** The Hall as [page]'s player reads it, and their wins this season. */
+async function hallOf(page: Page): Promise<{ hall: HallNow; wins: number }> {
+  const me = (
+    (await (await page.request.get("/api/auth/me")).json()) as { user: { userId: string } }
+  ).user.userId;
+  const hall = (await (await page.request.get("/api/hall")).json()) as HallNow;
+  const line = [...hall.board, ...hall.qualifying].find((r) => r.userId === me);
+  return { hall, wins: line?.wins ?? 0 };
+}
+
 async function close(host: Page, guest: Page) {
   await clearEverything(host).catch(() => undefined);
   await host.context().close();
@@ -41,6 +58,8 @@ test("conceding is a real loss: Forge names the other player the winner, and bot
   const { host, guest } = await twoPlayers(browser);
   try {
     const deckName = await sharedDeck(host, guest, pkg!);
+    // Spec 0134 (F-0134-A in a real game): the Hall before the concession.
+    const before = await hallOf(guest);
     await startAMatch(host, guest, deckName);
     // The game proper: someone holds priority (before then, Forge's
     // own client refuses a concession too -- check-concede.py).
@@ -116,6 +135,24 @@ test("conceding is a real loss: Forge names the other player the winner, and bot
     await banner.getByRole("button", { name: "Look at the board" }).click();
     await guest.getByRole("button", { name: /^Back to the room/ }).click();
     await expect(guest).toHaveURL(/\/play$/);
+
+    // Spec 0134 (owner decision 2): the concession counts for the winner's
+    // wins and the latest results, but for no record.
+    await expect
+      .poll(async () => (await hallOf(guest)).wins, { timeout: 30_000 })
+      .toBe(before.wins + 1);
+    const after = await hallOf(guest);
+    expect(after.hall.records, "a concession sets no record").toEqual(before.hall.records);
+    expect(after.hall.latest[0]?.kind).toBe("win");
+    await guest
+      .getByRole("navigation", { name: "Pages" })
+      .getByRole("link", { name: "Hall of Champions", exact: true })
+      .click();
+    await guest.getByRole("tab", { name: "Latest" }).click();
+    await expect(
+      guest.getByRole("tabpanel", { name: "Latest" }).locator("li").first(),
+    ).toContainText(new RegExp(`^${secondUser} beat ${testUser} on turn `));
+    await guest.screenshot({ path: "test-results/seen/hall-after-concession.png" });
   } finally {
     await close(host, guest);
   }

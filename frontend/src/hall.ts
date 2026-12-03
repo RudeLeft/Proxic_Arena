@@ -50,6 +50,31 @@ export interface HallRecord {
   userId: string;
   value: number;
   detail: string;
+  /** Spec 0134 — when it was set (a run: its last game); absent from an older server. */
+  at?: string | null;
+  /** Spec 0134 — a run's first game. */
+  from?: string | null;
+}
+
+/** Spec 0134 — a qualifying player's last game this season. */
+export interface HallLastGame {
+  result: "win" | "loss" | "draw";
+  /** null: a player no longer on the boards. */
+  opponent: string | null;
+  turn: number | null;
+  at: string;
+}
+
+/** Spec 0134 — a player still playing their way in, as a full row. */
+export interface HallQualifying {
+  userId: string;
+  games: number;
+  wins: number;
+  losses?: number;
+  draws?: number;
+  /** The last five, oldest first: W, L or D. */
+  form?: string;
+  last?: HallLastGame | null;
 }
 
 export interface HallRivalry {
@@ -82,7 +107,7 @@ export interface Hall {
   };
   board: HallRow[];
   allTime: HallRow[];
-  qualifying: { userId: string; games: number; wins: number }[];
+  qualifying: HallQualifying[];
   records: HallRecord[];
   rivalries: HallRivalry[];
   rival: HallRivalry | null;
@@ -270,4 +295,75 @@ export function winsTo(a: number, b: number): string {
 /** Spec 0114 W2-058: "every seven days", "every day". */
 export function everyDays(days: number): string {
   return days === 1 ? "day" : countWords(days, "day");
+}
+
+/** Spec 0134 — a record card's date: "Nov 28". */
+export function dayText(at: string): string {
+  return new Date(at).toLocaleDateString("en-US", { month: "short", day: "numeric" });
+}
+
+/** Spec 0134 — a record card's detail line, from what the record carries. */
+export function recordDetail(record: HallRecord, name: (userId: string) => string): string {
+  const when = record.at ? dayText(record.at) : "";
+  switch (record.key) {
+    case "fastest-win":
+      return [record.detail, when].filter(Boolean).join(" · ");
+    case "longest-game":
+      return [`beat ${name(record.detail)}`, when].filter(Boolean).join(" · ");
+    case "win-streak": {
+      const from = record.from ? dayText(record.from) : "";
+      if (from && when && from !== when) return `${from} to ${when}`;
+      return when;
+    }
+    case "deck-count":
+      return "different decks";
+    default:
+      return [record.detail, when].filter(Boolean).join(" · ");
+  }
+}
+
+/** Spec 0134 — a record's figure: "Turn 4" for a turn, the number otherwise. */
+export function recordValue(record: Pick<HallRecord, "key" | "value">): string {
+  return record.key === "fastest-win" || record.key === "longest-game"
+    ? `Turn ${record.value}`
+    : String(record.value);
+}
+
+/**
+ * Spec 0134 — a qualifying row's last line: "Last: beat Cole on turn nine ·
+ * yesterday", "Last: lost to Pat on turn 14 · three days ago", "Last: drew
+ * with Ash".
+ */
+export function lastGameText(
+  last: HallLastGame,
+  name: (userId: string) => string,
+  ago: (at: string) => string,
+): string {
+  const other = last.opponent ? name(last.opponent) : "a former player";
+  const turn = last.turn ? ` on turn ${numberWord(last.turn)}` : "";
+  const what =
+    last.result === "win"
+      ? `beat ${other}`
+      : last.result === "loss"
+        ? `lost to ${other}`
+        : `drew with ${other}`;
+  return `Last: ${what}${turn} · ${ago(last.at)}`;
+}
+
+/** Spec 0134 — "#1 · 1,086 · three badges" on the title row, or how close you are. */
+export function standingText(
+  hall: Pick<Hall, "board" | "qualifying">,
+  me: string | null,
+): { main: string; sub: string } | null {
+  if (!me) return null;
+  const row = hall.board.find((r) => r.userId === me);
+  if (row) {
+    return {
+      main: `#${row.rank} · ${ratingText(row.rating)}`,
+      sub: countWords(row.badges.length, "badge"),
+    };
+  }
+  const q = hall.qualifying.find((r) => r.userId === me);
+  if (q) return { main: "Playing your way in", sub: `${numberWord(q.games)} of five games` };
+  return { main: "Not ranked yet", sub: "five games to be ranked" };
 }

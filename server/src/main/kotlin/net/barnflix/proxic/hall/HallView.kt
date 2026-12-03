@@ -66,11 +66,28 @@ data class RowView(
     val deck: DeckView? = null,
 )
 
+/** Spec 0134 -- a qualifying player's last game this season, as their row's last line says it. */
+@Serializable
+data class LastGameView(
+    /** "win", "loss" or "draw" */
+    val result: String,
+    /** The other player; null for one no longer on the boards (a disabled account). */
+    val opponent: String? = null,
+    val turn: Int? = null,
+    val at: String,
+)
+
 @Serializable
 data class QualifyingView(
     val userId: String,
     val games: Int,
     val wins: Int,
+    /** Spec 0134 -- a full row: the record, the last five and the last game. */
+    val losses: Int = 0,
+    val draws: Int = 0,
+    /** The last five, oldest first: W, L or D. */
+    val form: String = "",
+    val last: LastGameView? = null,
 )
 
 @Serializable
@@ -81,6 +98,10 @@ data class RecordView(
     val value: Int,
     /** A deck's name, or for "longest game" the beaten player's id. */
     val detail: String,
+    /** Spec 0134 -- when it was set (a run: its last game). */
+    val at: String? = null,
+    /** Spec 0134 -- a run's first game. */
+    val from: String? = null,
 )
 
 @Serializable
@@ -134,6 +155,9 @@ data class HallView(
             (listOf(season) + past).forEach { s -> s.places.forEach { add(it.userId) } }
             belt.holder?.let(::add)
             (board + allTime).forEach { add(it.userId) }
+            // Spec 0134: a qualifying row's last opponent is not added here. They
+            // played this season, so they are already on the board or qualifying
+            // (or, disabled, not sent at all): no new face for the Hall to fetch.
             qualifying.forEach { add(it.userId) }
             records.forEach { add(it.userId) }
             (rivalries + listOfNotNull(rival)).forEach {

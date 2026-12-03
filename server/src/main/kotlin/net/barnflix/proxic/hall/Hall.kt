@@ -83,14 +83,18 @@ class Hall(
                     belt,
                 ),
             allTime = rows(RatingTable.of(upToNow).ranked(Seasons.RANKED, counted), null, highlights, belt),
-            qualifying =
-                table.all
-                    .filter { counted(it.userId) && it.games < Seasons.RANKED }
-                    .sortedWith(compareByDescending<RatingLine> { it.games }.thenBy { it.userId })
-                    .map { QualifyingView(it.userId.toString(), it.games, it.wins) },
+            qualifying = qualifyingRows(table, seasonGames, counted),
             records =
                 highlights.records(counted).map {
-                    RecordView(it.key, it.label, it.userId.toString(), it.value, it.detail)
+                    RecordView(
+                        it.key,
+                        it.label,
+                        it.userId.toString(),
+                        it.value,
+                        it.detail,
+                        it.at?.toString(),
+                        it.from?.toString(),
+                    )
                 },
             rivalries = rivalries.take(RIVALRIES).map { it.toView() },
             rival =
@@ -182,9 +186,50 @@ class Hall(
 
     companion object {
         const val LAST_PLACE = 4
-        private const val FORM = 5
+        internal const val FORM = 5
         private const val LATEST = 8
         private const val RIVALRIES = 5
         private val DAY: Duration = Duration.ofDays(1)
+    }
+}
+
+/** Spec 0134 -- players still playing their way in, as full rows (one pass over the season for the last games). */
+internal fun qualifyingRows(
+    table: RatingTable,
+    seasonGames: List<HallGame>,
+    counted: (UUID) -> Boolean,
+): List<QualifyingView> {
+    val lines =
+        table.all
+            .filter { counted(it.userId) && it.games < Seasons.RANKED }
+            .sortedWith(compareByDescending<RatingLine> { it.games }.thenBy { it.userId })
+    if (lines.isEmpty()) return emptyList()
+    val lastGame = HashMap<UUID, HallGame>()
+    for (game in seasonGames) game.seats.forEach { lastGame[it.userId] = game }
+    return lines.map { line ->
+        val last =
+            lastGame[line.userId]?.let { game ->
+                val other = game.seats.firstOrNull { it.userId != line.userId }?.userId
+                LastGameView(
+                    result =
+                        when (game.winner?.userId) {
+                            null -> "draw"
+                            line.userId -> "win"
+                            else -> "loss"
+                        },
+                    opponent = other?.takeIf(counted)?.toString(),
+                    turn = game.turn,
+                    at = game.endedAt.toString(),
+                )
+            }
+        QualifyingView(
+            userId = line.userId.toString(),
+            games = line.games,
+            wins = line.wins,
+            losses = line.losses,
+            draws = line.draws,
+            form = line.form.takeLast(Hall.FORM).toString(),
+            last = last,
+        )
     }
 }

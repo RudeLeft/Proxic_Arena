@@ -42,6 +42,9 @@ data class HallGame(
 
     fun seatOf(userId: UUID): HallSeat? = seats.firstOrNull { it.userId == userId }
 
+    /** Spec 0134: played to its end, not ended by a concession (records and badges count only these). */
+    val playedOut: Boolean get() = concededSeat == null
+
     companion object {
         private val WIN = Regex("""^winner:seat (\d+) on turn (\d+)""")
         private val DRAW = Regex("""^draw on turn (\d+)""")
