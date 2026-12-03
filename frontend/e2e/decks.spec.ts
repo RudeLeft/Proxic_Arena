@@ -116,7 +116,9 @@ test("a real package imports and its artwork renders", async ({ page }) => {
   // up to the deck.
   const bands = page.getByRole("region", { name: "Cards" }).getByRole("group", { name: / cards$/ });
   // Spec 0114 (W2-047): one to ten in words, bigger counts in digits.
-  await expect(bands.first()).toHaveAccessibleName(/^Lands, [a-z0-9]+ cards?$/);
+  // Spec 0137 (canvas 3): creatures first, lands last.
+  await expect(bands.first()).toHaveAccessibleName(/^Creatures, [a-z0-9]+ cards?$/);
+  await expect(bands.last()).toHaveAccessibleName(/^Lands, [a-z0-9]+ cards?$/);
   const counts = await bands.evaluateAll((groups) =>
     groups.map((group) =>
       Number(/, (\d+) cards$/.exec(group.getAttribute("aria-label") ?? "")?.[1]),
