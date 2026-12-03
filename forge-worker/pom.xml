@@ -31,10 +31,11 @@
          worker only ever runs on Java 25 (the image, CI's Lab jobs, a
          developer's Lab scripts), so it may use Java 25's language.
          Forge 2.0.16's own jars stay Java 17 bytecode, which 25 runs.
-         maven-shade-plugin 3.5.3 copies these classes unread (no
-         relocation, no minimizeJar); its ASM 9.7 refuses Java 25 class
-         files ("Unsupported class file major version 69"; 9.8 reads
-         them), so adding either needs a shade built on ASM 9.8+. -->
+         maven-shade-plugin copies these classes unread (no relocation,
+         no minimizeJar). Shade 3.5.3's ASM 9.7 refused Java 25 class
+         files ("Unsupported class file major version 69"); 3.6.2 (spec
+         0130 follow-up, 2026-12-02) is built on ASM 9.9.1, which reads
+         them, so relocation or minimizeJar could now be added. -->
     <maven.compiler.release>25</maven.compiler.release>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 
@@ -80,7 +81,7 @@
     <dependency>
       <groupId>com.google.code.gson</groupId>
       <artifactId>gson</artifactId>
-      <version>2.14.0</version>
+      <version>2.15.0</version>
     </dependency>
     <!-- PHASE_06 — the worker gained testable logic.
 
@@ -118,12 +119,12 @@
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-surefire-plugin</artifactId>
-        <version>3.2.5</version>
+        <version>3.6.1</version>
       </plugin>
       <plugin>
         <groupId>org.codehaus.mojo</groupId>
         <artifactId>properties-maven-plugin</artifactId>
-        <version>1.2.1</version>
+        <version>1.4.0</version>
         <executions>
           <execution>
             <phase>initialize</phase>
@@ -139,7 +140,7 @@
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-shade-plugin</artifactId>
-        <version>3.5.3</version>
+        <version>3.6.2</version>
         <executions>
           <execution>
             <phase>package</phase>

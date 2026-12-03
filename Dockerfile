@@ -70,7 +70,7 @@ RUN ./gradlew --no-daemon :server:installDist -x test
 # Built with Java 25 (spec 0130 step 2), to Java 25 bytecode since step 3b
 # (forge-worker/pom.xml maven.compiler.release); Forge 2.0.16's own jars
 # stay Java 17 bytecode. It runs on the runtime image's Java 25.
-FROM maven:3.9.16-eclipse-temurin-25@sha256:93b8a14ea2f412782e4e842651273b4d903e35cc496284f178fbbe2d67d00976 AS worker
+FROM maven:3.10.2-eclipse-temurin-25@sha256:b4410cb65ff3657c711920266bb61a6aa66604e844a60de1524410bf90c30a3e AS worker
 
 # The pin, from the same file the other two builds read (§1.25).
 COPY forge-pin.properties /pin.properties
