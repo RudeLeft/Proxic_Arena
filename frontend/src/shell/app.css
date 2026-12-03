@@ -2780,203 +2780,324 @@
   }
 }
 
-/* --- Admin (§7.67; spec 0010, owner 2026-10-24) -----------------------------
-   One centred column: a health pill, five tiles, one list at a time in
-   tabs. Rows are tables with set columns, not lines stretched edge to
-   edge. */
+/* --- Admin (§7.67; spec 0010, owner 2026-10-24; spec 0139) ------------------
+   Spec 0139: the full width (up to 1,800 px), the title row with the server's
+   health on the right, five tiles, and the sections down the left in four
+   titled groups beside the open section. Rows are tables with set columns.
+   No CSS filter anywhere here (Linux WebKit draws filters in software): a
+   disabled account is greyed with colours and opacity. */
 
 .pa-admin {
-  padding: 26px 20px 40px;
+  padding: 26px 24px 40px;
 }
 .pa-admin-wrap {
-  max-width: 1160px;
+  max-width: 1800px;
   margin: 0 auto;
   display: flex;
   flex-direction: column;
   gap: 20px;
 }
-/* A pill beside the Server tab's title (spec 0020). */
+.pa-admin-wrap > .pa-page-head {
+  margin-bottom: 4px;
+}
 .pa-admin-health {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 4px 12px;
-  border: 1px solid var(--pa-line-strong);
-  border-radius: 999px;
-  font-size: var(--pa-size-sm);
-  color: var(--pa-sub);
-}
-.pa-admin-health-ok {
-  border-color: #2f5a44;
-  background: #121b16;
-  color: var(--pa-ok);
-}
-.pa-admin-health-bad {
-  border-color: #6b5450;
-  background: #2a1a18;
-  color: #f4cdc6;
-}
-.pa-admin-health-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: currentColor;
-}
-.pa-admin-health-build {
-  color: var(--pa-muted);
+  font-size: var(--pa-size-base);
 }
 .pa-admin-message {
   align-items: center;
 }
 
-/* The five tiles. */
+/* The five tiles (canvas 5, number 2). */
 .pa-admin-tiles {
   margin: 0;
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 14px;
+  gap: 16px;
 }
 .pa-admin-tile {
-  padding: 16px 18px;
+  padding: 14px 18px;
   border: 1px solid var(--pa-line);
-  border-top: 2px solid var(--pa-button-line);
-  background: linear-gradient(180deg, #141a22, #10151c);
-}
-.pa-admin-tile-ok {
-  border-top-color: #5fd08e;
-}
-.pa-admin-tile-brass {
-  border-top-color: var(--pa-brass);
-}
-.pa-admin-tile-warn {
-  border-top-color: #e8b83c;
-}
-.pa-admin-tile-bad {
-  border-top-color: #e0776a;
+  border-radius: 10px;
+  background: var(--pa-panel);
 }
 .pa-admin-tile dt {
-  font-size: var(--pa-size-sm);
-  letter-spacing: var(--pa-track-caps);
+  font-family: var(--pa-display);
+  font-weight: 700;
+  font-size: var(--pa-size-xs);
+  line-height: 1;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--pa-muted);
 }
 .pa-admin-tile dd {
-  margin: 6px 0 0;
+  margin: 8px 0 0;
   display: flex;
   flex-direction: column;
+  gap: 4px;
 }
 .pa-admin-tile-value {
   font-family: var(--pa-display);
   font-size: var(--pa-size-2xl);
   font-weight: 700;
-  line-height: 1.1;
-  color: var(--pa-ink-bright);
+  line-height: 1;
+  color: var(--pa-ink-hi);
   font-variant-numeric: tabular-nums;
 }
 .pa-admin-tile-sub {
   font-size: var(--pa-size-md);
-  color: var(--pa-sub);
-}
-.pa-admin-tile-bad .pa-admin-tile-sub {
-  color: #f4cdc6;
-}
-.pa-admin-tile-warn .pa-admin-tile-sub {
-  color: #e8cf8f;
+  color: var(--pa-muted);
 }
 
-/* Tabs. */
-.pa-admin-tabs {
+/* The sections down the left, beside the open one (canvas 5, number 3). */
+.pa-admin-layout {
+  display: grid;
+  grid-template-columns: 250px minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+.pa-admin-side {
+  padding: 4px 10px 14px;
+  border: 1px solid var(--pa-line);
+  border-radius: 10px;
+  background: var(--pa-panel);
+}
+.pa-admin-side-label {
+  margin: 14px 8px 8px;
+  font-weight: 700;
+}
+.pa-admin-side [role="tablist"] {
   display: flex;
-  gap: 4px;
-  overflow-x: auto;
-  border-bottom: 1px solid var(--pa-line);
+  flex-direction: column;
+  gap: 2px;
 }
 .pa-admin-tab {
-  flex: none;
-  min-height: 44px;
-  margin: 0 0 -1px;
-  padding: 0 18px;
+  width: 100%;
+  min-height: 40px;
+  margin: 0;
+  padding: 8px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
   border: 0;
-  border-bottom: 2px solid transparent;
-  border-radius: 0;
+  border-radius: 8px;
   background: none;
-  color: var(--pa-sub);
-  font: inherit;
-  font-size: var(--pa-size-base);
+  color: #c3cad3;
+  font-family: var(--pa-card);
+  font-weight: 700;
+  font-size: var(--pa-size-lg);
+  line-height: var(--pa-leading-heading);
+  text-align: left;
   cursor: pointer;
 }
 .pa-admin-tab:hover {
-  background: none;
-  color: var(--pa-ink-bright);
+  background: var(--pa-raised);
+  color: var(--pa-ink-hi);
 }
 .pa-admin-tab[aria-selected="true"] {
-  border-bottom-color: var(--pa-brass);
-  color: var(--pa-ink-bright);
-  font-weight: 600;
+  background: #1c2430;
+  color: var(--pa-ink-hi);
+  box-shadow: inset 3px 0 0 var(--pa-brass);
 }
-.pa-admin-tab-count {
-  margin-left: 8px;
+.pa-admin-tab:focus-visible {
+  outline: 2px solid var(--pa-brass);
+  outline-offset: -2px;
+}
+.pa-admin-tab-name {
+  min-width: 0;
+}
+.pa-admin-tab-count,
+.pa-admin-tab-new {
+  flex: none;
+  font-family: var(--pa-display);
+  font-weight: 700;
+  font-size: var(--pa-size-sm);
   color: var(--pa-muted);
-  font-weight: 400;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+/* Anything waiting for you is in gold. */
+.pa-admin-tab-gold {
+  color: var(--pa-brass-hi);
+}
+.pa-admin-tab-new {
+  color: var(--pa-bad);
 }
 .pa-admin-tab-alert {
-  display: inline-block;
+  flex: none;
   width: 8px;
   height: 8px;
-  margin-left: 8px;
   border-radius: 50%;
-  background: #e0605a;
-  vertical-align: middle;
+  background: var(--pa-bad-dot);
+}
+.pa-admin-content {
+  min-width: 0;
+}
+.pa-admin-stack,
+.pa-admin-server-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+@media (min-width: 1500px) {
+  .pa-admin-server-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    align-items: start;
+  }
 }
 
-/* A tab's panel. */
+/* A section's panel: the shared panel top (spec 0132) on the canvas's panel. */
 .pa-admin-panel {
+  min-width: 0;
   border: 1px solid var(--pa-line);
-  background: var(--pa-panel);
-}
-.pa-admin-panel-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 14px;
-  padding: 14px 18px;
-  border-bottom: 1px solid var(--pa-line-soft);
-}
-.pa-admin-panel-head h2 {
-  margin: 0;
-  font-size: var(--pa-size-sm);
-  font-weight: 600;
-  letter-spacing: var(--pa-track-caps);
-  text-transform: uppercase;
-  color: var(--pa-label);
-}
-.pa-admin-panel-note {
-  font-size: var(--pa-size-md);
-  color: var(--pa-muted);
+  border-radius: 10px;
+  background: linear-gradient(180deg, #131922, var(--pa-panel) 120px);
 }
 .pa-admin-panel .pa-group-empty {
   margin: 0;
-  padding: 16px 18px;
+  padding: 16px 20px;
+}
+.pa-admin-find {
+  width: 220px;
+  min-height: 0;
+  height: 34px;
+  margin: 0;
+  font-size: var(--pa-size-md);
+}
+/* Disabled accounts: always listed, greyed, under their own label. */
+.pa-admin-disabled-label {
+  margin: 0;
+  padding: 16px 20px 10px;
+  font-weight: 700;
+  color: var(--pa-muted);
+  border-bottom: 1px solid var(--pa-line-soft);
+}
+.pa-admin-account-off .pa-admin-account-name,
+.pa-admin-account-off .pa-admin-account-email,
+.pa-admin-account-off .pa-admin-account-meta,
+.pa-admin-account-off .pa-status-word {
+  color: var(--pa-muted);
+}
+.pa-admin-account-off .pa-avatar,
+.pa-admin-account-off .pa-avatar-wrap,
+.pa-admin-account-off .pa-tag {
+  opacity: 0.5;
+}
+
+/* Server and checks (spec 0139, review #7): Status's rows, then the check. */
+.pa-admin-checks {
+  margin: 0;
+}
+.pa-admin-check {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  min-height: 46px;
+  padding: 8px 20px;
+  box-sizing: border-box;
+  border-bottom: 1px solid var(--pa-line-soft);
+  font-size: var(--pa-size-base);
+}
+.pa-admin-check:last-child {
+  border-bottom: 0;
+}
+.pa-admin-check dt {
+  color: var(--pa-muted);
+}
+.pa-admin-check dd {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.pa-admin-check-note {
+  font-size: var(--pa-size-md);
+  color: var(--pa-muted);
+}
+.pa-admin-check-state {
+  justify-self: end;
+  white-space: nowrap;
+}
+/* Where the board-drawing check draws its one frame: out of sight. */
+.pa-admin-board-host {
+  position: absolute;
+  width: 320px;
+  height: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* Hold new games (spec 0139, review #13). */
+.pa-admin-update-body {
+  padding: 16px 20px 18px;
+}
+.pa-admin-update-line {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.pa-admin-update-words {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.pa-admin-update-name {
+  font-weight: 600;
+  color: var(--pa-ink-hi);
+}
+.pa-admin-update-help {
+  font-size: var(--pa-size-md);
+  color: var(--pa-muted);
+}
+.pa-admin-update-state {
+  margin: 14px 0 0;
+}
+.pa-admin-update-body .pa-notice {
+  margin: 14px 0 0;
+}
+.pa-admin-games-running {
+  margin: 8px 0 0;
+  padding-left: 18px;
+  color: var(--pa-sub);
+}
+
+/* "Hide games that never started": the words, then Account's switch. */
+.pa-admin-switch {
+  gap: 10px;
+}
+.pa-admin-switch .pa-admin-switch-words {
+  min-width: 0;
+  color: var(--pa-muted);
 }
 
 /* Accounts: a table with set columns. */
 .pa-admin-table-head,
 .pa-admin-account-line {
   display: grid;
-  grid-template-columns: minmax(0, 2.4fr) 96px 90px minmax(0, 1.4fr) 100px 112px;
+  /* Spec 0139: the Status column holds "Disabled" with a fifth to spare in a
+     wider face than Segoe (CI's Linux); numbers are Barlow. */
+  grid-template-columns: minmax(0, 2.4fr) 110px 130px minmax(0, 1.4fr) 110px 140px;
   align-items: center;
   gap: 12px;
-  padding: 0 18px;
+  padding: 0 20px;
 }
 .pa-admin-table-head {
-  padding-top: 10px;
-  padding-bottom: 10px;
+  padding-top: 12px;
+  padding-bottom: 12px;
   border-bottom: 1px solid var(--pa-line-soft);
-  font-size: var(--pa-size-sm);
-  letter-spacing: var(--pa-track-caps);
+  font-family: var(--pa-display);
+  font-weight: 700;
+  font-size: var(--pa-size-xs);
+  line-height: 1;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--pa-muted);
+}
+.pa-admin .pa-tag {
+  font-weight: 700;
 }
 .pa-admin-account-list {
   margin: 0;
@@ -3027,20 +3148,6 @@
   font-size: var(--pa-size-md);
   color: var(--pa-sub);
   font-variant-numeric: tabular-nums;
-}
-.pa-admin-status-on {
-  font-size: var(--pa-size-base);
-  color: var(--pa-ok);
-}
-.pa-admin-status-off {
-  font-size: var(--pa-size-base);
-  color: #f4cdc6;
-}
-.pa-admin-fold {
-  width: 100%;
-  margin: 0;
-  border-top: 0;
-  padding: 0 18px;
 }
 .pa-admin-manage {
   position: relative;
@@ -3107,67 +3214,6 @@
   margin-bottom: 18px;
 }
 
-/* Chips: role, sign-in kind. */
-.pa-chip-tag {
-  display: inline-block;
-  box-sizing: border-box;
-  padding: 3px 9px;
-  border: 1px solid var(--pa-line-strong);
-  border-radius: 999px;
-  font-size: var(--pa-size-sm);
-  font-weight: 600;
-  letter-spacing: var(--pa-track-button);
-  color: var(--pa-sub);
-}
-.pa-chip-admin {
-  border-color: #6b5b36;
-  background: #2a2318;
-  color: var(--pa-brass);
-}
-.pa-chip-player {
-  background: #1a1f27;
-}
-.pa-kind-signed_in {
-  border-color: #2f5a44;
-  background: #121b16;
-  color: var(--pa-ok);
-}
-.pa-kind-failed {
-  border-color: #6b5450;
-  background: #2a1a18;
-  color: var(--pa-bad);
-}
-.pa-kind-throttled {
-  border-color: #6b6450;
-  background: #1c1b18;
-  color: #eee2c4;
-}
-
-/* Server. */
-.pa-admin-server {
-  margin: 0;
-}
-.pa-admin-server-row {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 48px;
-  padding: 8px 18px;
-  box-sizing: border-box;
-  border-bottom: 1px solid var(--pa-line-soft);
-  font-size: var(--pa-size-base);
-}
-.pa-admin-server-row dt {
-  flex: 0 0 200px;
-  color: var(--pa-sub);
-}
-.pa-admin-server-row dd {
-  margin: 0;
-  min-width: 0;
-  overflow-wrap: anywhere;
-  font-variant-numeric: tabular-nums;
-}
-
 /* Rooms, games and sign-ins: set columns too. */
 .pa-admin-rooms,
 .pa-admin-records,
@@ -3187,15 +3233,13 @@
   border-bottom: 1px solid var(--pa-line-soft);
 }
 .pa-admin-room {
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 220px 70px 150px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 220px 150px 150px;
+}
+.pa-admin-room-state {
+  white-space: nowrap;
 }
 .pa-admin-record {
-  grid-template-columns: 120px minmax(0, 1fr) minmax(0, 1.4fr) 240px;
-}
-.pa-admin-room-text {
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.4fr) 220px 150px 220px;
 }
 .pa-admin-room-name {
   overflow: hidden;
@@ -3320,7 +3364,7 @@
   margin: 0;
   padding: 8px 18px;
   display: grid;
-  grid-template-columns: 96px minmax(0, 1fr) minmax(0, 1.6fr) 140px 130px;
+  grid-template-columns: minmax(0, 1.2fr) 150px minmax(0, 1.4fr) 140px 160px;
   align-items: center;
   gap: 12px;
   border: 0;
@@ -3341,6 +3385,10 @@
   font-size: var(--pa-size-base);
   font-weight: 600;
 }
+.pa-admin-signin-typed {
+  font-weight: 400;
+  color: var(--pa-muted);
+}
 .pa-admin-signin-detail {
   font-size: var(--pa-size-base);
   color: var(--pa-sub);
@@ -3353,7 +3401,7 @@
 }
 .pa-admin-signin-attempts {
   margin: 0;
-  padding: 0 18px 12px 126px;
+  padding: 0 18px 12px 18px;
   list-style: none;
 }
 .pa-admin-signin-attempts li {
@@ -3374,6 +3422,10 @@
 @media (max-width: 1000px) {
   .pa-admin-tiles {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  /* The sections above the open one (best effort below 1920x1080, UI-006). */
+  .pa-admin-layout {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 @media (max-width: 720px) {
@@ -3898,9 +3950,6 @@ main.pa-main.pa-account {
 }
 
 /* Spec 0014 — invitations on the Admin page. */
-.pa-admin-invites {
-  border-top: 1px solid var(--pa-line-soft);
-}
 .pa-admin-invite-list {
   margin: 0;
   padding: 0;
@@ -3908,17 +3957,11 @@ main.pa-main.pa-account {
 }
 .pa-admin-invite {
   display: grid;
-  grid-template-columns: minmax(0, 1.6fr) 110px minmax(0, 1.2fr) 110px 200px;
+  grid-template-columns: minmax(0, 1.6fr) 110px minmax(0, 1.2fr) 110px 220px;
   align-items: center;
   gap: 8px 12px;
   padding: 10px 18px;
   border-top: 1px solid var(--pa-line-soft);
-}
-.pa-admin-invite-text {
-  flex: 1 1 240px;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
 }
 .pa-admin-invite-email {
   overflow: hidden;
@@ -3932,13 +3975,6 @@ main.pa-main.pa-account {
 }
 .pa-admin-invite-actions .pa-btn {
   margin: 0;
-}
-.pa-admin-invite-joined {
-  font-size: var(--pa-size-sm);
-  padding: 2px 9px;
-  border: 1px solid #2f5a44;
-  border-radius: 999px;
-  color: var(--pa-ok);
 }
 .pa-admin-invite-role {
   display: inline-flex;
@@ -5360,15 +5396,19 @@ main.pa-main.pa-account {
   min-width: 0;
 }
 
-/* Spec 0019 (12) — every Admin list has named columns, in Accounts' style. */
+/* Spec 0019 (12) — every Admin list has named columns, in Accounts' style
+   (spec 0139: the canvas's Barlow capitals). */
 .pa-admin-list-head {
   min-height: 0;
-  padding-top: 10px;
-  padding-bottom: 10px;
+  padding-top: 12px;
+  padding-bottom: 12px;
   border-top: 0;
   border-bottom: 1px solid var(--pa-line-soft);
-  font-size: var(--pa-size-sm);
-  letter-spacing: var(--pa-track-caps);
+  font-family: var(--pa-display);
+  font-weight: 700;
+  font-size: var(--pa-size-xs);
+  line-height: 1;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--pa-muted);
 }
@@ -5397,6 +5437,9 @@ main.pa-main.pa-account {
   display: flex;
   gap: 8px;
   justify-content: flex-start;
+}
+.pa-admin-invite-off .pa-admin-invite-email {
+  color: var(--pa-muted);
 }
 @media (max-width: 720px) {
   .pa-admin-list-head {

@@ -92,7 +92,8 @@ describe("the Admin page's running games (F-0056-C)", () => {
     expect(runningGameText({ matchId: "m", players: "RudeLeft vs Pat", turn: null })).toBe(
       "RudeLeft vs Pat",
     );
-    expect(SAFE_TO_UPDATE).toBe("No games running: safe to update now.");
+    // Spec 0139 (review #13): "Safe to update" leads.
+    expect(SAFE_TO_UPDATE).toBe("Safe to update now: no games are running.");
   });
 });
 

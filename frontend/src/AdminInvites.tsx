@@ -4,6 +4,9 @@
 // emailed when the server has an email account; either way it is shown here
 // once, with Copy, so a link that did not arrive can be sent by hand. The
 // list says who has not answered yet, with Send again and Cancel.
+// Spec 0139 (owner 2026-12-03): an accepted invitation leaves the list (the
+// person is in Accounts now); only Waiting and Expired are shown. The
+// database keeps every invitation.
 
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import {
@@ -25,18 +28,9 @@ function untilText(at: string, now: number): string {
   return minutes >= 60 ? `in ${Math.floor(minutes / 60)} h` : `in ${minutes} min`;
 }
 
-/** Spec 0019 (12) — the Status column: what became of it. */
-function stateText(invite: Invite): string {
-  switch (invite.state) {
-    case "JOINED":
-      return `Joined as ${invite.joinedAs ?? "a player"}`;
-    case "CANCELLED":
-      return "Cancelled";
-    case "EXPIRED":
-      return "Expired";
-    default:
-      return "Waiting";
-  }
+/** Spec 0139 — the invitations the list shows: waiting for an answer, or expired. */
+export function shownInvites(invites: readonly Invite[]): Invite[] {
+  return invites.filter((invite) => invite.state === "WAITING" || invite.state === "EXPIRED");
 }
 
 /** The Invite dialog (opened from the Accounts header) and the list of invitations. */
@@ -69,10 +63,7 @@ export function Invitations({
     return outcome.ok;
   };
 
-  const shown = (list?.invites ?? []).filter(
-    (invite) =>
-      invite.state === "WAITING" || invite.state === "EXPIRED" || invite.state === "JOINED",
-  );
+  const shown = shownInvites(list?.invites ?? []);
 
   return (
     <>
@@ -117,9 +108,13 @@ function InvitationList({
   const waiting = invites.filter((invite) => invite.state === "WAITING").length;
   return (
     <section className="pa-admin-invites" aria-labelledby="invites-heading">
-      <div className="pa-admin-panel-head">
-        <h2 id="invites-heading">Invitations</h2>
-        <span className="pa-admin-panel-note">{waiting} waiting</span>
+      <div className="pa-panel-head">
+        <h2 id="invites-heading" className="pa-panel-title">
+          Invitations
+        </h2>
+        <span className="pa-panel-note">
+          {waiting} waiting · accepted invitations leave this list
+        </span>
       </div>
       {problem && (
         <p className="pa-field-problem" role="alert">
@@ -128,7 +123,7 @@ function InvitationList({
       )}
       {invites.length === 0 ? (
         <p className="pa-group-empty">
-          No invitations yet. Invite someone to give them an account.
+          No invitations waiting. Invite someone to give them an account.
         </p>
       ) : (
         <ul className="pa-admin-invite-list">
@@ -141,42 +136,48 @@ function InvitationList({
             <span>Actions</span>
           </li>
           {invites.map((invite) => (
-            <li key={invite.inviteId} className="pa-admin-invite">
+            <li
+              key={invite.inviteId}
+              className={`pa-admin-invite${invite.state === "EXPIRED" ? " pa-admin-invite-off" : ""}`}
+            >
               <span className="pa-admin-invite-email">{invite.email}</span>
-              <span className="pa-admin-account-meta">
-                {invite.role === "ADMIN" ? "Administrator" : "Player"}
+              <span>
+                <span className={`pa-tag${invite.role === "ADMIN" ? " pa-tag-gold" : ""}`}>
+                  {invite.role === "ADMIN" ? "Admin" : "Player"}
+                </span>
               </span>
               <span className="pa-admin-invite-status">
-                {stateText(invite)}
+                {/* Spec 0139 (review #12): a dot and a word. */}
+                <span
+                  className={`pa-status-word${invite.state === "WAITING" ? " pa-status-word-warn" : ""}`}
+                >
+                  {invite.state === "WAITING" ? "Waiting" : "Expired"}
+                </span>
                 <small>sent {agoText(invite.createdAt, now)}</small>
               </span>
               <span className="pa-admin-account-meta">
-                {invite.state === "WAITING" ? untilText(invite.expiresAt, now) : "none"}
+                {invite.state === "WAITING" ? untilText(invite.expiresAt, now) : "—"}
               </span>
-              {invite.state === "JOINED" ? (
-                <span className="pa-admin-invite-actions" />
-              ) : (
-                <span className="pa-admin-invite-actions">
+              <span className="pa-admin-invite-actions">
+                <button
+                  type="button"
+                  className="pa-btn pa-btn-sm"
+                  aria-label={`Send ${invite.email} a new link`}
+                  onClick={() => void onResend(invite)}
+                >
+                  Send again
+                </button>
+                {invite.state === "WAITING" && (
                   <button
                     type="button"
-                    className="pa-btn pa-btn-sm"
-                    aria-label={`Send ${invite.email} a new link`}
-                    onClick={() => void onResend(invite)}
+                    className="pa-btn pa-btn-sm pa-btn-danger"
+                    aria-label={`Cancel the invitation to ${invite.email}`}
+                    onClick={() => void onCancel(invite)}
                   >
-                    Send again
+                    Cancel
                   </button>
-                  {invite.state === "WAITING" && (
-                    <button
-                      type="button"
-                      className="pa-btn pa-btn-sm pa-btn-danger"
-                      aria-label={`Cancel the invitation to ${invite.email}`}
-                      onClick={() => void onCancel(invite)}
-                    >
-                      Cancel
-                    </button>
-                  )}
-                </span>
-              )}
+                )}
+              </span>
             </li>
           ))}
         </ul>

@@ -38,17 +38,21 @@ export function ComputersPanel({
 
   return (
     <section className="pa-admin-panel" aria-labelledby="computers-heading">
-      <div className="pa-admin-panel-head">
-        <h2 id="computers-heading">Linked computers</h2>
-        <span className="pa-admin-panel-note">
+      <div className="pa-panel-head">
+        <h2 id="computers-heading" className="pa-panel-title">
+          Linked computers
+        </h2>
+        <span className="pa-panel-note">
           {whose
             ? `${whose}'s computers`
             : "Computers linked to the Deck Builder, for every player"}
         </span>
         {only && (
-          <button type="button" className="pa-btn pa-btn-sm" onClick={showAll}>
-            Show every player
-          </button>
+          <div className="pa-panel-actions">
+            <button type="button" className="pa-btn pa-btn-sm" onClick={showAll}>
+              Show every player
+            </button>
+          </div>
         )}
       </div>
       {shown.length === 0 && (

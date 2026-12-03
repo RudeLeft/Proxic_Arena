@@ -1,6 +1,9 @@
 // The Admin page — PHASE_07 §7.67, Amendment 9, over the Admin API;
-// spec 0010 (owner 2026-10-24): one centred column, a health pill, five
-// tiles, and one list at a time in tabs.
+// spec 0010 (owner 2026-10-24): five tiles, and one list at a time.
+// Spec 0139 (owner 2026-12-03): the full width (up to 1,800 px), a title row
+// with the server's health on the right, and the sections down the left in
+// four titled groups (People, Play, Help, Server) in place of the tab row;
+// Status's rows and the board-drawing check folded into "Server and checks".
 //
 // Showing this page only to administrators is the courtesy; the server
 // refusing every admin route to anybody else is the protection (§7.62,
@@ -25,8 +28,9 @@ import {
   fetchSignIns,
   forceClose,
   forceClosedText,
+  gameResult,
   idleText,
-  outcomeText,
+  lastedText,
   fetchInvites,
   fetchOverview,
   overviewNumbers,
@@ -39,7 +43,7 @@ import {
   signInsByPerson,
   signOutEverywhere,
   sizeText,
-  uptimeText,
+  upText,
   versionParts,
   workerText,
   type AdminAccount,
@@ -60,31 +64,55 @@ import { CheckRule, CheckedInput, MAX_DISPLAY_NAME, displayNameOk } from "./fiel
 import { useLobbyConnection } from "./shell/LobbyConnection";
 import { ADMIN_TAB_LISTS, type AdminList } from "./earlyPages";
 import { forgetKept, keptFor, readAhead, supersede, useKept, type KeptData } from "./kept";
+import { INITIAL_SNAPSHOT, fetchStatus, type ServiceState, type Snapshot } from "./status";
+import type { BoardCheck } from "./boardCheck";
 
-/** How often the open tab's list and the numbers re-read themselves, while the page is seen. */
+/** How often the open section's list and the numbers re-read themselves, while the page is seen. */
 const REFRESH_MS = 30_000;
 
 type Message = { ok: boolean; text: string } | null;
 
-const TABS = [
-  { id: "accounts", label: "Accounts" },
-  { id: "rooms", label: "Rooms" },
-  { id: "games", label: "Games" },
+/**
+ * Spec 0139 — the sections, in four titled groups down the left. The ids are
+ * the addresses' `?tab=` as before, so links and reloads land where they did.
+ */
+const GROUPS = [
+  {
+    label: "People",
+    tabs: [
+      { id: "accounts", label: "Accounts" },
+      { id: "sign-ins", label: "Sign-ins" },
+      // Spec 0027 — every computer linked to the Deck Builder.
+      { id: "computers", label: "Computers" },
+    ],
+  },
+  {
+    label: "Play",
+    tabs: [
+      { id: "rooms", label: "Rooms" },
+      { id: "games", label: "Games" },
+      // Spec 0048 — the Belt, Reset the Belt, and the purge.
+      { id: "records", label: "Belt and records" },
+    ],
+  },
   // Spec 0039 — players' reports of problems and their ideas.
-  { id: "reports", label: "Reports" },
-  { id: "sign-ins", label: "Sign-ins" },
-  // Spec 0027 — every computer linked to the Deck Builder.
-  { id: "computers", label: "Computers" },
-  // Spec 0014 amendment 1 — the account invitations are emailed from.
-  { id: "email", label: "Email account" },
-  // Spec 0048 — the Belt, Reset the Belt, and the purge.
-  { id: "records", label: "Belt and records" },
-  { id: "server", label: "Server" },
+  { label: "Help", tabs: [{ id: "reports", label: "Reports" }] },
+  {
+    label: "Server",
+    tabs: [
+      { id: "server", label: "Server and checks" },
+      // Spec 0014 amendment 1 — the account invitations are emailed from.
+      { id: "email", label: "Email account" },
+    ],
+  },
 ] as const;
-type TabId = (typeof TABS)[number]["id"];
+type TabId = (typeof GROUPS)[number]["tabs"][number]["id"];
+const TABS: readonly { id: TabId; label: string }[] = GROUPS.flatMap(
+  (group): readonly { id: TabId; label: string }[] => group.tabs,
+);
 
 // P11-E7 — each list is kept for the tab (kept.ts) under its own key, read
-// when its tab is open, and drawn from what was kept until the read lands.
+// when its section is open, and drawn from what was kept until the read lands.
 const KEY: Record<AdminList | "overview", string> = {
   accounts: "admin/accounts",
   invites: "admin/invites",
@@ -107,6 +135,8 @@ const READ: Record<AdminList, () => Promise<unknown>> = {
   computers: () => fetchComputers(),
 };
 
+const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+
 export default function AdminPage() {
   const { state } = useAuth();
   const me = state.status === "authenticated" ? state.user : null;
@@ -114,13 +144,13 @@ export default function AdminPage() {
   const { lobby } = useLobbyConnection();
   const [message, setMessage] = useState<Message>(null);
   const [now, setNow] = useState(() => Date.now());
-  // The open tab lives in the address, so a reload or a link lands there.
+  // The open section lives in the address, so a reload or a link lands there.
   const [params, setParams] = useSearchParams();
   const asked = params.get("tab");
   const tab: TabId = TABS.some((t) => t.id === asked) ? (asked as TabId) : "accounts";
   const tabsId = useId();
 
-  // P11-E7 — the open tab's lists and the numbers; nothing else is read
+  // P11-E7 — the open section's lists and the numbers; nothing else is read
   // until they are in (`readAhead`, below).
   const needs = new Set<AdminList>(ADMIN_TAB_LISTS[tab]);
   const keyIf = (list: AdminList) => (needs.has(list) ? KEY[list] : null);
@@ -143,7 +173,7 @@ export default function AdminPage() {
   const lists = [accountsData, roomsData, matchesData, reportsData, signInsData, computersData];
   const latest = useRef({ lists, overviewData });
   latest.current = { lists, overviewData };
-  /** Read the open tab's lists and the numbers again; resolves when they are in. */
+  /** Read the open section's lists and the numbers again; resolves when they are in. */
   const refresh = useCallback(async () => {
     const { lists: open, overviewData: numbers } = latest.current;
     await Promise.all([...open.map((d) => d.refresh()), numbers.refresh()]);
@@ -171,8 +201,8 @@ export default function AdminPage() {
     };
   }, [refresh]);
 
-  // Once the open tab's lists and the numbers are in, the other tabs' lists
-  // are read ahead (those not kept), so a tab click shows its list at once.
+  // Once the open section's lists and the numbers are in, the other sections'
+  // lists are read ahead (those not kept), so a click shows its list at once.
   const opened = [...needs].every((list) => keptFor(user, KEY[list]) !== undefined) && !!counted;
   useEffect(() => {
     if (!user || !opened) return;
@@ -186,10 +216,11 @@ export default function AdminPage() {
   /**
    * Run one admin action, re-read, and say how it went. Reads already under
    * way are dropped (they may have started before the action); the open
-   * tab's list and the numbers are read again before the outcome is said,
-   * so the list never shows what was there before the action as if it were
-   * now. Every other tab's kept list is forgotten (an action can change any
-   * of them: closing a room ends its game) and is read afresh when opened.
+   * section's list and the numbers are read again before the outcome is
+   * said, so the list never shows what was there before the action as if it
+   * were now. Every other section's kept list is forgotten (an action can
+   * change any of them: closing a room ends its game) and is read afresh
+   * when opened.
    */
   const run = useCallback(
     async (what: () => Promise<AdminOutcome>, done: (detail: string) => string) => {
@@ -225,43 +256,54 @@ export default function AdminPage() {
     lobby.presence.length,
     lobby.presence.filter((p) => p.awaySince).length,
   );
+  const started = Math.max(0, numbers.gamesToday - numbers.didNotStart);
+  // Spec 0139: plainer words ("4 games, and 15 that never started").
   const tiles = [
     {
       key: "Online now",
       value: numbers.online,
       sub: numbers.away ? `${numbers.away} away` : "nobody away",
-      tone: "ok",
     },
-    { key: "Accounts", value: numbers.active, sub: `${numbers.disabled} disabled`, tone: "plain" },
+    {
+      key: "Accounts",
+      value: numbers.active,
+      sub: numbers.disabled ? `${numbers.disabled} disabled` : "none disabled",
+    },
     {
       key: "Rooms in use",
       value: numbers.rooms,
-      sub: numbers.playing === 1 ? "1 game running" : `${numbers.playing} games running`,
-      tone: "brass",
+      sub: numbers.playing ? `${plural(numbers.playing, "game")} running` : "no games running",
     },
     {
       key: "Games today",
-      value: numbers.gamesToday,
-      sub: numbers.didNotStart ? `${numbers.didNotStart} didn't start` : "all started",
-      tone: numbers.didNotStart ? "warn" : "plain",
+      value: started,
+      sub: numbers.didNotStart
+        ? `and ${numbers.didNotStart} that never started`
+        : started
+          ? "every one started"
+          : "none yet",
     },
     {
       key: "Sign-ins today",
       value: numbers.signedIn,
       sub: numbers.failed ? `${numbers.failed} failed` : "none failed",
-      tone: numbers.failed ? "bad" : "plain",
     },
   ];
-  const counts: Record<TabId, string> = {
-    accounts: String(numbers.active),
-    rooms: String(numbers.rooms),
-    games: String(counted?.games ?? 0),
-    reports: String(counted?.reports ?? 0),
-    "sign-ins": String(counted?.signInNames ?? 0),
-    computers: String(counted?.computers ?? 0),
-    email: "",
-    records: "",
-    server: "",
+  const invitesWaiting = counted?.invitesWaiting ?? 0;
+  // Spec 0139: the counts beside each section; anything waiting for you in gold.
+  const counts: Record<TabId, { text: string; gold?: boolean }> = {
+    accounts:
+      invitesWaiting > 0
+        ? { text: `${plural(invitesWaiting, "invite")} waiting`, gold: true }
+        : { text: String(numbers.active) },
+    "sign-ins": { text: plural(counted?.signInNames ?? 0, "name") },
+    computers: { text: String(counted?.computers ?? 0) },
+    rooms: { text: String(numbers.rooms) },
+    games: { text: String(counted?.gamesStarted ?? counted?.games ?? 0) },
+    records: { text: "" },
+    reports: { text: String(counted?.reports ?? 0) },
+    server: { text: "" },
+    email: { text: "" },
   };
   const choose = (next: TabId) =>
     setParams(next === "accounts" ? {} : { tab: next }, { replace: true });
@@ -269,9 +311,16 @@ export default function AdminPage() {
   return (
     <main className="pa-main pa-admin">
       <div className="pa-admin-wrap">
-        {/* No title on screen (owner 2026-10-25): the menu already says
-            Admin. The health pill is on the Server tab (spec 0020). */}
-        <h1 className="pa-visually-hidden">Admin</h1>
+        <header className="pa-page-head">
+          <div>
+            <h1 className="pa-page-title">Admin</h1>
+            <div className="pa-page-sub">Running the Arena</div>
+          </div>
+          {/* Spec 0139: the server's health, seen from every section. */}
+          <div className="pa-page-actions">
+            <HealthWord server={server} />
+          </div>
+        </header>
 
         {message && (
           <div
@@ -288,7 +337,7 @@ export default function AdminPage() {
 
         <dl className="pa-admin-tiles">
           {tiles.map((tile) => (
-            <div key={tile.key} className={`pa-admin-tile pa-admin-tile-${tile.tone}`}>
+            <div key={tile.key} className="pa-admin-tile">
               <dt>{tile.key}</dt>
               <dd>
                 <span className="pa-admin-tile-value">{tile.value}</span>
@@ -298,78 +347,112 @@ export default function AdminPage() {
           ))}
         </dl>
 
-        <div className="pa-admin-tabs" role="tablist" aria-label="Admin">
-          {TABS.map((t) => (
-            <button
-              key={t.id}
-              type="button"
-              role="tab"
-              id={`${tabsId}-${t.id}`}
-              aria-selected={tab === t.id}
-              aria-controls={`${tabsId}-panel`}
-              className="pa-admin-tab"
-              onClick={() => choose(t.id)}
-            >
-              {t.label}
-              {counts[t.id] && <span className="pa-admin-tab-count">{counts[t.id]}</span>}
-              {/* Spec 0039 — new reports, in red, from every tab. */}
-              {t.id === "reports" && (counted?.newReports ?? 0) > 0 && (
-                <span className="pa-admin-tab-new">{counted!.newReports} new</span>
-              )}
-              {/* A problem shows from every tab (spec 0020). */}
-              {t.id === "server" && server && !serverHealthy(server) && (
-                <span className="pa-admin-tab-alert" role="img" aria-label="Server problem" />
-              )}
-            </button>
-          ))}
-        </div>
+        <div className="pa-admin-layout">
+          <nav className="pa-admin-side" aria-label="Admin sections">
+            {GROUPS.map((group) => (
+              <div key={group.label} className="pa-admin-side-group">
+                <div className="pa-group pa-admin-side-label" id={`${tabsId}-${group.label}`}>
+                  {group.label}
+                </div>
+                <div
+                  role="tablist"
+                  aria-orientation="vertical"
+                  aria-labelledby={`${tabsId}-${group.label}`}
+                >
+                  {group.tabs.map((t) => (
+                    <button
+                      key={t.id}
+                      type="button"
+                      role="tab"
+                      id={`${tabsId}-${t.id}`}
+                      aria-selected={tab === t.id}
+                      aria-controls={`${tabsId}-panel`}
+                      className="pa-admin-tab"
+                      onClick={() => choose(t.id)}
+                    >
+                      <span className="pa-admin-tab-name">{t.label}</span>
+                      {/* Spec 0039 — new reports, in red, from every section. */}
+                      {t.id === "reports" && (counted?.newReports ?? 0) > 0 ? (
+                        <span className="pa-admin-tab-new">{counted!.newReports} new</span>
+                      ) : (
+                        counts[t.id].text && (
+                          <span
+                            className={`pa-admin-tab-count${counts[t.id].gold ? " pa-admin-tab-gold" : ""}`}
+                          >
+                            {counts[t.id].text}
+                          </span>
+                        )
+                      )}
+                      {/* A problem shows from every section (spec 0020). */}
+                      {t.id === "server" && server && !serverHealthy(server) && (
+                        <span
+                          className="pa-admin-tab-alert"
+                          role="img"
+                          aria-label="Server problem"
+                        />
+                      )}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </nav>
 
-        {/* P11-E7: busy while the open tab's own list is first being read
-            (nothing kept yet); a kept list is shown, not busy. */}
-        <div
-          role="tabpanel"
-          id={`${tabsId}-panel`}
-          aria-labelledby={`${tabsId}-${tab}`}
-          aria-busy={busy}
-        >
-          {tab === "accounts" && (
-            <AccountsPanel accounts={accounts} me={me.userId} now={now} run={run} />
-          )}
-          {tab === "rooms" && <RoomsPanel rooms={rooms} now={now} run={run} />}
-          {tab === "games" && <RecordsPanel matches={matches} />}
-          {tab === "reports" && (
-            <ReportsPanel
-              list={reports}
-              open={params.get("report") ? Number(params.get("report")) : null}
-              onOpen={(n) =>
-                setParams(n === null ? { tab: "reports" } : { tab: "reports", report: String(n) }, {
-                  replace: false,
-                })
-              }
-              refresh={refresh}
-            />
-          )}
-          {tab === "sign-ins" && <SignInsPanel events={signIns} />}
-          {tab === "computers" && (
-            <ComputersPanel
-              computers={computers}
-              only={params.get("player")}
-              showAll={() => choose("computers")}
-              now={now}
-              run={run}
-            />
-          )}
-          {tab === "email" && <EmailPanel />}
-          {tab === "records" && (
-            <BeltRecordsPanel accounts={accounts ?? []} onChanged={() => void refresh()} />
-          )}
-          {tab === "server" && (
-            <>
-              <ServerPanel server={server} keepDays={counted?.keepDays ?? null} />
-              {/* Spec 0056 — an update waits for games to finish. */}
-              <UpdateWaitingPanel />
-            </>
-          )}
+          {/* P11-E7: busy while the open section's own list is first being read
+              (nothing kept yet); a kept list is shown, not busy. */}
+          <div
+            role="tabpanel"
+            id={`${tabsId}-panel`}
+            className="pa-admin-content"
+            aria-labelledby={`${tabsId}-${tab}`}
+            aria-busy={busy}
+          >
+            {tab === "accounts" && (
+              <AccountsPanel accounts={accounts} me={me.userId} now={now} run={run} />
+            )}
+            {tab === "rooms" && <RoomsPanel rooms={rooms} now={now} run={run} />}
+            {tab === "games" && <GamesPanel matches={matches} />}
+            {tab === "reports" && (
+              <ReportsPanel
+                list={reports}
+                open={params.get("report") ? Number(params.get("report")) : null}
+                onOpen={(n) =>
+                  setParams(
+                    n === null ? { tab: "reports" } : { tab: "reports", report: String(n) },
+                    {
+                      replace: false,
+                    },
+                  )
+                }
+                refresh={refresh}
+              />
+            )}
+            {tab === "sign-ins" && <SignInsPanel events={signIns} />}
+            {tab === "computers" && (
+              <ComputersPanel
+                computers={computers}
+                only={params.get("player")}
+                showAll={() => choose("computers")}
+                now={now}
+                run={run}
+              />
+            )}
+            {tab === "email" && <EmailPanel />}
+            {tab === "records" && (
+              <BeltRecordsPanel accounts={accounts ?? []} onChanged={() => void refresh()} />
+            )}
+            {tab === "server" && (
+              <div className="pa-admin-server-grid">
+                <ServerPanel
+                  server={server}
+                  keepDays={counted?.keepDays ?? null}
+                  live={lobby.connection}
+                />
+                {/* Spec 0056, 0139 (review #13) — hold new games before an update. */}
+                <UpdateWaitingPanel />
+              </div>
+            )}
+          </div>
         </div>
       </div>
     </main>
@@ -385,9 +468,12 @@ function serverHealthy(server: ServerState): boolean {
   return server.database.startsWith("PostgreSQL") && server.forgeWorker === "ok";
 }
 
-/** ● Healthy · v1.2.0 · 512116e — the long build id only in the tooltip. */
-function HealthPill({ server }: { server: ServerState | null }) {
-  if (!server) return <span className="pa-admin-health">Reading the server…</span>;
+/**
+ * Spec 0139 — "Healthy · version 1.80.0 · up 3 days", a dot and words on the
+ * title row; the long build id only in the tooltip.
+ */
+function HealthWord({ server }: { server: ServerState | null }) {
+  if (!server) return <span className="pa-status-word pa-admin-health">Reading the server…</span>;
   const version = versionParts(server.version);
   const healthy = serverHealthy(server);
   const words = healthy
@@ -397,20 +483,23 @@ function HealthPill({ server }: { server: ServerState | null }) {
       : `Rules engine: ${workerText(server)}`;
   return (
     <span
-      className={`pa-admin-health ${healthy ? "pa-admin-health-ok" : "pa-admin-health-bad"}`}
+      className={`pa-status-word pa-admin-health ${healthy ? "pa-status-word-ok" : "pa-status-word-bad"}`}
       title={`Version ${version.full}`}
     >
-      <span aria-hidden="true" className="pa-admin-health-dot" />
-      {words} · v{version.number}
-      {version.build && <span className="pa-admin-health-build"> · {version.build}</span>}
+      {words} · version {version.number} · {upText(server.uptimeSeconds)}
     </span>
   );
 }
 
 // --- accounts ---------------------------------------------------------------------
 
-function sessionsText(count: number): string {
-  return count === 1 ? "1 session" : `${count} sessions`;
+/** Spec 0139 — "Find a player": by display name, username or email address. */
+function matchesFind(account: AdminAccount, find: string): boolean {
+  const q = find.trim().toLowerCase();
+  if (!q) return true;
+  return [account.displayName, account.username, account.email ?? ""].some((s) =>
+    s.toLowerCase().includes(q),
+  );
 }
 
 function AccountsPanel({
@@ -425,23 +514,46 @@ function AccountsPanel({
   run: Run;
 }) {
   const [creating, setCreating] = useState(false);
-  const [disabledOpen, setDisabledOpen] = useState(false);
-  const active = (accounts ?? []).filter((a) => a.status === "ACTIVE");
-  const disabled = (accounts ?? []).filter((a) => a.status !== "ACTIVE");
+  const [find, setFind] = useState("");
+  const findId = useId();
+  const all = accounts ?? [];
+  const active = all.filter((a) => a.status === "ACTIVE");
+  const disabled = all.filter((a) => a.status !== "ACTIVE");
+  const activeShown = active.filter((a) => matchesFind(a, find));
+  const disabledShown = disabled.filter((a) => matchesFind(a, find));
   return (
-    <>
+    <div className="pa-admin-stack">
       <section className="pa-admin-panel" aria-labelledby="accounts-heading">
-        <div className="pa-admin-panel-head">
-          <h2 id="accounts-heading">Accounts</h2>
-          <span className="pa-admin-panel-note">
+        <div className="pa-panel-head">
+          <h2 id="accounts-heading" className="pa-panel-title">
+            Accounts
+          </h2>
+          <span className="pa-panel-note">
             {active.length} active · {disabled.length} disabled
           </span>
-          <span className="pa-spacer" />
-          {/* Spec 0014 — accounts by invitation: the person chooses their own
-            username and password. */}
-          <button type="button" className="pa-btn pa-btn-main" onClick={() => setCreating(true)}>
-            + Invite
-          </button>
+          <div className="pa-panel-actions">
+            <label className="pa-visually-hidden" htmlFor={findId}>
+              Find a player
+            </label>
+            <input
+              id={findId}
+              className="pa-input pa-admin-find"
+              type="search"
+              autoComplete="off"
+              placeholder="Find a player…"
+              value={find}
+              onChange={(event) => setFind(event.target.value)}
+            />
+            {/* Spec 0014 — accounts by invitation: the person chooses their own
+              username and password. */}
+            <button
+              type="button"
+              className="pa-btn pa-btn-sm pa-btn-main"
+              onClick={() => setCreating(true)}
+            >
+              + Invite
+            </button>
+          </div>
         </div>
         <div className="pa-admin-table-head" aria-hidden="true">
           <span>Player</span>
@@ -453,28 +565,22 @@ function AccountsPanel({
         </div>
         <ul className="pa-admin-account-list">
           {accounts === null && <li className="pa-group-empty">Loading accounts…</li>}
-          {active.map((account) => (
+          {activeShown.map((account) => (
             <AccountRow key={account.userId} account={account} me={me} now={now} run={run} />
           ))}
         </ul>
-        {disabled.length > 0 && (
+        {accounts !== null && find.trim() && activeShown.length + disabledShown.length === 0 && (
+          <p className="pa-group-empty">Nobody here is called that.</p>
+        )}
+        {/* Spec 0139: disabled accounts are always listed, greyed, under their own label. */}
+        {disabledShown.length > 0 && (
           <>
-            <button
-              type="button"
-              className="pa-offline-toggle pa-admin-fold"
-              aria-expanded={disabledOpen}
-              onClick={() => setDisabledOpen((open) => !open)}
-            >
-              <span>Disabled · {disabled.length}</span>
-              <span aria-hidden="true">{disabledOpen ? "▾" : "▸"}</span>
-            </button>
-            {disabledOpen && (
-              <ul className="pa-admin-account-list">
-                {disabled.map((account) => (
-                  <AccountRow key={account.userId} account={account} me={me} now={now} run={run} />
-                ))}
-              </ul>
-            )}
+            <div className="pa-group pa-admin-disabled-label">{`Disabled · ${disabled.length}`}</div>
+            <ul className="pa-admin-account-list pa-admin-account-list-off">
+              {disabledShown.map((account) => (
+                <AccountRow key={account.userId} account={account} me={me} now={now} run={run} />
+              ))}
+            </ul>
           </>
         )}
       </section>
@@ -482,8 +588,12 @@ function AccountsPanel({
       <section className="pa-admin-panel">
         <Invitations now={now} open={creating} onClosed={() => setCreating(false)} />
       </section>
-    </>
+    </div>
   );
+}
+
+function sessionsText(count: number): string {
+  return count === 1 ? "1 session" : `${count} sessions`;
 }
 
 function AccountRow({
@@ -548,7 +658,7 @@ function AccountRow({
   };
 
   return (
-    <li className="pa-admin-account">
+    <li className={`pa-admin-account${on ? "" : " pa-admin-account-off"}`}>
       <div className="pa-admin-account-line">
         <span className="pa-admin-account-who">
           <Avatar avatar={avatar} size={ICON} {...presenceOf(lobby, account.userId, name, now)} />
@@ -570,17 +680,22 @@ function AccountRow({
         </span>
         {/* A table cell each on a wide screen; one wrapped line on a phone. */}
         <span className="pa-admin-account-facts">
+          {/* Spec 0139 (review #12): the role a flat tag, the state a dot and a word. */}
           <span>
-            <span className={`pa-chip-tag ${admin ? "pa-chip-admin" : "pa-chip-player"}`}>
+            <span className={`pa-tag${admin ? " pa-tag-gold" : ""}`}>
               {admin ? "Admin" : "Player"}
             </span>
           </span>
-          <span className={on ? "pa-admin-status-on" : "pa-admin-status-off"}>
-            {on ? "Active" : "Disabled"}
+          <span>
+            <span className={`pa-status-word ${on ? "pa-status-word-ok" : ""}`}>
+              {on ? "Active" : "Disabled"}
+            </span>
           </span>
           <span className="pa-admin-account-meta">{lastSeen}</span>
           <span className="pa-admin-account-meta">
-            {sessionsText(account.sessions)}
+            <span className="pa-number" aria-label={sessionsText(account.sessions)}>
+              {account.sessions}
+            </span>
             {/* Spec 0027 — computers linked to the Deck Builder. */}
             {computers > 0 && (
               <span className="pa-admin-account-computers">
@@ -831,52 +946,145 @@ function RenameForm({
   );
 }
 
-// --- server -----------------------------------------------------------------------
+// --- server and checks (spec 0139, review #7) ---------------------------------------
 
+type Tone = "ok" | "warn" | "bad" | "plain";
+
+const toneClass = (tone: Tone) =>
+  tone === "plain" ? "pa-status-word" : `pa-status-word pa-status-word-${tone}`;
+
+/** A check's state as /status says it (App.tsx), and its tone. */
+const CHECK_WORDS: Record<ServiceState, [string, Tone]> = {
+  loading: ["Checking…", "plain"],
+  ready: ["Ready", "ok"],
+  degraded: ["Not configured", "warn"],
+  unavailable: ["Unavailable", "bad"],
+  disconnected: ["Disconnected", "bad"],
+  "version-mismatch": ["Version mismatch", "bad"],
+};
+
+const LIVE_WORDS: Record<string, [string, Tone]> = {
+  open: ["Ready", "ok"],
+  connecting: ["Connecting…", "plain"],
+  reconnecting: ["Reconnecting…", "warn"],
+  ended: ["Disconnected", "bad"],
+};
+
+/**
+ * The Status page's rows, in the Server section: what /status reads
+ * (`fetchStatus`: the version and the server's checks), read once when the
+ * section opens, never on a timer; the live connection is the page's own
+ * (the lobby's), and the server's state and uptime come with the overview.
+ * The board-drawing check loads only on "Run check" (a dynamic import), so
+ * PixiJS never loads into Admin before then (P11-E7).
+ */
 function ServerPanel({
   server,
   keepDays,
+  live,
 }: {
   server: ServerState | null;
   keepDays: number | null;
+  live: string;
 }) {
-  const version = server ? versionParts(server.version) : null;
-  const rows: { key: string; value: string; good: boolean }[] =
-    server && version
-      ? [
-          { key: "Version", value: version.full, good: true },
-          {
-            key: "Database",
-            value: server.database,
-            good: server.database.startsWith("PostgreSQL"),
-          },
-          { key: "Rules engine", value: workerText(server), good: server.forgeWorker === "ok" },
-          { key: "Uptime", value: uptimeText(server.uptimeSeconds), good: true },
-          ...(keepDays !== null
-            ? [{ key: "Game records kept", value: `${keepDays} days`, good: true }]
-            : []),
-        ]
-      : [];
+  const [snap, setSnap] = useState<Omit<Snapshot, "websocket">>(INITIAL_SNAPSHOT);
+  const [board, setBoard] = useState<BoardCheck | "running" | null>(null);
+  const host = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    let gone = false;
+    void fetchStatus().then((s) => {
+      if (!gone) setSnap(s);
+    });
+    return () => {
+      gone = true;
+    };
+  }, []);
+
+  const runCheck = async () => {
+    setBoard("running");
+    const { runBoardCheck } = await import("./boardCheck");
+    const at = host.current;
+    setBoard(at ? await runBoardCheck(at) : "unavailable");
+  };
+
+  const version = snap.version;
+  const build = version?.buildId ? ` · build ${version.buildId.slice(0, 7)}` : "";
+  const parts = server ? versionParts(server.version) : null;
+  const [serverWord, serverTone] = CHECK_WORDS[snap.server];
+  const [dbWord, dbTone] = CHECK_WORDS[snap.database];
+  const [liveWord, liveTone] = LIVE_WORDS[live] ?? ["Unknown", "plain"];
+  const engineTone: Tone = server
+    ? server.forgeWorker === "ok"
+      ? "ok"
+      : "bad"
+    : CHECK_WORDS[snap.forgeRuntime][1];
+  const engineWord = server ? workerText(server) : CHECK_WORDS[snap.forgeRuntime][0];
+
+  const rows: { key: string; value: string; state?: [string, Tone] }[] = [
+    {
+      key: "Version",
+      value: version ? `${version.proxicVersion}${build}` : (parts?.full ?? "Reading…"),
+    },
+    {
+      key: "Server",
+      value: server ? `Up ${upText(server.uptimeSeconds).slice(3)}` : "Reading…",
+      state: [serverWord, serverTone],
+    },
+    {
+      key: "Database",
+      value: server?.database ?? "Reading…",
+      state: [dbWord, dbTone],
+    },
+    { key: "Live connection", value: "Lobby and games", state: [liveWord, liveTone] },
+    {
+      key: "Rules engine",
+      value: version?.javaVersion ? `Java ${version.javaVersion}` : "Reading…",
+      state: [engineWord, engineTone],
+    },
+  ];
+
   return (
     <section className="pa-admin-panel" aria-labelledby="server-heading">
-      <div className="pa-admin-panel-head">
-        <h2 id="server-heading">Server</h2>
-        <HealthPill server={server} />
+      <div className="pa-panel-head">
+        <h2 id="server-heading" className="pa-panel-title">
+          Server and checks
+        </h2>
       </div>
-      {!server && <p className="pa-group-empty">Reading the server's state…</p>}
-      <dl className="pa-admin-server">
+      <dl className="pa-admin-checks">
         {rows.map((row) => (
-          <div key={row.key} className="pa-admin-server-row">
-            {/* Not colour alone: the value says it in words. */}
-            <span
-              aria-hidden="true"
-              className={`pa-dot ${row.good ? "pa-dot-ready" : "pa-dot-open"}`}
-            />
+          <div key={row.key} className="pa-admin-check">
             <dt>{row.key}</dt>
             <dd>{row.value}</dd>
+            <dd className="pa-admin-check-state">
+              {row.state && <span className={toneClass(row.state[1])}>{row.state[0]}</span>}
+            </dd>
           </div>
         ))}
+        <div className="pa-admin-check">
+          <dt>Board drawing</dt>
+          <dd className="pa-admin-check-note">Checks this browser can draw the game board</dd>
+          <dd className="pa-admin-check-state">
+            {board === null && (
+              <button type="button" className="pa-btn pa-btn-sm" onClick={() => void runCheck()}>
+                Run check
+              </button>
+            )}
+            {board === "running" && <span className="pa-status-word">Checking…</span>}
+            {board === "ready" && <span className={toneClass("ok")}>Ready</span>}
+            {board === "unavailable" && <span className={toneClass("bad")}>Unavailable</span>}
+          </dd>
+        </div>
+        {keepDays !== null && (
+          <div className="pa-admin-check">
+            <dt>Game records kept</dt>
+            <dd>{plural(keepDays, "day")}</dd>
+            <dd className="pa-admin-check-state" />
+          </div>
+        )}
       </dl>
+      {/* Where the check draws its one frame; taken down at once. */}
+      <div ref={host} className="pa-admin-board-host" aria-hidden="true" />
     </section>
   );
 }
@@ -887,9 +1095,11 @@ function RoomsPanel({ rooms, now, run }: { rooms: AdminRoom[]; now: number; run:
   const [confirming, setConfirming] = useState<string | null>(null);
   return (
     <section className="pa-admin-panel" aria-labelledby="admin-rooms-heading">
-      <div className="pa-admin-panel-head">
-        <h2 id="admin-rooms-heading">Rooms</h2>
-        <span className="pa-admin-panel-note">{rooms.length} in use</span>
+      <div className="pa-panel-head">
+        <h2 id="admin-rooms-heading" className="pa-panel-title">
+          Rooms
+        </h2>
+        <span className="pa-panel-note">{rooms.length} in use</span>
       </div>
       {rooms.length === 0 && <p className="pa-group-empty">No rooms are open.</p>}
       <ul className="pa-admin-rooms">
@@ -905,13 +1115,21 @@ function RoomsPanel({ rooms, now, run }: { rooms: AdminRoom[]; now: number; run:
         )}
         {rooms.map(({ room, lastActivityAt }) => {
           const playing = room.status === "IN_MATCH";
+          const words = roomStatus(room);
           return (
             <li key={room.roomId} className="pa-admin-room">
               <span className="pa-admin-room-name">{room.name}</span>
               <span className="pa-admin-room-who">
                 {room.seats.map((seat) => seat.displayName).join(" vs ") || "Nobody seated"}
               </span>
-              <span className="pa-room-state">{roomStatus(room)}</span>
+              {/* Spec 0139 (review #12): a dot and a word, never boxed like a button. */}
+              <span
+                className={`pa-admin-room-state ${toneClass(
+                  playing ? "ok" : words === "Waiting for a player" ? "plain" : "warn",
+                )}`}
+              >
+                {words}
+              </span>
               <span className="pa-admin-account-meta">
                 {idleText(lastActivityAt, now)}
                 {/* Spec 0054 — when an idle room closes on its own. */}
@@ -966,50 +1184,89 @@ function RoomsPanel({ rooms, now, run }: { rooms: AdminRoom[]; now: number; run:
 /** The newest matches shown before "Show all". */
 const RECORD_LINES = 10;
 
+const when = (at: string) =>
+  new Date(at).toLocaleString([], {
+    month: "short",
+    day: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+  });
+
 /**
  * PHASE_07 §7.56 — each recent match's game record, to download. It holds
  * both players' hidden cards, which is why only this page offers it.
+ * Spec 0139 (review #14): games that never started are hidden by default (the
+ * list already read is filtered; nothing is read again), a Lasted column, and
+ * a concession in the result.
  */
-function RecordsPanel({ matches }: { matches: AdminMatches | null }) {
+function GamesPanel({ matches }: { matches: AdminMatches | null }) {
   const [all, setAll] = useState(false);
+  const [hideUnstarted, setHideUnstarted] = useState(true);
+  const switchId = useId();
   const every = matches?.matches ?? [];
-  const list = all ? every : every.slice(0, RECORD_LINES);
+  const neverStarted = every.filter((m) => m.status === "FAILED_STARTUP").length;
+  const kept = hideUnstarted ? every.filter((m) => m.status !== "FAILED_STARTUP") : every;
+  const list = all ? kept : kept.slice(0, RECORD_LINES);
   return (
     <section className="pa-admin-panel" aria-labelledby="records-heading">
-      <div className="pa-admin-panel-head">
-        <h2 id="records-heading">Game records</h2>
-        {matches && <span className="pa-admin-panel-note">Kept {matches.keepDays} days</span>}
+      <div className="pa-panel-head">
+        <h2 id="records-heading" className="pa-panel-title">
+          Games
+        </h2>
+        {matches && (
+          <span className="pa-panel-note">
+            {plural(kept.length, "game")}
+            {hideUnstarted && neverStarted > 0
+              ? ` · ${neverStarted} that never started hidden`
+              : ""}
+            {` · records kept ${plural(matches.keepDays, "day")}`}
+          </span>
+        )}
+        <div className="pa-panel-actions">
+          <label className="pa-sound-switch pa-admin-switch" htmlFor={switchId}>
+            <span className="pa-admin-switch-words">Hide games that never started</span>
+            <input
+              id={switchId}
+              type="checkbox"
+              role="switch"
+              checked={hideUnstarted}
+              onChange={(event) => setHideUnstarted(event.target.checked)}
+            />
+          </label>
+        </div>
       </div>
-      {list.length === 0 && <p className="pa-group-empty">No matches yet.</p>}
+      {list.length === 0 && (
+        <p className="pa-group-empty">
+          {every.length === 0 ? "No matches yet." : "No game here started."}
+        </p>
+      )}
       <ul className="pa-admin-records">
         {list.length > 0 && (
           // Spec 0019 (12) — named columns, as Accounts has.
           <li className="pa-admin-list-head pa-admin-record" aria-hidden="true">
-            <span>Started</span>
             <span>Players</span>
             <span>Result</span>
+            <span>Lasted</span>
+            <span>Ended</span>
             <span>Record</span>
           </li>
         )}
         {list.map((m) => {
-          const outcome = outcomeText(m);
+          const outcome = gameResult(m);
+          const lasted = lastedText(m);
           return (
             <li key={m.matchId} className="pa-admin-record">
-              <span className="pa-admin-account-meta">
-                {new Date(m.createdAt).toLocaleString([], {
-                  month: "short",
-                  day: "numeric",
-                  hour: "2-digit",
-                  minute: "2-digit",
-                  hour12: false,
-                })}
-              </span>
               <span className="pa-admin-record-who">{m.players || "Nobody"}</span>
               <span
-                className={`pa-admin-outcome pa-admin-outcome-${outcome.tone}`}
+                className={`pa-admin-outcome ${toneClass(outcome.tone)}`}
                 title={outcome.code ?? undefined}
               >
                 {outcome.text}
+              </span>
+              <span className="pa-admin-account-meta">{lasted || "—"}</span>
+              <span className="pa-admin-account-meta">
+                {m.endedAt ? when(m.endedAt) : `started ${when(m.createdAt)}`}
               </span>
               {m.recordBytes !== null ? (
                 <a className="pa-btn pa-btn-sm" href={recordUrl(m.matchId)} download>
@@ -1022,10 +1279,10 @@ function RecordsPanel({ matches }: { matches: AdminMatches | null }) {
           );
         })}
       </ul>
-      {!all && every.length > RECORD_LINES && (
+      {!all && kept.length > RECORD_LINES && (
         <p className="pa-admin-more">
           <button type="button" className="pa-btn pa-btn-sm" onClick={() => setAll(true)}>
-            Show all {every.length}
+            Show all {kept.length}
           </button>
         </p>
       )}
@@ -1044,23 +1301,29 @@ const KIND_WORDS: Record<SignInEvent["kind"], string> = {
 const clock = (at: string) =>
   new Date(at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", hour12: false });
 
-/** Grouped by the name tried (spec 0010); a click shows that name's attempts. */
+/**
+ * Grouped by the name tried (spec 0010); a click shows that name's attempts.
+ * Spec 0139 (review #19): the account's own name; what was typed, in grey,
+ * only when no account matches.
+ */
 function SignInsPanel({ events }: { events: SignInEvent[] }) {
   const [open, setOpen] = useState<string | null>(null);
   const people = signInsByPerson(events);
   return (
     <section className="pa-admin-panel" aria-labelledby="signins-heading">
-      <div className="pa-admin-panel-head">
-        <h2 id="signins-heading">Sign-in activity</h2>
-        <span className="pa-admin-panel-note">Last 24 hours</span>
+      <div className="pa-panel-head">
+        <h2 id="signins-heading" className="pa-panel-title">
+          Sign-ins
+        </h2>
+        <span className="pa-panel-note">{plural(people.length, "name")} · last 24 hours</span>
       </div>
       {people.length === 0 && <p className="pa-group-empty">Nobody has tried to sign in today.</p>}
       <ul className="pa-admin-signins">
         {people.length > 0 && (
           // Spec 0019 (12) — named columns, as Accounts has.
           <li className="pa-admin-list-head pa-admin-signin-line" aria-hidden="true">
+            <span>Name</span>
             <span>Result</span>
-            <span>Player</span>
             <span>Details</span>
             <span>Last attempt</span>
             <span>Address</span>
@@ -1068,19 +1331,21 @@ function SignInsPanel({ events }: { events: SignInEvent[] }) {
         )}
         {people.map((person) => {
           // Red only for a name that never got in; a typo now and then on a
-          // real account is said in the line, in red, not as its label.
+          // real account is said in the line, in red, not as its result.
           const trouble = person.signedIn === 0;
           const parts = [
             person.signedIn
               ? `${person.signedIn} sign-in${person.signedIn === 1 ? "" : "s"}`
               : null,
-            !person.known ? "No such account" : null,
           ].filter(Boolean);
           const bad = [
             person.failed ? `${person.failed} failed` : null,
             person.throttled ? `${person.throttled} made to wait (too many tries)` : null,
           ].filter(Boolean);
           const expanded = open === person.username;
+          const result = trouble
+            ? KIND_WORDS[person.failed ? "FAILED" : "THROTTLED"]
+            : KIND_WORDS.SIGNED_IN;
           return (
             <li
               key={person.username}
@@ -1092,12 +1357,20 @@ function SignInsPanel({ events }: { events: SignInEvent[] }) {
                 aria-expanded={expanded}
                 onClick={() => setOpen(expanded ? null : person.username)}
               >
-                <span className={`pa-chip-tag ${trouble ? "pa-kind-failed" : "pa-kind-signed_in"}`}>
-                  {trouble
-                    ? KIND_WORDS[person.failed ? "FAILED" : "THROTTLED"]
-                    : KIND_WORDS.SIGNED_IN}
+                <span className="pa-admin-signin-who">
+                  {person.known && person.displayName ? (
+                    person.displayName
+                  ) : person.known ? (
+                    person.username
+                  ) : (
+                    <span className="pa-admin-signin-typed">
+                      typed “{person.username}” · no such account
+                    </span>
+                  )}
                 </span>
-                <span className="pa-admin-signin-who">{person.username}</span>
+                <span>
+                  <span className={toneClass(trouble ? "bad" : "ok")}>{result}</span>
+                </span>
                 <span className="pa-admin-signin-detail">
                   {parts.join(" · ")}
                   {parts.length > 0 && bad.length > 0 && " · "}

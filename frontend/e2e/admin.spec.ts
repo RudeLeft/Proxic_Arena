@@ -41,7 +41,7 @@ const accountRow = (page: Page, name: string) =>
 const manage = (row: ReturnType<typeof accountRow>) =>
   row.getByRole("button", { name: /^Manage/ }).click();
 
-/** Spec 0010: one list at a time, in tabs. */
+/** Spec 0010: one list at a time; spec 0139: the sections down the left (still tabs). */
 const openTab = (page: Page, name: string) =>
   page.getByRole("tab", { name: new RegExp(`^${name}`) }).click();
 
@@ -122,6 +122,11 @@ test("an administrator invites someone, who makes their own account; then sends 
 
     await admin.reload();
     await expect(accountRow(admin, username)).toContainText("Active");
+    // Spec 0139 (F-0139-A, owner 2026-12-03): the accepted invitation has left
+    // the list -- the person is in Accounts now; waiting and expired ones stay.
+    await expect(
+      admin.getByRole("region", { name: "Invitations" }).getByText(`${username}@example.com`),
+    ).toHaveCount(0);
 
     // Spec 0026: the invitation's address is the account's, and nobody
     // here can set a password -- Arena emails the player a link instead.
@@ -169,11 +174,11 @@ test("an administrator invites someone, who makes their own account; then sends 
       playerPage.getByRole("heading", { name: "This reset link no longer works" }),
     ).toBeVisible();
 
-    // Disable: refused at sign-in from then on. A disabled account
-    // folds under "Disabled · N" (spec 0010).
+    // Disable: refused at sign-in from then on. A disabled account is
+    // always listed, greyed, under its own "Disabled · N" label (spec 0139).
     await manage(row);
     await row.getByRole("menuitem", { name: /^Disable/ }).click();
-    await admin.getByRole("button", { name: /^Disabled · / }).click();
+    await expect(admin.getByText(/^Disabled · \d+$/)).toBeVisible();
     await expect(row).toContainText("Disabled");
     expect((await playerPage.request.get("/api/rooms/current")).status()).toBe(401);
   } finally {
@@ -268,18 +273,75 @@ test("the last administrator is not offered Disable or Make player", async ({ br
   }
 });
 
-test("the server's health is a pill beside the Server tab's title", async ({ browser }) => {
-  // Spec 0020 F-0020-C: not above every tab any more; a problem would put a
-  // red dot on the Server tab instead.
+test("the server's health is on the title row, seen from every section", async ({ browser }) => {
+  // Spec 0139: "Healthy · version … · up …" on the right of the title row (it
+  // was a pill on the Server tab, spec 0020); a problem would also put a red
+  // dot on Server and checks.
   const admin = await asAdmin(browser);
   try {
-    await expect(admin.getByText(/^Healthy ·/)).toHaveCount(0);
+    const head = admin.locator(".pa-page-head");
+    await expect(head.getByText(/^Healthy · version \S+ · up /)).toBeVisible();
     await expect(admin.getByRole("img", { name: "Server problem" })).toHaveCount(0);
-    await openTab(admin, "Server");
-    const head = admin.getByRole("region", { name: "Server" }).locator(".pa-admin-panel-head");
-    await expect(head.getByText(/^Healthy · v/)).toBeVisible();
+    await openTab(admin, "Rooms");
+    await expect(head.getByText(/^Healthy · version /)).toBeVisible();
   } finally {
     await admin.context().close();
+  }
+});
+
+/**
+ * Spec 0139 (F-0139-C, F-0139-D): the board-drawing check's code -- PixiJS --
+ * is fetched only on "Run check". Every script fetched on opening Admin and
+ * visiting each section is recorded; Run check then fetches scripts none of
+ * those were, and reports Ready. Status's rows are in the section.
+ */
+test("Server and checks: Status's rows, and Run check loads the board check only when pressed", async ({
+  browser,
+}) => {
+  const context = await browser.newContext();
+  const admin = await context.newPage();
+  const scripts: string[] = [];
+  admin.on("request", (request) => {
+    if (request.resourceType() === "script") scripts.push(request.url());
+  });
+  try {
+    await signIn(admin);
+    await admin.goto("/admin");
+    await expect(admin.getByRole("heading", { name: "Accounts" })).toBeVisible();
+    for (const name of [
+      "Sign-ins",
+      "Computers",
+      "Rooms",
+      "Games",
+      "Belt and records",
+      "Reports",
+      "Email account",
+      "Server and checks",
+    ]) {
+      await openTab(admin, name);
+      await expect(admin.getByRole("tabpanel")).not.toHaveAttribute("aria-busy", "true");
+    }
+    const server = admin.getByRole("region", { name: "Server and checks" });
+    for (const row of ["Version", "Server", "Database", "Live connection", "Rules engine"])
+      await expect(
+        server.locator(".pa-admin-check").filter({ hasText: row }).first(),
+      ).toBeVisible();
+    await expect(
+      server.locator(".pa-admin-check").filter({ hasText: "Live connection" }),
+    ).toContainText("Ready");
+    const before = new Set(scripts);
+    await server.getByRole("button", { name: "Run check" }).click();
+    await expect(
+      server.locator(".pa-admin-check").filter({ hasText: "Board drawing" }),
+    ).toContainText("Ready", { timeout: 30_000 });
+    const fetchedByTheCheck = scripts.filter((url) => !before.has(url));
+    expect(fetchedByTheCheck.length, "Run check fetched its own code").toBeGreaterThan(0);
+    // Hold new games, worded as review #13 asks.
+    const hold = admin.getByRole("region", { name: "Before an update" });
+    await expect(hold.getByRole("switch", { name: "Hold new games" })).toBeVisible();
+    await expect(hold).toContainText("Running games finish; nobody can start a new one.");
+  } finally {
+    await context.close();
   }
 });
 
@@ -300,8 +362,10 @@ async function misaligned(page: Page, head: string, row: string): Promise<string
         [...el.children].flatMap((c) =>
           getComputedStyle(c).display === "contents" ? cells(c) : [c],
         );
+      // Spec 0139: a status word starts at its dot, a tag at its edge.
       const boxed = (el: Element) =>
-        parseFloat(getComputedStyle(el).borderLeftWidth) > 0 || el.matches("button, a, .pa-btn");
+        parseFloat(getComputedStyle(el).borderLeftWidth) > 0 ||
+        el.matches("button, a, .pa-btn, .pa-status-word, .pa-tag");
       const start = (el: Element): number => {
         if (boxed(el)) return el.getBoundingClientRect().left;
         const box = [...el.querySelectorAll("*")].find(
@@ -386,11 +450,12 @@ test("sign-in activity shows a failed attempt on a name that does not exist", as
   try {
     await openTab(admin, "Sign-ins");
     const line = admin
-      .getByRole("region", { name: "Sign-in activity" })
+      .getByRole("region", { name: "Sign-ins" })
       .getByRole("listitem")
       .filter({ hasText: name });
     await expect(line).toContainText("Failed");
-    await expect(line).toContainText("No such account");
+    // Spec 0139 (review #19): what was typed, in grey, only when no account matches.
+    await expect(line).toContainText(`typed “${name}” · no such account`);
     // The password tried is never anywhere on the page.
     await expect(admin.getByText("not a real password")).toHaveCount(0);
   } finally {
@@ -416,7 +481,7 @@ test("force close asks first, and the player in the room is told", async ({ brow
     const state = rooms
       .getByRole("listitem")
       .filter({ hasText: "Admin Closes This" })
-      .locator(".pa-room-state");
+      .locator(".pa-admin-room-state");
     await expect(state).toHaveText("Waiting for a player");
     const spills = await state.evaluate((box) => {
       const statuses = [
@@ -566,15 +631,18 @@ test("spec 0115: a finished game reads who won on which turn on the Games tab", 
 
     await admin.reload();
     await openTab(admin, "Games");
-    const records = admin.getByRole("region", { name: "Game records" });
+    const records = admin.getByRole("region", { name: "Games" });
     // Newest first: this game's row, found by its record's address.
     const line = records
       .locator(".pa-admin-record")
       .filter({ has: admin.locator(`a[href*="${matchId}"]`) });
+    // Spec 0139 (F-0139-E, review #14): the concession in the result, the
+    // turns in the Lasted column.
     await expect(line.locator(".pa-admin-outcome")).toHaveText(
-      new RegExp(`^Finished · ${secondUser} won on turn \\d+ · ${testUser} conceded$`),
+      new RegExp(`^${secondUser} won · ${testUser} conceded$`),
       { timeout: 30_000 },
     );
+    await expect(line).toContainText(/\d+ turns? · (\d+ min|under a minute)/);
     await expect(line).not.toContainText(/Seat \d|[A-Z]{3,}_[A-Z]+/);
     await admin.screenshot({ path: "test-results/seen/0115-game-records.png" });
   } finally {

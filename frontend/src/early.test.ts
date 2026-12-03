@@ -321,6 +321,22 @@ describe("with the hint", () => {
     ]);
   });
 
+  it("spec 0139: Server and checks by its address asks the overview and what /status reads, no list", () => {
+    hint(true);
+    whoAnswered(user("ADMIN"), "/admin", "?tab=server");
+    expect(asked.filter((a) => a.startsWith("/api/admin/"))).toEqual([adminOverviewAddress()]);
+    expect(asked.filter((a) => a === "/api/version" || a === "/api/system/status")).toEqual([
+      "/api/version",
+      "/api/system/status",
+    ]);
+  });
+
+  it("spec 0139: Accounts reads neither the version nor the server's checks early", () => {
+    hint(true);
+    whoAnswered(user("ADMIN"), "/admin");
+    expect(asked.filter((a) => a === "/api/version" || a === "/api/system/status")).toEqual([]);
+  });
+
   it("P11-E7/E8: a header link asks its page's data with the click, an administrator's only for one", () => {
     hint(true);
     window.dispatchEvent(new Event("pointerdown"));

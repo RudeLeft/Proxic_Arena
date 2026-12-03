@@ -10,6 +10,7 @@ import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.contentType
+import io.ktor.http.isSuccess
 import io.ktor.server.testing.ApplicationTestBuilder
 import io.ktor.server.testing.testApplication
 import kotlinx.serialization.json.Json
@@ -140,9 +141,24 @@ class AdminOverviewTest {
                     "reports" to "0",
                     "newReports" to "0",
                     "computers" to "0",
+                    // Spec 0139.
+                    "gamesStarted" to "0",
+                    "invitesWaiting" to "0",
                 )
             for ((key, value) in expected) assertEquals(value, n[key].toString(), key)
             assertTrue(n["server"].toString().contains("\"database\":\"PostgreSQL 18"), n.toString())
+
+            // Spec 0139: an invitation not yet answered is counted for the Accounts section.
+            val invited =
+                client.post("/api/admin/invites") {
+                    header(HttpHeaders.Cookie, cookies)
+                    header(CSRF_HEADER, csrf)
+                    contentType(ContentType.Application.Json)
+                    setBody("""{"email":"finn@example.com","role":"PLAYER"}""")
+                }
+            assertTrue(invited.status.isSuccess(), invited.bodyAsText())
+            val waiting = numbers(overview(cookies, csrf, "?since=$hourAgo").bodyAsText())
+            assertEquals("1", waiting["invitesWaiting"].toString())
 
             // A day that began after every attempt counts none of them today;
             // the 24-hour list still names three.

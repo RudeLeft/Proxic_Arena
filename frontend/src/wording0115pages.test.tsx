@@ -226,7 +226,7 @@ describe("spec 0115: the Admin page", () => {
   it("W3-013, W3-022: a game with no players is Nobody, its stop in words", async () => {
     page("/admin?tab=games");
     await settle();
-    const records = screen.getByRole("region", { name: "Game records" });
+    const records = screen.getByRole("region", { name: "Games" }); // spec 0139: the section's name
     expect(within(records).getByText("Nobody")).toBeTruthy();
     expect(within(records).queryByText("none")).toBeNull();
     const outcome = within(records).getByText("Stopped · the rules engine stopped");
@@ -236,7 +236,7 @@ describe("spec 0115: the Admin page", () => {
   it("W3-014: made to wait, never throttled", async () => {
     page("/admin?tab=sign-ins");
     await settle();
-    const signIns = screen.getByRole("region", { name: "Sign-in activity" });
+    const signIns = screen.getByRole("region", { name: "Sign-ins" }); // spec 0139
     expect(within(signIns).getByText("Made to wait")).toBeTruthy();
     expect(signIns.textContent).toContain("2 made to wait (too many tries)");
     expect(signIns.textContent?.toLowerCase()).not.toContain("throttled");

@@ -120,7 +120,7 @@ test("a real match leaves a record of every question, answer and refusal, for th
 
     // And the administrator's page lists it, with its download.
     await host.goto("/admin?tab=games");
-    const records = host.getByRole("region", { name: "Game records" });
+    const records = host.getByRole("region", { name: "Games" }); // spec 0139: the section's name
     await expect(records.getByRole("link", { name: /Download record/ }).first()).toBeVisible();
   } finally {
     // The game ended here, not left running for the next spec (P11 test sweep, habit 5).

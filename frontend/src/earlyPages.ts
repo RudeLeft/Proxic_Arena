@@ -37,8 +37,10 @@ export interface EarlyPage {
 }
 
 /**
- * P11-E7 -- the Admin page's lists, and which each tab reads on opening (the
- * page reads the open tab's and the overview, not all seven: AdminPage.tsx).
+ * P11-E7 -- the Admin page's lists, and which each section reads on opening
+ * (the page reads the open section's and the overview, not all seven:
+ * AdminPage.tsx). Spec 0139: the sections are down the side, in four groups;
+ * their addresses (`?tab=`) are unchanged.
  */
 export const ADMIN_LISTS = {
   accounts: "/api/admin/accounts",
@@ -63,6 +65,16 @@ export const ADMIN_TAB_LISTS: Record<string, readonly AdminList[]> = {
   server: [],
 };
 
+/**
+ * Spec 0139 -- "Server and checks" also reads what /status reads (App
+ * `fetchStatus`): the version and build, and the server's own checks. Once per
+ * opening of that section, never on a timer.
+ */
+export const ADMIN_STATUS_READS = ["/api/version", "/api/system/status"] as const;
+export const ADMIN_TAB_EXTRA: Record<string, readonly string[]> = {
+  server: ADMIN_STATUS_READS,
+};
+
 /** The start of the viewer's day, as the overview's `since` says it. */
 export function dayStart(now = new Date()): string {
   const day = new Date(now);
@@ -80,11 +92,16 @@ export function adminTabOf(search: string): string {
   return asked !== null && asked in ADMIN_TAB_LISTS ? asked : "accounts";
 }
 
-/** What the Admin page at [search] reads on opening: the open tab's lists and the overview. */
+/**
+ * What the Admin page at [search] reads on opening: the open section's lists,
+ * the overview, and (Server and checks) the version and the server's checks.
+ */
 export function adminOpening(search: string): string[] {
+  const tab = adminTabOf(search);
   return [
-    ...ADMIN_TAB_LISTS[adminTabOf(search)]!.map((list) => ADMIN_LISTS[list]),
+    ...ADMIN_TAB_LISTS[tab]!.map((list) => ADMIN_LISTS[list]),
     adminOverviewAddress(),
+    ...(ADMIN_TAB_EXTRA[tab] ?? []),
   ];
 }
 
@@ -141,7 +158,7 @@ export const EARLY_PAGES: readonly EarlyPage[] = [
     shell: false,
     data: none,
     // App `fetchStatus`; the page is the administrators' (spec 0114).
-    adminData: () => ["/api/version", "/api/system/status"],
+    adminData: () => [...ADMIN_STATUS_READS],
   },
 ];
 

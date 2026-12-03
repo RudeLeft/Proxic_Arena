@@ -39,6 +39,8 @@ data class AdminMatchView(
      * the server log, written when the match stopped, and in the record.
      */
     val ending: String? = null,
+    /** Spec 0139 (review #14) — the turns a finished game lasted; null when unknown. */
+    val turns: Int? = null,
 )
 
 @Serializable
@@ -89,6 +91,7 @@ class AdminMatches(
                                                 rows.getString("failure_code"),
                                                 seatNames(rows.getString("seats")),
                                             ),
+                                        turns = turnsOf(rows.getString("status"), rows.getString("result_summary")),
                                     ),
                                 )
                             }
@@ -146,6 +149,12 @@ class AdminMatches(
                 "FAILED_STARTUP" -> failureCode?.let { "Did not start: $it" }
                 else -> null
             }
+
+        /** Spec 0139 (review #14) — a finished game's turns, from Forge's result; null otherwise. */
+        fun turnsOf(
+            status: String,
+            summary: String?,
+        ): Int? = if (status == "ENDED") HallGame.result(summary)?.second else null
 
         /** "1=RudeLeft|2=Pat" -> {1: RudeLeft, 2: Pat}. */
         fun seatNames(seats: String?): Map<Int, String> =

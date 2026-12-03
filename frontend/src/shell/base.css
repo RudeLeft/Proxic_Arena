@@ -877,3 +877,38 @@ main.pa-main {
   place-items: center;
   text-decoration: none;
 }
+
+/* --- the /status developer page (spec 0139) ---------------------------------
+ * Unlinked, outside the shell, in its look: the title row, panels with the
+ * shared panel top, and each state as a status word. It still hosts the
+ * renderer lifecycle check (BATTLEFIELD_RENDERING.md §1). */
+main.pa-main.pa-status-page {
+  max-width: 900px;
+  margin: 0 auto;
+}
+.pa-status-page .canvas-host {
+  max-width: 640px;
+  margin: 0 auto;
+}
+.pa-status-page .pa-page-sub {
+  margin: 6px 0 0;
+}
+.pa-status-panel {
+  margin-bottom: 18px;
+  border: 1px solid var(--pa-line);
+  border-radius: 10px;
+  background: linear-gradient(180deg, #131922, var(--pa-panel) 120px);
+}
+.pa-status-panel .row {
+  padding: 10px 20px;
+  border-bottom-color: var(--pa-line-soft);
+}
+.pa-status-panel .name {
+  color: var(--pa-muted);
+}
+.pa-status-body {
+  padding: 14px 20px 16px;
+}
+.pa-status-foot {
+  margin-top: 4px;
+}

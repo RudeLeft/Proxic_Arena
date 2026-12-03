@@ -54,9 +54,11 @@ export function BeltRecordsPanel({
   const id = useId();
   return (
     <section className="pa-admin-panel pa-admin-records" aria-labelledby={`${id}-heading`}>
-      <div className="pa-admin-panel-head">
-        <h2 id={`${id}-heading`}>Belt and records</h2>
-        <span className="pa-admin-panel-note">
+      <div className="pa-panel-head">
+        <h2 id={`${id}-heading`} className="pa-panel-title">
+          Belt and records
+        </h2>
+        <span className="pa-panel-note">
           Every reset and purge is kept in the admin record. Accounts are never deleted here.
         </span>
       </div>

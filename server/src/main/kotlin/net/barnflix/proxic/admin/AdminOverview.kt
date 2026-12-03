@@ -40,6 +40,10 @@ data class AdminOverview(
     val computers: Int,
     val keepDays: Long,
     val server: ServerStateView,
+    /** Spec 0139 — the Games section's count: the listed games that started (the list hides the rest by default). */
+    val gamesStarted: Int = 0,
+    /** Spec 0139 — "1 invite waiting", in gold beside Accounts: invitations not yet answered or expired. */
+    val invitesWaiting: Int = 0,
 )
 
 /** The counts, from the lists the tabs show. */
@@ -71,6 +75,12 @@ fun adminOverview(
         computers = admin.computers?.list()?.size ?: 0,
         keepDays = admin.records.matches.keepDays,
         server = admin.serverState(),
+        gamesStarted = matches.count { it.status != "FAILED_STARTUP" },
+        invitesWaiting =
+            admin.inviteDesk
+                ?.invites
+                ?.recent()
+                ?.count { it.state == "WAITING" } ?: 0,
     )
 }
 

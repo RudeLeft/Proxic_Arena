@@ -51,6 +51,8 @@ export interface AdminMatch {
   recordBytes: number | null;
   /** How it ended: Forge's result, or why it stopped (owner 2026-10-22). */
   ending: string | null;
+  /** Spec 0139 (review #14) — the turns a finished game lasted; absent or null when unknown. */
+  turns?: number | null;
 }
 
 export interface AdminMatches {
@@ -64,6 +66,8 @@ export interface SignInEvent {
   username: string;
   known: boolean;
   address: string | null;
+  /** Spec 0139 (review #19) — the account's own name when the name matched one. */
+  displayName?: string | null;
 }
 
 /** Several attempts in a row, read as one line ("3 attempts"). */
@@ -125,6 +129,10 @@ export interface AdminOverview {
   computers: number;
   keepDays: number;
   server: ServerState;
+  /** Spec 0139 — the listed games that started (the Games section's count). */
+  gamesStarted?: number;
+  /** Spec 0139 — invitations waiting for an answer ("1 invite waiting" beside Accounts). */
+  invitesWaiting?: number;
 }
 
 /** The overview for the day that began at [since] (the viewer's midnight). */
@@ -244,7 +252,7 @@ export interface UpdateWaitingState {
 }
 
 /** Spec 0056 — when no game is running (owner-approved words). */
-export const SAFE_TO_UPDATE = "No games running: safe to update now.";
+export const SAFE_TO_UPDATE = "Safe to update now: no games are running.";
 
 /** "RudeLeft vs Pat · turn 9", or without the turn before the board has said. */
 export function runningGameText(game: RunningGame): string {
@@ -419,6 +427,16 @@ export function uptimeText(seconds: number): string {
   return `${minutes}m`;
 }
 
+/** Spec 0139 — "up 3 days", "up 5 hours", "up 12 min": the title row's health line. */
+export function upText(seconds: number): string {
+  const days = Math.floor(seconds / 86_400);
+  const hours = Math.floor(seconds / 3_600);
+  const minutes = Math.floor(seconds / 60);
+  if (days >= 1) return days === 1 ? "up 1 day" : `up ${days} days`;
+  if (hours >= 1) return hours === 1 ? "up 1 hour" : `up ${hours} hours`;
+  return `up ${minutes} min`;
+}
+
 /** "3h", "15m", "now" — how long since anybody did anything in a room. */
 export function idleText(lastActivityAt: string, now: number): string {
   const ms = now - Date.parse(lastActivityAt);
@@ -579,9 +597,46 @@ export function outcomeText(match: AdminMatch): {
   }
 }
 
+/**
+ * Spec 0139 (review #14) — a game's result for the Games list: who won, and a
+ * concession ("Ash won · Cole conceded", "Draw"); the turn moves to the
+ * Lasted column, so "on turn N" leaves the words. Every other state reads as
+ * `outcomeText` says it.
+ */
+export function gameResult(match: AdminMatch): ReturnType<typeof outcomeText> {
+  const said = outcomeText(match);
+  if (match.status !== "ENDED" || !match.ending) return said;
+  const text = match.ending.replace(/ on turn \d+/, "");
+  return { ...said, text, tone: text.startsWith("Draw") ? "plain" : "ok" };
+}
+
+/** Spec 0139 (review #14) — "12 turns · 18 min", "1 turn · under a minute", "1 h 05 min"; "" when not known. */
+export function lastedText(match: AdminMatch): string {
+  const turns =
+    typeof match.turns === "number" && match.turns > 0
+      ? match.turns === 1
+        ? "1 turn"
+        : `${match.turns} turns`
+      : null;
+  const ms = match.endedAt ? Date.parse(match.endedAt) - Date.parse(match.createdAt) : NaN;
+  let time: string | null = null;
+  if (!Number.isNaN(ms) && ms >= 0) {
+    const minutes = Math.floor(ms / 60_000);
+    time =
+      minutes < 1
+        ? "under a minute"
+        : minutes < 60
+          ? `${minutes} min`
+          : `${Math.floor(minutes / 60)} h ${String(minutes % 60).padStart(2, "0")} min`;
+  }
+  return [turns, time].filter(Boolean).join(" · ");
+}
+
 /** One person's sign-ins in the last day, newest first. */
 export interface SignInPerson {
   username: string;
+  /** Spec 0139 — the account's own name, when the name tried matched one. */
+  displayName: string | null;
   known: boolean;
   signedIn: number;
   failed: number;
@@ -600,6 +655,7 @@ export function signInsByPerson(events: SignInEvent[]): SignInPerson[] {
     if (!person) {
       person = {
         username: event.username,
+        displayName: event.displayName ?? null,
         known: event.known,
         signedIn: 0,
         failed: 0,

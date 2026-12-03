@@ -370,6 +370,9 @@ class AdminApiTest {
             assertTrue(body.contains("\"username\":\"nobody-here\",\"known\":false,\"address\":\"203.0.113.8\""), body)
             val signedIn = "\"kind\":\"SIGNED_IN\",\"username\":\"pat\",\"known\":true,\"address\":\"198.51.100.2\""
             assertTrue(body.contains(signedIn), body)
+            // Spec 0139 (review #19): the account's own name when the name matched one; none otherwise.
+            assertTrue(body.contains("\"address\":\"198.51.100.2\",\"displayName\":\"Pat\""), body)
+            assertFalse(body.contains("\"address\":\"203.0.113.8\",\"displayName\":\""), body)
             assertFalse(body.contains("wrong password") || body.contains("whatever it is"))
         }
 

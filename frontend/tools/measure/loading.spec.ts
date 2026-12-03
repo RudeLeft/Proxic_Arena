@@ -516,7 +516,7 @@ const ADMIN_TABS: [string, string][] = [
   ["computers", "Computers"],
   ["email", "Email account"],
   ["records", "Belt and records"],
-  ["server", "Server"],
+  ["server", "Server and checks"],
 ];
 /** The base address of [link]: the server itself, or a relay in front of it. */
 async function over(name: string): Promise<{ base: string; relay: Relay | null }> {

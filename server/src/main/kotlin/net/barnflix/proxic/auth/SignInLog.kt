@@ -26,6 +26,11 @@ data class SignInView(
     /** False when the name matched no account ("No such account"). */
     val known: Boolean,
     val address: String? = null,
+    /**
+     * Spec 0139 (review #19) — the account's own display name when the name
+     * matched one; null when it matched none (the page then shows what was typed).
+     */
+    val displayName: String? = null,
 )
 
 class SignInLog(
@@ -72,10 +77,11 @@ class SignInLog(
             connection
                 .prepareStatement(
                     """
-                    SELECT at, kind, username, user_id IS NOT NULL, address
-                      FROM sign_in_event
-                     WHERE at > now() - ?::interval
-                     ORDER BY at DESC, event_id DESC
+                    SELECT e.at, e.kind, e.username, e.user_id IS NOT NULL, e.address, u.display_name
+                      FROM sign_in_event e
+                      LEFT JOIN app_user u ON u.user_id = e.user_id
+                     WHERE e.at > now() - ?::interval
+                     ORDER BY e.at DESC, e.event_id DESC
                      LIMIT ?
                     """.trimIndent(),
                 ).use { statement ->
@@ -91,6 +97,7 @@ class SignInLog(
                                         username = rows.getString(3),
                                         known = rows.getBoolean(4),
                                         address = rows.getString(5),
+                                        displayName = rows.getString(6),
                                     ),
                                 )
                             }

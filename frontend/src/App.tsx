@@ -1,5 +1,10 @@
 // Foundation UI — PHASE_01 §1.68–§1.70.
 //
+// Spec 0139: an unlinked developer page now (Admin › Server and checks has
+// its rows for the administrator), drawn in the shell's look: the page title
+// row, a panel, and each state as a dot and a word. It is still where the
+// renderer lifecycle check lives (BATTLEFIELD_RENDERING.md §1).
+//
 // Temporary diagnostic UI. Per §1.16 React owns the shell, status and
 // connectivity here, and owns NOTHING about cards, hands, lobbies or
 // gameplay — those are Phases 5–7.
@@ -21,6 +26,7 @@ import {
 } from "./status";
 import { fitCanvas, liveRendererCount, mountRenderer } from "./renderer";
 import { everyWhileShown } from "./shownTimer";
+import "./shell/base.css";
 
 const LABEL: Record<ServiceState, string> = {
   loading: "Checking…",
@@ -31,13 +37,14 @@ const LABEL: Record<ServiceState, string> = {
   "version-mismatch": "Version mismatch",
 };
 
-const COLOUR: Record<ServiceState, string> = {
-  loading: "#8a8f98",
-  ready: "#4caf72",
-  degraded: "#d8a33c",
-  unavailable: "#d2504a",
-  disconnected: "#d2504a",
-  "version-mismatch": "#b454d0",
+/** Spec 0139: each state as the shell's status word (a dot and a word). */
+const TONE: Record<ServiceState, string> = {
+  loading: "pa-status-word",
+  ready: "pa-status-word pa-status-word-ok",
+  degraded: "pa-status-word pa-status-word-warn",
+  unavailable: "pa-status-word pa-status-word-bad",
+  disconnected: "pa-status-word pa-status-word-bad",
+  "version-mismatch": "pa-status-word pa-status-word-bad",
 };
 
 /**
@@ -74,12 +81,9 @@ function Indicator({
   // have none — they are observed in the browser, not reported).
   const text = (detail !== undefined ? DETAIL_LABEL[detail] : undefined) ?? LABEL[state];
   return (
-    <div className="row">
+    <div className="row pa-status-row">
       <span className="name">{name}</span>
-      <span className="state">
-        <span className="dot" style={{ background: COLOUR[state] }} aria-hidden="true" />
-        {text}
-      </span>
+      <span className={`state ${TONE[state]}`}>{text}</span>
     </div>
   );
 }
@@ -153,7 +157,7 @@ function RendererPanel({ onState }: { onState: (s: ServiceState) => void }) {
   }, [onState]);
 
   return (
-    <div>
+    <div className="pa-status-body">
       <div ref={hostRef} className="canvas-host" />
       <p className="hint">live renderers: {live}</p>
     </div>
@@ -183,28 +187,30 @@ function HomeIdentity() {
 
   if (state.status !== "authenticated") {
     return (
-      <section className="panel">
-        <div className="row">
+      <section className="pa-status-panel">
+        <div className="row pa-status-row">
           <span className="name">Not signed in</span>
           <span className="state">
             <Link to="/login">Sign in</Link>
           </span>
         </div>
-        <p className="hint">Accounts are by invitation. Sign in to see your decks.</p>
+        <p className="hint pa-status-body">
+          Accounts are by invitation. Sign in to see your decks.
+        </p>
       </section>
     );
   }
 
   return (
-    <section className="panel">
-      <div className="row">
+    <section className="pa-status-panel">
+      <div className="row pa-status-row">
         <span className="name">Signed in as {state.user.displayName}</span>
         {/* Shown because §3.69 asks for it. The server never trusts
             it coming back -- authorisation is decided from the
             session, every request (§3.19). */}
         <span className="state">{state.user.role === "ADMIN" ? "Administrator" : "Player"}</span>
       </div>
-      <div className="row">
+      <div className="row pa-status-row">
         <span className="name">
           {/* PHASE_05 §5.228 "Add Play/lobby entry". There was no
               link to /play anywhere: the lobby existed and nothing
@@ -213,10 +219,10 @@ function HomeIdentity() {
               looking for the thing that had been built. Play comes
               first because it is what the site is FOR. */}
           <Link to="/play">Play</Link> · <Link to="/decks">Deck Depot</Link> ·{" "}
-          <Link to="/account">Account</Link>
+          <Link to="/account">Account</Link> · <Link to="/admin?tab=server">Admin</Link>
         </span>
         <span className="state">
-          <button type="button" onClick={() => void signOut()}>
+          <button type="button" className="pa-btn pa-btn-sm" onClick={() => void signOut()}>
             Sign out
           </button>
         </span>
@@ -260,12 +266,14 @@ export default function App() {
         : "ready";
 
   return (
-    <main>
-      <h1>PROXIC ARENA</h1>
-      <p className="sub">
-        Version {snap.version?.proxicVersion ?? "unknown"}
-        {snap.version ? ` · protocol v${snap.version.protocolVersion}` : ""}
-        {/* Which build is this? The question cost an hour during the
+    <main className="pa-main pa-status-page">
+      <header className="pa-page-head">
+        <div>
+          <h1 className="pa-page-title">Server check</h1>
+          <p className="pa-page-sub sub">
+            Version {snap.version?.proxicVersion ?? "unknown"}
+            {snap.version ? ` · protocol v${snap.version.protocolVersion}` : ""}
+            {/* Which build is this? The question cost an hour during the
             Phase 4 deployment, answered by comparing bundle hashes.
             The server knows (PROXIC_BUILD_ID, baked in by CI), so
             the page should say it where a person can see it without
@@ -275,12 +283,27 @@ export default function App() {
             commit and the full forty are noise on a status line. A
             local build reports "dev", which is honest about being
             neither published nor reproducible. */}
-        {snap.version?.buildId && <> · build {snap.version.buildId.slice(0, 7)}</>}
-      </p>
+            {snap.version?.buildId && <> · build {snap.version.buildId.slice(0, 7)}</>}
+          </p>
+        </div>
+        <div className="pa-page-actions">
+          <span className={TONE[overall]}>
+            {overall === "ready"
+              ? "Application foundation ready"
+              : overall === "version-mismatch"
+                ? "This page is out of date. Reload to update it."
+                : "Application server unavailable"}
+          </span>
+        </div>
+      </header>
 
       <HomeIdentity />
 
-      <section className="panel">
+      <section className="pa-status-panel">
+        <div className="pa-panel-head">
+          <h2 className="pa-panel-title">Checks</h2>
+          <span className="pa-panel-note">each one asked of the server or this browser</span>
+        </div>
         <Indicator name="Application Server" state={snap.server} />
         <Indicator name="Database" state={snap.database} detail={snap.checks["database"]} />
         <Indicator name="WebSocket" state={snap.websocket} />
@@ -292,25 +315,23 @@ export default function App() {
         <Indicator name="Pixi Renderer" state={renderer} />
       </section>
 
-      <section className="panel">
+      <section className="pa-status-panel">
+        <div className="pa-panel-head">
+          <h2 className="pa-panel-title">Board drawing</h2>
+          <span className="pa-panel-note">
+            the renderer lifecycle check (BATTLEFIELD_RENDERING.md §1)
+          </span>
+        </div>
         <RendererPanel onState={setRenderer} />
       </section>
 
       {/* Spec 0114: the server sends these to an administrator only. */}
       {snap.version?.forgeRelease && (
-        <p className="hint">
+        <p className="hint pa-status-foot">
           Forge {snap.version.forgeRelease} · {(snap.version.forgeCommit ?? "").slice(0, 10)} · Java{" "}
           {snap.version.javaVersion ?? "unknown"}
         </p>
       )}
-
-      <p className="verdict">
-        {overall === "ready"
-          ? "Application foundation ready"
-          : overall === "version-mismatch"
-            ? "This page is out of date. Reload to update it."
-            : "Application server unavailable"}
-      </p>
     </main>
   );
 }

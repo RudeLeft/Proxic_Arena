@@ -37,7 +37,8 @@ test("the page loads and React is served by Ktor", async ({ page }) => {
   expect(response?.status()).toBe(200);
   // Served from Ktor's static route in production, not from Vite.
   expect(response?.headers()["content-type"]).toContain("text/html");
-  await expect(page.getByRole("heading", { name: "PROXIC ARENA" })).toBeVisible();
+  // Spec 0139: the page's title row, in the shell's look.
+  await expect(page.getByRole("heading", { name: "Server check" })).toBeVisible();
   assertClean();
 });
 

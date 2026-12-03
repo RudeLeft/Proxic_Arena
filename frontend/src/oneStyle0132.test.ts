@@ -19,7 +19,6 @@ const read = (path: string) => readFileSync(`${here}${path}`, "utf8");
 
 /** Files outside battlefield/ that are not a page outside the game, and why. */
 const NOT_A_PAGE: Record<string, string> = {
-  "App.tsx": "the /status server check, whose look is spec 0139's",
   "matchText.tsx": "the game screen's own words and its name search",
 };
 

@@ -120,9 +120,11 @@ export function ReportsPanel({
   );
   return (
     <section className="pa-admin-panel" aria-labelledby="reports-heading">
-      <div className="pa-admin-panel-head">
-        <h2 id="reports-heading">Reports</h2>
-        <span className="pa-admin-panel-note">Kept until you delete them</span>
+      <div className="pa-panel-head">
+        <h2 id="reports-heading" className="pa-panel-title">
+          Reports
+        </h2>
+        <span className="pa-panel-note">Kept until you delete them</span>
       </div>
       <div className="pa-reports-filters" role="group" aria-label="Show">
         {FILTERS.map((f) => (
