@@ -20,6 +20,7 @@ fun pinned(name: String): String = providers.gradleProperty(name).get()
 
 val ktorVersion = pinned("ktorVersion")
 val logbackVersion = pinned("logbackVersion")
+val slf4jVersion = pinned("slf4jVersion")
 val junitVersion = pinned("junitVersion")
 val hikariVersion = pinned("hikariVersion")
 val postgresVersion = pinned("postgresVersion")
@@ -44,6 +45,11 @@ dependencies {
     // P11-E4: gzip for the built files and the JSON lists (HttpEfficiency.kt).
     implementation("io.ktor:ktor-server-compression-jvm:$ktorVersion")
     implementation("ch.qos.logback:logback-classic:$logbackVersion")
+    // Not used directly: a constraint, so the transitive SLF4J API (logback,
+    // Ktor) resolves to the pinned patch (spec 0130 follow-up, 2026-12-02).
+    constraints {
+        implementation("org.slf4j:slf4j-api:$slf4jVersion")
+    }
 
     // Database (PHASE_01 1.36-1.38). The driver and Flyway are
     // present even when no database is configured: an unconfigured
