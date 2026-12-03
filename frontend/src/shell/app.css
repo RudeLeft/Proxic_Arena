@@ -4722,9 +4722,13 @@
 .pa-hp-medal-prog .pa-hp-bar {
   width: 90px;
 }
-/* Not earned yet: greyed (the words say it too). */
+/* Not earned yet: greyed (the words say it too). Grey ring colours, not a
+   CSS filter: Linux WebKit draws a filter on each of the wall's medallions in
+   software, and the Hall took 18-24 s to show and stalled a reload (CI run
+   47176190589; probe run 47195383367: 0.9 s with the filter off). */
 .pa-hp-locked .pa-hp-medal {
-  filter: grayscale(1) brightness(0.55);
+  --pa-ring: conic-gradient(from 200deg, #33383f, #5c626a, #33383f, #4a5058, #33383f);
+  --pa-ring-ink: #6f767f;
   box-shadow: none;
 }
 .pa-hp-locked .pa-hp-medal-name {
