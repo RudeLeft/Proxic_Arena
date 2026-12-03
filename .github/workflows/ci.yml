@@ -976,21 +976,31 @@ jobs:
       - run: npm ci
         working-directory: frontend
       # The browser itself is cached by Playwright's version; its system
-      # libraries are installed every time (they are not in the cache).
+      # libraries are installed every time, from packages kept between runs.
       - name: Which Playwright
         id: playwright
         working-directory: frontend
-        run: echo "version=$(node -p 'require("@playwright/test/package.json").version')" >> "$GITHUB_OUTPUT"
+        run: |
+          echo "version=$(node -p 'require("@playwright/test/package.json").version')" >> "$GITHUB_OUTPUT"
+          echo "image=${ImageOS:-unknown}-${ImageVersion:-unknown}" >> "$GITHUB_OUTPUT"
       - uses: actions/cache@v6.1.0
         id: browsers
         with:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
+      # The browser's system packages, kept between runs (ci/browser-deps.sh:
+      # the runner's Ubuntu mirror was slow enough three times to time jobs out).
+      - name: The browser's system packages
+        uses: actions/cache@v6.1.0
+        with:
+          path: ~/apt-debs
+          key: apt-debs-${{ runner.os }}-chromium-${{ steps.playwright.outputs.image }}-${{ steps.playwright.outputs.version }}
+          restore-keys: |
+            apt-debs-${{ runner.os }}-chromium-
       - if: steps.browsers.outputs.cache-hit != 'true'
-        run: npx playwright install --with-deps chromium
+        run: npx playwright install chromium
         working-directory: frontend
-      - if: steps.browsers.outputs.cache-hit == 'true'
-        run: npx playwright install-deps chromium
+      - run: sh ../ci/browser-deps.sh chromium "$HOME/apt-debs"
         working-directory: frontend
 
       # Every game spec dealt to exactly one machine, or this fails.
@@ -1146,17 +1156,25 @@ jobs:
       - name: Which Playwright
         id: playwright
         working-directory: frontend
-        run: echo "version=$(node -p 'require("@playwright/test/package.json").version')" >> "$GITHUB_OUTPUT"
+        run: |
+          echo "version=$(node -p 'require("@playwright/test/package.json").version')" >> "$GITHUB_OUTPUT"
+          echo "image=${ImageOS:-unknown}-${ImageVersion:-unknown}" >> "$GITHUB_OUTPUT"
       - uses: actions/cache@v6.1.0
         id: browsers
         with:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ matrix.engine }}-${{ steps.playwright.outputs.version }}
+      - name: The browser's system packages
+        uses: actions/cache@v6.1.0
+        with:
+          path: ~/apt-debs
+          key: apt-debs-${{ runner.os }}-${{ matrix.engine }}-${{ steps.playwright.outputs.image }}-${{ steps.playwright.outputs.version }}
+          restore-keys: |
+            apt-debs-${{ runner.os }}-${{ matrix.engine }}-
       - if: steps.browsers.outputs.cache-hit != 'true'
-        run: npx playwright install --with-deps ${{ matrix.engine }}
+        run: npx playwright install ${{ matrix.engine }}
         working-directory: frontend
-      - if: steps.browsers.outputs.cache-hit == 'true'
-        run: npx playwright install-deps ${{ matrix.engine }}
+      - run: sh ../ci/browser-deps.sh ${{ matrix.engine }} "$HOME/apt-debs"
         working-directory: frontend
       - name: Every page in ${{ matrix.engine }} (the loading measure, printed)
         working-directory: frontend
