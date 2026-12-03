@@ -16,6 +16,7 @@
 .pa-notice-ok {
   border-left: 3px solid var(--pa-ok);
 }
+/* The game screen's gold button (spec 0132: the pages use .pa-btn-main). */
 .pa-button-brass {
   border-color: var(--pa-brass);
   background: var(--pa-brass);
@@ -24,43 +25,16 @@
 .pa-button-brass:hover:not(:disabled) {
   background: #eab765;
 }
-.pa-button-row {
+.pa-btn-row {
   display: flex;
   flex-wrap: wrap;
   gap: 9px;
   margin-top: 11px;
 }
-.pa-small-button {
-  flex: none;
-  appearance: none;
-  margin: 0;
-  cursor: pointer;
-  min-width: 58px;
-  min-height: 44px;
-  padding: 0 12px;
-  border: 1px solid var(--pa-line-strong);
-  border-radius: 3px;
-  background: transparent;
-  color: var(--pa-label);
-  font: inherit;
-  font-size: var(--pa-size-md);
-}
-.pa-small-button:hover {
-  background: #1a212a;
-  color: var(--pa-ink-bright);
-}
-.pa-small-button:focus-visible,
 .pa-chip-button:focus-visible,
 .pa-select:focus-visible {
   outline: 2px solid var(--pa-brass);
   outline-offset: 1px;
-}
-.pa-small-button-faint {
-  color: var(--pa-muted);
-}
-.pa-small-button-warn {
-  border-color: var(--pa-bad);
-  color: #f4cdc6;
 }
 .pa-count {
   font-family: var(--pa-display);
@@ -478,10 +452,6 @@
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.pa-share-form .pa-button {
-  min-height: 44px;
-  font-size: var(--pa-size-base);
-}
 .pa-share-message {
   flex: 1 1 100%;
   margin: 0;
@@ -805,9 +775,7 @@
   color: var(--pa-muted);
 }
 .pa-zoom-turn {
-  min-height: 40px;
-  border-color: #a88a52;
-  color: var(--pa-brass);
+  flex: none;
 }
 .pa-zoom-turn[aria-pressed="true"] {
   background: #2a2318;
@@ -940,27 +908,7 @@
   flex: none;
   width: 98px;
 }
-.pa-invite {
-  appearance: none;
-  margin: 0;
-  cursor: pointer;
-  min-height: 44px;
-  padding: 0 10px;
-  border: 1px solid var(--pa-line-strong);
-  border-radius: 3px;
-  background: transparent;
-  color: var(--pa-label);
-  font: inherit;
-  font-size: var(--pa-size-md);
-  letter-spacing: var(--pa-track-button);
-}
-.pa-invite:hover:not(:disabled) {
-  background: #1a212a;
-}
-.pa-invite:focus-visible {
-  outline: 2px solid var(--pa-brass);
-  outline-offset: 1px;
-}
+/* Spec 0132: a small "second" button of the page family (.pa-btn). */
 .pa-invite-out {
   border-color: #6b5b36;
   background: #2b2518;
@@ -1107,13 +1055,6 @@
   font-size: var(--pa-size-sm);
   color: #5d6470;
 }
-.pa-button-accept {
-  width: 118px;
-  min-height: 44px;
-  border-color: var(--pa-brass);
-  background: #2b2518;
-  color: #f0dcb6;
-}
 .pa-deck-select {
   flex: 1 1 220px;
   max-width: 320px;
@@ -1136,11 +1077,6 @@
   background: transparent;
   color: #5d6470;
   cursor: not-allowed;
-}
-.pa-button-close {
-  border-color: #a05449;
-  background: #2a1a18;
-  color: var(--pa-bad);
 }
 .pa-your-room-note {
   flex: 1 1 100%;
@@ -1171,22 +1107,11 @@
   background: #161c25;
   box-shadow: 0 26px 64px rgba(0, 0, 0, 0.72);
 }
+/* A small quiet button of the page family (.pa-btn, spec 0132). */
 .pa-dialog-close {
   position: absolute;
   right: 12px;
   top: 12px;
-  width: 34px;
-  height: 34px;
-  margin: 0;
-  appearance: none;
-  cursor: pointer;
-  border: 1px solid var(--pa-line-strong);
-  border-radius: 3px;
-  background: transparent;
-  color: #a9b0ba;
-  font: inherit;
-  font-size: var(--pa-size-lg);
-  line-height: 1;
 }
 .pa-dialog-label {
   font-size: var(--pa-size-xs);
@@ -1212,9 +1137,8 @@
   gap: 10px;
   margin-top: 20px;
 }
-.pa-dialog-buttons .pa-button {
+.pa-dialog-buttons .pa-btn {
   flex: 1 1 124px;
-  min-height: 48px;
 }
 
 @media (max-width: 1000px) {
@@ -1673,15 +1597,13 @@
 }
 /* One line where it fits (owner, 2026-10-24); at 1280 a step is ~140 px,
    and a nowrap label ran out of its box, so it may wrap there. */
-.pa-step .pa-button {
+.pa-step .pa-btn {
   width: 100%;
   min-width: 0;
-  min-height: 44px;
   padding: 6px 10px;
+  white-space: normal;
   text-wrap: balance;
   line-height: 1.15;
-  font-size: var(--pa-size-base);
-  letter-spacing: var(--pa-track-button);
 }
 .pa-lobby .pa-step-note a {
   color: var(--pa-brass);
@@ -1699,7 +1621,7 @@
 .pa-start-row .pa-start {
   flex: 1 1 auto;
 }
-.pa-start-row .pa-button-quiet {
+.pa-start-row .pa-btn {
   flex: 1 1 auto;
   width: auto;
 }
@@ -1773,9 +1695,6 @@
   justify-content: flex-end;
   gap: 10px;
   padding: 16px 24px 20px;
-}
-.pa-room-actions .pa-button {
-  min-height: 40px;
 }
 .pa-lobby .pa-room-mine .pa-your-room-note {
   margin: 14px 24px 20px;
@@ -1898,26 +1817,12 @@
   align-items: center;
   gap: 8px;
 }
-.pa-lobby .pa-room-action .pa-button {
-  min-height: 36px;
+.pa-lobby .pa-room-action .pa-btn {
   width: auto;
-  padding: 0 16px;
-}
-.pa-button-ask {
-  border-color: var(--pa-ok);
-  color: var(--pa-ink-bright);
 }
 /* Spec 0067 (item 4, B) -- Spectate: brass-edged, beside a small pulsing
    red LIVE badge (the only thing that moves); a greyed "Starting…" holds
    its place while the game loads (item 5, A). */
-.pa-button-brassline {
-  border-color: var(--pa-brass);
-  background: #1b1610;
-  color: #f0d29a;
-}
-.pa-button-brassline:hover:not(:disabled) {
-  background: #2a2216;
-}
 .pa-live {
   display: inline-flex;
   align-items: center;
@@ -2255,7 +2160,7 @@
     margin-left: 14px;
     margin-right: 14px;
   }
-  .pa-room-actions .pa-button {
+  .pa-room-actions .pa-btn {
     flex: 1 1 0;
     min-width: 0;
   }
@@ -2528,9 +2433,8 @@
   /* Under its column's title, like every other cell (owner 2026-10-27). */
   justify-self: start;
 }
-.pa-admin-manage > .pa-small-button {
+.pa-admin-manage > .pa-btn {
   margin: 0;
-  min-height: 34px;
 }
 .pa-admin-menu {
   position: absolute;
@@ -2568,10 +2472,6 @@
 }
 .pa-admin-menu .pa-admin-menu-warn {
   color: #f4cdc6;
-}
-.pa-small-button:disabled {
-  cursor: default;
-  opacity: 0.5;
 }
 .pa-admin-password {
   padding: 0 18px 14px 64px;
@@ -2723,7 +2623,7 @@
 .pa-admin-outcome-plain {
   color: var(--pa-sub);
 }
-.pa-admin-record a.pa-small-button {
+.pa-admin-record a.pa-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -3154,7 +3054,7 @@
   display: flex;
   gap: 8px;
 }
-.pa-admin-invite-actions .pa-small-button {
+.pa-admin-invite-actions .pa-btn {
   margin: 0;
 }
 .pa-admin-invite-joined {
@@ -3200,7 +3100,7 @@
   margin: 0;
   font-size: var(--pa-size-md);
 }
-.pa-admin-invite-link .pa-button {
+.pa-admin-invite-link .pa-btn {
   margin: 0;
 }
 
@@ -3304,8 +3204,7 @@
   flex: 1 1 auto;
   min-width: 0;
 }
-.pa-admin-email-inline .pa-small-button,
-.pa-admin-email-inline .pa-button {
+.pa-admin-email-inline .pa-btn {
   margin: 0;
   flex: none;
 }
@@ -3335,10 +3234,8 @@
   display: flex;
   gap: 6px;
 }
-.pa-seat-answer .pa-button {
+.pa-seat-answer .pa-btn {
   width: auto;
-  min-height: 34px;
-  padding: 0 12px;
 }
 
 /* --- notices (spec 0050) -------------------------------------------------
@@ -3445,6 +3342,26 @@
 }
 .pa-note-button-main:hover {
   background: linear-gradient(180deg, #efcd8a, #d2a557);
+}
+/* Spec 0132 -- on a page, a notice's buttons are the page family's small
+   "second" and "main" (base.css .pa-btn); on the table they stay as they are. */
+.pa-notes-page .pa-note-button {
+  border-color: #5a4a30;
+  border-radius: 6px;
+  color: var(--pa-brass-hi);
+  font-size: var(--pa-size-md);
+  letter-spacing: 0.09em;
+}
+.pa-notes-page .pa-note-button:hover {
+  background: #1f1a12;
+}
+.pa-notes-page .pa-note-button-main {
+  border-color: var(--pa-brass-hi);
+  background: linear-gradient(#ebb25a, #d6963c);
+  color: #1a1208;
+}
+.pa-notes-page .pa-note-button-main:hover {
+  background: linear-gradient(#f0bd6a, #dfa049);
 }
 .pa-note-close {
   position: absolute;

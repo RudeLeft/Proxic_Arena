@@ -159,7 +159,7 @@ function InvitationList({
                 <span className="pa-admin-invite-actions">
                   <button
                     type="button"
-                    className="pa-small-button"
+                    className="pa-btn pa-btn-sm"
                     aria-label={`Send ${invite.email} a new link`}
                     onClick={() => void onResend(invite)}
                   >
@@ -168,7 +168,7 @@ function InvitationList({
                   {invite.state === "WAITING" && (
                     <button
                       type="button"
-                      className="pa-small-button pa-small-button-warn"
+                      className="pa-btn pa-btn-sm pa-btn-danger"
                       aria-label={`Cancel the invitation to ${invite.email}`}
                       onClick={() => void onCancel(invite)}
                     >
@@ -286,11 +286,11 @@ function InviteDialog({
             ? "They get an email with a link that works once, for 48 hours. They choose their own username and password."
             : "Email isn't set up on this server yet, so you'll get the link to send yourself. It works once, for 48 hours."}
         </p>
-        <div className="pa-button-row">
-          <button type="submit" className="pa-button pa-button-brass" disabled={busy}>
+        <div className="pa-btn-row">
+          <button type="submit" className="pa-btn pa-btn-main" disabled={busy}>
             {busy ? "Sending…" : emailReady ? "Send invitation" : "Make the link"}
           </button>
-          <button type="button" className="pa-button pa-button-quiet" onClick={onClose}>
+          <button type="button" className="pa-btn" onClick={onClose}>
             Cancel
           </button>
         </div>
@@ -335,12 +335,12 @@ function SentDialog({ sent, onClose }: { sent: InviteSent; onClose: () => void }
           aria-label="The link to send"
           onFocus={(event) => event.target.select()}
         />
-        <button type="button" className="pa-button" onClick={copy}>
+        <button type="button" className="pa-btn" onClick={copy}>
           {copied ? "Copied" : "Copy"}
         </button>
       </div>
-      <div className="pa-button-row">
-        <button type="button" className="pa-button pa-button-brass" onClick={onClose}>
+      <div className="pa-btn-row">
+        <button type="button" className="pa-btn pa-btn-main" onClick={onClose}>
           Done
         </button>
       </div>

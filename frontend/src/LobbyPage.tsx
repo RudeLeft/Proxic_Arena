@@ -477,7 +477,7 @@ function InviteButton({
       return (
         <button
           type="button"
-          className="pa-invite"
+          className="pa-btn pa-btn-sm pa-btn-second pa-invite"
           aria-label={`Invite ${name}`}
           onClick={onInvite}
         >
@@ -490,7 +490,7 @@ function InviteButton({
       return (
         <button
           type="button"
-          className={`pa-invite pa-invite-out${settled ? " pa-invite-withdraw" : ""}`}
+          className={`pa-btn pa-btn-sm pa-btn-second pa-invite pa-invite-out${settled ? " pa-invite-withdraw" : ""}`}
           aria-label={settled ? `Withdraw the invitation to ${name}` : `${name} has been invited`}
           onClick={() => {
             if (settled) onWithdraw();
@@ -504,7 +504,7 @@ function InviteButton({
       return (
         <button
           type="button"
-          className="pa-invite pa-invite-blocked"
+          className="pa-btn pa-btn-sm pa-invite pa-invite-blocked"
           disabled
           aria-label={`Invite ${name}: ${row.control.why}`}
           title={row.control.why}
@@ -635,7 +635,7 @@ function RoomsColumn({
               autoComplete="off"
               onChange={(event) => setName(event.target.value)}
             />
-            <button type="submit" className="pa-button pa-button-brass" disabled={busy}>
+            <button type="submit" className="pa-btn pa-btn-main" disabled={busy}>
               Open a room
             </button>
           </form>
@@ -806,7 +806,7 @@ export function RoomCard({
                   LIVE
                 </span>
                 <Link
-                  className="pa-button pa-button-brassline pa-room-watch"
+                  className="pa-btn pa-btn-second pa-room-watch"
                   to={`/watch/${room.roomId}`}
                   aria-label={`Spectate ${room.name}, live`}
                 >
@@ -814,11 +814,7 @@ export function RoomCard({
                 </Link>
               </>
             ) : (
-              <button
-                type="button"
-                className="pa-button pa-button-quiet pa-room-watch pa-room-starting"
-                disabled
-              >
+              <button type="button" className="pa-btn pa-room-watch pa-room-starting" disabled>
                 Starting…
               </button>
             ))}
@@ -826,12 +822,12 @@ export function RoomCard({
             <>
               <button
                 type="button"
-                className="pa-button pa-button-accept"
+                className="pa-btn pa-btn-main"
                 onClick={() => onAccept(room.roomId)}
               >
                 Accept
               </button>
-              <button type="button" className="pa-button pa-button-quiet" onClick={onDecline}>
+              <button type="button" className="pa-btn" onClick={onDecline}>
                 Decline
               </button>
             </>
@@ -839,7 +835,7 @@ export function RoomCard({
           {action.kind === "asked" && (
             <>
               <span className="pa-room-note">Asked to join</span>
-              <button type="button" className="pa-button pa-button-quiet" onClick={onCancelAsk}>
+              <button type="button" className="pa-btn" onClick={onCancelAsk}>
                 Cancel
               </button>
             </>
@@ -847,7 +843,7 @@ export function RoomCard({
           {action.kind === "ask" && (
             <button
               type="button"
-              className="pa-button pa-button-ask"
+              className="pa-btn pa-btn-second"
               onClick={() => onAsk(room.roomId)}
             >
               Ask to join
@@ -968,12 +964,7 @@ function YourRoom({
           <span>
             This room closes in {countWords(warning, "minute")} because nothing has happened.
           </span>
-          <button
-            type="button"
-            className="pa-button pa-button-brass"
-            disabled={busy}
-            onClick={onKeepOpen}
-          >
+          <button type="button" className="pa-btn pa-btn-main" disabled={busy} onClick={onKeepOpen}>
             Keep it open
           </button>
         </div>
@@ -1052,16 +1043,12 @@ function YourRoom({
               <span className="pa-seat-answer">
                 <button
                   type="button"
-                  className="pa-button pa-button-accept"
+                  className="pa-btn pa-btn-main"
                   onClick={() => onAnswerAsk(true)}
                 >
                   Accept
                 </button>
-                <button
-                  type="button"
-                  className="pa-button pa-button-quiet"
-                  onClick={() => onAnswerAsk(false)}
-                >
+                <button type="button" className="pa-btn" onClick={() => onAnswerAsk(false)}>
                   Decline
                 </button>
               </span>
@@ -1127,7 +1114,7 @@ function YourRoom({
               {myMember && (
                 <button
                   type="button"
-                  className={`pa-button pa-ready${myMember.ready ? " pa-ready-on" : ""}`}
+                  className={`pa-btn pa-ready${myMember.ready ? " pa-ready-on" : ""}`}
                   aria-pressed={myMember.ready}
                   disabled={
                     busy || preparing || starting || (!myMember.ready && !myMember.selectedDeckId)
@@ -1148,21 +1135,13 @@ function YourRoom({
                     Checking both decks…
                   </span>
                   {iHost && preparing && !starting && (
-                    <button
-                      type="button"
-                      className="pa-button pa-button-quiet"
-                      onClick={onCancelStart}
-                    >
+                    <button type="button" className="pa-btn" onClick={onCancelStart}>
                       Cancel
                     </button>
                   )}
                 </span>
               ) : iHost && canStart ? (
-                <button
-                  type="button"
-                  className="pa-button pa-start pa-button-brass"
-                  onClick={onStart}
-                >
+                <button type="button" className="pa-btn pa-btn-main pa-start" onClick={onStart}>
                   Start match
                 </button>
               ) : (
@@ -1187,7 +1166,7 @@ function YourRoom({
                 {guest && !preparing && !starting && (
                   <button
                     type="button"
-                    className="pa-button pa-button-quiet"
+                    className="pa-btn"
                     disabled={busy}
                     onClick={() => onRemove(guest.userId)}
                   >
@@ -1196,7 +1175,7 @@ function YourRoom({
                 )}
                 <button
                   type="button"
-                  className="pa-button pa-button-close"
+                  className="pa-btn pa-btn-danger"
                   disabled={busy}
                   onClick={onClose}
                 >
@@ -1204,12 +1183,7 @@ function YourRoom({
                 </button>
               </>
             ) : (
-              <button
-                type="button"
-                className="pa-button pa-button-quiet"
-                disabled={busy}
-                onClick={onLeave}
-              >
+              <button type="button" className="pa-btn" disabled={busy} onClick={onLeave}>
                 Leave seat
               </button>
             )}
@@ -1270,7 +1244,12 @@ function Dialog({
         }}
       >
         {onDismiss && (
-          <button type="button" className="pa-dialog-close" aria-label="Close" onClick={onDismiss}>
+          <button
+            type="button"
+            className="pa-btn pa-btn-sm pa-btn-quiet pa-dialog-close"
+            aria-label="Close"
+            onClick={onDismiss}
+          >
             ×
           </button>
         )}
@@ -1280,16 +1259,11 @@ function Dialog({
         </h2>
         {sub && <p className="pa-dialog-sub">{sub}</p>}
         <div className="pa-dialog-buttons">
-          <button
-            ref={primaryRef}
-            type="button"
-            className="pa-button pa-button-brass"
-            onClick={onPrimary}
-          >
+          <button ref={primaryRef} type="button" className="pa-btn pa-btn-main" onClick={onPrimary}>
             {primary}
           </button>
           {secondary && onSecondary && (
-            <button type="button" className="pa-button pa-button-quiet" onClick={onSecondary}>
+            <button type="button" className="pa-btn" onClick={onSecondary}>
               {secondary}
             </button>
           )}

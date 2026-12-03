@@ -141,7 +141,7 @@ export function EmailPanel() {
                     onChange={(event) => setHost(event.target.value)}
                     required
                   />
-                  <button type="button" className="pa-small-button" onClick={gmail}>
+                  <button type="button" className="pa-btn pa-btn-sm" onClick={gmail}>
                     Use Gmail's
                   </button>
                 </div>
@@ -249,16 +249,12 @@ export function EmailPanel() {
                 </span>
               </div>
 
-              <div className="pa-button-row">
-                <button type="submit" className="pa-button pa-button-brass" disabled={busy}>
+              <div className="pa-btn-row">
+                <button type="submit" className="pa-btn pa-btn-main" disabled={busy}>
                   {busy ? "Saving…" : "Save"}
                 </button>
                 {view?.source === "ADMIN" && (
-                  <button
-                    type="button"
-                    className="pa-button pa-button-quiet"
-                    onClick={() => void remove()}
-                  >
+                  <button type="button" className="pa-btn" onClick={() => void remove()}>
                     Remove these settings
                   </button>
                 )}
@@ -281,7 +277,7 @@ export function EmailPanel() {
                 />
                 <button
                   type="submit"
-                  className="pa-button"
+                  className="pa-btn"
                   disabled={testing || view?.source === "NONE"}
                 >
                   {testing ? "Sending…" : "Send test"}

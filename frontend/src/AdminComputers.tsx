@@ -46,7 +46,7 @@ export function ComputersPanel({
             : "Computers linked to the Deck Builder, for every player"}
         </span>
         {only && (
-          <button type="button" className="pa-small-button" onClick={showAll}>
+          <button type="button" className="pa-btn pa-btn-sm" onClick={showAll}>
             Show every player
           </button>
         )}
@@ -99,7 +99,7 @@ export function ComputersPanel({
                   <span>
                     <button
                       type="button"
-                      className="pa-small-button"
+                      className="pa-btn pa-btn-sm"
                       aria-label={`Remove ${computer.name} from ${computer.displayName}`}
                       aria-expanded={asking}
                       onClick={() => setConfirming(asking ? null : computer.deviceId)}
@@ -121,7 +121,7 @@ export function ComputersPanel({
                     </p>
                     <button
                       type="button"
-                      className="pa-button pa-button-warn"
+                      className="pa-btn pa-btn-danger"
                       onClick={() => {
                         setConfirming(null);
                         void run(
@@ -132,11 +132,7 @@ export function ComputersPanel({
                     >
                       Remove computer
                     </button>
-                    <button
-                      type="button"
-                      className="pa-button pa-button-quiet"
-                      onClick={() => setConfirming(null)}
-                    >
+                    <button type="button" className="pa-btn" onClick={() => setConfirming(null)}>
                       Cancel
                     </button>
                   </div>

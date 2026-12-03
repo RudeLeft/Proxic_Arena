@@ -143,7 +143,7 @@ export function AccountPage() {
               required
               onChange={(event) => setDisplayName(event.target.value)}
             />
-            <button type="submit" className="pa-button" disabled={!displayNameOk(displayName)}>
+            <button type="submit" className="pa-btn" disabled={!displayNameOk(displayName)}>
               Save
             </button>
             {/* Spec 0041: required, at most 12, so every place shows it whole. */}
@@ -232,7 +232,7 @@ export function AccountPage() {
             </div>
             <button
               type="submit"
-              className="pa-button"
+              className="pa-btn"
               disabled={
                 currentPassword.length === 0 || passwordMissing(newPassword, newAgain).length > 0
               }
@@ -276,7 +276,7 @@ export function AccountPage() {
             </span>
             <button
               type="button"
-              className="pa-button pa-button-warn"
+              className="pa-btn pa-btn-danger"
               onClick={() => void everywhere()}
             >
               Sign out everywhere
@@ -395,7 +395,7 @@ function AvatarPicker() {
           </p>
           <button
             type="button"
-            className="pa-button pa-button-quiet pa-avatar-toggle"
+            className="pa-btn pa-avatar-toggle"
             aria-expanded={open}
             aria-controls="avatar-choices"
             onClick={() => {

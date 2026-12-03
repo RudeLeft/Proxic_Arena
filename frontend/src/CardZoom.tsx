@@ -140,7 +140,7 @@ export function CardZoom({
           {card.backArtUrl && (
             <button
               type="button"
-              className="pa-button pa-zoom-turn"
+              className="pa-btn pa-btn-second pa-zoom-turn"
               aria-pressed={turned}
               onClick={() => setTurned(!turned)}
             >

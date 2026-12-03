@@ -99,7 +99,7 @@ export function ResetPage() {
               It may have been used already or replaced by a newer one, or it may have expired
               (links last an hour). Ask the person who runs your Proxic Arena for a new one.
             </p>
-            <Link className="pa-button pa-button-wide" to="/login">
+            <Link className="pa-btn pa-btn-main pa-btn-wide" to="/login">
               Go to sign in
             </Link>
           </section>
@@ -159,7 +159,7 @@ export function ResetPage() {
 
               <button
                 type="submit"
-                className="pa-button pa-button-wide"
+                className="pa-btn pa-btn-main pa-btn-wide"
                 disabled={busy || missing.length > 0}
               >
                 {busy ? "Saving…" : "Save password and sign in"}

@@ -166,7 +166,7 @@ export function ReportButton({ place, game }: { place: "header" | "game"; game?:
       {place === "header" ? (
         <button
           type="button"
-          className="pa-report-button"
+          className="pa-btn pa-btn-sm pa-btn-second pa-report-button"
           disabled={busy}
           onClick={() => void press()}
           aria-label="Report a problem or an idea"
@@ -321,7 +321,7 @@ export function ReportDialog({
         ? {
             where,
             ...(where === "In a game" && part ? { part } : {}),
-            ...(cards.length ? { cards } : {}),
+            ...(where === "In a game" && cards.length ? { cards } : {}),
             happened,
             ...(expected ? { expected } : {}),
             ...(impact ? { impact } : {}),
@@ -392,7 +392,7 @@ export function ReportDialog({
           </span>
           {game && <span className="pa-report-note">Your game carried on the whole time.</span>}
           <div className="pa-report-actions">
-            <button type="button" className="pa-report-quiet" onClick={onClose} autoFocus>
+            <button type="button" className="pa-btn pa-btn-quiet" onClick={onClose} autoFocus>
               {game ? "Back to the game" : "Close"}
             </button>
           </div>
@@ -409,6 +409,23 @@ export function ReportDialog({
         aria-label="Report a problem or an idea"
         onPaste={(event) => addPicture(event.clipboardData.files[0])}
       >
+        {/* Spec 0132 (review #16) -- the window's title in the card-title face,
+            on the panel top every page uses; the tabs below choose which. */}
+        <div className="pa-panel-head pa-report-head">
+          <h2 className="pa-panel-title">
+            {kind === "PROBLEM" ? "Report a problem" : "Suggest an idea"}
+          </h2>
+          <div className="pa-panel-actions">
+            <button
+              type="button"
+              className="pa-btn pa-btn-sm pa-btn-quiet"
+              aria-label="Close"
+              onClick={onClose}
+            >
+              ✕
+            </button>
+          </div>
+        </div>
         <div className="pa-report-tabs" role="tablist">
           <button
             ref={first}
@@ -464,55 +481,58 @@ export function ReportDialog({
                   </Field>
                 )}
               </div>
-              <div className="pa-report-field">
-                <span>
-                  Which cards?{" "}
-                  <span className="pa-report-note">
-                    (optional{game ? ": pick from this game, or type a name" : ""})
+              {/* Spec 0132 (review #16) -- asked only about a game. */}
+              {where === "In a game" && (
+                <div className="pa-report-field">
+                  <span>
+                    Which cards?{" "}
+                    <span className="pa-report-note">
+                      (optional{game ? ": pick from this game, or type a name" : ""})
+                    </span>
                   </span>
-                </span>
-                <div className="pa-report-cards">
-                  {cards.map((card) => (
-                    <button
-                      type="button"
-                      key={card}
-                      className="pa-report-card"
-                      aria-label={`Remove ${card}`}
-                      onClick={() => setCards(cards.filter((c) => c !== card))}
-                    >
-                      {card} ×
-                    </button>
-                  ))}
-                  <input
-                    list="pa-report-card-names"
-                    value={cardText}
-                    placeholder="Add a card…"
-                    aria-label="Add a card"
-                    onChange={(e) => {
-                      const value = e.target.value;
-                      if (game?.cards.includes(value)) addCard(value);
-                      else setCardText(value);
-                    }}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter") {
-                        e.preventDefault();
-                        addCard(cardText);
-                      }
-                    }}
-                  />
-                  <datalist id="pa-report-card-names">
-                    {(game?.cards ?? []).map((name) => (
-                      <option key={name} value={name} />
+                  <div className="pa-report-cards">
+                    {cards.map((card) => (
+                      <button
+                        type="button"
+                        key={card}
+                        className="pa-report-card"
+                        aria-label={`Remove ${card}`}
+                        onClick={() => setCards(cards.filter((c) => c !== card))}
+                      >
+                        {card} ×
+                      </button>
                     ))}
-                  </datalist>
+                    <input
+                      list="pa-report-card-names"
+                      value={cardText}
+                      placeholder="Add a card…"
+                      aria-label="Add a card"
+                      onChange={(e) => {
+                        const value = e.target.value;
+                        if (game?.cards.includes(value)) addCard(value);
+                        else setCardText(value);
+                      }}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter") {
+                          e.preventDefault();
+                          addCard(cardText);
+                        }
+                      }}
+                    />
+                    <datalist id="pa-report-card-names">
+                      {(game?.cards ?? []).map((name) => (
+                        <option key={name} value={name} />
+                      ))}
+                    </datalist>
+                  </div>
                 </div>
-              </div>
+              )}
               <Field label="What happened?" note="needed">
                 <textarea
                   rows={3}
                   value={happened}
                   maxLength={4000}
-                  placeholder="I cast Lightning Bolt at Pat’s Goblin Guide and it hit me instead."
+                  placeholder="For example: I cast Lightning Bolt at Pat’s Goblin Guide and it went to the wrong target."
                   onChange={(e) => setHappened(e.target.value)}
                 />
               </Field>
@@ -652,12 +672,12 @@ export function ReportDialog({
           )}
         </div>
         <div className="pa-report-actions">
-          <button type="button" className="pa-report-quiet" onClick={onClose}>
+          <button type="button" className="pa-btn pa-btn-quiet" onClick={onClose}>
             Cancel
           </button>
           <button
             type="button"
-            className="pa-report-send"
+            className="pa-btn pa-btn-main"
             disabled={!ready || sending}
             onClick={() => void send()}
           >

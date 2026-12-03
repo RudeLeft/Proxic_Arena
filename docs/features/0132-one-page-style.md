@@ -125,3 +125,101 @@ None open. All were answered on the canvas (2026-12-03).
 ## Amendments
 
 None.
+
+## As built (2026-12-03, branch p0132)
+
+Built on branch `p0132` from `5e3a96c3`. "RUN" = run here on this tree; "SOURCE" = read from the code;
+"INFERENCE" = not proven (EVID-001). Evidence pictures and numbers are in the owner's git-ignored
+`local/notes/p0132/`.
+
+### What changed, by scope item
+
+| Item | Where |
+|---|---|
+| 1 Type roles | `styles.css`: two new steps on the spec 0017 scale, `--pa-size-panel` (21 px) and `--pa-size-title` (34 px), and `--pa-leading-heading` (1.1, a fixed line height for card-title headings); `typeScale.test.ts` knows both steps and now also reads `report.css`. The roles are classes in `shell/base.css`: `.pa-page-title`, `.pa-panel-title`, `.pa-name` / `.pa-name-lg` (18 / 24 px), `.pa-group` (Barlow capitals 13 px with the hair line), `.pa-number` (Barlow bold, tabular digits). |
+| 2 Page title row | `.pa-page-head`, `.pa-page-title`, `.pa-page-sub`, `.pa-page-actions` (`base.css`), with the short gold rule. Built, not yet on any page (0133-0139). |
+| 3 Panel top | `.pa-panel-head` with a `.pa-panel-title` child, `.pa-panel-note`, `.pa-panel-actions` (`base.css`). The rules are keyed on the title child (`.pa-panel-head:has(> .pa-panel-title)`): the class name was already used by the lobby's small-capital panel labels and by the game's chat panel (`game.css` `.gs-chat-panel .pa-panel-head`), which must not change; those keep their look until each page adopts the title. Used today by the report window. |
+| 4 One button family | `.pa-btn` (plain), `.pa-btn-main`, `.pa-btn-second`, `.pa-btn-quiet`, `.pa-btn-danger`, sizes 40 px and `.pa-btn-sm` 32 px, `.pa-btn-wide`, all Barlow capitals, 6 px corners (`base.css`). Every button outside the game screen moved to it (every page `.tsx` under `src/` and `src/shell/`, the report window included); the old page-only styles are gone (`.pa-small-button*`, `.pa-button-warn/-wide/-accept/-close/-ask/-brassline`, `.pa-report-quiet/-send/-danger`; `.pa-button-row` is now `.pa-btn-row`). The game screen keeps `.pa-button`, `.pa-button-quiet`, `.pa-button-brass`, unchanged. The chat panel is drawn in both places, so `ChatPanel` (`LobbyChat.tsx`) takes `look="game"` from `battlefield/GameChat.tsx` and keeps the game's classes there. Notices' buttons on a page (`.pa-notes-page .pa-note-button`) take the family's look; on the table they are unchanged. |
+| 5 Status words and tags | `.pa-status-word` (`-ok`, `-warn`, `-bad`; a dot and a word) and `.pa-tag` (`-gold`, `-green`), `base.css`. The name `.pa-status` was taken (the lobby's room pill), hence `-word`. Built, not yet on a page. |
+| 6 Notices with a symbol | `.pa-notice-mark` is a filled 22 px circle with "×" (error), "!" (warning, and a plain notice) or "✓" (done) drawn by `::before` (`base.css`). The cross is drawn in the reading face at 18 px: the display face's cross was too small to read (seen in the first sign-in screenshot). |
+| 7 Top bar | `.pa-tab`: Barlow capitals, the page you are on with a gold underline on the header's bottom edge and a soft glow (on screens over 720 px; the phone menu, spec 0006, is unchanged). Report is `.pa-btn .pa-btn-sm .pa-btn-second`, Sign out `.pa-btn .pa-btn-sm` (`Shell.tsx`, `ReportDialog.tsx` `ReportButton`). |
+| 8 Sign in | `LoginPage.tsx`: "Sign in" (`.pa-page-title`) at the top of the form; the notice moved into a slot inside the form (`.pa-signin-slot`, 48 px kept when empty) above the button; the column is held from the top (`.pa-signin-steady`) so a taller notice (the short wait) cannot move the form either; the closing line "Forgot your password? Ask the person who runs this Arena to send you a reset link." |
+| 9 Report window | `ReportDialog.tsx`, `report.css`: a panel top with the title ("Report a problem" / "Suggest an idea") in the card-title face and a quiet ✕; the two kinds as tabs in the top bar's Barlow capitals; the example starts "For example:" and every placeholder is dim (#6f7782) and italic; "Which cards?" is drawn, and its cards sent, only when "Where were you?" is "In a game". Buttons: Cancel quiet, Send main; Admin › Reports: Download (.zip) second (never a main beside Delete), Delete danger, Keep and Save note small plain. |
+| 10 Card-title font | `frontend/src/assets/fonts/card-title.woff2` trimmed with the spec's command: **35,724 → 25,248 bytes** (RUN; fontTools 4.68.0). Not preloaded (`index.html` preloads only Barlow 700, unchanged); `font-display: swap` kept. The command and the check are in `frontend/src/assets/fonts/README`. |
+
+Also: `scripts/check-card-title-font.py` (F-0132-B; its `--self-test` added to `ci.yml`, standard library only),
+`docs/operations/SOFTWARE_INDEX.md` (fontTools on the PC; the script's exception to "standard library only"),
+`ErrorBoundary.tsx`'s two buttons in the family, `e2e/admin.spec.ts` (`.pa-small-button` → `.pa-btn` in one selector).
+
+**One departure from the canvas, for Phase 11:** buttons and tabs are Barlow **700**, not the canvas's 600. At 600,
+the first measure (below) showed Sign in and the Deck Depot fetching a second Barlow file (+22.3 KB each, cold);
+700 is the weight `index.html` already preloads. The difference is a slightly heavier stroke. Regular buttons are
+16 px (`--pa-size-base`), not the canvas's 15 px, which is not on the scale.
+
+### Acceptance tests (RUN, this tree)
+
+- **F-0132-A** (looks match canvas 0): screenshots at 1920×1080 on stack B, read by eye: `signin-before.png`,
+  `signin-wrong-password.png`, `signin-notice-zoom.png`, `report-window.png`, `report-window-in-a-game.png`,
+  `report-window-idea.png`, `topbar-{lobby,hall,decks,account,admin}.png`, `topbars-all.png`, `page-*.png`.
+  Computed styles read in the browser: the sign-in title and the report title are `"Proxic Card Title"` at 34 / 21 px.
+- **F-0132-B**: `python scripts/check-card-title-font.py <forge-2.0.16 res>/cardsfolder <trimmed> <full>`:
+  **35,419 card names, OK, exit 0**: no name needs a letter the trim dropped. Two names, "Bespoke Bō" and
+  "Hamato Ninpō" (U+014D), are not in the full font either (the browser's fallback draws that letter before and
+  after alike). The trimmed file maps 219 code points, the full 280. Bite: against a Basic-Latin-only cut the
+  check fails with 91 names (Éowyn, Óin the Brave, ...); `--self-test` covers both outcomes.
+- **F-0132-C** (the battlefield's names look the same): `/dev/board` (seeds 3 and 7, 23 permanents) drawn with the
+  trimmed file and with the full file served in its place: **not pixel-identical**. 145 and 172 pixels differ per
+  board (a different font: 11,000+), all in the letter "n" before "g" ("Serra Angel"):
+  `lab-board-name-zoom-full-top-trimmed-bottom.png`; at the board's size the two look the same. A wider check over
+  493 card names (every name with a letter beyond ASCII, and 400 more) found the same, only on "n" + "g" words
+  (`fontcmp-*.png`). Cause (INFERENCE, from the font's tables): the full file's contextual-alternates lookup lists
+  its glyphs out of order (fontTools warns "GSUB/GPOS Coverage is not sorted"), so the browser misses "g" in it and
+  never applies the font's alternate "n" before "g"; the trimmed file is written with the list sorted, so the
+  alternate now applies as the font's designer meant. Kept the trimmed file, since the spec's rule for keeping it is
+  F-0132-B, which passes. **For the owner:** if the "n" must stay exactly as before, the full file can come back
+  (`git checkout 5e3a96c3 -- frontend/src/assets/fonts/card-title.woff2`), costing the 10.5 KB.
+- **F-0132-D** (loading, `ci/measure.mjs loading --runs 3 --engines chromium --links local,slow4g`, stack B,
+  `PROXIC_LOAD_GAME=0`, compared with BASELINE.md's `baseline-run`; `local/notes/p0132/loading-run/summary.md`):
+  - Sign-in cold: **+26.3 KB, +1 request** (the trimmed font 25.2 KB; the shared pieces' CSS +1 KB). Usable
+    56 → 55 ms local (baseline 50), 1,227 → 1,220 ms slow 4G.
+  - Every other page's cold usable time is inside ±10% of the baseline except **Account, slow 4G: 2,211 ms against
+    1,916** (+15%). The baseline's own three runs there were 1,916 / 2,192 / 1,895 (its summary marks them not
+    steady); this run's were steady near the baseline's middle run, and the page fetches less than before
+    (200.7 against 222.1 KB, one request fewer). Recorded, not explained.
+  - Bytes: lobby and Status unchanged (±1 KB); Hall, Account and Admin about 21 KB less (the old tabs and buttons
+    fetched Barlow 600, the 700 family does not); Deck Depot cold +5.3 KB, which is +26.8 KB of deck pictures
+    (`imageKb`) less the font it no longer fetches: its in-app first visit fetched only `/api/decks` and two
+    `.webp` pictures (RUN), so the difference is the stack's deck data against the baseline's (INFERENCE), not code.
+  - The card-title font is never preloaded (`index.html`, unit test). In-app and tab-click times moved by a few
+    milliseconds either way, inside the measure's one-frame step.
+  - A first run with the canvas's weight 600 (`loading-run-1-weight600/`) is what found the extra Barlow file.
+- **F-0132-E**: the sign-in form's box is x 750, y 376, 420 × 435 before and after a wrong password (browser,
+  `facts.json`). Unit: `wording0114pages.test.tsx` "spec 0132 (review #18)": the slot is in the form before any
+  notice and the alert lands in it.
+- **F-0132-F**: browser: "Which cards?" 0 times on the lobby, 1 after choosing "In a game"; the placeholder reads
+  "For example: …", computed `::placeholder` rgb(111, 119, 130), italic. Unit: `wording0114pages.test.tsx`
+  "spec 0132 (F-0132-F)".
+- **F-0132-G**: `oneStyle0132.test.ts`: every `<button>` in every page file is the family's or one of the named
+  controls that are not a button kind (tabs, radio answers, menu items, a two-way switch's sides, chips, folds,
+  whole-row openers, the card close-up's arrows, the notices' cross...), each with its reason in the test; no old
+  button class is left in a page file or in `base.css` / `app.css` / `report.css`; the family's five kinds, two sizes,
+  corners, capitals and weight. `App.tsx` (the /status page, 0139) and `matchText.tsx` (the game screen's words)
+  are left out by name, with the reason.
+- **F-0132-H**: `typeScale.test.ts` passes with the two new steps named.
+- **Bites (TEST-004), RUN**: "Which cards?" always shown → F test fails; the notice outside the slot → sign-in test
+  fails; one Deck Depot button back to `pa-small-button` → 2 tests fail; an Admin button with no family class →
+  1 fails.
+- **Browser specs whose code was touched** (stack B, Edge, no retries): `auth`, `lobby`, `decks`, `admin`,
+  `notices`, `sharing`, `kept-data`, `foundation`, and `match-report` (a real two-player game: the report from the
+  game's coin reaches the admin): 66 passed, 7 skipped (their own conditions); `notices` first failed for a missing
+  local file (`Test Deck/ci-deck.zip`, git-ignored, copied in) and then passed 3/3.
+- tsc, eslint, prettier, vitest (whole frontend), `check-wording.py --source` (1,639 strings, 0 hits),
+  `check-doc-refs.py`, `check-software-index.py`: pass. The full local gate set (worker both orders, server ktlint/detekt/tests, npm ci, tsc, eslint, prettier, vitest, vite build, doc refs, check-deltas, as-sent-traces, test-switch): 0 FAIL.
+
+### Not done, or open
+
+- The page title row, status words, tags, group labels and names are built but not put on any page (0133-0139).
+  The lobby's and the game chat's `.pa-panel-head` labels keep their small capitals.
+- The /status page (`App.tsx`) keeps its buttons (its look is 0139's).
+- F-0132-C is not pixel-identical (above): an owner call.
+- WebKit and Firefox were not measured (as the baseline).

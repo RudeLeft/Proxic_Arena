@@ -63,7 +63,7 @@ export function DeckBuilderLink() {
           pictures and tokens to your Deck Depot, and follows this Arena&apos;s deck rules. It
           can&apos;t play, join rooms, share or delete decks, or change your account.
         </p>
-        <button type="button" className="pa-button" onClick={() => void link()}>
+        <button type="button" className="pa-btn" onClick={() => void link()}>
           Link a computer
         </button>
         {code && (
@@ -102,7 +102,7 @@ export function DeckBuilderLink() {
           </span>
           <button
             type="button"
-            className="pa-button pa-button-warn"
+            className="pa-btn pa-btn-danger"
             aria-label={`Remove ${device.name}`}
             onClick={() => void remove(device)}
           >

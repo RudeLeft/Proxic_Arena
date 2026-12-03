@@ -1,0 +1,192 @@
+// Spec 0132 -- one style for every page.
+//
+// F-0132-G: no button outside the game screen is left in the old styles.
+// Every <button> in a page file (everything but battlefield/, the game
+// screen, which keeps its own look) is one of the button family (`pa-btn`),
+// or is one of the named controls below that is not a button kind at all (a
+// tab, a choice, a fold, a whole-row opener...). The old button classes are
+// gone from the page files and from the page stylesheets.
+//
+// F-0132-H is typeScale.test.ts; the card-title font's trim (F-0132-B) is
+// scripts/check-card-title-font.py.
+
+import { readFileSync, readdirSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { describe, expect, it } from "vitest";
+
+const here = fileURLToPath(new URL(".", import.meta.url));
+const read = (path: string) => readFileSync(`${here}${path}`, "utf8");
+
+/** Files outside battlefield/ that are not a page outside the game, and why. */
+const NOT_A_PAGE: Record<string, string> = {
+  "App.tsx": "the /status server check, whose look is spec 0139's",
+  "matchText.tsx": "the game screen's own words and its name search",
+};
+
+/** Every page file: .tsx under src/ and src/shell/, tests and the game screen left out. */
+const PAGE_FILES = [
+  ...readdirSync(here).filter((f) => f.endsWith(".tsx")),
+  ...readdirSync(`${here}shell`)
+    .filter((f) => f.endsWith(".tsx"))
+    .map((f) => `shell/${f}`),
+].filter((f) => !/\.test\.tsx$/.test(f) && !(f in NOT_A_PAGE));
+
+/** The controls that are not a button kind, and why. */
+const NOT_A_BUTTON_KIND: Record<string, string> = {
+  "pa-chip-button": "a filter chip",
+  "pa-report-pill": "one of a choice's answers",
+  "pa-report-card": "a chosen card, pressed to remove it",
+  "pa-report-link": "a link inside a sentence",
+  "pa-report-coin": "the game screen's report coin",
+  "pa-size-option": "one side of a two-way switch",
+  "pa-icon-choice": "a picture to pick",
+  "pa-avatar-choice": "a face to pick",
+  "pa-emoji": "an emoji to add",
+  "pa-react-pick": "a reaction to pick",
+  "pa-reaction": "a reaction count, pressed to join it",
+  "pa-react-open": "opens the reaction row",
+  "pa-note-button": "a notice's button (shared with the table; page look in app.css)",
+  "pa-note-close": "a notice's close cross",
+  "pa-menu-toggle": "the phone menu (best effort, UI-006)",
+  "pa-offline-toggle": "a fold",
+  "pa-library-fold": "a fold",
+  "pa-reports-row": "a whole row that opens a report",
+  "pa-admin-signin-line": "a whole row that opens a sign-in",
+  "pa-admin-menu-warn": "a menu item",
+  "pa-zoom-step": "the card close-up's arrows",
+  "pa-zoom-close": "the card close-up's close",
+  "pa-hp-help-button": "a round help mark",
+  "pa-card-art": "a card picture",
+};
+
+/** Each <button ...> opening tag in [source], whole (braces and strings respected). */
+function buttonTags(source: string): string[] {
+  const tags: string[] = [];
+  let at = source.indexOf("<button");
+  while (at !== -1) {
+    let depth = 0;
+    let quote: string | null = null;
+    let end = at + 1;
+    for (; end < source.length; end++) {
+      const ch = source[end]!;
+      if (quote) {
+        if (ch === quote) quote = null;
+        continue;
+      }
+      if (ch === '"' || ch === "`") quote = ch;
+      else if (ch === "{") depth++;
+      else if (ch === "}") depth--;
+      else if (ch === ">" && depth === 0) break;
+    }
+    tags.push(source.slice(at, end + 1));
+    at = source.indexOf("<button", end);
+  }
+  return tags;
+}
+
+describe("spec 0132: one button family outside the game screen (F-0132-G)", () => {
+  it("finds the page files and their buttons", () => {
+    expect(PAGE_FILES).toContain("LoginPage.tsx");
+    expect(PAGE_FILES).toContain("shell/Shell.tsx");
+    expect(PAGE_FILES.some((f) => f.startsWith("battlefield/"))).toBe(false);
+    const all = PAGE_FILES.flatMap((f) => buttonTags(read(f)));
+    expect(all.length).toBeGreaterThan(80);
+  });
+
+  for (const file of PAGE_FILES) {
+    it(`${file}: every button is the family's, or a named control`, () => {
+      const off = buttonTags(read(file)).filter((tag) => {
+        if (/\bpa-btn\b/.test(tag)) return false;
+        // A tab, a radio answer or a menu item: not a button kind.
+        if (/role="(tab|radio|menuitem|menuitemradio)"/.test(tag)) return false;
+        // One side of a two-way switch, styled by its group (the Hall's season/all).
+        if (/aria-pressed=/.test(tag) && !/className=/.test(tag)) return false;
+        return !Object.keys(NOT_A_BUTTON_KIND).some((name) =>
+          new RegExp(`\\b${name}\\b`).test(tag),
+        );
+      });
+      expect(off, `buttons in the old styles in ${file}`).toEqual([]);
+    });
+
+    it(`${file}: no old button class`, () => {
+      const lines = read(file).split("\n");
+      const old = lines.filter(
+        (line) =>
+          /\bpa-(small-button|button|report-(quiet|send|danger))\b/.test(line) &&
+          // The chat's buttons when it is drawn inside the game screen.
+          !(file === "LobbyChat.tsx" && /look === "game"/.test(line)),
+      );
+      expect(old, `old button classes in ${file}`).toEqual([]);
+    });
+  }
+
+  it("the page stylesheets have no old button styles left", () => {
+    for (const sheet of ["shell/base.css", "shell/app.css", "report.css"]) {
+      const css = read(sheet);
+      for (const gone of [
+        "pa-small-button",
+        "pa-button-warn",
+        "pa-button-wide",
+        "pa-button-accept",
+        "pa-button-close",
+        "pa-button-ask",
+        "pa-button-brassline",
+        "pa-button-row",
+        "pa-report-quiet",
+        "pa-report-send",
+        "pa-report-danger",
+      ]) {
+        expect(css, `${gone} in ${sheet}`).not.toMatch(new RegExp(`\\.${gone}\\b`));
+      }
+    }
+  });
+
+  it("the family has its five kinds and two sizes", () => {
+    const base = read("shell/base.css");
+    for (const kind of [
+      "pa-btn",
+      "pa-btn-main",
+      "pa-btn-second",
+      "pa-btn-quiet",
+      "pa-btn-danger",
+    ]) {
+      expect(base).toMatch(new RegExp(`\\.${kind} \\{`));
+    }
+    expect(base).toMatch(/\.pa-btn \{[^}]*min-height: 40px;/);
+    expect(base).toMatch(/\.pa-btn-sm \{[^}]*min-height: 32px;/);
+    expect(base).toMatch(/\.pa-btn \{[^}]*border-radius: 6px;/);
+    expect(base).toMatch(/\.pa-btn \{[^}]*text-transform: uppercase;/);
+    // P11-E14: the buttons and tabs use the display face's preloaded weight
+    // (700), so no page fetches another font file for them (F-0132-D).
+    expect(base).toMatch(/\.pa-btn \{[^}]*font-weight: 700;/);
+    expect(base).toMatch(/\.pa-tab \{[^}]*font-weight: 700;/);
+  });
+});
+
+describe("spec 0132: the shared pieces", () => {
+  const base = read("shell/base.css");
+  it("notices start with a symbol drawn in CSS: x, ! and a tick (review #17)", () => {
+    expect(base).toMatch(/\.pa-notice-bad \.pa-notice-mark::before \{\s*content: "\\00d7";/);
+    expect(base).toMatch(/\.pa-notice-mark::before \{\s*content: "!";/);
+    expect(base).toMatch(/\.pa-notice-ok \.pa-notice-mark::before \{\s*content: "\\2713";/);
+  });
+
+  it("page and panel titles are in the card-title face with a fixed line height", () => {
+    for (const piece of ["pa-page-title", "pa-panel-title"]) {
+      const rule = new RegExp(`\\.${piece} \\{([^}]*)\\}`).exec(base)?.[1] ?? "";
+      expect(rule, piece).toMatch(/font-family: var\(--pa-card\);/);
+      expect(rule, piece).toMatch(/line-height: var\(--pa-leading-heading\);/);
+    }
+    expect(base).toMatch(/\.pa-page-title \{[^}]*font-size: var\(--pa-size-title\);/);
+    expect(base).toMatch(/\.pa-panel-title \{[^}]*font-size: var\(--pa-size-panel\);/);
+    expect(read("styles.css")).toMatch(/--pa-leading-heading: [0-9.]+;/);
+  });
+
+  it("the card-title font is swapped in, never preloaded (P11-E14)", () => {
+    const styles = read("styles.css");
+    const face = /@font-face \{[^}]*"Proxic Card Title"[^}]*\}/.exec(styles)?.[0] ?? "";
+    expect(face).toMatch(/font-display: swap;/);
+    const html = readFileSync(fileURLToPath(new URL("../index.html", import.meta.url)), "utf8");
+    expect(html).not.toMatch(/card-title/);
+  });
+});

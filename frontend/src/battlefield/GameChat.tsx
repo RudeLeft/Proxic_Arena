@@ -348,6 +348,7 @@ export function GameChat({
             title="Game chat"
             inputLabel="Message the game"
             className="gs-chat-panel"
+            look="game"
             onSay={(text) => send({ type: "CHAT", text, scope: "game" })}
             onReact={(lineId, emoji, on) =>
               send({ type: "REACT", lineId, emoji, on, scope: "game" })

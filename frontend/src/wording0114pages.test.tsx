@@ -176,6 +176,32 @@ describe("the account pages (W2-008..W2-017)", () => {
     ).toBeTruthy();
   });
 
+  it("spec 0132 (review #18): Sign in's title, its notice in the form's kept slot, the forgot line", async () => {
+    held.auth = { status: "anonymous" };
+    held.signIn = () =>
+      Promise.resolve({
+        errorCode: "INVALID_CREDENTIALS",
+        detail: "That username and password do not match.",
+      });
+    serve({});
+    const { container } = page(<LoginPage />);
+    expect(screen.getByRole("heading", { name: "Sign in" })).toBeTruthy();
+    expect(
+      screen.getByText(
+        "Forgot your password? Ask the person who runs this Arena to send you a reset link.",
+      ),
+    ).toBeTruthy();
+    const slot = container.querySelector("form .pa-signin-slot");
+    expect(slot, "the slot is there before any notice").not.toBeNull();
+    fireEvent.change(screen.getByLabelText("Username"), { target: { value: "pat" } });
+    fireEvent.change(screen.getByLabelText("Password", { exact: true }), {
+      target: { value: "pw" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Sign in" }));
+    const alert = await screen.findByRole("alert");
+    expect(slot!.contains(alert)).toBe(true);
+  });
+
   it("W2-017: signing in too often", async () => {
     held.auth = { status: "anonymous" };
     held.signIn = () =>
@@ -566,6 +592,20 @@ describe("the report dialog (W2-077..W2-080)", () => {
     expect(screen.getByText("Turn 3 · Sam’s turn")).toBeTruthy();
     expect(whoseTurnWords(false, null)).toBe("the other player’s turn");
     expect(whoseTurnWords(true, "Me")).toBe("Your turn");
+  });
+
+  it("spec 0132 (F-0132-F): the title, a dim example, and 'Which cards?' only in a game", async () => {
+    serve({ "/api/version": () => json({ proxicVersion: "1.80.0" }) });
+    page(<ReportDialog picture={null} onClose={() => {}} />, "/play");
+    await settle();
+    expect(screen.getByRole("heading", { name: "Report a problem" })).toBeTruthy();
+    const happened = screen.getByLabelText(/What happened\?/);
+    expect(happened.getAttribute("placeholder")).toMatch(/^For example: /);
+    // On the lobby the question is not asked...
+    expect(screen.queryByText(/Which cards\?/)).toBeNull();
+    // ...and it is, once "In a game" is chosen.
+    fireEvent.change(screen.getByLabelText("Where were you?"), { target: { value: "In a game" } });
+    expect(screen.getByText(/Which cards\?/)).toBeTruthy();
   });
 
   it("W2-079: the sent note names the report's number once", async () => {

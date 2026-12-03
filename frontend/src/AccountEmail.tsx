@@ -74,7 +74,7 @@ export function AccountEmail() {
           onChange={(event) => setDraft(event.target.value)}
           required
         />
-        <button type="submit" className="pa-button" disabled={draft.trim() === (email ?? "")}>
+        <button type="submit" className="pa-btn" disabled={draft.trim() === (email ?? "")}>
           Save email address
         </button>
         {message && (

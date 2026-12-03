@@ -71,7 +71,7 @@ export function UpdateWaitingPanel() {
         </span>
         <button
           type="button"
-          className={on ? "pa-button pa-button-quiet" : "pa-button pa-button-brass"}
+          className={on ? "pa-btn" : "pa-btn pa-btn-main"}
           aria-pressed={on}
           disabled={busy || state === null}
           onClick={() => void toggle()}

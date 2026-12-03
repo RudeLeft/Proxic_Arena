@@ -1,8 +1,11 @@
 /* Foundation UI styling — PHASE_01 1.68. Diagnostic, not the game. */
 
-/* Spec 0032 — the card-title face, used on the battlefield only (card
-   names and types, the numbers, names and big words of the game screen).
-   One bold face, so every weight maps to it rather than a faked one. */
+/* Spec 0032 — the card-title face: the battlefield's card names and types,
+   the numbers, names and big words of the game screen; and, since spec 0132,
+   the headings and the names of things on every page. One bold face, so
+   every weight maps to it rather than a faked one. Trimmed to the Latin
+   letters card names use (spec 0132, assets/fonts/README); never preloaded,
+   and swapped in when it arrives, so it never holds a page back (P11-E14). */
 @font-face {
   font-family: "Proxic Card Title";
   src: url("./assets/fonts/card-title.woff2") format("woff2");
@@ -144,12 +147,17 @@
   --pa-size-base: 1rem; /* 16px: reading text, inputs, rows */
   --pa-size-lg: 1.125rem; /* 18px: card titles, room names, buttons */
   --pa-size-xl: 1.5rem; /* 24px: page and room titles, big names */
+  --pa-size-panel: 1.3125rem; /* 21px: a panel's title (spec 0132) */
   --pa-size-2xl: 2rem; /* 32px: the largest headings */
+  --pa-size-title: 2.125rem; /* 34px: a page's title (spec 0132) */
   --pa-size-result: 5rem; /* 80px: the game's result banner only (Phase 9 W-24) */
   --pa-track-caps: 0.12em; /* spaced capitals */
   --pa-track-button: 0.08em; /* buttons */
   --pa-leading: 1.45; /* reading text */
   --pa-leading-tight: 1.15; /* headings */
+  /* Spec 0132: a heading in the card-title face keeps this line height
+     whichever face draws it, so the swap from the fallback moves nothing. */
+  --pa-leading-heading: 1.1;
 }
 
 * {

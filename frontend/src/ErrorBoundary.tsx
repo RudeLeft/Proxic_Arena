@@ -59,10 +59,14 @@ export class ErrorBoundary extends Component<Props, State> {
             This can happen when Proxic Arena is updated while the page is open. Reloading the page
             usually fixes it; your decks and games are kept.
           </p>
-          <button type="button" onClick={() => window.location.reload()}>
+          <button
+            type="button"
+            className="pa-btn pa-btn-main"
+            onClick={() => window.location.reload()}
+          >
             Reload the page
           </button>{" "}
-          <button type="button" onClick={this.reset}>
+          <button type="button" className="pa-btn" onClick={this.reset}>
             Try again
           </button>
         </section>

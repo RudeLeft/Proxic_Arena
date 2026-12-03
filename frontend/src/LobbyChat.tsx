@@ -39,6 +39,7 @@ export function ChatPanel({
   inputLabel = "Message the lobby",
   onClose,
   className = "",
+  look = "page",
 }: {
   lobby: LobbyState;
   me: string | null;
@@ -51,6 +52,8 @@ export function ChatPanel({
   /** Spec 0013 — with this, a Close beside Send. */
   onClose?: () => void;
   className?: string;
+  /** Spec 0132 -- the page's button family; the game's chat keeps the game screen's buttons. */
+  look?: "page" | "game";
 }) {
   const headingId = useId();
   // Spec 0131 -- "away N minutes" on each face moves with the clock.
@@ -261,7 +264,7 @@ export function ChatPanel({
         />
         <button
           type="button"
-          className={`pa-button pa-emoji-toggle${pickerOpen ? " pa-emoji-toggle-on" : ""}`}
+          className={`${look === "game" ? "pa-button" : "pa-btn"} pa-emoji-toggle${pickerOpen ? " pa-emoji-toggle-on" : ""}`}
           aria-label="Emoji"
           aria-expanded={pickerOpen}
           onClick={() => setPickerOpen((open) => !open)}
@@ -277,7 +280,7 @@ export function ChatPanel({
             lost without a word. CI caught a fast click doing it. */}
         <button
           type="submit"
-          className="pa-button"
+          className={look === "game" ? "pa-button" : "pa-btn"}
           disabled={draft.trim().length === 0 || lobby.connection !== "open"}
         >
           Send
@@ -285,7 +288,9 @@ export function ChatPanel({
         {onClose && (
           <button
             type="button"
-            className="pa-button pa-button-quiet pa-chat-close"
+            className={
+              look === "game" ? "pa-button pa-button-quiet pa-chat-close" : "pa-btn pa-chat-close"
+            }
             onClick={onClose}
           >
             Close

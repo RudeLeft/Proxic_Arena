@@ -60,7 +60,7 @@ function DeckBuilderPanel() {
           Link your computer once on your Account page. After that, the Proxic Arena Export button
           in the Deck Builder sends the deck, its card pictures and its tokens straight here.
         </p>
-        <Link className="pa-button pa-builder-link" to="/account">
+        <Link className="pa-btn pa-builder-link" to="/account">
           Link a computer on your Account page
         </Link>
         <p className="pa-builder-note">
@@ -132,7 +132,7 @@ function DeckGroup({
                 </span>
                 <button
                   type="button"
-                  className="pa-small-button pa-small-button-warn"
+                  className="pa-btn pa-btn-sm pa-btn-danger"
                   onClick={() => {
                     setConfirming(null);
                     setFailed(null);
@@ -145,7 +145,7 @@ function DeckGroup({
                 </button>
                 <button
                   type="button"
-                  className="pa-small-button"
+                  className="pa-btn pa-btn-sm"
                   onClick={() => setConfirming(null)}
                 >
                   Keep
@@ -167,7 +167,7 @@ function DeckGroup({
                 </span>
                 <button
                   type="button"
-                  className="pa-small-button"
+                  className="pa-btn pa-btn-sm"
                   aria-label={`View ${deck.displayName}`}
                   aria-pressed={deck.deckId === openId}
                   onClick={() => onView(deck.deckId)}
@@ -177,7 +177,7 @@ function DeckGroup({
                 {owned && onDelete && (
                   <button
                     type="button"
-                    className="pa-small-button pa-small-button-faint"
+                    className="pa-btn pa-btn-sm pa-btn-quiet"
                     aria-label={`Delete ${deck.displayName}`}
                     onClick={() => setConfirming(deck.deckId)}
                   >
@@ -307,11 +307,11 @@ function OpenDeck({
                   {problem}
                 </p>
               )}
-              <div className="pa-button-row">
-                <button type="submit" className="pa-button pa-button-brass" disabled={busy}>
+              <div className="pa-btn-row">
+                <button type="submit" className="pa-btn pa-btn-main" disabled={busy}>
                   {busy ? "Saving…" : "Save"}
                 </button>
-                <button type="button" className="pa-button pa-button-quiet" onClick={stop}>
+                <button type="button" className="pa-btn" onClick={stop}>
                   Cancel
                 </button>
               </div>
@@ -327,7 +327,7 @@ function OpenDeck({
                   <button
                     ref={renameButton}
                     type="button"
-                    className="pa-small-button"
+                    className="pa-btn pa-btn-sm"
                     onClick={() => {
                       setName(detail.displayName);
                       setRenaming(true);
@@ -340,7 +340,7 @@ function OpenDeck({
                   <button
                     ref={changeIconButton}
                     type="button"
-                    className="pa-small-button"
+                    className="pa-btn pa-btn-sm"
                     onClick={() => setChoosingIcon(true)}
                   >
                     Change icon
@@ -492,7 +492,7 @@ function SharePanel({ detail, onChanged }: { detail: DeckDetail; onChanged: () =
             <path d="M1 1 L5.5 5.5 L10 1" />
           </svg>
         </span>
-        <button type="submit" className="pa-button" disabled={busy || !chosen}>
+        <button type="submit" className="pa-btn" disabled={busy || !chosen}>
           {busy ? "Sharing…" : "Share"}
         </button>
         <p className="pa-help">
@@ -735,7 +735,7 @@ export default function DecksPage() {
             {library === "failed" ? (
               <div className="pa-library-failed" role="alert">
                 <span>Your decks could not be loaded.</span>
-                <button type="button" className="pa-small-button" onClick={() => void refresh()}>
+                <button type="button" className="pa-btn pa-btn-sm" onClick={() => void refresh()}>
                   Try again
                 </button>
               </div>

@@ -10,8 +10,16 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 
-const SHEETS = ["styles.css", "shell/base.css", "shell/app.css", "battlefield/game.css"];
-const STEPS = ["xs", "sm", "md", "base", "lg", "xl", "2xl", "result"];
+const SHEETS = [
+  "styles.css",
+  "shell/base.css",
+  "shell/app.css",
+  "report.css",
+  "battlefield/game.css",
+];
+// Spec 0132 added two steps the shared page style needs (canvas 0, section
+// B): "panel" (21px, a panel's title) and "title" (34px, a page's title).
+const STEPS = ["xs", "sm", "md", "base", "lg", "xl", "panel", "2xl", "title", "result"];
 
 const read = (path: string) => readFileSync(fileURLToPath(new URL(path, import.meta.url)), "utf8");
 

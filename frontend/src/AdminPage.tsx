@@ -280,7 +280,7 @@ export default function AdminPage() {
           >
             <span aria-hidden="true" className="pa-notice-mark" />
             <span className="pa-notice-text">{message.text}</span>
-            <button type="button" className="pa-small-button" onClick={() => setMessage(null)}>
+            <button type="button" className="pa-btn pa-btn-sm" onClick={() => setMessage(null)}>
               Dismiss
             </button>
           </div>
@@ -439,11 +439,7 @@ function AccountsPanel({
           <span className="pa-spacer" />
           {/* Spec 0014 — accounts by invitation: the person chooses their own
             username and password. */}
-          <button
-            type="button"
-            className="pa-button pa-button-brass"
-            onClick={() => setCreating(true)}
-          >
+          <button type="button" className="pa-btn pa-btn-main" onClick={() => setCreating(true)}>
             + Invite
           </button>
         </div>
@@ -596,7 +592,7 @@ function AccountRow({
         <div className="pa-admin-manage" ref={menuRef}>
           <button
             type="button"
-            className="pa-small-button"
+            className="pa-btn pa-btn-sm"
             aria-haspopup="menu"
             aria-expanded={menuOpen}
             aria-label={`Manage ${name}`}
@@ -747,14 +743,10 @@ function AccountRow({
             onChange={(event) => setEmailDraft(event.target.value)}
             required
           />
-          <button type="submit" className="pa-button">
+          <button type="submit" className="pa-btn">
             Save
           </button>
-          <button
-            type="button"
-            className="pa-button pa-button-quiet"
-            onClick={() => setEditingEmail(false)}
-          >
+          <button type="button" className="pa-btn" onClick={() => setEditingEmail(false)}>
             Cancel
           </button>
           <p className="pa-help">
@@ -822,10 +814,10 @@ function RenameForm({
         onChange={(event) => setDraft(event.target.value)}
         required
       />
-      <button type="submit" className="pa-button" disabled={!ok}>
+      <button type="submit" className="pa-btn" disabled={!ok}>
         Save
       </button>
-      <button type="button" className="pa-button pa-button-quiet" onClick={onDone}>
+      <button type="button" className="pa-btn" onClick={onDone}>
         Cancel
       </button>
       <CheckRule id={ruleId} ok={ok}>
@@ -932,7 +924,7 @@ function RoomsPanel({ rooms, now, run }: { rooms: AdminRoom[]; now: number; run:
                   </span>
                   <button
                     type="button"
-                    className="pa-small-button pa-small-button-warn"
+                    className="pa-btn pa-btn-sm pa-btn-danger"
                     onClick={() => {
                       setConfirming(null);
                       void run(
@@ -945,7 +937,7 @@ function RoomsPanel({ rooms, now, run }: { rooms: AdminRoom[]; now: number; run:
                   </button>
                   <button
                     type="button"
-                    className="pa-small-button"
+                    className="pa-btn pa-btn-sm"
                     onClick={() => setConfirming(null)}
                   >
                     Keep
@@ -954,7 +946,7 @@ function RoomsPanel({ rooms, now, run }: { rooms: AdminRoom[]; now: number; run:
               ) : (
                 <button
                   type="button"
-                  className="pa-small-button pa-small-button-warn"
+                  className="pa-btn pa-btn-sm pa-btn-danger"
                   aria-label={`Force close ${room.name}`}
                   onClick={() => setConfirming(room.roomId)}
                 >
@@ -1020,7 +1012,7 @@ function RecordsPanel({ matches }: { matches: AdminMatches | null }) {
                 {outcome.text}
               </span>
               {m.recordBytes !== null ? (
-                <a className="pa-small-button" href={recordUrl(m.matchId)} download>
+                <a className="pa-btn pa-btn-sm" href={recordUrl(m.matchId)} download>
                   Download record · {sizeText(m.recordBytes)}
                 </a>
               ) : (
@@ -1032,7 +1024,7 @@ function RecordsPanel({ matches }: { matches: AdminMatches | null }) {
       </ul>
       {!all && every.length > RECORD_LINES && (
         <p className="pa-admin-more">
-          <button type="button" className="pa-small-button" onClick={() => setAll(true)}>
+          <button type="button" className="pa-btn pa-btn-sm" onClick={() => setAll(true)}>
             Show all {every.length}
           </button>
         </p>

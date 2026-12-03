@@ -298,8 +298,7 @@ async function misaligned(page: Page, head: string, row: string): Promise<string
           getComputedStyle(c).display === "contents" ? cells(c) : [c],
         );
       const boxed = (el: Element) =>
-        parseFloat(getComputedStyle(el).borderLeftWidth) > 0 ||
-        el.matches("button, a, .pa-small-button");
+        parseFloat(getComputedStyle(el).borderLeftWidth) > 0 || el.matches("button, a, .pa-btn");
       const start = (el: Element): number => {
         if (boxed(el)) return el.getBoundingClientRect().left;
         const box = [...el.querySelectorAll("*")].find(

@@ -1,0 +1,33 @@
+The fonts the app ships (P11-E14: one set, two preloaded).
+
+**card-title.woff2** is the card-title face (Beleren), the owner's own file
+(spec 0032): headings and names on every page, and the battlefield's card
+names (spec 0132). Not preloaded; `font-display: swap`.
+
+Spec 0132 (2026-12-03) trimmed it to Basic Latin, Latin-1, Latin Extended-A,
+general punctuation, the euro and the trade mark, keeping every layout
+feature: 35,724 to 25,248 bytes. It was made with fontTools 4.68.0 on the
+dev PC (not a project dependency), from the owner's full file (in git
+history before spec 0132):
+
+```sh
+python -m fontTools.subset card-title-full.woff2 \
+  --unicodes="U+0020-007E,U+00A0-017F,U+2010-2027,U+2032-2033,U+2122,U+20AC" \
+  --flavor=woff2 --layout-features='*' --output-file=card-title.woff2
+```
+
+fontTools warns "GSUB/GPOS Coverage is not sorted by glyph ids" about the
+full file and writes the trimmed file's tables sorted. A side effect, seen in
+spec 0132's F-0132-C: the font's own contextual "n" before "g" now takes
+effect in browsers (a few pixels of the "n", only visible magnified).
+
+Then check that no card name needs a letter the trim dropped (F-0132-B),
+against Forge's card folder, and keep the trimmed file only if it prints OK:
+
+```sh
+python scripts/check-card-title-font.py <forge res>/cardsfolder \
+  frontend/src/assets/fonts/card-title.woff2 card-title-full.woff2
+```
+
+**barlow-condensed-\*.woff2** are the display face (spec 0017; Google Fonts'
+files, SIL Open Font License, `OFL-barlow.txt`). See `styles.css`.

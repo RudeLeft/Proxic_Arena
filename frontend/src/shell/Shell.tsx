@@ -196,7 +196,7 @@ function Header() {
       <ReportButton place="header" />
       <button
         type="button"
-        className="pa-button pa-button-quiet pa-sign-out"
+        className="pa-btn pa-btn-sm pa-sign-out"
         onClick={() => {
           void signOut().then(() => navigate("/login", { replace: true }));
         }}

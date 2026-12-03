@@ -9,7 +9,11 @@ import type { LoginFailure } from "./auth";
 import logo from "./assets/logo-840.webp";
 import "./shell/base.css";
 
-/** The notice slot, above the form and never inside it (the canvas). */
+/**
+ * The notice, in its own slot inside the form, above Sign in (spec 0132,
+ * review #18): the slot keeps its space when empty, so a wrong password
+ * moves nothing.
+ */
 function SignInNotice({ expired, failure }: { expired: boolean; failure: LoginFailure | null }) {
   if (failure?.errorCode === "TOO_MANY_ATTEMPTS") {
     return (
@@ -79,18 +83,14 @@ export function LoginPage() {
   };
 
   return (
-    <main className="pa-signin">
+    <main className="pa-signin pa-signin-steady">
       <div className="pa-signin-column">
         <h1 className="pa-signin-logo">
           <img src={logo} alt="Proxic Arena" width={420} height={140} />
         </h1>
 
-        <SignInNotice
-          expired={state.status === "anonymous" && state.reason === "expired"}
-          failure={failure}
-        />
-
         <form className="pa-signin-form" onSubmit={(event) => void submit(event)}>
+          <h2 className="pa-page-title pa-signin-title">Sign in</h2>
           <label className="pa-label" htmlFor="username">
             Username
           </label>
@@ -118,9 +118,19 @@ export function LoginPage() {
             required
           />
 
-          <button type="submit" className="pa-button pa-button-wide" disabled={busy}>
+          <div className="pa-signin-slot">
+            <SignInNotice
+              expired={state.status === "anonymous" && state.reason === "expired"}
+              failure={failure}
+            />
+          </div>
+
+          <button type="submit" className="pa-btn pa-btn-main pa-btn-wide" disabled={busy}>
             {busy ? "Signing in…" : "Sign in"}
           </button>
+          <p className="pa-signin-forgot">
+            Forgot your password? Ask the person who runs this Arena to send you a reset link.
+          </p>
         </form>
       </div>
     </main>

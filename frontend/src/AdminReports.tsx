@@ -324,21 +324,28 @@ function ReportView({
             ))}
           </select>
         </label>
-        <a className="pa-report-send pa-report-download" href={`/api/admin/reports/${number}/zip`}>
+        <a
+          className="pa-btn pa-btn-second pa-report-download"
+          href={`/api/admin/reports/${number}/zip`}
+        >
           Download (.zip)
         </a>
         {confirming ? (
           <span className="pa-report-confirm" role="alert">
             Delete #{number} and its files?{" "}
-            <button type="button" className="pa-report-danger" onClick={() => void remove()}>
+            <button type="button" className="pa-btn pa-btn-danger" onClick={() => void remove()}>
               Delete
             </button>{" "}
-            <button type="button" className="pa-report-quiet" onClick={() => setConfirming(false)}>
+            <button type="button" className="pa-btn pa-btn-sm" onClick={() => setConfirming(false)}>
               Keep
             </button>
           </span>
         ) : (
-          <button type="button" className="pa-report-danger" onClick={() => setConfirming(true)}>
+          <button
+            type="button"
+            className="pa-btn pa-btn-danger"
+            onClick={() => setConfirming(true)}
+          >
             Delete
           </button>
         )}
@@ -379,7 +386,7 @@ function ReportView({
               />
               <button
                 type="button"
-                className="pa-report-quiet"
+                className="pa-btn pa-btn-sm"
                 disabled={note === report.adminNote}
                 onClick={() => void save({ adminNote: note })}
               >

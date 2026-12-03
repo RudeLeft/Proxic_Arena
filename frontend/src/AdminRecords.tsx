@@ -127,7 +127,7 @@ function BeltBox({ onChanged }: { onChanged: () => void }) {
           />
           <button
             type="submit"
-            className="pa-button pa-button-warn"
+            className="pa-btn pa-btn-danger"
             disabled={busy || typed !== "RESET" || !belt?.holder}
           >
             {busy ? "Resetting…" : "Reset the Belt"}
@@ -306,7 +306,7 @@ function PurgeBox({ accounts, onChanged }: { accounts: AdminAccount[]; onChanged
           />
           <button
             type="submit"
-            className="pa-button pa-button-warn"
+            className="pa-btn pa-btn-danger"
             disabled={busy || typed !== "PURGE" || nothing || !!refused}
           >
             {busy ? "Deleting…" : "Delete"}

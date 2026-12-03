@@ -1,23 +1,11 @@
 /* Spec 0039 — the Report button and the form it opens (canvas
    https://claude.ai/artifact/Wmfu4cPwY6yH3Qr73buB8D). */
 
-.pa-report-button {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  height: 40px;
-  margin: 0;
-  padding: 0 14px;
-  border: 1px solid #c9a46a;
-  border-radius: 8px;
-  background: #1b1710;
-  color: #f2d48a;
-  font: inherit;
-  font-size: var(--pa-size-md);
-  font-weight: 600;
-  cursor: pointer;
+/* The header's Report is a small "second" button of the page family
+   (.pa-btn, spec 0132); the game's coin keeps its own look. */
+.pa-report-button:disabled {
+  cursor: progress;
 }
-.pa-report-button:hover:not(:disabled),
 .pa-report-coin:hover:not(:disabled) {
   background: #2a210f;
 }
@@ -35,7 +23,6 @@
   color: #f2d48a;
   cursor: pointer;
 }
-.pa-report-button:disabled,
 .pa-report-coin:disabled {
   opacity: 0.6;
   cursor: progress;
@@ -64,27 +51,39 @@
   color: #dfe4ea;
   font-family: var(--pa-text);
 }
+/* Spec 0132 -- the title is the panel top (.pa-panel-head, base.css); the
+   two kinds are tabs in the top bar's Barlow capitals under it. */
+.pa-report-head {
+  flex: none;
+}
 .pa-report-tabs {
   display: flex;
   flex: none;
+  gap: 4px;
+  padding: 0 20px;
   border-bottom: 1px solid #262d36;
 }
 .pa-report-tabs button {
-  flex: 1;
-  height: 50px;
+  height: 44px;
   margin: 0;
+  padding: 0 14px;
   border: 0;
   border-bottom: 2px solid transparent;
   background: none;
-  color: #9aa2ad;
-  font-family: var(--pa-card);
-  font-size: var(--pa-size-lg);
+  color: #aeb6c1;
+  font-family: var(--pa-display);
+  font-size: var(--pa-size-md);
   font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
   cursor: pointer;
+}
+.pa-report-tabs button:hover {
+  color: var(--pa-ink-bright);
 }
 .pa-report-tabs button[aria-selected="true"] {
   border-bottom-color: #e0a44a;
-  color: #f2d48a;
+  color: #f6f1e6;
 }
 .pa-report-body {
   display: flex;
@@ -141,6 +140,14 @@
 .pa-report-field textarea {
   padding: 8px 10px;
   resize: vertical;
+}
+/* Spec 0132 (review #16) -- an example, plainly not typed text: dim, in
+   italics, and it starts "For example:". */
+.pa-report-field textarea::placeholder,
+.pa-report-field input::placeholder {
+  color: #6f7782;
+  font-style: italic;
+  opacity: 1;
 }
 .pa-report-cards {
   display: flex;
@@ -270,31 +277,6 @@
   gap: 10px;
   padding: 14px 22px;
   border-top: 1px solid #262d36;
-}
-.pa-report-quiet,
-.pa-report-send {
-  height: 40px;
-  margin: 0;
-  padding: 0 20px;
-  border-radius: 8px;
-  font: inherit;
-  font-size: var(--pa-size-md);
-  cursor: pointer;
-}
-.pa-report-quiet {
-  border: 1px solid #4a5462;
-  background: none;
-  color: #dfe4ea;
-}
-.pa-report-send {
-  border: 1px solid #f2d48a;
-  background: linear-gradient(180deg, #f6cf7f, #c08530);
-  color: #1d1408;
-  font-weight: 700;
-}
-.pa-report-send:disabled {
-  opacity: 0.5;
-  cursor: default;
 }
 .pa-report-sent {
   width: min(520px, 100%);
@@ -454,18 +436,6 @@
   align-items: center;
   text-decoration: none;
 }
-.pa-report-danger {
-  height: 40px;
-  margin: 0;
-  padding: 0 14px;
-  border: 1px solid #6b3a34;
-  border-radius: 8px;
-  background: none;
-  color: #ffb4a8;
-  font: inherit;
-  font-size: var(--pa-size-md);
-  cursor: pointer;
-}
 .pa-report-confirm {
   font-size: var(--pa-size-md);
 }
@@ -510,10 +480,8 @@
   font: inherit;
   font-size: var(--pa-size-sm);
 }
-.pa-report-answers .pa-report-quiet {
+.pa-report-answers .pa-btn {
   align-self: flex-start;
-  height: 32px;
-  padding: 0 12px;
 }
 .pa-report-shot {
   display: block;
