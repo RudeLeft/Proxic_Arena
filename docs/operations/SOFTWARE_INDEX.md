@@ -170,19 +170,22 @@ libraries packed inside it, plus Forge's data files in `/app/forge/res`.
 | jsdom (fake browser for unit tests) | `31.0.1` | `frontend/package.json` `jsdom` | Test | Current. |
 | @testing-library/react | `16.3.3` | `frontend/package.json` `@testing-library/react` | Test | Current. |
 | @testing-library/dom | `10.4.2` | `frontend/package.json` `@testing-library/dom` | Test | Current. |
-| Playwright (drives real browsers) | `1.64.1` | `frontend/package.json` `@playwright/test` | Test | **Held**: 1.65.x's Firefox crashes our pages in CI on Linux (spec 0130, step 1 follow-up). 1.65.2 (2026-12-01) ships the same Firefox (159, rev 1572) and was tried on CI 2026-12-02 (owner, by prompt): same crash (spec 0130, step 8e). Lifts with a Playwright whose Firefox passes the "Other engines" job. |
+| Playwright (drives real browsers) | `1.64.1` | `frontend/package.json` `@playwright/test` | Test | **Held**: 1.65.x's Firefox crashes our pages in CI on Linux (spec 0130, step 1 follow-up). 1.65.2 (2026-12-01) ships the same Firefox (159, rev 1572) and was tried on CI 2026-12-02 (owner, by prompt): same crash (spec 0130, step 8e). Lifts with a Playwright whose Firefox passes the "Other engines" job. The weekly version watch opens an issue for any Playwright newer than 1.65.2 (`scripts/version-watch.py` `PLAYWRIGHT_TRIED`; raise it after each refused trial). |
 | Playwright's browsers | Chromium 156, Firefox 157, WebKit 27.2 | follow Playwright | Test | Held with Playwright. **Behind the browsers players use**: Chrome is at 159 and Firefox at 161 today, and AGENTS UI-007 supports each one's current and previous version, so CI's Chromium and Firefox are older than any supported version. 1.65.2 would bring Chromium 159 (Firefox still 159). |
 | The rest of `frontend/package-lock.json` (256 packages) | as locked | `frontend/package-lock.json` | mostly Build | Follow their parents. `npm audit`: 0. |
 
 ## 6. CI (GitHub Actions)
 
-Workflows: `.github/workflows/ci.yml` (every push) and
-`.github/workflows/forge-watch.yml` (Mondays: is there a newer Forge?).
+Workflows: `.github/workflows/ci.yml` (every push),
+`.github/workflows/forge-watch.yml` (Mondays: is there a newer Forge?) and
+`.github/workflows/version-watch.yml` (Mondays: has a pinned image been
+rebuilt or got a newer tag, or is there a newer Playwright? See "How to
+check each layer for updates").
 Actions are pinned by exact tag, not by commit.
 
 | Software | Version we use | Where it's set | Shipped? | Status |
 | --- | --- | --- | --- | --- |
-| Runner machine | `ubuntu-26.04` | both workflows, `runs-on` | Build | Current. GitHub rolls new builds of it out gradually, so two jobs of one run can sit on different builds (seen 2026-12-02: 20261122.9 and 20261129.15). |
+| Runner machine | `ubuntu-26.04` | every workflow, `runs-on` | Build | Current. GitHub rolls new builds of it out gradually, so two jobs of one run can sit on different builds (seen 2026-12-02: 20261122.9 and 20261129.15). |
 | actions/checkout | `v7.0.1` | `actions/checkout` | Build | Current. |
 | actions/setup-java | `v6.3.0` | `actions/setup-java` | Build | Current. |
 | actions/setup-node | `v7.2.0` | `actions/setup-node` | Build | Current. |
@@ -198,7 +201,7 @@ Actions are pinned by exact tag, not by commit.
 | Playwright's system libraries and fonts | Ubuntu's | `ci.yml` `playwright install --with-deps` | Test | Unpinned (Ubuntu's packages). |
 | Docker Engine, Compose, Buildx | the runner's (29.4.2, 5.1.3, 0.39.1 on 20261122.9) | not set | Build | Follow the runner. |
 | BuildKit (`moby/buildkit:buildx-stable-1`) | floating tag | setup-buildx-action's default | Build | Floating by design of the action. |
-| GitHub CLI (`gh`, Forge watch) | the runner's | not set | Build | Follows the runner. |
+| GitHub CLI (`gh`, the Forge and version watches) | the runner's | not set | Build | Follows the runner. |
 
 ## 7. Deployment (Unraid and other compose files)
 
@@ -253,6 +256,19 @@ owner's call. Nothing here ships.
 | Guava and Forge's other libraries | Forge's choice (VEND rules). | A Forge release that moves them, taken by owner decision. |
 
 ## How to check each layer for updates
+
+**Every week, by itself:** `.github/workflows/version-watch.yml`
+(`scripts/version-watch.py`, Mondays) does part of steps 1 and 5 below
+and opens one GitHub issue per new thing it finds: an image pinned by
+digest (the `Dockerfile`, every `docker-compose*.yml`) whose tag now
+points at a new build; a newer tag of the same variant and major version
+for those images (Temurin 25.0.x, Node 24.x, PostgreSQL 18.x and the
+rest); and an `@playwright/test` newer than our pin and the last one
+tried, with the Firefox build it ships. Each is reported once (an issue
+with that title, open or closed, is enough). It does not cover the
+images' packages, the libraries, the Actions or Java: those stay manual.
+To test it: run the workflow by hand with its `image` or `playwright`
+input (a fake old digest or version).
 
 Run these from the repository folder. None of them installs or changes
 anything; the image ones need an image built on a local stack

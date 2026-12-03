@@ -208,6 +208,9 @@ jobs:
       # AGENTS ENV-005 (owner 2026-12-02): every version the code sets is the one
       # docs/operations/SOFTWARE_INDEX.md states, changed in the same commit.
       - run: python3 -I scripts/check-software-index.py --self-test && python3 -I scripts/check-software-index.py
+      # The weekly version watch (owner 2026-12-02) finds a rebuilt image, a newer
+      # tag and a newer Playwright, and only those, on made-up registry answers.
+      - run: python3 -I scripts/version-watch.py --self-test
       # AGENTS TEST-013 item 4 (owner 2026-11-28): the report of browser tests that
       # passed only on their retry finds a flaky and a failed test in a made-up report.
       - run: node ci/flaky-report.mjs --self-test

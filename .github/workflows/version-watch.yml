@@ -1,0 +1,82 @@
+# Owner 2026-12-02 (by prompt: "Weekly watch on GitHub", "Permanent, all
+# pinned parts"): every week, ask the registries whether anything we pin has
+# moved, and open one issue per new build, tag or version. A report only:
+# pins change by hand, with docs/operations/SOFTWARE_INDEX.md (AGENTS
+# ENV-005). What it reads and asks: scripts/version-watch.py.
+name: Version Watch
+
+on:
+  schedule:
+    # Mondays, 14:30 UTC, half an hour after the Forge release watch.
+    - cron: "30 14 * * 1"
+  workflow_dispatch:
+    inputs:
+      image:
+        description: "Test only: an image to treat as pinned, name:tag@sha256:<64 hex> (checks only what is given)"
+        required: false
+      playwright:
+        description: "Test only: the Playwright version to treat as pinned and tried, e.g. 1.60.0 (checks only what is given)"
+        required: false
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  watch:
+    # Named, not ubuntu-latest: the runner moves when we say (owner 2026-11-02).
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      - name: What moved
+        id: check
+        env:
+          IMAGE: ${{ inputs.image }}
+          PLAYWRIGHT: ${{ inputs.playwright }}
+        run: |
+          args=(--out "$RUNNER_TEMP/found")
+          if [ -n "$IMAGE" ]; then args+=(--image "$IMAGE"); fi
+          if [ -n "$PLAYWRIGHT" ]; then args+=(--playwright "$PLAYWRIGHT"); fi
+          set +e
+          python3 -I scripts/version-watch.py "${args[@]}"
+          rc=$?
+          set -e
+          # 2 is bad test input: stop here. 1 is a failed lookup: open what was
+          # found, then fail the run (last step).
+          if [ "$rc" = 2 ]; then exit 1; fi
+          echo "rc=$rc" >> "$GITHUB_OUTPUT"
+
+      - name: Open the issues
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RC: ${{ steps.check.outputs.rc }}
+        run: |
+          # The result in one line, at the top of the run's page and in its summary.
+          say() {
+            echo "::notice title=Version Watch::$1"
+            echo "### $1" >> "$GITHUB_STEP_SUMMARY"
+          }
+          # Once per new build, tag or version: an issue with this title, open
+          # or closed, is enough (titles carry the new digest, tag or version).
+          gh issue list --state all --limit 1000 --json title --jq '.[].title' > "$RUNNER_TEMP/titles.txt"
+          opened=0
+          for t in "$RUNNER_TEMP"/found/*.title; do
+            [ -e "$t" ] || continue
+            title=$(cat "$t")
+            if grep -Fxq -- "$title" "$RUNNER_TEMP/titles.txt"; then
+              say "$title: already reported in an issue."
+              continue
+            fi
+            url=$(gh issue create --title "$title" --body-file "${t%.title}.md")
+            say "$title: issue opened, $url"
+            opened=$((opened + 1))
+          done
+          if [ "$opened" = 0 ] && ! ls "$RUNNER_TEMP"/found/*.title > /dev/null 2>&1; then
+            say "Nothing moved: every pinned image and Playwright are as we pin them."
+          fi
+          if [ "$RC" != 0 ]; then
+            echo "::error title=Version Watch::a lookup failed; see the step above"
+            exit 1
+          fi
