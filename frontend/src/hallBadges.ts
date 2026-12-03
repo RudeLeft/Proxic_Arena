@@ -63,7 +63,7 @@ export interface BadgeInfo {
 
 /**
  * Spec 0135 — every badge, today's six then the fifteen new (canvas 2's
- * list). "games" levels up: Regular, Veteran, Centurion ({@link GAME_LEVELS}).
+ * list), then spec 0136's ten from each game's numbers. "games" levels up: Regular, Veteran, Centurion ({@link GAME_LEVELS}).
  */
 export const BADGES: readonly BadgeInfo[] = [
   {
@@ -212,6 +212,77 @@ export const BADGES: readonly BadgeInfo[] = [
     how: "Drew a game. It's rarer than you think.",
     tier: "rare",
     symbol: "peace",
+  },
+  // Spec 0136 -- from each game's numbers: games before it have none, so these start empty.
+  {
+    key: "haymaker",
+    name: "Haymaker",
+    how: "Dealt 15 or more damage in one turn.",
+    tier: "epic",
+    symbol: "burst",
+  },
+  {
+    key: "overkill",
+    name: "Overkill",
+    how: "Finished an opponent at −10 life or lower.",
+    tier: "rare",
+    symbol: "overkill",
+  },
+  {
+    key: "flawless",
+    name: "Flawless",
+    how: "Won without losing a single life.",
+    tier: "legendary",
+    symbol: "gem",
+  },
+  {
+    key: "back-from-the-brink",
+    name: "Back from the Brink",
+    how: "Won after falling to three life or less.",
+    tier: "epic",
+    symbol: "brink",
+  },
+  {
+    key: "fountain-of-youth",
+    name: "Fountain of Youth",
+    how: "Reached 40 life in a game.",
+    tier: "rare",
+    symbol: "fountain",
+  },
+  {
+    key: "venomous",
+    name: "Venomous",
+    how: "Won with poison counters.",
+    tier: "rare",
+    symbol: "vial",
+  },
+  {
+    key: "library-burner",
+    name: "Library Burner",
+    how: "Won by emptying the opponent's library.",
+    tier: "rare",
+    symbol: "books",
+  },
+  {
+    key: "swarm",
+    name: "Swarm",
+    how: "Made ten or more tokens in one game.",
+    tier: "rare",
+    symbol: "swarm",
+  },
+  {
+    key: "spellslinger",
+    name: "Spellslinger",
+    how: "Cast five or more spells in one turn.",
+    tier: "epic",
+    symbol: "sparkle",
+  },
+  {
+    key: "against-the-odds",
+    name: "Against the Odds",
+    how: "Mulliganed down to five cards and still won.",
+    tier: "epic",
+    symbol: "dice",
   },
 ];
 

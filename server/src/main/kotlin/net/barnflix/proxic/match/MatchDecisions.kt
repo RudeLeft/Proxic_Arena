@@ -85,6 +85,11 @@ class MatchDecisions(
                         live.replay.keep(event.seat, message)
                         user?.let { tell { announcer.deliver(live.match.matchId, it, message) } }
                     }
+                    // Spec 0136 -- the game's numbers, from one seat's boards
+                    // (GameNumbers ignores the others), after the board is on
+                    // its way. Never allowed to stop the pump.
+                    runCatching { live.numbers.board(event.seat, event.state) }
+                        .onFailure { log.warn("match ${live.match.matchId}: a board was not counted", it) }
                 }
             }
 

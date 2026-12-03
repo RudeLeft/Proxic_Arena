@@ -4,7 +4,7 @@ import java.time.Instant
 import java.util.UUID
 
 // The Hall's badges -- spec 0018 H4 (today's six), spec 0135 (fifteen more,
-// and a tier for every one).
+// and a tier for every one), spec 0136 (ten from each game's numbers).
 //
 // Each badge has a tier the page draws as its medallion's ring: bronze for
 // Common, silver for Rare, violet for Epic, glowing gold for Legendary
@@ -44,6 +44,18 @@ enum class BadgeKind(
     NIGHT_OWL("night-owl", "Night Owl", Tier.COMMON),
     IRON_MAN("iron-man", "Iron Man", Tier.COMMON),
     PEACEMAKER("peacemaker", "Peacemaker", Tier.RARE),
+
+    // Spec 0136 -- from each game's numbers (games before they were kept earn none).
+    HAYMAKER("haymaker", "Haymaker", Tier.EPIC),
+    OVERKILL("overkill", "Overkill", Tier.RARE),
+    FLAWLESS("flawless", "Flawless", Tier.LEGENDARY),
+    BACK_FROM_THE_BRINK("back-from-the-brink", "Back from the Brink", Tier.EPIC),
+    FOUNTAIN_OF_YOUTH("fountain-of-youth", "Fountain of Youth", Tier.RARE),
+    VENOMOUS("venomous", "Venomous", Tier.RARE),
+    LIBRARY_BURNER("library-burner", "Library Burner", Tier.RARE),
+    SWARM("swarm", "Swarm", Tier.RARE),
+    SPELLSLINGER("spellslinger", "Spellslinger", Tier.EPIC),
+    AGAINST_THE_ODDS("against-the-odds", "Against the Odds", Tier.EPIC),
     ;
 
     companion object {
@@ -101,4 +113,47 @@ class BadgeLedger {
     fun of(userId: UUID): Collection<Earned> = earned[userId]?.values.orEmpty()
 
     val players: Set<UUID> get() = earned.keys
+}
+
+/**
+ * Spec 0136 -- the badges a played-out game's numbers earn: Haymaker,
+ * Overkill, Fountain of Youth, Swarm, Spellslinger to anyone who did it;
+ * Flawless, Back from the Brink, Venomous, Library Burner and Against the
+ * Odds to the winner. A game without numbers (from before) earns none.
+ */
+fun BadgeLedger.numbers(game: HallGame) {
+    val at = game.endedAt
+    for (seat in game.seats) {
+        val n = seat.numbers ?: continue
+        val who = seat.userId
+        if (n.mostDamageInTurn >= NumberLines.HAYMAKER) earn(who, BadgeKind.HAYMAKER, at)
+        if (n.opponentLifeAtEnd <= NumberLines.OVERKILL) earn(who, BadgeKind.OVERKILL, at)
+        if (n.highestLife >= NumberLines.FOUNTAIN) earn(who, BadgeKind.FOUNTAIN_OF_YOUTH, at)
+        if (n.tokensCreated >= NumberLines.SWARM) earn(who, BadgeKind.SWARM, at)
+        if (n.mostSpellsInTurn >= NumberLines.SPELLSLINGER) earn(who, BadgeKind.SPELLSLINGER, at)
+        if (game.winnerSeat != seat.seat) continue
+        if (n.lifeLost == 0) earn(who, BadgeKind.FLAWLESS, at)
+        if (n.lowestLife <= NumberLines.BRINK) earn(who, BadgeKind.BACK_FROM_THE_BRINK, at)
+        if (game.lossReason == NumberLines.POISONED) earn(who, BadgeKind.VENOMOUS, at)
+        if (game.lossReason == NumberLines.MILLED) earn(who, BadgeKind.LIBRARY_BURNER, at)
+        if (n.mulligans >= NumberLines.AGAINST_THE_ODDS) earn(who, BadgeKind.AGAINST_THE_ODDS, at)
+    }
+}
+
+/** Spec 0136 -- where each numbers badge starts. */
+object NumberLines {
+    // Spec 0136's lines.
+    const val HAYMAKER = 15
+    const val OVERKILL = -10
+    const val FOUNTAIN = 40
+    const val SWARM = 10
+    const val SPELLSLINGER = 5
+    const val BRINK = 3
+
+    /** Two mulligans: down to five cards. */
+    const val AGAINST_THE_ODDS = 2
+
+    /** Forge's GameLossReason names (GAME_ENDED's lossReason). */
+    const val POISONED = "Poisoned"
+    const val MILLED = "Milled"
 }

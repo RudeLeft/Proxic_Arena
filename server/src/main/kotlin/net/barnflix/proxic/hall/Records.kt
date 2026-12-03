@@ -4,7 +4,8 @@ import java.time.Duration
 import java.time.Instant
 import java.util.UUID
 
-// The Hall's records -- spec 0018 H4 (today's four), spec 0135 (seven more).
+// The Hall's records -- spec 0018 H4 (today's four), spec 0135 (seven more),
+// spec 0136 (seven from each game's numbers).
 //
 // Each player's best for each record is kept as the walk goes (HallWalk);
 // the record is the best of the players still on the boards. A tie goes to
@@ -25,6 +26,9 @@ class RecordCounts {
     /** Each record's best per player; [LOWEST] records keep the lowest. */
     private val bests = HashMap<String, HashMap<UUID, Best>>()
     private val seasonWins = HashMap<UUID, Int>()
+
+    /** Spec 0136 -- each player's bests from the games' numbers, by [NUMBER_KEYS]' order. */
+    private val numberBests = HashMap<UUID, Array<Best?>>()
 
     fun newSeason() = seasonWins.clear()
 
@@ -71,6 +75,55 @@ class RecordCounts {
             val minutes = Duration.between(started, at).toMinutes().toInt()
             if (minutes > 0) offer(LONGEST_TIME, winner, Best(minutes, at, beaten, started))
         }
+    }
+
+    /**
+     * Spec 0136 -- a played-out game's numbers (none for a game from before):
+     * the most damage in a game and in a turn (detail: the opponent), the
+     * highest life, the most life gained, the most spells in a turn and the
+     * most tokens (detail: the deck), and Closest call, the lowest life a
+     * winner finished on (detail: who was beaten). A zero sets nothing.
+     */
+    fun numbers(game: HallGame) {
+        for (seat in game.seats) {
+            val n = seat.numbers ?: continue
+            val who = seat.userId
+            // One look-up per player and game (the walk reads every game's numbers
+            // on each view: Phase 11 limits); the opponent's id and the deck's name
+            // are made only for a new best.
+            val mine = numberBests.getOrPut(who) { arrayOfNulls(NUMBER_KEYS.size) }
+            val opponent = {
+                game.seats
+                    .firstOrNull { it.userId != who }
+                    ?.userId
+                    ?.toString() ?: ""
+            }
+            val deck = { seat.deck.name }
+            mine.most(DAMAGE_GAME_AT, n.damageDealt, game.endedAt, opponent)
+            mine.most(DAMAGE_TURN_AT, n.mostDamageInTurn, game.endedAt, opponent)
+            mine.most(HIGHEST_LIFE_AT, n.highestLife, game.endedAt, deck)
+            mine.most(LIFE_GAINED_AT, n.lifeGained, game.endedAt, deck)
+            mine.most(SPELLS_TURN_AT, n.mostSpellsInTurn, game.endedAt, deck)
+            mine.most(ARMY_AT, n.tokensCreated, game.endedAt, deck)
+            if (game.winnerSeat == seat.seat) {
+                val before = mine[CLOSEST_CALL_AT]
+                if (before == null || n.lifeAtEnd < before.value) {
+                    mine[CLOSEST_CALL_AT] = Best(n.lifeAtEnd, game.endedAt, opponent())
+                }
+            }
+        }
+    }
+
+    /** A "most" record of spec 0136: kept when it beats this player's best; a zero sets none. */
+    private fun Array<Best?>.most(
+        at: Int,
+        value: Int,
+        ended: Instant,
+        detail: () -> String,
+    ) {
+        if (value <= 0) return
+        val before = this[at]
+        if (before == null || value > before.value) this[at] = Best(value, ended, detail())
     }
 
     /** The Belt's records from its reigns: the most days held, and the most played-out defences in one. */
@@ -153,6 +206,18 @@ class RecordCounts {
             add(BELT_REIGN, "Longest Belt reign")
             add(BELT_DEFENCES, "Most Belt defences")
             add(LONGEST_TIME, "Longest game (time)")
+            NUMBER_KEYS.forEachIndexed { index, key ->
+                val holders = HashMap<UUID, Best>()
+                numberBests.forEach { (who, mine) -> mine[index]?.let { holders[who] = it } }
+                bests[key] = holders
+            }
+            add(DAMAGE_GAME, "Most damage in one game")
+            add(DAMAGE_TURN, "Most damage in one turn")
+            add(HIGHEST_LIFE, "Highest life total")
+            add(CLOSEST_CALL, "Closest call")
+            add(LIFE_GAINED, "Most life gained in a game")
+            add(SPELLS_TURN, "Most spells in one turn")
+            add(ARMY, "Biggest army")
         }
 
     companion object {
@@ -165,6 +230,24 @@ class RecordCounts {
         const val BELT_REIGN = "belt-reign"
         const val BELT_DEFENCES = "belt-defences"
         const val LONGEST_TIME = "longest-time"
-        private val LOWEST = setOf(FASTEST_WIN)
+        const val DAMAGE_GAME = "damage-game"
+        const val DAMAGE_TURN = "damage-turn"
+        const val HIGHEST_LIFE = "highest-life"
+        const val CLOSEST_CALL = "closest-call"
+        const val LIFE_GAINED = "life-gained"
+        const val SPELLS_TURN = "spells-turn"
+        const val ARMY = "biggest-army"
+        private val LOWEST = setOf(FASTEST_WIN, CLOSEST_CALL)
+
+        /** Spec 0136's records, in the order [numberBests] keeps them. */
+        private val NUMBER_KEYS =
+            listOf(DAMAGE_GAME, DAMAGE_TURN, HIGHEST_LIFE, LIFE_GAINED, SPELLS_TURN, ARMY, CLOSEST_CALL)
+        private const val DAMAGE_GAME_AT = 0
+        private const val DAMAGE_TURN_AT = 1
+        private const val HIGHEST_LIFE_AT = 2
+        private const val LIFE_GAINED_AT = 3
+        private const val SPELLS_TURN_AT = 4
+        private const val ARMY_AT = 5
+        private const val CLOSEST_CALL_AT = 6
     }
 }

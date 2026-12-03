@@ -640,6 +640,14 @@ const RECORD_MARKS: Record<string, string> = {
   "belt-reign": "shield",
   "belt-defences": "fist",
   "longest-time": "clock",
+  // Spec 0136's records.
+  "damage-game": "fist",
+  "damage-turn": "burst",
+  "highest-life": "heart",
+  "closest-call": "brink",
+  "life-gained": "fountain",
+  "spells-turn": "sparkle",
+  "biggest-army": "swarm",
 };
 
 function RecordCard({ record, lobby }: { record: HallRecord; lobby: LobbyState }) {

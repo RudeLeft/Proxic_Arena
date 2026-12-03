@@ -118,6 +118,13 @@ class LiveMatch(
         playLogs.keep(seat, state)
     }
 
+    /**
+     * Spec 0136 -- this game's numbers (life, damage, spells, tokens...), counted
+     * from one seat's boards, the lowest a participant holds ([GameNumbers]);
+     * saved once, at the end. Dies with the match.
+     */
+    val numbers = GameNumbers(match.participants.minOfOrNull { it.seatNumber } ?: 1)
+
     /** Spec 0064 — each seat's play log for the match ([SeatPlayLogs]). */
     val playLogs = SeatPlayLogs()
 

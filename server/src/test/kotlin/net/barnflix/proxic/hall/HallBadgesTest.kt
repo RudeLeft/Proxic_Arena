@@ -323,7 +323,7 @@ class HallBadgesTest {
                     }.tier
             },
         )
-        assertEquals(21, BadgeKind.entries.size, "today's six and fifteen new")
+        assertEquals(31, BadgeKind.entries.size, "today's six, fifteen new (0135) and ten from the numbers (0136)")
     }
 
     @Test

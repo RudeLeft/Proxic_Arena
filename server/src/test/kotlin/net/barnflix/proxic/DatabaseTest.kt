@@ -151,6 +151,9 @@ class DatabaseTest {
                             // Spec 0022: deck_token, a deck's token pictures.
                             // Spec 0026: password_reset, emailed reset links.
                             // Spec 0039: bug_report, players' reports and ideas.
+                            // Spec 0136: match_player_numbers, each finished
+                            // game's public numbers per player (life, damage,
+                            // spells, tokens...), saved with its result.
                             // Still forbidden until their own phases:
                             // friends, ratings, spectators.
                             assertEquals(
@@ -172,6 +175,7 @@ class DatabaseTest {
                                     "mail_settings",
                                     "match",
                                     "match_participant",
+                                    "match_player_numbers",
                                     "match_setup",
                                     "match_setup_player",
                                     "password_reset",

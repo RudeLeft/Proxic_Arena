@@ -72,7 +72,7 @@ internal class MatchEndings(
         val match = live.match
         val failed = outcome.kind == GameOutcome.FAILED
 
-        records.recordEnded(match.matchId, outcome, clock())
+        records.recordEnded(match.matchId, outcome, clock(), if (failed) emptyList() else numbersOf(live))
         if (failed) {
             // §6.106 — "record exact evidence for future
             // implementation". This line IS that record, and it
@@ -98,6 +98,18 @@ internal class MatchEndings(
             outcome,
         )
     }
+
+    /**
+     * Spec 0136 -- each participant's numbers, by user, from the game's tally.
+     * Never allowed to stop the ending: a tally that cannot be read saves no
+     * numbers, and the result is still written.
+     */
+    private fun numbersOf(live: LiveMatch): List<Pair<java.util.UUID, PlayerNumbers>> =
+        runCatching {
+            val bySeat = live.numbers.rows().associateBy { it.seat }
+            live.match.participants.mapNotNull { seat -> bySeat[seat.seatNumber]?.let { seat.userId to it } }
+        }.onFailure { log.warn("match ${live.match.matchId}: the game's numbers were not read", it) }
+            .getOrDefault(emptyList())
 
     /**
      * §6.162 — a match somebody ended on purpose.

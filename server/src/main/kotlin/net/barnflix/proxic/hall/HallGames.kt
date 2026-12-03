@@ -26,6 +26,8 @@ data class HallSeat(
     val userId: UUID,
     val seat: Int,
     val deck: HallDeck,
+    /** Spec 0136 -- this player's numbers for the game; null for a game from before they were kept. */
+    val numbers: HallNumbers? = null,
 )
 
 /** One finished two-player game. [winnerSeat] null is a draw. */
@@ -40,6 +42,8 @@ data class HallGame(
     val startedAt: Instant? = null,
     /** Spec 0135 -- the card an alternate win came from (Forge's "has won due to effect of 'X'"). */
     val altWinCard: String? = null,
+    /** Spec 0136 -- why the loser lost, Forge's name ("Poisoned", "Milled"...); null when not kept. */
+    val lossReason: String? = null,
 ) {
     val winner: HallSeat? get() = seats.firstOrNull { it.seat == winnerSeat }
     val loser: HallSeat? get() = winnerSeat?.let { w -> seats.firstOrNull { it.seat != w } }
@@ -83,6 +87,7 @@ private class Head(
     val endedAt: Instant,
     val summary: String?,
     val startedAt: Instant?,
+    val lossReason: String?,
 )
 
 /** Every finished two-player game, oldest first; and who may appear on the boards. */
@@ -121,10 +126,15 @@ class HallGameSource(
                 .prepareStatement(
                     """
                     SELECT m.match_id, m.ended_at, m.result_summary, m.started_at,
-                           p.user_id, p.seat_number, p.deck_id, p.deck_name_snapshot, d.icon, d.colors
+                           p.user_id, p.seat_number, p.deck_id, p.deck_name_snapshot, d.icon, d.colors,
+                           m.loss_reason,
+                           concat_ws(',', n.damage_dealt, n.most_damage_in_turn, n.highest_life, n.lowest_life,
+                                     n.life_lost, n.life_gained, n.most_spells_in_turn, n.tokens_created,
+                                     n.mulligans, n.life_at_end, n.opponent_life_at_end)
                       FROM match m
                       JOIN match_participant p ON p.match_id = m.match_id
                       LEFT JOIN imported_deck d ON d.deck_id = p.deck_id
+                      LEFT JOIN match_player_numbers n ON n.match_id = p.match_id AND n.user_id = p.user_id
                      WHERE m.status = 'ENDED' AND m.ended_at IS NOT NULL
                      ORDER BY m.ended_at, m.match_id, p.seat_number
                     """.trimIndent(),
@@ -139,6 +149,7 @@ class HallGameSource(
                                     rows.getTimestamp(2).toInstant(),
                                     rows.getString(3),
                                     rows.getTimestamp(4)?.toInstant(),
+                                    rows.getString(11),
                                 )
                             val deckId = rows.getObject(7, UUID::class.java)
                             val name = rows.getString(8)
@@ -153,6 +164,7 @@ class HallGameSource(
                                             icon = rows.getString(9),
                                             colors = rows.getString(10),
                                         ),
+                                    numbers = HallNumbers.parse(rows.getString(NUMBERS_AT)),
                                 )
                         }
                         heads.mapNotNull { (matchId, head) ->
@@ -168,9 +180,70 @@ class HallGameSource(
                                 conceded,
                                 head.startedAt,
                                 HallGame.alternateWinCard(head.summary),
+                                head.lossReason,
                             )
                         }
                     }
                 }
         }
 }
+
+/**
+ * Spec 0136 -- a player's numbers for one game, as the Hall reads them: only
+ * what its badges and records use (match_player_numbers keeps more). Read as
+ * one column, packed by the query, because 20,000 rows of eleven columns
+ * each -- or of eleven empty ones, for the games from before -- cost the
+ * Hall's load more than the numbers themselves (HallMeasure, As built).
+ */
+data class HallNumbers(
+    val damageDealt: Int = 0,
+    val mostDamageInTurn: Int = 0,
+    val highestLife: Int = 20,
+    val lowestLife: Int = 20,
+    val lifeLost: Int = 0,
+    val lifeGained: Int = 0,
+    val mostSpellsInTurn: Int = 0,
+    val tokensCreated: Int = 0,
+    val mulligans: Int = 0,
+    val lifeAtEnd: Int = 20,
+    val opponentLifeAtEnd: Int = 20,
+) {
+    companion object {
+        /** The query's packed column ("47,17,20,..."); null or empty: no numbers (a game from before). */
+        fun parse(packed: String?): HallNumbers? {
+            if (packed.isNullOrEmpty()) return null
+            // Read in place: 20,000 rows at 10,000 games (no list or string per number).
+            val n = IntArray(FIELDS)
+            var field = 0
+            var value = 0
+            var negative = false
+            for (char in packed) {
+                when (char) {
+                    ',' -> {
+                        if (field >= FIELDS - 1) return null
+                        n[field++] = if (negative) -value else value
+                        value = 0
+                        negative = false
+                    }
+
+                    '-' -> {
+                        negative = true
+                    }
+
+                    else -> {
+                        value = value * DECIMAL + (char - '0')
+                    }
+                }
+            }
+            if (field != FIELDS - 1) return null
+            n[field] = if (negative) -value else value
+            return HallNumbers(n[0], n[1], n[2], n[3], n[4], n[5], n[6], n[7], n[8], n[9], n[10])
+        }
+
+        private const val FIELDS = 11
+        private const val DECIMAL = 10
+    }
+}
+
+/** Spec 0136 -- the packed numbers' column in the Hall's query. */
+private const val NUMBERS_AT = 12

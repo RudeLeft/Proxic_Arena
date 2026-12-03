@@ -74,6 +74,11 @@ class HallWalk(
             records.win(game, gap, table.line(winner).rating, seasons.monthOf(game.endedAt).toString())
         }
         if (game.playedOut) game.seats.forEach { records.played(it.userId, counts.playedOut(it.userId), game.endedAt) }
+        // Spec 0136 -- the game's numbers, where it has them (games from before have none).
+        if (game.playedOut) {
+            counts.ledger.numbers(game)
+            records.numbers(game)
+        }
     }
 
     private fun finish(

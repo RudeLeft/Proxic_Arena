@@ -70,7 +70,15 @@ class HallMeasure {
                 val source = database.dataSource()
                 val accounts = Accounts(source)
                 val players = (1..8).map { accounts.createUser("Seat$it", password, Role.PLAYER).userId }
-                HallSeed.games(source, players, HallSeed.decks(source, players, 16), size)
+                HallSeed.games(
+                    source,
+                    players,
+                    HallSeed.decks(source, players, 16),
+                    size,
+                    // Spec 0136 -- every game with its numbers (the worst case), unless asked for the
+                    // games as they are today, from before the numbers were kept: -PmeasureHallNumbers=false.
+                    numbers = System.getProperty("proxic.measure.hall.numbers") != "false",
+                )
 
                 val hallSource = HallGameSource(source)
                 val load = timed { hallSource.hall() }

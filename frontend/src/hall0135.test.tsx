@@ -122,7 +122,7 @@ afterEach(() => {
 describe("spec 0135 · the badge wall", () => {
   it("F-0135-C: earned first (newest first), then closest, then the rest", async () => {
     await open(hall());
-    expect(screen.getByTestId("badge-count").textContent).toBe("You have three of 21");
+    expect(screen.getByTestId("badge-count").textContent).toBe("You have three of 31");
     const order = cards();
     expect(order.slice(0, 3)).toEqual(["night-owl", "games", "first-blood"]);
     // Closest: Iron Man 4/5, then Loyal 3/10 (Nemesis 0/5 is with the rest).
@@ -130,7 +130,7 @@ describe("spec 0135 · the badge wall", () => {
     expect(order.slice(5)).toEqual(
       BADGES.map((b) => b.key).filter((k) => !order.slice(0, 5).includes(k)),
     );
-    expect(order).toHaveLength(21);
+    expect(order).toHaveLength(31); // 21, and spec 0136's ten
   });
 
   it("F-0135-C: Everyone's, Mine and Still to earn", async () => {
@@ -139,10 +139,10 @@ describe("spec 0135 · the badge wall", () => {
     expect(cards()).toEqual(["night-owl", "games", "first-blood"]);
     expect(screen.getByRole("button", { name: "Mine" }).getAttribute("aria-pressed")).toBe("true");
     fireEvent.click(screen.getByRole("button", { name: "Still to earn" }));
-    expect(cards()).toHaveLength(18);
+    expect(cards()).toHaveLength(28);
     expect(cards()).not.toContain("first-blood");
     fireEvent.click(screen.getByRole("button", { name: "Everyone's" }));
-    expect(cards()).toHaveLength(21);
+    expect(cards()).toHaveLength(31);
   });
 
   it("F-0135-C: progress counts, greyed when not earned, tier in words", async () => {
@@ -232,8 +232,8 @@ describe("spec 0135 · the badge wall", () => {
     delete older.badges;
     delete older.progress;
     await open(older);
-    expect(screen.getByTestId("badge-count").textContent).toBe("You have zero of 21");
-    expect(document.querySelectorAll(".pa-hp-locked")).toHaveLength(21);
+    expect(screen.getByTestId("badge-count").textContent).toBe("You have zero of 31");
+    expect(document.querySelectorAll(".pa-hp-locked")).toHaveLength(31);
   });
 });
 

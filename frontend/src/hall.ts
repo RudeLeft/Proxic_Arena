@@ -327,6 +327,12 @@ export function recordDetail(record: HallRecord, name: (userId: string) => strin
     }
     case "belt-defences":
       return record.from ? `in the reign from ${dayText(record.from)}` : when;
+    // Spec 0136's records: against whom, or the deck (the default).
+    case "damage-game":
+    case "damage-turn":
+      return [`vs ${name(record.detail)}`, when].filter(Boolean).join(" · ");
+    case "closest-call":
+      return [`beat ${name(record.detail)}`, when].filter(Boolean).join(" · ");
     default:
       return [record.detail, when].filter(Boolean).join(" · ");
   }
@@ -350,6 +356,16 @@ export function recordValue(record: Pick<HallRecord, "key" | "value">): string {
       return `${v} ${v === 1 ? "day" : "days"}`;
     case "longest-time":
       return `${v} ${v === 1 ? "minute" : "minutes"}`;
+    // Spec 0136: "63 life", "Won at 1", "7 spells", "31 tokens".
+    case "highest-life":
+    case "life-gained":
+      return `${v} life`;
+    case "closest-call":
+      return `Won at ${v}`;
+    case "spells-turn":
+      return `${v} ${v === 1 ? "spell" : "spells"}`;
+    case "biggest-army":
+      return `${v} ${v === 1 ? "token" : "tokens"}`;
     default:
       return String(v);
   }

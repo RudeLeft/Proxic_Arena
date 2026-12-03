@@ -113,7 +113,11 @@ from game 1 can be accepted in game 2 (P6-AD).
 Forge reports a result; the worker publishes final snapshots to every
 registered player, then `GAME_ENDED` with the winning seat and, for an
 alternate win, Forge's own reason (Felidar Sovereign, Laboratory
-Maniac). The server records `ENDED`, `result_summary`, `ended_at`;
+Maniac). The server records `ENDED`, `result_summary`, `ended_at`
+and, since spec 0136, `loss_reason` (Forge's reason the loser lost) and
+one `match_player_numbers` row per player (the game's numbers, counted
+from one seat's boards by `match/GameNumbers.kt`), in one transaction
+(`MatchRecords.recordEnded`); a failed or abandoned game saves no numbers;
 stops the worker (`destroyForcibly`, 10 s); releases the room; tells
 both players. Both pages show the result from their own side ("You won
 on turn 9." / "Your opponent won on turn 9.") and the final board stays

@@ -64,6 +64,8 @@ object HallSeed {
         until: Instant = Instant.now().minusSeconds(60),
         span: Duration = Duration.ofDays(365),
         seed: Int = 11,
+        /** Spec 0136 -- each player's numbers too (every game: the Hall's worst case). */
+        numbers: Boolean = true,
     ) {
         if (count == 0) return
         val random = Random(seed)
@@ -87,6 +89,18 @@ object HallSeed {
                     INSERT INTO match_participant
                         (match_id, user_id, seat_number, deck_id, deck_name_snapshot, display_name_snapshot)
                     VALUES (?, ?, ?, ?, ?, 'Seeded')
+                    """.trimIndent(),
+                )
+            // Spec 0136 -- drawn from their own sequence, so the games are the same as before.
+            val counts = Random(seed + 1)
+            val numbered =
+                connection.prepareStatement(
+                    """
+                    INSERT INTO match_player_numbers
+                        (match_id, user_id, seat_number, damage_dealt, most_damage_in_turn, highest_life,
+                         lowest_life, life_lost, life_gained, poison_given, spells_cast, most_spells_in_turn,
+                         tokens_created, mulligans, life_at_end, opponent_life_at_end)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                     """.trimIndent(),
                 )
             for (index in 0 until count) {
@@ -122,17 +136,36 @@ object HallSeed {
                     seat.setObject(4, deck)
                     seat.setString(5, "Seed deck")
                     seat.addBatch()
+                    if (numbers) {
+                        numbered.setObject(1, matchId)
+                        numbered.setObject(2, player)
+                        numbered.setInt(3, number + 1)
+                        repeat(NUMBER_COLUMNS) { numbered.setInt(it + 4, counts.nextInt(-12, 48)) }
+                        numbered.addBatch()
+                    }
                 }
                 if (index % 500 == 499) {
                     match.executeBatch()
                     seat.executeBatch()
+                    numbered.executeBatch()
                 }
             }
             match.executeBatch()
             seat.executeBatch()
+            numbered.executeBatch()
             connection.commit()
             match.close()
             seat.close()
+            numbered.close()
+            // Spec 0136 -- the planner's statistics, as a real database has them
+            // (autovacuum analyses a table after enough rows change). Without them
+            // a freshly seeded table is planned as nearly empty: every join became
+            // 20,000 index lookups, which no game record of this size would get.
+            connection.autoCommit = true
+            connection.createStatement().use { it.execute("ANALYZE") }
         }
     }
 }
+
+/** Spec 0136 -- the numbers' columns after match, user and seat. */
+private const val NUMBER_COLUMNS = 13

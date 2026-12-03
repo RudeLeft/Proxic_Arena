@@ -231,6 +231,10 @@ tasks.test {
     // P11-E10 -- the Hall's measure (hall/HallMeasure.kt) runs only when
     // asked: -PmeasureHall=0,500,2000 (the numbers of finished games).
     project.findProperty("measureHall")?.let { systemProperty("proxic.measure.hall", it.toString()) }
+    project.findProperty("measureHallNumbers")?.let { systemProperty("proxic.measure.hall.numbers", it.toString()) }
+    // Spec 0136 -- the server's time per board (match/BoardMeasure.kt), only
+    // when asked: -PmeasureBoards=<a folder of Mechanics Lab traces>.
+    project.findProperty("measureBoards")?.let { systemProperty("proxic.measure.boards", it.toString()) }
 
     // CI runs the suite in three parts on three machines at once
     // (-PtestShard=1, 2 or 3; owner 2026-10-21, "the checks take longer

@@ -335,6 +335,16 @@ draws a face only for a player that map already has, and counts the rest.
 There are seven more records (`most-games`, `season-wins`, `peak-rating`,
 `biggest-upset`, `belt-reign`, `belt-defences`, `longest-time`). All of it
 is worked out in the Hall's one walk over the games (`hall/HallWalk.kt`).
+Since spec 0136 there are ten more badge keys (`haymaker`, `overkill`,
+`flawless`, `back-from-the-brink`, `fountain-of-youth`, `venomous`,
+`library-burner`, `swarm`, `spellslinger`, `against-the-odds`) and seven more
+records (`damage-game` and `damage-turn`, whose `detail` is the opponent's
+id; `highest-life`, `life-gained`, `spells-turn`, `biggest-army`, whose
+`detail` is the deck's name; `closest-call`, whose `detail` is the beaten
+player's id), counted from each game's numbers (`match_player_numbers`,
+`match/GameNumbers.kt`), read in the same query as the games. Games from
+before 0136 have no numbers, so these start empty. Nothing new is sent
+during a game.
 
 **P11-E10 (kept in memory):** the server reads the finished games once
 and keeps them (`hall/HallCache.kt` `HallCache`), for `STANDINGS` and

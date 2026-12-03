@@ -35,10 +35,25 @@ const SYMBOLS: Record<string, string> = {
     "M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm-1 2.1V11l-5.4 5.4A8 8 0 0 1 11 4.1zm2 0a8 8 0 0 1 5.4 12.3L13 11zm-2 9.7v6.1a8 8 0 0 1-4.1-1.7zm2 0 4.1 4.4a8 8 0 0 1-4.1 1.7z",
   clock:
     "M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 3a7 7 0 1 1 0 14 7 7 0 0 1 0-14zm-1 2v6l5 3 1-1.7-4-2.4V7z",
+  // Spec 0136 -- the ten badges from each game's numbers (the swarm is canvas 2's).
+  burst:
+    "M12 1l2.2 5.1L19.8 4l-1.9 5.4L23 12l-5.1 2.6 1.9 5.4-5.6-2.1L12 23l-2.2-5.1L4.2 20l1.9-5.4L1 12l5.1-2.6L4.2 4l5.6 2.1z",
+  overkill: "M10 2h4v10h4.5L12 19.5 5.5 12H10zM3 21h18v2H3z",
+  gem: "M6 3h12l4 6-10 13L2 9zm1.4 6.5L12 18l4.6-8.5z",
+  brink: "M12 2l6.5 7H14v6h-4V9H5.5zM2 18h9l2 4H2z",
+  fountain:
+    "M11 2h2v6.5c1.6-1.8 4-2.6 6-1.8-2.2.2-4.2 1.7-5 4.3h-4C9.2 8.4 7.2 6.9 5 6.7c2-.8 4.4 0 6 1.8zM3 12h18c0 3.9-3.1 7-7 7v3h-4v-3c-3.9 0-7-3.1-7-7z",
+  vial: "M9 2h6v2h-1v5.2l5.6 9.6A2.2 2.2 0 0 1 17.7 22H6.3a2.2 2.2 0 0 1-1.9-3.2L10 9.2V4H9z",
+  books: "M3 4h5v16H3zM9 6h4.5v14H9zM14.6 6.6l3.9-1.1 3.7 13.9-3.9 1.1z",
+  swarm:
+    "M7 4.8a3.2 3.2 0 1 0 0 6.4 3.2 3.2 0 0 0 0-6.4zm10 0a3.2 3.2 0 1 0 0 6.4 3.2 3.2 0 0 0 0-6.4zM12 12.8a3.2 3.2 0 1 0 0 6.4 3.2 3.2 0 0 0 0-6.4zM4.5 15a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm15 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4z",
+  sparkle:
+    "M11 2l2.1 6.4L19.5 10.5l-6.4 2.1L11 19l-2.1-6.4L2.5 10.5l6.4-2.1zM19 14.5l1 2.8 2.8 1-2.8 1-1 2.8-1-2.8-2.8-1 2.8-1z",
+  dice: "M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm3 3.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm8 8a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm-4-4a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z",
 };
 
 /** Symbols with holes (a ring, eyes, a cut-out): drawn even-odd, the rest filled whole. */
-const HOLES = new Set(["target", "peace", "clock", "skull", "scroll", "cards"]);
+const HOLES = new Set(["target", "peace", "clock", "skull", "scroll", "cards", "gem", "dice"]);
 
 /** The id a symbol is drawn by. */
 export const symbolId = (name: string) => `pa-sym-${name}`;

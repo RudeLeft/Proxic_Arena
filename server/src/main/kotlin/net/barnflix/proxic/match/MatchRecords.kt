@@ -18,6 +18,12 @@ import javax.sql.DataSource
 /** The worker's reason a match stopped, as long as anybody needs to read it. */
 private const val MAX_FAILURE_DETAIL = 2000
 
+/** Spec 0136 -- a loss reason is one of Forge's enum names; anything longer is not one. */
+private const val MAX_LOSS_REASON = 64
+
+/** Spec 0136 -- the first of the numbers' columns in the insert (after match and user). */
+private const val FIRST_NUMBER = 3
+
 internal class MatchRecords(
     private val dataSource: DataSource,
 ) {
@@ -115,23 +121,34 @@ internal class MatchRecords(
         matchId: UUID,
         outcome: GameOutcome,
         at: Instant,
+        /**
+         * Spec 0136 -- each player's numbers ([GameNumbers]), saved with the
+         * result in the same transaction: one row per player, only when this
+         * call is the one that ended it, and never for a game with no result.
+         */
+        numbers: List<Pair<UUID, PlayerNumbers>> = emptyList(),
     ) {
         val failed = outcome.kind == GameOutcome.FAILED
-        dataSource.connection.use { connection ->
-            connection
-                .prepareStatement(
-                    "UPDATE match SET status = ?, result_summary = ?, failure_code = ?, " +
-                        "failure_detail = ?, ended_at = ? WHERE match_id = ? AND status = 'RUNNING'",
-                ).use {
-                    it.setString(1, if (failed) "FAILED_RUNTIME" else "ENDED")
-                    it.setString(2, if (failed) null else summaryOf(outcome))
-                    it.setString(3, if (failed) "WORKER_STOPPED" else null)
-                    // Why, for the Admin page (V016); never for the players.
-                    it.setString(4, if (failed) outcome.detail?.take(MAX_FAILURE_DETAIL) else null)
-                    it.setTimestamp(5, java.sql.Timestamp.from(at))
-                    it.setObject(6, matchId)
-                    it.executeUpdate()
-                }
+        net.barnflix.proxic.room.MatchSetupStore(dataSource).inTransaction { connection ->
+            val ended =
+                connection
+                    .prepareStatement(
+                        "UPDATE match SET status = ?, result_summary = ?, failure_code = ?, " +
+                            "failure_detail = ?, ended_at = ?, loss_reason = ? " +
+                            "WHERE match_id = ? AND status = 'RUNNING'",
+                    ).use {
+                        it.setString(1, if (failed) "FAILED_RUNTIME" else "ENDED")
+                        it.setString(2, if (failed) null else summaryOf(outcome))
+                        it.setString(3, if (failed) "WORKER_STOPPED" else null)
+                        // Why, for the Admin page (V016); never for the players.
+                        it.setString(4, if (failed) outcome.detail?.take(MAX_FAILURE_DETAIL) else null)
+                        it.setTimestamp(5, java.sql.Timestamp.from(at))
+                        // Spec 0136 -- how the game ended (Forge's loss reason), now kept.
+                        it.setString(6, if (failed) null else outcome.lossReason?.take(MAX_LOSS_REASON))
+                        it.setObject(7, matchId)
+                        it.executeUpdate()
+                    }
+            if (ended == 1 && !failed && numbers.isNotEmpty()) saveNumbers(connection, matchId, numbers)
         }
     }
 
@@ -435,3 +452,41 @@ private fun tokenArtOf(
                 }
             }
         }
+
+/** Spec 0136 -- one batch: a row per player (match_player_numbers, V040). */
+private fun saveNumbers(
+    connection: Connection,
+    matchId: UUID,
+    numbers: List<Pair<UUID, PlayerNumbers>>,
+) {
+    connection
+        .prepareStatement(
+            "INSERT INTO match_player_numbers (match_id, user_id, seat_number, damage_dealt, " +
+                "most_damage_in_turn, highest_life, lowest_life, life_lost, life_gained, poison_given, " +
+                "spells_cast, most_spells_in_turn, tokens_created, mulligans, life_at_end, opponent_life_at_end) " +
+                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        ).use { statement ->
+            for ((userId, n) in numbers) {
+                statement.setObject(1, matchId)
+                statement.setObject(2, userId)
+                listOf(
+                    n.seat,
+                    n.damageDealt,
+                    n.mostDamageInTurn,
+                    n.highestLife,
+                    n.lowestLife,
+                    n.lifeLost,
+                    n.lifeGained,
+                    n.poisonGiven,
+                    n.spellsCast,
+                    n.mostSpellsInTurn,
+                    n.tokensCreated,
+                    n.mulligans,
+                    n.lifeAtEnd,
+                    n.opponentLifeAtEnd,
+                ).forEachIndexed { i, value -> statement.setInt(i + FIRST_NUMBER, value) }
+                statement.addBatch()
+            }
+            statement.executeBatch()
+        }
+}
