@@ -90,7 +90,13 @@ hidden information (STANDINGS carries only finished results, which everyone may 
 
 ## Amendments
 
-None.
+**Amendment 1 (owner, 2026-12-03, by prompt: "Show their faces, greyed").** The Phase 11 line
+"No new avatar fetches" does not hold for offline players. Always listing them (owner decision 1)
+means an offline player who chose an avatar shows it, greyed, as canvas 1 drew it: one small
+picture each (measured: about 6 KB, arriving about 0.5 s after the page is usable on slow 4G, with no
+swap and nothing moving). Faces for online players, rooms, games and Around the Arena still come
+only from players already on the page.
+
 
 ## As built (2026-12-03, branch p0133)
 
