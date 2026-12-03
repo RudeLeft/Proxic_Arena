@@ -18,6 +18,7 @@
 import { test, expect, type Page, type WebSocket } from "@playwright/test";
 import { noticeCard, secondPassword, secondUser, signIn, signInAs, testUser } from "./helpers";
 import { chooseDeck, invitationCard, inviteIn, openRoom, seatOf, yourRoom } from "./match-helpers";
+import { BADGES } from "../src/hallBadges";
 
 /**
  * Leave or close whatever room this user is in.
@@ -733,7 +734,7 @@ test("the Hall: Belt hero, podium with First centred and tallest, one screen (sp
   await page.screenshot({ path: "test-results/seen/hall-2560.png" });
 });
 
-test("the Hall's badge wall: below the first screen, 21 medallions drawn in the page, filters and earn dates (spec 0135)", async ({
+test("the Hall's badge wall: below the first screen, every medallion drawn in the page, filters and earn dates (specs 0135, 0136)", async ({
   page,
 }) => {
   // F-0135-C (browser) and F-0135-E (no picture requests from the
@@ -758,7 +759,7 @@ test("the Hall's badge wall: below the first screen, 21 medallions drawn in the 
   expect(first.fits).toBe(true);
   expect(first.wallTop).toBeGreaterThanOrEqual(1080 - 30);
   await wall.scrollIntoViewIfNeeded();
-  await expect(wall.locator(".pa-hp-medal-card")).toHaveCount(21);
+  await expect(wall.locator(".pa-hp-medal-card")).toHaveCount(BADGES.length);
   const hall = (await (await page.request.get("/api/hall")).json()) as {
     badges: { key: string; holders: { userId: string }[] }[];
   };
@@ -766,12 +767,12 @@ test("the Hall's badge wall: below the first screen, 21 medallions drawn in the 
     user: { userId: string };
   };
   const mine = hall.badges.filter((b) => b.holders.some((h) => h.userId === me.user.userId));
-  await expect(wall.getByTestId("badge-count")).toHaveText(new RegExp(`of 21$`));
+  await expect(wall.getByTestId("badge-count")).toHaveText(new RegExp(`of ${BADGES.length}$`));
   // Mine: exactly the badges the server says the viewer has; Still to earn: the others.
   await wall.getByRole("button", { name: "Mine" }).click();
   await expect(wall.locator(".pa-hp-medal-card")).toHaveCount(mine.length || 0);
   await wall.getByRole("button", { name: "Still to earn" }).click();
-  await expect(wall.locator(".pa-hp-medal-card")).toHaveCount(21 - mine.length);
+  await expect(wall.locator(".pa-hp-medal-card")).toHaveCount(BADGES.length - mine.length);
   await expect(wall.locator(".pa-hp-medal-card:not(.pa-hp-locked)")).toHaveCount(0);
   await wall.getByRole("button", { name: "Everyone's" }).click();
   // A face's hover says when that player earned it.

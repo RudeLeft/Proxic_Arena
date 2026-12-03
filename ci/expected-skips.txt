@@ -50,3 +50,10 @@ net.barnflix.proxic.deck.Words0114ImportTest
 # "As built: P11-E10". HallCacheTest and HallTriggersTest prove the cache
 # and run everywhere.
 net.barnflix.proxic.hall.HallMeasure
+
+# Spec 0136: a measure, not a check (it asserts nothing): server time per
+# board, the game-numbers tally included, replayed from Lab traces. It runs
+# only when asked, with -PmeasureBoards=<traces folder>; its numbers are in
+# docs/features/0136-game-numbers.md "As built". GameNumbersTest and
+# GameNumbersSavedTest prove the tally and run everywhere.
+net.barnflix.proxic.match.BoardMeasure
