@@ -78,4 +78,52 @@ Both taken 2026-12-04, by prompt: **C** (WebP 90) and "Approve it".
 
 ## Amendments
 
-None yet.
+- **2026-12-04, found while building:** the deck rules were gzipped twice. `/api/deck-rules` sends its own
+  gzip (spec 0021); Phase 11's server-wide compression (`de84da02`, P11-E4, 2026-11-22) gzipped it again,
+  with two `Content-Encoding` headers. The Deck Builder unpacked once, could not read the result and quietly
+  used its older saved copy, so since 1.76.0 it never saw a new rules document (Forge 2.0.16's cards, and
+  this spec's `webp`). Fixed on both sides: Arena never compresses `/api/deck-rules` again
+  (`HttpEfficiency.NEVER_COMPRESSED`), and the Deck Builder unpacks up to three layers of gzip, so it also
+  reads Arena 1.76.0 to 1.82.1. Needed for 0147 to work at all; told to the owner.
+
+## As built (2026-12-04)
+
+Built by the Deck Builder chat in `Proxic_Arena/.worktrees/p0147` (branch `p0147`) and the Deck Builder's
+own checkout. Labels as EVID-001.
+
+**Arena** (SOURCE): `PackageLimits.PICTURE_FORMATS` is `png, jpeg, webp`; `PackageInspector` takes
+`real_cards/*.webp` (crops stay JPEG); `ArtStore` recognises a WebP by its `RIFF....WEBP` start, reads its
+size from the header before decoding (`webpSize`), decodes it with the new `DwebpDecoder` (libwebp's `dwebp`
+as a child process, like `CwebpEncoder`), and keeps it as it came; `PictureCopies` marks a WebP original's
+close-up `nowebp`, so `fileFor` serves the original; the table copy is the usual 384-wide WebP. `ZoomCopy`'s
+one-time pass reads WebP originals through the store. `HttpEfficiency` never compresses `/api/deck-rules`.
+
+**Deck Builder** (SOURCE): `arena/pictures.py` `light_webp` (quality 90, method 4, corners filled, made once)
+and `picture_preparer` (WebP, else the light JPEG, else the PNG, by the rules' formats); the export window
+uses it; `arena/connection.py` reads up to three layers of gzip. ARN-017 amended.
+
+**Tests** (RUN): Arena `WebpFromDeckBuilderTest` (new, F-0147-A..D; the real `cwebp`/`dwebp` case skips on
+this PC and runs in CI), `WebpPicturesTest` F-0121-F now a WebP art crop refused, `DeckRulesTest`,
+`DeviceLinkApiTest` (asked with gzip: one `Content-Encoding`, one unpacking gives the document),
+`HttpEfficiencyTest`, the Words0114 wording; detekt and ktlint clean; `check-wording --source` 0 hits;
+`check-doc-refs` OK. Deck Builder `test_arena_export` (WebP at 90, corners, made once, the choice by
+formats, a package of WebP members) and `test_arena_connection` (a double-gzipped answer read); every
+Deck Builder test passes. Deliberate breaks, each caught: a WebP original squeezed again; `.webp` refused;
+the rules gzipped twice again; the Deck Builder choosing JPEG over WebP; one gzip layer only.
+
+**Real run** (RUN, stack B on :8081, this branch, 2026-12-04):
+
+- F-0147-F: the real Deck Builder window linked to stack B and sent the owner's Goblins deck: rules from
+  Arena (`png, jpeg, webp`), 32 WebP pictures made (31 card pictures and the Goblin token), sent. On the
+  server: 32 WebP originals, 32 `nowebp` close-up marks, 0 re-encoded close-ups, 32 table copies. A close-up
+  answered `image/webp`, 306 KB, its SHA-256 equal to its address (the Deck Builder's own bytes); the table
+  copy `image/webp`, 57 KB. Before the gzip fix the same run read the rules as `png, jpeg` and sent JPEGs.
+- F-0147-G: `e2e/match-webp-pictures.spec.ts` with `PROXIC_WEBP_DECK` = Basic_Mono_Green_60_Card_Deck as the
+  Deck Builder's own WebP package (no crops, as that spec expects of a real deck): passed in Edge, 25 s; every
+  picture answer `image/webp` with the cache rule, every image drawn. Screenshots `local/notes/p0147/`
+  (Deck Depot, opening hand), looked at.
+- F-0147-H (RUN, the Mono Red and cached scans, see Why): about 225 KB a close-up at 90 against today's 142 KB
+  served; upload about today's (231 KB a card as JPEG).
+
+**Not run here:** Firefox (does not start on this PC, UI-007; CI's engines job runs the spec), the real
+`cwebp`/`dwebp` unit test (CI).
