@@ -39,8 +39,13 @@ import java.util.concurrent.ConcurrentHashMap
 // code, an invitation link, a reset -- are all answers to a POST, or under
 // /api/auth, and none of those is compressed. Only a GET is.
 
-/** Never compressed, whatever their type: sign-in and account answers, mail settings, the Deck Builder's. */
-private val NEVER_COMPRESSED = listOf("/api/auth", "/api/admin/email", "/api/deck-builder", "/api/health", "/ws")
+/**
+ * Never compressed here, whatever their type: sign-in and account answers, mail settings, the Deck
+ * Builder's. And the deck rules: their route sends its own gzip (spec 0021), so compressing it again
+ * sent it gzipped twice, which the Deck Builder could not read (found by spec 0147, 2026-12-04).
+ */
+private val NEVER_COMPRESSED =
+    listOf("/api/auth", "/api/admin/email", "/api/deck-builder", "/api/deck-rules", "/api/health", "/ws")
 
 /** Below this a gzip header and the CPU cost more than they save. */
 private const val MIN_COMPRESSED_BYTES = 1024L

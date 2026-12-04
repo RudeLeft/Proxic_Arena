@@ -7,6 +7,7 @@ import io.ktor.client.request.post
 import io.ktor.client.request.setBody
 import io.ktor.client.statement.HttpResponse
 import io.ktor.client.statement.bodyAsText
+import io.ktor.client.statement.readRawBytes
 import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
@@ -159,6 +160,23 @@ class DeviceLinkApiTest {
             assertEquals(1, document["cards"]!!.jsonArray.size)
             val etag = served.headers[HttpHeaders.ETag]!!
             assertEquals("\"${document["rulesVersion"]!!.jsonPrimitive.content}\"", etag)
+
+            // Spec 0147: asked for gzip (as the Deck Builder asks), the rules
+            // come gzipped exactly once: one Content-Encoding, and one unpacking
+            // gives the JSON. Compressed twice, the Deck Builder could not read
+            // them and quietly kept its old saved copy (2026-11-22 to 2026-12-04).
+            val zipped =
+                client.get("/api/deck-rules") {
+                    header(HttpHeaders.Authorization, "Bearer $token")
+                    header(HttpHeaders.AcceptEncoding, "gzip")
+                }
+            assertEquals(listOf("gzip"), zipped.headers.getAll(HttpHeaders.ContentEncoding))
+            val unpacked =
+                java.util.zip
+                    .GZIPInputStream(zipped.readRawBytes().inputStream())
+                    .readBytes()
+                    .decodeToString()
+            assertEquals(document, Json.parseToJsonElement(unpacked).jsonObject)
 
             // The same version again: 304, nothing re-sent.
             val again =

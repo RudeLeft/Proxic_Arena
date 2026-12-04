@@ -268,7 +268,9 @@ class HttpEfficiencyTest {
         assertTrue(compressible(io.ktor.http.HttpMethod.Get, "/assets/x.js"))
         assertTrue(compressible(io.ktor.http.HttpMethod.Get, "/api/admin/accounts"))
         assertTrue(compressible(io.ktor.http.HttpMethod.Get, "/api/authority"))
-        for (path in listOf("/api/auth", "/api/auth/me", "/api/admin/email", "/api/deck-builder/decks", "/ws/user")) {
+        val never = listOf("/api/auth", "/api/auth/me", "/api/admin/email", "/api/deck-builder/decks", "/ws/user")
+        // Spec 0147: the deck rules gzip themselves; a second gzip made them unreadable.
+        for (path in never + "/api/deck-rules") {
             assertFalse(compressible(io.ktor.http.HttpMethod.Get, path), path)
         }
         assertFalse(compressible(io.ktor.http.HttpMethod.Post, "/api/admin/invites"))
