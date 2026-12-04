@@ -91,7 +91,7 @@ tip opens to the right of it, so the first one never runs off the panel.
 
 Checks (2026-12-04): the gates (worker both orders, server ktlint/detekt/tests, tsc, eslint,
 prettier, vite build, doc refs, deltas, traces, test switch) all passed; vitest 2,287 of 2,287 in
-a full run (in the gates run one unrelated test, `pauseScreen.test.tsx` line 377, timed out
+a full run (in the gates run one unrelated test, `pauseScreen.test.tsx` "the plate says Dropped for a minute, then Away · N min", timed out
 once under load and passed 3 of 3 alone: recorded in ROADMAP's flake list). `check-wording.py
 --source` 0 hits, `--self-test` passed. Stack B rebuilt from this change; e2e `lobby`, `decks`,
 `sharing`, `admin`, `account`, `pages0140`, `belt-records`, `device-link`, `kept-data`: 50 passed,
