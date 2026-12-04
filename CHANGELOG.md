@@ -4,6 +4,22 @@ What changed for players and for whoever runs the server, in plain
 words, newest first. Each release on GitHub carries the same notes
 (1.43.0 was not published on its own: its notes are in 1.44.0's).
 
+## 1.82.1 — 2026-12-04
+
+"Last seen" now reads the same on every page and is always right. Games play as before.
+
+**Lobby**
+- An offline player reads "Last seen ten hours ago" in the Players box and when you hover their picture (was "Last here …" and "offline · last seen …").
+- Someone away for weeks now reads "Last seen 40 days ago" instead of just "Offline".
+
+**Admin**
+- Accounts shows when each player was really last on the site, in the same words: "Online", "Last seen yesterday", "Last seen 18 days ago". It used to show when they last typed their password, in hours ("Signed in 450h ago"), even if they played last night.
+- A player away more than five weeks no longer wrongly reads "Never signed in".
+- Computers reads "Last used three hours ago" or "Last used Oct 27".
+
+**For whoever runs the server**
+- Update as usual (Check for Updates, then Update Stack). The database adds one column by itself and fills it from what it already knows.
+
 ## 1.82.0 — 2026-12-04
 
 Tidier pages, a much bigger badge wall, longer seasons and a Belt that can't be sat on. Games play as before, and every page loads as fast as it did.
