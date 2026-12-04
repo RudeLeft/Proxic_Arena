@@ -145,6 +145,12 @@ all-distinct cards is a ~30 MB package (the same pictures as PNGs were
 159 MB), under Cloudflare's 100 MB upload limit. The figures above are
 the PNG-era measurement, kept as history.
 
+**Since 1.83.0 (spec 0147)** a Deck Builder from 1.4.8 sends each card
+picture as a WebP at quality 90, made straight from Scryfall's PNG scan,
+when the rules list `webp` (`format.pictures.formats`); art crops stay
+JPEG, and older Deck Builders still send JPEGs. Arena serves a WebP
+original as its own close-up (`docs/architecture/DECK_PACKAGE_FORMAT.md`).
+
 ---
 
 ## 4. The finding Phase 7 needs

@@ -166,7 +166,9 @@ deck_crop_art   a card's art crop (V033, spec 0051)
 Art is **content-addressed**, so there is no promotion step:
 
 ```text
-/data/art/original/<ab>/<sha256>.png|.jpg   as exported (JPEG since spec 0051)
+/data/art/original/<ab>/<sha256>.png|.jpg|.webp
+                                            as exported (JPEG since spec 0051; WebP
+                                            from Deck Builder 1.4.8, spec 0147)
 /data/art/display/<ab>/<sha256>.webp        384 px wide, WebP 80 (spec 0121; .jpg before,
                                             .png before spec 0051)
 /data/art/zoom/<ab>/<sha256>.webp           the close-up copy, WebP 80 (spec 0121; .jpg
@@ -178,7 +180,9 @@ failed import can leave art behind harmlessly. The two-character
 fan-out keeps any one directory small.
 
 A derivative that is not smaller than its original is deleted; the
-original is served instead. Since spec 0121 the copies are made by libwebp's
+original is served instead. A WebP original (spec 0147) is its own
+close-up: no second squeeze, only the 384 px table copy is made (decoded
+by libwebp's `dwebp`). Since spec 0121 the copies are made by libwebp's
 `cwebp` (a child process per picture); if it fails or is missing, the
 import still succeeds with spec 0051's JPEG copies, and it is logged.
 Pictures stored before that get their WebP copies from one background
