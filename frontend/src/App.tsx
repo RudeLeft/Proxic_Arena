@@ -270,21 +270,6 @@ export default function App() {
       <header className="pa-page-head">
         <div>
           <h1 className="pa-page-title">Server check</h1>
-          <p className="pa-page-sub sub">
-            Version {snap.version?.proxicVersion ?? "unknown"}
-            {snap.version ? ` · protocol v${snap.version.protocolVersion}` : ""}
-            {/* Which build is this? The question cost an hour during the
-            Phase 4 deployment, answered by comparing bundle hashes.
-            The server knows (PROXIC_BUILD_ID, baked in by CI), so
-            the page should say it where a person can see it without
-            opening devtools.
-
-            Short form, because the first seven characters identify a
-            commit and the full forty are noise on a status line. A
-            local build reports "dev", which is honest about being
-            neither published nor reproducible. */}
-            {snap.version?.buildId && <> · build {snap.version.buildId.slice(0, 7)}</>}
-          </p>
         </div>
         <div className="pa-page-actions">
           <span className={TONE[overall]}>
@@ -302,7 +287,6 @@ export default function App() {
       <section className="pa-status-panel">
         <div className="pa-panel-head">
           <h2 className="pa-panel-title">Checks</h2>
-          <span className="pa-panel-note">each one asked of the server or this browser</span>
         </div>
         <Indicator name="Application Server" state={snap.server} />
         <Indicator name="Database" state={snap.database} detail={snap.checks["database"]} />
@@ -318,13 +302,28 @@ export default function App() {
       <section className="pa-status-panel">
         <div className="pa-panel-head">
           <h2 className="pa-panel-title">Board drawing</h2>
-          <span className="pa-panel-note">
-            the renderer lifecycle check (BATTLEFIELD_RENDERING.md §1)
-          </span>
         </div>
         <RendererPanel onState={setRenderer} />
       </section>
 
+      {/* Spec 0140 (1): the version line was the title's sub-line; it is the
+          one place this page says which build answers, so it moves to the
+          foot. */}
+      <p className="hint pa-status-foot" data-testid="status-version">
+        Version {snap.version?.proxicVersion ?? "unknown"}
+        {snap.version ? ` · protocol v${snap.version.protocolVersion}` : ""}
+        {/* Which build is this? The question cost an hour during the
+            Phase 4 deployment, answered by comparing bundle hashes.
+            The server knows (PROXIC_BUILD_ID, baked in by CI), so
+            the page should say it where a person can see it without
+            opening devtools.
+
+            Short form, because the first seven characters identify a
+            commit and the full forty are noise on a status line. A
+            local build reports "dev", which is honest about being
+            neither published nor reproducible. */}
+        {snap.version?.buildId && <> · build {snap.version.buildId.slice(0, 7)}</>}
+      </p>
       {/* Spec 0114: the server sends these to an administrator only. */}
       {snap.version?.forgeRelease && (
         <p className="hint pa-status-foot">

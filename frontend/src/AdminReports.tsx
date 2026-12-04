@@ -124,7 +124,6 @@ export function ReportsPanel({
         <h2 id="reports-heading" className="pa-panel-title">
           Reports
         </h2>
-        <span className="pa-panel-note">Kept until you delete them</span>
       </div>
       <div className="pa-reports-filters" role="group" aria-label="Show">
         {FILTERS.map((f) => (

@@ -17,7 +17,6 @@ import {
   type DeviceCode,
   type LinkedDevice,
 } from "./devices";
-import { numberWord } from "./words";
 
 export function DeckBuilderLink() {
   const [code, setCode] = useState<DeviceCode | null>(null);
@@ -61,14 +60,6 @@ export function DeckBuilderLink() {
         <h2 className="pa-panel-title" id="deck-builder-head">
           Deck Builder computers
         </h2>
-        {/* Spec 0138: the count where "Linked computers" was its own heading. */}
-        <span className="pa-panel-note">
-          {devices === null
-            ? ""
-            : devices.length === 0
-              ? "none linked"
-              : `${numberWord(devices.length)} linked`}
-        </span>
         <div className="pa-panel-actions">
           <button
             type="button"

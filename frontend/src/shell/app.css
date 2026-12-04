@@ -565,10 +565,6 @@
   border-radius: 10px;
   background: linear-gradient(180deg, #131922, var(--pa-panel) 120px);
 }
-.pa-depot .pa-panel-note {
-  font-size: var(--pa-size-md);
-  color: var(--pa-muted);
-}
 .pa-depot .pa-library-fold {
   margin-left: auto;
 }
@@ -662,16 +658,41 @@
   line-height: 1;
   color: var(--pa-muted);
 }
+/* Spec 0140 (6) -- the Deck Builder box: first in the library, framed, the
+   sentence on its own line and its two buttons under it. */
 .pa-depot-add {
-  border-top: 1px solid var(--pa-line-soft);
+  margin: 14px 16px 0;
+  border: 1px solid #4a3a22;
+  border-radius: 8px;
+  background: rgb(240 196 119 / 4%);
 }
 .pa-depot-add-line {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 12px;
-  padding: 12px 14px 12px 18px;
+  padding: 14px 14px 14px 16px;
   font-size: var(--pa-size-md);
-  color: var(--pa-muted);
+  line-height: 1.5;
+  color: var(--pa-ink);
+}
+.pa-depot-add-body {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+.pa-depot-add-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.pa-depot .pa-depot-add-buttons .pa-btn {
+  text-decoration: none;
+}
+.pa-depot-out {
+  margin-left: 6px;
 }
 .pa-depot-add-mark {
   flex: none;
@@ -679,8 +700,10 @@
   place-items: center;
   width: 18px;
   height: 18px;
-  border: 1.5px solid currentColor;
+  margin-top: 1px;
   border-radius: 50%;
+  background: var(--pa-brass);
+  color: #17110a;
   font-family: var(--pa-display);
   font-weight: 700;
   font-size: var(--pa-size-xs);
@@ -741,8 +764,11 @@
   line-height: 1;
   color: var(--pa-brass);
 }
-.pa-depot-pick-icon {
-  opacity: 0.5;
+/* Spec 0140 (4) -- the owner's deck picture (320 px file, drawn at 160). */
+.pa-depot-pick-picture {
+  display: block;
+  width: 160px;
+  height: 160px;
 }
 
 /* The open deck: the gold header. */
@@ -3640,9 +3666,12 @@ main.pa-main.pa-account {
   border-radius: 50%;
   line-height: 0;
 }
+/* Spec 0140 (7) -- the picture fills the ring's inside (the face is a
+   border-box: 120 px less the 3 px ring each side), not 120 px of its own,
+   which sat 6 px low and right over the ring. */
 .pa-account-face .pa-avatar {
-  width: 120px;
-  height: 120px;
+  width: 100%;
+  height: 100%;
 }
 .pa-account-name {
   font-size: var(--pa-size-2xl);
@@ -3679,6 +3708,10 @@ main.pa-main.pa-account {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 12px;
+}
+/* Spec 0140 (1) -- the Hall could not be read: a body line under the tiles. */
+.pa-season-failed {
+  margin: 0 20px 14px;
 }
 .pa-season-tile {
   min-width: 0;
@@ -4124,6 +4157,10 @@ main.pa-main.pa-account {
   font-size: var(--pa-size-md);
   color: var(--pa-muted);
 }
+/* Spec 0140 (1): where the settings come from, the body's first line. */
+.pa-admin-email-source {
+  margin: 0;
+}
 .pa-admin-email-result {
   margin: 0;
   font-size: var(--pa-size-base);
@@ -4422,9 +4459,20 @@ main.pa-main.pa-account {
   font-weight: 700;
 }
 
-/* 1 · Title row: the season line, and your own place on the right. */
+/* 1 · Title row: your own place on the right. */
+/* Spec 0140 (2) -- the season's countdown, centred under the podium; the
+   days in gold (the strong style it had as the sub-line, as on the canvas). */
+.pa-hp-left {
+  flex: none;
+  margin: 0;
+  padding: 0 22px 16px;
+  text-align: center;
+  font-size: var(--pa-size-md);
+  line-height: 1.4;
+  color: var(--pa-muted);
+}
 .pa-hp-left b {
-  font-weight: 600;
+  font-weight: 700;
   color: var(--pa-brass-hi);
 }
 .pa-hp-you {

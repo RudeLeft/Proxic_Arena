@@ -168,10 +168,10 @@ export function ChatPanel({
         <h2 id={headingId} className={look === "page" ? "pa-panel-title" : undefined}>
           {title}
         </h2>
-        {unread > 0 ? (
+        {/* Spec 0140 (1): the unread count is a notice and stays; the
+            "everyone in the lobby" note is gone. */}
+        {unread > 0 && (
           <span className="pa-panel-note pa-chat-unread">{capitalNumber(unread)} new</span>
-        ) : (
-          look === "page" && <span className="pa-panel-note">everyone in the lobby</span>
         )}
       </div>
       <div className="pa-chat-log" role="log" ref={logRef} onScroll={scrolled}>

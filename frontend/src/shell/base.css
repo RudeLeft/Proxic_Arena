@@ -890,9 +890,6 @@ main.pa-main.pa-status-page {
   max-width: 640px;
   margin: 0 auto;
 }
-.pa-status-page .pa-page-sub {
-  margin: 6px 0 0;
-}
 .pa-status-panel {
   margin-bottom: 18px;
   border: 1px solid var(--pa-line);

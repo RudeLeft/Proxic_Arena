@@ -292,7 +292,8 @@ describe("the lobby (W2-033..W2-040)", () => {
     expect(taken.textContent).toBe("One of two seats taken");
     expect(taken.getAttribute("data-taken")).toBe("1/2");
     // Spec 0133 (2): titled groups, always open, nothing to fold.
-    expect(screen.getByText("Three in this Arena")).toBeTruthy();
+    // Spec 0140 (1): no "Three in this Arena" beside the title; the groups count.
+    expect(screen.queryByText("Three in this Arena")).toBeNull();
     expect(screen.getByRole("heading", { name: "Online 2" })).toBeTruthy();
     expect(screen.getByRole("heading", { name: "Offline 1" })).toBeTruthy();
     expect(screen.queryByRole("button", { name: /^Offline/ })).toBeNull();
@@ -447,7 +448,8 @@ describe("the Deck Depot (W2-045..W2-053)", () => {
     page(<DecksPage />);
     expect(await screen.findByText("60 cards · shared with two players")).toBeTruthy();
     expect(screen.getByText("60 cards · shared with one player")).toBeTruthy();
-    expect(screen.getByLabelText("Two decks")).toBeTruthy();
+    // Spec 0140 (1): no count beside the Library title; the groups keep theirs.
+    expect(screen.queryByLabelText("Two decks")).toBeNull();
 
     fireEvent.click(screen.getByRole("button", { name: "Open Burn" }));
     expect(await screen.findByRole("group", { name: "Creatures, one card" })).toBeTruthy();

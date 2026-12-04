@@ -287,21 +287,6 @@ export function lastHere(lobby: LobbyState, userId: string, now: number): string
 }
 
 /**
- * Spec 0133 — the Lobby's title line: "Five players online · two rooms open
- * · one game being played", from what the lobby already has.
- */
-export function lobbyCounts(lobby: LobbyState): string {
-  const games = lobby.rooms.filter((room) => room.status === "IN_MATCH").length;
-  const rooms = lobby.rooms.length - games;
-  const online = lobby.presence.length;
-  return [
-    `${capital(countWords(online, "player"))} online`,
-    `${countWords(rooms, "room")} open`,
-    `${countWords(games, "game")} being played`,
-  ].join(" · ");
-}
-
-/**
  * Spec 0133 — one finished game in words, for "Around the Arena": the
  * winner (in bold on the page) and the rest of the line. "Pat" + "beat
  * RudeLeft on turn 12"; "Dana" + "and Bree drew on turn 15". Names are the

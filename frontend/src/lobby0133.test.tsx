@@ -198,13 +198,15 @@ describe("STANDINGS for Around the Arena (spec 0133)", () => {
 });
 
 describe("the Lobby page (spec 0133)", () => {
-  it("1: one title row with a live count and Open a room; no 'Play a game' panel", async () => {
+  it("1: one title row with Open a room; no 'Play a game' panel (spec 0140: no count line)", async () => {
     held.lobby = patsLobby({ invitation: null });
     await lobbyPage();
     expect(screen.getByRole("heading", { level: 1, name: "Lobby" })).toBeTruthy();
+    // Spec 0140 (1): the title stands alone.
+    expect(document.querySelector(".pa-page-sub")).toBeNull();
     expect(
-      screen.getByText("Five players online · two rooms open · one game being played"),
-    ).toBeTruthy();
+      screen.queryByText("Five players online · two rooms open · one game being played"),
+    ).toBeNull();
     const head = document.querySelector(".pa-page-head")!;
     expect(within(head as HTMLElement).getByRole("button", { name: "Open a room" })).toBeTruthy();
     expect(screen.queryByText("Play a game")).toBeNull();
@@ -294,9 +296,11 @@ describe("the Lobby page (spec 0133)", () => {
       "WAsh beat Cole on turn 9 · Cole conceded",
       "DDana and Bree drew on turn 15",
     ]);
-    expect(within(around).getByRole("link", { name: "Open the Hall →" }).getAttribute("href")).toBe(
-      "/hall",
-    );
+    // Spec 0140 (3, F-0140-C): a link styled as a second button, no arrow.
+    const hallLink = within(around).getByRole("link", { name: "Open the Hall" });
+    expect(hallLink.getAttribute("href")).toBe("/hall");
+    expect(hallLink.className).toBe("pa-btn pa-btn-sm pa-btn-second");
+    expect(hallLink.textContent).toBe("Open the Hall");
   });
 
   it("F-0133-E: Around the Arena reads nothing of its own (no /api/hall)", async () => {

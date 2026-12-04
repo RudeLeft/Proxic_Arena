@@ -53,7 +53,6 @@ import {
   SEAT_AVATAR,
   holdsBelt,
   lastHere,
-  lobbyCounts,
   presenceOf,
   playerRows,
   rankOf,
@@ -289,12 +288,12 @@ export default function LobbyPage() {
           now of the keyboard and screen readers too (2026-10-24 review). The
           game has its own chat. */}
       <div className="pa-lobby-page" hidden={!!lobby.match}>
-        {/* Spec 0133 (1) -- one title row: "Lobby", a live count, and Open a
-            room in it (the "Play a game" panel is gone). */}
+        {/* Spec 0133 (1) -- one title row: "Lobby" and Open a room in it
+            (the "Play a game" panel is gone). Spec 0140 (1): the title
+            stands alone -- no count line under it. */}
         <header className="pa-page-head pa-lobby-head">
           <div>
             <h1 className="pa-page-title">Lobby</h1>
-            <div className="pa-page-sub">{lobbyCounts(lobby)}</div>
           </div>
           {!room && (
             // Amendment 9 — rooms are opened on demand, and may be named.
@@ -482,14 +481,12 @@ function PlayersPanel({
     );
   };
 
-  const total = online.length + offline.length;
   return (
     <section className="pa-panel pa-lobby-players" aria-labelledby="players-heading">
       <div className="pa-panel-head">
         <h2 id="players-heading" className="pa-panel-title">
           Players
         </h2>
-        {loaded && <span className="pa-panel-note">{capitalNumber(total)} in this Arena</span>}
       </div>
       {/* Spec 0133 (2) -- two titled groups, always open: nothing to fold. */}
       <div className="pa-player-groups">
@@ -679,9 +676,6 @@ function RoomsColumn({
           <h2 id="rooms-heading" className="pa-panel-title">
             Open rooms
           </h2>
-          <span className="pa-panel-note">
-            {mine ? "Rooms other players have open" : "Ask for a seat, or open your own"}
-          </span>
         </div>
         {open.length === 0 && !unlisted ? (
           // Not before the lists have come (the account list always holds
@@ -724,7 +718,6 @@ function RoomsColumn({
           <h2 id="games-heading" className="pa-panel-title">
             Games being played
           </h2>
-          <span className="pa-panel-note">{capital(countWords(games.length, "game"))}</span>
         </div>
         {games.length === 0 ? (
           lobby.players.length > 0 && <p className="pa-group-empty">Nobody is playing right now.</p>
@@ -1061,10 +1054,10 @@ function AroundTheArena({ lobby }: { lobby: LobbyState }) {
         <h2 id="around-heading" className="pa-panel-title">
           Around the Arena
         </h2>
-        <span className="pa-panel-note">from the Hall of Champions</span>
+        {/* Spec 0140 (3) -- a link styled as a second button, no arrow. */}
         <span className="pa-panel-actions">
-          <Link className="pa-btn pa-btn-sm pa-btn-quiet" to="/hall">
-            Open the Hall →
+          <Link className="pa-btn pa-btn-sm pa-btn-second" to="/hall">
+            Open the Hall
           </Link>
         </span>
       </div>

@@ -14,7 +14,7 @@
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import DecksPage, { FIND_FROM, colorWords, depotCounts, shownBands } from "./DecksPage";
+import DecksPage, { FIND_FROM, colorWords, shownBands } from "./DecksPage";
 import type { DeckDetail, DeckEntryView, DeckSummary } from "./decks";
 import { EMPTY_LOBBY } from "./lobby";
 import { forgetKept } from "./kept";
@@ -133,13 +133,15 @@ describe("spec 0137: arriving", () => {
     expect(pictures.filter((src) => src.includes("/api/"))).toEqual([]);
   });
 
-  it("titles the page with its counts, and groups the library", async () => {
+  it("titles the page, and groups the library (spec 0140: no counts beside the titles)", async () => {
     serve({ "/api/decks": () => json(library) });
     page();
-    expect(await screen.findByText("Two decks of yours · one shared with you")).toBeTruthy();
+    expect(await screen.findByRole("button", { name: "Open green-deck" })).toBeTruthy();
     expect(screen.getByRole("heading", { name: "Deck Depot", level: 1 })).toBeTruthy();
     expect(screen.getByRole("heading", { name: "Library" })).toBeTruthy();
-    expect(screen.getByLabelText("Three decks")).toBeTruthy();
+    expect(document.querySelector(".pa-page-sub")).toBeNull();
+    expect(screen.queryByText("Two decks of yours · one shared with you")).toBeNull();
+    expect(screen.queryByLabelText("Three decks")).toBeNull();
     const mine = screen.getByRole("region", { name: "My decks" });
     expect(within(mine).getAllByRole("listitem")).toHaveLength(2);
     expect(within(mine).getByText("60 cards · shared with one player")).toBeTruthy();
@@ -151,7 +153,7 @@ describe("spec 0137: arriving", () => {
     // No View or Delete in the list.
     expect(screen.queryByRole("button", { name: /^View/ })).toBeNull();
     expect(screen.queryByRole("button", { name: /Delete/ })).toBeNull();
-    // "Add a deck" is one line at the foot of the library, with How.
+    // "Add a deck": spec 0140 moved it to the top of the library, with How.
     expect(
       screen.getByText("New decks come from the Proxic Deck Builder on a linked computer."),
     ).toBeTruthy();
@@ -160,6 +162,65 @@ describe("spec 0137: arriving", () => {
     expect(screen.getByRole("link", { name: "Link a computer" }).getAttribute("href")).toBe(
       "/account",
     );
+  });
+});
+
+describe("spec 0140: the Pick a deck view and the Deck Builder box", () => {
+  it("F-0140-D: the owner's picture, no deck's icon, before a click; the lead line is gone", async () => {
+    serve({ "/api/decks": () => json(library) });
+    page();
+    expect(await screen.findByRole("button", { name: "Open green-deck" })).toBeTruthy();
+    const pick = screen.getByRole("region", { name: "Pick a deck from your library" });
+    const picture = within(pick).getByTestId("deck-default-picture");
+    expect(picture.getAttribute("src")).toMatch(/deck-default\.webp$/);
+    expect(picture.getAttribute("width")).toBe("160");
+    expect(picture.getAttribute("height")).toBe("160");
+    expect(picture.getAttribute("decoding")).toBe("async");
+    // Only the picture: no deck icon in the view, and no line under the title.
+    expect(pick.querySelectorAll("img")).toHaveLength(1);
+    expect(pick.querySelector(".pa-depot-empty-lead")).toBeNull();
+    expect(screen.queryByText(/will show here/)).toBeNull();
+    // Not preloaded.
+    expect(document.querySelector('link[rel="preload"][href*="deck-default"]')).toBeNull();
+  });
+
+  it("F-0140-D: a failed open still says why, without the picture", async () => {
+    serve({
+      "/api/decks": () => json(library),
+      "/api/decks/green": () => Promise.resolve(new Response(null, { status: 500 })),
+    });
+    page();
+    fireEvent.click(await screen.findByRole("button", { name: "Open green-deck" }));
+    expect(await screen.findByText("That deck could not be opened")).toBeTruthy();
+    expect(screen.getByRole("alert").textContent).toContain("It may have been deleted");
+    expect(screen.queryByTestId("deck-default-picture")).toBeNull();
+  });
+
+  it("F-0140-E: the Deck Builder box is first in the library, with the download link and How", async () => {
+    serve({ "/api/decks": () => json(library) });
+    page();
+    expect(await screen.findByRole("button", { name: "Open green-deck" })).toBeTruthy();
+    const libraryPanel = screen.getByRole("region", { name: "Library" });
+    const box = within(libraryPanel).getByTestId("deck-builder-box");
+    // Right under the title row, before the groups.
+    expect(box.previousElementSibling!.classList.contains("pa-panel-head")).toBe(true);
+    expect(box.nextElementSibling!.classList.contains("pa-library-groups")).toBe(true);
+    const get = within(box).getByRole("link", { name: "Get the newest Deck Builder" });
+    expect(get.getAttribute("href")).toBe(
+      "https://github.com/RudeLeft/Proxic_Deck_Builder/releases/latest",
+    );
+    expect(get.getAttribute("target")).toBe("_blank");
+    expect(get.getAttribute("rel")).toBe("noopener noreferrer");
+    expect(get.className).toBe("pa-btn pa-btn-sm pa-btn-second");
+    // The sentence on its own line, then the two buttons.
+    const text = within(box).getByText(
+      "New decks come from the Proxic Deck Builder on a linked computer.",
+    );
+    expect(text.nextElementSibling!.contains(get)).toBe(true);
+    const how = within(box).getByRole("button", { name: "How" });
+    expect(text.nextElementSibling!.contains(how)).toBe(true);
+    fireEvent.click(how);
+    expect(within(box).getByText(/Link your computer once on your Account page/)).toBeTruthy();
   });
 });
 
@@ -193,7 +254,9 @@ describe("spec 0137: opening a deck", () => {
     fireEvent.click(await screen.findByRole("button", { name: "Open green-deck" }));
     const hero = await screen.findByRole("region", { name: "green-deck" });
     expect(within(hero).getByText("Mono-green · Open Format")).toBeTruthy();
-    expect(within(hero).getByText("Your deck · sent Nov 28")).toBeTruthy();
+    // Spec 0140 (1): "Your deck" is gone; the date stays.
+    expect(within(hero).getByText("Sent Nov 28")).toBeTruthy();
+    expect(within(hero).queryByText(/Your deck/)).toBeNull();
     expect(within(hero).getByText("Lands 24 · Creatures 24 · Spells 12")).toBeTruthy();
     expect(within(hero).getByText("Different")).toBeTruthy();
     // F-0137-C, the page's half: the record the list brought.
@@ -280,7 +343,9 @@ describe("spec 0137: Delete moves into the open deck's header", () => {
     page();
     fireEvent.click(await screen.findByRole("button", { name: "Open Boros Rush" }));
     await screen.findByRole("heading", { name: "Boros Rush", level: 2 });
-    expect(screen.getByText("From Ash · sent Nov 28")).toBeTruthy();
+    // Spec 0140 (1): no "From Ash" beside the title (the row still says it).
+    expect(screen.getByText("Sent Nov 28")).toBeTruthy();
+    expect(screen.queryByText(/^From Ash/)).toBeNull();
     expect(screen.queryByRole("button", { name: /Delete|Rename|Change icon/ })).toBeNull();
     expect(screen.queryByRole("heading", { name: "Shared with" })).toBeNull();
     expect(asked).not.toContain("GET /api/decks/boros/shares");
@@ -297,7 +362,14 @@ describe("spec 0137: an empty library, and many decks", () => {
     expect(screen.getByRole("link", { name: "Link a computer" }).getAttribute("href")).toBe(
       "/account",
     );
-    expect(screen.getByText("No decks yet")).toBeTruthy();
+    // Spec 0140 (1, 6): no count line; the download link as well.
+    expect(screen.queryByText("No decks yet")).toBeNull();
+    const get = screen.getByRole("link", { name: "Get the newest Deck Builder" });
+    expect(get.getAttribute("href")).toBe(
+      "https://github.com/RudeLeft/Proxic_Deck_Builder/releases/latest",
+    );
+    expect(get.getAttribute("target")).toBe("_blank");
+    expect(get.getAttribute("rel")).toBe("noopener noreferrer");
     // Not the one-line form as well.
     expect(screen.queryByRole("button", { name: "How" })).toBeNull();
     expect(screen.getByText("Nobody has shared a deck with you.")).toBeTruthy();
@@ -337,19 +409,6 @@ describe("spec 0137: words", () => {
     expect(colorWords("WUBRG")).toBe("Five colors");
     expect(colorWords("")).toBe("Colorless");
     expect(colorWords(null)).toBeNull();
-  });
-
-  it("counts the decks in the title row", () => {
-    expect(depotCounts(null)).toBe("");
-    expect(depotCounts({ mine: [], sharedWithMe: [] })).toBe("No decks yet");
-    const d = summary("a", "A");
-    expect(depotCounts({ mine: [d, d, d], sharedWithMe: [d] })).toBe(
-      "Three decks of yours · one shared with you",
-    );
-    expect(depotCounts({ mine: [d], sharedWithMe: [] })).toBe("One deck of yours");
-    expect(depotCounts({ mine: [], sharedWithMe: [d, d] })).toBe(
-      "No decks of yours · two shared with you",
-    );
   });
 
   it("orders the sections creatures, spells, lands, then anything not sorted", () => {

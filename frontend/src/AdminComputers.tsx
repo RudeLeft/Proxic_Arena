@@ -34,7 +34,6 @@ export function ComputersPanel({
   const { lobby } = useLobbyConnection();
   const [confirming, setConfirming] = useState<string | null>(null);
   const shown = only ? computers.filter((c) => c.userId === only) : computers;
-  const whose = only ? (computers.find((c) => c.userId === only)?.displayName ?? null) : null;
 
   return (
     <section className="pa-admin-panel" aria-labelledby="computers-heading">
@@ -42,11 +41,6 @@ export function ComputersPanel({
         <h2 id="computers-heading" className="pa-panel-title">
           Linked computers
         </h2>
-        <span className="pa-panel-note">
-          {whose
-            ? `${whose}'s computers`
-            : "Computers linked to the Deck Builder, for every player"}
-        </span>
         {only && (
           <div className="pa-panel-actions">
             <button type="button" className="pa-btn pa-btn-sm" onClick={showAll}>

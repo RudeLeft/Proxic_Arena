@@ -121,7 +121,9 @@ describe("Account, spec 0138", () => {
     page();
     await settle();
     expect(screen.getByRole("heading", { level: 1, name: "Account" })).toBeTruthy();
-    expect(screen.getByText("Signed in as Pat · Player")).toBeTruthy();
+    // Spec 0140 (1): the title stands alone (the role is the Profile's tag).
+    expect(document.querySelector(".pa-page-sub")).toBeNull();
+    expect(screen.queryByText("Signed in as Pat · Player")).toBeNull();
     const columns = [...document.querySelectorAll(".pa-account-column")].map((column) =>
       [...column.querySelectorAll("h2")].map((h) => h.textContent),
     );
@@ -130,6 +132,13 @@ describe("Account, spec 0138", () => {
       ["Email", "Password", "Deck Builder computers", "Sign out everywhere"],
     ]);
     expect(screen.getByText(DISPLAY_NAME_HINT)).toBeTruthy();
+    // F-0140-C: Open the Hall is a link with the button classes, to /hall, no arrow.
+    const hallLink = screen.getByRole("link", { name: "Open the Hall" });
+    expect(hallLink.className).toBe("pa-btn pa-btn-sm pa-btn-second");
+    expect(hallLink.getAttribute("href")).toBe("/hall");
+    expect(hallLink.textContent).toBe("Open the Hall");
+    // F-0140-A (unit): no panel note on Account at all.
+    expect(document.querySelector(".pa-panel-note")).toBeNull();
     expect(DISPLAY_NAME_HINT).toBe(
       "Up to 12 letters. Shown in the lobby, at the table and in chat.",
     );
@@ -192,7 +201,10 @@ describe("Account, spec 0138", () => {
     answer = () => Promise.resolve(new Response(null, { status: 500 }));
     page();
     await settle();
-    expect(screen.getByText("the Hall could not be read just now")).toBeTruthy();
+    // Spec 0140 (1): a body line under the tiles now, not the panel's note.
+    const failed = screen.getByText("The Hall could not be read just now.");
+    expect(failed.closest(".pa-panel-note")).toBeNull();
+    expect(failed.closest("section")!.getAttribute("aria-labelledby")).toBe("season-head");
     expect(tiles()).toEqual(["Place", "Rating", "Badges"]);
   });
 

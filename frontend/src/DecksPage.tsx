@@ -35,6 +35,7 @@ import {
 } from "./decks";
 import { CardZoom } from "./CardZoom";
 import { DeckIcon, iconOf, suggestedIcon } from "./deckIcons";
+import deckDefault from "./assets/deck-default.webp";
 import { DeckIconPicker } from "./DeckIconPicker";
 import { Avatar } from "./avatars";
 import { ICON, avatarOf } from "./lobbyView";
@@ -94,18 +95,6 @@ function ColorPips({ colors, size }: { colors: string | null | undefined; size: 
 }
 
 // --- the library -----------------------------------------------------------------
-
-/** "Three decks of yours · one shared with you" (spec 0137, the title row). */
-export function depotCounts(library: DeckLibrary | null): string {
-  if (!library) return "";
-  const mine = library.mine.length;
-  const shared = library.sharedWithMe.length;
-  if (mine + shared === 0) return "No decks yet";
-  const yours = `${capital(countWords(mine, "deck"))} of yours`;
-  return shared > 0 ? `${yours} · ${numberOf(shared)} shared with you` : yours;
-}
-
-const numberOf = (n: number) => countWords(n, "deck").replace(/ decks?$/, "");
 
 /** A row's one line: "60 cards · shared with two players", "from Ash · 60 cards". */
 function rowLine(deck: DeckSummary, owned: boolean): string {
@@ -199,28 +188,58 @@ function WhereDecksComeFrom({ linkClass }: { linkClass: string }) {
   );
 }
 
-/** Spec 0137 — "Add a deck" as one line at the foot of the library, with How. */
+/** Spec 0140 (6) — the Deck Builder's own releases page: always its newest version. */
+export const DECK_BUILDER_RELEASES =
+  "https://github.com/RudeLeft/Proxic_Deck_Builder/releases/latest";
+
+/** Spec 0140 (6) — "Get the newest Deck Builder", in a new tab; the page stays (UI-004). */
+function GetDeckBuilder() {
+  return (
+    <a
+      className="pa-btn pa-btn-sm pa-btn-second"
+      href={DECK_BUILDER_RELEASES}
+      target="_blank"
+      rel="noopener noreferrer"
+    >
+      Get the newest Deck Builder
+      <span className="pa-depot-out" aria-hidden="true">
+        ↗
+      </span>
+    </a>
+  );
+}
+
+/**
+ * Spec 0137 — where decks come from, with How. Spec 0140 (6): first in the
+ * library, under its title, as a framed box: the sentence on its own line,
+ * then Get the newest Deck Builder and How.
+ */
 function AddLine() {
   const [how, setHow] = useState(false);
   const howId = useId();
   return (
-    <div className="pa-depot-add">
+    <div className="pa-depot-add" data-testid="deck-builder-box">
       <div className="pa-depot-add-line">
         <span className="pa-depot-add-mark" aria-hidden="true">
           i
         </span>
-        <span className="pa-depot-add-text">
-          New decks come from the Proxic Deck Builder on a linked computer.
-        </span>
-        <button
-          type="button"
-          className="pa-btn pa-btn-sm pa-btn-quiet"
-          aria-expanded={how}
-          aria-controls={howId}
-          onClick={() => setHow(!how)}
-        >
-          How
-        </button>
+        <div className="pa-depot-add-body">
+          <span className="pa-depot-add-text">
+            New decks come from the Proxic Deck Builder on a linked computer.
+          </span>
+          <div className="pa-depot-add-buttons">
+            <GetDeckBuilder />
+            <button
+              type="button"
+              className="pa-btn pa-btn-sm"
+              aria-expanded={how}
+              aria-controls={howId}
+              onClick={() => setHow(!how)}
+            >
+              How
+            </button>
+          </div>
+        </div>
       </div>
       <div id={howId} className="pa-depot-how" hidden={!how}>
         {how && <WhereDecksComeFrom linkClass="pa-btn pa-btn-sm pa-btn-second" />}
@@ -241,30 +260,39 @@ function EmptyLibrary() {
       </h2>
       <p className="pa-depot-empty-lead">Decks come from the Proxic Deck Builder.</p>
       <WhereDecksComeFrom linkClass="pa-btn pa-btn-main" />
+      <GetDeckBuilder />
     </section>
   );
 }
 
-/** Spec 0137 — before any deck is clicked. The icon is one the library already drew. */
-function PickADeck({ icon, failed }: { icon: string | null; failed: boolean }) {
+/**
+ * Spec 0137 — before any deck is clicked. Spec 0140 (4, 5): the owner's deck
+ * picture (a 320 px WebP drawn at 160 px, requested only here, never
+ * preloaded), not the first deck's icon; no line under the title. A failed
+ * open still says why.
+ */
+function PickADeck({ failed }: { failed: boolean }) {
   return (
     <section className="pa-section pa-panel pa-depot-empty" aria-labelledby="open-heading">
-      {icon && !failed && (
-        <span className="pa-depot-pick-icon">
-          <DeckIcon name={icon} size={72} />
-        </span>
+      {!failed && (
+        <img
+          className="pa-depot-pick-picture"
+          src={deckDefault}
+          width={160}
+          height={160}
+          alt=""
+          decoding="async"
+          data-testid="deck-default-picture"
+        />
       )}
       <h2 id="open-heading" className="pa-name pa-name-lg">
         {failed ? "That deck could not be opened" : "Pick a deck from your library"}
       </h2>
-      <p
-        className={`pa-depot-empty-lead${failed ? " pa-open-failed" : ""}`}
-        role={failed ? "alert" : undefined}
-      >
-        {failed
-          ? "It may have been deleted, or the server did not answer. Pick it again to try once more."
-          : "Its cards, colors and who it’s shared with will show here."}
-      </p>
+      {failed && (
+        <p className="pa-depot-empty-lead pa-open-failed" role="alert">
+          It may have been deleted, or the server did not answer. Pick it again to try once more.
+        </p>
+      )}
     </section>
   );
 }
@@ -436,7 +464,6 @@ function OpenDeck({
 
   const colors = colorWords(summary?.colors);
   const sent = sentOn(detail.importedAt);
-  const whose = owned ? "Your deck" : `From ${detail.ownerDisplayName ?? "its owner"}`;
 
   return (
     <section className="pa-section pa-panel pa-deck-hero" aria-labelledby="open-heading">
@@ -483,7 +510,9 @@ function OpenDeck({
             </form>
           ) : (
             <>
-              <div className="pa-deck-head-label">{sent ? `${whose} · sent ${sent}` : whose}</div>
+              {/* Spec 0140 (1): the "Your deck" / "From Ash" words are gone
+                  (the library row still says whose it is); the date stays. */}
+              {sent && <div className="pa-deck-head-label">Sent {sent}</div>}
               <h2 id="open-heading" className="pa-deck-head-name">
                 {detail.displayName}
               </h2>
@@ -780,7 +809,6 @@ function CardsPanel({ detail, bands }: { detail: DeckDetail; bands: CardBand[] }
         <h2 id="cards-heading" className="pa-panel-title">
           Cards
         </h2>
-        <span className="pa-panel-note">grouped by type</span>
         <div className="pa-panel-actions">
           <div className="pa-size-switch" role="group" aria-label="Card size">
             {SIZES.map((option) => (
@@ -935,14 +963,12 @@ export default function DecksPage() {
     ? [...mine, ...sharedWithMe].find((d) => d.deckId === open.deckId)
     : undefined;
   const bands = open ? shownBands(open.entries) : [];
-  const firstIcon = total > 0 ? iconOf((mine[0] ?? sharedWithMe[0])!) : null;
 
   return (
     <main className="pa-main pa-depot">
       <header className="pa-page-head">
         <div>
           <h1 className="pa-page-title">Deck Depot</h1>
-          <div className="pa-page-sub">{depotCounts(shown) || " "}</div>
         </div>
       </header>
       <div className="pa-depot-layout">
@@ -955,11 +981,6 @@ export default function DecksPage() {
               <h2 id="library-heading" className="pa-panel-title">
                 Library
               </h2>
-              {shown && (
-                <span className="pa-panel-note" aria-label={capital(countWords(total, "deck"))}>
-                  {countWords(total, "deck")}
-                </span>
-              )}
               <button
                 type="button"
                 className="pa-library-fold"
@@ -972,6 +993,8 @@ export default function DecksPage() {
                 </svg>
               </button>
             </div>
+            {/* Spec 0140 (6) -- first in the library, where people see it. */}
+            {total > 0 && <AddLine />}
             {library === "failed" ? (
               <div className="pa-library-failed" role="alert">
                 <span>Your decks could not be loaded.</span>
@@ -1028,7 +1051,6 @@ export default function DecksPage() {
                 />
               </div>
             )}
-            {total > 0 && <AddLine />}
           </section>
         </div>
 
@@ -1060,7 +1082,7 @@ export default function DecksPage() {
           ) : shown && total === 0 && !openFailed ? (
             <EmptyLibrary />
           ) : (
-            <PickADeck icon={firstIcon} failed={openFailed} />
+            <PickADeck failed={openFailed} />
           )}
         </div>
       </div>

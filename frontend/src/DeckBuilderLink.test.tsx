@@ -56,8 +56,9 @@ describe("the Deck Builder panel", () => {
     const calls = server([]);
     render(<DeckBuilderLink />);
     await settle();
-    // Spec 0138: the count beside the panel's title.
-    expect(screen.getByText("none linked")).toBeTruthy();
+    // Spec 0140 (1): no count beside the panel's title; no list when none is linked.
+    expect(screen.queryByText("none linked")).toBeNull();
+    expect(screen.queryByRole("list", { name: "Linked computers" })).toBeNull();
 
     fireEvent.click(screen.getByRole("button", { name: "Link a computer" }));
     await settle();
@@ -73,12 +74,13 @@ describe("the Deck Builder panel", () => {
     await settle();
     expect(screen.getByText("Pat's desktop")).toBeTruthy();
     expect(screen.getByText(/not used yet/)).toBeTruthy();
-    expect(screen.getByText("one linked")).toBeTruthy();
+    expect(screen.queryByText("one linked")).toBeNull();
 
     fireEvent.click(screen.getByRole("button", { name: "Remove Pat's desktop" }));
     await settle();
     expect(screen.queryByText("Pat's desktop")).toBeNull();
-    expect(screen.getByText("none linked")).toBeTruthy();
+    // Spec 0140 (1): the emptied list is gone, with no "none linked" note.
+    expect(screen.queryByRole("list", { name: "Linked computers" })).toBeNull();
   });
 });
 

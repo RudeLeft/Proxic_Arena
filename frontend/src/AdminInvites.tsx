@@ -105,16 +105,12 @@ function InvitationList({
   onResend: (invite: Invite) => Promise<void>;
   onCancel: (invite: Invite) => Promise<void>;
 }) {
-  const waiting = invites.filter((invite) => invite.state === "WAITING").length;
   return (
     <section className="pa-admin-invites" aria-labelledby="invites-heading">
       <div className="pa-panel-head">
         <h2 id="invites-heading" className="pa-panel-title">
           Invitations
         </h2>
-        <span className="pa-panel-note">
-          {waiting} waiting · accepted invitations leave this list
-        </span>
       </div>
       {problem && (
         <p className="pa-field-problem" role="alert">

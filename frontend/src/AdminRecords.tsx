@@ -58,9 +58,6 @@ export function BeltRecordsPanel({
         <h2 id={`${id}-heading`} className="pa-panel-title">
           Belt and records
         </h2>
-        <span className="pa-panel-note">
-          Every reset and purge is kept in the admin record. Accounts are never deleted here.
-        </span>
       </div>
       <div className="pa-admin-records-body">
         <BeltBox onChanged={onChanged} />

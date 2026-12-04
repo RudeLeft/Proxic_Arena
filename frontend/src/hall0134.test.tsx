@@ -155,12 +155,11 @@ afterEach(() => {
 });
 
 describe("spec 0134 · the title row", () => {
-  it("names the page, the season, and your place with today's badge count", async () => {
+  it("names the page and your place with today's badge count (spec 0140: no sub-line)", async () => {
     const fetched = await open(hall(), pat);
     expect(screen.getByRole("heading", { level: 1, name: "Hall of Champions" })).toBeTruthy();
-    expect(document.querySelector(".pa-page-sub")!.textContent).toBe(
-      "Season 1 · December · trophies are handed out in 16 days, then everyone starts again at 1000",
-    );
+    // Spec 0140 (1): the title stands alone; the countdown moved under the podium.
+    expect(document.querySelector(".pa-page-sub")).toBeNull();
     expect(screen.getByTestId("hall-you").textContent).toBe("You#1 · 1,076three badges");
     // F-0134-D (unit): one read of the Hall.
     expect(fetched.mock.calls.filter(([url]) => url === "/api/hall")).toHaveLength(1);
@@ -207,9 +206,22 @@ describe("spec 0134 · the Belt and the podium (F-0134-C)", () => {
     expect(places[2]!.classList.contains("pa-hp-place-empty")).toBe(true);
     expect(places[2]!.textContent).toBe("ThirdNobody yet");
     expect(screen.getByRole("heading", { name: "December standings" })).toBeTruthy();
-    expect(document.querySelector(".pa-hp-podium-panel .pa-panel-note")!.textContent).toBe(
-      "trophies on Jan 1",
+    // Spec 0140 (1): no note beside the standings' title.
+    expect(document.querySelector(".pa-hp-podium-panel .pa-panel-note")).toBeNull();
+  });
+
+  it("F-0140-B: the trophy countdown is a centred line under the podium, the days in gold", async () => {
+    await open(hall());
+    const panel = document.querySelector(".pa-hp-podium-panel")!;
+    const line = screen.getByTestId("hall-countdown");
+    expect(line.textContent).toBe(
+      "Trophies are handed out in 16 days, then everyone starts again at 1000.",
     );
+    // In the standings panel, after the podium.
+    expect(line.parentElement).toBe(panel);
+    expect(panel.lastElementChild).toBe(line);
+    expect(line.previousElementSibling!.classList.contains("pa-hp-places")).toBe(true);
+    expect(line.querySelector("b")!.textContent).toBe("16 days");
   });
 });
 

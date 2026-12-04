@@ -46,16 +46,12 @@ export const DISPLAY_NAME_HINT = `Up to ${MAX_DISPLAY_NAME} letters. Shown in th
 export function AccountPage() {
   const { state } = useAuth();
   if (state.status !== "authenticated") return null;
-  const user = state.user;
 
   return (
     <main className="pa-main pa-account">
       <header className="pa-page-head">
         <div>
           <h1 className="pa-page-title">Account</h1>
-          <div className="pa-page-sub">
-            Signed in as {user.displayName} · {roleWords(user.role)}
-          </div>
         </div>
       </header>
       <div className="pa-account-columns">
@@ -148,7 +144,6 @@ function ProfilePanel() {
         <h2 className="pa-panel-title" id="profile-head">
           Profile
         </h2>
-        <span className="pa-panel-note">how other players see you</span>
       </div>
       <div className="pa-account-body">
         <div className="pa-account-me">
@@ -256,12 +251,10 @@ function SeasonPanel() {
         <h2 className="pa-panel-title" id="season-head">
           Your season
         </h2>
-        <span className="pa-panel-note">
-          {failed ? "the Hall could not be read just now" : "from the Hall of Champions"}
-        </span>
+        {/* Spec 0140 (3) -- a link styled as a second button, no arrow. */}
         <div className="pa-panel-actions">
-          <Link className="pa-btn pa-btn-sm pa-btn-quiet" to="/hall">
-            Open the Hall <span aria-hidden="true">→</span>
+          <Link className="pa-btn pa-btn-sm pa-btn-second" to="/hall">
+            Open the Hall
           </Link>
         </div>
       </div>
@@ -295,6 +288,13 @@ function SeasonPanel() {
           </div>
         </div>
       </div>
+      {/* Spec 0140 (1): the panel note is gone; a failed read still says so,
+          as a body line. */}
+      {failed && !facts && (
+        <p className="pa-account-sub pa-season-failed" role="status">
+          The Hall could not be read just now.
+        </p>
+      )}
     </section>
   );
 }

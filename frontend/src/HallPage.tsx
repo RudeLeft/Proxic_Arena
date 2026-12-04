@@ -135,15 +135,6 @@ export default function HallPage() {
         <header className="pa-page-head pa-hp-title">
           <div>
             <h1 className="pa-page-title">Hall of Champions</h1>
-            {hall && (
-              <div className="pa-page-sub">
-                Season {hall.season.number} · {monthName(hall.season.month)} ·{" "}
-                <span className="pa-hp-left">
-                  trophies are handed out in <b>{timeLeft(hall.season.endsAt, now)}</b>, then
-                  everyone starts again at 1000
-                </span>
-              </div>
-            )}
           </div>
           {standing && (
             <div className="pa-page-actions pa-hp-you" data-testid="hall-you">
@@ -161,7 +152,7 @@ export default function HallPage() {
           <>
             <div className="pa-hp-hero-row">
               <BeltPanel hall={hall} lobby={lobby} now={now} />
-              <Podium hall={hall} lobby={lobby} />
+              <Podium hall={hall} lobby={lobby} now={now} />
             </div>
             <div className="pa-hp-lower">
               <Board
@@ -261,23 +252,14 @@ function splitDefend(text: string): { head: string; date: string; tail: string }
 }
 
 /** Spec 0134 pin 3 — the season's podium: First in the middle and tallest, Last at the end. */
-function Podium({ hall, lobby }: { hall: Hall; lobby: LobbyState }) {
+function Podium({ hall, lobby, now }: { hall: Hall; lobby: LobbyState; now: number }) {
   const headingId = useId();
-  // The first of the next month (the season ends at its midnight, in the
-  // server's zone): "Jan 1", whatever this browser's zone.
-  const [year, month] = hall.season.month.split("-").map(Number);
-  const ends = new Date(Date.UTC(year!, month, 1)).toLocaleDateString("en-US", {
-    month: "short",
-    day: "numeric",
-    timeZone: "UTC",
-  });
   return (
     <section className="pa-panel pa-hp-podium-panel" aria-labelledby={headingId}>
       <div className="pa-panel-head">
         <h2 id={headingId} className="pa-panel-title">
           {monthName(hall.season.month)} standings
         </h2>
-        <span className="pa-panel-note">trophies on {ends}</span>
       </div>
       <ol className="pa-hp-places">
         {PODIUM_ORDER.map((place) => (
@@ -289,6 +271,12 @@ function Podium({ hall, lobby }: { hall: Hall; lobby: LobbyState }) {
           />
         ))}
       </ol>
+      {/* Spec 0140 (2) -- the season's countdown, a body line under the
+          podium (it was the page's sub-line). The days in gold. */}
+      <p className="pa-hp-left" data-testid="hall-countdown">
+        Trophies are handed out in <b>{timeLeft(hall.season.endsAt, now)}</b>, then everyone starts
+        again at 1000.
+      </p>
     </section>
   );
 }
@@ -444,7 +432,6 @@ function Board({
         <h2 id={headingId} className="pa-panel-title">
           Leaderboard
         </h2>
-        <span className="pa-panel-note">rating · five games to be ranked</span>
         <span className="pa-panel-actions">
           <span className="pa-hp-seg" role="group" aria-label="Which games">
             <button
@@ -841,7 +828,6 @@ function BadgeWall({ hall, lobby, me }: { hall: Hall; lobby: LobbyState; me: str
   const headingId = useId();
   const [filter, setFilter] = useState<WallFilter>("everyone");
   const entries = wallEntries(hall, me);
-  const mine = entries.filter((e) => e.mine).length;
   const shown = filterWall(entries, filter);
   const [year, month] = hall.season.month.split("-").map(Number);
   const seasonEnds = new Date(Date.UTC(year!, month, 1)).toLocaleDateString("en-US", {
@@ -855,9 +841,6 @@ function BadgeWall({ hall, lobby, me }: { hall: Hall; lobby: LobbyState; me: str
         <h2 id={headingId} className="pa-panel-title">
           Badges
         </h2>
-        <span className="pa-panel-note" data-testid="badge-count">
-          {me ? `You have ${numberWord(mine)} of ${entries.length}` : `${entries.length} badges`}
-        </span>
         <span className="pa-panel-actions pa-hp-seg" role="group" aria-label="Which badges">
           {FILTERS.map((f) => (
             <button

@@ -30,7 +30,9 @@ import HallPage from "./HallPage";
 const hall = (season: number): Hall => ({
   season: {
     number: season,
-    month: "2026-11",
+    // Spec 0140: the season's number left the title row; the month, in the
+    // standings' title, tells the reads apart (1 = November, later = December).
+    month: season === 1 ? "2026-11" : "2026-12",
     endsAt: new Date(Date.now() + 86_400_000).toISOString(),
     places: [],
   },
@@ -99,7 +101,7 @@ describe("the Hall reads /api/hall once per load (P11-E16)", () => {
     // The first read still lands.
     answers[0]!();
     await settle();
-    expect(screen.getByText(/Season 1/)).toBeTruthy();
+    expect(screen.getByText("November standings")).toBeTruthy();
 
     // A finished game moves the standings: read again, and that one is shown.
     held.lobby = { ...EMPTY_LOBBY, standings: standings("u-pat") };
@@ -108,7 +110,7 @@ describe("the Hall reads /api/hall once per load (P11-E16)", () => {
     expect(reads).toBe(2);
     answers[1]!();
     await settle();
-    expect(screen.getByText(/Season 2/)).toBeTruthy();
+    expect(screen.getByText("December standings")).toBeTruthy();
   });
 
   it("opened with the standings already in (an in-app visit): one read", async () => {
@@ -129,7 +131,7 @@ describe("the Hall reads /api/hall once per load (P11-E16)", () => {
     await settle();
     answers[0]!();
     await settle();
-    expect(screen.getByText(/Season 2/)).toBeTruthy();
+    expect(screen.getByText("December standings")).toBeTruthy();
   });
 
   it("still draws under StrictMode's double effects", async () => {
@@ -137,7 +139,7 @@ describe("the Hall reads /api/hall once per load (P11-E16)", () => {
     await settle();
     for (const answer of answers) answer();
     await settle();
-    // The title row's season line (spec 0135's wall also names "Season Champion").
-    expect(screen.getByText(/Season \d/)).toBeTruthy();
+    // The standings' title (spec 0140: the title row has no season line now).
+    expect(screen.getByRole("heading", { name: / standings$/ })).toBeTruthy();
   });
 });

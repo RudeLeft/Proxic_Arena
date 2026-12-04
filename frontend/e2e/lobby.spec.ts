@@ -600,9 +600,13 @@ test("the Hall of Champions has its own page, fits one screen, and the season le
   const hall = (await (await page.request.get("/api/hall")).json()) as {
     season: { number: number; places: { place: number; userId: string }[] };
   };
-  // Spec 0134: the season is named in the title row; the places in the podium.
+  // Spec 0134: the places in the podium. Spec 0140: the season's month names
+  // the standings, and its countdown is the line under the podium (the title
+  // row has no sub-line now).
   const band = page.getByRole("main");
-  await expect(page.locator(".pa-page-sub")).toContainText(`Season ${hall.season.number}`);
+  await expect(page.getByRole("heading", { name: / standings$/ })).toBeVisible();
+  await expect(page.getByTestId("hall-countdown")).toContainText("Trophies are handed out in");
+  await expect(page.locator(".pa-page-sub")).toHaveCount(0);
   await expect(page.getByRole("region", { name: "Leaderboard" })).toBeVisible();
   await expect(page.getByRole("img", { name: "The Champion's Belt" })).toBeVisible();
   await page.screenshot({ path: "test-results/seen/hall-of-champions.png" });
@@ -767,7 +771,8 @@ test("the Hall's badge wall: below the first screen, every medallion drawn in th
     user: { userId: string };
   };
   const mine = hall.badges.filter((b) => b.holders.some((h) => h.userId === me.user.userId));
-  await expect(wall.getByTestId("badge-count")).toHaveText(new RegExp(`of ${BADGES.length}$`));
+  // Spec 0140: no count beside the wall's title; the filters below still count.
+  await expect(wall.locator(".pa-panel-note")).toHaveCount(0);
   // Mine: exactly the badges the server says the viewer has; Still to earn: the others.
   await wall.getByRole("button", { name: "Mine" }).click();
   await expect(wall.locator(".pa-hp-medal-card")).toHaveCount(mine.length || 0);

@@ -83,7 +83,9 @@ test("every status indicator reflects a real backend check", async ({ page }) =>
 test("the version is displayed and matches the API", async ({ page }) => {
   await signIn(page);
   await page.goto("/status");
-  await expect(page.locator(".sub")).toContainText("protocol v");
+  // Spec 0140: the version line left the title row for the page's foot.
+  const version = page.getByTestId("status-version");
+  await expect(version).toContainText("protocol v");
 
   // Cross-checked against the API rather than trusted: a hardcoded
   // version in the UI would pass a text assertion and still be a lie.
@@ -91,7 +93,7 @@ test("the version is displayed and matches the API", async ({ page }) => {
     proxicVersion: string;
     forgeCommit: string;
   };
-  await expect(page.locator(".sub")).toContainText(api.proxicVersion);
+  await expect(version).toContainText(api.proxicVersion);
   // Selected by CONTENT, not position: `.hint` also matches the
   // renderer counter, and `.first()` quietly asserted against the
   // wrong element.

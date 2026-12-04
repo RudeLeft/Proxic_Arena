@@ -55,7 +55,6 @@ export function AccountEmail() {
         <h2 className="pa-panel-title" id="email-head">
           Email
         </h2>
-        <span className="pa-panel-note">for password resets</span>
       </div>
       <form className="pa-account-body" onSubmit={(event) => void save(event)}>
         <label className="pa-label" htmlFor="account-email">

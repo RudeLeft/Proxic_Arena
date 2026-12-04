@@ -314,7 +314,6 @@ export default function AdminPage() {
         <header className="pa-page-head">
           <div>
             <h1 className="pa-page-title">Admin</h1>
-            <div className="pa-page-sub">Running the Arena</div>
           </div>
           {/* Spec 0139: the server's health, seen from every section. */}
           <div className="pa-page-actions">
@@ -528,9 +527,6 @@ function AccountsPanel({
           <h2 id="accounts-heading" className="pa-panel-title">
             Accounts
           </h2>
-          <span className="pa-panel-note">
-            {active.length} active · {disabled.length} disabled
-          </span>
           <div className="pa-panel-actions">
             <label className="pa-visually-hidden" htmlFor={findId}>
               Find a player
@@ -1099,7 +1095,6 @@ function RoomsPanel({ rooms, now, run }: { rooms: AdminRoom[]; now: number; run:
         <h2 id="admin-rooms-heading" className="pa-panel-title">
           Rooms
         </h2>
-        <span className="pa-panel-note">{rooms.length} in use</span>
       </div>
       {rooms.length === 0 && <p className="pa-group-empty">No rooms are open.</p>}
       <ul className="pa-admin-rooms">
@@ -1205,7 +1200,6 @@ function GamesPanel({ matches }: { matches: AdminMatches | null }) {
   const [hideUnstarted, setHideUnstarted] = useState(true);
   const switchId = useId();
   const every = matches?.matches ?? [];
-  const neverStarted = every.filter((m) => m.status === "FAILED_STARTUP").length;
   const kept = hideUnstarted ? every.filter((m) => m.status !== "FAILED_STARTUP") : every;
   const list = all ? kept : kept.slice(0, RECORD_LINES);
   return (
@@ -1214,15 +1208,6 @@ function GamesPanel({ matches }: { matches: AdminMatches | null }) {
         <h2 id="records-heading" className="pa-panel-title">
           Games
         </h2>
-        {matches && (
-          <span className="pa-panel-note">
-            {plural(kept.length, "game")}
-            {hideUnstarted && neverStarted > 0
-              ? ` · ${neverStarted} that never started hidden`
-              : ""}
-            {` · records kept ${plural(matches.keepDays, "day")}`}
-          </span>
-        )}
         <div className="pa-panel-actions">
           <label className="pa-sound-switch pa-admin-switch" htmlFor={switchId}>
             <span className="pa-admin-switch-words">Hide games that never started</span>
@@ -1315,7 +1300,6 @@ function SignInsPanel({ events }: { events: SignInEvent[] }) {
         <h2 id="signins-heading" className="pa-panel-title">
           Sign-ins
         </h2>
-        <span className="pa-panel-note">{plural(people.length, "name")} · last 24 hours</span>
       </div>
       {people.length === 0 && <p className="pa-group-empty">Nobody has tried to sign in today.</p>}
       <ul className="pa-admin-signins">

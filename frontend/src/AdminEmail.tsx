@@ -108,10 +108,16 @@ export function EmailPanel() {
         <h2 id={`${id}-heading`} className="pa-panel-title">
           Email account
         </h2>
-        {view && <span className="pa-panel-note">{sourceText(view)}</span>}
       </div>
 
       <div className="pa-admin-email-body">
+        {/* Spec 0140 (1): where the settings come from was the panel's note;
+            it is the one place that says so, so it moves into the body. */}
+        {view && (
+          <p className="pa-admin-email-hint pa-admin-email-source" data-testid="email-source">
+            {sourceText(view)}
+          </p>
+        )}
         {/* Not before the saved settings have come: typing first and then
             having the load overwrite it lost what was typed. */}
         {!view && <p className="pa-group-empty">Loading the email settings…</p>}

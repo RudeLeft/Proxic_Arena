@@ -122,7 +122,9 @@ afterEach(() => {
 describe("spec 0135 · the badge wall", () => {
   it("F-0135-C: earned first (newest first), then closest, then the rest", async () => {
     await open(hall());
-    expect(screen.getByTestId("badge-count").textContent).toBe("You have three of 31");
+    // Spec 0140 (1): no count beside the wall's title; three of 31 earned.
+    expect(screen.queryByTestId("badge-count")).toBeNull();
+    expect(document.querySelectorAll(".pa-hp-locked")).toHaveLength(28);
     const order = cards();
     expect(order.slice(0, 3)).toEqual(["night-owl", "games", "first-blood"]);
     // Closest: Iron Man 4/5, then Loyal 3/10 (Nemesis 0/5 is with the rest).
@@ -232,7 +234,7 @@ describe("spec 0135 · the badge wall", () => {
     delete older.badges;
     delete older.progress;
     await open(older);
-    expect(screen.getByTestId("badge-count").textContent).toBe("You have zero of 31");
+    expect(screen.queryByTestId("badge-count")).toBeNull();
     expect(document.querySelectorAll(".pa-hp-locked")).toHaveLength(31);
   });
 });
