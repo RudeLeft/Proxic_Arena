@@ -117,6 +117,24 @@ data class ServerConfig(
      * overrides; never in production (scripts/check-test-switch.py).
      */
     val testDeltaCheck: Boolean = false,
+    /**
+     * Spec 0146 -- PROXIC_RELEASE_CHECK_MINUTES: how often the server asks
+     * GitHub for the newest published release (admin/ReleaseCheck.kt). 0 is
+     * never: the default here, so tests never ask; [fromEnvironment] makes it
+     * 10, and the local and CI compose overrides set 0.
+     */
+    val releaseCheckMinutes: Long = 0,
+    /** Spec 0146 -- PROXIC_RELEASE_CHECK_URL: where it asks (GitHub's latest release). */
+    val releaseCheckUrl: String = net.barnflix.proxic.admin.RELEASES_LATEST_URL,
+    /**
+     * Spec 0146 -- PROXIC_STOP_WAIT_MINUTES: told to stop while games run,
+     * the server holds and waits up to this long for them to end before
+     * today's stop (match/ServerStopping.kt). 0 is no wait: the default
+     * here, so tests stop at once; [fromEnvironment] makes it 120 (the
+     * owner's "Up to 2 hours"), and the local and CI overrides set 0.
+     * docker-compose.yml's stop_grace_period is a little longer.
+     */
+    val stopWaitMinutes: Long = 0,
 ) {
     /** Where match game records live (§7.56). */
     fun gameRecords(): net.barnflix.proxic.match.GameRecords =
@@ -166,6 +184,7 @@ data class ServerConfig(
             "staticRoot=$staticRoot, testDeals=$testDeals, " +
             "matchDeltas=$matchDeltas, spectatorDeltas=$spectatorDeltas, testDeltaCheck=$testDeltaCheck, " +
             "spectatorCatchup=$spectatorCatchup, " +
+            "releaseCheckMinutes=$releaseCheckMinutes, stopWaitMinutes=$stopWaitMinutes, " +
             "sessionSecret=${mask(sessionSecretValue)}, " +
             "databasePassword=${mask(databasePasswordValue)})"
 
@@ -205,7 +224,26 @@ data class ServerConfig(
                     getenv("PROXIC_MATCH_RECORD_DAYS")?.toLongOrNull()?.takeIf { it > 0 }
                         ?: net.barnflix.proxic.match.GameRecords.DEFAULT_DAYS,
                 roomTimeouts = roomTimeouts(getenv),
+            ).withUpdateSettings(getenv)
+
+        /** Spec 0146 -- the release check and the stop's wait, from the environment. */
+        private fun ServerConfig.withUpdateSettings(getenv: (String) -> String?): ServerConfig {
+            fun minutes(
+                name: String,
+                otherwise: Long,
+            ) = getenv(name)?.toLongOrNull()?.takeIf { it >= 0 } ?: otherwise
+            return copy(
+                releaseCheckMinutes =
+                    minutes("PROXIC_RELEASE_CHECK_MINUTES", net.barnflix.proxic.admin.ReleaseCheck.DEFAULT_MINUTES),
+                releaseCheckUrl =
+                    getenv("PROXIC_RELEASE_CHECK_URL")?.takeIf { it.isNotBlank() }
+                        ?: net.barnflix.proxic.admin.RELEASES_LATEST_URL,
+                stopWaitMinutes = minutes("PROXIC_STOP_WAIT_MINUTES", DEFAULT_STOP_WAIT_MINUTES),
             )
+        }
+
+        /** Spec 0146 -- the owner's "Up to 2 hours". */
+        const val DEFAULT_STOP_WAIT_MINUTES = 120L
 
         /** Spec 0054 — each limit, in whole minutes; unset or not a number keeps the default. */
         private fun roomTimeouts(getenv: (String) -> String?): net.barnflix.proxic.room.RoomTimeouts {

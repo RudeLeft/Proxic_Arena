@@ -9,6 +9,11 @@ to latest" succeeded, which only happens when every job passed and the
 image was tested (a documentation-only run skips it). Then it tags that
 commit, whatever has been pushed since, with the notes from CHANGELOG.md.
 
+Spec 0146 ("Releases only"): publishing the release is what moves the
+image Unraid pulls. .github/workflows/release.yml, on the release, retags
+that commit's tested image (:<sha>) as :latest and :<version>; every green
+push to main moves only :main. The job was named "Promote to latest" before.
+
 Ten of twenty releases before this were published before CI had run, and
 1.29.0 never had a green run; one release sat green for nine hours waiting
 for a quiet main. Neither can happen this way.
@@ -23,6 +28,10 @@ import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+
+# ci.yml's last job, which succeeds only when every job passed and the image
+# was tested; renamed by spec 0146 when it stopped moving :latest.
+PROMOTE_JOBS = ("Promote to main", "Promote to latest")
 
 
 def run(*args, tries=3):
@@ -58,7 +67,7 @@ def green_full_run(sha):
             continue
         # filter=latest: a run rerun after a flake counts by its last attempt.
         jobs = json.loads(run("gh", "api", f"repos/{{owner}}/{{repo}}/actions/runs/{ci['databaseId']}/jobs?filter=latest&per_page=100"))["jobs"]
-        if any(j["name"] == "Promote to latest" and j["conclusion"] == "success" for j in jobs):
+        if any(j["name"] in PROMOTE_JOBS and j["conclusion"] == "success" for j in jobs):
             return ci["databaseId"]
     states = ", ".join(f'{c["databaseId"]} {c["status"]}/{c["conclusion"]}' for c in runs) or "none"
     refuse(f"no full-suite green CI run on {sha[:12]} (runs: {states})")

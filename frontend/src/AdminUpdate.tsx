@@ -1,19 +1,24 @@
 // The Admin page's "Update waiting" — spec 0056 (owner 2026-11-06); since
-// spec 0139 (review #13) the switch reads "Hold new games".
+// spec 0139 (review #13) the switch reads "Hold new games"; since spec 0146
+// ("Update coming", owner 2026-12-04) it also turns on by itself.
 //
-// Before pressing Update on Unraid, the owner switches this on: games being
-// played finish as usual, no new one starts, and the players are told. The
-// panel lists the games still running (who, which turn) and, when none is,
-// says it is safe to update. No deadline and no countdown: it waits until
-// the games end. Switching it off lets new games start again at once. The
-// server decides who may switch it (administrators, with the CSRF token).
+// The server asks GitHub for the newest release every few minutes; when it
+// is newer than the server, the hold goes on by itself: games being played
+// finish, nobody can open a room or start a game, and a room with no game
+// closes after 10 minutes. The panel says "Update 1.83.0 is ready — safe to
+// update now: no games, no rooms" once nothing is left (and the
+// administrators get one email), or lists the games and rooms still open.
+// The switch holds by hand, and switching it off cancels the automatic hold
+// for that release. The server decides who may switch it (administrators,
+// with the CSRF token).
 
 import { useCallback, useEffect, useId, useState } from "react";
 import {
-  SAFE_TO_UPDATE,
   fetchUpdateWaiting,
   runningGameText,
   setUpdateWaiting,
+  updateHeadline,
+  waitingRoomText,
   type UpdateWaitingState,
 } from "./admin";
 
@@ -25,11 +30,16 @@ export function UpdateWaitingPanel() {
   const [state, setState] = useState<UpdateWaitingState | null>(null);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
+  // When the panel last read the server: the rooms' "closes in" counts from it.
+  const [now, setNow] = useState(0);
   const id = useId();
 
   const read = useCallback(async () => {
-    const now = await fetchUpdateWaiting();
-    if (now) setState(now);
+    const fresh = await fetchUpdateWaiting();
+    if (fresh) {
+      setState(fresh);
+      setNow(Date.now());
+    }
   }, []);
 
   const on = state?.on === true;
@@ -57,14 +67,18 @@ export function UpdateWaitingPanel() {
     setProblem(null);
     const result = await setUpdateWaiting(!on);
     setBusy(false);
-    if (result.ok) setState(result.state);
-    else setProblem(result.message);
+    if (result.ok) {
+      setState(result.state);
+      setNow(Date.now());
+    } else setProblem(result.message);
   };
 
   const games = state?.games ?? [];
-  // Spec 0139 (review #13): "Hold new games", a switch with its explanation,
-  // and "Safe to update" when no game is running; it replaces "Update
-  // waiting · Switch on before updating…", which read as if an update waited.
+  const rooms = state?.rooms ?? [];
+  const headline = state ? updateHeadline(state) : null;
+  // Spec 0139 (review #13): "Hold new games", a switch with its explanation.
+  // Spec 0146: the hold also comes on by itself for a new release, and waits
+  // for rooms as well as games.
   return (
     <section className="pa-admin-panel" aria-labelledby="update-waiting-heading">
       <div className="pa-panel-head">
@@ -79,8 +93,9 @@ export function UpdateWaitingPanel() {
               Hold new games
             </span>
             <span className="pa-admin-update-help" id={`${id}-help`}>
-              Running games finish; nobody can start a new one. Switch this on, wait for &ldquo;Safe
-              to update&rdquo;, then update the server.
+              {state?.release
+                ? "Comes on by itself when a new release is out. Running games finish; nobody can open a room or start a game; a room with no game closes after 10 minutes. Switching it off cancels the hold for this release."
+                : "Running games finish; nobody can open a room or start a game; a room with no game closes after 10 minutes. Comes on by itself when a new release is out; switch it on to hold by hand."}
             </span>
           </div>
           <label className="pa-sound-switch">
@@ -103,26 +118,38 @@ export function UpdateWaitingPanel() {
           </p>
         )}
         {state === null && <p className="pa-admin-update-state">Reading the games…</p>}
-        {state !== null && games.length === 0 && (
+        {headline && (
           <p className="pa-admin-update-state" role="status">
-            <span className="pa-status-word pa-status-word-ok">{SAFE_TO_UPDATE}</span>
+            <span
+              className={`pa-status-word ${headline.safe ? "pa-status-word-ok" : "pa-status-word-warn"}`}
+            >
+              {headline.text}
+            </span>
+          </p>
+        )}
+        {state?.stopping && (
+          <p className="pa-admin-update-state">
+            The server has been told to stop and is waiting for the games to end (up to 2 hours).
           </p>
         )}
         {games.length > 0 && (
-          <>
-            <p className="pa-admin-update-state" role="status">
-              <span className="pa-status-word pa-status-word-warn">
-                {games.length === 1
-                  ? "1 game still running"
-                  : `${games.length} games still running`}
-              </span>
-            </p>
-            <ul className="pa-admin-games-running">
-              {games.map((game) => (
-                <li key={game.matchId}>{runningGameText(game)}</li>
-              ))}
-            </ul>
-          </>
+          <ul className="pa-admin-games-running" aria-label="Games still running">
+            {games.map((game) => (
+              <li key={game.matchId}>{runningGameText(game)}</li>
+            ))}
+          </ul>
+        )}
+        {rooms.length > 0 && (
+          <ul className="pa-admin-games-running" aria-label="Rooms still open">
+            {rooms.map((room) => (
+              <li key={room.roomId}>{waitingRoomText(room, now)}</li>
+            ))}
+          </ul>
+        )}
+        {state !== null && !state.releaseCheck && (
+          <p className="pa-admin-update-state">
+            This server does not check for new releases (PROXIC_RELEASE_CHECK_MINUTES is 0).
+          </p>
         )}
       </div>
     </section>

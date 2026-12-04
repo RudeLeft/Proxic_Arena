@@ -52,8 +52,9 @@ describe("the lobby while an update waits (F-0056-A)", () => {
 
   it("a room waiting in the lobby says why it cannot start, in the owner's words", () => {
     const on = reduceLobby(EMPTY_LOBBY, { type: "UPDATE_WAITING", on: true });
+    // Spec 0146 — the owner's newer words.
     expect(updateReason(on, room("OPEN"))).toBe(
-      "An update is coming. New games can start again once it's done (usually a few minutes).",
+      "An update is coming. New games start again in a few minutes.",
     );
     expect(updateReason(on, room("READY_FOR_MATCH"))).toBe(UPDATE_WAITING_ROOM);
     // A game already being played is not stopped, and its room says nothing.
@@ -66,7 +67,7 @@ describe("the notice in a game (F-0056-B)", () => {
   it("says it plainly and stays: no close, no fade, nothing to click", () => {
     const notice = updateWaitingNotice();
     expect(`${notice.title} — ${notice.line}`).toBe(
-      "An update is waiting — Finish your game as usual; no new games will start until the update is done.",
+      "An update is coming — Finish your game as usual. New games start again in a few minutes.",
     );
     expect(notice.close).toBeUndefined();
     expect(notice.fadeMs).toBeUndefined();
@@ -93,7 +94,8 @@ describe("the Admin page's running games (F-0056-C)", () => {
       "RudeLeft vs Pat",
     );
     // Spec 0139 (review #13): "Safe to update" leads.
-    expect(SAFE_TO_UPDATE).toBe("Safe to update now: no games are running.");
+    // Spec 0146: no games AND no rooms.
+    expect(SAFE_TO_UPDATE).toBe("Safe to update now: no games, no rooms");
   });
 });
 

@@ -46,6 +46,11 @@ class RoomMaintenance(
      * sweep that already runs is a line.
      */
     private val alsoSweep: () -> Unit = {},
+    /**
+     * Spec 0146 — while an update is coming, when this room (with no game)
+     * closes: 10 minutes after the hold first saw it. Null: no such close.
+     */
+    private val updateCloses: (java.util.UUID, Instant) -> Instant? = { _, _ -> null },
 ) {
     private val expiry = RoomExpiry(dataSource)
     private val idle = RoomIdle(dataSource)
@@ -76,6 +81,11 @@ class RoomMaintenance(
         var closed = 0
         val now = clock()
         for (room in idle.lobbyRooms()) {
+            // Spec 0146 — an update is coming and this room's 10 minutes are up.
+            if (updateCloses(room.roomId, now)?.isAfter(now) == false) {
+                closed += closeForUpdate(room)
+                continue
+            }
             for (step in idleSteps(room, now, presence::offlineSince, timeouts())) {
                 closed += apply(room, step)
             }
@@ -122,6 +132,14 @@ class RoomMaintenance(
             }
         }
 
+    /** Spec 0146 — the room closes for the update; its players are told why. */
+    private fun closeForUpdate(room: Room): Int =
+        runBlocking {
+            val members = idle.close(room.roomId) ?: return@runBlocking 0
+            announcer.roomClosed(room.roomId, members, UPDATE_COMING)
+            1
+        }
+
     private fun sweepQuietly() {
         // scheduleWithFixedDelay STOPS RESCHEDULING if the task
         // throws, silently. One transient database error must not
@@ -131,11 +149,14 @@ class RoomMaintenance(
             .onFailure { log.warn("room maintenance sweep failed; will retry", it) }
     }
 
-    private companion object {
+    companion object {
+        /** Spec 0146 — ROOM_CLOSED's reason when an update closed it. */
+        const val UPDATE_COMING = "UPDATE_COMING"
+
         /** §5.126 — a diagnostics window, not an archive. */
-        val DEFAULT_RETENTION: Duration = Duration.ofDays(7)
+        private val DEFAULT_RETENTION: Duration = Duration.ofDays(7)
 
         /** The hourly hooks, on a one-minute sweep. */
-        const val HOURLY_TICKS = 60L
+        private const val HOURLY_TICKS = 60L
     }
 }

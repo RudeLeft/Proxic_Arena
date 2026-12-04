@@ -1,9 +1,12 @@
 # Test, then publish. Never the other way round.
 #
 # Deploying is now two clicks on the Unraid host, which makes a bad
-# build as easy to ship as a good one. So nothing becomes `latest`
+# build as easy to ship as a good one. So nothing becomes `main`
 # until the suites that have actually caught defects in this project
-# have run against the very image that would ship.
+# have run against the very image that would ship -- and, since spec
+# 0146 ("Releases only"), nothing becomes `latest`, the tag Unraid
+# pulls, until a release is made from a commit that passed all of them
+# (release.yml).
 #
 # Build once, test that image, promote it by retagging. A gate that
 # tests one build and publishes another is not a gate.
@@ -65,7 +68,7 @@ env:
 jobs:
   # Does this push change anything the image or the slow suites could see?
   # Compared with the last commit that passed everything -- the revision
-  # label on :latest -- not the previous push, so a code push whose run was
+  # label on :main -- not the previous push, so a code push whose run was
   # folded into a later docs push is still tested. Anything uncertain
   # (another event, no label, a label that is not an ancestor, any error)
   # counts as code. docs/testing/ is read by the checks' ledger, Test Deck/
@@ -208,6 +211,8 @@ jobs:
       # AGENTS ENV-005 (owner 2026-12-02): every version the code sets is the one
       # docs/operations/SOFTWARE_INDEX.md states, changed in the same commit.
       - run: python3 -I scripts/check-software-index.py --self-test && python3 -I scripts/check-software-index.py
+      # Spec 0146 ("Releases only"): what release.yml moves to :latest, and what it refuses.
+      - run: python3 -I ci/release_latest.py --self-test
       # The weekly version watch (owner 2026-12-02) finds a rebuilt image, a newer
       # tag and a newer Playwright, and only those, on made-up registry answers.
       - run: python3 -I scripts/version-watch.py --self-test
@@ -1252,8 +1257,12 @@ jobs:
         if: always()
         run: docker logout ghcr.io
 
+  # Spec 0146 ("Releases only"): a green push moves :main and :<sha>, never
+  # :latest. Unraid pulls :latest, which only release.yml moves, from the
+  # :<sha> this job made for the release's commit. scripts/release.py
+  # looks for this job's name (and the old one) to know a commit passed.
   publish:
-    name: Promote to latest
+    name: Promote to main
     runs-on: ubuntu-26.04
     needs: [changes, build, checks, server-tests, mechanics-lab, lab-benchmarks, questions-asked, browser-tests]
     # Only main publishes. A pull request gets the full gate and
@@ -1281,7 +1290,7 @@ jobs:
       - name: Promote the tested image
         run: |
           docker buildx imagetools create \
-            --tag "$IMAGE:latest" \
+            --tag "$IMAGE:main" \
             --tag "$IMAGE:${{ github.sha }}" \
             "$IMAGE:$CANDIDATE_TAG"
 
@@ -1291,11 +1300,11 @@ jobs:
             echo "### Published"
             echo ''
             echo '```'
-            echo "$IMAGE:latest"
+            echo "$IMAGE:main"
             echo "$IMAGE:${{ github.sha }}"
             echo '```'
             echo ''
-            echo 'Update the host: Compose plugin → Check for Updates → Update Stack.'
+            echo 'Not on Unraid yet: it pulls :latest, which moves only with a release (scripts/release.py, then release.yml).'
           } >> "$GITHUB_STEP_SUMMARY"
       - name: Sign out of ghcr.io
         if: always()

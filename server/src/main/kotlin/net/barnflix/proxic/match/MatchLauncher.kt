@@ -37,8 +37,12 @@ class MatchLauncher(
     private val dataSource: DataSource,
     private val deckAuthorization: DeckAuthorization,
     private val clock: () -> Instant = Instant::now,
-    /** Spec 0056 — "Update waiting" is on: no new game starts. */
-    private val updateWaiting: () -> Boolean = { false },
+    /**
+     * Spec 0056, 0146 — "Update coming" is on: no new game starts. The
+     * whole launch runs inside [NewGames.admitting], so the hold cannot
+     * switch on between the check and the claim.
+     */
+    private val newGames: net.barnflix.proxic.room.NewGames = net.barnflix.proxic.room.NewGames.OPEN,
 ) {
     /**
      * §6.10, §6.11 — the host claims a prepared setup.
@@ -49,6 +53,11 @@ class MatchLauncher(
      * seat can name somebody else's.
      */
     fun launch(
+        setupId: UUID,
+        requesterId: UUID,
+    ): LaunchResult = newGames.admitting { launchNow(setupId, requesterId) }
+
+    private fun launchNow(
         setupId: UUID,
         requesterId: UUID,
     ): LaunchResult =
@@ -65,7 +74,7 @@ class MatchLauncher(
 
             // Spec 0056 — before the claim, so the setup stays as it was
             // and the room can start once the update is done.
-            if (updateWaiting()) return@inTransaction refuse(LaunchError.UpdateWaiting)
+            if (newGames.held) return@inTransaction refuse(LaunchError.UpdateWaiting)
 
             when (setup.status) {
                 "CONSUMED" -> return@inTransaction refuse(LaunchError.AlreadyLaunched)

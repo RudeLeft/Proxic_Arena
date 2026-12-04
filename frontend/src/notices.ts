@@ -183,8 +183,10 @@ export function updateWaitingNotice(): Notice {
     key: "update-waiting",
     tone: "blue",
     label: "Update",
-    title: "An update is waiting",
-    line: "Finish your game as usual; no new games will start until the update is done.",
+    // Spec 0146 — the owner's words, "An update is coming — new games start
+    // again in a few minutes.", as a title and its line (no dash).
+    title: "An update is coming",
+    line: "Finish your game as usual. New games start again in a few minutes.",
     actions: [],
   };
 }

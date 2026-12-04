@@ -7,7 +7,8 @@ test, and the checks job still runs the ledger check that reads
 docs/testing/.
 
 Compared with the last commit that passed EVERYTHING -- the revision label
-on :latest, which only a fully green run on main promotes -- not with the
+on :main, which only a fully green run on main promotes (spec 0146; it was
+:latest until :latest became the releases' tag) -- not with the
 previous push, so a code push whose run was folded into a later docs push
 is still tested. Anything uncertain counts as code: another event or
 branch, no label, a label that is not an ancestor of HEAD, any error.
@@ -34,8 +35,8 @@ def run(*args):
 
 
 def last_tested(image):
-    """The revision label of :latest, '' if it cannot be read."""
-    out = run("docker", "buildx", "imagetools", "inspect", f"{image}:latest", "--format", "{{json .Image}}")
+    """The revision label of :main, '' if it cannot be read."""
+    out = run("docker", "buildx", "imagetools", "inspect", f"{image}:main", "--format", "{{json .Image}}")
     found = json.loads(out)
     # One platform gives the image config itself; with attestations it is a
     # map of platform -> config (the attestation entries carry no labels).

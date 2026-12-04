@@ -105,7 +105,9 @@ sealed interface LaunchError {
      */
     data object UpdateWaiting : LaunchError {
         override val code = "UPDATE_WAITING"
-        override val detail = "An update is coming. New games can start again once it's done (usually a few minutes)."
+
+        // Spec 0146 — the owner's newer words, shared with a refused room.
+        override val detail = net.barnflix.proxic.room.UPDATE_COMING_WORDS
     }
 }
 

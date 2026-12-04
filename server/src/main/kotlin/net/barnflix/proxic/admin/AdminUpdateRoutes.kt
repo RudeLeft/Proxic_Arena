@@ -9,7 +9,10 @@ import io.ktor.server.routing.get
 import io.ktor.server.routing.post
 import net.barnflix.proxic.ErrorResponse
 
-// Spec 0056 — "Update waiting", from the Admin page's Server tab.
+// Spec 0056 — "Update waiting", from the Admin page's Server tab; spec 0146
+// — "Update coming": the same switch also cancels the automatic hold for
+// the release it is for (UpdateWaiting.set), and GET says what the hold
+// waits for (games AND rooms) and whether it is safe (UpdateDesk.view).
 //
 // GET says whether it is on and which games are still being played (who,
 // and the turn when the board has said); POST {on} switches it. Both are
@@ -19,7 +22,7 @@ import net.barnflix.proxic.ErrorResponse
 internal fun Route.adminUpdateRoutes(admin: AdminServices) {
     get("/update-waiting") {
         call.asAdmin(admin) ?: return@get
-        call.respond(UpdateWaitingView(admin.updateWaiting.on, admin.runningGames()))
+        call.respond(admin.updates.view())
     }
     post("/update-waiting") {
         val by = call.asAdmin(admin) ?: return@post
@@ -29,15 +32,19 @@ internal fun Route.adminUpdateRoutes(admin: AdminServices) {
                     HttpStatusCode.BadRequest,
                     ErrorResponse("INVALID_REQUEST", "Choose on or off.", null),
                 )
-        if (admin.updateWaiting.set(on)) {
+        if (admin.updates.hold.set(on)) {
             admin.records.actions.record(
                 by.user.userId,
                 by.user.username,
                 if (on) AdminAction.UPDATE_WAITING_ON else AdminAction.UPDATE_WAITING_OFF,
                 "server",
-                "gamesRunning=${admin.runningGames().size}",
+                "gamesRunning=${admin.updates.view().games.size}" +
+                    (
+                        admin.updates.hold.release
+                            ?.let { ", release=$it" } ?: ""
+                    ),
             )
         }
-        call.respond(UpdateWaitingView(admin.updateWaiting.on, admin.runningGames()))
+        call.respond(admin.updates.view())
     }
 }

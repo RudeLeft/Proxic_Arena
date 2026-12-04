@@ -57,11 +57,107 @@ internal class AdminParts(
     val rooms: net.barnflix.proxic.room.RoomService,
     val runtime: net.barnflix.proxic.match.MatchRuntime,
     val lobby: net.barnflix.proxic.lobby.LobbyService,
-    /** Spec 0056 — the one switch the lobby and the launcher also read. */
-    val updateWaiting: net.barnflix.proxic.admin.UpdateWaiting =
-        net.barnflix.proxic.admin
-            .UpdateWaiting(),
+    /** Spec 0056, 0146 — the hold the lobby, the rooms and the launcher also read, and what it waits for. */
+    val updates: net.barnflix.proxic.admin.UpdateDesk =
+        net.barnflix.proxic.admin.UpdateDesk(
+            net.barnflix.proxic.admin
+                .UpdateWaiting(),
+        ),
 )
+
+/**
+ * Spec 0146 — the hold's desk: the games and rooms it waits for, and the
+ * administrators' email when it is safe (with the Email tab's account).
+ */
+private fun updateDesk(
+    config: ServerConfig,
+    database: Database,
+    hold: net.barnflix.proxic.admin.UpdateWaiting,
+    runtime: net.barnflix.proxic.match.MatchRuntime,
+    mail: net.barnflix.proxic.auth.MailSettings,
+): net.barnflix.proxic.admin.UpdateDesk {
+    val rooms =
+        net.barnflix.proxic.room.RoomService(
+            database.dataSource(),
+            net.barnflix.proxic.deck
+                .DeckAuthorization(database.dataSource()),
+        )
+    val log = org.slf4j.LoggerFactory.getLogger("net.barnflix.proxic.updates")
+    return net.barnflix.proxic.admin.UpdateDesk(
+        hold = hold,
+        runningGames = {
+            runtime.games.map { game ->
+                net.barnflix.proxic.admin.RunningGameView(
+                    matchId = game.match.matchId.toString(),
+                    players =
+                        game.match.participants
+                            .sortedBy { it.seatNumber }
+                            .joinToString(" vs ") { it.displayName },
+                    turn = game.turn,
+                )
+            }
+        },
+        gameRooms = { runtime.games.map { it.match.roomId }.toSet() },
+        activeRooms = { rooms.list.active() },
+        adminAddresses =
+            net.barnflix.proxic.auth
+                .EmailAddresses(database.dataSource())::administrators,
+        mailer = SmtpMailer(mail::current, log),
+        mailReady = { mail.current().configured },
+        releaseCheck = config.releaseCheckMinutes > 0,
+    )
+}
+
+/**
+ * Spec 0056, 0146 — what a stop does while games run (told first; waited
+ * for first, up to [ServerConfig.stopWaitMinutes]), the hold's desk, and
+ * the release check that sets the hold. The desk, for the Admin page.
+ */
+internal fun Route.startUpdateWatch(
+    config: ServerConfig,
+    database: Database,
+    hold: net.barnflix.proxic.admin.UpdateWaiting,
+    runtime: net.barnflix.proxic.match.MatchRuntime,
+    hub: net.barnflix.proxic.match.MatchHub,
+): net.barnflix.proxic.admin.UpdateDesk {
+    net.barnflix.proxic.match.stopMatchesWithServer(
+        this,
+        runtime,
+        hub,
+        hold,
+        java.time.Duration.ofMinutes(config.stopWaitMinutes),
+    )
+    // Its own copy of the Email tab's settings, as adminServices keeps one.
+    val desk = updateDesk(config, database, hold, runtime, mailSettings(config, database))
+    startReleaseCheck(config, desk)
+    return desk
+}
+
+/**
+ * Spec 0146 — the release check: every [ServerConfig.releaseCheckMinutes]
+ * (0: never), and the desk's "safe now" email once a minute with it.
+ */
+private fun Route.startReleaseCheck(
+    config: ServerConfig,
+    desk: net.barnflix.proxic.admin.UpdateDesk,
+) {
+    if (config.releaseCheckMinutes <= 0) {
+        application.log.info("release check: off (PROXIC_RELEASE_CHECK_MINUTES=0)")
+        return
+    }
+    val check =
+        net.barnflix.proxic.admin.ReleaseCheck(
+            ownVersion = BuildInfo.PROXIC_VERSION,
+            hold = desk.hold,
+            ask =
+                net.barnflix.proxic.admin
+                    .GitHubReleases(config.releaseCheckUrl)::ask,
+            every = java.time.Duration.ofMinutes(config.releaseCheckMinutes),
+            desk = desk,
+        )
+    check.start()
+    application.monitor.subscribe(ApplicationStopped) { check.stop() }
+}
 
 /**
  * How an account is reached beyond the browser: the Email tab's settings
@@ -116,20 +212,8 @@ internal fun adminServices(
             net.barnflix.proxic.auth
                 .Renames(database.dataSource()),
         renamed = { userId -> parts.lobby.accountChanges?.renamed(userId) },
-        // Spec 0056 — the switch, and the games it waits for.
-        updateWaiting = parts.updateWaiting,
-        runningGames = {
-            parts.runtime.games.map { game ->
-                net.barnflix.proxic.admin.RunningGameView(
-                    matchId = game.match.matchId.toString(),
-                    players =
-                        game.match.participants
-                            .sortedBy { it.seatNumber }
-                            .joinToString(" vs ") { it.displayName },
-                    turn = game.turn,
-                )
-            }
-        },
+        // Spec 0056, 0146 — the hold, and the games and rooms it waits for.
+        updates = parts.updates,
         inviteDesk = inviteDesk(config, parts, mail),
         mailSettings = mail,
         resetDesk = reach.resets,

@@ -157,12 +157,19 @@ class UpdateWaitsForGamesTest {
     fun `a game cannot start while an update waits, and can once it is off`() {
         val (room, setupId) = preparedRoom()
         var waiting = true
-        val launcher = MatchLauncher(source(), DeckAuthorization(source()), updateWaiting = { waiting })
+        val launcher =
+            MatchLauncher(
+                source(),
+                DeckAuthorization(source()),
+                newGames =
+                    net.barnflix.proxic.room.NewGames
+                        .of { waiting },
+            )
 
         val refused = assertIs<LaunchResult.Refused>(launcher.launch(setupId, room.hostUserId))
         assertEquals("UPDATE_WAITING", refused.error.code)
         assertEquals(
-            "An update is coming. New games can start again once it's done (usually a few minutes).",
+            "An update is coming. New games start again in a few minutes.",
             refused.error.detail,
         )
         val rooms = RoomService(source(), DeckAuthorization(source()))
@@ -268,6 +275,81 @@ class UpdateWaitsForGamesTest {
             Thread.sleep(500)
             assertEquals(Triple("FAILED_RUNTIME", null, "SERVER_RESTARTED"), matchRow(matchId))
             assertEquals(1, announced.count { it.startsWith("MATCH FAILED_RUNTIME") }, announced.toString())
+        } finally {
+            runtime.stopAll()
+            scratch.deleteRecursively()
+        }
+    }
+
+    /**
+     * Spec 0146 — the safety net, through the real runtime and a real
+     * process: told to stop while a game runs, the server switches the
+     * hold on and waits (here a 1-second cap; 2 hours in production) before
+     * spec 0056's stop. With no wait set, it stops at once as before.
+     */
+    @Test
+    fun `a stop while a game runs holds and waits for it, up to the cap`() {
+        val (room, setupId) = preparedRoom()
+        source().connection.use { connection ->
+            connection
+                .prepareStatement(
+                    "INSERT INTO deck_entry (deck_id, line_number, quantity, card_name, source_text, " +
+                        "resolution_status) SELECT deck_id, 1, 60, 'Mountain', '60 Mountain', 'RESOLVED' " +
+                        "FROM imported_deck",
+                ).use { it.executeUpdate() }
+        }
+        val launched = assertIs<LaunchResult.Launched>(launcher().launch(setupId, room.hostUserId))
+        val scratch =
+            java.nio.file.Files
+                .createTempDirectory("proxic-stop-wait")
+                .toFile()
+        val heard = java.io.File(scratch, "heard.txt")
+        val version = net.barnflix.proxic.BuildInfo.PROTOCOL_VERSION
+        val jar =
+            ImpostorWorker.jar(
+                scratch,
+                greeting =
+                    "{\"protocolVersion\":$version,\"type\":\"WORKER_READY\"," +
+                        "\"forgeCommit\":\"${net.barnflix.proxic.BuildInfo.FORGE_COMMIT}\"}",
+                afterStart = listOf("{\"protocolVersion\":$version,\"type\":\"GAME_STARTED\",\"turn\":1}"),
+                pauseMillis = 500,
+            )
+        val runtime =
+            MatchRuntime(
+                source(),
+                config().copy(
+                    forgeWorkerJar = jar.path,
+                    forgeResRoot = heard.path,
+                    dataRoot = java.io.File(scratch, "data").path,
+                ),
+                rooms = RoomService(source(), DeckAuthorization(source())),
+            )
+        val hold =
+            net.barnflix.proxic.admin
+                .UpdateWaiting()
+        try {
+            assertIs<WorkerStart.Running>(runtime.beginBlocking(launched.match))
+            val up = System.currentTimeMillis() + 30_000
+            while (System.currentTimeMillis() < up && runtime.runningCount == 0) Thread.sleep(50)
+            assertEquals(1, runtime.runningCount)
+
+            val heldDuring =
+                java.util.concurrent.atomic
+                    .AtomicBoolean(false)
+            val watcher =
+                Thread {
+                    Thread.sleep(500)
+                    heldDuring.set(hold.on && hold.stopping)
+                }.apply { start() }
+            val started = System.nanoTime()
+            val stopped = prepareStop(runtime, MatchHub(), hold, java.time.Duration.ofSeconds(1))
+            val took = java.time.Duration.ofNanos(System.nanoTime() - started)
+            watcher.join()
+
+            assertTrue(heldDuring.get(), "the hold was not on while the stop waited")
+            assertTrue(took >= java.time.Duration.ofSeconds(1), "the stop did not wait: $took")
+            assertEquals(1, stopped, "the game still running after the wait was not ended")
+            assertEquals(Triple("FAILED_RUNTIME", null, "SERVER_RESTARTED"), matchRow(launched.match.matchId))
         } finally {
             runtime.stopAll()
             scratch.deleteRecursively()

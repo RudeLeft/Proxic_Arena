@@ -10,6 +10,7 @@ import { adminOverviewAddress, dayStart } from "./earlyPages";
 import { learnAvatars } from "./knownAvatars";
 import type { DirectoryRoom } from "./lobby";
 import { agoText } from "./lobbyView";
+import { countWords } from "./words";
 
 export interface AdminAccount {
   userId: string;
@@ -246,13 +247,73 @@ export interface RunningGame {
   turn?: number | null;
 }
 
+/** Spec 0146 — a room open with no game in it, which the hold waits for. */
+export interface WaitingRoom {
+  roomId: string;
+  name: string;
+  /** "RudeLeft, Pat". */
+  players: string;
+  /** When the hold closes it; null while the hold is off. */
+  closesAt: string | null;
+}
+
 export interface UpdateWaitingState {
   on: boolean;
   games: RunningGame[];
+  /** Spec 0146 — the switch is on by hand. */
+  manual: boolean;
+  /** Spec 0146 — a published release newer than the server ("1.83.0"); null when none. */
+  release: string | null;
+  /** Spec 0146 — the administrator switched the automatic hold off for [release]. */
+  cancelled: boolean;
+  /** Spec 0146 — the server is stopping and waits for its games. */
+  stopping: boolean;
+  /** Spec 0146 — rooms open with no game in them. */
+  rooms: WaitingRoom[];
+  /** Spec 0146 — no games and no rooms: the update can go now. */
+  safe: boolean;
+  /** Spec 0146 — whether the server asks GitHub for new releases at all. */
+  releaseCheck: boolean;
 }
 
-/** Spec 0056 — when no game is running (owner-approved words). */
-export const SAFE_TO_UPDATE = "Safe to update now: no games are running.";
+/** Spec 0056, 0146 — no game and no room (the owner's words, 0146 section 12). */
+export const SAFE_TO_UPDATE = "Safe to update now: no games, no rooms";
+
+/**
+ * Spec 0146 — the panel's first line: "Update 1.83.0 is ready — safe to
+ * update now: no games, no rooms", or what it is still waiting for.
+ */
+export function updateHeadline(state: UpdateWaitingState): { text: string; safe: boolean } {
+  const waiting = [
+    state.games.length > 0 ? countWords(state.games.length, "game") : null,
+    state.rooms.length > 0 ? countWords(state.rooms.length, "room") : null,
+  ]
+    .filter((part): part is string => part !== null)
+    .join(" and ");
+  const still = waiting ? `waiting for ${waiting} to finish` : "waiting for a room to close";
+  if (state.release && state.cancelled) {
+    return {
+      text: `Update ${state.release} is ready — not held: new rooms and games can start`,
+      safe: false,
+    };
+  }
+  if (state.release) {
+    return {
+      text: `Update ${state.release} is ready — ${state.safe ? SAFE_TO_UPDATE.charAt(0).toLowerCase() + SAFE_TO_UPDATE.slice(1) : still}`,
+      safe: state.safe,
+    };
+  }
+  if (state.safe) return { text: SAFE_TO_UPDATE, safe: true };
+  return { text: `Not safe yet: ${waiting || "a room is open"}`, safe: false };
+}
+
+/** Spec 0146 — "RudeLeft, Pat · closes in 7 minutes", for a room the hold waits for. */
+export function waitingRoomText(room: WaitingRoom, now: number): string {
+  const who = room.players ? `${room.name} · ${room.players}` : room.name;
+  if (!room.closesAt) return who;
+  const left = Math.max(0, Math.ceil((Date.parse(room.closesAt) - now) / 60_000));
+  return left === 0 ? `${who} · closing now` : `${who} · closes in ${countWords(left, "minute")}`;
+}
 
 /** "RudeLeft vs Pat · turn 9", or without the turn before the board has said. */
 export function runningGameText(game: RunningGame): string {
@@ -262,9 +323,29 @@ export function runningGameText(game: RunningGame): string {
 }
 
 function asUpdateWaiting(body: Record<string, unknown>): UpdateWaitingState {
+  const games = Array.isArray(body["games"]) ? (body["games"] as RunningGame[]) : [];
+  const rooms = Array.isArray(body["rooms"])
+    ? (body["rooms"] as Record<string, unknown>[]).map((room) => ({
+        roomId: typeof room["roomId"] === "string" ? room["roomId"] : "",
+        name: typeof room["name"] === "string" ? room["name"] : "A room",
+        players: typeof room["players"] === "string" ? room["players"] : "",
+        closesAt: typeof room["closesAt"] === "string" ? room["closesAt"] : null,
+      }))
+    : [];
   return {
     on: body["on"] === true,
-    games: Array.isArray(body["games"]) ? (body["games"] as RunningGame[]) : [],
+    games,
+    manual: body["manual"] === true,
+    release: typeof body["release"] === "string" ? body["release"] : null,
+    cancelled: body["cancelled"] === true,
+    stopping: body["stopping"] === true,
+    rooms,
+    // An older server says nothing of rooms: safe is then no games.
+    safe:
+      typeof body["safe"] === "boolean"
+        ? body["safe"]
+        : games.length === 0 && rooms.length === 0 && !body["roomsOpen"],
+    releaseCheck: body["releaseCheck"] === true,
   };
 }
 

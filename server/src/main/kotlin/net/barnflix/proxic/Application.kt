@@ -61,7 +61,6 @@ import net.barnflix.proxic.match.matchHubFor
 import net.barnflix.proxic.match.matchRoutes
 import net.barnflix.proxic.match.matchSocket
 import net.barnflix.proxic.match.spectatableRoom
-import net.barnflix.proxic.match.stopMatchesWithServer
 import net.barnflix.proxic.match.testDealRoute
 import net.barnflix.proxic.report.Reports
 import net.barnflix.proxic.report.reportRoutes
@@ -552,11 +551,13 @@ private fun Route.databaseRoutes(
     // carry-forward C3): authentication and the 30-second
     // revalidation already live here, and a second socket
     // would have to reimplement both.
-    val roomService = RoomService(database.dataSource(), DeckAuthorization(database.dataSource()))
-    val lobbyHub = LobbyHub()
     // Spec 0056 — "Update waiting", off at every start: the lobby tells
     // everybody, the launcher refuses new games, the Admin page switches it.
+    // Spec 0146 — "Update coming": a newer release switches it on too, and
+    // while it is on no room opens either (RoomService.create).
     val updateWaiting = UpdateWaiting()
+    val roomService = RoomService(database.dataSource(), DeckAuthorization(database.dataSource()), updateWaiting)
+    val lobbyHub = LobbyHub()
     val lobby = lobbyService(database, roomService, lobbyHub, accountChanges, updateWaiting)
     // Before ApplicationStopped closes the database (spec 0130 step 4).
     application.monitor.subscribe(ApplicationStopping) { lobby.timers.cancel() }
@@ -588,7 +589,8 @@ private fun Route.databaseRoutes(
             testDeals = testDeals,
         )
     lobby.spectatable = { roomId -> matchRuntime.spectatableRoom(roomId) } // spec 0067: "Starting..." until then
-    stopMatchesWithServer(this, matchRuntime, matchHub) // spec 0056: told first
+    // Spec 0056: told first. Spec 0146: waited for first, and the release check.
+    val updates = startUpdateWatch(config, database, updateWaiting, matchRuntime, matchHub)
 
     userSocket(sessions, config, lobby)
 
@@ -659,7 +661,7 @@ private fun Route.databaseRoutes(
 
         startCategoryFill(config, database, lobby.hall)
 
-        startRoomMaintenance(config, database, lobby, lobbyHub.offline)
+        startRoomMaintenance(config, database, lobby, lobbyHub.offline, updateWaiting)
         startPictureCleanup(database.dataSource(), File(config.dataRoot)) { matchRuntime.picturesInPlay } // spec 0052
 
         // PHASE_05 §5.14, §5.76-§5.81, §5.138, §5.139. The
@@ -698,7 +700,7 @@ private fun Route.databaseRoutes(
             MatchLauncher(
                 database.dataSource(),
                 DeckAuthorization(database.dataSource()),
-                updateWaiting = { updateWaiting.on },
+                newGames = updateWaiting,
             ),
             MatchStore(database.dataSource()),
             matchRuntime,
@@ -716,7 +718,7 @@ private fun Route.databaseRoutes(
         }
 
         // PHASE_07 §7.67 — the Admin page's API, administrators only.
-        val parts = AdminParts(sessions, accounts, signIns, roomService, matchRuntime, lobby, updateWaiting)
+        val parts = AdminParts(sessions, accounts, signIns, roomService, matchRuntime, lobby, updates)
         adminRoutes(adminServices(config, database, health, parts))
 
         // §5.37, §5.94 — the server says which presets

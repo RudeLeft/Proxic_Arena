@@ -207,7 +207,7 @@ Actions are pinned by exact tag, not by commit.
 
 | Software | Version we use | Where it's set | Shipped? | Status |
 | --- | --- | --- | --- | --- |
-| Our app image | `latest` | `docker-compose.yml` and `docker-compose.ci.yml` (default), `ghcr.io/rudeleft/proxic_arena` | Yes | Floating on purpose: CI promotes `latest` only after every required check passes. |
+| Our app image | `latest` | `docker-compose.yml` and `docker-compose.ci.yml` (default), `ghcr.io/rudeleft/proxic_arena` | Yes | Floating on purpose: `latest` moves only when a release is published (`.github/workflows/release.yml`, spec 0146 "Releases only"), to the image CI tested on that release's commit; every fully green push to main moves `main` and `<sha>` instead. |
 | Folder-owner helper (`init-data`, Unraid only) | `3.24.4` @ `f59abe656b69` | `docker-compose.unraid.yml` `alpine` image | Yes (runs on the host at each start) | Current tag and digest. Docker rebuilds `alpine` only at point releases, so its own packages lag Alpine's fixes (it only runs `chown`, then stops). |
 | Cloudflare tunnel (optional, profile `edge`, not used live) | `2026.11.2` @ `55c7e3e8d89d` | `docker-compose.yml` `cloudflare/cloudflared` image | No | Current. The live tunnel runs outside this stack, on the host. |
 | Local stacks (ports 8080 and 8081) | built from the tree | `docker-compose.local.yml` | PC | Built locally (`proxic-arena-local`). |

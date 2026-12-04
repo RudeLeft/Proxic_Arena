@@ -71,6 +71,11 @@ data class DirectoryRoom(
      * asks of a spectator. False while it is still starting ("Starting...").
      */
     val spectatable: Boolean = false,
+    /**
+     * Spec 0146 — an update is coming: when this room (with no game) closes
+     * for it, 10 minutes after the hold first saw it. Null otherwise.
+     */
+    val updateClosesAt: String? = null,
 )
 
 /** Who an open seat is held for — spec 0016 (owner R2: public, by name). */

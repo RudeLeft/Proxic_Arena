@@ -239,9 +239,11 @@ hardening. See `docs/history/phases/phase-01/PHASE_01_BASELINE_REVIEW.md`.
 Every library and base image version is pinned exactly, and listed in
 `docs/operations/SOFTWARE_INDEX.md`. The one
 exception is the app's own image, which the compose files take as
-`ghcr.io/rudeleft/proxic_arena:latest`: CI promotes a build to `latest`
-only after every required check passes (the Firefox and WebKit "Other
-engines" machines are not yet part of the gate).
+`ghcr.io/rudeleft/proxic_arena:latest`: `latest` moves only when a
+version is released (spec 0146), to the image CI built and tested on
+that release's commit after every required check passed (the Firefox and
+WebKit "Other engines" machines are not yet part of the gate); every
+green push to main moves `main` instead.
 
 ## Project locations
 

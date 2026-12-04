@@ -19,6 +19,8 @@ internal fun Route.startRoomMaintenance(
     database: Database,
     lobby: net.barnflix.proxic.lobby.LobbyService,
     presence: net.barnflix.proxic.room.Presence,
+    /** Spec 0146 — rooms with no game close 10 minutes into an update hold. */
+    hold: net.barnflix.proxic.admin.UpdateWaiting? = null,
 ) {
     net.barnflix.proxic.room.RoomTimeouts.active = config.roomTimeouts
     val roomMaintenance =
@@ -35,6 +37,7 @@ internal fun Route.startRoomMaintenance(
                 val gone = config.gameRecords().sweep()
                 if (gone > 0) application.log.info("deleted $gone game record(s) past their keep date")
             },
+            updateCloses = { roomId, now -> hold?.roomClosesAt(roomId, now) },
         )
     roomMaintenance.start()
     application.monitor.subscribe(ApplicationStopped) {

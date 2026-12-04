@@ -113,10 +113,11 @@ class AdminServices(
     val renames: net.barnflix.proxic.auth.Renames? = null,
     /** Spec 0041 Amendment 3 — a renamed player who is here is told at once. */
     val renamed: suspend (UUID) -> Unit = {},
-    /** Spec 0056 — "Update waiting": the switch (in memory; off at every start). */
-    val updateWaiting: UpdateWaiting = UpdateWaiting(),
-    /** Spec 0056 — the games this server is playing now. */
-    val runningGames: () -> List<RunningGameView> = { emptyList() },
+    /**
+     * Spec 0056, 0146 — "Update coming": the hold (in memory; off at every
+     * start), the games and rooms it waits for, and the email when it is safe.
+     */
+    val updates: UpdateDesk = UpdateDesk(UpdateWaiting()),
 )
 
 fun Route.adminRoutes(admin: AdminServices) {

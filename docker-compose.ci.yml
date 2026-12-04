@@ -22,6 +22,11 @@ services:
       # browser will not keep a Secure cookie over that -- the same
       # finding that produced owner decision D2 for the LAN port.
       PROXIC_SECURE_COOKIES: "false"
+      # Spec 0146 — a test stack never asks GitHub for releases (a newer
+      # release would hold every test's rooms), and a stop or restart never
+      # waits for games (a browser test restarts the server mid-game).
+      PROXIC_RELEASE_CHECK_MINUTES: "0"
+      PROXIC_STOP_WAIT_MINUTES: "0"
       # TEST ONLY -- spec 0098. Browser tests may deal set cards: the
       # server starts the worker with --lab-deal and mounts
       # POST /api/matches/test-deal. NEVER in docker-compose.yml,

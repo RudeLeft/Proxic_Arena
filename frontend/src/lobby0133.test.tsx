@@ -394,3 +394,29 @@ describe("the invitation's pop-up (spec 0133, question A; UI-004)", () => {
     expect(screen.getByText("RudeLeft invited you to Friday night")).toBeTruthy();
   });
 });
+
+describe("the Lobby page while an update is coming (spec 0146)", () => {
+  it("Open a room is off and says why; it comes back when the hold ends", async () => {
+    held.lobby = patsLobby({ invitation: null, updateWaiting: true });
+    const view = await lobbyPage();
+    const head = document.querySelector(".pa-page-head") as HTMLElement;
+    const open = within(head).getByRole<HTMLButtonElement>("button", { name: "Open a room" });
+    expect(open.disabled).toBe(true);
+    expect(within(head).getByRole("status").textContent).toBe(
+      "An update is coming. New games start again in a few minutes.",
+    );
+    expect(open.getAttribute("aria-describedby")).toBe(within(head).getByRole("status").id);
+
+    held.lobby = patsLobby({ invitation: null, updateWaiting: false });
+    view.rerender(
+      <MemoryRouter initialEntries={["/play"]}>
+        <LobbyPage />
+      </MemoryRouter>,
+    );
+    await settle();
+    expect(
+      within(head).getByRole<HTMLButtonElement>("button", { name: "Open a room" }).disabled,
+    ).toBe(false);
+    expect(within(head).queryByRole("status")).toBeNull();
+  });
+});

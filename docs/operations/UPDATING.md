@@ -3,12 +3,61 @@
 **Two clicks. No terminal, no git, no build.**
 
 ```text
+a release is published         (scripts/release.py, with the owner's OK)
+   -> the server sees it within ~10 minutes and holds: no new rooms or games
+   -> Admin -> Server: "Update 1.83.0 is ready -- safe to update now:
+      no games, no rooms" (and one email to the administrators)
 Unraid -> Docker -> Compose -> proxic-arena
     CHECK FOR UPDATES        (arena-server shows an update)
     UPDATE STACK             (pulls and recreates)
 ```
 
-That is the whole procedure. What follows is why it works, how to
+That is the whole procedure.
+
+## An update never ends a game (spec 0146)
+
+**Releases only.** Unraid pulls `:latest`, and `:latest` moves only when
+a version is released: `scripts/release.py` publishes the GitHub release,
+and `.github/workflows/release.yml` retags that commit's tested image
+(`:<sha>`) as `:latest` and `:<version>`. Every other green push to main
+moves `:main` (and `:<sha>`), which Unraid never pulls, so Check for
+Updates is quiet between releases. A draft or pre-release moves nothing.
+To put a release on `:latest` again by hand: Actions, Release, Run
+workflow, with its tag (and "Only say what would move" off).
+
+**The server notices.** Every 10 minutes (`PROXIC_RELEASE_CHECK_MINUTES`;
+0 turns it off) the server asks GitHub for the newest published release
+(nothing about the server or its players is sent). When that is newer
+than itself, **Update coming** turns on by itself:
+
+- no new room opens and no new game starts (the lobby says "An update is
+  coming. New games start again in a few minutes.");
+- games being played carry on to the end;
+- a room with no game gets 10 minutes (its players see the count), then
+  closes and its players are told why.
+
+**Safe to update.** Admin, Server, "Before an update" lists the games and
+rooms still open, then says "Update 1.83.0 is ready -- safe to update
+now: no games, no rooms". The administrators (accounts with the
+administrator role and an email address) get one email when it becomes
+safe, if the Email tab's account is set up. Then press Check for Updates
+and Update Stack.
+
+The same switch, **Hold new games**, holds by hand (with no release), and
+switching it off cancels the automatic hold for that release (a newer
+release holds again).
+
+**Safety net: up to 2 hours.** If the server is told to stop while a game
+is running anyway (Update Stack pressed early, a restart), it holds and
+waits for the games to end, up to 2 hours (`PROXIC_STOP_WAIT_MINUTES`),
+then stops as before (the players of a game still running are told, and
+it counts as no result). `stop_grace_period: 2h5m` in
+`docker-compose.yml` and `docker-compose.unraid.yml` lets Docker wait
+that long; Compose Manager's window spins while it waits. **Not yet seen
+on the owner's Unraid:** it needs one real test there (start a game,
+press Update Stack, and watch the container stay up until the game ends
+or the 2 hours pass). The local and CI stacks set both settings to 0, so
+tests never ask GitHub and a restart never waits. What follows is why it works, how to
 confirm it worked, and what to do when it does not.
 
 > **One update is not two clicks: PostgreSQL 16 to 18** (spec 0130
@@ -57,7 +106,9 @@ push to main
    -> the server tests                   against that image's Forge
    -> the browser tests and the          against that image, running
       Mechanics Lab checks
-   -> all green? retag it latest and <sha>
+   -> all green? retag it main and <sha>
+   -> a release (scripts/release.py): retag that commit's image latest
+      and <version> (release.yml, spec 0146)
    -> Unraid: Check for Updates -> Update Stack
 ```
 
@@ -109,10 +160,11 @@ configured...` in the postgres log; nothing lost). Keep its data with
   never `docs/testing/`, `Test Deck/`, `ci/` or `.github/`) runs the
   checks alone, about three minutes, and publishes nothing: the image
   would be the same. It is compared with the last fully tested commit
-  (the revision on `:latest`), so a code change folded into it is still
+  (the revision on `:main`), so a code change folded into it is still
   tested; anything uncertain runs the full suite (`ci/changes.py`).
 
-**Nothing becomes `latest` until the tests pass.** Deploying is two
+**Nothing becomes `main` until the tests pass, and nothing becomes
+`latest` until a release is made from a commit that passed them.** Deploying is two
 clicks now, which makes a bad build as easy to ship as a good one —
 so the gate stands where the risk moved to.
 
@@ -121,7 +173,8 @@ for publication. The bytes you deploy are the exact bytes that
 passed; a gate that tests one build and ships another is not a gate.
 
 If a run fails, no new image appears, your Update button stays quiet,
-and the server keeps running what it was running.
+and the server keeps running what it was running. Since spec 0146 the
+button is quiet between releases too.
 
 The host pulls a finished image. It never compiles anything and never
 needs 4 GB free to deploy. An ordinary update never needs the
@@ -205,7 +258,8 @@ a match. This is PHASE_06 P6-BK's evidence; the test is
 
 ## Rolling back
 
-Every build is published under its commit as well as `latest`, so a
+Every build is published under its commit as well as `main`, and every
+release under its version as well as `latest`, so a
 rollback is a tag change rather than a rebuild. In the Compose
 plugin, edit the stack's compose file:
 
@@ -213,7 +267,8 @@ plugin, edit the stack's compose file:
 image: ghcr.io/rudeleft/proxic_arena:<the previous commit sha>
 ```
 
-then **Update Stack**. Put `:latest` back when the fix ships.
+then **Update Stack** (`:<version>`, e.g. `:1.82.1`, works the same).
+Put `:latest` back when the fix ships.
 
 Data is unaffected: it lives in `/mnt/user/appdata/proxic_arena/v2/`,
 not in the image. **Migrations are the exception** — rolling the code
@@ -324,5 +379,7 @@ python3 -I scripts/release.py 1.44.0 --publish   # creates the release
 
 It finds the "Version 1.44.0" commit on main and refuses unless a CI
 run on exactly that commit finished with the full suite green ("Promote
-to latest" succeeded), then creates the GitHub release at that commit
-with the notes from `CHANGELOG.md`. Pushes made since do not matter.
+to main" succeeded; "Promote to latest" before spec 0146), then creates
+the GitHub release at that commit with the notes from `CHANGELOG.md`.
+Publishing it is what moves `:latest` (release.yml), and every running
+server holds new rooms and games for it within about 10 minutes. Pushes made since do not matter.

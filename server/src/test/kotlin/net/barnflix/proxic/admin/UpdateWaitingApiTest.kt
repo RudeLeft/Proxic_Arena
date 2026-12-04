@@ -162,7 +162,10 @@ class UpdateWaitingApiTest {
             val sam = session("Sam")
 
             // F-0056-C — no game is running: the page's "safe to update now".
-            assertEquals("""{"on":false,"games":[]}""", state(admin).bodyAsText())
+            // Spec 0146 — and no room is open either: "safe".
+            val idle = state(admin).bodyAsText()
+            assertTrue(idle.contains("\"on\":false") && idle.contains("\"games\":[]"), idle)
+            assertTrue(idle.contains("\"safe\":true"), idle)
 
             wsClient.webSocket("/ws/user", { header(HttpHeaders.Cookie, "$SESSION_COOKIE=${pat.token}") }) {
                 // The last thing a connection is sent on arrival: its welcome is done.
@@ -184,5 +187,45 @@ class UpdateWaitingApiTest {
                 assertEquals(false, switchedOff["on"]!!.jsonPrimitive.boolean)
             }
             assertTrue(state(admin).bodyAsText().contains("\"on\":false"))
+        }
+
+    private suspend fun ApplicationTestBuilder.openRoom(session: Session): HttpResponse =
+        client.post("/api/rooms") {
+            header(HttpHeaders.Cookie, "$SESSION_COOKIE=${session.token}; $CSRF_COOKIE=${session.csrf}")
+            header(CSRF_HEADER, session.csrf)
+            contentType(ContentType.Application.Json)
+            setBody("{}")
+        }
+
+    /**
+     * Spec 0146 — through the real route: no room opens while the hold is
+     * on, and the Admin page counts an open room as not safe and lists it
+     * with the time the hold closes it.
+     */
+    @Test
+    fun `no room opens while an update is coming, and an open room is not safe`() =
+        testApplication {
+            application { module(config()) }
+            val admin = session("RudeLeft")
+            val pat = session("Pat")
+            val sam = session("Sam")
+
+            assertEquals(HttpStatusCode.Created, openRoom(pat).status)
+            assertEquals(HttpStatusCode.OK, switch(admin, on = true).status)
+            val refused = openRoom(sam)
+            assertEquals(HttpStatusCode.Conflict, refused.status)
+            val body = refused.bodyAsText()
+            assertTrue(
+                body.contains("UPDATE_WAITING") && body.contains("New games start again in a few minutes."),
+                body,
+            )
+
+            val view = json.parseToJsonElement(state(admin).bodyAsText()).jsonObject
+            assertEquals(false, view["safe"]!!.jsonPrimitive.boolean)
+            val rooms = view["rooms"]!!.toString()
+            assertTrue(rooms.contains("Pat") && rooms.contains("closesAt"), rooms)
+
+            assertEquals(HttpStatusCode.OK, switch(admin, on = false).status)
+            assertEquals(HttpStatusCode.Created, openRoom(sam).status)
         }
 }

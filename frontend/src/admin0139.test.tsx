@@ -180,7 +180,8 @@ const ROUTES: Record<string, () => Promise<Response>> = {
       javaVersion: "25.0.5.1",
     }),
   "/api/system/status": () => json({ server: "ok", database: "ok", forgeRuntime: "ok" }),
-  "/api/admin/update-waiting": () => json({ on: false, games: [] }),
+  "/api/admin/update-waiting": () =>
+    json({ on: false, games: [], rooms: [], safe: true, releaseCheck: true }),
 };
 
 const page = (path: string) =>

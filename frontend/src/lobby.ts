@@ -121,6 +121,11 @@ export interface DirectoryRoom {
    * hands). An IN_MATCH room without it is still starting ("Starting...").
    */
   spectatable?: boolean;
+  /**
+   * Spec 0146 — an update is coming: when this room (with no game) closes
+   * for it. Null or absent otherwise.
+   */
+  updateClosesAt?: string | null;
 }
 
 /** Spec 0016 R2 — an open seat held for somebody: invited, or asking to join. */
@@ -362,9 +367,23 @@ export const EMPTY_LOBBY: LobbyState = {
   updateWaiting: false,
 };
 
-/** Spec 0056 — why a room cannot start a game while an update waits (owner-approved words). */
-export const UPDATE_WAITING_ROOM =
-  "An update is coming. New games can start again once it's done (usually a few minutes).";
+/**
+ * Spec 0056 — why a room cannot start a game while an update waits; spec
+ * 0146 — and why no room can open. The owner's words ("An update is coming
+ * — new games start again in a few minutes."), the dash made a full stop
+ * (docs/architecture/PLAYER_WORDS.md); the server refuses with the same.
+ */
+export const UPDATE_WAITING_ROOM = "An update is coming. New games start again in a few minutes.";
+
+/**
+ * Spec 0146 — what a room with no game says once the update hold has given
+ * it a closing time: the minutes left, as the idle warning counts them.
+ */
+export function updateClosesText(closesAt: string | null | undefined, now: number): string | null {
+  if (!closesAt) return null;
+  const left = Math.max(1, Math.ceil((Date.parse(closesAt) - now) / 60_000));
+  return `This room closes in ${countWords(left, "minute")} for the update.`;
+}
 
 /** Spec 0056 — what a room waiting in the lobby says while an update waits; null otherwise. */
 export function updateReason(state: LobbyState, room: RoomView): string | null {
@@ -855,6 +874,9 @@ function closedBecause(reason: string | null): string {
       return "You were away for ten minutes, so you left the room.";
     case "REMOVED_BY_HOST":
       return "The host removed you from the room.";
+    // Spec 0146 — closed 10 minutes into an update hold.
+    case "UPDATE_COMING":
+      return "The room closed for an update. New games start again in a few minutes.";
     default:
       // Spec 0054 — "IDLE_30": closed after that many minutes of nothing.
       if (reason?.startsWith("IDLE_")) {
@@ -1012,6 +1034,7 @@ function asDirectory(value: unknown): DirectoryRoom[] {
       warnsAt: asString(v["warnsAt"]),
       held: asHold(v["held"]),
       spectatable: v["spectatable"] === true,
+      updateClosesAt: asString(v["updateClosesAt"]),
     });
   }
   return rooms;

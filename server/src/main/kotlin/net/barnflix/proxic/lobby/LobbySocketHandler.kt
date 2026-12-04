@@ -128,6 +128,12 @@ class LobbyService(
                 room.directoryEntry().copy(
                     held = invitations.holdIn(room, nameOf),
                     spectatable = room.status == RoomStatus.IN_MATCH && spectatable(room.roomId),
+                    // Spec 0146 — a room with no game, while an update is coming.
+                    updateClosesAt =
+                        updateWaiting
+                            ?.takeIf { room.status != RoomStatus.IN_MATCH }
+                            ?.roomClosesAt(room.roomId)
+                            ?.toString(),
                 )
             },
         )
@@ -178,7 +184,12 @@ class LobbyService(
         }
         // Spec 0056 — switched on or off: every open page, the lobby's and
         // the game's (the game page keeps this socket), at once.
-        updateWaiting?.onChange { on -> hub.broadcast(updateWaitingMessage(on)) }
+        // Spec 0146 — and the room list again: each room with no game now
+        // says when the update closes it (or no longer does).
+        updateWaiting?.onChange { on ->
+            hub.broadcast(updateWaitingMessage(on))
+            publishRooms()
+        }
     }
 
     /**

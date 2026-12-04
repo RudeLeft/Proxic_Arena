@@ -44,7 +44,9 @@ import {
   type RoomFailure,
   type RoomResult,
   type RoomView,
+  updateClosesText,
   updateReason,
+  UPDATE_WAITING_ROOM,
 } from "./lobby";
 import {
   avatarOf,
@@ -310,9 +312,20 @@ export default function LobbyPage() {
                 autoComplete="off"
                 onChange={(event) => setRoomName(event.target.value)}
               />
-              <button type="submit" className="pa-btn pa-btn-main" disabled={busy}>
+              <button
+                type="submit"
+                className="pa-btn pa-btn-main"
+                disabled={busy || lobby.updateWaiting}
+                aria-describedby={lobby.updateWaiting ? `${nameId}-update` : undefined}
+              >
                 Open a room
               </button>
+              {/* Spec 0146 — no room opens while an update is coming (the server refuses too). */}
+              {lobby.updateWaiting && (
+                <p className="pa-room-warning" role="status" id={`${nameId}-update`}>
+                  {UPDATE_WAITING_ROOM}
+                </p>
+              )}
             </form>
           )}
         </header>
@@ -1173,6 +1186,7 @@ function YourRoom({
   // two steps) starts from here too: Start match then only launches.
   // Spec 0056 — and not while an update waits: the room says why.
   const updating = updateReason(lobby, room);
+  const updateCloses = updating ? updateClosesText(listed.updateClosesAt, now) : null;
   const canStart = iHost && room.everyoneReady && !busy && !starting && !updating;
   const decks = [
     ...library.mine.map((deck) => ({ deck, shared: false })),
@@ -1246,8 +1260,10 @@ function YourRoom({
 
       {updating && (
         // Spec 0056 — rooms stay open and chat works; a new game waits.
+        // Spec 0146 — and a room with no game closes 10 minutes into the hold.
         <div className="pa-room-warning" role="status">
           <span>{updating}</span>
+          {updateCloses && <span> {updateCloses}</span>}
         </div>
       )}
 

@@ -34,6 +34,21 @@ class EmailAddresses(
         }
     }
 
+    /**
+     * Spec 0146 — every active administrator's address, for "update ready,
+     * safe to update now". Accounts with no address are left out.
+     */
+    fun administrators(): List<String> =
+        dataSource.connection.use { connection ->
+            connection
+                .prepareStatement(
+                    "SELECT email FROM app_user WHERE role = 'ADMIN' AND status = 'ACTIVE' " +
+                        "AND email IS NOT NULL AND email <> '' ORDER BY username",
+                ).use {
+                    it.executeQuery().use { rows -> buildList { while (rows.next()) add(rows.getString(1)) } }
+                }
+        }
+
     /** The account, by id: the Admin page and a reset link know the id, not the username. */
     fun user(userId: UUID): User? =
         dataSource.connection.use { connection ->

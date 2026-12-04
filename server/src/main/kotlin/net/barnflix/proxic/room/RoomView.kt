@@ -159,6 +159,8 @@ fun RoomError.httpStatus(): io.ktor.http.HttpStatusCode =
         RoomError.Full,
         RoomError.AlreadyInARoom,
         RoomError.AlreadyMember,
+        // Spec 0146 — not now; once the update is done.
+        RoomError.UpdateComing,
         is RoomError.StaleRevision,
         -> io.ktor.http.HttpStatusCode.Conflict
 

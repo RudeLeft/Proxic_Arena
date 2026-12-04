@@ -209,7 +209,7 @@ Anything else is answered `ERROR` / `UNKNOWN_TYPE`.
 | `PRESENCE_JOINED` | a user's **first** connection | everyone else |
 | `PRESENCE_LEFT` | a user's **last** disconnection | everyone else |
 | `ROOM` | any room change | each member, **individually** |
-| `ROOM_CLOSED` | closed, host left, closed by an administrator, idle, host away | former members |
+| `ROOM_CLOSED` | closed, host left, closed by an administrator, idle, host away, an update coming (spec 0146) | former members |
 | `ROOM_REMOVED` | you were removed | that user |
 | `INVITED` | you were invited (`roomId`, `roomName`, `from`); again on reconnect | that user |
 | `INVITATION_SENT` | your invitation reached somebody (`roomId`, `to`); again on reconnect | the inviter |
@@ -227,7 +227,7 @@ Anything else is answered `ERROR` / `UNKNOWN_TYPE`.
 | `REACTION` | somebody reacted to a chat line (`lineId` is the line's `messageId`), or took it back (`on: false`) | everybody |
 | `ERROR` | a refusal | the asker |
 | `SESSION_ENDED` | your session was revoked | the connection |
-| `UPDATE_WAITING` | `on`: whether the owner's "Update waiting" is on (spec 0056) -- while it is, no new game starts and the room says why; a player in a game sees a notice until it is off. Sent on every connect, and to everybody when it changes | every connection |
+| `UPDATE_WAITING` | `on`: whether the update hold is on (spec 0056; since spec 0146 "Update coming", also on by itself when a newer release is published, or while the server waits for games before a stop) -- while it is, no room opens and no new game starts and the room says why; a room with no game closes 10 minutes in (`ROOMS`' `updateClosesAt`); a player in a game sees a notice until it is off. Sent on every connect, and to everybody when it changes (with `ROOMS` again) | every connection |
 | `RENAMED` | an administrator changed your display name (`displayName`): told once, at once if you are here, else on your next connect (spec 0041 Amendment 3) | every tab of that user |
 
 `ROOM` is sent **once per member**, not once to all of them, because
@@ -238,7 +238,9 @@ per tab: §5.6 makes several sessions one player.
 
 `ROOM_CLOSED` carries a `reason`: `HOST_LEFT`, `CLOSED_BY_HOST`,
 `CLOSED_BY_ADMIN` (the Admin page; a game in it is abandoned first),
-`IDLE_<minutes>` or `HOST_AWAY` (spec 0054, below; `EXPIRED` before it).
+`IDLE_<minutes>` or `HOST_AWAY` (spec 0054, below; `EXPIRED` before it),
+or `UPDATE_COMING` (spec 0146: a room with no game, 10 minutes after the
+update hold first listed it).
 A client that meets an unfamiliar reason should say something true and
 vague rather than show the code.
 
@@ -265,7 +267,9 @@ revision. `EXPIRED` is no longer sent (the 24-hour rule is gone).
   the opening hands, so a spectator may come in -- the room card's
   Spectate; an `IN_MATCH` room without it says "Starting…"; spec 0047's
   `watchable` is gone). It is published again when the match turns
-  running, so the card changes without a reload.
+  running, so the card changes without a reload. Spec 0146 adds
+  `updateClosesAt`: while the update hold is on, when this room (with no
+  game) closes for it (`null` otherwise).
   The same for every viewer, which is safe only because it carries
   **no deck** (§7.68); since spec 0016 it also says who an open seat is held for.
 - `PLAYERS` is every active account (`userId`, `username`,
@@ -418,6 +422,7 @@ the calls a non-member is meant to make.
 | `ROOM_FULL` | `409` | every seat is taken |
 | `ALREADY_IN_A_ROOM` | `409` | §5.5 — leave the current one first |
 | `ALREADY_MEMBER` | `409` | you are already in that room |
+| `UPDATE_WAITING` | `409` | spec 0146 — an update is coming: `POST /api/rooms` opens no room (and, spec 0056, `POST /api/matches` starts no game) until it is done; `detail` is the lobby's sentence |
 | `ROOM_HOST_REQUIRED` | `403` | §5.17 |
 | `ROOM_REVISION_STALE` | `409` | §5.137 — refresh and choose again |
 | `DECK_NOT_USABLE` | `422` | §5.42, and the answer for a deck that does not exist |

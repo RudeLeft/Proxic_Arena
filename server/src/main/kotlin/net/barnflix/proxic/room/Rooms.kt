@@ -170,6 +170,16 @@ sealed interface RoomError {
         override val detail = "Choose a deck before readying up."
     }
 
+    /**
+     * Spec 0146 — an update is coming: no new room until it is done. The
+     * lobby's own words (the owner's, with the dash made a full stop as
+     * docs/architecture/PLAYER_WORDS.md asks).
+     */
+    data object UpdateComing : RoomError {
+        override val code = "UPDATE_WAITING"
+        override val detail = UPDATE_COMING_WORDS
+    }
+
     /** §5.35 — cannot shrink below the seats already occupied. */
     data class InvalidConfiguration(
         override val detail: String,

@@ -1,0 +1,71 @@
+# A release goes to Unraid. Spec 0146, "Releases only" (owner 2026-12-04).
+#
+# Unraid's Compose stack pulls ghcr.io/rudeleft/proxic_arena:latest. Until
+# spec 0146 every green push to main moved :latest, so "Check for Updates"
+# offered work in progress. Now ci.yml's last job moves :main and :<sha>,
+# and THIS moves :latest (and :<version>) when a release is published --
+# scripts/release.py, with the owner's OK, which refuses any commit without
+# a full green CI run. Nothing is built: the release's commit's :<sha>,
+# the exact bytes that passed, is retagged (ci/release_latest.py, which
+# says what it checks). Drafts and pre-releases never move it.
+#
+# By hand (Actions -> Release -> Run workflow): name a published release's
+# tag to put it on :latest again (a rollback forward, or a retry after a
+# registry hiccup). "Only say what would move" is on by default.
+
+name: Release
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "A published release's tag, e.g. v1.83.0"
+        required: true
+      dry_run:
+        description: "Only say what would move"
+        type: boolean
+        default: true
+
+# One at a time, never cancelled: two releases close together move :latest
+# in the order they were published.
+concurrency:
+  group: release-latest
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  packages: write
+
+env:
+  IMAGE: ghcr.io/rudeleft/proxic_arena
+
+jobs:
+  latest:
+    name: Promote the release to latest
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    steps:
+      # Only ci/, for the sign-in script and the retag script; nothing builds.
+      - uses: actions/checkout@v7.0.1
+        with:
+          sparse-checkout: ci
+      # Retried: ghcr.io drops connections now and then (ci/ghcr-login.sh).
+      - name: Sign in to ghcr.io
+        env:
+          GHCR_USER: ${{ github.actor }}
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: sh ci/ghcr-login.sh
+      - name: Move latest to the release's tested image
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name || inputs.tag }}
+          DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run && '--dry-run' || '' }}
+        # bash, so pipefail: a refusal fails the job even through tee.
+        shell: bash
+        run: |
+          python3 -I ci/release_latest.py "$TAG" $DRY_RUN | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Sign out of ghcr.io
+        if: always()
+        run: docker logout ghcr.io

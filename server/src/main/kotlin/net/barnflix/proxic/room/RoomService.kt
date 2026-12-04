@@ -59,6 +59,8 @@ internal fun RoomStore.lockedRoomFor(
 class RoomService(
     dataSource: DataSource,
     private val deckAuthorization: DeckAuthorization,
+    /** Spec 0146 — "Update coming": no new room while it is on. */
+    private val newGames: NewGames = NewGames.OPEN,
 ) {
     private val store = RoomStore(dataSource)
     // --- reads --------------------------------------------------------
@@ -118,29 +120,34 @@ class RoomService(
         hostUserId: UUID,
         name: String? = null,
     ): RoomResult =
-        oneRoom {
-            store.inTransaction { connection ->
-                if (store.activeRoomOf(connection, hostUserId, includeInMatch = true) != null) {
-                    return@inTransaction RoomResult.Refused(RoomError.AlreadyInARoom)
-                }
-
-                val roomId = UUID.randomUUID()
-                connection
-                    .prepareStatement(
-                        """
-                        INSERT INTO room (room_id, host_user_id, preset_id, desired_player_count, status, name)
-                        VALUES (?, ?, ?, ?, 'OPEN', ?)
-                        """.trimIndent(),
-                    ).use {
-                        it.setObject(1, roomId)
-                        it.setObject(2, hostUserId)
-                        it.setString(3, PRESET_OPEN_FORMAT)
-                        it.setInt(4, OPEN_FORMAT_PLAYERS)
-                        it.setString(5, name)
-                        it.executeUpdate()
+        // Spec 0146 — checked while the hold cannot switch on, so a room is
+        // either refused or written before "safe to update" is counted.
+        newGames.admitting {
+            if (newGames.held) return@admitting RoomResult.Refused(RoomError.UpdateComing)
+            oneRoom {
+                store.inTransaction { connection ->
+                    if (store.activeRoomOf(connection, hostUserId, includeInMatch = true) != null) {
+                        return@inTransaction RoomResult.Refused(RoomError.AlreadyInARoom)
                     }
-                store.seat(connection, roomId, hostUserId, seatNumber = 1)
-                RoomResult.Ok(store.load(connection, roomId)!!)
+
+                    val roomId = UUID.randomUUID()
+                    connection
+                        .prepareStatement(
+                            """
+                            INSERT INTO room (room_id, host_user_id, preset_id, desired_player_count, status, name)
+                            VALUES (?, ?, ?, ?, 'OPEN', ?)
+                            """.trimIndent(),
+                        ).use {
+                            it.setObject(1, roomId)
+                            it.setObject(2, hostUserId)
+                            it.setString(3, PRESET_OPEN_FORMAT)
+                            it.setInt(4, OPEN_FORMAT_PLAYERS)
+                            it.setString(5, name)
+                            it.executeUpdate()
+                        }
+                    store.seat(connection, roomId, hostUserId, seatNumber = 1)
+                    RoomResult.Ok(store.load(connection, roomId)!!)
+                }
             }
         }
 
