@@ -341,7 +341,9 @@ test("Server and checks: Status's rows, and Run check loads the board check only
     // Hold new games, worded as review #13 asks.
     const hold = admin.getByRole("region", { name: "Before an update" });
     await expect(hold.getByRole("switch", { name: "Hold new games" })).toBeVisible();
-    await expect(hold).toContainText("Running games finish; nobody can start a new one.");
+    await expect(hold).toContainText(
+      "Running games finish; nobody can open a room or start a game",
+    );
   } finally {
     await context.close();
   }
