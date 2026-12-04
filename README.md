@@ -6,7 +6,7 @@ exported by Proxic Deck Builder, and play a real game of Magic
 adjudicated by Forge — not by a hand-written approximation of the
 rules.
 
-**Version 1.80.0 (2026-12-02).** The main build was completed in 1.1.0,
+**Version 1.81.0 (2026-12-03).** The main build was completed in 1.1.0,
 with every question Forge can ask answered (Phase 8); 1.2.0 added the
 redesigned lobby with avatars, a friendlier chat and card close-ups in
 the Deck Depot; 1.3.0 added online/away badges, the Hall of Champions,
@@ -99,7 +99,8 @@ it pays and adds a play log and a floating window to the game chat;
 1.77.0 completes Phase 11: each player is sent only what changed, catch-up after a stall, the game pauses while a player's connection is down, lighter WebP pictures, the game's connection starting early, and a handful of table fixes;
 1.78.0 moves the rules engine to Forge 2.0.16: its rules fixes and about 485 new cards; decks with Unfinity's sticker cards are refused for now;
 1.79.0 refreshes the whole platform: Java 25, Ktor 3, React 19, Vite 8 and the newest stable libraries and tools; the database move to PostgreSQL 18.7 is a separate, guided step;
-1.80.0 brings the server's operating system up to Alpine's newest security fixes, React Router 8 and two small library updates, and adds the software index (docs/operations/SOFTWARE_INDEX.md), kept in step with the code.
+1.80.0 brings the server's operating system up to Alpine's newest security fixes, React Router 8 and two small library updates, and adds the software index (docs/operations/SOFTWARE_INDEX.md), kept in step with the code;
+1.81.0 redesigns every page outside the game in one style (the card-title font for headings): the Lobby, a Hall of Champions with a podium, 31 badges and 18 records, the Deck Depot, Account and Admin.
 Two players
 play a real game of Magic, run by Forge, on a graphical battlefield in
 the style of MTG Arena — cards clicked to play, target, attack and

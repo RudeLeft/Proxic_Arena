@@ -4,6 +4,42 @@ What changed for players and for whoever runs the server, in plain
 words, newest first. Each release on GitHub carries the same notes
 (1.43.0 was not published on its own: its notes are in 1.44.0's).
 
+## 1.81.0 — 2026-12-03
+
+Every page outside the game is redesigned in one style: page and panel titles in the card-title font, one kind of button everywhere, and tidier panels. The game itself looks and plays as before, and every page loads as fast as it did.
+
+**Lobby**
+- Everyone is listed all the time, under Online and Offline, with nothing to fold away. Offline players show when they were last here.
+- An invitation shows once: as a gold room card at the top of Open rooms while you're in the Lobby, or as a pop-up on any other page.
+- Games being played have their own heading, with Spectate.
+- "Around the Arena" shows who holds the Belt and the last three results.
+- The Lobby uses the whole width of the screen.
+
+**Hall of Champions**
+- The Belt holder in their own panel, and a podium for the season's places.
+- The leaderboard is never empty: players still playing their way in get full rows with their progress.
+- A badge wall with 31 badges (Common, Rare, Epic and Legendary) and 18 records, including new ones like Haymaker, Flawless, Night Owl, Most damage in one game and Highest life total.
+- Badges and records that count life, damage, poison, spells or tokens start counting from the first game after this update.
+- A game won by concession still counts for rating and wins, but not for records or badges.
+
+**Deck Depot**
+- Click a deck anywhere on its row to open it. Delete has moved into the open deck's header, away from everything else.
+- Each deck shows its colours, and the open deck shows its card mix and its record in your games.
+
+**Account**
+- Two columns that fit one screen: you on the left (profile, your season, sounds), keeping your account safe on the right.
+
+**For whoever runs the server**
+- Update as usual (Check for Updates, then Update Stack). The database gets one new table for the game numbers, added by itself.
+- Admin uses the full width, with its sections down the side. Status lives in "Server and checks".
+- Accepted invitations leave the invitation list.
+- The update switch is now "Hold new games", with a "Safe to update" line.
+- Games can hide the ones that never started and show how long each lasted. Sign-ins show the account's own name.
+
+**Small fixes**
+- Signing in with a wrong password no longer makes the form jump, and the page says what to do if you forget your password.
+- Notices start with a real symbol, and the report window's example looks like an example.
+
 ## 1.80.0 — 2026-12-02
 
 Security and upkeep. Games look and play exactly as before.
