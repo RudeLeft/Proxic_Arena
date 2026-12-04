@@ -16,6 +16,7 @@ import {
   type AdminAccount,
   type AdminMatch,
   type SignInEvent,
+  lastSeenText,
   lastUsedText,
 } from "./admin";
 
@@ -238,5 +239,36 @@ describe("a linked computer's last use (spec 0027)", () => {
       text: "date 09-20",
       stale: true,
     });
+  });
+});
+
+describe("the Accounts list's Last seen (spec 0143)", () => {
+  const now = Date.parse("2026-12-04T12:00:00Z");
+  const off = { kind: "offline" as const, label: "Offline" };
+  it("says when they were last on the site, in words, never hours past a day", () => {
+    const signedIn = new Date(now - 450 * 3_600_000).toISOString();
+    expect(lastSeenText({ lastSignInAt: signedIn, lastSeenAt: null }, off, now)).toBe(
+      "Last seen 18 days ago",
+    );
+    expect(
+      lastSeenText(
+        { lastSignInAt: signedIn, lastSeenAt: new Date(now - 26 * 3_600_000).toISOString() },
+        off,
+        now,
+      ),
+    ).toBe("Last seen yesterday");
+    expect(lastSeenText({ lastSignInAt: null, lastSeenAt: null }, off, now)).toBe(
+      "Never signed in",
+    );
+    expect(lastSeenText({ lastSignInAt: signedIn }, { kind: "online", label: "Online" }, now)).toBe(
+      "Here now",
+    );
+    expect(
+      lastSeenText(
+        { lastSignInAt: signedIn },
+        { kind: "away", label: "Away for seven minutes" },
+        now,
+      ),
+    ).toBe("Away for seven minutes");
   });
 });

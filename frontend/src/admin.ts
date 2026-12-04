@@ -9,6 +9,7 @@ import { primedFetch } from "./early";
 import { adminOverviewAddress, dayStart } from "./earlyPages";
 import { learnAvatars } from "./knownAvatars";
 import type { DirectoryRoom } from "./lobby";
+import { agoText } from "./lobbyView";
 
 export interface AdminAccount {
   userId: string;
@@ -26,6 +27,8 @@ export interface AdminAccount {
   computers?: number;
   /** P11-E2 — an active account's avatar name; absent for the default (and for a disabled one). */
   avatar?: string | null;
+  /** Spec 0143 — the last time they were on the site (latest session activity or sign-in). */
+  lastSeenAt?: string | null;
 }
 
 export interface AdminRoom {
@@ -435,6 +438,23 @@ export function upText(seconds: number): string {
   if (days >= 1) return days === 1 ? "up 1 day" : `up ${days} days`;
   if (hours >= 1) return hours === 1 ? "up 1 hour" : `up ${hours} hours`;
   return `up ${minutes} min`;
+}
+
+/**
+ * Spec 0143 — the Accounts list's Last seen column: "Here now", "Away for
+ * seven minutes", "Last seen yesterday", "Last seen 18 days ago", or "Never
+ * signed in". Offline, it is the last time they were on the site, never
+ * just their last password sign-in (that read "Signed in 450h ago").
+ */
+export function lastSeenText(
+  account: Pick<AdminAccount, "lastSeenAt" | "lastSignInAt">,
+  presence: { kind: "online" | "away" | "offline"; label: string },
+  now: number,
+): string {
+  if (presence.kind === "online") return "Here now";
+  if (presence.kind === "away") return presence.label;
+  const seen = account.lastSeenAt ?? account.lastSignInAt;
+  return seen ? `Last seen ${agoText(seen, now)}` : "Never signed in";
 }
 
 /** "3h", "15m", "now" — how long since anybody did anything in a room. */

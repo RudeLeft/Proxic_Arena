@@ -46,6 +46,13 @@ data class AdminAccountView(
      * (a disabled one shows the default there and here).
      */
     val avatar: String? = null,
+    /**
+     * Spec 0143 — the last time they were on the site: their latest session
+     * activity, or their last sign-in if that is later (staying signed in
+     * lasts up to 30 days, so the sign-in alone read "450h ago" for someone
+     * who played last night). Null when neither is known.
+     */
+    val lastSeenAt: String? = null,
 )
 
 /** What an account change came to. */
@@ -86,7 +93,11 @@ class AdminAccounts(
                            u.email,
                            (SELECT count(*) FROM device_link d
                              WHERE d.user_id = u.user_id AND d.revoked_at IS NULL),
-                           CASE WHEN u.status = 'ACTIVE' THEN u.avatar END
+                           CASE WHEN u.status = 'ACTIVE' THEN u.avatar END,
+                           GREATEST(
+                               (SELECT max(s.last_active_at) FROM user_session s WHERE s.user_id = u.user_id),
+                               (SELECT max(e.at) FROM sign_in_event e
+                                 WHERE e.user_id = u.user_id AND e.kind = 'SIGNED_IN'))
                       FROM app_user u
                      ORDER BY u.status = 'ACTIVE' DESC, u.role = 'ADMIN' DESC, lower(u.display_name)
                     """.trimIndent(),
@@ -108,6 +119,7 @@ class AdminAccounts(
                                         email = rows.getString(8),
                                         computers = rows.getInt(9),
                                         avatar = rows.getString(10),
+                                        lastSeenAt = rows.getTimestamp(11)?.toInstant()?.toString(),
                                     ),
                                 )
                             }

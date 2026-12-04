@@ -30,6 +30,7 @@ import {
   forceClosedText,
   gameResult,
   idleText,
+  lastSeenText,
   lastedText,
   fetchInvites,
   fetchOverview,
@@ -617,17 +618,7 @@ function AccountRow({
   const on = account.status === "ACTIVE";
   const admin = account.role === "ADMIN";
   const presence = statusOf(lobby, account.userId, now);
-  const since = account.lastSignInAt ? idleText(account.lastSignInAt, now) : null;
-  const lastSeen =
-    presence.kind === "online"
-      ? "Here now"
-      : presence.kind === "away"
-        ? presence.label
-        : since === null
-          ? "Never signed in"
-          : since === "now"
-            ? "Signed in just now"
-            : `Signed in ${since} ago`;
+  const lastSeen = lastSeenText(account, presence, now);
   const avatar = avatarOf(lobby, account.userId);
 
   useEffect(() => {
