@@ -6,7 +6,7 @@
 //    (as decks.spec.ts does), and the reply's words are read: a card Arena
 //    doesn't know ("Line 2, Mistyped Goblin: Arena doesn't know this card
 //    yet.", W2-001) and a picture that is not one ("The picture for
-//    Lightning Bolt is not a PNG or JPEG file.", W2-086 / W2-087). The
+//    Lightning Bolt is not a PNG, JPEG or WebP file.", W2-086 / W2-087). The
 //    import stops at the first of the two (cards are checked before
 //    pictures), so they are two packages.
 // 2. The lobby. The host's deck has five Lightning Bolts (an import refuses
@@ -56,7 +56,7 @@ const container = process.env.PROXIC_E2E_CONTAINER;
 /** The new words (docs/features/wording/0114-wording-table.md). */
 const WORDS = {
   unknown: "Line 2, Mistyped Goblin: Arena doesn't know this card yet.",
-  picture: "The picture for Lightning Bolt is not a PNG or JPEG file.",
+  picture: "The picture for Lightning Bolt is not a PNG, JPEG or WebP file.",
   copies: 'Open Format allows at most four copies of "Lightning Bolt". This deck has five.',
   throttle: "Too many sign-in attempts. Try again in about 15 minutes.",
   notForYou: "This page is for administrators.",

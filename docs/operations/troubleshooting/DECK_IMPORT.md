@@ -148,7 +148,7 @@ mismatch here means a genuinely different printing.
 
 Since spec 0114 the player sees each problem as a sentence naming the
 card, never the code or the file inside the deck file: "The picture for
-Foo is not a PNG or JPEG file.", "... could not be opened.", "... is too
+Foo is not a PNG, JPEG or WebP file." (spec 0147 added WebP), "... could not be opened.", "... is too
 big (9000 by 9000 pixels).", "... is too small (10 by 10 pixels).", "...
 has no size we can read." The codes above are in the server's log
 ("picture real_cards/... refused: NOT_A_PICTURE"), not the problem lines.
