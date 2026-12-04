@@ -4657,9 +4657,10 @@ main.pa-main.pa-account {
  * Canvas 2, pins 1-5 (owner 2026-12-03): a title row; the Belt as the gold
  * hero beside the season's podium (First in the middle and tallest); the
  * leaderboard with a badge column and full rows for the players still
- * playing their way in, beside the record cards and their tabs. Still one
- * screen on a desktop (owner H6): the app is the window's height, and a list
- * longer than its panel scrolls inside it with no visible bar. A narrow
+ * playing their way in. Spec 0149: the leaderboard the whole width, five rows
+ * showing; below it the Records box (a fixed height), then the badge wall.
+ * The app is the window's height and the page scrolls inside it; a list
+ * longer than its box scrolls inside that box with no visible bar. A narrow
  * window stacks and scrolls like every other page. Barlow is drawn at 700
  * only, the weight index.html preloads (spec 0132), so the Hall fetches no
  * other Barlow file. */
@@ -4667,9 +4668,9 @@ main.pa-main.pa-account {
   .pa-app:has(.pa-hall-page) {
     height: 100vh;
   }
-  /* Spec 0135: the first screen is still the window's height (H6); the
-   * badge wall is below it, and the page scrolls to it ("Pat scrolls to
-   * Badges"). The window itself never scrolls: the page does. */
+  /* Spec 0135: the badge wall is below the first screen, and the page
+   * scrolls to it ("Pat scrolls to Badges"); spec 0149 puts the Records box
+   * between them. The window itself never scrolls: the page does. */
   .pa-hall-page {
     /* The containing block of anything placed absolutely inside it (a
      * screen reader's words on a locked medallion), so it scrolls and is
@@ -4682,11 +4683,13 @@ main.pa-main.pa-account {
     padding: 24px 32px;
   }
   .pa-hp-screen {
-    height: 100%;
-    min-height: 0;
     display: grid;
-    grid-template-rows: auto auto minmax(0, 1fr);
     gap: 20px;
+  }
+  /* Spec 0149 (2) -- the Records box: a fixed height, about two rows of
+   * record cards, its list scrolling inside it. */
+  .pa-hall-page .pa-hp-side {
+    height: 470px;
   }
   .pa-hp-screen > .pa-page-head {
     margin-bottom: 0;
@@ -4929,18 +4932,16 @@ main.pa-main.pa-account {
   font-variant-numeric: tabular-nums;
 }
 
-/* 4 · The leaderboard and the record cards. */
-.pa-hp-lower {
-  min-height: 0;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 600px;
-  gap: 24px;
-}
+/* 4 · The leaderboard, then (spec 0149) the Records box below it, both the
+ * whole width. */
 .pa-hp-board,
 .pa-hp-side {
   display: flex;
   flex-direction: column;
   overflow: hidden;
+}
+.pa-hp-side {
+  margin-top: 24px;
 }
 .pa-hp-board > .pa-panel-head,
 .pa-hp-podium-panel > .pa-panel-head {
@@ -4953,10 +4954,9 @@ main.pa-main.pa-account {
 .pa-hp-empty {
   padding: 16px 20px;
 }
-/* Lists that could outgrow their panel scroll inside it, with no bar (H6). */
+/* Lists that could outgrow their box scroll inside it, with no bar (H6). */
 .pa-hp-table-wrap,
 .pa-hp-tab-body {
-  flex: 1;
   min-height: 0;
   overflow-y: auto;
   scrollbar-width: none;
@@ -4965,38 +4965,31 @@ main.pa-main.pa-account {
 .pa-hp-tab-body::-webkit-scrollbar {
   display: none;
 }
-.pa-hp-table-wrap {
-  padding: 4px 10px 12px;
+.pa-hp-tab-body {
+  flex: 1;
 }
+/* Spec 0149 (4) -- the list is as tall as its header and five rows
+ * (HallPage's useFiveRows sets the max-height); the rest scroll under the
+ * header, which stays put. */
+.pa-hp-table-wrap {
+  flex: none;
+  box-sizing: border-box;
+  padding: 0 10px 12px;
+}
+/* Spec 0149 (5) -- the columns size to their content (no fixed widths), so
+ * a deck name shows whole; the badges wrap before anything is pushed out. */
 .pa-hp-table {
   width: 100%;
-  border-collapse: collapse;
-  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: 0;
+  table-layout: auto;
   font-variant-numeric: tabular-nums;
 }
-.pa-hp-c-rank {
-  width: 64px;
-}
-.pa-hp-c-rating {
-  width: 12%;
-}
-/* Spec 0114 W2-064: "Won · Lost · Drawn" is 157px in Segoe UI. */
-.pa-hp-c-rec {
-  width: 14%;
-}
-.pa-hp-c-pct {
-  width: 6%;
-}
-.pa-hp-c-form {
-  width: 11%;
-}
-.pa-hp-c-badges {
-  width: 15%;
-}
-.pa-hp-c-deck {
-  width: 15%;
-}
 .pa-hp-table th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--pa-panel);
   padding: 12px 10px;
   text-align: left;
   font-family: var(--pa-display);
@@ -5241,8 +5234,11 @@ main.pa-main.pa-account {
   align-items: center;
   gap: 8px;
 }
+/* Spec 0149 (5) -- whole, unless very long: then it ends in "...". */
 .pa-hp-deck .pa-name {
+  max-width: 340px;
   overflow: hidden;
+  white-space: nowrap;
   text-overflow: ellipsis;
   font-size: var(--pa-size-base);
 }
@@ -5349,12 +5345,13 @@ main.pa-main.pa-account {
   color: var(--pa-ink-hi);
   border-bottom-color: var(--pa-brass);
 }
+/* Spec 0149 (2) -- record cards stay narrow: six to a row at 1920. */
 .pa-hp-rec-cards {
   margin: 0;
   padding: 16px;
   list-style: none;
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
   gap: 12px;
 }
 .pa-hp-rec-card {
@@ -5410,16 +5407,14 @@ main.pa-main.pa-account {
 }
 /* Spec 0141 -- Rivalries, Latest and Past seasons as cards, in the record
  * cards' style; every one shown, the panel scrolling inside itself. */
+/* Spec 0149: as many to a row as fit at 360px or more (four at 1920). */
 .pa-hp-cards {
   margin: 0;
   padding: 16px;
   list-style: none;
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
+  grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
   gap: 12px;
-}
-.pa-hp-cards-2 {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 .pa-hp-card {
   min-width: 0;
@@ -5639,14 +5634,17 @@ main.pa-main.pa-account {
 .pa-hp-h2h-b {
   justify-content: flex-end;
 }
+/* Spec 0149 (3) -- Your rival: one compact pill, centred, its label beside it. */
 .pa-hp-rival {
   flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
   padding: 10px 18px 12px;
   border-top: 1px solid var(--pa-line-soft);
 }
 .pa-hp-rival-label {
-  display: block;
-  margin-bottom: 6px;
   font-family: var(--pa-display);
   font-size: var(--pa-size-xs);
   font-weight: 700;
@@ -5655,7 +5653,16 @@ main.pa-main.pa-account {
   color: var(--pa-muted);
 }
 .pa-hp-rival .pa-hp-h2h {
+  display: flex;
+  gap: 22px;
+  padding: 8px 22px;
+  border: 1px solid var(--pa-line);
+  border-radius: 999px;
+  background: #151b24;
   font-size: var(--pa-size-md);
+}
+.pa-hp-rival .pa-hp-h2h-side {
+  flex: none;
 }
 
 /* A browser window at 1920x947 or a shorter screen: smaller trophies and Belt. */
@@ -5701,12 +5708,6 @@ main.pa-main.pa-account {
   }
   .pa-hall-page .pa-hp-belt {
     grid-template-columns: 180px minmax(0, 1fr);
-  }
-  .pa-hp-lower {
-    grid-template-columns: minmax(0, 1fr) 460px;
-  }
-  .pa-hp-c-badges {
-    width: 12%;
   }
 }
 /* 6 · The badge wall (spec 0135, canvas 2 pin 6). */
@@ -5903,8 +5904,7 @@ main.pa-main.pa-account {
   .pa-hp-wall-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
-  .pa-hp-hero-row,
-  .pa-hp-lower {
+  .pa-hp-hero-row {
     grid-template-columns: minmax(0, 1fr);
   }
   .pa-hall-page .pa-hp-belt {
@@ -5923,7 +5923,8 @@ main.pa-main.pa-account {
 }
 @media (max-width: 560px) {
   .pa-hp-places,
-  .pa-hp-rec-cards {
+  .pa-hp-rec-cards,
+  .pa-hp-cards {
     grid-template-columns: minmax(0, 1fr);
   }
 }

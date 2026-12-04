@@ -3,20 +3,21 @@
 // wall below the first screen (pin 6) and medallions in the leaderboard.
 // Spec 0141 (the Hall round two): the wall in four tier sections, every
 // holder's face, every badge on the leaderboard (3A), the side panel's tabs as
-// cards.
+// cards. Spec 0149: the leaderboard the whole width (five rows showing, the
+// rest scrolling inside it), the Records box below it, then the Badges.
 //
 // Its own page: a title row (the season, and your own place), the Champion's
 // Belt as the gold hero beside the season's podium, then the leaderboard
-// (this season or all time; players still playing their way in as full rows)
-// beside a tabbed panel of record cards, rivalries, the latest results and
-// past seasons. One screen on a desktop (owner H6): a list longer than its
-// panel scrolls inside it; a phone stacks the parts and scrolls. The numbers
+// (this season or all time; players still playing their way in as full rows),
+// then a tabbed box of record cards, rivalries, the latest results and past
+// seasons, then the badge wall. A list longer than its box scrolls inside
+// it; a phone stacks the parts and scrolls. The numbers
 // are the server's (GET /api/hall, one read, kept for the tab); this page
 // only draws them, and reads them again whenever a game ends (the lobby's
 // STANDINGS message says so). Every face it draws is one the Hall's own
 // `avatars` names (Phase 11: no new pictures).
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { HALL_KEY, useKept } from "./kept";
 import trophyBronze from "./assets/trophies/trophy-bronze.webp";
 import trophyGold from "./assets/trophies/trophy-gold.webp";
@@ -70,7 +71,7 @@ import {
 import type { LobbyState } from "./lobby";
 import { ICON, SEAT_AVATAR, agoText, avatarOf, type Rank } from "./lobbyView";
 import { countWords, numberWord, timesWord } from "./words";
-import type { CSSProperties } from "react";
+import type { CSSProperties, RefObject } from "react";
 import { useLobbyConnection } from "./shell/LobbyConnection";
 import { useMinute } from "./useMinute";
 
@@ -155,21 +156,21 @@ export default function HallPage() {
               <BeltPanel hall={hall} lobby={lobby} now={now} />
               <Podium hall={hall} lobby={lobby} now={now} />
             </div>
-            <div className="pa-hp-lower">
-              <Board
-                rows={scope === "season" ? hall.board : hall.allTime}
-                scope={scope}
-                onScope={setScope}
-                qualifying={scope === "season" ? hall.qualifying : []}
-                lobby={lobby}
-                me={me}
-                now={now}
-              />
-              <Side hall={hall} tab={tab} onTab={setTab} lobby={lobby} me={me} now={now} />
-            </div>
+            <Board
+              rows={scope === "season" ? hall.board : hall.allTime}
+              scope={scope}
+              onScope={setScope}
+              qualifying={scope === "season" ? hall.qualifying : []}
+              lobby={lobby}
+              me={me}
+              now={now}
+            />
           </>
         )}
       </div>
+      {/* Spec 0149 -- the Records box below the leaderboard, the whole width,
+          then the Badges. */}
+      {hall && <Side hall={hall} tab={tab} onTab={setTab} lobby={lobby} me={me} now={now} />}
       {hall && <BadgeWall hall={hall} lobby={lobby} me={me} />}
     </main>
   );
@@ -259,7 +260,8 @@ function Podium({ hall, lobby, now }: { hall: Hall; lobby: LobbyState; now: numb
     <section className="pa-panel pa-hp-podium-panel" aria-labelledby={headingId}>
       <div className="pa-panel-head">
         <h2 id={headingId} className="pa-panel-title">
-          {seasonName(hall.season)} standings
+          {/* Spec 0149 (6) -- the season by its number (spec 0142's numbering, the server's). */}
+          Season {hall.season.number} standings
         </h2>
       </div>
       <ol className="pa-hp-places">
@@ -396,6 +398,8 @@ function Board({
   now: number;
 }) {
   const headingId = useId();
+  const wrap = useRef<HTMLDivElement>(null);
+  useFiveRows(wrap, rows.length + qualifying.length);
   return (
     <section className="pa-panel pa-hp-board" aria-labelledby={headingId}>
       <div className="pa-panel-head">
@@ -429,18 +433,9 @@ function Board({
           Nobody is ranked yet: five finished games put a player on the board.
         </p>
       ) : (
-        <div className="pa-hp-table-wrap">
+        <div className="pa-hp-table-wrap" ref={wrap} data-testid="hall-board-rows">
+          {/* Spec 0149 (5) -- no fixed widths: each column sizes to its content. */}
           <table className="pa-hp-table">
-            <colgroup>
-              <col className="pa-hp-c-rank" />
-              <col />
-              <col className="pa-hp-c-rating" />
-              <col className="pa-hp-c-rec" />
-              <col className="pa-hp-c-pct" />
-              <col className="pa-hp-c-form" />
-              <col className="pa-hp-c-badges" />
-              <col className="pa-hp-c-deck" />
-            </colgroup>
             <thead>
               <tr>
                 <th scope="col" aria-label="Rank">
@@ -487,6 +482,47 @@ function Board({
       )}
     </section>
   );
+}
+
+/** Spec 0149 (4) -- the leaderboard shows this many rows; the rest scroll inside it. */
+export const BOARD_ROWS = 5;
+
+/**
+ * Spec 0149 (4) -- the leaderboard's list is as tall as its header and first
+ * five rows, whatever their height (a row of badges may wrap); the rest
+ * scroll inside it under the header, which stays put. Measured again when the
+ * table changes size (the face loading, the other scope, a wider window).
+ */
+function useFiveRows(wrap: RefObject<HTMLDivElement | null>, rowCount: number) {
+  useLayoutEffect(() => {
+    const box = wrap.current;
+    const table = box?.querySelector("table");
+    if (!box || !table) return;
+    const fit = () => {
+      const rows = table.tBodies[0]?.rows;
+      const last = rows && rows.length > BOARD_ROWS ? rows[BOARD_ROWS - 1] : null;
+      if (!last) {
+        if (box.style.maxHeight) box.style.maxHeight = "";
+        return;
+      }
+      // From the box's top edge (its top padding included) to the fifth
+      // row's foot, wherever the list is scrolled to.
+      const style = getComputedStyle(box);
+      const bottom =
+        last.getBoundingClientRect().bottom - box.getBoundingClientRect().top + box.scrollTop;
+      const tall =
+        style.boxSizing === "border-box"
+          ? bottom + (parseFloat(style.paddingBottom) || 0)
+          : bottom - (parseFloat(style.paddingTop) || 0);
+      const height = `${Math.ceil(tall)}px`;
+      if (box.style.maxHeight !== height) box.style.maxHeight = height;
+    };
+    fit();
+    if (typeof ResizeObserver === "undefined") return;
+    const watch = new ResizeObserver(fit);
+    watch.observe(table);
+    return () => watch.disconnect();
+  }, [wrap, rowCount]);
 }
 
 function PlayerCell({ lobby, userId }: { lobby: LobbyState; userId: string }) {
@@ -809,7 +845,7 @@ function Side({
               <li className="pa-group-empty">No games yet.</li>
             </ul>
           ) : (
-            <ul className="pa-hp-cards pa-hp-cards-2">
+            <ul className="pa-hp-cards">
               {hall.rivalries.map((r) => (
                 <RivalryCard key={`${r.a}-${r.b}`} rivalry={r} lobby={lobby} name={name} />
               ))}

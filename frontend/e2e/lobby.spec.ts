@@ -604,7 +604,10 @@ test("the Hall of Champions has its own page, fits one screen, and the season le
   // the standings, and its countdown is the line under the podium (the title
   // row has no sub-line now).
   const band = page.getByRole("main");
-  await expect(page.getByRole("heading", { name: / standings$/ })).toBeVisible();
+  // Spec 0149 (6): the standings title names the season by its number.
+  await expect(
+    page.getByRole("heading", { name: `Season ${hall.season.number} standings` }),
+  ).toBeVisible();
   await expect(page.getByTestId("hall-countdown")).toContainText("Trophies are handed out in");
   await expect(page.locator(".pa-page-sub")).toHaveCount(0);
   await expect(page.getByRole("region", { name: "Leaderboard" })).toBeVisible();
@@ -877,6 +880,164 @@ test("the Hall, round two: four tier sections of 12, every badge on the leaderbo
   await page.getByRole("tab", { name: "Past seasons" }).click();
   await expect(body.locator(".pa-hp-ps")).toHaveCount(hall.past.length);
   await page.screenshot({ path: "test-results/seen/hall-0141.png" });
+});
+
+test("spec 0149: the leaderboard the whole width, five rows showing; the Records box below it, then the Badges", async ({
+  page,
+}) => {
+  // F-0149 (browser), at the supported screen. The Hall this database holds,
+  // with nine ranked rows (one with every badge, one with a very long deck
+  // name), 18 records and a rival served in its place, so every part of the
+  // spec has something to show whatever games were played.
+  await signIn(page);
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  const me = (
+    (await (await page.request.get("/api/auth/me")).json()) as { user: { userId: string } }
+  ).user.userId;
+  const WHOLE = "Basic_Mono_Red_65_Card_Deck";
+  const LONG = "An_Extremely_Long_Deck_Name_That_Goes_On_And_On_And_On_Forever";
+  let season = 0;
+  await page.route("**/api/hall", async (route) => {
+    const response = await route.fetch();
+    const hall = (await response.json()) as {
+      season: { number: number };
+      board: unknown[];
+      qualifying: unknown[];
+      records: { key: string; label: string; userId: string; value: number; detail: string }[];
+      rival: unknown;
+    };
+    season = hall.season.number;
+    hall.board = Array.from({ length: 9 }, (_, i) => ({
+      userId: i === 0 ? me : `u-0149-${i}`,
+      rank: i + 1,
+      move: null,
+      rating: 1100 - i * 17,
+      change: 0,
+      wins: 9,
+      losses: 3,
+      draws: 0,
+      form: "WWLWL",
+      badges: i === 1 ? BADGES.map((b) => ({ key: b.key })) : [],
+      deck: { name: i === 2 ? LONG : WHOLE, icon: null, colors: "R" },
+    }));
+    hall.qualifying = [];
+    hall.records = Array.from({ length: 18 }, (_, i) => ({
+      key: `games-0149-${i}`,
+      label: "Most games played",
+      userId: me,
+      value: 6 + i,
+      detail: "",
+    }));
+    hall.rival = { a: me, b: "u-0149-1", aWins: 6, bWins: 16, draws: 0 };
+    await route.fulfill({ response, json: hall });
+  });
+  await page.goto("/hall");
+  const list = page.getByTestId("hall-board-rows");
+  await list.locator("tbody tr").nth(8).waitFor({ state: "attached" });
+  // (6) The standings by the season's number (spec 0142's, the server's).
+  await expect(page.getByRole("heading", { name: `Season ${season} standings` })).toBeVisible();
+
+  // The order, each the whole width: the leaderboard, the Records box, the Badges.
+  const order = await page.evaluate(() => {
+    const box = (q: string) => document.querySelector(q)!.getBoundingClientRect();
+    const [board, side, wall] = [box(".pa-hp-board"), box(".pa-hp-side"), box(".pa-hp-wall")];
+    return { board, side, wall };
+  });
+  expect(order.side.top).toBeGreaterThan(order.board.bottom);
+  expect(order.wall.top).toBeGreaterThan(order.side.bottom);
+  expect(order.board.width).toBeGreaterThanOrEqual(1800);
+  expect(Math.abs(order.side.width - order.board.width)).toBeLessThanOrEqual(1);
+
+  // (4) Five rows showing, the rest a scroll away; the header stays put.
+  const rows = await list.evaluate(async (wrap) => {
+    const frame = () => new Promise((done) => requestAnimationFrame(() => done(null)));
+    const top = wrap.getBoundingClientRect().top;
+    const trs = [...wrap.querySelectorAll("tbody tr")].map((tr) => tr.getBoundingClientRect());
+    const pad = parseFloat(getComputedStyle(wrap).paddingBottom);
+    const seen = {
+      height: wrap.clientHeight,
+      fifthFoot: trs[4]!.bottom - top + pad,
+      sixthTop: trs[5]!.top - top,
+      scrolls: wrap.scrollHeight > wrap.clientHeight + 1,
+    };
+    wrap.scrollTop = wrap.scrollHeight;
+    await frame();
+    const head = wrap.querySelector("thead th")!.getBoundingClientRect().top;
+    wrap.scrollTop = 0;
+    return { ...seen, headMoved: Math.abs(head - top), scrolled: wrap.scrollHeight };
+  });
+  expect(Math.abs(rows.height - rows.fifthFoot), JSON.stringify(rows)).toBeLessThanOrEqual(2);
+  expect(rows.sixthTop).toBeGreaterThanOrEqual(rows.height - 13);
+  expect(rows.scrolls).toBe(true);
+  expect(rows.headMoved).toBeLessThanOrEqual(1);
+
+  // (5) The columns size to their content: every deck name whole but the very
+  // long one, which ends in "..."; the table never wider than its box, even
+  // with 12-letter names and the row with every badge (CI Linux: no Segoe).
+  const fit = await list.evaluate(async (wrap, long) => {
+    const frame = () => new Promise((done) => requestAnimationFrame(() => done(null)));
+    for (const b of wrap.querySelectorAll<HTMLElement>(".pa-hp-player b")) {
+      b.textContent = "MightyWombat";
+    }
+    await frame();
+    const names = [...wrap.querySelectorAll<HTMLElement>(".pa-hp-deck .pa-name")];
+    return {
+      cut: names.filter((n) => n.scrollWidth > n.clientWidth + 0.5).map((n) => n.textContent),
+      playerCut: [...wrap.querySelectorAll<HTMLElement>(".pa-hp-player b")].filter(
+        (b) => b.scrollWidth > b.clientWidth + 0.5,
+      ).length,
+      table: wrap.querySelector("table")!.getBoundingClientRect().width,
+      room: wrap.clientWidth,
+      across: wrap.scrollWidth <= wrap.clientWidth,
+      long,
+    };
+  }, LONG);
+  expect(fit.cut).toEqual([LONG]);
+  expect(fit.playerCut).toBe(0);
+  expect(fit.across, `table ${fit.table} in ${fit.room}`).toBe(true);
+
+  // (2) The Records box: a fixed height, six narrow cards to a row, the rest
+  // scrolling inside it.
+  const side = page.locator(".pa-hp-side");
+  await side.scrollIntoViewIfNeeded();
+  const box = await side.evaluate((el) => {
+    const body = el.querySelector(".pa-hp-tab-body")!;
+    const tops = [...el.querySelectorAll(".pa-hp-rec-card")].map((c) =>
+      Math.round(c.getBoundingClientRect().top),
+    );
+    const width = el.querySelector(".pa-hp-rec-card")!.getBoundingClientRect().width;
+    return {
+      height: el.getBoundingClientRect().height,
+      perRow: tops.filter((t) => t === tops[0]).length,
+      width,
+      scrolls: body.scrollHeight > body.clientHeight + 1,
+    };
+  });
+  expect(Math.abs(box.height - 470)).toBeLessThanOrEqual(1);
+  expect(box.perRow).toBe(6);
+  expect(box.width).toBeGreaterThanOrEqual(270);
+  expect(box.width).toBeLessThanOrEqual(320);
+  expect(box.scrolls).toBe(true);
+
+  // (3) Your rival: one compact pill, centred in the box with its label.
+  const rival = await side.evaluate((el) => {
+    const strip = el.querySelector(".pa-hp-rival")!.getBoundingClientRect();
+    const label = el.querySelector(".pa-hp-rival-label")!.getBoundingClientRect();
+    const pill = el.querySelector(".pa-hp-rival .pa-hp-h2h")!.getBoundingClientRect();
+    return {
+      pill: { width: pill.width, height: pill.height },
+      centre: (label.left + pill.right) / 2 - (strip.left + strip.width / 2),
+      beside: Math.abs(label.top + label.height / 2 - (pill.top + pill.height / 2)),
+    };
+  });
+  await expect(side.locator(".pa-hp-rival .pa-hp-h2h")).toHaveText(/You\s*6 to 16\s*A player/);
+  expect(rival.pill.width).toBeLessThanOrEqual(420);
+  expect(rival.pill.height).toBeLessThanOrEqual(64);
+  expect(Math.abs(rival.centre)).toBeLessThanOrEqual(2);
+  expect(rival.beside).toBeLessThanOrEqual(2);
+  await page.screenshot({ path: "test-results/seen/hall-0149-records.png" });
+  await page.getByRole("main").evaluate((m) => (m.scrollTop = 0));
+  await page.screenshot({ path: "test-results/seen/hall-0149.png" });
 });
 
 test("spec 0060: a 12-letter name and its away line fit the players column, which grows with the screen", async ({

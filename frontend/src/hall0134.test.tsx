@@ -205,7 +205,8 @@ describe("spec 0134 · the Belt and the podium (F-0134-C)", () => {
     expect(places[0]!.textContent).toBe("Second2RudeLeft1,051");
     expect(places[2]!.classList.contains("pa-hp-place-empty")).toBe(true);
     expect(places[2]!.textContent).toBe("ThirdNobody yet");
-    expect(screen.getByRole("heading", { name: "December standings" })).toBeTruthy();
+    // Spec 0149 (6): the standings title names the season by its number.
+    expect(screen.getByRole("heading", { name: "Season 1 standings" })).toBeTruthy();
     // Spec 0140 (1): no note beside the standings' title.
     expect(document.querySelector(".pa-hp-podium-panel .pa-panel-note")).toBeNull();
   });
@@ -349,7 +350,9 @@ describe("spec 0142 · the Belt's three days and two-month seasons (F-0142-B, F-
 
   it("names the two-month season, counts down to its end, and says three days for the Belt", async () => {
     await open(twoMonths());
-    expect(screen.getByRole("heading", { name: "December and January standings" })).toBeTruthy();
+    // Spec 0149 (6): "Season 3 standings", not the months' names.
+    expect(screen.getByRole("heading", { name: "Season 3 standings" })).toBeTruthy();
+    expect(screen.queryByRole("heading", { name: "December and January standings" })).toBeNull();
     // 15 December noon to 1 February: 47 days and a half.
     expect(screen.getByTestId("hall-countdown").textContent).toBe(
       "Trophies are handed out in 47 days, then everyone starts again at 1000.",
