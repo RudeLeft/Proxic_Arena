@@ -469,24 +469,36 @@ function serverHealthy(server: ServerState): boolean {
 }
 
 /**
- * Spec 0139 — "Healthy · version 1.80.0 · up 3 days", a dot and words on the
- * title row; the long build id only in the tooltip.
+ * Spec 0139 — the server's health on the title row; the long build id only in
+ * the tooltip. Spec 0145 (11): three chips, "Healthy" with a green dot (amber
+ * while the rules engine is not checked yet, red for any other problem, in
+ * the same words as before), "Version 1.82.1" and "Up 1 hour".
  */
 function HealthWord({ server }: { server: ServerState | null }) {
   if (!server) return <span className="pa-status-word pa-admin-health">Reading the server…</span>;
   const version = versionParts(server.version);
   const healthy = serverHealthy(server);
+  const database = server.database.startsWith("PostgreSQL");
   const words = healthy
     ? "Healthy"
-    : !server.database.startsWith("PostgreSQL")
+    : !database
       ? "Database problem"
       : `Rules engine: ${workerText(server)}`;
+  const tone = healthy ? "ok" : database && server.forgeWorker === "unprobed" ? "warn" : "bad";
   return (
-    <span
-      className={`pa-status-word pa-admin-health ${healthy ? "pa-status-word-ok" : "pa-status-word-bad"}`}
-      title={`Version ${version.full}`}
-    >
-      {words} · version {version.number} · {upText(server.uptimeSeconds)}
+    <span className="pa-admin-health" title={`Version ${version.full}`}>
+      <span className={`pa-admin-chip pa-admin-chip-${tone}`} data-testid="health-state">
+        <span className="pa-admin-chip-dot" aria-hidden="true" />
+        <span className="pa-admin-chip-value">{words}</span>
+      </span>
+      <span className="pa-admin-chip">
+        <span className="pa-admin-chip-label">Version</span>{" "}
+        <span className="pa-admin-chip-value">{version.number}</span>
+      </span>
+      <span className="pa-admin-chip">
+        <span className="pa-admin-chip-label">Up</span>{" "}
+        <span className="pa-admin-chip-value">{upText(server.uptimeSeconds).slice(3)}</span>
+      </span>
     </span>
   );
 }
@@ -558,6 +570,7 @@ function AccountsPanel({
           <span>Status</span>
           <span>Last seen</span>
           <span>Sessions</span>
+          <span>Computers</span>
           <span>Actions</span>
         </div>
         <ul className="pa-admin-account-list">
@@ -593,6 +606,39 @@ function sessionsText(count: number): string {
   return count === 1 ? "1 session" : `${count} sessions`;
 }
 
+function computersText(count: number): string {
+  return count === 1 ? "1 computer" : `${count} computers`;
+}
+
+/** Spec 0145 (10) — the Manage menu's small line icons (24-unit, drawn in the text's color). */
+const MENU_ICONS = {
+  pen: "M4 20h4L19 9l-4-4L4 16z",
+  mail: "M3 5h18v14H3zM3 7l9 6 9-6",
+  key: "M11 12l9-9M17 6l3 3M8 11a4 4 0 1 0 0 8a4 4 0 1 0 0-8",
+  computer: "M3 4h18v12H3zM8 20h8M12 16v4",
+  out: "M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10",
+  crown: "M3 8l4 4 5-6 5 6 4-4-2 11H5z",
+  stop: "M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M6 6l12 12",
+  person: "M12 4a4 4 0 1 0 0 8a4 4 0 1 0 0-8M4 21c0-4 4-6 8-6s8 2 8 6",
+} as const;
+
+function MenuIcon({ name }: { name: keyof typeof MENU_ICONS }) {
+  return (
+    <svg className="pa-admin-menu-icon" viewBox="0 0 24 24" aria-hidden="true">
+      <path d={MENU_ICONS[name]} />
+    </svg>
+  );
+}
+
+/** Spec 0145 (10) — a group's small title in the Manage menu. */
+function MenuGroup({ id, title }: { id: string; title: string }) {
+  return (
+    <div id={id} className="pa-admin-menu-group" role="presentation">
+      {title}
+    </div>
+  );
+}
+
 function AccountRow({
   account,
   me,
@@ -611,6 +657,7 @@ function AccountRow({
   const [emailDraft, setEmailDraft] = useState("");
   const [renaming, setRenaming] = useState(false);
   const emailId = useId();
+  const menuId = useId();
   const email = account.email ?? null;
   const computers = account.computers ?? 0;
   const menuRef = useRef<HTMLDivElement | null>(null);
@@ -683,12 +730,16 @@ function AccountRow({
             <span className="pa-number" aria-label={sessionsText(account.sessions)}>
               {account.sessions}
             </span>
-            {/* Spec 0027 — computers linked to the Deck Builder. */}
-            {computers > 0 && (
-              <span className="pa-admin-account-computers">
-                {computers === 1 ? "1 computer" : `${computers} computers`}
-              </span>
-            )}
+          </span>
+          {/* Spec 0027 — computers linked to the Deck Builder; spec 0145 (9):
+              their own column, a grey 0 when none. */}
+          <span className="pa-admin-account-meta">
+            <span
+              className={`pa-number pa-admin-account-computers${computers === 0 ? " pa-admin-zero" : ""}`}
+              aria-label={computersText(computers)}
+            >
+              {computers}
+            </span>
           </span>
         </span>
         <div className="pa-admin-manage" ref={menuRef}>
@@ -707,119 +758,150 @@ function AccountRow({
           </button>
           {menuOpen && (
             <div className="pa-admin-menu" role="menu" aria-label={`Manage ${name}`}>
-              {/* Spec 0026: Arena emails the player a link and they choose
-                  their own password; nobody here sees it. The server says
-                  why when it can't send (no address, no email account). */}
-              <button
-                type="button"
-                role="menuitem"
-                aria-label={`Send ${name} a password reset`}
-                onClick={() =>
-                  act(
-                    () => sendPasswordReset(account.userId),
-                    () =>
-                      `A reset link was sent to ${name}. ${name} chooses a new password from the link.`,
-                  )
-                }
-              >
-                Send password reset
-              </button>
-              {/* Spec 0041 Amendment 3 (owner 2026-11-04) — the display name
-                  only; the username a player signs in with never changes. */}
-              <button
-                type="button"
-                role="menuitem"
-                aria-label={`Change ${name}'s display name`}
-                onClick={() => {
-                  setMenuOpen(false);
-                  setEditingEmail(false);
-                  setRenaming(true);
-                }}
-              >
-                Change display name…
-              </button>
-              <button
-                type="button"
-                role="menuitem"
-                aria-label={
-                  email ? `Change ${name}'s email address` : `Add an email address for ${name}`
-                }
-                onClick={() => {
-                  setMenuOpen(false);
-                  setRenaming(false);
-                  setEmailDraft(email ?? "");
-                  setEditingEmail(true);
-                }}
-              >
-                {email ? "Change email address…" : "Add email address…"}
-              </button>
-              <button
-                type="button"
-                role="menuitem"
-                aria-label={`See the computers ${name} has linked`}
-                onClick={() => {
-                  setMenuOpen(false);
-                  setParams({ tab: "computers", player: account.userId }, { replace: true });
-                }}
-              >
-                Linked computers ({computers})…
-              </button>
-              <button
-                type="button"
-                role="menuitem"
-                aria-label={`Sign ${name} out everywhere`}
-                disabled={account.sessions === 0}
-                onClick={() =>
-                  act(
-                    () => signOutEverywhere(account.userId),
-                    () => `${name} is signed out everywhere.`,
-                  )
-                }
-              >
-                Sign out everywhere
-              </button>
-              {/* §7.67, owner decision 16: the last active administrator
-                  is not offered Make player or Disable; the server refuses
-                  either way. */}
-              {admin && account.lastAdmin ? (
-                <button type="button" role="menuitem" disabled>
-                  The last administrator can't be made a player or switched off
+              {/* Spec 0145 (10): grouped, each item with a small icon and no
+                  "…"; the actions and their confirmations are unchanged. */}
+              <div role="group" aria-labelledby={`${menuId}-profile`}>
+                <MenuGroup id={`${menuId}-profile`} title="Profile" />
+                {/* Spec 0041 Amendment 3 (owner 2026-11-04) — the display name
+                    only; the username a player signs in with never changes. */}
+                <button
+                  type="button"
+                  role="menuitem"
+                  aria-label={`Change ${name}'s display name`}
+                  onClick={() => {
+                    setMenuOpen(false);
+                    setEditingEmail(false);
+                    setRenaming(true);
+                  }}
+                >
+                  <MenuIcon name="pen" />
+                  <span className="pa-admin-menu-text">Change display name</span>
                 </button>
-              ) : (
-                <>
-                  <button
-                    type="button"
-                    role="menuitem"
-                    aria-label={admin ? `Make ${name} a player` : `Make ${name} an administrator`}
-                    onClick={() =>
-                      act(
-                        () => setRole(account.userId, admin ? "PLAYER" : "ADMIN"),
-                        () =>
-                          admin ? `${name} is now a player.` : `${name} is now an administrator.`,
-                      )
-                    }
-                  >
-                    {admin ? "Make player" : "Make admin"}
+                <button
+                  type="button"
+                  role="menuitem"
+                  aria-label={
+                    email ? `Change ${name}'s email address` : `Add an email address for ${name}`
+                  }
+                  onClick={() => {
+                    setMenuOpen(false);
+                    setRenaming(false);
+                    setEmailDraft(email ?? "");
+                    setEditingEmail(true);
+                  }}
+                >
+                  <MenuIcon name="mail" />
+                  <span className="pa-admin-menu-text">
+                    {email ? "Change email address" : "Add email address"}
+                  </span>
+                </button>
+              </div>
+              <div className="pa-admin-menu-sep" role="separator" />
+              <div role="group" aria-labelledby={`${menuId}-signin`}>
+                <MenuGroup id={`${menuId}-signin`} title="Sign-in" />
+                {/* Spec 0026: Arena emails the player a link and they choose
+                    their own password; nobody here sees it. The server says
+                    why when it can't send (no address, no email account). */}
+                <button
+                  type="button"
+                  role="menuitem"
+                  aria-label={`Send ${name} a password reset`}
+                  onClick={() =>
+                    act(
+                      () => sendPasswordReset(account.userId),
+                      () =>
+                        `A reset link was sent to ${name}. ${name} chooses a new password from the link.`,
+                    )
+                  }
+                >
+                  <MenuIcon name="key" />
+                  <span className="pa-admin-menu-text">Send password reset</span>
+                  <span className="pa-admin-menu-hint">Email</span>
+                </button>
+                <button
+                  type="button"
+                  role="menuitem"
+                  aria-label={`See the computers ${name} has linked`}
+                  onClick={() => {
+                    setMenuOpen(false);
+                    setParams({ tab: "computers", player: account.userId }, { replace: true });
+                  }}
+                >
+                  <MenuIcon name="computer" />
+                  <span className="pa-admin-menu-text">Linked computers</span>
+                  <span className="pa-admin-menu-hint pa-number">{computers}</span>
+                </button>
+                <button
+                  type="button"
+                  role="menuitem"
+                  aria-label={`Sign ${name} out everywhere`}
+                  disabled={account.sessions === 0}
+                  onClick={() =>
+                    act(
+                      () => signOutEverywhere(account.userId),
+                      () => `${name} is signed out everywhere.`,
+                    )
+                  }
+                >
+                  <MenuIcon name="out" />
+                  <span className="pa-admin-menu-text">Sign out everywhere</span>
+                </button>
+              </div>
+              <div className="pa-admin-menu-sep" role="separator" />
+              <div role="group" aria-labelledby={`${menuId}-role`}>
+                <MenuGroup id={`${menuId}-role`} title="Role" />
+                {/* §7.67, owner decision 16: the last active administrator
+                    is not offered Make player or Disable; the server refuses
+                    either way. */}
+                {admin && account.lastAdmin ? (
+                  <button type="button" role="menuitem" disabled>
+                    <MenuIcon name="stop" />
+                    <span className="pa-admin-menu-text">
+                      The last administrator can't be made a player or switched off
+                    </span>
                   </button>
-                  <button
-                    type="button"
-                    role="menuitem"
-                    className={on ? "pa-admin-menu-warn" : undefined}
-                    aria-label={on ? `Disable ${name}` : `Enable ${name}`}
-                    onClick={() =>
-                      act(
-                        () => setStatus(account.userId, on ? "DISABLED" : "ACTIVE"),
-                        () =>
-                          on
-                            ? `${name} is disabled and signed out everywhere.`
-                            : `${name} can sign in again.`,
-                      )
-                    }
-                  >
-                    {on ? "Disable" : "Enable"}
-                  </button>
-                </>
-              )}
+                ) : (
+                  <>
+                    <button
+                      type="button"
+                      role="menuitem"
+                      aria-label={admin ? `Make ${name} a player` : `Make ${name} an administrator`}
+                      onClick={() =>
+                        act(
+                          () => setRole(account.userId, admin ? "PLAYER" : "ADMIN"),
+                          () =>
+                            admin ? `${name} is now a player.` : `${name} is now an administrator.`,
+                        )
+                      }
+                    >
+                      <MenuIcon name={admin ? "person" : "crown"} />
+                      <span className="pa-admin-menu-text">
+                        {admin ? "Make player" : "Make admin"}
+                      </span>
+                    </button>
+                    <button
+                      type="button"
+                      role="menuitem"
+                      className={on ? "pa-admin-menu-warn" : undefined}
+                      aria-label={on ? `Disable ${name}` : `Enable ${name}`}
+                      onClick={() =>
+                        act(
+                          () => setStatus(account.userId, on ? "DISABLED" : "ACTIVE"),
+                          () =>
+                            on
+                              ? `${name} is disabled and signed out everywhere.`
+                              : `${name} can sign in again.`,
+                        )
+                      }
+                    >
+                      <MenuIcon name={on ? "stop" : "person"} />
+                      <span className="pa-admin-menu-text">
+                        {on ? "Disable account" : "Enable"}
+                      </span>
+                    </button>
+                  </>
+                )}
+              </div>
             </div>
           )}
         </div>

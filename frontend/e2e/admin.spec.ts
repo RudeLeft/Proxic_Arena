@@ -274,16 +274,18 @@ test("the last administrator is not offered Disable or Make player", async ({ br
 });
 
 test("the server's health is on the title row, seen from every section", async ({ browser }) => {
-  // Spec 0139: "Healthy · version … · up …" on the right of the title row (it
-  // was a pill on the Server tab, spec 0020); a problem would also put a red
-  // dot on Server and checks.
+  // Spec 0139: the health on the right of the title row (it was a pill on the
+  // Server tab, spec 0020); a problem would also put a red dot on Server and
+  // checks. Spec 0145 (11): three chips, Healthy, Version and Up.
   const admin = await asAdmin(browser);
   try {
     const head = admin.locator(".pa-page-head");
-    await expect(head.getByText(/^Healthy · version \S+ · up /)).toBeVisible();
+    const chips = head.locator(".pa-admin-health .pa-admin-chip");
+    await expect(chips).toHaveText(["Healthy", /^Version \d+\.\d+\.\d+/, /^Up \d+ /]);
+    await expect(head.getByTestId("health-state")).toHaveClass(/pa-admin-chip-ok/);
     await expect(admin.getByRole("img", { name: "Server problem" })).toHaveCount(0);
     await openTab(admin, "Rooms");
-    await expect(head.getByText(/^Healthy · version /)).toBeVisible();
+    await expect(head.getByTestId("health-state")).toHaveText("Healthy");
   } finally {
     await admin.context().close();
   }

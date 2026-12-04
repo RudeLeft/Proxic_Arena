@@ -101,8 +101,25 @@ const settle = () =>
     for (let i = 0; i < 8; i++) await Promise.resolve();
   });
 
+// Each tile's words, label first (spec 0145 (7): the badges tile's medallions
+// are counted on their own, not read as words).
 const tiles = () =>
-  [...document.querySelectorAll(".pa-season-tile")].map((tile) => tile.textContent);
+  [...document.querySelectorAll(".pa-season-tile")].map((tile) =>
+    [...tile.querySelectorAll(".pa-season-label, .pa-season-value, .pa-season-sub")]
+      .map((part) => part.textContent)
+      .filter(Boolean)
+      .join(" | "),
+  );
+const RANK_ONE = [
+  "Your place | 1st of 1 | Top of the leaderboard",
+  "Rating | 1,086 | Everyone starts at 1,000",
+  "Badges · 7",
+];
+const RANK_TWO = [
+  "Your place | 2nd of 2 | 114 points behind 1st",
+  "Rating | 1,086 | Everyone starts at 1,000",
+  "Badges · 7",
+];
 
 beforeEach(() => {
   forgetKept();
@@ -152,11 +169,11 @@ describe("Account, spec 0138", () => {
     const first = page();
     await settle();
     expect(hallReads).toBe(1);
-    expect(tiles()).toEqual(["Place#2", "Rating1,086", "Badges7"]);
+    expect(tiles()).toEqual(RANK_TWO);
     // Back to Account later in the tab: drawn from what was kept, nothing read.
     first.unmount();
     page();
-    expect(tiles()).toEqual(["Place#2", "Rating1,086", "Badges7"]);
+    expect(tiles()).toEqual(RANK_TWO);
     await settle();
     expect(hallReads).toBe(1);
   });
@@ -168,7 +185,7 @@ describe("Account, spec 0138", () => {
     page();
     await settle();
     expect(hallReads).toBe(0);
-    expect(tiles()).toEqual(["Place#1", "Rating1,086", "Badges7"]);
+    expect(tiles()).toEqual(RANK_ONE);
   });
 
   it("F-0138-C: the tiles hold their space while the Hall is read", async () => {
@@ -182,18 +199,20 @@ describe("Account, spec 0138", () => {
     page();
     await settle();
     // Not landed: the three tiles and their labels are already drawn.
-    expect(tiles()).toEqual(["Place", "Rating", "Badges"]);
-    expect(document.querySelectorAll(".pa-season-value")).toHaveLength(3);
+    expect(tiles()).toEqual(["Your place", "Rating", "Badges"]);
+    expect(document.querySelectorAll(".pa-season-tile")).toHaveLength(3);
+    expect(document.querySelectorAll(".pa-season-sub")).toHaveLength(2);
     land();
     await settle();
-    expect(tiles()).toEqual(["Place#1", "Rating1,086", "Badges7"]);
+    expect(tiles()).toEqual(RANK_ONE);
   });
 
-  it("a player still playing their way in: the games of five, and the badges they hold", async () => {
+  it('a player still playing their way in ("your", spec 0145): the games of five, and the badges they hold', async () => {
     serve(hall([row("u-sam", 1, 1200, 2)], [{ userId: "u-pat", games: 3, wins: 1 }]));
     page();
     await settle();
-    expect(tiles()).toEqual(["PlacePlaying their way in · 3 of 5", "Badges1"]);
+    // Spec 0145 (7): "your", not "their".
+    expect(tiles()).toEqual(["Place | Playing your way in · 3 of 5", "Badges | 1"]);
   });
 
   it("a failed read says so in the panel, and the page still works", async () => {
@@ -205,7 +224,7 @@ describe("Account, spec 0138", () => {
     const failed = screen.getByText("The Hall could not be read just now.");
     expect(failed.closest(".pa-panel-note")).toBeNull();
     expect(failed.closest("section")!.getAttribute("aria-labelledby")).toBe("season-head");
-    expect(tiles()).toEqual(["Place", "Rating", "Badges"]);
+    expect(tiles()).toEqual(["Your place", "Rating", "Badges"]);
   });
 
   it("is not one of Account's early reads (P11-E5)", () => {
@@ -222,5 +241,83 @@ describe("Account, spec 0138", () => {
     expect(screen.getByRole("button", { name: "Close" }).getAttribute("aria-expanded")).toBe(
       "true",
     );
+  });
+});
+
+describe("Account, spec 0145 (7): Your season, Option A", () => {
+  const board = [
+    row("u-ash", 1, 1140, 0),
+    row("u-bree", 2, 1096, 1),
+    row("u-pat", 3, 1073, 3),
+    row("u-rude", 4, 927, 0),
+    row("u-cole", 5, 905, 0),
+    row("u-dana", 6, 880, 0),
+  ];
+  const as = async (userId: string, rows = board) => {
+    held.auth = { status: "authenticated", user: { ...me, userId } };
+    serve(hall(rows));
+    page();
+    await settle();
+    return document.querySelector(".pa-season-ring")!;
+  };
+
+  it("the place in a ring: gold 1st, silver 2nd, bronze 3rd, plain after", async () => {
+    const rings: string[] = [];
+    for (const who of ["u-ash", "u-bree", "u-pat", "u-rude"]) {
+      const ring = await as(who);
+      rings.push(`${ring.className} ${ring.textContent}`);
+      document.body.innerHTML = "";
+      forgetKept();
+    }
+    expect(rings).toEqual([
+      "pa-season-ring pa-season-ring-1 1st",
+      "pa-season-ring pa-season-ring-2 2nd",
+      "pa-season-ring pa-season-ring-3 3rd",
+      "pa-season-ring pa-season-ring-n 4th",
+    ]);
+  });
+
+  it('"3rd of 6", the points behind the place above, the rating and its line', async () => {
+    await as("u-pat");
+    expect(tiles()).toEqual([
+      "Your place | 3rd of 6 | 23 points behind 2nd",
+      "Rating | 1,073 | Everyone starts at 1,000",
+      "Badges · 3",
+    ]);
+  });
+
+  it("one to ten points in words; top of the board says so", async () => {
+    await as("u-bree", [row("u-ash", 1, 1100, 0), row("u-bree", 2, 1099, 0)]);
+    expect(tiles()[0]).toBe("Your place | 2nd of 2 | one point behind 1st");
+    document.body.innerHTML = "";
+    forgetKept();
+    await as("u-ash", [row("u-ash", 1, 1100, 0), row("u-bree", 2, 1099, 0)]);
+    expect(tiles()[0]).toBe("Your place | 1st of 2 | Top of the leaderboard");
+  });
+
+  it("the badges as the Hall's mini medallions, each naming itself", async () => {
+    await as("u-pat");
+    const chips = [...document.querySelectorAll(".pa-season-badges .pa-hp-chip")];
+    expect(chips).toHaveLength(3);
+    for (const chip of chips) {
+      expect(chip.getAttribute("tabindex")).toBe("0");
+      expect(chip.querySelector(".pa-hp-chip-tip")!.textContent).toBeTruthy();
+      expect(chip.querySelector("use")!.getAttribute("href")).toMatch(/^#/);
+    }
+    // The symbols they draw are on the page, once.
+    const symbol = chips[0]!.querySelector("use")!.getAttribute("href")!;
+    expect(document.querySelectorAll(symbol)).toHaveLength(1);
+  });
+
+  it("no badges yet: says so", async () => {
+    await as("u-rude");
+    expect(document.querySelector(".pa-season-badges")!.textContent).toBe(
+      "No badges yet: win a game for your first.",
+    );
+  });
+
+  it("reads nothing more than the Hall it already read", async () => {
+    await as("u-pat");
+    expect(hallReads).toBe(1);
   });
 });

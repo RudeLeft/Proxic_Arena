@@ -144,9 +144,13 @@ describe("spec 0137: arriving", () => {
     expect(screen.queryByLabelText("Three decks")).toBeNull();
     const mine = screen.getByRole("region", { name: "My decks" });
     expect(within(mine).getAllByRole("listitem")).toHaveLength(2);
-    expect(within(mine).getByText("60 cards · shared with one player")).toBeTruthy();
+    // Spec 0145 (4, 5): the count only on yours (the deck is shared, but the row
+    // no longer says so); the count first, then whose, on one shared with you.
+    expect(within(mine).getAllByText("60 cards")).toHaveLength(2);
+    expect(within(mine).queryByText(/shared with/)).toBeNull();
     const shared = screen.getByRole("region", { name: "Shared with me" });
-    expect(within(shared).getByText("from Ash · 60 cards")).toBeTruthy();
+    expect(within(shared).getByText("60 cards · shared by Ash")).toBeTruthy();
+    expect(within(shared).queryByText(/^from /)).toBeNull();
     // The colors as the board's symbols, said in words.
     expect(within(mine).getByRole("img", { name: "Mono-green" })).toBeTruthy();
     expect(within(shared).getByRole("img", { name: "White and red" })).toBeTruthy();
@@ -158,7 +162,7 @@ describe("spec 0137: arriving", () => {
       screen.getByText("New decks come from the Proxic Deck Builder on a linked computer."),
     ).toBeTruthy();
     expect(screen.queryByRole("link", { name: "Link a computer" })).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "How" }));
+    fireEvent.click(screen.getByRole("button", { name: "How to upload decks" }));
     expect(screen.getByRole("link", { name: "Link a computer" }).getAttribute("href")).toBe(
       "/account",
     );
@@ -196,7 +200,7 @@ describe("spec 0140: the Pick a deck view and the Deck Builder box", () => {
     expect(screen.queryByTestId("deck-default-picture")).toBeNull();
   });
 
-  it("F-0140-E: the Deck Builder box is first in the library, with the download link and How", async () => {
+  it("F-0140-E: the Deck Builder box is first in the library, with the download link and How to upload decks", async () => {
     serve({ "/api/decks": () => json(library) });
     page();
     expect(await screen.findByRole("button", { name: "Open green-deck" })).toBeTruthy();
@@ -212,15 +216,31 @@ describe("spec 0140: the Pick a deck view and the Deck Builder box", () => {
     expect(get.getAttribute("target")).toBe("_blank");
     expect(get.getAttribute("rel")).toBe("noopener noreferrer");
     expect(get.className).toBe("pa-btn pa-btn-sm pa-btn-second");
-    // The sentence on its own line, then the two buttons.
-    const text = within(box).getByText(
-      "New decks come from the Proxic Deck Builder on a linked computer.",
-    );
-    expect(text.nextElementSibling!.contains(get)).toBe(true);
-    const how = within(box).getByRole("button", { name: "How" });
-    expect(text.nextElementSibling!.contains(how)).toBe(true);
+    // The sentence on its own line; spec 0145 (6): then two numbered buttons,
+    // one under the other, 1 Get the newest Deck Builder, 2 How to upload decks.
+    within(box).getByText("New decks come from the Proxic Deck Builder on a linked computer.");
+    const steps = [...box.querySelectorAll(".pa-depot-add-step")];
+    expect(steps.map((s) => s.querySelector(".pa-depot-step-n")!.textContent)).toEqual(["1", "2"]);
+    expect(steps[0]!.contains(get)).toBe(true);
+    const how = within(box).getByRole("button", { name: "How to upload decks" });
+    expect(steps[1]!.contains(how)).toBe(true);
+    expect(within(box).queryByRole("button", { name: "How" })).toBeNull();
+    expect(how.getAttribute("aria-expanded")).toBe("false");
+    expect(how.textContent).toBe("How to upload decks▾");
     fireEvent.click(how);
-    expect(within(box).getByText(/Link your computer once on your Account page/)).toBeTruthy();
+    expect(how.getAttribute("aria-expanded")).toBe("true");
+    expect(how.textContent).toBe("How to upload decks▴");
+    // Opened: three numbered steps, then Link a computer.
+    const opened = [...box.querySelectorAll(".pa-depot-steps > li")].map((li) => li.textContent);
+    expect(opened).toEqual([
+      "Install the Deck Builder on your computer with button 1.",
+      "Link your computer, once. On your Account page press Link a computer, then type the code it shows into the Deck Builder’s Proxic Arena Export window.",
+      "Send a deck. In the Deck Builder press Proxic Arena. The deck lands here, card pictures and tokens included.",
+    ]);
+    expect(within(box).getByRole("link", { name: "Link a computer" }).getAttribute("href")).toBe(
+      "/account",
+    );
+    expect(within(box).queryByText(/Link your computer once on your Account page/)).toBeNull();
   });
 });
 
@@ -253,7 +273,10 @@ describe("spec 0137: opening a deck", () => {
     page();
     fireEvent.click(await screen.findByRole("button", { name: "Open green-deck" }));
     const hero = await screen.findByRole("region", { name: "green-deck" });
-    expect(within(hero).getByText("Mono-green · Open Format")).toBeTruthy();
+    // Spec 0145 (3): the mana symbols only, said in words to a screen reader.
+    expect(within(hero).queryByText(/Open Format/)).toBeNull();
+    expect(within(hero).queryByText("Mono-green")).toBeNull();
+    expect(within(hero).getByRole("img", { name: "Mono-green" })).toBeTruthy();
     // Spec 0140 (1): "Your deck" is gone; the date stays.
     expect(within(hero).getByText("Sent Nov 28")).toBeTruthy();
     expect(within(hero).queryByText(/Your deck/)).toBeNull();
@@ -371,7 +394,7 @@ describe("spec 0137: an empty library, and many decks", () => {
     expect(get.getAttribute("target")).toBe("_blank");
     expect(get.getAttribute("rel")).toBe("noopener noreferrer");
     // Not the one-line form as well.
-    expect(screen.queryByRole("button", { name: "How" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "How to upload decks" })).toBeNull();
     expect(screen.getByText("Nobody has shared a deck with you.")).toBeTruthy();
   });
 

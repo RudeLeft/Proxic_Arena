@@ -50,3 +50,59 @@ spec 0146.
 
 Unit tests for each wording and default; the e2e specs that touch the Hall, Deck Depot, Account and
 Admin pass on stack B; screenshots of each item on the real app before handover.
+
+## As built (2026-12-04)
+
+Built as scoped, one change per item:
+
+1. `HallPage.tsx`: the tier line and the wall's bottom note are gone (`TIER_LINES` removed from
+   `hallBadges.ts`, and their CSS).
+2. `DecksPage.tsx` `savedSize()`: Large when nothing (or something unknown) is saved, or storage
+   cannot be read; a saved Small or Medium wins.
+3. The open deck's header keeps only `ColorPips` (its words stay the symbols' screen-reader label).
+4. and 5. `rowLine`: "60 cards" for yours; "60 cards · shared by RudeLeft" for one shared with you.
+6. `AddLine`: the sentence, then an ordered list of two full-width buttons with brass number
+   discs, **1 Get the newest Deck Builder ↗** and **2 How to upload decks ▾/▴**; opened, the three
+   steps (`HowToUpload`) and **Link a computer**. The empty library keeps its own explanation.
+7. `AccountPage.tsx` `SeasonStanding` (Option A): ring (gold, silver, bronze, plain), "3rd of 6",
+   "23 points behind 2nd" (one to ten in words) or "Top of the leaderboard", the rating with
+   "Everyone starts at 1,000", and "Badges · N" with the Hall's mini medallions. `seasonFacts` adds
+   `of` (the board's ranked rows), `behind` (to the lowest place above) and `held`, all from the
+   Hall answer the panel already reads (no new request). The medallions moved to `hallChips.tsx`,
+   shared by the Hall and Account; Account draws `HallSymbols` once for them. Before the fifth game
+   the tiles are as before but say "your", and that line has its own height (no clipping).
+   `ordinalNumber` in `words.ts` gives "1st", "2nd", "23rd".
+8. The chip tip shows on `:hover` and `:focus-visible` (never plain `:focus`), and while the mouse
+   is over a badge row only the badge under it shows its tip.
+9. Admin Accounts: a **Computers** column after Sessions (grid
+   `2.4fr 110 130 1.4fr 100 110 140`), the count in Barlow 700, grey when 0.
+10. The Manage menu: **Profile**, **Sign-in** and **Role** groups (`role="group"`, a small title,
+   a line between), a line icon per item, no "…", the "EMAIL" hint and the computers count on the
+   right, **Disable account** in red, **Enable** for a disabled account. The accessible names,
+   actions and confirmations are unchanged.
+11. The health: three chips, the state (green dot "HEALTHY"; amber while the rules engine is "Not
+   checked"; red for any other problem, in the same words as before), "Version 1.82.1" and "Up 1
+   hour".
+
+Judgement calls: before the fifth game Account keeps the canvas's two tiles (the place line and a
+badge count), as the approved picture shows, rather than medallions; a ranked player with no badges
+reads "No badges yet: win a game for your first." (the Hall's own words); on Account a medallion's
+tip opens to the right of it, so the first one never runs off the panel.
+
+Checks (2026-12-04): the gates (worker both orders, server ktlint/detekt/tests, tsc, eslint,
+prettier, vite build, doc refs, deltas, traces, test switch) all passed; vitest 2,287 of 2,287 in
+a full run (in the gates run one unrelated test, `pauseScreen.test.tsx` line 377, timed out
+once under load and passed 3 of 3 alone: recorded in ROADMAP's flake list). `check-wording.py
+--source` 0 hits, `--self-test` passed. Stack B rebuilt from this change; e2e `lobby`, `decks`,
+`sharing`, `admin`, `account`, `pages0140`, `belt-records`, `device-link`, `kept-data`: 50 passed,
+6 skipped for want of a deck package in the worktree, then those three files again with the
+packages copied in: 26 of 26. Unit tests: `pages0145.test.ts` (Large default,
+saved pick, storage blocked; row lines; ordinals; the points behind; the tip rules read from the
+stylesheet) and new cases in `account0138.test.tsx` (rings, "3rd of 6", words, medallions, one
+Hall read), `admin0139.test.tsx` (Computers column, grey 0, menu groups, icons, no "…", Enable,
+amber and red health), `hall0141.test.tsx` and `depot0137.test.tsx`; changed wording updated in
+`wording0114pages.test.tsx` and e2e `decks.spec.ts` (Large default; Small survives a reload),
+`sharing.spec.ts` and `admin.spec.ts`. Mutation: ten of the changes reverted one at a time, each
+failed at least one test. Screenshots of every item on stack B are in `local/notes/p0145/`
+(Account's "3rd of 6" and "Playing your way in" shapes drawn by changing the Hall answer in the
+browser, since stack B has two ranked players).

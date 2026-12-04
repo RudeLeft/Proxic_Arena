@@ -122,8 +122,8 @@ test("a deck is private until shared, visible once shared, and gone once revoked
   await guest.reload();
   const sharedPanel = guest.getByRole("region", { name: "Shared with me" });
   await expect(sharedPanel.locator(".pa-deck-name", { hasText: deckName })).toBeVisible();
-  // §4.59, §4.73 — and it says whose it is (spec 0137: "from RudeLeft · 60 cards").
-  await expect(sharedPanel.getByText(new RegExp(`from ${testUser} · `))).toBeVisible();
+  // §4.59, §4.73 — and it says whose it is (spec 0145 (5): "60 cards · shared by RudeLeft").
+  await expect(sharedPanel.getByText(new RegExp(` cards · shared by ${testUser}$`))).toBeVisible();
 
   // §4.22 — the recipient may open it, artwork and all.
   await guest

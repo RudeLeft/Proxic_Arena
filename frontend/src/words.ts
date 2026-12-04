@@ -56,6 +56,14 @@ const ORDINALS = [
 /** "first" to "tenth" as words, then "11th", "12th", "21st"... */
 export function ordinalWord(n: number): string {
   if (Number.isInteger(n) && n >= 0 && n <= 10) return ORDINALS[n]!;
+  return ordinalNumber(n);
+}
+
+/**
+ * A place in figures, for a standing ("1st", "2nd", "3rd", "11th", "23rd"):
+ * spec 0145 (7), Account's place in a ring, beside the Hall's "#1".
+ */
+export function ordinalNumber(n: number): string {
   const tens = Math.abs(n) % 100;
   const suffix =
     tens >= 11 && tens <= 13

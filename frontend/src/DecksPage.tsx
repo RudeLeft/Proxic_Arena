@@ -96,12 +96,17 @@ function ColorPips({ colors, size }: { colors: string | null | undefined; size: 
 
 // --- the library -----------------------------------------------------------------
 
-/** A row's one line: "60 cards · shared with two players", "from Ash · 60 cards". */
-function rowLine(deck: DeckSummary, owned: boolean): string {
+/**
+ * A row's one line. Spec 0145 (4, 5): the card count first; one of yours says
+ * only that ("60 cards": who it is shared with is on the deck's own page), one
+ * shared with you adds whose it is ("60 cards · shared by Ash").
+ */
+export function rowLine(
+  deck: Pick<DeckSummary, "totalCards" | "ownerDisplayName">,
+  owned: boolean,
+): string {
   const cards = `${deck.totalCards} cards`;
-  if (!owned) return `from ${deck.ownerDisplayName} · ${cards}`;
-  const holders = deck.shareCount ?? 0;
-  return holders > 0 ? `${cards} · shared with ${countWords(holders, "player")}` : cards;
+  return owned ? cards : `${cards} · shared by ${deck.ownerDisplayName}`;
 }
 
 /**
@@ -210,9 +215,11 @@ function GetDeckBuilder() {
 }
 
 /**
- * Spec 0137 — where decks come from, with How. Spec 0140 (6): first in the
- * library, under its title, as a framed box: the sentence on its own line,
- * then Get the newest Deck Builder and How.
+ * Spec 0137 — where decks come from. Spec 0140 (6): first in the library,
+ * under its title, as a framed box. Spec 0145 (6): the sentence, then two
+ * numbered, full-width buttons one under the other: 1 Get the newest Deck
+ * Builder, 2 How to upload decks, which opens three numbered steps and Link a
+ * computer.
  */
 function AddLine() {
   const [how, setHow] = useState(false);
@@ -223,28 +230,64 @@ function AddLine() {
         <span className="pa-depot-add-mark" aria-hidden="true">
           i
         </span>
-        <div className="pa-depot-add-body">
-          <span className="pa-depot-add-text">
-            New decks come from the Proxic Deck Builder on a linked computer.
-          </span>
-          <div className="pa-depot-add-buttons">
-            <GetDeckBuilder />
-            <button
-              type="button"
-              className="pa-btn pa-btn-sm"
-              aria-expanded={how}
-              aria-controls={howId}
-              onClick={() => setHow(!how)}
-            >
-              How
-            </button>
-          </div>
-        </div>
+        <span className="pa-depot-add-text">
+          New decks come from the Proxic Deck Builder on a linked computer.
+        </span>
       </div>
+      <ol className="pa-depot-add-buttons">
+        <li className="pa-depot-add-step">
+          <span className="pa-depot-step-n" aria-hidden="true">
+            1
+          </span>
+          <GetDeckBuilder />
+        </li>
+        <li className="pa-depot-add-step">
+          <span className="pa-depot-step-n" aria-hidden="true">
+            2
+          </span>
+          <button
+            type="button"
+            className="pa-btn pa-btn-sm"
+            aria-expanded={how}
+            aria-controls={howId}
+            onClick={() => setHow(!how)}
+          >
+            How to upload decks
+            <span className="pa-depot-out" aria-hidden="true">
+              {how ? "▴" : "▾"}
+            </span>
+          </button>
+        </li>
+      </ol>
       <div id={howId} className="pa-depot-how" hidden={!how}>
-        {how && <WhereDecksComeFrom linkClass="pa-btn pa-btn-sm pa-btn-second" />}
+        {how && <HowToUpload />}
       </div>
     </div>
+  );
+}
+
+/** Spec 0145 (6) — How to upload decks, opened: three numbered steps, then Link a computer. */
+function HowToUpload() {
+  return (
+    <>
+      <ol className="pa-depot-steps">
+        <li>
+          <strong>Install the Deck Builder</strong> on your computer with button 1.
+        </li>
+        <li>
+          <strong>Link your computer, once.</strong> On your Account page press{" "}
+          <em>Link a computer</em>, then type the code it shows into the Deck Builder’s{" "}
+          <em>Proxic Arena Export</em> window.
+        </li>
+        <li>
+          <strong>Send a deck.</strong> In the Deck Builder press <em>Proxic Arena</em>. The deck
+          lands here, card pictures and tokens included.
+        </li>
+      </ol>
+      <Link className="pa-btn pa-btn-sm pa-btn-second" to="/account">
+        Link a computer
+      </Link>
+    </>
   );
 }
 
@@ -462,7 +505,6 @@ function OpenDeck({
     requestAnimationFrame(() => deleteButton.current?.focus());
   };
 
-  const colors = colorWords(summary?.colors);
   const sent = sentOn(detail.importedAt);
 
   return (
@@ -516,9 +558,10 @@ function OpenDeck({
               <h2 id="open-heading" className="pa-deck-head-name">
                 {detail.displayName}
               </h2>
+              {/* Spec 0145 (3): the mana symbols only; their words are the
+                  symbols' own label for a screen reader. */}
               <div className="pa-deck-head-colors">
                 <ColorPips colors={summary?.colors} size={22} />
-                <span>{colors ? `${colors} · Open Format` : "Open Format"}</span>
               </div>
             </>
           )}
@@ -754,13 +797,16 @@ const SIZES: { value: CardSize; label: string }[] = [
 ];
 const SIZE_KEY = "proxic.depot.cardSize";
 
-/** The size this computer chose; Medium when none, or when storage cannot be read. */
-function savedSize(): CardSize {
+/**
+ * The size this computer chose; Large when none, or when storage cannot be
+ * read (spec 0145 (2); Medium before it).
+ */
+export function savedSize(): CardSize {
   try {
     const saved = window.localStorage.getItem(SIZE_KEY);
-    return saved === "small" || saved === "large" ? saved : "medium";
+    return saved === "small" || saved === "medium" ? saved : "large";
   } catch {
-    return "medium";
+    return "large";
   }
 }
 

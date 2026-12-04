@@ -675,21 +675,39 @@
   line-height: 1.5;
   color: var(--pa-ink);
 }
-.pa-depot-add-body {
-  flex: 1 1 auto;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 10px;
-}
+/* Spec 0145 (6) -- two numbered, full-width buttons, one under the other. */
 .pa-depot-add-buttons {
   display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0 14px 14px 16px;
+  list-style: none;
+}
+.pa-depot-add-step {
+  display: flex;
+  align-items: center;
+  gap: 12px;
 }
 .pa-depot .pa-depot-add-buttons .pa-btn {
+  flex: 1 1 auto;
+  min-width: 0;
+  justify-content: center;
   text-decoration: none;
+}
+.pa-depot-step-n {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--pa-brass);
+  color: #17110a;
+  font-family: var(--pa-display);
+  font-weight: 700;
+  font-size: var(--pa-size-sm);
+  line-height: 1;
 }
 .pa-depot-out {
   margin-left: 6px;
@@ -718,7 +736,22 @@
   flex-direction: column;
   align-items: flex-start;
   gap: 12px;
-  padding: 0 18px 16px;
+  padding: 0 18px 16px 50px;
+}
+/* Spec 0145 (6) -- How to upload decks, opened: three numbered steps. */
+.pa-depot-steps {
+  margin: 0;
+  padding: 0 0 0 18px;
+  font-size: var(--pa-size-md);
+  line-height: 1.5;
+  color: #b4bbc4;
+}
+.pa-depot-steps li + li {
+  margin-top: 8px;
+}
+.pa-depot-steps strong {
+  font-weight: 600;
+  color: var(--pa-brass-hi);
 }
 .pa-depot-how[hidden] {
   display: none;
@@ -2826,8 +2859,75 @@
 .pa-admin-wrap > .pa-page-head {
   margin-bottom: 4px;
 }
+/* Spec 0145 (11) -- the server's health as three chips: the state with its
+   dot, the version, and how long it has been up. Values in Barlow 700, so
+   CI's Linux (no Segoe) draws them the same width. */
 .pa-admin-health {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
   font-size: var(--pa-size-base);
+}
+.pa-admin-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 30px;
+  padding: 0 12px;
+  border: 1px solid #2c3746;
+  border-radius: 999px;
+  background: #121820;
+  white-space: nowrap;
+}
+.pa-admin-chip-label {
+  font-family: var(--pa-display);
+  font-weight: 700;
+  font-size: var(--pa-size-xs);
+  line-height: 1;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--pa-muted);
+}
+.pa-admin-chip-value {
+  font-family: var(--pa-display);
+  font-weight: 700;
+  font-size: var(--pa-size-base);
+  line-height: 1;
+  letter-spacing: 0.04em;
+  color: var(--pa-ink-bright);
+}
+.pa-admin-chip-dot {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--pa-off-dot);
+}
+.pa-admin-chip-ok {
+  border-color: #2f5a3b;
+  background: #0f1d15;
+}
+.pa-admin-chip-ok .pa-admin-chip-dot {
+  background: var(--pa-ok-dot);
+  box-shadow: 0 0 8px rgb(86 194 113 / 60%);
+}
+.pa-admin-chip-ok .pa-admin-chip-value {
+  text-transform: uppercase;
+}
+.pa-admin-chip-warn {
+  border-color: #6b5330;
+  background: #1d170e;
+}
+.pa-admin-chip-warn .pa-admin-chip-dot {
+  background: var(--pa-brass);
+}
+.pa-admin-chip-bad {
+  border-color: #6b3a33;
+  background: #1f1213;
+}
+.pa-admin-chip-bad .pa-admin-chip-dot {
+  background: var(--pa-bad-dot);
 }
 .pa-admin-message {
   align-items: center;
@@ -3104,8 +3204,10 @@
 .pa-admin-account-line {
   display: grid;
   /* Spec 0139: the Status column holds "Disabled" with a fifth to spare in a
-     wider face than Segoe (CI's Linux); numbers are Barlow. */
-  grid-template-columns: minmax(0, 2.4fr) 110px 130px minmax(0, 1.4fr) 110px 140px;
+     wider face than Segoe (CI's Linux); numbers are Barlow. Spec 0145 (9):
+     Sessions and Computers each their own column, wide enough for their
+     Barlow titles with a fifth to spare. */
+  grid-template-columns: minmax(0, 2.4fr) 110px 130px minmax(0, 1.4fr) 100px 110px 140px;
   align-items: center;
   gap: 12px;
   padding: 0 20px;
@@ -3188,26 +3290,75 @@
   top: calc(100% + 6px);
   right: 0;
   z-index: 20;
-  min-width: 230px;
+  min-width: 270px;
   display: flex;
   flex-direction: column;
   padding: 6px;
   border: 1px solid var(--pa-line-strong);
+  border-radius: 10px;
   background: #161c25;
   box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
 }
+.pa-admin-menu [role="group"] {
+  display: flex;
+  flex-direction: column;
+}
+/* Spec 0145 (10) -- the menu's groups: a small title, a line between. */
+.pa-admin-menu-group {
+  padding: 10px 12px 4px;
+  font-family: var(--pa-display);
+  font-weight: 700;
+  font-size: var(--pa-size-xs);
+  line-height: 1;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--pa-muted);
+}
+.pa-admin-menu-sep {
+  height: 1px;
+  margin: 6px 4px;
+  background: #253040;
+}
 .pa-admin-menu button {
   margin: 0;
-  min-height: 38px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 40px;
   padding: 0 12px;
   border: 0;
-  border-radius: 0;
+  border-radius: 6px;
   background: none;
   color: var(--pa-ink);
   font: inherit;
   font-size: var(--pa-size-base);
   text-align: left;
   cursor: pointer;
+}
+.pa-admin-menu-icon {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.85;
+}
+.pa-admin-menu-text {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.pa-admin-menu-hint {
+  flex: none;
+  font-family: var(--pa-display);
+  font-weight: 700;
+  font-size: var(--pa-size-xs);
+  line-height: 1;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--pa-muted);
 }
 .pa-admin-menu button:hover:not(:disabled),
 .pa-admin-menu button:focus-visible {
@@ -3218,7 +3369,7 @@
   cursor: not-allowed;
 }
 .pa-admin-menu .pa-admin-menu-warn {
-  color: #f4cdc6;
+  color: #f19a8b;
 }
 .pa-admin-password {
   padding: 0 18px 14px 64px;
@@ -3377,9 +3528,9 @@
   margin: 0;
   flex: 1 1 320px;
 }
-.pa-admin-account-computers {
-  display: block;
-  color: var(--pa-sub);
+/* Spec 0145 (9) -- no computer linked: a grey 0. */
+.pa-admin-account-meta .pa-admin-zero {
+  color: #5d6470;
 }
 .pa-admin-signin-trouble {
   background: #1a1416;
@@ -3748,6 +3899,105 @@ main.pa-main.pa-account {
   font-size: var(--pa-size-base);
   color: var(--pa-label);
 }
+/* Spec 0145 (7) -- "Playing your way in": a line of words, so it gets its
+   own line height and is never clipped (the 32 px box cut the tails of y and
+   g); it may wrap rather than be cut. */
+.pa-season-value-words {
+  flex-wrap: wrap;
+  height: auto;
+  min-height: 32px;
+  overflow: visible;
+  white-space: normal;
+  line-height: 1.25;
+}
+/* Spec 0145 (7, Option A) -- ranked: the place (ring and words) and the
+   rating side by side, the badges under both. Each piece keeps its size
+   empty until the Hall lands, so nothing below moves. */
+.pa-season-tiles-ranked {
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+}
+.pa-season-tile-full {
+  grid-column: 1 / -1;
+}
+.pa-season-place {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.pa-season-place-text {
+  min-width: 0;
+}
+.pa-season-ring {
+  --pa-season-ring: var(--pa-line);
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 84px;
+  height: 84px;
+  border: 3px solid var(--pa-season-ring);
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 35%, #2a2215, #11151c);
+  font-size: var(--pa-size-title);
+  line-height: 1;
+  color: var(--pa-season-ring);
+}
+.pa-season-ring-n {
+  --pa-season-ring: #3a4656;
+  color: var(--pa-label);
+}
+.pa-season-ring-1 {
+  --pa-season-ring: #f0c477;
+  box-shadow: 0 0 18px rgb(240 196 119 / 33%);
+}
+.pa-season-ring-2 {
+  --pa-season-ring: #c9d1db;
+  box-shadow: 0 0 18px rgb(201 209 219 / 33%);
+}
+.pa-season-ring-3 {
+  --pa-season-ring: #d08b54;
+  box-shadow: 0 0 18px rgb(208 139 84 / 33%);
+}
+.pa-season-of {
+  font-size: var(--pa-size-xl);
+}
+.pa-season-rating {
+  height: 40px;
+  font-size: var(--pa-size-title);
+  line-height: 40px;
+}
+.pa-season-sub {
+  min-height: 1.4em;
+  margin-top: 4px;
+  font-size: var(--pa-size-md);
+  line-height: 1.4;
+  color: var(--pa-muted);
+}
+.pa-season-badges {
+  display: flex;
+  align-items: center;
+  min-height: 30px;
+  margin-top: 10px;
+}
+/* The Hall's mini medallions, a little bigger and side by side here. */
+.pa-season-badges .pa-hp-badges {
+  gap: 6px;
+  padding-left: 0;
+}
+.pa-season-badges .pa-hp-chip {
+  width: 30px;
+  height: 30px;
+  margin-left: 0;
+}
+.pa-season-badges .pa-hp-chip svg {
+  width: 16px;
+  height: 16px;
+}
+/* The first medallion sits at the tile's left edge: its tip opens to the
+   right from it, so it never runs off the panel. */
+.pa-season-badges .pa-hp-chip-tip {
+  left: 0;
+  transform: none;
+}
 
 /* Password: the two new boxes side by side; the warning before the button. */
 .pa-account-body > .pa-input {
@@ -3917,7 +4167,8 @@ main.pa-main.pa-account {
     grid-template-columns: minmax(0, 1fr);
   }
   .pa-account-pair,
-  .pa-season-tiles {
+  .pa-season-tiles,
+  .pa-season-tiles-ranked {
     grid-template-columns: minmax(0, 1fr);
   }
   .pa-season-tile-wide {
@@ -4911,9 +5162,16 @@ main.pa-main.pa-account {
   transform: translateX(-50%);
   pointer-events: none;
 }
+/* Spec 0145 (8): only the badge under the mouse names itself. A click leaves
+ * focus behind, so the tip follows :focus-visible (a badge reached by
+ * keyboard), never plain :focus; and while the mouse is over the row, a
+ * focused badge it is not over stays quiet, so two tips never overlap. */
 .pa-hp-chip:hover .pa-hp-chip-tip,
-.pa-hp-chip:focus .pa-hp-chip-tip {
+.pa-hp-chip:focus-visible .pa-hp-chip-tip {
   display: block;
+}
+.pa-hp-badges:hover .pa-hp-chip:not(:hover) .pa-hp-chip-tip {
+  display: none;
 }
 /* Counts in the numbers face (Barlow 700, preloaded): the same width on
  * every computer, so a fixed-width cell never cuts them (b1847c05's rule). */
@@ -5503,10 +5761,6 @@ main.pa-main.pa-account {
   text-transform: uppercase;
   color: var(--pa-muted);
 }
-.pa-hp-tier-line {
-  font-size: var(--pa-size-md);
-  color: var(--pa-muted);
-}
 .pa-hp-wall-grid {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
@@ -5636,12 +5890,6 @@ main.pa-main.pa-account {
 }
 .pa-hp-locked .pa-hp-medal-name {
   color: #9aa1ab;
-}
-.pa-hp-wall-note {
-  margin: 0;
-  padding: 0 20px 18px;
-  font-size: var(--pa-size-sm);
-  color: var(--pa-muted);
 }
 
 /* A phone or a narrow window: stack, and let the page scroll (owner H6). */

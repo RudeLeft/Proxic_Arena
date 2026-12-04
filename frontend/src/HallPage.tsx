@@ -27,16 +27,11 @@ import { useAuth } from "./AuthContext";
 import { Avatar } from "./avatars";
 import { FitName } from "./FitName";
 import { DeckIcon, iconOf } from "./deckIcons";
+import { BadgeChips } from "./hallChips";
 import { Glyph, HallSymbols } from "./hallSymbols";
 import {
-  badgeInfo,
-  badgeName,
-  badgeTip,
   earnedText,
   progressText,
-  rowBadges,
-  tierOf,
-  TIER_LINES,
   TIER_WORDS,
   wallEntries,
   wallSections,
@@ -70,7 +65,6 @@ import {
   type HallRecord,
   type HallRivalry,
   type HallRow,
-  type HallRowBadge,
   type HallSeason,
 } from "./hall";
 import type { LobbyState } from "./lobby";
@@ -372,42 +366,6 @@ function RatingHelp() {
   );
 }
 
-/** A badge's words for its tooltip and a screen reader: "Belt Holder, Legendary: Holds the Champion's Belt right now." */
-function badgeWords(badge: HallRowBadge): string {
-  return `${badgeName(badge)}, ${TIER_WORDS[tierOf(badge)]}: ${badgeTip(badge)}`;
-}
-
-/**
- * Spec 0141 (3A) — the leaderboard's badges: every one the player has, as a
- * mini medallion, Legendary first, slightly overlapped; hovering or focusing
- * one names it (its tier in words too). No "+N".
- */
-function Badges({ badges }: { badges: HallRow["badges"] }) {
-  if (badges.length === 0) return null;
-  return (
-    <span className="pa-hp-badges" data-testid="row-badges">
-      {rowBadges(badges).map((badge) => {
-        const words = badgeWords(badge);
-        return (
-          <span
-            key={badge.key}
-            className={`pa-hp-chip pa-tier-${tierOf(badge)}`}
-            role="img"
-            tabIndex={0}
-            aria-label={`${badgeName(badge)}, ${TIER_WORDS[tierOf(badge)]}`}
-            data-badge={badge.key}
-          >
-            <Glyph name={badgeInfo(badge.key)?.symbol ?? "star"} />
-            <span className="pa-hp-chip-tip" aria-hidden="true">
-              {words}
-            </span>
-          </span>
-        );
-      })}
-    </span>
-  );
-}
-
 function Form({ form }: { form: string }) {
   return (
     <span className="pa-hp-form" aria-label={`Last five: ${formWords(form)}`}>
@@ -573,7 +531,7 @@ function RankedRow({ row, lobby, me }: { row: HallRow; lobby: LobbyState; me: st
         <Form form={row.form} />
       </td>
       <td className="pa-hp-badge-cell">
-        <Badges badges={row.badges} />
+        <BadgeChips badges={row.badges} />
       </td>
       <td>
         {row.deck && (
@@ -979,7 +937,6 @@ function BadgeWall({ hall, lobby, me }: { hall: Hall; lobby: LobbyState; me: str
                   {TIER_WORDS[section.tier]}
                 </h3>
                 <span className="pa-hp-tier-count">{countWords(section.count, "badge")}</span>
-                <span className="pa-hp-tier-line">{TIER_LINES[section.tier]}</span>
               </div>
               <ul className="pa-hp-wall-grid">
                 {section.entries.map((entry) => (
@@ -996,10 +953,6 @@ function BadgeWall({ hall, lobby, me }: { hall: Hall; lobby: LobbyState; me: str
           ))}
         </div>
       )}
-      <p className="pa-hp-wall-note">
-        Earned badges first, then badges you're close to, then the rest. Hover a face to see when
-        that player earned it.
-      </p>
     </section>
   );
 }

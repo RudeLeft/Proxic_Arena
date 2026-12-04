@@ -281,7 +281,14 @@ describe("spec 0139: the page", () => {
     page("/admin");
     await settle();
     expect(screen.getByRole("heading", { level: 1, name: "Admin" })).toBeTruthy();
-    expect(screen.getByText("Healthy · version 1.80.0 · up 3 days")).toBeTruthy();
+    // Spec 0145 (11): three chips, the state (green), the version and the time up.
+    const health = document.querySelector(".pa-admin-health")!;
+    expect([...health.querySelectorAll(".pa-admin-chip")].map((c) => c.textContent)).toEqual([
+      "Healthy",
+      "Version 1.80.0",
+      "Up 3 days",
+    ]);
+    expect(screen.getByTestId("health-state").className).toBe("pa-admin-chip pa-admin-chip-ok");
     const nav = screen.getByRole("navigation", { name: "Admin sections" });
     expect(within(nav).getAllByRole("tablist")).toHaveLength(4);
     const tabs = within(nav)
@@ -385,5 +392,135 @@ describe("spec 0139: the page", () => {
       /^import\s+(?!type\s)[^;]*from\s+["']\.\/(boardCheck|renderer)["']/m,
     );
     expect(source).toMatch(/await import\("\.\/boardCheck"\)/);
+  });
+});
+
+describe("spec 0145: Admin's accounts and health", () => {
+  const withAccounts = (accounts: unknown[]) => {
+    const was = ROUTES["/api/admin/accounts"]!;
+    ROUTES["/api/admin/accounts"] = () => json({ accounts });
+    return () => (ROUTES["/api/admin/accounts"] = was);
+  };
+
+  it("(9) Sessions and Computers are their own columns, a grey 0 when none", async () => {
+    const restore = withAccounts([
+      account({ userId: "u-me", username: "rudeleft", displayName: "RudeLeft", role: "ADMIN" }),
+      account({ userId: "u-pat", username: "pat", displayName: "Pat", sessions: 1, computers: 2 }),
+    ]);
+    try {
+      page("/admin");
+      await settle();
+      const accounts = screen.getByRole("region", { name: "Accounts" });
+      const head = accounts.querySelector(".pa-admin-table-head")!;
+      expect([...head.children].map((c) => c.textContent)).toEqual([
+        "Player",
+        "Role",
+        "Status",
+        "Last seen",
+        "Sessions",
+        "Computers",
+        "Actions",
+      ]);
+      const cells = (who: string) => {
+        const line = within(accounts).getByText(who).closest(".pa-admin-account-line")!;
+        return [...line.querySelectorAll(".pa-admin-account-facts > .pa-admin-account-meta")]
+          .slice(1)
+          .map((c) => c.querySelector(".pa-number")!);
+      };
+      const [patSessions, patComputers] = cells("Pat");
+      expect(patSessions!.textContent).toBe("1");
+      expect(patComputers!.textContent).toBe("2");
+      expect(patComputers!.getAttribute("aria-label")).toBe("2 computers");
+      expect(patComputers!.className).not.toContain("pa-admin-zero");
+      const [, mine] = cells("RudeLeft");
+      expect(mine!.textContent).toBe("0");
+      expect(mine!.className).toContain("pa-admin-zero");
+      // The words left the Sessions cell.
+      expect(within(accounts).queryByText(/^\d+ computers?$/)).toBeNull();
+    } finally {
+      restore();
+    }
+  });
+
+  it("(10) the Manage menu: Profile, Sign-in and Role, with icons and no dots", async () => {
+    const restore = withAccounts([
+      account({ userId: "u-me", username: "rudeleft", displayName: "RudeLeft", role: "ADMIN" }),
+      account({ userId: "u-pat", username: "pat", displayName: "Pat", computers: 3 }),
+    ]);
+    try {
+      page("/admin");
+      await settle();
+      fireEvent.click(screen.getByRole("button", { name: "Manage Pat" }));
+      const menu = screen.getByRole("menu", { name: "Manage Pat" });
+      const groups = within(menu).getAllByRole("group");
+      expect(groups.map((g) => g.querySelector(".pa-admin-menu-group")!.textContent)).toEqual([
+        "Profile",
+        "Sign-in",
+        "Role",
+      ]);
+      const items = groups.map((g) =>
+        within(g)
+          .getAllByRole("menuitem")
+          .map((b) => b.querySelector(".pa-admin-menu-text")!.textContent),
+      );
+      expect(items).toEqual([
+        ["Change display name", "Add email address"],
+        ["Send password reset", "Linked computers", "Sign out everywhere"],
+        ["Make admin", "Disable account"],
+      ]);
+      expect(menu.textContent).not.toContain("…");
+      for (const item of within(menu).getAllByRole("menuitem")) {
+        expect(item.querySelector("svg.pa-admin-menu-icon")).toBeTruthy();
+      }
+      const hints = [...menu.querySelectorAll(".pa-admin-menu-hint")].map((h) => h.textContent);
+      expect(hints).toEqual(["Email", "3"]);
+      // Disable account in red; the same action as before (its name unchanged).
+      expect(within(menu).getByRole("menuitem", { name: "Disable Pat" }).className).toBe(
+        "pa-admin-menu-warn",
+      );
+    } finally {
+      restore();
+    }
+  });
+
+  it("(10) a disabled player is offered Enable", async () => {
+    page("/admin");
+    await settle();
+    fireEvent.click(screen.getByRole("button", { name: "Manage Old Test" }));
+    const enable = screen.getByRole("menuitem", { name: "Enable Old Test" });
+    expect(enable.querySelector(".pa-admin-menu-text")!.textContent).toBe("Enable");
+    expect(enable.className).toBe("");
+  });
+
+  it("(11) not healthy: the same words, amber while the rules engine is not checked, else red", async () => {
+    const health = async (server: Record<string, unknown>) => {
+      vi.stubGlobal(
+        "fetch",
+        vi.fn((url: string) => {
+          if (url.startsWith("/api/admin/overview"))
+            return json({ ...OVERVIEW, server: { ...OVERVIEW.server, ...server } });
+          return (ROUTES[url] ?? (() => json({ detail: "no" }, 404)))();
+        }),
+      );
+      forgetKept();
+      const view = page("/admin");
+      await settle();
+      const state = screen.getByTestId("health-state");
+      const found = [state.textContent, state.className];
+      view.unmount();
+      return found;
+    };
+    expect(await health({ forgeWorker: "unprobed" })).toEqual([
+      "Rules engine: Not checked",
+      "pa-admin-chip pa-admin-chip-warn",
+    ]);
+    expect(await health({ forgeWorker: "missing" })).toEqual([
+      "Rules engine: Missing",
+      "pa-admin-chip pa-admin-chip-bad",
+    ]);
+    expect(await health({ database: "unreachable" })).toEqual([
+      "Database problem",
+      "pa-admin-chip pa-admin-chip-bad",
+    ]);
   });
 });

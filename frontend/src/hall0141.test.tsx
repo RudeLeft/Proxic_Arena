@@ -207,7 +207,7 @@ describe("spec 0141 · F-0141-C the wall in four tier sections", () => {
     }
   });
 
-  it("draws Legendary, Epic, Rare and Common, each a title, its count and one line, then its 12", async () => {
+  it("draws Legendary, Epic, Rare and Common, each a title and its count (no line, spec 0145), then its 12", async () => {
     await open(hall());
     const sections = [...document.querySelectorAll<HTMLElement>(".pa-hp-tier-sec")];
     expect(sections.map((s) => s.dataset["tier"])).toEqual(["legendary", "epic", "rare", "common"]);
@@ -220,12 +220,13 @@ describe("spec 0141 · F-0141-C the wall in four tier sections", () => {
     expect(sections.map((s) => s.querySelector(".pa-hp-tier-count")!.textContent)).toEqual(
       Array(4).fill("12 badges"),
     );
-    expect(sections[0]!.querySelector(".pa-hp-tier-line")!.textContent).toBe(
-      "The rarest feats: a season, the Belt, or a game nobody forgets.",
-    );
-    expect(sections[3]!.querySelector(".pa-hp-tier-line")!.textContent).toBe(
-      "Everyone's first steps into the Arena.",
-    );
+    // Spec 0145 item 1: a tier keeps its name and count, with no line under it, and the wall
+    // has no bottom note.
+    for (const section of sections) {
+      expect(section.querySelector(".pa-hp-tier-head")!.children).toHaveLength(3);
+    }
+    expect(document.body.textContent).not.toContain("The rarest feats");
+    expect(document.body.textContent).not.toContain("Earned badges first");
     for (const section of sections) {
       const tier = section.dataset["tier"]!;
       const cards = [...section.querySelectorAll<HTMLElement>(".pa-hp-medal-card")];

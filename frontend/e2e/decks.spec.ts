@@ -290,11 +290,12 @@ test("a card opens large, steps through the deck, turns over, and the size is re
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await expect(delver).toBeFocused();
 
-  // S1 -- the size survives a reload.
-  await page.getByRole("button", { name: "Large" }).click();
+  // S1 -- Large by default (spec 0145 (2)); a pick survives a reload.
+  await expect(page.getByRole("button", { name: "Large" })).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("button", { name: "Small" }).click();
   await page.reload();
   await page.getByRole("button", { name: "Open Delver Zoom" }).click();
-  await expect(page.getByRole("button", { name: "Large" })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("button", { name: "Small" })).toHaveAttribute("aria-pressed", "true");
 });
 
 test("a failed delete says so, and the deck stays", async ({ page }) => {

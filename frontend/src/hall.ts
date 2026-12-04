@@ -467,14 +467,28 @@ export function lastGameText(
 /** Spec 0134 — "#1 · 1,086 · three badges" on the title row, or how close you are. */
 /** Spec 0138 — Account's "Your season": what the Hall says about [me]. */
 export type SeasonFacts =
-  | { kind: "ranked"; place: number; rating: number; badges: number }
+  | {
+      kind: "ranked";
+      place: number;
+      /** Spec 0145 (7) — how many are ranked: the board's rows ("3rd of 6"). */
+      of: number;
+      rating: number;
+      /** Spec 0145 (7) — the points to the place above; null at the top. */
+      behind: { points: number; place: number } | null;
+      badges: number;
+      /** Spec 0145 (7) — the row's badges, for the Hall's mini medallions. */
+      held: HallRowBadge[];
+    }
   | { kind: "qualifying"; games: number; badges: number };
 
 /**
  * Spec 0138 — [me]'s place, rating and badge count on [hall]'s board; or,
  * still playing their way in (or with no game yet), the games played of the
  * five. Badges: the leaderboard row's, as the Hall's own title row counts
- * them; off the board, the wall's badges [me] holds.
+ * them; off the board, the wall's badges [me] holds. Spec 0145 (7): ranked,
+ * also how many are ranked and the points behind the nearest place above
+ * (the lowest place better than [me]'s), all from the same board: no new
+ * request.
  */
 export function seasonFacts(
   hall: Pick<Hall, "board" | "qualifying" | "badges">,
@@ -482,8 +496,20 @@ export function seasonFacts(
 ): SeasonFacts | null {
   if (!me) return null;
   const row = hall.board.find((r) => r.userId === me);
-  if (row)
-    return { kind: "ranked", place: row.rank, rating: row.rating, badges: row.badges.length };
+  if (row) {
+    const above = hall.board
+      .filter((r) => r.rank < row.rank)
+      .reduce<HallRow | null>((best, r) => (best === null || r.rank > best.rank ? r : best), null);
+    return {
+      kind: "ranked",
+      place: row.rank,
+      of: hall.board.length,
+      rating: row.rating,
+      behind: above ? { points: above.rating - row.rating, place: above.rank } : null,
+      badges: row.badges.length,
+      held: row.badges,
+    };
+  }
   const held = (hall.badges ?? []).filter((b) => b.holders.some((h) => h.userId === me)).length;
   const q = hall.qualifying.find((r) => r.userId === me);
   return { kind: "qualifying", games: q?.games ?? 0, badges: held };

@@ -446,8 +446,9 @@ describe("the Deck Depot (W2-045..W2-053)", () => {
         }),
     });
     page(<DecksPage />);
-    expect(await screen.findByText("60 cards · shared with two players")).toBeTruthy();
-    expect(screen.getByText("60 cards · shared with one player")).toBeTruthy();
+    // Spec 0145 (4): the row says the count only; who it is shared with is on the deck's page.
+    expect(await screen.findAllByText("60 cards")).toHaveLength(2);
+    expect(screen.queryByText(/shared with (one|two) player/)).toBeNull();
     // Spec 0140 (1): no count beside the Library title; the groups keep theirs.
     expect(screen.queryByLabelText("Two decks")).toBeNull();
 

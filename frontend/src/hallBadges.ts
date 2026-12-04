@@ -57,14 +57,6 @@ const TIER_RANK: Record<Tier, number> = { common: 1, rare: 2, epic: 3, legendary
 /** Spec 0141 — the wall's sections, hardest first. */
 export const TIER_ORDER: readonly Tier[] = ["legendary", "epic", "rare", "common"];
 
-/** Spec 0141 — each section's one line (canvas redesign-1203-8-badges48). */
-export const TIER_LINES: Record<Tier, string> = {
-  legendary: "The rarest feats: a season, the Belt, or a game nobody forgets.",
-  epic: "Hard to pull off, and worth showing off.",
-  rare: "Takes a good game, a good deck, or a good week.",
-  common: "Everyone's first steps into the Arena.",
-};
-
 /** Spec 0135 — one badge: its name, how it is earned, its tier and its symbol (drawn in the page). */
 export interface BadgeInfo {
   key: string;
