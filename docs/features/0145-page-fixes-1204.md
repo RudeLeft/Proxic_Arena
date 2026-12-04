@@ -106,3 +106,10 @@ amber and red health), `hall0141.test.tsx` and `depot0137.test.tsx`; changed wor
 failed at least one test. Screenshots of every item on stack B are in `local/notes/p0145/`
 (Account's "3rd of 6" and "Playing your way in" shapes drawn by changing the Hall answer in the
 browser, since stack B has two ranked players).
+
+**After CI (2026-12-04):** CI's fresh database caught the Account panel changing height: drawn
+empty at a ranked player's size, it shrank for a player still playing their way in, and the page
+below moved (F-0138-C). A player before the fifth game now gets the same two rows: the ring shows
+"2/5", "2 of 5 games · Playing your way in", Rating "—" ("Shown after five games"), and the badges
+as medallions. Proven on stack B with `account.spec.ts` signed in as a player with no ranked
+games (4 of 4) and as a ranked one (4 of 4).

@@ -479,7 +479,13 @@ export type SeasonFacts =
       /** Spec 0145 (7) — the row's badges, for the Hall's mini medallions. */
       held: HallRowBadge[];
     }
-  | { kind: "qualifying"; games: number; badges: number };
+  | {
+      kind: "qualifying";
+      games: number;
+      badges: number;
+      /** Spec 0145 (7) — the badges held, for the same mini medallions. */
+      held: HallRowBadge[];
+    };
 
 /**
  * Spec 0138 — [me]'s place, rating and badge count on [hall]'s board; or,
@@ -510,9 +516,11 @@ export function seasonFacts(
       held: row.badges,
     };
   }
-  const held = (hall.badges ?? []).filter((b) => b.holders.some((h) => h.userId === me)).length;
+  const held = (hall.badges ?? [])
+    .filter((b) => b.holders.some((h) => h.userId === me))
+    .map((b) => ({ key: b.key }));
   const q = hall.qualifying.find((r) => r.userId === me);
-  return { kind: "qualifying", games: q?.games ?? 0, badges: held };
+  return { kind: "qualifying", games: q?.games ?? 0, badges: held.length, held };
 }
 
 export function standingText(

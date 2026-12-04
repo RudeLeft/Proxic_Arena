@@ -211,8 +211,15 @@ describe("Account, spec 0138", () => {
     serve(hall([row("u-sam", 1, 1200, 2)], [{ userId: "u-pat", games: 3, wins: 1 }]));
     page();
     await settle();
-    // Spec 0145 (7): "your", not "their".
-    expect(tiles()).toEqual(["Place | Playing your way in · 3 of 5", "Badges | 1"]);
+    // Spec 0145 (7): "your", not "their"; the same two rows as a ranked
+    // player (the ring shows 3/5), so the panel's height never changes.
+    expect(tiles()).toEqual([
+      "Your place | 3 of 5 games | Playing your way in",
+      "Rating | — | Shown after five games",
+      "Badges · 1",
+    ]);
+    expect(document.querySelector(".pa-season-ring")!.textContent).toBe("3/5");
+    expect(document.querySelectorAll(".pa-season-badges .pa-hp-chip")).toHaveLength(1);
   });
 
   it("a failed read says so in the panel, and the page still works", async () => {
