@@ -1,6 +1,7 @@
 // Spec 0142 (F-0142-B) — every player-facing word about the Belt says three
 // days now (spec 0048's seven, owner 2026-12-03). A scan of the page code and
-// the server's Hall: no "seven days" or "7 days" about the Belt is left, and
+// the server's Hall: no "seven days" or "7 days" about the Belt is left (but
+// the server's comments and IDLE_BEFORE, spec 0142 Amendment 1), and
 // the numbers the words come from are three days and one day.
 
 import { readFileSync, readdirSync } from "node:fs";
@@ -38,6 +39,12 @@ describe("spec 0142 · the Belt's three days, in every word (F-0142-B)", () => {
         })
         // The history of the rule ("it was 7, spec 0048") is not a player's word.
         .filter(({ line }) => !/it was 7|made it 7|spec 0048 made/.test(line))
+        // Spec 0142 Amendment 1: the server keeps the seven days for what fell due
+        // before 4 December 2026, in a comment and IDLE_BEFORE; no player reads them.
+        .filter(
+          ({ line, where }) =>
+            !(/\.kt:/.test(where) && /^\s*(\/\/|\*|\/\*\*)|IDLE_BEFORE/.test(line)),
+        )
         .map(({ where, line }) => `${where}: ${line.trim()}`),
     );
     expect(found).toEqual([]);
