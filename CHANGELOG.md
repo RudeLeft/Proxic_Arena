@@ -4,6 +4,38 @@ What changed for players and for whoever runs the server, in plain
 words, newest first. Each release on GitHub carries the same notes
 (1.43.0 was not published on its own: its notes are in 1.44.0's).
 
+## 1.82.0 — 2026-12-04
+
+Tidier pages, a much bigger badge wall, longer seasons and a Belt that can't be sat on. Games play as before, and every page loads as fast as it did.
+
+**Every page**
+- Titles stand on their own, with no grey explanation lines or counts beside them.
+- "Open the Hall" is a proper button.
+
+**Hall of Champions**
+- **48 badges in four tiers:** Legendary, Epic, Rare and Common, twelve each, every badge in the tier that matches how hard it is. There are 17 new badges, including:
+  - Legendary: Perfect Season, Grand Slam, Dynasty, Clean Sweep, Infinite;
+  - Epic: By a Thread, Pacifist, Board Wipe, Mana Screwed;
+  - Rare: Domain, Hat-trick, Old Rivals, Blackjack;
+  - Common: Mono Mage, Life to Spare, Generous, Mana Flooded.
+
+  Pacifist, Board Wipe, Mana Screwed, Domain and Mana Flooded count from the first game after this update. The others count past games too.
+- The leaderboard shows every badge a player has, and the wall shows every holder's face. There's no more "+8".
+- Records, Rivalries, Latest and Past seasons are shown as cards, and every record is listed (scroll the panel).
+- **Overkill** now reads "Won with your opponent at −10 life or below."
+- **Seasons are now two months.** The current one runs through December and January, and trophies are handed out on 1 February. Then come February-March, April-May, and so on. Past one-month seasons and their trophies are unchanged.
+- **The Belt must be defended every three days**, or it passes to the top-rated active player. Everything up to this update keeps the old seven-day rule, so no past reign changes, and today's holder has until 7 December at the latest.
+
+**Deck Depot**
+- The Deck Builder box sits at the top of your library, with a button to get the newest Deck Builder.
+- Before you pick a deck, the page shows the Arena's deck picture, with no line under it.
+
+**Account**
+- Your picture sits neatly inside its gold ring.
+
+**For whoever runs the server**
+- Update as usual (Check for Updates, then Update Stack). The database adds a few columns by itself for the new badge counts.
+
 ## 1.81.0 — 2026-12-03
 
 Every page outside the game is redesigned in one style: page and panel titles in the card-title font, one kind of button everywhere, and tidier panels. The game itself looks and plays as before, and every page loads as fast as it did.
