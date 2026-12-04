@@ -67,7 +67,10 @@ class HallKept(
         return low
     }
 
-    /** The kept part for [now] (in [season], named by its first month): the one kept while it still holds, else worked out again. */
+    /**
+     * The kept part for [now] (in [season], named by its first month): the
+     * one kept while it still holds, else worked out again.
+     */
     fun at(
         now: Instant,
         season: YearMonth,

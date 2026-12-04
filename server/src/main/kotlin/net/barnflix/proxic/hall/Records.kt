@@ -52,7 +52,10 @@ class RecordCounts {
         at: Instant,
     ) = offer(MOST_GAMES, userId, Best(count, at))
 
-    /** A played-out win: its turn, time, the rating gap it beat, the rating it reached, and its season ("2026-11", or "2026-12/2027-01" from spec 0142). */
+    /**
+     * A played-out win: its turn, time, the rating gap it beat, the rating it
+     * reached, and its season ("2026-11", or "2026-12/2027-01" from spec 0142).
+     */
     fun win(
         game: HallGame,
         gap: Int,
