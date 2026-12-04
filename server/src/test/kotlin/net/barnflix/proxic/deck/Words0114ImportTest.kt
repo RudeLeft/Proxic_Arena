@@ -139,7 +139,7 @@ class Words0114ImportTest {
             )
         assertEquals("INVALID_ARTWORK", result.code)
         assertEquals("Some pictures in this deck can't be used:", result.detail)
-        assertEquals(listOf("The picture for Mountain is not a PNG or JPEG file."), result.problems)
+        assertEquals(listOf("The picture for Mountain is not a PNG, JPEG or WebP file."), result.problems)
     }
 
     @Test

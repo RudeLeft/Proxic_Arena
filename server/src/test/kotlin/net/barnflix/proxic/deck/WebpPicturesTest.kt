@@ -303,27 +303,26 @@ class WebpPicturesTest {
         assertEquals("jpg", ArtStore(data, missing).fileFor(sha, closeUp = false)!!.extension, "still served")
     }
 
-    // --- F-0121-F: the Deck Builder side is unchanged ------------------------
+    // --- F-0121-F, amended by spec 0147: a WebP art crop is still refused -----
 
     @Test
-    fun `F-0121-F a package with a WebP card picture is still refused, with today's words`() {
+    fun `F-0121-F a WebP art crop is still refused, with today's words (a WebP card picture is spec 0147's)`() {
         val zip = File(dir, "Deck.zip")
         ZipOutputStream(zip.outputStream()).use { out ->
             out.putNextEntry(ZipEntry("Deck.txt"))
             out.write("60 Mountain\n".toByteArray())
             out.closeEntry()
-            out.putNextEntry(ZipEntry("real_cards/Mountain [SET].webp"))
+            out.putNextEntry(ZipEntry("art_crops/Mountain [SET].webp"))
             out.write(ByteArray(40))
             out.closeEntry()
         }
         val refused = assertIs<PackageResult.Rejected>(PackageInspector.inspect(zip))
         assertEquals("UNEXPECTED_ENTRY", refused.code)
         assertEquals(
-            "This deck file has a file Arena doesn't expect: \"real_cards/Mountain [SET].webp\". " +
+            "This deck file has a file Arena doesn't expect: \"art_crops/Mountain [SET].webp\". " +
                 "Export the deck again.",
             refused.detail,
         )
-        assertEquals(listOf("png", "jpeg"), PackageLimits.PICTURE_FORMATS, "what /api/deck-rules says")
     }
 
     // --- the real encoder (CI and the Docker stacks) -------------------------

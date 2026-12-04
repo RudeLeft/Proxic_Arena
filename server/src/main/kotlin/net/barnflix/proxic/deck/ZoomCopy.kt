@@ -147,7 +147,7 @@ object ZoomCopy {
         val childBefore = childCpuMillis()
         waiting.forEach { original ->
             val sha = original.nameWithoutExtension
-            runCatching { ImageIO.read(original)?.let { store.makeCopies(sha, it, original) } }
+            runCatching { store.decode(original)?.let { store.makeCopies(sha, it, original) } }
                 .onFailure { log.warn("picture copies for {} not made: {}", sha, it.javaClass.simpleName) }
             if (store.needsCopies(original)) failed++ else made++
         }

@@ -81,7 +81,9 @@ object PackageLimits {
     /**
      * Spec 0051 -- the picture formats a package may carry, as
      * `/api/deck-rules` tells the Deck Builder. JPEG: the Deck Builder's
-     * light card pictures and Scryfall's art crops.
+     * light card pictures and Scryfall's art crops. WebP (spec 0147): the
+     * Deck Builder's close-ups, made once from the scan, card pictures
+     * only (an art crop stays Scryfall's JPEG).
      */
-    val PICTURE_FORMATS = listOf("png", "jpeg")
+    val PICTURE_FORMATS = listOf("png", "jpeg", "webp")
 }

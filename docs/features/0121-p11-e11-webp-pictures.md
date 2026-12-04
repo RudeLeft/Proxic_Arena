@@ -95,7 +95,10 @@ None open: the look and the quality were decided on 2026-11-27. Approving this s
 
 ## Amendments
 
-None yet.
+- **2026-12-04, spec 0147** (owner, by prompt): the Deck Builder may now send a card picture as WebP, and
+  `/api/deck-rules` lists `png, jpeg, webp`. A WebP original is its own close-up (no second encode); it gets
+  only the 384-wide table copy. F-0121-F now covers a WebP **art crop**, still refused. See
+  `docs/features/0147-deck-builder-sends-webp.md`.
 
 ## As built (2026-11-27)
 

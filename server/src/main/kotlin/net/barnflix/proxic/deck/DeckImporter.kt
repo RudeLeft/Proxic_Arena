@@ -583,7 +583,7 @@ private fun insertTokens(
 private val SHA256 = Regex("^[0-9a-f]{64}$")
 
 /** A picture's extension, as frontNameOf drops it. */
-internal val PICTURE_EXTENSION = Regex("\\.(png|jpe?g)$", RegexOption.IGNORE_CASE)
+internal val PICTURE_EXTENSION = Regex("\\.(png|jpe?g|webp)$", RegexOption.IGNORE_CASE)
 
 /**
  * Spec 0022 -- `{"real_cards/Pongify [PLC].png": "<sha-256>", ...}`, or null

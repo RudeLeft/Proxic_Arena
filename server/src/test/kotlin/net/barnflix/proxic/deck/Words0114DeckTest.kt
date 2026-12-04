@@ -199,7 +199,7 @@ class Words0114DeckTest {
     fun `W2-087 not a picture, named by its card`() {
         val result = refused(tmp("script.png").apply { writeText("<script>") }, "real_cards/Lightning Bolt [M10].png")
         assertEquals("NOT_A_PICTURE", result.code)
-        assertEquals("The picture for Lightning Bolt is not a PNG or JPEG file.", result.detail)
+        assertEquals("The picture for Lightning Bolt is not a PNG, JPEG or WebP file.", result.detail)
     }
 
     @Test

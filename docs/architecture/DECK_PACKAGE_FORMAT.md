@@ -37,6 +37,7 @@ The archive filename is **not** meaningful. It is a label.
 <DeckName>.txt                            exactly one, at the root
 real_cards/<front face name> [SET].png    zero or more (cards and token cards)
                                   or .jpg / .jpeg  (spec 0051)
+                                  or .webp         (spec 0147)
 art_crops/<front face name> [SET].jpg     zero or more (spec 0051; .jpeg too)
 pictures.json                             optional (spec 0022)
 ```
@@ -49,6 +50,13 @@ window shows the crop; without one it zooms into the picture as before.
 `/api/deck-rules` says what Arena takes (`format.pictures`: formats
 `png`, `jpeg`; `artCrops`), and a Deck Builder finding no such field
 sends PNGs and no crops. `pictures.json` may name art crops too.
+
+**Spec 0147.** A card picture may be a WebP: the Deck Builder's
+close-up, made once from Scryfall's PNG scan at quality 90 (the deck
+rules' `format.pictures.formats` lists `webp`). Arena keeps it as it
+came and serves it as the close-up, never squeezed again; it makes only
+the 384-wide table copy from it (read with libwebp's `dwebp`). An art
+crop stays a JPEG: `art_crops/*.webp` is refused.
 
 Nothing else is permitted. A package containing any other member is
 rejected, including a nested archive, a stray `notes.txt`, or a file
@@ -246,7 +254,7 @@ key:        front face name, lower-cased
 ### 5.3 A picture of one printing (spec 0053, Arena 1.32.0)
 
 ```text
-real_cards/<front face name> [<SET>-<COLLECTOR>].png|.jpg
+real_cards/<front face name> [<SET>-<COLLECTOR>].png|.jpg|.webp
 art_crops/<front face name> [<SET>-<COLLECTOR>].jpg
 e.g. real_cards/Mountain [DD1-60].jpg  for  6 Mountain [DD1:60]
 ```
@@ -281,7 +289,7 @@ Structural, in order, before anything is extracted
 | Each entry: not over the per-entry size limit | `ENTRY_TOO_LARGE` |
 | The whole package, expanded, not over its limit | `UNCOMPRESSED_TOO_LARGE` |
 | No two entries normalise to one path, case-insensitively | `DUPLICATE_PATH` |
-| Only the permitted members: the decklist, `real_cards/` PNGs or JPEGs, `art_crops/` JPEGs, `pictures.json` | `UNEXPECTED_ENTRY` |
+| Only the permitted members: the decklist, `real_cards/` PNGs, JPEGs or WebPs, `art_crops/` JPEGs, `pictures.json` | `UNEXPECTED_ENTRY` |
 | Expansion ratio ≤ 10 | `COMPRESSION_RATIO` |
 | ≤ 500 images | `TOO_MANY_IMAGES` |
 | Exactly one decklist | `NO_DECK_LIST`, `MULTIPLE_DECK_LISTS` |
@@ -303,7 +311,7 @@ Then content, in this order (`DeckImporter.runImport`):
 | The deck's name is not one this account already uses | `DECK_NAME_TAKEN` |
 | Open Format legality, the rest (after Forge) | `DECK_NOT_LEGAL` |
 | Every card resolves in Forge | `CARDS_NOT_RESOLVED` |
-| Every image decodes as a PNG or a JPEG, of a reasonable size | `INVALID_ARTWORK` |
+| Every image decodes as a PNG, a JPEG or a WebP, of a reasonable size | `INVALID_ARTWORK` |
 | Every picture `pictures.json` names is in one of the sender's decks | `PICTURE_NOT_HELD` |
 
 (Corrected 2026-11-18: the duplicate check runs first, straight after

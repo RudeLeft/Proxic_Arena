@@ -47,6 +47,14 @@ internal class PictureCopies(
         }
 
         val closeUp = jpegCloseUp(sha)
+        if (!done(zoom, sha) && original.extension == WEBP) {
+            // Spec 0147: a WebP original (the Deck Builder's close-up, made once
+            // from the scan) is its own close-up, never squeezed again: marked
+            // as done, so [ArtStore.fileFor] serves the original.
+            zoom.resolve(sha.substring(0, 2)).mkdirs()
+            file(zoom, sha, NO_WEBP).createNewFile()
+            closeUp.delete()
+        }
         if (!done(zoom, sha)) {
             val made =
                 webpCopy(sha, "close-up", webp(sha, closeUp = true), original) { target ->

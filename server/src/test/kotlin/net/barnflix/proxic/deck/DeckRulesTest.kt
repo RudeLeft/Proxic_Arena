@@ -46,7 +46,7 @@ class DeckRulesTest {
         assertTrue("relentless rats" !in unlimited)
         // Spec 0121, F-0121-F: Arena makes WebP copies itself; the Deck Builder still sends PNG and JPEG.
         val formats = format["pictures"]!!.jsonObject["formats"]!!.jsonArray.map { it.jsonPrimitive.content }
-        assertEquals(listOf("png", "jpeg"), formats)
+        assertEquals(listOf("png", "jpeg", "webp"), formats)
         val sides = format["sideDecks"]!!.jsonObject
         assertEquals(15, sides["CONTRAPTIONS"]!!.jsonObject["minCards"]!!.jsonPrimitive.int)
         assertEquals(1, sides["ATTRACTIONS"]!!.jsonObject["maxCopies"]!!.jsonPrimitive.int)

@@ -5,6 +5,7 @@ import java.awt.image.BufferedImage
 import java.io.File
 import java.nio.file.Files
 import java.util.concurrent.TimeUnit
+import javax.imageio.ImageIO
 
 // Card pictures as WebP at quality 80 -- spec 0121 (Phase 11 P11-E11, owner
 // 2026-11-27: "I honestly cannot tell at 80").
@@ -114,7 +115,7 @@ class CwebpEncoder(
         /** The one the server uses: asked once whether it is there. */
         val shared: CwebpEncoder by lazy { CwebpEncoder() }
 
-        private fun niceCommand(): List<String> =
+        internal fun niceCommand(): List<String> =
             listOf("/usr/bin/nice", "/bin/nice")
                 .firstOrNull { File(it).canExecute() }
                 ?.let { listOf(it, "-n", "$NICENESS") }
@@ -147,6 +148,75 @@ class CwebpEncoder(
         private const val RGB = 3
         private const val RED_SHIFT = 16
         private const val GREEN_SHIFT = 8
+    }
+}
+
+/** Reads a WebP into pixels; throws when it could not. */
+fun interface WebpDecoder {
+    /** [source]'s pixels. */
+    fun decode(source: File): BufferedImage
+}
+
+/** The decoder is not on this machine: a WebP card picture cannot be checked or copied. */
+class DecoderMissing(
+    message: String,
+) : Exception(message)
+
+/**
+ * Spec 0147 -- libwebp's `dwebp`, one child process per picture, for the
+ * WebP card pictures the Deck Builder sends (Java's ImageIO cannot read
+ * WebP). Run as [CwebpEncoder] runs `cwebp` and for the same reasons: a
+ * crash stays in its own process, at a low priority, with a time limit. The
+ * pixels come back as a PNG in the temporary folder, which ImageIO reads.
+ */
+class DwebpDecoder(
+    private val command: String = "dwebp",
+    private val timeoutSeconds: Long = CwebpEncoder.TIMEOUT_SECONDS,
+) : WebpDecoder {
+    private val log = LoggerFactory.getLogger(DwebpDecoder::class.java)
+
+    /** Whether `dwebp` answered when first asked: asked once. */
+    val available: Boolean by lazy {
+        val answered =
+            runCatching {
+                val process =
+                    ProcessBuilder(command, "-version")
+                        .redirectErrorStream(true)
+                        .redirectOutput(ProcessBuilder.Redirect.DISCARD)
+                        .start()
+                process.waitFor(VERSION_TIMEOUT_SECONDS, TimeUnit.SECONDS) && process.exitValue() == 0
+            }.getOrDefault(false)
+        if (!answered) log.warn("the picture decoder ({}) is missing: WebP card pictures can't be read", command)
+        answered
+    }
+
+    override fun decode(source: File): BufferedImage {
+        if (!available) throw DecoderMissing("$command is not installed")
+        val pixels = Files.createTempFile("proxic-picture-", ".png").toFile()
+        try {
+            val arguments =
+                CwebpEncoder.niceCommand() + listOf(command, "-quiet", source.absolutePath, "-o", pixels.absolutePath)
+            val process =
+                ProcessBuilder(arguments)
+                    .redirectErrorStream(true)
+                    .redirectOutput(ProcessBuilder.Redirect.DISCARD)
+                    .start()
+            if (!process.waitFor(timeoutSeconds, TimeUnit.SECONDS)) {
+                process.destroyForcibly()
+                error("$command took longer than $timeoutSeconds s")
+            }
+            check(process.exitValue() == 0) { "$command failed (exit ${process.exitValue()})" }
+            return checkNotNull(ImageIO.read(pixels)) { "$command wrote nothing readable" }
+        } finally {
+            pixels.delete()
+        }
+    }
+
+    companion object {
+        private const val VERSION_TIMEOUT_SECONDS = 10L
+
+        /** The one the server uses: asked once whether it is there. */
+        val shared: DwebpDecoder by lazy { DwebpDecoder() }
     }
 }
 

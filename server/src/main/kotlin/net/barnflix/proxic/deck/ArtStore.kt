@@ -42,6 +42,8 @@ class ArtStore(
     dataRoot: File,
     /** Spec 0121 -- the WebP writer: libwebp's `cwebp`, or a stand-in in tests. */
     private val encoder: WebpEncoder = CwebpEncoder.shared,
+    /** Spec 0147 -- the WebP reader for the Deck Builder's WebP pictures: libwebp's `dwebp`, or a stand-in. */
+    private val decoder: WebpDecoder = DwebpDecoder.shared,
 ) {
     private val originals = File(dataRoot, "art/original")
     private val display = File(dataRoot, "art/display")
@@ -99,6 +101,11 @@ class ArtStore(
      * picture already stored with its copies is recognised by its hash
      * before anything is decoded: identical bytes were decoded and
      * checked when they first came.
+     *
+     * Spec 0147: a WebP card picture is accepted too (the Deck Builder's
+     * close-up, made once from the scan). It is read by [decoder] and kept as
+     * it came, and it IS its own close-up ([PictureCopies]): never squeezed
+     * again.
      */
     fun store(
         source: File,
@@ -120,18 +127,15 @@ class ArtStore(
         val header = ByteArray(PNG_HEADER_BYTES)
         val headerRead = source.inputStream().use { it.readNBytes(header, 0, header.size) }
         val kind =
-            when {
-                headerRead >= PNG_MAGIC.size && header.copyOf(PNG_MAGIC.size).contentEquals(PNG_MAGIC) -> PNG
-                headerRead >= JPEG_MAGIC.size && header.copyOf(JPEG_MAGIC.size).contentEquals(JPEG_MAGIC) -> JPEG
-                else -> return ArtResult.Rejected("NOT_A_PICTURE", "$card is not a PNG or JPEG file.")
-            }
+            kindOf(header, headerRead)
+                ?: return ArtResult.Rejected("NOT_A_PICTURE", "$card is not a PNG, JPEG or WebP file.")
 
         // The size, from the header, BEFORE decoding (2026-10-22 review).
         // A picture of one colour compresses about a thousand to one, so a
         // file well under the byte limit can claim 40,000 x 40,000 and
         // decode to gigabytes -- the server's memory, for everyone. A
         // JPEG's size is read by the decoder's reader without decoding.
-        val claimed = if (kind == PNG) dimensionsOf(header, headerRead) else jpegDimensionsOf(source)
+        val claimed = claimedSize(kind, header, headerRead, source)
         if (claimed == null || !reasonable(claimed.first, claimed.second)) {
             return ArtResult.Rejected(
                 "UNREASONABLE_DIMENSIONS",
@@ -149,7 +153,7 @@ class ArtStore(
         }
 
         val image: BufferedImage =
-            runCatching { ImageIO.read(source) }.getOrNull()
+            decode(source, kind)
                 ?: return ArtResult.Rejected("UNDECODABLE_IMAGE", "$card could not be opened.")
 
         if (!reasonable(image.width, image.height)) {
@@ -186,6 +190,17 @@ class ArtStore(
         original: File,
     ) = copies.make(sha, image, original)
 
+    /** A picture's pixels, by its kind (a stored original's is its extension); null when it cannot be read. */
+    internal fun decode(
+        source: File,
+        kind: String = source.extension,
+    ): BufferedImage? =
+        if (kind == WEBP) {
+            runCatching { decoder.decode(source) }.getOrNull()
+        } else {
+            runCatching { ImageIO.read(source) }.getOrNull()
+        }
+
     /** Whether a stored original still lacks a copy it should have ([PictureCopies.needed]). */
     internal fun needsCopies(original: File): Boolean = copies.needed(original)
 
@@ -195,11 +210,11 @@ class ArtStore(
         sha256: String,
     ): File = File(File(root, sha256.substring(0, 2)), "$sha256.png")
 
-    /** The stored original, a PNG or (spec 0051) a JPEG; the PNG's path when neither exists. */
+    /** The stored original, a PNG, (spec 0051) a JPEG or (spec 0147) a WebP; the PNG's path when none exists. */
     fun originalPath(sha256: String): File {
         val png = pathFor(originals, sha256)
-        val jpeg = File(png.parentFile, "$sha256.$JPEG")
-        return if (!png.isFile && jpeg.isFile) jpeg else png
+        return listOf(png, File(png.parentFile, "$sha256.$JPEG"), File(png.parentFile, "$sha256.$WEBP"))
+            .firstOrNull { it.isFile } ?: png
     }
 
     /**
@@ -232,9 +247,9 @@ class ArtStore(
         return copy ?: originalPath(sha256).takeIf { it.isFile }
     }
 
-    /** Every original, PNG or JPEG, for filling in copies made after it. */
+    /** Every original, PNG, JPEG or WebP, for filling in copies made after it. */
     val originalFiles: Sequence<File>
-        get() = originals.walkTopDown().filter { it.isFile && (it.extension == PNG || it.extension == JPEG) }
+        get() = originals.walkTopDown().filter { it.isFile && it.extension in ORIGINAL_KINDS }
 
     private fun sha256(file: File): String {
         val digest = MessageDigest.getInstance("SHA-256")
@@ -258,6 +273,53 @@ class ArtStore(
 
         private const val PNG = "png"
         private const val JPEG = "jpg"
+
+        /** Spec 0147 -- the Deck Builder's WebP card pictures. */
+        private const val WEBP = "webp"
+        private val ORIGINAL_KINDS = setOf(PNG, JPEG, WEBP)
+
+        /** The kind of picture its first bytes say: a PNG, a JPEG or (spec 0147) a WebP; null for anything else. */
+        private fun kindOf(
+            header: ByteArray,
+            length: Int,
+        ): String? =
+            when {
+                length >= PNG_MAGIC.size && header.copyOf(PNG_MAGIC.size).contentEquals(PNG_MAGIC) -> PNG
+                length >= JPEG_MAGIC.size && header.copyOf(JPEG_MAGIC.size).contentEquals(JPEG_MAGIC) -> JPEG
+                isWebp(header, length) -> WEBP
+                else -> null
+            }
+
+        /**
+         * The size a picture's header claims, read without decoding: a PNG's
+         * from its IHDR, a WebP's from its frame header, a JPEG's by the
+         * decoder's reader.
+         */
+        private fun claimedSize(
+            kind: String,
+            header: ByteArray,
+            length: Int,
+            source: File,
+        ): Pair<Int, Int>? =
+            when (kind) {
+                PNG -> dimensionsOf(header, length)
+                WEBP -> runCatching { webpSize(source) }.getOrNull()
+                else -> jpegDimensionsOf(source)
+            }
+
+        /** A WebP begins `RIFF`, four bytes of length, then `WEBP`. */
+        private fun isWebp(
+            header: ByteArray,
+            length: Int,
+        ): Boolean =
+            length >= WEBP_SIGNATURE_BYTES &&
+                String(header, 0, RIFF.length, Charsets.US_ASCII) == RIFF &&
+                String(header, WEBP_AT, WEBP_TAG.length, Charsets.US_ASCII) == WEBP_TAG
+
+        private const val RIFF = "RIFF"
+        private const val WEBP_TAG = "WEBP"
+        private const val WEBP_AT = 8
+        private const val WEBP_SIGNATURE_BYTES = 12
 
         /** Signature, IHDR length and type, width, height. */
         private const val PNG_HEADER_BYTES = 24
