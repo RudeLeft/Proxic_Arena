@@ -1,6 +1,6 @@
 # 0147 — The Deck Builder sends WebP close-ups
 
-**Status:** **Draft, for the owner's approval** (2026-12-04). Written by the Deck Builder chat, which builds both halves (owner 2026-12-04: "This chat can build it but we need to make sure the documents and arena chat know what this chat is doing"). The Arena chat was told and confirmed the number and that none of these files are in flight for 0146 (2026-12-04). Nothing is built.
+**Status:** **Approved by the owner 2026-12-04** (by prompt: "Approve it"), with the close-up at **WebP 90** (option C, by prompt). Building. Written by the Deck Builder chat, which builds both halves (owner 2026-12-04: "This chat can build it but we need to make sure the documents and arena chat know what this chat is doing"). The Arena chat was told and confirmed the number and that none of these files are in flight for 0146 (2026-12-04). Nothing is built.
 **ROADMAP:** the row "Deck Builder sends WebP close-ups" (owner 2026-11-27, P11-E11 research; spec 0121 left it out on purpose).
 **Canvas:** `local/canvases/webp-send-0147.html` (the same three card details made each way, side by side, with sizes and closeness to the scan).
 
@@ -70,6 +70,8 @@ Out:
 | F-0147-H | Sizes before and after for the two real decks and the 275-card Lab set: upload bytes and close-up bytes | measurement, in the As built |
 
 ## Decisions for the owner
+
+Both taken 2026-12-04, by prompt: **C** (WebP 90) and "Approve it".
 
 1. **The close-up's quality** (canvas, every strip): **A** WebP 80 (same size as players get today, closer to the scan, lightest upload), **B** WebP 85, or **C** WebP 90 (closest to the scan, upload about today's).
 2. **Approve the spec** (both halves, Arena first).
