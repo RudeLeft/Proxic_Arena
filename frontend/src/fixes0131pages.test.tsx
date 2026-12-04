@@ -139,7 +139,7 @@ describe("F-0131-I · the Hall's countdown moves with the clock", () => {
         endsAt: new Date(now + 2 * 3_600_000 + 60_000).toISOString(),
         places: [],
       },
-      belt: { holder: null, since: null, defences: 0, defendBy: null, idleDays: 7 },
+      belt: { holder: null, since: null, defences: 0, defendBy: null, idleDays: 3 },
       board: [],
       allTime: [],
       qualifying: [],

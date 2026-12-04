@@ -96,3 +96,97 @@ Out: the points (Elo) themselves; Belt challenges (5B); "up for grabs" (5C).
 ## Amendments
 
 None.
+
+## As built (2026-12-03, branch p0142)
+
+Built on branch `p0142` from `ca9f6217` (0140 and 0141 built). "RUN" = run here on this tree; "SOURCE" = read
+from the code; "INFERENCE" = not proven (EVID-001). Evidence pictures, logs and numbers are in the owner's
+git-ignored `local/notes/p0142/`.
+
+### Server (SOURCE, RUN)
+
+- **The Belt:** `hall/Belt.kt` `IDLE` = 3 days (was 7). `defendBy` is the later of taking it and the holder's
+  last finished game, plus three days; the Hall's `belt.idleDays` says 3, and every Belt word on the pages is
+  built from it. The Belt is worked out from the saved games each time, as before (spec 0048 did the same
+  with 14 → 7), so the three days apply to its whole history since 2026-10-27: a past reign with a gap of more
+  than three days between the holder's games now ends there, and the current holder, reigns, Usurper / Iron
+  Wall and the Longest Belt reign / Most Belt defences records can come out differently from 1.81.0 on the
+  live server the first time it is read (INFERENCE: not checked against the live data).
+- **Seasons:** `hall/Seasons.kt` names each season by its first month (a `YearMonth`). `Seasons.TWO_MONTHS_FROM`
+  = 2026-12 (the change-over, cited to this spec): every month before it is its own season as before; from it
+  `startOf(month)` pairs Dec-Jan, Feb-Mar, Apr-May, Jun-Jul, Aug-Sep, Oct-Nov. `seasonOf(at)` (was `monthOf`),
+  `pastSeasons`, `endsAt` (the first moment after the season's last month, in the server's zone), `number`
+  (counted one per month before the change and one per two months from it, so numbering runs on: October 1,
+  November 2, December-January 3, February-March 4 when October 2026 was the first), `gamesIn` (now by the
+  season's first and last instants, one comparison per game), `lastMonth`, `label` ("2026-11" or
+  "2026-12/2027-01").
+- Everything season-based follows from those, unchanged otherwise: `Hall.places` (the lobby's STANDINGS rings
+  and Around the Arena), the Hall's board, the day-ago table, `steadyUntil`, `HallWalk` (one table per season;
+  Speed Demon and Giant Slayer "this season"; the finished seasons' Season Champion, Podium, Wooden Spoon,
+  Perfect Season, Clean Sweep, Dynasty, earned at the season's `endsAt`; "Most wins in a season" counted over
+  both months, its detail the season's label), and `HallKept`, whose `until` already used `seasons.endsAt`,
+  so the kept walk is redone at the end of a two-month season (and not at the end of December).
+- `SeasonView.lastMonth` (new, left out for a one-month season): "2027-01" for December-January.
+
+### Pages (SOURCE, RUN)
+
+- `hall.ts`: `BELT_DAYS` 3, `REMIND_MS` one day (the lobby's "Defend your belt by …" now shows one day or less
+  before the date; it was two), `seasonName` ("November", "December and January"), `seasonWords` for Most wins
+  in a season ("December 2026 and January 2027").
+- `HallPage.tsx`: the standings' title "December and January standings"; the countdown under the podium reads
+  the season's own `endsAt` (as before, now 58 days on 3 December); Past seasons' cards name both months of a
+  two-month season; the badge wall's "This season ends Feb 1" (it worked the date out from the month, so it
+  would have said Jan 1); the Belt's rule line "Beat the holder to take the Belt. Finish a game every three
+  days, or the Belt passes to the top-rated active player." (was "If the holder doesn't finish a game for seven
+  days, it passes to the top-rated active player."); "How rating works" now starts "A season is two months, and
+  everyone starts it at 1000." The Latest line "X hadn't played for three days" and the Admin Belt line follow
+  `idleDays` / `defendBy`. Elo, K = 32, start 1000 and five games to be ranked are unchanged.
+- The standings' title fits: at 1920x1080 it is 308 px wide in a 1,210 px panel head (RUN, Edge,
+  `local/notes/p0142/facts.json`), so Linux Chromium's wider fallback font has room.
+
+### Tests (RUN)
+
+- F-0142-A, C, D and the kept walk: `server/.../hall/HallSeasons0142Test.kt` (8 tests): idle at three days
+  hands the Belt to the season leader, at two days 23 hours it does not, defend-by = last game + 3 days, a game
+  in time moves it on; the month → season table across the change (Oct, Nov one month; Dec+Jan; Feb+Mar; …
+  Dec 2027+Jan 2028) and each `endsAt`; numbers and trophies across the change (Oct 1, Nov 2, Dec-Jan 3 with 13
+  games over both months and Ash first, Feb-Mar 4); a November view as before; Podium / Season Champion /
+  Perfect Season / Wooden Spoon earned at 2027-02-01 and none at 2027-01-01; Most wins in a season counts both
+  months ("2026-12/2027-01"); a December turn-four win is Speed Demon in January; `HallKept.holds` ends
+  2027-02-01. Bites (TEST-004): with the change-over moved to 2099 and `IDLE` back to 7 days, 7 of the 8 fail
+  (the November one is meant to pass on both); with `HallKept` given a one-month end, the kept-walk test fails.
+- Updated for the new numbers (none deleted): `HallTest` (idle three days; `idleDays` 3), `HallCacheTest` (the
+  Belt falls due on the 13th, not the 17th), `HallKeptTest` (the next season starts in February),
+  `HallBadgesTest` (Longest Belt reign: the holders now play every two days to keep it).
+- F-0142-B: `frontend/src/belt0142.test.ts` scans the page code and the server's Hall code for "seven days" /
+  "7 days" / "7-day" / `ofDays(7)` about the Belt (none), and pins 3 days, the one-day reminder and "hadn't
+  played for three days". F-0142-E (unit half): `hall0134.test.tsx` "spec 0142" block (the two-month title,
+  "Trophies are handed out in 47 days" from 15 December, the rule line, "This season ends Feb 1", the help, Past
+  seasons with both months, Most wins in a season). `hall.test.ts` reminds one day before, not two. Bites: the
+  title and wall date put back to one month fail the first; `REMIND_MS` back to two days fails `hall.test.ts`.
+- E2E on stack B (Edge, `local/notes/p0142/e2e-run-1.txt`): `belt-records.spec.ts` (updated: two days left of
+  three, the bar about 0.68, the reminder at half a day and not at a day and a half, Admin's "two days left"),
+  `lobby.spec.ts`, `account.spec.ts`, `pages0140.spec.ts`, `match-concede.spec.ts`: 29 passed.
+- F-0142-E (browser, RUN): stack B seeded with marked games (`seed-0142`: October and November round robins,
+  a December round robin, and Pat beating everyone just now), screenshots at 1920x1080, then the seed deleted
+  and the server restarted: `1-hall-1920x1080.png` (the Belt panel with the rule and "Defend by Sun, Dec 6 · two
+  days left", "December and January standings", "Trophies are handed out in 58 days"), `2-past-seasons.png`
+  (November and October, one month each), `1d-how-rating-works-1920x1080.png`, `3-lobby-1920x1080.png` /
+  `3b-around-the-arena.png` (Belt holder, "defend by Sun, Dec 6"), `4-account-1920x1080.png` /
+  `4b-your-season.png` (#1, 1,158, the December season). A finished two-month season in Past seasons cannot be
+  shown on a live server before February 2027: unit tests only.
+
+### Phase 11 limits (RUN)
+
+- No new read; no migration. **HallMeasure**, interleaved before (HEAD's Hall code) / after, three pairs,
+  `-PmeasureHall=2000,10000`, `local/notes/p0142/hallmeasure-interleaved-2.txt`. At 10,000 games, ms: `GET
+  /api/hall` 4.97 / 5.44 / 5.13 before, 4.76 / 4.46 / 4.75 after; `view()` 0.97 / 1.25 / 1.13 before, 0.83 /
+  0.79 / 0.81 after. At 2,000: `GET` 6.32 / 6.44 / 6.63 against 6.33 / 6.18 / 6.55. **Inside 10%.** A first
+  run (`hallmeasure-interleaved.txt`), with `gamesIn` still finding each game's season by its month, had
+  `view()` 10-15% slower (1.17 against 1.02 ms at 10,000): that is why `gamesIn` compares instants now.
+
+### Not done, or open
+
+- The Belt's three days replay over the Belt's whole history (above): who holds it on the live server may
+  change at release. Not checked against the live data.
+- "How rating works" says "A season is two months" although the seasons before December 2026 were one month.

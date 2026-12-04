@@ -81,7 +81,7 @@ function hall(over: Partial<Hall> = {}): Hall {
         { place: 2, userId: rude.userId, rating: 1051, wins: 8, games: 13 },
       ],
     },
-    belt: { holder: pat.userId, since: at(9), defences: 4, defendBy: at(-6), idleDays: 7 },
+    belt: { holder: pat.userId, since: at(9), defences: 4, defendBy: at(-6), idleDays: 3 },
     board: [
       row(pat.userId, 1, [
         { key: "belt", label: "Belt Holder" },
@@ -192,7 +192,7 @@ describe("spec 0134 · the Belt and the podium (F-0134-C)", () => {
     );
     expect(screen.getByTestId("belt-defend").querySelector("b")!.textContent).toMatch(/Dec 21$/);
     expect(belt.textContent).toContain(
-      "Beat the holder to take the Belt. If the holder doesn't finish a game for seven days, it passes to the top-rated active player.",
+      "Beat the holder to take the Belt. Finish a game every three days, or the Belt passes to the top-rated active player.",
     );
   });
 
@@ -330,5 +330,67 @@ describe("spec 0134 · records as cards", () => {
   it("an older server's record (no date) still reads", () => {
     expect(recordDetail(record("fastest-win", { detail: "Boros" }), () => "")).toBe("Boros");
     expect(recordDetail(record("win-streak"), () => "")).toBe("");
+  });
+});
+
+describe("spec 0142 · the Belt's three days and two-month seasons (F-0142-B, F-0142-E unit half)", () => {
+  const twoMonths = () =>
+    hall({
+      season: {
+        number: 3,
+        month: "2026-12",
+        lastMonth: "2027-01",
+        endsAt: "2027-02-01T00:00:00Z",
+        places: [{ place: 1, userId: pat.userId, rating: 1086, wins: 9, games: 12 }],
+      },
+      belt: { holder: pat.userId, since: at(1), defences: 0, defendBy: at(-2), idleDays: 3 },
+      past: [{ number: 1, month: "2026-11", endsAt: "2026-12-01T00:00:00Z", places: [], games: 4 }],
+    });
+
+  it("names the two-month season, counts down to its end, and says three days for the Belt", async () => {
+    await open(twoMonths());
+    expect(screen.getByRole("heading", { name: "December and January standings" })).toBeTruthy();
+    // 15 December noon to 1 February: 47 days and a half.
+    expect(screen.getByTestId("hall-countdown").textContent).toBe(
+      "Trophies are handed out in 47 days, then everyone starts again at 1000.",
+    );
+    const belt = screen.getByRole("region", { name: "The Champion's Belt" });
+    expect(belt.textContent).toContain(
+      "Finish a game every three days, or the Belt passes to the top-rated active player.",
+    );
+    expect(belt.textContent).not.toMatch(/seven/);
+    expect(screen.getByTestId("belt-defend").textContent).toMatch(/· two days left$/);
+    // A season badge not yet earned: the day after the season's second month.
+    expect(screen.getAllByText("This season ends Feb 1").length).toBeGreaterThan(0);
+    fireEvent.click(screen.getByRole("button", { name: "How rating works" }));
+    expect(screen.getByRole("tooltip").textContent).toContain("A season is two months");
+  });
+
+  it("Past seasons: a one-month season keeps its month, a two-month one shows both", async () => {
+    const served = twoMonths();
+    served.past = [
+      ...served.past,
+      {
+        number: 2,
+        month: "2026-12",
+        lastMonth: "2027-01",
+        endsAt: "2027-02-01T00:00:00Z",
+        places: [],
+        games: 9,
+      },
+    ];
+    await open(served);
+    fireEvent.click(screen.getByRole("tab", { name: "Past seasons" }));
+    const months = [...document.querySelectorAll(".pa-hp-ps-month")].map((m) => m.textContent);
+    expect(months).toEqual(["December and January", "November"]);
+  });
+
+  it("Most wins in a season names both months of a two-month season", () => {
+    const most = record("season-wins", {
+      label: "Most wins in a season",
+      detail: "2026-12/2027-01",
+    });
+    expect(recordDetail(most, () => "")).toBe("December 2026 and January 2027");
+    expect(recordDetail({ ...most, detail: "2026-11" }, () => "")).toBe("November 2026");
   });
 });

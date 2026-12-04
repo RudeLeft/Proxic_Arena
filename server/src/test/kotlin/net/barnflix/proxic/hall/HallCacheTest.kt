@@ -84,17 +84,18 @@ class HallCacheTest {
     @Test
     fun `the places are worked out again when the Belt falls due, with nothing else changed`() {
         // A wins the Belt from B on 10 November, then plays nothing: it falls
-        // due on the 17th and goes to the season's other leader, C.
+        // due on the 13th (three days, spec 0142) and goes to the season's
+        // other leader, C.
         val games =
             listOf(
                 game("B", "C", "C", Instant.parse("2026-11-08T12:00:00Z")),
                 game("A", "C", "A", Instant.parse("2026-11-10T12:00:00Z")),
             )
         val cache = HallCache { Hall(games, ZoneOffset.UTC) { true } }
-        var now = Instant.parse("2026-11-16T12:00:00Z")
+        var now = Instant.parse("2026-11-12T12:00:00Z")
         val standings = StandingsSource(PGSimpleDataSource(), cache) { now }
         assertEquals(id("A"), standings.standings().belt)
-        now = Instant.parse("2026-11-17T13:00:00Z")
+        now = Instant.parse("2026-11-13T13:00:00Z")
         assertEquals(id("C"), standings.standings().belt, "a kept answer past its defend-by date is not handed out")
     }
 }

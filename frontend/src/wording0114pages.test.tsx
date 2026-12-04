@@ -509,7 +509,7 @@ describe("the Hall (W2-055..W2-067, W2-154)", () => {
       since: new Date(NOW - 3 * 86_400_000).toISOString(),
       defences: 3,
       defendBy: new Date(NOW + 4 * 86_400_000).toISOString(),
-      idleDays: 7,
+      idleDays: 3,
     },
     board: [row(pat.userId, 1, 2), row(sam.userId, 2, -1)],
     allTime: [],
@@ -540,7 +540,7 @@ describe("the Hall (W2-055..W2-067, W2-154)", () => {
     expect(document.querySelector(".pa-hp-held")!.textContent).toMatch(/· defended three times$/);
     expect(
       screen.getByText(
-        "Beat the holder to take the Belt. If the holder doesn't finish a game for seven days, it passes to the top-rated active player.",
+        "Beat the holder to take the Belt. Finish a game every three days, or the Belt passes to the top-rated active player.",
       ),
     ).toBeTruthy();
     expect(screen.getByRole("columnheader", { name: "Rank" })).toBeTruthy();

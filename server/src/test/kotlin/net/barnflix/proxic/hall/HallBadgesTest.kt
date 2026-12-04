@@ -433,7 +433,11 @@ class HallBadgesTest {
         val games =
             listOf(
                 game("Pat", "Ash", "Pat", at = start),
+                // Spec 0142: a holder must finish a game every three days, so each defends in time.
+                game("Pat", "Ash", "Pat", at = start.plus(Duration.ofDays(2))),
+                game("Pat", "Ash", "Pat", at = start.plus(Duration.ofDays(4))),
                 game("Ash", "Pat", "Ash", at = start.plus(Duration.ofDays(5))),
+                game("Ash", "Pat", "Ash", at = start.plus(Duration.ofDays(7))),
                 game("Ash", "Pat", "Ash", at = start.plus(Duration.ofDays(9))),
             )
         // Pat held it five days; Ash has held it four so far.

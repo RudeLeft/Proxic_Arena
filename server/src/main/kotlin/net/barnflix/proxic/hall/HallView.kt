@@ -25,15 +25,18 @@ data class PlaceView(
     val games: Int,
 )
 
+@OptIn(ExperimentalSerializationApi::class)
 @Serializable
 data class SeasonView(
     val number: Int,
-    /** "2026-11" */
+    /** "2026-11": the season's first month. */
     val month: String,
     val endsAt: String,
     val places: List<PlaceView>,
     /** Spec 0141 -- the season's finished games (Past seasons' cards). */
     val games: Int = 0,
+    /** Spec 0142 -- "2027-01": the season's last month, left out for a one-month season. */
+    @EncodeDefault(EncodeDefault.Mode.NEVER) val lastMonth: String? = null,
 )
 
 @Serializable
@@ -43,7 +46,7 @@ data class BeltView(
     val defences: Int = 0,
     /** Spec 0048 -- when the holder must finish a game by. */
     val defendBy: String? = null,
-    /** Spec 0048 -- the rule's days, for the Hall's one plain line. */
+    /** Spec 0048 -- the rule's days, for the Hall's one plain line (3 since spec 0142). */
     val idleDays: Int = 0,
 )
 

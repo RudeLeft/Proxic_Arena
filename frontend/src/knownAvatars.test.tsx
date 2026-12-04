@@ -51,7 +51,7 @@ const hall = (avatars: Record<string, string | null>): Hall => ({
     endsAt: new Date(Date.now() + 86_400_000).toISOString(),
     places: [{ place: 1, userId: "u-pat", rating: 1100, wins: 3, games: 4 }],
   },
-  belt: { holder: "u-pat", since: null, defences: 0, defendBy: null, idleDays: 7 },
+  belt: { holder: "u-pat", since: null, defences: 0, defendBy: null, idleDays: 3 },
   board: [],
   allTime: [],
   qualifying: [],

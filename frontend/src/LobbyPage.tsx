@@ -637,7 +637,7 @@ function RoomsColumn({
     ? (lobby.rooms.find((r) => r.roomId === mine.roomId) ?? asListed(mine))
     : null;
 
-  // Spec 0048 — the holder, two days or less before the Belt is due.
+  // Spec 0048 — the holder, one day or less before the Belt is due (spec 0142; it was two).
   const defendBy = lobby.standings?.beltDefendBy ?? null;
   const remind = holdsBelt(lobby, me) && remindHolder(defendBy, now);
 

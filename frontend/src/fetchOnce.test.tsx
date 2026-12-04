@@ -36,7 +36,7 @@ const hall = (season: number): Hall => ({
     endsAt: new Date(Date.now() + 86_400_000).toISOString(),
     places: [],
   },
-  belt: { holder: null, since: null, defences: 0, defendBy: null, idleDays: 7 },
+  belt: { holder: null, since: null, defences: 0, defendBy: null, idleDays: 3 },
   board: [],
   allTime: [],
   qualifying: [],

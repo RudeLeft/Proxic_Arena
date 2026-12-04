@@ -24,8 +24,10 @@ export interface HallPlace {
 
 export interface HallSeason {
   number: number;
-  /** "2026-11" */
+  /** "2026-11": the season's first month. */
   month: string;
+  /** Spec 0142 — "2027-01": a two-month season's second month; absent for one month. */
+  lastMonth?: string | null;
   endsAt: string;
   places: HallPlace[];
   /** Spec 0141 — the season's finished games; absent from an older server. */
@@ -144,7 +146,7 @@ export interface Hall {
     defences: number;
     /** Spec 0048 — when the holder must finish a game by; null with no holder. */
     defendBy?: string | null;
-    /** Spec 0048 — the rule's days (7). */
+    /** Spec 0048 — the rule's days (3 since spec 0142). */
     idleDays?: number;
   };
   board: HallRow[];
@@ -189,6 +191,15 @@ export function monthName(month: string): string {
   });
 }
 
+/**
+ * Spec 0142 — a season's name: "November" (one month), "December and
+ * January" (two, from December 2026).
+ */
+export function seasonName(season: Pick<HallSeason, "month" | "lastMonth">): string {
+  const first = monthName(season.month);
+  return season.lastMonth ? `${first} and ${monthName(season.lastMonth)}` : first;
+}
+
 /** "12 days", "one day", "five hours" — how long the season has left (spec 0114 W2-068). */
 export function timeLeft(endsAt: string, now: number): string {
   const ms = Math.max(0, Date.parse(endsAt) - now);
@@ -206,11 +217,11 @@ export function heldFor(since: string | null, now: number): string {
   return `Held for ${countWords(days, "day")}`;
 }
 
-/** Spec 0048 — the rule's days when the server does not say (it always does). */
-export const BELT_DAYS = 7;
+/** Spec 0048 — the rule's days when the server does not say (it always does); 3 since spec 0142. */
+export const BELT_DAYS = 3;
 
-/** Spec 0048 — the holder is reminded in the lobby this close to the date. */
-export const REMIND_MS = 2 * 86_400_000;
+/** Spec 0048 — the holder is reminded in the lobby this close to the date (one day since spec 0142). */
+export const REMIND_MS = 1 * 86_400_000;
 
 /** "Sat, Nov 8" (spec 0114 W2-155: the American order the Deck Depot uses). */
 export function shortDate(at: string): string {
@@ -234,7 +245,7 @@ export function defendShare(defendBy: string, now: number, days: number = BELT_D
   return Math.min(1, Math.max(0, ms / (days * 86_400_000)));
 }
 
-/** Spec 0048 — whether the holder should be reminded now (2 days or less to go). */
+/** Spec 0048 — whether the holder should be reminded now (one day or less to go, spec 0142). */
 export function remindHolder(defendBy: string | null | undefined, now: number): boolean {
   return !!defendBy && Date.parse(defendBy) - now <= REMIND_MS;
 }
@@ -289,7 +300,7 @@ export function rivalryLast(rivalry: HallRivalry, name: (userId: string) => stri
 /**
  * Spec 0141 — a Latest card's words: the headline ("Pat beat RudeLeft",
  * "Dana and Bree drew", "Ash took over the Belt") and the line under it
- * ("turn nine", "takes the Belt", "RudeLeft hadn't played for seven days"),
+ * ("turn nine", "takes the Belt", "RudeLeft hadn't played for three days"),
  * without the time, which the card adds.
  */
 export function latestCard(
@@ -335,9 +346,20 @@ export function winsTo(a: number, b: number): string {
   return `${countWords(a, "win")} to ${numberWord(b)}`;
 }
 
-/** Spec 0114 W2-058: "every seven days", "every day". */
+/** Spec 0114 W2-058: "every three days", "every day". */
 export function everyDays(days: number): string {
   return days === 1 ? "day" : countWords(days, "day");
+}
+
+/**
+ * "Most wins in a season"'s season: "November 2026" for "2026-11"; spec 0142:
+ * "December 2026 and January 2027" for "2026-12/2027-01".
+ */
+export function seasonWords(detail: string): string {
+  return detail
+    .split("/")
+    .map((month) => `${monthName(month)} ${month.slice(0, 4)}`)
+    .join(" and ");
 }
 
 /** Spec 0134 — a record card's date: "Nov 28". */
@@ -364,7 +386,7 @@ export function recordDetail(record: HallRecord, name: (userId: string) => strin
     case "most-games":
       return ["games played out", when].filter(Boolean).join(" · ");
     case "season-wins":
-      return record.detail ? `${monthName(record.detail)} ${record.detail.slice(0, 4)}` : when;
+      return record.detail ? seasonWords(record.detail) : when;
     case "peak-rating":
       return when ? `reached ${when}` : "";
     case "biggest-upset":

@@ -10,10 +10,11 @@ import java.util.UUID
 // plays can still hold something. From BELT_START it belongs to spec
 // 0011's champion (the most wins before then). Whoever beats the holder
 // in a finished game takes it; a win by the holder is a defence. A
-// holder who plays no finished game for 7 days (spec 0048, owner
-// 2026-11-01; it was 14) hands it to the season leader at that moment, so
-// it never sits with somebody who has gone. An admin reset (spec 0048)
-// leaves it with nobody; the next game's winner takes it.
+// holder who plays no finished game for 3 days (spec 0142, owner
+// 2026-12-03; spec 0048 made it 7, and it was 14) hands it to the season
+// leader at that moment, so it never sits with somebody who has gone. An
+// admin reset (spec 0048) leaves it with nobody; the next game's winner
+// takes it.
 
 enum class BeltChange { TAKEN, VACATED, RESET }
 
@@ -161,7 +162,7 @@ class Belt(
         holder: UUID,
     ): UUID? =
         seasons
-            .table(seasons.monthOf(at), at)
+            .table(seasons.seasonOf(at), at)
             .ranked(1, counted)
             .firstOrNull { it.userId != holder }
             ?.userId
@@ -189,7 +190,7 @@ class Belt(
         /** When the Belt began (spec 0018's release). */
         val START: Instant = Instant.parse("2026-10-27T00:00:00Z")
 
-        /** A holder who plays nothing for this long hands it on (owner H7; 7 days, spec 0048). */
-        val IDLE: Duration = Duration.ofDays(7)
+        /** A holder who plays nothing for this long hands it on (owner H7; 3 days, spec 0142; it was 7, spec 0048). */
+        val IDLE: Duration = Duration.ofDays(3)
     }
 }

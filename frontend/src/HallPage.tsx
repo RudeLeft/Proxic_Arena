@@ -52,12 +52,13 @@ import {
   heldFor,
   lastGameText,
   latestCard,
+  everyDays,
   moveWords,
-  monthName,
   ratingText,
   recordDetail,
   recordValue,
   rivalryLast,
+  seasonName,
   standingText,
   timeLeft,
   winPercent,
@@ -241,7 +242,7 @@ function BeltPanel({ hall, lobby, now }: { hall: Hall; lobby: LobbyState; now: n
         {/* Spec 0048 — the rule, in one plain line (spec 0134: the canvas's words). */}
         <p className="pa-hp-rule">
           {hall.belt.holder
-            ? `Beat the holder to take the Belt. If the holder doesn't finish a game for ${countWords(days, "day")}, it passes to the top-rated active player.`
+            ? `Beat the holder to take the Belt. Finish a game every ${everyDays(days)}, or the Belt passes to the top-rated active player.`
             : "Nobody holds the belt. The next game's winner takes it."}
         </p>
       </div>
@@ -264,7 +265,7 @@ function Podium({ hall, lobby, now }: { hall: Hall; lobby: LobbyState; now: numb
     <section className="pa-panel pa-hp-podium-panel" aria-labelledby={headingId}>
       <div className="pa-panel-head">
         <h2 id={headingId} className="pa-panel-title">
-          {monthName(hall.season.month)} standings
+          {seasonName(hall.season)} standings
         </h2>
       </div>
       <ol className="pa-hp-places">
@@ -362,9 +363,9 @@ function RatingHelp() {
       </button>
       {open && (
         <span id={tipId} role="tooltip" className="pa-hp-help-tip">
-          Everyone starts each season at 1000. A win adds points and a loss takes them away; beating
-          a higher-rated player is worth more (up to 32), a lower-rated one less. A draw changes
-          nothing. You need five games in a season to be ranked.
+          A season is two months, and everyone starts it at 1000. A win adds points and a loss takes
+          them away; beating a higher-rated player is worth more (up to 32), a lower-rated one less.
+          A draw changes nothing. You need five games in a season to be ranked.
         </span>
       )}
     </span>
@@ -777,7 +778,7 @@ function PastCard({
   return (
     <li className="pa-hp-card pa-hp-ps">
       <span className="pa-hp-ps-head">
-        <span className="pa-name pa-hp-ps-month">{monthName(season.month)}</span>
+        <span className="pa-name pa-hp-ps-month">{seasonName(season)}</span>
         {season.games !== undefined && (
           <span className="pa-hp-ps-games">{countWords(season.games, "game")}</span>
         )}
@@ -930,7 +931,8 @@ function BadgeWall({ hall, lobby, me }: { hall: Hall; lobby: LobbyState; me: str
   const headingId = useId();
   const [filter, setFilter] = useState<WallFilter>("everyone");
   const sections = wallSections(wallEntries(hall, me), filter);
-  const [year, month] = hall.season.month.split("-").map(Number);
+  // Spec 0142 -- the day after the season's last month (a two-month season's second).
+  const [year, month] = (hall.season.lastMonth ?? hall.season.month).split("-").map(Number);
   const seasonEnds = new Date(Date.UTC(year!, month, 1)).toLocaleDateString("en-US", {
     month: "short",
     day: "numeric",

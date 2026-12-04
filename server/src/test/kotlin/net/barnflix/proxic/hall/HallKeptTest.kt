@@ -74,8 +74,9 @@ class HallKeptTest {
         val earlier = hall.view(start.plusSeconds(60), pat)
         assertNotSame(later.records, earlier.records)
         assertNull(earlier.records.firstOrNull { it.key == "belt-reign" })
-        val january = hall.view(Instant.parse("2027-01-02T12:00:00Z"), pat)
-        assertEquals("2027-01", january.season.month, "the new season")
-        assertEquals(listOf("2026-12"), january.past.map { it.month })
+        // Spec 0142: December and January are one season; February starts the next.
+        val february = hall.view(Instant.parse("2027-02-02T12:00:00Z"), pat)
+        assertEquals("2027-02", february.season.month, "the new season")
+        assertEquals(listOf("2026-12"), february.past.map { it.month })
     }
 }

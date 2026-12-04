@@ -67,10 +67,10 @@ class HallKept(
         return low
     }
 
-    /** The kept part for [now] (in [month]): the one kept while it still holds, else worked out again. */
+    /** The kept part for [now] (in [season], named by its first month): the one kept while it still holds, else worked out again. */
     fun at(
         now: Instant,
-        month: YearMonth,
+        season: YearMonth,
     ): Walked {
         val count = playedBy(now)
         kept
@@ -82,7 +82,7 @@ class HallKept(
         val belt = Belt(upToNow, seasons, counted, resets).at(now)
         // Spec 0135 -- the one walk: the season's and all time's tables, the
         // finished seasons, Latest's gains, and every badge's and record's counts.
-        val walk = HallWalk(upToNow, seasons, month, zone)
+        val walk = HallWalk(upToNow, seasons, season, zone)
         walk.seasonBadges(counted)
         walk.beltBadges(belt.reigns)
         walk.shareBadges(shares.filterValues { !it.isAfter(now) })
@@ -91,7 +91,8 @@ class HallKept(
             belt.reigns.lastOrNull()?.takeIf { it.to == null }?.let { reign ->
                 reign.from.plus(Duration.ofDays(Duration.between(reign.from, now).toDays() + 1))
             }
-        val until = listOfNotNull(seasons.endsAt(month), belt.defendBy?.takeIf { it.isAfter(now) }, nextDay).min()
+        // Spec 0142 -- the season's end is its own: a two-month season's is the end of its second month.
+        val until = listOfNotNull(seasons.endsAt(season), belt.defendBy?.takeIf { it.isAfter(now) }, nextDay).min()
         val fresh = Walked(now to until, count, belt, walk, Highlights(upToNow, walk, belt), counted)
         kept.set(fresh)
         return fresh

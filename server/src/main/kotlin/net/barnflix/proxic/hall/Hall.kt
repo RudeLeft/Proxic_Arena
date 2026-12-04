@@ -26,10 +26,10 @@ class Hall(
     val games = games.sortedWith(compareBy<HallGame> { it.endedAt }.thenBy { it.matchId })
     private val seasons = Seasons(this.games, zone)
 
-    /** This season's four places, for the lobby's rings (STANDINGS). */
+    /** This season's four places, for the lobby's rings (STANDINGS); spec 0142: the season may be two months. */
     fun places(now: Instant): Places {
-        val month = seasons.monthOf(now)
-        return Places.of(seasons.table(month, now), counted)
+        val season = seasons.seasonOf(now)
+        return Places.of(seasons.table(season, now), counted)
     }
 
     /**
@@ -41,7 +41,7 @@ class Hall(
      * as it stands.)
      */
     fun steadyUntil(now: Instant): Instant {
-        val seasonEnds = seasons.endsAt(seasons.monthOf(now))
+        val seasonEnds = seasons.endsAt(seasons.seasonOf(now))
         val defendBy = belt(now).defendBy?.takeIf { it.isAfter(now) } ?: return seasonEnds
         return minOf(seasonEnds, defendBy)
     }
@@ -62,18 +62,18 @@ class Hall(
         now: Instant,
         viewer: UUID,
     ): HallView {
-        val month = seasons.monthOf(now)
-        val kept = kept.at(now, month)
+        val season = seasons.seasonOf(now)
+        val kept = kept.at(now, season)
         val upToNow = games.subList(0, kept.count)
         val belt = kept.belt
         val walk = kept.walk
         val highlights = kept.highlights
         val seasonGames = walk.seasonGames
         val table = walk.season
-        val dayAgo = seasons.table(month, now.minus(DAY))
+        val dayAgo = seasons.table(season, now.minus(DAY))
         val rivalries = kept.rivalries
         return HallView(
-            season = seasonView(month, table),
+            season = seasonView(season, table),
             belt =
                 BeltView(
                     belt.holder?.toString(),
@@ -99,14 +99,14 @@ class Hall(
                     ?.let { if (it.a == viewer) it else Rivalry(it.b, it.a, it.bWins, it.aWins, it.draws, it.last) }
                     ?.toView(),
             latest = latest(upToNow, belt, walk.gains),
-            past = seasons.pastMonths(month).map { seasonView(it, walk.finished[it] ?: RatingTable()) },
+            past = seasons.pastSeasons(season).map { seasonView(it, walk.finished[it] ?: RatingTable()) },
             badges = kept.wall,
             progress = highlights.progress(viewer).map { BadgeProgressView(it.kind.key, it.have, it.need) },
         )
     }
 
     private fun seasonView(
-        month: java.time.YearMonth,
+        season: java.time.YearMonth,
         table: RatingTable,
     ): SeasonView {
         val places = Places.of(table, counted)
@@ -114,12 +114,14 @@ class Hall(
             places.podium.mapIndexed { index, line -> line.toPlace(index + 1) } +
                 listOfNotNull(places.last?.toPlace(LAST_PLACE))
         return SeasonView(
-            seasons.number(month),
-            month.toString(),
-            seasons.endsAt(month).toString(),
+            seasons.number(season),
+            season.toString(),
+            seasons.endsAt(season).toString(),
             views,
             // Each game is two lines of the table (a player's games each).
             table.all.sumOf { it.games } / 2,
+            // Spec 0142 -- a two-month season names its second month too.
+            Seasons.lastMonth(season).takeIf { it != season }?.toString(),
         )
     }
 

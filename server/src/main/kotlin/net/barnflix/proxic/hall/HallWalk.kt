@@ -31,7 +31,7 @@ class HallWalk(
 
     val allTime = RatingTable()
 
-    /** Each finished season's table (a month before this one that had a game). */
+    /** Each finished season's table (a season before this one that had a game), by its first month. */
     val finished = LinkedHashMap<YearMonth, RatingTable>()
 
     /** What each win was worth to the winner in its season's table (Latest). */
@@ -48,17 +48,20 @@ class HallWalk(
 
     init {
         var month: YearMonth? = null
+        var label = ""
         var table = RatingTable()
         for (game in games) {
-            val at = seasons.monthOf(game.endedAt)
+            // Spec 0142 -- the game's season (one month, or two from December 2026).
+            val at = seasons.seasonOf(game.endedAt)
             if (at != month) {
                 month?.let { finish(it, table) }
                 month = at
+                label = Seasons.label(at)
                 table = RatingTable()
                 beaten = HashMap()
                 records.newSeason()
             }
-            play(game, table, at == current)
+            play(game, table, at == current, label)
         }
         month?.let { finish(it, table) }
     }
@@ -67,6 +70,7 @@ class HallWalk(
         game: HallGame,
         table: RatingTable,
         thisSeason: Boolean,
+        season: String,
     ) {
         val winner = game.winner?.userId
         val loser = game.loser?.userId
@@ -78,7 +82,7 @@ class HallWalk(
         if (thisSeason) seasonGames += game
         counts.game(game, gap, thisSeason && leader != null && leader == loser, thisSeason)
         if (game.playedOut && winner != null) {
-            records.win(game, gap, table.line(winner).rating, seasons.monthOf(game.endedAt).toString())
+            records.win(game, gap, table.line(winner).rating, season)
             loser?.let { beaten.getOrPut(winner) { HashSet() } += it }
         }
         if (game.playedOut) game.seats.forEach { records.played(it.userId, counts.playedOut(it.userId), game.endedAt) }

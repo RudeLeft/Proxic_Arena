@@ -1,5 +1,6 @@
-// Spec 0048 — the Belt's 7-day rule as players see it, and the Admin
-// Belt and records tab (F-0048-C, F-0048-G).
+// Spec 0048 — the Belt's rule as players see it (three days since spec
+// 0142; it was seven), and the Admin Belt and records tab (F-0048-C,
+// F-0048-G, F-0142-E).
 //
 // What the server works out (who holds the Belt, when it is due, what a
 // purge deletes) is proved by HallTest and AdminPurgeTest on a real
@@ -25,7 +26,8 @@ test("the Hall says when the holder must defend the Belt, and the rule; after a 
 }) => {
   await signIn(page);
   const me = await myId(page);
-  const defendBy = new Date(Date.now() + 4 * DAY + 3_600_000).toISOString();
+  // Spec 0142: three days to defend it; two days and an hour are left.
+  const defendBy = new Date(Date.now() + 2 * DAY + 3_600_000).toISOString();
   let holder: string | null = me;
   await page.route("**/api/hall", async (route) => {
     const response = await route.fetch();
@@ -33,31 +35,32 @@ test("the Hall says when the holder must defend the Belt, and the rule; after a 
     hall.belt = holder
       ? {
           holder,
-          since: new Date(Date.now() - 3 * DAY).toISOString(),
+          since: new Date(Date.now() - DAY).toISOString(),
           defences: 2,
           defendBy,
-          idleDays: 7,
+          idleDays: 3,
         }
-      : { holder: null, since: null, defences: 0, defendBy: null, idleDays: 7 };
+      : { holder: null, since: null, defences: 0, defendBy: null, idleDays: 3 };
     await route.fulfill({ response, json: hall });
   });
 
   await page.goto("/hall");
   const belt = page.getByLabel("The Champion's Belt");
   await expect(page.getByTestId("belt-defend")).toHaveText(
-    /^Defend by \w{3}, \w{3} \d{1,2} · four days left$/,
+    /^Defend by \w{3}, \w{3} \d{1,2} · two days left$/,
   );
   // Spec 0134: the rule in the canvas's words, and the date in gold.
   await expect(belt).toContainText(
-    "Beat the holder to take the Belt. If the holder doesn't finish a game for seven days, it passes to the top-rated active player.",
+    "Beat the holder to take the Belt. Finish a game every three days, or the Belt passes to the top-rated active player.",
   );
   await expect(page.getByTestId("belt-defend").locator("b")).toHaveText(/^\w{3}, \w{3} \d{1,2}$/);
   const bar = await page.locator(".pa-hp-defend-bar i").evaluate((el) => {
     const parent = el.parentElement!.getBoundingClientRect().width;
     return el.getBoundingClientRect().width / parent;
   });
-  expect(bar).toBeGreaterThan(0.55);
-  expect(bar).toBeLessThan(0.65);
+  // Two days and an hour of three: about 0.68 (of seven it would be 0.30).
+  expect(bar).toBeGreaterThan(0.63);
+  expect(bar).toBeLessThan(0.73);
   await page.screenshot({ path: "test-results/seen/hall-defend-by.png" });
 
   holder = null;
@@ -66,12 +69,13 @@ test("the Hall says when the holder must defend the Belt, and the rule; after a 
   await expect(page.getByTestId("belt-defend")).toHaveCount(0);
 });
 
-test("the holder is reminded in the lobby two days before the Belt is due, and not before", async ({
+test("the holder is reminded in the lobby one day before the Belt is due, and not before", async ({
   page,
 }) => {
   await signIn(page);
   const me = await myId(page);
-  let dueIn = 1.5 * DAY;
+  // Spec 0142: one day before (it was two).
+  let dueIn = 0.5 * DAY;
   // The server's STANDINGS, with this player holding the Belt and due soon.
   await page.routeWebSocket("**/ws/user", (client) => {
     const server = client.connectToServer();
@@ -95,7 +99,7 @@ test("the holder is reminded in the lobby two days before the Belt is due, and n
   );
   await page.screenshot({ path: "test-results/seen/lobby-belt-reminder.png" });
 
-  dueIn = 5 * DAY;
+  dueIn = 1.5 * DAY;
   await page.reload();
   await expect(page.getByRole("heading", { name: "Players" }).first()).toBeVisible();
   await expect(reminder).toHaveCount(0);
@@ -112,7 +116,7 @@ test("Belt and records: each purge shows what it deletes and needs PURGE; Reset 
         holder: "Pat",
         since: new Date(Date.now() - 2 * DAY).toISOString(),
         defences: 1,
-        defendBy: new Date(Date.now() + 5 * DAY + 3_600_000).toISOString(),
+        defendBy: new Date(Date.now() + 2 * DAY + 3_600_000).toISOString(),
       },
     }),
   );
@@ -146,7 +150,7 @@ test("Belt and records: each purge shows what it deletes and needs PURGE; Reset 
 
   // The Belt, and Reset only once RESET is typed.
   await expect(panel.getByTestId("admin-belt")).toContainText("Pat holds it");
-  await expect(panel.getByTestId("admin-belt")).toContainText("five days left");
+  await expect(panel.getByTestId("admin-belt")).toContainText("two days left");
   const reset = panel.getByRole("button", { name: "Reset the Belt" });
   await expect(reset).toBeDisabled();
   await panel.getByLabel("Type RESET to reset the Belt").fill("reset");
