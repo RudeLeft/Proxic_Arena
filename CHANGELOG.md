@@ -4,6 +4,46 @@ What changed for players and for whoever runs the server, in plain
 words, newest first. Each release on GitHub carries the same notes
 (1.43.0 was not published on its own: its notes are in 1.44.0's).
 
+## 1.83.0 — 2026-12-04
+
+An update can no longer end a game, tidier pages everywhere, and lighter card pictures from the Deck Builder. Games play as before.
+
+**Updates never end a game**
+- Your server now only ever gets **released** versions. Before, "Check for Updates" picked up every change that passed the tests, finished or not.
+- When a new release is out, the server notices by itself and holds: nobody can open a room or start a game ("An update is coming. New games start again in a few minutes."). Games being played carry on to the end, and a room with no game closes after a 10-minute warning.
+- Admin → Server then says "Update … is ready — safe to update now: no games, no rooms", and the administrators get one email if the Email account is set up. Then update as usual.
+- If you press Update Stack while a game is still running, the server waits for it to finish, up to 2 hours, before it stops.
+- The "Hold new games" switch stays, to hold by hand or to cancel an automatic hold.
+
+**Hall of Champions**
+- The badge sections lose their extra description lines, and the note at the bottom is gone.
+- Clicking a badge on the leaderboard no longer leaves its tip stuck on screen with other tips piling on top.
+
+**Deck Depot**
+- Cards show Large by default (your own choice on a computer is still remembered).
+- A deck no longer says "Black and red · Open Format": the mana symbols say it.
+- My decks shows just the card count; Shared with me reads "60 cards · shared by RudeLeft".
+- The Deck Builder box has two numbered buttons, **1 Get the newest Deck Builder** and **2 How to upload decks**, with clearer step-by-step instructions.
+
+**Account**
+- Your season shows your place in a ring (gold, silver or bronze for the top three), "3rd of 6", how many points you are behind the next place, your rating, and your badges as medallions.
+- Before your fifth game it shows "2 of 5 games · Playing your way in", and nothing is cut off any more.
+
+**Admin**
+- Accounts has separate Sessions and Computers columns.
+- The Manage menu is grouped (Profile, Sign-in, Role) with small icons, no "…", and Disable account in red.
+- The server's health at the top right is three clear chips: Healthy, the version, and how long it has been up.
+
+**Deck Builder**
+- Deck Builder 1.4.8 and newer send card pictures as WebP made straight from Scryfall's scan: one squeeze instead of two, so they look closer to the real card. Send a deck again to get its new pictures. Older Deck Builders keep working as before.
+- Fixed: since 1.76.0 linked Deck Builders could not read the Arena's deck rules (they were packed twice) and kept using an old saved copy. They get the current rules again, including Forge 2.0.16's new cards.
+
+**For whoever runs the server — one extra step this time**
+1. In Unraid, Docker → Compose → the Proxic Arena stack → **Edit Stack** (the compose file). Under `arena-server:`, below `pull_policy: always`, add the line `stop_grace_period: 2h5m` (same indent). Save.
+2. Then Check for Updates and Update Stack as usual.
+
+Without step 1 everything else still works, but Unraid only waits 30 seconds when you press Update during a game. After this update, try it once: start a game, press Update Stack, and the server should stay up until the game ends.
+
 ## 1.82.1 — 2026-12-04
 
 "Last seen" now reads the same on every page and is always right. Games play as before.
