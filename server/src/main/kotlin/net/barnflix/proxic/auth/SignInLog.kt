@@ -109,9 +109,22 @@ class SignInLog(
     /** Forget attempts older than [retention]; a diagnostics window, not an archive. */
     fun purge(retention: Duration = Duration.ofDays(30)): Int =
         dataSource.connection.use { connection ->
-            connection.prepareStatement("DELETE FROM sign_in_event WHERE at < now() - ?::interval").use {
-                it.setString(1, "${retention.seconds} seconds")
-                it.executeUpdate()
+            val older = "${retention.seconds} seconds"
+            // Spec 0144 -- keep when they last signed in before the rows go.
+            connection.autoCommit = false
+            try {
+                LastSeen.keepSignIns(connection, "e.at < now() - ?::interval") { it.setString(1, older) }
+                connection
+                    .prepareStatement("DELETE FROM sign_in_event WHERE at < now() - ?::interval")
+                    .use {
+                        it.setString(1, older)
+                        it.executeUpdate()
+                    }.also { connection.commit() }
+            } catch (failed: java.sql.SQLException) {
+                connection.rollback()
+                throw failed
+            } finally {
+                connection.autoCommit = true
             }
         }
 

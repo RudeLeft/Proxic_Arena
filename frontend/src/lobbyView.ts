@@ -254,7 +254,8 @@ export function agoText(at: string, now: number): string {
 
 /**
  * Online, away or offline, and how to say it: "Away for seven minutes",
- * "Offline · last seen two hours ago", or just "Offline" when no session remains.
+ * "Last seen two hours ago" (spec 0144: one wording on every page), or just
+ * "Offline" when nothing says when.
  */
 export function statusOf(
   lobby: LobbyState,
@@ -273,17 +274,17 @@ export function statusOf(
   }
   if (here) return { kind: "online", label: "Online" };
   const seen = lobby.players.find((p) => p.userId === userId)?.lastSeenAt;
-  return { kind: "offline", label: seen ? `Offline · last seen ${agoText(seen, now)}` : "Offline" };
+  return { kind: "offline", label: seen ? `Last seen ${agoText(seen, now)}` : "Offline" };
 }
 
 /**
- * Spec 0133 — an offline player's line in the Players list: "Last here
+ * Spec 0133, 0144 — an offline player's line in the Players list: "Last seen
  * yesterday", from the `lastSeenAt` PLAYERS already carries; "Offline" when
- * no session of theirs remains to say.
+ * nothing says when.
  */
 export function lastHere(lobby: LobbyState, userId: string, now: number): string {
   const seen = lobby.players.find((p) => p.userId === userId)?.lastSeenAt;
-  return seen ? `Last here ${agoText(seen, now)}` : "Offline";
+  return seen ? `Last seen ${agoText(seen, now)}` : "Offline";
 }
 
 /**

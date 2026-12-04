@@ -86,9 +86,6 @@ export function ComputersPanel({
                   <span
                     className={`pa-admin-account-meta pa-admin-computer-used${used.stale ? " pa-admin-computer-stale" : ""}`}
                   >
-                    {computer.lastUsedAt && (
-                      <span className="pa-admin-computer-label">Last used: </span>
-                    )}
                     {used.text}
                     {computer.lastUsedFrom && (
                       <span className="pa-admin-computer-from">from {computer.lastUsedFrom}</span>

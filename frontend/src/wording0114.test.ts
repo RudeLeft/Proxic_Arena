@@ -136,7 +136,7 @@ describe("W2-019..W2-029: the lobby's lists", () => {
     expect(statusOf(lobby, "u-a", NOW).label).toBe("Away for five minutes");
     expect(statusOf(lobby, "u-b", NOW).label).toBe("Away for two hours");
     expect(statusOf(lobby, "u-c", NOW).label).toBe("Away for an hour");
-    expect(statusOf(lobby, "u-d", NOW).label).toBe("Offline · last seen two hours ago");
+    expect(statusOf(lobby, "u-d", NOW).label).toBe("Last seen two hours ago");
   });
 
   it("W2-026: seats open", () => {

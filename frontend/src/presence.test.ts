@@ -134,7 +134,7 @@ describe("the words (A1)", () => {
     });
     expect(statusOf(lobby, "u-ash", NOW)).toEqual({
       kind: "offline",
-      label: "Offline · last seen two hours ago",
+      label: "Last seen two hours ago",
     });
     // No session left (signed out everywhere): just offline.
     expect(statusOf(lobby, "u-kit", NOW)).toEqual({ kind: "offline", label: "Offline" });
@@ -143,9 +143,7 @@ describe("the words (A1)", () => {
     // Owner 2026-11-21: a row with an Invite button keeps the short form.
     expect(rows.find((r) => r.user.userId === "u-dana")?.control.kind).toBe("invite");
     expect(rows.find((r) => r.user.userId === "u-dana")?.where).toBe("Away 7 min · in the lobby");
-    expect(rows.find((r) => r.user.userId === "u-ash")?.where).toBe(
-      "Offline · last seen two hours ago",
-    );
+    expect(rows.find((r) => r.user.userId === "u-ash")?.where).toBe("Last seen two hours ago");
   });
 });
 
@@ -162,7 +160,7 @@ describe("what the page believes (A3)", () => {
     lobby = apply([{ type: "PRESENCE_LEFT", userId: "u-pat", lastSeenAt: minutesAgo(0) }], lobby);
     expect(statusOf(lobby, "u-pat", NOW)).toEqual({
       kind: "offline",
-      label: "Offline · last seen just now",
+      label: "Last seen just now",
     });
   });
 

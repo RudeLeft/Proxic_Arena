@@ -297,7 +297,7 @@ describe("the lobby (W2-033..W2-040)", () => {
     expect(screen.getByRole("heading", { name: "Online 2" })).toBeTruthy();
     expect(screen.getByRole("heading", { name: "Offline 1" })).toBeTruthy();
     expect(screen.queryByRole("button", { name: /^Offline/ })).toBeNull();
-    expect(screen.getByText("Last here two hours ago")).toBeTruthy();
+    expect(screen.getByText("Last seen two hours ago")).toBeTruthy();
   });
 
   it("W2-038: nobody else online", async () => {

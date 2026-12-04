@@ -20,13 +20,12 @@ class AccountNames(
 ) {
     fun active(): List<PresenceEntry> =
         dataSource.connection.use { connection ->
-            // Spec 0009 — the latest activity of any session they still have,
-            // for "last seen"; none after signing out everywhere.
+            // Spec 0009, 0144 — when they were last here (auth/LastSeen.kt).
             connection
                 .prepareStatement(
                     """
                     SELECT u.user_id, u.username, u.display_name, u.avatar,
-                           (SELECT max(s.last_active_at) FROM user_session s WHERE s.user_id = u.user_id)
+                           ${net.barnflix.proxic.auth.LastSeen.OF_U}
                       FROM app_user u
                      WHERE u.status = 'ACTIVE'
                      ORDER BY lower(u.display_name), u.username_normalized

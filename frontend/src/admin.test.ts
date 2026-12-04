@@ -221,22 +221,22 @@ describe("the overview (spec 0010)", () => {
 describe("a linked computer's last use (spec 0027)", () => {
   const now = Date.parse("2026-10-28T20:00:00Z");
   const date = (iso: string) => `date ${iso.slice(5, 10)}`;
-  it("reads as time ago today, as a date before, and greys out when never used or a month old", () => {
+  it("reads as time ago today, as a date before, and greys out when never used or a month old (spec 0144: Last used …)", () => {
     expect(lastUsedText(null, now, date)).toEqual({ text: "Not used yet", stale: true });
     expect(lastUsedText("2026-10-28T19:59:40Z", now, date)).toEqual({
-      text: "Just now",
+      text: "Last used just now",
       stale: false,
     });
     expect(lastUsedText("2026-10-28T17:00:00Z", now, date)).toEqual({
-      text: "3h ago",
+      text: "Last used three hours ago",
       stale: false,
     });
     expect(lastUsedText("2026-10-20T17:00:00Z", now, date)).toEqual({
-      text: "date 10-20",
+      text: "Last used date 10-20",
       stale: false,
     });
     expect(lastUsedText("2026-09-20T17:00:00Z", now, date)).toEqual({
-      text: "date 09-20",
+      text: "Last used date 09-20",
       stale: true,
     });
   });
@@ -261,7 +261,7 @@ describe("the Accounts list's Last seen (spec 0143)", () => {
       "Never signed in",
     );
     expect(lastSeenText({ lastSignInAt: signedIn }, { kind: "online", label: "Online" }, now)).toBe(
-      "Here now",
+      "Online",
     );
     expect(
       lastSeenText(

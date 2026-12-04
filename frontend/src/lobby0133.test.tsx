@@ -223,7 +223,7 @@ describe("the Lobby page (spec 0133)", () => {
     expect(within(players).queryByRole("button", { name: /Offline/ })).toBeNull();
     expect(players.querySelector("[aria-expanded]")).toBeNull();
     // Offline: greyed, with the last-seen line from PLAYERS.
-    expect(within(offline).getByText("Last here yesterday")).toBeTruthy();
+    expect(within(offline).getByText("Last seen yesterday")).toBeTruthy();
     expect(within(offline).getByText("Offline")).toBeTruthy();
     expect(offline.querySelectorAll(".pa-player-face-off").length).toBe(2);
     // A word, not a faded button.

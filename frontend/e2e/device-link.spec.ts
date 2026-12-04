@@ -85,7 +85,7 @@ test("an administrator sees the computer on the Computers tab, with its address,
   const tab = admin.getByRole("region", { name: "Linked computers" });
   const line = tab.getByRole("listitem").filter({ hasText: computer });
   await expect(line).toBeVisible();
-  await expect(line).toContainText(/Just now|ago/);
+  await expect(line).toContainText(/Last used (just now|.+ ago)/);
   await expect(line).toContainText("from ");
   expect(await admin.content()).not.toContain(token);
 

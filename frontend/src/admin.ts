@@ -192,8 +192,8 @@ export const removeComputer = (deviceId: string, fetchFn: typeof fetch = fetch) 
 const STALE_MS = 30 * 24 * 3_600_000;
 
 /**
- * "Just now", "3h ago", "Oct 27" -- and whether it reads greyed out: never
- * used, or not for a month.
+ * "Last used three hours ago", "Last used Oct 27" (spec 0144: the Last seen
+ * style) -- and whether it reads greyed out: never used, or not for a month.
  */
 export function lastUsedText(
   lastUsedAt: string | null | undefined,
@@ -203,11 +203,8 @@ export function lastUsedText(
   if (!lastUsedAt) return { text: "Not used yet", stale: true };
   const ms = now - Date.parse(lastUsedAt);
   const stale = ms > STALE_MS;
-  if (ms < 24 * 3_600_000) {
-    const idle = idleText(lastUsedAt, now);
-    return { text: idle === "now" ? "Just now" : `${idle} ago`, stale };
-  }
-  return { text: dateOf(lastUsedAt), stale };
+  const when = ms < 24 * 3_600_000 ? agoText(lastUsedAt, now) : dateOf(lastUsedAt);
+  return { text: `Last used ${when}`, stale };
 }
 
 async function act(
@@ -441,7 +438,7 @@ export function upText(seconds: number): string {
 }
 
 /**
- * Spec 0143 — the Accounts list's Last seen column: "Here now", "Away for
+ * Spec 0143, 0144 — the Accounts list's Last seen column: "Online", "Away for
  * seven minutes", "Last seen yesterday", "Last seen 18 days ago", or "Never
  * signed in". Offline, it is the last time they were on the site, never
  * just their last password sign-in (that read "Signed in 450h ago").
@@ -451,7 +448,7 @@ export function lastSeenText(
   presence: { kind: "online" | "away" | "offline"; label: string },
   now: number,
 ): string {
-  if (presence.kind === "online") return "Here now";
+  if (presence.kind === "online") return "Online";
   if (presence.kind === "away") return presence.label;
   const seen = account.lastSeenAt ?? account.lastSignInAt;
   return seen ? `Last seen ${agoText(seen, now)}` : "Never signed in";

@@ -201,6 +201,9 @@ class AdminPurge(
                     buildList { while (rows.next()) add(rows.getObject(1, UUID::class.java)) }
                 }
             }
+        // Spec 0144 -- a fresh start keeps the accounts, so it keeps when each was last here.
+        net.barnflix.proxic.auth.LastSeen
+            .keepSignIns(connection, "TRUE")
         connection.createStatement().use { statement ->
             for (sql in FRESH_START) statement.executeUpdate(sql)
         }

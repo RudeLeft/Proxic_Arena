@@ -94,10 +94,7 @@ class AdminAccounts(
                            (SELECT count(*) FROM device_link d
                              WHERE d.user_id = u.user_id AND d.revoked_at IS NULL),
                            CASE WHEN u.status = 'ACTIVE' THEN u.avatar END,
-                           GREATEST(
-                               (SELECT max(s.last_active_at) FROM user_session s WHERE s.user_id = u.user_id),
-                               (SELECT max(e.at) FROM sign_in_event e
-                                 WHERE e.user_id = u.user_id AND e.kind = 'SIGNED_IN'))
+                           ${net.barnflix.proxic.auth.LastSeen.OF_U}
                       FROM app_user u
                      ORDER BY u.status = 'ACTIVE' DESC, u.role = 'ADMIN' DESC, lower(u.display_name)
                     """.trimIndent(),

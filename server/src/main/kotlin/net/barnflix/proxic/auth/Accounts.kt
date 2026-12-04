@@ -412,6 +412,9 @@ private fun updatePasswordHash(
         }
 }
 
+/** §3.90 — sessions that can never be used again: expired over 30 days ago (on `s`). */
+private const val PURGEABLE = "s.expires_at < now() - interval '30 days'"
+
 /**
  * Session lifecycle — PHASE_03 §3.25–§3.37.
  *
@@ -420,6 +423,7 @@ private fun updatePasswordHash(
  * browser is still allowed to act as them. They change for
  * different reasons.
  */
+
 class Sessions(
     private val dataSource: DataSource,
 ) {
@@ -522,10 +526,20 @@ class Sessions(
     /** §3.90 — sessions that can never be used again. */
     fun purgeExpiredSessions(): Int =
         dataSource.connection.use { connection ->
-            connection
-                .prepareStatement(
-                    "DELETE FROM user_session WHERE expires_at < now() - interval '30 days'",
-                ).use { it.executeUpdate() }
+            // Spec 0144 -- keep when they were last here before the rows go.
+            connection.autoCommit = false
+            try {
+                LastSeen.keepSessions(connection, PURGEABLE)
+                connection
+                    .prepareStatement("DELETE FROM user_session s WHERE $PURGEABLE")
+                    .use { it.executeUpdate() }
+                    .also { connection.commit() }
+            } catch (failed: java.sql.SQLException) {
+                connection.rollback()
+                throw failed
+            } finally {
+                connection.autoCommit = true
+            }
         }
 
     /** Open a session and return the token. Called only by [Accounts.login]. */
