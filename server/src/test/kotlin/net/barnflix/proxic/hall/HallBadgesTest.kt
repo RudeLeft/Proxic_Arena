@@ -305,14 +305,24 @@ class HallBadgesTest {
     fun `every badge has its tier, and the leaderboard lists the best first`() {
         val games = wins(5, turn = 4) + game("Pat", "Ash", null)
         val pat = view(games).board.first { name(it.userId) == "Pat" }
-        val tiers = pat.badges.map { it.tier }
+        // Spec 0141: a row's badge carries its tier only where it is not the badge's own.
+        val tierOf = { badge: BadgeView ->
+            badge.tier ?: BadgeKind.entries
+                .first { it.key == badge.key }
+                .tier.name
+                .lowercase()
+        }
+        val tiers = pat.badges.map(tierOf)
         assertEquals(tiers.sortedByDescending { listOf("common", "rare", "epic", "legendary").indexOf(it) }, tiers)
-        assertEquals("belt" to "legendary", pat.badges.first().let { it.key to it.tier })
+        assertEquals("legendary", tierOf(pat.badges.first()))
+        assertTrue(pat.badges.any { it.key == "belt" && tierOf(it) == "legendary" })
+        assertTrue(pat.badges.all { it.tier == null && it.label == null }, "nothing the catalogue already says")
         assertEquals(
             mapOf(
                 "first-blood" to Tier.COMMON,
                 "games" to Tier.COMMON,
-                "nemesis" to Tier.EPIC,
+                // Spec 0141: Nemesis up to Legendary.
+                "nemesis" to Tier.LEGENDARY,
                 "season-champion" to Tier.LEGENDARY,
             ),
             listOf("first-blood", "games", "nemesis", "season-champion").associateWith { k ->
@@ -323,7 +333,11 @@ class HallBadgesTest {
                     }.tier
             },
         )
-        assertEquals(31, BadgeKind.entries.size, "today's six, fifteen new (0135) and ten from the numbers (0136)")
+        assertEquals(
+            48,
+            BadgeKind.entries.size,
+            "today's six, fifteen new (0135), ten from the numbers (0136) and 17 more (0141)",
+        )
     }
 
     @Test

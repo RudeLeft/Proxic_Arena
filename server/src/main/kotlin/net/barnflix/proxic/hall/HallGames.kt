@@ -107,8 +107,32 @@ class HallGameSource(
     /** The Hall as it stands, for this server's clock. */
     fun hall(zone: java.time.ZoneId = java.time.ZoneId.systemDefault()): Hall {
         val active = activeUsers()
-        return Hall(games(), zone, resets()) { it in active }
+        return Hall(games(), zone, resets(), shares()) { it in active }
     }
+
+    /**
+     * Spec 0141 (Generous) -- when each player first shared one of their decks
+     * with another player (a share still standing: one taken back is gone).
+     */
+    fun shares(): Map<UUID, Instant> =
+        dataSource.connection.use { connection ->
+            connection
+                .prepareStatement(
+                    "SELECT created_by_user_id, min(created_at) FROM deck_share " +
+                        "WHERE shared_with_user_id <> created_by_user_id GROUP BY created_by_user_id",
+                ).use { statement ->
+                    statement.executeQuery().use { rows ->
+                        buildMap {
+                            while (rows.next()) {
+                                put(
+                                    rows.getObject(1, UUID::class.java),
+                                    rows.getTimestamp(2).toInstant(),
+                                )
+                            }
+                        }
+                    }
+                }
+        }
 
     /** Spec 0048 -- the admin's belt resets, oldest first. */
     fun resets(): List<java.time.Instant> =
@@ -130,7 +154,8 @@ class HallGameSource(
                            m.loss_reason,
                            concat_ws(',', n.damage_dealt, n.most_damage_in_turn, n.highest_life, n.lowest_life,
                                      n.life_lost, n.life_gained, n.most_spells_in_turn, n.tokens_created,
-                                     n.mulligans, n.life_at_end, n.opponent_life_at_end)
+                                     n.mulligans, n.life_at_end, n.opponent_life_at_end),
+                           concat_ws(',', n.attack_turns, n.most_died_at_once, n.lands_at_end, n.most_basic_types)
                       FROM match m
                       JOIN match_participant p ON p.match_id = m.match_id
                       LEFT JOIN imported_deck d ON d.deck_id = p.deck_id
@@ -164,7 +189,7 @@ class HallGameSource(
                                             icon = rows.getString(9),
                                             colors = rows.getString(10),
                                         ),
-                                    numbers = HallNumbers.parse(rows.getString(NUMBERS_AT)),
+                                    numbers = HallNumbers.parse(rows.getString(NUMBERS_AT), rows.getString(BOARD_AT)),
                                 )
                         }
                         heads.mapNotNull { (matchId, head) ->
@@ -207,20 +232,38 @@ data class HallNumbers(
     val mulligans: Int = 0,
     val lifeAtEnd: Int = 20,
     val opponentLifeAtEnd: Int = 20,
+    /** Spec 0141 -- the board counts; null for a game from before they were kept (V041). */
+    val board: HallBoard? = null,
 ) {
     companion object {
-        /** The query's packed column ("47,17,20,..."); null or empty: no numbers (a game from before). */
-        fun parse(packed: String?): HallNumbers? {
+        /**
+         * The query's packed columns ("47,17,20,..." and "2,5,7,3"); null or
+         * empty: no numbers (a game from before). An empty [board]: a game
+         * from before spec 0141's counts, which has the rest.
+         */
+        fun parse(
+            packed: String?,
+            board: String? = null,
+        ): HallNumbers? {
+            val n = ints(packed, FIELDS) ?: return null
+            val b = ints(board, HallBoard.FIELDS)?.let { HallBoard(it[0], it[1], it[2], it[3]) }
+            return HallNumbers(n[0], n[1], n[2], n[3], n[4], n[5], n[6], n[7], n[8], n[9], n[10], b)
+        }
+
+        /** [fields] numbers read in place (no list or string per number); null when not exactly that many. */
+        private fun ints(
+            packed: String?,
+            fields: Int,
+        ): IntArray? {
             if (packed.isNullOrEmpty()) return null
-            // Read in place: 20,000 rows at 10,000 games (no list or string per number).
-            val n = IntArray(FIELDS)
+            val n = IntArray(fields)
             var field = 0
             var value = 0
             var negative = false
             for (char in packed) {
                 when (char) {
                     ',' -> {
-                        if (field >= FIELDS - 1) return null
+                        if (field >= fields - 1) return null
                         n[field++] = if (negative) -value else value
                         value = 0
                         negative = false
@@ -235,9 +278,9 @@ data class HallNumbers(
                     }
                 }
             }
-            if (field != FIELDS - 1) return null
+            if (field != fields - 1) return null
             n[field] = if (negative) -value else value
-            return HallNumbers(n[0], n[1], n[2], n[3], n[4], n[5], n[6], n[7], n[8], n[9], n[10])
+            return n
         }
 
         private const val FIELDS = 11
@@ -245,5 +288,24 @@ data class HallNumbers(
     }
 }
 
+/** Spec 0141 -- a player's board counts for one game (match_player_numbers, V041). */
+data class HallBoard(
+    /** Turns in which the player attacked. */
+    val attackTurns: Int = 0,
+    /** The most creatures that died in one go in the game. */
+    val mostDiedAtOnce: Int = 0,
+    /** Lands on the battlefield as the game ended. */
+    val landsAtEnd: Int = 0,
+    /** The most basic land types among the player's lands at once. */
+    val mostBasicTypes: Int = 0,
+) {
+    companion object {
+        internal const val FIELDS = 4
+    }
+}
+
 /** Spec 0136 -- the packed numbers' column in the Hall's query. */
 private const val NUMBERS_AT = 12
+
+/** Spec 0141 -- the packed board counts' column. */
+private const val BOARD_AT = 13

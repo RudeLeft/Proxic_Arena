@@ -149,9 +149,11 @@ test("conceding is a real loss: Forge names the other player the winner, and bot
       .getByRole("link", { name: "Hall of Champions", exact: true })
       .click();
     await guest.getByRole("tab", { name: "Latest" }).click();
-    await expect(
-      guest.getByRole("tabpanel", { name: "Latest" }).locator("li").first(),
-    ).toContainText(new RegExp(`^${secondUser} beat ${testUser} on turn `));
+    // Spec 0141: each result is a card -- W, the winner's face, the line, then turn and when.
+    const latest = guest.getByRole("tabpanel", { name: "Latest" }).locator("li").first();
+    await expect(latest.locator(".pa-hp-lt-mark")).toHaveText("W");
+    await expect(latest.locator("b")).toHaveText(`${secondUser} beat ${testUser}`);
+    await expect(latest.locator("small")).toContainText(/^turn /);
     await guest.screenshot({ path: "test-results/seen/hall-after-concession.png" });
   } finally {
     await close(host, guest);

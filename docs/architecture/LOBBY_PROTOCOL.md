@@ -345,6 +345,20 @@ player's id), counted from each game's numbers (`match_player_numbers`,
 `match/GameNumbers.kt`), read in the same query as the games. Games from
 before 0136 have no numbers, so these start empty. Nothing new is sent
 during a game.
+Since spec 0141 there are 17 more badge keys, 48 in all, 12 in each tier
+(`perfect-season`, `grand-slam`, `dynasty`, `clean-sweep`, `infinite`,
+`by-a-thread`, `hat-trick`, `old-rivals`, `blackjack`, `mono-mage`,
+`life-to-spare`, `generous` from data already saved; `pacifist`,
+`board-wipe`, `mana-screwed`, `domain`, `mana-flooded` from four board
+counts kept with each game's numbers since V041, so they start empty), and
+some badges moved tier. A row's `badges` carry every badge the player has;
+each is its `key`, with `label` only where it is not the badge's name (On
+Fire's run, Veteran) and `tier` only where it is not the badge's own: the
+page's catalogue has the rest. A wall holder's `level` is left out when it
+has none. Each rivalry gains `lastWinner` (absent: a draw), `lastTurn` and
+`lastAt`, its last game; each season (current and past) gains `games`, its
+finished games. The wall's holders are still not added to `avatars`: the page
+draws a holder the answer names nowhere else with the default face.
 
 **P11-E10 (kept in memory):** the server reads the finished games once
 and keeps them (`hall/HallCache.kt` `HallCache`), for `STANDINGS` and
@@ -353,7 +367,8 @@ game ends (`LobbyService.matchChanged`), an account changes
 (`AccountChanges`: names, avatars, accounts created, disabled or
 enabled; the Belt reset and the record purge say so too) or a deck the
 Hall shows changes its icon, colours or is deleted
-(`DeckAccessListener.deckShown`). Every answer is still worked out for
+(`DeckAccessListener.deckShown`), or (spec 0141, Generous) a deck is shared
+for the first time with somebody (`DeckShareRoutes`). Every answer is still worked out for
 the moment it is asked; the places a join is handed are reused only
 until the season ends or the Belt holder's defend-by date passes
 (`Hall.steadyUntil`). Since spec 0136 (spec 0135's fallback) the part of

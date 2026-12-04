@@ -25,6 +25,8 @@ fun Route.shareRoutes(
     authorization: DeckAuthorization,
     sharing: DeckSharing,
     deckAccess: DeckAccessListener = DeckAccessListener.NONE,
+    // Spec 0141 (Generous) -- a first share earns a badge: the Hall is read again.
+    hall: net.barnflix.proxic.hall.HallCache? = null,
 ) {
     // §4.32 — share with a named user.
     post("/{deckId}/shares") {
@@ -59,6 +61,7 @@ fun Route.shareRoutes(
             }
 
             is ShareResult.Created -> {
+                hall?.invalidate()
                 call.respond(HttpStatusCode.Created, result.recipient.view())
             }
 

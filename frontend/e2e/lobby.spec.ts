@@ -780,8 +780,14 @@ test("the Hall's badge wall: below the first screen, every medallion drawn in th
   await expect(wall.locator(".pa-hp-medal-card")).toHaveCount(BADGES.length - mine.length);
   await expect(wall.locator(".pa-hp-medal-card:not(.pa-hp-locked)")).toHaveCount(0);
   await wall.getByRole("button", { name: "Everyone's" }).click();
-  // A face's hover says when that player earned it.
-  const face = wall.locator(".pa-hp-face").first();
+  // A face's hover says when that player earned it (spec 0141: the faces
+  // overlap, so the last of a row, which nothing covers, is hovered).
+  const face = wall
+    .locator(".pa-hp-medal-by")
+    .filter({ has: page.locator(".pa-hp-face") })
+    .first()
+    .locator(".pa-hp-face")
+    .last();
   if ((await face.count()) > 0) {
     await face.hover();
     await expect(face.getByRole("tooltip")).toBeVisible();
@@ -799,6 +805,78 @@ test("the Hall's badge wall: below the first screen, every medallion drawn in th
   );
   expect(pictures.filter((p) => !shown.includes(p))).toEqual([]);
   await page.screenshot({ path: "test-results/seen/hall-badge-wall.png" });
+});
+
+test("the Hall, round two: four tier sections of 12, every badge on the leaderboard, the tabs as cards (spec 0141)", async ({
+  page,
+}) => {
+  // F-0141-C, D and E (browser), on whatever games this database holds.
+  await signIn(page);
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  await page.goto("/hall");
+  const hall = (await (await page.request.get("/api/hall")).json()) as {
+    board: { userId: string; badges: { key: string }[] }[];
+    allTime: { userId: string; badges: { key: string }[] }[];
+    records: unknown[];
+    rivalries: unknown[];
+    latest: unknown[];
+    past: unknown[];
+  };
+  // C: Legendary, Epic, Rare, Common; 12 each, each card's ring its section's.
+  const wall = page.getByRole("region", { name: "Badges" });
+  await wall.locator(".pa-hp-medal-card").first().waitFor();
+  const sections = wall.locator(".pa-hp-tier-sec");
+  await expect(sections).toHaveCount(4);
+  for (const [i, tier] of ["legendary", "epic", "rare", "common"].entries()) {
+    const section = sections.nth(i);
+    await expect(section).toHaveAttribute("data-tier", tier);
+    await expect(section.locator(".pa-hp-tier-count")).toHaveText("12 badges");
+    await expect(section.locator(".pa-hp-medal-card")).toHaveCount(12);
+    await expect(section.locator(`.pa-hp-medal-card:not(.pa-tier-${tier})`)).toHaveCount(0);
+  }
+  // Two rows of six at 1920: the seventh card starts a second row.
+  const tops = await sections
+    .first()
+    .locator(".pa-hp-medal-card")
+    .evaluateAll((cards) => cards.map((c) => Math.round(c.getBoundingClientRect().top)));
+  expect(new Set(tops.slice(0, 6)).size).toBe(1);
+  expect(tops[6]!).toBeGreaterThan(tops[0]!);
+  expect(new Set(tops).size).toBe(2);
+  // Every holder's face fits its card (overlapped, never cut by the card's edge).
+  const overflow = await wall.locator(".pa-hp-medal-by").evaluateAll(
+    (rows) =>
+      rows.filter((row) => {
+        const box = row.getBoundingClientRect();
+        return [...row.querySelectorAll(".pa-hp-face")].some((f) => {
+          const r = f.getBoundingClientRect();
+          return r.left < box.left - 1 || r.right > box.right + 1;
+        });
+      }).length,
+  );
+  expect(overflow).toBe(0);
+  await expect(wall.getByText(/^\+\d+$/)).toHaveCount(0);
+  // D: each ranked row shows every badge the server gives it, and no "+N".
+  const shownChips = await page.locator('[data-testid="row-badges"] .pa-hp-chip').count();
+  expect(shownChips).toBe(hall.board.reduce((n, r) => n + r.badges.length, 0));
+  await expect(page.locator(".pa-hp-badge-more")).toHaveCount(0);
+  const chip = page.locator('[data-testid="row-badges"] .pa-hp-chip').first();
+  if ((await chip.count()) > 0) {
+    await chip.focus();
+    await expect(chip.locator(".pa-hp-chip-tip")).toBeVisible();
+  }
+  // E: every record a card in the panel, which scrolls; no "Show all".
+  const body = page.getByTestId("hall-tab-body");
+  await expect(body.locator(".pa-hp-rec-card")).toHaveCount(hall.records.length);
+  await expect(page.getByRole("button", { name: /Show all/ })).toHaveCount(0);
+  const scroll = await body.evaluate((el) => getComputedStyle(el).overflowY);
+  expect(scroll).toBe("auto");
+  await page.getByRole("tab", { name: "Rivalries" }).click();
+  await expect(body.locator(".pa-hp-rv")).toHaveCount(hall.rivalries.length);
+  await page.getByRole("tab", { name: "Latest" }).click();
+  await expect(body.locator(".pa-hp-lt")).toHaveCount(hall.latest.length);
+  await page.getByRole("tab", { name: "Past seasons" }).click();
+  await expect(body.locator(".pa-hp-ps")).toHaveCount(hall.past.length);
+  await page.screenshot({ path: "test-results/seen/hall-0141.png" });
 });
 
 test("spec 0060: a 12-letter name and its away line fit the players column, which grows with the screen", async ({

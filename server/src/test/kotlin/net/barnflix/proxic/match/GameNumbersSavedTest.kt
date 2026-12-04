@@ -215,9 +215,16 @@ class GameNumbersSavedTest {
                 .single()
         assertEquals("Poisoned", game.lossReason)
         // The Hall reads them back in its one query: Alice's game, as the tally counted it.
+        // Spec 0141's board counts are saved too: zero here (this cut of the
+        // game keeps no card's types and no combat; F-0141-B uses fuller cuts).
         assertEquals(
             net.barnflix.proxic.hall
-                .HallNumbers(mostSpellsInTurn = 3),
+                .HallNumbers(
+                    mostSpellsInTurn = 3,
+                    board =
+                        net.barnflix.proxic.hall
+                            .HallBoard(),
+                ),
             game.seatOf(seats.getValue(1))!!.numbers,
         )
         assertEquals(

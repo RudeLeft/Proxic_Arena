@@ -51,6 +51,8 @@ class HallKept(
     private val zone: ZoneId,
     private val resets: List<Instant>,
     private val counted: (UUID) -> Boolean,
+    /** Spec 0141 (Generous) -- when each player first shared a deck. */
+    private val shares: Map<UUID, Instant> = emptyMap(),
 ) {
     private val kept = AtomicReference<Walked?>(null)
 
@@ -83,6 +85,7 @@ class HallKept(
         val walk = HallWalk(upToNow, seasons, month, zone)
         walk.seasonBadges(counted)
         walk.beltBadges(belt.reigns)
+        walk.shareBadges(shares.filterValues { !it.isAfter(now) })
         walk.records.belt(belt.reigns, now)
         val nextDay =
             belt.reigns.lastOrNull()?.takeIf { it.to == null }?.let { reign ->

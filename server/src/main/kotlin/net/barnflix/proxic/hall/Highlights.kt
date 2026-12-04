@@ -51,6 +51,8 @@ data class Rivalry(
     val aWins: Int,
     val bWins: Int,
     val draws: Int,
+    /** Spec 0141 -- their last game: its winner (null: a draw), turn and end. */
+    val last: HallGame? = null,
 ) {
     val games get() = aWins + bWins + draws
 }
@@ -115,6 +117,10 @@ class Highlights(
             towards(BadgeKind.NEMESIS, counts.nemesisRun(userId), PlayerCounts.NEMESIS)
             towards(BadgeKind.IRON_MAN, counts.bestDay[userId] ?: 0, PlayerCounts.IRON_MAN)
             towards(BadgeKind.ON_FIRE, counts.run[userId]?.count ?: 0, ON_FIRE)
+            // Spec 0141.
+            towards(BadgeKind.GRAND_SLAM, counts.monoColours[userId]?.size ?: 0, PlayerCounts.GRAND_SLAM)
+            towards(BadgeKind.OLD_RIVALS, counts.mostWithOne[userId] ?: 0, PlayerCounts.OLD_RIVALS)
+            towards(BadgeKind.DYNASTY, walk.seasonsWon[userId] ?: 0, HallWalk.DYNASTY)
             if (userId == belt.holder) {
                 towards(
                     BadgeKind.IRON_WALL,
@@ -143,6 +149,7 @@ class Highlights(
                     aWins = games.count { it.winner?.userId == a },
                     bWins = games.count { it.winner?.userId == b },
                     draws = games.count { it.winnerSeat == null },
+                    last = games.last(),
                 )
             }.sortedWith(compareByDescending<Rivalry> { it.games }.thenBy { it.a })
 

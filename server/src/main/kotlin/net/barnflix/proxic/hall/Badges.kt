@@ -4,7 +4,8 @@ import java.time.Instant
 import java.util.UUID
 
 // The Hall's badges -- spec 0018 H4 (today's six), spec 0135 (fifteen more,
-// and a tier for every one), spec 0136 (ten from each game's numbers).
+// and a tier for every one), spec 0136 (ten from each game's numbers), spec
+// 0141 (17 more, 48 in all, 12 in each tier).
 //
 // Each badge has a tier the page draws as its medallion's ring: bronze for
 // Common, silver for Rare, violet for Epic, glowing gold for Legendary
@@ -23,23 +24,28 @@ enum class BadgeKind(
     val title: String,
     val tier: Tier,
 ) {
+    // Spec 0141 -- tiers re-set by difficulty, 12 in each (canvas
+    // redesign-1203-8-badges48): Nemesis, Iron Wall, Back from the Brink and
+    // Against the Odds up to Legendary; Speed Demon, Giant Slayer, Loyal and
+    // Library Burner up to Epic; On Fire down to Rare; Never Conceded,
+    // Marathon and Swarm down to Common; Regular is Common at every level.
     BELT("belt", "Belt Holder", Tier.LEGENDARY),
-    ON_FIRE("on-fire", "On Fire", Tier.EPIC),
-    GIANT_SLAYER("giant-slayer", "Giant Slayer", Tier.RARE),
-    SPEED_DEMON("speed-demon", "Speed Demon", Tier.RARE),
-    NEVER_CONCEDED("never-conceded", "Never Conceded", Tier.RARE),
+    ON_FIRE("on-fire", "On Fire", Tier.RARE),
+    GIANT_SLAYER("giant-slayer", "Giant Slayer", Tier.EPIC),
+    SPEED_DEMON("speed-demon", "Speed Demon", Tier.EPIC),
+    NEVER_CONCEDED("never-conceded", "Never Conceded", Tier.COMMON),
     DECK_MASTER("deck-master", "Deck Master", Tier.EPIC),
     FIRST_BLOOD("first-blood", "First Blood", Tier.COMMON),
     GAMES("games", "Regular", Tier.COMMON),
     USURPER("usurper", "Usurper", Tier.RARE),
-    IRON_WALL("iron-wall", "Iron Wall", Tier.EPIC),
+    IRON_WALL("iron-wall", "Iron Wall", Tier.LEGENDARY),
     SEASON_CHAMPION("season-champion", "Season Champion", Tier.LEGENDARY),
     PODIUM("podium", "Podium", Tier.RARE),
     WOODEN_SPOON("wooden-spoon", "Wooden Spoon", Tier.COMMON),
-    MARATHON("marathon", "Marathon", Tier.RARE),
+    MARATHON("marathon", "Marathon", Tier.COMMON),
     UPSET("upset", "Upset", Tier.RARE),
-    NEMESIS("nemesis", "Nemesis", Tier.EPIC),
-    LOYAL("loyal", "Loyal", Tier.RARE),
+    NEMESIS("nemesis", "Nemesis", Tier.LEGENDARY),
+    LOYAL("loyal", "Loyal", Tier.EPIC),
     ALTERNATE_ENDING("alternate-ending", "Alternate Ending", Tier.EPIC),
     NIGHT_OWL("night-owl", "Night Owl", Tier.COMMON),
     IRON_MAN("iron-man", "Iron Man", Tier.COMMON),
@@ -49,20 +55,43 @@ enum class BadgeKind(
     HAYMAKER("haymaker", "Haymaker", Tier.EPIC),
     OVERKILL("overkill", "Overkill", Tier.RARE),
     FLAWLESS("flawless", "Flawless", Tier.LEGENDARY),
-    BACK_FROM_THE_BRINK("back-from-the-brink", "Back from the Brink", Tier.EPIC),
+    BACK_FROM_THE_BRINK("back-from-the-brink", "Back from the Brink", Tier.LEGENDARY),
     FOUNTAIN_OF_YOUTH("fountain-of-youth", "Fountain of Youth", Tier.RARE),
     VENOMOUS("venomous", "Venomous", Tier.RARE),
-    LIBRARY_BURNER("library-burner", "Library Burner", Tier.RARE),
-    SWARM("swarm", "Swarm", Tier.RARE),
+    LIBRARY_BURNER("library-burner", "Library Burner", Tier.EPIC),
+    SWARM("swarm", "Swarm", Tier.COMMON),
     SPELLSLINGER("spellslinger", "Spellslinger", Tier.EPIC),
-    AGAINST_THE_ODDS("against-the-odds", "Against the Odds", Tier.EPIC),
+    AGAINST_THE_ODDS("against-the-odds", "Against the Odds", Tier.LEGENDARY),
+
+    // Spec 0141 -- twelve from data already saved (they count past games at once)...
+    PERFECT_SEASON("perfect-season", "Perfect Season", Tier.LEGENDARY),
+    GRAND_SLAM("grand-slam", "Grand Slam", Tier.LEGENDARY),
+    DYNASTY("dynasty", "Dynasty", Tier.LEGENDARY),
+    CLEAN_SWEEP("clean-sweep", "Clean Sweep", Tier.LEGENDARY),
+    INFINITE("infinite", "Infinite", Tier.LEGENDARY),
+    BY_A_THREAD("by-a-thread", "By a Thread", Tier.EPIC),
+    HAT_TRICK("hat-trick", "Hat-trick", Tier.RARE),
+    OLD_RIVALS("old-rivals", "Old Rivals", Tier.RARE),
+    BLACKJACK("blackjack", "Blackjack", Tier.RARE),
+    MONO_MAGE("mono-mage", "Mono Mage", Tier.COMMON),
+    LIFE_TO_SPARE("life-to-spare", "Life to Spare", Tier.COMMON),
+    GENEROUS("generous", "Generous", Tier.COMMON),
+
+    // ...and five from the board counts kept since (V041: they start empty).
+    PACIFIST("pacifist", "Pacifist", Tier.EPIC),
+    BOARD_WIPE("board-wipe", "Board Wipe", Tier.EPIC),
+    MANA_SCREWED("mana-screwed", "Mana Screwed", Tier.EPIC),
+    DOMAIN("domain", "Domain", Tier.RARE),
+    MANA_FLOODED("mana-flooded", "Mana Flooded", Tier.COMMON),
     ;
 
     companion object {
         /** Regular, Veteran, Centurion: games played to reach each level. */
         val GAME_LEVELS = listOf(10, 25, 100)
         private val LEVEL_NAMES = listOf("Regular", "Veteran", "Centurion")
-        private val LEVEL_TIERS = listOf(Tier.COMMON, Tier.RARE, Tier.EPIC)
+
+        // Spec 0141: the badge sits in Common at every level ("each medallion's ring matches its section").
+        private val LEVEL_TIERS = listOf(Tier.COMMON, Tier.COMMON, Tier.COMMON)
 
         fun gamesName(level: Int): String = LEVEL_NAMES[level - 1]
 
@@ -117,27 +146,71 @@ class BadgeLedger {
 
 /**
  * Spec 0136 -- the badges a played-out game's numbers earn: Haymaker,
- * Overkill, Fountain of Youth, Swarm, Spellslinger to anyone who did it;
+ * Fountain of Youth, Swarm, Spellslinger to anyone who did it; Overkill (spec
+ * 0141: to the winner, as its words now say),
  * Flawless, Back from the Brink, Venomous, Library Burner and Against the
  * Odds to the winner. A game without numbers (from before) earns none.
+ * Spec 0141 -- Infinite, Blackjack, and from the board counts Board Wipe
+ * (both players: the creatures died in their game) and Domain, to anyone; By
+ * a Thread, Life to Spare, and from the board counts Pacifist, Mana Screwed
+ * and Mana Flooded, to the winner. A game without board counts (from before
+ * V041) earns none of the five.
  */
 fun BadgeLedger.numbers(game: HallGame) {
     val at = game.endedAt
     for (seat in game.seats) {
         val n = seat.numbers ?: continue
-        val who = seat.userId
-        if (n.mostDamageInTurn >= NumberLines.HAYMAKER) earn(who, BadgeKind.HAYMAKER, at)
-        if (n.opponentLifeAtEnd <= NumberLines.OVERKILL) earn(who, BadgeKind.OVERKILL, at)
-        if (n.highestLife >= NumberLines.FOUNTAIN) earn(who, BadgeKind.FOUNTAIN_OF_YOUTH, at)
-        if (n.tokensCreated >= NumberLines.SWARM) earn(who, BadgeKind.SWARM, at)
-        if (n.mostSpellsInTurn >= NumberLines.SPELLSLINGER) earn(who, BadgeKind.SPELLSLINGER, at)
-        if (game.winnerSeat != seat.seat) continue
-        if (n.lifeLost == 0) earn(who, BadgeKind.FLAWLESS, at)
-        if (n.lowestLife <= NumberLines.BRINK) earn(who, BadgeKind.BACK_FROM_THE_BRINK, at)
-        if (game.lossReason == NumberLines.POISONED) earn(who, BadgeKind.VENOMOUS, at)
-        if (game.lossReason == NumberLines.MILLED) earn(who, BadgeKind.LIBRARY_BURNER, at)
-        if (n.mulligans >= NumberLines.AGAINST_THE_ODDS) earn(who, BadgeKind.AGAINST_THE_ODDS, at)
+        anyone(n, seat.userId, at)
+        if (game.winnerSeat == seat.seat) winner(n, game.lossReason, seat.userId, at)
     }
+}
+
+/** The numbers badges anyone in the game can earn. */
+private fun BadgeLedger.anyone(
+    n: HallNumbers,
+    who: UUID,
+    at: Instant,
+) {
+    if (n.mostDamageInTurn >= NumberLines.HAYMAKER) earn(who, BadgeKind.HAYMAKER, at)
+    if (n.highestLife >= NumberLines.FOUNTAIN) earn(who, BadgeKind.FOUNTAIN_OF_YOUTH, at)
+    if (n.tokensCreated >= NumberLines.SWARM) earn(who, BadgeKind.SWARM, at)
+    if (n.mostSpellsInTurn >= NumberLines.SPELLSLINGER) earn(who, BadgeKind.SPELLSLINGER, at)
+    // Spec 0141.
+    if (n.damageDealt >= NumberLines.INFINITE || n.lifeGained >= NumberLines.INFINITE) earn(who, BadgeKind.INFINITE, at)
+    if (n.damageDealt == NumberLines.BLACKJACK) earn(who, BadgeKind.BLACKJACK, at)
+    val board = n.board ?: return
+    if (board.mostDiedAtOnce >= NumberLines.BOARD_WIPE) earn(who, BadgeKind.BOARD_WIPE, at)
+    if (board.mostBasicTypes >= NumberLines.DOMAIN) earn(who, BadgeKind.DOMAIN, at)
+}
+
+/** The numbers badges only the winner earns. */
+private fun BadgeLedger.winner(
+    n: HallNumbers,
+    lossReason: String?,
+    who: UUID,
+    at: Instant,
+) {
+    // Spec 0141 (decision 2): "Won with your opponent at -10 life or below" -- the winner.
+    if (n.opponentLifeAtEnd <= NumberLines.OVERKILL) earn(who, BadgeKind.OVERKILL, at)
+    if (n.lifeAtEnd == NumberLines.BY_A_THREAD) earn(who, BadgeKind.BY_A_THREAD, at)
+    if (n.lifeAtEnd >= NumberLines.LIFE_TO_SPARE) earn(who, BadgeKind.LIFE_TO_SPARE, at)
+    n.board?.let { won(it, who, at) }
+    if (n.lifeLost == 0) earn(who, BadgeKind.FLAWLESS, at)
+    if (n.lowestLife <= NumberLines.BRINK) earn(who, BadgeKind.BACK_FROM_THE_BRINK, at)
+    if (lossReason == NumberLines.POISONED) earn(who, BadgeKind.VENOMOUS, at)
+    if (lossReason == NumberLines.MILLED) earn(who, BadgeKind.LIBRARY_BURNER, at)
+    if (n.mulligans >= NumberLines.AGAINST_THE_ODDS) earn(who, BadgeKind.AGAINST_THE_ODDS, at)
+}
+
+/** Spec 0141 -- the board counts' badges a winner earns: Pacifist, Mana Screwed, Mana Flooded. */
+private fun BadgeLedger.won(
+    board: HallBoard,
+    who: UUID,
+    at: Instant,
+) {
+    if (board.attackTurns == 0) earn(who, BadgeKind.PACIFIST, at)
+    if (board.landsAtEnd <= NumberLines.MANA_SCREWED) earn(who, BadgeKind.MANA_SCREWED, at)
+    if (board.landsAtEnd >= NumberLines.MANA_FLOODED) earn(who, BadgeKind.MANA_FLOODED, at)
 }
 
 /** Spec 0136 -- where each numbers badge starts. */
@@ -156,4 +229,14 @@ object NumberLines {
     /** Forge's GameLossReason names (GAME_ENDED's lossReason). */
     const val POISONED = "Poisoned"
     const val MILLED = "Milled"
+
+    // Spec 0141's lines.
+    const val INFINITE = 100
+    const val BLACKJACK = 21
+    const val BY_A_THREAD = 1
+    const val LIFE_TO_SPARE = 30
+    const val BOARD_WIPE = 5
+    const val DOMAIN = 5
+    const val MANA_SCREWED = 2
+    const val MANA_FLOODED = 12
 }

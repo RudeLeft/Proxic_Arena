@@ -1,5 +1,7 @@
 package net.barnflix.proxic.hall
 
+import kotlinx.serialization.EncodeDefault
+import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.Serializable
 
 // What GET /api/hall answers — spec 0018. Players by id only: names and
@@ -30,6 +32,8 @@ data class SeasonView(
     val month: String,
     val endsAt: String,
     val places: List<PlaceView>,
+    /** Spec 0141 -- the season's finished games (Past seasons' cards). */
+    val games: Int = 0,
 )
 
 @Serializable
@@ -43,20 +47,31 @@ data class BeltView(
     val idleDays: Int = 0,
 )
 
+/**
+ * A leaderboard row's badge. Spec 0141: a row now carries every badge its
+ * player has (3A), so a badge says only what the page's catalogue does not:
+ * [label] only when it differs from the badge's name (On Fire's run,
+ * Veteran), [tier] only when it differs from the badge's own. Left out, not
+ * null, on the wire (the Hall's answer at 10,000 games grew 40% with the 17
+ * new badges, and its per-request time with it: HallMeasure, spec 0141).
+ */
+@OptIn(ExperimentalSerializationApi::class)
 @Serializable
 data class BadgeView(
     val key: String,
-    val label: String,
+    @EncodeDefault(EncodeDefault.Mode.NEVER) val label: String? = null,
     /** Spec 0135 -- "common", "rare", "epic" or "legendary": the medallion's ring. */
-    val tier: String = "common",
+    @EncodeDefault(EncodeDefault.Mode.NEVER) val tier: String? = null,
 )
 
 /** Spec 0135 -- a player who has a badge, and when they earned it (Regular/Veteran/Centurion: [level] 1-3). */
+@OptIn(ExperimentalSerializationApi::class)
 @Serializable
 data class BadgeHolderView(
     val userId: String,
     val at: String,
-    val level: Int? = null,
+    /** Left out when there is none (spec 0141: every holder is sent, 48 badges). */
+    @EncodeDefault(EncodeDefault.Mode.NEVER) val level: Int? = null,
 )
 
 /** Spec 0135 -- one badge on the wall: who has it, newest first. */
@@ -136,6 +151,10 @@ data class RivalryView(
     val aWins: Int,
     val bWins: Int,
     val draws: Int,
+    /** Spec 0141 -- the last game between them: who won (null: a draw), on which turn, and when. */
+    val lastWinner: String? = null,
+    val lastTurn: Int? = null,
+    val lastAt: String? = null,
 )
 
 /** One line of Latest: a win, a draw, or the Belt passing on without a game. */

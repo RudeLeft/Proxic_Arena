@@ -28,6 +28,8 @@ export interface HallSeason {
   month: string;
   endsAt: string;
   places: HallPlace[];
+  /** Spec 0141 — the season's finished games; absent from an older server. */
+  games?: number;
 }
 
 export interface HallRow {
@@ -50,9 +52,13 @@ export type Tier = "common" | "rare" | "epic" | "legendary";
 
 export interface HallRowBadge {
   key: string;
-  label: string;
-  /** Spec 0135; absent from an older server. */
-  tier?: Tier;
+  /**
+   * Spec 0141: only where it is not the badge's name (On Fire's run,
+   * "Veteran"); otherwise the catalogue's name (hallBadges.ts).
+   */
+  label?: string | null;
+  /** Spec 0135; spec 0141: only where it is not the badge's own tier. */
+  tier?: Tier | null;
 }
 
 /** Spec 0135 — a player who has a badge, and when they earned it. */
@@ -115,6 +121,10 @@ export interface HallRivalry {
   aWins: number;
   bWins: number;
   draws: number;
+  /** Spec 0141 — their last game: the winner (null: a draw), its turn and when; absent from an older server. */
+  lastWinner?: string | null;
+  lastTurn?: number | null;
+  lastAt?: string | null;
 }
 
 export interface HallLatest {
@@ -262,6 +272,46 @@ export function latestText(
         (item.beltTaken ? " and took the Belt" : "") +
         (item.change ? ` (+${item.change})` : "")
       );
+  }
+}
+
+/**
+ * Spec 0141 — a rivalry card's last line: "Last: Pat won on turn nine · Dec 3",
+ * "Last: a draw on turn 15 · Nov 29"; empty when the server does not say.
+ */
+export function rivalryLast(rivalry: HallRivalry, name: (userId: string) => string): string {
+  if (!rivalry.lastAt) return "";
+  const turn = rivalry.lastTurn ? ` on turn ${numberWord(rivalry.lastTurn)}` : "";
+  const what = rivalry.lastWinner ? `${name(rivalry.lastWinner)} won${turn}` : `a draw${turn}`;
+  return `Last: ${what} · ${dayText(rivalry.lastAt)}`;
+}
+
+/**
+ * Spec 0141 — a Latest card's words: the headline ("Pat beat RudeLeft",
+ * "Dana and Bree drew", "Ash took over the Belt") and the line under it
+ * ("turn nine", "takes the Belt", "RudeLeft hadn't played for seven days"),
+ * without the time, which the card adds.
+ */
+export function latestCard(
+  item: HallLatest,
+  name: (userId: string) => string,
+  idleDays: number = BELT_DAYS,
+): { head: string; line: string[] } {
+  const [first = "", second = ""] = item.players;
+  const turn = item.turn ? [`turn ${numberWord(item.turn)}`] : [];
+  switch (item.kind) {
+    case "draw":
+      return { head: `${name(first)} and ${name(second)} drew`, line: turn };
+    case "belt":
+      return {
+        head: `${name(first)} took over the Belt`,
+        line: [`${name(second)} hadn't played for ${countWords(idleDays, "day")}`],
+      };
+    default:
+      return {
+        head: `${name(first)} beat ${name(second)}`,
+        line: [...turn, ...(item.beltTaken ? ["takes the Belt"] : [])],
+      };
   }
 }
 

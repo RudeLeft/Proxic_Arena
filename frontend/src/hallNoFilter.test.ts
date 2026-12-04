@@ -11,12 +11,18 @@ const css = readFileSync(new URL("./shell/app.css", import.meta.url), "utf-8").r
   "",
 );
 
-/** Every rule whose selector names a medallion, with its body. */
+/**
+ * Every rule whose selector names a medallion, with its body: the wall's and
+ * the leaderboard's medallions, and (spec 0141) the tier sections' ring dots,
+ * the mini medallions' tooltips and the wall's faces, drawn many at a time.
+ */
 function medalRules(): { selector: string; body: string }[] {
   const rules: { selector: string; body: string }[] = [];
   for (const m of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
     const selector = m[1]!.trim();
-    if (/\.pa-hp-(medal|chip)\b/.test(selector)) rules.push({ selector, body: m[2]! });
+    if (/\.pa-hp-(medal|chip|tier-dot|tier-sec|face)\b/.test(selector)) {
+      rules.push({ selector, body: m[2]! });
+    }
   }
   return rules;
 }
@@ -24,6 +30,14 @@ function medalRules(): { selector: string; body: string }[] {
 describe("the Hall's medallions and Linux WebKit", () => {
   it("finds the medallion rules (the test reads the real stylesheet)", () => {
     expect(medalRules().length).toBeGreaterThan(5);
+    // Spec 0141's new pieces are among them.
+    const selectors = medalRules().map((r) => r.selector);
+    for (const piece of [".pa-hp-tier-dot", ".pa-hp-chip-tip", ".pa-hp-face"]) {
+      expect(
+        selectors.some((s) => s.includes(piece)),
+        piece,
+      ).toBe(true);
+    }
   });
 
   it("no medallion rule uses a CSS filter or backdrop-filter", () => {

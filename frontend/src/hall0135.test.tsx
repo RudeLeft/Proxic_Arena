@@ -37,7 +37,8 @@ vi.mock("./shell/LobbyConnection", () => ({
 
 import HallPage from "./HallPage";
 import { recordDetail, recordValue, type Hall } from "./hall";
-import { BADGES, bestBadges, wallEntries } from "./hallBadges";
+import { BADGES, rowBadges, wallEntries } from "./hallBadges";
+import { avatarUrl } from "./avatars";
 
 const NOW = Date.parse("2026-12-15T12:00:00Z");
 const pat = { userId: "u-pat", username: "pat", displayName: "Pat", role: "PLAYER" };
@@ -124,15 +125,21 @@ describe("spec 0135 · the badge wall", () => {
     await open(hall());
     // Spec 0140 (1): no count beside the wall's title; three of 31 earned.
     expect(screen.queryByTestId("badge-count")).toBeNull();
-    expect(document.querySelectorAll(".pa-hp-locked")).toHaveLength(28);
-    const order = cards();
-    expect(order.slice(0, 3)).toEqual(["night-owl", "games", "first-blood"]);
-    // Closest: Iron Man 4/5, then Loyal 3/10 (Nemesis 0/5 is with the rest).
-    expect(order.slice(3, 5)).toEqual(["iron-man", "loyal"]);
-    expect(order.slice(5)).toEqual(
-      BADGES.map((b) => b.key).filter((k) => !order.slice(0, 5).includes(k)),
+    expect(document.querySelectorAll(".pa-hp-locked")).toHaveLength(45);
+    // Spec 0141: the order holds inside each tier's section.
+    const order = (tier: string) =>
+      [
+        ...document.querySelectorAll<HTMLElement>(`[data-tier="${tier}"] .pa-hp-wall-grid > li`),
+      ].map((li) => li.dataset["badge"]);
+    const common = order("common");
+    expect(common.slice(0, 3)).toEqual(["night-owl", "games", "first-blood"]);
+    // Closest: Iron Man 4/5 (Common); Loyal 3/10 heads Epic; Nemesis 0/5 is with the rest.
+    expect(common[3]).toBe("iron-man");
+    expect(order("epic")[0]).toBe("loyal");
+    expect(order("legendary")).toEqual(
+      BADGES.filter((b) => b.tier === "legendary").map((b) => b.key),
     );
-    expect(order).toHaveLength(31); // 21, and spec 0136's ten
+    expect(cards()).toHaveLength(48); // 21, spec 0136's ten and spec 0141's 17
   });
 
   it("F-0135-C: Everyone's, Mine and Still to earn", async () => {
@@ -141,10 +148,10 @@ describe("spec 0135 · the badge wall", () => {
     expect(cards()).toEqual(["night-owl", "games", "first-blood"]);
     expect(screen.getByRole("button", { name: "Mine" }).getAttribute("aria-pressed")).toBe("true");
     fireEvent.click(screen.getByRole("button", { name: "Still to earn" }));
-    expect(cards()).toHaveLength(28);
+    expect(cards()).toHaveLength(45);
     expect(cards()).not.toContain("first-blood");
     fireEvent.click(screen.getByRole("button", { name: "Everyone's" }));
-    expect(cards()).toHaveLength(31);
+    expect(cards()).toHaveLength(48);
   });
 
   it("F-0135-C: progress counts, greyed when not earned, tier in words", async () => {
@@ -152,11 +159,12 @@ describe("spec 0135 · the badge wall", () => {
     expect(card("iron-man").classList.contains("pa-hp-locked")).toBe(true);
     expect(card("iron-man").querySelector(".pa-hp-medal-prog")!.textContent).toBe("four of five");
     expect(card("iron-man").querySelector(".pa-hp-tier")!.textContent).toBe("Common");
-    // Pat is a Veteran: the card says so, in silver, with the way to Centurion.
+    // Pat is a Veteran: the card says so, in bronze (spec 0141: Common at every
+    // level), with the way to Centurion.
     const games = card("games");
     expect(games.classList.contains("pa-hp-locked")).toBe(false);
     expect(games.querySelector(".pa-hp-medal-name")!.textContent).toBe("Veteran");
-    expect(games.className).toContain("pa-tier-rare");
+    expect(games.className).toContain("pa-tier-common");
     expect(games.querySelector(".pa-hp-medal-prog")!.textContent).toBe("31 of 100 to Centurion");
     // A season badge nobody has yet says when this season ends.
     expect(card("season-champion").querySelector(".pa-hp-medal-prog")!.textContent).toBe(
@@ -167,15 +175,21 @@ describe("spec 0135 · the badge wall", () => {
   });
 
   it("F-0135-C: a face's hover says when that player earned it; only faces the Hall already names", async () => {
+    held.lobby = { ...EMPTY_LOBBY, players: [pat, ash, { ...old, avatar: "avatar-09" }] };
     await open(hall());
     const faces = [...card("first-blood").querySelectorAll(".pa-hp-face")];
+    // Spec 0141: every holder, no "+N".
     expect(faces.map((f) => f.getAttribute("aria-label"))).toEqual([
       "Ash earned it on Dec 10",
       "Pat earned it on Nov 3",
+      "Old earned it on Oct 3",
     ]);
     expect(faces[1]!.querySelector('[role="tooltip"]')!.textContent).toBe("Pat earned it on Nov 3");
-    // Old has it too, but has no face in this Hall: counted, not fetched.
-    expect(card("first-blood").querySelector(".pa-hp-medal-more")!.textContent).toBe("+1");
+    // Old has a picture, but the Hall names Old nowhere else: the default face, never Old's picture.
+    expect(faces[2]!.querySelector("img")!.getAttribute("src")).toBe(avatarUrl(null));
+    expect(faces[2]!.querySelector("img")!.getAttribute("src")).not.toBe(avatarUrl("avatar-09"));
+    expect(card("first-blood").querySelector(".pa-hp-medal-more")).toBeNull();
+    expect(card("first-blood").textContent).not.toMatch(/\+\d/);
     expect(card("games").querySelector(".pa-hp-face")!.getAttribute("aria-label")).toBe(
       "Pat: Veteran since Nov 20",
     );
@@ -235,24 +249,30 @@ describe("spec 0135 · the badge wall", () => {
     delete older.progress;
     await open(older);
     expect(screen.queryByTestId("badge-count")).toBeNull();
-    expect(document.querySelectorAll(".pa-hp-locked")).toHaveLength(31);
+    expect(document.querySelectorAll(".pa-hp-locked")).toHaveLength(48);
   });
 });
 
 describe("spec 0135 · the leaderboard's medallions", () => {
-  it("shows the best three by tier, then +N with the rest in words", () => {
-    const { shown, rest } = bestBadges([
+  // Spec 0141 (3A) supersedes "the best three, then +N": every badge, by tier.
+  it("lists every badge, Legendary first, no +N", () => {
+    const shown = rowBadges([
       { key: "first-blood", label: "First Blood", tier: "common" as const },
       { key: "belt", label: "Belt Holder", tier: "legendary" as const },
       { key: "marathon", label: "Marathon", tier: "rare" as const },
       { key: "nemesis", label: "Nemesis", tier: "epic" as const },
       { key: "night-owl", label: "Night Owl", tier: "common" as const },
     ]);
-    expect(shown.map((b) => b.key)).toEqual(["belt", "nemesis", "marathon"]);
-    expect(rest.map((b) => b.key)).toEqual(["first-blood", "night-owl"]);
+    expect(shown.map((b) => b.key)).toEqual([
+      "belt",
+      "nemesis",
+      "marathon",
+      "first-blood",
+      "night-owl",
+    ]);
   });
 
-  it("draws them on the row, +N in its tooltip", async () => {
+  it("draws them all on the row, each named on hover or focus", async () => {
     const badges = [
       { key: "belt", label: "Belt Holder", tier: "legendary" as const },
       { key: "nemesis", label: "Nemesis", tier: "epic" as const },
@@ -279,11 +299,14 @@ describe("spec 0135 · the leaderboard's medallions", () => {
       }),
     );
     const row = document.querySelector("tbody tr.pa-hp-r1")!;
-    expect(row.querySelectorAll(".pa-hp-chip")).toHaveLength(3);
+    expect(row.querySelectorAll(".pa-hp-chip")).toHaveLength(4);
     expect(row.querySelector(".pa-tier-legendary")).toBeTruthy();
-    const more = row.querySelector(".pa-hp-badge-more")!;
-    expect(more.textContent).toBe("+1");
-    expect(more.getAttribute("title")).toBe("Night Owl, Common: Finished a game after midnight.");
+    expect(row.querySelector(".pa-hp-badge-more")).toBeNull();
+    expect(row.querySelector('[data-testid="row-badges"]')!.textContent).not.toMatch(/\+\d/);
+    const owl = row.querySelector('[data-badge="night-owl"]')!;
+    expect(owl.querySelector(".pa-hp-chip-tip")!.textContent).toBe(
+      "Night Owl, Common: Finished a game after midnight.",
+    );
   });
 
   it("wallEntries reads an older Hall with no badges", () => {

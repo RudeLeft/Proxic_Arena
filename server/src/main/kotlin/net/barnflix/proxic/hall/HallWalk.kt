@@ -40,6 +40,12 @@ class HallWalk(
     val counts = PlayerCounts(zone)
     val records = RecordCounts()
 
+    /** Spec 0141 (Clean Sweep) -- whom each player beat in a played-out game, this season as walked. */
+    private var beaten = HashMap<UUID, HashSet<UUID>>()
+
+    /** Spec 0141 -- the same for each finished season. */
+    private val beatenIn = HashMap<YearMonth, HashMap<UUID, HashSet<UUID>>>()
+
     init {
         var month: YearMonth? = null
         var table = RatingTable()
@@ -49,6 +55,7 @@ class HallWalk(
                 month?.let { finish(it, table) }
                 month = at
                 table = RatingTable()
+                beaten = HashMap()
                 records.newSeason()
             }
             play(game, table, at == current)
@@ -72,6 +79,7 @@ class HallWalk(
         counts.game(game, gap, thisSeason && leader != null && leader == loser, thisSeason)
         if (game.playedOut && winner != null) {
             records.win(game, gap, table.line(winner).rating, seasons.monthOf(game.endedAt).toString())
+            loser?.let { beaten.getOrPut(winner) { HashSet() } += it }
         }
         if (game.playedOut) game.seats.forEach { records.played(it.userId, counts.playedOut(it.userId), game.endedAt) }
         // Spec 0136 -- the game's numbers, where it has them (games from before have none).
@@ -89,22 +97,50 @@ class HallWalk(
             season = table
         } else if (month < current) {
             finished[month] = table
+            beatenIn[month] = beaten
         }
     }
+
+    /** Spec 0141 (Dynasty's progress) -- seasons each player has won. */
+    val seasonsWon = HashMap<UUID, Int>()
 
     /**
      * Season badges, for the finished seasons only, at each season's end:
      * Season Champion (first), Podium (top three), Wooden Spoon (Last, with
-     * four or more ranked).
+     * four or more ranked). Spec 0141: Dynasty (a second season won), Perfect
+     * Season (five games or more and none lost, as the season's table counts
+     * them) and Clean Sweep (a played-out win over every other player ranked
+     * in that season).
      */
     fun seasonBadges(counted: (UUID) -> Boolean) {
         for ((month, table) in finished) {
             val places = Places.of(table, counted)
             val ended = seasons.endsAt(month)
-            places.podium.firstOrNull()?.let { counts.ledger.earn(it.userId, BadgeKind.SEASON_CHAMPION, ended) }
+            places.podium.firstOrNull()?.let { champion ->
+                counts.ledger.earn(champion.userId, BadgeKind.SEASON_CHAMPION, ended)
+                val won = (seasonsWon[champion.userId] ?: 0) + 1
+                seasonsWon[champion.userId] = won
+                if (won == DYNASTY) counts.ledger.earn(champion.userId, BadgeKind.DYNASTY, ended)
+            }
             places.podium.forEach { counts.ledger.earn(it.userId, BadgeKind.PODIUM, ended) }
             places.last?.let { counts.ledger.earn(it.userId, BadgeKind.WOODEN_SPOON, ended) }
+            table.all
+                .filter { counted(it.userId) && it.games >= Seasons.RANKED && it.losses == 0 }
+                .forEach { counts.ledger.earn(it.userId, BadgeKind.PERFECT_SEASON, ended) }
+            val ranked = table.ranked(Seasons.RANKED, counted).map { it.userId }
+            val beat = beatenIn[month].orEmpty()
+            for (who in ranked) {
+                val others = ranked.filter { it != who }
+                if (others.isNotEmpty() && beat[who].orEmpty().containsAll(others)) {
+                    counts.ledger.earn(who, BadgeKind.CLEAN_SWEEP, ended)
+                }
+            }
         }
+    }
+
+    /** Spec 0141 (Generous) -- when each player first shared a deck with another player. */
+    fun shareBadges(shares: Map<UUID, Instant>) {
+        for ((who, at) in shares) counts.ledger.earn(who, BadgeKind.GENEROUS, at)
     }
 
     /** The Belt's badges from its reigns: Usurper (took it from its holder), Iron Wall (three defences in one). */
@@ -117,6 +153,9 @@ class HallWalk(
 
     companion object {
         const val IRON_WALL = 3
+
+        /** Spec 0141 -- seasons won for Dynasty. */
+        const val DYNASTY = 2
     }
 }
 
@@ -157,6 +196,18 @@ class PlayerCounts(
 
     private val nemeses = Nemeses(ledger)
 
+    /** Spec 0141 (Old Rivals) -- played-out games between each pair. */
+    private val rivals = Rivals(ledger)
+
+    /** Each player's most played-out games with one opponent (Old Rivals' progress). */
+    val mostWithOne: Map<UUID, Int> get() = rivals.most
+
+    /** Spec 0141 (Hat-trick) -- the day of the last played-out win, and wins that day. */
+    private val winDay = HashMap<UUID, Pair<java.time.LocalDate, Int>>()
+
+    /** Spec 0141 (Grand Slam) -- the colours of the one-colour decks each player has won with. */
+    val monoColours = HashMap<UUID, MutableSet<Char>>()
+
     /** This season's Giant Slayer and Speed Demon (today's rules), with their dates. */
     val seasonal = HashMap<UUID, LinkedHashMap<BadgeKind, Instant>>()
 
@@ -188,6 +239,7 @@ class PlayerCounts(
         nemeses.game(game)
         if (!game.playedOut) return
         for (seat in game.seats) played(game, seat.userId)
+        rivals.game(game)
         val winner = game.winner ?: return
         won(game, winner, gap)
         if (thisSeason && beatLeader) seasonal(winner.userId, BadgeKind.GIANT_SLAYER, game.endedAt)
@@ -241,6 +293,19 @@ class PlayerCounts(
         decks[winner.deck.key] = withDeck
         if (withDeck == LOYAL) ledger.earn(who, BadgeKind.LOYAL, at)
         if (decks.size == Highlights.DECK_MASTER && withDeck == 1) ledger.earn(who, BadgeKind.DECK_MASTER, at)
+        // Spec 0141 -- Hat-trick: three wins in one day (the seasons' zone).
+        val date = at.atZone(zone).toLocalDate()
+        val wins = winDay[who]?.takeIf { it.first == date }?.second?.plus(1) ?: 1
+        winDay[who] = date to wins
+        if (wins == HAT_TRICK) ledger.earn(who, BadgeKind.HAT_TRICK, at)
+        // Spec 0141 -- Mono Mage and Grand Slam: the deck's colours, from the
+        // Deck Depot (a deck deleted since has none, and does not count).
+        val colours = winner.deck.colors
+        if (colours != null && colours.length == 1) {
+            ledger.earn(who, BadgeKind.MONO_MAGE, at)
+            val won = monoColours.getOrPut(who) { HashSet() }
+            if (won.add(colours[0]) && won.size == GRAND_SLAM) ledger.earn(who, BadgeKind.GRAND_SLAM, at)
+        }
     }
 
     /** On Fire's run and the longest streak (spec 0134's rule for concessions). */
@@ -274,8 +339,35 @@ class PlayerCounts(
         const val IRON_MAN = 5
         const val NEMESIS = 5
 
+        // Spec 0141.
+        const val HAT_TRICK = 3
+        const val OLD_RIVALS = 25
+        const val GRAND_SLAM = 5
+
         /** Night Owl: a game finished from 00:00 to 04:59, the server's time. */
         const val NIGHT_ENDS = 5
+    }
+}
+
+/** Spec 0141 -- Old Rivals: the 25th played-out game between the same two players, for both. */
+class Rivals(
+    private val ledger: BadgeLedger,
+) {
+    private val pairs = HashMap<Pair<UUID, UUID>, Int>()
+
+    /** Each player's most played-out games with one opponent. */
+    val most = HashMap<UUID, Int>()
+
+    /** A played-out game. */
+    fun game(game: HallGame) {
+        val (a, b) = game.seats.map { it.userId }.sorted()
+        val count = (pairs[a to b] ?: 0) + 1
+        pairs[a to b] = count
+        for (who in listOf(a, b)) if (count > (most[who] ?: 0)) most[who] = count
+        if (count == PlayerCounts.OLD_RIVALS) {
+            ledger.earn(a, BadgeKind.OLD_RIVALS, game.endedAt)
+            ledger.earn(b, BadgeKind.OLD_RIVALS, game.endedAt)
+        }
     }
 }
 

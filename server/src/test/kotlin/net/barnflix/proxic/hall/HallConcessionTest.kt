@@ -51,7 +51,7 @@ class HallConcessionTest {
     private fun view(
         games: List<HallGame>,
         counted: (UUID) -> Boolean = { true },
-    ) = Hall(games, ZoneOffset.UTC, emptyList(), counted).view(clock, id("Pat"))
+    ) = Hall(games, ZoneOffset.UTC, emptyList(), counted = counted).view(clock, id("Pat"))
 
     private fun HallView.row(who: String) = board.first { name(it.userId) == who }
 

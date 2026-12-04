@@ -346,7 +346,7 @@ fun Route.deckRoutes(
         // length and complexity limits: a route table that has
         // outgrown one function wants a second function, not a
         // raised threshold.
-        shareRoutes(authorization, sharing, deckAccess)
+        shareRoutes(authorization, sharing, deckAccess, hall)
 
         // PHASE_07 §7.65 — rename, in its own file for the same reason.
         renameRoute(dataSource, authorization, deckAccess)

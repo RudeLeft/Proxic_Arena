@@ -18,6 +18,8 @@ class Hall(
     private val zone: ZoneId,
     /** Spec 0048 -- the admin's belt resets, oldest first. */
     private val resets: List<Instant> = emptyList(),
+    /** Spec 0141 (Generous) -- when each player first shared a deck with another player. */
+    private val shares: Map<UUID, Instant> = emptyMap(),
     private val counted: (UUID) -> Boolean,
 ) {
     /** Every finished game, oldest first (spec 0133: the lobby's latest results read it). */
@@ -54,7 +56,7 @@ class Hall(
     }
 
     /** Spec 0136 -- the part worked out from the finished games alone, kept with this Hall ([HallKept]). */
-    private val kept = HallKept(this.games, seasons, zone, resets, counted)
+    private val kept = HallKept(this.games, seasons, zone, resets, counted, shares)
 
     fun view(
         now: Instant,
@@ -94,7 +96,7 @@ class Hall(
                 rivalries
                     .filter { it.a == viewer || it.b == viewer }
                     .maxByOrNull { it.games }
-                    ?.let { if (it.a == viewer) it else Rivalry(it.b, it.a, it.bWins, it.aWins, it.draws) }
+                    ?.let { if (it.a == viewer) it else Rivalry(it.b, it.a, it.bWins, it.aWins, it.draws, it.last) }
                     ?.toView(),
             latest = latest(upToNow, belt, walk.gains),
             past = seasons.pastMonths(month).map { seasonView(it, walk.finished[it] ?: RatingTable()) },
@@ -111,7 +113,14 @@ class Hall(
         val views =
             places.podium.mapIndexed { index, line -> line.toPlace(index + 1) } +
                 listOfNotNull(places.last?.toPlace(LAST_PLACE))
-        return SeasonView(seasons.number(month), month.toString(), seasons.endsAt(month).toString(), views)
+        return SeasonView(
+            seasons.number(month),
+            month.toString(),
+            seasons.endsAt(month).toString(),
+            views,
+            // Each game is two lines of the table (a player's games each).
+            table.all.sumOf { it.games } / 2,
+        )
     }
 
     private fun rows(
@@ -131,7 +140,7 @@ class Hall(
                 losses = line.losses,
                 draws = line.draws,
                 form = line.form.takeLast(FORM).toString(),
-                badges = highlights.badges(line.userId).map { BadgeView(it.key, it.label, it.tier.name.lowercase()) },
+                badges = highlights.earned(line.userId).map { it.toView() },
                 deck = line.favourite?.let { DeckView(it.name, it.icon, it.colors) },
             )
         }
@@ -172,7 +181,17 @@ class Hall(
 
     private fun RatingLine.toPlace(place: Int) = PlaceView(place, userId.toString(), rating, wins, games)
 
-    private fun Rivalry.toView() = RivalryView(a.toString(), b.toString(), aWins, bWins, draws)
+    private fun Rivalry.toView() =
+        RivalryView(
+            a.toString(),
+            b.toString(),
+            aWins,
+            bWins,
+            draws,
+            last?.winner?.userId?.toString(),
+            last?.turn,
+            last?.endedAt?.toString(),
+        )
 
     companion object {
         const val LAST_PLACE = 4
@@ -181,6 +200,16 @@ class Hall(
         private const val RIVALRIES = 5
         private val DAY: Duration = Duration.ofDays(1)
     }
+}
+
+/** Spec 0141 -- a row's badge: its label and tier only where they are not the badge's own. */
+internal fun Earned.toView(): BadgeView {
+    val badge = toBadge()
+    return BadgeView(
+        badge.key,
+        badge.label.takeIf { it != kind.title },
+        tier.takeIf { it != kind.tier }?.name?.lowercase(),
+    )
 }
 
 /** Spec 0134 -- players still playing their way in, as full rows (one pass over the season for the last games). */

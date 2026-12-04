@@ -226,15 +226,18 @@ describe("spec 0134 · the Belt and the podium (F-0134-C)", () => {
 });
 
 describe("spec 0134 · the leaderboard", () => {
-  it("has a badge column (spec 0135: medallions, the best three by tier, then +N)", async () => {
+  it("has a badge column (spec 0141: every badge as a mini medallion, by tier, no +N)", async () => {
     await open(hall());
     const first = document.querySelector("tbody tr.pa-hp-r1")!;
-    // The tooltip says it all; the name (a screen reader's) is the badge and its tier.
-    const chips = [...first.querySelectorAll(".pa-hp-chip")].map((b) => b.getAttribute("title"));
+    // The tooltip (hover or focus) says it all; the name (a screen reader's) is the badge and its tier.
+    const chips = [...first.querySelectorAll(".pa-hp-chip")].map(
+      (b) => b.querySelector(".pa-hp-chip-tip")!.textContent,
+    );
     expect(chips).toEqual([
       "Belt Holder, Legendary: Holds the Champion's Belt right now.",
-      "On Fire, Epic: Three wins in a row (a loss or a draw ends the run).",
-      "Giant Slayer, Rare: Beat the player leading the season, this season.",
+      // Spec 0141's tiers: Giant Slayer up to Epic, On Fire down to Rare.
+      "Giant Slayer, Epic: Beat the player leading the season, this season.",
+      "On Fire, Rare: Three wins in a row (a loss or a draw ends the run).",
     ]);
     expect(first.querySelector(".pa-hp-chip")!.getAttribute("aria-label")).toBe(
       "Belt Holder, Legendary",
@@ -312,14 +315,16 @@ describe("spec 0134 · records as cards", () => {
     expect(screen.queryByRole("button", { name: /Show all/ })).toBeNull();
   });
 
-  it("shows eight, then 'Show all N records'", async () => {
-    const many = Array.from({ length: 11 }, (_, i) =>
+  // Spec 0141 (F-0141-E) supersedes "eight, then Show all N records": every
+  // record as a card, the panel scrolling inside itself.
+  it("shows every record, with no 'Show all'", async () => {
+    const many = Array.from({ length: 18 }, (_, i) =>
       record(`r-${i}`, { label: `Record ${i}`, value: i }),
     );
     await open(hall({ records: many }));
-    expect(document.querySelectorAll(".pa-hp-rec-card")).toHaveLength(8);
-    fireEvent.click(screen.getByRole("button", { name: "Show all 11 records" }));
-    expect(document.querySelectorAll(".pa-hp-rec-card")).toHaveLength(11);
+    expect(document.querySelectorAll(".pa-hp-rec-card")).toHaveLength(18);
+    expect(screen.queryByRole("button", { name: /Show all|Show fewer/ })).toBeNull();
+    expect(document.querySelector('[data-testid="hall-tab-body"] .pa-hp-rec-cards')).toBeTruthy();
   });
 
   it("an older server's record (no date) still reads", () => {

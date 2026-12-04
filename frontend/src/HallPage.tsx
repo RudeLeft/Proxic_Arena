@@ -1,6 +1,9 @@
 // The Hall of Champions — spec 0018 (owner 2026-10-26/27), laid out again by
 // spec 0134 (canvas 2, pins 1-5, owner 2026-12-03), with spec 0135's badge
 // wall below the first screen (pin 6) and medallions in the leaderboard.
+// Spec 0141 (the Hall round two): the wall in four tier sections, every
+// holder's face, every badge on the leaderboard (3A), the side panel's tabs as
+// cards.
 //
 // Its own page: a title row (the season, and your own place), the Champion's
 // Belt as the gold hero beside the season's podium, then the leaderboard
@@ -29,13 +32,14 @@ import {
   badgeInfo,
   badgeName,
   badgeTip,
-  bestBadges,
   earnedText,
-  filterWall,
   progressText,
+  rowBadges,
   tierOf,
+  TIER_LINES,
   TIER_WORDS,
   wallEntries,
+  wallSections,
   type WallEntry,
   type WallFilter,
 } from "./hallBadges";
@@ -47,12 +51,13 @@ import {
   formWords,
   heldFor,
   lastGameText,
-  latestText,
+  latestCard,
   moveWords,
   monthName,
   ratingText,
   recordDetail,
   recordValue,
+  rivalryLast,
   standingText,
   timeLeft,
   winPercent,
@@ -60,13 +65,17 @@ import {
   type Hall,
   type HallPlace,
   type HallQualifying,
+  type HallLatest,
   type HallRecord,
+  type HallRivalry,
   type HallRow,
   type HallRowBadge,
+  type HallSeason,
 } from "./hall";
 import type { LobbyState } from "./lobby";
 import { ICON, SEAT_AVATAR, agoText, avatarOf, type Rank } from "./lobbyView";
 import { countWords, numberWord, timesWord } from "./words";
+import type { CSSProperties } from "react";
 import { useLobbyConnection } from "./shell/LobbyConnection";
 import { useMinute } from "./useMinute";
 
@@ -82,9 +91,6 @@ const PODIUM_ORDER = [2, 1, 3, 4] as const;
 
 const TABS = ["Records", "Rivalries", "Latest", "Past seasons"] as const;
 type Tab = (typeof TABS)[number];
-
-/** Spec 0134 — record cards shown before "Show all N records". */
-const RECORDS_SHOWN = 8;
 
 /** Spec 0048 — the Belt rule's days, as the server says. */
 const beltDays = (hall: Hall) => hall.belt.idleDays || BELT_DAYS;
@@ -164,7 +170,7 @@ export default function HallPage() {
                 me={me}
                 now={now}
               />
-              <Side hall={hall} tab={tab} onTab={setTab} lobby={lobby} me={me} />
+              <Side hall={hall} tab={tab} onTab={setTab} lobby={lobby} me={me} now={now} />
             </div>
           </>
         )}
@@ -370,28 +376,33 @@ function badgeWords(badge: HallRowBadge): string {
   return `${badgeName(badge)}, ${TIER_WORDS[tierOf(badge)]}: ${badgeTip(badge)}`;
 }
 
-/** Spec 0135 — the leaderboard's badges as small medallions: the best three by tier, then "+N". */
+/**
+ * Spec 0141 (3A) — the leaderboard's badges: every one the player has, as a
+ * mini medallion, Legendary first, slightly overlapped; hovering or focusing
+ * one names it (its tier in words too). No "+N".
+ */
 function Badges({ badges }: { badges: HallRow["badges"] }) {
   if (badges.length === 0) return null;
-  const { shown, rest } = bestBadges(badges);
   return (
-    <span className="pa-hp-badges">
-      {shown.map((badge) => (
-        <span
-          key={badge.key}
-          className={`pa-hp-chip pa-tier-${tierOf(badge)}`}
-          role="img"
-          aria-label={`${badgeName(badge)}, ${TIER_WORDS[tierOf(badge)]}`}
-          title={badgeWords(badge)}
-        >
-          <Glyph name={badgeInfo(badge.key)?.symbol ?? "star"} />
-        </span>
-      ))}
-      {rest.length > 0 && (
-        <span className="pa-hp-badge-more" title={rest.map(badgeWords).join("\n")}>
-          +{rest.length}
-        </span>
-      )}
+    <span className="pa-hp-badges" data-testid="row-badges">
+      {rowBadges(badges).map((badge) => {
+        const words = badgeWords(badge);
+        return (
+          <span
+            key={badge.key}
+            className={`pa-hp-chip pa-tier-${tierOf(badge)}`}
+            role="img"
+            tabIndex={0}
+            aria-label={`${badgeName(badge)}, ${TIER_WORDS[tierOf(badge)]}`}
+            data-badge={badge.key}
+          >
+            <Glyph name={badgeInfo(badge.key)?.symbol ?? "star"} />
+            <span className="pa-hp-chip-tip" aria-hidden="true">
+              {words}
+            </span>
+          </span>
+        );
+      })}
     </span>
   );
 }
@@ -560,7 +571,7 @@ function RankedRow({ row, lobby, me }: { row: HallRow; lobby: LobbyState; me: st
       <td>
         <Form form={row.form} />
       </td>
-      <td>
+      <td className="pa-hp-badge-cell">
         <Badges badges={row.badges} />
       </td>
       <td>
@@ -660,8 +671,8 @@ function RecordCard({ record, lobby }: { record: HallRecord; lobby: LobbyState }
   );
 }
 
+/** Spec 0141 — every record as a card (no "Show all"): the panel scrolls inside itself. */
 function Records({ records, lobby }: { records: HallRecord[]; lobby: LobbyState }) {
-  const [all, setAll] = useState(false);
   if (records.length === 0) {
     return (
       <ul className="pa-hp-list">
@@ -669,27 +680,134 @@ function Records({ records, lobby }: { records: HallRecord[]; lobby: LobbyState 
       </ul>
     );
   }
-  const shown = all ? records : records.slice(0, RECORDS_SHOWN);
   return (
-    <>
-      <ul className="pa-hp-rec-cards">
-        {shown.map((record) => (
-          <RecordCard key={record.key} record={record} lobby={lobby} />
-        ))}
-      </ul>
-      {records.length > RECORDS_SHOWN && (
-        <div className="pa-hp-rec-more">
-          <button
-            type="button"
-            className="pa-btn pa-btn-sm pa-btn-quiet pa-btn-wide"
-            aria-expanded={all}
-            onClick={() => setAll((now) => !now)}
-          >
-            {all ? "Show fewer records" : `Show all ${records.length} records`}
-          </button>
-        </div>
+    <ul className="pa-hp-rec-cards">
+      {records.map((record) => (
+        <RecordCard key={record.key} record={record} lobby={lobby} />
+      ))}
+    </ul>
+  );
+}
+
+/** Spec 0141 — a rivalry as a card: both faces and names, the score, the games, the last result. */
+function RivalryCard({
+  rivalry,
+  lobby,
+  name,
+}: {
+  rivalry: HallRivalry;
+  lobby: LobbyState;
+  name: (userId: string) => string;
+}) {
+  const games = rivalry.aWins + rivalry.bWins + rivalry.draws;
+  const last = rivalryLast(rivalry, name);
+  return (
+    <li className="pa-hp-card pa-hp-rv">
+      <span className="pa-hp-rv-side">
+        <Avatar avatar={avatarOf(lobby, rivalry.a)} size={ICON} />
+        <span className="pa-name">{name(rivalry.a)}</span>
+      </span>
+      <span className="pa-hp-rv-mid">
+        <span className="pa-hp-rv-score" aria-label={winsTo(rivalry.aWins, rivalry.bWins)}>
+          {rivalry.aWins}
+          <span className="pa-hp-rv-dash"> to </span>
+          {rivalry.bWins}
+        </span>
+        <span className="pa-hp-rv-games">{countWords(games, "game")}</span>
+      </span>
+      <span className="pa-hp-rv-side">
+        <Avatar avatar={avatarOf(lobby, rivalry.b)} size={ICON} />
+        <span className="pa-name">{name(rivalry.b)}</span>
+      </span>
+      {last && <span className="pa-hp-rv-last">{last}</span>}
+    </li>
+  );
+}
+
+/** Spec 0141 — a Latest result as a card: W or D, the winner's face, the line, turn, when, the Belt, the rating change. */
+function LatestCard({
+  item,
+  lobby,
+  name,
+  idleDays,
+  now,
+}: {
+  item: HallLatest;
+  lobby: LobbyState;
+  name: (userId: string) => string;
+  idleDays: number;
+  now: number;
+}) {
+  const { head, line } = latestCard(item, name, idleDays);
+  const face = item.players[0];
+  const mark = item.kind === "win" ? "W" : item.kind === "draw" ? "D" : null;
+  return (
+    <li className={`pa-hp-card pa-hp-lt pa-hp-lt-${item.kind}`}>
+      <span
+        className="pa-hp-lt-mark"
+        aria-label={mark === "W" ? "Win" : mark === "D" ? "Draw" : "The Belt"}
+      >
+        {mark ?? <Glyph name="crown" />}
+      </span>
+      {face && <Avatar avatar={avatarOf(lobby, face)} size={ICON} />}
+      <span className="pa-hp-lt-what">
+        <b>{head}</b>
+        <small>{[...line, agoText(item.at, now)].join(" · ")}</small>
+      </span>
+      {item.kind !== "belt" && (
+        <span className={`pa-hp-lt-change${item.kind === "win" ? " pa-hp-up" : ""}`}>
+          {item.kind === "win" && item.change ? `+${item.change}` : "±0"}
+        </span>
       )}
-    </>
+    </li>
+  );
+}
+
+/** Spec 0141 — a finished season as a card: its month, its games, and its three trophy holders. */
+function PastCard({
+  season,
+  lobby,
+  name,
+}: {
+  season: HallSeason;
+  lobby: LobbyState;
+  name: (userId: string) => string;
+}) {
+  const podium = season.places.filter((p) => p.place <= 3).sort((a, b) => a.place - b.place);
+  return (
+    <li className="pa-hp-card pa-hp-ps">
+      <span className="pa-hp-ps-head">
+        <span className="pa-name pa-hp-ps-month">{monthName(season.month)}</span>
+        {season.games !== undefined && (
+          <span className="pa-hp-ps-games">{countWords(season.games, "game")}</span>
+        )}
+      </span>
+      {podium.length === 0 ? (
+        <span className="pa-hp-ps-none">Nobody was ranked</span>
+      ) : (
+        <span className="pa-hp-ps-places">
+          {podium.map((p) => (
+            <span
+              key={p.place}
+              className="pa-hp-ps-place"
+              aria-label={`${PLACES[p.place - 1]!.label}: ${name(p.userId)}`}
+            >
+              <img
+                className="pa-hp-ps-cup"
+                src={PLACES[p.place - 1]!.trophy}
+                alt=""
+                width={30}
+                height={30}
+                loading="lazy"
+                fetchPriority="low"
+              />
+              <Avatar avatar={avatarOf(lobby, p.userId)} size={ICON} />
+              <span className="pa-name">{name(p.userId)}</span>
+            </span>
+          ))}
+        </span>
+      )}
+    </li>
   );
 }
 
@@ -699,12 +817,14 @@ function Side({
   onTab,
   lobby,
   me,
+  now,
 }: {
   hall: Hall;
   tab: Tab;
   onTab: (tab: Tab) => void;
   lobby: LobbyState;
   me: string | null;
+  now: number;
 }) {
   const name = (userId: string | null | undefined) => nameIn(lobby, userId);
   return (
@@ -722,69 +842,51 @@ function Side({
           </button>
         ))}
       </div>
-      <div className="pa-hp-tab-body" role="tabpanel" aria-label={tab}>
+      <div className="pa-hp-tab-body" role="tabpanel" aria-label={tab} data-testid="hall-tab-body">
         {tab === "Records" && <Records records={hall.records} lobby={lobby} />}
-        {tab === "Rivalries" && (
-          <ul className="pa-hp-list">
-            {hall.rivalries.length === 0 && <li className="pa-group-empty">No games yet.</li>}
-            {hall.rivalries.map((r) => (
-              <li key={`${r.a}-${r.b}`} className="pa-hp-h2h">
-                <span className="pa-hp-h2h-side">
-                  <Avatar avatar={avatarOf(lobby, r.a)} size={ICON} />
-                  {name(r.a)}
-                </span>
-                <span className="pa-hp-val" aria-label={winsTo(r.aWins, r.bWins)}>
-                  {r.aWins} to {r.bWins}
-                </span>
-                <span className="pa-hp-h2h-side pa-hp-h2h-b">
-                  {name(r.b)}
-                  <Avatar avatar={avatarOf(lobby, r.b)} size={ICON} />
-                </span>
-              </li>
-            ))}
-          </ul>
-        )}
-        {tab === "Latest" && (
-          <ul className="pa-hp-list pa-hp-feed">
-            {hall.latest.length === 0 && <li className="pa-group-empty">No games yet.</li>}
-            {hall.latest.map((item) => (
-              <li key={`${item.at}-${item.kind}`}>
-                <span className="pa-hp-what">
-                  {latestText(item, name, beltDays(hall))}
-                  <small>
-                    {new Date(item.at).toLocaleString("en", {
-                      dateStyle: "medium",
-                      timeStyle: "short",
-                    })}
-                  </small>
-                </span>
-              </li>
-            ))}
-          </ul>
-        )}
-        {tab === "Past seasons" && (
-          <ul className="pa-hp-list">
-            {hall.past.length === 0 && (
+        {tab === "Rivalries" &&
+          (hall.rivalries.length === 0 ? (
+            <ul className="pa-hp-list">
+              <li className="pa-group-empty">No games yet.</li>
+            </ul>
+          ) : (
+            <ul className="pa-hp-cards pa-hp-cards-2">
+              {hall.rivalries.map((r) => (
+                <RivalryCard key={`${r.a}-${r.b}`} rivalry={r} lobby={lobby} name={name} />
+              ))}
+            </ul>
+          ))}
+        {tab === "Latest" &&
+          (hall.latest.length === 0 ? (
+            <ul className="pa-hp-list">
+              <li className="pa-group-empty">No games yet.</li>
+            </ul>
+          ) : (
+            <ul className="pa-hp-cards">
+              {hall.latest.map((item) => (
+                <LatestCard
+                  key={`${item.at}-${item.kind}`}
+                  item={item}
+                  lobby={lobby}
+                  name={name}
+                  idleDays={beltDays(hall)}
+                  now={now}
+                />
+              ))}
+            </ul>
+          ))}
+        {tab === "Past seasons" &&
+          (hall.past.length === 0 ? (
+            <ul className="pa-hp-list">
               <li className="pa-group-empty">This is the first season.</li>
-            )}
-            {[...hall.past].reverse().map((season) => (
-              <li key={season.month} className="pa-hp-past">
-                <span className="pa-hp-what">
-                  <span className="pa-name">
-                    Season {season.number} · {monthName(season.month)}
-                  </span>
-                  <small>
-                    {season.places.length === 0
-                      ? "Nobody was ranked"
-                      : season.places
-                          .map((p) => `${PLACES[p.place - 1]!.label}: ${name(p.userId)}`)
-                          .join(" · ")}
-                  </small>
-                </span>
-              </li>
-            ))}
-          </ul>
-        )}
+            </ul>
+          ) : (
+            <ul className="pa-hp-cards">
+              {[...hall.past].reverse().map((season) => (
+                <PastCard key={season.month} season={season} lobby={lobby} name={name} />
+              ))}
+            </ul>
+          ))}
       </div>
       {hall.rival && me && (
         <div className="pa-hp-rival">
@@ -814,21 +916,20 @@ const FILTERS: { value: WallFilter; label: string }[] = [
   { value: "todo", label: "Still to earn" },
 ];
 
-/** Faces shown on a medallion before "+N". */
-const FACES = 5;
-
 /**
- * Spec 0135 pin 6 — the badge wall, below the first screen: every badge as
- * a medallion (bronze, silver, violet, glowing gold, the tier also in
- * words), who has it as faces (hover one: when they earned it), and for one
- * the viewer hasn't, how close they are. Faces only for players the Hall
- * already names (its `avatars`): the rest are counted, never fetched.
+ * Spec 0135 pin 6, spec 0141 — the badge wall, below the first screen, in
+ * four tier sections (Legendary, Epic, Rare, Common: a title, the count and
+ * one line, then two rows of six): every badge as a medallion (bronze,
+ * silver, violet, glowing gold, the tier also in words), every holder as a
+ * face (hover one: when they earned it), and for one the viewer hasn't, how
+ * close they are. The filters work within each section. A holder the Hall
+ * names nowhere else (no picture in its `avatars`) is drawn with the default
+ * face: never a picture the page would not otherwise fetch.
  */
 function BadgeWall({ hall, lobby, me }: { hall: Hall; lobby: LobbyState; me: string | null }) {
   const headingId = useId();
   const [filter, setFilter] = useState<WallFilter>("everyone");
-  const entries = wallEntries(hall, me);
-  const shown = filterWall(entries, filter);
+  const sections = wallSections(wallEntries(hall, me), filter);
   const [year, month] = hall.season.month.split("-").map(Number);
   const seasonEnds = new Date(Date.UTC(year!, month, 1)).toLocaleDateString("en-US", {
     month: "short",
@@ -855,24 +956,43 @@ function BadgeWall({ hall, lobby, me }: { hall: Hall; lobby: LobbyState; me: str
           ))}
         </span>
       </div>
-      {shown.length === 0 ? (
+      {sections.length === 0 ? (
         <p className="pa-group-empty pa-hp-empty">
           {filter === "mine"
             ? "No badges yet: win a game for your first."
             : "You have every badge."}
         </p>
       ) : (
-        <ul className="pa-hp-wall-grid">
-          {shown.map((entry) => (
-            <WallBadge
-              key={entry.info.key}
-              entry={entry}
-              hall={hall}
-              lobby={lobby}
-              seasonLine={`This season ends ${seasonEnds}`}
-            />
+        <div className="pa-hp-tiers">
+          {sections.map((section) => (
+            <section
+              key={section.tier}
+              className={`pa-hp-tier-sec pa-tier-${section.tier}`}
+              aria-labelledby={`${headingId}-${section.tier}`}
+              data-tier={section.tier}
+            >
+              <div className="pa-hp-tier-head">
+                <span className="pa-hp-tier-dot" aria-hidden="true" />
+                <h3 id={`${headingId}-${section.tier}`} className="pa-hp-tier-name">
+                  {TIER_WORDS[section.tier]}
+                </h3>
+                <span className="pa-hp-tier-count">{countWords(section.count, "badge")}</span>
+                <span className="pa-hp-tier-line">{TIER_LINES[section.tier]}</span>
+              </div>
+              <ul className="pa-hp-wall-grid">
+                {section.entries.map((entry) => (
+                  <WallBadge
+                    key={entry.info.key}
+                    entry={entry}
+                    hall={hall}
+                    lobby={lobby}
+                    seasonLine={`This season ends ${seasonEnds}`}
+                  />
+                ))}
+              </ul>
+            </section>
           ))}
-        </ul>
+        </div>
       )}
       <p className="pa-hp-wall-note">
         Earned badges first, then badges you're close to, then the rest. Hover a face to see when
@@ -896,11 +1016,9 @@ function WallBadge({
   seasonLine: string;
 }) {
   const known = hall.avatars ?? {};
-  const faces = entry.holders.filter((h) => h.userId in known);
-  const shown = faces.slice(0, FACES);
-  const more = entry.holders.length - shown.length;
   const locked = !entry.mine;
   const progress = locked || entry.progress?.next ? entry.progress : null;
+  const faces = entry.holders.length;
   return (
     <li
       className={`pa-hp-medal-card pa-tier-${entry.tier}${locked ? " pa-hp-locked" : ""}`}
@@ -913,24 +1031,22 @@ function WallBadge({
       <span className="pa-hp-medal-how">{entry.info.how}</span>
       <span className="pa-hp-tier">{TIER_WORDS[entry.tier]}</span>
       {locked && <span className="pa-visually-hidden">Not earned yet.</span>}
-      <span className="pa-hp-medal-by">
-        {entry.holders.length === 0 && <span className="pa-hp-medal-none">Nobody yet</span>}
-        {shown.map((holder) => {
+      {/* Every holder, overlapped more as they grow so they always fit (--n). */}
+      <span className="pa-hp-medal-by" style={{ "--n": Math.max(1, faces) } as CSSProperties}>
+        {faces === 0 && <span className="pa-hp-medal-none">Nobody yet</span>}
+        {entry.holders.map((holder) => {
           const words = earnedText(holder, nameIn(lobby, holder.userId));
+          // Only a player the Hall names has their own picture here.
+          const avatar = holder.userId in known ? avatarOf(lobby, holder.userId) : null;
           return (
             <span key={holder.userId} className="pa-hp-face" tabIndex={0} aria-label={words}>
-              <Avatar avatar={avatarOf(lobby, holder.userId)} size={ICON} />
+              <Avatar avatar={avatar} size={ICON} />
               <span className="pa-hp-face-tip" role="tooltip">
                 {words}
               </span>
             </span>
           );
         })}
-        {more > 0 && (
-          <span className="pa-hp-medal-more" aria-label={`and ${countWords(more, "other player")}`}>
-            +{more}
-          </span>
-        )}
       </span>
       {progress && progress.need > 0 && progress.have > 0 && (
         <span className="pa-hp-medal-prog">

@@ -1,6 +1,7 @@
 package net.barnflix.proxic.match
 
 import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.intOrNull
@@ -28,6 +29,15 @@ import kotlinx.serialization.json.intOrNull
 // or a face-down card's identity; and no card id is kept: the tally holds
 // only counts (F-0136-D).
 //
+// Spec 0141 adds four counts, from the same boards and as public: the turns a
+// player attacked in (`combat.attackers`, whose by the attacker's seat on the
+// battlefield), the most creatures that died in one go (a board's moves from
+// the battlefield to a graveyard carrying `last`, which only a creature's
+// does), and each player's lands on the battlefield and their basic land
+// types (a card's `types` line). A face-down permanent is passed over: its
+// controller's board carries its real card, which the other player cannot
+// see (and it is never a land).
+//
 // Runs on the pump thread (MatchDecisions), and is read there at the end
 // (MatchEndings.finish, from the same thread's GAME_ENDED).
 
@@ -49,6 +59,14 @@ data class PlayerNumbers(
     val mulligans: Int = 0,
     val lifeAtEnd: Int = 0,
     val opponentLifeAtEnd: Int = 0,
+    /** Spec 0141 -- turns in which this player declared an attacker. */
+    val attackTurns: Int = 0,
+    /** Spec 0141 -- the most creatures that died in one go in the game (both players' rows). */
+    val mostDiedAtOnce: Int = 0,
+    /** Spec 0141 -- this player's lands on the battlefield as the game ended. */
+    val landsAtEnd: Int = 0,
+    /** Spec 0141 -- the most basic land types among this player's lands at once (0-5). */
+    val mostBasicTypes: Int = 0,
 )
 
 class GameNumbers(
@@ -70,9 +88,18 @@ class GameNumbers(
         var mostSpells = 0
         var tokens = 0
         var mulligans = 0
+
+        // Spec 0141.
+        var attackedThisTurn = false
+        var attackTurns = 0
+        var lands = 0
+        var mostBasicTypes = 0
     }
 
     private val players = LinkedHashMap<Int, Tally>()
+
+    /** Spec 0141 -- the most creatures that died in one board's moves. */
+    private var mostDied = 0
 
     /** The game and turn the counts "this turn" belong to (Karn's restart is a new game). */
     private var epoch = -1
@@ -88,14 +115,46 @@ class GameNumbers(
         if (boardSeat != seat) return
         val boardEpoch = int(state["gameEpoch"]) ?: 0
         val boardTurn = int(state["turn"]) ?: 0
-        if (boardEpoch != epoch || boardTurn != turn) {
+        val turned = boardEpoch != epoch || boardTurn != turn
+        if (turned) {
             endTurn()
             epoch = boardEpoch
             turn = boardTurn
         }
         (state["players"] as? JsonArray)?.forEach { entry -> player(entry as? JsonObject ?: return@forEach) }
         (state["life"] as? JsonObject)?.let { life -> changes(life["changes"] as? JsonArray, state) }
-        (state["moves"] as? JsonArray)?.forEach { move -> made(move as? JsonObject ?: return@forEach) }
+        val moves = state["moves"] as? JsonArray
+        var died = 0
+        // The lands change only with a move onto or off the battlefield (a
+        // land played, a Blood Moon or a Prismatic Omen arriving): the
+        // battlefield is read on such a board, and at each turn's start.
+        var landsMoved = turned
+        moves?.forEach { move ->
+            val one = move as? JsonObject ?: return@forEach
+            BoardCounts.made(one)?.let { of(it).tokens++ }
+            if (BoardCounts.died(one)) died++
+            if (!landsMoved && BoardCounts.touches(one)) landsMoved = true
+        }
+        if (died > mostDied) mostDied = died
+        val battlefield = state["battlefield"] as? JsonArray
+        if (landsMoved) lands(battlefield)
+        (state["combat"] as? JsonObject)?.let { combat ->
+            BoardCounts.attackers(combat, battlefield).forEach { of(it).attackedThisTurn = true }
+        }
+    }
+
+    /**
+     * Spec 0141 -- each player's lands on the battlefield now, and the most
+     * basic land types among them at once ([BoardCounts.lands]).
+     */
+    private fun lands(battlefield: JsonArray?) {
+        val (count, basics) = BoardCounts.lands(battlefield)
+        for ((who, tally) in players) {
+            if (who !in 0 until BoardCounts.SEATS) continue
+            tally.lands = count[who]
+            val kinds = Integer.bitCount(basics[who])
+            if (kinds > tally.mostBasicTypes) tally.mostBasicTypes = kinds
+        }
     }
 
     private fun player(entry: JsonObject) {
@@ -168,14 +227,6 @@ class GameNumbers(
     /** The other player, in a two-player game; null when that is not one seat. */
     private fun opponentOf(seat: Int): Int? = players.keys.filter { it != seat }.singleOrNull()
 
-    /** A token made: a move from nowhere onto the battlefield, to its controller's side. */
-    private fun made(move: JsonObject) {
-        val from = (move["from"] as? JsonObject)?.get("zone") as? JsonPrimitive ?: return
-        val to = move["to"] as? JsonObject ?: return
-        if (from.content != "nowhere" || (to["zone"] as? JsonPrimitive)?.content != "battlefield") return
-        int(to["seat"])?.let { of(it).tokens++ }
-    }
-
     /** A turn ended: its spells and damage are added up. */
     private fun endTurn() {
         for (tally in players.values) {
@@ -184,6 +235,8 @@ class GameNumbers(
             if (tally.damageThisTurn > tally.mostDamage) tally.mostDamage = tally.damageThisTurn
             tally.spellsThisTurn = 0
             tally.damageThisTurn = 0
+            if (tally.attackedThisTurn) tally.attackTurns++
+            tally.attackedThisTurn = false
         }
     }
 
@@ -206,17 +259,21 @@ class GameNumbers(
                 mulligans = tally.mulligans,
                 lifeAtEnd = tally.life,
                 opponentLifeAtEnd = opponentOf(who)?.let { players.getValue(it).life } ?: 0,
+                attackTurns = tally.attackTurns,
+                mostDiedAtOnce = mostDied,
+                landsAtEnd = tally.lands,
+                mostBasicTypes = tally.mostBasicTypes,
             )
         }
     }
 
     /** Everything the tally holds, as text: counts only (the hidden-information test reads it). */
     internal fun kept(): String =
-        "seat=$seat epoch=$epoch turn=$turn " +
+        "seat=$seat epoch=$epoch turn=$turn died=$mostDied " +
             players.entries.joinToString(" ") { (who, t) ->
                 "$who:[${t.damage},${t.damageThisTurn},${t.mostDamage},${t.highest},${t.lowest},${t.life}," +
                     "${t.lost},${t.gained},${t.poison},${t.spells},${t.spellsThisTurn},${t.mostSpells}," +
-                    "${t.tokens},${t.mulligans}]"
+                    "${t.tokens},${t.mulligans},${t.attackedThisTurn},${t.attackTurns},${t.lands},${t.mostBasicTypes}]"
             }
 
     private companion object {
@@ -238,6 +295,86 @@ class GameNumbers(
                 }
             }
             return null
+        }
+    }
+}
+
+/**
+ * Spec 0141 -- what one board says for the board counts, read only from what
+ * every seat sees: a move's zones and `last` (a creature's last size), a
+ * permanent's seat and `types` line (a face-down one passed over), a combat's
+ * attackers. No state: the tally keeps the counts, never a card's id.
+ */
+internal object BoardCounts {
+    /** Seats counted for lands (a game seats two; the seat model holds four, FMT-005). */
+    const val SEATS = 8
+
+    private val EMPTY = JsonArray(emptyList())
+
+    /** The five basic land types (Domain). */
+    private val BASIC_TYPES = listOf("Plains", "Island", "Swamp", "Mountain", "Forest")
+
+    private fun zoneOf(end: JsonElement?): String? = ((end as? JsonObject)?.get("zone") as? JsonPrimitive)?.content
+
+    private fun seatOf(card: JsonObject): Int? = (card["seat"] as? JsonPrimitive)?.intOrNull
+
+    /**
+     * Spec 0136 -- a token made: a move from nowhere onto the battlefield, to
+     * its controller's side (the card never looked at); the seat, or null.
+     */
+    fun made(move: JsonObject): Int? {
+        if (zoneOf(move["from"]) != "nowhere" || zoneOf(move["to"]) != "battlefield") return null
+        return ((move["to"] as? JsonObject)?.get("seat") as? JsonPrimitive)?.intOrNull
+    }
+
+    /** A creature died: from the battlefield to a graveyard, with its last size (only a creature's move has it). */
+    fun died(move: JsonObject): Boolean =
+        move.containsKey("last") && zoneOf(move["from"]) == "battlefield" && zoneOf(move["to"]) == "graveyard"
+
+    /** The move went onto or off the battlefield: the lands may have changed. */
+    fun touches(move: JsonObject): Boolean =
+        zoneOf(move["from"]) == "battlefield" || zoneOf(move["to"]) == "battlefield"
+
+    /** Per seat: the lands on the battlefield, and a bit for each basic land type among them. */
+    fun lands(battlefield: JsonArray?): Pair<IntArray, IntArray> {
+        val count = IntArray(SEATS)
+        val basics = IntArray(SEATS)
+        for (entry in battlefield ?: EMPTY) {
+            val card = entry as? JsonObject ?: continue
+            val (seat, types) = land(card) ?: continue
+            count[seat]++
+            basics[seat] = basics[seat] or types
+        }
+        return count to basics
+    }
+
+    /** A face-up land's seat and its basic types as bits; null for anything else. */
+    private fun land(card: JsonObject): Pair<Int, Int>? {
+        if ((card["faceDown"] as? JsonPrimitive)?.content == "true") return null
+        val types = (card["types"] as? JsonPrimitive)?.content ?: return null
+        val dash = types.indexOf(" - ")
+        if (types.indexOf("Land") !in 0 until (if (dash < 0) types.length else dash)) return null
+        val seat = seatOf(card)?.takeIf { it in 0 until SEATS } ?: return null
+        var mask = 0
+        if (dash >= 0) {
+            BASIC_TYPES.forEachIndexed { bit, name -> if (types.indexOf(name, dash) >= 0) mask = mask or (1 shl bit) }
+        }
+        return seat to mask
+    }
+
+    /** The seats of a combat's attackers, found on the battlefield. */
+    fun attackers(
+        combat: JsonObject,
+        battlefield: JsonArray?,
+    ): List<Int> {
+        val ids =
+            (combat["attackers"] as? JsonArray)?.mapNotNull {
+                ((it as? JsonObject)?.get("id") as? JsonPrimitive)?.content
+            }
+        if (ids.isNullOrEmpty() || battlefield == null) return emptyList()
+        return battlefield.mapNotNull { entry ->
+            val card = entry as? JsonObject ?: return@mapNotNull null
+            if ((card["id"] as? JsonPrimitive)?.content in ids) seatOf(card) else null
         }
     }
 }

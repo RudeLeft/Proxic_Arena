@@ -42,17 +42,19 @@ const NOW = Date.parse("2026-12-15T12:00:00Z");
 const pat = { userId: "u-pat", username: "pat", displayName: "Pat", role: "PLAYER" };
 const ash = { userId: "u-ash", username: "ash", displayName: "Ash" };
 
+// Spec 0141 re-tiered four of them (Back from the Brink and Against the Odds to
+// Legendary, Library Burner to Epic, Swarm to Common).
 const NEW = [
   ["haymaker", "Haymaker", "Epic", "burst"],
   ["overkill", "Overkill", "Rare", "overkill"],
   ["flawless", "Flawless", "Legendary", "gem"],
-  ["back-from-the-brink", "Back from the Brink", "Epic", "brink"],
+  ["back-from-the-brink", "Back from the Brink", "Legendary", "brink"],
   ["fountain-of-youth", "Fountain of Youth", "Rare", "fountain"],
   ["venomous", "Venomous", "Rare", "vial"],
-  ["library-burner", "Library Burner", "Rare", "books"],
-  ["swarm", "Swarm", "Rare", "swarm"],
+  ["library-burner", "Library Burner", "Epic", "books"],
+  ["swarm", "Swarm", "Common", "swarm"],
   ["spellslinger", "Spellslinger", "Epic", "sparkle"],
-  ["against-the-odds", "Against the Odds", "Epic", "dice"],
+  ["against-the-odds", "Against the Odds", "Legendary", "dice"],
 ] as const;
 
 function hall(over: Partial<Hall> = {}): Hall {
@@ -123,8 +125,9 @@ describe("spec 0136 · the ten badges from each game's numbers", () => {
       expect(document.querySelectorAll(`symbol#pa-sym-${symbol}`), symbol).toHaveLength(1);
       expect(medal.querySelector("img.pa-hp-medal, .pa-hp-medal img")).toBeNull();
     }
-    // Ten symbols no earlier badge draws: each new medallion looks like itself.
-    const older = new Set(BADGES.slice(0, 21).map((b) => b.symbol));
+    // Ten symbols no other badge draws: each medallion looks like itself.
+    const keys = new Set<string>(NEW.map(([key]) => key));
+    const older = new Set(BADGES.filter((b) => !keys.has(b.key)).map((b) => b.symbol));
     expect(NEW.filter(([, , , symbol]) => older.has(symbol))).toEqual([]);
   });
 

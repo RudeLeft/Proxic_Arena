@@ -4804,11 +4804,19 @@ main.pa-main.pa-account {
   font-weight: 600;
   color: var(--pa-ink-bright);
 }
+/* Spec 0141 (3A) -- every badge as a mini medallion, Legendary first,
+ * slightly overlapped, wrapping to a second line when there are many. No
+ * "+N". The cell lets its tooltips out. */
+.pa-hp-table td.pa-hp-badge-cell {
+  overflow: visible;
+  white-space: normal;
+}
 .pa-hp-badges {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
-  overflow: hidden;
+  row-gap: 3px;
+  padding-left: 5px;
 }
 /* Spec 0135 -- a badge is a medallion: a symbol in a ring, bronze for
  * Common, silver for Rare, violet for Epic, glowing gold for Legendary
@@ -4860,16 +4868,52 @@ main.pa-main.pa-account {
   fill: currentColor;
 }
 .pa-hp-chip {
-  width: 26px;
-  height: 26px;
+  width: 22px;
+  height: 22px;
+  margin-left: -5px;
+  border: 2px solid #121821;
   cursor: help;
+  outline: none;
+}
+.pa-hp-chip::before {
+  inset: 2px;
+}
+.pa-hp-chip:hover,
+.pa-hp-chip:focus-visible {
+  z-index: 3;
+  border-color: var(--pa-brass);
 }
 .pa-hp-chip.pa-tier-legendary {
-  box-shadow: 0 0 8px rgb(240 180 79 / 35%);
+  box-shadow: 0 0 6px rgb(240 180 79 / 35%);
 }
 .pa-hp-chip svg {
-  width: 14px;
-  height: 14px;
+  width: 11px;
+  height: 11px;
+}
+/* Hover or focus names it (and its tier, in words). */
+.pa-hp-chip-tip {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  z-index: 4;
+  display: none;
+  width: max-content;
+  max-width: 260px;
+  padding: 6px 10px;
+  border: 1px solid var(--pa-line);
+  border-radius: 6px;
+  background: #0d1118;
+  font-size: var(--pa-size-sm);
+  line-height: 1.35;
+  white-space: normal;
+  text-align: left;
+  color: var(--pa-ink);
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.pa-hp-chip:hover .pa-hp-chip-tip,
+.pa-hp-chip:focus .pa-hp-chip-tip {
+  display: block;
 }
 /* Counts in the numbers face (Barlow 700, preloaded): the same width on
  * every computer, so a fixed-width cell never cuts them (b1847c05's rule). */
@@ -5106,8 +5150,176 @@ main.pa-main.pa-account {
   font-size: var(--pa-size-sm);
   color: var(--pa-muted);
 }
-.pa-hp-rec-more {
-  padding: 0 16px 16px;
+/* Spec 0141 -- Rivalries, Latest and Past seasons as cards, in the record
+ * cards' style; every one shown, the panel scrolling inside itself. */
+.pa-hp-cards {
+  margin: 0;
+  padding: 16px;
+  list-style: none;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+.pa-hp-cards-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.pa-hp-card {
+  min-width: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--pa-line-soft);
+  border-radius: 10px;
+  background: #161c25;
+}
+.pa-hp-rv {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  text-align: center;
+}
+.pa-hp-rv-side {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+.pa-hp-rv-side .pa-name,
+.pa-hp-ps-place .pa-name {
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: var(--pa-size-md);
+}
+.pa-hp-rv-mid {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.pa-hp-rv-score {
+  font-family: var(--pa-display);
+  font-weight: 700;
+  font-size: var(--pa-size-2xl);
+  line-height: 1;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  color: var(--pa-ink-hi);
+}
+.pa-hp-rv-dash {
+  font-size: var(--pa-size-lg);
+  color: var(--pa-muted);
+}
+.pa-hp-rv-games,
+.pa-hp-ps-games {
+  font-size: var(--pa-size-xs);
+  color: var(--pa-muted);
+}
+.pa-hp-rv-last {
+  grid-column: 1 / -1;
+  font-size: var(--pa-size-xs);
+  color: var(--pa-muted);
+}
+.pa-hp-lt {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.pa-hp-lt-mark {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  border-radius: 5px;
+  font-family: var(--pa-display);
+  font-weight: 700;
+  font-size: var(--pa-size-sm);
+  line-height: 1;
+  background: rgb(79 182 127 / 18%);
+  color: var(--pa-hp-win-ink);
+}
+.pa-hp-lt-draw .pa-hp-lt-mark {
+  background: #1d2530;
+  color: #c1c8d2;
+}
+.pa-hp-lt-belt .pa-hp-lt-mark {
+  background: rgb(224 164 74 / 16%);
+  color: var(--pa-brass-hi);
+}
+.pa-hp-lt-mark svg {
+  width: 14px;
+  height: 14px;
+  fill: currentColor;
+}
+.pa-hp-lt-what {
+  flex: 1;
+  min-width: 0;
+}
+.pa-hp-lt-what b {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-weight: 600;
+  color: var(--pa-ink-bright);
+}
+.pa-hp-lt-what small {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: var(--pa-size-xs);
+  color: var(--pa-muted);
+}
+/* A number in a fixed-width spot: Barlow 700 (b1847c05's rule). */
+.pa-hp-lt-change {
+  flex: none;
+  min-width: 44px;
+  text-align: right;
+  font-family: var(--pa-display);
+  font-weight: 700;
+  font-size: var(--pa-size-lg);
+  font-variant-numeric: tabular-nums;
+  color: var(--pa-muted);
+}
+.pa-hp-lt-change.pa-hp-up {
+  color: var(--pa-hp-win-ink);
+}
+.pa-hp-ps-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+}
+.pa-hp-ps-month {
+  font-size: var(--pa-size-lg);
+  color: var(--pa-ink-hi);
+}
+.pa-hp-ps-none {
+  display: block;
+  margin-top: 8px;
+  font-size: var(--pa-size-sm);
+  color: var(--pa-muted);
+}
+.pa-hp-ps-places {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin-top: 10px;
+}
+.pa-hp-ps-place {
+  min-width: 0;
+  max-width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.pa-hp-ps-cup {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  object-fit: contain;
 }
 .pa-hp-list {
   margin: 0;
@@ -5252,12 +5464,55 @@ main.pa-main.pa-account {
 .pa-hp-wall > .pa-panel-head .pa-panel-actions {
   margin-left: auto;
 }
+/* Spec 0141 -- four tier sections: a title, the count and one line, then
+ * two rows of six. */
+.pa-hp-tiers {
+  padding: 18px 20px 4px;
+}
+.pa-hp-tier-sec {
+  margin-bottom: 26px;
+}
+.pa-hp-tier-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  margin-bottom: 12px;
+}
+.pa-hp-tier-dot {
+  align-self: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--pa-ring);
+  box-shadow: var(--pa-ring-glow, none);
+}
+.pa-hp-tier-name {
+  margin: 0;
+  font-family: var(--pa-card);
+  font-weight: 700;
+  font-size: var(--pa-size-xl);
+  line-height: 1;
+  color: var(--pa-tier-word);
+}
+.pa-hp-tier-count {
+  font-family: var(--pa-display);
+  font-weight: 700;
+  font-size: var(--pa-size-sm);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--pa-muted);
+}
+.pa-hp-tier-line {
+  font-size: var(--pa-size-md);
+  color: var(--pa-muted);
+}
 .pa-hp-wall-grid {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 14px;
+  gap: 12px;
   margin: 0;
-  padding: 18px 20px 22px;
+  padding: 0;
   list-style: none;
 }
 .pa-hp-medal-card {
@@ -5303,20 +5558,31 @@ main.pa-main.pa-account {
   text-transform: uppercase;
   color: var(--pa-tier-word);
 }
+/* Spec 0141 -- every holder's face in one row, overlapping more as they
+ * grow so they always fit the card: each face (40 px and its 2 px edge) steps
+ * by the card's width shared out, never more than 8 px of overlap. --n is the
+ * number of holders (the page sets it). */
 .pa-hp-medal-by {
+  align-self: stretch;
+  container-type: inline-size;
   display: flex;
   justify-content: center;
   align-items: center;
-  min-height: 40px;
+  min-height: 44px;
   margin-top: 10px;
 }
 .pa-hp-face {
   position: relative;
+  flex: none;
   display: inline-flex;
-  margin-left: -8px;
+  margin-left: min(-8px, (100cqw - var(--n, 1) * 44px) / max(var(--n, 1) - 1, 1));
   border: 2px solid #161c26;
   border-radius: 50%;
   outline: none;
+}
+.pa-hp-face:hover,
+.pa-hp-face:focus-visible {
+  z-index: 3;
 }
 .pa-hp-face:first-child {
   margin-left: 0;
@@ -5343,13 +5609,6 @@ main.pa-main.pa-account {
 .pa-hp-face:hover .pa-hp-face-tip,
 .pa-hp-face:focus .pa-hp-face-tip {
   display: block;
-}
-.pa-hp-medal-more {
-  margin-left: 6px;
-  font-family: var(--pa-display);
-  font-weight: 700;
-  font-size: var(--pa-size-sm);
-  color: var(--pa-muted);
 }
 .pa-hp-medal-none {
   font-size: var(--pa-size-sm);
@@ -5383,11 +5642,6 @@ main.pa-main.pa-account {
   padding: 0 20px 18px;
   font-size: var(--pa-size-sm);
   color: var(--pa-muted);
-}
-@media (min-width: 2400px) {
-  .pa-hp-wall-grid {
-    grid-template-columns: repeat(8, minmax(0, 1fr));
-  }
 }
 
 /* A phone or a narrow window: stack, and let the page scroll (owner H6). */

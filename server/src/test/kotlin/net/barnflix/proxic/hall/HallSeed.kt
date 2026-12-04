@@ -93,14 +93,17 @@ object HallSeed {
                 )
             // Spec 0136 -- drawn from their own sequence, so the games are the same as before.
             val counts = Random(seed + 1)
+            // Spec 0141 -- the board counts, from a third sequence (the rest unchanged).
+            val boards = Random(seed + 2)
             val numbered =
                 connection.prepareStatement(
                     """
                     INSERT INTO match_player_numbers
                         (match_id, user_id, seat_number, damage_dealt, most_damage_in_turn, highest_life,
                          lowest_life, life_lost, life_gained, poison_given, spells_cast, most_spells_in_turn,
-                         tokens_created, mulligans, life_at_end, opponent_life_at_end)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                         tokens_created, mulligans, life_at_end, opponent_life_at_end,
+                         attack_turns, most_died_at_once, lands_at_end, most_basic_types)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                     """.trimIndent(),
                 )
             for (index in 0 until count) {
@@ -141,6 +144,9 @@ object HallSeed {
                         numbered.setObject(2, player)
                         numbered.setInt(3, number + 1)
                         repeat(NUMBER_COLUMNS) { numbered.setInt(it + 4, counts.nextInt(-12, 48)) }
+                        BOARD_COUNTS.forEachIndexed { i, most ->
+                            numbered.setInt(NUMBER_COLUMNS + 4 + i, boards.nextInt(0, most + 1))
+                        }
                         numbered.addBatch()
                     }
                 }
@@ -169,3 +175,6 @@ object HallSeed {
 
 /** Spec 0136 -- the numbers' columns after match, user and seat. */
 private const val NUMBER_COLUMNS = 13
+
+/** Spec 0141 -- the board counts' highest values: attack turns, died at once, lands, basic types. */
+private val BOARD_COUNTS = listOf(6, 8, 14, 5)
