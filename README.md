@@ -6,7 +6,7 @@ exported by Proxic Deck Builder, and play a real game of Magic
 adjudicated by Forge — not by a hand-written approximation of the
 rules.
 
-**Version 1.83.0 (2026-12-04).** The main build was completed in 1.1.0,
+**Version 1.84.0 (2026-12-04).** The main build was completed in 1.1.0,
 with every question Forge can ask answered (Phase 8); 1.2.0 added the
 redesigned lobby with avatars, a friendlier chat and card close-ups in
 the Deck Depot; 1.3.0 added online/away badges, the Hall of Champions,
@@ -103,7 +103,8 @@ it pays and adds a play log and a floating window to the game chat;
 1.81.0 redesigns every page outside the game in one style (the card-title font for headings): the Lobby, a Hall of Champions with a podium, 31 badges and 18 records, the Deck Depot, Account and Admin;
 1.82.0 tidies every page's titles, brings 48 badges in four tiers, two-month seasons and a three-day Belt;
 1.82.1 makes "Last seen" read the same on every page, from when a player was really last here;
-1.83.0 means an update never ends a game (the server gets releases only, holds new games by itself and waits for running ones), tidies the Hall, Deck Depot, Account and Admin, and takes WebP card pictures from the Deck Builder.
+1.83.0 means an update never ends a game (the server gets releases only, holds new games by itself and waits for running ones), tidies the Hall, Deck Depot, Account and Admin, and takes WebP card pictures from the Deck Builder;
+1.84.0 gives the Hall a full-width leaderboard with the records below it, and emails the administrators every report.
 Two players
 play a real game of Magic, run by Forge, on a graphical battlefield in
 the style of MTG Arena — cards clicked to play, target, attack and

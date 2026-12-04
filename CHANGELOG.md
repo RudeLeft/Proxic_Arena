@@ -4,6 +4,27 @@ What changed for players and for whoever runs the server, in plain
 words, newest first. Each release on GitHub carries the same notes
 (1.43.0 was not published on its own: its notes are in 1.44.0's).
 
+## 1.84.0 — 2026-12-04
+
+A new layout for the Hall of Champions, and an email for every report players send. Games play as before.
+
+**Hall of Champions**
+- The standings are named by season: "Season 3 standings".
+- The leaderboard now runs the whole width of the page. The top five show, and the rest scroll inside it.
+- The columns size themselves, so favourite deck names show in full; only a very long one is shortened.
+- Records, Rivalries, Latest and Past seasons move into their own box below the leaderboard, with narrower cards six to a row. The box stays short, and the rest scroll inside it.
+- "Your rival" is a small strip in the middle instead of stretching across the page.
+- The Badges follow below.
+
+**Reports**
+- When a player sends a Problem or an Idea, every administrator with an email address gets an email straight away: who sent it, everything they wrote, when and where, their screenshot, and a button that opens the report in Admin. The page log and game record stay in the report's zip.
+- At most 10 report emails an hour. Past that, one email says how many more came in.
+- Admin → Reports has a new **Email new reports** switch (on to start with).
+
+**For whoever runs the server**
+- Update as usual (Check for Updates, then Update Stack). The database adds one small table by itself.
+- Report emails use the Email account in Admin and the address on your Account page. Both need to be filled in.
+
 ## 1.83.0 — 2026-12-04
 
 An update can no longer end a game, tidier pages everywhere, and lighter card pictures from the Deck Builder. Games play as before.
