@@ -91,14 +91,13 @@ object EmailFrame {
             .replace("\"", "&quot;")
 }
 
-/** One email: what [Mailer.send] needs besides the address. */
+/** One email: what [Mailer.send] needs besides the address; the logo, and any other picture it shows. */
 data class AccountEmail(
     val subject: String,
     val text: String,
     val html: String,
-) {
-    val images: List<InlineImage> get() = listOf(EmailFrame.logo)
-}
+    val images: List<InlineImage> = listOf(EmailFrame.logo),
+)
 
 /**
  * Spec 0026 — the emails about a password and an address. They name the

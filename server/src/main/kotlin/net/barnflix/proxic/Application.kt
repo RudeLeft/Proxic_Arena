@@ -727,7 +727,9 @@ private fun Route.databaseRoutes(
         matchPresetRoutes()
         // Spec 0018; P11-E2: each player the Hall names comes with their avatar.
         hallRoutes(lobby.hall!!, AccountNames(database.dataSource())::avatarsOf)
-        reportRoutes(Reports(database.dataSource(), config.dataRoot, config.gameRecords())) // spec 0039
+        // Spec 0039; spec 0148: each report emailed to the administrators once it is saved.
+        val reports = Reports(database.dataSource(), config.dataRoot, config.gameRecords())
+        reportRoutes(reports, reportMail(config, database, reports)::reported)
 
         val importer =
             DeckImporter(

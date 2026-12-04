@@ -48,6 +48,10 @@ enum class AdminAction {
     // Spec 0056 — "Update waiting" switched on or off.
     UPDATE_WAITING_ON,
     UPDATE_WAITING_OFF,
+
+    // Spec 0148 — Admin → Reports, "Email new reports" switched on or off.
+    REPORT_EMAILS_ON,
+    REPORT_EMAILS_OFF,
 }
 
 class AdminActions(

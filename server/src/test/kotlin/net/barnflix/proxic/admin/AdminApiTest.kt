@@ -767,6 +767,8 @@ private val everyRoute =
         "DELETE" to "/api/admin/reports/1",
         "GET" to "/api/admin/reports/1/files/screen.png",
         "GET" to "/api/admin/reports/1/zip",
+        // Spec 0148 — "Email new reports".
+        "PUT" to "/api/admin/report-emails",
         // Spec 0048 — the Belt and records tab.
         "GET" to "/api/admin/belt",
         "POST" to "/api/admin/belt/reset",

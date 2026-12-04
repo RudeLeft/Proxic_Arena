@@ -66,6 +66,8 @@ data class ReportListItem(
 data class ReportsResponse(
     val reports: List<ReportListItem>,
     val newCount: Int,
+    /** Spec 0148 -- Admin's "Email new reports" switch, as the server keeps it. */
+    val emailNew: Boolean = true,
 )
 
 @Serializable
@@ -308,6 +310,9 @@ class Reports(
         number: Int,
         name: String,
     ): File? = name.takeIf { it in FILES }?.let { File(folderOf(number), it) }?.takeIf { it.isFile }
+
+    /** Spec 0148 -- the report's stored screen (JPEG or PNG), or none. */
+    fun picture(number: Int): File? = file(number, PICTURE_JPEG) ?: file(number, PICTURE)
 
     /** The zip: README.md first, the report as data, then every file it has. */
     fun zip(

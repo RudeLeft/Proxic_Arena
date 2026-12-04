@@ -5,7 +5,7 @@
 // to hand to Claude, and Delete. Administrators only (the game record in a
 // report holds both players' hidden cards).
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useId, useState } from "react";
 import { apiFetch } from "./auth";
 import { primedFetch } from "./early";
 import "./report.css";
@@ -24,6 +24,23 @@ export interface ReportListItem {
 export interface ReportsList {
   reports: ReportListItem[];
   newCount: number;
+  /** Spec 0148 — "Email new reports", as the server keeps it. */
+  emailNew?: boolean;
+}
+
+/** Spec 0148 — switch "Email new reports"; the server's answer, or null when it failed. */
+export async function setReportEmails(on: boolean): Promise<boolean | null> {
+  try {
+    const response = await apiFetch("/api/admin/report-emails", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ on }),
+    });
+    if (!response.ok) return null;
+    return ((await response.json()) as { on: boolean }).on;
+  } catch {
+    return null;
+  }
 }
 
 interface ReportDetail {
@@ -92,6 +109,10 @@ function when(at: string): string {
   });
 }
 
+/** Spec 0148 — what "Email new reports" does. */
+const EMAIL_HELP =
+  "Each new report is emailed in full to every administrator with an email address, through the Email account in Server. At most 10 an hour, then one email saying how many more came in.";
+
 export function ReportsPanel({
   list,
   open,
@@ -105,9 +126,29 @@ export function ReportsPanel({
   refresh: () => Promise<void>;
 }) {
   const [filter, setFilter] = useState<(typeof FILTERS)[number]["id"]>("all");
+  // Spec 0148 — the switch shows what was clicked until the server's list says so too.
+  const [emailClicked, setEmailClicked] = useState<boolean | null>(null);
+  const [emailBusy, setEmailBusy] = useState(false);
+  const [emailProblem, setEmailProblem] = useState<string | null>(null);
+  const emailId = useId();
   if (open !== null) {
     return <ReportView number={open} onBack={() => onOpen(null)} refresh={refresh} />;
   }
+  const emailOn = emailClicked ?? list?.emailNew ?? true;
+  const switchEmails = async (on: boolean) => {
+    setEmailBusy(true);
+    setEmailProblem(null);
+    setEmailClicked(on);
+    const answer = await setReportEmails(on);
+    if (answer === null) {
+      setEmailClicked(null);
+      setEmailProblem("The switch could not be saved. Try again.");
+    } else {
+      await refresh();
+      setEmailClicked(null);
+    }
+    setEmailBusy(false);
+  };
   const all = list?.reports ?? [];
   const shown = all.filter((r) =>
     filter === "all"
@@ -124,7 +165,31 @@ export function ReportsPanel({
         <h2 id="reports-heading" className="pa-panel-title">
           Reports
         </h2>
+        {/* Spec 0140: the panel's title stands alone, so what the switch does is its tip.
+            Shown once the list says how it is set, so it never flips on load. */}
+        {list !== null && (
+          <div className="pa-panel-actions">
+            <label className="pa-sound-switch pa-admin-switch" htmlFor={emailId} title={EMAIL_HELP}>
+              <span className="pa-admin-switch-words">Email new reports</span>
+              <input
+                id={emailId}
+                type="checkbox"
+                role="switch"
+                aria-description={EMAIL_HELP}
+                checked={emailOn}
+                disabled={emailBusy}
+                onChange={(event) => void switchEmails(event.target.checked)}
+              />
+            </label>
+          </div>
+        )}
       </div>
+      {emailProblem && (
+        <p className="pa-notice pa-notice-bad" role="alert">
+          <span aria-hidden="true" className="pa-notice-mark" />
+          <span className="pa-notice-text">{emailProblem}</span>
+        </p>
+      )}
       <div className="pa-reports-filters" role="group" aria-label="Show">
         {FILTERS.map((f) => (
           <button

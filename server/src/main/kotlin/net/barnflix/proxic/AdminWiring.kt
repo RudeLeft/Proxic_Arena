@@ -224,6 +224,10 @@ internal fun adminServices(
         reports =
             net.barnflix.proxic.report
                 .Reports(database.dataSource(), config.dataRoot, config.gameRecords()),
+        // Spec 0148 — "Email new reports".
+        reportEmails =
+            net.barnflix.proxic.report
+                .ReportEmailSwitch(database.dataSource()),
         // Spec 0048 — the Belt and records tab.
         recordsDesk =
             net.barnflix.proxic.admin.AdminRecordsDesk(
@@ -303,6 +307,36 @@ internal fun accountReach(
         desk,
         net.barnflix.proxic.auth
             .DeviceLinks(database.dataSource()),
+    )
+}
+
+/**
+ * Spec 0148 — each saved report emailed to the administrators, in the
+ * background, with the Email tab's account (else the settings file's).
+ */
+internal fun reportMail(
+    config: ServerConfig,
+    database: Database,
+    reports: net.barnflix.proxic.report.Reports,
+): net.barnflix.proxic.report.ReportMail {
+    val settings = mailSettings(config, database)
+    val log = org.slf4j.LoggerFactory.getLogger("net.barnflix.proxic.report.emails")
+    return net.barnflix.proxic.report.ReportMail(
+        load = { number ->
+            reports.detail(number)?.let {
+                net.barnflix.proxic.report
+                    .ReportForEmail(it, reports.picture(number))
+            }
+        },
+        switchOn =
+            net.barnflix.proxic.report
+                .ReportEmailSwitch(database.dataSource())::on,
+        mailReady = { settings.current().configured },
+        addresses =
+            net.barnflix.proxic.auth
+                .EmailAddresses(database.dataSource())::administrators,
+        mailer = SmtpMailer(settings::current, log),
+        origin = config.publicOrigin,
     )
 }
 

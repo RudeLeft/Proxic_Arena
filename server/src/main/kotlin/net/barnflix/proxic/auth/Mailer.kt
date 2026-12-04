@@ -175,7 +175,7 @@ class SmtpMailer(
                                     )
                                 contentID = "<${image.contentId}>"
                                 disposition = jakarta.mail.Part.INLINE
-                                fileName = "${image.contentId}.png"
+                                fileName = image.contentId + if (image.mimeType == "image/jpeg") ".jpg" else ".png"
                             },
                         )
                     }

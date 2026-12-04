@@ -6,6 +6,7 @@ import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.application.ApplicationCall
 import io.ktor.server.application.call
+import io.ktor.server.application.log
 import io.ktor.server.request.receive
 import io.ktor.server.response.header
 import io.ktor.server.response.respond
@@ -16,8 +17,10 @@ import io.ktor.server.routing.delete
 import io.ktor.server.routing.get
 import io.ktor.server.routing.post
 import io.ktor.server.routing.put
+import kotlinx.serialization.Serializable
 import net.barnflix.proxic.ErrorResponse
 import net.barnflix.proxic.PRINCIPAL_KEY
+import net.barnflix.proxic.admin.AdminAction
 import net.barnflix.proxic.admin.AdminServices
 import net.barnflix.proxic.admin.asAdmin
 
@@ -26,10 +29,19 @@ import net.barnflix.proxic.admin.asAdmin
 
 private val NO_REPORT = ErrorResponse("NO_REPORT", "There is no such report.", null)
 private val BAD_REPORT = ErrorResponse("INVALID_REPORT", "That report could not be read.", null)
+private val BAD_SWITCH = ErrorResponse("INVALID_REQUEST", "Choose on or off.", null)
 private val BAD_CHANGE = ErrorResponse("INVALID_REQUEST", "Expected a status or a note.", null)
 
-/** POST /api/reports — a player sends a problem or an idea. */
-fun Route.reportRoutes(reports: Reports) {
+/**
+ * POST /api/reports — a player sends a problem or an idea. Spec 0148:
+ * [saved] hears of each report once it is saved and answered for (the
+ * administrators' email, sent in the background); it can never change the
+ * player's answer.
+ */
+fun Route.reportRoutes(
+    reports: Reports,
+    saved: (Int) -> Unit = {},
+) {
     post("/reports") {
         val submission =
             runCatching { call.receive<ReportSubmission>() }.getOrNull()
@@ -37,6 +49,14 @@ fun Route.reportRoutes(reports: Reports) {
         try {
             val number = reports.submit(call.attributes[PRINCIPAL_KEY].user.userId, submission)
             call.respond(HttpStatusCode.Created, ReportSent(number))
+            runCatching { saved(number) }
+                .onFailure {
+                    call.application.log.warn(
+                        "report #{}: the email was not started: {}",
+                        number,
+                        it.toString(),
+                    )
+                }
         } catch (refused: ReportRefused) {
             call.respond(
                 HttpStatusCode.UnprocessableEntity,
@@ -45,6 +65,12 @@ fun Route.reportRoutes(reports: Reports) {
         }
     }
 }
+
+/** Spec 0148 — Admin → Reports, "Email new reports". */
+@Serializable
+data class ReportEmailsChange(
+    val on: Boolean? = null,
+)
 
 /** The report's number from the path, or a 404 already answered. */
 private suspend fun ApplicationCall.reportNumber(): Int? {
@@ -57,8 +83,10 @@ private suspend fun ApplicationCall.reportNumber(): Int? {
 fun Route.adminReportRoutes(admin: AdminServices) {
     get("/reports") {
         call.asAdmin(admin) ?: return@get
-        call.respond(admin.reports?.list() ?: ReportsResponse(emptyList(), 0))
+        val list = admin.reports?.list() ?: ReportsResponse(emptyList(), 0)
+        call.respond(list.copy(emailNew = admin.reportEmails?.on() ?: false))
     }
+    adminReportEmailRoutes(admin)
     get("/reports/{number}") {
         call.asAdmin(admin) ?: return@get
         val number = call.reportNumber() ?: return@get
@@ -84,6 +112,26 @@ fun Route.adminReportRoutes(admin: AdminServices) {
         call.respond(HttpStatusCode.NoContent)
     }
     adminReportDownloads(admin)
+}
+
+/** Spec 0148 — "Email new reports", on or off; kept on the server, recorded when switched. */
+private fun Route.adminReportEmailRoutes(admin: AdminServices) {
+    put("/report-emails") {
+        val by = call.asAdmin(admin) ?: return@put
+        val switch = admin.reportEmails ?: return@put call.respond(HttpStatusCode.NotFound, NO_REPORT)
+        val on =
+            runCatching { call.receive<ReportEmailsChange>() }.getOrNull()?.on
+                ?: return@put call.respond(HttpStatusCode.BadRequest, BAD_SWITCH)
+        if (switch.set(on, by.user.userId)) {
+            admin.records.actions.record(
+                by.user.userId,
+                by.user.username,
+                if (on) AdminAction.REPORT_EMAILS_ON else AdminAction.REPORT_EMAILS_OFF,
+                "server",
+            )
+        }
+        call.respond(ReportEmailsChange(switch.on()))
+    }
 }
 
 /** One file to read in the page, or the whole report as a zip. */

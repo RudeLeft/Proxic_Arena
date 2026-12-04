@@ -107,6 +107,8 @@ class AdminServices(
     val computers: AdminComputers? = null,
     /** Spec 0039 — players' reports of problems and ideas; none without a database. */
     val reports: net.barnflix.proxic.report.Reports? = null,
+    /** Spec 0148 — Admin → Reports, "Email new reports"; none without a database. */
+    val reportEmails: net.barnflix.proxic.report.ReportEmailSwitch? = null,
     /** Spec 0048 — the Belt and records tab; none without a database. */
     val recordsDesk: AdminRecordsDesk? = null,
     /** Spec 0041 Amendment 3 — renaming a player; none without a database. */

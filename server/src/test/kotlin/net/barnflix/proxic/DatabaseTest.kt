@@ -154,6 +154,8 @@ class DatabaseTest {
                             // Spec 0136: match_player_numbers, each finished
                             // game's public numbers per player (life, damage,
                             // spells, tokens...), saved with its result.
+                            // Spec 0148: report_email_switch, Admin's "Email
+                            // new reports" (one row at most).
                             // Still forbidden until their own phases:
                             // friends, ratings, spectators.
                             assertEquals(
@@ -179,6 +181,7 @@ class DatabaseTest {
                                     "match_setup",
                                     "match_setup_player",
                                     "password_reset",
+                                    "report_email_switch",
                                     "room",
                                     "room_member",
                                     "sign_in_event",
