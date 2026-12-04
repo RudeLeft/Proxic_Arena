@@ -413,7 +413,7 @@ private fun updatePasswordHash(
 }
 
 /** §3.90 — sessions that can never be used again: expired over 30 days ago (on `s`). */
-private const val PURGEABLE = "s.expires_at < now() - interval '30 days'"
+private const val PURGEABLE = "s.expires_at + interval '30 days' < now()"
 
 /**
  * Session lifecycle — PHASE_03 §3.25–§3.37.

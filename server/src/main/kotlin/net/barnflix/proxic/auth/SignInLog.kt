@@ -113,7 +113,7 @@ class SignInLog(
             // Spec 0144 -- keep when they last signed in before the rows go.
             connection.autoCommit = false
             try {
-                LastSeen.keepSignIns(connection, "e.at < now() - ?::interval") { it.setString(1, older) }
+                LastSeen.keepSignIns(connection, "e.at + ?::interval < now()") { it.setString(1, older) }
                 connection
                     .prepareStatement("DELETE FROM sign_in_event WHERE at < now() - ?::interval")
                     .use {
