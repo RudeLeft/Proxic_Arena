@@ -140,14 +140,14 @@ class HallTest {
     }
 
     @Test
-    fun `an idle holder hands the Belt to the season leader after three days`() {
-        // F-0048-A: 3 days since spec 0142 (spec 0048 made it 7; it was 14).
+    fun `an idle holder hands the Belt to the season leader after seven days`() {
+        // F-0048-A: 7 days (spec 0048; it was 14). Spec 0142 Amendment 1: still 7 before 4 December 2026.
         val start = Instant.parse("2026-10-20T10:00:00Z")
         val games =
             listOf(game("Pat", "Ash", "Pat", at = start)) +
-                // October's leader, before it falls due on 30 October.
-                (1..2).map { game("Bree", "Ash", "Bree", at = Instant.parse("2026-10-2${it + 7}T10:00:00Z")) }
-        val due = Belt.START.plus(Duration.ofDays(3))
+                // November's leader, before it falls due on 3 November.
+                (1..2).map { game("Bree", "Ash", "Bree", at = Instant.parse("2026-11-0${it}T10:00:00Z")) }
+        val due = Belt.START.plus(Duration.ofDays(7))
         assertEquals(due.toString(), hall(games).view(due.minusSeconds(60), id("Pat")).belt.defendBy)
         val stillPat = hall(games).view(due.minusSeconds(60), id("Pat"))
         assertEquals("Pat", name(stillPat.belt.holder))

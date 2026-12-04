@@ -95,7 +95,23 @@ Out: the points (Elo) themselves; Belt challenges (5B); "up for grabs" (5C).
 
 ## Amendments
 
-None.
+### Amendment 1 (owner, 2026-12-03, by prompt: "Keep history, 3 days from now on")
+
+The Belt is worked out again from the saved games each time, so a plain 7 → 3 would have rewritten its
+history since 27 October: a holder who went four to six days without a game in November would now lose the
+Belt back then, and its holders, reigns, defences and records would change. The owner chose to keep the
+history:
+
+- The three days count from **4 December 2026, 00:00 UTC** (`Belt.THREE_DAYS_FROM`). A holder last active
+  (taking the Belt, or their last finished game) from then on must finish a game within three days.
+- A holder last active before then had seven days, as before, but never later than three days after the
+  switch (7 December, 00:00 UTC).
+- Example: RudeLeft took the Belt on 10 November and played nothing for five days. Under the seven-day rule
+  he kept it, and he still does: November's history is as it was. Pat, last active on 2 December, must
+  play by 7 December (the earlier of 9 December and 7 December); last active on 5 December, by the 8th.
+
+The player-facing words are unchanged: "Finish a game every three days, or the Belt passes to the top-rated
+active player."
 
 ## As built (2026-12-03, branch p0142)
 
@@ -105,13 +121,13 @@ git-ignored `local/notes/p0142/`.
 
 ### Server (SOURCE, RUN)
 
-- **The Belt:** `hall/Belt.kt` `IDLE` = 3 days (was 7). `defendBy` is the later of taking it and the holder's
-  last finished game, plus three days; the Hall's `belt.idleDays` says 3, and every Belt word on the pages is
-  built from it. The Belt is worked out from the saved games each time, as before (spec 0048 did the same
-  with 14 → 7), so the three days apply to its whole history since 2026-10-27: a past reign with a gap of more
-  than three days between the holder's games now ends there, and the current holder, reigns, Usurper / Iron
-  Wall and the Longest Belt reign / Most Belt defences records can come out differently from 1.81.0 on the
-  live server the first time it is read (INFERENCE: not checked against the live data).
+- **The Belt:** `hall/Belt.kt` `IDLE` = 3 days, `IDLE_BEFORE` = 7 days, `THREE_DAYS_FROM` = 2026-12-04T00:00Z
+  (Amendment 1), and one `Belt.dueAt(active)` used by both the idle hand-over and `defendBy`: from the switch,
+  `active` + 3 days; before it, the earlier of `active` + 7 days and the switch + 3 days (`active` = the later
+  of taking it and the holder's last finished game). So everything that fell due before the switch falls due
+  as it did, and nobody keeps it more than three days past the switch. The Hall's `belt.idleDays` says 3, and
+  every Belt word on the pages is built from it. (The first build replayed three days over the whole history;
+  Amendment 1 replaced that before release.)
 - **Seasons:** `hall/Seasons.kt` names each season by its first month (a `YearMonth`). `Seasons.TWO_MONTHS_FROM`
   = 2026-12 (the change-over, cited to this spec): every month before it is its own season as before; from it
   `startOf(month)` pairs Dec-Jan, Feb-Mar, Apr-May, Jun-Jul, Aug-Sep, Oct-Nov. `seasonOf(at)` (was `monthOf`),
@@ -155,9 +171,18 @@ git-ignored `local/notes/p0142/`.
   months ("2026-12/2027-01"); a December turn-four win is Speed Demon in January; `HallKept.holds` ends
   2027-02-01. Bites (TEST-004): with the change-over moved to 2099 and `IDLE` back to 7 days, 7 of the 8 fail
   (the November one is meant to pass on both); with `HallKept` given a one-month end, the kept-walk test fails.
-- Updated for the new numbers (none deleted): `HallTest` (idle three days; `idleDays` 3), `HallCacheTest` (the
-  Belt falls due on the 13th, not the 17th), `HallKeptTest` (the next season starts in February),
-  `HallBadgesTest` (Longest Belt reign: the holders now play every two days to keep it).
+- Amendment 1, in the same file (4 tests): `dueAt` before, across and after the switch (1 Nov → 8 Nov; 29 Nov
+  10:00 → 6 Dec 10:00; 2 Dec → 7 Dec; 5 Dec → 8 Dec); RudeLeft idle five days in November keeps the Belt; a
+  holder last active on 2 December holds it until 7 December 00:00 and loses it after; a 20 October - 3
+  December history with holders idle four to six days gives the same holder, events, reigns (defences,
+  Usurper, Iron Wall) and defences as the seven-day rule (a `Belt` given `it + 7 days`), while a pure three-day
+  replay of it differs, and the Hall's Longest Belt reign and Most Belt defences come from those reigns.
+  Bites: with the `min()` dropped 2 tests fail (the two 2 December ones); with three days applied before the
+  switch 7 fail (the four Amendment 1 tests, and the untouched pre-switch `HallTest` seven-day test,
+  `HallCacheTest`'s Belt falling due and `HallBadgesTest`'s Longest Belt reign).
+- Updated for the new numbers (none deleted): `HallTest` (`idleDays` 3; its seven-day test is as it was, a
+  pre-switch history), `HallKeptTest` (the next season starts in February). `HallCacheTest` and
+  `HallBadgesTest` are back as they were at `ca9f6217` (their histories are before the switch).
 - F-0142-B: `frontend/src/belt0142.test.ts` scans the page code and the server's Hall code for "seven days" /
   "7 days" / "7-day" / `ofDays(7)` about the Belt (none), and pins 3 days, the one-day reminder and "hadn't
   played for three days". F-0142-E (unit half): `hall0134.test.tsx` "spec 0142" block (the two-month title,
@@ -187,6 +212,7 @@ git-ignored `local/notes/p0142/`.
 
 ### Not done, or open
 
-- The Belt's three days replay over the Belt's whole history (above): who holds it on the live server may
-  change at release. Not checked against the live data.
+- Amendment 1 keeps the history as the seven-day rule made it; the holder on the live server on release day is
+  due by 7 December 00:00 UTC at the latest. The UTC switch is 5 p.m. on 3 December for a server on Mountain
+  time (the moment is the same everywhere).
 - "How rating works" says "A season is two months" although the seasons before December 2026 were one month.

@@ -12,7 +12,9 @@ import java.util.UUID
 // in a finished game takes it; a win by the holder is a defence. A
 // holder who plays no finished game for 3 days (spec 0142, owner
 // 2026-12-03; spec 0048 made it 7, and it was 14) hands it to the season
-// leader at that moment, so it never sits with somebody who has gone. An
+// leader at that moment, so it never sits with somebody who has gone. The
+// three days count from THREE_DAYS_FROM (spec 0142 Amendment 1): what fell
+// due before then fell due after seven days, as it did. An
 // admin reset (spec 0048) leaves it with nobody; the next game's winner
 // takes it.
 
@@ -57,6 +59,8 @@ class Belt(
     private val counted: (UUID) -> Boolean,
     /** Spec 0048 -- when an admin reset it, oldest first. */
     private val resets: List<Instant> = emptyList(),
+    /** When a holder last active then must play by ([dueAt]; a test may give another rule). */
+    private val due: (Instant) -> Instant = ::dueAt,
 ) {
     private var holder: UUID? = null
     private var since: Instant? = null
@@ -81,7 +85,7 @@ class Belt(
         resetUpTo(now, pending)
         vacateIfIdle(now)
         val current = holder
-        val defendBy = current?.let { listOfNotNull(since, lastPlayed[it]).maxOrNull()?.plus(IDLE) }
+        val defendBy = current?.let { listOfNotNull(since, lastPlayed[it]).maxOrNull()?.let(due) }
         val open = current?.let { listOf(Reign(it, since ?: START, null, reignDefences.toList(), usurped)) }.orEmpty()
         return BeltState(current, since, defences, events.toList(), defendBy, reigns.toList() + open)
     }
@@ -144,12 +148,12 @@ class Belt(
         while (true) {
             val current = holder ?: return
             val active = listOfNotNull(since, lastPlayed[current]).maxOrNull() ?: return
-            val due = active.plus(IDLE)
-            if (due.isAfter(now)) return
+            val fell = due(active)
+            if (fell.isAfter(now)) return
             // The leader when it fell due; if nobody had played that season
             // yet, the leader now. With nobody at all, it stays for now.
             val (leader, at) =
-                leaderAt(due, current)?.let { it to due }
+                leaderAt(fell, current)?.let { it to fell }
                     ?: leaderAt(now, current)?.let { it to now }
                     ?: return
             take(leader, at, BeltChange.VACATED)
@@ -190,7 +194,30 @@ class Belt(
         /** When the Belt began (spec 0018's release). */
         val START: Instant = Instant.parse("2026-10-27T00:00:00Z")
 
-        /** A holder who plays nothing for this long hands it on (owner H7; 3 days, spec 0142; it was 7, spec 0048). */
+        /** A holder who plays nothing for this long hands it on (owner H7; 3 days, spec 0142). */
         val IDLE: Duration = Duration.ofDays(3)
+
+        /** The rule before [THREE_DAYS_FROM]: seven days (spec 0048; it was 14). */
+        val IDLE_BEFORE: Duration = Duration.ofDays(7)
+
+        /**
+         * Spec 0142 Amendment 1 (owner 2026-12-03, "Keep history, 3 days from
+         * now on"): the three days apply from this moment. The Belt's history
+         * before it stays as the seven-day rule made it.
+         */
+        val THREE_DAYS_FROM: Instant = Instant.parse("2026-12-04T00:00:00Z")
+
+        /**
+         * When a holder last active at [active] (taking it, or their last
+         * finished game) must have finished another game by: three days on,
+         * from [THREE_DAYS_FROM]; before it seven days, but never later than
+         * three days after the switch.
+         */
+        fun dueAt(active: Instant): Instant =
+            if (!active.isBefore(THREE_DAYS_FROM)) {
+                active.plus(IDLE)
+            } else {
+                minOf(active.plus(IDLE_BEFORE), THREE_DAYS_FROM.plus(IDLE))
+            }
     }
 }

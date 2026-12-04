@@ -106,6 +106,91 @@ class HallSeasons0142Test {
         assertEquals(again.plus(Duration.ofDays(3)).toString(), view.belt.defendBy)
     }
 
+    // --- Amendment 1: the three days count from 4 December 2026 -----------------
+
+    @Test
+    fun `Amendment 1 when the Belt falls due -- seven days before the switch, never past three days after it`() {
+        assertEquals(Instant.parse("2026-12-04T00:00:00Z"), Belt.THREE_DAYS_FROM)
+
+        fun due(active: String) = Belt.dueAt(Instant.parse(active)).toString()
+        assertEquals("2026-11-08T00:00:00Z", due("2026-11-01T00:00:00Z"), "before the switch: seven days")
+        assertEquals("2026-12-06T10:00:00Z", due("2026-11-29T10:00:00Z"), "seven days, still before the cap")
+        assertEquals("2026-12-07T00:00:00Z", due("2026-12-02T00:00:00Z"), "the earlier of Dec 9 and Dec 7")
+        assertEquals("2026-12-07T00:00:00Z", due("2026-12-03T23:59:00Z"))
+        assertEquals("2026-12-07T00:00:00Z", due("2026-12-04T00:00:00Z"), "from the switch: three days")
+        assertEquals("2026-12-08T00:00:00Z", due("2026-12-05T00:00:00Z"))
+    }
+
+    @Test
+    fun `Amendment 1 a holder idle five days in November keeps the Belt, as with seven days`() {
+        val taken = Instant.parse("2026-11-10T20:00:00Z")
+        val played =
+            listOf(game("RudeLeft", "Ash", taken)) +
+                games("Bree", "Ash", "2026-11-11T10:00:00Z", count = 2)
+        val view = hall(played).view(taken.plus(Duration.ofDays(5)), id("Pat"))
+        assertEquals("RudeLeft", name(view.belt.holder), "five days idle before the switch")
+        assertEquals(taken.plus(Duration.ofDays(7)).toString(), view.belt.defendBy)
+    }
+
+    @Test
+    fun `Amendment 1 a holder last active on 2 December must play by 7 December, not the 9th`() {
+        val taken = Instant.parse("2026-12-02T00:00:00Z")
+        val played =
+            listOf(game("Pat", "Ash", taken)) +
+                games("Bree", "Ash", "2026-12-02T10:00:00Z", count = 2)
+        val hall = hall(played)
+        val before = hall.view(Instant.parse("2026-12-06T23:59:00Z"), id("Pat"))
+        assertEquals("Pat", name(before.belt.holder))
+        assertEquals("2026-12-07T00:00:00Z", before.belt.defendBy)
+        assertEquals("Bree", name(hall.view(Instant.parse("2026-12-07T00:01:00Z"), id("Pat")).belt.holder))
+        // Active on 5 December: three days, the 8th.
+        val later = hall(listOf(game("Pat", "Ash", Instant.parse("2026-12-05T00:00:00Z"))))
+        assertEquals("2026-12-08T00:00:00Z", later.view(Instant.parse("2026-12-06T00:00:00Z"), id("Pat")).belt.defendBy)
+    }
+
+    /** A Belt history from 20 October to 3 December, with holders idle four to six days. */
+    private fun history(): List<HallGame> =
+        listOf(
+            game("Pat", "Ash", Instant.parse("2026-10-20T10:00:00Z")),
+            game("Bree", "Ash", Instant.parse("2026-10-29T10:00:00Z")),
+            game("Pat", "Bree", Instant.parse("2026-10-31T10:00:00Z")),
+            game("Ash", "Pat", Instant.parse("2026-11-04T10:00:00Z")),
+            game("Ash", "Bree", Instant.parse("2026-11-08T10:00:00Z")),
+            game("Ash", "Cole", Instant.parse("2026-11-12T10:00:00Z")),
+            game("Ash", "Pat", Instant.parse("2026-11-17T10:00:00Z")),
+            game("RudeLeft", "Ash", Instant.parse("2026-11-20T10:00:00Z")),
+            game("Bree", "Cole", Instant.parse("2026-11-22T10:00:00Z")),
+            game("RudeLeft", "Bree", Instant.parse("2026-11-25T10:00:00Z")),
+            game("RudeLeft", "Pat", Instant.parse("2026-11-26T10:00:00Z")),
+            game("RudeLeft", "Cole", Instant.parse("2026-11-27T10:00:00Z")),
+            game("Cole", "Ash", Instant.parse("2026-12-01T10:00:00Z")),
+            game("Pat", "RudeLeft", Instant.parse("2026-12-03T10:00:00Z")),
+        )
+
+    @Test
+    fun `Amendment 1 the Belt's history before the switch is the seven-day rule's, reigns, records and badges`() {
+        val games = history()
+        val seasons = Seasons(games, ZoneOffset.UTC)
+        val now = Instant.parse("2026-12-03T23:00:00Z")
+        val sevenDays = Belt(games, seasons, { true }) { it.plus(Duration.ofDays(7)) }.at(now)
+        val asBuilt = Belt(games, seasons, { true }).at(now)
+        assertEquals(sevenDays.holder, asBuilt.holder)
+        assertEquals(sevenDays.events, asBuilt.events)
+        assertEquals(sevenDays.reigns, asBuilt.reigns, "reigns: defences, Usurper, Iron Wall, the Belt records")
+        assertEquals(sevenDays.defences, asBuilt.defences)
+        // The fixture means something: three days all along would have changed it.
+        val threeDays = Belt(games, seasons, { true }) { it.plus(Duration.ofDays(3)) }.at(now)
+        assertTrue(threeDays.events != asBuilt.events, "a pure three-day replay differs")
+        // The Hall's Belt records and badges come from those reigns: the same.
+        val view = Hall(games, ZoneOffset.UTC) { true }.view(now, id("Pat"))
+        val reign = view.records.first { it.key == "belt-reign" }
+        val longest = asBuilt.reigns.maxBy { Duration.between(it.from, it.to ?: now).toDays() }
+        assertEquals(longest.holder.toString(), reign.userId)
+        assertEquals(Duration.between(longest.from, longest.to ?: now).toDays().toInt(), reign.value)
+        val defences = view.records.first { it.key == "belt-defences" }
+        assertEquals(asBuilt.reigns.maxOf { it.defences.size }, defences.value)
+    }
+
     // --- F-0142-C: two-month seasons ----------------------------------------------
 
     @Test
