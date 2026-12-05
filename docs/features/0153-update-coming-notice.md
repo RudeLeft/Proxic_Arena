@@ -74,6 +74,14 @@ like all the others but in this case it doesn't auto dismiss until the server is
   hold is server-wide and would block rooms for the other specs running in parallel on a shared
   stack). Screenshot: `local/notes/p0153/lobby-update-notice.png`. No e2e spec asserted the old
   inline line.
+- **Preflight (stack E only; B-D were another builder's):** `node ci/preflight.mjs --stacks e --base
+  origin/main` -- the gate passed in full (36 steps: worker tests both orders, ktlint/detekt/compile,
+  server tests 1-3/3, tsc, eslint, prettier, vitest, vite build and every script check, wording and
+  doc references included), the 49 CI decks built and the image built. Its browser selection (98 spec
+  files, about 4 hours on one stack) was stopped by the coordinator about 44 tests in and left to CI,
+  which runs it on 12 machines. Run instead on stack E: `notices.spec.ts` and `lobby.spec.ts`, 23
+  passed (a first try failed 16 on a game the stopped run had left open on RudeLeft and Pat; the stack
+  was restarted and the rerun was clean), and the browser check above, a third time, all passed.
 - **Seen in the screenshot:** at 1920x1080 the card sits over the Lobby's room-name box and "Open a
   room" (the top-right stack's usual place, as every notice does there); while the hold is on, that
   button is disabled anyway.
