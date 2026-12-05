@@ -178,3 +178,7 @@ fails at least one of the new tests.
 targeting, attacks, attachments, animations), and the Phase 11 redraw/repaint A/B -- both need the
 local stack. The prototype's claim that the existing tests passed against it was not true: its
 vitest redirect never applied (a missing file passed too).
+
+**Owner decisions after the build (2026-12-04, by prompt):**
+- **Speed: "Accept".** On small boards `layout()` costs +0.01 to +0.09 ms (+25–55%, against the ±10% acceptance line). That is under 1% of a 16 ms frame, and boards of 100–200 cards per side are up to twice as fast. The Phase 11 A/B in a real game still stands.
+- **Planeswalker-heavy boards: "Accept".** The exact land guard (lands never move or bunch up for noncreatures) makes a planeswalker-heavy side go Compact at 59 cards instead of the prototype's 67 at 1920×1080, and at 85 instead of 96 at 3440×1440. Today the figures are 82 and 115. The owner kept the strict land rule.
