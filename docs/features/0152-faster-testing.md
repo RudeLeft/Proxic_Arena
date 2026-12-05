@@ -209,3 +209,40 @@ still names it; the gate runs before the browser phase rather than beside it (fo
 beside three Gradle test JVMs would time games, and a failed gate saves the browser run);
 `ci/expected-skips-local.txt` lets the two real-WebP classes skip locally only; CI also gained
 the browser skip check (a new check, not in the spec's list, to keep the list true).
+
+## Amendment 1 — the Lab dealt by time, page specs on two machines (2026-12-05)
+
+**Approved by the owner 2026-12-05 (by prompt)**: canvas `local/canvases/lab-split.html`.
+Owner request: "yes look into splitting the mechanics lab".
+
+**What was measured** (the four green runs 47493066953, 47494826009, 47532743656, 47556251159;
+each scenario's time read from when it finished in its job log, three at a time per machine):
+- The first 12-machine run (47556251159) took 22 min: the game machines finished in 8.5-11.7 min,
+  but Lab machine 2 took 17.5 and the page specs ("other") 13.7.
+- The Lab was dealt "one, two, three" down CI's list whatever each scenario took: machine 2
+  always got the most (11.8-17.5 min) while machine 3 took about 10. The 79 scenarios are about
+  91 min of games in all; the two longest (`cost-kinds`, `you-choose`) take up to 8.5 min each,
+  a floor no split goes under.
+- GitHub runs at most 20 jobs of a free account at once. With 12 game machines the wave after
+  the build is 22 jobs, and in 47556251159 two waited about 6 min (`Server tests (3/3)`, `Mechanics
+  Lab timings`; both still ended early). An extra machine now waits rather than helps.
+
+**Decisions** (by prompt):
+1. **"A: By time, 3 machines"** — `ci/lab-shard.py` deals CI's own list by
+   `ci/lab-durations.json` (the longest each scenario took in those runs): longest first, each to
+   the machine with the least so far; each machine plays its own longest first. Expected: the
+   slowest Lab machine about 12-13 min instead of up to 17.5.
+2. **"A: Split, 11 game machines"** — the page specs are dealt over two machines by their measured
+   time (`browser-shard.mjs --other k 2`), the game specs over eleven instead of twelve, so the
+   wave stays at 22 jobs. Expected: page specs about 7-8 min a machine, game specs about 11-13,
+   a whole run about 16.5-17.5 min instead of 22.
+
+**Checks:**
+- `python3 -I ci/lab-shard.py --self-test` in CI's checks job: every scenario dealt exactly once
+  over 1-4 machines whatever the list's order, the three longest on different machines, an
+  unmeasured one still dealt, a name listed twice refused.
+- `node ci/browser-shard.mjs --check 11 --other 2` in the checks job and on the first page
+  machine: every game spec and every page spec dealt exactly once, no machine empty.
+- The two page halves together list every test of the `other` project once (110 tests, 21 files,
+  the warm-up running on each half: `playwright test --project=other --list`).
+- CI's finish time on the next push.

@@ -10,12 +10,16 @@
 // itself, picked by the same pattern as the "match" project in
 // playwright.config.ts, and every one is dealt to exactly one machine. A
 // spec missing from ci/browser-durations.json still runs, weighted as
-// defaultSeconds. The "other" project is the complement, on its own machine.
+// defaultSeconds. The "other" project is the complement: every other spec
+// file of the folder, dealt the same way over its own machines (spec 0152
+// Amendment 1: on one machine it took 14-15 min, the slowest job).
 //
 //   node ci/browser-shard.mjs <k> <n>   the filters for machine k of n,
 //                                       one per line
-//   node ci/browser-shard.mjs --check <n>  prove the deal covers every
-//                                       game spec exactly once
+//   node ci/browser-shard.mjs --other <k> <n>  the same for the page specs
+//   node ci/browser-shard.mjs --check <n> [--other <m>]  prove the deal
+//                                       covers every game spec (and every
+//                                       page spec) exactly once
 //
 // ci/preflight.mjs (spec 0152) deals its specs over the local stacks with
 // the same dealing (dealFiles), any spec file weighted by its seconds here.
@@ -50,36 +54,53 @@ export function dealFiles(files, n, weight = weightOf) {
   return machines;
 }
 
-const deal = (n) => dealFiles(matchSpecs(), n);
+/** Every page spec file name (the "other" project: a spec, not a game spec), sorted. */
+export const otherSpecs = () =>
+  readdirSync(join(root, "frontend", "e2e"))
+    .filter((name) => /\.spec\.ts$/.test(name) && !MATCH_SPEC.test(name))
+    .sort();
+
+const deal = (n, specs = matchSpecs()) => dealFiles(specs, n);
+
+/** Exits if the deal of these specs over n machines misses one or repeats one. */
+function checkDeal(specs, n, what) {
+  const machines = deal(n, specs);
+  const dealt = machines.flatMap((m) => m.files);
+  const once = new Set(dealt);
+  if (dealt.length !== specs.length || once.size !== specs.length || specs.some((s) => !once.has(s))) {
+    console.error(`dealt ${dealt.length} ${what}, found ${specs.length}`);
+    process.exit(1);
+  }
+  if (machines.some((m) => m.files.length === 0)) {
+    console.error(`a machine has no ${what}: use fewer machines`);
+    process.exit(1);
+  }
+  for (const [i, m] of machines.entries()) {
+    console.log(`${what === "game specs" ? "machine" : "page machine"} ${i + 1}/${n}: ~${Math.round(m.total / 60)} min, ${m.files.join(" ")}`);
+  }
+}
 
 /** A Playwright filter that selects this one file and no other. */
 const escape = (name) => name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 export const fileFilter = (name) => `[\\\\/]${escape(name)}$`;
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
-  const specs = matchSpecs();
-  const [first, second] = process.argv.slice(2);
-  if (first === "--check") {
-    const n = Number(second);
-    const dealt = deal(n).flatMap((m) => m.files);
-    const once = new Set(dealt);
-    if (dealt.length !== specs.length || once.size !== specs.length || specs.some((s) => !once.has(s))) {
-      console.error(`dealt ${dealt.length} game specs, found ${specs.length}`);
-      process.exit(1);
-    }
-    for (const [i, m] of deal(n).entries()) {
-      console.log(`machine ${i + 1}/${n}: ~${Math.round(m.total / 60)} min, ${m.files.join(" ")}`);
-    }
+  const args = process.argv.slice(2);
+  if (args[0] === "--check") {
+    checkDeal(matchSpecs(), Number(args[1]), "game specs");
+    if (args[2] === "--other") checkDeal(otherSpecs(), Number(args[3]), "page specs");
   } else {
+    const other = args[0] === "--other";
+    const [first, second] = other ? args.slice(1) : args;
     const k = Number(first);
     const n = Number(second);
     if (!(n >= 1 && k >= 1 && k <= n)) {
-      console.error("usage: browser-shard.mjs <k> <n> | --check <n>");
+      console.error("usage: browser-shard.mjs [--other] <k> <n> | --check <n> [--other <m>]");
       process.exit(2);
     }
-    const mine = deal(n)[k - 1].files;
+    const mine = deal(n, other ? otherSpecs() : matchSpecs())[k - 1].files;
     if (mine.length === 0) {
-      console.error(`machine ${k}/${n} has no game specs: use fewer machines`);
+      console.error(`machine ${k}/${n} has no ${other ? "page" : "game"} specs: use fewer machines`);
       process.exit(1);
     }
     // Anchored to the file name, so one spec's name never selects another's.

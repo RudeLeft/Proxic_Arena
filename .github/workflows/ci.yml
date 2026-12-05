@@ -31,7 +31,8 @@
 #
 # 2026-11-05, owner's "Faster CI Plan" (nothing tests less): the game
 # specs are dealt over six machines by measured time (eight since
-# 2026-11-29, twelve since spec 0152, 2026-12-05), the rest on one;
+# 2026-11-29, eleven since spec 0152 Amendment 1, 2026-12-05), the rest
+# on two;
 # the Lab starts its longest scenarios first, over three machines, with
 # its two timing benchmarks on their own; a push to main no longer
 # cancels the run in progress; and a push that changes only
@@ -227,6 +228,10 @@ jobs:
       - run: node ci/ci-decks.mjs --self-test
       - run: node ci/check-browser-skips.mjs --self-test
       - run: node ci/preflight.mjs --self-test
+      # Spec 0152 Amendment 1: the Lab and the page specs are dealt by measured
+      # time, every scenario and every page spec to exactly one machine.
+      - run: python3 -I ci/lab-shard.py --self-test
+      - run: node ci/browser-shard.mjs --check 11 --other 2
 
       - run: npm ci
         working-directory: frontend
@@ -365,8 +370,8 @@ jobs:
     if: needs.changes.outputs.code == 'true'
     # Its own job since 2026-10-20: fifteen scenario games after the
     # server suite ran the Server tests job into its 45-minute limit.
-    # Two machines since 2026-10-21, three since 2026-11-05: every third
-    # scenario on each, the longest dealt first so none starts last.
+    # Two machines since 2026-10-21, three since 2026-11-05; dealt by
+    # measured time since spec 0152 Amendment 1 (see the list below).
     timeout-minutes: 25
     strategy:
       fail-fast: false
@@ -436,11 +441,13 @@ jobs:
           traces="$RUNNER_TEMP/lab-traces"
           mkdir -p "$traces"
           export traces
-          # Longest first (measured in CI, 2026-11-05), so the long ones
-          # start at once instead of last: the job used to end with one
-          # scenario running alone for two minutes. Dealt round-robin, so
-          # each machine gets one of the longest. Every scenario CI plays is in
-          # this list exactly once; a new one goes anywhere in it. (P11-B4: every
+          # Dealt by measured time (ci/lab-shard.py, ci/lab-durations.json;
+          # spec 0152 Amendment 1, 2026-12-05): longest first, each to the
+          # machine with the least so far, and each machine plays its own
+          # longest first, so none starts last. Dealt round-robin until then,
+          # one machine always got the most (up to 17.5 min against 10). Every
+          # scenario CI plays is in this list exactly once (lab-shard.py
+          # refuses a name listed twice); a new one goes anywhere in it. (P11-B4: every
           # scenario script is here; check-hidden-information reads the traces below,
           # and check-x-announcement was retired into check-numbers' x.)
           printf '%s\n' \
@@ -452,7 +459,7 @@ jobs:
               tracked-state text-effects coin-flip board-data concede mana-cost \
               library-order mana-pool mulligan unreachable dice unset \
               take-backs trigger-costs land-mana spectator moves thrown-away mana-balls               play-log pay-picks seen-hands life-changes pt-changes copies survivors wipes polish spent marks players piles anywhere game-flow top-goes-home spell-choices survive-rows didnt-happen turn-ends known-top always-choose stack-rests no-target quiet-reports soulbond card-owner semantic-choices moments \
-            | awk -v shard="$shard" 'NR % 3 == shard % 3' \
+            | python3 -I ci/lab-shard.py "$shard" 3 \
             | xargs -n 1 -P 3 sh -c \
               'limit=300; case $0 in you-choose|cost-kinds|who-did-it|card-actions|shapes|always-choose|stops|stack-rests|combat-choices) limit=900;; esac;
                run() { timeout $limit python3 -I "scripts/check-$0.py" "$jar" "$res" "$traces/$0.jsonl" > "$traces/$0.log" 2>&1; };
@@ -631,7 +638,7 @@ jobs:
     if: needs.changes.outputs.code == 'true'
     # 2026-11-29: each game machine is dealt ~14 min of games
     # (`node ci/browser-shard.mjs --check 8`) plus ~2 min of setup, so a
-    # normal run is ~16 min (~10 and ~12 over twelve machines, spec 0152)
+    # normal run is ~16 min (~11 and ~13 over eleven machines, spec 0152)
     # and 25 leaves room for a test's one CI retry
     # (AGENTS TEST-013 item 4) while a hung machine still ends sooner than
     # the old 45. Over six machines the deal had grown to ~18 min each and
@@ -641,16 +648,20 @@ jobs:
     timeout-minutes: 25
     # Thirteen machines, each with its own server and database, so the
     # test accounts on one cannot trip over another's. "other" is every
-    # spec that is not a game spec; the game specs (match*.spec.ts) are
-    # dealt over twelve by measured time (ci/browser-shard.mjs; eight until
-    # spec 0152, 2026-12-05: ~10 min of games each instead of ~15, and the
-    # repository is public, so the machines are free). Playwright's
+    # spec that is not a game spec, dealt over two by measured time; the
+    # game specs (match*.spec.ts) over eleven (ci/browser-shard.mjs). Eight
+    # game machines until spec 0152 (2026-12-05), twelve for one run, then
+    # 0152 Amendment 1 (the same day): eleven, and "other" (14-15 min on one
+    # machine, the slowest job once the Lab was dealt by time) on two.
+    # Thirteen because GitHub runs at most 20 jobs of a free account at once,
+    # and this wave (server 3, Lab 3 + 1, engines 2, browser 13) is 22: a
+    # job that waits should be a short one, so do not add machines here. Playwright's
     # own --shard split by count in file order, so one machine got every
     # real game and decided every run (~24 of ~27 min, 2026-11-05).
     strategy:
       fail-fast: false
       matrix:
-        part: [other, match 1/12, match 2/12, match 3/12, match 4/12, match 5/12, match 6/12, match 7/12, match 8/12, match 9/12, match 10/12, match 11/12, match 12/12]
+        part: [other 1/2, other 2/2, match 1/11, match 2/11, match 3/11, match 4/11, match 5/11, match 6/11, match 7/11, match 8/11, match 9/11, match 10/11, match 11/11]
     steps:
       - uses: actions/checkout@v7.0.1
       - uses: actions/setup-node@v7.2.0
@@ -1031,8 +1042,8 @@ jobs:
 
       # Every game spec dealt to exactly one machine, or this fails.
       - name: The deal covers every game spec
-        if: matrix.part == 'other'
-        run: node ci/browser-shard.mjs --check 12
+        if: matrix.part == 'other 1/2'
+        run: node ci/browser-shard.mjs --check 11 --other 2
 
       - name: Run the browser suite
         working-directory: frontend
@@ -1048,14 +1059,18 @@ jobs:
           PROXIC_E2E_CONTAINER=$(docker compose -f ../docker-compose.yml -f ../docker-compose.ci.yml ps --format '{{.Name}}' arena-server)
           export PROXIC_E2E_CONTAINER
           echo "server container: $PROXIC_E2E_CONTAINER"
-          if [ "$PART" = other ]; then
-            npx playwright test --project=other
-          else
-            k=${PART#match }; k=${k%/12}
-            mapfile -t files < <(node ../ci/browser-shard.mjs "$k" 12)
-            printf 'game specs here:\n'; printf '  %s\n' "${files[@]}"
-            npx playwright test --project=match "${files[@]}"
-          fi
+          case "$PART" in
+            other*)
+              k=${PART#other }; k=${k%/2}
+              mapfile -t files < <(node ../ci/browser-shard.mjs --other "$k" 2)
+              printf 'page specs here:\n'; printf '  %s\n' "${files[@]}"
+              npx playwright test --project=other "${files[@]}" ;;
+            *)
+              k=${PART#match }; k=${k%/11}
+              mapfile -t files < <(node ../ci/browser-shard.mjs "$k" 11)
+              printf 'game specs here:\n'; printf '  %s\n' "${files[@]}"
+              npx playwright test --project=match "${files[@]}" ;;
+          esac
 
       # Owner 2026-11-28, "Sweep + one logged retry" (AGENTS TEST-013 item 4):
       # CI gives a browser test one retry, and a test that passed only on it is
