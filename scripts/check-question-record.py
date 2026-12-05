@@ -59,7 +59,9 @@ def rows(path=RECORD):
 def lab_list(path=CI):
     """The scenarios CI's Mechanics Lab runs, from the workflow's own list."""
     text = open(path, encoding="utf-8").read()
-    block = re.search(r"printf '%s\\n' \\\n(.*?)\|\s*awk", text, re.S)
+    # The list ends where it is piped to the dealer (ci/lab-shard.py since
+    # spec 0152 Amendment 1; awk's round-robin before it).
+    block = re.search(r"printf '%s\\n' \\\n(.*?)\|\s*python3 -I ci/lab-shard\.py", text, re.S)
     if not block:
         sys.exit(f"{path}: cannot find the Mechanics Lab list")
     return set(block.group(1).replace("\\", " ").split())
