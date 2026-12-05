@@ -53,7 +53,7 @@ There is no self-registration, so the first account is made with
 `arena-admin` inside the container.
 
 ```bash
-printf '%s' 'the-password' | docker compose exec -T arena-server /app/bin/arena-admin create RudeLeft --admin --password-stdin
+printf '%s' 'the-password' | docker compose exec -T arena-server /app/bin/arena-admin create you@example.com --name RudeLeft --admin --password-stdin
 ```
 
 When it fails, it is almost always one of these:
@@ -62,11 +62,12 @@ When it fails, it is almost always one of these:
 |---|---|
 | `The database could not be reached. Check that it is running.`, after about 10 seconds | Postgres is not reachable, or `POSTGRES_PASSWORD` is wrong. See *Database unavailable* below. The tool's log line names the error's kind, the database's SQL state and the class of the error underneath, as the server's own log line does, printed just above it on the same terminal (`arena-admin` logs to its own console, not to the server's log), e.g. `arena-admin: database unreachable: SQLTransientConnectionException (SQL state 08001; caused by ConnectException)` (`Database.describeFailure`). Never the driver's message, which can carry the address or the password: until spec 0115 that message was printed after the colon, and until 2026-11-29 it was logged. (Until 2026-11-04 this was a Java stack trace naming `proxic-pool`.) |
 | `The two passwords don't match.` | The password and its repeat differed. Nothing was created or changed; run it again. (Until 2026-11-29 a mismatch said `A password must be at least 12 characters long.`) |
-| `Choose a display name: it is what other players see.` or `A display name can be at most 12 characters.` (with `Give one with --name <display name>.`) | `create` keeps sign-up's 1-12 character name; a username over 12 characters needs `--name`. |
+| `Choose a display name: it is what other players see.` or `A display name can be at most 12 characters.` (with `Give one with --name <display name>.`) | `create` needs `--name` (spec 0154), and keeps sign-up's 1-12 character name. |
 | `No database configured. Set PROXIC_DATABASE_URL.` | The container has no database setting at all. |
 | `A password must be at least 12 characters long.` | Exactly that. No composition rules otherwise; a password may not be only spaces, nor over 1024 characters. |
-| `A user named "..." already exists.` | Usernames are compared case-insensitively — `RudeLeft` and `rudeleft` are one account. `list` will show it. |
-| the usage text (`arena-admin <command>` and the command list) | The command was not recognised. The argument order is `create <username> [--admin] --password-stdin`. |
+| `An account with the email "..." already exists.`, or `Someone already uses that name. Try another.` | Emails and display names are each one account's, compared ignoring capitals — `Pat@Example.com` and `pat@example.com` are one account (spec 0154). `list` will show it. |
+| `No account with the email "...".` | The other commands name the account by its email. Before the switch to email sign-in (spec 0154), an account with no email yet is named by the name it signed in with; `set-email <that name> <email>` gives it one. |
+| the usage text (`arena-admin <command>` and the command list) | The command was not recognised. The argument order is `create <email> --name <display name> [--admin] --password-stdin`. |
 | nothing happens, no output | `docker compose exec` without `-T` gives the tool no stdin to read. |
 
 On Git Bash for Windows, prefix the command with `MSYS_NO_PATHCONV=1`
@@ -80,8 +81,8 @@ docker compose exec arena-server /app/bin/arena-admin list
 ```
 
 ```text
-username              role    status    sessions
-RudeLeft              ADMIN   ACTIVE    0
+email                            name          role    status    sessions
+you@example.com                  RudeLeft      ADMIN   ACTIVE    0
 ```
 
 The session count is useful on its own: a user who "cannot stay
@@ -94,12 +95,14 @@ and losing the cookie, which is the first section of this document.
 
 The page says the same thing for every failure:
 
-> That username and password do not match.
+> The email or password you entered is incorrect.
 
 That wording is deliberate (§3.44). An unknown user, a wrong
 password and a disabled account are **indistinguishable from the
 outside**, because telling them apart tells an attacker which
-usernames are real.
+emails are accounts here. (Spec 0154: you sign in with your email; until
+the switch has happened, an account with no email yet signs in with the
+name it had — see *Email sign-in waiting* below.)
 
 Work through it in this order:
 
@@ -108,8 +111,27 @@ Work through it in this order:
    first section.)
 3. Reset the password (below) and try the new one immediately.
 4. Only then look at the server log. A failed sign-in logs the
-   username tried (`LOGIN_FAILURE`), not why it failed; the password is
-   never logged.
+   email tried (`LOGIN_FAILURE ... account=`), not why it failed; the
+   password is never logged.
+
+---
+
+## Email sign-in waiting (spec 0154)
+
+The server log says `email sign-in is not switched on yet: ... to fix on
+the Admin page first: ...`, and Admin → Accounts shows **Before Email
+Sign-In**. Some account has no email, or shares an email or a display
+name with another, so the switch (migration V045) is held back; nothing
+is broken and everyone signs in as before. Give each listed account its
+own email (Manage → Change email address) or its own display name
+(Manage → Change display name), or from the host:
+
+```bash
+docker compose exec arena-server /app/bin/arena-admin set-email <old name or email> <new email>
+```
+
+The switch runs by itself the moment the list is empty; no restart.
+Migrations after V045 wait with it.
 
 ---
 
@@ -118,7 +140,7 @@ Work through it in this order:
 `arena-admin list` shows `DISABLED`.
 
 ```bash
-docker compose exec arena-server /app/bin/arena-admin enable RudeLeft
+docker compose exec arena-server /app/bin/arena-admin enable you@example.com
 ```
 
 Disabling takes effect everywhere at once: new logins fail, existing
@@ -248,14 +270,14 @@ reason.
 
 ## Rate limit triggered
 
-After 10 failed attempts for one username from one source within 15
+After 10 failed attempts for one email from one source within 15
 minutes, further attempts are refused for the rest of the window.
 
 Wait it out, or restart the server — the counter is in memory, not in
 the database, so a restart clears it.
 
 A **successful** login clears the counter immediately. The throttle
-is keyed on source *and* username, so nobody can lock you out by
+is keyed on source *and* email, so nobody can lock you out by
 failing logins against your name from somewhere else. There is no
 account lockout; nothing needs to be unlocked.
 
@@ -304,7 +326,7 @@ For an account with no working email (an administrator who has lost
 theirs, say), whoever runs the server can still set a password:
 
 ```bash
-printf '%s' 'the-new-password' | docker compose exec -T arena-server /app/bin/arena-admin set-password RudeLeft --password-stdin
+printf '%s' 'the-new-password' | docker compose exec -T arena-server /app/bin/arena-admin set-password you@example.com --password-stdin
 ```
 
 Without `--password-stdin` it prompts for the password instead, which
@@ -317,11 +339,11 @@ unlinks every computer they linked to the Deck Builder. They sign in
 (this unlinks their computers too):
 
 ```bash
-docker compose exec arena-server /app/bin/arena-admin revoke-sessions RudeLeft
+docker compose exec arena-server /app/bin/arena-admin revoke-sessions you@example.com
 ```
 
 If every administrator password is lost, `arena-admin set-password
-<username>` inside the container sets a new one (above) — container
+<email>` inside the container sets a new one (above) — container
 access, which is the boundary the design intends.
 
 ---
@@ -341,5 +363,5 @@ and it is worth retrying rather than assuming.
 An administrator can do the same from the host:
 
 ```bash
-docker compose exec arena-server /app/bin/arena-admin revoke-sessions RudeLeft
+docker compose exec arena-server /app/bin/arena-admin revoke-sessions you@example.com
 ```

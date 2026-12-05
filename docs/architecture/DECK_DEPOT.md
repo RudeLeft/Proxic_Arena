@@ -115,11 +115,14 @@ is the protection.
   request whose row went in is answered `201`; the other gets `200`, as
   a repeat does (both could be answered `201` until 2026-11-04, owner;
   `DeckAuthorizationTest`).
-- **By username, exactly** (§4.29) — normalized the way accounts are,
-  so `pAt` finds `Pat`. The Share panel no longer asks for it to be
-  typed: the deck's share list carries `candidates`, every other active
-  account it is not yet shared with (username and display name), and the
-  page offers them in a **Choose a player** list.
+- **A player picked from the list, by id** (spec 0154; by username until
+  then, §4.29). The deck's share list carries `candidates`, every other
+  active account it is not yet shared with, as `userId` and `displayName`
+  (display names are unique since spec 0154); the page offers them by
+  display name in a **Share with a player** list and sends
+  `POST /api/decks/{deckId}/shares` `{"userId": …}`. An id that is no
+  account is `404 SHARE_USER_NOT_FOUND`. Neither the candidates nor the
+  recipients carry an email or a username.
 
 ### Revocation
 

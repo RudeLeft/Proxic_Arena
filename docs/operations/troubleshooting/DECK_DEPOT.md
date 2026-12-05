@@ -54,8 +54,8 @@ decks** for the name it gives.
 In order of likelihood:
 
 1. **You are signed in as somebody else.** The library is per
-   account. Your Account page (`/account`) shows your username and
-   display name.
+   account. Your Account page (`/account`) shows your display name and
+   the email you sign in with.
 2. **It is under the other heading.** A deck someone shared with you
    appears in **Shared with me**, never in **My decks** (§4.60).
 3. **The import did not finish.** A failed import leaves nothing at
@@ -74,7 +74,7 @@ To check who owns what, from the host:
 
 ```bash
 docker compose exec postgres psql -U proxic -d proxic -c \
-  "select d.display_name, u.username from imported_deck d join app_user u on u.user_id = d.owner_user_id;"
+  "select d.display_name, u.email from imported_deck d join app_user u on u.user_id = d.owner_user_id;"
 ```
 
 If a deck genuinely belongs to the wrong account, the supported fix
@@ -87,14 +87,14 @@ so nothing is lost in between.
 The server answers `SHARE_USER_NOT_FOUND` with a 404, which reaches the
 browser as `NOT_FOUND` "That page doesn't exist." like every 404
 (below; "No such endpoint." before spec 0114). The
-Share panel's **Choose a player** list
-holds every other active account the deck is not yet shared with, so
-this means no name was sent, or the account was removed after the page
-loaded. (An account disabled since then gives `SHARE_USER_DISABLED`
-instead.) Reload and choose again. (The server matches the username the
-way accounts are, so case does not matter.)
+Share panel's **Share with a player** list
+holds every other active account the deck is not yet shared with, by
+display name, and sends the account's id (spec 0154), so this means no
+player was chosen, or the account was removed after the page loaded.
+(An account disabled since then gives `SHARE_USER_DISABLED` instead.)
+Reload and choose again.
 
-Confirm the spelling from the host:
+Confirm the account is there and active from the host:
 
 ```bash
 docker compose exec arena-server /app/bin/arena-admin list
@@ -106,7 +106,7 @@ docker compose exec arena-server /app/bin/arena-admin list
 account. Re-enable it first:
 
 ```bash
-docker compose exec arena-server /app/bin/arena-admin enable Pat
+docker compose exec arena-server /app/bin/arena-admin enable pat@example.com
 ```
 
 An **existing** share is unaffected by disabling — it simply cannot

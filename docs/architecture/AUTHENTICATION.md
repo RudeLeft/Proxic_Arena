@@ -14,41 +14,93 @@ logs, or in any API response.
 
 ## Identity
 
-An account is a row in `app_user` (migration `V003__accounts.sql`):
+An account is a row in `app_user` (migration `V003__accounts.sql`,
+changed by spec 0154's `V044__email_sign_in_prepare.sql` and
+`V045__email_sign_in_switch.sql`):
 
 ```text
 user_id              uuid, primary key
-username             as typed, for display
-username_normalized  unique; what uniqueness is actually decided on
+email                what the account signs in with (spec 0154); NOT NULL,
+                     stored trimmed and in lower case, unique (app_user_email_key)
 display_name         required, 1-12 characters (spec 0041), changeable by its owner;
-                     `arena-admin create` takes it from --name, or the username,
-                     with the same check (since 2026-11-04; a username over
-                     12 characters needs --name)
+                     unique, capitals and the spaces round it ignored
+                     (app_user_display_name_key, spec 0154 decision 1)
 password_hash        PHC-encoded Argon2id (never the password)
 role                 PLAYER | ADMIN      (CHECK constraint)
 status               ACTIVE | DISABLED   (CHECK constraint)
 ```
 
+There are **no usernames** since spec 0154 (owner, 2026-12-05): V045
+drops `username` and `username_normalized`. Other players only ever see
+an account's user id and display name; its email reaches nobody but the
+account itself (`UserView.email`, on "who am I" and signing in).
+
 There is **no self-registration**. Accounts exist because an
 administrator created them (§3.106) or, since spec 0014 (owner,
 2026-10-25), **invited** them: the Admin page sends a one-time link (48
 hours, only its SHA-256 stored, dead once used, cancelled or replaced)
-that opens /join, where the person chooses their own username and
-password. §3.112 still holds: joining needs a live invitation.
+that opens /join, where the person chooses a display name and password
+and signs in with the invited address (`Invites.join`). An invitation to
+an address that is already an account's is refused (`Invites.hasAccount`).
+§3.112 still holds: joining needs a live invitation.
 
-### Username normalization
+### Email normalization
 
-`Usernames.normalize` lowercases with `Locale.ROOT` and trims. The
-normalized form carries the UNIQUE constraint, so `RudeLeft`,
-`rudeleft` and `RUDELEFT` are one account, and the database — not
-application code — is what guarantees it.
+`SignInNames.normalize` (`auth/Accounts.kt`) trims and lowercases with
+`Locale.ROOT` what is typed at sign-in; `Emails.normalize`
+(`auth/Invites.kt`) does the same and checks the address's shape. The
+stored, normalized email carries the UNIQUE index, so
+`Pat@Example.com` and `pat@example.com` are one account, and the
+database — not application code — is what guarantees it.
+`EmailAddresses.taken` and `DisplayNames.taken` check first so a
+refusal has words ("Another account already uses that email.",
+"Someone already uses that name. Try another."); the indexes make it
+true under a race.
 
 `Locale.ROOT` is deliberate: under a Turkish locale `"I".lowercase()`
 is `"ı"`, so the server's locale would otherwise decide whether two
-usernames collide.
+addresses collide.
 
-A username is 3 to 32 characters of ASCII letters, digits, dot,
-underscore and hyphen (`[A-Za-z0-9._-]`, `Usernames.rejectionReason`, `auth/Accounts.kt`).
+### The switch to email sign-in (spec 0154 decision 2)
+
+V045 is the switch. It refuses — raising before anything changes, so
+PostgreSQL rolls it back and Flyway records nothing — while any account
+has no email, shares an email with another, or shares a display name
+with another (the view `email_sign_in_blocker`, made by V044). Disabled
+accounts count: the NOT NULL and unique indexes cover every row.
+
+`Database.migrate` holds V045 back rather than let it fail: it applies
+everything up to V044, asks `EmailSwitch.blockers`, and while the list
+has a row logs one line ("email sign-in is not switched on yet: …",
+display names and reasons, never an email) and starts the server
+anyway. Admin's Accounts tab then shows the list (the `beforeEmailSignIn`
+field of `GET /api/admin/accounts`). Until the switch nobody is locked
+out: `findForLogin` (`auth/Accounts.kt`) matches a typed email only when
+exactly one account has it, and a name with no "@" as the username it
+was. Each fix on Admin (change email, change display name), and
+`arena-admin set-email`, calls `EmailSwitch.tryNow`, which runs the
+switch the moment the list is empty — no restart. `EmailSwitch.switched`
+asks the database on every sign-in until it has seen the switch, so a
+switch made by `arena-admin` is picked up by a running server. When it
+runs, V045 also rewrites Admin's old sign-in rows and account-targeted
+action rows from usernames to the account's email (decision 4); rows
+naming no account keep their text.
+
+### Changing an email (spec 0154 decision 3)
+
+A player's change on the Account page (`POST /api/auth/email`) changes
+nothing yet: `ResetDesk.requestEmailChange` emails a link to the NEW
+address (`EmailChanges`, table `email_change`: one use, one hour, only
+the code's SHA-256 kept, a newer request or any other change of the
+address ends it; at most one a minute, five a day). The link opens
+`/confirm-email#<code>`, which posts it to `POST /api/auth/email/confirm`
+(open to a stranger, origin-checked and throttled like the reset page);
+only then does the address change, and the old address is told what it
+became. An administrator's change (`PUT /api/admin/accounts/{id}/email`)
+takes effect at once and ends any waiting link; the old address is told
+too. An address another account uses is refused either way. With no
+email account set up, a player's change is refused in words and an
+administrator makes it instead.
 
 ---
 
@@ -105,7 +157,7 @@ Constant-time comparison (`MessageDigest.isEqual`).
 
 A login for an unknown user still performs a **dummy hash**, so a
 missing account and a wrong password take the same time. Without
-that, response timing alone enumerates valid usernames.
+that, response timing alone enumerates valid emails.
 
 ---
 
@@ -172,7 +224,11 @@ player's password.
   (as signing in, an invitation's sign-up page and a reset link's page
   are), throttled like signing in,
   and every wrong, used or expired code gets the same 410. The answer is
-  a 256-bit token, given once.
+  a 256-bit token, given once, with who it was linked as
+  (`DeviceUserView`, `auth/DeviceRoutes.kt`). Spec 0154: that still has
+  a `username` field, because the Deck Builder (1.4.8) refuses an answer
+  without one; it carries the display name, and nothing in the answer is
+  an email. Dropping it is the Deck Builder's half.
 - **Kept as hashes.** Codes and tokens are stored only as SHA-256s, as
   session tokens are; a copy of `device_code` and `device_link` opens
   nothing.
@@ -265,7 +321,8 @@ Failures answer `403` with `BAD_ORIGIN` or `CSRF_FAILED`.
 
 ## Login rate protection
 
-In-process, keyed on `source + normalized username`:
+In-process, keyed on `source + normalized email` (the username until
+spec 0154; `LoginThrottle`):
 
 ```text
 10 failed attempts per 15 minutes
@@ -281,9 +338,9 @@ A success clears the counter. Expired entries are evicted rather than
 accumulating. The Account page's "current password" on a password
 change counts under the same key (since 2026-11-18; below). The device
 link, invitation and reset routes use the same throttle under keys of
-their own (a fixed name in place of the username).
+their own (a fixed name in place of the email).
 
-Keyed on the pair, not on the username alone, so that one attacker
+Keyed on the pair, not on the email alone, so that one attacker
 cannot lock a legitimate user out by failing logins against their
 name from elsewhere.
 
@@ -295,7 +352,7 @@ limit is a brake on guessing, not a distributed defence.
 ## The endpoints
 
 ```text
-POST /api/auth/login          username + password -> session
+POST /api/auth/login          email + password -> session (spec 0154)
 POST /api/auth/logout         ends this session (CSRF); quiet success if none
 POST /api/auth/logout-all     ends EVERY session this user holds
 GET  /api/auth/me             who am I (204, empty, if nobody)
@@ -303,10 +360,11 @@ POST /api/auth/password       change password; revokes EVERY session
 POST /api/auth/display-name   change display name
 POST /api/auth/avatar         change avatar (spec 0006)
 GET  /api/auth/email          your email address (spec 0026)
-POST /api/auth/email          change it; the old address is told
+POST /api/auth/email          change it: a link to the new address first (spec 0154)
+POST /api/auth/email/confirm  open: that link -> the new address; the old one is told
 POST /api/auth/join/peek      open: is this invitation still live (spec 0014)
 POST /api/auth/join           open: an invitation -> an account and a session
-POST /api/auth/reset/peek     open: is this reset link still live (spec 0026)
+POST /api/auth/reset/peek     open: is this reset link still live, and whose email (specs 0026, 0154)
 POST /api/auth/reset          open: a reset link -> a new password and a session
 POST /api/auth/device-codes   a one-time code to link a computer (spec 0021)
 GET  /api/auth/devices        your linked computers
@@ -336,7 +394,7 @@ being signed out does not look like a bug.
 The change asks for the **current password** even though the caller is
 signed in, so a borrowed session is not enough to take the account. It
 is checked without opening a session, and it is a password guess like
-any other: a wrong one counts against the same (address, username)
+any other: a wrong one counts against the same (address, email)
 throttle as signing in, and past the limit the route gives sign-in's
 `429 TOO_MANY_ATTEMPTS` with `Retry-After` and logs `LOGIN_THROTTLED`
 (detail `route=password`). Until 2026-11-18 it went through the sign-in
@@ -345,7 +403,7 @@ code, which counted nothing and opened a throwaway session.
 `/api/auth/logout-all` is what someone reaches for after using a
 shared computer. It needs a session, because "revoke everything" must
 name *whose* everything and the only trustworthy answer is the
-caller's own session — never a username in the body. It reports how
+caller's own session — never an account named in the body. It reports how
 many sessions it ended, so the page can say something true rather
 than a reassuring guess.
 
@@ -359,12 +417,13 @@ and nowhere else, which a test asserts directly.
 `arena-admin`, run inside the container:
 
 ```text
-create <username> [--admin] [--name <display name>]
+create <email> --name <display name> [--admin]
 list
-disable <username>
-enable  <username>
-set-password <username>
-revoke-sessions <username>
+disable <email>
+enable  <email>
+set-password <email>
+set-email <email> <new email>
+revoke-sessions <email>
 ```
 
 Each command that needs a password prompts for it, twice; two that
@@ -385,6 +444,11 @@ passphrase's own spaces are kept as signing in keeps them (owner
   that user. `set-password` is the break-glass for whoever runs the
   server, for an account with no working email; the everyday reset is
   spec 0026's emailed link (below).
+- Spec 0154: an account is named by its email. Before the switch an
+  account with no email yet can be named by the name it signed in with;
+  `set-email` gives it one (decision 2's fix from the host; nobody is
+  emailed) and runs the switch if that was the last account it waited
+  for (`EmailSwitch.tryNow`).
 - The **last active administrator cannot be disabled** (§3.110).
   Locking everyone out of account management would otherwise require
   a database session to undo.
@@ -431,8 +495,9 @@ the lifetime of the process.
   review); a foreign one is closed with `VIOLATED_POLICY` too
   (`socketPrincipal`, `auth/AuthGates.kt`, which the game socket
   uses as well).
-- The `HELLO` frame carries `connectionId`, `userId`, `username` and
-  `displayName` — identity only. Never the token, and never a statement of what the
+- The `HELLO` frame carries `connectionId`, `userId` and
+  `displayName` — identity only (no username since spec 0154, and never
+  an email). Never the token, and never a statement of what the
   user may do: authorization is decided server-side per action, never
   read back from a client.
 - **Authorised at connect is not authorised now.** The receive loop's
@@ -480,9 +545,17 @@ chooses their own password. The Admin page has no way to set a password
   account is set up; a notice that cannot be sent never undoes the change.
 - The address (`app_user.email`) comes from the invitation when the
   account was made from one (V026 fills it in for older accounts too).
-  The player changes it on the Account page (no password asked, spec
-  0026 Amendment 1); an administrator can set it on the Admin page. The old
-  address is told either way.
+  Since spec 0154 it is also what the account signs in with; changing it
+  is "Changing an email" above. The reset page shows it above the boxes
+  (`POST /api/auth/reset/peek` answers `{"email": …}`), and the reset
+  email no longer names the account. The emails themselves are
+  `AccountEmails` (`auth/AccountEmails.kt`).
+- TEST ONLY: with `PROXIC_TEST_MAIL_DIR` set (only
+  `docker-compose.local.yml` names it, empty unless the shell sets it;
+  `scripts/check-test-switch.py` keeps it out of production), every email
+  is written to that folder as a text file instead of being sent
+  (`TestMailer`, `auth/Mailer.kt`), once an email account is set up, so a
+  real-click run can follow a confirmation or reset link.
 
 ---
 
@@ -502,19 +575,21 @@ chooses their own password. The Admin page has no way to set a password
 
 ## What gets logged
 
-§3.94–§3.97. Thirteen event types, all written through one function so
+§3.94–§3.97. Fourteen event types (EMAIL_CHANGED since spec 0154), all written through one function so
 there is a single place to get this wrong, and every one is written:
 
 ```text
 LOGIN_SUCCESS     LOGIN_FAILURE     LOGIN_THROTTLED
 LOGOUT            LOGOUT_EVERYWHERE
 PASSWORD_CHANGED  DISPLAY_NAME_CHANGED (detail by=self, or
-                   by=<admin username> from the Admin page, spec 0041)
+                   by=<admin email> from the Admin page, spec 0041)
 SESSION_REVOKED   (an administrator ends someone's sessions: the
                    Admin page's sign-out, arena-admin revoke-sessions)
 USER_CREATED      USER_DISABLED     USER_ENABLED
 ROLE_CHANGED      (the Admin page; detail role=ADMIN or PLAYER)
 ADMIN_PASSWORD_RESET (arena-admin set-password; PASSWORD_CHANGED too)
+EMAIL_CHANGED     (spec 0154: a confirmed link, detail by=self; the Admin
+                   page or arena-admin, detail by=<who>)
 ```
 
 2026-11-04: `ROLE_CHANGED` was added, and `SESSION_EXPIRED_IN_FLIGHT`
@@ -524,7 +599,7 @@ tell it apart from a bad token without a second query on every request.
 One line, fixed shape, so it greps:
 
 ```text
-auth event=LOGIN_FAILURE result=FAILURE username=rudeleft
+auth event=LOGIN_FAILURE result=FAILURE account=pat@example.com
 ```
 
 The request id, connection id, session id and user id ride in the
@@ -535,9 +610,10 @@ request's scope without each call site passing them.
 raw session token, the CSRF token, the password hash. The session
 **id** is fine and is logged; the **token** is not.
 
-§3.96 permits recording the attempted username on a failure, and it
-is recorded — a brute-force attempt is illegible without it, and a
-username is not a secret.
+§3.96 permits recording the attempted name on a failure, and it is
+recorded — a brute-force attempt is illegible without it. Since spec
+0154 that is the normalized email typed (`account=`; it was `username=`),
+which only whoever runs the server reads.
 
 The account-changing events (created, disabled, enabled, password
 changed) are emitted by `Accounts`, not by the routes, so the admin CLI

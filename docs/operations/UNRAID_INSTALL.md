@@ -150,15 +150,19 @@ and no image is published.
 
 Only the first administrator is made here. Everyone after that is
 invited from the Admin page (**+ Invite**): they get a one-time link and
-choose their own username and password. To have the server email those
+choose a display name and password; they sign in with the email they
+were invited at (spec 0154). To have the server email those
 links, see "Invitation email" below; without it, the Admin page gives
 you the link to send yourself.
 
 **Docker** tab → `arena-server` → **Console**:
 
 ```bash
-/app/bin/arena-admin create RudeLeft --admin
+/app/bin/arena-admin create you@example.com --name RudeLeft --admin
 ```
+
+Use your own email address (it is what you sign in with) and the display
+name other players will see (up to 12 characters).
 
 It prompts for the password — twice, not echoed, never on a command
 line, never in shell history. **Minimum 12 characters** (at most 1024, and not only spaces), no

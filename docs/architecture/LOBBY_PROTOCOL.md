@@ -103,8 +103,7 @@ cannot express it — and a body that adds one is ignored (§5.216).
     "members": [
       {
         "userId": "…",
-        "username": "…",
-        "displayName": "…",
+        "displayName": "…",       // spec 0154: no username, never an email
         "seatNumber": 1,
         "ready": false,
         "isHost": true,
@@ -272,8 +271,9 @@ revision. `EXPIRED` is no longer sent (the 24-hour rule is gone).
   game) closes for it (`null` otherwise).
   The same for every viewer, which is safe only because it carries
   **no deck** (§7.68); since spec 0016 it also says who an open seat is held for.
-- `PLAYERS` is every active account (`userId`, `username`,
-  `displayName`, and `avatar` (spec 0006) and `lastSeenAt` (spec 0009)
+- `PLAYERS` is every active account (`userId`,
+  `displayName` (spec 0154: no username, and never an email, here or in
+  `PRESENCE`, `INVITED`, `JOIN_ASKED` or `CHAT`), and `avatar` (spec 0006) and `lastSeenAt` (spec 0009)
   when there is one), online or not; presence says who is online.
 - Invitations are **one at a time both ways** and have **no timer**.
   `INVITATION_ENDED.reason` is `ACCEPTED`, `DECLINED`, `WITHDRAWN`,
