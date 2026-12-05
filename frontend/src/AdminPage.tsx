@@ -21,7 +21,9 @@ import { useSearchParams } from "react-router";
 import { useAuth } from "./AuthContext";
 import {
   closesText,
+  blockerWords,
   fetchAccounts,
+  switchBlockers,
   fetchAdminMatches,
   fetchAdminRooms,
   fetchComputers,
@@ -505,12 +507,47 @@ function HealthWord({ server }: { server: ServerState | null }) {
 
 // --- accounts ---------------------------------------------------------------------
 
-/** Spec 0139 — "Find a player": by display name, username or email address. */
+/** Spec 0139 — "Find a player": by display name or email address. */
 function matchesFind(account: AdminAccount, find: string): boolean {
   const q = find.trim().toLowerCase();
   if (!q) return true;
-  return [account.displayName, account.username, account.email ?? ""].some((s) =>
-    s.toLowerCase().includes(q),
+  return [account.displayName, account.email ?? ""].some((s) => s.toLowerCase().includes(q));
+}
+
+/**
+ * Spec 0154 decision 2 — the accounts to fix before everyone signs in with
+ * their email: no email, an email another account has, or a display name
+ * another account has. Fixed with each row's own Manage menu; the switch
+ * happens on the server the moment the list is empty. The list comes with
+ * the accounts, so a fix takes its line away when they are read again. Not
+ * shown once switched.
+ */
+function BeforeEmailSignIn({ accounts }: { accounts: AdminAccount[] | null }) {
+  const blockers = switchBlockers(accounts);
+  if (blockers.length === 0) return null;
+  return (
+    <section className="pa-admin-panel pa-admin-switch" aria-labelledby="switch-heading">
+      <div className="pa-panel-head">
+        <h2 id="switch-heading" className="pa-panel-title">
+          Before Email Sign-In
+        </h2>
+      </div>
+      <p className="pa-admin-switch-lead">
+        Everyone will sign in with their email. Fix these accounts first: each needs an email of its
+        own and a display name of its own. Use Manage on the account&apos;s row. Sign-in switches by
+        itself once this list is empty; until then, everyone signs in as they do now.
+      </p>
+      <ul className="pa-admin-switch-list">
+        {blockers.map((blocker) => (
+          <li key={`${blocker.userId}-${blocker.reason}`} className="pa-admin-switch-item">
+            <span className="pa-admin-switch-name">{blocker.displayName}</span>
+            <span className="pa-admin-account-email">{blocker.email ?? "No email"}</span>
+            {blocker.status !== "ACTIVE" && <span className="pa-tag">Disabled</span>}
+            <span className="pa-admin-switch-why">{blockerWords(blocker)}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 
@@ -535,6 +572,7 @@ function AccountsPanel({
   const disabledShown = disabled.filter((a) => matchesFind(a, find));
   return (
     <div className="pa-admin-stack">
+      <BeforeEmailSignIn accounts={accounts} />
       <section className="pa-admin-panel" aria-labelledby="accounts-heading">
         <div className="pa-panel-head">
           <h2 id="accounts-heading" className="pa-panel-title">
@@ -553,8 +591,8 @@ function AccountsPanel({
               value={find}
               onChange={(event) => setFind(event.target.value)}
             />
-            {/* Spec 0014 — accounts by invitation: the person chooses their own
-              username and password. */}
+            {/* Spec 0014 — accounts by invitation: the person chooses a display
+              name and password; the invited email is what they sign in with. */}
             <button
               type="button"
               className="pa-btn pa-btn-sm pa-btn-main"
@@ -699,12 +737,9 @@ function AccountRow({
           <span className="pa-admin-account-text">
             <span className={`pa-admin-account-name${on ? "" : " pa-player-offline"}`}>
               {name}
-              {account.username !== name && (
-                <span className="pa-admin-username"> @{account.username}</span>
-              )}
               {account.userId === me && <span className="pa-admin-username"> (you)</span>}
             </span>
-            {/* Spec 0026: where a password reset goes. */}
+            {/* Spec 0026: where a password reset goes; spec 0154: what they sign in with. */}
             <span
               className={`pa-admin-account-email${email ? "" : " pa-admin-account-email-none"}`}
             >
@@ -762,8 +797,8 @@ function AccountRow({
                   "…"; the actions and their confirmations are unchanged. */}
               <div role="group" aria-labelledby={`${menuId}-profile`}>
                 <MenuGroup id={`${menuId}-profile`} title="Profile" />
-                {/* Spec 0041 Amendment 3 (owner 2026-11-04) — the display name
-                    only; the username a player signs in with never changes. */}
+                {/* Spec 0041 Amendment 3 (owner 2026-11-04) — the display name;
+                    the email they sign in with is the next item. */}
                 <button
                   type="button"
                   role="menuitem"
@@ -1008,8 +1043,7 @@ function RenameForm({
         Required, up to {MAX_DISPLAY_NAME} characters
       </CheckRule>
       <p className="pa-help">
-        Shown to everyone in the lobby, games and the Hall. {name} still signs in as @
-        {account.username}.
+        Shown to everyone in the lobby, games and the Hall. No one else may have it.
       </p>
     </form>
   );
@@ -1399,29 +1433,29 @@ function SignInsPanel({ events }: { events: SignInEvent[] }) {
             person.failed ? `${person.failed} failed` : null,
             person.throttled ? `${person.throttled} made to wait (too many tries)` : null,
           ].filter(Boolean);
-          const expanded = open === person.username;
+          const expanded = open === person.email;
           const result = trouble
             ? KIND_WORDS[person.failed ? "FAILED" : "THROTTLED"]
             : KIND_WORDS.SIGNED_IN;
           return (
             <li
-              key={person.username}
+              key={person.email}
               className={`pa-admin-signin${trouble ? " pa-admin-signin-trouble" : ""}`}
             >
               <button
                 type="button"
                 className="pa-admin-signin-line"
                 aria-expanded={expanded}
-                onClick={() => setOpen(expanded ? null : person.username)}
+                onClick={() => setOpen(expanded ? null : person.email)}
               >
                 <span className="pa-admin-signin-who">
                   {person.known && person.displayName ? (
                     person.displayName
                   ) : person.known ? (
-                    person.username
+                    person.email
                   ) : (
                     <span className="pa-admin-signin-typed">
-                      typed “{person.username}” · no such account
+                      typed “{person.email}” · no such account
                     </span>
                   )}
                 </span>

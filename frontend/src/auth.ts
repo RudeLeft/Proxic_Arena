@@ -14,7 +14,8 @@ import { learnAvatars } from "./knownAvatars";
 
 export interface AuthUser {
   userId: string;
-  username: string;
+  /** Spec 0154 — your own email, what you sign in with (only ever your own). */
+  email?: string | null;
   displayName: string;
   role: string;
   /** P11-E2 — your avatar's name ("avatar-07"); absent for the default picture. */
@@ -81,7 +82,7 @@ export async function fetchAuthState(fetchFn: typeof fetch = fetch): Promise<Aut
 }
 
 export async function login(
-  username: string,
+  email: string,
   password: string,
   fetchFn: typeof fetch = fetch,
 ): Promise<{ ok: true; user: AuthUser } | { ok: false; failure: LoginFailure }> {
@@ -91,7 +92,7 @@ export async function login(
       method: "POST",
       headers: { "Content-Type": "application/json" },
       credentials: "same-origin",
-      body: JSON.stringify({ username, password }),
+      body: JSON.stringify({ email, password }),
     });
   } catch {
     return {
@@ -122,7 +123,7 @@ export async function login(
     detail:
       payload?.detail ??
       (refused
-        ? "That username and password do not match."
+        ? "The email or password you entered is incorrect."
         : "Signing in didn't work just now. Try again in a moment."),
   };
   const retryAfter = response.headers.get("Retry-After");

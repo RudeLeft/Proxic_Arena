@@ -65,10 +65,10 @@ describe("the share list (PHASE_07 Amendment 10)", () => {
       respondWith(200, {
         shares: [],
         shareCount: 0,
-        candidates: [{ username: "parsley", displayName: "Parsley" }],
+        candidates: [{ displayName: "Parsley" }],
       }),
     );
-    expect(list?.candidates).toEqual([{ username: "parsley", displayName: "Parsley" }]);
+    expect(list?.candidates).toEqual([{ displayName: "Parsley" }]);
   });
 
   it("is null when the deck is not yours, not an empty list", async () => {

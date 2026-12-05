@@ -65,9 +65,9 @@ import { ReportDialog, whoseTurnWords } from "./ReportDialog";
 import { ResetPage } from "./ResetPage";
 
 const NOW = Date.now();
-const me = { userId: "u-me", username: "me", displayName: "Me", role: "PLAYER" };
-const pat = { userId: "u-pat", username: "pat", displayName: "Pat" };
-const sam = { userId: "u-sam", username: "sam", displayName: "Sam" };
+const me = { userId: "u-me", displayName: "Me", role: "PLAYER" };
+const pat = { userId: "u-pat", displayName: "Pat" };
+const sam = { userId: "u-sam", displayName: "Sam" };
 
 const json = (body: unknown, status = 200) =>
   Promise.resolve(
@@ -139,21 +139,15 @@ describe("the account pages (W2-008..W2-017)", () => {
     held.auth = { status: "anonymous" };
     window.location.hash = "#a-token";
     serve({
-      "/api/auth/join/peek": () =>
-        json({ email: "a@b.c", invitedBy: "Pat", suggestedUsername: "" }),
+      "/api/auth/join/peek": () => json({ email: "a@b.c", invitedBy: "Pat" }),
     });
     page(<JoinPage />);
     expect(
-      await screen.findByText(
-        "What you sign in with: three to 32 letters, digits, dots, underscores or hyphens",
-      ),
+      await screen.findByText(/What other players see, up to 12 characters\. You can change it/),
     ).toBeTruthy();
-    expect(
-      screen.getByText(/What other players see, up to 12 characters\. You can change it/),
-    ).toBeTruthy();
-    expect(
-      screen.getByText("a username (three to 32 letters, digits, dots, underscores or hyphens)"),
-    ).toBeTruthy();
+    // Spec 0154: no Username box; the invited email is shown, not typed.
+    expect(screen.queryByLabelText("Username")).toBeNull();
+    expect(screen.getByLabelText<HTMLInputElement>("Email").value).toBe("a@b.c");
   });
 
   it("W2-012: a dead invitation", async () => {
@@ -183,7 +177,7 @@ describe("the account pages (W2-008..W2-017)", () => {
     held.signIn = () =>
       Promise.resolve({
         errorCode: "INVALID_CREDENTIALS",
-        detail: "That username and password do not match.",
+        detail: "The email or password you entered is incorrect.",
       });
     serve({});
     const { container } = page(<LoginPage />);
@@ -195,7 +189,7 @@ describe("the account pages (W2-008..W2-017)", () => {
     ).toBeTruthy();
     const slot = container.querySelector("form .pa-signin-slot");
     expect(slot, "the slot is there before any notice").not.toBeNull();
-    fireEvent.change(screen.getByLabelText("Username"), { target: { value: "pat" } });
+    fireEvent.change(screen.getByLabelText("Email"), { target: { value: "pat" } });
     fireEvent.change(screen.getByLabelText("Password", { exact: true }), {
       target: { value: "pw" },
     });
@@ -213,7 +207,7 @@ describe("the account pages (W2-008..W2-017)", () => {
       });
     serve({});
     page(<LoginPage />);
-    fireEvent.change(screen.getByLabelText("Username"), { target: { value: "pat" } });
+    fireEvent.change(screen.getByLabelText("Email"), { target: { value: "pat" } });
     fireEvent.change(screen.getByLabelText("Password", { exact: true }), {
       target: { value: "pw" },
     });

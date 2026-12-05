@@ -14,7 +14,6 @@ import { countWords } from "./words";
 
 export interface AdminAccount {
   userId: string;
-  username: string;
   displayName: string;
   role: "ADMIN" | "PLAYER";
   status: "ACTIVE" | "DISABLED";
@@ -22,7 +21,10 @@ export interface AdminAccount {
   lastSignInAt: string | null;
   /** The only active administrator: the page offers no Disable and no Make player. */
   lastAdmin: boolean;
-  /** Spec 0026 — where a password reset goes; null when the account has none. */
+  /**
+   * Spec 0026 — where a password reset goes; spec 0154 — what the account
+   * signs in with, shown where the username was. Null only before the switch.
+   */
   email: string | null;
   /** Spec 0027 — computers linked to the Deck Builder. */
   computers?: number;
@@ -67,7 +69,8 @@ export interface AdminMatches {
 export interface SignInEvent {
   at: string;
   kind: "SIGNED_IN" | "FAILED" | "THROTTLED";
-  username: string;
+  /** Spec 0154 — the email used or tried (the old sign-in name on rows from before the switch). */
+  email: string;
   known: boolean;
   address: string | null;
   /** Spec 0139 (review #19) — the account's own name when the name matched one. */
@@ -104,7 +107,12 @@ export const fetchAccounts = (fetchFn: typeof fetch = primedFetch) =>
       learnAvatars(
         accounts.filter((a) => a.status === "ACTIVE").map((a) => [a.userId, a.avatar] as const),
       );
-      return accounts;
+      // Spec 0154 decision 2 — the accounts to fix before email sign-in ride
+      // with the list (absent once switched), so the page reads nothing more.
+      const waiting = b["beforeEmailSignIn"] as SwitchBlocker[] | null | undefined;
+      return waiting && waiting.length > 0
+        ? Object.assign(accounts, { beforeEmailSignIn: waiting })
+        : accounts;
     },
     fetchFn,
   );
@@ -173,7 +181,8 @@ export const fetchSignIns = (fetchFn: typeof fetch = primedFetch) =>
 export interface AdminComputer {
   deviceId: string;
   userId: string;
-  username: string;
+  /** Spec 0154 — the account's email (null only before the switch). */
+  email?: string | null;
   displayName: string;
   /** The name the player gave it when linking. */
   name: string;
@@ -234,7 +243,7 @@ async function act(
   } | null;
   if (response.ok) return { ok: true, detail: answer?.detail ?? "Done." };
   // The server's own words: it knows whether this was the last
-  // administrator, a taken username or a weak password.
+  // administrator, a taken email or name, or a weak password.
   return { ok: false, message: answer?.detail ?? "That did not work." };
 }
 
@@ -462,7 +471,7 @@ export const sendPasswordReset = (userId: string, fetchFn: typeof fetch = fetch)
 export const setAccountEmail = (userId: string, email: string, fetchFn: typeof fetch = fetch) =>
   act(`/api/admin/accounts/${userId}/email`, "PUT", { email }, fetchFn);
 
-/** Spec 0041 Amendment 3 — a player's display name; never their username. */
+/** Spec 0041 Amendment 3 — a player's display name. */
 export const setDisplayName = (
   userId: string,
   displayName: string,
@@ -474,6 +483,38 @@ export const signOutEverywhere = (userId: string, fetchFn: typeof fetch = fetch)
 
 export const forceClose = (roomId: string, fetchFn: typeof fetch = fetch) =>
   act(`/api/admin/rooms/${roomId}/close`, "POST", undefined, fetchFn);
+
+// --- before email sign-in (spec 0154 decision 2) -------------------------------
+
+/** One account that keeps the switch to email sign-in waiting, for one reason. */
+export interface SwitchBlocker {
+  userId: string;
+  displayName: string;
+  email?: string | null;
+  status: "ACTIVE" | "DISABLED";
+  reason: "NO_EMAIL" | "SHARED_EMAIL" | "SHARED_NAME";
+  /** The display names of the accounts it shares the email or the name with. */
+  with: string[];
+}
+
+/** The accounts as fetched, with the list to fix before email sign-in when there is one. */
+export function switchBlockers(accounts: AdminAccount[] | null): SwitchBlocker[] {
+  if (!accounts || !("beforeEmailSignIn" in accounts)) return [];
+  return (accounts as { beforeEmailSignIn: SwitchBlocker[] }).beforeEmailSignIn;
+}
+
+/** What to fix, in words: "No email", "Shares an email with Pat". */
+export function blockerWords(blocker: SwitchBlocker): string {
+  const others = blocker.with.join(", ");
+  switch (blocker.reason) {
+    case "NO_EMAIL":
+      return "No email";
+    case "SHARED_EMAIL":
+      return `Shares an email with ${others}`;
+    default:
+      return `Shares a display name with ${others}`;
+  }
+}
 
 /**
  * Consecutive attempts of the same kind, on the same name, from the
@@ -487,7 +528,7 @@ export function groupSignIns(events: SignInEvent[]): SignInLine[] {
     if (
       last &&
       last.kind === event.kind &&
-      last.username === event.username &&
+      last.email === event.email &&
       last.address === event.address
     ) {
       last.count += 1;
@@ -732,7 +773,8 @@ export function lastedText(match: AdminMatch): string {
 
 /** One person's sign-ins in the last day, newest first. */
 export interface SignInPerson {
-  username: string;
+  /** Spec 0154 — the email tried (where the username was). */
+  email: string;
   /** Spec 0139 — the account's own name, when the name tried matched one. */
   displayName: string | null;
   known: boolean;
@@ -748,11 +790,11 @@ export interface SignInPerson {
 export function signInsByPerson(events: SignInEvent[]): SignInPerson[] {
   const people = new Map<string, SignInPerson>();
   for (const event of events) {
-    const key = event.username.toLowerCase();
+    const key = event.email.toLowerCase();
     let person = people.get(key);
     if (!person) {
       person = {
-        username: event.username,
+        email: event.email,
         displayName: event.displayName ?? null,
         known: event.known,
         signedIn: 0,
@@ -773,7 +815,7 @@ export function signInsByPerson(events: SignInEvent[]): SignInPerson[] {
   }
   for (const person of people.values()) {
     person.lines = groupSignIns(
-      events.filter((e) => e.username.toLowerCase() === person.username.toLowerCase()),
+      events.filter((e) => e.email.toLowerCase() === person.email.toLowerCase()),
     );
   }
   // Names that never got in first (someone guessing), then the most recent.

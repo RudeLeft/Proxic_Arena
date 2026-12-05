@@ -18,7 +18,7 @@ const held = vi.hoisted(() => ({ lobby: {} as LobbyState }));
 
 vi.mock("./AuthContext", () => ({
   useAuth: () => ({
-    state: { status: "authenticated", user: { userId: "u-me", username: "me", displayName: "Me" } },
+    state: { status: "authenticated", user: { userId: "u-me", displayName: "Me" } },
   }),
 }));
 vi.mock("./shell/LobbyConnection", () => ({

@@ -40,9 +40,9 @@ import type { Hall } from "./hall";
 import { BADGES } from "./hallBadges";
 
 const NOW = Date.parse("2026-12-15T12:00:00Z");
-const pat = { userId: "u-pat", username: "pat", displayName: "Pat", role: "PLAYER" };
-const ash = { userId: "u-ash", username: "ash", displayName: "Ash" };
-const old = { userId: "u-old", username: "old", displayName: "Old" };
+const pat = { userId: "u-pat", displayName: "Pat", role: "PLAYER" };
+const ash = { userId: "u-ash", displayName: "Ash" };
+const old = { userId: "u-old", displayName: "Old" };
 
 function hall(over: Partial<Hall> = {}): Hall {
   return {
@@ -328,9 +328,7 @@ describe("spec 0141 · F-0141-D every badge, every face", () => {
       ...EMPTY_LOBBY,
       players: [
         { ...pat, avatar: "avatar-03" },
-        ...many
-          .slice(1)
-          .map((h, i) => ({ userId: h.userId, username: `p${i}`, displayName: `P${i}` })),
+        ...many.slice(1).map((h, i) => ({ userId: h.userId, displayName: `P${i}` })),
       ],
     };
     await open(hall({ badges: [{ key: "night-owl", holders: many }] }));
@@ -350,7 +348,7 @@ describe("spec 0141 · F-0141-D every badge, every face", () => {
 });
 
 describe("spec 0141 · F-0141-E the side panel's tabs as cards", () => {
-  const cole = { userId: "u-cole", username: "cole", displayName: "Cole" };
+  const cole = { userId: "u-cole", displayName: "Cole" };
   const served = () =>
     hall({
       avatars: { [pat.userId]: "avatar-03", [ash.userId]: null, [cole.userId]: null },

@@ -1,7 +1,10 @@
 // The Account page's "Email" panel — spec 0026; laid out by spec 0138.
 //
-// Where a password reset goes. The old address is told when it changes
-// (no password asked since owner 2026-10-28).
+// Where a password reset goes, and since spec 0154 what you sign in with.
+// Decision 3: a new address gets a link first, and nothing changes until
+// it is clicked (one use, one hour), so a typo cannot lock anyone out. The
+// old address is told when it changes (no password asked since owner
+// 2026-10-28).
 
 import { useEffect, useState, type FormEvent } from "react";
 import { apiFetch } from "./auth";
@@ -37,13 +40,21 @@ export function AccountEmail() {
       return;
     }
     const body = (await response.json().catch(() => null)) as {
-      email?: string;
+      email?: string | null;
+      sentTo?: string | null;
       detail?: string;
     } | null;
-    if (response.ok && body?.email) {
+    if (response.status === 202 && body?.sentTo) {
+      // Nothing changed yet: the box goes back to the address in use.
+      setDraft(email ?? "");
+      setMessage({
+        ok: true,
+        text: `We sent a link to ${body.sentTo}. Your email changes when you click it.`,
+      });
+    } else if (response.ok && body?.email) {
       setEmail(body.email);
       setDraft(body.email);
-      setMessage({ ok: true, text: "Email address saved." });
+      setMessage({ ok: true, text: "That is already your email." });
     } else {
       setMessage({ ok: false, text: body?.detail ?? "That email address could not be saved." });
     }
@@ -72,14 +83,15 @@ export function AccountEmail() {
             onChange={(event) => setDraft(event.target.value)}
             required
           />
-          {/* "Save" on screen (canvas 4); its name says what it saves, as there are two. */}
+          {/* "Change" (spec 0154 decision 3: it sends a link first); its name
+              says what it changes, as there are two buttons on the page. */}
           <button
             type="submit"
             className="pa-btn"
-            aria-label="Save email address"
-            disabled={draft.trim() === (email ?? "")}
+            aria-label="Change email"
+            disabled={draft.trim().toLowerCase() === (email ?? "")}
           >
-            Save
+            Change
           </button>
         </div>
         {/* Its line kept while the address is read, so nothing moves when it lands. */}

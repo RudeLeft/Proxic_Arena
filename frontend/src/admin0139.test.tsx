@@ -49,7 +49,7 @@ import AdminPage from "./AdminPage";
 
 const NOW = Date.now();
 const ago = (ms: number) => new Date(NOW - ms).toISOString();
-const me = { userId: "u-me", username: "rudeleft", displayName: "RudeLeft", role: "ADMIN" };
+const me = { userId: "u-me", displayName: "RudeLeft", role: "ADMIN" };
 
 const json = (body: unknown, status = 200) =>
   Promise.resolve(
@@ -80,7 +80,6 @@ const invite = (over: Partial<Invite>): Invite => ({
 
 const account = (over: Record<string, unknown>) => ({
   userId: "u-x",
-  username: "x",
   displayName: "X",
   role: "PLAYER",
   status: "ACTIVE",
@@ -123,11 +122,10 @@ const ROUTES: Record<string, () => Promise<Response>> = {
   "/api/admin/accounts": () =>
     json({
       accounts: [
-        account({ userId: "u-me", username: "rudeleft", displayName: "RudeLeft", role: "ADMIN" }),
-        account({ userId: "u-pat", username: "pat", displayName: "Pat" }),
+        account({ userId: "u-me", displayName: "RudeLeft", role: "ADMIN" }),
+        account({ userId: "u-pat", displayName: "Pat" }),
         account({
           userId: "u-old",
-          username: "oldtest",
           displayName: "Old Test",
           status: "DISABLED",
         }),
@@ -164,12 +162,12 @@ const ROUTES: Record<string, () => Promise<Response>> = {
         {
           at: ago(60_000),
           kind: "SIGNED_IN",
-          username: "pat",
+          email: "pat@example.com",
           known: true,
           address: "10.0.0.2",
           displayName: "Pat",
         },
-        { at: ago(90_000), kind: "FAILED", username: "patt", known: false, address: "10.0.0.3" },
+        { at: ago(90_000), kind: "FAILED", email: "patt", known: false, address: "10.0.0.3" },
       ],
     }),
   "/api/version": () =>
@@ -259,16 +257,16 @@ describe("spec 0139: the words", () => {
       {
         at: ago(0),
         kind: "SIGNED_IN",
-        username: "pat",
+        email: "pat@example.com",
         known: true,
         address: null,
         displayName: "Pat",
       },
-      { at: ago(1), kind: "FAILED", username: "patt", known: false, address: null },
+      { at: ago(1), kind: "FAILED", email: "patt", known: false, address: null },
     ]);
-    expect(people.map((p) => [p.username, p.displayName])).toEqual([
+    expect(people.map((p) => [p.email, p.displayName])).toEqual([
       ["patt", null],
-      ["pat", "Pat"],
+      ["pat@example.com", "Pat"],
     ]);
   });
 
@@ -405,8 +403,8 @@ describe("spec 0145: Admin's accounts and health", () => {
 
   it("(9) Sessions and Computers are their own columns, a grey 0 when none", async () => {
     const restore = withAccounts([
-      account({ userId: "u-me", username: "rudeleft", displayName: "RudeLeft", role: "ADMIN" }),
-      account({ userId: "u-pat", username: "pat", displayName: "Pat", sessions: 1, computers: 2 }),
+      account({ userId: "u-me", displayName: "RudeLeft", role: "ADMIN" }),
+      account({ userId: "u-pat", displayName: "Pat", sessions: 1, computers: 2 }),
     ]);
     try {
       page("/admin");
@@ -445,8 +443,8 @@ describe("spec 0145: Admin's accounts and health", () => {
 
   it("(10) the Manage menu: Profile, Sign-in and Role, with icons and no dots", async () => {
     const restore = withAccounts([
-      account({ userId: "u-me", username: "rudeleft", displayName: "RudeLeft", role: "ADMIN" }),
-      account({ userId: "u-pat", username: "pat", displayName: "Pat", computers: 3 }),
+      account({ userId: "u-me", displayName: "RudeLeft", role: "ADMIN" }),
+      account({ userId: "u-pat", displayName: "Pat", computers: 3 }),
     ]);
     try {
       page("/admin");

@@ -51,18 +51,17 @@ import { PageNoticesProvider, usePageNotices } from "./shell/PageNotices";
 import { NoticeStack } from "./NoticeStack";
 
 const NOW = Date.now();
-const me = { userId: "u-pat", username: "pat", displayName: "Pat", role: "PLAYER" };
-const rude = { userId: "u-rude", username: "rudeleft", displayName: "RudeLeft" };
-const ash = { userId: "u-ash", username: "ash", displayName: "Ash" };
-const cole = { userId: "u-cole", username: "cole", displayName: "Cole" };
-const dana = { userId: "u-dana", username: "dana", displayName: "Dana" };
+const me = { userId: "u-pat", displayName: "Pat", role: "PLAYER" };
+const rude = { userId: "u-rude", displayName: "RudeLeft" };
+const ash = { userId: "u-ash", displayName: "Ash" };
+const cole = { userId: "u-cole", displayName: "Cole" };
+const dana = { userId: "u-dana", displayName: "Dana" };
 const bree = {
   userId: "u-bree",
-  username: "bree",
   displayName: "Bree",
   lastSeenAt: new Date(NOW - 26 * 3_600_000).toISOString(),
 };
-const eli = { userId: "u-eli", username: "eli", displayName: "Eli" };
+const eli = { userId: "u-eli", displayName: "Eli" };
 
 const room = (over: Partial<DirectoryRoom>): DirectoryRoom => ({
   roomId: "r",

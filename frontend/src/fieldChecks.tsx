@@ -4,7 +4,7 @@
 // nothing said why. Now each box on the account, reset and Account pages
 // shows its rule under it, a green check inside it once the rule is met,
 // and the button's own list says what is still missing. The rules are
-// the server's (PasswordHasher, Usernames, DisplayNames); the server still
+// the server's (PasswordHasher, DisplayNames); the server still
 // decides.
 
 import type { InputHTMLAttributes, ReactNode } from "react";
@@ -20,7 +20,6 @@ export const passwordOk = (password: string) =>
 export const againOk = (password: string, again: string) => again.length > 0 && again === password;
 export const displayNameOk = (name: string) =>
   name.trim().length > 0 && name.trim().length <= MAX_DISPLAY_NAME;
-export const usernameOk = (username: string) => /^[A-Za-z0-9._-]{3,32}$/.test(username.trim());
 
 /** The password's rule line: "At least 12 characters: five more to go" (spec 0114 W2-003). */
 export function passwordRule(password: string): string {
@@ -45,7 +44,8 @@ export function passwordMissing(password: string, again: string): string[] {
       ),
     );
   else if (!passwordOk(password)) missing.push("a password that isn't only spaces");
-  if (again.length === 0) missing.push("the password again");
+  // Spec 0154: the second box is "Confirm password", and so is its reminder.
+  if (again.length === 0) missing.push("confirm password");
   else if (!againOk(password, again)) missing.push("the second password to match the first");
   return missing;
 }

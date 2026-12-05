@@ -9,7 +9,6 @@ import {
   passwordMissing,
   passwordOk,
   passwordRule,
-  usernameOk,
 } from "./fieldChecks";
 
 describe("the password checks", () => {
@@ -28,11 +27,11 @@ describe("the password checks", () => {
   it("say exactly what is still missing, and nothing once it's right", () => {
     expect(passwordMissing("", "")).toEqual([
       "a password of at least 12 characters",
-      "the password again",
+      "confirm password",
     ]);
     expect(passwordMissing("short pass", "")).toEqual([
       "two more password characters",
-      "the password again",
+      "confirm password",
     ]);
     expect(passwordMissing("a long enough password", "a long enough")).toEqual([
       "the second password to match the first",
@@ -52,12 +51,6 @@ describe("the display name", () => {
     expect(displayNameMissing("Penelope Marchbanks")).toEqual([
       "a shorter display name (seven characters too many)",
     ]);
-  });
-
-  it("the username keeps the server's shape", () => {
-    expect(usernameOk("newplayer")).toBe(true);
-    expect(usernameOk("ab")).toBe(false);
-    expect(usernameOk("new player")).toBe(false);
   });
 });
 

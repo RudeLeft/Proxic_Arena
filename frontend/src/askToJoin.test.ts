@@ -76,7 +76,7 @@ describe("roomAction (R3)", () => {
       invitation: {
         roomId: "r-1",
         roomName: "RudeLeft's room",
-        from: { userId: host.userId, username: "rudeleft", displayName: "RudeLeft" },
+        from: { userId: host.userId, displayName: "RudeLeft" },
       },
     });
     expect(roomAction(room(), invited, "u-pat").kind).toBe("invited");
@@ -108,7 +108,7 @@ describe("sortRooms (R4)", () => {
       invitation: {
         roomId: "mine",
         roomName: "x",
-        from: { userId: host.userId, username: "rudeleft", displayName: "RudeLeft" },
+        from: { userId: host.userId, displayName: "RudeLeft" },
       },
     });
     expect(sortRooms([playing, full, open, mine], invited).map((r) => r.roomId)).toEqual([

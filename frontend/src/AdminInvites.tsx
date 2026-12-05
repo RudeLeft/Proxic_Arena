@@ -280,7 +280,7 @@ function InviteDialog({
         </div>
         <p className="pa-admin-invite-note">
           {emailReady
-            ? "They get an email with a link that works once, for 48 hours. They choose their own username and password."
+            ? "They get an email with a link that works once, for 48 hours. They choose a display name and password."
             : "Email isn't set up on this server yet, so you'll get the link to send yourself. It works once, for 48 hours."}
         </p>
         <div className="pa-btn-row">

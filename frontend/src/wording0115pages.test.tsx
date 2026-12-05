@@ -38,7 +38,7 @@ vi.mock("./shell/LobbyConnection", () => ({
 import AdminPage from "./AdminPage";
 
 const NOW = Date.now();
-const me = { userId: "u-me", username: "rudeleft", displayName: "RudeLeft", role: "ADMIN" };
+const me = { userId: "u-me", displayName: "RudeLeft", role: "ADMIN" };
 
 const json = (body: unknown, status = 200) =>
   Promise.resolve(
@@ -47,7 +47,6 @@ const json = (body: unknown, status = 200) =>
 
 const account = (over: Record<string, unknown>) => ({
   userId: "u-x",
-  username: "x",
   displayName: "X",
   role: "PLAYER",
   status: "ACTIVE",
@@ -65,12 +64,11 @@ const ROUTES: Record<string, () => Promise<Response>> = {
       accounts: [
         account({
           userId: "u-me",
-          username: "rudeleft",
           displayName: "RudeLeft",
           role: "ADMIN",
           lastAdmin: true,
         }),
-        account({ userId: "u-pat", username: "pat", displayName: "Pat" }),
+        account({ userId: "u-pat", displayName: "Pat" }),
       ],
     }),
   "/api/admin/rooms": () =>
@@ -105,14 +103,14 @@ const ROUTES: Record<string, () => Promise<Response>> = {
         {
           at: new Date(NOW - 60_000).toISOString(),
           kind: "THROTTLED",
-          username: "guess",
+          email: "guess",
           known: false,
           address: "10.0.0.9",
         },
         {
           at: new Date(NOW - 70_000).toISOString(),
           kind: "THROTTLED",
-          username: "guess",
+          email: "guess",
           known: false,
           address: "10.0.0.9",
         },
@@ -134,9 +132,9 @@ const ROUTES: Record<string, () => Promise<Response>> = {
       keepDays: 30,
     }),
   "/api/admin/accounts/u-pat/password-reset": () =>
-    json({ username: "pat", detail: "Reset email sent to p•••@example.com." }),
+    json({ name: "pat", detail: "Reset email sent to p•••@example.com." }),
   "/api/admin/rooms/r1/close": () =>
-    json({ username: "Pat's room", detail: "Closed. The game in it ended with no winner." }),
+    json({ name: "Pat's room", detail: "Closed. The game in it ended with no winner." }),
 };
 
 const page = (path: string) =>

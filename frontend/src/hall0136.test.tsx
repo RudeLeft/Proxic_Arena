@@ -39,8 +39,8 @@ import { recordDetail, recordValue, type Hall } from "./hall";
 import { BADGES } from "./hallBadges";
 
 const NOW = Date.parse("2026-12-15T12:00:00Z");
-const pat = { userId: "u-pat", username: "pat", displayName: "Pat", role: "PLAYER" };
-const ash = { userId: "u-ash", username: "ash", displayName: "Ash" };
+const pat = { userId: "u-pat", displayName: "Pat", role: "PLAYER" };
+const ash = { userId: "u-ash", displayName: "Ash" };
 
 // Spec 0141 re-tiered four of them (Back from the Brink and Against the Odds to
 // Legendary, Library Burner to Epic, Swarm to Common).

@@ -8,8 +8,8 @@ import { IDLE_MS, holdActive, isAway, watchActivity } from "./activity";
 import { EMPTY_LOBBY, reduceLobby, type LobbyState } from "./lobby";
 import { agoText, playerRows, statusOf } from "./lobbyView";
 
-const pat = { userId: "u-pat", username: "Pat", displayName: "Pat" };
-const dana = { userId: "u-dana", username: "Dana", displayName: "Dana" };
+const pat = { userId: "u-pat", displayName: "Pat" };
+const dana = { userId: "u-dana", displayName: "Dana" };
 const NOW = Date.parse("2026-10-24T20:00:00Z");
 const minutesAgo = (n: number) => new Date(NOW - n * 60_000).toISOString();
 

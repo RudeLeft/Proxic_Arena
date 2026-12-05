@@ -23,7 +23,7 @@ import {
 const event = (overrides: Partial<SignInEvent>): SignInEvent => ({
   at: "2026-10-21T12:00:00Z",
   kind: "FAILED",
-  username: "pat",
+  email: "pat@example.com",
   known: true,
   address: "203.0.113.7",
   ...overrides,
@@ -46,7 +46,7 @@ describe("sign-in activity", () => {
   });
 
   it("does not merge different names, even from one address", () => {
-    expect(groupSignIns([event({}), event({ username: "admin", known: false })])).toHaveLength(2);
+    expect(groupSignIns([event({}), event({ email: "admin", known: false })])).toHaveLength(2);
   });
 });
 
@@ -92,10 +92,10 @@ describe("admin actions", () => {
 });
 
 describe("renaming a player (spec 0041 Amendment 3)", () => {
-  it("sends the display name to its own address, never the username", async () => {
+  it("sends the display name to its own address", async () => {
     const fetchFn = vi.fn<(url: string, init?: RequestInit) => Promise<Response>>(() =>
       Promise.resolve(
-        new Response(JSON.stringify({ username: "pat", detail: "Pat is now Patty." }), {
+        new Response(JSON.stringify({ name: "pat", detail: "Pat is now Patty." }), {
           status: 200,
           headers: { "content-type": "application/json" },
         }),
@@ -167,12 +167,12 @@ describe("the overview (spec 0010)", () => {
 
   it("groups sign-ins by person, trouble first", () => {
     const people = signInsByPerson([
-      event({ kind: "SIGNED_IN", username: "rudeleft", at: "2026-10-24T21:42:00Z" }),
-      event({ kind: "SIGNED_IN", username: "RudeLeft", at: "2026-10-24T21:40:00Z" }),
-      event({ kind: "FAILED", username: "admin", known: false, at: "2026-10-24T21:30:00Z" }),
-      event({ kind: "FAILED", username: "admin", known: false, at: "2026-10-24T21:29:00Z" }),
+      event({ kind: "SIGNED_IN", email: "rudeleft", at: "2026-10-24T21:42:00Z" }),
+      event({ kind: "SIGNED_IN", email: "RudeLeft", at: "2026-10-24T21:40:00Z" }),
+      event({ kind: "FAILED", email: "admin", known: false, at: "2026-10-24T21:30:00Z" }),
+      event({ kind: "FAILED", email: "admin", known: false, at: "2026-10-24T21:29:00Z" }),
     ]);
-    expect(people.map((p) => p.username)).toEqual(["admin", "rudeleft"]);
+    expect(people.map((p) => p.email)).toEqual(["admin", "rudeleft"]);
     expect(people[0]).toMatchObject({ failed: 2, signedIn: 0, known: false });
     expect(people[1]).toMatchObject({ signedIn: 2, failed: 0, last: "2026-10-24T21:42:00Z" });
   });
@@ -180,7 +180,6 @@ describe("the overview (spec 0010)", () => {
   it("counts today's tiles", () => {
     const account = (status: AdminAccount["status"]): AdminAccount => ({
       userId: status + Math.random(),
-      username: "u",
       displayName: "U",
       role: "PLAYER",
       status,

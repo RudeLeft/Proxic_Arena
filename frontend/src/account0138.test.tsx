@@ -34,7 +34,7 @@ import { AVATARS } from "./avatars";
 import { earlyPageFor } from "./earlyPages";
 import type { Hall } from "./hall";
 
-const me = { userId: "u-pat", username: "Pat", displayName: "Pat", role: "PLAYER" };
+const me = { userId: "u-pat", email: "pat@example.com", displayName: "Pat", role: "PLAYER" };
 
 const row = (userId: string, rank: number, rating: number, badges: number) => ({
   userId,
@@ -159,9 +159,9 @@ describe("Account, spec 0138", () => {
     expect(DISPLAY_NAME_HINT).toBe(
       "Up to 12 letters. Shown in the lobby, at the table and in chat.",
     );
-    expect(screen.getByText("username:", { exact: false }).textContent).toBe(
-      "username: Pat (doesn't change)",
-    );
+    // Spec 0154: "Email: …" where the username was; no username anywhere.
+    expect(screen.getByText("Email:", { exact: false }).textContent).toBe("Email: pat@example.com");
+    expect(document.body.textContent).not.toMatch(/username/i);
   });
 
   it("F-0138-C: Your season reads the Hall once, and shows place, rating and badges", async () => {

@@ -68,7 +68,6 @@ const hint = (on: boolean) => {
 };
 const user = (role: string): AuthUser => ({
   userId: "u-1",
-  username: "pat",
   displayName: "Pat",
   role,
 });
@@ -469,7 +468,6 @@ describe("a room's seats say their faces (owner 2026-11-22)", () => {
     members: [
       {
         userId: "u-2",
-        username: "sam",
         displayName: "Sam",
         seatNumber: 2,
         ready: false,
@@ -488,7 +486,7 @@ describe("a room's seats say their faces (owner 2026-11-22)", () => {
     const listed = {
       ...EMPTY_LOBBY,
       room: room("avatar-07"),
-      players: [{ userId: "u-2", username: "sam", displayName: "Sam", avatar: "avatar-09" }],
+      players: [{ userId: "u-2", displayName: "Sam", avatar: "avatar-09" }],
     };
     expect(avatarOf(listed, "u-2")).toBe("avatar-09");
   });

@@ -21,7 +21,6 @@ import {
   passwordMissing,
   passwordOk,
   passwordRule,
-  usernameOk,
 } from "./fieldChecks";
 import logo from "./assets/logo-840.webp";
 import "./shell/base.css";
@@ -29,7 +28,6 @@ import "./shell/base.css";
 interface Peek {
   email: string;
   invitedBy: string;
-  suggestedUsername: string;
 }
 
 type Stage = { kind: "checking" } | { kind: "dead" } | { kind: "ready"; peek: Peek };
@@ -51,8 +49,9 @@ export function JoinPage() {
   const navigate = useNavigate();
   const token = window.location.hash.replace(/^#/, "");
   const [stage, setStage] = useState<Stage>({ kind: "checking" });
-  const [username, setUsername] = useState("");
   const [displayName, setDisplayName] = useState("");
+  /** Spec 0154 decision 1 — the name the server said someone already has. */
+  const [takenName, setTakenName] = useState<string | null>(null);
   const [password, setPassword] = useState("");
   const [again, setAgain] = useState("");
   const [problem, setProblem] = useState<string | null>(null);
@@ -69,17 +68,15 @@ export function JoinPage() {
         return;
       }
       const peek = (await response.json()) as Peek;
-      setUsername(peek.suggestedUsername);
       setStage({ kind: "ready", peek });
     });
   }, [token]);
 
   // Spec 0041: every box says whether it's right, and the button what's missing.
+  const nameTaken = takenName !== null && takenName === displayName.trim().toLowerCase();
   const missing = [
-    ...(usernameOk(username)
-      ? []
-      : ["a username (three to 32 letters, digits, dots, underscores or hyphens)"]),
     ...displayNameMissing(displayName),
+    ...(nameTaken ? ["a display name nobody else uses"] : []),
     ...passwordMissing(password, again),
   ];
 
@@ -88,7 +85,7 @@ export function JoinPage() {
     if (missing.length > 0) return;
     setBusy(true);
     setProblem(null);
-    const response = await post("/api/auth/join", { token, username, displayName, password });
+    const response = await post("/api/auth/join", { token, displayName, password });
     setBusy(false);
     if (response?.status === 201) {
       const body = (await response.json()) as { user: AuthUser };
@@ -100,7 +97,15 @@ export function JoinPage() {
       setStage({ kind: "dead" });
       return;
     }
-    const answer = (await response?.json().catch(() => null)) as { detail?: string } | null;
+    const answer = (await response?.json().catch(() => null)) as {
+      errorCode?: string;
+      detail?: string;
+    } | null;
+    if (answer?.errorCode === "DISPLAY_NAME_TAKEN") {
+      // Said under the box itself (the approved page), not at the top.
+      setTakenName(displayName.trim().toLowerCase());
+      return;
+    }
     setProblem(answer?.detail ?? "Your account could not be created. Try again.");
   };
 
@@ -144,9 +149,7 @@ export function JoinPage() {
             <h2 id="join-title" className="pa-join-title">
               Create your account
             </h2>
-            <p className="pa-join-sub">
-              Invited by {stage.peek.invitedBy} · {stage.peek.email}
-            </p>
+            <p className="pa-join-sub">Invited by {stage.peek.invitedBy}</p>
             {problem && (
               <div role="alert" className="pa-notice pa-notice-bad">
                 <span aria-hidden="true" className="pa-notice-mark" />
@@ -154,32 +157,25 @@ export function JoinPage() {
               </div>
             )}
             <form className="pa-signin-form" onSubmit={(event) => void submit(event)}>
-              <label className="pa-label" htmlFor="join-username">
-                Username
+              {/* Spec 0154: the invited address, what they sign in with. Filled
+                  in, not editable here; no Username box any more. */}
+              <label className="pa-label" htmlFor="join-email">
+                Email
               </label>
-              <CheckedInput
-                ok={usernameOk(username)}
-                id="join-username"
+              <input
+                className="pa-input pa-input-readonly"
+                id="join-email"
+                type="email"
                 autoComplete="username"
-                value={username}
-                maxLength={32}
-                onChange={(event) => setUsername(event.target.value)}
-                aria-describedby="join-username-hint"
-                required
+                value={stage.peek.email}
+                readOnly
               />
-              <CheckRule
-                id="join-username-hint"
-                ok={usernameOk(username)}
-                wrong={username.trim().length > 0}
-              >
-                What you sign in with: three to 32 letters, digits, dots, underscores or hyphens
-              </CheckRule>
 
               <label className="pa-label" htmlFor="join-name">
                 Display name
               </label>
               <CheckedInput
-                ok={displayNameOk(displayName)}
+                ok={displayNameOk(displayName) && !nameTaken}
                 id="join-name"
                 autoComplete="nickname"
                 value={displayName}
@@ -189,9 +185,14 @@ export function JoinPage() {
                 aria-describedby="join-name-hint"
                 required
               />
-              <CheckRule id="join-name-hint" ok={displayNameOk(displayName)}>
-                What other players see, up to {MAX_DISPLAY_NAME} characters. You can change it
-                later.
+              <CheckRule
+                id="join-name-hint"
+                ok={displayNameOk(displayName) && !nameTaken}
+                wrong={nameTaken}
+              >
+                {nameTaken
+                  ? "Someone already uses that name. Try another."
+                  : `What other players see, up to ${MAX_DISPLAY_NAME} characters. You can change it later.`}
               </CheckRule>
 
               <label className="pa-label" htmlFor="join-password">
@@ -212,7 +213,7 @@ export function JoinPage() {
               </CheckRule>
 
               <label className="pa-label" htmlFor="join-again">
-                Password again
+                Confirm password
               </label>
               <CheckedInput
                 ok={againOk(password, again)}

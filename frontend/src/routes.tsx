@@ -13,6 +13,7 @@ import { LoginPage } from "./LoginPage";
 import { JoinPage } from "./JoinPage";
 // Spec 0026 — the same, for a password reset link.
 import { ResetPage } from "./ResetPage";
+import { ConfirmEmailPage } from "./ConfirmEmailPage";
 import { RequireAuth, useAuth } from "./AuthContext";
 import { RequireAdmin } from "./AdminOnly";
 
@@ -74,6 +75,8 @@ export function AppRoutes() {
       <Route path="/login" element={<LoginPage />} />
       <Route path="/join" element={<JoinPage />} />
       <Route path="/reset" element={<ResetPage />} />
+      {/* Spec 0154 — the link that confirms a player's new email. */}
+      <Route path="/confirm-email" element={<ConfirmEmailPage />} />
       {/* Every signed-in page, inside the shared header and the one
           live connection (PHASE_07 §7.62). Protected because every API
           behind them requires a session: an anonymous visitor would

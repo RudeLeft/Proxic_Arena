@@ -63,8 +63,8 @@ import type { Hall } from "./hall";
 import { Shell } from "./shell/Shell";
 import WatchPage from "./WatchPage";
 
-const me = { userId: "u-me", username: "me", displayName: "Me", role: "PLAYER" };
-const pat = { userId: "u-pat", username: "pat", displayName: "Pat" };
+const me = { userId: "u-me", displayName: "Me", role: "PLAYER" };
+const pat = { userId: "u-pat", displayName: "Pat" };
 
 const json = (body: unknown) =>
   Promise.resolve(

@@ -39,11 +39,11 @@ import { lastGameText, recordDetail, standingText, type Hall, type HallRecord } 
 
 const DAY = 86_400_000;
 const NOW = Date.parse("2026-12-15T12:00:00Z");
-const me = { userId: "u-me", username: "me", displayName: "Me", role: "PLAYER" };
-const pat = { userId: "u-pat", username: "pat", displayName: "Pat", role: "PLAYER" };
-const rude = { userId: "u-rude", username: "rude", displayName: "RudeLeft" };
-const dana = { userId: "u-dana", username: "dana", displayName: "Dana" };
-const cole = { userId: "u-cole", username: "cole", displayName: "Cole" };
+const me = { userId: "u-me", displayName: "Me", role: "PLAYER" };
+const pat = { userId: "u-pat", displayName: "Pat", role: "PLAYER" };
+const rude = { userId: "u-rude", displayName: "RudeLeft" };
+const dana = { userId: "u-dana", displayName: "Dana" };
+const cole = { userId: "u-cole", displayName: "Cole" };
 
 const at = (daysAgo: number) => new Date(NOW - daysAgo * DAY).toISOString();
 

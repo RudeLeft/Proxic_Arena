@@ -759,11 +759,10 @@ function ShareLine({ detail, onChanged }: { detail: DeckDetail; onChanged: () =>
             <option value="">
               {list.candidates.length === 0 ? "Nobody else to share with" : "Share with a player…"}
             </option>
+            {/* Spec 0154: picked by display name (unique since then), sent by id. */}
             {list.candidates.map((candidate) => (
-              <option key={candidate.username} value={candidate.username}>
-                {candidate.displayName === candidate.username
-                  ? candidate.username
-                  : `${candidate.displayName} (${candidate.username})`}
+              <option key={candidate.userId} value={candidate.userId}>
+                {candidate.displayName}
               </option>
             ))}
           </select>

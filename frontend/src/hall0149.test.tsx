@@ -41,8 +41,8 @@ import HallPage, { BOARD_ROWS } from "./HallPage";
 import type { Hall, HallRow } from "./hall";
 
 const NOW = Date.parse("2026-12-15T12:00:00Z");
-const me = { userId: "u-me", username: "me", displayName: "Me", role: "PLAYER" };
-const pat = { userId: "u-pat", username: "pat", displayName: "Pat" };
+const me = { userId: "u-me", displayName: "Me", role: "PLAYER" };
+const pat = { userId: "u-pat", displayName: "Pat" };
 
 const row = (rank: number): HallRow => ({
   userId: rank === 1 ? pat.userId : `u-${rank}`,

@@ -159,9 +159,13 @@ function ProfilePanel() {
               {/* Shown for information. The server never trusts it coming
                   back -- authorisation is decided from the session (§3.19). */}
               <span className="pa-tag">{roleWords(user.role)}</span>
-              <span className="pa-account-username">
-                username: <span>{user.username}</span> (doesn&apos;t change)
-              </span>
+              {/* Spec 0154: the email you sign in with, where the username was;
+                  it is changed in the Email panel. */}
+              {user.email && (
+                <span className="pa-account-username">
+                  Email: <span>{user.email}</span>
+                </span>
+              )}
             </div>
             <button
               type="button"
@@ -457,7 +461,7 @@ function PasswordPanel() {
           {/* Spec 0041: typed twice, so a slip can't lock you out. */}
           <div>
             <label className="pa-label" htmlFor="new-again">
-              New password again
+              Confirm password
             </label>
             <CheckedInput
               ok={againOk(newPassword, newAgain)}

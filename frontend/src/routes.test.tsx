@@ -100,7 +100,7 @@ describe("routes", () => {
               new Response(
                 JSON.stringify({
                   authenticated: true,
-                  user: { userId: "u-1", username: "pat", displayName: "Pat", role },
+                  user: { userId: "u-1", displayName: "Pat", role },
                 }),
                 { status: 200, headers: { "Content-Type": "application/json" } },
               ),

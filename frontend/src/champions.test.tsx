@@ -10,7 +10,6 @@ import { rankOf } from "./lobbyView";
 
 const players = ["Pat", "RudeLeft", "Ash", "Bree", "Dana"].map((name) => ({
   userId: `id-${name}`,
-  username: name.toLowerCase(),
   displayName: name,
 }));
 

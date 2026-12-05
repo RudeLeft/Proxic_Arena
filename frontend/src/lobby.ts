@@ -23,7 +23,6 @@ export const MAX_CHAT_LENGTH = 500;
 
 export interface PresenceUser {
   userId: string;
-  username: string;
   displayName: string;
   /** Spec 0006 — "avatar-07", or absent for the default picture. */
   avatar?: string | null;
@@ -49,7 +48,6 @@ export interface ChatLine {
 
 export interface RoomMemberView {
   userId: string;
-  username: string;
   displayName: string;
   seatNumber: number;
   ready: boolean;
@@ -911,7 +909,6 @@ function asPresenceUser(value: unknown): PresenceUser | null {
   const lastSeenAt = asTime(v["lastSeenAt"]);
   return {
     userId,
-    username: asString(v["username"]) ?? displayName,
     displayName,
     // Only a name of the owner's set; anything else is the default picture.
     // "avatar-07" .. "avatar-132" (owner 2026-10-28: three digits past 99).

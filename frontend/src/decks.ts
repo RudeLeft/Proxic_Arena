@@ -156,7 +156,6 @@ export async function getDeck(
 
 export interface ShareRecipient {
   userId: string;
-  username: string;
   displayName: string;
   sharedAt: string;
   /** P11-E2 — their avatar name, while their account is active; absent for the default. */
@@ -168,9 +167,12 @@ function learnRecipients(shares: ShareRecipient[]): void {
   learnAvatars(shares.filter((r) => "avatar" in r).map((r) => [r.userId, r.avatar] as const));
 }
 
-/** Somebody the owner could share with — PHASE_07 Amendment 10. */
+/**
+ * Somebody the owner could share with — PHASE_07 Amendment 10. Spec 0154:
+ * an id and a display name (unique), never an email or a username.
+ */
 export interface ShareCandidate {
-  username: string;
+  userId: string;
   displayName: string;
 }
 
@@ -268,14 +270,15 @@ export type ShareOutcome =
   { ok: true; created: boolean; recipient: ShareRecipient } | { ok: false; message: string };
 
 /**
- * Share a deck with a username — §4.32, §4.72.
+ * Share a deck with a player picked from the list, by id — §4.32, §4.72
+ * (by username until spec 0154).
  *
  * The server decides; this turns its answer into something a person
  * can read, and never guesses when the server said nothing useful.
  */
 export async function shareDeck(
   deckId: string,
-  username: string,
+  userId: string,
   fetchFn: typeof fetch = fetch,
 ): Promise<ShareOutcome> {
   let response: Response;
@@ -285,7 +288,7 @@ export async function shareDeck(
       {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ username }),
+        body: JSON.stringify({ userId }),
       },
       fetchFn,
     );

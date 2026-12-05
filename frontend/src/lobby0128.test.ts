@@ -13,8 +13,8 @@ const seats = [
   { userId: "u-pat", seatNumber: 2, deckName: null },
 ];
 const players = [
-  { userId: "u-rude", username: "RudeLeft", displayName: "RudeLeft" },
-  { userId: "u-pat", username: "Pat", displayName: "Pat" },
+  { userId: "u-rude", displayName: "RudeLeft" },
+  { userId: "u-pat", displayName: "Pat" },
 ];
 const known: LobbyState = { ...EMPTY_LOBBY, players };
 

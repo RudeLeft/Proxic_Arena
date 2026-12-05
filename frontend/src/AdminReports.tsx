@@ -15,7 +15,9 @@ export interface ReportListItem {
   kind: "PROBLEM" | "IDEA";
   status: string;
   summary: string;
-  username: string;
+  /** Spec 0154 — who sent it, and their email where the username was. */
+  displayName: string;
+  email?: string | null;
   createdAt: string;
   where: string;
   attached: string[];
@@ -48,7 +50,8 @@ interface ReportDetail {
   kind: "PROBLEM" | "IDEA";
   status: string;
   summary: string;
-  username: string;
+  displayName: string;
+  email?: string | null;
   createdAt: string;
   answers: Record<string, string | string[]>;
   context: Record<string, string>;
@@ -220,7 +223,7 @@ export function ReportsPanel({
                 {STATUS_WORDS[r.status] ?? r.status}
               </span>
               <span className="pa-reports-summary">{r.summary}</span>
-              <span className="pa-reports-meta">{r.username}</span>
+              <span className="pa-reports-meta">{r.displayName}</span>
               <span className="pa-reports-meta">{r.where}</span>
               <span className="pa-reports-meta">{when(r.createdAt)}</span>
               <span className="pa-reports-meta">
@@ -374,7 +377,8 @@ function ReportView({
           </span>
           <h2 id="report-heading">{report.summary}</h2>
           <span className="pa-report-note">
-            From <b>{report.username}</b> · {when(report.createdAt)}
+            From <b>{report.displayName}</b>
+            {report.email ? ` (${report.email})` : ""} · {when(report.createdAt)}
             {report.context["version"] ? ` · Proxic ${report.context["version"]}` : ""}
             {report.context["browser"] ? ` · ${report.context["browser"]}` : ""}
             {report.context["screen"] ? ` · ${report.context["screen"]}` : ""}

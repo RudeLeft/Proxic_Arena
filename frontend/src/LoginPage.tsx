@@ -54,7 +54,7 @@ function SignInNotice({ expired, failure }: { expired: boolean; failure: LoginFa
 export function LoginPage() {
   const { state, signIn } = useAuth();
   const navigate = useNavigate();
-  const [username, setUsername] = useState("");
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [failure, setFailure] = useState<LoginFailure | null>(null);
   const [busy, setBusy] = useState(false);
@@ -69,13 +69,13 @@ export function LoginPage() {
     event.preventDefault();
     setBusy(true);
     setFailure(null);
-    const refused = await signIn(username, password);
+    const refused = await signIn(email, password);
     setBusy(false);
     if (refused) {
       setFailure(refused);
-      // The password field is cleared and the username kept: a
+      // The password field is cleared and the email kept: a
       // mistyped password is the common case, and making someone
-      // retype their username as well is a small punishment for it.
+      // retype their email as well is a small punishment for it.
       setPassword("");
       return;
     }
@@ -91,16 +91,23 @@ export function LoginPage() {
 
         <form className="pa-signin-form" onSubmit={(event) => void submit(event)}>
           <h2 className="pa-page-title pa-signin-title">Sign In</h2>
-          <label className="pa-label" htmlFor="username">
-            Username
+          {/* Spec 0154: the email is what you sign in with, labelled just
+              "Email" (owner's wording). type="email" would refuse an old
+              sign-in name with no "@" before the switch, so it is text with
+              the email keyboard and autofill. */}
+          <label className="pa-label" htmlFor="email">
+            Email
           </label>
           <input
             className="pa-input"
-            id="username"
-            name="username"
+            id="email"
+            name="email"
+            inputMode="email"
             autoComplete="username"
-            value={username}
-            onChange={(event) => setUsername(event.target.value)}
+            autoCapitalize="none"
+            spellCheck={false}
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
             required
           />
 

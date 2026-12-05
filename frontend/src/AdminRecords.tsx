@@ -170,7 +170,7 @@ function PurgeBox({ accounts, onChanged }: { accounts: AdminAccount[]; onChanged
           : null
         : { scope: "everything" };
   const key = JSON.stringify(scope);
-  const who = accounts.find((a) => a.userId === userId)?.username ?? "This player";
+  const who = accounts.find((a) => a.userId === userId)?.displayName ?? "This player";
   const counts = read && read.key === key && read.round === round ? read.counts : null;
 
   // What it would delete, read again whenever the choice changes.
@@ -252,7 +252,7 @@ function PurgeBox({ accounts, onChanged }: { accounts: AdminAccount[]; onChanged
               <option value="">Choose a player</option>
               {accounts.map((a) => (
                 <option key={a.userId} value={a.userId}>
-                  {a.displayName === a.username ? a.username : `${a.displayName} (${a.username})`}
+                  {a.email ? `${a.displayName} (${a.email})` : a.displayName}
                 </option>
               ))}
             </select>

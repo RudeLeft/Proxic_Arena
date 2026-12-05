@@ -3,7 +3,7 @@ import { EMPTY_LOBBY, reduceLobby } from "./lobby";
 
 /** Spec 0013, F-0013-B — the game's chat and the lobby's never mix. */
 
-const from = { userId: "u-pat", username: "pat", displayName: "Pat" };
+const from = { userId: "u-pat", displayName: "Pat" };
 const line = (id: string, text: string, scope?: string) => ({
   type: "CHAT",
   messageId: id,

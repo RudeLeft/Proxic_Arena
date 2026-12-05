@@ -5,8 +5,8 @@ import { describe, expect, it } from "vitest";
 import { EMPTY_LOBBY, reduceLobby, type ChatLine, type LobbyState } from "./lobby";
 import { chatItems, unreadAfter } from "./lobbyView";
 
-const pat = { userId: "u-pat", username: "Pat", displayName: "Pat" };
-const sam = { userId: "u-sam", username: "Sam", displayName: "Sam" };
+const pat = { userId: "u-pat", displayName: "Pat" };
+const sam = { userId: "u-sam", displayName: "Sam" };
 
 const apply = (messages: Record<string, unknown>[], from: LobbyState = EMPTY_LOBBY) =>
   messages.reduce(reduceLobby, from);

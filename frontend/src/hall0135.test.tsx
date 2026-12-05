@@ -41,9 +41,9 @@ import { BADGES, rowBadges, wallEntries } from "./hallBadges";
 import { avatarUrl } from "./avatars";
 
 const NOW = Date.parse("2026-12-15T12:00:00Z");
-const pat = { userId: "u-pat", username: "pat", displayName: "Pat", role: "PLAYER" };
-const ash = { userId: "u-ash", username: "ash", displayName: "Ash" };
-const old = { userId: "u-old", username: "old", displayName: "Old" };
+const pat = { userId: "u-pat", displayName: "Pat", role: "PLAYER" };
+const ash = { userId: "u-ash", displayName: "Ash" };
+const old = { userId: "u-old", displayName: "Old" };
 
 function hall(over: Partial<Hall> = {}): Hall {
   return {

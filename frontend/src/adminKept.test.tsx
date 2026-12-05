@@ -26,14 +26,12 @@ import AdminPage from "./AdminPage";
 
 const me = {
   userId: "u-me",
-  username: "rudeleft",
   displayName: "RudeLeft",
   role: "ADMIN" as const,
 };
 
 const account = (userId: string, displayName: string, status = "ACTIVE") => ({
   userId,
-  username: displayName.toLowerCase(),
   displayName,
   role: userId === "u-me" ? "ADMIN" : "PLAYER",
   status,
@@ -101,7 +99,7 @@ function answer(url: string): unknown {
       return { computers: [] };
     case "/api/admin/accounts/u-pat/status":
       patStatus = "DISABLED";
-      return { username: "pat", detail: "done" };
+      return { name: "pat", detail: "done" };
     default:
       return null;
   }

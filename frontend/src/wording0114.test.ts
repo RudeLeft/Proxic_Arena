@@ -86,7 +86,9 @@ describe("W2-002..W2-007: the password and display-name checks", () => {
 describe("W2-018: signing in without the server's own sentence", () => {
   it("is a wrong password only when the server said 401", async () => {
     const refused = await login("pat", "nope", respond(401, {}));
-    expect(!refused.ok && refused.failure.detail).toBe("That username and password do not match.");
+    expect(!refused.ok && refused.failure.detail).toBe(
+      "The email or password you entered is incorrect.",
+    );
   });
 
   it("is our fault, said plainly, for a 500 or a proxy's error page", async () => {
@@ -123,9 +125,9 @@ describe("W2-019..W2-029: the lobby's lists", () => {
       {
         type: "PRESENCE",
         users: [
-          { userId: "u-a", username: "a", displayName: "A", awaySince: minutesAgo(5) },
-          { userId: "u-b", username: "b", displayName: "B", awaySince: minutesAgo(130) },
-          { userId: "u-c", username: "c", displayName: "C", awaySince: minutesAgo(65) },
+          { userId: "u-a", displayName: "A", awaySince: minutesAgo(5) },
+          { userId: "u-b", displayName: "B", awaySince: minutesAgo(130) },
+          { userId: "u-c", displayName: "C", awaySince: minutesAgo(65) },
         ],
       },
       {
@@ -147,9 +149,9 @@ describe("W2-019..W2-029: the lobby's lists", () => {
   });
 
   it("W2-027, W2-028, W2-029: why somebody can't be invited, and where they are", () => {
-    const pat = { userId: "u-pat", username: "pat", displayName: "Pat" };
-    const sam = { userId: "u-sam", username: "sam", displayName: "Sam" };
-    const me = { userId: "u-me", username: "me", displayName: "Me" };
+    const pat = { userId: "u-pat", displayName: "Pat" };
+    const sam = { userId: "u-sam", displayName: "Sam" };
+    const me = { userId: "u-me", displayName: "Me" };
     const room = (hostUserId: string): RoomView => ({
       roomId: "r-me",
       name: "Me's room",
@@ -271,7 +273,7 @@ describe("W2-030..W2-032, W2-044, W2-156: the lobby's notices", () => {
       ...EMPTY_LOBBY,
       askedBy: {
         roomId: "r-1",
-        from: { userId: "u-pat", username: "pat", displayName: "Pat" },
+        from: { userId: "u-pat", displayName: "Pat" },
       },
     };
     const state = reduceLobby(asked, {

@@ -21,11 +21,11 @@ describe("fetchAuthState (§3.72)", () => {
     const state = await fetchAuthState(
       respondWith(200, {
         authenticated: true,
-        user: { userId: "1", username: "RudeLeft", displayName: "Eric", role: "ADMIN" },
+        user: { userId: "1", email: "eric@example.com", displayName: "Eric", role: "ADMIN" },
       }),
     );
     expect(state.status).toBe("authenticated");
-    if (state.status === "authenticated") expect(state.user.username).toBe("RudeLeft");
+    if (state.status === "authenticated") expect(state.user.email).toBe("eric@example.com");
   });
 
   it("reports anonymous without erroring", async () => {
@@ -49,7 +49,7 @@ describe("login", () => {
       "a passphrase",
       respondWith(200, {
         authenticated: true,
-        user: { userId: "1", username: "RudeLeft", displayName: "Eric", role: "ADMIN" },
+        user: { userId: "1", displayName: "Eric", role: "ADMIN" },
       }),
     );
     expect(result.ok).toBe(true);
@@ -64,12 +64,12 @@ describe("login", () => {
       "wrong",
       respondWith(401, {
         errorCode: "INVALID_CREDENTIALS",
-        detail: "That username and password do not match.",
+        detail: "The email or password you entered is incorrect.",
       }),
     );
     expect(result.ok).toBe(false);
     if (!result.ok) {
-      expect(result.failure.detail).toBe("That username and password do not match.");
+      expect(result.failure.detail).toBe("The email or password you entered is incorrect.");
       expect(result.failure.detail).not.toMatch(/no such user|unknown user|does not exist/i);
     }
   });

@@ -26,7 +26,7 @@ import { endEarly, primedFetch, startEarly, whoAnswered } from "./early";
 interface AuthContextValue {
   state: AuthState;
   /** null on success; the server's refusal otherwise (code AND its sentence). */
-  signIn: (username: string, password: string) => Promise<LoginFailure | null>;
+  signIn: (email: string, password: string) => Promise<LoginFailure | null>;
   signOut: () => Promise<void>;
   /** §3.34 — sign out everywhere. Returns the count, or null if it failed. */
   signOutEverywhere: () => Promise<number | null>;
@@ -58,8 +58,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  const signIn = useCallback(async (username: string, password: string) => {
-    const result = await loginRequest(username, password);
+  const signIn = useCallback(async (email: string, password: string) => {
+    const result = await loginRequest(email, password);
     if (result.ok) {
       // P11-E8 — whoever signs in starts with nothing kept.
       forgetKept();

@@ -24,7 +24,7 @@ vi.mock("./AuthContext", () => ({
   useAuth: () => ({
     state: {
       status: "authenticated",
-      user: { userId: "u-pat", username: "pat", displayName: "Pat" },
+      user: { userId: "u-pat", displayName: "Pat" },
     },
   }),
 }));

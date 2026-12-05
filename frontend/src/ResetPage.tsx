@@ -22,7 +22,7 @@ import {
 import logo from "./assets/logo-840.webp";
 import "./shell/base.css";
 
-type Stage = { kind: "checking" } | { kind: "dead" } | { kind: "ready" };
+type Stage = { kind: "checking" } | { kind: "dead" } | { kind: "ready"; email: string };
 
 async function post(path: string, body: unknown): Promise<Response | null> {
   try {
@@ -51,9 +51,16 @@ export function ResetPage() {
       setStage({ kind: "dead" });
       return;
     }
-    void post("/api/auth/reset/peek", { token }).then((response) =>
-      setStage({ kind: response?.ok ? "ready" : "dead" }),
-    );
+    // Spec 0154: the link's account, by its email, shown above the boxes so
+    // they know whose password it is.
+    void post("/api/auth/reset/peek", { token }).then(async (response) => {
+      if (!response?.ok) {
+        setStage({ kind: "dead" });
+        return;
+      }
+      const peek = (await response.json().catch(() => null)) as { email?: string } | null;
+      setStage({ kind: "ready", email: peek?.email ?? "" });
+    });
   }, [token]);
 
   const missing = passwordMissing(password, again);
@@ -108,6 +115,7 @@ export function ResetPage() {
             <h2 id="reset-title" className="pa-join-title">
               Choose a new password
             </h2>
+            {stage.email && <p className="pa-join-sub pa-reset-email">{stage.email}</p>}
             {problem && (
               <div role="alert" className="pa-notice pa-notice-bad">
                 <span aria-hidden="true" className="pa-notice-mark" />
@@ -133,7 +141,7 @@ export function ResetPage() {
               </CheckRule>
 
               <label className="pa-label" htmlFor="reset-again">
-                New password again
+                Confirm password
               </label>
               <CheckedInput
                 ok={againOk(password, again)}

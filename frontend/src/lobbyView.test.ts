@@ -11,10 +11,10 @@ import {
 } from "./lobby";
 import { closesSoon, orderRooms, playerRows, roomStatus } from "./lobbyView";
 
-const me = { userId: "u-me", username: "me", displayName: "Me" };
-const pat = { userId: "u-pat", username: "pat", displayName: "Pat" };
-const sam = { userId: "u-sam", username: "sam", displayName: "Sam" };
-const kim = { userId: "u-kim", username: "kim", displayName: "Kim" };
+const me = { userId: "u-me", displayName: "Me" };
+const pat = { userId: "u-pat", displayName: "Pat" };
+const sam = { userId: "u-sam", displayName: "Sam" };
+const kim = { userId: "u-kim", displayName: "Kim" };
 
 function listed(overrides: Partial<DirectoryRoom> = {}): DirectoryRoom {
   return {

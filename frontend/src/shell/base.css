@@ -274,6 +274,12 @@ main.pa-main {
 .pa-input[type="password"] {
   letter-spacing: var(--pa-track-caps);
 }
+/* Spec 0154 — the invited email on Create your account: shown, not typed. */
+.pa-input-readonly {
+  background: transparent;
+  color: var(--pa-sub);
+  cursor: default;
+}
 .pa-input:focus-visible {
   outline: 2px solid var(--pa-brass);
   outline-offset: 1px;
