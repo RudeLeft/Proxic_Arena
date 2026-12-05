@@ -22,7 +22,8 @@ export function AccountEmail() {
       .catch(() => null)
       .then((body) => {
         setEmail(body?.email ?? null);
-        setDraft(body?.email ?? "");
+        // Not over what was typed before the address arrived.
+        setDraft((typed) => typed || (body?.email ?? ""));
       });
   }, []);
 
