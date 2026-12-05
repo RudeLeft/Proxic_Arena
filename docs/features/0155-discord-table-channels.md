@@ -20,8 +20,28 @@ like that?" Then, on the canvas: "could it throw everyone automatically back int
    channel.
 
 **In the Arena:** each open room (Lobby list, inside the room, and the game screen's menu) shows a
-**Join voice** button that opens its channel in Discord. The Lobby shows a "Join our Discord" link.
-Both appear only when Discord is set up and reachable. Admin → Server and Checks gets a Discord line:
+**Join voice** button that opens its channel in Discord.
+
+**The Lobby Voice box** (owner, by prompt, 2026-12-05; canvases `discord-join-placement.html` → `-v2`,
+`discord-lobby-voice-box.html`, `discord-voice-button.html`, `discord-voice-show-more.html`):
+- Its own box **above Chat** in the Lobby's right column, titled **Lobby Voice**, with a live count
+  ("3 in voice"; "empty" when nobody is in).
+- It lists who is in the Lobby voice channel **live**, by their Discord names and pictures. With
+  no linking there is no Arena match, and only people already in the owner's server appear. People
+  talking go first, with a green ring.
+- **Pictures are the same size and frame as the Players box's** (the `Avatar` component at
+  `ICON`, 40 px), wherever a face is shown in the box.
+- **Show more, "A: Faces strip":** up to 3 people are listed. Past that, a strip of overlapping
+  faces reads "+N more in voice · Show ▾". Opened, the list scrolls inside the box (about 7 rows
+  tall, so Chat is never pushed off) with "Show fewer ▴".
+- **The button, look 1:** a big Discord-blue button with a headset icon, **JOIN LOBBY DISCORD**, a
+  second line "Voice chat · opens in Discord", and an arrow. It opens the Lobby voice channel in
+  Discord.
+- With nobody in voice: "Nobody in voice yet. Be the first." If the bot's live connection drops:
+  "Voice list unavailable", and the button still works.
+- The box and every Join voice button appear only when Discord is set up. The live list needs the
+  bot to stay connected to Discord (its gateway) and watch the Lobby channel's voice states. Check
+  in Discord's current documentation which permissions or intents that needs. Admin → Server and Checks gets a Discord line:
 connected / not set up / the last error.
 
 **Never:**
