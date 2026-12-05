@@ -63,3 +63,149 @@ tool set so we can fix these issues."
 - `match-speed`: the new budgets pass on CI. A deliberately slowed build fails them on CI (TEST-004).
 - AGENTS TEST-013 names the preflight as the way to run its item 1, with the rule and its check
   changed in the same edit.
+
+## As built (2026-12-05)
+
+Commits on branch `p0152` (from main 8a14952a): the version and `.dockerignore`; the preflight,
+the touch map and 12 CI game machines; match-speed's budgets; `ci/measure.mjs touched`; this
+As built.
+
+**1. The preflight** (`node ci/preflight.mjs`, `docs/testing/PREFLIGHT.md`; AGENTS TEST-013
+items 1-2 name it, with its gate in the same commit):
+- One image build (`docker compose build` for the first stack, the same image tagged for the
+  others), stacks b-e started from it by `ci/local-stack.sh <letter> --no-build` (the old
+  `local-stack-b.sh` generalised; it still works for b; the letter a is refused). `--no-build`
+  force-recreates the server: compose kept a running container whose tag had moved to a new
+  image, which the preflight's own check (each stack's container runs the image just built)
+  caught on its second run. The stacks run CI's server settings (spectator deltas on, every
+  delta checked).
+- Every deck from `ci.yml`'s own `make-ci-deck` lines (`ci/ci-decks.mjs`; 49, built in under
+  a second).
+- The gate: worker tests forward and reverse; ktlint, detekt and a compile, then the three CI
+  server test parts at once (`-PtestShard`, each with its own results, `-PtestResults`;
+  `--rerun`, because the Gradle build cache handed back the last run's results whenever the
+  code was unchanged: that is how 5 skips of `ForgeWorkerTest` first looked like a run), with
+  the worker jar and resources taken out of the image as CI's server machines do; each part's
+  skips through `ci/check-skips.sh` (plus `ci/expected-skips-local.txt`: the two real-WebP
+  classes, since this PC has no `cwebp`); `npm ci` only when `package-lock.json` changed (a
+  stamp in `node_modules`); tsc (app and e2e), eslint, prettier, vitest, the vite build; and
+  every script step of CI's checks job, read from `ci.yml` (22 steps: the wording check of the
+  source, doc references, every self-test). The gate's independent steps run at once.
+- Browser: every `other` spec plus the selected game specs (`--all`: all), dealt over the four
+  stacks by `ci/browser-shard.mjs` `dealFiles` (`other`'s seconds added to
+  `ci/browser-durations.json` from 5 green CI runs), one Playwright run per stack with its own
+  `--output`, JSON report and `PROXIC_SPEED_OUT` under `.preflight/<time>/`. Then the speed
+  specs alone on stack b (`touch-map.json` `speed`: `match-speed` when selected, `bench-scenes`
+  always; the only other spec with a timing budget, `benchmark.spec.ts`, runs only with
+  `PROXIC_BENCH=1` and CI skips it).
+- Skips: CI did not check browser skips at all. `ci/check-browser-skips.mjs` and
+  `ci/expected-browser-skips.txt` (the 7 skips each of 34 green CI runs made, 2026-12-03..05,
+  read from their logs, and no other) now fail the preflight on any other skip, and CI's
+  browser machines run the same check over their own report, so the list stays true.
+- The touch map (`ci/touch-map.json`, `ci/touch.mjs`): first matching rule per changed file;
+  unmapped selects every game spec and every board measure. The battlefield
+  (`frontend/src/battlefield/**`, the whole game screen) selects every game spec,
+  `battlefield.spec` and `bench-scenes`: every game spec draws the board and clicks on it
+  (`match-helpers.ts` reads card positions), so nothing narrower is safe. Pages no game visits
+  select only the game specs that do visit them (the Hall and Account: `match-game-ahead`;
+  Admin: also `match-record`, `match-report`); a helper, the specs that import it; a deck
+  fixture, the specs that play its deck; documentation alone, no browser run (CI's own rule).
+  The self-test replays 0150's diff (85ebdcaa..75c5f59b) and `layout.ts` alone; with
+  `bench-scenes` taken out of the battlefield rule it fails (tried).
+
+**Measured** (this PC, 14 cores; RUN):
+- Shakedown, `--base HEAD` (tooling-only change: every `other` spec plus `match-speed`, which
+  the change touched): image 3 s (cached), stacks 33 s; gate 3.5 min (server parts 150-175 s
+  at once, against 350 s one after another); `other` over four stacks 1.4-1.9 min each (11.4 min
+  on one); `match-speed` alone 7.9 min, `bench-scenes` alone 5.4 min; 5 skips, all CI's;
+  18:43 in all.
+- A deck that cannot be built (its fixture moved aside, then restored): "decks: 48/49 built;
+  MISSING trample-deck.zip", the browser run not started, FAILED. A deck simply missing is
+  rebuilt; run without it (`match-trample` against stack c), the spec skipped and
+  `check-browser-skips` failed naming it.
+- The real run, `node ci/preflight.mjs --base 85ebdcaa` (0150's base; the change is 0150
+  itself, 0151, 1.85.0 and this branch: 93 files, 96 specs selected, every game spec through
+  the battlefield, the server, the worker and the image): **PASSED in 44:14**. One image build
+  36 s, four stacks 49 s; decks 49/49; gate 3:37, every step passed (worker tests 24 s and
+  22 s; server parts 161, 153 and 167 s at once); browser: 98 files over four stacks, dealt
+  ~30 min each, took 27.5, 28.0, 24.8 and 28.6 min: 186 passed, 0 failed, 0 flaky, 7 skipped,
+  all CI's own; then `match-speed` alone 6.6 min (passed, local table) and `bench-scenes` alone
+  5.4 min. Summary: `.preflight/2026-12-05T17-54-32/summary.md` (ignored, on this PC).
+
+**2. 12 CI game machines:** `ci.yml` deals the game specs over 12 (`match k/12`,
+`browser-shard.mjs --check 12`: ~10 min each, against ~15 over 8); `ci-speed.mjs` and
+`UPDATING.md` follow. CI's finish time on the next pushes is not measured yet (not pushed).
+
+**3. Touched-only speed comparisons:** `node ci/measure.mjs touched [--base|--range|--files]`
+runs only the touch map's measures (none for a page-only change; `redraw-bench`, `redraw-game`,
+`repaint`, `busy-board` for a battlefield change; `timeline` for the server's games and the
+worker), three runs each, into `<out>/<measure>/`. Playwright now runs from its own `cli.js`
+with no shell, so a `--grep` with `|` or a space reaches it whole on Windows; a missing green
+or Karn deck is built first, and one that cannot be built stops the run instead of every game
+measure skipping. RUN here, against stack b: `repaint --runs 1 --grep "busy board: |nothing else"` with
+`green-deck.zip` moved aside built the deck and ran exactly the busy-board test (1 passed). The
+first touch-map greps were anchored (`^busy board:`) and found "No tests": Playwright matches
+a test's whole title path, project and file included, so they are unanchored now.
+`touched --files frontend/tools/measure/repaint.spec.ts --runs 1` selected `repaint` and
+`busy-board` and ran each alone into its own folder (1 passed each, 6.3 and 2.1 min). Not run
+here: a deck that cannot be built stopping `measure.mjs` (the same check as the preflight's,
+not forced).
+
+**4. match-speed** (`frontend/e2e/match-speed.spec.ts`): every timing is enforced everywhere,
+CI against `CI_TIMINGS`, other machines against `LOCAL_TIMINGS`; the counts are unchanged.
+The rule: the highest value the runs printed, plus 25%, rounded up (frames to 5 ms, page
+JavaScript to 1 ms). The end's slowest frame is still judged only headed.
+
+CI data: the `[speed]` rows of the 34 green CI runs 2026-12-03..05 (b1847c05 .. c374c90f;
+every run printed all rows):
+
+| budget | min | median | max | CI limit (max +25%) | was |
+|---|---|---|---|---|---|
+| 1x frame p95 (idle, hover, cast, combat) | 16.7 | - | 66.7 (combat) | 85 | 40, not enforced |
+| 1x slowest frame (same) | 16.8 | - | 133.3 (combat) | 170 | 120, not enforced |
+| 1x end frame p95 | 16.8 | 33.3 | 50 | 65 | 40, not enforced |
+| 4x frame p95 (idle, hover, cast, combat) | 16.7 | - | 100 (combat) | 125 | 40, not enforced |
+| 4x slowest frame (same) | 16.8 | - | 216.7 (combat) | 275 | 150, not enforced |
+| 4x end frame p95 | 16.7 | 33.4 | 50.1 | 65 | 67, not enforced |
+| 4x cast, page JS per update | 11.16 | 15.5 | 32.8 | 41 | 12, not enforced |
+| 4x combat, page JS per update | 9.18 | 12.57 | 16.96 | 22 | 8.5, not enforced |
+
+The cast's per-update figure swings with how many updates the moment catches (28 to 95; its
+32.8 came with 28), so its limit is loose; the combat's (138-177 updates) is the tighter guard.
+
+Local (the owner's PC): five runs of 2026-12-05 (four here, alone on stack b, plus the
+test-tooling research's): 4x cast 8.84-11 (research: 14.4), 4x combat 7.79-8.74 (8.74 failed
+8.5 once), 1x slowest non-end frame up to 99.8, 4x p95 up to 33.3. A limit was raised to its
+max +25% only where the runs came that close: combat 8.5 -> 11, cast 12 -> 18, 1x slowest
+frame 120 -> 125, 4x p95 40 -> 45; the rest stay as 0095/0096 set them.
+
+TEST-004: the page made to spend 40 ms on each game message (`match.ts`, temporary, reverted)
+and `CI=1`: the 4x test failed both attempts against CI's table (cast 45.93 and 48.32 > 41,
+combat 44.42 and 46.47 > 22, frame p95 133.3 > 125).
+
+**5. Small fixes:** `.dockerignore` gains `forge-worker/target/`, `frontend/test-results/`,
+`frontend/playwright-report/`, `frontend/tsconfig.tsbuildinfo` and `.preflight/` (nothing in
+the build reads them: the image builds the worker and the frontend itself). After a gate's
+worker tests, an image build was cached in every step (2 s). The release number moved to
+`VERSION`: Gradle reads it lazily into `build-info.properties`, and the Dockerfile copies it
+after the library download. VERSION 1.85.0 -> 1.85.1 -> rebuild ran only `COPY VERSION`, the
+server's `installDist` (29 s) and the runtime copies; `resolveLibraries` and all nine worker
+steps were CACHED (reverted after). The image still starts "Proxic Arena 1.85.0 · protocol 1 ·
+forge-2.0.16" (stack b). The worker's `worker-info.properties` now names its own jar version
+(`worker.version`, 0.1.0) instead of the app's: nothing reads `workerVersion`; the commit is
+what the server compares. Readers checked: the Dockerfile, both builds, `BuildInfo`,
+`ForgeWorkerTest`, `scripts/check-integrity.py` and `check-software-index.py` (Forge lines only),
+`release.py` (reads commit subjects, not the file), `README.md`, `SOFTWARE_INDEX.md`.
+
+**Not verified here:** CI's run of this branch (not pushed): the 12-machine finish time, the
+new budgets and the new skip check on CI itself, and the preflight's results against CI's on
+the same commit (spec Check 2). The CI limits rest on the logs of 34 runs, not on a CI run of
+this code. The preflight on a PC without Forge's jars in its Maven repository (`mvn -o`) or
+without `.env`.
+
+**Judgement calls:** the battlefield selects every game spec (above); page-only changes need
+no measure, per decision 3, though a spec with its own measuring rule (0132's loading compare)
+still names it; the gate runs before the browser phase rather than beside it (four stacks
+beside three Gradle test JVMs would time games, and a failed gate saves the browser run);
+`ci/expected-skips-local.txt` lets the two real-WebP classes skip locally only; CI also gained
+the browser skip check (a new check, not in the spec's list, to keep the list true).
