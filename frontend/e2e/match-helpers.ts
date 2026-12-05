@@ -425,7 +425,7 @@ export async function openRoom(page: Page, name?: string) {
 
 /** Spec 0133 — the invitation for you: the gold card at the top of Open rooms in the Lobby. */
 export const invitationCard = (page: Page) =>
-  page.getByRole("region", { name: "Open rooms" }).locator("article.pa-room-invited");
+  page.getByRole("region", { name: "Open Rooms" }).locator("article.pa-room-invited");
 
 /**
  * The host invites [guestName] from the Players list and the guest accepts
@@ -1248,7 +1248,7 @@ export async function sharedDeck(
   if (!(await guestCanSee())) {
     // THIS deck's row, the whole of it a button: "Open <name>" (spec 0137).
     await host
-      .getByRole("region", { name: "My decks" })
+      .getByRole("region", { name: "My Decks" })
       .getByRole("listitem")
       .filter({ hasText: deckName })
       .getByRole("button", { name: /^Open / })

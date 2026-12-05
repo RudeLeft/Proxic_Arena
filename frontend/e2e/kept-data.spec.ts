@@ -36,7 +36,7 @@ const header = (page: Page, name: string) =>
 
 const myDecks = (page: Page) =>
   page
-    .getByRole("heading", { name: "My decks", exact: true })
+    .getByRole("heading", { name: "My Decks", exact: true })
     .locator("xpath=ancestor::section[1]")
     .getByRole("listitem");
 

@@ -99,7 +99,7 @@ describe("the panel on the page (spec 0146)", () => {
     await act(async () => {
       for (let i = 0; i < 10; i++) await Promise.resolve();
     });
-    return screen.getByRole("region", { name: "Before an update" });
+    return screen.getByRole("region", { name: "Before an Update" });
   };
 
   it("lists the games and the rooms the update waits for", async () => {

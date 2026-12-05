@@ -127,7 +127,7 @@ test("two players choose decks, ready up, and the host prepares the match", asyn
     await expect(host.getByRole("heading", { name: "Shared with", exact: true })).toBeVisible();
     await shareOpenDeckWith(host, secondUser);
     // Specific, because `/Shared with/` also matches the
-    // "Shared with me" panel HEADING, which renders whether or not
+    // "Shared with Me" panel HEADING, which renders whether or not
     // that list has anything in it. The loose version passed by
     // asserting the heading was visible -- proving nothing about
     // the share -- and failed only when both elements happened to

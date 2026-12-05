@@ -186,7 +186,7 @@ test("card pictures come as WebP and draw: the Deck Depot's close-up, the hand, 
     // --- the Deck Depot: a card's close-up --------------------------------
     await host.goto("/decks");
     await host
-      .getByRole("region", { name: "My decks" })
+      .getByRole("region", { name: "My Decks" })
       .getByRole("listitem")
       .filter({ hasText: deckName })
       .getByRole("button", { name: /^Open / })

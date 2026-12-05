@@ -2,7 +2,7 @@
 
 // Spec 0149 -- the Hall's leaderboard the whole width, the Records box below
 // it, then the Badges. Read off the real page from a served /api/hall: the
-// order, "Season N standings" (the server's number), the leaderboard as tall
+// order, "Season N Standings" (the server's number), the leaderboard as tall
 // as its header and five rows (useFiveRows), the rival as one pill. The look
 // itself is CSS, so the rules that make it are read from app.css; the
 // browser half is lobby.spec.ts's spec 0149 test.
@@ -152,9 +152,9 @@ describe("spec 0149 · the order: leaderboard, Records box, Badges", () => {
 });
 
 describe("spec 0149 (6) · the standings by the season's number", () => {
-  it("a two-month season: Season 3 standings", async () => {
+  it("a two-month season: Season 3 Standings", async () => {
     await open(hall());
-    expect(screen.getByRole("heading", { name: "Season 3 standings" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Season 3 Standings" })).toBeTruthy();
     expect(screen.queryByRole("heading", { name: /December/ })).toBeNull();
   });
 
@@ -164,7 +164,7 @@ describe("spec 0149 (6) · the standings by the season's number", () => {
         season: { number: 12, month: "2028-04", endsAt: "2028-06-01T00:00:00Z", places: [] },
       }),
     );
-    expect(screen.getByRole("heading", { name: "Season 12 standings" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Season 12 Standings" })).toBeTruthy();
   });
 });
 
@@ -200,7 +200,7 @@ describe("spec 0149 (4) · the leaderboard shows five rows, the rest scroll", ()
         })),
       }),
     );
-    // Three ranked, the "Playing their way in" heading row, then three: seven rows.
+    // Three ranked, the "Playing Their Way In" heading row, then three: seven rows.
     const list = screen.getByTestId("hall-board-rows");
     expect(list.querySelectorAll("tbody tr")).toHaveLength(7);
     expect(list.style.maxHeight).toBe("340px");

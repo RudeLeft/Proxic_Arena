@@ -242,7 +242,7 @@ describe("the Lobby page (spec 0133)", () => {
 
   it("F-0133-B: the invitation is the gold card at the top of Open rooms, and Accept and Decline send", async () => {
     await lobbyPage();
-    const rooms = screen.getByRole("region", { name: "Open rooms" });
+    const rooms = screen.getByRole("region", { name: "Open Rooms" });
     const cards = within(rooms).getAllByRole("article");
     expect(cards[0]!.getAttribute("aria-labelledby")).toBeTruthy();
     expect(within(cards[0]!).getByRole("heading", { name: "Friday night" })).toBeTruthy();
@@ -263,7 +263,7 @@ describe("the Lobby page (spec 0133)", () => {
   it("UI-004: an invitation whose room the list has not brought yet is still a gold card", async () => {
     held.lobby = patsLobby({ rooms: [ashRoom] });
     await lobbyPage();
-    const rooms = screen.getByRole("region", { name: "Open rooms" });
+    const rooms = screen.getByRole("region", { name: "Open Rooms" });
     const first = within(rooms).getAllByRole("article")[0]!;
     expect(within(first).getByText("Invitation for you")).toBeTruthy();
     fireEvent.click(within(first).getByRole("button", { name: "Accept" }));
@@ -272,8 +272,8 @@ describe("the Lobby page (spec 0133)", () => {
 
   it("F-0133-D: a running game is under Games being played, not Open rooms", async () => {
     await lobbyPage();
-    const rooms = screen.getByRole("region", { name: "Open rooms" });
-    const games = screen.getByRole("region", { name: "Games being played" });
+    const rooms = screen.getByRole("region", { name: "Open Rooms" });
+    const games = screen.getByRole("region", { name: "Games Being Played" });
     expect(within(rooms).queryByText("Late game")).toBeNull();
     const game = within(games).getByRole("article", { name: "Late game" });
     expect(game.textContent).toContain("Cole vs Dana");

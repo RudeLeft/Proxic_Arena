@@ -465,7 +465,7 @@ export function lastGameText(
 }
 
 /** Spec 0134 — "#1 · 1,086 · three badges" on the title row, or how close you are. */
-/** Spec 0138 — Account's "Your season": what the Hall says about [me]. */
+/** Spec 0138 — Account's "Your Season": what the Hall says about [me]. */
 export type SeasonFacts =
   | {
       kind: "ranked";

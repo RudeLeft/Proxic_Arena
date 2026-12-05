@@ -90,7 +90,7 @@ export function LoginPage() {
         </h1>
 
         <form className="pa-signin-form" onSubmit={(event) => void submit(event)}>
-          <h2 className="pa-page-title pa-signin-title">Sign in</h2>
+          <h2 className="pa-page-title pa-signin-title">Sign In</h2>
           <label className="pa-label" htmlFor="username">
             Username
           </label>

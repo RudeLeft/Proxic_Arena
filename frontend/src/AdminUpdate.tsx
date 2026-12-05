@@ -83,7 +83,7 @@ export function UpdateWaitingPanel() {
     <section className="pa-admin-panel" aria-labelledby="update-waiting-heading">
       <div className="pa-panel-head">
         <h2 id="update-waiting-heading" className="pa-panel-title">
-          Before an update
+          Before an Update
         </h2>
       </div>
       <div className="pa-admin-update-body">

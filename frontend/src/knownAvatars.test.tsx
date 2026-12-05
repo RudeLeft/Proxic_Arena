@@ -162,7 +162,7 @@ describe("an avatar's name, before the lobby says", () => {
     await act(async () => {
       for (let i = 0; i < 6; i++) await Promise.resolve();
     });
-    expect(screen.getByText("Season 1 standings")).toBeTruthy();
+    expect(screen.getByText("Season 1 Standings")).toBeTruthy();
     const faces = [...document.querySelectorAll<HTMLImageElement>("img.pa-avatar")].map((img) =>
       img.getAttribute("src"),
     );

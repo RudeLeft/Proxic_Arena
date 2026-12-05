@@ -82,7 +82,7 @@ test("an administrator sees the computer on the Computers tab, with its address,
   const admin = await (await browser.newContext()).newPage();
   await signIn(admin);
   await admin.goto("/admin?tab=computers");
-  const tab = admin.getByRole("region", { name: "Linked computers" });
+  const tab = admin.getByRole("region", { name: "Linked Computers" });
   const line = tab.getByRole("listitem").filter({ hasText: computer });
   await expect(line).toBeVisible();
   await expect(line).toContainText(/Last used (just now|.+ ago)/);

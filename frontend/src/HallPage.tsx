@@ -85,7 +85,7 @@ const PLACES: { place: number; label: string; short: string; trophy: string; ran
 /** Spec 0134 — the podium's order: Second, First (centred, tallest), Third, then Last at the end. */
 const PODIUM_ORDER = [2, 1, 3, 4] as const;
 
-const TABS = ["Records", "Rivalries", "Latest", "Past seasons"] as const;
+const TABS = ["Records", "Rivalries", "Latest", "Past Seasons"] as const;
 type Tab = (typeof TABS)[number];
 
 /** Spec 0048 — the Belt rule's days, as the server says. */
@@ -261,7 +261,7 @@ function Podium({ hall, lobby, now }: { hall: Hall; lobby: LobbyState; now: numb
       <div className="pa-panel-head">
         <h2 id={headingId} className="pa-panel-title">
           {/* Spec 0149 (6) -- the season by its number (spec 0142's numbering, the server's). */}
-          Season {hall.season.number} standings
+          Season {hall.season.number} Standings
         </h2>
       </div>
       <ol className="pa-hp-places">
@@ -467,7 +467,7 @@ function Board({
                 <tr className="pa-hp-qual-head">
                   <td colSpan={8}>
                     <h3 className="pa-group">
-                      Playing their way in{" "}
+                      Playing Their Way In{" "}
                       <span className="pa-group-n">five games to be ranked</span>
                     </h3>
                   </td>
@@ -870,7 +870,7 @@ function Side({
               ))}
             </ul>
           ))}
-        {tab === "Past seasons" &&
+        {tab === "Past Seasons" &&
           (hall.past.length === 0 ? (
             <ul className="pa-hp-list">
               <li className="pa-group-empty">This is the first season.</li>

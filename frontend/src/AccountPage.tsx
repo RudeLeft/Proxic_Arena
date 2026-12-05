@@ -250,7 +250,7 @@ function SeasonPanel() {
     <section className="pa-panel" aria-labelledby="season-head">
       <div className="pa-panel-head">
         <h2 className="pa-panel-title" id="season-head">
-          Your season
+          Your Season
         </h2>
         {/* Spec 0140 (3) -- a link styled as a second button, no arrow. */}
         <div className="pa-panel-actions">
@@ -540,7 +540,7 @@ function SignOutEverywhere() {
     <section className="pa-panel" aria-labelledby="sessions-head">
       <div className="pa-panel-head">
         <h2 className="pa-panel-title" id="sessions-head">
-          Sign out everywhere
+          Sign Out Everywhere
         </h2>
       </div>
       <div className="pa-account-body">

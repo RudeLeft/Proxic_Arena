@@ -66,7 +66,7 @@ export const ADMIN_TAB_LISTS: Record<string, readonly AdminList[]> = {
 };
 
 /**
- * Spec 0139 -- "Server and checks" also reads what /status reads (App
+ * Spec 0139 -- "Server and Checks" also reads what /status reads (App
  * `fetchStatus`): the version and build, and the server's own checks. Once per
  * opening of that section, never on a timer.
  */

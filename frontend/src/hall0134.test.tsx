@@ -206,7 +206,7 @@ describe("spec 0134 · the Belt and the podium (F-0134-C)", () => {
     expect(places[2]!.classList.contains("pa-hp-place-empty")).toBe(true);
     expect(places[2]!.textContent).toBe("ThirdNobody yet");
     // Spec 0149 (6): the standings title names the season by its number.
-    expect(screen.getByRole("heading", { name: "Season 1 standings" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Season 1 Standings" })).toBeTruthy();
     // Spec 0140 (1): no note beside the standings' title.
     expect(document.querySelector(".pa-hp-podium-panel .pa-panel-note")).toBeNull();
   });
@@ -350,9 +350,9 @@ describe("spec 0142 · the Belt's three days and two-month seasons (F-0142-B, F-
 
   it("names the two-month season, counts down to its end, and says three days for the Belt", async () => {
     await open(twoMonths());
-    // Spec 0149 (6): "Season 3 standings", not the months' names.
-    expect(screen.getByRole("heading", { name: "Season 3 standings" })).toBeTruthy();
-    expect(screen.queryByRole("heading", { name: "December and January standings" })).toBeNull();
+    // Spec 0149 (6): "Season 3 Standings", not the months' names.
+    expect(screen.getByRole("heading", { name: "Season 3 Standings" })).toBeTruthy();
+    expect(screen.queryByRole("heading", { name: "December and January Standings" })).toBeNull();
     // 15 December noon to 1 February: 47 days and a half.
     expect(screen.getByTestId("hall-countdown").textContent).toBe(
       "Trophies are handed out in 47 days, then everyone starts again at 1000.",
@@ -369,7 +369,7 @@ describe("spec 0142 · the Belt's three days and two-month seasons (F-0142-B, F-
     expect(screen.getByRole("tooltip").textContent).toContain("A season is two months");
   });
 
-  it("Past seasons: a one-month season keeps its month, a two-month one shows both", async () => {
+  it("Past Seasons: a one-month season keeps its month, a two-month one shows both", async () => {
     const served = twoMonths();
     served.past = [
       ...served.past,
@@ -383,7 +383,7 @@ describe("spec 0142 · the Belt's three days and two-month seasons (F-0142-B, F-
       },
     ];
     await open(served);
-    fireEvent.click(screen.getByRole("tab", { name: "Past seasons" }));
+    fireEvent.click(screen.getByRole("tab", { name: "Past Seasons" }));
     const months = [...document.querySelectorAll(".pa-hp-ps-month")].map((m) => m.textContent);
     expect(months).toEqual(["December and January", "November"]);
   });

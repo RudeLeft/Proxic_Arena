@@ -687,7 +687,7 @@ function RoomsColumn({
       <section className="pa-panel pa-other-rooms" aria-labelledby="rooms-heading">
         <div className="pa-panel-head">
           <h2 id="rooms-heading" className="pa-panel-title">
-            Open rooms
+            Open Rooms
           </h2>
         </div>
         {open.length === 0 && !unlisted ? (
@@ -729,7 +729,7 @@ function RoomsColumn({
       <section className="pa-panel pa-games" aria-labelledby="games-heading">
         <div className="pa-panel-head">
           <h2 id="games-heading" className="pa-panel-title">
-            Games being played
+            Games Being Played
           </h2>
         </div>
         {games.length === 0 ? (

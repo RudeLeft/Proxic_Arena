@@ -105,7 +105,7 @@ test("the holder is reminded in the lobby one day before the Belt is due, and no
   await expect(reminder).toHaveCount(0);
 });
 
-test("Belt and records: each purge shows what it deletes and needs PURGE; Reset the Belt needs RESET", async ({
+test("Belt and Records: each purge shows what it deletes and needs PURGE; Reset the Belt needs RESET", async ({
   page,
 }) => {
   await signIn(page);
@@ -143,7 +143,7 @@ test("Belt and records: each purge shows what it deletes and needs PURGE; Reset 
 
   await page.goto("/admin?tab=records");
   const panel = page.getByRole("tabpanel");
-  await expect(page.getByRole("tab", { name: "Belt and records" })).toHaveAttribute(
+  await expect(page.getByRole("tab", { name: "Belt and Records" })).toHaveAttribute(
     "aria-selected",
     "true",
   );

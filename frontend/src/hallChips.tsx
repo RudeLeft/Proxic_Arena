@@ -1,6 +1,6 @@
 // Spec 0141 (3A) — the mini medallions: a player's badges, Legendary first,
 // each naming itself (and its tier, in words) on hover or keyboard focus.
-// Spec 0145 (7) — its own module so Account's "Your season" draws the same
+// Spec 0145 (7) — its own module so Account's "Your Season" draws the same
 // medallions without loading the Hall page. The symbols they draw come from
 // `HallSymbols`, which the page that shows them renders once.
 import type { HallRow, HallRowBadge } from "./hall";

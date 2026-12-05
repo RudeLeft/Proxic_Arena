@@ -134,7 +134,7 @@ function DeckGroup({
 }) {
   const headingId = useId();
   return (
-    // A named region each, so "My decks" is a landmark a screen
+    // A named region each, so "My Decks" is a landmark a screen
     // reader can jump to (found by reading the page's own
     // accessibility tree, AGENTS TEST-011).
     <section className="pa-deck-group" aria-labelledby={headingId}>
@@ -1066,7 +1066,7 @@ export default function DecksPage() {
                   </div>
                 )}
                 <DeckGroup
-                  title="My decks"
+                  title="My Decks"
                   decks={found(mine)}
                   count={shown ? mine.length : null}
                   empty={
@@ -1081,7 +1081,7 @@ export default function DecksPage() {
                   onOpen={view}
                 />
                 <DeckGroup
-                  title="Shared with me"
+                  title="Shared with Me"
                   decks={found(sharedWithMe)}
                   count={shown ? sharedWithMe.length : null}
                   empty={

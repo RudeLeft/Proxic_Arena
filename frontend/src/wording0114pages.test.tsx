@@ -187,7 +187,7 @@ describe("the account pages (W2-008..W2-017)", () => {
       });
     serve({});
     const { container } = page(<LoginPage />);
-    expect(screen.getByRole("heading", { name: "Sign in" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Sign In" })).toBeTruthy();
     expect(
       screen.getByText(
         "Forgot your password? Ask the person who runs this Arena to send you a reset link.",
@@ -552,7 +552,7 @@ describe("the Hall (W2-055..W2-067, W2-154)", () => {
     expect(screen.getByLabelText("Down one place")).toBeTruthy();
     expect(screen.getAllByLabelText("Last five: won, lost, drawn, won, won").length).toBe(2);
     expect(
-      screen.getByRole("heading", { name: "Playing their way in five games to be ranked" }),
+      screen.getByRole("heading", { name: "Playing Their Way In five games to be ranked" }),
     ).toBeTruthy();
     expect(document.querySelector(".pa-hp-q .pa-hp-progress")!.textContent).toMatch(/two of five$/);
     fireEvent.click(screen.getByRole("tab", { name: "Rivalries" }));

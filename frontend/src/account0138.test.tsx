@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-// Spec 0138 — Account in two columns. "Your season" reads /api/hall once,
+// Spec 0138 — Account in two columns. "Your Season" reads /api/hall once,
 // through the Hall's own kept entry, and not at all after a Hall visit in the
 // same tab (F-0138-C); it is not one of Account's early reads; its tiles hold
 // their space before the answer lands. The picker's pictures are fetched only
@@ -145,8 +145,8 @@ describe("Account, spec 0138", () => {
       [...column.querySelectorAll("h2")].map((h) => h.textContent),
     );
     expect(columns).toEqual([
-      ["Profile", "Your season", "Sounds"],
-      ["Email", "Password", "Deck Builder computers", "Sign out everywhere"],
+      ["Profile", "Your Season", "Sounds"],
+      ["Email", "Password", "Deck Builder Computers", "Sign Out Everywhere"],
     ]);
     expect(screen.getByText(DISPLAY_NAME_HINT)).toBeTruthy();
     // F-0140-C: Open the Hall is a link with the button classes, to /hall, no arrow.

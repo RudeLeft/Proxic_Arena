@@ -297,7 +297,7 @@ test("the server's health is on the title row, seen from every section", async (
  * visiting each section is recorded; Run check then fetches scripts none of
  * those were, and reports Ready. Status's rows are in the section.
  */
-test("Server and checks: Status's rows, and Run check loads the board check only when pressed", async ({
+test("Server and Checks: Status's rows, and Run check loads the board check only when pressed", async ({
   browser,
 }) => {
   const context = await browser.newContext();
@@ -311,19 +311,19 @@ test("Server and checks: Status's rows, and Run check loads the board check only
     await admin.goto("/admin");
     await expect(admin.getByRole("heading", { name: "Accounts" })).toBeVisible();
     for (const name of [
-      "Sign-ins",
+      "Sign-Ins",
       "Computers",
       "Rooms",
       "Games",
-      "Belt and records",
+      "Belt and Records",
       "Reports",
-      "Email account",
-      "Server and checks",
+      "Email Account",
+      "Server and Checks",
     ]) {
       await openTab(admin, name);
       await expect(admin.getByRole("tabpanel")).not.toHaveAttribute("aria-busy", "true");
     }
-    const server = admin.getByRole("region", { name: "Server and checks" });
+    const server = admin.getByRole("region", { name: "Server and Checks" });
     for (const row of ["Version", "Server", "Database", "Live connection", "Rules engine"])
       await expect(
         server.locator(".pa-admin-check").filter({ hasText: row }).first(),
@@ -339,7 +339,7 @@ test("Server and checks: Status's rows, and Run check loads the board check only
     const fetchedByTheCheck = scripts.filter((url) => !before.has(url));
     expect(fetchedByTheCheck.length, "Run check fetched its own code").toBeGreaterThan(0);
     // Hold new games, worded as review #13 asks.
-    const hold = admin.getByRole("region", { name: "Before an update" });
+    const hold = admin.getByRole("region", { name: "Before an Update" });
     await expect(hold.getByRole("switch", { name: "Hold new games" })).toBeVisible();
     await expect(hold).toContainText(
       "Running games finish; nobody can open a room or start a game",
@@ -416,7 +416,7 @@ test("every Admin column title sits over its data", async ({ browser }) => {
       ["Rooms", ".pa-admin-list-head.pa-admin-room", ".pa-admin-room:not(.pa-admin-list-head)"],
       ["Games", ".pa-admin-list-head.pa-admin-record", ".pa-admin-record:not(.pa-admin-list-head)"],
       [
-        "Sign-ins",
+        "Sign-Ins",
         ".pa-admin-list-head.pa-admin-signin-line",
         ".pa-admin-signin-line:not(.pa-admin-list-head)",
       ],
@@ -452,9 +452,9 @@ test("sign-in activity shows a failed attempt on a name that does not exist", as
 
   const admin = await asAdmin(browser);
   try {
-    await openTab(admin, "Sign-ins");
+    await openTab(admin, "Sign-Ins");
     const line = admin
-      .getByRole("region", { name: "Sign-ins" })
+      .getByRole("region", { name: "Sign-Ins" })
       .getByRole("listitem")
       .filter({ hasText: name });
     await expect(line).toContainText("Failed");
@@ -667,7 +667,7 @@ test("the Email account tab saves the account, never shows the password, and a t
   const secret = `e2e-app-password-${Date.now()}`;
   try {
     await admin.goto("/admin?tab=email");
-    const tab = admin.getByRole("region", { name: "Email account" });
+    const tab = admin.getByRole("region", { name: "Email Account" });
     await tab.getByLabel("Email server").fill("127.0.0.1");
     await tab.getByLabel("Port").fill("1");
     await tab.getByLabel("Username").fill("me@example.com");

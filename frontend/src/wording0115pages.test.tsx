@@ -236,7 +236,7 @@ describe("spec 0115: the Admin page", () => {
   it("W3-014: made to wait, never throttled", async () => {
     page("/admin?tab=sign-ins");
     await settle();
-    const signIns = screen.getByRole("region", { name: "Sign-ins" }); // spec 0139
+    const signIns = screen.getByRole("region", { name: "Sign-Ins" }); // spec 0139
     expect(within(signIns).getByText("Made to wait")).toBeTruthy();
     expect(signIns.textContent).toContain("2 made to wait (too many tries)");
     expect(signIns.textContent?.toLowerCase()).not.toContain("throttled");

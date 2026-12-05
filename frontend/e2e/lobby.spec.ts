@@ -109,7 +109,7 @@ test("a host invites somebody who is online, and they take the empty seat", asyn
     await expect(kitchen).toContainText("Invitation for you");
     await expect(kitchen).toContainText(`${testUser} invited you`);
     await expect(
-      guest.getByRole("region", { name: "Open rooms" }).locator("article").first(),
+      guest.getByRole("region", { name: "Open Rooms" }).locator("article").first(),
     ).toContainText("Kitchen Table");
     await expect(kitchen.getByRole("button", { name: "Decline" })).toBeVisible();
     await expect(noticeCard(guest, "invited you to")).toHaveCount(0);
@@ -606,7 +606,7 @@ test("the Hall of Champions has its own page, fits one screen, and the season le
   const band = page.getByRole("main");
   // Spec 0149 (6): the standings title names the season by its number.
   await expect(
-    page.getByRole("heading", { name: `Season ${hall.season.number} standings` }),
+    page.getByRole("heading", { name: `Season ${hall.season.number} Standings` }),
   ).toBeVisible();
   await expect(page.getByTestId("hall-countdown")).toContainText("Trophies are handed out in");
   await expect(page.locator(".pa-page-sub")).toHaveCount(0);
@@ -877,7 +877,7 @@ test("the Hall, round two: four tier sections of 12, every badge on the leaderbo
   await expect(body.locator(".pa-hp-rv")).toHaveCount(hall.rivalries.length);
   await page.getByRole("tab", { name: "Latest" }).click();
   await expect(body.locator(".pa-hp-lt")).toHaveCount(hall.latest.length);
-  await page.getByRole("tab", { name: "Past seasons" }).click();
+  await page.getByRole("tab", { name: "Past Seasons" }).click();
   await expect(body.locator(".pa-hp-ps")).toHaveCount(hall.past.length);
   await page.screenshot({ path: "test-results/seen/hall-0141.png" });
 });
@@ -935,7 +935,7 @@ test("spec 0149: the leaderboard the whole width, five rows showing; the Records
   const list = page.getByTestId("hall-board-rows");
   await list.locator("tbody tr").nth(8).waitFor({ state: "attached" });
   // (6) The standings by the season's number (spec 0142's, the server's).
-  await expect(page.getByRole("heading", { name: `Season ${season} standings` })).toBeVisible();
+  await expect(page.getByRole("heading", { name: `Season ${season} Standings` })).toBeVisible();
 
   // The order, each the whole width: the leaderboard, the Records box, the Badges.
   const order = await page.evaluate(() => {

@@ -3,7 +3,7 @@
 // Spec 0139 (owner 2026-12-03): the full width (up to 1,800 px), a title row
 // with the server's health on the right, and the sections down the left in
 // four titled groups (People, Play, Help, Server) in place of the tab row;
-// Status's rows and the board-drawing check folded into "Server and checks".
+// Status's rows and the board-drawing check folded into "Server and Checks".
 //
 // Showing this page only to administrators is the courtesy; the server
 // refusing every admin route to anybody else is the protection (§7.62,
@@ -82,7 +82,7 @@ const GROUPS = [
     label: "People",
     tabs: [
       { id: "accounts", label: "Accounts" },
-      { id: "sign-ins", label: "Sign-ins" },
+      { id: "sign-ins", label: "Sign-Ins" },
       // Spec 0027 — every computer linked to the Deck Builder.
       { id: "computers", label: "Computers" },
     ],
@@ -93,7 +93,7 @@ const GROUPS = [
       { id: "rooms", label: "Rooms" },
       { id: "games", label: "Games" },
       // Spec 0048 — the Belt, Reset the Belt, and the purge.
-      { id: "records", label: "Belt and records" },
+      { id: "records", label: "Belt and Records" },
     ],
   },
   // Spec 0039 — players' reports of problems and their ideas.
@@ -101,9 +101,9 @@ const GROUPS = [
   {
     label: "Server",
     tabs: [
-      { id: "server", label: "Server and checks" },
+      { id: "server", label: "Server and Checks" },
       // Spec 0014 amendment 1 — the account invitations are emailed from.
-      { id: "email", label: "Email account" },
+      { id: "email", label: "Email Account" },
     ],
   },
 ] as const;
@@ -1117,7 +1117,7 @@ function ServerPanel({
     <section className="pa-admin-panel" aria-labelledby="server-heading">
       <div className="pa-panel-head">
         <h2 id="server-heading" className="pa-panel-title">
-          Server and checks
+          Server and Checks
         </h2>
       </div>
       <dl className="pa-admin-checks">
@@ -1371,7 +1371,7 @@ function SignInsPanel({ events }: { events: SignInEvent[] }) {
     <section className="pa-admin-panel" aria-labelledby="signins-heading">
       <div className="pa-panel-head">
         <h2 id="signins-heading" className="pa-panel-title">
-          Sign-ins
+          Sign-Ins
         </h2>
       </div>
       {people.length === 0 && <p className="pa-group-empty">Nobody has tried to sign in today.</p>}

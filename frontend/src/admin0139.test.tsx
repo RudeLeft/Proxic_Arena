@@ -297,19 +297,19 @@ describe("spec 0139: the page", () => {
       .map((t) => t.querySelector(".pa-admin-tab-name")?.textContent);
     expect(tabs).toEqual([
       "Accounts",
-      "Sign-ins",
+      "Sign-Ins",
       "Computers",
       "Rooms",
       "Games",
-      "Belt and records",
+      "Belt and Records",
       "Reports",
-      "Server and checks",
-      "Email account",
+      "Server and Checks",
+      "Email Account",
     ]);
     expect(within(nav).getByRole("tab", { name: /^Accounts/ }).textContent).toContain(
       "1 invite waiting",
     );
-    expect(within(nav).getByRole("tab", { name: /^Sign-ins/ }).textContent).toContain("9 names");
+    expect(within(nav).getByRole("tab", { name: /^Sign-Ins/ }).textContent).toContain("9 names");
     // The tiles in plainer words.
     expect(screen.getByText("and 1 that never started")).toBeTruthy();
   });
@@ -357,7 +357,7 @@ describe("spec 0139: the page", () => {
   it("sign-ins: the account's name; what was typed only when no account matches (F-0139-E)", async () => {
     page("/admin?tab=sign-ins");
     await settle();
-    const signIns = screen.getByRole("region", { name: "Sign-ins" });
+    const signIns = screen.getByRole("region", { name: "Sign-Ins" });
     expect(within(signIns).getByText("Pat")).toBeTruthy();
     expect(signIns.textContent).toContain("typed “patt” · no such account");
     expect(signIns.textContent).not.toContain("typed “pat”");
@@ -366,7 +366,7 @@ describe("spec 0139: the page", () => {
   it("server and checks: Status's rows, read once, and Run check waits for a press", async () => {
     page("/admin?tab=server");
     await settle();
-    const server = screen.getByRole("region", { name: "Server and checks" });
+    const server = screen.getByRole("region", { name: "Server and Checks" });
     expect(server.textContent).toContain("1.80.0 · build a969f1e");
     expect(server.textContent).toContain("PostgreSQL 18.7");
     expect(server.textContent).toContain("Java 25.0.5.1");
@@ -374,7 +374,7 @@ describe("spec 0139: the page", () => {
     expect(asked.filter((a) => a === "/api/version")).toHaveLength(1);
     expect(asked.filter((a) => a === "/api/system/status")).toHaveLength(1);
     expect(within(server).getByRole("button", { name: "Run check" })).toBeTruthy();
-    const hold = screen.getByRole("region", { name: "Before an update" });
+    const hold = screen.getByRole("region", { name: "Before an Update" });
     expect(within(hold).getByRole("switch", { name: "Hold new games" })).toBeTruthy();
     expect(hold.textContent).toContain(SAFE_TO_UPDATE);
     expect(hold.textContent).not.toMatch(/Update waiting|Switch on before updating/);

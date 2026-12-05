@@ -71,11 +71,11 @@ test("a deck is private until shared, visible once shared, and gone once revoked
   await importPackage(owner, zip!);
   // The confirmation names the deck, the way decks.spec.ts waits.
   await expect(
-    owner.getByRole("region", { name: "My decks" }).getByRole("listitem").first(),
+    owner.getByRole("region", { name: "My Decks" }).getByRole("listitem").first(),
   ).toBeVisible({ timeout: 180_000 });
 
   const deckName = await owner
-    .getByRole("region", { name: "My decks" })
+    .getByRole("region", { name: "My Decks" })
     .locator(".pa-deck-name")
     .first()
     .innerText();
@@ -111,7 +111,7 @@ test("a deck is private until shared, visible once shared, and gone once revoked
   await expect(owner.getByRole("heading", { name: "Shared with", exact: true })).toBeVisible();
   await shareOpenDeckWith(owner, secondUser);
   // Specific, because `/Shared with/` also matches the
-  // "Shared with me" panel HEADING, which renders whether or not
+  // "Shared with Me" panel HEADING, which renders whether or not
   // that list has anything in it. The loose version passed by
   // asserting the heading was visible -- proving nothing about
   // the share -- and failed only when both elements happened to
@@ -120,7 +120,7 @@ test("a deck is private until shared, visible once shared, and gone once revoked
 
   // --- User B, after the share ------------------------------------
   await guest.reload();
-  const sharedPanel = guest.getByRole("region", { name: "Shared with me" });
+  const sharedPanel = guest.getByRole("region", { name: "Shared with Me" });
   await expect(sharedPanel.locator(".pa-deck-name", { hasText: deckName })).toBeVisible();
   // §4.59, §4.73 — and it says whose it is (spec 0145 (5): "60 cards · shared by RudeLeft").
   await expect(sharedPanel.getByText(new RegExp(` cards · shared by ${testUser}$`))).toBeVisible();
@@ -183,7 +183,7 @@ test("a recipient cannot delete or re-share, even by calling the API", async ({ 
   await owner.goto("/decks");
   await importPackage(owner, zip!);
   await expect(
-    owner.getByRole("region", { name: "My decks" }).getByRole("listitem").first(),
+    owner.getByRole("region", { name: "My Decks" }).getByRole("listitem").first(),
   ).toBeVisible({ timeout: 180_000 });
 
   const library = (await (await owner.request.get("/api/decks")).json()) as {

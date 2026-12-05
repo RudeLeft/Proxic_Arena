@@ -137,7 +137,7 @@ test("visiting login while signed in goes to the app", async ({ page }) => {
 test("signing out ends the session and protects the page again", async ({ page }) => {
   await signIn(page);
   await page.goto("/account");
-  // exact: the account page now also has "Sign out everywhere".
+  // exact: the account page now also has "Sign Out Everywhere".
   //
   // Wait for the REQUEST, not just the click. `click()` returns
   // when the click is dispatched, not when the POST it triggers

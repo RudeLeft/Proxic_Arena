@@ -2,11 +2,18 @@
 
 import { act, fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { AVATARS, AVATAR_RETRY_MS, Avatar, PAGE_RECONNECTED, avatarUrl } from "./avatars";
+import {
+  AVATARS,
+  AVATAR_RETRY_MS,
+  Avatar,
+  LOADING_AVATAR,
+  PAGE_RECONNECTED,
+  avatarUrl,
+} from "./avatars";
 
 // Spec 0060 F-0060-A: a picture that fails once shows by itself when the
-// server answers again, without a reload; the default shows meanwhile,
-// never a broken icon.
+// server answers again, without a reload; the grey outline shows meanwhile
+// (spec 0151: the outline, never the no-avatar picture), never a broken icon.
 
 /** Stands in for the browser's background loader, which jsdom never runs. */
 class FakeImage {
@@ -19,7 +26,10 @@ class FakeImage {
   }
 }
 
-const DEFAULT = avatarUrl(null);
+/** Spec 0151 -- the stand-in while a picture waits: the grey outline. */
+const DEFAULT = LOADING_AVATAR;
+/** Spec 0151 -- the picture of a player with no avatar: the owner's face. */
+const NO_AVATAR = avatarUrl(null);
 // A picture fetched over the network (not inlined into the page).
 const NAME = AVATARS.find((name) => !avatarUrl(name).startsWith("data:")) ?? "avatar-01";
 const URL_ = avatarUrl(NAME);
@@ -40,7 +50,7 @@ afterEach(() => {
 });
 
 describe("Avatar that fails to load", () => {
-  it("shows the default while it waits, retries with backoff, then shows itself", () => {
+  it("shows the grey outline while it waits, retries with backoff, then shows itself", () => {
     const { container } = render(<Avatar avatar={NAME} size={40} />);
     expect(picture(container).getAttribute("src")).toBe(URL_);
 
@@ -107,13 +117,49 @@ describe("Avatar that fails to load", () => {
     expect(FakeImage.made).toHaveLength(0);
   });
 
-  it("leaves the built-in default alone", () => {
+  it("leaves the built-in outline alone", () => {
+    // The outline is never a player's picture; built in, nothing to retry.
+    expect(DEFAULT).not.toBe(NO_AVATAR);
+    expect(AVATARS.map(avatarUrl)).not.toContain(DEFAULT);
+  });
+
+  it("spec 0151: the no-avatar picture, a file, waits behind the outline and comes back like any other", () => {
     const { container } = render(<Avatar avatar={null} size={40} />);
+    expect(picture(container).getAttribute("src")).toBe(NO_AVATAR);
     fireEvent.error(picture(container));
-    act(() => {
-      vi.advanceTimersByTime(120_000);
-    });
-    expect(FakeImage.made).toHaveLength(0);
     expect(picture(container).getAttribute("src")).toBe(DEFAULT);
+    act(() => {
+      vi.advanceTimersByTime(AVATAR_RETRY_MS[0]!);
+    });
+    expect(FakeImage.made).toHaveLength(1);
+    act(() => FakeImage.made[0]!.onload?.());
+    expect(picture(container).getAttribute("src")).toBe(`${NO_AVATAR}?r=1`);
+  });
+});
+
+describe("spec 0151: no avatar against a picture still loading", () => {
+  it("a player with no avatar, or a name this build does not know, shows the no-avatar picture", () => {
+    expect(NO_AVATAR).toMatch(/no-avatar.*\.webp|^data:image\/webp/);
+    expect(avatarUrl(undefined)).toBe(NO_AVATAR);
+    expect(avatarUrl("")).toBe(NO_AVATAR);
+    expect(avatarUrl("avatar-999")).toBe(NO_AVATAR);
+    const { container } = render(<Avatar avatar={null} size={40} />);
+    expect(picture(container).getAttribute("src")).toBe(NO_AVATAR);
+  });
+
+  it("a chosen picture still loading shows the grey outline, never the no-avatar picture", () => {
+    expect(DEFAULT).toMatch(/default.*\.svg|^data:image\/svg/);
+    const { container } = render(<Avatar avatar={NAME} size={40} />);
+    expect(picture(container).getAttribute("src")).toBe(URL_);
+    fireEvent.error(picture(container));
+    expect(picture(container).getAttribute("src")).toBe(DEFAULT);
+    expect(picture(container).getAttribute("src")).not.toBe(NO_AVATAR);
+  });
+
+  it("a chosen picture is its own, never either stand-in", () => {
+    for (const name of AVATARS) {
+      expect(avatarUrl(name)).not.toBe(NO_AVATAR);
+      expect(avatarUrl(name)).not.toBe(DEFAULT);
+    }
   });
 });

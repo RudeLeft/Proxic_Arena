@@ -445,9 +445,9 @@ describe("spec 0141 · F-0141-E the side panel's tabs as cards", () => {
     expect(cards[1]!.querySelector(".pa-hp-lt-change")!.textContent).toBe("±0");
   });
 
-  it("Past seasons: the month, its games, and the three trophy holders with their trophies", async () => {
+  it("Past Seasons: the month, its games, and the three trophy holders with their trophies", async () => {
     await open(served());
-    fireEvent.click(screen.getByRole("tab", { name: "Past seasons" }));
+    fireEvent.click(screen.getByRole("tab", { name: "Past Seasons" }));
     const card = document.querySelector<HTMLElement>(".pa-hp-ps")!;
     expect(card.querySelector(".pa-hp-ps-month")!.textContent).toBe("November");
     expect(card.querySelector(".pa-hp-ps-games")!.textContent).toBe("42 games");

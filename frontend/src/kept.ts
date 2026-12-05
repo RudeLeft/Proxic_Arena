@@ -25,7 +25,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 /** The deck library (`/api/decks`): the Deck Depot's and the lobby's deck list. */
 export const DECKS_KEY = "decks";
-/** The Hall (`/api/hall`): the Hall of Champions' data, and Account's "Your season" (spec 0138). */
+/** The Hall (`/api/hall`): the Hall of Champions' data, and Account's "Your Season" (spec 0138). */
 export const HALL_KEY = "hall";
 
 interface Kept {
@@ -114,7 +114,7 @@ export interface KeptData<T> {
  * nothing to read (not signed in, or the data is not needed now).
  *
  * Spec 0138 -- [onlyIfMissing]: read on a visit only when nothing is kept for
- * [user] at [key] (Account's "Your season" borrows the Hall's entry: a player
+ * [user] at [key] (Account's "Your Season" borrows the Hall's entry: a player
  * who has been to the Hall this tab reads nothing new). `refresh` still reads.
  */
 export function useKept<T>(

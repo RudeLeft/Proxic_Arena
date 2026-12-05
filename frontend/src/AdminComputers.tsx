@@ -39,7 +39,7 @@ export function ComputersPanel({
     <section className="pa-admin-panel" aria-labelledby="computers-heading">
       <div className="pa-panel-head">
         <h2 id="computers-heading" className="pa-panel-title">
-          Linked computers
+          Linked Computers
         </h2>
         {only && (
           <div className="pa-panel-actions">

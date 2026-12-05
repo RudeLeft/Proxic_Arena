@@ -2,7 +2,7 @@
 //
 // F-0138-B: at 1920x1080 the page's content fits without scrolling, as a
 // player and as the administrator.
-// F-0138-C: "Your season" reads /api/hall once, not at all after a Hall visit
+// F-0138-C: "Your Season" reads /api/hall once, not at all after a Hall visit
 // in the same tab, and nothing on the page moves when it lands.
 // (F-0138-A, every section working as before, is the Account tests already in
 // auth, admin, device-link and lobby.)

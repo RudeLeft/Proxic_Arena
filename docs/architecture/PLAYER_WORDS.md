@@ -36,6 +36,16 @@ Spec 0115 applies them to the admin pages, the Admin API's sentences and
   right brace"), no Forge labels ("Damage Source:", "Zone Changer:"), no
   enum or id names ("First_strike", an `actionId`), no "Seat 2" for a
   player, and never the word "Forge" (admin and logs are exempt).
+- **Titles in title case** (spec 0151, owner 2026-12-04). Every page,
+  panel, section and tab title, on the player pages and the admin pages
+  alike: every word capitalized ("Open Rooms", "Around the Arena",
+  "Sign-Ins", "Season 3 Standings"), except these small joining words,
+  which stay small unless one comes first: a, an, the, and, or, of, in,
+  on, at, to, for, with ("Shared with Me", "Before an Update", "Belt and
+  Records"). A title's own screen-reader name (a region named by its
+  heading, a tab's name) is the same words. Buttons (all capitals by
+  their style), sentences, form labels ("Display name") and menu items
+  keep sentence case. New titles follow the same rule.
 - **Screen-reader and alt text** follow the same rules: mana in words
   ("one generic and two red"), counts in words ("Bob's hand, seven
   cards").

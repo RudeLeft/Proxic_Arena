@@ -260,12 +260,13 @@ const kb = (xs: Req[]) => Math.round((xs.reduce((a, r) => a + r.bytes, 0) / 1024
  */
 const AVATAR_PROBE = `(() => {
   // The default face is the one SVG; every player's own picture is a .webp.
-  const own = (src) => /\\.webp(\\?|$)/.test(src || "");
+  // Spec 0151: the no-avatar picture is a .webp too; it is marked data-no-avatar.
+  const own = (img, src) => /\\.webp(\\?|$)/.test(src || "") && !img.hasAttribute("data-no-avatar");
   const state = { from: 0, swaps: 0, shown: 0, late: 0, last: 0 };
   const info = new WeakMap();
   const settle = (img) => {
     const i = info.get(img);
-    if (!i || i.done || !own(img.currentSrc || img.src)) return;
+    if (!i || i.done || !own(img, img.currentSrc || img.src)) return;
     if (!(img.complete && img.naturalWidth > 0)) return;
     i.done = true;
     if (i.at < state.from || img.getClientRects().length === 0) return;
@@ -277,7 +278,7 @@ const AVATAR_PROBE = `(() => {
   // [was]: the same portrait's earlier element, when React drew it again.
   const track = (img, was) => {
     if (info.has(img)) return;
-    const def = !own(img.getAttribute("src"));
+    const def = !own(img, img.getAttribute("src"));
     if (was && was.def && !def && was.at >= state.from) state.swaps += 1;
     info.set(img, { at: was ? was.at : performance.now(), def: was ? was.def && def : def, done: false });
     img.addEventListener("load", () => settle(img));
@@ -317,14 +318,14 @@ const AVATAR_PROBE = `(() => {
       if (!img.matches || !img.matches("img.pa-avatar")) continue;
       const i = info.get(img);
       if (!i) { track(img); continue; }
-      if (i.def && own(img.getAttribute("src"))) {
+      if (i.def && own(img, img.getAttribute("src"))) {
         if (i.at >= state.from) state.swaps += 1;
         i.def = false;
         i.done = false;
       }
       settle(img);
     }
-  }).observe(document, { childList: true, subtree: true, attributes: true, attributeFilter: ["src"] });
+  }).observe(document, { childList: true, subtree: true, attributes: true, attributeFilter: ["src", "data-no-avatar"] });
   window.__avatars = {
     state,
     reset() { Object.assign(state, { from: performance.now(), swaps: 0, shown: 0, late: 0, last: 0 }); },
@@ -454,8 +455,8 @@ const READY = `window.__ready = (() => {
     hall: () => text("h2", /^Leaderboard$/),
     decks: () => {
       if (!seen(q("#library-heading"))) return false;
-      // Spec 0137: the group's count is drawn in its heading ("My decks 3").
-      const h = [...document.querySelectorAll("h3")].find((e) => /^My decks/.test(e.textContent.trim()));
+      // Spec 0137: the group's count is drawn in its heading ("My Decks 3").
+      const h = [...document.querySelectorAll("h3")].find((e) => /^My Decks/.test(e.textContent.trim()));
       return seen(h?.closest("section")?.querySelector("li"));
     },
     // Spec 0138: the Profile panel (the avatar's own heading before it).
@@ -512,11 +513,11 @@ const ADMIN_TABS: [string, string][] = [
   ["rooms", "Rooms"],
   ["games", "Games"],
   ["reports", "Reports"],
-  ["sign-ins", "Sign-ins"],
+  ["sign-ins", "Sign-Ins"],
   ["computers", "Computers"],
-  ["email", "Email account"],
-  ["records", "Belt and records"],
-  ["server", "Server and checks"],
+  ["email", "Email Account"],
+  ["records", "Belt and Records"],
+  ["server", "Server and Checks"],
 ];
 /** The base address of [link]: the server itself, or a relay in front of it. */
 async function over(name: string): Promise<{ base: string; relay: Relay | null }> {

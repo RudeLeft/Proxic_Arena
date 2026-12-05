@@ -337,7 +337,7 @@ test("one name per player: a clash asks for another, rename refuses one, delete 
   const directory = mkdtempSync(join(tmpdir(), "proxic-e2e-"));
   const first = mountainPackage(directory, "clash-a", "Clash Deck", 60);
   const second = mountainPackage(directory, "clash-b", "Clash Deck", 61);
-  const mine = page.getByRole("region", { name: "My decks" });
+  const mine = page.getByRole("region", { name: "My Decks" });
 
   await page.goto("/decks");
   await importPackage(page, first);

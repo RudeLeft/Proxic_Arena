@@ -106,7 +106,7 @@ export function EmailPanel() {
     <section className="pa-admin-panel pa-admin-email" aria-labelledby={`${id}-heading`}>
       <div className="pa-panel-head">
         <h2 id={`${id}-heading`} className="pa-panel-title">
-          Email account
+          Email Account
         </h2>
       </div>
 

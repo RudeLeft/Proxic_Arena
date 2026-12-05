@@ -23,14 +23,14 @@ const notes = (page: Page) =>
 
 const ADMIN_SECTIONS = [
   "Accounts",
-  "Sign-ins",
+  "Sign-Ins",
   "Computers",
   "Rooms",
   "Games",
-  "Belt and records",
+  "Belt and Records",
   "Reports",
-  "Server and checks",
-  "Email account",
+  "Server and Checks",
+  "Email Account",
 ];
 
 test("F-0140-A/C/D/E/F: titles stand alone, Open the Hall, the deck picture, the Deck Builder box, the face", async ({
@@ -80,7 +80,7 @@ test("F-0140-A/C/D/E/F: titles stand alone, Open the Hall, the deck picture, the
   await expect(page.locator(".pa-season-tiles")).toHaveAttribute("aria-busy", "false");
   expect(await notes(page)).toEqual({ subs: [], notes: [] });
   const seasonLink = page
-    .getByRole("region", { name: "Your season" })
+    .getByRole("region", { name: "Your Season" })
     .getByRole("link", { name: "Open the Hall" });
   await expect(seasonLink).toHaveAttribute("class", "pa-btn pa-btn-sm pa-btn-second");
   await expect(seasonLink).toHaveAttribute("href", "/hall");

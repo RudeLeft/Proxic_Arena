@@ -263,7 +263,7 @@ describe("the lobby: Starting... until the board is up, then Spectate (F-0067-G)
     const lobby = rooms(spectatable);
     return render(
       <MemoryRouter>
-        {/* Spec 0133 (4): a game being played is a row under "Games being played". */}
+        {/* Spec 0133 (4): a game being played is a row under "Games Being Played". */}
         <GameRow room={lobby.rooms[0]!} lobby={lobby} me={me} />
       </MemoryRouter>,
     );

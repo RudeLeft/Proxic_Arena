@@ -142,13 +142,13 @@ describe("spec 0137: arriving", () => {
     expect(document.querySelector(".pa-page-sub")).toBeNull();
     expect(screen.queryByText("Two decks of yours · one shared with you")).toBeNull();
     expect(screen.queryByLabelText("Three decks")).toBeNull();
-    const mine = screen.getByRole("region", { name: "My decks" });
+    const mine = screen.getByRole("region", { name: "My Decks" });
     expect(within(mine).getAllByRole("listitem")).toHaveLength(2);
     // Spec 0145 (4, 5): the count only on yours (the deck is shared, but the row
     // no longer says so); the count first, then whose, on one shared with you.
     expect(within(mine).getAllByText("60 cards")).toHaveLength(2);
     expect(within(mine).queryByText(/shared with/)).toBeNull();
-    const shared = screen.getByRole("region", { name: "Shared with me" });
+    const shared = screen.getByRole("region", { name: "Shared with Me" });
     expect(within(shared).getByText("60 cards · shared by Ash")).toBeTruthy();
     expect(within(shared).queryByText(/^from /)).toBeNull();
     // The colors as the board's symbols, said in words.
@@ -323,7 +323,7 @@ describe("spec 0137: Delete moves into the open deck's header", () => {
     const remove = screen.getByRole("button", { name: "Delete deck" });
     // Not in the library.
     expect(
-      within(screen.getByRole("region", { name: "My decks" })).queryByRole("button", {
+      within(screen.getByRole("region", { name: "My Decks" })).queryByRole("button", {
         name: /Delete/,
       }),
     ).toBeNull();

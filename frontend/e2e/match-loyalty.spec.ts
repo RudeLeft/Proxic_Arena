@@ -107,7 +107,7 @@ test("a planeswalker ability is paid for, and modal cards ask which mode", async
     if (!(await guestCanSee())) {
       // THIS deck's row, the whole of it a button: "Open <name>" (spec 0137).
       await host
-        .getByRole("region", { name: "My decks" })
+        .getByRole("region", { name: "My Decks" })
         .getByRole("listitem")
         .filter({ hasText: deckName })
         .getByRole("button", { name: /^Open / })

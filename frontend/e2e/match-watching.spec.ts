@@ -126,7 +126,7 @@ test("a third player spectates: Starting…, Spectate, the log, Switch sides, a 
     await startAMatch(host, guest, deck, { settle: false });
 
     // F-0067-G: while they load and choose their hands, "Starting…", greyed.
-    // Spec 0133 (4): a game being played is a row under "Games being played".
+    // Spec 0133 (4): a game being played is a row under "Games Being Played".
     const room = viewer.locator("article.pa-game-row", { hasText: testUser });
     const starting = room.getByRole("button", { name: "Starting…" });
     await expect(starting).toBeVisible({ timeout: 120_000 });

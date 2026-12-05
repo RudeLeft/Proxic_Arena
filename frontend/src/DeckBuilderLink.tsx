@@ -1,4 +1,4 @@
-// The Account page's "Deck Builder computers" panel — specs 0021 and 0022;
+// The Account page's "Deck Builder Computers" panel — specs 0021 and 0022;
 // laid out by spec 0138 (Link a computer in the panel's top, the count beside
 // the title).
 //
@@ -58,7 +58,7 @@ export function DeckBuilderLink() {
     <section className="pa-panel" aria-labelledby="deck-builder-head">
       <div className="pa-panel-head">
         <h2 className="pa-panel-title" id="deck-builder-head">
-          Deck Builder computers
+          Deck Builder Computers
         </h2>
         <div className="pa-panel-actions">
           <button

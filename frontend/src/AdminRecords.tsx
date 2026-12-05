@@ -56,7 +56,7 @@ export function BeltRecordsPanel({
     <section className="pa-admin-panel pa-admin-records" aria-labelledby={`${id}-heading`}>
       <div className="pa-panel-head">
         <h2 id={`${id}-heading`} className="pa-panel-title">
-          Belt and records
+          Belt and Records
         </h2>
       </div>
       <div className="pa-admin-records-body">
