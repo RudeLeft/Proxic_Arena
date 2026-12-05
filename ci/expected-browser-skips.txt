@@ -1,0 +1,34 @@
+# Browser tests CI skips, and why (spec 0152). One per line:
+#   <spec file> › <describe titles> › <test title>
+# exactly as Playwright's list reporter names it, without the line numbers.
+#
+# A skipped test proves nothing, so ci/check-browser-skips.mjs fails on any
+# skip not listed here: on CI's browser machines, and in the local preflight
+# (ci/preflight.mjs), where a skip CI would not make (a deck not built, a
+# server setting CI uses) is exactly what it exists to catch. Read from 34
+# green CI runs, 2026-12-03 to 2026-12-05: these seven, every run, and no
+# other.
+#
+# Anything else is a comment.
+
+# A measure that runs only when asked (PROXIC_BENCH=1), never a check.
+benchmark.spec.ts › the battlefield's performance budget
+
+# The real Deck Builder export carries Wizards artwork and is not in the
+# repository (PHASE_02 §2.3); ci/expected-skips.txt lists its server half.
+# On a PC that has the export, it runs.
+decks.spec.ts › a real package imports and its artwork renders
+
+# By hand only (PROXIC_FROZEN_PROBE=1, Windows Edge): a really hidden and frozen tab.
+frozen-tab.spec.ts › F-0120-G: a hidden tab never pauses the game; a frozen tab comes back cleanly, pausing the game once the browser lets go
+probe-frozen.spec.ts › probe: a really hidden, then frozen, game tab and the server
+
+# The live site's own check (scripts/run-production-check.ps1, PROXIC_E2E_PRODUCTION).
+production.spec.ts › one real game on the live site, both players, start to finish
+
+# Needs a server whose away time is 1 minute; CI's (and the local test
+# stacks') is the default 10, so it skips everywhere the suite runs.
+match-away-before-start.spec.ts › spec 0128: End the game before the first turn ends it with no winner, in front of your own question
+
+# test.fixme: known broken, kept as a reminder (match.spec.ts says why).
+match.spec.ts › a match can always be abandoned, and the room comes back

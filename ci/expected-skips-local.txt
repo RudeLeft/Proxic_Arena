@@ -1,0 +1,14 @@
+# Server test classes that may skip in the LOCAL preflight only (spec 0152),
+# on top of ci/expected-skips.txt, and why. CI never reads this file: there
+# these classes run, and a skip fails the build.
+#
+# They need libwebp's real `cwebp` and `dwebp`, which CI's server-tests job
+# installs (Ubuntu's `webp`) and the image carries (Alpine's
+# libwebp-tools). A developer's PC usually has neither, and the project
+# installs nothing system-wide; the rest of each class runs with the
+# stand-in encoder. On a PC that has them, they run.
+#
+# One class per line. Anything else is a comment.
+
+net.barnflix.proxic.deck.WebpFromDeckBuilderTest
+net.barnflix.proxic.deck.WebpPicturesTest

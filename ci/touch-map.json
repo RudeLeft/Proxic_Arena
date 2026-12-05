@@ -1,0 +1,253 @@
+{
+  "_comment": [
+    "Spec 0152: which browser specs and which speed measures a change needs (ci/touch.mjs reads this; ci/preflight.mjs and ci/measure.mjs use it).",
+    "Each changed file takes the FIRST rule whose paths match it (globs from the repository root: ** any folders, * any name part). A file no rule matches is UNMAPPED and selects every game spec and every board measure: the safe default.",
+    "specs: spec file names (frontend/e2e/), or @game (every game spec, match*.spec.ts), @self (the changed spec itself), @importers (every spec that imports the changed file, directly or through other e2e files), @deck-users (every spec that reads a deck ci.yml builds from the changed fixture folder).",
+    "measures: names from 'measures' below, or @board (every board measure). docs: true marks documentation as CI's ci/changes.py defines it; a change of documentation alone needs no browser run at all.",
+    "The preflight always runs every spec of the 'other' project as well (spec 0152 decision 1), so a rule names the game specs a change needs; it names an 'other' spec too where that spec is the point (the board specs), so the selection says why.",
+    "Why the battlefield selects every game spec: every game spec draws the board and clicks on it (match-helpers.ts reads card positions), so a battlefield change can break any of them; 0150's hand-picked set missed one."
+  ],
+  "speed": ["match-speed.spec.ts", "bench-scenes.spec.ts"],
+  "measures": {
+    "redraw-bench": { "measure": "redraw", "grep": "^bench:", "board": true },
+    "redraw-game": { "measure": "redraw", "grep": "^game:", "board": true },
+    "repaint": { "measure": "repaint", "grep": "^repaint:", "board": true },
+    "busy-board": { "measure": "repaint", "grep": "^busy board:", "board": true },
+    "timeline": { "measure": "timeline" },
+    "loading": { "measure": "loading" }
+  },
+  "rules": [
+    {
+      "why": "documentation (CI's ci/changes.py rule: *.md or docs/, but never docs/testing/, Test Deck/, ci/ or .github/)",
+      "docs": true,
+      "paths": [],
+      "specs": [],
+      "measures": []
+    },
+    {
+      "why": "the Mechanics Lab's ledger and test evidence (the gate's ledger check reads docs/testing/)",
+      "paths": ["docs/testing/**"],
+      "specs": [],
+      "measures": []
+    },
+    {
+      "why": "a unit test, or the unit tests' own setup (the gate runs them)",
+      "paths": [
+        "frontend/src/**/*.test.ts",
+        "frontend/src/**/*.test.tsx",
+        "frontend/src/**/*.round.json",
+        "frontend/src/test-*.ts",
+        "frontend/tools/**/*.test.ts",
+        "server/src/test/**",
+        "forge-worker/src/test/**"
+      ],
+      "specs": [],
+      "measures": []
+    },
+    {
+      "why": "a browser spec: itself",
+      "paths": ["frontend/e2e/*.spec.ts"],
+      "specs": ["@self"],
+      "measures": []
+    },
+    {
+      "why": "a browser test helper: every spec that imports it",
+      "paths": ["frontend/e2e/*.ts", "frontend/e2e/*.json"],
+      "specs": ["@importers"],
+      "measures": []
+    },
+    {
+      "why": "the measuring kit: its measures",
+      "paths": ["frontend/tools/measure/redraw.spec.ts"],
+      "specs": [],
+      "measures": ["redraw-bench", "redraw-game"]
+    },
+    {
+      "why": "the measuring kit: its measures",
+      "paths": ["frontend/tools/measure/repaint.spec.ts", "frontend/tools/measure/repaint.ts"],
+      "specs": [],
+      "measures": ["repaint", "busy-board"]
+    },
+    {
+      "why": "the measuring kit: its measures",
+      "paths": ["frontend/tools/measure/timeline*.ts"],
+      "specs": [],
+      "measures": ["timeline"]
+    },
+    {
+      "why": "the measuring kit: its measures",
+      "paths": ["frontend/tools/measure/loading.spec.ts", "frontend/tools/measure/link.ts"],
+      "specs": [],
+      "measures": ["loading"]
+    },
+    {
+      "why": "the measuring kit's shared parts: every measure",
+      "paths": ["frontend/tools/**", "frontend/playwright.measure.config.ts"],
+      "specs": [],
+      "measures": ["@board", "timeline", "loading"]
+    },
+    {
+      "why": "the battlefield (the whole game screen): every spec that draws a board",
+      "paths": ["frontend/src/battlefield/**"],
+      "specs": ["@game", "battlefield.spec.ts", "bench-scenes.spec.ts"],
+      "measures": ["@board"]
+    },
+    {
+      "why": "the Hall's own page (a game spec visits it: match-game-ahead)",
+      "paths": [
+        "frontend/src/HallPage.tsx",
+        "frontend/src/hallBadges.ts",
+        "frontend/src/hallChips.tsx",
+        "frontend/src/hallSymbols.tsx",
+        "frontend/src/assets/trophies/**"
+      ],
+      "specs": ["match-game-ahead.spec.ts"],
+      "measures": []
+    },
+    {
+      "why": "the Account page (a game spec visits it: match-game-ahead)",
+      "paths": ["frontend/src/AccountPage.tsx", "frontend/src/AccountEmail.tsx"],
+      "specs": ["match-game-ahead.spec.ts"],
+      "measures": []
+    },
+    {
+      "why": "the Admin page (game specs visit it: match-game-ahead, match-record, match-report)",
+      "paths": ["frontend/src/Admin*.tsx", "frontend/src/admin.ts"],
+      "specs": ["match-game-ahead.spec.ts", "match-record.spec.ts", "match-report.spec.ts"],
+      "measures": []
+    },
+    {
+      "why": "pages no game visits (password reset, invitations)",
+      "paths": ["frontend/src/ResetPage.tsx", "frontend/src/JoinPage.tsx"],
+      "specs": [],
+      "measures": []
+    },
+    {
+      "why": "how the page receives and keeps a game: every game spec, and the board and wire measures",
+      "paths": [
+        "frontend/src/match.ts",
+        "frontend/src/delta.ts",
+        "frontend/src/protocol.ts",
+        "frontend/src/renderer.ts",
+        "frontend/src/early.ts",
+        "frontend/src/earlyPages.ts",
+        "frontend/src/boardCheck.ts",
+        "frontend/src/GamePage.tsx",
+        "frontend/src/WatchPage.tsx"
+      ],
+      "specs": ["@game", "battlefield.spec.ts", "bench-scenes.spec.ts"],
+      "measures": ["@board", "timeline"]
+    },
+    {
+      "why": "the styles every page and the board share",
+      "paths": ["frontend/src/styles.css", "frontend/src/shell/*.css"],
+      "specs": ["@game", "battlefield.spec.ts", "bench-scenes.spec.ts"],
+      "measures": ["@board"]
+    },
+    {
+      "why": "what every page loads first",
+      "paths": [
+        "frontend/src/main.tsx",
+        "frontend/src/App.tsx",
+        "frontend/src/routes.tsx",
+        "frontend/index.html",
+        "frontend/vite.config.ts",
+        "frontend/package.json",
+        "frontend/package-lock.json",
+        "frontend/public/**"
+      ],
+      "specs": ["@game"],
+      "measures": ["loading"]
+    },
+    {
+      "why": "the rest of the page code (the lobby, rooms, decks and the shell every game goes through)",
+      "paths": ["frontend/src/**"],
+      "specs": ["@game"],
+      "measures": []
+    },
+    {
+      "why": "the browser suite's settings",
+      "paths": ["frontend/playwright.config.ts"],
+      "specs": ["@game"],
+      "measures": []
+    },
+    {
+      "why": "the frontend's type, lint and format settings (the gate checks them)",
+      "paths": ["frontend/tsconfig*.json", "frontend/eslint.config.*", "frontend/.prettier*", "frontend/vitest.config.*"],
+      "specs": [],
+      "measures": []
+    },
+    {
+      "why": "a test deck's fixture: every spec that plays that deck",
+      "paths": ["protocol/fixtures/*-deck/**"],
+      "specs": ["@deck-users"],
+      "measures": []
+    },
+    {
+      "why": "the shared protocol fixtures the unit and server tests read",
+      "paths": ["protocol/fixtures/**"],
+      "specs": [],
+      "measures": []
+    },
+    {
+      "why": "the server's games: every game spec, and the wire measures",
+      "paths": ["server/src/main/kotlin/net/barnflix/proxic/match/**"],
+      "specs": ["@game"],
+      "measures": ["timeline", "redraw-game"]
+    },
+    {
+      "why": "the server",
+      "paths": ["server/**"],
+      "specs": ["@game"],
+      "measures": []
+    },
+    {
+      "why": "the Forge worker",
+      "paths": ["forge-worker/**", "forge_patches/**"],
+      "specs": ["@game"],
+      "measures": ["timeline"]
+    },
+    {
+      "why": "what builds the image, and what the build reads",
+      "paths": [
+        "Dockerfile",
+        ".dockerignore",
+        "docker-compose*.yml",
+        "*.gradle.kts",
+        "gradle.properties",
+        "gradle/**",
+        "gradlew",
+        "gradlew.bat",
+        "config/**",
+        "forge-pin.properties",
+        "VERSION"
+      ],
+      "specs": ["@game"],
+      "measures": []
+    },
+    {
+      "why": "the deck builder the browser tests' decks come from",
+      "paths": ["scripts/make-ci-deck.mjs", "scripts/make-zip.mjs"],
+      "specs": ["@game"],
+      "measures": []
+    },
+    {
+      "why": "the Mechanics Lab, its corpus, the checks and tools outside the browser (CI's Lab and the gate run them)",
+      "paths": ["scripts/**", "Test Deck/**", "spikes/**", "protocol/**"],
+      "specs": [],
+      "measures": []
+    },
+    {
+      "why": "CI and the test tooling itself (the gate runs their self-tests; every 'other' spec still runs)",
+      "paths": ["ci/**", ".github/**"],
+      "specs": [],
+      "measures": []
+    },
+    {
+      "why": "repository housekeeping",
+      "paths": [".gitignore", ".gitattributes", ".env.example", "LICENSE", ".editorconfig"],
+      "specs": [],
+      "measures": []
+    }
+  ]
+}

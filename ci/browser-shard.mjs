@@ -16,23 +16,33 @@
 //                                       one per line
 //   node ci/browser-shard.mjs --check <n>  prove the deal covers every
 //                                       game spec exactly once
+//
+// ci/preflight.mjs (spec 0152) deals its specs over the local stacks with
+// the same dealing (dealFiles), any spec file weighted by its seconds here.
 import { readFileSync, readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 // Kept in step with MATCH_SPEC in frontend/playwright.config.ts.
-const MATCH_SPEC = /^match[^\\/]*\.spec\.ts$/;
+export const MATCH_SPEC = /^match[^\\/]*\.spec\.ts$/;
 
 const durations = JSON.parse(readFileSync(join(root, "ci", "browser-durations.json"), "utf8"));
-const specs = readdirSync(join(root, "frontend", "e2e"))
-  .filter((name) => MATCH_SPEC.test(name))
-  .sort();
 
-function deal(n) {
-  const weight = (name) => durations.seconds[name] ?? durations.defaultSeconds;
+/** Every game spec file name, sorted. */
+export const matchSpecs = () =>
+  readdirSync(join(root, "frontend", "e2e"))
+    .filter((name) => MATCH_SPEC.test(name))
+    .sort();
+
+/** A spec file's measured seconds (a game spec's on CI; another's, measured locally), or the default. */
+export const weightOf = (name) =>
+  durations.seconds[name] ?? durations.otherSeconds?.[name] ?? durations.defaultSeconds;
+
+/** The files dealt over n machines: longest first, each to the one with the least so far. */
+export function dealFiles(files, n, weight = weightOf) {
   const machines = Array.from({ length: n }, () => ({ total: 0, files: [] }));
-  for (const name of [...specs].sort((a, b) => weight(b) - weight(a) || a.localeCompare(b))) {
+  for (const name of [...files].sort((a, b) => weight(b) - weight(a) || a.localeCompare(b))) {
     const least = machines.reduce((best, m) => (m.total < best.total ? m : best));
     least.files.push(name);
     least.total += weight(name);
@@ -40,32 +50,39 @@ function deal(n) {
   return machines;
 }
 
-const escape = (name) => name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const deal = (n) => dealFiles(matchSpecs(), n);
 
-const [first, second] = process.argv.slice(2);
-if (first === "--check") {
-  const n = Number(second);
-  const dealt = deal(n).flatMap((m) => m.files);
-  const once = new Set(dealt);
-  if (dealt.length !== specs.length || once.size !== specs.length || specs.some((s) => !once.has(s))) {
-    console.error(`dealt ${dealt.length} game specs, found ${specs.length}`);
-    process.exit(1);
+/** A Playwright filter that selects this one file and no other. */
+const escape = (name) => name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+export const fileFilter = (name) => `[\\\\/]${escape(name)}$`;
+
+if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
+  const specs = matchSpecs();
+  const [first, second] = process.argv.slice(2);
+  if (first === "--check") {
+    const n = Number(second);
+    const dealt = deal(n).flatMap((m) => m.files);
+    const once = new Set(dealt);
+    if (dealt.length !== specs.length || once.size !== specs.length || specs.some((s) => !once.has(s))) {
+      console.error(`dealt ${dealt.length} game specs, found ${specs.length}`);
+      process.exit(1);
+    }
+    for (const [i, m] of deal(n).entries()) {
+      console.log(`machine ${i + 1}/${n}: ~${Math.round(m.total / 60)} min, ${m.files.join(" ")}`);
+    }
+  } else {
+    const k = Number(first);
+    const n = Number(second);
+    if (!(n >= 1 && k >= 1 && k <= n)) {
+      console.error("usage: browser-shard.mjs <k> <n> | --check <n>");
+      process.exit(2);
+    }
+    const mine = deal(n)[k - 1].files;
+    if (mine.length === 0) {
+      console.error(`machine ${k}/${n} has no game specs: use fewer machines`);
+      process.exit(1);
+    }
+    // Anchored to the file name, so one spec's name never selects another's.
+    for (const name of mine) console.log(fileFilter(name));
   }
-  for (const [i, m] of deal(n).entries()) {
-    console.log(`machine ${i + 1}/${n}: ~${Math.round(m.total / 60)} min, ${m.files.join(" ")}`);
-  }
-} else {
-  const k = Number(first);
-  const n = Number(second);
-  if (!(n >= 1 && k >= 1 && k <= n)) {
-    console.error("usage: browser-shard.mjs <k> <n> | --check <n>");
-    process.exit(2);
-  }
-  const mine = deal(n)[k - 1].files;
-  if (mine.length === 0) {
-    console.error(`machine ${k}/${n} has no game specs: use fewer machines`);
-    process.exit(1);
-  }
-  // Anchored to the file name, so one spec's name never selects another's.
-  for (const name of mine) console.log(`[\\\\/]${escape(name)}$`);
 }

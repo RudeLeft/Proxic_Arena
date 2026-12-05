@@ -1,7 +1,11 @@
 #!/bin/sh
 # Fail if a test skipped itself without permission.
 #
-#   sh ci/check-skips.sh server/build/test-results/test
+#   sh ci/check-skips.sh server/build/test-results/test [<also-allowed.txt>]
+#
+# The second list (spec 0152) is the local preflight's: classes that skip on
+# a developer's PC for a reason CI does not have (ci/expected-skips-local.txt
+# says which and why). CI passes none.
 #
 # JUnit records a skip as a pass-shaped result, so a suite that
 # assumes its way out of running reports green. Phase 1 shipped two
@@ -15,6 +19,7 @@ set -eu
 
 results="${1:-server/build/test-results/test}"
 allowed="$(dirname "$0")/expected-skips.txt"
+also="${2:-}"
 
 total=0
 skipped=0
@@ -35,6 +40,8 @@ for file in "$results"/TEST-*.xml; do
     skipped=$((skipped + skips))
     if grep -qx "$class" "$allowed" 2>/dev/null; then
         echo "  allowed: $class skipped $skips"
+    elif [ -n "$also" ] && grep -qx "$class" "$also" 2>/dev/null; then
+        echo "  allowed here only ($also): $class skipped $skips"
     else
         unexpected="$unexpected$class ($skips)\n"
     fi

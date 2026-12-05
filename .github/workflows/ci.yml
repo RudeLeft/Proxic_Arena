@@ -24,14 +24,14 @@
 #
 # The long tiers run on several machines at once (owner, 2026-10-21:
 # "the checks take longer and longer"): server tests in three parts,
-# the Mechanics Lab in three, the browser suite on nine. The repository
+# the Mechanics Lab in three, the browser suite on thirteen. The repository
 # is public, so the extra machines cost nothing, and every part is
 # defined as "the rest" or dealt from the folder itself -- a new test
 # can never fall between them.
 #
 # 2026-11-05, owner's "Faster CI Plan" (nothing tests less): the game
 # specs are dealt over six machines by measured time (eight since
-# 2026-11-29), the rest on one;
+# 2026-11-29, twelve since spec 0152, 2026-12-05), the rest on one;
 # the Lab starts its longest scenarios first, over three machines, with
 # its two timing benchmarks on their own; a push to main no longer
 # cancels the run in progress; and a push that changes only
@@ -219,6 +219,14 @@ jobs:
       # AGENTS TEST-013 item 4 (owner 2026-11-28): the report of browser tests that
       # passed only on their retry finds a flaky and a failed test in a made-up report.
       - run: node ci/flaky-report.mjs --self-test
+      # Spec 0152, the local preflight and its parts: the touch map selects what 0150
+      # needed (bench-scenes included), documentation selects no browser run, and an
+      # unmapped file every game spec; every deck is read from this file; a browser skip
+      # CI does not make is caught; the preflight's gate covers this job's steps.
+      - run: node ci/touch.mjs --self-test
+      - run: node ci/ci-decks.mjs --self-test
+      - run: node ci/check-browser-skips.mjs --self-test
+      - run: node ci/preflight.mjs --self-test
 
       - run: npm ci
         working-directory: frontend
@@ -623,23 +631,26 @@ jobs:
     if: needs.changes.outputs.code == 'true'
     # 2026-11-29: each game machine is dealt ~14 min of games
     # (`node ci/browser-shard.mjs --check 8`) plus ~2 min of setup, so a
-    # normal run is ~16 min and 25 leaves room for a test's one CI retry
+    # normal run is ~16 min (~10 and ~12 over twelve machines, spec 0152)
+    # and 25 leaves room for a test's one CI retry
     # (AGENTS TEST-013 item 4) while a hung machine still ends sooner than
     # the old 45. Over six machines the deal had grown to ~18 min each and
     # machine 4 hit the limit (run 46214730647); when the deal nears 18 min
     # again, add machines or refresh ci/browser-durations.json, do not
     # raise this.
     timeout-minutes: 25
-    # Nine machines, each with its own server and database, so the
+    # Thirteen machines, each with its own server and database, so the
     # test accounts on one cannot trip over another's. "other" is every
     # spec that is not a game spec; the game specs (match*.spec.ts) are
-    # dealt over eight by measured time (ci/browser-shard.mjs). Playwright's
+    # dealt over twelve by measured time (ci/browser-shard.mjs; eight until
+    # spec 0152, 2026-12-05: ~10 min of games each instead of ~15, and the
+    # repository is public, so the machines are free). Playwright's
     # own --shard split by count in file order, so one machine got every
     # real game and decided every run (~24 of ~27 min, 2026-11-05).
     strategy:
       fail-fast: false
       matrix:
-        part: [other, match 1/8, match 2/8, match 3/8, match 4/8, match 5/8, match 6/8, match 7/8, match 8/8]
+        part: [other, match 1/12, match 2/12, match 3/12, match 4/12, match 5/12, match 6/12, match 7/12, match 8/12, match 9/12, match 10/12, match 11/12, match 12/12]
     steps:
       - uses: actions/checkout@v7.0.1
       - uses: actions/setup-node@v7.2.0
@@ -1021,7 +1032,7 @@ jobs:
       # Every game spec dealt to exactly one machine, or this fails.
       - name: The deal covers every game spec
         if: matrix.part == 'other'
-        run: node ci/browser-shard.mjs --check 8
+        run: node ci/browser-shard.mjs --check 12
 
       - name: Run the browser suite
         working-directory: frontend
@@ -1040,8 +1051,8 @@ jobs:
           if [ "$PART" = other ]; then
             npx playwright test --project=other
           else
-            k=${PART#match }; k=${k%/8}
-            mapfile -t files < <(node ../ci/browser-shard.mjs "$k" 8)
+            k=${PART#match }; k=${k%/12}
+            mapfile -t files < <(node ../ci/browser-shard.mjs "$k" 12)
             printf 'game specs here:\n'; printf '  %s\n' "${files[@]}"
             npx playwright test --project=match "${files[@]}"
           fi
@@ -1057,6 +1068,13 @@ jobs:
         env:
           PROXIC_REPORT_LABEL: ${{ matrix.part }}
         run: node ci/flaky-report.mjs frontend/playwright-report/results.json
+
+      # Spec 0152: a skipped test proves nothing. Every skip here must be one
+      # ci/expected-browser-skips.txt lists with its reason (the local preflight
+      # holds a developer's PC to the same list).
+      - name: Fail on undeclared browser skips
+        if: ${{ !cancelled() }}
+        run: node ci/check-browser-skips.mjs frontend/playwright-report/results.json
 
       - name: Server log, if anything failed
         # cancelled(): a shard stopped at its time limit leaves its evidence

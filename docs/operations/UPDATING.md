@@ -115,9 +115,10 @@ push to main
 **How the run is laid out** (owner's "Faster CI Plan", 2026-11-05;
 nothing tests less): the server tests on three machines, the Mechanics
 Lab on three (longest scenarios first) plus one for its two timing
-benchmarks, and the browser tests on nine: everything that is not a
-game spec on one, the game specs (`match*.spec.ts`) dealt over eight
-(six until 2026-11-29, when the deal had grown to ~18 min a machine) by
+benchmarks, and the browser tests on thirteen: everything that is not a
+game spec on one, the game specs (`match*.spec.ts`) dealt over twelve
+(six until 2026-11-29, when the deal had grown to ~18 min a machine;
+eight until spec 0152, 2026-12-05: ~10 min of games a machine) by
 their measured time (`ci/browser-shard.mjs`, times in
 `ci/browser-durations.json`). A green run takes about 18-20 minutes
 (the runs on main of 2026-11-17 and 2026-11-18). Since 2026-11-28 a
@@ -136,12 +137,19 @@ several times slower than this machine, and the CI-only failures of
 2026-11-15..20 were all timing. One run at a time: it uses the shared
 test accounts.
 
+**Before every push, the preflight** (spec 0152): `node ci/preflight.mjs`
+builds the image once, starts four test stacks (b-e) from it, builds
+every deck CI builds, runs the gate, then every page spec and the game
+specs the change touches over the four stacks, and the speed specs alone
+at the end. `docs/testing/PREFLIGHT.md` says how.
+
 **A second local stack** (owner 2026-11-21) lets two test runs go at
 once: one run per stack, each with its own database and test accounts.
 
     bash ci/local-stack-b.sh
 
-(builds it, waits for it, and creates the same test accounts CI does).
+(builds it, waits for it, and creates the same test accounts CI does;
+`bash ci/local-stack.sh <letter>` does the same for stack c, d, e...).
 
 Point a run at it with `PROXIC_E2E_URL=http://127.0.0.1:8081` and, for
 the specs that reach into the server, `PROXIC_E2E_CONTAINER=proxic-arena-b-arena-server-1`.

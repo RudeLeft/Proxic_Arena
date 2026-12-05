@@ -79,5 +79,28 @@
     "match-game-ahead.spec.ts": 19,
     "match-record.spec.ts": 17,
     "match-setup.spec.ts": 17
+  },
+  "_otherComment": "Spec 0152: seconds each spec of the 'other' project takes in CI, the larger of the green runs 47532743656, 47494826009, 47493066953, 47426120098 and 47422571233 (2026-12-04/05). CI runs them on one machine; only ci/preflight.mjs uses these, to deal them over the local stacks. The four CI skips weigh 1.",
+  "otherSeconds": {
+    "account.spec.ts": 7,
+    "admin.spec.ts": 93,
+    "auth.spec.ts": 23,
+    "battlefield.spec.ts": 105,
+    "belt-records.spec.ts": 6,
+    "bench-scenes.spec.ts": 328,
+    "benchmark.spec.ts": 1,
+    "decks.spec.ts": 55,
+    "device-link.spec.ts": 12,
+    "foundation.spec.ts": 11,
+    "frozen-tab.spec.ts": 1,
+    "hidden-tab.spec.ts": 50,
+    "kept-data.spec.ts": 7,
+    "lobby.spec.ts": 53,
+    "notices.spec.ts": 51,
+    "pages0140.spec.ts": 4,
+    "probe-frozen.spec.ts": 1,
+    "production.spec.ts": 1,
+    "security-headers.spec.ts": 4,
+    "sharing.spec.ts": 15
   }
 }
