@@ -46,7 +46,7 @@ land line only; nothing may touch the hand fan.
 | ID | Test | Evidence |
 |---|---|---|
 | F-0059-A | Attackers wear target badges; no attack line at rest; the line shows on pointing | page test; screenshot with 8 attackers |
-| F-0059-B | A 7-card side in combat stays full size; sharing before any size step; no overlaps at any count | layout test sweep; battlefield.spec |
+| F-0059-B | A 7-card side in combat stays full size; sharing before any size step; no overlaps at any count (as amended by spec 0150: the others at the land row's end, then the middle line's right end, then a size step) | layout test sweep; battlefield.spec |
 | F-0059-C | The land line sits ~4 px above the hand at 1920x1080, mirrored | layout test; screenshot |
 
 ## Amendments
@@ -142,6 +142,15 @@ shared to 30 cards, the creature line to 47, then 90%, 80%, 75%). Tests
 changed to that rule; 903 page tests; `battlefield.spec.ts`,
 `match-big-combat.spec.ts`, `match-damage-tray.spec.ts` pass on the rebuilt
 local stack. Screenshots shown to the owner and approved.
+
+**Amendment 4 — amended by spec 0150 (2026-12-04, owner by prompt, "D+F").**
+Item 10's ladder is replaced: the other permanents always stand at the
+land row's right end while the lands keep their places, the rest
+right-aligned at the right end of the middle line (sharing it with the
+creatures' last row when the creatures need it), and only then does the
+side step down a size. `SHARE_SHOW` and the "creature" sharing step are
+gone from `layout.ts`. The front line is still never shared. Spec 0150 is
+the authority (layout contract §7f).
 
 **Amendment 3 — amended by spec 0093 (2026-11-16).** Item 10's shared
 land line: the lands keep to the stretch left of 0093's fixed spot (a

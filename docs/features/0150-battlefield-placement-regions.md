@@ -81,4 +81,100 @@ Only where cards come to rest and the battlefield card size change. Nothing else
 
 ## Rollback
 
-The change is in `layout.ts` and its tests. Reverting the commit restores today's placement.
+The change is in `layout.ts` and its tests (and two lines of `Board.tsx` that pass the stickiness
+input). Reverting the commit restores today's placement.
+
+## As built (2026-12-04)
+
+**Code.** `frontend/src/battlefield/layout.ts`:
+- `regionRank` (tokens 0, other noncreatures 1, planeswalkers and battles 2; a planeswalker token
+  is a planeswalker) gives the fill order with arrival order.
+- `planRegionSide` lays a side that has noncreatures: lands as `planSide` lays them with no
+  noncreatures, then as many noncreatures as fit at the land row's right end, the rest
+  right-aligned on the middle line (sharing the creatures' last row through `planShared` when the
+  creatures need it), creature rows as few as show every creature whole.
+- `fillFirst` fills creature rows one at a time (binary search per row; the even split `share`
+  when filling would overlap). It is used for sides without noncreatures too (`planSide`).
+- `sizeSide` tries `SIZE_STEPS` = `[1, 0.75]`; `SHOW_MIN` 0.5 and `GROW_SHOW` 0.6 as before.
+- Spec 0059's sharing ladder (`SHARINGS`, `SHARE_SHOW`, `planSide`'s `sharing`) is removed: the
+  noncreatures have no line of their own to give up any more.
+- Stickiness has its own input, `LayoutInput.previousOverflow` (from `Layout.overflow`: the ids on a
+  middle line). `previousLayout` still changes no number (spec 0096). `Board.tsx` passes it from a
+  ref beside `landRows`, in the same `useMemo`, so it adds no render. The rule: when a noncreature
+  that stood on a middle line would move back to the land row, it does so only while one more
+  untapped card would also fit there; otherwise the land row takes one fewer. Laying out again from
+  its own output changes nothing (a fixed point, so StrictMode's double call is harmless).
+
+**Two deliberate differences from the prototype** (`proto/layoutD.ts`, `rev: true`):
+1. **Land guards are exact.** The prototype compared only the land row's least showing and least
+   fit, so a land could still move or change line when it was not the tightest one. On the 126
+   sanity scenes it moved 228 lands and put 23 on another line. The built guard requires every land
+   to be on the same line at the same place as with no noncreatures (spec rule "Land guards").
+   With the prototype's guard swapped in, the real code reproduces the prototype exactly
+   (126/126 cold scenes identical; every deviation below comes from this).
+2. **Stickiness on the cut-off** (the spec's rule, which the prototype did not build: its
+   stickiness was in an unreachable fallback) and **fill-first with no noncreatures** (the spec's
+   "identical apart from fill-first"; the prototype used the even split there). Boards with no
+   noncreatures: 738 checked, 604 identical to the prototype, 134 differ in creature rows only;
+   lands and sizes identical.
+
+**Reproduction** (`RUN`, 2026-12-04, the prototype's harness in
+`local/notes/pre-phase-12-placement/proto/` with a `new` variant importing this worktree's
+`layout.ts`, outputs in `proto/out/p0150/`; synthetic boards, not player behaviour).
+
+| measure | today (base) | prototype DF-rev | built |
+|---|---|---|---|
+| Treasure case, 2nd creature row (1920x1080 / 3440x1440) | 41 @75% / 58 @75% | 17 @100% / 24 @100% | 17 @100% / 24 @100% |
+| capacity 1920x1080, 1st non-land overlap / 1st Compact / overcrowded: creature | 22 / 42 / 180 | 43 / 75 / 200 | 43 / 75 / 200 |
+| same: mixed | 41 / 80 / - | 54 / 74 / 153 | 54 / 74 / 149 |
+| same: artifact | 24 / 46 / 197 | 38 / 60 / 131 | 38 / 60 / 131 |
+| same: planeswalker | 42 / 82 / - | 42 / 67 / 133 | 42 / 59 / 123 |
+| same: land | 139 / 71 / 173 | 59 / 98 / - | 59 / 98 / - |
+| same: token | 89 / - / - | 124 / 179 / - | 124 / 179 / - |
+| capacity 3440x1440: creature / mixed / artifact / planeswalker (1st Compact) | 60 / 112 / 65 / 115 | 113 / 107 / 84 / 96 | 112 / 107 / 84 / 85 |
+| on land row / under creatures, n = 20-40, 1920x1080: mixed | 0 / 100% | 45 / 45% | 43 / 47% |
+| same: planeswalker / artifact / token / land | 0/58, 0/36, 0/98, 45/48% | 26/38, 48/20, 100/0, 50/0% | 23/39, 48/20, 100/0, 0/0% |
+| same, 3440x1440: mixed / planeswalker / artifact | 0/100, 0/58, 0/27% | 98/0, 74/2, 62/9% | 96/0, 70/4, 62/9% |
+| cards moved per event (24 sets x 50 seqs x 40 events) | 7.66 | 5.49 | **5.34** |
+| px moved per event | 437 | 570 | 515 |
+| events moving a noncreature to another line | 1.20% | 4.68% | **2.60%** |
+| creature row-to-row changes per event | 0.007 | 0.031 | 0.030 |
+| states with overlapping noncreatures | 11.3% | 6.9% | 7.2% |
+| size changes per 40 events (mean of 24 sets) | 0.125 | 0 | 0.001 (one Normal to Compact step in 50 planeswalker-40 sequences; no flip back) |
+| combat, 3 attackers: noncreatures changing line (mixed/pw/artifact/token, 12-30) | up to 21 | 0 | 0 |
+| cross-kind overlaps / out of bounds (one side n = 1-200 on 4 screens x 6 boards, plus 120 two-sided) | 0 / 0 | 0 / 0 | 0 / 0 |
+| `layout()` both sides, warm, median / p95 ms: mixed 10 / 50 | 0.044/0.10, 0.164/0.23 | 0.073/0.12, 0.325/0.49 | 0.065/0.11, 0.250/0.40 |
+| same: mixed 100 / 200 | 1.39/1.67, 3.48/3.89 | 0.97/1.19, 2.64/3.03 | 0.61/0.79, 1.62/1.93 |
+| same: creature 10 / 50 / 100 / 200 | 0.039, 0.174, 0.439, 1.91 | 0.053, 0.272, 0.934, 1.50 | 0.048, 0.226, 0.742, 1.27 |
+| same: land 200 (worst) | 5.88/6.34 | 4.96/5.39 | 2.52/2.83 |
+
+- The land-row shares are lower and Compact comes earlier on planeswalker-heavy boards (59 vs 67
+  at 1080, 85 vs 96 at 3440) because of the exact land guard (difference 1). On land-heavy boards
+  the land row runs right past the spot (spec 0093 Amendment 1), so the noncreatures stand on the
+  free middle line's right end instead: still not under the creatures.
+- Stickiness halves the events that move a noncreature to another line (2.60% vs 4.68%).
+- **Cost: not within the spec's ±10% on small boards.** At 10 and 50 per side `layout()` costs
+  +0.01 to +0.09 ms more than today (+25% to +55%); at 100-200 per side it is cheaper than today
+  except creature 100 (+0.3 ms) and artifact 100-200 (+0.1-0.2 ms). The extra is the lands-alone
+  plan and the region check that the design needs; the prototype cost more. Node 24, one PC, medians
+  of 200 runs; base moves 10-20% between runs.
+- The DOM matches `layout()` in all 14 renders (7 scenes x 2 screens, max centre deviation 0.34 px).
+  Screenshots: `local/notes/p0150/{1920x1080,3440x1440}-*-p0150.png`.
+
+**Tests.** `layout.test.ts`: 152 pass. 13 new in "placement regions (spec 0150)" (rank, Treasure
+case, order, overflow right-aligned shared and alone, fill-first, two sizes, hysteresis,
+stickiness, land guards over 100+ sides, no-noncreature boards against pre-0150 numbers, opponent
+side, combat, type and controller change). Reworded to the owner's decision: F-0040-C (overlap and
+steps), F-0040-D (grow back from 75%), F-0040-A (line order), F-0059-B (two tests), F-0059-C,
+spec 0093 Amendment 1 capacity (two tests), and the 1px-resize continuity test (exempts a land
+line's left/right re-split, which today's code also does on lands alone, and the overflow when the
+creatures change rows). `fixes0091.test.tsx`: the dozen bystander artifacts are tokens, so the
+Treasures are still the cards under the casting card. Bite checks (`RUN`): no stickiness, the
+prototype's land guard, reversed rank, tokens not first, no fill-first (either planner), five
+sizes, no hysteresis, centred overflow, overflow not right-aligned, no land-row region -- each
+fails at least one of the new tests.
+
+**Not verified here:** a real game on the test server (both players, 1920x1080 and 3440x1440;
+targeting, attacks, attachments, animations), and the Phase 11 redraw/repaint A/B -- both need the
+local stack. The prototype's claim that the existing tests passed against it was not true: its
+vitest redirect never applied (a missing file passed too).

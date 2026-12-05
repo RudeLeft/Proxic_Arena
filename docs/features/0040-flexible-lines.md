@@ -132,8 +132,8 @@ anything Forge reports.
 |---|---|---|
 | F-0040-A | No line ever holds two kinds: the ten scenario boards and seeded boards up to 200 permanents, at five screen sizes | unit (layout) |
 | F-0040-B | No tapped card's drawn corners leave its line; nothing is clipped | unit (polygon), browser |
-| F-0040-C | The steps in order: overlap to half, spare line, then 90/80/75/70%; a horde takes the empty line; each side sized alone | unit |
-| F-0040-D | Growing back needs 60% showing; one card in and out does not change the size | unit |
+| F-0040-C | The steps in order: overlap to half, spare line, then 90/80/75/70% (spec 0150: then 75%, the only step); a horde takes the empty line; each side sized alone | unit |
+| F-0040-D | Growing back needs 60% showing; one card in and out does not change the size (spec 0150: from 75%) | unit |
 | F-0040-E | The ten boards on the real board at 1366×768, 1920×1080 and 3440×1440 | browser screenshots |
 | F-0040-F | Real games still play: combat riders, stacks, attachments, targeting, the e2e suite | e2e |
 | F-0040-G | The benchmark stays inside the budget | benchmark |
@@ -190,6 +190,14 @@ untap step. A land line's stretch now ends at the spot: about 4 slots fit
 beside it at full size, then the row wraps onto a spare line (or the
 others share the land line so it can), then squeezes, then the side steps
 down as before. Spec 0093 is the authority; its As built has the numbers.
+
+**Amendment 4 (2026-12-04, spec 0150, owner by prompt: "D+F", "Normal +
+Compact 75%").** Two sizes, 100% and 75%, replace 100/90/80/75/70 (75% is
+where the fourth line opens); growing back still needs 60%. The other
+permanents no longer take a line of their own between the creatures and
+the lands: they stand at the land row's right end, the rest at the middle
+line's right end; creature lines fill one at a time. Spec 0150 is the
+authority; the layout contract's §7f has the rules.
 
 *As of 2026-11-18 (a documentation check):* Amendment 1's riders are gone:
 since Phase 10 A-12 (spec 0037's Amendment 3) a blocker stands facing its

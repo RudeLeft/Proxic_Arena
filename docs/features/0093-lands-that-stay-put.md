@@ -48,7 +48,10 @@ owner chose "Commit, then let it continue right".
    moves a land before it. The tapped group follows the places, so in a
    row that has continued right it stands at the right-hand end.
 3. When the others need the land line (0059's sharing), today's rule: the
-   lands keep left of the spot, the others right of it.
+   lands keep left of the spot, the others right of it. *Superseded
+   2026-12-04 by spec 0150:* the lands are laid as with no others at all
+   (continuing right when they would); the others take only the room
+   right of them, a gap on.
 
 | ID | Test | Evidence |
 |---|---|---|

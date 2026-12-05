@@ -25,6 +25,12 @@ middle are unchanged.
 **Amended by** spec 0093 (`docs/features/0093-lands-that-stay-put.md`,
 owner 2026-11-16): land rows grow left from a fixed spot and keep their
 places when a land taps (§7d).
+**Amended by** spec 0150 (`docs/features/0150-battlefield-placement-regions.md`,
+owner 2026-12-04): the other (noncreature) permanents no longer take a
+line of their own under the creatures -- they stand at the land row's right
+end, the rest at the middle line's right end; creature rows fill one at a
+time; a side's cards are 100% or 75%, nothing between (§7f). Where the
+paragraphs above and §7b-§7d disagree with §7f, §7f wins.
 **As built:** the board is `frontend/src/battlefield/layout.ts` (React DOM
 + SVG, `BATTLEFIELD_RENDERING.md`). What §3 and §6 say about the Phase 0A
 spike -- `layout.mjs`, `BUILD_STATUS.md`, its pinned geometry -- describes
@@ -252,7 +258,7 @@ Unlock the generated pixel coordinates, which are an output, not an input.
 
 ## 7. Open questions for the owner — ANSWERED 2026-10-15 (Phase 7 §7.51)
 
-Sliver 33% of card width; floor 75% (as built: 70%, `SIZE_STEPS` in `layout.ts`); one noncreature row for
+Sliver 33% of card width; floor 75% (as built: 70% until spec 0150, 75% since -- `SIZE_STEPS` in `layout.ts`, §7f); one noncreature row for
 enchantments, planeswalkers and battles with a visible fallback; a
 permanent that changes type moves rows at once; per-viewer layout for
 face-down permanents; front/rear automatic by overflow. Basic lands pile
@@ -317,12 +323,20 @@ lines follow (`creature-2`, ...):
   line (`fits`), however well its cards would show: with creatures,
   attackers, other permanents and lands a side needs four lines, which
   the band holds only from the 75% step on (3 lines at 100-80%, 4 at
-  75-70%; `planSide`'s `total`, layout.ts), so such a side was drawn
+  75-70%; since spec 0150, 3 at 100% and 4 at 75%, the only two sizes;
+  `planSide`'s `total`, layout.ts), so such a side was drawn
   at 75% or smaller
   (found by the browser layout check at 1920x947, where a 90-permanent
   board's "other" line covered its lands by 41 px). Most boards
   (creatures and lands, or creatures, other and lands with a spare) need
   no extra line.
+  *Superseded 2026-12-04 by spec 0150 (§7f):* the other permanents no
+  longer have a line of their own to give up, so the sharing ladder below
+  (land line, then the creatures' line, `SHARE_SHOW`) is gone from the
+  code; they stand at the land row's right end, the rest at the right end
+  of the middle line, which they share with the creatures' last row
+  (`planRegionSide`). The front line is still never shared. The paragraph
+  is kept as the record of spec 0059.
   **Amended 2026-11-07 (spec 0059 item 10, owner: "share a line before
   shrinking").** A side with more kinds of line than its band holds no
   longer steps down for that alone. At each size, before the next size
@@ -377,7 +391,8 @@ a tapped land's corners: an untapped land's edge is about 8 px from the
 hand (18 px before), a tapped one's lowest corner about 4 px, and nothing
 of a land touches either hand fan at any hand size (`layout.test.ts` "the
 land line", outlines tilt included). Lines held at each size are
-unchanged (3 at 100-80%, 4 at 75-70%).
+unchanged (3 at 100-80%, 4 at 75-70%; since spec 0150 the sizes are 100%
+and 75%, §7f).
 
 ## 7d. Amendment — lands that stay put (spec 0093, owner 2026-11-16)
 
@@ -396,6 +411,9 @@ the same spot, else the other permanents share the land line (right of the
 spot, oldest first) so it can, else it squeezes, else the side steps down.
 *Amendment 1 (owner 2026-11-16):* a land line nobody shares keeps going
 right past the spot (just right of it, then rightwards) before it wraps.
+*Since spec 0150 (§7f):* the lands are always laid as if there were no
+other permanents (the same lines, the same places, continuing right when
+they would), and the others take only the room right of them.
 
 ## 7e. Amendment — the card being cast waits at the stack's next slot (spec 0110, owner 2026-11-20)
 
@@ -417,6 +435,40 @@ centring (y 390 with one, 431 with three, 554 with nine). The step aside
 (`castingWindowAnchor`: left of it, else above it) are measured from it.
 
 ---
+
+## 7f. Amendment — noncreatures by the lands, creatures fill their rows, two sizes (spec 0150, owner 2026-12-04)
+
+The owner's decisions "D+F", "Tokens by the lands" and "Normal + Compact
+75%" (`docs/features/0150-battlefield-placement-regions.md`), in
+`layout.ts` `planRegionSide`, `fillFirst`, `regionRank`, `sizeSide`:
+
+- **Where the other permanents stand.** Lands first, exactly as with no
+  other permanents. Then the others, in `regionRank` order -- tokens, then
+  the other noncreature artifacts and enchantments, then planeswalkers and
+  battles; oldest first within each -- stand at the **right end of the
+  land row** (line `other-1`, ending at the line's right end), as many as
+  fit side by side while every land keeps its line and its place (the land
+  guards). The lands' line then ends `SHARE_GAP` before them.
+- **The overflow** stands **right-aligned at the right end of the middle
+  line** (`other-2`, then inward), the outermost first, side by side. When
+  the creatures need that line too they share it: creatures from the left,
+  the overflow from the right, `SHARE_GAP` between; both squeeze alike
+  (`planShared`) only when it is full. It is never centred under the
+  creatures.
+- **Stickiness.** A noncreature that stood on a middle line last time
+  (`LayoutInput.previousOverflow`, from `Layout.overflow`; Board passes it
+  as it passes `previousLands`) goes back to the land row only while one
+  more card would still fit there.
+- **Creature rows fill first** (`fillFirst`): each row holds every
+  creature it can side by side before the next opens; when filling would
+  overlap, the even split as before. A side takes as few creature rows as
+  show every creature whole.
+- **Two sizes** (`SIZE_STEPS`): 100% and 75%. Compact when Normal would
+  show less than half a card (`SHOW_MIN`); back to Normal only at 60%
+  (`GROW_SHOW`). Lines held: 3 at 100%, 4 at 75%.
+- **Unchanged:** the front line and blockers (§7b), tabs (§7a), the land
+  row's memory and anchor (§7d), the sliver and "overcrowded".
+  `layout.test.ts` "placement regions (spec 0150)".
 
 ## 8. Provenance
 

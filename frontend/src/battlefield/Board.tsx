@@ -3881,6 +3881,10 @@ export function Board({
   // picked to pay) leaves every other pile in its place; it re-packs once at
   // that side's untap step. Kept here, so layout() itself stays pure.
   const landRows = useRef<Partial<Record<Side, LandRow>>>({});
+  // Spec 0150 -- each side's noncreatures on a middle line last time, so one
+  // moves back to the land row only with a card's room to spare. A ref, as
+  // the land rows: it changes nothing drawn by itself, so it costs no render.
+  const overflowBefore = useRef<Partial<Record<Side, readonly string[]>>>({});
   const laidBefore = useRef<Layout | null>(null);
   const turnNumber = turnNow?.turn ?? 0;
   const turnSeat = turnNow?.activeSeat ?? 0;
@@ -3904,10 +3908,12 @@ export function Board({
         landTurns,
         // Spec 0096 -- places, boxes and lines unchanged keep their objects.
         previousLayout: laidBefore.current,
+        previousOverflow: overflowBefore.current,
       },
       viewport,
     );
     landRows.current = out.lands;
+    overflowBefore.current = out.overflow;
     laidBefore.current = out;
     return out;
   }, [laidOut, hand, opponentHand, viewerSeat, viewport, sideSizes, keepRight, landTurns]);

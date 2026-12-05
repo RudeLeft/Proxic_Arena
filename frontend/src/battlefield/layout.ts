@@ -28,8 +28,15 @@
  * so the land line sits lower; the lines from the middle are where they were.
  *
  * Spec 0059 (owner 2026-11-07): before a side shrinks for want of lines, the
- * other permanents share a line (the land line, else the line of creatures
- * not in combat), each kind from its own end (planShared, sizeSide).
+ * other permanents share a line, each kind from its own end (planShared).
+ *
+ * Spec 0150 (owner 2026-12-04, "D+F", "Tokens by the lands", "Normal +
+ * Compact 75%"): the other (noncreature) permanents no longer take a centred
+ * line of their own under the creatures. They gather at the RIGHT end of the
+ * land row, as many as fit beside the lands without costing the lands any
+ * room (planRegionSide); the rest stand right-aligned at the right end of the
+ * middle line, sharing it with the creatures' last row with a gap. Creature
+ * rows fill one at a time (fillFirst). A side has two sizes, 100% and 75%.
  */
 const HALF_TOP = 0.0964;
 const HALF_BOTTOM = 0.3642 + 0.1333;
@@ -41,12 +48,19 @@ export type Kind = "creature" | "land" | "other";
  * (1 = nearest the middle for creatures and the rest, at the edge for lands). */
 export type RowId = `${Side}:${Kind}-${number}`;
 
-/** Spec 0040: a side's card size steps down only through these; four
- * lines fit from 75% on. */
-export const SIZE_STEPS = [1, 0.9, 0.8, 0.75, 0.7] as const;
-/** Each card shows at least this share of its width before cards shrink. */
+/**
+ * Spec 0150 (owner 2026-12-04, "Normal + Compact 75%", replacing spec 0040's
+ * 100/90/80/75/70): a side's cards are Normal or Compact, nothing between.
+ * 75% is where a fourth line opens, so Compact holds a whole line more.
+ */
+export const SIZE_STEPS = [1, 0.75] as const;
+/** A side goes Compact when a Normal layout would show less than this share of a card. */
 export const SHOW_MIN = 0.5;
-/** A side grows back a step only when every card would show this much. */
+/**
+ * A side returns to Normal only when every card would show this much (spec
+ * 0040's hysteresis, kept by spec 0150), so one card coming and going at the
+ * boundary never flips the size.
+ */
 export const GROW_SHOW = 0.6;
 
 const ZONE_H = 0.1333; // of board height (2/15): a line at full size
@@ -227,6 +241,13 @@ export interface LayoutInput {
    * Passed in, never stored here; it changes no number.
    */
   previousLayout?: Pick<Layout, "slots" | "boxes" | "lines"> | null | undefined;
+  /**
+   * Spec 0150 (stickiness) -- each side's noncreatures that stood on a middle
+   * line in the layout before (Layout.overflow): one of them moves back to
+   * the land row only with a card's room to spare. Passed in, never stored
+   * here; absent, every noncreature goes where it fits best.
+   */
+  previousOverflow?: Partial<Record<Side, readonly string[]>> | undefined;
 }
 
 /**
@@ -331,6 +352,11 @@ export interface Layout {
   overcrowded: string[];
   /** Spec 0093 -- each side's land row, for the next layout's previousLands. */
   lands: Record<Side, LandRow>;
+  /**
+   * Spec 0150 -- each side's noncreatures on a middle line (not at the land
+   * row's end), every pile member: the next layout's previousOverflow.
+   */
+  overflow: Record<Side, string[]>;
 }
 
 // --- geometry ---------------------------------------------------------------
@@ -373,6 +399,23 @@ export function kindOf(card: LayoutCard): Kind {
   if (card.kind === "creature") return "creature";
   if (card.kind === "land") return "land";
   return "other";
+}
+
+/**
+ * Spec 0150 (owner 2026-12-04, "Tokens by the lands") -- the order in which a
+ * side's other (noncreature) permanents reach the land row's right end, from
+ * the lands outward: 0 tokens (Treasure, Food, Clue...), 1 the other
+ * noncreature artifacts and enchantments (an uncrewed Vehicle, a face-down
+ * card, a Curse...), 2 planeswalkers and battles -- last, so on a crowded side
+ * they are the ones at the middle line's right end, nearest the creatures.
+ * Oldest first within a rank. Read from the snapshot's own type line (its main
+ * types, before the dash) and token flag; no rule is applied here. Which kind
+ * a card is (creature, land, other) stays the worker's (kindOf).
+ */
+export function regionRank(card: LayoutCard): 0 | 1 | 2 {
+  const main = card.types.split(/\s[—–-]\s/)[0] ?? "";
+  if (/\b(Planeswalker|Battle)\b/.test(main)) return 2;
+  return card.token === true ? 0 : 1;
 }
 
 /**
@@ -605,20 +648,10 @@ function planLine(
  */
 export const SHARE_GAP = 0.5;
 /**
- * Spec 0059 item 10 -- the least share of a card a shared line may show
- * before the next sharing (or a size step) is tried: the same half as any
- * line would be SHOW_MIN; the owner chose (2026-11-07) the canvas's rule:
- * a shared line is full as soon as its cards would overlap at all, so
- * cards stay side by side and the side shrinks after that (measured at
- * 1920x1080: the land line shared to 30 cards, the creature line to 47).
- */
-export const SHARE_SHOW = 1;
-
-/**
  * Spec 0059 item 10 -- two kinds sharing one line: the line's own kind from
- * its left end (as lands always start), the other permanents from its right
- * end -- the oldest at the very end, each newer one further in, so nobody
- * moves when one arrives -- with SHARE_GAP between. Each kind keeps to its
+ * its left end, the other permanents from its right end, with SHARE_GAP
+ * between (spec 0150: the creatures' last row and the noncreatures' overflow,
+ * planRegionSide). Each kind keeps to its
  * own stretch of the line; when the two would meet, both squeeze, each by
  * about the same share, so no card of one ever lies on a card of the other.
  */
@@ -935,6 +968,40 @@ function share<T>(slots: readonly T[], n: number): T[][] {
   );
 }
 
+/**
+ * Spec 0150 (owner 2026-12-04, "D+F": fill-first) -- a kind's slots over n
+ * lines, in arrival order, each of the first n - 1 lines taking as many as
+ * stand on it side by side (`holds`), the last the rest. So an arrival only
+ * ever joins the last line: no card moves between lines for it. Null when
+ * the last line would not hold its share side by side either: the even
+ * split (share) is used then, as before spec 0150.
+ */
+function fillFirst<T>(
+  slots: readonly T[],
+  n: number,
+  holds: (part: readonly T[]) => boolean,
+): T[][] | null {
+  if (n <= 1) return holds(slots) ? [[...slots]] : null;
+  const out: T[][] = [];
+  let from = 0;
+  for (let line = 0; line < n - 1; line++) {
+    // The most that hold from `from` on. A card more never shows the line
+    // more, so the parts that hold are a prefix: a binary search finds it.
+    let lo = from;
+    let hi = slots.length;
+    while (lo < hi) {
+      const mid = Math.ceil((lo + hi) / 2);
+      if (holds(slots.slice(from, mid))) lo = mid;
+      else hi = mid - 1;
+    }
+    out.push(slots.slice(from, lo));
+    from = lo;
+  }
+  const last = slots.slice(from);
+  out.push(last);
+  return holds(last) ? out : null;
+}
+
 /** A side's lines at one size: each line's kind, rectangle and plan. */
 interface SidePlan {
   scale: number;
@@ -966,24 +1033,19 @@ type LineKind = Kind | "front";
 const KIND_ORDER: readonly LineKind[] = ["front", "creature", "other", "land"];
 
 /**
- * Spec 0059 item 10 (owner 2026-11-07, "share a line before shrinking"):
- * which line the other permanents share when a side has more kinds of line
- * than its band holds -- first the land line, then the line of creatures
- * not in combat (behind the front line). The front line is never shared.
+ * Spec 0059 -- which line a side's other permanents share, if any. Since spec
+ * 0150: "land" when some stand at the land row's right end (planRegionSide),
+ * else "creature" when they share the creatures' last row.
  */
 export type Sharing = "land" | "creature";
-const SHARINGS: readonly (Sharing | null)[] = [null, "land", "creature"];
 
 /**
- * Spec 0040 — a side's lines at size s. Every kind present gets a line; a
- * spare line goes, one at a time, to the kind whose cards overlap most;
- * creature lines run from the middle of the table outward, the rest next,
- * land lines from the player's edge inward.
- *
- * Spec 0059 — with `sharing`, the other permanents take no line of their
- * own: they stand at the right end of the land line ("land") or of the
- * line of creatures not in combat ("creature"), planShared. Null when that
- * sharing cannot be (no other permanents, or nothing to share with).
+ * Spec 0040 — a side's lines at size s, for a side with no other permanents
+ * (spec 0150: those are placed by planRegionSide, which lays the rest
+ * through this). Every kind present gets a line; a spare line goes, one at a
+ * time, to the kind whose cards overlap most; creature lines run from the
+ * middle of the table outward, land lines from the player's edge inward.
+ * Spec 0150: creature lines fill one at a time (fillFirst).
  */
 function planSide(
   side: Side,
@@ -992,10 +1054,9 @@ function planSide(
   g: Geometry,
   extras: ReadonlyMap<LineKind, readonly number[]> = new Map(),
   pres: ReadonlyMap<LineKind, readonly number[]> = new Map(),
-  sharing: Sharing | null = null,
   /** Spec 0093 -- the land row's places (held ones too), nearest the anchor first. */
   lands?: readonly LandPlace[],
-): SidePlan | null {
+): SidePlan {
   const half = g.halves[side];
   const lineH = g.lineH * s;
   const pitch = g.linePitch * s;
@@ -1006,10 +1067,7 @@ function planSide(
   const anchor = landAnchor(g);
   const landPlaces =
     lands ?? (kinds.get("land") ?? []).map((_, i) => ({ slot: i, end: false, extra: 0 }));
-  const present = KIND_ORDER.filter((k) => (kinds.get(k)?.length ?? 0) > 0);
-  if (sharing && (!present.includes("other") || !present.includes(sharing))) return null;
-  // The kinds with lines of their own.
-  const own = sharing ? present.filter((k) => k !== "other") : present;
+  const own = KIND_ORDER.filter((k) => (kinds.get(k)?.length ?? 0) > 0);
   const count = new Map(own.map((k) => [k, 1]));
   const indices = (k: LineKind) => kinds.get(k)!.map((_, i) => i);
   const partOf = (k: LineKind, part: readonly number[]) => ({
@@ -1017,16 +1075,29 @@ function planSide(
     extra: part.map((i) => extras.get(k)?.[i] ?? 0),
     pre: part.map((i) => pres.get(k)?.[i] ?? 0),
   });
-  const plansOf = (k: LineKind, n: number) =>
-    k === "land"
-      ? planLandLines(landPlaces, n, x0, anchor, s, g, () => x1)
-      : share(indices(k), n).map((part) => {
-          const p = partOf(k, part);
-          return {
-            slots: part,
-            plan: planLine(p.tapped, x0, x1, s, g, true, p.extra, p.pre),
-          };
-        });
+  const lineOf = (k: LineKind, part: readonly number[]) => {
+    const p = partOf(k, part);
+    return planLine(p.tapped, x0, x1, s, g, true, p.extra, p.pre);
+  };
+  // Spec 0150: creature lines fill one at a time while that shows every
+  // creature whole; else (and the other kinds) evenly, as before.
+  const partsOf = (k: LineKind, n: number) =>
+    (k === "creature" && n > 1
+      ? fillFirst(indices(k), n, (part) => lineOf(k, part).showing >= 1 - 1e-9)
+      : null) ?? share(indices(k), n);
+  // Each kind's lines on n lines, worked out once (the spare-line loop asks again).
+  const planned = new Map<string, { slots: number[]; places?: number[]; plan: LinePlan }[]>();
+  const plansOf = (k: LineKind, n: number) => {
+    const key = `${k}:${n}`;
+    if (!planned.has(key))
+      planned.set(
+        key,
+        k === "land"
+          ? planLandLines(landPlaces, n, x0, anchor, s, g, () => x1)
+          : partsOf(k, n).map((part) => ({ slots: part, plan: lineOf(k, part) })),
+      );
+    return planned.get(key)!;
+  };
   // Spec 0093: a land row asks for a line only when its untapped places
   // would squeeze -- its tapped group closes up at the row's far end first.
   const showingOf = (k: LineKind, n: number) =>
@@ -1037,9 +1108,6 @@ function planSide(
     for (const k of own) {
       // The front line is one line: its cards face each other across the middle.
       if (k === "front") continue;
-      // A shared line stays one line (sharing is only ever for want of lines).
-      // Spec 0093: but lands may wrap, their stretch ending at the anchor.
-      if (k === sharing && k !== "land") continue;
       const showing = showingOf(k, count.get(k)!);
       if (showing < least) {
         least = showing;
@@ -1056,61 +1124,10 @@ function planSide(
   const lines: SidePlan["lines"] = [];
   let j = 0;
   for (const k of own) {
-    if (k === sharing) {
-      // The shared line: its own kind from the left, the others from the
-      // right, newest furthest in (so they are listed right to left).
-      const y = k === "land" ? fromEdge(0) : fromMiddle(j++);
-      if (k === "land") {
-        // Spec 0093: the lands grow left from the anchor, the others start
-        // just right of it and go right, oldest first -- they never meet.
-        // The lands may wrap onto lines of their own.
-        planLandLines(landPlaces, count.get(k)!, x0, anchor, s, g, (line) =>
-          line === 0 ? null : x1,
-        ).forEach((row, index) =>
-          lines.push({
-            kind: k,
-            index,
-            rect: { x: x0, y: fromEdge(index), w: (index === 0 ? anchor : x1) - x0, h: lineH },
-            ...row,
-            ...(index === 0 ? { shared: true } : {}),
-          }),
-        );
-        const theirs = indices("other");
-        const p = partOf("other", theirs);
-        const from = anchor + g.inset;
-        lines.push({
-          kind: "other",
-          index: 0,
-          rect: { x: from, y, w: x1 - from, h: lineH },
-          slots: theirs,
-          plan: planLine(p.tapped, from, x1, s, g, false, p.extra, p.pre),
-          shared: true,
-        });
-        continue;
-      }
-      const mine = indices(k);
-      const theirs = indices("other").reverse();
-      const both = planShared(partOf(k, mine), partOf("other", theirs), x0, x1, s, g);
-      for (const [kind, slots, p] of [
-        [k, mine, both.host],
-        ["other", theirs, both.others],
-      ] as const) {
-        lines.push({
-          kind,
-          index: 0,
-          rect: { x: p.x0, y, w: p.x1 - p.x0, h: lineH },
-          slots,
-          plan: p,
-          shared: true,
-        });
-      }
-      continue;
-    }
     plansOf(k, count.get(k)!).forEach((p, index) => {
       const y = k === "land" ? fromEdge(index) : fromMiddle(j++);
       // Spec 0093 Amendment 1: a land line no others share runs the whole width.
-      const w = x1 - x0;
-      lines.push({ kind: k, index, rect: { x: x0, y, w, h: lineH }, ...p });
+      lines.push({ kind: k, index, rect: { x: x0, y, w: x1 - x0, h: lineH }, ...p });
     });
   }
   return {
@@ -1118,70 +1135,386 @@ function planSide(
     lines,
     showing: Math.min(1, ...lines.map((l) => l.plan.fit ?? l.plan.showing)),
     fits: own.length <= total,
-    sharing,
+    sharing: null,
+  };
+}
+
+// --- the noncreature region (spec 0150) -----------------------------------------
+
+/**
+ * Spec 0150 (owner 2026-12-04, "D+F") -- a side's lines at size s when it has
+ * other (noncreature) permanents. `fill` is their slots in regionRank order.
+ *
+ * 1. The lands are laid exactly as with no other permanents (planSide without
+ *    them): the same lines, the same places, the same tapped group.
+ * 2. The others, in `fill` order, take the land row's right end, as many as
+ *    stand there side by side while every land keeps its line and its place
+ *    (the land guards: so no land closes up further or changes line for
+ *    them). The lands' first line then ends SHARE_GAP before them.
+ * 3. Stickiness: a noncreature that stood on a middle line last time
+ *    (`wasOverflow`) moves back to the land row only while one more card
+ *    would still fit there.
+ * 4. The rest (the overflow) stand right-aligned on the middle lines the
+ *    creatures leave free, the outermost first; when the creatures need that
+ *    line too, they share it: creatures from the left, the overflow at the
+ *    right end, SHARE_GAP between, both squeezing alike (planShared) only
+ *    when it is full -- never centred under the creatures.
+ * 5. Creatures take as few rows as show every creature whole, each filled
+ *    before the next opens (fillFirst; the even split when filling would
+ *    overlap), else every middle line there is.
+ *
+ * Null when the side's kinds need more lines than its band holds at this size.
+ */
+function planRegionSide(
+  side: Side,
+  kinds: ReadonlyMap<LineKind, readonly boolean[]>,
+  s: number,
+  g: Geometry,
+  extras: ReadonlyMap<LineKind, readonly number[]>,
+  pres: ReadonlyMap<LineKind, readonly number[]>,
+  lands: readonly LandPlace[] | undefined,
+  fill: readonly number[],
+  wasOverflow: ReadonlySet<number> | undefined,
+): SidePlan | null {
+  const half = g.halves[side];
+  const lineH = g.lineH * s;
+  const pitch = g.linePitch * s;
+  const total = Math.floor((half.h - lineH) / pitch + 1e-9) + 1;
+  const x0 = g.play.x + g.inset;
+  const x1 = g.play.x + g.play.w - g.inset;
+  const anchor = landAnchor(g);
+  const w = g.cardW * s;
+  const tilt = tiltOverhang(w, g.cardH * s);
+  const gap = SHARE_GAP * g.referencePitch * s;
+  const landPlaces =
+    lands ?? (kinds.get("land") ?? []).map((_, i) => ({ slot: i, end: false, extra: 0 }));
+  const partOf = (k: LineKind, part: readonly number[]) => ({
+    tapped: part.map((i) => kinds.get(k)![i]!),
+    extra: part.map((i) => extras.get(k)?.[i] ?? 0),
+    pre: part.map((i) => pres.get(k)?.[i] ?? 0),
+  });
+  type Part = ReturnType<typeof partOf>;
+  /** How wide a part stands side by side, tilt included. */
+  const wide = (p: Part) => planLine(p.tapped, 0, 1e9, s, g, false, p.extra, p.pre).used;
+  /** How wide fill's first k stand (each worked out once). */
+  const prefixWide = new Map<number, number>();
+  const fillWide = (k: number) => {
+    if (!prefixWide.has(k)) prefixWide.set(k, wide(partOf("other", fill.slice(0, k))));
+    return prefixWide.get(k)!;
+  };
+
+  // 1. The lands as they would stand with no other permanents at all.
+  const noOther = new Map(kinds);
+  noOther.delete("other");
+  const alone = planSide(side, noOther, s, g, extras, pres, lands);
+  if (!alone.fits) return null;
+  const aloneLands = alone.lines.filter((l) => l.kind === "land");
+  const landCount = Math.max(1, aloneLands.length);
+  /** The land guards: every land on the same line, at the same place, as with no others. */
+  const landsKept = (rows: readonly LandLinePlan[]) =>
+    rows.every((row, i) => {
+      const was = aloneLands[i];
+      if (!was) return row.slots.length === 0;
+      return (
+        row.slots.length === was.slots.length &&
+        row.slots.every((slot, n) => slot === was.slots[n]) &&
+        row.plan.xs.every((x, n) => Math.abs(x - was.plan.xs[n]!) < 1e-6)
+      );
+    });
+  const landRows = (first: number | null) =>
+    planLandLines(landPlaces, landCount, x0, anchor, s, g, (line) => (line === 0 ? first : x1));
+
+  // 2. The land row's end holding fill's first k (and, with `spare`, room for
+  // one more untapped card) -- or null when any land would move for it.
+  type Region = { start: number; first: number | null; rows: LandLinePlan[] };
+  const tried = new Map<string, Region | null>();
+  const regionFor = (k: number, spare = false): Region | null => {
+    const key = `${k}:${spare}`;
+    if (!tried.has(key)) tried.set(key, tryRegion(k, spare));
+    return tried.get(key)!;
+  };
+  const tryRegion = (k: number, spare: boolean): Region | null => {
+    if (k === 0 && !spare) return { start: x1, first: x1, rows: landRows(x1) };
+    const p = partOf("other", fill.slice(0, k));
+    if (spare) {
+      p.tapped.push(false);
+      p.extra.push(0);
+      p.pre.push(0);
+    }
+    const start = x1 - (spare ? wide(p) : fillWide(k));
+    if (start < anchor + g.inset) return null;
+    // The lands' first line ends a gap before the others; with no room for a
+    // land right of the anchor, it keeps left of it (spec 0093).
+    const room = start - gap - (anchor + g.inset);
+    const first = room >= tilt.left + w + tilt.right ? start - gap : null;
+    const rows = landRows(first);
+    return landsKept(rows) ? { start, first, rows } : null;
+  };
+  // A cheap bound first (cost only, the same answer): every land the first
+  // line has right of the spot must end, a lean's room on, before the
+  // others' gap -- a land past it could only keep its place by squeezing.
+  const line0 = aloneLands[0];
+  const landEdge = Math.max(
+    anchor + g.inset - gap,
+    ...(line0?.plan.xs ?? []).map((x, n) =>
+      x > anchor
+        ? x + w + (extras.get("land")?.[line0!.slots[n]!] ?? 0) * s + tilt.right
+        : -Infinity,
+    ),
+  );
+  const startOf = (k: number) => x1 - fillWide(k);
+  let bound = 0;
+  for (let top = fill.length; bound < top;) {
+    const mid = Math.ceil((bound + top) / 2);
+    if (startOf(mid) - gap >= landEdge - 1e-6) bound = mid;
+    else top = mid - 1;
+  }
+  // The most that fit (fewer always fit too, so a binary search finds it;
+  // the bound, the usual answer, is tried first).
+  let lo = regionFor(bound) ? bound : 0;
+  let hi = bound;
+  while (lo < hi) {
+    const mid = Math.ceil((lo + hi) / 2);
+    if (regionFor(mid)) lo = mid;
+    else hi = mid - 1;
+  }
+  // 3. Stickiness: back from a middle line only with a card's room to spare.
+  let k = lo;
+  while (
+    k > 0 &&
+    wasOverflow &&
+    fill.slice(0, k).some((i) => wasOverflow.has(i)) &&
+    !regionFor(k, true)
+  )
+    k--;
+  let region = regionFor(k)!;
+  let rest = fill.slice(k);
+
+  const front = (kinds.get("front")?.length ?? 0) > 0;
+  const creatures = (kinds.get("creature") ?? []).map((_, i) => i);
+  // The lines between the front line and the lands (`alone` fitting gives
+  // the creatures at least one; never fewer on a band of three lines or more).
+  const middle = total - landCount - (front ? 1 : 0);
+  if (creatures.length > 0 && middle < 1) return null;
+  let squeezed = false;
+  if (rest.length > 0 && middle < 1) {
+    // No middle line at all (a side in combat at Normal, its lands on two
+    // lines, no creatures behind the front): every other squeezes into the
+    // land row's end, as the lands would let them (spec 0059's land sharing).
+    k = fill.length;
+    rest = [];
+    squeezed = true;
+    const start = Math.max(anchor + g.inset, x1 - wide(partOf("other", fill)));
+    const room = start - gap - (anchor + g.inset);
+    const first = room >= tilt.left + w + tilt.right ? start - gap : null;
+    region = { start, first, rows: landRows(first) };
+  }
+  const restWide = rest.length > 0 ? wide(partOf("other", rest)) : 0;
+  const fromMiddle = (j: number) =>
+    side === "opponent" ? half.y + half.h - lineH - j * pitch : half.y + j * pitch;
+  const fromEdge = (j: number) =>
+    side === "opponent" ? half.y + j * pitch : half.y + half.h - lineH - j * pitch;
+  const creatureLine = (part: readonly number[], a: number, b: number) => {
+    const p = partOf("creature", part);
+    return planLine(p.tapped, a, b, s, g, true, p.extra, p.pre);
+  };
+  const holdsWhole = (part: readonly number[]) => creatureLine(part, x0, x1).showing >= 1 - 1e-9;
+  const otherLine = (part: readonly number[], a: number, b: number) => {
+    const p = partOf("other", part);
+    return planLine(p.tapped, a, b, s, g, false, p.extra, p.pre);
+  };
+
+  // 4 and 5. The lines with the creatures on c rows.
+  type Built = { lines: SidePlan["lines"]; creatureShow: number; sharesCreatures: boolean };
+  const build = (c: number, filled: boolean): Built => {
+    const lines: SidePlan["lines"] = [];
+    let j = 0;
+    if (front) {
+      const idx = (kinds.get("front") ?? []).map((_, i) => i);
+      const p = partOf("front", idx);
+      const plan = planLine(p.tapped, x0, x1, s, g, true, p.extra, p.pre);
+      lines.push({
+        kind: "front",
+        index: 0,
+        rect: { x: x0, y: fromMiddle(j), w: x1 - x0, h: lineH },
+        slots: idx,
+        plan,
+      });
+      j++;
+    }
+    // The overflow's line: the outermost middle one.
+    const overflowLine = (front ? 1 : 0) + middle - 1;
+    const shareLast = rest.length > 0 && c > 0 && j + c - 1 === overflowLine;
+    const ow = restWide;
+    const rows =
+      c <= 1
+        ? [creatures]
+        : filled
+          ? (fillFirst(creatures, c, holdsWhole) ?? share(creatures, c))
+          : share(creatures, c);
+    let creatureShow = 1;
+    rows.forEach((part, index) => {
+      const y = fromMiddle(j + index);
+      if (shareLast && index === rows.length - 1) {
+        const cw = wide(partOf("creature", part));
+        if (cw + gap + ow <= x1 - x0 + 1e-9) {
+          // Room for both side by side: creatures centred in their stretch.
+          const end = x1 - ow - gap;
+          const plan = creatureLine(part, x0, end);
+          lines.push({
+            kind: "creature",
+            index,
+            rect: { x: x0, y, w: end - x0, h: lineH },
+            slots: part,
+            plan,
+            shared: true,
+          });
+          lines.push({
+            kind: "other",
+            index: 1,
+            rect: { x: x1 - ow, y, w: ow, h: lineH },
+            slots: rest,
+            plan: otherLine(rest, x1 - ow, x1),
+            shared: true,
+          });
+          creatureShow = Math.min(creatureShow, plan.showing);
+        } else {
+          const both = planShared(partOf("creature", part), partOf("other", rest), x0, x1, s, g);
+          lines.push({
+            kind: "creature",
+            index,
+            rect: { x: both.host.x0, y, w: both.host.x1 - both.host.x0, h: lineH },
+            slots: part,
+            plan: both.host,
+            shared: true,
+          });
+          lines.push({
+            kind: "other",
+            index: 1,
+            rect: { x: both.others.x0, y, w: both.others.x1 - both.others.x0, h: lineH },
+            slots: rest,
+            plan: both.others,
+            shared: true,
+          });
+          creatureShow = Math.min(creatureShow, both.host.showing, both.others.showing);
+        }
+      } else {
+        const plan = creatureLine(part, x0, x1);
+        lines.push({
+          kind: "creature",
+          index,
+          rect: { x: x0, y, w: x1 - x0, h: lineH },
+          slots: part,
+          plan,
+        });
+        creatureShow = Math.min(creatureShow, plan.showing);
+      }
+    });
+    if (rest.length > 0 && !shareLast) {
+      // The overflow on the middle lines the creatures leave, right-aligned:
+      // the outermost first, each side by side before the next inward opens.
+      const free: number[] = [];
+      for (let L = overflowLine; L >= j + c; L--) free.push(L);
+      let from = 0;
+      free.forEach((L, t) => {
+        let to = rest.length;
+        if (t < free.length - 1) {
+          to = from;
+          while (
+            to < rest.length &&
+            wide(partOf("other", rest.slice(from, to + 1))) <= x1 - x0 + 1e-9
+          )
+            to++;
+        }
+        const part = rest.slice(from, to);
+        from = to;
+        if (part.length === 0) return;
+        const start = Math.max(x0, x1 - wide(partOf("other", part)));
+        lines.push({
+          kind: "other",
+          index: 1 + t,
+          rect: { x: start, y: fromMiddle(L), w: x1 - start, h: lineH },
+          slots: part,
+          plan: otherLine(part, start, x1),
+        });
+      });
+    }
+    region.rows.forEach((row, index) => {
+      const withOthers = index === 0 && k > 0;
+      const right = withOthers ? (region.first ?? anchor) : x1;
+      lines.push({
+        kind: "land",
+        index,
+        rect: { x: x0, y: fromEdge(index), w: right - x0, h: lineH },
+        ...row,
+        ...(withOthers ? { shared: true } : {}),
+      });
+    });
+    if (k > 0) {
+      // The land row's end: fill's first k, from the lands outward to the rail.
+      const part = fill.slice(0, k);
+      const start = squeezed ? region.start : x1 - fillWide(k);
+      lines.push({
+        kind: "other",
+        index: 0,
+        rect: { x: start, y: fromEdge(0), w: x1 - start, h: lineH },
+        slots: part,
+        plan: otherLine(part, start, x1),
+        shared: true,
+      });
+    }
+    return { lines, creatureShow, sharesCreatures: shareLast };
+  };
+  // Creature rows: as few as show every creature whole, else every middle line.
+  let chosen: Built | null = null;
+  const most = creatures.length > 0 ? middle : 0;
+  for (let c = creatures.length > 0 ? 1 : 0; c <= most; c++) {
+    // (Cost only: rows that would not hold them whole on whole lines will
+    // not with the overflow beside them either; only the last is ever kept.)
+    if (c > 0 && c < most && !fillFirst(creatures, c, holdsWhole)) continue;
+    chosen = build(c, true);
+    if (c > 1 && chosen.creatureShow < 1 - 1e-9) chosen = build(c, false);
+    if (chosen.creatureShow >= 1 - 1e-9) break;
+  }
+  chosen ??= build(0, false);
+  return {
+    scale: s,
+    lines: chosen.lines,
+    showing: Math.min(1, ...chosen.lines.map((l) => l.plan.fit ?? l.plan.showing)),
+    fits: true,
+    sharing: k > 0 ? "land" : chosen.sharesCreatures ? "creature" : null,
   };
 }
 
 /**
- * Spec 0040 — a side's size: the largest step at which every card shows at
- * least SHOW_MIN of itself (GROW_SHOW for a step above the side's previous
- * size); at the floor, whatever it takes, overcrowded below the sliver.
- *
- * Spec 0059 — at each size, a side with more kinds of line than its band
- * holds first lets the other permanents share the land line, then the line
- * of creatures not in combat; only when no sharing shows every card well
- * enough does it step down. So a side in combat stays full size until a
- * shared line itself runs out of room.
+ * Spec 0040 as amended by spec 0150 — a side's size: Normal (100%) when every
+ * card shows at least SHOW_MIN of itself, GROW_SHOW to come back from
+ * Compact (75%); at Compact, whatever it takes, overcrowded below the sliver.
+ * A side with other permanents is laid by planRegionSide, else by planSide.
  */
 function sizeSide(
   side: Side,
   kinds: ReadonlyMap<LineKind, readonly boolean[]>,
   g: Geometry,
   previous: number | undefined,
-  extras: ReadonlyMap<LineKind, readonly number[]> = new Map(),
-  pres: ReadonlyMap<LineKind, readonly number[]> = new Map(),
-  lands?: readonly LandPlace[],
+  extras: ReadonlyMap<LineKind, readonly number[]>,
+  pres: ReadonlyMap<LineKind, readonly number[]>,
+  lands: readonly LandPlace[],
+  fill: readonly number[],
+  wasOverflow: ReadonlySet<number> | undefined,
 ): SidePlan & { overcrowded: boolean } {
   let floor: SidePlan | null = null;
   for (const s of SIZE_STEPS) {
     const needed = previous !== undefined && s > previous + 1e-9 ? GROW_SHOW : SHOW_MIN;
-    floor = null;
-    // Spec 0093: the plan whose land row is least squeezed, when none has it whole.
-    let best: SidePlan | null = null;
-    let bestFit = -1;
-    for (const sharing of SHARINGS) {
-      const plan = planSide(side, kinds, s, g, extras, pres, sharing, lands);
-      // Phase 10 A-11/A-12: a size whose band holds fewer lines than the
-      // side needs is never taken (its lines would cover each other).
-      if (!plan || !plan.fits) continue;
-      floor ??= plan;
-      // Spec 0093: a shared land line's lands squeeze as on a line of their own.
-      const shared = Math.min(
-        1,
-        ...plan.lines.filter((l) => l.shared && l.kind !== "land").map((l) => l.plan.showing),
-      );
-      const ok = plan.showing >= needed - 1e-9 && shared >= SHARE_SHOW - 1e-9;
-      // Spec 0093: a land row whose untapped places would squeeze wants a
-      // line too -- the others share the land line (or the creatures') so
-      // the lands can wrap, and no place you click moves. Else the least
-      // squeezed row, as before.
-      const landFit = Math.min(
-        1,
-        ...plan.lines.filter((l) => l.kind === "land").map((l) => l.plan.fit ?? 1),
-      );
-      if (ok) {
-        if (landFit >= 1 - 1e-9) return { ...plan, overcrowded: false };
-        if (landFit > bestFit + 1e-9) {
-          best = plan;
-          bestFit = landFit;
-        }
-        continue;
-      }
-      // Spec 0059: sharing is only for want of lines (spec 0093: lands
-      // squeezed on their line want one too).
-      if (sharing === null && landFit >= 1 - 1e-9) break;
-    }
-    if (best) return { ...best, overcrowded: false };
+    const plan =
+      fill.length > 0
+        ? planRegionSide(side, kinds, s, g, extras, pres, lands, fill, wasOverflow)
+        : planSide(side, kinds, s, g, extras, pres, lands);
+    // Phase 10 A-11/A-12: a size whose band holds fewer lines than the side
+    // needs is never taken (its lines would cover each other).
+    if (!plan || !plan.fits) continue;
+    floor = plan;
+    if (plan.showing >= needed - 1e-9) return { ...plan, overcrowded: false };
   }
   return { ...floor!, overcrowded: floor!.showing < SLIVER - 1e-9 };
 }
@@ -1301,6 +1634,7 @@ export function layout(input: LayoutInput, viewport: Viewport): Layout {
   /** Each attacker slot placed: its members and its box, left to right. */
   const attackSlots: { members: LayoutCard[]; box: Box; lead: string }[] = [];
   const lands = {} as Record<Side, LandRow>;
+  const overflow: Record<Side, string[]> = { viewer: [], opponent: [] };
   for (const side of sides) {
     const kinds = new Map<LineKind, LayoutCard[][]>();
     for (const kind of KIND_ORDER) {
@@ -1364,7 +1698,34 @@ export function layout(input: LayoutInput, viewport: Viewport): Layout {
     });
     const row = landRow(landSlots, landKeys, extras.get("land") ?? [], before, turn ?? kept?.turn);
     lands[side] = row.row;
-    const plan = sizeSide(side, tapped, g, input.previousScale?.[side], extras, pres, row.places);
+    // Spec 0150: the other permanents' order towards the land row's end
+    // (regionRank, then arrival), and which stood on a middle line last time.
+    const otherSlots = kinds.get("other") ?? [];
+    const fill = otherSlots
+      .map((members, i) => ({ i, rank: regionRank(members[0]!) }))
+      .sort((a, b) => a.rank - b.rank || a.i - b.i)
+      .map((x) => x.i);
+    const wasIds = input.previousOverflow?.[side];
+    const was = wasIds ? new Set(wasIds) : undefined;
+    const wasOverflow = was
+      ? new Set(otherSlots.flatMap((members, i) => (members.some((c) => was.has(c.id)) ? [i] : [])))
+      : undefined;
+    const plan = sizeSide(
+      side,
+      tapped,
+      g,
+      input.previousScale?.[side],
+      extras,
+      pres,
+      row.places,
+      fill,
+      wasOverflow,
+    );
+    overflow[side] = plan.lines.flatMap((line) =>
+      line.kind === "other" && line.index > 0
+        ? line.slots.flatMap((i) => otherSlots[i]!.map((c) => c.id))
+        : [],
+    );
     scales[side] = plan.scale;
     sharing[side] = plan.sharing;
     if (plan.overcrowded) overcrowded.push(side);
@@ -1498,7 +1859,7 @@ export function layout(input: LayoutInput, viewport: Viewport): Layout {
   });
 
   if (input.previousLayout) keepUnchanged(input.previousLayout, slots, boxes, lines);
-  return { geometry: g, boxes, slots, rowOf, lines, scales, sharing, overcrowded, lands };
+  return { geometry: g, boxes, slots, rowOf, lines, scales, sharing, overcrowded, lands, overflow };
 }
 
 function sameBox(a: Box, b: Box): boolean {

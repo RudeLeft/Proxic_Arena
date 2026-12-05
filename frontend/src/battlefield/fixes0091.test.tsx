@@ -306,9 +306,13 @@ const others = (seat: number, kind: "creature" | "artifact") =>
   Array.from({ length: 12 }, (_, i) =>
     kind === "creature"
       ? permanent(`card:${100 + i}`, seat, `Bystander ${i}`)
-      : permanent(`card:${200 + i}`, seat, `Trinket ${i}`, {
+      : // Spec 0150: tokens reach the land row's end first, oldest first --
+        // so a dozen older tokens put the Treasures last, at the middle
+        // line's right end, under the casting card.
+        permanent(`card:${200 + i}`, seat, `Trinket ${i}`, {
           kind: "artifact",
-          types: "Artifact",
+          types: "Token Artifact",
+          token: true,
           power: null,
           toughness: null,
         }),

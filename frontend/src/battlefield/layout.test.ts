@@ -8,6 +8,8 @@ import {
   FAN_EXTRA,
   GROW_SHOW,
   HAND_ORIGIN,
+  SIZE_STEPS,
+  regionRank,
   LAND_GAP,
   OPPONENT_HAND_ORIGIN,
   TAPPED_ORIGIN,
@@ -104,6 +106,8 @@ const right = (b: Box) => b.x + b.w;
 /** The card's outline as drawn: a tilted card reaches past its box. */
 const reach = (b: Box) =>
   b.rotation === TAPPED_TILT ? tiltOverhang(b.w, b.h) : { left: 0, right: 0 };
+/** A box's place and size, not its drawing order (which counts every line of the side). */
+const placeOf = (b: Box) => ({ ...b, z: 0 });
 /** Each line, by id. */
 const linesOf = (out: ReturnType<typeof layout>) => new Map(out.lines.map((l) => [l.id, l]));
 
@@ -232,6 +236,22 @@ describe("continuity (§7.42 as amended: PHASE 7 AMENDMENT 2)", () => {
       if (a.rowOf.get(c.id) !== b.rowOf.get(c.id) || a.scales[side] !== b.scales[side]) {
         groups.add(`${c.seat}:${c.kind}`);
       }
+    }
+    // Spec 0093 Amendment 1: a land line that carries on right of the spot
+    // re-splits when its left stretch holds one land more or fewer -- the
+    // same capacity point within one line (today's code does it too, on a
+    // board of lands alone). Spec 0150 lays the lands as with no others, so
+    // these boards now reach it: that land group is exempt, nothing else.
+    const rightOfSpot = (out: ReturnType<typeof layout>, c: LayoutCard) =>
+      out.boxes.get(c.id)!.x > landAnchor(out.geometry);
+    for (const c of input.battlefield) {
+      if (c.kind === "land" && rightOfSpot(a, c) !== rightOfSpot(b, c))
+        groups.add(`${c.seat}:${c.kind}`);
+    }
+    // Spec 0150: the others' overflow shares the creatures' last row, so
+    // when the creatures change rows the overflow's stretch changes with them.
+    for (const c of input.battlefield) {
+      if (c.kind === "other" && groups.has(`${c.seat}:creature`)) groups.add(`${c.seat}:other`);
     }
     return groups;
   }
@@ -391,30 +411,34 @@ describe("lines (spec 0040, replacing §7.52a L3, L4)", () => {
           const line = lines.get(slot.row)!;
           for (const id of slot.ids) expect(kindOf(byId.get(id)!)).toBe(line.kind);
         }
-        // From the middle outward: creatures, then the rest, then lands at the
-        // edge -- or (spec 0059) the rest sharing the land line.
+        // From the middle outward: creatures, then lands at the edge. Spec
+        // 0150 (owner 2026-12-04): the rest stand on the land line at the edge
+        // (other-1), else (other-2 on) no nearer the middle than the
+        // creatures' last row -- on it only when they share it -- never
+        // further out than the lands.
         for (const side of ["viewer", "opponent"] as const) {
           const mid = viewport.height / 2;
-          const distance = (kind: string) =>
+          const distance = (pick: (l: (typeof out.lines)[number]) => boolean) =>
             out.lines
-              .filter((l) => l.side === side && l.kind === kind)
+              .filter((l) => l.side === side && pick(l))
               .map((l) => Math.abs(l.rect.y + l.rect.h / 2 - mid));
-          const creature = distance("creature");
-          const other = distance("other");
-          const land = distance("land");
-          if (creature.length && other.length) {
-            if (out.sharing[side] === "creature") {
-              expect(Math.max(...creature)).toBeCloseTo(Math.min(...other), 6);
-            } else expect(Math.max(...creature)).toBeLessThan(Math.min(...other));
-          }
+          const creature = distance((l) => l.kind === "creature");
+          const land = distance((l) => l.kind === "land");
+          const atLands = distance((l) => l.id === `${side}:other-1`);
+          const middle = out.lines.filter(
+            (l) => l.side === side && l.kind === "other" && l.id !== `${side}:other-1`,
+          );
           if (land.length && creature.length) {
             expect(Math.min(...land)).toBeGreaterThan(Math.max(...creature));
           }
-          if (land.length && other.length) {
-            if (out.sharing[side] === "land") {
-              // Spec 0093: on the land line at the edge; lands may wrap inward.
-              expect(Math.max(...land)).toBeCloseTo(Math.max(...other), 6);
-            } else expect(Math.min(...land)).toBeGreaterThan(Math.max(...other));
+          for (const d of atLands) expect(d).toBeCloseTo(Math.max(...land), 6);
+          for (const l of middle) {
+            const d = Math.abs(l.rect.y + l.rect.h / 2 - mid);
+            if (creature.length) {
+              if (l.shared) expect(d).toBeCloseTo(Math.max(...creature), 6);
+              else expect(d).toBeGreaterThan(Math.max(...creature));
+            }
+            if (land.length) expect(d).toBeLessThan(Math.min(...land));
           }
         }
       }
@@ -430,7 +454,9 @@ describe("lines (spec 0040, replacing §7.52a L3, L4)", () => {
   });
 
   it("F-0040-C: cards overlap down to half before anything shrinks", () => {
-    const creatures = many(24, 1, "creature");
+    // Spec 0150: 24 creatures now take the middle line (two clean rows, the
+    // others at the land row's end) -- so 40, more than two rows hold.
+    const creatures = many(40, 1, "creature");
     const out = layout(
       {
         viewerSeat: 1,
@@ -439,12 +465,19 @@ describe("lines (spec 0040, replacing §7.52a L3, L4)", () => {
       },
       vp,
     );
-    // 24 creatures in one full-width line: they overlap, but each shows half.
+    // Two full-width creature rows: they overlap, but each card shows half.
     expect(out.scales.viewer).toBe(1);
-    const xs = creatures.map((c) => out.boxes.get(c.id)!.x).sort((a, b) => a - b);
-    const least = Math.min(...xs.slice(1).map((x, i) => x - xs[i]!));
-    expect(least).toBeLessThan(out.geometry.cardW);
-    expect(least).toBeGreaterThanOrEqual(SHOW_MIN * out.geometry.cardW - EPS);
+    const rows = new Set(creatures.map((c) => out.rowOf.get(c.id)));
+    expect(rows).toEqual(new Set(["viewer:creature-1", "viewer:creature-2"]));
+    for (const row of rows) {
+      const xs = creatures
+        .filter((c) => out.rowOf.get(c.id) === row)
+        .map((c) => out.boxes.get(c.id)!.x)
+        .sort((a, b) => a - b);
+      const least = Math.min(...xs.slice(1).map((x, i) => x - xs[i]!));
+      expect(least).toBeLessThan(out.geometry.cardW);
+      expect(least).toBeGreaterThanOrEqual(SHOW_MIN * out.geometry.cardW - EPS);
+    }
   });
 
   it("F-0040-C: a horde takes the line no other kind needs, before shrinking", () => {
@@ -458,9 +491,10 @@ describe("lines (spec 0040, replacing §7.52a L3, L4)", () => {
   it("F-0040-C: the biggest boards shrink in steps, each card still showing half", () => {
     for (const viewport of [vp, { width: 1920, height: 947 }]) {
       const out = layout(scenarioBoard("commander")!, viewport);
-      // A step, always; below full size at 1920x1080 (a browser window
-      // is wider for its height, and fits it whole).
-      expect([1, 0.9, 0.8, 0.75, 0.7]).toContain(out.scales.viewer);
+      // A step, always (spec 0150: Normal or Compact, nothing between);
+      // below full size at 1920x1080 (a browser window is wider for its
+      // height, and fits it whole).
+      expect([1, 0.75]).toContain(out.scales.viewer);
       if (viewport === vp) expect(out.scales.viewer).toBeLessThan(1);
       expect(out.overcrowded).toEqual([]);
       for (const slot of out.slots) {
@@ -513,12 +547,13 @@ describe("lines (spec 0040, replacing §7.52a L3, L4)", () => {
       // anchor) is not what sizes the side.
       battlefield: [...many(n, 1, "creature"), ...many(16, 1, "other"), ...many(3, 1, "land")],
     });
-    // Some board is full size when seen fresh, yet stays at 90% after a
-    // 90% layout: growing back needs GROW_SHOW, not SHOW_MIN.
+    // Some board is full size when seen fresh, yet stays Compact after a
+    // Compact layout: growing back needs GROW_SHOW, not SHOW_MIN (spec 0150:
+    // Compact is 75%, the only step).
     const held = Array.from({ length: 60 }, (_, i) => i + 20).filter((n) => {
       const fresh = layout(input(n), vp).scales.viewer;
-      const after = layout({ ...input(n), previousScale: { viewer: 0.9 } }, vp).scales.viewer;
-      return fresh === 1 && after === 0.9;
+      const after = layout({ ...input(n), previousScale: { viewer: 0.75 } }, vp).scales.viewer;
+      return fresh === 1 && after === 0.75;
     });
     expect(held.length).toBeGreaterThan(0);
     expect(GROW_SHOW).toBeGreaterThan(SHOW_MIN);
@@ -1039,7 +1074,7 @@ describe("sharing a line before shrinking (spec 0059)", () => {
     });
   });
 
-  it("F-0059-B as amended by 0093: lands grow left from the anchor, the others right of it, oldest first", () => {
+  it("F-0059-B as amended by 0150: the lands stand as with no others, the others at the land row's right end, oldest first", () => {
     const mine = side(2, 1, 3, 4);
     const out = layout({ viewerSeat: 1, hand: [], battlefield: all(mine) }, vp);
     const g = out.geometry;
@@ -1049,26 +1084,34 @@ describe("sharing a line before shrinking (spec 0059)", () => {
     // The same line (ids unchanged, so the cards Glide, never jump: P10-R1).
     expect(land.rect.y).toBe(other.rect.y);
     expect(land.shared && other.shared).toBe(true);
+    expect(out.sharing.viewer).toBe("land");
     for (const c of mine.others) expect(out.rowOf.get(c.id)).toBe("viewer:other-1");
     for (const c of mine.lands) expect(out.rowOf.get(c.id)).toBe("viewer:land-1");
-    // Spec 0093: every land left of the anchor, the oldest other just right
-    // of it, each newer one further right -- so nobody moves when one arrives.
-    const anchor = landAnchor(g);
-    for (const c of mine.lands) {
-      const b = out.boxes.get(c.id)!;
-      expect(right(b) + tiltOverhang(b.w, b.h).right).toBeLessThanOrEqual(anchor - g.inset + EPS);
-    }
+    // Spec 0150's land guards: every land exactly where it stands with no
+    // others; the lands' stretch ends SHARE_GAP before the others, which run
+    // to the line's right end, oldest nearest the lands.
+    const bare = layout(
+      { viewerSeat: 1, hand: [], battlefield: all(mine).filter((c) => c.kind !== "other") },
+      vp,
+    );
+    for (const c of mine.lands)
+      expect(placeOf(out.boxes.get(c.id)!)).toEqual(placeOf(bare.boxes.get(c.id)!));
     const xs = mine.others.map((c) => out.boxes.get(c.id)!.x);
-    expect(xs[0]!).toBeCloseTo(anchor + g.inset, 6);
     expect(xs[1]!).toBeGreaterThan(xs[0]!);
     expect(xs[2]!).toBeGreaterThan(xs[1]!);
-    // The owner's rule (2026-11-07, SHARE_SHOW = 1): a shared line never
-    // squeezes its others -- 14 others would overlap right of the anchor,
-    // so they share the creatures' line instead, every card side by side.
+    expect(right(out.boxes.get(mine.others[2]!.id)!)).toBeCloseTo(g.play.w - g.inset, 6);
+    expect(land.rect.x + land.rect.w).toBeCloseTo(other.rect.x - 0.5 * g.referencePitch, 6);
+    expect(other.rect.x).toBeGreaterThan(landAnchor(g));
+    // 14 others: as many as fit stay at the land row's end, the rest stand at
+    // the right end of the creatures' line behind the front, every card side
+    // by side and full size -- never centred under the creatures.
     const tight = side(2, 1, 14, 4);
     const unsqueezed = layout({ viewerSeat: 1, hand: [], battlefield: all(tight) }, vp);
-    expect(unsqueezed.sharing.viewer).toBe("creature");
+    expect(unsqueezed.scales.viewer).toBe(1);
     const sharedRows = linesOf(unsqueezed);
+    const overflow = sharedRows.get("viewer:other-2")!;
+    expect(overflow.rect.y).toBe(sharedRows.get("viewer:creature-2")!.rect.y);
+    expect(overflow.rect.x + overflow.rect.w).toBeCloseTo(g.play.w - g.inset, 6);
     for (const [id, line] of sharedRows) {
       if (!line.shared || line.kind === "land") continue;
       const xs = unsqueezed.slots
@@ -1078,7 +1121,8 @@ describe("sharing a line before shrinking (spec 0059)", () => {
       for (let k = 1; k < xs.length; k++)
         expect(xs[k]! - xs[k - 1]!, id).toBeGreaterThanOrEqual(g.cardW - EPS);
     }
-    // Outside combat nothing shares: three kinds, three lines, as before.
+    // Outside combat too: three others, at the land row's end (spec 0150; they
+    // had a middle line of their own before).
     const calm = layout(
       {
         viewerSeat: 1,
@@ -1087,32 +1131,42 @@ describe("sharing a line before shrinking (spec 0059)", () => {
       },
       vp,
     );
-    expect(calm.sharing.viewer).toBeNull();
+    expect(calm.sharing.viewer).toBe("land");
     expect(calm.rowOf.get(mine.others[0]!.id)).toBe("viewer:other-1");
-    expect(linesOf(calm).get("viewer:other-1")!.shared).toBeUndefined();
+    expect(linesOf(calm).get("viewer:other-1")!.rect.y).toBe(
+      linesOf(calm).get("viewer:land-1")!.rect.y,
+    );
   });
 
-  it("F-0059-B: the order -- the land line, then the creature line behind the front, then a size step", () => {
-    // Few lands: the others share the land line.
-    expect(
-      layout({ viewerSeat: 1, hand: [], battlefield: all(side(2, 2, 3, 6)) }, vp).sharing.viewer,
-    ).toBe("land");
-    // So many others that sharing the land line would make them overlap (the
-    // owner's rule; since 0093 they have the stretch right of the anchor):
-    // they share the creatures' line instead, full size.
+  it("F-0059-B as amended by 0150: the order -- the land row's end, then the middle line's right end beside the creatures, then a size step", () => {
+    // Few others: all at the land row's end.
+    const few = layout({ viewerSeat: 1, hand: [], battlefield: all(side(2, 2, 3, 6)) }, vp);
+    expect(few.sharing.viewer).toBe("land");
+    expect(few.lines.filter((l) => l.side === "viewer" && l.kind === "other")).toHaveLength(1);
+    // More others than the land row's end holds side by side: the rest stand
+    // at the right end of the creatures' line behind the front, full size.
     const crowded = side(2, 2, 12, 4);
     const out = layout({ viewerSeat: 1, hand: [], battlefield: all(crowded) }, vp);
     expect(out.scales.viewer).toBe(1);
-    expect(out.sharing.viewer).toBe("creature");
     const lines = linesOf(out);
-    expect(lines.get("viewer:other-1")!.rect.y).toBe(lines.get("viewer:creature-2")!.rect.y);
+    expect(lines.get("viewer:other-2")!.rect.y).toBe(lines.get("viewer:creature-2")!.rect.y);
+    expect(lines.get("viewer:other-2")!.shared && lines.get("viewer:creature-2")!.shared).toBe(
+      true,
+    );
+    // Creatures from the left, the others from the right, a gap between.
+    const creatureLine = lines.get("viewer:creature-2")!;
+    expect(creatureLine.rect.x + creatureLine.rect.w).toBeLessThan(
+      lines.get("viewer:other-2")!.rect.x,
+    );
     for (const c of crowded.creatures) expect(out.rowOf.get(c.id)).toBe("viewer:creature-2");
     for (const c of crowded.attackers) expect(out.rowOf.get(c.id)).toBe("viewer:creature-1");
     // The front line is never shared.
     expect(lines.get("viewer:creature-1")!.shared).toBeUndefined();
     // And when no shared line has room, the side steps down a size.
     // (Spec 0093: 8 lands, not 26 -- 26 different lands now crowd the row beside the anchor.)
-    const busy = layout({ viewerSeat: 1, hand: [], battlefield: all(side(2, 20, 14, 8)) }, vp);
+    // (Spec 0150: 20 creatures now fill their row and the others take the
+    // land row's end, so it takes 40 to run out of room.)
+    const busy = layout({ viewerSeat: 1, hand: [], battlefield: all(side(2, 40, 14, 8)) }, vp);
     expect(busy.scales.viewer).toBeLessThan(1);
     // Every card in every case still shows at least half of itself -- but
     // (spec 0093) a land row's tapped group, which closes up to a sliver
@@ -1134,8 +1188,8 @@ describe("sharing a line before shrinking (spec 0059)", () => {
 
   it("F-0059-B: on the canvas's slider mix a side in combat stays full size to about 30 cards", () => {
     // The canvas's mix: a quarter fighting, a fifth other creatures, 15%
-    // other permanents, the rest lands. The owner's rule (SHARE_SHOW = 1):
-    // a shared line is full as soon as its cards would overlap.
+    // other permanents, the rest lands. (Spec 0150: the others stand at the
+    // land row's end, the rest at the middle line's right end.)
     for (let n = 4; n <= 28; n++) {
       const a = Math.round(n * 0.25);
       const c = Math.round(n * 0.2);
@@ -1236,17 +1290,20 @@ describe("the land line (spec 0059)", () => {
       {
         viewerSeat: 1,
         hand: [],
-        battlefield: [...many(3, 1, "creature"), ...many(3, 1, "other"), ...many(3, 1, "land")],
+        // Spec 0150: creatures enough for two rows (the others stand at the
+        // land row's end, so the middle line is the creatures' second row).
+        battlefield: [...many(20, 1, "creature"), ...many(3, 1, "other"), ...many(3, 1, "land")],
       },
       vp,
     );
     const lines = linesOf(out);
     // The contract's rows: the creature line at the middle, the next a pitch on.
     expect(lines.get("viewer:creature-1")!.rect.y).toBeCloseTo((1 - (0.3642 + 0.1333)) * 1080, 6);
-    expect(lines.get("viewer:other-1")!.rect.y).toBeCloseTo(
+    expect(lines.get("viewer:creature-2")!.rect.y).toBeCloseTo(
       (1 - (0.3642 + 0.1333) + (0.2302 - 0.0964)) * 1080,
       6,
     );
+    expect(lines.get("viewer:other-1")!.rect.y).toBe(lines.get("viewer:land-1")!.rect.y);
     // The land line about 10 px lower than the contract's third row.
     const was = (1 - 0.0964 - 0.1333) * 1080;
     expect(lines.get("viewer:land-1")!.rect.y - was).toBeGreaterThan(9);
@@ -1866,10 +1923,11 @@ describe("lands that stay put (spec 0093)", () => {
     expect(new Set(at(14).slots.map((sl) => sl.row)).size).toBe(2);
   });
 
-  it("capacity (Amendment 1): with no line to spare, tapping a full row moves no untapped place -- the tapped group closes up, then carries on right of the spot; full size, nothing shared", () => {
+  it("capacity (Amendment 1): with no line to spare, tapping a full row moves no untapped place -- the tapped group closes up, then carries on right of the spot; full size, the lands as with no others", () => {
     const vp = { width: 1920, height: 1080 };
-    // Creatures and others take the two lines from the middle.
-    const rest = [...many(4, 1, "creature"), ...many(6, 1, "other")];
+    // Creatures take the two lines from the middle (spec 0150: the others
+    // stand at the land row's end, or the middle line's, never the lands').
+    const rest = [...many(20, 1, "creature"), ...many(6, 1, "other")];
     const lands = ["Swamp", "Island", "Watery Grave", "Drowned Catacomb"].map((n) => land(n));
     const boards = [lands];
     const tapped = new Set<string>();
@@ -1882,9 +1940,12 @@ describe("lands that stay put (spec 0093)", () => {
       vp,
     );
     const anchor = landAnchor(outs[0]!.geometry);
+    // Spec 0150's land guards: the lands stand as with no others at all.
+    const bare = play(boards, vp);
     for (let k = 1; k < outs.length; k++) {
       expect(outs[k]!.scales.viewer).toBe(1);
-      expect(outs[k]!.sharing.viewer).toBeNull();
+      for (const c of boards[k]!)
+        expect(placeOf(outs[k]!.boxes.get(c.id)!)).toEqual(placeOf(bare[k]!.boxes.get(c.id)!));
       expect(
         new Set(outs[k]!.slots.filter((sl) => sl.row.includes("land")).map((sl) => sl.row)).size,
       ).toBe(1);
@@ -1897,7 +1958,7 @@ describe("lands that stay put (spec 0093)", () => {
     ).toBe(true);
   });
 
-  it("capacity (Amendment 1): when the others share the land line, the lands keep left of the spot (today's rule)", () => {
+  it("capacity (Amendment 1) as amended by 0150: when the others share the land line, the lands stand as with no others and end a gap before them", () => {
     const vp = { width: 1920, height: 1080 };
     // Attackers make a fourth kind of line: the others share the land line.
     const attackers = many(2, 1, "creature").map((c) => ({
@@ -1918,8 +1979,22 @@ describe("lands that stay put (spec 0093)", () => {
     expect(out.sharing.viewer).toBe("land");
     const anchor = landAnchor(out.geometry);
     for (const c of lands) expect(out.boxes.get(c.id)!.x + out.geometry.cardW).toBeLessThan(anchor);
+    const bare = layout(
+      {
+        viewerSeat: 1,
+        hand: [],
+        battlefield: [...attackers, ...many(1, 1, "creature"), ...lands],
+      },
+      vp,
+    );
+    for (const c of lands)
+      expect(placeOf(out.boxes.get(c.id)!)).toEqual(placeOf(bare.boxes.get(c.id)!));
     const line = out.lines.find((l) => l.id === "viewer:land-1" && l.kind === "land")!;
-    expect(line.rect.x + line.rect.w).toBeCloseTo(anchor, 6);
+    const others = out.lines.find((l) => l.id === "viewer:other-1")!;
+    expect(line.rect.x + line.rect.w).toBeCloseTo(
+      others.rect.x - 0.5 * out.geometry.referencePitch,
+      6,
+    );
   });
 
   it("F-0093-D: picking a land to pay (0070) moves only that land, to the row's far left; taking it back returns it to its place", () => {
@@ -1982,5 +2057,470 @@ describe("lands that stay put (spec 0093)", () => {
       expect([...again.boxes.entries()]).toEqual([...first.boxes.entries()]);
       expect(again.lands).toEqual(first.lands);
     }
+  });
+});
+
+// Spec 0150 (owner 2026-12-04, "D+F", "Tokens by the lands", "Normal +
+// Compact 75%"): noncreatures at the land row's right end, the rest at the
+// middle line's right end; creature rows fill first; two sizes.
+describe("placement regions (spec 0150)", () => {
+  const vp = { width: 1920, height: 1080 };
+  const noncreature = (seat: number, name: string, types: string, over: Partial<LayoutCard> = {}) =>
+    card({ seat, name, kind: "other", types, power: null, toughness: null, ...over });
+  const treasure = (seat = 1) =>
+    noncreature(seat, "Treasure", "Token Artifact — Treasure", { token: true });
+  const rowsOf = (out: ReturnType<typeof layout>, cards: readonly LayoutCard[]) =>
+    new Set(cards.map((c) => out.rowOf.get(c.id)));
+  /** Lay out boards one after another, each with the one before's memory, as Board passes it. */
+  function play(boards: LayoutCard[][], viewport: Viewport = vp) {
+    let before: ReturnType<typeof layout> | undefined;
+    return boards.map((battlefield) => {
+      const out = layout(
+        {
+          viewerSeat: 1,
+          hand: [],
+          battlefield,
+          ...(before
+            ? {
+                previousScale: before.scales,
+                previousLands: before.lands,
+                previousOverflow: before.overflow,
+                previousLayout: before,
+              }
+            : {}),
+        },
+        viewport,
+      );
+      before = out;
+      return out;
+    });
+  }
+
+  it("regionRank: tokens, then other noncreatures, then planeswalkers and battles", () => {
+    expect(regionRank(treasure())).toBe(0);
+    expect(regionRank(noncreature(1, "Clue", "Token Artifact — Clue", { token: true }))).toBe(0);
+    expect(regionRank(noncreature(1, "Mind Stone", "Artifact"))).toBe(1);
+    expect(regionRank(noncreature(1, "Curse", "Enchantment — Aura Curse"))).toBe(1);
+    expect(regionRank(noncreature(1, "?", "", { faceDown: true, known: false }))).toBe(1);
+    expect(regionRank(noncreature(1, "Jace", "Legendary Planeswalker — Jace"))).toBe(2);
+    expect(regionRank(noncreature(1, "Siege", "Battle — Siege"))).toBe(2);
+    // A planeswalker token is a planeswalker; a creature type after the dash is not.
+    expect(
+      regionRank(noncreature(1, "Walker", "Token Legendary Planeswalker — Bob", { token: true })),
+    ).toBe(2);
+    expect(regionRank(noncreature(1, "Odd", "Artifact — Battle Planeswalker"))).toBe(1);
+  });
+
+  it("the Treasure case: one Treasure costs the creatures nothing -- their second row opens at 17, full size, at 1920x1080", () => {
+    for (const withTreasure of [false, true]) {
+      const lands = many(6, 1, "land");
+      const t = treasure();
+      const at = (n: number) =>
+        layout(
+          {
+            viewerSeat: 1,
+            hand: [],
+            battlefield: [...many(n, 1, "creature"), ...lands, ...(withTreasure ? [t] : [])],
+            // A layout before with nothing on a middle line: a newcomer is not "moving back".
+            previousOverflow: { viewer: [] },
+          },
+          vp,
+        );
+      const sixteen = at(16);
+      const seventeen = at(17);
+      expect(
+        sixteen.lines.filter((l) => l.side === "viewer" && l.kind === "creature"),
+      ).toHaveLength(1);
+      expect(
+        seventeen.lines.filter((l) => l.side === "viewer" && l.kind === "creature"),
+      ).toHaveLength(2);
+      expect(seventeen.scales.viewer).toBe(1);
+      if (withTreasure) {
+        // The Treasure stands at the land row's right end.
+        expect(seventeen.rowOf.get(t.id)).toBe("viewer:other-1");
+        expect(seventeen.boxes.get(t.id)!.y).toBe(seventeen.boxes.get(lands[0]!.id)!.y);
+        const g = seventeen.geometry;
+        expect(right(seventeen.boxes.get(t.id)!)).toBeCloseTo(g.play.w - g.inset, 6);
+      }
+    }
+  });
+
+  it("order: tokens nearest the lands, then other noncreatures, planeswalkers and battles last -- oldest first; the overflow is the last of them", () => {
+    // Arrival order (enteredAt) is not the snapshot's order: the layout uses arrival.
+    const walker = noncreature(1, "Jace", "Legendary Planeswalker — Jace", { enteredAt: 1 });
+    const battle = noncreature(1, "Siege", "Battle — Siege", { enteredAt: 2 });
+    const stone = noncreature(1, "Mind Stone", "Artifact", { enteredAt: 3 });
+    const aura = noncreature(1, "Glorious Anthem", "Enchantment", { enteredAt: 4 });
+    const food = noncreature(1, "Food", "Token Artifact — Food", { token: true, enteredAt: 6 });
+    const clue = noncreature(1, "Clue", "Token Artifact — Clue", { token: true, enteredAt: 5 });
+    const lands = many(3, 1, "land").map((c, i) => ({ ...c, enteredAt: 10 + i }));
+    const cards = [food, aura, walker, clue, battle, stone];
+    const out = layout({ viewerSeat: 1, hand: [], battlefield: [...cards, ...lands] }, vp);
+    expect(rowsOf(out, cards)).toEqual(new Set(["viewer:other-1"]));
+    const xs = [clue, food, stone, aura, walker, battle].map((c) => out.boxes.get(c.id)!.x);
+    for (let i = 1; i < xs.length; i++) expect(xs[i]!).toBeGreaterThan(xs[i - 1]!);
+    // Crowded (lands enough to leave room for only a few): the planeswalker
+    // and the battle are the ones on the middle line, nearest the creatures.
+    const crowdedLands = many(11, 1, "land").map((c, i) => ({ ...c, enteredAt: 10 + i }));
+    const crowded = layout(
+      {
+        viewerSeat: 1,
+        hand: [],
+        battlefield: [...cards, ...crowdedLands, ...many(8, 1, "creature")],
+      },
+      vp,
+    );
+    expect(crowded.overflow.viewer.length).toBeGreaterThan(0);
+    expect(crowded.overflow.viewer).toContain(battle.id);
+    expect(crowded.overflow.viewer).toContain(walker.id);
+    expect(crowded.overflow.viewer).not.toContain(clue.id);
+    for (const c of [clue, food]) expect(crowded.rowOf.get(c.id)).toBe("viewer:other-1");
+  });
+
+  it("the overflow stands right-aligned at the middle line's right end, a gap from the creatures -- never centred under them", () => {
+    const creatures = many(20, 1, "creature");
+    const others = many(16, 1, "other");
+    const out = layout(
+      { viewerSeat: 1, hand: [], battlefield: [...creatures, ...others, ...many(8, 1, "land")] },
+      vp,
+    );
+    const g = out.geometry;
+    expect(out.scales.viewer).toBe(1);
+    const lines = linesOf(out);
+    const overflow = lines.get("viewer:other-2")!;
+    const host = lines.get("viewer:creature-2")!;
+    // It shares the creatures' second row: creatures from the left, the
+    // overflow ending at the line's right end, SHARE_GAP between.
+    expect(overflow.rect.y).toBe(host.rect.y);
+    expect(overflow.rect.x + overflow.rect.w).toBeCloseTo(g.play.w - g.inset, 6);
+    expect(overflow.rect.x - (host.rect.x + host.rect.w)).toBeGreaterThanOrEqual(
+      0.5 * g.referencePitch - EPS,
+    );
+    const onIt = out.slots.filter((s) => s.row === "viewer:other-2").map((s) => s.box);
+    const mine = out.slots.filter((s) => s.row === "viewer:creature-2").map((s) => s.box);
+    expect(onIt.length).toBeGreaterThan(0);
+    // Side by side, and every one right of every creature on the line.
+    const xs = onIt.map((b) => b.x).sort((a, b) => a - b);
+    for (let i = 1; i < xs.length; i++)
+      expect(xs[i]! - xs[i - 1]!).toBeGreaterThanOrEqual(g.cardW - EPS);
+    expect(Math.min(...xs)).toBeGreaterThan(Math.max(...mine.map(right)));
+    expect(Math.max(...onIt.map(right))).toBeCloseTo(g.play.w - g.inset, 6);
+    // With one creature row, the overflow alone on the middle line: right-aligned still.
+    const few = layout(
+      {
+        viewerSeat: 1,
+        hand: [],
+        battlefield: [...many(6, 1, "creature"), ...others, ...many(8, 1, "land")],
+      },
+      vp,
+    );
+    const alone = linesOf(few).get("viewer:other-2")!;
+    expect(alone.shared).toBeUndefined();
+    expect(alone.rect.y).toBeCloseTo(host.rect.y, 6);
+    const boxes = few.slots.filter((s) => s.row === "viewer:other-2").map((s) => s.box);
+    expect(boxes.length).toBeGreaterThan(1);
+    expect(Math.max(...boxes.map(right))).toBeCloseTo(g.play.w - g.inset, 6);
+  });
+
+  it("fill-first: a creature row holds every creature it can side by side before the next opens; an arrival moves no creature between rows", () => {
+    const lands = many(6, 1, "land");
+    const creatures = many(26, 1, "creature");
+    const outs = Array.from({ length: 10 }, (_, k) =>
+      layout(
+        { viewerSeat: 1, hand: [], battlefield: [...creatures.slice(0, 17 + k), ...lands] },
+        vp,
+      ),
+    );
+    const first = (o: ReturnType<typeof layout>) =>
+      creatures.filter((c) => o.rowOf.get(c.id) === "viewer:creature-1").length;
+    // The first row full (16 side by side at 1920x1080), the rest behind:
+    // never the even split (9 + 8 for 17).
+    expect(first(outs[0]!)).toBe(16);
+    for (let k = 1; k < outs.length; k++) {
+      expect(first(outs[k]!)).toBe(16);
+      for (const c of creatures.slice(0, 16 + k))
+        expect(outs[k]!.rowOf.get(c.id)).toBe(outs[k - 1]!.rowOf.get(c.id));
+      // And the first row's cards do not move at all.
+      for (const c of creatures.slice(0, 16))
+        expect(outs[k]!.boxes.get(c.id)!.x).toBe(outs[k - 1]!.boxes.get(c.id)!.x);
+    }
+  });
+
+  it("two sizes: Normal and Compact 75%, nothing between, on every board up to 200", () => {
+    expect([...SIZE_STEPS]).toEqual([1, 0.75]);
+    const seen = new Set<number>();
+    for (const viewport of VIEWPORTS) {
+      for (const n of [10, 40, 80, 120, 200]) {
+        const out = layout(syntheticBoard(n, 30, n), viewport);
+        for (const side of ["viewer", "opponent"] as const) seen.add(out.scales[side]);
+        for (const slot of out.slots) expect([1, 0.75]).toContain(slot.box.scale);
+      }
+    }
+    // The sweep reached both (TEST-001).
+    expect(seen).toEqual(new Set([1, 0.75]));
+  });
+
+  it("hysteresis: one card coming and going at the Normal/Compact boundary never flips the size", () => {
+    const base = [...many(60, 1, "creature"), ...many(8, 1, "land"), ...many(6, 1, "other")];
+    const extra = many(40, 1, "creature");
+    // Grow until the side goes Compact.
+    let n = 0;
+    while (
+      layout({ viewerSeat: 1, hand: [], battlefield: [...base, ...extra.slice(0, n)] }, vp).scales
+        .viewer === 1
+    )
+      n++;
+    expect(n).toBeLessThan(extra.length);
+    const full = [...base, ...extra.slice(0, n)];
+    const less = full.slice(0, -1);
+    expect(layout({ viewerSeat: 1, hand: [], battlefield: less }, vp).scales.viewer).toBe(1);
+    // Toggle that card 20 times, each layout from the one before.
+    const boards = Array.from({ length: 40 }, (_, i) => (i % 2 === 0 ? full : less));
+    const outs = play(boards);
+    for (const o of outs) expect(o.scales.viewer).toBe(0.75);
+  });
+
+  it("stickiness: a noncreature pushed onto the middle line goes back only with a card's room to spare", () => {
+    const creatures = many(6, 1, "creature");
+    const others = many(8, 1, "other");
+    const lands = many(14, 1, "land");
+    const at = (l: number) => [...creatures, ...others, ...lands.slice(0, l)];
+    // The land counts at which one more land pushes a noncreature off the land row.
+    const cold = (l: number) => layout({ viewerSeat: 1, hand: [], battlefield: at(l) }, vp);
+    let l = 1;
+    while (
+      l < lands.length - 2 &&
+      cold(l + 1).overflow.viewer.length <= cold(l).overflow.viewer.length
+    )
+      l++;
+    const before = cold(l).overflow.viewer.length;
+    expect(cold(l + 1).overflow.viewer.length).toBeGreaterThan(before);
+    // A land arrives: noncreatures go to the middle line. It leaves again
+    // (and, here, its place is not held -- no previousLands): a fresh layout
+    // would put them all back; with the memory, the last one stays where it
+    // is, as one card's room to spare is not there for it.
+    const from = (l: number, out: ReturnType<typeof layout>) =>
+      layout(
+        {
+          viewerSeat: 1,
+          hand: [],
+          battlefield: at(l),
+          previousOverflow: out.overflow,
+          previousScale: out.scales,
+        },
+        vp,
+      );
+    const pushed = from(l + 1, cold(l));
+    const moved = pushed.overflow.viewer.filter((id) => !cold(l).overflow.viewer.includes(id));
+    expect(moved.length).toBeGreaterThan(0);
+    const left = from(l, pushed);
+    const stayed = moved.filter((id) => left.overflow.viewer.includes(id));
+    expect(stayed.length).toBeGreaterThan(0);
+    for (const id of stayed) expect(cold(l).overflow.viewer).not.toContain(id);
+    // A fixed point: laying out again from its own memory changes nothing.
+    const again = from(l, left);
+    expect(again.overflow).toEqual(left.overflow);
+    expect([...again.boxes.entries()]).toEqual([...left.boxes.entries()]);
+    // With room to spare (lands enough fewer), it goes back.
+    let back = l;
+    let out = left;
+    while (back > 0 && out.overflow.viewer.includes(stayed[0]!)) out = from(--back, out);
+    expect(out.overflow.viewer).not.toContain(stayed[0]);
+    expect(back).toBeLessThan(l);
+  });
+
+  it("land guards: the noncreatures never move a land or change its line -- every land stands as with no noncreatures", () => {
+    let boards = 0;
+    for (const viewport of VIEWPORTS) {
+      for (const input of [
+        ...SCENARIO_NAMES.map((n) => scenarioBoard(n)!),
+        ...[12, 30, 50, 90, 200].map((n) => syntheticBoard(n, 30, n)),
+        ...COUNTS.map((n) => board(n)),
+      ]) {
+        const out = layout(input, viewport);
+        const bare = layout(
+          {
+            ...input,
+            battlefield: input.battlefield.filter(
+              (c) => kindOf(c) !== "other" || c.attachedTo !== null,
+            ),
+          },
+          viewport,
+        );
+        for (const side of ["viewer", "opponent"] as const) {
+          // (A side the others take Compact is laid at another size: nothing to compare.)
+          if (out.scales[side] !== bare.scales[side]) continue;
+          boards++;
+          for (const c of input.battlefield) {
+            if (kindOf(c) !== "land" || c.attachedTo !== null) continue;
+            if ((c.seat === input.viewerSeat) !== (side === "viewer")) continue;
+            expect(out.rowOf.get(c.id)).toBe(bare.rowOf.get(c.id));
+            expect(placeOf(out.boxes.get(c.id)!)).toEqual(placeOf(bare.boxes.get(c.id)!));
+          }
+        }
+      }
+    }
+    expect(boards).toBeGreaterThan(100);
+  });
+
+  it("with no noncreatures the board is as before spec 0150, but for fill-first rows (measured on the pre-0150 layout)", () => {
+    // From the pre-0150 layout() (origin/main 6124e966), at 1920x1080: the
+    // size, the lines' tops and every land's place.
+    const before = [
+      {
+        c: 10,
+        l: 6,
+        t: 0,
+        rows: 1,
+        ys: [542.7, 842.07],
+        lands: [128.51, 429.97, 66.51, 317.2, 4.51, 204.43],
+      },
+      {
+        c: 24,
+        l: 6,
+        t: 3,
+        rows: 2,
+        ys: [542.7, 687.2, 842.07],
+        lands: [128.51, 429.97, 66.51, 317.2, 4.51, 204.43],
+      },
+      {
+        c: 30,
+        l: 14,
+        t: 2,
+        rows: 2,
+        ys: [542.7, 687.2, 842.07],
+        lands: [
+          899.73, 429.97, 1004.04, 317.2, 1108.35, 204.43, 1212.66, 91.65, 1316.97, 546.47, 1421.28,
+          659.24, 1525.59, 772.01,
+        ],
+      },
+      {
+        c: 40,
+        l: 9,
+        t: 4,
+        rows: 2,
+        ys: [542.7, 687.2, 842.07],
+        lands: [571.78, 429.97, 684.55, 317.2, 797.32, 204.43, 910.1, 91.65, 1022.87],
+      },
+    ];
+    for (const b of before) {
+      const lands = many(b.l, 1, "land", 2);
+      const creatures = many(b.c, 1, "creature", b.t);
+      const out = layout({ viewerSeat: 1, hand: [], battlefield: [...creatures, ...lands] }, vp);
+      expect(out.scales.viewer).toBe(1);
+      expect(out.overflow.viewer).toEqual([]);
+      expect(out.sharing.viewer).toBeNull();
+      const mine = out.lines.filter((l) => l.side === "viewer");
+      expect(mine.map((l) => +l.rect.y.toFixed(2))).toEqual(b.ys);
+      expect(rowsOf(out, creatures).size).toBe(b.rows);
+      lands.forEach((c, i) => {
+        expect(out.boxes.get(c.id)!.x).toBeCloseTo(b.lands[i]!, 1);
+        expect(out.boxes.get(c.id)!.y).toBeCloseTo(845.82, 1);
+      });
+    }
+  });
+
+  it("the opponent's side: the same region at the same x, at its own (top) edge", () => {
+    for (const viewport of [vp, { width: 3440, height: 1440 }]) {
+      const mine = [...many(10, 1, "creature"), ...many(6, 1, "land"), ...many(4, 1, "other")];
+      const theirs = [...many(10, 2, "creature"), ...many(6, 2, "land"), ...many(4, 2, "other")];
+      const out = layout({ viewerSeat: 1, hand: [], battlefield: [...mine, ...theirs] }, viewport);
+      const a = mine.filter((c) => c.kind === "other").map((c) => out.boxes.get(c.id)!);
+      const b = theirs.filter((c) => c.kind === "other").map((c) => out.boxes.get(c.id)!);
+      expect(
+        rowsOf(
+          out,
+          theirs.filter((c) => c.kind === "other"),
+        ),
+      ).toEqual(new Set(["opponent:other-1"]));
+      a.forEach((box, i) => {
+        expect(b[i]!.x).toBeCloseTo(box.x, 6);
+        // Mirrored about the middle: on the opponent's land line at the top.
+        expect(b[i]!.y + b[i]!.h).toBeCloseTo(viewport.height - box.y, 6);
+      });
+      expect(b[0]!.y).toBe(out.boxes.get(theirs.find((c) => c.kind === "land")!.id)!.y);
+    }
+  });
+
+  it("combat: when creatures step forward no noncreature changes line -- unless the lands do", () => {
+    let calmBoards = 0;
+    for (const n of [12, 20, 30]) {
+      const input = board(n);
+      const calm = layout(input, vp);
+      const attackers = input.battlefield
+        .filter((c) => c.seat === 1 && c.kind === "creature" && !c.tapped)
+        .slice(0, 3)
+        .map((c) => c.id);
+      const fight = layout(
+        {
+          ...input,
+          battlefield: input.battlefield.map((c) =>
+            attackers.includes(c.id) ? { ...c, attacking: true, attackPile: "player:2" } : c,
+          ),
+          previousScale: calm.scales,
+          previousLands: calm.lands,
+          previousOverflow: calm.overflow,
+        },
+        vp,
+      );
+      for (const seat of [1, 2]) {
+        // Spec 0040's spare line: at Compact with the lands on two lines,
+        // the front line takes the lands' second one, and the overflow (at
+        // the line next to the lands) moves in with them -- the lands decide.
+        const landsMoved = input.battlefield.some(
+          (c) =>
+            c.seat === seat && c.kind === "land" && fight.rowOf.get(c.id) !== calm.rowOf.get(c.id),
+        );
+        if (landsMoved) continue;
+        calmBoards++;
+        for (const c of input.battlefield) {
+          if (c.kind !== "other" || c.seat !== seat) continue;
+          expect(fight.rowOf.get(c.id), `${n} ${c.id}`).toBe(calm.rowOf.get(c.id));
+          expect(fight.boxes.get(c.id)!.y, `${n} ${c.id}`).toBe(calm.boxes.get(c.id)!.y);
+        }
+      }
+    }
+    expect(calmBoards).toBeGreaterThanOrEqual(5);
+  });
+
+  it("a card whose type or controller changes is placed again by the same rules on its next board", () => {
+    const lands = many(4, 1, "land");
+    const relic = noncreature(1, "Mishra's Factory", "Artifact");
+    const out = layout({ viewerSeat: 1, hand: [], battlefield: [...lands, relic] }, vp);
+    expect(out.rowOf.get(relic.id)).toBe("viewer:other-1");
+    // Animated: the worker says creature, so it stands with the creatures.
+    const animated = { ...relic, kind: "creature", types: "Artifact Creature — Assembly-Worker" };
+    const live = layout({ viewerSeat: 1, hand: [], battlefield: [...lands, animated] }, vp);
+    expect(live.rowOf.get(relic.id)).toBe("viewer:creature-1");
+    // Stolen: it joins the other side's region.
+    const stolen = layout(
+      { viewerSeat: 1, hand: [], battlefield: [...lands, { ...relic, seat: 2 }] },
+      vp,
+    );
+    expect(stolen.rowOf.get(relic.id)).toBe("opponent:other-1");
+    // Now a planeswalker (a type change): after the token, not before it.
+    const clue = noncreature(1, "Clue", "Token Artifact — Clue", { token: true });
+    const changed = layout(
+      {
+        viewerSeat: 1,
+        hand: [],
+        battlefield: [...lands, { ...relic, types: "Legendary Planeswalker — Karn" }, clue],
+      },
+      vp,
+    );
+    expect(changed.boxes.get(relic.id)!.x).toBeGreaterThan(changed.boxes.get(clue.id)!.x);
+    const plain = layout({ viewerSeat: 1, hand: [], battlefield: [...lands, relic, clue] }, vp);
+    expect(plain.boxes.get(relic.id)!.x).toBeGreaterThan(plain.boxes.get(clue.id)!.x);
+    const first = layout(
+      {
+        viewerSeat: 1,
+        hand: [],
+        battlefield: [...lands, clue, noncreature(1, "Jace", "Planeswalker — Jace"), relic],
+      },
+      vp,
+    );
+    const xs = first.slots.filter((s) => s.row === "viewer:other-1").map((s) => s.ids[0]);
+    expect(xs[0]).toBe(clue.id);
+    expect(xs[xs.length - 1]).not.toBe(relic.id);
   });
 });
