@@ -19,8 +19,10 @@ import net.barnflix.proxic.auth.LoginResult
 import net.barnflix.proxic.auth.Role
 import net.barnflix.proxic.auth.SESSION_COOKIE
 import net.barnflix.proxic.auth.Sessions
+import net.barnflix.proxic.createUser
 import net.barnflix.proxic.deck.DeckAuthorization
 import net.barnflix.proxic.deck.DeckSharing
+import net.barnflix.proxic.findByName
 import net.barnflix.proxic.room.DeckCheck
 import net.barnflix.proxic.room.DeckVerdict
 import net.barnflix.proxic.room.MatchSetupService
@@ -99,11 +101,11 @@ class EarlyMatchSocketsTest {
 
     private fun source() = database!!.dataSource()
 
-    private fun userId(username: String) = Accounts(source()).findByUsername(username)!!.userId
+    private fun userId(username: String) = Accounts(source()).findByName(username)!!.userId
 
     private fun token(username: String): String {
         val accounts = Accounts(source(), Sessions(source()))
-        return (accounts.login(username, password) as LoginResult.Success).token
+        return (accounts.login(net.barnflix.proxic.emailOf(username), password) as LoginResult.Success).token
     }
 
     // --- the game ------------------------------------------------------------
@@ -227,7 +229,10 @@ class EarlyMatchSocketsTest {
                     it.executeUpdate()
                 }
         }
-        DeckSharing(source(), DeckAuthorization(source())).share(deckId, host, "Pat")
+        DeckSharing(
+            source(),
+            DeckAuthorization(source()),
+        ).share(deckId, host, Accounts(source()).findByName("Pat")!!.userId)
         val room = (rooms.create(host) as RoomResult.Ok).room
         check(rooms.join(room.roomId, guest) is RoomResult.Ok)
         for (user in listOf(host, guest)) {

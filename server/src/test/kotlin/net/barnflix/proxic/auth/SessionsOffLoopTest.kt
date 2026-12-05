@@ -10,6 +10,8 @@ import net.barnflix.proxic.Database
 import net.barnflix.proxic.FreshDatabase
 import net.barnflix.proxic.ServerConfig
 import net.barnflix.proxic.TestPostgres
+import net.barnflix.proxic.createUser
+import net.barnflix.proxic.emailOf
 import org.junit.jupiter.api.Assumptions.assumeTrue
 import org.testcontainers.DockerClientFactory
 import java.io.File
@@ -77,7 +79,7 @@ class SessionsOffLoopTest {
     @Test
     fun `a slow session check leaves the asking thread free for the other connections on it`() {
         accounts.createUser("RudeLeft", "a perfectly fine passphrase", Role.ADMIN)
-        val token = (accounts.login("RudeLeft", "a perfectly fine passphrase") as LoginResult.Success).token
+        val token = (accounts.login(emailOf("RudeLeft"), "a perfectly fine passphrase") as LoginResult.Success).token
 
         // The database made slow: another transaction holds the session's
         // row (as a commit stuck in WALSync does), so the check's UPDATE waits.

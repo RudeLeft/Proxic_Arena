@@ -24,6 +24,9 @@ import net.barnflix.proxic.auth.CSRF_COOKIE
 import net.barnflix.proxic.auth.CSRF_HEADER
 import net.barnflix.proxic.auth.Role
 import net.barnflix.proxic.auth.SESSION_COOKIE
+import net.barnflix.proxic.createUser
+import net.barnflix.proxic.emailOf
+import net.barnflix.proxic.findByName
 import net.barnflix.proxic.module
 import org.junit.jupiter.api.Assumptions.assumeTrue
 import org.testcontainers.DockerClientFactory
@@ -88,7 +91,7 @@ class DeckDepotPhase7ApiTest {
 
     private fun userId(username: String): UUID =
         database().use {
-            Accounts(it.dataSource()).findByUsername(username)!!.userId
+            Accounts(it.dataSource()).findByName(username)!!.userId
         }
 
     /** `(Connection) -> Unit`: JUnit silently skips a @Test returning a value. */
@@ -191,7 +194,7 @@ class DeckDepotPhase7ApiTest {
         val response =
             client.post("/api/auth/login") {
                 contentType(ContentType.Application.Json)
-                setBody("""{"username":"$username","password":"$password"}""")
+                setBody("""{"email":"${emailOf(username)}","password":"$password"}""")
             }
 
         fun cookie(name: String) =
@@ -361,7 +364,9 @@ class DeckDepotPhase7ApiTest {
             val candidates = body.substringAfter("\"candidates\"")
             // Sam can be offered; Pat already holds it, Casey is
             // disabled, and you do not share with yourself.
-            assertTrue(candidates.contains("\"username\":\"Sam\""), body)
+            // Spec 0154: an id and the display name, never an email or a username.
+            assertTrue(candidates.contains("{\"userId\":\"${userId("Sam")}\",\"displayName\":\"Sam\"}"), body)
+            assertFalse(body.contains("@") || body.contains("username"), body)
             assertFalse(candidates.contains("\"Pat\""), body)
             assertFalse(candidates.contains("\"Casey\""), body)
             assertFalse(candidates.contains("\"RudeLeft\""), body)

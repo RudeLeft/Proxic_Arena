@@ -24,6 +24,9 @@ import net.barnflix.proxic.auth.CSRF_COOKIE
 import net.barnflix.proxic.auth.CSRF_HEADER
 import net.barnflix.proxic.auth.Role
 import net.barnflix.proxic.auth.SESSION_COOKIE
+import net.barnflix.proxic.createUser
+import net.barnflix.proxic.emailOf
+import net.barnflix.proxic.findByName
 import net.barnflix.proxic.module
 import org.junit.jupiter.api.Assumptions.assumeTrue
 import org.testcontainers.DockerClientFactory
@@ -93,7 +96,7 @@ class DeckDepotApiTest {
 
     private fun userId(username: String): UUID =
         database().use {
-            Accounts(it.dataSource()).findByUsername(username)!!.userId
+            Accounts(it.dataSource()).findByName(username)!!.userId
         }
 
     /** `(Connection) -> Unit`: JUnit silently skips a @Test returning a value. */
@@ -196,7 +199,7 @@ class DeckDepotApiTest {
         val response =
             client.post("/api/auth/login") {
                 contentType(ContentType.Application.Json)
-                setBody("""{"username":"$username","password":"$password"}""")
+                setBody("""{"email":"${emailOf(username)}","password":"$password"}""")
             }
 
         fun cookie(name: String) =
@@ -499,36 +502,30 @@ class DeckDepotApiTest {
     private suspend fun ApplicationTestBuilder.shareWith(
         session: Session,
         deckId: java.util.UUID,
-        username: String,
-    ): HttpResponse = postAs(session, "/api/decks/$deckId/shares", """{"username":"$username"}""")
+        name: String,
+    ): HttpResponse {
+        // Spec 0154: the owner picks a player from the list, sent by id.
+        val id = runCatching { userId(name) }.getOrNull()?.toString() ?: name
+        return postAs(session, "/api/decks/$deckId/shares", """{"userId":"$id"}""")
+    }
 
     // --- sharing (§4.29-§4.35, §4.99) --------------------------------
 
     @Test
-    fun `the owner can share by username, and the recipient gains access`() =
+    fun `the owner can share with a player picked from the list, and the recipient gains access`() =
         testApplication {
             val deck = insertDeck("To_Share", "RudeLeft")
             application { module(config()) }
 
             val created = shareWith(signIn("RudeLeft"), deck, "Pat")
             assertEquals(HttpStatusCode.Created, created.status, created.bodyAsText())
-            assertTrue(created.bodyAsText().contains("\"username\":\"Pat\""))
+            assertTrue(created.bodyAsText().contains("\"displayName\":\"Pat\""), created.bodyAsText())
+            assertFalse(created.bodyAsText().contains("@"), "never an email (spec 0154)")
 
             // Pat can now open it, and sees the relationship named.
             val detail = getAs(signIn("Pat"), "/api/decks/$deck")
             assertEquals(HttpStatusCode.OK, detail.status)
             assertTrue(detail.bodyAsText().contains("\"access\":\"SHARED\""))
-        }
-
-    /** §4.29 — usernames are matched the way accounts are. */
-    @Test
-    fun `sharing matches the username case-insensitively`() =
-        testApplication {
-            val deck = insertDeck("Case", "RudeLeft")
-            application { module(config()) }
-
-            assertEquals(HttpStatusCode.Created, shareWith(signIn("RudeLeft"), deck, "pAt").status)
-            assertEquals(HttpStatusCode.OK, getAs(signIn("Pat"), "/api/decks/$deck").status)
         }
 
     /** §4.33 — asking twice changes nothing and is not an error. */
@@ -559,13 +556,21 @@ class DeckDepotApiTest {
         }
 
     @Test
-    fun `sharing with an unknown username says so without inventing a user`() =
+    fun `sharing with an unknown player says so without inventing a user`() =
         testApplication {
             val deck = insertDeck("Mine", "RudeLeft")
             application { module(config()) }
 
-            val response = shareWith(signIn("RudeLeft"), deck, "NoSuchPerson")
-            assertEquals(HttpStatusCode.NotFound, response.status)
+            for (nobody in listOf(
+                java.util.UUID
+                    .randomUUID()
+                    .toString(),
+                "NoSuchPerson",
+                "",
+            )) {
+                val response = shareWith(signIn("RudeLeft"), deck, nobody)
+                assertEquals(HttpStatusCode.NotFound, response.status, nobody)
+            }
 
             assertTrue(
                 getAs(signIn("RudeLeft"), "/api/decks/$deck/shares")
@@ -581,7 +586,7 @@ class DeckDepotApiTest {
             val deck = insertDeck("Mine", "RudeLeft")
             database().use { db ->
                 val accounts = Accounts(db.dataSource())
-                accounts.setStatus(accounts.findByUsername("Sam")!!.userId, AccountStatus.DISABLED)
+                accounts.setStatus(accounts.findByName("Sam")!!.userId, AccountStatus.DISABLED)
             }
             application { module(config()) }
 
@@ -701,7 +706,7 @@ class DeckDepotApiTest {
                 client.post("/api/decks/$deck/shares") {
                     header(HttpHeaders.Cookie, "$SESSION_COOKIE=${owner.token}; $CSRF_COOKIE=${owner.csrf}")
                     contentType(ContentType.Application.Json)
-                    setBody("""{"username":"Pat"}""")
+                    setBody("""{"userId":"${userId("Pat")}"}""")
                 }
             assertEquals(HttpStatusCode.Forbidden, response.status)
             assertTrue(getAs(owner, "/api/decks/$deck/shares").bodyAsText().contains("\"shareCount\":0"))

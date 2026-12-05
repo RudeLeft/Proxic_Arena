@@ -50,14 +50,18 @@ enum class AuthEvent {
     USER_ENABLED,
     ROLE_CHANGED,
     ADMIN_PASSWORD_RESET,
+
+    // Spec 0154 — the address an account signs in with changed.
+    EMAIL_CHANGED,
 }
 
 /**
  * Write one event.
  *
- * [username] is the NORMALIZED one (§3.95), and §3.96 explicitly
- * permits recording it on a failure — the attempted name is what
- * makes a brute-force attempt legible, and it is not a secret.
+ * [account] is the NORMALIZED email that was used or tried (§3.95;
+ * the username until spec 0154), and §3.96 explicitly permits
+ * recording it on a failure — the attempted name is what makes a
+ * brute-force attempt legible, and it is not a secret.
  *
  * [userId] and [sessionId] are null where they are not known, which
  * is the honest state for a failed login: there may be no such user
@@ -72,7 +76,7 @@ enum class AuthEvent {
 fun Logger.authEvent(
     event: AuthEvent,
     result: AuthResult,
-    username: String? = null,
+    account: String? = null,
     userId: UUID? = null,
     sessionId: UUID? = null,
     detail: String? = null,
@@ -85,10 +89,10 @@ fun Logger.authEvent(
         // are named; the ones that are always in the MDC are added
         // by the layout.
         info(
-            "auth event={} result={} username={}{}",
+            "auth event={} result={} account={}{}",
             event.name,
             result.name,
-            username ?: "-",
+            account ?: "-",
             detail?.let { " detail=$it" } ?: "",
         )
     }

@@ -56,7 +56,24 @@ data class DeviceLinkRequest(
 @Serializable
 data class DeviceLinkResponse(
     val token: String,
-    val user: UserView,
+    val user: DeviceUserView,
+)
+
+/**
+ * Who the computer was linked as. Spec 0154: the Deck Builder (1.4.8, read
+ * 2026-12-05: `mtgdb/arena/connection.py` `link_device`) requires a
+ * `username` here and answers "this version cannot read" without it, and
+ * shows it when the display name is missing. Usernames are gone, so it
+ * carries the display name: a link from any Deck Builder keeps working,
+ * and nothing in it is an email. Dropping it is the Deck Builder chat's
+ * half (ISO-002).
+ */
+@Serializable
+data class DeviceUserView(
+    val userId: String,
+    val username: String,
+    val displayName: String,
+    val role: String,
 )
 
 private val CODE_INVALID =
@@ -135,6 +152,12 @@ fun Route.deviceRoutes(
             throttle.recordFailure(source, LINK_KEY)
             return@post call.respond(HttpStatusCode.Gone, CODE_INVALID)
         }
-        call.respond(HttpStatusCode.Created, DeviceLinkResponse(linked.token, linked.user.view()))
+        call.respond(
+            HttpStatusCode.Created,
+            DeviceLinkResponse(
+                linked.token,
+                linked.user.let { DeviceUserView(it.userId.toString(), it.displayName, it.displayName, it.role.name) },
+            ),
+        )
     }
 }

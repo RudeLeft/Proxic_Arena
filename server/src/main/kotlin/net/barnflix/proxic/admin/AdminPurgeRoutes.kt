@@ -10,6 +10,7 @@ import io.ktor.server.routing.get
 import io.ktor.server.routing.post
 import kotlinx.serialization.Serializable
 import net.barnflix.proxic.ErrorResponse
+import net.barnflix.proxic.auth.label
 import net.barnflix.proxic.hall.HallCache
 import net.barnflix.proxic.hall.HallGameSource
 import java.time.Instant
@@ -63,7 +64,7 @@ fun Route.adminPurgeRoutes(admin: AdminServices) {
         val request = call.receive<PurgeRequest>()
         if (request.confirm != "RESET") return@post call.refuse("TYPE_TO_CONFIRM", "Type RESET to reset the Belt.")
         val at = desk.belt.reset(by.user.userId)
-        admin.records.actions.record(by.user.userId, by.user.username, AdminAction.BELT_RESET, "belt", "at=$at")
+        admin.records.actions.record(by.user.userId, by.user.label, AdminAction.BELT_RESET, "belt", "at=$at")
         admin.accountsChanged()
         call.respond(beltView(desk))
     }
@@ -86,7 +87,7 @@ fun Route.adminPurgeRoutes(admin: AdminServices) {
         val done = desk.purge.purge(scope) ?: return@post call.refuse("GAME_RUNNING", AdminPurge.GAME_RUNNING)
         admin.records.actions.record(
             by.user.userId,
-            by.user.username,
+            by.user.label,
             AdminAction.PURGE,
             request.scope,
             "userId=${request.userId}; before=${request.before}; games=${done.games}; decks=${done.decks}; " +
@@ -112,7 +113,7 @@ private fun nameOf(
     userId: UUID,
 ): String? =
     dataSource.connection.use { connection ->
-        connection.prepareStatement("SELECT username FROM app_user WHERE user_id = ?").use { statement ->
+        connection.prepareStatement("SELECT display_name FROM app_user WHERE user_id = ?").use { statement ->
             statement.setObject(1, userId)
             statement.executeQuery().use { rows -> if (rows.next()) rows.getString(1) else null }
         }

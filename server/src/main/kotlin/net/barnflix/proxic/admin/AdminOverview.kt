@@ -67,7 +67,7 @@ fun adminOverview(
         games = matches.size,
         gamesToday = gamesToday.size,
         didNotStart = gamesToday.count { it.status == "FAILED_STARTUP" },
-        signInNames = signIns.map { it.username.lowercase() }.toSet().size,
+        signInNames = signIns.map { it.email.lowercase() }.toSet().size,
         signedInToday = signInsToday.count { it.kind == "SIGNED_IN" },
         failedToday = signInsToday.count { it.kind != "SIGNED_IN" },
         reports = reports?.reports?.size ?: 0,

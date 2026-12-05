@@ -1,5 +1,6 @@
 package net.barnflix.proxic.auth
 
+import java.sql.Connection
 import java.util.UUID
 import javax.sql.DataSource
 
@@ -20,19 +21,38 @@ class EmailAddresses(
             }
         }
 
-    /** [email] already normalised ([Emails.normalize]). */
+    /**
+     * [email] already normalised ([Emails.normalize]). Spec 0154: false, and
+     * nothing changed, when another account has it (the address is what an
+     * account signs in with, so it is one account's only). Any link waiting
+     * to confirm a new address for this account ends ([EmailChanges]).
+     */
     fun set(
         userId: UUID,
         email: String,
-    ) {
+    ): Boolean =
         dataSource.connection.use { connection ->
-            connection.prepareStatement("UPDATE app_user SET email = ? WHERE user_id = ?").use {
-                it.setString(1, email)
-                it.setObject(2, userId)
-                it.executeUpdate()
+            if (taken(connection, email, except = userId)) return false
+            try {
+                connection.prepareStatement("UPDATE app_user SET email = ? WHERE user_id = ?").use {
+                    it.setString(1, email)
+                    it.setObject(2, userId)
+                    it.executeUpdate()
+                }
+            } catch (e: java.sql.SQLException) {
+                // Taken between the check and the update (V045's unique index).
+                if (e.sqlState == UNIQUE_VIOLATION) return false
+                throw e
             }
+            EmailChanges.cancelWaiting(connection, userId)
+            true
         }
-    }
+
+    /** Spec 0154 — whether an account other than [except] signs in with [email] (normalised). */
+    fun usedByAnother(
+        email: String,
+        except: UUID? = null,
+    ): Boolean = dataSource.connection.use { taken(it, email, except) }
 
     /**
      * Spec 0146 — every active administrator's address, for "update ready,
@@ -43,25 +63,25 @@ class EmailAddresses(
             connection
                 .prepareStatement(
                     "SELECT email FROM app_user WHERE role = 'ADMIN' AND status = 'ACTIVE' " +
-                        "AND email IS NOT NULL AND email <> '' ORDER BY username",
+                        "AND email IS NOT NULL AND email <> '' ORDER BY email",
                 ).use {
                     it.executeQuery().use { rows -> buildList { while (rows.next()) add(rows.getString(1)) } }
                 }
         }
 
-    /** The account, by id: the Admin page and a reset link know the id, not the username. */
+    /** The account, by id: the Admin page and a reset link know the id. */
     fun user(userId: UUID): User? =
         dataSource.connection.use { connection ->
             connection
                 .prepareStatement(
-                    "SELECT username, display_name, role, status FROM app_user WHERE user_id = ?",
+                    "SELECT email, display_name, role, status FROM app_user WHERE user_id = ?",
                 ).use {
                     it.setObject(1, userId)
                     it.executeQuery().use { rows ->
                         if (!rows.next()) return null
                         User(
                             userId = userId,
-                            username = rows.getString(1),
+                            email = rows.getString(1),
                             displayName = rows.getString(2),
                             role = Role.valueOf(rows.getString(3)),
                             status = AccountStatus.valueOf(rows.getString(4)),
@@ -69,4 +89,31 @@ class EmailAddresses(
                     }
                 }
         }
+
+    companion object {
+        /** Spec 0154 — an address is one account's only. */
+        const val TAKEN = "Another account already uses that email."
+
+        /**
+         * Whether an account other than [except] has [email] (normalised),
+         * compared as sign-in compares it. Before the switch an address
+         * could be stored with other capitals, so it is compared trimmed
+         * and in lower case.
+         */
+        fun taken(
+            connection: Connection,
+            email: String,
+            except: UUID? = null,
+        ): Boolean =
+            connection
+                .prepareStatement(
+                    "SELECT 1 FROM app_user WHERE lower(trim(email)) = ? " +
+                        "AND (?::uuid IS NULL OR user_id <> ?::uuid) LIMIT 1",
+                ).use {
+                    it.setString(1, email)
+                    it.setObject(2, except)
+                    it.setObject(3, except)
+                    it.executeQuery().use { rows -> rows.next() }
+                }
+    }
 }

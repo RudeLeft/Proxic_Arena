@@ -6,6 +6,8 @@ import net.barnflix.proxic.ServerConfig
 import net.barnflix.proxic.TestPostgres
 import net.barnflix.proxic.auth.Accounts
 import net.barnflix.proxic.auth.Role
+import net.barnflix.proxic.createUser
+import net.barnflix.proxic.findByName
 import org.junit.jupiter.api.Assumptions.assumeTrue
 import org.slf4j.LoggerFactory
 import org.testcontainers.DockerClientFactory
@@ -57,7 +59,7 @@ class PictureCleanupTest {
                 .also { it.migrate() }
         val accounts = Accounts(db.dataSource())
         accounts.createUser("RudeLeft", "a password long enough", Role.ADMIN)
-        owner = accounts.findByUsername("RudeLeft")!!.userId
+        owner = accounts.findByName("RudeLeft")!!.userId
     }
 
     @AfterTest

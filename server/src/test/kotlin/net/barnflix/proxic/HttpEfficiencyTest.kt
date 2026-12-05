@@ -111,7 +111,7 @@ class HttpEfficiencyTest {
         val answer =
             client.post("/api/auth/login") {
                 contentType(ContentType.Application.Json)
-                setBody("""{"username":"$username","password":"$password"}""")
+                setBody("""{"email":"${emailOf(username)}","password":"$password"}""")
             }
         assertEquals(HttpStatusCode.OK, answer.status, answer.bodyAsText())
 

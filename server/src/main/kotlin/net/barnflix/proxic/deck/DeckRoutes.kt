@@ -108,7 +108,6 @@ fun withRecords(
 @Serializable
 data class ShareRecipientView(
     val userId: String,
-    val username: String,
     val displayName: String,
     val sharedAt: String,
     /** P11-E2 — see [ShareRecipient.avatar]. */
@@ -129,7 +128,8 @@ data class ShareListResponse(
 
 @Serializable
 data class ShareRequest(
-    val username: String = "",
+    /** Spec 0154 — the player picked from the list, by id (by username until then). */
+    val userId: String = "",
 )
 
 /**
@@ -420,7 +420,6 @@ internal fun RoutingContext.deckIdOrNull(): UUID? =
 internal fun ShareRecipient.view(): ShareRecipientView =
     ShareRecipientView(
         userId = userId.toString(),
-        username = username,
         displayName = displayName,
         sharedAt = sharedAt,
         avatar = avatar,

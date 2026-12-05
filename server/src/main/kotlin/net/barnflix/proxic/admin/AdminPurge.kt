@@ -163,8 +163,9 @@ class AdminPurge(
         return connection
             .prepareStatement(
                 """
-                SELECT u.username, count(*) FROM match_participant p JOIN app_user u ON u.user_id = p.user_id
-                 WHERE p.match_id = ANY (?) AND p.user_id <> ? GROUP BY u.username ORDER BY count(*) DESC, u.username
+                SELECT u.display_name, count(*) FROM match_participant p JOIN app_user u ON u.user_id = p.user_id
+                 WHERE p.match_id = ANY (?) AND p.user_id <> ?
+                 GROUP BY u.user_id, u.display_name ORDER BY count(*) DESC, lower(u.display_name)
                 """.trimIndent(),
             ).use { statement ->
                 statement.setArray(1, connection.createArrayOf("uuid", games.toTypedArray()))

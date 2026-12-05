@@ -10,6 +10,7 @@ import io.ktor.server.routing.get
 import io.ktor.server.routing.post
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import net.barnflix.proxic.ErrorResponse
 import net.barnflix.proxic.ServerConfig
@@ -33,7 +34,7 @@ fun Route.accountRoutes(
     // Spec 0026 — the "password was changed" and "email was changed" notices.
     resets: ResetDesk? = null,
 ) {
-    resets?.let { accountEmailRoutes(config, sessions, it) }
+    resets?.let { accountEmailRoutes(config, sessions, it, throttle) }
 
     post("/password") {
         // §3.35, §3.36.
@@ -50,29 +51,29 @@ fun Route.accountRoutes(
         // is authenticated: a borrowed session must not be enough to
         // take the account. It is checked without opening a session,
         // and every wrong guess counts against the same (address,
-        // username) limit as signing in (2026-11-18: through login()
+        // email) limit as signing in (2026-11-18: through login()
         // it was neither, so a session could guess without limit).
         val source = call.clientSource()
-        val username = principal.user.username
-        throttle.retryAfter(source, username)?.let { seconds ->
+        val key = principal.user.email ?: principal.user.userId.toString()
+        throttle.retryAfter(source, key)?.let { seconds ->
             call.application.log.authEvent(
                 AuthEvent.LOGIN_THROTTLED,
                 AuthResult.REFUSED,
-                username = username,
+                account = principal.user.email,
                 userId = principal.user.userId,
                 sessionId = principal.sessionId,
                 detail = "route=password",
             )
             return@post call.respondThrottled(seconds)
         }
-        if (accounts.verifiedUser(username, body.currentPassword) == null) {
-            throttle.recordFailure(source, username)
+        if (!accounts.passwordMatches(principal.user.userId, body.currentPassword)) {
+            throttle.recordFailure(source, key)
             return@post call.respond(
                 HttpStatusCode.Unauthorized,
                 ErrorResponse("INVALID_CREDENTIALS", "That password is not correct.", null),
             )
         }
-        throttle.recordSuccess(source, username)
+        throttle.recordSuccess(source, key)
         PasswordHasher.rejectionReason(body.newPassword)?.let { reason ->
             return@post call.respond(
                 HttpStatusCode.UnprocessableEntity,
@@ -82,7 +83,7 @@ fun Route.accountRoutes(
 
         // §3.94 — Accounts records the event (never the password), and
         // that every session died with it (§3.36).
-        accounts.changePassword(principal.user.userId, body.newPassword, principal.user.username)
+        accounts.changePassword(principal.user.userId, body.newPassword, principal.user.email)
         resets?.let { desk -> call.application.launch(Dispatchers.IO) { desk.passwordChanged(principal.user) } }
         // Every session died, including this one (§3.36), so the
         // cookie is cleared rather than left pointing at a revoked
@@ -112,11 +113,17 @@ fun Route.accountRoutes(
                 ),
             )
         }
-        accounts.updateDisplayName(principal.user.userId, name)
+        // Spec 0154 decision 1 — no two accounts share a name.
+        if (!accounts.updateDisplayName(principal.user.userId, name)) {
+            return@post call.respond(
+                HttpStatusCode.Conflict,
+                ErrorResponse("DISPLAY_NAME_TAKEN", DisplayNames.TAKEN, null),
+            )
+        }
         call.application.log.authEvent(
             AuthEvent.DISPLAY_NAME_CHANGED,
             AuthResult.SUCCESS,
-            username = principal.user.username,
+            account = principal.user.email,
             userId = principal.user.userId,
             // Spec 0041 Amendment 3: an administrator's rename says `by=<admin>`.
             detail = "by=self",
@@ -148,6 +155,11 @@ fun Route.accountRoutes(
 @Serializable
 data class EmailView(
     val email: String?,
+    /**
+     * Spec 0154 decision 3 — the address a confirmation link was just sent
+     * to; the email itself has not changed (null when nothing was sent).
+     */
+    val sentTo: String? = null,
 )
 
 @Serializable
@@ -155,16 +167,22 @@ data class EmailChangeRequest(
     val email: String = "",
 )
 
+@Serializable
+data class EmailConfirmRequest(
+    val token: String = "",
+)
+
 /**
- * Spec 0026 — your email address, where a password reset goes. Since
- * owner 2026-10-28 (spec 0026 Amendment 1) changing it no longer asks for
- * your password; the old address is told, so a change the player did not
- * make does not go unnoticed.
+ * Spec 0026 — your email address. Spec 0154 decision 3: it is what you
+ * sign in with, so changing it sends a link to the new address and nothing
+ * changes until that is clicked (one use, one hour); the old address is
+ * told when it does. An address another account uses is refused.
  */
 private fun Route.accountEmailRoutes(
     config: ServerConfig,
     sessions: Sessions,
     resets: ResetDesk,
+    throttle: LoginThrottle,
 ) {
     val addresses = resets.addresses
     get("/email") {
@@ -188,10 +206,61 @@ private fun Route.accountEmailRoutes(
                     ErrorResponse("INVALID_EMAIL", "That is not an email address.", null),
                 )
         val old = addresses.of(principal.user.userId)
-        addresses.set(principal.user.userId, email)
-        if (old != null && old != email) {
-            call.application.launch(Dispatchers.IO) { resets.emailChanged(principal.user, old) }
+        if (old == email) return@post call.respond(EmailView(old))
+        when (val sent = withContext(Dispatchers.IO) { resets.requestEmailChange(principal.user, email) }) {
+            is EmailChangeSend.Sent -> {
+                call.respond(HttpStatusCode.Accepted, EmailView(old, sentTo = sent.to))
+            }
+
+            is EmailChangeSend.Refused -> {
+                call.respond(
+                    if (sent.code == "EMAIL_TAKEN") HttpStatusCode.Conflict else HttpStatusCode.UnprocessableEntity,
+                    ErrorResponse(sent.code, sent.detail, null),
+                )
+            }
         }
-        call.respond(EmailView(email))
+    }
+
+    // The link in "Confirm your new email". Open to a stranger (the gate's
+    // OPEN_POSTS): the code is what proves the address is theirs, and the
+    // mail may be read on a device that is not signed in. Origin-checked and
+    // throttled as the join and reset pages are, every dead link the same.
+    post("/email/confirm") {
+        if (!call.joinAllowed(config, throttle, CONFIRM_KEY)) return@post
+        val token = runCatching { call.receive<EmailConfirmRequest>() }.getOrNull()?.token.orEmpty()
+        when (val result = resets.changes.confirm(token)) {
+            EmailConfirm.Invalid -> {
+                throttle.recordFailure(call.clientSource(), CONFIRM_KEY)
+                call.respond(HttpStatusCode.Gone, CONFIRM_INVALID)
+            }
+
+            is EmailConfirm.Refused -> {
+                call.respond(HttpStatusCode.Conflict, ErrorResponse(result.code, result.detail, null))
+            }
+
+            is EmailConfirm.Done -> {
+                call.application.log.authEvent(
+                    AuthEvent.EMAIL_CHANGED,
+                    AuthResult.SUCCESS,
+                    account = result.now,
+                    userId = result.user.userId,
+                    detail = "by=self",
+                )
+                result.old?.let { old ->
+                    call.application.launch(Dispatchers.IO) { resets.emailChanged(old, result.now) }
+                }
+                call.respond(EmailView(result.now))
+            }
+        }
     }
 }
+
+private val CONFIRM_INVALID =
+    ErrorResponse(
+        "CONFIRM_INVALID",
+        "This link no longer works. Change your email again on the Account page to get a new one.",
+        null,
+    )
+
+/** The throttle's key for confirmation links: one per client, whatever the link. */
+private const val CONFIRM_KEY = "<confirm-email>"

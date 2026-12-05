@@ -35,7 +35,9 @@ import net.barnflix.proxic.auth.CSRF_HEADER
 import net.barnflix.proxic.auth.Role
 import net.barnflix.proxic.auth.SESSION_COOKIE
 import net.barnflix.proxic.auth.User
+import net.barnflix.proxic.createUser
 import net.barnflix.proxic.deck.DeckAuthorization
+import net.barnflix.proxic.emailOf
 import net.barnflix.proxic.lobby.LobbyConnection
 import net.barnflix.proxic.lobby.LobbyHub
 import net.barnflix.proxic.lobby.LobbyService
@@ -143,7 +145,7 @@ class HallTriggersTest {
             client
                 .post("/api/auth/login") {
                     contentType(ContentType.Application.Json)
-                    setBody("""{"username":"$username","password":"$password"}""")
+                    setBody("""{"email":"${emailOf(username)}","password":"$password"}""")
                 }.headers
                 .getAll(HttpHeaders.SetCookie)!!
 

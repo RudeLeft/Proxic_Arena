@@ -17,7 +17,9 @@ import net.barnflix.proxic.TestPostgres
 import net.barnflix.proxic.auth.Accounts
 import net.barnflix.proxic.auth.Role
 import net.barnflix.proxic.auth.User
+import net.barnflix.proxic.createUser
 import net.barnflix.proxic.deck.DeckAuthorization
+import net.barnflix.proxic.findByName
 import net.barnflix.proxic.match.Match
 import net.barnflix.proxic.match.MatchParticipant
 import net.barnflix.proxic.match.MatchStatus
@@ -74,7 +76,7 @@ class AwayBeforeStart0128Test {
         container?.stop()
     }
 
-    private fun user(name: String): User = Accounts(database!!.dataSource()).findByUsername(name)!!
+    private fun user(name: String): User = Accounts(database!!.dataSource()).findByName(name)!!
 
     private suspend fun Channel<Frame>.next(type: String): JsonObject? =
         withTimeoutOrNull(2_000) {

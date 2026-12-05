@@ -24,11 +24,11 @@ class AccountNames(
             connection
                 .prepareStatement(
                     """
-                    SELECT u.user_id, u.username, u.display_name, u.avatar,
+                    SELECT u.user_id, u.display_name, u.avatar,
                            ${net.barnflix.proxic.auth.LastSeen.OF_U}
                       FROM app_user u
                      WHERE u.status = 'ACTIVE'
-                     ORDER BY lower(u.display_name), u.username_normalized
+                     ORDER BY lower(u.display_name), u.user_id
                     """.trimIndent(),
                 ).use { statement ->
                     statement.executeQuery().use { rows ->
@@ -40,8 +40,7 @@ class AccountNames(
                                         userId,
                                         rows.getString(2),
                                         rows.getString(3),
-                                        rows.getString(4),
-                                        lastSeenAt = rows.getTimestamp(5)?.toInstant()?.toString(),
+                                        lastSeenAt = rows.getTimestamp(4)?.toInstant()?.toString(),
                                     ),
                                 )
                             }

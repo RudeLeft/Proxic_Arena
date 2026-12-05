@@ -27,6 +27,8 @@ import net.barnflix.proxic.auth.CSRF_COOKIE
 import net.barnflix.proxic.auth.CSRF_HEADER
 import net.barnflix.proxic.auth.Role
 import net.barnflix.proxic.auth.SESSION_COOKIE
+import net.barnflix.proxic.createUser
+import net.barnflix.proxic.emailOf
 import net.barnflix.proxic.module
 import org.junit.jupiter.api.Assumptions.assumeTrue
 import org.testcontainers.DockerClientFactory
@@ -112,7 +114,7 @@ class BigUploadTest {
         val response =
             client.post("/api/auth/login") {
                 contentType(ContentType.Application.Json)
-                setBody("""{"username":"Pat","password":"$password"}""")
+                setBody("""{"email":"${emailOf("Pat")}","password":"$password"}""")
             }
         assertEquals(HttpStatusCode.OK, response.status, response.bodyAsText())
         return Signed(response.cookie(SESSION_COOKIE), response.cookie(CSRF_COOKIE))

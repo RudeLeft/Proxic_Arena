@@ -55,7 +55,9 @@ data class ReportListItem(
     val kind: String,
     val status: String,
     val summary: String,
-    val username: String,
+    /** Spec 0154 — who sent it: their display name, and their email where the username was. */
+    val displayName: String,
+    val email: String? = null,
     val createdAt: String,
     /** "In a game · turn 7 · Main 1", "Lobby"... */
     val where: String,
@@ -82,7 +84,9 @@ data class ReportDetail(
     val kind: String,
     val status: String,
     val summary: String,
-    val username: String,
+    /** Spec 0154 — see [ReportListItem.displayName]. */
+    val displayName: String,
+    val email: String? = null,
     val createdAt: String,
     val answers: JsonObject,
     val context: JsonObject,
@@ -207,7 +211,8 @@ class Reports(
             connection
                 .prepareStatement(
                     """
-                    SELECT r.number, r.kind, r.status, r.summary, u.username, r.created_at, r.context, r.attached
+                    SELECT r.number, r.kind, r.status, r.summary, u.display_name AS who, u.email AS who_email,
+                           r.created_at, r.context, r.attached
                       FROM bug_report r JOIN app_user u ON u.user_id = r.user_id
                      ORDER BY r.created_at DESC
                      LIMIT $LIST
@@ -223,7 +228,8 @@ class Reports(
                                             kind = rows.getString("kind"),
                                             status = rows.getString("status"),
                                             summary = rows.getString("summary"),
-                                            username = rows.getString("username"),
+                                            displayName = rows.getString("who"),
+                                            email = rows.getString("who_email"),
                                             createdAt = rows.getTimestamp("created_at").toInstant().toString(),
                                             where = whereOf(contextOf(rows.getString("context"))),
                                             attached = rows.getString("attached").split(',').filter { it.isNotEmpty() },
@@ -241,7 +247,8 @@ class Reports(
             connection
                 .prepareStatement(
                     """
-                    SELECT r.*, u.username FROM bug_report r JOIN app_user u ON u.user_id = r.user_id
+                    SELECT r.*, u.display_name AS who, u.email AS who_email FROM bug_report r
+                      JOIN app_user u ON u.user_id = r.user_id
                      WHERE r.number = ?
                     """.trimIndent(),
                 ).use { statement ->
@@ -253,7 +260,8 @@ class Reports(
                             kind = rows.getString("kind"),
                             status = rows.getString("status"),
                             summary = rows.getString("summary"),
-                            username = rows.getString("username"),
+                            displayName = rows.getString("who"),
+                            email = rows.getString("who_email"),
                             createdAt = rows.getTimestamp("created_at").toInstant().toString(),
                             answers = json.parseToJsonElement(rows.getString("answers")) as JsonObject,
                             context = json.parseToJsonElement(rows.getString("context")) as JsonObject,

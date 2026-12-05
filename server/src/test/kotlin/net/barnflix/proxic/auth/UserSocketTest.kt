@@ -14,6 +14,9 @@ import net.barnflix.proxic.Database
 import net.barnflix.proxic.FreshDatabase
 import net.barnflix.proxic.ServerConfig
 import net.barnflix.proxic.TestPostgres
+import net.barnflix.proxic.createUser
+import net.barnflix.proxic.emailOf
+import net.barnflix.proxic.findByName
 import net.barnflix.proxic.module
 import org.junit.jupiter.api.Assumptions.assumeTrue
 import org.testcontainers.DockerClientFactory
@@ -68,7 +71,7 @@ class UserSocketTest {
         val sessions = Sessions(database.dataSource())
         val accounts = Accounts(database.dataSource(), sessions)
         accounts.createUser("RudeLeft", password, Role.ADMIN)
-        val token = (accounts.login("RudeLeft", password) as LoginResult.Success).token
+        val token = (accounts.login(emailOf("RudeLeft"), password) as LoginResult.Success).token
         return token to accounts
     }
 
@@ -185,7 +188,7 @@ class UserSocketTest {
                 assertTrue(hello != null && hello.contains("HELLO"))
 
                 // Pull the session out from under the live connection.
-                val user = accounts.findByUsername("RudeLeft")!!
+                val user = accounts.findByName("RudeLeft")!!
                 accounts.setStatus(user.userId, AccountStatus.DISABLED)
 
                 // A PING forces the loop round, which revalidates. The

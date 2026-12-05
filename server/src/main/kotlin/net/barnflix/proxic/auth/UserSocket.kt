@@ -94,7 +94,6 @@ fun Route.userSocket(
                     // Safe identity only (§3.79): who, not what they
                     // may do. Authorisation is never a client claim.
                     put("userId", principal.user.userId.toString())
-                    put("username", principal.user.username)
                     put("displayName", principal.user.displayName)
                 },
             )

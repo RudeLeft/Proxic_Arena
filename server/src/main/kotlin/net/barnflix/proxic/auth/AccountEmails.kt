@@ -73,8 +73,8 @@ object EmailFrame {
             "style=\"display:inline-block;padding:14px 30px;color:#ffffff;text-decoration:none;" +
             "font-weight:bold;font-size:16px\">${escape(label)}</a></td></tr></table>"
 
-    /** A username, set apart so it is easy to read and copy. */
-    fun username(name: String): String =
+    /** An email address, set apart so it is easy to read and copy. */
+    fun address(name: String): String =
         "<span style=\"display:inline-block;padding:2px 10px;background:#f1ece2;border:1px solid #e3d8c3;" +
             "border-radius:4px;font-weight:bold;color:#14171b\">${escape(name)}</span>"
 
@@ -100,8 +100,9 @@ data class AccountEmail(
 )
 
 /**
- * Spec 0026 — the emails about a password and an address. They name the
- * username (the player may have forgotten that too), never a password.
+ * Spec 0026 — the emails about a password and an address; never a
+ * password. Spec 0154 (owner-approved wording): they no longer name a
+ * username, and a player's new address is confirmed by its own email.
  */
 object AccountEmails {
     private const val CARD = "background:#ffffff;padding:36px 40px 28px"
@@ -113,7 +114,6 @@ object AccountEmails {
     private const val FINE = "margin:0;font-size:12px;line-height:1.6;color:#6a6f77"
 
     fun passwordReset(
-        username: String,
         link: String,
         expiresAt: Instant,
         origin: String,
@@ -124,8 +124,6 @@ object AccountEmails {
             Reset your password
 
             A password reset was started for your Proxic Arena account.
-
-            Your username is $username
 
             Choose a new password:
 
@@ -138,9 +136,8 @@ object AccountEmails {
         val rows =
             "<tr><td style=\"$CARD\">" +
                 "<h1 style=\"$H1\">Reset your password</h1>" +
-                "<p style=\"$BODY\">A password reset was started for your Proxic Arena account.</p>" +
-                "<p style=\"margin:0 0 24px;font-size:16px;line-height:1.6;color:#22262c\">Your username is " +
-                "${EmailFrame.username(username)}</p>" +
+                "<p style=\"margin:0 0 24px;font-size:16px;line-height:1.6;color:#22262c\">A password reset " +
+                "was started for your Proxic Arena account.</p>" +
                 EmailFrame.button("Choose a new password", link) +
                 "<p style=\"margin:14px 0 0;font-size:13px;line-height:1.5;color:#6a6f77\">This link works once " +
                 "and runs out in one hour, on ${EmailFrame.escape(until)}.</p>" +
@@ -154,12 +151,16 @@ object AccountEmails {
         return AccountEmail(
             "Reset your Proxic Arena password",
             text,
-            EmailFrame.page("Reset your Proxic Arena password", "Choose a new password for $username.", origin, rows),
+            EmailFrame.page(
+                "Reset your Proxic Arena password",
+                "Choose a new password for your Proxic Arena account.",
+                origin,
+                rows,
+            ),
         )
     }
 
     fun passwordChanged(
-        username: String,
         at: Instant,
         origin: String,
     ): AccountEmail {
@@ -168,7 +169,7 @@ object AccountEmails {
             """
             Your password was changed
 
-            The password for your Proxic Arena account $username was changed on $time.
+            The password for your Proxic Arena account was changed on $time.
 
             For your safety, every device that was signed in has been signed out. Sign in again with your new password.
 
@@ -177,7 +178,7 @@ object AccountEmails {
         val rows =
             "<tr><td style=\"$CARD\">" +
                 "<h1 style=\"$H1\">Your password was changed</h1>" +
-                "<p style=\"$BODY\">The password for your Proxic Arena account ${EmailFrame.username(username)} " +
+                "<p style=\"$BODY\">The password for your Proxic Arena account " +
                 "was changed on ${EmailFrame.escape(time)}.</p>" +
                 "<p style=\"margin:0;font-size:16px;line-height:1.6;color:#22262c\">For your safety, every device " +
                 "that was signed in has been signed out. Sign in again with your new password.</p>" +
@@ -189,43 +190,92 @@ object AccountEmails {
             text,
             EmailFrame.page(
                 "Your Proxic Arena password was changed",
-                "The password for $username was changed.",
+                "The password for your Proxic Arena account was changed.",
                 origin,
                 rows,
             ),
         )
     }
 
-    /** To the OLD address, so a change made with a borrowed session doesn't go unnoticed. */
+    /**
+     * To the OLD address, so a change made with a borrowed session doesn't
+     * go unnoticed. Spec 0154: it says what the address became.
+     */
     fun emailChanged(
-        username: String,
+        newEmail: String,
         at: Instant,
         origin: String,
     ): AccountEmail {
         val time = EmailFrame.until(at)
         val text =
             """
-            Your email address was changed
+            Your email was changed
 
-            The email address for your Proxic Arena account $username was changed on $time. Password resets now go to the new address, not this one.
+            The email for your Proxic Arena account was changed to $newEmail on $time.
 
             Wasn't you? Tell the person who runs your Proxic Arena right away.
             """.trimIndent()
         val rows =
             "<tr><td style=\"$CARD\">" +
-                "<h1 style=\"$H1\">Your email address was changed</h1>" +
-                "<p style=\"margin:0;font-size:16px;line-height:1.6;color:#22262c\">The email address for your " +
-                "Proxic Arena account ${EmailFrame.username(username)} was changed on " +
-                "${EmailFrame.escape(time)}. Password resets now go to the new address, not this one.</p>" +
+                "<h1 style=\"$H1\">Your email was changed</h1>" +
+                "<p style=\"margin:0;font-size:16px;line-height:1.6;color:#22262c\">The email for your " +
+                "Proxic Arena account was changed to ${EmailFrame.address(newEmail)} on " +
+                "${EmailFrame.escape(time)}.</p>" +
                 "</td></tr>" +
                 "<tr><td style=\"$NOTE\"><p style=\"margin:0;$SMALL\"><strong>Wasn't you?</strong> Tell the person " +
                 "who runs your Proxic Arena right away.</p></td></tr>"
         return AccountEmail(
-            "Your Proxic Arena email address was changed",
+            "Your Proxic Arena email was changed",
             text,
             EmailFrame.page(
-                "Your Proxic Arena email address was changed",
-                "The email address for $username was changed.",
+                "Your Proxic Arena email was changed",
+                "The email for your Proxic Arena account was changed.",
+                origin,
+                rows,
+            ),
+        )
+    }
+
+    /**
+     * Spec 0154 decision 3 — to the NEW address a player typed: nothing
+     * changes until they click it, so a typo cannot lock them out.
+     */
+    fun confirmEmail(
+        newEmail: String,
+        link: String,
+        origin: String,
+    ): AccountEmail {
+        val text =
+            """
+            Confirm your new email
+
+            Click to use $newEmail for your Proxic Arena account.
+
+            Confirm this email:
+
+            $link
+
+            This link works once and runs out in one hour. Until then, nothing changes.
+            """.trimIndent()
+        val rows =
+            "<tr><td style=\"$CARD\">" +
+                "<h1 style=\"$H1\">Confirm your new email</h1>" +
+                "<p style=\"margin:0 0 24px;font-size:16px;line-height:1.6;color:#22262c\">Click to use " +
+                "${EmailFrame.address(newEmail)} for your Proxic Arena account.</p>" +
+                EmailFrame.button("Confirm this email", link) +
+                "<p style=\"margin:14px 0 0;font-size:13px;line-height:1.5;color:#6a6f77\">This link works once " +
+                "and runs out in one hour. Until then, nothing changes.</p>" +
+                "</td></tr>" +
+                "<tr><td style=\"$NOTE\">" +
+                "<p style=\"$FINE\">Button not working? Paste this into your browser:<br>" +
+                "<span style=\"word-break:break-all;color:#22262c\">${EmailFrame.escape(link)}</span></p>" +
+                "</td></tr>"
+        return AccountEmail(
+            "Confirm your new Proxic Arena email",
+            text,
+            EmailFrame.page(
+                "Confirm your new Proxic Arena email",
+                "Click to use this email for Proxic Arena.",
                 origin,
                 rows,
             ),

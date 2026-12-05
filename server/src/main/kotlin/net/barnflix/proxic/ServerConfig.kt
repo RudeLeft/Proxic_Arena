@@ -83,6 +83,14 @@ data class ServerConfig(
      */
     val testDeals: Boolean = false,
     /**
+     * TEST ONLY -- spec 0154 (PROXIC_TEST_MAIL_DIR=<a folder>). Every email
+     * the server would send is written there as a file instead (TestMailer),
+     * for the real-click run to follow a confirmation link. Named only by
+     * docker-compose.local.yml, empty unless the shell sets it; never in
+     * production (scripts/check-test-switch.py).
+     */
+    val testMailDir: String? = null,
+    /**
      * TEST ONLY -- Phase 11 P11-D0 (PROXIC_TEST_TIMING=true). Timing marks
      * in the server's log and the worker's (match/MatchTiming.kt, the
      * worker's game/Timing.java, which reads the same variable): nothing a
@@ -181,7 +189,7 @@ data class ServerConfig(
         "ServerConfig(host=$host, port=$port, appEnv=$appEnv, " +
             "databaseUrl=${redactUrl(databaseUrl)}, " +
             "forgeWorkerJar=$forgeWorkerJar, dataRoot=$dataRoot, " +
-            "staticRoot=$staticRoot, testDeals=$testDeals, " +
+            "staticRoot=$staticRoot, testDeals=$testDeals, testMailDir=$testMailDir, " +
             "matchDeltas=$matchDeltas, spectatorDeltas=$spectatorDeltas, testDeltaCheck=$testDeltaCheck, " +
             "spectatorCatchup=$spectatorCatchup, " +
             "releaseCheckMinutes=$releaseCheckMinutes, stopWaitMinutes=$stopWaitMinutes, " +
@@ -215,6 +223,7 @@ data class ServerConfig(
                 databasePasswordValue = getenv("POSTGRES_PASSWORD"),
                 databaseUserValue = getenv("POSTGRES_USER"),
                 testDeals = getenv("PROXIC_TEST_DEALS")?.toBooleanStrictOrNull() ?: false,
+                testMailDir = getenv("PROXIC_TEST_MAIL_DIR")?.takeIf { it.isNotBlank() },
                 testTiming = getenv("PROXIC_TEST_TIMING")?.toBooleanStrictOrNull() ?: false,
                 matchDeltas = getenv("PROXIC_MATCH_DELTAS")?.toBooleanStrictOrNull() ?: true,
                 spectatorDeltas = getenv("PROXIC_SPECTATOR_DELTAS")?.toBooleanStrictOrNull() ?: false,

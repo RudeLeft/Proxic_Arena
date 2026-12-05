@@ -14,10 +14,11 @@ import java.util.concurrent.ConcurrentHashMap
  *
  * §3.47 forbids permanent lockout. A failed-login counter that
  * locks an account is a denial-of-service tool handed to anyone who
- * knows a username: they cannot get in, but they can keep the owner
+ * knows an email: they cannot get in, but they can keep the owner
  * out indefinitely. This throttles and then forgets.
  *
- * Counted per (source, normalized username) pair, per §3.45, so one
+ * Counted per (source, normalized email) pair, per §3.45 (the username
+ * until spec 0154), so one
  * attacker hammering one account cannot lock out everyone else from
  * that address, and cannot lock one account from every address.
  */
@@ -36,9 +37,9 @@ class LoginThrottle(
     /** Seconds the caller must wait, or null when it may proceed. */
     fun retryAfter(
         source: String,
-        username: String,
+        email: String,
     ): Long? {
-        val key = keyOf(source, username)
+        val key = keyOf(source, email)
         val attempts = failures[key] ?: return null
         val elapsed = Duration.between(attempts.first, clock())
 
@@ -53,9 +54,9 @@ class LoginThrottle(
 
     fun recordFailure(
         source: String,
-        username: String,
+        email: String,
     ) {
-        val key = keyOf(source, username)
+        val key = keyOf(source, email)
         val now = clock()
         failures.compute(key) { _, existing ->
             when {
@@ -75,9 +76,9 @@ class LoginThrottle(
      */
     fun recordSuccess(
         source: String,
-        username: String,
+        email: String,
     ) {
-        failures.remove(keyOf(source, username))
+        failures.remove(keyOf(source, email))
     }
 
     /** Entries older than the window, dropped so the map cannot grow forever. */
@@ -90,6 +91,6 @@ class LoginThrottle(
 
     private fun keyOf(
         source: String,
-        username: String,
-    ) = "$source|${Usernames.normalize(username)}"
+        email: String,
+    ) = "$source|${SignInNames.normalize(email)}"
 }

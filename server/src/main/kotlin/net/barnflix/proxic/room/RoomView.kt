@@ -33,7 +33,7 @@ import java.util.UUID
 @Serializable
 data class RoomMemberView(
     val userId: String,
-    val username: String,
+    // Spec 0154 (HID-001): no username or email; other players see the display name only.
     val displayName: String,
     val seatNumber: Int,
     val ready: Boolean,
@@ -112,7 +112,6 @@ fun Room.viewFor(
             members.map { member ->
                 RoomMemberView(
                     userId = member.userId.toString(),
-                    username = member.username,
                     displayName = member.displayName,
                     seatNumber = member.seatNumber,
                     ready = member.ready,

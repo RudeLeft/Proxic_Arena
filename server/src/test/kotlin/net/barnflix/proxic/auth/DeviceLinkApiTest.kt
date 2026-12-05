@@ -23,7 +23,9 @@ import net.barnflix.proxic.Database
 import net.barnflix.proxic.FreshDatabase
 import net.barnflix.proxic.ServerConfig
 import net.barnflix.proxic.TestPostgres
+import net.barnflix.proxic.createUser
 import net.barnflix.proxic.deck.DeckRules
+import net.barnflix.proxic.emailOf
 import net.barnflix.proxic.module
 import org.junit.jupiter.api.Assumptions.assumeTrue
 import org.testcontainers.DockerClientFactory
@@ -106,7 +108,7 @@ class DeviceLinkApiTest {
         val response =
             client.post("/api/auth/login") {
                 contentType(ContentType.Application.Json)
-                setBody("""{"username":"$username","password":"$password"}""")
+                setBody("""{"email":"${emailOf(username)}","password":"$password"}""")
             }
         return Signed(response.cookie(SESSION_COOKIE), response.cookie(CSRF_COOKIE))
     }
@@ -141,7 +143,13 @@ class DeviceLinkApiTest {
             val linked = link(code.lowercase())
             assertEquals(HttpStatusCode.Created, linked.status, linked.bodyAsText())
             val token = linked.field("token")
-            assertTrue(linked.bodyAsText().contains("\"username\":\"Pat\""), linked.bodyAsText())
+            // Spec 0154: the Deck Builder (1.4.8) needs a "username"; it carries the
+            // display name, and nothing in the answer is an email.
+            assertTrue(
+                linked.bodyAsText().contains("\"username\":\"Pat\",\"displayName\":\"Pat\""),
+                linked.bodyAsText(),
+            )
+            assertFalse(linked.bodyAsText().contains("@"), linked.bodyAsText())
 
             // F-0021-E: nobody, 401; the token, 200 and the document.
             assertEquals(HttpStatusCode.Unauthorized, rules(null).status)

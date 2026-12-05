@@ -31,6 +31,9 @@ import net.barnflix.proxic.auth.CSRF_COOKIE
 import net.barnflix.proxic.auth.CSRF_HEADER
 import net.barnflix.proxic.auth.Role
 import net.barnflix.proxic.auth.SESSION_COOKIE
+import net.barnflix.proxic.createUser
+import net.barnflix.proxic.emailOf
+import net.barnflix.proxic.findByName
 import net.barnflix.proxic.module
 import org.junit.jupiter.api.Assumptions.assumeTrue
 import org.testcontainers.DockerClientFactory
@@ -107,7 +110,7 @@ class RoomRoutesTest {
             client
                 .post("/api/auth/login") {
                     contentType(ContentType.Application.Json)
-                    setBody("""{"username":"$username","password":"$password"}""")
+                    setBody("""{"email":"${emailOf(username)}","password":"$password"}""")
                 }.headers
                 .getAll(HttpHeaders.SetCookie)!!
 
@@ -374,13 +377,13 @@ class RoomRoutesTest {
             val host = signIn("RudeLeft")
             val roomId = client.createRoom(host)["roomId"]!!.jsonPrimitive.content
             seat(roomId, "Pat")
-            sql("UPDATE app_user SET avatar = 'avatar-07' WHERE username = 'Pat'")
+            sql("UPDATE app_user SET avatar = 'avatar-07' WHERE display_name = 'Pat'")
 
             suspend fun faces(path: String): Map<String, String> =
                 client.get(path) { signedBy(host) }.room()["members"]!!.jsonArray.associate {
                     val member = it.jsonObject
                     assertTrue("avatar" in member, "every seat says its face: $member")
-                    member["username"]!!.jsonPrimitive.content to member["avatar"].toString()
+                    member["displayName"]!!.jsonPrimitive.content to member["avatar"].toString()
                 }
             // The host wears the default face.
             val expected = mapOf("RudeLeft" to "null", "Pat" to "\"avatar-07\"")
@@ -388,7 +391,7 @@ class RoomRoutesTest {
             assertEquals(expected, faces("/api/rooms/$roomId"))
 
             // A disabled player shows the default face, as PLAYERS (which does not list them) has it.
-            sql("UPDATE app_user SET status = 'DISABLED' WHERE username = 'Pat'")
+            sql("UPDATE app_user SET status = 'DISABLED' WHERE display_name = 'Pat'")
             assertEquals(expected + ("Pat" to "null"), faces("/api/rooms/current"))
         }
 
@@ -847,7 +850,7 @@ class RoomRoutesTest {
         username: String,
     ): UUID =
         Database.connect(config())!!.use { database ->
-            val userId = Accounts(database.dataSource()).findByUsername(username)!!.userId
+            val userId = Accounts(database.dataSource()).findByName(username)!!.userId
             val rooms =
                 RoomService(
                     database.dataSource(),

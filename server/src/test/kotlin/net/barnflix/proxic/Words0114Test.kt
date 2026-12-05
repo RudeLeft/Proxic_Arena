@@ -3,7 +3,6 @@ package net.barnflix.proxic
 import net.barnflix.proxic.auth.AccountEmails
 import net.barnflix.proxic.auth.DisplayNames
 import net.barnflix.proxic.auth.PasswordHasher
-import net.barnflix.proxic.auth.Usernames
 import net.barnflix.proxic.match.LaunchError
 import net.barnflix.proxic.room.Room
 import net.barnflix.proxic.room.RoomMember
@@ -50,11 +49,6 @@ class Words0114Test {
 
     @Test
     fun `W2-109 to W2-113 the account rules`() {
-        assertEquals("A username must be at least three characters long.", Usernames.rejectionReason("ab"))
-        assertEquals(
-            "A username can use only letters, numbers, dots (.), underscores (_) and hyphens (-).",
-            Usernames.rejectionReason("no spaces"),
-        )
         assertEquals("A display name can be at most 12 characters.", DisplayNames.rejectionReason("A".repeat(13)))
         assertEquals("A password must be at least 12 characters long.", PasswordHasher.rejectionReason("short"))
         assertEquals("A password can't be only spaces.", PasswordHasher.rejectionReason(" ".repeat(14)))
@@ -66,7 +60,7 @@ class Words0114Test {
     @Test
     fun `W2-118 a room with no host is called A room`() {
         assertEquals("A room", room().displayName())
-        val pat = RoomMember(UUID.randomUUID(), "pat", "Pat", 1, null, null, false, true)
+        val pat = RoomMember(UUID.randomUUID(), "Pat", 1, null, null, false, true)
         assertEquals("Pat's room", room(pat).displayName())
     }
 
@@ -82,7 +76,6 @@ class Words0114Test {
     fun `W2-152 the reset email says one hour in words`() {
         val email =
             AccountEmails.passwordReset(
-                "pat",
                 "https://arena.example/reset#x",
                 Instant.parse("2026-11-20T12:00:00Z"),
                 "https://arena.example",

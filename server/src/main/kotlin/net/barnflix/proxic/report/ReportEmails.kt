@@ -372,9 +372,9 @@ object ReportEmail {
         val kind = if (problem) "problem" else "idea"
         val esc = EmailFrame::escape
         return Lead(
-            plain = report.username + rest,
+            plain = report.displayName + rest,
             html =
-                "<strong>${esc(report.username)}</strong> reported ${if (problem) "a" else "an"} " +
+                "<strong>${esc(report.displayName)}</strong> reported ${if (problem) "a" else "an"} " +
                     "<strong>$kind</strong> on ${esc(at)}${esc(from)}${esc(about)}.",
         )
     }
@@ -384,7 +384,7 @@ object ReportEmail {
         val context = report.context
         val game = field(context, "game") ?: return null
         // The page says "Your turn" to the player who reported: the email names them.
-        val whose = field(context, "whose")?.let { if (it == "Your turn") "${report.username}'s turn" else it }
+        val whose = field(context, "whose")?.let { if (it == "Your turn") "${report.displayName}'s turn" else it }
         return listOfNotNull(game, field(context, "turn")?.let { "turn $it" }, whose, field(context, "step"))
             .joinToString(", ")
     }

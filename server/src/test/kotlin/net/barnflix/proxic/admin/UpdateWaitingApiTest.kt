@@ -31,6 +31,8 @@ import net.barnflix.proxic.auth.CSRF_COOKIE
 import net.barnflix.proxic.auth.CSRF_HEADER
 import net.barnflix.proxic.auth.Role
 import net.barnflix.proxic.auth.SESSION_COOKIE
+import net.barnflix.proxic.createUser
+import net.barnflix.proxic.emailOf
 import net.barnflix.proxic.module
 import org.junit.jupiter.api.Assumptions.assumeTrue
 import org.testcontainers.DockerClientFactory
@@ -93,7 +95,7 @@ class UpdateWaitingApiTest {
         val response =
             client.post("/api/auth/login") {
                 contentType(ContentType.Application.Json)
-                setBody("""{"username":"$username","password":"$password"}""")
+                setBody("""{"email":"${emailOf(username)}","password":"$password"}""")
             }
 
         fun cookie(name: String) =

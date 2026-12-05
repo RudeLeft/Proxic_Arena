@@ -29,8 +29,11 @@ import net.barnflix.proxic.auth.CSRF_COOKIE
 import net.barnflix.proxic.auth.CSRF_HEADER
 import net.barnflix.proxic.auth.Role
 import net.barnflix.proxic.auth.SESSION_COOKIE
+import net.barnflix.proxic.createUser
 import net.barnflix.proxic.deck.DeckAuthorization
 import net.barnflix.proxic.deck.DeckSharing
+import net.barnflix.proxic.emailOf
+import net.barnflix.proxic.findByName
 import net.barnflix.proxic.module
 import net.barnflix.proxic.room.DeckCheck
 import net.barnflix.proxic.room.DeckVerdict
@@ -103,7 +106,7 @@ class MatchRoutesTest {
             client
                 .post("/api/auth/login") {
                     contentType(ContentType.Application.Json)
-                    setBody("""{"username":"$username","password":"$password"}""")
+                    setBody("""{"email":"${emailOf(username)}","password":"$password"}""")
                 }.headers
                 .getAll(HttpHeaders.SetCookie)!!
 
@@ -125,7 +128,7 @@ class MatchRoutesTest {
 
     private fun source() = Database.connect(config())!!.dataSource()
 
-    private fun userId(username: String) = Accounts(source()).findByUsername(username)!!.userId
+    private fun userId(username: String) = Accounts(source()).findByName(username)!!.userId
 
     /** A prepared setup, built through the real Phase 5 path. */
     private fun preparedSetup(): String {
@@ -173,7 +176,10 @@ class MatchRoutesTest {
                     it.executeUpdate()
                 }
         }
-        DeckSharing(source(), DeckAuthorization(source())).share(deckId, host, "Pat")
+        DeckSharing(
+            source(),
+            DeckAuthorization(source()),
+        ).share(deckId, host, Accounts(source()).findByName("Pat")!!.userId)
 
         val room = (rooms.create(host) as RoomResult.Ok).room
         check(rooms.join(room.roomId, guest) is RoomResult.Ok)
@@ -572,7 +578,9 @@ class MatchRoutesTest {
         }
 
     private val dealBody =
-        """{"players":[{"username":"RudeLeft","hand":["Mountain"]},{"username":"Pat","top":["Mountain"]}]}"""
+        """{"players":[{"email":"${emailOf(
+            "RudeLeft",
+        )}","hand":["Mountain"]},{"email":"${emailOf("Pat")}","top":["Mountain"]}]}"""
 
     /**
      * Spec 0098 (F-0098-A) -- switch off, as in production: a deal is
@@ -614,9 +622,9 @@ class MatchRoutesTest {
             val notTheirs = post(stranger, dealBody)
             assertEquals(HttpStatusCode.Forbidden, notTheirs.status)
             assertEquals("NOT_YOUR_MATCH", notTheirs.errorCode())
-            val nobody = post(host, dealBody.replace("Pat", "Nobody"))
+            val nobody = post(host, dealBody.replace(emailOf("Pat"), emailOf("Nobody")))
             assertEquals("NO_SUCH_PLAYER", nobody.errorCode())
-            val one = post(host, """{"players":[{"username":"RudeLeft","hand":["Mountain"]}]}""")
+            val one = post(host, """{"players":[{"email":"${emailOf("RudeLeft")}","hand":["Mountain"]}]}""")
             assertEquals(HttpStatusCode.BadRequest, one.status)
             // Signed out: the /api/matches gate, as for every match route.
             val anonymous =

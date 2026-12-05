@@ -30,10 +30,13 @@ import java.util.concurrent.ConcurrentHashMap
 // join code with extra steps, which is the thing AMENDMENT 1
 // deleted.
 
-/** Someone connected, as everyone else may see them (§4.31's rule). */
+/**
+ * Someone connected, as everyone else may see them (§4.31's rule): an id
+ * and a display name. Spec 0154 (HID-001): never their email, and no
+ * username (there is none); other players see display names only.
+ */
 data class PresenceEntry(
     val userId: UUID,
-    val username: String,
     val displayName: String,
     /** Spec 0006 — the avatar's name ("avatar-07"), or null for the default. */
     val avatar: String? = null,
@@ -135,7 +138,6 @@ class LobbyHub(
         val first = set.firstOrNull() ?: return null
         return PresenceEntry(
             first.user.userId,
-            first.user.username,
             first.user.displayName,
             awaySince = set.awaySince()?.toString(),
         )

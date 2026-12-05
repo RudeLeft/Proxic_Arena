@@ -25,7 +25,13 @@ internal object ReportReadme {
             val problem = report.kind == "PROBLEM"
             appendLine("# Proxic report #${report.number}: ${if (problem) "a problem" else "an idea"}")
             appendLine()
-            appendLine("From **${report.username}**, sent ${report.createdAt}. Status: ${statusWords(report.status)}.")
+            appendLine(
+                "From **${report.displayName}**${report.email?.let {
+                    " ($it)"
+                }.orEmpty()}, sent ${report.createdAt}. Status: ${statusWords(
+                    report.status,
+                )}.",
+            )
             appendLine()
             if (problem) problem(report.answers) else idea(report.answers)
             appendLine()

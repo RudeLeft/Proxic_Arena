@@ -28,6 +28,9 @@ import net.barnflix.proxic.auth.CSRF_COOKIE
 import net.barnflix.proxic.auth.CSRF_HEADER
 import net.barnflix.proxic.auth.Role
 import net.barnflix.proxic.auth.SESSION_COOKIE
+import net.barnflix.proxic.createUser
+import net.barnflix.proxic.emailOf
+import net.barnflix.proxic.findByName
 import net.barnflix.proxic.module
 import org.junit.jupiter.api.Assumptions.assumeTrue
 import org.testcontainers.DockerClientFactory
@@ -87,7 +90,7 @@ class LobbyDirectoryTest {
         client
             .post("/api/auth/login") {
                 contentType(ContentType.Application.Json)
-                setBody("""{"username":"$username","password":"$password"}""")
+                setBody("""{"email":"${emailOf(username)}","password":"$password"}""")
             }.headers
             .getAll(HttpHeaders.SetCookie)!!
             .first { it.startsWith("$SESSION_COOKIE=") }
@@ -292,7 +295,7 @@ class LobbyDirectoryTest {
 
     private fun userId(username: String): UUID =
         Database.connect(config())!!.use {
-            Accounts(it.dataSource()).findByUsername(username)!!.userId
+            Accounts(it.dataSource()).findByName(username)!!.userId
         }
 
     /**
@@ -311,7 +314,7 @@ class LobbyDirectoryTest {
             client
                 .post("/api/auth/login") {
                     contentType(ContentType.Application.Json)
-                    setBody("""{"username":"$username","password":"$password"}""")
+                    setBody("""{"email":"${emailOf(username)}","password":"$password"}""")
                 }.headers
                 .getAll(HttpHeaders.SetCookie)!!
 
@@ -352,7 +355,7 @@ class LobbyDirectoryTest {
             client
                 .post("/api/auth/login") {
                     contentType(ContentType.Application.Json)
-                    setBody("""{"username":"$username","password":"$password"}""")
+                    setBody("""{"email":"${emailOf(username)}","password":"$password"}""")
                 }.headers
                 .getAll(HttpHeaders.SetCookie)!!
 

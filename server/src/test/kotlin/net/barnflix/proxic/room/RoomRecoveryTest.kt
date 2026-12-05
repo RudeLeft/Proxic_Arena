@@ -6,8 +6,10 @@ import net.barnflix.proxic.ServerConfig
 import net.barnflix.proxic.TestPostgres
 import net.barnflix.proxic.auth.Accounts
 import net.barnflix.proxic.auth.Role
+import net.barnflix.proxic.createUser
 import net.barnflix.proxic.deck.DeckAuthorization
 import net.barnflix.proxic.deck.DeckSharing
+import net.barnflix.proxic.findByName
 import org.junit.jupiter.api.Assumptions.assumeTrue
 import org.slf4j.LoggerFactory
 import org.testcontainers.DockerClientFactory
@@ -74,7 +76,7 @@ class RoomRecoveryTest {
 
     private fun watch() = RoomDeckWatch(source(), DeckAuthorization(source()))
 
-    private fun userId(username: String) = Accounts(source()).findByUsername(username)!!.userId
+    private fun userId(username: String) = Accounts(source()).findByName(username)!!.userId
 
     private fun insertDeck(ownerId: UUID): UUID {
         val deckId = UUID.randomUUID()
@@ -117,7 +119,7 @@ class RoomRecoveryTest {
         val host = userId("RudeLeft")
         val guest = userId("Pat")
         val sharing = DeckSharing(source(), DeckAuthorization(source()))
-        sharing.share(deckId, host, "Pat")
+        sharing.share(deckId, host, Accounts(source()).findByName("Pat")!!.userId)
         val room = (rooms.create(host) as RoomResult.Ok).room
         check(rooms.join(room.roomId, guest) is RoomResult.Ok)
         for (user in listOf(host, guest)) {

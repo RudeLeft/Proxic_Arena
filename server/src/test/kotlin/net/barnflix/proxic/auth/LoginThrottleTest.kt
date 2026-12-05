@@ -94,13 +94,14 @@ class LoginThrottleTest {
     }
 
     @Test
-    fun `username case does not create a separate bucket`() {
+    fun `email case and spaces do not create a separate bucket`() {
         // Otherwise an attacker gets a fresh allowance per casing:
-        // RudeLeft, rudeleft, RUDELEFT and so on.
+        // RudeLeft@x, rudeleft@x, RUDELEFT@X and so on (spec 0154: the
+        // throttle is keyed on the normalized email).
         val throttle = throttle(max = 5)
-        repeat(3) { throttle.recordFailure("10.0.0.1", "RudeLeft") }
-        repeat(2) { throttle.recordFailure("10.0.0.1", "RUDELEFT") }
-        assertNotNull(throttle.retryAfter("10.0.0.1", "rudeleft"), "casing bypassed the throttle")
+        repeat(3) { throttle.recordFailure("10.0.0.1", "RudeLeft@Example.com") }
+        repeat(2) { throttle.recordFailure("10.0.0.1", " RUDELEFT@EXAMPLE.COM ") }
+        assertNotNull(throttle.retryAfter("10.0.0.1", "rudeleft@example.com"), "casing bypassed the throttle")
     }
 
     @Test

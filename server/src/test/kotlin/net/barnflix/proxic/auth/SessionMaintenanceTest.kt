@@ -4,6 +4,9 @@ import net.barnflix.proxic.Database
 import net.barnflix.proxic.FreshDatabase
 import net.barnflix.proxic.ServerConfig
 import net.barnflix.proxic.TestPostgres
+import net.barnflix.proxic.createUser
+import net.barnflix.proxic.emailOf
+import net.barnflix.proxic.findByName
 import org.junit.jupiter.api.Assumptions.assumeTrue
 import org.slf4j.LoggerFactory
 import org.testcontainers.DockerClientFactory
@@ -68,7 +71,7 @@ class SessionMaintenanceTest {
         val sessions = Sessions(database.dataSource())
         val accounts = Accounts(database.dataSource(), sessions)
         accounts.createUser("RudeLeft", "a perfectly fine passphrase", Role.ADMIN)
-        return accounts to accounts.findByUsername("RudeLeft")!!.userId
+        return accounts to accounts.findByName("RudeLeft")!!.userId
     }
 
     private fun sessionCount(database: Database): Int {
@@ -116,7 +119,7 @@ class SessionMaintenanceTest {
     fun `a session long past expiry is removed`() {
         val database = database()
         val (accounts, _) = seedUser(database)
-        accounts.login("RudeLeft", "a perfectly fine passphrase")
+        accounts.login(emailOf("RudeLeft"), "a perfectly fine passphrase")
         assertEquals(1, sessionCount(database))
 
         expireLongAgo(database, days = 40)
@@ -136,7 +139,7 @@ class SessionMaintenanceTest {
     fun `a live session, and a recently expired one, are both kept`() {
         val database = database()
         val (accounts, _) = seedUser(database)
-        accounts.login("RudeLeft", "a perfectly fine passphrase")
+        accounts.login(emailOf("RudeLeft"), "a perfectly fine passphrase")
 
         val maintenance = SessionMaintenance(Sessions(database.dataSource()), LoginThrottle(), log)
         assertEquals(0, maintenance.sweep(), "a live session was swept")

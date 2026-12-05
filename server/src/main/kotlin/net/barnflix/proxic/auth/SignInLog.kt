@@ -13,8 +13,10 @@ import javax.sql.DataSource
 // page is for the person who runs the server from a browser. The log
 // line is still written; this never replaces it.
 //
-// Never stores a password in any form (§3.95). The username is the
-// normalized one that was TRIED, which §3.96 permits on a failure.
+// Never stores a password in any form (§3.95). The email is the
+// normalized one that was TRIED, which §3.96 permits on a failure (the
+// username until spec 0154; the column keeps its old name, and V045
+// rewrote its old rows to emails, decision 4). Only administrators read it.
 
 enum class SignInKind { SIGNED_IN, FAILED, THROTTLED }
 
@@ -22,7 +24,8 @@ enum class SignInKind { SIGNED_IN, FAILED, THROTTLED }
 data class SignInView(
     val at: String,
     val kind: String,
-    val username: String,
+    /** Spec 0154 — the email that was used or tried. */
+    val email: String,
     /** False when the name matched no account ("No such account"). */
     val known: Boolean,
     val address: String? = null,
@@ -45,8 +48,10 @@ class SignInLog(
      */
     fun record(
         kind: SignInKind,
-        username: String,
+        typed: String,
         address: String?,
+        /** The account, when it is known (signed in); else looked up by the email. */
+        userId: java.util.UUID? = null,
     ) {
         runCatching {
             dataSource.connection.use { connection ->
@@ -54,14 +59,16 @@ class SignInLog(
                     .prepareStatement(
                         """
                         INSERT INTO sign_in_event (kind, username, user_id, address)
-                        VALUES (?, ?, (SELECT user_id FROM app_user WHERE username_normalized = ?), ?)
+                        VALUES (?, ?, coalesce(?::uuid, (SELECT min(user_id::text)::uuid FROM app_user
+                                                          WHERE lower(trim(email)) = ? HAVING count(*) = 1)), ?)
                         """.trimIndent(),
                     ).use {
-                        val normalized = Usernames.normalize(username)
+                        val normalized = SignInNames.normalize(typed)
                         it.setString(1, kind.name)
                         it.setString(2, normalized)
-                        it.setString(3, normalized)
-                        it.setString(4, address?.take(MAX_ADDRESS))
+                        it.setObject(3, userId)
+                        it.setString(4, normalized)
+                        it.setString(5, address?.take(MAX_ADDRESS))
                         it.executeUpdate()
                     }
             }
@@ -94,7 +101,7 @@ class SignInLog(
                                     SignInView(
                                         at = rows.getTimestamp(1).toInstant().toString(),
                                         kind = rows.getString(2),
-                                        username = rows.getString(3),
+                                        email = rows.getString(3),
                                         known = rows.getBoolean(4),
                                         address = rows.getString(5),
                                         displayName = rows.getString(6),

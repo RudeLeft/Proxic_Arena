@@ -53,7 +53,8 @@ data class SeatDeal(
 
 @Serializable
 data class TestDealSeat(
-    val username: String = "",
+    /** Spec 0154 — the account, by the email it signs in with. */
+    val email: String = "",
     val hand: List<String> = emptyList(),
     val top: List<String> = emptyList(),
 )
@@ -106,14 +107,14 @@ class TestDeals(
 
 /** Why [request] cannot be queued, or null when it can. */
 internal fun testDealProblem(request: TestDealRequest): String? {
-    val names = request.players.map { it.username.trim().lowercase(java.util.Locale.ROOT) }
+    val names = request.players.map { it.email.trim().lowercase(java.util.Locale.ROOT) }
     return when {
         request.players.size != TestDeals.SEATS -> {
             "A test deal names the two players of one match."
         }
 
         names.toSet().size != names.size || names.any { it.isEmpty() } -> {
-            "Two different usernames."
+            "Two different accounts."
         }
 
         request.players.any { it.hand.size > TestDeals.MAX_HAND } -> {
@@ -156,7 +157,7 @@ fun Route.testDealRoute(
             testDealProblem(body)?.let {
                 return@post call.respond(HttpStatusCode.BadRequest, ErrorResponse("INVALID_REQUEST", it, call.callId))
             }
-            val ids = body.players.map { userIdOf(it.username) }
+            val ids = body.players.map { userIdOf(it.email) }
             if (ids.any { it == null }) {
                 return@post call.respond(
                     HttpStatusCode.UnprocessableEntity,

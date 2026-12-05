@@ -22,7 +22,11 @@ enum class AccountStatus { ACTIVE, DISABLED }
 
 data class User(
     val userId: UUID,
-    val username: String,
+    /**
+     * Spec 0154 — what the account signs in with. Null only for an account
+     * with no email before the switch (V045), which Admin lists to fix.
+     */
+    val email: String?,
     val displayName: String,
     val role: Role,
     val status: AccountStatus,
@@ -34,40 +38,19 @@ data class Principal(
     val sessionId: UUID,
 )
 
-object Usernames {
-    /**
-     * §3.5 — the canonical form uniqueness and login compare against.
-     *
-     * `Locale.ROOT` deliberately: Turkish locales lower-case `I` to
-     * a dotless `ı`, so a server configured with a Turkish locale
-     * would normalise "RUDELEFT" differently from this one. A
-     * username that depends on the server's locale is a username
-     * that stops working when the host changes.
-     */
-    fun normalize(username: String): String = username.trim().lowercase(Locale.ROOT)
-
-    /** §3.4 — length and shape only. */
-    fun rejectionReason(username: String): String? {
-        val trimmed = username.trim()
-        return when {
-            trimmed.length < 3 -> {
-                "A username must be at least three characters long."
-            }
-
-            trimmed.length > 32 -> {
-                "A username can be at most 32 characters."
-            }
-
-            !trimmed.matches(Regex("[A-Za-z0-9._-]+")) -> {
-                "A username can use only letters, numbers, dots (.), underscores (_) and hyphens (-)."
-            }
-
-            else -> {
-                null
-            }
-        }
-    }
+/**
+ * Spec 0154 — how a typed sign-in email is compared: trimmed, and in
+ * lower case. `Locale.ROOT` deliberately: Turkish locales lower-case `I`
+ * to a dotless `ı`, so a server configured with a Turkish locale would
+ * normalise "PAT@EXAMPLE.COM" differently from this one. (Usernames,
+ * which this replaced, had the same rule, §3.5.)
+ */
+object SignInNames {
+    fun normalize(typed: String): String = typed.trim().lowercase(Locale.ROOT)
 }
+
+/** For the Admin records and the log: the account's email, or its display name before it has one. */
+val User.label: String get() = email ?: displayName
 
 /**
  * Spec 0041 (owner 2026-10-30) — what other players see: required, and at
@@ -84,7 +67,38 @@ object DisplayNames {
             else -> null
         }
     }
+
+    /** Spec 0154 decision 1 — the words when another account has the name. */
+    const val TAKEN = "Someone already uses that name. Try another."
+
+    /**
+     * Spec 0154 decision 1 — whether another account than [except] already
+     * has [displayName], capitals and the spaces round it ignored (as the
+     * unique index V045 adds compares them). Checked before every new name,
+     * so the refusal has words; the index is what makes it true.
+     */
+    fun taken(
+        connection: Connection,
+        displayName: String,
+        except: UUID? = null,
+    ): Boolean =
+        connection
+            .prepareStatement(
+                "SELECT 1 FROM app_user WHERE lower(trim(display_name)) = lower(trim(?)) " +
+                    "AND (?::uuid IS NULL OR user_id <> ?::uuid) LIMIT 1",
+            ).use {
+                it.setString(1, displayName)
+                it.setObject(2, except)
+                it.setObject(3, except)
+                it.executeQuery().use { rows -> rows.next() }
+            }
 }
+
+/** Spec 0154 — why an account could not be made or changed, in words the person can act on. */
+class AccountRefused(
+    val code: String,
+    message: String,
+) : IllegalArgumentException(message)
 
 object SessionPolicy {
     /** §3.27 — idle and absolute, both enforced. */
@@ -142,7 +156,7 @@ sealed interface LoginResult {
 }
 
 class Accounts(
-    private val dataSource: DataSource,
+    internal val dataSource: DataSource,
     private val sessions: Sessions = Sessions(dataSource),
 ) {
     // §3.94 — the account-changing events live HERE rather than at
@@ -162,47 +176,65 @@ class Accounts(
      * difference is measurable over a few hundred attempts — which
      * turns a generic error message into a username oracle anyway.
      */
-    private val dummyHash: String by lazy {
+    internal val dummyHash: String by lazy {
         PasswordHasher.hash("a password nobody has, for timing only")
     }
 
+    /**
+     * Spec 0154 — an account is its email address (what it signs in with)
+     * and a display name nobody else has. Refused with [AccountRefused]
+     * when the email is not one or is already an account's, the display
+     * name is empty, too long or taken, or the password too weak.
+     */
     fun createUser(
-        username: String,
+        email: String,
         password: String,
         role: Role,
-        displayName: String = username.trim(),
+        displayName: String,
     ): User {
-        Usernames.rejectionReason(username)?.let { throw IllegalArgumentException(it) }
-        PasswordHasher.rejectionReason(password)?.let { throw IllegalArgumentException(it) }
+        // Empty when it is not an address: refused first, below.
+        val address = Emails.normalize(email).orEmpty()
+        val name = displayName.trim()
+        val refused =
+            when {
+                address.isEmpty() -> AccountRefused("INVALID_EMAIL", "That is not an email address.")
+                else -> newAccountRefusal(name, password) ?: dataSource.connection.use { taken(it, address, name) }
+            }
+        if (refused != null) throw refused
 
         val user =
             User(
                 userId = UUID.randomUUID(),
-                username = username.trim(),
-                displayName = displayName.ifBlank { username.trim() },
+                email = address,
+                displayName = name,
                 role = role,
                 status = AccountStatus.ACTIVE,
             )
-        dataSource.connection.use { connection ->
-            connection
-                .prepareStatement(
-                    "INSERT INTO app_user (user_id, username, username_normalized, display_name, " +
-                        "password_hash, role, status) VALUES (?, ?, ?, ?, ?, ?, ?)",
-                ).use { statement ->
-                    statement.setObject(1, user.userId)
-                    statement.setString(2, user.username)
-                    statement.setString(3, Usernames.normalize(username))
-                    statement.setString(4, user.displayName)
-                    statement.setString(5, PasswordHasher.hash(password))
-                    statement.setString(6, user.role.name)
-                    statement.setString(7, user.status.name)
-                    statement.executeUpdate()
-                }
+        val hash = PasswordHasher.hash(password)
+        try {
+            dataSource.connection.use { connection ->
+                connection
+                    .prepareStatement(
+                        "INSERT INTO app_user (user_id, email, display_name, password_hash, role, status) " +
+                            "VALUES (?, ?, ?, ?, ?, ?)",
+                    ).use { statement ->
+                        statement.setObject(1, user.userId)
+                        statement.setString(2, address)
+                        statement.setString(3, name)
+                        statement.setString(4, hash)
+                        statement.setString(5, user.role.name)
+                        statement.setString(6, user.status.name)
+                        statement.executeUpdate()
+                    }
+            }
+        } catch (e: java.sql.SQLException) {
+            // The unique email or name (V045), taken between the check and the insert.
+            throw uniqueRefusal(e)
         }
         log.authEvent(
             AuthEvent.USER_CREATED,
             AuthResult.SUCCESS,
-            username = user.username,
+            account = user.email,
             userId = user.userId,
             detail = "role=${user.role}",
         )
@@ -216,10 +248,10 @@ class Accounts(
      * browser; the database stores its hash.
      */
     fun login(
-        username: String,
+        email: String,
         password: String,
     ): LoginResult {
-        val user = verifiedUser(username, password) ?: return LoginResult.Failed
+        val user = verifiedUser(email, password) ?: return LoginResult.Failed
         val (sessionId, token) = sessions.open(user.userId)
         return LoginResult.Success(Principal(user, sessionId), token)
     }
@@ -232,11 +264,11 @@ class Accounts(
      * [changePassword] to revoke it.
      */
     fun verifiedUser(
-        username: String,
+        email: String,
         password: String,
     ): User? =
         dataSource.connection.use { connection ->
-            val row = findForLogin(connection, Usernames.normalize(username))
+            val row = findForLogin(connection, SignInNames.normalize(email))
 
             // §3.44 — do the same work either way. The result is
             // discarded; the TIME is the point.
@@ -264,7 +296,7 @@ class Accounts(
     fun changePassword(
         userId: UUID,
         newPassword: String,
-        username: String? = null,
+        email: String? = null,
     ) {
         PasswordHasher.rejectionReason(newPassword)?.let { throw IllegalArgumentException(it) }
         dataSource.connection.use { connection ->
@@ -286,7 +318,7 @@ class Accounts(
         log.authEvent(
             AuthEvent.PASSWORD_CHANGED,
             AuthResult.SUCCESS,
-            username = username,
+            account = email,
             userId = userId,
             detail = "sessionsRevoked=$revoked",
         )
@@ -320,25 +352,41 @@ class Accounts(
     /** Spec 0014 — invitations make accounts here, and open their first session. */
     fun invites(): Invites = Invites(dataSource, this, sessions)
 
-    fun findByUsername(username: String): User? =
+    /**
+     * The account that signs in with [email] (any capitals, spaces round it
+     * ignored). Before the switch (V045) an account with no email is also
+     * found by the name it signed in with before, so nobody is locked out
+     * while Admin's list is worked through ([EmailSwitch]).
+     */
+    fun findByEmail(email: String): User? =
         dataSource.connection.use { connection ->
-            findForLogin(connection, Usernames.normalize(username))?.user
+            findForLogin(connection, SignInNames.normalize(email))?.user
         }
 
+    /**
+     * Your own display name (the Account page). False, and nothing changed,
+     * when another account has it (spec 0154 decision 1).
+     */
     fun updateDisplayName(
         userId: UUID,
         displayName: String,
-    ) {
+    ): Boolean =
         dataSource.connection.use { connection ->
-            connection
-                .prepareStatement("UPDATE app_user SET display_name = ? WHERE user_id = ?")
-                .use {
-                    it.setString(1, displayName.trim())
-                    it.setObject(2, userId)
-                    it.executeUpdate()
-                }
+            if (DisplayNames.taken(connection, displayName, except = userId)) return false
+            try {
+                connection
+                    .prepareStatement("UPDATE app_user SET display_name = ? WHERE user_id = ?")
+                    .use {
+                        it.setString(1, displayName.trim())
+                        it.setObject(2, userId)
+                        it.executeUpdate()
+                    }
+                true
+            } catch (e: java.sql.SQLException) {
+                // Taken between the check and the update (V045's unique index).
+                if (e.sqlState == UNIQUE_VIOLATION) false else throw e
+            }
         }
-    }
 
     /** P11-E2 — the avatar [userId] wears ("avatar-07"), or null for the default. */
     fun avatarOf(userId: UUID): String? =
@@ -364,38 +412,120 @@ class Accounts(
     }
 }
 
+// Outside [Accounts] because detekt counts its functions; it needs nothing private.
+
+/**
+ * The Account page's "current password" (§3.35): whether [password] is
+ * [userId]'s, for an active account. By id rather than by email, so an
+ * account with no email yet (before the switch) can still change its
+ * password. Takes the same time whether or not the account exists.
+ */
+fun Accounts.passwordMatches(
+    userId: UUID,
+    password: String,
+): Boolean =
+    dataSource.connection.use { connection ->
+        val row =
+            connection
+                .prepareStatement("SELECT password_hash, status FROM app_user WHERE user_id = ?")
+                .use {
+                    it.setObject(1, userId)
+                    it.executeQuery().use { rows ->
+                        if (rows.next()) rows.getString(1) to rows.getString(2) else null
+                    }
+                }
+        val storedHash = row?.first ?: dummyHash
+        val matches = PasswordHasher.verify(password, storedHash)
+        if (row == null || !matches || row.second != AccountStatus.ACTIVE.name) return false
+        if (PasswordHasher.needsRehash(storedHash)) {
+            updatePasswordHash(connection, userId, PasswordHasher.hash(password))
+        }
+        true
+    }
+
 private data class LoginRow(
     val user: User,
     val passwordHash: String,
 )
 
+/** PostgreSQL's "unique_violation". */
+internal const val UNIQUE_VIOLATION = "23505"
+
+/** Spec 0154 — a new account's display name or password, refused in words; null when both are fine. */
+private fun newAccountRefusal(
+    name: String,
+    password: String,
+): AccountRefused? =
+    DisplayNames.rejectionReason(name)?.let { AccountRefused("INVALID_DISPLAY_NAME", it) }
+        ?: PasswordHasher.rejectionReason(password)?.let { AccountRefused("WEAK_PASSWORD", it) }
+
+/** Spec 0154 — the email or the display name another account already has; null when neither. */
+private fun taken(
+    connection: Connection,
+    address: String,
+    name: String,
+): AccountRefused? =
+    when {
+        EmailAddresses.taken(connection, address) -> AccountRefused("EMAIL_TAKEN", EmailAddresses.TAKEN)
+        DisplayNames.taken(connection, name) -> AccountRefused("DISPLAY_NAME_TAKEN", DisplayNames.TAKEN)
+        else -> null
+    }
+
+/** A unique index's refusal (V045), in words; any other failure as it was. */
+private fun uniqueRefusal(e: java.sql.SQLException): Exception =
+    when {
+        e.sqlState != UNIQUE_VIOLATION -> e
+        e.message.orEmpty().contains("app_user_email_key") -> AccountRefused("EMAIL_TAKEN", EmailAddresses.TAKEN)
+        else -> AccountRefused("DISPLAY_NAME_TAKEN", DisplayNames.TAKEN)
+    }
+
 // Plain queries on a connection the caller holds; outside [Accounts]
 // because they use nothing of it (and detekt counts its functions).
+
+/**
+ * The account [normalized] signs in as, or null.
+ *
+ * Spec 0154: by its email. Before the switch (V045, [EmailSwitch]) an
+ * email two accounts share matches neither (which one would it be?), and
+ * a name with no "@" is looked up as the username it was, so an account
+ * Admin has not given an email yet still signs in. After the switch the
+ * username column is gone and only the email is asked.
+ */
 private fun findForLogin(
     connection: Connection,
     normalized: String,
-): LoginRow? =
-    connection
-        .prepareStatement(
-            "SELECT user_id, username, display_name, role, status, password_hash " +
-                "FROM app_user WHERE username_normalized = ?",
-        ).use { statement ->
-            statement.setString(1, normalized)
-            statement.executeQuery().use { rows ->
-                if (!rows.next()) return null
-                LoginRow(
-                    user =
-                        User(
-                            userId = rows.getObject(1, UUID::class.java),
-                            username = rows.getString(2),
-                            displayName = rows.getString(3),
-                            role = Role.valueOf(rows.getString(4)),
-                            status = AccountStatus.valueOf(rows.getString(5)),
-                        ),
-                    passwordHash = rows.getString(6),
-                )
-            }
+): LoginRow? {
+    val switched = EmailSwitch.switched(connection)
+    val sql =
+        when {
+            switched -> "$LOGIN_COLUMNS WHERE email = ?"
+            '@' in normalized -> "$LOGIN_COLUMNS WHERE lower(trim(email)) = ? AND $ONLY_ONE"
+            else -> "$LOGIN_COLUMNS WHERE username_normalized = ?"
         }
+    return connection.prepareStatement(sql).use { statement ->
+        statement.setString(1, normalized)
+        statement.executeQuery().use { rows ->
+            if (!rows.next()) return null
+            LoginRow(
+                user =
+                    User(
+                        userId = rows.getObject(1, UUID::class.java),
+                        email = rows.getString(2),
+                        displayName = rows.getString(3),
+                        role = Role.valueOf(rows.getString(4)),
+                        status = AccountStatus.valueOf(rows.getString(5)),
+                    ),
+                passwordHash = rows.getString(6),
+            )
+        }
+    }
+}
+
+private const val LOGIN_COLUMNS = "SELECT user_id, email, display_name, role, status, password_hash FROM app_user"
+
+/** Before the switch: the typed email is on this account and no other. */
+private const val ONLY_ONE =
+    "(SELECT count(*) FROM app_user o WHERE lower(trim(o.email)) = lower(trim(app_user.email))) = 1"
 
 private fun updatePasswordHash(
     connection: Connection,
@@ -440,7 +570,7 @@ class Sessions(
         dataSource.connection.use { connection ->
             val sql =
                 """
-                SELECT s.session_id, u.user_id, u.username, u.display_name, u.role, u.status
+                SELECT s.session_id, u.user_id, u.email, u.display_name, u.role, u.status
                 FROM user_session s
                 JOIN app_user u ON u.user_id = s.user_id
                 WHERE s.token_sha256 = ?
@@ -459,7 +589,7 @@ class Sessions(
                             user =
                                 User(
                                     userId = rows.getObject(2, UUID::class.java),
-                                    username = rows.getString(3),
+                                    email = rows.getString(3),
                                     displayName = rows.getString(4),
                                     role = Role.valueOf(rows.getString(5)),
                                     status = AccountStatus.valueOf(rows.getString(6)),

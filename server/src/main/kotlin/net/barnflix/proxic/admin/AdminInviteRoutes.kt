@@ -16,6 +16,8 @@ import net.barnflix.proxic.auth.InviteDesk
 import net.barnflix.proxic.auth.InviteView
 import net.barnflix.proxic.auth.NewInvite
 import net.barnflix.proxic.auth.Role
+import net.barnflix.proxic.auth.hasAccount
+import net.barnflix.proxic.auth.label
 import java.util.UUID
 
 // Inviting someone — spec 0014 (owner 2026-10-25). Administrators only.
@@ -65,6 +67,17 @@ fun Route.adminInviteRoutes(admin: AdminServices) {
                 ErrorResponse("INVALID_REQUEST", "Enter an email address and choose Player or Admin.", null),
             )
         }
+        // Spec 0154 — an address that is already an account's: the invitation
+        // could never make one, as the address is what it would sign in with.
+        val address =
+            net.barnflix.proxic.auth.Emails
+                .normalize(body.email)
+        if (address != null && desk.invites.hasAccount(address)) {
+            return@post call.respond(
+                HttpStatusCode.Conflict,
+                ErrorResponse("EMAIL_TAKEN", "There is already an account with that email.", null),
+            )
+        }
         val invite =
             desk.invites.create(body.email, role, by.user.userId)
                 ?: return@post call.respond(
@@ -72,7 +85,7 @@ fun Route.adminInviteRoutes(admin: AdminServices) {
                     ErrorResponse("INVALID_EMAIL", "That is not an email address.", null),
                 )
         val actions = admin.records.actions
-        actions.record(by.user.userId, by.user.username, AdminAction.INVITE_SENT, invite.email, "role=$role")
+        actions.record(by.user.userId, by.user.label, AdminAction.INVITE_SENT, invite.email, "role=$role")
         call.respond(HttpStatusCode.Created, sent(desk, invite))
     }
 
@@ -85,7 +98,7 @@ fun Route.adminInviteRoutes(admin: AdminServices) {
                     HttpStatusCode.NotFound,
                     ErrorResponse("INVITE_NOT_FOUND", "No such invitation.", null),
                 )
-        admin.records.actions.record(by.user.userId, by.user.username, AdminAction.INVITE_RESENT, invite.email)
+        admin.records.actions.record(by.user.userId, by.user.label, AdminAction.INVITE_RESENT, invite.email)
         call.respond(sent(desk, invite))
     }
 
@@ -98,7 +111,7 @@ fun Route.adminInviteRoutes(admin: AdminServices) {
                 ErrorResponse("INVITE_NOT_FOUND", "That invitation has already ended.", null),
             )
         }
-        admin.records.actions.record(by.user.userId, by.user.username, AdminAction.INVITE_CANCELLED, id.toString())
+        admin.records.actions.record(by.user.userId, by.user.label, AdminAction.INVITE_CANCELLED, id.toString())
         call.respond(HttpStatusCode.NoContent)
     }
 }

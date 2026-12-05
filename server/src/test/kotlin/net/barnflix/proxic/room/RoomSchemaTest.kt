@@ -6,6 +6,8 @@ import net.barnflix.proxic.ServerConfig
 import net.barnflix.proxic.TestPostgres
 import net.barnflix.proxic.auth.Accounts
 import net.barnflix.proxic.auth.Role
+import net.barnflix.proxic.createUser
+import net.barnflix.proxic.findByName
 import org.junit.jupiter.api.Assumptions.assumeTrue
 import org.testcontainers.DockerClientFactory
 import java.sql.Connection
@@ -61,8 +63,8 @@ class RoomSchemaTest {
         val accounts = Accounts(database.dataSource())
         accounts.createUser("RudeLeft", "a perfectly fine passphrase", Role.ADMIN)
         accounts.createUser("Pat", "a perfectly fine passphrase", Role.PLAYER)
-        host = accounts.findByUsername("RudeLeft")!!.userId
-        guest = accounts.findByUsername("Pat")!!.userId
+        host = accounts.findByName("RudeLeft")!!.userId
+        guest = accounts.findByName("Pat")!!.userId
         deck = insertDeck()
     }
 

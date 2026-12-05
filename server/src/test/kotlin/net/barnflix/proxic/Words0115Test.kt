@@ -49,7 +49,7 @@ class Words0115Test {
                     kind = "IDEA",
                     status = status,
                     summary = "s",
-                    username = "Pat",
+                    displayName = "Pat",
                     createdAt = "2026-11-21T10:00:00Z",
                     answers = JsonObject(emptyMap()),
                     context = JsonObject(emptyMap()),

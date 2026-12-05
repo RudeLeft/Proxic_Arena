@@ -231,7 +231,7 @@ internal class RoomStore(
             connection
                 .prepareStatement(
                     """
-                    SELECT m.user_id, u.username, u.display_name, m.seat_number,
+                    SELECT m.user_id, u.display_name, m.seat_number,
                            m.selected_deck_id, d.display_name, m.ready
                       FROM room_member m
                       JOIN app_user u ON u.user_id = m.user_id
@@ -248,12 +248,11 @@ internal class RoomStore(
                                 add(
                                     RoomMember(
                                         userId = userId,
-                                        username = rows.getString(2),
-                                        displayName = rows.getString(3),
-                                        seatNumber = rows.getInt(4),
-                                        selectedDeckId = rows.getObject(5, UUID::class.java),
-                                        selectedDeckName = rows.getString(6),
-                                        ready = rows.getBoolean(7),
+                                        displayName = rows.getString(2),
+                                        seatNumber = rows.getInt(3),
+                                        selectedDeckId = rows.getObject(4, UUID::class.java),
+                                        selectedDeckName = rows.getString(5),
+                                        ready = rows.getBoolean(6),
                                         isHost = userId == room.hostUserId,
                                     ),
                                 )

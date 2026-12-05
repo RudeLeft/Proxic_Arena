@@ -30,14 +30,20 @@ const val CSRF_HEADER = "X-CSRF-Token"
 
 @Serializable
 data class LoginRequest(
-    val username: String = "",
+    /** Spec 0154 — the account's email: what it signs in with. */
+    val email: String = "",
     val password: String = "",
 )
 
 @Serializable
 data class UserView(
     val userId: String,
-    val username: String,
+    /**
+     * Spec 0154 — the account's own email (null for one with none yet,
+     * before the switch). Only ever sent to the account itself: "who am I",
+     * signing in, and the computer it links. Never to another player.
+     */
+    val email: String? = null,
     val displayName: String,
     val role: String,
     /**
@@ -120,33 +126,33 @@ fun Route.authRoutes(
                 runCatching { call.receive<LoginRequest>() }.getOrNull()
                     ?: return@post call.respond(
                         HttpStatusCode.BadRequest,
-                        ErrorResponse("INVALID_REQUEST", "Expected a username and password.", null),
+                        ErrorResponse("INVALID_REQUEST", "Expected an email and password.", null),
                     )
 
             val source = call.clientSource()
-            throttle.retryAfter(source, body.username)?.let { seconds ->
+            throttle.retryAfter(source, body.email)?.let { seconds ->
                 // §3.94 — a throttled attempt is its own event. It
                 // is the one that says somebody is TRYING.
                 call.application.log.authEvent(
                     AuthEvent.LOGIN_THROTTLED,
                     AuthResult.REFUSED,
-                    username = body.username.trim().lowercase(),
+                    account = SignInNames.normalize(body.email),
                 )
-                signIns?.record(SignInKind.THROTTLED, body.username, source)
+                signIns?.record(SignInKind.THROTTLED, body.email, source)
                 return@post call.respondThrottled(seconds)
             }
 
-            when (val result = accounts.login(body.username, body.password)) {
+            when (val result = accounts.login(body.email, body.password)) {
                 is LoginResult.Success -> {
-                    throttle.recordSuccess(source, body.username)
+                    throttle.recordSuccess(source, body.email)
                     call.application.log.authEvent(
                         AuthEvent.LOGIN_SUCCESS,
                         AuthResult.SUCCESS,
-                        username = result.principal.user.username,
+                        account = result.principal.user.email,
                         userId = result.principal.user.userId,
                         sessionId = result.principal.sessionId,
                     )
-                    signIns?.record(SignInKind.SIGNED_IN, result.principal.user.username, source)
+                    signIns?.record(SignInKind.SIGNED_IN, body.email, source, result.principal.user.userId)
                     call.issueSession(config, result)
                     val user = result.principal.user
                     call.respond(
@@ -156,16 +162,16 @@ fun Route.authRoutes(
                 }
 
                 else -> {
-                    throttle.recordFailure(source, body.username)
+                    throttle.recordFailure(source, body.email)
                     // §3.96 — the ATTEMPTED name is recorded, which
                     // is what makes a brute-force attempt legible.
                     // The password is not, not even its length.
                     call.application.log.authEvent(
                         AuthEvent.LOGIN_FAILURE,
                         AuthResult.FAILURE,
-                        username = body.username.trim().lowercase(),
+                        account = SignInNames.normalize(body.email),
                     )
-                    signIns?.record(SignInKind.FAILED, body.username, source)
+                    signIns?.record(SignInKind.FAILED, body.email, source)
                     // §3.42, §3.43 — one message, one status, every
                     // time. 401 and nothing that distinguishes an
                     // unknown user from a wrong password.
@@ -173,7 +179,8 @@ fun Route.authRoutes(
                         HttpStatusCode.Unauthorized,
                         ErrorResponse(
                             "INVALID_CREDENTIALS",
-                            "That username and password do not match.",
+                            // Spec 0154 (owner's wording).
+                            "The email or password you entered is incorrect.",
                             null,
                         ),
                     )
@@ -197,7 +204,7 @@ fun Route.authRoutes(
                 call.application.log.authEvent(
                     AuthEvent.LOGOUT,
                     AuthResult.SUCCESS,
-                    username = it.user.username,
+                    account = it.user.email,
                     userId = it.user.userId,
                     sessionId = it.sessionId,
                 )
@@ -219,14 +226,14 @@ fun Route.authRoutes(
             // It mutates, so it is behind CSRF; and it needs a
             // session, because "revoke everything" must name WHOSE
             // everything, and the only trustworthy answer is the
-            // caller's own session (never a username in the body).
+            // caller's own session (never an account named in the body).
             if (!call.csrfOk(config)) return@post
             val principal = call.requireAuth(sessions) ?: return@post
             val revoked = sessions.revokeAllForUser(principal.user.userId)
             call.application.log.authEvent(
                 AuthEvent.LOGOUT_EVERYWHERE,
                 AuthResult.SUCCESS,
-                username = principal.user.username,
+                account = principal.user.email,
                 userId = principal.user.userId,
                 sessionId = principal.sessionId,
                 detail = "sessions=$revoked",
@@ -265,7 +272,7 @@ fun Route.authRoutes(
 internal fun User.view() =
     UserView(
         userId = userId.toString(),
-        username = username,
+        email = email,
         displayName = displayName,
         // §3.19 — the role is sent for DISPLAY, and the server never
         // trusts it coming back. Authorisation is decided from the

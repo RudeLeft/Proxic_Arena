@@ -1,7 +1,6 @@
 package net.barnflix.proxic.deck
 
 import net.barnflix.proxic.auth.AccountStatus
-import net.barnflix.proxic.auth.Usernames
 import java.util.UUID
 import javax.sql.DataSource
 
@@ -11,10 +10,13 @@ import javax.sql.DataSource
 // its artwork stay exactly where they were, owned by exactly who
 // owned them. Everything here manipulates one small table.
 
-/** Somebody a deck could be shared with — PHASE_07 Amendment 10. */
+/**
+ * Somebody a deck could be shared with — PHASE_07 Amendment 10. Spec 0154:
+ * an id and a display name (unique since then), never an email (HID-001).
+ */
 @kotlinx.serialization.Serializable
 data class ShareCandidate(
-    val username: String,
+    val userId: String,
     val displayName: String,
 )
 
@@ -27,7 +29,6 @@ data class ShareCandidate(
  */
 data class ShareRecipient(
     val userId: UUID,
-    val username: String,
     val displayName: String,
     val sharedAt: String,
     /** P11-E2 — an active account's avatar name, as the lobby's Players list has it; else null. */
@@ -56,7 +57,8 @@ class DeckSharing(
     private val authorization: DeckAuthorization,
 ) {
     /**
-     * Share a deck with a user, named by username (§4.29, §4.32).
+     * Share a deck with a user, picked by id from the owner's list of
+     * players (§4.32; by username until spec 0154).
      *
      * The caller must own the deck; the route checks that first and
      * this re-checks, because §4.45's "one authorization service"
@@ -66,23 +68,15 @@ class DeckSharing(
     fun share(
         deckId: UUID,
         ownerId: UUID,
-        rawUsername: String,
+        recipientId: UUID?,
     ): ShareResult {
         if (!authorization.accessFor(ownerId, deckId).mayManage()) {
             return ShareResult.Rejected("DECK_OWNER_REQUIRED", "Only the owner can share this deck.")
         }
 
-        val username = rawUsername.trim()
-        if (username.isEmpty()) {
-            return ShareResult.Rejected("SHARE_USER_NOT_FOUND", "Enter the username to share with.")
-        }
-
         val recipient =
-            findUser(username)
-                ?: return ShareResult.Rejected(
-                    "SHARE_USER_NOT_FOUND",
-                    "There is no player with the username \"$username\".",
-                )
+            recipientId?.let(::findUser)
+                ?: return ShareResult.Rejected("SHARE_USER_NOT_FOUND", "Choose a player from the list.")
 
         // §4.27 — the owner already has it, and a share row to
         // themselves would make accessFor ambiguous.
@@ -167,7 +161,7 @@ class DeckSharing(
             connection
                 .prepareStatement(
                     """
-                    SELECT u.user_id, u.username, u.display_name, s.created_at,
+                    SELECT u.user_id, u.display_name, s.created_at,
                            CASE WHEN u.status = 'ACTIVE' THEN u.avatar END
                       FROM deck_share s
                       JOIN app_user u ON u.user_id = s.shared_with_user_id
@@ -182,10 +176,9 @@ class DeckSharing(
                                 add(
                                     ShareRecipient(
                                         userId = rows.getObject(1, UUID::class.java),
-                                        username = rows.getString(2),
-                                        displayName = rows.getString(3),
-                                        sharedAt = rows.getTimestamp(4).toInstant().toString(),
-                                        avatar = rows.getString(5),
+                                        displayName = rows.getString(2),
+                                        sharedAt = rows.getTimestamp(3).toInstant().toString(),
+                                        avatar = rows.getString(4),
                                     ),
                                 )
                             }
@@ -197,9 +190,10 @@ class DeckSharing(
     /**
      * PHASE_07 Amendment 10 — who the owner could share this deck
      * with: every active account except the owner and the people who
-     * already hold it. Usernames and display names only, which every
-     * signed-in player may see (owner decision, 2026-10-21); never a
-     * role, a status or anything about their decks.
+     * already hold it. Ids and display names only, which every
+     * signed-in player may see (owner decision, 2026-10-21; usernames until
+     * spec 0154); never an email, a role, a status or anything about their
+     * decks.
      */
     fun candidatesFor(
         deckId: UUID,
@@ -209,14 +203,14 @@ class DeckSharing(
             connection
                 .prepareStatement(
                     """
-                    SELECT u.username, u.display_name
+                    SELECT u.user_id, u.display_name
                       FROM app_user u
                      WHERE u.status = 'ACTIVE'
                        AND u.user_id <> ?
                        AND NOT EXISTS (
                            SELECT 1 FROM deck_share s
                             WHERE s.deck_id = ? AND s.shared_with_user_id = u.user_id)
-                     ORDER BY lower(u.display_name), u.username_normalized
+                     ORDER BY lower(u.display_name), u.user_id
                     """.trimIndent(),
                 ).use { statement ->
                     statement.setObject(1, ownerId)
@@ -237,21 +231,14 @@ class DeckSharing(
         val status: AccountStatus,
     )
 
-    /**
-     * Exact username lookup, normalized the way accounts are (§4.29).
-     *
-     * §4.30/§4.31: this is not a directory. It answers "does THIS
-     * name exist" for a name the owner already typed, and returns
-     * only what sharing needs. There is no listing endpoint and no
-     * prefix search, so it cannot be walked to enumerate accounts.
-     */
-    private fun findUser(username: String): FoundUser? =
+    /** The account [userId], with only what sharing needs (§4.30, §4.31). */
+    private fun findUser(userId: UUID): FoundUser? =
         dataSource.connection.use { connection ->
             connection
                 .prepareStatement(
-                    "SELECT user_id, status FROM app_user WHERE username_normalized = ?",
+                    "SELECT user_id, status FROM app_user WHERE user_id = ?",
                 ).use { statement ->
-                    statement.setString(1, Usernames.normalize(username))
+                    statement.setObject(1, userId)
                     statement.executeQuery().use { rows ->
                         if (!rows.next()) {
                             null

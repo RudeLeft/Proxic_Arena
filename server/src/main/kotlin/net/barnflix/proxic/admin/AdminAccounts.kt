@@ -27,7 +27,6 @@ import javax.sql.DataSource
 @Serializable
 data class AdminAccountView(
     val userId: String,
-    val username: String,
     val displayName: String,
     val role: String,
     val status: String,
@@ -36,7 +35,11 @@ data class AdminAccountView(
     val lastSignInAt: String? = null,
     /** The only active administrator: no Disable, no Make player. */
     val lastAdmin: Boolean = false,
-    /** Spec 0026 — where a password reset goes; null when there is none. */
+    /**
+     * Spec 0026 — where a password reset goes; spec 0154 — what the account
+     * signs in with, shown where the username was. Null only before the
+     * switch, for an account Admin's list asks to give one.
+     */
     val email: String? = null,
     /** Spec 0027 — computers linked to the Deck Builder. */
     val computers: Int = 0,
@@ -57,8 +60,10 @@ data class AdminAccountView(
 
 /** What an account change came to. */
 sealed interface AdminChange {
+    /** [label] names the account in the records (its email); [name] is its display name, for the sentence. */
     data class Done(
-        val username: String,
+        val label: String,
+        val name: String,
     ) : AdminChange
 
     data object NotFound : AdminChange
@@ -71,7 +76,7 @@ sealed interface AdminChange {
 
 class AdminAccounts(
     private val dataSource: DataSource,
-    /** Phase 3's accounts: creating one, and its username and password rules. */
+    /** Phase 3's accounts: creating one, and its email, name and password rules. */
     val accounts: Accounts,
     private val sessions: Sessions,
 ) {
@@ -85,12 +90,11 @@ class AdminAccounts(
             connection
                 .prepareStatement(
                     """
-                    SELECT u.user_id, u.username, u.display_name, u.role, u.status,
+                    SELECT u.user_id, u.email, u.display_name, u.role, u.status,
                            (SELECT count(*) FROM user_session s
                              WHERE s.user_id = u.user_id AND s.revoked_at IS NULL AND s.expires_at > now()),
                            (SELECT max(e.at) FROM sign_in_event e
                              WHERE e.user_id = u.user_id AND e.kind = 'SIGNED_IN'),
-                           u.email,
                            (SELECT count(*) FROM device_link d
                              WHERE d.user_id = u.user_id AND d.revoked_at IS NULL),
                            CASE WHEN u.status = 'ACTIVE' THEN u.avatar END,
@@ -106,17 +110,16 @@ class AdminAccounts(
                                 add(
                                     AdminAccountView(
                                         userId = userId.toString(),
-                                        username = rows.getString(2),
                                         displayName = rows.getString(3),
                                         role = rows.getString(4),
                                         status = rows.getString(5),
                                         sessions = rows.getInt(6),
                                         lastSignInAt = rows.getTimestamp(7)?.toInstant()?.toString(),
                                         lastAdmin = admins == listOf(userId),
-                                        email = rows.getString(8),
-                                        computers = rows.getInt(9),
-                                        avatar = rows.getString(10),
-                                        lastSeenAt = rows.getTimestamp(11)?.toInstant()?.toString(),
+                                        email = rows.getString(2),
+                                        computers = rows.getInt(8),
+                                        avatar = rows.getString(9),
+                                        lastSeenAt = rows.getTimestamp(10)?.toInstant()?.toString(),
                                     ),
                                 )
                             }
@@ -143,7 +146,7 @@ class AdminAccounts(
         log.authEvent(
             if (status == AccountStatus.DISABLED) AuthEvent.USER_DISABLED else AuthEvent.USER_ENABLED,
             AuthResult.SUCCESS,
-            username = change.username,
+            account = change.label,
             userId = userId,
             detail = "sessionsRevoked=$revoked",
         )
@@ -166,7 +169,7 @@ class AdminAccounts(
                 log.authEvent(
                     AuthEvent.ROLE_CHANGED,
                     AuthResult.SUCCESS,
-                    username = change.username,
+                    account = change.label,
                     userId = userId,
                     detail = "role=$role",
                 )
@@ -175,25 +178,20 @@ class AdminAccounts(
 
     /** End every session this account has, on every device. */
     fun signOutEverywhere(userId: UUID): Pair<AdminChange, Int> {
-        val username = usernameOf(userId) ?: return AdminChange.NotFound to 0
+        val account = namesOf(userId) ?: return AdminChange.NotFound to 0
         val revoked = sessions.revokeAllForUser(userId)
         log.authEvent(
             AuthEvent.SESSION_REVOKED,
             AuthResult.SUCCESS,
-            username = username,
+            account = account.label,
             userId = userId,
             detail = "sessionsRevoked=$revoked",
         )
-        return AdminChange.Done(username) to revoked
+        return account to revoked
     }
 
-    private fun usernameOf(userId: UUID): String? =
-        dataSource.connection.use { connection ->
-            connection.prepareStatement("SELECT username FROM app_user WHERE user_id = ?").use {
-                it.setObject(1, userId)
-                it.executeQuery().use { rows -> if (rows.next()) rows.getString(1) else null }
-            }
-        }
+    private fun namesOf(userId: UUID): AdminChange.Done? =
+        dataSource.connection.use { connection -> namesOf(connection, userId, lock = false) }
 
     /**
      * One change to one account, refused when it would leave no active
@@ -211,27 +209,23 @@ class AdminAccounts(
                 // Locks every active administrator's row first, so a
                 // concurrent change to another one waits for this.
                 val admins = activeAdmins(connection, lock = true)
-                val username =
-                    connection.prepareStatement("SELECT username FROM app_user WHERE user_id = ? FOR UPDATE").use {
-                        it.setObject(1, userId)
-                        it.executeQuery().use { rows -> if (rows.next()) rows.getString(1) else null }
-                    }
+                val account = namesOf(connection, userId, lock = true)
                 val result =
                     when {
-                        username == null -> {
+                        account == null -> {
                             AdminChange.NotFound
                         }
 
                         losesAdmin && admins == listOf(userId) -> {
                             AdminChange.Refused(
                                 "LAST_ADMIN",
-                                "$username is the only active administrator. Make somebody else one first.",
+                                "${account.name} is the only active administrator. Make somebody else one first.",
                             )
                         }
 
                         else -> {
                             change(connection)
-                            AdminChange.Done(username)
+                            account
                         }
                     }
                 connection.commit()
@@ -241,6 +235,23 @@ class AdminAccounts(
                 throw e
             }
         }
+
+    /** The account's email (its display name before it has one) and display name. */
+    private fun namesOf(
+        connection: Connection,
+        userId: UUID,
+        lock: Boolean,
+    ): AdminChange.Done? =
+        connection
+            .prepareStatement(
+                "SELECT coalesce(email, display_name), display_name FROM app_user WHERE user_id = ?" +
+                    if (lock) " FOR UPDATE" else "",
+            ).use {
+                it.setObject(1, userId)
+                it.executeQuery().use { rows ->
+                    if (rows.next()) AdminChange.Done(rows.getString(1), rows.getString(2)) else null
+                }
+            }
 
     private fun activeAdmins(
         connection: Connection,

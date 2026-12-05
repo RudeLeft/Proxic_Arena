@@ -10,17 +10,20 @@ import io.ktor.server.routing.get
 import io.ktor.server.routing.post
 import io.ktor.server.routing.put
 import io.ktor.server.routing.route
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import net.barnflix.proxic.ErrorResponse
 import net.barnflix.proxic.ServerConfig
+import net.barnflix.proxic.auth.AccountRefused
 import net.barnflix.proxic.auth.AccountStatus
-import net.barnflix.proxic.auth.DisplayNames
 import net.barnflix.proxic.auth.Principal
 import net.barnflix.proxic.auth.Role
 import net.barnflix.proxic.auth.Sessions
 import net.barnflix.proxic.auth.SignInLog
 import net.barnflix.proxic.auth.SignInView
 import net.barnflix.proxic.auth.csrfOk
+import net.barnflix.proxic.auth.label
 import net.barnflix.proxic.auth.requireAdmin
 import net.barnflix.proxic.auth.signedOutWords
 import net.barnflix.proxic.report.adminReportRoutes
@@ -41,7 +44,8 @@ import java.util.UUID
 
 @Serializable
 data class CreateAccountRequest(
-    val username: String = "",
+    /** Spec 0154 — what the account will sign in with. */
+    val email: String = "",
     val displayName: String = "",
     val password: String = "",
     val role: String = "PLAYER",
@@ -66,6 +70,12 @@ data class AccountEmailRequest(
 @Serializable
 data class AccountsResponse(
     val accounts: List<AdminAccountView>,
+    /**
+     * Spec 0154 decision 2 — the accounts to fix before everyone signs in
+     * with their email; null once switched (and without a database). With
+     * the accounts, so the page reads nothing more for it.
+     */
+    val beforeEmailSignIn: List<net.barnflix.proxic.auth.SwitchBlocker>? = null,
 )
 
 @Serializable
@@ -75,7 +85,8 @@ data class SignInsResponse(
 
 @Serializable
 data class DoneResponse(
-    val username: String,
+    /** The account's display name (or the room's name): who or what it was done to. */
+    val name: String,
     val detail: String,
 )
 
@@ -120,18 +131,23 @@ class AdminServices(
      * start), the games and rooms it waits for, and the email when it is safe.
      */
     val updates: UpdateDesk = UpdateDesk(UpdateWaiting()),
+    /** Spec 0154 decision 2 — the accounts to fix before email sign-in; none without a database. */
+    val emailSwitch: AdminEmailSwitch? = null,
 )
 
 fun Route.adminRoutes(admin: AdminServices) {
     route("/admin") {
         get("/accounts") {
             call.asAdmin(admin) ?: return@get
-            call.respond(AccountsResponse(admin.adminAccounts.list()))
+            val waiting = admin.emailSwitch?.let { withContext(Dispatchers.IO) { it.view() } }
+            call.respond(
+                AccountsResponse(admin.adminAccounts.list(), waiting?.takeUnless { it.switched }?.accounts),
+            )
         }
         post("/accounts") { createAccount(admin) }
         put("/accounts/{userId}/status") { changeStatus(admin) }
         put("/accounts/{userId}/role") { changeRole(admin) }
-        // Spec 0041 Amendment 3 — the display name; never the username.
+        // Spec 0041 Amendment 3 — the display name.
         adminRenameRoutes(admin)
         // Spec 0026 — a reset link by email; there is no route that sets a password.
         adminResetRoutes(admin)
@@ -205,7 +221,7 @@ private val LIST_CHANGES = setOf(AdminAction.DISABLE_ACCOUNT, AdminAction.ENABLE
  * Turn an account change into an answer, recording it when it happened.
  *
  * [detail] is the audit log's text ("sessions=3"); the reply's `detail`
- * is [said]'s sentence for the account's username (spec 0115, W3-018),
+ * is [said]'s sentence for the account's display name (spec 0115, W3-018),
  * never the audit text or the action's enum name.
  */
 internal suspend fun ApplicationCall.answer(
@@ -229,8 +245,8 @@ internal suspend fun ApplicationCall.answer(
         }
 
         is AdminChange.Done -> {
-            admin.records.actions.record(by.user.userId, by.user.username, action, change.username, detail)
-            respond(DoneResponse(change.username, said(change.username)))
+            admin.records.actions.record(by.user.userId, by.user.label, action, change.label, detail)
+            respond(DoneResponse(change.name, said(change.name)))
             if (action in LIST_CHANGES) admin.accountsChanged()
         }
     }
@@ -242,40 +258,28 @@ private suspend fun io.ktor.server.routing.RoutingContext.createAccount(admin: A
         runCatching { call.receive<CreateAccountRequest>() }.getOrNull()
             ?: return call.respond(
                 HttpStatusCode.BadRequest,
-                ErrorResponse("INVALID_REQUEST", "Expected a username, display name, password and role.", null),
+                ErrorResponse("INVALID_REQUEST", "Expected an email, display name, password and role.", null),
             )
     val role = Role.entries.firstOrNull { it.name == body.role } ?: Role.PLAYER
-    val displayName = body.displayName.trim()
-    DisplayNames.rejectionReason(displayName)?.let { refused ->
-        return call.respond(
-            HttpStatusCode.UnprocessableEntity,
-            ErrorResponse("INVALID_DISPLAY_NAME", refused, null),
-        )
-    }
-    if (admin.adminAccounts.accounts.findByUsername(body.username) != null) {
-        return call.respond(
-            HttpStatusCode.Conflict,
-            ErrorResponse("USERNAME_TAKEN", "There is already an account called ${body.username.trim()}.", null),
-        )
-    }
     val created =
         try {
-            admin.adminAccounts.accounts.createUser(body.username, body.password, role, displayName)
-        } catch (e: IllegalArgumentException) {
-            // The username and password rules explain themselves (§3.5, §3.30).
+            admin.adminAccounts.accounts.createUser(body.email, body.password, role, body.displayName)
+        } catch (e: AccountRefused) {
+            // The email, name and password rules explain themselves (§3.30, spec 0154).
+            val taken = e.code == "EMAIL_TAKEN" || e.code == "DISPLAY_NAME_TAKEN"
             return call.respond(
-                HttpStatusCode.UnprocessableEntity,
-                ErrorResponse("INVALID_ACCOUNT", e.message ?: "That account cannot be created.", null),
+                if (taken) HttpStatusCode.Conflict else HttpStatusCode.UnprocessableEntity,
+                ErrorResponse(e.code, e.message ?: "That account cannot be created.", null),
             )
         }
     admin.records.actions.record(
         by.user.userId,
-        by.user.username,
+        by.user.label,
         AdminAction.CREATE_ACCOUNT,
-        created.username,
+        created.label,
         "role=$role",
     )
-    call.respond(HttpStatusCode.Created, DoneResponse(created.username, "Account created."))
+    call.respond(HttpStatusCode.Created, DoneResponse(created.displayName, "Account created."))
     admin.accountsChanged()
 }
 
@@ -334,7 +338,7 @@ private suspend fun io.ktor.server.routing.RoutingContext.forceClose(admin: Admi
             ?: return call.respond(HttpStatusCode.NotFound, ErrorResponse("ROOM_NOT_FOUND", "No such room.", null))
     admin.records.actions.record(
         by.user.userId,
-        by.user.username,
+        by.user.label,
         AdminAction.FORCE_CLOSE_ROOM,
         roomId.toString(),
         "name=${closed.name}; matchEnded=${closed.matchEnded}",

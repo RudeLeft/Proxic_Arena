@@ -11,8 +11,9 @@ import javax.sql.DataSource
 // Accounts by invitation — spec 0014 (owner 2026-10-25).
 //
 // "No self-registration" became "by invitation only": an administrator
-// invites an email address, and the person behind it chooses their own
-// username and password. The link's code is 256 random bits; only its
+// invites an email address, and the person behind it chooses a display
+// name and password; since spec 0154 the invited address is what they sign
+// in with. The link's code is 256 random bits; only its
 // SHA-256 is kept (§3.21, as with session tokens). A link works once,
 // for 48 hours, and is dead the moment it is used, cancelled or replaced.
 // Every way a link can fail answers the same "no longer valid", so a
@@ -37,7 +38,6 @@ data class InviteView(
 data class InvitePeek(
     val email: String,
     val invitedBy: String,
-    val suggestedUsername: String,
 )
 
 /** A new invitation, and the one-time link code only its creator is ever shown. */
@@ -65,7 +65,7 @@ sealed interface JoinResult {
 }
 
 class Invites(
-    private val dataSource: DataSource,
+    internal val dataSource: DataSource,
     private val accounts: Accounts,
     private val sessions: Sessions,
     private val clock: () -> Instant = Instant::now,
@@ -196,79 +196,73 @@ class Invites(
                     it.executeQuery().use { rows ->
                         if (!rows.next()) return null
                         val email = rows.getString(1)
-                        InvitePeek(email, rows.getString(2), suggestedUsername(email))
+                        InvitePeek(email, rows.getString(2))
                     }
                 }
         }
 
     /**
      * Makes the account and spends the link, or refuses with the reason
-     * the person can fix (a taken username, a short password). The link is
-     * claimed in one statement, so two tabs racing for it cannot both win;
-     * a refusal after the claim gives it back.
+     * the person can fix (a taken display name, a short password). Spec
+     * 0154: the account signs in with the invited address; there is no
+     * username. The link is claimed in one statement, so two tabs racing
+     * for it cannot both win; a refusal after the claim gives it back.
      */
     fun join(
         token: String,
-        username: String,
         displayName: String,
         password: String,
     ): JoinResult {
-        Usernames.rejectionReason(username)?.let { return JoinResult.Refused("INVALID_USERNAME", it) }
         DisplayNames.rejectionReason(displayName)?.let { return JoinResult.Refused("INVALID_DISPLAY_NAME", it) }
         PasswordHasher.rejectionReason(password)?.let { return JoinResult.Refused("WEAK_PASSWORD", it) }
-        if (accounts.findByUsername(username) != null) {
-            return JoinResult.Refused("USERNAME_TAKEN", "That username is taken. Try another.")
-        }
         val claimed = claim(token) ?: return JoinResult.Invalid
         val user =
             try {
-                accounts.createUser(username, password, claimed.second, displayName.trim())
-            } catch (e: IllegalArgumentException) {
-                release(claimed.first)
-                return JoinResult.Refused("INVALID_ACCOUNT", e.message ?: "That account cannot be created.")
+                accounts.createUser(claimed.email, password, claimed.role, displayName.trim())
             } catch (e: java.sql.SQLException) {
-                // The unique username, taken between the check and the insert.
-                release(claimed.first)
-                return JoinResult.Refused("USERNAME_TAKEN", "That username is taken. Try another.")
+                release(claimed.inviteId)
+                throw e
+            } catch (e: AccountRefused) {
+                release(claimed.inviteId)
+                // An address that became an account after the invitation was
+                // sent: this link can never make one, so it says so plainly.
+                return JoinResult.Refused(e.code, e.message ?: "That account cannot be created.")
             }
         dataSource.connection.use { connection ->
             connection.prepareStatement("UPDATE account_invite SET used_by = ? WHERE invite_id = ?").use {
                 it.setObject(1, user.userId)
-                it.setObject(2, claimed.first)
+                it.setObject(2, claimed.inviteId)
                 it.executeUpdate()
             }
-            // Spec 0026 — the invitation's address is where a password reset goes.
-            connection
-                .prepareStatement(
-                    "UPDATE app_user SET email = (SELECT email FROM account_invite WHERE invite_id = ?) " +
-                        "WHERE user_id = ?",
-                ).use {
-                    it.setObject(1, claimed.first)
-                    it.setObject(2, user.userId)
-                    it.executeUpdate()
-                }
         }
         val (sessionId, sessionToken) = sessions.open(user.userId)
         return JoinResult.Joined(user, sessionId, sessionToken)
     }
 
-    private fun claim(token: String): Pair<UUID, Role>? =
+    private data class Claimed(
+        val inviteId: UUID,
+        val role: Role,
+        val email: String,
+    )
+
+    private fun claim(token: String): Claimed? =
         dataSource.connection.use { connection ->
             connection
                 .prepareStatement(
                     "UPDATE account_invite SET used_at = ? " +
                         "WHERE token_hash = ? AND used_at IS NULL AND cancelled_at IS NULL AND expires_at > ? " +
-                        "RETURNING invite_id, role",
+                        "RETURNING invite_id, role, email",
                 ).use {
                     it.setTimestamp(1, Timestamp.from(clock()))
                     it.setString(2, SessionTokens.hash(token))
                     it.setTimestamp(3, Timestamp.from(clock()))
                     it.executeQuery().use { rows ->
                         if (rows.next()) {
-                            rows.getObject(
-                                1,
-                                UUID::class.java,
-                            ) to Role.valueOf(rows.getString(2))
+                            Claimed(
+                                rows.getObject(1, UUID::class.java),
+                                Role.valueOf(rows.getString(2)),
+                                rows.getString(3),
+                            )
                         } else {
                             null
                         }
@@ -289,17 +283,15 @@ class Invites(
         /** G2 — how long a link works. */
         val LIFETIME: Duration = Duration.ofHours(48)
         private const val RECENT = 50
-        private const val MIN_USERNAME = 3
-        private const val MAX_USERNAME = 32
-
-        /** "sam.o'neil+x@example.com" -> "sam.oneilx": the part before @, as a username may be. */
-        fun suggestedUsername(email: String): String {
-            val local = email.substringBefore('@').filter { it.isLetterOrDigit() || it in "._-" }
-            val ascii = local.filter { it.code < 128 }.take(MAX_USERNAME)
-            return if (ascii.length >= MIN_USERNAME) ascii else ""
-        }
     }
 }
+
+/**
+ * Spec 0154 — whether [email] (normalised) is already an account's: an
+ * invitation to it is refused, as the account could never be made.
+ * Outside [Invites] because detekt counts its functions.
+ */
+fun Invites.hasAccount(email: String): Boolean = EmailAddresses(dataSource).usedByAnother(email)
 
 /** Email addresses: checked for shape, compared in lower case. */
 object Emails {

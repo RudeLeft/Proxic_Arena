@@ -4,6 +4,8 @@ import net.barnflix.proxic.FreshDatabase
 import net.barnflix.proxic.TestPostgres
 import net.barnflix.proxic.auth.Accounts
 import net.barnflix.proxic.auth.Role
+import net.barnflix.proxic.createUser
+import net.barnflix.proxic.findByName
 import org.flywaydb.core.Flyway
 import org.junit.jupiter.api.Assumptions.assumeTrue
 import org.postgresql.ds.PGSimpleDataSource
@@ -65,13 +67,48 @@ class DeckOwnershipMigrationTest {
             .migrate()
     }
 
+    /**
+     * Every migration. Spec 0154: the accounts made before V045 had no email,
+     * so this does what the owner does on Admin before the switch -- gives
+     * each one (its old name at example.test) -- and then lets V045 run.
+     */
     private fun migrateAll(dataSource: DataSource) {
+        migrateTo(dataSource, net.barnflix.proxic.auth.EmailSwitch.PREPARE)
+        withConnection(dataSource) { connection ->
+            connection.createStatement().use {
+                it.executeUpdate(
+                    "UPDATE app_user SET email = username_normalized || '@example.test' WHERE email IS NULL",
+                )
+            }
+        }
         Flyway
             .configure()
             .dataSource(dataSource)
             .locations("classpath:db/migration")
             .load()
             .migrate()
+    }
+
+    /** An account as V003 made them: a username, no email (createUser needs one since spec 0154). */
+    private fun legacyUser(
+        dataSource: DataSource,
+        name: String,
+        role: Role,
+    ) {
+        withConnection(dataSource) { connection ->
+            connection
+                .prepareStatement(
+                    "INSERT INTO app_user (user_id, username, username_normalized, display_name, password_hash, " +
+                        "role, status) VALUES (?, ?, ?, ?, 'x', ?, 'ACTIVE')",
+                ).use {
+                    it.setObject(1, UUID.randomUUID())
+                    it.setString(2, name)
+                    it.setString(3, name.lowercase())
+                    it.setString(4, name)
+                    it.setString(5, role.name)
+                    it.executeUpdate()
+                }
+        }
     }
 
     /** `(Connection) -> Unit`: a @Test returning a value is SKIPPED by JUnit. */
@@ -157,7 +194,7 @@ class DeckOwnershipMigrationTest {
         val dataSource = dataSource()
         migrateTo(dataSource, "3")
 
-        Accounts(dataSource).createUser("RudeLeft", "a perfectly fine passphrase", Role.ADMIN)
+        legacyUser(dataSource, "RudeLeft", Role.ADMIN)
         val legacy = insertLegacyDeck(dataSource, "Basic_Mono_Red_65_Card_Deck")
         // The precondition is that the COLUMN does not exist yet --
         // querying it here was this test's first bug, and the error
@@ -166,7 +203,7 @@ class DeckOwnershipMigrationTest {
 
         migrateAll(dataSource)
 
-        val expected = Accounts(dataSource).findByUsername("RudeLeft")!!.userId
+        val expected = Accounts(dataSource).findByName("RudeLeft")!!.userId
         assertEquals(expected, ownerOf(dataSource, legacy))
     }
 
@@ -182,7 +219,7 @@ class DeckOwnershipMigrationTest {
         val dataSource = dataSource()
         migrateTo(dataSource, "3")
 
-        Accounts(dataSource).createUser("SomebodyElse", "a perfectly fine passphrase", Role.ADMIN)
+        legacyUser(dataSource, "SomebodyElse", Role.ADMIN)
         insertLegacyDeck(dataSource, "Not_Mine")
 
         val failure = runCatching { migrateAll(dataSource) }.exceptionOrNull()
@@ -231,13 +268,13 @@ class DeckOwnershipMigrationTest {
         val dataSource = dataSource()
         migrateTo(dataSource, "3")
         val accounts = Accounts(dataSource)
-        accounts.createUser("RudeLeft", "a perfectly fine passphrase", Role.ADMIN)
+        legacyUser(dataSource, "RudeLeft", Role.ADMIN)
         val deck = insertLegacyDeck(dataSource, "Shared_Deck")
         migrateAll(dataSource)
 
         accounts.createUser("Pat", "a perfectly fine passphrase", Role.PLAYER)
-        val owner = accounts.findByUsername("RudeLeft")!!.userId
-        val pat = accounts.findByUsername("Pat")!!.userId
+        val owner = accounts.findByName("RudeLeft")!!.userId
+        val pat = accounts.findByName("Pat")!!.userId
 
         fun share() =
             withConnection(dataSource) { connection ->
@@ -266,13 +303,13 @@ class DeckOwnershipMigrationTest {
         val dataSource = dataSource()
         migrateTo(dataSource, "3")
         val accounts = Accounts(dataSource)
-        accounts.createUser("RudeLeft", "a perfectly fine passphrase", Role.ADMIN)
+        legacyUser(dataSource, "RudeLeft", Role.ADMIN)
         val deck = insertLegacyDeck(dataSource, "Doomed_Deck")
         migrateAll(dataSource)
 
         accounts.createUser("Pat", "a perfectly fine passphrase", Role.PLAYER)
-        val owner = accounts.findByUsername("RudeLeft")!!.userId
-        val pat = accounts.findByUsername("Pat")!!.userId
+        val owner = accounts.findByName("RudeLeft")!!.userId
+        val pat = accounts.findByName("Pat")!!.userId
 
         withConnection(dataSource) { connection ->
             connection
@@ -313,7 +350,7 @@ class DeckOwnershipMigrationTest {
         migrateAll(dataSource)
         val accounts = Accounts(dataSource)
         accounts.createUser("RudeLeft", "a perfectly fine passphrase", Role.ADMIN)
-        val owner = accounts.findByUsername("RudeLeft")!!.userId
+        val owner = accounts.findByName("RudeLeft")!!.userId
 
         // No deck and no recipient: both foreign keys should refuse.
         val failed =
@@ -380,8 +417,8 @@ class DeckOwnershipMigrationTest {
         accounts.createUser("Pat", "a perfectly fine passphrase", Role.PLAYER)
         val checksum = "d".repeat(64)
 
-        insertWithChecksum(dataSource, "Mine", accounts.findByUsername("RudeLeft")!!.userId, checksum)
-        insertWithChecksum(dataSource, "Also_Mine", accounts.findByUsername("Pat")!!.userId, checksum)
+        insertWithChecksum(dataSource, "Mine", accounts.findByName("RudeLeft")!!.userId, checksum)
+        insertWithChecksum(dataSource, "Also_Mine", accounts.findByName("Pat")!!.userId, checksum)
 
         var decks = 0
         withConnection(dataSource) { connection ->
@@ -411,7 +448,7 @@ class DeckOwnershipMigrationTest {
         migrateAll(dataSource)
         val accounts = Accounts(dataSource)
         accounts.createUser("RudeLeft", "a perfectly fine passphrase", Role.ADMIN)
-        val owner = accounts.findByUsername("RudeLeft")!!.userId
+        val owner = accounts.findByName("RudeLeft")!!.userId
         val checksum = "e".repeat(64)
 
         insertWithChecksum(dataSource, "First", owner, checksum)

@@ -39,9 +39,9 @@ data class WorkerSeat(
     /**
      * The identity everything downstream routes on.
      *
-     * Not the display name: Arena only makes usernames unique, so
-     * two players in one match may share a display name and an
-     * answer routed by name could reach the wrong human.
+     * Not the display name: display names were not unique until spec
+     * 0154 (and a seat is a position, not a name), so an answer routed
+     * by name could reach the wrong human.
      */
     val seatNumber: Int,
     val cards: List<DeckEntry>,

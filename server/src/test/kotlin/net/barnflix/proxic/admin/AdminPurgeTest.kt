@@ -77,8 +77,8 @@ class AdminPurgeTest {
                 "app_user",
                 mapOf(
                     "user_id" to id,
-                    "username" to name,
-                    "username_normalized" to name.lowercase(),
+                    "email" to net.barnflix.proxic.emailOf(name),
+                    "display_name" to name,
                     "status" to "ACTIVE",
                     "role" to "PLAYER",
                 ),
@@ -216,7 +216,14 @@ class AdminPurgeTest {
         seedPeople()
         game(pat, rude)
         val playing = game(rude, ash, status = "RUNNING")
-        insert("sign_in_event", mapOf("user_id" to pat, "kind" to "SIGNED_IN", "username" to "Pat"))
+        insert(
+            "sign_in_event",
+            mapOf(
+                "user_id" to pat,
+                "kind" to "SIGNED_IN",
+                "username" to net.barnflix.proxic.emailOf("Pat"),
+            ),
+        )
         insert("bug_report", mapOf("user_id" to pat, "kind" to "PROBLEM", "status" to "NEW"))
         insert("belt_reset", mapOf("reset_by" to rude))
         File(root, "art/original/ab").mkdirs()

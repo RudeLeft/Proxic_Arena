@@ -6,8 +6,10 @@ import net.barnflix.proxic.ServerConfig
 import net.barnflix.proxic.TestPostgres
 import net.barnflix.proxic.auth.Accounts
 import net.barnflix.proxic.auth.Role
+import net.barnflix.proxic.createUser
 import net.barnflix.proxic.deck.DeckAuthorization
 import net.barnflix.proxic.deck.DeckSharing
+import net.barnflix.proxic.findByName
 import net.barnflix.proxic.room.DeckCheck
 import net.barnflix.proxic.room.DeckVerdict
 import net.barnflix.proxic.room.MatchSetupService
@@ -69,7 +71,7 @@ class TestDealLaunchTest {
 
     private fun source() = database!!.dataSource()
 
-    private fun userId(username: String) = Accounts(source()).findByUsername(username)!!.userId
+    private fun userId(username: String) = Accounts(source()).findByName(username)!!.userId
 
     private fun launcher() = MatchLauncher(source(), DeckAuthorization(source()))
 
@@ -118,7 +120,10 @@ class TestDealLaunchTest {
         val host = userId("RudeLeft")
         val guest = userId("Pat")
         val deckId = insertDeck(host, "Mono Red")
-        DeckSharing(source(), DeckAuthorization(source())).share(deckId, host, "Pat")
+        DeckSharing(
+            source(),
+            DeckAuthorization(source()),
+        ).share(deckId, host, Accounts(source()).findByName("Pat")!!.userId)
 
         val room = (rooms.create(host) as RoomResult.Ok).room
         check(rooms.join(room.roomId, guest) is RoomResult.Ok)

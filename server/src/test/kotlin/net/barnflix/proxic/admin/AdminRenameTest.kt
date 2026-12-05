@@ -35,6 +35,9 @@ import net.barnflix.proxic.auth.CSRF_HEADER
 import net.barnflix.proxic.auth.Renames
 import net.barnflix.proxic.auth.Role
 import net.barnflix.proxic.auth.SESSION_COOKIE
+import net.barnflix.proxic.createUser
+import net.barnflix.proxic.emailOf
+import net.barnflix.proxic.findByName
 import net.barnflix.proxic.module
 import org.junit.jupiter.api.Assumptions.assumeTrue
 import org.slf4j.LoggerFactory
@@ -99,7 +102,7 @@ class AdminRenameTest {
 
     private fun database(): Database = Database.connect(config())!!.also { it.migrate() }
 
-    private fun user(username: String) = database().use { Accounts(it.dataSource()).findByUsername(username)!! }
+    private fun user(username: String) = database().use { Accounts(it.dataSource()).findByName(username)!! }
 
     private fun pending(userId: UUID): String? =
         database().use { db ->
@@ -120,7 +123,7 @@ class AdminRenameTest {
         val response =
             client.post("/api/auth/login") {
                 contentType(ContentType.Application.Json)
-                setBody("""{"username":"$username","password":"$password"}""")
+                setBody("""{"email":"${emailOf(username)}","password":"$password"}""")
             }
 
         fun cookie(name: String) =
@@ -174,12 +177,12 @@ class AdminRenameTest {
             assertTrue(done.bodyAsText().contains("Pat is now Patty."), done.bodyAsText())
             val after = user("Pat")
             assertEquals("Patty", after.displayName)
-            assertEquals("Pat", after.username, "the username must never change")
+            assertEquals(emailOf("Pat"), after.email, "the email they sign in with must never change")
 
             val events = appender.list.map { it.formattedMessage }.filter { it.startsWith("auth event=") }
             assertTrue(
-                events.any { it.contains("DISPLAY_NAME_CHANGED") && it.contains("by=RudeLeft") },
-                "no DISPLAY_NAME_CHANGED by=RudeLeft: $events",
+                events.any { it.contains("DISPLAY_NAME_CHANGED") && it.contains("by=${emailOf("RudeLeft")}") },
+                "no DISPLAY_NAME_CHANGED by the administrator: $events",
             )
             assertEquals("Patty", pending(pat.userId), "the player's notice should wait")
         }

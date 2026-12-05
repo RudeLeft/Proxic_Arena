@@ -18,6 +18,8 @@ import net.barnflix.proxic.TestPostgres
 import net.barnflix.proxic.auth.Accounts
 import net.barnflix.proxic.auth.Role
 import net.barnflix.proxic.auth.SESSION_COOKIE
+import net.barnflix.proxic.createUser
+import net.barnflix.proxic.emailOf
 import net.barnflix.proxic.lobby.StandingsSource
 import net.barnflix.proxic.lobby.standingsMessage
 import net.barnflix.proxic.module
@@ -111,7 +113,7 @@ class HallMeasure {
                         client
                             .post("/api/auth/login") {
                                 contentType(ContentType.Application.Json)
-                                setBody("""{"username":"Seat1","password":"$password"}""")
+                                setBody("""{"email":"${emailOf("Seat1")}","password":"$password"}""")
                             }.headers
                             .getAll(HttpHeaders.SetCookie)!!
                             .first { it.startsWith("$SESSION_COOKIE=") }

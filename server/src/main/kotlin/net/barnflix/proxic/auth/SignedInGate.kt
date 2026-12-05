@@ -36,7 +36,8 @@ import java.io.File
 //     nothing (204); POST /api/auth/logout, behind CSRF with a session, a quiet 204 without;
 //   - POST /api/auth/join and /join/peek, an invitation link's sign-up
 //     page (spec 0014), and /reset and /reset/peek, a password reset
-//     link's page (spec 0026);
+//     link's page (spec 0026), and /email/confirm, a new email's
+//     confirmation link (spec 0154);
 //   - the health checks, from inside the server's own box only (Docker's
 //     check); from anywhere else they do not exist.
 //
@@ -84,6 +85,9 @@ private val OPEN_POSTS =
         "/api/auth/join/peek",
         "/api/auth/reset",
         "/api/auth/reset/peek",
+        // Spec 0154 — the link that confirms a player's new email, opened
+        // wherever they read their mail, signed in or not.
+        "/api/auth/email/confirm",
         "/api/auth/device-link",
     )
 

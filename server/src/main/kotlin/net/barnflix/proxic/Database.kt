@@ -2,7 +2,9 @@ package net.barnflix.proxic
 
 import com.zaxxer.hikari.HikariConfig
 import com.zaxxer.hikari.HikariDataSource
+import net.barnflix.proxic.auth.EmailSwitch
 import org.flywaydb.core.Flyway
+import org.flywaydb.core.api.MigrationVersion
 import org.slf4j.LoggerFactory
 import java.sql.SQLException
 import javax.sql.DataSource
@@ -34,22 +36,7 @@ class Database private constructor(
      * create, alter or drop a table: a schema that two mechanisms
      * can change is a schema nobody can reason about.
      */
-    fun migrate(): Int {
-        val result =
-            Flyway
-                .configure()
-                .dataSource(dataSource)
-                .locations("classpath:db/migration")
-                // The database starts empty, so there is no legacy schema
-                // to adopt. Leaving baselineOnMigrate off means an
-                // UNEXPECTED pre-existing schema fails loudly instead of
-                // being silently adopted as version 1.
-                .baselineOnMigrate(false)
-                .load()
-                .migrate()
-        log.info("flyway applied={} target={}", result.migrationsExecuted, result.targetSchemaVersion)
-        return result.migrationsExecuted
-    }
+    fun migrate(): Int = migrate(dataSource)
 
     /**
      * Observed state, for readiness (§1.24, §1.69).
@@ -97,6 +84,60 @@ class Database private constructor(
     companion object {
         private val log = LoggerFactory.getLogger(Database::class.java)
         private val SQL_STATE = Regex("[0-9A-Z]{5}")
+
+        /**
+         * Run pending migrations and return how many were applied.
+         *
+         * Flyway owns the schema. Nothing else in this codebase may
+         * create, alter or drop a table: a schema that two mechanisms
+         * can change is a schema nobody can reason about.
+         *
+         * Spec 0154: the switch to email sign-in (V045) is held back
+         * while any account would be locked out by it -- everything
+         * before it is applied, the server starts, and Admin lists the
+         * accounts to fix ([EmailSwitch]). Migrations after it wait with
+         * it.
+         */
+        fun migrate(dataSource: DataSource): Int {
+            fun flyway(target: String? = null) =
+                Flyway
+                    .configure()
+                    .dataSource(dataSource)
+                    .locations("classpath:db/migration")
+                    // The database starts empty, so there is no legacy schema
+                    // to adopt. Leaving baselineOnMigrate off means an
+                    // UNEXPECTED pre-existing schema fails loudly instead of
+                    // being silently adopted as version 1.
+                    .baselineOnMigrate(false)
+                    .apply { if (target != null) target(target) }
+                    .load()
+
+            val everything = flyway()
+            var applied = 0
+            // Compared as versions, not as text: Flyway names this one
+            // "045", from its file name (RUN 2026-12-05, EmailSwitchTest:
+            // a text comparison with "45" never matched, and the hold never held).
+            val switchVersion = MigrationVersion.fromVersion(EmailSwitch.VERSION)
+            val switchWaiting = everything.info().pending().any { it.version == switchVersion }
+            if (switchWaiting) {
+                val before = flyway(EmailSwitch.PREPARE).migrate()
+                applied += before.migrationsExecuted
+                val blockers = EmailSwitch.blockers(dataSource)
+                if (blockers.isNotEmpty()) {
+                    log.warn(EmailSwitch.heldWords(blockers))
+                    log.info(
+                        "flyway applied={} target={} (held before the email switch)",
+                        applied,
+                        before.targetSchemaVersion,
+                    )
+                    return applied
+                }
+            }
+            val result = everything.migrate()
+            applied += result.migrationsExecuted
+            log.info("flyway applied={} target={}", applied, result.targetSchemaVersion)
+            return applied
+        }
 
         /**
          * A failure in words that are safe to log (§1.26, owner 2026-11-29).

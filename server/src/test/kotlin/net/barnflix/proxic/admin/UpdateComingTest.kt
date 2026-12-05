@@ -270,7 +270,7 @@ class UpdateComingTest {
             desiredPlayerCount = 2,
             status = status,
             revision = 1,
-            members = listOf(RoomMember(host, "rudeleft", "RudeLeft", 1, null, null, false, true)),
+            members = listOf(RoomMember(host, "RudeLeft", 1, null, null, false, true)),
             lastActivityAt = Instant.now(),
         )
     }

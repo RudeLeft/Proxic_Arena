@@ -90,7 +90,7 @@ class BodyLimitApiTest {
         val response =
             client.post("/api/auth/login") {
                 contentType(ContentType.Application.Json)
-                setBody("""{"username":"Pat","password":"$password"}""")
+                setBody("""{"email":"${emailOf("Pat")}","password":"$password"}""")
             }
         assertEquals(HttpStatusCode.OK, response.status, response.bodyAsText())
         return Signed(response.cookie(SESSION_COOKIE), response.cookie(CSRF_COOKIE))

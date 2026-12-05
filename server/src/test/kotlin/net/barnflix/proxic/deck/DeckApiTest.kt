@@ -19,6 +19,8 @@ import kotlinx.serialization.json.Json
 import net.barnflix.proxic.FreshDatabase
 import net.barnflix.proxic.ServerConfig
 import net.barnflix.proxic.TestPostgres
+import net.barnflix.proxic.createUser
+import net.barnflix.proxic.emailOf
 import net.barnflix.proxic.module
 import org.junit.jupiter.api.Assumptions.assumeTrue
 import org.testcontainers.DockerClientFactory
@@ -105,7 +107,7 @@ class DeckApiTest {
         val response =
             client.post("/api/auth/login") {
                 contentType(ContentType.Application.Json)
-                setBody("""{"username":"RudeLeft","password":"$testPassword"}""")
+                setBody("""{"email":"${emailOf("RudeLeft")}","password":"$testPassword"}""")
             }
 
         fun cookie(name: String) =

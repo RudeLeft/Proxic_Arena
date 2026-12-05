@@ -4,7 +4,6 @@ import io.ktor.server.application.ApplicationStopped
 import io.ktor.server.application.log
 import io.ktor.server.routing.Route
 import io.ktor.server.routing.application
-import net.barnflix.proxic.auth.SmtpMailer
 
 // Wiring for PHASE_07 §7.67's Admin API and the sign-in records it
 // reads. Split from Application.kt, which detekt counts by function;
@@ -102,7 +101,9 @@ private fun updateDesk(
         adminAddresses =
             net.barnflix.proxic.auth
                 .EmailAddresses(database.dataSource())::administrators,
-        mailer = SmtpMailer(mail::current, log),
+        mailer =
+            net.barnflix.proxic.auth
+                .mailerFor(config.testMailDir, mail::current, log),
         mailReady = { mail.current().configured },
         releaseCheck = config.releaseCheckMinutes > 0,
     )
@@ -214,6 +215,10 @@ internal fun adminServices(
         renamed = { userId -> parts.lobby.accountChanges?.renamed(userId) },
         // Spec 0056, 0146 — the hold, and the games and rooms it waits for.
         updates = parts.updates,
+        // Spec 0154 — the accounts to fix before email sign-in, and the switch.
+        emailSwitch =
+            net.barnflix.proxic.admin
+                .AdminEmailSwitch(database.dataSource()),
         inviteDesk = inviteDesk(config, parts, mail),
         mailSettings = mail,
         resetDesk = reach.resets,
@@ -275,7 +280,9 @@ private fun inviteDesk(
     log.info("invitation email: {}", if (state == "NONE") "not set up; links are copied by hand" else "set up ($state)")
     return net.barnflix.proxic.auth.InviteDesk(
         invites = parts.accounts.invites(),
-        mailer = SmtpMailer(settings::current, log),
+        mailer =
+            net.barnflix.proxic.auth
+                .mailerFor(config.testMailDir, settings::current, log),
         emailReady = { settings.current().configured },
         publicOrigin = config.publicOrigin,
     )
@@ -298,7 +305,9 @@ internal fun accountReach(
             addresses =
                 net.barnflix.proxic.auth
                     .EmailAddresses(database.dataSource()),
-            mailer = SmtpMailer(settings::current, log),
+            mailer =
+                net.barnflix.proxic.auth
+                    .mailerFor(config.testMailDir, settings::current, log),
             emailReady = { settings.current().configured },
             publicOrigin = config.publicOrigin,
         )
@@ -335,7 +344,9 @@ internal fun reportMail(
         addresses =
             net.barnflix.proxic.auth
                 .EmailAddresses(database.dataSource())::administrators,
-        mailer = SmtpMailer(settings::current, log),
+        mailer =
+            net.barnflix.proxic.auth
+                .mailerFor(config.testMailDir, settings::current, log),
         origin = config.publicOrigin,
     )
 }

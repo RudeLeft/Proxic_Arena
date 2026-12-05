@@ -21,6 +21,8 @@ import net.barnflix.proxic.Database
 import net.barnflix.proxic.FreshDatabase
 import net.barnflix.proxic.ServerConfig
 import net.barnflix.proxic.TestPostgres
+import net.barnflix.proxic.createUser
+import net.barnflix.proxic.emailOf
 import net.barnflix.proxic.module
 import org.junit.jupiter.api.Assumptions.assumeTrue
 import org.testcontainers.DockerClientFactory
@@ -85,7 +87,7 @@ class AdminGateTest {
         client
             .post("/api/auth/login") {
                 contentType(ContentType.Application.Json)
-                setBody("""{"username":"$username","password":"$password"}""")
+                setBody("""{"email":"${emailOf(username)}","password":"$password"}""")
             }.let { response ->
                 response.headers
                     .getAll(HttpHeaders.SetCookie)!!
@@ -111,7 +113,7 @@ class AdminGateTest {
                 routing {
                     get("/test-only/admin") {
                         val principal = call.requireAdmin(sessions) ?: return@get
-                        call.respondText("hello ${principal.user.username}")
+                        call.respondText("hello ${principal.user.displayName}")
                     }
                 }
             }
@@ -148,7 +150,7 @@ class AdminGateTest {
                 routing {
                     get("/test-only/admin") {
                         val principal = call.requireAdmin(sessions) ?: return@get
-                        call.respondText("hello ${principal.user.username}")
+                        call.respondText("hello ${principal.user.displayName}")
                     }
                 }
             }

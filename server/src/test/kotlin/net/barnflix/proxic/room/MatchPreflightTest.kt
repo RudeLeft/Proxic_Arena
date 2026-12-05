@@ -9,8 +9,10 @@ import net.barnflix.proxic.ServerConfig
 import net.barnflix.proxic.TestPostgres
 import net.barnflix.proxic.auth.Accounts
 import net.barnflix.proxic.auth.Role
+import net.barnflix.proxic.createUser
 import net.barnflix.proxic.deck.CardResolver
 import net.barnflix.proxic.deck.fakeChecker
+import net.barnflix.proxic.findByName
 import org.junit.jupiter.api.Assumptions.assumeTrue
 import org.slf4j.LoggerFactory
 import org.testcontainers.DockerClientFactory
@@ -326,7 +328,7 @@ class MatchPreflightTest {
         withEntries: Boolean = true,
     ): UUID {
         val deckId = UUID.randomUUID()
-        val owner = Accounts(database!!.dataSource()).findByUsername("RudeLeft")!!.userId
+        val owner = Accounts(database!!.dataSource()).findByName("RudeLeft")!!.userId
 
         database!!.dataSource().connection.use { connection ->
             connection

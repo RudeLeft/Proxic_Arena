@@ -23,6 +23,8 @@ import net.barnflix.proxic.auth.CSRF_COOKIE
 import net.barnflix.proxic.auth.CSRF_HEADER
 import net.barnflix.proxic.auth.Role
 import net.barnflix.proxic.auth.SESSION_COOKIE
+import net.barnflix.proxic.createUser
+import net.barnflix.proxic.emailOf
 import net.barnflix.proxic.module
 import org.junit.jupiter.api.Assumptions.assumeTrue
 import org.testcontainers.DockerClientFactory
@@ -94,7 +96,7 @@ class ReportEmailApiTest {
         client.post("/api/auth/login") {
             contentType(ContentType.Application.Json)
             from?.let { header("X-Forwarded-For", it) }
-            setBody("""{"username":"$username","password":"$secret"}""")
+            setBody("""{"email":"${emailOf(username)}","password":"$secret"}""")
         }
 
     private suspend fun ApplicationTestBuilder.session(username: String): Session {
@@ -159,13 +161,7 @@ class ReportEmailApiTest {
                     """{"host":"127.0.0.1","port":1,"security":"starttls","from":"Proxic Arena <arena@example.com>"}""",
                 )
             assertEquals(HttpStatusCode.OK, saved.status, saved.bodyAsText())
-            database().use { db ->
-                db.dataSource().connection.use { c ->
-                    c.createStatement().executeUpdate(
-                        "UPDATE app_user SET email = 'owner@example.com' WHERE username = 'RudeLeft'",
-                    )
-                }
-            }
+            // (RudeLeft's address is the one it signs in with: every account has one since spec 0154.)
             val sent =
                 call(
                     pat,

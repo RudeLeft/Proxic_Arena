@@ -35,7 +35,6 @@ enum class RoomStatus {
  */
 data class RoomMember(
     val userId: UUID,
-    val username: String,
     val displayName: String,
     val seatNumber: Int,
     val selectedDeckId: UUID?,

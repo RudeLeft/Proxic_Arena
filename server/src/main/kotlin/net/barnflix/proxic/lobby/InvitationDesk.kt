@@ -145,7 +145,7 @@ class InvitationDesk(
             }
 
             is OfferResult.Sent -> {
-                val from = PresenceEntry(me, host.username, host.displayName)
+                val from = PresenceEntry(me, host.displayName)
                 hub.sendTo(targetId, inviteMessage(room.roomId, from, room.displayName()))
                 // Every tab the host has, not only the one that clicked.
                 hub.sendTo(me, invitationSentMessage(target, room.roomId))
@@ -207,7 +207,7 @@ class InvitationDesk(
 
             is OfferResult.Sent -> {
                 val host = entry(room.hostUserId) ?: return
-                val asker = PresenceEntry(me, player.username, player.displayName)
+                val asker = PresenceEntry(me, player.displayName)
                 hub.sendTo(host.userId, joinAskedMessage(roomId, asker))
                 // Every tab the player has, not only the one that clicked.
                 hub.sendTo(me, joinAskSentMessage(roomId, room.displayName(), host))

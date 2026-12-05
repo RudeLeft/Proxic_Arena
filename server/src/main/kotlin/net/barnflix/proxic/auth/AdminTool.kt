@@ -18,7 +18,7 @@ import kotlin.system.exitProcess
 //
 // Run in the deployed container, e.g.:
 //
-//   docker compose exec arena-server /app/bin/arena-admin create <username>
+//   docker compose exec arena-server /app/bin/arena-admin create <email> --name <display name>
 //
 // §3.58 is the rule that shapes it: a password must never appear in
 // command-line arguments, shell history, Compose YAML or Git. So it
@@ -117,30 +117,29 @@ class AdminTool(
             "disable" -> setStatus(args.drop(1), AccountStatus.DISABLED)
             "enable" -> setStatus(args.drop(1), AccountStatus.ACTIVE)
             "set-password" -> setPassword(args.drop(1))
+            "set-email" -> setEmail(args.drop(1))
             "revoke-sessions" -> revokeSessions(args.drop(1))
             else -> AdminResult.failure(USAGE)
         }
     }
 
     private fun create(args: List<String>): AdminResult {
-        val username =
-            args.getOrNull(0)
-                ?: return AdminResult.failure("Usage: create <username> [--admin] [--name <display>]")
+        val email =
+            args.getOrNull(0)?.takeIf { !it.startsWith("--") }
+                ?: return AdminResult.failure("Usage: create <email> --name <display name> [--admin]")
         val role = if (args.contains("--admin")) Role.ADMIN else Role.PLAYER
-        val displayName = args.indexOf("--name").let { if (it >= 0) args.getOrNull(it + 1) else null }
+        val displayName =
+            args.indexOf("--name").let { if (it >= 0) args.getOrNull(it + 1) else null }
+                ?: return AdminResult.failure("Give a display name with --name <display name>.")
 
-        Usernames.rejectionReason(username)?.let { return AdminResult.failure(it) }
-        // Spec 0041 — the same 1-12 characters as signing up. A username
-        // too long to be the name is refused rather than shown cut short.
-        DisplayNames.rejectionReason(displayName ?: username)?.let { reason ->
-            val hint = if (displayName == null) " Give one with --name <display name>." else ""
-            return AdminResult.failure(reason + hint)
-        }
-        if (accounts.findByUsername(username) != null) {
-            // §3.60. Named plainly here: this is an operator at a
-            // terminal, not a login form, so there is no
-            // username-enumeration concern to balance.
-            return AdminResult.failure("A user named \"$username\" already exists.")
+        // Spec 0154 — checked before the password is asked for, so a typo
+        // in the email or a taken name is said at once. Named plainly here:
+        // this is an operator at a terminal, not a sign-in form, so there is
+        // no enumeration concern to balance (§3.60).
+        val address = Emails.normalize(email) ?: return AdminResult.failure("\"$email\" is not an email address.")
+        DisplayNames.rejectionReason(displayName)?.let { return AdminResult.failure(it) }
+        if (accounts.findByEmail(address) != null) {
+            return AdminResult.failure("An account with the email \"$address\" already exists.")
         }
 
         val password =
@@ -149,31 +148,37 @@ class AdminTool(
                 is PasswordChoice.Chosen -> choice.password
             }
 
-        val user = accounts.createUser(username, password, role, (displayName ?: username).trim())
-        return AdminResult.ok("Created ${user.username} (${user.role}) ${user.userId}")
+        val user =
+            try {
+                accounts.createUser(address, password, role, displayName)
+            } catch (e: AccountRefused) {
+                return AdminResult.failure(e.message ?: "That account cannot be created.")
+            }
+        return AdminResult.ok("Created ${user.displayName} <${user.email}> (${user.role}) ${user.userId}")
     }
 
     private fun list(): AdminResult {
-        val rows = StringBuilder("username              role    status    sessions\n")
+        val rows = StringBuilder("email                            name          role    status    sessions\n")
         dataSource.connection.use { connection ->
             connection
                 .createStatement()
                 .executeQuery(
                     """
-                    SELECT u.username, u.role, u.status,
+                    SELECT coalesce(u.email, '(no email)'), u.display_name, u.role, u.status,
                            (SELECT count(*) FROM user_session s
                             WHERE s.user_id = u.user_id
                               AND s.revoked_at IS NULL AND s.expires_at > now())
-                    FROM app_user u ORDER BY u.username
+                    FROM app_user u ORDER BY lower(u.display_name)
                     """.trimIndent(),
                 ).use { result ->
                     while (result.next()) {
                         rows.append(
-                            "%-21s %-7s %-9s %d%n".format(
+                            "%-32s %-13s %-7s %-9s %d%n".format(
                                 result.getString(1),
                                 result.getString(2),
                                 result.getString(3),
-                                result.getInt(4),
+                                result.getString(4),
+                                result.getInt(5),
                             ),
                         )
                     }
@@ -186,20 +191,19 @@ class AdminTool(
         args: List<String>,
         status: AccountStatus,
     ): AdminResult {
-        val username = args.firstOrNull() ?: return AdminResult.failure("Usage: disable <username>")
-        val user =
-            accounts.findByUsername(username)
-                ?: return AdminResult.failure("No user named \"$username\".")
+        val (user, refused) =
+            accounts.named(args, if (status == AccountStatus.DISABLED) "disable <email>" else "enable <email>")
+        if (user == null) return refused!!
 
         // §3.110 — refuse to leave the installation with no usable
         // administrator. An operator who locks themselves out has no
         // second tool to recover with: this IS the recovery tool.
         if (status == AccountStatus.DISABLED &&
             user.role == Role.ADMIN &&
-            activeAdminCount() <= 1
+            activeAdminCount(dataSource) <= 1
         ) {
             return AdminResult.failure(
-                "Refusing: \"$username\" is the only active administrator.\n" +
+                "Refusing: ${user.displayName} is the only active administrator.\n" +
                     "Create another admin first, or this installation would have none.",
             )
         }
@@ -208,20 +212,16 @@ class AdminTool(
         // Spec 0115 (W3-031): words, not the enum; disabling signs them out everywhere.
         return AdminResult.ok(
             if (status == AccountStatus.DISABLED) {
-                "${user.username} is now disabled and signed out everywhere."
+                "${user.displayName} is now disabled and signed out everywhere."
             } else {
-                "${user.username} is now active."
+                "${user.displayName} is now active."
             },
         )
     }
 
     private fun setPassword(args: List<String>): AdminResult {
-        val username =
-            args.firstOrNull()
-                ?: return AdminResult.failure("Usage: set-password <username>")
-        val user =
-            accounts.findByUsername(username)
-                ?: return AdminResult.failure("No user named \"$username\".")
+        val (user, refused) = accounts.named(args, "set-password <email>")
+        if (user == null) return refused!!
 
         val password =
             when (val choice = passwordFor(args)) {
@@ -229,11 +229,11 @@ class AdminTool(
                 is PasswordChoice.Chosen -> choice.password
             }
 
-        accounts.changePassword(user.userId, password, user.username)
+        accounts.changePassword(user.userId, password, user.email)
         log.authEvent(
             AuthEvent.ADMIN_PASSWORD_RESET,
             AuthResult.SUCCESS,
-            username = user.username,
+            account = user.email,
             userId = user.userId,
             detail = "by=arena-admin",
         )
@@ -242,25 +242,68 @@ class AdminTool(
         // §3.36 — changePassword revokes every session, and the
         // operator should be told rather than discover it when
         // someone is signed out.
-        return AdminResult.ok("Password changed for ${user.username}, and they are signed out everywhere.")
+        return AdminResult.ok("Password changed for ${user.displayName}, and they are signed out everywhere.")
+    }
+
+    /**
+     * Spec 0154 decision 2, from the host: give an account its email, the
+     * Admin page's "Change email" for an operator at a terminal. Before the
+     * switch the account can be named by the name it signed in with.
+     * Nobody is emailed from here.
+     */
+    private fun setEmail(args: List<String>): AdminResult {
+        val (user, refused) = accounts.named(args, "set-email <email> <new email>")
+        if (user == null) return refused!!
+        val typed = args.getOrNull(1) ?: return AdminResult.failure("Usage: set-email <email> <new email>")
+        val address = Emails.normalize(typed) ?: return AdminResult.failure("\"$typed\" is not an email address.")
+        if (!EmailAddresses(dataSource).set(user.userId, address)) {
+            return AdminResult.failure("Another account already uses \"$address\".")
+        }
+        log.authEvent(
+            AuthEvent.EMAIL_CHANGED,
+            AuthResult.SUCCESS,
+            account = address,
+            userId = user.userId,
+            detail = "by=arena-admin",
+        )
+        // The switch, if this was the last account it waited for. Safe with
+        // the server running: it asks the database which way sign-in works
+        // on every attempt until the switch has happened (Accounts).
+        val switched = runCatching { EmailSwitch.tryNow(dataSource) }.getOrDefault(false)
+        val left =
+            if (switched) {
+                0
+            } else {
+                EmailSwitch
+                    .blockers(dataSource)
+                    .map { it.userId }
+                    .distinct()
+                    .size
+            }
+        val after =
+            when {
+                switched -> " Everyone signs in with their email now."
+
+                else -> " ${PlayerWords.count(
+                    left,
+                    "account",
+                )} still to fix before email sign-in starts (Admin, Accounts)."
+            }
+        return AdminResult.ok("${user.displayName} now signs in with $address.$after")
     }
 
     private fun revokeSessions(args: List<String>): AdminResult {
-        val username =
-            args.firstOrNull()
-                ?: return AdminResult.failure("Usage: revoke-sessions <username>")
-        val user =
-            accounts.findByUsername(username)
-                ?: return AdminResult.failure("No user named \"$username\".")
+        val (user, refused) = accounts.named(args, "revoke-sessions <email>")
+        if (user == null) return refused!!
         val revoked = sessions.revokeAllForUser(user.userId)
         log.authEvent(
             AuthEvent.SESSION_REVOKED,
             AuthResult.SUCCESS,
-            username = user.username,
+            account = user.email,
             userId = user.userId,
             detail = "sessionsRevoked=$revoked",
         )
-        return AdminResult.ok(signedOutWords(user.username, revoked))
+        return AdminResult.ok(signedOutWords(user.displayName, revoked))
     }
 
     /**
@@ -311,18 +354,6 @@ class AdminTool(
         return PasswordChoice.Chosen(password)
     }
 
-    private fun activeAdminCount(): Int =
-        dataSource.connection.use { connection ->
-            connection
-                .createStatement()
-                .executeQuery(
-                    "SELECT count(*) FROM app_user WHERE role = 'ADMIN' AND status = 'ACTIVE'",
-                ).use {
-                    it.next()
-                    it.getInt(1)
-                }
-        }
-
     companion object {
         internal const val PASSWORDS_DIFFER = "The two passwords don't match."
 
@@ -352,12 +383,13 @@ class AdminTool(
             """
             arena-admin <command>
 
-              create <username> [--admin] [--name <display name>]
+              create <email> --name <display name> [--admin]
               list
-              disable <username>
-              enable <username>
-              set-password <username>
-              revoke-sessions <username>
+              disable <email>
+              enable <email>
+              set-password <email>
+              set-email <email> <new email>
+              revoke-sessions <email>
 
             Passwords are typed when asked for, and are never
             accepted as arguments (PHASE_03 §3.58).
@@ -368,6 +400,33 @@ class AdminTool(
             """.trimIndent()
     }
 }
+
+/**
+ * The account [args]' first word names: its email (before the switch, also
+ * the name it signed in with), or the words that say there is none.
+ */
+private fun Accounts.named(
+    args: List<String>,
+    usage: String,
+): Pair<User?, AdminResult?> {
+    val named = args.firstOrNull() ?: return null to AdminResult.failure("Usage: $usage")
+    val user =
+        findByEmail(named)
+            ?: return null to AdminResult.failure("No account with the email \"$named\".")
+    return user to null
+}
+
+private fun activeAdminCount(dataSource: DataSource): Int =
+    dataSource.connection.use { connection ->
+        connection
+            .createStatement()
+            .executeQuery(
+                "SELECT count(*) FROM app_user WHERE role = 'ADMIN' AND status = 'ACTIVE'",
+            ).use {
+                it.next()
+                it.getInt(1)
+            }
+    }
 
 /** A password to set, or the words that refuse it. */
 internal sealed interface PasswordChoice {
@@ -386,13 +445,13 @@ internal sealed interface PasswordChoice {
  * the Admin page and from `arena-admin` alike.
  */
 internal fun signedOutWords(
-    username: String,
+    name: String,
     sessions: Int,
 ): String =
     if (sessions == 0) {
-        "$username was not signed in anywhere."
+        "$name was not signed in anywhere."
     } else {
-        "Signed $username out of ${PlayerWords.count(sessions, "device")}."
+        "Signed $name out of ${PlayerWords.count(sessions, "device")}."
     }
 
 /** Entry point for the `arena-admin` script in the image. */

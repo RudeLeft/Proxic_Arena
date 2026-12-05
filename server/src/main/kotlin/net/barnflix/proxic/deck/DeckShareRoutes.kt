@@ -50,10 +50,17 @@ fun Route.shareRoutes(
             runCatching { call.receive<ShareRequest>() }.getOrNull()
                 ?: return@post call.respond(
                     HttpStatusCode.BadRequest,
-                    ErrorResponse("INVALID_REQUEST", "Expected a username.", null),
+                    ErrorResponse("INVALID_REQUEST", "Expected a player.", null),
                 )
 
-        when (val result = sharing.share(deckId, callerId(), body.username)) {
+        when (
+            val result =
+                sharing.share(
+                    deckId,
+                    callerId(),
+                    runCatching { UUID.fromString(body.userId) }.getOrNull(),
+                )
+        ) {
             // §4.33 — asking twice is idempotent, and says so
             // with 200 rather than 201.
             is ShareResult.AlreadyShared -> {

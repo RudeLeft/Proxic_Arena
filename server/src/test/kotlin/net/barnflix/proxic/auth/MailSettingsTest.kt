@@ -4,6 +4,8 @@ import net.barnflix.proxic.Database
 import net.barnflix.proxic.FreshDatabase
 import net.barnflix.proxic.ServerConfig
 import net.barnflix.proxic.TestPostgres
+import net.barnflix.proxic.createUser
+import net.barnflix.proxic.findByName
 import org.junit.jupiter.api.Assumptions.assumeTrue
 import org.testcontainers.DockerClientFactory
 import kotlin.test.AfterTest
@@ -54,7 +56,7 @@ class MailSettingsTest {
         container!!.stop()
     }
 
-    private fun admin() = Accounts(database!!.dataSource()).findByUsername("RudeLeft")!!.userId
+    private fun admin() = Accounts(database!!.dataSource()).findByName("RudeLeft")!!.userId
 
     private fun settings(
         key: String? = secret,

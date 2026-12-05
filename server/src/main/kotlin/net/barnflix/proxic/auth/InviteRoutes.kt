@@ -29,13 +29,11 @@ data class JoinPeekRequest(
 data class JoinPeekResponse(
     val email: String,
     val invitedBy: String,
-    val suggestedUsername: String,
 )
 
 @Serializable
 data class JoinRequest(
     val token: String = "",
-    val username: String = "",
     val displayName: String = "",
     val password: String = "",
 )
@@ -96,7 +94,7 @@ fun Route.joinRoutes(
                 throttle.recordFailure(call.clientSource(), JOIN_KEY)
                 return@post call.respond(HttpStatusCode.Gone, INVALID)
             }
-            call.respond(JoinPeekResponse(peek.email, peek.invitedBy, peek.suggestedUsername))
+            call.respond(JoinPeekResponse(peek.email, peek.invitedBy))
         }
 
         post {
@@ -105,20 +103,29 @@ fun Route.joinRoutes(
                 runCatching { call.receive<JoinRequest>() }.getOrNull()
                     ?: return@post call.respond(
                         HttpStatusCode.BadRequest,
-                        ErrorResponse("INVALID_REQUEST", "Expected a username and password.", null),
+                        ErrorResponse("INVALID_REQUEST", "Expected a display name and password.", null),
                     )
-            when (val result = invites.join(body.token, body.username, body.displayName, body.password)) {
+            when (val result = invites.join(body.token, body.displayName, body.password)) {
                 JoinResult.Invalid -> {
                     throttle.recordFailure(call.clientSource(), JOIN_KEY)
                     call.respond(HttpStatusCode.Gone, INVALID)
                 }
 
                 is JoinResult.Refused -> {
-                    call.respond(HttpStatusCode.UnprocessableEntity, ErrorResponse(result.code, result.detail, null))
+                    val taken = result.code == "DISPLAY_NAME_TAKEN" || result.code == "EMAIL_TAKEN"
+                    call.respond(
+                        if (taken) HttpStatusCode.Conflict else HttpStatusCode.UnprocessableEntity,
+                        ErrorResponse(result.code, result.detail, null),
+                    )
                 }
 
                 is JoinResult.Joined -> {
-                    signIns?.record(SignInKind.SIGNED_IN, result.user.username, call.clientSource())
+                    signIns?.record(
+                        SignInKind.SIGNED_IN,
+                        result.user.email.orEmpty(),
+                        call.clientSource(),
+                        result.user.userId,
+                    )
                     call.issueSession(
                         config,
                         LoginResult.Success(Principal(result.user, result.sessionId), result.token),

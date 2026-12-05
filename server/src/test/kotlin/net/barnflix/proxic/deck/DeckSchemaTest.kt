@@ -4,6 +4,8 @@ import net.barnflix.proxic.Database
 import net.barnflix.proxic.FreshDatabase
 import net.barnflix.proxic.ServerConfig
 import net.barnflix.proxic.TestPostgres
+import net.barnflix.proxic.createUser
+import net.barnflix.proxic.findByName
 import org.junit.jupiter.api.Assumptions.assumeTrue
 import org.testcontainers.DockerClientFactory
 import java.sql.Connection
@@ -105,7 +107,7 @@ class DeckSchemaTest {
         val accounts =
             net.barnflix.proxic.auth
                 .Accounts(database!!.dataSource())
-        accounts.findByUsername("RudeLeft")?.let { return it.userId }
+        accounts.findByName("RudeLeft")?.let { return it.userId }
         return accounts
             .createUser(
                 "RudeLeft",

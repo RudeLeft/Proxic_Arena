@@ -8,6 +8,7 @@ import io.ktor.server.routing.Route
 import io.ktor.server.routing.get
 import io.ktor.server.routing.post
 import net.barnflix.proxic.ErrorResponse
+import net.barnflix.proxic.auth.label
 
 // Spec 0056 — "Update waiting", from the Admin page's Server tab; spec 0146
 // — "Update coming": the same switch also cancels the automatic hold for
@@ -35,7 +36,7 @@ internal fun Route.adminUpdateRoutes(admin: AdminServices) {
         if (admin.updates.hold.set(on)) {
             admin.records.actions.record(
                 by.user.userId,
-                by.user.username,
+                by.user.label,
                 if (on) AdminAction.UPDATE_WAITING_ON else AdminAction.UPDATE_WAITING_OFF,
                 "server",
                 "gamesRunning=${admin.updates.view().games.size}" +

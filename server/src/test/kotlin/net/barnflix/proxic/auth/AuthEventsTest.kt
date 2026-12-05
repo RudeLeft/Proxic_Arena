@@ -15,6 +15,9 @@ import net.barnflix.proxic.Database
 import net.barnflix.proxic.FreshDatabase
 import net.barnflix.proxic.ServerConfig
 import net.barnflix.proxic.TestPostgres
+import net.barnflix.proxic.createUser
+import net.barnflix.proxic.emailOf
+import net.barnflix.proxic.findByName
 import net.barnflix.proxic.module
 import org.junit.jupiter.api.Assumptions.assumeTrue
 import org.slf4j.LoggerFactory
@@ -106,12 +109,12 @@ class AuthEventsTest {
             // A failure, a success, and a sign-out.
             client.post("/api/auth/login") {
                 contentType(ContentType.Application.Json)
-                setBody("""{"username":"RudeLeft","password":"wrong"}""")
+                setBody("""{"email":"${emailOf("RudeLeft")}","password":"wrong"}""")
             }
             val ok =
                 client.post("/api/auth/login") {
                     contentType(ContentType.Application.Json)
-                    setBody("""{"username":"RudeLeft","password":"$password"}""")
+                    setBody("""{"email":"${emailOf("RudeLeft")}","password":"$password"}""")
                 }
 
             fun cookie(name: String) =
@@ -142,7 +145,7 @@ class AuthEventsTest {
             )
 
             // An administrator disabling an account is an event too.
-            accounts.setStatus(accounts.findByUsername("RudeLeft")!!.userId, AccountStatus.DISABLED)
+            accounts.setStatus(accounts.findByName("RudeLeft")!!.userId, AccountStatus.DISABLED)
             assertTrue(
                 events().any { it.contains("event=USER_DISABLED") },
                 "disabling an account was not recorded",
@@ -164,7 +167,7 @@ class AuthEventsTest {
             val ok =
                 client.post("/api/auth/login") {
                     contentType(ContentType.Application.Json)
-                    setBody("""{"username":"RudeLeft","password":"$password"}""")
+                    setBody("""{"email":"${emailOf("RudeLeft")}","password":"$password"}""")
                 }
 
             fun cookie(name: String) =
@@ -198,10 +201,10 @@ class AuthEventsTest {
             val mailed = mutableListOf<String>()
             val tool =
                 AdminTool(accounts, sessions, database.dataSource(), { password.toCharArray() }) {
-                    mailed += it.username
+                    mailed += it.displayName
                 }
-            tool.run(listOf("set-password", "Pat"))
-            tool.run(listOf("revoke-sessions", "Pat"))
+            tool.run(listOf("set-password", emailOf("Pat")))
+            tool.run(listOf("revoke-sessions", emailOf("Pat")))
 
             val recorded = events()
             for (
@@ -243,7 +246,7 @@ class AuthEventsTest {
             val response =
                 client.post("/api/auth/login") {
                     contentType(ContentType.Application.Json)
-                    setBody("""{"username":"RudeLeft","password":"$password"}""")
+                    setBody("""{"email":"${emailOf("RudeLeft")}","password":"$password"}""")
                 }
             val raw = response.headers.getAll(HttpHeaders.SetCookie)!!
             val token =
@@ -261,7 +264,7 @@ class AuthEventsTest {
             // handler is where a "helpful" log line tends to go.
             client.post("/api/auth/login") {
                 contentType(ContentType.Application.Json)
-                setBody("""{"username":"RudeLeft","password":"hunter2-not-the-real-one"}""")
+                setBody("""{"email":"${emailOf("RudeLeft")}","password":"hunter2-not-the-real-one"}""")
             }
 
             val everything = lines().joinToString("\n")

@@ -25,7 +25,9 @@ import net.barnflix.proxic.auth.CSRF_COOKIE
 import net.barnflix.proxic.auth.CSRF_HEADER
 import net.barnflix.proxic.auth.Role
 import net.barnflix.proxic.auth.SESSION_COOKIE
+import net.barnflix.proxic.createUser
 import net.barnflix.proxic.deck.DeckAuthorization
+import net.barnflix.proxic.emailOf
 import net.barnflix.proxic.module
 import net.barnflix.proxic.room.RoomResult
 import net.barnflix.proxic.room.RoomService
@@ -89,7 +91,7 @@ class AdminOverviewTest {
     ): HttpResponse =
         client.post("/api/auth/login") {
             contentType(ContentType.Application.Json)
-            setBody("""{"username":"$username","password":"$secret"}""")
+            setBody("""{"email":"${emailOf(username)}","password":"$secret"}""")
         }
 
     private suspend fun ApplicationTestBuilder.overview(

@@ -337,7 +337,7 @@ class LobbyService(
                 hub.broadcastExcept(
                     user.userId,
                     presenceChange(
-                        PresenceEntry(user.userId, user.username, user.displayName),
+                        PresenceEntry(user.userId, user.displayName),
                         online = true,
                     ),
                 )
@@ -385,7 +385,7 @@ class LobbyService(
             hub.broadcastExcept(
                 user.userId,
                 presenceChange(
-                    PresenceEntry(user.userId, user.username, user.displayName),
+                    PresenceEntry(user.userId, user.displayName),
                     online = false,
                 ),
             )
@@ -488,7 +488,6 @@ class LobbyService(
                 chatMessage(
                     PresenceEntry(
                         connection.user.userId,
-                        connection.user.username,
                         connection.user.displayName,
                     ),
                     text,
@@ -534,7 +533,7 @@ class LobbyService(
             relay(
                 message,
                 reactionMessage(
-                    PresenceEntry(connection.user.userId, connection.user.username, connection.user.displayName),
+                    PresenceEntry(connection.user.userId, connection.user.displayName),
                     lineId.toString(),
                     emoji,
                     on,

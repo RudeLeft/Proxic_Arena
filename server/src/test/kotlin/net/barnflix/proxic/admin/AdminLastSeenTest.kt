@@ -9,6 +9,7 @@ import net.barnflix.proxic.auth.Role
 import net.barnflix.proxic.auth.Sessions
 import net.barnflix.proxic.auth.SignInKind
 import net.barnflix.proxic.auth.SignInLog
+import net.barnflix.proxic.createUser
 import org.junit.jupiter.api.Assumptions.assumeTrue
 import org.testcontainers.DockerClientFactory
 import java.time.Duration
@@ -72,7 +73,7 @@ class AdminLastSeenTest {
             val sessions = Sessions(source)
             val pat = accounts.createUser("Pat", password, Role.PLAYER)
             accounts.createUser("Quinn", password, Role.PLAYER)
-            SignInLog(source).record(SignInKind.SIGNED_IN, "Pat", null)
+            SignInLog(source).record(SignInKind.SIGNED_IN, net.barnflix.proxic.emailOf("Pat"), null)
             sessions.open(pat.userId)
             source.connection.use { c ->
                 c.createStatement().use {
@@ -81,7 +82,7 @@ class AdminLastSeenTest {
                 }
             }
 
-            val listed = AdminAccounts(source, accounts, sessions).list().associateBy { it.username }
+            val listed = AdminAccounts(source, accounts, sessions).list().associateBy { it.displayName }
             val now = Instant.now()
             val signedIn = Instant.parse(listed.getValue("Pat").lastSignInAt!!)
             val seen = Instant.parse(listed.getValue("Pat").lastSeenAt!!)
@@ -99,7 +100,7 @@ class AdminLastSeenTest {
             val accounts = Accounts(source)
             val sessions = Sessions(source)
             val pat = accounts.createUser("Pat", password, Role.PLAYER)
-            SignInLog(source).record(SignInKind.SIGNED_IN, "Pat", null)
+            SignInLog(source).record(SignInKind.SIGNED_IN, net.barnflix.proxic.emailOf("Pat"), null)
             sessions.open(pat.userId)
             source.connection.use { c ->
                 c.createStatement().use {
@@ -124,14 +125,14 @@ class AdminLastSeenTest {
             }
 
             val now = Instant.now()
-            val admin = AdminAccounts(source, accounts, sessions).list().single { it.username == "Pat" }
+            val admin = AdminAccounts(source, accounts, sessions).list().single { it.displayName == "Pat" }
             val seen = Instant.parse(admin.lastSeenAt!!)
             assertTrue(Duration.between(seen, now).toDays() == 40L, "Admin keeps the session's last activity: $seen")
             val lobby =
                 net.barnflix.proxic.lobby
                     .AccountNames(source)
                     .active()
-                    .single { it.username == "Pat" }
+                    .single { it.displayName == "Pat" }
             assertEquals(admin.lastSeenAt, lobby.lastSeenAt, "the Lobby says the same")
         }
 }

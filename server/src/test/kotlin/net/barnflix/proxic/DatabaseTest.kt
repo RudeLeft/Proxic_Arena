@@ -156,6 +156,8 @@ class DatabaseTest {
                             // spells, tokens...), saved with its result.
                             // Spec 0148: report_email_switch, Admin's "Email
                             // new reports" (one row at most).
+                            // Spec 0154: email_change, a player's new email
+                            // waiting for its confirmation link.
                             // Still forbidden until their own phases:
                             // friends, ratings, spectators.
                             assertEquals(
@@ -173,6 +175,7 @@ class DatabaseTest {
                                     "deck_token",
                                     "device_code",
                                     "device_link",
+                                    "email_change",
                                     "imported_deck",
                                     "mail_settings",
                                     "match",

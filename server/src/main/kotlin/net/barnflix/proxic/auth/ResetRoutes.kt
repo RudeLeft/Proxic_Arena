@@ -18,13 +18,21 @@ import net.barnflix.proxic.ServerConfig
 // stranger reaches it (the gate lets it through), so it gets the sign-in
 // route's origin check and throttle, and every bad link the same answer.
 //
-//   POST /api/auth/reset/peek   whether the link still works (204); it does
-//                               not say whose account it is (owner 2026-10-28)
+//   POST /api/auth/reset/peek   whether the link still works, and the
+//                               account's email, which the page shows above
+//                               the boxes (spec 0154; until then it said
+//                               nothing of whose it was, owner 2026-10-28)
 //   POST /api/auth/reset        the new password; signs the player in
 
 @Serializable
 data class ResetPeekRequest(
     val token: String = "",
+)
+
+/** Spec 0154 — whose password the link sets: the account's email. */
+@Serializable
+data class ResetPeekResponse(
+    val email: String,
 )
 
 @Serializable
@@ -53,11 +61,12 @@ fun Route.resetRoutes(
         post("/peek") {
             if (!call.joinAllowed(config, throttle, RESET_KEY)) return@post
             val token = runCatching { call.receive<ResetPeekRequest>() }.getOrNull()?.token.orEmpty()
-            if (desk.resets.peek(token) == null) {
+            val email = desk.resets.peek(token)
+            if (email == null) {
                 throttle.recordFailure(call.clientSource(), RESET_KEY)
                 return@post call.respond(HttpStatusCode.Gone, RESET_INVALID)
             }
-            call.respond(HttpStatusCode.NoContent)
+            call.respond(ResetPeekResponse(email))
         }
 
         post {
@@ -79,7 +88,7 @@ fun Route.resetRoutes(
                 }
 
                 is ResetResult.Done -> {
-                    signIns?.record(SignInKind.SIGNED_IN, result.user.username, call.clientSource())
+                    signIns?.record(SignInKind.SIGNED_IN, result.user.label, call.clientSource(), result.user.userId)
                     call.application.launch(Dispatchers.IO) { desk.passwordChanged(result.user) }
                     call.issueSession(
                         config,

@@ -26,6 +26,9 @@ import net.barnflix.proxic.auth.CSRF_HEADER
 import net.barnflix.proxic.auth.Role
 import net.barnflix.proxic.auth.SESSION_COOKIE
 import net.barnflix.proxic.auth.Sessions
+import net.barnflix.proxic.createUser
+import net.barnflix.proxic.emailOf
+import net.barnflix.proxic.findByName
 import net.barnflix.proxic.module
 import net.barnflix.proxic.room.RoomService
 import org.junit.jupiter.api.Assumptions.assumeTrue
@@ -90,7 +93,7 @@ class AdminApiTest {
     private fun database(): Database = Database.connect(config())!!.also { it.migrate() }
 
     private fun userId(username: String): UUID {
-        database().use { return Accounts(it.dataSource()).findByUsername(username)!!.userId }
+        database().use { return Accounts(it.dataSource()).findByName(username)!!.userId }
     }
 
     private fun <T> sql(
@@ -114,7 +117,7 @@ class AdminApiTest {
         client.post("/api/auth/login") {
             contentType(ContentType.Application.Json)
             from?.let { header("X-Forwarded-For", it) }
-            setBody("""{"username":"$username","password":"$secret"}""")
+            setBody("""{"email":"${emailOf(username)}","password":"$secret"}""")
         }
 
     private suspend fun ApplicationTestBuilder.session(username: String): Session {
@@ -169,7 +172,7 @@ class AdminApiTest {
             // And nothing happened to the administrator Pat aimed at.
             assertEquals(
                 "ACTIVE",
-                sql("SELECT status FROM app_user WHERE username = 'RudeLeft'") {
+                sql("SELECT status FROM app_user WHERE display_name = 'RudeLeft'") {
                     it.next()
                     it.getString(1)
                 },
@@ -248,21 +251,22 @@ class AdminApiTest {
                     admin,
                     "POST",
                     "/api/admin/accounts",
-                    """{"username":"kwil","displayName":"Kwil","password":"$password","role":"PLAYER"}""",
+                    """{"email":"${emailOf("kwil")}","displayName":"Kwil","password":"$password","role":"PLAYER"}""",
                 )
             assertEquals(HttpStatusCode.Created, created.status, created.bodyAsText())
-            assertTrue(call(admin, "GET", "/api/admin/accounts").bodyAsText().contains("\"username\":\"kwil\""))
+            val listed = call(admin, "GET", "/api/admin/accounts").bodyAsText()
+            assertTrue(listed.contains("\"email\":\"${emailOf("kwil")}\""), listed)
             assertEquals(HttpStatusCode.OK, signIn("kwil").status)
 
             val accounts = "/api/admin/accounts"
-            val twin = """{"username":"KWIL","displayName":"Kwil 2","password":"$password"}"""
+            val twin = """{"email":"${emailOf("KWIL").uppercase()}","displayName":"Kwil 2","password":"$password"}"""
             val again = call(admin, "POST", accounts, twin)
             assertEquals(HttpStatusCode.Conflict, again.status)
-            val short = """{"username":"oxbow","displayName":"Oxbow","password":"short"}"""
+            val short = """{"email":"${emailOf("oxbow")}","displayName":"Oxbow","password":"short"}"""
             val weak = call(admin, "POST", accounts, short)
             assertEquals(HttpStatusCode.UnprocessableEntity, weak.status)
             // Spec 0041: a display name is required, at most 12 characters.
-            val unnamed = call(admin, "POST", accounts, """{"username":"nameless","password":"$password"}""")
+            val unnamed = call(admin, "POST", accounts, """{"email":"${emailOf("nameless")}","password":"$password"}""")
             assertEquals(HttpStatusCode.UnprocessableEntity, unnamed.status)
             assertTrue(unnamed.bodyAsText().contains("INVALID_DISPLAY_NAME"), unnamed.bodyAsText())
             // CSRF, like every other change (§3.52).
@@ -271,7 +275,7 @@ class AdminApiTest {
                     admin,
                     "POST",
                     "/api/admin/accounts",
-                    """{"username":"forged","displayName":"","password":"$password"}""",
+                    """{"email":"${emailOf("forged")}","displayName":"","password":"$password"}""",
                     csrf = false,
                 )
             assertEquals(HttpStatusCode.Forbidden, forged.status)
@@ -288,11 +292,6 @@ class AdminApiTest {
             val old = call(admin, "POST", gone, """{"password":"anything at all here"}""")
             assertEquals(HttpStatusCode.NotFound, old.status)
             assertEquals(HttpStatusCode.OK, signIn("Pat").status, "the password is unchanged")
-
-            // No address yet: the reset is refused with the reason.
-            val noEmail = call(admin, "POST", "/api/admin/accounts/$pat/password-reset")
-            assertEquals(HttpStatusCode.UnprocessableEntity, noEmail.status)
-            assertTrue(noEmail.bodyAsText().contains("NO_EMAIL"), noEmail.bodyAsText())
 
             val bad = call(admin, "PUT", "/api/admin/accounts/$pat/email", """{"email":"not an address"}""")
             assertEquals(HttpStatusCode.UnprocessableEntity, bad.status)
@@ -311,7 +310,7 @@ class AdminApiTest {
                 sql("SELECT action || ' ' || target FROM admin_action") { rows ->
                     buildList { while (rows.next()) add(rows.getString(1)) }
                 }
-            assertEquals(listOf("EMAIL_CHANGED Pat"), recorded)
+            assertEquals(listOf("EMAIL_CHANGED pat@example.com"), recorded)
         }
 
     @Test
@@ -331,11 +330,11 @@ class AdminApiTest {
             val admin = session("RudeLeft")
             val listed = call(admin, "GET", "/api/admin/computers").bodyAsText()
             assertTrue(listed.contains("\"name\":\"PAT-PC\""), listed)
-            assertTrue(listed.contains("\"username\":\"Pat\""), listed)
+            assertTrue(listed.contains("\"email\":\"${emailOf("Pat")}\",\"displayName\":\"Pat\""), listed)
             assertTrue(listed.contains("\"lastUsedFrom\":\"203.0.113.7\""), listed)
             assertFalse(listed.contains(token), "never the link's token")
             val accounts = call(admin, "GET", "/api/admin/accounts").bodyAsText()
-            assertTrue(Regex("\"username\":\"Pat\"[^}]*\"computers\":1").containsMatchIn(accounts), accounts)
+            assertTrue(Regex("\"displayName\":\"Pat\"[^}]*\"computers\":1").containsMatchIn(accounts), accounts)
 
             val deviceId = Regex("\"deviceId\":\"([^\"]+)\"").find(listed)!!.groupValues[1]
             val removed = call(admin, "POST", "/api/admin/computers/$deviceId/remove")
@@ -352,7 +351,7 @@ class AdminApiTest {
                 sql("SELECT action || ' ' || target || ' ' || coalesce(detail, '') FROM admin_action") { rows ->
                     buildList { while (rows.next()) add(rows.getString(1)) }
                 }
-            assertEquals(listOf("COMPUTER_REMOVED Pat computer=PAT-PC"), recorded)
+            assertEquals(listOf("COMPUTER_REMOVED ${emailOf("Pat")} computer=PAT-PC"), recorded)
         }
 
     @Test
@@ -365,10 +364,12 @@ class AdminApiTest {
             val admin = session("RudeLeft")
 
             val body = call(admin, "GET", "/api/admin/sign-ins").bodyAsText()
-            val failed = "\"kind\":\"FAILED\",\"username\":\"pat\",\"known\":true,\"address\":\"203.0.113.7\""
+            val pat = emailOf("Pat")
+            val failed = "\"kind\":\"FAILED\",\"email\":\"$pat\",\"known\":true,\"address\":\"203.0.113.7\""
             assertTrue(body.contains(failed), body)
-            assertTrue(body.contains("\"username\":\"nobody-here\",\"known\":false,\"address\":\"203.0.113.8\""), body)
-            val signedIn = "\"kind\":\"SIGNED_IN\",\"username\":\"pat\",\"known\":true,\"address\":\"198.51.100.2\""
+            val nobody = emailOf("nobody-here")
+            assertTrue(body.contains("\"email\":\"$nobody\",\"known\":false,\"address\":\"203.0.113.8\""), body)
+            val signedIn = "\"kind\":\"SIGNED_IN\",\"email\":\"$pat\",\"known\":true,\"address\":\"198.51.100.2\""
             assertTrue(body.contains(signedIn), body)
             // Spec 0139 (review #19): the account's own name when the name matched one; none otherwise.
             assertTrue(body.contains("\"address\":\"198.51.100.2\",\"displayName\":\"Pat\""), body)
@@ -389,15 +390,15 @@ class AdminApiTest {
             database().use { db ->
                 db.dataSource().connection.use { c ->
                     c.createStatement().use {
-                        it.executeUpdate("UPDATE app_user SET avatar = 'avatar-07' WHERE username = 'Pat'")
-                        it.executeUpdate("UPDATE app_user SET avatar = 'avatar-01' WHERE username = 'RudeLeft'")
+                        it.executeUpdate("UPDATE app_user SET avatar = 'avatar-07' WHERE display_name = 'Pat'")
+                        it.executeUpdate("UPDATE app_user SET avatar = 'avatar-01' WHERE display_name = 'RudeLeft'")
                     }
                 }
                 Accounts(db.dataSource()).createUser("Gone", password, Role.PLAYER)
                 db.dataSource().connection.use { c ->
                     c.createStatement().use {
                         it.executeUpdate(
-                            "UPDATE app_user SET avatar = 'avatar-05', status = 'DISABLED' WHERE username = 'Gone'",
+                            "UPDATE app_user SET avatar = 'avatar-05', status = 'DISABLED' WHERE display_name = 'Gone'",
                         )
                     }
                 }
@@ -411,7 +412,7 @@ class AdminApiTest {
                     .let { it as kotlinx.serialization.json.JsonArray }
                     .associate {
                         val o = it as kotlinx.serialization.json.JsonObject
-                        o["username"].toString().trim('"') to o["avatar"].toString().trim('"')
+                        o["displayName"].toString().trim('"') to o["avatar"].toString().trim('"')
                     }
             assertEquals("avatar-07", accounts["Pat"], body)
             assertEquals("avatar-01", accounts["RudeLeft"], body)

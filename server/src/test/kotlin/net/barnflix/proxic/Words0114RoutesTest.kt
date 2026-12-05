@@ -75,7 +75,7 @@ class Words0114RoutesTest {
     ): HttpResponse =
         client.post("/api/auth/login") {
             contentType(ContentType.Application.Json)
-            setBody("""{"username":"$username","password":"$secret"}""")
+            setBody("""{"email":"${emailOf(username)}","password":"$secret"}""")
         }
 
     private suspend fun ApplicationTestBuilder.session(username: String): String =

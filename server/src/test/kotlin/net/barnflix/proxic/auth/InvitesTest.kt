@@ -4,6 +4,9 @@ import net.barnflix.proxic.Database
 import net.barnflix.proxic.FreshDatabase
 import net.barnflix.proxic.ServerConfig
 import net.barnflix.proxic.TestPostgres
+import net.barnflix.proxic.createUser
+import net.barnflix.proxic.emailOf
+import net.barnflix.proxic.findByName
 import org.junit.jupiter.api.Assumptions.assumeTrue
 import org.testcontainers.DockerClientFactory
 import java.time.Duration
@@ -12,6 +15,7 @@ import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
@@ -62,24 +66,26 @@ class InvitesTest {
 
     private fun invites() = Invites(database!!.dataSource(), accounts(), sessions()) { now }
 
-    private fun admin() = accounts().findByUsername("RudeLeft")!!.userId
+    private fun admin() = accounts().findByName("RudeLeft")!!.userId
 
     @Test
     fun `a link makes one account, signs them in, and is then dead`() {
         val invite = invites().create("Sam@Example.com", Role.PLAYER, admin())!!
         assertEquals("sam@example.com", invite.email)
         val peek = assertNotNull(invites().peek(invite.token))
-        assertEquals("sam", peek.suggestedUsername)
+        assertEquals("sam@example.com", peek.email)
         assertEquals("RudeLeft", peek.invitedBy)
 
-        val joined = assertIs<JoinResult.Joined>(invites().join(invite.token, "sam", "Sam", password))
+        // Spec 0154: no username; the invited address is what they sign in with.
+        val joined = assertIs<JoinResult.Joined>(invites().join(invite.token, "Sam", password))
         assertEquals(Role.PLAYER, joined.user.role)
-        assertTrue(accounts().login("sam", password) is LoginResult.Success, "the new password signs in")
+        assertEquals("sam@example.com", joined.user.email)
+        assertTrue(accounts().login("SAM@example.com ", password) is LoginResult.Success, "the new password signs in")
 
         // Once: the same link again is no different from a made-up one.
         assertNull(invites().peek(invite.token))
-        assertEquals(JoinResult.Invalid, invites().join(invite.token, "sam2", "Sam", password))
-        assertEquals(JoinResult.Invalid, invites().join("made-up", "sam3", "Sam", password))
+        assertEquals(JoinResult.Invalid, invites().join(invite.token, "Sam2", password))
+        assertEquals(JoinResult.Invalid, invites().join("made-up", "Sam3", password))
         assertEquals("JOINED", invites().recent().single().state)
         assertEquals("Sam", invites().recent().single().joinedAs)
     }
@@ -93,22 +99,42 @@ class InvitesTest {
 
         val cancelled = invites().create("b@example.com", Role.PLAYER, admin())!!
         assertTrue(invites().cancel(cancelled.inviteId))
-        assertEquals(JoinResult.Invalid, invites().join(cancelled.token, "bee", "Bee", password))
+        assertEquals(JoinResult.Invalid, invites().join(cancelled.token, "Bee", password))
 
         val first = invites().create("c@example.com", Role.ADMIN, admin())!!
         val again = assertNotNull(invites().resend(first.inviteId, admin()))
         assertNull(invites().peek(first.token), "the old link died")
-        val joined = assertIs<JoinResult.Joined>(invites().join(again.token, "cee", "Cee", password))
+        val joined = assertIs<JoinResult.Joined>(invites().join(again.token, "Cee", password))
         assertEquals(Role.ADMIN, joined.user.role, "the role chosen when inviting")
     }
 
     @Test
     fun `a refusal the person can fix keeps the link alive`() {
         val invite = invites().create("d@example.com", Role.PLAYER, admin())!!
-        val taken = assertIs<JoinResult.Refused>(invites().join(invite.token, "rudeleft", "Dee", password))
-        assertEquals("USERNAME_TAKEN", taken.code)
-        assertIs<JoinResult.Refused>(invites().join(invite.token, "dee", "Dee", "short"))
-        assertIs<JoinResult.Joined>(invites().join(invite.token, "dee", "Dee", password))
+        // Spec 0154 decision 1: a display name another account has, any capitals.
+        val taken = assertIs<JoinResult.Refused>(invites().join(invite.token, " rudeLEFT ", password))
+        assertEquals("DISPLAY_NAME_TAKEN", taken.code)
+        assertEquals("Someone already uses that name. Try another.", taken.detail)
+        assertIs<JoinResult.Refused>(invites().join(invite.token, "Dee", "short"))
+        assertIs<JoinResult.Joined>(invites().join(invite.token, "Dee", password))
+    }
+
+    @Test
+    fun `an invitation to an address that already has an account cannot make a second one`() {
+        // Sent before the address became an account (an invitation to one
+        // that is one is refused on Admin): the link says why, and makes nothing.
+        val invite = invites().create(emailOf("RudeLeft"), Role.PLAYER, admin())!!
+        assertTrue(invites().hasAccount(emailOf("RudeLeft")))
+        assertFalse(invites().hasAccount("nobody@example.com"))
+        val refused = assertIs<JoinResult.Refused>(invites().join(invite.token, "Dee", password))
+        assertEquals("EMAIL_TAKEN", refused.code)
+        database!!.dataSource().connection.use { connection ->
+            connection.createStatement().executeQuery("SELECT count(*) FROM app_user").use { rows ->
+                rows.next()
+                assertEquals(1, rows.getInt(1), "no second account")
+            }
+        }
+        assertNotNull(invites().peek(invite.token), "the link was given back, not spent")
     }
 
     @Test
@@ -124,11 +150,9 @@ class InvitesTest {
     }
 
     @Test
-    fun `addresses and suggested usernames`() {
+    fun `addresses`() {
         assertNull(Emails.normalize("not an email"))
         assertNull(Emails.normalize("a@b"))
         assertEquals("sam@example.com", Emails.normalize("  Sam@Example.COM "))
-        assertEquals("sam.oneilx", Invites.suggestedUsername("sam.o'neil+x@example.com"))
-        assertEquals("", Invites.suggestedUsername("jo@example.com"), "too short to suggest")
     }
 }

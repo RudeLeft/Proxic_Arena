@@ -6,6 +6,8 @@ import net.barnflix.proxic.ServerConfig
 import net.barnflix.proxic.TestPostgres
 import net.barnflix.proxic.auth.Accounts
 import net.barnflix.proxic.auth.Role
+import net.barnflix.proxic.createUser
+import net.barnflix.proxic.findByName
 import org.junit.jupiter.api.Assumptions.assumeTrue
 import org.testcontainers.DockerClientFactory
 import java.sql.Connection
@@ -63,9 +65,9 @@ class DeckAuthorizationTest {
         accounts.createUser("RudeLeft", password, Role.ADMIN)
         accounts.createUser("Pat", password, Role.PLAYER)
         accounts.createUser("Sam", password, Role.PLAYER)
-        owner = accounts.findByUsername("RudeLeft")!!.userId
-        recipient = accounts.findByUsername("Pat")!!.userId
-        stranger = accounts.findByUsername("Sam")!!.userId
+        owner = accounts.findByName("RudeLeft")!!.userId
+        recipient = accounts.findByName("Pat")!!.userId
+        stranger = accounts.findByName("Sam")!!.userId
         auth = DeckAuthorization(database.dataSource())
     }
 
@@ -221,7 +223,7 @@ class DeckAuthorizationTest {
         val results =
             try {
                 (1..tries)
-                    .map { pool.submit<ShareResult> { start.await().let { sharing.share(mine, owner, "Pat") } } }
+                    .map { pool.submit<ShareResult> { start.await().let { sharing.share(mine, owner, recipient) } } }
                     .also { start.countDown() }
                     .map { it.get(30, java.util.concurrent.TimeUnit.SECONDS) }
             } finally {

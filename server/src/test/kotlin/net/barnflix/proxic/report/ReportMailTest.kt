@@ -68,7 +68,7 @@ class ReportMailTest {
         kind = "PROBLEM",
         status = "NEW",
         summary = summary,
-        username = "Pat",
+        displayName = "Pat",
         createdAt = "2026-12-04T21:41:00Z",
         answers =
             JsonObject(
@@ -104,7 +104,7 @@ class ReportMailTest {
             kind = "IDEA",
             status = "NEW",
             summary = "Show how many cards are left",
-            username = "Ash",
+            displayName = "Ash",
             createdAt = "2026-12-04T21:50:00Z",
             answers =
                 JsonObject(

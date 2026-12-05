@@ -6,7 +6,9 @@ import net.barnflix.proxic.ServerConfig
 import net.barnflix.proxic.TestPostgres
 import net.barnflix.proxic.auth.Accounts
 import net.barnflix.proxic.auth.Role
+import net.barnflix.proxic.createUser
 import net.barnflix.proxic.deck.DeckAuthorization
+import net.barnflix.proxic.findByName
 import org.junit.jupiter.api.Assumptions.assumeTrue
 import org.slf4j.LoggerFactory
 import org.testcontainers.DockerClientFactory
@@ -73,7 +75,7 @@ class RoomMaintenanceTest {
 
     private fun rooms() = RoomService(database!!.dataSource(), DeckAuthorization(database!!.dataSource()))
 
-    private fun userId(username: String) = Accounts(database!!.dataSource()).findByUsername(username)!!.userId
+    private fun userId(username: String) = Accounts(database!!.dataSource()).findByName(username)!!.userId
 
     /** Records what the sweep announced, so the test can read it. */
     private class Recorder : RoomAnnouncer {

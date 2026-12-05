@@ -4,6 +4,8 @@ import net.barnflix.proxic.Database
 import net.barnflix.proxic.FreshDatabase
 import net.barnflix.proxic.ServerConfig
 import net.barnflix.proxic.TestPostgres
+import net.barnflix.proxic.emailOf
+import net.barnflix.proxic.findByName
 import org.junit.jupiter.api.Assumptions.assumeTrue
 import org.testcontainers.DockerClientFactory
 import kotlin.test.AfterTest
@@ -104,15 +106,15 @@ class AdminToolTest {
         // process listing, and the account exists with a
         // compromised password from its first second.
         for (args in listOf(
-            listOf("create", "RudeLeft", "--password", "hunter2"),
-            listOf("create", "RudeLeft", "--password=hunter2"),
-            listOf("set-password", "RudeLeft", "--password", "hunter2"),
+            listOf("create", emailOf("RudeLeft"), "--name", "RudeLeft", "--password", "hunter2"),
+            listOf("create", emailOf("RudeLeft"), "--name", "RudeLeft", "--password=hunter2"),
+            listOf("set-password", emailOf("RudeLeft"), "--password", "hunter2"),
         )) {
             val result = tool.run(args)
             assertEquals(1, result.exitCode, "accepted: $args")
             assertTrue(result.message.contains("command line"), result.message)
             // Nothing was created along the way.
-            assertNull(accounts.findByUsername("RudeLeft"), "a user was created anyway")
+            assertNull(accounts.findByName("RudeLeft"), "a user was created anyway")
         }
     }
 
@@ -121,11 +123,11 @@ class AdminToolTest {
         // The automation path must not become a loophole. These are
         // the shapes someone would reach for first.
         for (args in listOf(
-            listOf("create", "RudeLeft", "--password-stdin", "--password", "hunter2"),
-            listOf("create", "RudeLeft", "--password=hunter2", "--password-stdin"),
+            listOf("create", emailOf("RudeLeft"), "--name", "RudeLeft", "--password-stdin", "--password", "hunter2"),
+            listOf("create", emailOf("RudeLeft"), "--name", "RudeLeft", "--password=hunter2", "--password-stdin"),
         )) {
             assertEquals(1, tool.run(args).exitCode, "accepted: $args")
-            assertNull(accounts.findByUsername("RudeLeft"))
+            assertNull(accounts.findByName("RudeLeft"))
         }
     }
 
@@ -135,10 +137,10 @@ class AdminToolTest {
         // a password in is exactly the case §3.58 excludes, because
         // it means the password came from a file or a script.
         val piped = toolWith { null }
-        val result = piped.run(listOf("create", "RudeLeft", "--admin"))
+        val result = piped.run(listOf("create", emailOf("RudeLeft"), "--name", "RudeLeft", "--admin"))
         assertEquals(1, result.exitCode)
         assertTrue(result.message.contains("interactive terminal"), result.message)
-        assertNull(accounts.findByUsername("RudeLeft"))
+        assertNull(accounts.findByName("RudeLeft"))
     }
 
     @Test
@@ -146,21 +148,21 @@ class AdminToolTest {
         // A typo in a password nobody can see is a lockout, so the
         // tool asks twice and refuses a mismatch.
         val mismatched = toolWith(ScriptedPrompt(goodPassword, "something else entirely"))
-        val result = mismatched.run(listOf("create", "RudeLeft", "--admin"))
+        val result = mismatched.run(listOf("create", emailOf("RudeLeft"), "--name", "RudeLeft", "--admin"))
         assertEquals(1, result.exitCode)
         // Owner 2026-11-29: said as a mismatch, not as "at least 12 characters".
         assertEquals("The two passwords don't match.", result.message)
-        assertNull(accounts.findByUsername("RudeLeft"))
+        assertNull(accounts.findByName("RudeLeft"))
     }
 
     @Test
     fun `set-password says a mistyped repeat does not match, and keeps the old password`() {
-        tool.run(listOf("create", "Player"))
+        tool.run(listOf("create", emailOf("Player"), "--name", "Player"))
         val mismatched = toolWith(ScriptedPrompt("a different long passphrase", "a different long passphrasf"))
-        val result = mismatched.run(listOf("set-password", "Player"))
+        val result = mismatched.run(listOf("set-password", emailOf("Player")))
         assertEquals(1, result.exitCode)
         assertEquals("The two passwords don't match.", result.message)
-        assertTrue(accounts.login("Player", goodPassword) is LoginResult.Success)
+        assertTrue(accounts.login(emailOf("Player"), goodPassword) is LoginResult.Success)
     }
 
     @Test
@@ -172,42 +174,55 @@ class AdminToolTest {
                 database!!.dataSource(),
                 stdin = "  my long passphrase  \n".byteInputStream(),
             )
-        val result = piped.run(listOf("create", "Spacey", "--password-stdin"))
+        val result = piped.run(listOf("create", emailOf("Spacey"), "--name", "Spacey", "--password-stdin"))
         assertEquals(0, result.exitCode, result.message)
-        assertTrue(accounts.login("Spacey", "  my long passphrase  ") is LoginResult.Success)
-        assertTrue(accounts.login("Spacey", "my long passphrase") is LoginResult.Failed)
+        assertTrue(accounts.login(emailOf("Spacey"), "  my long passphrase  ") is LoginResult.Success)
+        assertTrue(accounts.login(emailOf("Spacey"), "my long passphrase") is LoginResult.Failed)
     }
 
     // --- creating accounts ------------------------------------------
 
     @Test
     fun `create makes an account that can log in`() {
-        val result = tool.run(listOf("create", "RudeLeft", "--admin"))
+        val result = tool.run(listOf("create", emailOf("RudeLeft"), "--name", "RudeLeft", "--admin"))
         assertEquals(0, result.exitCode, result.message)
 
-        val user = assertNotNull(accounts.findByUsername("RudeLeft"))
+        val user = assertNotNull(accounts.findByName("RudeLeft"))
         assertEquals(Role.ADMIN, user.role)
-        assertTrue(accounts.login("RudeLeft", goodPassword) is LoginResult.Success)
+        assertTrue(accounts.login(emailOf("RudeLeft"), goodPassword) is LoginResult.Success)
     }
 
     @Test
     fun `a user created without --admin is a player`() {
-        tool.run(listOf("create", "Player"))
-        assertEquals(Role.PLAYER, accounts.findByUsername("Player")?.role)
+        tool.run(listOf("create", emailOf("Player"), "--name", "Player"))
+        assertEquals(Role.PLAYER, accounts.findByName("Player")?.role)
     }
 
     @Test
     fun `duplicates, bad names and weak passwords are refused`() {
         // §3.60.
-        assertEquals(0, tool.run(listOf("create", "RudeLeft", "--admin")).exitCode)
+        assertEquals(0, tool.run(listOf("create", emailOf("RudeLeft"), "--name", "RudeLeft", "--admin")).exitCode)
 
-        assertEquals(1, tool.run(listOf("create", "RudeLeft")).exitCode, "duplicate accepted")
-        assertEquals(1, tool.run(listOf("create", "rudeleft")).exitCode, "case variant accepted")
-        assertEquals(1, tool.run(listOf("create", "has spaces")).exitCode)
+        assertEquals(
+            1,
+            tool.run(listOf("create", emailOf("RudeLeft"), "--name", "RudeLeft")).exitCode,
+            "duplicate accepted",
+        )
+        assertEquals(
+            1,
+            tool.run(listOf("create", "RUDELEFT@Example.Test", "--name", "Other")).exitCode,
+            "case variant accepted",
+        )
+        assertEquals(1, tool.run(listOf("create", "other@example.test", "--name", "RUDELEFT")).exitCode, "name taken")
+        assertEquals(1, tool.run(listOf("create", emailOf("has spaces"), "--name", "has spaces")).exitCode)
 
         val weak = toolWith(ScriptedPrompt("short", "short"))
-        assertEquals(1, weak.run(listOf("create", "Another")).exitCode, "weak password accepted")
-        assertNull(accounts.findByUsername("Another"))
+        assertEquals(
+            1,
+            weak.run(listOf("create", emailOf("Another"), "--name", "Another")).exitCode,
+            "weak password accepted",
+        )
+        assertNull(accounts.findByName("Another"))
     }
 
     // --- §3.110: not leaving the installation unusable --------------
@@ -217,75 +232,75 @@ class AdminToolTest {
         // §3.110. There is no second tool to recover with: THIS is
         // the recovery tool, so locking yourself out of it is
         // unrecoverable short of editing the database by hand.
-        tool.run(listOf("create", "RudeLeft", "--admin"))
+        tool.run(listOf("create", emailOf("RudeLeft"), "--name", "RudeLeft", "--admin"))
 
-        val result = tool.run(listOf("disable", "RudeLeft"))
+        val result = tool.run(listOf("disable", emailOf("RudeLeft")))
         assertEquals(1, result.exitCode, "the only admin was disabled")
         assertTrue(result.message.contains("only active administrator"), result.message)
-        assertEquals(AccountStatus.ACTIVE, accounts.findByUsername("RudeLeft")?.status)
+        assertEquals(AccountStatus.ACTIVE, accounts.findByName("RudeLeft")?.status)
     }
 
     @Test
     fun `an administrator can be disabled once another exists`() {
         // The negative control: a refusal that always refuses would
         // pass the test above and make the tool useless.
-        tool.run(listOf("create", "RudeLeft", "--admin"))
-        tool.run(listOf("create", "Second", "--admin"))
+        tool.run(listOf("create", emailOf("RudeLeft"), "--name", "RudeLeft", "--admin"))
+        tool.run(listOf("create", emailOf("Second"), "--name", "Second", "--admin"))
 
-        assertEquals(0, tool.run(listOf("disable", "RudeLeft")).exitCode)
-        assertEquals(AccountStatus.DISABLED, accounts.findByUsername("RudeLeft")?.status)
+        assertEquals(0, tool.run(listOf("disable", emailOf("RudeLeft"))).exitCode)
+        assertEquals(AccountStatus.DISABLED, accounts.findByName("RudeLeft")?.status)
     }
 
     @Test
     fun `disabling a player is never blocked`() {
-        tool.run(listOf("create", "RudeLeft", "--admin"))
-        tool.run(listOf("create", "Player"))
-        val disabled = tool.run(listOf("disable", "Player"))
+        tool.run(listOf("create", emailOf("RudeLeft"), "--name", "RudeLeft", "--admin"))
+        tool.run(listOf("create", emailOf("Player"), "--name", "Player"))
+        val disabled = tool.run(listOf("disable", emailOf("Player")))
         assertEquals(0, disabled.exitCode)
         // Spec 0115 (W3-031): never "is now DISABLED and their sessions were revoked".
         assertEquals("Player is now disabled and signed out everywhere.", disabled.message)
-        assertEquals("Player is now active.", tool.run(listOf("enable", "Player")).message)
+        assertEquals("Player is now active.", tool.run(listOf("enable", emailOf("Player"))).message)
     }
 
     // --- sessions ---------------------------------------------------
 
     @Test
     fun `disabling a user ends their sessions`() {
-        tool.run(listOf("create", "RudeLeft", "--admin"))
-        tool.run(listOf("create", "Player"))
-        val token = (accounts.login("Player", goodPassword) as LoginResult.Success).token
+        tool.run(listOf("create", emailOf("RudeLeft"), "--name", "RudeLeft", "--admin"))
+        tool.run(listOf("create", emailOf("Player"), "--name", "Player"))
+        val token = (accounts.login(emailOf("Player"), goodPassword) as LoginResult.Success).token
         assertNotNull(sessions.authenticate(token))
 
-        tool.run(listOf("disable", "Player"))
+        tool.run(listOf("disable", emailOf("Player")))
         assertNull(sessions.authenticate(token))
     }
 
     @Test
     fun `set-password changes the password and revokes sessions`() {
-        tool.run(listOf("create", "Player"))
-        val token = (accounts.login("Player", goodPassword) as LoginResult.Success).token
+        tool.run(listOf("create", emailOf("Player"), "--name", "Player"))
+        val token = (accounts.login(emailOf("Player"), goodPassword) as LoginResult.Success).token
 
         val changed = toolWith(ScriptedPrompt("a different long passphrase", "a different long passphrase"))
-        val result = changed.run(listOf("set-password", "Player"))
+        val result = changed.run(listOf("set-password", emailOf("Player")))
         assertEquals(0, result.exitCode, result.message)
         // Spec 0115 (W3-032).
         assertEquals("Password changed for Player, and they are signed out everywhere.", result.message)
 
         assertNull(sessions.authenticate(token))
-        assertTrue(accounts.login("Player", "a different long passphrase") is LoginResult.Success)
+        assertTrue(accounts.login(emailOf("Player"), "a different long passphrase") is LoginResult.Success)
     }
 
     @Test
     fun `revoke-sessions signs a user out everywhere`() {
         // §3.34 — the operator's version of "sign out everywhere",
         // for when a session is suspected rather than known bad.
-        tool.run(listOf("create", "Player"))
+        tool.run(listOf("create", emailOf("Player"), "--name", "Player"))
         val tokens =
             (1..3).map {
-                (accounts.login("Player", goodPassword) as LoginResult.Success).token
+                (accounts.login(emailOf("Player"), goodPassword) as LoginResult.Success).token
             }
 
-        val result = tool.run(listOf("revoke-sessions", "Player"))
+        val result = tool.run(listOf("revoke-sessions", emailOf("Player")))
         assertEquals(0, result.exitCode)
         // Spec 0115 (W3-032): words, never "Revoked 3 session(s)".
         assertEquals("Signed Player out of three devices.", result.message)
@@ -296,7 +311,7 @@ class AdminToolTest {
 
     @Test
     fun `list shows accounts without showing hashes`() {
-        tool.run(listOf("create", "RudeLeft", "--admin"))
+        tool.run(listOf("create", emailOf("RudeLeft"), "--name", "RudeLeft", "--admin"))
         val result = tool.run(listOf("list"))
 
         assertEquals(0, result.exitCode)
@@ -311,26 +326,53 @@ class AdminToolTest {
     /** Spec 0041 — the tool keeps sign-up's 1-12 character name (2026-11-04). */
     @Test
     fun `create refuses a display name sign-up would refuse`() {
-        val long = tool.run(listOf("create", "pat", "--name", "Patricia Longname"))
+        val long = tool.run(listOf("create", emailOf("pat"), "--name", "Patricia Longname"))
         assertEquals(1, long.exitCode, long.message)
         assertTrue(long.message.contains("at most 12"), long.message)
-        val fromUsername = tool.run(listOf("create", "averyveryverylongname"))
+        val fromUsername = tool.run(listOf("create", emailOf("averyveryverylongname")))
         assertEquals(1, fromUsername.exitCode, fromUsername.message)
         assertTrue(fromUsername.message.contains("--name"), fromUsername.message)
-        assertEquals(null, accounts.findByUsername("averyveryverylongname"))
-        assertEquals(0, tool.run(listOf("create", "averyveryverylongname", "--name", "Avery")).exitCode)
+        assertEquals(null, accounts.findByName("averyveryverylongname"))
+        assertEquals(0, tool.run(listOf("create", emailOf("averyveryverylongname"), "--name", "Avery")).exitCode)
+    }
+
+    /** Spec 0154 — the host's way to give an account its email (decision 2's fix). */
+    @Test
+    fun `set-email moves the address an account signs in with, and refuses one in use`() {
+        tool.run(listOf("create", emailOf("RudeLeft"), "--name", "RudeLeft", "--admin"))
+        tool.run(listOf("create", emailOf("Player"), "--name", "Player"))
+        val moved = tool.run(listOf("set-email", emailOf("Player"), "New.Player@Example.Test"))
+        assertEquals(0, moved.exitCode, moved.message)
+        assertTrue(moved.message.startsWith("Player now signs in with new.player@example.test."), moved.message)
+        assertTrue(accounts.login("new.player@example.test", goodPassword) is LoginResult.Success)
+        assertTrue(accounts.login(emailOf("Player"), goodPassword) is LoginResult.Failed, "the old address is done")
+        val taken = tool.run(listOf("set-email", "new.player@example.test", emailOf("RudeLeft")))
+        assertEquals(1, taken.exitCode, taken.message)
+        assertEquals(1, tool.run(listOf("set-email", "new.player@example.test", "not an email")).exitCode)
+        assertEquals(1, tool.run(listOf("set-email", "nobody@example.test", "x@example.test")).exitCode)
+    }
+
+    @Test
+    fun `create needs an email and a display name`() {
+        val noName = tool.run(listOf("create", emailOf("Pat")))
+        assertEquals(1, noName.exitCode)
+        assertEquals("Give a display name with --name <display name>.", noName.message)
+        val noEmail = tool.run(listOf("create", "pat", "--name", "Pat"))
+        assertEquals(1, noEmail.exitCode)
+        assertTrue(noEmail.message.contains("is not an email address"), noEmail.message)
+        assertNull(accounts.findByName("Pat"))
     }
 
     /** The "password was changed" email failing never undoes the change. */
     @Test
     fun `set-password stands when its email cannot be sent`() {
-        tool.run(listOf("create", "pat"))
+        tool.run(listOf("create", emailOf("pat"), "--name", "pat"))
         val failing =
             AdminTool(accounts, sessions, database!!.dataSource(), FixedPrompt("another fine passphrase")) {
                 error("no mail server")
             }
-        assertEquals(0, failing.run(listOf("set-password", "pat")).exitCode)
-        assertTrue(accounts.login("pat", "another fine passphrase") is LoginResult.Success)
+        assertEquals(0, failing.run(listOf("set-password", emailOf("pat"))).exitCode)
+        assertTrue(accounts.login(emailOf("pat"), "another fine passphrase") is LoginResult.Success)
     }
 
     @Test
@@ -344,14 +386,14 @@ class AdminToolTest {
     @Test
     fun `commands against a missing user fail cleanly`() {
         for (args in listOf(
-            listOf("disable", "nobody"),
-            listOf("enable", "nobody"),
-            listOf("set-password", "nobody"),
-            listOf("revoke-sessions", "nobody"),
+            listOf("disable", emailOf("nobody")),
+            listOf("enable", emailOf("nobody")),
+            listOf("set-password", emailOf("nobody")),
+            listOf("revoke-sessions", emailOf("nobody")),
         )) {
             val result = tool.run(args)
             assertEquals(1, result.exitCode, "$args")
-            assertTrue(result.message.contains("No user named"), result.message)
+            assertTrue(result.message.contains("No account with the email"), result.message)
         }
     }
 }

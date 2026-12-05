@@ -4,6 +4,8 @@ import net.barnflix.proxic.Database
 import net.barnflix.proxic.FreshDatabase
 import net.barnflix.proxic.ServerConfig
 import net.barnflix.proxic.TestPostgres
+import net.barnflix.proxic.createUser
+import net.barnflix.proxic.findByName
 import org.junit.jupiter.api.Assumptions.assumeTrue
 import org.testcontainers.DockerClientFactory
 import java.io.File
@@ -61,7 +63,7 @@ class Words0114ImportTest {
             net.barnflix.proxic.auth
                 .Accounts(database!!.dataSource())
         accounts.createUser("RudeLeft", "a perfectly fine passphrase", net.barnflix.proxic.auth.Role.PLAYER)
-        owner = accounts.findByUsername("RudeLeft")!!.userId
+        owner = accounts.findByName("RudeLeft")!!.userId
     }
 
     @AfterTest

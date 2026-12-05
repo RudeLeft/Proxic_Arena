@@ -9,7 +9,9 @@ import net.barnflix.proxic.admin.UpdateWaiting
 import net.barnflix.proxic.auth.Accounts
 import net.barnflix.proxic.auth.EmailAddresses
 import net.barnflix.proxic.auth.Role
+import net.barnflix.proxic.createUser
 import net.barnflix.proxic.deck.DeckAuthorization
+import net.barnflix.proxic.findByName
 import org.junit.jupiter.api.Assumptions.assumeTrue
 import org.slf4j.LoggerFactory
 import org.testcontainers.DockerClientFactory
@@ -72,7 +74,7 @@ class UpdateComingRoomsTest {
 
     private fun source() = database!!.dataSource()
 
-    private fun userId(username: String) = Accounts(source()).findByUsername(username)!!.userId
+    private fun userId(username: String) = Accounts(source()).findByName(username)!!.userId
 
     private fun roomCount(): Int =
         source().connection.use { connection ->
@@ -219,7 +221,8 @@ class UpdateComingRoomsTest {
         val addresses = EmailAddresses(source())
         addresses.set(userId("RudeLeft"), "owner@example.com")
         addresses.set(userId("Player1"), "player@example.com")
-        // Second is an administrator with no address: left out.
-        assertEquals(listOf("owner@example.com"), addresses.administrators())
+        // Players are left out. (An administrator with no address was too;
+        // since spec 0154 every account has one, Second's from the fixture.)
+        assertEquals(listOf("owner@example.com", net.barnflix.proxic.emailOf("Second")), addresses.administrators())
     }
 }

@@ -1,0 +1,31 @@
+package net.barnflix.proxic
+
+import net.barnflix.proxic.auth.Accounts
+import net.barnflix.proxic.auth.Role
+import net.barnflix.proxic.auth.User
+import java.util.Locale
+
+// Spec 0154 — every account signs in with an email and has a display name
+// nobody else has. The tests name their players ("RudeLeft", "Pat"), so a
+// test account is that display name with an address made from it:
+// "Pat" signs in as pat@example.test. One rule, here, so every test that
+// signs a player in agrees with the one that made the account.
+
+/** The address a test account called [name] signs in with. */
+fun emailOf(name: String): String = "${name.trim().lowercase(Locale.ROOT)}@example.test"
+
+/** A test account: [name] is its display name, [emailOf] its email. */
+fun Accounts.createUser(
+    name: String,
+    password: String,
+    role: Role,
+): User = createUser(emailOf(name), password, role, name)
+
+/** The test account called [name], by the email [emailOf] gave it. */
+fun Accounts.findByName(name: String): User? = findByEmail(emailOf(name))
+
+/** A sign-in request body for the test account called [name]. */
+fun signInBody(
+    name: String,
+    password: String,
+): String = """{"email":"${emailOf(name)}","password":"$password"}"""

@@ -52,10 +52,10 @@ sealed interface ResetResult {
 }
 
 class PasswordResets(
-    private val dataSource: DataSource,
+    internal val dataSource: DataSource,
     private val accounts: Accounts,
     private val sessions: Sessions,
-    private val clock: () -> Instant = Instant::now,
+    internal val clock: () -> Instant = Instant::now,
 ) {
     private val addresses = EmailAddresses(dataSource)
 
@@ -121,11 +121,16 @@ class PasswordResets(
         }
     }
 
-    /** The username a live link is for, so the page can show it; null for any link that won't work. */
+    /**
+     * Whether a link works: the account's email, which the page shows above
+     * the boxes so they know whose password it is (spec 0154; the account's
+     * label before the switch, for one with no email yet); null for any
+     * link that won't work.
+     */
     fun peek(token: String): String? {
         if (token.isBlank()) return null
         val userId = live(token) ?: return null
-        return addresses.user(userId)?.takeIf { it.status == AccountStatus.ACTIVE }?.username
+        return addresses.user(userId)?.takeIf { it.status == AccountStatus.ACTIVE }?.label
     }
 
     /**
@@ -144,7 +149,7 @@ class PasswordResets(
             addresses.user(userId)?.takeIf { it.status == AccountStatus.ACTIVE }
                 ?: return ResetResult.Invalid
         // Ends every session (§3.36) and any other reset link.
-        accounts.changePassword(userId, password)
+        accounts.changePassword(userId, password, user.email)
         val (sessionId, sessionToken) = sessions.open(userId)
         return ResetResult.Done(user, sessionId, sessionToken)
     }
@@ -212,11 +217,16 @@ class ResetDesk(
     private val emailReady: () -> Boolean,
     private val publicOrigin: String,
     private val clock: () -> Instant = Instant::now,
+    /** Spec 0154 decision 3 — a player's own email change, confirmed from the new address. */
+    val changes: EmailChanges = EmailChanges(resets.dataSource, resets.clock),
 ) {
     private val log = org.slf4j.LoggerFactory.getLogger(ResetDesk::class.java)
 
     /** The code goes after "#": a browser never sends it to the server or to Cloudflare's logs. */
     fun linkFor(token: String): String = "${publicOrigin.trimEnd('/')}/reset#$token"
+
+    /** Spec 0154 — the confirmation link, the same way. */
+    fun confirmLinkFor(token: String): String = "${publicOrigin.trimEnd('/')}/confirm-email#$token"
 
     /** "Send password reset" on the Admin page. Blocking: call it off the request thread. */
     fun send(
@@ -225,11 +235,11 @@ class ResetDesk(
     ): ResetSend {
         val user = addresses.user(userId) ?: return ResetSend.NotFound
         if (user.status != AccountStatus.ACTIVE) {
-            return ResetSend.Refused("ACCOUNT_DISABLED", "${user.username} is disabled. Enable the account first.")
+            return ResetSend.Refused("ACCOUNT_DISABLED", "${user.displayName} is disabled. Enable the account first.")
         }
         val email =
             addresses.of(userId)
-                ?: return ResetSend.Refused("NO_EMAIL", "${user.username} has no email address. Add one first.")
+                ?: return ResetSend.Refused("NO_EMAIL", "${user.displayName} has no email address. Add one first.")
         if (!emailReady()) {
             return ResetSend.Refused("EMAIL_NOT_SET_UP", "No email account is set up. Add one on the Email tab.")
         }
@@ -237,18 +247,18 @@ class ResetDesk(
         if (resets.sentSince(userId, now.minus(PasswordResets.SPACING)) > 0) {
             return ResetSend.Refused(
                 "TOO_SOON",
-                "A reset was sent to ${user.username} in the last $SPACING_WORDS. " +
+                "A reset was sent to ${user.displayName} in the last $SPACING_WORDS. " +
                     "Wait a few minutes before sending another.",
             )
         }
         if (resets.sentSince(userId, now.minus(Duration.ofDays(1))) >= PasswordResets.PER_DAY) {
             return ResetSend.Refused(
                 "TOO_MANY",
-                "${user.username} has been sent $PER_DAY_WORDS today. Try again tomorrow.",
+                "${user.displayName} has been sent $PER_DAY_WORDS today. Try again tomorrow.",
             )
         }
         val (token, expiresAt) = resets.create(userId, by)
-        val message = AccountEmails.passwordReset(user.username, linkFor(token), expiresAt, publicOrigin)
+        val message = AccountEmails.passwordReset(linkFor(token), expiresAt, publicOrigin)
         val delivery = mailer.send(email, message.subject, message.text, message.html, message.images)
         // A link nobody received is no use to anyone, and must not count against the limit.
         if (delivery != Delivery.Sent) resets.discard(token)
@@ -270,15 +280,63 @@ class ResetDesk(
     /** After every password change. Best effort: a notice that fails is logged, not shown. */
     fun passwordChanged(user: User) {
         val to = addresses.of(user.userId) ?: return
-        notify(to, AccountEmails.passwordChanged(user.username, clock(), publicOrigin))
+        notify(to, AccountEmails.passwordChanged(clock(), publicOrigin))
     }
 
-    /** To the address that was replaced. */
+    /** To the address that was replaced: it says what it became (spec 0154). */
     fun emailChanged(
-        user: User,
         oldEmail: String,
+        newEmail: String,
     ) {
-        notify(oldEmail, AccountEmails.emailChanged(user.username, clock(), publicOrigin))
+        notify(oldEmail, AccountEmails.emailChanged(newEmail, clock(), publicOrigin))
+    }
+
+    /**
+     * Spec 0154 decision 3 — the Account page's "change my email": a link to
+     * the new address, and nothing changes until it is clicked. Refused when
+     * the address is another account's, or no email can be sent (then an
+     * administrator changes it). Blocking: call it off the request thread.
+     */
+    fun requestEmailChange(
+        user: User,
+        newEmail: String,
+    ): EmailChangeSend {
+        if (addresses.usedByAnother(newEmail, user.userId)) {
+            return EmailChangeSend.Refused("EMAIL_TAKEN", EmailAddresses.TAKEN)
+        }
+        if (!emailReady()) {
+            return EmailChangeSend.Refused(
+                "EMAIL_NOT_SET_UP",
+                "This server can't send email yet. Ask the person who runs it to change your email.",
+            )
+        }
+        val now = clock()
+        if (changes.sentSince(user.userId, now.minus(EmailChanges.SPACING)) > 0) {
+            return EmailChangeSend.Refused("TOO_SOON", "A link was just sent. Wait a minute before asking again.")
+        }
+        if (changes.sentSince(user.userId, now.minus(Duration.ofDays(1))) >= EmailChanges.PER_DAY) {
+            return EmailChangeSend.Refused("TOO_MANY", "That's enough email changes for today. Try again tomorrow.")
+        }
+        val token = changes.create(user.userId, newEmail)
+        val message = AccountEmails.confirmEmail(newEmail, confirmLinkFor(token), publicOrigin)
+        val delivery = mailer.send(newEmail, message.subject, message.text, message.html, message.images)
+        if (delivery != Delivery.Sent) changes.discard(token)
+        return when (delivery) {
+            Delivery.Sent -> {
+                EmailChangeSend.Sent(newEmail)
+            }
+
+            Delivery.NotSetUp -> {
+                EmailChangeSend.Refused(
+                    "EMAIL_NOT_SET_UP",
+                    "This server can't send email yet. Ask the person who runs it to change your email.",
+                )
+            }
+
+            is Delivery.Failed -> {
+                EmailChangeSend.Refused("EMAIL_FAILED", "The email didn't go. Try again later.")
+            }
+        }
     }
 
     private fun notify(

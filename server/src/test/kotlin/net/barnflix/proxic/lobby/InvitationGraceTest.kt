@@ -19,7 +19,9 @@ import net.barnflix.proxic.TestPostgres
 import net.barnflix.proxic.auth.Accounts
 import net.barnflix.proxic.auth.Role
 import net.barnflix.proxic.auth.User
+import net.barnflix.proxic.createUser
 import net.barnflix.proxic.deck.DeckAuthorization
+import net.barnflix.proxic.findByName
 import net.barnflix.proxic.room.RoomService
 import org.junit.jupiter.api.Assumptions.assumeTrue
 import org.testcontainers.DockerClientFactory
@@ -75,7 +77,7 @@ class InvitationGraceTest {
         container?.stop()
     }
 
-    private fun user(name: String): User = Accounts(database!!.dataSource()).findByUsername(name)!!
+    private fun user(name: String): User = Accounts(database!!.dataSource()).findByName(name)!!
 
     private suspend fun Channel<Frame>.next(type: String): JsonObject? =
         withTimeoutOrNull(2_000) {

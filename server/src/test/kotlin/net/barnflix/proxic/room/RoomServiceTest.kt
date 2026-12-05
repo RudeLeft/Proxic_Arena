@@ -6,7 +6,9 @@ import net.barnflix.proxic.ServerConfig
 import net.barnflix.proxic.TestPostgres
 import net.barnflix.proxic.auth.Accounts
 import net.barnflix.proxic.auth.Role
+import net.barnflix.proxic.createUser
 import net.barnflix.proxic.deck.DeckAuthorization
+import net.barnflix.proxic.findByName
 import org.junit.jupiter.api.Assumptions.assumeTrue
 import org.testcontainers.DockerClientFactory
 import java.sql.Connection
@@ -69,9 +71,9 @@ class RoomServiceTest {
         for (name in listOf("RudeLeft", "Pat", "Sam", "Casey")) {
             accounts.createUser(name, "a perfectly fine passphrase", Role.PLAYER)
         }
-        host = accounts.findByUsername("RudeLeft")!!.userId
-        guest = accounts.findByUsername("Pat")!!.userId
-        stranger = accounts.findByUsername("Sam")!!.userId
+        host = accounts.findByName("RudeLeft")!!.userId
+        guest = accounts.findByName("Pat")!!.userId
+        stranger = accounts.findByName("Sam")!!.userId
 
         rooms = RoomService(database.dataSource(), DeckAuthorization(database.dataSource()))
         watch = RoomDeckWatch(database.dataSource(), DeckAuthorization(database.dataSource()))
@@ -259,7 +261,7 @@ class RoomServiceTest {
     @Test
     fun `two users racing for the last seat produce one member`() {
         val room = ok(rooms.create(host))
-        val casey = Accounts(database.dataSource()).findByUsername("Casey")!!.userId
+        val casey = Accounts(database.dataSource()).findByName("Casey")!!.userId
 
         val pool = Executors.newFixedThreadPool(2)
         val results =

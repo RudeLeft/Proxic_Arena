@@ -8,6 +8,7 @@ import io.ktor.server.routing.get
 import io.ktor.server.routing.post
 import kotlinx.serialization.Serializable
 import net.barnflix.proxic.ErrorResponse
+import net.barnflix.proxic.auth.label
 import java.util.UUID
 import javax.sql.DataSource
 
@@ -26,7 +27,8 @@ import javax.sql.DataSource
 data class AdminComputerView(
     val deviceId: String,
     val userId: String,
-    val username: String,
+    /** Spec 0154 — the account's email, where the username was (null only before the switch). */
+    val email: String? = null,
     val displayName: String,
     /** The name the player gave the computer when linking it. */
     val name: String,
@@ -50,7 +52,7 @@ class AdminComputers(
             connection
                 .prepareStatement(
                     """
-                    SELECT d.device_id, u.user_id, u.username, u.display_name, d.name,
+                    SELECT d.device_id, u.user_id, u.email, u.display_name, d.name,
                            d.created_at, d.last_used_at, d.last_used_from
                       FROM device_link d
                       JOIN app_user u ON u.user_id = d.user_id
@@ -65,7 +67,7 @@ class AdminComputers(
                                     AdminComputerView(
                                         deviceId = rows.getObject(1, UUID::class.java).toString(),
                                         userId = rows.getObject(2, UUID::class.java).toString(),
-                                        username = rows.getString(3),
+                                        email = rows.getString(3),
                                         displayName = rows.getString(4),
                                         name = rows.getString(5),
                                         linkedAt = rows.getTimestamp(6).toInstant().toString(),
@@ -79,8 +81,11 @@ class AdminComputers(
                 }
         }
 
-    /** Ends one link; the player's username and the computer's name, or null when it was already gone. */
-    fun remove(deviceId: UUID): Pair<String, String>? =
+    /**
+     * Ends one link: the player's email (for the records), display name and
+     * the computer's name, or null when it was already gone.
+     */
+    fun remove(deviceId: UUID): Triple<String, String, String>? =
         dataSource.connection.use { connection ->
             connection
                 .prepareStatement(
@@ -88,11 +93,13 @@ class AdminComputers(
                     UPDATE device_link d SET revoked_at = now()
                       FROM app_user u
                      WHERE d.device_id = ? AND d.revoked_at IS NULL AND u.user_id = d.user_id
-                    RETURNING u.username, d.name
+                    RETURNING coalesce(u.email, u.display_name), u.display_name, d.name
                     """.trimIndent(),
                 ).use {
                     it.setObject(1, deviceId)
-                    it.executeQuery().use { rows -> if (rows.next()) rows.getString(1) to rows.getString(2) else null }
+                    it.executeQuery().use { rows ->
+                        if (rows.next()) Triple(rows.getString(1), rows.getString(2), rows.getString(3)) else null
+                    }
                 }
         }
 }
@@ -111,18 +118,18 @@ fun Route.adminComputerRoutes(admin: AdminServices) {
         val deviceId =
             call.parameters["deviceId"]?.let { runCatching { UUID.fromString(it) }.getOrNull() }
                 ?: return@post call.respond(HttpStatusCode.NotFound, GONE)
-        val (username, name) =
+        val (label, player, name) =
             admin.computers?.remove(deviceId)
                 ?: return@post call.respond(HttpStatusCode.NotFound, GONE)
         // Who removed which computer from whose account (§7.67); the
         // computer's name, never anything that could use the link.
         admin.records.actions.record(
             by.user.userId,
-            by.user.username,
+            by.user.label,
             AdminAction.COMPUTER_REMOVED,
-            username,
+            label,
             "computer=$name",
         )
-        call.respond(DoneResponse(username, "$name is no longer linked to $username."))
+        call.respond(DoneResponse(player, "$name is no longer linked to $player."))
     }
 }

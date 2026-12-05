@@ -227,7 +227,7 @@ class DeviceLinks(
     ): User? =
         connection
             .prepareStatement(
-                "SELECT user_id, username, display_name, role, status FROM app_user " +
+                "SELECT user_id, email, display_name, role, status FROM app_user " +
                     "WHERE user_id = ? AND status = 'ACTIVE'",
             ).use {
                 it.setObject(1, userId)
@@ -235,7 +235,7 @@ class DeviceLinks(
                     if (!rows.next()) return null
                     User(
                         userId = rows.getObject(1, UUID::class.java),
-                        username = rows.getString(2),
+                        email = rows.getString(2),
                         displayName = rows.getString(3),
                         role = Role.valueOf(rows.getString(4)),
                         status = AccountStatus.valueOf(rows.getString(5)),

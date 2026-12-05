@@ -2,6 +2,7 @@ package net.barnflix.proxic.admin
 
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.application.call
+import io.ktor.server.application.log
 import io.ktor.server.request.receive
 import io.ktor.server.response.respond
 import io.ktor.server.routing.Route
@@ -11,8 +12,13 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import net.barnflix.proxic.ErrorResponse
+import net.barnflix.proxic.auth.AuthEvent
+import net.barnflix.proxic.auth.AuthResult
+import net.barnflix.proxic.auth.EmailAddresses
 import net.barnflix.proxic.auth.Emails
 import net.barnflix.proxic.auth.ResetSend
+import net.barnflix.proxic.auth.authEvent
+import net.barnflix.proxic.auth.label
 
 // Spec 0026 — password resets and email addresses, from the Admin page.
 //
@@ -47,20 +53,16 @@ fun Route.adminResetRoutes(admin: AdminServices) {
             }
 
             is ResetSend.Sent -> {
-                val username =
-                    desk.addresses
-                        .user(userId)
-                        ?.username
-                        .orEmpty()
+                val user = desk.addresses.user(userId)
                 // Who and to which account; never the link (§7.67, spec 0026).
                 admin.records.actions.record(
                     by.user.userId,
-                    by.user.username,
+                    by.user.label,
                     AdminAction.PASSWORD_RESET_SENT,
-                    username,
+                    user?.label.orEmpty(),
                     "to=${sent.to}",
                 )
-                call.respond(DoneResponse(username, "Reset email sent to ${sent.to}."))
+                call.respond(DoneResponse(user?.displayName.orEmpty(), "Reset email sent to ${sent.to}."))
             }
         }
     }
@@ -86,12 +88,34 @@ fun Route.adminResetRoutes(admin: AdminServices) {
                     ErrorResponse("INVALID_EMAIL", "That is not an email address.", null),
                 )
         val old = addresses.of(userId)
-        addresses.set(userId, email)
-        admin.records.actions.record(by.user.userId, by.user.username, AdminAction.EMAIL_CHANGED, user.username)
+        // Spec 0154 decision 3 — an administrator's change takes effect at
+        // once; an address another account uses is refused.
+        if (!addresses.set(userId, email)) {
+            return@put call.respond(
+                HttpStatusCode.Conflict,
+                ErrorResponse("EMAIL_TAKEN", EmailAddresses.TAKEN, null),
+            )
+        }
+        admin.records.actions.record(
+            by.user.userId,
+            by.user.label,
+            AdminAction.EMAIL_CHANGED,
+            email,
+            "was=${old ?: "none"}",
+        )
+        call.application.log.authEvent(
+            AuthEvent.EMAIL_CHANGED,
+            AuthResult.SUCCESS,
+            account = email,
+            userId = userId,
+            detail = "by=${by.user.label}",
+        )
         // The old address is told, as when the player changes it.
         if (old != null && old != email) {
-            call.application.launch(Dispatchers.IO) { desk.emailChanged(user, old) }
+            call.application.launch(Dispatchers.IO) { desk.emailChanged(old, email) }
         }
-        call.respond(DoneResponse(user.username, "Email address saved."))
+        call.respond(DoneResponse(user.displayName, "Email address saved."))
+        // Decision 2 — the fix may be the last one the switch was waiting for.
+        admin.emailSwitch?.let { withContext(Dispatchers.IO) { it.afterFix() } }
     }
 }

@@ -47,7 +47,6 @@ fun presenceMessage(entries: List<PresenceEntry>): JsonObject =
                 add(
                     buildJsonObject {
                         put("userId", entry.userId.toString())
-                        put("username", entry.username)
                         put("displayName", entry.displayName)
                         // Spec 0009 — absent while they are active.
                         entry.awaySince?.let { put("awaySince", it) }
@@ -82,7 +81,6 @@ fun presenceChange(
 ): JsonObject =
     envelope(if (online) "PRESENCE_JOINED" else "PRESENCE_LEFT") {
         put("userId", entry.userId.toString())
-        put("username", entry.username)
         put("displayName", entry.displayName)
         // Spec 0009 — "last seen just now" from the moment they left.
         if (!online) {
@@ -106,7 +104,6 @@ fun inviteMessage(
         put("roomName", roomName)
         putJsonObject("from") {
             put("userId", from.userId.toString())
-            put("username", from.username)
             put("displayName", from.displayName)
         }
     }

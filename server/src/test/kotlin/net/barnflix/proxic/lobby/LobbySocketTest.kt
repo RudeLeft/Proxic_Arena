@@ -28,6 +28,9 @@ import net.barnflix.proxic.auth.CSRF_COOKIE
 import net.barnflix.proxic.auth.CSRF_HEADER
 import net.barnflix.proxic.auth.Role
 import net.barnflix.proxic.auth.SESSION_COOKIE
+import net.barnflix.proxic.createUser
+import net.barnflix.proxic.emailOf
+import net.barnflix.proxic.findByName
 import net.barnflix.proxic.module
 import org.junit.jupiter.api.Assumptions.assumeTrue
 import org.testcontainers.DockerClientFactory
@@ -89,7 +92,7 @@ class LobbySocketTest {
         client
             .post("/api/auth/login") {
                 contentType(ContentType.Application.Json)
-                setBody("""{"username":"$username","password":"$password"}""")
+                setBody("""{"email":"${emailOf(username)}","password":"$password"}""")
             }.headers
             .getAll(HttpHeaders.SetCookie)!!
             .first { it.startsWith("$SESSION_COOKIE=") }
@@ -179,7 +182,7 @@ class LobbySocketTest {
                 database.dataSource().connection.use {
                     it
                         .createStatement()
-                        .executeUpdate("UPDATE app_user SET avatar = 'avatar-07' WHERE username = 'Pat'")
+                        .executeUpdate("UPDATE app_user SET avatar = 'avatar-07' WHERE display_name = 'Pat'")
                 }
             }
 
@@ -239,11 +242,87 @@ class LobbySocketTest {
                         // P11-E5 -- each seat's face comes with the room, the default as null.
                         val faces =
                             members.associate {
-                                it.jsonObject["username"]!!.jsonPrimitive.content to it.jsonObject["avatar"]
+                                it.jsonObject["displayName"]!!.jsonPrimitive.content to it.jsonObject["avatar"]
                             }
                         assertEquals("\"avatar-07\"", faces["Pat"].toString(), message.toString())
                         assertEquals("null", faces["RudeLeft"].toString(), message.toString())
                     }
+                }
+            }
+        }
+
+    /** Every text frame that arrives within [millis], as sent. */
+    private suspend fun DefaultClientWebSocketSession.drain(millis: Long = 1_500): List<String> {
+        val frames = mutableListOf<String>()
+        withTimeoutOrNull(millis) {
+            while (true) {
+                val frame = incoming.receive()
+                if (frame is Frame.Text) frames += frame.readText()
+            }
+        }
+        return frames
+    }
+
+    /**
+     * Spec 0154, AGENTS HID-001/HID-005: every lobby, room, invitation
+     * and chat payload that reaches ANOTHER player names people by user
+     * id and display name only. Their email is what they sign in with, so
+     * it must never be sent; and nothing carries a "username" any more.
+     * Read from both sides (HID-003): the guest and a bystander, who are
+     * other players to the host, and the host, to whom the guest is.
+     */
+    @Test
+    fun `no lobby, room, invitation or chat payload carries anyone's email or a username`() =
+        testApplication {
+            application { module(config()) }
+            val client = createClient { install(ClientWebSockets) }
+            val emails = listOf("RudeLeft", "Pat", "Sam").map { emailOf(it) }
+            val hostToken = tokenFor("RudeLeft")
+            val guestToken = tokenFor("Pat")
+            val bystanderToken = tokenFor("Sam")
+            val received = mutableMapOf<String, MutableList<String>>()
+
+            fun check(
+                who: String,
+                frames: List<String>,
+            ) {
+                received.getOrPut(who) { mutableListOf() } += frames
+            }
+
+            client.webSocket("/ws/user", { header(HttpHeaders.Cookie, "$SESSION_COOKIE=$hostToken") }) {
+                val host = this
+                client.webSocket("/ws/user", { header(HttpHeaders.Cookie, "$SESSION_COOKIE=$guestToken") }) {
+                    val guest = this
+                    client.webSocket("/ws/user", { header(HttpHeaders.Cookie, "$SESSION_COOKIE=$bystanderToken") }) {
+                        val bystander = this
+                        check("host", host.drain())
+                        check("guest", guest.drain())
+                        createRoom("RudeLeft")
+                        host.say("""{"type":"INVITE","userId":"${userId("Pat")}"}""")
+                        val invited = guest.drain()
+                        check("guest", invited)
+                        assertTrue(invited.any { it.contains("\"INVITED\"") }, "the invitation arrived: $invited")
+                        val room = Regex("\"roomId\":\"([^\"]+)\"").find(invited.first { "INVITED" in it })!!
+                        guest.say("""{"type":"INVITE_ACCEPT","roomId":"${room.groupValues[1]}"}""")
+                        host.say("""{"type":"CHAT","text":"shall we?"}""")
+                        guest.say("""{"type":"CHAT","text":"yes"}""")
+                        check("host", host.drain())
+                        check("guest", guest.drain())
+                        check("bystander", bystander.drain())
+                    }
+                }
+            }
+            // The guard fired: names and rooms did reach the others.
+            assertTrue(received.getValue("guest").any { it.contains("\"displayName\":\"RudeLeft\"") })
+            assertTrue(received.getValue("host").any { it.contains("\"displayName\":\"Pat\"") })
+            assertTrue(received.getValue("bystander").any { it.contains("\"PLAYERS\"") || it.contains("ROOMS") })
+            for ((who, frames) in received) {
+                for (frame in frames) {
+                    assertTrue(
+                        emails.none { frame.contains(it) } && !frame.contains("@"),
+                        "$who received an email: $frame",
+                    )
+                    assertTrue(!frame.contains("username"), "$who received a username: $frame")
                 }
             }
         }
@@ -614,7 +693,7 @@ class LobbySocketTest {
 
     private fun userId(username: String): UUID =
         Database.connect(config())!!.use {
-            Accounts(it.dataSource()).findByUsername(username)!!.userId
+            Accounts(it.dataSource()).findByName(username)!!.userId
         }
 
     /**
@@ -630,7 +709,7 @@ class LobbySocketTest {
             client
                 .post("/api/auth/login") {
                     contentType(ContentType.Application.Json)
-                    setBody("""{"username":"$username","password":"$password"}""")
+                    setBody("""{"email":"${emailOf(username)}","password":"$password"}""")
                 }.headers
                 .getAll(HttpHeaders.SetCookie)!!
 

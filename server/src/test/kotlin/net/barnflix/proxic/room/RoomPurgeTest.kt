@@ -6,8 +6,10 @@ import net.barnflix.proxic.ServerConfig
 import net.barnflix.proxic.TestPostgres
 import net.barnflix.proxic.auth.Accounts
 import net.barnflix.proxic.auth.Role
+import net.barnflix.proxic.createUser
 import net.barnflix.proxic.deck.DeckAuthorization
 import net.barnflix.proxic.deck.DeckSharing
+import net.barnflix.proxic.findByName
 import net.barnflix.proxic.lobby.StandingsSource
 import net.barnflix.proxic.match.GameOutcome
 import net.barnflix.proxic.match.LaunchResult
@@ -66,7 +68,7 @@ class RoomPurgeTest {
 
     private fun source() = database!!.dataSource()
 
-    private fun userId(name: String) = Accounts(source()).findByUsername(name)!!.userId
+    private fun userId(name: String) = Accounts(source()).findByName(name)!!.userId
 
     @Test
     fun `a finished room that played a game is purged, and the game is kept`() {
@@ -121,7 +123,10 @@ class RoomPurgeTest {
                     it.executeUpdate()
                 }
         }
-        DeckSharing(source(), DeckAuthorization(source())).share(deckId, host, "Pat")
+        DeckSharing(
+            source(),
+            DeckAuthorization(source()),
+        ).share(deckId, host, Accounts(source()).findByName("Pat")!!.userId)
         val rooms = RoomService(source(), DeckAuthorization(source()))
         val room = (rooms.create(host) as RoomResult.Ok).room
         check(rooms.join(room.roomId, guest) is RoomResult.Ok)

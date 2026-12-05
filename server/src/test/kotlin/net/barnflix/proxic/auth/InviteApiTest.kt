@@ -20,6 +20,8 @@ import net.barnflix.proxic.Database
 import net.barnflix.proxic.FreshDatabase
 import net.barnflix.proxic.ServerConfig
 import net.barnflix.proxic.TestPostgres
+import net.barnflix.proxic.createUser
+import net.barnflix.proxic.emailOf
 import net.barnflix.proxic.module
 import org.junit.jupiter.api.Assumptions.assumeTrue
 import org.testcontainers.DockerClientFactory
@@ -83,7 +85,7 @@ class InviteApiTest {
         val response =
             client.post("/api/auth/login") {
                 contentType(ContentType.Application.Json)
-                setBody("""{"username":"$username","password":"$password"}""")
+                setBody("""{"email":"${emailOf(username)}","password":"$password"}""")
             }
         return Signed(response.cookie(SESSION_COOKIE), response.cookie(CSRF_COOKIE))
     }
@@ -123,17 +125,20 @@ class InviteApiTest {
 
             val peek = anonymous("/api/auth/join/peek", """{"token":"$code"}""")
             assertEquals(HttpStatusCode.OK, peek.status, "a stranger may ask about a live link")
-            assertTrue(peek.bodyAsText().contains("\"suggestedUsername\":\"sam\""), peek.bodyAsText())
+            assertEquals("""{"email":"sam@example.com","invitedBy":"RudeLeft"}""", peek.bodyAsText())
 
+            // Spec 0154: no username; a display name and password, and the invited address signs in.
             val joined =
                 anonymous(
                     "/api/auth/join",
-                    """{"token":"$code","username":"sam","displayName":"Sam","password":"$password"}""",
+                    """{"token":"$code","displayName":"Sam","password":"$password"}""",
                 )
             assertEquals(HttpStatusCode.Created, joined.status, joined.bodyAsText())
             val session = joined.cookie(SESSION_COOKIE)
             val me = client.get("/api/auth/me") { header(HttpHeaders.Cookie, "$SESSION_COOKIE=$session") }
-            assertTrue(me.bodyAsText().contains("\"username\":\"sam\""), "signed in as the new account")
+            assertTrue(me.bodyAsText().contains("\"email\":\"sam@example.com\""), "signed in as the new account")
+            val signIn = anonymous("/api/auth/login", """{"email":"Sam@Example.com","password":"$password"}""")
+            assertEquals(HttpStatusCode.OK, signIn.status, "the invited address signs in")
 
             // Spent: the same answer as a made-up link.
             val again = anonymous("/api/auth/join/peek", """{"token":"$code"}""")
@@ -158,15 +163,29 @@ class InviteApiTest {
             suspend fun join(name: String) =
                 anonymous(
                     "/api/auth/join",
-                    """{"token":"$code","username":"kim","displayName":"$name","password":"$password"}""",
+                    """{"token":"$code","displayName":"$name","password":"$password"}""",
                 )
 
             val empty = join("")
             assertEquals(HttpStatusCode.UnprocessableEntity, empty.status, empty.bodyAsText())
             assertTrue(empty.bodyAsText().contains("INVALID_DISPLAY_NAME"), empty.bodyAsText())
             assertEquals(HttpStatusCode.UnprocessableEntity, join("Kimberly Anne").status, "13 is too many")
+            // Spec 0154 decision 1: a name another account has, in any capitals.
+            val taken = join(" pat ")
+            assertEquals(HttpStatusCode.Conflict, taken.status, taken.bodyAsText())
+            assertTrue(taken.bodyAsText().contains("Someone already uses that name. Try another."), taken.bodyAsText())
             // Refused before the link is used: it still works.
             assertEquals(HttpStatusCode.Created, join("Kimberly Ann").status)
+        }
+
+    /** Spec 0154 — an address that is an account already is refused at the invitation. */
+    @Test
+    fun `an invitation to an email that already has an account is refused`() =
+        testApplication {
+            application { module(config()) }
+            val refused = invite(signIn("RudeLeft"), emailOf("Pat").uppercase())
+            assertEquals(HttpStatusCode.Conflict, refused.status, refused.bodyAsText())
+            assertTrue(refused.bodyAsText().contains("EMAIL_TAKEN"), refused.bodyAsText())
         }
 
     @Test

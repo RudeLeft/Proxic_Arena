@@ -1,0 +1,168 @@
+package net.barnflix.proxic.auth
+
+import java.sql.Connection
+import java.sql.Timestamp
+import java.time.Duration
+import java.time.Instant
+import java.util.UUID
+import javax.sql.DataSource
+
+// A player changes their own email — spec 0154 decision 3 ("A: As today +
+// confirm"). The email is what an account signs in with, so a typo must
+// not lock anybody out: the new address gets a link (one use, one hour),
+// and nothing changes until it is clicked. Only the SHA-256 of the link's
+// code is kept (V044's email_change), and it rides after "#", as reset and
+// invitation links do, so no server or proxy log sees it. A link ends once:
+// used, replaced by a newer one, or ended by any other change of the
+// address (an administrator's: EmailAddresses.set).
+
+/** What became of a request to change your email. */
+sealed interface EmailChangeSend {
+    /** The confirmation went to [to]. */
+    data class Sent(
+        val to: String,
+    ) : EmailChangeSend
+
+    data class Refused(
+        val code: String,
+        val detail: String,
+    ) : EmailChangeSend
+}
+
+/** What became of the link. */
+sealed interface EmailConfirm {
+    /** The address changed from [old] (null when there was none) to [now]. */
+    data class Done(
+        val user: User,
+        val old: String?,
+        val now: String,
+    ) : EmailConfirm
+
+    /** Used, replaced, expired or never real: all the same. */
+    data object Invalid : EmailConfirm
+
+    data class Refused(
+        val code: String,
+        val detail: String,
+    ) : EmailConfirm
+}
+
+class EmailChanges(
+    private val dataSource: DataSource,
+    private val clock: () -> Instant = Instant::now,
+) {
+    private val addresses = EmailAddresses(dataSource)
+
+    /** How many links this account was sent since [since]. */
+    fun sentSince(
+        userId: UUID,
+        since: Instant,
+    ): Int =
+        dataSource.connection.use { connection ->
+            connection
+                .prepareStatement("SELECT count(*) FROM email_change WHERE user_id = ? AND created_at > ?")
+                .use {
+                    it.setObject(1, userId)
+                    it.setTimestamp(2, Timestamp.from(since))
+                    it.executeQuery().use { rows -> if (rows.next()) rows.getInt(1) else 0 }
+                }
+        }
+
+    /** A new link for [userId] to start using [newEmail]; any earlier one dies. */
+    fun create(
+        userId: UUID,
+        newEmail: String,
+    ): String {
+        val token = SessionTokens.generate()
+        val now = clock()
+        dataSource.connection.use { connection ->
+            cancelWaiting(connection, userId, now)
+            connection
+                .prepareStatement(
+                    "INSERT INTO email_change (change_id, user_id, new_email, token_hash, created_at, expires_at) " +
+                        "VALUES (?, ?, ?, ?, ?, ?)",
+                ).use {
+                    it.setObject(1, UUID.randomUUID())
+                    it.setObject(2, userId)
+                    it.setString(3, newEmail)
+                    it.setString(4, SessionTokens.hash(token))
+                    it.setTimestamp(5, Timestamp.from(now))
+                    it.setTimestamp(6, Timestamp.from(now.plus(LIFETIME)))
+                    it.executeUpdate()
+                }
+        }
+        return token
+    }
+
+    /** Forgets a link that was never delivered, so it does not count against the limit. */
+    fun discard(token: String) {
+        dataSource.connection.use { connection ->
+            connection.prepareStatement("DELETE FROM email_change WHERE token_hash = ?").use {
+                it.setString(1, SessionTokens.hash(token))
+                it.executeUpdate()
+            }
+        }
+    }
+
+    /**
+     * Spends the link and changes the address. Claimed in one statement, so
+     * two tabs cannot both win. Refused, with the link spent, when another
+     * account took the address meanwhile.
+     */
+    fun confirm(token: String): EmailConfirm {
+        if (token.isBlank()) return EmailConfirm.Invalid
+        val (userId, newEmail) = claim(token) ?: return EmailConfirm.Invalid
+        val user =
+            addresses.user(userId)?.takeIf { it.status == AccountStatus.ACTIVE }
+                ?: return EmailConfirm.Invalid
+        if (!addresses.set(userId, newEmail)) {
+            return EmailConfirm.Refused("EMAIL_TAKEN", EmailAddresses.TAKEN)
+        }
+        return EmailConfirm.Done(user.copy(email = newEmail), user.email, newEmail)
+    }
+
+    private fun claim(token: String): Pair<UUID, String>? =
+        dataSource.connection.use { connection ->
+            connection
+                .prepareStatement(
+                    "UPDATE email_change SET used_at = ? " +
+                        "WHERE token_hash = ? AND used_at IS NULL AND cancelled_at IS NULL AND expires_at > ? " +
+                        "RETURNING user_id, new_email",
+                ).use {
+                    it.setTimestamp(1, Timestamp.from(clock()))
+                    it.setString(2, SessionTokens.hash(token))
+                    it.setTimestamp(3, Timestamp.from(clock()))
+                    it.executeQuery().use { rows ->
+                        if (rows.next()) rows.getObject(1, UUID::class.java) to rows.getString(2) else null
+                    }
+                }
+        }
+
+    companion object {
+        /** How long a link works (decision 3: one hour). */
+        val LIFETIME: Duration = Duration.ofHours(1)
+
+        /** At most one link a minute… */
+        val SPACING: Duration = Duration.ofMinutes(1)
+
+        /** …and this many a day, so the page cannot be used to send mail to strangers. */
+        const val PER_DAY = 5
+
+        /** Ends every link still waiting for [userId]: its address just changed some other way. */
+        fun cancelWaiting(
+            connection: Connection,
+            userId: UUID,
+            at: Instant = Instant.now(),
+        ) {
+            connection
+                .prepareStatement(
+                    "UPDATE email_change SET cancelled_at = ? " +
+                        "WHERE user_id = ? AND used_at IS NULL AND cancelled_at IS NULL",
+                ).use {
+                    it.setTimestamp(1, Timestamp.from(at))
+                    it.setObject(2, userId)
+                    it.executeUpdate()
+                }
+        }
+    }
+}

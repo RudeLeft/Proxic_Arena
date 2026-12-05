@@ -714,7 +714,7 @@ private fun Route.databaseRoutes(
 
         // TEST ONLY -- spec 0098: mounted only with the switch on.
         testDeals?.let { deals ->
-            testDealRoute(deals) { accounts.findByUsername(it)?.userId }
+            testDealRoute(deals) { accounts.findByEmail(it)?.userId }
         }
 
         // PHASE_07 §7.67 — the Admin page's API, administrators only.

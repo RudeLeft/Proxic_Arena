@@ -25,6 +25,9 @@ import net.barnflix.proxic.auth.CSRF_COOKIE
 import net.barnflix.proxic.auth.CSRF_HEADER
 import net.barnflix.proxic.auth.Role
 import net.barnflix.proxic.auth.SESSION_COOKIE
+import net.barnflix.proxic.createUser
+import net.barnflix.proxic.emailOf
+import net.barnflix.proxic.findByName
 import net.barnflix.proxic.match.GameOutcome
 import net.barnflix.proxic.match.LiveMatch
 import net.barnflix.proxic.match.Match
@@ -88,7 +91,7 @@ class Words0115RoutesTest {
     private fun database(): Database = Database.connect(config())!!.also { it.migrate() }
 
     private fun userId(username: String): UUID {
-        database().use { return Accounts(it.dataSource()).findByUsername(username)!!.userId }
+        database().use { return Accounts(it.dataSource()).findByName(username)!!.userId }
     }
 
     private class Session(
@@ -100,7 +103,7 @@ class Words0115RoutesTest {
         val response =
             client.post("/api/auth/login") {
                 contentType(ContentType.Application.Json)
-                setBody("""{"username":"$username","password":"$password"}""")
+                setBody("""{"email":"${emailOf(username)}","password":"$password"}""")
             }
 
         fun cookie(name: String) =

@@ -7,8 +7,10 @@ import net.barnflix.proxic.TestPostgres
 import net.barnflix.proxic.auth.AccountStatus
 import net.barnflix.proxic.auth.Accounts
 import net.barnflix.proxic.auth.Role
+import net.barnflix.proxic.createUser
 import net.barnflix.proxic.deck.DeckAuthorization
 import net.barnflix.proxic.deck.DeckSharing
+import net.barnflix.proxic.findByName
 import net.barnflix.proxic.hall.HallGameSource
 import net.barnflix.proxic.match.GameOutcome
 import net.barnflix.proxic.match.LaunchResult
@@ -81,7 +83,7 @@ class StandingsSourceTest {
 
     private fun source() = database!!.dataSource()
 
-    private fun userId(username: String) = Accounts(source()).findByUsername(username)!!.userId
+    private fun userId(username: String) = Accounts(source()).findByName(username)!!.userId
 
     private fun setups(): MatchSetupService {
         val anyDeckIsLegal = DeckPreflight { DeckCheck(DeckVerdict.VALID, "") }
@@ -144,7 +146,10 @@ class StandingsSourceTest {
         val host = userId("RudeLeft")
         val guest = userId("Pat")
         val deckId = insertDeck(host)
-        DeckSharing(source(), DeckAuthorization(source())).share(deckId, host, "Pat")
+        DeckSharing(
+            source(),
+            DeckAuthorization(source()),
+        ).share(deckId, host, Accounts(source()).findByName("Pat")!!.userId)
         val room = (rooms.create(host) as RoomResult.Ok).room
         check(rooms.join(room.roomId, guest) is RoomResult.Ok)
         for (user in listOf(host, guest)) check(rooms.selectDeck(room.roomId, user, deckId) is RoomResult.Ok)

@@ -17,6 +17,8 @@ import net.barnflix.proxic.Database
 import net.barnflix.proxic.FreshDatabase
 import net.barnflix.proxic.ServerConfig
 import net.barnflix.proxic.TestPostgres
+import net.barnflix.proxic.createUser
+import net.barnflix.proxic.emailOf
 import net.barnflix.proxic.module
 import org.junit.jupiter.api.Assumptions.assumeTrue
 import org.testcontainers.DockerClientFactory
@@ -85,7 +87,7 @@ class AuthApiTest {
     ): HttpResponse =
         client.post("/api/auth/login") {
             contentType(ContentType.Application.Json)
-            setBody("""{"username":"$username","password":"$secret"}""")
+            setBody("""{"email":"${emailOf(username)}","password":"$secret"}""")
         }
 
     private fun HttpResponse.cookie(name: String): String? =
@@ -111,7 +113,8 @@ class AuthApiTest {
             assertEquals(HttpStatusCode.OK, response.status, response.bodyAsText())
             val me = json.decodeFromString(MeResponse.serializer(), response.bodyAsText())
             assertTrue(me.authenticated)
-            assertEquals("RudeLeft", me.user?.username)
+            assertEquals("RudeLeft", me.user?.displayName)
+            assertEquals(emailOf("RudeLeft"), me.user?.email, "your own email comes back to you")
 
             assertTrue(response.cookie(SESSION_COOKIE) != null, "no session cookie")
             assertTrue(response.cookie(CSRF_COOKIE) != null, "no CSRF cookie")
@@ -168,6 +171,11 @@ class AuthApiTest {
             assertEquals(HttpStatusCode.Unauthorized, wrong.status)
             assertEquals(HttpStatusCode.Unauthorized, unknown.status)
             assertEquals(wrong.bodyAsText(), unknown.bodyAsText())
+            // Spec 0154 (the owner's wording).
+            assertTrue(
+                wrong.bodyAsText().contains("\"The email or password you entered is incorrect.\""),
+                wrong.bodyAsText(),
+            )
         }
 
     @Test
@@ -435,6 +443,14 @@ class AuthApiTest {
             assertEquals(HttpStatusCode.UnprocessableEntity, long.status)
             assertTrue(long.bodyAsText().contains("at most 12 characters"), long.bodyAsText())
             assertEquals(HttpStatusCode.UnprocessableEntity, rename("   ").status, "required")
+            // Spec 0154 decision 1: a name another account has, in any capitals.
+            Database.connect(config())!!.use { Accounts(it.dataSource()).createUser("Other", password, Role.PLAYER) }
+            val taken = rename(" OTHER ")
+            assertEquals(HttpStatusCode.Conflict, taken.status, taken.bodyAsText())
+            assertTrue(
+                taken.bodyAsText().contains("\"Someone already uses that name. Try another.\""),
+                taken.bodyAsText(),
+            )
         }
 
     /** Spec 0006 — an avatar from the owner's set is saved; anything else is refused. */
@@ -461,7 +477,7 @@ class AuthApiTest {
                     net.barnflix.proxic.lobby
                         .AccountNames(database.dataSource())
                         .active()
-                assertEquals("avatar-07", listed.single { it.username == "RudeLeft" }.avatar)
+                assertEquals("avatar-07", listed.single { it.displayName == "RudeLeft" }.avatar)
             }
             assertEquals(HttpStatusCode.NoContent, choose("""{"avatar":"avatar-132"}""").status, "the last of the 132")
             val bads =
@@ -483,7 +499,7 @@ class AuthApiTest {
                 client.post("/api/auth/login") {
                     header(HttpHeaders.Origin, "https://evil.example")
                     contentType(ContentType.Application.Json)
-                    setBody("""{"username":"RudeLeft","password":"$password"}""")
+                    setBody("""{"email":"${emailOf("RudeLeft")}","password":"$password"}""")
                 }
             assertEquals(HttpStatusCode.Forbidden, response.status)
             assertTrue(response.bodyAsText().contains("BAD_ORIGIN"))
@@ -510,7 +526,7 @@ class AuthApiTest {
                     header(HttpHeaders.Origin, "http://localhost")
                     header(HttpHeaders.Host, "localhost")
                     contentType(ContentType.Application.Json)
-                    setBody("""{"username":"RudeLeft","password":"$password"}""")
+                    setBody("""{"email":"${emailOf("RudeLeft")}","password":"$password"}""")
                 }
             assertEquals(HttpStatusCode.OK, response.status, response.bodyAsText())
         }

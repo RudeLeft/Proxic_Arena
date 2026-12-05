@@ -23,6 +23,7 @@ import net.barnflix.proxic.PRINCIPAL_KEY
 import net.barnflix.proxic.admin.AdminAction
 import net.barnflix.proxic.admin.AdminServices
 import net.barnflix.proxic.admin.asAdmin
+import net.barnflix.proxic.auth.label
 
 // Spec 0039 — sending a report (any signed-in player, behind the /api
 // gate), and reading them (administrators only).
@@ -125,7 +126,7 @@ private fun Route.adminReportEmailRoutes(admin: AdminServices) {
         if (switch.set(on, by.user.userId)) {
             admin.records.actions.record(
                 by.user.userId,
-                by.user.username,
+                by.user.label,
                 if (on) AdminAction.REPORT_EMAILS_ON else AdminAction.REPORT_EMAILS_OFF,
                 "server",
             )
