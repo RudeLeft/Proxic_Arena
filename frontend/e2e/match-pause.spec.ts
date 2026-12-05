@@ -149,7 +149,7 @@ test("a dropped connection pauses the game for everyone; the player comes back, 
     await signInAs(guest, secondUser, secondPassword);
     await clearEverything(guest);
     const watcher = extraPlayers[0]!;
-    await signInAs(viewer, watcher.username, watcher.password);
+    await signInAs(viewer, watcher.name, watcher.password);
     await clearEverything(viewer);
     const deck = await sharedDeck(host, guest, pkg);
     await startAMatch(host, guest, deck);

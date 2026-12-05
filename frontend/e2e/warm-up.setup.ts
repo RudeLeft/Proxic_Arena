@@ -14,14 +14,14 @@
 // fail, by name, if the stack really is down), rather than skipping them all.
 
 import { test as setup, expect } from "@playwright/test";
-import { testPassword, testUser } from "./helpers";
+import { emailOf, testPassword, testUser } from "./helpers";
 
 setup("warm up: sign in, the lobby and the Admin page load once", async ({ page }) => {
   setup.setTimeout(180_000);
   const slow = { timeout: 60_000 };
   try {
     await page.goto("/login", slow);
-    await page.getByLabel("Username").fill(testUser, slow);
+    await page.getByLabel("Email").fill(emailOf(testUser), slow);
     await page.getByLabel("Password", { exact: true }).fill(testPassword, slow);
     await page.getByRole("button", { name: "Sign in" }).click(slow);
     await expect(page).toHaveURL(/\/play$/, slow);

@@ -121,8 +121,8 @@ async function pairs(browser: Browser, count = 3): Promise<Pair[]> {
   const [ash, bree, cole, dana] = extraPlayers;
   const seats: [string, string, string, string][] = [
     [testUser, testPassword, secondUser, secondPassword],
-    [ash!.username, ash!.password, bree!.username, bree!.password],
-    [cole!.username, cole!.password, dana!.username, dana!.password],
+    [ash!.name, ash!.password, bree!.name, bree!.password],
+    [cole!.name, cole!.password, dana!.name, dana!.password],
   ];
   const made: Pair[] = [];
   for (const [hostName, hostPassword, guestName, guestPassword] of seats.slice(0, count)) {

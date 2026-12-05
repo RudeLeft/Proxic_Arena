@@ -133,7 +133,7 @@ test("into the game by the early connection: reload, a second tab, spectate; no 
     await signInAs(guest, secondUser, secondPassword);
     await clearEverything(guest);
     const watcher = extraPlayers[0]!;
-    await signInAs(viewer, watcher.username, watcher.password);
+    await signInAs(viewer, watcher.name, watcher.password);
     await clearEverything(viewer);
     watchDeltas(viewer, "spectator");
     const deck = await sharedDeck(host, guest, pkg);

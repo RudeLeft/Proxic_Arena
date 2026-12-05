@@ -15,8 +15,8 @@
 //    players REALLY click into the room and Ready; the host REALLY clicks
 //    Start match and reads the one sentence on its own deck's notice
 //    (W2-105, W2-106).
-// 3. Signing in too often (W2-114): a made-up username fails ten times on the
-//    sign-in page (the throttle is per username and address, so no real
+// 3. Signing in too often (W2-114): a made-up email fails ten times on the
+//    sign-in page (the throttle is per email and address, so no real
 //    account is touched) and the eleventh says "about 15 minutes".
 // 4. /status (W2-082): a player sees the admin page's not-for-you notice and
 //    no engine words; the administrator sees "Rules engine".
@@ -195,13 +195,13 @@ test("the lobby refuses a five-copy deck in one sentence, after real clicks", as
 });
 
 test("signing in too often says about 15 minutes, not seconds", async ({ page }) => {
-  // A username nobody has: the throttle keys on username and address.
-  const nobody = `nobody-0114-${Date.now().toString(36)}`;
+  // An email nobody has: the throttle keys on the email and the address.
+  const nobody = `nobody-0114-${Date.now().toString(36)}@proxic.test`;
   await page.setViewportSize({ width: 1920, height: 1080 });
   await page.goto("/login");
   const alert = page.locator("form").getByRole("alert").or(page.getByRole("alert"));
   for (let attempt = 1; attempt <= 11; attempt++) {
-    await page.getByLabel("Username").fill(nobody);
+    await page.getByLabel("Email").fill(nobody);
     await page.getByLabel("Password", { exact: true }).fill("not the password at all");
     const button = page.getByRole("button", { name: "Sign in" });
     await expect(button).toBeEnabled();

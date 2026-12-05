@@ -1,9 +1,9 @@
 // Shared end-to-end helpers — PHASE_03.
 //
-// The account must exist before these run:
+// The accounts must exist before these run (ci/local-stack.sh makes them):
 //
 //   echo "<password>" | docker compose exec -T arena-server \
-//     /app/bin/arena-admin create RudeLeft --admin --password-stdin
+//     /app/bin/arena-admin create rudeleft@proxic.test --name RudeLeft --admin --password-stdin
 //
 // Credentials come from the environment, so no test file carries one.
 
@@ -12,6 +12,7 @@ import { readFileSync } from "node:fs";
 import { basename } from "node:path";
 import { fileURLToPath } from "node:url";
 
+/** The first account's display name; it signs in with [emailOf] it (spec 0154). */
 export const testUser = process.env.PROXIC_E2E_USER ?? "RudeLeft";
 export const testPassword = process.env.PROXIC_E2E_PASSWORD ?? "a perfectly fine local passphrase";
 
@@ -20,15 +21,25 @@ export const testPassword = process.env.PROXIC_E2E_PASSWORD ?? "a perfectly fine
  *
  * Created the same way as the first:
  *
- *   docker compose exec arena-server /app/bin/arena-admin create Pat
+ *   docker compose exec arena-server /app/bin/arena-admin create pat@proxic.test --name Pat
  */
 export const secondUser = process.env.PROXIC_E2E_USER_2 ?? "Pat";
+
+/**
+ * Spec 0154 — the email a test account signs in with: its display name in
+ * lower case at proxic.test, as ci/local-stack.sh and CI make them (and
+ * match-accounts.json lists them). An email is returned as it is.
+ */
+export function emailOf(name: string): string {
+  return name.includes("@") ? name : `${name.toLowerCase()}@proxic.test`;
+}
 export const secondPassword =
   process.env.PROXIC_E2E_PASSWORD_2 ?? "a perfectly ordinary player password";
 
-export async function signInAs(page: Page, username: string, password: string): Promise<void> {
+/** Sign in as the test account [name] (a display name, or an email), by its email. */
+export async function signInAs(page: Page, name: string, password: string): Promise<void> {
   await page.goto("/login");
-  await page.getByLabel("Username").fill(username);
+  await page.getByLabel("Email").fill(emailOf(name));
   await page.getByLabel("Password", { exact: true }).fill(password);
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page).not.toHaveURL(/\/login/);
@@ -36,7 +47,7 @@ export async function signInAs(page: Page, username: string, password: string): 
 
 export async function signIn(page: Page): Promise<void> {
   await page.goto("/login");
-  await page.getByLabel("Username").fill(testUser);
+  await page.getByLabel("Email").fill(emailOf(testUser));
   await page.getByLabel("Password", { exact: true }).fill(testPassword);
   await page.getByRole("button", { name: "Sign in" }).click();
   // Wait for sign-in to COMPLETE before the caller navigates.
@@ -51,35 +62,24 @@ export async function signIn(page: Page): Promise<void> {
  * once (P6-AX, P6-AY, P6-AZ). Read from match-accounts.json, which
  * CI also reads to create them, so the passwords live in one place.
  */
-export const extraPlayers: { username: string; password: string }[] = (
+export const extraPlayers: { name: string; email: string; password: string }[] = (
   JSON.parse(
     readFileSync(fileURLToPath(new URL("match-accounts.json", import.meta.url)), "utf-8"),
   ) as {
-    accounts: { username: string; password: string }[];
+    accounts: { name: string; email: string; password: string }[];
   }
 ).accounts;
 
 /**
- * Share the deck open in the Deck Depot with [username], through the
- * page's list of players (PHASE_07 Amendment 10).
- *
- * The list's values are the server's spelling of each username, so
- * this picks by name ignoring case -- the same way the server matches
- * a share -- rather than assuming the caller's spelling.
+ * Share the deck open in the Deck Depot with the player called [name],
+ * through the page's list of players (PHASE_07 Amendment 10). Spec 0154:
+ * the list shows display names only (unique since then) and sends an id.
  */
-export async function shareOpenDeckWith(page: Page, username: string): Promise<void> {
+export async function shareOpenDeckWith(page: Page, name: string): Promise<void> {
   const select = page.getByLabel("Share this deck with a player");
-  await expect(select.locator("option", { hasText: new RegExp(username, "i") })).toHaveCount(1);
-  const value = await select
-    .locator("option")
-    .evaluateAll(
-      (options, wanted) =>
-        options
-          .map((option) => (option as HTMLOptionElement).value)
-          .find((v) => v.toLowerCase() === wanted.toLowerCase()) ?? "",
-      username,
-    );
-  await select.selectOption(value);
+  const option = select.locator("option", { hasText: new RegExp(`^${name}$`, "i") });
+  await expect(option).toHaveCount(1);
+  await select.selectOption((await option.getAttribute("value")) ?? "");
   await page.getByRole("button", { name: "Share", exact: true }).click();
 }
 

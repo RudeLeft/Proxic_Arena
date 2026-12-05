@@ -14,7 +14,15 @@
 import { test, expect, type Browser, type Page } from "@playwright/test";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
-import { noticeCard, secondPassword, secondUser, signIn, signInAs, testUser } from "./helpers";
+import {
+  emailOf,
+  noticeCard,
+  secondPassword,
+  secondUser,
+  signIn,
+  signInAs,
+  testUser,
+} from "./helpers";
 import {
   clearEverything,
   csrfOf,
@@ -67,7 +75,12 @@ test("a player sees no Admin, and the API refuses them whatever they try", async
     expect((await page.request.get("/api/admin/sign-ins")).status()).toBe(403);
     const create = await page.request.post("/api/admin/accounts", {
       headers,
-      data: { username: "sneaky", password: "a long enough password", role: "ADMIN" },
+      data: {
+        email: "sneaky@proxic.test",
+        displayName: "Sneaky",
+        password: "a long enough password",
+        role: "ADMIN",
+      },
     });
     expect(create.status()).toBe(403);
   } finally {
@@ -79,8 +92,10 @@ test("an administrator invites someone, who makes their own account; then sends 
   browser,
 }) => {
   const admin = await asAdmin(browser);
-  const username = `e2e${Date.now() % 1_000_000_000}`;
-  const shown = `T${username.slice(3)}`;
+  const id = `e2e${Date.now() % 1_000_000_000}`;
+  const shown = `T${id.slice(3)}`;
+  // Spec 0154: the invited address is what they sign in with.
+  const invited = `${id}@example.com`;
   const first = "a first password for the test";
   const player = await browser.newContext();
   const playerPage = await player.newPage();
@@ -91,23 +106,30 @@ test("an administrator invites someone, who makes their own account; then sends 
     // dialog hands over the link to send by hand.
     await admin.getByRole("button", { name: "+ Invite" }).click();
     const form = admin.getByRole("region", { name: "Invite someone" });
-    await form.getByLabel("Their email address").fill(`${username}@example.com`);
+    await form.getByLabel("Their email address").fill(invited);
+    // Spec 0154 (the owner's wording).
+    await expect(
+      form.getByText("They choose a display name and password.", { exact: false }),
+    ).toBeVisible();
     await form.getByRole("button", { name: /Make the link|Send invitation/ }).click();
     const link = await admin.getByRole("textbox", { name: "The link to send" }).inputValue();
     expect(link).toMatch(/\/join#.{40,}$/);
     await admin.getByRole("button", { name: "Done" }).click();
     await expect(
-      admin.getByRole("region", { name: "Invitations" }).getByText(`${username}@example.com`),
+      admin.getByRole("region", { name: "Invitations" }).getByText(invited),
     ).toBeVisible();
 
-    // The person: the link, their own username and password, then the lobby.
+    // The person: the link, a display name and password, then the lobby.
     await playerPage.goto(link.replace(/^https?:\/\/[^/]+/, ""));
     await expect(playerPage.getByRole("heading", { name: "Create your account" })).toBeVisible();
-    await expect(playerPage.getByLabel("Username")).toHaveValue(username);
+    // Spec 0154: no Username box; the invited email, shown and not editable.
+    await expect(playerPage.getByLabel("Username")).toHaveCount(0);
+    await expect(playerPage.getByLabel("Email")).toHaveValue(invited);
+    await expect(playerPage.getByLabel("Email")).not.toBeEditable();
     // Spec 0041: a display name is at most 12 characters.
     await playerPage.getByLabel("Display name").fill(shown);
     await playerPage.getByLabel("Password", { exact: true }).fill(first);
-    await playerPage.getByLabel("Password again").fill(first);
+    await playerPage.getByLabel("Confirm password").fill(first);
     await playerPage.getByRole("button", { name: "Create account" }).click();
     await expect(playerPage).toHaveURL(/\/play$/);
 
@@ -121,17 +143,17 @@ test("an administrator invites someone, who makes their own account; then sends 
     await again.close();
 
     await admin.reload();
-    await expect(accountRow(admin, username)).toContainText("Active");
+    await expect(accountRow(admin, invited)).toContainText("Active");
     // Spec 0139 (F-0139-A, owner 2026-12-03): the accepted invitation has left
     // the list -- the person is in Accounts now; waiting and expired ones stay.
-    await expect(
-      admin.getByRole("region", { name: "Invitations" }).getByText(`${username}@example.com`),
-    ).toHaveCount(0);
+    await expect(admin.getByRole("region", { name: "Invitations" }).getByText(invited)).toHaveCount(
+      0,
+    );
 
     // Spec 0026: the invitation's address is the account's, and nobody
     // here can set a password -- Arena emails the player a link instead.
-    const row = accountRow(admin, username);
-    await expect(row).toContainText(`${username}@example.com`);
+    const row = accountRow(admin, shown);
+    await expect(row).toContainText(invited);
     await manage(row);
     await expect(row.getByRole("menuitem", { name: /Set a new password/ })).toHaveCount(0);
     await row.getByRole("menuitem", { name: `Send ${shown} a password reset` }).click();
@@ -146,27 +168,31 @@ test("an administrator invites someone, who makes their own account; then sends 
 
     await manage(row);
     await row.getByRole("menuitem", { name: /Change .*'s email address/ }).click();
-    await row.getByLabel(/Email address for/).fill(`${username}.new@example.com`);
+    await row.getByLabel(/Email address for/).fill(`${id}.new@example.com`);
     await row.getByRole("button", { name: "Save" }).click();
     await expect(
       admin.getByRole("status").filter({ hasText: "email address is saved" }),
     ).toBeVisible();
-    await expect(row).toContainText(`${username}.new@example.com`);
+    await expect(row).toContainText(`${id}.new@example.com`);
 
-    // The player sees it on the Account page and changes it there, with no
-    // password asked (owner 2026-10-28); the Admin page shows the new one.
+    // The player sees it on the Account page and asks to change it there,
+    // with no password asked (owner 2026-10-28). Spec 0154 decision 3: a
+    // link goes to the new address first; with no email account on this
+    // stack it cannot, so it is refused in words and nothing changes. (The
+    // link itself: server tests, and the real-click run with test mail.)
     await playerPage.goto("/account");
-    // Spec 0138: the panel is "Email"; its Save button is named for what it saves.
+    await expect(playerPage.getByText(`Email: ${id}.new@example.com`)).toBeVisible();
     const email = playerPage.getByRole("region", { name: "Email", exact: true });
     await expect(email.getByLabel("Email address", { exact: true })).toHaveValue(
-      `${username}.new@example.com`,
+      `${id}.new@example.com`,
     );
     await expect(email.getByLabel("Current password")).toHaveCount(0);
-    await email.getByLabel("Email address", { exact: true }).fill(`${username}.mine@example.com`);
-    await email.getByRole("button", { name: "Save email address" }).click();
-    await expect(email.getByRole("status")).toContainText("Email address saved.");
+    await email.getByLabel("Email address", { exact: true }).fill(`${id}.mine@example.com`);
+    await email.getByRole("button", { name: "Change email" }).click();
+    await expect(email.getByRole("alert")).toContainText(/can't send email yet|didn't go/);
     await admin.reload();
-    await expect(row).toContainText(`${username}.mine@example.com`);
+    await expect(row).toContainText(`${id}.new@example.com`);
+    await expect(row).not.toContainText(`${id}.mine@example.com`);
 
     // A reset link that doesn't work says so, the same for every bad link.
     await playerPage.goto("/reset#not-a-real-link");
@@ -217,7 +243,7 @@ test("an administrator renames a player, who is told once", async ({ browser }) 
     await field.fill("   ");
     await expect(row.getByRole("button", { name: "Save" })).toBeDisabled();
     await field.fill(to);
-    await expect(row.getByText(`still signs in as @${secondUser}`)).toBeVisible();
+    await expect(row.getByText("No one else may have it.", { exact: false })).toBeVisible();
     await admin.screenshot({ path: "test-results/rename-form.png" });
     await row.getByRole("button", { name: "Save" }).click();
     await expect(
@@ -225,16 +251,16 @@ test("an administrator renames a player, who is told once", async ({ browser }) 
     ).toBeVisible();
     await expect(admin.getByRole("button", { name: `Manage ${to}`, exact: true })).toBeVisible();
 
-    // The player is told, once, and keeps signing in with their username.
+    // The player is told, once, and keeps signing in with their email.
     await expect(
       noticeCard(player, `An administrator changed your display name to ${to}.`),
     ).toBeVisible();
     await player.screenshot({ path: "test-results/rename-notice.png" });
     const after = (await (await player.request.get("/api/auth/me")).json()) as {
-      user: { username: string; displayName: string };
+      user: { email: string; displayName: string };
     };
     expect(after.user.displayName).toBe(to);
-    expect(after.user.username.toLowerCase()).toBe(secondUser.toLowerCase());
+    expect(after.user.email).toBe(emailOf(secondUser));
   } finally {
     // Put the name back, through the same route.
     const csrf = await csrfOf(admin);
@@ -251,7 +277,7 @@ test("the last administrator is not offered Disable or Make player", async ({ br
   const admin = await asAdmin(browser);
   try {
     const accounts = (await (await admin.request.get("/api/admin/accounts")).json()) as {
-      accounts: { username: string; role: string; status: string }[];
+      accounts: { email: string | null; role: string; status: string }[];
     };
     const activeAdmins = accounts.accounts.filter(
       (a) => a.role === "ADMIN" && a.status === "ACTIVE",
@@ -446,7 +472,7 @@ test("sign-in activity shows a failed attempt on a name that does not exist", as
   const stranger = await browser.newContext();
   const name = `nobody${Date.now() % 1_000_000}`;
   await stranger.request.post("/api/auth/login", {
-    data: { username: name, password: "not a real password" },
+    data: { email: `${name}@proxic.test`, password: "not a real password" },
   });
   await stranger.close();
 
@@ -459,7 +485,7 @@ test("sign-in activity shows a failed attempt on a name that does not exist", as
       .filter({ hasText: name });
     await expect(line).toContainText("Failed");
     // Spec 0139 (review #19): what was typed, in grey, only when no account matches.
-    await expect(line).toContainText(`typed “${name}” · no such account`);
+    await expect(line).toContainText(`typed “${name}@proxic.test” · no such account`);
     // The password tried is never anywhere on the page.
     await expect(admin.getByText("not a real password")).toHaveCount(0);
   } finally {

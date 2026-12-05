@@ -116,7 +116,7 @@ test("a third player spectates: Starting…, Spectate, the log, Switch sides, a 
   // P11-D4 (F-0117-H): the spectator's page is the browser gate too.
   const viewed = watchDeltas(viewer, "spectator");
   const watcher = extraPlayers[0]!;
-  await signInAs(viewer, watcher.username, watcher.password);
+  await signInAs(viewer, watcher.name, watcher.password);
   await clearEverything(viewer);
   try {
     const deck = await sharedDeck(host, guest, pkg);
@@ -302,7 +302,7 @@ test("life steps down at each hit, and a life below zero shows on the shield and
   await clearEverything(guest);
   const viewer = await (await browser.newContext({ viewport })).newPage();
   const watcher = extraPlayers[0]!;
-  await signInAs(viewer, watcher.username, watcher.password);
+  await signInAs(viewer, watcher.name, watcher.password);
   await clearEverything(viewer);
   // The spectator's page plays every animation slowly while asked to: the
   // fights and the plate's steps share one clock, so they stay together.

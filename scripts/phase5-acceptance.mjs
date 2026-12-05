@@ -34,11 +34,15 @@ function check(id, name, condition, detail) {
 
 // --- a signed-in client -----------------------------------------------------
 
+// Spec 0154: an account signs in with its email; the test accounts' are their
+// names in lower case at proxic.test (ci/local-stack.sh).
+const emailOf = (name) => (name.includes("@") ? name : `${name.toLowerCase()}@proxic.test`);
+
 async function signIn(username, password) {
   const response = await fetch(`${BASE}/api/auth/login`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ username, password }),
+    body: JSON.stringify({ email: emailOf(username), password }),
   });
   if (!response.ok) throw new Error(`login failed for ${username}: ${response.status}`);
 
@@ -397,7 +401,7 @@ async function borrowDeck(owner, recipient) {
   }
   const deck = (library.body.mine ?? [])[0];
   if (!deck) return null;
-  await owner.call("POST", `/api/decks/${deck.deckId}/shares`, { username: recipient.username });
+  await owner.call("POST", `/api/decks/${deck.deckId}/shares`, { userId: recipient.userId });
   return deck.deckId;
 }
 

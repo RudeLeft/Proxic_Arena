@@ -81,6 +81,14 @@ services:
       # docker-compose.unraid.yml or the Dockerfile; CI fails if they
       # name it (scripts/check-test-switch.py).
       PROXIC_TEST_DEALS: "true"
+      # TEST ONLY -- spec 0154. With a folder, every email the server would
+      # send (invitations, resets, a new email's confirmation link, the
+      # notices) is written there as a file instead of going out, once an
+      # email account is set up on the Admin page. Off unless the shell that
+      # brings the stack up names a folder, as the real-click run does:
+      #
+      #   PROXIC_TEST_MAIL_DIR=/data/test-mail bash ci/local-stack.sh d
+      PROXIC_TEST_MAIL_DIR: "${PROXIC_TEST_MAIL_DIR:-}"
       # TEST ONLY -- Phase 11 P11-D0. Timing marks in the server's log and
       # each match's worker log, for the kit's timeline measure
       # (`node ci/measure.mjs timeline`). Off unless the shell that brings

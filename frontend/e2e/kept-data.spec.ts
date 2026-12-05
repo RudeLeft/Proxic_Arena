@@ -11,7 +11,7 @@
 // - the Admin page sends no request at all while its browser tab is hidden.
 
 import { expect, test, type Page, type Route } from "@playwright/test";
-import { secondPassword, secondUser, signIn } from "./helpers";
+import { emailOf, secondPassword, secondUser, signIn } from "./helpers";
 
 /** Hold back every GET whose address [matches] until `release`. */
 async function holdReads(page: Page, matches: RegExp) {
@@ -104,7 +104,7 @@ test("a revisit draws the kept lists at once; signing out forgets them, so the n
     const patReads = await holdReads(page, /\/api\/(decks|hall)/);
     // On the sign-in page the sign-out led to: no reload, so the tab's
     // memory is the same (a reload would forget everything by itself).
-    await page.getByLabel("Username").fill(secondUser);
+    await page.getByLabel("Email").fill(emailOf(secondUser));
     await page.getByLabel("Password", { exact: true }).fill(secondPassword);
     await page.getByRole("button", { name: "Sign in" }).click();
     await expect(page).not.toHaveURL(/\/login/);

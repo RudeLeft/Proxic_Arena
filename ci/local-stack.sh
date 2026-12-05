@@ -48,12 +48,22 @@ done
 [ "$(docker inspect -f '{{.State.Health.Status}}' "$container" 2>/dev/null)" = "healthy" ] \
   || { echo "stack $letter did not become healthy in 5 minutes" >&2; exit 1; }
 server() { compose exec -T arena-server "$@"; }
-printf '%s' 'a perfectly fine local passphrase' \
-  | server /app/bin/arena-admin create RudeLeft --admin --password-stdin >/dev/null 2>&1 || true
-printf '%s' 'a perfectly ordinary player password' \
-  | server /app/bin/arena-admin create Pat --password-stdin >/dev/null 2>&1 || true
-for name in $(node -p 'require("./frontend/e2e/match-accounts.json").accounts.map(a => a.username).join(" ")'); do
-  node -e 'process.stdout.write(require("./frontend/e2e/match-accounts.json").accounts.find(a => a.username === process.argv[1]).password)' "$name" \
-    | server /app/bin/arena-admin create "$name" --password-stdin >/dev/null 2>&1 || true
+# Spec 0154: each account signs in with its email. A stack made before
+# then has these accounts with no email: set-email gives each its address
+# first, naming it by its old sign-in name (it fails harmlessly anywhere
+# else), and once nothing else blocks it the switch to email sign-in
+# happens there and then. Accounts other runs left behind may still block
+# it; the stack keeps working, and these accounts sign in by email anyway.
+account() { # <name> <email> <password> [--admin]
+  server /app/bin/arena-admin set-email "$1" "$2" >/dev/null 2>&1 || true
+  printf '%s' "$3" \
+    | server /app/bin/arena-admin create "$2" --name "$1" ${4:-} --password-stdin >/dev/null 2>&1 || true
+}
+account RudeLeft rudeleft@proxic.test 'a perfectly fine local passphrase' --admin
+account Pat pat@proxic.test 'a perfectly ordinary player password'
+for name in $(node -p 'require("./frontend/e2e/match-accounts.json").accounts.map(a => a.name).join(" ")'); do
+  email=$(node -p 'require("./frontend/e2e/match-accounts.json").accounts.find(a => a.name === process.argv[1]).email' "$name")
+  password=$(node -e 'process.stdout.write(require("./frontend/e2e/match-accounts.json").accounts.find(a => a.name === process.argv[1]).password)' "$name")
+  account "$name" "$email" "$password"
 done
 echo "stack $letter ready on http://127.0.0.1:$PROXIC_LOCAL_PORT ($container)"

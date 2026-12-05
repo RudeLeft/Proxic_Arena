@@ -761,7 +761,7 @@ test("room, game and spectate: cold and reload, over each link", async ({
     await signInAs(guest, secondUser, secondPassword);
     await clearEverything(guest);
     const watcher = extraPlayers[0]!;
-    await signInAs(viewer, watcher.username, watcher.password);
+    await signInAs(viewer, watcher.name, watcher.password);
     const hostState = join(OUT, `state-host-${browserName}.json`);
     const viewerState = join(OUT, `state-viewer-${browserName}.json`);
     await hc.storageState({ path: hostState });

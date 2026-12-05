@@ -3,14 +3,23 @@
 // Against the real stack. The account must exist first:
 //
 //   echo "<password>" | docker compose exec -T arena-server \
-//     /app/bin/arena-admin create RudeLeft --admin --password-stdin
+//     /app/bin/arena-admin create rudeleft@proxic.test --name RudeLeft --admin --password-stdin
 //
 // Credentials come from the environment so this file carries none.
 
 import { test, expect } from "@playwright/test";
-import { secondPassword, secondUser, signIn, signInAs, testPassword, testUser } from "./helpers";
+import {
+  emailOf,
+  secondPassword,
+  secondUser,
+  signIn,
+  signInAs,
+  testPassword,
+  testUser,
+} from "./helpers";
 
-const username = testUser;
+// Spec 0154: the account signs in with its email; testUser is its display name.
+const email = emailOf(testUser);
 const password = testPassword;
 
 test("the address everyone types leads in, and every page says who you are", async ({ page }) => {
@@ -55,7 +64,7 @@ test("signing in always lands in the lobby, whatever was asked for", async ({ pa
   // Owner 2026-10-24: the Lobby first, every time -- also for an old
   // link that still names a page, or somewhere else entirely.
   await page.goto("/login?from=%2Fdecks");
-  await page.getByLabel("Username").fill(username);
+  await page.getByLabel("Email").fill(email);
   await page.getByLabel("Password", { exact: true }).fill(password);
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page).toHaveURL(/\/play$/);
@@ -66,7 +75,7 @@ test("signing in always lands in the lobby, whatever was asked for", async ({ pa
 
 test("a wrong password says so without revealing whether the user exists", async ({ page }) => {
   await page.goto("/login");
-  await page.getByLabel("Username").fill(username);
+  await page.getByLabel("Email").fill(email);
   await page.getByLabel("Password", { exact: true }).fill("definitely not the password");
   await page.getByRole("button", { name: "Sign in" }).click();
 
@@ -78,14 +87,16 @@ test("a wrong password says so without revealing whether the user exists", async
   // server never sent.
   await expect(error).not.toContainText(/no such user|unknown user|does not exist|disabled/i);
 
-  // The username survives a failed attempt; the password does not.
-  await expect(page.getByLabel("Username")).toHaveValue(username);
+  // Spec 0154 (owner's wording).
+  await expect(error).toHaveText("The email or password you entered is incorrect.");
+  // The email survives a failed attempt; the password does not.
+  await expect(page.getByLabel("Email")).toHaveValue(email);
   await expect(page.getByLabel("Password", { exact: true })).toHaveValue("");
 });
 
 test("an unknown user gets the same message as a wrong password", async ({ page }) => {
   await page.goto("/login");
-  await page.getByLabel("Username").fill("definitely-not-a-user");
+  await page.getByLabel("Email").fill("definitely-not-a-user@proxic.test");
   await page.getByLabel("Password", { exact: true }).fill("whatever");
   await page.getByRole("button", { name: "Sign in" }).click();
   // Its words waited for, not only the alert (P11 test sweep, habit 3).
@@ -93,7 +104,7 @@ test("an unknown user gets the same message as a wrong password", async ({ page 
   const unknown = await page.getByRole("alert").textContent();
 
   await page.goto("/login");
-  await page.getByLabel("Username").fill(username);
+  await page.getByLabel("Email").fill(email);
   await page.getByLabel("Password", { exact: true }).fill("definitely not the password");
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page.getByRole("alert")).not.toBeEmpty();
@@ -188,7 +199,9 @@ test("sign out everywhere ends sessions in other browsers too", async ({ browser
 test("the account page shows who you are", async ({ page }) => {
   await signIn(page);
   await page.goto("/account");
-  await expect(page.getByText(username, { exact: true }).first()).toBeVisible();
+  await expect(page.getByText(testUser, { exact: true }).first()).toBeVisible();
+  // Spec 0154: the email you sign in with, where the username was.
+  await expect(page.getByText(`Email: ${email}`)).toBeVisible();
   // The role in words (PHASE_07 §7.66), not the server's enum.
   await expect(page.getByText("Administrator", { exact: true })).toBeVisible();
 });
@@ -321,7 +334,7 @@ test("P11-E5: a stranger asks for the sign-in files and who am I, and nothing el
   const seen = watched(page);
   for (const path of ["/play", "/hall", "/admin", "/game"]) {
     await page.goto(path);
-    await expect(page.getByLabel("Username")).toBeVisible();
+    await expect(page.getByLabel("Email")).toBeVisible();
   }
   await page.waitForTimeout(500);
   const signedIn = await earlyFiles(page);
@@ -341,7 +354,7 @@ test("P11-E5: a session that ended elsewhere: each early start is refused, costs
   await context.addCookies([{ name: "proxicarena_csrf", value: "stale", url: baseURL! }]);
   const seen = watched(page);
   await page.goto("/play");
-  await expect(page.getByLabel("Username")).toBeVisible();
+  await expect(page.getByLabel("Email")).toBeVisible();
   await page.waitForTimeout(1_000);
   const signedIn = await earlyFiles(page);
   // Every early start and data request answered before any is read: a
@@ -387,7 +400,7 @@ test("P11-E5: a session that ended elsewhere: each early start is refused, costs
 
   // A refused early fetch is never remembered by the page: signing in draws
   // the lobby with its own styles and its connection.
-  await page.getByLabel("Username").fill(username);
+  await page.getByLabel("Email").fill(email);
   await page.getByLabel("Password", { exact: true }).fill(password);
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page).toHaveURL(/\/play$/);
@@ -415,7 +428,7 @@ test("P11-E5: the page waits for who am I before drawing, while its code, data a
     await page.waitForTimeout(1_500);
     // Who am I is still out: nothing of any page is drawn, signed in or not.
     await expect(page.locator(".pa-header")).toHaveCount(0);
-    await expect(page.getByLabel("Username")).toHaveCount(0);
+    await expect(page.getByLabel("Email")).toHaveCount(0);
     expect(await page.locator("#root").innerText()).toBe("Checking your session…");
     // ...but the page's data and the lobby connection are already asked for.
     expect(seen.sockets, path).toEqual(["/ws/user"]);

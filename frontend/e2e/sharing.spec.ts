@@ -194,9 +194,16 @@ test("a recipient cannot delete or re-share, even by calling the API", async ({ 
   const ownerCsrf = (await ownerContext.cookies()).find(
     (c) => c.name === "proxicarena_csrf",
   )!.value;
+  // Spec 0154: a player is picked from the list by display name and sent by id.
+  const { candidates } = (await (
+    await owner.request.get(`/api/decks/${deckId}/shares`)
+  ).json()) as {
+    candidates: { userId: string; displayName: string }[];
+  };
+  const patId = candidates.find((c) => c.displayName === secondUser)!.userId;
   await owner.request.post(`/api/decks/${deckId}/shares`, {
     headers: { "X-CSRF-Token": ownerCsrf, "Content-Type": "application/json" },
-    data: { username: secondUser },
+    data: { userId: patId },
   });
 
   const guestContext = await browser.newContext();
@@ -219,7 +226,7 @@ test("a recipient cannot delete or re-share, even by calling the API", async ({ 
     (
       await guest.request.post(`/api/decks/${deckId}/shares`, {
         headers: { "X-CSRF-Token": guestCsrf, "Content-Type": "application/json" },
-        data: { username: testUser },
+        data: { userId: patId },
       })
     ).status(),
   ).toBe(403);

@@ -23,7 +23,7 @@ import {
 } from "@playwright/test";
 import { execFileSync } from "node:child_process";
 import { basename, extname, join } from "node:path";
-import { importPackage, secondUser, shareOpenDeckWith, testUser } from "./helpers";
+import { emailOf, importPackage, secondUser, shareOpenDeckWith, testUser } from "./helpers";
 import { geometry } from "../src/battlefield/layout";
 import { castingStackBox } from "../src/battlefield/stepAside";
 
@@ -1124,7 +1124,7 @@ export type SeatDeal = { hand?: string[]; top?: string[] };
 
 /**
  * Spec 0098 -- queue a deal for the next match between these two players
- * (username -> deal). TEST ONLY: the server mounts the route only with
+ * (display name -> deal; spec 0154: sent by its email). TEST ONLY: the server mounts the route only with
  * PROXIC_TEST_DEALS on (docker-compose.local.yml, docker-compose.ci.yml);
  * anywhere else this fails, loudly, rather than playing an undealt game.
  */
@@ -1132,8 +1132,8 @@ export async function queueDeal(page: Page, seats: Record<string, SeatDeal>) {
   const queued = await page.request.post("/api/matches/test-deal", {
     headers: { "X-CSRF-Token": await csrfOf(page) },
     data: {
-      players: Object.entries(seats).map(([username, d]) => ({
-        username,
+      players: Object.entries(seats).map(([name, d]) => ({
+        email: emailOf(name),
         hand: d.hand ?? [],
         top: d.top ?? [],
       })),

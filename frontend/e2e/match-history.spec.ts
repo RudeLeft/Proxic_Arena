@@ -142,7 +142,7 @@ test("history sent once: reload, a cut connection, a spectator and a second tab 
   await clearEverything(host);
   await signInAs(guest, secondUser, secondPassword);
   await clearEverything(guest);
-  await signInAs(viewer, extraPlayers[0]!.username, extraPlayers[0]!.password);
+  await signInAs(viewer, extraPlayers[0]!.name, extraPlayers[0]!.password);
   await clearEverything(viewer);
 
   const game = watchGame([host, guest]);
