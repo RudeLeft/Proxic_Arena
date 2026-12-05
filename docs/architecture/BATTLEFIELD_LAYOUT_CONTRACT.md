@@ -146,7 +146,10 @@ these steps **in order**, stopping as soon as the contents fit:
 3. **Overlap** — allow cards to overlap horizontally, keeping a minimum
    exposed sliver of each card's left edge so every card stays
    individually identifiable and clickable. Minimum sliver is an owner
-   decision; a fan of lands is the normal case this serves.
+   decision; a fan of lands is the normal case this serves. A card with
+   tabs (Aura, Equipment, held cards: spec 0085 4 A) is never overlapped:
+   the card after it starts past its tabs, and the line's other gaps
+   squeeze further to make that room (added with spec 0150, 2026-12-04).
 4. **Scale down** — shrink cards uniformly toward a floor: **75% of the
    reference card size** (owner decision 2026-10-15); below that, pile.
 5. **Pile** — group identical, non-distinct permanents into a counted

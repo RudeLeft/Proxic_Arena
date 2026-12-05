@@ -761,6 +761,34 @@ describe("attachments (§7.52a L7, PHASE 7 AMENDMENT 4)", () => {
     }
   });
 
+  it("in a squeezed row, a card with tabs is never overlapped: the next card starts past its tabs (spec 0085 4 A)", () => {
+    for (const n of [60, 90, 140]) {
+      const cards = many(n, 1, "creature", 4).map((c, i) =>
+        i % 6 === 2 ? { ...c, holding: [{ id: `held:${i}` }] } : c,
+      );
+      const holders = cards.filter((c) => (c.holding?.length ?? 0) > 0);
+      const out = layout({ viewerSeat: 1, hand: [], battlefield: cards }, vp);
+      const boxes = cards.map((c) => ({ c, b: out.boxes.get(c.id)! }));
+      let overlaps = 0;
+      let checked = 0;
+      for (const { c, b } of boxes) {
+        const row = boxes
+          .filter((o) => Math.abs(o.b.y - b.y) < 0.5 && o.b.x > b.x + EPS)
+          .sort((p, q) => p.b.x - q.b.x);
+        const next = row[0];
+        if (!next) continue;
+        if (next.b.x < b.x + b.w - EPS) overlaps++;
+        if (!holders.includes(c) || b.rotation !== 0) continue;
+        checked++;
+        expect(next.b.x, `${n}: ${c.id}'s tab`).toBeGreaterThanOrEqual(
+          b.x + b.w + out.geometry.cardH * tabRoom(1) * b.scale - 1e-3,
+        );
+      }
+      expect(overlaps, `${n}: the row really is squeezed`).toBeGreaterThan(0);
+      expect(checked, `${n}: holders measured`).toBeGreaterThan(0);
+    }
+  });
+
   it("each tab's place: side by side up to four, then fanned, first to last", () => {
     expect([0, 1, 2, 3].map((i) => tabAt(i, 4))).toEqual([0, TAB_W, 2 * TAB_W, 3 * TAB_W]);
     const fan = [0, 1, 2, 3, 4, 5].map((i) => tabAt(i, 6));

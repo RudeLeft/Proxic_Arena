@@ -594,7 +594,9 @@ interface LinePlan {
  * Lay one line's slots from x0 to x1 at scale s: one reference pitch apart
  * plus the tilt room a tapped card needs (PHASE 7 AMENDMENT 3: while a line
  * has room, a tapped card overlaps nothing); past the line's width every
- * gap squeezes by one factor, so cards overlap evenly. Creatures and the
+ * gap squeezes by one factor, so cards overlap evenly -- except the step
+ * after a card with tabs, which keeps that card and its tabs whole (spec
+ * 0085 4 A), the others squeezing further. Creatures and the
  * rest are centred on the table (spec 0093: lands are laid by planLandLine).
  */
 function planLine(
@@ -629,17 +631,51 @@ function planLine(
   }
   const lead = tapped[0] ? L : 0;
   const avail = x1 - x0;
+  // Spec 0085 (4 A) and A-17 -- a card with tabs is never overlapped by
+  // the card after it, squeezed or not: that step keeps the whole card and
+  // its tabs (its floor); the other steps squeeze further to make room.
+  const floor = at.map((a, i) => {
+    if (i === 0 || !((extra[i - 1] ?? 0) > 0)) return 0;
+    const whole =
+      w +
+      (extra[i - 1] ?? 0) * s +
+      (pre[i] ?? 0) * s +
+      (tapped[i - 1] ? R : 0) +
+      (tapped[i] ? L : 0);
+    return Math.min(whole, a - at[i - 1]!);
+  });
+  const placed = (sq: number) => {
+    const xs = [at[0]! * sq];
+    for (let i = 1; i < n; i++)
+      xs.push(xs[i - 1]! + Math.max((at[i]! - at[i - 1]!) * sq, floor[i]!));
+    return xs;
+  };
+  const reachOf = (xs: readonly number[]) => lead + Math.max(...xs.map((a, i) => a + reach[i]!));
   // The largest squeeze <= 1 at which no card's drawn edge leaves the line.
   let squeeze = 1;
-  at.forEach((a, i) => {
-    if (a > 0) squeeze = Math.min(squeeze, (avail - lead - reach[i]!) / a);
-  });
-  squeeze = Math.max(0, squeeze);
-  const used = lead + Math.max(...at.map((a, i) => a * squeeze + reach[i]!));
+  if (floor.some((f) => f > 0)) {
+    if (reachOf(placed(1)) > avail) {
+      let lo = 0;
+      let hi = 1;
+      for (let k = 0; k < 40; k++) {
+        const mid = (lo + hi) / 2;
+        if (reachOf(placed(mid)) <= avail) lo = mid;
+        else hi = mid;
+      }
+      squeeze = lo;
+    }
+  } else {
+    at.forEach((a, i) => {
+      if (a > 0) squeeze = Math.min(squeeze, (avail - lead - reach[i]!) / a);
+    });
+    squeeze = Math.max(0, squeeze);
+  }
+  const offsets = placed(squeeze);
+  const used = reachOf(offsets);
   const left = (centred ? x0 + Math.max(0, (avail - used) / 2) : x0) + lead;
   let showing = 1;
-  for (let i = 1; i < n; i++) showing = Math.min(showing, ((at[i]! - at[i - 1]!) * squeeze) / w);
-  return { xs: at.map((a) => left + a * squeeze), showing: Math.min(1, showing), used };
+  for (let i = 1; i < n; i++) showing = Math.min(showing, (offsets[i]! - offsets[i - 1]!) / w);
+  return { xs: offsets.map((a) => left + a), showing: Math.min(1, showing), used };
 }
 
 /**

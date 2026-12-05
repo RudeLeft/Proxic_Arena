@@ -182,3 +182,19 @@ vitest redirect never applied (a missing file passed too).
 **Owner decisions after the build (2026-12-04, by prompt):**
 - **Speed: "Accept".** On small boards `layout()` costs +0.01 to +0.09 ms (+25–55%, against the ±10% acceptance line). That is under 1% of a 16 ms frame, and boards of 100–200 cards per side are up to twice as fast. The Phase 11 A/B in a real game still stands.
 - **Planeswalker-heavy boards: "Accept".** The exact land guard (lands never move or bunch up for noncreatures) makes a planeswalker-heavy side go Compact at 59 cards instead of the prototype's 67 at 1920×1080, and at 85 instead of 96 at 3440×1440. Today the figures are 82 and 115. The owner kept the strict land rule.
+
+**Verified on the test server (2026-12-04, stack B, before = 1.84.0's board, after = this build):**
+- Phase 11 A/B, 3 runs a side (`ci/measure.mjs` redraw bench and game, repaint, busy board):
+  page script per update lower in every replayed-table and real-game moment (4x, 100 permanents,
+  tap one land: 31.0 to 20.9 ms); repaint unchanged; the busy board unchanged. The real game's
+  wire numbers follow game length (the bot games ran longer); no full-board request (resync) in
+  any run.
+- The real-game battlefield specs (attachments, big combat, board motion, last jumps) and the
+  battlefield sweep pass. The sweep found two things the build had missed:
+  - its land-spot check still held the superseded spec 0093 item 3 (lands left of the spot on a
+    shared line); it now holds the new rule (left of it or wholly right of it, shared or not);
+  - on a 200-permanent board, a squeezed creature row put the next card over a holder's tabs
+    (spec 0085 4 A). That was true of any squeezed row since Phase 10 A-17 (the squeeze took the
+    tab room too), and 0150's rows made the sweep reach it. Fixed in `planLine`: the step after
+    a card with tabs keeps the card and its tabs whole and the other steps squeeze further
+    (layout contract §3 step 3); a `layout.test.ts` test fails without it.

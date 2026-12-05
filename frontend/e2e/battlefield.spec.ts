@@ -443,11 +443,11 @@ test("the drawn battlefield is exactly layout()'s, and keeps Amendment 4 and spe
       expect(result.wrong, where).toEqual([]);
 
       // F-0093-C: no land drawn across the spot (a 7-card hand's left edge),
-      // tilt included -- left of it, or (Amendment 1, a land line nobody
-      // shares) wholly right of it; on a land line the others share, left of
-      // it -- both sides, at every size. Order and mirror: layout.test.ts.
+      // tilt included -- left of it, or (Amendment 1) wholly right of it,
+      // whether or not the others share the land line (spec 0150: the lands
+      // are laid as with no others) -- both sides, at every size. Order and
+      // mirror: layout.test.ts.
       const anchor = landAnchor(geometry(viewport));
-      const sharing = layout(syntheticBoard(permanents, faces, seed), viewport).sharing;
       const drawnLands = await page.evaluate(() =>
         [
           ...document.querySelectorAll<HTMLElement>(
@@ -460,11 +460,8 @@ test("the drawn battlefield is exactly layout()'s, and keeps Amendment 4 and spe
       );
       landsSeen += drawnLands.length;
       for (const l of drawnLands) {
-        const side = l.zone.startsWith("viewer") ? "viewer" : "opponent";
-        const shared = sharing[side] === "land" && l.zone.endsWith(":land-1");
-        const leftOf = l.right <= anchor + 0.5;
         expect(
-          shared ? leftOf : leftOf || l.left >= anchor - 0.5,
+          l.right <= anchor + 0.5 || l.left >= anchor - 0.5,
           `${where}: a land (${l.zone}, ${l.left.toFixed(1)}-${l.right.toFixed(1)}) across the spot ${anchor.toFixed(1)}`,
         ).toBe(true);
       }
