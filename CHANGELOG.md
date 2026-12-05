@@ -4,6 +4,24 @@ What changed for players and for whoever runs the server, in plain
 words, newest first. Each release on GitHub carries the same notes
 (1.43.0 was not published on its own: its notes are in 1.44.0's).
 
+## 1.85.0 — 2026-12-05
+
+A new battlefield layout, page titles in title case, and a default picture for players with no avatar. Games play as before.
+
+**The battlefield**
+- Creatures fill their row before a second row starts, so a single Treasure or artifact no longer pushes your creatures onto two rows.
+- Artifacts, enchantments, planeswalkers and tokens sit together in a corner by your lands: tokens first, planeswalkers nearest the creatures. When that corner fills, the rest wait at the right end of the middle row.
+- Cards come in two sizes, Normal and Compact (75%). A crowded side shrinks once, instead of in four small steps, and grows back when there is room again.
+- Cards move less when something enters or leaves (about 5 cards per change, down from about 8), and the board is quicker to draw on busy tables.
+- On a very crowded row, a card carrying an Aura, Equipment or a card it holds in exile always shows whole with its tabs. The next card no longer covers them.
+
+**Pages**
+- Every page title capitalizes its main words, like "Around the Arena": "Open Rooms", "My Decks", "Shared with Me", "Your Season", "Sign-Ins" and the rest.
+- A player who hasn't chosen an avatar now shows the default picture everywhere: lobby, Hall, chat, rooms, games, Account and Admin. The grey outline only shows for a moment while someone's own picture loads.
+
+**For whoever runs the server**
+- Update as usual (Check for Updates, then Update Stack). Nothing to set.
+
 ## 1.84.0 — 2026-12-04
 
 A new layout for the Hall of Champions, and an email for every report players send. Games play as before.
