@@ -302,7 +302,17 @@ test.describe("Phase 10's moments, timed (spec 0090)", () => {
     // keyframes put back on the cards and their glow layers hidden.
     const card = page.locator('.bf-card.bf-choosable:not(.bf-fly)[data-zone^="viewer"]').first();
     const box = (await card.boundingBox())!;
-    const clip = { x: box.x - 30, y: box.y - 30, width: box.width + 60, height: box.height + 60 };
+    // 30 px around it, kept on the page: a card near the table's edge (spec
+    // 0150 fills rows from the left) would otherwise be clipped by the
+    // browser while the edges below were measured from the unclipped corner.
+    const x0 = Math.max(0, box.x - 30);
+    const y0 = Math.max(0, box.y - 30);
+    const clip = {
+      x: x0,
+      y: y0,
+      width: box.x + box.width + 30 - x0,
+      height: box.y + box.height + 30 - y0,
+    };
     const freeze = (t: number) =>
       page.evaluate((at) => {
         for (const a of document.getAnimations()) {
