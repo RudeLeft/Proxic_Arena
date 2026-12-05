@@ -144,13 +144,35 @@ const TRACE_CATEGORIES = (process.env.PROXIC_SPEED_TRACE_CATEGORIES ?? "")
  *   on each message read 13.2 and 10.4 and failed both (As built: P11-C6
  *   follow-up). Printed, not enforced, on CI, as the other timings.
  *   ScriptDuration per second is still printed.
+ * - Spec 0152 (owner 2026-12-05, "Re-measure, enforce"): the timings are
+ *   enforced on CI too, each machine kind held to its own table (below),
+ *   each limit the highest value its runs printed plus 25%, rounded up (a
+ *   frame limit to a whole 5 ms, a JavaScript one to a whole ms). CI: the
+ *   34 green runs of 2026-12-03 to 2026-12-05 (b1847c05 ... c374c90f; the
+ *   data and the rule are in docs/features/0152-faster-testing.md, As
+ *   built). The owner's PC: its runs of that day (the same place). The
+ *   counts below them (re-renders, repaints) are the same everywhere.
  */
-const SPEED_BUDGETS = {
+const CI_TIMINGS = {
   frames: {
-    1: { p95: 40, worst: 120, endP95: 40, endWorst: 200 },
-    4: { p95: 40, worst: 150, endP95: 67, endWorst: 200 },
+    1: { p95: 85, worst: 170, endP95: 65, endWorst: 200 },
+    4: { p95: 125, worst: 275, endP95: 65, endWorst: 200 },
   },
-  pageMsPerUpdate4x: { combat: 8.5, cast: 12 },
+  pageMsPerUpdate4x: { combat: 22, cast: 41 },
+} as const;
+// The owner's PC: a limit is raised to the highest of its five runs of
+// 2026-12-05 plus 25% only where those came that close (combat 8.74 against
+// 8.5 failed one run, and a cast read 14.4 in the test-tooling research's);
+// every other limit stays as 0095/0096 set it.
+const LOCAL_TIMINGS = {
+  frames: {
+    1: { p95: 40, worst: 125, endP95: 40, endWorst: 200 },
+    4: { p95: 45, worst: 150, endP95: 67, endWorst: 200 },
+  },
+  pageMsPerUpdate4x: { combat: 11, cast: 18 },
+} as const;
+const SPEED_BUDGETS = {
+  ...(process.env.CI ? CI_TIMINGS : LOCAL_TIMINGS),
   gameScreenPerUpdate: 2,
   seatPerUpdate: 2,
   idlePaintsPerSecond: 1,
@@ -703,11 +725,12 @@ async function playAndTime(
 /** Every budget this run missed, in words. */
 // Timings on CI's shared machines swing run to run (frames 33-67 ms and
 // JavaScript 130-184 ms/s at 4x on the same commit, 28e07b8 and 726c14d), so
-// there the frame and JavaScript budgets are printed, not enforced; they are
-// enforced on a fixed machine (the once-per-release local run, TEST-013.2).
-// The counts -- re-renders per update and idle repaints -- do not depend on
-// the machine and are enforced everywhere.
-const TIMINGS_ENFORCED = !process.env.CI;
+// until spec 0152 they were printed there, not enforced, and the page grew
+// slower unseen (the 4x cast's 12 ms was passed on every CI run from 1.82.0
+// on). Since 0152 they are enforced everywhere, CI against its own measured
+// table (CI_TIMINGS): wide enough for its swing, so a miss is the page. The
+// counts -- re-renders per update and idle repaints -- do not depend on the
+// machine and were always enforced everywhere.
 
 /**
  * P11-C6 second follow-up (owner 2026-11-26, "Time it in a window"): the
@@ -716,7 +739,8 @@ const TIMINGS_ENFORCED = !process.env.CI;
  * machine's graphics chip, as a player sees it). Headless, the GPU process
  * took 250 ms to finish the end banner's frame (As built: P11-C6 follow-up),
  * so there it is printed, not judged. CI has no screen: its runs
- * are headless, and its timings are printed anyway (TIMINGS_ENFORCED).
+ * are headless, so CI never judges that one frame; its other timings are
+ * judged against CI_TIMINGS (spec 0152).
  */
 function misses(rows: Row[], cpu: 1 | 4, headed: boolean): string[] {
   const out: string[] = [];
@@ -762,9 +786,7 @@ function misses(rows: Row[], cpu: 1 | 4, headed: boolean): string[] {
         out.push(`${at}: the waiting player's page repainted ${waiting} times a second`);
     }
   }
-  if (TIMINGS_ENFORCED) return [...timed, ...out];
-  for (const t of timed) console.log(`[speed] over budget on CI (not enforced): ${t}`);
-  return out;
+  return [...timed, ...out];
 }
 
 // A trace records the page after every step the test takes, in the page:
