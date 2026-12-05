@@ -23,9 +23,11 @@
 #            could reach. Server tests passed through all three.
 #
 # The long tiers run on several machines at once (owner, 2026-10-21:
-# "the checks take longer and longer"): server tests in three parts,
-# the Mechanics Lab in three, the browser suite on thirteen. The repository
-# is public, so the extra machines cost nothing, and every part is
+# "the checks take longer and longer"): server tests in three parts on
+# two machines, the Mechanics Lab on three, the browser suite on thirteen.
+# The repository is public, so the machines cost nothing -- but GitHub runs
+# at most 20 jobs at once, and the wave after the build is exactly 20 (spec
+# 0152 Amendment 2), so a machine added makes a job wait. Every part is
 # defined as "the rest" or dealt from the folder itself -- a new test
 # can never fall between them.
 #
@@ -34,7 +36,8 @@
 # 2026-11-29, eleven since spec 0152 Amendment 1, 2026-12-05), the rest
 # on two;
 # the Lab starts its longest scenarios first, over three machines, with
-# its two timing benchmarks on their own; a push to main no longer
+# its two timing benchmarks on their own (after server tests part 1 on its
+# machine, since spec 0152 Amendment 2); a push to main no longer
 # cancels the run in progress; and a push that changes only
 # documentation runs the checks alone (the image it would test is
 # unchanged -- docs are not in it).
@@ -254,17 +257,31 @@ jobs:
         working-directory: frontend
 
   server-tests:
-    name: Server tests (${{ matrix.shard }}/3)
+    name: Server tests (${{ matrix.machine }}/2)
     runs-on: ubuntu-26.04
     needs: [changes, build]
     if: needs.changes.outputs.code == 'true'
-    # About twice a normal run (5-6 min), so a sick machine fails in 15
+    # About twice a normal run (9-10 min), so a sick machine fails in 20
     # minutes, not 46 (run 42037203224).
-    timeout-minutes: 15
+    timeout-minutes: 20
+    # Spec 0152 Amendment 2 (owner 2026-12-05, "A: Server tests on 2"):
+    # GitHub runs at most 20 jobs of a free account at once, and the wave
+    # after the build was 22, so two waited every run and a long one that
+    # waited made the run 3-6 min longer (runs 47562666792, 47564462185).
+    # The suite's three parts (server/build.gradle.kts) now run on two
+    # machines: part 1 (deck, admin; the longest) and then the Lab's two
+    # timings, which need a machine to themselves (they were the job
+    # "Mechanics Lab timings"); parts 2 and 3 one after the other.
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3]
+        include:
+          - machine: 1
+            parts: "1"
+            timings: true
+          - machine: 2
+            parts: "2 3"
+            timings: false
     steps:
       - uses: actions/checkout@v7.0.1
       # Spec 0130 step 2: Java 25 compiles and tests the server (the Gradle
@@ -345,7 +362,18 @@ jobs:
           install() { sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends webp; }
           install || { sleep 30; install; }
           cwebp -version
-      - run: ./gradlew :server:test -PtestShard=${{ matrix.shard }} --no-daemon
+      # Each part into its own results folder, so the second run cannot clear
+      # the first's; every part runs even when one before it failed.
+      - name: Server tests, parts ${{ matrix.parts }}
+        env:
+          PARTS: ${{ matrix.parts }}
+        run: |
+          failed=0
+          for p in $PARTS; do
+            echo "== part $p of 3"
+            ./gradlew :server:test -PtestShard=$p -PtestResults=part-$p --no-daemon || failed=1
+          done
+          exit $failed
 
       # A test that skips itself is not a test that passed. Phase 1
       # shipped two that silently never ran; this is the same failure
@@ -357,7 +385,42 @@ jobs:
       # other skip fails the build, and is named.
       - name: Fail on undeclared skips
         if: always()
-        run: sh ci/check-skips.sh server/build/test-results/test
+        env:
+          PARTS: ${{ matrix.parts }}
+        run: |
+          failed=0
+          for p in $PARTS; do sh ci/check-skips.sh "server/build/test-results/part-$p" || failed=1; done
+          exit $failed
+
+      # The two Lab checks that time something, on this machine once its tests
+      # are done and Gradle has stopped (--no-daemon): a timing taken next to
+      # busy work measures the neighbours. They write no traces. Their own job
+      # ("Mechanics Lab timings") from 2026-11-05 until spec 0152 Amendment 2.
+      # Java 25 runs the worker (it is Java 25 bytecode); Gradle's 17 is
+      # JAVA_HOME here, so 25 goes first on the PATH.
+      #
+      # AGENTS ENV-003's exception (owner 2026-12-02): the runtime stage runs
+      # `apk upgrade`, so nothing in the candidate may have a newer Alpine
+      # build. Here because this machine already pulled the image, once.
+      - name: The image carries Alpine's newest fixes
+        if: matrix.timings
+        run: sh ci/check-os-fixes.sh "$IMAGE:$CANDIDATE_TAG"
+      - name: Mechanics Lab timings
+        if: matrix.timings
+        env:
+          res: spikes/forge-phase0a/forge-upstream/forge-gui/res
+          jar: forge-worker/target/forge-worker-0.1.0.jar
+        run: |
+          export PATH="$JAVA_HOME_25_X64/bin:$PATH"
+          java -version
+          # Thousands of tokens at once (Krenko, Mob Boss) stay playable. A
+          # benchmark, on a development machine: forge-2.0.15 took 110 s without
+          # forge_patches/0002 and ~41 s with it; forge-2.0.16, with the patch
+          # dropped (owner 2026-11-29, spec 0129), 38.9 s -- Forge's own lookup
+          # is hashed now. The CI budget is generous and unchanged.
+          timeout 900 python3 -I scripts/check-token-speed.py "$jar" "$res" 100
+          # §6.29: a player's pregame thinking time is not Forge's start budget.
+          python3 -I scripts/check-start-budget.py "$jar" "$res"
       - name: Sign out of ghcr.io
         if: always()
         run: docker logout ghcr.io
@@ -554,64 +617,6 @@ jobs:
         if: always()
         run: docker logout ghcr.io
 
-  # The two Lab checks that time something run on their own machine, one
-  # after the other, never beside other games: a timing taken next to
-  # three busy scenarios measures the neighbours. They write no traces, so
-  # the trace checks above are unchanged (they used to follow a shard's
-  # scenarios; moved 2026-11-05).
-  lab-benchmarks:
-    name: Mechanics Lab timings
-    runs-on: ubuntu-26.04
-    needs: [changes, build]
-    if: needs.changes.outputs.code == 'true'
-    timeout-minutes: 25
-    steps:
-      - uses: actions/checkout@v7.0.1
-      # Spec 0130 step 2: the Forge worker runs on Java 25, as in the image;
-      # since step 3b it is Java 25 bytecode, so it MUST (17 cannot load it).
-      - uses: actions/setup-java@v6.3.0
-        with:
-          distribution: temurin
-          problem-matcher: true  # setup-java turned it off by default in 6.3.0; on, as before
-          java-version: "25"
-      # Retried: ghcr.io drops connections now and then (ci/ghcr-login.sh).
-      - name: Sign in to ghcr.io
-        env:
-          GHCR_USER: ${{ github.actor }}
-          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: sh ci/ghcr-login.sh
-      - name: Take the Forge worker and resources from the image
-        run: |
-          sh ci/retry.sh docker pull "$IMAGE:$CANDIDATE_TAG"
-          id=$(docker create "$IMAGE:$CANDIDATE_TAG")
-          mkdir -p forge-worker/target spikes/forge-phase0a/forge-upstream/forge-gui
-          docker cp "$id:/app/forge/forge-worker.jar" \
-            forge-worker/target/forge-worker-0.1.0.jar
-          docker cp "$id:/app/forge/res" \
-            spikes/forge-phase0a/forge-upstream/forge-gui/res
-          docker rm "$id" > /dev/null
-      # AGENTS ENV-003's exception (owner 2026-12-02): the runtime stage runs
-      # `apk upgrade`, so nothing in the candidate may have a newer Alpine
-      # build. Here because this job already pulled the image, once.
-      - name: The image carries Alpine's newest fixes
-        run: sh ci/check-os-fixes.sh "$IMAGE:$CANDIDATE_TAG"
-      - name: Timings
-        env:
-          res: spikes/forge-phase0a/forge-upstream/forge-gui/res
-          jar: forge-worker/target/forge-worker-0.1.0.jar
-        run: |
-          # Thousands of tokens at once (Krenko, Mob Boss) stay playable. A
-          # benchmark, on a development machine: forge-2.0.15 took 110 s without
-          # forge_patches/0002 and ~41 s with it; forge-2.0.16, with the patch
-          # dropped (owner 2026-11-29, spec 0129), 38.9 s -- Forge's own lookup
-          # is hashed now. The CI budget is generous and unchanged.
-          timeout 900 python3 -I scripts/check-token-speed.py "$jar" "$res" 100
-          # §6.29: a player's pregame thinking time is not Forge's start budget.
-          python3 -I scripts/check-start-budget.py "$jar" "$res"
-      - name: Sign out of ghcr.io
-        if: always()
-        run: docker logout ghcr.io
-
   # PHASE_08: a question the record says Proxic answers must have been
   # asked in this run's Mechanics Lab games -- all three parts. A
   # scenario that stops reaching its question fails here, instead of
@@ -654,8 +659,8 @@ jobs:
     # 0152 Amendment 1 (the same day): eleven, and "other" (14-15 min on one
     # machine, the slowest job once the Lab was dealt by time) on two.
     # Thirteen because GitHub runs at most 20 jobs of a free account at once,
-    # and this wave (server 3, Lab 3 + 1, engines 2, browser 13) is 22: a
-    # job that waits should be a short one, so do not add machines here. Playwright's
+    # and this wave is exactly 20 (server 2, Lab 3, engines 2, browser 13;
+    # spec 0152 Amendment 2): a machine added anywhere makes a job wait. Playwright's
     # own --shard split by count in file order, so one machine got every
     # real game and decided every run (~24 of ~27 min, 2026-11-05).
     strategy:
@@ -1297,7 +1302,7 @@ jobs:
   publish:
     name: Promote to main
     runs-on: ubuntu-26.04
-    needs: [changes, build, checks, server-tests, mechanics-lab, lab-benchmarks, questions-asked, browser-tests]
+    needs: [changes, build, checks, server-tests, mechanics-lab, questions-asked, browser-tests]
     # Only main publishes. A pull request gets the full gate and
     # changes nothing anyone can deploy. A documentation-only push tests
     # no image, so it promotes none; success() keeps a skipped or failed

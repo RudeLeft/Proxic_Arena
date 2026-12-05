@@ -113,17 +113,18 @@ push to main
 ```
 
 **How the run is laid out** (owner's "Faster CI Plan", 2026-11-05;
-nothing tests less): the server tests on three machines, the Mechanics
-Lab on three (dealt by measured time since spec 0152 Amendment 1:
-`ci/lab-shard.py`, times in `ci/lab-durations.json`) plus one for its two
-timing benchmarks, and the browser tests on thirteen: everything that is
+nothing tests less): the server tests' three parts on two machines, the
+Lab's two timing benchmarks after part 1 on its machine (spec 0152
+Amendment 2), the Mechanics Lab on three (dealt by measured time since
+spec 0152 Amendment 1: `ci/lab-shard.py`, times in
+`ci/lab-durations.json`), and the browser tests on thirteen: everything that is
 not a game spec on two, the game specs (`match*.spec.ts`) over eleven
 (six until 2026-11-29, when the deal had grown to ~18 min a machine;
 eight until spec 0152, twelve for one run, eleven since its Amendment 1,
 2026-12-05), each dealt by measured time (`ci/browser-shard.mjs`, times in
 `ci/browser-durations.json`). GitHub runs at most 20 jobs of a free
-account at once and this wave is 22, so two short jobs wait: add no
-machines without taking others away. A green run takes about 18-20 minutes
+account at once and this wave is exactly 20: add no machine without
+taking another away, or a job waits. A green run takes about 18-20 minutes
 (the runs on main of 2026-11-17 and 2026-11-18). Since 2026-11-28 a
 browser test gets one retry, and a test that passed only on it is listed
 as a flake in the run's summary, never a quiet pass (AGENTS TEST-013).

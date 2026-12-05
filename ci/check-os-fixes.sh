@@ -7,7 +7,7 @@
 #
 #   sh ci/check-os-fixes.sh <image>
 #
-# CI runs it on the candidate image (ci.yml, "Mechanics Lab timings");
+# CI runs it on the candidate image (ci.yml, "Server tests (1/2)");
 # locally: sh ci/check-os-fixes.sh proxic-arena-local:8081.
 #
 # It fails when a fix was skipped -- most likely a build cache that

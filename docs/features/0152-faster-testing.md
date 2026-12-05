@@ -246,3 +246,31 @@ each scenario's time read from when it finished in its job log, three at a time 
 - The two page halves together list every test of the `other` project once (110 tests, 21 files,
   the warm-up running on each half: `playwright test --project=other --list`).
 - CI's finish time on the next push.
+
+**As built (Amendment 1):** CI run 47564462185 (391dcb96), green, 20:19 to 20:37 (18 min; the run
+before it, 47562666792, failed only because `check-question-record.py` read the Lab list up to
+`awk`, fixed in 391dcb96). Lab machines 11.7, 11.2 and 9.7 min (up to 17.5 before); page specs 8.0
+and 7.3 min (13.7 on one); game machines 7.6-11.7 min. Game machine 4 waited 4.7 min for a free
+slot (GitHub's 20 jobs) and ended last, at 10.7 min after it started: without the wait the run
+would have been about 15 min.
+
+## Amendment 2 — 20 jobs, so none waits (2026-12-05)
+
+**Approved by the owner 2026-12-05 (by prompt)**: canvas `local/canvases/ci-20-jobs.html`,
+"A: Server tests on 2".
+
+**Why:** GitHub runs at most 20 jobs of a free account at once; the wave after the build was 22
+(server 3, Lab 3 + its timings 1, engines 2, browser 13). Two jobs waited every run, and GitHub
+picks which: a Lab machine (6 min, run 47562666792) or a game machine (4.7 min, run 47564462185)
+made the run 3-6 min longer.
+
+**Decision:** the server suite's three parts (unchanged in `server/build.gradle.kts`) run on two
+machines: part 1 on machine 1, then the Lab's two timings (`check-token-speed`,
+`check-start-budget`) and the image's Alpine check on the same machine once Gradle has stopped;
+parts 2 and 3 one after the other on machine 2, each part into its own results folder
+(`-PtestResults=part-N`) and its own skip check. The job "Mechanics Lab timings" is gone. The wave
+is 20 jobs. Expected: server machines about 9-10 min each, a whole run about 15 min.
+
+**Checks:** CI's next run: both server machines green with every part's skip check, the timings
+and the Alpine check passing on machine 1 (with Java 25 first on the PATH), no job starting late,
+and its finish time.
