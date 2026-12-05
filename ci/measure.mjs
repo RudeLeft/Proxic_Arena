@@ -18,6 +18,18 @@
 //   node ci/measure.mjs session [--runs 1] [--out DIR]   (P11-E15: half an hour, then three games)
 //   node ci/measure.mjs timeline-chart DIR
 //   node ci/measure.mjs compare DIR [--against BEFORE_DIR]
+//   node ci/measure.mjs touched [--base REF | --range A..B | --files a,b] [--runs 3] [--out DIR]
+//
+// `touched` (spec 0152) runs only the measures the change needs, as the touch
+// map (ci/touch-map.json, ci/touch.mjs) names them: none for a page-only change,
+// the four board measures (redraw's bench and game, repaint's repaint and busy
+// board) for a battlefield change. Each into DIR/<measure>/, three runs as
+// always; run it once on each side of an A/B and compare each folder with
+// `compare DIR/<measure> --against BEFORE/<measure>`.
+//
+// The measures play the decks CI builds (Test Deck/green-deck.zip, karn-deck.zip):
+// a missing one is built first (ci/ci-decks.mjs), and one that cannot be built
+// stops the run, rather than letting every game measure skip itself (spec 0152).
 //
 // `redraw` is frontend/tools/measure/redraw.spec.ts (the replayed table and
 // the real game, which also writes the wire numbers); `repaint` is
@@ -31,6 +43,8 @@
 // and `compare` writes DIR/summary.md and DIR/summary.json. With --against,
 // every median is shown beside the BEFORE folder's, with the change.
 import { spawnSync } from "node:child_process";
+import { buildDecks, ciDecks, missingDecks } from "./ci-decks.mjs";
+import { changedFiles, loadMap, select } from "./touch.mjs";
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -138,16 +152,37 @@ function compare(dir, against) {
     console.log(`[measure] ${unsteady} numbers outside ±10%; ${join(dir, "summary.md")}`);
 }
 
-function run(spec, runs, out, env, projects, grep) {
+/** The decks the game measures play, built if missing; a deck that cannot be made stops here. */
+async function decksFor(spec) {
+    const zips = spec === "timeline.spec.ts" ? ["green-deck.zip", "karn-deck.zip"] : ["green-deck.zip"];
+    const decks = ciDecks().filter((d) => zips.includes(d.zip));
+    const missing = missingDecks(decks);
+    if (missing.length === 0) return;
+    console.log(`[measure] building ${missing.join(", ")} (ci/ci-decks.mjs)`);
+    const built = await buildDecks(decks.filter((d) => missing.includes(d.zip)));
+    const still = missingDecks(decks);
+    if (built.some((b) => !b.ok) || still.length) {
+        for (const b of built.filter((b) => !b.ok)) console.error(b.text);
+        console.error(`[measure] no ${still.join(", ")}: the game measures would skip themselves. Stopped.`);
+        process.exit(1);
+    }
+}
+
+// Playwright's own command line, run by this Node with no shell: a shell on
+// Windows split a --grep holding "|" or a space into pieces (spec 0152).
+const playwrightCli = join(frontend, "node_modules", "@playwright", "test", "cli.js");
+
+async function run(spec, runs, out, env, projects, grep) {
+    if (spec !== "loading.spec.ts" || env.PROXIC_LOAD_GAME !== "0") await decksFor(spec);
     for (let k = 1; k <= runs; k++) {
         for (const project of projects) {
             const runDir = join(out, `run-${k}`);
             mkdirSync(runDir, { recursive: true });
             console.log(`[measure] ${spec} run ${k}/${runs} (${project}) -> ${runDir}`);
             const r = spawnSync(
-                "npx",
+                process.execPath,
                 [
-                    "playwright",
+                    playwrightCli,
                     "test",
                     "-c",
                     "playwright.measure.config.ts",
@@ -163,7 +198,6 @@ function run(spec, runs, out, env, projects, grep) {
                 {
                     cwd: frontend,
                     stdio: "inherit",
-                    shell: process.platform === "win32",
                     env: { ...process.env, ...env, PROXIC_MEASURE_OUT: runDir },
                 },
             );
@@ -174,6 +208,19 @@ function run(spec, runs, out, env, projects, grep) {
         }
     }
     compare(out);
+}
+
+/** One measure of the touch map (ci/touch-map.json "measures"): its spec, options and grep. */
+async function runNamed(name, def, runs, out) {
+    const cpu = { PROXIC_MEASURE_CPU: opt("cpu", "1,4") };
+    if (def.measure === "redraw" || def.measure === "repaint")
+        await run(`${def.measure}.spec.ts`, runs, out, cpu, ["chromium"], def.grep);
+    else if (def.measure === "timeline") {
+        await run("timeline.spec.ts", runs, out, cpu, ["chromium"], def.grep);
+        timelineChart(out);
+    } else if (def.measure === "loading")
+        await run("loading.spec.ts", runs, out, { PROXIC_LOAD_LINKS: opt("links", "local,slow4g,live,poor") }, opt("engines", "chromium,webkit").split(","), def.grep);
+    else throw new Error(`touch-map.json: measure ${name} is "${def.measure}", which this script does not run`);
 }
 
 const pwOutput = opt("pw-output") ? resolve(opt("pw-output")) : null;
@@ -190,18 +237,32 @@ if (what === "compare") {
 } else if (what === "session") {
     // P11-E15: one long session (heap and timers are counts, not timings): one run by default.
     const out = resolve(opt("out", join(frontend, "test-results", "measure", `session-${stamp}`)));
-    run("session.spec.ts", Number(opt("runs", "1")), out, {}, ["chromium"], opt("grep"));
+    await run("session.spec.ts", Number(opt("runs", "1")), out, {}, ["chromium"], opt("grep"));
+} else if (what === "touched") {
+    const map = loadMap();
+    const files = opt("files")?.split(",").filter(Boolean) ?? null;
+    const sel = select(changedFiles({ base: opt("base", "origin/main"), range: opt("range"), files }), map);
+    const names = Object.keys(sel.measures);
+    if (names.length === 0) {
+        console.log("[measure] this change needs no speed comparison (ci/touch-map.json)");
+        process.exit(0);
+    }
+    const out = resolve(opt("out", join(frontend, "test-results", "measure", `touched-${stamp}`)));
+    console.log(`[measure] this change needs: ${names.join(", ")} (${Number(opt("runs", "3"))} runs each) -> ${out}`);
+    for (const name of names) console.log(`  ${name}: ${sel.measures[name][0]}${sel.measures[name].length > 1 ? ` and ${sel.measures[name].length - 1} more` : ""}`);
+    for (const name of names) await runNamed(name, map.measures[name], Number(opt("runs", "3")), join(out, name));
+    console.log(`[measure] done. Compare each with the other side: node ci/measure.mjs compare ${join(out, "<measure>")} --against <before>/<measure>`);
 } else if (what === "redraw" || what === "repaint" || what === "loading" || what === "timeline") {
     const runs = Number(opt("runs", "3"));
     const out = resolve(opt("out", join(frontend, "test-results", "measure", `${what}-${stamp}`)));
     const grep = opt("grep");
     if (what === "redraw" || what === "repaint")
-        run(`${what}.spec.ts`, runs, out, { PROXIC_MEASURE_CPU: opt("cpu", "1,4") }, ["chromium"], grep);
+        await run(`${what}.spec.ts`, runs, out, { PROXIC_MEASURE_CPU: opt("cpu", "1,4") }, ["chromium"], grep);
     else if (what === "timeline") {
-        run("timeline.spec.ts", runs, out, { PROXIC_MEASURE_CPU: opt("cpu", "1,4") }, ["chromium"], grep);
+        await run("timeline.spec.ts", runs, out, { PROXIC_MEASURE_CPU: opt("cpu", "1,4") }, ["chromium"], grep);
         timelineChart(out);
     } else
-        run(
+        await run(
             "loading.spec.ts",
             runs,
             out,

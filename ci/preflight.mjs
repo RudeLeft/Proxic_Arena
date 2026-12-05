@@ -472,7 +472,7 @@ async function preflight(opts) {
     skipCheck.reportsMissing = [...browserRuns, ...speedRuns].filter((r) => !existsSync(r.report)).length;
     say(`skips: ${skipCheck.skipped.length} (${skipCheck.unexpected.length} that CI would not make)`);
   } else if (browser) {
-    say(`browser: NOT RUN (${!gateOk ? "the gate failed; --keep-going runs it anyway" : !decks.ok ? "a deck is missing" : "the stacks did not start"})`);
+    say(`browser: NOT RUN (${!decks.ok ? "a deck is missing" : !stacksResult.ok ? "the stacks did not start" : "the gate failed; --keep-going runs it anyway"})`);
   }
 
   // The summary.

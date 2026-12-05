@@ -9,10 +9,10 @@
   ],
   "speed": ["match-speed.spec.ts", "bench-scenes.spec.ts"],
   "measures": {
-    "redraw-bench": { "measure": "redraw", "grep": "^bench:", "board": true },
-    "redraw-game": { "measure": "redraw", "grep": "^game:", "board": true },
-    "repaint": { "measure": "repaint", "grep": "^repaint:", "board": true },
-    "busy-board": { "measure": "repaint", "grep": "^busy board:", "board": true },
+    "redraw-bench": { "measure": "redraw", "grep": "bench: ", "board": true },
+    "redraw-game": { "measure": "redraw", "grep": "game: ", "board": true },
+    "repaint": { "measure": "repaint", "grep": "repaint: what", "board": true },
+    "busy-board": { "measure": "repaint", "grep": "busy board: ", "board": true },
     "timeline": { "measure": "timeline" },
     "loading": { "measure": "loading" }
   },
