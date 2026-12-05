@@ -61,3 +61,8 @@ frontend/playwright-report/
 # local/; git worktrees live in .worktrees/. Neither is ever committed.
 /local/
 /.worktrees/
+
+# Spec 0152: the local preflight's logs and reports (ci/preflight.mjs), and
+# the build-info file `tsc -b` leaves beside the frontend's tsconfig.
+/.preflight/
+frontend/tsconfig.tsbuildinfo

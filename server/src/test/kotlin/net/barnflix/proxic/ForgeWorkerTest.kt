@@ -176,7 +176,7 @@ class ForgeWorkerTest {
                     if (entry.name == "worker-info.properties") {
                         out.write(
                             """
-                            proxic.version=${BuildInfo.PROXIC_VERSION}
+                            worker.version=0.1.0
                             protocol.version=$protocol
                             forge.commit=$commit
                             forge.release=${BuildInfo.FORGE_RELEASE}

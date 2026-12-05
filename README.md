@@ -550,8 +550,8 @@ Generate a session secret with `openssl rand -hex 32`.
 AGENTS.md                  operating contract — read first
 ROADMAP.md                 what is built, what is next, how work happens
 CHANGELOG.md               plain-English notes per release
-VERSION                    the release number, for people (nothing reads it)
-forge-pin.properties       the pinned Forge commit and the app version the build reads
+VERSION                    the release number; the server build reads it (spec 0152)
+forge-pin.properties       the pinned Forge commit (no app version: a release leaves it alone)
 
 server/                    Kotlin/Ktor — HTTP, WS, sessions
 forge-worker/              Java/Maven — Forge, one JVM per match

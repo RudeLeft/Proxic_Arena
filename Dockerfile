@@ -55,6 +55,11 @@ RUN chmod +x gradlew && \
     done; exit 1
 COPY server/ server/
 COPY protocol/ protocol/
+# The release number (spec 0152), after the libraries: Gradle reads it only
+# when it writes build-info.properties, so a release rebuilds the server's
+# own code and nothing above it. (It was in forge-pin.properties, which the
+# library download and the worker stage both copy.)
+COPY VERSION ./
 # Tests are NOT run here. They need Docker (Testcontainers), and a
 # build that silently skipped them would be the false-green this
 # project keeps rejecting. CI runs them on the host.

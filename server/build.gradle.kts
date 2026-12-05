@@ -113,9 +113,19 @@ val forgePin = Properties().apply {
     rootProject.file("forge-pin.properties").inputStream().use { load(it) }
 }
 
+// The app's release number lives in VERSION (spec 0152), not in the pin
+// file: it changes every release, and the image build copies the pin file
+// in before downloading the libraries, so a version there made every
+// release re-download them (and rebuild the worker, which filters the same
+// file). Read when the task runs, not while Gradle configures, so the image
+// can copy VERSION in after that download: a release only rebuilds the
+// server's own code.
+val appVersion = providers.fileContents(rootProject.layout.projectDirectory.file("VERSION")).asText.map { it.trim() }
+
 val generateBuildInfo = tasks.register<WriteProperties>("generateBuildInfo") {
     destinationFile.set(layout.buildDirectory.file("generated/resources/build-info.properties"))
     forgePin.forEach { k, v -> property(k.toString(), v.toString()) }
+    property("proxic.version", appVersion)
 }
 
 sourceSets.main {
@@ -249,5 +259,16 @@ tasks.test {
         "3" -> exclude(shardOne + shardTwo)
         null -> Unit
         else -> throw GradleException("testShard is 1, 2 or 3")
+    }
+    // Spec 0152: the local preflight (ci/preflight.mjs) runs the three parts
+    // at once, as three Gradle runs of one checkout, after one run compiled
+    // everything. Each part then needs its own results folders, or each run
+    // would clear and overwrite the others' (-PtestResults=shard-1, ...). CI
+    // runs one part per machine and keeps the usual folders.
+    project.findProperty("testResults")?.toString()?.let { name ->
+        require(Regex("[A-Za-z0-9-]+").matches(name)) { "testResults is a folder name" }
+        binaryResultsDirectory.set(layout.buildDirectory.dir("test-results/$name/binary"))
+        reports.junitXml.outputLocation.set(layout.buildDirectory.dir("test-results/$name"))
+        reports.html.outputLocation.set(layout.buildDirectory.dir("reports/tests/$name"))
     }
 }

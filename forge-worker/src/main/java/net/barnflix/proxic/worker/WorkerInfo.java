@@ -50,8 +50,14 @@ public final class WorkerInfo {
         return value;
     }
 
+    /**
+     * The worker jar's own version (its pom), since spec 0152: the app's
+     * release number moved to VERSION, so that a release no longer
+     * rebuilds the worker. Nothing compares it; the commit is what the
+     * server checks.
+     */
     public static String workerVersion() {
-        return required("proxic.version");
+        return required("worker.version");
     }
 
     public static int protocolVersion() {

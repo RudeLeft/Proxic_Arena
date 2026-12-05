@@ -337,7 +337,7 @@ setting in backticks (`ktorVersion`, `react-router`, `postgres`,
 value in backticks (a digest as its first 12 characters). It also fails
 when such a row's version cell holds a backticked value the code does not
 set, so an old version cannot linger. Our own release number
-(`forge-pin.properties` `proxic.version`, `VERSION`) is not listed: it
+(`VERSION`; spec 0152 moved it out of `forge-pin.properties`) is not listed: it
 changes with every release. Versions in the code that the check does not
 read (the lockfiles' transitive versions, CI's unpinned tools) are kept
 here by hand at each audit.

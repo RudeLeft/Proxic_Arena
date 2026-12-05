@@ -3,6 +3,16 @@
 **/node_modules/
 .gradle/
 frontend/dist/
+# Spec 0152: what a local gate run leaves behind. The image builds the
+# worker itself (Stage 3), so a host's forge-worker/target/ (rewritten by
+# every `mvn test`) only made the worker stage, and its tests, rebuild; the
+# browser suite's results and tsc's build-info file did the same to the
+# frontend stage. None of them is read by the build.
+forge-worker/target/
+frontend/test-results/
+frontend/playwright-report/
+frontend/tsconfig.tsbuildinfo
+.preflight/
 
 # Never ship these into an image (GIT-001, §1.46).
 .env
