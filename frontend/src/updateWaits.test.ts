@@ -14,7 +14,7 @@ import {
 } from "./lobby";
 import { EMPTY_MATCH, reduceMatch, type Snapshot } from "./match";
 import { SERVER_UPDATE_WORDS, resultText, serverWasUpdated } from "./matchText";
-import { updateNoticeFor, updateWaitingNotice, versionWaits } from "./notices";
+import { updateNoticeFor, updateWaitingNotice } from "./notices";
 import { SAFE_TO_UPDATE, runningGameText } from "./admin";
 import { endingWords } from "./battlefield/GameScreen";
 
@@ -63,11 +63,13 @@ describe("the lobby while an update waits (F-0056-A)", () => {
   });
 });
 
-describe("the notice in a game (F-0056-B)", () => {
+describe("the notice (F-0056-B; spec 0153)", () => {
   it("says it plainly and stays: no close, no fade, nothing to click", () => {
     const notice = updateWaitingNotice();
+    expect(notice.label).toBe("Update");
+    expect(notice.tone).toBe("blue");
     expect(`${notice.title} — ${notice.line}`).toBe(
-      "An update is coming — Finish your game as usual. New games start again in a few minutes.",
+      "An update is coming — New games start again in a few minutes. A game already being played finishes as usual.",
     );
     expect(notice.close).toBeUndefined();
     expect(notice.fadeMs).toBeUndefined();
@@ -75,13 +77,10 @@ describe("the notice in a game (F-0056-B)", () => {
   });
 });
 
-describe("who sees the notice (F-0056-B)", () => {
-  it("a player in a game, while it waits; nobody once it is off or the game is over", () => {
-    const playing = versionWaits("/game", "RUNNING");
-    expect(updateNoticeFor(true, playing)?.key).toBe("update-waiting");
-    expect(updateNoticeFor(false, playing)).toBeNull();
-    expect(updateNoticeFor(true, versionWaits("/play", null))).toBeNull();
-    expect(updateNoticeFor(true, versionWaits("/game", "ENDED"))).toBeNull();
+describe("who sees the notice (F-0056-B; spec 0153)", () => {
+  it("everybody, on every page, while it waits; nobody once it is off", () => {
+    expect(updateNoticeFor(true)?.key).toBe("update-waiting");
+    expect(updateNoticeFor(false)).toBeNull();
   });
 });
 

@@ -48,6 +48,7 @@ vi.mock("./shell/LobbyConnection", () => ({
 
 import LobbyPage from "./LobbyPage";
 import { PageNoticesProvider, usePageNotices } from "./shell/PageNotices";
+import { NoticeStack } from "./NoticeStack";
 
 const NOW = Date.now();
 const me = { userId: "u-pat", username: "pat", displayName: "Pat", role: "PLAYER" };
@@ -395,17 +396,18 @@ describe("the invitation's pop-up (spec 0133, question A; UI-004)", () => {
   });
 });
 
-describe("the Lobby page while an update is coming (spec 0146)", () => {
-  it("Open a room is off and says why; it comes back when the hold ends", async () => {
+describe("the Lobby page while an update is coming (spec 0146; spec 0153)", () => {
+  it("Open a room is off, with no line beside it; it comes back when the hold ends", async () => {
     held.lobby = patsLobby({ invitation: null, updateWaiting: true });
     const view = await lobbyPage();
     const head = document.querySelector(".pa-page-head") as HTMLElement;
     const open = within(head).getByRole<HTMLButtonElement>("button", { name: "Open a room" });
     expect(open.disabled).toBe(true);
-    expect(within(head).getByRole("status").textContent).toBe(
-      "An update is coming. New games start again in a few minutes.",
-    );
-    expect(open.getAttribute("aria-describedby")).toBe(within(head).getByRole("status").id);
+    // Spec 0153 — the reason is the page's Update notice, not a line here.
+    expect(head.querySelector(".pa-room-warning")).toBeNull();
+    expect(within(head).queryByRole("status")).toBeNull();
+    expect(head.textContent).not.toContain("An update is coming");
+    expect(open.getAttribute("aria-describedby")).toBeNull();
 
     held.lobby = patsLobby({ invitation: null, updateWaiting: false });
     view.rerender(
@@ -419,4 +421,55 @@ describe("the Lobby page while an update is coming (spec 0146)", () => {
     ).toBe(false);
     expect(within(head).queryByRole("status")).toBeNull();
   });
+});
+
+describe("the Update notice on every page (spec 0153)", () => {
+  afterEach(() => vi.useRealTimers());
+
+  const stackOn = (path: string) => {
+    serve();
+    const tree = () => (
+      <MemoryRouter initialEntries={[path]}>
+        <PageNoticesProvider>
+          <Routes>
+            <Route path="*" element={<Stack />} />
+          </Routes>
+        </PageNoticesProvider>
+      </MemoryRouter>
+    );
+    const view = render(tree());
+    return { view, again: () => view.rerender(tree()) };
+  };
+  function Stack() {
+    return <NoticeStack notices={usePageNotices()} place="page" />;
+  }
+  const card = () => document.querySelector<HTMLElement>('[data-notice="update-waiting"]');
+
+  for (const path of ["/play", "/hall", "/decks", "/account", "/admin", "/game", "/watch/r"]) {
+    it(`is on ${path} while the hold is on, with no close and no fade, and goes when it ends`, () => {
+      vi.useFakeTimers();
+      held.lobby = patsLobby({ invitation: null, updateWaiting: true });
+      const { view, again } = stackOn(path);
+      const shown = card();
+      expect(shown).not.toBeNull();
+      expect(shown?.className).toContain("pa-note-blue");
+      expect(shown?.querySelector(".pa-note-label")?.textContent).toBe("Update");
+      expect(shown?.querySelector(".pa-note-title")?.textContent).toBe("An update is coming");
+      expect(shown?.querySelector(".pa-note-line")?.textContent).toBe(
+        "New games start again in a few minutes. A game already being played finishes as usual.",
+      );
+      expect(shown?.querySelector(".pa-note-close")).toBeNull();
+      expect(shown?.querySelector(".pa-note-bar")).toBeNull();
+      // News fades after NEWS_MS (8 s); this one is still there well after.
+      act(() => {
+        vi.advanceTimersByTime(30_000);
+      });
+      expect(card()).not.toBeNull();
+
+      held.lobby = patsLobby({ invitation: null, updateWaiting: false });
+      again();
+      expect(card()).toBeNull();
+      view.unmount();
+    });
+  }
 });

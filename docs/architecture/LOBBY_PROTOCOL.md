@@ -227,7 +227,7 @@ Anything else is answered `ERROR` / `UNKNOWN_TYPE`.
 | `REACTION` | somebody reacted to a chat line (`lineId` is the line's `messageId`), or took it back (`on: false`) | everybody |
 | `ERROR` | a refusal | the asker |
 | `SESSION_ENDED` | your session was revoked | the connection |
-| `UPDATE_WAITING` | `on`: whether the update hold is on (spec 0056; since spec 0146 "Update coming", also on by itself when a newer release is published, or while the server waits for games before a stop) -- while it is, no room opens and no new game starts and the room says why; a room with no game closes 10 minutes in (`ROOMS`' `updateClosesAt`); a player in a game sees a notice until it is off. Sent on every connect, and to everybody when it changes (with `ROOMS` again) | every connection |
+| `UPDATE_WAITING` | `on`: whether the update hold is on (spec 0056; since spec 0146 "Update coming", also on by itself when a newer release is published, or while the server waits for games before a stop) -- while it is, no room opens and no new game starts and the room says why; a room with no game closes 10 minutes in (`ROOMS`' `updateClosesAt`); every page shows the Update notice until it is off (spec 0153; a player in a game only, before it). Sent on every connect, and to everybody when it changes (with `ROOMS` again) | every connection |
 | `RENAMED` | an administrator changed your display name (`displayName`): told once, at once if you are here, else on your next connect (spec 0041 Amendment 3) | every tab of that user |
 
 `ROOM` is sent **once per member**, not once to all of them, because

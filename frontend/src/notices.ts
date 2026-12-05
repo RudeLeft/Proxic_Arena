@@ -174,9 +174,9 @@ export function versionWaits(pathname: string, matchStatus: string | null): bool
 }
 
 /**
- * Spec 0056 — the owner is waiting to update: a player in a game is told,
- * and the card stays (no ×, no fade) until the update stops waiting. Its
- * words are the owner-approved sentence, as a title and its line.
+ * Spec 0056 — the owner is waiting to update, and the card stays (no ×, no
+ * fade) until the update stops waiting. Spec 0153 — on every page, not only
+ * in a game, with the owner-approved words as a title and its line.
  */
 export function updateWaitingNotice(): Notice {
   return {
@@ -186,14 +186,19 @@ export function updateWaitingNotice(): Notice {
     // Spec 0146 — the owner's words, "An update is coming — new games start
     // again in a few minutes.", as a title and its line (no dash).
     title: "An update is coming",
-    line: "Finish your game as usual. New games start again in a few minutes.",
+    // Spec 0153 — one line for every page, a game included.
+    line: "New games start again in a few minutes. A game already being played finishes as usual.",
     actions: [],
   };
 }
 
-/** Spec 0056 — the card, only for a player in a game while the update waits. */
-export function updateNoticeFor(updateWaiting: boolean, inGame: boolean): Notice | null {
-  return updateWaiting && inGame ? updateWaitingNotice() : null;
+/**
+ * Spec 0153 — the card, on every page while the update waits (spec 0056
+ * showed it only in a game). It goes when the hold ends: the server says
+ * UPDATE_WAITING off, or a restarted server says it on connect.
+ */
+export function updateNoticeFor(updateWaiting: boolean): Notice | null {
+  return updateWaiting ? updateWaitingNotice() : null;
 }
 
 /** The questions waiting, as a key: an invitation's room, a request's asker. */

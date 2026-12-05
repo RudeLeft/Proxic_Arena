@@ -30,8 +30,9 @@ workflow, with its tag (and "Only say what would move" off).
 (nothing about the server or its players is sent). When that is newer
 than itself, **Update coming** turns on by itself:
 
-- no new room opens and no new game starts (the lobby says "An update is
-  coming. New games start again in a few minutes.");
+- no new room opens and no new game starts; every page shows the blue
+  Update notice, top right, "An update is coming" (spec 0153), until the
+  hold ends;
 - games being played carry on to the end;
 - a room with no game gets 10 minutes (its players see the count), then
   closes and its players are told why.

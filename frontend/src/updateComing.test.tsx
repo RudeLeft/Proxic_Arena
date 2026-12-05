@@ -194,10 +194,10 @@ describe("the lobby while an update is coming (spec 0146)", () => {
     );
   });
 
-  it("a player in a game is told the update is coming, and that the game carries on", () => {
+  it("every page is told the update is coming, and that a game carries on (spec 0153)", () => {
     const notice = updateWaitingNotice();
     expect(`${notice.title}: ${notice.line}`).toBe(
-      "An update is coming: Finish your game as usual. New games start again in a few minutes.",
+      "An update is coming: New games start again in a few minutes. A game already being played finishes as usual.",
     );
   });
 });

@@ -46,7 +46,6 @@ import {
   type RoomView,
   updateClosesText,
   updateReason,
-  UPDATE_WAITING_ROOM,
 } from "./lobby";
 import {
   avatarOf,
@@ -315,17 +314,13 @@ export default function LobbyPage() {
               <button
                 type="submit"
                 className="pa-btn pa-btn-main"
+                // Spec 0146 — no room opens while an update is coming (the server
+                // refuses too). Spec 0153 — the reason is the page's Update notice,
+                // top right, not a line here.
                 disabled={busy || lobby.updateWaiting}
-                aria-describedby={lobby.updateWaiting ? `${nameId}-update` : undefined}
               >
                 Open a room
               </button>
-              {/* Spec 0146 — no room opens while an update is coming (the server refuses too). */}
-              {lobby.updateWaiting && (
-                <p className="pa-room-warning" role="status" id={`${nameId}-update`}>
-                  {UPDATE_WAITING_ROOM}
-                </p>
-              )}
             </form>
           )}
         </header>

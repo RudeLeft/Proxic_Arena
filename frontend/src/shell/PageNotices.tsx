@@ -276,8 +276,8 @@ export function PageNoticesProvider({ children }: { children: ReactNode }) {
         fadeMs: NEWS_MS,
       });
     }
-    // Spec 0056 — in a game while the owner waits to update: said, and kept.
-    const update = updateNoticeFor(lobby.updateWaiting, inGame);
+    // Spec 0056 / 0153 — while the owner waits to update: said on every page, and kept.
+    const update = updateNoticeFor(lobby.updateWaiting);
     if (update) list.push(update);
     // A new version during a game waits until the game is over.
     if (stale && !versionClosed && !inGame) {
