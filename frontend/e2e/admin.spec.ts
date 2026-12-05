@@ -107,10 +107,12 @@ test("an administrator invites someone, who makes their own account; then sends 
     await admin.getByRole("button", { name: "+ Invite" }).click();
     const form = admin.getByRole("region", { name: "Invite someone" });
     await form.getByLabel("Their email address").fill(invited);
-    // Spec 0154 (the owner's wording).
-    await expect(
-      form.getByText("They choose a display name and password.", { exact: false }),
-    ).toBeVisible();
+    // Spec 0154: the note never speaks of a username. (Its "They choose a
+    // display name and password." shows only with an email account set up,
+    // which this stack has not: email0154pages.test.tsx and the real-click
+    // run read it.)
+    await expect(form.locator(".pa-admin-invite-note")).toContainText("48 hours");
+    await expect(form.locator(".pa-admin-invite-note")).not.toContainText(/username/i);
     await form.getByRole("button", { name: /Make the link|Send invitation/ }).click();
     const link = await admin.getByRole("textbox", { name: "The link to send" }).inputValue();
     expect(link).toMatch(/\/join#.{40,}$/);
