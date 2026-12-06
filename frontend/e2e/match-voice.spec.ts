@@ -115,7 +115,7 @@ test("Voice Chat lists who is in voice, and Join voice opens the table's channel
     await shot(host, "lobby-voice-empty", box);
 
     // The box sits above Chat, and Chat still has the rest of the column.
-    const chat = host.getByRole("region", { name: "Chat" });
+    const chat = host.getByRole("region", { name: "Chat", exact: true });
     const [boxAt, chatAt] = [await box.boundingBox(), await chat.boundingBox()];
     expect(boxAt!.y + boxAt!.height).toBeLessThanOrEqual(chatAt!.y);
     expect(chatAt!.height).toBeGreaterThan(240);

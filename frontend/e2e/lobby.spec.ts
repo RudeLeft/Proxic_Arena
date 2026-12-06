@@ -162,7 +162,7 @@ test("chat: the time by the name, your own lines, emoji, reactions and New, and 
   // Spec 0007, C1-C7, between two real players.
   await twoPlayers(browser, async (one, two) => {
     const stamp = Date.now();
-    const chat = (page: Page) => page.getByRole("region", { name: "Chat" });
+    const chat = (page: Page) => page.getByRole("region", { name: "Chat", exact: true });
     const message = (page: Page, text: string) =>
       chat(page).locator(".pa-chat-msg", { hasText: text });
 
@@ -267,7 +267,7 @@ test("a player idle for 5 minutes shows away to the other, on the list, the seat
         where.getByRole("img", { name: new RegExp(`^${secondUser}, ${state.source}`, "i") });
       const seat = seatOf(host, secondUser);
       const row = playerRow(host, secondUser);
-      const chat = host.getByRole("region", { name: "Chat" });
+      const chat = host.getByRole("region", { name: "Chat", exact: true });
       await expect(badge(row, /online/)).toBeVisible();
 
       await guest.mouse.move(5, 5);
@@ -630,7 +630,7 @@ test("the Hall of Champions has its own page, fits one screen, and the season le
   if (me.user.userId === leader.userId) {
     await page.getByLabel("Message the lobby").fill(`crowned ${Date.now()}`);
     await page.getByRole("button", { name: "Send" }).click();
-    const chat = page.getByRole("region", { name: "Chat" });
+    const chat = page.getByRole("region", { name: "Chat", exact: true });
     await expect(chat.getByRole("img", { name: "Reigning Proxic Champion" }).first()).toBeVisible();
     return;
   }
