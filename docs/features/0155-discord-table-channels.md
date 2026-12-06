@@ -86,6 +86,9 @@ Click-by-click steps go in `docs/operations/` with the build.
   errors.
 - The player-words check.
 - A run against the owner's real server once it is set up, with screenshots.
+  **Done 2026-12-06 on 1.87.0, by the owner:** Admin's Discord box saved and "Connected"; the
+  bot made **Lobby** and **Proxic Tables** on the real server; the owner reported "It looks like
+  everything is working". No screenshots were taken.
 
 ## As built (2026-12-05) -- what was built, not a change to the spec
 
