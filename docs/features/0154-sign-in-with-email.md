@@ -103,3 +103,134 @@ password you entered is incorrect." Wherever a password is typed a second time, 
 - Browser: every spec signs in by email; sharing by display name; a real-click run of invitation →
   create account → sign in → reset → change email with its confirmation, with screenshots.
 - `node ci/preflight.mjs` before every push.
+
+## As built (2026-12-05)
+
+**The switch, and why it cannot lock anybody out (decision 2).** Two migrations:
+
+- `V044__email_sign_in_prepare.sql` always runs and can fail on no data: the username columns become
+  optional (new accounts have none), the table `email_change` (decision 3), and the view
+  `email_sign_in_blocker` (one row per account and reason: `NO_EMAIL`, `SHARED_EMAIL`, `SHARED_NAME`;
+  emails and names compared trimmed and in lower case). It is the one definition both Admin and the
+  switch read, so they cannot disagree. Disabled accounts count too: the switch's NOT NULL and
+  unique indexes cover every row (decision 2 says "active"; a disabled account with no email would
+  still block the index, so Admin lists it with a "Disabled" tag).
+- `V045__email_sign_in_switch.sql` is the switch. Its first statement raises while the view has a
+  row, naming the display names and reasons; PostgreSQL runs a migration in one transaction, so a
+  refusal leaves the database exactly as it was and Flyway records nothing (`EmailSwitchTest`,
+  four refusal cases). Otherwise: emails trimmed and lower-cased, `email` NOT NULL with a unique
+  index, display names unique (`lower(trim(display_name))`), `sign_in_event` and the
+  account-targeted `admin_action` rows rewritten from usernames to that account's email (decision
+  4; rows naming no account, and room, "email", "belt" and "server" targets, keep their text), and
+  `username` / `username_normalized` dropped.
+
+**Design chosen: a start-up hold, plus the migration's own refusal.** A refusing Flyway migration
+does not stop this server from starting (`Application.kt` logs "migration failed; continuing
+degraded"), but it would log a failed migration at every start and hold every later migration
+behind it without a word. So `Database.migrate` asks first: when V045 is pending it applies
+everything up to V044, reads `EmailSwitch.blockers`, and while the list has a row logs one line
+("email sign-in is not switched on yet: six accounts to fix on the Admin page first: Ash (no
+email); ...", display names only, never an email) and starts normally. While held, nobody is locked
+out: `findForLogin` (`auth/Accounts.kt`) matches a typed email only when exactly one account has it,
+and a name with no "@" as the username it was; `EmailSwitch.switched` asks the database on each
+sign-in until it has seen the switch. Admin's Accounts tab shows the list ("Before Email Sign-In",
+carried in `GET /api/admin/accounts` as `beforeEmailSignIn`, so the page reads nothing more). Each
+fix on Admin (Change email, Change display name) and `arena-admin set-email` calls
+`EmailSwitch.tryNow`, which runs V045 the moment the list is empty: **no restart, no second
+release**. V045 still checks the same view itself, so a switch started any other way cannot lock
+anybody out either. Migrations after V045 wait with it while it is held (a future spec's migration
+on a held server would wait until the owner finishes the list).
+
+**Release-plan proposal (the owner decides).** One release is safe: on update, the live server holds
+the switch, keeps everyone signing in as today (with the Sign In box now labelled "Email": accounts
+with no email type their old sign-in name into it), and Admin lists what to fix; the switch happens
+when the last fix is saved. Before the update, the owner can read which accounts will be listed
+with `arena-admin list` (it shows "(no email)") and decide whether to fix some first from today's
+Admin. The alternative (the list in one release, V045 in the next) is not needed with the hold, and
+would ship the same code twice.
+
+**Who stopped receiving a username (and never receives an email)** (HID-001):
+`lobby/LobbyHub.kt` `PresenceEntry` (no username field); `lobby/LobbyMessages.kt` `PRESENCE`,
+`PRESENCE_JOINED` / `PRESENCE_LEFT`, `INVITED.from`, `CHAT.from`; `lobby/DirectoryMessages.kt`
+`PLAYERS`; `lobby/AccountNames.kt`; `lobby/InvitationDesk.kt` (invitation and ask-to-join senders);
+`room/Rooms.kt` `RoomMember`, `room/RoomView.kt` `RoomMemberView`, `room/RoomStore.kt`;
+`deck/DeckSharing.kt` `ShareCandidate` (now `userId` + `displayName`) and `ShareRecipient`,
+`deck/DeckRoutes.kt` `ShareRecipientView` / `ShareRequest` (sharing by `userId`); and the account's
+own `HELLO` frame (`auth/UserSocket.kt`). Admin sees emails where it saw usernames
+(`AdminAccountView`, `AdminComputerView`, `SignInView.email`, reports' `email`); its sentences use
+display names. The Deck Builder's device-link reply (`auth/DeviceRoutes.kt` `DeviceUserView`) keeps a
+`username` field carrying the display name: **Deck Builder 1.4.8 reads it** (read-only check of
+`Proxic_Deck_Builder/mtgdb/arena/connection.py` `link_device`: `user["username"]` is required, a
+missing one is "Proxic Arena sent an answer this version cannot read"; `ui/arena_connection.py`
+shows it when there is no display name). Dropping it is the Deck Builder chat's half (ISO-002).
+
+**Files.** Server: `auth/Accounts.kt` (`User.email`, `SignInNames`, `DisplayNames.taken` and
+`TAKEN`, `AccountRefused`, `createUser(email, password, role, displayName)`, `findByEmail`,
+`passwordMatches`, `findForLogin`), `auth/EmailSwitch.kt`, `auth/EmailChanges.kt`,
+`auth/EmailAddresses.kt` (`set` refuses a used address, `taken`, `usedByAnother`),
+`auth/AuthRoutes.kt` (`LoginRequest.email`, the new error), `auth/LoginThrottle.kt`,
+`auth/SignInLog.kt`, `auth/Invites.kt` / `InviteRoutes.kt` (join without a username;
+`Invites.hasAccount`), `auth/PasswordResets.kt` (`ResetDesk.requestEmailChange`, `emailChanged`,
+`confirmLinkFor`; reset peek returns the email), `auth/ResetRoutes.kt`, `auth/AccountRoutes.kt`
+(`POST /api/auth/email` sends a link, `POST /api/auth/email/confirm`), `auth/SignedInGate.kt`,
+`auth/AccountEmails.kt` (approved wording; `confirmEmail`), `auth/Renames.kt`, `auth/AdminTool.kt`
+(`create <email> --name`, `set-email`), `auth/AuthEvents.kt` (`account=`, `EMAIL_CHANGED`),
+`auth/Mailer.kt` (`TestMailer`, `mailerFor`), `Database.kt`, `ServerConfig.kt` (`testMailDir`),
+`admin/AdminEmailSwitch.kt`, `admin/AdminAccounts.kt`, `AdminRoutes.kt`, `AdminResetRoutes.kt`,
+`AdminRenameRoutes.kt`, `AdminComputers.kt`, `AdminInviteRoutes.kt`, `AdminPurge*.kt`,
+`report/*`, `match/TestDeals.kt` (by email). Pages: `LoginPage.tsx`, `JoinPage.tsx`,
+`ResetPage.tsx`, `ConfirmEmailPage.tsx` (new, `/confirm-email`), `AccountPage.tsx`,
+`AccountEmail.tsx`, `AdminPage.tsx` (`BeforeEmailSignIn`), `AdminInvites.tsx`, `AdminReports.tsx`,
+`AdminRecords.tsx`, `DecksPage.tsx`, `fieldChecks.tsx`, `auth.ts`, `admin.ts`, `lobby.ts`,
+`decks.ts`, `shell/base.css`. Bootstrap: `ci/local-stack.sh`, `.github/workflows/ci.yml`,
+`frontend/e2e/match-accounts.json` (name, email, password), `frontend/e2e/helpers.ts` (`emailOf`,
+`signInAs` by email), `.env.example`, `scripts/phase5-acceptance.mjs`.
+
+**A TEST ONLY switch, added for the real-click run:** `PROXIC_TEST_MAIL_DIR` (in
+`docker-compose.local.yml` only, empty unless the shell names a folder; `scripts/check-test-switch.py`
+keeps it out of production): once an email account is set up, every email is written to that folder
+instead of being sent, so a run can follow a confirmation link.
+
+**Results (2026-12-05).**
+- Server (the preflight's three parts): 1,089 tests, 0 failed, 40 skipped (the skips CI makes too), with the new
+  `auth/EmailSwitchTest.kt` (4 refusal cases leaving the database unchanged, the hold through
+  `Database.migrate` with the log line and Admin's list, sign-in while held, the live switch on the
+  last fix; a clean database switching, rewriting the old rows and dropping the usernames),
+  `auth/EmailChangeTest.kt` (link to the new address, nothing changes until clicked, one use, one
+  hour, replaced by a newer one, ended by an administrator's change, refused when in use, the old
+  address told, limits), `admin/AdminEmailSignInTest.kt` (the hold and the switch through the real
+  server, an administrator's change at once, names and emails unique on Admin), and
+  `lobby/LobbySocketTest` "no lobby, room, invitation or chat payload carries anyone's email or a
+  username" (host, guest and a bystander). **Bites (TEST-004):** the hold test failed while
+  `Database.migrate` compared Flyway's version "045" with "45" as text (the hold never held; fixed to
+  compare versions); the hidden-information test failed, alone, with an email put into
+  `INVITED.from`.
+- Pages: vitest 178 files, 2344 tests green, with `email0154pages.test.tsx` (the three pages, the
+  Account page, the confirmation page, Admin's list and invitation hint); tsc, eslint, prettier;
+  `check-wording.py --source` 0 hits.
+- Real-click run on stack D (`PROXIC_TEST_MAIL_DIR`, Edge, 1920x1080): invitation emailed → Create
+  Your Account (Email filled in and not editable, Confirm password) → signed in → signed out → a
+  wrong password ("The email or password you entered is incorrect.") → signed in with the email typed
+  in capitals → Admin's reset (the email names no username) → Choose a New Password (the email above
+  the boxes) → the Account page's Change (a link to the new address; the email unchanged) → the link
+  → "Your Proxic Arena email is now ..." → the old address told → the new email signs in, the old one
+  is refused. Screenshots in the owner's `local/notes/p0154/` (1 to 6, and the Admin invitation
+  hint). Found and fixed on the way: an address typed into the Account page's box before the page had
+  read the current one was overwritten by it.
+- Stack data: stacks B, C and D (23, 7 and 11 accounts) each started held ("six accounts to fix":
+  the test accounts had no email; every account other runs had made by invitation already had its
+  own email and name); `ci/local-stack.sh`'s `set-email` gave the six theirs with the server
+  running, and the last one switched each stack (schema 045), as designed. No volume was removed.
+- Preflight (`node ci/preflight.mjs --stacks b,c,d --base origin/main`): run 1 stopped at the gate on
+  a timeout in an untouched vitest file (`battlefield/motion.test.ts` F-0106-A, 5,015 ms with the
+  machine busy; passes alone 3 of 3; recorded in ROADMAP's flake list). Run 2: the gate passed, and
+  the browser specs 184 passed, 1 failed, 7 skipped (none CI would not make), speed specs 16 of 16;
+  the failure was this spec's own new check in `admin.spec.ts` (the owner's invitation sentence
+  shows only with an email account, and the test stacks have none), fixed and re-run with
+  `auth.spec.ts`: 29 of 29. Run 3 (with that fix): the gate passed; browser 179 passed, 5 failed on
+  three stacks within a few minutes of each other (blank pages, an asset never answered; recorded in
+  ROADMAP's flake list), speed 16 of 16; the five files then passed alone, 33 of 33. Run 4: the gate
+  passed; browser 182 passed, 3 failed (blank pages again; the trace shows the server answering
+  sign-in in 4.2 s and "who am I" in 11.2 s, and 25 page files never answered), speed 16 of 16; the
+  two files passed alone (10 of 10). Every browser spec passed in at least one full run, and every
+  failure passed alone; **no single preflight run was all green** (see the report).
