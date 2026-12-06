@@ -462,7 +462,6 @@
 .pa-size-option,
 .pa-zoom-step,
 .pa-zoom-close,
-.pa-react-open,
 .pa-react-pick,
 .pa-reaction,
 .pa-emoji {
@@ -2579,15 +2578,39 @@
   height: 1px;
   background: #6b5427;
 }
+/* Spec 0158 (owner 2026-12-06), look A: compact rows. No bubbles; 28 px
+   pictures; the name, belt and time on one line with the words right under;
+   a run of lines from one person shares one header; your own lines get a
+   thin gold left edge and a faint gold tint. Each row reaches the log's
+   edges (its padding taken back), so the edge sits at the panel's side. */
 .pa-chat-line {
+  margin-top: 8px;
+}
+.pa-chat-msg {
+  position: relative;
   display: flex;
   align-items: flex-start;
-  gap: 10px;
-  margin-top: 14px;
+  gap: 9px;
+  margin: 0 -14px;
+  padding: 4px 14px 3px;
+}
+.pa-chat-msg:hover,
+.pa-chat-msg:focus-within,
+.pa-chat-msg-open {
+  background: #17202b;
+}
+.pa-chat-mine .pa-chat-msg {
+  box-shadow: inset 3px 0 0 #c9a24a;
+  background: rgb(201 162 74 / 5%);
+}
+.pa-chat-mine .pa-chat-msg:hover,
+.pa-chat-mine .pa-chat-msg:focus-within,
+.pa-chat-mine .pa-chat-msg-open {
+  background: #1d1b16;
 }
 .pa-chat-face {
   flex: none;
-  width: 40px;
+  width: 28px;
   padding-top: 2px;
 }
 .pa-chat-body {
@@ -2595,76 +2618,128 @@
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 4px;
 }
 .pa-chat-meta {
   display: flex;
   align-items: baseline;
-  gap: 8px;
+  gap: 6px;
   min-width: 0;
+  line-height: 1.3;
 }
 .pa-chat-who {
   min-width: 0;
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
-  font-size: var(--pa-size-base);
+  font-size: var(--pa-size-md);
   font-weight: 600;
   color: var(--pa-ink-bright);
 }
 .pa-chat-at {
   flex: none;
-  font-size: var(--pa-size-sm);
-  color: var(--pa-muted);
+  font-size: var(--pa-size-xs);
+  color: #7d8794;
   font-variant-numeric: tabular-nums;
-}
-.pa-chat-bubble {
-  align-self: flex-start;
-  max-width: 100%;
-  box-sizing: border-box;
-  padding: 6px 12px;
-  border: 1px solid #222a34;
-  border-radius: 4px 12px 12px 12px;
-  background: #161c25;
-}
-.pa-chat-mine .pa-chat-bubble {
-  border-color: #3a3020;
-  border-left: 3px solid var(--pa-brass);
-  background: #1d1a14;
-}
-.pa-chat-msg {
-  position: relative;
-  padding: 2px 0;
 }
 .pa-chat-text {
   display: block;
   overflow-wrap: anywhere;
-  font-size: var(--pa-size-base);
-  line-height: 1.45;
+  font-size: var(--pa-size-md);
+  line-height: 1.4;
   color: var(--pa-ink);
 }
-/* The keyboard's way to the reactions; a mouse points, a phone taps. */
-.pa-react-open {
-  position: absolute;
-  top: 0;
-  right: -6px;
-  width: 24px;
-  height: 24px;
-  padding: 0;
-  border: 1px solid var(--pa-line-strong);
-  border-radius: 50%;
-  background: #1b222c;
-  color: var(--pa-sub);
-  font-size: var(--pa-size-base);
-  line-height: 1;
-  opacity: 0;
+.pa-chat-edited {
+  font-size: var(--pa-size-xs);
+  font-style: italic;
+  color: #7d8794;
 }
-.pa-react-open:focus-visible {
-  opacity: 1;
+.pa-chat-gone {
+  font-size: var(--pa-size-sm);
+  font-style: italic;
+  line-height: 1.4;
+  color: #7d8794;
+}
+/* The toolbar: up while the line is pointed at, tapped, or has the keyboard. */
+.pa-chat-tools {
+  position: absolute;
+  top: -12px;
+  right: 10px;
+  z-index: 2;
+  display: none;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid #344055;
+  border-radius: 6px;
+  background: #1b2330;
+  box-shadow: 0 4px 10px rgb(0 0 0 / 40%);
+}
+.pa-chat-msg:hover .pa-chat-tools,
+.pa-chat-msg:focus-within .pa-chat-tools,
+.pa-chat-msg-open .pa-chat-tools {
+  display: flex;
+}
+.pa-chat-tool {
+  width: 26px;
+  height: 24px;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: #c9cfd6;
+  font-size: var(--pa-size-sm);
+  line-height: 1;
+  cursor: pointer;
+}
+.pa-chat-tool:hover,
+.pa-chat-tool:focus-visible,
+.pa-chat-tool[aria-expanded="true"] {
+  background: #2b3442;
+}
+.pa-chat-tool-delete {
+  color: #f0a3a3;
+}
+/* Editing in place: Enter saves, Esc cancels. */
+.pa-chat-edit.pa-input {
+  width: 100%;
+  min-height: 0;
+  margin: 2px 0 0;
+  padding: 6px 8px;
+  border-color: #c9a24a;
+  font-size: var(--pa-size-md);
+}
+.pa-chat-edit-help {
+  margin-top: 3px;
+  font-size: var(--pa-size-xs);
+  color: #8f96a0;
+}
+.pa-chat-edit-help b {
+  font-weight: 600;
+  color: #f0c27a;
+}
+/* "Delete this message?", asked once, in place. */
+.pa-chat-confirm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+  font-size: var(--pa-size-sm);
+  color: #f0c9c9;
+}
+.pa-chat-confirm button {
+  margin: 0;
+  white-space: nowrap;
+}
+.pa-chat-confirm .pa-chat-delete {
+  border-color: var(--pa-bad-line);
+  color: var(--pa-bad);
 }
 .pa-react-row {
   position: absolute;
-  left: 0;
+  left: 51px;
   bottom: calc(100% - 2px);
   z-index: 3;
   display: flex;
@@ -2699,19 +2774,19 @@
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-  margin: 4px 0 2px;
+  margin: 3px 0 2px;
 }
 .pa-reaction {
-  height: 26px;
+  height: 22px;
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  padding: 0 9px;
+  gap: 4px;
+  padding: 0 8px;
   border: 1px solid var(--pa-line-strong);
   border-radius: 999px;
   background: #11161d;
   color: var(--pa-ink);
-  font-size: var(--pa-size-base);
+  font-size: var(--pa-size-md);
 }
 .pa-reaction-mine {
   border-color: #a88a52;

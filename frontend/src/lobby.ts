@@ -18,7 +18,10 @@ import { REACTIONS } from "./chatEmoji";
 import { onPageBack, pageIsLeaving } from "./pageLife";
 import { countWords } from "./words";
 
+/** A game's chat in the page (and, spec 0158, the most of it a page is sent again). */
 export const MAX_CHAT_LINES = 200;
+/** Spec 0158 — the lobby keeps its last 100 messages: the server, and the page alike. */
+export const LOBBY_CHAT_LINES = 100;
 export const MAX_CHAT_LENGTH = 500;
 
 export interface PresenceUser {
@@ -41,9 +44,18 @@ export interface ChatLine {
   sentAt: string;
   /**
    * Spec 0007 — reactions: emoji to the user ids who put it there.
-   * Live only, like the line; absent until somebody reacts.
+   * Kept with the line (spec 0158); absent until somebody reacts.
    */
   reactions?: Record<string, string[]>;
+  /** Spec 0158 — when its author last changed the words; absent if never. */
+  editedAt?: string;
+  /** Spec 0158 — deleted: "Message deleted" under the name; [text] is empty. */
+  deleted?: boolean;
+  /**
+   * Spec 0158 — came with the kept history when the page connected, from
+   * before this page was here: never "new", never counted unread.
+   */
+  old?: boolean;
 }
 
 export interface RoomMemberView {
@@ -321,6 +333,11 @@ export interface LobbyState {
   chat: ChatLine[];
   /** Spec 0013 — the game's own chat, apart from the lobby's; emptied on leaving the game. */
   gameChat: ChatLine[];
+  /**
+   * Spec 0158 — you may delete anybody's line (an administrator). What to
+   * draw only: the server checks again on every delete.
+   */
+  chatModerator: boolean;
   room: RoomView | null;
   /** At most one: a player holds one invitation at a time (Amendment 11). */
   invitation: Invitation | null;
@@ -385,6 +402,7 @@ export const EMPTY_LOBBY: LobbyState = {
   presence: [],
   chat: [],
   gameChat: [],
+  chatModerator: false,
   room: null,
   invitation: null,
   rooms: [],
@@ -559,19 +577,26 @@ export function reduceLobby(state: LobbyState, message: Record<string, unknown>)
     case "CHAT": {
       const line = asChatLine(message);
       if (!line) return state;
-      // AMENDMENT 3 — ephemeral, and bounded in the page too. "No
-      // scrollback beyond the session" is not a licence to grow a
-      // list forever in a tab somebody leaves open all week.
+      // Bounded in the page too: not a list that grows forever in a tab
+      // somebody leaves open all week. Spec 0158: the lobby's 100, as kept.
       // Spec 0013 — a game line goes to the game's chat, never the lobby's.
       if (message["scope"] === "game") {
         return { ...state, gameChat: [...state.gameChat, line].slice(-MAX_CHAT_LINES) };
       }
-      const chat = [...state.chat, line].slice(-MAX_CHAT_LINES);
+      const chat = [...state.chat, line].slice(-LOBBY_CHAT_LINES);
       return { ...state, chat };
     }
 
     case "REACTION":
       return react(state, message);
+
+    // Spec 0158 — the kept chat, on connect; an edit; a delete.
+    case "CHAT_HISTORY":
+      return chatHistory(state, message);
+
+    case "CHAT_EDITED":
+    case "CHAT_DELETED":
+      return chatChanged(state, message);
 
     case "ROOM": {
       const room = asRoom(message["room"]);
@@ -1061,14 +1086,101 @@ function asChatLine(message: Record<string, unknown>): ChatLine | null {
   const from = asPresenceUser(message["from"]);
   const text = asString(message["text"]);
   const id = asString(message["messageId"]);
-  if (!from || !text || !id) return null;
-  return {
+  // Spec 0158 — a deleted line has no words, only its place.
+  const deleted = message["deleted"] === true;
+  if (!from || !id || (!text && !deleted)) return null;
+  const line: ChatLine = {
     id,
     fromUserId: from.userId,
     displayName: from.displayName,
-    text,
+    text: deleted ? "" : (text ?? ""),
     sentAt: asString(message["sentAt"]) ?? "",
   };
+  const editedAt = asString(message["editedAt"]);
+  if (editedAt && !deleted) line.editedAt = editedAt;
+  if (deleted) line.deleted = true;
+  const reactions = asReactions(message["reactions"]);
+  if (reactions && !deleted) line.reactions = reactions;
+  return line;
+}
+
+/** Spec 0158 — a kept line's reactions: the six only, to user ids. */
+function asReactions(value: unknown): Record<string, string[]> | null {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return null;
+  const reactions: Record<string, string[]> = {};
+  for (const [emoji, who] of Object.entries(value as Record<string, unknown>)) {
+    if (!REACTIONS.includes(emoji) || !Array.isArray(who)) continue;
+    const ids = who.filter((id): id is string => typeof id === "string");
+    if (ids.length > 0) reactions[emoji] = ids;
+  }
+  return Object.keys(reactions).length > 0 ? reactions : null;
+}
+
+/** An ISO time as a number; 0 when it is not one. */
+const timeOf = (iso: string) => {
+  const at = Date.parse(iso);
+  return Number.isNaN(at) ? 0 : at;
+};
+
+/**
+ * Spec 0158 — the kept chat, sent when the page connects: the lobby's or
+ * the game's lines, replacing what the page had (the server's are the true
+ * ones: edits and deletes made while it was away are in them).
+ *
+ * What is "new" after a refresh: nothing. A page that had no lines marks
+ * every kept line old, so the New divider, the unread count and the tab's
+ * title count only what arrives from now on. A page that reconnects keeps
+ * each line's mark as it was, and a kept line it never had that is later
+ * than its last one came in while it was cut off: that one is new.
+ */
+function chatHistory(state: LobbyState, message: Record<string, unknown>): LobbyState {
+  const game = message["scope"] === "game";
+  const key = game ? "gameChat" : "chat";
+  const raw = Array.isArray(message["lines"]) ? (message["lines"] as unknown[]) : [];
+  const before = state[key];
+  const had = new Map(before.map((line) => [line.id, line]));
+  const last = before[before.length - 1];
+  const lastAt = last ? timeOf(last.sentAt) : null;
+  const lines: ChatLine[] = [];
+  for (const entry of raw) {
+    if (!entry || typeof entry !== "object") continue;
+    const line = asChatLine(entry as Record<string, unknown>);
+    if (!line) continue;
+    const previous = had.get(line.id);
+    const old = previous ? previous.old === true : lastAt === null || timeOf(line.sentAt) <= lastAt;
+    lines.push(old ? { ...line, old: true } : line);
+  }
+  const kept = lines.slice(-(game ? MAX_CHAT_LINES : LOBBY_CHAT_LINES));
+  if (game) return { ...state, gameChat: kept };
+  return { ...state, chat: kept, chatModerator: message["moderator"] === true };
+}
+
+/** Spec 0158 — a line's new words, or its deletion, on the list the server names. */
+function chatChanged(state: LobbyState, message: Record<string, unknown>): LobbyState {
+  const lineId = asString(message["lineId"]);
+  if (!lineId) return state;
+  const key = message["scope"] === "game" ? "gameChat" : "chat";
+  const lines = state[key];
+  const index = lines.findIndex((line) => line.id === lineId);
+  const line = lines[index];
+  if (!line) return state;
+  let changed: ChatLine;
+  if (message["type"] === "CHAT_DELETED") {
+    changed = { ...line, text: "", deleted: true };
+    delete changed.reactions;
+    delete changed.editedAt;
+  } else {
+    const text = asString(message["text"]);
+    if (!text || line.deleted) return state;
+    changed = {
+      ...line,
+      text,
+      editedAt: asString(message["editedAt"]) ?? new Date().toISOString(),
+    };
+  }
+  const next = lines.slice();
+  next[index] = changed;
+  return { ...state, [key]: next };
 }
 
 /** Spec 0007 — put a reaction on a line, or take it back. */
@@ -1083,8 +1195,8 @@ function react(state: LobbyState, message: Record<string, unknown>): LobbyState 
   const lines = state[key];
   const index = lines.findIndex((line) => line.id === lineId);
   const line = lines[index];
-  // A line this page never saw: nothing to put it on (spec 0007).
-  if (!line) return state;
+  // A line this page never saw: nothing to put it on (spec 0007); nor on a deleted one (0158).
+  if (!line || line.deleted) return state;
   const who = (line.reactions?.[emoji] ?? []).filter((id) => id !== from.userId);
   if (on) who.push(from.userId);
   const reactions = { ...line.reactions, [emoji]: who };

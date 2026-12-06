@@ -374,6 +374,8 @@ export default function LobbyPage() {
               me={me?.userId ?? null}
               onSay={(text) => send({ type: "CHAT", text })}
               onReact={(lineId, emoji, on) => send({ type: "REACT", lineId, emoji, on })}
+              onEdit={(lineId, text) => send({ type: "CHAT_EDIT", lineId, text })}
+              onDelete={(lineId) => send({ type: "CHAT_DELETE", lineId })}
             />
           </div>
         </div>

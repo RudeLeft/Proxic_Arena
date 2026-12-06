@@ -48,8 +48,8 @@ async function openLobby(page: Page) {
   if (new URL(page.url()).pathname !== "/play") await page.goto("/play");
   await expect(page.getByRole("heading", { name: "Players" })).toBeVisible();
   // The heading renders before the lobby socket is open; the header's
-  // light says when it is. Chat keeps no history, so a line sent
-  // before the other player is connected never reaches them.
+  // light says when it is. A line sent before the other player is
+  // connected reaches them only as kept history (spec 0158), not live.
   await expect(page.getByRole("status").filter({ hasText: "Connected" })).toBeVisible();
 }
 
@@ -144,13 +144,13 @@ test("a host invites somebody who is online, and they take the empty seat", asyn
 
 test("a chat line reaches the other player", async ({ browser }) => {
   await twoPlayers(browser, async (one, two) => {
-    // Distinct per run: the channel is shared and ephemeral, so a
+    // Distinct per run: the channel is shared and kept (spec 0158), so a
     // fixed string would match a line left by the previous run.
     const line = `shall we play ${Date.now()}`;
     await one.getByLabel("Message the lobby").fill(line);
     await one.getByRole("button", { name: "Send" }).click();
 
-    // AMENDMENT 3 — one channel, everybody signed in, no history.
+    // AMENDMENT 3 — one channel, everybody signed in.
     await expect(two.getByText(line)).toBeVisible();
     await expect(one.getByText(line)).toBeVisible();
   });
@@ -187,8 +187,10 @@ test("chat: the time by the name, your own lines, emoji, reactions and New, and 
     await expect(run(one)).toHaveClass(/pa-chat-mine/);
     await expect(run(two)).not.toHaveClass(/pa-chat-mine/);
 
-    // C4 -- pointing at the line brings up the six; a reaction reaches both, and comes back off.
+    // C4 -- pointing at the line brings up its toolbar (spec 0158), and its 😊
+    // the six; a reaction reaches both, and comes back off.
     await message(two, line).hover();
+    await message(two, line).getByRole("button", { name: "React to this line" }).click();
     await message(two, line).getByRole("button", { name: "React with 😂" }).click();
     await expect(message(one, line).getByRole("button", { name: /^😂 from / })).toBeVisible();
     await expect(message(two, line).getByRole("button", { name: /^😂 from / })).toHaveAttribute(

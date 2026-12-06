@@ -289,6 +289,27 @@ describe("the play log on the page", () => {
     expect(gold.classList.contains("gs-cw-cnt-grey")).toBe(false);
   });
 
+  it("spec 0158: the game chat a refresh brings back is not new; a line after it is", () => {
+    const { chat } = screen();
+    open(chat());
+    fireEvent.click(tab(chat(), /^Play log/));
+    const said = (id: string, old: boolean) => ({
+      id,
+      fromUserId: "u-2",
+      displayName: "Bob",
+      text: `kept ${id}`,
+      sentAt: "2026-12-06T12:00:00Z",
+      ...(old ? { old: true } : {}),
+    });
+    lobbyBecomes({ ...EMPTY_LOBBY, gameChat: [said("k1", true), said("k2", true)] });
+    expect(tab(chat(), /^Chat/).getAttribute("aria-label")).toBe("Chat");
+    lobbyBecomes({
+      ...EMPTY_LOBBY,
+      gameChat: [said("k1", true), said("k2", true), said("k3", false)],
+    });
+    expect(tab(chat(), /^Chat/).getAttribute("aria-label")).toBe("Chat, 1 new");
+  });
+
   it("never shows a line before the table shows its board (HID-005)", () => {
     vi.useFakeTimers();
     const { chat } = screen();

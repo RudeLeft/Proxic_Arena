@@ -44,7 +44,7 @@ const NOT_A_BUTTON_KIND: Record<string, string> = {
   "pa-emoji": "an emoji to add",
   "pa-react-pick": "a reaction to pick",
   "pa-reaction": "a reaction count, pressed to join it",
-  "pa-react-open": "opens the reaction row",
+  "pa-chat-tool": "a chat line's toolbar: react, edit, delete (spec 0158)",
   "pa-note-button": "a notice's button (shared with the table; page look in app.css)",
   "pa-note-close": "a notice's close cross",
   "pa-menu-toggle": "the phone menu (best effort, UI-006)",

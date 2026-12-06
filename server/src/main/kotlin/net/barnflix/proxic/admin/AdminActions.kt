@@ -56,6 +56,9 @@ enum class AdminAction {
     // Spec 0155 Amendment 1 — Admin's Discord box. Never the bot's key.
     DISCORD_SETTINGS_SAVED,
     DISCORD_TURNED_OFF,
+
+    // Spec 0158 — an administrator deleted somebody else's chat line. Never its words.
+    CHAT_MESSAGE_DELETED,
 }
 
 class AdminActions(

@@ -290,6 +290,8 @@ class UserSocketTest {
                 "INVITATION_SENT",
                 "INVITATION_ENDED",
                 "CHAT",
+                // Spec 0158 — the kept chat, on connect.
+                "CHAT_HISTORY",
             )
     }
 }

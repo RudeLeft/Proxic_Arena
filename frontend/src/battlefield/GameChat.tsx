@@ -152,8 +152,12 @@ export function GameChat({
   // --- unread, per tab --------------------------------------------------
   const chat = lobby.gameChat;
   const latestChat = chat[chat.length - 1]?.id ?? null;
+  // Spec 0158 -- the kept lines a refresh brings back are not news.
   const latestFromOthers = useMemo(() => {
-    for (let i = chat.length - 1; i >= 0; i--) if (chat[i]!.fromUserId !== me) return chat[i]!.id;
+    for (let i = chat.length - 1; i >= 0; i--) {
+      const line = chat[i]!;
+      if (line.fromUserId !== me && !line.old) return line.id;
+    }
     return null;
   }, [chat, me]);
   const [chatSeen, setChatSeen] = useState<string | null>(latestFromOthers);
@@ -175,7 +179,7 @@ export function GameChat({
   const chatUnread = useMemo(() => {
     if (chatShown) return 0;
     const from = chatSeen === null ? -1 : chat.findIndex((l) => l.id === chatSeen);
-    return chat.slice(from + 1).filter((l) => l.fromUserId !== me).length;
+    return chat.slice(from + 1).filter((l) => l.fromUserId !== me && !l.old && !l.deleted).length;
   }, [chat, chatSeen, chatShown, me]);
   const logUnread = useMemo(
     () =>
@@ -353,6 +357,8 @@ export function GameChat({
             onReact={(lineId, emoji, on) =>
               send({ type: "REACT", lineId, emoji, on, scope: "game" })
             }
+            onEdit={(lineId, text) => send({ type: "CHAT_EDIT", lineId, text, scope: "game" })}
+            onDelete={(lineId) => send({ type: "CHAT_DELETE", lineId, scope: "game" })}
           />
         )
       }

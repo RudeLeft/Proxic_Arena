@@ -238,14 +238,19 @@ room socket attack" has nothing to attack.
 
 Client vocabulary: `PING`, `INVITE`, `INVITE_ACCEPT`,
 `INVITE_DECLINE`, `INVITE_WITHDRAW`, `JOIN_ASK`, `JOIN_CANCEL`,
-`JOIN_ACCEPT`, `JOIN_DECLINE` (spec 0016), `CHAT`, `REACT`, `ACTIVITY`. Everything else is server-to-client. See
+`JOIN_ACCEPT`, `JOIN_DECLINE` (spec 0016), `CHAT`, `REACT`, `ACTIVITY`, `CHAT_EDIT`, `CHAT_DELETE` (spec 0158). Everything else is server-to-client. See
 `LOBBY_PROTOCOL.md`.
 
-Chat is AMENDMENT 3: one global ephemeral channel, memory only,
-bounded length, rate limited, sender identity from the session.
-Nothing stores it and nothing survives a restart. Since spec 0013 a
-line or reaction marked `scope: "game"` goes only to the players of the
-sender's game, on the same socket and under the same limits.
+Chat is AMENDMENT 3: one global channel, bounded length, rate limited,
+sender identity from the session. Since spec 0013 a line or reaction
+marked `scope: "game"` goes only to the players of the sender's game, on
+the same socket and under the same limits. Since spec 0158 (owner
+2026-12-06) it is kept in the database rather than memory only: the
+lobby's last 100 lines and a game's lines while the game exists (through
+its 30-minute end screen, then the room sweep deletes them), with their
+reactions; a page is sent them when it connects, and a restart keeps them.
+Authors edit and delete their own lines; administrators delete any line
+they can see (`lobby/ChatDesk.kt`, `lobby/ChatStore.kt`).
 
 ---
 
@@ -317,7 +322,8 @@ match_setup           the frozen snapshot (see MATCH_SETUP_CONTRACT.md)
 match_setup_player    its seats
 ```
 
-In memory, and only in memory: presence, pending invitations, chat.
+In memory, and only in memory: presence, pending invitations. The chat
+is kept in the database since spec 0158 (`chat_message`, `chat_reaction`).
 
 Persisted rooms are why a server restart, a browser refresh and a
 network blip do not destroy a lobby (§5.119).

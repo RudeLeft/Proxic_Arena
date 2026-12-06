@@ -47,6 +47,7 @@ import net.barnflix.proxic.hall.HallCache
 import net.barnflix.proxic.hall.HallGameSource
 import net.barnflix.proxic.hall.hallRoutes
 import net.barnflix.proxic.lobby.AccountNames
+import net.barnflix.proxic.lobby.DatabaseChat
 import net.barnflix.proxic.lobby.GameSeats
 import net.barnflix.proxic.lobby.LobbyHub
 import net.barnflix.proxic.lobby.LobbyService
@@ -790,10 +791,14 @@ private fun lobbyService(
     accountChanges = accountChanges,
     standings = StandingsSource(database.dataSource(), hallCache)::standings,
     hall = hallCache,
-    gameSeats = GameSeats(database.dataSource())::of,
+    gameTables = GameSeats(database.dataSource()),
     chatted = RoomIdle(database.dataSource())::chatted,
     renameNotice = Renames(database.dataSource())::takeNotice,
     updateWaiting = updateWaiting,
+    // Spec 0158 — the chat is kept; an administrator's delete is recorded.
+    chatStore = DatabaseChat(database.dataSource()),
+    adminDeletedChat = net.barnflix.proxic.admin
+        .ChatDeletions(database.dataSource())::record,
 )
 
 /**

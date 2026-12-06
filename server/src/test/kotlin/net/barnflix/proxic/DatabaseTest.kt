@@ -127,11 +127,9 @@ class DatabaseTest {
                             // Phase 4: deck_share. Ownership is a COLUMN
                             // on imported_deck, not a table -- §4.10.
                             // Phase 5: room, room_member, match_setup,
-                            // match_setup_player. NOT a chat table:
-                            // messages are ephemeral by owner decision
-                            // D3, and a table would be the first step
-                            // towards the retention policy that decision
-                            // exists to avoid.
+                            // match_setup_player. NOT a chat table then:
+                            // messages were ephemeral by owner decision
+                            // D3 (until spec 0158, below).
                             // Phase 6: match, match_participant. This
                             // is the match RECORD, not match history: it
                             // says what is running and what ran, and
@@ -162,6 +160,9 @@ class DatabaseTest {
                             // Admin page's Discord box (one row at most).
                             // Spec 0156: discord_link, a player's linked
                             // Discord account (its number, name, picture).
+                            // Spec 0158: chat_message and chat_reaction, the
+                            // kept chat (owner 2026-12-06): the lobby's last
+                            // 100 lines, a game's while it exists.
                             // Still forbidden until their own phases:
                             // friends, ratings, spectators.
                             assertEquals(
@@ -172,6 +173,8 @@ class DatabaseTest {
                                     "art_asset",
                                     "belt_reset",
                                     "bug_report",
+                                    "chat_message",
+                                    "chat_reaction",
                                     "deck_crop_art",
                                     "deck_entry",
                                     "deck_face_art",

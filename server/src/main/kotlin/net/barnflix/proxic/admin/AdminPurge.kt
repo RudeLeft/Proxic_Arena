@@ -12,7 +12,8 @@ import javax.sql.DataSource
 // games, finished games before a date, or a fresh start for production
 // that keeps the accounts and clears everything else the owner listed
 // (games and their recordings, decks and their pictures, rooms, reports,
-// sign-in history, belt resets; chat is never stored).
+// sign-in history, belt resets; and since spec 0158 the kept lobby chat --
+// a game's chat goes with its game).
 //
 // The Hall, ratings and Belt are worked out from the games that remain, so
 // deleting games is all a player or date purge needs. A game being played
@@ -235,6 +236,8 @@ class AdminPurge(
         private val FRESH_START =
             listOf(
                 "DELETE FROM match",
+                // Spec 0158 -- the lobby's kept chat (a game's went with its match).
+                "DELETE FROM chat_message",
                 "DELETE FROM room",
                 "DELETE FROM imported_deck",
                 "DELETE FROM art_asset",

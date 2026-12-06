@@ -62,6 +62,9 @@ changing the loading picture (G3).
   game: one that is starting or running, or that ended within the last
   30 minutes (the end screen). Nobody else is sent a word of it, and
   nothing is stored. Same length and rate limits as the lobby chat.
+  *As of 2026-12-06: spec 0158 (owner, by prompt) keeps a game's chat
+  while the game exists, through the end screen, then deletes it; still
+  only its players are sent it.*
 - **Hidden information**: the chat carries only what players type; no
   game state.
 - **Layout**: the medallion's circle and the board do not move; the

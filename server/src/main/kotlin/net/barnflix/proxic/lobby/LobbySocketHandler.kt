@@ -85,8 +85,8 @@ class LobbyService(
      * an account changed) it is dropped before [standings] is asked again.
      */
     val hall: net.barnflix.proxic.hall.HallCache? = null,
-    /** Spec 0013 — the players of a player's game, for the game chat; null with none. */
-    private val gameSeats: (UUID) -> List<UUID>? = { null },
+    /** Spec 0013 — a player's game and its players, for the game chat; none without a database. */
+    private val gameTables: GameTables = GameTables.None,
     /**
      * Spec 0054 — a chat line from somebody in a room waiting in the
      * lobby keeps it open. True when its clock moved.
@@ -99,6 +99,10 @@ class LobbyService(
     private val renameNotice: (UUID) -> String? = { null },
     /** Spec 0056 — "Update waiting": everybody hears it change; a newcomer hears it is on. */
     private val updateWaiting: net.barnflix.proxic.admin.UpdateWaiting? = null,
+    /** Spec 0158 — where the chat is kept (the database; in memory without one). */
+    chatStore: ChatStore = MemoryChat(),
+    /** Spec 0158 — an administrator deleted somebody else's chat line: the Admin records. */
+    adminDeletedChat: (User, StoredLine) -> Unit = { _, _ -> },
 ) : LobbySocketHandler,
     RoomAnnouncer,
     net.barnflix.proxic.match.MatchAnnouncer {
@@ -155,6 +159,10 @@ class LobbyService(
     }
     private val desk =
         InvitationDesk(hub, rooms, invitations, nameOf = nameOf, changed = { publishRooms() }, activity = chatted)
+
+    /** The chat: lines, reactions, edits and deletes, and the kept history (spec 0158). */
+    private val chatDesk =
+        ChatDesk(hub, chatStore, gameTables, chat, chatted, roomsMoved = { publishRooms() }, adminDeletedChat)
 
     /**
      * The room list as everybody sees it: the rooms, and (spec 0016 R2)
@@ -376,6 +384,17 @@ class LobbyService(
             renameNotice(user.userId)?.let { hub.sendTo(user.userId, renamedMessage(it)) }
             // Spec 0128 — a game ended while their page was closed: told now, once.
             untold.remove(user.userId)?.let { hub.sendTo(user.userId, it) }
+            // Spec 0158 — the kept chat, to this page alone (another tab of theirs
+            // has it already, with what it has seen). A failure costs the history,
+            // never the connection.
+            runCatching { chatDesk.history(user) }
+                .onFailure {
+                    LoggerFactory
+                        .getLogger(
+                            LobbyService::class.java,
+                        ).warn("chat history not sent: {}", it.toString())
+                }.getOrNull()
+                ?.forEach { history -> runCatching { outgoing.send(Frame.Text(history.toString())) } }
 
             // ...and everybody learns about it, but only if the user was
             // not already here in another tab (§5.6).
@@ -450,6 +469,9 @@ class LobbyService(
      */
     fun sweep() {
         chat.evictIdle()
+        // Spec 0158 — a game's chat is kept through its end screen, then deleted for good.
+        val gone = runCatching { chatDesk.sweep() }.getOrDefault(0)
+        if (gone > 0) LoggerFactory.getLogger(LobbyService::class.java).info("game chat lines deleted: {}", gone)
     }
 
     private inner class Session(
@@ -479,11 +501,10 @@ class LobbyService(
 
                 "JOIN_DECLINE" -> desk.drop(connection.user, asHost = true, asked = true)
 
-                "CHAT" -> say(message)
+                // Spec 0158 — CHAT, REACT, CHAT_EDIT, CHAT_DELETE.
+                in ChatDesk.TYPES -> chatDesk.handle(type, connection.user, message, ::reply)
 
                 "ACTIVITY" -> activity(message)
-
-                "REACT" -> react(message)
             }
         }
 
@@ -508,83 +529,6 @@ class LobbyService(
                     errorMessage("INVALID_REQUEST", "Which room?"),
                 )
             desk.accept(connection.user, roomId, ::reply, ::roomChanged)
-        }
-
-        /**
-         * AMENDMENT 3 — one channel, ephemeral, bounded.
-         *
-         * Nothing stores this. The limits are the amendment's, not
-         * an implementation preference: a long message and a fast
-         * typist are the two ways a chat with no storage still
-         * becomes a problem.
-         */
-        private suspend fun say(message: JsonObject) {
-            val text = message.text("text")?.trim().orEmpty()
-            if (text.isEmpty()) return
-            if (text.length > MAX_CHAT_LENGTH) {
-                return reply(
-                    errorMessage("MESSAGE_TOO_LONG", "Keep it to $MAX_CHAT_LENGTH characters or fewer."),
-                )
-            }
-            if (!chat.allow(me)) {
-                return reply(errorMessage("TOO_FAST", "Slow down a moment."))
-            }
-
-            val line =
-                chatMessage(
-                    PresenceEntry(
-                        connection.user.userId,
-                        connection.user.displayName,
-                    ),
-                    text,
-                    java.time.Instant
-                        .now()
-                        .toString(),
-                )
-            relay(message, line)
-        }
-
-        /**
-         * Spec 0013 — a game line to the game's players only; a lobby line
-         * to everybody. A game line from somebody in no game is refused.
-         */
-        private suspend fun relay(
-            asked: JsonObject,
-            relayed: JsonObject,
-        ) {
-            if (asked.text("scope") != "game") {
-                hub.broadcast(relayed)
-                // Spec 0054: and their room's "closes at" moves on the list.
-                if (runCatching { chatted(me) }.getOrDefault(false)) publishRooms()
-                return
-            }
-            val seats = gameSeats(me) ?: return reply(errorMessage("NOT_IN_GAME", "You are not in a game."))
-            hub.sendToAll(seats, relayed.inGame())
-        }
-
-        /**
-         * Spec 0007 — a reaction on a chat line, relayed like a line:
-         * one of the six, through the same rate limit, never stored.
-         * An id nobody has is harmless; no page has that line.
-         */
-        private suspend fun react(message: JsonObject) {
-            val lineId =
-                message.uuid("lineId") ?: return reply(errorMessage("INVALID_REQUEST", "That message is gone."))
-            val emoji = message.text("emoji")
-            if (emoji == null || emoji !in REACTIONS) {
-                return reply(errorMessage("INVALID_REQUEST", "That reaction isn't available."))
-            }
-            if (!chat.allow(me)) return reply(errorMessage("TOO_FAST", "Slow down a moment."))
-            val on = runCatching { message["on"]?.jsonPrimitive?.booleanOrNull }.getOrNull() ?: true
-            relay(
-                message,
-                reactionMessage(
-                    PresenceEntry(connection.user.userId, connection.user.displayName),
-                    lineId.toString(),
-                    emoji,
-                    on,
-                ),
-            )
         }
 
         /**
@@ -625,25 +569,17 @@ class LobbyService(
                 "JOIN_CANCEL",
                 "JOIN_ACCEPT",
                 "JOIN_DECLINE",
-                "CHAT",
-                "REACT",
                 "ACTIVITY",
-            )
+            ) + ChatDesk.TYPES
 
         /** Spec 0009 — how long a page waits before it says it is idle: away began that long ago. */
         val IDLE: Duration = Duration.ofMinutes(5)
-
-        /** Spec 0007 — the six; the frontend's row (chatEmoji.ts) is the same list. */
-        val REACTIONS = setOf("👍", "❤️", "😂", "😮", "😢", "🔥")
-
-        /** Long enough for a sentence, short enough not to be a wall. */
-        const val MAX_CHAT_LENGTH = 500
     }
 }
 
-private fun JsonObject.text(key: String): String? = runCatching { this[key]?.jsonPrimitive?.content }.getOrNull()
+internal fun JsonObject.text(key: String): String? = runCatching { this[key]?.jsonPrimitive?.content }.getOrNull()
 
-private fun JsonObject.uuid(key: String): UUID? = text(key)?.let { runCatching { UUID.fromString(it) }.getOrNull() }
+internal fun JsonObject.uuid(key: String): UUID? = text(key)?.let { runCatching { UUID.fromString(it) }.getOrNull() }
 
 /** §6.17 -- the MATCH message as [viewer] sees it: their own deck by name, nobody else's. */
 private fun matchFor(

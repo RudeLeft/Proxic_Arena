@@ -6,7 +6,13 @@
 // be allowed to overwrite something newer.
 
 import { describe, expect, it } from "vitest";
-import { EMPTY_LOBBY, MAX_CHAT_LINES, reduceLobby, type LobbyState, type RoomView } from "./lobby";
+import {
+  EMPTY_LOBBY,
+  LOBBY_CHAT_LINES,
+  reduceLobby,
+  type LobbyState,
+  type RoomView,
+} from "./lobby";
 import { resultText } from "./matchText";
 
 const pat = { userId: "u-pat", displayName: "Pat" };
@@ -89,16 +95,18 @@ describe("chat", () => {
   });
 
   /**
-   * AMENDMENT 3 — ephemeral, and bounded in the page too.
+   * Bounded in the page too (spec 0158: the lobby keeps its last 100, as the server does).
    *
    * "No scrollback beyond the session" is not a licence to grow a
    * list forever in a tab left open all week.
    */
   it("keeps only the most recent lines", () => {
-    const many = Array.from({ length: MAX_CHAT_LINES + 50 }, (_, i) => line(`line ${i}`, `m${i}`));
+    const many = Array.from({ length: LOBBY_CHAT_LINES + 50 }, (_, i) =>
+      line(`line ${i}`, `m${i}`),
+    );
     const state = apply(many);
-    expect(state.chat).toHaveLength(MAX_CHAT_LINES);
-    expect(state.chat[state.chat.length - 1]?.text).toBe(`line ${MAX_CHAT_LINES + 49}`);
+    expect(state.chat).toHaveLength(LOBBY_CHAT_LINES);
+    expect(state.chat[state.chat.length - 1]?.text).toBe(`line ${LOBBY_CHAT_LINES + 49}`);
   });
 
   it("drops a malformed line rather than rendering a blank one", () => {

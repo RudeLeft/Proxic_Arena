@@ -2,9 +2,14 @@
 // Spec 0013 — the game's chat is the same panel with its own lines, title
 // and a Close beside Send.
 //
-// The time beside the name, your own lines marked, a run of lines in one
-// bubble, reactions, an emoji panel by Send, and a "New" divider for what came in while you were away. Still
-// live only (Phase 5 Amendment 3): the server stores none of it.
+// The time beside the name, your own lines marked, a run of lines under one
+// name, reactions, an emoji panel by Send, and a "New" divider for what came in while you were away.
+// Spec 0158 (owner 2026-12-06, canvas chat-history-edit-compact.html): the
+// server keeps the chat (the lobby's last 100, a game's while it exists), so
+// a refresh brings it back; you can edit and delete your own lines (an
+// administrator may delete anybody's); and look A, compact rows: no bubbles,
+// 28 px pictures, name, belt and time on one line with the words under it,
+// your own lines with a thin gold edge.
 
 import {
   useEffect,
@@ -14,9 +19,18 @@ import {
   useRef,
   useState,
   type FormEvent,
+  type ReactNode,
 } from "react";
 import { MAX_CHAT_LENGTH, type ChatLine, type LobbyState } from "./lobby";
-import { ICON, avatarOf, chatItems, holdsBelt, presenceOf, rankOf, unreadAfter } from "./lobbyView";
+import {
+  CHAT_FACE,
+  avatarOf,
+  chatItems,
+  holdsBelt,
+  presenceOf,
+  rankOf,
+  unreadAfter,
+} from "./lobbyView";
 import { BeltMark } from "./BeltMark";
 import { useMinute } from "./useMinute";
 import { PICKER, REACTIONS } from "./chatEmoji";
@@ -35,6 +49,8 @@ export function ChatPanel({
   me,
   onSay,
   onReact,
+  onEdit,
+  onDelete,
   lines = lobby.chat,
   title = "Chat",
   inputLabel = "Message the lobby",
@@ -46,6 +62,10 @@ export function ChatPanel({
   me: string | null;
   onSay: (text: string) => void;
   onReact: (lineId: string, emoji: string, on: boolean) => void;
+  /** Spec 0158 — new words for one of your own lines. */
+  onEdit?: (lineId: string, text: string) => void;
+  /** Spec 0158 — delete one of your own lines (an administrator: anybody's). */
+  onDelete?: (lineId: string) => void;
   /** Spec 0013 — whose lines: the lobby's (the default) or the game's. */
   lines?: ChatLine[];
   title?: string;
@@ -61,8 +81,14 @@ export function ChatPanel({
   const now = useMinute();
   const [draft, setDraft] = useState("");
   const [pickerOpen, setPickerOpen] = useState(false);
-  /** The line whose reaction row is up: pointed at, tapped or focused. */
+  /** The line whose reaction row is up: from its toolbar's react button. */
   const [rowFor, setRowFor] = useState<string | null>(null);
+  /** Spec 0158 -- the line whose toolbar a tap brought up (a mouse needs none: it points). */
+  const [toolsFor, setToolsFor] = useState<string | null>(null);
+  /** Spec 0158 -- the line being edited, and its words so far. */
+  const [editing, setEditing] = useState<{ id: string; text: string } | null>(null);
+  /** Spec 0158 -- the line whose "Delete this message?" is up. */
+  const [confirmFor, setConfirmFor] = useState<string | null>(null);
   const inputId = useId();
   const logRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
@@ -195,41 +221,70 @@ export function ChatPanel({
             );
           }
           const mine = item.fromUserId === me;
+          // Look A: one row per line; the run's first row carries the picture,
+          // the name, the belt and the time, the rest line up under the words.
+          const face = (
+            <span className="pa-chat-face">
+              <Avatar
+                avatar={avatarOf(lobby, item.fromUserId)}
+                size={CHAT_FACE}
+                rank={rankOf(lobby, item.fromUserId)}
+                {...presenceOf(lobby, item.fromUserId, item.displayName, now)}
+              />
+            </span>
+          );
+          const meta = (
+            <div className="pa-chat-meta">
+              <span className="pa-chat-who">
+                {item.displayName}
+                {holdsBelt(lobby, item.fromUserId) && <BeltMark />}
+              </span>
+              <span className="pa-chat-at">{timeOf(item.sentAt)}</span>
+            </div>
+          );
           return (
             <div key={item.id} className={`pa-chat-line${mine ? " pa-chat-mine" : ""}`}>
-              <span className="pa-chat-face">
-                <Avatar
-                  avatar={avatarOf(lobby, item.fromUserId)}
-                  size={ICON}
-                  rank={rankOf(lobby, item.fromUserId)}
-                  {...presenceOf(lobby, item.fromUserId, item.displayName, now)}
+              {item.lines.map((line, at) => (
+                <ChatMessage
+                  key={line.id}
+                  line={line}
+                  me={me}
+                  face={at === 0 ? face : null}
+                  meta={at === 0 ? meta : null}
+                  rowOpen={rowFor === line.id}
+                  onRow={(open) => setRowFor(open ? line.id : null)}
+                  toolsOpen={toolsFor === line.id}
+                  onTools={(open) => setToolsFor(open ? line.id : null)}
+                  onReact={(emoji, on) => {
+                    onReact(line.id, emoji, on);
+                    setRowFor(null);
+                  }}
+                  canEdit={mine && !!onEdit}
+                  canDelete={(mine || lobby.chatModerator) && !!onDelete}
+                  editing={editing?.id === line.id ? editing.text : null}
+                  onEditing={(text) => {
+                    setEditing(text === null ? null : { id: line.id, text });
+                    setConfirmFor(null);
+                    setRowFor(null);
+                  }}
+                  onSave={(text) => {
+                    setEditing(null);
+                    if (text !== line.text) onEdit?.(line.id, text);
+                  }}
+                  confirming={confirmFor === line.id}
+                  onConfirming={(open) => {
+                    setConfirmFor(open ? line.id : null);
+                    if (open) setEditing(null);
+                    setRowFor(null);
+                  }}
+                  onDelete={() => {
+                    setConfirmFor(null);
+                    onDelete?.(line.id);
+                  }}
+                  look={look}
+                  nameOf={nameOf}
                 />
-              </span>
-              <div className="pa-chat-body">
-                <div className="pa-chat-meta">
-                  <span className="pa-chat-who">
-                    {item.displayName}
-                    {holdsBelt(lobby, item.fromUserId) && <BeltMark />}
-                  </span>
-                  <span className="pa-chat-at">{timeOf(item.sentAt)}</span>
-                </div>
-                <div className="pa-chat-bubble">
-                  {item.lines.map((line) => (
-                    <ChatMessage
-                      key={line.id}
-                      line={line}
-                      me={me}
-                      rowOpen={rowFor === line.id}
-                      onRow={(open) => setRowFor(open ? line.id : null)}
-                      onReact={(emoji, on) => {
-                        onReact(line.id, emoji, on);
-                        setRowFor(null);
-                      }}
-                      nameOf={nameOf}
-                    />
-                  ))}
-                </div>
-              </div>
+              ))}
             </div>
           );
         })}
@@ -319,26 +374,59 @@ export function ChatPanel({
 }
 
 /**
- * One line, its reactions under it, and its row of six (C4): up while
- * the pointer is on the line, after a tap on a phone, or from the
- * React button for a keyboard.
+ * One line (a row of look A), its reactions under it, and (spec 0158) its
+ * toolbar at the top right: 😊 react, ✎ edit and 🗑 delete, the last two on
+ * your own lines only (delete on anybody's for an administrator). Up while
+ * the pointer is on the line, after a tap on a phone, or while a keyboard is
+ * in it. 😊 brings up the row of six (C4). Editing is in place (Enter saves,
+ * Esc cancels); a delete asks once, in place.
  */
 function ChatMessage({
   line,
   me,
+  face,
+  meta,
   rowOpen,
   onRow,
+  toolsOpen,
+  onTools,
   onReact,
+  canEdit,
+  canDelete,
+  editing,
+  onEditing,
+  onSave,
+  confirming,
+  onConfirming,
+  onDelete,
+  look,
   nameOf,
 }: {
   line: ChatLine;
   me: string | null;
+  /** The run's first row: the picture, and the name, belt and time; null for the rest. */
+  face: ReactNode;
+  meta: ReactNode;
   rowOpen: boolean;
   onRow: (open: boolean) => void;
+  toolsOpen: boolean;
+  onTools: (open: boolean) => void;
   onReact: (emoji: string, on: boolean) => void;
+  canEdit: boolean;
+  canDelete: boolean;
+  /** The words being edited, or null when this line is not. */
+  editing: string | null;
+  onEditing: (text: string | null) => void;
+  onSave: (text: string) => void;
+  confirming: boolean;
+  onConfirming: (open: boolean) => void;
+  onDelete: () => void;
+  look: "page" | "game";
   nameOf: (userId: string) => string;
 }) {
-  const reactions = REACTIONS.filter((emoji) => (line.reactions?.[emoji]?.length ?? 0) > 0);
+  const reactions = line.deleted
+    ? []
+    : REACTIONS.filter((emoji) => (line.reactions?.[emoji]?.length ?? 0) > 0);
   const mineOn = (emoji: string) => (me !== null && line.reactions?.[emoji]?.includes(me)) || false;
   // The row goes above the line, unless that is off the top of the log
   // (the first line): the log cannot scroll up to it there.
@@ -350,38 +438,164 @@ function ChatMessage({
     if (!rowOpen || !msg || !log) return;
     setBelow(msg.getBoundingClientRect().top - log.getBoundingClientRect().top < ROW_ROOM);
   }, [rowOpen]);
+  // Spec 0158: the editor and "Delete this message?" make the line taller; on
+  // the last line they went under the log's bottom edge (seen on stack C), so
+  // the log brings the whole line into view. The log alone: scrollIntoView
+  // would also move any box around it (the game screen's).
+  const asking = editing !== null || confirming;
+  useLayoutEffect(() => {
+    const msg = ref.current;
+    const log = msg?.closest(".pa-chat-log");
+    if (!asking || !msg || !log) return;
+    const under = msg.getBoundingClientRect().bottom - log.getBoundingClientRect().bottom;
+    if (under > 0) log.scrollTop += under + 4;
+  }, [asking]);
+  const save = () => {
+    const text = (editing ?? "").trim();
+    // Nothing left is not a way to delete: Delete is (and asks first).
+    if (!text) onEditing(null);
+    else onSave(text.slice(0, MAX_CHAT_LENGTH));
+  };
+  const tools = !line.deleted && editing === null;
   return (
     <div
       ref={ref}
-      className={`pa-chat-msg${rowOpen ? " pa-chat-msg-open" : ""}`}
-      // A mouse only: a tap also fires pointer events, and would open the
-      // row and then shut it with its own click.
-      onPointerEnter={(event) => {
-        if (event.pointerType === "mouse") onRow(true);
-      }}
+      className={`pa-chat-msg${meta ? " pa-chat-msg-first" : ""}${toolsOpen || rowOpen ? " pa-chat-msg-open" : ""}`}
       onPointerLeave={(event) => {
-        if (event.pointerType === "mouse") onRow(false);
+        // A mouse only: a tap also fires pointer events.
+        if (event.pointerType === "mouse" && rowOpen) onRow(false);
       }}
       onClick={(event) => {
-        // A tap on the line (a phone has no pointing); not a tap on a button.
-        if ((event.target as Element).closest("button")) return;
+        // A tap on the line brings up its toolbar (a phone has no pointing);
+        // not a tap on a button or in the editor.
+        if ((event.target as Element).closest("button, input")) return;
         if (window.getSelection()?.toString()) return;
-        onRow(!rowOpen);
+        onTools(!toolsOpen);
       }}
     >
-      {/* React escapes this (AMENDMENT 3's "escaped"), and the CSP
-          forbids inline script behind it. */}
-      <span className="pa-chat-text">{line.text}</span>
-      <button
-        type="button"
-        className="pa-react-open"
-        aria-label="React to this line"
-        aria-expanded={rowOpen}
-        onClick={() => onRow(!rowOpen)}
-      >
-        +
-      </button>
-      {rowOpen && (
+      {face ?? <span className="pa-chat-face" aria-hidden="true" />}
+      <div className="pa-chat-body">
+        {meta}
+        {line.deleted ? (
+          <span className="pa-chat-gone">Message deleted</span>
+        ) : editing !== null ? (
+          <>
+            <input
+              className="pa-input pa-chat-edit"
+              aria-label="Edit your message"
+              value={editing}
+              maxLength={MAX_CHAT_LENGTH}
+              autoComplete="off"
+              autoFocus
+              onChange={(event) => onEditing(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === "Enter") {
+                  event.preventDefault();
+                  save();
+                } else if (event.key === "Escape") {
+                  // Esc cancels the edit, and nothing else (the game chat's window stays).
+                  event.preventDefault();
+                  event.stopPropagation();
+                  onEditing(null);
+                }
+              }}
+            />
+            <span className="pa-chat-edit-help">
+              <b>Enter</b> to save · <b>Esc</b> to cancel
+            </span>
+          </>
+        ) : (
+          // React escapes this (AMENDMENT 3's "escaped"), and the CSP forbids
+          // inline script behind it.
+          <span className="pa-chat-text">
+            {line.text}
+            {line.editedAt && (
+              <span className="pa-chat-edited" title={`Edited at ${timeOf(line.editedAt)}`}>
+                {" "}
+                (edited)
+              </span>
+            )}
+          </span>
+        )}
+        {confirming && !line.deleted && (
+          <div className="pa-chat-confirm" role="group" aria-label="Delete this message?">
+            <span>Delete this message?</span>
+            <button
+              type="button"
+              className={
+                look === "game" ? "pa-button pa-chat-delete" : "pa-btn pa-btn-sm pa-btn-danger"
+              }
+              onClick={onDelete}
+            >
+              Delete
+            </button>
+            <button
+              type="button"
+              className={look === "game" ? "pa-button pa-button-quiet" : "pa-btn pa-btn-sm"}
+              onClick={() => onConfirming(false)}
+            >
+              Cancel
+            </button>
+          </div>
+        )}
+        {reactions.length > 0 && (
+          <div className="pa-reactions">
+            {reactions.map((emoji) => {
+              const who = line.reactions?.[emoji] ?? [];
+              return (
+                <button
+                  key={emoji}
+                  type="button"
+                  className={`pa-reaction${mineOn(emoji) ? " pa-reaction-mine" : ""}`}
+                  title={who.map(nameOf).join(", ")}
+                  aria-label={`${emoji} from ${andList(who.map(nameOf))}`}
+                  aria-pressed={mineOn(emoji)}
+                  onClick={() => onReact(emoji, !mineOn(emoji))}
+                >
+                  {emoji} <span className="pa-reaction-count">{who.length}</span>
+                </button>
+              );
+            })}
+          </div>
+        )}
+      </div>
+      {tools && (
+        <div className="pa-chat-tools" role="group" aria-label="Message tools">
+          <button
+            type="button"
+            className="pa-chat-tool"
+            aria-label="React to this line"
+            aria-expanded={rowOpen}
+            title="React"
+            onClick={() => onRow(!rowOpen)}
+          >
+            <span aria-hidden="true">😊</span>
+          </button>
+          {canEdit && (
+            <button
+              type="button"
+              className="pa-chat-tool"
+              aria-label="Edit your message"
+              title="Edit"
+              onClick={() => onEditing(line.text)}
+            >
+              <span aria-hidden="true">✎</span>
+            </button>
+          )}
+          {canDelete && (
+            <button
+              type="button"
+              className="pa-chat-tool pa-chat-tool-delete"
+              aria-label="Delete this message"
+              title="Delete"
+              onClick={() => onConfirming(true)}
+            >
+              <span aria-hidden="true">🗑</span>
+            </button>
+          )}
+        </div>
+      )}
+      {rowOpen && tools && (
         <div
           className={`pa-react-row${below ? " pa-react-row-below" : ""}`}
           role="group"
@@ -399,26 +613,6 @@ function ChatMessage({
               {emoji}
             </button>
           ))}
-        </div>
-      )}
-      {reactions.length > 0 && (
-        <div className="pa-reactions">
-          {reactions.map((emoji) => {
-            const who = line.reactions?.[emoji] ?? [];
-            return (
-              <button
-                key={emoji}
-                type="button"
-                className={`pa-reaction${mineOn(emoji) ? " pa-reaction-mine" : ""}`}
-                title={who.map(nameOf).join(", ")}
-                aria-label={`${emoji} from ${andList(who.map(nameOf))}`}
-                aria-pressed={mineOn(emoji)}
-                onClick={() => onReact(emoji, !mineOn(emoji))}
-              >
-                {emoji} <span className="pa-reaction-count">{who.length}</span>
-              </button>
-            );
-          })}
         </div>
       )}
     </div>

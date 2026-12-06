@@ -193,9 +193,11 @@ caught by the version notice instead (spec 0050).
 | `JOIN_CANCEL` | — | take your request back; the host is told |
 | `JOIN_ACCEPT` | — | host only: the request becomes a seat |
 | `JOIN_DECLINE` | — | host only; the asker is told |
-| `CHAT` | `text` | ≤ 500 chars, rate limited |
+| `CHAT` | `text` | ≤ 500 chars, rate limited; kept (spec 0158, below) |
 | `ACTIVITY` | `away` | this tab went idle (5 minutes, or hidden that long) or came back; sent only on a change (spec 0009) |
-| `REACT` | `lineId`, `emoji`, `on` | one of 👍 ❤️ 😂 😮 😢 🔥; same rate limit as `CHAT`; never stored (spec 0007) |
+| `REACT` | `lineId`, `emoji`, `on` | one of 👍 ❤️ 😂 😮 😢 🔥; same rate limit as `CHAT`; kept with its line (spec 0158); on a line that is gone, deleted or not yours to see, nothing happens |
+| `CHAT_EDIT` | `lineId`, `text` | spec 0158: new words for **your own** line (an administrator's too: nobody edits another's); ≤ 500 chars, same rate limit; refused `NOT_YOURS` or `MESSAGE_GONE` |
+| `CHAT_DELETE` | `lineId` | spec 0158: your own line, or (an administrator) anybody's that you can see; same rate limit; refused `NOT_YOURS` or `MESSAGE_GONE` |
 
 Anything else is answered `ERROR` / `UNKNOWN_TYPE`.
 
@@ -224,6 +226,9 @@ Anything else is answered `ERROR` / `UNKNOWN_TYPE`.
 | `CHAT` | somebody said something | everybody |
 | `PRESENCE_AWAY` | a player became away (`awaySince`) or came back (no `awaySince`); away only when every tab of theirs is (spec 0009). `PRESENCE` entries carry `awaySince`, `PLAYERS` entries `lastSeenAt`, `PRESENCE_LEFT` `lastSeenAt` | everybody |
 | `REACTION` | somebody reacted to a chat line (`lineId` is the line's `messageId`), or took it back (`on: false`) | everybody |
+| `CHAT_HISTORY` | spec 0158, on connect, twice: the lobby's kept lines (no `scope`; `moderator: true` for an administrator, who may delete any line), then the player's game's (`scope: "game"`, `matchId`; `lines` empty when they are in no game). `lines`: `messageId`, `from` (`userId`, `displayName`), `text` (absent when deleted), `sentAt`, `editedAt?`, `deleted?: true`, `reactions?` (emoji to user ids) | **that connection only** |
+| `CHAT_EDITED` | spec 0158: a line's author changed its words (`lineId`, `text`, `editedAt`) | everybody who sees the line |
+| `CHAT_DELETED` | spec 0158: a line was deleted (`lineId`): its words and reactions are gone; "Message deleted" in its place | everybody who sees the line |
 | `ERROR` | a refusal | the asker |
 | `SESSION_ENDED` | your session was revoked | the connection |
 | `UPDATE_WAITING` | `on`: whether the update hold is on (spec 0056; since spec 0146 "Update coming", also on by itself when a newer release is published, or while the server waits for games before a stop) -- while it is, no room opens and no new game starts and the room says why; a room with no game closes 10 minutes in (`ROOMS`' `updateClosesAt`); every page shows the Update notice until it is off (spec 0153; a player in a game only, before it). Sent on every connect, and to everybody when it changes (with `ROOMS` again) | every connection |
@@ -300,8 +305,26 @@ that began it took it back. Refusals: `ROOM_NOT_OPEN`, `ROOM_FULL`,
 `scope: "game"`. The server sends such a line, or reaction, only to the
 players seated in the sender's game (starting, running, or ended within
 the last 30 minutes, for the end screen), as `CHAT`/`REACTION` with
-`scope: "game"`; a sender in no game gets `ERROR NOT_IN_GAME`. Nothing
-is stored. The page keeps game lines apart from the lobby's.
+`scope: "game"`; a sender in no game gets `ERROR NOT_IN_GAME`. The page
+keeps game lines apart from the lobby's. *(Spec 0158: since 2026-12-06 they
+are kept while the game exists, below.)*
+
+**Spec 0158 (the chat is kept; edit and delete):** the server keeps the
+lobby's **last 100** lines (the 101st deletes the oldest) and a game's lines
+**while the game exists**: starting, running, and the 30-minute end screen,
+then the room sweep deletes them (`chat_message`, `chat_reaction`; V048).
+Reactions are kept with their line. A page is sent `CHAT_HISTORY` when it
+connects (that connection only); a game's lines only to the players seated
+in it. `CHAT_EDIT` and `CHAT_DELETE` name a line by its `messageId`; the
+server checks every one: only the author edits; the author or an
+administrator deletes; a game's line only by a player seated in it (to
+anybody else, an administrator included, it is answered as a line that does
+not exist: `MESSAGE_GONE`). Edits and deletes go out as `CHAT_EDITED` /
+`CHAT_DELETED`, with `scope: "game"` for a game's line, to everybody who
+sees the line. A deleted line keeps its place with no words (removed from
+the database) and no reactions. An administrator's delete of another
+player's line is recorded (`admin_action` `CHAT_MESSAGE_DELETED`: whose
+line, which chat, its id and time, never its words).
 
 **Spec 0011 (the Hall of Champions):** `STANDINGS` is `podium` (up to
 three of `place`, `userId`, `wins`, `games`, best first) and `last`
@@ -444,7 +467,11 @@ Socket-only codes: `USER_NOT_ONLINE`, `CANNOT_INVITE_YOURSELF`,
 `INVITATION_GONE` (accepting one that has ended), `SEAT_HELD` (the seat
 is held for somebody), `ONE_AT_A_TIME` (an invitation or request is
 already waiting), `NOT_IN_GAME` (a game chat line from someone not in a
-game), `MESSAGE_TOO_LONG`, `TOO_FAST`, `UNKNOWN_TYPE`. The socket sends
+game), `MESSAGE_TOO_LONG`, `TOO_FAST`, `UNKNOWN_TYPE`, and since spec 0158
+`MESSAGE_GONE` (an edit or delete of a line that does not exist, is deleted
+or is not yours to see), `NOT_YOURS` (somebody else's line to edit, or to
+delete without being an administrator) and `CHAT_UNAVAILABLE` (the
+database failed; try again). The socket sends
 `INVALID_REQUEST` too, for a frame missing its player, room or line,
 or a reaction that is not one of the six.
 

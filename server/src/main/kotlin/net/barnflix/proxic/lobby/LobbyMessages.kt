@@ -20,7 +20,8 @@ import java.util.UUID
 // Everything here is SERVER to client. The client's vocabulary is
 // small and handled in the socket itself: PING, INVITE,
 // INVITE_ACCEPT, INVITE_DECLINE, INVITE_WITHDRAW, JOIN_ASK,
-// JOIN_CANCEL, JOIN_ACCEPT, JOIN_DECLINE, CHAT, REACT, ACTIVITY.
+// JOIN_CANCEL, JOIN_ACCEPT, JOIN_DECLINE, CHAT, REACT, ACTIVITY,
+// CHAT_EDIT, CHAT_DELETE (spec 0158).
 //
 // Nothing in a message tells the client what it may DO. §5.67 is
 // explicit that identity is never a client claim, and the inverse
@@ -30,12 +31,14 @@ import java.util.UUID
 
 internal fun envelope(
     type: String,
+    /** Spec 0158 -- a chat line's is the id it is kept under. */
+    messageId: UUID = UUID.randomUUID(),
     body: JsonObjectBuilder.() -> Unit = {},
 ): JsonObject =
     buildJsonObject {
         put("protocolVersion", BuildInfo.PROTOCOL_VERSION)
         put("type", type)
-        put("messageId", UUID.randomUUID().toString())
+        put("messageId", messageId.toString())
         body()
     }
 
@@ -108,13 +111,17 @@ fun inviteMessage(
         }
     }
 
-/** A chat line (AMENDMENT 3). Ephemeral: nothing stores this. */
+/**
+ * A chat line (AMENDMENT 3). Spec 0158: kept (ChatStore) under its
+ * [messageId], the id reactions, edits and deletes name it by.
+ */
 fun chatMessage(
     from: PresenceEntry,
     text: String,
     sentAt: String,
+    messageId: UUID = UUID.randomUUID(),
 ): JsonObject =
-    envelope("CHAT") {
+    envelope("CHAT", messageId) {
         putJsonObject("from") {
             put("userId", from.userId.toString())
             put("displayName", from.displayName)
@@ -125,8 +132,8 @@ fun chatMessage(
 
 /**
  * Spec 0007 — somebody put a reaction on a chat line, or took theirs
- * back. Relayed like the line itself: nothing stores it, so a page
- * that never saw the line simply has nothing to put it on.
+ * back. Spec 0158: kept with its line; a page that never saw the line
+ * simply has nothing to put it on.
  */
 fun reactionMessage(
     from: PresenceEntry,

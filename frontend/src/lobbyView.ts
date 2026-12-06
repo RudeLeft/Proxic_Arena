@@ -323,6 +323,8 @@ export function presenceOf(
 
 /** Spec 0019 F2 — the one size for pictures in lists and chat, and deck icons in rooms. */
 export const ICON = 40;
+/** Spec 0158 (look A) -- the chat's pictures, smaller than a list's. */
+export const CHAT_FACE = 28;
 
 /** Spec 0020 — the one size for featured pictures: lobby seats, the Hall's places and belt. */
 export const SEAT_AVATAR = 56;
@@ -414,12 +416,16 @@ export function chatItems(chat: ChatLine[], newBefore: string | null): ChatItem[
   return items;
 }
 
-/** Spec 0007 — the lines from others after [seenId]: unread. All of them when it is gone. */
+/**
+ * Spec 0007 — the lines from others after [seenId]: unread. All of them when it is gone.
+ * Spec 0158 — never the kept history a page was sent when it connected (it was there
+ * before you came), nor a line deleted before you read it.
+ */
 export function unreadAfter(
   chat: ChatLine[],
   seenId: string | null,
   me: string | null,
 ): ChatLine[] {
   const at = seenId === null ? -1 : chat.findIndex((line) => line.id === seenId);
-  return chat.slice(at + 1).filter((line) => line.fromUserId !== me);
+  return chat.slice(at + 1).filter((line) => line.fromUserId !== me && !line.old && !line.deleted);
 }

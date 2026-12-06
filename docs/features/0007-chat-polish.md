@@ -76,6 +76,9 @@ Out (and why):
 - **Saving chat.** Chat stays as it is today, live only (Phase 5
   Amendment 3): a reload starts empty, and so do reactions on lines you
   did not see. A saved chat is a separate decision with privacy weight.
+  *As of 2026-12-06: that decision is spec 0158 (owner, by prompt): the
+  chat is kept (the lobby's last 100 lines, a game's while it exists),
+  with its reactions, and authors can edit and delete their lines.*
 - **Reacting to lobby events**, editing or deleting lines, replies,
   mentions -- not asked for; each could be its own spec.
 - **A large emoji library or search.** 40 chosen emoji keep the page
