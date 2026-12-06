@@ -11,9 +11,9 @@ import java.util.UUID
 //
 // - Set up once: the Proxic Tables category and the permanent Lobby voice
 //   channel, found by name, else made.
-// - After a restart (the first pass): a channel in Proxic Tables named as
-//   exactly one open room is that room's again; every other one is cleared
-//   at once ("leftover table channels").
+// - After a restart (or a channel gone missing while disconnected): a
+//   channel in Proxic Tables named as exactly one open room is that room's
+//   again; every other one is cleared at once ("leftover table channels").
 // - A room open with no channel: one is made, named as the room.
 // - A room gone: its channel waits [closeDelay] (one minute), then everyone
 //   still in it is moved to Lobby, then it is deleted.
@@ -51,7 +51,6 @@ internal class TableChannels(
     @Volatile var lastError: Pair<String, Instant>? = null
         private set
 
-    private var firstPass = true
     private val closing = LinkedHashMap<String, Instant>()
     private val closeTries = HashMap<String, Int>()
     private val createAgainAt = HashMap<UUID, Instant>()
@@ -84,6 +83,16 @@ internal class TableChannels(
         closing.remove(channelId)
     }
 
+    /**
+     * The live connection started afresh: a channel may have been deleted
+     * while it was down (and its Channel Delete missed). The next pass lists
+     * the channels again and forgets any that are gone.
+     */
+    fun listAgain() {
+        categoryId = null
+        lobbyId = null
+    }
+
     private fun setUp(now: Instant) {
         if (categoryId != null && lobbyId != null) return
         val channels = rest.channels()
@@ -96,22 +105,25 @@ internal class TableChannels(
             } ?: rest.createVoice(LOBBY_NAME, null)
         categoryId = category.id
         lobbyId = lobby.id
+        // A table whose channel is gone (deleted while we were not told) gets a new one below.
+        val ids = channels.mapTo(HashSet()) { it.id }
+        tables.values.removeIf { it !in ids }
         val inCategory = channels.filter { it.type == DiscordRest.VOICE && it.parentId == category.id }
-        if (firstPass) adopt(inCategory)
-        firstPass = false
+        // After a restart, or after a channel went missing: a room's channel found by its name.
+        adopt(inCategory)
         // Any channel in Proxic Tables that is no open room's: cleared now.
         for (channel in inCategory) {
             if (channel.id !in tables.values && channel.id !in closing) closing[channel.id] = now
         }
     }
 
-    /** After a restart: a channel named as exactly one open room is that room's again. */
+    /** A channel named as exactly one open room (that has none) is that room's again. */
     private fun adopt(inCategory: List<DiscordChannel>) {
         val open = runCatching(rooms).getOrDefault(emptyList())
         val byName = open.groupBy { channelName(it.name) }
         for (channel in inCategory) {
             val room = byName[channel.name]?.singleOrNull() ?: continue
-            if (room.roomId !in tables) tables[room.roomId] = channel.id
+            if (room.roomId !in tables && channel.id !in tables.values) tables[room.roomId] = channel.id
         }
     }
 

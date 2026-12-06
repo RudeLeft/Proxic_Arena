@@ -30,7 +30,7 @@ import java.util.Collections
 
 class VoiceFaces(
     private val voice: DiscordVoice,
-    private val client: HttpClient = HttpClient.newBuilder().connectTimeout(TIMEOUT).build(),
+    private val client: HttpClient = DiscordRest.defaultClient(),
 ) {
     private val kept: MutableMap<String, ByteArray> =
         Collections.synchronizedMap(

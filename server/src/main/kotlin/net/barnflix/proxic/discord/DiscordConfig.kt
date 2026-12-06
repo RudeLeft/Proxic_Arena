@@ -72,6 +72,7 @@ class DiscordConfig(
         /** What a stand-in Discord is called with (tests only; not a key). */
         const val STAND_IN_TOKEN = "stand-in-bot"
         const val STAND_IN_SERVER = "100000000000000001"
+        const val STAND_IN_INVITE = "https://discord.gg/stand-in"
         private val SNOWFLAKE = Regex("[0-9]{15,22}")
 
         fun fromEnvironment(getenv: (String) -> String? = System::getenv): DiscordConfig {
@@ -84,7 +85,9 @@ class DiscordConfig(
                 serverId =
                     getenv("PROXIC_DISCORD_SERVER_ID")?.trim()?.takeIf { it.isNotEmpty() }
                         ?: STAND_IN_SERVER.takeIf { standIn != null },
-                inviteUrl = getenv("PROXIC_DISCORD_INVITE_URL"),
+                inviteUrl =
+                    getenv("PROXIC_DISCORD_INVITE_URL")?.takeIf { it.isNotBlank() }
+                        ?: STAND_IN_INVITE.takeIf { standIn != null },
                 apiBase = standIn?.let { "$it/api/v10" } ?: API_BASE,
                 cdnBase = standIn?.let { "$it/cdn" } ?: CDN_BASE,
                 standIn = standIn != null,

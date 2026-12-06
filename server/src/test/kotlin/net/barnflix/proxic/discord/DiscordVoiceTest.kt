@@ -157,18 +157,47 @@ class DiscordVoiceTest {
 
         val voice = voice()
         voice.startGateway()
-        eventually("the bot sees pomgy") {
-            voice.gateway.voice
-                .inChannel(leftover.id)
-                .isNotEmpty()
-        }
+        // The live connection's first Guild Create starts a pass by itself.
+        eventually("the live connection is up") { voice.gateway.live }
         voice.stepNow()
+        eventually("the leftover is gone") { !discord.channels.containsKey(leftover.id) }
 
         assertFalse(discord.channels.containsKey(leftover.id), "a channel with no open room is cleared")
         assertEquals(lobby.id, discord.voice["300000000000000003"], "moved to Lobby first")
         assertTrue(discord.channels.containsKey(kept.id), "the open room's channel is adopted, not remade")
         assertEquals(0, discord.calls.count { it.method == "POST" }, "nothing made: category, Lobby and table existed")
         assertEquals(listOf(kept.id), voice.view.tables.map { it.url.substringAfterLast('/') })
+    }
+
+    @Test
+    fun `a channel deleted while the bot was disconnected is made again when it reconnects`() {
+        val voice = voice()
+        voice.startGateway()
+        val room = TableRoom(UUID.randomUUID(), "Friday Night")
+        rooms += room
+        voice.stepNow()
+        eventually("the live connection is up") { voice.gateway.live }
+        val oldLobby = lobbyId()
+        val oldTable = tableChannels().single().id
+        // Somebody deletes Lobby and the table's channel in Discord while the bot is away.
+        discord.gatewayDown = true
+        discord.dropGateway()
+        eventually("the list is not live") { !voice.gateway.live }
+        discord.channels.remove(oldLobby)
+        discord.channels.remove(oldTable)
+        discord.gatewayDown = false
+        eventually("live again") { voice.gateway.live }
+        eventually("Lobby made again") { discord.named(DiscordVoice.LOBBY_NAME).isNotEmpty() }
+        eventually("the table's channel made again") { tableChannels().size == 1 }
+        val newLobby = lobbyId()
+        assertTrue(newLobby != oldLobby)
+        eventually("the pages are told the new links") {
+            voice.view.lobbyUrl!!.endsWith("/$newLobby") &&
+                voice.view.tables
+                    .single()
+                    .url
+                    .endsWith("/${tableChannels().single().id}")
+        }
     }
 
     @Test

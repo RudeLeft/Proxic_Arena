@@ -56,6 +56,8 @@ class DiscordGateway(
     private val changed: () -> Unit,
     /** A channel was deleted in Discord (by anybody). */
     private val channelDeleted: (String) -> Unit = {},
+    /** Discord sent the server afresh (a new session): channels may have changed meanwhile. */
+    private val guildAgain: () -> Unit = {},
     private val client: HttpClient = HttpClient.newHttpClient(),
 ) {
     /** Who is in voice, as last told. */
@@ -116,7 +118,8 @@ class DiscordGateway(
             .buildAsync(uri, Listener(mine, resume && sessionId != null))
             .whenComplete { ws, failure ->
                 if (failure != null) {
-                    lost(mine, "The live connection to Discord did not open.", resumable = resume)
+                    // Next time a fresh start, from Discord's own address (a resume address can go stale).
+                    lost(mine, "The live connection to Discord did not open.", resumable = false)
                 } else {
                     socket = ws
                 }
@@ -247,6 +250,7 @@ class DiscordGateway(
 
             type == "GUILD_CREATE" -> {
                 voice.load(d)
+                guildAgain()
                 becameLive()
             }
 

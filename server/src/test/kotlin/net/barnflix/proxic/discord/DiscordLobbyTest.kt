@@ -212,6 +212,24 @@ class DiscordLobbyTest {
                 // ...and only signed in.
                 assertEquals(401, client.get(face).status.value)
 
+                // Ten more at once: the last list a page is told is the newest
+                // (two sends racing once left a page on "9 in voice" of 11).
+                for (i in 32..41) discord.join("3000000000000000$i", "player$i", lobby.id)
+                var last: JsonObject? = null
+                withTimeoutOrNull(3_000) {
+                    while (true) {
+                        val frame = incoming.receive() as? Frame.Text ?: continue
+                        val message = runCatching { json.parseToJsonElement(frame.readText()).jsonObject }.getOrNull()
+                        if (message?.get("type")?.jsonPrimitive?.content ==
+                            "VOICE"
+                        ) {
+                            last = message["voice"]!!.jsonObject
+                        }
+                    }
+                }
+                assertEquals(11, last!!["people"]!!.jsonArray.size, last.toString())
+                for (i in 32..41) discord.join("3000000000000000$i", "player$i", null)
+
                 closeRoom(me, roomId)
                 voiceWhere { it["tables"]!!.jsonArray.isEmpty() }!!
                 assertTrue(discord.channels.containsKey(channel.id), "kept for its minute")

@@ -9,6 +9,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.channels.SendChannel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.jsonPrimitive
@@ -122,10 +123,16 @@ class LobbyService(
     @Volatile
     var roomsMoved: () -> Unit = {}
 
-    /** Spec 0155 — the voice list or a table's channel changed: every page hears it. */
-    val voiceChanged: (net.barnflix.proxic.discord.VoiceView) -> Unit = { view ->
-        scope.launch { hub.broadcast(voiceMessage(view)) }
+    /**
+     * Spec 0155 — the voice list or a table's channel changed: every page
+     * hears it. One send at a time, each reading the newest view: two sends
+     * launched together could otherwise arrive in the wrong order and leave
+     * a page on the older list (found by e2e/match-voice: "9 in voice" of 11).
+     */
+    val voiceChanged: (net.barnflix.proxic.discord.VoiceView) -> Unit = {
+        scope.launch { voiceTurns.withLock { voice()?.let { hub.broadcast(voiceMessage(it)) } } }
     }
+    private val voiceTurns = kotlinx.coroutines.sync.Mutex()
 
     /** A display name for anybody with an account, online or not. */
     private val nameOf: (UUID) -> String? = { userId ->

@@ -189,6 +189,16 @@ class DiscordRest(
         /** Discord asks for `DiscordBot ($url, $version)`. */
         val USER_AGENT = "DiscordBot (https://github.com/rudeleft/proxic_arena, ${BuildInfo.PROXIC_VERSION})"
 
-        fun defaultClient(): HttpClient = HttpClient.newBuilder().connectTimeout(TIMEOUT).build()
+        /**
+         * HTTP/1.1: the JDK client otherwise offers an "Upgrade: h2c" on a
+         * plain-http address, which a stand-in Discord took for a WebSocket.
+         * Discord's own API answers HTTP/1.1 as well as HTTP/2.
+         */
+        fun defaultClient(): HttpClient =
+            HttpClient
+                .newBuilder()
+                .version(HttpClient.Version.HTTP_1_1)
+                .connectTimeout(TIMEOUT)
+                .build()
     }
 }

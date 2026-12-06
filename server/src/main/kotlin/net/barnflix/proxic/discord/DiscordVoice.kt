@@ -98,6 +98,12 @@ class DiscordVoice(
                     nudge()
                 }
             },
+            guildAgain = {
+                post {
+                    tables.listAgain()
+                    nudge()
+                }
+            },
         )
 
     /** Only touched on [thread]. */
