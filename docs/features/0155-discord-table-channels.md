@@ -46,6 +46,22 @@ like that?" Then, on the canvas: "could it throw everyone automatically back int
   in Discord's current documentation which permissions or intents that needs.
 - Admin → Server and Checks gets a Discord line: connected / not set up / the last error.
 
+**Amendment 1: settings on the Admin page** (owner, by prompt, 2026-12-06: "Build the Admin box";
+"Hold, release with box"; canvas `local/canvases/discord-admin-settings.html`). The owner does not
+want a terminal step. As built, the settings were in `.env` and the host also needed a `git pull`
+of the compose file (UPDATING.md: compose-file changes need a pull).
+- Admin → Server and Checks gets a **Discord** box: **Bot key**, **Server ID**, **Invite link
+  (optional)**, **Save**, and **Turn Discord off** once set. Its badge is the Discord line: Not set
+  up / Connected / Problem with Discord's reason.
+- Saved in the Arena's database. Saving takes effect in a few seconds, with no restart and no
+  Update. Turn Discord off empties all three; voice hides, as if never set up.
+- The key is **never sent back**: after saving, the box shows "Saved ✓ (hidden)". A blank key box
+  on Save keeps the saved key; pasting a new one replaces it. Never logged, never in an admin-action
+  row, never in a page.
+- `.env`'s three settings still work when the box has never been saved; once saved, the box wins.
+- The setup guide's step 7 becomes the Admin box. No terminal step remains.
+- One release, 1.87.0, carries 0155 with this amendment and the new Deck Depot picture.
+
 **Never:**
 - A game never waits on, or fails because of, Discord. If Discord is off, unreachable or rate-limited,
   rooms and games work as today and the button hides.
