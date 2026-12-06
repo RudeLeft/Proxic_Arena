@@ -4,6 +4,26 @@ What changed for players and for whoever runs the server, in plain
 words, newest first. Each release on GitHub carries the same notes
 (1.43.0 was not published on its own: its notes are in 1.44.0's).
 
+## 1.87.0 — 2026-12-06
+
+Voice chat on Discord for every table, and a new Deck Depot picture. Games play as before.
+
+**Discord voice**
+- Each open room gets its own Discord voice channel, named after the room. A "Join voice" button on the room, in the Lobby list and in the game menu opens it in Discord.
+- A minute after a room closes, anyone still in its channel is moved to the Lobby voice channel and the room's channel is deleted. A rematch keeps the same channel.
+- The Lobby has a new Lobby Voice box above Chat: who is in the Lobby voice channel right now, with their Discord pictures, and a big JOIN LOBBY DISCORD button. With lots of people it shows three and a "+N more in voice" strip you can open.
+- First time? The box links to the Proxic Discord server so new players can join it once.
+- Discord never holds up a game. If Discord is down, rooms and games carry on and the voice buttons hide.
+- Nobody's email or account details go to Discord; channels use room names only.
+
+**Deck Depot**
+- A new picture above "Pick a deck from your library".
+
+**For whoever runs the server**
+- Update as usual (Check for Updates, then Update Stack). Nothing else to do.
+- To switch Discord on: Admin → Server and Checks → Discord. Paste the bot's key, the server ID and the invite link, press Save. It connects in a few seconds, no restart. The key is never shown again. "Turn Discord off" switches it off the same way.
+- Until you do, nothing about Discord shows anywhere.
+
 ## 1.86.0 — 2026-12-05
 
 Sign in with your email address, and a clearer "An update is coming" notice. Games play as before.
