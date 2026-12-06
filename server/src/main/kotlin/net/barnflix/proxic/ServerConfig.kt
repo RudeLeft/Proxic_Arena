@@ -143,6 +143,13 @@ data class ServerConfig(
      * docker-compose.yml's stop_grace_period is a little longer.
      */
     val stopWaitMinutes: Long = 0,
+    /**
+     * Spec 0155 — the Discord bot's settings (PROXIC_DISCORD_*); not set up
+     * by default. Its own toString never prints the key.
+     */
+    val discord: net.barnflix.proxic.discord.DiscordConfig =
+        net.barnflix.proxic.discord
+            .DiscordConfig(null, null, null),
 ) {
     /** Where match game records live (§7.56). */
     fun gameRecords(): net.barnflix.proxic.match.GameRecords =
@@ -192,7 +199,7 @@ data class ServerConfig(
             "staticRoot=$staticRoot, testDeals=$testDeals, testMailDir=$testMailDir, " +
             "matchDeltas=$matchDeltas, spectatorDeltas=$spectatorDeltas, testDeltaCheck=$testDeltaCheck, " +
             "spectatorCatchup=$spectatorCatchup, " +
-            "releaseCheckMinutes=$releaseCheckMinutes, stopWaitMinutes=$stopWaitMinutes, " +
+            "releaseCheckMinutes=$releaseCheckMinutes, stopWaitMinutes=$stopWaitMinutes, discord=$discord, " +
             "sessionSecret=${mask(sessionSecretValue)}, " +
             "databasePassword=${mask(databasePasswordValue)})"
 
@@ -233,6 +240,9 @@ data class ServerConfig(
                     getenv("PROXIC_MATCH_RECORD_DAYS")?.toLongOrNull()?.takeIf { it > 0 }
                         ?: net.barnflix.proxic.match.GameRecords.DEFAULT_DAYS,
                 roomTimeouts = roomTimeouts(getenv),
+                discord =
+                    net.barnflix.proxic.discord.DiscordConfig
+                        .fromEnvironment(getenv),
             ).withUpdateSettings(getenv)
 
         /** Spec 0146 -- the release check and the stop's wait, from the environment. */

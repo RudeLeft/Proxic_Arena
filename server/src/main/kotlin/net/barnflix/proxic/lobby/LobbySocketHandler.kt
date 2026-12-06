@@ -111,6 +111,22 @@ class LobbyService(
     @Volatile
     var spectatable: (UUID) -> Boolean = { false }
 
+    /**
+     * Spec 0155 — Discord's voice channels, when set up (DiscordWiring): what
+     * every page is told ([voice], on connect), and the nudge each room change
+     * gives it ([roomsMoved], which never waits and never throws).
+     */
+    @Volatile
+    var voice: () -> net.barnflix.proxic.discord.VoiceView? = { null }
+
+    @Volatile
+    var roomsMoved: () -> Unit = {}
+
+    /** Spec 0155 — the voice list or a table's channel changed: every page hears it. */
+    val voiceChanged: (net.barnflix.proxic.discord.VoiceView) -> Unit = { view ->
+        scope.launch { hub.broadcast(voiceMessage(view)) }
+    }
+
     /** A display name for anybody with an account, online or not. */
     private val nameOf: (UUID) -> String? = { userId ->
         hub.entryFor(userId)?.displayName ?: accounts().firstOrNull { it.userId == userId }?.displayName
@@ -198,7 +214,11 @@ class LobbyService(
      * same list for every viewer: it carries seats and never decks
      * (RoomDirectory), so there is nothing to tailor.
      */
-    private val publishRooms: suspend () -> Unit = { hub.broadcast(listed()) }
+    private val publishRooms: suspend () -> Unit = {
+        hub.broadcast(listed())
+        // Spec 0155 — Discord's table channels follow the rooms, on their own thread.
+        runCatching { roomsMoved() }
+    }
 
     // --- RoomAnnouncer: what the HTTP routes cannot say themselves ----
     //
@@ -325,6 +345,8 @@ class LobbyService(
             // Spec 0056 — whether an update waits, on or off: a page that
             // reconnects after the update hears it is over.
             updateWaiting?.let { hub.sendTo(user.userId, updateWaitingMessage(it.on)) }
+            // Spec 0155 — the voice box and buttons, when Discord is set up.
+            voice()?.let { hub.sendTo(user.userId, voiceMessage(it)) }
             standings()?.let { hub.sendTo(user.userId, standingsMessage(it)) }
             // Spec 0041 Amendment 3 — renamed while away: told now, once.
             renameNotice(user.userId)?.let { hub.sendTo(user.userId, renamedMessage(it)) }

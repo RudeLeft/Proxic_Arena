@@ -37,6 +37,10 @@ data class ServerStateView(
     val forgeWorker: String,
     val gamesRunning: Int,
     val uptimeSeconds: Long,
+    /** Spec 0155 — the Discord line. */
+    val discord: net.barnflix.proxic.discord.DiscordStatusView =
+        net.barnflix.proxic.discord
+            .DiscordStatusView("NOT_SET_UP"),
 )
 
 /** What a force close came to. */

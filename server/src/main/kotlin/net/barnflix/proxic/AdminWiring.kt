@@ -62,6 +62,8 @@ internal class AdminParts(
             net.barnflix.proxic.admin
                 .UpdateWaiting(),
         ),
+    /** Spec 0155 — Discord's tables, for the Server and Checks line; null when not set up. */
+    val discord: net.barnflix.proxic.discord.DiscordVoice? = null,
 )
 
 /**
@@ -264,6 +266,11 @@ internal fun adminServices(
                     java.lang.management.ManagementFactory
                         .getRuntimeMXBean()
                         .uptime / 1000,
+                // Spec 0155 — connected / not set up / the last error.
+                discord =
+                    parts.discord?.status()
+                        ?: net.barnflix.proxic.discord
+                            .DiscordStatusView("NOT_SET_UP"),
             )
         },
     )

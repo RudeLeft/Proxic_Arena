@@ -1,0 +1,194 @@
+package net.barnflix.proxic.discord
+
+import org.slf4j.Logger
+import java.time.Duration
+import java.time.Instant
+import java.util.UUID
+
+// Spec 0155 — the tables' channels made to match the open rooms, one pass at
+// a time, on DiscordVoice's own thread (and only there: nothing here is
+// shared with another thread except what DiscordVoice reads back).
+//
+// - Set up once: the Proxic Tables category and the permanent Lobby voice
+//   channel, found by name, else made.
+// - After a restart (the first pass): a channel in Proxic Tables named as
+//   exactly one open room is that room's again; every other one is cleared
+//   at once ("leftover table channels").
+// - A room open with no channel: one is made, named as the room.
+// - A room gone: its channel waits [closeDelay] (one minute), then everyone
+//   still in it is moved to Lobby, then it is deleted.
+// - Discord down (no answer, a server error, a refused key, a long rate
+//   limit): every call stops until the wait is over; the pages are told the
+//   buttons are off. One table refused a channel: that table goes without.
+
+internal class TableChannels(
+    private val rest: DiscordRest,
+    private val rooms: () -> List<TableRoom>,
+    private val log: Logger,
+    private val closeDelay: Duration,
+    /** Who is in a voice channel now (the live connection). */
+    private val inChannel: (String) -> List<VoiceState>,
+    /** Ask for a pass after this long (a closed table's minute). */
+    private val passAfter: (Duration) -> Unit,
+) {
+    var categoryId: String? = null
+        private set
+    var lobbyId: String? = null
+        private set
+
+    /** Open room -> its channel. */
+    val tables = LinkedHashMap<UUID, String>()
+
+    /** Discord counts as down: no buttons. */
+    var down = false
+        private set
+
+    /** The problem now; null when the last pass went cleanly. */
+    @Volatile var problem: String? = null
+        private set
+
+    /** The last error seen, and when (the Admin line keeps it). */
+    @Volatile var lastError: Pair<String, Instant>? = null
+        private set
+
+    private var firstPass = true
+    private val closing = LinkedHashMap<String, Instant>()
+    private val closeTries = HashMap<String, Int>()
+    private val createAgainAt = HashMap<UUID, Instant>()
+    private var backoffUntil: Instant = Instant.MIN
+    private var troubled = false
+
+    /** One pass. Never throws: a failure is remembered, logged once, and tried again later. */
+    fun pass(now: Instant) {
+        if (now.isBefore(backoffUntil)) return
+        troubled = false
+        try {
+            setUp(now)
+            syncRooms(now)
+            closeDue(now)
+            down = false
+            if (!troubled) problem = null
+        } catch (failure: DiscordFailure) {
+            trouble(failure, now)
+        } catch (failure: RuntimeException) {
+            // The rooms could not be read (the database); next pass.
+            log.warn("Discord tables: a pass failed", failure)
+        }
+    }
+
+    /** A channel was deleted in Discord: forgotten here (made again if its room is still open). */
+    fun forget(channelId: String) {
+        if (lobbyId == channelId) lobbyId = null
+        if (categoryId == channelId) categoryId = null
+        tables.entries.removeIf { it.value == channelId }
+        closing.remove(channelId)
+    }
+
+    private fun setUp(now: Instant) {
+        if (categoryId != null && lobbyId != null) return
+        val channels = rest.channels()
+        val category =
+            channels.firstOrNull { it.type == DiscordRest.CATEGORY && it.name.equals(CATEGORY_NAME, true) }
+                ?: rest.createCategory(CATEGORY_NAME)
+        val lobby =
+            channels.firstOrNull {
+                it.type == DiscordRest.VOICE && it.name.equals(LOBBY_NAME, true) && it.parentId != category.id
+            } ?: rest.createVoice(LOBBY_NAME, null)
+        categoryId = category.id
+        lobbyId = lobby.id
+        val inCategory = channels.filter { it.type == DiscordRest.VOICE && it.parentId == category.id }
+        if (firstPass) adopt(inCategory)
+        firstPass = false
+        // Any channel in Proxic Tables that is no open room's: cleared now.
+        for (channel in inCategory) {
+            if (channel.id !in tables.values && channel.id !in closing) closing[channel.id] = now
+        }
+    }
+
+    /** After a restart: a channel named as exactly one open room is that room's again. */
+    private fun adopt(inCategory: List<DiscordChannel>) {
+        val open = runCatching(rooms).getOrDefault(emptyList())
+        val byName = open.groupBy { channelName(it.name) }
+        for (channel in inCategory) {
+            val room = byName[channel.name]?.singleOrNull() ?: continue
+            if (room.roomId !in tables) tables[room.roomId] = channel.id
+        }
+    }
+
+    private fun syncRooms(now: Instant) {
+        val open = rooms()
+        val openIds = open.mapTo(HashSet()) { it.roomId }
+        for (roomId in tables.keys.filter { it !in openIds }) {
+            val channelId = tables.remove(roomId) ?: continue
+            closing[channelId] = now.plus(closeDelay)
+            passAfter(closeDelay)
+        }
+        createAgainAt.keys.retainAll(openIds)
+        for (room in open) {
+            if (room.roomId in tables || createAgainAt[room.roomId]?.isAfter(now) == true) continue
+            try {
+                tables[room.roomId] = rest.createVoice(channelName(room.name), categoryId).id
+            } catch (failure: DiscordFailure) {
+                if (failure.down) throw failure
+                // This table goes without (the 50-a-category limit, say); others carry on.
+                createAgainAt[room.roomId] = now.plus(RETRY)
+                trouble(failure, now)
+            }
+        }
+    }
+
+    /** Each closed table's minute is up: everyone in it to Lobby, then the channel goes. */
+    private fun closeDue(now: Instant) {
+        for (channelId in closing.filterValues { !it.isAfter(now) }.keys.toList()) {
+            try {
+                lobbyId?.let { lobby -> inChannel(channelId).forEach { rest.move(it.userId, lobby) } }
+                rest.delete(channelId)
+                closing.remove(channelId)
+                closeTries.remove(channelId)
+            } catch (failure: DiscordFailure) {
+                if (failure.down) throw failure
+                val tries = (closeTries[channelId] ?: 0) + 1
+                closeTries[channelId] = tries
+                if (tries >= MAX_CLOSE_TRIES) {
+                    closing.remove(channelId)
+                    closeTries.remove(channelId)
+                } else {
+                    closing[channelId] = now.plus(RETRY)
+                }
+                trouble(failure, now)
+            }
+        }
+    }
+
+    private fun trouble(
+        failure: DiscordFailure,
+        now: Instant,
+    ) {
+        val words = failure.message ?: "Discord did not work."
+        if (words != problem) log.warn("Discord: {}", words)
+        problem = words
+        troubled = true
+        lastError = words to now
+        if (failure.down) {
+            down = true
+            backoffUntil = now.plus(failure.retryAfter ?: DOWN_WAIT)
+        }
+    }
+
+    companion object {
+        const val CATEGORY_NAME = "Proxic Tables"
+        const val LOBBY_NAME = "Lobby"
+        private const val MAX_CLOSE_TRIES = 5
+        private const val MAX_NAME = 100
+        private val RETRY: Duration = Duration.ofMinutes(1)
+        private val DOWN_WAIT: Duration = Duration.ofSeconds(30)
+
+        /** A room's name as its channel's: one line, at most Discord's 100 characters. */
+        fun channelName(roomName: String): String =
+            roomName
+                .replace(Regex("\\s+"), " ")
+                .trim()
+                .take(MAX_NAME)
+                .ifEmpty { "Table" }
+    }
+}

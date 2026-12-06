@@ -513,7 +513,15 @@ internal fun resolveStaticFile(
  * spec 0039 /api/reports, where any signed-in player sends a report.
  */
 private val GUARDED_API =
-    listOf("/api/decks", "/api/rooms", "/api/matches", "/api/match-presets", "/api/hall", "/api/reports")
+    listOf(
+        "/api/decks",
+        "/api/rooms",
+        "/api/matches",
+        "/api/match-presets",
+        "/api/hall",
+        "/api/reports",
+        "/api/voice", // spec 0155: the Lobby Voice box's pictures
+    )
 
 /**
  * Routes, sweeps and dependencies that need PostgreSQL.
@@ -662,6 +670,7 @@ private fun Route.databaseRoutes(
         startCategoryFill(config, database, lobby.hall)
 
         startRoomMaintenance(config, database, lobby, lobbyHub.offline, updateWaiting)
+        val discord = startDiscord(roomService, lobby, config.discord) // spec 0155
         startPictureCleanup(database.dataSource(), File(config.dataRoot)) { matchRuntime.picturesInPlay } // spec 0052
 
         // PHASE_05 §5.14, §5.76-§5.81, §5.138, §5.139. The
@@ -718,7 +727,7 @@ private fun Route.databaseRoutes(
         }
 
         // PHASE_07 §7.67 — the Admin page's API, administrators only.
-        val parts = AdminParts(sessions, accounts, signIns, roomService, matchRuntime, lobby, updates)
+        val parts = AdminParts(sessions, accounts, signIns, roomService, matchRuntime, lobby, updates, discord)
         adminRoutes(adminServices(config, database, health, parts))
 
         // §5.37, §5.94 — the server says which presets
