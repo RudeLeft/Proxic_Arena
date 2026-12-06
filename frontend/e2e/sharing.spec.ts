@@ -8,10 +8,12 @@
 //
 // Both accounts must exist on the stack under test:
 //
-//   docker compose exec arena-server /app/bin/arena-admin create Pat
+//   docker compose exec arena-server /app/bin/arena-admin create pat@proxic.test --name Pat
 //
-// The deck is uploaded through the page, so this also covers §4.51
-// (authenticated upload) and §4.52 (ownership bound at import).
+// The deck is sent through the import route with the owner's own session
+// (importPackage; the Depot has no upload box since spec 0022), so this
+// also covers §4.51 (authenticated upload) and §4.52 (ownership bound at
+// import).
 
 import { test, expect, type Page } from "@playwright/test";
 import { readdirSync } from "node:fs";

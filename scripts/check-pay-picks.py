@@ -14,8 +14,14 @@
             the first Mountain picked is taken back, then two others --
             those two are sacrificed, the first stays; the list says
             SACRIFICE and does not lean.
+  escape    spec 0071 (window_picks): Uro, Titan of Nature's Wrath cast
+            from the graveyard for its escape cost, five other graveyard
+            cards picked, the first taken back and offered again; exactly
+            the picked cards end in exile (F-0071-C, F-0071-D).
+  delve     spec 0071 (window_picks): Treasure Cruise from the hand with
+            four lands, four graveyard cards picked the same way.
 
-In both, F-0070-D: only the paying seat is ever sent the picks (a
+In voice and fireblast, F-0070-D: only the paying seat is ever sent the picks (a
 DECISION_REQUEST with `picking` to seat 1 alone, and no take-back id in
 any frame for seat 2), and seat 2's board shows no seat-1 card tapped
 or gone while the picking goes on.

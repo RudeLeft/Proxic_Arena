@@ -1,6 +1,9 @@
 # Moving the database from PostgreSQL 16 to 18 (Unraid)
 
 **Once, by hand, with the site down for a while.** Spec 0130 step 10.
+Done on the live server with the owner on 2026-12-02 (PostgreSQL 16.4
+to 18.7; spec 0130, "The live move"); kept as the record and for its
+Rollback.
 Every other update is two clicks (`UPDATING.md`); this one is not,
 because PostgreSQL 18 cannot open the files PostgreSQL 16 wrote. The
 database is copied out of 16 into a file, and read back into a new,
@@ -88,8 +91,9 @@ the belt to the next step's braces.
 Start backup.** Wait for it to say it finished, then check its log
 lists `proxic_arena` with no errors.
 
-The plugin stops the containers it backs up and starts them again
-afterwards. When it has finished, check they are back:
+The plugin can stop the containers it backs up and start them again
+afterwards (on the live move it did not stop them). When it has
+finished, check they are up:
 
 ```bash
 cd /mnt/user/appdata/proxic_arena/src && docker compose ps
@@ -358,11 +362,10 @@ On `https://proxic.barnflix.net`:
    will have been signed out: the server was stopped.
 2. **Deck Depot**: your decks are all there, with their pictures.
 3. **Admin page**: the title row says **Healthy**, with a green dot
-   (spec 0139). (The **Accounts** section lists everyone.)
+   (specs 0139 and 0145). (The **Accounts** section lists everyone.)
 4. **Start a game** with a second account (another browser, or a
    friend): it deals, the board shows pictures, play a turn, then
-   concede. The finished game appears in the match history and the
-   standings.
+   concede. The finished game counts in the **Hall of Champions**.
 
 Done. Tell the players the site is back.
 
@@ -405,7 +408,8 @@ and the 16 database then matched its step-4 fingerprint exactly.
 
 You should see: `16`; git saying `HEAD is now at 2bc99aa0 ...` (and a
 note about a "detached HEAD", which is expected); `image:
-postgres:16.16-alpine@sha256:f2f98726...`; the mapping ending
+postgres:16.16-alpine@sha256:f2f98726...` (or the 16.x that commit
+names: `16.4-alpine` on the live server); the mapping ending
 `:/var/lib/postgresql/data`; then, after a minute, both containers
 `Up ... (healthy)`. Sign in and check Deck Depot as in step 11.
 

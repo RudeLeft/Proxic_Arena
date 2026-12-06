@@ -13,7 +13,7 @@
 //
 // Both accounts must exist on the stack under test:
 //
-//   docker compose exec arena-server /app/bin/arena-admin create Pat
+//   docker compose exec arena-server /app/bin/arena-admin create pat@proxic.test --name Pat
 
 import { test, expect, type Page, type WebSocket } from "@playwright/test";
 import { noticeCard, secondPassword, secondUser, signIn, signInAs, testUser } from "./helpers";

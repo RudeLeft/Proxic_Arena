@@ -183,7 +183,7 @@ git-ignored `local/notes/p0136/`.
   Page: `hallBadges.ts` (ten entries), `hallSymbols.tsx` (ten new drawn symbols: burst, overkill, gem,
   brink, fountain, vial, books, swarm -- canvas 2's --, sparkle, dice), `HallPage.tsx` `RECORD_MARKS`,
   `hall.ts` `recordValue`/`recordDetail` ("63 life", "Won at 1", "7 spells", "31 tokens", "vs Ash ·
-  Dec 12"). The wall says "Nobody yet" until somebody earns one; "You have N of 31".
+  Dec 12"). The wall says "Nobody yet" until somebody earns one; "You have N of 31". *(2026-12-06, a documentation check: the "You have N of 31" line was removed by spec 0140, 7dd6d673.)*
 - `docs/architecture/LOBBY_PROTOCOL.md` and `MATCH_RUNTIME.md` say so.
 
 ### Phase 11 limits (RUN)

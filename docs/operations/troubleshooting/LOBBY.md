@@ -79,13 +79,16 @@ A user in two tabs appears **once** (§5.6). That is deliberate.
 
 **Invite** shows beside every online player who is not in your room.
 With no room yet, clicking it offers **Open a room**, and the
-invitation is for that one. Otherwise it is greyed, with the reason
-beside it:
+invitation is for that one. Once sent, it reads **Invited**, and
+**Withdraw** under the pointer. Otherwise there is no faded button
+(spec 0133; `InviteControl` in `lobbyView.ts`). A player in a room or a
+game shows the word **In a room** or **In a game** instead, with
+"<name> is already in a room" as its tooltip. A reason of your own
+shows nothing on the row; the row's tooltip says it:
 
 - "Only the room's host can invite players" (§5.17),
 - "Your room has no free seat" — or it is starting a match (§5.22),
-- "You can send one invitation at a time" — withdraw the one you sent first,
-- "<name> is already in a room".
+- "You can send one invitation at a time" — withdraw the one you sent first.
 
 An offline player has no Invite button: invitations go to online
 players only.

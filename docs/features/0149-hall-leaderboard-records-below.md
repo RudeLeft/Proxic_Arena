@@ -65,7 +65,7 @@ Built as approved, from the preview's CSS and DOM move, as real rules:
   badges wrap before the table is pushed wider than its box.
 - **(6) "Season N standings"**: the Hall answer already carried the season's number
   (`season.number`, from `Seasons.number`, tested in `HallSeasons0142Test` and `HallTest`), so
-  there is no payload change; the title reads it. Past seasons' cards keep their months' names.
+  there is no payload change; the title reads it. Past seasons' cards keep their months' names. *(2026-12-06, a documentation check: the title is "Season N Standings", in title case since spec 0151, 5fa363e6, `HallPage.tsx` `Podium`.)*
 
 Phase 11 limits: no new request, no new picture, no CSS `filter` (`hallNoFilter.test.ts`
 unchanged and green). Tests: `hall0149.test.tsx` (order, the title, five rows measured, the rival

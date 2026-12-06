@@ -10,9 +10,9 @@ answered was never put to anybody in any of them. A scenario that stops
 reaching its question (a deck change, a Forge update) fails the build
 here, instead of passing for a check that no longer checks anything.
 
-The Lab runs on two machines, so each writes a summary (--summarise:
+The Lab runs on three machines, so each writes a summary (--summarise:
 every question name asked, with the scenario that asked it) and one job
-reads both. Rows whose proof is still PENDING are listed, not required.
+reads them all. Rows whose proof is still PENDING are listed, not required.
 
 Exit 0 when every proven question was asked, 1 when one was not.
 """

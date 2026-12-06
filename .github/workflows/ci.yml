@@ -598,7 +598,7 @@ jobs:
           same scripts/check-kinds.py
           same scripts/check-wording.py --res "$res"
           # PHASE_08: every question these games asked, for the job below,
-          # which reads both halves of the Lab together.
+          # which reads all three parts of the Lab together.
           python3 -I scripts/check-questions-asked.py --summarise "$traces"/*.jsonl             > "$RUNNER_TEMP/questions-asked-$shard.txt"
 
       - uses: actions/upload-artifact@v7.0.2
@@ -642,7 +642,8 @@ jobs:
     needs: [changes, build]
     if: needs.changes.outputs.code == 'true'
     # 2026-11-29: each game machine is dealt ~14 min of games
-    # (`node ci/browser-shard.mjs --check 8`) plus ~2 min of setup, so a
+    # (`node ci/browser-shard.mjs --check 8` then; `--check 11 --other 2`
+    # since spec 0152) plus ~2 min of setup, so a
     # normal run is ~16 min (~11 and ~13 over eleven machines, spec 0152)
     # and 25 leaves room for a test's one CI retry
     # (AGENTS TEST-013 item 4) while a hung machine still ends sooner than

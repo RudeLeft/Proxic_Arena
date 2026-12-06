@@ -192,7 +192,7 @@ points · beat Pat · Nov 29", "11 days · from Nov 2", "14 · in the reign from
   players `avatars` names, the rest "+N"), a hover or focus tooltip "Ash earned it on Dec 10" / "Pat:
   Veteran since Nov 20", locked greyed with a bar and "four of five" / "22 of 25 to Veteran", season
   badges nobody holds for you yet "This season ends Jan 1". Order: yours newest first, then closest,
-  then the rest; filters Everyone's / Mine / Still to earn; "You have ten of 21".
+  then the rest; filters Everyone's / Mine / Still to earn; "You have ten of 21". *(2026-12-06, a documentation check: the "You have N of M" line was removed by spec 0140, 7dd6d673, and the wall holds 48 badges since spec 0141, ca9f6217, `hallBadges.ts`.)*
 - `hallSymbols.tsx`: the 22 symbols as one hidden `<svg>` of `<symbol>`s, defined once; medallions and
   record marks `<use>` them. `hallBadges.ts`: the catalogue and wall logic, its own module so the Lobby
   and Admin (which share `hall.ts`'s chunk) do not download it.

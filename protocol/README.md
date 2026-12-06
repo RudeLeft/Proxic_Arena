@@ -14,7 +14,8 @@ If one side's model drifts from the other, a test fails rather than a
 game breaking at runtime. Its folders are test decks (each with a
 README, except `goblin-deck`, which `match-stolen-picture.spec.ts`
 describes), not messages, apart from `delta/`: the board fixtures of
-"Only what changed" below; the match and lobby messages are proven by the
+"Only what changed" below, and `numbers/`: recorded Lab games for the
+game numbers' tests (spec 0136, `NumbersFixtures.kt`); the match and lobby messages are proven by the
 tests named in `docs/architecture/MATCH_PROTOCOL.md` and
 `LOBBY_PROTOCOL.md`.
 

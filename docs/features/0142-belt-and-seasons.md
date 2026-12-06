@@ -149,7 +149,7 @@ git-ignored `local/notes/p0142/`.
 - `hall.ts`: `BELT_DAYS` 3, `REMIND_MS` one day (the lobby's "Defend your belt by …" now shows one day or less
   before the date; it was two), `seasonName` ("November", "December and January"), `seasonWords` for Most wins
   in a season ("December 2026 and January 2027").
-- `HallPage.tsx`: the standings' title "December and January standings"; the countdown under the podium reads
+- `HallPage.tsx`: the standings' title "December and January standings"; *(2026-12-06, a documentation check: "Season N Standings" since specs 0149 and 0151, 34cd6126 and 5fa363e6, `HallPage.tsx` `Podium`.)* the countdown under the podium reads
   the season's own `endsAt` (as before, now 58 days on 3 December); Past seasons' cards name both months of a
   two-month season; the badge wall's "This season ends Feb 1" (it worked the date out from the month, so it
   would have said Jan 1); the Belt's rule line "Beat the holder to take the Belt. Finish a game every three

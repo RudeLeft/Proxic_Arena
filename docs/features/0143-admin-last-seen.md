@@ -32,7 +32,7 @@ a player gone for weeks, **Last seen 18 days ago**; an invited player who never 
 ## Checks
 
 - `AdminApiTest` "last seen is the latest session activity, not the old sign-in": a sign-in 19
-  days old with a session used five minutes ago gives `lastSeenAt` within the hour.
+  days old with a session used five minutes ago gives `lastSeenAt` within the hour. *(2026-12-06, a documentation check: the test is in `AdminLastSeenTest`, not `AdminApiTest`.)*
 - `admin.test.ts` "the Accounts list's Last seen (spec 0143)": 450 hours reads "Last seen 18
   days ago", 26 hours "yesterday", none "Never signed in", online/away unchanged.
 
@@ -41,4 +41,4 @@ a player gone for weeks, **Last seen 18 days ago**; an invited player who never 
 Built as scoped. Gates: server ktlint, detekt and `AdminLastSeenTest` + `AdminApiTest` (16
 tests, none skipped); tsc, eslint, prettier, vitest (`admin.test.ts` 13/13). Stack B rebuilt
 from this change: Admin → Accounts reads "Here now", "Last seen ten hours ago", "Last seen
-yesterday" (screenshot kept in `local/notes/p0143/`). No browser test named the old wording.
+yesterday" (screenshot kept in `local/notes/p0143/`). *(2026-12-06, a documentation check: "Here now" is "Online" since spec 0144, 7f3bd40c, `admin.ts` `lastSeenText`.)* No browser test named the old wording.

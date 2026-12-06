@@ -55,7 +55,7 @@ stop-time wait (with a short cap in tests); CI change proven on a throwaway bran
   release. Its `--self-test` runs in CI's checks. The same workflow can be run by hand
   (Actions, Release) with a tag, dry run by default. `scripts/release.py` accepts the job
   under either name. Unraid's compose still pulls `:latest`. **Not run here:** the
-  workflows themselves (a real release); to be proven on a throwaway branch.
+  workflows themselves (a real release); to be proven on a throwaway branch. *(2026-12-06, a documentation check: `release.yml` has since run green on every release from 1.83.0 to 1.87.1, e.g. run 47695103510 for v1.87.1.)*
 - **The release check** (`admin/ReleaseCheck.kt`). Every 10 minutes
   (`PROXIC_RELEASE_CHECK_MINUTES`; 0 = never; the first ask 30 s after start) the server
   asks `https://api.github.com/repos/RudeLeft/Proxic_Arena/releases/latest`
@@ -77,7 +77,7 @@ stop-time wait (with a short cap in tests); CI change proven on a throwaway bran
   **Judgement call:** the owner's sentence has a dash, which PLAYER_WORDS forbids in
   player text; it is a full stop (and, in the game's notice, the title and line
   "An update is coming" / "Finish your game as usual. New games start again in a few
-  minutes."). The Admin page (exempt) keeps the owner's dash.
+  minutes."). *(2026-12-06, a documentation check: since spec 0153, 274fc0bb, the notice's line is "New games start again in a few minutes. A game already being played finishes as usual.", `notices.ts` `updateWaitingNotice`, on every page.)* The Admin page (exempt) keeps the owner's dash.
 - **Rooms with no game** get 10 minutes from when the hold first lists them (the lobby
   republishes `ROOMS` when the hold changes and when a game ends, so a room given back
   by a game gets its own 10 minutes); `ROOMS` entries carry `updateClosesAt`; the room

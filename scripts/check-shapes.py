@@ -33,11 +33,16 @@ by them: each half must be offered under its own name at its own cost.
   meld       Graf Rats + Midnight Scavengers meld at the beginning of
              combat: the Rats' id is now Chittering Host; both seats told
              the Scavengers went battlefield -> exile `into` the Rats
+  battle     Invasion of Zendikar: the Siege enters, is attacked until
+             defeated, and comes back as Awakened Skyclave
   prepare    Studious First-Year and Emeritus of Ideation enter prepared;
              each prepared spell's copy is cast. Spec 0082, both seats: the
              creature names its spell (`prepared`), the spell is a copy of
              it (`copy`, `copyOf`) in exile and while cast, a copy on the
              stack, and ends "nowhere"
+  daybound   Reckless Stormseeker: day becomes night and it shows
+             Storm-Charged Slasher; two spells in one night turn bring day
+             back, and it turns back
 
 Exit 0 when every scenario held, 1 when one did not, 2 when one never
 reached its card.

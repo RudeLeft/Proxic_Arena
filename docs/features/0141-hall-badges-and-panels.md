@@ -174,7 +174,7 @@ logs and numbers are in the owner's git-ignored `local/notes/p0141/`.
 
 ### Page (SOURCE)
 
-- `hallBadges.ts`: the 48 in the canvas's order and words (`TIER_ORDER`, `TIER_LINES`), `wallSections` (the
+- `hallBadges.ts`: the 48 in the canvas's order and words (`TIER_ORDER`, `TIER_LINES`), *(2026-12-06, a documentation check: `TIER_LINES` and the sections' line were removed by spec 0145, f903484f.)* `wallSections` (the
   wall's order -- earned newest first, closest, the rest -- kept inside each tier; the filter applied within
   each section, a section it empties not drawn), `rowBadges` (every badge, Legendary first; no "+N"). Regular,
   Veteran and Centurion are all Common. `hallSymbols.tsx`: 17 new drawn symbols (check, five, dynasty, broom,
