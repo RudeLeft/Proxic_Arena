@@ -49,6 +49,7 @@ import {
   upText,
   versionParts,
   workerText,
+  discordLine,
   type AdminAccount,
   type AdminMatches,
   type AdminOutcome,
@@ -1145,6 +1146,8 @@ function ServerPanel({
       value: version?.javaVersion ? `Java ${version.javaVersion}` : "Reading…",
       state: [engineWord, engineTone],
     },
+    // Spec 0155 -- connected / not set up / the last error.
+    { key: "Discord", ...(server ? discordLine(server.discord) : { value: "Reading…" }) },
   ];
 
   return (

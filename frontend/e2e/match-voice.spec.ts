@@ -1,0 +1,231 @@
+// Spec 0155 -- Discord voice, in a real game, against a stand-in Discord
+// (e2e/discord-stand-in.ts; the real one is never called): the Lobby Voice
+// box above Chat lists who is in the Lobby voice channel, live (empty, three,
+// eleven folded into a faces strip and opened), its big button opens the
+// Lobby channel; the table's channel is made when the room opens, the game
+// menu's Join voice opens it, the room keeps it after the game (a rematch
+// keeps the same channel), the room's card in Open Rooms offers it, and with
+// the live list gone the box says "Voice list unavailable" while the button
+// still works. Discord links open in a new tab; the test answers discord.com
+// itself, so nothing leaves the machine.
+//
+// The stack must point at the stand-in: ci/local-stack.sh does (port + 1000),
+// CI's compose file names 9080. Every other spec runs with nothing listening
+// there, Discord "down": no box, no buttons.
+//
+// PROXIC_VOICE_SHOTS=<folder> also saves the owner's screenshots there.
+
+import { test, expect, type BrowserContext, type Page } from "@playwright/test";
+import { existsSync, mkdirSync } from "node:fs";
+import { join } from "node:path";
+import { DiscordStandIn, GUILD } from "./discord-stand-in";
+import { secondPassword, secondUser, signIn, signInAs } from "./helpers";
+import { clearEverything, matchPanel, sharedDeck, startAMatch, whoseTurn } from "./match-helpers";
+
+test.describe.configure({ timeout: 600_000 });
+
+const realExport = join(process.cwd(), "..", "Test Deck", "Basic_Mono_Red_65_Card_Deck.zip");
+const ciFixture = join(process.cwd(), "..", "Test Deck", "ci-deck.zip");
+const pkg = existsSync(realExport) ? realExport : existsSync(ciFixture) ? ciFixture : null;
+const base = process.env.PROXIC_E2E_URL ?? "http://127.0.0.1:8080";
+const shots = process.env.PROXIC_VOICE_SHOTS ?? null;
+
+let discord: DiscordStandIn | null = null;
+
+test.beforeAll(async () => {
+  discord = await DiscordStandIn.start(DiscordStandIn.portFor(base));
+});
+
+test.afterAll(async () => {
+  await discord?.stop();
+  discord = null;
+});
+
+/** discord.com answered here: a click on a Discord link opens a tab that goes nowhere real. */
+async function noRealDiscord(context: BrowserContext) {
+  await context.route(/^https:\/\/(discord\.com|discord\.gg)\//, (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: "text/html",
+      body: "<title>Discord (stand-in)</title>",
+    }),
+  );
+}
+
+async function shot(page: Page, name: string, what?: ReturnType<Page["locator"]>) {
+  await page.screenshot({ path: `test-results/seen/voice-${name}.png` });
+  if (!shots) return;
+  mkdirSync(shots, { recursive: true });
+  await page.screenshot({ path: join(shots, `${name}.png`) });
+  if (what) await what.screenshot({ path: join(shots, `${name}-box.png`) });
+}
+
+/** Clicks [link] and returns the address of the tab it opened. */
+async function opens(page: Page, link: ReturnType<Page["locator"]>): Promise<string> {
+  const [tab] = await Promise.all([page.waitForEvent("popup"), link.click()]);
+  await tab.waitForLoadState();
+  const url = tab.url();
+  await tab.close();
+  return url;
+}
+
+const person = (n: number) => `3000000000000000${String(n).padStart(2, "0")}`;
+const NAMES = [
+  "cory_mtg",
+  "Aerri",
+  "pomgy",
+  "Lerix",
+  "tiranish",
+  "Twandle",
+  "aucania",
+  "Brumble",
+  "Quill",
+  "Ostrava",
+  "Nimmet",
+];
+
+test("Lobby Voice lists who is in voice, and Join voice opens the table's channel from the room and the game", async ({
+  browser,
+}) => {
+  test.skip(!pkg, "no deck package available");
+  const standIn = discord!;
+  const host = await (await browser.newContext()).newPage();
+  const guest = await (await browser.newContext()).newPage();
+  try {
+    await noRealDiscord(host.context());
+    await noRealDiscord(guest.context());
+    await signIn(host);
+    await clearEverything(host);
+    await signInAs(guest, secondUser, secondPassword);
+    await clearEverything(guest);
+
+    // The server finds the stand-in on its own (it tries again every few
+    // seconds while Discord is unreachable), makes Proxic Tables and Lobby,
+    // and every lobby page gets the box.
+    await host.goto("/play");
+    const box = host.getByRole("region", { name: "Lobby Voice" });
+    await expect(box).toBeVisible({ timeout: 120_000 });
+    await expect(box.getByText("Nobody in voice yet. Be the first.")).toBeVisible({
+      timeout: 90_000,
+    });
+    await expect(box.getByText("empty")).toBeVisible();
+    const lobby = standIn.named("Lobby")[0]!;
+    const tables = standIn.named("Proxic Tables")[0]!;
+    expect(lobby.parent_id).toBeNull();
+    await shot(host, "lobby-voice-empty", box);
+
+    // The box sits above Chat, and Chat still has the rest of the column.
+    const chat = host.getByRole("region", { name: "Chat" });
+    const [boxAt, chatAt] = [await box.boundingBox(), await chat.boundingBox()];
+    expect(boxAt!.y + boxAt!.height).toBeLessThanOrEqual(chatAt!.y);
+    expect(chatAt!.height).toBeGreaterThan(240);
+
+    // The big button opens the Lobby channel in Discord.
+    expect(await opens(host, box.getByRole("link", { name: /Join Lobby Discord/ }))).toBe(
+      `https://discord.com/channels/${GUILD}/${lobby.id}`,
+    );
+
+    // A player new to the server is offered the invitation into it.
+    await expect(box.getByRole("link", { name: "Join the Proxic Discord server" })).toHaveAttribute(
+      "href",
+      "https://discord.gg/stand-in",
+    );
+
+    // Three people come into Lobby voice: listed, live, with their pictures.
+    for (let i = 0; i < 3; i++) standIn.join(person(i + 1), NAMES[i]!, lobby.id);
+    await expect(box.getByText("3 in voice")).toBeVisible({ timeout: 15_000 });
+    await expect(box.getByRole("listitem")).toHaveText(NAMES.slice(0, 3));
+    const face = box.getByRole("listitem").first().locator("img");
+    await expect(face).toHaveAttribute("width", "40");
+    await expect
+      .poll(() => face.evaluate((img: HTMLImageElement) => img.naturalWidth))
+      .toBeGreaterThan(0);
+    await shot(host, "lobby-voice-3", box);
+
+    // Eleven: three listed and the faces strip; opened, all eleven, scrolling in the box.
+    for (let i = 3; i < 11; i++) standIn.join(person(i + 1), NAMES[i]!, lobby.id);
+    await expect(box.getByText("11 in voice")).toBeVisible({ timeout: 15_000 });
+    await expect(box.getByRole("listitem")).toHaveCount(3);
+    const strip = box.getByRole("button", { name: /\+8 more in voice/ });
+    await expect(strip).toBeVisible();
+    await shot(host, "lobby-voice-11-folded", box);
+    await strip.click();
+    await expect(box.getByRole("listitem")).toHaveCount(11);
+    const list = box.locator(".pa-voice-list-open");
+    expect(await list.evaluate((el) => el.scrollHeight > el.clientHeight)).toBe(true);
+    expect((await chat.boundingBox())!.height).toBeGreaterThan(240);
+    await shot(host, "lobby-voice-11-open", box);
+    // In a browser window (1920x947, UI-006) Chat still fits: the list gives way.
+    const tall = (await chat.boundingBox())!.height;
+    await host.setViewportSize({ width: 1920, height: 947 });
+    await expect.poll(async () => (await chat.boundingBox())!.height).not.toBe(tall);
+    const fitted = (await chat.boundingBox())!;
+    expect(fitted.y + fitted.height).toBeLessThanOrEqual(947);
+    expect(fitted.height).toBeGreaterThanOrEqual(239);
+    expect(await list.evaluate((el) => el.scrollHeight > el.clientHeight)).toBe(true);
+    await shot(host, "lobby-voice-11-open-947", box);
+    await host.setViewportSize({ width: 1920, height: 1080 });
+    await box.getByRole("button", { name: "Show fewer ▴" }).click();
+    await expect(box.getByRole("listitem")).toHaveCount(3);
+    // Somebody leaves: gone from the list at once.
+    standIn.join(person(11), NAMES[10]!, null);
+    await expect(box.getByText("10 in voice")).toBeVisible({ timeout: 15_000 });
+
+    // A game. Its room gets a channel of its own, under Proxic Tables.
+    const deckName = await sharedDeck(host, guest, pkg!);
+    await startAMatch(host, guest, deckName);
+    await whoseTurn(host, guest);
+    await expect
+      .poll(() => [...standIn.channels.values()].filter((c) => c.parent_id === tables.id).length)
+      .toBe(1);
+    const table = [...standIn.channels.values()].find((c) => c.parent_id === tables.id)!;
+    const tableUrl = `https://discord.com/channels/${GUILD}/${table.id}`;
+
+    // The game menu's Join voice opens it.
+    const menu = matchPanel(host);
+    await menu.getByRole("button", { name: "Game menu" }).click();
+    const join = menu.getByRole("link", { name: /Join voice/ });
+    await expect(join).toBeVisible({ timeout: 15_000 });
+    await shot(host, "game-menu-join-voice");
+    expect(await opens(host, join)).toBe(tableUrl);
+
+    // The game ends; the room stays open, and so does its channel.
+    const guestMenu = matchPanel(guest);
+    await guestMenu.getByRole("button", { name: "Game menu" }).click();
+    await guestMenu.getByRole("button", { name: "Abandon match" }).click();
+    await guestMenu.getByRole("button", { name: "Yes, abandon the match" }).click();
+    await host.goto("/play");
+    const mine = host.locator(".pa-room-mine");
+    const roomJoin = mine.getByRole("link", { name: /^Join voice for / });
+    await expect(roomJoin).toBeVisible({ timeout: 60_000 });
+    expect(await roomJoin.getAttribute("href")).toBe(tableUrl);
+    await shot(host, "your-room-join-voice");
+
+    // The guest leaves; the room is in their Open Rooms, with Join voice too.
+    await guest.goto("/play");
+    await guest.getByRole("button", { name: "Leave seat" }).click();
+    const card = guest
+      .locator(".pa-room-card")
+      .filter({ has: guest.getByRole("link", { name: /^Join voice for / }) });
+    await expect(card).toHaveCount(1, { timeout: 30_000 });
+    expect(await opens(guest, card.getByRole("link", { name: /^Join voice for / }))).toBe(tableUrl);
+    expect([...standIn.channels.values()].filter((c) => c.parent_id === tables.id)).toHaveLength(1);
+    await shot(guest, "open-rooms-join-voice");
+
+    // The live list goes: the box says so, and its button still works.
+    standIn.gatewayDown = true;
+    standIn.dropGateway();
+    await expect(box.getByText("Voice list unavailable")).toBeVisible({ timeout: 30_000 });
+    await expect(box.getByRole("listitem")).toHaveCount(0);
+    expect(await opens(host, box.getByRole("link", { name: /Join Lobby Discord/ }))).toBe(
+      `https://discord.com/channels/${GUILD}/${lobby.id}`,
+    );
+    await shot(host, "lobby-voice-unavailable", box);
+    standIn.gatewayDown = false;
+  } finally {
+    await clearEverything(host).catch(() => undefined);
+    await clearEverything(guest).catch(() => undefined);
+    await host.context().close();
+    await guest.context().close();
+  }
+});

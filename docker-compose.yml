@@ -130,6 +130,12 @@ services:
       PROXIC_SMTP_USERNAME: ${PROXIC_SMTP_USERNAME:-}
       PROXIC_SMTP_PASSWORD: ${PROXIC_SMTP_PASSWORD:-}
       PROXIC_SMTP_FROM: ${PROXIC_SMTP_FROM:-}
+      # Spec 0155 — Discord voice for the tables, all optional: without the
+      # bot's key and the server's ID nothing about Discord shows
+      # (docs/operations/DISCORD_SETUP.md).
+      PROXIC_DISCORD_BOT_TOKEN: ${PROXIC_DISCORD_BOT_TOKEN:-}
+      PROXIC_DISCORD_SERVER_ID: ${PROXIC_DISCORD_SERVER_ID:-}
+      PROXIC_DISCORD_INVITE_URL: ${PROXIC_DISCORD_INVITE_URL:-}
       # Spec 0054 — idle rooms in the lobby, in minutes. Unset: the defaults.
       PROXIC_ROOM_ALONE_MINUTES: ${PROXIC_ROOM_ALONE_MINUTES:-30}
       PROXIC_ROOM_TOGETHER_MINUTES: ${PROXIC_ROOM_TOGETHER_MINUTES:-120}

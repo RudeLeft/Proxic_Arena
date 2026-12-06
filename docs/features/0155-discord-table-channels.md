@@ -68,3 +68,107 @@ Click-by-click steps go in `docs/operations/` with the build.
   errors.
 - The player-words check.
 - A run against the owner's real server once it is set up, with screenshots.
+
+## As built (2026-12-05) -- what was built, not a change to the spec
+
+**Discord's documentation, checked 2026-12-05** (UPSTREAM-DOC; Discord moved its developer docs
+from `discord.com/developers/docs` to `docs.discord.com/developers/`, which the old addresses
+redirect to):
+
+- `resources/guild`: Create Guild Channel (`POST /guilds/{guild}/channels`, needs MANAGE_CHANNELS;
+  only `name` required; `type`, `parent_id`), Get Guild Channels (omits channels the bot cannot
+  VIEW), Modify Guild Member (`PATCH /guilds/{guild}/members/{user}`): `channel_id` moves a member
+  "if they are connected to voice", and the bot "must have permissions to both connect to the
+  channel and have the MOVE_MEMBERS permission".
+- `resources/channel`: Delete Channel (`DELETE /channels/{id}`, MANAGE_CHANNELS, cannot be undone;
+  deleting a category does not delete its children); GUILD_VOICE = 2, GUILD_CATEGORY = 4; a
+  category holds up to 50 channels. The 500-channels-per-server limit (error 30013) is not on that
+  page; it is Discord's error-code list as third parties quote it (INFERENCE for the exact number).
+- `topics/rate-limits`: per-route buckets in `X-RateLimit-*` headers, a 429 carries
+  `retry_after`, a global 50 requests a second, 10,000 invalid (401/403/429) requests in 10 minutes
+  bans the address, and "rate limits should not be hard coded into your app".
+- `events/gateway` and `events/gateway-events`: intents GUILDS (1 << 0) and GUILD_VOICE_STATES
+  (1 << 7) are **not privileged** (only GUILD_MEMBERS, GUILD_PRESENCES and MESSAGE_CONTENT are);
+  GUILD_CREATE carries `voice_states` and, without GUILD_PRESENCES, `members` "will only contain
+  your bot and users in voice channels"; VOICE_STATE_UPDATE on every join, leave and move. Hello,
+  heartbeat and ACK, Resume with `resume_gateway_url`, Identify limited to 1000 a day.
+- `resources/voice`: the voice state object has **no "speaking" field**. `topics/voice-connections`:
+  who is speaking (op 5) arrives only on a voice connection the bot opens by joining the channel,
+  and Discord "will only support E2EE calls starting on March 1st, 2026" (DAVE).
+- `topics/permissions`: VIEW_CHANNEL 0x400, MANAGE_CHANNELS 0x10, CONNECT 0x100000, MOVE_MEMBERS
+  0x1000000 (together 17826832).
+- `reference`: API v10, `Authorization: Bot <token>`, `User-Agent: DiscordBot ($url, $version)`,
+  picture addresses (`avatars/`, `guilds/.../avatars/`, `embed/avatars/{(id >> 22) % 6}`). The
+  channel link `https://discord.com/channels/{server}/{channel}` is Discord's own "Copy Link"
+  form; it is not in the developer docs (USER-visible behaviour, not verified against the real
+  Discord here).
+
+**Against the owner's setup steps** (bot permissions Manage Channels, Move Members, View Channels,
+Connect; Server Members Intent switched on): the four permissions are right and all four are needed
+(Connect, because a move needs the bot to be allowed to connect to Lobby; View Channels, because the
+channel list hides what the bot cannot see). **The Server Members Intent is not needed**: the box
+only needs GUILDS + GUILD_VOICE_STATES, neither privileged, and the members in voice come with them.
+Leaving it on is harmless; `docs/operations/DISCORD_SETUP.md` says to leave all three privileged
+intents off.
+
+**A finding that contradicts the spec (PHASE-003):** "People talking go first, with a green ring"
+has no source. The bot's live connection is never told who is talking; only a bot that joins the
+voice channel itself, over Discord's end-to-end encrypted voice (DAVE, an MLS-based protocol, with
+no JDK implementation), hears it. Built: the box orders talking people first and draws the ring and
+"talking" when the page is told someone is talking (`VoicePerson.talking`), and the server never
+says so today, so nobody shows as talking. Left for the owner to decide (see the report).
+
+**Design.** `server/.../discord/`:
+- `DiscordConfig` (the settings: `PROXIC_DISCORD_BOT_TOKEN`, `PROXIC_DISCORD_SERVER_ID`,
+  `PROXIC_DISCORD_INVITE_URL`; TEST ONLY `PROXIC_TEST_DISCORD_URL`, a stand-in Discord, added to
+  `scripts/check-test-switch.py`). The key is read only for the Authorization header; its
+  `toString` and `ServerConfig.toString` print `<set>`.
+- `DiscordRest` (the JDK HTTP client, HTTP/1.1: its default offers an `Upgrade: h2c` on a plain
+  `http://` address, which the browser test's stand-in took for a WebSocket): list, create and delete channels, move a member,
+  the gateway address. `DiscordAnswers.kt`: an empty bucket is waited for, a 429's `retry_after` is
+  waited out when under 5 seconds and otherwise handed back; errors in words for the Admin line,
+  never the key.
+- `DiscordGateway` + `VoiceStates` (the JDK WebSocket client): intents 129, heartbeats, resume,
+  reconnects spaced 1, 5, 15, 30, 60 s; a refused key (close 4004) stops it.
+- `TableChannels`: the pass that makes Discord match the open rooms: Proxic Tables and Lobby found
+  by name or made; a channel per open room named as the room (one line, at most 100 characters);
+  a closed room's channel kept one minute, then everyone in it moved to Lobby, then deleted; after a
+  restart, channels in Proxic Tables named as exactly one open room are adopted and the rest cleared
+  at once. No database table: a restart adopts by name. Each fresh live session (Guild Create)
+  makes the next pass list the channels again, so one deleted while the bot was disconnected is
+  forgotten and made again (found by running the browser test twice against a fresh stand-in).
+- `DiscordVoice`: its own two daemon threads. The lobby's `publishRooms` calls `nudge()` (a flag
+  and a task; never blocks, never throws), plus a pass every 15 seconds; it reads
+  `RoomList.active()` itself. Discord down (no answer, 5xx, 401, a long 429): no calls until the
+  wait is over (30 s, or Discord's `retry_after`), every page told `available: false`. One table
+  refused a channel (the 50-a-category limit, say): that table goes without, the rest carry on.
+- `VoiceFaces`: `GET /api/voice/faces/{id}` (signed in; GUARDED_API) serves the picture of
+  somebody in voice now, fetched once from Discord's picture server and kept in memory (200), so
+  the page's CSP stays `img-src 'self'` and a player's browser asks nothing of Discord until they
+  click.
+- The lobby sends `VOICE` on connect and on every change (`LobbySocketHandler`, `voiceMessage`,
+  documented in `LOBBY_PROTOCOL.md`), one send at a time and each the newest view (the browser
+  test once ended on "9 in voice" of 11: two sends launched together can arrive out of order); Admin's `ServerStateView.discord` is the Discord line.
+
+Page: `LobbyVoice.tsx` (the box and `JoinVoice`), `voice.ts` (order and fold, three listed then the
+faces strip), `lobby.ts` (`VOICE`, `asVoice`: only `https://discord.com|discord.gg` links and
+`/api/voice/faces/` pictures are kept), `Avatar`'s new `src` (the same frame at `ICON`). Join voice
+on an Open Rooms card, a Games being played row, Your room's title row, and the game menu ("Talk
+with your table in Discord."). Admin → Server and Checks: Discord, "Connected" / "Not set up" /
+"Problem" with Discord's words, and "Last error N minutes ago: ..." kept after it recovers.
+
+**One addition the spec implies but no canvas drew:** decision 1 says players join the server once
+"from a link the Arena shows". The box shows, under its button and only when
+`PROXIC_DISCORD_INVITE_URL` is set: "First time? Join the Proxic Discord server first." (owner to
+look at it on the screenshots).
+
+**Deferred, with triggers (PHASE-004):** who is talking (trigger: the owner wants it enough to run a
+voice-connected bot, or Discord sends speaking on the gateway); account linking and private table
+channels (decision 1 B; trigger: the owner asks); the real-Discord run with screenshots (trigger:
+the owner's server and bot are set up; the spec's last check).
+
+**Test stacks.** `ci/local-stack.sh` points each stack at `http://host.docker.internal:<port + 1000>`
+and CI's compose file at port 9080 (both add `host.docker.internal:host-gateway`). Only
+`e2e/match-voice.spec.ts` starts the stand-in there (`e2e/discord-stand-in.ts`, a WebSocket server
+written out over `node:http`); for every other spec nothing listens and Discord is "down": no box,
+no buttons, as before.

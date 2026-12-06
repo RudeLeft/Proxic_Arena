@@ -38,7 +38,8 @@ import exileArt from "../assets/zones/exile.webp";
 import { useLobbyConnection } from "../shell/LobbyConnection";
 import { Avatar, avatarUrl } from "../avatars";
 import { GameChat } from "./GameChat";
-import { avatarOf, holdsBelt, rankOf } from "../lobbyView";
+import { avatarOf, holdsBelt, rankOf, roomOf } from "../lobbyView";
+import { tableVoiceUrl } from "../voice";
 import { BeltMark } from "../BeltMark";
 import { FitName } from "../FitName";
 import { Sight } from "./Sight";
@@ -3309,6 +3310,7 @@ export function GameScreen({
               bigger={bigger}
               onBigger={setBigger}
               onConcede={concede}
+              voiceUrl={tableVoiceUrl(lobby, roomOf(lobby.rooms, me)?.roomId)}
             />
           )}
         </div>
@@ -6515,7 +6517,10 @@ function GameMenu({
   onConcede,
   bigger,
   onBigger,
+  voiceUrl,
 }: {
+  /** Spec 0155 -- this table's Discord voice channel; null: no "Join voice". */
+  voiceUrl: string | null;
   /** Spec 0103, item 6 -- the "Bigger text" switch, and turning it. */
   bigger: boolean;
   onBigger: (on: boolean) => void;
@@ -6592,6 +6597,19 @@ function GameMenu({
                 Power and toughness, counters and life totals 25% larger.
               </span>
             </button>
+            {/* Spec 0155 -- the table's own Discord voice channel, when there is one. */}
+            {voiceUrl && (
+              <a
+                className="gs-dock-item gs-dock-item-voice"
+                href={voiceUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => setMenuOpen(false)}
+              >
+                <span className="gs-dock-item-name">Join voice</span>
+                <span className="gs-dock-item-what">Talk with your table in Discord.</span>
+              </a>
+            )}
             {/* Spec 0013 — each option says what it does. */}
             <button type="button" className="gs-dock-item" onClick={() => choose("concede")}>
               <span className="gs-dock-item-name">Concede</span>
@@ -6666,7 +6684,7 @@ function GameMenu({
             className="gs-icon-button"
             aria-label="Game menu"
             aria-expanded={menuOpen}
-            title="Bigger text, Concede, Abandon match"
+            title={`Bigger text, ${voiceUrl ? "Join voice, " : ""}Concede, Abandon match`}
             onClick={() => setMenuOpen((open) => !open)}
           >
             <GearIcon />

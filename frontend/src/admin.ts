@@ -45,6 +45,53 @@ export interface ServerState {
   forgeWorker: string;
   gamesRunning: number;
   uptimeSeconds: number;
+  /** Spec 0155 — the Discord line; absent from an older server. */
+  discord?: DiscordStatus;
+}
+
+/** Spec 0155 — Discord's voice channels: connected, not set up, or the problem, and the last error. */
+export interface DiscordStatus {
+  state: "NOT_SET_UP" | "CONNECTING" | "CONNECTED" | "PROBLEM";
+  detail?: string | null;
+  lastError?: string | null;
+  lastErrorAt?: string | null;
+}
+
+/** Spec 0155 — the Discord line's words: what it says, and its state word with its tone. */
+export function discordLine(
+  status: DiscordStatus | undefined,
+  now: number = Date.now(),
+): { value: string; state: [string, "ok" | "warn" | "bad" | "plain"] } {
+  const last =
+    status?.lastError && status.lastErrorAt
+      ? ` Last error ${agoWords(status.lastErrorAt, now)}: ${status.lastError}`
+      : "";
+  switch (status?.state) {
+    case "CONNECTED":
+      return { value: `Voice channels for the tables.${last}`, state: ["Connected", "ok"] };
+    case "CONNECTING":
+      return { value: `Connecting to the Discord server.${last}`, state: ["Connecting…", "plain"] };
+    case "PROBLEM":
+      return {
+        value: status.detail ?? status.lastError ?? "Discord is not working.",
+        state: ["Problem", "bad"],
+      };
+    default:
+      return {
+        value: "No bot key and server ID in the settings file.",
+        state: ["Not set up", "plain"],
+      };
+  }
+}
+
+/** "5 minutes ago", "just now". */
+function agoWords(at: string, now: number): string {
+  const minutes = Math.max(0, Math.round((now - Date.parse(at)) / 60_000));
+  if (minutes < 1) return "just now";
+  if (minutes < 60) return `${minutes} minute${minutes === 1 ? "" : "s"} ago`;
+  const hours = Math.round(minutes / 60);
+  if (hours < 48) return `${hours} hour${hours === 1 ? "" : "s"} ago`;
+  return `${Math.round(hours / 24)} days ago`;
 }
 
 /** PHASE_07 §7.56 — a recent match, and its game record if one is kept. */

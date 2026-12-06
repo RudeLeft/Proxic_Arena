@@ -279,6 +279,32 @@ export interface GameResult {
   conceded: boolean;
 }
 
+/** Spec 0155 — somebody in the Lobby voice channel: their Discord name and this server's copy of their picture. */
+export interface VoicePerson {
+  id: string;
+  name: string;
+  face: string;
+  /** Talking now. No source yet (Discord says it only on a voice connection); always false today. */
+  talking: boolean;
+}
+
+/**
+ * Spec 0155 — Discord voice: the Lobby Voice box and every Join voice button.
+ * Null, or [available] false, when Discord is not set up or is down: then
+ * neither shows.
+ */
+export interface VoiceInfo {
+  available: boolean;
+  lobbyUrl: string | null;
+  /** The link into the owner's Discord server, for a first visit; null when not set. */
+  inviteUrl: string | null;
+  /** The live list is up; false shows "Voice list unavailable" (the button still works). */
+  live: boolean;
+  people: VoicePerson[];
+  /** Each open room's own channel. */
+  tables: Record<string, string>;
+}
+
 export interface LobbyState {
   connection: ConnectionState;
   presence: PresenceUser[];
@@ -338,6 +364,8 @@ export interface LobbyState {
    * starts (the room says why) and a game being played shows a notice.
    */
   updateWaiting: boolean;
+  /** Spec 0155 — Discord voice; null until the server says (and when Discord is not set up). */
+  voice: VoiceInfo | null;
 }
 
 export const EMPTY_LOBBY: LobbyState = {
@@ -363,6 +391,7 @@ export const EMPTY_LOBBY: LobbyState = {
   checking: null,
   renamedTo: null,
   updateWaiting: false,
+  voice: null,
 };
 
 /**
@@ -412,6 +441,42 @@ function terminatedWords(
     return `The game ended with no winner. ${name} left before it started, and the room is open again.`;
   }
   return "The game was abandoned. Nobody won it, and the room is open again.";
+}
+
+/** Spec 0155 — a VOICE message's body; links only to Discord, and only https. */
+export function asVoice(raw: unknown): VoiceInfo | null {
+  if (!raw || typeof raw !== "object") return null;
+  const body = raw as Record<string, unknown>;
+  const discord = (value: unknown): string | null =>
+    typeof value === "string" && /^https:\/\/(discord\.com|discord\.gg)\//.test(value)
+      ? value
+      : null;
+  const people = (Array.isArray(body["people"]) ? body["people"] : [])
+    .map((entry): VoicePerson | null => {
+      const person = (entry ?? {}) as Record<string, unknown>;
+      const id = asString(person["id"]);
+      const name = asString(person["name"]);
+      const face = asString(person["face"]);
+      if (!id || !name || !face || !face.startsWith("/api/voice/faces/")) return null;
+      return { id, name, face, talking: person["talking"] === true };
+    })
+    .filter((person): person is VoicePerson => person !== null);
+  const tables: Record<string, string> = {};
+  for (const entry of Array.isArray(body["tables"]) ? body["tables"] : []) {
+    const table = (entry ?? {}) as Record<string, unknown>;
+    const roomId = asString(table["roomId"]);
+    const url = discord(table["url"]);
+    if (roomId && url) tables[roomId] = url;
+  }
+  const lobbyUrl = discord(body["lobbyUrl"]);
+  return {
+    available: body["available"] === true && lobbyUrl !== null,
+    lobbyUrl,
+    inviteUrl: discord(body["inviteUrl"]),
+    live: body["live"] === true,
+    people,
+    tables,
+  };
 }
 
 /**
@@ -741,6 +806,10 @@ export function reduceLobby(state: LobbyState, message: Record<string, unknown>)
       return typeof message["on"] === "boolean"
         ? { ...state, updateWaiting: message["on"] }
         : state;
+
+    // Spec 0155 — Discord voice: on connect, and whenever it changes.
+    case "VOICE":
+      return { ...state, voice: asVoice(message["voice"]) };
 
     case "SESSION_ENDED":
       // Phase 3 §3.81 -- the session was ended (signed out elsewhere,

@@ -67,6 +67,8 @@ import {
 import { Avatar } from "./avatars";
 import { DeckIcon, iconOf } from "./deckIcons";
 import { ChatPanel } from "./LobbyChat";
+import { JoinVoice, LobbyVoice } from "./LobbyVoice";
+import { tableVoiceUrl, voiceOn } from "./voice";
 import { BeltMark } from "./BeltMark";
 import { remindHolder, shortDate } from "./hall";
 import { capital, capitalNumber, countWords, numberWord, timesWord } from "./words";
@@ -363,12 +365,16 @@ export default function LobbyPage() {
               if (room) void run(() => keepRoomOpen(room.roomId));
             }}
           />
-          <ChatPanel
-            lobby={lobby}
-            me={me?.userId ?? null}
-            onSay={(text) => send({ type: "CHAT", text })}
-            onReact={(lineId, emoji, on) => send({ type: "REACT", lineId, emoji, on })}
-          />
+          {/* Spec 0155 -- the Lobby Voice box above Chat, when Discord is set up. */}
+          <div className={`pa-lobby-side${voiceOn(lobby.voice) ? " pa-lobby-side-voice" : ""}`}>
+            <LobbyVoice voice={lobby.voice} />
+            <ChatPanel
+              lobby={lobby}
+              me={me?.userId ?? null}
+              onSay={(text) => send({ type: "CHAT", text })}
+              onReact={(lineId, emoji, on) => send({ type: "REACT", lineId, emoji, on })}
+            />
+          </div>
         </div>
       </div>
 
@@ -896,6 +902,11 @@ export function RoomCard({
             </span>
           </div>
           <span className="pa-room-action">
+            {/* Spec 0155 -- the table's own Discord voice channel. */}
+            <JoinVoice
+              url={tableVoiceUrl(lobby, room.roomId)}
+              label={`Join voice for ${room.name}`}
+            />
             {action.kind === "asked" && (
               <>
                 <span className="pa-room-note">Asked to join</span>
@@ -1011,6 +1022,12 @@ export function GameRow({
           ))}
         </span>
       </span>
+      {/* Spec 0155 -- the table's own Discord voice channel. */}
+      <JoinVoice
+        url={tableVoiceUrl(lobby, room.roomId)}
+        className="pa-game-voice"
+        label={`Join voice for ${room.name}`}
+      />
       {!mine &&
         (room.spectatable ? (
           <>
@@ -1232,6 +1249,12 @@ function YourRoom({
           {status}
         </span>
         {closes && <span className="pa-room-closes">{closes}</span>}
+        {/* Spec 0155 -- your table's own Discord voice channel. */}
+        <JoinVoice
+          url={tableVoiceUrl(lobby, room.roomId)}
+          className="pa-room-voice"
+          label={`Join voice for ${room.name}`}
+        />
         {/* The seat count, for screen readers and the tests: the seats say it to the eye. */}
         <span
           className="pa-room-taken pa-visually-hidden"

@@ -15,6 +15,9 @@ services:
     image: ${PROXIC_CI_IMAGE:-ghcr.io/rudeleft/proxic_arena:latest}
     # Never pull, never build: the runner already has it.
     pull_policy: never
+    # Spec 0155 -- the stand-in Discord listens on the runner itself.
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     ports:
       - "127.0.0.1:8080:8080"
     environment:
@@ -39,6 +42,11 @@ services:
       # browser gate, over every browser game. NEVER in production
       # (scripts/check-test-switch.py).
       PROXIC_TEST_DELTA_CHECK: "true"
+      # TEST ONLY -- spec 0155. Discord at a stand-in on the runner, port
+      # 9080 (8080 + 1000, as ci/local-stack.sh numbers it), started by the
+      # one test that wants Discord (e2e/match-voice.spec.ts); down
+      # otherwise. NEVER in production (scripts/check-test-switch.py).
+      PROXIC_TEST_DISCORD_URL: "http://host.docker.internal:9080"
       # P11-D4 -- spectators' deltas, off in production until owner decision 2
       # turns them on, are on here so the gate covers the spectators' view too
       # (match-watching, match-history). Off is today's whole boards, which the

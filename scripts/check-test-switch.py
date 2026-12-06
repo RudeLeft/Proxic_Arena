@@ -8,7 +8,9 @@ PROXIC_TEST_TIMING=true writes timing marks to the server's log and each
 match's worker log (P11-D0's timeline measure). PROXIC_TEST_DELTA_CHECK=true
 adds the whole board to every MATCH_DELTA for the page to compare (P11-D4's
 browser gate). PROXIC_TEST_MAIL_DIR=<folder> writes every email to that
-folder instead of sending it (spec 0154, the real-click run). Each belongs only in the
+folder instead of sending it (spec 0154, the real-click run).
+PROXIC_TEST_DISCORD_URL=<a stand-in> points the Discord bot at a stand-in
+Discord (spec 0155). Each belongs only in the
 test overrides. This fails if the production compose files or the
 Dockerfile (the image's defaults) mention either at all -- not just
 "=true": a line passing it through from .env would let a host's settings
@@ -44,6 +46,12 @@ SWITCHES = {
     # folder; every email is then written there instead of sent.
     "PROXIC_TEST_MAIL_DIR": {
         "docker-compose.local.yml": r'"\$\{PROXIC_TEST_MAIL_DIR:-\}"',
+    },
+    # Spec 0155: Discord at a stand-in. The local stack takes it from the
+    # shell (ci/local-stack.sh sets it); CI names the runner's port.
+    "PROXIC_TEST_DISCORD_URL": {
+        "docker-compose.local.yml": r'"\$\{PROXIC_TEST_DISCORD_URL:-\}"',
+        "docker-compose.ci.yml": r'"http://host\.docker\.internal:9080"',
     },
 }
 

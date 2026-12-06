@@ -160,6 +160,7 @@ export const RANK_WORDS: Record<Rank, string> = {
  */
 export function Avatar({
   avatar,
+  src: ownSrc,
   size = 32,
   label,
   status,
@@ -169,6 +170,11 @@ export function Avatar({
   eager = false,
 }: {
   avatar: string | null | undefined;
+  /**
+   * Spec 0155 — a picture that is not one of the Arena's avatars (a Discord
+   * face in the Lobby Voice box, served by this server), in the same frame.
+   */
+  src?: string;
   size?: number;
   label?: string;
   status?: PresenceKind;
@@ -177,7 +183,7 @@ export function Avatar({
   first?: boolean;
   eager?: boolean;
 }) {
-  const url = avatarUrl(avatar);
+  const url = ownSrc ?? avatarUrl(avatar);
   const { src, onError } = useRecoveringSrc(url);
   const picture = (
     <img

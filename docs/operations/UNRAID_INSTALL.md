@@ -341,6 +341,23 @@ The tab's password is encrypted with a key made from
 `PROXIC_SESSION_SECRET`: if that secret is ever changed, type the email
 password into the tab again.
 
+## Discord voice for the tables (optional, spec 0155)
+
+A Discord bot can make a voice channel for every room, move everyone to a
+permanent Lobby channel a minute after the room closes, and show who is in
+Lobby voice on the Lobby page. It needs a Discord server and a bot of your
+own; **`docs/operations/DISCORD_SETUP.md`** has every click. The settings
+file then carries:
+
+```text
+PROXIC_DISCORD_BOT_TOKEN=<the bot's key: a password, typed here only>
+PROXIC_DISCORD_SERVER_ID=<your Discord server's ID>
+PROXIC_DISCORD_INVITE_URL=<an invitation link that never expires>
+```
+
+Leave them out and nothing about Discord shows. Admin → Server and Checks
+has a Discord line: connected, not set up, or what went wrong.
+
 ## Idle rooms (optional, spec 0054)
 
 Rooms left sitting in the lobby close on their own, with a warning in the

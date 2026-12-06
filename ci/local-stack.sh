@@ -29,6 +29,9 @@ case "$letter" in
 esac
 offset=$(( $(printf '%d' "'$letter") - $(printf '%d' "'a") ))
 export PROXIC_LOCAL_PORT=$((8080 + offset))
+# Spec 0155: Discord at a stand-in on the host, 1000 above the stack's port
+# (frontend/e2e/discord-stand-in.ts); down unless a test starts it.
+export PROXIC_TEST_DISCORD_URL="${PROXIC_TEST_DISCORD_URL:-http://host.docker.internal:$((PROXIC_LOCAL_PORT + 1000))}"
 project="proxic-arena-$letter"
 container="$project-arena-server-1"
 
