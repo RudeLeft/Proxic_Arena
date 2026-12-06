@@ -6012,7 +6012,7 @@ main.pa-main.pa-account {
 }
 
 /* --- Spec 0155: Discord voice ------------------------------------------------
- * The Lobby Voice box above Chat (canvases discord-lobby-voice-box, button
+ * The Voice Chat box above Chat (canvases discord-lobby-voice-box, button
  * look 1, show-more A "Faces strip"), and the Join voice buttons. The right
  * column holds both; Chat takes what the box leaves, so it is never pushed
  * off the page. Faces are the Players box's Avatar at ICON (40 px). */

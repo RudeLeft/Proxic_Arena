@@ -1,6 +1,6 @@
 package net.barnflix.proxic.discord
 
-// Spec 0155 — a Discord voice channel for each table, and the Lobby Voice box.
+// Spec 0155 — a Discord voice channel for each table, and the Voice Chat box.
 //
 // The owner's Discord server is reached by a bot. Its key and the server's
 // ID are the owner's to type into the Unraid settings file (the key is never

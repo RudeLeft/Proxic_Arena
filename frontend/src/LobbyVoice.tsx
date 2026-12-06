@@ -1,4 +1,4 @@
-// Spec 0155 — the Lobby Voice box (owner, by prompt, 2026-12-05; canvases
+// Spec 0155 — the Voice Chat box (owner, by prompt, 2026-12-05; canvases
 // discord-lobby-voice-box, discord-voice-button look 1, discord-voice-show-more
 // A "Faces strip"), and the Join voice button each room and game carries.
 //
@@ -40,7 +40,7 @@ export function LobbyVoice({ voice }: { voice: VoiceInfo | null }) {
       <div className="pa-panel-head pa-voice-head">
         <h2 id={headingId} className="pa-panel-title">
           <SpeakerIcon />
-          Lobby Voice
+          Voice Chat
         </h2>
         {voice.live && (
           <span className={`pa-voice-count${people.length ? " pa-voice-count-on" : ""}`}>

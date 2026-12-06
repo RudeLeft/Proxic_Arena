@@ -273,7 +273,7 @@ class DiscordSettingsApiTest {
                 assertTrue(saved.read()["keySaved"]!!.jsonPrimitive.boolean)
                 assertEquals("ADMIN", saved.read()["source"]!!.jsonPrimitive.content)
                 val on = voiceWhere { it["available"]!!.jsonPrimitive.boolean }
-                assertTrue(on != null, "the Lobby Voice box came without a restart")
+                assertTrue(on != null, "the Voice Chat box came without a restart")
                 assertEquals("https://discord.gg/proxic", on!!["inviteUrl"]!!.jsonPrimitive.content)
                 stateBecomes(admin, "CONNECTED")
                 assertTrue(discord.calls.all { it.auth == "Bot $keyOne" }, "the saved key is the one used")

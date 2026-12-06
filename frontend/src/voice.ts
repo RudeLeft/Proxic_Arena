@@ -1,4 +1,4 @@
-// Spec 0155 — Discord voice, worked out for the page: the Lobby Voice box's
+// Spec 0155 — Discord voice, worked out for the page: the Voice Chat box's
 // list and fold (owner's "A: Faces strip"), and each room's Join voice link.
 // Pure, so the box and the buttons are tested without a page.
 

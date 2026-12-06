@@ -287,7 +287,7 @@ export interface VoicePerson {
 }
 
 /**
- * Spec 0155 — Discord voice: the Lobby Voice box and every Join voice button.
+ * Spec 0155 — Discord voice: the Voice Chat box and every Join voice button.
  * Null, or [available] false, when Discord is not set up or is down: then
  * neither shows.
  */

@@ -17,7 +17,7 @@ import net.barnflix.proxic.room.RoomService
 // as RoomWiring is: Application.kt is at detekt's limits.
 
 /**
- * Discord's tables and the Lobby Voice box. Spec 0155 Amendment 1: the
+ * Discord's tables and the Voice Chat box. Spec 0155 Amendment 1: the
  * settings are Admin's Discord box's once saved (else the settings file's),
  * and a Save there switches the running Discord over at once ([DiscordSwitch]).
  * With neither, nothing runs and no box or button shows. The lobby only

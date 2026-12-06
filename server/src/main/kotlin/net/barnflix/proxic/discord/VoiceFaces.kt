@@ -19,7 +19,7 @@ import java.net.http.HttpResponse
 import java.time.Duration
 import java.util.Collections
 
-// Spec 0155 — the Lobby Voice box's pictures, through this server.
+// Spec 0155 — the Voice Chat box's pictures, through this server.
 //
 // The page's pictures all come from this server (the security policy's
 // img-src is 'self'), and a player's browser asks nothing of Discord until

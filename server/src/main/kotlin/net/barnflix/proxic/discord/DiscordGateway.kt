@@ -22,7 +22,7 @@ import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicLong
 
 // Spec 0155 — the bot's live connection to Discord (its gateway), so the
-// Lobby Voice box can say who is in voice. Over the JDK's own WebSocket
+// Voice Chat box can say who is in voice. Over the JDK's own WebSocket
 // client; checked against Discord's gateway documentation on 2026-12-05:
 //
 // - intents GUILDS (1) + GUILD_VOICE_STATES (128) = 129. Neither is

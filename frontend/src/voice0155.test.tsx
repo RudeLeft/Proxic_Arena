@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-// Spec 0155 -- the Lobby Voice box and the Join voice buttons, from a VOICE
+// Spec 0155 -- the Voice Chat box and the Join voice buttons, from a VOICE
 // message: hidden when Discord is not set up or down, "Voice list
 // unavailable" with the button still there when only the live list is down,
 // "Nobody in voice yet. Be the first." when empty, in the order they came in, three listed
@@ -95,7 +95,7 @@ describe("the list's order and fold", () => {
   });
 });
 
-describe("the Lobby Voice box", () => {
+describe("the Voice Chat box", () => {
   it("is not there when Discord is not set up, or is down", () => {
     const { container, rerender } = render(<LobbyVoice voice={null} />);
     expect(container.innerHTML).toBe("");
@@ -105,7 +105,7 @@ describe("the Lobby Voice box", () => {
 
   it("with nobody in voice says so, and the button opens the Lobby channel in Discord", () => {
     render(<LobbyVoice voice={voice(0)} />);
-    const box = screen.getByRole("region", { name: "Lobby Voice" });
+    const box = screen.getByRole("region", { name: "Voice Chat" });
     expect(within(box).getByText("empty")).toBeTruthy();
     expect(within(box).getByText("Nobody in voice yet. Be the first.")).toBeTruthy();
     const join = within(box).getByRole("link", { name: /Join Lobby Discord/ });
@@ -117,7 +117,7 @@ describe("the Lobby Voice box", () => {
 
   it("lists three people with their faces at the Players box's size", () => {
     render(<LobbyVoice voice={voice(3)} />);
-    const box = screen.getByRole("region", { name: "Lobby Voice" });
+    const box = screen.getByRole("region", { name: "Voice Chat" });
     expect(within(box).getByText("3 in voice")).toBeTruthy();
     const rows = within(box).getAllByRole("listitem");
     expect(rows.map((row) => row.textContent)).toEqual(["Person 10", "Person 11", "Person 12"]);
@@ -132,7 +132,7 @@ describe("the Lobby Voice box", () => {
 
   it("folds eleven into three and a faces strip, opens to all eleven, and folds again", () => {
     render(<LobbyVoice voice={voice(11)} />);
-    const box = screen.getByRole("region", { name: "Lobby Voice" });
+    const box = screen.getByRole("region", { name: "Voice Chat" });
     expect(within(box).getAllByRole("listitem")).toHaveLength(3);
     const strip = within(box).getByRole("button", { name: /\+8 more in voice/ });
     expect(strip.textContent).toContain("Show ▾");
@@ -150,7 +150,7 @@ describe("the Lobby Voice box", () => {
 
   it("says Voice list unavailable when the live list is down, and the button still works", () => {
     render(<LobbyVoice voice={voice(3, { live: false })} />);
-    const box = screen.getByRole("region", { name: "Lobby Voice" });
+    const box = screen.getByRole("region", { name: "Voice Chat" });
     expect(within(box).getByText("Voice list unavailable")).toBeTruthy();
     expect(within(box).queryAllByRole("listitem")).toHaveLength(0);
     expect(

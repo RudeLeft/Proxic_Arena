@@ -172,7 +172,7 @@ export function Avatar({
   avatar: string | null | undefined;
   /**
    * Spec 0155 — a picture that is not one of the Arena's avatars (a Discord
-   * face in the Lobby Voice box, served by this server), in the same frame.
+   * face in the Voice Chat box, served by this server), in the same frame.
    */
   src?: string;
   size?: number;

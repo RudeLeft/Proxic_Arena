@@ -365,7 +365,7 @@ export default function LobbyPage() {
               if (room) void run(() => keepRoomOpen(room.roomId));
             }}
           />
-          {/* Spec 0155 -- the Lobby Voice box above Chat, when Discord is set up. */}
+          {/* Spec 0155 -- the Voice Chat box above Chat, when Discord is set up. */}
           <div className={`pa-lobby-side${voiceOn(lobby.voice) ? " pa-lobby-side-voice" : ""}`}>
             <LobbyVoice voice={lobby.voice} />
             <ChatPanel

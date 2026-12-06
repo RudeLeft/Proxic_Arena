@@ -123,7 +123,7 @@ fun renamedMessage(displayName: String): JsonObject =
     }
 
 /**
- * Spec 0155 — the Lobby Voice box and the Join voice buttons: whether Discord
+ * Spec 0155 — the Voice Chat box and the Join voice buttons: whether Discord
  * is set up and working, the Lobby channel's link and who is in it (their
  * Discord names and pictures), and each open table's channel link. The same
  * for everybody; sent on connect and whenever it changes.

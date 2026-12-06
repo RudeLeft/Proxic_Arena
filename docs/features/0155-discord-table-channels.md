@@ -24,6 +24,8 @@ like that?" Then, on the canvas: "could it throw everyone automatically back int
 
 **The Lobby Voice box** (owner, by prompt, 2026-12-05; canvases `discord-join-placement.html` → `-v2`,
 `discord-lobby-voice-box.html`, `discord-voice-button.html`, `discord-voice-show-more.html`):
+- (Renamed **Voice Chat** by the owner in chat, 2026-12-06, after 1.87.0; everything below still
+  applies.)
 - Its own box **above Chat** in the Lobby's right column, titled **Lobby Voice**, with a live count
   ("3 in voice"; "empty" when nobody is in).
 - It lists who is in the Lobby voice channel **live**, by their Discord names and pictures. With

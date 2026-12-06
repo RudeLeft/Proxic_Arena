@@ -5,7 +5,7 @@ named after the room, under a **Proxic Tables** category in your Discord
 server. Each room, and the game screen's menu, gets a **Join voice**
 button. One minute after a room closes, everyone still in its channel is
 moved to the permanent **Lobby** voice channel and the table's channel is
-deleted. The Lobby page gets a **Lobby Voice** box above Chat that shows
+deleted. The Lobby page gets a **Voice Chat** box above Chat that shows
 who is in the Lobby voice channel.
 
 Without it (or with Discord down), the Arena works exactly as before: no
@@ -108,7 +108,7 @@ off**, the box wins and those lines are ignored.
 ## 8. An invitation link for players
 
 Players need to be in your Discord server once before Join voice can take
-them into a channel. The Lobby Voice box shows them this link
+them into a channel. The Voice Chat box shows them this link
 ("First time? Join the Proxic Discord server first.").
 
 1. In Discord, **right-click your server's icon** → **Invite People**.
@@ -127,7 +127,7 @@ them into a channel. The Lobby Voice box shows them this link
    under Proxic Tables within a few seconds, and the room shows
    **Join voice**.
 4. Join the **Lobby** voice channel in Discord: within a second you appear
-   in the Lobby Voice box.
+   in the Voice Chat box.
 
 If the Discord box says **Problem**, it says what:
 

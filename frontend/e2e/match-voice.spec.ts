@@ -1,5 +1,5 @@
 // Spec 0155 -- Discord voice, in a real game, against a stand-in Discord
-// (e2e/discord-stand-in.ts; the real one is never called): the Lobby Voice
+// (e2e/discord-stand-in.ts; the real one is never called): the Voice Chat
 // box above Chat lists who is in the Lobby voice channel, live (empty, three,
 // eleven folded into a faces strip and opened), its big button opens the
 // Lobby channel; the table's channel is made when the room opens, the game
@@ -84,7 +84,7 @@ const NAMES = [
   "Nimmet",
 ];
 
-test("Lobby Voice lists who is in voice, and Join voice opens the table's channel from the room and the game", async ({
+test("Voice Chat lists who is in voice, and Join voice opens the table's channel from the room and the game", async ({
   browser,
 }) => {
   test.skip(!pkg, "no deck package available");
@@ -103,7 +103,7 @@ test("Lobby Voice lists who is in voice, and Join voice opens the table's channe
     // seconds while Discord is unreachable), makes Proxic Tables and Lobby,
     // and every lobby page gets the box.
     await host.goto("/play");
-    const box = host.getByRole("region", { name: "Lobby Voice" });
+    const box = host.getByRole("region", { name: "Voice Chat" });
     await expect(box).toBeVisible({ timeout: 120_000 });
     await expect(box.getByText("Nobody in voice yet. Be the first.")).toBeVisible({
       timeout: 90_000,
