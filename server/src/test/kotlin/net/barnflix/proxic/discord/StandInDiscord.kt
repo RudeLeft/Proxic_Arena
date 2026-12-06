@@ -92,6 +92,29 @@ class StandInDiscord : AutoCloseable {
     /** The live connection refuses everybody while set. */
     @Volatile var gatewayDown = false
 
+    /** Spec 0156 — somebody who authorized the app on Discord's page. */
+    data class OAuthUser(
+        val id: String,
+        val name: String,
+        val avatar: String? = null,
+    )
+
+    /** Spec 0156 — the bot's application; its ID is the OAuth2 client ID. */
+    val applicationId = "400000000000000001"
+
+    /** Spec 0156 — the Client Secret the token exchange takes (a test value). */
+    @Volatile var clientSecret = "test-only-client-secret"
+
+    /** Spec 0156 — each code Discord's authorize page gave out, and who it was for. */
+    val codes = ConcurrentHashMap<String, OAuthUser>()
+    private val tokens = ConcurrentHashMap<String, OAuthUser>()
+
+    /** Spec 0156 — access tokens given out and not yet revoked. */
+    val liveTokens: Int get() = tokens.size
+
+    /** Spec 0156 — the form fields of every token exchange (to check what was sent). */
+    val exchanges: MutableList<Map<String, String>> = Collections.synchronizedList(mutableListOf())
+
     private val server: EmbeddedServer<NettyApplicationEngine, NettyApplicationEngine.Configuration> =
         embeddedServer(Netty, port = 0, host = "127.0.0.1", module = { module() }).start(wait = false)
 
@@ -112,6 +135,7 @@ class StandInDiscord : AutoCloseable {
             apiBase = "$base/api/v10",
             cdnBase = "$base/cdn",
             standIn = true,
+            authorizeUrl = "$base/oauth2/authorize",
         )
 
     /** Spec 0155 Amendment 1 — no Discord settings in the settings file; the box, once saved, reaches here. */
@@ -123,6 +147,7 @@ class StandInDiscord : AutoCloseable {
             apiBase = "$base/api/v10",
             cdnBase = "$base/cdn",
             standIn = true,
+            authorizeUrl = "$base/oauth2/authorize",
         )
 
     fun channel(
@@ -209,13 +234,21 @@ class StandInDiscord : AutoCloseable {
         calls += Call(method, path, body, auth)
         if (hangMillis > 0) delay(hangMillis)
         if (failing()) return
+        if (oauth(method, path, body, auth)) return
         acceptKey?.let { key ->
             if (auth != "Bot $key") {
                 error(401, """{"message":"401: Unauthorized","code":0}""")
                 return
             }
         }
-        val json = body.takeIf { it.isNotBlank() }?.let { Json.parseToJsonElement(it) as? JsonObject }
+        val json =
+            body.takeIf { it.isNotBlank() }?.let {
+                runCatching {
+                    Json.parseToJsonElement(
+                        it,
+                    ) as? JsonObject
+                }.getOrNull()
+            }
         val parts = path.trim('/').split('/')
         val channelsPath = parts == listOf("guilds", guildId, "channels")
         when {
@@ -225,6 +258,73 @@ class StandInDiscord : AutoCloseable {
             method == "DELETE" && parts.size == 2 && parts[0] == "channels" -> delete(parts[1])
             method == "PATCH" && parts.size == 4 && parts[2] == "members" -> move(parts[3], json)
             else -> notFound()
+        }
+    }
+
+    /**
+     * Spec 0156 — OAuth2: the token exchange and revoke (form-urlencoded, the
+     * client's ID and secret in the form) and /users/@me with the access
+     * token. Answered: true.
+     */
+    private suspend fun io.ktor.server.routing.RoutingContext.oauth(
+        method: String,
+        path: String,
+        body: String,
+        auth: String?,
+    ): Boolean {
+        val form =
+            body
+                .split('&')
+                .filter { '=' in it }
+                .associate {
+                    java.net.URLDecoder.decode(it.substringBefore('='), Charsets.UTF_8) to
+                        java.net.URLDecoder.decode(it.substringAfter('='), Charsets.UTF_8)
+                }
+        val clientOk = form["client_id"] == applicationId && form["client_secret"] == clientSecret
+        when {
+            method == "POST" && path == "/oauth2/token" -> {
+                exchange(form, clientOk)
+            }
+
+            method == "POST" && path == "/oauth2/token/revoke" -> {
+                form["token"]?.let { tokens.remove(it) }
+                ok("{}")
+            }
+
+            method == "GET" && path == "/applications/@me" -> {
+                ok("""{"id":"$applicationId","name":"Proxic Arena"}""")
+            }
+
+            method == "GET" && path == "/users/@me" -> {
+                val who = auth?.removePrefix("Bearer ")?.let { tokens[it] }
+                if (who == null) {
+                    error(401, """{"message":"401: Unauthorized","code":0}""")
+                } else {
+                    val avatar = who.avatar?.let { "\"$it\"" } ?: "null"
+                    ok("""{"id":"${who.id}","username":"${who.name}","global_name":"${who.name}","avatar":$avatar}""")
+                }
+            }
+
+            else -> {
+                return false
+            }
+        }
+        return true
+    }
+
+    /** Spec 0156 — a code for an access token, when the client's ID and secret are right. */
+    private suspend fun io.ktor.server.routing.RoutingContext.exchange(
+        form: Map<String, String>,
+        clientOk: Boolean,
+    ) {
+        exchanges += form
+        val who = form["code"]?.let { codes.remove(it) }
+        if (!clientOk || form["grant_type"] != "authorization_code" || who == null) {
+            error(400, """{"error":"invalid_grant"}""")
+        } else {
+            val token = "at-${ids.incrementAndGet()}"
+            tokens[token] = who
+            ok("""{"access_token":"$token","token_type":"Bearer","expires_in":604800,"scope":"identify"}""")
         }
     }
 

@@ -22,6 +22,10 @@ class DiscordSwitch(
     private val log: Logger,
     /** Every lobby page is told: the voice view changed, or Discord went (available false). */
     private val tell: (VoiceView) -> Unit,
+    /** Spec 0156 — one player's pages are told where they are in voice (theirs alone). */
+    private val tellYou: (UUID, VoiceYou) -> Unit = { _, _ -> },
+    /** Spec 0156 — the address Discord sends a linking player back to (the Admin box shows it). */
+    private val redirectUrl: String = "",
 ) {
     /** The running Discord; null when not set up or turned off. */
     @Volatile
@@ -45,7 +49,10 @@ class DiscordSwitch(
     /** The Discord line. */
     fun status(): DiscordStatusView = current?.status() ?: DiscordStatusView("NOT_SET_UP")
 
-    fun settingsView(): DiscordSettingsView = settings.view(status())
+    fun settingsView(): DiscordSettingsView = settings.view(status()).copy(redirectUrl = redirectUrl)
+
+    /** Spec 0156 — Link Discord and the moves, through whichever Discord runs now. */
+    val players = DiscordPlayers(this)
 
     /** Saves and, when accepted, switches to the new settings at once. */
     fun save(
@@ -79,6 +86,7 @@ class DiscordSwitch(
                 current = voice
                 // Only the running one speaks: a stopped one's late news is dropped.
                 voice.changed = { next -> if (current === voice) tell(next) }
+                voice.players.toldYou = { user, where -> if (current === voice) tellYou(user, where) }
                 voice.start()
             }
             log.info(
@@ -95,4 +103,42 @@ class DiscordSwitch(
             runCatching { tell(view() ?: VoiceView(available = false)) }
                 .onFailure { log.warn("Discord: telling the lobby failed", it) }
         }
+}
+
+/**
+ * Spec 0156 — Link Discord and the bot's moves, through whichever Discord
+ * runs now (DiscordSwitch swaps it on a Save). Nothing when Discord is off.
+ */
+class DiscordPlayers(
+    private val switch: DiscordSwitch,
+) {
+    private fun running(): DiscordVoice? = switch.current?.takeIf { it.configured }
+
+    /** The running Discord's settings, for Link Discord; null when off. */
+    fun config(): DiscordConfig? = running()?.config
+
+    /** Link Discord can be offered: Discord is on and the Client Secret is saved. */
+    fun linkingOn(): Boolean = config()?.clientSecret() != null
+
+    /** Where [userId] is in voice, for their page on connect; null when not linked or off. */
+    fun you(userId: UUID): VoiceYou? = running()?.players?.you?.get(userId)
+
+    /** A link made or removed. */
+    fun linksChanged() {
+        running()?.players?.linksChanged()
+    }
+
+    /** Join voice in their own room, clicked. */
+    fun moveToTable(
+        discordId: String,
+        roomId: UUID,
+    ): MoveResult = running()?.players?.moveToTable(discordId, roomId) ?: MoveResult.FAILED
+
+    /** They chose to leave their room. Never blocks, never throws. */
+    fun leftRoom(
+        userId: UUID,
+        roomId: UUID,
+    ) {
+        runCatching { running()?.players?.leftRoom(userId, roomId) }
+    }
 }

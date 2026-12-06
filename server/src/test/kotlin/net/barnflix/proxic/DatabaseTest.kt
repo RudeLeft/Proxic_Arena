@@ -160,6 +160,8 @@ class DatabaseTest {
                             // waiting for its confirmation link.
                             // Spec 0155 Amendment 1: discord_settings, the
                             // Admin page's Discord box (one row at most).
+                            // Spec 0156: discord_link, a player's linked
+                            // Discord account (its number, name, picture).
                             // Still forbidden until their own phases:
                             // friends, ratings, spectators.
                             assertEquals(
@@ -177,6 +179,7 @@ class DatabaseTest {
                                     "deck_token",
                                     "device_code",
                                     "device_link",
+                                    "discord_link",
                                     "discord_settings",
                                     "email_change",
                                     "imported_deck",

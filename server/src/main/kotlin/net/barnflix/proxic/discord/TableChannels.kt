@@ -52,6 +52,9 @@ internal class TableChannels(
         private set
 
     private val closing = LinkedHashMap<String, Instant>()
+
+    /** Spec 0156 — a closed room's channel, during its minute (a player leaving goes to Lobby from it). */
+    private val closedRooms = HashMap<UUID, String>()
     private val closeTries = HashMap<String, Int>()
     private val createAgainAt = HashMap<UUID, Instant>()
     private var backoffUntil: Instant = Instant.MIN
@@ -81,7 +84,14 @@ internal class TableChannels(
         if (categoryId == channelId) categoryId = null
         tables.entries.removeIf { it.value == channelId }
         closing.remove(channelId)
+        closedRooms.values.remove(channelId)
     }
+
+    /** Spec 0156 — [roomId]'s channel: its open room's, or its closed room's during the minute. */
+    fun channelOf(roomId: UUID): String? = tables[roomId] ?: closedRooms[roomId]
+
+    /** Spec 0156 — a channel in Proxic Tables this knows of: an open room's, or one closing. */
+    fun isTable(channelId: String): Boolean = channelId in tables.values || channelId in closing
 
     /**
      * The live connection started afresh: a channel may have been deleted
@@ -133,6 +143,7 @@ internal class TableChannels(
         for (roomId in tables.keys.filter { it !in openIds }) {
             val channelId = tables.remove(roomId) ?: continue
             closing[channelId] = now.plus(closeDelay)
+            closedRooms[roomId] = channelId
             passAfter(closeDelay)
         }
         createAgainAt.keys.retainAll(openIds)
@@ -157,6 +168,7 @@ internal class TableChannels(
                 rest.delete(channelId)
                 closing.remove(channelId)
                 closeTries.remove(channelId)
+                closedRooms.values.remove(channelId)
             } catch (failure: DiscordFailure) {
                 if (failure.down) throw failure
                 val tries = (closeTries[channelId] ?: 0) + 1
@@ -164,6 +176,7 @@ internal class TableChannels(
                 if (tries >= MAX_CLOSE_TRIES) {
                     closing.remove(channelId)
                     closeTries.remove(channelId)
+                    closedRooms.values.remove(channelId)
                 } else {
                     closing[channelId] = now.plus(RETRY)
                 }

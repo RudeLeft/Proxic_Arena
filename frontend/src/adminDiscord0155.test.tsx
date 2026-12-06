@@ -138,7 +138,13 @@ describe("spec 0155 Amendment 1: the Discord box", () => {
     await settle();
     expect(sent.at(-1)).toEqual({
       method: "PUT",
-      body: { key: "test-key-only", serverId: "1234567890123456789", inviteUrl: "" },
+      // Spec 0156: no Client Secret typed, so none sent (the saved one is kept).
+      body: {
+        key: "test-key-only",
+        serverId: "1234567890123456789",
+        inviteUrl: "",
+        clientSecret: null,
+      },
     });
     // The page forgets the key at once: the box shows only that one is saved.
     expect(keyBox().value).toBe("");

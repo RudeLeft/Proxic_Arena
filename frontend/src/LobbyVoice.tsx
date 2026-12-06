@@ -13,11 +13,14 @@
 // the button still works.
 
 import { useId, useState } from "react";
-import type { VoiceInfo } from "./lobby";
+import type { LobbyState, VoiceInfo } from "./lobby";
 import { Avatar } from "./avatars";
 import { discordClick } from "./discordApp";
 import { ICON } from "./lobbyView";
+import { useVoiceClick } from "./voiceClick";
 import {
+  ownVoice,
+  ownVoiceLine,
   SHOWN,
   STRIP_FACES,
   moreWords,
@@ -156,6 +159,40 @@ export function JoinVoice({
     >
       <i aria-hidden="true" className="pa-voice-dot" />
       Join voice
+    </a>
+  );
+}
+
+/** Spec 0156 — your own room's Join voice, with the line saying where you are. */
+export function useOwnVoice(lobby: LobbyState, roomId: string | null | undefined, roomName = "") {
+  const voice = useVoiceClick(ownVoice(lobby, roomId), roomId);
+  return { ...voice, line: ownVoiceLine(lobby, roomId, roomName, voice.moved) };
+}
+
+/** Spec 0156 — your own room's Join voice: "In voice" once you are in its channel. */
+export function OwnRoomVoice({
+  voice,
+  className = "",
+  label,
+}: {
+  voice: ReturnType<typeof useVoiceClick>;
+  className?: string;
+  label?: string;
+}) {
+  if (!voice.url) return null;
+  return (
+    <a
+      className={`pa-btn pa-btn-sm pa-voice-btn${voice.inVoice ? " pa-voice-btn-in" : ""} ${className}`}
+      href={voice.url}
+      target="_blank"
+      rel="noopener noreferrer"
+      onClick={voice.onClick()}
+      aria-label={label}
+      aria-busy={voice.moving || undefined}
+      data-voice={voice.plan ?? undefined}
+    >
+      <i aria-hidden="true" className="pa-voice-dot" />
+      {voice.inVoice ? "In voice" : voice.moving ? "Joining…" : "Join voice"}
     </a>
   );
 }

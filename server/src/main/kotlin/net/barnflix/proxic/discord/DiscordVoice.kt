@@ -73,14 +73,17 @@ data class DiscordStatusView(
 )
 
 class DiscordVoice(
-    private val config: DiscordConfig,
+    /** The settings it runs with (spec 0156: Link Discord reads the Client Secret here). */
+    val config: DiscordConfig,
     /** The rooms open now (RoomList.active), read on this class's thread. */
     rooms: () -> List<TableRoom>,
     private val log: Logger,
     private val clock: Clock = Clock.systemUTC(),
     /** One minute (owner decision 3). */
     closeDelay: Duration = Duration.ofMinutes(1),
-    rest: DiscordRest = DiscordRest(config),
+    private val rest: DiscordRest = DiscordRest(config),
+    /** Spec 0156 — linked players: Discord account -> Arena account. */
+    private val links: () -> Map<String, UUID> = { emptyMap() },
 ) {
     private val thread: ScheduledExecutorService = singleThread("proxic-discord")
     private val gatewayThread: ScheduledExecutorService = singleThread("proxic-discord-live")
@@ -126,6 +129,17 @@ class DiscordVoice(
     @Volatile
     var view: VoiceView = VoiceView(available = false)
         private set
+
+    /** Spec 0156 — linked players: where each is in voice, a click's move, a leave's. */
+    val players: VoicePlayers =
+        VoicePlayers(
+            tables,
+            gateway,
+            rest,
+            links,
+            log,
+            thread,
+        )
 
     private val pending = AtomicBoolean(false)
 
@@ -223,6 +237,8 @@ class DiscordVoice(
             view = next
             runCatching { changed(next) }.onFailure { log.warn("Discord: telling the lobby failed", it) }
         }
+        // Spec 0156 — and each linked player, where they are in voice.
+        players.publish(next.available)
     }
 
     companion object {

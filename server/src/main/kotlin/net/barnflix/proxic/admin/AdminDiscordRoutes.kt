@@ -46,7 +46,10 @@ fun Route.adminDiscordRoutes(admin: AdminServices) {
 
             is DiscordSave.Saved -> {
                 // Whether the key changed, never the key.
-                val detail = if (result.keyReplaced) "key replaced" else "key kept"
+                val detail =
+                    (if (result.keyReplaced) "key replaced" else "key kept") +
+                        // Spec 0156 — and whether the Client Secret changed, never the secret.
+                        if (result.secretReplaced) ", client secret replaced" else ""
                 admin.records.actions.record(
                     by.user.userId,
                     by.user.label,

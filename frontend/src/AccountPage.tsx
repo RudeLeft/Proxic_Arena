@@ -13,6 +13,7 @@
 
 import { useState, type FormEvent } from "react";
 import { Link } from "react-router";
+import { AccountDiscord } from "./AccountDiscord";
 import { AccountEmail } from "./AccountEmail";
 import { useAuth } from "./AuthContext";
 import { DeckBuilderLink } from "./DeckBuilderLink";
@@ -59,6 +60,8 @@ export function AccountPage() {
       <div className="pa-account-columns">
         <div className="pa-account-column">
           <ProfilePanel />
+          {/* Spec 0156 -- Link Discord, when Discord is set up. */}
+          <AccountDiscord />
           <SeasonPanel />
           <SoundsSection />
         </div>

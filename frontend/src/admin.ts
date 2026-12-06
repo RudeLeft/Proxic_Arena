@@ -938,6 +938,10 @@ export interface DiscordSettingsView {
   /** ADMIN (this box), SERVER (the settings file on Unraid, the box never saved) or NONE. */
   source: "ADMIN" | "SERVER" | "NONE";
   status: DiscordStatus;
+  /** Spec 0156 — the app's Client Secret is saved (never the secret); absent from an older server. */
+  secretSaved?: boolean;
+  /** Spec 0156 — the address for the Developer Portal's OAuth2 Redirects. */
+  redirectUrl?: string;
 }
 
 /** A null key keeps the saved one. */
@@ -945,6 +949,8 @@ export interface DiscordSettingsInput {
   key: string | null;
   serverId: string;
   inviteUrl: string;
+  /** Spec 0156 — a null secret keeps the saved one. */
+  clientSecret: string | null;
 }
 
 export type DiscordOutcome =

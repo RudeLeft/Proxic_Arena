@@ -28,6 +28,10 @@ data class DiscordSettingsView(
     val source: String = "NONE",
     /** The Discord line: connected, not set up, or the problem. */
     val status: DiscordStatusView = DiscordStatusView("NOT_SET_UP"),
+    /** Spec 0156 — the app's Client Secret is kept (never the secret itself). */
+    val secretSaved: Boolean = false,
+    /** Spec 0156 — the address to paste into the Developer Portal's OAuth2 Redirects. */
+    val redirectUrl: String = "",
 )
 
 /** What the Discord box saves. A null or blank [key] keeps the saved one. */
@@ -36,12 +40,16 @@ data class DiscordSettingsInput(
     val key: String? = null,
     val serverId: String = "",
     val inviteUrl: String = "",
+    /** Spec 0156 — the app's Client Secret; null or blank keeps the saved one. */
+    val clientSecret: String? = null,
 )
 
 sealed interface DiscordSave {
     data class Saved(
         /** A new key was pasted (never the key itself). */
         val keyReplaced: Boolean,
+        /** Spec 0156 — a new Client Secret was pasted (never the secret itself). */
+        val secretReplaced: Boolean = false,
     ) : DiscordSave
 
     data class Refused(
@@ -58,16 +66,25 @@ class DiscordSettings(
 ) {
     private val box = secret?.takeIf { it.isNotBlank() }?.let { SecretBox(it, PURPOSE) }
 
+    /** Spec 0156 — the Client Secret's own key, not the bot key's or the email password's. */
+    private val secretBox = secret?.takeIf { it.isNotBlank() }?.let { SecretBox(it, SECRET_PURPOSE) }
+
     private class Row(
         val sealed: ByteArray?,
         val serverId: String?,
         val inviteUrl: String?,
+        val secretSealed: ByteArray?,
     )
 
     /** The settings Discord runs with now: the box's once saved, else the settings file's. */
     fun current(): DiscordConfig {
         val row = stored() ?: return fallback
-        return fallback.withSettings(row.sealed?.let { box?.open(it) }, row.serverId, row.inviteUrl)
+        return fallback.withSettings(
+            row.sealed?.let { box?.open(it) },
+            row.serverId,
+            row.inviteUrl,
+            row.secretSealed?.let { secretBox?.open(it) },
+        )
     }
 
     /** The box, without the key. [status] is the Discord line. */
@@ -80,6 +97,7 @@ class DiscordSettings(
                 inviteUrl = row.inviteUrl.orEmpty(),
                 source = if (any) "ADMIN" else "NONE",
                 status = status,
+                secretSaved = row.secretSealed != null,
             )
         }
         if (!fallback.attempted) return DiscordSettingsView(status = status)
@@ -99,9 +117,14 @@ class DiscordSettings(
         val key = input.key?.trim()?.takeIf { it.isNotEmpty() }
         val serverId = input.serverId.trim()
         val invite = input.inviteUrl.trim()
+        val clientSecret = input.clientSecret?.trim()?.takeIf { it.isNotEmpty() }
         problem(key, serverId, invite)?.let { return DiscordSave.Refused(it) }
+        if (clientSecret != null && (clientSecret.any(Char::isWhitespace) || clientSecret.length > MAX_KEY)) {
+            return DiscordSave.Refused(BAD_CLIENT_SECRET)
+        }
         if (!ready()) return DiscordSave.Refused(HELD)
         val sealer = box ?: return DiscordSave.Refused(NO_SECRET)
+        val secretSealer = secretBox ?: return DiscordSave.Refused(NO_SECRET)
         val sealed: ByteArray =
             when {
                 key != null -> sealer.seal(key)
@@ -109,14 +132,18 @@ class DiscordSettings(
                 // Blank keeps the key in use: the box's, or the settings file's while the box was never saved.
                 else -> keptKey(sealer) ?: return DiscordSave.Refused(NO_KEY)
             }
-        write(by, sealed, serverId, invite.ifEmpty { null })
-        return DiscordSave.Saved(keyReplaced = key != null)
+        // Spec 0156 — blank keeps the Client Secret saved before (when it can still be opened).
+        val secretSealed =
+            clientSecret?.let(secretSealer::seal)
+                ?: stored()?.secretSealed?.takeIf { secretSealer.open(it) != null }
+        write(by, sealed, serverId, invite.ifEmpty { null }, secretSealed)
+        return DiscordSave.Saved(keyReplaced = key != null, secretReplaced = clientSecret != null)
     }
 
     /** "Turn Discord off": all three emptied, and the settings file no longer counts. */
     fun turnOff(by: UUID): DiscordSave {
         if (!ready()) return DiscordSave.Refused(HELD)
-        write(by, null, null, null)
+        write(by, null, null, null, null)
         return DiscordSave.Saved(keyReplaced = false)
     }
 
@@ -130,7 +157,11 @@ class DiscordSettings(
     private fun ready(): Boolean =
         dataSource.connection.use { connection ->
             connection.createStatement().use { statement ->
-                statement.executeQuery("SELECT to_regclass('public.discord_settings') IS NOT NULL").use { rows ->
+                // Spec 0156: V047 (the Client Secret's column, discord_link) with it.
+                val both =
+                    "SELECT to_regclass('public.discord_settings') IS NOT NULL " +
+                        "AND to_regclass('public.discord_link') IS NOT NULL"
+                statement.executeQuery(both).use { rows ->
                     rows.next() && rows.getBoolean(1)
                 }
             }
@@ -177,22 +208,26 @@ class DiscordSettings(
         sealed: ByteArray?,
         serverId: String?,
         invite: String?,
+        secretSealed: ByteArray?,
     ) {
         dataSource.connection.use { connection ->
             connection
                 .prepareStatement(
                     """
-                    INSERT INTO discord_settings (id, token_sealed, server_id, invite_url, updated_at, updated_by)
-                    VALUES (1, ?, ?, ?, now(), ?)
+                    INSERT INTO discord_settings
+                        (id, token_sealed, server_id, invite_url, client_secret_sealed, updated_at, updated_by)
+                    VALUES (1, ?, ?, ?, ?, now(), ?)
                     ON CONFLICT (id) DO UPDATE SET token_sealed = EXCLUDED.token_sealed,
                         server_id = EXCLUDED.server_id, invite_url = EXCLUDED.invite_url,
+                        client_secret_sealed = EXCLUDED.client_secret_sealed,
                         updated_at = now(), updated_by = EXCLUDED.updated_by
                     """.trimIndent(),
                 ).use {
                     it.setBytes(1, sealed)
                     it.setString(2, serverId)
                     it.setString(3, invite)
-                    it.setObject(4, by)
+                    it.setBytes(4, secretSealed)
+                    it.setObject(5, by)
                     it.executeUpdate()
                 }
         }
@@ -209,9 +244,15 @@ class DiscordSettings(
         dataSource.connection.use { connection ->
             connection.createStatement().use { statement ->
                 statement
-                    .executeQuery("SELECT token_sealed, server_id, invite_url FROM discord_settings WHERE id = 1")
-                    .use { rows ->
-                        if (rows.next()) Row(rows.getBytes(1), rows.getString(2), rows.getString(3)) else null
+                    .executeQuery(
+                        "SELECT token_sealed, server_id, invite_url, client_secret_sealed FROM discord_settings " +
+                            "WHERE id = 1",
+                    ).use { rows ->
+                        if (rows.next()) {
+                            Row(rows.getBytes(1), rows.getString(2), rows.getString(3), rows.getBytes(4))
+                        } else {
+                            null
+                        }
                     }
             }
         }
@@ -219,6 +260,12 @@ class DiscordSettings(
     private companion object {
         /** Its own key, not the email password's. */
         const val PURPOSE = "proxic discord settings v1"
+
+        /** Spec 0156 — the Client Secret's own key. */
+        const val SECRET_PURPOSE = "proxic discord client secret v1"
+        const val BAD_CLIENT_SECRET =
+            "That doesn't look like a Client Secret. Copy it again: Discord Developer Portal → your app → " +
+                "OAuth2 → Client Secret → Reset Secret → Copy."
         const val MAX_KEY = 200
         val SERVER_ID = Regex("[0-9]{17,20}")
         val INVITE = Regex("https://(discord\\.gg/|discord\\.com/invite/)[A-Za-z0-9-]{2,64}/?")

@@ -303,6 +303,18 @@ export interface VoiceInfo {
   tables: Record<string, string>;
 }
 
+/**
+ * Spec 0156 — where YOU are in the owner's Discord voice, told to you alone
+ * once your Discord is linked: Lobby, a table's channel (the open room's id),
+ * another channel, or none. Your own room's Join voice reads it before the
+ * click: in Lobby or a table, the bot moves you; otherwise Discord opens.
+ */
+export interface VoiceYou {
+  linked: boolean;
+  where: "LOBBY" | "TABLE" | "OTHER" | "NONE";
+  roomId: string | null;
+}
+
 export interface LobbyState {
   connection: ConnectionState;
   presence: PresenceUser[];
@@ -364,6 +376,8 @@ export interface LobbyState {
   updateWaiting: boolean;
   /** Spec 0155 — Discord voice; null until the server says (and when Discord is not set up). */
   voice: VoiceInfo | null;
+  /** Spec 0156 — where you are in Discord voice; null until told (not linked). */
+  voiceYou: VoiceYou | null;
 }
 
 export const EMPTY_LOBBY: LobbyState = {
@@ -390,6 +404,7 @@ export const EMPTY_LOBBY: LobbyState = {
   renamedTo: null,
   updateWaiting: false,
   voice: null,
+  voiceYou: null,
 };
 
 /**
@@ -439,6 +454,18 @@ function terminatedWords(
     return `The game ended with no winner. ${name} left before it started, and the room is open again.`;
   }
   return "The game was abandoned. Nobody won it, and the room is open again.";
+}
+
+/** Spec 0156 — a VOICE_YOU message's body; anything unknown reads as "not in voice". */
+export function asVoiceYou(raw: unknown): VoiceYou | null {
+  if (!raw || typeof raw !== "object") return null;
+  const body = raw as Record<string, unknown>;
+  const where = body["where"];
+  return {
+    linked: body["linked"] === true,
+    where: where === "LOBBY" || where === "TABLE" || where === "OTHER" ? where : "NONE",
+    roomId: asString(body["roomId"]),
+  };
 }
 
 /** Spec 0155 — a VOICE message's body; links only to Discord, and only https. */
@@ -808,6 +835,10 @@ export function reduceLobby(state: LobbyState, message: Record<string, unknown>)
     // Spec 0155 — Discord voice: on connect, and whenever it changes.
     case "VOICE":
       return { ...state, voice: asVoice(message["voice"]) };
+
+    // Spec 0156 — where you are in Discord voice: to you alone, on connect and on every change.
+    case "VOICE_YOU":
+      return { ...state, voiceYou: asVoiceYou(message["you"]) };
 
     case "SESSION_ENDED":
       // Phase 3 §3.81 -- the session was ended (signed out elsewhere,

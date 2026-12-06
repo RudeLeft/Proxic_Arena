@@ -39,6 +39,9 @@ class VoiceStates(
     fun inChannel(channelId: String): List<VoiceState> =
         states.values.filter { it.channelId == channelId }.sortedBy { it.order }
 
+    /** Spec 0156 — the voice channel [userId] is in now; null when not in voice. */
+    fun channelOf(userId: String): String? = states[userId]?.channelId
+
     /** The face of [userId] if they are in voice now (for the picture route). */
     fun avatarOf(userId: String): String? = states[userId]?.avatarUrl
 

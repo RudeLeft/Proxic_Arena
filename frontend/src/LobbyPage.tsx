@@ -67,7 +67,7 @@ import {
 import { Avatar } from "./avatars";
 import { DeckIcon, iconOf } from "./deckIcons";
 import { ChatPanel } from "./LobbyChat";
-import { JoinVoice, LobbyVoice } from "./LobbyVoice";
+import { JoinVoice, LobbyVoice, OwnRoomVoice, useOwnVoice } from "./LobbyVoice";
 import { tableVoiceUrl, voiceOn } from "./voice";
 import { BeltMark } from "./BeltMark";
 import { remindHolder, shortDate } from "./hall";
@@ -1188,6 +1188,8 @@ function YourRoom({
 }) {
   const headingId = useId();
   const deckId = useId();
+  // Spec 0156 -- your own table's voice: the bot moves you in after your click, when it can.
+  const voice = useOwnVoice(lobby, room.roomId, room.name);
   const myMember = room.members.find((m) => m.userId === me) ?? null;
   const iHost = room.hostUserId === me;
   const preparing = room.status === "READY_FOR_MATCH";
@@ -1249,11 +1251,11 @@ function YourRoom({
           {status}
         </span>
         {closes && <span className="pa-room-closes">{closes}</span>}
-        {/* Spec 0155 -- your table's own Discord voice channel. */}
-        <JoinVoice
-          url={tableVoiceUrl(lobby, room.roomId)}
+        {/* Spec 0155 -- your table's own Discord voice channel; spec 0156 -- moved in on the click. */}
+        <OwnRoomVoice
+          voice={voice}
           className="pa-room-voice"
-          label={`Join voice for ${room.name}`}
+          label={`${voice.inVoice ? "In voice" : "Join voice"} for ${room.name}`}
         />
         {/* The seat count, for screen readers and the tests: the seats say it to the eye. */}
         <span
@@ -1263,6 +1265,18 @@ function YourRoom({
           {capitalNumber(room.members.length)} of {numberWord(room.desiredPlayerCount)} seats taken
         </span>
       </div>
+      {/* Spec 0156 -- where you are in voice, to you alone, once your Discord is linked. */}
+      {(voice.line || voice.failed) && (
+        <p
+          className={`pa-room-voice-line${voice.inVoice ? " pa-room-voice-line-in" : ""}`}
+          role="status"
+        >
+          <span aria-hidden="true">🔊</span>{" "}
+          {voice.failed
+            ? "Couldn't move you into voice. Click Join voice again to open Discord."
+            : voice.line}
+        </p>
+      )}
       {warning !== null && (
         // Spec 0054 — 5 minutes before an idle room closes, everybody in
         // it is told, and one click starts its clock again.

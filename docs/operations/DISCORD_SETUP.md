@@ -142,11 +142,46 @@ If the Discord box says **Problem**, it says what:
 
 To switch it off: **Turn Discord off** in the box (it asks first). Voice
 hides everywhere at once, as if it was never set up. The channels already
-made stay in Discord until you delete them.
+made stay in Discord until you delete them. (It also empties the Client
+Secret of step 10.)
+
+## 10. Let players link their Discord (spec 0156, about two minutes)
+
+With this, players get a **Link Discord** button on their Account page.
+Once linked, a player who is in **Lobby** voice and clicks **Join voice**
+in their own room is moved into the table's voice by the bot, with no
+Discord window. Leaving the room puts them back in Lobby. Nobody is ever
+moved without clicking Join voice first, and nobody is pulled out of any
+other channel (a music channel, say).
+
+1. In the Arena: **Admin** → **Server and Checks** → the **Discord** box.
+   Under the other boxes is **Redirect address**: press **Copy** beside
+   it.
+2. In your browser, <https://discord.com/developers/applications> → your
+   **Proxic Arena** app → on the left, **OAuth2**.
+3. **Redirects** → **Add Redirect** → paste the address → **Save
+   Changes** at the bottom.
+4. On the same page, **Client Secret** → **Reset Secret** → **Yes, do
+   it!** (Discord may ask for your password or a code) → **Copy**.
+5. Back in the Arena's Discord box: paste it into **Client Secret** →
+   **Save**. The box then says **Saved ✓ (hidden)**.
+
+The **Client Secret is a password**, like the bot's key: kept encrypted,
+never shown again, never pasted anywhere else. If it ever leaks, reset it
+(4) and paste the new one in. Leave the box empty on a later Save and the
+saved one is kept.
+
+The Arena asks Discord only for a player's name and picture (Discord's
+**identify**), never their email, and keeps only their Discord account's
+number, name and picture. Only that player sees which Discord account is
+linked; **Unlink** on their Account page deletes it.
+
+If the redirect address the box shows is not the address players use to
+reach the Arena, set `PUBLIC_BASE_URL` to it (as for the email links).
 
 ---
 
-## What was checked (Discord's documentation, 2026-12-05)
+## What was checked (Discord's documentation, 2026-12-05; Link Discord 2026-12-06)
 
 From <https://docs.discord.com/developers/> (Discord moved its developer
 docs there from discord.com/developers/docs):
@@ -166,3 +201,13 @@ docs there from discord.com/developers/docs):
   encryption, required since 1 March 2026) hears that. So the box does not
   show who is talking (owner, 2026-12-06: dropped).
 - Rate limits are read from each answer, never assumed, as Discord asks.
+- Link Discord (2026-12-06, `topics/oauth2`): Discord's authorization code
+  grant starts at `https://discord.com/oauth2/authorize`; the code is
+  exchanged at Discord's token address, form-encoded only, with the app's
+  client ID and Client Secret; the **identify** scope "allows /users/@me
+  without email". The client ID is read from the bot's own app
+  (`GET /applications/@me` with the bot's key), so there is no field for it.
+- A bot can move only somebody **already connected to voice** (Modify Guild
+  Member, `channel_id`), with **Move Members** and **Connect**: the four
+  permissions of step 6 already cover it. No link can put anybody into
+  voice by itself.

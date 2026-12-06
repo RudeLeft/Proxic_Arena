@@ -6247,6 +6247,57 @@ main.pa-main.pa-account {
 .pa-room-top .pa-room-voice {
   margin-left: auto;
 }
+/* Spec 0156 -- Admin's Discord box: the redirect address to copy into the Developer Portal. */
+.pa-admin-discord-redirect {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.pa-admin-discord-redirect code {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  padding: 7px 10px;
+  border: 1px solid var(--pa-line, #333b45);
+  border-radius: 4px;
+  background: #0e1216;
+  font-size: var(--pa-size-sm);
+}
+/* Spec 0156 -- the Account page's Discord panel: Discord's own blue button. */
+.pa-btn.pa-btn-discord {
+  border-color: #5865f2;
+  background: #5865f2;
+  color: #fff;
+}
+.pa-btn.pa-btn-discord:hover,
+.pa-btn.pa-btn-discord:focus-visible {
+  border-color: #7983f5;
+  background: #4752c4;
+  color: #fff;
+}
+.pa-account-discord-who {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+/* Spec 0156 -- in your table's voice (moved there by the bot on your click): green. */
+.pa-voice-btn.pa-voice-btn-in {
+  border-color: #2f7a4a;
+  background: #173322;
+  color: #8fe0a8;
+}
+.pa-voice-btn.pa-voice-btn-in .pa-voice-dot {
+  background: #5fd38a;
+}
+.pa-room-voice-line {
+  margin: 0 0 8px;
+  font-size: var(--pa-size-sm);
+  color: var(--pa-muted);
+}
+.pa-room-voice-line-in {
+  color: #8fe0a8;
+}
 .pa-game-row .pa-game-voice {
   flex: none;
 }

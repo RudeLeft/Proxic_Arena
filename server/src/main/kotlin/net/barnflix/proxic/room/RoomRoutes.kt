@@ -182,6 +182,8 @@ private fun Route.lifecycleRoutes(
                 } else {
                     announcer.roomChanged(result.room)
                 }
+                // Spec 0156 — after the room's own news, so its Discord channel is known as closed.
+                announcer.leftRoom(callerId(), roomId)
                 call.respond(RoomResponse(rooms.views.of(result.room, callerId())))
             }
         }
@@ -204,6 +206,9 @@ private fun Route.lifecycleRoutes(
 
             is RoomResult.Ok -> {
                 announcer.roomClosed(roomId, before, "CLOSED_BY_HOST")
+                // Spec 0156 — the host chose to leave by closing it: they go to Lobby at once;
+                // anybody else left in it keeps the minute.
+                announcer.leftRoom(callerId(), roomId)
                 call.respond(RoomResponse(rooms.views.of(result.room, callerId())))
             }
         }

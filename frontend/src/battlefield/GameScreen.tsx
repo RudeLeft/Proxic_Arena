@@ -39,7 +39,7 @@ import { useLobbyConnection } from "../shell/LobbyConnection";
 import { Avatar, avatarUrl } from "../avatars";
 import { GameChat } from "./GameChat";
 import { avatarOf, holdsBelt, rankOf, roomOf } from "../lobbyView";
-import { tableVoiceUrl } from "../voice";
+import { ownVoice, type OwnVoiceMode } from "../voice";
 import { BeltMark } from "../BeltMark";
 import { FitName } from "../FitName";
 import { Sight } from "./Sight";
@@ -271,7 +271,7 @@ import {
   toggleSelected,
   type CombatPlan,
 } from "./combatPlan";
-import { discordClick } from "../discordApp";
+import { useVoiceClick } from "../voiceClick";
 import "./game.css";
 
 /** A notice stays this long, then fades: the board is the record (§7.57). */
@@ -3311,7 +3311,8 @@ export function GameScreen({
               bigger={bigger}
               onBigger={setBigger}
               onConcede={concede}
-              voiceUrl={tableVoiceUrl(lobby, roomOf(lobby.rooms, me)?.roomId)}
+              voiceUrl={ownVoice(lobby, roomOf(lobby.rooms, me)?.roomId)?.url ?? null}
+              voiceMode={ownVoice(lobby, roomOf(lobby.rooms, me)?.roomId)?.mode ?? null}
             />
           )}
         </div>
@@ -6519,9 +6520,12 @@ function GameMenu({
   bigger,
   onBigger,
   voiceUrl,
+  voiceMode,
 }: {
   /** Spec 0155 -- this table's Discord voice channel; null: no "Join voice". */
   voiceUrl: string | null;
+  /** Spec 0156 -- what Join voice does: "move" (the bot moves you in), "in" (there already) or "open". */
+  voiceMode: OwnVoiceMode | null;
   /** Spec 0103, item 6 -- the "Bigger text" switch, and turning it. */
   bigger: boolean;
   onBigger: (on: boolean) => void;
@@ -6538,6 +6542,11 @@ function GameMenu({
   onConcede: () => void;
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
+  // Spec 0156 -- moved into the table's voice on the click, when the bot can.
+  const voice = useVoiceClick(
+    voiceUrl ? { url: voiceUrl, mode: voiceMode ?? "open" } : null,
+    voiceUrl,
+  );
   // §7.55: Concede is a real loss, Forge's; Abandon is for a stuck or
   // broken game and has no winner. Each asks first, and only one asks
   // at a time.
@@ -6605,10 +6614,19 @@ function GameMenu({
                 href={voiceUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                onClick={discordClick(voiceUrl, () => setMenuOpen(false))}
+                onClick={voice.onClick(() => setMenuOpen(false))}
+                data-voice={voice.plan ?? undefined}
               >
-                <span className="gs-dock-item-name">Join voice</span>
-                <span className="gs-dock-item-what">Talk with your table in Discord.</span>
+                <span className="gs-dock-item-name">
+                  {voice.inVoice ? "In voice" : "Join voice"}
+                </span>
+                <span className="gs-dock-item-what">
+                  {voice.inVoice
+                    ? "You're in your table's voice."
+                    : voice.failed
+                      ? "Couldn't move you. Click again to open Discord."
+                      : "Talk with your table in Discord."}
+                </span>
               </a>
             )}
             {/* Spec 0013 — each option says what it does. */}

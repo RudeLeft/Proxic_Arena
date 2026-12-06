@@ -2,6 +2,11 @@
 
 **Status:** **Approved by the owner 2026-12-05 (by prompt)**: canvas `local/canvases/discord-tables.html`.
 Built after 0153 and 0154.
+**Released** in 1.87.0 (2026-12-06, with Amendment 1; the owner's real-server check passed
+2026-12-06). *(Note added 2026-12-06, a documentation audit; the body below is unchanged.)*
+**1.87.1** (2026-12-06): the Lobby box renamed **Voice Chat** (owner, in chat) and the Discord buttons
+made "app first, then browser" (owner, by prompt), both recorded under "The Lobby Voice box" below.
+Spec 0156 (approved 2026-12-06) adds Link Discord and the bot's move on Join voice.
 
 **Owner request** (2026-12-05): "Can you investigate if it is possible to setup a discord server … so
 people in the proxic lobby can join a channel and anytime a room is created it dynamically creates a

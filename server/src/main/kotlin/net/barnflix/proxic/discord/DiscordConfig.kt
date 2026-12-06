@@ -3,11 +3,14 @@ package net.barnflix.proxic.discord
 // Spec 0155 — a Discord voice channel for each table, and the Voice Chat box.
 //
 // The owner's Discord server is reached by a bot. Its key and the server's
-// ID are the owner's to type into the Unraid settings file (the key is never
-// handled by anybody else): PROXIC_DISCORD_BOT_TOKEN and
-// PROXIC_DISCORD_SERVER_ID, and optionally PROXIC_DISCORD_INVITE_URL, the
-// link that brings a player into the server the first time. With either of
-// the first two missing, nothing here runs and no button shows.
+// ID (and optionally the invite link that brings a player into the server
+// the first time) are the owner's to paste into Admin's Discord box (spec
+// 0155 Amendment 1, DiscordSettings); the key is never handled by anybody
+// else. The settings file's PROXIC_DISCORD_BOT_TOKEN,
+// PROXIC_DISCORD_SERVER_ID and PROXIC_DISCORD_INVITE_URL are only the
+// fallback while the box has never been saved. Spec 0156 adds the app's
+// Client Secret, from the box only. With the key or the server ID missing,
+// nothing here runs and no button shows.
 //
 // PROXIC_TEST_DISCORD_URL is a TEST ONLY switch, like PROXIC_TEST_DEALS: it
 // points every call (the API, the live connection, the pictures) at a
@@ -29,9 +32,16 @@ class DiscordConfig(
     val standIn: Boolean = false,
     /** Spec 0155 Amendment 1 — saved in Admin's Discord box, not the settings file (for the words). */
     val inBox: Boolean = false,
+    /** Spec 0156 — the Discord app's Client Secret (Admin's Discord box only), for Link Discord. */
+    private val clientSecretValue: String? = null,
+    /** Spec 0156 — Discord's own "authorize this app" page (a stand-in's in tests). */
+    val authorizeUrl: String = AUTHORIZE_URL,
 ) {
     /** The bot's key: only for the Authorization header, never for a page or a log. */
     fun token(): String? = tokenValue?.trim()?.takeIf { it.isNotEmpty() }
+
+    /** Spec 0156 — only for the code exchange with Discord, never for a page or a log. */
+    fun clientSecret(): String? = clientSecretValue?.trim()?.takeIf { it.isNotEmpty() }
 
     val inviteUrl: String? = inviteUrl?.trim()?.takeIf { it.startsWith("https://") && it.length <= MAX_URL }
 
@@ -70,17 +80,33 @@ class DiscordConfig(
         token: String?,
         serverId: String?,
         inviteUrl: String?,
-    ): DiscordConfig = DiscordConfig(token, serverId, inviteUrl, apiBase, cdnBase, standIn, inBox = true)
+        clientSecret: String? = null,
+    ): DiscordConfig =
+        DiscordConfig(
+            token,
+            serverId,
+            inviteUrl,
+            apiBase,
+            cdnBase,
+            standIn,
+            inBox = true,
+            clientSecretValue = clientSecret,
+            authorizeUrl = authorizeUrl,
+        )
 
     /** Never the key. */
     override fun toString(): String =
         "DiscordConfig(token=${if (token() == null) "<unset>" else "<set>"}, serverId=$serverId, " +
-            "invite=${inviteUrl != null}, standIn=$standIn, inBox=$inBox)"
+            "invite=${inviteUrl != null}, standIn=$standIn, inBox=$inBox, " +
+            "secret=${if (clientSecret() == null) "<unset>" else "<set>"})"
 
     companion object {
         const val API_BASE = "https://discord.com/api/v10"
         const val CDN_BASE = "https://cdn.discordapp.com"
         const val CHANNEL_LINK_BASE = "https://discord.com/channels/"
+
+        /** Spec 0156 — OAuth2's authorization code grant starts here (docs.discord.com, topics/oauth2). */
+        const val AUTHORIZE_URL = "https://discord.com/oauth2/authorize"
         private const val MAX_URL = 300
 
         /** What a stand-in Discord is called with (tests only; not a key). */
@@ -105,6 +131,8 @@ class DiscordConfig(
                 apiBase = standIn?.let { "$it/api/v10" } ?: API_BASE,
                 cdnBase = standIn?.let { "$it/cdn" } ?: CDN_BASE,
                 standIn = standIn != null,
+                // A browser test answers this address itself (e2e/match-voice.spec.ts).
+                authorizeUrl = standIn?.let { "$it/oauth2/authorize" } ?: AUTHORIZE_URL,
             )
         }
     }

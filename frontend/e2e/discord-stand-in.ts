@@ -37,6 +37,16 @@ export class DiscordStandIn {
   identifies = 0;
   /** The live connection refuses everybody while set (the box says "Voice list unavailable"). */
   gatewayDown = false;
+  /** Spec 0156 -- the bot's application; its ID is the OAuth2 client ID. */
+  readonly applicationId = "400000000000000001";
+  /** Spec 0156 -- the app's Client Secret (a test value; Admin's box is given it). */
+  readonly clientSecret = "test-only-client-secret";
+  /** Spec 0156 -- who "authorizes" on Discord's page next (the test says). */
+  authorizing: { id: string; name: string } | null = null;
+  /** Spec 0156 -- every authorize request's query, to check what was asked for. */
+  readonly authorizeAsks: URLSearchParams[] = [];
+  private codes = new Map<string, { id: string; name: string }>();
+  private tokens = new Map<string, { id: string; name: string }>();
   private next = 200000000000000000n;
   private sockets = new Set<Duplex>();
   private server: Server;
@@ -74,6 +84,13 @@ export class DiscordStandIn {
     return [...this.channels.values()].filter((c) => c.name === name);
   }
 
+  /** Spec 0156 -- a voice channel the Arena did not make (a music channel, say). */
+  addVoice(name: string): StandInChannel {
+    const made = this.make(name, 2, null);
+    this.broadcast("CHANNEL_CREATE", { ...made, guild_id: GUILD });
+    return made;
+  }
+
   /** Somebody joins (or, null, leaves) a voice channel, as their Discord client would. */
   join(userId: string, name: string, channelId: string | null): void {
     this.names.set(userId, name);
@@ -89,6 +106,28 @@ export class DiscordStandIn {
       socket.destroy();
     }
     this.sockets.clear();
+  }
+
+  /**
+   * Spec 0156 -- Discord's authorize page, as the browser meets it: the
+   * player "authorizes" as [authorizing] at once, and is sent back to the
+   * redirect address's path on [origin] (the stack's own address; the
+   * redirect address names the public one) with a code and the state.
+   */
+  authorize(url: string, origin: string): string {
+    const asked = new URL(url).searchParams;
+    this.authorizeAsks.push(asked);
+    const back = new URL(asked.get("redirect_uri") ?? "/");
+    const to = new URL(back.pathname, origin);
+    to.searchParams.set("state", asked.get("state") ?? "");
+    if (this.authorizing) {
+      const code = `code-${this.authorizing.id}-${Date.now()}`;
+      this.codes.set(code, this.authorizing);
+      to.searchParams.set("code", code);
+    } else {
+      to.searchParams.set("error", "access_denied");
+    }
+    return to.toString();
   }
 
   private voiceState(userId: string, channelId: string | null) {
@@ -122,9 +161,13 @@ export class DiscordStandIn {
   private async rest(req: IncomingMessage, res: ServerResponse): Promise<void> {
     const chunks: Buffer[] = [];
     for await (const chunk of req) chunks.push(chunk as Buffer);
-    const body = chunks.length
-      ? (JSON.parse(Buffer.concat(chunks).toString("utf8")) as Record<string, string>)
-      : {};
+    const text = Buffer.concat(chunks).toString("utf8");
+    const form = req.headers["content-type"]?.startsWith("application/x-www-form-urlencoded");
+    const body: Record<string, string> = !chunks.length
+      ? {}
+      : form
+        ? Object.fromEntries(new URLSearchParams(text))
+        : (JSON.parse(text) as Record<string, string>);
     const path = (req.url ?? "").split("?")[0]!;
     this.calls.push(`${req.method} ${path}`);
     const json = (status: number, value: unknown) => {
@@ -139,6 +182,7 @@ export class DiscordStandIn {
       return;
     }
     const parts = path.replace(/^\/api\/v10\//, "").split("/");
+    if (this.oauth(req, path, body, json)) return;
     if (path === "/api/v10/gateway/bot") {
       json(200, { url: `ws://${req.headers.host}/gateway`, shards: 1 });
     } else if (parts[0] === "guilds" && parts[2] === "channels" && req.method === "GET") {
@@ -164,6 +208,51 @@ export class DiscordStandIn {
     } else {
       json(404, { message: "Unknown", code: 0 });
     }
+  }
+
+  /** Spec 0156 -- the bot's app, the code exchange and revoke, and /users/@me. True: answered. */
+  private oauth(
+    req: IncomingMessage,
+    path: string,
+    body: Record<string, string>,
+    json: (status: number, value: unknown) => void,
+  ): boolean {
+    const clientOk =
+      body["client_id"] === this.applicationId && body["client_secret"] === this.clientSecret;
+    if (path === "/api/v10/applications/@me" && req.method === "GET") {
+      json(200, { id: this.applicationId, name: "Proxic Arena" });
+    } else if (path === "/api/v10/oauth2/token" && req.method === "POST") {
+      const who = this.codes.get(body["code"] ?? "");
+      this.codes.delete(body["code"] ?? "");
+      if (!clientOk || body["grant_type"] !== "authorization_code" || !who) {
+        json(400, { error: "invalid_grant" });
+      } else {
+        const token = `at-${who.id}-${Date.now()}`;
+        this.tokens.set(token, who);
+        json(200, {
+          access_token: token,
+          token_type: "Bearer",
+          expires_in: 604800,
+          scope: "identify",
+        });
+      }
+    } else if (path === "/api/v10/oauth2/token/revoke" && req.method === "POST") {
+      this.tokens.delete(body["token"] ?? "");
+      json(200, {});
+    } else if (path === "/api/v10/users/@me" && req.method === "GET") {
+      const who = this.tokens.get((req.headers.authorization ?? "").replace(/^Bearer /, ""));
+      if (!who) json(401, { message: "401: Unauthorized", code: 0 });
+      else
+        json(200, {
+          id: who.id,
+          username: who.name,
+          global_name: who.name,
+          avatar: `p${who.id.slice(-2)}`,
+        });
+    } else {
+      return false;
+    }
+    return true;
   }
 
   private upgrade(req: IncomingMessage, socket: Duplex): void {

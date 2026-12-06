@@ -123,6 +123,19 @@ class LobbyService(
     @Volatile
     var roomsMoved: () -> Unit = {}
 
+    /** Spec 0156 — where a linked player is in voice (theirs alone, on connect); null when not linked. */
+    @Volatile
+    var voiceYou: (UUID) -> net.barnflix.proxic.discord.VoiceYou? = { null }
+
+    /** Spec 0156 — a player chose to leave their room (Discord: back to Lobby). Never waits. */
+    @Volatile
+    override var leftRoom: (UUID, UUID) -> Unit = { _, _ -> }
+
+    /** Spec 0156 — one player's place in voice changed: their pages only, in turn, each the newest. */
+    val voiceYouChanged: (UUID, net.barnflix.proxic.discord.VoiceYou) -> Unit = { userId, you ->
+        scope.launch { voiceTurns.withLock { hub.sendTo(userId, voiceYouMessage(voiceYou(userId) ?: you)) } }
+    }
+
     /**
      * Spec 0155 — the voice list or a table's channel changed: every page
      * hears it. One send at a time, each reading the newest view: two sends
@@ -356,6 +369,8 @@ class LobbyService(
             updateWaiting?.let { hub.sendTo(user.userId, updateWaitingMessage(it.on)) }
             // Spec 0155 — the voice box and buttons, when Discord is set up.
             voice()?.let { hub.sendTo(user.userId, voiceMessage(it)) }
+            // Spec 0156 — and, to them alone, where they are in voice (when linked).
+            voiceYou(user.userId)?.let { hub.sendTo(user.userId, voiceYouMessage(it)) }
             standings()?.let { hub.sendTo(user.userId, standingsMessage(it)) }
             // Spec 0041 Amendment 3 — renamed while away: told now, once.
             renameNotice(user.userId)?.let { hub.sendTo(user.userId, renamedMessage(it)) }

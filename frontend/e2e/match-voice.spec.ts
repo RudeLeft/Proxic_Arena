@@ -13,6 +13,15 @@
 // CI's compose file names 9080. Every other spec runs with nothing listening
 // there, Discord "down": no box, no buttons.
 //
+// Spec 0156 -- Link Discord and the move: Admin's box takes the Client
+// Secret and shows the redirect address; the Account page links (Discord's
+// authorize page answered here, straight back with a code) and unlinks; in
+// your own room, linked and in Lobby voice, Join voice moves you with no
+// Discord window ("In voice"), in another channel it still opens Discord,
+// and leaving the room puts you back in Lobby at once; in a game, the menu's
+// Join voice moves the (linked) guest, and leaving their seat after the game
+// puts them back in Lobby.
+//
 // PROXIC_VOICE_SHOTS=<folder> also saves the owner's screenshots there.
 
 import { test, expect, type BrowserContext, type Page } from "@playwright/test";
@@ -21,7 +30,16 @@ import { join } from "node:path";
 import { DiscordStandIn, GUILD } from "./discord-stand-in";
 import { FALLBACK_MS } from "../src/discordApp";
 import { secondPassword, secondUser, signIn, signInAs } from "./helpers";
-import { clearEverything, matchPanel, sharedDeck, startAMatch, whoseTurn } from "./match-helpers";
+import {
+  clearEverything,
+  csrfOf,
+  matchPanel,
+  openRoom,
+  sharedDeck,
+  startAMatch,
+  whoseTurn,
+  yourRoom,
+} from "./match-helpers";
 
 test.describe.configure({ timeout: 600_000 });
 
@@ -87,6 +105,55 @@ async function appFallsBack(page: Page, link: ReturnType<Page["locator"]>, url: 
 }
 
 const person = (n: number) => `3000000000000000${String(n).padStart(2, "0")}`;
+
+/**
+ * Spec 0156 -- links [page]'s player to the Discord account [who] from the
+ * Account page: Discord's authorize page is answered here (the stand-in
+ * sends the browser straight back with a code), the real one never asked.
+ */
+async function linkDiscord(page: Page, standIn: DiscordStandIn, who: { id: string; name: string }) {
+  await page.context().route(/\/oauth2\/authorize\?/, (route) =>
+    route.fulfill({
+      status: 302,
+      headers: { location: standIn.authorize(route.request().url(), base) },
+    }),
+  );
+  standIn.authorizing = who;
+  await page.goto("/account");
+  const panel = page.getByRole("region", { name: "Discord" });
+  await expect(panel.getByTestId("discord-link-state")).toHaveText("Not linked", {
+    timeout: 60_000,
+  });
+  await panel.getByRole("button", { name: "Link Discord" }).click();
+  await expect(panel.getByText("Discord linked.")).toBeVisible({ timeout: 30_000 });
+  await expect(panel.getByTestId("discord-link-state")).toHaveText("Linked");
+  await expect(page).toHaveURL(/\/account$/);
+  return panel;
+}
+
+/** Spec 0156 -- the Client Secret saved in Admin's Discord box (the stand-in's test value). */
+async function saveClientSecret(admin: Page, standIn: DiscordStandIn) {
+  await admin.goto("/admin");
+  await admin.getByRole("tab", { name: /^Server and Checks/ }).click();
+  const box = admin.getByRole("region", { name: "Discord" });
+  await expect(box.getByTestId("discord-state")).toHaveText("Connected", { timeout: 120_000 });
+  await expect(box.getByTestId("discord-redirect")).toContainText("/api/voice/link/back");
+  await box.getByLabel("Client Secret").fill(standIn.clientSecret);
+  await box.getByRole("button", { name: "Save" }).click();
+  await expect(box.getByText("Saved. Discord connects within a few seconds.")).toBeVisible();
+  await expect(box.getByLabel("Client Secret")).toHaveAttribute("placeholder", "Saved ✓ (hidden)");
+  // The Save restarts the bot's connection: Connecting…, then Connected again.
+  await expect(box.getByTestId("discord-state")).toHaveText("Connected", { timeout: 30_000 });
+  return box;
+}
+
+/** Spec 0156 -- unlinked again (a later run links afresh). */
+async function unlinkDiscord(page: Page) {
+  const response = await page.request.delete("/api/voice/link", {
+    headers: { "X-CSRF-Token": await csrfOf(page) },
+  });
+  expect(response.ok()).toBe(true);
+}
 const NAMES = [
   "cory_mtg",
   "Aerri",
@@ -101,6 +168,89 @@ const NAMES = [
   "Nimmet",
 ];
 
+test("Link Discord, then Join voice in your room moves you in with no Discord window, and leaving puts you back in Lobby", async ({
+  browser,
+}) => {
+  const standIn = discord!;
+  const host = await (await browser.newContext()).newPage();
+  const me = { id: "300000000000000090", name: "rude_d" };
+  try {
+    await noRealDiscord(host.context());
+    await signIn(host);
+    await clearEverything(host);
+    await unlinkDiscord(host);
+
+    // Admin's Discord box: the Client Secret, and the redirect address to copy.
+    const box = await saveClientSecret(host, standIn);
+    await shot(host, "admin-discord-secret", box);
+
+    // The Account page: Not linked, then Link Discord (identify only), then Linked.
+    await host.goto("/account");
+    const panel = host.getByRole("region", { name: "Discord" });
+    await expect(panel.getByTestId("discord-link-state")).toHaveText("Not linked", {
+      timeout: 60_000,
+    });
+    await shot(host, "account-discord-not-linked", panel);
+    await linkDiscord(host, standIn, me);
+    const asked = standIn.authorizeAsks.at(-1)!;
+    expect(asked.get("scope")).toBe("identify");
+    expect(asked.get("client_id")).toBe(standIn.applicationId);
+    await expect(panel.getByText(me.name)).toBeVisible();
+    await expect
+      .poll(() => panel.locator("img").evaluate((img: HTMLImageElement) => img.naturalWidth))
+      .toBeGreaterThan(0);
+    await shot(host, "account-discord-linked", panel);
+
+    // A room: its channel is made; not in voice, Join voice opens Discord as before.
+    await host.goto("/play");
+    await openRoom(host, "Rude's Table");
+    const room = yourRoom(host);
+    const join = room.getByRole("link", { name: /voice for Rude's Table/ });
+    await expect(join).toBeVisible({ timeout: 60_000 });
+    await expect(join).toHaveAttribute("data-voice", "open");
+    const lobby = standIn.named("Lobby")[0]!;
+    const table = standIn.named("Rude's Table")[0]!;
+
+    // In a music channel: still opens Discord; the bot never pulls you out of it.
+    const music = standIn.named("Music")[0] ?? standIn.addVoice("Music");
+    standIn.join(me.id, me.name, music.id);
+    await host.waitForTimeout(2_000);
+    await expect(join).toHaveAttribute("data-voice", "open");
+    await expect(room.getByText(/voice\./)).toHaveCount(0);
+
+    // In Lobby voice: nothing moves until the click; the line says where you are.
+    standIn.join(me.id, me.name, lobby.id);
+    await expect(join).toHaveAttribute("data-voice", "move", { timeout: 15_000 });
+    await expect(room.getByText("You're still in Lobby voice.")).toBeVisible();
+    await host.waitForTimeout(1_000);
+    expect(standIn.voice.get(me.id)).toBe(lobby.id);
+    await shot(host, "room-join-voice", room);
+
+    // The click: moved by the bot, no Discord tab, "In voice".
+    let tabs = 0;
+    host.context().on("page", () => (tabs += 1));
+    await join.click();
+    await expect.poll(() => standIn.voice.get(me.id)).toBe(table.id);
+    await expect(room.getByRole("link", { name: /In voice for Rude's Table/ })).toBeVisible();
+    await expect(room.getByText("You're in Rude's Table's voice.")).toBeVisible();
+    await host.waitForTimeout(2_500);
+    expect(tabs).toBe(0);
+    expect(host.url()).toMatch(/\/play$/);
+    await shot(host, "room-in-voice", room);
+
+    // Leaving (the host's way out is Close room): back in Lobby at once, not a minute later.
+    const left = Date.now();
+    await room.getByRole("button", { name: "Close room" }).click();
+    await expect.poll(() => standIn.voice.get(me.id), { timeout: 20_000 }).toBe(lobby.id);
+    expect(Date.now() - left).toBeLessThan(20_000);
+  } finally {
+    standIn.join(me.id, me.name, null);
+    await unlinkDiscord(host).catch(() => undefined);
+    await clearEverything(host).catch(() => undefined);
+    await host.context().close();
+  }
+});
+
 test("Voice Chat lists who is in voice, and Join voice opens the table's channel from the room and the game", async ({
   browser,
 }) => {
@@ -108,6 +258,8 @@ test("Voice Chat lists who is in voice, and Join voice opens the table's channel
   const standIn = discord!;
   const host = await (await browser.newContext()).newPage();
   const guest = await (await browser.newContext()).newPage();
+  // Spec 0156 -- the guest links their Discord; the host does not.
+  const guestMe = { id: "300000000000000091", name: "pat_d" };
   try {
     await noRealDiscord(host.context());
     await noRealDiscord(guest.context());
@@ -115,6 +267,9 @@ test("Voice Chat lists who is in voice, and Join voice opens the table's channel
     await clearEverything(host);
     await signInAs(guest, secondUser, secondPassword);
     await clearEverything(guest);
+    await unlinkDiscord(guest);
+    await saveClientSecret(host, standIn);
+    await linkDiscord(guest, standIn, guestMe);
 
     // The server finds the stand-in on its own (it tries again every few
     // seconds while Discord is unreachable), makes Proxic Tables and Lobby,
@@ -206,8 +361,27 @@ test("Voice Chat lists who is in voice, and Join voice opens the table's channel
     await shot(host, "game-menu-join-voice");
     expect(await opens(host, join)).toBe(tableUrl);
 
-    // The game ends; the room stays open, and so does its channel.
+    // Spec 0156 -- the guest, linked and in Lobby voice: the menu's Join voice
+    // moves them into the table's channel, with no Discord window.
+    standIn.join(guestMe.id, guestMe.name, lobby.id);
     const guestMenu = matchPanel(guest);
+    await guestMenu.getByRole("button", { name: "Game menu" }).click();
+    const guestJoin = guestMenu.getByRole("link", { name: /Join voice/ });
+    await expect(guestJoin).toHaveAttribute("data-voice", "move", { timeout: 15_000 });
+    let guestTabs = 0;
+    guest.context().on("page", () => (guestTabs += 1));
+    await guestJoin.click();
+    await expect.poll(() => standIn.voice.get(guestMe.id)).toBe(table.id);
+    await guestMenu.getByRole("button", { name: "Game menu" }).click();
+    await expect(guestMenu.getByRole("link", { name: /In voice/ })).toBeVisible({
+      timeout: 15_000,
+    });
+    await expect(guestMenu.getByText("You're in your table's voice.")).toBeVisible();
+    await shot(guest, "game-menu-in-voice");
+    await guestMenu.getByRole("button", { name: "Game menu" }).click();
+    expect(guestTabs).toBe(0);
+
+    // The game ends; the room stays open, and so does its channel.
     await guestMenu.getByRole("button", { name: "Game menu" }).click();
     await guestMenu.getByRole("button", { name: "Abandon match" }).click();
     await guestMenu.getByRole("button", { name: "Yes, abandon the match" }).click();
@@ -221,6 +395,9 @@ test("Voice Chat lists who is in voice, and Join voice opens the table's channel
     // The guest leaves; the room is in their Open Rooms, with Join voice too.
     await guest.goto("/play");
     await guest.getByRole("button", { name: "Leave seat" }).click();
+    // Spec 0156 -- the linked guest left their seat: back in Lobby voice at once.
+    await expect.poll(() => standIn.voice.get(guestMe.id), { timeout: 20_000 }).toBe(lobby.id);
+    standIn.join(guestMe.id, guestMe.name, null);
     const card = guest
       .locator(".pa-room-card")
       .filter({ has: guest.getByRole("link", { name: /^Join voice for / }) });
@@ -246,6 +423,8 @@ test("Voice Chat lists who is in voice, and Join voice opens the table's channel
     );
     standIn.gatewayDown = false;
   } finally {
+    standIn.join(guestMe.id, guestMe.name, null);
+    await unlinkDiscord(guest).catch(() => undefined);
     await clearEverything(host).catch(() => undefined);
     await clearEverything(guest).catch(() => undefined);
     await host.context().close();

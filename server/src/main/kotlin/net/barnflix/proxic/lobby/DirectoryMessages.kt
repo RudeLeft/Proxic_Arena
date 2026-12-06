@@ -139,3 +139,20 @@ fun voiceMessage(view: net.barnflix.proxic.discord.VoiceView): JsonObject =
             ),
         )
     }
+
+/**
+ * Spec 0156 — VOICE_YOU, to one player only: where they are in the owner's
+ * Discord voice, so their Join voice button knows before the click whether
+ * it moves them (in Lobby or a table's channel) or opens Discord.
+ */
+fun voiceYouMessage(you: net.barnflix.proxic.discord.VoiceYou): JsonObject =
+    envelope("VOICE_YOU") {
+        put(
+            "you",
+            directoryJson.encodeToJsonElement(
+                net.barnflix.proxic.discord.VoiceYou
+                    .serializer(),
+                you,
+            ),
+        )
+    }

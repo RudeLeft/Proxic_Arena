@@ -32,6 +32,9 @@ export function DiscordPanel() {
   const [key, setKey] = useState("");
   const [serverId, setServerId] = useState("");
   const [inviteUrl, setInviteUrl] = useState("");
+  // Spec 0156 -- the app's Client Secret, for players' Link Discord; never shown back.
+  const [secret, setSecret] = useState("");
+  const [copied, setCopied] = useState(false);
   const [busy, setBusy] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const [notice, setNotice] = useState<{ ok: boolean; text: string } | null>(null);
@@ -39,6 +42,7 @@ export function DiscordPanel() {
   const adopt = (next: DiscordSettingsView) => {
     setView(next);
     setKey("");
+    setSecret("");
     setServerId(next.serverId);
     setInviteUrl(next.inviteUrl);
   };
@@ -77,6 +81,7 @@ export function DiscordPanel() {
       key: key.trim() === "" ? null : key.trim(),
       serverId: serverId.trim(),
       inviteUrl: inviteUrl.trim(),
+      clientSecret: secret.trim() === "" ? null : secret.trim(),
     });
     setBusy(false);
     if (outcome.ok) {
@@ -197,6 +202,59 @@ export function DiscordPanel() {
                 Discord server first."
               </span>
             </div>
+
+            {/* Spec 0156 -- Link Discord: the Client Secret, and the address Discord sends players back to. */}
+            <div className="pa-admin-email-row">
+              <label className="pa-label" htmlFor={`${id}-secret`}>
+                Client Secret
+              </label>
+              <input
+                id={`${id}-secret`}
+                className={`pa-input${view.secretSaved ? " pa-admin-discord-saved" : ""}`}
+                type="password"
+                autoComplete="off"
+                spellCheck={false}
+                placeholder={
+                  view.secretSaved ? "Saved ✓ (hidden)" : "Paste the app's Client Secret"
+                }
+                value={secret}
+                onChange={(event) => setSecret(event.target.value)}
+              />
+              <span className="pa-admin-email-hint">
+                {view.secretSaved
+                  ? "Players can link their Discord. The secret is never shown again; paste a new one to replace it."
+                  : "For players' Link Discord button. Discord Developer Portal → your app → OAuth2 → Client Secret → Reset Secret → Copy."}
+              </span>
+            </div>
+
+            {view.redirectUrl && (
+              <div className="pa-admin-email-row">
+                <span className="pa-label" id={`${id}-redirect`}>
+                  Redirect address
+                </span>
+                <div className="pa-admin-discord-redirect">
+                  <code aria-labelledby={`${id}-redirect`} data-testid="discord-redirect">
+                    {view.redirectUrl}
+                  </code>
+                  <button
+                    type="button"
+                    className="pa-btn pa-btn-sm"
+                    onClick={() => {
+                      void navigator.clipboard
+                        ?.writeText(view.redirectUrl ?? "")
+                        .then(() => setCopied(true))
+                        .catch(() => setCopied(false));
+                    }}
+                  >
+                    {copied ? "Copied ✓" : "Copy"}
+                  </button>
+                </div>
+                <span className="pa-admin-email-hint">
+                  Paste it in the Discord Developer Portal → your app → OAuth2 → Redirects → Add
+                  Redirect, then Save Changes there.
+                </span>
+              </div>
+            )}
 
             <div className="pa-btn-row">
               <button type="submit" className="pa-btn pa-btn-main" disabled={busy}>
