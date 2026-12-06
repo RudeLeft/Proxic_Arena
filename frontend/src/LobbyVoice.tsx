@@ -15,6 +15,7 @@
 import { useId, useState } from "react";
 import type { VoiceInfo } from "./lobby";
 import { Avatar } from "./avatars";
+import { discordClick } from "./discordApp";
 import { ICON } from "./lobbyView";
 import {
   SHOWN,
@@ -101,6 +102,7 @@ export function LobbyVoice({ voice }: { voice: VoiceInfo | null }) {
           href={voice.lobbyUrl}
           target="_blank"
           rel="noopener noreferrer"
+          onClick={discordClick(voice.lobbyUrl)}
         >
           <span className="pa-voice-join-icon" aria-hidden="true">
             <HeadsetIcon />
@@ -149,6 +151,7 @@ export function JoinVoice({
       href={url}
       target="_blank"
       rel="noopener noreferrer"
+      onClick={discordClick(url)}
       aria-label={label}
     >
       <i aria-hidden="true" className="pa-voice-dot" />

@@ -271,6 +271,7 @@ import {
   toggleSelected,
   type CombatPlan,
 } from "./combatPlan";
+import { discordClick } from "../discordApp";
 import "./game.css";
 
 /** A notice stays this long, then fades: the board is the record (§7.57). */
@@ -6604,7 +6605,7 @@ function GameMenu({
                 href={voiceUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                onClick={() => setMenuOpen(false)}
+                onClick={discordClick(voiceUrl, () => setMenuOpen(false))}
               >
                 <span className="gs-dock-item-name">Join voice</span>
                 <span className="gs-dock-item-what">Talk with your table in Discord.</span>

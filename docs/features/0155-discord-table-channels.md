@@ -26,6 +26,13 @@ like that?" Then, on the canvas: "could it throw everyone automatically back int
 `discord-lobby-voice-box.html`, `discord-voice-button.html`, `discord-voice-show-more.html`):
 - (Renamed **Voice Chat** by the owner in chat, 2026-12-06, after 1.87.0; everything below still
   applies.)
+- (Owner, by prompt, 2026-12-06, "App first, then browser": a plain click on JOIN LOBBY DISCORD or
+  any Join voice tries the Discord desktop app's own link, `discord://-/channels/{server}/{channel}`,
+  and opens the https channel in a browser tab only if the page kept focus for 2 seconds (no app).
+  `frontend/src/discordApp.ts`; the href stays https, so Ctrl/middle click and "Copy link" are
+  unchanged. Checked: Chromium and WebKit stay on the page when no app is installed (a plain click
+  opened the browser tab after 2.1 s on stack B); Firefox not checked. The browser test opens links
+  with Ctrl+click, because the browser's "Open Discord?" prompt holds later clicks.)
 - Its own box **above Chat** in the Lobby's right column, titled **Lobby Voice**, with a live count
   ("3 in voice"; "empty" when nobody is in).
 - It lists who is in the Lobby voice channel **live**, by their Discord names and pictures. With

@@ -60,9 +60,19 @@ async function shot(page: Page, name: string, what?: ReturnType<Page["locator"]>
   if (what) await what.screenshot({ path: join(shots, `${name}-box.png`) });
 }
 
-/** Clicks [link] and returns the address of the tab it opened. */
+/**
+ * Clicks [link] and returns the address of the tab it opened. A plain click
+ * tries the Discord app first (owner, 2026-12-06: "App first, then
+ * browser"), and the browser's own "Open Discord?" prompt would then hold
+ * every later click on this page. Ctrl+click is the link's own way: its
+ * https address in a new tab, with no app attempt. The app-first click
+ * itself is tested in discordApp0155.test.ts.
+ */
 async function opens(page: Page, link: ReturnType<Page["locator"]>): Promise<string> {
-  const [tab] = await Promise.all([page.waitForEvent("popup"), link.click()]);
+  const [tab] = await Promise.all([
+    page.context().waitForEvent("page"),
+    link.click({ modifiers: ["ControlOrMeta"] }),
+  ]);
   await tab.waitForLoadState();
   const url = tab.url();
   await tab.close();
