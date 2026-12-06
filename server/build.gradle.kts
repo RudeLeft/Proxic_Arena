@@ -246,9 +246,10 @@ tasks.test {
     // when asked: -PmeasureBoards=<a folder of Mechanics Lab traces>.
     project.findProperty("measureBoards")?.let { systemProperty("proxic.measure.boards", it.toString()) }
 
-    // CI runs the suite in three parts on three machines at once
-    // (-PtestShard=1, 2 or 3; owner 2026-10-21, "the checks take longer
-    // and longer"). Split by package, about five minutes each. Part 3 is
+    // The suite runs in three parts (-PtestShard=1, 2 or 3; owner
+    // 2026-10-21, "the checks take longer and longer"), on two CI machines
+    // since spec 0152 Amendment 2: part 1 on one, parts 2 and 3 one after
+    // the other on the other. Split by package. Part 3 is
     // "everything NOT in parts 1 and 2", so a new package can never fall
     // between them. No property: the whole suite, as always.
     val shardOne = listOf("**/proxic/deck/**", "**/proxic/admin/**")
@@ -264,7 +265,8 @@ tasks.test {
     // at once, as three Gradle runs of one checkout, after one run compiled
     // everything. Each part then needs its own results folders, or each run
     // would clear and overwrite the others' (-PtestResults=shard-1, ...). CI
-    // runs one part per machine and keeps the usual folders.
+    // does the same with -PtestResults=part-N, so its second part on a
+    // machine cannot clear the first's.
     project.findProperty("testResults")?.toString()?.let { name ->
         require(Regex("[A-Za-z0-9-]+").matches(name)) { "testResults is a folder name" }
         binaryResultsDirectory.set(layout.buildDirectory.dir("test-results/$name/binary"))

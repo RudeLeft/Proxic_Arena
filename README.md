@@ -125,7 +125,8 @@ code, data and connection at once and keeps what it read, pictures are
 WebP, a slow or dropped connection catches up and a dropped player pauses
 the game -- measured before and after in Chromium and WebKit, with
 Firefox in CI. Its exit gate lists what was not met. 1.77.0 released
-2026-11-29; no phase is active, and next is Phase 12 when the owner says go.
+2026-11-29, and the feature specs since then shipped in 1.78.0-1.87.1; no
+phase is active, and next is Phase 12 when the owner says go.
 
 **Phase 10 is complete** (`docs/history/phases/phase-10/`, 1.73.0):
 nothing on the battlefield jumps -- every card that changes place, side
@@ -213,9 +214,10 @@ Three rules shape all of it:
 1. **The server is never a second rules engine.** It owns HTTP,
    WebSocket, sessions and worker lifecycle. It does not depend on
    Forge at all — the worker does, behind a process boundary.
-2. **Forge is pinned by commit and not edited in place.** Two small
-   owner-approved patches are applied to a fresh clone of the pin when
-   the image is built; the vendored checkout stays unmodified. See
+2. **Forge is pinned by commit and not edited in place.** One small
+   owner-approved patch (0001; 0002 was dropped with Forge 2.0.16, spec
+   0129) is applied to a fresh clone of the pin when the image is
+   built; the vendored checkout stays unmodified. See
    `forge_patches/README.md`.
 3. **Never send a viewer data they are not entitled to.** Filtering
    in the UI is not filtering.
@@ -577,7 +579,7 @@ forge_patches/             owner-approved Forge fixes; see its README
 scripts/                   Mechanics Lab scenarios (check-*.py), tools
 Test Deck/                 Mechanics Lab corpus (read-only input)
 spikes/                    Phase 0A measurement harnesses
-ci/                        CI helpers: browser-test sharding, skip list, docs-only check, flake report, CI-speed runs, measuring kit, second local stack
+ci/                        CI helpers: the local preflight (PREFLIGHT.md), touch map, browser and Lab sharding by measured time, CI decks, skip lists, docs-only check, flake report, CI-speed runs, measuring kit, local stacks, retries and the ghcr sign-in, OS-fix check, release promotion
 ```
 
 ## Where to start reading

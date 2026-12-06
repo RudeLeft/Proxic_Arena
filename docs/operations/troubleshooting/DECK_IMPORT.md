@@ -141,7 +141,7 @@ mismatch here means a genuinely different printing.
 
 | Code | Meaning |
 | --- | --- |
-| `NOT_A_PICTURE` | the file is neither a PNG nor a JPEG (spec 0051), whatever it is called |
+| `NOT_A_PICTURE` | the file is not a PNG, a JPEG (spec 0051) or a WebP (spec 0147), whatever it is called |
 | `UNDECODABLE_IMAGE` | a picture's header, but the data is corrupt |
 | `UNREASONABLE_DIMENSIONS` | smaller than 50 px or larger than 4000 px |
 | `IMAGE_TOO_LARGE` | a picture whose data turned out larger than the archive declared |
@@ -207,7 +207,7 @@ are already compressed. A ratio above 10 is not a well-packed deck.
 
 The archive contains a path that escapes its directory, two files
 that resolve to the same name, or a member that is not one of: the
-decklist, a PNG or JPEG in `real_cards/`, a JPEG in `art_crops/`
+decklist, a PNG, JPEG or (spec 0147) WebP in `real_cards/`, a JPEG in `art_crops/`
 (spec 0051), or `pictures.json` (spec 0022).
 
 Not produced by Deck Builder. Something rebuilt the archive.

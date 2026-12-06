@@ -12,7 +12,7 @@ folder instead of sending it (spec 0154, the real-click run).
 PROXIC_TEST_DISCORD_URL=<a stand-in> points the Discord bot at a stand-in
 Discord (spec 0155). Each belongs only in the
 test overrides. This fails if the production compose files or the
-Dockerfile (the image's defaults) mention either at all -- not just
+Dockerfile (the image's defaults) mention any of them at all -- not just
 "=true": a line passing it through from .env would let a host's settings
 file switch it on -- and if an override stops naming its switch (the name
 changed, and the check would be guarding nothing).

@@ -135,6 +135,9 @@ items 1-2 name it, with its gate in the same commit):
 **2. 12 CI game machines:** `ci.yml` deals the game specs over 12 (`match k/12`,
 `browser-shard.mjs --check 12`: ~10 min each, against ~15 over 8); `ci-speed.mjs` and
 `UPDATING.md` follow. CI's finish time on the next pushes is not measured yet (not pushed).
+*(2026-12-06, a documentation check: measured since, in Amendments 1 and 2's As built; CI now
+deals the game specs over 11 machines and the page specs over 2, `browser-shard.mjs --check 11
+--other 2`.)*
 
 **3. Touched-only speed comparisons:** `node ci/measure.mjs touched [--base|--range|--files]`
 runs only the touch map's measures (none for a page-only change; `redraw-bench`, `redraw-game`,

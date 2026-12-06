@@ -1536,8 +1536,10 @@ With the switch on (only then):
 
 ```text
 POST /api/matches/test-deal        signed in + CSRF, like every /api/matches route
-  {"players": [{"username": "RudeLeft", "hand": [names], "top": [names]},
-               {"username": "Pat", ...}]}
+  {"players": [{"email": "<RudeLeft's>", "hand": [names], "top": [names]},
+               {"email": "<Pat's>", ...}]}
+        (each player by the email it signs in with since spec 0154,
+        `TestDealSeat.email`; it was `username` before; 2026-12-06)
   204   queued for the NEXT match between exactly these two accounts
         (taken once; forgotten after 10 minutes)
   400   not two different players, more than 7 for a hand, 60 for the top,

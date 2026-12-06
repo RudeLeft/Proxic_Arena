@@ -1,6 +1,6 @@
 # 0147 — The Deck Builder sends WebP close-ups
 
-**Status:** **Approved by the owner 2026-12-04** (by prompt: "Approve it"), with the close-up at **WebP 90** (option C, by prompt). Building. Written by the Deck Builder chat, which builds both halves (owner 2026-12-04: "This chat can build it but we need to make sure the documents and arena chat know what this chat is doing"). The Arena chat was told and confirmed the number and that none of these files are in flight for 0146 (2026-12-04). Nothing is built.
+**Status:** **Approved by the owner 2026-12-04** (by prompt: "Approve it"), with the close-up at **WebP 90** (option C, by prompt). Building. Written by the Deck Builder chat, which builds both halves (owner 2026-12-04: "This chat can build it but we need to make sure the documents and arena chat know what this chat is doing"). The Arena chat was told and confirmed the number and that none of these files are in flight for 0146 (2026-12-04). Nothing is built. *(2026-12-06, a documentation check: built 2026-12-04, As built at the end, c0568aa4; Arena's half released in 1.83.0, with Deck Builder 1.4.8; "Building" and "Nothing is built" were the approval's state.)*
 **ROADMAP:** the row "Deck Builder sends WebP close-ups" (owner 2026-11-27, P11-E11 research; spec 0121 left it out on purpose).
 **Canvas:** `local/canvases/webp-send-0147.html` (the same three card details made each way, side by side, with sizes and closeness to the scan).
 

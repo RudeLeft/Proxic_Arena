@@ -34,7 +34,7 @@ the tunnel's port  http://<unraid-ip>:8765
 
 The LAN port is there for the tunnel. Without a session it answers the
 sign-in page, `/api/auth/me` (204), the open account POSTs (sign in, sign
-out, join, reset, device-link) and the device-token routes; `/api/health/*`
+out, join, reset, confirming a new email since spec 0154, device-link) and the device-token routes; `/api/health/*`
 is 404 from outside the container, and every other `/api` address is 401. The health checks are
 read from inside the container:
 
@@ -62,7 +62,7 @@ When it fails, it is almost always one of these:
 |---|---|
 | `The database could not be reached. Check that it is running.`, after about 10 seconds | Postgres is not reachable, or `POSTGRES_PASSWORD` is wrong. See *Database unavailable* below. The tool's log line names the error's kind, the database's SQL state and the class of the error underneath, as the server's own log line does, printed just above it on the same terminal (`arena-admin` logs to its own console, not to the server's log), e.g. `arena-admin: database unreachable: SQLTransientConnectionException (SQL state 08001; caused by ConnectException)` (`Database.describeFailure`). Never the driver's message, which can carry the address or the password: until spec 0115 that message was printed after the colon, and until 2026-11-29 it was logged. (Until 2026-11-04 this was a Java stack trace naming `proxic-pool`.) |
 | `The two passwords don't match.` | The password and its repeat differed. Nothing was created or changed; run it again. (Until 2026-11-29 a mismatch said `A password must be at least 12 characters long.`) |
-| `Choose a display name: it is what other players see.` or `A display name can be at most 12 characters.` (with `Give one with --name <display name>.`) | `create` needs `--name` (spec 0154), and keeps sign-up's 1-12 character name. |
+| `Give a display name with --name <display name>.`, or `Choose a display name: it is what other players see.` or `A display name can be at most 12 characters.` | `create` needs `--name` (spec 0154), and keeps sign-up's 1-12 character name (`AdminTool`, `DisplayNames.rejectionReason`). |
 | `No database configured. Set PROXIC_DATABASE_URL.` | The container has no database setting at all. |
 | `A password must be at least 12 characters long.` | Exactly that. No composition rules otherwise; a password may not be only spaces, nor over 1024 characters. |
 | `An account with the email "..." already exists.`, or `Someone already uses that name. Try another.` | Emails and display names are each one account's, compared ignoring capitals — `Pat@Example.com` and `pat@example.com` are one account (spec 0154). `list` will show it. |
@@ -148,7 +148,7 @@ sessions stop working on their next request, and an open `/ws/user`
 connection closes within 30 seconds. Re-enabling does **not** restore
 revoked sessions — the user signs in again.
 
-If `disable` refuses with `Refusing: "<name>" is the only active
+If `disable` refuses with `Refusing: <display name> is the only active
 administrator.`, that is §3.110 doing its job. Create or promote another
 administrator first.
 
@@ -318,8 +318,10 @@ http://127.0.0.1:8080/api/health/ready`; a 503 means a check failed --
 The everyday way (spec 0026): on the Admin page, open the player's
 **Manage** menu and choose **Send password reset**. Arena emails them a
 link that works once, for an hour, and they choose their own password.
-It needs an email account set up on the Admin page's Email account tab, and an
-email address on the player's account (Manage → Add email address).
+It needs an email account set up on the Admin page's Email Account tab. Every
+account has an email address once the switch to email sign-in has run
+(spec 0154); before it, an account without one gets it from Manage →
+Add email address.
 If the page says why it can't send, that is what to fix.
 
 For an account with no working email (an administrator who has lost

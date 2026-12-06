@@ -4,6 +4,11 @@
 #
 #   powershell -ExecutionPolicy Bypass -File scripts\run-production-check.ps1
 #
+# Since spec 0154 the players sign in with their emails: -HostUser and
+# -GuestUser take the live accounts' emails. A bare name, as the defaults
+# are, becomes <name in lower case>@proxic.test (frontend/e2e/helpers.ts
+# emailOf), a test-stack address.
+#
 # Asks for the two passwords (typed, not shown) and gives them only to this
 # run, through environment variables that are removed again at the end.
 # Traces are off, so no password is written to disk. Nothing on the server

@@ -38,6 +38,10 @@ import java.io.File
 //     page (spec 0014), and /reset and /reset/peek, a password reset
 //     link's page (spec 0026), and /email/confirm, a new email's
 //     confirmation link (spec 0154);
+//   - for the Deck Builder, which has no session: POST /api/auth/device-link
+//     (a one-time code for a device token, spec 0021), GET
+//     /api/deck-rules and every /api/deck-builder/... route, which check the device
+//     token themselves (specs 0021, 0022);
 //   - the health checks, from inside the server's own box only (Docker's
 //     check); from anywhere else they do not exist.
 //
@@ -73,9 +77,9 @@ internal fun signInFiles(staticRoot: File): Set<String>? {
 
 /**
  * POSTs a stranger may make: sign in, sign out, an invitation's sign-up
- * page (spec 0014), a password reset link's page (spec 0026), and trading
- * a one-time code for a device token (spec 0021) -- the Deck Builder has
- * no session to show.
+ * page (spec 0014), a password reset link's page (spec 0026), a new
+ * email's confirmation link (spec 0154), and trading a one-time code for a
+ * device token (spec 0021) -- the Deck Builder has no session to show.
  */
 private val OPEN_POSTS =
     setOf(

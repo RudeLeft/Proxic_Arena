@@ -19,7 +19,10 @@
 //
 // A spec is named with or without ".spec.ts" ("match-soulbond"). Game specs
 // run as CI's "match" project, one Playwright run per CI machine; any other
-// spec runs in the "other" project after the spec before it by name. The
+// spec runs in the "other" project after the spec before it by name, among
+// every page spec (--whole: all of them). That is not CI's company for a page
+// spec: since spec 0152 Amendment 1 CI deals them over two machines by time
+// (browser-shard.mjs --other k 2). The
 // browser is Playwright's bundled Chromium, as on CI, unless
 // PROXIC_E2E_CHANNEL says otherwise.
 import { spawnSync } from "node:child_process";

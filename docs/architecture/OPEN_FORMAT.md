@@ -33,6 +33,11 @@ cards loaded. Contraptions and Attractions (Unstable, Unfinity) are
 sorted by card type into their own small decks, outside the 60-100 and
 the copy limit; each follows Forge's Constructed rule -- at least 15
 Contraptions or 10 Attractions, one copy of each.
+*(2026-12-06, a documentation check:)* one exception since spec 0129
+(owner 2026-11-29): a card that uses Unfinity's stickers is refused at
+import and at the deck check, and left out of the deck rules' card pool,
+until the sticker windows are built (Phase 12 list; `USES_STICKERS`,
+`DECK_IMPORT_PIPELINE.md`).
 
 Everything in the phase documents that assumes a choice of formats, a
 preset catalog, a command zone, teams, or shared life is out of scope

@@ -78,7 +78,7 @@ the `Dockerfile`'s `runtime` stage.
 ### Libraries in the server (`/app/lib`, 64 jars)
 
 Direct versions are in `gradle.properties`; the whole graph is locked in
-`server/gradle.lockfile` (234 coordinates).
+`server/gradle.lockfile` (233 coordinates).
 
 | Software | Version we use | Where it's set | Shipped? | Status |
 | --- | --- | --- | --- | --- |

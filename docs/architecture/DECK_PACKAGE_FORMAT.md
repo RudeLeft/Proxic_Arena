@@ -328,7 +328,9 @@ Rats and similar — are **not** exempt (owner decision 2026-10-15).
 - **Nothing is silently corrected.** An over-limit deck is refused,
   never trimmed. A card Forge does not have refuses the whole import,
   never a substitution. (Another printing of a card Forge has is kept,
-  §4.2.)
+  §4.2.) So does a card that uses Unfinity's stickers, which Forge has
+  but Arena cannot play yet (`USES_STICKERS`, spec 0129; noted
+  2026-12-06).
 - **Problems are reported a stage at a time.** A structural problem
   is the first one found; a decklist line that does not parse stops at
   that line. Legality is checked in two passes, each reported on its

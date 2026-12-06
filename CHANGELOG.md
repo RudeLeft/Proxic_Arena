@@ -146,7 +146,7 @@ Without step 1 everything else still works, but Unraid only waits 30 seconds whe
 **For whoever runs the server**
 - Update as usual (Check for Updates, then Update Stack). The database adds one column by itself and fills it from what it already knows.
 
-## 1.82.0 — 2026-12-04
+## 1.82.0 — 2026-12-03
 
 Tidier pages, a much bigger badge wall, longer seasons and a Belt that can't be sat on. Games play as before, and every page loads as fast as it did.
 
@@ -247,7 +247,7 @@ A full refresh of everything the game is built on: newer, supported versions of 
 - Pages download a little less (the game page about 3% less, the Status page about a quarter less).
 - The automated tests retry a dropped image download by themselves.
 
-## 1.78.0 — 2026-11-30
+## 1.78.0 — 2026-11-29
 
 The rules engine moves from Forge 2.0.15 to 2.0.16: its rules fixes and about 485 new cards. Games look and play as before.
 

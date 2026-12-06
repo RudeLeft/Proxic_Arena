@@ -5,7 +5,7 @@
 
 Finds the "Version 1.44.0" commit on origin/main, and refuses unless a CI
 run on EXACTLY that commit completed with the full suite green -- "Promote
-to latest" succeeded, which only happens when every job passed and the
+to main" ("Promote to latest" before spec 0146) succeeded, which only happens when every job passed and the
 image was tested (a documentation-only run skips it). Then it tags that
 commit, whatever has been pushed since, with the notes from CHANGELOG.md.
 

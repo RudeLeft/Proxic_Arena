@@ -13,6 +13,7 @@ node ci/preflight.mjs --base <ref>    against another base (the merge base with 
 node ci/preflight.mjs --plan          what it would run and why; runs nothing
 node ci/preflight.mjs --stacks b,c    other stacks (default b,c,d,e)
 node ci/preflight.mjs --keep-going    the browser specs even when the gate failed
+node ci/preflight.mjs --out <dir>     its files there instead of .preflight/<time>/
 ```
 
 Run it from the project folder (or a worktree), in a shell with the

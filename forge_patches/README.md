@@ -85,8 +85,9 @@ over 64 elements (`FCollection`, "LAZY_HASH_THRESHOLD"), and
 looks anything up. `scripts/check-token-speed.py` without the patch, on
 the development machine: **38.9 s** for the activation that makes 2,048
 Goblins (forge-2.0.15: 110 s without, 41 s with), inside CI's 100 s
-budget, which is unchanged. So the Phase 12 item may be only to confirm
-that no patch is needed; that is the owner's to decide.
+budget, which is unchanged. The owner decided on that measurement: no
+patch to redo, and no Phase 12 item (2026-11-29, "Take it off"; ROADMAP's
+row is closed).
 
 | | |
 |---|---|

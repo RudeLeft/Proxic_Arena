@@ -58,13 +58,13 @@ to `/login` itself.
 | every other built file (`/assets/…`) | the signed-in user (`private` cache) |
 | `GET /api/health/live`, `/ready` | the server's own container only (a loopback peer: 127.0.0.1 or ::1); 404 from anywhere else |
 | `POST /api/auth/login`, `/logout` | anyone; logout with a session needs the CSRF token and the origin check (403 otherwise), and is a quiet 204 without one |
-| `POST /api/auth/join`, `/join/peek` (spec 0014), `/reset`, `/reset/peek` (spec 0026), `/device-link` (spec 0021) | anyone -- each checks its own one-time link or code |
+| `POST /api/auth/join`, `/join/peek` (spec 0014), `/reset`, `/reset/peek` (spec 0026), `/email/confirm` (spec 0154), `/device-link` (spec 0021) | anyone -- each checks its own one-time link or code (`OPEN_POSTS`, `auth/SignedInGate.kt`) |
 | `GET /api/deck-rules` (spec 0021) | a signed-in user or a linked computer's device token; the route checks it |
 | `/api/deck-builder/…` (spec 0022) | a linked computer's device token only; the routes check it |
 | `GET /api/auth/me` | anyone (204, nothing, when not signed in) |
 | `GET /api/version`, `/api/system/status`, `/ws/system` | the signed-in user; `/api/version`'s engine fields (`forgeRelease`, `forgeCommit`, `javaVersion`) an administrator only (spec 0114: a player gets the version and build id, `PlayerVersionInfo`; the route reads the gate's `SIGNED_IN` principal) |
 | any other `/api/…` address, real or not | the signed-in user -- a stranger gets the same 401 for all (under `/api/deck-builder/` an unknown path is 404: those routes take a device token) |
-| `POST /api/auth/password`, `/display-name` | the signed-in user |
+| `POST /api/auth/password`, `/display-name`, `/email` (spec 0154: a link to the new address first) | the signed-in user |
 | `POST /api/auth/logout-all` | the signed-in user, for their own sessions only |
 | **every** `/api/decks` route | a signed-in user, and then the deck's own rule: its owner, or a player it is shared with (below) |
 | `GET /api/pictures/{sha}` (spec 0052) | any signed-in user |
@@ -101,7 +101,10 @@ Account administration — create, list, disable, enable and revoke
 sessions — is in two places, the Admin page and `arena-admin`; changing
 a role (PHASE_07), and since 2026-11-04 a player's display name (spec
 0041 Amendment 3, `PUT /api/admin/accounts/{userId}/display-name`), are
-on the Admin page only (`arena-admin` has neither command). Setting a
+on the Admin page only (`arena-admin` has neither command). Changing an
+account's sign-in email (spec 0154) is in both: the Admin page's
+`PUT /api/admin/accounts/{userId}/email` (`AdminResetRoutes.kt`) and
+`arena-admin set-email`. Setting a
 password directly is `arena-admin set-password` only; the Admin page
 sends a reset link instead (spec 0026). `POST /api/admin/accounts`
 creates an account with a password, but no page calls it: the Admin
@@ -117,7 +120,11 @@ page's way to add someone is an invitation (spec 0014):
   activity** with each attempt's address (`sign_in_event`, Amendment
   9). Its tiles and tab counts come from one small read,
   `GET /api/admin/overview?since=<the viewer's midnight>` (P11-E7,
-  `AdminOverview.kt`), under the same `requireAdmin`. Every admin action is written to the server log and to
+  `AdminOverview.kt`), under the same `requireAdmin`. The rest of
+  `/api/admin/*` is the same gate too: invitations, linked computers,
+  the email account, the Discord settings (spec 0155), the Belt reset and
+  purge, the update hold (spec 0146), and the reports
+  (`report/ReportRoutes.kt`). Every admin action is written to the server log and to
   `admin_action` (who, what, to which account or room, when); never a
   password.
 

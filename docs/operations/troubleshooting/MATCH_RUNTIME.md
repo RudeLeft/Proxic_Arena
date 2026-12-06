@@ -13,7 +13,7 @@ docker logs proxic-arena-arena-server-1 2>&1 | tail -200
 docker exec proxic-arena-arena-server-1 ls -t /data/match-logs | head
 docker exec proxic-arena-arena-server-1 tail -100 /data/match-logs/<matchId>.log
 
-# what is deployed (signed in: open it in the browser, or the health pill on the Admin page's Server tab)
+# what is deployed (signed in: open it in the browser, or the Version row on the Admin page's Server and Checks tab)
 https://proxic.barnflix.net/api/version
 ```
 
@@ -32,7 +32,10 @@ signed in.
   works: `docs/features/0120-p11-hard-pause.md`.
 - **The match died.** If the server restarted, every running match is
   ended (`FAILED_RUNTIME`, `SERVER_RESTARTED`) and the page says the game
-  stopped; refresh. A match does not survive a restart by design.
+  stopped; refresh. A match does not survive a restart by design. Since
+  spec 0146 a server told to stop first waits up to 2 hours for running
+  games to end (`PROXIC_STOP_WAIT_MINUTES`, `ServerStopping.kt`), so this
+  is a stop that ran out of time, or one with the wait set to 0.
 - **Truly stuck.** Either player can press **Abandon match**: no winner
   is recorded and the room comes back. Then look at that match's log.
 
@@ -75,6 +78,7 @@ A pregame question a player is slow to answer does **not** time out.
 | --- | --- |
 | `MATCH_HOST_REQUIRED` | only the host starts it |
 | `MATCH_ALREADY_LAUNCHED` | the other click won; the match is starting |
+| `UPDATE_WAITING` | an update is coming (spec 0146): no new game starts until it is done (`MatchLaunch.kt`) |
 | `SETUP_NOT_READY` | prepare the match again |
 | `LAUNCH_REVALIDATION_FAILED` | a seat's deck or account changed since preparing; that player picks again |
 

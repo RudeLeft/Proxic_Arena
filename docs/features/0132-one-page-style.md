@@ -152,7 +152,7 @@ Built on branch `p0132` from `5e3a96c3`. "RUN" = run here on this tree; "SOURCE"
 | 9 Report window | `ReportDialog.tsx`, `report.css`: a panel top with the title ("Report a problem" / "Suggest an idea") in the card-title face and a quiet ✕; the two kinds as tabs in the top bar's Barlow capitals; the example starts "For example:" and every placeholder is dim (#6f7782) and italic; "Which cards?" is drawn, and its cards sent, only when "Where were you?" is "In a game". Buttons: Cancel quiet, Send main; Admin › Reports: Download (.zip) second (never a main beside Delete), Delete danger, Keep and Save note small plain. |
 | 10 Card-title font | **Undone by Amendment 1: the full file is kept.** Measured first: `frontend/src/assets/fonts/card-title.woff2` trimmed with the spec's command: **35,724 → 25,248 bytes** (RUN; fontTools 4.68.0). Not preloaded (`index.html` preloads only Barlow 700, unchanged); `font-display: swap` kept. The command and the check are in `frontend/src/assets/fonts/README`. |
 
-Also: `scripts/check-card-title-font.py` (F-0132-B; its `--self-test` added to `ci.yml`, standard library only),
+Also: `scripts/check-card-title-font.py` (F-0132-B; its `--self-test` added to `ci.yml`, standard library only) *(2026-12-06, a documentation check: the script, its CI line and the README's command and check were removed with Amendment 1, beeb3272, and SOFTWARE_INDEX.md no longer lists fontTools; the README now only records the measured trim)*,
 `docs/operations/SOFTWARE_INDEX.md` (fontTools on the PC; the script's exception to "standard library only"),
 `ErrorBoundary.tsx`'s two buttons in the family, `e2e/admin.spec.ts` (`.pa-small-button` → `.pa-btn` in one selector).
 

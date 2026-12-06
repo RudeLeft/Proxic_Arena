@@ -26,6 +26,16 @@ If the room is one you no longer want and cannot see, it closes on its
 own: 30 minutes with nothing happening while you are alone in it, 2 hours
 with two players (spec 0054; server settings).
 
+> **UPDATE_WAITING** — An update is coming. New games start again in a few minutes.
+
+Spec 0146 "Update coming": a newer release is published, an
+administrator switched on **Hold new games**, or the server is waiting
+for games to end before it stops. No room opens and no game starts
+until the update is done; games being played carry on. A room with no
+game closes 10 minutes after the hold began ("The room closed for an
+update. New games start again in a few minutes."). This is the rule
+working: `docs/operations/UPDATING.md`.
+
 ---
 
 ## There is nowhere to type a code
@@ -46,8 +56,9 @@ If the host cannot see your name, see the next entry.
 
 ## Somebody is signed in but shows as offline in "Players"
 
-**Players** lists every active account (a disabled one is not listed); offline ones are folded away under
-"Offline (N players)", e.g. "Offline (three players)". Online is **connection state** (§5.120), not account
+**Players** lists every active account (a disabled one is not listed),
+in two titled groups that are always open, **Online** and **Offline**,
+each with its count (spec 0133; `LobbyPage.tsx`). Online is **connection state** (§5.120), not account
 state: a player is online while they have an open `/ws/user` socket.
 
 Check, in order:
@@ -164,8 +175,8 @@ always a delivery problem, never a divergence.
 ## A deck is missing from the room's deck list
 
 The room's deck picker lists **decks you own plus decks shared with
-you** (§5.41). (On `/decks`, "My decks" is your own only; shared decks
-are listed apart.)
+you** (§5.41). (On `/decks`, "My Decks" is your own only; shared decks
+are listed apart, under "Shared with Me".)
 
 - Imported it just now? Reload — the library is fetched on page load.
 - Expecting a shared one? Ask the owner to confirm the share is still

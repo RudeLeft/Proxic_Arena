@@ -42,7 +42,7 @@ deck. Uniqueness is per owner, so another account importing the same
 file gets their own copy and is told nothing about yours.
 
 If you see this, the deck is in *your* library. Look under **My
-decks** for the name it gives.
+Decks** for the name it gives.
 
 > Before that amendment, a duplicate answer named *any* deck with
 > that checksum, including a private deck belonging to somebody else
@@ -57,7 +57,8 @@ In order of likelihood:
    account. Your Account page (`/account`) shows your display name and
    the email you sign in with.
 2. **It is under the other heading.** A deck someone shared with you
-   appears in **Shared with me**, never in **My decks** (§4.60).
+   appears in **Shared with Me**, never in **My Decks** (§4.60; title
+   case since spec 0151).
 3. **The import did not finish.** A failed import leaves nothing at
    all (§2.18, §4.75) — there is no half-imported deck. The page
    would have shown the refusal.

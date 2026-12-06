@@ -76,7 +76,8 @@ You should see:
   way back.**
 
 Then tell the players the site is going down for about half an hour,
-and check the Admin page's **Server** tab shows no game being played.
+and check the Admin page's **Rooms in use** tile says "no games
+running" (spec 0139).
 
 ## 2 — Appdata Backup (the plugin)
 
@@ -356,8 +357,8 @@ On `https://proxic.barnflix.net`:
 1. **Sign in** with your usual account and password (unchanged). You
    will have been signed out: the server was stopped.
 2. **Deck Depot**: your decks are all there, with their pictures.
-3. **Admin page → Server**: the health pill is green. (The
-   **Players** list shows everyone.)
+3. **Admin page**: the title row says **Healthy**, with a green dot
+   (spec 0139). (The **Accounts** section lists everyone.)
 4. **Start a game** with a second account (another browser, or a
    friend): it deals, the board shows pictures, play a turn, then
    concede. The finished game appears in the match history and the

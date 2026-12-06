@@ -165,11 +165,24 @@ games still being played (an update, a restart), Ktor's
 `FAILED_RUNTIME` / `SERVER_RESTARTED` with no result, its room is given
 back (the lobby's `MATCH` message carries the code), and only then is its
 worker stopped. The page says "The server is being updated...", never a
-result. Docker allows 30 seconds for this (`stop_grace_period`).
-`MatchRecovery` still cleans up whatever a hard kill leaves. Before an
-update the owner can switch on **Update waiting** (Admin, Server tab):
-no new game starts (`UPDATE_WAITING` from `POST /api/matches`) until it
-is off or the server restarts (it is held in memory, off at start).
+result. `MatchRecovery` still cleans up whatever a hard kill leaves.
+
+*(2026-12-06, a documentation check:)* **Spec 0146 — "Update coming".**
+The hold (`admin/UpdateWaiting.kt`) is on when an administrator holds by
+hand (Admin, Server and Checks), when the release check (`admin/ReleaseCheck.kt`)
+finds a published release newer than this server, or when the server is
+told to stop while games run. While it is on no new room opens and no new
+game starts (`409 UPDATE_WAITING` from `RoomService.create` and
+`POST /api/matches`, both inside `room/NewGames.kt`'s `admitting`), games
+being played carry on, and a room with no game closes after 10 minutes
+(`ROOM_CLOSED` reason `UPDATE_COMING`). It is held in memory, off at
+start. **The stop waits for games first** (`match/ServerStopping.kt`
+`prepareStop`, `waitForGames`): with games running, the hold goes on and
+the server waits until they end or `PROXIC_STOP_WAIT_MINUTES` (120 by
+default; 0 in tests and the local and CI stacks) passes, and only then
+runs spec 0056's stop above. Docker allows a little longer
+(`stop_grace_period: 2h5m` in both compose files; 30 seconds before spec
+0146).
 
 ## Abandon
 

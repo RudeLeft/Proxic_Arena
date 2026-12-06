@@ -11,6 +11,12 @@ superseded).
 **Amended by:** spec 0093 (owner 2026-11-16): lands no longer start at the
 left edge; each land row grows leftward from a fixed spot beside the hand
 (`BATTLEFIELD_LAYOUT_CONTRACT.md` §7d, `layout.ts` `landAnchor`).
+*(2026-12-06, a documentation check:)* **Amended by** spec 0150 (owner
+2026-12-04): the other (noncreature) permanents are no longer centred on a
+line of their own; they stand right-aligned at the land row's right end,
+the rest at the middle line's right end, and creature rows fill one at a
+time (`BATTLEFIELD_LAYOUT_CONTRACT.md` §7f, `layout.ts` `planRegionSide`,
+`fillFirst`). Centre-out (§4) is now the creatures' rule.
 
 ---
 
@@ -135,7 +141,8 @@ Box = { x, y, w, h, scale, rotation, z }   in CSS px for the given viewport
 *Spec 0040: per line now, and for creatures and everything else only;
 lands started at the left edge of their line. Since spec 0093 they grow
 leftward from a fixed spot beside the hand (`BATTLEFIELD_LAYOUT_CONTRACT.md`
-§7d).*
+§7d); since spec 0150 the other permanents stand right-aligned (§7f there),
+and a creature row fills before the next opens (`fillFirst`).*
 
 Every zone fills from its horizontal centre outward. One permanent sits
 in the middle of its rectangle; a second joins it and the pair stays

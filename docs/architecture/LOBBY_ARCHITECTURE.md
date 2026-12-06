@@ -266,6 +266,7 @@ sender's game, on the same socket and under the same limits.
                                              (PHASE_06; nothing in the lobby changes it)
 
    OPEN or READY_FOR_MATCH ──── idle, or host away ───► CLOSED   (spec 0054)
+   OPEN or READY_FOR_MATCH ──── an update is coming ───► CLOSED  (spec 0146; 10 minutes after the hold listed it)
    OPEN or READY_FOR_MATCH ──── host closes / host leaves ───► CLOSED
    any active room ──── an administrator closes it ───► CLOSED   (§7.67; a game in it is abandoned first)
 ```
@@ -349,7 +350,11 @@ heartbeat.
 A sweep every minute closes them (`ROOM_CLOSED` with reason `IDLE_30`,
 `IDLE_120` or `HOST_AWAY`; a guest taken out gets `ROOM_REMOVED`,
 reason `AWAY`), ends the memberships, invalidates any unconsumed setup
-and tells whoever was in it. Once an hour, finished rooms older than
+and tells whoever was in it. The same sweep closes a room with no game
+10 minutes after the update hold first listed it (spec 0146 "Update
+coming": `ROOM_CLOSED` reason `UPDATE_COMING`, `RoomMaintenance`;
+`UpdateWaiting.roomWarning`); while the hold is on no room opens
+(`UPDATE_WAITING`, `LOBBY_PROTOCOL.md`). Once an hour, finished rooms older than
 seven days are removed — a diagnostics window, not an archive (§5.126) —
 rooms that played a game included, with their setups (owner 2026-11-04,
 V037; they were kept forever before). The match keeps the room and

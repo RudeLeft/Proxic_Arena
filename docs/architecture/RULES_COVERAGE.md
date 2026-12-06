@@ -7,7 +7,9 @@ Proxic Arena never implements a Magic rule (AGENTS ARCH-002, PHASE_06
 §6.50). **Forge** applies every rule of the Comprehensive Rules (CR).
 Arena's part is four things, and each has its proof:
 
-1. **Ask the right player every question Forge has** -- 170 entries,
+1. **Ask the right player every question Forge has** -- 175 entries
+   (170 at forge-2.0.15; spec 0129 added forge-2.0.16's three sticker
+   questions and two sideboarding entries, all unreachable; 2026-12-06),
    generated from Forge itself and held by the build
    (`forge-worker/src/test/resources/forge-questions.tsv`, Phase 8).
 2. **Show each player only what they may see** -- every Mechanics Lab
@@ -84,8 +86,9 @@ P8-G), never guessing.
   refused at import, and the Deck Builder warns on export.
 - Forge's own bugs: one carried as a patch (`forge_patches/0001`, the
   Leyline); the second (0002, token speed) dropped at Forge 2.0.16, whose
-  own lookup made it unneeded in the measured case (spec 0129; looked at
-  again in Phase 12).
+  own lookup made it unneeded in the measured case (spec 0129; not to be
+  redone: the owner took it off the Phase 12 list the same day, "Take it
+  off", 2026-11-29).
 - Not offered: multiplayer, the casual variants, Unfinity stickers (Forge
   2.0.16 plays them, but a deck holding a card that uses stickers is
   refused: owner 2026-11-29, spec 0129; the sticker windows are on the

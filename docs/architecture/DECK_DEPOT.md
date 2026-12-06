@@ -90,7 +90,7 @@ Sharing with three people duplicates nothing.
 
 | | Owner | Shared | No access |
 | --- | --- | --- | --- |
-| see it in their library | yes | yes, under *Shared with me* | no |
+| see it in their library | yes | yes, under *Shared with Me* | no |
 | open it, with artwork | yes | yes | no |
 | use it in a match (§4.47) | yes | yes | no |
 | share, revoke, delete | yes | **no** (§4.23, §4.24, §4.80) | no |
@@ -153,9 +153,12 @@ delivered — and nothing prevents a screenshot.
 ### Upload
 
 Since spec 0022 (1.11.0) decks come from the Proxic Deck Builder, not
-from this page. Its upload box is replaced by "Decks come from the
-Proxic Deck Builder" and a button to the Account page, where a computer
-is linked (spec 0021). A linked computer sends a deck with
+from this page. Its upload box is replaced by "New decks come from the
+Proxic Deck Builder on a linked computer.", a button to get the Deck
+Builder and **How to upload decks** (specs 0137, 0145: three steps, then
+a link to the Account page, where a computer is linked, spec 0021); an
+empty library says "Decks come from the Proxic Deck Builder." with the
+same links (`DecksPage.tsx`). A linked computer sends a deck with
 **Proxic Arena Export**:
 
 ```text
@@ -233,10 +236,10 @@ are, except to whoever it is shared with.
 
 ### Share, revoke, delete
 
-Open a deck you own and the Share panel appears: a **Choose a player**
-list (every other active account not yet shared with) and, under
-**Shared with**, the current recipients with a revoke control beside
-each. A
+Open a deck you own and the Share panel appears: a **Share with a
+player…** list (every other active account not yet shared with) and,
+under **Shared with**, the current recipients, each with a **Stop
+sharing** button (`DecksPage.tsx`). A
 recipient opening the same deck sees no panel.
 
 Deleting a deck removes its entries and its shares (§4.78, §4.91),
@@ -268,7 +271,8 @@ Ownership and sharing are **database** concepts. No file moved, and
 none will (PHASE 4 AMENDMENT 1).
 
 ```text
-/data/art/original/<aa>/<sha256>.png|.jpg   as sent (JPEG since spec 0051)
+/data/art/original/<aa>/<sha256>.png|.jpg|.webp  as sent (JPEG since spec 0051, WebP since
+                                            spec 0147)
 /data/art/display/<aa>/<sha256>.webp        the table's copy, WebP 80 (spec 0121; a .jpg
                                             before, a .png before spec 0051)
 /data/art/zoom/<aa>/<sha256>.webp           the close-up copy, WebP 80 (spec 0121; a .jpg
@@ -276,6 +280,11 @@ none will (PHASE 4 AMENDMENT 1).
 /data/art/{display,zoom}/<aa>/<sha256>.nowebp  a WebP copy was no lighter than the
                                             original: the original is served
 ```
+
+A WebP original (spec 0147: the Deck Builder's close-up, made once from
+the scan) is its own close-up: it is marked `.nowebp` in `zoom/` at once
+and never squeezed again; only the table copy is made from it
+(`PictureCopies`).
 
 Pictures no deck holds are removed by a weekly sweep once unused for
 30 days (`PictureCleanup`, spec 0052).

@@ -221,7 +221,8 @@ Port 8765 **will** answer — that is PHASE 1 AMENDMENT 2: the
 Cloudflare tunnel, which runs outside this stack, reaches the server on
 it, so anything on your LAN can reach it too. Everything there needs a
 session except the sign-in page and its own routes (sign-in, joining by
-invitation, a password reset, linking the Deck Builder); the Deck
+invitation, a password reset, confirming a new email (spec 0154),
+linking the Deck Builder); the Deck
 Builder's routes take its device token instead. The health checks
 answer only inside the container (404 from anywhere else).
 
@@ -312,7 +313,7 @@ for the first and third):
 ## Invitation email (optional, spec 0014)
 
 The Admin page's **+ Invite** can email the invitation link itself. Set
-the account up on the Admin page's **Email account** tab: the email
+the account up on the Admin page's **Email Account** tab: the email
 server, port, security, username, password and From, then **Save** and
 **Send a test email to** yourself. The tab says in plain words what went
 wrong if the test fails. The password is stored encrypted and never

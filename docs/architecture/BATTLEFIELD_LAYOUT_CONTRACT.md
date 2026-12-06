@@ -4,7 +4,9 @@
 (Phase 7 §7.51); resolved values below. Placement within a zone is
 centre-out (`BATTLEFIELD_RENDERING.md` §4, owner decision 2026-10-19),
 except lands, which grow leftward from a fixed spot beside the hand since
-spec 0093 (§7d; they started at the left edge of their line from spec 0040).
+spec 0093 (§7d; they started at the left edge of their line from spec 0040),
+and, since spec 0150, the other (noncreature) permanents, which stand
+right-aligned at the right end of their line (§7f).
 **Supersedes:** `designer-blueprint.json` as a source of coordinates
 **Preserves:** every proportion the owner tuned in that file
 **Date:** 2026-10-14

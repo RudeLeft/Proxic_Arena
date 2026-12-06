@@ -229,7 +229,8 @@ AWAY_END_REFUSED        reason: NOT_AWAY (back, or not gone long enough),
                         player (LiveMatch.awayEnds); spec 0128: the worker's
                         NOT_STARTED (before the first turn) is not sent: the
                         match ends TERMINATED with no winner, as Abandon
-                        (the lobby's MATCH, failureCode AWAY_BEFORE_START)
+                        (the lobby's MATCH, failureCode AWAY_BEFORE_START;
+                        to the away player ENDED_WHILE_AWAY, 2026-12-06)
 ```
 
 A `DECISION_REQUEST` reaches only the player Forge is waiting on.

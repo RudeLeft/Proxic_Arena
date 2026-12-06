@@ -5,7 +5,7 @@
 ```text
 a release is published         (scripts/release.py, with the owner's OK)
    -> the server sees it within ~10 minutes and holds: no new rooms or games
-   -> Admin -> Server: "Update 1.83.0 is ready -- safe to update now:
+   -> Admin -> Server and Checks: "Update 1.83.0 is ready -- safe to update now:
       no games, no rooms" (and one email to the administrators)
 Unraid -> Docker -> Compose -> proxic-arena
     CHECK FOR UPDATES        (arena-server shows an update)
@@ -37,11 +37,11 @@ than itself, **Update coming** turns on by itself:
 - a room with no game gets 10 minutes (its players see the count), then
   closes and its players are told why.
 
-**Safe to update.** Admin, Server, "Before an update" lists the games and
+**Safe to update.** Admin, Server and Checks, "Before an Update" lists the games and
 rooms still open, then says "Update 1.83.0 is ready -- safe to update
 now: no games, no rooms". The administrators (accounts with the
 administrator role and an email address) get one email when it becomes
-safe, if the Email tab's account is set up. Then press Check for Updates
+safe, if the Email Account tab's account is set up. Then press Check for Updates
 and Update Stack.
 
 The same switch, **Hold new games**, holds by hand (with no release), and
@@ -206,9 +206,9 @@ https://proxic.barnflix.net/api/version
 ```
 
 Open it in a browser where you are signed in (since 2026-10-24 it
-needs a session), or read the health pill on the Admin page's **Server**
-tab, which shows the
-version and a short build id.
+needs a session), or read the **Version** row on the Admin page's
+**Server and Checks** tab (spec 0139), which shows the version and a
+short build id.
 
 ```json
 {"proxicVersion":"1.41.0", ..., "buildId":"6b7e1b7e7f80c8dc3176498c0b4c3cdb46fa134a"}
