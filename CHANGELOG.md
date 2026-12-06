@@ -4,6 +4,13 @@ What changed for players and for whoever runs the server, in plain
 words, newest first. Each release on GitHub carries the same notes
 (1.43.0 was not published on its own: its notes are in 1.44.0's).
 
+## 1.87.1 — 2026-12-06
+
+Two small Discord changes.
+
+- The Lobby's "Lobby Voice" box is now called **Voice Chat**.
+- JOIN LOBBY DISCORD and every Join voice button now open the **Discord app** when it is installed. Without the app, the channel opens in the browser after about two seconds, as before. The first time, the browser asks "Open Discord?"; tick "Always allow" and it won't ask again.
+
 ## 1.87.0 — 2026-12-06
 
 Voice chat on Discord for every table, and a new Deck Depot picture. Games play as before.
