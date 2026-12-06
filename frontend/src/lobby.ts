@@ -284,8 +284,6 @@ export interface VoicePerson {
   id: string;
   name: string;
   face: string;
-  /** Talking now. No source yet (Discord says it only on a voice connection); always false today. */
-  talking: boolean;
 }
 
 /**
@@ -458,7 +456,7 @@ export function asVoice(raw: unknown): VoiceInfo | null {
       const name = asString(person["name"]);
       const face = asString(person["face"]);
       if (!id || !name || !face || !face.startsWith("/api/voice/faces/")) return null;
-      return { id, name, face, talking: person["talking"] === true };
+      return { id, name, face };
     })
     .filter((person): person is VoicePerson => person !== null);
   const tables: Record<string, string> = {};

@@ -6099,21 +6099,11 @@ main.pa-main.pa-account {
   flex: none;
   border-radius: 50%;
 }
-.pa-voice-talking .pa-avatar {
-  box-shadow:
-    0 0 0 2px var(--pa-panel),
-    0 0 0 4px var(--pa-ok-dot);
-}
 .pa-voice-name {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-.pa-voice-talk {
-  margin-left: auto;
-  font-size: var(--pa-size-sm);
-  color: var(--pa-ok-dot);
 }
 /* The faces strip: one big click target. */
 .pa-voice-strip {

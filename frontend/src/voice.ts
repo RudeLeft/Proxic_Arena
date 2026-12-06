@@ -16,19 +16,14 @@ export function voiceCount(people: readonly VoicePerson[]): string {
   return people.length === 0 ? "empty" : `${people.length} in voice`;
 }
 
-/** Talking first (owner: "People talking go first"), then in the order they came in. */
-export function voiceOrder(people: readonly VoicePerson[]): VoicePerson[] {
-  return [...people.filter((p) => p.talking), ...people.filter((p) => !p.talking)];
-}
-
 /** What the box shows: everybody, or the first [SHOWN] and a strip for the rest. */
 export function voiceFold(
   people: readonly VoicePerson[],
   open: boolean,
 ): { listed: VoicePerson[]; folded: VoicePerson[] } {
-  const ordered = voiceOrder(people);
-  if (open || ordered.length <= SHOWN) return { listed: ordered, folded: [] };
-  return { listed: ordered.slice(0, SHOWN), folded: ordered.slice(SHOWN) };
+  // In the order they came in (owner, 2026-12-06: no "who is talking"; Discord does not say).
+  if (open || people.length <= SHOWN) return { listed: [...people], folded: [] };
+  return { listed: people.slice(0, SHOWN), folded: people.slice(SHOWN) };
 }
 
 /** The strip's words: "+8 more in voice". */

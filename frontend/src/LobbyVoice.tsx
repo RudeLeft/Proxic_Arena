@@ -61,13 +61,9 @@ export function LobbyVoice({ voice }: { voice: VoiceInfo | null }) {
             aria-label={voiceSummary(people)}
           >
             {listed.map((person) => (
-              <li
-                key={person.id}
-                className={`pa-voice-who${person.talking ? " pa-voice-talking" : ""}`}
-              >
+              <li key={person.id} className="pa-voice-who">
                 <Avatar avatar={null} src={person.face} size={ICON} />
                 <span className="pa-voice-name">{person.name}</span>
-                {person.talking && <span className="pa-voice-talk">talking</span>}
               </li>
             ))}
           </ul>

@@ -3,7 +3,7 @@
 // Spec 0155 -- the Lobby Voice box and the Join voice buttons, from a VOICE
 // message: hidden when Discord is not set up or down, "Voice list
 // unavailable" with the button still there when only the live list is down,
-// "Nobody in voice yet. Be the first." when empty, talking first, three listed
+// "Nobody in voice yet. Be the first." when empty, in the order they came in, three listed
 // and then the faces strip ("+8 more in voice · Show"), opened into the whole
 // list and folded again, every face the Players box's Avatar at ICON, and the
 // big Discord-blue button opening the Lobby channel. The browser spec
@@ -15,18 +15,17 @@ import { discordLine } from "./admin";
 import { EMPTY_LOBBY, asVoice, reduceLobby, type VoiceInfo } from "./lobby";
 import { ICON } from "./lobbyView";
 import { JoinVoice, LobbyVoice } from "./LobbyVoice";
-import { SHOWN, tableVoiceUrl, voiceCount, voiceFold, voiceOrder } from "./voice";
+import { SHOWN, tableVoiceUrl, voiceCount, voiceFold } from "./voice";
 
 afterEach(cleanup);
 
 const LOBBY_URL = "https://discord.com/channels/100000000000000001/200000000000000002";
 
-function person(n: number, talking = false) {
+function person(n: number) {
   return {
     id: `3000000000000000${n}`,
     name: `Person ${n}`,
     face: `/api/voice/faces/3000000000000000${n}?v=1`,
-    talking,
   };
 }
 
@@ -74,9 +73,14 @@ describe("the VOICE message", () => {
 });
 
 describe("the list's order and fold", () => {
-  it("puts people talking first, otherwise keeps the order they came in", () => {
-    const order = voiceOrder([person(1), person(2, true), person(3), person(4, true)]);
-    expect(order.map((p) => p.name)).toEqual(["Person 2", "Person 4", "Person 1", "Person 3"]);
+  it("keeps the order they came in", () => {
+    const four = [person(4), person(1), person(3), person(2)];
+    expect(voiceFold(four, true).listed.map((p) => p.name)).toEqual([
+      "Person 4",
+      "Person 1",
+      "Person 3",
+      "Person 2",
+    ]);
   });
 
   it("lists three, then folds the rest into the strip; opened, everybody", () => {
@@ -142,13 +146,6 @@ describe("the Lobby Voice box", () => {
     const fewer = within(box).getByRole("button", { name: "Show fewer ▴" });
     fireEvent.click(fewer);
     expect(within(box).getAllByRole("listitem")).toHaveLength(3);
-  });
-
-  it("shows somebody talking first, with the green ring and the word", () => {
-    render(<LobbyVoice voice={voice(0, { people: [person(1), person(2), person(3, true)] })} />);
-    const rows = screen.getAllByRole("listitem");
-    expect(rows[0]!.textContent).toBe("Person 3talking");
-    expect(rows[0]!.className).toContain("pa-voice-talking");
   });
 
   it("says Voice list unavailable when the live list is down, and the button still works", () => {

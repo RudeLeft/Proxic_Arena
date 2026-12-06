@@ -27,8 +27,10 @@ like that?" Then, on the canvas: "could it throw everyone automatically back int
 - Its own box **above Chat** in the Lobby's right column, titled **Lobby Voice**, with a live count
   ("3 in voice"; "empty" when nobody is in).
 - It lists who is in the Lobby voice channel **live**, by their Discord names and pictures. With
-  no linking there is no Arena match, and only people already in the owner's server appear. People
-  talking go first, with a green ring.
+  no linking there is no Arena match, and only people already in the owner's server appear. They
+  are listed in the order they came in. (A green ring for people talking was dropped by the owner,
+  by prompt, 2026-12-06, "Drop the ring": Discord only tells a bot that joins the voice channel
+  itself who is talking.)
 - **Pictures are the same size and frame as the Players box's** (the `Avatar` component at
   `ICON`, 40 px), wherever a face is shown in the box.
 - **Show more, "A: Faces strip":** up to 3 people are listed. Past that, a strip of overlapping
@@ -116,7 +118,8 @@ has no source. The bot's live connection is never told who is talking; only a bo
 voice channel itself, over Discord's end-to-end encrypted voice (DAVE, an MLS-based protocol, with
 no JDK implementation), hears it. Built: the box orders talking people first and draws the ring and
 "talking" when the page is told someone is talking (`VoicePerson.talking`), and the server never
-says so today, so nobody shows as talking. Left for the owner to decide (see the report).
+says so today, so nobody shows as talking. **Owner, by prompt, 2026-12-06: "Drop the ring"**; the
+ring, the word and the talking-first order were then removed from the page.
 
 **Design.** `server/.../discord/`:
 - `DiscordConfig` (the settings: `PROXIC_DISCORD_BOT_TOKEN`, `PROXIC_DISCORD_SERVER_ID`,
@@ -159,10 +162,10 @@ with your table in Discord."). Admin → Server and Checks: Discord, "Connected"
 
 **One addition the spec implies but no canvas drew:** decision 1 says players join the server once
 "from a link the Arena shows". The box shows, under its button and only when
-`PROXIC_DISCORD_INVITE_URL` is set: "First time? Join the Proxic Discord server first." (owner to
-look at it on the screenshots).
+`PROXIC_DISCORD_INVITE_URL` is set: "First time? Join the Proxic Discord server first."
+**Owner, by prompt, 2026-12-06: "Keep the line".**
 
-**Deferred, with triggers (PHASE-004):** who is talking (trigger: the owner wants it enough to run a
+**Deferred, with triggers (PHASE-004):** who is talking, dropped 2026-12-06 (trigger: the owner wants it enough to run a
 voice-connected bot, or Discord sends speaking on the gateway); account linking and private table
 channels (decision 1 B; trigger: the owner asks); the real-Discord run with screenshots (trigger:
 the owner's server and bot are set up; the spec's last check).

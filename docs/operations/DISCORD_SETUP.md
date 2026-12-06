@@ -159,5 +159,5 @@ docs there from discord.com/developers/docs):
 - Discord does **not** say who is talking on that connection; only a bot
   that joins the voice channel itself (with Discord's end-to-end voice
   encryption, required since 1 March 2026) hears that. So the box does not
-  show who is talking yet.
+  show who is talking (owner, 2026-12-06: dropped).
 - Rate limits are read from each answer, never assumed, as Discord asks.
