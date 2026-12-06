@@ -168,7 +168,7 @@ class DiscordRest(
         return try {
             client.send(request, HttpResponse.BodyHandlers.ofString())
         } catch (failure: IOException) {
-            throw DiscordFailure("Discord did not answer (${failure.javaClass.simpleName}).", down = true)
+            throw DiscordFailure("Discord did not answer. The Arena tries again by itself.", down = true).apply { initCause(failure) }
         } catch (failure: InterruptedException) {
             Thread.currentThread().interrupt()
             throw DiscordFailure("Stopped while calling Discord.", down = true).apply { initCause(failure) }
