@@ -26,7 +26,15 @@ those was on top is then unknowable. Draws of three are skipped
 rather than guessed at.
 
 A deck of Islands and Brainstorms, so nothing else moves cards
-between zones and the only ordering question is this one.
+between zones and the only ordering question is this one. It stops
+after five orderings were each followed by a single draw.
+
+It drives the worker itself (not the Lab harness) and writes no trace:
+the Mechanics Lab job passes it a trace path, which it ignores, so the
+whole-game checks over the Lab's traces do not read this game.
+
+Exit 0 when every draw was the card put on top, 1 when one was not, 2
+when no ordering was followed by a single draw.
 """
 import json
 import subprocess

@@ -49,7 +49,7 @@ grey notices made windows:
             graveyard told it, so neither seat is sent a window (it was
             Bob's "Alice countered your Grizzly Bears.")
   mill      F-0097-E: Alice's Thought Scour on Bob: Bob reads "You milled
-            2 cards."; Alice is sent nothing
+            two cards."; Alice is sent nothing
   unpaid    F-0097-C: Bob's Lightning Rift triggers when he cycles with his
             last land: he can't pay {1}. Both read the fizzle window --
             Alice "Bob's Lightning Rift did nothing: they couldn't pay {1}.",

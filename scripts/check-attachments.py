@@ -21,7 +21,8 @@ opponent's to enchant and to steal:
 
 Read from BOTH seats' snapshots, because each seat's board is its own
 view: every attachedTo must name a card on that seat's battlefield.
-Mutate is P6-AJ's (Gemrazer) and is not repeated here.
+Mutate is P6-AJ's (Gemrazer, scripts/check-shapes.py's "mutate") and is
+not repeated here.
 
 Exit 0 when every property held, 1 when one did not, 2 when a card
 never got as far as its attachment.

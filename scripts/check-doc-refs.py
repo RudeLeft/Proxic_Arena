@@ -5,8 +5,9 @@
 
 A line number in a doc goes stale the moment the code above it changes:
 the ninth documentation pass spent 58 of its 79 fixes re-numbering
-references like `Board.tsx:9420`. So every Markdown file outside
-docs/history/ (frozen, PHASE-002) must name code by file plus a symbol --
+references like `Board.tsx:9420`. So every tracked Markdown file outside
+docs/history/ (frozen, PHASE-002) and frontend/zz-canvas/ (the design
+canvases) must name code by file plus a symbol --
 a function, class, method, component, CSS selector, constant, test name or
 Lab scenario -- not by line.
 
@@ -17,7 +18,7 @@ Flagged, outside fenced code blocks (quoted command output):
   - `symbol` ~NNN / `symbol` lines NNN, and a bare `:NNN` carrying on from
     a file named earlier ("(`:904`)")
   - a bare `~NNN` closing its phrase ("(~2301)") in a paragraph that names
-    a code file, and "at line NNN" in a sentence that names one
+    a code file, and "at/on/see line NNN" in a sentence that names one
 
 Allowed -- dated or commit-pinned evidence -- when the same sentence (or
 table row) carries:

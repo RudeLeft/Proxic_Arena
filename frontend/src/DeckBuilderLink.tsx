@@ -1,6 +1,6 @@
 // The Account page's "Deck Builder Computers" panel — specs 0021 and 0022;
-// laid out by spec 0138 (Link a computer in the panel's top, the count beside
-// the title).
+// laid out by spec 0138 (Link a computer in the panel's top; the count it put
+// beside the title went with spec 0140: titles stand alone).
 //
 // Link a computer: a one-time code to type into the Proxic Deck Builder,
 // which then checks its exports against this Arena's deck rules and sends

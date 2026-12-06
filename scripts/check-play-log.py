@@ -3,8 +3,9 @@
     python -I scripts/check-play-log.py <worker.jar> <res-root> [trace.jsonl]
 
 Alice plays Mountains and Islands, casts Willbender FACE DOWN (morph),
-Lightning Bolt at Bob's Grizzly Bears (or at Bob), Hill Giant, and attacks;
-Bob plays Forests and Grizzly Bears and blocks when he can. Both seats'
+two Lightning Bolts (the first at Bob's Grizzly Bears, the second at Bob),
+Hill Giant, and attacks; Bob plays Forests and Grizzly Bears, blocks once
+with a Bears and then lets the attacks through. Both seats'
 `playLog` lines are read off the protocol and checked from BOTH seats
 (HID-003):
 
@@ -21,8 +22,9 @@ Bob plays Forests and Grizzly Bears and blocks when he can. Both seats'
   timing      every line arrives in a snapshot of the revision it carries
               (HID-005: never ahead of the board)
 
-Then check-hidden-log.py runs over this game's trace (every card a line
-names is one that seat's own snapshots name).
+Then, when given a trace path, this script runs check-hidden-log.py over
+that trace itself (every card a line names is one that seat's own
+snapshots name); a leak it finds fails this check.
 
 Exit 0 when every property held, 1 when one did not, 2 when the game never
 reached its moments.

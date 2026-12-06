@@ -31,10 +31,12 @@ off the protocol:
                seats' boards carry a `pulse` naming seat 1's two
                Leylines (the page pulses them gold as the card moves)
 
-A focused deck (Layer B): three Leylines to every Swamp, so an
-opening hand holds several -- the first version used half and half,
-and seat 1 was dealt exactly one, which cannot show "two, then stop". It is not Open Format -- the worker does
-not check format, the server does -- and does not need to be.
+A focused deck (Layer B): three Leylines to every Swamp -- the first
+version used half and half, and seat 1 was dealt exactly one, which
+cannot show "two, then stop". The opening hands are dealt (the Lab's
+deal, --lab-deal): seat 1 holds four Leylines, seat 2 three. It is not
+Open Format -- the worker does not check format, the server does -- and
+does not need to be.
 
 THE CASE THAT USED TO FAIL, forced every run. Forge applies a "moved
 to a graveyard" replacement only for permanents in its LAST-KNOWN-STATE

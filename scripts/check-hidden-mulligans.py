@@ -7,7 +7,9 @@ Before the first turn each player is dealt seven, may sweep them back into
 the library and be dealt seven again, and puts cards on the bottom. The page
 deals, sweeps and puts back the other player's cards as backs (spec 0089
 item 2), from the round's moves. Reads worker protocol traces (every
-check-*.py script writes one) and holds, for every board sent before the
+Mechanics Lab scenario script writes one, except check-library-order.py,
+check-many-triggers.py and, given a file path as CI gives it,
+check-mana-cost.py) and holds, for every board sent before the
 first turn, from BOTH seats (HID-003):
 
   backs       every move into or out of another seat's hand that this seat
@@ -25,7 +27,8 @@ first turn, from BOTH seats (HID-003):
               in its hand
 
 Exit 0 when nothing leaked, 1 when something did, 2 when the traces held no
-opening moves to check (the guard never fired, HID-004).
+opening moves to check, or none of a seat's own deal named to it (the guard
+never fired, HID-004).
 """
 import json
 import re

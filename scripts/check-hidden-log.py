@@ -2,10 +2,12 @@
 
     python -I scripts/check-hidden-log.py <trace.jsonl>...
 
-Reads worker protocol traces (every check-*.py scenario writes one) and,
-for every `playLog` line a seat is sent, checks it against what that SAME
-seat's own snapshots show -- the one place Forge's visibility has already
-been applied (HID-001, HID-002):
+Reads worker protocol traces (every Mechanics Lab scenario script writes
+one, except check-library-order.py, check-many-triggers.py and, given a
+file path as CI gives it, check-mana-cost.py) and, for every `playLog`
+line a seat is sent, checks it against what that SAME seat's own
+snapshots show -- the one place Forge's visibility has already been
+applied (HID-001, HID-002):
 
   names     every card a line names is a name that seat's own snapshots
             have named by then (any zone, its own hand, otherHands, the

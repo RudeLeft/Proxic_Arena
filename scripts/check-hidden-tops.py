@@ -3,8 +3,10 @@ games: nothing hidden on the wire (AGENTS HID-001, HID-003, HID-005).
 
     python -I scripts/check-hidden-tops.py <trace.jsonl>...
 
-Reads worker protocol traces (every check-*.py script writes one) and
-compares, round by round (one stateRevision), what each seat was sent:
+Reads worker protocol traces (every Mechanics Lab scenario script writes
+one, except check-library-order.py, check-many-triggers.py and, given a
+file path as CI gives it, check-mana-cost.py) and compares, round by
+round (one stateRevision), what each seat was sent:
 
   top        a library's top card (`libraryTop`) is sent to a seat other
              than its owner only when it is `public` (Courser of Kruphix's
@@ -59,13 +61,17 @@ compares, round by round (one stateRevision), what each seat was sent:
 
     python -I scripts/check-hidden-tops.py --self-test
 
-checks the table-link rule itself on made-up boards: a link to a card on
-the table passes; a link to a card in a library (in no board list) fails;
-and the rest rule: {ms, arriveMs} on the top passes, anything more fails.
+checks the rules themselves on made-up boards: the table link (a link to a
+card on the table passes; to a card in a library, in no board list, to a
+hidden card or to a stack source fails); the reasons (one for a card shown
+seen passes, one for a card never shown fails); the rest ({ms, arriveMs} on
+the top, the same for both seats, passes; a card in it, or a rest told to
+one seat only, fails); and the trample split (a kept split told the
+defender passes; told its chooser, or a plan on a board, fails).
 
 Exit 0 when nothing leaked, 1 when something did, 2 when the traces held
-no library top card, no known top, no gathered report, no reasons and no
-rest to check.
+no library top card, no known top, no gathered report, no reasons, no
+rest, no "Change split" question and no kept trample report to check.
 """
 import json
 import re

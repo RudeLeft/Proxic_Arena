@@ -1,6 +1,6 @@
 """The cards a tray question shows, and how it lays them out. PHASE_09 W-07..W-10.
 
-    python -I scripts/check-card-trays.py <worker.jar> <res-root> [trace-dir] [scenario...]
+    python -I scripts/check-card-trays.py <worker.jar> <res-root> [trace-dir|trace.jsonl] [scenario...]
 
 The owner chose (2026-11-01) trays of card pictures for putting cards in
 order, scry and surveil, choosing from a hidden zone and Fact or

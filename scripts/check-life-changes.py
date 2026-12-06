@@ -7,8 +7,9 @@ Each scenario is a real game against the worker; what it checks is read
 from the snapshots both seats were sent (`life`: {key, changes: [{player,
 kind, amount, source?, combat?}]}, protocol/README.md), never inferred:
 
-  bolt      Lightning Bolt at Bob: one "damage" change, 3, from the Bolt;
-            the round's damage wave hits Bob for 3; Bob's life 20 -> 17
+  bolt      Lightning Bolt at Bob: a "damage" change of 3, not combat's,
+            from the Bolt -- the source the damage wave's hit on Bob names
+            (Bob's life is recorded, not checked)
   sign      Sign in Blood on Alice herself: one "loss" of 2 from the spell,
             and no damage dealt to her
   warden    Soul Warden, then three creatures: three "gain" changes of 1,

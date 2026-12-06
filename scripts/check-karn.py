@@ -19,10 +19,13 @@ to make the old game unreachable on its own. Checked:
   stale ids     the last answer of game 1, sent again, is refused;
                 a game-1 action id sent against a game-2 question is
                 refused -- nothing from before can act on what is now
+  the report    spec 0097, item 4: seat 2 is told "Alice restarted the
+                game. This is game 2." in a report window; seat 1, who
+                restarted it, gets no window; nobody gets a grey notice
   the book      spec 0102, item 1 (Decided 1): a report game 1 left open
                 (Bob's Enlightened Tutor, told to Alice, never closed) is
-                gone at the restart -- every game-2 window, either seat's,
-                holds the RESTART report only, nothing gathered with it
+                gone at the restart -- no game-2 window holds any report
+                but the restart's, nothing gathered with it
 
 A focused deck (Layer B): Plains and Karns. Seat 1 plays lands,
 casts Karn at seven, +4 twice (6 -> 10 -> 14), then -14. Karn's +4

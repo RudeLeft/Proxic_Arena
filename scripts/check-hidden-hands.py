@@ -6,12 +6,14 @@ PHASE_06 P6-G: "Opponent hand identities do not leak through:
 snapshot, event, available actions, decision payload, asset URLs,
 logs returned to browser." Required evidence: a run.
 
-Reads worker protocol traces (every check-*.py script writes one) and
-compares, round by round, what each seat was sent with what was in
-every OTHER seat's hand at that moment -- read from that seat's own
-snapshot of the same revision, the one place a hand is legitimately
-named. A hidden card's id is never sent (an id on the wire is a card
-that can be followed), so the test is by id:
+Reads worker protocol traces (every Mechanics Lab scenario script writes
+one, except check-library-order.py, check-many-triggers.py and, given a
+file path as CI gives it, check-mana-cost.py) and compares, round by
+round, what each seat was sent with what was in every OTHER seat's hand
+at that moment -- read from that seat's own snapshot of the same
+revision, the one place a hand is legitimately named. A hidden card's id
+is never sent (an id on the wire is a card that can be followed), so the
+test is by id:
 
   snapshot    no card in another seat's hand appears in this seat's
               snapshot, under ANY key -- a zone's `id`, a stack `source`
@@ -33,17 +35,22 @@ that can be followed), so the test is by id:
               and a seat's own hand card carries `seen` exactly when another
               seat's board of that round shows it seen
   questions   no option offered to this seat names such a card -- except
-              one Forge has just revealed to it (Blackmail: "Looking at
-              Bob's hand: Grizzly Bears, Giant Growth, Grizzly Bears", then
-              "choose one of them"), counted by name: three revealed, three
-              may be offered, and a fourth from the same hand is a leak
+              one Forge has revealed to it (Blackmail: Bob's hand shown,
+              then "choose one of them"): a card in this seat's otherHands,
+              or one counted by name from a "Looking at Bob's hand: ..."
+              notice (three revealed, three may be offered, a fourth from
+              the same hand is a leak)
   events      no notice to this seat names a card that is ONLY in an
               opponent's hand: no copy of that name is anywhere this
               seat can see, and none was revealed to it -- in otherHands,
-              or by Forge's own reveal to this seat ("Looking at Alice's
-              hand: Hill Giant", the worker's wording of PlayerController
-              .reveal, which Forge calls only for the players it shows the
-              cards to: a card revealed to pay a cost, Phase 8)
+              or in a "Looking at Alice's hand: Hill Giant" notice
+
+The "Looking at ..." notices were the worker's wording of
+PlayerController.reveal (MatchController.tellRevealed). Since specs 0075
+and 0097 a reveal is a tray or a report window, never such a notice
+(check-multiface, check-cost-kinds and check-polish hold that none
+comes), so in today's traces the exceptions come from otherHands alone;
+the notice match (REVEAL) still runs and finds none (2026-12-06).
 
 Asset URLs are attached by the server to cards a snapshot names, and
 logs (the worker's stderr) are never sent to a browser at all; both
@@ -58,7 +65,8 @@ import re
 import sys
 from collections import Counter
 
-# Forge revealing cards to this seat, as MatchController.tellRevealed words it.
+# Forge revealing cards to this seat, as MatchController.tellRevealed once worded
+# it; since specs 0075/0097 no notice carries it (see the docstring).
 REVEAL = re.compile(r"^Looking at [^:]+: (.+)$")
 
 CARD = re.compile(r"card:(\d+)")

@@ -3,9 +3,10 @@
     python -I scripts/check-unreachable.py <worker.jar> <res-root> [trace-dir] [scenario...]
 
 The record calls some of Forge's questions UNREACHABLE, and the worker's
-own UnreachableQuestionsTest proves the ones decided by the code (no
-ante, no legacy blocker ordering, one game a match, two methods Forge
-never calls). These need Forge's card files, or a real game:
+own UnreachableQuestionsTest proves the ones decided by the code (among
+them: no ante, no legacy blocker ordering, one game a match, no sticker
+sheet, the methods Forge never calls). These need Forge's card files, or
+a real game:
 
   shards        CostPayShards: no card in Forge's card files pays a shards
                 cost (Forge's Adventure mode only) -- while the same search

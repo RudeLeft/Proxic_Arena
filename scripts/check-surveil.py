@@ -4,7 +4,8 @@
 
 Each scenario is its own small game (Mechanics Lab, Layer B), and proves
 the answer by what is DRAWN next, never by the question merely being
-asked -- the trap check-library-order.py documents for scry: hand Forge
+asked -- the trap check-library-order.py documents for Brainstorm's
+put-back (cards going to the top come back in reverse order): hand Forge
 the right order the wrong way round and the other card is drawn, every
 time, with nothing to say so.
 

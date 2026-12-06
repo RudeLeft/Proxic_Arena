@@ -10,11 +10,16 @@ several Goblins die at once and Boggart Shenanigans triggers once for each.
 The triggers differ only in what caused them (which Goblin died), and the
 ability never reads its cause, so any order gives the same result: seat 1
 must NOT be asked "which resolves first". Each trigger still asks for its
-target and, resolving, whether to use it ("may"); the opponent loses one
-life per trigger.
+target and, resolving, whether to use it ("may"): one target question and
+one yes per Goblin that died. (The opponent's life is recorded, not
+checked.)
 
 Each target question also says which copy it is, of how many ("2 of 4"),
-so the page can offer one target for them all.
+so the page can offer one target for them all (Phase 9 W-06).
+
+It writes no trace (its game is started with trace=""): the path the
+Mechanics Lab job passes is ignored, so the whole-game checks over the
+Lab's traces do not read this game.
 
 Exit 0 when right, 1 when wrong, 2 when the game never got there.
 """

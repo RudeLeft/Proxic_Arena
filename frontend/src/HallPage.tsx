@@ -758,7 +758,7 @@ function LatestCard({
   );
 }
 
-/** Spec 0141 — a finished season as a card: its month, its games, and its three trophy holders. */
+/** Spec 0141 — a finished season as a card: its month (two since spec 0142), its games, and its three trophy holders. */
 function PastCard({
   season,
   lobby,
@@ -913,8 +913,8 @@ const FILTERS: { value: WallFilter; label: string }[] = [
 
 /**
  * Spec 0135 pin 6, spec 0141 — the badge wall, below the first screen, in
- * four tier sections (Legendary, Epic, Rare, Common: a title, the count and
- * one line, then two rows of six): every badge as a medallion (bronze,
+ * four tier sections (Legendary, Epic, Rare, Common: a title and the count,
+ * its line gone since spec 0145, then two rows of six): every badge as a medallion (bronze,
  * silver, violet, glowing gold, the tier also in words), every holder as a
  * face (hover one: when they earned it), and for one the viewer hasn't, how
  * close they are. The filters work within each section. A holder the Hall

@@ -20,7 +20,8 @@ reads the `payments` both seats were sent:
   phyrexian  Dismember {1}{B/P}{B/P}: two steps from "life", black, each
              paying a {B/P}; a Swamp's black pays the {1}.
   convoke    Venerated Loxodon {4}{W}: three Savannah Lions tapped, white,
-             from each Lion; then the Plains -- all one payment, its cost
+             from each Lion, paying the {W} and two generic; then two
+             Plains, white, each a generic -- all one payment, its cost
              the whole {4}{W}.
   floating   Sol Ring's spare {C} pays Signal Pest's {1}: from "pool", grey.
   ability    cycling Forgotten Cave ({R}): kind "ability", red, the {R};

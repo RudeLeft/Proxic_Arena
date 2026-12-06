@@ -26,7 +26,7 @@ import java.util.Set;
  * guess it from an entry vanishing: an ability that resolves vanishes the
  * same way). A countered spell keeps its card move too. Public: stack ids
  * and what resolved are seen by everyone; only entries a board has already
- * shown are listed (GameHost#leftFor), and `by` is a card id HiddenIds strips
+ * shown are listed (#json, against GameHost's toldStack), and `by` is a card id HiddenIds strips
  * when that card is now somewhere the viewer cannot see.
  */
 final class StackLeft {

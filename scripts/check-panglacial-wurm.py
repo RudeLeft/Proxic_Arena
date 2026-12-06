@@ -21,8 +21,8 @@ What is checked, all off the protocol:
                  -- a second interaction nested in the first
   the search     AFTER the Wurm is paid for, the search resumes and
                  asks which land to take; it was not abandoned
-  the result     the Wurm reaches the battlefield and so does a
-                 land from the library
+  the result     the Wurm reaches the battlefield (a Forest is picked
+                 when the search resumes; where it lands is not checked)
 
 A FOCUSED DECK (§6.6 Layer B): Forests, Evolving Wilds and Wurms.
 Both players lay Forests and do nothing else until they hold seven

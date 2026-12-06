@@ -11,9 +11,10 @@ back with no name. Amendment 13 (item 7): the player who made the
 choices is sent no report, and no reveal tray, for it.
 
   tutor       Demonic Tutor: Bob reads "Alice searched their library,
-              putting a card into their hand", and his card is a back,
-              nameless; Alice is told nothing
+              putting a card into their hand, then shuffled.", and his card
+              is a back, nameless; Alice is told nothing
   matron      Goblin Matron (searched, revealed): Bob reads the card's name
+              in the same sentence
   ponder      Ponder: Bob reads "Alice looked at the top three cards of
               their library and put them back in the order they chose", 3 backs
   brainstorm  Brainstorm: Bob reads "Alice drew three cards, then put two cards

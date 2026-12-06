@@ -34,8 +34,10 @@ carries `moves`: where from, where to, and why a card left the battlefield.
              one whose card is now where the seat can see it always does --
              unless the other seat's own snapshot of that round shows the
              card back in its hand (a cast Forge took back without a move);
-             a move into a library never names it; a seat's own draws are
-             named.
+             a move into a library never names it; no move names a card now
+             in the other player's hand; a `why` never comes without its
+             card. Fewer than 50 moves, or no named draw of a seat's own
+             and no unnamed draw of the other's, is inconclusive.
 
 Exit 0 when every scenario held, 1 when one did not, 2 when one never
 reached its point.

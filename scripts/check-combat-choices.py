@@ -1,6 +1,6 @@
 """Combat damage the attacking player decides: it lands where they said. PHASE_08 P8-E.
 
-    python -I scripts/check-combat-choices.py <worker.jar> <res-root> [trace-dir] [scenario...]
+    python -I scripts/check-combat-choices.py <worker.jar> <res-root> [trace-dir|trace.jsonl] [scenario...]
 
 Each scenario is its own small game (Mechanics Lab, Layer B):
 

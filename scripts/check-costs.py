@@ -1,6 +1,6 @@
 """Unusual costs, paid the way the rules allow. P6-AN, §6.92.
 
-    python -I scripts/check-costs.py <worker.jar> <res-root> [trace-dir] [scenario...]
+    python -I scripts/check-costs.py <worker.jar> <res-root> [trace-dir|trace.jsonl] [scenario...]
 
 Each scenario is its own small game (Mechanics Lab, Layer B): focused
 decks so the card is reached on purpose, a policy that pays the way the

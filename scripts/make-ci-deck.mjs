@@ -1,8 +1,10 @@
 // Build a deck package from a tracked fixture.
 //
 //   node scripts/make-ci-deck.mjs [outputPath] [fixtureDir] [face...] [--crops]
+//                                 [--printings] [--not-a-picture=<Name>...]
 //
-// Any further arguments are face names to draw a picture for besides the
+// --crops, --printings and --not-a-picture= are described where they are
+// read below (specs 0051, 0053 and 0114). Any further arguments are face names to draw a picture for besides the
 // decklist's -- the back of a card that turns over, as Deck Builder
 // bundles it (spec 0008's Turn over: "Insectile Aberration" beside a
 // list of "Delver of Secrets").

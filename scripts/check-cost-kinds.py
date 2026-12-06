@@ -1,6 +1,6 @@
 """Costs built in Phase 8: what the player picks is what pays. PHASE_08 P8-F.
 
-    python -I scripts/check-cost-kinds.py <worker.jar> <res-root> [trace-dir] [scenario...]
+    python -I scripts/check-cost-kinds.py <worker.jar> <res-root> [trace-dir|trace.jsonl] [scenario...]
 
 Each scenario is its own small game (Mechanics Lab, Layer B), answers
 with options no default would take, and checks the board:

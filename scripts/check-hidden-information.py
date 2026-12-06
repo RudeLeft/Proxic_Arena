@@ -4,9 +4,11 @@
     python -I scripts/check-hidden-information.py <trace.jsonl>...
     python -I scripts/check-hidden-information.py --self-test
 
-Reads worker protocol traces (every check-*.py scenario writes one) and
-holds, for EVERY board sent to every seat -- both players and the public
-view (seat 0) -- the rules that need no other seat's board to check:
+Reads worker protocol traces (every Mechanics Lab scenario script writes
+one, except check-library-order.py, check-many-triggers.py and, given a
+file path as CI gives it, check-mana-cost.py) and holds, for EVERY board
+sent to every seat -- both players and the public view (seat 0) -- the
+rules that need no other seat's board to check:
 
   own hand    `hand` is the viewer's own: every card in it is the viewer's
               (`seat` and `owner`), and the public view has no hand, no

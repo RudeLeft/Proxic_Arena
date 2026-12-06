@@ -142,7 +142,7 @@ sealed interface LoginResult {
     /**
      * §3.42, §3.43, §3.44 — ONE failure for every reason.
      *
-     * Unknown username, wrong password and disabled account are
+     * Unknown email, wrong password and disabled account are
      * indistinguishable to the caller. Distinguishing them is a
      * username-enumeration oracle, and "that account is disabled"
      * tells an attacker the name is real.
@@ -168,7 +168,7 @@ class Accounts(
     private val log: org.slf4j.Logger = org.slf4j.LoggerFactory.getLogger(Accounts::class.java)
 
     /**
-     * A hash to verify against when the username does not exist.
+     * A hash to verify against when no account has the email.
      *
      * §3.44: a login for an unknown user must take comparable time
      * to one for a known user. Without this, "wrong password" takes

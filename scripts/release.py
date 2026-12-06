@@ -12,7 +12,7 @@ commit, whatever has been pushed since, with the notes from CHANGELOG.md.
 Spec 0146 ("Releases only"): publishing the release is what moves the
 image Unraid pulls. .github/workflows/release.yml, on the release, retags
 that commit's tested image (:<sha>) as :latest and :<version>; every green
-push to main moves only :main. The job was named "Promote to latest" before.
+push to main moves only :main and :<sha>, never :latest. The job was named "Promote to latest" before.
 
 Ten of twenty releases before this were published before CI had run, and
 1.29.0 never had a green run; one release sat green for nine hours waiting

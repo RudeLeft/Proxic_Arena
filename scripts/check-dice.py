@@ -1,6 +1,6 @@
 """Dice the player changes: the die shows what they chose. PHASE_08 P8-F, Amendment 1.
 
-    python -I scripts/check-dice.py <worker.jar> <res-root> [trace-dir] [scenario...]
+    python -I scripts/check-dice.py <worker.jar> <res-root> [trace-dir|trace.jsonl] [scenario...]
 
 Every scenario rolls the same die: Ebony Fly's "{4}: roll a d6; it becomes
 an X/X flier", so the roll's final value is the Fly's power on the board.

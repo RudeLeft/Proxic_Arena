@@ -6,7 +6,7 @@ import java.sql.Connection
  * Spec 0144 — the last time a player was on the site, for the Lobby and Admin.
  *
  * The latest of their session activity, their last sign-in, and the time kept
- * with the account ([KEEP_SESSIONS], [KEEP_SIGN_INS]) from records the server
+ * with the account ([keepSessions], [keepSignIns]) from records the server
  * has since cleared. One expression, so the Lobby and Admin can never disagree.
  */
 object LastSeen {

@@ -1,6 +1,6 @@
 """What a spell costs right now, as Forge reckons it. Owner request 2026-10-21.
 
-    python -I scripts/check-mana-cost.py <worker.jar> <res-root> [trace] [scenario...]
+    python -I scripts/check-mana-cost.py <worker.jar> <res-root> [trace-dir] [scenario...]
 
 The board shows each card's cost as mana symbols: the printed cost from the
 snapshot ("manaCost"), and -- when the player is asked what to do -- the
@@ -13,6 +13,11 @@ first.
             {1} less") in play: Lightning Strike's cast option costs {R}
   raised    the opponent's Thalia, Guardian of Thraben ("noncreature spells
             cost {1} more"): Lightning Strike's cast option costs {2}{R}
+
+Traces are written only into a directory (mana-cost-<scenario>.jsonl): a
+trace FILE path, as the Mechanics Lab job passes, is taken as no trace
+and nothing is written (2026-12-06), so the whole-game checks over the
+Lab's traces do not read these games.
 
 Exit 0 when every scenario held, 1 when one did not, 2 when one never
 reached its moment.

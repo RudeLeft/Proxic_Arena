@@ -11,7 +11,8 @@ and checks the result on the board:
                   creatures gain protection from exactly that colour
   gods-willing    Gods Willing: "protection from what?"
                   (chooseProtectionType) -- the target gains protection
-                  from exactly that colour; then its scry 1 is asked
+                  from exactly that colour; its scry 1 is then answered
+                  with its first option, not checked
   pioneer-yes     Elvish Pioneer: "use the triggered ability?"
                   (confirmTrigger) -- Yes: a basic land from the hand
                   enters the battlefield tapped
@@ -86,9 +87,11 @@ and checks the result on the board:
                   you control, as a cost (CostRemoveCounter) -- from the
                   one picked; the other keeps its counter
 
-Every question is asked of the right player only (the caster), and the
-cross-game checks (check-hidden-hands, check-snapshot-first) read these
-traces in CI.
+Every question is asked of the right player only: the caster, except
+where a scenario says the opponent (or both) is asked -- reckoning, vote,
+blackmail, piles, assist, contest. The cross-game checks that follow the
+Lab in CI (check-snapshot-first, check-hidden-hands and the rest of that
+step) read these traces.
 
 Exit 0 when every scenario held, 1 when one did not, 2 when one never
 reached its moment.

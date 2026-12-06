@@ -9,8 +9,8 @@ import javax.sql.DataSource
 // Spec 0154 decision 2 — "fill them in first". Before email becomes how
 // everyone signs in, Admin lists every account with no email, an email
 // another account shares, or a display name another account shares, and
-// the owner fixes them with the Accounts tab's own controls (Change
-// email, Change display name). Each fix asks [AdminEmailSwitch.afterFix],
+// the owner fixes them with each account's own Manage menu (Change
+// display name; Change or Add email address). Each fix asks [AdminEmailSwitch.afterFix],
 // and the moment the list is empty the switch runs (EmailSwitch.kt). The
 // list rides with the accounts (GET /api/admin/accounts, beforeEmailSignIn),
 // so the page reads nothing more for it.

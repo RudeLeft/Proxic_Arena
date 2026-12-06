@@ -10,8 +10,9 @@
               Wastes are unchanged -- read from the abilities the lands have
               now, not from their names
 
-Exit 0 when every scenario held, 1 when one did not, 2 when one never
-reached its moment.
+Each scenario that never reaches its moment is played again, up to three
+games in all. Exit 0 when every scenario held, 1 when one did not, 2 when
+one never reached its moment.
 """
 import json
 import os

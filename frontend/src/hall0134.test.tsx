@@ -3,7 +3,8 @@
 // Spec 0134 -- the Hall's layout (canvas 2, pins 1-5): the title row with
 // your own place, the Belt hero, the podium's order, the leaderboard's badge
 // column and its full qualifying rows (F-0134-B), "How rating works" as a
-// quiet button, the record cards and "Show all N records". Read off the real
+// quiet button, the record cards (every one, with no "Show all" since spec
+// 0141), and spec 0142's two-month season. Read off the real
 // page from a served /api/hall, which it reads once (F-0134-D's unit half).
 
 import { act, fireEvent, render, screen } from "@testing-library/react";

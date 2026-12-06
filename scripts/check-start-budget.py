@@ -9,8 +9,8 @@ had the match failed under them.
     python -I scripts/check-start-budget.py <worker.jar> <res-root>
 
 The real worker, with its start budget cut to 3 seconds
-(-Dproxic.startBudgetSeconds=3). Seat 1's first opening-hand question
-is held for 8 seconds before it is answered. The game must start
+(-Dproxic.startBudgetSeconds=3). The first pregame question, whichever
+seat it goes to, is held for 8 seconds before it is answered. The game must start
 (GAME_STARTED), not fail (GAME_START_FAILED): the 8 seconds were a
 player's, not Forge's.
 

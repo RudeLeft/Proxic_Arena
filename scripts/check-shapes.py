@@ -8,8 +8,10 @@ by them: each half must be offered under its own name at its own cost.
 
   adventure  Bonecrusher Giant: Stomp ({1}{R}) kills a creature; the Giant
              waits in EXILE; then it is cast from exile ({2}{R})
-  split      Fire // Ice: Fire's 2 damage divided between two targets;
-             Ice taps a permanent and draws
+  split      Fire // Ice: Fire's 2 damage over two targets, Bob and his
+             Bears -- 1 each, so no split is asked (Phase 9 Amendment 14)
+             and Bob loses 1; Ice at the Bears draws a card (the tap
+             itself is recorded, not checked)
   aftermath  Commit // Memory: Commit from hand; later Memory from the
              graveyard, after which the card is exiled
   fuse       Wear // Tear: both halves at once ({1}{R}{W}) destroy an

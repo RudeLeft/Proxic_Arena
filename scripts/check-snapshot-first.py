@@ -6,8 +6,10 @@ PHASE_06 P6-L: "No action/decision references a newly relevant
 object before the receiving viewer has sufficient state to identify
 it." Required evidence: a protocol trace.
 
-Reads worker protocol traces (the ones every check-*.py script writes
-when given a trace path) and, for EVERY decision request in them,
+Reads worker protocol traces (the ones every Mechanics Lab scenario
+script writes when given a trace path; check-library-order.py and
+check-many-triggers.py write none, and check-mana-cost.py none for a file
+path, as CI gives it) and, for EVERY decision request in them,
 checks what the seat it went to had already been sent:
 
   a snapshot      the seat was sent a MATCH_SNAPSHOT before the

@@ -2,6 +2,10 @@
 
     python -I scripts/check-deltas.py <traces folder> <out folder>
     python -I scripts/check-deltas.py --self-test
+    python -I scripts/check-deltas.py --plant <fault> <traces folder> <out folder>
+
+(--plant runs the gate on real traces with one of `Plants`' faults switched
+on; it must fail.)
 
 A Lab trace is the WORKER's output: every board whole, per seat, and the
 public view (seat 0) while someone watches. The Arena Server sends each
@@ -41,7 +45,8 @@ It writes every trace again to <out folder> with each board AS THE PAGE
 REBUILT IT, and the hidden checks then run over that folder exactly as over
 the Lab's (check-snapshot-first, check-hidden-hands, check-hidden-log,
 check-hidden-tops, check-hidden-mulligans, check-hidden-information,
-check-kinds, check-wording --res): they must pass with the same counts.
+check-kinds, check-wording --res): each must print exactly what it printed
+over the Lab's, exit code included (ci.yml's `same`).
 
 --self-test holds the Python copy to the server's and the page's: the shared
 fixtures in protocol/fixtures/delta/ (boards from three Lab traces, each

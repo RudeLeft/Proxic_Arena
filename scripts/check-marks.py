@@ -16,7 +16,8 @@ from the snapshots both seats were sent -- a permanent's `keywords`,
               the Bolt fizzles (F-0085-B)
   run-amok    Run Amok on Alice's attacking Bears: "Trample" gained while it
               attacks; gone after the turn (F-0085-C)
-  strobe      Assault Strobe: "Double Strike" gained (Amendment 1)
+  strobe      Assault Strobe: "Double Strike" gained; gone after the turn
+              (Amendment 1)
   distortion  Distortion Strike: `unblockable` (can't be blocked), then not
               (Amendment 1)
   frog        Turn to Frog on Alice's Kor Firewalker: `lostAbilities`, its

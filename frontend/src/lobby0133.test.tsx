@@ -1,8 +1,9 @@
 // @vitest-environment jsdom
 
 // Spec 0133 -- the Lobby redesign, drawn from a lobby state: the title row
-// and its count, Players in two groups that never fold (with "(you)", "Last
-// here ..." and a word instead of a faded Invite), the invitation as the gold
+// (its count line gone since spec 0140), Players in two groups that never
+// fold (with "(you)", "Last seen ..." since spec 0144, and a word instead of
+// a faded Invite), the invitation as the gold
 // card at the top of Open rooms (and nowhere else on the Lobby), Games being
 // played apart from Open rooms, Around the Arena from STANDINGS alone, and the
 // chat's empty line. The browser specs drive the same things between two real

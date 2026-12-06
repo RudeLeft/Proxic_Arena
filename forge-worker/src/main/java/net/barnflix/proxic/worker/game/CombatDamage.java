@@ -34,7 +34,7 @@ final class CombatDamage {
     private CombatDamage() {
     }
 
-    /** The step a TurnPhase begins, or null for one that deals no combat damage. */
+    /** The step a PhaseType begins, or null for one that deals no combat damage. */
     static String stepOf(forge.game.phase.PhaseType phase) {
         if (phase == forge.game.phase.PhaseType.COMBAT_FIRST_STRIKE_DAMAGE) {
             return "first-strike";

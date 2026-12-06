@@ -32,8 +32,10 @@ protocol:
             none for a "no".
 
 A focused deck (Layer B): Delvers, Islands, and Opts (instants), so a
-revealed top card is an instant about a third of the time. Seat 1
-casts one Delver and reveals every upkeep; seat 2 does nothing.
+revealed top card is an instant about a third of the time (and a Lab
+deal puts an Opt second from the top). Seat 1 casts one Delver and
+answers every upkeep's question, revealing only an Opt; seat 2 does
+nothing.
 
 Exit 0 when every property held, 1 when one did not, 2 when no
 Delver transformed in time.
