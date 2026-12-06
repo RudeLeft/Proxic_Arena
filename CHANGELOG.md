@@ -4,6 +4,22 @@ What changed for players and for whoever runs the server, in plain
 words, newest first. Each release on GitHub carries the same notes
 (1.43.0 was not published on its own: its notes are in 1.44.0's).
 
+## 1.88.0 — 2026-12-06
+
+Discord moves you into your table's voice, the chat is kept, and a tidier lobby. Games play as before.
+
+- **Link your Discord** from the Account page (new Discord panel, LINK DISCORD). Discord's own page asks you to approve; the Arena only learns which Discord account is yours, never your email. Unlink any time.
+- Once linked, and while you're in the Lobby voice channel, clicking **Join Room Voice Chat** in your room (or Join voice in the game menu) moves you straight into your table's voice, with no Discord window. Nothing ever moves you without your click. When you leave your room, you go straight back to Lobby voice.
+- If you aren't linked or aren't in voice, the button opens Discord as before.
+- **The chat is kept.** Refresh the page and the conversation is still there: the lobby keeps its last 100 messages, and a game's chat lasts until the game's end screen is over. It also survives a server update.
+- **Edit or delete your own messages**: hover a message for the edit and delete buttons. Edited messages say "(edited)"; deleted ones leave "Message deleted". Administrators can delete any message.
+- The chat is more compact: smaller pictures, the name and time on one line, your own messages with a thin gold edge.
+- The Voice Chat box has its headset in front of the title, JOIN LOBBY VOICE CHAT, and "No players connected." when it's empty. The Chat box has a speech-bubble icon and "No messages posted.". Room buttons say JOIN ROOM VOICE CHAT.
+- "Open the Hall" is now **OPEN HALL OF CHAMPIONS**, in the Lobby and on the Account page.
+- A new glass hourglass in the room's waiting box and on cards' time badges.
+
+For whoever runs the server: to let players link Discord, open Admin → Server and Checks → Discord, paste your app's **Client Secret** (Discord Developer Portal → your app → OAuth2) and press Save, then copy the **Redirect address** shown there into the portal's OAuth2 → Redirects and save it. The update adds two database changes, applied by itself.
+
 ## 1.87.1 — 2026-12-06
 
 Two small Discord changes.
