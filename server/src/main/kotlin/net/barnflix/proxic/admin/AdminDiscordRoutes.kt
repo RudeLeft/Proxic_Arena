@@ -61,7 +61,13 @@ fun Route.adminDiscordRoutes(admin: AdminServices) {
 
     delete("/discord") {
         val by = call.asAdmin(admin) ?: return@delete
-        withContext(Dispatchers.IO) { discord.turnOff(by.user.userId) }
+        val result = withContext(Dispatchers.IO) { discord.turnOff(by.user.userId) }
+        if (result is DiscordSave.Refused) {
+            return@delete call.respond(
+                HttpStatusCode.UnprocessableEntity,
+                ErrorResponse("INVALID_DISCORD_SETTINGS", result.detail, null),
+            )
+        }
         admin.records.actions.record(by.user.userId, by.user.label, AdminAction.DISCORD_TURNED_OFF, "discord")
         call.respond(withContext(Dispatchers.IO) { discord.settingsView() })
     }

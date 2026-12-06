@@ -57,10 +57,9 @@ class DiscordSwitch(
         }
 
     /** "Turn Discord off": voice hides everywhere, as if never set up. */
-    fun turnOff(by: UUID) =
+    fun turnOff(by: UUID): DiscordSave =
         synchronized(this) {
-            settings.turnOff(by)
-            restart()
+            settings.turnOff(by).also { if (it is DiscordSave.Saved) restart() }
         }
 
     fun stop() =

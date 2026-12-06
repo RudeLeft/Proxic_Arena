@@ -217,6 +217,13 @@ Discord's refusal of the key now reads "Discord refused the bot's key. Paste a n
 `PROXIC_DISCORD_BOT_TOKEN`); a box-saved key the server can no longer open (the session secret
 changed) says to paste it again.
 
+**Found by the preflight (RUN, `AdminEmailSignInTest`):** spec 0154's email switch holds back
+V045 *and every migration after it* while an account would be locked out, so a held server has no
+`discord_settings` table, and the first build would not start there. `DiscordSettings` now checks
+the table is there (`to_regclass`): until it is, the settings file's settings are used and Save or
+Turn off answer, in words, that the box can be saved once the server has switched to email sign-in.
+`EmailSwitchTest` counted exactly one migration after V044; it now counts the pending ones.
+
 **Page.** `AdminDiscord.tsx`, under the checks on Server and Checks: the canvas's box, its badge the
 Discord line (`discordLine`, the same words and tones; "Last error N minutes ago" kept), so the
 checks list's own Discord row went (one status, not two). The key is a password field with
@@ -226,7 +233,7 @@ over from it." Turn Discord off asks first ("Turn Discord off? Voice hides for e
 already made stay in Discord."). While connecting the box re-reads its line every 1.5 s, else every
 30 s.
 
-**Checked.** RUN: `DiscordSettingsApiTest` (4 tests, the real server and the stand-in Discord): Save
+**Checked.** RUN: `DiscordSettingsApiTest` (5 tests; the fifth is the held email switch above; the real server and the stand-in Discord): Save
 connects with no restart and the Lobby Voice box reaches the page; a new server ID switches (the old
 live connection closed, the new server's channels made, the kept key used); a new key replaces the
 old; Turn off sends `available: false`, closes the live connection and makes no more calls, and

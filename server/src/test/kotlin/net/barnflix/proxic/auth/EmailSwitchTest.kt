@@ -264,7 +264,10 @@ class EmailSwitchTest {
             }
         }
 
-        assertEquals(1, Database.migrate(source))
+        // V045 and every migration after it (V046, spec 0155 Amendment 1, and any later one).
+        val pending = flyway().info().pending().size
+        assertTrue(pending >= 1, "V045 is still to run")
+        assertEquals(pending, Database.migrate(source))
         assertTrue(EmailSwitch.switched(source))
         assertFalse(hasUsername())
         assertEquals(

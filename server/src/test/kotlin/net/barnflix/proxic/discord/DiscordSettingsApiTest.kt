@@ -426,6 +426,37 @@ class DiscordSettingsApiTest {
     }
 
     @Test
+    fun `while the email switch holds back V045 and V046, the settings file counts and the box refuses`() {
+        val held = TestPostgres.fresh(migrated = false)
+        try {
+            val source =
+                org.postgresql.ds.PGSimpleDataSource().apply {
+                    setURL(held.jdbcUrl)
+                    user = held.username
+                    password = held.password
+                }
+            org.flywaydb.core.Flyway
+                .configure()
+                .dataSource(source)
+                .locations("classpath:db/migration")
+                .target(
+                    org.flywaydb.core.api.MigrationVersion
+                        .fromVersion(net.barnflix.proxic.auth.EmailSwitch.PREPARE),
+                ).load()
+                .migrate()
+            val settings = DiscordSettings(source, "test-only-session-secret-0123456789abcdef", discord.config())
+            assertEquals(discord.guildId, settings.current().serverId, "the settings file's")
+            assertFalse(settings.current().inBox)
+            val refused = settings.save(DiscordSettingsInput(keyOne, discord.guildId), java.util.UUID.randomUUID())
+            assertTrue(refused is DiscordSave.Refused && refused.detail.contains("email sign-in"), refused.toString())
+            assertTrue(settings.turnOff(java.util.UUID.randomUUID()) is DiscordSave.Refused)
+            assertEquals("SERVER", settings.view(DiscordStatusView("CONNECTED")).source)
+        } finally {
+            held.stop()
+        }
+    }
+
+    @Test
     fun `a Save and Turn off answer at once while Discord hangs`() =
         testApplication {
             application { module(config(discord.unset())) }

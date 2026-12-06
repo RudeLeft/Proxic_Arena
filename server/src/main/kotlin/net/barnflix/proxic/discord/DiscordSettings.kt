@@ -100,6 +100,7 @@ class DiscordSettings(
         val serverId = input.serverId.trim()
         val invite = input.inviteUrl.trim()
         problem(key, serverId, invite)?.let { return DiscordSave.Refused(it) }
+        if (!ready()) return DiscordSave.Refused(HELD)
         val sealer = box ?: return DiscordSave.Refused(NO_SECRET)
         val sealed: ByteArray =
             when {
@@ -113,7 +114,27 @@ class DiscordSettings(
     }
 
     /** "Turn Discord off": all three emptied, and the settings file no longer counts. */
-    fun turnOff(by: UUID) = write(by, null, null, null)
+    fun turnOff(by: UUID): DiscordSave {
+        if (!ready()) return DiscordSave.Refused(HELD)
+        write(by, null, null, null)
+        return DiscordSave.Saved(keyReplaced = false)
+    }
+
+    /**
+     * The table is there. Spec 0154's email switch (V045) holds back every
+     * migration after it while an account would be locked out, V046
+     * included: until then the settings file's settings are used, and the
+     * box cannot be saved (found by AdminEmailSignInTest: a held server
+     * would not start).
+     */
+    private fun ready(): Boolean =
+        dataSource.connection.use { connection ->
+            connection.createStatement().use { statement ->
+                statement.executeQuery("SELECT to_regclass('public.discord_settings') IS NOT NULL").use { rows ->
+                    rows.next() && rows.getBoolean(1)
+                }
+            }
+        }
 
     private fun keptKey(sealer: SecretBox): ByteArray? {
         val row = stored()
@@ -178,6 +199,13 @@ class DiscordSettings(
     }
 
     private fun stored(): Row? =
+        if (!ready()) {
+            null
+        } else {
+            storedRow()
+        }
+
+    private fun storedRow(): Row? =
         dataSource.connection.use { connection ->
             connection.createStatement().use { statement ->
                 statement
@@ -194,6 +222,9 @@ class DiscordSettings(
         const val MAX_KEY = 200
         val SERVER_ID = Regex("[0-9]{17,20}")
         val INVITE = Regex("https://(discord\\.gg/|discord\\.com/invite/)[A-Za-z0-9-]{2,64}/?")
+        const val HELD =
+            "The Discord box can be saved once this server has switched to email sign-in (Admin → Accounts " +
+                "lists what to fix first). Until then the settings file's Discord settings are used."
         const val NO_KEY = "Paste the bot's key: Discord Developer Portal → your app → Bot → Reset Token → Copy."
         const val NO_SECRET =
             "This server isn't set up to keep keys safely yet, so the bot's key can't be saved. " +
