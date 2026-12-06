@@ -19,6 +19,7 @@ import { test, expect, type BrowserContext, type Page } from "@playwright/test";
 import { existsSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { DiscordStandIn, GUILD } from "./discord-stand-in";
+import { FALLBACK_MS } from "../src/discordApp";
 import { secondPassword, secondUser, signIn, signInAs } from "./helpers";
 import { clearEverything, matchPanel, sharedDeck, startAMatch, whoseTurn } from "./match-helpers";
 
@@ -61,22 +62,28 @@ async function shot(page: Page, name: string, what?: ReturnType<Page["locator"]>
 }
 
 /**
- * Clicks [link] and returns the address of the tab it opened. A plain click
- * tries the Discord app first (owner, 2026-12-06: "App first, then
- * browser"), and the browser's own "Open Discord?" prompt would then hold
- * every later click on this page. Ctrl+click is the link's own way: its
- * https address in a new tab, with no app attempt. The app-first click
- * itself is tested in discordApp0155.test.ts.
+ * Where [link] opens: its https address, in a new tab. A plain click tries
+ * the Discord app first (owner, 2026-12-06: "App first, then browser"), and
+ * a browser's "Open Discord?" prompt can hold every later click on the page,
+ * so the links are read here, not clicked. One plain click, the test's last
+ * action, checks the fall-back to the browser tab (appFallsBack below); the
+ * app-first logic is tested in discordApp0155.test.ts.
  */
-async function opens(page: Page, link: ReturnType<Page["locator"]>): Promise<string> {
-  const [tab] = await Promise.all([
-    page.context().waitForEvent("page"),
-    link.click({ modifiers: ["ControlOrMeta"] }),
-  ]);
+async function opens(_page: Page, link: ReturnType<Page["locator"]>): Promise<string> {
+  await expect(link).toHaveAttribute("target", "_blank");
+  return (await link.getAttribute("href")) ?? "";
+}
+
+/** A plain click with no Discord app: the page stays, and the channel opens in a tab after the wait. */
+async function appFallsBack(page: Page, link: ReturnType<Page["locator"]>, url: string) {
+  const before = page.url();
+  const started = Date.now();
+  const [tab] = await Promise.all([page.context().waitForEvent("page"), link.click()]);
   await tab.waitForLoadState();
-  const url = tab.url();
+  expect(tab.url()).toBe(url);
+  expect(Date.now() - started).toBeGreaterThanOrEqual(FALLBACK_MS - 100);
+  expect(page.url()).toBe(before);
   await tab.close();
-  return url;
 }
 
 const person = (n: number) => `3000000000000000${String(n).padStart(2, "0")}`;
@@ -231,6 +238,12 @@ test("Voice Chat lists who is in voice, and Join voice opens the table's channel
       `https://discord.com/channels/${GUILD}/${lobby.id}`,
     );
     await shot(host, "lobby-voice-unavailable", box);
+    // Last, as a prompt could hold later clicks: no Discord app here, so the browser tab.
+    await appFallsBack(
+      host,
+      box.getByRole("link", { name: /Join Lobby Discord/ }),
+      `https://discord.com/channels/${GUILD}/${lobby.id}`,
+    );
     standIn.gatewayDown = false;
   } finally {
     await clearEverything(host).catch(() => undefined);

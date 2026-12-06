@@ -31,8 +31,10 @@ like that?" Then, on the canvas: "could it throw everyone automatically back int
   and opens the https channel in a browser tab only if the page kept focus for 2 seconds (no app).
   `frontend/src/discordApp.ts`; the href stays https, so Ctrl/middle click and "Copy link" are
   unchanged. Checked: Chromium and WebKit stay on the page when no app is installed (a plain click
-  opened the browser tab after 2.1 s on stack B); Firefox not checked. The browser test opens links
-  with Ctrl+click, because the browser's "Open Discord?" prompt holds later clicks.)
+  opened the browser tab after 2.1 s on stack B); Firefox not checked. The browser test reads the
+  links' addresses instead of clicking them, because the browser's "Open Discord?" prompt holds later
+  clicks (Ctrl+click opened no tab on CI's Linux browser, run 47687007649); its last action is one
+  plain click that checks the fall-back tab.)
 - Its own box **above Chat** in the Lobby's right column, titled **Lobby Voice**, with a live count
   ("3 in voice"; "empty" when nobody is in).
 - It lists who is in the Lobby voice channel **live**, by their Discord names and pictures. With
