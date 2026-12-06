@@ -41,8 +41,8 @@ like that?" Then, on the canvas: "could it throw everyone automatically back int
   "Voice list unavailable", and the button still works.
 - The box and every Join voice button appear only when Discord is set up. The live list needs the
   bot to stay connected to Discord (its gateway) and watch the Lobby channel's voice states. Check
-  in Discord's current documentation which permissions or intents that needs. Admin → Server and Checks gets a Discord line:
-connected / not set up / the last error.
+  in Discord's current documentation which permissions or intents that needs.
+- Admin → Server and Checks gets a Discord line: connected / not set up / the last error.
 
 **Never:**
 - A game never waits on, or fails because of, Discord. If Discord is off, unreachable or rate-limited,

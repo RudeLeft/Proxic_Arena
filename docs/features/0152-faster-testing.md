@@ -274,3 +274,10 @@ is 20 jobs. Expected: server machines about 9-10 min each, a whole run about 15 
 **Checks:** CI's next run: both server machines green with every part's skip check, the timings
 and the Alpine check passing on machine 1 (with Java 25 first on the PATH), no job starting late,
 and its finish time.
+
+**As built (Amendment 2):** CI run 47566724278 (b571ecad), green, 20:39 to 20:57 (18 min). Server
+machines 8.1 and 10.2 min, every part's skip check and the timings passing on machine 1. Server
+tests (1/2) still started 1.8 min after the others: the ungated checks job made the wave 21 for a
+moment. Run 47609009203 (7bbf098e, version 1.86.0), green, 19 min: no job started late, server
+machines 7.7 and 7.8 min. The Lab now sets the finish (10.3 to 16.7 min a machine; GitHub's
+machines vary in speed, so the same scenarios take different times run to run).
