@@ -29,9 +29,12 @@ import java.util.Collections
 // [MAX_KEPT] of them.
 
 class VoiceFaces(
-    private val voice: DiscordVoice,
+    /** The picture address of somebody in voice now; null for anybody else. */
+    private val faceOf: (String) -> String?,
     private val client: HttpClient = DiscordRest.defaultClient(),
 ) {
+    constructor(voice: DiscordVoice) : this(voice::faceOf)
+
     private val kept: MutableMap<String, ByteArray> =
         Collections.synchronizedMap(
             object : LinkedHashMap<String, ByteArray>(MAX_KEPT, LOAD, true) {
@@ -41,7 +44,7 @@ class VoiceFaces(
 
     /** Their picture's bytes; null when they are not in voice or Discord did not give it. */
     fun of(userId: String): ByteArray? {
-        val url = voice.faceOf(userId) ?: return null
+        val url = faceOf(userId) ?: return null
         kept[url]?.let { return it }
         val request =
             HttpRequest

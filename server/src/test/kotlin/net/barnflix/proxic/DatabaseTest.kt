@@ -158,6 +158,8 @@ class DatabaseTest {
                             // new reports" (one row at most).
                             // Spec 0154: email_change, a player's new email
                             // waiting for its confirmation link.
+                            // Spec 0155 Amendment 1: discord_settings, the
+                            // Admin page's Discord box (one row at most).
                             // Still forbidden until their own phases:
                             // friends, ratings, spectators.
                             assertEquals(
@@ -175,6 +177,7 @@ class DatabaseTest {
                                     "deck_token",
                                     "device_code",
                                     "device_link",
+                                    "discord_settings",
                                     "email_change",
                                     "imported_deck",
                                     "mail_settings",

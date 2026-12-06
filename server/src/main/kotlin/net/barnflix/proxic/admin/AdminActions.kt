@@ -52,6 +52,10 @@ enum class AdminAction {
     // Spec 0148 — Admin → Reports, "Email new reports" switched on or off.
     REPORT_EMAILS_ON,
     REPORT_EMAILS_OFF,
+
+    // Spec 0155 Amendment 1 — Admin's Discord box. Never the bot's key.
+    DISCORD_SETTINGS_SAVED,
+    DISCORD_TURNED_OFF,
 }
 
 class AdminActions(

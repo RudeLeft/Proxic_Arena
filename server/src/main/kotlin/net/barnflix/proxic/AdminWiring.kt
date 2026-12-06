@@ -62,8 +62,8 @@ internal class AdminParts(
             net.barnflix.proxic.admin
                 .UpdateWaiting(),
         ),
-    /** Spec 0155 — Discord's tables, for the Server and Checks line; null when not set up. */
-    val discord: net.barnflix.proxic.discord.DiscordVoice? = null,
+    /** Spec 0155 — Discord's tables: the Server and Checks line, and (Amendment 1) the Discord box. */
+    val discord: net.barnflix.proxic.discord.DiscordSwitch? = null,
 )
 
 /**
@@ -223,6 +223,8 @@ internal fun adminServices(
                 .AdminEmailSwitch(database.dataSource()),
         inviteDesk = inviteDesk(config, parts, mail),
         mailSettings = mail,
+        // Spec 0155 Amendment 1 — the Discord box.
+        discord = parts.discord,
         resetDesk = reach.resets,
         computers =
             net.barnflix.proxic.admin

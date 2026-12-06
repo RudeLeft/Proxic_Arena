@@ -4422,6 +4422,14 @@ main.pa-main.pa-account {
 .pa-admin-email-bad {
   color: var(--pa-bad);
 }
+/* Spec 0155 Amendment 1 — the Discord box, under Server and Checks. */
+.pa-admin-server-grid > .pa-admin-stack {
+  min-width: 0;
+}
+.pa-admin-discord-saved::placeholder {
+  color: var(--pa-ok);
+  opacity: 1;
+}
 @media (max-width: 560px) {
   .pa-admin-email-pair {
     grid-template-columns: minmax(0, 1fr);

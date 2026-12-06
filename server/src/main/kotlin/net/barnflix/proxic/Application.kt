@@ -670,7 +670,7 @@ private fun Route.databaseRoutes(
         startCategoryFill(config, database, lobby.hall)
 
         startRoomMaintenance(config, database, lobby, lobbyHub.offline, updateWaiting)
-        val discord = startDiscord(roomService, lobby, config.discord) // spec 0155
+        val discord = startDiscord(roomService, lobby, config, database) // spec 0155
         startPictureCleanup(database.dataSource(), File(config.dataRoot)) { matchRuntime.picturesInPlay } // spec 0052
 
         // PHASE_05 §5.14, §5.76-§5.81, §5.138, §5.139. The

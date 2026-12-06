@@ -46,11 +46,16 @@ data class MailSettingsInput(
 
 private const val DEFAULT_PORT = 587
 
+/** The mail password's key's purpose; unchanged since spec 0014, so saved passwords still open. */
+private const val MAIL_PURPOSE = "proxic mail settings v1"
+
 /** AES-256-GCM, keyed from the server's secret. A sealed value is nonce + ciphertext. */
 class SecretBox(
     secret: String,
+    /** What the key is for: each use derives its own key (spec 0155 Amendment 1 seals the Discord bot's key). */
+    purpose: String = MAIL_PURPOSE,
 ) {
-    private val key = SecretKeySpec(derive(secret), "AES")
+    private val key = SecretKeySpec(derive(secret, purpose), "AES")
     private val random = SecureRandom()
 
     fun seal(plain: String): ByteArray {
@@ -80,10 +85,13 @@ class SecretBox(
         const val TAG_BITS = 128
 
         /** A key for this one purpose, never the secret itself. */
-        fun derive(secret: String): ByteArray =
+        fun derive(
+            secret: String,
+            purpose: String,
+        ): ByteArray =
             Mac.getInstance("HmacSHA256").run {
                 init(SecretKeySpec(secret.toByteArray(Charsets.UTF_8), "HmacSHA256"))
-                doFinal("proxic mail settings v1".toByteArray(Charsets.UTF_8))
+                doFinal(purpose.toByteArray(Charsets.UTF_8))
             }
     }
 }

@@ -27,6 +27,8 @@ class DiscordConfig(
     val cdnBase: String = CDN_BASE,
     /** True when a stand-in Discord answers instead (tests only). */
     val standIn: Boolean = false,
+    /** Spec 0155 Amendment 1 — saved in Admin's Discord box, not the settings file (for the words). */
+    val inBox: Boolean = false,
 ) {
     /** The bot's key: only for the Authorization header, never for a page or a log. */
     fun token(): String? = tokenValue?.trim()?.takeIf { it.isNotEmpty() }
@@ -43,7 +45,9 @@ class DiscordConfig(
     fun problem(): String? =
         when {
             !attempted -> null
+            token() == null && inBox -> "The saved bot key can't be read any more. Paste it again and press Save."
             token() == null -> "PROXIC_DISCORD_BOT_TOKEN is not set."
+            serverId.isNullOrBlank() && inBox -> "Fill in the server ID and press Save."
             serverId.isNullOrBlank() -> "PROXIC_DISCORD_SERVER_ID is not set."
             else -> serverIdProblem()
         }
@@ -58,10 +62,20 @@ class DiscordConfig(
     /** The link that opens [channelId] in Discord (the app, or the browser). */
     fun channelLink(channelId: String): String = "$CHANNEL_LINK_BASE$guildId/$channelId"
 
+    /**
+     * Spec 0155 Amendment 1 — the Admin box's settings in place of the
+     * settings file's, reaching the same Discord (or the same stand-in).
+     */
+    fun withSettings(
+        token: String?,
+        serverId: String?,
+        inviteUrl: String?,
+    ): DiscordConfig = DiscordConfig(token, serverId, inviteUrl, apiBase, cdnBase, standIn, inBox = true)
+
     /** Never the key. */
     override fun toString(): String =
         "DiscordConfig(token=${if (token() == null) "<unset>" else "<set>"}, serverId=$serverId, " +
-            "invite=${inviteUrl != null}, standIn=$standIn)"
+            "invite=${inviteUrl != null}, standIn=$standIn, inBox=$inBox)"
 
     companion object {
         const val API_BASE = "https://discord.com/api/v10"

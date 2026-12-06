@@ -346,17 +346,18 @@ password into the tab again.
 A Discord bot can make a voice channel for every room, move everyone to a
 permanent Lobby channel a minute after the room closes, and show who is in
 Lobby voice on the Lobby page. It needs a Discord server and a bot of your
-own; **`docs/operations/DISCORD_SETUP.md`** has every click. The settings
-file then carries:
+own; **`docs/operations/DISCORD_SETUP.md`** has every click. The bot's
+key, the server's ID and the invitation link go into **Admin → Server and
+Checks → Discord** and **Save** (spec 0155 Amendment 1): no terminal, no
+restart. Its badge says Connected, Not set up, or what went wrong. Leave it
+empty and nothing about Discord shows.
 
-```text
-PROXIC_DISCORD_BOT_TOKEN=<the bot's key: a password, typed here only>
-PROXIC_DISCORD_SERVER_ID=<your Discord server's ID>
-PROXIC_DISCORD_INVITE_URL=<an invitation link that never expires>
-```
-
-Leave them out and nothing about Discord shows. Admin → Server and Checks
-has a Discord line: connected, not set up, or what went wrong.
+(Advanced: `PROXIC_DISCORD_BOT_TOKEN`, `PROXIC_DISCORD_SERVER_ID` and
+`PROXIC_DISCORD_INVITE_URL` in `.env` still work while the box has never
+been saved; once it is saved, even with **Turn Discord off**, the box wins.
+The bot's key is kept encrypted with a key made from
+`PROXIC_SESSION_SECRET`: if that secret is ever changed, paste the bot's key
+into the box again.)
 
 ## Idle rooms (optional, spec 0054)
 

@@ -133,6 +133,8 @@ class AdminServices(
     val updates: UpdateDesk = UpdateDesk(UpdateWaiting()),
     /** Spec 0154 decision 2 — the accounts to fix before email sign-in; none without a database. */
     val emailSwitch: AdminEmailSwitch? = null,
+    /** Spec 0155 Amendment 1 — the Discord box (Server and Checks); none without a database. */
+    val discord: net.barnflix.proxic.discord.DiscordSwitch? = null,
 )
 
 fun Route.adminRoutes(admin: AdminServices) {
@@ -163,6 +165,8 @@ fun Route.adminRoutes(admin: AdminServices) {
 
         adminInviteRoutes(admin)
         adminEmailRoutes(admin)
+        // Spec 0155 Amendment 1 — the Discord box.
+        adminDiscordRoutes(admin)
         // Spec 0039 — the Reports tab.
         adminReportRoutes(admin)
         // Spec 0048 — the Belt and records tab.

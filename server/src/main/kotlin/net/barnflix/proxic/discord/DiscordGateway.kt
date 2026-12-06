@@ -98,6 +98,10 @@ class DiscordGateway(
 
     fun stop() {
         stopped = true
+        // Spec 0155 Amendment 1 — a stop is no longer only at shutdown (a
+        // Save in Admin's Discord box replaces this connection): late
+        // callbacks from this connection change nothing.
+        generation.incrementAndGet()
         heartbeat?.cancel(false)
         socket?.sendClose(WebSocket.NORMAL_CLOSURE, "stopping")
     }
@@ -122,6 +126,8 @@ class DiscordGateway(
                     lost(mine, "The live connection to Discord did not open.", resumable = false)
                 } else {
                     socket = ws
+                    // Stopped while it was opening: close it, so no connection is left behind.
+                    if (stopped) ws.sendClose(WebSocket.NORMAL_CLOSURE, "stopping")
                 }
             }
     }
@@ -313,7 +319,7 @@ class DiscordGateway(
             val fatal = statusCode in FATAL_CLOSES
             val why =
                 when (statusCode) {
-                    AUTHENTICATION_FAILED -> "Discord refused the bot's key (PROXIC_DISCORD_BOT_TOKEN)."
+                    AUTHENTICATION_FAILED -> "Discord refused the bot's key. Paste a new one."
                     DISALLOWED_INTENTS -> "Discord refused what the bot asked to see (its intents)."
                     else -> "The live connection to Discord closed ($statusCode)."
                 }

@@ -68,7 +68,10 @@ export function discordLine(
       : "";
   switch (status?.state) {
     case "CONNECTED":
-      return { value: `Voice channels for the tables.${last}`, state: ["Connected", "ok"] };
+      return {
+        value: `Lobby voice and table channels are working.${last}`,
+        state: ["Connected", "ok"],
+      };
     case "CONNECTING":
       return { value: `Connecting to the Discord server.${last}`, state: ["Connecting…", "plain"] };
     case "PROBLEM":
@@ -78,7 +81,9 @@ export function discordLine(
       };
     default:
       return {
-        value: "No bot key and server ID in the settings file.",
+        // Spec 0155 Amendment 1 — the box beside it is where they go now.
+        value:
+          "Voice channels for each table. Follow the steps in the Discord setup guide, then paste the three things here.",
         state: ["Not set up", "plain"],
       };
   }
@@ -922,6 +927,63 @@ export function overview(input: {
     failed: signInsToday.filter((e) => e.kind !== "SIGNED_IN").length,
   };
 }
+
+// --- the Discord box (spec 0155 Amendment 1) ---------------------------------------
+
+/** Everything but the bot's key, which is only "saved" or not; with the Discord line. */
+export interface DiscordSettingsView {
+  keySaved: boolean;
+  serverId: string;
+  inviteUrl: string;
+  /** ADMIN (this box), SERVER (the settings file on Unraid, the box never saved) or NONE. */
+  source: "ADMIN" | "SERVER" | "NONE";
+  status: DiscordStatus;
+}
+
+/** A null key keeps the saved one. */
+export interface DiscordSettingsInput {
+  key: string | null;
+  serverId: string;
+  inviteUrl: string;
+}
+
+export type DiscordOutcome =
+  { ok: true; view: DiscordSettingsView } | { ok: false; message: string };
+
+export const fetchDiscordSettings = (fetchFn: typeof fetch = fetch) =>
+  read("/api/admin/discord", (b) => b as unknown as DiscordSettingsView, fetchFn);
+
+async function discordCall(
+  method: "PUT" | "DELETE",
+  body: unknown,
+  fetchFn: typeof fetch,
+): Promise<DiscordOutcome> {
+  let response: Response;
+  try {
+    response = await apiFetch(
+      "/api/admin/discord",
+      {
+        method,
+        ...(body === undefined
+          ? {}
+          : { headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }),
+      },
+      fetchFn,
+    );
+  } catch {
+    return { ok: false, message: "The server could not be reached." };
+  }
+  const answer = (await response.json().catch(() => null)) as
+    (DiscordSettingsView & { detail?: string }) | null;
+  if (response.ok && answer) return { ok: true, view: answer };
+  return { ok: false, message: answer?.detail ?? "That did not work." };
+}
+
+export const saveDiscordSettings = (input: DiscordSettingsInput, fetchFn: typeof fetch = fetch) =>
+  discordCall("PUT", input, fetchFn);
+
+export const turnDiscordOff = (fetchFn: typeof fetch = fetch) =>
+  discordCall("DELETE", undefined, fetchFn);
 
 // --- the Email account tab (spec 0014 amendment 1) ---------------------------------
 

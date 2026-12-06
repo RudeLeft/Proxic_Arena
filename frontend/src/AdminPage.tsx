@@ -49,7 +49,6 @@ import {
   upText,
   versionParts,
   workerText,
-  discordLine,
   type AdminAccount,
   type AdminMatches,
   type AdminOutcome,
@@ -58,6 +57,7 @@ import {
   type SignInEvent,
 } from "./admin";
 import { ComputersPanel } from "./AdminComputers";
+import { DiscordPanel } from "./AdminDiscord";
 import { EmailPanel } from "./AdminEmail";
 import { BeltRecordsPanel } from "./AdminRecords";
 import { Invitations } from "./AdminInvites";
@@ -446,11 +446,15 @@ export default function AdminPage() {
             )}
             {tab === "server" && (
               <div className="pa-admin-server-grid">
-                <ServerPanel
-                  server={server}
-                  keepDays={counted?.keepDays ?? null}
-                  live={lobby.connection}
-                />
+                <div className="pa-admin-stack">
+                  <ServerPanel
+                    server={server}
+                    keepDays={counted?.keepDays ?? null}
+                    live={lobby.connection}
+                  />
+                  {/* Spec 0155 Amendment 1 — the Discord box; its badge is the Discord line. */}
+                  <DiscordPanel />
+                </div>
                 {/* Spec 0056, 0139 (review #13) — hold new games before an update. */}
                 <UpdateWaitingPanel />
               </div>
@@ -1146,8 +1150,6 @@ function ServerPanel({
       value: version?.javaVersion ? `Java ${version.javaVersion}` : "Reading…",
       state: [engineWord, engineTone],
     },
-    // Spec 0155 -- connected / not set up / the last error.
-    { key: "Discord", ...(server ? discordLine(server.discord) : { value: "Reading…" }) },
   ];
 
   return (

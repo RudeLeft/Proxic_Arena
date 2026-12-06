@@ -211,7 +211,7 @@ describe("Admin's Discord line", () => {
     );
     expect(connected.state).toEqual(["Connected", "ok"]);
     expect(connected.value).toBe(
-      "Voice channels for the tables. Last error 5 minutes ago: Discord answered 503.",
+      "Lobby voice and table channels are working. Last error 5 minutes ago: Discord answered 503.",
     );
     const problem = discordLine({
       state: "PROBLEM",

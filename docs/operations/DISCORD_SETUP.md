@@ -15,9 +15,9 @@ About 15 minutes, once. You need a computer with a browser; the Discord
 app helps for step 3.
 
 **The bot's key is a password.** You copy it from Discord's site straight
-into the server's settings file. Never paste it into a chat, an email, a
-report or a screenshot; if it ever leaks, reset it (step 5) and paste the
-new one in.
+into the Arena's Admin page (step 7), where it is kept encrypted and never
+shown again. Never paste it into a chat, an email, a report or a
+screenshot; if it ever leaks, reset it (step 5) and paste the new one in.
 
 ---
 
@@ -81,25 +81,29 @@ asks for one.) Do not take **Connect** or **View Channels** away from the
 bot on the Lobby channel or the Proxic Tables category later: moving
 people into Lobby needs it to be allowed in there.
 
-## 7. Put the settings on the Unraid server
+## 7. Paste the settings into the Arena
 
-1. Open the Unraid web page → **Terminal** (the `>_` icon, top right).
-2. ```bash
-   cd /mnt/user/appdata/proxic_arena/src
-   nano .env
-   ```
-3. Add these three lines at the end (the key from step 5, the ID from
-   step 3; the invitation link is step 8 and can be added later):
-   ```text
-   PROXIC_DISCORD_BOT_TOKEN=<paste the bot's key>
-   PROXIC_DISCORD_SERVER_ID=<paste the server ID>
-   PROXIC_DISCORD_INVITE_URL=<paste the invitation link>
-   ```
-   To paste in the terminal: right-click, or Ctrl+Shift+V.
-4. **Ctrl+O**, **Enter** to save, **Ctrl+X** to leave.
-5. **Docker** tab → **Compose** → `proxic-arena` → **Compose Up**. (Or, in
-   the terminal: `docker compose up -d`.) The server restarts with the
-   settings; rooms and games in progress follow the usual update rules.
+No terminal, no settings file, no restart.
+
+1. In the Arena, signed in as an administrator: **Admin** → **Server and
+   Checks**. Under the checks is the **Discord** box.
+2. **Bot key**: paste the key from step 5. (The box shows dots; that is
+   right.)
+3. **Server ID**: paste the ID from step 3.
+4. **Invite link (optional)**: the link from step 8; you can add it later.
+5. **Save**. Within a few seconds the badge beside **Discord** turns
+   **Connected**.
+
+After saving, the key box says **Saved ✓ (hidden)**: the key is never
+shown again, here or anywhere. To change only the server ID or the invite
+link, leave the key box empty and **Save**: the saved key is kept. To use a
+new key, paste it in and **Save**.
+
+**Advanced:** the settings file's `PROXIC_DISCORD_BOT_TOKEN`,
+`PROXIC_DISCORD_SERVER_ID` and `PROXIC_DISCORD_INVITE_URL` still work while
+the box has never been saved (the box then says the settings come from the
+server's settings file). Once the box is saved, even with **Turn Discord
+off**, the box wins and those lines are ignored.
 
 ## 8. An invitation link for players
 
@@ -110,13 +114,12 @@ them into a channel. The Lobby Voice box shows them this link
 1. In Discord, **right-click your server's icon** → **Invite People**.
 2. **Edit invite link** (small, at the bottom): **Expire After: Never**,
    **Max Number of Uses: No limit** → **Generate a New Link**.
-3. **Copy** it (it looks like `https://discord.gg/AbCdEf`) and put it in
-   `.env` as `PROXIC_DISCORD_INVITE_URL` (step 7), then **Compose Up**
-   again.
+3. **Copy** it (it looks like `https://discord.gg/AbCdEf`), paste it
+   into the Discord box's **Invite link** (step 7) and **Save**.
 
 ## 9. Check it works
 
-1. In the Arena: **Admin** → **Server and Checks** → the **Discord** line
+1. In the Arena: **Admin** → **Server and Checks** → the **Discord** box
    says **Connected**.
 2. In Discord, your server now has a **Lobby** voice channel and a
    **Proxic Tables** category.
@@ -126,18 +129,20 @@ them into a channel. The Lobby Voice box shows them this link
 4. Join the **Lobby** voice channel in Discord: within a second you appear
    in the Lobby Voice box.
 
-If the Discord line says **Problem**, it says what:
+If the Discord box says **Problem**, it says what:
 
 | It says | Do |
 | --- | --- |
-| Discord refused the bot's key (PROXIC_DISCORD_BOT_TOKEN) | Reset the key (step 5), paste the new one into `.env`, Compose Up. |
-| PROXIC_DISCORD_SERVER_ID should be the server's ID | Copy the server ID again (step 3); it is only digits. |
+| Discord refused the bot's key. Paste a new one. | Reset the key (step 5), paste the new one into the box, **Save**. |
+| The server ID is a long number, 17 to 20 digits | Copy the server ID again (step 3); it is only digits. |
+| The saved bot key can't be read any more | The server's `PROXIC_SESSION_SECRET` changed: paste the key again and **Save**. |
 | The bot is missing a permission in the Discord server | Open the invite URL from step 6 again, or give the bot's role those four permissions in **Server Settings → Roles**. |
 | ... Missing Access, code 50001 (or Unknown Guild, 10004) | The bot is not in that server: invite it (step 6), or check the ID. |
 | Discord did not answer / is limiting how fast we call it | Discord is down or busy; the Arena tries again by itself. |
 
-To switch it off: empty the first two lines in `.env` and Compose Up. The
-channels already made stay in Discord until you delete them.
+To switch it off: **Turn Discord off** in the box (it asks first). Voice
+hides everywhere at once, as if it was never set up. The channels already
+made stay in Discord until you delete them.
 
 ---
 

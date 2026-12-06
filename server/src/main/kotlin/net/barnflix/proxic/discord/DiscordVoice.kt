@@ -129,6 +129,9 @@ class DiscordVoice(
 
     private val pending = AtomicBoolean(false)
 
+    /** Both settings are there (spec 0155 Amendment 1: DiscordSwitch asks). */
+    val configured: Boolean get() = config.configured
+
     /** The settings are there: start the live connection and the passes. */
     fun start() {
         if (!config.configured) {

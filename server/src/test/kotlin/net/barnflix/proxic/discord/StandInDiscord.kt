@@ -58,9 +58,15 @@ class StandInDiscord : AutoCloseable {
         val method: String,
         val path: String,
         val body: String,
+        /** The Authorization header it came with (a test key, never a real one). */
+        val auth: String? = null,
     )
 
-    val guildId = "100000000000000001"
+    /** The one server this Discord has; another ID is "Unknown Guild" (spec 0155 Amendment 1 changes it). */
+    @Volatile var guildId = "100000000000000001"
+
+    /** Only this bot key is let in while set (401 and gateway close 4004 otherwise); any key when null. */
+    @Volatile var acceptKey: String? = null
     private val ids = AtomicLong(200000000000000000)
     val channels = ConcurrentHashMap<String, Channel>()
 
@@ -108,11 +114,25 @@ class StandInDiscord : AutoCloseable {
             standIn = true,
         )
 
+    /** Spec 0155 Amendment 1 — no Discord settings in the settings file; the box, once saved, reaches here. */
+    fun unset() =
+        DiscordConfig(
+            tokenValue = null,
+            serverId = null,
+            inviteUrl = null,
+            apiBase = "$base/api/v10",
+            cdnBase = "$base/cdn",
+            standIn = true,
+        )
+
     fun channel(
         name: String,
         type: Int,
         parentId: String? = null,
     ): Channel = Channel(ids.incrementAndGet().toString(), type, name, parentId).also { channels[it.id] = it }
+
+    /** Live connections now (each running Discord holds one). */
+    val liveConnections: Int get() = sockets.size
 
     fun named(name: String): List<Channel> = channels.values.filter { it.name == name }
 
@@ -185,9 +205,16 @@ class StandInDiscord : AutoCloseable {
         val method = call.request.httpMethod.value
         val path = call.request.path().removePrefix("/api/v10")
         val body = call.receiveText()
-        calls += Call(method, path, body)
+        val auth = call.request.headers["Authorization"]
+        calls += Call(method, path, body, auth)
         if (hangMillis > 0) delay(hangMillis)
         if (failing()) return
+        acceptKey?.let { key ->
+            if (auth != "Bot $key") {
+                error(401, """{"message":"401: Unauthorized","code":0}""")
+                return
+            }
+        }
         val json = body.takeIf { it.isNotBlank() }?.let { Json.parseToJsonElement(it) as? JsonObject }
         val parts = path.trim('/').split('/')
         val channelsPath = parts == listOf("guilds", guildId, "channels")
@@ -290,6 +317,12 @@ class StandInDiscord : AutoCloseable {
                 }
 
                 2, 6 -> {
+                    val key = acceptKey
+                    val token = ((message["d"] as? JsonObject)?.get("token") as? JsonPrimitive)?.contentOrNull
+                    if (key != null && token != key && token != "Bot $key") {
+                        close(CloseReason(4004, "Authentication failed."))
+                        return
+                    }
                     identifies.incrementAndGet()
                     sockets += this
                     send(

@@ -130,7 +130,9 @@ class LobbyService(
      * a page on the older list (found by e2e/match-voice: "9 in voice" of 11).
      */
     val voiceChanged: (net.barnflix.proxic.discord.VoiceView) -> Unit = {
-        scope.launch { voiceTurns.withLock { voice()?.let { hub.broadcast(voiceMessage(it)) } } }
+        // Spec 0155 Amendment 1 — with Discord turned off there is no view: the
+        // one told (available false) takes the box and the buttons away.
+        scope.launch { voiceTurns.withLock { hub.broadcast(voiceMessage(voice() ?: it)) } }
     }
     private val voiceTurns = kotlinx.coroutines.sync.Mutex()
 

@@ -264,7 +264,7 @@ class DiscordVoiceTest {
         voice.stepNow()
         val status = voice.status()
         assertEquals("PROBLEM", status.state)
-        assertTrue(status.detail!!.contains("PROXIC_DISCORD_BOT_TOKEN"), status.toString())
+        assertTrue(status.detail!!.contains("refused the bot's key"), status.toString())
         assertFalse(status.toString().contains("stand-in-bot"), status.toString())
         assertFalse(voice.view.available)
     }

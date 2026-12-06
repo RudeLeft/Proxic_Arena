@@ -92,13 +92,15 @@ internal fun failure(
     val code = said?.get("code")?.jsonPrimitive?.intOrNull
     val what =
         when (status) {
-            UNAUTHORIZED -> "Discord refused the bot's key (PROXIC_DISCORD_BOT_TOKEN)"
+            UNAUTHORIZED -> "Discord refused the bot's key"
             FORBIDDEN -> "The bot is missing a permission in the Discord server"
             else -> "Discord answered $status"
         }
     val detail = listOfNotNull(message, code?.let { "code $it" }).joinToString(", ")
     return DiscordFailure(
-        "$what to $method $path" + if (detail.isEmpty()) "." else ": $detail.",
+        "$what to $method $path" + (if (detail.isEmpty()) "." else ": $detail.") +
+            // Spec 0155 Amendment 1 — the key is pasted in Admin's Discord box now.
+            if (status == UNAUTHORIZED) " Paste a new one." else "",
         down = status == UNAUTHORIZED || status >= SERVER_ERROR,
     )
 }

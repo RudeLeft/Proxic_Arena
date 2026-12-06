@@ -191,3 +191,59 @@ and CI's compose file at port 9080 (both add `host.docker.internal:host-gateway`
 `e2e/match-voice.spec.ts` starts the stand-in there (`e2e/discord-stand-in.ts`, a WebSocket server
 written out over `node:http`); for every other spec nothing listens and Discord is "down": no box,
 no buttons, as before.
+
+## Amendment 1 as built (2026-12-06) -- what was built, not a change to the spec
+
+**Server.** `V046__discord_settings.sql`: one row (`token_sealed`, `server_id`, `invite_url`,
+who and when). `discord/DiscordSettings.kt`: the box's settings once the row exists, else the
+settings file's (`current()`); the key sealed with AES-256-GCM under its own key derived from
+`PROXIC_SESSION_SECRET` (`SecretBox`, now with a purpose, the mail password's unchanged), as the
+Email tab's password is; `view()` says only `keySaved`, with `source` ADMIN / SERVER (the settings
+file, the box never saved) / NONE. "Turn Discord off" keeps the row with all three empty, so a key
+still in `.env` stays ignored. A blank key on Save keeps the key in use: the box's, or the settings
+file's (sealed into the row) while the box was never saved. Validation, in the owner's words: server
+ID 17-20 digits; invite link empty or `https://discord.gg/...` / `https://discord.com/invite/...`;
+no key saved and none pasted; a key with spaces in it. `discord/DiscordSwitch.kt`: holds the running
+`DiscordVoice`; a Save or Turn off stops it (its tables' thread, its live connection) and starts a
+new one with the new settings, or none; every lobby page is told `available: false` at once (the
+new channels follow on its first pass). Rooms reach it only through `nudge()` and `view()`, which
+read one volatile field and never take the Save's lock; a Save waits for nothing Discord does
+(measured on stack B: 19 ms). Only the running `DiscordVoice` may tell the pages anything (a
+stopped one's late news is dropped), and `DiscordGateway.stop()` now bumps its generation and closes
+a connection that finishes opening after the stop. `admin/AdminDiscordRoutes.kt`: GET, PUT and
+DELETE `/api/admin/discord`, administrators only with the CSRF check (`asAdmin`), recorded as
+`DISCORD_SETTINGS_SAVED` ("key replaced" / "key kept", never the key) and `DISCORD_TURNED_OFF`.
+Discord's refusal of the key now reads "Discord refused the bot's key. Paste a new one." (no
+`PROXIC_DISCORD_BOT_TOKEN`); a box-saved key the server can no longer open (the session secret
+changed) says to paste it again.
+
+**Page.** `AdminDiscord.tsx`, under the checks on Server and Checks: the canvas's box, its badge the
+Discord line (`discordLine`, the same words and tones; "Last error N minutes ago" kept), so the
+checks list's own Discord row went (one status, not two). The key is a password field with
+autocomplete off; after a Save it is emptied and reads "Saved ✓ (hidden)" in green. A box filled
+from the settings file says "These settings come from the server's settings file. Saving here takes
+over from it." Turn Discord off asks first ("Turn Discord off? Voice hides for everyone. Channels
+already made stay in Discord."). While connecting the box re-reads its line every 1.5 s, else every
+30 s.
+
+**Checked.** RUN: `DiscordSettingsApiTest` (4 tests, the real server and the stand-in Discord): Save
+connects with no restart and the Lobby Voice box reaches the page; a new server ID switches (the old
+live connection closed, the new server's channels made, the kept key used); a new key replaces the
+old; Turn off sends `available: false`, closes the live connection and makes no more calls, and
+leaves the channels; neither key is in any answer, admin-action row or log line; every refusal;
+players refused (403), and a change without the CSRF header; the settings file works until the box
+is saved, and after Turn off and a restart the box still wins; Save and Turn off answer in under 2 s
+while Discord hangs for 30 s. `adminDiscord0155.test.tsx` (7 vitest tests): Not set up / Connected /
+Problem, Saved ✓ (hidden), a blank key sent as none, Turn off's question, a refusal's words.
+Mutations (TEST-004): 10 of 11 server mutations caught (the key in the action row, in a GET answer,
+in the log; Save or Turn off not restarting; the old Discord not stopped; a blank key not kept; the
+settings file winning over the box; Turn off not told to the pages (caught after the test first
+drained the earlier messages); the server ID unchecked). Not caught: a live connection that finishes
+opening after its stop not being closed, a race no test forces. 9 of 9 page mutations caught.
+Real clicks on stack B, 1920x1080, with the e2e stand-in Discord (`local/notes/p0155/admin-discord-*.png`):
+the box from the settings file (Problem: the stand-in not yet running), Turn off's question, Not set
+up, a refused server ID, Save then Connected with "Saved ✓ (hidden)", the Lobby's Voice box with
+somebody in it and the First time? line, Turn off, and an open Lobby tab losing the box with no
+reload. No key in the stack's log.
+
+**Not checked here:** the owner's real Discord (still the spec's last check).
