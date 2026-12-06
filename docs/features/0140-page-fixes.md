@@ -161,6 +161,10 @@ Run once on the dev PC with the PIL already installed there (no new dependency):
 python -I -c "from PIL import Image; im=Image.open('local/notes/fixes-1203/default-deck-original.webp').convert('RGBA'); im.resize((320,320), Image.LANCZOS).save('frontend/src/assets/deck-default.webp','WEBP',quality=80,method=6)"
 ```
 
+**Replaced 2026-12-06 (owner's request in chat):** the owner's new 1254 px picture (a gilded medallion
+with a deck on a red cloth and five coloured gems), kept as `local/notes/depot-pic/deck-default-original.webp`,
+made with the same command (37,156 bytes). Same file name, size and place; nothing else changed.
+
 ### Acceptance tests
 
 | ID | How | Result |
