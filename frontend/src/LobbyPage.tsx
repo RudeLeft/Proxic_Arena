@@ -73,6 +73,7 @@ import { BeltMark } from "./BeltMark";
 import { remindHolder, shortDate } from "./hall";
 import { capital, capitalNumber, countWords, numberWord, timesWord } from "./words";
 import { useMinute } from "./useMinute";
+import { Hourglass } from "./Hourglass";
 
 /** Straight after Invite the pointer is still on the button; Withdraw waits this long. */
 const SETTLE_MS = 2200;
@@ -905,7 +906,7 @@ export function RoomCard({
             {/* Spec 0155 -- the table's own Discord voice channel. */}
             <JoinVoice
               url={tableVoiceUrl(lobby, room.roomId)}
-              label={`Join voice for ${room.name}`}
+              label={`Join Room Voice Chat for ${room.name}`}
             />
             {action.kind === "asked" && (
               <>
@@ -1026,7 +1027,7 @@ export function GameRow({
       <JoinVoice
         url={tableVoiceUrl(lobby, room.roomId)}
         className="pa-game-voice"
-        label={`Join voice for ${room.name}`}
+        label={`Join Room Voice Chat for ${room.name}`}
       />
       {!mine &&
         (room.spectatable ? (
@@ -1079,10 +1080,11 @@ function AroundTheArena({ lobby }: { lobby: LobbyState }) {
         <h2 id="around-heading" className="pa-panel-title">
           Around the Arena
         </h2>
-        {/* Spec 0140 (3) -- a link styled as a second button, no arrow. */}
+        {/* Spec 0140 (3) -- a link styled as a second button, no arrow;
+            spec 0157 -- named as the top menu names the Hall, on one line. */}
         <span className="pa-panel-actions">
-          <Link className="pa-btn pa-btn-sm pa-btn-second" to="/hall">
-            Open the Hall
+          <Link className="pa-btn pa-btn-sm pa-btn-second pa-btn-hall" to="/hall">
+            Open Hall of Champions
           </Link>
         </span>
       </div>
@@ -1255,7 +1257,7 @@ function YourRoom({
         <OwnRoomVoice
           voice={voice}
           className="pa-room-voice"
-          label={`${voice.inVoice ? "In voice" : "Join voice"} for ${room.name}`}
+          label={`${voice.inVoice ? "In voice" : "Join Room Voice Chat"} for ${room.name}`}
         />
         {/* The seat count, for screen readers and the tests: the seats say it to the eye. */}
         <span
@@ -1273,7 +1275,7 @@ function YourRoom({
         >
           <span aria-hidden="true">🔊</span>{" "}
           {voice.failed
-            ? "Couldn't move you into voice. Click Join voice again to open Discord."
+            ? "Couldn't move you into voice. Click Join Room Voice Chat again to open Discord."
             : voice.line}
         </p>
       )}
@@ -1469,11 +1471,9 @@ function YourRoom({
               ) : (
                 // Spec 0013 — shaped like a button, plainly not one: dashed,
                 // dimmed, an hourglass, no pointer. Spec 0016 (4): it says
-                // what it is waiting for.
+                // what it is waiting for. Spec 0157: hourglass B, "glass only".
                 <span className="pa-start-box pa-start-wait" role="status">
-                  <svg aria-hidden="true" width="15" height="15" viewBox="0 0 16 16">
-                    <path d="M4 2h8M4 14h8M5 2c0 4 6 4 6 6s-6 2-6 6M11 2c0 4-6 4-6 6s6 2 6 6" />
-                  </svg>
+                  <Hourglass size={17} />
                   {iHost && room.everyoneReady && !updating ? "Start match" : waitingFor}
                 </span>
               )}

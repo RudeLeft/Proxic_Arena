@@ -149,11 +149,11 @@ describe("Account, spec 0138", () => {
       ["Email", "Password", "Deck Builder Computers", "Sign Out Everywhere"],
     ]);
     expect(screen.getByText(DISPLAY_NAME_HINT)).toBeTruthy();
-    // F-0140-C: Open the Hall is a link with the button classes, to /hall, no arrow.
-    const hallLink = screen.getByRole("link", { name: "Open the Hall" });
-    expect(hallLink.className).toBe("pa-btn pa-btn-sm pa-btn-second");
+    // F-0140-C (spec 0157: Open Hall of Champions) is a link with the button classes, to /hall, no arrow.
+    const hallLink = screen.getByRole("link", { name: "Open Hall of Champions" });
+    expect(hallLink.className).toBe("pa-btn pa-btn-sm pa-btn-second pa-btn-hall");
     expect(hallLink.getAttribute("href")).toBe("/hall");
-    expect(hallLink.textContent).toBe("Open the Hall");
+    expect(hallLink.textContent).toBe("Open Hall of Champions");
     // F-0140-A (unit): no panel note on Account at all.
     expect(document.querySelector(".pa-panel-note")).toBeNull();
     expect(DISPLAY_NAME_HINT).toBe(

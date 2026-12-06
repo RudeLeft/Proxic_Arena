@@ -2,7 +2,8 @@
 //
 // F-0140-A (browser half): no page outside the game draws a sub-line or a
 // panel note, but the chat's unread count — every page, every Admin section.
-// F-0140-C: Open the Hall is a link with the button classes, and goes to /hall.
+// F-0140-C: the Hall button is a link with the button classes, and goes to /hall;
+// spec 0157: it says Open Hall of Champions, on one line with 20% to spare.
 // F-0140-D (browser half): the deck picture is asked for only by the Deck
 // Depot's Pick a deck view, never on another page.
 // F-0140-E: the Deck Builder box is first in the library (or the empty
@@ -11,6 +12,7 @@
 
 import { test, expect, type Page } from "@playwright/test";
 import { signIn } from "./helpers";
+import { expectOneLine } from "./oneLine";
 
 /** The sub-lines and notes a page draws (the chat's unread count is allowed). */
 const notes = (page: Page) =>
@@ -33,7 +35,7 @@ const ADMIN_SECTIONS = [
   "Email Account",
 ];
 
-test("F-0140-A/C/D/E/F: titles stand alone, Open the Hall, the deck picture, the Deck Builder box, the face", async ({
+test("F-0140-A/C/D/E/F: titles stand alone, Open Hall of Champions, the deck picture, the Deck Builder box, the face", async ({
   page,
 }) => {
   // Every picture asked for, and on which page (built names are hashed, so
@@ -52,9 +54,10 @@ test("F-0140-A/C/D/E/F: titles stand alone, Open the Hall, the deck picture, the
   await expect(page.getByRole("heading", { name: "Around the Arena" })).toBeVisible();
   expect(await notes(page)).toEqual({ subs: [], notes: [] });
   const around = page.getByRole("region", { name: "Around the Arena" });
-  const hallLink = around.getByRole("link", { name: "Open the Hall" });
-  await expect(hallLink).toHaveAttribute("class", "pa-btn pa-btn-sm pa-btn-second");
-  await expect(hallLink).toHaveText("Open the Hall");
+  const hallLink = around.getByRole("link", { name: "Open Hall of Champions" });
+  await expect(hallLink).toHaveAttribute("class", "pa-btn pa-btn-sm pa-btn-second pa-btn-hall");
+  await expect(hallLink).toHaveText("Open Hall of Champions");
+  await expectOneLine(hallLink);
   await hallLink.click();
 
   // The Hall.
@@ -81,9 +84,10 @@ test("F-0140-A/C/D/E/F: titles stand alone, Open the Hall, the deck picture, the
   expect(await notes(page)).toEqual({ subs: [], notes: [] });
   const seasonLink = page
     .getByRole("region", { name: "Your Season" })
-    .getByRole("link", { name: "Open the Hall" });
-  await expect(seasonLink).toHaveAttribute("class", "pa-btn pa-btn-sm pa-btn-second");
+    .getByRole("link", { name: "Open Hall of Champions" });
+  await expect(seasonLink).toHaveAttribute("class", "pa-btn pa-btn-sm pa-btn-second pa-btn-hall");
   await expect(seasonLink).toHaveAttribute("href", "/hall");
+  await expectOneLine(seasonLink);
   // F-0140-F: the picture's box is the ring's inside box.
   const face = await page.locator(".pa-account-face").evaluate((ring) => {
     const r = ring.getBoundingClientRect();

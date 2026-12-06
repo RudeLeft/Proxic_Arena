@@ -352,8 +352,8 @@ Checks → Discord** and **Save** (spec 0155 Amendment 1): no terminal, no
 restart. Its badge says Connected, Not set up, or what went wrong. Leave it
 empty and nothing about Discord shows.
 
-Spec 0156 adds players' **Link Discord** (Account page), so Join voice at a
-table moves a player in Lobby voice into the table's voice: the box's
+Spec 0156 adds players' **Link Discord** (Account page), so Join Room Voice
+Chat at a table (Join voice in the game menu) moves a player in Lobby voice into the table's voice: the box's
 **Client Secret** field, and the **Redirect address** it shows pasted into
 the Discord Developer Portal (DISCORD_SETUP.md, step 10). `PUBLIC_BASE_URL`
 must be the address players use, as for the email links.

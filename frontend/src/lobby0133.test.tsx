@@ -297,10 +297,10 @@ describe("the Lobby page (spec 0133)", () => {
       "DDana and Bree drew on turn 15",
     ]);
     // Spec 0140 (3, F-0140-C): a link styled as a second button, no arrow.
-    const hallLink = within(around).getByRole("link", { name: "Open the Hall" });
+    const hallLink = within(around).getByRole("link", { name: "Open Hall of Champions" });
     expect(hallLink.getAttribute("href")).toBe("/hall");
-    expect(hallLink.className).toBe("pa-btn pa-btn-sm pa-btn-second");
-    expect(hallLink.textContent).toBe("Open the Hall");
+    expect(hallLink.className).toBe("pa-btn pa-btn-sm pa-btn-second pa-btn-hall");
+    expect(hallLink.textContent).toBe("Open Hall of Champions");
   });
 
   it("F-0133-E: Around the Arena reads nothing of its own (no /api/hall)", async () => {
@@ -315,7 +315,7 @@ describe("the Lobby page (spec 0133)", () => {
     await lobbyPage();
     const chat = screen.getByRole("region", { name: "Chat" });
     expect(chat.querySelector("h2")!.className).toContain("pa-panel-title");
-    expect(within(chat).getByText("No messages yet. Say hello.")).toBeTruthy();
+    expect(within(chat).getByText("No messages posted.")).toBeTruthy();
   });
 
   it("6: your own room is the hero at the top of the middle column, and Open a room goes", async () => {

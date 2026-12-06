@@ -3,7 +3,7 @@
 // Spec 0155 -- the Voice Chat box and the Join voice buttons, from a VOICE
 // message: hidden when Discord is not set up or down, "Voice list
 // unavailable" with the button still there when only the live list is down,
-// "Nobody in voice yet. Be the first." when empty, in the order they came in, three listed
+// "No players connected." when empty, in the order they came in, three listed
 // and then the faces strip ("+8 more in voice · Show"), opened into the whole
 // list and folded again, every face the Players box's Avatar at ICON, and the
 // big Discord-blue button opening the Lobby channel. The browser spec
@@ -107,12 +107,12 @@ describe("the Voice Chat box", () => {
     render(<LobbyVoice voice={voice(0)} />);
     const box = screen.getByRole("region", { name: "Voice Chat" });
     expect(within(box).getByText("empty")).toBeTruthy();
-    expect(within(box).getByText("Nobody in voice yet. Be the first.")).toBeTruthy();
-    const join = within(box).getByRole("link", { name: /Join Lobby Discord/ });
+    expect(within(box).getByText("No players connected.")).toBeTruthy();
+    const join = within(box).getByRole("link", { name: /Join Lobby Voice Chat/ });
     expect(join.getAttribute("href")).toBe(LOBBY_URL);
     expect(join.getAttribute("target")).toBe("_blank");
     expect(join.getAttribute("rel")).toContain("noopener");
-    expect(within(box).getByText("Voice chat · opens in Discord")).toBeTruthy();
+    expect(within(box).getByText("Opens in Discord")).toBeTruthy();
   });
 
   it("lists three people with their faces at the Players box's size", () => {
@@ -155,7 +155,7 @@ describe("the Voice Chat box", () => {
     expect(within(box).queryAllByRole("listitem")).toHaveLength(0);
     expect(
       within(box)
-        .getByRole("link", { name: /Join Lobby Discord/ })
+        .getByRole("link", { name: /Join Lobby Voice Chat/ })
         .getAttribute("href"),
     ).toBe(LOBBY_URL);
   });
@@ -190,7 +190,7 @@ describe("Join voice", () => {
     );
     const link = screen.getByRole("link", { name: "Join voice for Friday Night" });
     expect(link.getAttribute("href")).toBe("https://discord.com/channels/1/9");
-    expect(link.textContent).toBe("Join voice");
+    expect(link.textContent).toBe("Join Room Voice Chat");
     rerender(<JoinVoice url={tableVoiceUrl(lobby, "r2")} />);
     expect(container.innerHTML).toBe("");
   });

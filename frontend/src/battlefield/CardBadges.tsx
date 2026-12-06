@@ -22,6 +22,7 @@ import {
 import { paced } from "./motion";
 import { onLifeClocks, preventedBlowIn } from "./lifeTicks";
 import { capital, someWords } from "../words";
+import { Hourglass } from "../Hourglass";
 
 const W = "#fff";
 
@@ -69,15 +70,6 @@ const GLYPH: Record<string, ReactNode> = {
       strokeWidth="1"
     />
   ),
-  time: (
-    <path
-      d="M5 2.5 H15 M5 17.5 H15 M6.2 2.5 C6.2 7.5 13.8 12.5 13.8 17.5 M13.8 2.5 C13.8 7.5 6.2 12.5 6.2 17.5"
-      fill="none"
-      stroke={W}
-      strokeWidth="2.2"
-      strokeLinecap="round"
-    />
-  ),
   more: (
     <>
       <circle cx="4.5" cy="10" r="2.2" fill={W} />
@@ -106,6 +98,9 @@ export const SHOWN_KINDS = 3;
 
 function Glyph({ name }: { name: string }) {
   const kind = COUNTER_KIND[name];
+  // Spec 0157 -- the time counter's hourglass is the canvas's "B: glass
+  // only", with gradients of its own (on a 24x24 box).
+  if (kind?.glyph === "time") return <Hourglass />;
   return (
     <svg viewBox="0 0 20 20" aria-hidden="true">
       {kind ? (

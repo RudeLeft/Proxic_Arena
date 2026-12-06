@@ -3,6 +3,8 @@
 **Status:** **Approved by the owner 2026-12-03 (by prompt)**: canvas
 `local/canvases/redesign-1203-1-lobby.html`. Built on spec 0132's style, and bound by its
 **Phase 11 limits** section.
+Spec 0157 (approved 2026-12-06) changes two words below: an empty chat says "No messages posted."
+and the Hall button is **Open Hall of Champions**; the body is unchanged.
 
 **Owner decisions** (2026-12-03, by prompt):
 

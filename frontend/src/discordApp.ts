@@ -1,6 +1,7 @@
 // Owner, 2026-12-06 ("App first, then browser"): the Discord buttons (JOIN
-// LOBBY DISCORD, every Join voice) open the Discord desktop app when it is
-// installed, and the same channel in the browser when it is not.
+// LOBBY VOICE CHAT, JOIN ROOM VOICE CHAT, the game menu's Join voice) open
+// the Discord desktop app when it is installed, and the same channel in the
+// browser when it is not.
 //
 // Discord's app answers its own discord:// links. A page cannot ask whether
 // the app is installed, so the click tries the app and watches the page: if

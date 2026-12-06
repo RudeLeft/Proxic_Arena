@@ -198,8 +198,8 @@ export function DiscordPanel() {
                 onChange={(event) => setInviteUrl(event.target.value)}
               />
               <span className="pa-admin-email-hint">
-                Shown to players under the Join Lobby Discord button: "First time? Join the Proxic
-                Discord server first."
+                Shown to players under the Join Lobby Voice Chat button: "First time? Join the
+                Proxic Discord server first."
               </span>
             </div>
 

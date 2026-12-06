@@ -7,6 +7,9 @@ Built after 0153 and 0154.
 **1.87.1** (2026-12-06): the Lobby box renamed **Voice Chat** (owner, in chat) and the Discord buttons
 made "app first, then browser" (owner, by prompt), both recorded under "The Lobby Voice box" below.
 Spec 0156 (approved 2026-12-06) adds Link Discord and the bot's move on Join voice.
+Spec 0157 (approved 2026-12-06) changes the words below: JOIN LOBBY VOICE CHAT / "Opens in Discord"
+(the headset badge moved to the title), "No players connected.", and JOIN ROOM VOICE CHAT on the
+rooms (the game menu keeps "Join voice").
 
 **Owner request** (2026-12-05): "Can you investigate if it is possible to setup a discord server … so
 people in the proxic lobby can join a channel and anytime a room is created it dynamically creates a

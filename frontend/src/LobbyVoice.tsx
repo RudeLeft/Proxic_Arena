@@ -11,6 +11,13 @@
 // channel in Discord. With Discord not set up or down there is no box and no
 // button at all; with only the live list down, "Voice list unavailable" and
 // the button still works.
+//
+// Spec 0157 (owner, by prompt, 2026-12-06; canvas
+// lobby-voice-chat-words-hourglass): the blue headset badge sits in front of
+// the title (it left the button), the button says JOIN LOBBY VOICE CHAT and
+// "Opens in Discord", an empty channel "No players connected.", and a room's
+// button JOIN ROOM VOICE CHAT (the game menu keeps "Join voice"). Every
+// button label stays on one line.
 
 import { useId, useState } from "react";
 import type { LobbyState, VoiceInfo } from "./lobby";
@@ -43,7 +50,9 @@ export function LobbyVoice({ voice }: { voice: VoiceInfo | null }) {
     <section className="pa-panel pa-voice" aria-labelledby={headingId}>
       <div className="pa-panel-head pa-voice-head">
         <h2 id={headingId} className="pa-panel-title">
-          <SpeakerIcon />
+          <span className="pa-title-badge pa-title-badge-voice" aria-hidden="true">
+            <HeadsetIcon />
+          </span>
           Voice Chat
         </h2>
         {voice.live && (
@@ -56,7 +65,7 @@ export function LobbyVoice({ voice }: { voice: VoiceInfo | null }) {
       <div className="pa-voice-body">
         {!voice.live && <p className="pa-voice-empty">Voice list unavailable</p>}
         {voice.live && people.length === 0 && (
-          <p className="pa-voice-empty">Nobody in voice yet. Be the first.</p>
+          <p className="pa-voice-empty">No players connected.</p>
         )}
         {listed.length > 0 && (
           <ul
@@ -107,12 +116,9 @@ export function LobbyVoice({ voice }: { voice: VoiceInfo | null }) {
           rel="noopener noreferrer"
           onClick={discordClick(voice.lobbyUrl)}
         >
-          <span className="pa-voice-join-icon" aria-hidden="true">
-            <HeadsetIcon />
-          </span>
           <span className="pa-voice-join-words">
-            <span className="pa-voice-join-title">Join Lobby Discord</span>
-            <span className="pa-voice-join-sub">Voice chat · opens in Discord</span>
+            <span className="pa-voice-join-title">Join Lobby Voice Chat</span>
+            <span className="pa-voice-join-sub">Opens in Discord</span>
           </span>
           <span className="pa-voice-join-go" aria-hidden="true">
             ↗
@@ -158,7 +164,7 @@ export function JoinVoice({
       aria-label={label}
     >
       <i aria-hidden="true" className="pa-voice-dot" />
-      Join voice
+      Join Room Voice Chat
     </a>
   );
 }
@@ -192,28 +198,37 @@ export function OwnRoomVoice({
       data-voice={voice.plan ?? undefined}
     >
       <i aria-hidden="true" className="pa-voice-dot" />
-      {voice.inVoice ? "In voice" : voice.moving ? "Joining…" : "Join voice"}
+      {voice.inVoice ? "In voice" : voice.moving ? "Joining…" : "Join Room Voice Chat"}
     </a>
   );
 }
 
-function SpeakerIcon() {
+/** The canvas's headset (spec 0157), white, in the round Discord-blue badge. */
+function HeadsetIcon() {
   return (
-    <svg className="pa-voice-speaker" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
       <path
-        fill="currentColor"
-        d="M11 4.5 6.5 8.5H3v7h3.5l4.5 4V4.5Zm3.5 3.3a5 5 0 0 1 0 8.4l-1-1.5a3.2 3.2 0 0 0 0-5.4l1-1.5Zm2.2-3a8.6 8.6 0 0 1 0 14.4l-1-1.5a6.8 6.8 0 0 0 0-11.4l1-1.5Z"
+        fill="#fff"
+        d="M12 3a8 8 0 0 0-8 8v5.5A2.5 2.5 0 0 0 6.5 19H8v-6.5H5.6V11a6.4 6.4 0 0 1 12.8 0v1.5H16V19h1.5a2.5 2.5 0 0 0 2.5-2.5V11a8 8 0 0 0-8-8Z"
       />
     </svg>
   );
 }
 
-function HeadsetIcon() {
+/** The canvas's chat bubble with text lines (spec 0157), gold, for the lobby Chat's title. */
+export function ChatBubbleIcon() {
   return (
-    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
       <path
-        fill="currentColor"
-        d="M12 3a8 8 0 0 0-8 8v6a3 3 0 0 0 3 3h1v-7H6v-2a6 6 0 0 1 12 0v2h-2v7h1a3 3 0 0 0 3-3v-6a8 8 0 0 0-8-8Z"
+        fill="#f0c27a"
+        d="M4 4.5h16a1.5 1.5 0 0 1 1.5 1.5v9.5A1.5 1.5 0 0 1 20 17H10l-4.6 3.6c-.4.3-.9 0-.9-.4V17H4a1.5 1.5 0 0 1-1.5-1.5V6A1.5 1.5 0 0 1 4 4.5Z"
+      />
+      <path
+        d="M6.5 8.6h11M6.5 12h7.5"
+        fill="none"
+        stroke="#2b3442"
+        strokeWidth="1.6"
+        strokeLinecap="round"
       />
     </svg>
   );

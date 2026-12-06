@@ -3433,6 +3433,12 @@ img.bf-makes-pip {
   width: 66%;
   height: 66%;
 }
+/* Spec 0157 -- hourglass B fills its circle as on the canvas (16 px in 20). */
+.bf-fan-time-g svg.pa-hourglass,
+.bf-badge-g svg.pa-hourglass {
+  width: 80%;
+  height: 80%;
+}
 .bf-fan-time-n {
   font:
     700 calc(var(--card-h) * 0.198) / 1 Inter,

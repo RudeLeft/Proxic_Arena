@@ -1976,12 +1976,9 @@
   border: 1px dashed var(--pa-line-strong);
   color: var(--pa-muted);
 }
+/* Spec 0157 -- hourglass B ("glass only") draws its own colours. */
 .pa-start-wait svg {
   flex: none;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.6;
-  stroke-linecap: round;
 }
 /* Spec 0019 (1) — exactly the waiting box beside it, a spinner for the hourglass. */
 .pa-start-loading {
@@ -6038,14 +6035,31 @@ main.pa-main.pa-account {
   /* Chat keeps at least its 240 px and the gap: the opened list gives way. */
   max-height: calc(100% - 256px);
 }
-.pa-voice-head .pa-panel-title {
+.pa-voice-head .pa-panel-title,
+.pa-chat-title {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
 }
-.pa-voice-speaker {
-  color: #8f98ff;
+/* Spec 0157 -- the round badge in front of the Voice Chat and Chat titles
+   (canvas lobby-voice-chat-words-hourglass, sections 1 and 2): the same
+   size, so the two titles line up. */
+.pa-title-badge {
+  display: flex;
   flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+}
+.pa-title-badge-voice {
+  background: #5865f2;
+  box-shadow: 0 0 0 2px rgb(88 101 242 / 25%);
+}
+.pa-title-badge-chat {
+  background: #2b3442;
+  box-shadow: 0 0 0 2px rgb(240 194 122 / 18%);
 }
 .pa-voice-count {
   margin-left: auto;
@@ -6186,22 +6200,13 @@ main.pa-main.pa-account {
 .pa-voice-join:focus-visible {
   background: linear-gradient(#7680f7, #5a64ea);
 }
-.pa-voice-join-icon {
-  display: flex;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  background: rgb(255 255 255 / 18%);
-}
 .pa-voice-join-words {
   display: flex;
   flex-direction: column;
   min-width: 0;
 }
 .pa-voice-join-title {
+  white-space: nowrap;
   font-family: var(--pa-display);
   font-weight: 700;
   font-size: var(--pa-size-md);
@@ -6246,6 +6251,12 @@ main.pa-main.pa-account {
 }
 .pa-room-top .pa-room-voice {
   margin-left: auto;
+}
+/* Spec 0157 -- owner: every button label stays on one line. */
+.pa-voice-btn,
+.pa-btn-hall {
+  flex: none;
+  white-space: nowrap;
 }
 /* Spec 0156 -- Admin's Discord box: the redirect address to copy into the Developer Portal. */
 .pa-admin-discord-redirect {

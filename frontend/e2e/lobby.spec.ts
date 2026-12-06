@@ -373,7 +373,7 @@ test("an invitation reaches you on another page as the pop-up, and Accept seats 
   // invitation is the pop-up (UI-004: your way in from any page); Accept
   // seats you and takes you to the Lobby.
   await twoPlayers(browser, async (host, guest) => {
-    await guest.getByRole("link", { name: "Hall of Champions" }).click();
+    await guest.getByRole("link", { name: "Hall of Champions", exact: true }).click();
     await expect(guest).toHaveURL(/\/hall$/);
     await openRoom(host, "Top Bar Table");
     await players(host)
@@ -595,7 +595,7 @@ test("the Hall of Champions has its own page, fits one screen, and the season le
   await openLobby(page);
   await expect(page.getByRole("region", { name: "This season" })).toHaveCount(0);
 
-  await page.getByRole("link", { name: "Hall of Champions" }).click();
+  await page.getByRole("link", { name: "Hall of Champions", exact: true }).click();
   await expect(page).toHaveURL(/\/hall$/);
   const hall = (await (await page.request.get("/api/hall")).json()) as {
     season: { number: number; places: { place: number; userId: string }[] };

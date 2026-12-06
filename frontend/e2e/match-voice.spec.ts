@@ -22,6 +22,12 @@
 // Join voice moves the (linked) guest, and leaving their seat after the game
 // puts them back in Lobby.
 //
+// Spec 0157 -- the words: JOIN LOBBY VOICE CHAT ("Opens in Discord", no icon,
+// the headset badge before the title), "No players connected.", the Chat's
+// bubble badge, and JOIN ROOM VOICE CHAT on Your room, the Open Rooms card
+// and the Games Being Played row, each measured on one line with 20% to
+// spare (e2e/oneLine.ts).
+//
 // PROXIC_VOICE_SHOTS=<folder> also saves the owner's screenshots there.
 
 import { test, expect, type BrowserContext, type Page } from "@playwright/test";
@@ -29,7 +35,8 @@ import { existsSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { DiscordStandIn, GUILD } from "./discord-stand-in";
 import { FALLBACK_MS } from "../src/discordApp";
-import { secondPassword, secondUser, signIn, signInAs } from "./helpers";
+import { extraPlayers, secondPassword, secondUser, signIn, signInAs } from "./helpers";
+import { expectOneLine } from "./oneLine";
 import {
   clearEverything,
   csrfOf,
@@ -205,9 +212,10 @@ test("Link Discord, then Join voice in your room moves you in with no Discord wi
     await host.goto("/play");
     await openRoom(host, "Rude's Table");
     const room = yourRoom(host);
-    const join = room.getByRole("link", { name: /voice for Rude's Table/ });
+    const join = room.getByRole("link", { name: /(Voice Chat|voice) for Rude's Table/ });
     await expect(join).toBeVisible({ timeout: 60_000 });
     await expect(join).toHaveAttribute("data-voice", "open");
+    await expect(join).toHaveText("Join Room Voice Chat");
     const lobby = standIn.named("Lobby")[0]!;
     const table = standIn.named("Rude's Table")[0]!;
 
@@ -277,7 +285,7 @@ test("Voice Chat lists who is in voice, and Join voice opens the table's channel
     await host.goto("/play");
     const box = host.getByRole("region", { name: "Voice Chat" });
     await expect(box).toBeVisible({ timeout: 120_000 });
-    await expect(box.getByText("Nobody in voice yet. Be the first.")).toBeVisible({
+    await expect(box.getByText("No players connected.")).toBeVisible({
       timeout: 90_000,
     });
     await expect(box.getByText("empty")).toBeVisible();
@@ -292,8 +300,18 @@ test("Voice Chat lists who is in voice, and Join voice opens the table's channel
     expect(boxAt!.y + boxAt!.height).toBeLessThanOrEqual(chatAt!.y);
     expect(chatAt!.height).toBeGreaterThan(240);
 
+    // Spec 0157 -- the headset badge before the title, the button's words with no icon, on one line.
+    await expect(box.locator("h2 > .pa-title-badge-voice svg")).toBeVisible();
+    const lobbyJoin = box.getByRole("link", { name: /Join Lobby Voice Chat/ });
+    await expect(lobbyJoin.locator("svg")).toHaveCount(0);
+    await expect(lobbyJoin.locator(".pa-voice-join-sub")).toHaveText("Opens in Discord");
+    await expectOneLine(lobbyJoin.locator(".pa-voice-join-title"));
+    await expect(
+      host.getByRole("region", { name: "Chat", exact: true }).locator("h2 > .pa-title-badge-chat"),
+    ).toBeVisible();
+
     // The big button opens the Lobby channel in Discord.
-    expect(await opens(host, box.getByRole("link", { name: /Join Lobby Discord/ }))).toBe(
+    expect(await opens(host, box.getByRole("link", { name: /Join Lobby Voice Chat/ }))).toBe(
       `https://discord.com/channels/${GUILD}/${lobby.id}`,
     );
 
@@ -381,15 +399,41 @@ test("Voice Chat lists who is in voice, and Join voice opens the table's channel
     await guestMenu.getByRole("button", { name: "Game menu" }).click();
     expect(guestTabs).toBe(0);
 
+    // Spec 0157 -- the game in Games Being Played, its JOIN ROOM VOICE CHAT on one line.
+    // Seen by a third player in the Lobby (your own game is not listed there for you).
+    const viewer = extraPlayers[0]!;
+    const lobbyTab = await (await browser.newContext()).newPage();
+    await noRealDiscord(lobbyTab.context());
+    await signInAs(lobbyTab, viewer.name, viewer.password);
+    if (new URL(lobbyTab.url()).pathname !== "/play") await lobbyTab.goto("/play");
+    const gameRow = lobbyTab
+      .locator(".pa-game-row")
+      .filter({ has: lobbyTab.getByRole("link", { name: /^Join Room Voice Chat for / }) });
+    await expect(gameRow).toHaveCount(1, { timeout: 60_000 });
+    const gameJoin = gameRow.getByRole("link", { name: /^Join Room Voice Chat for / });
+    await expect(gameJoin).toHaveText("Join Room Voice Chat");
+    expect(await opens(lobbyTab, gameJoin)).toBe(tableUrl);
+    await expectOneLine(gameJoin);
+    await shot(lobbyTab, "games-being-played-join-voice", gameRow);
+    await lobbyTab.context().close();
+
     // The game ends; the room stays open, and so does its channel.
     await guestMenu.getByRole("button", { name: "Game menu" }).click();
     await guestMenu.getByRole("button", { name: "Abandon match" }).click();
     await guestMenu.getByRole("button", { name: "Yes, abandon the match" }).click();
     await host.goto("/play");
     const mine = host.locator(".pa-room-mine");
-    const roomJoin = mine.getByRole("link", { name: /^Join voice for / });
+    const roomJoin = mine.getByRole("link", { name: /^Join Room Voice Chat for / });
     await expect(roomJoin).toBeVisible({ timeout: 60_000 });
     expect(await roomJoin.getAttribute("href")).toBe(tableUrl);
+    // Spec 0157 -- on one line, beside the room's name and status, not wrapped below them.
+    await expect(roomJoin).toHaveText("Join Room Voice Chat");
+    await expectOneLine(roomJoin);
+    const [titleAt, joinAt] = [
+      await mine.locator(".pa-room-title").boundingBox(),
+      await roomJoin.boundingBox(),
+    ];
+    expect(joinAt!.y).toBeLessThan(titleAt!.y + titleAt!.height);
     await shot(host, "your-room-join-voice");
 
     // The guest leaves; the room is in their Open Rooms, with Join voice too.
@@ -400,9 +444,11 @@ test("Voice Chat lists who is in voice, and Join voice opens the table's channel
     standIn.join(guestMe.id, guestMe.name, null);
     const card = guest
       .locator(".pa-room-card")
-      .filter({ has: guest.getByRole("link", { name: /^Join voice for / }) });
+      .filter({ has: guest.getByRole("link", { name: /^Join Room Voice Chat for / }) });
     await expect(card).toHaveCount(1, { timeout: 30_000 });
-    expect(await opens(guest, card.getByRole("link", { name: /^Join voice for / }))).toBe(tableUrl);
+    const cardJoin = card.getByRole("link", { name: /^Join Room Voice Chat for / });
+    expect(await opens(guest, cardJoin)).toBe(tableUrl);
+    await expectOneLine(cardJoin);
     expect([...standIn.channels.values()].filter((c) => c.parent_id === tables.id)).toHaveLength(1);
     await shot(guest, "open-rooms-join-voice");
 
@@ -411,14 +457,14 @@ test("Voice Chat lists who is in voice, and Join voice opens the table's channel
     standIn.dropGateway();
     await expect(box.getByText("Voice list unavailable")).toBeVisible({ timeout: 30_000 });
     await expect(box.getByRole("listitem")).toHaveCount(0);
-    expect(await opens(host, box.getByRole("link", { name: /Join Lobby Discord/ }))).toBe(
+    expect(await opens(host, box.getByRole("link", { name: /Join Lobby Voice Chat/ }))).toBe(
       `https://discord.com/channels/${GUILD}/${lobby.id}`,
     );
     await shot(host, "lobby-voice-unavailable", box);
     // Last, as a prompt could hold later clicks: no Discord app here, so the browser tab.
     await appFallsBack(
       host,
-      box.getByRole("link", { name: /Join Lobby Discord/ }),
+      box.getByRole("link", { name: /Join Lobby Voice Chat/ }),
       `https://discord.com/channels/${GUILD}/${lobby.id}`,
     );
     standIn.gatewayDown = false;

@@ -2,8 +2,8 @@
 
 With this done, the Arena makes a Discord voice channel for every room,
 named after the room, under a **Proxic Tables** category in your Discord
-server. Each room, and the game screen's menu, gets a **Join voice**
-button. One minute after a room closes, everyone still in its channel is
+server. Each room gets a **Join Room Voice Chat** button, and the game
+screen's menu a **Join voice** (spec 0157's words). One minute after a room closes, everyone still in its channel is
 moved to the permanent **Lobby** voice channel and the table's channel is
 deleted. The Lobby page gets a **Voice Chat** box above Chat that shows
 who is in the Lobby voice channel.
@@ -107,7 +107,7 @@ off**, the box wins and those lines are ignored.
 
 ## 8. An invitation link for players
 
-Players need to be in your Discord server once before Join voice can take
+Players need to be in your Discord server once before a voice button can take
 them into a channel. The Voice Chat box shows them this link
 ("First time? Join the Proxic Discord server first.").
 
@@ -125,7 +125,7 @@ them into a channel. The Voice Chat box shows them this link
    **Proxic Tables** category.
 3. Open a room in the Arena: a voice channel with the room's name appears
    under Proxic Tables within a few seconds, and the room shows
-   **Join voice**.
+   **Join Room Voice Chat**.
 4. Join the **Lobby** voice channel in Discord: within a second you appear
    in the Voice Chat box.
 
@@ -148,10 +148,11 @@ Secret of step 10.)
 ## 10. Let players link their Discord (spec 0156, about two minutes)
 
 With this, players get a **Link Discord** button on their Account page.
-Once linked, a player who is in **Lobby** voice and clicks **Join voice**
-in their own room is moved into the table's voice by the bot, with no
-Discord window. Leaving the room puts them back in Lobby. Nobody is ever
-moved without clicking Join voice first, and nobody is pulled out of any
+Once linked, a player who is in **Lobby** voice and clicks **Join Room
+Voice Chat** in their own room (or **Join voice** in the game menu) is
+moved into the table's voice by the bot, with no Discord window. Leaving
+the room puts them back in Lobby. Nobody is ever moved without clicking
+one of those first, and nobody is pulled out of any
 other channel (a music channel, say).
 
 1. In the Arena: **Admin** → **Server and Checks** → the **Discord** box.

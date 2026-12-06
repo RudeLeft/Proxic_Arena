@@ -23,6 +23,7 @@ import { PICKER, REACTIONS } from "./chatEmoji";
 import { Avatar } from "./avatars";
 import { setTitleCount } from "./tabTitle";
 import { andList, capitalNumber } from "./words";
+import { ChatBubbleIcon } from "./LobbyVoice";
 
 /** Within this many pixels of the bottom counts as reading the latest line. */
 const BOTTOM_SLACK = 24;
@@ -165,7 +166,14 @@ export function ChatPanel({
       <div className="pa-panel-head">
         {/* Spec 0133 (7) -- on a page, the panel title in the card-title face;
             the game's chat keeps its own look. */}
-        <h2 id={headingId} className={look === "page" ? "pa-panel-title" : undefined}>
+        <h2 id={headingId} className={look === "page" ? "pa-panel-title pa-chat-title" : undefined}>
+          {/* Spec 0157 -- on a page, the gold chat bubble in a round badge, the
+              Voice Chat headset's size; the game's chat is unchanged. */}
+          {look === "page" && (
+            <span className="pa-title-badge pa-title-badge-chat" aria-hidden="true">
+              <ChatBubbleIcon />
+            </span>
+          )}
           {title}
         </h2>
         {/* Spec 0140 (1): the unread count is a notice and stays; the
@@ -176,7 +184,7 @@ export function ChatPanel({
       </div>
       <div className="pa-chat-log" role="log" ref={logRef} onScroll={scrolled}>
         {items.length === 0 && look === "page" && (
-          <p className="pa-chat-empty">No messages yet. Say hello.</p>
+          <p className="pa-chat-empty">No messages posted.</p>
         )}
         {items.map((item) => {
           if (item.kind === "new") {

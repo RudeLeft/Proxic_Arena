@@ -14,6 +14,7 @@ import type { Box } from "./layout";
 import type { FanCard, FanMore, FanZone } from "./pileFan";
 import { paced } from "./motion";
 import { capitalNumber, countWords } from "../words";
+import { Hourglass } from "../Hourglass";
 
 /** The canvas's corner signs: an exile star on blue, a tombstone on grey. */
 const SIGN: Record<FanZone, ReactNode> = {
@@ -25,19 +26,6 @@ const SIGN: Record<FanZone, ReactNode> = {
   ),
   graveyard: <path d="M5 18 V8 A5 5 0 0 1 15 8 V18 Z" fill="#eeeeee" />,
 };
-
-/** The canvas's hourglass, on the time badge. */
-const HOURGLASS = (
-  <svg viewBox="0 0 20 20" aria-hidden="true">
-    <path
-      d="M5 2.5 H15 M5 17.5 H15 M6.2 2.5 C6.2 7.5 13.8 12.5 13.8 17.5 M13.8 2.5 C13.8 7.5 6.2 12.5 6.2 17.5"
-      fill="none"
-      stroke="#fff"
-      strokeWidth="2.2"
-      strokeLinecap="round"
-    />
-  </svg>
-);
 
 /** Amendment 1 -- the gold-rimmed squares (0076's look): what the card is, there. */
 const SQUARE: Record<"foretold" | "plotted" | "ability", ReactNode> = {
@@ -147,7 +135,10 @@ export function FanCardView({
       )}
       {card.how === "suspended" && card.time !== null && (
         <span className="bf-fan-time" data-time={card.time} aria-hidden="true">
-          <span className="bf-fan-time-g">{HOURGLASS}</span>
+          <span className="bf-fan-time-g">
+            {/* Spec 0157 -- hourglass B, "glass only". */}
+            <Hourglass />
+          </span>
           <span className="bf-fan-time-n">{card.time}</span>
         </span>
       )}
