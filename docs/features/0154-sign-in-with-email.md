@@ -232,5 +232,8 @@ instead of being sent, so a run can follow a confirmation link.
   ROADMAP's flake list), speed 16 of 16; the five files then passed alone, 33 of 33. Run 4: the gate
   passed; browser 182 passed, 3 failed (blank pages again; the trace shows the server answering
   sign-in in 4.2 s and "who am I" in 11.2 s, and 25 page files never answered), speed 16 of 16; the
-  two files passed alone (10 of 10). Every browser spec passed in at least one full run, and every
-  failure passed alone; **no single preflight run was all green** (see the report).
+  two files passed alone (10 of 10). Run 5 stopped at the gate on this file's own line numbers in
+  the new flake row (EVID-006; pinned). **Run 6, on a754d3f3 with a clean tree: PASSED** in 54 min:
+  the whole gate (server tests in three parts, worker tests both orders, tsc, eslint, prettier,
+  vitest, vite build, every script check), browser 185 passed, 0 failed, 7 skipped (all CI's own),
+  speed specs 16 of 16.
