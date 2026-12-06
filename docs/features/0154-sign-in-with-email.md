@@ -149,6 +149,11 @@ with `arena-admin list` (it shows "(no email)") and decide whether to fix some f
 Admin. The alternative (the list in one release, V045 in the next) is not needed with the hold, and
 would ship the same code twice.
 
+**Owner, by prompt, 2026-12-05:** pages as built, "Approve the pages". Release plan: "Everyone on the
+live server has an email address"; disabled accounts: "There are no disabled accounts on the live
+server". So one release; the hold is a safety net only (it would still hold if two live accounts
+share an email or a display name, case and spaces ignored).
+
 **Who stopped receiving a username (and never receives an email)** (HID-001):
 `lobby/LobbyHub.kt` `PresenceEntry` (no username field); `lobby/LobbyMessages.kt` `PRESENCE`,
 `PRESENCE_JOINED` / `PRESENCE_LEFT`, `INVITED.from`, `CHAT.from`; `lobby/DirectoryMessages.kt`
