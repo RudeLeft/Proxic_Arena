@@ -4,6 +4,26 @@ What changed for players and for whoever runs the server, in plain
 words, newest first. Each release on GitHub carries the same notes
 (1.43.0 was not published on its own: its notes are in 1.44.0's).
 
+## 1.86.0 — 2026-12-05
+
+Sign in with your email address, and a clearer "An update is coming" notice. Games play as before.
+
+**Signing in**
+- You sign in with your email address and password. Usernames are gone.
+- Other players only ever see your display name, never your email. Display names are now unique: no two players can share one (capitals and spaces don't count as different).
+- Wherever you type a password twice, the second box is called "Confirm password".
+- A wrong email or password says: "The email or password you entered is incorrect."
+- Changing your email on the Account page sends a link to the new address. Nothing changes until you click it, and your old address is told about the change.
+- Invitations and password-reset emails no longer mention a username.
+
+**The update notice**
+- "An update is coming" is now a notice box like the others, on every page, top right. It stays until the update is finished instead of fading away.
+
+**For whoever runs the server**
+- Update as usual (Check for Updates, then Update Stack). Nothing to set.
+- On first start the server switches every account to email sign-in by itself. If two accounts share an email or a display name, it waits instead: Admin → Accounts shows a "Before Email Sign-In" list, everyone can still sign in as before, and the switch happens the moment you fix the last one. No restart needed.
+- Proxic Deck Builder links and sends decks as before.
+
 ## 1.85.0 — 2026-12-05
 
 A new battlefield layout, page titles in title case, and a default picture for players with no avatar. Games play as before.
