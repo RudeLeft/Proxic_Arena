@@ -94,6 +94,8 @@ final class ViewerSnapshot {
 
         // P6-AM — what Forge told THIS viewer, most recent last.
         // Only this seat's own, because a notice can be private.
+        // Since spec 0124 GameHost always passes none: the list stays
+        // on the wire, empty (protocol/README.md).
         JsonArray told = new JsonArray();
         notices.forEach(told::add);
         snapshot.add("notices", told);
@@ -627,16 +629,6 @@ final class ViewerSnapshot {
     }
 
     /**
-     * One card, as this viewer may see it.
-     *
-     * The two checks of §6.44, in order, and the name read only
-     * if both pass. Everything else about the card — that it
-     * exists, who controls it, whether it is tapped — is public
-     * on the battlefield and is sent regardless, because hiding
-     * it would misrepresent the board rather than protect
-     * anything.
-     */
-    /**
      * A card's name as [viewer] may know it, for question labels --
      * P6-I. Face up, its name. Face down, its real name and how it
      * lies for a viewer Forge lets identify it (its controller), and
@@ -968,8 +960,18 @@ final class ViewerSnapshot {
     }
 
     /**
+     * One card, as this viewer may see it.
+     *
+     * The two checks of §6.44, in order, and the name read only
+     * if both pass. Everything else about the card — that it
+     * exists, who controls it, whether it is tapped — is public
+     * on the battlefield and is sent regardless, because hiding
+     * it would misrepresent the board rather than protect
+     * anything.
+     *
      * {@code shown}: Forge revealed this card to this viewer (spec 0045),
-     * so it is known to them wherever it now lies.
+     * so it is known to them wherever it now lies, unless it now lies
+     * face down.
      */
     private static JsonObject describe(Card card, PlayerView viewer, Map<Player, Integer> seatOf, boolean shown) {
         CardView view = card.getView();
@@ -1359,7 +1361,7 @@ final class ViewerSnapshot {
         return words;
     }
 
-    /** Forge's card text without its markup: grey reminder tags, line breaks, CARDNAME. */
+    /** Forge's card text without its markup (the grey reminder tags), and no blank lines. */
     static String plain(String text) {
         if (text == null) {
             return "";

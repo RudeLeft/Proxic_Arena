@@ -21,10 +21,11 @@ import java.util.List;
  * §6.105, §6.189.
  *
  * THE PLAYER TAPS THE LANDS. Forge's own human input works this
- * way and its automatic payment is a button the player presses,
- * implemented by temporarily swapping in the AI controller. Proxic
- * has no such button and no AI: the rules enforce what is legal,
- * and the player decides everything the rules leave open.
+ * way and its automatic payment is a button the player presses
+ * (InputPayMana's Auto, which hands the payment to the AI's
+ * ComputerUtilMana.payManaCost). Proxic has no such button and no
+ * computer player: the rules enforce what is legal, and the player
+ * decides everything the rules leave open.
  *
  * That is not merely cautious. Which land you tap routinely
  * changes the game — a pain land costs life, a creature-land
@@ -324,9 +325,9 @@ final class ManaPayment {
      * call, so it runs directly rather than through
      * `game.getAction().invoke` — that indirection exists in the
      * desktop client to hop off the UI thread, and there is no UI
-     * thread here.
+     * thread here. True when an ability was really activated; false
+     * when nothing was.
      */
-    /** True when an ability was really activated; false when nothing was. */
     private boolean activate(Card card, ManaCostBeingPaid toPay, SpellAbility paidFor, Payments.Payment payment)
             throws InterruptedException {
         byte canUse = acceptableColors(toPay);

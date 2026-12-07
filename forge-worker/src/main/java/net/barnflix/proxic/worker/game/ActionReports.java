@@ -22,8 +22,9 @@ import java.util.Map;
  * cards, reorders it, scries, surveils, puts cards from a hand on top,
  * looks at a hand, makes a player discard, or mills, BOTH players get one
  * sentence naming the player who acted, in the reader's words ("Pat
- * searched their library and put a card into their hand." / "You searched
- * your library and put Goblin Matron into your hand."), and the cards it
+ * searched their library, putting a card into their hand." / "You searched
+ * your library, putting Goblin Matron into your hand." -- spec 0113's
+ * wording), and the cards it
  * moved: face up only where the reader may know them -- their own card,
  * a card now in a public zone, or one Forge revealed to them -- otherwise
  * a back with no name and no id.
@@ -80,7 +81,7 @@ final class ActionReports {
         final java.util.Map<Player, List<Value>> values = new java.util.concurrent.ConcurrentHashMap<>();
         /** Spec 0075 -- the ability the values came from, outside a resolution. */
         SpellAbility from;
-        /** Spec 0075 -- the zone looked at, for an empty look (made for one reader: ActionReports#personal). */
+        /** Spec 0075 -- the zone looked at, for an empty look (made for one reader: render's {@code personal}). */
         String zone;
         /**
          * Spec 0075 -- a look at a hand that had no cards (Duress on an empty
@@ -105,7 +106,11 @@ final class ActionReports {
          * could not pay for: the mana it cost ("{1}"); null for a fizzled spell.
          */
         String unpaid;
-        /** Spec 0100, item 8 -- the spell whose target changed, and its new target (a Card, a Player or a SpellAbility). */
+        /**
+         * Spec 0100, item 8 -- the spell whose target changed, and its new
+         * target (a Card, a Player or a SpellAbility). Spec 0101, item 2
+         * reuses {@code retargeted} for the countered ability's card.
+         */
         String retargeted;
         Object newTarget;
         /** Spec 0102, item 3 -- a skip: the step or phase skipped ("combat"), or null for whole turns ({@code count}). */
@@ -203,7 +208,9 @@ final class ActionReports {
         /**
          * Spec 0102, item 3 (owner, Decided 2) -- a skip effect resolved (a
          * turn skipped: Meditate; a step or phase: Fatespinner, Moment of
-         * Silence): "Bob's spell: you skip your next turn.", told when the
+         * Silence): "Bob's Fatespinner: you skip your next combat.", "Bob's
+         * Meditate: Bob skips their next turn." (the card by its name, spec
+         * 0113 W1-156), told when the
          * effect resolves (Forge says nothing when the turn or step is later
          * skipped), to every player but its controller.
          */
@@ -1295,8 +1302,8 @@ final class ActionReports {
     /**
      * Spec 0102, item 3 (owner, Decided 2) -- a skip effect resolved: Forge
      * put a turn or step replacement into the skipping player's command zone
-     * (SkipTurnEffect, SkipPhaseEffect). "Bob's spell: you skip your next
-     * turn.", "Bob's spell: you skip your combat." (Fatespinner), told now, to
+     * (SkipTurnEffect, SkipPhaseEffect). "Bob's Fatespinner: you skip your
+     * next combat.", "Bob's Meditate: Bob skips their next turn.", told now, to
      * every player but its controller; the card that did it as its picture.
      */
     private Report skipped(SpellAbility sa) {
@@ -1321,7 +1328,7 @@ final class ActionReports {
     }
 
     /**
-     * Spec 0102, item 3 -- "Bob's Fatespinner: you skip your next turn." To
+     * Spec 0102, item 3 -- "Bob's Fatespinner: you skip your next combat." To
      * another reader: "Bob's Fatespinner: Alice skips their next combat."
      * ([card] the card that did it; [player] null: the reader; [step] null: a
      * whole turn, [turns] of them).
@@ -1435,12 +1442,6 @@ final class ActionReports {
         });
     }
 
-    /**
-     * Spec 0075 -- Forge showed [reader] a hand or a library with no cards in
-     * it ("There are no cards in Bob's hand."): a report for that reader
-     * alone, "You looked at Bob's hand. It has no cards." -- whoever made
-     * the look, as its source is the effect resolving (Duress).
-     */
     /**
      * Spec 0097, item 3 (owner) -- [sa], a trigger with a mana cost, was not
      * played: its controller could not pay [cost]. The fizzle window, told
@@ -1584,6 +1585,12 @@ final class ActionReports {
         return entry;
     }
 
+    /**
+     * Spec 0075 -- Forge showed [reader] a hand or a library with no cards in
+     * it ("There are no cards in Bob's hand."): a report for that reader
+     * alone, "You looked at Bob's hand. It has no cards." -- whoever made
+     * the look, as its source is the effect resolving (Duress).
+     */
     void emptyLook(Player reader, Player owner, ZoneType zone) {
         if (reader == null || owner == null || zone == null) {
             return;
@@ -1603,19 +1610,19 @@ final class ActionReports {
     }
 
     /**
-     * Amendment 13 (item 7) -- is [player] the one making the choices for an
-     * effect this class reports, resolving now? Forge's own reveal to them
-     * (Goblin Ringleader's four, Thoughtseize's hand) and its "Looking at
-     * ..." line are then not shown: they chose, and the other player gets
-     * the report.
-     */
-    /**
      * Spec 0104 -- the stack entries (Forge's own objects, by identity, held
      * weakly: gone once resolved) whose hand-exile had a card to choose.
      */
     private static final java.util.Map<Object, Boolean> CHOSE_FROM_HAND =
             java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
 
+    /**
+     * Amendment 13 (item 7) -- is [player] the one making the choices for an
+     * effect this class reports, resolving now? Forge's own reveal to them
+     * (Goblin Ringleader's four, Thoughtseize's hand) and its "Looking at
+     * ..." line are then not shown: they chose, and the other player gets
+     * the report.
+     */
     static boolean choosingNow(Game game, Player player) {
         if (player == null || !game.getStack().isResolving() || game.getStack().isEmpty()) {
             return false;
@@ -1977,16 +1984,13 @@ final class ActionReports {
             if (report.kind == Kind.PHASE && card != null && !move.faceDown()) {
                 wasPublic = true;
             }
-            // Spec 0097, item 4: the card that restarted the game was on the
-            // table as it did -- shown as it was, never where it is now.
             // Spec 0100, item 8: the spell on the stack and its new target were
             // in view as it changed (a face-down one stays a back).
             if (report.kind == Kind.RETARGET && card != null && !move.faceDown()) {
                 wasPublic = true;
             }
-            // Spec 0102, items 2 and 3: the card that ended the turn, made a
-            // skip, or made a player controlled was in view as it did (a
-            // face-down one stays a back).
+            // Spec 0102, item 3: the card that ended the turn or made a skip
+            // was in view as it did (a face-down one stays a back).
             if ((report.kind == Kind.END_TURN || report.kind == Kind.SKIP) && card != null && !move.faceDown()) {
                 wasPublic = true;
             }
@@ -1998,6 +2002,9 @@ final class ActionReports {
                 }
                 wasPublic = card != null && !move.faceDown();
             }
+            // Spec 0097, item 4 and spec 0102, item 2: the card that restarted
+            // the game, or made a player controlled, was on the table as it
+            // did -- shown as it was, never where it is now.
             if (report.kind == Kind.RESTART || report.kind == Kind.CONTROL) {
                 card = report.cards.get(move.cardId());
                 wasPublic = card != null;
@@ -2421,7 +2428,7 @@ final class ActionReports {
         return who + " " + PlainWords.and(verbs) + ".";
     }
 
-    /** "Grizzly Bears to their hand and a card to your hand": the cards by place, hidden ones after the named. */
+    /** "Grizzly Bears to their hand and another card to your hand": the cards by place, hidden ones after the named. */
     private static String objects(List<Went> went, boolean otherBefore) {
         Map<String, List<String>> by = new LinkedHashMap<>();
         Map<String, Integer> backs = new LinkedHashMap<>();
@@ -2741,7 +2748,7 @@ final class ActionReports {
         return hidden == 1 ? "another card" : PlainWords.number(hidden) + " other cards";
     }
 
-    /** "Island, Forest and two other cards", "a card", "nothing": a blank name is a hidden card. */
+    /** "an Island, Goblin Matron and two other cards", "a card", "nothing": a blank name is a hidden card. */
     static String cardWords(List<String> named, int hidden) {
         List<String> names = new ArrayList<>();
         for (String name : named) {

@@ -90,8 +90,7 @@ public final class GameHost {
      * called Pat. `kind` is WINNER, DRAW, NONE or FAILED, and
      * nothing here is inferred from life totals or a dropped
      * connection.
-     */
-    /**
+     *
      * `reason` — P6-AP: FORGE's own account of an ALTERNATE win, the
      * winner's PlayerOutcome ("has won due to effect of 'Laboratory
      * Maniac'"). Carried, never composed here: a result is Forge's,
@@ -128,14 +127,6 @@ public final class GameHost {
     }
 
     /**
-     * Construct the game and start it on its own thread.
-     *
-     * Returns as soon as the thread is started, NOT when the game
-     * is running: the caller waits on {@link #awaitRunning} for
-     * that. Conflating the two would report RUNNING for a game that
-     * threw during its first upkeep.
-     */
-    /**
      * The rules every Proxic game is played under. One place, because
      * Phase 8's proofs that some of Forge's questions cannot arise read
      * them here (UnreachableQuestionsTest): no ante (Forge's default),
@@ -149,6 +140,14 @@ public final class GameHost {
         return rules;
     }
 
+    /**
+     * Construct the game and start it on its own thread.
+     *
+     * Returns as soon as the thread is started, NOT when the game
+     * is running: the caller waits on {@link #awaitRunning} for
+     * that. Conflating the two would report RUNNING for a game that
+     * threw during its first upkeep.
+     */
     public void start(List<Seat> seats, String matchName) {
         // A reached stub must fail THIS match, whatever Forge does
         // with the exception. Set per start, so the host that is
@@ -266,24 +265,6 @@ public final class GameHost {
     }
 
     /**
-     * §6.105, §6.106 — Forge asked for an interaction this
-     * adapter cannot represent.
-     *
-     * Recorded rather than relied upon to propagate. The adapter
-     * throws as well, but Forge's effect and trigger code catches
-     * exceptions in places this project does not control, and when
-     * it does the game plays on with that rule silently skipped.
-     * `publishEnd` reads this BEFORE the winner, so such a game is
-     * reported FAILED with the method name instead of as a win.
-     *
-     * It does not stop the game where it stands: the remaining
-     * decisions are still asked and answered, and the match fails
-     * when the game thread finishes. Interrupting mid-effect would
-     * unwind Forge from inside its own resolution, and a controller
-     * that then threw at every subsequent decision is the §6.189
-     * spin this project measures rather than invites.
-     */
-    /**
      * The game thread died — §6.15, §6.162.
      *
      * A crashed game is a reported result, never a silent hang.
@@ -301,6 +282,24 @@ public final class GameHost {
         failure.compareAndSet(null, t);
     }
 
+    /**
+     * §6.105, §6.106 — Forge asked for an interaction this
+     * adapter cannot represent.
+     *
+     * Recorded rather than relied upon to propagate. The adapter
+     * throws as well, but Forge's effect and trigger code catches
+     * exceptions in places this project does not control, and when
+     * it does the game plays on with that rule silently skipped.
+     * `publishEnd` reads this BEFORE the winner, so such a game is
+     * reported FAILED with the method name instead of as a win.
+     *
+     * It does not stop the game where it stands: the remaining
+     * decisions are still asked and answered, and the match fails
+     * when the game thread finishes. Interrupting mid-effect would
+     * unwind Forge from inside its own resolution, and a controller
+     * that then threw at every subsequent decision is the §6.189
+     * spin this project measures rather than invites.
+     */
     void failUnsupported(String method) {
         failure.compareAndSet(null, new UnsupportedOperationException(
                 "Forge asked for " + method + ", which this adapter does not implement" + whereNow()));
@@ -360,7 +359,7 @@ public final class GameHost {
      * Phase 9 W-17 (Amendment 19) -- the dice rolled lately, public: who
      * rolled, with which card, how many sides, the final results. Each
      * has a number that only grows, so a page tumbles a die once per roll
-     * and both players see the same one. Bounded like the notices.
+     * and both players see the same one. Bounded: the last ROLLS_KEPT.
      */
     private final java.util.Deque<com.google.gson.JsonObject> rolls = new java.util.ArrayDeque<>();
 
@@ -595,13 +594,6 @@ public final class GameHost {
     }
 
     /**
-     * Spec 0105 -- `seat` is passed for (not asked) with something on the
-     * stack. When this pass is the one that lets the top resolve with nobody
-     * asked about it, the boards say it is resting and the game thread waits
-     * the rest out here, before the pass goes back to Forge. True when it
-     * rested (the boards were published).
-     */
-    /**
      * Spec 0105 -- `seat` was asked the priority question and passed: counted
      * as Forge counts it (every player passing in succession resolves the
      * top), never rested on -- somebody was asked while it was on top.
@@ -614,6 +606,13 @@ public final class GameHost {
         }
     }
 
+    /**
+     * Spec 0105 -- `seat` is passed for (not asked) with something on the
+     * stack. When this pass is the one that lets the top resolve with nobody
+     * asked about it, the boards say it is resting and the game thread waits
+     * the rest out here, before the pass goes back to Forge. True when it
+     * rested (the boards were published).
+     */
     boolean restBeforePass(int seat) {
         Game current = game;
         if (current == null) {
@@ -648,13 +647,6 @@ public final class GameHost {
         this.publisher = sink;
     }
 
-    /**
-     * §6.48 — the client is told about a decision it can act on.
-     *
-     * Called from Forge's thread, INSIDE the blocked call. Whatever
-     * the publisher does must not block for long, or the game
-     * thread is held by the transport rather than by the player.
-     */
     /**
      * §6.189 — how many of each KIND have been asked.
      *
@@ -768,20 +760,6 @@ public final class GameHost {
         }
     }
 
-    /**
-     * §6.48 — STATE FIRST, THEN THE QUESTION.
-     *
-     * "A client must not receive an interaction referencing an
-     * object it cannot identify from current state." A decision
-     * names objects by id; if the browser has not been told what
-     * those ids are, the only thing it can do is guess by name,
-     * which §6.47 exists to forbid.
-     *
-     * Publishing here rather than at each call site is what makes
-     * that an invariant instead of a convention: there is one
-     * place a decision leaves this class, and the state goes out
-     * of it first.
-     */
     /**
      * §6.70, §6.71 — which Forge game this is, within one match.
      *
@@ -1208,14 +1186,6 @@ public final class GameHost {
     }
 
     /**
-     * Spec 0079, item 1 -- a spell that fizzled (CR 608.2b: every target
-     * gone or no longer legal), as Forge says when it resolves it
-     * (GameEventSpellResolved's hasFizzled, fired before Forge takes the
-     * spell off the stack): its move off the stack says so, "fizzled". Not a
-     * bestowed or mutating spell -- Forge resolves those as creature spells
-     * instead (MagicStack#resolveStack).
-     */
-    /**
      * Spec 0101, item 2 -- every entry on the stack, by its spell ability's
      * id, as Forge put it there (GameEventSpellAbilityCast); the entry that
      * was resolving as last seen (a Time Stop clears the stack, itself too,
@@ -1358,6 +1328,14 @@ public final class GameHost {
         }
     }
 
+    /**
+     * Spec 0079, item 1 -- a spell that fizzled (CR 608.2b: every target
+     * gone or no longer legal), as Forge says when it resolves it
+     * (GameEventSpellResolved's hasFizzled, fired before Forge takes the
+     * spell off the stack): its move off the stack says so, "fizzled". Not a
+     * bestowed or mutating spell -- Forge resolves those as creature spells
+     * instead (MagicStack#resolveStack).
+     */
     private final java.util.Set<Integer> fizzling =
             java.util.Collections.synchronizedSet(new java.util.HashSet<>());
 
@@ -1567,7 +1545,6 @@ public final class GameHost {
         return null;
     }
 
-    /** Forge's event bus calls this; Guava finds it by the annotation. */
     /**
      * TEST ONLY -- arranges each dealt seat's library when Forge fires
      * GameEventGameStarted: after prepareAllZones shuffled it, before
@@ -1583,6 +1560,7 @@ public final class GameHost {
             this.deals = deals;
         }
 
+        /** Forge's event bus calls this; Guava finds it by the annotation. */
         @com.google.common.eventbus.Subscribe
         public void on(forge.game.event.GameEventGameStarted event) {
             if (dealt) {
@@ -2007,7 +1985,7 @@ public final class GameHost {
     /**
      * Spec 0058, item 2 -- each card in the viewer's OWN hand that costs
      * something other than printed right now carries `costNow` ("{1}{R}")
-     * and `costWhy` ("Costs {1} less: Goblin Warchief"), on every
+     * and `costWhy` ("Costs {1} less (Goblin Warchief)"), on every
      * snapshot, not only with "what will you play". Only the viewer's own
      * hand: it is already theirs to see (HID-001), and the spectator view
      * has no hand. Worked out only on the game thread, because Forge's
@@ -2481,11 +2459,6 @@ public final class GameHost {
     }
 
     /**
-     * Spec 0057, item 3 -- a cost the player chooses to pay: the button's
-     * word ("Sacrifice") and what the ability does, for the window's line.
-     * Set after offerSubject.
-     */
-    /**
      * Spec 0061, item 5 -- what the mana for an ability is for: the window
      * says "Pay {R} " + `pay` ("to cycle Forgotten Cave"), and `then`
      * under it. Set after offerSubject.
@@ -2501,6 +2474,11 @@ public final class GameHost {
         }
     }
 
+    /**
+     * Spec 0057, item 3 -- a cost the player chooses to pay: the button's
+     * word ("Sacrifice") and what the ability does, for the window's line.
+     * Set after offerSubject.
+     */
     void offerCostChoice(String act, String effect) {
         com.google.gson.JsonObject about = subject;
         if (about == null) {
@@ -2656,6 +2634,24 @@ public final class GameHost {
         return null;
     }
 
+    /**
+     * §6.48 — the client is told about a decision it can act on.
+     *
+     * Called from Forge's thread, INSIDE the blocked call. Whatever
+     * the publisher does must not block for long, or the game
+     * thread is held by the transport rather than by the player.
+     *
+     * STATE FIRST, THEN THE QUESTION. "A client must not receive an
+     * interaction referencing an object it cannot identify from
+     * current state." A decision names objects by id; if the browser
+     * has not been told what those ids are, the only thing it can do
+     * is guess by name, which §6.47 exists to forbid.
+     *
+     * Publishing here rather than at each call site is what makes
+     * that an invariant instead of a convention: there is one
+     * place a decision leaves this class, and the state goes out
+     * of it first.
+     */
     void publishDecision(DecisionGate.Pending pending, java.util.Map<String, String> labels) {
         if (pending.searchable()) {
             java.util.List<String> ids = new java.util.ArrayList<>(pending.options());
@@ -2887,7 +2883,7 @@ public final class GameHost {
             return "NO_SEAT";
         }
         Player conceding = player;
-        // Spec 0105 -- a rest on the stack runs this within 20 ms (StackRests#sleep
+        // Spec 0105 -- a rest on the stack runs this within 20 ms (StackRests#piece
         // runs the interjections as it waits) and then ends: the game is over.
         gate.interject(() -> {
             if (g.isGameOver()) {

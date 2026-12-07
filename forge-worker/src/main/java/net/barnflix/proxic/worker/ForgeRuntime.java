@@ -517,26 +517,6 @@ public final class ForgeRuntime {
     }
 
     /**
-     * Resolve one deck entry.
-     *
-     * <p><b>The printing check is the point of this method.</b> Phase
-     * 0A measured that Forge's lookup does NOT return null for a bad
-     * set or collector number — it quietly returns some other
-     * printing of the same name:
-     *
-     * <pre>
-     *   Forest + KTK + 261  ->  TRK/325   different set
-     *   Lightning Bolt + ZZZ + 999  ->  SLZ/63   set does not exist
-     * </pre>
-     *
-     * For gameplay that substitution is harmless; one Lightning Bolt
-     * plays like another. For Proxic it is not: the printing is what
-     * the player chose and what their artwork is keyed to. So the
-     * returned card is CHECKED against what was asked for, and a
-     * mismatch is an import outcome rather than a silent success
-     * (§2.49).
-     */
-    /**
      * A card by name, and set and number when given. Forge files
      * Contraptions and Attractions with its "variant" cards (planes,
      * schemes...), so those two -- and only those, Phase 8 Amendment 3 --
@@ -561,6 +541,26 @@ public final class ForgeRuntime {
                 : db.getCard(name, setCode, collectorNumber);
     }
 
+    /**
+     * Resolve one deck entry.
+     *
+     * <p><b>The printing check is the point of this method.</b> Phase
+     * 0A measured that Forge's lookup does NOT return null for a bad
+     * set or collector number — it quietly returns some other
+     * printing of the same name:
+     *
+     * <pre>
+     *   Forest + KTK + 261  ->  TRK/325   different set
+     *   Lightning Bolt + ZZZ + 999  ->  SLZ/63   set does not exist
+     * </pre>
+     *
+     * For gameplay that substitution is harmless; one Lightning Bolt
+     * plays like another. For Proxic it is not: the printing is what
+     * the player chose and what their artwork is keyed to. So the
+     * returned card is CHECKED against what was asked for, and a
+     * mismatch is an import outcome rather than a silent success
+     * (§2.49).
+     */
     public Resolution resolve(String requestedName, String setCode, String collectorNumber) {
         ensureLoaded();
         StaticData data = StaticData.instance();

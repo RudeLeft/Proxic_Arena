@@ -11,17 +11,12 @@ import java.util.concurrent.atomic.AtomicInteger;
 /**
  * One seat's decisions — PHASE_06 §6.20, §6.105.
  *
- * THIS SLICE ANSWERS THE START AND NOTHING ELSE. The job here is
- * LAUNCHING → RUNNING: get a real Forge game constructed, started,
- * and as far as its first priority window, which is §6.17's
- * "Forge is alive and authoritative; gameplay input may occur".
- *
- * Routing decisions to a browser is the next slice. Until it
- * exists, both seats pass priority, which means a real game of
- * Magic is played to a real Forge-reported conclusion with nobody
- * doing anything — the players deck out. That is a weak game and a
- * strong proof: Forge ran it, Forge ended it, and Forge said who
- * lost (§6.149).
+ * Every decision Forge asks of this seat goes to the player through
+ * the gate (host.gate().ask) and the page; nothing here chooses for
+ * them. The first priority window marks the match RUNNING
+ * (host.markRunning, in chooseSpellAbilityToPlay), §6.17's "Forge is
+ * alive and authoritative; viewer state exists and gameplay input may
+ * occur". Forge ends the game and says who lost (§6.149).
  *
  * EVERYTHING ELSE INHERITS THE LOUD FAILURE from the generated
  * base, and that is the design rather than an omission. §6.105
@@ -369,10 +364,11 @@ public final class MatchController extends GeneratedControllerBase {
      * Spec 0058, item 2 -- what a card in [player]'s hand would cost to
      * cast right now, when that is not its printed cost: Forge's own
      * reckoning, the same test-mode call the "what will you play" costs
-     * use (above), for the card's ordinary cast. Returns {cost, why} or
+     * use (ComputerUtilMana.calculateManaCost, in
+     * chooseSpellAbilityToPlay), for the card's ordinary cast. Returns {cost, why} or
      * null when it costs what it says. Nothing here decides anything.
      *
-     * `why` is plain words: "Costs {1} less: Goblin Warchief". The cards
+     * `why` is plain words: "Costs {1} less (Goblin Warchief)". The cards
      * named are those whose cost-changing static abilities Forge itself
      * says apply to this spell (CostAdjustment.checkRequirement, see
      * COST_APPLIES); when that cannot be asked the change is stated
@@ -511,7 +507,7 @@ public final class MatchController extends GeneratedControllerBase {
         // Phase 0A added that section because Forge's safety valve
         // is AI-only: PhaseHandler's priority loop ends with
         //
-        //     } while (loopCount < 999 || !controller.isAI());
+        //     } while (loopCount < 999 || !pPlayerPriority.getController().isAI());
         //
         // so for a non-AI controller the condition is permanently
         // true. A controller that never makes progress spins at
@@ -587,8 +583,8 @@ public final class MatchController extends GeneratedControllerBase {
             for (SpellAbility sa : card.getAllPossibleAbilities(player, true)) {
                 // Owner decision 2026-10-20: do not offer what the RULES
                 // forbid right now. These are the two checks Forge itself
-                // makes the moment an action is chosen (its
-                // HumanPlaySpellAbility), and refuses it on: "can't be
+                // makes the moment an action is chosen
+                // (PlaySpellAbility.playAbility), and refuses it on: "can't be
                 // cast / activated" effects -- Pithing Needle, Silence --
                 // and casting timing. getAllPossibleAbilities consults
                 // neither, so a Needled ability was offered, clicked,
@@ -1027,10 +1023,13 @@ public final class MatchController extends GeneratedControllerBase {
      * WHO OR WHAT this is aimed at — §6.93, §6.50.
      *
      * "Legal targets come from Forge." Every candidate here is
-     * `TargetRestrictions.getAllCandidates`, unfiltered and
-     * unreordered; this method decides nothing about legality and
-     * could not, because deciding it would make Proxic a second
-     * rules engine (§6.50).
+     * `TargetRestrictions.getAllCandidates`, unreordered, plus the
+     * spells on the stack Forge's canTargetSpellAbility accepts; the
+     * only ones left out are targets already chosen, those the
+     * caller's `filter` refuses, and a card on the stack, offered as
+     * its spell instead (spec 0116). This method decides nothing
+     * about legality and could not, because deciding it would make
+     * Proxic a second rules engine (§6.50).
      *
      * Forge's own human path is TargetSelection, which lives in
      * forge-gui and takes a PlayerControllerHuman, so it cannot be
@@ -1545,7 +1544,8 @@ public final class MatchController extends GeneratedControllerBase {
 
     /**
      * How much of a divided amount goes to `target` -- Forge's own
-     * question ("Select how much damage to deal to ..."): 1 up to [most].
+     * question (InputSelectTargets' "Select how much damage to deal
+     * to ..."), in divideWords' words (spec 0113 W1-184): 1 up to [most].
      * One possible answer is not asked. Returns false if the player
      * backs out.
      */
@@ -1648,8 +1648,9 @@ public final class MatchController extends GeneratedControllerBase {
      * send the board first, so both see what was cast (owner 2026-10-22 --
      * a spell nobody could answer resolved before it was ever drawn, and
      * read as being skipped; the page holds it a moment). Both ways of
-     * passing for a player come here: nothing at all to do, and the
-     * player's stops. Public: the stack is.
+     * passing for a player come here (nothing at all to do, and the
+     * player's stops) unless the stack rests first (spec 0105,
+     * host.restBeforePass). Public: the stack is.
      */
     private void showTheirStack() {
         forge.game.zone.MagicStack stack = player.getGame().getStack();
@@ -1663,10 +1664,12 @@ public final class MatchController extends GeneratedControllerBase {
      * THE PLAYER TAPS THE LANDS — §6.91, §6.105.
      *
      * Forge's human input asks for permanents one at a time and
-     * offers automatic payment only as a BUTTON, implemented by
-     * swapping in the AI controller. Proxic has no such button and
-     * no AI in the worker: the rules enforce what is legal and the
-     * player decides everything the rules leave open.
+     * offers automatic payment only as a BUTTON (InputPayMana's Auto,
+     * which hands the payment to the AI's ComputerUtilMana.payManaCost).
+     * Proxic has no such button and no computer player (forge-ai only
+     * checks costs in test mode: payable, currentCost): the rules
+     * enforce what is legal and the player decides everything the
+     * rules leave open.
      *
      * Owner's framing, 2026-10-18: "we don't want to take
      * decisions away from the player, we want the rules to enforce
@@ -1718,7 +1721,7 @@ public final class MatchController extends GeneratedControllerBase {
      *
      * Deliberately coarse and deliberately FORGE's: turn, phase,
      * what is on the stack, what is in hand, what is on the
-     * battlefield, and how much mana is floating. Any real action
+     * battlefield, how much mana is floating, and life. Any real action
      * changes at least one. Nothing here interprets the game --
      * it only asks whether it is the same game state as a moment
      * ago.
@@ -1747,8 +1750,9 @@ public final class MatchController extends GeneratedControllerBase {
      * That is how a person does it, it needs no new protocol
      * shape, and a half-finished selection cannot be submitted:
      * each answer is final on its own and the next question
-     * reflects it. Forge's desktop client uses a multi-select
-     * dialog; the outcome is identical.
+     * reflects it. Forge's desktop client selects them all in one
+     * InputSelectCardsFromList (its mobile port, a multi-select
+     * list); the outcome is identical.
      *
      * Interruption returns what has been chosen so far rather
      * than nothing. The worker is shutting down at that point,
@@ -1827,7 +1831,8 @@ public final class MatchController extends GeneratedControllerBase {
      * cannot continue until one is chosen, so no pass is offered.
      *
      * Forge's own human path decides when it is a real choice and
-     * this ports it exactly: one option is not a choice, and
+     * this ports it, card numbers aside (Phase 9 Amendment 20, in
+     * chooseReplacement): one option is not a choice, and
      * neither is a list whose entries all read the same — that is
      * the same effect reached more than once, and asking would be
      * asking which of two identical things you prefer. Anything
@@ -2121,13 +2126,15 @@ public final class MatchController extends GeneratedControllerBase {
     /**
      * How big is the X — PHASE_06 §6.91, §6.105, FORGE-RULE.
      *
-     * Fireball asks it, and so does every kicker, multikicker and
-     * "pay {X}" on the way to being cast. Forge asks for a NUMBER,
+     * Fireball asks it, and so does every other number a spell or
+     * ability announces on the way to being cast (Forge's Announce$
+     * variables), and ChooseNumberEffect and BidLifeEffect; multikicker
+     * goes to chooseNumberForKeywordCost. Forge asks for a NUMBER,
      * and the decision protocol offers a list of actions, so the
      * numbers are offered as actions — one per value.
      *
      * That is not a workaround. FORGE'S OWN HUMAN PATH DOES THIS:
-     * SGuiChoose.getInteger lists min..cutoff and adds a "..." for
+     * getGui().getInteger (AbstractGuiGame) lists min..cutoff and adds a "..." for
      * typing something larger, and returns `min` outright when
      * max <= min because one answer is not a question. Both of
      * those are ported below. What is not ported is the "...", for
@@ -2365,7 +2372,7 @@ public final class MatchController extends GeneratedControllerBase {
         }
     }
 
-    /** Forge's own default list length, and the floor for ours. */
+    /** Forge's own cutoff past min (min..min+9, ten values), and the floor for ours. */
     private static final int FORGE_WINDOW = 9;
 
     /**
@@ -2381,9 +2388,10 @@ public final class MatchController extends GeneratedControllerBase {
     /**
      * The delayed reveal, as a sentence for the prompt.
      *
-     * Forge's own message prefix when it supplied one, because it
-     * says what the cards ARE — "You looked at" reads very
-     * differently from "Revealed from your library".
+     * Forge's own message prefix when it supplied one (a library
+     * search's "Evolving Wilds - Looking at cards in "; Forge's
+     * single-zone DelayedReveal constructor drops its prefix), else
+     * ours -- see revealedWords.
      *
      * Empty when there is nothing to show, which is the common
      * case: most choices have no reveal attached.
@@ -2428,7 +2436,7 @@ public final class MatchController extends GeneratedControllerBase {
     /**
      * Choose SEVERAL things for an effect — §6.90, §6.93.
      *
-     * The plural of the chooser above, and not a rare one: it is
+     * The plural of chooseSingleEntityForEffect, and not a rare one: it is
      * what Elspeth Resplendent's -3 asks, and what every "choose up
      * to N" and "put any number of them" ends in. Reached by a
      * perfectly ordinary card, and until now it failed the match
@@ -2510,7 +2518,8 @@ public final class MatchController extends GeneratedControllerBase {
 
     /**
      * Several of `options`, one question per pick, between min and max --
-     * the loop chooseEntitiesForEffect, sacrifice and destroy share. Each
+     * the loop chooseEntitiesForEffect, sacrifice, destroy, enlist, exert,
+     * reveal, splice, discard-unless-type and others share. Each
      * pick is its own question of `kind`, so the board answers it with a
      * click and the record sees which question it was.
      */
@@ -2823,7 +2832,7 @@ public final class MatchController extends GeneratedControllerBase {
      * "Add N mana in any combination of colours" -- Phase 8, 88 cards
      * (Manamorphose, Firebrand Archer...). Forge's human screen spreads N
      * among the colours, each at most once when they must differ; here, one
-     * mana at a time: "Mana 1 of 2: which colour?". Was a loud stub.
+     * mana at a time: "First of two mana: which color?". Was a loud stub.
      */
     @Override
     public java.util.Map<Byte, Integer> specifyManaCombo(SpellAbility sa, forge.card.ColorSet colorSet,
@@ -2852,9 +2861,10 @@ public final class MatchController extends GeneratedControllerBase {
 
     /**
      * Which of a spell's targets to change -- Phase 8, 43 cards (Spellskite,
-     * Deflecting Swat: "change the target of target spell to this"). Forge
-     * asks only when the spell has two or more; a port of its human
-     * controller: one of them, "old target -- the spell". Was a loud stub.
+     * Deflecting Swat: "change the target of target spell to this"). Forge's
+     * human controller asks only when the spell has two or more; here one
+     * is asked too (spec 0104), each option the targeted object itself,
+     * labelled "Savannah Lions (targeted by Arc Lightning)". Was a loud stub.
      */
     @Override
     public org.apache.commons.lang3.tuple.Pair<forge.game.spellability.SpellAbilityStackInstance, forge.game.GameObject>
@@ -2868,7 +2878,7 @@ public final class MatchController extends GeneratedControllerBase {
         // too (Spellskite on a one-target spell): lit alone, clicked.
         // Each option IS the object targeted -- "card:N" or "player:N" -- so the
         // board lights it and a click answers. Two Lions targeted read the
-        // same in words ("Savannah Lions -- Arc Lightning"); on the board
+        // same in words ("Savannah Lions (targeted by Arc Lightning)"); on the board
         // they are two different cards.
         java.util.LinkedHashMap<String, Integer> byId = new java.util.LinkedHashMap<>();
         java.util.LinkedHashMap<String, String> labels = new java.util.LinkedHashMap<>();
@@ -2936,7 +2946,7 @@ public final class MatchController extends GeneratedControllerBase {
 
     /**
      * One of several labelled choices, by index, or -1 for a pass --
-     * the shape the three ports below share.
+     * the shape the ports below share.
      */
     private int askIndex(String kind, java.util.List<String> texts, boolean mandatory, String prompt) {
         java.util.LinkedHashMap<String, String> labels = new java.util.LinkedHashMap<>();
@@ -3059,8 +3069,8 @@ public final class MatchController extends GeneratedControllerBase {
 
     /**
      * One ability out of several Forge offers for an effect -- which
-     * room of a dungeon to enter next. A port of Forge's human
-     * controller: fewer than two is not a question.
+     * room of a dungeon to enter next. Forge's human controller does
+     * not ask fewer than two; here one is asked too (spec 0104), none is not.
      */
     @Override
     public SpellAbility chooseSingleSpellForEffect(
@@ -3219,7 +3229,7 @@ public final class MatchController extends GeneratedControllerBase {
         return shownNow(seen, how, () -> askIndex("chooseCardsPile", texts, true, asked(card, "choose a pile."))) == 0;
     }
 
-    /** "Pile 1: Island, Lightning Bolt", or "Pile 1: 2 face-down cards". */
+    /** "Pile 1: Island, Lightning Bolt", or "Pile 1: two face-down cards". */
     private String pile(String title, forge.game.card.CardCollectionView cards, boolean shown) {
         if (cards.isEmpty()) {
             return title + ": no cards";
@@ -3332,7 +3342,7 @@ public final class MatchController extends GeneratedControllerBase {
         String card = sa.getHostCard() == null ? null : sa.getHostCard().getName();
         forge.game.card.CardCollection result = new forge.game.card.CardCollection();
         for (java.util.Map.Entry<String, forge.game.card.CardCollection> e : validMap.entrySet()) {
-            // "Creature", "Card.Cleric", "Card.withFlying" -> "creature", "cleric", "flying".
+            // "Creature", "Card.Cleric", "Card.withFlying": Forge's filter, in words ("creature card").
             // Spec 0113 (W1-199) -- Forge's filter through humanise, never "matching".
             String kind = PlainWords.humanise(e.getKey() + " card").replaceAll("(?i)\\bcard card$", "card");
             result.addAll(chooseCardsForEffect(e.getValue(), sa, (card == null ? "Choose" : card + ": choose")
@@ -3391,9 +3401,13 @@ public final class MatchController extends GeneratedControllerBase {
     }
 
     /**
-     * "Cost up to {2} less" -- Urza's Filter, Mana Matrix, Planar Gate. Forge's
-     * human controller asks only in its full-control mode; otherwise the
-     * whole reduction, no question. The same here. Was a loud stub.
+     * A cost reduction of "up to" an amount: a static ReduceCost with UpTo,
+     * or an "unless" cost with UnlessUpTo (CostAdjustment, AbilityUtils). No
+     * card script in Forge 2.0.16 uses either (Urza's Filter, Mana Matrix
+     * and Planar Gate are a flat {2} less), so no card reaches this today.
+     * Forge's human controller asks only in its full-control mode;
+     * otherwise the whole reduction, no question. The same here. Was a
+     * loud stub.
      */
     @Override
     public int chooseNumberForCostReduction(SpellAbility sa, int min, int max) {
@@ -3596,7 +3610,7 @@ public final class MatchController extends GeneratedControllerBase {
             for (int amount = 0; amount <= most; amount++) {
                 amounts.add(String.valueOf(amount));
             }
-            // Spec 0113 (W1-206) -- "Healing Salve prevents 3 damage. How much goes to Bob? (3 left; it would take 2.)"
+            // Spec 0113 (W1-206) -- "Harm's Way prevents 2 damage. How much goes to Bob? (2 left; it would take 3.)"
             int picked = Math.max(0, askIndex("divideShield", amounts, true, source + " prevents " + shieldAmount
                     + " damage. How much goes to " + who + "? (" + left + " left; it would take "
                     + affected.get(entity) + ".)"));
@@ -3680,7 +3694,7 @@ public final class MatchController extends GeneratedControllerBase {
         return PlainWords.and(rolls.stream().map(String::valueOf).toList());
     }
 
-    /** The same, for a cost paid during a die roll. */
+    /** As payCostToPreventEffect, for a cost paid during a die roll (a reroll's or a nudge's price, RollDiceEffect), as Forge's human controller does. */
     @Override
     public boolean payCostDuringRoll(forge.game.cost.Cost cost, SpellAbility sa) {
         return forge.game.player.PlaySpellAbility.payCostDuringAbilityResolve(this, player, cost, sa, null);
@@ -3994,14 +4008,7 @@ public final class MatchController extends GeneratedControllerBase {
         }
     }
 
-    /**
-     * Spec 0104 -- what a card or player is chosen FOR, in the effect's own
-     * words: the ability's description (a sub-ability's own, else its
-     * spell's), a trigger's text. Built like {@link #targetPrompt} but
-     * whole: Divine Reckoning's "Each player chooses a creature they
-     * control. Destroy the rest." Null when Forge gives no words (its own
-     * title is asked then).
-     */
+    /** Spec 0104 -- whether this choice is asked in the effect's own words ({@link #choicePrompt}) rather than Forge's title. */
     static boolean choiceInCardWords(SpellAbility sa) {
         // Spec 0104 -- where Forge's own title is generic ("Select a card from
         // Bob's hand", "Choose a card"): a card moved between zones, a card or
@@ -4017,6 +4024,14 @@ public final class MatchController extends GeneratedControllerBase {
         };
     }
 
+    /**
+     * Spec 0104 -- what a card or player is chosen FOR, in the effect's own
+     * words: the ability's description (a sub-ability's own, else its
+     * spell's), a trigger's text. Built like {@link #targetPrompt} but
+     * whole: Divine Reckoning's "Each player chooses a creature they
+     * control. Destroy the rest." Null when Forge gives no words (its own
+     * title is asked then).
+     */
     static String choicePrompt(SpellAbility sa) {
         if (sa == null || sa.getHostCard() == null) {
             return null;
@@ -4060,7 +4075,7 @@ public final class MatchController extends GeneratedControllerBase {
         for (SpellAbility spell : spells) {
             String text = spell.getDescription();
             text = text == null || text.isBlank() ? spell.toString() : text;
-            // Phase 9 Amendment 20: a dungeon room, named ("Forge -- Put two...").
+            // Phase 9 Amendment 20: a dungeon room, named ("Forge: Put two...").
             if (spell.hasParam("RoomName") && !text.startsWith(spell.getParam("RoomName"))) {
                 // Spec 0113 (W1-197) -- "Trapped Entry: Each player loses 1 life.", no dash.
                 text = spell.getParam("RoomName") + ": " + text;
@@ -4194,9 +4209,10 @@ public final class MatchController extends GeneratedControllerBase {
      * Convoke and Improvise — PHASE_06 §6.92, P6-AN.
      *
      * A port of Forge's own InputSelectCardsForConvokeOrImprovise:
-     * tap creatures (Convoke) or artifacts (Improvise) to pay, one at
-     * a time, pass when done. What each tap pays is Forge's
-     * ManaCostBeingPaid: an artifact pays generic; a creature pays a
+     * tap creatures (Convoke), artifacts (Improvise) or either
+     * (Waterbend) to pay, one at a time, pass when done. What each tap
+     * pays is Forge's ManaCostBeingPaid: an artifact -- or anything
+     * tapped for Waterbend -- pays generic; a creature pays a
      * colour it has, and only a creature that could pay more than one
      * remaining colour asks which. A tap that cannot pay anything still
      * owed is not offered again. Was a loud stub.
@@ -4329,7 +4345,8 @@ public final class MatchController extends GeneratedControllerBase {
      * The answer is what the cards COULD pay, so "can you afford it?"
      * counts them (owner 2026-11-08): Forge's AI's own test-mode answer
      * (PlayerControllerAi.chooseCardsForConvokeOrImprovise), less its
-     * "not before attacking" tactic -- the matcher
+     * combat tactics (creatures held back before it attacks, likely
+     * blockers held back otherwise) -- the matcher
      * ComputerUtilMana.getConvokeOrImproviseFromList over the cards with
      * no mana ability of their own (as the AI filters them: a Llanowar
      * Elves is already counted as mana, and counting it twice would say
@@ -4366,8 +4383,11 @@ public final class MatchController extends GeneratedControllerBase {
      * Searching for SEVERAL cards — the plural of
      * {@link #chooseSingleCardForZoneChange}.
      *
-     * One line, straight through, which is exactly what Forge's
-     * own human controller does with it.
+     * Forge's own human controller hands it straight to
+     * chooseEntitiesForEffect; this asks the same question, each pick
+     * signed with where it goes (spec 0071) -- except Brainstorm's
+     * put-back from the hand to the top, laid out in draw order
+     * (Phase 9 W-07).
      */
     @Override
     public java.util.List<forge.game.card.Card> chooseCardsForZoneChange(
@@ -4444,7 +4464,8 @@ public final class MatchController extends GeneratedControllerBase {
 
         boolean topOfDeck = orderedMoveToTopOfLibrary(destinationZone, source);
         // Phase 9 W-07 -- Impulse's "the rest on the bottom": Forge's
-        // orderedMoveToTopOfLibrary reads only LibraryPosition, so Dig's
+        // orderedMoveToTopOfLibrary reads LibraryPosition (or
+        // RevealedLibraryPosition), never LibraryPosition2, so Dig's
         // rest (LibraryPosition2, the bottom by default) counts as the
         // top: the list is reversed, then each card is put on the bottom
         // -- the first pick ends up at the very bottom. Forge's own
@@ -4648,7 +4669,8 @@ public final class MatchController extends GeneratedControllerBase {
     //
     // The protocol carries them the same way it carries numbers
     // (see announceRequirements): one option per value, with the
-    // value in the id. Nothing here invents the list — Forge says
+    // value in the id (a whole-pool card name is the exception: its
+    // id is its place in the list, name:N). Nothing here invents the list — Forge says
     // which types and which colours are allowed, which is the whole
     // of P6-AH's "authoritative allowed values rather than a
     // hand-maintained frontend rules list".
@@ -4955,7 +4977,7 @@ public final class MatchController extends GeneratedControllerBase {
         return "binary:yes".equals(answer);
     }
 
-    /** Forge's own words for each side of a binary choice. */
+    /** The question asked when Forge gives none, one per kind of binary choice (firstOf and secondOf name the two sides). */
     private static String labelOf(
             forge.game.player.PlayerController.BinaryChoiceType kind) {
         return switch (kind) {
@@ -5045,7 +5067,6 @@ public final class MatchController extends GeneratedControllerBase {
     /** How many revealed cards a prompt names before counting. */
     private static final int REVEAL_LIMIT = 12;
 
-    /** What one mode costs out of a Pawprint budget. */
     /**
      * Phase 9 Amendment 21 -- a mode question's count: how many modes in
      * all (`num`; for paw prints, the budget), how many at least, how many
@@ -5089,6 +5110,7 @@ public final class MatchController extends GeneratedControllerBase {
         return layout;
     }
 
+    /** What one mode costs out of a Pawprint budget. */
     private static int pawprintOf(forge.game.spellability.AbilitySub mode) {
         String paw = mode.getParam("Pawprint");
         if (paw == null) {
@@ -5103,8 +5125,8 @@ public final class MatchController extends GeneratedControllerBase {
      * When more than one of your abilities triggers on the same
      * event, you choose the order they go on the stack. Forge
      * decides when that is a REAL choice and this ports its
-     * rule: it asks when the abilities are not all triggers,
-     * when one targets, when a trigger asks for duplicates to be
+     * rule: it asks when the first is not a trigger, when a later
+     * non-trigger targets, when a trigger asks for duplicates to be
      * ordered, or when their descriptions differ. Two identical
      * triggers are not a choice.
      *
@@ -5293,12 +5315,14 @@ public final class MatchController extends GeneratedControllerBase {
     /**
      * Put the simultaneous abilities on the stack, in order.
      *
-     * A faithful port of Forge's human path. The loop runs
+     * A port of Forge's human path (placeOrdered). Its loop runs
      * BACKWARDS on purpose: the stack resolves last-in-first-out,
      * so the ability the player wants to resolve first has to go
      * on last. Copied spells take a different route onto the
-     * stack, which is Forge's business and is copied verbatim
-     * rather than simplified.
+     * stack, which is Forge's business and keeps Forge's steps;
+     * spec 0082 only wraps them in the board's copy batch
+     * (Copies). Forge's teammate skip (playedByTeammate) is not
+     * ported: no seat has a teammate.
      */
     @Override
     public void orderAndPlaySimultaneousSa(List<SpellAbility> activePlayerSAs) {
@@ -5449,26 +5473,6 @@ public final class MatchController extends GeneratedControllerBase {
     }
 
     /**
-     * Choose one thing for an effect — §6.90, §6.93.
-     *
-     * The generic chooser, and the one most effects end up in:
-     * "sacrifice a creature", "exile a card", "choose a player".
-     * Forge supplies both the candidates and the WORDING, and
-     * the wording is what makes it answerable — without it the
-     * player sees a list of names and no question.
-     *
-     * Forge's own short-circuits are ported: an empty list is
-     * no choice, and a single candidate you are REQUIRED to pick
-     * is not a choice either. A single OPTIONAL candidate still
-     * asks, because "none" is a real answer there.
-     *
-     * `delayedReveal` carries cards Forge would show the player
-     * while they choose — the top of a library, say. It used to
-     * be dropped here, which left a choice that depends on seeing
-     * them being made blind; it is now part of the prompt. See
-     * {@link #revealed}.
-     */
-    /**
      * Searching a library, a graveyard or an exile pile — §6.42,
      * §6.44, §6.50.
      *
@@ -5505,6 +5509,28 @@ public final class MatchController extends GeneratedControllerBase {
                 fetchList, delayedReveal, sa, selectPrompt, isOptional, decider, null);
     }
 
+    /**
+     * Choose one thing for an effect — §6.90, §6.93.
+     *
+     * The generic chooser, and the one most effects end up in:
+     * "sacrifice a creature", "exile a card", "choose a player".
+     * Forge supplies both the candidates and the WORDING, and
+     * the wording is what makes it answerable — without it the
+     * player sees a list of names and no question.
+     *
+     * An empty list is no choice, as in Forge's own human
+     * controller. Forge's other short-circuit -- a single candidate
+     * you are REQUIRED to pick, taken without asking -- is not ported
+     * (spec 0104, Q1 A): it is asked like any other choice, except
+     * Forge's "Chooser:" step offering this player alone (see
+     * chooseOne).
+     *
+     * `delayedReveal` carries cards Forge would show the player
+     * while they choose — the top of a library, say. It used to
+     * be dropped here, which left a choice that depends on seeing
+     * them being made blind; it is now part of the prompt. See
+     * {@link #revealed}.
+     */
     @Override
     public <T extends forge.game.GameEntity> T chooseSingleEntityForEffect(
             forge.util.collect.FCollectionView<T> optionList,
@@ -5794,7 +5820,7 @@ public final class MatchController extends GeneratedControllerBase {
      * instants were offered and none could be cast. They were
      * right that it looks wrong, and the cost is the missing
      * half of the picture -- "Fiery Temper" says nothing about
-     * affordability, "Fiery Temper — {2}{R}" says everything when
+     * affordability, "Fiery Temper · {2}{R}" says everything when
      * the battlefield is empty.
      *
      * This is a LEGIBILITY fix and not a filter, deliberately.
@@ -6141,9 +6167,10 @@ public final class MatchController extends GeneratedControllerBase {
      * cards were not there — a game that looks fine and is subtly
      * not the game the player built.
      *
-     * Recorded on the host so the launch can refuse rather than
-     * proceed. The preflight should have caught it first; this is
-     * where Forge gets the final word.
+     * Recorded on the host (GameHost#noteUnsupported). Nothing reads
+     * that record yet (GameHost#unsupportedCards has no caller), so
+     * nothing is refused here: the deck preflight (MatchPreflight) is
+     * what keeps such cards out.
      */
     @Override
     public void revealUnsupported(
@@ -6171,9 +6198,10 @@ public final class MatchController extends GeneratedControllerBase {
      * them, and an opponent never saw what was revealed to them.
      * Found while building the multi-face check (P6-BF).
      *
-     * A NOTICE, in Forge's own wording -- the per-seat list every
-     * snapshot already carries. How a reveal finally looks is
-     * Phase 7's; that it reaches the right player is this phase's.
+     * Shown to this seat alone, through tellRevealed: the cards face
+     * up in a tray or the report window (specs 0045, 0075), never a
+     * grey notice; with no tray (before the game) it is only logged
+     * (spec 0097, item 9).
      */
     @Override
     public void reveal(
@@ -6248,7 +6276,6 @@ public final class MatchController extends GeneratedControllerBase {
         reports.anteRemoved(player, mine);
     }
 
-    /** Spec 0113 (W1-218) -- "Ante isn't played, so every copy of A and B was taken out of your deck." */
     // --- Spec 0113: the question words, as plain functions -------------------------------
 
     private static final java.util.regex.Pattern PLAY_LAND_BY =
@@ -6385,11 +6412,16 @@ public final class MatchController extends GeneratedControllerBase {
         return card == null || card.isBlank() ? PlainWords.capital(question) : card + ": " + question;
     }
 
+    /** Spec 0113 (W1-218) -- "Ante isn't played, so every copy of A and B was taken out of your deck." */
     static String anteWords(java.util.List<String> names) {
         return "Ante isn't played, so every copy of " + PlainWords.and(names) + " was taken out of your deck.";
     }
 
-    /** Forge's human wording, as a notice to this player only. */
+    /**
+     * A reveal to this player only, in our words (spec 0113): the tray
+     * or the report window, or a log line when there is neither --
+     * never a grey notice.
+     */
     private void tellRevealed(
             java.util.List<String> names,
             java.util.List<Integer> ids,
@@ -6555,8 +6587,9 @@ public final class MatchController extends GeneratedControllerBase {
      * player never saw. Today nothing goes on a notice list: a die roll
      * tumbles in its own window (host.rolled), any other value becomes a
      * report window for the other player (ActionReports#valueTold, spec
-     * 0075), and a value with no report window, or the colour a mana
-     * ability made (spec 0092), is only logged.
+     * 0075). A value with no report window is only logged; the colour a
+     * mana ability made (spec 0092) is dropped (Forge's own client puts
+     * it only in its game log).
      */
     @Override
     public void notifyOfValue(

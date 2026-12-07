@@ -47,8 +47,8 @@ final class MatchCostDecision extends GeneratedCostDecisionBase {
      * decide about it: Forge pays mana through its own payment
      * flow, which asks the controller separately. Both of Forge's
      * own implementations say exactly this — the AI returns
-     * `PaymentDecision.number(0)` and the human controller does not
-     * override the method at all.
+     * `PaymentDecision.number(0)` and the human controller
+     * `new PaymentDecision(0)` ("only interactive payment possible").
      *
      * So this is a faithful port and not a shortcut. Returning
      * anything else here would be inventing an answer to a question
@@ -78,14 +78,6 @@ final class MatchCostDecision extends GeneratedCostDecisionBase {
         return PaymentDecision.number(1);
     }
 
-    /**
-     * Pay each cost as it is decided, like a human and unlike the AI.
-     *
-     * Forge's human controller returns true and the AI returns
-     * false. The difference matters when a cost is refused partway
-     * through: paying as you go leaves the game in the state a
-     * player would expect, which is what Proxic is modelling.
-     */
     /**
      * Put a counter on something to pay for it — §6.91, §6.105.
      *
@@ -401,7 +393,7 @@ final class MatchCostDecision extends GeneratedCostDecisionBase {
     /**
      * Draw cards as a cost -- Phase 8, 52 cards (Academy Wall, Daring
      * Saboteur's loot, Baral). A port of Forge's human path: a yes or no,
-     * "Draw 1 card?". Was a loud stub.
+     * "Academy Wall: draw a card?". Was a loud stub.
      */
     @Override
     public PaymentDecision visit(forge.game.cost.CostDraw cost) {
@@ -1503,6 +1495,14 @@ final class MatchCostDecision extends GeneratedCostDecisionBase {
         }
     }
 
+    /**
+     * Pay each cost as it is decided, like a human and unlike the AI.
+     *
+     * Forge's human controller returns true and the AI returns
+     * false. The difference matters when a cost is refused partway
+     * through: paying as you go leaves the game in the state a
+     * player would expect, which is what Proxic is modelling.
+     */
     @Override
     public boolean paysRightAfterDecision() {
         return true;
