@@ -728,6 +728,67 @@ function planShared(
   };
 }
 
+/** A run of slots to lay on a line: each one's tapped state, tab room and room before it. */
+interface LinePart {
+  tapped: readonly boolean[];
+  extra: readonly number[];
+  pre: readonly number[];
+}
+
+/**
+ * Specs 0163 and 0164 (owner 2026-12-07) -- a front line shared with what
+ * stands at its right end in combat, so no land moves for it: `right`'s parts
+ * from left to right (spec 0164's creatures that stay home, then spec 0163's
+ * noncreatures), the last ending at the line's right end, SHARE_GAP between
+ * each two; the front's cards stand as they would with the line to
+ * themselves while they keep SHARE_GAP clear of them, else centred in their
+ * stretch. When all of it does not fit side by side, every part squeezes by
+ * about the same share, as planShared squeezes two (so no card of one ever
+ * lies on a card of another). A defender's blockers then face their attackers
+ * within `front.x1` (faceBlockers).
+ */
+function planFrontShared(
+  front: LinePart,
+  right: readonly LinePart[],
+  x0: number,
+  x1: number,
+  s: number,
+  g: Geometry,
+): {
+  front: LinePlan & { x1: number };
+  right: (LinePlan & { x0: number; x1: number })[];
+} {
+  const gap = SHARE_GAP * g.referencePitch * s;
+  const plan = (part: LinePart, a: number, b: number, centred: boolean) =>
+    planLine(part.tapped, a, b, s, g, centred, part.extra, part.pre);
+  const parts = [front, ...right];
+  const wides = parts.map((part) => plan(part, x0, x0 + 1e9, false).used);
+  const avail = x1 - x0 - gap * right.length;
+  let widths = wides;
+  const crowded = wides.reduce((t, w) => t + w, 0) > avail + 1e-9;
+  if (crowded) {
+    const narrows = parts.map((part) => plan(part, x0, x0, false).used);
+    const spare = wides.reduce((t, w, i) => t + w - narrows[i]!, 0);
+    const least = narrows.reduce((t, n) => t + n, 0);
+    const q = spare > 0 ? Math.max(0, Math.min(1, (avail - least) / spare)) : 0;
+    widths = wides.map((w, i) => narrows[i]! + q * (w - narrows[i]!));
+  }
+  // From the rail inward: each part, SHARE_GAP before the next.
+  const placed: (LinePlan & { x0: number; x1: number })[] = [];
+  let end = x1;
+  for (let i = right.length - 1; i >= 0; i--) {
+    const start = end - widths[i + 1]!;
+    placed.unshift({ ...plan(right[i]!, start, end, false), x0: start, x1: end });
+    end = start - gap;
+  }
+  if (crowded) return { front: { ...plan(front, x0, end, false), x1: end }, right: placed };
+  const whole = plan(front, x0, x1, true);
+  const reachEnd = x0 + Math.max(0, (x1 - x0 - whole.used) / 2) + whole.used;
+  const frontPlan =
+    whole.showing >= 1 - 1e-9 && reachEnd <= end + 1e-9 ? whole : plan(front, x0, end, true);
+  return { front: { ...frontPlan, x1: end }, right: placed };
+}
+
 // --- the land row (spec 0093) --------------------------------------------------
 
 /**
@@ -1067,7 +1128,8 @@ interface SidePlan {
  * Phase 10 A-11/A-12 -- "front": the line nearest the middle while there is
  * combat, holding a side's attackers (stepped forward of everything else of
  * theirs) or its blockers (standing facing them). Its id is `creature-1`;
- * the side's other creature lines follow it.
+ * the side's other creature lines follow it (spec 0164: with no line left for
+ * them, `creature-2` is the front line's right end).
  */
 type LineKind = Kind | "front";
 const KIND_ORDER: readonly LineKind[] = ["front", "creature", "other", "land"];
@@ -1085,7 +1147,10 @@ export type Sharing = "land" | "creature";
  * through this). Every kind present gets a line; a spare line goes, one at a
  * time, to the kind whose cards overlap most; creature lines run from the
  * middle of the table outward, land lines from the player's edge inward.
- * Spec 0150: creature lines fill one at a time (fillFirst).
+ * Spec 0150: creature lines fill one at a time (fillFirst). Spec 0164: in
+ * combat the lands keep the lines they have out of it, and the creatures
+ * that stay home, with no line left for them, stand at the front line's
+ * right end.
  */
 function planSide(
   side: Side,
@@ -1142,12 +1207,46 @@ function planSide(
   // would squeeze -- its tapped group closes up at the row's far end first.
   const showingOf = (k: LineKind, n: number) =>
     Math.min(...plansOf(k, n).map((p) => (k === "land" ? (p.plan.fit ?? 1) : p.plan.showing)));
-  for (let spare = total - own.length; spare > 0; spare--) {
+  // Spec 0164 (owner 2026-12-07, "B for both sides"): in combat, the lands
+  // keep the lines they have out of it -- every creature on the creatures'
+  // lines, as before and after the combat -- so no land moves. The creatures
+  // that stay home (not attacking, not blocking) take a line of their own
+  // only from what is left; with none left they stand at the right end of
+  // the front line (planFrontShared).
+  let landsHeld = false;
+  let besideFront = false;
+  if (count.has("front") && count.has("creature") && count.has("land")) {
+    const peace = new Map(kinds);
+    const merge = <T>(m: ReadonlyMap<LineKind, readonly T[]>, none: T) => {
+      const at = (k: LineKind) => m.get(k) ?? kinds.get(k)!.map(() => none);
+      return [...at("front"), ...at("creature")];
+    };
+    peace.delete("front");
+    peace.set("creature", merge(kinds, false));
+    const peaceExtras = new Map(extras);
+    peaceExtras.delete("front");
+    peaceExtras.set("creature", merge(extras, 0));
+    const peaceLands = planSide(side, peace, s, g, peaceExtras, new Map(), lands).lines.filter(
+      (l) => l.kind === "land",
+    ).length;
+    count.set("land", peaceLands);
+    landsHeld = true;
+    besideFront = own.length - 1 + peaceLands > total;
+  }
+  const lineCount = own.length - (besideFront ? 1 : 0);
+  for (
+    let spare = total - lineCount - (landsHeld ? count.get("land")! - 1 : 0);
+    spare > 0;
+    spare--
+  ) {
     let worst: LineKind | null = null;
     let least = 1 - 1e-9;
     for (const k of own) {
       // The front line is one line: its cards face each other across the middle.
       if (k === "front") continue;
+      // Spec 0164: held at the lines they have out of combat.
+      if (k === "land" && landsHeld) continue;
+      if (k === "creature" && besideFront) continue;
       const showing = showingOf(k, count.get(k)!);
       if (showing < least) {
         least = showing;
@@ -1164,6 +1263,39 @@ function planSide(
   const lines: SidePlan["lines"] = [];
   let j = 0;
   for (const k of own) {
+    if (k === "creature" && besideFront) continue;
+    if (k === "front" && besideFront) {
+      // Spec 0164: the creatures that stay home at the front line's right end.
+      const y = fromMiddle(j++);
+      const shared = planFrontShared(
+        partOf("front", indices("front")),
+        [partOf("creature", indices("creature"))],
+        x0,
+        x1,
+        s,
+        g,
+      );
+      const home = shared.right[0]!;
+      lines.push(
+        {
+          kind: "front",
+          index: 0,
+          rect: { x: x0, y, w: shared.front.x1 - x0, h: lineH },
+          slots: indices("front"),
+          plan: shared.front,
+          shared: true,
+        },
+        {
+          kind: "creature",
+          index: 0,
+          rect: { x: home.x0, y, w: home.x1 - home.x0, h: lineH },
+          slots: indices("creature"),
+          plan: home,
+          shared: true,
+        },
+      );
+      continue;
+    }
     plansOf(k, count.get(k)!).forEach((p, index) => {
       const y = k === "land" ? fromEdge(index) : fromMiddle(j++);
       // Spec 0093 Amendment 1: a land line no others share runs the whole width.
@@ -1174,7 +1306,8 @@ function planSide(
     scale: s,
     lines,
     showing: Math.min(1, ...lines.map((l) => l.plan.fit ?? l.plan.showing)),
-    fits: own.length <= total,
+    // Spec 0164: held land lines count as many lines as they are.
+    fits: (landsHeld ? lineCount - 1 + count.get("land")! : lineCount) <= total,
     sharing: null,
   };
 }
@@ -1200,7 +1333,9 @@ function planSide(
  *    right end, SHARE_GAP between, both squeezing alike (planShared) only
  *    when it is full -- never centred under the creatures. Spec 0163: a side
  *    in combat with no middle line keeps the overflow at the front line's
- *    right end, the same way (no land moves for it).
+ *    right end, the same way (no land moves for it); spec 0164: so do the
+ *    creatures that stay home, SHARE_GAP left of the overflow
+ *    (planFrontShared).
  * 5. Creatures take as few rows as show every creature whole, each filled
  *    before the next opens (fillFirst; the even split when filling would
  *    overlap), else every middle line there is.
@@ -1337,7 +1472,11 @@ function planRegionSide(
   // The lines between the front line and the lands (`alone` fitting gives
   // the creatures at least one; never fewer on a band of three lines or more).
   const middle = total - landCount - (front ? 1 : 0);
-  if (creatures.length > 0 && middle < 1) return null;
+  // Spec 0164 (owner 2026-12-07, "B for both sides"): in combat with no middle
+  // line (the lands keep the lines they have out of it, planSide), the
+  // creatures that stay home stand at the right end of the front line.
+  const homeBeside = front && creatures.length > 0 && middle < 1;
+  if (creatures.length > 0 && middle < 1 && !front) return null;
   let squeezed = false;
   // Spec 0163 (owner 2026-12-07, option B "Nothing moves"): a side in combat
   // at Normal, its lands on two lines, no creatures behind the front line,
@@ -1376,50 +1515,63 @@ function planRegionSide(
   type Built = { lines: SidePlan["lines"]; creatureShow: number; sharesCreatures: boolean };
   const build = (c: number, filled: boolean): Built => {
     const lines: SidePlan["lines"] = [];
+    let creatureShow = 1;
     let j = 0;
     if (front) {
       const idx = (kinds.get("front") ?? []).map((_, i) => i);
       const p = partOf("front", idx);
       const plan = planLine(p.tapped, x0, x1, s, g, true, p.extra, p.pre);
       const y = fromMiddle(j);
-      if (besideFront) {
+      if (besideFront || homeBeside) {
         // Spec 0163: the overflow at the front line's right end, as it stood
-        // at the right end of the creatures' line before the combat. The
+        // at the right end of the creatures' line before the combat; spec
+        // 0164: the creatures that stay home SHARE_GAP left of it. The
         // attackers stand as they would with the line to themselves while
-        // they keep SHARE_GAP clear of it; else centred in their stretch;
-        // else both squeeze alike (planShared). A defender's blockers face
-        // their attackers within the front line's stretch (faceBlockers).
-        const ow = restWide;
-        const end = x1 - ow - gap;
-        const reachEnd = x0 + Math.max(0, (x1 - x0 - plan.used) / 2) + plan.used;
-        const fw = wide(p);
-        const both =
-          fw + gap + ow <= x1 - x0 + 1e-9
-            ? null
-            : planShared(p, partOf("other", rest), x0, x1, s, g);
-        const frontPlan = both
-          ? both.host
-          : plan.showing >= 1 - 1e-9 && reachEnd <= end + 1e-9
-            ? plan
-            : planLine(p.tapped, x0, end, s, g, true, p.extra, p.pre);
-        const frontEnd = both ? both.host.x1 : end;
-        const otherStart = both ? both.others.x0 : x1 - ow;
+        // they keep SHARE_GAP clear of them; else centred in their stretch;
+        // else all squeeze alike. A defender's blockers face their attackers
+        // within the front line's stretch (faceBlockers).
+        const shared = planFrontShared(
+          p,
+          [
+            ...(homeBeside ? [partOf("creature", creatures)] : []),
+            ...(besideFront ? [partOf("other", rest)] : []),
+          ],
+          x0,
+          x1,
+          s,
+          g,
+        );
         lines.push({
           kind: "front",
           index: 0,
-          rect: { x: x0, y, w: frontEnd - x0, h: lineH },
+          rect: { x: x0, y, w: shared.front.x1 - x0, h: lineH },
           slots: idx,
-          plan: frontPlan,
+          plan: shared.front,
           shared: true,
         });
-        lines.push({
-          kind: "other",
-          index: 1,
-          rect: { x: otherStart, y, w: x1 - otherStart, h: lineH },
-          slots: rest,
-          plan: both ? both.others : otherLine(rest, otherStart, x1),
-          shared: true,
-        });
+        if (homeBeside) {
+          const home = shared.right[0]!;
+          lines.push({
+            kind: "creature",
+            index: 0,
+            rect: { x: home.x0, y, w: home.x1 - home.x0, h: lineH },
+            slots: creatures,
+            plan: home,
+            shared: true,
+          });
+          creatureShow = Math.min(creatureShow, home.showing);
+        }
+        if (besideFront) {
+          const others = shared.right[shared.right.length - 1]!;
+          lines.push({
+            kind: "other",
+            index: 1,
+            rect: { x: others.x0, y, w: others.x1 - others.x0, h: lineH },
+            slots: rest,
+            plan: others,
+            shared: true,
+          });
+        }
       } else {
         lines.push({
           kind: "front",
@@ -1435,13 +1587,13 @@ function planRegionSide(
     const overflowLine = (front ? 1 : 0) + middle - 1;
     const shareLast = rest.length > 0 && c > 0 && j + c - 1 === overflowLine;
     const ow = restWide;
-    const rows =
-      c <= 1
+    const rows = homeBeside
+      ? []
+      : c <= 1
         ? [creatures]
         : filled
           ? (fillFirst(creatures, c, holdsWhole) ?? share(creatures, c))
           : share(creatures, c);
-    let creatureShow = 1;
     rows.forEach((part, index) => {
       const y = fromMiddle(j + index);
       if (shareLast && index === rows.length - 1) {

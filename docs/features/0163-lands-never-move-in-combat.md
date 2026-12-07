@@ -101,3 +101,10 @@ recipe board with one creature staying home, 24 of 29 lands and noncreatures mov
 the same on main and on this build). That is spec 0040/§7b's "a crowded kind takes a spare line",
 not the noncreature squeeze; it needs its own owner decision. **Trigger:** the owner sees it in a
 game or asks for it.
+
+**Note 2026-12-07 (spec 0164, owner by prompt, "B for both sides"):** the case above is now built.
+The creatures that stay home stand at the right end of the front line, `SHARE_GAP` left of the
+noncreatures this spec keeps there, and the lands keep the lines they have out of combat, on the
+attacking and the defending side (`docs/features/0164-stay-home-creatures-step-aside.md`;
+`layout.ts` `planSide`, `planRegionSide`, `planFrontShared`, which this spec's front line now uses
+with the same results).

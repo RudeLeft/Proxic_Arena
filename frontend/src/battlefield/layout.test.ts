@@ -2553,67 +2553,68 @@ describe("placement regions (spec 0150)", () => {
   });
 });
 
+// Combat boards laid one after another (specs 0163, 0164).
+/** Each card's drawn left and right edge, a tapped card's lean included. */
+const span = (b: Box) => [b.x - reach(b).left, b.x + b.w + reach(b).right] as const;
+const rowsOf = (out: ReturnType<typeof layout>, cards: readonly LayoutCard[]) =>
+  new Set(cards.map((c) => out.rowOf.get(c.id)));
+/** Lay out boards one after another, each with the one before's memory, as Board passes it. */
+function play(boards: LayoutCard[][], viewport: Viewport) {
+  let before: ReturnType<typeof layout> | undefined;
+  return boards.map((battlefield) => {
+    const out = layout(
+      {
+        viewerSeat: 1,
+        hand: [],
+        battlefield,
+        ...(before
+          ? {
+              previousScale: before.scales,
+              previousLands: before.lands,
+              previousOverflow: before.overflow,
+              previousLayout: before,
+            }
+          : {}),
+      },
+      viewport,
+    );
+    before = out;
+    return out;
+  });
+}
+/** No card of one kind's slots covers a card of the other's, leans included. */
+function crossings(
+  out: ReturnType<typeof layout>,
+  a: readonly LayoutCard[],
+  b: readonly LayoutCard[],
+): string[] {
+  const found: string[] = [];
+  for (const p of a)
+    for (const q of b) {
+      const x = out.boxes.get(p.id)!;
+      const y = out.boxes.get(q.id)!;
+      const [pl, pr] = span(x);
+      const [ql, qr] = span(y);
+      const across = Math.min(pr, qr) - Math.max(pl, ql);
+      const down = Math.min(x.y + x.h, y.y + y.h) - Math.max(x.y, y.y);
+      if (across > 0.5 && down > 0.5) found.push(`${p.name} / ${q.name}`);
+    }
+  return found;
+}
+const attack = (cards: readonly LayoutCard[], who: readonly LayoutCard[]) =>
+  cards.map((c) =>
+    who.some((a) => a.id === c.id)
+      ? { ...c, attacking: true, tapped: true, attackPile: "player:2" }
+      : c,
+  );
+const after = (cards: readonly LayoutCard[], who: readonly LayoutCard[]) =>
+  cards.map((c) => (who.some((a) => a.id === c.id) ? { ...c, tapped: true } : c));
+
 // Spec 0163 (owner 2026-12-07, option B "Nothing moves"): a side in combat at
 // Normal size whose lands take two lines and whose every creature is on the
 // front line has no middle line. Its noncreatures keep the right end of the
 // front line, where they stood before the combat, and no land moves.
 describe("lands never move in combat (spec 0163)", () => {
-  /** Each card's drawn left and right edge, a tapped card's lean included. */
-  const span = (b: Box) => [b.x - reach(b).left, b.x + b.w + reach(b).right] as const;
-  const rowsOf = (out: ReturnType<typeof layout>, cards: readonly LayoutCard[]) =>
-    new Set(cards.map((c) => out.rowOf.get(c.id)));
-  /** Lay out boards one after another, each with the one before's memory, as Board passes it. */
-  function play(boards: LayoutCard[][], viewport: Viewport) {
-    let before: ReturnType<typeof layout> | undefined;
-    return boards.map((battlefield) => {
-      const out = layout(
-        {
-          viewerSeat: 1,
-          hand: [],
-          battlefield,
-          ...(before
-            ? {
-                previousScale: before.scales,
-                previousLands: before.lands,
-                previousOverflow: before.overflow,
-                previousLayout: before,
-              }
-            : {}),
-        },
-        viewport,
-      );
-      before = out;
-      return out;
-    });
-  }
-  /** No card of one kind's slots covers a card of the other's, leans included. */
-  function crossings(
-    out: ReturnType<typeof layout>,
-    a: readonly LayoutCard[],
-    b: readonly LayoutCard[],
-  ): string[] {
-    const found: string[] = [];
-    for (const p of a)
-      for (const q of b) {
-        const x = out.boxes.get(p.id)!;
-        const y = out.boxes.get(q.id)!;
-        const [pl, pr] = span(x);
-        const [ql, qr] = span(y);
-        const across = Math.min(pr, qr) - Math.max(pl, ql);
-        const down = Math.min(x.y + x.h, y.y + y.h) - Math.max(x.y, y.y);
-        if (across > 0.5 && down > 0.5) found.push(`${p.name} / ${q.name}`);
-      }
-    return found;
-  }
-  const attack = (cards: readonly LayoutCard[], who: readonly LayoutCard[]) =>
-    cards.map((c) =>
-      who.some((a) => a.id === c.id)
-        ? { ...c, attacking: true, tapped: true, attackPile: "player:2" }
-        : c,
-    );
-  const after = (cards: readonly LayoutCard[], who: readonly LayoutCard[]) =>
-    cards.map((c) => (who.some((a) => a.id === c.id) ? { ...c, tapped: true } : c));
-
   it("the attacking side keeps Normal; every land and every noncreature stays put before, during and after; the noncreatures at the front line's right end, covering nothing", () => {
     let cases = 0;
     for (const viewport of [
@@ -2747,6 +2748,191 @@ describe("lands never move in combat (spec 0163)", () => {
       const label = `${n} attackers at ${fight!.scales.viewer}`;
       expect(crossings(fight!, stuff, attackers), label).toEqual([]);
       expect(crossings(fight!, [...stuff, ...attackers], lands), label).toEqual([]);
+      // At the size the board had before, no land moves.
+      if (fight!.scales.viewer === calm!.scales.viewer)
+        for (const c of lands)
+          expect(placeOf(fight!.boxes.get(c.id)!), `${label} ${c.name}`).toEqual(
+            placeOf(calm!.boxes.get(c.id)!),
+          );
+    }
+  });
+});
+
+// Spec 0164 (owner 2026-12-07, "B for both sides"): a side in combat at Normal
+// size whose lands take two lines and some of whose creatures stay home (not
+// attacking, not blocking) would need a fourth line for them. They stand at
+// the RIGHT END OF THE FRONT LINE instead, SHARE_GAP left of the noncreatures
+// spec 0163 keeps there; the lands never move, on either side.
+describe("creatures that stay home step aside (spec 0164)", () => {
+  /** The play area's right end, where a line ends. */
+  const railEnd = (out: ReturnType<typeof layout>) =>
+    out.geometry.play.x + out.geometry.play.w - out.geometry.inset;
+  /** SHARE_GAP at Normal size. */
+  const gapOf = (out: ReturnType<typeof layout>) => 0.5 * out.geometry.referencePitch;
+  /** Where the stay-home group must end: SHARE_GAP left of the front line's noncreatures, else at the rail. */
+  function homeEnd(out: ReturnType<typeof layout>, stuff: readonly LayoutCard[], y: number) {
+    const beside = stuff.map((c) => out.boxes.get(c.id)!).filter((b) => Math.abs(b.y - y) < 1e-6);
+    return beside.length > 0
+      ? Math.min(...beside.map((b) => span(b)[0])) - gapOf(out)
+      : railEnd(out);
+  }
+
+  it("the attacking side keeps Normal; no land or noncreature moves before, during or after; the stay-home creatures at the front line's right end, left of the noncreatures, covering nothing", () => {
+    let cases = 0;
+    for (const viewport of [
+      { width: 1920, height: 1080 },
+      { width: 2560, height: 1440 },
+      { width: 1920, height: 947 },
+    ]) {
+      for (const others of [0, 1, 3, 6]) {
+        for (const home of [1, 2]) {
+          const lands = many(26, 1, "land", 3);
+          const attackers = many(3, 1, "creature");
+          const stay = many(home, 1, "creature");
+          const stuff = many(others, 1, "other");
+          const theirs = [...many(2, 2, "creature"), ...many(4, 2, "land")];
+          const calmBoard = [...attackers, ...stay, ...lands, ...stuff, ...theirs];
+          const [calm, fight, done] = play(
+            [calmBoard, attack(calmBoard, attackers), after(calmBoard, attackers)],
+            viewport,
+          );
+          const label = `${viewport.width}x${viewport.height}, ${others} other, ${home} home`;
+          // The case itself (EVID-003): before the attack every creature is on
+          // one line and the lands on two -- all three lines of a Normal side.
+          expect(calm!.scales.viewer, label).toBe(1);
+          expect(rowsOf(calm!, [...attackers, ...stay]), label).toEqual(
+            new Set(["viewer:creature-1"]),
+          );
+          expect(rowsOf(calm!, lands), label).toEqual(new Set(["viewer:land-1", "viewer:land-2"]));
+          // Normal size, before, during and after; the attackers step forward.
+          expect(fight!.scales.viewer, label).toBe(1);
+          expect(done!.scales.viewer, label).toBe(1);
+          expect(rowsOf(fight!, attackers), label).toEqual(new Set(["viewer:creature-1"]));
+          // No land and no noncreature moves: the same line, the same place, all three times.
+          for (const c of [...lands, ...stuff]) {
+            for (const out of [fight!, done!]) {
+              expect(out.rowOf.get(c.id), `${label} ${c.name}`).toBe(calm!.rowOf.get(c.id));
+              expect(placeOf(out.boxes.get(c.id)!), `${label} ${c.name}`).toEqual(
+                placeOf(calm!.boxes.get(c.id)!),
+              );
+            }
+          }
+          // The stay-home creatures: on the front line, right of every
+          // attacker, ending SHARE_GAP left of the noncreatures there (or at
+          // the rail), on a line of their own id (a glide sideways).
+          const front = fight!.boxes.get(attackers[0]!.id)!;
+          const homes = stay.map((c) => fight!.boxes.get(c.id)!);
+          for (const b of homes) expect(b.y, label).toBeCloseTo(front.y, 6);
+          expect(rowsOf(fight!, stay), label).toEqual(new Set(["viewer:creature-2"]));
+          const lastAttacker = Math.max(...attackers.map((c) => span(fight!.boxes.get(c.id)!)[1]));
+          expect(Math.min(...homes.map((b) => span(b)[0])), label).toBeGreaterThan(lastAttacker);
+          expect(Math.max(...homes.map((b) => span(b)[1])), label).toBeCloseTo(
+            homeEnd(fight!, stuff, front.y),
+            6,
+          );
+          // Nothing covers anything: creatures, noncreatures, lands, the other side.
+          expect(crossings(fight!, stay, [...attackers, ...stuff]), label).toEqual([]);
+          expect(crossings(fight!, stuff, attackers), label).toEqual([]);
+          expect(crossings(fight!, [...stay, ...stuff, ...attackers], lands), label).toEqual([]);
+          expect(
+            crossings(fight!, [...stay, ...stuff, ...attackers, ...lands], theirs),
+            label,
+          ).toEqual([]);
+          // (Only the tapped lands' group closes up, as before the combat: spec 0093.)
+          expect(overlaps(fight!), label).toEqual(overlaps(calm!));
+          cases++;
+        }
+      }
+    }
+    expect(cases).toBe(24);
+  });
+
+  it("the defending side: blockers face their attackers, the creatures that do not block stand at the front line's right end, no land moves", () => {
+    let cases = 0;
+    for (const [viewport, count, others] of [
+      [{ width: 1920, height: 1080 }, 2, 3],
+      [{ width: 1920, height: 1080 }, 2, 0],
+      [{ width: 2560, height: 1440 }, 2, 3],
+      [{ width: 1920, height: 947 }, 2, 3],
+      [{ width: 1920, height: 1080 }, 12, 3],
+      [{ width: 1920, height: 1080 }, 12, 0],
+    ] as const) {
+      // The viewer attacks with 2 (or 12: the rightmost blocked, facing which
+      // the blocker would stand where the stay-home creatures are); the
+      // opponent (26 lands, every third tapped) blocks with one of its four
+      // creatures, so three stay home.
+      const attackers = many(count, 1, "creature");
+      const blocks = count === 2 ? attackers[0]! : attackers[count - 1]!;
+      const mine = many(4, 1, "land");
+      const lands = many(26, 2, "land", 3);
+      const blocker = many(1, 2, "creature")[0]!;
+      const stay = many(3, 2, "creature");
+      const stuff = many(others, 2, "other");
+      const calmBoard = [...attackers, ...mine, ...lands, blocker, ...stay, ...stuff];
+      const declared = attack(calmBoard, attackers);
+      const blocked = declared.map((c) => {
+        if (c.id === blocker.id) return { ...c, blocking: true, blocks: blocks.id };
+        // A blocked attacker no longer piles with what it attacks (inCombat).
+        const copy = { ...c };
+        if (c.id === blocks.id) delete copy.attackPile;
+        return copy;
+      });
+      const [calm, , fight, done] = play(
+        [calmBoard, declared, blocked, after(calmBoard, attackers)],
+        viewport,
+      );
+      const label = `${viewport.width}x${viewport.height}, ${count} attackers, ${others} other`;
+      expect(calm!.scales.opponent, label).toBe(1);
+      expect(rowsOf(calm!, lands), label).toEqual(new Set(["opponent:land-1", "opponent:land-2"]));
+      expect(rowsOf(fight!, [blocker]), label).toEqual(new Set(["opponent:creature-1"]));
+      expect(rowsOf(fight!, stay), label).toEqual(new Set(["opponent:creature-2"]));
+      expect(fight!.scales.opponent, label).toBe(1);
+      for (const c of [...lands, ...stuff]) {
+        for (const out of [fight!, done!]) {
+          expect(out.rowOf.get(c.id), `${label} ${c.name}`).toBe(calm!.rowOf.get(c.id));
+          expect(placeOf(out.boxes.get(c.id)!), `${label} ${c.name}`).toEqual(
+            placeOf(calm!.boxes.get(c.id)!),
+          );
+        }
+      }
+      const bx = fight!.boxes.get(blocker.id)!;
+      const homes = stay.map((c) => fight!.boxes.get(c.id)!);
+      for (const b of homes) expect(b.y, label).toBeCloseTo(bx.y, 6);
+      expect(Math.max(...homes.map((b) => span(b)[1])), label).toBeCloseTo(
+        homeEnd(fight!, stuff, bx.y),
+        6,
+      );
+      // The blocker faces its attacker when there is room to (2 attackers).
+      if (count === 2) {
+        const ax = fight!.boxes.get(blocks.id)!;
+        expect(bx.x + bx.w / 2, label).toBeCloseTo(ax.x + ax.w / 2, 6);
+      }
+      expect(crossings(fight!, [blocker], [...stay, ...stuff]), label).toEqual([]);
+      expect(crossings(fight!, stay, stuff), label).toEqual([]);
+      expect(crossings(fight!, [blocker, ...stay, ...stuff], lands), label).toEqual([]);
+      expect(crossings(fight!, [blocker, ...stay, ...stuff, ...lands], attackers), label).toEqual(
+        [],
+      );
+      // (Only the tapped lands' group closes up, as before the combat: spec 0093.)
+      expect(overlaps(fight!), label).toEqual(overlaps(calm!));
+      cases++;
+    }
+    expect(cases).toBe(6);
+  });
+
+  it("a crowded front line: attackers, stay-home creatures and noncreatures squeeze alike and nothing covers anything", () => {
+    const vp = { width: 1920, height: 1080 };
+    for (const n of [8, 11, 14, 18]) {
+      const lands = many(26, 1, "land", 3);
+      const attackers = many(n, 1, "creature");
+      const stay = many(2, 1, "creature");
+      const stuff = many(6, 1, "other");
+      const calmBoard = [...attackers, ...stay, ...lands, ...stuff, ...many(4, 2, "land")];
+      const [calm, fight] = play([calmBoard, attack(calmBoard, attackers)], vp);
+      const label = `${n} attackers at ${fight!.scales.viewer}`;
+      expect(crossings(fight!, stay, [...attackers, ...stuff]), label).toEqual([]);
+      expect(crossings(fight!, stuff, attackers), label).toEqual([]);
+      expect(crossings(fight!, [...stay, ...stuff, ...attackers], lands), label).toEqual([]);
       // At the size the board had before, no land moves.
       if (fight!.scales.viewer === calm!.scales.viewer)
         for (const c of lands)

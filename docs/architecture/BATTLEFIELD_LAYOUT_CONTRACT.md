@@ -36,6 +36,10 @@ paragraphs above and §7b-§7d disagree with §7f, §7f wins.
 **Amended by** spec 0163 (`docs/features/0163-lands-never-move-in-combat.md`,
 owner 2026-12-07): with no middle line in combat, the noncreatures keep the
 front line's right end and no land moves (§7f).
+**Amended by** spec 0164 (`docs/features/0164-stay-home-creatures-step-aside.md`,
+owner 2026-12-07): in combat the lands keep the lines they have out of it;
+creatures that stay home with no line left stand at the front line's
+right end (§7b, §7f).
 **As built:** the board is `frontend/src/battlefield/layout.ts` (React DOM
 + SVG, `BATTLEFIELD_RENDERING.md`). What §3 and §6 say about the Phase 0A
 spike -- `layout.mjs`, `BUILD_STATUS.md`, its pinned geometry -- describes
@@ -379,6 +383,17 @@ lines follow (`creature-2`, ...):
   the usual gaps (at 1920x1080 about 12 px between an attacker's edge and
   its blocker's). When combat ends, every card Glides home.
 
+*Amended 2026-12-07 (spec 0164, owner by prompt, "B for both sides"):*
+"the side's other creatures step back a line" holds only while that costs
+the lands none of the lines they have out of combat (every creature on the
+creatures' lines). When it would, the creatures that stay home (not
+attacking, not blocking) stand at the **right end of the front line**
+(`creature-2`, a shared stretch), `SHARE_GAP` left of the noncreatures
+there (§7f), and the front line's own cards keep to the stretch left of
+them; so the front line is shared in combat after all. `planSide`,
+`planRegionSide`, `planFrontShared`; `layout.test.ts` "creatures that stay
+home step aside (spec 0164)".
+
 `layout.ts` (`LineKind` "front", `faceBlockers`); `layout.test.ts`
 "combat and tapped", "big combats". Owner's reasons and the fights that
 play on these places are `docs/history/phases/phase-10/PHASE_10_ANIMATION_LOCKED.md`, Amendments 15-16.
@@ -489,6 +504,19 @@ The owner's decisions "D+F", "Tokens by the lands" and "Normal + Compact
   `layout.test.ts` "lands never move in combat (spec 0163)"). Was: the
   overflow squeezed into the land row's end, moving lands (16 of 26 on a
   real board at 1920×1080).
+- **Creatures that stay home** *(added 2026-12-07, spec 0164, owner by
+  prompt, "B for both sides")*: in combat a side's lands keep the lines
+  they have out of combat (`planSide` works them out with every creature on
+  the creatures' lines). With no line left for the creatures that stay home,
+  they stand at the front line's right end (`creature-2`), `SHARE_GAP` left
+  of the overflow above, or at the line's end without one; from the left:
+  attackers or blockers, stay-home creatures, noncreatures, each group's
+  natural width, the front centred while it clears them (`planFrontShared`,
+  which 0163's case now uses too); crowded, every group squeezes alike.
+  Attacking and defending alike; Normal size; no land moves (was: the
+  lands dropped to one line, 24 of 29 lands and noncreatures moving on the
+  canvas board at 1920×1080). `layout.test.ts` "creatures that stay home
+  step aside (spec 0164)".
   `layout.test.ts` "placement regions (spec 0150)".
 
 ## 8. Provenance

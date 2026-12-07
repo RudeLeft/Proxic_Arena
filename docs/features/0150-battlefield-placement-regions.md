@@ -205,3 +205,9 @@ front line, so no middle line -- no longer squeezes the noncreatures into the la
 the right end of the front line, where they stood on the creatures' line before combat; the side
 stays Normal and no land moves before, during or after the combat
 (`docs/features/0163-lands-never-move-in-combat.md`; `layout.ts` `planRegionSide`).
+
+**Note 2026-12-07 (spec 0164, owner by prompt, "B for both sides"):** a side in combat at Normal whose
+lands take two lines and some of whose creatures stay home no longer drops its lands to one line for
+a stay-home creature line. The lands keep the lines they have out of combat; the creatures that stay
+home stand at the front line's right end, `SHARE_GAP` left of its noncreatures
+(`docs/features/0164-stay-home-creatures-step-aside.md`; `layout.ts` `planSide`, `planRegionSide`).
