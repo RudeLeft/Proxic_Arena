@@ -32,7 +32,7 @@ class HiddenIdsTest {
                  "otherHands": [],
                  "stack": [],
                  "moves": [{"card": "card:7", "from": {"zone": "stack"}, "to": {"zone": "hand", "seat": 1},
-                            "why": "countered", "said": "Countered"},
+                            "why": "countered"},
                            {"card": "card:50", "from": {"zone": "battlefield", "seat": 2},
                             "to": {"zone": "graveyard", "seat": 2}, "why": "died"}],
                  "payments": [{"n": 21, "for": "card:7", "mana": [{"colour": "R", "from": "card:39"}]}],
@@ -54,7 +54,6 @@ class HiddenIdsTest {
         JsonObject move = bob.getAsJsonArray("moves").get(0).getAsJsonObject();
         assertFalse(move.has("card"));
         assertFalse(move.has("why"), "what travels only with a card goes with it");
-        assertFalse(move.has("said"));
         assertEquals("hand", move.getAsJsonObject("to").get("zone").getAsString(), "where it went is public");
         JsonObject payment = bob.getAsJsonArray("payments").get(0).getAsJsonObject();
         assertFalse(payment.has("for"));
@@ -78,7 +77,7 @@ class HiddenIdsTest {
         HiddenIds.strip(alice, HiddenIds.hiddenZones(ZONES, 1));
         JsonObject move = alice.getAsJsonArray("moves").get(0).getAsJsonObject();
         assertEquals("card:7", move.get("card").getAsString());
-        assertEquals("Countered", move.get("said").getAsString());
+        assertEquals("countered", move.get("why").getAsString());
         assertEquals("card:7", alice.getAsJsonArray("payments").get(0).getAsJsonObject().get("for").getAsString());
         assertFalse(alice.toString().contains("card:31\""), "a library is hidden from its owner too");
     }

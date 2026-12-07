@@ -62,7 +62,7 @@ final class HiddenIds {
             "libraryTop");
 
     /** A move's fields that travel only with its card (Moves.forViewer). */
-    private static final List<String> WITH_CARD = List.of("why", "said", "into", "spent");
+    private static final List<String> WITH_CARD = List.of("why", "into", "spent");
 
     /**
      * The ids of the cards in zones [viewer] (null: a spectator) cannot see:
@@ -190,7 +190,7 @@ final class HiddenIds {
     /**
      * Removes from [snapshot], wherever it sits, every card id in [hidden]
      * that its board does not show. A move that loses its card loses what
-     * travels only with a card (why, said, into); a mana that loses its
+     * travels only with a card (why, into, spent); a mana that loses its
      * source says "unseen" (the page flies no ball from it); an id in a list
      * is dropped from the list. Returns how many were removed.
      */

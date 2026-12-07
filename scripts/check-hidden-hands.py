@@ -35,21 +35,17 @@ test is by id:
               seat's board of that round shows it seen
   questions   no option offered to this seat names such a card -- except
               one Forge has revealed to it (Blackmail: Bob's hand shown,
-              then "choose one of them"): a card in this seat's otherHands,
-              or one counted by name from a "Looking at Bob's hand: ..."
-              notice (three revealed, three may be offered, a fourth from
-              the same hand is a leak)
+              then "choose one of them"): a card in this seat's otherHands
   events      no notice to this seat names a card that is ONLY in an
               opponent's hand: no copy of that name is anywhere this
-              seat can see, and none was revealed to it -- in otherHands,
-              or in a "Looking at Alice's hand: Hill Giant" notice
+              seat can see, and none was revealed to it in otherHands
 
-The "Looking at ..." notices were the worker's wording of
-PlayerController.reveal (MatchController.tellRevealed). Since specs 0075
-and 0097 a reveal is a tray or a report window, never such a notice
-(check-multiface, check-cost-kinds and check-polish hold that none
-comes), so in today's traces the exceptions come from otherHands alone;
-the notice match (REVEAL) still runs and finds none (2026-12-06).
+A reveal was once also a "Looking at Bob's hand: ..." notice
+(MatchController.tellRevealed), and this check counted the names in it as
+shown. Since specs 0075 and 0097 a reveal is a tray or a report window,
+never such a notice (check-multiface, check-cost-kinds and check-polish
+hold that none comes), so the exceptions come from otherHands alone and
+the notice match was removed (2026-12-06).
 
 Asset URLs are attached by the server to cards a snapshot names, and
 logs (the worker's stderr) are never sent to a browser at all; both
@@ -63,10 +59,6 @@ import json
 import re
 import sys
 from collections import Counter
-
-# Forge revealing cards to this seat, as MatchController.tellRevealed once worded
-# it; since specs 0075/0097 no notice carries it (see the docstring).
-REVEAL = re.compile(r"^Looking at [^:]+: (.+)$")
 
 CARD = re.compile(r"card:(\d+)")
 # A card's id in Forge's wording: "Name (48)" -- a word, a space, the number.
@@ -111,7 +103,6 @@ def check(path, totals, leaks):
     rounds = {}          # revision -> seat -> state
     latest = {}          # seat -> state
     revealed = {}        # seat -> names ever shown to it in otherHands
-    shown_now = {}       # seat -> Counter of the names in the last reveal to it
     for number, line in enumerate(open(path, encoding="utf-8"), 1):
         entry = json.loads(line)
         if entry.get("dir") != "in":
@@ -141,10 +132,6 @@ def check(path, totals, leaks):
                     if marked != shown & {c["id"] for c in rounds[rev][owner].get("hand", [])}:
                         leaks.append(f"{path}:{number} rev {rev}: seat {owner}'s eye on {sorted(marked)}, "
                                      f"but seen by the others: {sorted(shown)}")
-            for text in state.get("notices", []):
-                shown = REVEAL.match(text)
-                if shown:
-                    shown_now[seat] = Counter(shown.group(1).split(", "))
             revealed.setdefault(seat, set()).update(
                 c.get("name") for c in state.get("otherHands", []) if c.get("name"))
             round_ = rounds[rev]
@@ -175,10 +162,6 @@ def check(path, totals, leaks):
                                      f"{card} (in {', '.join(sorted(set(carried[card])))}), "
                                      f"in seat {other}'s hand")
                     if viewer == view.get("seat"):
-                        for text in view.get("notices", []):
-                            shown = REVEAL.match(text)
-                            if shown:
-                                revealed.setdefault(viewer, set()).update(shown.group(1).split(", "))
                         only_hidden = {c["name"] for c in theirs.get("hand", [])} \
                             - names_in(view) - revealed.get(viewer, set())
                         for text in view.get("notices", []):
@@ -193,7 +176,6 @@ def check(path, totals, leaks):
         totals["questions"] += 1
         view = latest.get(seat, {})
         allowed = {c["id"] for c in view.get("otherHands", [])}
-        budget = Counter(shown_now.get(seat, Counter()))
         for other, theirs in latest.items():
             if other == seat:
                 continue
@@ -201,9 +183,6 @@ def check(path, totals, leaks):
             for option in frame.get("options", []):
                 for n in CARD.findall(option.get("actionId") or ""):
                     card = f"card:{n}"
-                    if card in hand and card not in allowed and budget[hand[card]] > 0:
-                        budget[hand[card]] -= 1
-                        continue
                     if card in hand and card not in allowed:
                         leaks.append(f"{path}:{number} decision {frame.get('decisionId')} "
                                      f"({frame.get('kind')}) to seat {seat} offers {card} "
