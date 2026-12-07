@@ -4472,7 +4472,17 @@ public final class MatchController extends GeneratedControllerBase {
         // dialog calls that pick "closest to the top"; it is asked here
         // as what it is.
         boolean underneath = destinationZone == forge.game.zone.ZoneType.Library && digsToBottom(source);
-        String end = underneath ? "at the very bottom" : endDescription(destinationZone, topOfDeck);
+        // 2026-12-07 (owner, "Test and fix") -- every other move to the
+        // bottom of a library in any order (Erratic Explosion's revealed
+        // cards, Teferi's Puzzle Box, Terminus): the first pick goes at the
+        // very bottom too, as Forge's own human controller has it ("The
+        // card listed first goes nearest the chosen end of the deck"), and
+        // as the question always said ("closest to the bottom"). It went
+        // highest of them: only the top was reversed below, and the tray
+        // said "1 ends up nearest the top" to match. Proved by
+        // scripts/check-bottom-order.py.
+        boolean toBottom = destinationZone == forge.game.zone.ZoneType.Library && (underneath || !topOfDeck);
+        String end = toBottom ? "at the very bottom" : endDescription(destinationZone, topOfDeck);
         // "Draw first" only when it is the player's own library.
         boolean ownLibrary = true;
         for (forge.game.card.Card card : cards) {
@@ -4495,7 +4505,7 @@ public final class MatchController extends GeneratedControllerBase {
         how.addProperty("to", library
                 ? (underneath || !topOfDeck ? "bottom" : "top")
                 : destinationZone.name().toLowerCase(java.util.Locale.ROOT));
-        how.addProperty("first", underneath || destinationZone == forge.game.zone.ZoneType.Graveyard
+        how.addProperty("first", toBottom || destinationZone == forge.game.zone.ZoneType.Graveyard
                 ? "bottom" : library ? "top" : "first");
         if (source != null && source.getApi() == forge.game.ability.ApiType.RearrangeTopOfLibrary
                 && source.hasParam("MayShuffle")) {
@@ -4516,7 +4526,7 @@ public final class MatchController extends GeneratedControllerBase {
             forge.game.card.Card picked;
             try {
                 String prompt = orderPrompt(destinationZone, topOfDeck && ownLibrary && !underneath, end,
-                        ordered.isEmpty(), remaining.size());
+                        ordered.isEmpty(), remaining.size(), ownLibrary);
                 String choice =
                         shown(remaining, how, () -> host.gate().ask(
                                 actedForSeat,
@@ -4552,9 +4562,11 @@ public final class MatchController extends GeneratedControllerBase {
             knownOnTop(new java.util.ArrayList<>(ordered));
         }
 
-        if (topOfDeck) {
-            // Forge's own rule, and its own comment: the top of a
-            // deck is taken in reverse.
+        if (destinationZone.isDeck()) {
+            // Forge's own rule (PlayerControllerHuman): the card listed
+            // first goes nearest the chosen end of the deck, so it is
+            // moved last -- for the top AND the bottom. Each card is put
+            // at that end in turn, so the last one moved ends there.
             java.util.Collections.reverse(ordered);
         }
         return ordered;
@@ -4568,14 +4580,15 @@ public final class MatchController extends GeneratedControllerBase {
      */
     private static String orderPrompt(
             forge.game.zone.ZoneType destination, boolean topOfDeck, String end,
-            boolean firstPick, int left) {
+            boolean firstPick, int left, boolean ownLibrary) {
         if (destination == forge.game.zone.ZoneType.Library && topOfDeck) {
             return "Which card do you want to draw " + (firstPick ? "first" : "next")
                     + "? (" + PlainWords.capitalNumber(left) + " left.)";
         }
         // Phase 9 W-07: Impulse's rest, the first pick at the very bottom.
         if ("at the very bottom".equals(end)) {
-            return (firstPick ? "Which goes at the very bottom of your library?" : "Which goes next, above it?")
+            return (firstPick ? "Which goes at the very bottom of " + (ownLibrary ? "your" : "the") + " library?"
+                    : "Which goes next, above it?")
                     + " (" + PlainWords.capitalNumber(left) + " left.)";
         }
         return "Which goes " + end + "? (" + PlainWords.capitalNumber(left) + " left.)";

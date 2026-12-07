@@ -27,7 +27,7 @@ Arena's part is four things, and each has its proof:
 | 1. Game concepts: starting player, mulligans, winning and losing, conceding | Forge | Who starts; keep or mulligan; which cards go to the bottom; concede | `check-mulligan`, `check-alternate-win`, `check-results`, `check-concede`, `check-karn` |
 | 2. Parts of a card | Forge's card data | Shown on the board, as each player may know it | `check-characteristics`, `check-text-effects`, `check-multiface`, `check-printings`, `check-shapes` |
 | 3. Card types (Contraptions, Attractions, dungeons, battles included) | Forge | A board row for every type | `check-kinds` over every Lab game, `check-unset`, `check-board-data` |
-| 4. Zones, hidden and public | Forge's visibility | Each player's snapshot filtered | `check-hidden-hands`, `check-face-down`, `check-library-order`, `check-surveil` |
+| 4. Zones, hidden and public | Forge's visibility | Each player's snapshot filtered | `check-hidden-hands`, `check-face-down`, `check-library-order`, `check-bottom-order`, `check-surveil` |
 | 5. Turn structure, priority, combat | Forge | Attackers, blockers, damage assignment; priority stops and the response window | `check-stops`, `check-blocks`, `check-combat-choices`, `check-results` |
 | 6. Spells, abilities, effects: casting, the 40 cost kinds, targets, modes, X, trigger order, replacements | Forge | Every question in the record, answered by the player | the record; `check-you-choose`, `check-cost-kinds`, `check-costs`, `check-modes`, `check-mana-*`, `check-sacrifice`, `check-mindslaver`, `check-panglacial-wurm` |
 | 7. Keywords and special rules | Forge | Every keyword that asks a question is built | the record; `check-dice`, `check-unset`, `check-coin-flip`, `check-attachments`, `check-tracked-state` |
