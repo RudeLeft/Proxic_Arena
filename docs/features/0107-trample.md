@@ -162,3 +162,5 @@ The server relays each option field it knows, so `fight` was dropped on the way 
 None yet.
 
 *Owner confirmed 2026-11-19: remove ALL fight captions (words stay for screen readers and the play log); the trample stop at declare blockers (one click, or Change split) is approved.*
+
+*Note 2026-12-07 (spec 0162, owner by prompt "Add the choice"; not an amendment of this spec):* a creature with trample over planeswalkers (Thrasta, Tempest's Roar) attacking a planeswalker now gets "Change split" too, also when unblocked, and its window and kept plan hold the planeswalker after the blockers, so a blocked one is asked once (`docs/features/0162-trample-over-planeswalkers-split.md`). The lethal-first rule this spec cites as "CR 702.19c" (Why, first bullet) is CR 702.19b in the rules effective 2026-11-06; 702.19c is trample over planeswalkers.

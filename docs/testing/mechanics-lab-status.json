@@ -5,6 +5,7 @@
     "This file says only what Proxic has DONE with a card: who owns it, what scenario tests it, and what happened.",
     "Edit this, then run: python scripts/mechanics-lab-ledger.py   (CI runs it with --check).",
     "A card not listed here is P8_COVERAGE, Exploratory, NOT_YET_TESTED.",
+    "outsideCorpus (spec 0162): cards a scenario plays that the read-only corpus does not hold, each with tests, scenario, result, evidence and notes; the ledger lists them in a section of their own.",
     "result is one of PASSED, FAILED, NOT_YET_TESTED, BLOCKED_BY_FORGE, BLOCKED_BY_DECK_PACKAGE, BLOCKED_BY_PROTOCOL, BLOCKED_BY_UNSUPPORTED_PRESET, CLASSIFIED.",
     "PASSED needs evidence that ASSERTS the mechanic. A card that merely appeared in a game is not PASSED."
   ],
@@ -583,6 +584,15 @@
       "scenario": "A creature sacrificed as its cost; two cards drawn and a Treasure token made; the Treasure sacrificed for mana.",
       "result": "PASSED",
       "evidence": "scripts/check-moments.py dispute (worker, in CI), 2026-11-28, three runs. Both seats: Typhoid Rats moves to the graveyard `sacrificed`; Alice's Treasure token (an artifact) appears; a second Rats is paid with the Treasure's mana and the Treasure's move says `spent`; Bob is never sent the ids of the two cards drawn."
+    }
+  },
+  "outsideCorpus": {
+    "Thrasta, Tempest's Roar": {
+      "tests": "Spec 0162, CR 702.19c",
+      "scenario": "Trample over planeswalkers. A: Thrasta (7/7) attacks Liliana of the Veil (3 loyalty) unblocked; the attacker is offered Change split and passes: 3 to Liliana, 4 to the player, no question. B: the same, Change split with all 7 on Liliana: the player loses nothing. C: blocked by a Hill Giant (3/3) while attacking Tibalt, the Fiend-Blooded (2 loyalty): the split window holds the Giant then Tibalt, 3 / 2 / 2, asked once at declare blockers. C2: the same block at Chandra Nalaar (6 loyalty): the usual 3 / 4 / 0 made with no question. D (Pelakka Wurm, plain trample, at Liliana): all 7 to her, 0 to the player (702.19f).",
+      "result": "PASSED",
+      "evidence": "scripts/check-trample-walkers.py (worker, in CI) walker-usual, walker-all, walker-blocked, walker-short, walker-no-over, 2026-12-07, three runs of all five, OK. Before spec 0162 walker-usual and walker-all failed (no Change split for an unblocked attacker) and walker-blocked failed (the window held the Giant alone and the player was asked again at damage), and so did walker-short (asked at damage); walker-no-over passed before and after.",
+      "notes": "Not in the corpus (Test Deck is read-only). Kevin, Questing Dragon (trample over planeswalkers only, a playtest card) takes the same path in the worker; not run."
     }
   }
 }

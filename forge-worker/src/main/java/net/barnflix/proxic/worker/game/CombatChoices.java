@@ -451,6 +451,10 @@ final class CombatChoices {
      * the defending player. Forge's extra "Trample:Planeswalker"
      * test is left out: Combat hands that attacker the player as
      * defender, never the planeswalker, so it does not fire there.
+     * (Trample over planeswalkers, CR 702.19c: Forge's
+     * Combat.assignAttackersDamage puts the planeswalker attacked LAST
+     * in [blockers] -- the only one when unblocked -- and makes
+     * [defender] its controller; see {@link #trampledWalker}.)
      *
      * When it IS a choice, it is asked ONE POINT AT A TIME.
      * That is more questions than a "distribute 5 among these"
@@ -502,7 +506,7 @@ final class CombatChoices {
                 if (plan.toDefender() > 0) {
                     made.put(null, plan.toDefender());
                 }
-            } else if (plan == null && automatic(attacker, blockers, damage)) {
+            } else if (plan == null && automatic(attacker, blockers, damage, trampledWalker(attacker, combat))) {
                 made = usualSplit(attacker, blockers, damage);
             }
             // A plan that no longer fits (an Elf died: Heedless One hits for
@@ -579,9 +583,58 @@ final class CombatChoices {
      * takes it all (no excess, one blocker: there is nothing to choose).
      * Two or more blockers and no excess: which of them dies is a real
      * choice with no "Change split" offered, so it is asked as today.
+     *
+     * Spec 0162 -- [walker], when not null, is the planeswalker a trampler
+     * over planeswalkers attacks, which Forge puts last in [blockers]. It is
+     * not a blocker: the test is the real blockers' (so an unblocked one is
+     * always made for the player, and one blocker plus the walker is the
+     * one-blocker case), and the usual split then gives the walker its
+     * loyalty before any goes to its controller.
      */
-    static boolean automatic(Card attacker, forge.game.card.CardCollectionView blockers, int damage) {
-        return damage > totalLethal(attacker, blockers) || blockers.size() == 1;
+    static boolean automatic(Card attacker, Iterable<Card> blockers, int damage, Card walker) {
+        List<Card> real = new ArrayList<>();
+        for (Card blocker : blockers) {
+            if (!blocker.equals(walker)) {
+                real.add(blocker);
+            }
+        }
+        return damage > totalLethal(attacker, real) || real.size() <= 1;
+    }
+
+    /**
+     * Spec 0162 (CR 702.19c) -- the planeswalker [attacker] tramples over
+     * to its controller, or null: Forge's own test in
+     * Combat.assignAttackersDamage (the "Trample:Planeswalker" keyword and a
+     * planeswalker, not a battle, as what it attacks). When there is one,
+     * Forge hands assignCombatDamage the blockers with that planeswalker
+     * last (alone when unblocked) and its controller as the defender.
+     */
+    static Card trampledWalker(Card attacker, Combat combat) {
+        if (combat == null || !attacker.hasKeyword("Trample:Planeswalker")) {
+            return null;
+        }
+        return combat.getDefenderByAttacker(attacker) instanceof Card walker && !walker.isBattle() ? walker : null;
+    }
+
+    /**
+     * Spec 0162 -- what [attacker]'s damage is split among, as Forge will
+     * hand it over at damage: its blockers, then the planeswalker it
+     * tramples over (spec 0107's split covered the blockers only, so a plan
+     * made at declare blockers never fit and the player was asked again).
+     */
+    static forge.game.card.CardCollection damageOrder(Card attacker, Combat combat) {
+        forge.game.card.CardCollection order = new forge.game.card.CardCollection(combat.getBlockers(attacker));
+        Card walker = trampledWalker(attacker, combat);
+        if (walker != null) {
+            order.add(walker);
+        }
+        return order;
+    }
+
+    /** Who the damage past the split goes to: the walker's controller when it tramples over (spec 0162). */
+    private static GameEntity splitDefender(Card attacker, Combat combat) {
+        return trampledWalker(attacker, combat) != null ? combat.getDefenderPlayerByAttacker(attacker)
+                : combat.getDefenderByAttacker(attacker);
     }
 
     /** What all of [blockers] still need to die from [attacker], together. */
@@ -597,7 +650,7 @@ final class CombatChoices {
      * Spec 0107 (Q5b) -- the usual split: each blocker in Forge's order its
      * lethal (deathtouch 1, damage already marked counted: {@link #lethal},
      * Forge's own reading), the rest to the defender. Lethal-first holds by
-     * construction (CR 702.19c), and Forge checks the map it is given.
+     * construction (CR 702.19b), and Forge checks the map it is given.
      */
     static java.util.Map<Card, Integer> usualSplit(Card attacker, Iterable<Card> blockers, int damage) {
         java.util.Map<Card, Integer> out = new java.util.HashMap<>();
@@ -634,6 +687,12 @@ final class CombatChoices {
      * is blocked and whose damage beats its blockers' total lethal (it can
      * trample over). Only the public board: trample, the blocks, power and
      * damage marked -- never a hand (Risks 2).
+     *
+     * Spec 0162 (owner 2026-12-07, "Add the choice") -- a trampler over
+     * planeswalkers attacking a planeswalker too, blocked or NOT: blocked,
+     * when its damage beats its blockers' total lethal (some can go past
+     * them, to the walker or beyond); unblocked, when it beats the walker's
+     * loyalty (some can reach the walker's controller, CR 702.19c).
      */
     static List<Card> trampleSplits(Player player, forge.game.Game game) {
         List<Card> out = new ArrayList<>();
@@ -649,10 +708,22 @@ final class CombatChoices {
             for (Card attacker : combat.getAttackers()) {
                 if (!player.equals(attacker.getController())
                         || !attacker.hasKeyword(forge.game.keyword.Keyword.TRAMPLE)
-                        || !combat.isBlocked(attacker) || combat.getDefenderByAttacker(attacker) == null) {
+                        || combat.getDefenderByAttacker(attacker) == null) {
                     continue;
                 }
                 forge.game.card.CardCollectionView blockers = combat.getBlockers(attacker);
+                Card walker = trampledWalker(attacker, combat);
+                if (walker != null) {
+                    int damage = attacker.getNetCombatDamage();
+                    if (blockers.isEmpty() ? damage > lethal(attacker, walker)
+                            : damage > totalLethal(attacker, blockers)) {
+                        out.add(attacker);
+                    }
+                    continue;
+                }
+                if (!combat.isBlocked(attacker)) {
+                    continue;
+                }
                 if (blockers.isEmpty()
                         || attacker.getNetCombatDamage() <= totalLethal(attacker, blockers)) {
                     continue;
@@ -667,10 +738,11 @@ final class CombatChoices {
 
     /** Spec 0107 -- the "Change split" option's fight: today's, plus the split made for the player. */
     static com.google.gson.JsonObject splitFight(Card attacker, Combat combat) {
-        forge.game.card.CardCollectionView blockers = combat.getBlockers(attacker);
+        // Spec 0162: the planeswalker trampled over is in it, last.
+        forge.game.card.CardCollectionView blockers = damageOrder(attacker, combat);
         int damage = attacker.getNetCombatDamage();
         com.google.gson.JsonObject fight =
-                fightJson(attacker, blockers, damage, combat.getDefenderByAttacker(attacker), true, false);
+                fightJson(attacker, blockers, damage, splitDefender(attacker, combat), true, false);
         fight.add("usual", usualJson(attacker, blockers, damage));
         return fight;
     }
@@ -681,9 +753,12 @@ final class CombatChoices {
      * Nothing goes to Forge: it is not a game action.
      */
     void changeSplit(Card attacker, Combat combat) throws InterruptedException {
-        forge.game.card.CardCollectionView blockers = combat.getBlockers(attacker);
+        // Spec 0162: the planeswalker trampled over is split to as Forge will
+        // hand it over at damage (last), so the plan fits there; the player
+        // past it is the walker's controller.
+        forge.game.card.CardCollectionView blockers = damageOrder(attacker, combat);
         int damage = attacker.getNetCombatDamage();
-        GameEntity defender = combat.getDefenderByAttacker(attacker);
+        GameEntity defender = splitDefender(attacker, combat);
         java.util.Map<Card, Integer> answer =
                 ask(attacker, blockers, damage, defender, new java.util.HashMap<>(), true, false);
         java.util.Map<Integer, Integer> toBlockers = new java.util.HashMap<>();
@@ -748,7 +823,7 @@ final class CombatChoices {
             }
             // A null key is Forge's way of saying "the defending player".
             // Trample reaches them only once every blocker has lethal
-            // damage (CR 702.19c) -- Forge takes whatever map it is given,
+            // damage (CR 702.19b) -- Forge takes whatever map it is given,
             // and its own screen enforces this (VAssignCombatDamage
             // .canAssignTo), so this must. A creature that divides its
             // damage as it chooses may give the player any of it.

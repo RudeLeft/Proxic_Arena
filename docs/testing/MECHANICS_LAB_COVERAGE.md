@@ -366,3 +366,11 @@ resolved by Forge, and not yet the subject of any Proxic test.
 | Wrath of God | CMM:70 | 1 | Advanced rules | Mass destroy; no regeneration | P8_COVERAGE | Exploratory | PASSED |
 | Young Wolf | INR:227 | 1 | Counters & tokens | Undying; +1/+1 counter; return from graveyard | P8_COVERAGE | Exploratory | NOT_YET_TESTED |
 | Óin the Brave | HOB:106 | 1 | Combat & evergreen | Storied; enduring-story player designation | P8_COVERAGE | Exploratory | NOT_YET_TESTED |
+
+## Cards outside the corpus
+
+Cards a Lab scenario plays that the read-only corpus does not hold (spec 0162). Not counted above.
+
+| Card | Tests | Focused test scenario | Current result | Evidence | Notes |
+|---|---|---|---|---|---|
+| Thrasta, Tempest's Roar | Spec 0162, CR 702.19c | Trample over planeswalkers. A: Thrasta (7/7) attacks Liliana of the Veil (3 loyalty) unblocked; the attacker is offered Change split and passes: 3 to Liliana, 4 to the player, no question. B: the same, Change split with all 7 on Liliana: the player loses nothing. C: blocked by a Hill Giant (3/3) while attacking Tibalt, the Fiend-Blooded (2 loyalty): the split window holds the Giant then Tibalt, 3 / 2 / 2, asked once at declare blockers. C2: the same block at Chandra Nalaar (6 loyalty): the usual 3 / 4 / 0 made with no question. D (Pelakka Wurm, plain trample, at Liliana): all 7 to her, 0 to the player (702.19f). | PASSED | scripts/check-trample-walkers.py (worker, in CI) walker-usual, walker-all, walker-blocked, walker-short, walker-no-over, 2026-12-07, three runs of all five, OK. Before spec 0162 walker-usual and walker-all failed (no Change split for an unblocked attacker) and walker-blocked failed (the window held the Giant alone and the player was asked again at damage), and so did walker-short (asked at damage); walker-no-over passed before and after. | Not in the corpus (Test Deck is read-only). Kevin, Questing Dragon (trample over planeswalkers only, a playtest card) takes the same path in the worker; not run. |

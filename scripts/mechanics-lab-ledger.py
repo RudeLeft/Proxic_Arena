@@ -7,7 +7,9 @@ Two inputs, kept apart on purpose:
       which category, which mechanics. Never copied anywhere.
 
   docs/testing/mechanics-lab-status.json
-      What Proxic has done with each card. Hand-maintained.
+      What Proxic has done with each card. Hand-maintained. Its
+      "outsideCorpus" lists cards a scenario plays that the corpus
+      does not hold (spec 0162), in a section of their own.
 
 The ledger is generated from both, so a status cannot quietly
 outlive its card and a card cannot be missing from the ledger.
@@ -167,6 +169,29 @@ def build() -> str:
             r["owner"], r["required"], r["result"],
         ]) + " |")
     w("")
+    # Spec 0162 -- a scenario's card the corpus does not hold (the corpus is
+    # read-only, §6.4): listed apart, never mixed into the corpus counts.
+    outside = status.get("outsideCorpus", {})
+    inside = [name for name in outside if front(name) in by_front]
+    if inside:
+        sys.exit(f"outsideCorpus cards that are in the corpus (list them under cards): {inside}")
+    if outside:
+        w("## Cards outside the corpus")
+        w("")
+        w("Cards a Lab scenario plays that the read-only corpus does not hold (spec 0162). Not counted above.")
+        w("")
+        w("| Card | Tests | Focused test scenario | Current result | Evidence | Notes |")
+        w("|---|---|---|---|---|---|")
+        for name, s in outside.items():
+            if s.get("result") not in RESULTS:
+                sys.exit(f"{name}: unknown result {s.get('result')!r}")
+            if s["result"] == "PASSED" and not s.get("evidence"):
+                sys.exit(f"{name}: PASSED with no evidence")
+            w("| " + " | ".join(cell(x) for x in [
+                name, s.get("tests", ""), s.get("scenario", ""), s["result"], s.get("evidence", ""),
+                s.get("notes", ""),
+            ]) + " |")
+        w("")
     return "\n".join(out)
 
 
