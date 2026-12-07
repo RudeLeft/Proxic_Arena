@@ -633,7 +633,7 @@ if __name__ == "__main__":
             continue
         result, message, found = scenario()
         code = {"ok": 0, "inconclusive": 2, "wrong": 1}[result]
-        worst = max(worst, code) if worst != 1 else 1
+        worst = 1 if 1 in (worst, code) else max(worst, code)
         print(f"{name}: {result.upper()}: {message}")
         if result != "ok":
             print("  " + json.dumps(found, default=str)[:600])

@@ -471,7 +471,7 @@ if __name__ == "__main__":
             continue
         result_, message, found = scenario()
         code = {"ok": 0, "inconclusive": 2, "wrong": 1}[result_]
-        worst = max(worst, code) if worst != 1 else 1
+        worst = 1 if 1 in (worst, code) else max(worst, code)
         print(f"{name}: {result_.upper()}: {message}")
         if found.get("note"):
             print(f"  NOTE: {found['note']}")
