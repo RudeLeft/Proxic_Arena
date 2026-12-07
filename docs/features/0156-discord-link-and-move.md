@@ -2,6 +2,8 @@
 
 **Status:** **Approved by the owner 2026-12-06 (by prompt)**: canvas
 `local/canvases/discord-auto-join.html`. Extends spec 0155 (a Discord voice channel for each table).
+*(2026-12-06, a documentation check: released in 1.88.0, tag v1.88.0, f312e50b; Amendment 1 below,
+0e9ed771, came after that tag and is not yet released.)*
 
 **Owner request** (2026-12-06): players should end up in their table's Discord voice without opening
 a Discord window each time, and back in Lobby voice when they leave.
@@ -114,7 +116,10 @@ voice.").
 - **"You're still in Lobby voice."** under Your room's title for a linked player in Lobby (the
   canvas's grey line said "Sam is still in Lobby voice."); nothing for another channel.
 - **A failed move** (Discord refused, the player left voice meanwhile): "Couldn't move you into voice.
-  Click Join voice again to open Discord." and the next click opens Discord.
+  Click Join voice again to open Discord." and the next click opens Discord. *(2026-12-06, a
+  documentation check: `LobbyPage.tsx` says "Click Join Room Voice Chat again to open Discord." since
+  spec 0157, 99e0cab8, released with this spec in 1.88.0; the game menu's line is "Couldn't move you.
+  Click again to open Discord.", `battlefield/GameScreen.tsx`.)*
 - **Linking again with another Discord account** replaces the link (one link per Arena account).
 
 **Checked (RUN, 2026-12-06).** `DiscordLinkTest` (3 tests, the real server and the stand-in

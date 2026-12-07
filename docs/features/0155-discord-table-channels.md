@@ -25,7 +25,10 @@ like that?" Then, on the canvas: "could it throw everyone automatically back int
    rematch in the same room keeps the same channel.
 4. **"Yes, include it"**: the server has a permanent **Lobby** voice channel. When a table's minute is
    up, the bot moves everyone still in that table's channel into Lobby, then deletes the table's
-   channel.
+   channel. *(2026-12-06, a documentation check: since spec 0156 Amendment 1, 0e9ed771, built after
+   1.88.0 and not yet released, a room the host closes (Close room, or the host leaving) has its
+   voice emptied to Lobby and its channel deleted at once, `TableChannels.closeAtOnce`; rooms closed
+   any other way keep the minute.)*
 
 **In the Arena:** each open room (Lobby list, inside the room, and the game screen's menu) shows a
 **Join voice** button that opens its channel in Discord.

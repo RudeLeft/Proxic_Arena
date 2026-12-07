@@ -2,7 +2,7 @@
 
 **Status:** **Approved by the owner 2026-12-04 (by prompt)**: canvas `local/canvases/fixes-1204.html`
 section 12. Decisions: **"Releases only"**, **"Yes, automatic"**, safety net **"Up to 2 hours"**.
-Research: today's "Before an update" (spec 0056, renamed in 0139) is a hand switch, in memory only,
+Research: today's "Before an update" (spec 0056, renamed in 0139) *(2026-12-06, a documentation check: titled "Before an Update" since spec 0151, 5fa363e6, `AdminUpdate.tsx`.)* is a hand switch, in memory only,
 that blocks starting games but not making rooms; Unraid's Update Stack stops the container after
 `stop_grace_period: 30s` and a running game is ended (no resume after a restart); and `:latest` is
 retagged on **every green push to main** (`.github/workflows/ci.yml`), not only on releases.

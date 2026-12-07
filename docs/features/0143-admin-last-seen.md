@@ -11,7 +11,7 @@ the page already reads).
 
 Admin → Accounts' Last seen column showed the last time a player **typed their password**
 (`sign_in_event` SIGNED_IN), not the last time they were on the site. Staying signed in lasts
-up to 30 days (`Accounts.ABSOLUTE`), so someone who played last night could read "Signed in
+up to 30 days (`Accounts.ABSOLUTE`) *(2026-12-06, a documentation check: the constant is `SessionPolicy.ABSOLUTE`, in `auth/Accounts.kt`; there is no `Accounts.ABSOLUTE`.)*, so someone who played last night could read "Signed in
 450h ago". The time was also only ever written in hours (`idleText`), never days.
 
 ## What the admin sees

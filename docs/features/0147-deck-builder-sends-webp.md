@@ -126,4 +126,4 @@ the rules gzipped twice again; the Deck Builder choosing JPEG over WebP; one gzi
   served; upload about today's (231 KB a card as JPEG).
 
 **Not run here:** Firefox (does not start on this PC, UI-007; CI's engines job runs the spec), the real
-`cwebp`/`dwebp` unit test (CI).
+`cwebp`/`dwebp` unit test (CI). *(2026-12-06, a documentation check: WebKit, which F-0147-G names, was not run here either. CI's engines job runs `match-webp-pictures.spec.ts` in Firefox and WebKit with `protocol/fixtures/webp-deck`, which `scripts/make-ci-deck.mjs` builds with PNG pictures and JPEG crops, so CI draws Arena's own WebP copies, not a WebP original from the Deck Builder.)*

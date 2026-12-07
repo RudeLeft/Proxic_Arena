@@ -3,7 +3,8 @@
 **Status:** **Approved by the owner 2026-12-05 (by prompt)**: canvases
 `local/canvases/email-sign-in-pages.html` (the issues and decisions), `local/canvases/email-sign-in-v3.html`
 (the approved pages and emails; v2 and v3 carry the owner's wording changes). Research notes: the
-code map of 2026-12-05 summarised under "What the research found".
+code map of 2026-12-05 summarised under "What the research found". *(2026-12-06, a documentation
+check: released in 1.86.0 with spec 0153; tag v1.86.0, 7bbf098e.)*
 
 **Owner request** (2026-12-05): "Why don't we remove the username requirement and use the email
 address to replace the username and keep the display name. When we send the invite email they are
@@ -238,7 +239,7 @@ instead of being sent, so a run can follow a confirmation link.
   passed; browser 182 passed, 3 failed (blank pages again; the trace shows the server answering
   sign-in in 4.2 s and "who am I" in 11.2 s, and 25 page files never answered), speed 16 of 16; the
   two files passed alone (10 of 10). Run 5 stopped at the gate on this file's own line numbers in
-  the new flake row (EVID-006; pinned). **Run 6, on a754d3f3 with a clean tree: PASSED** in 54 min:
+  the new flake row (EVID-006; pinned). **Run 6, on a754d3f3 with a clean tree: PASSED** *(2026-12-06, a documentation check: a754d3f3 is on no branch; rebased onto spec 0153's commits, the same change is 1a5eb598 on main)* in 54 min:
   the whole gate (server tests in three parts, worker tests both orders, tsc, eslint, prettier,
   vitest, vite build, every script check), browser 185 passed, 0 failed, 7 skipped (all CI's own),
   speed specs 16 of 16.

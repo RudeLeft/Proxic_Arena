@@ -131,7 +131,7 @@ numbers face). "RUN" = run here on this tree; "SOURCE" = read from the code; "IN
   in `Highlights.badges` (removed, not copied). `Belt.kt` keeps each reign (`Reign`: holder, from, to,
   played-out defences, taken from its holder in a played-out game) in the walk it already made.
 - `hall/Badges.kt`: `BadgeKind` (the 21 badges, each with its tier), `BadgeLedger` (badges kept for ever,
-  first earn date only; a levelled badge keeps the highest level and its date).
+  first earn date only; a levelled badge keeps the highest level and its date). *(2026-12-06, a documentation check: `BadgeKind` holds 48 badges since specs 0136 and 0141, 9e30a3ac and ca9f6217.)*
 - `hall/Highlights.kt` puts each player's badges together: the ledger, plus the "right now" Belt Holder
   and On Fire, this season's Giant Slayer and Speed Demon (today's rules), and Never Conceded (lost by
   a concession, as before).
@@ -194,10 +194,10 @@ points · beat Pat · Nov 29", "11 days · from Nov 2", "14 · in the reign from
   badges nobody holds for you yet "This season ends Jan 1". Order: yours newest first, then closest,
   then the rest; filters Everyone's / Mine / Still to earn; "You have ten of 21". *(2026-12-06, a documentation check: the "You have N of M" line was removed by spec 0140, 7dd6d673, and the wall holds 48 badges since spec 0141, ca9f6217, `hallBadges.ts`.)*
 - `hallSymbols.tsx`: the 22 symbols as one hidden `<svg>` of `<symbol>`s, defined once; medallions and
-  record marks `<use>` them. `hallBadges.ts`: the catalogue and wall logic, its own module so the Lobby
+  record marks `<use>` them. *(2026-12-06, a documentation check: `hallSymbols.tsx` `SYMBOLS` has 49 since specs 0136 and 0141.)* `hallBadges.ts`: the catalogue and wall logic, its own module so the Lobby
   and Admin (which share `hall.ts`'s chunk) do not download it.
 - Leaderboard: the best three as 26 px medallions, then "+N" (Barlow 700) with the rest in its tooltip,
-  each with its tier in words for the tooltip and screen readers.
+  each with its tier in words for the tooltip and screen readers. *(2026-12-06, a documentation check: since spec 0141, ca9f6217, the leaderboard shows every badge as mini medallions, with no "+N", and the wall shows every holder's face, with no "+N".)*
 
 ### Phase 11 limits (RUN)
 
@@ -292,7 +292,7 @@ record cards), `4-wall-everyone-*` and `4-wall-everyone-end-*`, `5-wall-mine-*`,
 
 ### Departures from canvas 2
 
-- Faces on the wall are the app's 40 px (F-0020-A), overlapped, not 22 px; at most five, then "+N".
+- Faces on the wall are the app's 40 px (F-0020-A), overlapped, not 22 px; at most five, then "+N". *(2026-12-06, a documentation check: every holder's face since spec 0141, ca9f6217, overlapped more as they grow, `HallPage.tsx` `WallBadge`.)*
 - Six medallions a row at 1920 (as the canvas), eight at 2560 and wider, three under 1,100 px.
 - Progress in words to ten: "four of five", "22 of 25 to Veteran" (PLAYER_WORDS), not "31 / 100".
 - The season line on a locked season badge reads "This season ends Jan 1" (not "Season 1 ends Jan 1").

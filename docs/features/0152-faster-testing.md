@@ -2,7 +2,9 @@
 
 **Status:** **Approved by the owner 2026-12-05 (by prompt)**: canvas
 `local/canvases/test-tooling.html`, report `local/notes/test-tooling/REPORT.md` (with the measured
-evidence beside it in `local/notes/test-tooling/`).
+evidence beside it in `local/notes/test-tooling/`). *(2026-12-06, a documentation check: built
+2026-12-05 with Amendments 1 and 2, and released in 1.86.0; tag v1.86.0 is the first to hold
+de32ef46, 7843bbbc and b571ecad.)*
 
 **Owner request** (2026-12-04): "tests are taking a very long time now. If you need to build 4
 identical test instances so we can run multiple check do it. i want you to deep dive the entire test
@@ -90,7 +92,10 @@ items 1-2 name it, with its gate in the same commit):
   classes, since this PC has no `cwebp`); `npm ci` only when `package-lock.json` changed (a
   stamp in `node_modules`); tsc (app and e2e), eslint, prettier, vitest, the vite build; and
   every script step of CI's checks job, read from `ci.yml` (22 steps: the wording check of the
-  source, doc references, every self-test). The gate's independent steps run at once.
+  source, doc references, every self-test). *(2026-12-06, a documentation check: 24 steps since
+Amendment 1, 7843bbbc, which added `python3 -I ci/lab-shard.py --self-test` and
+`node ci/browser-shard.mjs --check 11 --other 2`; `node ci/preflight.mjs --self-test` says "24
+from CI's checks job".)* The gate's independent steps run at once.
 - Browser: every `other` spec plus the selected game specs (`--all`: all), dealt over the four
   stacks by `ci/browser-shard.mjs` `dealFiles` (`other`'s seconds added to
   `ci/browser-durations.json` from 5 green CI runs), one Playwright run per stack with its own
@@ -142,7 +147,9 @@ deals the game specs over 11 machines and the page specs over 2, `browser-shard.
 **3. Touched-only speed comparisons:** `node ci/measure.mjs touched [--base|--range|--files]`
 runs only the touch map's measures (none for a page-only change; `redraw-bench`, `redraw-game`,
 `repaint`, `busy-board` for a battlefield change; `timeline` for the server's games and the
-worker), three runs each, into `<out>/<measure>/`. Playwright now runs from its own `cli.js`
+worker), three runs each, into `<out>/<measure>/`. *(2026-12-06, a documentation check: in
+`ci/touch-map.json` the server's games select `timeline` and `redraw-game`; the worker,
+`timeline` alone.)* Playwright now runs from its own `cli.js`
 with no shell, so a `--grep` with `|` or a space reaches it whole on Windows; a missing green
 or Karn deck is built first, and one that cannot be built stops the run instead of every game
 measure skipping. RUN here, against stack b: `repaint --runs 1 --grep "busy board: |nothing else"` with
@@ -223,7 +230,9 @@ each scenario's time read from when it finished in its job log, three at a time 
 - The first 12-machine run (47556251159) took 22 min: the game machines finished in 8.5-11.7 min,
   but Lab machine 2 took 17.5 and the page specs ("other") 13.7.
 - The Lab was dealt "one, two, three" down CI's list whatever each scenario took: machine 2
-  always got the most (11.8-17.5 min) while machine 3 took about 10. The 79 scenarios are about
+  always got the most (11.8-17.5 min) while machine 3 took about 10. *(2026-12-06, a
+documentation check: not in 47494826009, where GitHub's job times were machine 1 14.0, machine 2
+11.8 and machine 3 10.2 min.)* The 79 scenarios are about
   91 min of games in all; the two longest (`cost-kinds`, `you-choose`) take up to 8.5 min each,
   a floor no split goes under.
 - GitHub runs at most 20 jobs of a free account at once. With 12 game machines the wave after
@@ -253,7 +262,8 @@ each scenario's time read from when it finished in its job log, three at a time 
 **As built (Amendment 1):** CI run 47564462185 (391dcb96), green, 20:19 to 20:37 (18 min; the run
 before it, 47562666792, failed only because `check-question-record.py` read the Lab list up to
 `awk`, fixed in 391dcb96). Lab machines 11.7, 11.2 and 9.7 min (up to 17.5 before); page specs 8.0
-and 7.3 min (13.7 on one); game machines 7.6-11.7 min. Game machine 4 waited 4.7 min for a free
+and 7.3 min (13.7 on one); game machines 7.6-11.7 min. *(2026-12-06, a documentation check:
+GitHub's job times give 7.6-12.7 min: match 10/11 took 12.7, match 9/11 12.1.)* Game machine 4 waited 4.7 min for a free
 slot (GitHub's 20 jobs) and ended last, at 10.7 min after it started: without the wait the run
 would have been about 15 min.
 
@@ -282,5 +292,7 @@ and its finish time.
 machines 8.1 and 10.2 min, every part's skip check and the timings passing on machine 1. Server
 tests (1/2) still started 1.8 min after the others: the ungated checks job made the wave 21 for a
 moment. Run 47609009203 (7bbf098e, version 1.86.0), green, 19 min: no job started late, server
-machines 7.7 and 7.8 min. The Lab now sets the finish (10.3 to 16.7 min a machine; GitHub's
+machines 7.7 and 7.8 min. *(2026-12-06, a documentation check: in that run "Browser tests (other
+1/2)" started 2.6 min after the rest of its wave (04:40:48 UTC against 04:38:14), as the checks
+job ended (04:40:45), the same 21-job moment as in 47566724278.)* The Lab now sets the finish (10.3 to 16.7 min a machine; GitHub's
 machines vary in speed, so the same scenarios take different times run to run).

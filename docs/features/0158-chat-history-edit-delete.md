@@ -1,7 +1,8 @@
 # 0158 — The chat is kept; edit and delete your own messages; compact rows
 
 **Status:** **Approved by the owner 2026-12-06 (by prompt)**: canvas
-`local/canvases/chat-history-edit-compact.html` (look A chosen). Built 2026-12-06 (not released).
+`local/canvases/chat-history-edit-compact.html` (look A chosen). Built 2026-12-06 (not released). *(2026-12-06, a documentation
+check: released in 1.88.0, the next commit after this spec's 4860ab60; tag v1.88.0, f312e50b.)*
 Changes what specs 0007 and 0013 said about storage: the lobby chat and the game chat were live only
 (Phase 5 Amendment 3, 0013's G2); now both are kept, for the times below.
 

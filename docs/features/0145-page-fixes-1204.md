@@ -25,8 +25,8 @@ spec 0146.
    2. **Link your computer, once.** On your Account page press *Link a computer*, then type the code
       it shows into the Deck Builder's *Proxic Arena Export* window.
    3. **Send a deck.** In the Deck Builder press *Proxic Arena*. The deck lands here, card pictures
-      and tokens included.
-7. **Account → Your season (Option A):** the place in a ring (gold 1st, silver 2nd, bronze 3rd,
+      and tokens included. *(2026-12-06, a documentation check: the Deck Builder has no button named "Proxic Arena"; its toolbar button reads "Proxic Arena Export" (Deck Builder `mtgdb/ui/app.py`, since 2026-10-27), and it opens the same "Proxic Arena Export" window as step 2. The Deck Depot's step (`DecksPage.tsx` `HowToUpload`) still says "press Proxic Arena".)*
+7. **Account → Your season (Option A):** *(2026-12-06, a documentation check: the panel's title reads "Your Season" since spec 0151, 5fa363e6, `AccountPage.tsx` `SeasonPanel`.)* the place in a ring (gold 1st, silver 2nd, bronze 3rd,
    plain after), "3rd of 6", "23 points behind 2nd" / "Top of the leaderboard", the rating beside
    it ("Everyone starts at 1,000"), and the player's badges as the Hall's mini medallions (hover
    names them) under both. Before the fifth game: "Playing **your** way in · 2 of 5" (was "their"),

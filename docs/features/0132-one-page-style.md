@@ -181,7 +181,7 @@ the first measure (below) showed Sign in and the Deck Depot fetching a second Ba
   its glyphs out of order (fontTools warns "GSUB/GPOS Coverage is not sorted"), so the browser misses "g" in it and
   never applies the font's alternate "n" before "g"; the trimmed file is written with the list sorted, so the
   alternate now applies as the font's designer meant. Kept the trimmed file, since the spec's rule for keeping it is
-  F-0132-B, which passes. **For the owner:** if the "n" must stay exactly as before, the full file can come back
+  F-0132-B, which passes. *(2026-12-06, a documentation check: Amendment 1, beeb3272, put the full file back; `frontend/src/assets/fonts/card-title.woff2` is the owner's full file.)* **For the owner:** if the "n" must stay exactly as before, the full file can come back
   (`git checkout 5e3a96c3 -- frontend/src/assets/fonts/card-title.woff2`), costing the 10.5 KB.
 - **F-0132-D** (loading, `ci/measure.mjs loading --runs 3 --engines chromium --links local,slow4g`, stack B,
   `PROXIC_LOAD_GAME=0`, compared with BASELINE.md's `baseline-run`; `local/notes/p0132/loading-run/summary.md`):
@@ -209,7 +209,7 @@ the first measure (below) showed Sign in and the Deck Depot fetching a second Ba
   whole-row openers, the card close-up's arrows, the notices' cross...), each with its reason in the test; no old
   button class is left in a page file or in `base.css` / `app.css` / `report.css`; the family's five kinds, two sizes,
   corners, capitals and weight. `App.tsx` (the /status page, 0139) and `matchText.tsx` (the game screen's words)
-  are left out by name, with the reason.
+  are left out by name, with the reason. *(2026-12-06, a documentation check: since spec 0139, 2733b5f2, `App.tsx` is checked too; `oneStyle0132.test.ts` `NOT_A_PAGE` leaves out only `matchText.tsx`.)*
 - **F-0132-H**: `typeScale.test.ts` passes with the two new steps named.
 - **Bites (TEST-004), RUN**: "Which cards?" always shown → F test fails; the notice outside the slot → sign-in test
   fails; one Deck Depot button back to `pa-small-button` → 2 tests fail; an Admin button with no family class →
@@ -225,6 +225,6 @@ the first measure (below) showed Sign in and the Deck Depot fetching a second Ba
 
 - The page title row, status words, tags, group labels and names are built but not put on any page (0133-0139).
   The lobby's and the game chat's `.pa-panel-head` labels keep their small capitals.
-- The /status page (`App.tsx`) keeps its buttons (its look is 0139's).
+- The /status page (`App.tsx`) keeps its buttons (its look is 0139's). *(2026-12-06, a documentation check: spec 0139, 2733b5f2, moved them into the family; `App.tsx` uses `.pa-btn`.)*
 - F-0132-C is not pixel-identical (above): an owner call.
 - WebKit and Firefox were not measured (as the baseline).

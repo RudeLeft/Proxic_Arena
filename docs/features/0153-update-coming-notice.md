@@ -2,7 +2,8 @@
 
 **Status:** **Approved by the owner 2026-12-05 (by prompt)**: canvas
 `local/canvases/update-coming-notice.html` (today's Lobby, from the owner's screenshot, beside the
-proposed notice).
+proposed notice). *(2026-12-06, a documentation check: released in 1.86.0 with spec 0154; tag
+v1.86.0, 7bbf098e.)*
 
 **Owner request** (2026-12-05): "the notification that an update is happening on the server needs to
 get fixed. I shared a screenshot. the an update is coming message needs to be a notification box just

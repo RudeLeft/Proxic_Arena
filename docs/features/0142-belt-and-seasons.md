@@ -18,7 +18,7 @@ in the canvas and below. Bound by spec 0132's **Phase 11 limits**.
 
 **The Belt.** Pat takes the Belt on Monday night and leaves on a trip. On Thursday night, three days
 without a finished game, the Belt passes to Ash, the season's leader. Cole beats Ash on Friday and takes
-it. The Hall's Belt panel and the lobby's reminder say "Defend by Thu, Dec 11", and the rule line reads
+it. The Hall's Belt panel and the lobby's reminder say "Defend by Thu, Dec 11" *(2026-12-06, a documentation check: 11 December 2026 is a Friday, so `hall.ts` `shortDate` writes "Fri, Dec 11" for that date; a Thursday that week is "Thu, Dec 10".)*, and the rule line reads
 "Finish a game every three days, or the Belt passes to the top-rated active player."
 
 **Seasons.** The season running now (December) continues to the end of January. From then on, each

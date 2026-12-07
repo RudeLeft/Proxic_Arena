@@ -3,6 +3,7 @@
 **Status:** **Approved by the owner 2026-12-06 (by prompt)**: canvas
 `local/canvases/lobby-voice-chat-words-hourglass.html` (before and after on the real pieces of the
 page; hourglass **B, "glass only"** chosen). Follows specs 0155 and 0156 (Discord voice).
+*(2026-12-06, a documentation check: released in 1.88.0; tag v1.88.0, f312e50b.)*
 
 **Owner decisions** (2026-12-06, by prompt):
 
@@ -79,7 +80,9 @@ measured (the voice dot sits at its own height). `e2e/lobby.spec.ts` now clicks 
 0133, 0140 and 0155 carry a one-line note that 0157 changed their words (their bodies unchanged).
 
 **Checked (RUN, 2026-12-06, stack B, 1920x1080).** tsc, eslint, prettier; full vitest (184 files,
-2403 tests) with the new `voiceWords0157.test.tsx` (4) and `battlefield/hourglass0157.test.tsx` (1);
+2403 tests) with the new `voiceWords0157.test.tsx` (4) *(2026-12-06, a documentation check: 5 tests
+in 99e0cab8; the fifth, "every copy's fills point at its own gradients, never another copy's", is
+the second hourglass test the mutation line below counts)* and `battlefield/hourglass0157.test.tsx` (1);
 every CI checks-job script (check-questions-asked skipped as asked). Mutations: one shared gradient
 id fails both hourglass tests; the badge on the game's chat fails its test. Browser:
 `e2e/match-voice.spec.ts` (both tests) and `e2e/pages0140.spec.ts` pass, every label measured on one

@@ -169,12 +169,12 @@ git-ignored `local/notes/p0136/`.
 
 - `hall/HallGames.kt`: the Hall's one query gains `LEFT JOIN match_player_numbers` and `m.loss_reason`;
   the numbers the Hall uses come as **one packed column** (`concat_ws`, `HallNumbers.parse`): eleven
-  separate columns, mostly empty today, cost the load more than the numbers (measured below).
+  separate columns, mostly empty today, cost the load more than the numbers (measured below). *(2026-12-06, a documentation check: since spec 0141, ca9f6217, the query in `hall/HallGames.kt` reads a second packed column, for that spec's four board counts.)*
 - `hall/Badges.kt` `BadgeLedger.numbers` (with `NumberLines`) earns the ten in the Hall's one walk
   (`HallWalk.play`), for played-out games only: Haymaker (15+ in a turn), Overkill (opponent at -10 or
   lower), Fountain of Youth (40 life), Swarm (10 tokens), Spellslinger (5 spells in a turn) to anyone;
   Flawless (no life lost), Back from the Brink (lowest 3 or less), Venomous (`Poisoned`), Library Burner
-  (`Milled`), Against the Odds (two mulligans) to the winner. Tiers as the spec's table.
+  (`Milled`), Against the Odds (two mulligans) to the winner. Tiers as the spec's table. *(2026-12-06, a documentation check: spec 0141, ca9f6217, re-set the tiers (`hall/Badges.kt` `BadgeKind`): Back from the Brink and Against the Odds are Legendary, Library Burner Epic, Swarm Common; and Overkill is earned only by the winner (`BadgeLedger.numbers`).)*
 - `hall/Records.kt` `RecordCounts.numbers`: `damage-game`, `damage-turn` (detail: the opponent),
   `highest-life`, `life-gained`, `spells-turn`, `biggest-army` (detail: the deck), `closest-call` (the
   lowest life a winner finished on; detail: who was beaten). A zero sets none of the "most" records; a
