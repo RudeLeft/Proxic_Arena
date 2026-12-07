@@ -110,7 +110,7 @@ it pays and adds a play log and a floating window to the game chat;
 1.87.0 gives every table its own Discord voice channel (switched on from Admin) and a Lobby Voice box;
 1.87.1 renames it Voice Chat and opens the Discord app when it is installed;
 1.88.0 links a player's Discord so Join voice moves them into their table's voice, keeps the chat through a refresh with edit and delete, and tidies the lobby's words and the hourglass;
-1.88.1 empties a table's voice into Lobby when its host closes the room, and puts Open a room in the Open Rooms box.
+1.88.1 empties a table's voice into Lobby when its host closes the room, puts Open a room in the Open Rooms box, and allows 10 MB report screenshots.
 Two players
 play a real game of Magic, run by Forge, on a graphical battlefield in
 the style of MTG Arena — cards clicked to play, target, attack and

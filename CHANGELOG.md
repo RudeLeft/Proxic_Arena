@@ -6,10 +6,14 @@ words, newest first. Each release on GitHub carries the same notes
 
 ## 1.88.1 — 2026-12-06
 
-Two small changes after trying 1.88.0. Games play as before.
+Small changes after trying 1.88.0, and four fixes. Games play as before.
 
 - When the host presses **Close room**, everyone in that table's Discord voice goes back to Lobby voice straight away, and the table's channel is deleted then. Before, only the host moved at once and everyone else waited a minute. Rooms that close any other way still wait the minute.
 - The room-name box and **OPEN A ROOM** now sit at the right of the **Open Rooms** title, instead of beside the Lobby title.
+- When an invitation ends while the other player is offline, the message now names them; before, their name was blank.
+- The Hall of Champions' favourite deck: when two decks are tied for most played, it now shows the one played most recently.
+- Reports can carry a screenshot of up to **10 MB** (was 6 MB), and a too-large one now always gets "That picture is too large. Pictures can be up to 10 MB." instead of a technical refusal.
+- The Deck Depot's "How to upload decks" now names the Deck Builder's button as it reads: **Proxic Arena Export**.
 
 ## 1.88.0 — 2026-12-06
 
