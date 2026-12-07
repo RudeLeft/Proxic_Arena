@@ -112,7 +112,7 @@ it pays and adds a play log and a floating window to the game chat;
 1.88.0 links a player's Discord so Join voice moves them into their table's voice, keeps the chat through a refresh with edit and delete, and tidies the lobby's words and the hourglass;
 1.88.1 empties a table's voice into Lobby when its host closes the room, puts Open a room in the Open Rooms box, and allows 10 MB report screenshots;
 1.89.0 lines every page up on one frame, keeps card pictures as WebP only, keeps lands still in combat, offers Change split for trample over planeswalkers, and fixes Mindslaver concessions, cards put on the bottom in any order, and library-search wording;
-1.89.1 keeps lands still when some creatures stay home in combat and words the trample-over-planeswalkers split plainly.
+1.89.1 keeps lands still when some creatures stay home in combat, words the trample-over-planeswalkers split plainly, and widens the Lobby, Hall and Deck Depot again with Account and Admin centred.
 Two players
 play a real game of Magic, run by Forge, on a graphical battlefield in
 the style of MTG Arena — cards clicked to play, target, attack and

@@ -10,6 +10,7 @@ Lands stay put in more combats, and clearer words for trample over planeswalkers
 
 - **Lands stay put when some creatures stay home.** When you attack with some creatures and others stay back (or block with some and not others), your lands no longer jump around: the creatures that stay home step to the right end of the front line, beside your other permanents.
 - **Change split, trample over planeswalkers** (Thrasta, Tempest's Roar): the window's top line now mentions the planeswalker — "enough to destroy each blocker, then the planeswalker's loyalty, the rest to the player" — and, when nothing blocks, simply "the planeswalker's loyalty, the rest to the player".
+- **Page margins:** the Lobby, Hall of Champions and Deck Depot use the full width of the screen again (20 px from each side) and still line up with each other; Account and Admin keep their widths and are centred on the page.
 - Small behind-the-scenes tidy-ups.
 
 ## 1.89.0 — 2026-12-07
