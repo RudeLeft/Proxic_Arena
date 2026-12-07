@@ -111,9 +111,10 @@
   font-family: var(--pa-text);
 }
 /* Spec 0029 — each player on a raised plate. Every size here is in the
-   rail's 900-pixel units and fixed, because motion.ts (PLATE) reads the
-   same numbers to put the points cards fly to and from on the tiles: a
-   plate is 216 wide, 1 px border, 10 px padding; a 56 px head; a gap of
+   rail's 900-pixel units and fixed, because motion.ts (PLATE_TOP, PANEL_W,
+   TILES_Y) reads the same numbers to put the points cards fly to and from
+   on the tiles: a plate is 216 wide, a 2 px top border and 1 px elsewhere,
+   10 px padding; a 56 px head; a gap of
    10; then the tiles, 52 px high, 6 px apart. Change one, change both. */
 .gs-seat {
   position: absolute;
@@ -214,8 +215,8 @@
   align-items: center;
   gap: 10px;
   height: 56px;
-  /* The plate's top border is 2 px, its other borders 1: the head sits
-     1 px lower than the numbers in motion.ts assume, which is fine. */
+  /* The plate's top border is 2 px, its other borders 1: motion.ts
+     counts the 2 (TILES_Y, LIFE_Y). */
 }
 .gs-life-face {
   flex: none;
@@ -4351,7 +4352,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 .gs-win-bigcard-small.gs-win-bigcard-words b {
   font-size: var(--pa-size-sm);
 }
-/* Spec 0042 -- the spell being cast, in the middle (CastingCard.tsx). */
+/* Spec 0042 -- the spell being cast (CastingCard.tsx); spec 0110: at the stack's next slot. */
 .gs-cast {
   position: absolute;
   z-index: 25000;

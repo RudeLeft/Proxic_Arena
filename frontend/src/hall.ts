@@ -464,7 +464,6 @@ export function lastGameText(
   return `Last: ${what}${turn} · ${ago(last.at)}`;
 }
 
-/** Spec 0134 — "#1 · 1,086 · three badges" on the title row, or how close you are. */
 /** Spec 0138 — Account's "Your Season": what the Hall says about [me]. */
 export type SeasonFacts =
   | {
@@ -523,6 +522,7 @@ export function seasonFacts(
   return { kind: "qualifying", games: q?.games ?? 0, badges: held.length, held };
 }
 
+/** Spec 0134 — "#1 · 1,086 · three badges" on the title row, or how close you are. */
 export function standingText(
   hall: Pick<Hall, "board" | "qualifying">,
   me: string | null,

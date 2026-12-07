@@ -31,7 +31,7 @@ export type InviteControl =
 export interface PlayerRow {
   user: PresenceUser;
   online: boolean;
-  /** Where they are, in words: "In the lobby", "In a match", "Offline"… */
+  /** Where they are, in words: "In the lobby", "Playing Late game", "Offline"… */
   where: string;
   /** How [where] should read: an invitation, a decline, or ordinary. */
   tone: "plain" | "invited" | "declined" | "offline";
@@ -321,7 +321,7 @@ export function presenceOf(
   };
 }
 
-/** Spec 0019 F2 — the one size for pictures in lists and chat, and deck icons in rooms. */
+/** Spec 0019 F2 — the one size for pictures in lists, and deck icons in rooms (the chat's is CHAT_FACE, spec 0158). */
 export const ICON = 40;
 /** Spec 0158 (look A) -- the chat's pictures, smaller than a list's. */
 export const CHAT_FACE = 28;
@@ -392,8 +392,8 @@ export type ChatItem =
     };
 
 /**
- * The chat as it is drawn: lines from one person in a row share one
- * bubble (name, time and avatar once); "New" goes before [newBefore].
+ * The chat as it is drawn: lines from one person in a row share one run
+ * (name, time and avatar once; spec 0158: no bubbles); "New" goes before [newBefore].
  */
 export function chatItems(chat: ChatLine[], newBefore: string | null): ChatItem[] {
   const items: ChatItem[] = [];

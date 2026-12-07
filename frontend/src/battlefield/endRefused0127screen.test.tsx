@@ -2,8 +2,9 @@
 
 // Spec 0127 (owner 2026-11-29, Option A) -- "End the game" refused by the
 // game. Alice pressed it while Bob was away; the server said AWAY_END_ACCEPTED,
-// then the game refused Bob's concession (the opening hands were still being
-// chosen, or the game was over) and the server sent AWAY_END_REFUSED with the
+// then the game refused Bob's concession (the game was over, or the seat or
+// game was gone; before spec 0128 also while the opening hands were chosen,
+// which the page still words) and the server sent AWAY_END_REFUSED with the
 // game's reason to Alice. The real game screen, its socket replaced and handed
 // the server's messages as connectMatch hands them (harness as pauseScreen's):
 // the standard report window with the game's shield and the words, End the

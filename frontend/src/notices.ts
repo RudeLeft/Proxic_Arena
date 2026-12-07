@@ -3,7 +3,8 @@
 // Every notice is the same card, top right: a coloured edge, a label, a
 // title, one line saying what can be done next, and its buttons. Gold for
 // invitations and rooms, red for problems, blue for the connection and new
-// versions, grey for the game's own messages. Newest on top, three at a
+// versions (grey was the game's own messages, removed with spec 0124's
+// Q4). Newest on top, three at a
 // time, the rest waiting as "+N more"; nothing replaces anything. News
 // fades; questions and problems stay until answered or closed.
 

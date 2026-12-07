@@ -1,8 +1,9 @@
 // The game screen — PHASE_07 §7.60, over the board (Parts II-V).
 //
 // During a match the battlefield takes the whole window: the board, the
-// right-hand column (both players, the stack, the act button), the turn
-// and step along the top, and whatever Forge is asking. It replaces
+// right-hand column (both players, the turn's steps between them, the act
+// button), the stack drawn as cards on the board, and whatever Forge is
+// asking. It replaces
 // Phase 6's text match panel; the questions are the same questions, the
 // answers the same server-issued actionIds (§7.24).
 //
@@ -274,7 +275,6 @@ import {
 import { useVoiceClick } from "../voiceClick";
 import "./game.css";
 
-/** A notice stays this long, then fades: the board is the record (§7.57). */
 /** Spec 0005 — the response window on your own spell or trigger (spec 0035, owner 2026-10-29: 5 s). */
 const RESPONSE_WINDOW_MS = 5000; // not paced: a wait (spec 0106)
 /** Spec 0105 -- a beat after the other player's card lands on the stack, before the board may move on. */
@@ -1194,7 +1194,7 @@ export function GameScreen({
   // the stack, or an empty one, ends it.
   const [resolveAll, setResolveAll] = useState<Set<string> | null>(null);
 
-  // Spec 0042 -- the spell being cast floats in the middle (CastingCard):
+  // Spec 0042 -- the spell being cast floats on its own (CastingCard):
   // it rises from where it was clicked, and when it is cast (or cancelled)
   // flies to where it went. `atRef` is the board's latest "where is it".
   //
@@ -1614,9 +1614,6 @@ export function GameScreen({
     from?: Offset | null;
     spot?: Box | null;
   } | null>(null);
-  // Owner 2026-11-01 (item 2) -- the spell being flown already resolved
-  // onto the battlefield (nothing answered it): the flight lands on its
-  // place there, and the board shows the card only once it has.
   // The battlefield as it is while a spell is being cast, read on every
   // board: the last one before it is paid is what "new" is measured from.
   const fieldWhileCasting = useRef<Set<string>>(new Set());
@@ -2577,8 +2574,7 @@ export function GameScreen({
     }
     // Spec 0061, item 3 -- the discard is the act button and the hand.
     if (decision.kind === DISCARD_KIND) return null;
-    // Phase 9 W-15 -- the start of the game, the opening hand laid out.
-    // Phase 9 W-15 -- the opening is its own window (openingWindow, below).
+    // Phase 9 W-15 -- the opening is its own window (openingWindow, above).
     if (OPENING_KINDS.has(decision.kind)) return null;
     // W-17 (Amendment 19) -- dice, sectors, sprockets, cranking.
     if (DICE_KINDS.has(decision.kind) && decision.arrange?.dice) {
@@ -3286,7 +3282,8 @@ export function GameScreen({
         </div>
 
         {/* Owner 2026-10-21: the game's controls at the bottom left, where no
-          card is drawn -- a gear (Concede, Abandon; spec 0035 took Stops out). The chat opens
+          card is drawn -- a gear (Bigger text, Join voice when the table has a channel, Concede,
+          Abandon; spec 0035 took Stops out). The chat opens
           from its tab on the left edge, which pulses for a new message
           (owner 2026-10-28: no chat icon here). */}
         <div className="gs-dock-anchor" hidden={!drawn && !longLoad}>
@@ -3496,12 +3493,6 @@ const HANDOFF_MS = paced(220);
 /** The ladder's row pitch: a 20px row and a 2px gap (game.css). */
 const ROW_PX = 22;
 
-/**
- * Spec 0030 — the turn's steps, top to bottom, between the plates. It
- * replaced the bar over the board. Spec 0034 — a gem for each step on a
- * rail (S1); the glowing gem sweeps to the step the game is in (M2), and
- * at a new turn the steps dim and it starts again from the top (M4).
- */
 /** P11-C4 -- what the step ladder reads from the board. */
 interface LadderBoard {
   phase: string;
@@ -3526,6 +3517,12 @@ function ladderOf(board: Snapshot): LadderBoard {
   };
 }
 
+/**
+ * Spec 0030 — the turn's steps, top to bottom, between the plates. It
+ * replaced the bar over the board. Spec 0034 — a gem for each step on a
+ * rail (S1); the glowing gem sweeps to the step the game is in (M2), and
+ * at a new turn the steps dim and it starts again from the top (M4).
+ */
 function StepLadderView({
   board,
   mySeat,
@@ -3719,13 +3716,6 @@ const StepLadder = memo(StepLadderView, sameProps);
 
 // --- the right-hand column ------------------------------------------------------------
 
-/** Spec 0045 -- a library nearly empty ("low", 3 or fewer) or empty. */
-/**
- * Spec 0066 -- the stack object that IS the spell cast from this card: its
- * source is the card, and it is a spell -- not a trigger of the permanent
- * it became (Wasteland Strangler's "When it enters..." has the same
- * source), which rises from the card on the table instead.
- */
 /**
  * Spec 0081 -- a free spell's rise reports when it lands (CastingCard's
  * onRisen); in case nothing ever draws it, it goes on after this long (four
@@ -3746,6 +3736,12 @@ export function stackUnder(
   return (board?.stack ?? []).filter((entry) => !spellOf(entry, card)).length;
 }
 
+/**
+ * Spec 0066 -- the stack object that IS the spell cast from this card: its
+ * source is the card, and it is a spell -- not a trigger of the permanent
+ * it became (Wasteland Strangler's "When it enters..." has the same
+ * source), which rises from the card on the table instead.
+ */
 export function spellOf(entry: { source?: string | null; kind?: string }, card: string): boolean {
   return entry.source === card && (entry.kind ?? "spell") === "spell";
 }
@@ -3770,11 +3766,11 @@ export function castOnItsWay(
   return lastCast !== null && lastCast !== casting ? lastCast : null;
 }
 
+/** Spec 0045 -- a library nearly empty ("low", 3 or fewer) or empty. */
 export function libraryWarning(count: number): "low" | "empty" | null {
   return count === 0 ? "empty" : count <= 3 ? "low" : null;
 }
 
-/** Spec 0045 -- the warning in words; `whose` is null for your own library. */
 /**
  * W-24 — the banner's words for a finished game. Spec 0056: a game the
  * server stopped under says so plainly, never a result and never "Game
@@ -3832,6 +3828,7 @@ export function plateWords({
   return head;
 }
 
+/** Spec 0045 -- the warning in words; `whose` is null for your own library. */
 export function libraryWords(count: number, whose: string | null): string | null {
   if (count === 0)
     return whose === null
@@ -4392,6 +4389,9 @@ function SeatBlockView({
   );
 }
 
+/** P11-C4 -- a plate, drawn again only when what it shows changed. */
+const SeatBlock = memo(SeatBlockView, sameProps);
+
 /**
  * Spec 0100, item 6 (round 2 Q5 A) -- an Aura on a player (a Curse) stays
  * among its controller's cards; a small mirror picture tab of it unfolds on
@@ -4401,9 +4401,6 @@ function SeatBlockView({
  * Curses, several tabs. Nothing here is a card on view: the card is on the
  * table; the tab is its mirror (no object id, nothing to click).
  */
-/** P11-C4 -- a plate, drawn again only when what it shows changed. */
-const SeatBlock = memo(SeatBlockView, sameProps);
-
 function CurseTabs({ curses }: { curses: PlateFacts["curses"] }) {
   if (curses.length === 0) return null;
   return (
@@ -5459,7 +5456,7 @@ function QuestionBar({
           <p className="gs-question-foot">{hintFor(decision.kind, decision.options.length)}</p>
         </>
       )}
-      {/* On your move, Pass is the act button under the stack (the
+      {/* On your move, Pass is the act button in the right-hand column (the
           canvas); here only when this question's "no" is not a pass of
           priority. Never when the rules give no "no" (Phase 6). */}
       {question.context !== "priority" && question.canPass && !CANCEL_KINDS.has(decision.kind) && (
@@ -5472,14 +5469,9 @@ function QuestionBar({
 }
 
 /**
- * Questions whose "no" backs out of what was started -- a target, a
- * payment, which ability, a cost's counters (the hints say "cancel"). The
- * act button reads Cancel for them, and Esc does the same.
- */
-/**
  * A window's "no": Pass where the rules allow one; none on your move (the
  * act button passes) or when the rules give no "no" (Phase 6). Backing out
- * of a target or a payment is the act button under the stack and Esc, not
+ * of a target or a payment is the act button and Esc, not
  * the window (owner 2026-10-30) -- except in "List choices", which the act
  * button steps aside for.
  */
@@ -5491,6 +5483,11 @@ function passWordFor(decision: Decision, question: Question, inList: boolean): s
   return inList ? cancelWords(decision.about).word : null;
 }
 
+/**
+ * Questions whose "no" backs out of what was started -- a target, a
+ * payment, which ability, a cost's counters (the hints say "cancel"). The
+ * act button reads Cancel for them, and Esc does the same.
+ */
 const CANCEL_KINDS = new Set([
   "chooseTargetsFor",
   "getAbilityToPlay",
@@ -5670,13 +5667,6 @@ export function combatWords(
 }
 
 /**
- * Spec 0057, item 6 (owner A) -- where a question's window sits: by the card
- * it is about when that card is in the hand or on the battlefield (the game
- * names it: `about.card`, for an ability or a card being played -- a
- * trigger or a spell is on the stack, and stays by it); otherwise by the
- * stack. Clear of whatever the question needs clicked.
- */
-/**
  * Spec 0068 -- the window of a question about the card being cast: beside
  * that card (always in one place), on whichever side covers
  * nothing the question needs clicked (anchorByCard); on its left, as
@@ -5714,6 +5704,13 @@ export function castingWindowAnchor(
   });
 }
 
+/**
+ * Spec 0057, item 6 (owner A) -- where a question's window sits: by the card
+ * it is about when that card is in the hand or on the battlefield (the game
+ * names it: `about.card`, for an ability or a card being played -- a
+ * trigger or a spell is on the stack, and stays by it); otherwise by the
+ * stack. Clear of whatever the question needs clicked.
+ */
 export function askingCardAnchor(
   decision: Decision,
   question: Question | null,

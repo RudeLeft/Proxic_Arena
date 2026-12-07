@@ -28,8 +28,8 @@ const realExport = join(process.cwd(), "..", "Test Deck", "Basic_Mono_Red_65_Car
  * Any importable package: the real Deck Builder export when a
  * developer has one, otherwise the generated CI fixture.
  *
- * The two tests that assert an export's SPECIFICS (11 distinct
- * cards, 11 images) stay tied to the real thing, because §2.3 asks
+ * The one test that asserts an export's SPECIFICS (11 distinct
+ * cards, 11 images) stays tied to the real thing, because §2.3 asks
  * for a real export and a fixture cannot stand in for one. Tests
  * that only need "a valid package" use this, so they run on CI
  * instead of skipping.

@@ -1728,7 +1728,7 @@ export function keepRoomOpen(roomId: string, fetchFn: typeof fetch = fetch): Pro
   return roomCall(`/api/rooms/${roomId}/keep-open`, { method: "POST" }, fetchFn);
 }
 
-/** Spec 0054 — "30 minutes", "2 hours", "90 minutes". */
+/** Spec 0054 — "30 minutes", "two hours", "90 minutes". */
 export function idleWords(minutes: number): string {
   if (!Number.isFinite(minutes) || minutes <= 0) return "a while";
   // Spec 0114 W2-031: one to ten as words ("two hours", "30 minutes").
@@ -1916,7 +1916,6 @@ export async function launchMatch(
   return { ok: true, match };
 }
 
-/** §6.114 — asked on load, so a refresh lands you back in the match. */
 /**
  * §6.162 — end a match that has stopped responding.
  *
@@ -1973,6 +1972,7 @@ export async function stillInGame(matchId: string): Promise<boolean | null> {
   }
 }
 
+/** §6.114 — asked on load, so a refresh lands you back in the match. */
 export async function fetchCurrentMatch(
   fetchFn: typeof fetch = primedFetch,
 ): Promise<MatchView | null> {

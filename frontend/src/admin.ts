@@ -368,7 +368,7 @@ export function updateHeadline(state: UpdateWaitingState): { text: string; safe:
   return { text: `Not safe yet: ${waiting || "a room is open"}`, safe: false };
 }
 
-/** Spec 0146 — "RudeLeft, Pat · closes in 7 minutes", for a room the hold waits for. */
+/** Spec 0146 — "Late game · RudeLeft, Pat · closes in seven minutes", for a room the hold waits for. */
 export function waitingRoomText(room: WaitingRoom, now: number): string {
   const who = room.players ? `${room.name} · ${room.players}` : room.name;
   if (!room.closesAt) return who;

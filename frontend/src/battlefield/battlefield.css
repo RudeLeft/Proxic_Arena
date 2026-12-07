@@ -96,7 +96,7 @@
   pointer-events: none;
 }
 
-/* What layout() places: a card, and on a host, its name tags. */
+/* What layout() places: a card, and on a host, its tabs. */
 .bf-slot {
   position: absolute;
   left: 0;
@@ -845,7 +845,7 @@
   box-shadow: 0 1px 3px rgb(0 0 0 / 60%);
 }
 
-/* --- Auras and Equipment: name tags on the host (AMENDMENT 4) ------------ */
+/* --- Auras and Equipment: tabs on the host (Phase 10 A-17) --------------- */
 
 /* Phase 10 A-17 (owner 2026-11-06): attached cards are tabs on the host's
    right edge, the card's height, reading along it; layout() makes the room
@@ -1476,7 +1476,7 @@
   border: 2px solid #0d1117;
   object-fit: cover;
 }
-/* The response window's 2 seconds, running down round the front card. */
+/* The response window (GameScreen's RESPONSE_WINDOW_MS), running down round the front card. */
 .bf-stack-clock {
   /* As close to the card, and as thin, at the readable size (W-20). */
   --clock-gap: calc(4% * 1.5 / var(--stack-scale, 1.5));

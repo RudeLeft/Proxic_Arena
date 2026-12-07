@@ -45,7 +45,9 @@ const LINE_PITCH = 0.2302 - HALF_TOP; // of board height, between line tops, at 
 export type Side = "viewer" | "opponent";
 export type Kind = "creature" | "land" | "other";
 /** A line: its side, its kind, and its place among that kind's lines
- * (1 = nearest the middle for creatures and the rest, at the edge for lands). */
+ * (1 = nearest the middle for creatures, at the edge for lands; spec 0150:
+ * the rest's 1 is the land row's end, at the edge, and 2 on are nearer the
+ * middle). */
 export type RowId = `${Side}:${Kind}-${number}`;
 
 /**
@@ -295,8 +297,8 @@ export interface Slot {
   row: RowId;
   /** Every object in the slot's pile, oldest first; one for a single. */
   ids: string[];
-  /** Its Auras and Equipment, oldest first; drawn as name tags on it
-   * (§7.52a L7 as amended by PHASE 7 AMENDMENT 4). */
+  /** Its Auras and Equipment, oldest first; drawn as tabs on its side
+   * (Phase 10 A-17; they were AMENDMENT 4's name tags). */
   attached: string[];
   box: Box;
   /** Phase 10 A-12 — a blocker standing facing its attacker (the
@@ -347,7 +349,7 @@ export interface Layout {
   scales: Record<Side, number>;
   /** Spec 0059 — which line each side's other permanents share, if any. */
   sharing: Record<Side, Sharing | null>;
-  /** Sides ("viewer:creature"...) whose cards show less than the minimum
+  /** Sides ("viewer", "opponent") whose cards show less than the minimum
    * sliver even at the smallest size. */
   overcrowded: string[];
   /** Spec 0093 -- each side's land row, for the next layout's previousLands. */
@@ -596,8 +598,9 @@ interface LinePlan {
  * has room, a tapped card overlaps nothing); past the line's width every
  * gap squeezes by one factor, so cards overlap evenly -- except the step
  * after a card with tabs, which keeps that card and its tabs whole (spec
- * 0085 4 A), the others squeezing further. Creatures and the
- * rest are centred on the table (spec 0093: lands are laid by planLandLine).
+ * 0085 4 A), the others squeezing further. Creature and front lines are
+ * centred on the table (`centred`); the rest stand right-aligned (spec
+ * 0150); lands are laid by planLandLine (spec 0093).
  */
 function planLine(
   tapped: readonly boolean[],
@@ -848,7 +851,8 @@ function planLeft(
  * step (lean room kept), the tapped group after its gap -- so a newcomer
  * never moves a land before it. Past `x1` the right stretch closes its
  * tapped group up, then squeezes, as the left one does. `x1` null: the line
- * is shared (the others are right of the spot), the left stretch only.
+ * is shared and no land fits right of the spot (the others are there), the
+ * left stretch only.
  */
 function planLandLine(
   places: readonly LandPlace[],
@@ -934,7 +938,7 @@ function planLandLines(
   anchor: number,
   s: number,
   g: Geometry,
-  /** Amendment 1 -- each line's right end when no others share it (null: shared). */
+  /** Amendment 1 -- each line's right end (null: shared, no land right of the spot). */
   x1Of: (line: number) => number | null = () => null,
 ): LandLinePlan[] {
   const out: LandLinePlan[] = [];
@@ -1558,7 +1562,7 @@ function sizeSide(
 // --- layout -------------------------------------------------------------------
 
 const Z_BATTLEFIELD = 10;
-const Z_HAND = 10000; // above every battlefield z (under ~2000), the lines and the effects
+const Z_HAND = 10000; // above every battlefield z (a few thousand at most), the lines and the effects
 
 /** A hand of [n] cards fanned across the play area: where the first
  * card's left edge is, the step between cards, and the middle index. */
@@ -1827,7 +1831,8 @@ export function layout(input: LayoutInput, viewport: Viewport): Layout {
           // Spec 0070: picked to tap leans as a tapped card does.
           rotation: lead.tapped || lead.paying === "lean" ? TAPPED_TILT : 0,
           // Left to right, so a card overlaps the one before it (§7.9);
-          // up to four lines a side stay under 2000. Spec 0093: a land row
+          // each stretch in plan.lines adds 400 (a shared line is two
+          // stretches), far under Z_HAND. Spec 0093: a land row
           // is laid right to left, so its order is turned round -- by place,
           // so a land leaving its place changes no other land's z.
           z: Z_BATTLEFIELD + (lineIndex * 100 + (line.places?.[i] ?? i)) * 4,

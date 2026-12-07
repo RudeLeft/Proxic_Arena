@@ -1,6 +1,7 @@
 // The Hall's badges on the page -- spec 0019 (their tooltips), spec 0135 (the
 // badge wall, tiers, and the leaderboard's medallions). Its own module, used
-// by the Hall page only: the Lobby and Admin share hall.ts's chunk, and the
+// by the Hall page and, through hallChips.tsx, Account's "Your Season" (spec
+// 0145): the Lobby and Admin share hall.ts's chunk, and the
 // catalogue is not theirs to download.
 
 import {

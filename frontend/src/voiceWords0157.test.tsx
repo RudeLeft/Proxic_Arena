@@ -6,7 +6,8 @@
 // "Opens in Discord", "No players connected."; the lobby Chat's gold bubble
 // badge (the game's chat without it) and "No messages posted."; a room's
 // JOIN ROOM VOICE CHAT; hourglass B with gradients of its own in every copy.
-// Every label on one line is the browser's to measure (e2e/words0157.spec.ts).
+// Every label on one line is the browser's to measure (e2e/oneLine.ts, from
+// match-voice.spec.ts and pages0140.spec.ts).
 
 import { cleanup, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";

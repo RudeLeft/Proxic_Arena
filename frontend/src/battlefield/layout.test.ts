@@ -176,7 +176,7 @@ describe("§7.42 properties, across viewports × counts × both seats", () => {
             expect(right(b) + r.right).toBeLessThanOrEqual(g.rail.x + EPS);
             expect(b.y).toBeGreaterThanOrEqual(row.y - EPS);
             expect(b.y + b.h).toBeLessThanOrEqual(row.y + row.h + EPS);
-            // Never smaller than the floor (spec 0040: 70%).
+            // Never smaller than spec 0040's 70% floor (spec 0150's Compact is 75%, SIZE_STEPS).
             expect(b.scale).toBeGreaterThanOrEqual(0.7 - EPS);
           }
 
@@ -1088,7 +1088,7 @@ describe("sharing a line before shrinking (spec 0059)", () => {
         const at = viewerSeat === 1 ? "viewer" : "opponent";
         expect(out.scales[at]).toBe(1);
         expect(out.sharing[at]).toBe("land");
-        // Three lines: the front, the creature behind it, lands and the Mind Stone.
+        // Three lines: the front, the creature behind it, lands and the other permanent.
         const ys = new Set(out.lines.filter((l) => l.side === at).map((l) => l.rect.y));
         expect(ys.size).toBe(3);
       }

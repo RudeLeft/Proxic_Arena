@@ -1545,7 +1545,7 @@ interface ReturnMark {
   of: string;
 }
 
-/** Phase 10 A-14 -- tags and riffles above everything on the table and the hand. */
+/** Phase 10 A-14 -- riffles (and spec 0073's token sparks) above everything on the table and the hand. */
 const Z_RETURN_MARK = 9000;
 
 /**
@@ -1942,7 +1942,7 @@ interface Fusion {
   size: number;
 }
 
-/** Above every table card (riders reach ~4000) and a board wipe's flash; below the lines and the hand. */
+/** Above every table card (a leaving card's ghost is its z + 2000) and a board wipe's flash; below the lines and the hand. */
 const Z_MERGE_DIM = 4550;
 const Z_MERGE = 4600;
 const Z_MERGE_FX = 4700;
@@ -3640,7 +3640,7 @@ export function Board({
   const [tethers, setTethers] = useState<{ key: string; from: Point; to: Point }[]>([]);
   /** Phase 10 A-10: the merges' bursts. */
   const [fusions, setFusions] = useState<Fusion[]>([]);
-  /** Phase 10 A-14: the tags at destinations and the riffling libraries. */
+  /** Phase 10 A-14: the riffling libraries; spec 0073: tokens' sparks. */
   const [returnMarks, setReturnMarks] = useState<ReturnMark[]>([]);
   /** Spec 0074: the countering spells' beams striking. */
   const [strikes, setStrikes] = useState<Strike[]>([]);
@@ -10472,7 +10472,8 @@ export function Board({
                 {s.count && <span className="bf-stack-many">×{s.count}</span>}
               </span>
               {i === 0 && clock && (
-                // Spec 0028 — the 2-second auto-pass, counting down round the card.
+                // Spec 0028 — the response window's auto-pass (GameScreen's
+                // RESPONSE_WINDOW_MS, 5 s), counting down round the card.
                 <svg
                   key={clock}
                   className="bf-stack-clock"
@@ -11487,8 +11488,8 @@ function ReturnBack() {
 }
 
 /**
- * Phase 10 A-14 -- a tag at a destination ("On top of Bob's library"), or one
- * back of a riffling library. Its animation is on the board's clock (a click
+ * Phase 10 A-14 -- one back of a riffling library, or (spec 0073) the spark
+ * a token grows out of (spec 0075 took the destination's word tag away). Its animation is on the board's clock (a click
  * hurries it); it is gone when its animation ends.
  */
 function ReturnMarkView({ mark, done }: { mark: ReturnMark; done: () => void }) {

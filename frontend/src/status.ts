@@ -100,8 +100,9 @@ export interface Snapshot {
    * Without this every non-ok state collapsed to one label: an
    * UNREACHABLE or INCOMPATIBLE Forge worker displayed as "Not
    * configured", which sends an operator to set a variable that is
-   * already set. The backend distinguishes five worker states for a
-   * reason; throwing four of them away at the display layer is the
+   * already set. The backend distinguishes seven worker states
+   * (ForgeWorker.state, HealthChecks.forgeWorkerState) for a reason;
+   * throwing them away at the display layer is the
    * same class of dishonesty as a false green.
    */
   checks: Record<string, string>;

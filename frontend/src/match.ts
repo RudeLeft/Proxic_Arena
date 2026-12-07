@@ -2247,8 +2247,8 @@ function asCards(value: unknown): SnapshotCard[] {
  * A MATCH_DELTA's rebuild keeps every card nothing happened to as the base's
  * own row object (`delta.ts` `applyDelta`), and a row is never changed after
  * it arrives, so the card read from it last time is the card it is now: the
- * same object, from the socket onward (fromSnapshot's `keptBoardCard` and
- * GameScreen's `keepCards` then see it at a glance). A whole board brings new
+ * same object, from the socket onward (fromSnapshot's `tableCards` and
+ * `keepCards` then see it at a glance). A whole board brings new
  * rows, which are read afresh.
  */
 const readRows = new WeakMap<object, SnapshotCard | null>();
@@ -2360,7 +2360,6 @@ function asCard(row: Record<string, unknown>): SnapshotCard | null {
   };
 }
 
-/** Spec 0058, item 8 -- a mutated creature's cards; undefined for anything else. */
 /** Spec 0087 -- a pile card's uses: a seat and a known kind each, or nothing. */
 function asUses(value: unknown): PileUse[] | undefined {
   if (!Array.isArray(value)) return undefined;
@@ -2376,6 +2375,7 @@ function asUses(value: unknown): PileUse[] | undefined {
   return out.length > 0 ? out : undefined;
 }
 
+/** Spec 0058, item 8 -- a mutated creature's cards; undefined for anything else. */
 function asMerged(value: unknown): MergedCard[] | undefined {
   if (!Array.isArray(value)) return undefined;
   const parts = value.flatMap((entry) => {
@@ -2928,7 +2928,6 @@ function asDice(value: unknown): DiceLayout | null {
   };
 }
 
-/** Phase 9 W-17 -- the dice rolled lately, as the worker keeps them. */
 /** Phase 10 A-00 -- one card's move, as the game made it. */
 export interface SnapshotMove {
   /**
@@ -3080,6 +3079,7 @@ function asPassing(value: unknown): SnapshotPassing | null {
   return turn === null || why === null ? null : { turn, why };
 }
 
+/** Phase 9 W-17 -- the dice rolled lately, as the worker keeps them. */
 function asRolls(value: unknown): SnapshotRoll[] {
   if (!Array.isArray(value)) return [];
   return value.flatMap((entry) => {
