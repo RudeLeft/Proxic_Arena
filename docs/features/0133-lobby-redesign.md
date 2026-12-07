@@ -107,6 +107,9 @@ sections, it squishes the boxes … This is only for the lobby").** The Lobby us
 the screen again, inside the 20 px edges it had before this spec: the 1,800 px stop canvas 1 drew is
 removed (`.pa-lobby-page`). At 1920 that gives every column 40 px more width in all (60 px edges
 became 20); at 2560, 760 px more. Only the Lobby changes; the other pages keep their widths.
+*(2026-12-07, spec 0160: the Lobby is in the shared page frame now -- 32 px edges, 24 px from the
+top, and past a 1,920 px window the same centred 1,856 px as every page, so at 2560 it is 1,856 px
+wide, not 2,520; `.pa-lobby-page`'s `width: 100%` went. `docs/features/0160-one-page-frame.md`.)*
 
 
 ## As built (2026-12-03, branch p0133)

@@ -131,7 +131,7 @@ export default function HallPage() {
   const standing = hall ? standingText(hall, me) : null;
 
   return (
-    <main className="pa-main pa-hall-page">
+    <main className="pa-main pa-frame pa-hall-page">
       <HallSymbols />
       <div className="pa-hp-screen">
         <header className="pa-page-head pa-hp-title">

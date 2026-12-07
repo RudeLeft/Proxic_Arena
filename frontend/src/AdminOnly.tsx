@@ -9,7 +9,7 @@ import { useAuth } from "./AuthContext";
 /** "This page is for administrators.", under the page's title. */
 export function AdminOnlyNotice({ title }: { title: string }) {
   return (
-    <main className="pa-main pa-admin">
+    <main className="pa-main pa-frame pa-admin">
       <h1 className="pa-title">{title}</h1>
       <div className="pa-notice pa-notice-warn" role="status">
         <span aria-hidden="true" className="pa-notice-mark" />

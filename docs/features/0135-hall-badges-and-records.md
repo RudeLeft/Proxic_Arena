@@ -187,7 +187,9 @@ points · beat Pat · Nov 29", "11 days · from Nov 2", "14 · in the reign from
 
 - `HallPage.tsx` `BadgeWall` / `WallBadge` below the first screen: the first screen is still the window
   (title, hero, lower, H6) and the page scrolls to the wall (`.pa-hp-screen`; the window itself never
-  scrolls). Medallions per canvas pin 6 (76 px ring, conic bronze/silver/violet/gold, gold glow for
+  scrolls). *(2026-12-07, spec 0160: the app scrolls now, header and page together with the header
+  held at the top, so the Hall's scrollbar is where the window's is on every other page; the window
+  still never scrolls. `docs/features/0160-one-page-frame.md`.)* Medallions per canvas pin 6 (76 px ring, conic bronze/silver/violet/gold, gold glow for
   Legendary), name in the card-title face, one line, the tier in words, faces (40 px, overlapped; only
   players `avatars` names, the rest "+N"), a hover or focus tooltip "Ash earned it on Dec 10" / "Pat:
   Veteran since Nov 20", locked greyed with a bar and "four of five" / "22 of 25 to Veteran", season

@@ -50,8 +50,9 @@
 
 /* --- Deck Depot (§7.65) ------------------------------------------------- */
 
+/* Spec 0160: the top and sides are the shared page frame's (base.css). */
 .pa-depot {
-  padding: 22px 20px 28px;
+  padding-bottom: 28px;
 }
 .pa-depot-layout {
   display: flex;
@@ -553,9 +554,6 @@
    anywhere here: rows, icons and pictures repeat, and Linux WebKit draws
    filters in software (spec 0135's Hall). Dimming is opacity. */
 
-.pa-depot .pa-page-head {
-  margin-bottom: 24px;
-}
 .pa-depot .pa-depot-layout {
   gap: 24px;
 }
@@ -1171,7 +1169,8 @@
 .pa-lobby {
   display: flex;
   flex-direction: column;
-  padding: 22px 20px 0;
+  /* Spec 0160: the top and sides are the shared page frame's (base.css). */
+  padding-bottom: 0;
 }
 /* `hidden` loses to display: flex. Since spec 0133 LobbyPage hides the
    whole .pa-lobby-page behind a game instead, so nothing sets it here. */
@@ -2191,10 +2190,9 @@
  * on top in gold; Games being played and Around the Arena as their own
  * panels; the chat's title in the card-title face. The page uses the whole
  * width, as the lobby did before (owner 2026-12-03, Amendment 2: the canvas's
- * 1,800 px stop only narrowed every box), inside .pa-lobby's 20 px edges. */
-.pa-lobby-page {
-  width: 100%;
-}
+ * 1,800 px stop only narrowed every box), inside the shared page frame (spec
+ * 0160, base.css: 32 px edges, and the same 1,856 px as every page past a
+ * 1,920 px window; it stretches as .pa-lobby's flex item, no width set). */
 .pa-lobby-page[hidden] {
   display: none;
 }
@@ -2935,12 +2933,13 @@
    No CSS filter anywhere here (Linux WebKit draws filters in software): a
    disabled account is greyed with colours and opacity. */
 
+/* Spec 0160: the top and sides are the shared page frame's (base.css), and
+   the 1,800 px starts at its left edge instead of being centred. */
 .pa-admin {
-  padding: 26px 24px 40px;
+  padding-bottom: 40px;
 }
 .pa-admin-wrap {
   max-width: 1800px;
-  margin: 0 auto;
   display: flex;
   flex-direction: column;
   gap: 20px;
@@ -3793,14 +3792,10 @@
    At 1920x1080 the page fits without scrolling (F-0138-B), so its spacing is
    a little tighter than the canvas's. */
 
+/* Spec 0160: the shared page frame (base.css) places it: 1,400 px wide (it
+   was 1,464 with its own 32 px sides, centred), from the frame's left edge. */
 main.pa-main.pa-account {
-  max-width: 1464px;
-  margin: 0 auto;
-  padding: 20px 32px 16px;
-}
-.pa-account .pa-page-head {
-  margin-bottom: 16px;
-  padding-bottom: 14px;
+  padding-bottom: 16px;
 }
 .pa-account-columns {
   display: grid;
@@ -4751,28 +4746,44 @@ main.pa-main.pa-account {
  * leaderboard with a badge column and full rows for the players still
  * playing their way in. Spec 0149: the leaderboard the whole width, five rows
  * showing; below it the Records box (a fixed height), then the badge wall.
- * The app is the window's height and the page scrolls inside it; a list
- * longer than its box scrolls inside that box with no visible bar. A narrow
+ * The app is the window's height and scrolls inside it (spec 0160; it was
+ * the page); a list longer than its box scrolls inside that box with no
+ * visible bar. A narrow
  * window stacks and scrolls like every other page. Barlow is drawn at 700
  * only, the weight index.html preloads (spec 0132), so the Hall fetches no
  * other Barlow file. */
 @media (min-width: 1100px) {
+  /* Spec 0160: the app scrolls, header and page together, the scrollbar's
+   * place kept down its whole height, at the normal width (the page's own bar
+   * was thin) -- exactly where the window's is on every other page, so the
+   * header and the page are as wide as theirs; the window keeps none. The
+   * header stays put, as it did when the page scrolled under it. */
   .pa-app:has(.pa-hall-page) {
     height: 100vh;
+    overflow-y: auto;
+    scrollbar-gutter: stable;
+  }
+  html:has(main.pa-hall-page) {
+    scrollbar-gutter: auto;
+  }
+  .pa-app:has(.pa-hall-page) > .pa-header {
+    position: sticky;
+    top: 0;
+    z-index: 30;
   }
   /* Spec 0135: the badge wall is below the first screen, and the page
    * scrolls to it ("Pat scrolls to Badges"); spec 0149 puts the Records box
-   * between them. The window itself never scrolls: the page does. */
+   * between them. The window itself never scrolls: the app does (spec 0160;
+   * it was the page). */
   .pa-hall-page {
     /* The containing block of anything placed absolutely inside it (a
      * screen reader's words on a locked medallion), so it scrolls and is
      * clipped with the page instead of making the window scroll. */
     position: relative;
-    min-height: 0;
-    overflow-x: hidden;
-    overflow-y: auto;
-    scrollbar-width: thin;
-    padding: 24px 32px;
+    flex: 1 0 auto;
+    overflow-x: clip;
+    /* The shared page frame's top and sides (spec 0160, base.css). */
+    padding-bottom: 24px;
   }
   .pa-hp-screen {
     display: grid;
@@ -4783,8 +4794,9 @@ main.pa-main.pa-account {
   .pa-hall-page .pa-hp-side {
     height: 470px;
   }
+  /* With the grid's 20 px gap, the shared 24 px to the first box (spec 0160). */
   .pa-hp-screen > .pa-page-head {
-    margin-bottom: 0;
+    margin-bottom: 4px;
   }
 }
 .pa-hall-page {

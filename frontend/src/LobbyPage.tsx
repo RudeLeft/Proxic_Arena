@@ -327,7 +327,7 @@ export default function LobbyPage() {
   );
 
   return (
-    <main className="pa-main pa-lobby">
+    <main className="pa-main pa-frame pa-lobby">
       {/* Behind a game the lobby is out of reach -- of the mouse already, and
           now of the keyboard and screen readers too (2026-10-24 review). The
           game has its own chat. */}

@@ -113,6 +113,11 @@ are linked." was), `wording0114pages.test.tsx` (the new hint, "Change avatar").
   1,037 px and nothing wraps to a new line there (`local/notes/p0138`, measured by script). It fits on
   arrival; a linked computer adds a row (about 50 px) and the password's "still missing" list appears
   while typing, so either can make the page scroll.
+  *(2026-12-07, spec 0160: Account sits in the shared page frame -- its 1,400 px from the frame's left
+  edge, 32 px, instead of a centred 1,464 px column, 24 px from the top (was 20), and the title row's
+  shared spacing (16 px under the title, 24 to the panels; was 14 and 16) -- so its panels start 14 px
+  lower: the columns end at 1,021.5 px in Edge (was 1,007.5) and the test above still passes.
+  `docs/features/0160-one-page-frame.md`.)*
 - **F-0138-C**: unit (`account0138.test.tsx`): one `/api/hall` read on the first visit, none on a
   revisit, none when the Hall's entry is already kept; the tiles and labels are drawn before the answer;
   a player playing their way in; a failed read. Browser (`account.spec.ts`): with `/api/hall` held back,

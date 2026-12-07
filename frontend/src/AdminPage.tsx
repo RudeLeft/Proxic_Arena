@@ -313,7 +313,7 @@ export default function AdminPage() {
     setParams(next === "accounts" ? {} : { tab: next }, { replace: true });
 
   return (
-    <main className="pa-main pa-admin">
+    <main className="pa-main pa-frame pa-admin">
       <div className="pa-admin-wrap">
         <header className="pa-page-head">
           <div>

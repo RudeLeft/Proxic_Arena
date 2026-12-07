@@ -1010,7 +1010,7 @@ export default function DecksPage() {
   const bands = open ? shownBands(open.entries) : [];
 
   return (
-    <main className="pa-main pa-depot">
+    <main className="pa-main pa-frame pa-depot">
       <header className="pa-page-head">
         <div>
           <h1 className="pa-page-title">Deck Depot</h1>

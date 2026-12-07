@@ -1132,7 +1132,8 @@ test("spec 0149: the leaderboard the whole width, five rows showing; the Records
   expect(Math.abs(rival.centre)).toBeLessThanOrEqual(2);
   expect(rival.beside).toBeLessThanOrEqual(2);
   await page.screenshot({ path: "test-results/seen/hall-0149-records.png" });
-  await page.getByRole("main").evaluate((m) => (m.scrollTop = 0));
+  // Spec 0160: the app scrolls on the Hall (the header with it), not the page.
+  await page.locator(".pa-app").evaluate((app) => (app.scrollTop = 0));
   await page.screenshot({ path: "test-results/seen/hall-0149.png" });
 });
 

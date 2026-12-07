@@ -164,6 +164,50 @@ main.pa-main {
   box-sizing: border-box;
   padding: 28px 20px 48px;
 }
+
+/* --- one page frame (spec 0160, owner 2026-12-07) ---------------------------
+ * The Lobby, the Hall of Champions, the Deck Depot, Account and Admin
+ * (main.pa-frame) share one frame, so a page's title and first box never
+ * jump when you switch pages: 24 px below the header and 32 px from each
+ * side; past 1,920 px the frame stops at 1,856 px (1920 - 2 x 32) and is
+ * centred, the same on every page. Account (1,400 px) and Admin (1,800 px)
+ * keep their own widths, from the frame's left edge. The scrollbar's place
+ * is always kept, so a page that scrolls is as wide as one that does not;
+ * on the Hall the app scrolls instead of the window, so the app keeps that
+ * place there (app.css, the Hall). Each page keeps its own bottom margin. */
+html:has(main.pa-frame) {
+  scrollbar-gutter: stable;
+}
+main.pa-main.pa-frame {
+  padding-top: 24px;
+  padding-left: 32px;
+  padding-right: 32px;
+  /* The frame's left (and right) edge inside the page: 0 up to 1,920 px,
+     then half of what is past 1,856 px. Resolved on each child below, where
+     100% is the page's inside width less the scrollbar's place. */
+  --pa-frame-edge: max(0px, calc((100% - 1856px) / 2));
+}
+.pa-lobby > .pa-lobby-page,
+.pa-hall-page > :not(svg),
+.pa-depot > *,
+.pa-account > *,
+.pa-admin > .pa-admin-wrap {
+  margin-left: var(--pa-frame-edge);
+  margin-right: var(--pa-frame-edge);
+}
+.pa-account > * {
+  max-width: 1400px;
+  margin-right: auto;
+}
+.pa-admin > .pa-admin-wrap {
+  margin-right: auto;
+}
+/* One title row: the same height and the same 24 px to the first box on
+   every page (the Hall's and Admin's rows add their own 20 px gap: app.css). */
+.pa-frame .pa-page-head {
+  margin-bottom: 24px;
+  padding-bottom: 16px;
+}
 .pa-column {
   max-width: 640px;
   margin: 0 auto;

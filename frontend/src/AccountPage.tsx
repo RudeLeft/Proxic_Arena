@@ -51,7 +51,7 @@ export function AccountPage() {
   if (state.status !== "authenticated") return null;
 
   return (
-    <main className="pa-main pa-account">
+    <main className="pa-main pa-frame pa-account">
       <header className="pa-page-head">
         <div>
           <h1 className="pa-page-title">Account</h1>
