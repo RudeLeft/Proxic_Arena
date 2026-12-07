@@ -515,9 +515,8 @@ if __name__ == "__main__":
             continue
         verdict_, words, found = run()
         results[name] = {"verdict": verdict_, "says": words, "found": found}
-        worst = max(worst, {"ok": 0, "inconclusive": 2, "wrong": 1}[verdict_] if worst != 1 else 1)
-        if verdict_ == "wrong":
-            worst = 1
+        code = {"ok": 0, "inconclusive": 2, "wrong": 1}[verdict_]
+        worst = 1 if 1 in (worst, code) else max(worst, code)
     print(json.dumps(results, indent=2, ensure_ascii=False, default=str))
     for name, r in results.items():
         print(f"{name}: {r['verdict'].upper()} -- {r['says']}")

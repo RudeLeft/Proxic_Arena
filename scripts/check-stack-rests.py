@@ -529,5 +529,6 @@ if __name__ == "__main__":
         print(f"--- {name}")
         print(json.dumps(found, indent=2, ensure_ascii=False, default=str))
         print(f"{status.upper()}: {text}")
-        worst = max(worst, {"ok": 0, "wrong": 1, "inconclusive": 2}[status])
+        code = {"ok": 0, "wrong": 1, "inconclusive": 2}[status]
+        worst = 1 if 1 in (worst, code) else max(worst, code)
     sys.exit(worst)
