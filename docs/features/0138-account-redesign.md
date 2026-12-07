@@ -120,6 +120,11 @@ are linked." was), `wording0114pages.test.tsx` (the new hint, "Change avatar").
   `docs/features/0160-one-page-frame.md`.)*
   *(2026-12-07, spec 0160 Amendment 1: Account's 1,400 px is centred again, equal space left and
   right (252.5 px each at 1920, inside the scrollbar's place); its height is unchanged.)*
+  *(2026-12-07, spec 0167: many badges made the page scroll -- 25 badges were two lines of 30 px
+  medallions and the page 1,092 px tall, all 48 would be three lines and 1,128 px. Your Season's
+  badges are now the Hall's 22 px medallions (36 a line), so 48 take two lines and the left column ends
+  at 1,056.9 px with the Discord panel shown; `account.spec.ts` F-0167-A holds it for 25 and 48 badges,
+  as the player and the administrator. `docs/features/0167-account-badges-hall-size.md`.)*
 - **F-0138-C**: unit (`account0138.test.tsx`): one `/api/hall` read on the first visit, none on a
   revisit, none when the Hall's entry is already kept; the tiles and labels are drawn before the answer;
   a player playing their way in; a failed read. Browser (`account.spec.ts`): with `/api/hall` held back,

@@ -3917,19 +3917,13 @@ main.pa-main.pa-account {
   min-height: 30px;
   margin-top: 10px;
 }
-/* The Hall's mini medallions, a little bigger and side by side here. */
+/* Spec 0167 (option B) -- the Hall's own mini medallions, at the Hall's own
+   size (.pa-hp-badges, .pa-hp-chip: 22 px, overlapped by 5, rows 3 px
+   apart), every badge shown: one line holds 36, so all 48 take two lines
+   and the page still fits 1920x1080 (F-0138-B, F-0167-A). They were 30 px,
+   6 px apart (17 a line, three lines for 48). Nothing here resizes them. */
 .pa-season-badges .pa-hp-badges {
-  gap: 6px;
-  padding-left: 0;
-}
-.pa-season-badges .pa-hp-chip {
-  width: 30px;
-  height: 30px;
-  margin-left: 0;
-}
-.pa-season-badges .pa-hp-chip svg {
-  width: 16px;
-  height: 16px;
+  min-width: 0;
 }
 /* The first medallion sits at the tile's left edge: its tip opens to the
    right from it, so it never runs off the panel. */
