@@ -18,6 +18,7 @@
 // `avatars` names (Phase 11: no new pictures).
 
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { HALL_KEY, useKept } from "./kept";
 import trophyBronze from "./assets/trophies/trophy-bronze.webp";
 import trophyGold from "./assets/trophies/trophy-gold.webp";
@@ -332,12 +333,62 @@ function PodiumPlace({
  * Spec 0019 F3 — how the points work. Spec 0134: a quiet button, "How rating
  * works", opening the same words: shown on hover or focus, and toggled by a
  * click (a touch screen has no hover).
+ *
+ * Owner 2026-12-07: the words were cut off when the Leaderboard was short --
+ * its box clips what sticks out of it. So the words are drawn on top of the
+ * whole page (a portal into <body>, `position: fixed`), under the button's
+ * right edge, or above the button when the window has no room below.
  */
+const TIP_GAP = 8;
+const TIP_MARGIN = 8;
+
+export function placeTip(
+  button: { top: number; bottom: number; right: number },
+  tip: { width: number; height: number },
+  view: { width: number; height: number },
+): { top: number; left: number } {
+  const below = button.bottom + TIP_GAP;
+  const above = button.top - TIP_GAP - tip.height;
+  const top = below + tip.height <= view.height - TIP_MARGIN || above < TIP_MARGIN ? below : above;
+  const left = Math.max(
+    TIP_MARGIN,
+    Math.min(button.right - tip.width, view.width - TIP_MARGIN - tip.width),
+  );
+  return { top, left };
+}
+
 function RatingHelp() {
   const [hover, setHover] = useState(false);
   const [pinned, setPinned] = useState(false);
+  const [place, setPlace] = useState<{ top: number; left: number } | null>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const tipRef = useRef<HTMLSpanElement>(null);
   const open = hover || pinned;
   const tipId = useId();
+  useLayoutEffect(() => {
+    if (!open) {
+      setPlace(null);
+      return;
+    }
+    const measure = () => {
+      const button = buttonRef.current;
+      const tip = tipRef.current;
+      if (!button || !tip) return;
+      setPlace(
+        placeTip(button.getBoundingClientRect(), tip.getBoundingClientRect(), {
+          width: window.innerWidth,
+          height: window.innerHeight,
+        }),
+      );
+    };
+    measure();
+    window.addEventListener("resize", measure);
+    window.addEventListener("scroll", measure, true);
+    return () => {
+      window.removeEventListener("resize", measure);
+      window.removeEventListener("scroll", measure, true);
+    };
+  }, [open]);
   return (
     <span
       className="pa-hp-help"
@@ -345,6 +396,7 @@ function RatingHelp() {
       onMouseLeave={() => setHover(false)}
     >
       <button
+        ref={buttonRef}
         type="button"
         className="pa-btn pa-btn-sm pa-btn-quiet pa-hp-help-button"
         aria-expanded={open}
@@ -357,13 +409,25 @@ function RatingHelp() {
         </span>
         How rating works
       </button>
-      {open && (
-        <span id={tipId} role="tooltip" className="pa-hp-help-tip">
-          A season is two months, and everyone starts it at 1000. A win adds points and a loss takes
-          them away; beating a higher-rated player is worth more (up to 32), a lower-rated one less.
-          A draw changes nothing. You need five games in a season to be ranked.
-        </span>
-      )}
+      {open &&
+        createPortal(
+          <span
+            ref={tipRef}
+            id={tipId}
+            role="tooltip"
+            className="pa-hp-help-tip"
+            style={
+              place
+                ? { top: place.top, left: place.left }
+                : { top: 0, left: 0, visibility: "hidden" }
+            }
+          >
+            A season is two months, and everyone starts it at 1000. A win adds points and a loss
+            takes them away; beating a higher-rated player is worth more (up to 32), a lower-rated
+            one less. A draw changes nothing. You need five games in a season to be ranked.
+          </span>,
+          document.body,
+        )}
     </span>
   );
 }

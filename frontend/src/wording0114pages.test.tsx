@@ -6,7 +6,7 @@
 // aria-label and the screen reader's hidden text -- are read off it.
 // The words built in plain functions are in wording0114.test.ts.
 
-import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { AuthState } from "./auth";
@@ -105,6 +105,9 @@ beforeEach(() => {
 afterEach(() => {
   vi.unstubAllGlobals();
   window.location.hash = "";
+  // Unmount first: "How rating works" draws its words in <body>, and React must
+  // take them out itself before the page is cleared.
+  cleanup();
   document.body.innerHTML = "";
 });
 

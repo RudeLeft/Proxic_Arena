@@ -7,7 +7,7 @@
 // 0141), and spec 0142's two-month season. Read off the real
 // page from a served /api/hall, which it reads once (F-0134-D's unit half).
 
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { AuthState } from "./auth";
@@ -35,7 +35,7 @@ vi.mock("./shell/LobbyConnection", () => ({
   useLobbyConnection: () => ({ lobby: held.lobby, setLobby: () => {}, send: () => {} }),
 }));
 
-import HallPage from "./HallPage";
+import HallPage, { placeTip } from "./HallPage";
 import { lastGameText, recordDetail, standingText, type Hall, type HallRecord } from "./hall";
 
 const DAY = 86_400_000;
@@ -152,6 +152,9 @@ beforeEach(() => {
 afterEach(() => {
   vi.useRealTimers();
   vi.unstubAllGlobals();
+  // Unmount first: "How rating works" draws its words in <body>, and React must
+  // take them out itself before the page is cleared.
+  cleanup();
   document.body.innerHTML = "";
 });
 
@@ -290,6 +293,30 @@ describe("spec 0134 · the leaderboard", () => {
       /\bpa-btn-second\b/,
     );
     expect(screen.getByRole("button", { name: "All time" }).className).toMatch(/\bpa-btn-quiet\b/);
+  });
+
+  // Owner 2026-12-07: the words were cut off by the Leaderboard's box when it was short.
+  it("'How rating works' is drawn on top of the page, outside every box that could cut it off", async () => {
+    await open(hall());
+    fireEvent.click(screen.getByRole("button", { name: "How rating works" }));
+    const tip = screen.getByRole("tooltip");
+    expect(tip.parentElement).toBe(document.body);
+    expect(tip.closest(".pa-panel")).toBeNull();
+  });
+
+  it("the words open under the button, or above it when the window has no room below", () => {
+    const tip = { width: 340, height: 144 };
+    const view = { width: 1920, height: 1080 };
+    expect(placeTip({ top: 610, bottom: 642, right: 1864 }, tip, view)).toEqual({
+      top: 650,
+      left: 1524,
+    });
+    expect(placeTip({ top: 980, bottom: 1012, right: 1864 }, tip, view)).toEqual({
+      top: 828,
+      left: 1524,
+    });
+    // Never past the window's left edge.
+    expect(placeTip({ top: 100, bottom: 132, right: 200 }, tip, view).left).toBe(8);
   });
 });
 
