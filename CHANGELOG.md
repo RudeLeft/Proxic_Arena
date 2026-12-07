@@ -4,6 +4,18 @@ What changed for players and for whoever runs the server, in plain
 words, newest first. Each release on GitHub carries the same notes
 (1.43.0 was not published on its own: its notes are in 1.44.0's).
 
+## 1.90.0 — 2026-12-07
+
+WebP card pictures only, the page bar stays put, and every badge fits on Account.
+
+- **The page bar stays at the top.** On the Lobby, Hall of Champions, Deck Depot, Account and Admin pages, the bar with the page links, Report and Sign Out now stays at the top while you scroll, with a soft shadow under it.
+- **Account fits every badge.** Your Season's badges are now the same small size as on the Hall of Champions, so even all 48 fit in two rows and the page fits one screen.
+- **Card pictures are WebP only.** Decks from Proxic Deck Builder 1.4.9 work exactly as before. A deck sent from an older Deck Builder is refused with: "This deck's pictures are in an older format that Proxic Arena no longer takes. Update Proxic Deck Builder to 1.4.9 or later, then send the deck again."
+
+For whoever runs the server:
+- The one-time picture conversion from 1.89.0 and Admin's "Card pictures" line are gone; every stored picture is already WebP. The retired old picture files are still deleted by the weekly clean-up once their 30 days are up.
+- A server that skipped 1.89.x and still holds PNG or JPEG card pictures should update to 1.89.1 first and let its conversion finish, then to this release.
+
 ## 1.89.1 — 2026-12-07
 
 Lands stay put in more combats, and clearer words for trample over planeswalkers.
