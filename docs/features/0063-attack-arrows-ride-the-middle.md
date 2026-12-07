@@ -83,6 +83,13 @@ at the tip; the body stops under it (`trimmed`). Drawn in, glow included,
 over 300 ms (head at 220 ms, 110 ms); a line that goes fades out over
 160 ms (a copy kept outside React's lines, `data-line-leaving`, so counts
 of `[data-line]` are unchanged). Reduce motion: no draw-in, no fade.
+*(2026-12-06, a documentation check: since spec 0069 (ebb2efb7, 1.56.0)
+there is no separate arrowhead (`.bf-line-head`, `line × 4.4`, its
+220 ms/110 ms timing): an attack is drawn as a blade and a target as a
+beam (`Arrows.tsx` `AttackBlade`, `Beam`, `TargetBeam`), fading in over
+220 ms (`battlefield.css` `.bf-blade`, `.bf-beam`); the 300 ms draw-in
+and 160 ms fade-out remain (`.bf-line-shadow`, `Board.tsx`
+`LINE_OUT_MS`).)*
 Blocks (blocker → each further attacker), targets (from the stack card's
 left edge at the middle; to a player, from its top or bottom edge, one
 curve in along the same landing) and sources (to the stack card's left

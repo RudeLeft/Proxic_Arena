@@ -70,7 +70,7 @@ Built as approved (1 A, 5 A, 6 B, 9 A); unreleased then (released in 1.68.0; not
 - A spent card folds from where it stands; out of a pile it first peels off (0073), as any card leaving a pile does. The canvas's Treasures had no peel.
 - The Treasures in a real game leave in separate boards (Forge sacrifices each as its mana is paid), so the 0.22 s stagger only applies when several are spent in one board.
 - The crew ability is still a stack card that resolves and flies into the vehicle (A-14's ability return) while the motes run; the canvas has no stack card for crewing.
-- Fight spells have no caption; combat keeps its own.
+- Fight spells have no caption; combat keeps its own. *(2026-12-06, a documentation check: since spec 0107 (4948cdbc, 1.74.0) combat shows no caption either; every fight's caption is for screen readers only, `Board.tsx` `FightMarkDrawn`'s `pa-visually-hidden`.)*
 - A fight or bite wave that also holds other damage (a second spell in the same round) plays only the fight; the other hits are not cracked. A bite with trample's excess to a player (Ram Through) shows that player's slash and the life shield's own change together. Neither came up in the Lab games.
 
 **Evidence.**

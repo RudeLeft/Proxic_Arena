@@ -106,6 +106,7 @@ words; `toldByOwner` skips it, so no tag and no message. Spec 0061's text is
 left as history. Updated: `ThrownAwayTest`, `HiddenIdsTest`/`HiddenIds`
 comment, `scripts/check-moves.py` (now requires no `said`),
 `fixes0061.test.tsx`, `protocol/README.md`, `match.ts`.
+*(2026-12-06, a documentation check: `toldByOwner` is gone since spec 0075 (1374471b, 1.60.0), which removed the move messages; `Moves.java` `graveReason` still returns the battlefield why with no words.)*
 
 *Decisions.* (1) "No card faces crossed in standard layouts": a single arc
 from the front lines to a life circle, or from the stack across the table,

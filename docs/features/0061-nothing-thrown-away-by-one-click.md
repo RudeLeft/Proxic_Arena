@@ -81,6 +81,10 @@ can play this turn" / "1 land, no land in hand. Passing your turn.").
 and the worker keeps only the last six -- after a seat's sixth notice no
 notice ever showed again. Snapshots now carry `noticesTotal`; the page
 (`notices.ts newNotices`) counts by it. Lab: `check-thrown-away.py passed`.
+*(2026-12-06, a documentation check: spec 0124 (fa67b62f, 1.77.0) removed
+the grey game notices, `notices.ts` `newNotices` and the boards'
+`noticesTotal` (no longer sent; a board's `notices` is always empty,
+`protocol/README.md` `notices`).)*
 
 **Item 3 (way a).** Worker: the discard question carries
 `arrange.discard` (how many are still to go). Page (`discard.ts`,
@@ -90,7 +94,9 @@ another changes it; with N to go, N are picked); the act button
 (`DiscardAct`) is grey "Discard 1 · Click a card to pick it", then red
 "Discard Elvish Warrior · Or click another card" ("Discard 2 cards" for
 two); only it discards -- the first pick at once, the rest as the game
-asks. No window over the board (the canvas's way a); "List choices" still
+asks. *(2026-12-06, a documentation check: since spec 0113 (47c89bba,
+1.75.0) the counts are words: grey "Discard one · Click a card to pick
+it", "Discard two cards", `discard.ts` `discardWords`.)* No window over the board (the canvas's way a); "List choices" still
 lists every card (UI-002). e2e: `discardIfAsked` in `match-helpers.ts`
 picks then presses Discard; every game loop that met a discard uses it,
 and `passButton` and the "act button" selectors skip the discard button.
@@ -146,6 +152,9 @@ card from the table and the hand, the move record's tag, the payment
 title, notices after the sixth. Lab `check-thrown-away.py` (cave,
 handsize, countered, passed), added to the CI list; against a worker from before this change
 cave and handsize fail.
+*(2026-12-06, a documentation check: `ThrownAwayTest` now has 9 tests
+(one went with spec 0075, 1374471b) and `fixes0061.test.tsx` 10 (the tag
+and notice tests went with spec 0097, f140a133, and spec 0124, fa67b62f).)*
 
 ### Amendment 2 (spec 0097, owner 2026-11-16): item 2 moves to the act button
 
@@ -153,7 +162,15 @@ Item 2's grey notice ("Nothing you can play this turn -- 1 land, no land in
 hand. Passing your turn.") is no longer sent. The seat's boards carry
 `passing` {turn, why} during that turn only, and the act button reads
 "Passing" over "Nothing to play · 1 land, no land in hand"; it is gone at the
-turn line. The pause at each step passed for is unchanged. If a creature
+turn line. *(2026-12-06, a documentation check: since spec 0113 (47c89bba,
+1.75.0) it reads "Nothing to play: One land; no land in hand"
+(`PriorityStops.nothingToPlay`, `GameScreen.tsx`). Since spec 0124
+(842ac2cf, fa67b62f, 1.77.0) it is re-checked at every step of the seat's
+own turn from Main 1 on, not once at Main 1: it goes when something can
+be played and may come back later that turn with a fresh reason
+(`PriorityStops.passedTurn`, `recheck`); while the other player acts or
+anything is on the stack, the normal waiting line shows instead (the
+owner's "Bob's move", `GameScreen.tsx` `othersMove`).)* The pause at each step passed for is unchanged. If a creature
 could attack, the attack question still comes, on the same button. Item 4's
 word tags ("Cycled", "Countered by Counterspell") are retired too: no page
 showed them since 0074/0075, and the worker no longer sends `said`. See

@@ -15,7 +15,7 @@ Counters show today as one green word pill ("+1/+1 ×2 · Stun") at the card's l
 1. **One badge per kind (A):** each counter kind on a card is a round badge -- its picture and its number (always, even "1") -- stacked upward from the card's lower-left corner, the strip that stays visible on a crowded row. The kinds drawn are the canvas's (+1/+1 green up-arrow, -1/-1 red down-arrow, charge blue lightning, shield steel shield, stun yellow star, oil purple drop, lore brown book, time teal hourglass, and the rest); any other kind is a grey badge with its first letters.
 2. **Four or more kinds:** the first three show, the rest fold into a grey "··· N" badge.
 3. **Ring-bearer:** a small gold ring in a gold-rimmed square, no number.
-4. **Words keep their place off the table:** pointing at a badge and the close-up keep spec 0045's words ("+1/+1 ×2 -- the last from …").
+4. **Words keep their place off the table:** pointing at a badge and the close-up keep spec 0045's words ("+1/+1 ×2 -- the last from …"). *(2026-12-06, a documentation check: since spec 0113 item W1-283 (47c89bba, 1.75.0) the words are written out: "two +1/+1 counters, the last from …", "a +1/+1 counter", `Board.tsx` `counterWords`.)*
 5. Nothing else on the card moves: P/T, TAPPED, ×N, zZz, mana pips, Aura tabs, the pay corner signs and the seen eye keep their places; badges never cover the name or P/T.
 
 ## Acceptance tests

@@ -12,7 +12,7 @@ Phase 10, item A-21 (the stack), part "the other player's casts"; the jump audit
 
 ## Built
 
-1. **From his hand:** a card back leaves the middle of Bob's fanned hand (all backs look alike; no worker change, no hidden id) and makes the A-00 Glide (450 ms arc) to the centred casting spot (spec 0068) while his fan closes the gap. It turns face up when he commits, as today. Adds no time; a click hurries it (100 ms) like any Glide.
+1. **From his hand:** a card back leaves the middle of Bob's fanned hand (all backs look alike; no worker change, no hidden id) and makes the A-00 Glide (450 ms arc) to the centred casting spot (spec 0068) while his fan closes the gap. It turns face up when he commits, as today. Adds no time; a click hurries it (100 ms) like any Glide. *(2026-12-06, a documentation check: since spec 0110 (ab75a81f, 1.75.0) the card rises to the stack's next slot, not the middle of the table, waits there large while he pays, turns face up there and settles into the stack, for every seat and for a cancel and reduce motion too, `stepAside.ts` `castingStackBox`.)*
 2. **From a pile where it was face up** (graveyard, exile face up, the revealed top of his library, a card in his hand Alice was shown): it rises from that pile or card showing its face the whole way. A card cast face down from exile (foretell) rises from his exile pile as a back.
 3. **Cancelled:** it glides back to where it came from (his hand, or the pile).
 4. Spectators see the same as Alice does. Reduce motion: no glide, it appears in place as today.

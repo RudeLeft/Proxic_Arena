@@ -65,7 +65,11 @@ Built as approved (Q1 A, Q2 A, Q3 B, Q4 A, the held spot); unreleased then (rele
   picture" to tokens that are not copies.
 - **Deviations.** A target still on the table but no longer legal (it
   gained protection) reads "its target could no longer be chosen"; the play
-  log keeps "its target was gone" for both. The storm copies all arrive in
+  log keeps "its target was gone" for both. *(2026-12-06, a documentation
+  check: since spec 0113 item W1-172 (47c89bba, 1.75.0) the play log uses
+  the window's reason too, "its target could no longer be chosen" (and
+  "its targets were gone" for several), `PlayLog.java` `fizzled` and
+  `ActionReports.java` `fizzleWhy`.)* The storm copies all arrive in
   one board (Forge asks each copy's target before any is on the stack), so
   the x N counts up as the copies peel on in that one update. *As of
   2026-11-18 (a documentation check): since spec 0082 the copies on their
