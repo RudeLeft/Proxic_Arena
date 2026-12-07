@@ -409,7 +409,7 @@ describe("F-0102-A · Karn's restart: the window holds the table; the sweep to t
     const c = view.container;
     send(game1([ultimate]));
     send(game2({ action: restartReport }));
-    // (The other player's ability is held on the stack HOLD_MS, as any.)
+    // (The other player's ability is held on the stack THEIR_SPELL_HOLD_MS, as any.)
     act(() => {
       vi.advanceTimersByTime(THEIR_SPELL_HOLD_MS + 100);
     });

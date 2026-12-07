@@ -4,7 +4,9 @@
 // for a pile where it stands in the fan (spec 0099's Agent, sacrificed for
 // Village Rites; Uro): its fan card is not drawn until the creature has landed
 // on the tile, and rises only after; the tile's number waits for it too; a
-// dying token (gone, never counted) does not change it. The real Board, handed
+// dying token (gone, never counted) does not change it. Then the spells'
+// counts (F-0099-H..K): one resolving alone, two boards, exiled on
+// resolution, countered or did nothing. The real Board, handed
 // one board and then the next, the plate's tiles in the rail.
 
 import { render } from "@testing-library/react";
@@ -510,7 +512,7 @@ describe("F-0099-J · a spell exiled on resolution flies to the Exile tile", () 
     // By the move alone (a board before it that never drew the spell on the stack).
     expect(boardFromSnapshot(after, snap(0, {})).departures.get("card:8")).toBe("viewer:exile");
     // The other player's page: its board with the spell on the stack is held
-    // (HOLD_MS) and the board drawn next is a later round's, with no move.
+    // (THEIR_SPELL_HOLD_MS) and the board drawn next is a later round's, with no move.
     const later = snap(3, { exile: [spell], moves: [] });
     expect(boardFromSnapshot(later, before).departures.get("card:8")).toBe("viewer:exile");
   });

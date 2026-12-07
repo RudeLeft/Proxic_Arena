@@ -1,6 +1,6 @@
 // Spec 0090 (items 2 and 3) -- cheaper "you can pick this" glow, calmer flyers.
 //
-// The glow (Amendment 13, item 5) used to animate the card's own box-shadow,
+// The glow (Phase 9 Amendment 13, item 5) used to animate the card's own box-shadow,
 // so every marked card was repainted on every frame. Now the card keeps the
 // still drop shadow, and a soft layer (`.bf-breath`, game.css) drawn right
 // after it, over that shadow as the glow was, carries the glow; only the
@@ -17,7 +17,10 @@
 /** Spec 0090 (3) -- more flyers than this on the table bob in step. */
 export const FLY_SYNC_AT = 12;
 
-/** The CSS animations that make a flyer hover: the card's, its shadow's, its glow's. */
+/**
+ * The CSS animations that make a flyer hover: its wrapper's (`.bf-flight`:
+ * bob and tilt, or only bob when crowded) and its shadow's.
+ */
 export const FLY_ANIMATIONS: ReadonlySet<string> = new Set([
   "bf-fly",
   "bf-fly-bob",
@@ -47,7 +50,8 @@ const mirrors = new WeakMap<Animation, Animation>();
  * Plays each glow layer's card's own movements (its Web Animations: a flip,
  * a lunge, a shake) on the layer too, from the same moment, so the glow
  * moves with its card. A click hurries both alike (motion.ts `hurry`). CSS
- * animations are left to CSS (a flyer's glow wears the flyer's own classes).
+ * animations are left to CSS (a flyer's glow rides in its bobbing wrapper,
+ * `.bf-flight`, spec 0108).
  */
 export function followCards(root: ParentNode | null) {
   if (!root) return;

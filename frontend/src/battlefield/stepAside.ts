@@ -104,7 +104,8 @@ export interface Acting {
  */
 export function actingMs(spent: number, balls: number): number {
   const fold = spent > 0 ? PEEL_MS + SPENT_BEAT_MS * (spent - 1) + SPENT_FOLD_MS + MOVE_MS : 0;
-  // manaBalls: BALL_LAG_MS 70 apart, BALL_MS 620 in flight, POP_MS 260.
+  // manaBalls: BALL_LAG_MS 70 apart, BALL_MS 620 in flight, POP_MS 260 --
+  // their canvas times, not paced here (manaBalls paces them, spec 0106).
   const ball = balls > 0 ? 70 * (balls - 1) + 620 + 260 : 0;
   // A tapped card leans in MOVE_MS.
   return ASIDE_MS + Math.max(fold, ball, MOVE_MS);

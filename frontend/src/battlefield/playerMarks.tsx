@@ -525,7 +525,7 @@ export function DungeonMap({
   );
 }
 
-/** Spec 0086 (8) -- a completed dungeon's picture in the report window: a map, its rooms unlit. */
+/** Spec 0086 (8) -- a completed dungeon's picture in the report window: a map, every room lit. */
 export function DungeonPicture() {
   return (
     <svg viewBox={`0 0 ${MAP_W} ${MAP_H}`} aria-hidden="true" className="gs-map-picture">

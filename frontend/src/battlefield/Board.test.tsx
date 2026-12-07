@@ -1635,7 +1635,7 @@ describe("Board lines and effects", () => {
   });
 });
 
-// Amendment 13 (item 12) -- one line under the stack, one style.
+// Phase 9 Amendment 13 (item 12) -- one line under the stack, one style.
 describe("the line under the stack", () => {
   it("names who resolves next and how many wait", () => {
     const theirs = { by: "Pat", kind: "trigger", name: "Soul Warden", seat: 2 };

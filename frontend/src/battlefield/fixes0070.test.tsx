@@ -4,7 +4,8 @@
 // marked at once (a Ribbon with the cost's word; a tap leans 5 degrees,
 // never sideways), a picked card clicked again is taken back, the other
 // player is shown nothing, and Reduce motion keeps the Ribbon but does not
-// animate the lean (F-0070-A..E). The real game screen, its socket
+// animate the lean (F-0070-A..E); Amendment 1's corner signs and seen eye
+// (F-0070-F..H). The real game screen, its socket
 // replaced: the test hands it the server's messages itself. The worker side
 // is CostPicksTest and scripts/check-pay-picks.py.
 

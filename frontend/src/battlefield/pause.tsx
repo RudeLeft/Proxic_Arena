@@ -1,5 +1,5 @@
-// Spec 0120 (P11, the hard pause; owner 2026-11-26, Amendment 1 2026-11-27)
-// -- what a page shows while a player's game connection is down.
+// Spec 0120 (P11, the hard pause; owner 2026-11-26; Amendment 1 2026-11-27,
+// withdrawn by Amendment 2) -- what a page shows while a player's game connection is down.
 //
 // One standard look for every drop (owner answer 7), whichever seat drops
 // and whatever the game was doing (canvas pause-1119.html "Q1" option B):

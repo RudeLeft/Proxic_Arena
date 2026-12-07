@@ -252,7 +252,8 @@ export const SCENARIO_NAMES = Object.keys(SCENARIOS);
 /**
  * Spec 0059 -- two more boards for the dev page only (not the owner's ten,
  * so not in SCENARIO_NAMES): the canvas "table-1107"'s. With `&combat=1`
- * the dev page makes their attackers attack (DevBoardPage).
+ * the dev page makes their attackers attack (DevBoardPage). Spec 0063 added
+ * a third, `arrows` (below).
  */
 const DEV_BOARDS: Record<string, { label: string; you: SideSpec; them: SideSpec }> = {
   attack8: {

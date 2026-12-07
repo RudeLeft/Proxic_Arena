@@ -121,7 +121,7 @@ export interface Marked {
   pairedName?: string | undefined;
 }
 
-/** The marks [card] wears, in the order they stand: protection, lost, then gained. */
+/** The marks [card] wears, in the order they stand: protection, lost, paired, then gained. */
 export function cardMarks(card: Marked): CardMark[] {
   const out: CardMark[] = [];
   const seen = new Set<string>();

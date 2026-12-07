@@ -191,7 +191,7 @@ export function assignBalls(
   return out;
 }
 
-/** "Still to pay: 1 B" -- the unpaid generic as one number, then the other symbols. */
+/** What is still to pay -- the unpaid generic as one number, then the other symbols. */
 export function owingWords(pips: readonly PayPip[]): string {
   // Spec 0113 (W1-273): said in words, "two generic, one red and one green".
   const owed = pips.filter((p) => !p.paid).map((p) => (p.generic ? "1" : pictureSymbol(p.symbol)));

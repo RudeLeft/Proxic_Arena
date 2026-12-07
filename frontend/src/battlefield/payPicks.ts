@@ -1,7 +1,8 @@
 // Spec 0070 (owner 2026-11-09) -- click-to-pay Ribbons. A cost paid by
 // picking cards one at a time (tap five Elves, sacrifice two Mountains,
 // return an Island...) marks each card the moment it is picked: a Ribbon in
-// the cost's colour with its word, and a card picked to tap leans 5 degrees
+// the cost's colour (since Amendment 1 a corner sign, PaySign.tsx; its word
+// not drawn, kept for a screen reader), and a card picked to tap leans 5 degrees
 // (TAPPED_TILT) -- never sideways before the cost is paid. Clicking a picked
 // card again takes it back.
 //
@@ -21,7 +22,7 @@ export interface PayMark {
   actionId: string;
 }
 
-/** The Ribbon's colours (battlefield.css `bf-pay-<tone>`), by what the cost does. */
+/** The Ribbon's colours (game.css `bf-pay-<tone>`), by what the cost does. */
 export const PAY_TONES = [
   "tap",
   "untap",

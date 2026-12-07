@@ -334,22 +334,22 @@ const pullEase = cubicBezier(0.6, 0, 0.9, 0.5);
 const riseEase = cubicBezier(0, 0, 0.58, 1);
 const MERGE_STEPS = 14;
 
+/** Spec 0083 (L1) -- the old face and the merging card fade out from just after the slam (the canvas's 0.05 s, 0.35 s). */
+export const MERGE_FADE_AT = paced(50);
+export const MERGE_FADE_MS = paced(350);
+
 /**
  * One part of a merge, run linear over MERGE_MS on its element:
  * "partner" -- the card merging in (a meld partner on the table, a
- * mutating spell on the stack), pulled to the right of the spot and gone
- * at the slam; "old" -- the merged card's old face (a ghost), pulled to the
- * left of the spot and gone at the slam; "new" -- the merged card itself,
+ * mutating spell on the stack), pulled to the right of the spot and fading
+ * out where it slammed (MERGE_FADE_MS); "old" -- the merged card's old face
+ * (a ghost), pulled to the left of the spot and fading out the same; "new" -- the merged card itself,
  * its new face, unseen until the slam, then shaking and rising out of the
  * light, glowing in `colour`, and settling. The canvas's distances are in
  * its 110-pixel-wide card's pixels, scaled to `to`'s width. The last frame
  * of "new" is exactly `placement(to, ..., origin)`: it lands where the
  * layout puts it. `origin` is the element's own transform origin.
  */
-/** Spec 0083 (L1) -- the old face and the merging card fade out from just after the slam (the canvas's 0.05 s, 0.35 s). */
-export const MERGE_FADE_AT = paced(50);
-export const MERGE_FADE_MS = paced(350);
-
 export function mergeFrames(
   part: "partner" | "old" | "new",
   from: Box,

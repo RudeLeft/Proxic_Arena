@@ -133,7 +133,7 @@ export function topBackFrames(): Keyframe[] {
 
 /**
  * One library's top card on its tile: the small card, glowing when it may be
- * played from there, a click a click on that card (its options), and its
+ * played from there, a click is a click on that card (its options), and its
  * rise and show when it is new. `quiet`: the first board the page draws
  * (nothing animates in from anywhere).
  */

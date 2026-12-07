@@ -272,7 +272,7 @@ export interface BadgeSpell {
 
 /**
  * The numbers a pile shows, in order, from `start` cards as each change
- * happens; the last runs on to `total` (the last change). Only spells with a
+ * happens; the last, from the last change, runs on (`until` Infinity). Only spells with a
  * badge (two or more) matter to the page, but all are returned.
  */
 export function badgeSpells(start: number, changes: readonly BadgeChange[]): BadgeSpell[] {

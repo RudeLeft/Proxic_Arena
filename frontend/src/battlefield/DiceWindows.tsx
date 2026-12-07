@@ -543,7 +543,7 @@ const effectWords = (says: string) => {
 
 /**
  * Amendment 20 -- a dungeon in a few words: its rooms, how deep, first and
- * last room. Spec 0113 (W1-080): "Four rooms, three deep: Yawning Portal
+ * last room. Spec 0113 (W1-080): "Four rooms, four deep: Yawning Portal
  * (gain 1 life) to Throne of the Dead Three (...)", no arrows.
  */
 export function dungeonWords(dungeon: Dungeon): string {

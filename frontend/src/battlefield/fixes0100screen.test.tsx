@@ -14,6 +14,8 @@
 //            extra costs in the close-up.
 //  item 9    the life shield follows the stack entry pointed at, not the
 //            front one.
+//  item 8    a spell's target changed: the next board waits for the beam's
+//            swing.
 
 import { act, fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";

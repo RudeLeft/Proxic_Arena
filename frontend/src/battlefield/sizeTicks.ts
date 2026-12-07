@@ -174,7 +174,7 @@ export function sizeChanges(
 
 /** The badge goes first; the number pops this long after (2 A). */
 export const BADGE_LEAD_MS = paced(120);
-/** The first point lands this long after the pop starts. */
+/** The number switches this long after the pop starts. */
 export const TICK_LEAD_MS = paced(40);
 /** The number pops (scale 1.3) over this long. */
 export const POP_MS = paced(380);
@@ -246,7 +246,7 @@ export interface PlayedSize {
   at: number;
 }
 
-/** A change's points, one a step (the canvas's tickAt): each number one nearer. */
+/** A change as one step: each number switches to the new size at once. */
 export function sizeSteps(played: readonly PlayedSize[]): SizeStep[] {
   // Amendment 1 (owner, 2026-11-12): no counting on cards -- the number
   // switches to the new size in one step, with its pop, as the float rises.
@@ -337,7 +337,6 @@ export function playingOf(card: string): Playing[] {
   return out;
 }
 
-/** Redraw on any clock starting or ending, and each frame while [card] has points to come. */
 /** Whether a clock now has anything for [card]. */
 function holdsCard(card: string): boolean {
   for (const run of runs.values())
@@ -346,6 +345,7 @@ function holdsCard(card: string): boolean {
   return false;
 }
 
+/** Redraw on any clock starting or ending, and each frame while [card] has points to come. */
 function useSizeClock(card: string): number {
   const [n, redraw] = useState(0);
   // Spec 0095 -- told of a clock, a number redraws only if a clock holds its

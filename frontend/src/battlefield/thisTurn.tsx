@@ -63,7 +63,7 @@ function LeftIcon() {
   );
 }
 
-/** The rows of the list, in words: [key, picture, words, value, zero]. */
+/** The rows of the list, in words: [key, words, value, none (a zero)]; pictures: ICONS. */
 export function thisTurnRows(
   counts: ThisTurn,
   mine: boolean,

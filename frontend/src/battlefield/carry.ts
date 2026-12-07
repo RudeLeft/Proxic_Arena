@@ -1,6 +1,7 @@
 // Fixed while building spec 0102 (coordinator 2026-11-18, from 0101's CI run
-// 44363909395): the other player's spell is held on the table HOLD_MS (owner
-// 2026-10-22), and after it the page draws only the newest board. A board
+// 44363909395): the other player's spell is held on the table
+// THEIR_SPELL_HOLD_MS (GameScreen; owner 2026-10-22), and after it the page
+// draws only the newest board. A board
 // that arrived meanwhile and was never drawn took its one-time moments with
 // it: Murder resolved on Wingshield Agent, the caster moved straight on to
 // combat inside the hold, and the "a shield counter saved it" board was never

@@ -48,10 +48,6 @@ export function unblockedPower(board: Snapshot): number | null {
 }
 
 /**
- * Spec 0034 — "Pat's Lightning Bolt at you": whose it is, and its first
- * target; spec 0113 (W1-034) "(and one more)" for the rest, never "+1".
- */
-/**
  * A name with whose it is: "your Shock", "Pat’s Shock". A name that already
  * starts with "The" takes no whose: "The Monarch" (the monarch's end-of-turn
  * draw), never "your The Monarch" (CI run 44910790927's trace; decided while
@@ -61,6 +57,10 @@ export function owned(whose: string, name: string): string {
   return /^The\s/.test(name) ? name : `${whose}${name}`;
 }
 
+/**
+ * Spec 0034 — "Pat's Lightning Bolt at you": whose it is, and its first
+ * target; spec 0113 (W1-034) "(and one more)" for the rest, never "+1".
+ */
 function stackLine(board: Snapshot, mySeat: number): string {
   const top = board.stack[0]!;
   const whose =

@@ -230,9 +230,9 @@ function listOf(cards: readonly Stand[]): string {
 }
 
 /**
- * What a fight's caption says, in a player's words: "Damage · the Hill Giant
- * against your two Grizzly Bears", "Damage · Bob's Grizzly Bears hit you",
- * "First strike · your White Knight against their Grizzly Bears".
+ * What a fight's caption says, in a player's words: "Damage: the Hill Giant
+ * against your two copies of Grizzly Bears", "Damage: Bob's Grizzly Bears hit
+ * you", "First strike: your White Knight against their Grizzly Bears".
  */
 export function captionOf(
   attacker: Stand,
@@ -292,7 +292,8 @@ const jolt = (at: number, from: { dx: number; dy: number }, h: number, side: num
  * sequence's start: each attacker with its blockers first, then each
  * unblocked attacker. One fight per drawn card (a pile of attacking tokens
  * fights as one). A fight in which nothing was dealt is left out. Null when
- * the wave is not a combat step's or nothing in it can be drawn.
+ * the wave is neither a combat step's nor a fight spell's (spec 0084) or
+ * nothing in it can be drawn.
  */
 export function planFights(input: FightInput): FightPlan | null {
   const { wave } = input;

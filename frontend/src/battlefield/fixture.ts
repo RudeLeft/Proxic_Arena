@@ -123,7 +123,7 @@ export function syntheticBoard(permanents: number, faces: number, seed: number):
       unblockable: true,
     },
   ];
-  /** Spec 0085 -- every third enchantment or artifact holds an exiled card (a picture tab). */
+  /** Spec 0085 -- every third enchantment, artifact or planeswalker holds an exiled card (a tab). */
   let othersNo = 0;
   const KINDS = [
     [{ name: "P1P1", count: 2 }],
@@ -197,7 +197,8 @@ export function syntheticBoard(permanents: number, faces: number, seed: number):
       };
       if (card.attacking) card.tapped = true;
       // Spec 0080: every fifth creature wears one of the new squares in
-      // turn (indestructible, a regeneration shield, phased out), so the
+      // turn (indestructible, a regeneration shield, phased out; spec 0085's
+      // three after them, MARKS), so the
       // e2e sweep measures them; no draw from rnd(), so boards stay as they were.
       const mark = creatureNo++ % 5 === 4 ? MARKS[markNo++ % MARKS.length]! : null;
       if (mark) card = { ...card, ...mark };

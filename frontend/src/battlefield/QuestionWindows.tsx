@@ -560,11 +560,6 @@ export function TableQuestionWindow(props: Common) {
 }
 
 /**
- * W-02 — choices the table cannot show: the bubble for a few short ones
- * (colours as mana symbols), the tray for more or for cards, with a search
- * box when there are many.
- */
-/**
  * Spec 0071, item 3 -- a card picked so far in a window that picks several
  * one at a time (Escape's five from the graveyard, Delve, "up to two" from
  * a search): it stays where it was, dimmed, with the corner sign of what
@@ -637,6 +632,11 @@ export function withPicked<T>(
   return out;
 }
 
+/**
+ * W-02 — choices the table cannot show: the bubble for a few short ones
+ * (colours as mana symbols), the tray for more or for cards, with a search
+ * box when there are many.
+ */
 export function ChoiceWindow(props: Common) {
   const { decision, question, board, busy, artUrl, onAnswer } = props;
   const [query, setQuery] = useState("");

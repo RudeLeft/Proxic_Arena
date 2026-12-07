@@ -3,7 +3,7 @@
 //    whose ability it is), and the ripple shows on what you point at;
 //  - for an Aura or Equipment there is no line: the creature you point at
 //    shows the tab the card will sit in.
-// The pointer is followed outside React (one listener, three attributes),
+// The pointer is followed outside React (one listener, a few attributes),
 // so moving the mouse never re-draws the board.
 import { useEffect, useRef } from "react";
 import { Beam, Ripple } from "./Arrows";

@@ -121,7 +121,7 @@ export function track(
 export type Side2 = "before" | "after";
 /** How far either side of edge-on both sides of a turning card are seen. */
 const EDGE_OVERLAP = 0.06;
-/** Turning over between `a` and `b` (0..1 of a phase): squeezed edge-on, one side at a time. */
+/** Turning over, `q` of the way (0..1 of the turn): squeezed edge-on, one side at a time. */
 function turning(q: number, half: Side2): { sx: number; seen: boolean } {
   const t = Math.max(0, Math.min(1, q));
   return {

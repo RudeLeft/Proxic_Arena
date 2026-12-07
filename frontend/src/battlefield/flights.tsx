@@ -41,7 +41,7 @@ interface Rect extends Point {
 
 /** A crown or initiative token in flight (the canvas: 0.75 s, up to x1.7, a glow). */
 export const HOLDER_FLY_MS = paced(750);
-/** The landing pulse (x1.25, 0.3 s) and its glow. */
+/** The landing pulse (x1.25, 0.3 s) and its glow; holdThenLand runs it over 1.5 times this. */
 export const HOLDER_LAND_MS = paced(300);
 /** An emblem from the stack to its tile (the canvas's 0.8 s). */
 export const EMBLEM_FLY_MS = paced(800);
@@ -297,7 +297,10 @@ export function PlayerFlights({ board }: { board: Snapshot }) {
     void wait;
   }
 
-  /** A copy of [from] flies [a] -> [b] along [path], growing by [grow] at the middle, glowing. */
+  /**
+   * A copy of [from] flies [a] -> [b] on an arc through [control], growing by
+   * [grow] at the middle, glowing.
+   */
   function flyCopy(
     from: Element,
     a: Rect,

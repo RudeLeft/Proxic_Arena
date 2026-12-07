@@ -2,7 +2,7 @@
 // (?scene=<name>). Each scene is a board drawn first, then the boards the
 // game would send for the moment, each at its time; the page records frame
 // times over `ms` (the moment's length, with a margin) and the benchmark
-// spec holds them to a budget (BUDGETS, below).
+// spec holds them to a budget (benchBudgets.ts BUDGETS).
 //
 // Synthetic, like the rest of /dev/bench: nothing here is a game and
 // nothing reaches the server. The boards are drawn by the real Board; the

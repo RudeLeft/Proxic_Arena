@@ -39,7 +39,7 @@ export interface SurviveMark {
   delay: number;
   text?: string;
   of: string;
-  /** The number's colour: grey (nothing dealt) or gold (bounced off the dome). */
+  /** The colour: a number's grey (every survivor's since 0101); a spark's gold or green; a shard's silver. */
   tone?: "grey" | "gold" | "green" | "silver";
 }
 
@@ -53,7 +53,7 @@ export const WARD_MS = paced(1200);
 /** The shield mark breaking. */
 export const BREAK_MS = paced(600);
 export const SPARK_MS = paced(450);
-/** A grey "0" (or the gold number off the dome), rising as the fights' numbers do. */
+/** A grey "0" (or the damage it lived through, greyNumber), rising as the fights' numbers do. */
 export const ZERO_MS = 1400; // not paced: a wait (spec 0106)
 
 const centre = (b: Box): Point => ({ x: b.x + b.w / 2, y: b.y + b.h / 2 });

@@ -678,6 +678,8 @@ export function arcToRing(
   return first;
 }
 
+export const STUD_CLEAR = 0.2;
+
 /**
  * Owner, 2026-11-08 ("tighter path") -- a stack card's arrow to a life
  * circle beyond the stack: out level from the stud to just past the
@@ -687,7 +689,6 @@ export function arcToRing(
  * name or tiles. Three pieces, each corner rounded. Null when it cannot
  * be done clear of them.
  */
-export const STUD_CLEAR = 0.2;
 function studRound(
   start: Port,
   ring: Point,

@@ -148,7 +148,7 @@ const greys = (c: HTMLElement, of: string) =>
   marks(c, "number", of).filter((m) => m.classList.contains("bf-fight-grey"));
 
 // Bob's Lightning Bolt on the stack, aimed at the creature, resolves on the
-// next board: the blow lands when its spark does (RESOLVE_MS = 380).
+// next board: the blow lands when its spark does (Board.tsx RESOLVE_MS, paced(380)).
 const BLOW = paced(380);
 const FRAME = 17;
 function bolt(target: string): StackView {

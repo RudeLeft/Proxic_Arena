@@ -92,7 +92,8 @@ export const ROW_KINDS = new Set(["arrangeForScry", "arrangeForSurveil", "willPu
 
 /**
  * Which tray, if any, a question is: W-07 order, W-08 rows, W-09 a hidden
- * zone, W-10 the split or the piles. Null: it keeps its own window.
+ * zone, W-10 the split or the piles, item 5 combat damage, W-11 a divided
+ * split. Null: it keeps its own window.
  */
 export function trayOf(
   decision: Decision,

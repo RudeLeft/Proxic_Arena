@@ -4,6 +4,9 @@
 // has menace (owner 2026-11-27, "At the refusal"): the attacker's menace
 // square pops with the combat squares' pulse, on both screens, once per
 // board; the block stays where the defender put it; reduce motion, no pop.
+// Then item 2's creature half: the prevent-the-next-N square ticks as its
+// blow lands in combat (F-0125-F), one look for part of a spell hit stopped
+// (F-0125-G), and the tick from a count whose board was never drawn.
 // The real Board, handed one board and then the next, as the game screen
 // hands them; and fromSnapshot, from the snapshots the worker sends.
 

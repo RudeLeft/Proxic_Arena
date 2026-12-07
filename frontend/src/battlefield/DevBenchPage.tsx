@@ -5,8 +5,8 @@
 //
 // `faces` is how many DIFFERENT pictures the board shows (each card gets
 // one, round-robin). `res=full` serves every picture at the scan's own
-// size, as Arena serves imported scans today; `res=fit` at the size the
-// table draws it -- what the planned `srcset` (§5.4) would serve.
+// size; `res=fit` at the size the table draws it -- what §5.4's `srcset`
+// would serve (none was built); `res=served` the server's 384-wide copy.
 //
 // Card pictures here are generated rasters the size of a real imported
 // scan (745 x 1040 PNG), with grain so they are no easier to decode than
@@ -21,7 +21,7 @@
 //
 // Spec 0090 (F-0090-A) -- `?scene=<name>` instead plays one of Phase 10's
 // busiest moments (benchScenes.ts: wipe, tokens, combat, flyers, wash, army,
-// storm, reports): "Show board" draws its first board, "Play" sends the
+// storm, reports, flyer-tab): "Show board" draws its first board, "Play" sends the
 // moment's boards at their times and records every frame interval for the
 // moment's length (`window.__bench.scene`), for e2e/bench-scenes.spec.ts.
 //
@@ -43,11 +43,11 @@ function number(params: URLSearchParams, key: string, fallback: number, max: num
   return Number.isFinite(value) && value >= 0 ? Math.min(Math.floor(value), max) : fallback;
 }
 
-/** A picture with a real scan's layout and grain, at `scale` of a real
- * scan's 745 x 1040. */
 /** The width of the copy the server sends the table (ArtStore.displayWidth). */
 const SERVED_WIDTH = 384;
 
+/** A picture with a real scan's layout and grain, at `scale` of a real
+ * scan's 745 x 1040. */
 async function rasterScan(name: string, seed: number, scale: number): Promise<string> {
   const w = Math.round(745 * scale);
   const h = Math.round(1040 * scale);
@@ -95,7 +95,7 @@ async function rasterScan(name: string, seed: number, scale: number): Promise<st
 export interface BenchResults {
   ready: boolean;
   faces: number;
-  /** "full" (scan size) or "fit" (drawn size), and the picture scale. */
+  /** "full" (scan size), "fit" (drawn size) or "served" (384 wide), and the picture scale. */
   res: string;
   scale: number;
   /** Show board: data handed to React -> first frame painted with it. */
@@ -377,7 +377,9 @@ function RowBench({ params }: { params: URLSearchParams }) {
     observer?.observe({ type: "longtask" });
     setShifted((s) => !s);
     let last = await nextFrame();
-    const end = last + 400; // the move is 250 ms; a margin either side
+    // Set when the move was 250 ms (PHASE 7 AMENDMENT 6); since Phase 10 A-00 a
+    // re-centre is the Glide (motion.ts MOVE_MS, paced(450)), longer than this.
+    const end = last + 400;
     while (last < end) {
       const now = await nextFrame();
       frames.push(now - last);

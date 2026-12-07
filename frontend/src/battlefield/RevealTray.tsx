@@ -4,8 +4,8 @@
 // that faded ("Looking at your library: …"). Now the cards themselves,
 // face up, in a tray along the bottom -- "Goblin Ringleader revealed:" --
 // each marked where it went once the effect has finished ("→ hand",
-// "→ bottom"). It stays until closed, or until the next turn (the worker
-// stops sending it then). Only what Forge revealed, to whom it revealed
+// "→ bottom"). It stays until closed (since spec 0104 the worker no longer
+// clears it at the next turn). Only what Forge revealed, to whom it revealed
 // it: the worker fills this from the reveal Forge makes to each player.
 
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";

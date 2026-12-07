@@ -23,7 +23,7 @@ export interface Copies {
   noLeft: number;
 }
 
-/** The yes/no questions (askYesNo in the worker: "Yes — <question>", "No"). */
+/** The yes/no questions (askYesNo in the worker: "Yes, <question>" or "Yes: <question>", "No"). */
 export const CONFIRM_KINDS = new Set([
   "confirmTrigger",
   "confirmAction",
@@ -145,7 +145,7 @@ export function autoAnswer(decision: Decision, copies: Copies | null): string | 
   return null;
 }
 
-/** After the page answered for the player: one fewer yes to give. */
+/** After the page answered for the player: one fewer yes (or "Skip all" no) to give. */
 export function afterAuto(decision: Decision, copies: Copies): Copies {
   if (decision.kind === "confirmTrigger") return { ...copies, yesLeft: copies.yesLeft - 1 };
   if (decision.kind === "confirmPayment") return { ...copies, noLeft: copies.noLeft - 1 };

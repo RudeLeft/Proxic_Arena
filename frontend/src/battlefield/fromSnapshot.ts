@@ -237,8 +237,9 @@ export interface Moments {
 /**
  * Spec 0080 -- this update's flickers (each card exiled and returned in one
  * go, and whose exile it went by), and its survivors: a regeneration shield
- * used, or a destroy an indestructible permanent shrugged off. A new key is a
- * new update (a board plays it once).
+ * used, a destroy an indestructible permanent shrugged off, or an umbra or a
+ * shield counter used instead (`SurviveHow`). A new key is a new update (a
+ * board plays it once).
  */
 export interface Survive {
   key: string;
@@ -1098,7 +1099,7 @@ export function boardFromSnapshot(snapshot: Snapshot, previous: Snapshot | null)
       departures.set(move.card, `${side(move.to.seat)}:${move.to.zone}` as AnchorId);
     }
     // ... and without the move: a board drawn after a held one (the other
-    // player's spell, held on the stack HOLD_MS) carries a later round's
+    // player's spell, held on the stack THEIR_SPELL_HOLD_MS) carries a later round's
     // moves. The spell's card gone from the stack and now in a pile: there.
     const onStackNow = new Set(snapshot.stack.flatMap((e) => (e.source ? [e.source] : [])));
     for (const entry of previous.stack) {

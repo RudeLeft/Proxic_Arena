@@ -277,14 +277,6 @@ export function badgeOrder(counters: readonly Counter[]): Counter[] {
     .sort((a, b) => pt(b) - pt(a) || b.count - a.count);
 }
 
-/**
- * Where badges may stand, in fractions of the card's height measured up
- * from its bottom edge. Spec 0076 item 5: a badge never sits under (or
- * over) anything else on the card -- the bars, the x N, a land's mana
- * symbols, the state word (TAPPED, ATTACKING, BLOCKING, TARGET), the zZz,
- * a sector word. Each band below is that mark's box (battlefield.css),
- * padded for its 1px borders at the smallest card.
- */
 export const BADGE_H = 0.15;
 export const MARK_H = 0.17;
 
@@ -300,6 +292,14 @@ export const SPROUT = (
     />
   </svg>
 );
+/**
+ * Where badges may stand, in fractions of the card's height measured up
+ * from its bottom edge. Spec 0076 item 5: a badge never sits under (or
+ * over) anything else on the card -- the bars, the x N, a land's mana
+ * symbols, the state word (TAPPED, ATTACKING, BLOCKING, TARGET), the zZz,
+ * a sector word. Each band below is that mark's box (battlefield.css),
+ * padded for its 1px borders at the smallest card.
+ */
 export const BADGE_GAP = 0.018;
 /** Above the bottom bar (0.132). */
 export const BADGE_FLOOR = 0.15;
@@ -889,7 +889,7 @@ function playBadges(root: HTMLElement, changes: readonly Playing[]) {
           ],
           { duration: BADGE_POP_MS, delay: p.wait, easing: "ease-in-out" },
         );
-        // More of them: a green ring with the pop (the canvas's "grow").
+        // More of them: a ring in its colour with the pop (the canvas's "grow").
         if (b.to > b.from)
           badge.animate(
             [

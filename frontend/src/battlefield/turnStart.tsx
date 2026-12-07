@@ -30,19 +30,19 @@ export const ROLL_MS = paced(300);
 /** The band across the table, toward you. */
 export const SWEEP_MS = paced(550);
 
-/** A turn began for [seat] on [now] (not the first board seen, not another game's). */
 /** What says a turn began: the game, its turn and whose it is. */
 type TurnOf = Pick<Snapshot, "gameEpoch" | "turn" | "activeSeat">;
 
+/** A turn began for [seat] on [now] (not the first board seen, not another game's). */
 export function turnBeganFor(was: TurnOf | null, now: TurnOf, seat: number): boolean {
   if (!was || was.gameEpoch !== now.gameEpoch || now.turn <= was.turn) return false;
   return now.activeSeat === seat;
 }
 
-/** The turn became YOURS: it was not your turn before (an extra turn of yours does not sweep again). */
 /** What says the turn became yours. */
 type YoursOf = Pick<Snapshot, "spectator" | "gameEpoch" | "turn" | "activeSeat" | "seat">;
 
+/** The turn became YOURS: it was not your turn before (an extra turn of yours does not sweep again). */
 export function turnBecameYours(was: YoursOf | null, now: YoursOf): boolean {
   if (now.spectator || !was || was.gameEpoch !== now.gameEpoch || now.turn <= was.turn)
     return false;

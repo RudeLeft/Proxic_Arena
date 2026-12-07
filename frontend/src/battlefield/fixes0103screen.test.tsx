@@ -3,7 +3,9 @@
 // Spec 0103 -- the parts that are the game screen's: the replay (F-0103-C:
 // R and a click on the window's medallion play the report's move again at
 // half speed, the live table unchanged; after one more board neither does
-// anything; R in a text field does nothing), the known library top (item 4,
+// anything; R in a text field does nothing), a report's picture lighting
+// the table and the numbered rows (F-0103-A, B, as spec 0109 changed them),
+// the known library top (item 4,
 // F-0103-D2 (5): shown only while the owner points at their Library tile;
 // nothing of it on the other player's page), the plates' "this turn" counts
 // (item 5) and the "Bigger text" switch (F-0103-F). The real game screen,

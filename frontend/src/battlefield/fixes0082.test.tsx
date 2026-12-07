@@ -59,7 +59,7 @@ beforeEach(() => {
   animations = [];
   reduce = false;
   // The other player's spell is held on screen a moment (GameScreen's
-  // HOLD_MS) before the next board is drawn; peels land on timers.
+  // THEIR_SPELL_HOLD_MS) before the next board is drawn; peels land on timers.
   vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
   vi.stubGlobal("matchMedia", (query: string) => ({
     matches: query.includes("reduce") ? reduce : false,
