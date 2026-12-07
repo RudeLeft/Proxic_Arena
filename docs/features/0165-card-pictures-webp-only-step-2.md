@@ -1,7 +1,7 @@
 # 0165 — Card pictures as WebP only, step 2
 
 **Status:** **Approved by the owner 2026-12-07 (by prompt).** Step 2 of 2 (step 1 was spec 0161). Built
-2026-12-07 on branch `p0165-webp-step2` (As built, at the end). Amends specs 0161, 0147, 0121 and 0051
+2026-12-07 on branch `p0165-webp-step2` (As built, at the end). Amends specs 0161, 0147, 0121 and 0051 *(2026-12-07, a documentation check: released in 1.90.0; tag v1.90.0, 231d8033.)*
 (Amendments, below; their bodies carry dated notes, PHASE-002).
 
 **Owner decisions** (2026-12-07, by prompt):

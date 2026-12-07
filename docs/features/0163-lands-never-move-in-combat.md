@@ -2,7 +2,7 @@
 
 **Status:** **Approved by the owner 2026-12-07 (by prompt)**, option B "Nothing moves", on the
 canvas `local/canvases/lands-in-combat.html`. Not part of a phase.
-**Built:** 2026-12-07, on branch `p0163-lands-still` (from main b7468572); not pushed, not released.
+**Built:** 2026-12-07, on branch `p0163-lands-still` (from main b7468572); not pushed, not released. *(2026-12-07, a documentation check: released in 1.89.0; tag v1.89.0, cb262acc.)*
 **Follows:** spec 0150 (`0150-battlefield-placement-regions.md`, "lands never move": the land
 guards) and the layout contract §7b (combat's front lines) and §7f (the noncreature region).
 **Replaces:** the rejected option A (commit `0f2100b9` on branch `tidy-lands-b`: the side went

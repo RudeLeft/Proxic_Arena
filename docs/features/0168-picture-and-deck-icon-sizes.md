@@ -4,7 +4,7 @@
 canvas `local/canvases/icon-size-standard.html` (real screenshots of stack B at 1920x1080, before
 and after for every place, and the five questions). Amendment 1 2026-12-07 (owner, by prompt): the
 stack's "cast by" face S 40, and every edge outside the picture. Not part of a phase.
-**Built:** 2026-12-07, on branch `p0168` (from main 231d8033, 1.90.0); not pushed, not released.
+**Built:** 2026-12-07, on branch `p0168` (from main 231d8033, 1.90.0); not pushed, not released. *(2026-12-07, a documentation check: released in 1.91.0; tag v1.91.0, 21d045c0.)*
 **Follows:** spec 0020 (`0020-picture-sizes-and-admin-health.md`: the lobby's two sizes, F-0020-A),
 spec 0011 (the Hall's rank rings), spec 0158 (the chat's 28 px faces), spec 0140 item 7 (Account's
 picture inside its ring).

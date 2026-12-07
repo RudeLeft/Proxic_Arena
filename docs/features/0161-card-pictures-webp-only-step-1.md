@@ -3,7 +3,7 @@
 **Status:** **Approved by the owner 2026-12-07 (by prompt).** Step 1 of 2. *(Step 2 is spec 0165, approved
 2026-12-07: see "Amended by spec 0165" below.)* Built 2026-12-07 on branch
 `p0161-webp-only` (As built, at the end). Amends spec 0121 and spec 0147 (Amendments, below; their bodies
-carry dated notes, PHASE-002) and extends spec 0052's weekly clean-up.
+carry dated notes, PHASE-002) and extends spec 0052's weekly clean-up. *(2026-12-07, a documentation check: released in 1.89.0; tag v1.89.0, cb262acc.)*
 
 **Owner decisions** (2026-12-07, by prompt):
 

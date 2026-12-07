@@ -6,7 +6,7 @@
 **A** ("Account keeps its width"). **Amendment 1 (owner, 2026-12-07)** below changes the margins: the
 Lobby, Hall and Deck Depot back to 20 px sides with no width stop, Account and Admin centred. Changes the page edges specs 0133 (Amendment 2), 0134/0135, 0137,
 0138 and 0139 built; their bodies are not edited, they carry dated notes where they state a number
-this changes.
+this changes. *(2026-12-07, a documentation check: released in 1.89.0 (tag v1.89.0, cb262acc); Amendment 1 in 1.89.1 (tag v1.89.1, 14ba8813).)*
 
 *(2026-12-07, spec 0166: on all five pages the header (the page bar) now stays locked at the top while
 the page scrolls, with a soft shadow under it while scrolled; the Hall's own sticky rule below went

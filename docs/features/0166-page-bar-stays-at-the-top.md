@@ -4,7 +4,7 @@
 `local/canvases/sticky-header.html` (Admin's Accounts scrolled down 310 px at 1920x1080, today and
 after). Not part of a phase.
 **Built:** 2026-12-07, on branch `p0166-sticky-bar` (from main 14ba8813, 1.89.1); not pushed, not
-released.
+released. *(2026-12-07, a documentation check: released in 1.90.0; tag v1.90.0, 231d8033.)*
 **Follows:** spec 0160 (`0160-one-page-frame.md`, its Amendment 1: the page frame, which this does
 not move) and spec 0135 (`0135-hall-badges-and-records.md`: the Hall of Champions, where the bar
 already stayed at the top).

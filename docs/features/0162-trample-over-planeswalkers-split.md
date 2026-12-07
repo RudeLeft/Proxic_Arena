@@ -1,7 +1,7 @@
 # 0162 — Trample over planeswalkers: "Change split" also when unblocked, and the planeswalker in the split
 
 **Status:** Approved by the owner 2026-12-07 (by prompt: "Add the choice"). Not part of a phase.
-**Built:** 2026-12-07, on branch `p0162-trample-pw` (from main 9433c527); not pushed, not released.
+**Built:** 2026-12-07, on branch `p0162-trample-pw` (from main 9433c527); not pushed, not released. *(2026-12-07, a documentation check: released in 1.89.0; tag v1.89.0, cb262acc.)*
 **Follows:** spec 0107 (trample: the split is made for you, with "Change split"; an owner-approved exception to "you always choose"). Same button, same window, same words; nothing new on the page.
 
 ## The rule

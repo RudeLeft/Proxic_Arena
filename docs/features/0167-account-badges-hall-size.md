@@ -4,7 +4,7 @@
 `local/canvases/account-badges-fit.html` (the real Account page of the test administrator, 25
 badges, with options A to D drawn on it; B recommended). Not part of a phase.
 **Built:** 2026-12-07, on branch `p0167-account-badges` (from main aac829ea); not pushed, not
-released.
+released. *(2026-12-07, a documentation check: released in 1.90.0; tag v1.90.0, 231d8033.)*
 **Follows:** spec 0138 (`0138-account-redesign.md`: Account fits 1920x1080, F-0138-B), spec 0145
 (`0145-page-fixes-1204.md` item 7: the badges on Account as the Hall's mini medallions) and spec 0141
 (every badge shown, never "+N").

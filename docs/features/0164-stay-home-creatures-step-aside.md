@@ -4,7 +4,7 @@
 `local/canvases/lands-stay-home.html` (screenshots and rects in `local/stayhome-shots/`). Not part
 of a phase.
 **Built:** 2026-12-07, on branch `p0164-stay-home` (from main cb262acc, 1.89.0); not pushed, not
-released.
+released. *(2026-12-07, a documentation check: released in 1.89.1; tag v1.89.1, 14ba8813.)*
 **Follows:** spec 0163 (`0163-lands-never-move-in-combat.md`; its "Not covered" note is this case),
 spec 0150 (`0150-battlefield-placement-regions.md`, "lands never move"), and the layout contract
 §7b (combat's front lines) and §7f (the noncreature region).

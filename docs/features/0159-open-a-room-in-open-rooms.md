@@ -3,7 +3,7 @@
 **Status:** **Approved by the owner 2026-12-06 (by prompt)**: canvas
 `local/canvases/open-a-room-in-open-rooms.html`, option **A** ("both move together"). Changes where
 spec 0133 (1) put the room-name box and **Open a room** (PHASE_07 Amendment 9); 0133's body is not
-edited, it carries a dated note.
+edited, it carries a dated note. *(2026-12-07, a documentation check: released in 1.88.1; tag v1.88.1, 9fe6c0d9.)*
 
 **Owner decision** (2026-12-06, by prompt): the "Room name (optional)" box and the **OPEN A ROOM**
 button move out of the Lobby page's title row, beside "Lobby", into the **Open Rooms** panel's title

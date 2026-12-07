@@ -3,7 +3,7 @@
 **Status:** **Approved by the owner 2026-12-06 (by prompt)**: canvas
 `local/canvases/discord-auto-join.html`. Extends spec 0155 (a Discord voice channel for each table).
 *(2026-12-06, a documentation check: released in 1.88.0, tag v1.88.0, f312e50b; Amendment 1 below,
-0e9ed771, came after that tag and is not yet released.)*
+0e9ed771, came after that tag and is not yet released.)* *(2026-12-07, a documentation check: Amendment 1 released in 1.88.1; tag v1.88.1, 9fe6c0d9.)*
 
 **Owner request** (2026-12-06): players should end up in their table's Discord voice without opening
 a Discord window each time, and back in Lobby voice when they leave.
