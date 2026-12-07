@@ -677,7 +677,7 @@ export interface Return {
   hidden: boolean;
 }
 
-export interface BoardProps {
+interface BoardBaseProps {
   battlefield: readonly BoardCard[];
   hand: readonly BoardHandCard[];
   /** Spec 0031 — the opponent's hand, fanned down from the top edge. */
@@ -783,11 +783,6 @@ export interface BoardProps {
   copying?: readonly StackView[];
   /** A stack object the player is pointing at: its lines show too. */
   pointedStack?: string | null;
-  /** Spec 0028 — a key for the response window now counting down (a new
-   * key restarts the ring round the front card), or null for none. */
-  clock?: string | null;
-  /** How long that countdown runs. */
-  clockMs?: number;
   /** What each hand card's cast costs right now, by card id (Forge's reckoning). */
   handCosts?: ReadonlyMap<string, string>;
   /**
@@ -894,6 +889,22 @@ export interface BoardProps {
    * object is now. */
   overlay?: (at: (objectId: string) => Box | null, geometry: Geometry) => ReactNode;
 }
+
+/**
+ * Spec 0028 -- the response window's countdown round the front stack card:
+ * a key for the countdown now running (a new key restarts the ring), or null
+ * for none, and how long it runs, which comes with it (GameScreen's
+ * RESPONSE_WINDOW_MS). No length of its own here: a fallback once said 2 s
+ * after the window had become 5 (cleaned up 2026-12-06).
+ */
+type BoardClock =
+  | { clock?: null; clockMs?: undefined }
+  | {
+      clock: string | null;
+      clockMs: number;
+    };
+
+export type BoardProps = BoardBaseProps & BoardClock;
 
 /** The canvas's palette, by what a card is (§7.40: the type also shows
  * as a glyph and words, never colour alone). */
@@ -10471,7 +10482,7 @@ export function Board({
                 {s.caster && <img className="bf-stack-by" src={s.caster} alt="" />}
                 {s.count && <span className="bf-stack-many">×{s.count}</span>}
               </span>
-              {i === 0 && clock && (
+              {i === 0 && clock && clockMs !== undefined && (
                 // Spec 0028 — the response window's auto-pass (GameScreen's
                 // RESPONSE_WINDOW_MS, 5 s), counting down round the card.
                 <svg
@@ -10480,7 +10491,7 @@ export function Board({
                   viewBox="0 0 100 140"
                   preserveAspectRatio="none"
                   aria-hidden="true"
-                  style={{ ["--clock-ms" as string]: `${clockMs ?? 2000}ms` }}
+                  style={{ ["--clock-ms" as string]: `${clockMs}ms` }}
                 >
                   <rect x="1.5" y="1.5" width="97" height="137" rx="6" pathLength={100} />
                 </svg>

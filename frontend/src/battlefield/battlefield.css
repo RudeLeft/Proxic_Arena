@@ -1494,7 +1494,7 @@
   stroke-dasharray: 100;
   stroke-dashoffset: 0;
   filter: drop-shadow(0 0 4px rgb(240 168 48 / 80%));
-  animation: bf-stack-clock var(--clock-ms, 2000ms) linear forwards;
+  animation: bf-stack-clock var(--clock-ms) linear forwards;
 }
 @keyframes bf-stack-clock {
   to {

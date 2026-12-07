@@ -4582,9 +4582,6 @@ main.pa-main.pa-account {
 .pa-note-blue {
   --pa-note-edge: #8fb0ff;
 }
-.pa-note-grey {
-  --pa-note-edge: #8a96a0;
-}
 .pa-note-through {
   pointer-events: none;
 }

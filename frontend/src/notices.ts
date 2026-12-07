@@ -4,7 +4,7 @@
 // title, one line saying what can be done next, and its buttons. Gold for
 // invitations and rooms, red for problems, blue for the connection and new
 // versions (grey was the game's own messages, removed with spec 0124's
-// Q4). Newest on top, three at a
+// Q4; its tone went 2026-12-06). Newest on top, three at a
 // time, the rest waiting as "+N more"; nothing replaces anything. News
 // fades; questions and problems stay until answered or closed.
 
@@ -12,7 +12,7 @@ import type { ReactNode } from "react";
 import { goneTitle } from "./lobbyView";
 import { REQUEST_TAKEN_BACK, type LobbyState } from "./lobby";
 
-export type NoticeTone = "gold" | "red" | "blue" | "grey";
+export type NoticeTone = "gold" | "red" | "blue";
 
 export interface NoticeAction {
   label: string;

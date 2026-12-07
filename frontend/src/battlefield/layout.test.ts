@@ -176,8 +176,8 @@ describe("§7.42 properties, across viewports × counts × both seats", () => {
             expect(right(b) + r.right).toBeLessThanOrEqual(g.rail.x + EPS);
             expect(b.y).toBeGreaterThanOrEqual(row.y - EPS);
             expect(b.y + b.h).toBeLessThanOrEqual(row.y + row.h + EPS);
-            // Never smaller than spec 0040's 70% floor (spec 0150's Compact is 75%, SIZE_STEPS).
-            expect(b.scale).toBeGreaterThanOrEqual(0.7 - EPS);
+            // Never smaller than the smallest size, spec 0150's Compact 75% (SIZE_STEPS).
+            expect(b.scale).toBeGreaterThanOrEqual(Math.min(...SIZE_STEPS) - EPS);
           }
 
           // Within a line: left to right, later on top, and never closer

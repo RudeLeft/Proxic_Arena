@@ -17,7 +17,7 @@ class StandingsTest {
         name: String,
         wins: Int,
         games: Int,
-    ) = PlayerRecord(UUID.nameUUIDFromBytes(name.toByteArray()), wins, games, null)
+    ) = PlayerRecord(UUID.nameUUIDFromBytes(name.toByteArray()), wins, games)
 
     @Test
     fun `the message carries places, wins and games`() {

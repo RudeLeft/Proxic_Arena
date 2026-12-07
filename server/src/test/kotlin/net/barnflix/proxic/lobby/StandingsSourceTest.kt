@@ -180,7 +180,7 @@ class StandingsSourceTest {
         table.play { _, _ -> GameOutcome(GameOutcome.DRAW, null, 12) }
         table.play { _, _ -> GameOutcome(GameOutcome.FAILED, null, 3) }
 
-        val counted = StandingsSource(source()).records().associateBy { it.userId }
+        val counted = finishedRecords(source())
         assertEquals(2 to 4, counted.getValue(table.guest).let { it.wins to it.games }, "Pat's wins and games")
         assertEquals(1 to 4, counted.getValue(table.host).let { it.wins to it.games }, "the host's wins and games")
         // Spec 0018 — the places are the season's, and need five games.
@@ -245,5 +245,22 @@ class StandingsSourceTest {
             )
         }
         assertEquals(null, seats.of(table.guest))
+    }
+}
+
+/**
+ * Each player's wins and finished games, counted from the finished games
+ * production reads (HallGameSource.games, behind the Hall and the lobby's
+ * places). StandingsSource.records, a separate query only tests called,
+ * was removed 2026-12-06 (owner: "Clean them all up").
+ */
+internal fun finishedRecords(source: javax.sql.DataSource): Map<UUID, PlayerRecord> {
+    val games = HallGameSource(source).games()
+    return games.flatMap { game -> game.seats.map { it.userId } }.distinct().associateWith { user ->
+        PlayerRecord(
+            userId = user,
+            wins = games.count { it.winner?.userId == user },
+            games = games.count { game -> game.seats.any { it.userId == user } },
+        )
     }
 }

@@ -10,7 +10,7 @@ import net.barnflix.proxic.createUser
 import net.barnflix.proxic.deck.DeckAuthorization
 import net.barnflix.proxic.deck.DeckSharing
 import net.barnflix.proxic.findByName
-import net.barnflix.proxic.lobby.StandingsSource
+import net.barnflix.proxic.lobby.finishedRecords
 import net.barnflix.proxic.match.GameOutcome
 import net.barnflix.proxic.match.LaunchResult
 import net.barnflix.proxic.match.MatchLauncher
@@ -81,7 +81,7 @@ class RoomPurgeTest {
         assertEquals(0, count("SELECT count(*) FROM match_setup WHERE room_id = '$roomId'"))
         assertEquals(1, count("SELECT count(*) FROM match WHERE match_id = '$matchId' AND room_id = '$roomId'"))
         assertEquals(2, count("SELECT count(*) FROM match_participant WHERE match_id = '$matchId'"))
-        val records = StandingsSource(source()).records().associateBy { it.userId }
+        val records = finishedRecords(source())
         assertEquals(1, records.getValue(userId("Pat")).wins, "the winner lost their win")
         assertEquals(1, records.getValue(userId("RudeLeft")).games)
     }

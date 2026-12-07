@@ -30,8 +30,6 @@ data class PlayerRecord(
     val userId: UUID,
     val wins: Int,
     val games: Int,
-    /** When they reached their current number of wins; null with none. */
-    val lastWinAt: Instant?,
 )
 
 /**
@@ -70,12 +68,11 @@ data class GameResult(
 )
 
 /**
- * Every active account's record, from the matches table; and the season's
- * places, from the Hall ([hall]: kept since P11-E10, read every time when
- * none is given).
+ * The season's places, from the Hall ([hall]: kept since P11-E10, read
+ * every time when none is given).
  */
 class StandingsSource(
-    private val dataSource: DataSource,
+    dataSource: DataSource,
     private val hall: HallCache = HallCache.uncached(HallGameSource(dataSource)),
     private val clock: () -> Instant = Instant::now,
 ) {
@@ -92,39 +89,6 @@ class StandingsSource(
     /** Spec 0133 (F-0133-F) — how many times the places have been worked out, not handed out again. */
     val builds: Int get() = built.get()
 
-    fun records(): List<PlayerRecord> =
-        dataSource.connection.use { connection ->
-            connection
-                .prepareStatement(
-                    """
-                    SELECT p.user_id,
-                           count(*) FILTER (WHERE m.result_summary LIKE 'winner:seat ' || p.seat_number || ' %'),
-                           count(*),
-                           max(m.ended_at) FILTER (WHERE m.result_summary LIKE 'winner:seat ' || p.seat_number || ' %')
-                      FROM match_participant p
-                      JOIN match m ON m.match_id = p.match_id
-                      JOIN app_user u ON u.user_id = p.user_id
-                     WHERE m.status = 'ENDED' AND u.status = 'ACTIVE'
-                     GROUP BY p.user_id
-                    """.trimIndent(),
-                ).use { statement ->
-                    statement.executeQuery().use { rows ->
-                        buildList {
-                            while (rows.next()) {
-                                add(
-                                    PlayerRecord(
-                                        userId = rows.getObject(1, UUID::class.java),
-                                        wins = rows.getInt(2),
-                                        games = rows.getInt(3),
-                                        lastWinAt = rows.getTimestamp(4)?.toInstant(),
-                                    ),
-                                )
-                            }
-                        }
-                    }
-                }
-        }
-
     /**
      * This season's places (spec 0018). P11-E10: the same answer is handed
      * out again while nothing it is counted from has changed (the Hall's
@@ -138,7 +102,7 @@ class StandingsSource(
         val hall = hall.hall()
         val places = hall.places(now)
 
-        fun record(line: RatingLine) = PlayerRecord(line.userId, line.wins, line.games, null)
+        fun record(line: RatingLine) = PlayerRecord(line.userId, line.wins, line.games)
         val belt = hall.belt(now)
         // Spec 0133 — the Belt's defences and the last results ride in the same
         // kept answer: worked out once per Hall generation (P11-E10), never per

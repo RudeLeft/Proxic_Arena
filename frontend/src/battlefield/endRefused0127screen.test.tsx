@@ -3,8 +3,9 @@
 // Spec 0127 (owner 2026-11-29, Option A) -- "End the game" refused by the
 // game. Alice pressed it while Bob was away; the server said AWAY_END_ACCEPTED,
 // then the game refused Bob's concession (the game was over, or the seat or
-// game was gone; before spec 0128 also while the opening hands were chosen,
-// which the page still words) and the server sent AWAY_END_REFUSED with the
+// game was gone; before spec 0128 also while the opening hands were chosen:
+// since then that ends the game (MatchDecisions.concedeRefused, endBeforeStart),
+// so its test here was retired 2026-12-06) and the server sent AWAY_END_REFUSED with the
 // game's reason to Alice. The real game screen, its socket replaced and handed
 // the server's messages as connectMatch hands them (harness as pauseScreen's):
 // the standard report window with the game's shield and the words, End the
@@ -203,35 +204,6 @@ const endButton = (away: HTMLElement) =>
 const reportWindow = (c: HTMLElement) => c.querySelector<HTMLElement>(".gs-reveal");
 
 describe("spec 0127: End the game refused by the game", () => {
-  it("NOT_STARTED: the report window tells the player who pressed it, and End the game comes back", () => {
-    const c = open();
-    const away = bobAway(c);
-    fireEvent.click(endButton(away));
-    expect(socket.ended).toBe(1);
-    message({ type: "AWAY_END_ACCEPTED" });
-    expect(endButton(away).disabled).toBe(true);
-    expect(reportWindow(c)).toBeNull();
-
-    message({ type: "AWAY_END_REFUSED", reason: "NOT_STARTED" });
-    const win = screen.getByRole("region", { name: "The game couldn't be ended yet." });
-    expect(win.querySelector("[data-medallion='game']")).not.toBeNull();
-    expect(win.querySelector(".gs-reveal-by")?.textContent).toBe("The game · End the game");
-    expect(win.querySelector(".gs-reveal-why")?.textContent).toBe(
-      "The game hasn't started yet, so it can't be ended for Bob. " +
-        "You can leave it from the game menu: Abandon match ends it with no winner.",
-    );
-    // The button is back; the away window says nothing of its own about it.
-    const again = c.querySelector<HTMLElement>(".gs-away-win:not(.gs-pause-win)")!;
-    expect(endButton(again).disabled).toBe(false);
-    expect(again.querySelector(".gs-win-notice")).toBeNull();
-
-    // Close puts it away, and nothing is sent for it (it is the page's own).
-    const closed = socket.closed.length;
-    fireEvent.click(win.querySelector<HTMLButtonElement>(".gs-reveal-close")!);
-    expect(reportWindow(c)).toBeNull();
-    expect(socket.closed.length).toBe(closed);
-  });
-
   it("GAME_OVER: the game is already over", () => {
     const c = open();
     const away = bobAway(c);

@@ -24,6 +24,14 @@ enum class RoomStatus {
      */
     IN_MATCH,
     CLOSED,
+
+    /**
+     * Written by nothing since spec 0054 (2026-11-03: idle rooms close
+     * instead of expiring after 24 hours). Kept because rooms expired
+     * before then may still be stored with it (the CHECK allows it, and
+     * RoomStore reads a status by name); RoomExpiry.purgeFinished and
+     * AdminRooms treat it as CLOSED. (Checked and kept 2026-12-06.)
+     */
     EXPIRED,
 }
 

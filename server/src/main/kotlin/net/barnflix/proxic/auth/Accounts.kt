@@ -148,11 +148,6 @@ sealed interface LoginResult {
      * tells an attacker the name is real.
      */
     data object Failed : LoginResult
-
-    /** §3.46 — throttled, not locked (§3.47). */
-    data class TooManyAttempts(
-        val retryAfterSeconds: Long,
-    ) : LoginResult
 }
 
 class Accounts(

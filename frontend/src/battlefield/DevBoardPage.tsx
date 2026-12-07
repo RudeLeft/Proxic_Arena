@@ -172,6 +172,8 @@ export default function DevBoardPage() {
         pointedStack={scene?.pointedStack ?? null}
         // `&clock=1`: the response window's ring round the front card (spec 0028).
         clock={params.get("clock") ? `dev:${change}` : null}
+        // As long as the game's window (GameScreen's RESPONSE_WINDOW_MS, spec 0035).
+        clockMs={5000}
         damage={scene?.damage ?? null}
         fans={fans}
       />
