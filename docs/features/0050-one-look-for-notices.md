@@ -11,6 +11,11 @@ four questions that followed, 2026-11-02:
 - *The game's own messages (Phase 9 W-22):* the same card in grey, top
   right of the table beside the opponent's column. Clicks go through it,
   and it turns see-through under the pointer.
+  *(2026-12-06, a documentation check: the grey game notices are gone;
+  spec 0124 (fa67b62f, 1.77.0) moved the last one (ante) to a report
+  window and removed `useGameMessages` and `notices.ts`
+  `GAME_MESSAGE_MS`; the table keeps the page's and the connection's
+  cards, `GameScreen.tsx` `tableNotices`.)*
 - *A new version during a game:* waits until the game is over.
 - *Sound:* a soft chime for questions only (an invitation, a request to
   join), with "(1)" in the browser tab's title. A Sounds switch on the
@@ -68,6 +73,15 @@ place in those forms.
 | The game's messages (W-22) | Forge's own words (a coin flip, a choice, a card revealed) | — | 7 s |
 | Game reconnecting (W-23) | "Reconnecting to the game…" / "The game is still running, and nothing is answered for you while you're away." | — | On its own |
 | Game connection lost (W-23) | "You're no longer connected to the game" / "The game is still running and nothing has been answered for you." | Reload | Never |
+
+*(2026-12-06, a documentation check, on this table: spec 0114 (bc685f23,
+1.75.0) says "game", not "match": "The game was abandoned. Nobody won it,
+and the room is open again." and "The game did not start"; "That couldn't
+be done" is now "That didn't work" (`lobby.ts`, `notices.ts`
+`lobbyNoticeOf`). The game's messages (W-22) row is gone since spec 0124
+(fa67b62f). Game reconnecting now says "The game is paused until you're
+back." (spec 0120, b80a661f, 1.77.0; a spectator's: "The game carries on.
+You'll be back in a moment."), `GameScreen.tsx`.)*
 
 Not notices, and unchanged: "Remove {name} from the room?" and "You need a
 room before you can invite anyone" stay pop-ups (answers to your own

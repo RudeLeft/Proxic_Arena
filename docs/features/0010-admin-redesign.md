@@ -99,3 +99,12 @@ out everywhere, Make admin / Make player and Disable / Enable
 (AdminPage.tsx, `AccountRow`). Spec 0020 moved the health pill from the page's
 heading into the Server tab's title row, with a red dot on the Server
 tab's name when there is a problem (AdminPage.tsx, `AdminPage`'s tab row and `ServerPanel`'s `HealthPill`).
+*(2026-12-06, a documentation check: spec 0139 replaced the tab row with
+sections down the left in four titled groups, People (Accounts, Sign-Ins,
+Computers), Play (Rooms, Games, Belt and Records), Help (Reports) and
+Server (Server and Checks, Email Account), the page full width up to
+1,800 px, and put the health back on the title row; `HealthPill` is gone,
+spec 0139, 2733b5f2, `AdminPage.tsx` `GROUPS` `HealthWord`. Spec 0145
+made it three chips, "Healthy", "Version 1.82.1" and "Up 1 hour",
+f903484f; the Discord box (spec 0155 Amendment 1, c553aa59) sits in Server and
+Checks, `DiscordPanel`.)*

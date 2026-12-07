@@ -110,3 +110,4 @@ places (code:
 server/src/main/kotlin/net/barnflix/proxic/lobby/Standings.kt, its spec 0011
 header and `Standings`). `STANDINGS` also carries `belt` (spec 0019) and `beltDefendBy`
 (spec 0048) (Standings.kt, `standingsMessage`).
+*(2026-12-06, a documentation check: since spec 0133 (9dd17465, 1.81.0) `STANDINGS` also carries `beltDefences` and `results` for the Lobby's "Around the Arena", `Standings.kt` `standingsMessage`.)*

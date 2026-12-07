@@ -37,6 +37,8 @@ What the people in a closed room are told:
 - host offline: "The host went offline, so the room closed."
 - guest removed: "You were away for 10 minutes, so you left the room."
 
+*(2026-12-06, a documentation check: spec 0114, bc685f23, writes counts of one to ten as words: "You were away for ten minutes, so you left the room.", "This room closed after two hours with nothing happening.", and the warning "This room closes in five minutes because nothing has happened.", `lobby.ts` `idleWords`, `LobbyPage.tsx`.)*
+
 ## Games on the battlefield
 
 - **No game ends on its own** (owner: "Don't end games"). A game with both
@@ -49,6 +51,7 @@ What the people in a closed room are told:
   player who stayed): it is the other player's concession, made through
   the game's own concede, so the winner is still the game's. If the other
   player comes back first, the choice goes away.
+  *(2026-12-06, a documentation check: before the first turn begins, End the game ends the game with nobody winning, spec 0128, f7e11475, `AwayWindow.tsx` `started`.)*
 - **No time limit on answering.** A player thinking for a long time is
   allowed; a game clock would be its own feature.
 
@@ -122,6 +125,7 @@ and Peek with the away time sent as 1 minute (`match-away.spec.ts`).
 Ending the game itself is still proven only by the server tests above
 (code: frontend/e2e/match-away.spec.ts, its header and the test "an away player: Away on their plate, then a window beside it with Keep waiting, End the game and Peek",
 frontend/src/battlefield/AwayWindow.tsx).
+*(2026-12-06, a documentation check: the button now reads "End the game. You win." (spec 0113, 47c89bba) and only "End the game" before the first turn (spec 0128, f7e11475); the title says the minutes as words, "Pat has been gone ten minutes" (spec 0113 too), `AwayWindow.tsx`.)*
 
 *2026-11-27 (spec 0120, owner D8, PHASE-002 amendment for the owner):* in a
 game, "away" now counts from the GAME connection, not the lobby's presence.

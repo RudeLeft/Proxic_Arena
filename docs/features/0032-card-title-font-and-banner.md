@@ -66,3 +66,8 @@ All taken 2026-10-28 (see the top).
    from every page) and the Admin report view's title (`report.css`).
    Nothing else outside the game screen uses it; F-0032-A's "nothing
    outside" holds except for those three.
+   *(2026-12-06, a documentation check: no longer true; spec 0132 (owner,
+   2026-12-03, released in 1.81.0) put the card-title face on every page's
+   headings and the names of things, 3ac64a49, `shell/base.css`
+   `.pa-page-title` `.pa-panel-title` `.pa-name`; specs 0134, 0137, 0139 and
+   0141 added more in `shell/app.css`.)*

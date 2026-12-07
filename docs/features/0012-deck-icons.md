@@ -17,7 +17,7 @@ Every deck has a round icon:
   suggested icon already selected, and the ten sheets as tabs (Colours,
   Pairs, Strategy, Plans, Engines, Permanents, Creatures, Families,
   Families 2, Utility). "Use this icon" keeps the choice; "Later" keeps
-  the suggestion.
+  the suggestion. *(2026-12-06, a documentation check: spec 0114 renamed two tabs to "Colors" and "More families", bc685f23, `deckIcons.tsx` the sheet `name`s.)*
 - **"Change icon"** on the deck view opens the same grid at any time.
 - **A deck shared with you** shows its owner's icon; only the owner can
   change it.

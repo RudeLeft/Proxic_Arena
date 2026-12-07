@@ -62,3 +62,8 @@ steps as gems on a rail, the glowing gem sweeping to the current step
 beside the steps; the "· Day"/"· Night" word stays on the Turn line
 (GameScreen.tsx, `StepLadder`'s `gs-day` word and `DayMedallion`). The gear menu no longer keeps stops: spec
 0035 removed them (see spec 0013's note).
+
+*(2026-12-06, a documentation check: the other player's turn now reads
+"Your opponent's turn" (spec 0113, W1-351, 47c89bba), and a restarted
+game shows "(Game 2)" on the Turn line, `GameScreen.tsx` `StepLadderView`
+`whose` `gs-game`.)*

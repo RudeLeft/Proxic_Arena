@@ -62,6 +62,9 @@ attackers form their own stack beside the rest; "All attack" still
 sends every creature. Targeting, tapping and blocking likewise take one,
 which then splits off. Safe because the members are identical in every
 way the game can see.
+*(2026-12-06, a documentation check: the "All attack" button reads
+"Attack with everything" since spec 0113 (released in 1.75.0), 47c89bba,
+`GameScreen.tsx` `ATTACK_ALL_WORDS`.)*
 
 ## Scope
 
@@ -136,3 +139,6 @@ All taken 2026-10-29 (see the top).
    N damage" shield (spec 0101) is compared too, so a shielded card stands
    apart from its twins (code: frontend/src/battlefield/layout.ts, `LayoutCard.preventNext` and `identity`;
    layout.test.ts F-0036-B; commit 01c8ccc).*
+   *(2026-12-06, a documentation check: a soulbond-paired creature stands
+   alone too since spec 0111 (released in 1.75.0), 4c5b0786, `layout.ts`
+   `pileKey` `pairedWith`.)*

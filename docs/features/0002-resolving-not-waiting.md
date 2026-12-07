@@ -81,3 +81,7 @@ respond to your Lightning Bolt", or the step and whose turn it is), and
 "One moment" while nobody else is being asked. "Resolving…" with the
 card's name is as Amendment 1 says (code:
 frontend/src/battlefield/stops.ts, `waitingLine`).
+*(2026-12-06, a documentation check: while the top of the stack rests
+before it resolves, nobody able to answer it, the line reads "One moment"
+with "Resolving. Nobody can respond." under it, spec 0105, 61ce7fed, words
+from spec 0113, 47c89bba, `stops.ts` `waitingLine` `RESTING_WORDS`.)*

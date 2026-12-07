@@ -96,7 +96,7 @@ None.
 *As of 2026-11-18 (a documentation check):* spec 0035 removed the stop
 options: the gear menu holds Concede and Abandon match, and since spec 0103 a
 "Bigger text" switch above them (code:
-frontend/src/battlefield/GameScreen.tsx, `GameMenu`; Bigger text added 2026-11-18; corrected 2026-11-18). Spectators exist
+frontend/src/battlefield/GameScreen.tsx, `GameMenu`; Bigger text added 2026-11-18; corrected 2026-11-18). *(2026-12-06, a documentation check: since spec 0155 the menu also holds "Join voice" ("In voice" when there) when the table has a Discord channel, 560b2eaf, `GameScreen.tsx` `GameMenu` `gs-dock-item-voice`.)* Spectators exist
 since spec 0047; they have no game chat (spec 0067 gives them the public
 play log only). Spec 0064 made the chat a window with Chat and Play log
 tabs that can be undocked (frontend/src/battlefield/GameChat.tsx, its spec 0064 header).

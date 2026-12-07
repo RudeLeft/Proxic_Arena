@@ -38,6 +38,9 @@ You open your Burn deck in the Deck Depot.
   - Clicking View on two decks quickly always shows the last one
     clicked, and "Shared with" never shows the previous deck's list.
   - The share list's box is no wider than it needs to be.
+  *(2026-12-06, a documentation check: the library has no View or Delete
+  buttons any more: clicking a deck's row opens it, and Delete sits in the
+  open deck's header, spec 0137, a71d379a, `DecksPage.tsx`.)*
 
   And things only the code notices: the unused import-state type goes;
   the server keeps one "my decks / shared with me" query, not two; deck
@@ -50,6 +53,11 @@ server's answer ("You already have this deck", the refusals) goes back to
 it, so the import headings above no longer appear on the Depot page (code:
 frontend/src/DecksPage.tsx, its "Decks come from the Proxic Deck Builder"
 panel; server/src/main/kotlin/net/barnflix/proxic/deck/DeckBuilderRoutes.kt).
+*(2026-12-06, a documentation check: that panel was redone by spec 0137,
+a71d379a: with decks, a box at the top of the library reads "New decks
+come from the Proxic Deck Builder on a linked computer."; with none,
+"Your library is empty" says "Decks come from the Proxic Deck Builder.",
+`DecksPage.tsx` `AddLine` `EmptyLibrary`.)*
 
 ## Scope
 

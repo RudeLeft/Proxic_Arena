@@ -15,6 +15,12 @@ Every avatar in the lobby carries a small badge on its corner (A1):
 | Away | a yellow dot with a clock | "Away 7 min · in the lobby" |
 | Offline | a grey dot with an ✕ | "Offline · last seen 2h ago" (or just "Offline") |
 
+*(2026-12-06, a documentation check: the words are now written out:
+"Away for seven minutes" ("Away 7 min" kept on a row with an Invite
+button), spec 0114, bc685f23; and "Last seen two hours ago" (or just
+"Offline"), the same on every page, spec 0144, 7f3bd40c,
+`lobbyView.ts` `statusOf` `lastHere`.)*
+
 The shape changes as well as the colour, so it reads for a colour-blind
 player too, and each badge has words for a screen reader ("Dana, away 7
 minutes").
@@ -31,6 +37,9 @@ minutes").
 - **Offline** — as today, offline accounts stay folded under "Offline ·
   N"; open the fold to see their grey badges and when they were last
   seen.
+  *(2026-12-06, a documentation check: nothing folds any more: "Offline N"
+  is its own titled group, always open, offline faces greyed, spec 0133,
+  9dd17465, `LobbyPage.tsx` `PlayersPanel`.)*
 
 ## Scope
 
@@ -88,3 +97,6 @@ when a user is back.
 2. **As built (2026-11-04, a documentation check).** The screen reader
    words are "Dana, away 7 min" (and "Away 7 min" on the badge), not
    "away 7 minutes".
+   *(2026-12-06, a documentation check: the screen reader now hears
+   "Dana, away for seven minutes", spec 0114, bc685f23, `lobbyView.ts`
+   `presenceOf`.)*

@@ -68,6 +68,7 @@ about 160 px.
    default showed; retries r=1, r=2 failed while it was down; r=3 answered
    200 about 3 s after the server was back and all 4 pictures showed
    (naturalWidth 128), with no reload.
+   *(2026-12-06, a documentation check: since spec 0151, 5fa363e6, a player with no picture shows the owner's face picture, a separate file that is retried like any other; the built-in grey outline is now only the stand-in while a picture is retried, `avatars.tsx` `noAvatar`, `loadingAvatar`.)*
 2. **Never cache a failure** -- `auth/SignedInGate.kt`. One send-pipeline
    step decides the Cache-Control of every answer under `/assets` from the
    answer itself: not a success -> `no-store`; a signed-in success ->

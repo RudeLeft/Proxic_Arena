@@ -17,11 +17,20 @@ It opens a Proxic Arena page that shows the username and asks for a new
 password twice. Pat saves it, is signed in, every other browser is
 signed out, and "Your Proxic Arena password was changed" arrives. At no
 point does RudeLeft see, type or know a password or the link.
+*(2026-12-06, a documentation check: the reset page stopped showing the
+username before 1.15.0 shipped, df817ec5; since spec 0154, f03ed044, it
+shows the account's email and none of the emails names a username,
+`ResetPage.tsx`, `AccountEmails.kt`.)*
 
 Sam's account is older than invitations, so the Admin page shows "No
 email" on Sam's row and Send password reset says why it can't send. Sam
 adds an address on the Account page (it needs Sam's current password),
 or RudeLeft adds it on the Admin page.
+*(2026-12-06, a documentation check: since spec 0154, f03ed044, every
+account must have an email, so an account with none can no longer exist
+once the switch has run, `V045__email_sign_in_switch.sql`; a player's own
+change takes effect only after a link sent to the new address is clicked,
+`PasswordResets.kt` `requestEmailChange`.)*
 
 ## Scope
 
@@ -77,7 +86,7 @@ Out (and why):
 | F-0026-D | Using the link sets the password, ends every session, signs the player in and sends "password was changed" | server test |
 | F-0026-E | The Admin page has no way to set a password; the old route is gone | server test + browser |
 | F-0026-F | The player changes their own email (no password since Amendment 1); the old address is told | server test |
-| F-0026-G | The emails carry the username, never a password; the logo is inside the email | server test |
+| F-0026-G | The emails carry the username, never a password; the logo is inside the email *(2026-12-06, a documentation check: no username since spec 0154, f03ed044, `AccountEmails.kt`.)* | server test |
 | F-0026-H | Admin sends a reset, the player follows the link, sets a password, signs in with it | server test (HTTP) + browser check on the local server; CI has no mail server, so e2e covers the pages, not the email |
 | F-0026-I | The pages and emails look right | owner |
 
@@ -93,3 +102,6 @@ Changing your own email address on the Account page no longer asks for
 your current password. The old address is still told, so a change the
 player did not make does not go unnoticed. F-0026-F now proves the
 change works without a password, and only for the signed-in player.
+*(2026-12-06, a documentation check: released in 1.16.0, 60c42164; since
+spec 0154, f03ed044, the change waits for a confirmation link sent to the
+new address, `AccountRoutes.kt` `POST /api/auth/email/confirm`.)*

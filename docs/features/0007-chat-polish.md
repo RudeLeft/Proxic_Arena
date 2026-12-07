@@ -39,6 +39,9 @@ A moment in the lobby: you are in "Friday night", Pat has just joined.
   in a narrow panel than a left/right split).
 - **C6 Bubbles.** Each run of lines from one person sits in one soft,
   rounded box; the name, time and avatar show once per run, as today.
+  *(2026-12-06, a documentation check: the bubbles are gone: compact
+  rows, one shared header per run, your own lines still with a thin gold
+  left edge, spec 0158, 4860ab60, `LobbyChat.tsx`.)*
 - **C3 Emoji button.** A smiley button between the box and Send opens a small
   panel of 40 emoji (list below); clicking one puts it into what you are
   typing at the cursor, and the panel stays open until you click away,
@@ -99,6 +102,8 @@ Out (and why):
 - **Ephemeral chat (Phase 5 Amendment 3):** reactions are relayed like
   chat lines, never stored. The server gives each line an id so a
   reaction can name it; it keeps no list of lines or reactions.
+  *(2026-12-06, a documentation check: no longer true: lines and their
+  reactions are now stored, spec 0158, 4860ab60, `ChatDesk.kt` `react`.)*
 - **Limits:** a reaction goes through the same rate limit as a chat line
   ("Slow down a moment"); only the six reaction emoji are accepted; a
   reaction to an unknown id is harmless (nobody has that line).
@@ -145,7 +150,9 @@ The 40 emoji (owner may swap any):
   longer posted in the chat: "it just clutters chat". The room list
   still shows every room and who sits in it.
 - The empty chat shows nothing (no "Nothing yet."), here and in the game
-  screen's chat drawer.
+  screen's chat drawer. *(2026-12-06, a documentation check: the empty
+  chat now says "No messages posted.", spec 0157, 99e0cab8, `LobbyChat.tsx`
+  `pa-chat-empty`.)*
 - The message box says "Type a message..." instead of "Say something".
 
 ## As built (2026-11-04, a documentation check)

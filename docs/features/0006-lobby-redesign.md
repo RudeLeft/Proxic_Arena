@@ -21,6 +21,10 @@ on a phone everything stacks: your room first, then players, then chat.
 they are ("In your room", "In the lobby", "In Cole's room") and Invite
 where you can invite them. Offline accounts fold into **"Offline · 12"**,
 closed by default; clicking opens the list. The count reads "2 online".
+*(2026-12-06, a documentation check: nothing folds any more: Players has
+two titled groups, "Online N" and "Offline N", always open, and spec 0133
+redesigned the whole Lobby page again, spec 0133, 9dd17465,
+`LobbyPage.tsx` `PlayersPanel`.)*
 
 **Your room.**
 - The name, one **status** in plain words, and "Your room" or "Your seat":
@@ -71,6 +75,8 @@ room is a card with its seats and a coloured status line ("1 seat open",
 invitation" is gone, and an invitation shows Accept and Decline (code:
 frontend/src/lobbyView.ts, `roomLine`; frontend/src/LobbyPage.tsx,
 `RoomCard`).
+*(2026-12-06, a documentation check: the open-seat status is now written
+out, "One seat open", spec 0114, bc685f23, `lobbyView.ts` `roomLine`.)*
 
 **Chat.** Its own column, newest at the bottom, the box at the bottom,
 nothing written under it. Empty: "Nothing yet." On a phone, chat is
@@ -149,6 +155,11 @@ Wording:
   only its title; the line "Nothing changed for you — you are still in
   the lobby…" is gone.
 
+*(2026-12-06, a documentation check: an invited player's seat now reads
+"Invited, waiting for an answer", spec 0114, bc685f23, `LobbyPage.tsx`;
+and the empty chat says "No messages posted.", spec 0157, 99e0cab8,
+`LobbyChat.tsx` `pa-chat-empty`.)*
+
 ## Amendment 2 (owner, 2026-10-28)
 
 - A new set of 132 avatars, cut from two sheets the owner supplied,
@@ -157,9 +168,16 @@ Wording:
   the database rule).
 - The Account page shows the current avatar and **Choose an avatar (132)**;
   the set opens in its own scrolling box and folds again after a pick.
+  *(2026-12-06, a documentation check: the button now reads **Change
+  avatar** (**Close** while the set is open), in the Account page's
+  Profile panel, spec 0138, 7c6c0ff5, `AccountPage.tsx` `ProfilePanel`.)*
 
 *As of 2026-11-18 (a documentation check):* the invitation box's words
 changed with spec 0050 (one look for every notice). It now reads "One seat
 is held for you. Close this and you can still accept from the room list in
 the Lobby.", with Decline and Accept (code:
 frontend/src/shell/PageNotices.tsx, `PageNoticesProvider`'s `lobby.invitation` notice).
+*(2026-12-06, a documentation check: that box now shows only on other
+pages; on the Lobby an invitation is the gold room card at the top of Open
+rooms ("<host> invited you · your seat is held for you"), spec 0133,
+9dd17465, `LobbyPage.tsx` `RoomCard`.)*

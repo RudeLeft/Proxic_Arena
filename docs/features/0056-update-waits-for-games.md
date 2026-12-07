@@ -6,6 +6,7 @@ a separate games container); in a game, a notice card (A); the update
 waits only until games end -- no deadline, no countdown; no email, the
 admin page says when it is safe. Canvas:
 https://claude.ai/artifact/XgKCZup8pqCA5vgqGayCFe
+*(2026-12-06, a documentation check: spec 0146 ("Update coming", 5b3a3590) changed this: the hold also turns on by itself when a newer release is published, no new room opens, a room with no game closes after 10 minutes, a server stop waits up to 2 hours for games, and administrators get one email per release, `UpdateWaiting.kt` `UpdateWaiting`, `UpdateDesk.kt`, `ServerStopping.kt`.)*
 
 ## What the player sees
 
@@ -19,6 +20,7 @@ first switches on **Update waiting** on the admin page:
 - **In the lobby:** rooms stay open and chat works, but a new game can't
   start; the room says why: "An update is coming. New games can start
   again once it's done (usually a few minutes)."
+  *(2026-12-06, a documentation check: the words are now "An update is coming. New games start again in a few minutes." (spec 0146, 5b3a3590, `NewGames.kt` `UPDATE_COMING_WORDS`, `lobby.ts` `UPDATE_WAITING_ROOM`), and the notice card, titled "An update is coming", shows on every page, not only in a game (spec 0153, 274fc0bb, `notices.ts` `updateWaitingNotice`).)*
 - **The owner, on the admin page:** how many games are still running
   (who, which turn), and, when none is, **"No games running: safe to
   update now."** The owner then presses Update on Unraid. Cancelling the
@@ -30,6 +32,7 @@ instead of "game over": "The server is being updated. This game couldn't
 be finished before the update. It isn't counted as a win or a loss. Your
 room is still here." Docker is given longer to let the server say so
 (it waited 10 seconds, then forced the stop).
+*(2026-12-06, a documentation check: since spec 0146, 5b3a3590, a stop first waits for running games, up to 2 hours by default (`PROXIC_STOP_WAIT_MINUTES`), and Docker's `stop_grace_period` is 2h5m, `docker-compose.yml`, `ServerStopping.kt`.)*
 
 ## Why (found 2026-11-06)
 
@@ -84,6 +87,7 @@ loss is recorded for it (as today's SERVER_RESTARTED).
   on / Switch off, the running games as "RudeLeft vs Pat · turn 9", and
   "No games running: safe to update now." when there are none; it
   re-reads every 5 seconds while on.
+  *(2026-12-06, a documentation check: the switch reads "Hold new games" (spec 0139, 2733b5f2) and the panel now also lists rooms still open and says "Update 1.83.0 is ready — safe to update now: no games, no rooms" (spec 0146, 5b3a3590), `AdminUpdate.tsx`.)*
 - **No new game.** `POST /api/matches` is refused 409 `UPDATE_WAITING`
   ("An update is coming. New games can start again once it's done
   (usually a few minutes).") before the setup is claimed. The lobby hears
@@ -91,10 +95,12 @@ loss is recorded for it (as today's SERVER_RESTARTED).
   when it changes); a room waiting in the lobby shows that sentence, and
   its Start box reads "Waiting for the update". Rooms and chat are
   untouched.
+  *(2026-12-06, a documentation check: the refusal's words are now `UPDATE_COMING_WORDS`, and rooms are no longer untouched: no new room opens and a room with no game closes after 10 minutes, spec 0146, 5b3a3590, `MatchLaunch.kt` `UpdateWaiting`, `UpdateWaiting.kt` `roomWarning`.)*
 - **In a game.** A blue notice card, top right on the table, with no ×
   and no fade: "An update is waiting" / "Finish your game as usual; no new
   games will start until the update is done." It goes when the switch is
   off (or the game ends).
+  *(2026-12-06, a documentation check: the card now reads "An update is coming" / "New games start again in a few minutes. A game already being played finishes as usual." and shows on every page, spec 0153, 274fc0bb, `notices.ts` `updateWaitingNotice`.)*
 - **A stop under a game.** On Ktor's `ApplicationStopPreparing` (before
   connections close) `MatchRuntime.stopAll(tell)` sends `SERVER_STOPPING`
   on each game's match socket (players and spectators), records
@@ -107,6 +113,7 @@ loss is recorded for it (as today's SERVER_RESTARTED).
   the update. It isn't counted as a win or a loss. Your room is still
   here." Never "Game over", never a winner. `docker-compose.yml`:
   `stop_grace_period: 30s` (the override files inherit it).
+  *(2026-12-06, a documentation check: `stop_grace_period` is now 2h5m in `docker-compose.yml` and `docker-compose.unraid.yml`, and the stop waits for games first (spec 0146, 5b3a3590, `ServerStopping.kt`); the result banner's words are unchanged, `matchText.tsx` `SERVER_UPDATE_TITLE`.)*
 - **Tests.** Server: `UpdateWaitsForGamesTest` (F-0056-A; F-0056-C's
   list and F-0056-D against a real worker process), `ServerStoppingTest`
   (F-0056-D, the frame), `UpdateWaitingApiTest` (F-0056-B, C, E) and the

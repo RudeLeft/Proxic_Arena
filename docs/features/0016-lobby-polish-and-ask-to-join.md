@@ -125,3 +125,4 @@ there is titled "RudeLeft invited you to Friday night" and a request reads
 card in the list still says "RudeLeft has invited you to join Friday
 night" (code: frontend/src/shell/PageNotices.tsx, its spec 0050 header and
 `PageNoticesProvider`'s invitation and request notices; frontend/src/LobbyPage.tsx, `RoomCard`).
+*(2026-12-06, a documentation check: since spec 0133 (9dd17465, 1.81.0) the room card no longer says "RudeLeft has invited you to join Friday night": it reads "RudeLeft invited you · your seat is held for you", with Decline and Accept, `LobbyPage.tsx` `RoomCard`.)*

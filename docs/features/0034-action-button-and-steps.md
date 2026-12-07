@@ -112,3 +112,15 @@ and whose turn it is (Phase 9 W-25; stops.ts, `waitingLine`). Game over says why
 from the game's own reason: "Pat lost: had to draw from an empty
 library", "Pat’s life fell to -3", or "Pat conceded" (specs 0045 and
 0067; stops.ts, `gameOverWords`).
+*(2026-12-06, a documentation check: spec 0113's plain words (released in
+1.75.0) reworded the button lines again (word · line under it), counts in
+words and no "→" or "·" inside a line: "Next · Nothing can
+attack. On to Main 2.", "To blocks · Three attackers with 7 power coming",
+"Resolve · Pat’s Lightning Bolt at you", "Attack with two ·
+5 power. Select more, or click one to take it back.", "Two selected · Click
+what they attack, or press Esc to unselect them", "Resolves in 3 · Your
+Lightning Bolt. Click to resolve it now.", game over "Pat had to draw
+from an empty library" (no "Pat lost:"), and the turn line reads "Your
+opponent’s turn", 47c89bba, `stops.ts` `passWords` `LOSS_WORDS`,
+`GameScreen.tsx` `combatWords`
+`markedWords` `resolveWords`.)*

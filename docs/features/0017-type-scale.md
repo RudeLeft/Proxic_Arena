@@ -43,6 +43,8 @@ text size, 16px by default), so T2 holds:
 | `--pa-size-2xl` | 2rem (32px) | 30-34px | the largest headings |
 | `--pa-size-result` | 5rem (80px) | -- | the game's result banner only (added 2026-11-02, Phase 9 W-24) |
 
+*(2026-12-06, a documentation check: spec 0132 added two steps, `--pa-size-panel` 1.3125rem (21px) for a panel's title and `--pa-size-title` 2.125rem (34px) for a page's title, 3ac64a49, `styles.css` `:root`.)*
+
 Weights 400, 600, 700. Letter spacing: `--pa-track-caps` (0.12em) for
 spaced capitals, `--pa-track-button` (0.08em) for buttons. Line
 height 1.45 for reading, 1.15 for headings.
@@ -102,3 +104,4 @@ in `battlefield.css` (`.bf-type`) (code:
 frontend/src/battlefield/game.css, `.gs-log-you`, `.gs-log-step`, `.gs-opening-button small`;
 frontend/src/battlefield/battlefield.css, `.bf-type`). `styles.css` also declares
 Barlow Condensed's 500 face (`@font-face`, styles.css).
+*(2026-12-06, a documentation check: a fourth `font-weight: 500` rule in `game.css` came with spec 0119, 990f13e2, `.gs-missed-row p small`.)*

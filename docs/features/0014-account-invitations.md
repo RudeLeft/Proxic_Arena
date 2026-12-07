@@ -18,13 +18,13 @@ the demo at https://claude.ai/artifact/MCzkPFDyENnnBf9EQSLiqY)
   link that did not arrive can be sent by hand.
 - **Invitations**, a panel under Accounts: who has not answered yet (sent
   when, expires when), with **Send again** (a fresh link; the old one
-  dies) and **Cancel**; and who joined, as whom.
+  dies) and **Cancel**; and who joined, as whom. *(2026-12-06, a documentation check: since spec 0139 (1.81.0) the list shows only invitations waiting for an answer or expired; accepted ones ("Joined as …") are gone, 2733b5f2, `AdminInvites.tsx` `shownInvites`.)*
 - **The email:** "RudeLeft invited you to Proxic Arena", one button, when
   it expires, and "if you weren't expecting this, ignore it".
 - **The link** opens "Create your account": who invited you and the
   address; a username (suggested from the email, changeable), a display
   name, a password twice, with live checks. Create account signs them in
-  and lands them in the Lobby.
+  and lands them in the Lobby. *(2026-12-06, a documentation check: since spec 0154 (released in 1.86.0) there is no username box: the page shows the invited email, filled in and not editable, which is what they sign in with, then display name and password, 4f3df308, `JoinPage.tsx` `join-email`.)*
 - **A dead or wrong link** always reads "This invitation is no longer
   valid", whatever the reason.
 

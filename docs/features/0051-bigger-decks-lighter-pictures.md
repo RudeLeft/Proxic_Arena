@@ -64,6 +64,7 @@ Sheoldred shows her art without the borderless frame's name bar.
 - **Arena says what pictures it takes.** `/api/deck-rules` gains
   `pictures: {formats: ["png", "jpeg"], artCrops: true}`. A Deck Builder
   that sees no such field sends PNGs and no art crops (D6).
+  *(2026-12-06, a documentation check: `formats` now also lists `webp`, added by spec 0147, 51541274, `PackageLimits.kt` `PICTURE_FORMATS`.)*
 - **The package format** (`DECK_PACKAGE_FORMAT.md`) gains:
   `real_cards/<Name> [SET].jpg` beside `.png`, and
   `art_crops/<Name> [SET].jpg` (fronts, back faces and tokens, named as
@@ -152,6 +153,7 @@ Sheoldred shows her art without the borderless frame's name bar.
   `crop` by MatchArt (fetchable once shown); the board's art window shows
   `crop` (cover, centred) and zooms into `art` otherwise; imports run on
   `Dispatchers.IO`.
+  *(2026-12-06, a documentation check: `format.pictures` `formats` is now png, jpeg, webp and `real_cards/` also takes `.webp`, spec 0147, 51541274, `PackageLimits.kt` `PICTURE_FORMATS`, `PackageInspector.kt`.)*
 - **Deck Builder (1.4.1; its 1.4.0 build failed on a test's path and was never released):** follows `format.pictures` (ARN-017, new
   `arena/pictures.py`): the print PNG goes as its 88% JPEG with filled
   corners, made once; each picture brings Scryfall's art crop; pictures

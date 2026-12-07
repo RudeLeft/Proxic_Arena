@@ -18,7 +18,7 @@ first, built only on the owner's word.
 2. **The deck dropdown**: the deck's icon no longer covers its name
    (spec 0017 reset the dropdown's left padding inside the room's steps,
    which the icon needed). Each deck reads "Blue White Choices
-   (60 Cards)" instead of "Blue White Choices — 60 cards".
+   (60 Cards)" instead of "Blue White Choices — 60 cards". *(2026-12-06, a documentation check: since spec 0114 it reads "(60 cards)", lower case, bc685f23, `LobbyPage.tsx` the room's deck `select`.)*
    "Choose a deck" shows in the closed dropdown until a deck is chosen,
    but is not in the open list: it cannot be picked, so the only choices
    are decks (owner, 2026-10-27). Once a deck is chosen it can be changed
@@ -39,7 +39,7 @@ first, built only on the owner's word.
    sits under the player's name on the plate (spec 0029), not on the life
    total (code: frontend/src/battlefield/GameScreen.tsx, `SeatBlock`'s `gs-seat-marks` `BeltMark`).*
 5. **One size** (F2): pictures in the Players list and chat, and deck
-   icons in rooms, are all 40px (were 36px, 28-32px and 28px).
+   icons in rooms, are all 40px (were 36px, 28-32px and 28px). *(2026-12-06, a documentation check: since spec 0158 (1.88.0) the chat's pictures are 28px, smaller than a list's, 4860ab60, `lobbyView.ts` `CHAT_FACE`; lists and room deck icons stay `ICON` 40.)*
 
 **The Hall of Champions**
 
@@ -49,7 +49,7 @@ first, built only on the owner's word.
    points and a loss takes them away; beating a higher-rated player is
    worth more (up to 32), a lower-rated one less. A draw changes
    nothing. Five games in a season to be ranked." The page still fits
-   one screen.
+   one screen. *(2026-12-06, a documentation check: since spec 0134 the "i" is a "How rating works" button, ab78f9b9; since spec 0142 its words begin "A season is two months, and everyone starts it at 1000", 7b494b3e, `HallPage.tsx` `pa-hp-help-tip`; since spec 0135 the badge wall sits below the first screen, fe342ea5, `HallPage.tsx`.)*
 7. 3rd place and Last place line up with 1st and 2nd (an empty place
    keeps the same rows as a filled one).
 8. Each place has its own background fade: gold, silver, bronze and
@@ -65,6 +65,7 @@ first, built only on the owner's word.
    - Deck Master: "Won with 5 or more different decks."
    Where a row has room for one badge only, a small "+2" sits beside it,
    and hovering that lists the others with the same explanations.
+   *(2026-12-06, a documentation check: spec 0135 added more badges (Usurper, First Blood and others) and reworded these explanations, e.g. On Fire "Three wins in a row, and counting.", fe342ea5, `hallBadges.ts` each badge's `how`, `Badges.kt` `BadgeKind`; since spec 0141 a row shows every badge, no "+2", ca9f6217, `hallBadges.ts` `rowBadges`.)*
 
 9b. **The leaderboard breathes on its left side** (owner, 2026-10-27):
     the rank, the player and the rating are spaced further apart (a
@@ -81,6 +82,7 @@ first, built only on the owner's word.
     part since spec 0022: in its place a panel says decks come from the
     Proxic Deck Builder (code: frontend/src/DecksPage.tsx, its "Decks
     come from the Proxic Deck Builder" panel).
+    *(2026-12-06, a documentation check: since spec 0137 (1.81.0) a row in the list opens its deck: no View or Delete in the list, Delete is in the open deck's header, and "Decks come from the Proxic Deck Builder" shows only when the library is empty, a71d379a, `DecksPage.tsx` `EmptyLibrary`, `OpenDeck`.)*
 
 **The Admin page**
 
@@ -94,6 +96,7 @@ first, built only on the owner's word.
     - "Draw on turn 17"
     The "Finished" status beside it stays; anything the server cannot
     read is shown as "Finished" alone rather than raw.
+    *(2026-12-06, a documentation check: since spec 0139 (1.81.0) the Games list's Result leaves out "on turn N", which has its own Lasted column ("RudeLeft won · Pat conceded", "Draw"), 2733b5f2, `admin.ts` `gameResult`.)*
 12. Every list on the Admin page has named columns, in the same style
     as Accounts' header today, with each row lined up under its names
     (owner, 2026-10-27; only Accounts had them):
@@ -104,6 +107,7 @@ first, built only on the owner's word.
     - Sign-ins: Result · Player · Details · Last attempt · Address
     On a phone the header hides and each row keeps its words, as Accounts
     does today.
+    *(2026-12-06, a documentation check: the columns now are Accounts: Player · Role · Status · Last seen · Sessions · Computers · Actions (Computers, spec 0145, f903484f); Games: Players · Result · Lasted · Ended · Record and Sign-ins: Name · Result · Details · Last attempt · Address (spec 0139, 2733b5f2), `AdminPage.tsx` `AccountsPanel`, `GamesPanel`, `SignInsPanel`.)*
 
 ## Scope
 

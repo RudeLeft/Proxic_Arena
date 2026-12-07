@@ -72,3 +72,9 @@ it is cast from) to that spot, and spec 0097 item 8 removed the
 label says it. The flip when committed is kept (code:
 frontend/src/battlefield/stepAside.ts, `castingBox`;
 frontend/src/battlefield/CastingCard.tsx, `Back` and `CastingCard`'s `aria-label`).
+
+*(2026-12-06, a documentation check: spec 0110 (ab75a81f, 1.75.0) moved
+that spot from the middle of the screen to the stack's next slot, for
+both seats; `castingBox` is gone, now `stepAside.ts` `castingStackBox`,
+and `match-casting-dock.spec.ts` checks the card stays at its stack
+spot.)*

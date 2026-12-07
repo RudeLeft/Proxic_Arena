@@ -107,6 +107,10 @@ Admin tab, the zip.
 
 Out: players seeing their own reports (owner: not now); email
 notification (owner: the tab's count only); anything the game does.
+*(2026-12-06, a documentation check: a later owner decision changed the
+email part: since spec 0148 (owner 2026-12-04, released in 1.84.0) every
+active administrator with an email address is emailed each new report in
+full, 5b3fafd9, `report/ReportEmails.kt`.)*
 
 ## Acceptance tests
 

@@ -18,6 +18,10 @@ itself. Pat's decks already on Arena stay.
 
 From the Accounts tab, Pat's Sessions column says "1 computer", and
 Manage → **Linked computers (1)…** opens the tab showing just Pat's.
+*(2026-12-06, a documentation check: spec 0145, f903484f, moved the count
+into its own Computers column (a bare number, 0 greyed) and the menu item
+now reads "Linked computers" with the number beside it, `AdminPage.tsx`
+`computersText` `pa-admin-account-computers`.)*
 
 ## Scope
 

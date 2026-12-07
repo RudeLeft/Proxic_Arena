@@ -18,6 +18,11 @@ has a faint line back to that permanent. When the front card resolves it
 glows, its effect travels along its line, and it moves to the graveyard;
 the numbers update. When you are asked to respond, a thin ring round the
 front card counts down the 2-second auto-pass (spec 0005).
+*(2026-12-06, a documentation check: a triggered ability's card says
+"Trigger", only an activated one says "Ability", as before this spec,
+253baa0f, `Board.tsx` `STACK_KIND`; since spec 0105, 61ce7fed, a spell
+or ability nobody can answer also rests 2.5 s with its own ring,
+`Board.tsx` `restRing`.)*
 
 ## Scope
 

@@ -60,3 +60,4 @@ Pictures stored before get it once, in the background, from their originals,
 and the JPEG copy goes after. The JPEG close-up is still made when the WebP
 encoder fails or is missing. Fetching ahead and "never a half-painted card"
 are unchanged. See `docs/features/0121-p11-e11-webp-pictures.md`.
+*(2026-12-06, a documentation check: since spec 0147 (1.83.0) a WebP picture sent by the Deck Builder is its own close-up: no copy is made and the original is served for the zoom, 51541274, `PictureCopies.kt` `PictureCopies.make`.)*

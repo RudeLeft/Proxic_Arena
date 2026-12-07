@@ -20,9 +20,19 @@ place a name shows fixed so 12 fit; the password checks as shown.
   name", "5 more password characters", "the password again"), and goes
   when nothing is. The Display name box starts empty: it is required, at
   most 12 characters.
+  *(2026-12-06, a documentation check: the words changed since: the
+  count reads "At least 12 characters: five more to go" and the list
+  "five more password characters" (spec 0114, bc685f23), the second box
+  is "Confirm password" and its reminder "confirm password", and a
+  display name must also be one nobody else uses (spec 0154, 4f3df308,
+  f03ed044); `fieldChecks.tsx` `passwordRule` `passwordMissing`,
+  `Accounts.kt` `DisplayNames`.)*
 - **Choosing a new password** (the reset link) gets the same checks. The
   **Account page** gets them too, and a "New password again" box; Change
   password stays off until both are right.
+  *(2026-12-06, a documentation check: the "New password again" box is
+  now "Confirm password" on the reset page and the Account page, spec
+  0154, 4f3df308, `ResetPage.tsx`, `AccountPage.tsx`.)*
 - **A 12-character name shows in full everywhere** — the game's name
   plates, the Hall of Champions podium and lists, the lobby, chat, the
   Deck Depot, Admin. Where a place is too narrow for the name at its
@@ -48,6 +58,10 @@ In:
   (invitation), on the Account page and in Admin's create/rename; the
   server refuses anything else in words. The command-line break-glass
   account tool keeps its username fallback.
+  *(2026-12-06, a documentation check: usernames were removed by spec
+  0154 (f03ed044); the command-line tool now needs
+  `create <email> --name <display name>` and checks the same 1-12 rule,
+  `AdminTool.kt`, `DisplayNames.rejectionReason`.)*
 - A name that does not fit at its normal size shrinks to fit on one line
   (down to 60 %); the game plates and the Hall podium use it, and any
   other place the 12-character check finds too narrow.
@@ -85,6 +99,12 @@ involved.
 | F-0041-D | The Account page needs "New password again" to match; the reset page has the same checks | unit + browser |
 | F-0041-E | 12-character names (spaced, solid, and all-W) show in full on one line in every place a name shows | browser measurement + screenshots |
 
+*(2026-12-06, a documentation check, on F-0041-C and F-0041-D: there is
+no username on Create account since spec 0154 (4f3df308); the list
+covers the display name (also "a display name nobody else uses") and the
+two password boxes, and "password again" / "New password again" is now
+"Confirm password", `JoinPage.tsx`, `email0154pages.test.tsx`.)*
+
 ## Decisions for the owner
 
 All taken 2026-10-30 (above).
@@ -112,7 +132,10 @@ All taken 2026-10-30 (above).
    name…" opens the same small form as an email address: the current
    name, the sign-up rule checked as you type (required, up to 12
    characters), Save and Cancel, and "Shown to everyone in the lobby,
-   games and the Hall. Pat still signs in as @pat." Only the display name
+   games and the Hall. Pat still signs in as @pat." *(2026-12-06, a
+  documentation check: that help line now ends "No one else may have
+  it." (usernames removed, names unique), spec 0154, 4f3df308,
+  `AdminPage.tsx`.)* Only the display name
    changes, never the username. `PUT /api/admin/accounts/{userId}/display-name`
    (admin + CSRF; 422 `INVALID_DISPLAY_NAME`, 404 `ACCOUNT_NOT_FOUND`),
    recorded as admin action `DISPLAY_NAME_CHANGED` and auth event
@@ -123,3 +146,5 @@ All taken 2026-10-30 (above).
    connect (V038 `app_user.renamed_notice`, lobby message `RENAMED`); an
    administrator renaming themselves is not told. F-0041-B now holds for
    Admin's rename too (`AdminRenameTest`, `admin.spec.ts`).
+  *(2026-12-06, a documentation check: the admin rename was released in
+  1.43.0; tag v1.43.0 is the first to contain 44dd3609.)*

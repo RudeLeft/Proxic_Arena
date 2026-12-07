@@ -18,6 +18,10 @@ Sliver: "build them").
   Paid, it flies to its place — a creature or other permanent to its line
   on the battlefield, an instant or sorcery to the stack. Pat sees the same
   card float and fly (casting is public from its first step, CR 601.2a).
+  *(2026-12-06, a documentation check: since spec 0110 (ab75a81f, 1.75.0)
+  the card waits large at the stack's next slot, not the middle of the
+  table, through targeting and paying, for both seats, `stepAside.ts`
+  `castingStackBox`.)*
 - **Cancel** (the button under the stack, or Esc) floats it back into the
   hand, and **it can be cast again straight away** while it is still
   RudeLeft's move and the mana is there. Today the cancelled card was not
@@ -93,6 +97,9 @@ All taken 2026-10-30 (above).
    *As of 2026-11-18 (a documentation check):* spec 0068 took the move
    beside the stack out again: the card stays in the middle for every
    question (code: frontend/src/battlefield/stepAside.ts, `castingBox`).
+   *(2026-12-06, a documentation check: `castingBox` is gone; spec 0110
+   (ab75a81f) put the card at the stack's next slot for every question
+   instead of the middle, `stepAside.ts` `castingStackBox`.)*
 
 2. **2026-11-03 -- Phase 9 Amendment 13 (owner's list, items 2, 8, 9).**
    The mana still due comes from the question's own `owing` field, not
@@ -110,6 +117,10 @@ All taken 2026-10-30 (above).
 4. **As built (2026-11-04, a documentation check).** The round button
    reads "Attack with 2" (with "5 power · …" under it) and "Block with 2",
    not "Attack with 2 power" and "Block".
+   *(2026-12-06, a documentation check: since spec 0113 (47c89bba,
+   1.75.0) the numbers are words and the dot is a full stop: "Attack
+   with two", "5 power. Select more, or click one to take it back.",
+   "Block with two", `GameScreen.tsx` `combatWords`.)*
 
 5. **As built (2026-11-04, a documentation check).** While blockers are
    declared the button's second line reads "N power still gets through";

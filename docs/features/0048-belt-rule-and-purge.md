@@ -9,6 +9,9 @@ that followed:
   within 7 days of taking the belt or of their last game, or it passes to
   the top-rated active player (today's rule, which was 14 days and shown
   nowhere).
+  *(2026-12-06, a documentation check: spec 0142 (7b494b3e, 1.82.0) made
+  it 3 days; seven days still applies to what fell due before the switch
+  (its Amendment 1), `Belt.kt` `IDLE` `IDLE_BEFORE` `THREE_DAYS_FROM`.)*
 - *Reset:* an Admin **Reset the Belt** button: from that moment nobody holds
   it, and the winner of the next game takes it. Ratings and the Hall keep
   every game.
@@ -28,8 +31,16 @@ that followed:
   from "The holder must finish…" so it stays one line and the band keeps
   its height at 1920x1080.) After a reset: "Nobody holds the belt — the next game's winner
   takes it."
+  *(2026-12-06, a documentation check: the date now reads "Defend by Sat,
+  Nov 8 · four days left" (spec 0114, bc685f23), and the rule line,
+  in the Hall's Belt panel since spec 0134 (ab78f9b9), reads "Beat the
+  holder to take the Belt. Finish a game every three days, or the Belt
+  passes to the top-rated active player." (spec 0142, 7b494b3e),
+  `hall.ts` `defendText`, `HallPage.tsx` `BeltPanel`.)*
 - **The holder, in the lobby,** two days or less before it is due: "Defend
   your belt by Sat 8 Nov: finish a game, or it passes on."
+  *(2026-12-06, a documentation check: the date is written "Sat, Nov 8"
+  here too, `hall.ts` `shortDate`, `LobbyPage.tsx`.)*
 - Nothing else changes for players.
 
 ## What the admin sees

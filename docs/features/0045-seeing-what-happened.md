@@ -13,6 +13,12 @@ https://claude.ai/artifact/9zAJGg3MBjLo59aG2KjsZ5 (reports 1, 2, 3, 6):
 2. **An empty library.** The Library tile turns gold at 3 or fewer cards
    and red at 0: "Empty: your next draw loses the game". The game-over box
    says why a player lost: "Pat lost: had to draw from an empty library".
+   *(2026-12-06, a documentation check: spec 0113 (47c89bba, 1.75.0)
+   changed the words: the empty tile says "Empty: you lose if you have to
+   draw" (the other player's, "Empty: Pat loses if they have to draw"), 3
+   or fewer says "Three cards left. Drawing from an empty library loses
+   the game.", and the game-over line is "Pat had to draw from an empty
+   library", `GameScreen.tsx` `libraryWords`, `stops.ts` `LOSS_WORDS`.)*
 3. **Revealed cards** (Goblin Ringleader, and every reveal): the cards
    face up for every player they were shown to, in the tray from the
    bottom — "Goblin Ringleader revealed:" — each marked where it went
@@ -62,6 +68,8 @@ Forge decides.
   ("Empty: your next draw loses the game"). The game's end carries
   Forge's GameLossReason (`lossReason`, worker -> server -> page), so the
   game-over box says "Pat lost: had to draw from an empty library".
+  *(2026-12-06, a documentation check: both lines reworded by spec 0113,
+  47c89bba; see the note under item 2 above.)*
 - **Reveals.** Forge's reveal to each player becomes a tray of the cards,
   face up, titled by the card resolving ("Goblin Ringleader revealed:"),
   each marked where it went once the effect has finished; at the top of

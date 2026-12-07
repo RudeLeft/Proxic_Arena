@@ -36,6 +36,10 @@ not from its name or type line.
   pill; Evolving Wilds (no mana ability) has none either.
 - The pill: the symbols in a dark rounded strip low on the card's
   picture; the card's spoken label says "makes W or U".
+  *(2026-12-06, a documentation check: since spec 0113 (47c89bba,
+  1.75.0) it says the colours in words, "makes white or blue mana", and
+  the pill's hover title "Makes white or blue mana", `Board.tsx`
+  `makesWords`.)*
 - Evidence: `scripts/check-land-mana.py` (Lab: Plains {W}, Hallowed
   Fountain {W}{U}, Wastes {C}, Evolving Wilds nothing, to both seats; under
   Blood Moon the Fountain and the Wilds make {R} and the basics are

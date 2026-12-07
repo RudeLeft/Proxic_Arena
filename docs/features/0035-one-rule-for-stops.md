@@ -46,6 +46,11 @@ missing, and the defaults had gaps:
 
 *As of 2026-11-18 (a documentation check): the gear menu now also holds spec 0103's "Bigger text" switch, above Concede and Abandon match; it still has no stop options (code: frontend/src/battlefield/GameScreen.tsx, `GameMenu`).*
 
+*(2026-12-06, a documentation check: the menu also holds "Join voice" (or
+"In voice") when the table has a Discord voice channel, since spec 0155
+(released in 1.87.0), 560b2eaf, `GameScreen.tsx` `GameMenu` `voiceUrl`;
+still no stop options.)*
+
 **One rule.** The game stops for you only when you hold something you
 could really play right then (tapping a land alone never counts), and
 only at these moments:
@@ -56,6 +61,12 @@ only at these moments:
 | After you attack | After they attack | Your own spell or trigger on the stack: the countdown |
 | After blocks | After blocks | The one step a card of yours only works in |
 | | Their end step | A sacrifice outlet that makes mana, while something is on the stack |
+
+*(2026-12-06, a documentation check: one more stop since spec 0107
+(released in 1.74.0): on your own turn after blocks, when a blocked
+trampler of yours can split its damage, the game stops even with nothing
+to play, so you can change the split, 4948cdbc, `PriorityStops.java`
+`shouldAsk` `splitOpen`.)*
 
 Every real choice (attackers, blockers, targets, payments, "may"
 abilities, mulligans, discards) is asked exactly as before.

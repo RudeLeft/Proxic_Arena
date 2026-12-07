@@ -104,3 +104,6 @@ frontend/src/battlefield/stops.ts, `waitingLine`). The button
 reads "Resolves in 5", with "Your <card> · click to resolve now" under it,
 not "Resolving in 2…" (spec 0034; code:
 frontend/src/battlefield/GameScreen.tsx, `Rail`'s "Resolves in" button; added 2026-11-18).
+*(2026-12-06, a documentation check: the line under "Resolves in 5" now
+reads "Your <card>. Click to resolve it now.", spec 0113, 47c89bba,
+`GameScreen.tsx` `resolveWords`.)*
