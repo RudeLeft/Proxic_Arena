@@ -44,7 +44,7 @@ the `Dockerfile`'s `runtime` stage.
 | Java runtime (Temurin JRE on Alpine) | `25.0.5.1_2-jre-alpine` @ `69c2a26e9894` | `Dockerfile` `runtime` stage, `eclipse-temurin` image | Yes | Current. Temurin 25.0.5.1+2 (2026-11-17), the newest Java 25. Java 25 is supported to 2033. |
 | Alpine Linux | 3.24.4 | comes with the JRE image | Yes | Current. Supported to 2028-06-01. |
 | Alpine's packages (55: OpenSSL 3.5.10, zlib 1.4, expat 2.11.0, BusyBox 1.37.0-r32, musl 1.2.6, fontconfig, freetype, libpng, libjpeg-turbo, tzdata 2026f and the rest) | newest Alpine 3.24 builds at build time | `Dockerfile` `runtime` stage, `apk upgrade` (AGENTS ENV-003's exception) | Yes | Current: `ci/check-os-fixes.sh` fails CI if any is left `apk list --upgradable`. |
-| WebP picture encoder (`cwebp`) | `1.6.0-r0` | `Dockerfile` `apk add` `libwebp-tools` | Yes | Current (libwebp 1.6.0). |
+| WebP picture tools (`cwebp`, `dwebp`) | `1.6.0-r0` | `Dockerfile` `apk add` `libwebp-tools` | Yes | Current (libwebp 1.6.0). Since spec 0165 `dwebp` is required: every card picture is a WebP, and a server without it takes no deck with pictures (it logs an error at start). `cwebp` makes the table copies. |
 | Java's own trusted certificates | the JRE's own list (2026-11-17) | comes with the JRE image | Yes | Follows the JRE. Java's mail and web connections trust this list, not Alpine's `ca-certificates`, so `apk upgrade` does not refresh it; a new JRE does. |
 
 ## 2. The database

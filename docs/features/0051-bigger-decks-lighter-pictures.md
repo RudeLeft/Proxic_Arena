@@ -212,3 +212,13 @@ F-0051-C's "the JPEG is served as the close-up unchanged; the board copy is a
 unchanged and is served only when no WebP copy exists (or none was lighter).
 The JPEG copies here are still what a picture gets when the WebP encoder
 fails or is missing.
+
+**Amendment, 2026-12-07 (owner approved spec 0165, by prompt; step 2 of spec
+0161).** Card pictures and art crops are WebP only. This reverses D2's JPEG:
+a JPEG card picture or art crop (or a PNG) now refuses the whole deck, with
+one sentence asking for Deck Builder 1.4.9 or later (`OLD_PICTURE_FORMAT`),
+and the deck rules list `webp` alone (`format.pictures.formats` and
+`cropFormats`; `artCrops` unchanged). The JPEG copies kept for a missing WebP
+encoder are gone: such a picture is served as sent. Art crops themselves, the
+100-card decks and everything else here are unchanged
+(`docs/features/0165-card-pictures-webp-only-step-2.md`).

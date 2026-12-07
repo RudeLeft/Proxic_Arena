@@ -104,6 +104,13 @@ None open: the look and the quality were decided on 2026-11-27. Approving this s
   art crop) and is its own close-up; a one-time job converted the pictures stored before (a JPEG's WebP-80
   close-up became its original), keeping the old files 30 days in `art/retired/`. The close-up copy
   (`zoom/<sha>.webp`) is no longer made. See `docs/features/0161-card-pictures-webp-only-step-1.md`.
+- **2026-12-07, spec 0165** (owner, by prompt: step 2 of spec 0161): every picture arrives as a WebP and
+  is kept as it came; a PNG or a JPEG is refused (the whole deck, one sentence). Removed: this spec's
+  one-time background pass (`ZoomCopy.fill`, `fillInBackground`: every server ran it and spec 0161's job
+  after it), spec 0051's JPEG copies "when the WebP encoder fails or is missing" (a picture with no table
+  copy is now served as sent), and serving older JPEG or PNG copies (`ArtStore.fileFor` serves the WebP
+  table copy or the original). The table copy at quality 80 is unchanged. See
+  `docs/features/0165-card-pictures-webp-only-step-2.md`.
 
 ## As built (2026-11-27)
 

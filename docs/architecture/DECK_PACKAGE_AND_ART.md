@@ -28,6 +28,9 @@ Not inferred — read from `Proxic_Deck_Builder/mtgdb/arena/export.py`
 real_cards/<Card Name> [SET].png
 ```
 
+(As read then. Since spec 0165 the pictures are `.webp` and art crops
+`art_crops/<Card Name> [SET].webp`: `DECK_PACKAGE_FORMAT.md` §2.)
+
 ```text
 [SOURCE] REAL_ART_DIRECTORY = "real_cards"
 [SOURCE] zipfile.ZipFile(..., compression=ZIP_DEFLATED)
@@ -155,9 +158,18 @@ original as its own close-up (`docs/architecture/DECK_PACKAGE_FORMAT.md`).
 pictures only: a PNG or a JPEG that arrives is kept as a WebP made from
 it (90 for a card picture, 80 for an art crop), art crops may arrive as
 WebP (`format.pictures.cropFormats`), and a one-time background job
-converted every picture stored before (`deck/WebpOnly.kt`; the old files
-kept 30 days in `art/retired/`). See
+converted every picture stored before (its job, removed by spec 0165; the
+old files kept 30 days in `art/retired/`). See
 `docs/features/0161-card-pictures-webp-only-step-1.md`.
+
+**Since spec 0165 (step 2, owner 2026-12-07)** Arena takes WebP pictures
+and art crops only: the deck rules list `webp` alone in
+`format.pictures.formats` and `cropFormats`, and a deck carrying (or
+naming in `pictures.json`) a PNG or JPEG card picture or art crop is
+refused whole, with one sentence asking for Deck Builder 1.4.9 or later
+(`OLD_PICTURE_FORMAT`, `deck/OldPictures.kt`). Nothing is converted any
+more: each WebP is kept as it came. See
+`docs/features/0165-card-pictures-webp-only-step-2.md`.
 
 ---
 
@@ -199,7 +211,9 @@ Deck Builder (spec 0147) is its own close-up. There are no textures to
 atlas: the board is React DOM + SVG (`BATTLEFIELD_RENDERING.md`).
 *(Amended 2026-12-07, spec 0161:)* every original is a WebP now (90 for
 a card picture, 80 for an art crop) and is its own close-up; the
-separate close-up copy is gone.
+separate close-up copy is gone. *(Spec 0165:)* every original is the WebP
+as sent; the close-up is always the original (`ArtStore.fileFor`), and
+only the table copy is made (`PictureCopies`).
 
 **The old project's precedent applies directly:** card faces were
 rebuilt through Pillow on every redraw, costing 82 ms per frame and
@@ -228,7 +242,9 @@ JPEG is kept as a WebP made from it, and the one-time job converted the
 pictures stored before, so the file under `<sha>` no longer hashes to
 `<sha>`; that is accepted. Nothing re-hashes a stored file, and a picture
 sent again is found by that hash whatever kind it is kept as
-(`ArtStore.store`, `ArtStore.originalPath`).
+(`ArtStore.store`, `ArtStore.originalPath`). *(Spec 0165: only WebP is
+sent now, so a picture first sent as WebP does hash to its address; the
+ones spec 0161 converted keep theirs.)*
 
 This matters more than it looks: the Mechanics Lab corpus alone is
 289 MB, and it is one deck.

@@ -271,20 +271,21 @@ Ownership and sharing are **database** concepts. No file moved, and
 none will (PHASE 4 AMENDMENT 1).
 
 ```text
-/data/art/original/<aa>/<sha256>.png|.jpg|.webp  as sent (JPEG since spec 0051, WebP since
-                                            spec 0147)
+/data/art/original/<aa>/<sha256>.webp       the picture, a WebP as sent (spec 0165; before:
+                                            .png, .jpg since spec 0051, .webp since 0147,
+                                            all made WebP by spec 0161's job); the close-up
 /data/art/display/<aa>/<sha256>.webp        the table's copy, WebP 80 (spec 0121; a .jpg
                                             before, a .png before spec 0051)
-/data/art/zoom/<aa>/<sha256>.webp           the close-up copy, WebP 80 (spec 0121; a .jpg
-                                            before, for a PNG original only)
-/data/art/{display,zoom}/<aa>/<sha256>.nowebp  a WebP copy was no lighter than the
-                                            original: the original is served
+/data/art/display/<aa>/<sha256>.nowebp      the copy was no lighter than the original:
+                                            the original is served
+/data/art/zoom/<aa>/<sha256>.nowebp         left by specs 0147 and 0161; not made or read
+                                            since spec 0165 (the close-up copies, .webp
+                                            and .jpg, are gone)
 ```
 
-A WebP original (spec 0147: the Deck Builder's close-up, made once from
-the scan) is its own close-up: it is marked `.nowebp` in `zoom/` at once
-and never squeezed again; only the table copy is made from it
-(`PictureCopies`).
+Every original is its own close-up, never squeezed again; only the table
+copy is made from it (`PictureCopies`; spec 0147 for the Deck Builder's
+WebP, every picture since spec 0165).
 
 Pictures no deck holds are removed by a weekly sweep once unused for
 30 days (`PictureCleanup`, spec 0052).

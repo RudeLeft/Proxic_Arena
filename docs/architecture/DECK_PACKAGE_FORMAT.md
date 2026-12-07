@@ -36,13 +36,16 @@ The archive filename is **not** meaningful. It is a label.
 
 ```text
 <DeckName>.txt                            exactly one, at the root
-real_cards/<front face name> [SET].png    zero or more (cards and token cards)
-                                  or .jpg / .jpeg  (spec 0051)
-                                  or .webp         (spec 0147)
-art_crops/<front face name> [SET].jpg     zero or more (spec 0051; .jpeg too)
-                                  or .webp         (spec 0161)
+real_cards/<front face name> [SET].webp   zero or more (cards and token cards)
+art_crops/<front face name> [SET].webp    zero or more (spec 0051)
 pictures.json                             optional (spec 0022)
 ```
+
+Since spec 0165 (owner 2026-12-07) every picture is a **WebP**. A card
+picture was a `.png` until spec 0051, then also a `.jpg`/`.jpeg`, then
+(spec 0147) also a `.webp`; an art crop was a `.jpg`/`.jpeg`, then (spec
+0161) also a `.webp`. A package with a PNG or JPEG card picture or art
+crop, or whose `pictures.json` names one, is now refused whole (below).
 
 **Spec 0051 (1.28.0).** A card picture may be a JPEG (the Deck Builder
 sent the full-size 88% JPEG that Arena's close-up copy then was, about a
@@ -58,13 +61,15 @@ close-up, made once from Scryfall's PNG scan at quality 90 (the deck
 rules' `format.pictures.formats` lists `webp`). Arena keeps it as it
 came and serves it as the close-up, never squeezed again; it makes only
 the 384-wide table copy from it (read with libwebp's `dwebp`). An art
-crop stays a JPEG: `art_crops/*.webp` is refused. *(Until spec 0161.)*
+crop stays a JPEG: `art_crops/*.webp` is refused. *(Until spec 0161.
+Since spec 0165 a WebP is the only kind.)*
 
 **Spec 0161 (step 1, owner 2026-12-07).** Arena keeps only WebP card
 pictures. A PNG or a JPEG still arrives and is never refused, but it is
 kept as a WebP made from it at import: quality 90 for a card picture
 (the Deck Builder's own WebP setting, spec 0147), 80 for an art crop
-(which is only drawn at table size). Its address is still the SHA-256
+(which is only drawn at table size). *(Until spec 0165: a PNG or a JPEG is
+now refused, see below.)* Its address is still the SHA-256
 of the bytes as sent, so `pictures.json` and the Deck Builder's "which
 do you have" question name it as before. An art crop may now be a WebP
 too, `art_crops/<front face name> [SET].webp`, kept as it came. The
@@ -76,10 +81,36 @@ format.pictures.formats      ["png", "jpeg", "webp"]   (card pictures; unchanged
 format.pictures.cropFormats  ["jpeg", "webp"]          (art crops; spec 0161)
 ```
 
+(Both `["webp"]` since spec 0165, below.)
+
 A Deck Builder that finds no `cropFormats` sends JPEG crops (Deck
-Builder 1.4.9 sends WebP 80 crops when the list has `webp`). Step 2,
-later and separate, will take `png` and `jpeg` out of both lists once
-the Deck Builder sends WebP crops (ROADMAP).
+Builder 1.4.9 sends WebP 80 crops when the list has `webp`).
+
+**Spec 0165 (step 2, owner 2026-12-07).** WebP only. The rules list it
+alone, in both fields; both fields stay, because a Deck Builder that
+finds either missing falls back to PNG (`formats`) or JPEG
+(`cropFormats`):
+
+```text
+format.pictures   {"formats": ["webp"], "artCrops": true,
+                   "cropFormats": ["webp"], "printings": true}
+```
+
+A package carrying a PNG or a JPEG card picture or art crop (Deck
+Builders before 1.4.8 send PNG or JPEG pictures; 1.4.8 sends WebP
+pictures with JPEG art crops), or whose `pictures.json` names one, is
+refused **whole** before anything is unpacked, by the names alone, with
+`OLD_PICTURE_FORMAT` and one sentence and no list of problems:
+
+> This deck's pictures are in an older format that Proxic Arena no longer
+> takes. Update Proxic Deck Builder to 1.4.9 or later, then send the deck
+> again.
+
+The Deck Builder shows it in the red box at the top of its Proxic Arena
+Export window. Arena keeps each WebP as it came; nothing is converted.
+Pictures sent as PNG or JPEG before are WebP on the server since spec
+0161's one-time job, under the same address (the SHA-256 of the bytes
+first sent), so `pictures.json` and "which do you have" still find them.
 
 Nothing else is permitted. A package containing any other member is
 rejected, including a nested archive, a stray `notes.txt`, or a file
@@ -103,8 +134,11 @@ player's own decks already hold (`POST /api/deck-builder/pictures/known`)
 and leaves those out, naming each in `pictures.json` instead:
 
 ```json
-{"real_cards/Lightning Bolt [LEA].png": "<sha-256 of the PNG>"}
+{"real_cards/Lightning Bolt [LEA].webp": "<sha-256 of the picture as first sent>"}
 ```
+
+(Since spec 0165 the names are WebP names: a PNG or JPEG name refuses the
+deck with `OLD_PICTURE_FORMAT`.)
 
 Each one must be a picture a deck **the sender owns** already uses;
 any other refuses the import (`PICTURE_NOT_HELD`), and the Deck
@@ -226,8 +260,11 @@ separately — so the **front face is the identity**.
 ## 5. Artwork
 
 ```text
-real_cards/<front face name> [<SET>].png
+real_cards/<front face name> [<SET>].webp
 ```
+
+(`.png` in the packages this section was written from; a WebP only since
+spec 0165, §2.)
 
 - **One image per distinct card NAME**, not per printing and not per
   copy. 11 images for a 65-card deck. Since spec 0053 a package may
@@ -239,7 +276,9 @@ real_cards/<front face name> [<SET>].png
 - Illegal filename characters `<>:"/\|?*` are stripped. **Accents
   are preserved**, because matching is by name as printed,
   case-folded only.
-- Observed sizes: 745×1040, 370 KB–1.77 MB.
+- Observed sizes: 745×1040, 370 KB–1.77 MB as PNG; about 180–250 KB as
+  the Deck Builder's WebP at quality 90 (the two real exports re-made so,
+  2026-12-07).
 
 ### 5.0 Back faces (added 2026-10-20, owner decision — Phase 7 §7.59)
 
@@ -248,9 +287,9 @@ over (a transforming card, a daybound/nightbound card, a modal
 double-faced card), named exactly like any other face:
 
 ```text
-real_cards/<back face name> [<SET>].png
-e.g. real_cards/Storm-Charged Slasher [MID].png
-     real_cards/Insectile Aberration [ISD].png
+real_cards/<back face name> [<SET>].webp
+e.g. real_cards/Storm-Charged Slasher [MID].webp
+     real_cards/Insectile Aberration [ISD].webp
 ```
 
 - Same member shape as a front image, so packages stay structurally
@@ -276,16 +315,16 @@ with fewer images than cards is valid, and Arena renders a fallback.
 
 ```text
 deck line:  4 Reckless Stormseeker // Storm-Charged Slasher [MID:157]
-image:      real_cards/Reckless Stormseeker [MID].png
+image:      real_cards/Reckless Stormseeker [MID].webp
 key:        front face name, lower-cased
 ```
 
 ### 5.3 A picture of one printing (spec 0053, Arena 1.32.0)
 
 ```text
-real_cards/<front face name> [<SET>-<COLLECTOR>].png|.jpg|.webp
-art_crops/<front face name> [<SET>-<COLLECTOR>].jpg|.webp
-e.g. real_cards/Mountain [DD1-60].jpg  for  6 Mountain [DD1:60]
+real_cards/<front face name> [<SET>-<COLLECTOR>].webp
+art_crops/<front face name> [<SET>-<COLLECTOR>].webp
+e.g. real_cards/Mountain [DD1-60].webp  for  6 Mountain [DD1:60]
 ```
 
 - For a card the deck holds in more than one printing. The set code is
@@ -311,6 +350,7 @@ Structural, in order, before anything is extracted
 | A readable file | `NOT_A_FILE` (a missing or empty upload is refused before this, by the route: `400 NO_FILE`) |
 | ≤ 150 MB | `ARCHIVE_TOO_LARGE` |
 | Really a ZIP | `NOT_A_ZIP` |
+| No PNG or JPEG card picture or art crop, carried or named in `pictures.json` (spec 0165; first, by the names alone) | `OLD_PICTURE_FORMAT` |
 | ≤ 600 entries (300 before spec 0051) | `TOO_MANY_ENTRIES` |
 | Not empty | `EMPTY_ARCHIVE` |
 | Each entry: no path escapes the staging directory | `UNSAFE_PATH` |
@@ -318,7 +358,7 @@ Structural, in order, before anything is extracted
 | Each entry: not over the per-entry size limit | `ENTRY_TOO_LARGE` |
 | The whole package, expanded, not over its limit | `UNCOMPRESSED_TOO_LARGE` |
 | No two entries have the same path, ignoring case | `DUPLICATE_PATH` |
-| Only the permitted members: the decklist, `real_cards/` PNGs, JPEGs or WebPs, `art_crops/` JPEGs or (spec 0161) WebPs, `pictures.json` | `UNEXPECTED_ENTRY` |
+| Only the permitted members: the decklist, `real_cards/` and `art_crops/` WebPs (spec 0165; PNG and JPEG before), `pictures.json` | `UNEXPECTED_ENTRY` |
 | Expansion ratio ≤ 10 | `COMPRESSION_RATIO` |
 | ≤ 500 images | `TOO_MANY_IMAGES` |
 | Exactly one decklist | `NO_DECK_LIST`, `MULTIPLE_DECK_LISTS` |
@@ -340,7 +380,7 @@ Then content, in this order (`DeckImporter.runImport`):
 | The deck's name is not one this account already uses | `DECK_NAME_TAKEN` |
 | Open Format legality, the rest (after Forge) | `DECK_NOT_LEGAL` |
 | Every card resolves in Forge | `CARDS_NOT_RESOLVED` |
-| Every image decodes as a PNG, a JPEG or a WebP, of a reasonable size | `INVALID_ARTWORK` |
+| Every image is a WebP by its first bytes (`NOT_A_PICTURE`: a PNG or JPEG renamed `.webp` too) and decodes (libwebp's `dwebp`), of a reasonable size | `INVALID_ARTWORK` |
 | Every picture `pictures.json` names is in one of the sender's decks | `PICTURE_NOT_HELD` |
 
 (Corrected 2026-11-18: the duplicate check runs first, straight after

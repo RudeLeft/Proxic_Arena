@@ -21,6 +21,9 @@ DeckBuilderRoutes ──────────────── DeckRoutes.ha
     ▼
 inspect ───────────────────────── PackageInspector
     │  central directory only; NOTHING is written yet
+    │  first (spec 0165, OldPictures): a PNG or JPEG card picture or
+    │  art crop, carried or named in pictures.json, refuses the whole
+    │  deck in one sentence (OLD_PICTURE_FORMAT)
     │  type, size, entry count, paths, duplicates, ratio, shape
     ▼
 checksum ──────────────────────── ArtStore.sha256Of
@@ -48,7 +51,7 @@ legality, the rest ────────────── legalityByForge
     ▼
 artwork ───────────────────────── ArtStore.store
     │  one member at a time into staging, decoded, hashed
-    │  stored content-addressed; table and close-up copies made
+    │  stored content-addressed, as sent (a WebP); its table copy made
     │  pictures.json: each named picture must be in one of the
     │  owner's decks (PICTURE_NOT_HELD otherwise), spec 0022
     ▼
@@ -142,11 +145,16 @@ and left out of the deck rules (`CardPool`).
 
 ### Picture validation
 
-Magic bytes (PNG; JPEG since spec 0051; WebP since spec 0147, decoded
-by libwebp's `dwebp`), then the size from the
-header, then a real decode -- except a picture whose hash is already
-stored with its copies, which is kept without decoding it again (its bytes were decoded
-when first stored). The extension is never trusted — a picture
+Magic bytes (a WebP only since spec 0165: `RIFF....WEBP`; PNG, JPEG
+since spec 0051 and WebP since spec 0147 before), then the size from the
+header, then a real decode by libwebp's `dwebp` -- except a picture whose
+hash is already stored with its copy, which is kept without decoding it
+again (its bytes were decoded when first stored). A PNG or a JPEG renamed
+`.webp` is refused by its first bytes, `NOT_A_PICTURE` ("The picture for
+Lightning Bolt is not a WebP file."). **A server without `dwebp` can read
+no picture** (every one is "could not be opened"); the start logs an
+error saying so (`DwebpDecoder`), and
+`docs/operations/troubleshooting/DECK_IMPORT.md` says what to do. The extension is never trusted — a picture
 that is really a payload must not reach disk under a name the browser
 might serve.
 
@@ -175,55 +183,45 @@ deck_crop_art   a card's art crop (V033, spec 0051)
 Art is **content-addressed**, so there is no promotion step:
 
 ```text
-/data/art/original/<ab>/<sha256>.webp       the picture, a WebP: as sent when it came as
-                                            one (Deck Builder 1.4.8, spec 0147), else
-                                            made from the PNG or JPEG sent (spec 0161:
-                                            90 for a card picture, 80 for an art crop);
-                                            .png or .jpg before spec 0161, and only when
-                                            the WebP tools fail since
+/data/art/original/<ab>/<sha256>.webp       the picture, a WebP, as sent (spec 0165);
+                                            the close-up. Before: made from the PNG or
+                                            JPEG sent (spec 0161), or .png / .jpg
 /data/art/display/<ab>/<sha256>.webp        384 px wide (a narrower picture keeps its
                                             width), WebP 80 (spec 0121; .jpg before,
-                                            .png before spec 0051)
-/data/art/zoom/<ab>/<sha256>.nowebp         the mark that the original is its own
-                                            close-up (spec 0147, 0161); a WebP 80
-                                            close-up copy, <sha256>.webp, before 0161
+                                            .png before spec 0051); <sha256>.nowebp
+                                            when the copy was no lighter
+/data/art/zoom/<ab>/<sha256>.nowebp         left by specs 0147 and 0161 (the original is
+                                            its own close-up); no longer made or read
+                                            since spec 0165, deleted with the picture
 /data/art/retired/<folder>/<ab>/<file>      spec 0161: old files the WebP job moved out
                                             of use, deleted by the weekly clean-up 30
                                             days after
 ```
 
 The address is the hash of the bytes **as first sent** (spec 0161): a
-converted picture keeps it, though its file now holds other bytes.
+picture spec 0161 converted keeps it, though its file holds other bytes.
 
 Writing is idempotent — the same bytes land in the same place — so a
 failed import can leave art behind harmlessly. The two-character
 fan-out keeps any one directory small.
 
 A derivative that is not smaller than its original is deleted; the
-original is served instead. A WebP original (spec 0147) is its own
-close-up: no second squeeze, only the 384 px table copy is made (decoded
-by libwebp's `dwebp`). Since spec 0121 the copies are made by libwebp's
-`cwebp` (a child process per picture); if it fails or is missing, the
-import still succeeds with spec 0051's JPEG copies, and it is logged.
-Pictures stored before that get their WebP copies from one background
-pass at server start (`ZoomCopy.fill`), which logs what it
-did (`picture copies: WebP copies made for N of M pictures stored
-earlier ...`) and, with the encoder missing, only says how many wait.
+original is served instead. A WebP original (spec 0147; every original
+since spec 0165) is its own close-up: no second squeeze, only the 384 px
+table copy is made (decoded by libwebp's `dwebp`). Since spec 0121 the
+copy is made by libwebp's `cwebp` (a child process per picture); if it
+fails or is missing, the import still succeeds, the original is served
+at the table too, and it is logged.
 
-Since spec 0161 a PNG or a JPEG is kept as a WebP (`ArtStore.store`,
-`keep`; written to `.part`, read back by `dwebp`, then renamed), and at
-server start, before that pass and on the same low-priority thread, a
-one-time job (`WebpOnly`, started by `Application.kt`'s
-`startCategoryFill`) converts every PNG or JPEG original and copy stored
-before: a PNG to a WebP at 90, a JPEG to its existing WebP-80 close-up
-(or a WebP at 90, 80 for an art crop, when it has none), leftover JPEG or
-PNG table copies made again as WebP. Each new file is in place before
-the old one moves to `art/retired/`, so no address ever fails; each
-picture's `art_asset.byte_size` is updated. It logs a start line and an
-end line (`card pictures to WebP: N of M converted ... ms a picture`),
-shows its progress in Admin → Server and Checks, and a later start finds
-nothing to do. Without the WebP tools a PNG or a JPEG is kept as sent
-(nobody's send is refused) and the job only says how many wait.
+*History:* spec 0121's background pass made the WebP copies of pictures
+stored before it, and spec 0161's one-time job (`WebpOnly`) converted
+every PNG or JPEG original and copy to WebP, its old files moved to
+`art/retired/` for 30 days, with Admin showing its progress; spec 0161
+also kept a PNG or JPEG that arrived as a WebP made from it. Spec 0165
+removed all three: their work was done on every server (the live one
+showed "All card pictures are WebP", 2026-12-07), and a PNG or JPEG no
+longer arrives. The weekly clean-up still empties `art/retired/`
+(`PictureCleanup.deleteRetired`) until its 30 days are over.
 
 ### Cleanup
 
@@ -246,8 +244,9 @@ may show (corrected 2026-11-18). The per-deck route still answers.
 characters — so traversal is impossible whatever is sent, rather
 than resolving a path and checking where it landed.
 
-The table copy is served when it exists (with `?size=full`, the
-close-up copy; `ArtStore.fileFor`), the original otherwise. Content-addressed bytes cannot change for an id, so
+The table copy is served when it exists, the original otherwise; with
+`?size=full`, the original (`ArtStore.fileFor`; spec 0165: older JPEG or
+PNG copies are never served, and the type is always `image/webp`). Content-addressed bytes cannot change for an id, so
 responses are cacheable for a year.
 
 De-duplication is **storage only**. Since spec 0052 the pages load a
@@ -289,6 +288,7 @@ import time           ~4 s, dominated by Forge's first load
 | `DeckRoutes.kt` | HTTP surface (the Deck Depot page) |
 | `DeckBuilderRoutes.kt` | the linked computer's routes (spec 0022) |
 | `PackageInspector.kt` | archive safety |
+| `OldPictures.kt` | spec 0165: a deck with PNG or JPEG pictures, refused whole |
 | `PackageLimits.kt` | the numbers, with their reasons |
 | `DeckList.kt` | decklist grammar |
 | `OpenFormat.kt` | legality |

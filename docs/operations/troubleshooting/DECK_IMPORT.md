@@ -15,6 +15,26 @@ mechanism is `docs/architecture/DECK_IMPORT_PIPELINE.md`.
 
 ---
 
+## `OLD_PICTURE_FORMAT` — "This deck's pictures are in an older format that Proxic Arena no longer takes. Update Proxic Deck Builder to 1.4.9 or later, then send the deck again."
+
+Since spec 0165 (owner 2026-12-07) Arena takes WebP card pictures and
+art crops only. The deck came from a Deck Builder before 1.4.9: before
+1.4.0 it sends PNG pictures, 1.4.0-1.4.7 JPEG pictures, 1.4.8 WebP
+pictures with JPEG art crops. Any one PNG or JPEG card picture or art
+crop in the package (`real_cards/*.png|.jpg|.jpeg`,
+`art_crops/*.png|.jpg|.jpeg`), or named in its `pictures.json`, refuses
+the **whole** deck, with this one sentence and no list (every picture
+would say the same). It is read off the names before anything else is
+checked or unpacked (`OldPictures`, called first by `PackageInspector`),
+so an old Deck Builder's player always sees this and never
+`UNEXPECTED_ENTRY`.
+
+Fix: update Proxic Deck Builder to 1.4.9 or later and send the deck
+again; it reads `/api/deck-rules` (`format.pictures`: `formats` and
+`cropFormats` both `["webp"]`) and sends WebP. Nothing on the server
+needs doing. Pictures sent as PNG or JPEG in earlier releases are WebP on
+the server already (spec 0161) and keep working.
+
 ## `NOT_A_ZIP` — "That file isn't a deck file Arena can open. Export the deck again from the Deck Builder."
 
 The upload is not a readable ZIP. A `.zip` extension is not
@@ -141,14 +161,14 @@ mismatch here means a genuinely different printing.
 
 | Code | Meaning |
 | --- | --- |
-| `NOT_A_PICTURE` | the file is not a PNG, a JPEG (spec 0051) or a WebP (spec 0147), whatever it is called |
-| `UNDECODABLE_IMAGE` | a picture's header, but the data is corrupt |
+| `NOT_A_PICTURE` | the file is not a WebP by its first bytes, whatever it is called (spec 0165; a PNG or a JPEG renamed `.webp` lands here; before spec 0165 PNG and JPEG were taken too) |
+| `UNDECODABLE_IMAGE` | a picture's header, but the data is corrupt -- or the server has no `dwebp` (below) |
 | `UNREASONABLE_DIMENSIONS` | smaller than 50 px or larger than 4000 px |
 | `IMAGE_TOO_LARGE` | a picture whose data turned out larger than the archive declared |
 
 Since spec 0114 the player sees each problem as a sentence naming the
 card, never the code or the file inside the deck file: "The picture for
-Foo is not a PNG, JPEG or WebP file." (spec 0147 added WebP), "... could not be opened.", "... is too
+Foo is not a WebP file." (spec 0165; "... is not a PNG, JPEG or WebP file." before), "... could not be opened.", "... is too
 big (9000 by 9000 pixels).", "... is too small (10 by 10 pixels).", "...
 has no size we can read." The codes above are in the server's log
 ("picture real_cards/... refused: NOT_A_PICTURE"), not the problem lines.
@@ -159,6 +179,27 @@ picture is read, as `ENTRY_TOO_LARGE` (below) rather than under
 
 Re-export. If it recurs for the same card, the cached art in Deck
 Builder is probably damaged.
+
+### Every picture "could not be opened": the server has no `dwebp`
+
+Since spec 0165 every picture is a WebP, read by libwebp's `dwebp` (a
+child process per picture; Java cannot read WebP). A server without it
+can read **no** picture: every deck sent with pictures is refused, each
+picture "... could not be opened." (`UNDECODABLE_IMAGE`). The server says
+so once, at start, as an error:
+
+```bash
+docker logs proxic-arena-arena-server-1 2>&1 | grep "picture decoder"
+# the picture decoder (dwebp) is missing: no card picture can be read, ...
+```
+
+The released image carries it (Alpine's `libwebp-tools`, pinned in the
+`Dockerfile`; `docs/operations/SOFTWARE_INDEX.md`), so this means a
+custom build or a stripped image: put `libwebp-tools` back (or `webp` on
+Debian/Ubuntu), or run the released image. Without `cwebp` (the same
+package) decks are still taken, but every picture is served at its full
+size at the table too ("the picture encoder (cwebp) is missing" in the
+log).
 
 ## Missing artwork is NOT an error
 
@@ -200,15 +241,16 @@ decklist; export again.
 
 ## `COMPRESSION_RATIO` — "This deck file unpacks to far more than its size, so Arena won't open it. Export the deck again."
 
-A real export expands at a ratio of about **1.0001**, because PNGs
-are already compressed. A ratio above 10 is not a well-packed deck.
+A real export expands at a ratio of about **1.0001**, because its
+pictures (PNG then, WebP now) are already compressed. A ratio above 10 is not a well-packed deck.
 
 ## `UNSAFE_PATH` / `DUPLICATE_PATH` / `UNEXPECTED_ENTRY`
 
 The archive contains a path that escapes its directory, two files
 that resolve to the same name, or a member that is not one of: the
-decklist, a PNG, JPEG or (spec 0147) WebP in `real_cards/`, a JPEG or (spec 0161)
-WebP in `art_crops/` (spec 0051), or `pictures.json` (spec 0022).
+decklist, a WebP in `real_cards/` or `art_crops/` (spec 0051), or
+`pictures.json` (spec 0022). A PNG or a JPEG in either picture folder is
+not this: it is `OLD_PICTURE_FORMAT` (above), checked first.
 
 Not produced by Deck Builder. Something rebuilt the archive.
 `UNSAFE_PATH` says "This deck file can't be opened safely. Export the
@@ -368,16 +410,14 @@ may show.
 **After updating to the release with spec 0161**, `art/retired/` holds
 the old PNG and JPEG files the one-time WebP job replaced (about the
 size `art/original` was before). It is not a leak: the weekly sweep
-deletes each file 30 days after it was retired. The job's progress is
-in Admin → Server and Checks ("Card pictures"), and in the log:
-
-```bash
-docker logs proxic-arena-arena-server-1 2>&1 | grep "card pictures to WebP"
-```
-
-"the WebP tools are missing" there means the image lacks libwebp's
-`cwebp`/`dwebp` (a custom build): pictures keep working as they are, and
-the job runs again at the next start.
+deletes each file 30 days after it was retired. The job logged its
+start and end ("card pictures to WebP" in the log of that release).
+Spec 0165 removed the job and its Admin row ("Card pictures"): every
+server had run it (the live one showed "All card pictures are WebP" on
+2026-12-07). A server updated straight from a release before 1.89.0 to
+one with spec 0165 never ran it: its PNG and JPEG pictures are no longer
+served (each shows as a missing picture) until its decks are sent again,
+or the release with spec 0161 is run once first.
 
 ### A deck imported before a Forge change now behaves differently
 

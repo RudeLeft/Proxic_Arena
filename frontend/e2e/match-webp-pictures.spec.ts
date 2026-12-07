@@ -1,7 +1,9 @@
 // Card pictures come as WebP and draw -- spec 0121, F-0121-G (TEST-012).
 //
 // Arena makes every card picture's table copy and close-up a WebP at
-// quality 80 (owner 2026-11-27). This plays a real game with the WebP test
+// quality 80 (owner 2026-11-27); since spec 0165 every picture also arrives
+// as a WebP (the test deck's are hand-made lossless WebPs) and is its own
+// close-up. This plays a real game with the WebP test
 // deck (Forests and Llanowar Elves, each with an art crop) in whichever
 // engine runs it -- Chromium here and in CI's game machines, Firefox and
 // WebKit in CI's engines job (UI-007) -- and checks, from the answers the

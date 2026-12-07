@@ -1,6 +1,7 @@
 # 0161 — Card pictures as WebP only, step 1
 
-**Status:** **Approved by the owner 2026-12-07 (by prompt).** Step 1 of 2. Built 2026-12-07 on branch
+**Status:** **Approved by the owner 2026-12-07 (by prompt).** Step 1 of 2. *(Step 2 is spec 0165, approved
+2026-12-07: see "Amended by spec 0165" below.)* Built 2026-12-07 on branch
 `p0161-webp-only` (As built, at the end). Amends spec 0121 and spec 0147 (Amendments, below; their bodies
 carry dated notes, PHASE-002) and extends spec 0052's weekly clean-up.
 
@@ -138,6 +139,21 @@ row.
   art crop is no longer "JPEG only": a WebP crop is accepted (`cropFormats`).
 - **Spec 0052** (2026-11-01): the weekly clean-up also deletes `art/retired/` files 30 days after they were
   retired (decision 2 above); everything else it does is unchanged.
+
+## Amended by spec 0165 (2026-12-07, owner, by prompt; PHASE-002)
+
+Step 2 is `docs/features/0165-card-pictures-webp-only-step-2.md`. What it changes here:
+
+- **Scope 1-2 (the one-time job and its Admin row)** are removed: the live server showed "All card pictures
+  are WebP" on 2026-12-07, so their work is done. `WebpOnly.kt` and Admin's "Card pictures" row are gone.
+- **Scope 3 (retired files kept 30 days)** stays until its 30 days are over (`PictureCleanup.deleteRetired`;
+  ROADMAP's row says when it can go).
+- **Scope 4 (convert on arrival)** is replaced: a PNG or a JPEG card picture or art crop refuses the whole
+  deck with one sentence (`OLD_PICTURE_FORMAT`); `WebpOriginals.kt` is gone, and a WebP is kept as it came.
+- **Scope 5 (WebP art crops)** stays; `cropFormats` is `["webp"]` now, and `formats` too.
+- **Scope 6 (the address is the hash of the bytes as first sent)** stays for the pictures this job converted.
+- F-0161-A (both tests) and F-0161-B are removed with their code; WebpOnlyTest now holds spec 0165's
+  F-0165-A to C. F-0161-C, F-0161-D and F-0161-E's removal are covered there.
 
 ## As built (2026-12-07, branch p0161-webp-only)
 

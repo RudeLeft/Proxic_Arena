@@ -90,6 +90,12 @@ Both taken 2026-12-04, by prompt: **C** (WebP 90) and "Approve it".
   close-up became its original). An art crop is no longer JPEG only: `art_crops/*.webp` is accepted and the
   rules list `format.pictures.cropFormats: ["jpeg", "webp"]`, beside `formats`, which is unchanged. See
   `docs/features/0161-card-pictures-webp-only-step-1.md`.
+- **2026-12-07, spec 0165** (owner, by prompt: "Refuse, same message"): WebP is the only kind now. The rules
+  list `formats: ["webp"]` and `cropFormats: ["webp"]` (both fields kept), and a deck with any PNG or JPEG
+  card picture or art crop is refused whole with one sentence asking for Deck Builder 1.4.9 or later -- this
+  spec's Deck Builder (1.4.8), which sends JPEG art crops, included. F-0147-A's list is `["webp"]`;
+  F-0147-C's PNG case and F-0147-D (the one-time pass) went with what they tested. See
+  `docs/features/0165-card-pictures-webp-only-step-2.md`.
 
 ## As built (2026-12-04)
 
