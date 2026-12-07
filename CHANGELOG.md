@@ -754,7 +754,7 @@ Discards, mills, countered spells and cards leaving a graveyard now move visibly
 - Instead the report window -- the player's picture, who did it with which card, one plain sentence and the cards themselves -- tells you: "Bob discarded Swamp and Mind Rot", "Bob milled 10 cards", "Bob countered your Giant Growth", "Bob returned Grizzly Bears to their hand".
 - It opens for what the other player does, or what happens to you; your own routine moves (discarding down to seven, milling yourself) don't open one.
 
-## 1.58.0 — 2026-11-12
+## 1.58.0 — 2026-11-11
 
 Cards and tokens now visibly join and leave their piles on the table.
 
@@ -768,7 +768,7 @@ Cards and tokens now visibly join and leave their piles on the table.
 - A card leaving a pile -- one Forest of three hit by Stone Rain, two of four tokens dying in combat -- peels off the top as the number drops, then shatters or vanishes as single cards already do.
 - A click hurries it all along; with "reduce motion" on, the number simply changes.
 
-## 1.57.0 — 2026-11-12
+## 1.57.0 — 2026-11-11
 
 The other player's spells come out of their hand, and three small table fixes.
 
@@ -842,7 +842,7 @@ Spectating rebuilt, life that ticks down hit by hit, and a casting card that sta
 **Fixes**
 - Conceding while the game was asking you to discard down to seven froze the game for everyone; it now ends straight away with the right winner.
 
-## 1.54.0 — 2026-11-09
+## 1.54.0 — 2026-11-08
 
 Cleaner arrows, crossed swords for blocks, and a steadier payment box.
 
@@ -1023,7 +1023,7 @@ Nothing on the battlefield jumps (the start of Phase 10), updates that wait for 
 - If something goes wrong, the error screen says so in general words, with a **Reload the page** button, and no server details.
 - A page left open across an update reloads itself once instead of showing an error.
 
-## 1.45.0 — 2026-11-06
+## 1.45.0 — 2026-11-05
 
 The rest of Phase 9: every game window reviewed. The status tray's list, Peek, 3D dice, the away window, modes in one window, and two checks of every window.
 
@@ -1279,7 +1279,7 @@ Graveyard, exile and the close-up (Phase 9 W-18 and W-19).
 **Fixed**
 - Opening a card's close-up from the graveyard or exile list showed it behind the list. It now opens on top.
 
-## 1.33.0 — 2026-11-03
+## 1.33.0 — 2026-11-02
 
 The stack, readable (Phase 9 W-20).
 
@@ -1296,7 +1296,7 @@ The stack, readable (Phase 9 W-20).
 **Fixed**
 - "Let it all resolve" sat on top of the opponent's corner at the top of the right-hand column. It now sits just above the main button.
 
-## 1.32.0 — 2026-11-03
+## 1.32.0 — 2026-11-02
 
 Each printing of a card keeps its own picture (spec 0053).
 
@@ -1425,7 +1425,7 @@ your library, Fact or Fiction -- in one tray, as pictures.
 - The gear, Report and "List choices" in the bottom-left corner always stay above a tray, however wide it is.
 - Fixed: these windows sometimes named the wrong card -- "Sensei's Divining Top" on an Evolving Wilds, "Fact or Fiction" on an Impulse. They now name the spell that's resolving.
 
-## 1.25.0 — 2026-11-01
+## 1.25.0 — 2026-10-31
 
 Seven reports from real games, answered: the spell being cast gets out of
 the way, the game says what happened and why, lands show their mana, and
@@ -1843,7 +1843,7 @@ the holder's name, one set of picture sizes, and tidier Admin lists.
 - Admin: the server's health is a pill beside the Server tab's title,
   and a red dot on that tab warns of a problem from any tab.
 
-## 1.8.0 — 2026-10-27
+## 1.8.0 — 2026-10-26
 
 The Hall of Champions gets its own page, with monthly seasons, a fair
 rating and the Champion's Belt; and every page's text is bigger and

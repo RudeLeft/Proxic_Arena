@@ -371,7 +371,10 @@ Done. Tell the players the site is back.
 
 **Keep** `v2/postgres-16` and the `backups` folder for at least a
 month of normal play. Deleting them later is your decision; until
-then they are the way back.
+then they are the way back. *(2026-12-06: the owner decided, by
+prompt, to delete `v2/postgres-16` and the 16 backups early, and was
+given the steps; that they are deleted is not yet confirmed. Once they
+are, the Rollback below can no longer be done.)*
 
 ---
 

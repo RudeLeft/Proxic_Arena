@@ -249,6 +249,8 @@ the same socket and under the same limits. Since spec 0158 (owner
 lobby's last 100 lines and a game's lines while the game exists (through
 its 30-minute end screen, then the room sweep deletes them), with their
 reactions; a page is sent them when it connects, and a restart keeps them.
+Admin's fresh-start purge clears the lobby's lines; a game's go with its
+game (spec 0048, `admin/AdminPurge.kt`).
 Authors edit and delete their own lines; administrators delete any line
 they can see (`lobby/ChatDesk.kt`, `lobby/ChatStore.kt`).
 
@@ -383,6 +385,7 @@ What a restart puts right, before the routes open:
 | --- | --- |
 | rooms, members, configuration, deck selections | **kept** (§5.119, §5.120) |
 | presence | everybody disconnected, automatically — it never left memory |
+| the chat | **kept** since spec 0158: the lobby's last 100 lines, a game's while its game exists (`ChatStore`) |
 | readiness | **reset** (§5.198) |
 | an unconsumed prepared setup | **invalidated**, room back to `OPEN` (§5.122, §5.213) |
 | a room whose game the restart ended | back to `OPEN`, with a fresh clock (spec 0054; `MatchRecovery`) |

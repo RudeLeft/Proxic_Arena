@@ -5,7 +5,8 @@ named after the room, under a **Proxic Tables** category in your Discord
 server. Each room gets a **Join Room Voice Chat** button, and the game
 screen's menu a **Join voice** (spec 0157's words). One minute after a room closes, everyone still in its channel is
 moved to the permanent **Lobby** voice channel and the table's channel is
-deleted. The Lobby page gets a **Voice Chat** box above Chat that shows
+deleted; when the host closes it (**Close room**), at once (spec 0156
+Amendment 1). The Lobby page gets a **Voice Chat** box above Chat that shows
 who is in the Lobby voice channel.
 
 Without it (or with Discord down), the Arena works exactly as before: no

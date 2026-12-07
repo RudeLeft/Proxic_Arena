@@ -345,7 +345,8 @@ password into the tab again.
 ## Discord voice for the tables (optional, spec 0155)
 
 A Discord bot can make a voice channel for every room, move everyone to a
-permanent Lobby channel a minute after the room closes, and show who is in
+permanent Lobby channel a minute after the room closes (at once when its
+host closes it, spec 0156 Amendment 1), and show who is in
 Lobby voice on the Lobby page. It needs a Discord server and a bot of your
 own; **`docs/operations/DISCORD_SETUP.md`** has every click. The bot's
 key, the server's ID and the invitation link go into **Admin → Server and

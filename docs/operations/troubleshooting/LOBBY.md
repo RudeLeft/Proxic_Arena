@@ -377,6 +377,27 @@ install guide). Host a new one; nothing is lost but the room.
 
 ---
 
+## A chat message cannot be edited or deleted
+
+> **MESSAGE_GONE** — That message is gone.
+>
+> **NOT_YOURS** — You can only edit your own messages. (or: You can only delete your own messages.)
+>
+> **CHAT_UNAVAILABLE** — The chat isn't working right now. Try again in a moment.
+
+Spec 0158 (`lobby/ChatDesk.kt`). Only the author edits a line; the
+author or an administrator deletes it. A line that was already deleted,
+has been trimmed (the lobby keeps its last 100), or belongs to a game's
+chat the player is not seated in is "gone": a game's chat is kept only
+while its game exists (through the 30-minute end screen), then the room
+sweep deletes it. These are the rule working.
+
+`CHAT_UNAVAILABLE` means the database did not answer: the chat is kept
+in PostgreSQL since spec 0158 (`chat_message`, V048), so check the
+database as in `FOUNDATION.md`.
+
+---
+
 ## A prepared match disappeared after a restart
 
 Expected (§5.122, §5.213). An unconsumed setup is **invalidated** on

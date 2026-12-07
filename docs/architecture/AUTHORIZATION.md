@@ -68,6 +68,8 @@ to `/login` itself.
 | `POST /api/auth/logout-all` | the signed-in user, for their own sessions only |
 | **every** `/api/decks` route | a signed-in user, and then the deck's own rule: its owner, or a player it is shared with (below) |
 | `GET /api/pictures/{sha}` (spec 0052) | any signed-in user |
+| `GET /api/voice/faces/{id}` (spec 0155) | any signed-in user |
+| `GET`, `POST`, `DELETE /api/voice/link`, `GET /api/voice/link/back`, `GET /api/voice/link/face`, `POST /api/voice/move` (spec 0156) | the signed-in user, for their own Discord link and their own move only; the return from Discord also checks its one-use state, tied to that player and session (`discord/DiscordLinkRoutes.kt`, `DiscordLinking`) |
 | `GET /ws/user` | any signed-in user |
 | `GET /ws/matches/{matchId}` | a signed-in player seated in that match; anyone else signed in may watch it while it is running here (specs 0047, 0067); otherwise closed `VIOLATED_POLICY` "not a participant" (`match/MatchSocket.kt`) |
 | `GET /ws/matches/current` | spec 0122: a signed-in user, for the game they are seated in now (`MatchStore.activeMatchOf`), as the id route gives it to that seat; no such game: closed `4003` "no game" (`match/EarlyMatchSockets.kt`) |
@@ -126,7 +128,11 @@ page's way to add someone is an invitation (spec 0014):
   purge, the update hold (spec 0146), and the reports
   (`report/ReportRoutes.kt`). Every admin action is written to the server log and to
   `admin_action` (who, what, to which account or room, when); never a
-  password.
+  password. Since spec 0158 an administrator may also delete anybody's
+  chat line, on the lobby socket (`CHAT_DELETE`, `lobby/ChatDesk.kt`;
+  a game's chat only in games they are seated in); that is recorded as
+  `CHAT_MESSAGE_DELETED`, without the line's words
+  (`admin/ChatDeletions.kt`).
 
 **Accepted trade-off (owner decision 15):** no password re-entry and no
 home-network restriction, so a browser left signed in as an
