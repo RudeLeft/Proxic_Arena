@@ -23,6 +23,9 @@ import {
 } from "./stepAside";
 import { geometry as layoutGeometry } from "./layout";
 import { FLY_MS } from "./CastingCard";
+import { BALL_MS, POP_MS } from "./manaBalls";
+import { MOVE_MS, SPENT_FOLD_MS } from "./motion";
+import { PEEL_MS } from "./piles";
 
 const socket = vi.hoisted(() => ({
   onState: null as null | ((apply: (previous: MatchState) => MatchState) => void),
@@ -366,9 +369,12 @@ describe("F-0091-A · three Treasures under the casting card pay for Hill Giant"
     expect(ghostDelay(c, "card:61")).toBeGreaterThanOrEqual(ASIDE_MS);
     // The card's own place never changes: still the stack's next slot, under the movement.
     expectNearPx(styleBox(card), { x: place.x, y: place.y });
-    // Held until the fold is done, then 0.25 s later back.
+    // Held until the fold is done (its pile's peel, the fold and the move,
+    // at the table's pace: spec 0106), then 0.25 s later back.
     const backAt = Number(first!.frames[2]!.offset) * total;
-    expect(backAt).toBeGreaterThanOrEqual(ASIDE_MS + 320 + 450 + BACK_AFTER_MS);
+    expect(backAt).toBeGreaterThanOrEqual(
+      ASIDE_MS + PEEL_MS + SPENT_FOLD_MS + MOVE_MS + BACK_AFTER_MS,
+    );
     // A second Treasure while it is still aside: it carries on from there, one return.
     clock += 500;
     board({
@@ -538,8 +544,11 @@ describe("F-0091-B · Village Rites' covered Bears; Llanowar Elves under it tapp
     )!;
     expect(Number(end[1]) + size / 2).toBeCloseTo(place.x + place.w / 2 + away.dx, 1);
     expect(Number(end[2]) + size / 2).toBeCloseTo(place.y + place.h / 2 + away.dy, 1);
-    // Held for the ball's flight and pop.
-    expect(Number(run.frames[2]!.offset) * total).toBeGreaterThanOrEqual(ASIDE_MS + 620 + 260);
+    // Held for the ball's flight and pop, at the table's pace (spec 0106),
+    // then 0.25 s later back.
+    expect(Number(run.frames[2]!.offset) * total).toBeGreaterThanOrEqual(
+      ASIDE_MS + BALL_MS + POP_MS + BACK_AFTER_MS,
+    );
   });
 });
 
