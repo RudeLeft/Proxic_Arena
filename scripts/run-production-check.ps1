@@ -4,10 +4,14 @@
 #
 #   powershell -ExecutionPolicy Bypass -File scripts\run-production-check.ps1
 #
-# Since spec 0154 the players sign in with their emails: -HostUser and
-# -GuestUser take the live accounts' emails. A bare name, as the defaults
-# are, becomes <name in lower case>@proxic.test (frontend/e2e/helpers.ts
-# emailOf), a test-stack address.
+# -HostUser and -GuestUser are the two players' display names, as the live
+# site shows them (the test invites and finds the guest, and the shared
+# deck, by name). Since spec 0154 a player signs in with an email, so the
+# run also needs each player's sign-in email: -HostEmail and -GuestEmail,
+# or it asks for them. They go to the test as PROXIC_E2E_EMAIL and
+# PROXIC_E2E_EMAIL_2 (frontend/e2e/helpers.ts emailOf), as the test stacks'
+# accounts sign in with <name in lower case>@proxic.test; neither email is
+# kept in this file or printed.
 #
 # Asks for the two passwords (typed, not shown) and gives them only to this
 # run, through environment variables that are removed again at the end.
@@ -20,7 +24,9 @@
 param(
     [string]$Url = "https://proxic.barnflix.net",
     [string]$HostUser = "RudeLeft",
-    [string]$GuestUser = "Pat"
+    [string]$GuestUser = "Pat",
+    [string]$HostEmail = "",
+    [string]$GuestEmail = ""
 )
 
 $ErrorActionPreference = "Stop"
@@ -34,11 +40,15 @@ function Read-Secret([string]$prompt) {
 }
 
 Write-Host "Live-site check against $Url, as $HostUser (host) and $GuestUser (guest)."
+if (-not $HostEmail) { $HostEmail = Read-Host "Sign-in email for $HostUser" }
+if (-not $GuestEmail) { $GuestEmail = Read-Host "Sign-in email for $GuestUser" }
 $env:PROXIC_E2E_PASSWORD = Read-Secret "Password for $HostUser"
 $env:PROXIC_E2E_PASSWORD_2 = Read-Secret "Password for $GuestUser"
 $env:PROXIC_E2E_URL = $Url
 $env:PROXIC_E2E_USER = $HostUser
 $env:PROXIC_E2E_USER_2 = $GuestUser
+$env:PROXIC_E2E_EMAIL = $HostEmail
+$env:PROXIC_E2E_EMAIL_2 = $GuestEmail
 $env:PROXIC_E2E_PRODUCTION = "1"
 
 Push-Location $frontend
@@ -49,7 +59,8 @@ try {
 finally {
     Pop-Location
     foreach ($name in "PROXIC_E2E_PASSWORD", "PROXIC_E2E_PASSWORD_2", "PROXIC_E2E_URL",
-                      "PROXIC_E2E_USER", "PROXIC_E2E_USER_2", "PROXIC_E2E_PRODUCTION") {
+                      "PROXIC_E2E_USER", "PROXIC_E2E_USER_2", "PROXIC_E2E_EMAIL",
+                      "PROXIC_E2E_EMAIL_2", "PROXIC_E2E_PRODUCTION") {
         Remove-Item "Env:$name" -ErrorAction SilentlyContinue
     }
 }

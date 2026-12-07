@@ -28,9 +28,13 @@ export const secondUser = process.env.PROXIC_E2E_USER_2 ?? "Pat";
 /**
  * Spec 0154 — the email a test account signs in with: its display name in
  * lower case at proxic.test, as ci/local-stack.sh and CI make them (and
- * match-accounts.json lists them). An email is returned as it is.
+ * match-accounts.json lists them). An email is returned as it is. The live
+ * check (scripts/run-production-check.ps1) names its players' real emails in
+ * PROXIC_E2E_EMAIL and PROXIC_E2E_EMAIL_2, for [testUser] and [secondUser].
  */
 export function emailOf(name: string): string {
+  if (name === testUser && process.env.PROXIC_E2E_EMAIL) return process.env.PROXIC_E2E_EMAIL;
+  if (name === secondUser && process.env.PROXIC_E2E_EMAIL_2) return process.env.PROXIC_E2E_EMAIL_2;
   return name.includes("@") ? name : `${name.toLowerCase()}@proxic.test`;
 }
 export const secondPassword =

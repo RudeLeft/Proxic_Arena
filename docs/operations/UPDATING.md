@@ -259,12 +259,13 @@ the repository on your PC:
 powershell -ExecutionPolicy Bypass -File scripts\run-production-check.ps1
 ```
 
-It asks for the RudeLeft and Pat passwords (not shown as you type, and
-never saved), plays one game on `https://proxic.barnflix.net` with a
-deck RudeLeft has shared with Pat, and writes screenshots and
-`report.json` to `frontend\test-results\production\`. It deletes
-nothing, and refuses to start if either player is already in a room or
-a match. This is PHASE_06 P6-BK's evidence; the test is
+It asks for RudeLeft's and Pat's sign-in emails (since spec 0154; or
+give them as `-HostEmail` and `-GuestEmail`) and their passwords (not
+shown as you type, and never saved), plays one game on
+`https://proxic.barnflix.net` with a deck RudeLeft has shared with
+Pat, and writes screenshots and `report.json` to
+`frontend\test-results\production\`. It deletes nothing, and refuses
+to start if either player is already in a room or a match. This is PHASE_06 P6-BK's evidence; the test is
 `frontend/e2e/production.spec.ts`.
 
 ---
