@@ -33,7 +33,7 @@ export interface PlayerRow {
   online: boolean;
   /** Where they are, in words: "In the lobby", "Playing Late game", "Offline"… */
   where: string;
-  /** How [where] should read: an invitation, a decline, or ordinary. */
+  /** How [where] should read: an invitation, a decline, offline, or ordinary. */
   tone: "plain" | "invited" | "declined" | "offline";
   control: InviteControl;
 }

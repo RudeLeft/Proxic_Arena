@@ -241,7 +241,7 @@ test("the host is told which seat needs attention, and only that player is told 
   // reaches the other player's screen, which no server test can.
   //
   // Driven through the API rather than the button because the page
-  // correctly disables "Prepare match" until everyone is ready —
+  // correctly offers no "Start match" button until everyone is ready —
   // the refusal has to be provoked, and a test that cannot provoke
   // it would never cover the branch.
   const pkg = anyPackage();

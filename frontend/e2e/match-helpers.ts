@@ -237,8 +237,9 @@ export async function clickAt(
  * Waits (at most [timeout]) until every page has settled: nothing on its
  * stack, no look playing to an end (a looping one may go on: a flyer's sway
  * never ends), and nothing changed for [quietMs] -- longer than any board
- * the game screen holds (HOLD_MS, SWING_HOLD_MS: 1.5 s), so a held board is
- * never read mid-moment. True when they settled, false when time ran out
+ * the game screen holds still (SWING_HOLD_MS: 1.5 s; THEIR_SPELL_HOLD_MS,
+ * about 2.1 s, is mostly its card's flight, a look playing), so a held board
+ * is never read mid-moment. True when they settled, false when time ran out
  * (the caller says what that means; nothing throws).
  *
  * "Changed" is, by default, any change to the page's DOM (a MutationObserver
@@ -406,9 +407,8 @@ export async function lifeSettled(page: Page) {
 
 // --- the Lobby (PHASE_07 §7.64) -------------------------------------------
 //
-// The room you are in is the brass-edged card on the room list; its
-// seats are pills whose (visually hidden) words say ", ready" or
-// ", not ready". Read off the running page.
+// The room you are in is the brass-edged card on the room list; each
+// seat says "✓ Ready" or "Not ready" (spec 0006). Read off the running page.
 
 /** The room card you are in, with your deck, ready and Start match inside it. */
 export const yourRoom = (page: Page) => page.locator("article.pa-room-mine");
@@ -835,7 +835,7 @@ export async function attackWithAll(page: Page): Promise<boolean> {
 }
 
 /**
- * "No": the act button under the stack on your move, else the question's Pass.
+ * "No": the act button on your move, else the question's Pass.
  * Never the act button's Cancel: a question can come in between a bot's look
  * and its pass, and a pass that cancels backs out of it (CI runs 44884351426
  * and 44905040418, the Raven's bounce). A test that backs out clicks
@@ -915,17 +915,6 @@ export async function whoseTurn(a: Page, b: Page): Promise<{ asked: Page; waitin
   throw new Error("neither player was asked for a decision");
 }
 
-/**
- * From two signed-in pages to a running Forge game.
- *
- * Shared by both tests because the first version inlined it
- * twice and the copies drifted: one waited for the deck
- * selection to be confirmed before clicking Ready and the other
- * did not, so the second test clicked a button that was still
- * disabled, never readied, and sat on a greyed-out "Prepare
- * match" until the timeout. Every step here asserts the server
- * agreed before the next one depends on it.
- */
 // --- P11-D4: every browser game is P11-R4's browser gate (F-0117-E) ---------
 //
 // The CI and local stacks run with PROXIC_TEST_DELTA_CHECK on: every delta the
@@ -1039,6 +1028,17 @@ export function deltasOf(page: Page): DeltaTally {
   return tallies.get(page) ?? watchDeltas(page);
 }
 
+/**
+ * From two signed-in pages to a running Forge game.
+ *
+ * Shared by both tests because the first version inlined it
+ * twice and the copies drifted: one waited for the deck
+ * selection to be confirmed before clicking Ready and the other
+ * did not, so the second test clicked a button that was still
+ * disabled, never readied, and sat on a greyed-out "Prepare
+ * match" until the timeout. Every step here asserts the server
+ * agreed before the next one depends on it.
+ */
 export async function startAMatch(
   host: Page,
   guest: Page,
@@ -1224,8 +1224,9 @@ export async function sharedDeck(
         mine: { deckId: string; displayName: string }[];
       }
     ).mine;
-  // THIS package's deck, by name -- a deck's display name is its
-  // package filename. The first version took the host's first deck,
+  // THIS package's deck, by name -- a deck's display name is the name
+  // its decklist declares, else its package filename (DeckImporter), so
+  // a package used here must declare none or its filename. The first version took the host's first deck,
   // which was right only while each account had one; RudeLeft now
   // owns several, and "first" is whatever the server lists first.
   const wanted = basename(pkg, extname(pkg));

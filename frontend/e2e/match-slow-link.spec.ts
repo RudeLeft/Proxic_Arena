@@ -135,7 +135,7 @@ test("a slow link and a page that stops reading hold up nobody", async ({ browse
   // link has not yet taken away, and waits on it for ever.
   const guestLink: LinkOptions = {};
   const guestLinks = await slowLink(guest, guestLink);
-  // A routed socket that never connects to the server raises no page`
+  // A routed socket that never connects to the server raises no page
   // `websocket` events: the links record what they hand the page.
   const guestSockets: Socket[] = guestLinks;
   const logStart = serverLog()?.length ?? 0;

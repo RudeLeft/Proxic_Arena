@@ -188,7 +188,7 @@ test("Admin asks nothing while its browser tab is hidden, and reads again on com
       (window as unknown as { __hidden: boolean }).__hidden = true;
       document.dispatchEvent(new Event("visibilitychange"));
     });
-    // Ten minutes hidden, a minute at a time: today it re-read 8 lists every 30 s.
+    // Ten minutes hidden, a minute at a time: before P11-E7 it re-read 8 lists every 30 s.
     for (let minute = 0; minute < 10; minute++) await page.clock.fastForward("01:00");
     await page.waitForTimeout(500);
     expect(asked).toEqual([]);

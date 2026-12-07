@@ -19,7 +19,6 @@
 // user or a state version — only which decision, and which
 // action. Everything else is the server's to know.
 
-/** §6.49 — a presentation hint, never authority. */
 import { logLine, summarise } from "./reportLog";
 import { onPageBack, pageIsLeaving } from "./pageLife";
 import { asOutcome, type MatchOutcome } from "./lobby";
@@ -28,6 +27,7 @@ import { withHistory, type HeldHistory } from "./history";
 import { applyDelta, DeltaError, firstDifference } from "./delta";
 import { arrivedAt } from "./early";
 
+/** §6.49 — a presentation hint, never authority. */
 export interface DecisionOption {
   actionId: string;
   label: string | null;
@@ -466,14 +466,6 @@ export interface SearchResults {
   total: number;
 }
 
-/**
- * One card, as this viewer is allowed to see it — §6.42, §6.46.
- *
- * `known` false means the SERVER did not send an identity, not
- * that the page is hiding one. There is nothing here to reveal:
- * hidden information is removed before serialisation, so a
- * developer console shows the same "Face-down" this does.
- */
 export interface SnapshotCounter {
   name: string;
   count: number;
@@ -485,6 +477,14 @@ export interface PileUse {
   how: "cast" | "ability" | "suspended";
 }
 
+/**
+ * One card, as this viewer is allowed to see it — §6.42, §6.46.
+ *
+ * `known` false means the SERVER did not send an identity, not
+ * that the page is hiding one. There is nothing here to reveal:
+ * hidden information is removed before serialisation, so a
+ * developer console shows the same "Face-down" this does.
+ */
 export interface SnapshotCard {
   /** Typed (`card:51`), and the SAME id a decision uses (§6.47). */
   id: string;
@@ -1024,8 +1024,11 @@ export interface Snapshot {
   life?: LifeChanges | null;
   /** Spec 0080 -- this round's phase changes (out: phased out; else phased in). */
   phased?: { card: string; out: boolean }[];
-  /** Spec 0080 -- this round's survivors: a regeneration shield used, or a destroy an indestructible permanent shrugged off. */
-  /** Spec 0089 (Q4 B) -- "umbra": an Aura's umbra armor (`by`) was destroyed instead. */
+  /**
+   * Spec 0080 -- this round's survivors: a regeneration shield used, or a
+   * destroy an indestructible permanent shrugged off. Spec 0089 (Q4 B) --
+   * "umbra": an Aura's umbra armor (`by`) was destroyed instead.
+   */
   survived?: { card: string; how: SurviveHow; by?: string }[];
   /**
    * Spec 0101, item 2 -- stack entries that left without resolving this
@@ -1252,9 +1255,9 @@ export interface MatchState {
    * Spec 0002 — who the server says is being asked: `{ seat: null }`
    * when nobody is and the rules engine is working; null before it has
    * said (an older server never does, and the screen then guesses from
-   * priority as it used to).
+   * priority as it used to). Phase 9 Amendment 21 -- `doing`: the server's
+   * word for what they are doing ("Splitting the cards").
    */
-  /** Phase 9 Amendment 21 -- `doing`: the server's word for what they are doing ("Splitting the cards"). */
   asking: { seat: number | null; doing?: string | null } | null;
   /** Spec 0047 -- how many people are watching (players are told). */
   watching: number;
@@ -2001,9 +2004,9 @@ function asBlockRefused(value: unknown): { attacker: string; blockers: string[];
   });
 }
 
-/** Spec 0080 -- the round's survivors, keeping only well-formed ones. */
 type Survivor = { card: string; how: SurviveHow; by?: string };
 
+/** Spec 0080 -- the round's survivors, keeping only well-formed ones. */
 function asSurvived(value: unknown): Survivor[] {
   if (!Array.isArray(value)) return [];
   return value.flatMap((entry): Survivor[] => {

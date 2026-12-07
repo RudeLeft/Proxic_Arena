@@ -157,7 +157,8 @@ describe("spec 0137: arriving", () => {
     // No View or Delete in the list.
     expect(screen.queryByRole("button", { name: /^View/ })).toBeNull();
     expect(screen.queryByRole("button", { name: /Delete/ })).toBeNull();
-    // "Add a deck": spec 0140 moved it to the top of the library, with How.
+    // "Add a deck": spec 0140 moved it to the top of the library, with How
+    // (spec 0145: "How to upload decks").
     expect(
       screen.getByText("New decks come from the Proxic Deck Builder on a linked computer."),
     ).toBeTruthy();

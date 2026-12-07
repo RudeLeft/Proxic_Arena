@@ -90,7 +90,7 @@ test("conceding is a real loss: Forge names the other player the winner, and bot
     await chat.getByRole("button", { name: "Close the game chat" }).click();
     await expect(chat.getByRole("button", { name: "Open the game chat" })).toBeVisible();
 
-    // The gear holds Stops, Concede and Abandon match.
+    // The gear holds Bigger text, Concede and Abandon match (spec 0035 took Stops out).
     await menu.getByRole("button", { name: "Game menu" }).click();
     await host.screenshot({ path: "test-results/seen/game-menu.png", fullPage: true });
     await menu.getByRole("button", { name: "Concede" }).click();

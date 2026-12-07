@@ -169,7 +169,7 @@ test("a colour tapped for is no window for anyone; no priority dot on either pla
     const done = await cast();
     expect(done.host, "the host cast two spells").toBeGreaterThanOrEqual(2);
     expect(done.guest, "the guest cast two spells").toBeGreaterThanOrEqual(2);
-    // Each player really tapped gain lands to pay: the other heard a colour each time.
+    // Each player really tapped two-colour lands to pay: the other heard a colour each time.
     expect(taps.get(host)!, "the host tapped two-colour lands").toBeGreaterThanOrEqual(2);
     expect(taps.get(guest)!, "the guest tapped two-colour lands").toBeGreaterThanOrEqual(2);
 

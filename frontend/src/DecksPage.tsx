@@ -956,7 +956,6 @@ function TokensBand({ detail, size }: { detail: DeckDetail; size: CardSize }) {
 }
 
 export default function DecksPage() {
-  /** Null until the first answer; "failed" when the server did not give one. */
   // P11-E8 — the library is kept for the tab (with the lobby's deck list,
   // the same answer): a revisit draws it at once and reads it again behind;
   // every change made here reads it again (as it always did).
@@ -966,6 +965,7 @@ export default function DecksPage() {
     DECKS_KEY,
     listDecks,
   );
+  /** Null until the first answer; "failed" when the server did not give one. */
   const library: DeckLibrary | "failed" | null = kept.value ?? (kept.failed ? "failed" : null);
   const [open, setOpen] = useState<DeckDetail | null>(null);
   const [openFailed, setOpenFailed] = useState(false);

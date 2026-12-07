@@ -167,10 +167,12 @@ function RendererPanel({ onState }: { onState: (s: ServiceState) => void }) {
 /**
  * Who you are, and the way in — PHASE_03 §3.69.
  *
- * The home page is public (§3.83): it is the status page, and a
- * signed-out visitor is meant to see it. But it said NOTHING about
+ * This page was the public home page (§3.83), and a signed-out
+ * visitor was meant to see it. But it said NOTHING about
  * authentication, so there was no way to sign in from it and no way
- * to tell whether you already were.
+ * to tell whether you already were. It is /status now, behind Sign in
+ * and for administrators only (routes.tsx `AppRoutes`), so the
+ * signed-out branch below is not reached through the routes.
  *
  * Found by the owner on the production deployment, looking at a page
  * with five green lights and no login. Every automated test passed,

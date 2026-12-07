@@ -181,8 +181,8 @@ test("Laboratory Maniac wins the game, and both players are told why", async ({ 
       matchPanel(host).getByText(/You won on turn \d+ because of Laboratory Maniac\./),
       `after ${answered} decisions; the page said: ${await said()}`,
     ).toBeVisible({ timeout: 120_000 });
-    // Phase 9 W-24: the banner says it once -- who won, Forge's sentence
-    // word for word, and the turn.
+    // Phase 9 W-24: the banner says it once -- who won, Forge's reason
+    // (reworded by spec 0113, W1-131), and the turn.
     const banner = host.locator(".gs-over");
     await expect(banner.getByRole("heading", { name: "You won" })).toBeVisible();
     await expect(banner.locator(".gs-over-why")).toHaveText(

@@ -1,11 +1,11 @@
 // The Account page — PHASE_07 §7.66, spec 0006 (the avatar), laid out again
 // by spec 0138 (canvas 4 of the 2026-12-03 redesign, owner-approved).
 //
-// Two columns: you on the left (Profile, Your season, Sounds), keeping your
-// account safe on the right (Email, Password, Deck Builder computers, Sign
-// out everywhere). Every section does exactly what it did before; only its
-// place and look changed. At 1920x1080 the page fits without scrolling
-// (F-0138-B).
+// Two columns: you on the left (Profile, Discord once it is set up (spec
+// 0156), Your season, Sounds), keeping your account safe on the right (Email,
+// Password, Deck Builder computers, Sign out everywhere). Every section does
+// exactly what it did before; only its place and look changed. At 1920x1080
+// the page fits without scrolling (F-0138-B).
 //
 // Its own file since 2026-10-24: it was in LoginPage.tsx, and so in the
 // code a stranger receives with the sign-in screen, avatar pictures and

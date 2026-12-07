@@ -1,9 +1,8 @@
 // Authentication client — PHASE_03 §3.65–§3.76.
 //
 // UI-free on purpose, like status.ts and decks.ts: the rules worth
-// testing are "what counts as a safe return path" and "what happens
-// when a session expires", and both should be checkable without a
-// browser.
+// testing, such as "what happens when a session expires", should be
+// checkable without a browser.
 //
 // §3.24: nothing here stores a token. The session lives in an
 // HttpOnly cookie the page cannot read, and the only authentication
@@ -142,14 +141,6 @@ export async function logout(fetchFn: typeof fetch = fetch): Promise<void> {
 }
 
 /**
- * §3.74 — did this response mean the session ended?
- *
- * A 401 from any API call means the session expired or was revoked
- * while the page was open. The page clears its state and sends the
- * person to login with a message, rather than showing an error that
- * looks like the feature is broken.
- */
-/**
  * §3.34 — end every session, on every device, including this one.
  *
  * Not best-effort, unlike `logout`: if this fails, sessions
@@ -167,6 +158,14 @@ export async function logoutEverywhere(fetchFn: typeof fetch = fetch): Promise<n
   }
 }
 
+/**
+ * §3.74 — did this response mean the session ended?
+ *
+ * A 401 from any API call means the session expired or was revoked
+ * while the page was open. The page clears its state and sends the
+ * person to login with a message, rather than showing an error that
+ * looks like the feature is broken.
+ */
 export function isSessionExpired(response: Response): boolean {
   return response.status === 401;
 }

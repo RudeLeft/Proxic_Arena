@@ -332,7 +332,8 @@ test("a creature nobody can answer rests on the stack with its ring on both page
     ).toBeGreaterThanOrEqual(owed(goblin(hostSeen)!));
     // The page never ran ahead of the game: on each page the stack card
     // stayed until the resolution's board, the whole rest after the board
-    // that said so (less 100 ms for when each board was drawn).
+    // that said so (at least 5500 of its 5900 ms: 400 spare for when each
+    // board was drawn).
     expect(
       wholeRest(goblin(guestSeen)),
       "the guest's card stayed the whole rest",

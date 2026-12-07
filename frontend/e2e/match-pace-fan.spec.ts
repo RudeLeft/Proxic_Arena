@@ -273,7 +273,7 @@ test("past seven places the fan shows six and a +N; a real click opens the pile,
 
     expect(glimpseCast, "the host cast Glimpse the Unthinkable").toBe(true);
     expect(fanned, 'the host\'s fan went past its places, with a "+N"').not.toBeNull();
-    // Six cards and the "+N" in the seventh place: 9 or 10 milled, so +3 or +4.
+    // Six cards and the "+N" in the seventh place: ten milled, so +4 or more.
     expect(fanned!.shown).toBe(6);
     expect(fanned!.more).toBeGreaterThanOrEqual(2);
     expect(opened, "the real click on +N opened the pile viewer on the graveyard").toBe(

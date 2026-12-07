@@ -7,7 +7,7 @@
 // a 150 ms link each step is a round trip. With a session hint (early.ts),
 // the shell's code, the page's code, its data and the lobby connection now
 // all start beside "who am I"; the page still draws nothing until "who am
-// I" has answered (routes.tsx `RequireAuth`), so no wrong page can flash.
+// I" has answered (AuthContext.tsx `RequireAuth`), so no wrong page can flash.
 //
 // One list, read twice: by the build (vite.config.ts `earlyFiles`, which
 // writes each page's built files into index.html) and by the page itself

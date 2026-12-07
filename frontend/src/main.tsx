@@ -37,8 +37,8 @@ createRoot(host).render(
   <StrictMode>
     <ErrorBoundary>
       <BrowserRouter>
-        {/* Inside the router, because RequireAuth needs useLocation
-            to remember where someone was going (§3.67). */}
+        {/* Inside the router, because RequireAuth answers a stranger
+            with the router's Navigate to /login (§3.67). */}
         <AuthProvider>
           <AppRoutes />
         </AuthProvider>

@@ -185,7 +185,7 @@ test("dice tumble on the stack; the roll, sector, sprocket and crank windows say
     const dieBox = (await die.boundingBox())!;
     // Beside the card on the stack: touching its left edge, not elsewhere.
     // Spec 0066: the ability rises out of Ebony Fly to its place on the
-    // stack (520 ms) while the die tumbles out beside that place -- the
+    // stack (RISE_MS, 650 ms paced) while the die tumbles out beside that place -- the
     // card is measured where it lands, once its rise is over.
     const stackCard = panel.locator('[data-zone="stack"][data-object-id="stack:14"]');
     await stackCard.evaluate((el) =>

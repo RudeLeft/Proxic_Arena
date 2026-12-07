@@ -1,8 +1,9 @@
 // The signed-in shell — PHASE_07 §7.62 and the canvas's header.
 //
 // One header on every signed-in page: the logo (back to the Lobby),
-// Deck Depot, Lobby, Account, Admin only for an administrator, the
-// connection's state, and Sign out (this session only; "Sign out
+// Lobby, Hall of Champions, Deck Depot, Account, Admin only for an
+// administrator, the connection's state, the report button, and Sign
+// out (this session only; "Sign out
 // everywhere" is on the Account page). Showing Admin to administrators
 // alone is the courtesy: the server re-reads the role from the session
 // on every request (Phase 3 §3.19).

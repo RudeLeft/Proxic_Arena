@@ -697,9 +697,8 @@ test("the Hall of Champions has its own page, fits one screen, and the season le
   const hall = (await (await page.request.get("/api/hall")).json()) as {
     season: { number: number; places: { place: number; userId: string }[] };
   };
-  // Spec 0134: the places in the podium. Spec 0140: the season's month names
-  // the standings, and its countdown is the line under the podium (the title
-  // row has no sub-line now).
+  // Spec 0134: the places in the podium. Spec 0140: the season's countdown
+  // is the line under the podium (the title row has no sub-line now).
   const band = page.getByRole("main");
   // Spec 0149 (6): the standings title names the season by its number.
   await expect(

@@ -136,7 +136,8 @@ body {
   border-radius: 50%;
   background: var(--pa-ok);
 }
-/* Not colour alone: "Disconnected" says it, and the dot goes hollow. */
+/* Not colour alone: the word ("Connecting…", "Reconnecting…", "Signed
+   out") says it, and the dot goes hollow. */
 .pa-connection-connecting .pa-connection-dot {
   background: transparent;
   border: 1px solid var(--pa-muted);

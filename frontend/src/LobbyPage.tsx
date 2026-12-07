@@ -151,7 +151,8 @@ export default function LobbyPage() {
   }, [listStale, chosenName]);
 
   /**
-   * A refusal is said in the top bar (spec 0016, 9). A new request
+   * A refusal is said as a notice card, top right (spec 0016, 9; spec
+   * 0050 made the top bar's notices cards). A new request
    * clears the last refusal, never news about a match.
    */
   const refused = useCallback(

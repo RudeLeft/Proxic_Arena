@@ -1,7 +1,7 @@
 // The chat's emoji — spec 0007 (owner 2026-10-24).
 //
 // Two short lists, chosen rather than a library: nothing to download,
-// and the reactions are the server's list too (LobbySocketHandler's
+// and the reactions are the server's list too (ChatDesk.kt's
 // REACTIONS), which refuses anything else.
 
 /** The six reactions, in the order the row shows them. */

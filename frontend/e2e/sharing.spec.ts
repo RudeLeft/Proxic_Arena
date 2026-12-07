@@ -158,7 +158,7 @@ test("a deck is private until shared, visible once shared, and gone once revoked
   const sha = artUrl.split("/").pop()!;
   expect((await guest.request.get(`/api/decks/${deckId}/assets/${sha}`)).status()).toBe(404);
   // Spec 0052, owner D6 (2026-11-02): a picture's own address, already
-  // shown to Sam, keeps loading for any signed-in player -- Scryfall's
+  // shown to Pat, keeps loading for any signed-in player -- Scryfall's
   // public card image, not the deck.
   expect(artUrl).toBe(`/api/pictures/${sha}`);
   expect((await guest.request.get(artUrl)).status()).toBe(200);

@@ -2,11 +2,12 @@
 // by prompt, 2026-12-06: "Build the Admin box"; canvas
 // local/canvases/discord-admin-settings.html).
 //
-// The bot's key, the server ID and the invite link, pasted here instead of
-// into the server's settings file: Save switches Discord on (or over) within
-// a few seconds, with no terminal and no restart. The key goes one way, as
-// the email password does: the page only ever learns that one is saved
-// ("Saved ✓ (hidden)"); a blank key on Save keeps it. The badge is the
+// The bot's key, the server ID and the invite link (and, since spec 0156, the
+// app's Client Secret), pasted here instead of into the server's settings
+// file: Save switches Discord on (or over) within a few seconds, with no
+// terminal and no restart. The key and the secret go one way, as the email
+// password does: the page only ever learns that one is saved ("Saved ✓
+// (hidden)"); a blank one on Save keeps it. The badge is the
 // Discord line (Connected / Not set up / Problem with Discord's reason),
 // which this box carries instead of a row of its own in the checks above.
 

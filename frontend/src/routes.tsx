@@ -1,6 +1,7 @@
 // Client-side routes — PHASE_01 §1.109 ("Add React routing").
 //
-// Every page is behind Sign in except Sign in itself. An address that
+// Every page is behind Sign in except Sign in itself and the pages its
+// emailed links open (Join, Reset, Confirm email). An address that
 // is not a page goes where "/" goes -- Sign in, or the Lobby when signed
 // in -- and shows nothing of its own (owner 2026-10-24: no developer
 // placeholder for a stranger to read).

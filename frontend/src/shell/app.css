@@ -1173,7 +1173,8 @@
   flex-direction: column;
   padding: 22px 20px 0;
 }
-/* Hidden behind a game (LobbyPage): `hidden` loses to display: flex. */
+/* `hidden` loses to display: flex. Since spec 0133 LobbyPage hides the
+   whole .pa-lobby-page behind a game instead, so nothing sets it here. */
 .pa-lobby-layout[hidden] {
   display: none;
 }
@@ -1193,7 +1194,8 @@
 }
 /* The rooms set the height and the players match it and scroll, but
  * never below a useful few rows: with one room open, "match it" was
- * three names. */
+ * three names. The lobby redesigns below override this (.pa-lobby
+ * .pa-player-list): the Players panel scrolls its groups instead. */
 .pa-player-list {
   flex: 1 1 0;
   min-height: 300px;
@@ -1524,8 +1526,8 @@
 /* --- Lobby redesign (spec 0006, owner 2026-10-24) ------------------------
  * Players | your room and the other rooms | chat, filling the window's
  * height; chat moves under the room below ~1100 px; everything stacks on a
- * phone, room first. Scoped to .pa-lobby: the Admin page shares some of
- * the older room classes above. */
+ * phone, room first. Scoped to .pa-lobby: the Admin page shares
+ * .pa-player-offline from above. */
 .pa-lobby .pa-lobby-layout {
   display: grid;
   /* Spec 0060: the players column grows with the screen -- 384 px at 1920,
@@ -2550,8 +2552,9 @@
 }
 
 /* Chat -- spec 0007 (owner 2026-10-24): the time beside the name, your
-   own lines marked, a run of lines in one bubble, reactions, an emoji
-   panel by Send, lobby events in grey, a "New" divider. */
+   own lines marked, a run of lines under one header (no bubbles since
+   spec 0158, below), reactions, an emoji panel by Send, a "New" divider.
+   Lobby events left the chat in spec 0007 Amendment 1. */
 .pa-lobby .pa-chat {
   grid-area: chat;
   position: relative;
@@ -3781,8 +3784,6 @@
   }
 }
 
-/* An update happened while this page was open (Shell.tsx NewVersion).
- * Above everything, the game screen included. */
 /* --- Account, spec 0138 (canvas 4 of the 2026-12-03 redesign) ------------
    Two columns: you on the left (Profile, Your season, Sounds), keeping your
    account safe on the right (Email, Password, Deck Builder computers, Sign
@@ -4386,7 +4387,6 @@ main.pa-main.pa-account {
   margin: 0;
 }
 
-/* Spec 0014 amendment 1 — the Email account tab. */
 /* Spec 0048 — the Belt and records tab. */
 .pa-admin-records-body {
   display: grid;
@@ -4439,6 +4439,7 @@ main.pa-main.pa-account {
   align-self: flex-start;
   color-scheme: dark;
 }
+/* Spec 0014 amendment 1 — the Email account tab. */
 .pa-admin-email-body {
   display: flex;
   flex-direction: column;
@@ -4804,7 +4805,6 @@ main.pa-main.pa-account {
   font-weight: 700;
 }
 
-/* 1 · Title row: your own place on the right. */
 /* Spec 0140 (2) -- the season's countdown, centred under the podium; the
    days in gold (the strong style it had as the sub-line, as on the canvas). */
 .pa-hp-left {
@@ -4820,6 +4820,7 @@ main.pa-main.pa-account {
   font-weight: 700;
   color: var(--pa-brass-hi);
 }
+/* 1 · Title row: your own place on the right. */
 .pa-hp-you {
   gap: 8px;
   align-items: baseline;
@@ -5906,7 +5907,7 @@ main.pa-main.pa-account {
 }
 /* Spec 0141 -- every holder's face in one row, overlapping more as they
  * grow so they always fit the card: each face (40 px and its 2 px edge) steps
- * by the card's width shared out, never more than 8 px of overlap. --n is the
+ * by the card's width shared out, always at least 8 px of overlap. --n is the
  * number of holders (the page sets it). */
 .pa-hp-medal-by {
   align-self: stretch;

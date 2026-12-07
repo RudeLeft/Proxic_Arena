@@ -160,11 +160,11 @@ test("a planeswalker ability is paid for, and modal cards ask which mode", async
     // play, so this takes a while. Bounded, and the bound is
     // generous because the alternative to waiting is a test that
     // asserts nothing.
-    // TWO QUESTIONS, ONE MATCH. Both only exist in a game with
+    // FIVE QUESTIONS, ONE MATCH. All only exist in a game with
     // spells in it, and an end-to-end match is the slowest thing
     // in this suite, so the loop below answers each the first time
-    // it appears rather than starting a second game for the
-    // second one.
+    // it appears rather than starting another game for the
+    // others.
     const questions = [
       {
         name: "the counter-type choice",
@@ -296,7 +296,7 @@ test("a planeswalker ability is paid for, and modal cards ask which mode", async
           expect(values.length).toBeGreaterThan(0);
           expect(values).toEqual(values.map((_, i) => values[0]! + i));
 
-          // Unlike the other two, this one CAN be declined: a
+          // Unlike the counter, mode and ordering questions, this one CAN be declined: a
           // player part-way into casting something may change
           // their mind, and Forge unwinds the cast.
           await expect(panel.getByRole("button", { name: "Pass" })).toBeVisible();
@@ -395,7 +395,7 @@ test("a planeswalker ability is paid for, and modal cards ask which mode", async
       // which is true and points at the wrong thing.
       const over = await matchPanel(host)
         .getByText(
-          // The EXACT endings LobbyPage can print, not words that
+          // The EXACT endings resultText (matchText.tsx) can print, not words that
           // sound final. The first version matched /draw/i and so
           // declared every game over during its first draw STEP --
           // four runs, fourteen to twenty-eight decisions each,

@@ -368,7 +368,7 @@ test("each player's play log, the floating window and the window of its own", as
   }
 });
 
-/** The name the game calls this player (their plate on the board). */
+/** The name the game calls this player (read off their own play log). */
 async function playerName(page: Page): Promise<string> {
   const turn = page.locator(".gs-log-head .gs-log-you").first();
   if ((await turn.count()) > 0) {

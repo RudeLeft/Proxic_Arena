@@ -72,7 +72,6 @@ export const SCREEN_QUALITY = 0.92;
 export const MAX_PICTURE_BYTES = 10_000_000;
 export const PICTURE_TOO_LARGE = "That picture is too large. Pictures can be up to 10 MB.";
 
-/** The page a path is, in the form's words. */
 /**
  * Spec 0114 W2-080 -- whose turn, for a report's facts: "Your turn",
  * "Sam’s turn", or "the other player’s turn" when the name is missing
@@ -83,6 +82,7 @@ export function whoseTurnWords(mine: boolean, name: string | null | undefined): 
   return name ? `${name}’s turn` : "the other player’s turn";
 }
 
+/** The page a path is, in the form's words. */
 export function pageOf(path: string, inGame: boolean): string {
   if (inGame) return "In a game";
   if (path.startsWith("/decks")) return "Deck Depot";

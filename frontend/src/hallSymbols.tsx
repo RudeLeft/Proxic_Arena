@@ -1,6 +1,7 @@
 // Spec 0135 — the badge and record symbols, drawn in the page (owner decision
 // 3, "drawn medallions"): one hidden <svg> of <symbol>s, defined once on the
-// Hall, and each medallion or record card draws one with <use>. No picture
+// page that shows them (the Hall; Account, spec 0145), and each medallion or
+// record card draws one with <use>. No picture
 // file, so no request (Phase 11 limits). Most shapes are canvas 2's own (the
 // spoon has a fuller bowl).
 

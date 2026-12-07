@@ -220,7 +220,7 @@ test("§1.80: a dropped WebSocket is reported, not left showing Ready", async ({
   });
 
   // If the app exposes no socket handle this assertion is vacuous,
-  // which is why the app registers one in development builds. The
+  // which is why the app registers one in every build (status.ts). The
   // test asserts the indicator LEAVES Ready, so a vacuous pass is
   // visible as a failure here rather than a silent green.
   await expect(indicator(page, "WebSocket")).toContainText(/Disconnected|Unavailable/, {

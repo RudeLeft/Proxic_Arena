@@ -186,7 +186,7 @@ test("a game played to its end by life: Bolts and a Brute until the guest is at 
       }
     }
 
-    // The game's own result, on both pages: the host won.
+    // The game's own result, on the host's page: the host won.
     await expect(matchPanel(host).getByText(OVER).first()).toBeVisible({ timeout: 30_000 });
     await expect(
       matchPanel(host)

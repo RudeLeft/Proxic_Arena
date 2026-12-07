@@ -661,15 +661,15 @@ export function readNoun(after: string, one: boolean): string | null {
 }
 
 /**
- * "target creature" -> "a creature", "two target creatures" -> "two creatures".
- * Only "target" used before a thing: "a target of target spell" keeps its
- * noun, "Change a target of a spell or ability" (Spellskite; it read
- * "Change a an of a spell or ability", found at the owner's walk-through
- * 2026-11-21).
+ * The "target" `plainTargets` makes "a": only "target" used before a thing.
+ * "a target of target spell" keeps its noun, "Change a target of a spell or
+ * ability" (Spellskite; it read "Change a an of a spell or ability", found at
+ * the owner's walk-through 2026-11-21).
  */
 const TARGET_WORD =
   /(?<!\b(?:a|an|the|new|another|each|its|their|one|that|this|same) )\btarget (?!(?:of|to|for|with|and|or)\b)/gi;
 
+/** "target creature" -> "a creature", "two target creatures" -> "two creatures". */
 export function plainTargets(text: string): string {
   return text
     .replace(/\b(one|two|three|four|five|X|\d+|up to \w+) target /gi, "$1 ")

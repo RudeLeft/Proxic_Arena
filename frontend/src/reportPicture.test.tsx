@@ -2,10 +2,11 @@
 
 // Spec 0086, Amendment 2 (owner 2026-11-14) -- the problem report's picture
 // of the screen is a JPEG (a board full of card art was over the server's
-// limit as a PNG); the server takes up to 5 MB on that route (LimitsTest,
+// limit as a PNG); the server then took up to 5 MB on that route (LimitsTest,
 // AdminApiTest). Since 2026-12-06 (owner, by prompt) a picture may be up to
-// 10 MB, and the page refuses a bigger one before sending (ReportSizeApiTest
-// on the server).
+// 10 MB, the route takes 32 MiB (server `Limits.REPORT_BODY_BYTES`), and the
+// page refuses a bigger picture before sending (ReportSizeApiTest on the
+// server).
 
 import { act, fireEvent, render } from "@testing-library/react";
 import { MemoryRouter } from "react-router";

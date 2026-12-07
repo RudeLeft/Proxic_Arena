@@ -123,7 +123,7 @@ afterEach(() => {
 describe("spec 0135 · the badge wall", () => {
   it("F-0135-C: earned first (newest first), then closest, then the rest", async () => {
     await open(hall());
-    // Spec 0140 (1): no count beside the wall's title; three of 31 earned.
+    // Spec 0140 (1): no count beside the wall's title; three of 48 earned.
     expect(screen.queryByTestId("badge-count")).toBeNull();
     expect(document.querySelectorAll(".pa-hp-locked")).toHaveLength(45);
     // Spec 0141: the order holds inside each tier's section.
@@ -208,7 +208,7 @@ describe("spec 0135 · the badge wall", () => {
       const id = use.getAttribute("href")!.slice(1);
       expect(document.querySelectorAll(`symbol#${id}`), id).toHaveLength(1);
     }
-    // Pictures on the wall are only faces (three: two on First Blood, one each on Night Owl and Regular).
+    // Pictures on the wall are only faces (five: three on First Blood, one each on Night Owl and Veteran).
     expect(
       [...wall.querySelectorAll("img")].every((img) => img.classList.contains("pa-avatar")),
     ).toBe(true);

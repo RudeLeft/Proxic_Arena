@@ -5,7 +5,7 @@
 // stack, nothing in the UI to report — just a blank browser window,
 // which is the least diagnosable failure a web application has.
 //
-// This is deliberately a class component: as of React 18 there is no
+// This is deliberately a class component: as of React 19 there is no
 // hook equivalent, and `componentDidCatch` is the only way to catch a
 // descendant's render error.
 

@@ -7,7 +7,7 @@
 // The hint is the CSRF cookie, the one cookie the page can read
 // (AUTHENTICATION.md "Cookies"): the server sets it with the session and
 // clears it at sign-out. It is only a hint. The page still draws nothing
-// until "who am I" answers (routes.tsx `RequireAuth`), so no wrong page
+// until "who am I" answers (AuthContext.tsx `RequireAuth`), so no wrong page
 // flashes. And a stranger gets the sign-in files and nothing else (owner
 // 2026-10-24): one who never signed in has no hint and asks for nothing
 // more; one whose session ended elsewhere (the cookie outlives it) is
@@ -178,17 +178,6 @@ function inTurn(items: readonly Ahead[], unless: () => boolean = () => false): P
   );
 }
 
-/**
- * P11-E6 -- the game's code, then the common mana pictures, fetched ahead
- * while the player sits in a room (shell/Shell.tsx `useGameAhead`), so
- * "Start match" opens the game on what the browser already has. The same
- * preloads as the header pages' (above): one download each, kept like any
- * built file (a year), each link taken out once its file is in. One file at
- * a time, so a page left (a reload, a click away) has at most one file under
- * way, not the whole game's code sharing the link with the next page. Once
- * per page; a player who never starts a game pays these bytes once per
- * update. Resolves when every file is in, failed, or no longer wanted.
- */
 let gameAhead: Promise<void> | null = null;
 /**
  * Start match has been pressed on this page (`gameStarting`): nothing more
@@ -200,6 +189,17 @@ let gameAhead: Promise<void> | null = null;
  */
 let pressed = false;
 
+/**
+ * P11-E6 -- the game's code, then the common mana pictures, fetched ahead
+ * while the player sits in a room (shell/Shell.tsx `useGameAhead`), so
+ * "Start match" opens the game on what the browser already has. The same
+ * preloads as the header pages' (above): one download each, kept like any
+ * built file (a year), each link taken out once its file is in. One file at
+ * a time, so a page left (a reload, a click away) has at most one file under
+ * way, not the whole game's code sharing the link with the next page. Once
+ * per page; a player who never starts a game pays these bytes once per
+ * update. Resolves when every file is in, failed, or no longer wanted.
+ */
 export function preloadGame(): Promise<void> {
   const stop = () => pressed;
   gameAhead ??= inTurn(aheadOf("/game"), stop)

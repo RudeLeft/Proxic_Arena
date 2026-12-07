@@ -1,4 +1,4 @@
-// PHASE_03 §3.100 — PixiJS 8.2.6 publishes the `pixi.js/unsafe-eval`
+// PHASE_03 §3.100 — PixiJS 8 (8.23.0 now) publishes the `pixi.js/unsafe-eval`
 // subpath in its package exports but ships no useful types for it
 // (its init.d.ts is `export {}`), so TypeScript cannot resolve the
 // side-effect import that keeps the renderer working under a CSP

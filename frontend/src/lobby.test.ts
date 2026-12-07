@@ -97,8 +97,8 @@ describe("chat", () => {
   /**
    * Bounded in the page too (spec 0158: the lobby keeps its last 100, as the server does).
    *
-   * "No scrollback beyond the session" is not a licence to grow a
-   * list forever in a tab left open all week.
+   * Kept history is not a licence to grow a list forever in a tab
+   * left open all week.
    */
   it("keeps only the most recent lines", () => {
     const many = Array.from({ length: LOBBY_CHAT_LINES + 50 }, (_, i) =>
@@ -594,8 +594,8 @@ describe("a finished match", () => {
 //
 // The escape hatch for a match that has stopped responding.
 // §6.152 means no lobby action can end a running match, so
-// without this a wedged game left its room locked until the
-// 24-hour sweep.
+// without this a wedged game left its room locked (the idle sweep,
+// RoomMaintenance, never touches a room with a game in it).
 describe("an abandoned match", () => {
   const seats = [
     { userId: "u-pat", seatNumber: 1, deckName: "Mono Red" },
@@ -614,11 +614,6 @@ describe("an abandoned match", () => {
     expect(state.notice?.detail).toContain("Nobody won it");
   });
 
-  /**
-   * Not phrased as a failure. Somebody meant to do this, and
-   * wording that implied a crash would send people looking for
-   * a fault that is not there.
-   */
   /** Seen in the browser (PHASE_07 P7-T): the room that follows wiped it. */
   it("keeps saying so when the room comes back", () => {
     const state = apply([
@@ -630,6 +625,11 @@ describe("an abandoned match", () => {
     expect(state.notice?.detail).toContain("Nobody won it");
   });
 
+  /**
+   * Not phrased as a failure. Somebody meant to do this, and
+   * wording that implied a crash would send people looking for
+   * a fault that is not there.
+   */
   it("reads as deliberate, not as a fault", () => {
     const state = apply([
       { type: "MATCH", matchId: "m-1", status: "TERMINATED", participants: seats },

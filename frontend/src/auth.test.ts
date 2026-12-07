@@ -29,7 +29,8 @@ describe("fetchAuthState (§3.72)", () => {
   });
 
   it("reports anonymous without erroring", async () => {
-    // §3.49 — the server answers 200 with authenticated:false. A
+    // §3.49 — the server answered 200 with authenticated:false (since
+    // 2026-10-24 it answers an empty 204; both read as signed out). A
     // page that treated this as an error would show "broken"
     // instead of a login form.
     const state = await fetchAuthState(respondWith(200, { authenticated: false }));

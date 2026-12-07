@@ -184,9 +184,9 @@ test("two players reach a real Forge game and one of them is asked to act", asyn
     //
     // The decision slice is not proved by a list of buttons; it
     // is proved by one of them reaching Forge and the game asking
-    // the next question. Casting Staggershock makes Forge ask who
-    // it hits, so the second decision is the TARGETING one -- the
-    // piece this slice added.
+    // the next question. Whatever is taken -- a land, a spell (one
+    // that aims asks for its target next) or a Pass -- the game must
+    // move on.
     //
     // An action Forge marks "(not enough mana right now)" is still
     // offered, but taking it is refused and the SAME question comes
@@ -235,7 +235,7 @@ test("two players reach a real Forge game and one of them is asked to act", asyn
 
     // --- PLAY ON, UNTIL THERE IS A BOARD TO LOOK AT -----------
     //
-    // The first decision happens on turn one upkeep with nothing
+    // The first decision happens in turn one's Main 1 with nothing
     // in play, so a screenshot taken there shows two empty
     // battlefields and proves nothing about the layout. This
     // plays forward -- lands when offered, pass otherwise --
