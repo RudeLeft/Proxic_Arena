@@ -13,6 +13,7 @@ import io.ktor.server.routing.post
 import io.ktor.server.routing.route
 import kotlinx.serialization.Serializable
 import net.barnflix.proxic.ErrorResponse
+import net.barnflix.proxic.LogContext
 import net.barnflix.proxic.PRINCIPAL_KEY
 import net.barnflix.proxic.deck.respondPicture
 import java.util.UUID
@@ -201,7 +202,7 @@ fun Route.matchRoutes(
                 )
             }
 
-            control.abandon(match)
+            LogContext.withFields(LogContext.MATCH_ID to matchId.toString()) { control.abandon(match) }
             call.respond(
                 MatchResponse(
                     match.copy(status = MatchStatus.TERMINATED).viewFor(callerId()),

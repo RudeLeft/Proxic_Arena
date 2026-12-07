@@ -4,6 +4,7 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import net.barnflix.proxic.BuildInfo
+import net.barnflix.proxic.LogContext
 import org.slf4j.LoggerFactory
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
@@ -131,9 +132,13 @@ class MatchPauses internal constructor(
     fun look() {
         paused.entries.removeIf { gone(it.value.live) }
         paused.values.forEach { p ->
-            apply(p.live, p.live.links.tick(), p.hold)
-            // A HOLD the worker could not take yet (still starting): again.
-            synchronized(p) { tellWorker(p) }
+            // One ticker thread for every game: each game's turn names it in the log.
+            val game = p.live.match
+            LogContext.withFields(LogContext.MATCH_ID to game.matchId.toString()) {
+                apply(p.live, p.live.links.tick(), p.hold)
+                // A HOLD the worker could not take yet (still starting): again.
+                synchronized(p) { tellWorker(p) }
+            }
         }
     }
 

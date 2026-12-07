@@ -3,6 +3,7 @@ package net.barnflix.proxic.match
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
+import net.barnflix.proxic.LogContext
 import net.barnflix.proxic.ServerConfig
 import org.slf4j.LoggerFactory
 import java.time.Instant
@@ -64,10 +65,12 @@ class MatchRuntime(
             val id = game.match.matchId
             Thread(
                 {
-                    runCatching {
-                        live.remove(id)?.worker?.stop()
-                        endings.abandoned(game.match, awaySeat)
-                    }.onFailure { log.error("match $id: ending it before the first turn threw", it) }
+                    LogContext.withFields(LogContext.MATCH_ID to id.toString()) {
+                        runCatching {
+                            live.remove(id)?.worker?.stop()
+                            endings.abandoned(game.match, awaySeat)
+                        }.onFailure { log.error("match $id: ending it before the first turn threw", it) }
+                    }
                 },
                 "proxic-match-away-end-$id",
             ).apply { isDaemon = true }.start()
@@ -215,8 +218,10 @@ class MatchRuntime(
         val thread =
             Thread(
                 {
-                    runCatching { beginBlocking(match) }
-                        .onFailure { log.error("match ${match.matchId}: start threw", it) }
+                    LogContext.withFields(LogContext.MATCH_ID to match.matchId.toString()) {
+                        runCatching { beginBlocking(match) }
+                            .onFailure { log.error("match ${match.matchId}: start threw", it) }
+                    }
                 },
                 "proxic-match-start-${match.matchId}",
             )

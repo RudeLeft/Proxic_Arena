@@ -23,6 +23,7 @@ import net.barnflix.proxic.createUser
 import net.barnflix.proxic.deck.DeckAuthorization
 import net.barnflix.proxic.deck.DeckSharing
 import net.barnflix.proxic.findByName
+import net.barnflix.proxic.report.RecentLogLines
 import net.barnflix.proxic.room.DeckCheck
 import net.barnflix.proxic.room.DeckVerdict
 import net.barnflix.proxic.room.MatchSetupService
@@ -380,6 +381,37 @@ class EarlyMatchSocketsTest {
             }
         }
 
+    // --- the game number in the log (owner 2026-12-06) -------------------------
+
+    /**
+     * Lines logged while a game's socket handles a message, and as it
+     * closes, carry the game (LogContext.MATCH_ID), so a report
+     * finds them by the game alone (RecentLogLines.about) -- here for a
+     * player who is neither of the two, so the player id cannot be what
+     * matched. Before 2026-12-06 nothing set the field and neither was found.
+     */
+    @Test
+    fun `a line about a game's message carries the game, and a report finds it by the game`() =
+        withGame { game ->
+            val since = System.currentTimeMillis()
+            val matchId = game.match.matchId.toString()
+            openSocket(game.port, "/ws/matches/$matchId?deltas=1", token("RudeLeft")).use {
+                it.readFor(1_000)
+                it.sendText("""{"type":"MATCH_RESYNC","have":{"gameEpoch":1,"stateRevision":5}}""")
+                it.readFor(1_000)
+            }
+            val nobody = UUID.randomUUID().toString()
+            assertTrue(
+                waitFor { RecentLogLines.about(matchId, nobody, since).any { line -> "boards sent" in line } },
+                "the connection's closing line was not kept with its game",
+            )
+            val lines = RecentLogLines.about(matchId, nobody, since)
+            assertTrue(lines.any { "asked for a full board" in it }, "the socket's line has no game: $lines")
+            // And not under another game's number.
+            val elsewhere = RecentLogLines.about(UUID.randomUUID().toString(), nobody, since)
+            assertTrue(elsewhere.none { "asked for a full board" in it })
+        }
+
     private fun waitFor(check: () -> Boolean): Boolean {
         val until = System.currentTimeMillis() + 5_000
         while (System.currentTimeMillis() < until) {
@@ -448,6 +480,17 @@ class EarlyMatchSocketsTest {
                     }
                 }
             }
+        }
+
+        /** One text frame, masked as a browser's must be. */
+        fun sendText(text: String) {
+            val payload = text.toByteArray()
+            check(payload.size < 126) { "a short frame only" }
+            val mask = byteArrayOf(1, 2, 3, 4)
+            val frame =
+                byteArrayOf(0x81.toByte(), (0x80 or payload.size).toByte()) + mask +
+                    ByteArray(payload.size) { i -> (payload[i].toInt() xor mask[i % 4].toInt()).toByte() }
+            socket.getOutputStream().write(frame)
         }
 
         override fun close() = socket.close()

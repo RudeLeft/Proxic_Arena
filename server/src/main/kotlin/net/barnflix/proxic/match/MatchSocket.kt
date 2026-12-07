@@ -205,7 +205,7 @@ internal suspend fun io.ktor.server.websocket.DefaultWebSocketServerSession.spec
     deltas: Boolean,
     /** P11-D6 -- the public board this page holds, when it came back and the switch is on; else null. */
     resumeFrom: ResumePoint? = null,
-) {
+) = net.barnflix.proxic.LogContext.withMatch(matchId) {
     val userId = user.userId
     val connectionId = "mwatch-${connectionSequence.incrementAndGet()}"
     hub.spectatorNames[userId] = user.displayName

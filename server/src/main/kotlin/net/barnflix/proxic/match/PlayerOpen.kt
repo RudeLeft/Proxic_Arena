@@ -33,7 +33,7 @@ internal suspend fun io.ktor.server.websocket.DefaultWebSocketServerSession.play
     open: PlayerOpen,
     runtime: MatchRuntime,
     hub: MatchHub,
-) {
+) = net.barnflix.proxic.LogContext.withMatch(open.matchId) {
     val matchId = open.matchId
     val userId = open.userId
     val seat = open.seat
@@ -89,7 +89,7 @@ internal suspend fun io.ktor.server.websocket.DefaultWebSocketServerSession.play
             opened
         }
     // P11-D6 -- MATCH_BEAT on a quiet line, from this connection's own coroutine.
-    val beating = launch { beats(connection) }
+    val beating = launch(net.barnflix.proxic.MatchLogContext(matchId)) { beats(connection) }
     // Spec 0120 -- this seat has a game connection (again).
     live?.let { hub.pauses.opened(it, seat, connectionId) }
 

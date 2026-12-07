@@ -89,6 +89,10 @@ still `screen.png` (code: server/src/main/kotlin/net/barnflix/proxic/report/Repo
   frontend; nothing leaves the browser until Send).
 - **The server's lines**: a bounded in-memory appender keeps recent log
   lines per match and per player (from the log context already set).
+  *(2026-12-06, maintenance (owner, by prompt: "Add the game number"): the
+  match field was set by nothing until then, so only a player's own lines
+  were found; it is now set on a game's sockets, its abandon route, its
+  worker's threads and its pauses, `LogContext.withMatch`.)*
 - **Saving**: a report row (new table) and a folder under the data root
   holding the picture, the page's log and copies of the game record,
   the server's lines and the engine's stderr at that moment — so a

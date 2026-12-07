@@ -1,6 +1,11 @@
 package net.barnflix.proxic
 
+import kotlinx.coroutines.ThreadContextElement
+import kotlinx.coroutines.withContext
 import org.slf4j.MDC
+import java.util.UUID
+import kotlin.coroutines.AbstractCoroutineContextElement
+import kotlin.coroutines.CoroutineContext
 
 /**
  * Structured log fields — PHASE_01 §1.41.
@@ -17,8 +22,10 @@ import org.slf4j.MDC
  *   error_code     attached when a failure is reported
  *
  * The later ones were declared here before any code set them, on
- * purpose (session_id and player_id are set now; match_id is still
- * set by nothing in the server). A log
+ * purpose (all are set now; match_id since 2026-12-06, owner, by
+ * prompt: "Add the game number" -- [withMatch] and [MatchLogContext]
+ * on a game's sockets and routes, its worker's threads and its
+ * pauses). A log
  * field added after the code that should set it tends to be
  * populated in some paths and not others, and the gap is invisible
  * until the day a match misbehaves and the lines that matter have no
@@ -64,5 +71,49 @@ object LogContext {
                 if (old == null) MDC.remove(key) else MDC.put(key, old)
             }
         }
+    }
+
+    /**
+     * Run [block], a coroutine's work for one game, with [matchId] on
+     * every line it logs, on whatever thread it resumes ([MatchLogContext]),
+     * and the field as it was afterwards. The block keeps its caller's
+     * receiver (a socket session stays the scope its launches use).
+     */
+    suspend fun <T> withMatch(
+        matchId: UUID,
+        block: suspend () -> T,
+    ): T = withContext(MatchLogContext(matchId)) { block() }
+}
+
+/**
+ * [LogContext.MATCH_ID] for a coroutine (§1.41; owner 2026-12-06).
+ *
+ * MDC is thread-local and a coroutine moves between threads, so a value
+ * put once is lost at the first suspension, or worse, left behind for
+ * whatever runs next on that thread. A context element is set again
+ * each time the coroutine resumes and put back each time it suspends.
+ * It touches this one field only: Ktor's CallLogging keeps the request
+ * id in an MDCContext of its own, which comes earlier in the context and
+ * so is applied first; this one is applied after it and undone before it.
+ */
+class MatchLogContext(
+    matchId: UUID,
+) : AbstractCoroutineContextElement(Key),
+    ThreadContextElement<String?> {
+    private val id = matchId.toString()
+
+    companion object Key : CoroutineContext.Key<MatchLogContext>
+
+    override fun updateThreadContext(context: CoroutineContext): String? {
+        val old = MDC.get(LogContext.MATCH_ID)
+        MDC.put(LogContext.MATCH_ID, id)
+        return old
+    }
+
+    override fun restoreThreadContext(
+        context: CoroutineContext,
+        oldState: String?,
+    ) {
+        if (oldState == null) MDC.remove(LogContext.MATCH_ID) else MDC.put(LogContext.MATCH_ID, oldState)
     }
 }

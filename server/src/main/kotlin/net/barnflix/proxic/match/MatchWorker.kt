@@ -6,6 +6,7 @@ import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.int
 import kotlinx.serialization.json.jsonPrimitive
 import net.barnflix.proxic.BuildInfo
+import net.barnflix.proxic.LogContext
 import net.barnflix.proxic.ServerConfig
 import net.barnflix.proxic.deck.DeckEntry
 import org.slf4j.LoggerFactory
@@ -226,19 +227,22 @@ class MatchWorker(
     private fun startPump(reader: java.io.BufferedReader) {
         val thread =
             Thread({
-                runCatching { reader.forEachLine { line -> dispatch(line) } }
-                    .onFailure { log.warn("match $matchId: reading the worker stopped", it) }
-                // The worker died without answering. Nobody should
-                // be left waiting on the start queue for three
-                // minutes to find that out.
-                startResult.offer(
-                    WorkerStart.Failed("WORKER_UNREACHABLE", "The worker stopped talking."),
-                )
-                // And if it was already RUNNING, that offer goes
-                // nowhere -- nobody is polling any more. §6.154 is
-                // a separate event for exactly that case.
-                raise(WorkerEvent.Stopped)
-                record.close()
+                // Everything the worker's messages set off is logged with its game.
+                LogContext.withFields(LogContext.MATCH_ID to matchId.toString()) {
+                    runCatching { reader.forEachLine { line -> dispatch(line) } }
+                        .onFailure { log.warn("match $matchId: reading the worker stopped", it) }
+                    // The worker died without answering. Nobody should
+                    // be left waiting on the start queue for three
+                    // minutes to find that out.
+                    startResult.offer(
+                        WorkerStart.Failed("WORKER_UNREACHABLE", "The worker stopped talking."),
+                    )
+                    // And if it was already RUNNING, that offer goes
+                    // nowhere -- nobody is polling any more. §6.154 is
+                    // a separate event for exactly that case.
+                    raise(WorkerEvent.Stopped)
+                    record.close()
+                }
             }, "proxic-match-pump-$matchId")
         thread.isDaemon = true
         thread.start()
