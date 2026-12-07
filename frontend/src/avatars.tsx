@@ -19,6 +19,7 @@ import { useEffect, useState } from "react";
 import loadingAvatar from "./assets/avatars/default.svg";
 import noAvatar from "./assets/avatars/no-avatar.webp";
 import type { PresenceKind, Rank } from "./lobbyView";
+import type { PictureSize, RailSize } from "./pictureSizes";
 
 const files = import.meta.glob<string>("./assets/avatars/avatar-*.webp", {
   eager: true,
@@ -148,8 +149,14 @@ export const RANK_WORDS: Record<Rank, string> = {
  * colour, and [statusLabel] says it in words ("Dana, away for seven
  * minutes").
  *
- * Spec 0011 — with [rank], a gold, silver, bronze or muddy ring inside
- * the same square, and a medal on the other corner (1, 2, 3 or a pile).
+ * Spec 0011 — with [rank], a gold, silver, bronze or muddy ring, and a
+ * medal on the other corner (1, 2, 3 or a pile). Spec 0168 (Q2 A): the ring
+ * goes OUTSIDE the picture, so a ranked face is [size] like every other; the
+ * picture's box is unchanged (nothing beside it moves), the ring reaches
+ * 2-4 px past it.
+ *
+ * Spec 0168 (UI-008) -- [size] is one of the five standard sizes
+ * (pictureSizes.ts), or one of them in the game column's units (inRail).
  *
  * Spec 0135 — [first]: a face drawn on a page's arrival (the Hall's Belt,
  * podium, rows and record cards) is asked for ahead of the page's fonts and
@@ -162,7 +169,7 @@ export const RANK_WORDS: Record<Rank, string> = {
 export function Avatar({
   avatar,
   src: ownSrc,
-  size = 32,
+  size,
   label,
   status,
   statusLabel,
@@ -176,7 +183,7 @@ export function Avatar({
    * face in the Voice Chat box, served by this server), in the same frame.
    */
   src?: string;
-  size?: number;
+  size: PictureSize | RailSize;
   label?: string;
   status?: PresenceKind;
   statusLabel?: string;
@@ -209,7 +216,11 @@ export function Avatar({
   return (
     <span
       className={`pa-avatar-wrap${status ? ` pa-avatar-${status}` : ""}${rank ? ` pa-rank pa-rank-${rank}` : ""}`}
-      style={{ width: size, height: size, padding: ring || undefined }}
+      style={{
+        width: size,
+        height: size,
+        ...(rank ? { ["--pa-ring" as string]: `${ring}px` } : {}),
+      }}
     >
       {picture}
       {rank && (

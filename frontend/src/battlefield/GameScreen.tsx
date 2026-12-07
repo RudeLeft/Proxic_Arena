@@ -40,6 +40,7 @@ import { useLobbyConnection } from "../shell/LobbyConnection";
 import { Avatar, avatarUrl } from "../avatars";
 import { GameChat } from "./GameChat";
 import { avatarOf, holdsBelt, rankOf, roomOf } from "../lobbyView";
+import { PICTURE_M, inRail, type PictureSize } from "../pictureSizes";
 import { ownVoice, type OwnVoiceMode } from "../voice";
 import { BeltMark } from "../BeltMark";
 import { FitName } from "../FitName";
@@ -2354,7 +2355,8 @@ export function GameScreen({
   };
   // Phase 9 Amendment 12 -- a report's acting player: their picture and
   // name. Spec 0088 (Q3 C) -- each gathered row has its own (smaller).
-  const actingAs = (actingSeat: number | null, size = 44) => {
+  // Spec 0168: the acting player M 56, a gathered row's XS 28 (QuestionWindows).
+  const actingAs = (actingSeat: number | null, size: PictureSize = PICTURE_M) => {
     const actingUser = match.participants.find((p) => p.seatNumber === actingSeat)?.userId ?? null;
     return actingSeat
       ? {
@@ -2856,7 +2858,7 @@ export function GameScreen({
                     face={
                       <Avatar
                         avatar={theirId ? avatarOf(lobby, theirId) : null}
-                        size={48}
+                        size={PICTURE_M}
                         rank={theirId ? rankOf(lobby, theirId) : undefined}
                       />
                     }
@@ -3172,7 +3174,7 @@ export function GameScreen({
                         face={
                           <Avatar
                             avatar={theirId ? avatarOf(lobby, theirId) : null}
-                            size={48}
+                            size={PICTURE_M}
                             rank={theirId ? rankOf(lobby, theirId) : undefined}
                           />
                         }
@@ -4220,7 +4222,8 @@ function SeatBlockView({
           {/* The lobby's gold, silver or bronze ring for a Hall place. */}
           <Avatar
             avatar={seatedAs ? avatarOf(lobby, seatedAs) : null}
-            size={48}
+            // Spec 0168 (Q3 A, Q5 A): M 56 at 1920x1080, growing with the table.
+            size={inRail(PICTURE_M)}
             rank={seatedAs ? rankOf(lobby, seatedAs) : undefined}
           />
           {/* Spec 0120 -- the "dropped" sign on the picture while the connection is down. */}

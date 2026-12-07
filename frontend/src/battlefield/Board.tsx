@@ -10143,6 +10143,10 @@ export function Board({
         className={`bf-cards${asking ? " bf-asking" : ""}`}
         style={{
           ["--card-h" as string]: `${g.cardH}px`,
+          // Spec 0168 (Q5 A) -- the table's size against a 1080-high screen:
+          // its faces (the stack's "cast by") are the standard size at 1080
+          // and grow with it.
+          ["--bf-table-scale" as string]: String(g.height / 1080),
           // CSS settles only what is not a journey (a hand card rising);
           // journeys are Glide, run by glide().
           // Spec 0106 -- the canvas's time: the sheet paces it (--pa-pace), so

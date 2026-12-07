@@ -1,36 +1,250 @@
-// Spec 0020 F-0020-A — every page's pictures use the lobby's two sizes:
-// ICON (40) in lists, SEAT_AVATAR (56) for featured players; since spec
-// 0158 the chat's own CHAT_FACE (28). The Account page's picture editor is a
-// preview, not a list, so it is left out.
+// Spec 0168 F-0168-A, the gate of AGENTS.md UI-008 -- every player picture
+// and deck icon, anywhere in the frontend, is one of the five standard sizes
+// (pictureSizes.ts): XS 28, S 40, M 56, L 80, XL 120, the picture itself.
+//
+// It reads EVERY file under frontend/src (not a list of pages), so a page
+// or window added later is held to the standard the day it is written:
+// - every <Avatar> and <DeckIcon> is given its size by name (PICTURE_XS ...
+//   PICTURE_XL, the lobby's ICON / CHAT_FACE / SEAT_AVATAR, inRail(...) of
+//   one of them, or a value typed PictureSize), never a number;
+// - every other <img> showing a face or a deck icon is drawn by a class the
+//   stylesheets size with --pa-picture-*;
+// - every stylesheet rule that sizes a picture, its ring or the box it sits
+//   in sizes it from --pa-picture-* (or fills its box: 100%, auto).
+// Since spec 0020 the sizes had been pinned for five pages only (F-0020-A).
 
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
+import { readdirSync, readFileSync, statSync } from "node:fs";
+import { join, relative } from "node:path";
 import { describe, expect, it } from "vitest";
 import { CHAT_FACE, ICON, SEAT_AVATAR } from "./lobbyView";
+import {
+  PICTURE_L,
+  PICTURE_M,
+  PICTURE_S,
+  PICTURE_SIZES,
+  PICTURE_XL,
+  PICTURE_XS,
+  RAIL_SCALE_AT_1080,
+  inRail,
+} from "./pictureSizes";
 
-const PAGES = ["LobbyPage.tsx", "LobbyChat.tsx", "HallPage.tsx", "AdminPage.tsx", "DecksPage.tsx"];
+const SRC = __dirname;
 
-describe("picture sizes (F-0020-A)", () => {
-  it("are the lobby's two", () => {
-    expect([ICON, SEAT_AVATAR]).toEqual([40, 56]);
+/** Every source file under frontend/src, tests left out (they are not places on screen). */
+function sources(dir: string = SRC): string[] {
+  const found: string[] = [];
+  for (const name of readdirSync(dir)) {
+    const path = join(dir, name);
+    if (statSync(path).isDirectory()) {
+      if (name !== "node_modules" && name !== "assets") found.push(...sources(path));
+    } else if (
+      /\.(tsx?|css)$/.test(name) &&
+      !/\.test\.tsx?$/.test(name) &&
+      !name.endsWith(".d.ts")
+    ) {
+      found.push(path);
+    }
+  }
+  return found;
+}
+const FILES = sources().map((path) => ({
+  path,
+  name: relative(SRC, path).replace(/\\/g, "/"),
+  text: readFileSync(path, "utf8"),
+}));
+const CODE = FILES.filter((f) => !f.name.endsWith(".css"));
+const SHEETS = FILES.filter((f) => f.name.endsWith(".css"));
+
+/** The JSX tags named [tag] in [text], each up to its closing `>` (braces counted). */
+function tags(text: string, tag: string): string[] {
+  const found: string[] = [];
+  const open = new RegExp(`<${tag}\\b`, "g");
+  for (let m = open.exec(text); m; m = open.exec(text)) {
+    let depth = 0;
+    let end = m.index + m[0].length;
+    for (; end < text.length; end++) {
+      const c = text[end];
+      if (c === "{") depth++;
+      else if (c === "}") depth--;
+      else if (c === ">" && depth === 0) break;
+    }
+    found.push(text.slice(m.index, end + 1));
+  }
+  return found;
+}
+
+/** The value of [attr] in a tag: the inside of `{...}`, or a quoted string with its quotes. */
+function attribute(tag: string, attr: string): string | null {
+  const at = new RegExp(`\\s${attr}=`).exec(tag);
+  if (!at) return null;
+  let i = at.index + at[0].length;
+  if (tag[i] === '"' || tag[i] === "'") {
+    const q = tag[i]!;
+    return tag.slice(i, tag.indexOf(q, i + 1) + 1);
+  }
+  if (tag[i] !== "{") return tag.slice(i).split(/\s/)[0] ?? "";
+  let depth = 0;
+  const start = i + 1;
+  for (; i < tag.length; i++) {
+    if (tag[i] === "{") depth++;
+    else if (tag[i] === "}" && --depth === 0) break;
+  }
+  return tag.slice(start, i).trim();
+}
+
+const NAMES = "PICTURE_XS|PICTURE_S|PICTURE_M|PICTURE_L|PICTURE_XL|ICON|CHAT_FACE|SEAT_AVATAR";
+const BY_NAME = new RegExp(`^(${NAMES})$`);
+const IN_RAIL = new RegExp(`^inRail\\((${NAMES})\\)$`);
+
+/** A size given by name, or a value this file types as a standard size. */
+function standard(value: string, file: string): boolean {
+  if (BY_NAME.test(value) || IN_RAIL.test(value)) return true;
+  // A size passed on: a parameter typed PictureSize in the same file.
+  return /^[a-z]\w*$/.test(value) && new RegExp(`\\b${value}\\??:\\s*PictureSize\\b`).test(file);
+}
+
+describe("the five picture sizes (spec 0168, AGENTS UI-008)", () => {
+  it("are XS 28, S 40, M 56, L 80, XL 120", () => {
+    expect([PICTURE_XS, PICTURE_S, PICTURE_M, PICTURE_L, PICTURE_XL]).toEqual([
+      28, 40, 56, 80, 120,
+    ]);
+    expect([...PICTURE_SIZES]).toEqual([28, 40, 56, 80, 120]);
   });
 
-  it.each(PAGES)("%s uses only ICON or SEAT_AVATAR", (page) => {
-    const source = readFileSync(join(__dirname, page), "utf8");
-    const sizes = [...source.matchAll(/<Avatar\b[^>]*?\bsize=\{([^}]+)\}/gs)].map((m) => m[1]);
-    expect(sizes.length).toBeGreaterThan(0);
-    // Spec 0158 (owner 2026-12-06, look A): the chat has its own, smaller pictures.
-    const allowed = page === "LobbyChat.tsx" ? ["CHAT_FACE"] : ["ICON", "SEAT_AVATAR"];
-    expect(sizes.filter((size) => !allowed.includes(size!))).toEqual([]);
+  it("the lobby's names are three of them", () => {
+    expect([CHAT_FACE, ICON, SEAT_AVATAR]).toEqual([PICTURE_XS, PICTURE_S, PICTURE_M]);
   });
 
-  it("the chat's pictures are 28 px (spec 0158, look A)", () => {
-    expect(CHAT_FACE).toBe(28);
+  it("the stylesheets have the same five, once", () => {
+    const root = readFileSync(join(SRC, "styles.css"), "utf8");
+    const step = { xs: 28, s: 40, m: 56, l: 80, xl: 120 };
+    for (const [name, px] of Object.entries(step)) {
+      expect(root).toContain(`--pa-picture-${name}: ${px}px;`);
+    }
+    const elsewhere = SHEETS.filter(
+      (f) => f.name !== "styles.css" && /--pa-picture-\w+\s*:/.test(f.text),
+    ).map((f) => f.name);
+    expect(elsewhere).toEqual([]);
   });
+
+  it("the game column's faces read the standard size at 1920x1080 (Q3 A, Q5 A)", () => {
+    expect(RAIL_SCALE_AT_1080).toBe(1080 / 900);
+    expect(inRail(PICTURE_M) * RAIL_SCALE_AT_1080).toBeCloseTo(56, 9);
+    expect(inRail(PICTURE_XS) * RAIL_SCALE_AT_1080).toBeCloseTo(28, 9);
+  });
+
+  it("Avatar and DeckIcon accept only a standard size (TypeScript holds every call)", () => {
+    const avatars = readFileSync(join(SRC, "avatars.tsx"), "utf8");
+    expect(avatars).toMatch(/\n\s+size: PictureSize \| RailSize;\n/);
+    const icons = readFileSync(join(SRC, "deckIcons.tsx"), "utf8");
+    expect(icons).toMatch(/\n\s+size: PictureSize;\n/);
+  });
+
+  it("reads every source file, not a list of pages", () => {
+    // The pages the old check named are among them, and many more.
+    const names = CODE.map((f) => f.name);
+    for (const page of ["LobbyPage.tsx", "HallPage.tsx", "DecksPage.tsx", "AccountPage.tsx"]) {
+      expect(names).toContain(page);
+    }
+    expect(names).toContain("battlefield/GameScreen.tsx");
+    expect(SHEETS.map((f) => f.name)).toContain("battlefield/game.css");
+  });
+
+  it("every <Avatar> and <DeckIcon>, in every file, is sized by name", () => {
+    const off: string[] = [];
+    let seen = 0;
+    for (const file of CODE) {
+      for (const tag of [...tags(file.text, "Avatar"), ...tags(file.text, "DeckIcon")]) {
+        seen++;
+        const size = attribute(tag, "size");
+        if (size === null || !standard(size, file.text)) {
+          off.push(`${file.name}: ${tag.replace(/\s+/g, " ").slice(0, 120)}`);
+        }
+      }
+    }
+    expect(seen).toBeGreaterThan(30);
+    expect(off).toEqual([]);
+  });
+
+  it("a size passed on is typed PictureSize wherever it is asked for", () => {
+    // whoOf(seat, size) in the game's windows: a raw number there would not
+    // be a standard size.
+    const off: string[] = [];
+    for (const file of CODE) {
+      for (const m of file.text.matchAll(/\bsize\??:\s*number\b/g)) {
+        const line = file.text.slice(0, m.index).split("\n").length;
+        const near = file.text
+          .split("\n")
+          .slice(Math.max(0, line - 4), line + 1)
+          .join("\n");
+        if (/avatar|whoOf|DeckIcon/i.test(near)) off.push(`${file.name}:${line}`);
+      }
+      for (const m of file.text.matchAll(/\bwhoOf\??\.?\(([^()]*)\)/g)) {
+        const args = m[1]!.split(",").map((a) => a.trim());
+        if (args.length > 1 && !standard(args[1]!, file.text)) off.push(`${file.name}: ${m[0]}`);
+      }
+    }
+    expect(off).toEqual([]);
+  });
+
+  it("every other face or deck icon <img> is drawn by a class sized with --pa-picture-*", () => {
+    const css = SHEETS.map((f) => f.text).join("\n");
+    const off: string[] = [];
+    for (const file of CODE) {
+      if (file.name === "avatars.tsx" || file.name === "deckIcons.tsx") continue;
+      for (const tag of tags(file.text, "img")) {
+        const src = attribute(tag, "src") ?? "";
+        const cls = attribute(tag, "className") ?? "";
+        if (!/avatar|caster|face|deckicon|iconOf/i.test(src + cls)) continue;
+        if (/\swidth=|\sheight=/.test(tag)) off.push(`${file.name}: numbers on ${tag}`);
+        const name = /^"([\w-]+)"$/.exec(cls)?.[1];
+        const rule =
+          name && new RegExp(`\\.${name}\\s*\\{[^}]*width:[^;]*var\\(--pa-picture-`).test(css);
+        if (!rule) off.push(`${file.name}: ${tag.replace(/\s+/g, " ")}`);
+      }
+    }
+    expect(off).toEqual([]);
+  });
+
+  // The rules that size a picture, the ring round it or its own box. A
+  // container of many (the avatar picker's scrolling grid) is not a picture.
+  const PICTURE_SELECTOR = /(avatar|deck-icon|stack-by|-face\b|portrait|seat-empty)/;
+  const NOT_A_PICTURE = /^\.pa-avatar-(grid|toggle)/;
+  const SIZING =
+    /^(width|height|min-width|min-height|max-width|max-height|inline-size|block-size|flex-basis)$/;
+  const FILLS = /^(100%|auto|none|inherit)$/;
+
+  it.each(SHEETS.map((f) => [f.name, f.text] as const))(
+    "%s: every picture is sized from --pa-picture-*",
+    (_name, text) => {
+      const off: string[] = [];
+      const body = text.replace(/\/\*[\s\S]*?\*\//g, "");
+      for (const m of body.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+        const selectors = m[1]!.split(",").map((s) => s.trim());
+        const pictures = selectors.filter((s) => {
+          const last =
+            s
+              .split(/\s+|>|\+|~/)
+              .filter(Boolean)
+              .pop() ?? "";
+          return PICTURE_SELECTOR.test(last) && !NOT_A_PICTURE.test(last);
+        });
+        if (pictures.length === 0) continue;
+        for (const decl of m[2]!.split(";")) {
+          const [prop, ...rest] = decl.split(":");
+          const value = rest.join(":").trim();
+          if (!prop || !SIZING.test(prop.trim())) continue;
+          if (FILLS.test(value) || /var\(--pa-picture-(xs|s|m|l|xl)\)/.test(value)) continue;
+          off.push(`${pictures.join(", ")} { ${prop.trim()}: ${value} }`);
+        }
+      }
+      expect(off).toEqual([]);
+    },
+  );
 
   it("the leaderboard's deck icon is the size of the player's picture (owner 2026-10-28)", () => {
-    const source = readFileSync(join(__dirname, "HallPage.tsx"), "utf8");
-    const sizes = [...source.matchAll(/<DeckIcon\b[^>]*?\bsize=\{([^}]+)\}/gs)].map((m) => m[1]);
+    const source = readFileSync(join(SRC, "HallPage.tsx"), "utf8");
+    const sizes = tags(source, "DeckIcon").map((tag) => attribute(tag, "size"));
     expect(sizes).toEqual(["ICON"]);
   });
 });

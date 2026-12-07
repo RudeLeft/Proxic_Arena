@@ -6,6 +6,7 @@
 
 import { useId, useState } from "react";
 import { DeckIcon, ICON_SHEETS, iconWords } from "./deckIcons";
+import { PICTURE_L } from "./pictureSizes";
 
 export function DeckIconPicker({
   title,
@@ -68,7 +69,7 @@ export function DeckIconPicker({
             title={iconWords(name)}
             onClick={() => setPicked(name)}
           >
-            <DeckIcon name={name} size={72} />
+            <DeckIcon name={name} size={PICTURE_L} />
             {name === suggested && <span className="pa-icon-suggested">Suggested</span>}
           </button>
         ))}

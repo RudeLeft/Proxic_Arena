@@ -158,6 +158,14 @@
   /* Spec 0132: a heading in the card-title face keeps this line height
      whichever face draws it, so the swap from the fallback moves nothing. */
   --pa-leading-heading: 1.1;
+  /* Spec 0168 (AGENTS UI-008) -- the five sizes of every player picture and
+     deck icon, the picture itself (rings and borders outside it). The same
+     numbers as pictureSizes.ts; avatarSizes.test.ts fails on any other. */
+  --pa-picture-xs: 28px;
+  --pa-picture-s: 40px;
+  --pa-picture-m: 56px;
+  --pa-picture-l: 80px;
+  --pa-picture-xl: 120px;
 }
 
 * {

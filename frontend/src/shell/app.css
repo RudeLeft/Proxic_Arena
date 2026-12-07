@@ -143,11 +143,11 @@
   background: var(--pa-brass);
   color: #1b1408;
 }
+/* Spec 0168 (Q1) -- five L 80 icons a row, no longer stretched to the box. */
 .pa-icon-grid {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(5, var(--pa-picture-l));
   gap: 12px;
-  max-width: 460px;
 }
 .pa-icon-choice {
   position: relative;
@@ -160,8 +160,8 @@
   aspect-ratio: 1;
 }
 .pa-icon-choice .pa-deck-icon {
-  width: 100%;
-  height: 100%;
+  width: var(--pa-picture-l);
+  height: var(--pa-picture-l);
   transition: transform 0.15s ease;
 }
 .pa-icon-choice:hover .pa-deck-icon {
@@ -780,7 +780,7 @@
 }
 .pa-deck-head {
   display: grid;
-  grid-template-columns: 120px minmax(0, 1fr) auto;
+  grid-template-columns: var(--pa-picture-xl) minmax(0, 1fr) auto;
   align-items: center;
   gap: 24px;
   padding: 24px 26px 20px;
@@ -1577,16 +1577,26 @@
   stroke-linecap: round;
 }
 
-/* Spec 0011 — a place in the Hall of Champions: a ring inside the
-   avatar's own square (nothing around it moves) and a medal on the corner
-   the presence badge leaves free. */
+/* Spec 0011 — a place in the Hall of Champions: a ring and a medal on the
+   corner the presence badge leaves free. Spec 0168 (Q2 A): the ring is drawn
+   OUTSIDE the picture (--pa-ring wide, set by Avatar), behind it, so the face
+   keeps its standard size and the box it lays out in: nothing around it
+   moves. */
 .pa-rank {
   box-sizing: border-box;
   border-radius: 50%;
+  isolation: isolate;
   --pa-ring-1: #fff1b8;
   --pa-ring-2: #f0c44c;
   --pa-ring-3: #a8741c;
   --pa-ring-glow: rgba(240, 196, 76, 0.4);
+}
+.pa-rank::before {
+  content: "";
+  position: absolute;
+  inset: calc(-1 * var(--pa-ring, 3px));
+  z-index: -1;
+  border-radius: 50%;
   background: conic-gradient(
     from 210deg,
     var(--pa-ring-1),
@@ -1987,8 +1997,8 @@
 }
 .pa-room-seat-empty {
   flex: none;
-  width: 40px;
-  height: 40px;
+  width: var(--pa-picture-s);
+  height: var(--pa-picture-s);
   box-sizing: border-box;
   border: 1px dashed #4c5563;
   border-radius: 50%;
@@ -2516,7 +2526,7 @@
 }
 .pa-chat-face {
   flex: none;
-  width: 28px;
+  width: var(--pa-picture-xs);
   padding-top: 2px;
 }
 .pa-chat-body {
@@ -3787,10 +3797,12 @@ main.pa-main.pa-account {
   align-items: center;
   gap: 22px;
 }
+/* Spec 0168 (Q4 A) -- the picture itself is XL 120; the 3 px border goes
+   outside it (126 in all, the column's own width). */
 .pa-account-face {
   display: block;
-  width: 120px;
-  height: 120px;
+  width: calc(var(--pa-picture-xl) + 6px);
+  height: calc(var(--pa-picture-xl) + 6px);
   border: 3px solid #6b5328;
   border-radius: 50%;
   line-height: 0;
@@ -4075,7 +4087,8 @@ main.pa-main.pa-account {
 }
 .pa-avatar-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
+  /* Spec 0168 (Q1): L 80 faces, each in a 92 px choice (4 px gap and 2 px edge round it). */
+  grid-template-columns: repeat(auto-fill, minmax(calc(var(--pa-picture-l) + 12px), 1fr));
   gap: 8px;
   padding: 12px;
 }
@@ -4085,8 +4098,8 @@ main.pa-main.pa-account {
   /* Square, so the round ring hugs the picture instead of stretching
      into an oval across the grid cell (owner 2026-10-28). */
   justify-self: center;
-  width: 76px;
-  height: 76px;
+  width: calc(var(--pa-picture-l) + 12px);
+  height: calc(var(--pa-picture-l) + 12px);
   padding: 4px;
   border: 2px solid transparent;
   border-radius: 50%;

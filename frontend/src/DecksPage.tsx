@@ -38,7 +38,7 @@ import { DeckIcon, iconOf, suggestedIcon } from "./deckIcons";
 import deckDefault from "./assets/deck-default.webp";
 import { DeckIconPicker } from "./DeckIconPicker";
 import { Avatar } from "./avatars";
-import { ICON, avatarOf } from "./lobbyView";
+import { ICON, PICTURE_M, PICTURE_XL, avatarOf } from "./lobbyView";
 import { useLobbyConnection } from "./shell/LobbyConnection";
 import { useAuth } from "./AuthContext";
 import { DECKS_KEY, useKept } from "./kept";
@@ -160,7 +160,7 @@ function DeckGroup({
                 onClick={() => onOpen(deck.deckId)}
               >
                 {/* Spec 0012 — the deck's icon, its owner's choice or the suggestion. */}
-                <DeckIcon name={iconOf(deck)} size={52} />
+                <DeckIcon name={iconOf(deck)} size={PICTURE_M} />
                 <span className="pa-deck-text">
                   <span className="pa-name pa-deck-name">{deck.displayName}</span>
                   <span className="pa-deck-meta">{rowLine(deck, owned)}</span>
@@ -511,7 +511,7 @@ function OpenDeck({
     <section className="pa-section pa-panel pa-deck-hero" aria-labelledby="open-heading">
       <div className="pa-deck-head">
         <span className="pa-deck-head-icon">
-          <DeckIcon name={icon} size={120} />
+          <DeckIcon name={icon} size={PICTURE_XL} />
         </span>
         <div className="pa-deck-head-text">
           {renaming ? (

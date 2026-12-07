@@ -55,14 +55,26 @@ describe("STANDINGS", () => {
 });
 
 describe("Avatar with a place", () => {
-  it("keeps its size: the ring is inside the same square", () => {
-    const { container } = render(<Avatar avatar={null} size={40} rank={2} />);
-    const wrap = container.firstElementChild as HTMLElement;
-    expect(wrap.style.width).toBe("40px");
-    expect(wrap.style.height).toBe("40px");
-    expect(wrap.className).toContain("pa-rank-2");
-    expect(screen.getByRole("img", { name: "Second place" }).textContent).toBe("2");
-  });
+  // Spec 0168 (Q2 A): the ring goes OUTSIDE the picture; the face and its box
+  // stay the standard size (was: a ring inside the square, the face 34 of 40).
+  it.each([
+    [28, 2],
+    [40, 3],
+    [56, 4],
+  ] as const)(
+    "keeps its size %i: the picture fills its square, the ring (%i px) is outside",
+    (size, ring) => {
+      const { container } = render(<Avatar avatar={null} size={size} rank={2} />);
+      const wrap = container.firstElementChild as HTMLElement;
+      expect(wrap.style.width).toBe(`${size}px`);
+      expect(wrap.style.height).toBe(`${size}px`);
+      expect(wrap.style.padding).toBe("");
+      expect(wrap.style.getPropertyValue("--pa-ring")).toBe(`${ring}px`);
+      expect(wrap.querySelector("img.pa-avatar")?.getAttribute("width")).toBe(String(size));
+      expect(wrap.className).toContain("pa-rank-2");
+      expect(screen.getByRole("img", { name: "Second place" }).textContent).toBe("2");
+    },
+  );
 
   it("without a place or a status is just the picture", () => {
     const { container } = render(<Avatar avatar={null} size={40} />);

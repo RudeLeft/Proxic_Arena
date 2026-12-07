@@ -6,6 +6,7 @@
 // suggestion from its colours, which Forge reported at import.
 
 import type { DeckSummary } from "./decks";
+import type { PictureSize } from "./pictureSizes";
 
 const files = import.meta.glob<string>("./assets/deck-icons/*.webp", {
   eager: true,
@@ -206,14 +207,17 @@ export function iconWords(name: string): string {
   return words.charAt(0).toUpperCase() + words.slice(1);
 }
 
-/** A round deck icon. Decorative beside the deck's name unless [label] is given. */
+/**
+ * A round deck icon. Decorative beside the deck's name unless [label] is given.
+ * Spec 0168 (UI-008) -- [size] is one of the five standard sizes (pictureSizes.ts).
+ */
 export function DeckIcon({
   name,
-  size = 40,
+  size,
   label,
 }: {
   name: string;
-  size?: number;
+  size: PictureSize;
   label?: string;
 }) {
   return (

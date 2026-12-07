@@ -10,6 +10,7 @@
 // button say so before anybody presses it.
 
 import { knownAvatar } from "./knownAvatars";
+import { PICTURE_M, PICTURE_S, PICTURE_XS } from "./pictureSizes";
 import type { ChatLine, DirectoryRoom, GameResult, LobbyState, PresenceUser } from "./lobby";
 import { capital, countWords } from "./words";
 
@@ -321,13 +322,25 @@ export function presenceOf(
   };
 }
 
-/** Spec 0019 F2 — the one size for pictures in lists, and deck icons in rooms (the chat's is CHAT_FACE, spec 0158). */
-export const ICON = 40;
-/** Spec 0158 (look A) -- the chat's pictures, smaller than a list's. */
-export const CHAT_FACE = 28;
+// Spec 0168 (UI-008) -- the five picture sizes live in pictureSizes.ts;
+// these are the lobby's old names for three of them.
+export {
+  PICTURE_L,
+  PICTURE_M,
+  PICTURE_S,
+  PICTURE_SIZES,
+  PICTURE_XL,
+  PICTURE_XS,
+  inRail,
+} from "./pictureSizes";
+export type { PictureSize, RailSize } from "./pictureSizes";
+/** Spec 0019 F2 — the one size for pictures in lists, and deck icons in rooms: S (spec 0168). */
+export const ICON = PICTURE_S;
+/** Spec 0158 (look A) -- the chat's pictures, smaller than a list's: XS (spec 0168). */
+export const CHAT_FACE = PICTURE_XS;
 
-/** Spec 0020 — the one size for featured pictures: lobby seats, the Hall's places and belt. */
-export const SEAT_AVATAR = 56;
+/** Spec 0020 — the one size for featured pictures: lobby seats, the Hall's places and belt: M (spec 0168). */
+export const SEAT_AVATAR = PICTURE_M;
 
 /** Spec 0011 — a place in the Hall of Champions: 1st, 2nd, 3rd or dead last. */
 export type Rank = 1 | 2 | 3 | "last";

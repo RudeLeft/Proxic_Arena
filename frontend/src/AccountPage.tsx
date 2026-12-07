@@ -35,7 +35,7 @@ import { BadgeChips } from "./hallChips";
 import { HallSymbols } from "./hallSymbols";
 import { HALL_KEY, useKept } from "./kept";
 import { learnAvatars } from "./knownAvatars";
-import { avatarOf } from "./lobbyView";
+import { PICTURE_L, PICTURE_XL, avatarOf } from "./lobbyView";
 import { useLobbyConnection } from "./shell/LobbyConnection";
 import { playChime, setSoundsOn, soundsOn } from "./sounds";
 import { countWords, ordinalNumber } from "./words";
@@ -154,7 +154,7 @@ function ProfilePanel() {
         <div className="pa-account-me">
           <span className="pa-account-face">
             {/* The one avatar fetched on arrival, as before (P11-E2); asked for at once. */}
-            <Avatar avatar={current} size={120} label="Your avatar" eager first />
+            <Avatar avatar={current} size={PICTURE_XL} label="Your avatar" eager first />
           </span>
           <div className="pa-account-me-text">
             <div className="pa-name pa-account-name">{user.displayName}</div>
@@ -204,7 +204,7 @@ function ProfilePanel() {
                 aria-label={`Avatar ${index + 1}`}
                 onClick={() => void choose(avatar)}
               >
-                <Avatar avatar={avatar} size={64} />
+                <Avatar avatar={avatar} size={PICTURE_L} />
               </button>
             ))}
         </div>

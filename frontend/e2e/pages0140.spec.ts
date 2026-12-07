@@ -99,6 +99,8 @@ test("F-0140-A/C/D/E/F: titles stand alone, Open Hall of Champions, the deck pic
     };
   });
   expect(face.picture).toEqual(face.ring);
+  // F-0168-B: the picture itself is XL 120 (spec 0168 Q4 A), the border outside it.
+  expect(face.picture.slice(2)).toEqual([120, 120]);
 
   // Admin, every section.
   await page.goto("/admin");

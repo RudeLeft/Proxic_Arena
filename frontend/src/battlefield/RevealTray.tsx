@@ -17,6 +17,7 @@ import { BigCard } from "./QuestionWindows";
 import { ManaText, symbolUrl } from "./ManaCost";
 import { PeekFoot, usePeek } from "./GameWindow";
 import { DungeonPicture } from "./playerMarks";
+import { PICTURE_XS, type PictureSize } from "../pictureSizes";
 
 /** Where a revealed card went, as the tray says it. */
 export function wentWords(to: string | null | undefined): string | null {
@@ -303,7 +304,7 @@ export function RevealTray({
   /** Phase 9 Amendment 12 -- a report's acting player: their picture and name. */
   who?: { name: string; face: ReactNode } | null;
   /** Spec 0088 (Q3 C) -- any report's acting player, by seat (the rows' smaller medallions). */
-  whoOf?: (seat: number | null, size?: number) => { name: string; face: ReactNode } | null;
+  whoOf?: (seat: number | null, size?: PictureSize) => { name: string; face: ReactNode } | null;
   reveal: SnapshotReveal;
   geometry: Geometry;
   /** A question's window holds the bottom: the tray waits at the top. */
@@ -430,7 +431,7 @@ export function RevealTray({
             <ReportRow
               key={r.key}
               report={r}
-              who={whoOf?.(r.by ?? null, 32) ?? null}
+              who={whoOf?.(r.by ?? null, PICTURE_XS) ?? null}
               artUrl={artUrl}
               onOpen={() => setOpened({ at: reveal.key, key: r === reveal ? null : r.key })}
               n={order.get(r.key) ?? 0}

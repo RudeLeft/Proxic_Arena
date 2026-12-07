@@ -15,6 +15,7 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import type { Decision, DecisionEarlier, DecisionOption, Snapshot, SnapshotCard } from "../match";
 import { hintFor, targetWords } from "../matchText";
+import { PICTURE_XS, type PictureSize } from "../pictureSizes";
 import { SharpCard, closeUpOf } from "../closeUp";
 import { CardFace, figure, lookOf, shortType } from "./Board";
 import { capital, countWords, numberWord, timesWord } from "../words";
@@ -379,7 +380,7 @@ export interface Common {
   artUrl: (art: string) => string;
   onAnswer: (actionId: string | null) => void;
   /** Spec 0112 -- a player's medallion and name, by seat (the report windows' own). */
-  whoOf?: (seat: number | null, size?: number) => { name: string; face: ReactNode } | null;
+  whoOf?: (seat: number | null, size?: PictureSize) => { name: string; face: ReactNode } | null;
 }
 
 /** "A", "A and B", "A, B and C". */
@@ -418,7 +419,7 @@ export function EarlierLines({
   return (
     <div className="gs-earlier" role="group" aria-label="Sacrificed before you">
       {rows.map((row) => {
-        const who = whoOf?.(row.seat, 32) ?? null;
+        const who = whoOf?.(row.seat, PICTURE_XS) ?? null;
         const name =
           board.players.find((p) => p.seat === row.seat)?.name ?? who?.name ?? "A player";
         return (

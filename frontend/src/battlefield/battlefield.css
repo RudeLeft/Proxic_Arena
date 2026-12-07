@@ -1436,10 +1436,12 @@
   margin-right: 4px;
   pointer-events: none;
 }
-.bf-stack-n,
-.bf-stack-by {
+.bf-stack-n {
   width: calc(var(--card-h) * 0.15);
   height: calc(var(--card-h) * 0.15);
+}
+.bf-stack-n,
+.bf-stack-by {
   flex: none;
   border-radius: 50%;
   box-shadow: 0 2px 6px rgb(0 0 0 / 70%);
@@ -1470,7 +1472,13 @@
   background: #e0a44a;
   color: #1a1206;
 }
+/* Spec 0168 (Q5 A, AGENTS UI-008) -- who cast it: XS 28 on a 1080-high
+   screen, growing with the table. The tag is drawn at 1.5 times its own size
+   whatever the card's (.bf-stack-tag: the slot's scale times 1.5 over it),
+   so the face is sized at a third less inside it. */
 .bf-stack-by {
+  width: calc(var(--pa-picture-xs) * var(--bf-table-scale, 1) / 1.5);
+  height: calc(var(--pa-picture-xs) * var(--bf-table-scale, 1) / 1.5);
   order: -1;
   box-sizing: border-box;
   border: 2px solid #0d1117;
