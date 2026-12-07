@@ -131,6 +131,57 @@ class InvitationGraceTest {
         }
 
     /**
+     * Maintenance fix 2026-12-06 (owner, by prompt) -- a player who has
+     * gone offline is still named by their display name: in the "Invited"
+     * the host's reload re-sends (InvitationDesk.resend) and in the ending
+     * when the grace runs out (InvitationDesk.end). Spec 0154 dropped the
+     * username from PresenceEntry and InvitationDesk.entry still passed
+     * "" first, so the name arrived empty (and sat in the avatar field).
+     */
+    @Test
+    fun `an invitation to a player gone offline names them by display name`() =
+        runBlocking {
+            val source = database!!.dataSource()
+            val rooms = RoomService(source, DeckAuthorization(source))
+            val names = AccountNames(source)
+            val lobby =
+                LobbyService(LobbyHub(), rooms, accounts = { names.active() }, offlineGrace = Duration.ofMillis(400))
+            val host = user("RudeLeft")
+            val guest = user("Pat")
+            rooms.create(host.userId)
+            val hostSession = lobby.open("h1", host, Channel(Channel.UNLIMITED))
+            lobby.open("g", guest, Channel(Channel.UNLIMITED))
+            hostSession.handle(
+                "INVITE",
+                buildJsonObject {
+                    put("type", "INVITE")
+                    put("userId", guest.userId.toString())
+                },
+            )
+
+            // Pat leaves; the host reloads inside the grace and is re-sent the invitation.
+            lobby.close("g", guest)
+            lobby.close("h1", host)
+            val reloaded = Channel<Frame>(Channel.UNLIMITED)
+            lobby.open("h2", host, reloaded)
+            val sent = reloaded.next("INVITATION_SENT")!!
+            assertEquals(
+                guest.displayName,
+                sent["to"]!!.jsonObject["displayName"]?.jsonPrimitive?.content,
+                "the re-sent invitation names the offline player: $sent",
+            )
+
+            // The grace runs out: the ending names Pat too.
+            val ended = reloaded.next("INVITATION_ENDED")!!
+            assertEquals("OFFLINE", ended["reason"]!!.jsonPrimitive.content)
+            assertEquals(
+                guest.displayName,
+                ended["other"]!!.jsonObject["displayName"]?.jsonPrimitive?.content,
+                "the ending names the offline player: $ended",
+            )
+        }
+
+    /**
      * Spec 0054 -- inviting is something happening in the host's room: the
      * room's idle clock starts again (the same hook a chat line uses).
      */

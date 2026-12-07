@@ -38,9 +38,12 @@ class InvitationDesk(
      */
     private val activity: (UUID) -> Boolean = { false },
 ) {
+    // An offline player keeps their display name. Spec 0154 removed the
+    // username, the old first name field; the "" left here put the name in
+    // the avatar field and sent an empty name (fixed 2026-12-06).
     private fun entry(userId: UUID): PresenceEntry? {
         val online = hub.entryFor(userId)
-        return online ?: nameOf(userId)?.let { PresenceEntry(userId, "", it) }
+        return online ?: nameOf(userId)?.let { PresenceEntry(userId, it) }
     }
 
     /** Tell both sides that [invitation] is over, and why. */
