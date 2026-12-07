@@ -83,7 +83,7 @@ class HallCacheTest {
 
     @Test
     fun `the places are worked out again when the Belt falls due, with nothing else changed`() {
-        // A wins the Belt from B on 10 November, then plays nothing: it falls
+        // A wins the Belt from C on 10 November, then plays nothing: it falls
         // due on the 17th and goes to the season's other leader, C.
         val games =
             listOf(

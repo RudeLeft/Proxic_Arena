@@ -36,7 +36,7 @@ import kotlin.test.assertTrue
  * and nothing about signing in, signing out, changing a password,
  * or an administrator disabling an account.
  *
- * The second test is the one that matters. §3.95 forbids logging a
+ * The last test is the one that matters. §3.95 forbids logging a
  * password, a raw session token, a CSRF token or a password hash,
  * and a prohibition nothing checks is a prohibition until somebody
  * adds a helpful `log.info("login for $u with $p")`. This captures
@@ -137,7 +137,7 @@ class AuthEventsTest {
                 )
             }
 
-            // §3.96 — the attempted username IS recorded, which is
+            // §3.96 — the attempted email IS recorded, which is
             // what makes a brute-force attempt legible.
             assertTrue(
                 recorded.any { it.contains("event=LOGIN_FAILURE") && it.contains("rudeleft") },

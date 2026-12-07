@@ -19,9 +19,11 @@ import kotlin.test.assertTrue
 /**
  * The administration tool — PHASE_03 §3.56–§3.64, §3.110, §3.139.
  *
- * This tool is the only way an account comes into existence, and
- * the only way to recover one. Both facts make its refusals more
- * important than its successes.
+ * In Phase 3 this tool was the only way an account came into
+ * existence, and the only way to recover one (the Admin page and
+ * invites came later). It is still the host's way in when no admin
+ * can sign in, which makes its refusals more important than its
+ * successes.
  */
 class AdminToolTest {
     private var container: FreshDatabase? = null

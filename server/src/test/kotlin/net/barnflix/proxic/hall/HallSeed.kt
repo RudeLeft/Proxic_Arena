@@ -53,7 +53,7 @@ object HallSeed {
     /**
      * [count] finished games between [players], evenly spread over the [span]
      * up to [until] (oldest first), each seat on a deck its player owns; about
-     * one in ten a draw and one in eight won by a concession. Seeded, so a
+     * one in ten a draw and one in ten won by a concession. Seeded, so a
      * measure sees the same games every run.
      */
     fun games(

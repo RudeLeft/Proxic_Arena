@@ -38,7 +38,7 @@ class DatabaseTest {
     @BeforeTest
     fun start() {
         requireDocker()
-        // Pinned tag, not `latest` (§1.5, §1.56).
+        // TestPostgres pins the image by digest, not `latest` (§1.5, §1.58).
         container =
             TestPostgres.fresh(migrated = false)
     }
@@ -133,8 +133,8 @@ class DatabaseTest {
                             // Phase 6: match, match_participant. This
                             // is the match RECORD, not match history: it
                             // says what is running and what ran, and
-                            // §6.186 still forbids a history UI, a
-                            // replay system and ratings.
+                            // §6.186 kept a match history UI and a
+                            // replay system out of Phase 6.
                             // Phase 7 (§7.67, Amendment 9): sign_in_event
                             // and admin_action, what the Admin page reads.
                             // Records of attempts and of administrators'
@@ -149,6 +149,8 @@ class DatabaseTest {
                             // Spec 0022: deck_token, a deck's token pictures.
                             // Spec 0026: password_reset, emailed reset links.
                             // Spec 0039: bug_report, players' reports and ideas.
+                            // Spec 0048: belt_reset, Admin's Reset the Belt.
+                            // Spec 0051: deck_crop_art, each picture's art crop.
                             // Spec 0136: match_player_numbers, each finished
                             // game's public numbers per player (life, damage,
                             // spells, tokens...), saved with its result.
@@ -163,8 +165,8 @@ class DatabaseTest {
                             // Spec 0158: chat_message and chat_reaction, the
                             // kept chat (owner 2026-12-06): the lobby's last
                             // 100 lines, a game's while it exists.
-                            // Still forbidden until their own phases:
-                            // friends, ratings, spectators.
+                            // Still no table for friends, ratings or
+                            // spectators.
                             assertEquals(
                                 listOf(
                                     "account_invite",

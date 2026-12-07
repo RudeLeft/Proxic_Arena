@@ -366,7 +366,7 @@ class RoomServiceTest {
         assertEquals(hostDeck, after.member(guest)!!.selectedDeckId)
     }
 
-    /** §5.41 — ready needs a deck. */
+    /** §5.56 — ready needs a deck. */
     @Test
     fun `a member cannot ready up without a deck`() {
         val room = roomWithBoth()

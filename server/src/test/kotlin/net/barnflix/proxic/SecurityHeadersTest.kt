@@ -11,11 +11,11 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 /**
- * Security headers and CSP — PHASE_03 §3.99–§3.103.
+ * Security headers and CSP — PHASE_03 §3.99–§3.100.
  *
  * The failure these guard against is quiet: a header that stops being
- * sent is invisible until something exploits its absence. §3.102 asks
- * for a test that detects the headers going missing, and §3.103 for a
+ * sent is invisible until something exploits its absence. So these
+ * tests detect the headers going missing, and §3.100 asks for a
  * policy no stricter than the app can actually run under — so the
  * relaxations are asserted too, and a change that silently widens the
  * policy fails here rather than in production.
@@ -58,7 +58,7 @@ class SecurityHeadersTest {
     }
 
     /**
-     * §3.102 — every response, not just the HTML page.
+     * §3.99 — every response, not just the HTML page.
      *
      * An API response is the one most likely to be fetched, framed or
      * sniffed, and a static asset is the one most likely to be served
@@ -103,7 +103,7 @@ class SecurityHeadersTest {
         }
 
     /**
-     * §3.103 — the relaxations are deliberate and bounded.
+     * §3.100 — the relaxations are deliberate and bounded.
      *
      * Each assertion here is a decision recorded as a test: widening
      * the policy to 'unsafe-eval', inline script or a remote origin

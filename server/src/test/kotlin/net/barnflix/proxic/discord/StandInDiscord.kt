@@ -62,7 +62,7 @@ class StandInDiscord : AutoCloseable {
         val auth: String? = null,
     )
 
-    /** The one server this Discord has; another ID is "Unknown Guild" (spec 0155 Amendment 1 changes it). */
+    /** The one server this Discord has; another ID's channels are a 404 (spec 0155 Amendment 1 changes it). */
     @Volatile var guildId = "100000000000000001"
 
     /** Only this bot key is let in while set (401 and gateway close 4004 otherwise); any key when null. */

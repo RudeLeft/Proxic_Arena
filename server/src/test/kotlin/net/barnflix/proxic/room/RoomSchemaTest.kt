@@ -211,7 +211,7 @@ class RoomSchemaTest {
     }
 
     /**
-     * §5.41, §5.42 — ready without a deck is not a state that should
+     * §5.56 — ready without a deck is not a state that should
      * exist. The service will also refuse it, with an explanation;
      * this makes it unrepresentable rather than merely unlikely.
      */
@@ -250,7 +250,7 @@ class RoomSchemaTest {
         )
     }
 
-    /** Closing a room takes its members with it, not the users. */
+    /** Deleting a room takes its members with it, not the users. */
     @Test
     fun `deleting a room removes its members and leaves the accounts`() {
         val roomId = room()
@@ -311,7 +311,7 @@ class RoomSchemaTest {
         assertEquals(3, count("SELECT count(*) FROM match_setup"))
     }
 
-    /** §5.122 — a setup status outside the three is not writable. */
+    /** §5.114 — a setup status outside the three is not writable. */
     @Test
     fun `a setup status outside the lifecycle is refused`() {
         val roomId = room()

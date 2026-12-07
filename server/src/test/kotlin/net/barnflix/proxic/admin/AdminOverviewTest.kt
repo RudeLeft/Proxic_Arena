@@ -136,7 +136,7 @@ class AdminOverviewTest {
                     "playing" to "0",
                     "games" to "0",
                     "gamesToday" to "0",
-                    // pat, nobody-here, rudeleft: by the name tried, in any case.
+                    // pat, nobody-here, rudeleft: by the email tried, in any case.
                     "signInNames" to "3",
                     "signedInToday" to "2",
                     "failedToday" to "2",

@@ -31,7 +31,7 @@ class SocketCompressionTest {
     private fun negotiate(vararg offers: WebSocketExtensionHeader) =
         SocketCompression.install {}.let { it to it.serverNegotiation(offers.toList()) }
 
-    /** A board-like message: 12 KB of JSON whose cards repeat, as a real board's do. */
+    /** A board-like message: about 9 KB of JSON whose cards repeat, as a real board's do. */
     internal fun board(revision: Int): String =
         buildString {
             append("""{"type":"MATCH_SNAPSHOT","payload":{"stateRevision":$revision,"cards":[""")

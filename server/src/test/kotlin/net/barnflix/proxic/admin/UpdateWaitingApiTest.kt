@@ -170,7 +170,7 @@ class UpdateWaitingApiTest {
             assertTrue(idle.contains("\"safe\":true"), idle)
 
             wsClient.webSocket("/ws/user", { header(HttpHeaders.Cookie, "$SESSION_COOKIE=${pat.token}") }) {
-                // The last thing a connection is sent on arrival: its welcome is done.
+                // Sent on arrival after the welcome's UPDATE_WAITING: that one is past.
                 assertNotNull(await("STANDINGS"))
 
                 assertEquals(HttpStatusCode.OK, switch(admin, on = true).status)

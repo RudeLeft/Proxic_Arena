@@ -156,7 +156,6 @@ class SocketCompressionWireTest {
                 assertEquals(0, b0 and RSV1, "no RSV1")
                 assertTrue(String(payload).contains("HELLO"))
             }
-            // An offer we can't honour is the same as none.
             RawSocket(port, "/ws/system", "permessage-deflate; server_no_context_takeover").use { ws ->
                 assertEquals(
                     "permessage-deflate; client_no_context_takeover; server_no_context_takeover",
@@ -164,6 +163,7 @@ class SocketCompressionWireTest {
                 )
                 assertEquals(RSV1, ws.read().first and RSV1)
             }
+            // An offer we can't honour is the same as none.
             RawSocket(port, "/ws/system", "permessage-deflate; server_max_window_bits=10").use { ws ->
                 assertNull(ws.responseHeaders["sec-websocket-extensions"])
                 assertEquals(0, ws.read().first and RSV1)

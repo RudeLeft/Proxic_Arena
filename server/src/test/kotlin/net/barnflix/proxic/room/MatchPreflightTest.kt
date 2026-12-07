@@ -319,8 +319,8 @@ class MatchPreflightTest {
     }
 
     /**
-     * A deck with 60 cards across 15 distinct names, or 61 with one
-     * name appearing five times.
+     * A deck of [total] cards, four copies of each name (five with
+     * [fiveOfOne]); with [withEntries] false, no entries are stored.
      */
     private fun deckOf(
         total: Int,

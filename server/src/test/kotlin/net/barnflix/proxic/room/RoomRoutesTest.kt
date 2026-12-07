@@ -418,7 +418,7 @@ class RoomRoutesTest {
             assertEquals("DECK_NOT_USABLE", response.errorCode())
         }
 
-    /** §5.41 — and the database CHECK agrees: ready needs a deck. */
+    /** §5.56 — and the database CHECK agrees: ready needs a deck. */
     @Test
     fun `readying without a deck is refused`() =
         testApplication {
@@ -736,7 +736,7 @@ class RoomRoutesTest {
             assertEquals(HttpStatusCode.NotFound, response.status)
         }
 
-    /** §5.37, §5.94 — the server owns the preset list. */
+    /** §5.32, §5.94 — the server owns the preset list. */
     @Test
     fun `the preset list is Open Format only`() =
         testApplication {
