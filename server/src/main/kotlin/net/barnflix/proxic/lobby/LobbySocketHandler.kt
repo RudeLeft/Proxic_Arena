@@ -131,7 +131,10 @@ class LobbyService(
     @Volatile
     var voiceYou: (UUID) -> net.barnflix.proxic.discord.VoiceYou? = { null }
 
-    /** Spec 0156 — a player chose to leave their room (Discord: back to Lobby). Never waits. */
+    /**
+     * Spec 0156 — a player chose to leave their room (Discord: back to Lobby). Never waits.
+     * Amendment 1: the third value is true when that closed the room (everyone in its voice goes).
+     */
     @Volatile
     override var leftRoom: (UUID, UUID, Boolean) -> Unit = { _, _, _ -> }
 

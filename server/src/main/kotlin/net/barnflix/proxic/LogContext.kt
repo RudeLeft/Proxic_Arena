@@ -16,7 +16,9 @@ import org.slf4j.MDC
  *   player_id      Phase 6
  *   error_code     attached when a failure is reported
  *
- * The later ones are declared here now, unused, on purpose. A log
+ * The later ones were declared here before any code set them, on
+ * purpose (session_id and player_id are set now; match_id is still
+ * set by nothing in the server). A log
  * field added after the code that should set it tends to be
  * populated in some paths and not others, and the gap is invisible
  * until the day a match misbehaves and the lines that matter have no

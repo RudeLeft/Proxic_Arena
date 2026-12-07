@@ -178,18 +178,9 @@ internal class MatchRecords(
         }
 
     /**
-     * §6.162, TERMINATED — somebody ended this match deliberately.
-     *
-     * "Intentional operational termination that is not itself a
-     * Forge game result", in §6.17's words, so `result_summary`
-     * stays NULL. §6.153 is explicit that Arena must not declare
-     * the opponent the winner without Forge's result, and an
-     * abandoned game has none: nobody won it.
-     *
-     * Conditional on the match still being live, which makes it
-     * idempotent and stops a late abandon overwriting a real
-     * result with a termination. Returns whether this call was
-     * the one that ended it.
+     * Spec 0056 — the server stopped under this match: FAILED_RUNTIME,
+     * no result. Conditional on the match still being live; returns
+     * whether this call was the one that ended it.
      */
     fun recordServerStopped(
         matchId: UUID,
@@ -208,6 +199,20 @@ internal class MatchRecords(
                 }
         }
 
+    /**
+     * §6.162, TERMINATED — somebody ended this match deliberately.
+     *
+     * "Intentional operational termination that is not itself a
+     * Forge game result", in §6.17's words, so `result_summary`
+     * stays NULL. §6.153 is explicit that Arena must not declare
+     * the opponent the winner without Forge's result, and an
+     * abandoned game has none: nobody won it.
+     *
+     * Conditional on the match still being live, which makes it
+     * idempotent and stops a late abandon overwriting a real
+     * result with a termination. Returns whether this call was
+     * the one that ended it.
+     */
     fun recordTerminated(
         matchId: UUID,
         at: Instant,

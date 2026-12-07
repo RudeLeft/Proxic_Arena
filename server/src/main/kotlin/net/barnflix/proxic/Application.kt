@@ -521,7 +521,7 @@ private val GUARDED_API =
         "/api/match-presets",
         "/api/hall",
         "/api/reports",
-        "/api/voice", // spec 0155: the Voice Chat box's pictures
+        "/api/voice", // spec 0155: the Voice Chat box's pictures; 0156: Link Discord and the move
     )
 
 /**

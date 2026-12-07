@@ -78,7 +78,7 @@ fun watchingMessage(
 /** §7.55 — the concession is on its way to Forge; the game's end follows as MATCH. */
 fun concedeAcceptedMessage(): JsonObject = concedeMessage("CONCEDE_ACCEPTED", null)
 
-/** §7.55 — not taken, and why (NOT_A_PLAYER, UNREACHABLE, NOT_STARTED, GAME_OVER). */
+/** §7.55 — not taken, and why (NOT_A_PLAYER, UNREACHABLE; the worker's NOT_STARTED, GAME_OVER, NO_GAME, NO_SEAT). */
 fun concedeRefusedMessage(reason: String): JsonObject = concedeMessage("CONCEDE_REFUSED", reason)
 
 /**
@@ -86,7 +86,8 @@ fun concedeRefusedMessage(reason: String): JsonObject = concedeMessage("CONCEDE_
  * why (NOT_AWAY, NOT_A_PLAYER, UNREACHABLE). Its own type, so the page
  * never says "You conceded" to the player who stayed. Spec 0127 -- also
  * sent later, after AWAY_END_ACCEPTED, when the game refused that
- * concession (the worker's reason: NOT_STARTED, GAME_OVER, NO_SEAT).
+ * concession (the worker's reason: GAME_OVER, NO_GAME, NO_SEAT; spec 0128 --
+ * NOT_STARTED ends the game with no winner instead, MatchDecisions).
  */
 fun awayEndMessage(refusal: String?): JsonObject {
     val type = if (refusal == null) "AWAY_END_ACCEPTED" else "AWAY_END_REFUSED"

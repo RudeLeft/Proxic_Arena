@@ -672,7 +672,10 @@ class Sessions(
             }
         }
 
-    /** Open a session and return the token. Called only by [Accounts.login]. */
+    /**
+     * Open a session and return the token. Called only by [Accounts.login],
+     * [Invites.join] and [PasswordResets.redeem].
+     */
     internal fun open(userId: UUID): Pair<UUID, String> {
         val token = SessionTokens.generate()
         val sessionId = UUID.randomUUID()

@@ -170,7 +170,8 @@ class PictureCleanup(
         private val SHA = Regex("[0-9a-f]{64}")
 
         /**
-         * A picture's files in each folder: the original (PNG or JPEG), the
+         * A picture's files in each folder: the original (PNG, JPEG or, since
+         * spec 0147, WebP), the
          * older copies, and since spec 0121 the WebP copies and the mark that
          * one was no lighter than the original.
          */

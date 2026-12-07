@@ -348,7 +348,8 @@ class MatchWorker(
      *
      * False rather than a throw when the pipe is gone: the caller
      * tells the player "the game did not receive that", which is
-     * the truth. [answer] and [search] are the two frames.
+     * the truth. Every frame after the start goes this way: [answer],
+     * [search], [concede], [watched], [reportsClosed] and [hold].
      */
     internal fun forward(
         frame: JsonObject,

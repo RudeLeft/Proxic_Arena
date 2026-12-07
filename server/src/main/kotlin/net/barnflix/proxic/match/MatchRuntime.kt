@@ -23,8 +23,8 @@ import javax.sql.DataSource
 //
 // §6.162 — one match per process, so a crash takes one match with
 // it. The map is the only thing that knows they exist, which is
-// also why §6.122 (a restart invalidates running matches) will
-// matter: after a restart there are no processes, and any match
+// also why §6.157 (a restart invalidates running matches,
+// MatchRecovery) matters: after a restart there are no processes, and any match
 // still claiming to be RUNNING is lying.
 
 class MatchRuntime(
@@ -230,7 +230,7 @@ class MatchRuntime(
      * The authorisation is [LiveMatch]'s; this only finds the
      * match. A match this process is not running is UNREACHABLE
      * rather than NOT_PENDING: the difference matters to whoever
-     * reads the log after a restart (§6.122).
+     * reads the log after a restart (§6.157).
      */
     fun answer(
         matchId: UUID,
@@ -244,7 +244,7 @@ class MatchRuntime(
             // did not receive that" and the two causes look
             // identical from the browser: a match this process
             // never started (a restart threw its workers away,
-            // §6.122) or one that has already ended.
+            // §6.157) or one that has already ended.
             log.warn("match $matchId: an answer arrived for a match this process is not running")
             return DecisionRefusal.UNREACHABLE
         }

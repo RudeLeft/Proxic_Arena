@@ -15,8 +15,8 @@ import net.barnflix.proxic.ServerConfig
 
 // The sign-up page's two questions — spec 0014 (owner 2026-10-25).
 //
-// The only account routes a stranger can reach (SignedInGate lets these
-// two through): "is this link alive?" and "make my account". Both are
+// Two of the account routes a stranger can reach (SignedInGate's
+// OPEN_POSTS): "is this link alive?" and "make my account". Both are
 // throttled like sign-in, and every dead or wrong link gets the same
 // answer, so a guesser learns nothing.
 

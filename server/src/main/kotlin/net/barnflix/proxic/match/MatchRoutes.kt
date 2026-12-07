@@ -19,7 +19,8 @@ import java.util.UUID
 
 // Match routes — PHASE_06 §6.10, §6.11, §6.114.
 //
-// Two endpoints. Starting a match, and finding the one you are in.
+// Starting a match and finding the one you are in; also abandoning one,
+// watching a room's game, one match by id, and its pictures.
 //
 // §6.10 is the rule that shapes the request body: the browser
 // supplies ONLY the setup reference. Not participants, not seats,

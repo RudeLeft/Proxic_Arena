@@ -16,7 +16,8 @@ import java.util.UUID
 //   again; every other one is cleared at once ("leftover table channels").
 // - A room open with no channel: one is made, named as the room.
 // - A room gone: its channel waits [closeDelay] (one minute), then everyone
-//   still in it is moved to Lobby, then it is deleted.
+//   still in it is moved to Lobby, then it is deleted. A room its host
+//   closed skips the minute (spec 0156 Amendment 1, [closeAtOnce]).
 // - Discord down (no answer, a server error, a refused key, a long rate
 //   limit): every call stops until the wait is over; the pages are told the
 //   buttons are off. One table refused a channel: that table goes without.

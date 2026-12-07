@@ -28,7 +28,7 @@ import java.util.concurrent.atomic.AtomicReference
  * pending decision is a property of a blocked call stack inside a
  * worker process, so it lives exactly as long as that process and
  * is rebuilt from the worker on restart rather than persisted
- * (§6.122 invalidates running matches after a restart precisely
+ * (§6.157 invalidates running matches after a restart precisely
  * because nothing here survives one).
  */
 class LiveMatch(

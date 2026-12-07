@@ -360,7 +360,8 @@ class CardResolver(
         val process =
             ProcessBuilder(command(jar))
                 // Forge logs its 33,980-script load to stderr. Discarded
-                // here; Phase 6 will want it captured per match.
+                // here; a match's worker keeps its own, in match-logs/
+                // (MatchWorker.kt's stderrTarget).
                 .redirectError(ProcessBuilder.Redirect.DISCARD)
                 .start()
 

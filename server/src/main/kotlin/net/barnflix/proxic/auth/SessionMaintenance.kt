@@ -60,8 +60,8 @@ class SessionMaintenance(
     /**
      * One sweep.
      *
-     * Internal so a test can run it directly rather than waiting an
-     * hour for the scheduler to prove anything.
+     * Internal so a test can run it directly rather than waiting
+     * hours for the scheduler to prove anything.
      */
     internal fun sweep(): Int {
         val purged = sessions.purgeExpiredSessions()

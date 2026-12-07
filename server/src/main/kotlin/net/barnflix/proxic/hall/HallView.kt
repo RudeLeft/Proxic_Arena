@@ -4,9 +4,10 @@ import kotlinx.serialization.EncodeDefault
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.Serializable
 
-// What GET /api/hall answers — spec 0018. Players by id only: names and
-// pictures come from the PLAYERS list the page already has (as spec
-// 0011's STANDINGS do), so a renamed player is renamed here too.
+// What GET /api/hall answers — spec 0018. Players by id only: names
+// come from the PLAYERS list the page already has (as spec 0011's
+// STANDINGS do), so a renamed player is renamed here too; since P11-E2
+// their pictures come with the answer (HallView.avatars).
 
 @Serializable
 data class DeckView(

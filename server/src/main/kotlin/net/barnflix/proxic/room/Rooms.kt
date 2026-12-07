@@ -19,7 +19,7 @@ enum class RoomStatus {
      * was not one, which the Phase 6 lock review caught: the §6.185
      * exit gate requires the transition and the schema forbade it.
      *
-     * The expiry sweep filters on OPEN and READY_FOR_MATCH, so a
+     * The idle-room sweep (RoomIdle.lobbyRooms) filters on OPEN and READY_FOR_MATCH, so a
      * room in a match is safe from it without anything being added.
      */
     IN_MATCH,

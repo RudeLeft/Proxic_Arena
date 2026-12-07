@@ -6,7 +6,7 @@ package net.barnflix.proxic.match
 //
 // A seat is DROPPED when its user has no open player connection to the match
 // any more (the last tab closed, a refresh, a ping timeout: Ktor closes a
-// player's connection 5 s after its last pong, MatchSocket). Two tabs: either
+// player's connection 5 s after its last pong, PlayerOpen.kt). Two tabs: either
 // one open keeps the seat. A seat that never connected never drops (the game
 // waits on its questions anyway). Spectators never count: only players'
 // connections come here.

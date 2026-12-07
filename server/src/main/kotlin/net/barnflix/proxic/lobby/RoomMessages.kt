@@ -12,9 +12,9 @@ import java.util.UUID
 // What the socket says about a ROOM — PHASE_05 §5.76, §5.79, §5.81.
 //
 // Split from LobbyMessages, which speaks about the lobby: who is
-// here, who invited whom, who said what. These three are about one
-// room and its membership, and detekt was right that one file was
-// carrying both vocabularies.
+// here, who invited whom, who said what. These are about one room, its
+// membership and its match (UPDATE_WAITING, spec 0056, sits here too),
+// and detekt was right that one file was carrying both vocabularies.
 
 /**
  * Serializing the room view. `encodeDefaults` matches the socket's

@@ -57,7 +57,7 @@ internal data class QueueLimits(
     val messages: Int = 1_000,
 )
 
-/** What one connection is sent, in order (MatchHub, MatchSocket, Spectating). */
+/** What one connection is sent, in order (MatchHub, MatchSocket, PlayerOpen, MatchResume, MatchPauses, Spectating). */
 internal sealed interface Outgoing {
     /** A message as the hub sends it: a board through the connection's BoardStream, anything else as [text]. */
     class Message(

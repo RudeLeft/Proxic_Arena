@@ -10,9 +10,10 @@ import java.io.File
  * reported as "unconfigured" rather than "ok" -- a green light nobody
  * earned is worse than a red one.
  *
- * Phase 1 has no database driver and no worker wired up yet, so those
- * checks are honest placeholders that say so. They become real in
- * their own phases, and the shape does not change when they do.
+ * Phase 1 began with no database and no worker wired up, and these
+ * checks said so. Both are real now (a SELECT 1 round trip,
+ * Database.health; a worker handshake at startup, ForgeWorker.probe),
+ * and the shape did not change when they became so.
  */
 class HealthChecks(
     private val config: ServerConfig,

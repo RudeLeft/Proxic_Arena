@@ -311,9 +311,9 @@ fun Route.deckRoutes(
             // Prefer the display derivative; fall back to the
             // original, which is what exists when the derivative was
             // no smaller (see ArtStore). Spec 0008's zoom asks for the
-            // full scan (?size=full), as the game's close look does,
-            // under the same check -- a size is no more visible than
-            // its picture.
+            // close-up (?size=full: the close-up copy, else the scan),
+            // as the game's close look does, under the same check -- a
+            // size is no more visible than its picture.
             val full = call.request.queryParameters["size"] == "full"
             val file =
                 artStore.fileFor(assetId, closeUp = full)

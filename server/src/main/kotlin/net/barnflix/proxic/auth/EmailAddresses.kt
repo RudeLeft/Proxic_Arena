@@ -56,7 +56,8 @@ class EmailAddresses(
 
     /**
      * Spec 0146 — every active administrator's address, for "update ready,
-     * safe to update now". Accounts with no address are left out.
+     * safe to update now" (and spec 0148's report emails). Accounts with no
+     * address are left out.
      */
     fun administrators(): List<String> =
         dataSource.connection.use { connection ->

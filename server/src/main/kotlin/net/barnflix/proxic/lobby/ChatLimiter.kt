@@ -45,7 +45,7 @@ class ChatLimiter(
         return true
     }
 
-    /** Drop idle buckets; called by the same sweep as session cleanup. */
+    /** Drop idle buckets; called by LobbyService.sweep, on the room sweep's tick (RoomMaintenance). */
     fun evictIdle() {
         val cutoff = clock().minus(Duration.ofMinutes(10))
         buckets.entries.removeIf { it.value.lastRefill.isBefore(cutoff) }

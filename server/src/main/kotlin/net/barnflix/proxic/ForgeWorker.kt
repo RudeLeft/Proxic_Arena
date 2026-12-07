@@ -116,7 +116,7 @@ class ForgeWorker(
                 // Forge logs to stderr in the worker (it redirects its
                 // own stdout away from the protocol stream). Discarding
                 // it here keeps a 33,980-script load out of our log;
-                // Phase 6 will want it captured per match.
+                // a match's worker keeps it per match (MatchWorker).
                 .redirectError(ProcessBuilder.Redirect.DISCARD)
                 .start()
 

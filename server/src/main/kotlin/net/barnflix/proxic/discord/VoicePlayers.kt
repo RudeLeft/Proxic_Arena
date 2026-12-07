@@ -28,7 +28,7 @@ import java.util.concurrent.TimeUnit
 
 /**
  * Spec 0156 — where a linked player is in voice, told to that player only
- * (never to anybody else): LOBBY, TABLE (an open room's channel, [roomId]),
+ * (never to anybody else): LOBBY, TABLE (a table's channel; [roomId] while its room is open),
  * OTHER (any other channel: never moved from there) or NONE. Their page
  * decides from it, before the click, whether Join voice moves them or opens
  * Discord (a tab opened after waiting for an answer could be blocked).
@@ -115,7 +115,8 @@ class VoicePlayers internal constructor(
     /**
      * Q3 "A" — a linked player left their room: in its channel, to Lobby at once; anywhere else, untouched.
      * Amendment 1 (owner, by prompt, 2026-12-06: "Everyone at once"): [closed] — the host closed it
-     * by leaving — and everybody else in its voice goes to Lobby at once too (the next pass), not after the minute.
+     * (Close room, or leaving) — and everybody else in its voice goes to Lobby at once too (the next
+     * pass), not after the minute.
      */
     fun leftRoom(
         userId: UUID,

@@ -96,7 +96,7 @@ data class RoomView(
  */
 fun Room.viewFor(
     viewerId: UUID,
-    /** P11-E5 — each member's avatar, active accounts only (RoomService.viewFor); absent is the default face. */
+    /** P11-E5 — each member's avatar, active accounts only (RoomViews.of); absent is the default face. */
     avatars: Map<UUID, String?> = emptyMap(),
 ): RoomView =
     RoomView(

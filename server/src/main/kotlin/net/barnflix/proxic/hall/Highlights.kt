@@ -8,7 +8,8 @@ import java.util.UUID
 //
 // All from the finished games, all time unless a badge says "this
 // season". Only what the games record: badges that need more (life
-// totals, say) wait until the games keep it (spec 0136).
+// totals, say) read each game's kept numbers (spec 0136), and a game
+// from before they were kept earns none of them.
 //
 // Spec 0135: the badges and records are counted in the Hall's one walk over
 // the games (HallWalk: per-player running counts, never a filter over all

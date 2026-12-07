@@ -49,7 +49,7 @@ fun interface DeckAccessListener {
     suspend fun deckShown(deckId: UUID) = Unit
 
     companion object {
-        /** For wiring with no lobby: tests, and Phase 2's importer. */
+        /** For wiring with no lobby: tests, and the deck routes' default. */
         val NONE = DeckAccessListener { _, _ -> }
     }
 }

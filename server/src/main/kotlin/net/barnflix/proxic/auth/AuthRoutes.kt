@@ -41,7 +41,9 @@ data class UserView(
     /**
      * Spec 0154 — the account's own email (null for one with none yet,
      * before the switch). Only ever sent to the account itself: "who am I",
-     * signing in, and the computer it links. Never to another player.
+     * signing in, joining, a reset link and its own display-name change
+     * (a linked computer gets [DeviceUserView], which has none). Never to
+     * another player.
      */
     val email: String? = null,
     val displayName: String,

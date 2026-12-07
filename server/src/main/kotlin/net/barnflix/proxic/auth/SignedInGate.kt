@@ -111,7 +111,7 @@ private fun ApplicationCall.isDeckRules(path: String): Boolean {
  */
 private fun isDeckBuilder(path: String): Boolean = path.startsWith("/api/deck-builder/")
 
-/** Sign in, "who am I" (which tells a stranger nothing), sign out, and the sign-up page's two questions. */
+/** "Who am I" (which tells a stranger nothing), and the [OPEN_POSTS]. */
 private fun ApplicationCall.isOpenAccountRoute(path: String): Boolean =
     path == "/api/auth/me" || (path in OPEN_POSTS && request.httpMethod == HttpMethod.Post)
 

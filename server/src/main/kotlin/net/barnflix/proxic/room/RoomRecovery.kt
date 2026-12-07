@@ -142,11 +142,11 @@ class RoomDeckAccess(
         for (room in changed) announcer.roomChanged(room)
     }
 
+    override suspend fun deckShown(deckId: UUID) = hallChanged()
+
     // PHASE_07 §7.65 — re-sent at the same revision: a rename is not
     // a change to the room, and bumping the revision would turn away
     // a host's Start match that was already on its way.
-    override suspend fun deckShown(deckId: UUID) = hallChanged()
-
     override suspend fun deckRenamed(deckId: UUID) {
         for (room in watch.roomsHolding(deckId)) announcer.roomChanged(room)
     }

@@ -140,7 +140,7 @@ class DiscordSettings(
         return DiscordSave.Saved(keyReplaced = key != null, secretReplaced = clientSecret != null)
     }
 
-    /** "Turn Discord off": all three emptied, and the settings file no longer counts. */
+    /** "Turn Discord off": all emptied (spec 0156's Client Secret too), and the settings file no longer counts. */
     fun turnOff(by: UUID): DiscordSave {
         if (!ready()) return DiscordSave.Refused(HELD)
         write(by, null, null, null, null)

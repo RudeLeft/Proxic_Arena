@@ -51,7 +51,7 @@ object OpenFormat {
     const val SIDE_DECK_MAX_COPIES = 1
 
     /**
-     * The five basic land names.
+     * The basic land names: the five, Wastes, and their snow-covered kinds.
      *
      * Deliberately a name list and not Forge's
      * `DeckFormat.canHaveAnyNumberOf()`. That helper also returns

@@ -11,24 +11,20 @@ import java.time.Instant
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 
-// Presence and invitations — PHASE_05 AMENDMENTS 1 and 2.
+// Presence — PHASE_05 AMENDMENTS 1 and 2.
 //
 // Join codes are gone, so this is how somebody gets into a room: the
-// host sees who is online and clicks a name. That makes presence a
-// feature rather than a diagnostic, and it makes an invitation the
-// only door.
+// host sees who is online and clicks a name (or, spec 0016 R3, a player
+// asks the host). That makes presence a feature rather than a diagnostic.
 //
 // Everything here is in MEMORY on purpose. Presence is connection
 // state (§5.120), and owner decision D2 limits invitations to users
 // who are online, so an invitation is a message to a live connection
 // rather than a row with five states and an expiry policy.
 //
-// One piece of state is less obvious and is the reason this class
-// exists rather than the socket just forwarding messages: a PENDING
-// invitation is recorded server-side. Without it, accepting would
-// only need a room id -- and a room id passed between users is a
-// join code with extra steps, which is the thing AMENDMENT 1
-// deleted.
+// The pending invitations themselves, recorded server-side so that a
+// room id alone is not a join code, are no longer held here: see
+// Invitations (Invitations.kt), split from this class.
 
 /**
  * Someone connected, as everyone else may see them (§4.31's rule): an id
@@ -57,7 +53,7 @@ class LobbyConnection(
 }
 
 /**
- * Who is connected, and who has been invited where.
+ * Who is connected (invitations are Invitations').
  *
  * Thread-safe by construction: every connection is its own coroutine
  * and all of them touch this.

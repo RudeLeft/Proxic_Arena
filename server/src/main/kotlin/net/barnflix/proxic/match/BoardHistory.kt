@@ -13,7 +13,7 @@ import kotlinx.serialization.json.put
 // A board carries three history lists that the worker builds as "the last
 // N" and sends whole on every board: `payments` (the last 24 payment steps,
 // about a sixth of every byte sent), `rolls` (the last six dice) and
-// `notices` (the last six things this seat was told). On most boards the
+// `notices` (always empty since spec 0124, kept on the wire). On most boards the
 // list is the one the board before had, so the page was sent the same
 // entries again and again.
 //

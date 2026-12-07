@@ -9,9 +9,9 @@ import java.util.UUID
 // none at all after "Turn Discord off". No restart.
 //
 // Rooms and games never wait on this. The lobby reaches Discord only through
-// [nudge] and [view], which read [current] (one volatile field) and never
-// take the lock a Save holds; a Save itself only stops threads and starts
-// new ones, which wait for nothing. Channels already made stay in Discord
+// [nudge], [view] and (spec 0156) [players], which read [current] (one
+// volatile field) and never take the lock a Save holds; a Save itself only
+// stops threads and starts new ones, which wait for nothing. Channels already made stay in Discord
 // (the setup guide says so): the next DiscordVoice adopts any still named
 // as an open room, and clears the rest, as after a restart.
 

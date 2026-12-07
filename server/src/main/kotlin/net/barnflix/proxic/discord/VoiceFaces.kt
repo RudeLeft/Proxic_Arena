@@ -25,11 +25,12 @@ import java.util.Collections
 // img-src is 'self'), and a player's browser asks nothing of Discord until
 // the player chooses to open it. So each face is fetched here, once, from
 // Discord's picture server and kept in memory: only for somebody in voice in
-// the owner's server now (never a picture address a page names), at most
-// [MAX_KEPT] of them.
+// the owner's server now, or (spec 0156, DiscordLinkRoutes) the signed-in
+// player's own linked account (never a picture address a page names), at
+// most [MAX_KEPT] of them.
 
 class VoiceFaces(
-    /** The picture address of somebody in voice now; null for anybody else. */
+    /** The picture address for this id (somebody in voice now, or a linked player); null otherwise. */
     private val faceOf: (String) -> String?,
     private val client: HttpClient = DiscordRest.defaultClient(),
 ) {

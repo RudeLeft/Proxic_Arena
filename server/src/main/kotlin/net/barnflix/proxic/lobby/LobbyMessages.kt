@@ -96,7 +96,7 @@ fun presenceChange(
         }
     }
 
-/** You have been invited. The only way into a room (AMENDMENT 1). */
+/** You have been invited (AMENDMENT 1). One of the two ways into a room; Ask to join (spec 0016 R3) is the other. */
 fun inviteMessage(
     roomId: UUID,
     from: PresenceEntry,

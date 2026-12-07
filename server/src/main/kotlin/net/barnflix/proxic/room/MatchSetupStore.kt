@@ -171,7 +171,7 @@ internal class MatchSetupStore(
     /**
      * §5.114 — READY becomes INVALIDATED.
      *
-     * Delegated so that cancelling, closing and expiring cannot
+     * Delegated so that cancelling, closing and a restart cannot
      * drift apart; see SetupInvalidation.kt for why the seats go
      * with it.
      */

@@ -202,7 +202,7 @@ class RoomService(
      * end of that room rather than a succession puzzle. Everyone
      * else is removed with it, which is what §5.18 asks for.
      *
-     * No `expectedRevision`, unlike the mutations above, and the
+     * No `expectedRevision`, unlike the edits below, and the
      * omission is deliberate: leaving and closing are statements of
      * intent, not edits to state. "I want out" does not stop being
      * true because somebody else changed their deck while you
@@ -338,8 +338,8 @@ class RoomService(
                     RoomResult.Refused(RoomError.HostRequired)
                 }
 
-                // §6.152 — and the host cannot remove somebody out
-                // of a game they are playing.
+                // §6.152 — nor can the player count change under a
+                // game being played.
                 room.status == RoomStatus.IN_MATCH -> {
                     RoomResult.Refused(RoomError.MatchInProgress)
                 }

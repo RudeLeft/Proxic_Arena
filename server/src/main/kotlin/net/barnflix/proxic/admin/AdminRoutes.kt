@@ -106,7 +106,10 @@ class AdminServices(
     val rooms: AdminRooms,
     val records: AdminRecords,
     val serverState: () -> ServerStateView,
-    /** An account was created, disabled or enabled: the lobby's lists change. */
+    /**
+     * An account was created, disabled, enabled or renamed, or the Belt was
+     * reset or records purged: the lobby's lists (Players, the Hall) change.
+     */
     val accountsChanged: suspend () -> Unit = {},
     /** Spec 0014 — invitations; none without a database. */
     val inviteDesk: net.barnflix.proxic.auth.InviteDesk? = null,

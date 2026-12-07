@@ -21,7 +21,7 @@ import kotlinx.serialization.json.longOrNull
 // (catchUp.ts), or jumps to now past its limit.
 //
 // Hidden information (P11-R4): a seat's list holds only messages that seat
-// was sent; a resume reads only its own seat's list (MatchSocket: the seat is
+// was sent; a resume reads only its own seat's list (MatchResume.kt playerResume: the seat is
 // the session's, never the page's). The public view's list is the
 // spectators'. Nothing is built from the whole game or another seat's view.
 // Kept across Karn's restart (each board has its own gameEpoch); dropped with
@@ -74,7 +74,7 @@ sealed interface Resume {
  * Each seat's last [kept] boards and the steps between them, as sent (see the
  * file comment). Guarded by itself: the pump keeps and sends under this lock
  * (MatchDecisions), and a resuming connection registers and reads under it
- * (MatchSocket), so no live message can fall between what a resume reads and
+ * (PlayerOpen.kt; a spectator's in MatchSocket.kt), so no live message can fall between what a resume reads and
  * what reaches the new connection afterwards.
  */
 class SeatReplay(

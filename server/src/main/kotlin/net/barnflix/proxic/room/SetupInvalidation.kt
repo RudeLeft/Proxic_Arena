@@ -5,11 +5,13 @@ import java.util.UUID
 
 // Invalidating a match setup — PHASE_05 §5.79, §5.114, §5.125.
 //
-// One function, because there are three ways a setup stops being
-// launchable — the host cancels (§5.117), the host closes the room
-// (§5.79), the room expires (§5.125) — and all three must do the
-// SAME thing. Three copies of this statement is three places for
-// the next rule to be added to two of them.
+// One function, because there are several ways a setup stops being
+// launchable — the host cancels (§5.117), the room closes (§5.79:
+// by the host, by spec 0054's idle sweep, or by an administrator),
+// a player leaves it (reopenAfterLeaving), the server restarts
+// (§5.213, RoomRecovery) — and all of them must do the SAME thing.
+// A copy of this statement per way is a place for the next rule to
+// be missed.
 //
 // WHY THE SEATS GO TOO. `match_setup_player.deck_id` is ON DELETE
 // RESTRICT, so a seat row holds its deck in place. That is right
