@@ -203,14 +203,32 @@ reads an `outsideCorpus` list in `mechanics-lab-status.json` and writes it as
 its own section ("Cards outside the corpus"), never mixed into the corpus
 counts. `--check` passes.
 
+### The real-click game (TEST-012) and a look by eye (TEST-011), 2026-12-07
+
+`frontend/e2e/match-trample-walkers.spec.ts` on the new
+`protocol/fixtures/trample-walkers-deck` (dealt, spec 0098), run on local
+stack C (8082) built from this branch rebased on main 106fbf52: passed
+(2.0 min each, three runs). The host really casts three Ornithopters and Thrasta, really
+attacks Liliana (a click on Thrasta, then on Liliana). Combat 1: the guest
+really blocks with Grizzly Bears; "Change split" stands under Thrasta on the
+host's page only; its window holds Grizzly Bears "needs 2", Liliana of the
+Veil "needs 3" and Pat "trample: the rest", filled in 2 / 3 / 2; Done, then
+"To damage": asked once, Pat 20 to 18, the Bears and Liliana to the
+graveyard. Combat 2, at the second Liliana, unblocked: "Change split" is
+there (new); the window opens 3 / 4; the host really clicks − on Pat and +
+on Liliana to 7 / 0, Done, "To damage": Pat stays 18 and Pat's page shows
+"RudeLeft put all seven on your Liliana of the Veil; none trampled over."
+with Thrasta and Liliana ("→ graveyard"). Screenshots, looked at, in the
+owner's `local/notes/p0162/` (`p0162-blocked-stop.png`,
+`p0162-blocked-window.png`, `p0162-blocked-host-after.png`,
+`p0162-unblocked-stop.png`, `p0162-unblocked-window.png`,
+`p0162-unblocked-window-changed.png`, `p0162-unblocked-guest-report.png`).
+Seen: the "Change split" pill sits over the top of the Ornithopter card
+below Thrasta (0107's placement, unchanged); the window's line still says
+"each blocker" with Liliana as a row (decision 3).
+
 ### Not done here
 
-- **The real-click game (TEST-012)** and a look by eye (TEST-011): not run --
-  they need a local stack, which this build was told not to start without
-  the coordinator. The page is unchanged (0107's button and window,
-  `match-trample.spec.ts` covers their clicks), but "Change split" under an
-  UNBLOCKED attacker, and the window with a planeswalker as a row, have not
-  been seen on a real page. Owed before release.
 - Kevin, Questing Dragon (trample over planeswalkers only; a playtest card)
   takes the same path in the worker (Forge's `TRAMPLE` keyword includes the
   planeswalker kind) -- SOURCE, not run.

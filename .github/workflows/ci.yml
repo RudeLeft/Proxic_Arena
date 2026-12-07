@@ -943,6 +943,13 @@ jobs:
         run: |
           node scripts/make-ci-deck.mjs "Test Deck/trample-deck.zip" protocol/fixtures/trample-deck
 
+      # Spec 0162 -- Thrasta, Tempest's Roar (trample over planeswalkers) and
+      # Ornithopters for the host, Liliana of the Veil and Grizzly Bears for
+      # the guest (match-trample-walkers.spec.ts).
+      - name: Build the trample-walkers deck package
+        run: |
+          node scripts/make-ci-deck.mjs "Test Deck/trample-walkers-deck.zip" protocol/fixtures/trample-walkers-deck
+
       # Spec 0108 -- Rebuke, Slayer of the Wicked, Mist Raven with Sharpened
       # Pitchfork, and the two mills, for the real-click games
       # (match-small-fixes.spec.ts).
