@@ -2564,9 +2564,6 @@ img.bf-makes-pip {
 .bf-fight-number.bf-fight-grey {
   color: #c4ccc8;
 }
-.bf-fight-number.bf-fight-gold {
-  color: #ffe08a;
-}
 /* Spec 0089 (Q5 B) -- a wave of tokens' "+8", rising beside its pile. */
 .bf-fight-number.bf-fight-green {
   color: #7fe08a;
