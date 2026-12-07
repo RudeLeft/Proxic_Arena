@@ -132,7 +132,7 @@ public final class DecisionGate {
      * The game is over (a concession ended it). From here on every
      * question Forge still asks while it unwinds is answered "no" at
      * once, never shown: Forge's own client does the same with its
-     * input queues (PlayerControllerHuman.concede, onGameOver).
+     * input queues (PlayerControllerHuman.concede, InputQueue.onGameOver).
      */
     private volatile boolean closed;
 

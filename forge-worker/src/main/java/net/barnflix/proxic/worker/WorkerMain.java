@@ -15,10 +15,11 @@ import java.util.Map;
 /**
  * The Forge worker process — PHASE_01 §1.63–§1.67.
  *
- * Phase 1 scope only (§1.64): bootstrap verification, version
- * reporting, startup, shutdown, a health handshake, and resource
- * availability. No gameplay is exposed. The real game protocol is
- * Phase 6's to specify, and this deliberately does not pre-empt it.
+ * Phase 1 (§1.64) gave it bootstrap verification, version reporting,
+ * startup, shutdown, a health handshake, and resource availability.
+ * Later phases added card resolution and deck building (Phase 2), the
+ * card pool (spec 0021) and the game protocol (Phase 6 onward), all
+ * on the same transport.
  *
  * TRANSPORT: line-delimited JSON on stdin/stdout, one object per
  * line. Chosen because it is the simplest thing a parent process can
@@ -733,11 +734,9 @@ public final class WorkerMain {
                 }
             }
             case "GAME_RESULT" -> {
-                // Diagnostics for this slice: wait for the game to
-                // finish and report what FORGE said (§6.149). Both
-                // seats pass priority until a decision protocol
-                // exists, so a game ends by decking -- a weak game
-                // and a strong proof that Forge ran it.
+                // Diagnostics: wait for the game to finish and report
+                // what FORGE said (§6.149). Sent by
+                // scripts/survey-decisions.py; the server never sends it.
                 try {
                     if (GAME == null) {
                         send(error("NO_GAME", "no game has been started"));
@@ -886,8 +885,8 @@ public final class WorkerMain {
      * `asked` is every decision the adapter ANSWERED: evidence of
      * what works. `stubsReached` and `costsReached` are decision
      * kinds the adapter does NOT implement. On a normal run those
-     * two are empty, because reaching one throws and the match
-     * fails loudly with the method name.
+     * two stay empty: reaching one records it and throws, and the
+     * match fails loudly with the method name.
      *
      * Under -Dproxic.survey=true they are the whole point: nothing
      * throws, the run continues past the first wall, and what comes
@@ -914,7 +913,8 @@ public final class WorkerMain {
     }
 
     /**
-     * Forge's resource root: the first argument, else PROXIC_FORGE_RES.
+     * Forge's resource root: the first argument (unless it is the
+     * --lab-deal flag), else PROXIC_FORGE_RES.
      * Absent rather than guessed — a default pointing at a directory
      * that happens to exist would report healthy nonsense.
      */

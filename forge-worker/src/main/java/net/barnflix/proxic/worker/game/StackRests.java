@@ -191,9 +191,12 @@ public final class StackRests {
     }
 
     /**
-     * Wait out `ms` on the game thread, running `between` (the decision gate's
-     * pending interjections: a concession) as a question's wait does; ends at
-     * once when woken (the match stopping, the game over) or interrupted.
+     * Test only (StackRestsTest): wait out `ms` in one go, forgetting any
+     * earlier wake, running `between` (the decision gate's pending
+     * interjections: a concession) as a question's wait does; ends at once
+     * when woken (the match stopping), `over` (the game over) or interrupted.
+     * In play a rest is waited out in pieces instead: GameHost calls
+     * `unwake`, then DecisionGate#waitOut with `piece`.
      */
     void sleep(long ms, Runnable between, java.util.function.BooleanSupplier over) {
         synchronized (wake) {
@@ -203,9 +206,10 @@ public final class StackRests {
     }
 
     /**
-     * Spec 0120 -- one piece of a rest (DecisionGate#waitOut): as `sleep`,
-     * without forgetting a wake that came before it. False when the rest was
-     * ended early (woken, over, interrupted).
+     * Spec 0120 -- one piece of a rest (DecisionGate#waitOut, the way a rest
+     * is waited out in play): as `sleep`, without forgetting a wake that came
+     * before it. False when the rest was ended early (woken, over,
+     * interrupted).
      */
     boolean piece(long ms, Runnable between, java.util.function.BooleanSupplier over) {
         long end = System.nanoTime() + ms * 1_000_000L;
@@ -253,7 +257,7 @@ public final class StackRests {
         return Math.min(ms, REST_MS);
     }
 
-    /** End a rest now (a concession, the match stopping). */
+    /** End a rest now: the match stopping (GameHost#stop). A concession ends it through `over`. */
     void wake() {
         synchronized (wake) {
             woken = true;

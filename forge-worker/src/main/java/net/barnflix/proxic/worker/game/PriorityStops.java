@@ -179,7 +179,7 @@ public final class PriorityStops {
     /** Spec 0061, item 2 -- seat to the turn number it is being passed for. */
     private final Map<Integer, Integer> passingTurn = new java.util.concurrent.ConcurrentHashMap<>();
 
-    /** Spec 0097, item 2 -- seat to why its turn is being passed ("2 lands, no land in hand"). */
+    /** Spec 0097, item 2 -- seat to why its turn is being passed ("Two lands; no land in hand"). */
     private final Map<Integer, String> passingWhy = new java.util.concurrent.ConcurrentHashMap<>();
 
     /**
@@ -341,7 +341,8 @@ public final class PriorityStops {
 
     /**
      * Spec 0061, item 2; spec 0097, item 2 -- why the turn is passing, for
-     * the act button's "Nothing to play · 2 lands, no land in hand": how many
+     * the act button's "Passing · Nothing to play: Two lands; no land in
+     * hand" (this returns only "Two lands; no land in hand"): how many
      * lands, and why no land comes from the hand (none there, or the land
      * for the turn already played). A creature that could attack is not
      * said: that question is still asked, on the same button.

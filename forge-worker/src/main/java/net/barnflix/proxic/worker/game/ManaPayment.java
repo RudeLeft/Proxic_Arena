@@ -35,14 +35,12 @@ import java.util.List;
  * worse than a loud failure.
  *
  * WHAT IS NOT ASKED is equally deliberate. Forge decides which
- * abilities could pay (`isManaAbilityFor`), and when a card's
- * abilities are interchangeable it says so — its "express mana"
- * rule stops guessing when the amounts differ, when an ability is
- * not undoable or renewable, when it has a sub-ability, when the
- * spell tracks mana spent, or when the card declares
- * ManaNeededToAvoidNegativeEffect. Every one of those tests is
- * Forge's. Proxic asks which PERMANENT, and lets Forge settle what
- * happens inside it.
+ * abilities could pay (`isManaAbilityFor`) and, once one is chosen,
+ * which colours it may make for this cost (`setManaExpressChoice`,
+ * as InputPayMana sets it). Proxic asks which PERMANENT; only when
+ * more than one of its abilities could pay does it also ask which
+ * ability (chooseAbility) -- it does not port InputPayMana's guess
+ * between a card's abilities ("express mana").
  */
 final class ManaPayment {
 
@@ -106,7 +104,8 @@ final class ManaPayment {
 
     /**
      * The same, saying what the mana is FOR when Forge does -- "Echo for
-     * Goblin War Buggy: pay it, or pass and it is sacrificed". Without it
+     * Goblin War Buggy: pay it, or pass and Goblin War Buggy is sacrificed."
+     * (MatchController#payCostToPreventEffect). Without it
      * a payment no spell was cast for read as bare "tap something for
      * mana" (found proving Phase 8's payCostToPreventEffect).
      */
@@ -323,9 +322,9 @@ final class ManaPayment {
      *
      * Called on Forge's own thread, inside the blocked controller
      * call, so it runs directly rather than through
-     * `game.getAction().invoke` — that indirection exists in the
-     * desktop client to hop off the UI thread, and there is no UI
-     * thread here. True when an ability was really activated; false
+     * `game.getAction().invoke` — Forge's own input (InputPayMana)
+     * goes through it to get from the UI thread onto the game
+     * thread, and there is no UI thread here. True when an ability was really activated; false
      * when nothing was.
      */
     private boolean activate(Card card, ManaCostBeingPaid toPay, SpellAbility paidFor, Payments.Payment payment)
@@ -446,8 +445,9 @@ final class ManaPayment {
     /**
      * Which of this card's abilities — asked, never guessed.
      *
-     * Reached only when one permanent offers several ways to pay
-     * that Forge has not already collapsed. Pass cancels, because
+     * Reached only when more than one of one permanent's abilities
+     * could pay (Forge's `isManaAbilityFor`); a single one is used
+     * without asking. Pass cancels, because
      * a player who taps the wrong permanent should be able to back
      * out rather than being forced to spend it.
      */
@@ -470,6 +470,4 @@ final class ManaPayment {
                         pending -> host.publishDecision(pending, labels));
         return DecisionGate.PASS.equals(choice) ? null : byId.get(choice);
     }
-
-    /** What is still owed, for the prompt. */
 }

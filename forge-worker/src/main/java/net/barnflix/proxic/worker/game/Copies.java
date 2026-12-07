@@ -16,13 +16,13 @@ import java.util.Map;
  * Three kinds of copy, each read from Forge's own record:
  * <ul>
  *   <li>a permanent that entered as a copy (Clone): its last copy state's
- *       origin ({@link CardCloneStates#getOrigin}, set by CloneEffect);</li>
+ *       origin ({@link CardCloneStates#getOrigin}, made by CardFactory.getCloneStates
+ *       for CloneEffect);</li>
  *   <li>a token that is a copy (Cackling Counterpart): Forge links the token
  *       only to a prototype it made for the purpose (TokenEffectBase sets
  *       {@code setCopiedPermanent(prototype)}), so the original is the target
  *       of the ability that made it, read as the token enters -- while that
- *       ability is still resolving with its targets ({@code resetOnceResolved}
- *       clears them after);</li>
+ *       ability is still resolving with its targets;</li>
  *   <li>a copied spell (Fork, storm): a new card on the stack whose
  *       {@code getCopiedPermanent()} is the spell it copies
  *       (CardFactory.copySpellHost).</li>
@@ -104,7 +104,7 @@ final class Copies {
     /**
      * Forge is about to put [copies] onto the stack together
      * (MatchController#orderAndPlaySimultaneousSa): one batch, its id the
-     * first copy's. Not a batch of copies (ordinary triggers): nothing.
+     * lowest spell ability id among them. Not a batch of copies (ordinary triggers): nothing.
      */
     void batch(java.util.List<SpellAbility> copies) {
         if (copies.isEmpty() || !copies.stream().allMatch(SpellAbility::isCopied)) {

@@ -34,9 +34,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * reachable (ante turned on, a Forge update that starts calling a method)
  * fails the build instead of reaching a player as a stopped game.
  *
- * (Proofs that need Forge's card files -- no card pays shards, a Backup
- * Plan in a deck never asks for a starting hand -- are
- * scripts/check-unreachable.py, which has them.)
+ * (Other proofs -- no card pays shards, a deck holding Backup Plan is
+ * refused before the game, so it never asks for a starting hand -- are
+ * scripts/check-unreachable.py.)
  */
 class UnreachableQuestionsTest {
 

@@ -1144,9 +1144,9 @@ public final class GameHost {
                 }
                 String why = null;
                 if ("battlefield".equals(from)) {
-                    // Forge marks a destroyed card (and one put into the
-                    // graveyard by the rules, and a sacrificed one) before
-                    // moving it.
+                    // A sacrificed card was noted as Forge sacrificed it; a
+                    // destroyed one by DestroyWatch (destroyedNow), Forge
+                    // 2.0.16 no longer marking the card itself.
                     if (sacrificing.remove(card.getId())) {
                         why = "sacrificed";
                         if (spending.remove(card.getId())) {

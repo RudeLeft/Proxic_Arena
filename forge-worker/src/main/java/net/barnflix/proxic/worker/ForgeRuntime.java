@@ -21,12 +21,13 @@ import java.util.Map;
  * The bootstrap order is not negotiable and was established by
  * measurement in Phase 0A, not by reading documentation. Two of
  * these steps fail LATE and confusingly when skipped:
- * {@code ImageKeys.initializeDirs} makes {@code CardDb.hasImage()}
+ * {@code ImageKeys.initializeDirs} makes {@code PaperCard.hasImage()}
  * throw a NullPointerException, and a missing {@code tokenscripts}
  * reader makes {@code getAllTokens()} do the same. Both look like
  * Forge bugs rather than missing setup.
  *
- * Loading costs ~2.8 seconds and ~611 MB for 96,916 cards, so it
+ * Loading costs ~2.8 seconds and ~611 MB for 96,916 cards (Phase 0A,
+ * Forge 2.0.15), so it
  * happens ONCE, lazily, on the first request that needs it. A
  * worker that is only asked for its version never pays it.
  */
@@ -51,7 +52,7 @@ public final class ForgeRuntime {
         Localizer.getInstance().initialize("en-US", root + "/languages");
         Lang.createInstance("en-US");
 
-        // Nine empty strings, not null: Phase 0A found that passing
+        // Eight empty strings and an empty map, not null: Phase 0A found that passing
         // null here is what makes hasImage() fail later.
         ImageKeys.initializeDirs("", Collections.emptyMap(), "", "", "", "", "", "", "");
 
@@ -77,7 +78,7 @@ public final class ForgeRuntime {
         // reads custom editions with their type forced to CUSTOM_SET and
         // lays each over the real edition of the same code, so handing it
         // the editions folder here a second time made every edition a
-        // custom set (682 of 682, measured), and Forge's "core, expansion,
+        // custom set (682 of 682 at 2.0.15, measured), and Forge's "core, expansion,
         // reprint" preference had nothing to sort on. Not a missing path:
         // Forge creates a missing folder, and the resource tree is
         // read-only in production.
@@ -295,8 +296,9 @@ public final class ForgeRuntime {
          */
         public final String category;
         /**
-         * Phase 8 Amendment 3: CONTRAPTIONS or ATTRACTIONS for a card
-         * that goes to its own deck, else null (the main deck).
+         * Phase 8 Amendment 3: "Contraptions" or "Attractions" (Forge's
+         * section names; WorkerMain upper-cases them for the frame) for a
+         * card that goes to its own deck, else null (the main deck).
          */
         public final String section;
         /**

@@ -57,7 +57,7 @@ class MovesTest {
 
     @Test
     void aWhyIsNeverSentWithoutTheCard() {
-        // Not reachable today (only battlefield moves carry a why), but the
+        // Not reachable today (a move out of a library carries no why), but the
         // rule holds: a reason never travels without the card it is about.
         List<Moves.Move> moves = List.of(new Moves.Move(3, "library", 2, "other", 2, false, "destroyed"));
         assertFalse(only(Moves.forViewer(moves, 1)).has("why"));

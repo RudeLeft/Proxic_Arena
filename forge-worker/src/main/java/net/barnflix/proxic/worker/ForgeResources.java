@@ -14,7 +14,7 @@ import java.util.Map;
  *
  *   languages      Localizer.initialize needs it
  *   lists          CardType.Helper.parseTypes
- *   cardsfolder    33,980 card scripts
+ *   cardsfolder    card scripts (34,465 at Forge 2.0.16; 33,980 in Phase 0A)
  *   tokenscripts   getAllTokens() NPEs without it
  *   editions       StaticData
  *   blockdata      StaticData

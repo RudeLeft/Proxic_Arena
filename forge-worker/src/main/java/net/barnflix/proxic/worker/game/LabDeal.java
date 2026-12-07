@@ -24,14 +24,16 @@ import java.util.function.Function;
  *
  * Two locks keep it out of real games. The worker accepts the field only
  * when it was started with {@link #FLAG}, which the server's command line
- * never carries (MatchWorker builds it: java -jar jar res); and the
- * server builds START_GAME field by field (WorkerFrames.startGameFrame),
- * so nothing a player sends can put the field in front of the worker.
- * A START_GAME that carries it without the flag is refused, loudly.
+ * carries only with spec 0098's test switch on (PROXIC_TEST_DEALS=true;
+ * TestDeals.kt workerCommand builds it: java -jar jar res); and the
+ * server builds START_GAME field by field (WorkerFrames.startGameFrame,
+ * labDeal only from its own test-deal store), so nothing a player sends
+ * can put the field in front of the worker. A START_GAME that carries it
+ * without the flag is refused, loudly (LAB_DEAL_REFUSED).
  */
 public final class LabDeal {
 
-    /** The worker's command-line switch; only scripts/lab.py passes it. */
+    /** The worker's command-line switch: scripts/lab.py passes it, and the server only with PROXIC_TEST_DEALS=true. */
     public static final String FLAG = "--lab-deal";
 
     /** The START_GAME player field. */

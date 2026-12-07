@@ -120,14 +120,15 @@ public final class PlainWords {
             "^((?:Legendary |Snow |Artifact |Enchantment |Kindred |Tribal )*Creature)(?: [A-Z][A-Za-z' ]*?)?"
                     + " (\\d+|\\*) / (\\d+|\\*)$");
 
+    private static final Pattern ROOM = Pattern.compile("(.+?) [—-] (.+?) \\[Room: \\1\\]");
+
     /**
      * Spec 0113 (W1-249) -- a stack entry's words, after {@link #stackText}:
      * without Forge's "Name (115)->" source mark, without the
-     * card's own name repeated before " - ", and a creature spell's "Creature
+     * card's own name repeated before " - ", a dungeon room's "[Room: ...]"
+     * label folded in ("Lost Well: Scry 2."), and a creature spell's "Creature
      * 2 / 1" as "2/1 creature". [name] the card's name, or null.
      */
-    private static final Pattern ROOM = Pattern.compile("(.+?) [—-] (.+?) \\[Room: \\1\\]");
-
     public static String stackDescription(String text, String name) {
         if (text == null) {
             return null;
@@ -446,7 +447,7 @@ public final class PlainWords {
 
     /**
      * Spec 0057, item 7 -- a reveal paid as a cost, for the other player:
-     * "Pat revealed Llanowar Elves from their hand".
+     * "Pat revealed Llanowar Elves from their hand.".
      */
     static String revealSaid(String who, List<String> names, String zone) {
         String cards = names.size() <= 1 ? (names.isEmpty() ? "a card" : names.get(0))
@@ -579,9 +580,11 @@ public final class PlainWords {
 
     /**
      * Spec 0113 (W1-224, W1-229, W1-230, W1-232, W1-234, W1-236, W1-241,
-     * W1-243) -- [n] of a cost's kind ("creature", "Creature.Elf", "untapped
-     * creature you control"): "a creature", "two creatures", "two untapped
-     * creatures you control", "an Elf". The head noun takes the plural.
+     * W1-243) -- [n] of a cost's kind ("creature", "Elf", "untapped
+     * creature you control"; Forge's shorthand is said in words first, so
+     * "Creature.Elf" is an "Elf creature"): "a creature", "two creatures",
+     * "two untapped creatures you control", "an Elf", "two Elves". The head
+     * noun takes the plural.
      */
     public static String counted(int n, String type) {
         String t = humanise(type == null ? "card" : type.trim());

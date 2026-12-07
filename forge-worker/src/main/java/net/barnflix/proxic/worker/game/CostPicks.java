@@ -113,8 +113,9 @@ public final class CostPicks {
      * Forge only when the picking is over -- so every other pick can be
      * taken back.
      *
-     * @param layout the question's layout key while it is asked ("split",
-     *               "to", "zone"), or null
+     * @param layout the question's layout key while it is asked ("split" or
+     *               "to"; MatchController passes no other), or null
+     * @param layoutValue the "to" layout's value ("top": Brainstorm's), or null
      */
     static boolean takesBack(int max, boolean allCards, String layout, String layoutValue) {
         if (max <= 1 || !allCards) {

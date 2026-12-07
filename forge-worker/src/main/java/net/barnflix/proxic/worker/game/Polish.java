@@ -8,7 +8,8 @@ import forge.game.spellability.SpellAbility;
 /**
  * Spec 0083 (18 B) -- what a spell on the stack IS, as Forge's own rules
  * read it, for the page's gold-rimmed squares: split second and "can't be
- * countered". Nothing here decides a rule; each asks the method Forge's own
+ * countered"; and (spec 0101, row 6) whether a stack entry is ward's
+ * trigger. Nothing here decides a rule; each asks the method Forge's own
  * rules call.
  */
 final class Polish {

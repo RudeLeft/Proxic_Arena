@@ -35,9 +35,10 @@ import java.util.Map;
  * it. Timing and mana are not asked: a card stays in the fan between turns,
  * as it stays playable. A suspended card ({@code Card#hasSuspend}: in exile
  * with time counters) is not on the list -- it cannot be played -- and is
- * added, marked suspended, for its owner; so is a plotted card
- * ({@code Card#isPlotted}), which Forge's list leaves out though it is cast
- * from there.
+ * added, marked suspended, for its owner. A plotted card
+ * ({@code Card#isPlotted}) is added for its owner too: Forge 2.0.15's list
+ * left it out though it is cast from there; 2.0.16's own-cards filter
+ * ({@code PlayerZone}) has it, and the second add is a no-op.
  *
  * Who may see it (HID-001, HID-005). Every viewer is told which pile cards
  * which player may use: it is public that Alice may cast what Light Up the
@@ -81,8 +82,8 @@ final class PileUses {
                 int owner = seatOf.getOrDefault(card.getOwner(), 0);
                 if (card.isPlotted()) {
                     // Plotted: cast free on a later turn (Forge's Card#isPlotted).
-                    // Forge's list leaves it out (its filter knows foretold and
-                    // adventure cards, not plotted ones; RUN, check-piles plot).
+                    // Forge 2.0.15's list left it out (RUN, check-piles plot);
+                    // 2.0.16's has it, so this add is then a no-op (one use a seat).
                     add(out, card, new Use(owner, "cast", true));
                 } else if (card.hasSuspend() || lastCounterGone(game, card)) {
                     // Suspended: in the owner's exile, counting down; not playable.
@@ -169,8 +170,8 @@ final class PileUses {
 
     /**
      * A use every viewer may know of, whatever the card is: an effect lets
-     * this player play it (Light Up the Stage, Gonti, an adventure's), or
-     * it is foretold or plotted.
+     * this player play it (Light Up the Stage, Gonti), or it is this player's
+     * own card in exile, foretold, plotted or on an adventure.
      */
     static boolean openly(Card card, Player player) {
         if (!card.mayPlay(player).isEmpty()) {
@@ -193,8 +194,8 @@ final class PileUses {
         boolean spell = false;
         boolean ability = false;
         // The card's own spells and abilities with their alternative costs
-        // (flashback, escape, foretell...), as Card#getAllPossibleAbilities
-        // gathers them -- but NOT filtered by whether they can be used right
+        // (flashback, escape, foretell...), as the first loop of
+        // Card#getAllPossibleAbilities gathers them -- but NOT filtered by whether they can be used right
         // now: that asks timing, and Faithless Looting dropped out of the fan
         // at each combat step and on the other player's turn (RUN,
         // check-piles unearth trace, 2026-11-14). Only the zone is asked.

@@ -84,10 +84,6 @@ public abstract class GeneratedControllerBase extends PlayerController {
     }
 
     /**
-     * Record and throw. The record is what survives Forge's own
-     * try/catch; the throw is what stops us pretending we answered.
-     */
-    /**
      * Survey mode (-Dproxic.survey=true) records a reached stub and
      * returns a default INSTEAD of throwing, so one run can enumerate
      * every decision a real game needs rather than one per rebuild.
@@ -131,6 +127,11 @@ public abstract class GeneratedControllerBase extends PlayerController {
         watcher.accept(what);
     }
 
+    /**
+     * Record and throw. The record is what survives Forge's own
+     * try/catch; the throw is what stops us pretending we answered.
+     * In survey mode it records and returns instead.
+     */
     protected static void loud(String method, Object... arguments) {
         REACHED_STUBS.merge(method, 1, Integer::sum);
         if (SURVEY) {

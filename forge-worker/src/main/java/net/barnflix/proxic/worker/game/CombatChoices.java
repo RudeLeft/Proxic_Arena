@@ -19,15 +19,16 @@ import java.util.List;
  * attacks, who they attack, and who blocks what are all the
  * player's; whether any of it is LEGAL is Forge's, through
  * `CombatUtil.canAttack` and `CombatUtil.canBlock`. Nothing here
- * reasons about flying, menace, defender, summoning sickness or
- * tap state — asking Forge is both correct and shorter.
+ * decides legality from flying, menace, defender, summoning sickness
+ * or tap state — asking Forge is both correct and shorter (menace is
+ * read only to word a refusal).
  *
  * Declared one creature at a time rather than as a set. That is
- * how a player does it, it needs no new protocol shape, and each
- * answer is final on its own: a half-made attack cannot be
- * submitted. "Done" ends the step, which is why these decisions
- * are NOT mandatory — declining to attack is a real and common
- * answer.
+ * how a player does it and it needs no new protocol shape; any
+ * creature declared can be taken back until "Done" (spec 0042).
+ * "Done" (a pass) ends the step once Forge accepts the whole
+ * declaration, which is why these decisions are NOT mandatory —
+ * declining to attack is a real and common answer.
  *
  * Forge's own human input re-checks legality as each attacker is
  * added, because adding one can make another illegal. This does
@@ -207,8 +208,9 @@ final class CombatChoices {
      * Spec 0113 (W1-264, W1-336) -- Forge's reason, without its card numbers;
      * a menace attacker blocked by one creature ([menace] the attackers with
      * menace, by name): "Boggart Brute has menace: block it with two or more
-     * creatures." Too few blockers otherwise: "... can't be blocked by just
-     * one creature."
+     * creatures." Too few blockers otherwise: "Not allowed: ... can't be
+     * blocked by just one creature." (or "by only two creatures"); any other
+     * reason: "Not allowed: " and Forge's reason.
      */
     static String blockRefused(String problem, java.util.Set<String> menace) {
         String plain = problem.replaceAll("\\s\\(\\d+\\)", "").trim();
@@ -255,7 +257,7 @@ final class CombatChoices {
         return false;
     }
 
-    /** Which player or planeswalker this creature attacks. */
+    /** Which player, planeswalker or battle this creature attacks. */
     private GameEntity chooseDefender(Card attacker, List<GameEntity> defenders)
             throws InterruptedException {
         List<GameEntity> legal = new ArrayList<>();
@@ -268,7 +270,7 @@ final class CombatChoices {
             return null;
         }
         // One legal defender is not a choice. In a two-player
-        // game with no planeswalkers that is every attack.
+        // game with no planeswalkers or battles that is every attack.
         if (legal.size() == 1) {
             return legal.get(0);
         }
@@ -444,8 +446,11 @@ final class CombatChoices {
      * somewhere for the excess to go, more than one blocker, or
      * a creature that divides its damage as you choose. One
      * blocker and no trample is not a choice, and Forge's own
-     * human path assigns it without asking — ported exactly,
-     * including that a null key means the defending player.
+     * human path (PlayerControllerHuman.assignCombatDamage) assigns
+     * it without asking — ported, including that a null key means
+     * the defending player. Forge's extra "Trample:Planeswalker"
+     * test is left out: Combat hands that attacker the player as
+     * defender, never the planeswalker, so it does not fire there.
      *
      * When it IS a choice, it is asked ONE POINT AT A TIME.
      * That is more questions than a "distribute 5 among these"
@@ -693,8 +698,8 @@ final class CombatChoices {
 
     /**
      * Spec 0107 (Q5c A) -- trample was possible and the extra was kept on
-     * the blockers (only through a changed split): the defending player's
-     * report (ActionReports, TRAMPLE_KEPT).
+     * the blockers (only by a split the player made, never the usual
+     * one): the defending player's report (ActionReports, TRAMPLE_KEPT).
      */
     private void keptOnBlockers(Card attacker, forge.game.card.CardCollectionView blockers, int damage,
             java.util.Map<Card, Integer> split, GameEntity defender) {

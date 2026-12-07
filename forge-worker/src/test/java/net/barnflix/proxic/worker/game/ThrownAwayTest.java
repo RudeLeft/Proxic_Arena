@@ -20,8 +20,8 @@ class ThrownAwayTest {
 
     // --- item 2: a turn passed for you says so ---------------------------------------
 
-    // Spec 0097, item 2: said on the act button ("Nothing to play · 1 land, no
-    // land in hand"), so the worker sends only the why.
+    // Spec 0097, item 2: said on the act button ("Passing", then "Nothing to
+    // play: One land; no land in hand"), so the worker sends only the why.
     @Test
     void theOwnersGameOneLandNoLandInHand() {
         assertEquals("One land; no land in hand", PriorityStops.nothingToPlay(1, 0, false));
@@ -53,8 +53,8 @@ class ThrownAwayTest {
         assertEquals("cycled", reason("hand", true, true, false, null, false, false, false));
         assertEquals("discarded", reason("hand", true, false, true, null, false, false, true));
         assertEquals("countered", reason("stack", false, false, false, "Counterspell", false, false, false));
-        // Spec 0066, item 6: a creature Forge destroyed (Shock's lethal damage):
-        // the shatter shows it, and A-00's why stays.
+        // Spec 0066, item 6: a creature Forge destroyed (Murder; lethal damage
+        // is "died", DestroyWatch): the shatter shows it, and A-00's why stays.
         assertEquals("destroyed", reason("battlefield", false, false, false, null, false, true, true));
     }
 

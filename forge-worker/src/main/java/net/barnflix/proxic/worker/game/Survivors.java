@@ -34,11 +34,15 @@ import java.util.Map;
  *             card being destroyed), "indestructible" (something tried to
  *             destroy an indestructible permanent: see below) or, spec 0089,
  *             "umbra" with by "card:N": an Aura's umbra armor was destroyed
- *             instead (the replacement Forge chose, Survivors#umbraSave).
+ *             instead (the replacement Forge chose, Survivors#umbraSave), or,
+ *             spec 0101, "shield": a shield counter was removed instead of
+ *             the card being destroyed (Survivors#shieldSave).
  *
  * and a damage wave's hits gain prevented hits, {source, target, amount: 0,
  * prevented: N}: what a prevention effect (Fog, Holy Day, protection from a
- * colour) stopped, with its would-be amount and target.
+ * colour) stopped, with its would-be amount and target. Spec 0101: such a hit
+ * also says what stopped it, by "shield" (a shield counter) or
+ * "prevent-next" ("prevent the next N damage"), Survivors#preventedBy.
  *
  * Indestructible: Forge says nothing when a destroy fails --
  * GameAction#destroy returns at Card#canBeDestroyed() with no event, and
@@ -74,7 +78,8 @@ final class Survivors {
      * One damage event a prevention effect was chosen for, as it stood then:
      * its source ("card:N", or null), target ({object} | {player}), the
      * amount it would have dealt, and how many hits had been recorded before
-     * it (where its prevented hit goes in the wave).
+     * it (where its prevented hit goes in the wave). Spec 0101 -- [by] what
+     * stopped it ("shield", "prevent-next"), or null.
      */
     record Pending(Object event, String source, JsonObject target, int amount, int at, String by) {
         Pending(Object event, String source, JsonObject target, int amount, int at) {

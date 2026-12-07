@@ -7,8 +7,8 @@ import java.util.Properties;
  * The worker's own version facts — PHASE_01 §1.25, §1.61.
  *
  * Filtered in at build time from {@code forge-pin.properties}, the
- * same file the Gradle server build reads. Neither side hardcodes
- * the commit.
+ * same file the Gradle server build reads (the worker's own version
+ * comes from its pom). Neither side hardcodes the commit.
  *
  * The point of the worker reporting its commit at all is that the
  * server COMPARES it (§1.61): "an unknown or mismatched Forge

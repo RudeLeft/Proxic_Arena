@@ -449,8 +449,9 @@ final class Causes {
     }
 
     /**
-     * A seat was shown these cards. The title names what showed them --
-     * the card resolving -- or, outside a resolution, Forge's own words.
+     * A seat was shown these cards. The title is a cost reveal's sentence
+     * ([told], spec 0057), else names what showed them -- the card
+     * resolving -- or, outside a resolution, Forge's own words.
      */
     void revealed(int seat, java.util.List<Integer> cardIds, String forgeWords) {
         revealed(seat, cardIds, forgeWords, null);
@@ -566,7 +567,8 @@ final class Causes {
     }
 
     /**
-     * This seat's latest reveal, for its snapshot, or null. The cards are
+     * This seat's latest reveal, for its snapshot, or null (also when it
+     * is the seat's own cards shown to the other: #shownToAnother). The cards are
      * described as SHOWN to this seat (Forge revealed them to it), and
      * each carries where it went once that is settled.
      */

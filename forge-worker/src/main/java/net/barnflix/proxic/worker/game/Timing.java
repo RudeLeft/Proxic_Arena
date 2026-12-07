@@ -11,7 +11,8 @@ import java.time.Instant;
  * with it ({@code wake}), each board round ({@code pub}) and each seat's
  * board in it ({@code seat}: Forge's per-viewer view, the history added,
  * the hidden ids removed, the frame written), a question built
- * ({@code ask}) and every frame written ({@code sent}, with its ordinal
+ * ({@code ask}), a deliberate wait ({@code paced}: a stack rest or a
+ * step pause) and every frame written ({@code sent}, with its ordinal
  * among frames of its type, which the server's own marks count the same
  * way: the pipe keeps the order). The kit's timeline measure
  * (frontend/tools/measure/timeline.spec.ts) reads them back.

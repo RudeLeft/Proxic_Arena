@@ -44,7 +44,7 @@ class DecisionGateTest {
          * Holds the asking thread INSIDE `ask`, before it starts
          * polling for an answer.
          *
-         * `ask` sets `pending`, clears the slot and then calls
+         * `ask` clears the slot, sets `pending` and then calls
          * the publisher; the wait loop only begins once the
          * publisher returns. Blocking in the publisher therefore
          * freezes the gate in the exact state a duplicate test
@@ -140,17 +140,18 @@ class DecisionGateTest {
      * §6.103 — the first valid answer wins and a duplicate does not
      * execute twice.
      *
-     * This is the SINGLE-SLOT defence: the ledger has not recorded
-     * the id yet, because the waiter has not woken. Phase 0A found
-     * that removing this one alone still looked safe.
+     * Written for the SINGLE-SLOT defence, while the waiter has not
+     * woken. `submit` now writes the ledger the moment it accepts an
+     * answer, so today the ledger check in `submit` refuses this
+     * duplicate before the slot is reached. Phase 0A found that
+     * removing either defence alone still looked safe.
      */
     @Test
     void a_duplicate_is_refused_before_the_waiter_wakes() throws Exception {
         DecisionGate gate = new DecisionGate();
         Asker asker = new Asker(gate, ALICE);
-        // HELD, deliberately. This test is about the single slot
-        // specifically, which only exists as a distinct defence
-        // while the waiter has not woken: once it does, `pending`
+        // HELD, deliberately. This test is about a duplicate while
+        // the question is still outstanding: once the waiter wakes, `pending`
         // is cleared and a second answer is refused as
         // NOT_PENDING by a different check.
         //

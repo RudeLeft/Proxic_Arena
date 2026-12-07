@@ -15,7 +15,7 @@ class NumberCostsTest {
     void xIsFilledIn() {
         assertEquals("{3}{R}", NumberCosts.withX("{X}{R}", 3));
         assertEquals("{R}{R}", NumberCosts.withX("{X}{R}{R}", 0));
-        // Two X's (Crackle with Power): each counts.
+        // Two X's: each counts (Crackle with Power, {X}{X}{X}{R}{R}, has three).
         assertEquals("{8}{R}{R}", NumberCosts.withX("{X}{X}{R}{R}", 4));
         assertEquals("{4}", NumberCosts.withX("{X}", 4));
         assertEquals("{0}", NumberCosts.withX("{X}", 0));

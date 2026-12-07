@@ -15,7 +15,8 @@ import java.util.List;
  *   combat   "first-strike" or "regular" -- which step dealt it
  *   fights   Forge's combat as it stood when the step began, before anyone
  *            died: [{attacker, defender: {player} | {object}, blockers: [...]}],
- *            the blockers in Forge's damage-assignment order. The board
+ *            the blockers in the order they were declared (Forge's
+ *            Combat.getBlockers, not its damage-assignment order). The board
  *            snapshot that carries the wave has already lost the dead (Forge
  *            takes a creature out of combat as it leaves the battlefield), so
  *            this is the only place that still says who fought whom.

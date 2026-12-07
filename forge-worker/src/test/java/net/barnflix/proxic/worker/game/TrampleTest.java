@@ -11,7 +11,7 @@ import org.junit.jupiter.api.Test;
  * Spec 0107 -- trample: the pure parts. The game itself (the stop, "Change
  * split", the split made for the player, the plan that no longer fits) is
  * the Lab's, `check-combat-choices.py` (trample-auto, trample-kept,
- * trample-two-blockers, trample-elf-dies, trample-elf-plan, trample-deathtouch).
+ * trample-unblocked, trample-two-blockers, trample-elf-dies, trample-elf-plan, trample-deathtouch).
  */
 class TrampleTest {
 

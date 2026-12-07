@@ -17,7 +17,7 @@ class MarksTest {
     void onlyWhatTheFaceDoesNotPrintIsGained() {
         // Run Amok on Grizzly Bears: trample is gained.
         assertEquals(List.of("Trample"), Marks.gainedTitles(List.of("Trample"), Set.of()));
-        // Serra Angel given flying again: nothing new.
+        // A printed flyer given flying again and vigilance: only vigilance is new.
         assertEquals(List.of("Vigilance"),
                 Marks.gainedTitles(List.of("Flying", "Vigilance"), Set.of("Flying")));
         // Twice from two sources: once.
