@@ -14,15 +14,16 @@ logs, or in any API response.
 
 ## Identity
 
-An account is a row in `app_user` (migration `V003__accounts.sql`,
-changed by spec 0154's `V044__email_sign_in_prepare.sql` and
+An account is a row in `app_user` (migration `V003__accounts.sql`;
+`email` added by spec 0026's `V026__password_reset.sql`; changed by spec 0154's `V044__email_sign_in_prepare.sql` and
 `V045__email_sign_in_switch.sql`):
 
 ```text
 user_id              uuid, primary key
 email                what the account signs in with (spec 0154); NOT NULL,
                      stored trimmed and in lower case, unique (app_user_email_key)
-display_name         required, 1-12 characters (spec 0041), changeable by its owner;
+display_name         required, 1-12 characters (spec 0041), changeable by its owner
+                     and by an administrator (spec 0041 Amendment 3);
                      unique, capitals and the spaces round it ignored
                      (app_user_display_name_key, spec 0154 decision 1)
 password_hash        PHC-encoded Argon2id (never the password)
@@ -32,12 +33,15 @@ status               ACTIVE | DISABLED   (CHECK constraint)
 
 There are **no usernames** since spec 0154 (owner, 2026-12-05): V045
 drops `username` and `username_normalized`. Other players only ever see
-an account's user id and display name; its email reaches nobody but the
-account itself (`UserView.email`, on "who am I" and signing in).
+an account's user id and display name; its email goes only to the
+account itself (`UserView.email`: "who am I", signing in, joining, a
+reset link's answers, its own display-name change) and to
+administrators (the Admin page's accounts list, `AdminAccountView`).
 
 There is **no self-registration**. Accounts exist because an
 administrator created them (§3.106) or, since spec 0014 (owner,
-2026-10-25), **invited** them: the Admin page sends a one-time link (48
+2026-10-25), **invited** them: the Admin page emails a one-time link (and shows it to the
+administrator once, to copy when it was not emailed; `AdminInviteRoutes`) (48
 hours, only its SHA-256 stored, dead once used, cancelled or replaced)
 that opens /join, where the person chooses a display name and password
 and signs in with the invited address (`Invites.join`). An invitation to
@@ -203,9 +207,11 @@ days after it expired. A deleted row answers no questions afterwards; a revoked
 one still shows that a session existed, when it started and when it
 ended.
 
-A session ends when: the user signs out, the user changes their
-password (every session, see below), an administrator disables the
-account, or either lifetime runs out.
+A session ends when: the user signs out (here, or everywhere), the
+password changes (on the Account page, by a reset link or by
+`arena-admin set-password`: every session, see below), an administrator
+disables the account or signs it out (Admin page or `arena-admin
+revoke-sessions`), or either lifetime runs out.
 
 ---
 
@@ -221,8 +227,8 @@ player's password.
   look-alikes, shown as `K7QX-M4PD`, good for 10 minutes and one use. A
   new code replaces the player's last unused one. The Deck Builder sends
   it to `POST /api/auth/device-link`, open to a caller with no session
-  (as signing in, an invitation's sign-up page and a reset link's page
-  are), throttled like signing in,
+  (as signing in, an invitation's sign-up page, a reset link's page and
+  a new email's confirmation link are), throttled like signing in,
   and every wrong, used or expired code gets the same 410. The answer is
   a 256-bit token, given once, with who it was linked as
   (`DeviceUserView`, `auth/DeviceRoutes.kt`). Spec 0154: that still has
@@ -292,7 +298,8 @@ every browser ignores, and the value is untouched (`AuthRoutes.kt`).
 
 Two independent gates on every mutating request (POST/PUT/PATCH/
 DELETE) made with a session. The open POSTs -- sign-in, joining by
-invitation, a password reset and linking a computer -- have no session
+invitation, a password reset, confirming a new email (spec 0154) and
+linking a computer -- have no session
 and so no CSRF cookie yet; they get the origin check (and a throttle)
 only. Signing out (`/api/auth/logout`) is behind both gates when it
 carries a session (it had neither until 2026-11-04, owner; a page
@@ -337,7 +344,8 @@ until 2026-11-22 (Phase 11, P11-E9).
 A success clears the counter. Expired entries are evicted rather than
 accumulating. The Account page's "current password" on a password
 change counts under the same key (since 2026-11-18; below). The device
-link, invitation and reset routes use the same throttle under keys of
+link, invitation, reset and email-confirmation routes use the same
+throttle under keys of
 their own (a fixed name in place of the email).
 
 Keyed on the pair, not on the email alone, so that one attacker
@@ -563,7 +571,9 @@ chooses their own password. The Admin page has no way to set a password
 
 - No open self-registration (only by invitation, spec 0014), no
   "Forgot your password?" (an administrator starts a reset, spec 0026),
-  no "remember me", no OAuth, no second factor.
+  no "remember me", no signing in through OAuth (Discord's OAuth only
+  links a Discord account to a signed-in player, spec 0156), no second
+  factor.
 - No device token that does more than download the deck rules and send
   decks (specs 0021, 0022).
 - No account lockout — a throttle, not a lock, so a user cannot be

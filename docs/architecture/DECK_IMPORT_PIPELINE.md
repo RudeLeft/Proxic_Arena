@@ -97,7 +97,12 @@ would consume RAM rather than disk, and a 150 MB package would be
 
 Everything is decided from the archive's central directory, before
 any member is written. A check performed *during* extraction has
-already let the bytes through.
+already let the bytes through. The sizes the directory declares are
+the uploader's word, though, so each member is also read at most one
+byte past its limit when it is taken out (`DeckImporter.runImport`'s
+decklist read, `copyAtMost` for pictures): one that inflates past its
+claim is refused (`DECK_TEXT_TOO_LARGE`, `IMAGE_TOO_LARGE`) rather than
+filling the disk.
 
 Rejections are listed in `DECK_PACKAGE_FORMAT.md` §6.
 
@@ -121,8 +126,11 @@ One worker per request, whole deck at once: Forge costs ~2.8 s and
 deck.
 
 Outcomes: `RESOLVED`, `NOT_FOUND`, `PRINTING_MISMATCH`,
-`UNAVAILABLE`, `USES_STICKERS` (below). `NOT_FOUND` and `UNAVAILABLE` refuse the import, naming
-the card. `PRINTING_MISMATCH` is accepted since spec 0024 (owner
+`UNAVAILABLE`, `USES_STICKERS` (below). `NOT_FOUND` refuses the import, naming
+the card. `UNAVAILABLE` (the card checker could not be asked) refuses it
+once, naming no card: "The cards could not be checked just now. Try
+sending the deck again in a minute." (`CardResolution.NOT_CHECKED`,
+`DeckImporter.cardsRefused`, spec 0114). `PRINTING_MISMATCH` is accepted since spec 0024 (owner
 2026-10-27): the line keeps its printing and picture, and Forge plays
 the printing it has (`resolved_set`, `resolved_number`) -- except for a
 card whose printing changes what it does (`printingMatters`), which is
@@ -134,7 +142,8 @@ and left out of the deck rules (`CardPool`).
 
 ### Picture validation
 
-Magic bytes (PNG, or JPEG since spec 0051), then the size from the
+Magic bytes (PNG; JPEG since spec 0051; WebP since spec 0147, decoded
+by libwebp's `dwebp`), then the size from the
 header, then a real decode -- except a picture whose hash is already
 stored with its copies, which is kept without decoding it again (its bytes were decoded
 when first stored). The extension is never trusted — a picture
@@ -169,7 +178,8 @@ Art is **content-addressed**, so there is no promotion step:
 /data/art/original/<ab>/<sha256>.png|.jpg|.webp
                                             as exported (JPEG since spec 0051; WebP
                                             from Deck Builder 1.4.8, spec 0147)
-/data/art/display/<ab>/<sha256>.webp        384 px wide, WebP 80 (spec 0121; .jpg before,
+/data/art/display/<ab>/<sha256>.webp        384 px wide (a narrower picture keeps its
+                                            width), WebP 80 (spec 0121; .jpg before,
                                             .png before spec 0051)
 /data/art/zoom/<ab>/<sha256>.webp           the close-up copy, WebP 80 (spec 0121; .jpg
                                             before, spec 0015)
@@ -211,8 +221,8 @@ may show (corrected 2026-11-18). The per-deck route still answers.
 characters — so traversal is impossible whatever is sent, rather
 than resolving a path and checking where it landed.
 
-The display derivative is served when it exists, the original
-otherwise. Content-addressed bytes cannot change for an id, so
+The table copy is served when it exists (with `?size=full`, the
+close-up copy; `ArtStore.fileFor`), the original otherwise. Content-addressed bytes cannot change for an id, so
 responses are cacheable for a year.
 
 De-duplication is **storage only**. Since spec 0052 the pages load a
@@ -251,7 +261,8 @@ import time           ~4 s, dominated by Forge's first load
 
 | | |
 | --- | --- |
-| `DeckRoutes.kt` | HTTP surface |
+| `DeckRoutes.kt` | HTTP surface (the Deck Depot page) |
+| `DeckBuilderRoutes.kt` | the linked computer's routes (spec 0022) |
 | `PackageInspector.kt` | archive safety |
 | `PackageLimits.kt` | the numbers, with their reasons |
 | `DeckList.kt` | decklist grammar |
@@ -259,5 +270,5 @@ import time           ~4 s, dominated by Forge's first load
 | `CardResolver.kt` | the worker conversation |
 | `ArtStore.kt` | validation, hashing, derivatives |
 | `DeckImporter.kt` | the pipeline itself |
-| `V002__deck_package_import.sql` | the schema |
+| `V002__deck_package_import.sql` | the first schema; then V004 and V005 (owner, shares, per-owner uniqueness), V015, V025, V033, V035 |
 | `forge-worker/.../ForgeRuntime.java` | Forge, inside the worker |

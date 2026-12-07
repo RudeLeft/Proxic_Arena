@@ -71,6 +71,9 @@ pin. See `forge_patches/README.md`.
 applied the same way; `forge_patches/README.md` lists both. *Dropped
 2026-11-29 (owner decision, spec 0129):* 0002 no longer applies to
 forge-2.0.16 and is not carried; its record stays in that README.
+*Note 2026-12-07 (documentation pass 32):* "later" was 2026-10-21
+(`forge_patches/README.md`); the patch file was removed 2026-11-29 and
+is in git history.
 
 *As of 2026-11-18 (a documentation check):* "no reflection" held for
 Phase 0A only. The worker now makes two reflective reads of Forge
@@ -124,6 +127,13 @@ crash isolation verified: one killed mid-run, others unaffected
 Revisit shared-JVM only above ~8 concurrent matches or below ~4 GB
 free (Phase 0B §0B.19).
 
+*Note 2026-12-07 (documentation pass 32):* these are Phase 0A's harness
+numbers. The production worker measured 824-940 MiB each and 12.9-13.9 s
+from room setup to first question (P6-AY, 2026-10-20;
+`FORGE_WORKER_RUNTIME.md`), not re-measured since forge-2.0.16 and
+Java 25. One JVM per match with no pre-warming still holds
+(`MatchWorker`).
+
 ## Forge bootstrap requirements
 
 In order, from a clean JVM:
@@ -153,6 +163,9 @@ new StaticData(cards, tokens, null, null, editions, <new empty temp folder>,
 ```
 
 ~2.8 s to load 96,916 cards from 33,980 scripts.
+*Note 2026-12-07 (documentation pass 32):* the counts here and the 682
+editions above are forge-2.0.15's; forge-2.0.16 has 34,468 card scripts
+and 686 edition files.
 
 ## Forge resource requirements
 

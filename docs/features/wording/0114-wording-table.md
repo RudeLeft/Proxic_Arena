@@ -19,6 +19,25 @@ tests and the As built; they are stable once the spec is approved.
 
 158 lines.
 
+*(2026-12-07, a documentation check: the rows are as approved and are
+not edited. Later approved specs changed these lines: W2-008 (spec 0138,
+`AccountPage.tsx` `DISPLAY_NAME_HINT`); W2-010, W2-011, W2-109, W2-110
+(spec 0154: usernames removed, no username rules or hints remain);
+W2-018 and W2-149 (spec 0154: "The email or password you entered is
+incorrect." and "Choose a player from the list."); W2-016 (spec 0138: a
+"Change avatar" / "Close" toggle); W2-025 (spec 0144: "Last seen two
+hours ago"); W2-038 and W2-039 (spec 0133: "Online N" / "Offline N",
+"Nobody else is online right now."); W2-045 (specs 0137 and 0145: "60
+cards", "60 cards · shared by Ash"); W2-050 (spec 0137: "Different");
+W2-058 (specs 0134 and 0142: the Belt's three days); W2-061 (spec 0151:
+"Playing Their Way In"); W2-065 (spec 0134: "#", read as "Rank");
+W2-086 and W2-087 (spec 0147: "... is not a PNG, JPEG or WebP file.").
+The Where column is as of 2026-11-20: `AvatarPicker` (W2-016),
+`SharePanel` (W2-051, W2-052; now `ShareLine`) and `Usernames` are
+gone; `hall.ts badgeTip` (W2-070 to W2-073) is `hallBadges.ts`
+`badgeTip`; `compressionRejection` (W2-126) is
+`PackageInspector.ratioRejection`.)*
+
 | Id | From | Where (file, symbol) | Today | After | Why |
 |---|---|---|---|---|---|
 | W2-001 | List 2 §2b | `forge-worker/.../worker/ForgeRuntime.java` Resolution.notFound (shown by server DeckImporter.notPlayable) | Line 12, Foo: Forge does not know a card named "Foo". | Line 12, Foo: Arena doesn't know this card yet. | Engine name "Forge" in a line every Deck Builder / Deck Depot player sees when a card is unknown (breaks the no-"Forge" rule); lower-case "Line N, Name:" glue |

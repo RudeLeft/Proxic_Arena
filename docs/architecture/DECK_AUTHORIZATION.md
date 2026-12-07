@@ -53,7 +53,7 @@ answer** (§4.65). The caller must not be able to tell them apart.
 | --- | --- | --- | --- |
 | `mayView()` — detail, entries, artwork | yes | yes | no |
 | `mayUse()` — play it (§4.47) | yes | yes | no |
-| `mayManage()` — share, revoke, delete; and rename and change its icon (`DeckRenameRoutes.kt`, `DeckIconRoutes.kt`, which test for `OWNER` directly) | yes | no | no |
+| `mayManage()` — share and revoke (`DeckSharing`); delete, the share list, rename and change its icon (`DeckRoutes.kt`, `DeckShareRoutes.kt`, `DeckRenameRoutes.kt`, `DeckIconRoutes.kt`) test for `OWNER` directly, with the same answer | yes | no | no |
 
 Three states rather than a boolean, because "may view" and "may
 delete" have different answers for a recipient, and a boolean forces

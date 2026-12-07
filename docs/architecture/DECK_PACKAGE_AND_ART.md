@@ -183,6 +183,13 @@ zoom    original
 This is also what makes texture atlasing practical — 0.77 MP originals
 do not atlas usefully.
 
+*As built (noted 2026-12-07):* one table copy for board and hand, 384
+wide or the picture's own width when narrower (`ArtStore`,
+`PictureCopies`), WebP at quality 80 since spec 0121, and a close-up
+copy at quality 80 rather than the original; a WebP picture from the
+Deck Builder (spec 0147) is its own close-up. There are no textures to
+atlas: the board is React DOM + SVG (`BATTLEFIELD_RENDERING.md`).
+
 **The old project's precedent applies directly:** card faces were
 rebuilt through Pillow on every redraw, costing 82 ms per frame and
 capping the client at 12 fps, until cached. The cost was found by

@@ -339,8 +339,8 @@ lines follow (`creature-2`, ...):
   longer have a line of their own to give up, so the sharing ladder below
   (land line, then the creatures' line, `SHARE_SHOW`) is gone from the
   code; they stand at the land row's right end, the rest at the right end
-  of the middle line, which they share with the creatures' last row
-  (`planRegionSide`). The front line is still never shared. The paragraph
+  of the middle line, which they share with the creatures' last row when
+  the creatures need that line too (`planRegionSide`). The front line is still never shared. The paragraph
   is kept as the record of spec 0059.
   **Amended 2026-11-07 (spec 0059 item 10, owner: "share a line before
   shrinking").** A side with more kinds of line than its band holds no

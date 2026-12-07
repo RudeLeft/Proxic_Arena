@@ -10,9 +10,10 @@ Proxic Arena
 ```
 
 This describes **what actually works**, not what either program
-intends. Every statement here was observed from a real export
+intends. The original shape was observed from a real export
 (`Basic_Mono_Red_65_Card_Deck.zip`, 65 cards, 12.4 MB) and is
-exercised by a test that imports it.
+exercised by a test that imports it; each later addition (specs 0022,
+0051, 0053, 0147) is exercised by import tests of its own.
 
 The two projects are permanently separate (AGENTS ISO-002). Neither
 may change to suit the other without this document changing first.
@@ -43,8 +44,8 @@ pictures.json                             optional (spec 0022)
 ```
 
 **Spec 0051 (1.28.0).** A card picture may be a JPEG (the Deck Builder
-sends the full-size 88% JPEG Arena's close-up copy always was, about a
-seventh of the PNG), and each picture may bring Scryfall's **art crop**
+sent the full-size 88% JPEG that Arena's close-up copy then was, about a
+seventh of the PNG; it still sends that when the rules list no `webp`), and each picture may bring Scryfall's **art crop**
 under `art_crops/`, named exactly as its picture is. The table's art
 window shows the crop; without one it zooms into the picture as before.
 `/api/deck-rules` says what Arena takes (`format.pictures`: formats
@@ -72,7 +73,9 @@ silently would hand a player a deck they did not build.
 
 ### 2.1 Pictures already sent (spec 0022, 1.11.0)
 
-Arena keeps every picture it has been sent, by its SHA-256. Before
+Arena keeps each picture it has been sent, by its SHA-256, for as long
+as a deck uses it (a picture no deck has used for 30 days is deleted by
+the weekly clean-up, `PictureCleanup`, spec 0052). Before
 packing, a linked Deck Builder asks which of its pictures the
 player's own decks already hold (`POST /api/deck-builder/pictures/known`)
 and leaves those out, naming each in `pictures.json` instead:
@@ -180,6 +183,10 @@ Forest + KTK + 261          ->  TRK/325
 Lightning Bolt + ZZZ + 999  ->  SLZ/63
 ```
 
+(Observed on forge-2.0.15. Forge's pick can change with its version: at
+forge-2.0.16 the Forest comes back MDD, `CardResolverTest` "a wrong
+printing is caught, not silently substituted"; noted 2026-12-07.)
+
 For gameplay that substitution is harmless. For Proxic it is not:
 the printing is what the player chose and what their artwork is
 keyed to. Arena compares what Forge returned against what was asked
@@ -214,7 +221,7 @@ real_cards/<front face name> [<SET>].png
 
 ### 5.0 Back faces (added 2026-10-20, owner decision — Phase 7 §7.59)
 
-Deck Builder **will also** export the back face of a card that turns
+Deck Builder **also** exports the back face of a card that turns
 over (a transforming card, a daybound/nightbound card, a modal
 double-faced card), named exactly like any other face:
 
@@ -288,7 +295,7 @@ Structural, in order, before anything is extracted
 | Each entry: STORED or DEFLATE | `UNSUPPORTED_COMPRESSION` |
 | Each entry: not over the per-entry size limit | `ENTRY_TOO_LARGE` |
 | The whole package, expanded, not over its limit | `UNCOMPRESSED_TOO_LARGE` |
-| No two entries normalise to one path, case-insensitively | `DUPLICATE_PATH` |
+| No two entries have the same path, ignoring case | `DUPLICATE_PATH` |
 | Only the permitted members: the decklist, `real_cards/` PNGs, JPEGs or WebPs, `art_crops/` JPEGs, `pictures.json` | `UNEXPECTED_ENTRY` |
 | Expansion ratio ≤ 10 | `COMPRESSION_RATIO` |
 | ≤ 500 images | `TOO_MANY_IMAGES` |
@@ -329,8 +336,8 @@ Rats and similar — are **not** exempt (owner decision 2026-10-15).
   never trimmed. A card Forge does not have refuses the whole import,
   never a substitution. (Another printing of a card Forge has is kept,
   §4.2.) So does a card that uses Unfinity's stickers, which Forge has
-  but Arena cannot play yet (`USES_STICKERS`, spec 0129; noted
-  2026-12-06).
+  but Arena cannot play yet (refused `CARDS_NOT_RESOLVED`, the card's
+  status `USES_STICKERS`, spec 0129; noted 2026-12-06).
 - **Problems are reported a stage at a time.** A structural problem
   is the first one found; a decklist line that does not parse stops at
   that line. Legality is checked in two passes, each reported on its

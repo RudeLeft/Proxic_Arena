@@ -24,10 +24,12 @@ mismatch (below).
 **Patches:** one, owner-approved, applied at image build only
 (`forge_patches/0001-leyline-last-known-state.patch`; AGENTS VEND-002,
 `forge_patches/README.md`). A second, `0002`, was dropped at the move to
-forge-2.0.16 (owner 2026-11-29, spec 0129). The vendored checkout
-`spikes/forge-phase0a/forge-upstream` is never edited (VEND-001);
-`scripts/check-integrity.py` proves it is at the pinned commit with no
-change. That script reads the commit from `forge-pin.properties`
+forge-2.0.16 (owner 2026-11-29, spec 0129). The local Forge checkout
+`spikes/forge-phase0a/forge-upstream` (a git-ignored clone, not in the
+repository) is never edited (VEND-001); `scripts/check-integrity.py`
+checks it is at the pinned commit with no change (the main checkout's
+copy is still forge-2.0.15, so the script reports it there;
+`docs/operations/SOFTWARE_INDEX.md`). That script reads the commit from `forge-pin.properties`
 (`forge.commit`), as the builds do (it read the first 40-character hash
 in `PHASE_00_ACCEPTED_DECISIONS.md` until 2026-11-04, owner).
 
@@ -115,7 +117,12 @@ DECISION_SEARCH                 DECISION_OPTIONS / ERROR SEARCH_REFUSED
                                                     PHASE_07 Amendment 13)
 CONCEDE  seat                   CONCEDE_ACCEPTED  seat; or ERROR CONCEDE_REFUSED
                                                     (PHASE_07 §7.55; spec 0054's End
-                                                    the game is a CONCEDE too)
+                                                    the game is a CONCEDE too;
+                                                    before the first turn it is
+                                                    refused NOT_STARTED and the
+                                                    server ends the game with no
+                                                    winner, spec 0128; with no
+                                                    game, ERROR NO_GAME)
 WATCHED  on                     (no reply)          spec 0047: build the public view,
                                                     sent as MATCH_SNAPSHOT seat 0;
                                                     spec 0067: its playLog is the
@@ -186,8 +193,10 @@ Measured: room setup to first question 12.9-13.9 s (P6-AY).
 
 ## Health
 
-One reader thread per match pumps stdout and does nothing else -- a
-slow consumer would fill the pipe and block Forge on its own output.
+One reader thread per match pumps stdout and routes each frame
+(`MatchWorker.startPump`, `dispatch`; `MatchDecisions` runs on it), and
+nothing slow is done on it -- a slow consumer would fill the pipe and
+block Forge on its own output.
 End of stream or process death raises `WorkerEvent.Stopped` →
 `FAILED_RUNTIME` (MATCH_RUNTIME.md). Forge's own diagnostics go to the
 match log; a question Forge asks that the adapter does not implement
@@ -231,7 +240,8 @@ start to first question 12.9-13.9 s
 ```
 
 Capacity planning: roughly 1 GiB per concurrent match on top of the
-server.
+server. *(2026-12-07, documentation pass 32: not re-measured since
+forge-2.0.16, spec 0129, and Java 25, spec 0130.)*
 
 ## What the worker does not do
 

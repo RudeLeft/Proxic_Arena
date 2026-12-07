@@ -19,6 +19,19 @@ tests and the As built; they are stable once the spec is approved.
 
 368 lines.
 
+*(2026-12-07, a documentation check: the rows are as approved and are
+not edited. The Where column locates each line as it stood on
+2026-11-20; some names in it were descriptions, not code symbols, and
+some have moved since. Never in the code: `PlayerPlate` (W1-287,
+W1-307), `TurnLadder` (W1-289, W1-291; the ladder is `StepLadder` in
+`battlefield/GameScreen.tsx`), `ActButton` (W1-292), `numberWords`
+(W1-296, W1-297), `ListWindow` (W1-298), `AbilityPopup` (W1-300),
+`TargetTrigger` (W1-301), `fightWords` (W1-303), `HandNumbers` (W1-308),
+`removeCounters` (W1-235). Gone since: `TableCard` (W1-277, W1-278,
+W1-294), `manaText` (W1-280, now `poolWords` in `StatusTray.tsx`),
+`ZoneTray` (W1-288). W1-362 to W1-367 name Forge's own `lbl*` keys, in
+Forge's language file, not in this repository.)*
+
 | Id | From | Where (file, symbol) | Today | After | Why |
 |---|---|---|---|---|---|
 | W1-001 | List 1, extra findings | `frontend/src/matchText.tsx` `targetWords` (the hint; `NOUN_END` stops the noun at the first comma) | "Click a non-Vampire." (Victim of Night's target window, the owner's screenshot 4) | "Click a creature that isn't a Vampire, Werewolf or Zombie." (stop the noun at the noun, not the comma; or say "Click a highlighted creature.") | GRAMMAR |

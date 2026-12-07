@@ -19,6 +19,13 @@ tests and the As built; they are stable once the spec is approved.
 
 35 lines.
 
+*(2026-12-07, a documentation check: the rows are as approved and are
+not edited. Since spec 0154 the name in W3-025, W3-026, W3-031 and
+W3-032 is the account's display name (usernames were removed). The
+Where column is as of 2026-11-20: `RecordsPanel` (W3-013) was removed by
+spec 0139; `problemWith` (W3-027) is `MailSettings.problem`;
+`resetPassword` (W3-032) is `AdminTool.setPassword`.)*
+
 | Id | From | Where (file, symbol) | Today | After | Why |
 |---|---|---|---|---|---|
 | W3-001 | List 2 §2f | `frontend/src/admin.ts` purgeText (player) | ${who} has no finished games to delete. | ${who} has no finished games to delete. (default who = "This player") | ADMIN. Default who is "They" (AdminRecords PurgeBox), giving "They has no finished games to delete." |

@@ -289,7 +289,8 @@ rather than teleports.
 7. **Animation never gates input** (§7.36). Transitions are CSS; new
    state interrupts them. Entering play needs a mount transition and
    leaving needs a brief exit hold; both are real work and budgeted.
-   The flyer bob (owner 2026-11-01, spec 0090): the card, its glow, tabs
+   The flyer bob (owner 2026-11-01, item 3; calmed by spec 0090: still
+   while the tab is hidden, and in step past 12 flyers): the card, its glow, tabs
    and marks bob as one wrapper (spec 0108; `Board.tsx` `Flight`,
    `.bf-flight` in `battlefield.css`), its shadow on the table outside it.
 
@@ -354,13 +355,16 @@ first paint (<= 300)     29 ms     31 ms      30 ms     31 ms     PASS (at 80, t
 new face (<= 100)        29 ms     30 ms      30 ms     29 ms     PASS
 re-centre at 60 fps      0/488     0/490      0/489     0/491     PASS (frames over 25 ms)
 decoded images (<= 150)  174 MB    8 MB       175 MB    33 MB     FAIL at full size, PASS fitted
+                         served: 46 MB at both sizes                PASS as served
 ```
 
-"full" is a picture served at the scan's own size, as Arena served
-imported pictures then (today the table gets a 384-wide display copy,
-and full size only with `?size=full`, for the close-up); "fit" is at the
-size the table draws it, which
-is what §5.4's `srcset` would serve. The memory miss is the PICTURES'
+"full" is a picture at the scan's own size, which the table was never
+sent; "served" is the 384-wide copy the table really got (since Phase 2;
+today a WebP, with full size only through `?size=full`, for the
+close-up); "fit" is at the size the table draws it, which
+is what §5.4's `srcset` would serve. The budget is met as served (PHASE
+7 AMENDMENT 8, correction of 2026-10-21; corrected here 2026-12-07: this
+paragraph said Arena served full-size pictures then). The memory miss is the PICTURES'
 size, not the renderer's: a browser keeps every PNG decoded at its own
 resolution whatever draws it, and a canvas renderer would upload the same
 full-size pictures as textures. It does not open the PixiJS door; it

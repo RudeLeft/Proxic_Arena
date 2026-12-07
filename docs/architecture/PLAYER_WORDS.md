@@ -62,7 +62,7 @@ Spec 0115 applies them to the admin pages, the Admin API's sentences and
 - **Safety net 2, the worker cleanup.** `PlainWords.tidy` runs on every
   player-visible string the worker sends that holds Forge's pass-through
   words, after our own rewrites: `WorkerMain` (a question's prompt,
-  labels, refusal, reasons, `about`) and `GameHost.tidyTexts` (every
+  labels, refusal, reasons; `about` through `GameHost.tidyAbout`) and `GameHost.tidyTexts` (every
   board: report window, reveal tray, stack, play log, notices, passing,
   moves, command list). It strips " (N)" card numbers (digits only: a
   card's own name in brackets, "Hazmat Suit (Used)", is kept, read from
@@ -86,7 +86,10 @@ Spec 0115 applies them to the admin pages, the Admin API's sentences and
   (`ForgeRuntime.Resolution`), with the same rules (no dash outside the
   type line, no "(s)", no "colour", no "Forge"). Admin pages and
   `arena-admin`, logs, exception messages, comments and code (class
-  names, SQL, CSS, imports) are left out; `check_source` lists them.
+  names, SQL, CSS, imports) are left out, and so are `App.tsx` (/status,
+  admin-only), the development pages and tests (`PAGE_EXEMPT`,
+  `SERVER_EXEMPT`, `PAGE_CODE_HOLDERS`, `SERVER_CODE_HOLDERS` and
+  `NOT_WORDS` in `scripts/check-wording.py`; `check_source` applies them).
 - **The server's helpers.** `PlayerWords.number`, `PlayerWords.count`,
   `PlayerWords.waitWords` ("about 15 minutes", "a minute", "a few
   seconds") and `PlayerWords.megabytes`
@@ -102,7 +105,7 @@ Spec 0115 applies them to the admin pages, the Admin API's sentences and
   sent as the code and worded by the page (`admin.ts` `REASON_WORDS`,
   "Problem (CODE)" in the tooltip as the last resort); the worker's own
   failure detail stays in the server log. The admin pages stay outside the
-  CI source sweep (`check_source`).
+  CI source sweep (`PAGE_EXEMPT`, `SERVER_EXEMPT`).
 - **PROTO-006.** No page behaviour and no test locator hangs on these
   words: tests read the words from a window's role and assert them; they
   find things by role or data attribute.
