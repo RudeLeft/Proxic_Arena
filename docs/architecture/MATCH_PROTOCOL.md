@@ -579,5 +579,9 @@ Forge's own client, and every question still open is withdrawn. The game
 then ends like any other, `ENDED` with Forge's winner, and the lobby's
 `MATCH` message carries `concededSeat`. Refused with `NOT_STARTED` before
 the game proper (the mulligan), as Forge's client refuses it; Abandon,
-which has no winner, is the way out then. Proved against Forge by
-`scripts/check-concede.py` and in the browser by `frontend/e2e/match-concede.spec.ts`.
+which has no winner, is the way out then. The seat is the player's OWN,
+whoever is playing their turn: during a Mindslaver turn either player's
+concession counts for the one who pressed it (owner 2026-12-07; the worker
+matches seats by `getOriginalLobbyPlayer()`, as it does everywhere else).
+Proved against Forge by
+`scripts/check-concede.py` (its `mindslaver-*` games included) and in the browser by `frontend/e2e/match-concede.spec.ts`.

@@ -20,6 +20,12 @@ never inferred: a concession is a real loss, and only Forge says who won.
   mulligan   a concession before the game proper starts is refused
              (NOT_STARTED); Abandon is the way out of a game that has
              not begun, as in Forge's own client
+  mindslaver-master, mindslaver-controlled
+             during Bob's Mindslaver turn (Alice answering for him),
+             Alice concedes / Bob concedes: the one who pressed it
+             loses (owner 2026-12-07). Unfixed, Alice's concession
+             conceded Bob and Bob's was refused NO_SEAT: seats were
+             matched by the CURRENT controller's lobby player
 
 Exit 0 when every scenario held, 1 when one did not, 2 when one never
 reached its moment.
@@ -208,8 +214,79 @@ def mulligan():
     return result(problems, "refused before the game proper started (NOT_STARTED)", found)
 
 
+SLAVERS = [("Mountain", 40), ("Mindslaver", 20)]
+# Alice holds Mindslaver and draws lands: cast on turn 11, used on turn 13,
+# Bob's turn 14 is hers to play (check-mindslaver.py's deal).
+SLAVER_DEAL = {1: {"hand": ["Mindslaver"] + ["Mountain"] * 6, "top": ["Mountain"] * 6}}
+
+
+def controlled(name, who):
+    """Owner 2026-12-07: a concession counts for the player who pressed it,
+    whoever is playing whose turn. During Bob's Mindslaver turn Forge files
+    Bob under Alice's controller (Player.getLobbyPlayer() is the CURRENT
+    controller's), so a seat looked up that way conceded the wrong player."""
+    if TRACES and TRACES.endswith(".jsonl"):
+        trace = TRACES[: -len(".jsonl")] + f"-{name}.jsonl"
+    elif TRACES:
+        trace = os.path.join(TRACES, f"concede-{name}.jsonl")
+    else:
+        trace = ""
+    g = Game(SLAVERS, SLAVERS, jar=JAR, res=RES, trace=trace, deal=SLAVER_DEAL)
+    st = {"used": None, "sent": False, "controlledTurn": None}
+
+    def policy(g, f):
+        if st["sent"]:
+            return HOLD
+        kind, seat = f.get("kind"), f["authorisedSeat"]
+        if f.get("actedForSeat") == 2 and seat == 1:
+            # Bob's turn, Alice answering it: the moment.
+            st["controlledTurn"] = g.turn
+            g.concede(who)
+            st["sent"] = True
+            return HOLD
+        if kind == "chooseSpellAbilityToPlay" and seat == 1:
+            labels = g.labels(f)
+            out = g.mine(1, name="Mindslaver")
+            use = next((o["actionId"] for o, label in zip(f.get("options", []), labels)
+                        if "You control target player" in label), None)
+            if out and use and len(g.untapped_lands(1)) >= 4 and st["used"] is None:
+                st["used"] = g.turn
+                return use
+            land = g.play_land(f)
+            if land:
+                return land
+            cast = g.option(f, name="Mindslaver", zone="hand", land=False)
+            if not out and cast and len(g.untapped_lands(1)) >= 6:
+                return cast
+            return None
+        if kind == "chooseTargetsFor" and seat == 1:
+            return next((o["actionId"] for o, label in zip(f.get("options", []), g.labels(f)) if "Bob" in label),
+                        DEFAULT)
+        if kind == "CostSacrifice":
+            return f["options"][0]["actionId"] if f.get("options") else None
+        return DEFAULT
+
+    g.run(policy, max_turn=20)
+    found = {"ended": ended(g), "sent": st["sent"], "used": st["used"], "controlledTurn": st["controlledTurn"],
+             "error": g.error}
+    if not st["sent"]:
+        return "inconclusive", "Alice never played Bob's turn", found
+    other = 2 if who == 1 else 1
+    return result(won_by_concession(g, who, found),
+                  f"seat {who} conceded during Bob's Mindslaver turn; seat {who} lost, seat {other} won", found)
+
+
+def slaver_master():
+    return controlled("mindslaver-master", 1)
+
+
+def slaver_controlled():
+    return controlled("mindslaver-controlled", 2)
+
+
 SCENARIOS = {"own-move": own_move, "waiting": waiting, "targeting": targeting, "discard": discard,
-             "mulligan": mulligan}
+             "mulligan": mulligan, "mindslaver-master": slaver_master,
+             "mindslaver-controlled": slaver_controlled}
 
 if __name__ == "__main__":
     worst = 0

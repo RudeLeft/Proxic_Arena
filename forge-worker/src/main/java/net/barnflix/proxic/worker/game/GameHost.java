@@ -2733,8 +2733,11 @@ public final class GameHost {
                 }
                 // §7.55 — by SEAT, from Forge's own record of why
                 // this player lost.
+                // By the ORIGINAL lobby player: getLobbyPlayer() is the
+                // current controller's, so a concession during a Mindslaver
+                // turn was filed under the master's seat (2026-12-07).
                 if (each.conceded()) {
-                    concededSeat = seatOf(each.getLobbyPlayer());
+                    concededSeat = seatOf(each.getOriginalLobbyPlayer());
                 }
             }
             result = new Result(
@@ -2874,8 +2877,14 @@ public final class GameHost {
             return "NOT_STARTED";
         }
         Player player = null;
+        // The seat's OWN player, by its ORIGINAL lobby player. Owner
+        // 2026-12-07: a concession counts for the player who pressed it.
+        // getLobbyPlayer() is the CURRENT controller's: during Bob's
+        // Mindslaver turn Bob was filed under Alice's seat, so Alice
+        // conceding conceded Bob (and Alice won), and Bob conceding was
+        // refused NO_SEAT. Measured: check-concede.py mindslaver-*.
         for (Player each : g.getRegisteredPlayers()) {
-            if (seatOf(each.getLobbyPlayer()) == seat) {
+            if (seatOf(each.getOriginalLobbyPlayer()) == seat) {
                 player = each;
             }
         }
