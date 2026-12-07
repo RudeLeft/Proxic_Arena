@@ -6,7 +6,7 @@ exported by Proxic Deck Builder, and play a real game of Magic
 adjudicated by Forge — not by a hand-written approximation of the
 rules.
 
-**Version 1.89.0 (2026-12-07).** The main build was completed in 1.1.0,
+**Version 1.89.1 (2026-12-07).** The main build was completed in 1.1.0,
 with every question Forge can ask answered (Phase 8); 1.2.0 added the
 redesigned lobby with avatars, a friendlier chat and card close-ups in
 the Deck Depot; 1.3.0 added online/away badges, the Hall of Champions,
@@ -111,7 +111,8 @@ it pays and adds a play log and a floating window to the game chat;
 1.87.1 renames it Voice Chat and opens the Discord app when it is installed;
 1.88.0 links a player's Discord so Join voice moves them into their table's voice, keeps the chat through a refresh with edit and delete, and tidies the lobby's words and the hourglass;
 1.88.1 empties a table's voice into Lobby when its host closes the room, puts Open a room in the Open Rooms box, and allows 10 MB report screenshots;
-1.89.0 lines every page up on one frame, keeps card pictures as WebP only, keeps lands still in combat, offers Change split for trample over planeswalkers, and fixes Mindslaver concessions, cards put on the bottom in any order, and library-search wording.
+1.89.0 lines every page up on one frame, keeps card pictures as WebP only, keeps lands still in combat, offers Change split for trample over planeswalkers, and fixes Mindslaver concessions, cards put on the bottom in any order, and library-search wording;
+1.89.1 keeps lands still when some creatures stay home in combat and words the trample-over-planeswalkers split plainly.
 Two players
 play a real game of Magic, run by Forge, on a graphical battlefield in
 the style of MTG Arena — cards clicked to play, target, attack and
@@ -128,7 +129,7 @@ code, data and connection at once and keeps what it read, pictures are
 WebP, a slow or dropped connection catches up and a dropped player pauses
 the game -- measured before and after in Chromium and WebKit, with
 Firefox in CI. Its exit gate lists what was not met. 1.77.0 released
-2026-11-29, and the feature specs since then shipped in 1.78.0-1.89.0; no
+2026-11-29, and the feature specs since then shipped in 1.78.0-1.89.1; no
 phase is active, and next is Phase 12 when the owner says go.
 
 **Phase 10 is complete** (`docs/history/phases/phase-10/`, 1.73.0):

@@ -4,6 +4,14 @@ What changed for players and for whoever runs the server, in plain
 words, newest first. Each release on GitHub carries the same notes
 (1.43.0 was not published on its own: its notes are in 1.44.0's).
 
+## 1.89.1 — 2026-12-07
+
+Lands stay put in more combats, and clearer words for trample over planeswalkers.
+
+- **Lands stay put when some creatures stay home.** When you attack with some creatures and others stay back (or block with some and not others), your lands no longer jump around: the creatures that stay home step to the right end of the front line, beside your other permanents.
+- **Change split, trample over planeswalkers** (Thrasta, Tempest's Roar): the window's top line now mentions the planeswalker — "enough to destroy each blocker, then the planeswalker's loyalty, the rest to the player" — and, when nothing blocks, simply "the planeswalker's loyalty, the rest to the player".
+- Small behind-the-scenes tidy-ups.
+
 ## 1.89.0 — 2026-12-07
 
 Pages that line up, WebP card pictures, lands that stay put in combat, and several game fixes.
