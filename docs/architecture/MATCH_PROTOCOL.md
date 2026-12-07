@@ -168,7 +168,7 @@ MATCH_ENDED             spec 0067, to spectators only: the game is over --
                         the socket is then closed (1000 "game over")
 DECISION_REQUEST        decisionId, actedForSeat, kind, stateVersion, gameEpoch,
                         mandatory, prompt?, options: [{actionId, label,
-                        objectId?, payable?, cost?, types?, use?}], searchable?,
+                        objectId?, payable?, cost?, types?, use?, fight?}], searchable?,
                         optionCount?,
                         unavailable?: {objectId: reason}  -- why each of your
                         cards NOT offered cannot act now (PHASE_07 B7),
@@ -200,7 +200,9 @@ DECISION_REQUEST        decisionId, actedForSeat, kind, stateVersion, gameEpoch,
                         never one of them (spec 0070; the asking seat only).
                         Spec 0071: also on a window's one-at-a-time picks
                         (chooseEntitiesForEffect of two or more cards --
-                        Escape, Delve, a search's "up to two"); same shape
+                        Escape, Delve, a search's "up to two"); same shape,
+                        earlier?: [{seat, cards}] -- what the seats before
+                        you sacrificed for this resolution (spec 0112)
 DECISION_ACCEPTED       decisionId -- a receipt, not a game event
 DECISION_REFUSED        decisionId, reason
 DECISION_CLEARED        nothing is waiting on you
@@ -224,7 +226,8 @@ AWAY_END_ACCEPTED       spec 0054: the other player's concession went to Forge
 AWAY_END_REFUSED        reason: NOT_AWAY (back, or not gone long enough),
                         NOT_A_PLAYER, UNREACHABLE; spec 0127: also sent
                         later, after AWAY_END_ACCEPTED, when the game refused
-                        that concession (the worker's GAME_OVER, NO_SEAT), to
+                        that concession (the worker's GAME_OVER, NO_SEAT,
+                        NO_GAME), to
                         the player who pressed the button, never to the away
                         player (LiveMatch.awayEnds); spec 0128: the worker's
                         NOT_STARTED (before the first turn) is not sent: the
@@ -540,6 +543,7 @@ or, past 20 updates or 6 s of replay, the table goes straight to now and
 "While you were away" lists the play log's lines (`catchUp.ts`). The
 question for the returning player is shown once the table is live; the
 page then sends `CAUGHT_UP`. The other player's game never waits.
+
 **The game pauses while a player's connection is down (spec 0120).** A
 player's match connection is pinged every 2 s and closed when a ping has had
 no pong for 5 s (at least 5 s of silence: a drop pauses the game 5-7 s after

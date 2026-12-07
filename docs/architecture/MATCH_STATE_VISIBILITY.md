@@ -193,9 +193,9 @@ name; ids are `action:<n>:<i>`, never a card's own (`ActionReports`,
 `scripts/check-who-did-it.py`). `stamp` orders it against `reveal`: the
 newer is shown. Amendment 13 (item 7): the seat that made the choices
 (the actor; for a discard the target chooses, the target) is sent no
-`action` for it, and Forge's reveal to it during that effect is neither a
-`reveal` nor a "Looking at ..." notice (`ActionReports.choosingNow`): it
-saw the cards in its own question.
+`action` for it, and Forge's reveal to it during that effect is not a
+`reveal` (`ActionReports.choosingNow`; no reveal is a notice since spec
+0097, item 9): it saw the cards in its own question.
 
 ## Face-down objects
 

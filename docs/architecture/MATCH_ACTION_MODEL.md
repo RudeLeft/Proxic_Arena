@@ -18,7 +18,8 @@ by hiding options on its own judgement (§6.142; see the Phase 7 notes).
 *As of 2026-11-28 (a documentation check):* one option is the worker's
 own, not Forge's: "Change split" for a blocked trampler (spec 0107,
 `CombatChoices.SPLIT`; nothing goes to Forge). And what Forge says cannot
-be used now (restrictions, timing, nothing to target: spec 0108) is left
+be used now (restrictions and timing: owner decision 2026-10-20; nothing
+to target: spec 0108) is left
 out before it is offered; a spell nobody can pay for is still offered.
 
 ## Selection is not action

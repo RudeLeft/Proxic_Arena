@@ -229,7 +229,8 @@ player.command            a dungeon carries its room:
                           once the Ring has tempted the player
 moves                     Phase 10 A-00: the cards moved since the last
                           round, as Forge moved them: [{card?, from {zone,
-                          seat?}, to {zone, seat?}, why?, into?, where?, last?}]; zone is
+                          seat?}, to {zone, seat?}, why?, spent?, into?, via?, where?,
+                          last?}]; zone is
                           battlefield|hand|library|graveyard|exile|stack|
                           command|merged|other|nowhere (a new token); why is
                           "destroyed" or "sacrificed" for a card leaving the
@@ -269,7 +270,7 @@ moves                     Phase 10 A-00: the cards moved since the last
                           it is public). Spec 0079: why "fizzled" on a
                           spell's move off the stack when it did nothing
                           (Forge's hasFizzled: every target gone or no
-                          longer legal), wherever it goes, with no said; a
+                          longer legal), wherever it goes; a
                           COPY of a spell ending on the stack (resolved,
                           or fizzled) is a move to "nowhere" -- it ceases
                           to exist, never into a graveyard. Spec 0080: a
@@ -444,7 +445,10 @@ passing                   spec 0097, item 2: this seat's own turn is being
                           step"): re-checked at every priority point of
                           that turn from Main 1 on, with an empty stack:
                           gone once the seat is asked or has something to
-                          play, back with the reason as it is then; left as
+                          play, back with the reason as it is then (owner
+                          2026-11-28, "Ordinary button": not again that
+                          turn once the seat passed up something it could
+                          play, worker PriorityStops recheck); left as
                           it is while the stack is not empty (the page then
                           shows the waiting line, Q2)
 rolls                     Phase 9 W-17: the dice rolled lately, public, the
@@ -957,9 +961,10 @@ card.costNow,             spec 0058, item 2: on a card in the viewer's OWN
 card.costWhy              hand, on every snapshot, when casting it costs
                           something other than printed right now -- Forge's
                           own test-mode reckoning ("{1}{R}") and why
-                          ("Costs {1} less: Goblin Warchief"; the cards are
+                          ("Costs {1} less (Goblin Warchief)"; the cards are
                           those whose cost changes Forge applies; unnamed
-                          if that cannot be asked). Not for an X cost
+                          if that cannot be asked). Not for an X cost, nor
+                          for convoke, improvise or delve
 card.merged               spec 0058, item 8: a mutated creature's cards, top
                           first: [{id, name (its own), known, seat, owner,
                           printing?, token?, art?}] -- public; each wears
@@ -1513,7 +1518,7 @@ Why a player cannot use it:
 
 - The worker accepts it only when started with `--lab-deal`.
   `scripts/lab.py` passes that; the server starts the worker as
-  `java -jar <jar> <res>` (`workerCommand`), adding `--lab-deal` only
+  `java -jar <jar> [res]` (`workerCommand`), adding `--lab-deal` only
   when spec 0098's test switch is on (below). Without the flag, a seat
   carrying it is refused: `ERROR LAB_DEAL_REFUSED`, no game.
 - Nothing a player sends becomes the field: `WorkerFrames.startGameFrame`
