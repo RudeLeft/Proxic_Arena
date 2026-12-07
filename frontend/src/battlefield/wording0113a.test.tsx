@@ -700,6 +700,60 @@ describe("W1 CardTrays and cardPlans", () => {
       "Already filled in: enough to destroy each blocker in order, the rest to the last one. Use + and − to change it.",
     );
   });
+  it("W1-070 with trample over planeswalkers (spec 0162): the line adds the planeswalker", () => {
+    // Thrasta attacks Liliana (3), blocked by a Hill Giant: the worker puts
+    // the planeswalker last in the split (CombatChoices.damageOrder).
+    const fight = decision({
+      kind: "assignCombatDamage",
+      options: [],
+      arrange: {
+        damage: {
+          damage: 7,
+          attacker: "card:9",
+          blockers: [
+            { card: "card:1", lethal: 3 },
+            { card: "card:5", lethal: 3 },
+          ],
+          trample: true,
+          divides: false,
+        },
+      },
+    });
+    const liliana = card("card:5", "Liliana", {
+      seat: 2,
+      kind: "other",
+      types: "Legendary Planeswalker — Liliana",
+      power: null,
+      toughness: null,
+    });
+    const atWalker = board({
+      battlefield: [card("card:1", "Giant", { seat: 2 }), liliana, card("card:9", "Thrasta")],
+      combat: {
+        attackers: [{ id: "card:9", target: { object: "card:5" } }],
+        blocks: [{ blocker: "card:1", attacker: "card:9" }],
+      },
+    });
+    const w = render(<DamageTray {...tray(fight, atWalker)} />).container;
+    expect(text(w, ".gs-win-prompt")).toBe(
+      "Already filled in: enough to destroy each blocker, then the planeswalker's loyalty, the rest to the player (trample). Use + and − to change it.",
+    );
+    // A planeswalker among the rows that is not the one attacked (one that
+    // is a creature, blocking) leaves the line as it was.
+    const atPlayer = board({
+      battlefield: [card("card:1", "Giant", { seat: 2 }), liliana, card("card:9", "Thrasta")],
+      combat: {
+        attackers: [{ id: "card:9", target: { player: 2 } }],
+        blocks: [
+          { blocker: "card:1", attacker: "card:9" },
+          { blocker: "card:5", attacker: "card:9" },
+        ],
+      },
+    });
+    const p = render(<DamageTray {...tray(fight, atPlayer)} />).container;
+    expect(text(p, ".gs-win-prompt")).toBe(
+      "Already filled in: enough to destroy each blocker, the rest to the player (trample). Use + and − to change it.",
+    );
+  });
   it("W1-073: the divide tray", () => {
     const d = decision({
       kind: "divideAsYouChoose",

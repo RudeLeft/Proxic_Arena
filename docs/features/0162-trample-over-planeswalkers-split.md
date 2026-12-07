@@ -254,6 +254,15 @@ below Thrasta (0107's placement, unchanged); the window's line still says
    each blocker, the rest to the player (trample)." when the planeswalker is
    a row. Built: unchanged (no new words). Owner: fine, or add the
    planeswalker to that line.
+   *(2026-12-07, owner by prompt, "Add the planeswalker": the line now reads
+   "Already filled in: enough to destroy each blocker, then the
+   planeswalker's loyalty, the rest to the player (trample). Use + and − to
+   change it." when the planeswalker this attacker attacks is a row (read
+   from the board's combat, not the card's type), and as before otherwise
+   (code: frontend/src/battlefield/CardTrays.tsx, `DamageTray`; test:
+   `wording0113a.test.tsx`, "W1-070 with trample over planeswalkers";
+   `scripts/check-trample-walkers.py` checks the board's combat at the
+   stop). Maintenance, recorded in ROADMAP.)*
 
 ## Amendments
 

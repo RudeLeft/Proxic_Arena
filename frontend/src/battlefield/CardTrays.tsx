@@ -725,6 +725,16 @@ export function DamageTray(props: TrayProps) {
     </span>
   );
   const name = attacker?.name ?? askingName(board, decision) ?? "Your attacker";
+  // Spec 0162 (owner 2026-12-07, "Add the planeswalker") -- trample over
+  // planeswalkers puts the planeswalker attacked in the split as its last
+  // row; the line then names it. Told by the game's combat (what this
+  // attacker attacks), never by the card's type: a planeswalker that is a
+  // creature may be a blocker.
+  const attacked = board.combat?.attackers.find((a) => a.id === fight.attacker)?.target;
+  const walkerRow =
+    attacked !== undefined &&
+    "object" in attacked &&
+    fight.blockers.some((b) => b.card === attacked.object);
   return (
     <Tray
       geometry={props.geometry}
@@ -734,7 +744,9 @@ export function DamageTray(props: TrayProps) {
       kind={decision.kind}
       prompt={
         fight.trample
-          ? "Already filled in: enough to destroy each blocker, the rest to the player (trample). Use + and − to change it."
+          ? walkerRow
+            ? "Already filled in: enough to destroy each blocker, then the planeswalker's loyalty, the rest to the player (trample). Use + and − to change it."
+            : "Already filled in: enough to destroy each blocker, the rest to the player (trample). Use + and − to change it."
           : "Already filled in: enough to destroy each blocker in order, the rest to the last one. Use + and − to change it."
       }
       actions={

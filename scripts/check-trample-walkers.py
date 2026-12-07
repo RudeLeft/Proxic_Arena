@@ -127,6 +127,10 @@ class Seen:
     def __init__(self, g):
         self.g = g
         self.stops = []
+        # The board's combat at each stop: the window's line names the
+        # planeswalker when the attacker's target is a row (spec 0162, owner
+        # 2026-12-07, CardTrays.DamageTray), so the page needs it there.
+        self.attacks = []
         self.questions = []
         self.waves = {1: [], 2: []}
         self.reports = {1: [], 2: []}
@@ -148,7 +152,10 @@ class Seen:
     def splits(self, f):
         out = [o for o in f["options"] if o["actionId"].startswith("split:")]
         if f.get("kind") == "chooseSpellAbilityToPlay" and out:
-            self.stops.append((f["authorisedSeat"], self.phase(), out))
+            seat = f["authorisedSeat"]
+            combat = (self.g.state.get(seat) or {}).get("combat") or {}
+            self.stops.append((seat, self.phase(), out))
+            self.attacks.append(combat.get("attackers") or [])
         return out
 
     def question(self, f):
@@ -273,10 +280,15 @@ def split_fight(s):
 
 def stop_problems(s, attacker, cards):
     """Seat 1 stopped at declare blockers with "Change split": no object of
-    its own, its fight the attacker and `cards` in this order, trample."""
+    its own, its fight the attacker and `cards` in this order, trample; and
+    the board's combat there has the attacker at the planeswalker (`cards`'
+    last), which the window's line reads to name the planeswalker."""
     out = []
     if not s.stops:
         return ["seat 1 was never stopped at declare blockers with 'Change split'"]
+    for attacks in s.attacks:
+        if {"id": attacker, "target": {"object": cards[-1]}} not in attacks:
+            out.append(f"the board's combat at the stop has the attacker at the planeswalker {cards[-1]}: {attacks}")
     for seat, phase, options in s.stops:
         if seat != 1 or phase != "COMBAT_DECLARE_BLOCKERS":
             out.append(f"'Change split' offered to seat {seat} at {phase}")
