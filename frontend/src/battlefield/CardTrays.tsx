@@ -735,6 +735,9 @@ export function DamageTray(props: TrayProps) {
     attacked !== undefined &&
     "object" in attacked &&
     fight.blockers.some((b) => b.card === attacked.object);
+  // Owner 2026-12-07 ("Yes, use that"): unblocked, the planeswalker is the
+  // only row, so the line names no blockers.
+  const walkerOnly = walkerRow && fight.blockers.length === 1;
   return (
     <Tray
       geometry={props.geometry}
@@ -744,9 +747,11 @@ export function DamageTray(props: TrayProps) {
       kind={decision.kind}
       prompt={
         fight.trample
-          ? walkerRow
-            ? "Already filled in: enough to destroy each blocker, then the planeswalker's loyalty, the rest to the player (trample). Use + and − to change it."
-            : "Already filled in: enough to destroy each blocker, the rest to the player (trample). Use + and − to change it."
+          ? walkerOnly
+            ? "Already filled in: the planeswalker's loyalty, the rest to the player (trample). Use + and − to change it."
+            : walkerRow
+              ? "Already filled in: enough to destroy each blocker, then the planeswalker's loyalty, the rest to the player (trample). Use + and − to change it."
+              : "Already filled in: enough to destroy each blocker, the rest to the player (trample). Use + and − to change it."
           : "Already filled in: enough to destroy each blocker in order, the rest to the last one. Use + and − to change it."
       }
       actions={

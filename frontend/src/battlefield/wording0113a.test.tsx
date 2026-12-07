@@ -753,6 +753,29 @@ describe("W1 CardTrays and cardPlans", () => {
     expect(text(p, ".gs-win-prompt")).toBe(
       "Already filled in: enough to destroy each blocker, the rest to the player (trample). Use + and − to change it.",
     );
+    // Unblocked (owner 2026-12-07, "Yes, use that"): the planeswalker is the
+    // only row, and the line names no blockers.
+    const alone = decision({
+      kind: "assignCombatDamage",
+      options: [],
+      arrange: {
+        damage: {
+          damage: 7,
+          attacker: "card:9",
+          blockers: [{ card: "card:5", lethal: 3 }],
+          trample: true,
+          divides: false,
+        },
+      },
+    });
+    const unblocked = board({
+      battlefield: [liliana, card("card:9", "Thrasta")],
+      combat: { attackers: [{ id: "card:9", target: { object: "card:5" } }], blocks: [] },
+    });
+    const u = render(<DamageTray {...tray(alone, unblocked)} />).container;
+    expect(text(u, ".gs-win-prompt")).toBe(
+      "Already filled in: the planeswalker's loyalty, the rest to the player (trample). Use + and − to change it.",
+    );
   });
   it("W1-073: the divide tray", () => {
     const d = decision({

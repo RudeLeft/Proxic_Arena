@@ -266,4 +266,4 @@ below Thrasta (0107's placement, unchanged); the window's line still says
 
 ## Amendments
 
-None yet.
+**Amendment 1 (owner, by prompt, 2026-12-07: "Yes, use that").** After a real-page screenshot of the unblocked window, the owner asked why it spoke of blockers when none were there. When the planeswalker is the only row (nothing blocked), the window's line now reads "Already filled in: the planeswalker's loyalty, the rest to the player (trample). Use + and − to change it."; with a blocker it keeps "enough to destroy each blocker, then the planeswalker's loyalty, ...". `CardTrays.tsx` `DamageTray` (`walkerOnly`); `wording0113a.test.tsx` pins both (the unblocked case fails without the change).
