@@ -4,8 +4,7 @@ games: nothing hidden on the wire (AGENTS HID-001, HID-003, HID-005).
     python -I scripts/check-hidden-tops.py <trace.jsonl>...
 
 Reads worker protocol traces (every Mechanics Lab scenario script writes
-one, except check-library-order.py, check-many-triggers.py and, given a
-file path as CI gives it, check-mana-cost.py) and compares, round by
+one when given a trace path, as CI gives it) and compares, round by
 round (one stateRevision), what each seat was sent:
 
   top        a library's top card (`libraryTop`) is sent to a seat other

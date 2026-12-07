@@ -512,9 +512,8 @@ jobs:
           # scenario CI plays is in this list exactly once (lab-shard.py
           # refuses a name listed twice); a new one goes anywhere in it. (P11-B4: every
           # scenario script is here; check-hidden-information reads the traces below,
-          # and check-x-announcement was retired into check-numbers' x. Three write no
-          # trace: library-order, many-triggers, and mana-cost, which writes only into
-          # a folder, not to the file named here.)
+          # and check-x-announcement was retired into check-numbers' x. Every one
+          # writes its trace to the file named here, or beside it, one per game.)
           printf '%s\n' \
               cost-kinds you-choose who-did-it card-actions numbers card-trays surveil sacrifice \
               many-triggers what-happened combat-choices stops blocks shapes modes \

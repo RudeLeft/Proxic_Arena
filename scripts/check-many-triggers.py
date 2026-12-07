@@ -1,6 +1,6 @@
 """Copies of one trigger are not an order question. Phase 9 W-05, owner 2026-10-30.
 
-    python -I scripts/check-many-triggers.py <worker.jar> <res-root>
+    python -I scripts/check-many-triggers.py <worker.jar> <res-root> [trace.jsonl]
 
 Boggart Shenanigans: "Whenever another Goblin you control dies, you may
 have Boggart Shenanigans deal 1 damage to target player or planeswalker."
@@ -17,9 +17,9 @@ checked.)
 Each target question also says which copy it is, of how many ("2 of 4"),
 so the page can offer one target for them all (Phase 9 W-06).
 
-It writes no trace (its game is started with trace=""): the path the
-Mechanics Lab job passes is ignored, so the whole-game checks over the
-Lab's traces do not read this game.
+Its game's trace goes to the path given (the Mechanics Lab job passes
+one), so the whole-game checks over the Lab's traces read it too
+(2026-12-06; until then it wrote none).
 
 Exit 0 when right, 1 when wrong, 2 when the game never got there.
 """
@@ -33,7 +33,7 @@ JAR, RES = sys.argv[1], sys.argv[2]
 BOGGART = "Boggart Shenanigans"
 
 g = Game([("Mountain", 20), (BOGGART, 14), ("Dragon Fodder", 16), ("Pyroclasm", 10)],
-         [("Forest", 30), ("Island", 30)], jar=JAR, res=RES, trace="",
+         [("Forest", 30), ("Island", 30)], jar=JAR, res=RES,
          # The deal: Boggart Shenanigans, two Dragon Fodders (four Goblins)
          # and Pyroclasm, with the Mountains to cast them.
          deal={1: {"hand": ["Mountain"] * 3 + [BOGGART, "Dragon Fodder", "Dragon Fodder", "Pyroclasm"],

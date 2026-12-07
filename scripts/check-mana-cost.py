@@ -1,6 +1,6 @@
 """What a spell costs right now, as Forge reckons it. Owner request 2026-10-21.
 
-    python -I scripts/check-mana-cost.py <worker.jar> <res-root> [trace-dir] [scenario...]
+    python -I scripts/check-mana-cost.py <worker.jar> <res-root> [trace-dir|trace.jsonl] [scenario...]
 
 The board shows each card's cost as mana symbols: the printed cost from the
 snapshot ("manaCost"), and -- when the player is asked what to do -- the
@@ -14,10 +14,11 @@ first.
   raised    the opponent's Thalia, Guardian of Thraben ("noncreature spells
             cost {1} more"): Lightning Strike's cast option costs {2}{R}
 
-Traces are written only into a directory (mana-cost-<scenario>.jsonl): a
-trace FILE path, as the Mechanics Lab job passes, is taken as no trace
-and nothing is written (2026-12-06), so the whole-game checks over the
-Lab's traces do not read these games.
+Each scenario's trace goes into a directory (mana-cost-<scenario>.jsonl),
+or beside a trace FILE path as the Mechanics Lab job passes one
+(<path>-<scenario>.jsonl), as check-cost-kinds does, so the whole-game
+checks over the Lab's traces read these games too (2026-12-06; until then
+a file path wrote nothing).
 
 Exit 0 when every scenario held, 1 when one did not, 2 when one never
 reached its moment.
@@ -37,7 +38,12 @@ STRIKE = "Lightning Strike"
 
 
 def game(name, seat1, seat2, deal=None):
-    trace = os.path.join(TRACES, f"mana-cost-{name}.jsonl") if TRACES and os.path.isdir(TRACES) else ""
+    if not TRACES:
+        trace = ""
+    elif TRACES.endswith(".jsonl"):
+        trace = TRACES[: -len(".jsonl")] + f"-{name}.jsonl"
+    else:
+        trace = os.path.join(TRACES, f"mana-cost-{name}.jsonl")
     return Game(seat1, seat2, jar=JAR, res=RES, trace=trace, deal=deal)
 
 

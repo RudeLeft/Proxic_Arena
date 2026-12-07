@@ -5,8 +5,7 @@
     python -I scripts/check-hidden-information.py --self-test
 
 Reads worker protocol traces (every Mechanics Lab scenario script writes
-one, except check-library-order.py, check-many-triggers.py and, given a
-file path as CI gives it, check-mana-cost.py) and holds, for EVERY board
+one when given a trace path, as CI gives it) and holds, for EVERY board
 sent to every seat -- both players and the public view (seat 0) -- the
 rules that need no other seat's board to check:
 

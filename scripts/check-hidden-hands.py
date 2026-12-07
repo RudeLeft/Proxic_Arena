@@ -7,8 +7,7 @@ snapshot, event, available actions, decision payload, asset URLs,
 logs returned to browser." Required evidence: a run.
 
 Reads worker protocol traces (every Mechanics Lab scenario script writes
-one, except check-library-order.py, check-many-triggers.py and, given a
-file path as CI gives it, check-mana-cost.py) and compares, round by
+one when given a trace path, as CI gives it) and compares, round by
 round, what each seat was sent with what was in every OTHER seat's hand
 at that moment -- read from that seat's own snapshot of the same
 revision, the one place a hand is legitimately named. A hidden card's id

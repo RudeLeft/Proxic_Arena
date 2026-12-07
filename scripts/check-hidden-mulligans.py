@@ -7,9 +7,8 @@ Before the first turn each player is dealt seven, may sweep them back into
 the library and be dealt seven again, and puts cards on the bottom. The page
 deals, sweeps and puts back the other player's cards as backs (spec 0089
 item 2), from the round's moves. Reads worker protocol traces (every
-Mechanics Lab scenario script writes one, except check-library-order.py,
-check-many-triggers.py and, given a file path as CI gives it,
-check-mana-cost.py) and holds, for every board sent before the
+Mechanics Lab scenario script writes one when given a trace path, as
+CI gives it) and holds, for every board sent before the
 first turn, from BOTH seats (HID-003):
 
   backs       every move into or out of another seat's hand that this seat

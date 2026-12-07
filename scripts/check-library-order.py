@@ -2,7 +2,7 @@
 
 PHASE_06 §6.50, AGENTS TEST-011.
 
-    python -I scripts/check-library-order.py <worker.jar> <res-root>
+    python -I scripts/check-library-order.py <worker.jar> <res-root> [trace.jsonl]
 
 Brainstorm draws three and puts two back on top of your library,
 and which of them you draw next turn is the whole card. The
@@ -29,124 +29,91 @@ A deck of Islands and Brainstorms, so nothing else moves cards
 between zones and the only ordering question is this one. It stops
 after five orderings were each followed by a single draw.
 
-It drives the worker itself (not the Lab harness) and writes no trace:
-the Mechanics Lab job passes it a trace path, which it ignores, so the
-whole-game checks over the Lab's traces do not read this game.
+It plays through the Lab harness (lab.Game) and writes its trace to the
+path given, as the Mechanics Lab job passes one, so the whole-game checks
+over the Lab's traces read this game too (2026-12-06; until then it drove
+the worker itself and wrote none).
 
 Exit 0 when every draw was the card put on top, 1 when one was not, 2
 when no ordering was followed by a single draw.
 """
-import json
-import subprocess
+import os
 import sys
-import uuid
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from lab import Game  # noqa: E402
 
 JAR, RES = sys.argv[1], sys.argv[2]
+TRACE = sys.argv[3] if len(sys.argv) > 3 else None
 DECK = [("Island", 40), ("Brainstorm", 25)]
 WANT = 5
-
-proc = subprocess.Popen(
-    ["java", "-jar", JAR, RES],
-    stdin=subprocess.PIPE, stdout=subprocess.PIPE,
-    stderr=subprocess.DEVNULL, text=True, encoding="utf-8", bufsize=1)
-
-
-def send(obj):
-    proc.stdin.write(json.dumps(obj) + "\n")
-    proc.stdin.flush()
-
 
 hands = {}          # seat -> set of card ids currently in hand
 expecting = {}      # seat -> (id, label) put closest to the top
 results = []        # (expected label, drawn label, ok)
-skipped = 0
-asked = 0
+st = {"skipped": 0, "asked": 0}
 
-for line in proc.stdout:
-    line = line.strip()
-    if not line.startswith("{"):
-        continue
-    try:
-        frame = json.loads(line)
-    except ValueError:
-        continue
-    kind = frame.get("type")
 
-    if kind == "WORKER_READY":
-        deck = [{"name": n, "quantity": q} for n, q in DECK]
-        send({"protocolVersion": 1, "type": "START_GAME",
-              "messageId": str(uuid.uuid4()), "matchId": str(uuid.uuid4()),
-              "players": [{"displayName": "Alice", "seatNumber": 1, "cards": deck},
-                          {"displayName": "Bob", "seatNumber": 2, "cards": deck}]})
-
-    elif kind == "MATCH_SNAPSHOT":
-        seat = frame.get("seat")
-        state = frame.get("state") or {}
-        hand = {card.get("id"): card for card in state.get("hand", [])}
+def watch(g):
+    """After every snapshot: did a seat waiting on its top card draw exactly one?"""
+    for seat, state in g.state.items():
+        hand = {card.get("id"): card for card in state.get("hand", []) or []}
         before = hands.get(seat)
+        if before is not None and hand.keys() == before.keys():
+            continue
         hands[seat] = hand
-
         pending = expecting.get(seat)
-        if pending is not None and before is not None:
-            gained = [cid for cid in hand if cid not in before]
-            if len(gained) == 1:
-                drawn = hand[gained[0]]
-                label = f"{drawn.get('name')} ({gained[0]})"
-                results.append((pending[1], label, gained[0] == pending[0]))
-                expecting.pop(seat)
-            elif len(gained) > 1:
-                # A Brainstorm drew three at once; which was on top
-                # is not knowable from this.
-                globals()["skipped"] = skipped + 1
-                expecting.pop(seat)
+        if pending is None or before is None:
+            continue
+        gained = [cid for cid in hand if cid not in before]
+        if len(gained) == 1:
+            drawn = hand[gained[0]]
+            label = f"{drawn.get('name')} ({gained[0]})"
+            results.append((pending[1], label, gained[0] == pending[0]))
+            expecting.pop(seat)
+        elif len(gained) > 1:
+            # A Brainstorm drew three at once; which was on top
+            # is not knowable from this.
+            st["skipped"] += 1
+            expecting.pop(seat)
+    return len(results) >= WANT
 
-    elif kind == "DECISION_REQUEST":
-        options = frame.get("options", [])
-        labels = [o.get("label") or "" for o in options]
-        seat = frame.get("authorisedSeat")
-        pick = None
 
-        if frame.get("kind") == "orderMoveToZoneList":
-            asked += 1
-            prompt = frame.get("prompt") or ""
-            if ("closest to the top" in prompt or "want to draw" in prompt) and options:
-                # Take the LAST option offered, not the first: the
-                # first would also be the answer of an
-                # implementation that ignores the choice entirely.
-                pick = options[-1]
-                # The option id is TYPED for its question --
-                # "order:card:12" -- while a snapshot names the same
-                # card "card:12". Comparing them raw reported five
-                # correct draws out of five as failures.
-                expecting[seat] = (
-                    str(pick.get("actionId")).replace("order:", "", 1), labels[-1])
-            else:
-                pick = options[0] if options else None
-        else:
-            lands = [o for o, label in zip(options, labels) if "Play land" in label]
-            casts = [o for o, label in zip(options, labels)
-                     if "Play land" not in label and "Add {" not in label]
-            pick = lands[0] if lands else (casts[0] if casts else None)
+def policy(g, frame):
+    options = frame.get("options", [])
+    labels = g.labels(frame)
+    seat = frame["authorisedSeat"]
+    if frame.get("kind") == "orderMoveToZoneList":
+        st["asked"] += 1
+        prompt = frame.get("prompt") or ""
+        if ("closest to the top" in prompt or "want to draw" in prompt) and options:
+            # Take the LAST option offered, not the first: the
+            # first would also be the answer of an
+            # implementation that ignores the choice entirely.
+            pick = options[-1]
+            # The option id is TYPED for its question --
+            # "order:card:12" -- while a snapshot names the same
+            # card "card:12". Comparing them raw reported five
+            # correct draws out of five as failures.
+            expecting[seat] = (str(pick.get("actionId")).replace("order:", "", 1), labels[-1])
+            return pick["actionId"]
+        return options[0]["actionId"] if options else None
+    lands = [o for o, label in zip(options, labels) if "Play land" in label]
+    casts = [o for o, label in zip(options, labels)
+             if "Play land" not in label and "Add {" not in label]
+    pick = lands[0] if lands else (casts[0] if casts else None)
+    return pick["actionId"] if pick else None
 
-        send({"protocolVersion": 1, "type": "DECISION_RESPONSE",
-              "messageId": str(uuid.uuid4()), "decisionId": frame["decisionId"],
-              "seat": seat, "stateVersion": frame["stateVersion"],
-              "actionId": pick["actionId"] if pick else None})
 
-        if len(results) >= WANT:
-            break
+g = Game(DECK, DECK, jar=JAR, res=RES, trace=TRACE)
+g.run(policy, until=watch, max_turn=60)
+if g.ended:
+    print("game ended:", g.ended.get("outcome"), "turn", g.ended.get("turn"),
+          "stubs", g.ended.get("stubsReached"))
+if g.stopped_badly():
+    print(g.stopped_badly())
 
-    elif kind == "GAME_ENDED":
-        print("game ended:", frame.get("outcome"), "turn", frame.get("turn"),
-              "stubs", frame.get("stubsReached"))
-        break
-    elif kind == "ERROR":
-        print("worker error:", frame.get("errorCode"))
-        break
-
-proc.kill()
-
-print(f"\norderings asked: {asked}, draws of more than one skipped: {skipped}")
+print(f"\norderings asked: {st['asked']}, draws of more than one skipped: {st['skipped']}")
 print("\nput closest to the top -> next card drawn")
 wrong = []
 for expected, drawn, ok in results:
@@ -155,10 +122,10 @@ for expected, drawn, ok in results:
         wrong.append((expected, drawn))
 
 print()
-if not results:
-    print("INCONCLUSIVE: no ordering was followed by a single draw")
-    sys.exit(2)
 if wrong:
     print(f"WRONG: {len(wrong)} of {len(results)} draws were not the card put on top")
     sys.exit(1)
+if not results:
+    print("INCONCLUSIVE: no ordering was followed by a single draw")
+    sys.exit(2)
 print(f"OK: all {len(results)} draws were the card put closest to the top")
