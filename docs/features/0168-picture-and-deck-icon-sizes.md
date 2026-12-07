@@ -2,7 +2,8 @@
 
 **Status:** **Approved by the owner 2026-12-07 (by prompt)**, Q1 "80", Q2 A, Q3 A, Q4 A, Q5 A, on the
 canvas `local/canvases/icon-size-standard.html` (real screenshots of stack B at 1920x1080, before
-and after for every place, and the five questions). Not part of a phase.
+and after for every place, and the five questions). Amendment 1 2026-12-07 (owner, by prompt): the
+stack's "cast by" face S 40, and every edge outside the picture. Not part of a phase.
 **Built:** 2026-12-07, on branch `p0168` (from main 231d8033, 1.90.0); not pushed, not released.
 **Follows:** spec 0020 (`0020-picture-sizes-and-admin-health.md`: the lobby's two sizes, F-0020-A),
 spec 0011 (the Hall's rank rings), spec 0158 (the chat's 28 px faces), spec 0140 item 7 (Account's
@@ -25,8 +26,8 @@ borders and rank badges go outside it)" (owner, by prompt):
 
 | Size | Where |
 | --- | --- |
-| **XS 28** | chat faces, report-window rows, the stack's "cast by" face |
-| **S 40** | every list (Players list, room cards, games in progress, Voice Chat, Hall podium, leaderboard, records, rival and badges, Admin, share chips, Account's Discord face); the Hall leaderboard's favourite-deck icon; the room's deck select |
+| **XS 28** | chat faces, report-window rows |
+| **S 40** | the stack's "cast by" face (Amendment 1); every list (Players list, room cards, games in progress, Voice Chat, Hall podium, leaderboard, records, rival and badges, Admin, share chips, Account's Discord face); the Hall leaderboard's favourite-deck icon; the room's deck select |
 | **M 56** | featured faces: belt holders (Lobby and Hall), Your Room seats, battlefield seat plates, the pause, away and report-acting windows; Deck Depot's list-row deck icons (52 -> 56) |
 | **L 80** | the Account avatar picker (64 -> 80) and Deck Depot's deck icon picker (82.4 stretched -> 80) |
 | **XL 120** | the Account profile picture (the picture itself 120); the open deck's header icon (already 120) |
@@ -38,8 +39,8 @@ borders and rank badges go outside it)" (owner, by prompt):
 - **Q3 = A** (owner, by prompt): the battlefield seat plate's face is exactly 56 (it was 57.6).
 - **Q4 = A** (owner, by prompt): the Account profile picture itself is 120, 126 with its border
   (it was a 120 box holding a 114 picture).
-- **Q5 = A** (owner, by prompt): the game screen's faces (seat plates, the stack's "cast by") are
-  the standard size at 1920x1080 and keep growing with the table on taller screens (the game screen
+- **Q5 = A** (owner, by prompt): the game screen's faces (seat plates, the stack's "cast by", S 40
+  since Amendment 1) are the standard size at 1920x1080 and keep growing with the table on taller screens (the game screen
   scales with the screen's height, x1.6 at 1440). Windows on the game screen (pause, away, report)
   are not scaled: 56, and 28 for report rows.
 - **Standard rules** (owner, by prompt): "Lets get some standard rules in place for this so if the
@@ -59,14 +60,18 @@ borders and rank badges go outside it)" (owner, by prompt):
   `--rail-scale` (height / 900, 1.2 at 1080). `inRail(PICTURE_M)` is 56 / 1.2 = 46.67 of its units,
   so the seat plate's face reads 56 at 1080 and grows with the column. The stack's "cast by" face is
   in the stack's tag, drawn at 1.5 times its own size whatever the card's scale; it is
-  `--pa-picture-xs` times `--bf-table-scale` (the table's height / 1080, set on the cards' layer) over
+  `--pa-picture-s` (Amendment 1) times `--bf-table-scale` (the table's height / 1080, set on the cards' layer) over
   1.5. The stack's number badge beside it keeps its size (it is not a picture).
 - **The ring outside.** The rank wrap keeps the picture's own size and no padding; the ring is its
   `::before`, `--pa-ring` (8% of the size, at least 2: 2 px at 28, 3 at 40, 4 at 56) outside the face,
   behind it (`isolation: isolate`). The medal and the presence badge stay where they were on the face's
   box.
-- **The stack face's 2 px dark edge** is inside its 28 (as before, inside its 30.7): it is part of
-  the small picture, not a ring.
+- **The stack face's 2 px dark edge** is outside its 40 since Amendment 1: a ring drawn as a
+  shadow (`0 0 0 calc(2px * table scale / 1.5)`), which takes no room. A border there would snap to a
+  whole CSS pixel inside the tag's 1.5 times scale and show 1.5 px, not 2.
+- **Not covered: the empty-seat circle** (`.pa-room-seat-empty`, a dashed 40 px circle in a room's
+  open seat). It is a stand-in, not a picture: its size is `--pa-picture-s`, and its 1 px dashed edge
+  stays inside it (Amendment 1's edge rule leaves it alone, as asked).
 
 ## Scope
 
@@ -90,7 +95,11 @@ untouched); sizes are px, so CI Linux's wider fallback font does not change them
   `PictureSize`), when a `whoOf(seat, size)` call or `size: number` near an avatar is not a standard
   size, when another face or deck-icon `<img>` has width/height numbers or a class not sized by
   `--pa-picture-*`, or when a stylesheet rule whose last selector is a picture (avatar, deck icon,
-  stack "cast by", face, seat stand-in) sizes it with anything but `--pa-picture-*`, 100% or auto. It
+  stack "cast by", face, seat stand-in) sizes it with anything but `--pa-picture-*`, 100% or auto,
+  or (Amendment 1) has an edge inside its size: `box-sizing: border-box` with a border or padding, or
+  (every box being border-box here) a border or padding beside a width or height that does not add
+  the edge (`calc(var(--pa-picture-xl) + 6px)`); content-box, a shadow ring, or no size of its own
+  pass; the empty-seat circle and a die's face are not pictures. It
   also pins the five numbers in TypeScript and CSS, the lobby's three names, `inRail` at 1080, and the
   `size` types of `Avatar` and `DeckIcon`.
 - **F-0168-B** (unit `champions.test.tsx`, "keeps its size N"; browser `e2e/pages0140.spec.ts`
@@ -124,8 +133,8 @@ session's scratchpad `p0168-shots/` (not committed).
 | Seat plates, 1920x1080 (real game) | 57.6 | 55.99 |
 | Seat plates, 2560x1440 (real game) | 76.8 | 74.65 (56 x 4/3) |
 | Pause window face (real game, the guest's tab closed) | 48 | 56 |
-| Stack "cast by", `/dev/board?script=combat&change=9`, 1920x1080 | 30.7 | 27.98 |
-| Stack "cast by", same, 2560x1440 | 40.9 (the old rule: 0.15 x 1.5 x the 181.95 px card) | 37.31 (28 x 4/3) |
+| Stack "cast by", `/dev/board?script=combat&change=9`, 1920x1080 | 30.7 box: a 24.7 picture inside a 3 px edge | 39.98 picture, 1.97 edge outside, 43.93 in all (Amendment 1) |
+| Stack "cast by", same, 2560x1440 | 40.9 (the old rule: 0.15 x 1.5 x the 181.95 px card) | 53.32 picture (40 x 4/3), 2.63 edge, 58.59 in all |
 
 The away window uses the pause window's face (SOURCE: both `size={PICTURE_M}` in GameScreen, the
 same `.gs-away-face`); the report window's acting player (44 -> 56) and gathered rows (32 -> 28) are
@@ -142,17 +151,41 @@ its 126 px column.
 size={44} />` failed F-0168-A ("P0168Probe.tsx: <Avatar avatar={null} size={44} />"); a new sheet
 `src/p0168probe.css` with `.pa-new-avatar { width: 44px; }` failed it; a new `<img
 className="pa-new" src={c.caster} width={44} />` failed it twice (numbers, and a class not sized by
-`--pa-picture-*`); each passed again once removed. On its first run the gate also found two places
+`--pa-picture-*`); each passed again once removed. Amendment 1's edge rule: a new sheet with
+`.pa-new-avatar { box-sizing: border-box; border: 2px solid #000; }` failed it (".pa-new-avatar:
+box-sizing: border-box with an edge inside"), and one with `width: var(--pa-picture-m); border: 3px
+solid #000;` failed it (".pa-new-avatar: width var(--pa-picture-m) holds its own edge"); both passed
+once removed. The first version of this build's stack face (`border-box` with a 2 px border) is the
+first case. On its first run the gate also found two places
 the old list missed: the chat face's 28 px column (`.pa-chat-face`) and a report row's `whoOf(...,
 32)` in `RevealTray.tsx`, both now standard.
 
-**Tests (RUN).** Frontend vitest: 185 files, 2,435 tests passed; `tsc -b`, `eslint .` and
+**Tests (RUN).** Frontend vitest: 185 files, 2,435 tests passed (2,441 after Amendment 1); `tsc -b`, `eslint .` and
 prettier clean. Browser specs on stack B (Edge): `account`, `page-frame`, `pages0140`,
 `belt-records` 21 passed (with the warm-up); `lobby`, `decks` 31 passed, 2 skipped; `pages0140`
 again with F-0168-B's 120 x 120 check, passed. `scripts/check-doc-refs.py` and
-`scripts/check-wording.py --source` clean.
+`scripts/check-wording.py --source` clean. After Amendment 1, on stack B rebuilt: `lobby`,
+`account`, `page-frame`, `pages0140` 39 passed (with the warm-up).
+
+**The stack face, Amendment 1 (RUN).** On `/dev/board?script=combat&change=9` (three on the stack):
+the face is 6 px from its number badge's left (4 px from its edge's outside), the badge 12 px from
+the card; it covers nothing (not the card, its name, the number badge, the next face or the arrow)
+and nothing is cut off; the faces are 82 px apart at 1080, so 38 px stand between them. Options XS
+28, S 40 and M 56 with the edge outside were shown to the owner first (screenshots
+`stack-opt-*.png`; M 56 was twice the badge's height).
 
 ### Not done, or open
 
 - Firefox and WebKit not run (CI's other-engines job covers none of these places).
 - The report window's two sizes were not seen in a real game (SOURCE only, above).
+- A taller stack than the dev board's three draws its faces closer; not measured.
+
+## Amendments
+
+**Amendment 1 (2026-12-07, owner, by prompt), after seeing the built stack face.** The stack's
+"cast by" face was too small, the size of a chat face: it is **S 40** (owner, by prompt, from the
+three options XS 28, S 40 and M 56 drawn on the real board). And "the edge should always be on the
+outside" (owner, by prompt): every edge, border or ring of a player picture or deck icon is outside
+its standard size, everywhere; UI-008 and its gate say so. The only picture that had its edge
+inside was the stack face (a 2 px border inside its 28, so about 22 of picture); it is now a 40
+picture with its 2 px edge outside.

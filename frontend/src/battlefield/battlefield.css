@@ -1472,16 +1472,20 @@
   background: #e0a44a;
   color: #1a1206;
 }
-/* Spec 0168 (Q5 A, AGENTS UI-008) -- who cast it: XS 28 on a 1080-high
-   screen, growing with the table. The tag is drawn at 1.5 times its own size
-   whatever the card's (.bf-stack-tag: the slot's scale times 1.5 over it),
-   so the face is sized at a third less inside it. */
+/* Spec 0168 (Q5 A, owner 2026-12-07: S 40; AGENTS UI-008) -- who cast it:
+   S 40 on a 1080-high screen, growing with the table. The tag is drawn at 1.5
+   times its own size whatever the card's (.bf-stack-tag: the slot's scale
+   times 1.5 over it), so the face is sized at a third less inside it. Its
+   2 px dark edge is OUTSIDE the picture ("the edge should always be on the
+   outside"), a ring that takes no room: a border here would snap to a whole
+   pixel inside the 1.5 times scale (1.5 px on screen, not 2). */
 .bf-stack-by {
-  width: calc(var(--pa-picture-xs) * var(--bf-table-scale, 1) / 1.5);
-  height: calc(var(--pa-picture-xs) * var(--bf-table-scale, 1) / 1.5);
+  width: calc(var(--pa-picture-s) * var(--bf-table-scale, 1) / 1.5);
+  height: calc(var(--pa-picture-s) * var(--bf-table-scale, 1) / 1.5);
   order: -1;
-  box-sizing: border-box;
-  border: 2px solid #0d1117;
+  box-shadow:
+    0 0 0 calc(2px * var(--bf-table-scale, 1) / 1.5) #0d1117,
+    0 2px 6px rgb(0 0 0 / 70%);
   object-fit: cover;
 }
 /* The response window (GameScreen's RESPONSE_WINDOW_MS), running down round the front card. */

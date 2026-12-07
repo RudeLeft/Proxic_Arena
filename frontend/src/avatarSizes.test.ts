@@ -10,7 +10,9 @@
 // - every other <img> showing a face or a deck icon is drawn by a class the
 //   stylesheets size with --pa-picture-*;
 // - every stylesheet rule that sizes a picture, its ring or the box it sits
-//   in sizes it from --pa-picture-* (or fills its box: 100%, auto).
+//   in sizes it from --pa-picture-* (or fills its box: 100%, auto);
+// - every edge, border or ring is OUTSIDE the picture's standard size
+//   (owner 2026-12-07, "the edge should always be on the outside").
 // Since spec 0020 the sizes had been pinned for five pages only (F-0020-A).
 
 import { readdirSync, readFileSync, statSync } from "node:fs";
@@ -236,6 +238,76 @@ describe("the five picture sizes (spec 0168, AGENTS UI-008)", () => {
           if (!prop || !SIZING.test(prop.trim())) continue;
           if (FILLS.test(value) || /var\(--pa-picture-(xs|s|m|l|xl)\)/.test(value)) continue;
           off.push(`${pictures.join(", ")} { ${prop.trim()}: ${value} }`);
+        }
+      }
+      expect(off).toEqual([]);
+    },
+  );
+
+  // The owner, 2026-12-07 (spec 0168): "the edge should always be on the
+  // outside". Every element box is border-box here (styles.css `*`), so a
+  // picture's own box with a border or padding inside its width or height
+  // shrinks the picture: such a rule must be content-box, add the edge to
+  // the standard size (`calc(var(--pa-picture-xl) + 6px)`), or leave its
+  // size to the picture inside it. A ring drawn as a shadow takes no room.
+  // The empty-seat circle is a stand-in and a die's face is a die, not pictures.
+  const NOT_A_FACE = /^\.(pa-room-seat-empty|gs-die-face)/;
+  const EDGE_ADDED = /^calc\(var\(--pa-picture-(xs|s|m|l|xl)\) \+ [0-9.]+px\)$/;
+
+  it.each(SHEETS.map((f) => [f.name, f.text] as const))(
+    "%s: every picture's edge is outside it",
+    (_name, text) => {
+      const body = text.replace(/\/\*[\s\S]*?\*\//g, "");
+      // Each picture selector's declarations, from every rule that names it.
+      const rules = new Map<string, Map<string, string>>();
+      for (const m of body.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+        for (const selector of m[1]!.split(",").map((s) => s.trim().replace(/\s+/g, " "))) {
+          const last =
+            selector
+              .split(/\s+|>|\+|~/)
+              .filter(Boolean)
+              .pop() ?? "";
+          if (!PICTURE_SELECTOR.test(last) || NOT_A_PICTURE.test(last) || NOT_A_FACE.test(last)) {
+            continue;
+          }
+          const decls = rules.get(selector) ?? new Map<string, string>();
+          for (const decl of m[2]!.split(";")) {
+            const [prop, ...rest] = decl.split(":");
+            if (prop?.trim()) decls.set(prop.trim(), rest.join(":").trim());
+          }
+          rules.set(selector, decls);
+        }
+      }
+      const off: string[] = [];
+      const some = (value: string | undefined) =>
+        value !== undefined && !/^(0|0px|none)(\s|$)/.test(value);
+      for (const [selector, decls] of rules) {
+        const border = [...decls].some(
+          ([prop, value]) =>
+            /^border(-(top|right|bottom|left))?(-width)?$/.test(prop) && some(value),
+        );
+        const padX =
+          some(decls.get("padding")) ||
+          some(decls.get("padding-left")) ||
+          some(decls.get("padding-right"));
+        const padY =
+          some(decls.get("padding")) ||
+          some(decls.get("padding-top")) ||
+          some(decls.get("padding-bottom"));
+        const sizing = decls.get("box-sizing");
+        if (sizing === "content-box") continue;
+        if (sizing === "border-box" && (border || padX || padY)) {
+          off.push(`${selector}: box-sizing: border-box with an edge inside`);
+          continue;
+        }
+        for (const [dim, pad] of [
+          ["width", padX],
+          ["height", padY],
+        ] as const) {
+          const size = decls.get(dim);
+          if ((border || pad) && size && !FILLS.test(size) && !EDGE_ADDED.test(size)) {
+            off.push(`${selector}: ${dim} ${size} holds its own edge`);
+          }
         }
       }
       expect(off).toEqual([]);

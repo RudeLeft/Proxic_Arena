@@ -2,8 +2,9 @@
 // pictures and deck icons, AGENTS.md UI-008.
 //
 // Every player picture (avatar) and deck icon in the Arena is one of these
-// five sizes, measured as the PICTURE ITSELF: a rank ring, a border or a
-// badge goes outside it. A new place uses one of them too; a new size needs
+// five sizes, measured as the PICTURE ITSELF: a rank ring, a border, an edge
+// or a badge goes outside it, never inside (owner 2026-12-07, "the edge
+// should always be on the outside"). A new place uses one of them too; a new size needs
 // the owner's approval and a spec. The stylesheets read the same five as
 // --pa-picture-xs ... --pa-picture-xl (styles.css), and avatarSizes.test.ts
 // fails on any picture or deck icon sized any other way, in any file.
@@ -13,9 +14,9 @@
 // are the standard size at 1920×1080 and grow with the table above that
 // (spec 0168 Q5 A): inRail() turns a standard size into the column's units.
 
-/** XS 28 -- chat faces, report-window rows, the stack's "cast by" face. */
+/** XS 28 -- chat faces, report-window rows. */
 export const PICTURE_XS = 28;
-/** S 40 -- every list; the Hall leaderboard's deck icon; the room's deck select. */
+/** S 40 -- every list; the stack's "cast by" face; the Hall leaderboard's deck icon; the room's deck select. */
 export const PICTURE_S = 40;
 /** M 56 -- featured faces (belt holders, seats, seat plates, game windows); Deck Depot rows' icons. */
 export const PICTURE_M = 56;
