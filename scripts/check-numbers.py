@@ -43,6 +43,9 @@ question; these games read it off the protocol and check the board after:
            numbers, no mana spent (Decided 3) -- and Bob's {0, 0, false};
            at Bob's turn hers are back to {0, 0, false}.
 
+Each scenario that never reaches its moment is played again, up to three
+games in all (a fresh shuffle each); a wrong answer is final.
+
 Exit 0 when every scenario held, 1 when one did not, 2 when one never
 reached its moment.
 """

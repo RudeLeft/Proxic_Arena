@@ -29,8 +29,10 @@ internal fun Route.startRoomMaintenance(
             lobby,
             application.log,
             presence = presence,
-            // The lobby's chat limiter rides this tick rather
-            // than owning a second scheduled executor.
+            // The lobby's chat limiter and spec 0158's game-chat
+            // sweep (a game's lines deleted once its end screen is
+            // over, LobbyService.sweep) ride this tick rather than
+            // owning a second scheduled executor.
             alsoSweep = {
                 lobby.sweep()
                 // §7.56 — game records are kept for a bounded time.

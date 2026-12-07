@@ -21,6 +21,9 @@
 The cross-game check-hidden-hands.py reads these recordings too, and
 compares seat 0's frames with each player's hand round by round.
 
+Each scenario that never reaches its moment is played again, up to three
+games in all (a fresh shuffle each); a wrong answer is final.
+
 Exit 0 when every scenario held, 1 when one did not, 2 when one never
 reached its moment.
 """

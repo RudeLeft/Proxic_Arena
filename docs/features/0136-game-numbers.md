@@ -268,7 +268,8 @@ git-ignored `local/notes/p0136/`.
   mark, a wrong tier.
 - **Gates**: the first full run failed one server test, `DatabaseTest` "migrations create exactly the tables
   their phases defined", which lists every table allowed; `match_player_numbers` was added to it with
-  this spec's line (the gate meant to catch a new table, doing so).- **Gates, final** (after rebasing onto `4c048008`): the full local set (worker both orders, server
+  this spec's line (the gate meant to catch a new table, doing so).
+- **Gates, final** (after rebasing onto `4c048008`): the full local set (worker both orders, server
   ktlint/detekt/tests, npm ci, tsc, eslint, prettier, vitest, vite build, doc refs, check-deltas,
   as-sent-traces, test-switch): **0 FAIL** (`local/notes/p0136/gates.txt`). `check-wording.py --source`:
   1,730 strings, 0 hits; `check-software-index.py`: OK.

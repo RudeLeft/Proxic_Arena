@@ -13,7 +13,10 @@ import java.util.UUID
 // caller's own rival.
 
 fun Route.hallRoutes(
-    /** P11-E10 — kept in memory, dropped when a game ends or an account changes. */
+    /**
+     * P11-E10 — kept in memory, dropped when a game ends, an account
+     * changes or a deck the Hall shows changes (HallCache lists them all).
+     */
     source: HallCache,
     /** P11-E2 — the avatars of these players whose accounts are active (null: the default). */
     avatars: (Collection<UUID>) -> Map<UUID, String?> = { emptyMap() },

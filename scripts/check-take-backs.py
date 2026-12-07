@@ -24,6 +24,9 @@ Each scenario is its own small game (Mechanics Lab, Layer B):
                 taken back (unblock), blocks again, then seat 2 passes: the
                 attack is blocked and seat 2 loses nothing.
 
+Each scenario that never reaches its moment is played again, up to three
+games in all (a fresh shuffle each); a wrong answer is final.
+
 Exit 0 when every scenario held, 1 when one did not, 2 when one never
 reached its moment.
 """

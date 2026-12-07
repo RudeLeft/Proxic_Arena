@@ -15,6 +15,9 @@
               rest to the bottom. The caster chose the bottom order and is
               sent no reveal for it (PHASE_09 Amendment 13, item 7)
 
+Each scenario that never reaches its moment is played again, up to three
+games in all (a fresh shuffle each); a wrong answer is final.
+
 Exit 0 when every scenario held, 1 when one did not, 2 when one never
 reached its moment.
 """

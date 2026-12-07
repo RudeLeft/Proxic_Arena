@@ -12,9 +12,12 @@ art_crops/           its art crop: the small yellow-and-blue checkered JPEG
 ```
 
 The folder holds only the deck list; the pictures are made when the
-package is built (`scripts/make-ci-deck.mjs --crops`). The package still
-carries PNG and JPEG only: the Deck Builder does not send WebP (spec 0121
-leaves it out), Arena makes the WebP copies at import.
+package is built (`scripts/make-ci-deck.mjs --crops`). The package carries
+PNG pictures and JPEG crops only, so this deck tests the WebP copies Arena
+makes at import (spec 0121). Since spec 0147 (Deck Builder 1.4.8) the Deck
+Builder sends its card pictures as WebP at quality 90 when Arena's deck
+rules ask for them, and Arena keeps those as they are; this deck does not
+carry one (that path is `PackageInspectorTest`'s and `DeckImportTest`'s).
 
 Used by `frontend/e2e/match-webp-pictures.spec.ts`, in Chromium, Firefox
 and WebKit. CI builds it; locally:

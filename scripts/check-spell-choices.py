@@ -38,6 +38,9 @@ exactly ONE option for it, "Lightning Bolt on the stack" (target:stack:),
 and no target question offers a card that is on the stack (target:card: of
 a stack entry's source) -- that card entry did nothing when picked.
 
+Each scenario that never reaches its moment is played again, up to three
+games in all (a fresh shuffle each); a wrong answer is final.
+
 Exit 0 when every scenario held, 1 when one did not, 2 when one never
 reached its moment.
 """

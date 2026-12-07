@@ -9,7 +9,7 @@ chosen to the next question -- must finish within the budget.
 
 Measured on the development machine: 110 s without patch 0002 (Forge looked
 every card up in the last-known battlefield by a linear scan, for every
-card moved: cubic in the token count), 40 s with it. The default budget, 75 s,
+card moved: cubic in the token count), 41 s with it. The default budget, 75 s,
 sits between. It is a benchmark: a slower machine needs a larger budget,
 given as the third argument (CI gives 100 s).
 

@@ -18,6 +18,9 @@ Each scenario is its own small game (Mechanics Lab, Layer B):
 
 The dice questions Un-set cards reach are in check-dice.py.
 
+Each scenario that never reaches its moment is played again, up to three
+games in all (a fresh shuffle each); a wrong answer is final.
+
 Exit 0 when every scenario held, 1 when one did not, 2 when one never
 reached its moment.
 """
