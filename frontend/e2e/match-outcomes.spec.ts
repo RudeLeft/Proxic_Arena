@@ -659,8 +659,10 @@ async function recorderA6(page: Page, guestSide: "viewer" | "opponent") {
           w.__wards.add(ward);
           s.wards += 1;
         }
+      // The red "−N" a player's life takes: Board's damage number, kind
+      // "number", `data-of` the player's ref key ("player:N").
       for (const r of document.querySelectorAll<HTMLElement>(
-        '.bf-fight-life, [data-fight="life"]',
+        '[data-fight="number"][data-of^="player:"]',
       )) {
         const t = (r.textContent ?? "").trim();
         if (t && !s.reds.includes(t)) s.reds.push(t);
@@ -818,9 +820,12 @@ test("menace pops at a refused lone block on both pages; a player's prevent-the-
             ticked = { host: await seenA6(host), guest: await seenA6(guest) };
             wardsBeforeAxe = { host: ticked.host.wards, guest: ticked.guest.wards };
             // From here, pale shields count afresh: the partial hit must add none.
+            // The red numbers too: the Axe's must be its own "−2".
             for (const p of [host, guest])
               await p.evaluate(() => {
-                (window as unknown as { __a6: SeenA6 }).__a6.wards = 0;
+                const s = (window as unknown as { __a6: SeenA6 }).__a6;
+                s.wards = 0;
+                s.reds = [];
               });
           }
         }
@@ -833,6 +838,12 @@ test("menace pops at a refused lone block on both pages; a player's prevent-the-
               .poll(async () => (await seenA6(host)).used.length, { timeout: 15_000 })
               .toBeGreaterThanOrEqual(2)
               .catch(() => undefined);
+            // The red "−2" on both pages, waited for (asserted below).
+            for (const p of [host, guest])
+              await expect
+                .poll(async () => (await seenA6(p)).reds, { timeout: 5_000 })
+                .toContain("−2")
+                .catch(() => undefined);
             await host.waitForTimeout(500); // a pale shield, if one wrongly came, has its frame
             partial = { host: await seenA6(host), guest: await seenA6(guest) };
             break;
@@ -1092,6 +1103,7 @@ test("menace pops at a refused lone block on both pages; a player's prevent-the-
     for (const [who, seen] of Object.entries(partial!)) {
       expect(seen.used.length, `${who}: the badge ticked again`).toBeGreaterThanOrEqual(2);
       expect(seen.wards, `${who}: no pale shield for the part stopped`).toBe(0);
+      expect(seen.reds, `${who}: the red −2 at the guest's life`).toContain("−2");
     }
   } finally {
     filming = false;

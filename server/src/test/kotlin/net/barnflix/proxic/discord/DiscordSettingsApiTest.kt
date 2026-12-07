@@ -426,7 +426,7 @@ class DiscordSettingsApiTest {
     }
 
     @Test
-    fun `while the email switch holds back V045 and V046, the settings file counts and the box refuses`() {
+    fun `while the email switch holds back V045 and every later one, the settings file counts and the box refuses`() {
         val held = TestPostgres.fresh(migrated = false)
         try {
             val source =

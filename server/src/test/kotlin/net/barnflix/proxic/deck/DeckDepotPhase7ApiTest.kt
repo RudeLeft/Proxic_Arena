@@ -397,11 +397,23 @@ class DeckDepotPhase7ApiTest {
             application { module(config()) }
 
             val body = getAs(signIn("RudeLeft"), "/api/decks").bodyAsText()
-            val mineSection = body.substringAfter("\"mine\"").substringBefore("\"sharedWithMe\"")
-            val lentSection = body.substringAfter("\"sharedWithMe\"")
-            assertTrue(mineSection.contains("\"shareCount\":2"), body)
-            // Who else holds Pat's deck is Pat's business (§4.99).
-            assertFalse(lentSection.contains("\"shareCount\":1"), body)
+            val library =
+                kotlinx.serialization.json.Json
+                    .parseToJsonElement(body)
+                    .let { it as kotlinx.serialization.json.JsonObject }
+
+            fun counts(section: String) =
+                (library[section] as kotlinx.serialization.json.JsonArray).map {
+                    (it as kotlinx.serialization.json.JsonObject)["shareCount"]
+                        ?.let { count -> (count as kotlinx.serialization.json.JsonPrimitive).content }
+                }
+            assertEquals(listOf("2"), counts("mine"), body)
+            // Who else holds Pat's deck is Pat's business (§4.99): Pat's
+            // deck is held by two, and RudeLeft is told 0 (the field is
+            // always sent, encodeDefaults). Until 2026-12-07 this asserted
+            // only that the lent section lacked "shareCount":1, which the
+            // real count, 2, would have passed.
+            assertEquals(listOf("0"), counts("sharedWithMe"), body)
         }
 
     // --- deck icons (spec 0012) ----------------------------------------

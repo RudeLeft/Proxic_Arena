@@ -45,6 +45,8 @@ import kotlin.test.assertTrue
  * Decks are inserted directly rather than imported: the import
  * pipeline needs Forge and a real package, and what is under test
  * here is who may see and do what, not how a ZIP becomes a deck.
+ * (Whose deck an upload makes is DeckUploadOwnerTest's: that needs a
+ * real import.)
  *
  * Four accounts, because the interesting failures need a third
  * party — a deck shared with Pat must stay invisible to Sam (§4.143)
@@ -745,58 +747,6 @@ class DeckDepotApiTest {
 
             // ...and Pat still has it, untouched by all that.
             assertEquals(HttpStatusCode.OK, getAs(signIn("Pat"), "/api/decks/$pats").status)
-        }
-
-    /**
-     * §4.140, §4.6 — a client cannot name the owner.
-     *
-     * The import route reads the owner from the session and never
-     * from the request, so these fields are ignored rather than
-     * rejected. Either satisfies §4.140; what must NOT happen is a
-     * deck landing in Pat's library because the uploader said so.
-     */
-    @Test
-    fun `a client cannot choose the owner of a deck it uploads`() =
-        testApplication {
-            application { module(config()) }
-            val owner = signIn("RudeLeft")
-            val patId = userId("Pat")
-
-            val response =
-                client.post("/api/decks/import") {
-                    header(
-                        HttpHeaders.Cookie,
-                        "$SESSION_COOKIE=${owner.token}; $CSRF_COOKIE=${owner.csrf}",
-                    )
-                    header(CSRF_HEADER, owner.csrf)
-                    setBody(
-                        io.ktor.client.request.forms.MultiPartFormDataContent(
-                            io.ktor.client.request.forms.formData {
-                                append("owner_user_id", patId.toString())
-                                append("ownerUserId", patId.toString())
-                                append(
-                                    "package",
-                                    ByteArray(16),
-                                    io.ktor.http.Headers.build {
-                                        append(
-                                            HttpHeaders.ContentDisposition,
-                                            "filename=\"not-a-real.zip\"",
-                                        )
-                                    },
-                                )
-                            },
-                        ),
-                    )
-                }
-
-            // The upload itself is refused (it is not a real package),
-            // which is fine: the point is that nothing was created
-            // for Pat.
-            assertTrue(response.status.value >= 400, response.status.toString())
-            assertFalse(
-                getAs(signIn("Pat"), "/api/decks").bodyAsText().contains("not-a-real"),
-                "a deck was planted in another user's library",
-            )
         }
 
     /** §4.146 — several recipients, each independent of the others. */

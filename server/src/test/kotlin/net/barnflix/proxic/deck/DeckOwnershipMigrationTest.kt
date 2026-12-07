@@ -17,6 +17,7 @@ import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
 /**
@@ -343,6 +344,11 @@ class DeckOwnershipMigrationTest {
 
     /**
      * §4.90 — a share cannot name a user who does not exist.
+     *
+     * The deck is real, so the recipient's foreign key is the only one
+     * that can refuse; the test also checks it was that key. Until
+     * 2026-12-07 the deck id was random too, and the deck's key refused
+     * first: dropping the recipient's key would have left it green.
      */
     @Test
     fun `a share to an unknown user is refused`() {
@@ -351,9 +357,9 @@ class DeckOwnershipMigrationTest {
         val accounts = Accounts(dataSource)
         accounts.createUser("RudeLeft", "a perfectly fine passphrase", Role.ADMIN)
         val owner = accounts.findByName("RudeLeft")!!.userId
+        val deck = insertWithChecksum(dataSource, "Real_Deck", owner, "e".repeat(64))
 
-        // No deck and no recipient: both foreign keys should refuse.
-        val failed =
+        val failure =
             runCatching {
                 withConnection(dataSource) { connection ->
                     connection
@@ -362,14 +368,18 @@ class DeckOwnershipMigrationTest {
                                 "VALUES (?, ?, ?, ?)",
                         ).use {
                             it.setObject(1, UUID.randomUUID())
-                            it.setObject(2, UUID.randomUUID())
+                            it.setObject(2, deck)
                             it.setObject(3, UUID.randomUUID())
                             it.setObject(4, owner)
                             it.executeUpdate()
                         }
                 }
-            }.isFailure
-        assertTrue(failed, "a share referencing nothing was accepted")
+            }.exceptionOrNull()
+        assertNotNull(failure, "a share to nobody was accepted")
+        assertTrue(
+            failure.message.orEmpty().contains("deck_share_shared_with_user_id_fkey"),
+            "refused, but not by the recipient's key: ${failure.message}",
+        )
     }
 
     // --- PHASE 4 AMENDMENT 4: per-owner package uniqueness ----------
@@ -380,7 +390,8 @@ class DeckOwnershipMigrationTest {
         name: String,
         owner: UUID,
         checksum: String,
-    ) {
+    ): UUID {
+        val deckId = UUID.randomUUID()
         withConnection(dataSource) { connection ->
             connection
                 .prepareStatement(
@@ -391,7 +402,7 @@ class DeckOwnershipMigrationTest {
                     VALUES (?, ?, ?, ?, 65, 11, 1, ?)
                     """.trimIndent(),
                 ).use {
-                    it.setObject(1, UUID.randomUUID())
+                    it.setObject(1, deckId)
                     it.setString(2, name)
                     it.setString(3, "$name.zip")
                     it.setString(4, checksum)
@@ -399,6 +410,7 @@ class DeckOwnershipMigrationTest {
                     it.executeUpdate()
                 }
         }
+        return deckId
     }
 
     /**

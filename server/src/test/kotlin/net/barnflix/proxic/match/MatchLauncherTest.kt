@@ -216,8 +216,9 @@ class MatchLauncherTest {
 
         val (status, summary, failure) = matchRow(launched.match.matchId)
         assertEquals("ENDED", status)
-        // §6.149 — by SEAT. A display name is not an identity, and
-        // "Pat won" records nothing when both players are Pat.
+        // §6.149 — by SEAT. A display name is not an identity: an
+        // administrator can change it (spec 0041 Amendment 3), and until
+        // spec 0154 two players could share one.
         assertEquals("winner:seat 2 on turn 11", summary)
         assertEquals(null, failure)
 
@@ -313,7 +314,7 @@ class MatchLauncherTest {
         assertEquals("winner:seat 1 on turn 9", summary)
     }
 
-    // --- abandoning — §6.153, §6.162 ---------------------------------------
+    // --- abandoning — §6.153, §6.17 ---------------------------------------
 
     private fun endings() =
         MatchEndings(
@@ -759,7 +760,7 @@ class MatchLauncherTest {
      *
      * §6.152 is the rule that settles the whole group: a browser
      * action is not a concession. Ending a game is Forge's
-     * business (§6.153) or an operational termination (§6.162) --
+     * business (§6.153) or an operational termination (§6.17) --
      * never a lobby button.
      *
      * Every assertion here fails against the unguarded code.

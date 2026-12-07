@@ -244,6 +244,9 @@ class MatchRoutesTest {
                     "GET /api/hall" to client.get("/api/hall"),
                     // Spec 0039.
                     "POST /api/reports" to client.post("/api/reports"),
+                    // Specs 0155 and 0156 (added 2026-12-07).
+                    "GET /api/voice/faces/{id}" to client.get("/api/voice/faces/1"),
+                    "GET /api/voice/link" to client.get("/api/voice/link"),
                 )
 
             for ((endpoint, answer) in answers) {

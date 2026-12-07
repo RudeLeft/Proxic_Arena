@@ -81,7 +81,8 @@ class LoginThrottleTest {
 
     @Test
     fun `one attacker cannot lock out everyone else`() {
-        // §3.45 — counted per source AND username. Without the
+        // §3.45 — counted per source AND the email tried (spec 0154:
+        // sign-in is by email; these tests pass any string). Without the
         // pair, an attacker hammering one account would throttle
         // every other user from that address, or lock one account
         // from every address.

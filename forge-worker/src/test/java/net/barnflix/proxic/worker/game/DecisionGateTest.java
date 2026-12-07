@@ -22,7 +22,14 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  *
  * Phase 0A measured 203 such leaks in one game with both duplicate
  * defences removed, and noted that removing either one ALONE looked
- * safe. So there are tests for each defence separately.
+ * safe. The gate keeps both, but since `submit` writes the ledger in
+ * the same locked step that fills the slot, every duplicate meets the
+ * LEDGER first: the slot's own "already full" refusal cannot be
+ * reached through `submit` (an answer to the pending id is in the
+ * ledger, any other id is stale), so no test here can show it alone.
+ * It stays as defence in depth. The duplicate tests below prove the
+ * ledger, including in the gap the slot used to cover
+ * (`a_second_answer_is_refused_while_the_waiter_wakes`).
  */
 class DecisionGateTest {
 

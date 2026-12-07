@@ -309,7 +309,7 @@ class PictureCleanupTest {
         val orphanNew = webpFiles(sha(14), Duration.ofDays(-29))
         val swept = cleanupAt(31).run()
         assertTrue(swept.orphanFiles >= orphanOld.size)
-        assertTrue(orphanOld.none { it.isFile }, "30-day-old WebP files no row knows are deleted")
+        assertTrue(orphanOld.none { it.isFile }, "WebP files no row knows, past the 30 days (40 here), are deleted")
         assertTrue(orphanNew.all { it.isFile }, "newer ones are kept")
     }
 

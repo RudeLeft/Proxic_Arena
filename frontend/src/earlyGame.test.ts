@@ -188,7 +188,7 @@ describe("F-0122-C · taken by the game screen", () => {
     expect(early().closed).toBe(true);
   });
 
-  it("a board kept 1.5 s while the page's code came is not late, and the silence check starts at the hand-over", async () => {
+  it("a board kept 2 s (past LATE_MS) while the page's code came is not late, and the silence check starts at the hand-over", async () => {
     hint(true);
     startEarly("/game");
     early().opened();

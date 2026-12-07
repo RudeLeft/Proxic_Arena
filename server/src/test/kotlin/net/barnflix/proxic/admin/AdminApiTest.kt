@@ -779,4 +779,18 @@ private val everyRoute =
         // Spec 0056 — "Update waiting".
         "GET" to "/api/admin/update-waiting",
         "POST" to "/api/admin/update-waiting",
+        // Spec 0014 — invitations (added 2026-12-07).
+        "GET" to "/api/admin/invites",
+        "POST" to "/api/admin/invites",
+        "POST" to "/api/admin/invites/{room}/resend",
+        "POST" to "/api/admin/invites/{room}/cancel",
+        // Spec 0014 — the Email box (added 2026-12-07).
+        "GET" to "/api/admin/email",
+        "PUT" to "/api/admin/email",
+        "DELETE" to "/api/admin/email",
+        "POST" to "/api/admin/email/test",
+        // Spec 0155 Amendment 1 — the Discord box (added 2026-12-07).
+        "GET" to "/api/admin/discord",
+        "PUT" to "/api/admin/discord",
+        "DELETE" to "/api/admin/discord",
     )

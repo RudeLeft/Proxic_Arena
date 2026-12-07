@@ -80,7 +80,7 @@ const keyBox = () => screen.getByLabelText<HTMLInputElement>("Bot key");
 const state = () => screen.getByTestId("discord-state");
 
 describe("spec 0155 Amendment 1: the Discord box", () => {
-  it("not set up: the badge, three empty boxes, Save, and no Turn off", async () => {
+  it("not set up: the badge, the bot key, Server ID and invite boxes, Save, and no Turn off", async () => {
     await box(OFF);
     expect(state().textContent).toBe("Not set up");
     expect(screen.getByTestId("discord-line").textContent).toContain(

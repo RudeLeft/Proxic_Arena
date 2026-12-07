@@ -33,7 +33,7 @@ describe("service status (PHASE_01 1.69)", () => {
     expect(versionState(GOOD)).toBe("ready");
   });
 
-  it("reads a 503 readiness body instead of treating it as unreachable", async () => {
+  it("reads a failing check in the status body (a 200) as degraded, not unreachable", async () => {
     const fake = vi.fn((url: string) => {
       if (String(url).includes("version")) {
         return Promise.resolve(new Response(JSON.stringify(GOOD), { status: 200 }));

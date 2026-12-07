@@ -193,6 +193,13 @@ test("a game played to its end by life: Bolts and a Brute until the guest is at 
         .getByText(/You won/)
         .first(),
     ).toBeVisible();
+    // And the guest's: she lost, her opponent won.
+    await expect(matchPanel(guest).getByText(OVER).first()).toBeVisible({ timeout: 30_000 });
+    await expect(
+      matchPanel(guest)
+        .getByText(/Your opponent won/)
+        .first(),
+    ).toBeVisible();
     const life = (page: Page) => page.locator(".gs-seat-viewer .gs-life-n").first().textContent();
     const guestLife = Number((await life(guest))?.replace(/[^\d-−]/g, "").replace("−", "-"));
     console.log(
@@ -200,6 +207,8 @@ test("a game played to its end by life: Bolts and a Brute until the guest is at 
     );
     expect(guestLife, "the guest lost by life").toBeLessThanOrEqual(0);
   } finally {
+    // Nothing left running for the next spec.
+    await clearEverything(host).catch(() => undefined);
     await host.context().close();
     await guest.context().close();
   }

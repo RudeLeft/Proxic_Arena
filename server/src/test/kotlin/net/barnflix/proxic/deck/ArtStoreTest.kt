@@ -50,7 +50,7 @@ class ArtStoreTest {
     }
 
     @Test
-    fun `a file that is not a PNG or a JPEG is refused as one`() {
+    fun `a file that is not a PNG, a JPEG or a WebP is refused as one`() {
         val result = store.store(file("script.png").apply { writeText("<script>alert(1)</script>") }, "x.png")
         assertIs<ArtResult.Rejected>(result)
         assertEquals("NOT_A_PICTURE", result.code)

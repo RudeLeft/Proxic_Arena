@@ -247,14 +247,12 @@ test("your own spell counts down from 5 and resolves; a click on the countdown r
     expect(clicked, "a clicked response window resolved the spell").toBe(true);
     expect(paused, "a paused response window waited, then resolved when asked").toBe(true);
     expect(hiddenTab, "a hidden tab's window waited, and counted again in front").toBe(true);
-    await clearEverything(host).catch(() => undefined);
-    await clearEverything(guest).catch(() => undefined);
-    // Closed, or a page left signed in follows the player into the next
-    // test's game and answers for them there.
   } finally {
     // The game ended here, not left running for the next spec (P11 test sweep, habit 5).
     await clearEverything(host).catch(() => undefined);
     await clearEverything(guest).catch(() => undefined);
+    // Closed, or a page left signed in follows the player into the next
+    // test's game and answers for them there.
     await host.context().close();
     await guest.context().close();
   }

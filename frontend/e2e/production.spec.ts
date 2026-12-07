@@ -35,6 +35,7 @@ import {
   choices,
   chooseDeck,
   expectReady,
+  handCards,
   inviteIn,
   isAsked,
   markReady,
@@ -216,7 +217,8 @@ test("one real game on the live site, both players, start to finish", async ({ b
     await shot(guest, "1-start-guest");
 
     // 5. A picture in this player's own hand actually renders.
-    const handArt = matchPanel(host).locator("img.bf-art");
+    // Scoped to the hand: img.bf-art on the whole page is any picture.
+    const handArt = handCards(host).locator("img.bf-art");
     await expect(handArt.first()).toBeVisible({ timeout: 60_000 });
     const rendered = await handArt.evaluateAll(
       (images) => images.filter((img) => (img as HTMLImageElement).naturalWidth > 0).length,

@@ -231,9 +231,12 @@ class MatchDecisionsTest {
     fun `a decision for a seat nobody holds reaches nobody`() {
         val decisions = MatchDecisions(announcer)
 
-        decisions.handle(live(), WorkerEvent.Decision(question(1, authorised = 9)))
+        // Acted for seat 1, which Alice holds: falling back to the seat
+        // acted for would ask her. (Until 2026-12-07 actedFor was 9 too, so
+        // that fallback found nobody either and the test could not fail.)
+        decisions.handle(live(), WorkerEvent.Decision(question(1, authorised = 9, actedFor = 1)))
 
-        assertTrue(told.isEmpty(), "somebody was asked a decision that is not theirs")
+        assertTrue(told.isEmpty(), "somebody was asked a decision that is not theirs: $told")
     }
 
     @Test

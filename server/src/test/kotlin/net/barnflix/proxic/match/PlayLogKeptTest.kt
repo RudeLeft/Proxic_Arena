@@ -139,7 +139,17 @@ class PlayLogKeptTest {
         assertEquals(2, sent.size, "a spectator who arrives gets the whole public log")
         assertFalse(sent.any { "Giant Growth" in it || "card:41" in it }, "never a seat's line")
         assertEquals(1, live.playLogs.of(2).size, "Bob's log is his alone")
-        assertEquals(0, texts(live.snapshotFor(alice)).size)
+        // Alice has a board but no lines: she gets that board exactly as it
+        // was sent, not a log borrowed from the public view or from Bob.
+        // (Until 2026-12-07 Alice had no board at all here, so snapshotFor
+        // was null and the check could not fail.)
+        val alicesBoard =
+            Json
+                .parseToJsonElement(
+                    """{"seat":1,"stateRevision":4,"battlefield":[{"id":"card:3","name":"Mountain"}],"hand":[]}""",
+                ).jsonObject
+        live.snapshotTaken(1, alicesBoard)
+        assertEquals(alicesBoard, live.snapshotFor(alice))
     }
 
     @Test

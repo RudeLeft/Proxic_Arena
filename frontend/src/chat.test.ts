@@ -57,7 +57,7 @@ describe("the log (C1, C6, C7)", () => {
     sentAt: "",
   });
 
-  it("puts a run of lines from one person in one bubble", () => {
+  it("puts a run of lines from one person in one run (name, time and avatar once)", () => {
     const items = chatItems(
       [line("a"), line("b"), line("c", sam), line("d", sam), line("e")],
       null,

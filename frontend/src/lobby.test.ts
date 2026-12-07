@@ -292,10 +292,13 @@ describe("invitations", () => {
    * it history.
    */
   it("clears a stale notice when the room arrives", () => {
-    const state = apply([
-      { type: "INVITATION_SENT", to: sam },
-      { type: "ROOM", room: room() },
+    // INVITATION_SENT makes no notice since Amendment 11, so the stale
+    // notice is a refusal; it must be on screen before the room comes.
+    const before = apply([
+      { type: "ERROR", errorCode: "USER_NOT_ONLINE", detail: "That player is not signed in." },
     ]);
+    expect(before.notice?.errorCode).toBe("USER_NOT_ONLINE");
+    const state = apply([{ type: "ROOM", room: room() }], before);
     expect(state.notice).toBeNull();
   });
 
@@ -590,7 +593,7 @@ describe("a finished match", () => {
   });
 });
 
-// Abandoning — PHASE_06 §6.153, §6.162.
+// Abandoning — PHASE_06 §6.153, §6.17.
 //
 // The escape hatch for a match that has stopped responding.
 // §6.152 means no lobby action can end a running match, so

@@ -273,9 +273,12 @@ test("past seven places the fan shows six and a +N; a real click opens the pile,
 
     expect(glimpseCast, "the host cast Glimpse the Unthinkable").toBe(true);
     expect(fanned, 'the host\'s fan went past its places, with a "+N"').not.toBeNull();
-    // Six cards and the "+N" in the seventh place: ten milled, so +4 or more.
+    // Six cards and the "+N" in the seventh place. The fan holds only the
+    // milled flashback spells: the host casts Glimpse after one draw (it went
+    // first: the second Island is milled with nine spells) or two (it went
+    // second: ten spells), so "+3" or "+4" (spec 0106's RUN saw both).
     expect(fanned!.shown).toBe(6);
-    expect(fanned!.more).toBeGreaterThanOrEqual(2);
+    expect([3, 4], `"+${fanned!.more}"`).toContain(fanned!.more);
     expect(opened, "the real click on +N opened the pile viewer on the graveyard").toBe(
       "Your graveyard",
     );
