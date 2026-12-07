@@ -47,12 +47,21 @@ class RatingLine(
 
     /** W, L or D, oldest first. */
     val form = StringBuilder()
+
+    /** Each deck and its games, the deck played longest ago first ([played] moves a deck to the end). */
     val deckPlays = LinkedHashMap<String, Pair<HallDeck, Int>>()
 
     val games get() = wins + losses + draws
 
-    /** The deck played most (the latest on a tie). */
-    val favourite: HallDeck? get() = deckPlays.values.maxWithOrNull(compareBy { it.second })?.first
+    /**
+     * The deck played most; on a tie, the one played latest (owner
+     * 2026-12-06, "Latest played": the first maximum had been kept, the
+     * deck played longest ago).
+     */
+    val favourite: HallDeck? get() {
+        val most = deckPlays.values.maxOfOrNull { it.second } ?: return null
+        return deckPlays.values.last { it.second == most }.first
+    }
 
     internal fun played(
         deck: HallDeck,

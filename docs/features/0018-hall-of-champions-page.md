@@ -25,6 +25,10 @@ A new page, Hall of Champions (`/hall`), between Lobby and Deck Depot:
 - **The leaderboard**: this season or all time. Rank (with ▲/▼ since a
   day ago), rating (and the last game's change), won · lost · drawn,
   win %, the last five results, badges, and the deck played most.
+  *(2026-12-06, owner, by prompt, "Latest played": on a tie for most
+  games, the deck played latest; the code had shown the one played
+  longest ago. `hall/RatingTable.kt` `RatingLine.favourite`, a
+  maintenance fix.)*
   Below: who is still playing their way in ("3 of 5 games").
 - **A tabbed panel**: Records (fastest win, longest win streak, longest
   game, most decks won with), Rivalries (the most-played pairings and
