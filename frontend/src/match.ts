@@ -4,7 +4,7 @@
 // everything that could be WRONG about a match in a browser lives
 // here, and none of it should need a browser to test.
 //
-// ONE RULE runs through the whole file, inherited from §5.132 and
+// ONE RULE runs through the whole file, inherited from §5.73 and
 // sharpened by §6.39: FORGE OWNS THE GAME. This module never
 // decides whether an action is legal, never removes an option it
 // thinks has become invalid, never guesses what a choice will do
@@ -27,7 +27,6 @@ import { withHistory, type HeldHistory } from "./history";
 import { applyDelta, DeltaError, firstDifference } from "./delta";
 import { arrivedAt } from "./early";
 
-/** §6.49 — a presentation hint, never authority. */
 export interface DecisionOption {
   actionId: string;
   label: string | null;
@@ -968,8 +967,8 @@ export interface Snapshot {
   /**
    * What Forge TOLD this viewer, oldest first — P6-AM. Spec 0124: always
    * empty now (the grey "GAME" notices are gone; their last line, the ante
-   * cards, is a report window), kept on the wire for the board's history
-   * lists (P11-D3). Nothing on the page reads it.
+   * cards, is a report window), still sent by the worker; no history list
+   * since 2026-12-07 (spec 0124's trigger). Nothing on the page reads it.
    */
   notices: string[];
   /**
@@ -1286,7 +1285,7 @@ export interface MatchState {
    */
   playLog?: PlayLogLine[];
   /**
-   * P11-D3 -- the history lists (payments, rolls, notices) as the board this
+   * P11-D3 -- the history lists (payments, rolls) as the board this
    * page last took had them: a board sends only the entries the page lacks.
    */
   history?: HeldHistory;
@@ -1824,12 +1823,16 @@ export function awayEndText(
       return "The game did not receive that. It may have stopped.";
     default:
       // Spec 0127 -- the game's own refusal is told in the report window.
-      return awayEndReport(awayEnd, name) ? null : "The game could not be ended that way.";
+      return awayEndReport(awayEnd) ? null : "The game could not be ended that way.";
   }
 }
 
-/** Spec 0127 -- the reasons the GAME gives for refusing "End the game" (after it was sent). */
-const AWAY_END_GAME_REFUSALS = new Set(["NOT_STARTED", "GAME_OVER", "NO_SEAT", "NO_GAME"]);
+/**
+ * Spec 0127 -- the reasons the GAME gives for refusing "End the game" (after it
+ * was sent). Not NOT_STARTED: since spec 0128 that ends the game with no winner
+ * (the server's MatchDecisions.concedeRefused), and the server never sends it here.
+ */
+const AWAY_END_GAME_REFUSALS = new Set(["GAME_OVER", "NO_SEAT", "NO_GAME"]);
 
 /** Spec 0127 -- where to leave a game that cannot be ended for the away player. */
 const LEAVE_FROM_MENU =
@@ -1841,10 +1844,7 @@ const LEAVE_FROM_MENU =
  * who pressed it (the game's own, under its shield), or null when this is not
  * such a refusal. The away player is never told.
  */
-export function awayEndReport(
-  awayEnd: string | null | undefined,
-  name: string,
-): SnapshotReveal | null {
+export function awayEndReport(awayEnd: string | null | undefined): SnapshotReveal | null {
   if (!awayEnd || !AWAY_END_GAME_REFUSALS.has(awayEnd)) return null;
   const report = {
     key: `away-end:${awayEnd}`,
@@ -1853,12 +1853,6 @@ export function awayEndReport(
     byWords: "The game",
     source: "End the game",
   };
-  if (awayEnd === "NOT_STARTED")
-    return {
-      ...report,
-      said: "The game couldn't be ended yet.",
-      why: `The game hasn't started yet, so it can't be ended for ${name}. ${LEAVE_FROM_MENU}`,
-    };
   if (awayEnd === "GAME_OVER") return { ...report, said: "The game is already over." };
   return { ...report, said: "The game couldn't be ended.", why: LEAVE_FROM_MENU };
 }
@@ -2931,7 +2925,10 @@ function asDice(value: unknown): DiceLayout | null {
   };
 }
 
-/** Phase 10 A-00 -- one card's move, as the game made it. */
+/**
+ * Phase 10 A-00 -- one card's move, as the game made it. §6.49 — a
+ * presentation hint, never authority: the snapshot it came with is.
+ */
 export interface SnapshotMove {
   /**
    * "card:N"; absent when this viewer can't see where the card is now (the

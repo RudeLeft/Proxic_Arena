@@ -171,8 +171,8 @@ function RendererPanel({ onState }: { onState: (s: ServiceState) => void }) {
  * visitor was meant to see it. But it said NOTHING about
  * authentication, so there was no way to sign in from it and no way
  * to tell whether you already were. It is /status now, behind Sign in
- * and for administrators only (routes.tsx `AppRoutes`), so the
- * signed-out branch below is not reached through the routes.
+ * and for administrators only (routes.tsx `AppRoutes`), so its
+ * signed-out words were removed (2026-12-07): nobody signed out reaches it.
  *
  * Found by the owner on the production deployment, looking at a page
  * with five green lights and no login. Every automated test passed,
@@ -183,25 +183,9 @@ function HomeIdentity() {
   const { state, signOut } = useAuth();
 
   // Deliberately renders nothing while loading rather than guessing
-  // (§3.73): a "Sign in" link that flickers into "Signed in as..."
-  // tells the visitor the page is unsure who they are.
-  if (state.status === "loading") return null;
-
-  if (state.status !== "authenticated") {
-    return (
-      <section className="pa-status-panel">
-        <div className="row pa-status-row">
-          <span className="name">Not signed in</span>
-          <span className="state">
-            <Link to="/login">Sign in</Link>
-          </span>
-        </div>
-        <p className="hint pa-status-body">
-          Accounts are by invitation. Sign in to see your decks.
-        </p>
-      </section>
-    );
-  }
+  // (§3.73). RequireAuth and RequireAdmin let only a signed-in
+  // administrator through, so nothing else is drawn here either.
+  if (state.status !== "authenticated") return null;
 
   return (
     <section className="pa-status-panel">

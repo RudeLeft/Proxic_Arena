@@ -975,7 +975,7 @@ export function GameScreen({
   // Spec 0127 -- the game refused the ending "End the game" sent: told to
   // this player (the one who pressed it) in the report window; none once the
   // result is on screen (it says the game is over), none for a spectator.
-  const awayRefusal = watching || finished ? null : awayEndReport(game.awayEnd, theirName);
+  const awayRefusal = watching || finished ? null : awayEndReport(game.awayEnd);
   // Spec 0120 -- the pause: who dropped, and how this page shows it (pause.tsx).
   const seatName = (seat: number) =>
     game.board?.players.find((p) => p.seat === seat)?.name ??
@@ -4731,7 +4731,7 @@ export function othersMove(
 
 /**
  * Spec 0061, item 3 (owner's way "a") -- the act button while discarding to
- * hand size: grey until the cards are picked ("Discard 1 · Click a card to
+ * hand size: grey until the cards are picked ("Discard one · Click a card to
  * pick it"), then red and naming them ("Discard Elvish Warrior"); only it
  * discards.
  */

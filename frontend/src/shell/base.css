@@ -110,9 +110,6 @@ body {
     margin: -12px 0 -13px;
   }
 }
-.pa-spacer {
-  flex: 1 1 24px;
-}
 .pa-connection {
   flex: none;
   /* Pushes the pill, Report and Sign out to the right (spec 0050: the
@@ -923,12 +920,6 @@ main.pa-main.pa-frame {
     transition: none;
   }
 }
-.pa-join-card a.pa-button {
-  display: grid;
-  place-items: center;
-  text-decoration: none;
-}
-
 /* --- the /status developer page (spec 0139) ---------------------------------
  * Unlinked, outside the shell, in its look: the title row, panels with the
  * shared panel top, and each state as a status word. It still hosts the

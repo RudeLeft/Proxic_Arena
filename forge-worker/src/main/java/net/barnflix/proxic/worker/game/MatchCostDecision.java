@@ -1174,15 +1174,6 @@ final class MatchCostDecision extends GeneratedCostDecisionBase {
     }
 
     /**
-     * One card, or -- when [done] -- "Done" (null): enough has been chosen.
-     * Without [done] a pass cancels, as pickOne's does (null too: the
-     * callers tell the two apart by whether enough was chosen).
-     */
-    private Card pickOrDone(forge.game.card.CardCollectionView cards, String kind, String prompt, boolean done) {
-        return pick(cards, java.util.List.of(), null, kind, prompt, done).card();
-    }
-
-    /**
      * Spec 0070 -- one pick of a cost paid card by card: a card, a card
      * picked before taken back ([back]), or neither (a pass, or Done).
      */

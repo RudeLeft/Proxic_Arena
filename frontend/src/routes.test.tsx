@@ -5,7 +5,6 @@ import { MemoryRouter } from "react-router";
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { AppRoutes } from "./routes";
 import { AuthProvider } from "./AuthContext";
-import App from "./App";
 
 /**
  * Client-side routing — PHASE_01 §1.109, and the client half of
@@ -125,19 +124,6 @@ describe("routes", () => {
     expect(screen.getByText("Administrator")).toBeDefined();
     expect(screen.queryByText("ADMIN")).toBeNull();
     expect(screen.queryByText("This page is for administrators.")).toBeNull();
-  });
-
-  it("W2-085: the status page's own words for nobody signed in (kept, though the route now needs an administrator)", async () => {
-    render(
-      <AuthProvider>
-        <MemoryRouter>
-          <App />
-        </MemoryRouter>
-      </AuthProvider>,
-    );
-    expect(
-      await screen.findByText("Accounts are by invitation. Sign in to see your decks."),
-    ).toBeDefined();
     expect(screen.getByText(/^Version /)).toBeDefined();
   });
 });

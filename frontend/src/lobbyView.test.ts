@@ -9,7 +9,7 @@ import {
   type LobbyState,
   type RoomView,
 } from "./lobby";
-import { closesSoon, orderRooms, playerRows, roomStatus } from "./lobbyView";
+import { closesSoon, playerRows, roomStatus } from "./lobbyView";
 
 const me = { userId: "u-me", displayName: "Me" };
 const pat = { userId: "u-pat", displayName: "Pat" };
@@ -87,7 +87,7 @@ describe("the players list (Amendment 11)", () => {
     expect(row(state, pat.userId).control).toEqual({ kind: "invite", needsRoom: false });
   });
 
-  it("one invitation at a time: the invited row says so, the others are dim", () => {
+  it("one invitation at a time: the invited row says so, the others are blocked and say why", () => {
     const state = lobby({
       room: myRoom(),
       rooms: [listed()],
@@ -191,19 +191,6 @@ describe("rooms", () => {
     expect(closesSoon("2026-10-21T12:45:00Z", now)).toBe("Closes in 45 minutes");
     expect(closesSoon("2026-10-21T12:00:30Z", now)).toBe("Closes now");
     expect(closesSoon(null, now)).toBeNull();
-  });
-
-  it("pins yours first, then soonest to clear, rooms in a match last", () => {
-    const a = listed({ roomId: "a", clearsAt: "2026-10-22T09:00:00Z" });
-    const b = listed({ roomId: "b", clearsAt: "2026-10-22T08:00:00Z" });
-    const c = listed({ roomId: "c", status: "IN_MATCH", clearsAt: null });
-    const mine = listed({ roomId: "mine", clearsAt: "2026-10-22T23:00:00Z" });
-    expect(orderRooms([c, a, mine, b], "mine").map((r) => r.roomId)).toEqual([
-      "mine",
-      "b",
-      "a",
-      "c",
-    ]);
   });
 });
 

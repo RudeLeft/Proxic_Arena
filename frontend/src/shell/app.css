@@ -36,12 +36,6 @@
   outline: 2px solid var(--pa-brass);
   outline-offset: 1px;
 }
-.pa-count {
-  font-family: var(--pa-display);
-  font-weight: 700;
-  font-size: var(--pa-size-lg);
-  font-variant-numeric: tabular-nums;
-}
 .pa-field-problem {
   margin: 8px 0 0;
   font-size: var(--pa-size-md);
@@ -76,19 +70,6 @@
   flex-direction: column;
   gap: 18px;
 }
-.pa-section-body {
-  padding: 0 15px 15px;
-}
-.pa-section-notice {
-  margin: 0 15px 15px;
-}
-.pa-problems {
-  margin: 9px 0 0;
-  padding-left: 17px;
-  font-size: var(--pa-size-sm);
-  line-height: 1.7;
-  color: #b4bbc4;
-}
 .pa-group-empty {
   margin: 0;
   padding: 12px 15px;
@@ -105,21 +86,10 @@
   padding: 0;
   list-style: none;
 }
-.pa-deck-text {
-  flex: 1 1 140px;
-  min-width: 0;
-}
 .pa-deck-name {
   display: block;
   /* A long name wraps whole rather than losing its end ("menace-prevention-d…"). */
   overflow-wrap: anywhere;
-}
-.pa-deck-meta {
-  display: block;
-  margin-top: 2px;
-  font-size: var(--pa-size-sm);
-  color: var(--pa-muted);
-  font-variant-numeric: tabular-nums;
 }
 /* Spec 0012 — deck icons: round, in the list, the deck's header and the room. */
 .pa-deck-icon {
@@ -640,6 +610,7 @@
   font-size: var(--pa-size-md);
   line-height: 1.3;
   color: var(--pa-muted);
+  font-variant-numeric: tabular-nums;
 }
 .pa-pips {
   flex: none;
@@ -1172,11 +1143,6 @@
   /* Spec 0160: the top and sides are the shared page frame's (base.css). */
   padding-bottom: 0;
 }
-/* `hidden` loses to display: flex. Since spec 0133 LobbyPage hides the
-   whole .pa-lobby-page behind a game instead, so nothing sets it here. */
-.pa-lobby-layout[hidden] {
-  display: none;
-}
 .pa-lobby-layout {
   display: flex;
   flex-wrap: wrap;
@@ -1248,19 +1214,6 @@
 .pa-where-declined {
   color: var(--pa-bad);
 }
-.pa-dot {
-  flex: none;
-  width: 7px;
-  height: 7px;
-  box-sizing: border-box;
-  border-radius: 50%;
-}
-.pa-dot-ready {
-  background: var(--pa-ok);
-}
-.pa-dot-open {
-  border: 1px solid #4c5563;
-}
 .pa-invite {
   flex: none;
   width: 98px;
@@ -1291,11 +1244,6 @@
 .pa-invite-withdraw:hover .pa-on-hover,
 .pa-invite-withdraw:focus-visible .pa-on-hover {
   display: inline;
-}
-.pa-invite-blocked {
-  cursor: not-allowed;
-  border: 1px dashed #2b333f;
-  color: #4c5563;
 }
 .pa-open-room {
   display: flex;
@@ -1381,32 +1329,11 @@
   color: var(--pa-muted);
   font-variant-numeric: tabular-nums;
 }
-.pa-room-state {
-  flex: none;
-  /* Room for the longest, "Waiting for a player" (spec 0020). */
-  width: 210px;
-  box-sizing: border-box;
-  padding: 4px 0;
-  border: 1px solid #4c5563;
-  border-radius: 2px;
-  text-align: center;
-  font-size: var(--pa-size-xs);
-  letter-spacing: var(--pa-track-caps);
-  text-transform: uppercase;
-  white-space: nowrap;
-  color: var(--pa-sub);
-}
 .pa-room-action {
   flex: none;
   width: 118px;
   display: flex;
   justify-content: center;
-}
-.pa-room-role {
-  font-size: var(--pa-size-xs);
-  letter-spacing: var(--pa-track-caps);
-  text-transform: uppercase;
-  color: var(--pa-brass);
 }
 .pa-room-note {
   font-size: var(--pa-size-sm);
@@ -1426,14 +1353,6 @@
 }
 .pa-start {
   min-width: 206px;
-}
-.pa-start-dead,
-.pa-start-dead:disabled {
-  opacity: 1;
-  border: 1px dashed var(--pa-line-strong);
-  background: transparent;
-  color: #5d6470;
-  cursor: not-allowed;
 }
 .pa-your-room-note {
   flex: 1 1 100%;
@@ -1513,12 +1432,8 @@
     width: auto;
     flex: 1 1 0;
   }
-  .pa-room-state,
   .pa-room-action {
     width: auto;
-  }
-  .pa-room-state {
-    padding: 4px 10px;
   }
 }
 
@@ -1537,9 +1452,6 @@
   align-items: start;
   gap: 20px;
   margin-bottom: 24px;
-}
-.pa-lobby .pa-lobby-layout[hidden] {
-  display: none;
 }
 .pa-lobby .pa-panel {
   border: 1px solid var(--pa-line);
@@ -1783,18 +1695,6 @@
   min-width: 0;
   overflow-wrap: anywhere;
 }
-.pa-status {
-  padding: 4px 10px;
-  border-radius: 999px;
-  background: #1f2a22;
-  color: var(--pa-ok);
-  font-size: var(--pa-size-md);
-  font-weight: 600;
-}
-.pa-status-playing {
-  background: #2a2318;
-  color: var(--pa-brass);
-}
 /* Spec 0054 — the room closes soon: said in the room, with Keep it open. */
 .pa-room-warning {
   display: flex;
@@ -1813,9 +1713,6 @@
 .pa-room-closes {
   font-size: var(--pa-size-md);
   color: var(--pa-warn);
-}
-.pa-lobby .pa-room-top .pa-room-role {
-  margin-left: auto;
 }
 .pa-seats {
   display: grid;
@@ -2095,12 +1992,6 @@
   box-sizing: border-box;
   border: 1px dashed #4c5563;
   border-radius: 50%;
-}
-.pa-room-foot {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 14px;
 }
 .pa-room-line {
   display: inline-flex;
@@ -3475,9 +3366,6 @@
 .pa-admin-new .pa-input {
   margin-bottom: 14px;
 }
-.pa-admin-role {
-  margin-bottom: 18px;
-}
 
 /* Rooms, games and sign-ins: set columns too. */
 .pa-admin-rooms,
@@ -3533,18 +3421,6 @@
 }
 .pa-admin-outcome {
   font-size: var(--pa-size-base);
-}
-.pa-admin-outcome-ok {
-  color: var(--pa-ok);
-}
-.pa-admin-outcome-warn {
-  color: #e8cf8f;
-}
-.pa-admin-outcome-bad {
-  color: #f4cdc6;
-}
-.pa-admin-outcome-plain {
-  color: var(--pa-sub);
 }
 .pa-admin-record a.pa-btn {
   display: inline-flex;
@@ -3953,9 +3829,6 @@ main.pa-main.pa-account {
   border-radius: 8px;
   background: var(--pa-raised);
 }
-.pa-season-tile-wide {
-  grid-column: span 2;
-}
 .pa-season-label {
   font-family: var(--pa-display);
   font-weight: 700;
@@ -3975,22 +3848,6 @@ main.pa-main.pa-account {
   font-size: var(--pa-size-2xl);
   line-height: 32px;
   color: var(--pa-ink-hi);
-}
-.pa-season-words {
-  white-space: pre;
-  font-size: var(--pa-size-base);
-  color: var(--pa-label);
-}
-/* Spec 0145 (7) -- "Playing your way in": a line of words, so it gets its
-   own line height and is never clipped (the 32 px box cut the tails of y and
-   g); it may wrap rather than be cut. */
-.pa-season-value-words {
-  flex-wrap: wrap;
-  height: auto;
-  min-height: 32px;
-  overflow: visible;
-  white-space: normal;
-  line-height: 1.25;
 }
 /* Spec 0145 (7, Option A) -- ranked: the place (ring and words) and the
    rating side by side, the badges under both. Each piece keeps its size
@@ -4253,9 +4110,6 @@ main.pa-main.pa-account {
   .pa-season-tiles-ranked {
     grid-template-columns: minmax(0, 1fr);
   }
-  .pa-season-tile-wide {
-    grid-column: auto;
-  }
   .pa-account-line {
     flex-wrap: wrap;
   }
@@ -4273,9 +4127,6 @@ main.pa-main.pa-account {
   }
   .pa-logo img {
     height: 40px;
-  }
-  .pa-header .pa-spacer {
-    display: none;
   }
   .pa-header .pa-connection {
     order: 2;
@@ -5270,15 +5121,6 @@ main.pa-main.pa-account {
 .pa-hp-badges:hover .pa-hp-chip:not(:hover) .pa-hp-chip-tip {
   display: none;
 }
-/* Counts in the numbers face (Barlow 700, preloaded): the same width on
- * every computer, so a fixed-width cell never cuts them (b1847c05's rule). */
-.pa-hp-badge-more {
-  font-family: var(--pa-display);
-  font-weight: 700;
-  font-size: var(--pa-size-sm);
-  color: var(--pa-muted);
-  cursor: help;
-}
 .pa-hp-rating {
   font-family: var(--pa-display);
   font-size: var(--pa-size-xl);
@@ -5691,22 +5533,6 @@ main.pa-main.pa-account {
 }
 .pa-hp-list li + li {
   border-top: 1px solid var(--pa-line-soft);
-}
-.pa-hp-what {
-  flex: 1;
-  min-width: 0;
-}
-.pa-hp-what small {
-  display: block;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-  font-size: var(--pa-size-sm);
-  color: var(--pa-muted);
-}
-.pa-hp-past .pa-name {
-  display: block;
-  font-size: var(--pa-size-base);
 }
 .pa-hp-val {
   flex: none;

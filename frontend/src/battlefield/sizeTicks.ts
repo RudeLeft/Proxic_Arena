@@ -18,7 +18,6 @@
 // in) are each a Web Animation on the card, started from the same moment.
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { LIFE_CHANGE_MAX_MS, LIFE_POINT_MS } from "./lifeTicks";
 import { paced } from "./motion";
 
 /** What a card's number says: power, the toughness it has left, loyalty. */
@@ -212,11 +211,6 @@ export function pointsOf(change: { from: Size; to: Size }): number {
     d(change.from.toughness, change.to.toughness),
     d(change.from.loyalty, change.to.loyalty),
   );
-}
-
-/** The ms between two points (0077's pace). */
-export function sizePointMs(points: number): number {
-  return Math.min(LIFE_POINT_MS, LIFE_CHANGE_MAX_MS / Math.max(1, points));
 }
 
 /** When the number starts counting, from when the change plays. */

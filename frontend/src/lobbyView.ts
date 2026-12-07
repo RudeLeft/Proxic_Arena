@@ -367,16 +367,6 @@ export function avatarOf(lobby: LobbyState, userId: string): string | null {
   return knownAvatar(userId) ?? null;
 }
 
-/**
- * Yours pinned first; then the rest soonest-to-clear first, as the
- * canvas orders them; rooms in a match (which do not clear) last.
- */
-export function orderRooms(rooms: DirectoryRoom[], mineId: string | null): DirectoryRoom[] {
-  const key = (room: DirectoryRoom) =>
-    room.roomId === mineId ? -Infinity : room.clearsAt ? Date.parse(room.clearsAt) : Infinity;
-  return [...rooms].sort((a, b) => key(a) - key(b));
-}
-
 // --- chat (spec 0007) ---------------------------------------------------------
 
 /** One thing in the chat log: the "New" divider, or a run of lines. */
