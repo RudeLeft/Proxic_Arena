@@ -35,8 +35,10 @@ object PasswordHasher {
      *             median 99 ms, samples 89/91/99/100/103
      * ```
      *
-     * 64 MB and three passes is the OWASP-recommended Argon2id
-     * floor. ~100 ms is slow enough to make offline cracking
+     * 64 MB and three passes is above OWASP's minimum Argon2id
+     * settings (its Password Storage Cheat Sheet lists equal-strength
+     * minimums such as 19 MiB with two passes, or 12 MiB with three;
+     * checked 2026-12-07). ~100 ms is slow enough to make offline cracking
      * expensive and fast enough that a login does not feel stalled.
      *
      * The Unraid host is slower than this machine, so the real cost

@@ -125,7 +125,11 @@ output       32 bytes
 version      1.3 (0x13)
 ```
 
-These are the OWASP-recommended Argon2id settings. Measured
+These are above OWASP's minimum Argon2id settings (its Password
+Storage Cheat Sheet lists equal-strength minimums such as 19 MiB with
+2 passes, or 12 MiB with 3 passes, parallelism 1; checked 2026-12-07 --
+until then this line called them "the OWASP-recommended" settings).
+Measured
 2026-10-16 on the development machine (`PasswordHasher`'s benchmark
 note): **median 99 ms** per hash (89/91/99/100/103 ms), which is the
 intended cost — fast enough for a human signing in, slow enough that an
