@@ -14,7 +14,8 @@ is still tested. Anything uncertain counts as code: another event or
 branch, no label, a label that is not an ancestor of HEAD, any error.
 
 docs/testing/ (the ledger), Test Deck/ (the Lab corpus), ci/ and .github/
-(the gate itself) are never documentation.
+(the gate itself) are never documentation, and a "Version X.Y.Z" commit
+always runs everything (scripts/release.py needs its full-suite run).
 
     python3 -I ci/changes.py                 # in CI
     python3 -I ci/changes.py --base <sha>    # try the rule on any commit
@@ -52,7 +53,20 @@ def docs_only(changed):
     return bool(changed) and all(DOCS.search(f) and not NEVER_DOCS.search(f) for f in changed)
 
 
+def release_commit():
+    """True when HEAD is a "Version X.Y.Z" commit: scripts/release.py publishes
+    only one with a full-suite green run, and its image must exist, so a release
+    commit is never treated as documentation, even when it changes only the notes
+    (2026-12-06: the second "Version 1.88.1" commit changed only CHANGELOG and
+    README, ran the checks alone, and could not be released)."""
+    subject = run("git", "log", "-1", "--format=%s", "HEAD").strip()
+    return re.fullmatch(r"Version \d+\.\d+\.\d+", subject) is not None
+
+
 def classify(base):
+    if release_commit():
+        print("a release commit: full suite", file=sys.stderr)
+        return True
     if not base:
         print("no last fully tested commit: full suite", file=sys.stderr)
         return True
