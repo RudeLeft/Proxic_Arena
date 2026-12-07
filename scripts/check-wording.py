@@ -34,6 +34,9 @@ with card and player names replaced by placeholders first, and fails on
   spaces   a double space
   colour   "colour" / "Colour" (the owner: "color")
   forge    the word "Forge"
+  raw      Forge's own search prefix, "Looking at cards in" (2026-12-07:
+           a library search said "Evolving Wilds: Looking at cards in
+           Island, ..."; ours is "You are looking at Island, ...")
 
 Each hit is printed with its trace, frame and field. Exit 0 when there
 are none (or with --report-only), 1 when there are, 2 when the traces
@@ -183,6 +186,8 @@ def rules(text, original, at_quoted):
         hits.append(("colour", "colour"))
     if re.search(r"\bforge\b", text, re.I):
         hits.append(("forge", "Forge"))
+    if "Looking at cards in" in text:
+        hits.append(("raw", "Looking at cards in"))
     return hits
 
 
@@ -269,6 +274,10 @@ def self_test():
         ("a player piece is a name", {"type": "MATCH_SNAPSHOT", "state": {"playLog": [
             {"parts": [{"player": 1}, " attacked ", {"player": 2}, " with Grizzly Bears"]}]}}, []),
                 ("plain words pass", ask("Put two charge counters on Pentad Prism?", ["Yes", "No"]), []),
+        ("Forge's search prefix", ask("Evolving Wilds: Search your library. Evolving Wilds: Looking at cards in "
+                                      "Island and 40 more."), ["raw"]),
+        ("our own search words", ask("Evolving Wilds: Search your library. You are looking at Island and 40 more."),
+         []),
         ("GAME_LOG is not read", {"type": "GAME_LOG", "entries": ["Forge - colour (s)"]}, []),
     ]
     failed = 0

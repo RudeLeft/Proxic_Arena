@@ -2388,10 +2388,15 @@ public final class MatchController extends GeneratedControllerBase {
     /**
      * The delayed reveal, as a sentence for the prompt.
      *
-     * Forge's own message prefix when it supplied one (a library
-     * search's "Evolving Wilds - Looking at cards in "; Forge's
-     * single-zone DelayedReveal constructor drops its prefix), else
-     * ours -- see revealedWords.
+     * Always in our own words, "You are looking at ..." -- see
+     * revealedWords. Forge supplies a prefix only for a search (a
+     * library search's "Evolving Wilds - Looking at cards in ";
+     * Forge's single-zone DelayedReveal constructor drops it), and
+     * it was used until 2026-12-07 (owner, "Check and fix"): the
+     * prompt read "Evolving Wilds: Looking at cards in Island, ..."
+     * and the search tray, which cuts the list off, showed "... then
+     * shuffle. Evolving Wilds:." -- Forge's words, half cut. Proved by
+     * scripts/check-search-words.py.
      *
      * Empty when there is nothing to show, which is the common
      * case: most choices have no reveal attached.
@@ -2415,8 +2420,7 @@ public final class MatchController extends GeneratedControllerBase {
         // cards a player may actually TAKE are the options, which
         // are never capped.
         int shown = Math.min(names.size(), REVEAL_LIMIT);
-        String prefix = reveal.getMessagePrefix();
-        return revealedWords(prefix, names.subList(0, shown), names.size() - shown);
+        return revealedWords(null, names.subList(0, shown), names.size() - shown);
     }
 
     /**

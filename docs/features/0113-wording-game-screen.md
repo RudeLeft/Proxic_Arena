@@ -355,7 +355,7 @@ Built by: worker / page1 / page2 (the builders), lead (integration). "Proved by"
 | W1-186 | worker | done | labels "+1/+1 counter", "charge counter", "blood token counter" | Words0113Test.java#w1_223_243_costs (counterName) | Lab check-you-choose.py elspeth now reads the kind by id (PROTO-006) |
 | W1-187 | worker | done (checked) | no change: AnnounceTitle is the card script's own word ("Multikicker"); "X = 3" on a dial | - | - |
 | W1-188 | worker | done | "Name a nonland card" (ValidDescription humanised, a/an by sound) | code (nameLayout) | - |
-| W1-189 | worker | done | "You are looking at Island, Island and Impulse.", "..., Forest and 44 more." | Words0113Test.java#w1_189_253_310_lookingAt | see PROTO-006 cardPlans.ts |
+| W1-189 | worker | done | "You are looking at Island, Island and Impulse.", "..., Forest and 44 more." | Words0113Test.java#w1_189_253_310_lookingAt | see PROTO-006 cardPlans.ts *(2026-12-07, maintenance, not yet released: a library search kept Forge's prefix instead, "Evolving Wilds: Looking at cards in Island, ...", and its tray showed "... then shuffle. Evolving Wilds:."; every search now says these words too, `MatchController.revealed`, `scripts/check-search-words.py`.)* |
 | W1-190 | worker | done | "(two more needed)", "(up to three, or pass)", "(up to one more, or pass)" | code (pickSeveral); seen in Lab traces | - |
 | W1-191 | worker | done | " Or pass and don't pay." | code (chooseCardsForCost) | - |
 | W1-192 | worker | done (checked) | no change: Keyword.toString is its display name ("Multikicker") | Forge Keyword.java | - |

@@ -77,7 +77,11 @@ Spec 0115 applies them to the admin pages, the Admin API's sentences and
   player names as placeholders, and fails on a dash outside the type line
   and quoted card text (matched against the card's own Forge script and
   the printed fields the frames carry), " (N)", "(s)", a double space,
-  "colour" and "Forge". `--self-test` has one case per rule.
+  "colour" and "Forge", and on Forge's raw search words "Looking at cards
+  in" (2026-12-07: a library search was asked "Evolving Wilds: Looking at
+  cards in Island, ..."; the worker says W1-189's "You are looking at
+  Island, ..." instead, `scripts/check-search-words.py`). `--self-test`
+  has one case per rule.
 - **Safety net 3, the source sweep** (spec 0114). `scripts/check-wording.py
   --source`, run in ci.yml's checks job: every string of the player pages
   (`frontend/src`, read with the frontend's own TypeScript by
