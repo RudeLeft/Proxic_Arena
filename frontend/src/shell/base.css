@@ -198,6 +198,36 @@ main.pa-main.pa-frame {
   margin-bottom: 24px;
   padding-bottom: 16px;
 }
+
+/* --- the page bar stays at the top (spec 0166, owner 2026-12-07) ----------
+ * On the five pages with the page frame the bar (logo, the pages, the
+ * Connected pill, Report, Sign out) stays locked at the window's top while
+ * the page scrolls under it, as it already did on the Hall of Champions;
+ * the game screen, /watch and the sign-in pages have no page frame, so
+ * their bar is not locked. A soft shadow under the bar shows the page is
+ * sliding beneath it, only while the page is scrolled (Shell.tsx sets
+ * pa-header-scrolled), so a page at rest looks exactly as before. The
+ * bar's height (--pa-bar-height, measured by Shell.tsx) keeps a scrolled-to
+ * or keyboard-focused element out from under it. */
+.pa-app:has(main.pa-frame) > .pa-header {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  transition: box-shadow 160ms ease-out;
+}
+.pa-app:has(main.pa-frame) > .pa-header-scrolled {
+  box-shadow: 0 6px 18px rgb(0 0 0 / 55%);
+}
+html:has(main.pa-frame) {
+  scroll-padding-top: var(--pa-bar-height, 0px);
+}
+/* A phone's open menu stays reachable on a short screen. */
+@media (max-width: 720px) {
+  .pa-app:has(main.pa-frame) > .pa-header-open {
+    max-height: 100dvh;
+    overflow-y: auto;
+  }
+}
 .pa-column {
   max-width: 640px;
   margin: 0 auto;

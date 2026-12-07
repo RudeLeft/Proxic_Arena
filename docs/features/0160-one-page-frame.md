@@ -8,6 +8,10 @@ Lobby, Hall and Deck Depot back to 20 px sides with no width stop, Account and A
 0138 and 0139 built; their bodies are not edited, they carry dated notes where they state a number
 this changes.
 
+*(2026-12-07, spec 0166: on all five pages the header (the page bar) now stays locked at the top while
+the page scrolls, with a soft shadow under it while scrolled; the Hall's own sticky rule below went
+into the shared one. The frame at rest is unchanged. `docs/features/0166-page-bar-stays-at-the-top.md`.)*
+
 **The problem (measured by the coordinator, 1920x1080).** Each page set its own outer margins, so
 switching pages made the title and the first box hop: the Lobby's title and boxes started 20 px from
 the left, the Hall's 32, the Deck Depot's 20 (and a scrolling Depot lost the scrollbar's width),

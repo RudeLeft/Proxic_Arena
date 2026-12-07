@@ -10,7 +10,7 @@
 
 import { ReportButton } from "../ReportDialog";
 import { logLine } from "../reportLog";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState, type RefObject } from "react";
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router";
 import { useAuth } from "../AuthContext";
 import { preloadGame, preloadPages, startVisit } from "../early";
@@ -109,6 +109,43 @@ function GameAhead() {
   return null;
 }
 
+/**
+ * Spec 0166 -- the page bar stays locked at the top of the five framed pages
+ * (base.css). True while the page under it is scrolled (the window, or the
+ * app itself on the Hall of Champions), for the soft shadow under the bar;
+ * and the bar's height, kept in --pa-bar-height so a scrolled-to or focused
+ * element stops below the bar, not under it. Only the page's own scroll is
+ * listened to: a list scrolling inside its box changes nothing.
+ */
+function useBarScrolled(bar: RefObject<HTMLElement | null>, pathname: string): boolean {
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const header = bar.current;
+    const app = header?.parentElement;
+    if (!header || !app) return;
+    const check = () => setScrolled(window.scrollY > 0 || app.scrollTop > 0);
+    const onScroll = (event: Event) => {
+      if (event.target === document || event.target === app) check();
+    };
+    check();
+    document.addEventListener("scroll", onScroll, { capture: true, passive: true });
+    const root = document.documentElement;
+    const size =
+      typeof ResizeObserver === "undefined"
+        ? null
+        : new ResizeObserver(() =>
+            root.style.setProperty("--pa-bar-height", `${header.offsetHeight}px`),
+          );
+    size?.observe(header);
+    return () => {
+      document.removeEventListener("scroll", onScroll, { capture: true });
+      size?.disconnect();
+    };
+    // A new page starts where the browser puts it: look again.
+  }, [bar, pathname]);
+  return scrolled;
+}
+
 function Header() {
   const { state, signOut } = useAuth();
   const navigate = useNavigate();
@@ -150,8 +187,13 @@ function Header() {
   }, [admin]);
   // Spec 0039 — a page change is a line in the page's log.
   useEffect(() => logLine("page", `went to ${pathname}`), [pathname]);
+  const bar = useRef<HTMLElement | null>(null);
+  const scrolled = useBarScrolled(bar, pathname);
   return (
-    <header className={`pa-header${menuOpen ? " pa-header-open" : ""}`}>
+    <header
+      ref={bar}
+      className={`pa-header${menuOpen ? " pa-header-open" : ""}${scrolled ? " pa-header-scrolled" : ""}`}
+    >
       <NavLink
         to="/play"
         className="pa-logo"

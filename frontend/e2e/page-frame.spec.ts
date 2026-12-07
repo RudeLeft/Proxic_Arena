@@ -220,3 +220,156 @@ test("F-0160-E: the sign-in page and the game's board keep no scrollbar place", 
   await page.locator(".bf-slot").first().waitFor();
   expect(await gutter()).toEqual({ gutter: "auto", inside: 1920, frame: 0 });
 });
+
+// Spec 0166 -- the page-link bar stays at the top (owner, 2026-12-07, by
+// prompt: "Lock it on every page").
+//
+// F-0166-A: on each of the five pages, at 1920x1080, scrolled down, the bar
+// (.pa-header) is still at the window's top (its top 0, its whole height on
+// screen, nothing drawn over it) with a soft shadow under it; scrolled back
+// to the top the shadow is gone and the page title sits below the bar, not
+// under it. A page too short to scroll at this size gets a tall empty block
+// added at the end of its <main> so that it does (the rule is "whenever the
+// page scrolls"; Admin's Accounts list scrolls by itself when it holds enough
+// rows, which depends on the data).
+// F-0166-B: the pages with no page frame keep the bar where it was: on
+// /dev/board (the game's board) there is no bar, and wherever a bar is drawn
+// outside the five pages it is not locked.
+
+/** How far each page is scrolled for F-0166-A. */
+const SCROLL_BY = 400;
+
+interface Bar {
+  /** The bar's top, bottom and height. */
+  top: number;
+  bottom: number;
+  height: number;
+  /** Each probe point across the bar (logo, middle, Sign out) hit the bar itself. */
+  onTop: boolean[];
+  shadow: string;
+  /** How far the page is scrolled (the window, or the app on the Hall). */
+  scrolled: number;
+  /** The page title's top and whether its middle is the title (not covered). */
+  titleTop: number;
+  titleShown: boolean;
+}
+
+/** The bar and the title, after two frames. */
+async function bar(page: Page): Promise<Bar> {
+  await page.evaluate(
+    () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))),
+  );
+  // The shadow fades in (a short transition): read it once it has.
+  await page.waitForTimeout(300);
+  return page.evaluate(() => {
+    const header = document.querySelector(".pa-header")!;
+    const h = header.getBoundingClientRect();
+    const y = h.top + h.height / 2;
+    const xs = [h.left + 40, (h.left + h.right) / 2, h.right - 40];
+    const onTop = xs.map((x) => {
+      const hit = document.elementFromPoint(x, y);
+      return hit !== null && header.contains(hit);
+    });
+    const title = document.querySelector("main.pa-main .pa-page-title")!;
+    const t = title.getBoundingClientRect();
+    const mid = document.elementFromPoint(t.left + Math.min(20, t.width / 2), t.top + t.height / 2);
+    const app = document.querySelector(".pa-app")!;
+    return {
+      top: h.top,
+      bottom: h.bottom,
+      height: h.height,
+      onTop,
+      shadow: getComputedStyle(header).boxShadow,
+      scrolled: Math.max(window.scrollY, app.scrollTop),
+      titleTop: t.top,
+      titleShown: mid !== null && title.contains(mid),
+    };
+  });
+}
+
+/** Scrolls the page's own scroller (the window, or the app on the Hall) to [y]. */
+async function scrollPageTo(page: Page, y: number) {
+  await page.evaluate((to) => {
+    const app = document.querySelector(".pa-app")!;
+    const appScrolls = getComputedStyle(app).overflowY === "auto";
+    if (appScrolls) app.scrollTo({ top: to, behavior: "instant" });
+    else window.scrollTo({ top: to, behavior: "instant" });
+  }, y);
+}
+
+for (const { name, path } of PAGES) {
+  test(`F-0166-A: the bar stays at the top of ${name} when it scrolls`, async ({ page }) => {
+    await page.setViewportSize({ width: 1920, height: 1080 });
+    await signIn(page);
+    await page.goto(path);
+    await expect(page.getByRole("heading", { level: 1, name, exact: true })).toBeVisible();
+    await expect(
+      page.locator("main.pa-main .pa-page-head + * > :first-child").first(),
+    ).toBeVisible();
+    // TEST-007: the window really is 1920x1080.
+    expect(await page.evaluate(() => [window.innerWidth, window.innerHeight])).toEqual([
+      1920, 1080,
+    ]);
+
+    // At rest: the bar at the top, no shadow, the title under it.
+    const rest = await bar(page);
+    expect(rest.top).toBe(0);
+    expect(rest.shadow, `${name} at rest`).toBe("none");
+    expect(rest.titleTop).toBeGreaterThanOrEqual(rest.bottom + 24);
+    expect(rest.titleShown, `${name}: the title is not covered`).toBe(true);
+
+    // Make the page scroll if it is too short to, then scroll it down.
+    await page.evaluate((by) => {
+      const app = document.querySelector(".pa-app")!;
+      const box = getComputedStyle(app).overflowY === "auto" ? app : document.documentElement;
+      if (box.scrollHeight - box.clientHeight >= by) return;
+      const tall = document.createElement("div");
+      tall.setAttribute("data-test", "p0166-tall");
+      tall.style.height = "1500px";
+      document.querySelector("main.pa-main")!.append(tall);
+    }, SCROLL_BY);
+    await scrollPageTo(page, SCROLL_BY);
+    const down = await bar(page);
+    // TEST-007: the page really scrolled.
+    expect(down.scrolled, `${name} scrolled`).toBe(SCROLL_BY);
+    expect({ top: down.top, bottom: down.bottom }, `${name}: the bar scrolled down`).toEqual({
+      top: 0,
+      bottom: rest.height,
+    });
+    expect(down.onTop, `${name}: nothing over the bar`).toEqual([true, true, true]);
+    expect(down.shadow, `${name}: a shadow under the bar`).not.toBe("none");
+    // The page slides under the bar: the title has gone up past it.
+    expect(down.titleTop).toBeLessThan(rest.titleTop - SCROLL_BY + 1);
+
+    // Back at the top: as at rest, the title below the bar, no shadow.
+    await scrollPageTo(page, 0);
+    const back = await bar(page);
+    expect(back.scrolled).toBe(0);
+    expect(back.top).toBe(0);
+    expect(back.titleTop).toBe(rest.titleTop);
+    expect(back.titleShown, `${name}: the title is not covered at the top`).toBe(true);
+    expect(back.shadow, `${name} back at the top`).toBe("none");
+  });
+}
+
+test("F-0166-B: the game's board has no bar, and the bar is locked only on the five pages", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  await signIn(page);
+  await page.goto("/dev/board?permanents=40&faces=30&seed=1");
+  await page.locator(".bf-slot").first().waitFor();
+  expect(await page.locator(".pa-header").count()).toBe(0);
+  // The rule itself: the bar is locked only beside a page frame. A bar on a
+  // page without one (the Shell's /watch, /game) keeps its place in the page.
+  await page.goto("/account");
+  await expect(page.getByRole("heading", { level: 1, name: "Account", exact: true })).toBeVisible();
+  expect(await page.locator(".pa-header").evaluate((h) => getComputedStyle(h).position)).toBe(
+    "sticky",
+  );
+  const unframed = await page.evaluate(() => {
+    document.querySelector("main.pa-frame")!.classList.remove("pa-frame");
+    return getComputedStyle(document.querySelector(".pa-header")!).position;
+  });
+  expect(unframed).toBe("static");
+});

@@ -4608,19 +4608,18 @@ main.pa-main.pa-account {
    * place kept down its whole height, at the normal width (the page's own bar
    * was thin) -- exactly where the window's is on every other page, so the
    * header and the page are as wide as theirs; the window keeps none. The
-   * header stays put, as it did when the page scrolled under it. */
+   * header stays put, as it did when the page scrolled under it (spec 0166:
+   * as it does on every framed page now, base.css). */
   .pa-app:has(.pa-hall-page) {
     height: 100vh;
     overflow-y: auto;
     scrollbar-gutter: stable;
+    /* Spec 0166: the bar locked at the top on every framed page (base.css);
+     * here the app is what scrolls, so it keeps the bar's height clear. */
+    scroll-padding-top: var(--pa-bar-height, 0px);
   }
   html:has(main.pa-hall-page) {
     scrollbar-gutter: auto;
-  }
-  .pa-app:has(.pa-hall-page) > .pa-header {
-    position: sticky;
-    top: 0;
-    z-index: 30;
   }
   /* Spec 0135: the badge wall is below the first screen, and the page
    * scrolls to it ("Pat scrolls to Badges"); spec 0149 puts the Records box
