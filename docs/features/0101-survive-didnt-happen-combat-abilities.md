@@ -150,6 +150,7 @@ Protocol: `protocol/README.md` (`survived.how "shield"`, `left`, `blockerCandida
 ### Open (not done, or not proven)
 
 - **Row 7's tick timing** is fixed on the page (from 430 ms after the board, 100 ms a step), not read from the blow; right for a resolving spell, early or late for other blows.
+  *(2026-12-07, a documentation check: in a fight the creature's square now ticks when its blow lands; spec 0125 (1.77.0) built it, `CardBadges.tsx` `usePreventStart` reading `lifeTicks.ts` `preventedBlowIn`; a resolving spell keeps `PREVENT_TICK_AT_MS`.)*
 - **Row 3's count tick** plays on 0078's badge clock; the badge pops at blow+100. "0080's survived flash" was read as that pop (the v3 canvas row shows no other flash).
 - **Shared lead reading**: the spec's Changes say "fully up at blow −150"; the canvas starts each shape at about −150. Built as the spec words (fully up at −150, up over 120 ms before that), as F-0101-C tests.
 - **Regeneration in a fight**: its green shield plays on the survive effect's clock, not the fight's strike.
@@ -161,6 +162,8 @@ On the coordinator's stragglers list (2026-11-18):
 
 - **Menace's pop when a single blocker is refused** (combat Q1): the refusal reaches only the defender's decision (`refused`), not the damage wave the pops read. The other pops (first/double strike, deathtouch, lifelink, trample) are built.
 - **A "prevent the next N" badge on a player** (row 7): the worker sends `preventNext` on players, but the approved canvas shows only the creature's square.
+
+*(2026-12-07, a documentation check: both are built now, by spec 0125 (P11-A6, 6fcca419, 1.77.0): menace pops at a refused lone block from the worker's `blockRefused` (`BlockRefusals.java`; `Board.tsx`, the `menacePopped` effect), and a player's "prevent the next N" is a badge on the life shield (`PreventBadge.tsx`).)*
 
 ### Fixed while finishing: a false "countered" window (pre-existing, coordinator 2026-11-18)
 

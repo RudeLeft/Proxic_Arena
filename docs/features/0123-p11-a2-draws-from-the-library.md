@@ -1,6 +1,6 @@
 # 0123 — Phase 11 P11-A2: a drawn card comes off the Library tile (and A3 closed)
 
-**Status:** **Approved by the owner 2026-11-27 (by prompt: "As it leaves"; A3 "Close it")**; built 2026-11-27 (As built, at the end). Phase 11, items P11-A2 and P11-A3 (step 10 of the recommended order, "the small look fixes"). Canvas the owner saw: `Proxic canvases/a2-a3-library-glow.html` ("Library and Glow Timing").
+**Status:** **Approved by the owner 2026-11-27 (by prompt: "As it leaves"; A3 "Close it")**; built 2026-11-27 (As built, at the end). Phase 11, items P11-A2 and P11-A3 (step 10 of the recommended order, "the small look fixes"). Canvas the owner saw: `Proxic canvases/a2-a3-library-glow.html` ("Library and Glow Timing"). *(2026-12-07, a documentation check: released in 1.77.0; v1.77.0 is the first tag holding c941bbe6.)*
 **Owner decisions** (2026-11-27, by prompt, after the canvas):
 
 - **A2: "As it leaves"** (the canvas's Option A, recommended). The Library number drops by one as each card lifts off the Library tile, the way a mill, Light Up the Stage and a card leaving a graveyard already count. The drawn card lifts off its owner's Library tile and glides to the hand: Alice sees her card turn face up on the way; Bob sees only a card back go from her Library to her hand (never more than today, HID rules). When a resolving spell made the draw, the cards go after the spell has resolved, a beat apart: cause, then effect.

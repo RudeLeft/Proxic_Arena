@@ -2,7 +2,7 @@
 
 **Status:** Approved 2026-11-25 (owner, by prompt: "Fix it now").
 Not part of a phase. Its own small spec, shipping in the next release.
-*As of 2026-11-28 (a documentation check):* built 2026-11-25 (af8c2ebe, As built); on main, not yet released.
+*As of 2026-11-28 (a documentation check):* built 2026-11-25 (af8c2ebe, As built); on main, not yet released. *(2026-12-07, a documentation check: released in 1.77.0; v1.77.0 is the first tag holding af8c2ebe.)*
 **Owner decisions:**
 
 - 2026-11-25, by prompt: **"Fix it now"**, as its own small spec in the next release. Players and the Deck Builder must see no difference for a legitimate request.
@@ -23,6 +23,7 @@ Nothing changes for anything a player, the Deck Builder or a page really sends.
 
 1. Pat links the Deck Builder: the link request is a few hundred bytes. It is linked, as today.
 2. Pat sends a problem report with its picture: up to 5 MB, as today.
+   *(2026-12-07, a documentation check: the report route now reads up to 32 MiB, `Limits.kt` `Limits.REPORT_BODY_BYTES`, so a report with a picture of up to 10 MB and a full log is read whole; the owner's maintenance fix of 2026-12-06, 331fb8ab on main, released in 1.88.1.)*
 3. Pat sends a 100 MB deck package from the Deck Builder: under 150 MB, imported as today.
 4. Someone sends 1 MB and one byte to the link route without saying the length up front: they get "That was too much to send at once." (413 `BODY_TOO_LARGE`), exactly what they get today when they say the length. The route never sees the bytes past the limit.
 
@@ -41,7 +42,7 @@ No route, protocol, page or Deck Builder change.
 ## Rules and boundaries
 
 - **Same answer everywhere.** The 413 is the existing `ErrorResponse` shape with the existing `errorCode` and sentence (§1.44, spec 0114). Clients branch on `errorCode` (PROTO-006).
-- **Per route, not global** (PHASE_02 carry-forward C1). The counted gate uses the same `Limits.bodyLimitFor` as the declared gate; the deck import keeps 150 MB and the report route 5 MB.
+- **Per route, not global** (PHASE_02 carry-forward C1). The counted gate uses the same `Limits.bodyLimitFor` as the declared gate; the deck import keeps 150 MB and the report route 5 MB. *(2026-12-07, a documentation check: the report route's limit is 32 MiB since 331fb8ab (2026-12-06, 1.88.1), `Limits.REPORT_BODY_BYTES`; both gates still read it through `Limits.bodyLimitFor`.)*
 - **No game rule, no hidden information.** Transport only (ARCH-005).
 - **TEST-012.** No player clicks anything new, so no real-click game is owed; one real check on the local stack instead (As built).
 
@@ -57,11 +58,13 @@ No route, protocol, page or Deck Builder change.
 
 **Bites (TEST-004):** with the counting switched off, F-0118-A fails on every route that has it; with the answer replacement switched off, F-0118-A fails on the routes that catch their own read; an off-by-one (refusing at the limit) fails F-0118-B; counting against the global limit instead of the route's fails F-0118-E.
 
+*(2026-12-07, a documentation check: F-0118-A's report case is no longer 5 MB; since 331fb8ab (2026-12-06, 1.88.1) `BodyLimitApiTest` takes the report route's limit from `Limits.bodyLimitFor("/api/reports")`, which is `Limits.REPORT_BODY_BYTES`, 32 MiB.)*
+
 ## Out of scope
 
 - WebSockets (above).
 - How much a server can take (load, slow senders): not tested here and not changed. The read timeout (`Limits.REQUEST_READ_TIMEOUT_SECONDS`) is unchanged.
-- **Trigger (PHASE-004):** if Ktor is upgraded to 3.x, whose `Compression` also decodes request bodies by default, re-check that the counted bytes are the decoded ones (the counted gate would then need to sit after decoding, or decoding be switched off).
+- **Trigger (PHASE-004):** if Ktor is upgraded to 3.x, whose `Compression` also decodes request bodies by default, re-check that the counted bytes are the decoded ones (the counted gate would then need to sit after decoding, or decoding be switched off). *(2026-12-07, a documentation check: the trigger fired and was handled; spec 0130 step 4 (6d60fa06, 1.79.0) moved to Ktor 3.2.4 and switched request decoding off, `HttpEfficiency.kt` `installHttpEfficiency` setting `mode = CompressionConfig.Mode.CompressResponse`, so the bytes counted are still the bytes a route reads.)*
 
 ## Open questions
 

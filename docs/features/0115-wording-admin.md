@@ -129,6 +129,8 @@ Built on main at bc685f23 (after specs 0113 and 0114), not committed. Labels: SO
 | W3-034 | done | "Status: new." ("seen", "fixed", "planned", "won't fix") | U "W3-034" |
 | W3-035 | done | "· closes now" (`admin.ts` `closesText`) | w "W3-035"; p "W3-009, W3-035" |
 
+*(2026-12-07, a documentation check: W3-031 and W3-032 no longer say the username; spec 0154 (f03ed044, 1.86.0) removed usernames, so `arena-admin` finds the account by its email and its lines name the display name ("Pat is now disabled and signed out everywhere.", "Password changed for Pat, ..."), `auth/AdminTool.kt`.)*
+
 ### Spec mismatches (built to what the code allows)
 
 - **W3-029 cannot be seen:** a server without a database has no accounts and no Admin page, and a server with one always has the rename and reset desks (`AdminWiring`), so the three `NO_DATABASE` refusals are unreachable today. The words and codes are fixed in the source (code); no test can reach them without building a fake server, which was not done.
@@ -138,7 +140,7 @@ Built on main at bc685f23 (after specs 0113 and 0114), not committed. Labels: SO
 
 ### Found here, outside the table
 
-- **Not fixed, for the owner:** "none" as a value in two more admin cells: the Invitations tab's expiry for a used or cancelled invitation (`AdminInvites.tsx`) and the Reports tab's empty cell (`AdminReports.tsx`); "Nobody" does not fit either. The force-close confirm still says "The match ends with no winner." ("match", not "game"; lighter touch). Left as they were.
+- **Not fixed, for the owner:** "none" as a value in two more admin cells: the Invitations tab's expiry for a used or cancelled invitation (`AdminInvites.tsx`) and the Reports tab's empty cell (`AdminReports.tsx`); "Nobody" does not fit either. The force-close confirm still says "The match ends with no winner." ("match", not "game"; lighter touch). Left as they were. *(2026-12-07, a documentation check: the Invitations cell now reads "—", not "none" (spec 0139, 2733b5f2, 1.81.0, `AdminInvites.tsx`); the Reports cell (`AdminReports.tsx`) and the force-close confirm ("The match ends with no winner.", `AdminPage.tsx`) are still as described.)*
 
 ### Decided while owner away, to review (2026-11-21)
 

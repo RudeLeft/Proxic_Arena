@@ -99,6 +99,7 @@ owner chose "Commit, then let it continue right".
 - *Others on the land line (0059).* The shared land line: lands left of
   the spot, the others from the spot plus an inset rightwards, oldest
   first; only the others must stay side by side (`SHARE_SHOW`).
+  *(2026-12-07, a documentation check: superseded by spec 0150 (704c9ad4, 1.85.0). The sharing ladder (`SHARE_SHOW`, `SHARINGS`) is removed; a side with noncreatures is laid by `layout.ts` `planRegionSide`: the lands exactly as with no others at all, then the noncreatures in the room at the land row's right end, the rest on the middle line. Others never make the lands wrap or keep left of the spot.)*
 - *Many lands -- the capacity choice.* With lean room a step is 112.8 px
   at 1920x1080, so **4 places fit left of the spot** at full size (the
   brief's "about 5" is without lean room). In order, moving no land when a
@@ -200,6 +201,7 @@ nothing shares, every line but the first when the others share the land
 line. A free land line's `rect` is the whole width again; a shared one
 ends at the spot. Drawing order: left of the spot 49 down to 0 going
 left, right of it 50 up going right (a card further right is on top).
+*(2026-12-07, a documentation check: the shared-line case here is superseded by spec 0150 (704c9ad4, 1.85.0): `planRegionSide` lays the lands as if nothing shared their line, and the noncreatures take only the room right of them, so lands may stand right of the spot whether shared or not; `battlefield.spec.ts`'s sweep now checks each land is left of the spot or wholly right of it.)*
 
 Measured (distinct lands played one by one; 1920x1080 and 2560x1440
 alike; 13 places fit on one line at full size, 4 left + 9 right):

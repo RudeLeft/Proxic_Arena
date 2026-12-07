@@ -130,7 +130,7 @@ Built on main at 4c5b0786 (Spec 0111), not committed. Labels: SOURCE (read in th
 ### Spec mismatches (built to Forge)
 
 - **No Done.** The spec's game has the host click two creatures "and Done". Forge's "sacrifice two creatures" is two questions, one pick each ("(2 more needed)", "(1 more needed)"), with no Done; the second click ends it. The first line stays on both of the second player's questions.
-- **The window's heading** is "Sacrifice" with Forge's own line "Barter in Blood: sacrifice two creatures (2 more needed)", as today, not "Choose what to sacrifice".
+- **The window's heading** is "Sacrifice" with Forge's own line "Barter in Blood: sacrifice two creatures (2 more needed)", as today, not "Choose what to sacrifice". *(2026-12-07, a documentation check: no longer so; spec 0113 (47c89bba, 1.75.0) made the heading "Choose what to sacrifice" (`matchText.tsx` `headingFor`, W1-007) and the count a word, "(two more needed)" (`MatchController.java` `pickSeveral`, `PlainWords.number`, W1-190).)*
 - **Forge's filter** is `AbilityUtils.filterListByType` + `canBeSacrificedBy`, not `CardLists.getValidCards` (above).
 
 ### Decided while owner away, to review (2026-11-20)

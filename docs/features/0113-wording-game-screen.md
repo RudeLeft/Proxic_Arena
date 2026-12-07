@@ -611,3 +611,5 @@ None yet.
 
 - The target window's title and chosen line still use digits ("Choose up to 1 more target", "1 chosen: …"). They follow this spec's number rule: "Choose up to one more target", "One chosen: …".
 - Act of Treason's play log has the cast line naming the target, but no line for the control change itself. Add one ("Bob gains control of your Grizzly Bears until the end of the turn.") in the play-log wording.
+
+*(2026-12-07, a documentation check: both notes were done in this spec (47c89bba, 1.75.0): the title reads "Choose up to one more target" and the chosen line "Chosen so far: ..." (Decided 20, `QuestionWindows.tsx` `targetsTitle`, `chosenWords`); the control line is `PlayLog.java` `controlGained` (Decided 7).)*

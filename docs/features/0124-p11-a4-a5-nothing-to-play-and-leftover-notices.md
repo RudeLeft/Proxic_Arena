@@ -1,6 +1,6 @@
 # 0124 — Phase 11 P11-A4 and P11-A5: "Nothing to play" that stays true, and the last words on the table
 
-**Status:** **Approved by the owner 2026-11-27 (by prompt: "Every step", "Bob's move", "Report window", "Remove both", "Keep all 31")**; built (drafted and built 2026-11-27; As built below). Phase 11, items P11-A4 and P11-A5 (order 16, together).
+**Status:** **Approved by the owner 2026-11-27 (by prompt: "Every step", "Bob's move", "Report window", "Remove both", "Keep all 31")**; built (drafted and built 2026-11-27; As built below). Phase 11, items P11-A4 and P11-A5 (order 16, together). *(2026-12-07, a documentation check: released in 1.77.0, with the owner's 2026-11-28 answer (item 6); v1.77.0 is the first tag holding 842ac2cf, fa67b62f and 9707da14.)*
 **Owner decisions:** made 2026-11-27 by prompt, after the canvas `Proxic canvases/a4-a5-pills-and-nothing-to-play.html`. Recorded as the owner chose them:
 
 1. **A4, Q1 — "Every step"** (the canvas's Option A, recommended): "Nothing to play" is re-checked at every priority point of your own turn. It goes the moment you have something playable (a priority question is asked: it is cleared), and it may come back later that turn, at any step, not only Main 1, with a freshly worked out, true reason. The words are unchanged.

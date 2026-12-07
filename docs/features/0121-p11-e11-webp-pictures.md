@@ -1,6 +1,6 @@
 # 0121 — Phase 11 P11-E11: card pictures as WebP
 
-**Status:** **Approved by the owner 2026-11-27 (by prompt: "Approve it").** Built 2026-11-27 (As built, at the end). Phase 11, item P11-E11 (step 8 of the recommended order).
+**Status:** **Approved by the owner 2026-11-27 (by prompt: "Approve it").** Built 2026-11-27 (As built, at the end). Phase 11, item P11-E11 (step 8 of the recommended order). *(2026-12-07, a documentation check: released in 1.77.0; v1.77.0 is the first tag holding f7ba91f1. Spec 0147 (51541274, 1.83.0) later let the Deck Builder send WebP close-ups; see Amendments.)*
 **Owner decisions:** already made, in `docs/history/phases/phase-11/PHASE_11_EFFICIENCY_LOCKED.md`:
 
 - **Decision 8** (2026-11-19): card pictures move to a lighter format, **WebP**, with a side-by-side canvas first.
@@ -148,6 +148,7 @@ here, SOURCE = read in the code.
 - Not changed: the Deck Builder side (`/api/deck-rules` says `png`, `jpeg`;
   `PackageInspector` refuses a `.webp`), hidden information (no new address or
   field), the frontend.
+  *(2026-12-07, a documentation check: the Deck Builder side changed with spec 0147 (51541274, 1.83.0): `PackageLimits.kt` `PICTURE_FORMATS` is `png, jpeg, webp`, so `/api/deck-rules` lists WebP and a WebP card picture is accepted; `PictureCopies.kt` serves a WebP original as its own close-up and makes only the table copy. A WebP art crop is still refused.)*
 
 **Bytes before and after, through the app** (RUN, stack A, 2026-11-27:
 `/api/pictures/{sha}` and `?size=full` for every picture in the package; after,
