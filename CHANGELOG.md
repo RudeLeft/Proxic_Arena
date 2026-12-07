@@ -1607,7 +1607,7 @@ opponent's hidden cards show the Proxic card back.
 - Your opponent's hand at the top of the board shows the Proxic card back, turned round as if held across the table.
 - Face-down cards on the table (a morph, a manifest) show the same back.
 
-## 1.16.0 — 2026-10-28
+## 1.16.0 — 2026-10-29
 
 A new look for the game screen: the stack fanned out so every card shows,
 player plates with pictures for library, graveyard and exile, the turn's
