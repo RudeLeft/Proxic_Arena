@@ -36,7 +36,9 @@ In:
    - a "Find a deck" box once there are more than 8 decks;
    - "Add a deck" becomes one line at the bottom ("New decks come from the Proxic Deck Builder…",
      with How). With no decks at all, the full explanation shows as the empty state, with
-     **Link a computer**.
+     **Link a computer**. *(2026-12-06, owner, by prompt, a maintenance fix: the explanation and
+     How to upload decks (spec 0145) name the Deck Builder's button as it reads, **Proxic Arena
+     Export**, not "Proxic Arena"; `DecksPage.tsx` `HowToUpload`, `WhereDecksComeFrom`.)*
 3. **The open deck's header**:
    - Delete moves here, with today's confirmation;
    - the stats bar, the type strip from the sections already drawn, and the **record** (wins–losses

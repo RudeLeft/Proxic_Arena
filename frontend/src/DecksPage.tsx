@@ -184,7 +184,7 @@ function WhereDecksComeFrom({ linkClass }: { linkClass: string }) {
     <>
       <p className="pa-depot-explain">
         Link your computer once on your Account page. After that, the Deck Builder’s Proxic Arena
-        button sends a deck here with its card pictures and tokens.
+        Export button sends a deck here with its card pictures and tokens.
       </p>
       <Link className={linkClass} to="/account">
         Link a computer
@@ -280,8 +280,8 @@ function HowToUpload() {
           <em>Proxic Arena Export</em> window.
         </li>
         <li>
-          <strong>Send a deck.</strong> In the Deck Builder press <em>Proxic Arena</em>. The deck
-          lands here, card pictures and tokens included.
+          <strong>Send a deck.</strong> In the Deck Builder press <em>Proxic Arena Export</em>. The
+          deck lands here, card pictures and tokens included.
         </li>
       </ol>
       <Link className="pa-btn pa-btn-sm pa-btn-second" to="/account">
