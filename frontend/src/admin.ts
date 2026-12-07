@@ -47,44 +47,6 @@ export interface ServerState {
   uptimeSeconds: number;
   /** Spec 0155 — the Discord line; absent from an older server. */
   discord?: DiscordStatus;
-  /** Spec 0161 — the one-time move of every card picture to WebP; absent from an older server. */
-  pictures?: CardPictures | null;
-}
-
-/** Spec 0161 — where the one-time move of the card pictures to WebP is. */
-export interface CardPictures {
-  state: "CHECKING" | "CONVERTING" | "DONE" | "UNFINISHED" | "TOOLS_MISSING";
-  done: number;
-  total: number;
-}
-
-/** Spec 0161 — the card pictures line's words: what it says, and its state word with its tone. */
-export function picturesLine(
-  pictures: CardPictures | null | undefined,
-): { value: string; state: [string, "ok" | "warn" | "bad" | "plain"] } | null {
-  if (!pictures) return null;
-  const count = (n: number) => n.toLocaleString("en");
-  switch (pictures.state) {
-    case "DONE":
-      return { value: "All card pictures are WebP", state: ["Done", "ok"] };
-    case "CONVERTING":
-      return {
-        value: `Converting card pictures to WebP: ${count(pictures.done)} of ${count(pictures.total)}`,
-        state: ["Converting…", "plain"],
-      };
-    case "UNFINISHED":
-      return {
-        value: `${count(pictures.done)} of ${count(pictures.total)} card pictures converted to WebP; the rest are tried again at the next restart`,
-        state: ["Unfinished", "warn"],
-      };
-    case "TOOLS_MISSING":
-      return {
-        value: `${count(pictures.total)} card pictures can't be converted to WebP: the picture tools are missing`,
-        state: ["Problem", "bad"],
-      };
-    default:
-      return { value: "Checking the card pictures…", state: ["Checking…", "plain"] };
-  }
 }
 
 /** Spec 0155 — Discord's voice channels: connected, not set up, or the problem, and the last error. */

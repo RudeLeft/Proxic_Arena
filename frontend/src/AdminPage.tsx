@@ -37,7 +37,6 @@ import {
   fetchInvites,
   fetchOverview,
   overviewNumbers,
-  picturesLine,
   recordUrl,
   sendPasswordReset,
   setAccountEmail,
@@ -1152,9 +1151,6 @@ function ServerPanel({
       state: [engineWord, engineTone],
     },
   ];
-  // Spec 0161 — the one-time move of every card picture to WebP.
-  const pictures = picturesLine(server?.pictures);
-  if (pictures) rows.push({ key: "Card pictures", ...pictures });
 
   return (
     <section className="pa-admin-panel" aria-labelledby="server-heading">
