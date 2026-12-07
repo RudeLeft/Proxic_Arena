@@ -158,12 +158,13 @@ class DeviceLinkApiTest {
             assertEquals(HttpStatusCode.OK, served.status, served.bodyAsText())
             val document = Json.parseToJsonElement(served.bodyAsText()).jsonObject
             assertEquals("100", document["format"]!!.jsonObject["maxCards"]!!.jsonPrimitive.content)
-            // F-0051-B: what pictures a package may carry.
+            // F-0051-B: what pictures a package may carry (spec 0165: WebP only, crops too).
             val pictures = document["format"]!!.jsonObject["pictures"]!!.jsonObject
             assertEquals(
-                listOf("png", "jpeg", "webp"),
+                listOf("webp"),
                 pictures["formats"]!!.jsonArray.map { it.jsonPrimitive.content },
             )
+            assertEquals(listOf("webp"), pictures["cropFormats"]!!.jsonArray.map { it.jsonPrimitive.content })
             assertEquals("true", pictures["artCrops"]!!.jsonPrimitive.content)
             assertEquals(1, document["cards"]!!.jsonArray.size)
             val etag = served.headers[HttpHeaders.ETag]!!
