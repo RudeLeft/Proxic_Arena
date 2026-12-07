@@ -93,10 +93,30 @@ the database's own log (`docker compose logs postgres`) and check
 `unreachable` is reported per request, not cached, so a database that
 recovers is picked up automatically — no server restart.
 
-**The server starts fine with the database down.** That is by design:
-liveness does not depend on dependencies (§1.23), so Docker will not
-restart a healthy server because PostgreSQL blinked. Readiness answers
-503 and the log names the kind of error.
+**A database that goes down while the server runs does not stop it.**
+That is by design: liveness does not depend on dependencies (§1.23), so
+Docker will not restart a healthy server because PostgreSQL blinked.
+Readiness answers 503 and the log names the kind of error.
+
+**A database update that fails stops the server at startup** (owner
+2026-12-06). Every start applies the waiting updates (Flyway
+migrations) first; if one fails -- or the database cannot be reached
+within the pool's 10 seconds to apply them -- the log's last line is
+
+```text
+Database update failed: <what> (<the error's class, SQL state and cause>). The Arena will not start until this is fixed.
+```
+
+and the process exits with code 1. Compose's `restart: unless-stopped`
+starts it again (Docker waits longer between each try, up to a minute),
+and each start says the same line, so the loop is harmless while you
+fix the cause. `<what>` is one of: "the update V0NN__name.sql could not
+be applied" (that file's SQL failed; Flyway's own line above it says
+which statement), "the updates already applied do not match this
+version's" (see the checksum mismatch below), "the database refused the
+sign-in" (the credentials in `.env`), "the database could not be
+reached", or "an unexpected error". The server used to carry on
+"degraded" against a half-updated schema instead.
 
 **Flyway reports a checksum mismatch** — a migration that already ran
 has been edited. Never edit an applied migration; add a new one. In

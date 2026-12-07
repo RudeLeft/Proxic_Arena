@@ -118,8 +118,32 @@ fun main() {
         },
     ) {
         module(config)
-    }.start(wait = true)
+    }.let { server ->
+        try {
+            server.start(wait = true)
+        } catch (e: Throwable) {
+            // The line is already in the log (installPluginsAndDependencies);
+            // no stack trace follows it.
+            if (generateSequence(e) { it.cause }.take(MAX_CAUSE_DEPTH).none { it is StartupStopped }) throw e
+            exitProcess(EXIT_STARTUP_STOPPED)
+        }
+    }
 }
+
+/** A cause chain is searched this deep for [StartupStopped]. */
+private const val MAX_CAUSE_DEPTH = 32
+
+/** The exit code when startup stops on purpose (a failed database update). */
+const val EXIT_STARTUP_STOPPED = 1
+
+/**
+ * Startup stopped on purpose, its reason already logged in plain words.
+ * No stack trace: the line is the whole story, and a trace under it is
+ * the spam the owner asked to keep out of the log.
+ */
+class StartupStopped(
+    reason: String,
+) : RuntimeException(reason, null, false, false)
 
 /** Set on a 404 whose words the global 404 handler must not replace. */
 private val OWN_NOT_FOUND_WORDS: io.ktor.util.AttributeKey<Unit> = io.ktor.util.AttributeKey("proxic.own-404-words")
@@ -319,14 +343,23 @@ private fun Application.installPluginsAndDependencies(config: ServerConfig): Dep
     val database = Database.connect(config)
 
     if (database != null) {
-        // A configured-but-unreachable database does NOT stop the
-        // server: readiness answers 503 and the foundation UI shows
-        // it as down, which is more useful than a process that will
-        // not start. Nothing in Phase 1 reads or writes rows, so
-        // there is no risk of running against unmigrated schema --
-        // the phase that adds the first table must revisit this.
+        // A database update (a Flyway migration) that fails stops the
+        // server (owner 2026-12-06, by prompt: "Stop with a clear
+        // error"). Phase 1 carried on "degraded" here because it stored
+        // nothing; every page now reads tables, and a server running on
+        // a half-updated schema fails in ways nobody can read. One
+        // plain line says why (Database.updateFailedLine), then main
+        // exits non-zero; Compose's restart policy starts it again, and
+        // each start says the same line until it is fixed. A database
+        // that answers late is waited for by the pool (connectionTimeout)
+        // and, under Compose, by postgres's health check first.
         runCatching { database.migrate() }
-            .onFailure { log.error("database migration failed; continuing degraded", it) }
+            .onFailure {
+                val line = Database.updateFailedLine(it)
+                log.error(line)
+                database.close()
+                throw StartupStopped(line)
+            }
     }
 
     monitor.subscribe(ApplicationStopped) { database?.close() }

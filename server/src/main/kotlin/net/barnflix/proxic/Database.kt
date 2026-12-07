@@ -5,7 +5,11 @@ import com.zaxxer.hikari.HikariDataSource
 import net.barnflix.proxic.auth.EmailSwitch
 import org.flywaydb.core.Flyway
 import org.flywaydb.core.api.MigrationVersion
+import org.flywaydb.core.api.exception.FlywayValidateException
+import org.flywaydb.core.internal.exception.FlywayMigrateException
+import org.flywaydb.core.internal.exception.sqlExceptions.FlywaySqlUnableToConnectToDbException
 import org.slf4j.LoggerFactory
+import java.net.ConnectException
 import java.sql.SQLException
 import javax.sql.DataSource
 
@@ -170,6 +174,42 @@ class Database private constructor(
         }
 
         /**
+         * The one log line for a database update (a Flyway migration)
+         * that failed at startup, after which the server stops
+         * (owner 2026-12-06, by prompt: "Stop with a clear error").
+         *
+         * "Database update failed: the update V049__x.sql could not be
+         * applied (FlywayMigrateException (SQL state 42601; caused by
+         * PSQLException)). The Arena will not start until this is
+         * fixed." Plain words first, then [describeFailure]'s one cause
+         * line; never an exception's message, which can carry the
+         * database's address and user (§1.26). The update's file name is
+         * ours, from `db/migration`, so it is safe to name.
+         */
+        fun updateFailedLine(e: Throwable): String {
+            val chain = generateSequence(e) { it.cause }.take(MAX_CAUSES).toList()
+            val migration = chain.firstNotNullOfOrNull { (it as? FlywayMigrateException)?.migration }
+            val state = chain.firstNotNullOfOrNull { (it as? SQLException)?.sqlState?.takeIf(SQL_STATE::matches) }
+            val validate = chain.any { it is FlywayValidateException }
+            val unreachable =
+                state?.startsWith("08") == true ||
+                    chain.any { it is FlywaySqlUnableToConnectToDbException || it is ConnectException }
+            val what =
+                when {
+                    migration != null -> "the update ${migration.script} could not be applied"
+                    validate -> "the updates already applied do not match this version's"
+                    state?.startsWith("28") == true -> "the database refused the sign-in"
+                    unreachable -> "the database could not be reached"
+                    else -> "an unexpected error"
+                }
+            return "Database update failed: $what (${describeFailure(e)}). " +
+                "The Arena will not start until this is fixed."
+        }
+
+        /** A cause chain longer than this is a cycle or nonsense. */
+        private const val MAX_CAUSES = 32
+
+        /**
          * Build a pool, or null when there isn't one to build.
          *
          * Null means either "no database configured" or "a pool could
@@ -189,7 +229,10 @@ class Database private constructor(
          *    -- the exact ordering a compose stack produces.
          *    `initializationFailTimeout = -1` makes the pool lazy, so
          *    a database that arrives late, or comes back, is picked
-         *    up instead of being fatal.
+         *    up instead of being fatal. (Startup's database update
+         *    still needs it: [migrate] waits the pool's
+         *    connectionTimeout for it, then startup stops with
+         *    [updateFailedLine], owner 2026-12-06.)
          *
          * 2. An unusable JDBC URL still throws during construction,
          *    whatever that timeout says, because the driver is

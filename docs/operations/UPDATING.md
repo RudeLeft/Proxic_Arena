@@ -245,7 +245,12 @@ worse than one that admits it is nothing in particular.
 
 Database migrations apply themselves when the new container starts —
 watch for `flyway applied=N` in the log if a release includes schema
-changes.
+changes. If one fails, the server does not start: the log's last line
+begins `Database update failed:` and the container restarts and says it
+again until the cause is fixed (`troubleshooting/FOUNDATION.md`; owner
+2026-12-06). Rolling back to the previous image starts the Arena
+again; see Rolling back, below, for what that means for updates
+already applied.
 
 ---
 

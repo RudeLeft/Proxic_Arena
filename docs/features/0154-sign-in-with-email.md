@@ -128,7 +128,9 @@ password you entered is incorrect." Wherever a password is typed a second time, 
 **Design chosen: a start-up hold, plus the migration's own refusal.** A refusing Flyway migration
 does not stop this server from starting (`Application.kt` logs "migration failed; continuing
 degraded"), but it would log a failed migration at every start and hold every later migration
-behind it without a word. So `Database.migrate` asks first: when V045 is pending it applies
+behind it without a word. *(2026-12-06, maintenance (owner, by prompt: "Stop with a clear
+error"): a failed migration now stops the server with one line, "Database update failed: ...";
+the hold below is unchanged, since a held V045 is not a failure.)* So `Database.migrate` asks first: when V045 is pending it applies
 everything up to V044, reads `EmailSwitch.blockers`, and while the list has a row logs one line
 ("email sign-in is not switched on yet: six accounts to fix on the Admin page first: Ash (no
 email); ...", display names only, never an email) and starts normally. While held, nobody is locked
