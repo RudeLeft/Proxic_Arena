@@ -12,9 +12,10 @@ import kotlin.test.assertTrue
  * Deck package safety — PHASE_02 §2.26–§2.38.
  *
  * These matter more than they would otherwise: PHASE 2 AMENDMENT 1
- * puts import on a public endpoint with no authentication, so these
- * checks are the only thing standing between a stranger and the
- * disk.
+ * put import on a public endpoint with no authentication. Since
+ * PHASE 3 AMENDMENT 1 it needs a session, but any signed-in player
+ * can send a package, so these checks still stand between an
+ * uploader and the disk.
  *
  * Every hostile case is paired with the negative control that says
  * the inspector has not simply become "reject everything" — the

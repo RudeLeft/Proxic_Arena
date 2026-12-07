@@ -212,7 +212,8 @@ class SendQueueTest {
         now.addAndGet(10_001)
         assertFalse(connection.offer(Outgoing.Message(snapshotMessage(board(6)))))
         assertTrue(cut)
-        // The page reads again: board 2 (being written) gets through; nothing queued after the cut does.
+        // The page reads again: board 1 comes off the socket and board 2 (being written) gets through;
+        // nothing queued after the cut does.
         val first = runBlocking { (socket.receive() as Frame.Text).readText() }
         assertEquals("MATCH_SNAPSHOT", json(first)["type"]!!.jsonPrimitive.content)
         runBlocking { delay(300) }

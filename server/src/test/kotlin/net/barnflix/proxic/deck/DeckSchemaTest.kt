@@ -167,7 +167,9 @@ class DeckSchemaTest {
 
     @Test
     fun `a different package with the same display name is allowed`() {
-        // Names are not identity (§2.66).
+        // Names are not identity (§2.66), so the schema allows this. The
+        // importer refuses a name its owner already has (PHASE_07 §7.65,
+        // DeckNames.taken); that is code, not a constraint.
         //
         // A BLOCK body, not `= withConnection { ... }`. An expression
         // body here returns whatever the last statement returns, and

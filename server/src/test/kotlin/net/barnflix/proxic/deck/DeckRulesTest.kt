@@ -44,7 +44,7 @@ class DeckRulesTest {
         assertEquals(OpenFormat.BASIC_LAND_NAMES.sorted(), unlimited)
         // FMT-004: "any number" cards are not exempt.
         assertTrue("relentless rats" !in unlimited)
-        // Spec 0121, F-0121-F: Arena makes WebP copies itself; the Deck Builder still sends PNG and JPEG.
+        // Spec 0147, F-0147-A: WebP is listed beside PNG and JPEG (it was not under spec 0121).
         val formats = format["pictures"]!!.jsonObject["formats"]!!.jsonArray.map { it.jsonPrimitive.content }
         assertEquals(listOf("png", "jpeg", "webp"), formats)
         val sides = format["sideDecks"]!!.jsonObject

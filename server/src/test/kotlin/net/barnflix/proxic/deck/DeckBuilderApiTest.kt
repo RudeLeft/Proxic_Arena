@@ -461,8 +461,8 @@ class DeckBuilderApiTest {
             val sent = send(token, zip(entries))
             assertEquals(HttpStatusCode.Created, sent.status, sent.bodyAsText())
             val accepted = json.decodeFromString(ImportAcceptedResponse.serializer(), sent.bodyAsText())
-            // P11-B3: this test failed once under load (1 of 692, "AssertionFailedError at
-            // DeckBuilderApiTest.kt:429", no message kept). Every assertion now says which it
+            // P11-B3: this test failed once under load (1 of 692, a bare AssertionFailedError
+            // in this test, no message kept). Every assertion now says which it
             // is, and Forge's check is asserted first: each printing resolved, so a failure
             // below is about the pictures, not about a card checker that did not answer.
             val statuses =

@@ -590,8 +590,9 @@ class MatchLauncherTest {
      *   readiness cleared (the owner's D4 amendment to "room
      *   closes"), the runtime no longer holding it, the worker
      *   process gone, and nothing per-match left on disk but the
-     *   worker log §6.155 keeps on purpose -- the runtime creates no
-     *   other per-match files (§6.30), and this holds it to that.
+     *   worker log §6.155 keeps and the game record (PHASE_07 §7.56)
+     *   -- the runtime creates no other per-match files (§6.30), and
+     *   this holds it to that.
      *
      * The pause before the result is the impostor's, not the
      * server's: a real game cannot end before its first priority

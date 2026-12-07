@@ -46,8 +46,9 @@ import kotlin.test.assertTrue
  * pipeline needs Forge and a real package, and what is under test
  * here is who may see and do what, not how a ZIP becomes a deck.
  *
- * Three accounts, because the interesting failures need a third
- * party — a deck shared with Pat must stay invisible to Sam (§4.143).
+ * Four accounts, because the interesting failures need a third
+ * party — a deck shared with Pat must stay invisible to Sam (§4.143)
+ * — and a fourth, Casey, who is party to nothing.
  */
 class DeckDepotApiTest {
     private var container: FreshDatabase? = null
@@ -286,7 +287,7 @@ class DeckDepotApiTest {
             // first bug.
             //
             // They match because the application's §1.44 handler
-            // rewrites EVERY 404 to one shape, so the route's
+            // rewrites every API 404 to one shape, so the route's
             // DECK_NOT_FOUND never reaches a client. That is a
             // stronger §4.65 than the specification asks for: error
             // codes cannot leak the difference because there is no
@@ -677,7 +678,7 @@ class DeckDepotApiTest {
             assertEquals(HttpStatusCode.OK, getAs(owner, "/api/decks/$deck").status)
         }
 
-    /** §4.80 — a recipient cannot revoke anybody, including themselves. */
+    /** §4.24, §4.151 — a recipient cannot revoke anybody, including themselves. */
     @Test
     fun `a recipient cannot revoke shares`() =
         testApplication {

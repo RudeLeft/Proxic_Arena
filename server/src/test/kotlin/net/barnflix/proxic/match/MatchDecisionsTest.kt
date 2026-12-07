@@ -73,7 +73,7 @@ class MatchDecisionsTest {
             }
 
             // Spec 0002 -- kept apart from `told`, whose exact order the
-            // tests above pin.
+            // tests below pin.
             override suspend fun asking(
                 matchId: UUID,
                 userId: UUID,
@@ -329,7 +329,7 @@ class MatchDecisionsTest {
         assertEquals(listOf("2"), asking.map { it["seat"].toString() })
     }
 
-    /** The message itself: a seat, or an explicit null -- and nothing about the question. */
+    /** The message itself: a seat, or an explicit null -- and, with no `doing` word (spec 0104), nothing else. */
     @Test
     fun `the asking message carries a seat and nothing else`() {
         val some = askingMessage(2)

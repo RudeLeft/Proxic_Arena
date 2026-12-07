@@ -460,8 +460,10 @@ class LiveMatchTest {
          *
          * Present only because [LiveMatch] holds one; every test
          * here goes through the send seam instead. A worker that
-         * were touched would throw rather than quietly pass, so
-         * the tests cannot be lying about that.
+         * were touched could not send (never started:
+         * MatchWorker.forward answers false), so the call would
+         * come back UNREACHABLE rather than quietly pass, and the
+         * tests cannot be lying about that.
          */
         val NO_WORKER =
             MatchWorker(

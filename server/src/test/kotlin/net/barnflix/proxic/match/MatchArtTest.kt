@@ -464,7 +464,8 @@ class MatchArtTest {
     /**
      * And not by its back. The stored image is the FRONT, so a
      * transformed card showing it would be showing the wrong card;
-     * no art is the honest answer until the package carries backs.
+     * no art is the honest answer when the package carried no back
+     * (§7.59's own back-face picture is the test above).
      */
     @Test
     fun `a transformed card does not borrow its front's art`() {

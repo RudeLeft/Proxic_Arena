@@ -70,8 +70,9 @@ class MatchRuntimeTest {
         // adapter returning a default. They are asked BEFORE the
         // first priority window, which is the thing `start` waits
         // for, so a test that drives the worker without answering
-        // them waits out the whole 120-second timeout and reports
-        // a failure that is really its own silence.
+        // them waits for ever: a start never times out while a
+        // player is being asked (§6.29), and the hang is really
+        // the test's own silence.
         //
         // Answering the first option is "keep" and "play first" —
         // the boring opening a test wants.
@@ -136,7 +137,7 @@ class MatchRuntimeTest {
     }
 
     /**
-     * §6.96, §6.98 — a deck Forge cannot build does not start a
+     * §6.32 — a deck Forge cannot build does not start a
      * match.
      *
      * The preflight should have caught this at preparation. If it

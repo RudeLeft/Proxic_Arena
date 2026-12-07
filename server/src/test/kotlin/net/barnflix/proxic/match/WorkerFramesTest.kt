@@ -375,9 +375,9 @@ class WorkerFramesTest {
                 java.util.UUID.randomUUID(),
                 listOf(
                     WorkerSeat("Pat", 1, listOf(entry("Mountain", 30))),
-                    // The SAME display name, which Arena permits:
-                    // only usernames are unique. The seat numbers
-                    // are what keep these two apart.
+                    // The SAME display name, which Arena permitted
+                    // until spec 0154 made them unique. The seat
+                    // numbers are what keep these two apart.
                     WorkerSeat("Pat", 2, listOf(entry("Forest", 30))),
                 ),
             )
@@ -389,10 +389,12 @@ class WorkerFramesTest {
     }
 
     /**
-     * TEST ONLY field, never from here (protocol/README.md, "Test-only:
-     * the Lab's deal"). The worker arranges a library from a START_GAME
-     * seat's `labDeal`; the server builds each seat field by field, so
-     * no deck line -- whatever a player typed into it -- can add one.
+     * TEST ONLY field (protocol/README.md, "Test-only: the Lab's
+     * deal"). The worker arranges a library from a START_GAME seat's
+     * `labDeal`; the server builds each seat field by field, adding it
+     * only from its own test-deal store (spec 0098, `WorkerSeat.deal`,
+     * unset here), so no deck line -- whatever a player typed into it --
+     * can add one.
      */
     @Test
     fun `the start frame never carries the Lab's deal`() {

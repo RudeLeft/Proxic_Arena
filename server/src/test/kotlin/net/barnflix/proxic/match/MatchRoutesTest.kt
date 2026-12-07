@@ -626,7 +626,7 @@ class MatchRoutesTest {
             assertEquals("NO_SUCH_PLAYER", nobody.errorCode())
             val one = post(host, """{"players":[{"email":"${emailOf("RudeLeft")}","hand":["Mountain"]}]}""")
             assertEquals(HttpStatusCode.BadRequest, one.status)
-            // Signed out: the /api/matches gate, as for every match route.
+            // Signed out: the sign-in gate (SignedInGate.kt), as for every /api route.
             val anonymous =
                 client.post("/api/matches/test-deal") {
                     contentType(ContentType.Application.Json)

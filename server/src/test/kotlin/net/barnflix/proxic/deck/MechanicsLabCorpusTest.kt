@@ -26,8 +26,8 @@ import kotlin.test.assertTrue
  * card in docs/testing/MECHANICS_LAB_COVERAGE.md.
  *
  * WHY NOT THROUGH THE UPLOAD ROUTE. The corpus is 390 cards and its
- * art is 289 MB. Open Format allows 65 cards (§2.45) and a package
- * 150 MB, so the product refuses it — correctly, and that refusal is
+ * art is 289 MB. Open Format allows 100 cards (spec 0051) and a
+ * package 150 MB, so the product refuses it — correctly, and that refusal is
  * asserted below rather than worked around. Each importer stage is
  * run here on its own instead: the parser, the Forge resolver, Forge
  * deck construction and the runtime are the same code the route
@@ -108,8 +108,9 @@ class MechanicsLabCorpusTest {
     /**
      * The upload route refuses this deck, and says why.
      *
-     * Not a defect being tolerated: Open Format is 60-65 cards and
-     * Proxic enforces it at import (§2.45). If this ever starts
+     * Not a defect being tolerated: Open Format is 60-100 cards
+     * ([OpenFormat.MAX_CARDS], spec 0051) and Proxic enforces it at
+     * import. If this ever starts
      * passing legality, the format check has broken.
      */
     @Test
