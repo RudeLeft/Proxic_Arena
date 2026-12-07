@@ -4,6 +4,13 @@ What changed for players and for whoever runs the server, in plain
 words, newest first. Each release on GitHub carries the same notes
 (1.43.0 was not published on its own: its notes are in 1.44.0's).
 
+## 1.88.1 — 2026-12-06
+
+Two small changes after trying 1.88.0. Games play as before.
+
+- When the host presses **Close room**, everyone in that table's Discord voice goes back to Lobby voice straight away, and the table's channel is deleted then. Before, only the host moved at once and everyone else waited a minute. Rooms that close any other way still wait the minute.
+- The room-name box and **OPEN A ROOM** now sit at the right of the **Open Rooms** title, instead of beside the Lobby title.
+
 ## 1.88.0 — 2026-12-06
 
 Discord moves you into your table's voice, the chat is kept, and a tidier lobby. Games play as before.
