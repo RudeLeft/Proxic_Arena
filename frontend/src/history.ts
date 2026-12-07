@@ -1,8 +1,9 @@
 /**
  * P11-D3 (2026-11-22) -- history sent once.
  *
- * A board's history lists (`payments`, `rolls`, `notices`: "the last N"
- * as the worker keeps them) are no longer sent whole on every board. The
+ * A board's history lists (`payments` and `rolls`: "the last N" as the
+ * worker keeps them; `notices` too until 2026-12-07, always empty since
+ * spec 0124 and an ordinary field now) are no longer sent whole on every board. The
  * server remembers, per connection, the lists this page holds and sends
  * only the entries the page lacks, with `kept` saying how many of its own
  * the page keeps: `{ "payments": 23 }` = "keep the last 23 of your
@@ -15,7 +16,7 @@
  */
 
 /** The lists sent once, by the snapshot key (the server's `HISTORY_KEYS`). */
-export const HISTORY_KEYS = ["payments", "rolls", "notices"] as const;
+export const HISTORY_KEYS = ["payments", "rolls"] as const;
 
 /** The raw lists the page holds, as the last board it took had them. */
 export type HeldHistory = Readonly<Record<string, readonly unknown[]>>;

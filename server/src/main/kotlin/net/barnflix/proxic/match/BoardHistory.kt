@@ -10,12 +10,13 @@ import kotlinx.serialization.json.put
 
 // P11-D3 (2026-11-22) -- history sent once.
 //
-// A board carries three history lists that the worker builds as "the last
+// A board carries two history lists that the worker builds as "the last
 // N" and sends whole on every board: `payments` (the last 24 payment steps,
-// about a sixth of every byte sent), `rolls` (the last six dice) and
-// `notices` (always empty since spec 0124, kept on the wire). On most boards the
-// list is the one the board before had, so the page was sent the same
-// entries again and again.
+// about a sixth of every byte sent) and `rolls` (the last six dice). A
+// third, `notices`, was one until 2026-12-07: always empty since spec 0124,
+// it is an ordinary field now (spec 0124's trigger, met by Phase 11's
+// documentation audit). On most boards the list is the one the board
+// before had, so the page was sent the same entries again and again.
 //
 // Now each connection remembers the lists its page holds, and a board sent
 // on it carries only the entries the page does not have, with `kept`
@@ -47,7 +48,7 @@ import kotlinx.serialization.json.put
 // connection's first board (LiveMatch.snapshotFor).
 
 /** P11-D3 -- the lists sent once, by the snapshot key. */
-val HISTORY_KEYS: List<String> = listOf("payments", "rolls", "notices")
+val HISTORY_KEYS: List<String> = listOf("payments", "rolls")
 
 /** P11-D3 -- the key that says how many of each list the page keeps. */
 const val KEPT_KEY = "kept"

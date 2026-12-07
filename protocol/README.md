@@ -41,7 +41,7 @@ On the wire, every socket may be compressed (permessage-deflate, RFC
 7692, since Phase 11 P11-D2, `server/.../SocketCompression.kt`) when
 the browser offers it, which every browser does; one that doesn't gets
 the same messages uncompressed. The messages themselves don't change.
-A board's history lists (`payments`, `rolls`, `notices`) are sent once
+A board's history lists (`payments`, `rolls`) are sent once
 per connection since P11-D3 (`kept`, under "What the board is told"),
 and since P11-D4 a page that asks (`?deltas=1`) is sent only what
 changed (`MATCH_DELTA`, under "Only what changed"). One message sent to
@@ -432,9 +432,10 @@ action (ANTE)             spec 0124 (owner Q3 "Report window"): the ante
                           that deck's owner's boards, and only from the
                           game's first turn (never over the opening hand)
 notices                   spec 0124 (owner Q4 "Remove both"): always empty
-                          (the grey "GAME" notices are gone); kept as one of
-                          the history lists (P11-D3). `noticesTotal` is no
-                          longer sent
+                          (the grey "GAME" notices are gone). Still sent;
+                          one of the history lists (P11-D3) until 2026-12-07,
+                          an ordinary field since (spec 0124's trigger).
+                          `noticesTotal` is no longer sent
 passing                   spec 0097, item 2: this seat's own turn is being
                           passed for it, nothing it can play: {turn, why
                           ("Two lands; no land in hand", spec 0113)}, in
@@ -468,13 +469,13 @@ payments                  spec 0062: what each payment step paid, the last
                           below: a card now in a hidden zone has no `for`,
                           and its mana says from "unseen".
 kept                      P11-D3 (2026-11-22), server -> browser only: the
-                          history lists `payments`, `rolls` and `notices` are
-                          sent once. The worker still builds each whole ("the
+                          history lists `payments` and `rolls` are sent once
+                          (`notices` was one until 2026-12-07). The worker still builds each whole ("the
                           last N", per seat, ids stripped, as above), and the
                           server stores the whole board; but each connection
                           remembers the lists its page holds, and a board sent
                           on it carries only the entries the page lacks, with
-                          kept {payments?: m, rolls?: m, notices?: m}: "keep
+                          kept {payments?: m, rolls?: m}: "keep
                           the last m of the list you hold, then add this
                           board's" (the key absent: nothing new). A list not
                           named in `kept` is whole, as before (absent: none).
@@ -1277,7 +1278,7 @@ MATCH_DELTA   server -> browser, flat (envelope + these fields)
               the new order, only when it is not "the kept items in their old
               order, then the new ones in put's order". Any other list goes whole
               in `set`.
-  kept? payments? rolls? notices?   P11-D3's history, exactly as on a board
+  kept? payments? rolls?   P11-D3's history, exactly as on a board
   whole?      TEST ONLY (PROXIC_TEST_DELTA_CHECK): the full board, to compare
 
 MATCH_RESYNC  browser -> server: {have?: {gameEpoch, stateRevision}}

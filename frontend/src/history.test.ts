@@ -22,7 +22,17 @@ const pay = (n: number, from = `card:${100 + n}`) => ({
   mana: [{ colour: "G", from }],
 });
 
-const board = (rev: number, payments: unknown[], notices: string[] = []): Raw => ({
+/** A die roll as the worker keeps it (the last six). */
+const roll = (n: number) => ({
+  n,
+  seat: 1,
+  source: "card:5",
+  name: "Chaos Dice",
+  sides: 6,
+  results: [n % 6],
+});
+
+const board = (rev: number, payments: unknown[], rolls: unknown[] = []): Raw => ({
   stateRevision: rev,
   gameEpoch: 1,
   turn: 1,
@@ -32,8 +42,8 @@ const board = (rev: number, payments: unknown[], notices: string[] = []): Raw =>
   players: [],
   battlefield: [],
   hand: [],
-  notices,
-  noticesTotal: notices.length,
+  notices: [],
+  rolls,
   payments,
 });
 
@@ -41,23 +51,24 @@ const snap = (state: Raw) => ({ type: "MATCH_SNAPSHOT", state });
 
 describe("history sent once (P11-D3)", () => {
   it("a board without kept is taken whole, as an older server's", () => {
-    const whole = board(1, [pay(1), pay(2)], ["You looked at Opt."]);
+    const whole = board(1, [pay(1), pay(2)], [roll(1)]);
     const { state, history } = withHistory(undefined, whole);
     expect(state).toEqual(whole);
     expect(history?.["payments"]).toEqual([pay(1), pay(2)]);
-    expect(history?.["rolls"]).toEqual([]);
+    expect(history?.["rolls"]).toEqual([roll(1)]);
+    // Spec 0124's trigger, met 2026-12-07: `notices` is no history list now.
+    expect(history && "notices" in history).toBe(false);
   });
 
   it("keeps the last m of its own and adds the rest", () => {
-    const held = { payments: [pay(1), pay(2), pay(3)], rolls: [], notices: ["a", "b"] };
+    const held = { payments: [pay(1), pay(2), pay(3)], rolls: [roll(1), roll(2)] };
     const { state } = withHistory(held, {
-      ...board(2, [pay(4)], []),
-      notices: ["c"],
-      kept: { payments: 2, notices: 2 },
+      ...board(2, [pay(4)], [roll(3)]),
+      kept: { payments: 2, rolls: 2 },
     });
     const s = state as Raw;
     expect(s["payments"]).toEqual([pay(2), pay(3), pay(4)]);
-    expect(s["notices"]).toEqual(["a", "b", "c"]);
+    expect(s["rolls"]).toEqual([roll(1), roll(2), roll(3)]);
     expect(s["kept"]).toBeUndefined();
     // A kept list with nothing new: the key is absent from what was sent.
     const same = withHistory(held, { stateRevision: 3, kept: { payments: 3 } }).state as Raw;
@@ -68,20 +79,20 @@ describe("history sent once (P11-D3)", () => {
     let page: MatchState = { ...EMPTY_MATCH };
     let held: HeldHistory = {};
     let payments: unknown[] = [];
-    let notices: string[] = [];
+    let rolls: ReturnType<typeof roll>[] = [];
     for (let rev = 1; rev <= 80; rev++) {
       if (rev % 2 === 0) payments = [...payments, pay(rev)].slice(-24);
-      if (rev % 7 === 0) notices = [...notices, `notice ${rev % 3}`].slice(-6);
+      if (rev % 7 === 0) rolls = [...rolls, roll(rev % 3)].slice(-6);
       // An id stripped mid-list (its card went into a hand): the list goes whole.
       if (rev === 41) payments = payments.map((p, i) => (i === 3 ? pay(999, "unseen") : p));
-      const full = board(rev, payments, notices);
+      const full = board(rev, payments, rolls);
       const t = trim(full, held);
       held = t.held;
       page = reduceMatch(page, snap(t.sent));
       expect(page.board?.payments?.map((p) => p.n)).toEqual(
         (payments as { n: number }[]).map((p) => p.n),
       );
-      expect(page.board?.notices).toEqual(notices);
+      expect(page.board?.rolls?.map((r) => r.results)).toEqual(rolls.map((r) => r.results));
       if (rev >= 41 && rev <= 50) expect(page.board?.payments?.some((p) => p.n === 999)).toBe(true);
     }
     // A stored board overtaken by a live one (a reconnect): dropped, and the history with it.

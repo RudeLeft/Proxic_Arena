@@ -26,8 +26,8 @@ as the page does, `PageModel`, and must equal the worker's board:
 `deltaMismatches` 0; `wholeBoardsByReason` counts the boards sent whole),
 boards per game, boards per combat, and
 `payments` repeated unchanged from the board before. Since P11-D3 the
-server sends each history entry once (`payments`, `rolls`, `notices`;
-BoardHistory.kt): "once" is the board as the server now sends it, made
+server sends each history entry once (`payments`, `rolls`; `notices` too
+until 2026-12-07; BoardHistory.kt): "once" is the board as the server now sends it, made
 here by the same rule (`trim`, one memory per seat's connection), and
 "onceStreamed" is that deflated as sent; every such board is rebuilt as the
 page does (`rebuild`, frontend history.ts) and checked to equal the worker's
@@ -76,7 +76,7 @@ def compact(x) -> bytes:
 
 
 # P11-D3 -- the server's rule (BoardHistory.kt), mirrored for the Lab's boards.
-HISTORY_KEYS = ("payments", "rolls", "notices")
+HISTORY_KEYS = ("payments", "rolls")
 
 
 def overlap(had, now):

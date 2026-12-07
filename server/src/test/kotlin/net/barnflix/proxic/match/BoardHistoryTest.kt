@@ -91,8 +91,24 @@ class BoardHistoryTest {
     @Test
     fun `the first board on a connection carries every list whole`() {
         val stream = BoardStream()
-        val full = board(1, payments = listOf(pay(1), pay(2)), notices = listOf("You looked at Opt."))
+        val full = board(1, payments = listOf(pay(1), pay(2)), rolls = listOf(JsonPrimitive("Heads")))
         assertEquals(full, stream.next(full))
+    }
+
+    /**
+     * Spec 0124's trigger (PHASE-004), met by Phase 11's documentation audit,
+     * 2026-12-07: `notices`, always empty since 0124, is no longer a history
+     * list. The worker still sends it empty; it is an ordinary field here,
+     * never trimmed and never named in `kept`.
+     */
+    @Test
+    fun `notices are not a history list`() {
+        assertFalse("notices" in HISTORY_KEYS)
+        val stream = BoardStream()
+        stream.next(board(1, payments = listOf(pay(1)), notices = emptyList()))
+        val sent = stream.next(board(2, payments = listOf(pay(1), pay(2)), notices = emptyList()))
+        assertEquals(JsonArray(emptyList()), sent["notices"])
+        assertNull(sent[KEPT_KEY]!!.jsonObject["notices"])
     }
 
     @Test
@@ -154,14 +170,14 @@ class BoardHistoryTest {
     }
 
     @Test
-    fun `notices are kept by place, as the six the worker keeps slide`() {
+    fun `rolls are kept by place, as the six the worker keeps slide`() {
         val stream = BoardStream()
         val page = Page()
-        val six = (1..6).map { "notice $it" }
-        page.take(stream.next(board(1, notices = six)))
-        // The same words twice in a row, as a coin flipped twice: by place, not by text.
-        val next = six.drop(2) + listOf("notice 6", "notice 7")
-        val full = board(2, notices = next)
+        val six = (1..6).map { JsonPrimitive("roll $it") }
+        page.take(stream.next(board(1, rolls = six)))
+        // The same roll twice in a row, as a coin flipped twice: by place, not by value.
+        val next = six.drop(2) + listOf(JsonPrimitive("roll 6"), JsonPrimitive("roll 7"))
+        val full = board(2, rolls = next)
         val sent = stream.next(full)
         assertSameHistory(full, page.take(sent))
     }
@@ -188,7 +204,7 @@ class BoardHistoryTest {
             val stream = BoardStream()
             val page = Page()
             var payments = listOf<JsonElement>()
-            var notices = listOf<String>()
+            var rolls = listOf<JsonElement>()
             var next = 1
             for (rev in 1..60) {
                 when (random.nextInt(6)) {
@@ -204,7 +220,7 @@ class BoardHistoryTest {
                     }
 
                     3 -> {
-                        notices = (notices + "notice ${random.nextInt(3)}").takeLast(6)
+                        rolls = (rolls + JsonPrimitive("roll ${random.nextInt(3)}")).takeLast(6)
                     }
 
                     4 -> {
@@ -215,7 +231,7 @@ class BoardHistoryTest {
                         Unit
                     }
                 }
-                val full = board(rev, payments = payments, notices = notices)
+                val full = board(rev, payments = payments, rolls = rolls)
                 val sent = stream.next(full)
                 val fullEntries = HISTORY_KEYS.flatMap { (full[it] as? JsonArray).orEmpty() }
                 HISTORY_KEYS.flatMap { (sent[it] as? JsonArray).orEmpty() }.forEach { entry ->
@@ -269,7 +285,7 @@ class BoardHistoryTest {
             hub.spectators.open(matchId, UUID.randomUUID(), "w1", watcher)
             val page = Page()
             for (rev in 1..5) {
-                val full = board(rev, payments = (1..rev).map { pay(it) }, notices = emptyList())
+                val full = board(rev, payments = (1..rev).map { pay(it) }, rolls = emptyList())
                 hub.spectate(matchId, snapshotMessage(full))
                 val text = (watcher.tryReceive().getOrThrow() as Frame.Text).readText()
                 val message = Json.parseToJsonElement(text).jsonObject

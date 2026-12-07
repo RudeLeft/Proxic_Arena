@@ -23,7 +23,7 @@ import kotlinx.serialization.json.put
 //          in `put`'s order).
 //
 // Nothing finer than one item: a changed card goes whole (STUB-005). The
-// history lists (payments, rolls, notices) are never in a delta's set,
+// history lists (payments, rolls) are never in a delta's set,
 // unset or lists: they keep P11-D3's `kept` rule, and their fields ride
 // beside it (BoardHistory). Two values are equal when their JSON is equal,
 // ignoring key order (JsonObject equality is map equality).

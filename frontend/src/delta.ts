@@ -12,7 +12,7 @@
  *          changed item whole, `drop` the keys of items gone, `order` every
  *          key in the new order when it is not "kept items as they were, then
  *          the new ones"
- *   kept, payments, rolls, notices   P11-D3's history, unchanged (history.ts)
+ *   kept, payments, rolls   P11-D3's history, unchanged (history.ts)
  *   whole  TEST ONLY (PROXIC_TEST_DELTA_CHECK): the full board, to compare
  *
  * `applyDelta` rebuilds the board from the base the page holds. Every item,

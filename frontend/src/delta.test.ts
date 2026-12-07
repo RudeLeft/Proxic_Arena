@@ -34,7 +34,7 @@ const FIXTURES = join(__dirname, "..", "..", "protocol", "fixtures", "delta");
 const NAMES = ["big-combat", "karn-restart", "hand-bounce"];
 const fixture = (name: string) =>
   JSON.parse(readFileSync(join(FIXTURES, `${name}.json`), "utf8")) as Fixture;
-const HISTORY = new Set(["payments", "rolls", "notices", "kept"]);
+const HISTORY = new Set(["payments", "rolls", "kept"]);
 const withoutHistory = (b: Board) =>
   Object.fromEntries(Object.entries(b).filter(([k]) => !HISTORY.has(k)));
 

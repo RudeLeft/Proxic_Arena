@@ -42,7 +42,7 @@ In:
 
 Out (and why):
 
-- **The board's `notices` field** stays on the wire, always empty: it is one of the board's history lists (P11-D3, `protocol/README.md`), in the server's `BoardHistory`, the page's `history.ts` and the delta fixtures. Removing it is a protocol change with no player effect. **Trigger** (PHASE-004): the next change to the board's history lists, or Phase 11's documentation audit, whichever comes first.
+- **The board's `notices` field** stays on the wire, always empty: it is one of the board's history lists (P11-D3, `protocol/README.md`), in the server's `BoardHistory`, the page's `history.ts` and the delta fixtures. Removing it is a protocol change with no player effect. **Trigger** (PHASE-004): the next change to the board's history lists, or Phase 11's documentation audit, whichever comes first. *(2026-12-07, maintenance after Phase 11's documentation audit (passes 18-33), owner-approved by prompt: the trigger is met. `notices` is no longer a history list (server `BoardHistory.kt` `HISTORY_KEYS`, page `history.ts`, `scripts/measure-wire.py`, the delta fixtures' `sent`); the worker still sends it, always empty, as an ordinary field (taking it out of the worker would touch `GameHost`, left for a later change).)*
 - **The keep list (rows 5-35)**: kept by the owner (Q5); below.
 
 ## The keep list (Q5, "Keep all 31")
