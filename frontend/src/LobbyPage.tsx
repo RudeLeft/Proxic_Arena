@@ -17,7 +17,16 @@
 // join — as well as offered. The notices are cards, top right of every
 // page (spec 0050, the Shell).
 
-import { useCallback, useEffect, useId, useMemo, useRef, useState, type FormEvent } from "react";
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+  type FormEvent,
+  type ReactNode,
+} from "react";
 import { Link, useNavigate } from "react-router";
 import { useAuth } from "./AuthContext";
 import { gameStarting } from "./early";
@@ -286,46 +295,49 @@ export default function LobbyPage() {
     void run(() => createRoom(fetch, name));
   };
 
+  // Amendment 9 -- rooms are opened on demand, and may be named. Spec 0159:
+  // the form sits in the Open Rooms title row (it was beside "Lobby"),
+  // hidden while you are in a room, as before.
+  const openRoomForm = room ? null : (
+    <form className="pa-panel-actions pa-open-room" onSubmit={openRoom}>
+      <label className="pa-visually-hidden" htmlFor={nameId}>
+        Room name (optional)
+      </label>
+      <input
+        id={nameId}
+        className="pa-input"
+        value={roomName}
+        maxLength={40}
+        placeholder="Room name (optional)"
+        autoComplete="off"
+        onChange={(event) => setRoomName(event.target.value)}
+      />
+      <button
+        type="submit"
+        className="pa-btn pa-btn-main pa-btn-sm"
+        // Spec 0146 — no room opens while an update is coming (the server
+        // refuses too). Spec 0153 — the reason is the page's Update notice,
+        // top right, not a line here.
+        disabled={busy || lobby.updateWaiting}
+      >
+        Open a room
+      </button>
+    </form>
+  );
+
   return (
     <main className="pa-main pa-lobby">
       {/* Behind a game the lobby is out of reach -- of the mouse already, and
           now of the keyboard and screen readers too (2026-10-24 review). The
           game has its own chat. */}
       <div className="pa-lobby-page" hidden={!!lobby.match}>
-        {/* Spec 0133 (1) -- one title row: "Lobby" and Open a room in it
-            (the "Play a game" panel is gone). Spec 0140 (1): the title
-            stands alone -- no count line under it. */}
+        {/* Spec 0133 (1) -- one title row. Spec 0140 (1): the title
+            stands alone -- no count line under it. Spec 0159: Open a room
+            moved into the Open Rooms title row, so "Lobby" is alone. */}
         <header className="pa-page-head pa-lobby-head">
           <div>
             <h1 className="pa-page-title">Lobby</h1>
           </div>
-          {!room && (
-            // Amendment 9 — rooms are opened on demand, and may be named.
-            <form className="pa-page-actions pa-open-room" onSubmit={openRoom}>
-              <label className="pa-visually-hidden" htmlFor={nameId}>
-                Room name (optional)
-              </label>
-              <input
-                id={nameId}
-                className="pa-input"
-                value={roomName}
-                maxLength={40}
-                placeholder="Room name (optional)"
-                autoComplete="off"
-                onChange={(event) => setRoomName(event.target.value)}
-              />
-              <button
-                type="submit"
-                className="pa-btn pa-btn-main"
-                // Spec 0146 — no room opens while an update is coming (the server
-                // refuses too). Spec 0153 — the reason is the page's Update notice,
-                // top right, not a line here.
-                disabled={busy || lobby.updateWaiting}
-              >
-                Open a room
-              </button>
-            </form>
-          )}
         </header>
         <div className="pa-lobby-layout">
           <PlayersPanel
@@ -340,6 +352,7 @@ export default function LobbyPage() {
             library={library}
             busy={busy}
             starting={starting}
+            openRoomForm={openRoomForm}
             onAccept={(roomId) => send({ type: "INVITE_ACCEPT", roomId })}
             onDecline={() => send({ type: "INVITE_DECLINE" })}
             onAsk={(roomId) => send({ type: "JOIN_ASK", roomId })}
@@ -598,6 +611,7 @@ function RoomsColumn({
   library,
   busy,
   starting,
+  openRoomForm,
   onAccept,
   onDecline,
   onAsk,
@@ -617,6 +631,8 @@ function RoomsColumn({
   library: DeckLibrary;
   busy: boolean;
   starting: boolean;
+  /** Spec 0159 -- the room-name box and OPEN A ROOM, for the Open Rooms title row; null in a room. */
+  openRoomForm: ReactNode;
   onAccept: (roomId: string) => void;
   onDecline: () => void;
   onAsk: (roomId: string) => void;
@@ -693,6 +709,7 @@ function RoomsColumn({
           <h2 id="rooms-heading" className="pa-panel-title">
             Open Rooms
           </h2>
+          {openRoomForm}
         </div>
         {open.length === 0 && !unlisted ? (
           // Not before the lists have come (the account list always holds

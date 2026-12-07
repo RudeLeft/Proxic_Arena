@@ -199,7 +199,7 @@ describe("STANDINGS for Around the Arena (spec 0133)", () => {
 });
 
 describe("the Lobby page (spec 0133)", () => {
-  it("1: one title row with Open a room; no 'Play a game' panel (spec 0140: no count line)", async () => {
+  it("1: one title row; no 'Play a game' panel (spec 0140: no count line; spec 0159: Open a room in Open Rooms)", async () => {
     held.lobby = patsLobby({ invitation: null });
     await lobbyPage();
     expect(screen.getByRole("heading", { level: 1, name: "Lobby" })).toBeTruthy();
@@ -208,9 +208,39 @@ describe("the Lobby page (spec 0133)", () => {
     expect(
       screen.queryByText("Five players online · two rooms open · one game being played"),
     ).toBeNull();
-    const head = document.querySelector(".pa-page-head")!;
-    expect(within(head as HTMLElement).getByRole("button", { name: "Open a room" })).toBeTruthy();
+    // Spec 0159: "Lobby" stands alone; the room-name box and Open a room are
+    // in the Open Rooms panel's title row, on the right of its title.
+    const head = document.querySelector(".pa-page-head") as HTMLElement;
+    expect(head.querySelector("form, input, button")).toBeNull();
+    const rooms = screen.getByRole("region", { name: "Open Rooms" });
+    const roomsHead = rooms.querySelector(":scope > .pa-panel-head") as HTMLElement;
+    const form = roomsHead.querySelector("form.pa-panel-actions.pa-open-room") as HTMLElement;
+    expect(form.previousElementSibling?.textContent).toBe("Open Rooms");
+    expect(within(form).getByRole("button", { name: "Open a room" }).className).toBe(
+      "pa-btn pa-btn-main pa-btn-sm",
+    );
+    const name = within(form).getByRole<HTMLInputElement>("textbox", {
+      name: "Room name (optional)",
+    });
+    expect(name.maxLength).toBe(40);
+    expect(screen.getAllByRole("button", { name: "Open a room" })).toHaveLength(1);
     expect(screen.queryByText("Play a game")).toBeNull();
+  });
+
+  it("0159: the form in the Open Rooms title row opens a room with its name, then empties", async () => {
+    held.lobby = patsLobby({ invitation: null });
+    await lobbyPage();
+    const rooms = screen.getByRole("region", { name: "Open Rooms" });
+    const name = within(rooms).getByRole<HTMLInputElement>("textbox", {
+      name: "Room name (optional)",
+    });
+    fireEvent.change(name, { target: { value: "Friday fun" } });
+    fireEvent.submit(name.form!);
+    await settle();
+    const calls = (fetch as unknown as { mock: { calls: [string, RequestInit?][] } }).mock.calls;
+    const post = calls.find(([url, init]) => url === "/api/rooms" && init?.method === "POST");
+    expect(post?.[1]?.body).toBe(JSON.stringify({ name: "Friday fun" }));
+    expect(name.value).toBe("");
   });
 
   it("F-0133-A: Online and Offline always open, last seen, words not faded buttons, (you)", async () => {
@@ -400,7 +430,10 @@ describe("the Lobby page while an update is coming (spec 0146; spec 0153)", () =
   it("Open a room is off, with no line beside it; it comes back when the hold ends", async () => {
     held.lobby = patsLobby({ invitation: null, updateWaiting: true });
     const view = await lobbyPage();
-    const head = document.querySelector(".pa-page-head") as HTMLElement;
+    // Spec 0159: the button is in the Open Rooms title row.
+    const head = screen
+      .getByRole("region", { name: "Open Rooms" })
+      .querySelector(":scope > .pa-panel-head") as HTMLElement;
     const open = within(head).getByRole<HTMLButtonElement>("button", { name: "Open a room" });
     expect(open.disabled).toBe(true);
     // Spec 0153 — the reason is the page's Update notice, not a line here.

@@ -2184,8 +2184,8 @@
 }
 
 /* --- Lobby redesign (spec 0133, canvas 1, owner 2026-12-03) ---------------
- * One title row with Open a room; Players in two titled groups, always open;
- * your room as the gold hero; Open rooms as cards with the invitation for you
+ * One title row (Open a room is in Open Rooms' title row since spec 0159);
+ * Players in two titled groups, always open; your room as the gold hero; Open rooms as cards with the invitation for you
  * on top in gold; Games being played and Around the Arena as their own
  * panels; the chat's title in the card-title face. The page uses the whole
  * width, as the lobby did before (owner 2026-12-03, Amendment 2: the canvas's
@@ -2196,12 +2196,26 @@
 .pa-lobby-page[hidden] {
   display: none;
 }
+/* Spec 0159 (owner 2026-12-06, option A) -- the room-name box and OPEN A
+ * ROOM sit on the right of the Open Rooms title row, 32 px tall like the
+ * other panel-head buttons (Open Hall of Champions), so the row is no taller
+ * than theirs; they stay on one line (spec 0157). */
 .pa-lobby .pa-open-room {
+  flex: none;
   flex-wrap: nowrap;
+  gap: 8px;
 }
 .pa-lobby .pa-open-room .pa-input {
-  flex: 0 1 280px;
-  width: 280px;
+  flex: 0 1 200px;
+  width: 200px;
+  min-height: 32px;
+  height: 32px;
+  padding: 0 10px;
+  font-size: var(--pa-size-sm);
+}
+.pa-lobby .pa-open-room .pa-btn {
+  flex: none;
+  white-space: nowrap;
 }
 .pa-lobby .pa-lobby-layout {
   /* Canvas 1 draws the players column at 340 px; it stays 20vw (384 at 1920,

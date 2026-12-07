@@ -19,6 +19,7 @@ import { test, expect, type Page, type WebSocket } from "@playwright/test";
 import { noticeCard, secondPassword, secondUser, signIn, signInAs, testUser } from "./helpers";
 import { chooseDeck, invitationCard, inviteIn, openRoom, seatOf, yourRoom } from "./match-helpers";
 import { BADGES } from "../src/hallBadges";
+import { expectOneLine } from "./oneLine";
 
 /**
  * Leave or close whatever room this user is in.
@@ -502,6 +503,100 @@ test("the lobby survives a refresh, name and all", async ({ browser }) => {
 
     await expect(page.getByRole("article", { name: "Refresh Proof" })).toBeVisible();
     await expect(yourRoom(page).locator(".pa-room-taken")).toHaveAttribute("data-taken", "1/2");
+  } finally {
+    await leaveAnyRoom(page);
+    await context.close();
+  }
+});
+
+test("spec 0159: Open a room sits in the Open Rooms title row, on one line, and Enter opens the room", async ({
+  browser,
+}) => {
+  const context = await browser.newContext();
+  const page = await context.newPage();
+  await signIn(page);
+  await leaveAnyRoom(page);
+
+  try {
+    await openLobby(page);
+    // "Lobby" stands alone in the page's title row.
+    const pageHead = page.locator("header.pa-lobby-head");
+    await expect(pageHead.getByRole("heading", { level: 1, name: "Lobby" })).toBeVisible();
+    await expect(pageHead.locator("form, input, button")).toHaveCount(0);
+
+    const rooms = page.getByRole("region", { name: "Open Rooms" });
+    const head = rooms.locator(":scope > .pa-panel-head");
+    const button = head.getByRole("button", { name: "Open a room" });
+    const name = head.getByRole("textbox", { name: "Room name (optional)" });
+    await expect(name).toHaveAttribute("placeholder", "Room name (optional)");
+    await expect(name).toHaveAttribute("maxlength", "40");
+    // One line, uncut, inside the panel -- and still so 20% wider (CI's Linux fonts).
+    await expectOneLine(button);
+
+    // The box and the button sit on the title's row, on the right, inside the
+    // panel; 32 px tall; and the row is no taller than Around the Arena's,
+    // which holds the other panel-head button (Open Hall of Champions).
+    const around = page.getByRole("region", { name: "Around the Arena" });
+    await expect(around).toBeVisible();
+    const geometry = await page.evaluate(() => {
+      const box = (el: Element | null) => el!.getBoundingClientRect();
+      const region = document.querySelector("section.pa-other-rooms")!;
+      const headEl = region.querySelector(":scope > .pa-panel-head")!;
+      const title = box(headEl.querySelector(".pa-panel-title"));
+      const input = box(headEl.querySelector("input"));
+      const btn = box(headEl.querySelector("button"));
+      const panel = box(region);
+      const mid = (r: DOMRect) => r.top + r.height / 2;
+      return {
+        rowHeight: Math.round(box(headEl).height),
+        aroundRowHeight: Math.round(
+          box(document.querySelector("section.pa-around > .pa-panel-head")).height,
+        ),
+        inputHeight: Math.round(input.height),
+        buttonHeight: Math.round(btn.height),
+        sameRow: Math.abs(mid(input) - mid(title)) <= 2 && Math.abs(mid(btn) - mid(title)) <= 2,
+        order: title.right < input.left && input.right < btn.left,
+        rightSide: input.left > panel.left + panel.width / 2,
+        inside: btn.right <= panel.right && input.left >= panel.left,
+        // The input's placeholder fits, with 20% spare (the fallback fonts draw wider).
+        placeholderFits: (() => {
+          const el = headEl.querySelector("input")!;
+          const style = getComputedStyle(el);
+          const ctx = document.createElement("canvas").getContext("2d")!;
+          ctx.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+          const text = ctx.measureText(el.placeholder).width * 1.2;
+          const room =
+            el.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+          return text <= room;
+        })(),
+        // The page fits 1920 wide: nothing scrolls sideways.
+        sideways: document.documentElement.scrollWidth > window.innerWidth,
+      };
+    });
+    expect(geometry).toEqual({
+      rowHeight: geometry.aroundRowHeight,
+      aroundRowHeight: geometry.aroundRowHeight,
+      inputHeight: 32,
+      buttonHeight: 32,
+      sameRow: true,
+      order: true,
+      rightSide: true,
+      inside: true,
+      placeholderFits: true,
+      sideways: false,
+    });
+
+    // Enter in the box opens the room with its name; in a room the form goes.
+    await name.fill("Enter Proof 0159");
+    await name.press("Enter");
+    await expect(page.getByRole("article", { name: "Enter Proof 0159" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Open a room" })).toHaveCount(0);
+    await expect(page.getByRole("textbox", { name: "Room name (optional)" })).toHaveCount(0);
+
+    // Leaving gives it back, in the same place, empty.
+    await yourRoom(page).getByRole("button", { name: "Close room" }).click();
+    await expect(button).toBeEnabled();
+    await expect(name).toHaveValue("");
   } finally {
     await leaveAnyRoom(page);
     await context.close();
