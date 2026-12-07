@@ -125,15 +125,16 @@ test("F-0160-A/B/C: one page frame at 1920x1080", async ({ page }) => {
   expect(each(seen, "sideways")).toEqual(same(seen, false));
 
   // C: the scrollbar's place is kept on every page, so each page's inside is
-  // the same width, the window less that place -- a page that scrolls (Admin,
-  // and the Hall, under its header) as wide as one that does not (the Lobby),
-  // and the header's last button in the same place on all five. The
-  // scrollbars really are drawn here: the place is not 0.
+  // the same width, the window less that place -- a page that scrolls (the
+  // Hall always does at this size; Admin does when it holds enough rows, which
+  // depends on the data, so it is not asserted: CI's Admin fits, run
+  // 47843431307) as wide as one that does not (the Lobby), and the header's
+  // last button in the same place on all five. The scrollbars really are drawn
+  // here: the place is not 0.
   expect({
     Lobby: lobby.scrolls,
     Hall: seen["Hall of Champions"]!.scrolls,
-    Admin: seen["Admin"]!.scrolls,
-  }).toEqual({ Lobby: false, Hall: true, Admin: true });
+  }).toEqual({ Lobby: false, Hall: true });
   expect(lobby.inside).toBeLessThan(1920);
   expect(each(seen, "inside")).toEqual(same(seen, lobby.inside));
   expect(each(seen, "headerRight")).toEqual(same(seen, lobby.headerRight));
