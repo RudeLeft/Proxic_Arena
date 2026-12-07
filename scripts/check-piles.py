@@ -1,7 +1,7 @@
 """Spec 0087 -- cards a player may still use from a graveyard or an exile
 (Mechanics Lab, Layer B).
 
-    python -I scripts/check-piles.py <worker.jar> <res-root> [trace] [scenario...]
+    python -I scripts/check-piles.py <worker.jar> <res-root> [trace-dir|trace.jsonl] [scenario...]
 
 Each scenario is a real game against the worker. What it checks is read
 from the snapshots both seats were sent -- a graveyard or exile entry's
@@ -24,8 +24,8 @@ from the snapshots both seats were sent -- a graveyard or exile entry's
   suspend     Ancestral Vision suspended: in exile, `uses` "suspended", its
               time counters 4, 3, 2, 1 at Alice's upkeeps and 0 while its
               "cast it" trigger waits, both seats; then it goes from exile
-              to the stack without being paid and Alice draws three
-              (F-0087-D)
+              to the stack and nothing is paid for it after (its draw of
+              three is not checked) (F-0087-D)
   unearth     Amendment 1: Faithless Looting discards Dregscape Zombie: the
               Looting is usable from the graveyard ("cast", flashback), the
               Zombie by its ability ("ability", Unearth), both seats; the

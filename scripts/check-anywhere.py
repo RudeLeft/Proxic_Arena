@@ -1,7 +1,7 @@
 """Spec 0088 -- triggers from anywhere, reports that stay and gather, the top
 of the library (Mechanics Lab, Layer B).
 
-    python -I scripts/check-anywhere.py <worker.jar> <res-root> [trace] [scenario...]
+    python -I scripts/check-anywhere.py <worker.jar> <res-root> [trace-dir|trace.jsonl] [scenario...]
 
 Each scenario is a real game against the worker. What it checks is read
 from the snapshots BOTH seats were sent -- the stack's entries and their

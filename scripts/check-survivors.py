@@ -1,7 +1,7 @@
 """Spec 0080 -- flicker, phasing, and cards that survive (Mechanics Lab,
 Layer B).
 
-    python -I scripts/check-survivors.py <worker.jar> <res-root> [trace] [scenario...]
+    python -I scripts/check-survivors.py <worker.jar> <res-root> [trace-dir|trace.jsonl] [scenario...]
 
 Each scenario is a real game against the worker. What it checks is read
 from the snapshots both seats were sent -- the round's `moves` (a flicker is
@@ -34,11 +34,13 @@ window (`action`) -- never inferred:
                Myr takes 3, survived "indestructible", still there
   holy-day     Alice attacks with two Bears; Bob casts Holy Day: the combat
                wave carries a prevented hit per attacker (amount 0,
-               prevented 2, target Bob); Bob stays at 20
+               prevented 2, target Bob), and the wave still names who
+               fought whom (`fights`); Bob stays at 20
   fog          the same with Fog
   pro-red      Bob's Lightning Bolt at Alice's Bears; Gods Willing gives them
-               protection from red: the Bolt fizzles (spec 0079), the Bears
-               still there with "Protection from red"
+               protection from red: the Bolt fizzles (spec 0079) and each
+               seat's window says its target could no longer be chosen; the
+               Bears still there with "Protection from red"
   pyroclasm    Bob's Pyroclasm with Alice's Kor Firewalker (protection from
                red) and Bears on the table: a prevented hit on the
                Firewalker (prevented 2), the Bears take 2

@@ -1,6 +1,6 @@
 """Cards that are more than one card. P6-AJ, P6-BF, §6.82.
 
-    python -I scripts/check-shapes.py <worker.jar> <res-root> [trace] [scenario...]
+    python -I scripts/check-shapes.py <worker.jar> <res-root> [trace-dir|trace.jsonl] [scenario...]
 
 Each scenario is its own small game (Mechanics Lab, Layer B), reading the
 RESULT off the board. Labels are checked too, because a player chooses
@@ -13,11 +13,14 @@ by them: each half must be offered under its own name at its own cost.
              and Bob loses 1; Ice at the Bears draws a card (the tap
              itself is recorded, not checked)
   aftermath  Commit // Memory: Commit from hand; later Memory from the
-             graveyard, after which the card is exiled
-  fuse       Wear // Tear: both halves at once ({1}{R}{W}) destroy an
-             artifact and an enchantment
+             graveyard (each player's hand ends at seven), after which the
+             card is exiled
+  fuse       Wear // Tear: the card is offered three ways (Wear, Tear,
+             fused); both halves at once ({1}{R}{W}) destroy an artifact
+             and an enchantment
   rooms      Bottomless Pool // Locker Room and Dollmaker's Shop //
-             Porcelain Gallery: cast one door, unlock the other. Spec 0083
+             Porcelain Gallery: cast one door, unlock the other, offered
+             at the other door's own cost. Spec 0083
              (15 A), both seats: a Room with one door open says its other
              door is `locked`; with both open, nothing is
   mutate     Gemrazer mutated ON TOP of Grizzly Bears: one creature, now

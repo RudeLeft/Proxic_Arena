@@ -1,7 +1,7 @@
 """Phase 11 P11-B6 -- moments never seen live: a Class, a Treasure, the
 monarch passing back (Mechanics Lab, Layer B).
 
-    python -I scripts/check-moments.py <worker.jar> <res-root> [trace] [scenario...]
+    python -I scripts/check-moments.py <worker.jar> <res-root> [trace-dir|trace.jsonl] [scenario...]
 
 Each scenario is a real game against the worker, dealt (protocol/README.md,
 "the Lab's deal") so the shuffle cannot leave it short. What it checks is

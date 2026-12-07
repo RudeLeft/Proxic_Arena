@@ -1,6 +1,6 @@
 """Spec 0070, Amendment 1: the "seen" eye, both ways, and nothing more.
 
-    python -I scripts/check-seen-hands.py <worker.jar> <res-root> [trace] [scenario...]
+    python -I scripts/check-seen-hands.py <worker.jar> <res-root> [trace-dir|trace.jsonl] [scenario...]
 
   duress    Alice (seat 1) casts Duress at Bob (seat 2) on turn 1: Forge
             reveals Bob's hand to Alice (nothing for Duress to take: lands

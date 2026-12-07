@@ -1,7 +1,7 @@
 """Spec 0108 -- a spell with nothing to target is not offered, and says why;
 no Forge "(Targeting: [[...]])" note on the stack (Mechanics Lab, Layer B).
 
-    python -I scripts/check-no-target.py <worker.jar> <res-root> [trace] [scenario...]
+    python -I scripts/check-no-target.py <worker.jar> <res-root> [trace-dir|trace.jsonl] [scenario...]
 
 Each scenario is a real game against the worker. What it checks is read
 from the questions and the snapshots both seats were sent, never inferred:

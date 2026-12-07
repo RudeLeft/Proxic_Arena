@@ -1,6 +1,6 @@
 """How a game is won and lost, decided by Forge. P6-AP.
 
-    python -I scripts/check-results.py <worker.jar> <res-root> [trace] [scenario...]
+    python -I scripts/check-results.py <worker.jar> <res-root> [trace-dir|trace.jsonl] [scenario...]
 
 Each scenario is its own small game (Mechanics Lab, Layer B). The result
 is read off GAME_ENDED and the last board; Proxic never infers a result

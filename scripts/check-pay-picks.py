@@ -1,6 +1,6 @@
 """Spec 0070: a cost paid card by card shows what is picked so far, a pick can be taken back, and the other player sees nothing until it is paid.
 
-    python -I scripts/check-pay-picks.py <worker.jar> <res-root> [trace] [scenario...]
+    python -I scripts/check-pay-picks.py <worker.jar> <res-root> [trace-dir|trace.jsonl] [scenario...]
 
   voice     Voice of the Woods, "tap five untapped Elves you control"
             (CostTapType): six Elves out. Three picked, the SECOND taken

@@ -1,7 +1,7 @@
 """Spec 0102, item 3 -- a turn ended early, a turn or a step skipped
 (Mechanics Lab, Layer B).
 
-    python -I scripts/check-turn-ends.py <worker.jar> <res-root> [trace] [scenario...]
+    python -I scripts/check-turn-ends.py <worker.jar> <res-root> [trace-dir|trace.jsonl] [scenario...]
 
 Each scenario is a real game against the worker. What it checks is read
 from the snapshots both seats were sent -- the report window (`action`),

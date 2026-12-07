@@ -1,7 +1,7 @@
 """Spec 0084 -- spent not killed, library shuffles, coming alive, fights
 (Mechanics Lab, Layer B).
 
-    python -I scripts/check-spent.py <worker.jar> <res-root> [trace] [scenario...]
+    python -I scripts/check-spent.py <worker.jar> <res-root> [trace-dir|trace.jsonl] [scenario...]
 
 Each scenario is its own small game; what it checks is read from the
 snapshots both seats were sent (protocol/README.md), never inferred:
@@ -31,10 +31,9 @@ snapshots both seats were sent (protocol/README.md), never inferred:
   edict      Diabolic Edict: Bob sacrifices his Bears -- `sacrificed`, never
              `spent` (an edict kills; it keeps the defeated look)
   rites      Spec 0091 -- Village Rites sacrificing Alice's Grizzly Bears: the
-             Bears' move says `spent`, to both seats, on the board where the
-             spell goes on the stack; on the board before it was being cast
-             (`casting`): the page keeps the casting card for its step aside
-             (F-0091-B)
+             Bears' move says `spent`, to both seats, and on the board
+             before that move the spell was being cast (`casting`): the
+             page keeps the casting card for its step aside (F-0091-B)
   elfpay     Spec 0091 -- Llanowar Elves tapped for {G} paying for Centaur
              Courser: a board where the Elves are tapped and a payment's mana
              is from them while Courser is still being cast, both seats

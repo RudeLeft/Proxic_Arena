@@ -1,7 +1,7 @@
 """What the board is told, decided by Forge -- PHASE_07 §7.61 B1-B4, B6,
 B11-B13 (Mechanics Lab, Layer B).
 
-    python -I scripts/check-board-data.py <worker.jar> <res-root> [trace] [scenario...]
+    python -I scripts/check-board-data.py <worker.jar> <res-root> [trace-dir|trace.jsonl] [scenario...]
 
 Each scenario is a real game against the worker; every field it checks is
 read from the snapshots both seats were sent, never inferred.
@@ -25,7 +25,10 @@ read from the snapshots both seats were sent, never inferred.
              Mountains, Fling without two Mountains AND a creature to
              sacrifice -- exactly, on every offer.
   options    B5 over every question above: each option's `objectId` is
-             the card, stack entry or player (by seat) it is about.
+             the card, stack entry or player (by seat) it is about; B1's
+             prioritySeat again, summed. It reads the games the scenarios
+             before it played, so named alone it is inconclusive (fewer
+             than 100 options).
 
 Exit 0 when every scenario held, 1 when one did not, 2 when one never
 reached its point.

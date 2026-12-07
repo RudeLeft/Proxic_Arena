@@ -1,6 +1,6 @@
 """Effects that change what a card IS, read from Forge. P6-AL, §6.85.
 
-    python -I scripts/check-text-effects.py <worker.jar> <res-root> [trace] [scenario...]
+    python -I scripts/check-text-effects.py <worker.jar> <res-root> [trace-dir|trace.jsonl] [scenario...]
 
 Each scenario is its own small game (Mechanics Lab, Layer B). The board
 must show Forge's CURRENT characteristics -- never the printed ones --

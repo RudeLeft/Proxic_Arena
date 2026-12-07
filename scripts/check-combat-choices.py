@@ -65,8 +65,9 @@ Each scenario is its own small game (Mechanics Lab, Layer B):
 Only the attacking player is asked; the cross-game checks read these
 traces in CI.
 
-Exit 0 when every scenario held, 1 when one did not, 2 when one never
-reached its moment.
+A scenario whose game never reached its moment is played again, up to
+three games in all; a wrong answer is final. Exit 0 when every scenario
+held, 1 when one did not, 2 when one never reached its moment.
 """
 import json
 import os

@@ -1,7 +1,7 @@
 """Spec 0101, item 2 -- stack entries that left without resolving (Mechanics
 Lab, Layer B).
 
-    python -I scripts/check-didnt-happen.py <worker.jar> <res-root> [trace] [scenario...]
+    python -I scripts/check-didnt-happen.py <worker.jar> <res-root> [trace-dir|trace.jsonl] [scenario...]
 
 Each scenario is a real game against the worker. What it checks is read
 from the snapshots both seats were sent -- the round's `left`, the stack's

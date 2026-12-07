@@ -1,6 +1,6 @@
 """Phase 10 A-00 -- every card's move, as Forge made it (Mechanics Lab).
 
-    python -I scripts/check-moves.py <worker.jar> <res-root> [trace] [scenario...]
+    python -I scripts/check-moves.py <worker.jar> <res-root> [trace-dir|trace.jsonl] [scenario...]
     python -I scripts/check-moves.py --self-test    (no game: the saved CI boards below)
 
 The board used to guess where a card went by comparing two snapshots (a

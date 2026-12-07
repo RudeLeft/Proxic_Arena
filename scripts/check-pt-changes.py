@@ -1,7 +1,7 @@
 """Spec 0078 -- creatures getting bigger or smaller, damage left, loyalty
 (Mechanics Lab, Layer B).
 
-    python -I scripts/check-pt-changes.py <worker.jar> <res-root> [trace] [scenario...]
+    python -I scripts/check-pt-changes.py <worker.jar> <res-root> [trace-dir|trace.jsonl] [scenario...]
 
 Each scenario is a real game against the worker. What it checks is read
 from the snapshots both seats were sent -- a permanent's power, toughness,

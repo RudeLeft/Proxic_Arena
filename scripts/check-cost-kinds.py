@@ -23,7 +23,9 @@ with options no default would take, and checks the board:
   manamorphose  Manamorphose (specifyManaCombo): blue then black -- the pool
               holds exactly those
   charge      Charge of the Forever-Beast (CostReveal): the LAST creature
-              offered is revealed, and deals exactly its power
+              offered is revealed, and deals exactly its power; the
+              opponent is shown the card, with no "Looking at ..." line
+              (spec 0075)
   draw-yes    Academy Wall's loot (CostDraw, a yes or no): yes draws a card
   draw-no     the same, no: nothing drawn
   exert-yes   Steward of Solidarity's ability, exert it (CostExert, a yes
@@ -57,7 +59,7 @@ with options no default would take, and checks the board:
   reduction   Urza's Filter: the whole {2} off, nothing asked
   gift-yes    Blooming Blast, gift promised (CostPromiseGift, one opponent:
               no question): a Treasure for them, and 3 damage
-  gift-no     the same, not promised: neither
+  gift-no     the same, not promised: neither; the Bears dies either way
   counter-yes Moonlit Lamenter, remove a counter from this creature
               (CostRemoveAnyCounter, a yes or no): the counter gone, a draw
   counter-no  the same, no: neither
@@ -93,8 +95,9 @@ with options no default would take, and checks the board:
 Only the paying player is asked; the cross-game checks read these traces
 in CI.
 
-Exit 0 when every scenario held, 1 when one did not, 2 when one never
-reached its moment.
+A scenario whose game never reached its moment is played again, up to
+three games in all; a wrong answer is final. Exit 0 when every scenario
+held, 1 when one did not, 2 when one never reached its moment.
 """
 import json
 import os

@@ -1,7 +1,7 @@
 """Spec 0089 -- game end, the opening hand and mulligans, extra combat, umbra
 saves and tokens many at once (Mechanics Lab, Layer B).
 
-    python -I scripts/check-game-flow.py <worker.jar> <res-root> [trace] [scenario...]
+    python -I scripts/check-game-flow.py <worker.jar> <res-root> [trace-dir|trace.jsonl] [scenario...]
 
 Each scenario is a real game against the worker. What it checks is read from
 the snapshots BOTH seats were sent and the GAME_ENDED frame -- what the page

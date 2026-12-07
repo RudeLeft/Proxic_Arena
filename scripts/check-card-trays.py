@@ -28,6 +28,10 @@ Each scenario is a small game that reaches the question and checks it:
   surveil     Consider's surveil 1: the other row "to" the graveyard
   piles       Fact or Fiction: the opponent's split shows the five cards
               ("split"); the caster's choice carries both piles by card
+
+A scenario whose game never reached its question is played again, up to
+three games in all; a wrong answer is final. Exit 0 when every scenario
+held, 1 when one was wrong, 2 when one never reached its question.
 """
 import json
 import os

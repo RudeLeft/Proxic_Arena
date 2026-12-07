@@ -1,6 +1,6 @@
 """Priority stops: one rule, and nothing but passing. Spec 0035 (was PHASE_07 §7.53, AMENDMENT 13).
 
-    python -I scripts/check-stops.py <worker.jar> <res-root> [trace] [scenario...]
+    python -I scripts/check-stops.py <worker.jar> <res-root> [trace-dir|trace.jsonl] [scenario...]
 
 Each scenario is its own small game against Forge, both seats following
 the one stops rule the server turns on for every player (spec 0035).

@@ -1,7 +1,7 @@
 """Spec 0077 -- every life change is told with its kind, amount and source,
 and an infect hit is poison, never life (Mechanics Lab, Layer B).
 
-    python -I scripts/check-life-changes.py <worker.jar> <res-root> [trace] [scenario...]
+    python -I scripts/check-life-changes.py <worker.jar> <res-root> [trace-dir|trace.jsonl] [scenario...]
 
 Each scenario is a real game against the worker; what it checks is read
 from the snapshots both seats were sent (`life`: {key, changes: [{player,

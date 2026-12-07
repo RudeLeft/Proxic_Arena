@@ -1,6 +1,6 @@
 """Blocks the rules forbid are refused, with Forge's reason. Owner 2026-10-21.
 
-    python -I scripts/check-blocks.py <worker.jar> <res-root> [trace] [scenario...]
+    python -I scripts/check-blocks.py <worker.jar> <res-root> [trace-dir|trace.jsonl] [scenario...]
 
 Forge's own player interface checks a whole block before accepting it
 (CombatUtil.validateBlocks) and says why when it is wrong; Forge's game

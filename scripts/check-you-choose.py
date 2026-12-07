@@ -1,6 +1,6 @@
 """Questions a card puts to its player: the answer is what happens. PHASE_08 P8-E.
 
-    python -I scripts/check-you-choose.py <worker.jar> <res-root> [trace-dir] [scenario...]
+    python -I scripts/check-you-choose.py <worker.jar> <res-root> [trace-dir|trace.jsonl] [scenario...]
 
 Each scenario is its own small game (Mechanics Lab, Layer B), answers
 with the LAST option offered so no default could pass for the player,
@@ -22,8 +22,10 @@ and checks the result on the board:
                   Grizzly Bears, under its caster's control
   clone-no        the same, No: Clone enters as a 0/0 and dies
   venture         Nadaar, Selfless Paladin: which dungeon
-                  (chooseSingleCardFace) -- the one picked is in the
-                  command zone, shown to both players
+                  (chooseSingleCardFace) -- every dungeon offered comes
+                  with its rooms (Lost Mine of Phandelver's seven, from
+                  Cave Entrance); the one picked is in the command zone,
+                  shown to both players
   blaze           Blaze: X (announceRequirements) -- X = 2, not the first
                   value offered; the opponent loses exactly 2 life
   axe             Lightning Axe: discard a card, or pay {5}
@@ -54,7 +56,7 @@ and checks the result on the board:
                   one is discarded
   piles           Fact or Fiction: the opponent puts one card in pile 1; the
                   caster chooses pile 2 (the LAST answer) and gets exactly
-                  its four cards
+                  its four cards; pile 1 goes to the graveyard
   gift            Alchemist's Gift: deathtouch or lifelink -- Lifelink (the
                   LAST): the Bears has lifelink, not deathtouch
   splice          Lava Spike with two Glacial Rays in hand: splice the LAST
@@ -82,10 +84,12 @@ and checks the result on the board:
   ward-no         the same, no: the Bolt is countered
   elspeth         Elspeth Resplendent's +1: which kind of counter
                   (chooseCounterType) -- the LAST, and the creature has
-                  that keyword, and no other offered
+                  that keyword, and no other offered, and is 3/2 from the
+                  +1/+1 counter; the question shows no card number
   guildmage       Zameck Guildmage: remove a +1/+1 counter from a creature
                   you control, as a cost (CostRemoveCounter) -- from the
-                  one picked; the other keeps its counter
+                  one picked; the other keeps its counter, and the
+                  Guildmage's draw arrives
 
 Every question is asked of the right player only: the caster, except
 where a scenario says the opponent (or both) is asked -- reckoning, vote,
@@ -93,8 +97,9 @@ blackmail, piles, assist, contest. The cross-game checks that follow the
 Lab in CI (check-snapshot-first, check-hidden-hands and the rest of that
 step) read these traces.
 
-Exit 0 when every scenario held, 1 when one did not, 2 when one never
-reached its moment.
+A scenario whose game never reached its moment is played again, up to
+three games in all; a wrong answer is final. Exit 0 when every scenario
+held, 1 when one did not, 2 when one never reached its moment.
 """
 import json
 import re

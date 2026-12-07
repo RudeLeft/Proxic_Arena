@@ -1,6 +1,6 @@
 """Concede is Forge's concession, and Forge declares the winner. PHASE_07 §7.55, P7-T.
 
-    python -I scripts/check-concede.py <worker.jar> <res-root> [trace] [scenario...]
+    python -I scripts/check-concede.py <worker.jar> <res-root> [trace-dir|trace.jsonl] [scenario...]
 
 Each scenario is its own small game. The result is read off GAME_ENDED,
 never inferred: a concession is a real loss, and only Forge says who won.
@@ -8,8 +8,9 @@ never inferred: a concession is a real loss, and only Forge says who won.
   own-move   seat 1 concedes on its own move, then answers nothing:
              seat 2 wins, Forge records seat 1 as having conceded
   waiting    seat 2 concedes while seat 1 is being asked (seat 2 holds
-             nothing): the question seat 1 was looking at is withdrawn
-             and the game ends -- not left waiting for an answer
+             nothing): nobody answers the question seat 1 was looking
+             at, and the concession alone ends the game -- not left
+             waiting for an answer
   targeting  seat 1 concedes halfway through casting Lightning Bolt,
              with the target question open: still Forge's result, not
              a failed match

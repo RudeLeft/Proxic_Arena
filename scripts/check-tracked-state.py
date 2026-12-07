@@ -1,6 +1,6 @@
 """State Forge keeps beyond the cards, shown to the players. P6-AO, §6.97.
 
-    python -I scripts/check-tracked-state.py <worker.jar> <res-root> [trace] [scenario...]
+    python -I scripts/check-tracked-state.py <worker.jar> <res-root> [trace-dir|trace.jsonl] [scenario...]
 
 Each scenario is its own small game (Mechanics Lab, Layer B), reading
 the RESULT off the board -- the player's counters, designations and

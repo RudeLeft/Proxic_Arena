@@ -2,7 +2,7 @@
 Lab, Layer B). The older rows (regenerated, indestructible, umbra,
 protection) are check-survivors.py's.
 
-    python -I scripts/check-survive-rows.py <worker.jar> <res-root> [trace] [scenario...]
+    python -I scripts/check-survive-rows.py <worker.jar> <res-root> [trace-dir|trace.jsonl] [scenario...]
 
 Each scenario is a real game against the worker. What it checks is read
 from the snapshots both seats were sent -- a permanent's `counters` and

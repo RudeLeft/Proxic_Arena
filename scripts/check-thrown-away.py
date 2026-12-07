@@ -1,6 +1,6 @@
 """Spec 0061 -- nothing thrown away by one click; say why a card left (Mechanics Lab).
 
-    python -I scripts/check-thrown-away.py <worker.jar> <res-root> [trace] [scenario...]
+    python -I scripts/check-thrown-away.py <worker.jar> <res-root> [trace-dir|trace.jsonl] [scenario...]
 
 Each scenario is its own small game against Forge.
 

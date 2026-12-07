@@ -1,6 +1,6 @@
 """A coin flip: Forge flips, the player calls, everyone is told. P6-AM, §6.89.
 
-    python -I scripts/check-coin-flip.py <worker.jar> <res-root> [trace] [scenario...]
+    python -I scripts/check-coin-flip.py <worker.jar> <res-root> [trace-dir|trace.jsonl] [scenario...]
 
   krark  Krark, the Thumbless: every instant or sorcery its controller
          casts is flipped for. The player CALLS (heads or tails) and

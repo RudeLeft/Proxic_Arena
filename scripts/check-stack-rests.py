@@ -1,7 +1,7 @@
 """Spec 0105 -- the stack always shows: a spell, ability or trigger nobody can
 answer rests on the stack before it resolves (Mechanics Lab).
 
-    python -I scripts/check-stack-rests.py <worker.jar> <res-root> [trace] [scenario...]
+    python -I scripts/check-stack-rests.py <worker.jar> <res-root> [trace-dir|trace.jsonl] [scenario...]
 
 Each scenario is its own small game against Forge, both seats following the
 one stops rule the server turns on for every player (spec 0035) unless it

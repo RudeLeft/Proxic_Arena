@@ -1,7 +1,7 @@
 """Spec 0083 -- the polish items the worker tells the page (Mechanics Lab,
 Layer B).
 
-    python -I scripts/check-polish.py <worker.jar> <res-root> [trace] [scenario...]
+    python -I scripts/check-polish.py <worker.jar> <res-root> [trace-dir|trace.jsonl] [scenario...]
 
 Each scenario is its own small game; what it checks is read from the
 snapshots both seats were sent (protocol/README.md), never inferred:

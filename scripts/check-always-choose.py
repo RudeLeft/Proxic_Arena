@@ -1,7 +1,7 @@
 """Spec 0104 -- you always choose: every card or player an effect has you
 choose is asked, even when only one fits (Mechanics Lab, Layer B).
 
-    python -I scripts/check-always-choose.py <worker.jar> <res-root> [trace] [scenario...]
+    python -I scripts/check-always-choose.py <worker.jar> <res-root> [trace-dir|trace.jsonl] [scenario...]
 
 Each scenario is a real game against the worker. What it checks is read
 from the questions and the snapshots both seats were sent, never inferred:

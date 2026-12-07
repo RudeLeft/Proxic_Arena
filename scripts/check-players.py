@@ -2,7 +2,7 @@
 emblems, turns starting and mana coming into the pool (Mechanics Lab,
 Layer B).
 
-    python -I scripts/check-players.py <worker.jar> <res-root> [trace] [scenario...]
+    python -I scripts/check-players.py <worker.jar> <res-root> [trace-dir|trace.jsonl] [scenario...]
 
 Each scenario is a real game against the worker. What it checks is read
 from the snapshots both seats were sent -- a player's `counters`,
@@ -21,8 +21,10 @@ and whose turn it is -- never inferred:
               trigger `from` "monarch" (F-0086-B)
   initiative  Bob's White Plume Adventurer takes the initiative; Alice's
               Bears hit him and she takes it: the venture is a trigger
-              `from` "initiative", and the Undercity is in her command
-              zone (F-0086-B, F-0086-C)
+              `from` "initiative", and her command zone carries one
+              `commandIds` id per piece (the game runs until the Undercity
+              is there; the Undercity's name is not itself checked)
+              (F-0086-B, F-0086-C)
   dungeon     Fates' Reversal three times: Alice ventures into Tomb of
               Annihilation, steps room to room (each room's trigger's source
               is the dungeon's id in `commandIds`), and completes it: Bob's

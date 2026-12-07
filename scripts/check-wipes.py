@@ -1,6 +1,6 @@
 """Phase 10 A-07 -- board wipes, many cards at once (Mechanics Lab).
 
-    python -I scripts/check-wipes.py <worker.jar> <res-root> [trace] [scenario...]
+    python -I scripts/check-wipes.py <worker.jar> <res-root> [trace-dir|trace.jsonl] [scenario...]
 
 The Lab had two board wipes (PHASE_10 Amendment 1, row 12); these are the
 games the jump check replays to see a full table leave together. Alice
