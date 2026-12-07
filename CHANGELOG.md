@@ -53,7 +53,7 @@ Sign in with your email address, and a clearer "An update is coming" notice. Gam
 
 **Signing in**
 - You sign in with your email address and password. Usernames are gone.
-- Other players only ever see your display name, never your email. Display names are now unique: no two players can share one (capitals and spaces don't count as different).
+- Other players only ever see your display name, never your email. Display names are now unique: no two players can share one (capital letters, and spaces at the start or end, don't count as different).
 - Wherever you type a password twice, the second box is called "Confirm password".
 - A wrong email or password says: "The email or password you entered is incorrect."
 - Changing your email on the Account page sends a link to the new address. Nothing changes until you click it, and your old address is told about the change.
@@ -182,7 +182,7 @@ Tidier pages, a much bigger badge wall, longer seasons and a Belt that can't be 
 - Records, Rivalries, Latest and Past seasons are shown as cards, and every record is listed (scroll the panel).
 - **Overkill** now reads "Won with your opponent at −10 life or below."
 - **Seasons are now two months.** The current one runs through December and January, and trophies are handed out on 1 February. Then come February-March, April-May, and so on. Past one-month seasons and their trophies are unchanged.
-- **The Belt must be defended every three days**, or it passes to the top-rated active player. Everything up to this update keeps the old seven-day rule, so no past reign changes, and today's holder has until 7 December at the latest.
+- **The Belt must be defended every three days**, or it passes to the top-rated active player. Everything up to this update keeps the old seven-day rule, so no past reign changes, and today's holder has until the evening of 6 December at the latest (5 p.m. in Denver, midnight UTC).
 
 **Deck Depot**
 - The Deck Builder box sits at the top of your library, with a button to get the newest Deck Builder.
@@ -239,7 +239,7 @@ Security and upkeep. Games look and play exactly as before.
 
 **Under the hood**
 - The server's operating system now carries Alpine's newest security fixes (OpenSSL, expat, zlib, BusyBox and a few more). Every new server build picks them up, and the automated checks refuse a build that's missing any.
-- React Router 8 for the web pages, and newer versions of two small server libraries.
+- React Router 8 for the web pages, and newer versions of three small server libraries.
 - A new list of every piece of software the game uses, with its version and whether it's held back and why. The automated checks keep it in step with the code, so nothing is lost track of again.
 
 ## 1.79.0 — 2026-12-02
@@ -272,9 +272,8 @@ The rules engine moves from Forge 2.0.15 to 2.0.16: its rules fixes and about 48
 - The Deck Builder picks up the new card list from your server by itself; nothing to update there.
 
 **New cards and rules fixes**
-- About 485 new cards from five new sets can be played.
+- About 390 new cards can be played. Of the 485 new ones, 48 are Unfinity's sticker sheets and 45 use stickers, which aren't playable yet (below).
 - Forge's own rules fixes come with it: cards entering at the same time, mana refunds, an endless loop of triggers now ends the game in a draw, and corrections to about 40 card scripts.
-- Costume Shop joins the cards where the printing you choose matters.
 
 **Unfinity sticker cards**
 - Cards that put stickers on things (for example "_____ Goblin") aren't playable yet. A deck with one is refused in plain words: "_____ Goblin uses stickers, which aren't playable yet. Take it out to play this deck." Making them playable is planned for later.
