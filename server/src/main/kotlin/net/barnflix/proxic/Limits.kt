@@ -97,8 +97,27 @@ object Limits {
     const val MATCH_PING_MS: Long = 2_000
     const val MATCH_PONG_WAIT_MS: Long = 5_000
 
-    /** Spec 0086, Amendment 2 -- the report route's limit: 5 MB. */
-    const val REPORT_BODY_BYTES: Long = 5L * 1024 * 1024
+    /**
+     * The report route's limit: 32 MiB (33,554,432 bytes). Spec 0086
+     * Amendment 2 set 5 MB; raised 2026-12-06 (owner, by prompt) so that
+     * every report the page lets a player send is read, and a picture or a
+     * log over what a report takes gets the report's own words
+     * (Reports.PICTURE_TOO_LARGE, "The page's log is too large to send."),
+     * never a 413.
+     *
+     * The page sends one JSON body (ReportDialog.tsx `send`): the picture as
+     * a base64 data URL, at most 13,333,336 characters for the
+     * 10,000,000-byte picture the page lets through (`MAX_PICTURE_BYTES`);
+     * the log, as JSON lines escaped once more inside the body; the answers
+     * (each box at most 4,000 characters) and the context. The page's log
+     * is at most 4,000 lines of 400 characters (reportLog.ts): about 1.9 MB
+     * of ordinary text, 4.8 MB in three-byte UTF-8, and at worst about
+     * 11.4 MB when every character is one JSON writes as a six-character escape (7 bytes
+     * once escaped twice). 13.4 + 11.4 MB and the answers is about 25 MB;
+     * 32 MiB keeps that with room to spare. A real report with a 10 MB
+     * picture is about 15-16 MB.
+     */
+    const val REPORT_BODY_BYTES: Long = 32L * 1024 * 1024
 
     /**
      * Routes that accept more than [MAX_HTTP_BODY_BYTES], and how
@@ -119,7 +138,8 @@ object Limits {
             // Spec 0022 -- the same package, sent by a linked computer.
             "/api/deck-builder/decks" to 150L * 1024 * 1024,
             // Spec 0086, Amendment 2 (owner 2026-11-14) -- a problem report:
-            // its screen picture (now a JPEG) and its log, with room to spare.
+            // its screen picture (now a JPEG) and its log, with room to spare;
+            // 32 MiB since 2026-12-06 (a picture of up to 10 MB).
             "/api/reports" to REPORT_BODY_BYTES,
         )
 

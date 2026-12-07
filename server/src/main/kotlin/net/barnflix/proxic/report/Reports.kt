@@ -368,8 +368,21 @@ class Reports(
         private const val MAX_ANSWER = 4_000
         private const val MAX_ANSWERS = 30
         private const val MAX_CONTEXT = 8_000
-        private const val MAX_LOG = 3_000_000
-        private const val MAX_PICTURE = 6_000_000
+
+        /** The page's log, in characters. */
+        const val MAX_LOG = 3_000_000
+
+        /**
+         * A report's picture, in bytes: 10 MB (owner 2026-12-06, by prompt;
+         * 6 MB until then). The page refuses a bigger one before sending
+         * (ReportDialog.tsx `MAX_PICTURE_BYTES`), and the route's body limit
+         * (Limits.REPORT_BODY_BYTES) fits one this size with a full log, so
+         * a player always gets these words, never a 413.
+         */
+        const val MAX_PICTURE = 10_000_000
+
+        /** The refusal for a picture over [MAX_PICTURE], the page's words too. */
+        const val PICTURE_TOO_LARGE = "That picture is too large. Pictures can be up to 10 MB."
         private const val MAX_ENGINE = 2_000_000L
         private const val SUMMARY = 200
         private const val LIST = 200
@@ -420,8 +433,11 @@ class Reports(
         /** A data URL's image, checked to be a PNG or JPEG, bounded. */
         internal fun pictureBytes(dataUrl: String): ByteArray {
             val base64 = dataUrl.substringAfter("base64,", "")
-            check(base64.isNotEmpty() && base64.length <= MAX_PICTURE * 4 / 3 + 4, "That picture is too large.")
+            check(base64.isNotEmpty(), "Pictures can be PNG or JPEG.")
+            // Base64 is 4 characters for every 3 bytes: bounded before decoding.
+            check(base64.length <= (MAX_PICTURE + 2) / 3 * 4, PICTURE_TOO_LARGE)
             val bytes = runCatching { Base64.getDecoder().decode(base64) }.getOrNull() ?: ByteArray(0)
+            check(bytes.size <= MAX_PICTURE, PICTURE_TOO_LARGE)
             val png = bytes.size > 8 && bytes[0] == 0x89.toByte() && bytes[1] == 'P'.code.toByte()
             val jpeg = bytes.size > 3 && bytes[0] == 0xFF.toByte() && bytes[1] == 0xD8.toByte()
             check(png || jpeg, "Pictures can be PNG or JPEG.")

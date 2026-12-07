@@ -211,8 +211,12 @@ class ReportMail(
         const val LIMIT = 10
         val HOUR: Duration = Duration.ofHours(1)
 
-        /** The largest screen carried in an email: the largest a report takes (Reports.MAX_PICTURE). */
-        const val MAX_PICTURE = 6_000_000L
+        /**
+         * The largest screen carried in an email: the largest a report takes
+         * (Reports.MAX_PICTURE, 10 MB since 2026-12-06). Base64 in the email
+         * makes it about 13.7 MB; Gmail's SMTP takes 25 MB a message.
+         */
+        const val MAX_PICTURE = Reports.MAX_PICTURE.toLong()
     }
 }
 

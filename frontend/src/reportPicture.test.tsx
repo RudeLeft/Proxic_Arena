@@ -3,7 +3,9 @@
 // Spec 0086, Amendment 2 (owner 2026-11-14) -- the problem report's picture
 // of the screen is a JPEG (a board full of card art was over the server's
 // limit as a PNG); the server takes up to 5 MB on that route (LimitsTest,
-// AdminApiTest).
+// AdminApiTest). Since 2026-12-06 (owner, by prompt) a picture may be up to
+// 10 MB, and the page refuses a bigger one before sending (ReportSizeApiTest
+// on the server).
 
 import { act, fireEvent, render } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
@@ -15,7 +17,13 @@ const shots = vi.hoisted(() => ({
 }));
 vi.mock("html-to-image", () => ({ toJpeg: shots.jpeg, toPng: shots.png }));
 
-import { ReportButton, SCREEN_QUALITY } from "./ReportDialog";
+import {
+  MAX_PICTURE_BYTES,
+  PICTURE_TOO_LARGE,
+  ReportButton,
+  ReportDialog,
+  SCREEN_QUALITY,
+} from "./ReportDialog";
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -44,5 +52,46 @@ describe("the report's screen picture", () => {
     const options = (shots.jpeg.mock.calls[0] as unknown as [Element, { quality: number }])[1];
     expect(options.quality).toBe(SCREEN_QUALITY);
     expect(SCREEN_QUALITY).toBeGreaterThanOrEqual(0.9);
+  });
+});
+
+describe("a picture chosen for a report", () => {
+  /** A PNG file that says it is [size] bytes (the bytes themselves are a few). */
+  const png = (size: number) => {
+    const file = new File([new Uint8Array([0x89, 0x50, 0x4e, 0x47])], "screen.png", {
+      type: "image/png",
+    });
+    Object.defineProperty(file, "size", { value: size });
+    return file;
+  };
+
+  const dialog = () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(() => Promise.resolve(new Response(JSON.stringify({ version: "x" }), { status: 200 }))),
+    );
+    return render(
+      <MemoryRouter>
+        <ReportDialog picture={null} onClose={() => {}} />
+      </MemoryRouter>,
+    );
+  };
+
+  it("is refused before sending when it is over 10 MB, in the server's words", () => {
+    expect(MAX_PICTURE_BYTES).toBe(10_000_000);
+    const view = dialog();
+    const input = view.container.querySelector<HTMLInputElement>('input[type="file"]')!;
+    fireEvent.change(input, { target: { files: [png(MAX_PICTURE_BYTES + 1)] } });
+    expect(view.getByRole("alert").textContent).toBe(PICTURE_TOO_LARGE);
+    expect(PICTURE_TOO_LARGE).toBe("That picture is too large. Pictures can be up to 10 MB.");
+    expect(view.queryByText(/Your picture is added/)).toBeNull();
+  });
+
+  it("is added when it is 10 MB exactly", async () => {
+    const view = dialog();
+    const input = view.container.querySelector<HTMLInputElement>('input[type="file"]')!;
+    fireEvent.change(input, { target: { files: [png(MAX_PICTURE_BYTES)] } });
+    expect(await view.findByText(/Your picture is added/)).toBeTruthy();
+    expect(view.queryByRole("alert")).toBeNull();
   });
 });

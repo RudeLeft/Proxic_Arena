@@ -66,7 +66,9 @@ screenshot of the switch.
   form's own question, in the form's order (the heading is What happened? or the idea's few
   words, so that answer is not said twice unless the heading cut it short); the stored
   screenshot (`Reports.picture`: `screen.jpg` or `screen.png`) inline as `cid:report-screen`,
-  left out when missing or over 6,000,000 bytes (the largest a report takes); the button
+  left out when missing or over 6,000,000 bytes (the largest a report takes; *2026-12-06,
+  owner, by prompt: 10,000,000 bytes, `ReportMail.MAX_PICTURE` = `Reports.MAX_PICTURE`; base64
+  makes such an email about 13.7 MB, inside Gmail's 25 MB*); the button
   **Open report #N in Admin** to `<PUBLIC_BASE_URL>/admin?tab=reports&report=N`
   (`ServerConfig.publicOrigin`, the base invitation and reset links use); a line saying
   what stays in the zip; and a footer saying how to switch it off. Every player word goes

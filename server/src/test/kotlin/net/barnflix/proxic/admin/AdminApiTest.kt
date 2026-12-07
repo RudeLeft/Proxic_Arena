@@ -17,6 +17,7 @@ import io.ktor.server.testing.ApplicationTestBuilder
 import io.ktor.server.testing.testApplication
 import net.barnflix.proxic.Database
 import net.barnflix.proxic.FreshDatabase
+import net.barnflix.proxic.Limits
 import net.barnflix.proxic.ServerConfig
 import net.barnflix.proxic.TestPostgres
 import net.barnflix.proxic.auth.AccountStatus
@@ -697,11 +698,11 @@ class AdminApiTest {
     /**
      * Spec 0086, Amendment 2 (owner 2026-11-14) -- the screen comes as a JPEG
      * and the report route takes up to 5 MB: a 3 MB report is kept (its
-     * picture as screen.jpg, served as a JPEG), one over 5 MB is refused
-     * before it is read.
+     * picture as screen.jpg, served as a JPEG), one over the route's limit
+     * is refused before it is read. (The limit is 32 MiB since 2026-12-06.)
      */
     @Test
-    fun `a 3 MB report with a JPEG screen is kept, one over 5 MB is refused`() =
+    fun `a 3 MB report with a JPEG screen is kept, one over the route's limit is refused`() =
         testApplication {
             application { module(config()) }
             val pat = session("Pat")
@@ -731,8 +732,8 @@ class AdminApiTest {
             assertEquals(HttpStatusCode.OK, picture.status)
             assertEquals("image/jpeg", picture.headers[HttpHeaders.ContentType]?.substringBefore(";"))
 
-            val tooBig = report(jpeg(4_000_000))
-            assertTrue(tooBig.length > 5 * 1024 * 1024)
+            // A body over the route's limit is still refused before it is read.
+            val tooBig = report(jpeg(4_000_000)).padEnd((Limits.REPORT_BODY_BYTES + 1).toInt(), ' ')
             val refused = call(pat, "POST", "/api/reports", tooBig)
             assertEquals(HttpStatusCode.PayloadTooLarge, refused.status)
             // Spec 0114 (W2-138): the page shows these words; the limit is in the log.

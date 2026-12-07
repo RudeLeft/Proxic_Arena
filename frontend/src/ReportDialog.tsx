@@ -64,6 +64,14 @@ const MATTERS = ["Nice to have", "I’d use it every game", "I’d play more wit
 /** Spec 0086, Amendment 2 -- the screen picture's JPEG quality: no visible loss. */
 export const SCREEN_QUALITY = 0.92;
 
+/**
+ * The largest picture a report takes, in bytes: 10 MB (owner 2026-12-06,
+ * by prompt), the server's `Reports.MAX_PICTURE`. A bigger one chosen or
+ * pasted is refused here, before anything is sent, in the server's words.
+ */
+export const MAX_PICTURE_BYTES = 10_000_000;
+export const PICTURE_TOO_LARGE = "That picture is too large. Pictures can be up to 10 MB.";
+
 /** The page a path is, in the form's words. */
 /**
  * Spec 0114 W2-080 -- whose turn, for a report's facts: "Your turn",
@@ -296,6 +304,11 @@ export function ReportDialog({
 
   const addPicture = (file: File | null | undefined) => {
     if (!file || !/^image\/(png|jpeg)$/.test(file.type)) return;
+    if (file.size > MAX_PICTURE_BYTES) {
+      setFailure(PICTURE_TOO_LARGE);
+      return;
+    }
+    setFailure(null);
     const reader = new FileReader();
     reader.onload = () => {
       if (typeof reader.result === "string") setAdded(reader.result);

@@ -183,9 +183,9 @@ class BodyLimitApiTest {
             }
         }
 
-    /** F-0118-A/B on a second route with its own limit: a problem report, 5 MB. */
+    /** F-0118-A/B on a second route with its own limit: a problem report (5 MB, 32 MiB from 2026-12-06). */
     @Test
-    fun `the report route counts against its own 5 MB limit`() =
+    fun `the report route counts against its own limit`() =
         testApplication {
             application { module(config()) }
             val pat = signIn()
