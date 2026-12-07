@@ -1,17 +1,23 @@
-// Spec 0160 -- one page frame (owner, 2026-12-07, by prompt), against the
-// real stack.
+// Spec 0160 -- one page frame (owner, 2026-12-07, by prompt), with its
+// Amendment 1 (owner, 2026-12-07), against the real stack.
 //
-// F-0160-A: at 1920x1080 the Lobby, the Hall of Champions, the Deck Depot,
-// Account and Admin put their page title and their first box at exactly the
-// same left and top (not even 1 px apart), 24 px below the header and 32 px
-// from the window's left; the title row is the same height on every page.
+// F-0160-A: at 1920x1080 the Lobby, the Hall of Champions and the Deck Depot
+// put their page title and their first box at exactly the same left and top
+// (not even 1 px apart), 24 px below the header and 20 px from the window's
+// left (Amendment 1: 20, the margin they had before 0160); the title row is
+// the same height on all five pages, and Account's and Admin's title and
+// first box are at the same height as theirs.
 // F-0160-B: the Lobby, the Hall and the Deck Depot are the same width, the
-// full width inside the margins; Admin keeps its 1,800 px and Account its
-// 1,400 px (nothing stretches), from the same left edge.
+// full width inside the 20 px margins, at any window size (Amendment 1: no
+// 1,856 px stop). Admin keeps its 1,800 px and Account its 1,400 px (nothing
+// stretches), each centred: the space on its left and on its right equal.
 // F-0160-C: the scrollbar never moves things -- a page that scrolls (the
-// Deck Depot, Admin) is as wide as one that does not (the Lobby).
-// F-0160-D: at 2560x1440 every page centres the same 1,856 px frame, so all
-// five still share one left edge and one title top.
+// Hall, Admin) is as wide as one that does not (the Lobby).
+// F-0160-D: at 2560x1440 the same: the Lobby, the Hall and the Depot share
+// one left edge, 20 px in, and fill the window inside it; Account and Admin
+// centred; all five share one title top.
+// F-0160-E (Amendment 1): the sign-in page and the test board (the game
+// screen's board) keep no place for a scrollbar: the frame is not theirs.
 //
 // Positions only, never text widths: CI's Linux has no Segoe UI.
 
@@ -44,6 +50,9 @@ interface Frame {
   boxTop: number;
   /** The page's inside width: its own, less the scrollbar's place. */
   inside: number;
+  /** The space between the page's inside edges and the title row: left, right. */
+  leftGap: number;
+  rightGap: number;
   /** The page scrolls (the window, or on the Hall the app under the window). */
   scrolls: boolean;
   /** The header's right edge (its last button sits against it). */
@@ -73,6 +82,7 @@ async function measure(page: Page, name: string, path: string): Promise<Frame> {
     const b = first.getBoundingClientRect();
     const root = document.documentElement;
     const main = document.querySelector("main.pa-main") as HTMLElement;
+    const page = main.getBoundingClientRect();
     return {
       header: header.bottom,
       titleLeft: title.left,
@@ -83,6 +93,8 @@ async function measure(page: Page, name: string, path: string): Promise<Frame> {
       boxLeft: b.left,
       boxTop: b.top,
       inside: main.clientWidth,
+      leftGap: head.left - page.left,
+      rightGap: page.left + main.clientWidth - head.right,
       scrolls: [root, document.querySelector(".pa-app")!].some(
         (box) => box.scrollHeight > box.clientHeight,
       ),
@@ -105,19 +117,44 @@ const each = (seen: Record<string, Frame>, key: keyof Frame) =>
 const same = (seen: Record<string, Frame>, value: number | boolean) =>
   Object.fromEntries(Object.keys(seen).map((name) => [name, value]));
 
+/** The Lobby, the Hall and the Deck Depot: they fill the window inside the margins. */
+const WIDE = ["Lobby", "Hall of Champions", "Deck Depot"] as const;
+/** Account and Admin: their own widths, centred. */
+const CENTRED = { Account: 1400, Admin: 1800 } as const;
+/** Only the pages in [names]. */
+const only = (seen: Record<string, Frame>, names: readonly string[]) =>
+  Object.fromEntries(names.map((name) => [name, seen[name]!]));
+
+/** F-0160-B: Account and Admin keep their widths and sit centred (left gap = right gap, 1 px). */
+function expectCentred(seen: Record<string, Frame>) {
+  for (const [name, width] of Object.entries(CENTRED)) {
+    const f = seen[name]!;
+    expect(f.headWidth, name).toBe(width);
+    expect(
+      Math.abs(f.leftGap - f.rightGap),
+      `${name}: left ${f.leftGap}, right ${f.rightGap}`,
+    ).toBeLessThanOrEqual(1);
+    // Centred, not starting at the shared 20 px edge.
+    expect(f.leftGap, name).toBeGreaterThan(20);
+    expect(f.titleLeft, name).toBe(f.headLeft);
+  }
+}
+
 test("F-0160-A/B/C: one page frame at 1920x1080", async ({ page }) => {
   await page.setViewportSize({ width: 1920, height: 1080 });
   await signIn(page); // the administrator, so Admin is there
   const seen = await measureAll(page);
   const lobby = seen["Lobby"]!;
+  const wide = only(seen, WIDE);
   // TEST-007: the window really is 1920 wide.
   expect(await page.evaluate(() => window.innerWidth)).toBe(1920);
 
-  // A: one left edge, 32 px in; one title top, 24 px below the header; one
-  // first-box top; one title row height.
-  expect(each(seen, "titleLeft")).toEqual(same(seen, 32));
-  expect(each(seen, "headLeft")).toEqual(same(seen, 32));
-  expect(each(seen, "boxLeft")).toEqual(same(seen, 32));
+  // A: the Lobby, the Hall and the Depot share one left edge, 20 px in; all
+  // five share one title top, 24 px below the header, one first-box top and
+  // one title row height.
+  expect(each(wide, "titleLeft")).toEqual(same(wide, 20));
+  expect(each(wide, "headLeft")).toEqual(same(wide, 20));
+  expect(each(wide, "boxLeft")).toEqual(same(wide, 20));
   expect(each(seen, "titleTop")).toEqual(same(seen, lobby.titleTop));
   expect(lobby.titleTop).toBeGreaterThanOrEqual(lobby.header + 24);
   expect(each(seen, "headHeight")).toEqual(same(seen, lobby.headHeight));
@@ -139,38 +176,47 @@ test("F-0160-A/B/C: one page frame at 1920x1080", async ({ page }) => {
   expect(each(seen, "inside")).toEqual(same(seen, lobby.inside));
   expect(each(seen, "headerRight")).toEqual(same(seen, lobby.headerRight));
   // B: the Lobby, the Hall and the Depot the same width, the full inside
-  // less the two 32 px margins.
-  const full = lobby.inside - 64;
-  expect({
-    Lobby: lobby.headWidth,
-    Hall: seen["Hall of Champions"]!.headWidth,
-    Depot: seen["Deck Depot"]!.headWidth,
-  }).toEqual({ Lobby: full, Hall: full, Depot: full });
-  // Nothing stretches: Admin its 1,800 px, Account its 1,400 px.
-  expect({ Admin: seen["Admin"]!.headWidth, Account: seen["Account"]!.headWidth }).toEqual({
-    Admin: 1800,
-    Account: 1400,
-  });
+  // less the two 20 px margins.
+  expect(each(wide, "headWidth")).toEqual(same(wide, lobby.inside - 40));
+  expect(each(wide, "rightGap")).toEqual(same(wide, 20));
+  // Nothing stretches, and Account and Admin are centred.
+  expectCentred(seen);
 });
 
-test("F-0160-D: one left edge and one title top at 2560x1440", async ({ page }) => {
+test("F-0160-D: the same frame at 2560x1440", async ({ page }) => {
   await page.setViewportSize({ width: 2560, height: 1440 });
   await signIn(page);
   const seen = await measureAll(page);
   const lobby = seen["Lobby"]!;
+  const wide = only(seen, WIDE);
   // TEST-007: the window really changed size.
   expect(await page.evaluate(() => window.innerWidth)).toBe(2560);
-  // The frame is 1,856 px, centred: the edge is well right of 32 px.
-  expect(lobby.headWidth).toBe(1856);
-  expect(lobby.titleLeft).toBeGreaterThan(300);
-  expect(each(seen, "titleLeft")).toEqual(same(seen, lobby.titleLeft));
-  expect(each(seen, "boxLeft")).toEqual(same(seen, lobby.titleLeft));
+  // No stop past 1,920: the three still fill the window inside 20 px.
+  expect(each(wide, "titleLeft")).toEqual(same(wide, 20));
+  expect(each(wide, "boxLeft")).toEqual(same(wide, 20));
+  expect(each(wide, "headWidth")).toEqual(same(wide, lobby.inside - 40));
+  expect(lobby.headWidth).toBeGreaterThan(2400);
   expect(each(seen, "titleTop")).toEqual(same(seen, lobby.titleTop));
   expect(each(seen, "boxTop")).toEqual(same(seen, lobby.boxTop));
-  expect({
-    Lobby: lobby.headWidth,
-    Hall: seen["Hall of Champions"]!.headWidth,
-    Depot: seen["Deck Depot"]!.headWidth,
-  }).toEqual({ Lobby: 1856, Hall: 1856, Depot: 1856 });
   expect(each(seen, "sideways")).toEqual(same(seen, false));
+  expectCentred(seen);
+});
+
+test("F-0160-E: the sign-in page and the game's board keep no scrollbar place", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  const gutter = () =>
+    page.evaluate(() => ({
+      gutter: getComputedStyle(document.documentElement).scrollbarGutter,
+      inside: document.documentElement.clientWidth,
+      frame: document.querySelectorAll(".pa-frame").length,
+    }));
+  await page.goto("/login");
+  await expect(page.getByRole("button", { name: "Sign in" })).toBeVisible();
+  expect(await gutter()).toEqual({ gutter: "auto", inside: 1920, frame: 0 });
+  await signIn(page);
+  await page.goto("/dev/board?permanents=40&faces=30&seed=1");
+  await page.locator(".bf-slot").first().waitFor();
+  expect(await gutter()).toEqual({ gutter: "auto", inside: 1920, frame: 0 });
 });

@@ -118,6 +118,8 @@ are linked." was), `wording0114pages.test.tsx` (the new hint, "Change avatar").
   shared spacing (16 px under the title, 24 to the panels; was 14 and 16) -- so its panels start 14 px
   lower: the columns end at 1,021.5 px in Edge (was 1,007.5) and the test above still passes.
   `docs/features/0160-one-page-frame.md`.)*
+  *(2026-12-07, spec 0160 Amendment 1: Account's 1,400 px is centred again, equal space left and
+  right (252.5 px each at 1920, inside the scrollbar's place); its height is unchanged.)*
 - **F-0138-C**: unit (`account0138.test.tsx`): one `/api/hall` read on the first visit, none on a
   revisit, none when the Hall's entry is already kept; the tiles and labels are drawn before the answer;
   a player playing their way in; a failed read. Browser (`account.spec.ts`): with `/api/hall` held back,

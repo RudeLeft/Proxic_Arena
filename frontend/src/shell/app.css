@@ -2082,8 +2082,8 @@
  * panels; the chat's title in the card-title face. The page uses the whole
  * width, as the lobby did before (owner 2026-12-03, Amendment 2: the canvas's
  * 1,800 px stop only narrowed every box), inside the shared page frame (spec
- * 0160, base.css: 32 px edges, and the same 1,856 px as every page past a
- * 1,920 px window; it stretches as .pa-lobby's flex item, no width set). */
+ * 0160 Amendment 1, base.css: 20 px edges at any window width, like the Hall
+ * and the Deck Depot; it stretches as .pa-lobby's flex item, no width set). */
 .pa-lobby-page[hidden] {
   display: none;
 }
@@ -2825,7 +2825,7 @@
    disabled account is greyed with colours and opacity. */
 
 /* Spec 0160: the top and sides are the shared page frame's (base.css), and
-   the 1,800 px starts at its left edge instead of being centred. */
+   (Amendment 1) the 1,800 px is centred in it, equal space left and right. */
 .pa-admin {
   padding-bottom: 40px;
 }
@@ -3669,7 +3669,7 @@
    a little tighter than the canvas's. */
 
 /* Spec 0160: the shared page frame (base.css) places it: 1,400 px wide (it
-   was 1,464 with its own 32 px sides, centred), from the frame's left edge. */
+   was 1,464 with its own 32 px sides), centred (Amendment 1). */
 main.pa-main.pa-account {
   padding-bottom: 16px;
 }
