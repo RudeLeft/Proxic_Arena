@@ -6,7 +6,7 @@ the Proxic Deck Builder sends since 1.4.1, in miniature.
 ```text
 Crop Test Deck.txt   60 Mountain
 real_cards/          the Mountain's picture (a solid colour, as every CI deck's)
-art_crops/           its art crop: a small yellow-and-blue checkered JPEG
+art_crops/           its art crop: a small yellow-and-blue checker, a WebP (a JPEG before spec 0165)
 ```
 
 The folder holds only the deck list; the pictures are made when the

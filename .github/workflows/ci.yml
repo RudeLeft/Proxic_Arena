@@ -996,11 +996,13 @@ jobs:
 
       # Spec 0114 -- Mountains and Lightning Bolts, for the real-click test of
       # the player pages' words (match-wording-pages.spec.ts): one package as
-      # is, one whose Lightning Bolt picture is not a picture.
+      # is, one whose Lightning Bolt picture is not a picture, and (spec 0165)
+      # one with PNG pictures, as Deck Builders before 1.4.8 sent, refused whole.
       - name: Build the pages deck packages
         run: |
           node scripts/make-ci-deck.mjs "Test Deck/pages-deck.zip" protocol/fixtures/pages-deck
           node scripts/make-ci-deck.mjs "Test Deck/pages-bad-picture-deck.zip" protocol/fixtures/pages-deck "--not-a-picture=Lightning Bolt"
+          node scripts/make-ci-deck.mjs "Test Deck/pages-old-pictures-deck.zip" protocol/fixtures/pages-deck --old-pictures
 
       # Phase 11 P11-B6 -- Ranger Class, Deadly Dispute, Palace Jailer, Lingering
       # Souls and Smitten Swordmaster, for the real-click game of the moments no

@@ -6,9 +6,13 @@
 //    (as decks.spec.ts does), and the reply's words are read: a card Arena
 //    doesn't know ("Line 2, Mistyped Goblin: Arena doesn't know this card
 //    yet.", W2-001) and a picture that is not one ("The picture for
-//    Lightning Bolt is not a PNG, JPEG or WebP file.", W2-086 / W2-087). The
-//    import stops at the first of the two (cards are checked before
-//    pictures), so they are two packages.
+//    Lightning Bolt is not a WebP file.", W2-086 / W2-087; "not a PNG, JPEG
+//    or WebP file" before spec 0165). The import stops at the first of the
+//    two (cards are checked before pictures), so they are two packages.
+// 1b. Spec 0165: a deck from a Deck Builder before 1.4.9 (PNG pictures) sent
+//    through the Deck Builder's own route, by a computer linked with real
+//    clicks on the Account page: refused whole, in the one sentence the Deck
+//    Builder shows in its red box, and the deck rules it reads list WebP only.
 // 2. The lobby. The host's deck has five Lightning Bolts (an import refuses
 //    five copies itself, so the stored deck is given a fifth in the database,
 //    which needs PROXIC_E2E_CONTAINER, as match-concurrency does). Both
@@ -27,10 +31,11 @@
 //
 //   node scripts/make-ci-deck.mjs "Test Deck/pages-deck.zip" protocol/fixtures/pages-deck
 //   node scripts/make-ci-deck.mjs "Test Deck/pages-bad-picture-deck.zip" protocol/fixtures/pages-deck "--not-a-picture=Lightning Bolt"
+//   node scripts/make-ci-deck.mjs "Test Deck/pages-old-pictures-deck.zip" protocol/fixtures/pages-deck --old-pictures
 
 import { test, expect, type Locator, type Page } from "@playwright/test";
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { secondPassword, secondUser, signIn, signInAs, testUser, uploadPackage } from "./helpers";
@@ -49,6 +54,7 @@ test.describe.configure({ timeout: 600_000 });
 const decks = join(process.cwd(), "..", "Test Deck");
 const pagesDeck = join(decks, "pages-deck.zip");
 const badPicture = join(decks, "pages-bad-picture-deck.zip");
+const oldPictures = join(decks, "pages-old-pictures-deck.zip");
 const guestDeck = join(decks, "ci-deck.zip");
 const STILLS = process.env.PROXIC_E2E_STILLS;
 const container = process.env.PROXIC_E2E_CONTAINER;
@@ -56,7 +62,11 @@ const container = process.env.PROXIC_E2E_CONTAINER;
 /** The new words (docs/features/wording/0114-wording-table.md). */
 const WORDS = {
   unknown: "Line 2, Mistyped Goblin: Arena doesn't know this card yet.",
-  picture: "The picture for Lightning Bolt is not a PNG, JPEG or WebP file.",
+  picture: "The picture for Lightning Bolt is not a WebP file.",
+  /** Spec 0165, the owner's "Message A". */
+  oldPictures:
+    "This deck's pictures are in an older format that Proxic Arena no longer takes. " +
+    "Update Proxic Deck Builder to 1.4.9 or later, then send the deck again.",
   copies: 'Open Format allows at most four copies of "Lightning Bolt". This deck has five.',
   throttle: "Too many sign-in attempts. Try again in about 15 minutes.",
   notForYou: "This page is for administrators.",
@@ -123,6 +133,69 @@ test("deck import: a card Arena doesn't know and a picture that isn't one, in pl
   expect(badBody.problems).toEqual([WORDS.picture]);
   for (const words of [JSON.stringify(unknownBody), JSON.stringify(badBody)]) {
     expect(words).not.toMatch(/forge|NOT_A_PICTURE|real_cards\//i);
+  }
+});
+
+test("deck import: an old Deck Builder's pictures are refused whole, in one sentence (spec 0165)", async ({
+  page,
+  playwright,
+}) => {
+  test.skip(!existsSync(oldPictures), "no old-pictures package built");
+  await signInAs(page, secondUser, secondPassword);
+  await page.goto("/account");
+  const panel = page.getByRole("region", { name: "Deck Builder" });
+  await panel.getByRole("button", { name: "Link a computer" }).click();
+  const code = (await panel.getByLabel("Link code").textContent()) ?? "";
+  const computer = `Old Deck Builder ${Date.now() % 100_000}`;
+  const deckBuilder = await playwright.request.newContext({
+    // playwright.config.ts always sets it.
+    baseURL: test.info().project.use.baseURL!,
+  });
+  try {
+    const linked = await deckBuilder.post("/api/auth/device-link", {
+      data: { code, deviceName: computer },
+    });
+    expect(linked.status()).toBe(201);
+    const { token } = (await linked.json()) as { token: string };
+    const bearer = { Authorization: `Bearer ${token}` };
+
+    // What the Deck Builder reads first: WebP only, both fields still there.
+    const rules = (await (
+      await deckBuilder.get("/api/deck-rules", { headers: bearer })
+    ).json()) as {
+      format: { pictures: Record<string, unknown> };
+    };
+    expect(rules.format.pictures).toEqual({
+      formats: ["webp"],
+      artCrops: true,
+      cropFormats: ["webp"],
+      printings: true,
+    });
+
+    const sent = await deckBuilder.post("/api/deck-builder/decks", {
+      headers: bearer,
+      multipart: {
+        package: {
+          name: "Pages Test Deck.zip",
+          mimeType: "application/zip",
+          buffer: readFileSync(oldPictures),
+        },
+      },
+      timeout: 600_000,
+    });
+    expect(sent.status(), await sent.text()).toBe(422);
+    const body = (await sent.json()) as { errorCode: string; detail: string; problems: string[] };
+    console.log(`0165 old pictures: ${JSON.stringify(body)}`);
+    expect(body.errorCode, "the code (PROTO-006)").toBe("OLD_PICTURE_FORMAT");
+    expect(body.detail).toBe(WORDS.oldPictures);
+    expect(body.problems, "one sentence, no list").toEqual([]);
+    expect(JSON.stringify(body)).not.toMatch(/forge|real_cards\/|\.png/i);
+  } finally {
+    // Unlinked again with a real click, so the Account page is as it was.
+    await page.reload();
+    await panel.getByRole("button", { name: `Remove ${computer}` }).click();
+    await expect(panel.getByText(computer)).toHaveCount(0);
+    await deckBuilder.dispose();
   }
 });
 

@@ -2,9 +2,11 @@
 //
 //   node scripts/make-ci-deck.mjs [outputPath] [fixtureDir] [face...] [--crops]
 //                                 [--printings] [--not-a-picture=<Name>...]
+//                                 [--old-pictures]
 //
-// --crops, --printings and --not-a-picture= are described where they are
-// read below (specs 0051, 0053 and 0114). Any further arguments are face names to draw a picture for besides the
+// --crops, --printings, --not-a-picture= and --old-pictures are described
+// where they are read below (specs 0051, 0053, 0114 and 0165). Every
+// picture is a WebP (spec 0165), drawn by hand below. Any further arguments are face names to draw a picture for besides the
 // decklist's -- the back of a card that turns over, as Deck Builder
 // bundles it (spec 0008's Turn over: "Insectile Aberration" beside a
 // list of "Delver of Secrets").
@@ -111,6 +113,82 @@ function png(width, height, rgb) {
   ]);
 }
 
+/**
+ * Spec 0165 -- a lossless WebP (VP8L), written by hand as the PNG above is:
+ * since spec 0165 Arena takes WebP card pictures and art crops only.
+ *
+ * No transforms, no colour cache, one group of five prefix codes (green, red,
+ * blue, alpha, distance), each a "simple" code (VP8L's own shortcut for one
+ * or two symbols). So every channel may hold at most two values across the
+ * picture: one value costs no bits a pixel, two cost one bit (the smaller
+ * value is bit 0, as a canonical code orders them). A solid colour is a few
+ * dozen bytes whatever its size; the crop's two-colour checker one bit a
+ * channel. `pixel(x, y)` gives [r, g, b]; alpha is always 255.
+ */
+function webp(width, height, pixel) {
+  const bytes = [];
+  let pending = 0;
+  let count = 0;
+  const put = (value, bits) => {
+    for (let i = 0; i < bits; i++) {
+      pending |= ((value >>> i) & 1) << count;
+      count++;
+      if (count === 8) {
+        bytes.push(pending);
+        pending = 0;
+        count = 0;
+      }
+    }
+  };
+  const rows = [];
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) rows.push(pixel(x, y));
+  }
+  // Each channel's values, smallest first: green, red, blue (VP8L's order).
+  const channels = [1, 0, 2].map((c) => [...new Set(rows.map((p) => p[c]))].sort((a, b) => a - b));
+  if (channels.some((values) => values.length > 2)) {
+    throw new Error("webp(): at most two values a channel");
+  }
+  const simple = (values) => {
+    put(1, 1); // simple code
+    put(values.length - 1, 1);
+    if (values.length === 1 && values[0] < 2) {
+      put(0, 1);
+      put(values[0], 1);
+    } else {
+      put(1, 1);
+      put(values[0], 8);
+      if (values.length === 2) put(values[1], 8);
+    }
+  };
+  put(0x2f, 8); // signature
+  put(width - 1, 14);
+  put(height - 1, 14);
+  put(0, 1); // no alpha used
+  put(0, 3); // version 0
+  put(0, 1); // no transform
+  put(0, 1); // no colour cache
+  put(0, 1); // no meta prefix codes
+  for (const values of channels) simple(values);
+  simple([255]); // alpha
+  simple([0]); // distance (never used)
+  for (const p of rows) {
+    [1, 0, 2].forEach((c, i) => {
+      if (channels[i].length === 2) put(p[c] === channels[i][0] ? 0 : 1, 1);
+    });
+  }
+  if (count > 0) put(0, 8 - count);
+  const data = Buffer.from(bytes);
+  const padded = data.length + (data.length & 1);
+  const riff = Buffer.alloc(20 + padded);
+  riff.write("RIFF", 0, "ascii");
+  riff.writeUInt32LE(12 + padded, 4);
+  riff.write("WEBPVP8L", 8, "ascii");
+  riff.writeUInt32LE(data.length, 16);
+  data.copy(riff, 20);
+  return riff;
+}
+
 function u32be(value) {
   const b = Buffer.alloc(4);
   b.writeUInt32BE(value >>> 0);
@@ -146,15 +224,24 @@ if (members.length !== 1) {
 const extra = process.argv.slice(4);
 const withCrops = extra.includes("--crops");
 const withPrintings = extra.includes("--printings");
+// Spec 0165 -- with --old-pictures, the card pictures are PNGs, as Deck
+// Builders before 1.4.8 sent them (and the PNG writer above is kept for
+// this alone): Arena refuses the whole deck with one sentence asking for
+// Deck Builder 1.4.9 or later (OLD_PICTURE_FORMAT; the refusal test in
+// frontend/e2e/match-wording-pages.spec.ts). Without it every picture is a
+// WebP, the only kind Arena takes since spec 0165.
+const oldPictures = extra.includes("--old-pictures");
+const pictureKind = oldPictures ? "png" : "webp";
+const picture = (rgb) =>
+  oldPictures ? png(60, 84, rgb) : webp(60, 84, () => rgb);
 // Spec 0114 -- with --not-a-picture=<Name>, that card's picture is a few
-// bytes of text under its .png name, so the import refuses it as "not a PNG
-// or JPEG" (F-0114-F, frontend/e2e/match-wording-pages.spec.ts).
+// bytes of text under its picture name (.webp since spec 0165), so the
+// import refuses it as "not a WebP file" (F-0114-F,
+// frontend/e2e/match-wording-pages.spec.ts).
 const notPictures = new Set(
   extra.filter((arg) => arg.startsWith("--not-a-picture=")).map((arg) => arg.slice(16)),
 );
 const faces = extra.filter((arg) => !arg.startsWith("--"));
-const CROP_JPEG =
-  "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";
 
 const cardNames = [
   ...new Set(
@@ -176,22 +263,23 @@ const cardNames = [
   ),
 ];
 
+
 const artwork = cardNames.map((name) => {
   // A colour from the name, so it is stable across runs and
   // distinct between cards without a table to maintain.
   let hash = 0;
   for (const ch of name) hash = (hash * 31 + ch.codePointAt(0)) >>> 0;
   const rgb = [60 + (hash % 150), 60 + ((hash >>> 8) % 150), 60 + ((hash >>> 16) % 150)];
-  const data = notPictures.has(name) ? Buffer.from("this is not a picture\n") : png(60, 84, rgb);
-  return { name: `real_cards/${name} [CI].png`, data };
+  const data = notPictures.has(name) ? Buffer.from("this is not a picture\n") : picture(rgb);
+  return { name: `real_cards/${name} [CI].${pictureKind}`, data };
 });
 
 members.push(...artwork);
 
 // Spec 0053 -- with --printings, a picture of its own for every printing of a
 // name after the deck's first, as the Deck Builder sends them:
-// real_cards/<Name> [SET-NUM].png ("4 Mountain [DD1:60]" -> "Mountain
-// [DD1-60].png"). The first printing keeps the name's picture above. Each
+// real_cards/<Name> [SET-NUM].webp ("4 Mountain [DD1:60]" -> "Mountain
+// [DD1-60].webp"). The first printing keeps the name's picture above. Each
 // gets a colour of its own, so a hand of several printings shows several.
 if (withPrintings) {
   const seen = new Set();
@@ -206,19 +294,24 @@ if (withPrintings) {
     let hash = 7;
     for (const ch of `${name}|${set}|${number}`) hash = (hash * 131 + ch.codePointAt(0)) >>> 0;
     const rgb = [40 + (hash % 200), 40 + ((hash >>> 8) % 200), 40 + ((hash >>> 16) % 200)];
-    members.push({ name: `real_cards/${name} [${set}-${number}].png`, data: png(60, 84, rgb) });
+    members.push({ name: `real_cards/${name} [${set}-${number}].${pictureKind}`, data: picture(rgb) });
   }
 }
 
 // Spec 0051 -- with --crops, an art crop for every picture, as the Deck
-// Builder sends them: art_crops/<Name> [CI].jpg. One small checkered JPEG
-// for all of them (yellow and blue, unlike any card's solid colour), so a
-// screenshot tells the crop from the zoomed picture at a glance. A JPEG
-// cannot be drawn by hand as the PNGs are, so it is carried here.
+// Builder sends them: art_crops/<Name> [CI].webp (spec 0165; a JPEG before).
+// One small yellow-and-blue checker for all of them, unlike any card's solid
+// colour, so a screenshot tells the crop from the zoomed picture at a
+// glance: 96 by 72 in 12-pixel squares, drawn by the WebP writer above (it
+// was a base64 JPEG; two colours keep each channel to the writer's two
+// values).
 if (withCrops) {
-  const crop = Buffer.from(CROP_JPEG, "base64");
-  members.push(...cardNames.map((name) => ({ name: `art_crops/${name} [CI].jpg`, data: crop })));
+  const yellow = [240, 200, 40];
+  const blue = [40, 80, 200];
+  const crop = webp(96, 72, (x, y) => ((Math.floor(x / 12) + Math.floor(y / 12)) % 2 ? blue : yellow));
+  members.push(...cardNames.map((name) => ({ name: `art_crops/${name} [CI].webp`, data: crop })));
 }
+
 
 const locals = [];
 const central = [];

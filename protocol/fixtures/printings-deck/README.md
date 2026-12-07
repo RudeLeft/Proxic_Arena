@@ -6,8 +6,8 @@ Goblins deck holds them.
 
 ```text
 Printings Test Deck.txt         15 Mountain [DD1:59] ... 15 Mountain [DD1:62]
-real_cards/Mountain [CI].png    the name's picture (the first printing's)
-real_cards/Mountain [DD1-60].png, [DD1-61], [DD1-62]
+real_cards/Mountain [CI].webp   the name's picture (the first printing's)
+real_cards/Mountain [DD1-60].webp, [DD1-61], [DD1-62]
                                 each other printing's own picture, a colour each
 ```
 
