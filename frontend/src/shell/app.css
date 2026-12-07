@@ -3671,7 +3671,7 @@
 /* Spec 0160: the shared page frame (base.css) places it: 1,400 px wide (it
    was 1,464 with its own 32 px sides), centred (Amendment 1). */
 main.pa-main.pa-account {
-  padding-bottom: 16px;
+  padding-bottom: 12px;
 }
 .pa-account-columns {
   display: grid;
@@ -3679,11 +3679,15 @@ main.pa-main.pa-account {
   gap: 20px 24px;
   align-items: start;
 }
+/* Panels 12 px apart, the page's foot 12 px (were 14 and 16): with Link
+   Discord in its panel's top (as tall as the Hall's and the Deck Builder's
+   panel tops), the left column still ends 8 px above 1,080 with 48 badges
+   and the Discord panel, with Segoe UI or CI's Linux fonts alike. */
 .pa-account-column {
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 12px;
 }
 .pa-account .pa-panel {
   min-width: 0;
@@ -3758,6 +3762,22 @@ main.pa-main.pa-account {
 .pa-account-line-text {
   flex: 1;
   min-width: 0;
+}
+/* Sounds: the title and its switch on one line, the words under both at the
+   panel's whole width, so a wider fallback font (CI's Linux has no Segoe UI)
+   keeps them on one line as Segoe does; beside the switch they wrapped. The
+   switch's 24 px is drawn over its line's height without adding to it. */
+.pa-sound-line {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 16px;
+}
+.pa-sound-line > .pa-sound-switch {
+  margin: -4px 0;
+}
+.pa-sound-line-words {
+  grid-column: 1 / -1;
 }
 
 /* 2 · Profile: the big avatar, the name in the card-title face, the role. */

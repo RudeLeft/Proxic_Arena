@@ -122,6 +122,22 @@ export function AccountDiscord({ fetchFn = fetch }: { fetchFn?: typeof fetch }) 
         >
           {view.linked ? "Linked" : "Not linked"}
         </span>
+        {/* Not linked: Link Discord in the panel top, as Link a computer and
+            Open Hall of Champions are, so the words below use the panel's
+            whole width (two lines with any font; beside the button they took
+            three with CI's Linux fonts and the page scrolled). */}
+        {!view.linked && (
+          <div className="pa-panel-actions">
+            <button
+              type="button"
+              className="pa-btn pa-btn-sm pa-btn-discord"
+              disabled={busy || !view.available}
+              onClick={() => void link()}
+            >
+              Link Discord
+            </button>
+          </div>
+        )}
       </div>
       <div className="pa-account-body">
         {view.linked ? (
@@ -141,19 +157,9 @@ export function AccountDiscord({ fetchFn = fetch }: { fetchFn?: typeof fetch }) 
             </button>
           </div>
         ) : (
-          <div className="pa-account-line">
-            <div className="pa-account-sub pa-account-line-text">
-              Link your Discord and Join voice at your table moves you into its voice, and back to
-              Lobby when you leave. Only you see which Discord account is linked.
-            </div>
-            <button
-              type="button"
-              className="pa-btn pa-btn-discord"
-              disabled={busy || !view.available}
-              onClick={() => void link()}
-            >
-              Link Discord
-            </button>
+          <div className="pa-account-sub">
+            Link your Discord and Join voice at your table moves you into its voice, and back to
+            Lobby when you leave. Only you see which Discord account is linked.
           </div>
         )}
         {message && (

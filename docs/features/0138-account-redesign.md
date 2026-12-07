@@ -125,6 +125,11 @@ are linked." was), `wording0114pages.test.tsx` (the new hint, "Change avatar").
   badges are now the Hall's 22 px medallions (36 a line), so 48 take two lines and the left column ends
   at 1,056.9 px with the Discord panel shown; `account.spec.ts` F-0167-A holds it for 25 and 48 badges,
   as the player and the administrator. `docs/features/0167-account-badges-hall-size.md`.)*
+  *(2026-12-07, spec 0167's CI fix: CI's Linux fonts wrapped the Discord and Sounds words one line more
+  each, so the page was 1,096 and 1,113 px there. Link Discord moved to its panel's top and the Sounds
+  switch to its title's line, the words at full width; the columns' panels are 12 px apart (were 14)
+  and the page's foot 12 px (was 16). The left column ends at 1,059.8 px with 48 badges with Segoe UI
+  and with DejaVu Sans alike, the right at 1,015.5. `docs/features/0167-account-badges-hall-size.md`.)*
 - **F-0138-C**: unit (`account0138.test.tsx`): one `/api/hall` read on the first visit, none on a
   revisit, none when the Hall's entry is already kept; the tiles and labels are drawn before the answer;
   a player playing their way in; a failed read. Browser (`account.spec.ts`): with `/api/hall` held back,

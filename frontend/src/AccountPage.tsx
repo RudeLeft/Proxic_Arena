@@ -363,13 +363,11 @@ function SoundsSection() {
           Sounds
         </h2>
       </div>
-      <div className="pa-account-body pa-account-line">
-        <div className="pa-account-line-text">
-          <div className="pa-account-strong">Chime for invitations</div>
-          <div className="pa-account-sub">
-            A soft chime when someone invites you or asks to join your room. Saved in this browser.
-          </div>
-        </div>
+      {/* The switch on the title's line, the words under both at the panel's
+          whole width: beside the switch they took two lines with CI's Linux
+          fonts and the page scrolled. */}
+      <div className="pa-account-body pa-sound-line">
+        <div className="pa-account-strong">Chime for invitations</div>
         <label className="pa-sound-switch">
           <input
             type="checkbox"
@@ -383,6 +381,9 @@ function SoundsSection() {
           />
           <span>{on ? "On" : "Off"}</span>
         </label>
+        <div className="pa-account-sub pa-sound-line-words">
+          A soft chime when someone invites you or asks to join your room. Saved in this browser.
+        </div>
       </div>
     </section>
   );
