@@ -251,7 +251,7 @@ object PackageInspector {
      * bits, the importer only ever accepts the member shapes it
      * expects ([memberKind]) — a root `.txt`, a root `pictures.json`
      * (spec 0022), a `.png`, `.jpg`, `.jpeg` or (spec 0147) `.webp` directly inside
-     * `real_cards`, and a `.jpg` or `.jpeg` directly inside
+     * `real_cards`, and a `.jpg`, `.jpeg` or (spec 0161) `.webp` directly inside
      * `art_crops` (spec 0051) — so a symlink entry is refused by
      * [examine] as an unexpected file regardless of what its
      * attributes claim.
@@ -313,7 +313,8 @@ object PackageInspector {
 
     /**
      * Artwork: `real_cards/<something>.png`, one level deep -- or `.jpg`, or
-     * (spec 0147) `.webp`, or an art crop, `art_crops/<something>.jpg` (spec 0051).
+     * (spec 0147) `.webp`, or an art crop, `art_crops/<something>.jpg` (spec 0051)
+     * or (spec 0161) `.webp`.
      */
     private fun isImage(name: String): Boolean =
         isPictureIn(ART_DIRECTORY, name, IMAGE_EXTENSIONS) || isPictureIn(CROP_DIRECTORY, name, CROP_EXTENSIONS)
@@ -334,6 +335,10 @@ object PackageInspector {
     /** A card picture: a PNG, (spec 0051) a JPEG, or (spec 0147) the Deck Builder's WebP. */
     internal val IMAGE_EXTENSIONS = listOf(".png", ".jpg", ".jpeg", ".webp")
 
-    /** An art crop: Scryfall serves them as JPEGs only. */
-    internal val CROP_EXTENSIONS = listOf(".jpg", ".jpeg")
+    /**
+     * An art crop: Scryfall serves them as JPEGs only; since spec 0161 a
+     * Deck Builder that reads `cropFormats` in the deck rules may send the
+     * crop as a WebP it made from that JPEG (`art_crops/<Name> [SET].webp`).
+     */
+    internal val CROP_EXTENSIONS = listOf(".jpg", ".jpeg", ".webp")
 }

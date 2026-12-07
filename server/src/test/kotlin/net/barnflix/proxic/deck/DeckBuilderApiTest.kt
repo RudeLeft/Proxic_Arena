@@ -8,6 +8,7 @@ import io.ktor.client.request.post
 import io.ktor.client.request.setBody
 import io.ktor.client.statement.HttpResponse
 import io.ktor.client.statement.bodyAsText
+import io.ktor.client.statement.readRawBytes
 import io.ktor.http.ContentType
 import io.ktor.http.Headers
 import io.ktor.http.HttpHeaders
@@ -521,5 +522,52 @@ class DeckBuilderApiTest {
                     )
                 }
             }
+        }
+
+    /**
+     * Spec 0161, F-0161-B and F-0161-C, end to end: a deck of JPEG card
+     * pictures with a WebP art crop (as Deck Builder 1.4.9 sends when the
+     * rules list it in `cropFormats`) is accepted; the crop is kept as it came
+     * and answers at its address as `image/webp`, and each JPEG card picture
+     * is kept as a WebP made from it. Needs the real WebP tools (CI installs
+     * them; the Docker image has them).
+     */
+    @Test
+    fun `a WebP art crop is accepted and served as sent, and JPEG pictures are kept as WebP`() =
+        testApplication {
+            assumeTrue(
+                CwebpEncoder.shared.available && DwebpDecoder.shared.available,
+                "SKIPPED: cwebp and dwebp are not installed here (CI's server-tests job installs them)",
+            )
+            application { module(config()) }
+            val pat = signIn("Pat")
+            val art = BufferedImage(626, 457, BufferedImage.TYPE_INT_RGB)
+            for (x in 0 until 626) for (y in 0 until 457) art.setRGB(x, y, (x * 7 + y * 13) and 0xffffff)
+            val cropFile = File.createTempFile("crop", ".webp")
+            CwebpEncoder.shared.encodeAt(art, cropFile, CwebpEncoder.QUALITY)
+            val crop = cropFile.readBytes().also { cropFile.delete() }
+            val mountain = jpegPicture(0x8a3b2a)
+            val entries =
+                mapOf(
+                    "WebP Crops.txt" to "56 Mountain\n4 Lightning Bolt\n".toByteArray(),
+                    "real_cards/Mountain [CI].jpg" to mountain,
+                    "real_cards/Lightning Bolt [CI].jpg" to jpegPicture(0xd9a441),
+                    "art_crops/Lightning Bolt [CI].webp" to crop,
+                )
+
+            val sent = send(linkedToken(pat), zip(entries))
+            assertEquals(HttpStatusCode.Created, sent.status, sent.bodyAsText())
+
+            val signedIn: io.ktor.client.request.HttpRequestBuilder.() -> Unit = {
+                header(HttpHeaders.Cookie, pat.cookies)
+            }
+            val answer = client.get("/api/pictures/${sha256(crop)}?size=full", signedIn)
+            assertEquals(HttpStatusCode.OK, answer.status)
+            assertEquals("image/webp", answer.headers[HttpHeaders.ContentType])
+            assertTrue(crop.contentEquals(answer.readRawBytes()), "the crop as it came")
+            val store = ArtStore(dataRoot)
+            assertEquals("webp", store.originalPath(sha256(mountain)).extension, "a JPEG card picture kept as WebP")
+            val picture = client.get("/api/pictures/${sha256(mountain)}?size=full", signedIn)
+            assertEquals("image/webp", picture.headers[HttpHeaders.ContentType])
         }
 }

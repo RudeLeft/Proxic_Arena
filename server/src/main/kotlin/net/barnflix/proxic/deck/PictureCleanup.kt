@@ -38,6 +38,8 @@ data class PictureCleanupReport(
     val deleted: Int,
     val orphanFiles: Int,
     val bytesFreed: Long,
+    /** Spec 0161 -- old files the WebP job retired, deleted once [PictureCleanup.KEEP] old. */
+    val retiredFiles: Int = 0,
 )
 
 class PictureCleanup(
@@ -64,7 +66,28 @@ class PictureCleanup(
             }
         }
         val (orphans, orphanBytes) = deleteOrphans(now, playing)
-        return PictureCleanupReport(marked, again, deleted, orphans, bytes + orphanBytes)
+        val (retired, retiredBytes) = deleteRetired(now)
+        return PictureCleanupReport(marked, again, deleted, orphans, bytes + orphanBytes + retiredBytes, retired)
+    }
+
+    /**
+     * Spec 0161 ("Keep 30 days") -- the files the WebP job moved out of use
+     * (`art/retired/`), each deleted once [keep] has passed since it was
+     * retired (its file time). Only that folder: never a live picture.
+     */
+    private fun deleteRetired(now: Instant): Pair<Int, Long> {
+        var count = 0
+        var bytes = 0L
+        File(dataRoot, "art/retired").walkTopDown().filter { it.isFile }.forEach { file ->
+            if (Instant.ofEpochMilli(file.lastModified()) < now.minus(keep)) {
+                val size = file.length()
+                if (file.delete()) {
+                    count++
+                    bytes += size
+                }
+            }
+        }
+        return count to bytes
     }
 
     /** Mark the pictures no deck uses; clear the mark of those used again. */
@@ -211,11 +234,13 @@ class PictureCleanupSchedule(
         runCatching { cleanup.run() }
             .onSuccess { report ->
                 log.info(
-                    "picture clean-up: {} newly unused, {} used again, {} deleted, {} orphan files, {} KB freed",
+                    "picture clean-up: {} newly unused, {} used again, {} deleted, {} orphan files, " +
+                        "{} retired files, {} KB freed",
                     report.markedUnused,
                     report.inUseAgain,
                     report.deleted,
                     report.orphanFiles,
+                    report.retiredFiles,
                     report.bytesFreed / 1024,
                 )
             }.onFailure { log.warn("picture clean-up failed: {}", it.toString()) }

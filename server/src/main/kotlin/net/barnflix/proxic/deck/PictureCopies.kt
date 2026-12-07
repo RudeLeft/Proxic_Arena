@@ -80,11 +80,30 @@ internal class PictureCopies(
         return !done(display, sha) || !done(zoom, sha)
     }
 
+    /**
+     * Spec 0161 -- a WebP [original] as its own close-up (marked, as spec
+     * 0147's), and its table copy a WebP, made from [pixels] only when
+     * missing; true when the table copy is done (made, or found no lighter).
+     * Older copies are left for the one-time job to retire, not deleted here.
+     */
+    fun ownOriginal(
+        sha: String,
+        original: File,
+        pixels: () -> BufferedImage,
+    ): Boolean {
+        zoom.resolve(sha.substring(0, 2)).mkdirs()
+        file(zoom, sha, NO_WEBP).createNewFile()
+        if (!done(display, sha)) {
+            val image = pixels()
+            webpCopy(sha, "table", webp(sha, closeUp = false), original) { target ->
+                ZoomCopy.writeWebp(image, target, encoder, minOf(tableWidth, image.width))
+            }
+        }
+        return done(display, sha)
+    }
+
     /** Whether the WebP encoder is on this machine (the one-time pass asks before it starts). */
     val encoderReady: Boolean get() = (encoder as? CwebpEncoder)?.available ?: true
-
-    /** How many older copies (JPEG, or a pre-0051 PNG table copy) a picture still has, for the pass's log. */
-    fun oldCopiesOf(sha: String): Int = listOf(jpegTable(sha), pngTable(sha), jpegCloseUp(sha)).count { it.isFile }
 
     /** Spec 0121's WebP copy: the close-up's, or the table's. */
     fun webp(

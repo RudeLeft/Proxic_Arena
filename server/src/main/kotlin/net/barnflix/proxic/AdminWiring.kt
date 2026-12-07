@@ -273,6 +273,9 @@ internal fun adminServices(
                     parts.discord?.status()
                         ?: net.barnflix.proxic.discord
                             .DiscordStatusView("NOT_SET_UP"),
+                // Spec 0161 — the one-time move of every card picture to WebP.
+                pictures =
+                    net.barnflix.proxic.deck.WebpOnlyProgress.shared.view,
             )
         },
     )

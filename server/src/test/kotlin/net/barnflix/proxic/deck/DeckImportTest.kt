@@ -131,7 +131,13 @@ class DeckImportTest {
             assertTrue(derivative.isFile, "display derivative missing for $hash")
             // §2.134 — the derivative must be cheaper than the
             // original in BOTH respects it is kept for.
-            val original = javax.imageio.ImageIO.read(store.originalPath(hash))
+            // Spec 0161: the original is a WebP where the WebP tools are (ImageIO reads no WebP).
+            val original =
+                (
+                    webpSize(store.originalPath(hash)) ?: javax.imageio.ImageIO
+                        .read(store.originalPath(hash))
+                        .let { it.width to it.height }
+                ).let { (width, height) -> java.awt.Dimension(width, height) }
             // Spec 0121: a WebP where the encoder is (ImageIO reads no WebP), a JPEG where not.
             val scaled =
                 webpSize(derivative) ?: javax.imageio.ImageIO

@@ -41,6 +41,8 @@ data class ServerStateView(
     val discord: net.barnflix.proxic.discord.DiscordStatusView =
         net.barnflix.proxic.discord
             .DiscordStatusView("NOT_SET_UP"),
+    /** Spec 0161 — the card pictures line: converting to WebP, or all WebP. */
+    val pictures: net.barnflix.proxic.deck.CardPicturesView? = null,
 )
 
 /** What a force close came to. */

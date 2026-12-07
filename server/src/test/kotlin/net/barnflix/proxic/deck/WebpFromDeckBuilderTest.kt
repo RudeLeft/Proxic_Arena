@@ -143,7 +143,8 @@ class WebpFromDeckBuilderTest {
         val cards = PackageInspector.IMAGE_EXTENSIONS
         assertTrue(PackageInspector.isPictureIn("real_cards/", "real_cards/Mountain [DD1].webp", cards))
         val crops = PackageInspector.CROP_EXTENSIONS
-        assertFalse(PackageInspector.isPictureIn("art_crops/", "art_crops/Mountain [DD1].webp", crops))
+        // Spec 0161 (2026-12-07): a WebP art crop is accepted too (it was refused here).
+        assertTrue(PackageInspector.isPictureIn("art_crops/", "art_crops/Mountain [DD1].webp", crops))
         val printing = printingKeyOf("real_cards/Mountain [DD1-60].webp")
         assertEquals("mountain [dd1-60]", printing, "a printing's WebP is its printing")
     }
@@ -199,15 +200,22 @@ class WebpFromDeckBuilderTest {
         assertTrue(decoder.read.isEmpty())
     }
 
+    /**
+     * Amended by spec 0161 (owner 2026-12-07): a PNG or a JPEG no longer gets a
+     * WebP close-up beside it; it is kept as a WebP made from it, which is its
+     * own close-up, as the Deck Builder's WebP is. (Was: "PNG and JPEG
+     * originals still get their WebP close-ups as spec 0121 says".)
+     */
     @Test
-    fun `F-0147-C PNG and JPEG originals still get their WebP close-ups as spec 0121 says`() {
+    fun `F-0147-C a PNG original is kept as a WebP, its own close-up, as spec 0161 says`() {
         val encoder = StandInEncoder()
         val store = ArtStore(File(dir, "data"), encoder, StandInDecoder())
         val image = BufferedImage(745, 1040, BufferedImage.TYPE_INT_RGB)
         val png = File(dir, "card.png").also { javax.imageio.ImageIO.write(image, "png", it) }
         val sha = assertIs<ArtResult.Ok>(store.store(png, "real_cards/card.png")).art.sha256
-        assertEquals(store.copies.webp(sha, closeUp = true), store.fileFor(sha, closeUp = true))
-        assertEquals(listOf(384, 745), encoder.widths)
+        assertEquals("webp", store.originalPath(sha).extension)
+        assertEquals(store.originalPath(sha), store.fileFor(sha, closeUp = true))
+        assertEquals(listOf(745, 384), encoder.widths, "the original, then the table's copy")
     }
 
     // --- F-0147-D --------------------------------------------------------

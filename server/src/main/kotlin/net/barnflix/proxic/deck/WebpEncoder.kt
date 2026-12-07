@@ -22,11 +22,22 @@ import javax.imageio.ImageIO
 
 /** Writes a picture as WebP; throws when it could not. */
 fun interface WebpEncoder {
-    /** [image] (opaque, already scaled) as a WebP at [target], whole or not at all. */
+    /** [image] (opaque, already scaled) as a WebP at [target], whole or not at all, at quality 80. */
     fun encode(
         image: BufferedImage,
         target: File,
     )
+
+    /**
+     * Spec 0161 -- the same at [quality]: 90 for a card picture kept as the
+     * original (Deck Builder 1.4.8's setting), 80 for an art crop. A stand-in
+     * that knows no qualities writes what [encode] writes.
+     */
+    fun encodeAt(
+        image: BufferedImage,
+        target: File,
+        quality: Int,
+    ) = encode(image, target)
 }
 
 /** The encoder is not on this machine: every picture keeps today's JPEG copies (spec 0121 scope 5). */
@@ -67,6 +78,12 @@ class CwebpEncoder(
     override fun encode(
         image: BufferedImage,
         target: File,
+    ) = encodeAt(image, target, QUALITY)
+
+    override fun encodeAt(
+        image: BufferedImage,
+        target: File,
+        quality: Int,
     ) {
         if (!available) throw EncoderMissing("$command is not installed")
         target.parentFile.mkdirs()
@@ -76,7 +93,7 @@ class CwebpEncoder(
             writePpm(image, pixels)
             val arguments =
                 niceCommand() +
-                    listOf(command, "-quiet", "-q", "$QUALITY", "-m", "$METHOD", "-metadata", "none") +
+                    listOf(command, "-quiet", "-q", "$quality", "-m", "$METHOD", "-metadata", "none") +
                     listOf(pixels.absolutePath, "-o", partial.absolutePath)
             val process =
                 ProcessBuilder(arguments)
@@ -98,8 +115,14 @@ class CwebpEncoder(
     }
 
     companion object {
-        /** The owner's quality, for all three kinds of picture (2026-11-27). */
+        /** The owner's quality for all three kinds of picture (2026-11-27); since spec 0161, copies' and crops'. */
         const val QUALITY = 80
+
+        /**
+         * Spec 0161 -- a card picture kept as the original (and its own
+         * close-up): Deck Builder 1.4.8's quality (spec 0147).
+         */
+        const val ORIGINAL_QUALITY = 90
 
         /** libwebp's default effort; 6 saved about 2% for 70% more time. */
         const val METHOD = 4

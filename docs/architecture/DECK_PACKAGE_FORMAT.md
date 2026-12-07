@@ -40,6 +40,7 @@ real_cards/<front face name> [SET].png    zero or more (cards and token cards)
                                   or .jpg / .jpeg  (spec 0051)
                                   or .webp         (spec 0147)
 art_crops/<front face name> [SET].jpg     zero or more (spec 0051; .jpeg too)
+                                  or .webp         (spec 0161)
 pictures.json                             optional (spec 0022)
 ```
 
@@ -57,7 +58,28 @@ close-up, made once from Scryfall's PNG scan at quality 90 (the deck
 rules' `format.pictures.formats` lists `webp`). Arena keeps it as it
 came and serves it as the close-up, never squeezed again; it makes only
 the 384-wide table copy from it (read with libwebp's `dwebp`). An art
-crop stays a JPEG: `art_crops/*.webp` is refused.
+crop stays a JPEG: `art_crops/*.webp` is refused. *(Until spec 0161.)*
+
+**Spec 0161 (step 1, owner 2026-12-07).** Arena keeps only WebP card
+pictures. A PNG or a JPEG still arrives and is never refused, but it is
+kept as a WebP made from it at import: quality 90 for a card picture
+(the Deck Builder's own WebP setting, spec 0147), 80 for an art crop
+(which is only drawn at table size). Its address is still the SHA-256
+of the bytes as sent, so `pictures.json` and the Deck Builder's "which
+do you have" question name it as before. An art crop may now be a WebP
+too, `art_crops/<front face name> [SET].webp`, kept as it came. The
+rules say so in their own field, beside `formats`, which is unchanged so
+older Deck Builders are not affected:
+
+```text
+format.pictures.formats      ["png", "jpeg", "webp"]   (card pictures; unchanged)
+format.pictures.cropFormats  ["jpeg", "webp"]          (art crops; spec 0161)
+```
+
+A Deck Builder that finds no `cropFormats` sends JPEG crops (Deck
+Builder 1.4.9 sends WebP 80 crops when the list has `webp`). Step 2,
+later and separate, will take `png` and `jpeg` out of both lists once
+the Deck Builder sends WebP crops (ROADMAP).
 
 Nothing else is permitted. A package containing any other member is
 rejected, including a nested archive, a stray `notes.txt`, or a file
@@ -262,7 +284,7 @@ key:        front face name, lower-cased
 
 ```text
 real_cards/<front face name> [<SET>-<COLLECTOR>].png|.jpg|.webp
-art_crops/<front face name> [<SET>-<COLLECTOR>].jpg
+art_crops/<front face name> [<SET>-<COLLECTOR>].jpg|.webp
 e.g. real_cards/Mountain [DD1-60].jpg  for  6 Mountain [DD1:60]
 ```
 
@@ -296,7 +318,7 @@ Structural, in order, before anything is extracted
 | Each entry: not over the per-entry size limit | `ENTRY_TOO_LARGE` |
 | The whole package, expanded, not over its limit | `UNCOMPRESSED_TOO_LARGE` |
 | No two entries have the same path, ignoring case | `DUPLICATE_PATH` |
-| Only the permitted members: the decklist, `real_cards/` PNGs, JPEGs or WebPs, `art_crops/` JPEGs, `pictures.json` | `UNEXPECTED_ENTRY` |
+| Only the permitted members: the decklist, `real_cards/` PNGs, JPEGs or WebPs, `art_crops/` JPEGs or (spec 0161) WebPs, `pictures.json` | `UNEXPECTED_ENTRY` |
 | Expansion ratio ≤ 10 | `COMPRESSION_RATIO` |
 | ≤ 500 images | `TOO_MANY_IMAGES` |
 | Exactly one decklist | `NO_DECK_LIST`, `MULTIPLE_DECK_LISTS` |

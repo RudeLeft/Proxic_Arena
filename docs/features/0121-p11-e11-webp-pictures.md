@@ -99,6 +99,11 @@ None open: the look and the quality were decided on 2026-11-27. Approving this s
   `/api/deck-rules` lists `png, jpeg, webp`. A WebP original is its own close-up (no second encode); it gets
   only the 384-wide table copy. F-0121-F now covers a WebP **art crop**, still refused. See
   `docs/features/0147-deck-builder-sends-webp.md`.
+- **2026-12-07, spec 0161** (owner, by prompt: "Everything needs to be webp format"): the original is no
+  longer kept as it came. A PNG or a JPEG is kept as a WebP made from it (90 for a card picture, 80 for an
+  art crop) and is its own close-up; a one-time job converted the pictures stored before (a JPEG's WebP-80
+  close-up became its original), keeping the old files 30 days in `art/retired/`. The close-up copy
+  (`zoom/<sha>.webp`) is no longer made. See `docs/features/0161-card-pictures-webp-only-step-1.md`.
 
 ## As built (2026-11-27)
 

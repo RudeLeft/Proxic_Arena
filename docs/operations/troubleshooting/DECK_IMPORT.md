@@ -207,8 +207,8 @@ are already compressed. A ratio above 10 is not a well-packed deck.
 
 The archive contains a path that escapes its directory, two files
 that resolve to the same name, or a member that is not one of: the
-decklist, a PNG, JPEG or (spec 0147) WebP in `real_cards/`, a JPEG in `art_crops/`
-(spec 0051), or `pictures.json` (spec 0022).
+decklist, a PNG, JPEG or (spec 0147) WebP in `real_cards/`, a JPEG or (spec 0161)
+WebP in `art_crops/` (spec 0051), or `pictures.json` (spec 0022).
 
 Not produced by Deck Builder. Something rebuilt the archive.
 `UNSAFE_PATH` says "This deck file can't be opened safely. Export the
@@ -364,6 +364,20 @@ Deleting a deck does **not** delete its art at once, because another
 deck may share it. A weekly sweep (`PictureCleanup`, spec 0052) removes
 pictures no deck has held for 30 days, never one a game now running
 may show.
+
+**After updating to the release with spec 0161**, `art/retired/` holds
+the old PNG and JPEG files the one-time WebP job replaced (about the
+size `art/original` was before). It is not a leak: the weekly sweep
+deletes each file 30 days after it was retired. The job's progress is
+in Admin → Server and Checks ("Card pictures"), and in the log:
+
+```bash
+docker logs proxic-arena-arena-server-1 2>&1 | grep "card pictures to WebP"
+```
+
+"the WebP tools are missing" there means the image lacks libwebp's
+`cwebp`/`dwebp` (a custom build): pictures keep working as they are, and
+the job runs again at the next start.
 
 ### A deck imported before a Forge change now behaves differently
 

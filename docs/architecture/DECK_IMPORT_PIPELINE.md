@@ -175,15 +175,25 @@ deck_crop_art   a card's art crop (V033, spec 0051)
 Art is **content-addressed**, so there is no promotion step:
 
 ```text
-/data/art/original/<ab>/<sha256>.png|.jpg|.webp
-                                            as exported (JPEG since spec 0051; WebP
-                                            from Deck Builder 1.4.8, spec 0147)
+/data/art/original/<ab>/<sha256>.webp       the picture, a WebP: as sent when it came as
+                                            one (Deck Builder 1.4.8, spec 0147), else
+                                            made from the PNG or JPEG sent (spec 0161:
+                                            90 for a card picture, 80 for an art crop);
+                                            .png or .jpg before spec 0161, and only when
+                                            the WebP tools fail since
 /data/art/display/<ab>/<sha256>.webp        384 px wide (a narrower picture keeps its
                                             width), WebP 80 (spec 0121; .jpg before,
                                             .png before spec 0051)
-/data/art/zoom/<ab>/<sha256>.webp           the close-up copy, WebP 80 (spec 0121; .jpg
-                                            before, spec 0015)
+/data/art/zoom/<ab>/<sha256>.nowebp         the mark that the original is its own
+                                            close-up (spec 0147, 0161); a WebP 80
+                                            close-up copy, <sha256>.webp, before 0161
+/data/art/retired/<folder>/<ab>/<file>      spec 0161: old files the WebP job moved out
+                                            of use, deleted by the weekly clean-up 30
+                                            days after
 ```
+
+The address is the hash of the bytes **as first sent** (spec 0161): a
+converted picture keeps it, though its file now holds other bytes.
 
 Writing is idempotent — the same bytes land in the same place — so a
 failed import can leave art behind harmlessly. The two-character
@@ -196,9 +206,24 @@ by libwebp's `dwebp`). Since spec 0121 the copies are made by libwebp's
 `cwebp` (a child process per picture); if it fails or is missing, the
 import still succeeds with spec 0051's JPEG copies, and it is logged.
 Pictures stored before that get their WebP copies from one background
-pass at server start (`ZoomCopy.fillInBackground`), which logs what it
+pass at server start (`ZoomCopy.fill`), which logs what it
 did (`picture copies: WebP copies made for N of M pictures stored
 earlier ...`) and, with the encoder missing, only says how many wait.
+
+Since spec 0161 a PNG or a JPEG is kept as a WebP (`ArtStore.store`,
+`keep`; written to `.part`, read back by `dwebp`, then renamed), and at
+server start, before that pass and on the same low-priority thread, a
+one-time job (`WebpOnly`, started by `Application.kt`'s
+`startCategoryFill`) converts every PNG or JPEG original and copy stored
+before: a PNG to a WebP at 90, a JPEG to its existing WebP-80 close-up
+(or a WebP at 90, 80 for an art crop, when it has none), leftover JPEG or
+PNG table copies made again as WebP. Each new file is in place before
+the old one moves to `art/retired/`, so no address ever fails; each
+picture's `art_asset.byte_size` is updated. It logs a start line and an
+end line (`card pictures to WebP: N of M converted ... ms a picture`),
+shows its progress in Admin → Server and Checks, and a later start finds
+nothing to do. Without the WebP tools a PNG or a JPEG is kept as sent
+(nobody's send is refused) and the job only says how many wait.
 
 ### Cleanup
 

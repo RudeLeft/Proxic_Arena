@@ -140,7 +140,7 @@ object ZoomCopy {
         }
         var made = 0
         var failed = 0
-        val oldBefore = waiting.sumOf { store.copies.oldCopiesOf(it.nameWithoutExtension) }
+        val oldBefore = waiting.sumOf { oldCopiesOf(store.copies, it.nameWithoutExtension) }
         val started = System.nanoTime()
         val threadCpu = ManagementFactory.getThreadMXBean()
         val ownBefore = threadCpu.currentThreadCpuTime
@@ -156,7 +156,7 @@ object ZoomCopy {
         // the encoder processes' (children reaped meanwhile; Linux only).
         val ownMillis = (threadCpu.currentThreadCpuTime - ownBefore) / NANOS_PER_MILLI
         val childMillis = childBefore?.let { before -> childCpuMillis()?.minus(before) }
-        val removed = oldBefore - waiting.sumOf { store.copies.oldCopiesOf(it.nameWithoutExtension) }
+        val removed = oldBefore - waiting.sumOf { oldCopiesOf(store.copies, it.nameWithoutExtension) }
         log.info(
             "picture copies: WebP copies made for {} of {} pictures stored earlier ({} failed), " +
                 "{} older copies removed, in {} ms: {} ms a picture; CPU {} ms here + {} ms encoding: {} ms a picture",
@@ -173,12 +173,18 @@ object ZoomCopy {
         return FillReport(waiting.size, made, failed, removed, millis)
     }
 
+    /** How many older copies (JPEG, or a pre-0051 PNG table copy) a picture still has, for the pass's log. */
+    private fun oldCopiesOf(
+        copies: PictureCopies,
+        sha: String,
+    ): Int = listOf(copies.jpegTable(sha), copies.pngTable(sha), copies.jpegCloseUp(sha)).count { it.isFile }
+
     /**
      * CPU used by this process's finished children (the encoder runs), in ms:
      * fields 16 and 17 of /proc/self/stat (cutime, cstime) in clock ticks,
      * 100 a second on Linux. Null where there is no /proc (a Windows test run).
      */
-    private fun childCpuMillis(): Long? =
+    internal fun childCpuMillis(): Long? =
         runCatching {
             val fields =
                 File("/proc/self/stat")
@@ -190,7 +196,7 @@ object ZoomCopy {
             (fields[CUTIME].toLong() + fields[CSTIME].toLong()) * MILLIS_PER_TICK
         }.getOrNull()
 
-    private const val NANOS_PER_MILLI = 1_000_000L
+    internal const val NANOS_PER_MILLI = 1_000_000L
     private const val CUTIME = 13
     private const val CSTIME = 14
     private const val MILLIS_PER_TICK = 10L

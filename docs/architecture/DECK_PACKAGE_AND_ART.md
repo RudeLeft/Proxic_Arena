@@ -151,6 +151,14 @@ when the rules list `webp` (`format.pictures.formats`); art crops stay
 JPEG, and older Deck Builders still send JPEGs. Arena serves a WebP
 original as its own close-up (`docs/architecture/DECK_PACKAGE_FORMAT.md`).
 
+**Since spec 0161 (step 1, owner 2026-12-07)** Arena keeps WebP card
+pictures only: a PNG or a JPEG that arrives is kept as a WebP made from
+it (90 for a card picture, 80 for an art crop), art crops may arrive as
+WebP (`format.pictures.cropFormats`), and a one-time background job
+converted every picture stored before (`deck/WebpOnly.kt`; the old files
+kept 30 days in `art/retired/`). See
+`docs/features/0161-card-pictures-webp-only-step-1.md`.
+
 ---
 
 ## 4. The finding Phase 7 needs
@@ -189,6 +197,9 @@ wide or the picture's own width when narrower (`ArtStore`,
 copy at quality 80 rather than the original; a WebP picture from the
 Deck Builder (spec 0147) is its own close-up. There are no textures to
 atlas: the board is React DOM + SVG (`BATTLEFIELD_RENDERING.md`).
+*(Amended 2026-12-07, spec 0161:)* every original is a WebP now (90 for
+a card picture, 80 for an art crop) and is its own close-up; the
+separate close-up copy is gone.
 
 **The old project's precedent applies directly:** card faces were
 rebuilt through Pillow on every redraw, costing 82 ms per frame and
@@ -210,6 +221,14 @@ reference it. The package's own key, "<Card Name> [SET]", is a
 reasonable natural key but is not collision-proof across printings
 (§2.1), so hash the bytes.
 ```
+
+*Amended 2026-12-07 (spec 0161, owner, by prompt):* a picture's address
+is the hash of its bytes **as first sent**. Since spec 0161 a PNG or a
+JPEG is kept as a WebP made from it, and the one-time job converted the
+pictures stored before, so the file under `<sha>` no longer hashes to
+`<sha>`; that is accepted. Nothing re-hashes a stored file, and a picture
+sent again is found by that hash whatever kind it is kept as
+(`ArtStore.store`, `ArtStore.originalPath`).
 
 This matters more than it looks: the Mechanics Lab corpus alone is
 289 MB, and it is one deck.

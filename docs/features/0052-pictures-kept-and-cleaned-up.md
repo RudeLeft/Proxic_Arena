@@ -139,4 +139,7 @@ Arena only (1.30.0). Plain-English notes.
 
 ## Amendments
 
-None.
+- **2026-12-07, spec 0161** (owner, by prompt: "Keep 30 days"): the weekly clean-up also deletes the files
+  spec 0161's WebP job retired (`art/retired/`) once they were retired 30 days ago (`KEEP`), and reports
+  them (`retired files` in its log line). Nothing else it does changes; it never deletes a live file that
+  way. See `docs/features/0161-card-pictures-webp-only-step-1.md`.

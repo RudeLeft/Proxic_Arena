@@ -114,6 +114,8 @@ const OVERVIEW = {
     forgeWorker: "ok",
     gamesRunning: 0,
     uptimeSeconds: 3 * 86_400 + 60,
+    // Spec 0161 — the one-time move of the card pictures to WebP.
+    pictures: { state: "CONVERTING", done: 340, total: 1200 },
   },
 };
 
@@ -369,6 +371,9 @@ describe("spec 0139: the page", () => {
     expect(server.textContent).toContain("PostgreSQL 18.7");
     expect(server.textContent).toContain("Java 25.0.5.1");
     expect(server.textContent).toContain("Lobby and games");
+    // Spec 0161 (F-0161-E): the card pictures line, in plain words.
+    expect(server.textContent).toContain("Card pictures");
+    expect(server.textContent).toContain("Converting card pictures to WebP: 340 of 1,200");
     expect(asked.filter((a) => a === "/api/version")).toHaveLength(1);
     expect(asked.filter((a) => a === "/api/system/status")).toHaveLength(1);
     expect(within(server).getByRole("button", { name: "Run check" })).toBeTruthy();

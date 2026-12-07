@@ -341,7 +341,12 @@ class DeckApiTest {
             // The art survives: it is content-addressed and another deck
             // may be using it (§2.135, §2.60).
             val store = ArtStore(dataRoot)
-            val anyArt = File(dataRoot, "art/original").walkTopDown().firstOrNull { it.extension == "png" }
+            // Spec 0161: kept as a WebP where the WebP tools are (CI), as the PNG sent where not.
+            val anyArt =
+                File(
+                    dataRoot,
+                    "art/original",
+                ).walkTopDown().firstOrNull { it.extension in setOf("png", "webp") }
             assertTrue(anyArt != null && anyArt.isFile, "shared art should survive a deck deletion")
             assertTrue(store.originalPath(anyArt.nameWithoutExtension).isFile)
         }

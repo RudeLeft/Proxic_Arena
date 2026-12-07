@@ -176,6 +176,46 @@ class PictureCleanupTest {
         Clock.fixed(start.plus(Duration.ofDays(day)), ZoneOffset.UTC),
     )
 
+    /**
+     * Spec 0161 ("Keep 30 days"): the files the WebP job retired are deleted
+     * once they have been retired 30 days, the younger ones kept; a live
+     * picture's files, however old, are never touched by it.
+     */
+    @Test
+    fun `F-0161-D retired files go after 30 days, younger ones stay, and live pictures are untouched`() {
+        val used = picture(4, age = Duration.ofDays(400))
+        deckUsing(used)
+        val retired = File(root, "art/retired")
+
+        fun retiredFile(
+            name: String,
+            days: Long,
+        ) = File(retired, "original/${used.substring(0, 2)}/$name").apply {
+            parentFile.mkdirs()
+            writeBytes(ByteArray(1_000))
+            setLastModified(start.minus(Duration.ofDays(days)).toEpochMilli())
+        }
+        val old = retiredFile("$used.png", 31)
+        val oldCopy =
+            File(retired, "zoom/${used.substring(0, 2)}/$used.webp").apply {
+                parentFile.mkdirs()
+                writeBytes(ByteArray(500))
+                setLastModified(start.minus(Duration.ofDays(45)).toEpochMilli())
+            }
+        val young = retiredFile("$used.jpg", 29)
+
+        val report = cleanupAt(0).run()
+
+        assertEquals(2, report.retiredFiles)
+        assertFalse(old.exists() || oldCopy.exists(), "retired more than 30 days ago: deleted")
+        assertTrue(young.isFile, "retired 29 days ago: kept")
+        assertTrue(report.bytesFreed >= 1_500)
+        assertTrue(stored(used) && rowExists(used), "a live picture is untouched, however old its files")
+        assertEquals(0, cleanupAt(1).run().retiredFiles, "nothing more until the young one is past 30 days")
+        assertEquals(1, cleanupAt(2).run().retiredFiles)
+        assertFalse(young.exists())
+    }
+
     @Test
     fun `a picture a deck uses is never touched, and an unused one goes after 30 days`() {
         val used = picture(1)

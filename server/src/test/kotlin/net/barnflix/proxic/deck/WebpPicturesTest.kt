@@ -12,8 +12,6 @@ import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import java.nio.file.Files
 import java.util.concurrent.TimeUnit
-import java.util.zip.ZipEntry
-import java.util.zip.ZipOutputStream
 import javax.imageio.ImageIO
 import kotlin.random.Random
 import kotlin.test.AfterTest
@@ -175,9 +173,10 @@ class WebpPicturesTest {
         assertEquals(heavyOriginal, heavyStore.fileFor(heavySha, closeUp = true), "the original serves")
         assertEquals(heavyStore.originalPath(heavySha), heavyStore.fileFor(heavySha, closeUp = false))
         assertFalse(heavyStore.needsCopies(heavyStore.originalPath(heavySha)), "tried, and marked")
-        assertEquals(2, asked)
+        // Spec 0161: the WebP original is tried first (here it cannot be read back, so the JPEG is kept).
+        assertEquals(3, asked)
         heavyStore.store(heavySource, "real_cards/h.jpg")
-        assertEquals(2, asked, "stored again: not encoded again")
+        assertEquals(3, asked, "stored again: not encoded again")
     }
 
     // --- F-0121-B: the order, and no encoder ---------------------------------
@@ -213,8 +212,13 @@ class WebpPicturesTest {
         assertEquals("jpg", store.fileFor(sha, closeUp = false)!!.extension, "today's JPEG table copy")
         assertEquals(store.zoomPath(sha), store.fileFor(sha, closeUp = true), "today's JPEG close-up")
         assertTrue(store.needsCopies(store.originalPath(sha)), "the WebP copies are still owed")
-        val warned = logs.list.filter { it.formattedMessage.contains("was not made (the encoder fell over)") }
+        val warned =
+            logs.list.filter {
+                it.formattedMessage.contains("copy of picture $sha was not made (the encoder fell over)")
+            }
         assertEquals(2, warned.size, "both copies logged: ${logs.list.map { it.formattedMessage }}")
+        // Spec 0161: and the WebP original it tried first, kept as the PNG sent.
+        assertEquals(1, logs.list.count { it.formattedMessage.contains("kept as png: its WebP was not made") })
         assertTrue(File(dir, "data/art").walkTopDown().none { it.name.endsWith(".part") || it.extension == "webp" })
 
         val jpegStore = ArtStore(File(dir, "jpeg"), missing)
@@ -303,53 +307,57 @@ class WebpPicturesTest {
         assertEquals("jpg", ArtStore(data, missing).fileFor(sha, closeUp = false)!!.extension, "still served")
     }
 
-    // --- F-0121-F, amended by spec 0147: a WebP art crop is still refused -----
-
-    @Test
-    fun `F-0121-F a WebP art crop is still refused, with today's words (a WebP card picture is spec 0147's)`() {
-        val zip = File(dir, "Deck.zip")
-        ZipOutputStream(zip.outputStream()).use { out ->
-            out.putNextEntry(ZipEntry("Deck.txt"))
-            out.write("60 Mountain\n".toByteArray())
-            out.closeEntry()
-            out.putNextEntry(ZipEntry("art_crops/Mountain [SET].webp"))
-            out.write(ByteArray(40))
-            out.closeEntry()
-        }
-        val refused = assertIs<PackageResult.Rejected>(PackageInspector.inspect(zip))
-        assertEquals("UNEXPECTED_ENTRY", refused.code)
-        assertEquals(
-            "This deck file has a file Arena doesn't expect: \"art_crops/Mountain [SET].webp\". " +
-                "Export the deck again.",
-            refused.detail,
-        )
-    }
+    // --- F-0121-F, amended by spec 0147 and spec 0161 -------------------------
+    //
+    // Spec 0161 (owner 2026-12-07) accepts a WebP art crop, so the test that
+    // one was refused went; WebpOnlyTest's F-0161-C is its replacement. A PNG
+    // art crop is still refused (LightPicturesTest).
 
     // --- the real encoder (CI and the Docker stacks) -------------------------
 
+    /**
+     * Amended by spec 0161 (owner 2026-12-07): with both tools here a PNG or a
+     * JPEG is kept as a WebP at quality 90 made from it, its own close-up; the
+     * table's copy is still WebP at 80. (Was: "the real cwebp writes decodable
+     * WebP at quality 80, method 4, with no metadata", the close-up a copy.)
+     */
     @Test
-    fun `F-0121-A the real cwebp writes decodable WebP at quality 80, method 4, with no metadata`() {
+    fun `F-0121-A the real cwebp writes decodable WebP, method 4, no metadata, the original at 90 (spec 0161)`() {
         val real = CwebpEncoder.shared
-        assumeTrue(real.available, "SKIPPED: cwebp is not installed here (CI's server-tests job installs it)")
+        assumeTrue(
+            real.available && DwebpDecoder.shared.available,
+            "SKIPPED: cwebp is not installed here (CI's server-tests job installs it)",
+        )
         val store = ArtStore(File(dir, "data"), real)
         for (source in listOf(png("card.png"), jpeg("card.jpg"))) {
             val sha = assertIs<ArtResult.Ok>(store.store(source, "real_cards/${source.name}")).art.sha256
             val table = store.fileFor(sha, closeUp = false)!!
             val closeUp = store.fileFor(sha, closeUp = true)!!
             assertEquals("webp" to "webp", table.extension to closeUp.extension)
+            assertEquals(store.originalPath(sha), closeUp, "the WebP original is its own close-up")
             assertEquals(384 to 536, webpSize(table))
             assertEquals(744 to 1040, webpSize(closeUp))
-            assertTrue(closeUp.length() < source.length(), "lighter than the original")
             assertTrue(decodes(closeUp) && decodes(table), "dwebp decodes both")
 
             // The same pixels through cwebp by hand, with the spec's settings, give the same bytes.
-            val pixels = ZoomCopy.opaque(ImageIO.read(store.originalPath(sha)), 744)
+            val pixels = ZoomCopy.opaque(ImageIO.read(source), 744)
             val ppm = File(dir, "by-hand.ppm").also { CwebpEncoder.writePpm(pixels, it) }
             val byHand = File(dir, "by-hand.webp")
-            run("cwebp", "-quiet", "-q", "80", "-m", "4", "-metadata", "none", ppm.path, "-o", byHand.path)
-            assertTrue(byHand.readBytes().contentEquals(closeUp.readBytes()), "quality 80, method 4, no metadata")
+            run("cwebp", "-quiet", "-q", "90", "-m", "4", "-metadata", "none", ppm.path, "-o", byHand.path)
+            assertTrue(byHand.readBytes().contentEquals(closeUp.readBytes()), "quality 90, method 4, no metadata")
             assertFalse(String(closeUp.readBytes(), Charsets.ISO_8859_1).contains("EXIF"), "no metadata")
+            val tablePixels =
+                File(
+                    dir,
+                    "table.ppm",
+                ).also { CwebpEncoder.writePpm(ZoomCopy.opaque(ImageIO.read(source), 384), it) }
+            val tableByHand = File(dir, "table.webp")
+            run("cwebp", "-quiet", "-q", "80", "-m", "4", "-metadata", "none", tablePixels.path, "-o", tableByHand.path)
+            assertTrue(tableByHand.readBytes().contentEquals(table.readBytes()), "the table's copy at quality 80")
         }
+        assertTrue(
+            store.originalPath(ArtStore.sha256Of(File(dir, "card.png"))).length() < File(dir, "card.png").length(),
+        )
     }
 
     private fun decodes(webp: File): Boolean {

@@ -85,6 +85,11 @@ Both taken 2026-12-04, by prompt: **C** (WebP 90) and "Approve it".
   this spec's `webp`). Fixed on both sides: Arena never compresses `/api/deck-rules` again
   (`HttpEfficiency.NEVER_COMPRESSED`), and the Deck Builder unpacks up to three layers of gzip, so it also
   reads Arena 1.76.0 to 1.82.1. Needed for 0147 to work at all; told to the owner.
+- **2026-12-07, spec 0161** (owner, by prompt): what this spec left out, "converting stored JPEG originals",
+  is done there, with every PNG too: the server keeps WebP card pictures only (a stored JPEG's WebP-80
+  close-up became its original). An art crop is no longer JPEG only: `art_crops/*.webp` is accepted and the
+  rules list `format.pictures.cropFormats: ["jpeg", "webp"]`, beside `formats`, which is unchanged. See
+  `docs/features/0161-card-pictures-webp-only-step-1.md`.
 
 ## As built (2026-12-04)
 

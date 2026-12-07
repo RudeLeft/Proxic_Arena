@@ -86,4 +86,13 @@ object PackageLimits {
      * only (an art crop stays Scryfall's JPEG).
      */
     val PICTURE_FORMATS = listOf("png", "jpeg", "webp")
+
+    /**
+     * Spec 0161 -- the art crop formats a package may carry, as
+     * `/api/deck-rules` tells the Deck Builder (`pictures.cropFormats`):
+     * Scryfall's JPEG, or a WebP made from it. A Deck Builder that finds no
+     * `cropFormats` sends JPEG crops, as every Arena before took. Either way
+     * Arena keeps the crop as a WebP.
+     */
+    val CROP_FORMATS = listOf("jpeg", "webp")
 }

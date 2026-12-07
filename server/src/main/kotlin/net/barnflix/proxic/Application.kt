@@ -38,6 +38,7 @@ import net.barnflix.proxic.deck.CardResolver
 import net.barnflix.proxic.deck.DeckAuthorization
 import net.barnflix.proxic.deck.DeckCategoryFill
 import net.barnflix.proxic.deck.DeckImporter
+import net.barnflix.proxic.deck.WebpOnly
 import net.barnflix.proxic.deck.ZoomCopy
 import net.barnflix.proxic.deck.deckBuilderRoutes
 import net.barnflix.proxic.deck.deckRoutes
@@ -844,12 +845,13 @@ private fun Route.startCategoryFill(
     database: Database,
     hallCache: HallCache?,
 ) {
-    // Spec 0015 — close-up copies for pictures imported before they existed;
-    // since spec 0121 the WebP copies, made once from the originals.
-    ZoomCopy.fillInBackground(
-        ArtStore(java.io.File(config.dataRoot)),
-        application.log,
-    )
+    // Spec 0161 — every stored card picture to WebP, once, in the background;
+    // then spec 0015's pass (since spec 0121 the WebP copies) for whatever
+    // still lacks a copy, on the same low-priority thread.
+    val artStore = ArtStore(java.io.File(config.dataRoot))
+    WebpOnly.forServer(artStore, database.dataSource(), application.log).runInBackground {
+        ZoomCopy.fill(artStore, application.log)
+    }
     if (config.forgeWorkerJar?.let { java.io.File(it).isFile } != true) return
     val categoryFill =
         DeckCategoryFill(

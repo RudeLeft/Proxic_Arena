@@ -39,7 +39,7 @@ sealed interface ArtResult {
 }
 
 class ArtStore(
-    dataRoot: File,
+    private val dataRoot: File,
     /** Spec 0121 -- the WebP writer: libwebp's `cwebp`, or a stand-in in tests. */
     private val encoder: WebpEncoder = CwebpEncoder.shared,
     /** Spec 0147 -- the WebP reader for the Deck Builder's WebP pictures: libwebp's `dwebp`, or a stand-in. */
@@ -106,6 +106,12 @@ class ArtStore(
      * close-up, made once from the scan). It is read by [decoder] and kept as
      * it came, and it IS its own close-up ([PictureCopies]): never squeezed
      * again.
+     *
+     * Spec 0161 (owner 2026-12-07, "Everything needs to be webp format"): a
+     * PNG or a JPEG is kept as a WebP made from it ([keep]), so the server
+     * holds WebP card pictures only; its address is still the hash of the
+     * bytes as sent, so a picture is found by that hash whatever kind it is
+     * kept as.
      */
     fun store(
         source: File,
@@ -144,12 +150,14 @@ class ArtStore(
         }
 
         val sha = sha256(source)
-        val target = File(File(originals, sha.substring(0, 2)), "$sha.$kind")
-        if (target.isFile && !needsCopies(target)) {
+        // Spec 0161: a picture is found by its hash whatever kind it is kept
+        // as -- a PNG sent before is a WebP now, under the same address.
+        val existing = originalPath(sha).takeIf { it.isFile }
+        if (existing != null && !needsCopies(existing)) {
             // Spec 0052: stored again, so not "unused for 30 days" -- the
             // weekly clean-up leaves a picture with a fresh time alone.
-            target.setLastModified(System.currentTimeMillis())
-            return ArtResult.Ok(StoredArt(sha, target.length(), claimed.first, claimed.second))
+            existing.setLastModified(System.currentTimeMillis())
+            return ArtResult.Ok(StoredArt(sha, existing.length(), claimed.first, claimed.second))
         }
 
         val image: BufferedImage =
@@ -164,17 +172,31 @@ class ArtStore(
         // addressing makes the write idempotent, which is what lets
         // a failed import leave art behind harmlessly. Through a
         // partial file, so a half-written original is never served.
-        if (!target.isFile) {
-            target.parentFile.mkdirs()
-            val partial = File(target.parentFile, "${target.name}.part")
-            source.copyTo(partial, overwrite = true)
-            partial.renameTo(target)
-        }
+        val crop = member.startsWith(PackageInspector.CROP_DIRECTORY)
+        val original = existing ?: webpOriginals.keep(source, kind, sha, image, crop)
 
-        makeCopies(sha, image, target)
+        makeCopies(sha, image, original)
 
-        return ArtResult.Ok(StoredArt(sha, target.length(), image.width, image.height))
+        return ArtResult.Ok(StoredArt(sha, original.length(), image.width, image.height))
     }
+
+    /** Spec 0161 -- a picture's WebP original: made, checked and put in place. */
+    internal val webpOriginals = WebpOriginals(originals, encoder, decoder)
+
+    /** Whether both WebP tools are here: the one-time job (spec 0161) asks before it starts. */
+    internal val toolsReady: Boolean
+        get() = copies.encoderReady && ((decoder as? DwebpDecoder)?.available ?: true)
+
+    /** Spec 0161 -- where a picture's old files go for 30 days: `art/retired/<folder>/xx/<file>`. */
+    internal val retired = File(dataRoot, "art/retired")
+
+    /** Spec 0161 -- the three live folders, for the one-time job. */
+    internal val liveFolders: Map<String, File> get() =
+        mapOf(
+            "original" to originals,
+            "display" to display,
+            "zoom" to zoom,
+        )
 
     /** Spec 0121 -- the table's and the close-up's copies: which files, and making them. */
     internal val copies = PictureCopies(display, zoom, encoder, displayWidth)
@@ -210,10 +232,15 @@ class ArtStore(
         sha256: String,
     ): File = File(File(root, sha256.substring(0, 2)), "$sha256.png")
 
-    /** The stored original, a PNG, (spec 0051) a JPEG or (spec 0147) a WebP; the PNG's path when none exists. */
+    /**
+     * The stored original, a PNG, (spec 0051) a JPEG or (spec 0147) a WebP;
+     * the PNG's path when none exists. Spec 0161: the WebP first -- while the
+     * one-time job converts a picture its old file and the new WebP both exist
+     * for a moment, and the WebP is the one that stays.
+     */
     fun originalPath(sha256: String): File {
         val png = pathFor(originals, sha256)
-        return listOf(png, File(png.parentFile, "$sha256.$JPEG"), File(png.parentFile, "$sha256.$WEBP"))
+        return listOf(File(png.parentFile, "$sha256.$WEBP"), png, File(png.parentFile, "$sha256.$JPEG"))
             .firstOrNull { it.isFile } ?: png
     }
 
