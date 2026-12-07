@@ -5256,7 +5256,11 @@ export function Board({
         waits: true,
         zIndex: Z_RETURN_MARK - 10,
       });
-      // The tile glows while its card is shown (the canvas: up 0.2 s, held, down 0.3 s).
+      // The tile glows while its card is shown: up 0.2 s, held, then down from
+      // paced(120) before the show ends to paced(300) after it -- 0.42 s of
+      // canvas time, about 0.53 s at the table's pace (PACE 1.25). The canvas
+      // said 0.3 s down; the longer fade is kept (owner 2026-12-07, noted in
+      // spec 0088).
       const tileEl =
         typeof document === "undefined"
           ? null
