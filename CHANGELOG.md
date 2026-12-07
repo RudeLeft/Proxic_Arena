@@ -1423,7 +1423,7 @@ your library, Fact or Fiction -- in one tray, as pictures.
 - Impulse's other cards go to the bottom with "Any order", and are no longer asked as "which do you want to draw first?".
 - Brainstorm: the two cards you put back show their number in your hand as you click them, and their order isn't asked again.
 - Scry and surveil: two rows, top and bottom (surveil: top and graveyard). Click a card to move it across; the ones on top are numbered in draw order, "Sooner" moves one up. The old box in the middle of the table is gone.
-- Searching your library: one picture per card with how many ("×4"), lands last, a search box and Spells / Lands. Impulse's four and an opponent's hand (Thoughtseize) show every card; the ones you can't take are dimmed with why ("a land").
+- Searching your library: one picture per card with how many ("�4"), lands last, a search box and Spells / Lands. Impulse's four and an opponent's hand (Thoughtseize) show every card; the ones you can't take are dimmed with why ("a land").
 - Fact or Fiction: the opponent clicks cards between Pile 1 and Pile 2; you see both piles as pictures with "Take this pile".
 - Every card in these trays has its name under it, and the game's internal numbers ("Island (69)") are gone.
 - The gear, Report and "List choices" in the bottom-left corner always stay above a tray, however wide it is.
@@ -1492,44 +1492,41 @@ float in the middle while you pay for them, and trigger storms are calm.
 
 ## 1.23.0 — 2026-10-30
 
-Many triggers at once in two clicks, a new look for the game's questions,
-and the screens Proxic Arena is made for.
+Many triggers at once in two clicks, a new look for the game's questions, and the screens Proxic Arena is made for.
 
 **For whoever runs the server**
 - Nothing to do: no database updates and no new settings.
 
-**Many triggers at once** (Phase 9 group 1, owner 2026-10-30)
+**Many triggers at once (Phase 9, group 1)**
 - Seven Goblins die with Boggart Shenanigans out: two clicks instead of twenty. Copies of one trigger no longer ask which resolves first; the first copy asks for its target in a window beside the stack, with "Same target for all 7" ticked; the first yes offers "Yes to all 7", "Just this one" or "No".
-- Different triggers at once (a Boggart Shenanigans and a Goblin Arsonist) show their cards in a tray along the bottom, each card large enough to read: click them in the order they should resolve, the first one clicked resolves first. Copies of one trigger are one card, "×7" -- also the same trigger of several copies of a card (three Goblin Arsonists dying together).
+- Different triggers at once (a Boggart Shenanigans and a Goblin Arsonist) show their cards in a tray along the bottom, each card large enough to read: click them in the order they should resolve, the first one clicked resolves first. Copies of one trigger are one card, "×7" — also the same trigger of several copies of a card (three Goblin Arsonists dying together).
 - Every yes-or-no question ("Use Boggart Shenanigans?") is now a window beside the stack, showing the card asking and what it would hit, with one gold answer button.
 - The new windows fade while you hold Space, so you can see the table under them.
 
-**Supported screens** (owner 2026-10-30)
+**Supported screens**
 - Proxic Arena is made for desktop and laptop screens 1920×1080 and bigger, up to 4K and ultrawide. Smaller screens, phones and tablets may work but are not supported or tested.
 
 ## 1.22.0 — 2026-10-30
 
-A tidier battlefield: each kind of card on its own lines, busy boards
-kept in order, and tapped cards no longer lose their corners.
+A tidier battlefield: each kind of card on its own lines, busy boards kept in order, and tapped cards no longer lose their corners.
 
 **For whoever runs the server**
 - Nothing to do: no database updates and no new settings.
 
-**A tidier battlefield** (spec 0040, owner 2026-10-30)
+**A tidier battlefield (spec 0040)**
 - Each kind of card has its own lines across the whole table: creatures nearest the middle, then artifacts, enchantments and planeswalkers, then lands at your edge. Lands, creatures and the rest never share a line any more.
 - When a side fills up, cards overlap but always show at least half of themselves (name, picture, power and toughness). A crowded kind takes a line nobody else needs: a creature horde uses the empty artifacts line instead of shrinking.
-- Only then does that side's cards shrink, all together, in steps (90%, 80%, 75%, 70%). Each side is sized on its own, so your opponent's busy board never makes yours smaller, and cards grow back only when there is clear room.
+- Only then do that side's cards shrink, all together, in steps (90%, 80%, 75%, 70%). Each side is sized on its own, so your opponent's busy board never makes yours smaller, and cards grow back only when there is clear room.
 - Tapped cards tilt a gentle 5° and are never cut: their corners used to be trimmed off at the edge of their row.
 
 ## 1.21.0 — 2026-10-29
 
-A Report button on every page: tell us about a problem or suggest an
-idea, with everything needed to find the cause sent along.
+A Report button on every page: tell us about a problem or suggest an idea, with everything needed to find the cause sent along.
 
 **For whoever runs the server**
 - One database update, made by itself on start: a table for reports. Reports' files are kept in the data folder under `bug-reports/`, until an administrator deletes them.
 
-**Report a problem or an idea** (spec 0039, owner 2026-10-29)
+**Report a problem or an idea (spec 0039)**
 - A Report button on every page, beside Sign out, and in a game beside the gear.
 - Report a problem: where you were, what part of the game, which cards, what happened, what you expected, how much it got in the way. A picture of your screen is taken when you press it (untick to leave it out, or add your own).
 - A problem report also sends what your screen did in the last 15 minutes and, from a game, that game's full record, so the cause can be found. The game carries on while you write.
@@ -1538,217 +1535,181 @@ idea, with everything needed to find the cause sent along.
 
 ## 1.20.0 — 2026-10-29
 
-A tidier right-hand column: everything evenly spaced, and a tray for
-each player showing floating mana, counters and markers.
+A tidier right-hand column: everything evenly spaced, and a tray for each player showing floating mana, counters and markers.
 
 **For whoever runs the server**
 - Nothing to do: no database updates and no new settings.
 
-**The right-hand column, evenly spaced** (spec 0038, owner 2026-10-29)
+**The right-hand column, evenly spaced**
 - The player plates, the turn's steps and the action button are spread evenly down the column; nothing is squeezed in the middle any more.
 - Each player has a status tray beside their plate. Tap five Mountains and an Island and it shows the real mana symbols, red 5 and blue 1, while the mana floats.
 - Counters (poison, energy, experience...) show there as chips with their numbers; held markers (Monarch, the initiative, the city's blessing, the Ring) in gold; the command zone (an emblem, the Ring, a dungeon) in purple, listing what is there when clicked.
 - The plates never grow any more: before, a long line of counters could push your plate off the bottom of the screen.
 
-**The Hall** (owner 2026-10-29)
+**The Hall**
 - A name beside a trophy is never cut off: on a laptop screen, one too long for its space now takes a second line instead of ending in "…". Hover it for the whole name.
 
 ## 1.19.0 — 2026-10-29
 
-Big boards made readable: identical cards stack, blockers sit on the
-attackers they block, and a whole stack can block a stack in two clicks.
+Big boards made readable: identical cards stack, blockers sit on the attackers they block, and a whole stack can block a stack in two clicks.
 
 **For whoever runs the server**
 - Nothing to do: no database updates and no new settings.
 
-**Identical cards stack** (spec 0036, owner 2026-10-29)
+**Identical cards stack**
 - Any identical cards now stack into one card with a count, not only basic lands and tokens: four Grizzly Bears show as one card "×4".
 - Any difference splits a stack: tapped or not, attacking and at whom, power and toughness, abilities like flying, counters, damage, summoning sickness, token or real card. Four with flying and four with deathtouch are two stacks of four.
 - At most 15 to a stack: 40 Goblins show as ×15, ×15 and ×10.
 
-**Big combats** (spec 0037, owner 2026-10-29)
-- A blocker now sits on the attacker it blocks, marked BLOCKING, instead of a blue line across the board. Identical blocked pairs stack too.
+**Big combats**
+- A blocker now sits on top of the attacker it blocks, marked BLOCKING, instead of a blue line across the board. Identical blocked pairs stack too.
 - A blocked attacker no longer draws its orange line to you: it is hitting its blockers.
-- Block many at once: click a stack of your creatures, then a stack of attackers, and choose how many to block in the "Block how many?" box. Single cards still block one at a time.
+- Block many at once: click a stack of your creatures, then a stack of attackers, and choose how many in the "Block how many?" box. Single cards still block one at a time.
 
 ## 1.18.0 — 2026-10-29
 
-The game moves faster and asks better: one rule for when the game stops
-for you, with new chances to act at the moments that matter, and an
-action button that says what happens next.
+The game moves faster and asks better: one rule for when the game stops for you, with new chances to act at the moments that matter, and an action button that says what happens next.
 
 **For whoever runs the server**
 - One database update runs by itself on start: everyone's saved stop settings are deleted (there are none any more).
 
-**One rule for when the game stops for you** (spec 0035, owner 2026-10-29)
-- The Stop options are gone from the game menu, and so is "Skip to end of turn". One rule for everyone: the game only stops for you when you hold something you could play and the moment can matter.
-- New chances to act that the old settings skipped: your opponent's end step (flash in a creature, cast a draw spell), before they attack (kill a creature before it swings), the one step a card of yours only works in ("only during your upkeep"), and sacrificing to Ashnod's Altar and the like in answer to a spell.
+**When the game stops for you**
+- The Stop options are gone from the game menu, and so is "Skip to end of turn". There is one rule for everyone: the game only stops for you when you hold something you could play and the moment can matter.
+- New chances to act: your opponent's end step (flash in a creature, cast a draw spell), before they attack (kill a creature before it swings), the one step a card of yours only works in ("only during your upkeep"), and sacrificing to Ashnod's Altar and the like in answer to a spell.
 - The countdown on your own spell or trigger now runs 5 seconds, with the same rings round the button and the card. Clicking the button resolves it at once; clicking a card you could play still stops it.
 
-**The action button and the turn's steps** (spec 0034, owner 2026-10-29)
-- The action button says more: where a pass really lands ("Nothing can attack · to Main 2"), where your opponent goes next, whose spell resolves and at what ("Pat’s Lightning Bolt → you"), the power coming at you and the power that gets through, and who won.
+**The action button**
+- It says more: where a pass really lands ("Nothing can attack · to Main 2"), where your opponent goes next, whose spell resolves and at what ("Pat’s Lightning Bolt → you"), the power coming at you and the power that gets through, and who won.
 - While you wait it says what your opponent is doing when the screen shows it ("Pat is choosing blockers").
-- A new look for the button: dark and rounded with a gold edge and a coin that shows what pressing does (an arrow, a sword, a shield, an X, or the countdown's seconds). Combat is red, Cancel silver.
-- The turn's steps are gems on a rail. The bright gem slides smoothly to the step the game is in; at a new turn the steps dim and it starts again from the top.
+- A new look: dark and rounded with a gold edge and a coin that shows what pressing does (an arrow, a sword, a shield, an X, or the countdown's seconds). Combat is red, Cancel silver.
+
+**The turn's steps**
+- The steps are gems on a rail. The bright gem slides smoothly to the step the game is in; at a new turn the steps dim and it starts again from the top.
 - The line above the steps reads "Your turn" or "Opponent’s turn".
 
 ## 1.17.0 — 2026-10-29
 
-The table dressed up: the green battlefield becomes lit velvet, and your
-opponent's hidden cards show the Proxic card back.
+The table dressed up: the battlefield becomes lit velvet, and your opponent's hidden cards show the Proxic card back.
 
-**For whoever runs the server**
-- Nothing to do: no database updates and no new settings.
+**The table**
+- The green battlefield has a brushed-velvet texture, evenly lit, with a deep shadow and a faint gold rim round its edge.
 
-**The battlefield as lit velvet** (spec 0033, owner 2026-10-29)
-- The green table has a brushed-velvet texture, evenly lit, with a deep shadow and a faint gold rim round its edge.
-
-**The Proxic card back** (spec 0031 Amendment 1, owner 2026-10-29)
+**The Proxic card back**
 - Your opponent's hand at the top of the board shows the Proxic card back, turned round as if held across the table.
 - Face-down cards on the table (a morph, a manifest) show the same back.
 
+**For whoever runs the server**
+- Nothing to do: no database updates and no new settings.
+
 ## 1.16.0 — 2026-10-29
 
-A new look for the game screen: the stack fanned out so every card shows,
-player plates with pictures for library, graveyard and exile, the turn's
-steps beside the plates, your opponent's hand along the top, the font
-Magic cards use for their names, and a new life banner.
+A new look for the game screen.
+
+**What's changed**
+
+**The stack**
+- Every spell and ability on the stack now shows, fanned at the right edge of the board so each name is visible, numbered in the order they resolve.
+- Your cards are edged gold and your opponent's red, with the caster's picture beside each. Point at one to see what it targets; click it for a close look.
+- When something resolves it glows, a spark runs to its target, then it leaves. A ring counts down the two-second auto-pass when you're asked to respond.
+
+**Player plates**
+- Each player sits on a raised plate: picture with its Hall ring, name and Champion's Belt, and the life total in a new gold-and-velvet banner that glows on that player's turn.
+- Library runs across the top of each plate, Graveyard and Exile beneath, each with a picture faded behind its count.
+
+**The turn**
+- The steps of the turn moved from the bar over the board to a ladder between the two plates: the step you're in is gold, the ones passed are dimmed, and in combat it says Attackers, Blockers or Damage.
+
+**Your opponent's hand**
+- Drawn at the top of the board as card backs, the mirror of your own hand. A card they've shown you is face up there; click it to look.
+
+**Looks**
+- Card names, numbers, player names and the big words on the game screen use the font Magic cards use for their names. Every other page keeps its font.
+- A new Champion's Belt mark beside the holder's name, everywhere it shows.
+- The chat icon by the gear is gone; the Game chat tab pulses when there's a new message.
+
+**Account page**
+- Changing your email address no longer asks for your password.
 
 **For whoever runs the server**
 - Nothing to do: no database updates and no new settings.
 
-**Account page** (owner, 2026-10-28)
-- Changing your email address no longer asks for your password. The old address is still told.
-- The gold ring around the avatar you've chosen fits the picture instead of stretching into an oval.
-
-**Game screen** (owner, 2026-10-28)
-- The chat icon by the gear is gone. The Game chat tab on the left edge pulses when the other player says something.
-- The player panels show just the name and the Champion's Belt; "Opponent", "You" and "active turn" are gone (the gold ring on the life total still shows whose turn it is). The picture wears the same gold, silver or bronze ring as in the lobby.
-- The graveyard count fits in its box, two digits included.
-
-**Player plates** (spec 0029, owner 2026-10-28)
-- Each player in the game's right-hand column sits on a raised plate: picture with its Hall ring, name and Belt, life in a red banner.
-- Hand, library, graveyard and exile are big tiles with an icon, a large count and the word. Whose turn it is: the plate's top edge and the banner turn gold.
-
-**Card-title font and life banner** (spec 0032, owner 2026-10-28)
-- On the game screen, card names and type lines, power/toughness, counts, player names, the life total and the big words are in the font Magic cards use for their names. Everything else, and every other page, keeps its current font; no wording changed.
-- The life total sits in a new banner: a gold frame, red velvet and rubies. It glows gold on that player's turn.
-
-**Belt mark and zone pictures** (spec 0031, owner 2026-10-28)
-- The small Champion's Belt beside the holder's name is a new gold belt, drawn bolder so it reads at that size. The Hall of Champions keeps its big belt.
-- The Library, Graveyard and Exile tiles on the player plates show new pictures (card backs, a tombstone, a portal) faded behind the count. Library runs across the top of each plate, Graveyard and Exile side by side beneath.
-- Your opponent's hand is drawn at the top of the board as card backs, the mirror of yours at the bottom. A card they've shown you is face up there; click it to look.
-
-**The turn ladder** (spec 0030, owner 2026-10-28)
-- The steps of the turn moved from the bar across the top of the board to a ladder between the two player plates: the turn number, whose turn it is, then Untap to Cleanup, top to bottom.
-- The step the game is in is gold and the steps already passed are dimmed; in combat it also says Attackers, Blockers or Damage. The top of the board is left to the cards.
-
-**The stack as a cascade** (spec 0028, owner 2026-10-28)
-- Every spell and ability on the stack shows, fanned at the right edge of the board so each name is visible, numbered in the order they resolve.
-- Your cards are edged gold and your opponent's red, with the caster's picture beside each. Point at one to see what it targets; click it for a close look.
-- An ability has a faint line back to the card it came from. Resolving, a card glows, a spark runs to its target, then it leaves.
-- When you are asked to respond, a ring round the front card counts down the two-second auto-pass.
-
 ## 1.15.0 — 2026-10-28
 
-Password resets by email, every linked computer on the Admin page, 132
-new avatars, and a new invitation email.
+Password resets by email, every linked computer on the Admin page, 132 new avatars, and a new invitation email.
 
-**For whoever runs the server**
-- Three database updates run by themselves on start: email addresses on
-  accounts and password reset links, the address a linked computer last
-  connected from, and room for 132 avatars.
-- Password resets send with the email account on the Admin page's Email
-  tab. No new settings.
-
-**Password resets by email** (spec 0026, owner 2026-10-28)
+**Password resets**
 - The Admin page no longer sets passwords. **Send password reset** emails the player a link that works once, for an hour, and they choose their own password.
+- The reset page doesn't show whose account it is. The email tells the player their username.
 - Each account has an email address: the one it was invited with, or one added on the Account page (it asks for your password) or by an administrator.
 - After every password change, the player gets a "Your password was changed" email.
 
-**Linked computers on the Admin page** (spec 0027, owner 2026-10-28)
-- A new **Computers** tab lists every computer linked to the Deck Builder: whose it is, its name, when it was linked, and when and from where it was last used.
+**Linked computers**
+- A new **Computers** tab on the Admin page lists every computer linked to the Deck Builder: whose it is, its name, when it was linked, and when and from where it was last used.
 - **Remove** asks first, then ends that computer's link. The player's decks already on Arena stay.
 - Each account shows how many computers it has linked, and Manage → **Linked computers** opens just theirs.
 
-**Avatars** (owner, 2026-10-28)
-- A new set of 132 avatars replaces the old 50. A player who had chosen one keeps its number, so it shows the new picture with that number.
+**Avatars**
+- 132 new avatars replace the old 50. A player who had chosen one keeps its number, so it shows the new picture with that number.
 - On the Account page the avatars fold away: **Choose an avatar** opens them, and picking one saves it and folds them again.
 
-**Password reset page** (owner, 2026-10-28)
-- The page no longer shows whose account the link is for.
+**Invitation email**
+- A new look with the Proxic Arena logo and a "Welcome to Proxic Arena" heading.
+- It links to the newest Proxic Deck Builder and explains how to link a computer to Arena.
+- It no longer names who sent the invitation.
 
-**Hall of Champions** (owner, 2026-10-28)
+**Hall of Champions**
 - The leaderboard's deck icon is the same size as the player's picture.
 
-**Invitation email** (owner, 2026-10-28)
-- A new look with the Proxic Arena logo, and a "Welcome to Proxic Arena" heading.
-- It links to the newest Proxic Deck Builder and explains how to link a computer to Arena.
-- It no longer names who sent the invitation. The subject line is "Your invitation to Proxic Arena".
+**For whoever runs the server**
+- Three database updates run by themselves on start: email addresses on accounts and reset links, where a linked computer last connected from, and room for 132 avatars.
+- Password resets use the email account on the Admin page's Email tab. No new settings.
 
 ## 1.14.0 — 2026-10-28
 
-The Hall of Champions is tidied up: a leaderboard that spreads out,
-bigger trophies and a wider Belt, and losses in red.
+The Hall of Champions is tidied up: a leaderboard that spreads out, bigger trophies and a wider Belt, and losses in red.
+
+**Hall of Champions**
+- "This season" and "All time" no longer touch.
+- On wider screens the leaderboard's column titles spread across the table instead of bunching up on the right.
+- Every badge shows. A row with many badges wraps onto a second line.
+- The Champion's Belt box is wider, and on a big screen the trophies fill their boxes.
+- A loss is red rather than pink, with a green for wins to match.
 
 **For whoever runs the server**
 - No database changes and no new settings.
 
-**Hall of Champions tidy-up** (owner, 2026-10-28)
-- "This season" and "All time" no longer touch.
-- On wider screens the leaderboard's column titles spread across the
-  table instead of bunching up on the right, and every badge shows (a
-  row with many wraps onto a second line).
-- The Champion's Belt box is wider, and on a big screen the trophies
-  fill their boxes.
-- A loss is red rather than pink, with a green for wins to match.
-
 ## 1.13.0 — 2026-10-28
 
-Players keep the printing they picked, and the Deck Builder's swapped-in
-printings come from ordinary sets.
+Players keep the printing they picked, and when the Deck Builder does swap a printing, it picks one from an ordinary set.
+
+**Keep the printing you picked**
+- A deck may hold any printing of a card Arena can play, even one from a promo or special set Arena has never heard of. The deck keeps that printing and its picture, and in a game the card plays like any other copy of it.
+- Still refused: a card Arena can't play at all, and the 24 cards whose printing changes what they do (the Attractions, Everythingamajig, Garbage Elemental and Sly Spy) when the printing isn't one Arena has.
+
+**Ordinary sets first**
+- When the Deck Builder has to swap a printing, it now picks one from a regular set instead of the newest special edition. For example, Lightning Bolt now comes from Avatar: The Last Airbender Eternal rather than a collector printing.
+- Nothing in a game changes.
 
 **For whoever runs the server**
-- No database changes and no new settings. The deck rules are rebuilt
-  once after the update (a few seconds), and linked Deck Builders pick
-  up the new copy on their next export.
-
-**Keep the printing you picked** (owner, 2026-10-27, spec 0024)
-- A deck may hold any printing of a card Arena can play, even one from a
-  promo or special set Arena has never heard of. The deck keeps that
-  printing and its picture, and in a game the card plays like any copy
-  of it.
-- Still refused: a card Arena cannot play at all, and the 24 cards whose
-  printing changes what they do (the Attractions, Everythingamajig,
-  Garbage Elemental and Sly Spy) when the printing is not one Arena has.
-
-**Ordinary sets first** (owner, 2026-10-27, spec 0023)
-- When the Deck Builder does have to swap a printing, it now picks one
-  from a regular set rather than the newest special edition (Lightning
-  Bolt: Avatar: The Last Airbender Eternal instead of a collector
-  printing). Nothing in a game changes.
+- No database changes and no new settings.
+- The deck rules are rebuilt once after the update, which takes a few seconds. Linked Deck Builders pick up the new copy on their next export.
 
 ## 1.12.0 — 2026-10-27
 
-Admin's column titles line up with their data, and the project now
-watches for new Forge releases and says what moving to one would mean.
+Admin's column titles line up with their data, and the project now watches for new Forge releases and says what moving to one would mean.
+
+**Admin**
+- Every list's column titles sit directly over their data: Manage under Actions on Accounts, Download record under Record on Games.
+- Download record no longer wraps a long size ("2.5 MB") onto a second line.
+- "Last attempt" on Sign-ins fits on one line.
+
+**Forge release watch**
+- Every Monday, GitHub checks whether Forge (the rules engine Proxic Arena plays on) has a release newer than ours.
+- If it has, one issue on the project says what moving to it would mean: new questions players would be asked, whether our Forge fixes still apply, new cards and sets, and any new cards whose printing changes what they do.
+- Nothing on the site changes until we decide to move.
 
 **For whoever runs the server**
-- No database changes and no new settings. The Forge release watch runs
-  on GitHub, not on your server.
-
-**Forge release watch** (owner, 2026-10-27, spec 0025)
-- For whoever runs the server: every Monday GitHub checks whether Forge
-  has a release newer than the one Proxic Arena plays. If it has, one
-  issue on the project says what moving to it would mean (new questions
-  for players, whether our Forge fixes still apply, new cards and sets,
-  cards whose printing changes what they do). Nothing on the site
-  changes until you decide to move.
-
-**Admin columns line up** (owner, 2026-10-27)
-- Every Admin list's column titles now sit directly over their data:
-  Manage under Actions, Download record under Record (and no longer
-  wrapping "2.5 MB" onto a second line), and "Last attempt" on one line.
+- No database changes and no new settings. The Forge release watch runs on GitHub, not on your server.
 
 ## 1.11.0 — 2026-10-27
 
@@ -1810,293 +1771,222 @@ deck that exports is a deck that uploads.
 
 ## 1.9.0 — 2026-10-27
 
-Polish across the lobby, the Hall of Champions, the Deck Depot and
-Admin: the deck check both players can see, a mini Champion's Belt by
-the holder's name, one set of picture sizes, and tidier Admin lists.
+Polish across the lobby, the Hall of Champions, the Deck Depot and Admin: the deck check both players can see, a mini Champion's Belt by the holder's name, one set of picture sizes, and tidier Admin lists.
+
+**In the lobby**
+- Both players now see "Checking both decks…" from the moment the host presses Start, in the same dashed box as "Waiting for you to be ready".
+- The deck dropdown: the deck's icon no longer covers its name, decks read "Blue White Choices (60 Cards)", and "Choose a deck" can't be picked once the list is open.
+- A mini Champion's Belt sits beside the holder's name in the Players list, room cards, chat and on the game's life totals.
+- Pictures in the Players list and chat, and deck icons in rooms, are bigger and the same size.
+
+**Hall of Champions**
+- The 1st to Last places line up, each with its own colour (gold, silver, bronze, green), and the places and Belt holder have bigger pictures.
+- Badges are in title case and tell you how they were earned when you hover over them.
+- An "i" by Leaderboard explains how the rating works.
+- The leaderboard's columns have more room on the left.
+
+**Deck Depot**
+- A wider Deck Library, with View and Delete on one line and bigger deck icons.
+- The players a deck is shared with show at the same picture size as the lobby.
+
+**Admin**
+- Every list has named columns.
+- A finished game says who won in words ("RudeLeft won on turn 19 · Pat conceded").
+- In Rooms, "Waiting for a player" now fits its box, like every other status.
+- The server's health is a pill beside the Server tab's title, and a red dot on that tab warns of a problem from any tab.
 
 **For whoever runs the server**
 - No database changes and no new settings.
 
-**Lobby, Hall of Champions, Deck Depot and Admin fixes** (owner,
-2026-10-27, spec 0019)
-- Both players now see "Checking both decks…" from the moment the host
-  presses Start, in the same dashed box as "Waiting for you to be ready".
-- The deck dropdown: the icon no longer covers the name, decks read
-  "Blue White Choices (60 Cards)", and "Choose a deck" can't be picked
-  once the list is open.
-- A mini Champion's Belt beside the holder's name: in the Players list,
-  rooms, chat and on the game's life totals.
-- Pictures in the Players list and chat, and deck icons in rooms, share
-  one bigger size.
-- Hall of Champions: the places line up and each has its colour (gold,
-  silver, bronze, green); badges are in title case and say how they were
-  earned when you hover them; an "i" by Leaderboard explains the rating;
-  the leaderboard has more room on its left.
-- Deck Depot: a wider Deck Library, View and Delete on one line, bigger
-  deck icons.
-- Admin: every list has named columns, and a finished game says who won
-  in words ("RudeLeft won on turn 19 · Pat conceded").
-
-**Picture sizes and Admin tidy-ups** (owner, 2026-10-26, spec 0020)
-- Pictures everywhere use the lobby's two sizes: the Hall of Champions'
-  places and Belt holder are as big as a room's seats, and the Hall's
-  side lists, Admin's accounts and Deck Depot's "Shared with" match the
-  Players list.
-- Admin → Rooms: "Waiting for a player" now fits its box, like every
-  other status.
-- Admin: the server's health is a pill beside the Server tab's title,
-  and a red dot on that tab warns of a problem from any tab.
-
 ## 1.8.0 — 2026-10-26
 
-The Hall of Champions gets its own page, with monthly seasons, a fair
-rating and the Champion's Belt; and every page's text is bigger and
-even.
+The Hall of Champions gets its own page, with monthly seasons, a fair rating and the Champion's Belt; and every page's text is bigger and even.
+
+**The Hall of Champions page**
+- The trophies have their own page, Hall of Champions, in the top bar. The lobby no longer shows them.
+- Players are ranked by a rating, so playing more never beats playing well. A win moves you up and a loss down, more for beating a stronger player. Five games in a season to be ranked.
+- Seasons last a month. When one ends, 1st, 2nd, 3rd and Last place get the trophies and keep them under Past seasons; then everyone starts again at 1000. All-time standings have their own tab.
+- The Champion's Belt: beat whoever holds it, in any game, and it's yours. A holder who doesn't play for 14 days hands it to the season leader.
+- Badges (On fire, Giant slayer, Speed demon, Never conceded, Deck master), records, rivalries, your rival, and the latest results.
+- The whole page fits one screen on a computer; on a phone it stacks.
+- A player's deck name and icon can now be seen by others on the Hall. The cards in it stay private unless shared.
+
+**Bigger, more even text**
+- Everyday text is 16px (it was mostly 12–13px), and nothing anywhere is smaller than 12px.
+- One set of seven sizes replaces 22 different ones, so the same kind of text looks the same on every page, the game screen included. Card text on the board is unchanged.
+- If you set your browser's text size bigger, Proxic Arena follows it.
+
+**Smaller things**
+- The Email account tab on the Admin page no longer shows the Gmail help paragraph.
+- Behind the scenes, the server's tests run more than twice as fast, so updates reach you sooner.
 
 **For whoever runs the server**
-- Seasons change at midnight by the server's clock. Set `TZ` (for
-  example `TZ: America/Denver`) in the `arena-server` environment so
-  that's your midnight; it defaults to UTC.
+- Seasons change at midnight by the server's clock. Set `TZ` (for example `TZ: America/Denver`) in the `arena-server` environment so that's your midnight; it defaults to UTC.
 - No database changes.
-
-**The Hall of Champions page** (owner, 2026-10-27, spec 0018)
-- The trophies have their own page, Hall of Champions, in the top bar;
-  the lobby no longer shows them.
-- Ranked by a rating, so playing more never beats playing well: a win
-  moves you up and a loss down, more for beating a stronger player.
-  Five games in a season to be ranked.
-- Monthly seasons: when a month ends, 1st, 2nd, 3rd and Last place get
-  the trophies and keep them in Past seasons; then everyone starts
-  again at 1000. All-time standings stay on their own tab.
-- The Champion's Belt: beat whoever holds it, in any game, and it's
-  yours. A holder who doesn't play for 14 days hands it to the season
-  leader.
-- Badges (On fire, Giant slayer, Speed demon, Never conceded, Deck
-  master), records, rivalries, your rival, and the latest results.
-- A player's deck name and icon can now be seen by others on the Hall;
-  the cards in it are still private unless shared.
-- The Email account tab on the Admin page no longer shows the Gmail
-  help paragraph.
-
-**Bigger, more even text** (owner, 2026-10-26, spec 0017)
-- Every page reads more easily: everyday text is 16px (it was mostly
-  12-13px), and nothing anywhere is smaller than 12px (some labels
-  were 8px).
-- One scale of seven sizes replaces 22 different ones, so the same
-  kind of text looks the same on every page, the game screen included.
-  The text on the cards on the board is unchanged.
-- If you set your browser's text size bigger, Proxic Arena follows it.
 
 ## 1.7.0 — 2026-10-26
 
-A polished lobby: room cards anybody can read, Ask to join, and the
-Hall of Champions across the top.
+A polished lobby: room cards anybody can read, Ask to join, and the Hall of Champions across the top.
 
-**The lobby, polished; a clearer room list; Ask to join** (owner,
-2026-10-26, spec 0016)
-- The Hall of Champions is a strip across the top of the lobby: four
-  equal places with full-size trophies, each saying "Won 6 of 9 games",
-  with no title in the way.
-- Every room is a card anybody can read: who is in each seat (✓ when
-  ready), an open seat, or "Held for Pat", and where it stands — "1 seat
-  open", "Waiting on Pat's answer", "Choosing decks", "In a game". Rooms
-  you are invited to come first, then rooms with a free seat.
-- **Ask to join**: a room with a free seat can be asked for. The host
-  gets "Pat would like to join your room" with Accept and Decline.
-- An invitation reads "RudeLeft has invited you to join Friday Night",
-  with Accept and Decline on the card; whoever is turned down — an
-  invitation or a request — gets a pop-up saying so.
-- Notices now sit in the top bar, so nothing on the page jumps when one
-  goes. On any page but the Lobby, an invitation or a request can be
-  answered right there.
-- In your room: no extra lines under the deck, Ready and Start; the
-  Start button says what it is waiting for ("Waiting for Pat to be
-  ready"); both players see "Checking both decks…" once the host starts;
-  bigger pictures on the seats; no "you, host" or "Your room" labels.
+**The room list**
+- Every room is a card anyone can read: who is in each seat (✓ when ready), an open seat, or "Held for Pat" when an invitation is waiting.
+- A coloured line says where the room stands: "1 seat open", "Waiting on Pat's answer", "Choosing decks", "Starting…" or "In a game".
+- Rooms you're invited to come first, then rooms with a free seat, then full rooms, then rooms in a game.
+
+**Ask to join**
+- A room with a free seat has an "Ask to join" button. The host gets "Pat would like to join your room" with Accept and Decline, and can also answer right on the open seat.
+- You can take a request back with Cancel until it's answered.
+
+**Invitations**
+- An invitation reads "RudeLeft has invited you to join Friday Night", with Accept and Decline on the card.
+- Whoever is turned down, an invitation or a request, gets a pop-up saying so.
+
+**The top bar**
+- Notices now sit in the top bar, between the page links and the Connected pill, so nothing on the page jumps when one goes away.
+- On any page but the Lobby, an invitation or a request to join can be answered right there.
+
+**The Hall of Champions**
+- One strip across the top of the lobby: 1st, 2nd, 3rd and Dead last, every trophy at full size.
+- Each place says its record the same way: "Won 6 of 9 games".
+
+**Your room**
+- Fewer words: nothing under the deck, Ready and Start steps, and no "you, host" or "Your room" labels.
+- The Start button says what it's waiting for ("Waiting for Pat to be ready"), and both players see "Checking both decks…" once the host starts.
+- Bigger pictures on the seats.
+
+**In a game**
 - The game chat has no Close button: its tab opens and closes it.
+
+**For whoever runs the server**
+- No database changes. Nothing to do but update.
 
 ## 1.6.0 — 2026-10-26
 
 Card close-ups appear whole: never drawn from the top down.
 
-**Card close-ups without the paint-in** (owner, 2026-10-26, spec 0015)
-- Zooming into a card no longer draws it from the top down: the table's
-  picture shows at once, and the sharp one takes its place in one step
-  when it has arrived whole.
-- During a game the close-ups of the cards in view are fetched quietly
-  ahead, so most zooms are sharp at once; in the Deck Depot, so are the
-  cards either side.
-- Close-ups are now about seven times lighter. Pictures imported earlier
-  get their lighter copy by themselves, in the background, on the first
-  start.
+**Zooming into a card**
+- A zoomed card, in a game or in the Deck Depot, shows the table's picture at once, and the sharp picture takes its place in one step once it has fully arrived. No more card painting in strips from the top.
+- During a game the close-ups of the cards you can see (your hand, the battlefield, the stack) are fetched quietly ahead, a couple at a time, so most zooms are sharp straight away.
+- In the Deck Depot the cards either side of the open one are fetched ahead, so stepping with the arrow keys is sharp at once.
+
+**Lighter pictures**
+- Close-ups are now about seven times lighter: around 250 KB instead of about 1.6 MB, with the same size and detail.
+
+**For whoever runs the server**
+- The lighter copy is made when a deck is imported. Cards imported before this update get theirs by themselves, once, in the background on the first start; the server starts as before.
+- Until a card's lighter copy exists, its zoom uses the original scan, as before.
 
 ## 1.5.0 — 2026-10-26
 
-Accounts by invitation: invite someone by email, and they choose their
-own username and password.
+Accounts by invitation: invite someone by email, and they choose their own username and password.
 
-**Accounts by invitation** (owner, 2026-10-25, spec 0014)
-- The Admin page's "New account" is now "Invite": enter an email address
-  and choose player or administrator. The person gets a link that works
-  once, for 48 hours, and chooses their own username (suggested from
-  their email) and password, then lands in the Lobby.
-- Invitations are listed under Accounts, with Send again and Cancel, and
-  who joined as whom.
-- The server emails the link once an email account is set up on the
-  Admin page's new **Email account** tab (server, port, username,
-  password, From, and a test email that says what went wrong if it
-  fails). The password is stored encrypted and never shown again; to
-  change provider, fill the tab in again. Until then, and always as a
-  backup, the Admin page shows the link to copy and send yourself.
-- Every dead or wrong link reads the same, guessing is slowed down, and
-  only a scrambled copy of each link's code is kept.
+**Inviting someone**
+- On the Admin page, "New account" is now "Invite": enter an email address and choose player or administrator.
+- They get a link that works once, for 48 hours. It opens "Create your account", where they choose their own username (suggested from their email) and password, then land in the Lobby.
+- Invitations are listed under Accounts: who hasn't answered yet, with Send again and Cancel, and who joined as whom.
+- The link is always shown once to the administrator too, with Copy, so it can be sent by text or message if the email doesn't arrive.
+
+**The Email account tab**
+- A new Admin tab for the account invitations are sent from: email server, port, security, username, password and From, with a "Use Gmail's" shortcut.
+- "Send a test email" says whether it worked, and if not, why: a refused password, a server that can't be found or reached, a failed secure connection.
+- The password is stored encrypted and never shown again, on any page or in any log. To change provider, fill the tab in again.
+
+**Safety**
+- Each link's code is long and random, and only a scrambled copy is kept. A link dies when it's used, cancelled, replaced or 48 hours old.
+- Every dead or wrong link reads the same "This invitation is no longer valid", and guessing is slowed down.
+- A stranger with a link sees only the sign-up page; everything else still asks them to sign in.
+
+**For whoever runs the server**
+- Two small database changes apply by themselves on start: invitations, and the email account's settings.
+- The email password is encrypted with a key made from PROXIC_SESSION_SECRET: if that secret is ever changed, type the email password into the Email account tab again.
+- The PROXIC_SMTP_* settings still work as a fallback; the Email account tab's settings win.
 
 ## 1.4.0 — 2026-10-25
 
-The game on its own page with its own chat, pictures by the life
-totals, and a clearer start for the player who joined.
+The game on its own page with its own chat, pictures by the life totals, and a clearer start for the player who joined.
 
-**The game screen** (owner, 2026-10-25, spec 0013)
-- The game has its own page: refreshing during a game shows the game
-  straight away, never the lobby first.
-- A game chat of its own, just for the two players, with everything the
-  lobby chat has (times, bubbles, emoji, reactions, "New"). A tab on its
-  edge opens and closes it; Close sits beside Send. It is gone once you
-  leave the game, and the lobby chat is not shown in a game.
-- Each player's picture beside their life total.
-- The gear menu says what each option does; "Stops" is now "Stop
-  options".
-- While the game loads, the gear and chat icons wait for the board (the
-  gear comes back if loading takes unusually long, so a stuck start can
-  still be abandoned).
-- In a room, the player who joined sees "Waiting for the host" in a box
-  that is plainly not a button, then "Loading…" once the host starts;
-  the "Both decks are being checked" sentence is gone.
+**The game**
+- The game has its own page: refreshing during a game brings the game straight back, without the lobby flashing up first.
+- A game chat just for the two players, with everything the lobby chat has: times by the names, bubbles, emoji, reactions and the "New" marker. A "Game chat" tab on the left edge opens and closes it, and Close sits beside Send. It goes away once you leave the game, and the lobby chat is not shown during a game.
+- Each player's picture sits beside their life total; the number stays as clear as before.
+- The gear menu says what each option does. "Stops" is now "Stop options".
+- While a game loads, the gear and chat icons wait for the board. If loading takes unusually long, the gear comes back so a stuck start can still be abandoned.
+
+**Starting a game**
+- The player who joined a room sees "Waiting for the host" in a box that is plainly not a button, and "Loading…" once the host presses Start.
+- The "Both decks are being checked" sentence is gone.
+
+**For whoever runs the server**
+- No database changes in this release.
 
 ## 1.3.0 — 2026-10-25
 
-Who is here and who is winning, an icon for every deck, a redesigned
-Admin page, and a site that shows strangers nothing but the sign-in
-screen.
+Who is here and who is winning, an icon for every deck, a redesigned Admin page, and a site that shows strangers nothing but the sign-in screen.
 
-**Online, away, offline** (spec 0009)
-- Every avatar in the lobby wears a small badge: a green dot when
-  someone is here, a yellow clock when they have been idle for 5 minutes
-  ("Away 7 min"), a grey ✕ when they are offline ("last seen 2h ago").
-- On the Players list, on the seats in your room and beside chat.
+**Hall of Champions**
+- A new lobby panel: the Reigning Proxic Champion with the gold trophy, 2nd and 3rd with silver and bronze, and a special trophy for dead last.
+- Ranked by games won. Only games that finished with a result count; an abandoned or broken game counts for nobody. You can only be dead last after 5 finished games.
+- The top three and dead last wear a gold, silver, bronze or muddy ring with a medal on their picture, in the player list, on room seats and in chat.
 
-**Admin, redesigned** (spec 0010)
-- One centred page: a health pill ("Healthy · v1.2.0 · 512116e" -- the
-  long build id is gone), five tiles (online now, accounts, rooms in
-  use, games today, sign-ins today) and tabs for Accounts, Rooms, Games,
-  Sign-ins and Server; the open tab stays in the address.
-- Accounts as a table with avatars and online/away badges, one Manage
-  menu per row, disabled accounts folded away, New account in a dialog.
-- Games say how they ended in plain words; sign-ins are grouped by
-  person, with names that never got in at the top in red.
+**Deck icons**
+- Every deck has a round icon, chosen from 100.
+- A new import suggests one from the deck's colours (red gets Fire, blue-black the Eye, and so on); keep it or pick another. "Change icon" changes it any time.
+- Shown beside each deck in the Deck Depot, large on the open deck, and in your deck dropdown in a room. A deck shared with you shows its owner's icon; the other player never sees yours.
 
-**Hall of Champions** (owner, 2026-10-25, spec 0011)
-- A new lobby panel: the Reigning Proxic Champion (most wins, gold
-  trophy), 2nd and 3rd (silver and bronze), and dead last (the fewest
-  wins, once you have finished 5 games). Only finished games count; an
-  abandoned or broken one counts for nobody.
-- Those four wear a gold, silver, bronze or muddy ring with a medal on
-  their picture across the lobby: the player list, room seats and chat.
+**Online, away, offline**
+- Every lobby picture has a badge: a green dot when someone is here, a yellow clock after 5 minutes idle ("Away 7 min"), a grey ✕ when offline ("last seen 2h ago").
 
-**Deck icons** (owner, 2026-10-25, spec 0012)
-- Every deck has an icon, from the owner's set of 100. A new import
-  suggests one from the deck's colours (red gets Fire, blue-black the
-  Eye, and so on) and lets you choose; "Change icon" changes it later.
-- Shown beside each deck in the Deck Depot, large on the open deck, and
-  in your room's deck dropdown. A deck shared with you shows its
-  owner's icon.
+**Admin, redesigned**
+- One page with a health pill, five tiles (online now, accounts, rooms, games today, sign-ins today) and tabs for Accounts, Rooms, Games, Sign-ins and Server.
+- Accounts with pictures and badges and one Manage menu each; games say how they ended in plain words; sign-ins are grouped by person.
 
-**Admin and Account touches** (owner, 2026-10-25)
-- Admin and Account no longer repeat their name as a title; the health
-  pill keeps its place on Admin.
-- The last administrator reads "Last Administrator: Cannot Remove".
-- A room's status fits its box ("Waiting for a player"), on a phone too;
-  every "Download record" button is one size, so the rows line up.
-- A room an administrator closes says "An administrator closed this
-  room." -- to the host and whoever had the other seat, nobody else.
+**Sign in and safety**
+- Someone who is not signed in sees the sign-in screen and nothing else: not the version, not the server's health, not the other pages.
+- Signing in always takes you to the Lobby; a mistyped address goes to Sign in, or the Lobby when signed in.
 
-**Sign in, addresses and refreshing** (owner, 2026-10-24)
-- Somebody who is not signed in sees the sign-in screen and nothing
-  else: not the version, not the server's health, not the other pages'
-  code. Every other address gives them the same "Sign in to continue",
-  so nothing behind it can be mapped. The health checks answer only
-  from inside the server's own container.
-- Signing in always lands in the Lobby -- also from an old link that
-  names another page. The sign-in page no longer says how accounts are
-  made.
-- An address that is not a page goes to Sign in (or the Lobby when
-  signed in), never to a developer placeholder.
-- Refreshing looks like a refresh: no "Reconnecting…" flash as the old
-  page goes, no "Connecting…" or "nobody here" before the lists arrive,
-  and no loading ring for a game that draws at once. A real outage
-  still shows after a second.
-- The game's loading screen no longer has the logo in its corner; the
-  menu reads Lobby, Deck Depot, Account, Admin.
+**Smaller touches**
+- Refreshing a page no longer flashes "Reconnecting…" or "nobody here" before the lists arrive.
+- The menu reads Lobby, Deck Depot, Account, Admin. The game's loading screen has no logo in its corner.
+- Chat no longer posts lobby news, and the invitation and chat wording is shorter and clearer.
+- The connection pill notices a network that drops silently and says "Reconnecting…" within a minute.
+- An administrator closing a room tells only the people in it: "An administrator closed this room."
 
-**Deck Depot and lobby touches** (owner, 2026-10-24)
-- Card names line up under their pictures; "Shared with" shows avatars;
-  the import box no longer lists the format rules; with no decks, the
-  lobby links "Go to Deck Depot to Import a Deck".
-- The connection pill now notices a network that drops silently (Wi-Fi
-  off, a laptop asleep) and says "Reconnecting…" within a minute.
-
-**Tidier chat and invitations** (owner, 2026-10-24)
-- Chat no longer posts lobby news ("Pat joined RudeLeft's room"), and an
-  empty chat is simply empty. The message box says "Type a message...".
-- The invitation box reads: "One seat is open and held for you. To
-  decide later, close this window. You can accept anytime from the room
-  list." An invited seat says "Invited: Accept Pending". A withdrawn
-  invitation no longer adds a second line.
+**For whoever runs the server**
+- A small database change applies by itself on start: each deck's colours and icon. Older decks work out their colours once, in the background, shortly after the update.
+- The health checks now answer only from inside the server's container (Docker's own check uses them as before).
 
 ## 1.2.0 — 2026-10-24
 
-A new look for the lobby, a friendlier chat, and a Deck Depot where you
-can see your cards up close.
+A new look for the lobby, a friendlier chat, and a Deck Depot where you can see your cards up close.
 
-**The lobby, redesigned** (spec 0006)
-- Players, your room and chat side by side; on a phone, stacked with your
-  room first, and a menu button for the pages.
-- Online players first; offline accounts fold under "Offline".
-- Your room says where things stand in plain words ("Choosing decks",
-  "Ready to start") and walks you through three steps: your deck, ready,
-  start. Each seat shows the player and ✓ Ready.
-- Avatars: choose yours on the Account page from 50 portraits; it shows
-  beside your name in the lobby, on your seat and in chat.
-- A room shows when it will close only in its last 3 hours.
+**The lobby, redesigned**
+- Players, your room and chat side by side; on a phone they stack with your room first, and the pages sit behind a menu button.
+- Online players first; offline accounts fold away under "Offline".
+- Your room says where things stand in plain words ("Choosing decks", "Ready to start") and walks you through three steps: your deck, "I'm ready", start.
+- Avatars: pick yours on the Account page from 50 portraits. It shows beside your name, on your seat and in chat.
+- A room only shows when it will close in its last 3 hours.
 
-**Chat, polished** (spec 0007)
-- The time sits right after the name; your own lines have a gold edge.
-- A run of lines from one person sits in one bubble.
+**Chat**
+- The time sits right after the name, and your own lines have a gold edge.
+- Lines from one person in a row share one bubble.
 - A smiley button by Send opens 40 emoji to drop into your message.
-- Reactions: point at a line (tap on a phone) for 👍 ❤️ 😂 😮 😢 🔥;
-  everyone sees the counts, and pointing at one says who.
-- The lobby's news in grey: "Pat opened a room", "Pat joined Friday
-  night", "RudeLeft and Pat started a game".
-- Lines that came in while you were away sit under a "New" divider, and
-  the browser tab shows how many, "(2) Proxic Arena".
+- Reactions: point at a line (tap on a phone) for 👍 ❤️ 😂 😮 😢 🔥. Everyone sees the counts; pointing at one says who.
+- The lobby's news in grey: "Pat opened a room", "Pat joined Friday night", "RudeLeft and Pat started a game".
+- Anything that came in while you were away sits under a "New" line, and the browser tab shows how many, "(2) Proxic Arena".
 
-**Deck Depot** (spec 0008)
-- Click a card to see it large, at full size; ← / → step through the
-  deck, Esc closes. A card that turns over (Delver of Secrets) has Turn
-  over. Decks you already have learn their back faces in the background
-  after the update.
-- Small / Medium / Large cards, remembered on your computer; Medium is
-  the new default.
-- On a phone, View takes you to the deck and folds the library away.
-- Re-importing a deck you have says so once; every refusal has a plain
-  heading; a failed delete, a library that will not load and a deck that
-  will not open now say so; two quick Views always show the second.
+**Deck Depot**
+- Click a card to see it large, at full size. Arrows step through the deck; Esc closes.
+- Cards that turn over (Delver of Secrets) have Turn over. Decks you already had learn their back faces by themselves shortly after the update.
+- Small, Medium or Large cards, remembered on your computer.
+- On a phone, View takes you straight to the deck.
+- Clearer messages: a deck you already have is said once, every refused package says why in a heading, and a delete or a load that fails now tells you.
 
 **Fixes**
 - On a phone, the host's buttons no longer run off the room card.
-- Plainer words in the invitation box and the empty chat.
-- An invitation that could not be put back after a refused accept now
-  tells both players it ended, instead of vanishing.
+- An invitation that could not be put back now tells both players it ended, instead of vanishing.
+
+**For whoever runs the server**
+- Two small database changes apply by themselves on start: each account's chosen avatar, and each card's back face.
 
 ## 1.1.0 — 2026-10-24
 
@@ -2143,8 +2033,7 @@ stops a game for want of a question.
 
 **For whoever runs the server**
 - The database gains and drops one small column on start (priority
-  settings), and gains one for the card a stopped game names; nothing
-  to do.
+  settings); nothing to do.
 - Phase 8's papers are in `docs/history/phases/phase-08/`; who applies
   each Magic rule, and the proof, is `docs/architecture/RULES_COVERAGE.md`.
 
