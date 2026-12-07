@@ -145,3 +145,16 @@ game-menu-in-voice). On stack B the redirect address reads `https://proxic.barnf
 **Deferred, with triggers (PHASE-004):** a kicked player is not moved at once (trigger: the owner
 asks); the real Discord run with screenshots (trigger: the owner saves the Client Secret on the live
 server; the owner's check, as for 0155).
+
+## Amendment 1 (owner, by prompt, 2026-12-06): Close room empties the table's voice at once
+
+After testing 1.88.0 on the live server the owner chose **"Everyone at once"**: when the host presses
+**Close room** (or leaves, which closes the room), everybody still in that table's Discord voice goes
+back to Lobby straight away and the channel is deleted then, instead of the host at once and everyone
+else after the minute. Rooms closed any other way (idle, an administrator, an update) keep the minute.
+
+As built: `RoomAnnouncer.leftRoom` carries a third value, true when the host closed the room by it;
+`VoicePlayers.leftRoom` then adds the room to `TableChannels.closeAtOnce` and asks for a pass, whose
+`syncRooms`/`closeDue` make that channel due now (whether or not its minute had already begun).
+`DiscordLinkTest` puts Sam in the table's voice too: both are in Lobby and the channel is gone within
+ten seconds of Close room (it failed with the room left out of `closeAtOnce`).

@@ -133,7 +133,7 @@ class LobbyService(
 
     /** Spec 0156 — a player chose to leave their room (Discord: back to Lobby). Never waits. */
     @Volatile
-    override var leftRoom: (UUID, UUID) -> Unit = { _, _ -> }
+    override var leftRoom: (UUID, UUID, Boolean) -> Unit = { _, _, _ -> }
 
     /** Spec 0156 — one player's place in voice changed: their pages only, in turn, each the newest. */
     val voiceYouChanged: (UUID, net.barnflix.proxic.discord.VoiceYou) -> Unit = { userId, you ->

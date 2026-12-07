@@ -63,9 +63,11 @@ interface RoomAnnouncer {
      * Spec 0156 — a player chose to leave a room (Leave seat, or the host's
      * Close room), as (userId, roomId): if linked and in that table's
      * Discord voice, they go back to Lobby at once. Never waits. A property, not
-     * a function, so the lobby sets it from the Discord wiring.
+     * a function, so the lobby sets it from the Discord wiring. The third value
+     * (Amendment 1 (owner, by prompt, 2026-12-06: "Everyone at once")) is true when
+     * the host closed the room by it: everyone in its voice goes to Lobby at once.
      */
-    val leftRoom: (UUID, UUID) -> Unit get() = { _, _ -> }
+    val leftRoom: (UUID, UUID, Boolean) -> Unit get() = { _, _, _ -> }
 
     /** One person is out; the room continues without them (§5.81). */
     suspend fun removedFromRoom(

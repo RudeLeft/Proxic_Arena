@@ -139,6 +139,7 @@ class DiscordVoice(
             links,
             log,
             thread,
+            passSoon = { nudge() },
         )
 
     private val pending = AtomicBoolean(false)

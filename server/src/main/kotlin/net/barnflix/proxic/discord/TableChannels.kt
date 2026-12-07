@@ -55,6 +55,13 @@ internal class TableChannels(
 
     /** Spec 0156 — a closed room's channel, during its minute (a player leaving goes to Lobby from it). */
     private val closedRooms = HashMap<UUID, String>()
+
+    /**
+     * Spec 0156 Amendment 1 (owner, by prompt, 2026-12-06: "Everyone at once") — rooms their host
+     * closed: their channel skips the minute, so the next pass moves everyone in
+     * it to Lobby and deletes it. Only touched on the Discord thread.
+     */
+    val closeAtOnce = HashSet<UUID>()
     private val closeTries = HashMap<String, Int>()
     private val createAgainAt = HashMap<UUID, Instant>()
     private var backoffUntil: Instant = Instant.MIN
@@ -142,7 +149,7 @@ internal class TableChannels(
         val openIds = open.mapTo(HashSet()) { it.roomId }
         for (roomId in tables.keys.filter { it !in openIds }) {
             val channelId = tables.remove(roomId) ?: continue
-            closing[channelId] = now.plus(closeDelay)
+            closing[channelId] = if (closeAtOnce.remove(roomId)) now else now.plus(closeDelay)
             closedRooms[roomId] = channelId
             passAfter(closeDelay)
         }
@@ -162,6 +169,11 @@ internal class TableChannels(
 
     /** Each closed table's minute is up: everyone in it to Lobby, then the channel goes. */
     private fun closeDue(now: Instant) {
+        // Amendment 1: a room its host closed after its channel began its minute: due now.
+        for (roomId in closeAtOnce.toList()) {
+            closedRooms[roomId]?.let { if (it in closing) closing[it] = now }
+            if (roomId !in tables) closeAtOnce.remove(roomId)
+        }
         for (channelId in closing.filterValues { !it.isAfter(now) }.keys.toList()) {
             try {
                 lobbyId?.let { lobby -> inChannel(channelId).forEach { rest.move(it.userId, lobby) } }

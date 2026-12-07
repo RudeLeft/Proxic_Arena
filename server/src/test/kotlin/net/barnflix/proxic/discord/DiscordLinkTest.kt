@@ -450,9 +450,15 @@ class DiscordLinkTest {
                 assertTrue(patches(this@DiscordLinkTest.sam.id).isEmpty())
 
                 // Pat, the host, closes the room (their way out): to Lobby at once, not after the minute.
+                // Amendment 1 ("Everyone at once"): Sam, in the table's voice too, goes with them,
+                // and the channel is deleted then, not a minute later.
+                discord.join(this@DiscordLinkTest.sam.id, this@DiscordLinkTest.sam.name, table.id)
+                eventually("Sam in the table") { discord.voice[this@DiscordLinkTest.sam.id] == table.id }
                 val left = System.nanoTime()
                 assertEquals(HttpStatusCode.OK, call(player, HttpMethod.Post, "/api/rooms/$roomId/close").status)
                 eventually("Pat back in Lobby") { discord.voice[pat.id] == lobby.id }
+                eventually("Sam back in Lobby") { discord.voice[this@DiscordLinkTest.sam.id] == lobby.id }
+                eventually("the table's channel deleted") { discord.named("Pat's Table").isEmpty() }
                 assertTrue((System.nanoTime() - left) / 1_000_000 < 10_000)
 
                 // Somebody in another channel leaving their room stays where they are.

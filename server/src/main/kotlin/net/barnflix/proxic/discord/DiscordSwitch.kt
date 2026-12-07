@@ -134,11 +134,12 @@ class DiscordPlayers(
         roomId: UUID,
     ): MoveResult = running()?.players?.moveToTable(discordId, roomId) ?: MoveResult.FAILED
 
-    /** They chose to leave their room. Never blocks, never throws. */
+    /** They chose to leave their room ([closed]: closing it, as its host). Never blocks, never throws. */
     fun leftRoom(
         userId: UUID,
         roomId: UUID,
+        closed: Boolean,
     ) {
-        runCatching { running()?.players?.leftRoom(userId, roomId) }
+        runCatching { running()?.players?.leftRoom(userId, roomId, closed) }
     }
 }

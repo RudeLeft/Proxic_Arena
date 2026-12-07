@@ -77,6 +77,8 @@ class VoicePlayers internal constructor(
     private val log: Logger,
     /** DiscordVoice's own thread: everything here runs on it. */
     private val thread: ExecutorService,
+    /** A pass soon (Amendment 1: a closed room's voice emptied at once). */
+    private val passSoon: () -> Unit = {},
 ) {
     private fun post(task: () -> Unit) {
         runCatching { thread.execute(task) }
@@ -110,12 +112,21 @@ class VoicePlayers internal constructor(
         runCatching { thread.submit(Callable { moveNow(discordId, roomId) }).get(MOVE_WAIT_SECONDS, TimeUnit.SECONDS) }
             .getOrDefault(MoveResult.FAILED)
 
-    /** Q3 "A" — a linked player left their room: in its channel, to Lobby at once; anywhere else, untouched. */
+    /**
+     * Q3 "A" — a linked player left their room: in its channel, to Lobby at once; anywhere else, untouched.
+     * Amendment 1 (owner, by prompt, 2026-12-06: "Everyone at once"): [closed] — the host closed it
+     * by leaving — and everybody else in its voice goes to Lobby at once too (the next pass), not after the minute.
+     */
     fun leftRoom(
         userId: UUID,
         roomId: UUID,
+        closed: Boolean = false,
     ) {
         post {
+            if (closed) {
+                tables.closeAtOnce.add(roomId)
+                passSoon()
+            }
             val discordId = linked().entries.firstOrNull { it.value == userId }?.key
             val channel = tables.channelOf(roomId)
             val inIt = discordId != null && channel != null && gateway.voice.channelOf(discordId) == channel
