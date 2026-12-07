@@ -241,7 +241,7 @@ describe("W1 matchText: headings, hints, targets, Cancel, the result", () => {
       "The ability is not used. Nothing is spent.",
     );
     expect(cancelWords({ ...about, name: "Wall", kind: "trigger" }).sub).toBe(
-      "The trigger does nothing",
+      "The trigger does nothing.",
     );
   });
   it("W1-131, W1-132: who won and why, never 'The winner' or a seat", () => {

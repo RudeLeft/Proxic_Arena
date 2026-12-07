@@ -171,7 +171,7 @@ sealed interface RoomError {
         override val detail = "You cannot use that deck."
     }
 
-    /** §5.41 — ready needs a deck, and the database agrees. */
+    /** §5.56 — ready needs a deck, and the database agrees. */
     data object DeckRequired : RoomError {
         override val code = "DECK_REQUIRED"
         override val detail = "Choose a deck before readying up."

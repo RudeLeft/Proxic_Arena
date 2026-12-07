@@ -121,7 +121,7 @@ export function discordLine(
       return {
         // Spec 0155 Amendment 1 — the box beside it is where they go now.
         value:
-          "Voice channels for each table. Follow the steps in the Discord setup guide, then paste the three things here.",
+          "Voice channels for each table. Follow the steps in the Discord setup guide, then paste the four things here.",
         state: ["Not set up", "plain"],
       };
   }

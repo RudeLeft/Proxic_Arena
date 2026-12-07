@@ -1818,7 +1818,11 @@ interface FightMark {
   deathtouch?: boolean;
   /** Spec 0077 -- a mark of poison, drawn in the badge's colours. */
   poison?: boolean;
-  /** Spec 0080 -- a number's or spark's colour: grey (nothing dealt), gold, green. */
+  /**
+   * Spec 0080 -- the colour: a number's grey (nothing dealt; every survivor's
+   * since spec 0101, which dropped the gold number) or green; a spark's gold or
+   * green; a shield counter's shards silver (spec 0101).
+   */
   tone?: "grey" | "gold" | "green" | "silver";
   /** Spec 0085 -- a riser's mark (its picture). */
   markOf?: CardMark;
@@ -7907,9 +7911,6 @@ export function Board({
         const moving = animationsOf(element).some(
           (a) => a.playState === "running" && a.id !== "fight",
         );
-        // Spec 0072: a back closing the gap sets off from the place of the
-        // back after it (the CSS transition the new place just started says
-        // nothing about that).
         // Spec 0072: a back closing the gap sets off from the place of the
         // back after it (the CSS transition the new place just started says
         // nothing about that).

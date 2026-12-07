@@ -112,7 +112,7 @@ internal class MatchEndings(
             .getOrDefault(emptyList())
 
     /**
-     * §6.162 — a match somebody ended on purpose.
+     * §6.17 (TERMINATED) — a match somebody ended on purpose.
      *
      * NOT a concession and NOT a result. §6.153 forbids declaring
      * the opponent the winner without Forge's, and Forge did not

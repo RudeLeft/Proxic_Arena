@@ -32,6 +32,8 @@ W1-294), `manaText` (W1-280, now `poolWords` in `StatusTray.tsx`),
 `ZoneTray` (W1-288). W1-362 to W1-367 name Forge's own `lbl*` keys, in
 Forge's language file, not in this repository.)*
 
+*(2026-12-07, maintenance after the documentation audit, owner-approved by prompt: W1-048's sub, "The trigger does nothing", and `cancelWords`' default line, "Nothing is done with {card}", now end with a full stop, as every other sub there does; the row is not edited.)*
+
 | Id | From | Where (file, symbol) | Today | After | Why |
 |---|---|---|---|---|---|
 | W1-001 | List 1, extra findings | `frontend/src/matchText.tsx` `targetWords` (the hint; `NOUN_END` stops the noun at the first comma) | "Click a non-Vampire." (Victim of Night's target window, the owner's screenshot 4) | "Click a creature that isn't a Vampire, Werewolf or Zombie." (stop the noun at the noun, not the comma; or say "Click a highlighted creature.") | GRAMMAR |

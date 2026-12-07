@@ -306,7 +306,10 @@ class GameNumbers(
  * attackers. No state: the tally keeps the counts, never a card's id.
  */
 internal object BoardCounts {
-    /** Seats counted for lands (a game seats two; the seat model holds four, FMT-005). */
+    /**
+     * Seats counted for lands, indexed by seat number: a game seats two and
+     * the seat model holds four (FMT-005); eight leaves room past both.
+     */
     const val SEATS = 8
 
     private val EMPTY = JsonArray(emptyList())

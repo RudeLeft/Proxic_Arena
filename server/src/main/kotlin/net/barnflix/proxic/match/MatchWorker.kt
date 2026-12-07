@@ -31,7 +31,8 @@ private const val START_TIMEOUT_SECONDS = 180L
  * A seat's deck, as the worker needs it.
  *
  * Card NAMES and printings, not a deck id: the worker has no
- * database and §6.107 keeps it that way. The server resolves the
+ * database, and its decks are built from the stored resolution
+ * (§6.32). The server resolves the
  * id to a list, which is also where Phase 2's stored resolution
  * gets reused rather than re-derived.
  */

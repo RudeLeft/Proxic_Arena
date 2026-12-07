@@ -161,7 +161,7 @@ test("two players choose decks, ready up, and the host prepares the match", asyn
     ).toHaveCount(0);
 
     // --- ready ----------------------------------------------------
-    // §5.41 — the button was unusable until a deck was chosen, and
+    // §5.56 — the button was unusable until a deck was chosen, and
     // is usable now. One after the other, each once its page has seen
     // the room as it now is: a Ready on a stale revision is refused.
     await markReady(host);

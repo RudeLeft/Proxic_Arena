@@ -123,7 +123,7 @@ test("a host invites somebody who is online, and they take the empty seat", asyn
     await expect(seatOf(host, secondUser)).toBeVisible();
     await expect(playerRow(host, secondUser)).toContainText("In your room");
 
-    // §5.41 — nobody can be ready without a deck, and the page says
+    // §5.56 — nobody can be ready without a deck, and the page says
     // so rather than letting a click fail.
     await expect(host.getByRole("button", { name: "I'm ready" })).toBeDisabled();
     // Spec 0016 (4) — Start is not a button yet, and says what it waits for.

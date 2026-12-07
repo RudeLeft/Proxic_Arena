@@ -149,8 +149,8 @@ view is stale — reload.
 ## The page says Reconnecting…
 
 Your socket closed. The room is **still on the server**, and the page
-says so rather than looking live while nothing is reaching it
-(§5.133). It reconnects on its own and catches up; a reload does the
+says so rather than looking live while nothing is reaching it.
+It reconnects on its own and catches up; a reload does the
 same. Your membership, seat and deck selection are all persisted
 (§5.118); only presence was lost.
 
@@ -170,7 +170,7 @@ Symptoms: somebody joined and your seat list did not change.
    `authenticated ws close` right after `authenticated ws open` —
    that pattern is a proxy closing idle upgrades.
 
-The page never computes a room locally (§5.132), so a stale view is
+The page never computes a room locally (§5.73), so a stale view is
 always a delivery problem, never a divergence.
 
 ---
@@ -226,7 +226,7 @@ when the share has been revoked, or when the id is simply wrong.
 
 ## A player cannot mark themselves ready
 
-The Ready button stays unusable until a deck is chosen (§5.41), and
+The Ready button stays unusable until a deck is chosen (§5.56), and
 the server refuses anyway:
 
 > **DECK_REQUIRED** — Choose a deck before readying up.

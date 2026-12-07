@@ -158,7 +158,7 @@ fun Route.matchRoutes(
         }
 
         /*
-         * §6.162 — the escape hatch.
+         * §6.17 (TERMINATED) — the escape hatch.
          *
          * A match that has stopped responding leaves its room
          * locked IN_MATCH: §6.152 means no lobby action can end

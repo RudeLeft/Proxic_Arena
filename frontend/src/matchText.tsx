@@ -588,9 +588,9 @@ export function cancelWords(about: DecisionAbout | null): { word: string; sub: s
         sub: "The ability is not used. Nothing is spent.",
       };
     case "trigger":
-      return { word: `Cancel ${about.name}`, sub: "The trigger does nothing" };
+      return { word: `Cancel ${about.name}`, sub: "The trigger does nothing." };
     default:
-      return { word: "Cancel", sub: `Nothing is done with ${about.name}` };
+      return { word: "Cancel", sub: `Nothing is done with ${about.name}.` };
   }
 }
 

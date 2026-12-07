@@ -445,7 +445,7 @@ class RoomService(
         }
 
     /**
-     * §5.41, §5.42 — ready up, or stand down.
+     * §5.56 — ready up, or stand down.
      *
      * Readying re-checks deck access rather than trusting the
      * selection made a minute ago: §5.50 says access can change, and

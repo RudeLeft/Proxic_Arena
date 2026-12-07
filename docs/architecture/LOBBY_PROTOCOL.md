@@ -451,7 +451,7 @@ the calls a non-member is meant to make.
 | `ROOM_HOST_REQUIRED` | `403` | §5.17 |
 | `ROOM_REVISION_STALE` | `409` | §5.137 — refresh and choose again |
 | `DECK_NOT_USABLE` | `422` | §5.42, and the answer for a deck that does not exist |
-| `DECK_REQUIRED` | `422` | §5.41 — ready needs a deck |
+| `DECK_REQUIRED` | `422` | §5.56 — ready needs a deck |
 | `INVALID_ROOM_CONFIGURATION` | `422` | §5.35, unsupported preset, host removing themselves |
 | `INVALID_ROOM_NAME` | `422` | PHASE_07 Amendment 9: one line, ≤ 40 characters |
 | `SETUP_NOT_READY` | `409` | §5.100 — with per-seat `needsAttention` |

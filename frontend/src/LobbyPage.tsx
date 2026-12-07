@@ -7,7 +7,7 @@
 // and the lobby comes back when the game ends.
 //
 // Two rules from Phase 5 still shape every handler. The page does not
-// predict (§5.132): it sends a request and draws the room the server
+// predict (§5.73): it sends a request and draws the room the server
 // sends back. And what it shows about other people is the safe list
 // (§5.141): names, seats, readiness — the room list carries no deck at
 // all, and your own deck is the only one ever named.
@@ -168,7 +168,7 @@ export default function LobbyPage() {
     [setLobby],
   );
 
-  /** One place where every room call reports its refusal (§5.132: adopt, never predict). */
+  /** One place where every room call reports its refusal (§5.73: adopt, never predict). */
   const run = useCallback(
     async (call: () => Promise<RoomResult>) => {
       setBusy(true);

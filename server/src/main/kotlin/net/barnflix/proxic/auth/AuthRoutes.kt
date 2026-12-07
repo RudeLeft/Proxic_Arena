@@ -165,7 +165,7 @@ fun Route.authRoutes(
 
                 else -> {
                     throttle.recordFailure(source, body.email)
-                    // §3.96 — the ATTEMPTED name is recorded, which
+                    // §3.96 — the ATTEMPTED email is recorded (spec 0154), which
                     // is what makes a brute-force attempt legible.
                     // The password is not, not even its length.
                     call.application.log.authEvent(

@@ -155,7 +155,8 @@ fun readRefusal(frame: JsonObject): DecisionRefusal =
  * §6.10 — what the worker is told to start.
  *
  * Card NAMES and printings, not deck ids: the worker has no
- * database and §6.107 keeps it that way.
+ * database, and its decks are built from the stored resolution
+ * (§6.32).
  */
 fun startGameFrame(
     matchId: UUID,

@@ -183,7 +183,7 @@ export function PageNoticesProvider({ children }: { children: ReactNode }) {
         ],
       });
     } else if (reconnecting) {
-      // §5.133 — a page that stopped being told must say so. It
+      // A page that stopped being told must say so. It
       // reconnects on its own (owner report 2026-10-21).
       list.push({
         key: "reconnecting",

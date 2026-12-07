@@ -148,7 +148,7 @@ fun interface MatchStarter {
 }
 
 /**
- * Ending a match that is not ending by itself — §6.162.
+ * Ending a match that is not ending by itself — §6.17 (TERMINATED).
  *
  * Separate from [MatchStarter] because starting and abandoning
  * are different authorities: anybody may be told to start a

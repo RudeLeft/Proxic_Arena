@@ -24,7 +24,7 @@ import kotlin.test.assertTrue
 
 /**
  * What happens to a room when something outside it changes —
- * PHASE_05 §5.50, §5.51, §5.77, §5.120, §5.122, §5.198, §5.213.
+ * PHASE_05 §5.50, §5.51, §5.52, §5.120, §5.122, §5.198, §5.213.
  *
  * Every test here exists because the §5.228 checklist audit found
  * the rule unenforced rather than wrong. The code for §5.51 was
@@ -129,7 +129,7 @@ class RoomRecoveryTest {
         return rooms.find(room.roomId)!!
     }
 
-    // --- §5.77, §5.51: a deck is deleted -----------------------------------
+    // --- §5.52, §5.51: a deck is deleted -----------------------------------
 
     /**
      * The constraint collision the audit found.

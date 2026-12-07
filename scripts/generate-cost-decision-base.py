@@ -1,14 +1,14 @@
 """Generate the loud-failure base for Forge's cost visitor.
 
 PHASE_06 §6.105. Forge decides what a spell COSTS through
-ICostVisitor, which has one visit method per cost type -- eighty of
-them at the current pin. Proxic implements the few that ordinary
+ICostVisitor, which has one visit method per cost type -- forty of
+them at forge-2.0.16. Proxic implements the few that ordinary
 play needs and must refuse the rest LOUDLY: §6.105 forbids
 choosing randomly, choosing the first option, paying automatically
 or inventing an answer when an interaction cannot be represented
 safely.
 
-Eighty hand-written stubs would rot the moment the Forge pin moves
+Forty hand-written stubs would rot the moment the Forge pin moves
 and nobody would notice which ones had changed. This reads the
 interface and emits them, so moving the pin and re-running produces
 a diff that IS the change in Forge's cost surface.

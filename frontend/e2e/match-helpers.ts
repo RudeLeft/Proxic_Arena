@@ -467,7 +467,7 @@ export async function chooseDeck(page: Page, deckName: string, sharedBy?: string
     "",
   );
   if ((await select.inputValue()) !== value) await select.selectOption(value);
-  // Adopted from the server's room, not predicted (§5.132): this is
+  // Adopted from the server's room, not predicted (§5.73): this is
   // what makes the Ready that follows land.
   await expect(select).toHaveValue(value);
 }

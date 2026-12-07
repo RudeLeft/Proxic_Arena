@@ -5,7 +5,7 @@ what is persisted, and what happens when things go wrong.
 
 The one sentence that explains most of the decisions below: **the
 server is the room.** The browser renders what it is told and
-predicts nothing (§5.132). Every rule lives in `RoomService`, inside
+predicts nothing (§5.73). Every rule lives in `RoomService`, inside
 the transaction that does the writing, because a rule enforced in a
 route is a rule the next route forgets.
 
@@ -195,7 +195,7 @@ Depot delete failed outright.
 
 Server-authoritative, and yours alone to change (§5.57).
 
-- Ready requires a deck (§5.41), enforced in the service **and** by a
+- Ready requires a deck (§5.56), enforced in the service **and** by a
   CHECK constraint, so "ready with no deck" is unrepresentable rather
   than merely unlikely.
 - Readying re-checks `canUseDeck` rather than trusting the choice

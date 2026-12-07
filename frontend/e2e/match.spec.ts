@@ -291,7 +291,7 @@ test("two players reach a real Forge game and one of them is asked to act", asyn
 });
 
 /**
- * §6.162 — and there is always a way out.
+ * §6.17 (TERMINATED) — and there is always a way out.
  *
  * Built after the owner was trapped twice by a room whose match
  * had stopped: §6.152 means no lobby action can end a running

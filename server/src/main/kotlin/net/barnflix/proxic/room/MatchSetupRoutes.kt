@@ -150,7 +150,7 @@ data class MatchPresetsResponse(
 )
 
 /**
- * §5.37 — the preset list the browser may offer.
+ * §5.31, §5.32 — the preset list the browser may offer.
  *
  * A fixed list of one, because Open Format is the only play mode
  * (FMT-001). It is an endpoint rather than a constant in the

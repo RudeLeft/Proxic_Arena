@@ -41,7 +41,7 @@ class RoomDeckWatch(
     }
 
     /**
-     * §5.50, §5.77 — a deck is about to be deleted.
+     * §5.50, §5.52 — a deck is about to be deleted.
      *
      * Called BEFORE the delete, and clears by DECK ID rather than by
      * asking `canUseDeck`. That distinction is the whole method:

@@ -8,7 +8,7 @@
 // One rule runs through the whole file and is worth stating before
 // any of the types: THE SERVER IS THE ROOM. This module never
 // computes a room, never edits one locally and never predicts what
-// a click will do (§5.132). It sends a request, and it renders the
+// a click will do (§5.73). It sends a request, and it renders the
 // ROOM message that comes back. Optimistic local updates are how a
 // lobby ends up showing two different truths to two players.
 
@@ -453,7 +453,7 @@ export const AWAY_BEFORE_START = "AWAY_BEFORE_START";
 export const ENDED_WHILE_AWAY = "ENDED_WHILE_AWAY";
 
 /**
- * The words for a TERMINATED game: abandoned (§6.162), or (spec 0128, owner
+ * The words for a TERMINATED game: abandoned (§6.17), or (spec 0128, owner
  * 2026-11-29, Option B) ended with no winner before the first turn because
  * the other player was away (the player left waiting), or while this player
  * was away (the away player). By the code, never by words (PROTO-006).
@@ -795,7 +795,7 @@ export function reduceLobby(state: LobbyState, message: Record<string, unknown>)
       }
 
       if (status === "TERMINATED") {
-        // §6.162 — somebody ended it on purpose. Not a failure
+        // §6.17 — somebody ended it on purpose. Not a failure
         // and not a result: nobody won, and the wording has to
         // say that rather than implying something went wrong.
         // Spec 0128 -- or "End the game" ended it before the first turn:
@@ -1412,7 +1412,7 @@ export function connectLobby(
         onState((previous) => ({ ...previous, connection: "ended" }));
         return;
       }
-      // §5.133 — a page that is not being told must say so; it also
+      // A page that is not being told must say so; it also
       // says it is putting that right.
       onState((previous) => ({ ...previous, connection: "reconnecting" }));
       const wait = delays[Math.min(attempt, delays.length - 1)] ?? 0;
@@ -1917,7 +1917,7 @@ export async function launchMatch(
 }
 
 /**
- * §6.162 — end a match that has stopped responding.
+ * §6.17 — end a match that has stopped responding.
  *
  * The browser names a MATCH it is in, and nothing else: §6.164
  * forbids it controlling a worker, so there is no pid, path or

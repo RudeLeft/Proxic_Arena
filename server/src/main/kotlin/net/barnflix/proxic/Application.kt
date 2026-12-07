@@ -664,7 +664,7 @@ private fun Route.databaseRoutes(
         // oversight.
         intercept(io.ktor.server.application.ApplicationCallPipeline.Plugins) {
             val path = call.request.path()
-            // §5.37 — /api/match-presets is in here too, and was
+            // §5.31, §5.32 — /api/match-presets is in here too, and was
             // not at first. It answered 200 to anybody, which was
             // caught by probing the DEPLOYED server rather than by
             // any test: LOBBY_PROTOCOL.md said it was gated, the
@@ -765,7 +765,7 @@ private fun Route.databaseRoutes(
         val parts = AdminParts(sessions, accounts, signIns, roomService, matchRuntime, lobby, updates, discord)
         adminRoutes(adminServices(config, database, health, parts))
 
-        // §5.37, §5.94 — the server says which presets
+        // §5.32, §5.94 — the server says which presets
         // exist; a browser holding a stale list is
         // corrected rather than believed.
         matchPresetRoutes()

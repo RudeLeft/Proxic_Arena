@@ -27,7 +27,8 @@ object PackageLimits {
      *
      * A 65-card deck of entirely distinct cards is ~65 images at
      * ~1.1 MB, so ~70 MB is a plausible honest maximum. (Spec 0051: a
-     * 100-card deck sends light JPEGs, about 22 MB; the limit stays for
+     * 100-card deck sends light JPEGs: planned at about 22 MB, measured
+     * 30.3 MB with its art crops (F-0051-G); the limit stays for
      * PNG packages from older Deck Builders.) 150 MB is
      * roughly double that: generous enough that a legitimate deck is
      * never refused, small enough that filling a disk takes

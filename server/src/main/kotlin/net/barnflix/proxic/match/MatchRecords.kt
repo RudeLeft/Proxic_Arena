@@ -200,7 +200,7 @@ internal class MatchRecords(
         }
 
     /**
-     * §6.162, TERMINATED — somebody ended this match deliberately.
+     * §6.17, TERMINATED — somebody ended this match deliberately.
      *
      * "Intentional operational termination that is not itself a
      * Forge game result", in §6.17's words, so `result_summary`
