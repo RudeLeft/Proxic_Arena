@@ -4,6 +4,23 @@ What changed for players and for whoever runs the server, in plain
 words, newest first. Each release on GitHub carries the same notes
 (1.43.0 was not published on its own: its notes are in 1.44.0's).
 
+## 1.89.0 — 2026-12-07
+
+Pages that line up, WebP card pictures, lands that stay put in combat, and several game fixes.
+
+- **Every page lines up.** The Lobby, Hall of Champions, Deck Depot, Account and Admin pages now start their title and boxes in exactly the same place, so nothing jumps when you switch pages. Account and Admin keep their widths.
+- **Lands stay put in combat.** When your creatures attack and you have lots of lands plus a few other permanents, your lands no longer jump around; the other cards stay at the right end of the front line.
+- **Trample over planeswalkers** (Thrasta, Tempest's Roar): when it attacks a planeswalker, blocked or not, you get **Change split** to choose how much goes to the planeswalker and how much tramples over to the player.
+- **Mindslaver:** a concession during a Mindslaver turn now counts for the player who pressed Concede.
+- **"On the bottom in any order"** (Erratic Explosion, Teferi's Puzzle Box, Terminus…): the card you pick first now really goes to the very bottom, as the window says.
+- **Library searches** (Evolving Wilds, fetchlands, tutors) show the card's own words instead of the rules engine's.
+- Many behind-the-scenes fixes: tests that now really catch their bug, tidied wording and code, and a clear message if the server can't update its database at start.
+
+For whoever runs the server:
+- **Card pictures become WebP only.** After the update, a one-time job converts every stored PNG and JPEG card picture to WebP by itself, in the background. Admin → Server and Checks shows "Converting card pictures to WebP: N of M", then "All card pictures are WebP". The old files are kept for 30 days in `art/retired`, then the weekly clean-up deletes them. New decks sent as PNG or JPEG are stored as WebP. Nobody is refused.
+- If the server can't apply a database update at start, it now stops with one clear line in the log instead of running half-working.
+- Server log lines about a game now carry that game's number.
+
 ## 1.88.1 — 2026-12-06
 
 Small changes after trying 1.88.0, and four fixes. Games play as before.
