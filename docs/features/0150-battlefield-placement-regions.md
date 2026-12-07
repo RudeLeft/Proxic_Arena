@@ -198,3 +198,10 @@ vitest redirect never applied (a missing file passed too).
     tab room too), and 0150's rows made the sweep reach it. Fixed in `planLine`: the step after
     a card with tabs keeps the card and its tabs whole and the other steps squeeze further
     (layout contract §3 step 3); a `layout.test.ts` test fails without it.
+
+**Note 2026-12-07 (spec 0163, owner by prompt, option B "Nothing moves"):** the one case where
+lands still moved -- a side in combat at Normal, its lands on two lines, every creature on the
+front line, so no middle line -- no longer squeezes the noncreatures into the land row. They keep
+the right end of the front line, where they stood on the creatures' line before combat; the side
+stays Normal and no land moves before, during or after the combat
+(`docs/features/0163-lands-never-move-in-combat.md`; `layout.ts` `planRegionSide`).

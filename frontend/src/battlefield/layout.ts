@@ -1198,7 +1198,9 @@ function planSide(
  *    creatures leave free, the outermost first; when the creatures need that
  *    line too, they share it: creatures from the left, the overflow at the
  *    right end, SHARE_GAP between, both squeezing alike (planShared) only
- *    when it is full -- never centred under the creatures.
+ *    when it is full -- never centred under the creatures. Spec 0163: a side
+ *    in combat with no middle line keeps the overflow at the front line's
+ *    right end, the same way (no land moves for it).
  * 5. Creatures take as few rows as show every creature whole, each filled
  *    before the next opens (fillFirst; the even split when filling would
  *    overlap), else every middle line there is.
@@ -1337,10 +1339,16 @@ function planRegionSide(
   const middle = total - landCount - (front ? 1 : 0);
   if (creatures.length > 0 && middle < 1) return null;
   let squeezed = false;
-  if (rest.length > 0 && middle < 1) {
-    // No middle line at all (a side in combat at Normal, its lands on two
-    // lines, no creatures behind the front): every other squeezes into the
-    // land row's end, as the lands would let them (spec 0059's land sharing).
+  // Spec 0163 (owner 2026-12-07, option B "Nothing moves"): a side in combat
+  // at Normal, its lands on two lines, no creatures behind the front line,
+  // has no middle line. Its overflow keeps the right end of the front line --
+  // the same line, the same places as on the creatures' line before the
+  // combat -- and no land moves (the land guards hold in combat too).
+  const besideFront = rest.length > 0 && middle < 1 && front;
+  if (rest.length > 0 && middle < 1 && !front) {
+    // No middle line and no front line (a side of lands on every line): every
+    // other squeezes into the land row's end, as the lands would let them
+    // (spec 0059's land sharing).
     k = fill.length;
     rest = [];
     squeezed = true;
@@ -1373,13 +1381,54 @@ function planRegionSide(
       const idx = (kinds.get("front") ?? []).map((_, i) => i);
       const p = partOf("front", idx);
       const plan = planLine(p.tapped, x0, x1, s, g, true, p.extra, p.pre);
-      lines.push({
-        kind: "front",
-        index: 0,
-        rect: { x: x0, y: fromMiddle(j), w: x1 - x0, h: lineH },
-        slots: idx,
-        plan,
-      });
+      const y = fromMiddle(j);
+      if (besideFront) {
+        // Spec 0163: the overflow at the front line's right end, as it stood
+        // at the right end of the creatures' line before the combat. The
+        // attackers stand as they would with the line to themselves while
+        // they keep SHARE_GAP clear of it; else centred in their stretch;
+        // else both squeeze alike (planShared). A defender's blockers face
+        // their attackers within the front line's stretch (faceBlockers).
+        const ow = restWide;
+        const end = x1 - ow - gap;
+        const reachEnd = x0 + Math.max(0, (x1 - x0 - plan.used) / 2) + plan.used;
+        const fw = wide(p);
+        const both =
+          fw + gap + ow <= x1 - x0 + 1e-9
+            ? null
+            : planShared(p, partOf("other", rest), x0, x1, s, g);
+        const frontPlan = both
+          ? both.host
+          : plan.showing >= 1 - 1e-9 && reachEnd <= end + 1e-9
+            ? plan
+            : planLine(p.tapped, x0, end, s, g, true, p.extra, p.pre);
+        const frontEnd = both ? both.host.x1 : end;
+        const otherStart = both ? both.others.x0 : x1 - ow;
+        lines.push({
+          kind: "front",
+          index: 0,
+          rect: { x: x0, y, w: frontEnd - x0, h: lineH },
+          slots: idx,
+          plan: frontPlan,
+          shared: true,
+        });
+        lines.push({
+          kind: "other",
+          index: 1,
+          rect: { x: otherStart, y, w: x1 - otherStart, h: lineH },
+          slots: rest,
+          plan: both ? both.others : otherLine(rest, otherStart, x1),
+          shared: true,
+        });
+      } else {
+        lines.push({
+          kind: "front",
+          index: 0,
+          rect: { x: x0, y, w: x1 - x0, h: lineH },
+          slots: idx,
+          plan,
+        });
+      }
       j++;
     }
     // The overflow's line: the outermost middle one.
@@ -1450,7 +1499,7 @@ function planRegionSide(
         creatureShow = Math.min(creatureShow, plan.showing);
       }
     });
-    if (rest.length > 0 && !shareLast) {
+    if (rest.length > 0 && !shareLast && !besideFront) {
       // The overflow on the middle lines the creatures leave, right-aligned:
       // the outermost first, each side by side before the next inward opens.
       const free: number[] = [];
@@ -1503,7 +1552,7 @@ function planRegionSide(
         shared: true,
       });
     }
-    return { lines, creatureShow, sharesCreatures: shareLast };
+    return { lines, creatureShow, sharesCreatures: shareLast || besideFront };
   };
   // Creature rows: as few as show every creature whole, else every middle line.
   let chosen: Built | null = null;

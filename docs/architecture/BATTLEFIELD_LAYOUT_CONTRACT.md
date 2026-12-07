@@ -33,6 +33,9 @@ line of their own under the creatures -- they stand at the land row's right
 end, the rest at the middle line's right end; creature rows fill one at a
 time; a side's cards are 100% or 75%, nothing between (§7f). Where the
 paragraphs above and §7b-§7d disagree with §7f, §7f wins.
+**Amended by** spec 0163 (`docs/features/0163-lands-never-move-in-combat.md`,
+owner 2026-12-07): with no middle line in combat, the noncreatures keep the
+front line's right end and no land moves (§7f).
 **As built:** the board is `frontend/src/battlefield/layout.ts` (React DOM
 + SVG, `BATTLEFIELD_RENDERING.md`). What §3 and §6 say about the Phase 0A
 spike -- `layout.mjs`, `BUILD_STATUS.md`, its pinned geometry -- describes
@@ -473,6 +476,19 @@ The owner's decisions "D+F", "Tokens by the lands" and "Normal + Compact
   (`GROW_SHOW`). Lines held: 3 at 100%, 4 at 75%.
 - **Unchanged:** the front line and blockers (§7b), tabs (§7a), the land
   row's memory and anchor (§7d), the sliver and "overcrowded".
+- **No middle line in combat** *(added 2026-12-07, spec 0163, owner by
+  prompt, option B "Nothing moves")*: a side in combat at Normal whose
+  lands take two lines and whose every creature is on the front line has
+  no middle line. Its overflow keeps the **right end of the front line**
+  (`other-2`, the place it had on the creatures' line before combat); the
+  front line is then shared: the attackers centred on the whole line while
+  `SHARE_GAP` clear of the overflow, else centred in their stretch, else
+  both squeeze alike (`planShared`); a defender's blockers face their
+  attackers within its stretch (`faceBlockers`). The side stays Normal and
+  no land moves before, during or after (`planRegionSide`, `besideFront`;
+  `layout.test.ts` "lands never move in combat (spec 0163)"). Was: the
+  overflow squeezed into the land row's end, moving lands (16 of 26 on a
+  real board at 1920×1080).
   `layout.test.ts` "placement regions (spec 0150)".
 
 ## 8. Provenance
