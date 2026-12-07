@@ -374,7 +374,10 @@ month of normal play. Deleting them later is your decision; until
 then they are the way back. *(2026-12-06: the owner decided, by
 prompt, to delete `v2/postgres-16` and the 16 backups early, and was
 given the steps; that they are deleted is not yet confirmed. Once they
-are, the Rollback below can no longer be done.)*
+are, the Rollback below can no longer be done.)* *(2026-12-07: the owner
+deleted `v2/postgres-16` and the whole `backups` folder on the live
+server and checked that the Lobby and the Hall of Champions still load.
+The Rollback below can no longer be done there.)*
 
 ---
 
