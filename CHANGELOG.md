@@ -4,6 +4,12 @@ What changed for players and for whoever runs the server, in plain
 words, newest first. Each release on GitHub carries the same notes
 (1.43.0 was not published on its own: its notes are in 1.44.0's).
 
+## 1.91.1 — 2026-12-07
+
+A fix on the Hall of Champions.
+
+- **"How rating works" shows all its words.** When the Leaderboard was short, the bottom of the explanation was cut off. It now opens on top of the page, under the button, or above it when there's no room below.
+
 ## 1.91.0 — 2026-12-07
 
 One size for every player picture and deck icon.

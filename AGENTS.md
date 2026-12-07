@@ -71,7 +71,7 @@ accepted by the owner 2026-11-29, with the items its exit gate lists as
 not met still open
 (`docs/history/phases/phase-11/PHASE_11_EXIT_GATE.md`). No phase is
 active. 1.77.0 (specs 0117-0128 and Phase 11's work since 1.76.0)
-released 2026-11-29, and specs 0129-0168 since, in 1.78.0-1.91.0 (the
+released 2026-11-29, and specs 0129-0168 since, in 1.78.0-1.91.1 (the
 latest, 2026-12-06); next is Phase 12 (card statuses) when the owner
 says go.
 

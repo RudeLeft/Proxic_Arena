@@ -20,7 +20,7 @@ owner 2026-11-06, version 1.45.0, in `docs/history/phases/phase-09/`.
 loading and redraw) is COMPLETE** — accepted by the owner 2026-11-29, in
 `docs/history/phases/phase-11/` (its exit gate lists what was not met);
 no phase is active. 1.77.0 released 2026-11-29, and the latest release
-is 1.91.0 (2026-12-07); next is Phase 12 when the owner says go. See AGENTS.md
+is 1.91.1 (2026-12-07); next is Phase 12 when the owner says go. See AGENTS.md
 "Current work". Who applies each Magic rule, and the proof, is
 `docs/architecture/RULES_COVERAGE.md`.
 Read `docs/architecture/PHASE_00_ACCEPTED_DECISIONS.md` before any
