@@ -1,11 +1,15 @@
 // @vitest-environment jsdom
 
-// Spec 0070 -- click-to-pay Ribbons: every card picked to pay a cost is
-// marked at once (a Ribbon with the cost's word; a tap leans 5 degrees,
-// never sideways), a picked card clicked again is taken back, the other
-// player is shown nothing, and Reduce motion keeps the Ribbon but does not
-// animate the lean (F-0070-A..E); Amendment 1's corner signs and seen eye
-// (F-0070-F..H). The real game screen, its socket
+// Spec 0070 as amended -- click-to-pay marks: every card picked to pay a
+// cost is marked at once; a tap leans 5 degrees, never sideways; a picked
+// card clicked again is taken back; the other player is shown nothing; and
+// Reduce motion keeps the mark but does not animate the lean (F-0070-A..E).
+// Since Amendment 1 (owner 2026-11-11, "C · Corner sign") the mark is a
+// small round sign of the cost's kind in the card's corner, with no words
+// anywhere on the card (the worded Ribbon is gone): `ribbonOf` and the
+// older tests' names ("Ribbon", "its word") read the sign's kind, upper-
+// cased. Amendment 1 also adds the seen eye, both ways (F-0070-F..H).
+// The real game screen, its socket
 // replaced: the test hands it the server's messages itself. The worker side
 // is CostPicksTest and scripts/check-pay-picks.py.
 

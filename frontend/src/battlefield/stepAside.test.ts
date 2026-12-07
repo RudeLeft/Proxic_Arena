@@ -12,7 +12,16 @@
 import { describe, expect, it } from "vitest";
 import { STACK_SCALE, stackSpotBoxes } from "./effects";
 import { geometry, type Box } from "./layout";
-import { asideOffset, castCoverBox, castingStackBox } from "./stepAside";
+import { BALL_LAG_MS, BALL_MS, POP_MS } from "./manaBalls";
+import { MOVE_MS, paced } from "./motion";
+import {
+  ASIDE_MS,
+  actingMs,
+  asideOffset,
+  castCoverBox,
+  castingStackBox,
+  nextRun,
+} from "./stepAside";
 
 const SIZES = [
   [1920, 1080],
@@ -122,5 +131,21 @@ describe("spec 0091's step aside at the new place (spec 0110)", () => {
     // A card in the middle of the table is not under it: no step.
     const middle: Box = { ...under, x: g.play.w / 2 - g.cardW / 2 };
     expect(asideOffset(g, card, [{ id: "card:2", box: middle, kind: "tapped" }])).toBeNull();
+  });
+});
+
+describe("spec 0091 with spec 0106's pace: the casting card holds until the last ball has landed and popped", () => {
+  it("actingMs counts the balls at the table's pace, as manaBalls flies them", () => {
+    // The balls set off once the card is aside (ASIDE_MS), BALL_LAG_MS apart,
+    // each BALL_MS in flight and POP_MS popping -- all paced (1.25x the canvas).
+    expect([BALL_LAG_MS, BALL_MS, POP_MS]).toEqual([paced(70), paced(620), paced(260)]);
+    for (const balls of [1, 3, 10, 25]) {
+      const lastPopped = ASIDE_MS + BALL_LAG_MS * (balls - 1) + BALL_MS + POP_MS;
+      expect(actingMs(0, balls), `${balls} balls`).toBeGreaterThanOrEqual(lastPopped);
+      expect(actingMs(0, balls), `${balls} balls`).toBe(Math.max(lastPopped, ASIDE_MS + MOVE_MS));
+      // The run it sets holds the card aside at least that long.
+      const run = nextRun(null, "k", "card:1", { dx: 0, dy: -40 }, actingMs(0, balls), 0, false);
+      expect(run.holdUntil, `${balls} balls`).toBeGreaterThanOrEqual(lastPopped);
+    }
   });
 });

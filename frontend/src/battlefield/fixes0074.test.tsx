@@ -25,8 +25,11 @@ import {
   SHOW_MS,
   SHOW_RISE_MS,
   SHOW_SCALE,
+  STRIKE_FX_MS,
   STRIKE_MS,
   SWEPT_MS,
+  strikeBeamFrames,
+  strikeFlare,
 } from "./graves";
 
 const size = { width: 1920, height: 1080 };
@@ -591,6 +594,42 @@ describe("F-0074-C · countered: struck by the beam, grey ash, to the graveyard"
     // The Counterspell itself resolved as always: it glows, then goes.
     const cs = ghostsOf(view.container, counterspell.id)[0]!;
     expect(cs.dataset.countered).toBeUndefined();
+  });
+
+  it("the beam's frames follow its flare and fade over the whole paced run (spec 0106)", () => {
+    // The beam runs STRIKE_FX_MS (paced); its keyframes must trace the flare
+    // (strikeFlare) and the fade from STRIKE_MS + paced(80) to the end at
+    // every moment of it, not only over the canvas's first 470 ms.
+    const w = 10;
+    const frames = strikeBeamFrames(w);
+    expect(frames[0]!.offset).toBe(0);
+    expect(frames.at(-1)!.offset).toBe(1);
+    const between = (ms: number, key: "strokeWidth" | "opacity") => {
+      const t = ms / STRIKE_FX_MS;
+      const i = Math.max(
+        1,
+        frames.findIndex((f) => Number(f.offset) >= t - 1e-9),
+      );
+      const [a, b] = [frames[i - 1]!, frames[i]!];
+      const p = (t - Number(a.offset)) / (Number(b.offset) - Number(a.offset));
+      const va = parseFloat(String(a[key]));
+      return va + (parseFloat(String(b[key])) - va) * p;
+    };
+    let worst = 0;
+    for (let ms = 0; ms <= STRIKE_FX_MS; ms += 5) {
+      const fade = Math.min(
+        1,
+        Math.max(0, (ms - (STRIKE_MS + paced(80))) / (STRIKE_FX_MS - (STRIKE_MS + paced(80)))),
+      );
+      worst = Math.max(worst, Math.abs(between(ms, "strokeWidth") / w - strikeFlare(ms)));
+      expect(between(ms, "opacity"), `${ms} ms`).toBeCloseTo(1 - fade, 1);
+    }
+    expect(worst).toBeLessThan(0.15);
+    // Back to its own width when the flare ends, and fading from then on.
+    const flareEnd = frames.find(
+      (f) => Number(f.offset) === (STRIKE_MS + paced(120)) / STRIKE_FX_MS,
+    );
+    expect(parseFloat(String(flareEnd?.strokeWidth))).toBeCloseTo(w, 6);
   });
 
   it("countered with no beam (no visible source): it crumbles the same way", () => {

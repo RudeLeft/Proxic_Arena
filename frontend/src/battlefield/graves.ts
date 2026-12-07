@@ -363,15 +363,32 @@ export function strikeFlare(ms: number): number {
   return 1 + 1.6 * (q <= 0 || q >= 1 ? 0 : Math.sin(Math.PI * q));
 }
 
+/**
+ * The beam's samples: the canvas's (on its 560 ms run) at the table's pace,
+ * plus the flare's end and the fade's start, so they cover the whole paced
+ * run (spec 0106). They were the canvas's own numbers until 2026-12-07, so
+ * the last 230 ms -- the flare's end and the fade -- were one straight line.
+ */
+export const STRIKE_BEAM_SAMPLES: readonly number[] = [
+  ...new Set(
+    [
+      ...[0, 40, 100, 160, 210, 260, 320, 380, 470].map(paced),
+      STRIKE_MS + paced(80),
+      STRIKE_MS + paced(120),
+      STRIKE_FX_MS,
+    ].sort((a, b) => a - b),
+  ),
+];
+
 /** The beam's keyframes (stroke width `w`): flaring white-gold, then fading. */
 export function strikeBeamFrames(w: number): Keyframe[] {
   const at = (ms: number) => ms / STRIKE_FX_MS;
   const frames: Keyframe[] = [];
-  for (const ms of [0, 40, 100, 160, 210, 260, 320, 380, 470, STRIKE_FX_MS]) {
+  for (const ms of STRIKE_BEAM_SAMPLES) {
     frames.push({
       offset: at(ms),
       strokeWidth: `${w * strikeFlare(ms)}px`,
-      stroke: ms < 40 ? "#f1c36a" : "#fff3c9",
+      stroke: ms < paced(40) ? "#f1c36a" : "#fff3c9",
       opacity: 1 - S(ms, STRIKE_MS + paced(80), STRIKE_FX_MS),
     });
   }

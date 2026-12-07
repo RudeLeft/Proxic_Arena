@@ -36,6 +36,7 @@ import { benchScene, SCENE_FACES, type BenchScene, type SceneBoard } from "./ben
 import { RevealTray } from "./RevealTray";
 import { syntheticBoard } from "./fixture";
 import { geometry } from "./layout";
+import { MOVE_MS } from "./motion";
 
 function number(params: URLSearchParams, key: string, fallback: number, max: number): number {
   const raw = params.get(key);
@@ -377,9 +378,10 @@ function RowBench({ params }: { params: URLSearchParams }) {
     observer?.observe({ type: "longtask" });
     setShifted((s) => !s);
     let last = await nextFrame();
-    // Set when the move was 250 ms (PHASE 7 AMENDMENT 6); since Phase 10 A-00 a
-    // re-centre is the Glide (motion.ts MOVE_MS, paced(450)), longer than this.
-    const end = last + 400;
+    // The whole move: a re-centre is the Glide (motion.ts MOVE_MS, paced(450)
+    // since Phase 10 A-00 and spec 0106). It was a fixed 400 ms, set when the
+    // move was 250 ms (PHASE 7 AMENDMENT 6), so the move's end went unrecorded.
+    const end = last + MOVE_MS;
     while (last < end) {
       const now = await nextFrame();
       frames.push(now - last);
