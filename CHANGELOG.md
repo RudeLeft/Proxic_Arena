@@ -4,6 +4,16 @@ What changed for players and for whoever runs the server, in plain
 words, newest first. Each release on GitHub carries the same notes
 (1.43.0 was not published on its own: its notes are in 1.44.0's).
 
+## 1.91.0 — 2026-12-07
+
+One size for every player picture and deck icon.
+
+- **Five standard sizes.** Every player picture and deck icon now uses one of five sizes, so the same face looks the same wherever it appears: chat 28, lists 40, featured faces 56, the pickers 80, your profile picture 120.
+- **Top players' faces are full size.** The gold, silver and bronze rings now go around the picture, so ranked players' faces are no longer smaller than everyone else's (Lobby, chat, Hall of Champions, belt holder).
+- **Bigger "cast by" faces on the stack.** The face beside each spell on the stack is now 40 px, with its dark edge outside the picture — much easier to see.
+- **Account and Deck Depot.** Your profile picture is 120 px; the avatar picker and deck icon picker show 80 px pictures; Deck Depot's list icons are 56 px.
+- On screens bigger than 1920x1080 the faces on the game screen still grow with the table.
+
 ## 1.90.0 — 2026-12-07
 
 WebP card pictures only, the page bar stays put, and every badge fits on Account.
