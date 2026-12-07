@@ -50,27 +50,19 @@ fun Route.pictureRoutes(artStore: ArtStore) {
 }
 
 /**
- * Spec 0121 -- what a picture file is, said explicitly: a WebP copy, a JPEG
- * (an older copy, or an original), or a PNG. One answer for all three
- * picture addresses, so none can label a WebP as something else.
- */
-fun pictureType(file: File): ContentType =
-    when (file.extension) {
-        "webp" -> WEBP
-        "jpg", "jpeg" -> ContentType.Image.JPEG
-        else -> ContentType.Image.PNG
-    }
-
-/**
  * Answer with a picture, for every picture address (spec 0052's one address
  * and the old per-match and per-deck ones): its type said explicitly, and
  * kept a year by the viewer's own browser and by nothing in between
  * (`private`). Same address, same picture: a browser that holds an older
  * JPEG of it keeps a valid copy (spec 0121).
+ *
+ * Spec 0165: every card picture file is a WebP (spec 0161 converted the
+ * rest), so the type is always `image/webp`; spec 0121's choice by file
+ * ending (`pictureType`) is gone.
  */
 suspend fun ApplicationCall.respondPicture(file: File) {
     response.header(HttpHeaders.CacheControl, "private, max-age=31536000, immutable")
-    respond(LocalFileContent(file, pictureType(file)))
+    respond(LocalFileContent(file, WEBP))
 }
 
 private val WEBP = ContentType("image", "webp")

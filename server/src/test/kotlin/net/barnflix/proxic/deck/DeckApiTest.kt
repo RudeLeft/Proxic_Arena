@@ -54,6 +54,9 @@ class DeckApiTest {
             runCatching { DockerClientFactory.instance().isDockerAvailable }.getOrDefault(false),
             "SKIPPED: Docker is not available (ADR 0001)",
         )
+        // Spec 0165: every picture is a WebP, read by libwebp's `dwebp`; the
+        // real export used is the WebP one (Test Deck/, re-zipped for spec 0165).
+        assumeTrue(dwebpHere, "SKIPPED: dwebp is not installed here (CI's server-tests job installs it)")
         assumeTrue(realExport.isFile, "SKIPPED: no real export (PHASE_02 §2.3)")
         assumeTrue(workerJar.isFile, "SKIPPED: build the worker first")
         assumeTrue(resRoot.isDirectory, "SKIPPED: no Forge resource checkout")
@@ -184,13 +187,13 @@ class DeckApiTest {
                 "art must be an Arena URL, not a filesystem path",
             )
 
-            // §2.61 — the asset serves as a picture, cacheable: the table's
-            // copy is a JPEG since spec 0051, a WebP since spec 0121 wherever
-            // the encoder is (this PC has none: the JPEG it falls back to).
+            // §2.61 — the asset serves as a picture, cacheable: a WebP since
+            // spec 0165 (the table's copy, or the WebP original where no
+            // copy could be made).
             val asset = client.get(withArt.first().artUrl!!) { authed() }
             assertEquals(HttpStatusCode.OK, asset.status)
             assertEquals(
-                if (CwebpEncoder.shared.available) "image/webp" else ContentType.Image.JPEG.toString(),
+                "image/webp",
                 asset.headers[HttpHeaders.ContentType],
             )
             assertTrue(
@@ -341,12 +344,12 @@ class DeckApiTest {
             // The art survives: it is content-addressed and another deck
             // may be using it (§2.135, §2.60).
             val store = ArtStore(dataRoot)
-            // Spec 0161: kept as a WebP where the WebP tools are (CI), as the PNG sent where not.
+            // Spec 0165: kept as the WebP sent.
             val anyArt =
                 File(
                     dataRoot,
                     "art/original",
-                ).walkTopDown().firstOrNull { it.extension in setOf("png", "webp") }
+                ).walkTopDown().firstOrNull { it.extension == "webp" }
             assertTrue(anyArt != null && anyArt.isFile, "shared art should survive a deck deletion")
             assertTrue(store.originalPath(anyArt.nameWithoutExtension).isFile)
         }

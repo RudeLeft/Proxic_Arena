@@ -4,7 +4,6 @@ import net.barnflix.proxic.PlayerWords
 import java.awt.image.BufferedImage
 import java.io.File
 import java.security.MessageDigest
-import javax.imageio.ImageIO
 
 // Validated, de-duplicated card art — PHASE_02 §2.53, §2.57, §2.134,
 // §2.135.
@@ -48,9 +47,6 @@ class ArtStore(
     private val originals = File(dataRoot, "art/original")
     private val display = File(dataRoot, "art/display")
 
-    /** Spec 0015 — the close-up copies (WebP since spec 0121, JPEG before), for the zoom views. */
-    private val zoom = File(dataRoot, "art/zoom")
-
     /**
      * Display derivative width.
      *
@@ -87,31 +83,28 @@ class ArtStore(
     private val displayWidth = 384
 
     /**
-     * Validate a PNG or a JPEG and store it, returning its content hash.
+     * Validate a WebP card picture or art crop and store it, returning its
+     * content hash.
      *
      * §2.53: the extension is not trusted. The bytes are decoded,
      * and a file that does not decode is rejected — which also means
-     * a "PNG" that is really a script or a payload never reaches
+     * a "picture" that is really a script or a payload never reaches
      * disk under a name the browser might serve.
      *
-     * Spec 0051: a JPEG is accepted as well (the Deck Builder's light
-     * card pictures and Scryfall's art crops). Spec 0121 reversed "a JPEG
-     * original IS its own close-up": every picture gets a WebP close-up copy
-     * (a second encode, quality 80); the original is kept as it came. And a
-     * picture already stored with its copies is recognised by its hash
-     * before anything is decoded: identical bytes were decoded and
-     * checked when they first came.
+     * Spec 0147: the Deck Builder's WebP card picture (its close-up, made
+     * once from the scan) is read by [decoder] and kept as it came, and it IS
+     * its own close-up: never squeezed again. Only its 384-wide table copy
+     * is made ([PictureCopies]). A picture already stored with its copy is
+     * recognised by its hash before anything is decoded: identical bytes
+     * were decoded and checked when they first came.
      *
-     * Spec 0147: a WebP card picture is accepted too (the Deck Builder's
-     * close-up, made once from the scan). It is read by [decoder] and kept as
-     * it came, and it IS its own close-up ([PictureCopies]): never squeezed
-     * again.
-     *
-     * Spec 0161 (owner 2026-12-07, "Everything needs to be webp format"): a
-     * PNG or a JPEG is kept as a WebP made from it ([keep]), so the server
-     * holds WebP card pictures only; its address is still the hash of the
-     * bytes as sent, so a picture is found by that hash whatever kind it is
-     * kept as.
+     * Spec 0165 (owner 2026-12-07, step 2 of spec 0161): a WebP is the only
+     * kind taken. A package with a PNG or a JPEG never gets here (refused
+     * whole by [PackageInspector], `OLD_PICTURE_FORMAT`); this checks the
+     * first bytes, so a PNG or a JPEG renamed `.webp` is refused as not a
+     * WebP. Pictures sent as PNG or JPEG before spec 0161 are WebP on the
+     * server now (its one-time job) and keep their address, the hash of the
+     * bytes as first sent.
      */
     fun store(
         source: File,
@@ -130,18 +123,17 @@ class ArtStore(
 
         // Magic bytes first: cheap, and refuses the obvious case
         // before handing anything to an image decoder.
-        val header = ByteArray(PNG_HEADER_BYTES)
+        val header = ByteArray(WEBP_SIGNATURE_BYTES)
         val headerRead = source.inputStream().use { it.readNBytes(header, 0, header.size) }
-        val kind =
-            kindOf(header, headerRead)
-                ?: return ArtResult.Rejected("NOT_A_PICTURE", "$card is not a PNG, JPEG or WebP file.")
+        if (!isWebp(header, headerRead)) {
+            return ArtResult.Rejected("NOT_A_PICTURE", "$card is not a WebP file.")
+        }
 
         // The size, from the header, BEFORE decoding (2026-10-22 review).
         // A picture of one colour compresses about a thousand to one, so a
         // file well under the byte limit can claim 40,000 x 40,000 and
-        // decode to gigabytes -- the server's memory, for everyone. A
-        // JPEG's size is read by the decoder's reader without decoding.
-        val claimed = claimedSize(kind, header, headerRead, source)
+        // decode to gigabytes -- the server's memory, for everyone.
+        val claimed = runCatching { webpSize(source) }.getOrNull()
         if (claimed == null || !reasonable(claimed.first, claimed.second)) {
             return ArtResult.Rejected(
                 "UNREASONABLE_DIMENSIONS",
@@ -150,8 +142,8 @@ class ArtStore(
         }
 
         val sha = sha256(source)
-        // Spec 0161: a picture is found by its hash whatever kind it is kept
-        // as -- a PNG sent before is a WebP now, under the same address.
+        // Spec 0161: a picture is found by its hash whatever kind it was
+        // sent as -- a PNG sent before is a WebP now, under the same address.
         val existing = originalPath(sha).takeIf { it.isFile }
         if (existing != null && !needsCopies(existing)) {
             // Spec 0052: stored again, so not "unused for 30 days" -- the
@@ -161,7 +153,7 @@ class ArtStore(
         }
 
         val image: BufferedImage =
-            decode(source, kind)
+            decode(source)
                 ?: return ArtResult.Rejected("UNDECODABLE_IMAGE", "$card could not be opened.")
 
         if (!reasonable(image.width, image.height)) {
@@ -170,41 +162,36 @@ class ArtStore(
 
         // Already stored by another deck, or by this one: content
         // addressing makes the write idempotent, which is what lets
-        // a failed import leave art behind harmlessly. Through a
-        // partial file, so a half-written original is never served.
-        val crop = member.startsWith(PackageInspector.CROP_DIRECTORY)
-        val original = existing ?: webpOriginals.keep(source, kind, sha, image, crop)
+        // a failed import leave art behind harmlessly.
+        val original = existing ?: keep(source, sha)
 
         makeCopies(sha, image, original)
 
         return ArtResult.Ok(StoredArt(sha, original.length(), image.width, image.height))
     }
 
-    /** Spec 0161 -- a picture's WebP original: made, checked and put in place. */
-    internal val webpOriginals = WebpOriginals(originals, encoder, decoder)
+    /**
+     * A new picture's original, kept as it came (spec 0165: always a WebP),
+     * through a partial file, so a half-written original is never served.
+     */
+    private fun keep(
+        source: File,
+        sha: String,
+    ): File {
+        val target = originalPath(sha)
+        target.parentFile.mkdirs()
+        val partial = File(target.parentFile, "${target.name}.part")
+        source.copyTo(partial, overwrite = true)
+        check(partial.renameTo(target)) { "could not move picture $sha into place" }
+        return target
+    }
 
-    /** Whether both WebP tools are here: the one-time job (spec 0161) asks before it starts. */
-    internal val toolsReady: Boolean
-        get() = copies.encoderReady && ((decoder as? DwebpDecoder)?.available ?: true)
-
-    /** Spec 0161 -- where a picture's old files go for 30 days: `art/retired/<folder>/xx/<file>`. */
-    internal val retired = File(dataRoot, "art/retired")
-
-    /** Spec 0161 -- the three live folders, for the one-time job. */
-    internal val liveFolders: Map<String, File> get() =
-        mapOf(
-            "original" to originals,
-            "display" to display,
-            "zoom" to zoom,
-        )
-
-    /** Spec 0121 -- the table's and the close-up's copies: which files, and making them. */
-    internal val copies = PictureCopies(display, zoom, encoder, displayWidth)
+    /** Spec 0121 -- the table's copy: which file, and making it. */
+    internal val copies = PictureCopies(display, encoder, displayWidth)
 
     /**
-     * The table's copy and the close-up copy, each only when missing. Shared
-     * with the background pass for pictures stored before a copy existed.
-     * Since spec 0121 both are WebP at quality 80 ([PictureCopies]).
+     * The table's copy, only when missing: a WebP at quality 80, 384 wide
+     * (spec 0121). Since spec 0147 every original is its own close-up.
      */
     internal fun makeCopies(
         sha: String,
@@ -212,71 +199,40 @@ class ArtStore(
         original: File,
     ) = copies.make(sha, image, original)
 
-    /** A picture's pixels, by its kind (a stored original's is its extension); null when it cannot be read. */
-    internal fun decode(
-        source: File,
-        kind: String = source.extension,
-    ): BufferedImage? =
-        if (kind == WEBP) {
-            runCatching { decoder.decode(source) }.getOrNull()
-        } else {
-            runCatching { ImageIO.read(source) }.getOrNull()
-        }
+    /**
+     * A WebP's pixels, read by [decoder] (libwebp's `dwebp`); null when it
+     * cannot be read -- including when `dwebp` is not on this machine, where
+     * no picture can be taken at all (spec 0165; `DwebpDecoder` logs it).
+     */
+    internal fun decode(source: File): BufferedImage? = runCatching { decoder.decode(source) }.getOrNull()
 
-    /** Whether a stored original still lacks a copy it should have ([PictureCopies.needed]). */
+    /** Whether a stored original still lacks its table copy ([PictureCopies.needed]). */
     internal fun needsCopies(original: File): Boolean = copies.needed(original)
 
-    /** Where a hash's PNG lives, fanned out so no directory holds 100,000 files. */
-    fun pathFor(
-        root: File,
-        sha256: String,
-    ): File = File(File(root, sha256.substring(0, 2)), "$sha256.png")
-
     /**
-     * The stored original, a PNG, (spec 0051) a JPEG or (spec 0147) a WebP;
-     * the PNG's path when none exists. Spec 0161: the WebP first -- while the
-     * one-time job converts a picture its old file and the new WebP both exist
-     * for a moment, and the WebP is the one that stays.
+     * The stored original: since spec 0165 always `<sha>.webp`, fanned out
+     * by the hash's first two characters so no directory holds 100,000
+     * files. (Spec 0161's one-time job turned every PNG and JPEG original
+     * into a WebP under the same hash.)
      */
-    fun originalPath(sha256: String): File {
-        val png = pathFor(originals, sha256)
-        return listOf(File(png.parentFile, "$sha256.$WEBP"), png, File(png.parentFile, "$sha256.$JPEG"))
-            .firstOrNull { it.isFile } ?: png
-    }
+    fun originalPath(sha256: String): File = File(File(originals, sha256.substring(0, 2)), "$sha256.$WEBP")
 
-    /**
-     * The table's copy that is served: a WebP since spec 0121, a JPEG since
-     * spec 0051, a PNG before; the WebP's path when none exists.
-     */
-    fun displayPath(sha256: String): File =
-        listOf(copies.webp(sha256, closeUp = false), copies.jpegTable(sha256), copies.pngTable(sha256))
-            .firstOrNull { it.isFile } ?: copies.webp(sha256, closeUp = false)
-
-    /** Spec 0015's JPEG close-up copy (since spec 0121 made only when the WebP one cannot be). */
-    fun zoomPath(sha256: String): File = copies.jpegCloseUp(sha256)
+    /** The table's copy (a WebP since spec 0121); it may not exist. */
+    fun displayPath(sha256: String): File = copies.table(sha256)
 
     /**
      * The file to serve, for every picture address (spec 0052's one address
-     * and the old per-match and per-deck ones). Spec 0121's order: the WebP
-     * copy, then the older JPEG (or PNG) copy, then the original -- which is
-     * what exists when no copy was made, or none was lighter.
+     * and the old per-match and per-deck ones). The close-up is the original
+     * (spec 0147, and since spec 0161 every original); the table gets its
+     * WebP copy, or the original when no copy was made or none was lighter.
      */
     fun fileFor(
         sha256: String,
         closeUp: Boolean,
     ): File? {
-        val copy =
-            if (closeUp) {
-                listOf(copies.webp(sha256, closeUp = true), copies.jpegCloseUp(sha256)).firstOrNull { it.isFile }
-            } else {
-                displayPath(sha256).takeIf { it.isFile }
-            }
+        val copy = if (closeUp) null else displayPath(sha256).takeIf { it.isFile }
         return copy ?: originalPath(sha256).takeIf { it.isFile }
     }
-
-    /** Every original, PNG, JPEG or WebP, for filling in copies made after it. */
-    val originalFiles: Sequence<File>
-        get() = originals.walkTopDown().filter { it.isFile && it.extension in ORIGINAL_KINDS }
 
     private fun sha256(file: File): String {
         val digest = MessageDigest.getInstance("SHA-256")
@@ -292,47 +248,7 @@ class ArtStore(
     }
 
     companion object {
-        private val PNG_MAGIC =
-            byteArrayOf(-119, 80, 78, 71, 13, 10, 26, 10)
-
-        /** Spec 0051 -- a JPEG begins with its start-of-image marker and a segment marker. */
-        private val JPEG_MAGIC = byteArrayOf(-1, -40, -1)
-
-        private const val PNG = "png"
-        private const val JPEG = "jpg"
-
-        /** Spec 0147 -- the Deck Builder's WebP card pictures. */
         private const val WEBP = "webp"
-        private val ORIGINAL_KINDS = setOf(PNG, JPEG, WEBP)
-
-        /** The kind of picture its first bytes say: a PNG, a JPEG or (spec 0147) a WebP; null for anything else. */
-        private fun kindOf(
-            header: ByteArray,
-            length: Int,
-        ): String? =
-            when {
-                length >= PNG_MAGIC.size && header.copyOf(PNG_MAGIC.size).contentEquals(PNG_MAGIC) -> PNG
-                length >= JPEG_MAGIC.size && header.copyOf(JPEG_MAGIC.size).contentEquals(JPEG_MAGIC) -> JPEG
-                isWebp(header, length) -> WEBP
-                else -> null
-            }
-
-        /**
-         * The size a picture's header claims, read without decoding: a PNG's
-         * from its IHDR, a WebP's from its frame header, a JPEG's by the
-         * decoder's reader.
-         */
-        private fun claimedSize(
-            kind: String,
-            header: ByteArray,
-            length: Int,
-            source: File,
-        ): Pair<Int, Int>? =
-            when (kind) {
-                PNG -> dimensionsOf(header, length)
-                WEBP -> runCatching { webpSize(source) }.getOrNull()
-                else -> jpegDimensionsOf(source)
-            }
 
         /** A WebP begins `RIFF`, four bytes of length, then `WEBP`. */
         private fun isWebp(
@@ -347,12 +263,6 @@ class ArtStore(
         private const val WEBP_TAG = "WEBP"
         private const val WEBP_AT = 8
         private const val WEBP_SIGNATURE_BYTES = 12
-
-        /** Signature, IHDR length and type, width, height. */
-        private const val PNG_HEADER_BYTES = 24
-        private const val IHDR = "IHDR"
-        private const val IHDR_TYPE_AT = 12
-        private const val IHDR_WIDTH_AT = 16
 
         /** A card image smaller than this is not a card image. */
         private const val MIN_DIMENSION = 50
@@ -374,32 +284,6 @@ class ArtStore(
             width: Int,
             height: Int,
         ) = width in MIN_DIMENSION..MAX_DIMENSION && height in MIN_DIMENSION..MAX_DIMENSION
-
-        /** Width and height from the IHDR chunk, which a PNG must begin with; null if it does not. */
-        private fun dimensionsOf(
-            header: ByteArray,
-            length: Int,
-        ): Pair<Int, Int>? {
-            if (length < PNG_HEADER_BYTES) return null
-            val chunk = String(header, IHDR_TYPE_AT, IHDR.length, Charsets.US_ASCII)
-            if (chunk != IHDR) return null
-            val buffer = java.nio.ByteBuffer.wrap(header)
-            return buffer.getInt(IHDR_WIDTH_AT) to buffer.getInt(IHDR_WIDTH_AT + Int.SIZE_BYTES)
-        }
-
-        /** A JPEG's width and height as its header says, read without decoding the picture; null if unreadable. */
-        private fun jpegDimensionsOf(source: File): Pair<Int, Int>? =
-            runCatching {
-                ImageIO.createImageInputStream(source).use { input ->
-                    val reader = ImageIO.getImageReaders(input).asSequence().firstOrNull() ?: return null
-                    try {
-                        reader.input = input
-                        reader.getWidth(0) to reader.getHeight(0)
-                    } finally {
-                        reader.dispose()
-                    }
-                }
-            }.getOrNull()
 
         /** SHA-256 of a byte stream, for the package checksum (§2.72). */
         fun sha256Of(file: File): String = ArtStore(File(".")).sha256(file)

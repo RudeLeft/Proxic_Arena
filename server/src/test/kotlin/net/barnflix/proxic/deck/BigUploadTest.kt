@@ -147,7 +147,7 @@ class BigUploadTest {
             zip.write("// Big_Upload\n\n40 Forest\n".toByteArray())
             zip.closeEntry()
             repeat(pictures) { n ->
-                zip.putNextEntry(ZipEntry("real_cards/Picture $n.png"))
+                zip.putNextEntry(ZipEntry("real_cards/Picture $n.webp"))
                 zip.write(noise)
                 zip.closeEntry()
             }

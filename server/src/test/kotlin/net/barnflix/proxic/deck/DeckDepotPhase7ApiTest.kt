@@ -110,7 +110,7 @@ class DeckDepotPhase7ApiTest {
         val prefix = sha.substring(0, 2)
         val display = java.io.File("build/test-depot/art/display/" + prefix)
         display.mkdirs()
-        java.io.File(display, sha + ".png").writeBytes(ByteArray(64) { 1 })
+        java.io.File(display, sha + ".webp").writeBytes(ByteArray(64) { 1 })
     }
 
     private fun insertDeck(

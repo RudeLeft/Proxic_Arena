@@ -27,20 +27,9 @@ fun interface WebpEncoder {
         image: BufferedImage,
         target: File,
     )
-
-    /**
-     * Spec 0161 -- the same at [quality]: 90 for a card picture kept as the
-     * original (Deck Builder 1.4.8's setting), 80 for an art crop. A stand-in
-     * that knows no qualities writes what [encode] writes.
-     */
-    fun encodeAt(
-        image: BufferedImage,
-        target: File,
-        quality: Int,
-    ) = encode(image, target)
 }
 
-/** The encoder is not on this machine: every picture keeps today's JPEG copies (spec 0121 scope 5). */
+/** The encoder is not on this machine: pictures are served as sent, with no table copy (spec 0165). */
 class EncoderMissing(
     message: String,
 ) : Exception(message)
@@ -70,7 +59,10 @@ class CwebpEncoder(
                 process.waitFor(VERSION_TIMEOUT_SECONDS, TimeUnit.SECONDS) && process.exitValue() == 0
             }.getOrDefault(false)
         if (!answered) {
-            log.warn("the picture encoder ({}) is missing: card pictures get JPEG copies, not WebP", command)
+            log.warn(
+                "the picture encoder ({}) is missing: card pictures get no table copy, so tables load slower",
+                command,
+            )
         }
         answered
     }
@@ -78,12 +70,6 @@ class CwebpEncoder(
     override fun encode(
         image: BufferedImage,
         target: File,
-    ) = encodeAt(image, target, QUALITY)
-
-    override fun encodeAt(
-        image: BufferedImage,
-        target: File,
-        quality: Int,
     ) {
         if (!available) throw EncoderMissing("$command is not installed")
         target.parentFile.mkdirs()
@@ -93,7 +79,7 @@ class CwebpEncoder(
             writePpm(image, pixels)
             val arguments =
                 niceCommand() +
-                    listOf(command, "-quiet", "-q", "$quality", "-m", "$METHOD", "-metadata", "none") +
+                    listOf(command, "-quiet", "-q", "$QUALITY", "-m", "$METHOD", "-metadata", "none") +
                     listOf(pixels.absolutePath, "-o", partial.absolutePath)
             val process =
                 ProcessBuilder(arguments)
@@ -115,14 +101,8 @@ class CwebpEncoder(
     }
 
     companion object {
-        /** The owner's quality for all three kinds of picture (2026-11-27); since spec 0161, copies' and crops'. */
+        /** The owner's quality for the table copies (2026-11-27). */
         const val QUALITY = 80
-
-        /**
-         * Spec 0161 -- a card picture kept as the original (and its own
-         * close-up): Deck Builder 1.4.8's quality (spec 0147).
-         */
-        const val ORIGINAL_QUALITY = 90
 
         /** libwebp's default effort; 6 saved about 2% for 70% more time. */
         const val METHOD = 4
@@ -187,7 +167,8 @@ class DecoderMissing(
 
 /**
  * Spec 0147 -- libwebp's `dwebp`, one child process per picture, for the
- * WebP card pictures the Deck Builder sends (Java's ImageIO cannot read
+ * WebP card pictures the Deck Builder sends (since spec 0165 the only kind
+ * Arena takes, so a server without it takes no picture at all) (Java's ImageIO cannot read
  * WebP). Run as [CwebpEncoder] runs `cwebp` and for the same reasons: a
  * crash stays in its own process, at a low priority, with a time limit. The
  * pixels come back as a PNG in the temporary folder, which ImageIO reads.
@@ -209,7 +190,16 @@ class DwebpDecoder(
                         .start()
                 process.waitFor(VERSION_TIMEOUT_SECONDS, TimeUnit.SECONDS) && process.exitValue() == 0
             }.getOrDefault(false)
-        if (!answered) log.warn("the picture decoder ({}) is missing: WebP card pictures can't be read", command)
+        if (!answered) {
+            // Spec 0165: every card picture is a WebP, so without this no deck
+            // with pictures can be added (each picture "could not be opened").
+            log.error(
+                "the picture decoder ({}) is missing: no card picture can be read, so every deck sent with " +
+                    "pictures is refused. Install libwebp's tools (the image carries them; see " +
+                    "docs/operations/troubleshooting/DECK_IMPORT.md)",
+                command,
+            )
+        }
         answered
     }
 

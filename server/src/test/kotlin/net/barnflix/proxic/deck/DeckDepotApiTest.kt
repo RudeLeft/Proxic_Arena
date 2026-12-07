@@ -118,7 +118,7 @@ class DeckDepotApiTest {
         val prefix = sha.substring(0, 2)
         val display = java.io.File("build/test-depot/art/display/" + prefix)
         display.mkdirs()
-        java.io.File(display, sha + ".png").writeBytes(ByteArray(SMALL_BYTES) { 1 })
+        java.io.File(display, sha + ".webp").writeBytes(ByteArray(SMALL_BYTES) { 1 })
     }
 
     private fun insertDeck(
@@ -411,11 +411,9 @@ class DeckDepotApiTest {
     fun `the zoom gets the full scan and the grid the small copy`() =
         testApplication {
             val deck = insertDeck("Zoomed", "Pat", withArt = true)
-            val zoom = java.io.File("build/test-depot/art/zoom/" + sha.substring(0, 2))
-            zoom.deleteRecursively() // none left from an earlier run
             val original = java.io.File("build/test-depot/art/original/" + sha.substring(0, 2))
             original.mkdirs()
-            java.io.File(original, "$sha.png").writeBytes(ByteArray(FULL_BYTES) { 2 })
+            java.io.File(original, "$sha.webp").writeBytes(ByteArray(FULL_BYTES) { 2 })
             application { module(config()) }
             val pat = signIn("Pat")
 
@@ -423,14 +421,11 @@ class DeckDepotApiTest {
             val full = getAs(pat, "/api/decks/$deck/assets/$sha?size=full")
             assertEquals(SMALL_BYTES, small.readRawBytes().size, "the grid's copy")
             assertEquals(FULL_BYTES, full.readRawBytes().size, "the full scan")
-            // Spec 0015 — once the light close-up copy exists, the zoom gets it, as a JPEG.
-            zoom.mkdirs()
-            java.io.File(zoom, "$sha.jpg").writeBytes(ByteArray(SMALL_BYTES + 1) { 3 })
-            val closeUp = getAs(pat, "/api/decks/$deck/assets/$sha?size=full")
-            assertEquals(SMALL_BYTES + 1, closeUp.readRawBytes().size, "the close-up copy")
-            assertEquals(ContentType.Image.JPEG, closeUp.contentType()?.withoutParameters())
-            assertEquals(ContentType.Image.PNG, small.contentType()?.withoutParameters())
-            zoom.deleteRecursively()
+            // Spec 0165: every card picture is a WebP, and the original is the
+            // close-up (spec 0015's JPEG close-up copy is no longer looked for).
+            val webp = ContentType("image", "webp")
+            assertEquals(webp, full.contentType()?.withoutParameters())
+            assertEquals(webp, small.contentType()?.withoutParameters())
             // The same check either way: a size is no more visible than its picture.
             assertEquals(
                 HttpStatusCode.NotFound,
@@ -450,7 +445,7 @@ class DeckDepotApiTest {
             val back = "d".repeat(64)
             val display = java.io.File("build/test-depot/art/display/" + back.substring(0, 2))
             display.mkdirs()
-            java.io.File(display, "$back.png").writeBytes(ByteArray(SMALL_BYTES) { 3 })
+            java.io.File(display, "$back.webp").writeBytes(ByteArray(SMALL_BYTES) { 3 })
             withConnection { connection ->
                 connection
                     .prepareStatement(

@@ -172,8 +172,9 @@ class DeckRules(
                 putJsonObject("pictures") {
                     put("formats", buildJsonArray { PackageLimits.PICTURE_FORMATS.forEach { add(it) } })
                     put("artCrops", true)
-                    // Spec 0161: an art crop may come as a WebP too. Beside
-                    // `formats`, which is left as it was for older Deck Builders.
+                    // Spec 0161: an art crop may come as a WebP. Spec 0165: as
+                    // a WebP only; both lists stay, as a Deck Builder that
+                    // finds either missing falls back to PNG or JPEG.
                     put("cropFormats", buildJsonArray { PackageLimits.CROP_FORMATS.forEach { add(it) } })
                     // Spec 0053: a picture (and crop) of one printing,
                     // `<Name> [SET-NUM]`, for a card the deck holds in more

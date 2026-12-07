@@ -51,6 +51,9 @@ class DeckImportTest {
             runCatching { DockerClientFactory.instance().isDockerAvailable }.getOrDefault(false),
             "SKIPPED: Docker is not available (ADR 0001)",
         )
+        // Spec 0165: every picture is a WebP, read by libwebp's `dwebp`; the
+        // real export used is the WebP one (Test Deck/, re-zipped for spec 0165).
+        assumeTrue(dwebpHere, "SKIPPED: dwebp is not installed here (CI's server-tests job installs it)")
         assumeTrue(realExport.isFile, "SKIPPED: no real export (PHASE_02 §2.3)")
         assumeTrue(workerJar.isFile, "SKIPPED: build the worker first")
         assumeTrue(resRoot.isDirectory, "SKIPPED: no Forge resource checkout")
@@ -131,18 +134,10 @@ class DeckImportTest {
             assertTrue(derivative.isFile, "display derivative missing for $hash")
             // §2.134 — the derivative must be cheaper than the
             // original in BOTH respects it is kept for.
-            // Spec 0161: the original is a WebP where the WebP tools are (ImageIO reads no WebP).
+            // Spec 0165: both are WebP (ImageIO reads no WebP; the headers say the size).
             val original =
-                (
-                    webpSize(store.originalPath(hash)) ?: javax.imageio.ImageIO
-                        .read(store.originalPath(hash))
-                        .let { it.width to it.height }
-                ).let { (width, height) -> java.awt.Dimension(width, height) }
-            // Spec 0121: a WebP where the encoder is (ImageIO reads no WebP), a JPEG where not.
-            val scaled =
-                webpSize(derivative) ?: javax.imageio.ImageIO
-                    .read(derivative)
-                    .let { it.width to it.height }
+                webpSize(store.originalPath(hash))!!.let { (width, height) -> java.awt.Dimension(width, height) }
+            val scaled = webpSize(derivative)!!
             assertTrue(
                 scaled.first < original.width,
                 "the derivative should have fewer pixels: " +
@@ -290,7 +285,7 @@ class DeckImportTest {
                 source
                     .entries()
                     .asSequence()
-                    .first { it.name.endsWith(".png") }
+                    .first { it.name.endsWith(".webp") }
                     .let { entry -> source.getInputStream(entry).use { it.readBytes() } }
             }
         ZipOutputStream(file.outputStream()).use { out ->
@@ -319,7 +314,7 @@ class DeckImportTest {
             packageOf(
                 File("build/promo-bolt.zip"),
                 "// Promo Bolt\n\n59 Mountain [FRA:287]\n1 Lightning Bolt [ZZZ:1]\n",
-                picture = "Lightning Bolt [ZZZ].png",
+                picture = "Lightning Bolt [ZZZ].webp",
             )
         val result = importer.import(deck, deck.name, owner)
         assertTrue(result is ImportResult.Imported, "got $result")
@@ -479,7 +474,7 @@ class DeckImportTest {
             ZipOutputStream(partial.outputStream()).use { out ->
                 for (entry in source.entries()) {
                     // Keep the decklist and only three of the images.
-                    if (entry.name.endsWith(".png")) {
+                    if (entry.name.endsWith(".webp")) {
                         if (kept >= 3) continue
                         kept++
                     }
@@ -515,12 +510,12 @@ class DeckImportTest {
                 for (entry in source.entries()) {
                     out.putNextEntry(ZipEntry(entry.name))
                     val bytes = source.getInputStream(entry).use { it.readBytes() }
-                    if (firstImage == null && entry.name.endsWith(".png")) firstImage = bytes
+                    if (firstImage == null && entry.name.endsWith(".webp")) firstImage = bytes
                     out.write(bytes)
                     out.closeEntry()
                 }
                 // A back face no entry names, in the exporter's shape.
-                out.putNextEntry(ZipEntry("real_cards/Insectile Aberration [M21].png"))
+                out.putNextEntry(ZipEntry("real_cards/Insectile Aberration [M21].webp"))
                 // Different bytes from every front, so it is its own asset.
                 out.write(firstImage!! + byteArrayOf(0))
                 out.closeEntry()
@@ -589,7 +584,7 @@ class DeckImportTest {
         val delver = File("build/delver.zip")
         val picture =
             java.util.zip.ZipFile(realExport).use { source ->
-                val png = source.entries().asSequence().first { it.name.endsWith(".png") }
+                val png = source.entries().asSequence().first { it.name.endsWith(".webp") }
                 source.getInputStream(png).use { it.readBytes() }
             }
         ZipOutputStream(delver.outputStream()).use { out ->
@@ -602,10 +597,10 @@ class DeckImportTest {
                 out.closeEntry()
             }
             put("Delver.txt", "// Delver\n\n4 Delver of Secrets\n56 Island\n".toByteArray())
-            put("real_cards/Delver of Secrets [ISD].png", picture)
+            put("real_cards/Delver of Secrets [ISD].webp", picture)
             // Different bytes, so each face is its own asset.
-            put("real_cards/Insectile Aberration [ISD].png", picture + byteArrayOf(0))
-            put("real_cards/Island [ISD].png", picture + byteArrayOf(1))
+            put("real_cards/Insectile Aberration [ISD].webp", picture + byteArrayOf(0))
+            put("real_cards/Island [ISD].webp", picture + byteArrayOf(1))
         }
 
         val result = importer.import(delver, delver.name, owner)

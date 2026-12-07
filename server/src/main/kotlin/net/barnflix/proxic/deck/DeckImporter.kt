@@ -586,7 +586,7 @@ private val SHA256 = Regex("^[0-9a-f]{64}$")
 internal val PICTURE_EXTENSION = Regex("\\.(png|jpe?g|webp)$", RegexOption.IGNORE_CASE)
 
 /**
- * Spec 0022 -- `{"real_cards/Pongify [PLC].png": "<sha-256>", ...}`, or null
+ * Spec 0022 -- `{"real_cards/Pongify [PLC].webp": "<sha-256>", ...}`, or null
  * when the text is anything else: a name that is not a picture's, or a
  * value that is not a lowercase SHA-256.
  */

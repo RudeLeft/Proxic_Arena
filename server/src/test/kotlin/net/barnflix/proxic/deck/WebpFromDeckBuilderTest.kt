@@ -1,7 +1,6 @@
 package net.barnflix.proxic.deck
 
 import org.junit.jupiter.api.Assumptions.assumeTrue
-import org.slf4j.LoggerFactory
 import java.awt.Color
 import java.awt.image.BufferedImage
 import java.io.File
@@ -22,7 +21,7 @@ import kotlin.test.assertTrue
  * Spec 0147 -- the Deck Builder's WebP card pictures: listed in the deck rules
  * (F-0147-A), accepted in a package and refused when broken (F-0147-B), kept
  * as their own close-up and never squeezed again, with a 384-wide table copy
- * (F-0147-C), and picked up by the one-time pass (F-0147-D).
+ * (F-0147-C). (F-0147-D, the one-time pass, went with the pass in spec 0165.)
  *
  * Most of it runs with stand-ins (this PC has no `cwebp` or `dwebp`): a
  * decoder that hands back pixels of the size the file's header says, and an
@@ -115,8 +114,8 @@ class WebpFromDeckBuilderTest {
     // --- F-0147-A --------------------------------------------------------
 
     @Test
-    fun `F-0147-A the deck rules list WebP beside PNG and JPEG`() {
-        assertEquals(listOf("png", "jpeg", "webp"), PackageLimits.PICTURE_FORMATS)
+    fun `F-0147-A the deck rules list WebP (since spec 0165, WebP alone)`() {
+        assertEquals(listOf("webp"), PackageLimits.PICTURE_FORMATS)
     }
 
     // --- F-0147-B --------------------------------------------------------
@@ -132,7 +131,7 @@ class WebpFromDeckBuilderTest {
                 "real_cards/Mountain [DD1].webp",
                 "real_cards/Mountain [DD1-60].webp",
                 "real_cards/Goblin [TEVG].webp",
-                "art_crops/Mountain [DD1].jpg",
+                "art_crops/Mountain [DD1].webp",
             )) {
                 out.putNextEntry(ZipEntry(member))
                 out.write(ByteArray(64))
@@ -164,7 +163,7 @@ class WebpFromDeckBuilderTest {
         assertEquals("UNREASONABLE_DIMENSIONS", assertIs<ArtResult.Rejected>(huge).code)
         val notAPicture = File(dir, "fake.webp").also { it.writeBytes(ByteArray(200) { 7 }) }
         assertEquals(
-            ArtResult.Rejected("NOT_A_PICTURE", "The picture for Lightning Bolt is not a PNG, JPEG or WebP file."),
+            ArtResult.Rejected("NOT_A_PICTURE", "The picture for Lightning Bolt is not a WebP file."),
             store.store(notAPicture, "real_cards/Lightning Bolt [LEA].webp"),
         )
     }
@@ -184,12 +183,10 @@ class WebpFromDeckBuilderTest {
         assertEquals(store.originalPath(ok.sha256), closeUp, "the close-up is the original")
         assertEquals("webp", closeUp.extension)
         assertContentEquals(sent.readBytes(), closeUp.readBytes(), "byte for byte as the Deck Builder sent it")
-        assertEquals("webp", pictureType(closeUp).contentSubtype)
-        assertFalse(store.copies.webp(ok.sha256, closeUp = true).isFile, "no second close-up made")
-        assertFalse(store.zoomPath(ok.sha256).isFile, "and no JPEG close-up")
+        assertFalse(File(dir, "data/art/zoom").exists(), "no second close-up made, nor any mark (spec 0165)")
 
         val table = store.fileFor(ok.sha256, closeUp = false)!!
-        assertEquals(store.copies.webp(ok.sha256, closeUp = false), table)
+        assertEquals(store.copies.table(ok.sha256), table)
         assertEquals(384, webpSize(table)!!.first)
         assertEquals(listOf(384), encoder.widths, "the encoder made the table copy and nothing else")
         assertFalse(store.needsCopies(store.originalPath(ok.sha256)), "nothing left to make")
@@ -200,43 +197,10 @@ class WebpFromDeckBuilderTest {
         assertTrue(decoder.read.isEmpty())
     }
 
-    /**
-     * Amended by spec 0161 (owner 2026-12-07): a PNG or a JPEG no longer gets a
-     * WebP close-up beside it; it is kept as a WebP made from it, which is its
-     * own close-up, as the Deck Builder's WebP is. (Was: "PNG and JPEG
-     * originals still get their WebP close-ups as spec 0121 says".)
-     */
-    @Test
-    fun `F-0147-C a PNG original is kept as a WebP, its own close-up, as spec 0161 says`() {
-        val encoder = StandInEncoder()
-        val store = ArtStore(File(dir, "data"), encoder, StandInDecoder())
-        val image = BufferedImage(745, 1040, BufferedImage.TYPE_INT_RGB)
-        val png = File(dir, "card.png").also { javax.imageio.ImageIO.write(image, "png", it) }
-        val sha = assertIs<ArtResult.Ok>(store.store(png, "real_cards/card.png")).art.sha256
-        assertEquals("webp", store.originalPath(sha).extension)
-        assertEquals(store.originalPath(sha), store.fileFor(sha, closeUp = true))
-        assertEquals(listOf(745, 384), encoder.widths, "the original, then the table's copy")
-    }
-
-    // --- F-0147-D --------------------------------------------------------
-
-    @Test
-    fun `F-0147-D the one-time pass reads a WebP original through the decoder and makes only its table copy`() {
-        val data = File(dir, "data")
-        val missing = WebpEncoder { _, _ -> throw EncoderMissing("not here") }
-        val decoder = StandInDecoder()
-        val sha =
-            assertIs<ArtResult.Ok>(
-                ArtStore(data, missing, decoder).store(webpFile("card.webp"), "real_cards/card.webp"),
-            ).art.sha256
-        val later = ArtStore(data, StandInEncoder(), decoder)
-        assertTrue(later.needsCopies(later.originalPath(sha)), "its table copy is still owed")
-        assertTrue(later.originalFiles.any { it.extension == "webp" }, "the pass sees WebP originals")
-        val report = ZoomCopy.fill(later, LoggerFactory.getLogger(ArtStore::class.java))
-        assertEquals(1, report.made)
-        assertEquals(later.copies.webp(sha, closeUp = false), later.fileFor(sha, closeUp = false))
-        assertEquals(later.originalPath(sha), later.fileFor(sha, closeUp = true))
-    }
+    // Spec 0165 (2026-12-07): "a PNG original is kept as a WebP" (spec 0161's
+    // amendment of F-0147-C) and F-0147-D (spec 0121's one-time pass reading a
+    // WebP original) are gone with what they tested: a PNG is refused
+    // (WebpOnlyTest's F-0165-A), and the pass is removed.
 
     // --- the real cwebp and dwebp (CI and the Docker stacks) -------------------
 

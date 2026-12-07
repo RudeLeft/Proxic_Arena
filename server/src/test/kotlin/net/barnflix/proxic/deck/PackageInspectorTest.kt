@@ -46,7 +46,7 @@ class PackageInspectorTest {
         zipOf(
             name,
             "My Deck.txt" to "// My Deck\n\n60 Mountain [FRA:287]\n".toByteArray(),
-            "real_cards/Mountain [FRA].png" to ByteArray(2048) { it.toByte() },
+            "real_cards/Mountain [FRA].webp" to ByteArray(2048) { it.toByte() },
         )
 
     private fun rejection(file: File): PackageResult.Rejected {
@@ -94,7 +94,7 @@ class PackageInspectorTest {
             "../../etc/passwd",
             "/etc/passwd",
             "C:${backslash}Windows${backslash}evil.txt",
-            "real_cards/../../evil.png",
+            "real_cards/../../evil.webp",
             "..$backslash..${backslash}evil.txt",
         )) {
             val archive =
@@ -117,8 +117,8 @@ class PackageInspectorTest {
             zipOf(
                 "case.zip",
                 "My Deck.txt" to "// D\n\n60 Mountain [FRA:1]\n".toByteArray(),
-                "real_cards/Lightning Bolt [2X2].png" to ByteArray(16),
-                "real_cards/lightning bolt [2x2].png" to ByteArray(16),
+                "real_cards/Lightning Bolt [2X2].webp" to ByteArray(16),
+                "real_cards/lightning bolt [2x2].webp" to ByteArray(16),
             )
         assertEquals("DUPLICATE_PATH", rejection(archive).code)
     }
@@ -133,7 +133,7 @@ class PackageInspectorTest {
             zipOf(
                 "bomb.zip",
                 "My Deck.txt" to "// D\n\n60 Mountain [FRA:1]\n".toByteArray(),
-                "real_cards/bomb [X].png" to ByteArray(8 * 1024 * 1024),
+                "real_cards/bomb [X].webp" to ByteArray(8 * 1024 * 1024),
             )
         assertTrue(
             archive.length() < 1024 * 1024,
@@ -172,7 +172,7 @@ class PackageInspectorTest {
 
     @Test
     fun `a package with no decklist is refused`() {
-        val archive = zipOf("nolist.zip", "real_cards/Mountain [FRA].png" to ByteArray(16))
+        val archive = zipOf("nolist.zip", "real_cards/Mountain [FRA].webp" to ByteArray(16))
         assertEquals("NO_DECK_LIST", rejection(archive).code)
     }
 
@@ -200,7 +200,7 @@ class PackageInspectorTest {
             buildList {
                 add("My Deck.txt" to "// D\n\n60 Mountain [FRA:1]\n".toByteArray())
                 repeat(PackageLimits.MAX_ENTRIES + 1) {
-                    add("real_cards/card $it [X].png" to ByteArray(8))
+                    add("real_cards/card $it [X].webp" to ByteArray(8))
                 }
             }
         assertEquals("TOO_MANY_ENTRIES", rejection(zipOf("many.zip", *members.toTypedArray())).code)

@@ -336,8 +336,9 @@ fun Route.deckRoutes(
             // expires. Revocation governs the server, not pixels
             // already delivered.
             //
-            // Spec 0121: the type is said by the file (WebP, JPEG or PNG), as
-            // on /api/pictures -- this said PNG for anything not a JPEG.
+            // Spec 0121: the type is said explicitly, as on /api/pictures --
+            // this said PNG for anything not a JPEG. Since spec 0165 every
+            // card picture is a WebP.
             call.respondPicture(file)
         }
 

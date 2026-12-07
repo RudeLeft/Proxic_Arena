@@ -46,10 +46,17 @@ class DeckRulesTest {
         assertTrue("relentless rats" !in unlimited)
         // Spec 0147, F-0147-A: WebP is listed beside PNG and JPEG (it was not under spec 0121).
         val formats = format["pictures"]!!.jsonObject["formats"]!!.jsonArray.map { it.jsonPrimitive.content }
-        assertEquals(listOf("png", "jpeg", "webp"), formats)
+        // Spec 0165: WebP only. The fields stay: a Deck Builder that finds
+        // none falls back to PNG and JPEG (its arena_support.py).
+        assertEquals(listOf("webp"), formats)
         // Spec 0161: art crops may come as WebP, in their own field beside `formats`.
         val crops = format["pictures"]!!.jsonObject["cropFormats"]!!.jsonArray.map { it.jsonPrimitive.content }
-        assertEquals(listOf("jpeg", "webp"), crops)
+        assertEquals(listOf("webp"), crops)
+        assertEquals(
+            setOf("formats", "artCrops", "cropFormats", "printings"),
+            format["pictures"]!!.jsonObject.keys,
+            "spec 0165: the shape is unchanged, only the lists",
+        )
         val sides = format["sideDecks"]!!.jsonObject
         assertEquals(15, sides["CONTRAPTIONS"]!!.jsonObject["minCards"]!!.jsonPrimitive.int)
         assertEquals(1, sides["ATTRACTIONS"]!!.jsonObject["maxCopies"]!!.jsonPrimitive.int)

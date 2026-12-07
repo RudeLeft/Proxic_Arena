@@ -30,13 +30,11 @@ import net.barnflix.proxic.findByName
 import net.barnflix.proxic.module
 import org.junit.jupiter.api.Assumptions.assumeTrue
 import org.testcontainers.DockerClientFactory
-import java.awt.image.BufferedImage
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.util.UUID
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
-import javax.imageio.ImageIO
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -134,17 +132,14 @@ class DeckUploadOwnerTest {
 
     /** 56 Mountain and 4 Lightning Bolt, each with a generated picture. */
     private fun legalPackage(): ByteArray {
-        fun picture(rgb: Int): ByteArray {
-            val image = BufferedImage(60, 84, BufferedImage.TYPE_INT_RGB)
-            for (x in 0 until 60) for (y in 0 until 84) image.setRGB(x, y, rgb)
-            return ByteArrayOutputStream().also { ImageIO.write(image, "png", it) }.toByteArray()
-        }
+        // Spec 0165: a WebP, the only kind taken (dwebp reads it: CI installs it).
+        fun picture(rgb: Int): ByteArray = TestWebp.solid(60, 84, rgb)
         val entries =
             mapOf(
                 // By name only: a made-up set would be a printing Arena refuses.
                 "Planted Deck.txt" to "// Planted Deck (constructed)\n\n56 Mountain\n4 Lightning Bolt\n".toByteArray(),
-                "real_cards/Mountain [CI].png" to picture(0x8a3b2a),
-                "real_cards/Lightning Bolt [CI].png" to picture(0xd9a441),
+                "real_cards/Mountain [CI].webp" to picture(0x8a3b2a),
+                "real_cards/Lightning Bolt [CI].webp" to picture(0xd9a441),
             )
         return ByteArrayOutputStream()
             .also { bytes ->

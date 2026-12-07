@@ -41,6 +41,9 @@ class Words0114ImportTest {
             runCatching { DockerClientFactory.instance().isDockerAvailable }.getOrDefault(false),
             "SKIPPED: Docker is not available (ADR 0001)",
         )
+        // Spec 0165: every picture is a WebP, read by libwebp's `dwebp`; the
+        // real export used is the WebP one (Test Deck/, re-zipped for spec 0165).
+        assumeTrue(dwebpHere, "SKIPPED: dwebp is not installed here (CI's server-tests job installs it)")
         assumeTrue(realExport.isFile, "SKIPPED: no real export (PHASE_02 §2.3)")
         assumeTrue(workerJar.isFile, "SKIPPED: build the worker first")
         assumeTrue(resRoot.isDirectory, "SKIPPED: no Forge resource checkout")
@@ -95,13 +98,13 @@ class Words0114ImportTest {
 
     private val mountains = "// Words\n\n60 Mountain [FRA:287]\n"
 
-    /** The real export's first picture, a real PNG. */
+    /** The real export's first picture, a real WebP (spec 0165; a PNG before). */
     private val realPicture: ByteArray by lazy {
         java.util.zip.ZipFile(realExport).use { source ->
             source
                 .entries()
                 .asSequence()
-                .first { it.name.endsWith(".png") }
+                .first { it.name.endsWith(".webp") }
                 .let { entry -> source.getInputStream(entry).use { it.readBytes() } }
         }
     }
@@ -136,24 +139,24 @@ class Words0114ImportTest {
                 zipOf(
                     "bad-picture.zip",
                     "Deck.txt" to mountains.toByteArray(),
-                    "real_cards/Mountain [FRA].png" to "not a picture at all".toByteArray(),
+                    "real_cards/Mountain [FRA].webp" to "not a picture at all".toByteArray(),
                 ),
             )
         assertEquals("INVALID_ARTWORK", result.code)
         assertEquals("Some pictures in this deck can't be used:", result.detail)
-        assertEquals(listOf("The picture for Mountain is not a PNG, JPEG or WebP file."), result.problems)
+        assertEquals(listOf("The picture for Mountain is not a WebP file."), result.problems)
     }
 
     @Test
     fun `W2-088 a picture named but not sent, and not held`() {
         val sha = "ab".repeat(32)
-        val named = """{"real_cards/Lightning Bolt [M10].png": "$sha"}"""
+        val named = """{"real_cards/Lightning Bolt [M10].webp": "$sha"}"""
         val result =
             refused(
                 zipOf(
                     "not-held.zip",
                     "Deck.txt" to "// Words\n\n56 Mountain [FRA:287]\n4 Lightning Bolt [M10:146]\n".toByteArray(),
-                    "real_cards/Mountain [FRA].png" to realPicture,
+                    "real_cards/Mountain [FRA].webp" to realPicture,
                     "pictures.json" to named.toByteArray(),
                 ),
             )
@@ -174,7 +177,7 @@ class Words0114ImportTest {
                 zipOf(
                     "bad-list.zip",
                     "Deck.txt" to mountains.toByteArray(),
-                    "real_cards/Mountain [FRA].png" to realPicture,
+                    "real_cards/Mountain [FRA].webp" to realPicture,
                     "pictures.json" to "not json".toByteArray(),
                 ),
             )
@@ -189,14 +192,14 @@ class Words0114ImportTest {
     fun `W2-090 too many pictures named`() {
         val named =
             (1..PackageLimits.MAX_IMAGE_COUNT).joinToString(",", "{", "}") {
-                "\"real_cards/Card $it.png\": \"${"cd".repeat(32)}\""
+                "\"real_cards/Card $it.webp\": \"${"cd".repeat(32)}\""
             }
         val result =
             refused(
                 zipOf(
                     "many-named.zip",
                     "Deck.txt" to mountains.toByteArray(),
-                    "real_cards/Mountain [FRA].png" to realPicture,
+                    "real_cards/Mountain [FRA].webp" to realPicture,
                     "pictures.json" to named.toByteArray(),
                 ),
             )

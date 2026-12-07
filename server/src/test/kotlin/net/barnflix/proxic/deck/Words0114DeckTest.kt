@@ -1,11 +1,10 @@
 package net.barnflix.proxic.deck
 
-import java.awt.image.BufferedImage
 import java.io.File
 import java.nio.ByteBuffer
+import java.nio.ByteOrder
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
-import javax.imageio.ImageIO
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
@@ -162,32 +161,49 @@ class Words0114DeckTest {
 
     // --- pictures (W2-086, W2-087) ------------------------------------
 
-    private val store = ArtStore(File(root, "art"))
+    // Spec 0165: WebP only; a stand-in reads them where `dwebp` is missing,
+    // and here it is also the decoder that fails, for "could not be opened".
+    private val store =
+        ArtStore(
+            File(root, "art"),
+            decoder = { source ->
+                if (source.length() >
+                    HEADER_ONLY
+                ) {
+                    StandInWebpDecoder().decode(source)
+                } else {
+                    error("no")
+                }
+            },
+        )
 
-    private fun png(
+    private fun webp(
         width: Int,
         height: Int,
-    ): File {
-        val file = tmp("pic-${width}x$height.png")
-        ImageIO.write(BufferedImage(width, height, BufferedImage.TYPE_INT_RGB), "png", file)
-        return file
-    }
+    ): File = TestWebp.write(tmp("pic-${width}x$height.webp"), width, height)
 
-    /** A PNG signature and an IHDR claiming [width] x [height], and nothing after it. */
+    /** A WebP (VP8X) header claiming [width] x [height], and nothing after it (a PNG's IHDR before spec 0165). */
     private fun headerOnly(
         width: Int,
         height: Int,
     ): File {
         val bytes =
             ByteBuffer
-                .allocate(24)
-                .put(byteArrayOf(-119, 80, 78, 71, 13, 10, 26, 10))
-                .putInt(13)
-                .put("IHDR".toByteArray(Charsets.US_ASCII))
-                .putInt(width)
-                .putInt(height)
-                .array()
-        return tmp("claims-${width}x$height.png").apply { writeBytes(bytes) }
+                .allocate(HEADER_ONLY)
+                .order(ByteOrder.LITTLE_ENDIAN)
+                .put("RIFF".toByteArray(Charsets.US_ASCII))
+                .putInt(HEADER_ONLY - 8)
+                .put("WEBPVP8X".toByteArray(Charsets.US_ASCII))
+                .putInt(10)
+                .putInt(0)
+                .apply {
+                    listOf(width - 1, height - 1).forEach {
+                        put(it.toByte())
+                        put((it shr 8).toByte())
+                        put((it shr 16).toByte())
+                    }
+                }.array()
+        return tmp("claims-${width}x$height.webp").apply { writeBytes(bytes) }
     }
 
     private fun refused(
@@ -197,27 +213,28 @@ class Words0114DeckTest {
 
     @Test
     fun `W2-087 not a picture, named by its card`() {
-        val result = refused(tmp("script.png").apply { writeText("<script>") }, "real_cards/Lightning Bolt [M10].png")
+        val result = refused(tmp("script.webp").apply { writeText("<script>") }, "real_cards/Lightning Bolt [M10].webp")
         assertEquals("NOT_A_PICTURE", result.code)
-        assertEquals("The picture for Lightning Bolt is not a PNG, JPEG or WebP file.", result.detail)
+        // Spec 0165: WebP only ("... is not a PNG, JPEG or WebP file." before).
+        assertEquals("The picture for Lightning Bolt is not a WebP file.", result.detail)
     }
 
     @Test
     fun `W2-087 too big and too small, in pixels`() {
-        val big = refused(headerOnly(9000, 9000), "real_cards/Foo.png")
+        val big = refused(headerOnly(9000, 9000), "real_cards/Foo.webp")
         assertEquals("UNREASONABLE_DIMENSIONS", big.code)
         assertEquals("The picture for Foo is too big (9000 by 9000 pixels).", big.detail)
-        val small = refused(png(10, 10), "art_crops/Foo [ABC].jpg")
+        val small = refused(webp(10, 10), "art_crops/Foo [ABC].webp")
         assertEquals("The picture for Foo is too small (10 by 10 pixels).", small.detail)
     }
 
     @Test
     fun `W2-087 no size, and a picture that will not open`() {
-        val header = byteArrayOf(-119, 80, 78, 71, 13, 10, 26, 10)
-        val noSize = refused(tmp("short.png").apply { writeBytes(header) }, "x/Foo.png")
+        val header = "RIFF".toByteArray() + ByteArray(4) + "WEBP".toByteArray()
+        val noSize = refused(tmp("short.webp").apply { writeBytes(header) }, "x/Foo.webp")
         assertEquals("UNREASONABLE_DIMENSIONS", noSize.code)
         assertEquals("The picture for Foo has no size we can read.", noSize.detail)
-        val broken = refused(headerOnly(100, 140), "real_cards/Foo.png")
+        val broken = refused(headerOnly(100, 140), "real_cards/Foo.webp")
         assertEquals("UNDECODABLE_IMAGE", broken.code)
         assertEquals("The picture for Foo could not be opened.", broken.detail)
     }
@@ -256,7 +273,7 @@ class Words0114DeckTest {
 
     @Test
     fun `W2-123 too many files inside`() {
-        val members = (1..PackageLimits.MAX_ENTRIES + 1).map { "real_cards/c$it.png" to ByteArray(1) }
+        val members = (1..PackageLimits.MAX_ENTRIES + 1).map { "real_cards/c$it.webp" to ByteArray(1) }
         val result = inspected(zipOf("many.zip", *members.toTypedArray()))
         assertEquals("TOO_MANY_ENTRIES", result.code)
         assertEquals("This deck file has too many files inside it (601; the most is 600).", result.detail)
@@ -264,7 +281,7 @@ class Words0114DeckTest {
 
     @Test
     fun `W2-124 one file too big`() {
-        val result = inspected(zipOf("big-entry.zip", deckText, "real_cards/Foo.png" to ByteArray(17 * 1024 * 1024)))
+        val result = inspected(zipOf("big-entry.zip", deckText, "real_cards/Foo.webp" to ByteArray(17 * 1024 * 1024)))
         assertEquals("ENTRY_TOO_LARGE", result.code)
         assertEquals("One of the files inside this deck file is too big (17 MB; the most is 16 MB).", result.detail)
     }
@@ -272,7 +289,7 @@ class Words0114DeckTest {
     @Test
     fun `W2-125 too big once unpacked`() {
         val zeros = ByteArray(16 * 1024 * 1024 - 1)
-        val members = (1..13).map { "real_cards/c$it.png" to zeros }
+        val members = (1..13).map { "real_cards/c$it.webp" to zeros }
         val result = inspected(zipOf("expands.zip", deckText, *members.toTypedArray()))
         assertEquals("UNCOMPRESSED_TOO_LARGE", result.code)
         assertEquals("This deck file is too big once unpacked (more than 200 MB).", result.detail)
@@ -280,7 +297,7 @@ class Words0114DeckTest {
 
     @Test
     fun `W2-126 unpacks to far more than its size`() {
-        val result = inspected(zipOf("ratio.zip", deckText, "real_cards/Foo.png" to ByteArray(4 * 1024 * 1024)))
+        val result = inspected(zipOf("ratio.zip", deckText, "real_cards/Foo.webp" to ByteArray(4 * 1024 * 1024)))
         assertEquals("COMPRESSION_RATIO", result.code)
         assertEquals(
             "This deck file unpacks to far more than its size, so Arena won't open it. Export the deck again.",
@@ -295,13 +312,13 @@ class Words0114DeckTest {
                 zipOf(
                     "dupe.zip",
                     deckText,
-                    "real_cards/Foo.png" to ByteArray(4),
-                    "real_cards/foo.png" to ByteArray(4),
+                    "real_cards/Foo.webp" to ByteArray(4),
+                    "real_cards/foo.webp" to ByteArray(4),
                 ),
             )
         assertEquals("DUPLICATE_PATH", result.code)
         assertEquals(
-            "This deck file has two files with the same name (\"real_cards/Foo.png\" and \"real_cards/foo.png\"). " +
+            "This deck file has two files with the same name (\"real_cards/Foo.webp\" and \"real_cards/foo.webp\"). " +
                 "Export the deck again.",
             result.detail,
         )
@@ -319,7 +336,7 @@ class Words0114DeckTest {
 
     @Test
     fun `W2-130 and W2-131 no deck list, or two`() {
-        val none = inspected(zipOf("none.zip", "real_cards/Foo.png" to ByteArray(4)))
+        val none = inspected(zipOf("none.zip", "real_cards/Foo.webp" to ByteArray(4)))
         assertEquals("NO_DECK_LIST", none.code)
         assertEquals("This deck file has no deck list in it.", none.detail)
         val two = inspected(zipOf("two.zip", deckText, "Other.txt" to "1 Mountain\n".toByteArray()))
@@ -339,7 +356,7 @@ class Words0114DeckTest {
 
     @Test
     fun `W2-133 too many pictures`() {
-        val members = (1..PackageLimits.MAX_IMAGE_COUNT + 1).map { "real_cards/c$it.png" to ByteArray(1) }
+        val members = (1..PackageLimits.MAX_IMAGE_COUNT + 1).map { "real_cards/c$it.webp" to ByteArray(1) }
         val result = inspected(zipOf("pictures.zip", deckText, *members.toTypedArray()))
         assertEquals("TOO_MANY_IMAGES", result.code)
         assertEquals("This deck file has 501 pictures; the most a deck can have is 500.", result.detail)
@@ -355,5 +372,10 @@ class Words0114DeckTest {
     @Test
     fun `W2-137 the deck name rule`() {
         assertEquals("A deck name can be up to 80 characters, on one line.", DeckNames.RULE)
+    }
+
+    private companion object {
+        /** A WebP header and nothing after it: the stand-in decoder above refuses it. */
+        const val HEADER_ONLY = 30
     }
 }

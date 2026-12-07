@@ -38,8 +38,6 @@ import net.barnflix.proxic.deck.CardResolver
 import net.barnflix.proxic.deck.DeckAuthorization
 import net.barnflix.proxic.deck.DeckCategoryFill
 import net.barnflix.proxic.deck.DeckImporter
-import net.barnflix.proxic.deck.WebpOnly
-import net.barnflix.proxic.deck.ZoomCopy
 import net.barnflix.proxic.deck.deckBuilderRoutes
 import net.barnflix.proxic.deck.deckRoutes
 import net.barnflix.proxic.deck.deckRulesRoutes
@@ -845,12 +843,14 @@ private fun Route.startCategoryFill(
     database: Database,
     hallCache: HallCache?,
 ) {
-    // Spec 0161 — every stored card picture to WebP, once, in the background;
-    // then spec 0015's pass (since spec 0121 the WebP copies) for whatever
-    // still lacks a copy, on the same low-priority thread.
-    val artStore = ArtStore(java.io.File(config.dataRoot))
-    WebpOnly.forServer(artStore, database.dataSource(), application.log).runInBackground {
-        ZoomCopy.fill(artStore, application.log)
+    // Spec 0165 — every card picture is a WebP, read by libwebp's `dwebp`:
+    // asked once at start, so a server without it says so in its log at
+    // once (an error naming the fix), not at the first deck sent. Spec
+    // 0161's one-time job and spec 0121's copy pass are gone (their work is
+    // done on every server since 1.89.0).
+    kotlin.concurrent.thread(name = "picture-tools-check", isDaemon = true, priority = Thread.MIN_PRIORITY) {
+        net.barnflix.proxic.deck.DwebpDecoder.shared.available
+        net.barnflix.proxic.deck.CwebpEncoder.shared.available
     }
     if (config.forgeWorkerJar?.let { java.io.File(it).isFile } != true) return
     val categoryFill =

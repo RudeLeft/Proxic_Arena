@@ -54,6 +54,8 @@ import kotlin.test.assertTrue
  * The package is built here (basics and Lightning Bolt, with generated
  * pictures) rather than taken from the real export, which is gitignored:
  * this test proves the routes, so it must run on CI (ci/expected-skips.txt).
+ * Since spec 0165 the pictures are [TestWebp]'s, which the real `dwebp`
+ * reads (CI installs it; this PC skips the class anyway, with no worker).
  */
 class DeckBuilderApiTest {
     private val workerJar = File("../forge-worker/target/forge-worker-0.1.0.jar")
@@ -104,8 +106,11 @@ class DeckBuilderApiTest {
 
     // --- a legal package, taken apart so a test can change one piece ---
 
-    /** A solid-colour card-shaped PNG, distinct per colour. */
-    private fun picture(rgb: Int): ByteArray {
+    /** A solid-colour card-shaped WebP, distinct per colour (spec 0165: the only kind taken). */
+    private fun picture(rgb: Int): ByteArray = TestWebp.solid(60, 84, rgb)
+
+    /** A solid-colour card-shaped PNG, as Deck Builders before 1.4.8 sent (spec 0165: refused). */
+    private fun pngPicture(rgb: Int): ByteArray {
         val image = BufferedImage(60, 84, BufferedImage.TYPE_INT_RGB)
         for (x in 0 until 60) for (y in 0 until 84) image.setRGB(x, y, rgb)
         return ByteArrayOutputStream().also { ImageIO.write(image, "png", it) }.toByteArray()
@@ -116,12 +121,12 @@ class DeckBuilderApiTest {
             "Builder Test.txt" to
                 // By name only: a made-up set would be a printing Arena refuses.
                 "// Builder Test (constructed)\n\n56 Mountain\n4 Lightning Bolt\n".toByteArray(),
-            "real_cards/Mountain [CI].png" to picture(0x8a3b2a),
-            "real_cards/Lightning Bolt [CI].png" to picture(0xd9a441),
+            "real_cards/Mountain [CI].webp" to picture(0x8a3b2a),
+            "real_cards/Lightning Bolt [CI].webp" to picture(0xd9a441),
         )
     }
     private val deckText get() = exportEntries.entries.single { it.key.endsWith(".txt") }
-    private val images get() = exportEntries.filterKeys { it.endsWith(".png") }
+    private val images get() = exportEntries.filterKeys { it.endsWith(".webp") }
 
     // Built once: a zip records when it was made, so two builds are two packages.
     private val packageBytes by lazy { zip(exportEntries) }
@@ -324,7 +329,7 @@ class DeckBuilderApiTest {
             val apeBytes = picture(0x4f7a3a)
             val withApe =
                 withDeckText(deckText.value.decodeToString().trimEnd() + "\n\n// Tokens\n1 Ape [TMH1:2]\n") +
-                    ("real_cards/Ape [TMH1].png" to apeBytes)
+                    ("real_cards/Ape [TMH1].webp" to apeBytes)
 
             val sent = send(token, zip(withApe))
             assertEquals(HttpStatusCode.Created, sent.status, sent.bodyAsText())
@@ -347,7 +352,7 @@ class DeckBuilderApiTest {
             assertEquals(HttpStatusCode.OK, picture.status, "a deck's token picture is its picture too")
         }
 
-    /** A solid-colour JPEG, as the Deck Builder sends since spec 0051. */
+    /** A solid-colour JPEG, as Deck Builders 1.4.0 to 1.4.8 sent (art crops to 1.4.8; spec 0165: refused). */
     private fun jpegPicture(rgb: Int): ByteArray {
         val image = BufferedImage(60, 84, BufferedImage.TYPE_INT_RGB)
         for (x in 0 until 60) for (y in 0 until 84) image.setRGB(x, y, rgb)
@@ -355,22 +360,22 @@ class DeckBuilderApiTest {
     }
 
     /**
-     * Spec 0051, F-0051-A and F-0051-C: a 100-card deck of JPEG pictures and
-     * art crops is accepted; its crops count as pictures the sender holds, so
+     * Spec 0051, F-0051-A and F-0051-C: a 100-card deck of pictures and art
+     * crops (WebP since spec 0165; JPEG when written) is accepted; its crops count as pictures the sender holds, so
      * a re-send may name them instead; 101 cards are refused.
      */
     @Test
-    fun `a 100-card deck of JPEG pictures and art crops is accepted, and 101 cards are not`() =
+    fun `a 100-card deck of pictures and art crops is accepted, and 101 cards are not`() =
         testApplication {
             application { module(config()) }
             val token = linkedToken(signIn("Pat"))
-            val crop = jpegPicture(0x335577)
+            val crop = TestWebp.solid(96, 72, 0x335577)
             val entries =
                 mapOf(
                     "Hundred.txt" to "96 Mountain\n4 Lightning Bolt\n".toByteArray(),
-                    "real_cards/Mountain [CI].jpg" to jpegPicture(0x8a3b2a),
-                    "real_cards/Lightning Bolt [CI].jpg" to jpegPicture(0xd9a441),
-                    "art_crops/Lightning Bolt [CI].jpg" to crop,
+                    "real_cards/Mountain [CI].webp" to picture(0x8a3b2a),
+                    "real_cards/Lightning Bolt [CI].webp" to picture(0xd9a441),
+                    "art_crops/Lightning Bolt [CI].webp" to crop,
                 )
 
             val sent = send(token, zip(entries))
@@ -386,9 +391,15 @@ class DeckBuilderApiTest {
                 zip(
                     mapOf(
                         "Hundred.txt" to "96 Mountain\n4 Lightning Bolt\n\n".toByteArray(),
-                        "real_cards/Mountain [CI].jpg" to entries.getValue("real_cards/Mountain [CI].jpg"),
-                        "real_cards/Lightning Bolt [CI].jpg" to entries.getValue("real_cards/Lightning Bolt [CI].jpg"),
-                        "pictures.json" to """{"art_crops/Lightning Bolt [CI].jpg":"${sha256(crop)}"}""".toByteArray(),
+                        "real_cards/Mountain [CI].webp" to entries.getValue("real_cards/Mountain [CI].webp"),
+                        "real_cards/Lightning Bolt [CI].webp" to
+                            entries.getValue(
+                                "real_cards/Lightning Bolt [CI].webp",
+                            ),
+                        "pictures.json" to
+                            """{"art_crops/Lightning Bolt [CI].webp":"${sha256(
+                                crop,
+                            )}"}""".toByteArray(),
                     ),
                 )
             val again = send(token, light, name = "Hundred again")
@@ -444,19 +455,19 @@ class DeckBuilderApiTest {
         testApplication {
             application { module(config()) }
             val token = linkedToken(signIn("Pat"))
-            val name = jpegPicture(0x8a3b2a)
-            val sixty = jpegPicture(0x2a8a3b)
-            val sixtyTwo = jpegPicture(0x3b2a8a)
+            val name = picture(0x8a3b2a)
+            val sixty = picture(0x2a8a3b)
+            val sixtyTwo = picture(0x3b2a8a)
             val text =
                 "15 Mountain [DD1:59]\n15 Mountain [DD1:60]\n15 Mountain [DD1:61]\n15 Mountain [DD1:62]\n"
             val entries =
                 mapOf(
                     "Printings.txt" to text.toByteArray(),
-                    "real_cards/Mountain [DD1].jpg" to name,
-                    "real_cards/Mountain [DD1-60].jpg" to sixty,
-                    "real_cards/Mountain [DD1-62].jpg" to sixtyTwo,
-                    "art_crops/Mountain [DD1].jpg" to jpegPicture(0x335577),
-                    "art_crops/Mountain [DD1-60].jpg" to jpegPicture(0x553377),
+                    "real_cards/Mountain [DD1].webp" to name,
+                    "real_cards/Mountain [DD1-60].webp" to sixty,
+                    "real_cards/Mountain [DD1-62].webp" to sixtyTwo,
+                    "art_crops/Mountain [DD1].webp" to TestWebp.solid(96, 72, 0x335577),
+                    "art_crops/Mountain [DD1-60].webp" to TestWebp.solid(96, 72, 0x553377),
                 )
 
             val sent = send(token, zip(entries))
@@ -525,15 +536,13 @@ class DeckBuilderApiTest {
         }
 
     /**
-     * Spec 0161, F-0161-B and F-0161-C, end to end: a deck of JPEG card
-     * pictures with a WebP art crop (as Deck Builder 1.4.9 sends when the
-     * rules list it in `cropFormats`) is accepted; the crop is kept as it came
-     * and answers at its address as `image/webp`, and each JPEG card picture
-     * is kept as a WebP made from it. Needs the real WebP tools (CI installs
-     * them; the Docker image has them).
+     * Spec 0161, F-0161-C, end to end: a deck with a WebP art crop (as Deck
+     * Builder 1.4.9 sends) is accepted; the crop is kept as it came and
+     * answers at its address as `image/webp`, as does each card picture.
+     * Needs the real WebP tools (CI installs them; the Docker image has them).
      */
     @Test
-    fun `a WebP art crop is accepted and served as sent, and JPEG pictures are kept as WebP`() =
+    fun `a WebP art crop is accepted and served as sent`() =
         testApplication {
             assumeTrue(
                 CwebpEncoder.shared.available && DwebpDecoder.shared.available,
@@ -544,14 +553,14 @@ class DeckBuilderApiTest {
             val art = BufferedImage(626, 457, BufferedImage.TYPE_INT_RGB)
             for (x in 0 until 626) for (y in 0 until 457) art.setRGB(x, y, (x * 7 + y * 13) and 0xffffff)
             val cropFile = File.createTempFile("crop", ".webp")
-            CwebpEncoder.shared.encodeAt(art, cropFile, CwebpEncoder.QUALITY)
+            CwebpEncoder.shared.encode(art, cropFile)
             val crop = cropFile.readBytes().also { cropFile.delete() }
-            val mountain = jpegPicture(0x8a3b2a)
+            val mountain = picture(0x8a3b2a)
             val entries =
                 mapOf(
                     "WebP Crops.txt" to "56 Mountain\n4 Lightning Bolt\n".toByteArray(),
-                    "real_cards/Mountain [CI].jpg" to mountain,
-                    "real_cards/Lightning Bolt [CI].jpg" to jpegPicture(0xd9a441),
+                    "real_cards/Mountain [CI].webp" to mountain,
+                    "real_cards/Lightning Bolt [CI].webp" to picture(0xd9a441),
                     "art_crops/Lightning Bolt [CI].webp" to crop,
                 )
 
@@ -565,9 +574,61 @@ class DeckBuilderApiTest {
             assertEquals(HttpStatusCode.OK, answer.status)
             assertEquals("image/webp", answer.headers[HttpHeaders.ContentType])
             assertTrue(crop.contentEquals(answer.readRawBytes()), "the crop as it came")
-            val store = ArtStore(dataRoot)
-            assertEquals("webp", store.originalPath(sha256(mountain)).extension, "a JPEG card picture kept as WebP")
             val picture = client.get("/api/pictures/${sha256(mountain)}?size=full", signedIn)
             assertEquals("image/webp", picture.headers[HttpHeaders.ContentType])
+            assertTrue(mountain.contentEquals(picture.readRawBytes()), "the card picture as it came")
+        }
+
+    /**
+     * Spec 0165, F-0165-A end to end, through the Deck Builder's own route: a
+     * deck from Deck Builder 1.4.8 (WebP card pictures, a JPEG art crop) or
+     * older (PNG pictures), or one naming such pictures in `pictures.json`,
+     * is refused whole, 422, with the one sentence and no list of problems --
+     * what the Deck Builder shows in the red box at the top of its Proxic
+     * Arena Export window -- and nothing of it is kept.
+     */
+    @Test
+    fun `a deck with PNG or JPEG pictures is refused whole with one sentence`() =
+        testApplication {
+            application { module(config()) }
+            val token = linkedToken(signIn("Pat"))
+            val list = "Old.txt" to "56 Mountain\n4 Lightning Bolt\n".toByteArray()
+            val older =
+                mapOf(
+                    list,
+                    "real_cards/Mountain [CI].png" to pngPicture(0x8a3b2a),
+                    "real_cards/Lightning Bolt [CI].png" to pngPicture(0xd9a441),
+                )
+            val oneFourEight =
+                mapOf(
+                    list,
+                    "real_cards/Mountain [CI].webp" to picture(0x8a3b2a),
+                    "real_cards/Lightning Bolt [CI].webp" to picture(0xd9a441),
+                    "art_crops/Lightning Bolt [CI].jpg" to jpegPicture(0x335577),
+                )
+            // 1.4.8 again, its pictures held already: only named in pictures.json.
+            val named =
+                mapOf(
+                    list,
+                    "pictures.json" to """{"art_crops/Lightning Bolt [CI].jpg":"${"a".repeat(64)}"}""".toByteArray(),
+                )
+            for (entries in listOf(older, oneFourEight, named)) {
+                val sent = send(token, zip(entries))
+                assertEquals(HttpStatusCode.UnprocessableEntity, sent.status, sent.bodyAsText())
+                val refused = json.decodeFromString(ImportRejectedResponse.serializer(), sent.bodyAsText())
+                assertEquals(
+                    ImportRejectedResponse(
+                        "OLD_PICTURE_FORMAT",
+                        "This deck's pictures are in an older format that Proxic Arena no longer takes. " +
+                            "Update Proxic Deck Builder to 1.4.9 or later, then send the deck again.",
+                    ),
+                    refused,
+                )
+            }
+            assertEquals(
+                DeckNamesResponse(emptyList()),
+                json.decodeFromString(DeckNamesResponse.serializer(), names(token).bodyAsText()),
+            )
+            assertTrue(File(dataRoot, "art/original").walkTopDown().none { it.isFile }, "no picture kept")
         }
 }

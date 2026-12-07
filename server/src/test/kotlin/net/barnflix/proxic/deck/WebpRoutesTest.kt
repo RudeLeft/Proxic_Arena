@@ -33,12 +33,12 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /**
- * Spec 0121, F-0121-D: with its WebP copies made, a picture answers as
- * `image/webp` at its one address (spec 0052), its close-up and the old
- * per-deck address, under the same cache rule; no session is refused and an
- * unknown picture is not found, as before. With the WebP copy gone (a picture
- * the one-time pass has not reached) the JPEG copy answers as a JPEG, and a
- * PNG copy as a PNG: one rule for all three addresses (`respondPicture`).
+ * Spec 0121, F-0121-D: a picture answers as `image/webp` at its one address
+ * (spec 0052), its close-up and the old per-deck address, under the same
+ * cache rule; no session is refused and an unknown picture is not found, as
+ * before. Spec 0165: the close-up is the WebP original, the table its WebP
+ * copy or else the original; the older JPEG and PNG copies are no longer
+ * served, even when left on disk (`ArtStore.fileFor`, `respondPicture`).
  *
  * The per-match address answers through the same `respondPicture`; it needs a
  * running game to be shown a picture, so its WebP answer is checked in a real
@@ -156,45 +156,38 @@ class WebpRoutesTest {
     fun `F-0121-D every picture address answers WebP with the same cache rule`() =
         testApplication {
             val deck = deckWithPicture()
-            art("original", "png", ORIGINAL, 1)
-            val pngTable = art("display", "png", OLD_TABLE, 2)
+            val original = art("original", "webp", ORIGINAL, 1)
             val table = art("display", "webp", TABLE, 3)
+            // Left behind by an earlier version: never served since spec 0165.
+            art("display", "png", OLD_TABLE, 2)
             art("zoom", "jpg", OLD_CLOSE_UP, 4)
-            val closeUp = art("zoom", "webp", CLOSE_UP, 5)
+            art("zoom", "webp", OLD_CLOSE_UP + 1, 5)
             application { module(config()) }
             val pat = signIn()
 
             val answers =
                 mapOf(
                     "/api/pictures/$sha" to TABLE,
-                    "/api/pictures/$sha?size=full" to CLOSE_UP,
+                    "/api/pictures/$sha?size=full" to ORIGINAL,
                     "/api/decks/$deck/assets/$sha" to TABLE,
-                    "/api/decks/$deck/assets/$sha?size=full" to CLOSE_UP,
+                    "/api/decks/$deck/assets/$sha?size=full" to ORIGINAL,
                 )
             for ((address, bytes) in answers) {
                 val answer = getAs(pat, address)
                 assertEquals(HttpStatusCode.OK, answer.status, address)
                 assertEquals("image/webp", answer.headers[HttpHeaders.ContentType], address)
                 assertEquals(CACHE, answer.headers[HttpHeaders.CacheControl], address)
-                assertEquals(bytes, answer.readRawBytes().size, "$address: the WebP copy")
+                assertEquals(bytes, answer.readRawBytes().size, "$address: the WebP table copy, or the original")
             }
             assertEquals(HttpStatusCode.Unauthorized, client.get("/api/pictures/$sha").status, "no session")
             assertEquals(HttpStatusCode.NotFound, getAs(pat, "/api/pictures/${"e".repeat(64)}").status)
 
-            // Not reached by the one-time pass yet: the older copies, said as what they are.
-            closeUp.delete()
+            // With no table copy, the original at the table too; with no original, nothing.
             table.delete()
-            for (address in listOf("/api/pictures/$sha", "/api/decks/$deck/assets/$sha")) {
-                val full = getAs(pat, "$address?size=full")
-                assertEquals(ContentType.Image.JPEG.toString(), full.headers[HttpHeaders.ContentType], address)
-                assertEquals(OLD_CLOSE_UP, full.readRawBytes().size)
-                val small = getAs(pat, address)
-                assertEquals(ContentType.Image.PNG.toString(), small.headers[HttpHeaders.ContentType], address)
-                assertEquals(CACHE, small.headers[HttpHeaders.CacheControl], address)
-                assertEquals(OLD_TABLE, small.readRawBytes().size)
-            }
-            pngTable.delete()
             assertEquals(ORIGINAL, getAs(pat, "/api/pictures/$sha").readRawBytes().size, "then the original")
+            original.delete()
+            assertEquals(HttpStatusCode.NotFound, getAs(pat, "/api/pictures/$sha").status, "no old copy served")
+            assertEquals(HttpStatusCode.NotFound, getAs(pat, "/api/pictures/$sha?size=full").status)
         }
 
     private companion object {
@@ -203,6 +196,5 @@ class WebpRoutesTest {
         const val OLD_TABLE = 64
         const val TABLE = 40
         const val OLD_CLOSE_UP = 200
-        const val CLOSE_UP = 120
     }
 }

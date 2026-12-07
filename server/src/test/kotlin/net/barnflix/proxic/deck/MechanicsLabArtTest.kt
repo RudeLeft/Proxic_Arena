@@ -8,6 +8,7 @@ import kotlinx.serialization.json.jsonPrimitive
 import net.barnflix.proxic.match.MatchArt
 import org.junit.jupiter.api.Assumptions.assumeTrue
 import java.io.File
+import javax.imageio.ImageIO
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
@@ -16,9 +17,9 @@ import kotlin.test.assertTrue
 /**
  * The Mechanics Lab artwork — P6-AS "assets map".
  *
- * Every one of the corpus's 275 images through the importer's own
- * validation and storage ([ArtStore]), every deck entry matched to
- * one by the importer's own rule ([frontNameOf]), and then every
+ * Every one of the corpus's 275 images read as a card-sized picture,
+ * every deck entry matched to one by the importer's own rule
+ * ([frontNameOf]), and then every
  * card through the MATCH-time lookup ([MatchArt]) — because a card
  * that has art in the Deck Depot and none on the battlefield is the
  * failure a player actually sees. Two-faced cards had exactly that
@@ -26,6 +27,12 @@ import kotlin.test.assertTrue
  *
  * Local only: the images are Wizards artwork and never committed
  * (AGENTS GIT-001). Declared in ci/expected-skips.txt.
+ *
+ * Spec 0165: the corpus stays PNG (it is read-only test input), and Arena
+ * takes WebP pictures only, so this no longer stores them through
+ * [ArtStore] (that would claim the importer accepts them; it refuses them).
+ * It checks each PNG opens at a card's size and is addressed by its own
+ * bytes, as a picture is; the Lab hands its pictures to games itself.
  */
 class MechanicsLabArtTest {
     private val images = File(MechanicsLabCorpusTest.FOLDER, "real_cards")
@@ -37,19 +44,20 @@ class MechanicsLabArtTest {
 
         val store = File("build/test-mechanics-lab-art").apply { deleteRecursively() }
         try {
-            // The importer's stage 8: each image validated and stored,
-            // filed under its front-face name.
-            val artStore = ArtStore(store)
+            // Each image opens at a card's size, filed under its front-face
+            // name by the importer's own rule, addressed by its bytes.
             val byFrontName = mutableMapOf<String, String>()
-            val rejected = mutableListOf<String>()
+            val unreadable = mutableListOf<String>()
             for (png in pngs) {
                 val member = "real_cards/${png.name}"
-                when (val stored = artStore.store(png, member)) {
-                    is ArtResult.Ok -> byFrontName[frontNameOf(member)] = stored.art.sha256
-                    is ArtResult.Rejected -> rejected += "${stored.code}: ${stored.detail}"
+                val image = runCatching { ImageIO.read(png) }.getOrNull()
+                if (image == null || image.width !in CARD_SIDES || image.height !in CARD_SIDES) {
+                    unreadable += "${png.name}: ${image?.let { "${it.width}x${it.height}" } ?: "does not open"}"
+                    continue
                 }
+                byFrontName[frontNameOf(member)] = ArtStore.sha256Of(png)
             }
-            assertTrue(rejected.isEmpty(), "images the importer would refuse: $rejected")
+            assertTrue(unreadable.isEmpty(), "images that are not card pictures: $unreadable")
 
             // The importer's persist step: an entry finds its art by
             // its front face.
@@ -83,5 +91,10 @@ class MechanicsLabArtTest {
         } finally {
             store.deleteRecursively()
         }
+    }
+
+    private companion object {
+        /** ArtStore's bounds for a card picture's sides. */
+        val CARD_SIDES = 50..4000
     }
 }

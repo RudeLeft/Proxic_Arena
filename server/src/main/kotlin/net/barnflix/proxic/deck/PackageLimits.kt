@@ -81,19 +81,22 @@ object PackageLimits {
 
     /**
      * Spec 0051 -- the picture formats a package may carry, as
-     * `/api/deck-rules` tells the Deck Builder. JPEG: the Deck Builder's
-     * light card pictures and Scryfall's art crops. WebP (spec 0147): the
-     * Deck Builder's close-ups, made once from the scan, card pictures
-     * only (an art crop stays Scryfall's JPEG).
+     * `/api/deck-rules` tells the Deck Builder (`pictures.formats`). PNG
+     * first, then JPEG (spec 0051), then WebP (spec 0147: the Deck Builder's
+     * close-ups, made once from the scan).
+     *
+     * Spec 0165 (owner 2026-12-07, step 2 of spec 0161): WebP only. The
+     * field stays, never empty: a Deck Builder that finds no `formats` sends
+     * PNGs, which Arena now refuses (`OLD_PICTURE_FORMAT`).
      */
-    val PICTURE_FORMATS = listOf("png", "jpeg", "webp")
+    val PICTURE_FORMATS = listOf("webp")
 
     /**
      * Spec 0161 -- the art crop formats a package may carry, as
-     * `/api/deck-rules` tells the Deck Builder (`pictures.cropFormats`):
-     * Scryfall's JPEG, or a WebP made from it. A Deck Builder that finds no
-     * `cropFormats` sends JPEG crops, as every Arena before took. Either way
-     * Arena keeps the crop as a WebP.
+     * `/api/deck-rules` tells the Deck Builder (`pictures.cropFormats`): a
+     * WebP made from Scryfall's JPEG (Deck Builder 1.4.9 makes it at 80).
+     * Spec 0165: WebP only (it was `jpeg`, `webp`); the field stays, because a
+     * Deck Builder that finds no `cropFormats` sends JPEG crops.
      */
-    val CROP_FORMATS = listOf("jpeg", "webp")
+    val CROP_FORMATS = listOf("webp")
 }

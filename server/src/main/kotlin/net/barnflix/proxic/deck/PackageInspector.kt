@@ -42,7 +42,7 @@ sealed interface PackageResult {
 
 object PackageInspector {
     /** Where the exporter files artwork. */
-    private const val ART_DIRECTORY = "real_cards/"
+    const val ART_DIRECTORY = "real_cards/"
 
     /** Spec 0051 -- where it files each picture's art crop. */
     const val CROP_DIRECTORY = "art_crops/"
@@ -71,7 +71,9 @@ object PackageInspector {
 
         // §2.27 — a .zip extension is not evidence. ZipFile fails on
         // anything that is not actually a ZIP, which is the check.
-        return runCatching { ZipFile(archive).use(::examine) }
+        // Spec 0165: a deck with PNG or JPEG pictures is refused whole first
+        // ([OldPictures]), by the names alone.
+        return runCatching { ZipFile(archive).use { zip -> OldPictures.refusal(zip) ?: examine(zip) } }
             .getOrElse {
                 PackageResult.Rejected(
                     "NOT_A_ZIP",
@@ -250,9 +252,8 @@ object PackageInspector {
      * ZIP can carry a Unix mode saying so. Rather than trust mode
      * bits, the importer only ever accepts the member shapes it
      * expects ([memberKind]) — a root `.txt`, a root `pictures.json`
-     * (spec 0022), a `.png`, `.jpg`, `.jpeg` or (spec 0147) `.webp` directly inside
-     * `real_cards`, and a `.jpg`, `.jpeg` or (spec 0161) `.webp` directly inside
-     * `art_crops` (spec 0051) — so a symlink entry is refused by
+     * (spec 0022), and since spec 0165 a `.webp` directly inside
+     * `real_cards` or `art_crops` (spec 0051) — so a symlink entry is refused by
      * [examine] as an unexpected file regardless of what its
      * attributes claim.
      */
@@ -312,9 +313,9 @@ object PackageInspector {
     private fun isDeckText(name: String): Boolean = !name.contains('/') && name.lowercase(Locale.ROOT).endsWith(".txt")
 
     /**
-     * Artwork: `real_cards/<something>.png`, one level deep -- or `.jpg`, or
-     * (spec 0147) `.webp`, or an art crop, `art_crops/<something>.jpg` (spec 0051)
-     * or (spec 0161) `.webp`.
+     * Artwork: `real_cards/<something>.webp`, one level deep, or an art crop,
+     * `art_crops/<something>.webp` (spec 0051). Spec 0165: WebP only (PNG and
+     * JPEG are [OldPictures]).
      */
     private fun isImage(name: String): Boolean =
         isPictureIn(ART_DIRECTORY, name, IMAGE_EXTENSIONS) || isPictureIn(CROP_DIRECTORY, name, CROP_EXTENSIONS)
@@ -332,13 +333,15 @@ object PackageInspector {
             extensions.any { remainder.lowercase(Locale.ROOT).endsWith(it) }
     }
 
-    /** A card picture: a PNG, (spec 0051) a JPEG, or (spec 0147) the Deck Builder's WebP. */
-    internal val IMAGE_EXTENSIONS = listOf(".png", ".jpg", ".jpeg", ".webp")
+    /**
+     * A card picture: the Deck Builder's WebP (spec 0147). Spec 0165: the
+     * only kind (it was PNG, JPEG or WebP).
+     */
+    internal val IMAGE_EXTENSIONS = listOf(".webp")
 
     /**
-     * An art crop: Scryfall serves them as JPEGs only; since spec 0161 a
-     * Deck Builder that reads `cropFormats` in the deck rules may send the
-     * crop as a WebP it made from that JPEG (`art_crops/<Name> [SET].webp`).
+     * An art crop: a WebP the Deck Builder made from Scryfall's JPEG crop
+     * (spec 0161). Spec 0165: the only kind (it was JPEG or WebP).
      */
-    internal val CROP_EXTENSIONS = listOf(".jpg", ".jpeg", ".webp")
+    internal val CROP_EXTENSIONS = listOf(".webp")
 }
