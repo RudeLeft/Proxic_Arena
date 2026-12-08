@@ -69,11 +69,14 @@ what changed, every page loads fast, in every major browser; plus
 catch-up after a stall and a hard pause while a player is away) was
 accepted by the owner 2026-11-29, with the items its exit gate lists as
 not met still open
-(`docs/history/phases/phase-11/PHASE_11_EXIT_GATE.md`). No phase is
-active. 1.77.0 (specs 0117-0128 and Phase 11's work since 1.76.0)
+(`docs/history/phases/phase-11/PHASE_11_EXIT_GATE.md`). 1.77.0 (specs 0117-0128 and Phase 11's work since 1.76.0)
 released 2026-11-29, and specs 0129-0168 since, in 1.78.0-1.91.1 (the
-latest, 2026-12-06); next is Phase 12 (card statuses) when the owner
-says go.
+latest, 2026-12-07). **Phase 12 (Battlefield Standardization: one design,
+layer, communication, language, interaction and inspection standard for
+the game screen, every card accounted for) is LOCKED and ACTIVE** since
+2026-12-08: `PHASE_12_BATTLEFIELD_STANDARDIZATION_LOCKED.md`; read
+`docs/phase-12/PHASE_12_CONTEXT.md` first. Gate 1 approved 2026-12-08;
+every change needs a numbered canvas and the owner's approval.
 
 Read `docs/architecture/PHASE_00_ACCEPTED_DECISIONS.md` first: it
 carries the locked architectural facts (pin, adapter, process model,

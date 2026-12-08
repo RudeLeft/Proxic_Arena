@@ -1,0 +1,187 @@
+# Phase 12 — decision record
+
+**What this is:** decisions the owner gave on 2026-12-08, after reading the master prompt
+(revision 4) and before Phase 12 begins. They add to `PHASE_12_MASTER_PROMPT.md` in this folder,
+which is not edited. At Gate 1 each one is entered in the Phase 12 decision record and, where it
+is a standing rule, in the approved standards.
+
+Phase 12 has not started. Nothing here authorizes building anything.
+
+---
+
+## Decision 1 — Simple canvas numbering
+
+**Owner:** "want you to simplify the canvas numbering."
+
+- Canvases are numbered plainly: Canvas 1, Canvas 2, Canvas 3, in the order they are made.
+- A revised canvas is "Canvas 14 v2".
+- Options are A, B, C.
+- Every question still names its canvas beside it ("Canvas 14, option B").
+- Decisions and changes use plain numbers too ("Decision 14", "Change 14").
+
+This replaces the "P12-C014 R1" form in the master prompt, section 11B. The exact form above was
+proposed by the agent; the owner has not objected.
+
+## Decision 2 — Sticker decks are included
+
+**Owner:** "we will include this."
+
+Unfinity stickers are in Phase 12 in full: the sticker windows, stickers shown on the card, and
+letting sticker decks in. Deck acceptance is the one approved exception to the battlefield-only
+scope (master prompt sections 1, 10 and 11). It still gets its own canvas and approval before it
+is built.
+
+## Decision 3 — Analysis is the agent's; changes come in batches
+
+**Owner:** "you can analyize this on your own and record them in a list or however you think is
+best and we can do batches if it make sense to do so."
+
+The agent does the card and component analysis itself, records the findings in a list, and brings
+changes for approval in batches where that makes sense. Every change in a batch is listed.
+
+## Decision 4 — A plain bug has one answer
+
+**Owner:** "If something is wrong there is only one awnser, and that is to fix it. i can approve
+those when they come up."
+
+Where something is simply wrong, the canvas shows today and the fix. Three invented options are
+not needed. The owner approves each of these as it comes up. Real design choices still get at
+least three drawn directions.
+
+## Decision 5 — On the card: what matters to the decision at hand
+
+**Owner:** "We need to determine what abilities are improtant for the user to see up front.
+Example they are attacking they are going to want to know if a creature has death touch."
+
+What shows on the card itself is what a player needs for the decision in front of them; the rest
+lives in the close-up. Which abilities go where is decided on a canvas.
+
+## Decision 6 — Forge patches are allowed, each approved and documented
+
+**Owner:** "If we have to patch that is fine. we just need to make sure that patch goes in the
+patch folder and the patch is well documented."
+
+A Forge patch may be proposed when a status or fix needs one. Each patch still needs the owner's
+separate approval (master prompt section 1A). An approved patch goes in the patch folder
+(`forge_patches/`) and is well documented: what it changes, why, the Magic rule behind it, how it
+was tested, and how to remove it.
+
+## Decision 7 — Keep what passes
+
+**Owner:** "That sounds good."
+
+Existing battlefield work that meets the approved standard is kept. Only what fails is changed.
+The agent lists every earlier owner decision the new standard would overturn, so nothing is
+reversed silently.
+
+## Decision 8 — The verify method (APPROVED)
+
+**Owner:** "your verify method is approved."
+
+### Three labels, never mixed
+
+Every card gets one label per behaviour, and reports show the three counts separately.
+
+1. **Accounted for.** The card is in the register with every behaviour it has, and each behaviour
+   points to the screen piece that shows it. A program does this for the whole catalog by reading
+   the card files, with no playing.
+2. **Checked by machine.** An automated test ran the behaviour in the real game engine and
+   confirmed the game sends the right information: the right status, the right question, the
+   right legal choices.
+3. **Seen on screen.** The agent played it in the real app, took a screenshot and looked at it.
+   This is done once per distinct behaviour, not once per card.
+
+### How cards share one on-screen check
+
+Cards are grouped by what the screen has to do, not by keyword. Example: "choose one target
+creature you control, then put counters on it" is one group. It is proven on screen with a few
+cards picked to cover the differences that matter (one target or several, a fixed or a variable
+number, yours or the opponent's). Every card in the group is listed against that proof. A card
+that does anything extra also belongs to those other groups, and is not fully verified until each
+of them is proven.
+
+### What keeps it honest
+
+- **Nothing drops off the list.** The total card count stays fixed. Cards the game doesn't
+  support, or that the program couldn't classify, are listed as "unsupported" or "unknown" and
+  never counted as passing.
+- **Unknowns get looked at.** A card the program can't place goes on a list worked through by
+  hand. Each one either joins a group or becomes a new group.
+- **Spot checks.** From every group a few cards are played at random, on top of the ones picked.
+  If one behaves differently, the group was wrong and gets split.
+- **The limit, in writing.** Every card accounted for is not the same as every possible
+  combination of cards tested. The second is never claimed. Risky combinations (crowded boards,
+  long stacks, several windows at once) get their own on-screen tests.
+
+### What "done" means
+
+- Every card is accounted for.
+- Every behaviour group is seen on screen and passes.
+- The unknown list is empty.
+- The unsupported list is in front of the owner for a decision.
+
+This is the method for the master prompt's section 2A ("Verify coverage without an arbitrary
+stopping point") and its closure rule.
+
+## Decision 9 — The master prompt is the controlling document (APPROVED)
+
+**Owner, by prompt, 2026-12-08:** "Yes, approved."
+
+`PHASE_12_MASTER_PROMPT.md` (revision 4), together with the decisions in this file, is the
+controlling document for Phase 12. Work starts on the owner's go (Wednesday 2026-12-09 or later)
+with the first response the prompt's section 13 asks for: plan, records, Gate 1 questions. No game
+code changes until Gate 1 is approved.
+
+## Decision 10 — Jump checks are targeted only
+
+**Owner, by prompt, 2026-12-08:** "Targeted only."
+
+Targeted jump checks (specific game scenarios) for anything that moves cards or adds marks. The
+full (about 5 hour) jump run happens only when the owner asks for one. All other tests stay. This
+settles the regression conflict in the master prompt's section 11.
+
+## Decision 11 — Download the Comprehensive Rules once
+
+**Owner, by prompt, 2026-12-08:** "Yes, download it."
+
+The agent may download the current Magic: The Gathering Comprehensive Rules once from Wizards of
+the Coast's own site, keep it in the project's local notes (not on GitHub), and record its date in
+the Phase 12 records.
+
+## Decision 12 — Start now
+
+**Owner, 2026-12-08:** "Why dont you just start now and we can continue when my usage resets on
+wednesday."
+
+Phase 12 started 2026-12-08 with the first response (master prompt section 13): records, read-only
+discovery, plan and Gate 1 questions. No game code changes until Gate 1 is approved.
+
+---
+
+*Decisions 1-11 were first written before the start, in the owner's local notes;
+this file is now the one record. New decisions are added below, numbered on, never rewritten.*
+
+## Decision 13 — Order of work: bugs first, then standard by standard
+
+**Owner, by prompt, 2026-12-08, Canvas 1 v1, option B:** "B: Bugs first, then standard by standard."
+
+The known bugs on the Phase 12 list are fixed first. Then each standard (look, layers, words,
+clicks, card information) is built and released once the owner approves it, so the owner plays
+each one before the next is designed. Where a later standard touches something an earlier one
+changed, the agent lists it. Every change still needs its own canvas and approval.
+
+## Decision 14 — Records on GitHub, big files on the owner's PC
+
+**Owner, by prompt, 2026-12-08, Canvas 2 v1, option A:** "A: Records on GitHub, big files on your PC."
+
+On GitHub with the code: the master prompt (locked), context, decisions, discovery, approved
+standards, canvas index, the scripts that build the card register, and the register's summary
+counts. On the owner's PC (`local/notes/phase-12/`): canvases, the full card register file, the
+rules file, screenshots, the visual guide.
+
+## Decision 15 — Gate 1 approved
+
+**Owner, by prompt, 2026-12-08:** "Approve Gate 1."
+
+The plan (`PHASE_12_PLAN.md`) is approved. The Gate 2 inventory may start. Gate 2 is read-only:
+real screenshots, the card register and the list of gaps. No game code changes.

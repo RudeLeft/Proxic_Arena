@@ -18,7 +18,9 @@ From here the project grows **one feature at a time** (owner decision,
 battlefield jumps) closed 2026-11-19 with **1.73.0**, and Phase 11
 (efficiency) was accepted 2026-11-29 and **1.77.0** released 2026-11-29;
 the specs since then shipped in 1.78.0-1.91.1 (the latest, 2026-12-07).
-No phase is active; next is Phase 12 when the owner says go:
+Phase 12 (Battlefield Standardization) is active since 2026-12-08
+(`PHASE_12_BATTLEFIELD_STANDARDIZATION_LOCKED.md`, records in
+`docs/phase-12/`). How new work happens:
 
 1. **Spec.** A short document in `docs/features/NNNN-name.md`: what the
    player sees, the tests that prove it, and any decisions for the owner.

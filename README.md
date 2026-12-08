@@ -133,7 +133,8 @@ WebP, a slow or dropped connection catches up and a dropped player pauses
 the game -- measured before and after in Chromium and WebKit, with
 Firefox in CI. Its exit gate lists what was not met. 1.77.0 released
 2026-11-29, and the feature specs since then shipped in 1.78.0-1.91.1; no
-phase is active, and next is Phase 12 when the owner says go.
+phase was active until Phase 12 (Battlefield Standardization) began on
+2026-12-08 (`PHASE_12_BATTLEFIELD_STANDARDIZATION_LOCKED.md`).
 
 **Phase 10 is complete** (`docs/history/phases/phase-10/`, 1.73.0):
 nothing on the battlefield jumps -- every card that changes place, side
