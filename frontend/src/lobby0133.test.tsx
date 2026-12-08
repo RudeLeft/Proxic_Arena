@@ -111,7 +111,9 @@ function patsLobby(over: Partial<LobbyState> = {}): LobbyState {
       type: "STANDINGS",
       podium: [],
       belt: me.userId,
-      beltDefendBy: "2026-12-09T20:00:00Z",
+      // Five days from now, never a fixed date: a fixed one made the "defend by
+      // tomorrow" reminder appear the day before it, and test 6 failed (2026-12-08).
+      beltDefendBy: new Date(NOW + 5 * 86_400_000).toISOString(),
       beltDefences: 2,
       results: [
         { winner: me.userId, loser: rude.userId, turn: 12, draw: false, conceded: false },
