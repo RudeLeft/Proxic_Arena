@@ -1053,6 +1053,15 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   z-index: 15000;
   pointer-events: none;
 }
+/* Spec 0169 (B4) -- while the result banner is on it, the top layer rises
+   above the report windows (29000), the replay (28000), the casting card
+   (25000) and the question windows (30000), and stays under the Report
+   dialog's anchor (31000), the chat (35000) and the close-ups (40000):
+   nothing of the game covers the banner's buttons any more. The layer list
+   itself is Phase 12 Gate 4's; this is one state on one box. */
+.bf-top.bf-top-over {
+  z-index: 30500;
+}
 /* Spec 0030 — the turn ladder between the plates, in the rail's 900-pixel
    units: from 288 (top), clear of the opponent's plate and of
    "All attack" (starts 524). Eight rows of 20 with gaps of 2 under an

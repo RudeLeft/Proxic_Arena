@@ -34,8 +34,8 @@ const SHORT = 60;
 const SEARCH_FROM = 12;
 
 /** The hint without "Cancel (or Esc) backs out": Cancel is a button here. */
-export function plainHint(kind: string, count: number): string {
-  return hintFor(kind, count)
+export function plainHint(kind: string, count: number, mandatory = false): string {
+  return hintFor(kind, count, mandatory)
     .replace(/\s*Cancel \(or Esc\)[^.]*\./, "")
     .trim();
 }
@@ -545,7 +545,7 @@ export function TableQuestionWindow(props: Common) {
         <ManaText
           text={
             (short ? words.choose : words?.hint) ??
-            plainHint(decision.kind, decision.options.length)
+            plainHint(decision.kind, decision.options.length, decision.mandatory)
           }
         />
       </p>
@@ -663,7 +663,7 @@ export function ChoiceWindow(props: Common) {
       ? ""
       : words
         ? ""
-        : plainHint(decision.kind, decision.options.length),
+        : plainHint(decision.kind, decision.options.length, decision.mandatory),
     question.onBoard.size > 0 ? "Or click a highlighted card or player on the table." : "",
   ]
     .filter(Boolean)
@@ -896,7 +896,7 @@ export function ListTray(props: Common & { onClose: () => void }) {
       )}
       {decision.kind !== "chooseSpellAbilityToPlay" && (
         <p className="gs-win-prompt">
-          <ManaText text={plainHint(decision.kind, decision.options.length)} />
+          <ManaText text={plainHint(decision.kind, decision.options.length, decision.mandatory)} />
         </p>
       )}
       <div className="gs-win-groups">

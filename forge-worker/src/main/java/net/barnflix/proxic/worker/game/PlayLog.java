@@ -1389,12 +1389,19 @@ final class PlayLog {
         fact.kind = kind;
     }
 
-    /** It leaves the stack while another card's spell or ability resolves: countered. */
-    private boolean countered(int id) {
-        if (!game.getStack().isResolving()) {
+    /**
+     * It leaves the stack while another card's spell or ability resolves:
+     * countered. Spec 0169 (B2): an empty stack while something resolves
+     * (Forge takes the resolved instance off the stack before it clears the
+     * flag) is nobody countering, not a peek at a missing top -- the peek
+     * threw, about twice a game, and the whole move was dropped from the log.
+     */
+    boolean countered(int id) {
+        forge.game.zone.MagicStack stack = game.getStack();
+        if (!stack.isResolving() || stack.isEmpty()) {
             return false;
         }
-        forge.game.spellability.SpellAbility top = game.getStack().peekAbility();
+        forge.game.spellability.SpellAbility top = stack.peekAbility();
         Card by = top == null ? null : top.getHostCard();
         return by != null && by.getId() != id;
     }

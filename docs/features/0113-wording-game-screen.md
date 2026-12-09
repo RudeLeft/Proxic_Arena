@@ -522,7 +522,7 @@ Built by: worker / page1 / page2 (the builders), lead (integration). "Proved by"
 | W1-348 | worker | partly | "Choose a card.", "Choose a source." (trimmed, full stop) | Words0113Test.java#w1_309_313_343_348_362_365_forgeWords | "Choose a creature to copy." for Clone not built (Forge asks "Choose a card") |
 | W1-349 | worker | done | "Creature — Goblin" | code (usesFor) | - |
 | W1-350 | worker | done | "Grizzly Bears, a 2/2 creature (Gonti, Lord of Luxury)" | Words0113Test.java#w1_219_262_331_332_350_actionWords | - |
-| W1-351 | page2 | done | "Your opponent’s turn" | real-GameScreen test |  |
+| W1-351 | page2 | done | "Your opponent’s turn" | real-GameScreen test | *2026-12-09: back to "Opponent’s turn" (spec 0169, B1): the longer words were cut at 1920x1080* |
 | W1-352 | page2 | done | "Another player is playing this turn." | T: "W1-352" (real GameScreen) |  |
 | W1-353 | page2 | done | "From this side" (name missing) | T: "W1-353, W1-289" |  |
 | W1-354 | page2 | done | default `opponentName` "your opponent" ("Card one of seven in your opponent's hand", "attacking your opponent") | T: "W1-295, W1-354" |  |

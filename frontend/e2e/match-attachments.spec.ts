@@ -138,6 +138,13 @@ test("attachments are drawn with what they modify, on either side of the table",
       }
       const heading = (await panel.locator(".gs-question-title").allTextContents()).join(" ");
       const prompt = (await panel.locator(".decision-prompt").allTextContents()).join(" ");
+      // Spec 0169 (B5, F-0169-E): equipping asks once. Before it, the
+      // engine's attach effect asked "which one" a second time, over the
+      // creature already clicked, as a general bubble with nothing to offer.
+      expect(
+        await live.locator('[data-kind="chooseSingleEntityForEffect"]').count(),
+        `a second ask after the target click (${heading} / ${prompt})`,
+      ).toBe(0);
       const options = await choices(live);
       const labels = await options.allTextContents();
       const find = (pattern: RegExp) => labels.findIndex((label) => pattern.test(label));

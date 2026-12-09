@@ -905,7 +905,8 @@ describe("the game screen's own words", () => {
     expect(
       alice.querySelector('[data-zone-tile="viewer:graveyard"]')!.getAttribute("aria-label"),
     ).toMatch(/^Alice's graveyard, empty/);
-    expect(document.querySelector(".gs-whose")!.textContent).toBe("Your opponent’s turn");
+    // Spec 0169 (B1): the approved words (specs 0030 and 0034), which fit the line.
+    expect(document.querySelector(".gs-whose")!.textContent).toBe("Opponent’s turn");
     expect(document.querySelector(".gs-game")!.textContent).toBe(" (Game 2)");
   });
 

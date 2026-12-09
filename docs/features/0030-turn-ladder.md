@@ -67,3 +67,8 @@ beside the steps; the "· Day"/"· Night" word stays on the Turn line
 "Your opponent's turn" (spec 0113, W1-351, 47c89bba), and a restarted
 game shows "(Game 2)" on the Turn line, `GameScreen.tsx` `StepLadderView`
 `whose` `gs-game`.)*
+
+*(2026-12-09, a documentation check: "Your opponent's turn" did not fit the
+head's line at 1920x1080 and was cut to "YOUR OPPONENT'S T" with no sign
+(Phase 12 Gate 2, F-SCR-06); spec 0169 (B1, owner, Canvas 3, Decision 17)
+put the approved words back: "Opponent's turn".)*

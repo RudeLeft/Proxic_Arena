@@ -885,6 +885,12 @@ interface BoardBaseProps {
   rail?: ReactNode;
   /** The top bar (turn and step), drawn over the play area. */
   top?: ReactNode;
+  /**
+   * Spec 0169 (B4) -- the top layer raised while the result banner is on it:
+   * above the report windows, the casting card and the question windows,
+   * under the chat, the Report dialog and the close-ups (`.bf-top-over`).
+   */
+  topRaised?: boolean;
   /** Things drawn beside an object (the action pop-up), given where each
    * object is now. */
   overlay?: (at: (objectId: string) => Box | null, geometry: Geometry) => ReactNode;
@@ -3608,6 +3614,7 @@ export function Board({
   onSwinging,
   rail,
   top,
+  topRaised = false,
   overlay,
   castCover = null,
   landingOnStack = null,
@@ -10132,7 +10139,7 @@ export function Board({
       </aside>
       {top && (
         <div
-          className="bf-top"
+          className={`bf-top${topRaised ? " bf-top-over" : ""}`}
           style={{ width: g.play.w, ["--rail-scale" as string]: String(g.height / 900) }}
         >
           {top}

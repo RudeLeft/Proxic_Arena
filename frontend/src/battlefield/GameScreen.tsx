@@ -2306,7 +2306,10 @@ export function GameScreen({
       ? latestTray
       : null;
   // Spec 0085 Amendment 1 (owner, 2026-11-14) -- the report comes up at once; no wait for the board.
-  const reveal = latestReveal;
+  // Spec 0169 (B4) -- when the game ends, any open report closes: it stayed
+  // open across turns (spec 0088) and sat over the result's buttons. The
+  // report is still in the play log.
+  const reveal = finished ? null : latestReveal;
   // Spec 0102, item 1 -- the restart's window holds the table until it is
   // closed, or RESTART_HOLD_MS (then the sweep plays; the window stays).
   const holdingWindow = restartGame2 && reveal ? reveal.key : null;
@@ -2829,6 +2832,7 @@ export function GameScreen({
             unpayable={unpayable}
             selected={selected}
             asking={question?.context === "choose"}
+            topRaised={!!over && !over.aside && bannerDue}
             top={
               <>
                 {over && !over.aside && bannerDue && (
@@ -3597,13 +3601,16 @@ function StepLadderView({
   const mine = board.activeSeat === mySeat;
   // Owner 2026-10-29: "Your turn" and "Opponent's turn", not a name --
   // except to a spectator (spec 0047), whose turn it is nobody's.
+  // Spec 0169 (B1): "Your opponent's turn" (spec 0113, W1-351) did not fit
+  // the head's line at 1920x1080 and was cut to "YOUR OPPONENT'S T" with no
+  // sign; the approved words are back (Phase 12 Canvas 3, Decision 17).
   const whose = board.spectator
     ? board.activeName
       ? `${board.activeName}’s turn`
       : "Their turn"
     : mine
       ? "Your turn"
-      : "Your opponent’s turn";
+      : "Opponent’s turn";
   const part = combatPart(board.phase);
   // The passed gems fill in order as the gem goes over them.
   const delayOf = (i: number) =>
@@ -5376,7 +5383,9 @@ function QuestionBar({
           })}
         </ul>
         {rest.length > 0 && <ul className="gs-options">{rest.map(option)}</ul>}
-        <p className="gs-question-foot">{hintFor(decision.kind, decision.options.length)}</p>
+        <p className="gs-question-foot">
+          {hintFor(decision.kind, decision.options.length, decision.mandatory)}
+        </p>
         {/* "No more": the rules allow stopping here (none, or no more). */}
         {question.canPass && (
           <button type="button" className="gs-pass" disabled={busy} onClick={() => onAnswer(null)}>
@@ -5398,7 +5407,9 @@ function QuestionBar({
             <ManaText text={decision.prompt} />
           </p>
         )}
-        <p className="gs-question-hint">{hintFor(decision.kind, decision.options.length)}</p>
+        <p className="gs-question-hint">
+          {hintFor(decision.kind, decision.options.length, decision.mandatory)}
+        </p>
         {/* A few choices the board cannot show ("All attack"): inline. */}
         {question.listed.length > 0 && (
           <ul className="gs-options gs-options-inline">{question.listed.map(option)}</ul>
@@ -5456,7 +5467,9 @@ function QuestionBar({
           {question.listed.length > 0 && (
             <ul className="gs-options">{question.listed.map(option)}</ul>
           )}
-          <p className="gs-question-foot">{hintFor(decision.kind, decision.options.length)}</p>
+          <p className="gs-question-foot">
+            {hintFor(decision.kind, decision.options.length, decision.mandatory)}
+          </p>
         </>
       )}
       {/* On your move, Pass is the act button in the right-hand column (the

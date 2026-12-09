@@ -373,7 +373,12 @@ export function headingFor(kind: string): string {
   }
 }
 
-export function hintFor(kind: string, options: number): string {
+/**
+ * The hint under a question. [mandatory]: the question cannot be passed
+ * (`Decision.mandatory`); a hint about passing is shown only when passing is
+ * possible (spec 0169, B6).
+ */
+export function hintFor(kind: string, options: number, mandatory = false): string {
   if (options === 0) {
     return "There is nothing you can do right now. Pass to go on.";
   }
@@ -411,8 +416,12 @@ export function hintFor(kind: string, options: number): string {
       // A modal card does ONE of these. Passing, where it is
       // allowed at all, means "no more modes" rather than
       // cancelling the spell -- which is worth saying, because
-      // every other Pass in this panel cancels something.
-      return "The card does the mode you pick. If you can pass, passing means no more modes.";
+      // every other Pass in this panel cancels something. Spec 0169 (B6):
+      // said only when passing is possible; a mode that must be chosen
+      // (Abrade's first) gets the first sentence alone.
+      return mandatory
+        ? "The card does the mode you pick."
+        : "The card does the mode you pick. If you can pass, passing means no more modes.";
     case "chooseSingleEntityForEffect":
       // The generic chooser: sacrificing something, exiling
       // something, searching a library. Forge's own line above

@@ -5610,6 +5610,13 @@ public final class MatchController extends GeneratedControllerBase {
                 && sa != null && sa.hasParam("Chooser")) {
             return candidates.get(0);
         }
+        // Spec 0169 (B5) -- the same thing asked twice: Forge's attach effect
+        // asks "which one" over the target the player has already clicked
+        // (Bonesplitter's equip: "Attach to a creature you control", then a
+        // second bubble with nothing to offer). The first click is the answer.
+        if (answeredByTheTargetClick(sa, candidates, isOptional)) {
+            return candidates.get(0);
+        }
 
         java.util.LinkedHashMap<String, T> byId = new java.util.LinkedHashMap<>();
         java.util.LinkedHashMap<String, String> labels = new java.util.LinkedHashMap<>();
@@ -5663,6 +5670,19 @@ public final class MatchController extends GeneratedControllerBase {
             Thread.currentThread().interrupt();
             return isOptional ? null : candidates.get(0);
         }
+    }
+
+    /**
+     * Spec 0169 (B5) -- a required choice whose one candidate is a target this
+     * very ability already holds (the player clicked it for "Attach to a
+     * creature you control"; Forge's AttachEffect then asks over its own
+     * targets): answered by that click. Anything else is asked as before
+     * (spec 0104, Q1 A): a choice from a hand, an edict, an optional one, a
+     * candidate the ability did not target.
+     */
+    static boolean answeredByTheTargetClick(SpellAbility sa, java.util.List<?> candidates, boolean isOptional) {
+        return !isOptional && candidates.size() == 1 && sa != null && sa.usesTargeting()
+                && sa.getTargets().contains(candidates.get(0));
     }
 
     /**
@@ -6123,8 +6143,28 @@ public final class MatchController extends GeneratedControllerBase {
      * at all for every spell -- which is precisely the case the
      * owner reported.
      */
-    private String costOf(SpellAbility sa) {
+    static String costOf(SpellAbility sa) {
         forge.game.cost.Cost costs = sa.getPayCosts();
+        // Spec 0169 (B3) -- a SPELL's cost is its mana cost. Forge's text for a
+        // spell's costs leaves the mana out and says only the extra part ("As
+        // an additional cost to cast this spell, sacrifice an artifact or
+        // creature."), which for Deadly Dispute, Village Rites and about 215
+        // others became the whole cost, and describe() then dropped the
+        // words as a repeat: no mana cost anywhere on the button. The extra
+        // cost stays in the words after it. A flashback or escape cast keeps
+        // its own cost here too: Forge puts it on that cast's pay costs
+        // (Think Twice's {2}{U}, Cling to Dust's {3}{B} with the exile part in
+        // the words); an alternative cost a static grants is
+        // alternativeCostLine's (spec 0057).
+        if (sa.isSpell()) {
+            if (costs != null && costs.hasManaCost()) {
+                String mana = costs.getTotalMana().toString().trim();
+                if (!mana.isEmpty()) {
+                    return mana;
+                }
+            }
+            return faceManaCost(sa);
+        }
         if (costs != null) {
             String text = costs.toString();
             if (text != null && !text.isBlank() && !"".equals(text.trim())) {
@@ -6145,12 +6185,18 @@ public final class MatchController extends GeneratedControllerBase {
                 }
             }
         }
-        // The FACE this spell is cast from, when it has one: Fire's {1}{R},
-        // Stomp's {1}{R}, a Room door's own cost. The card's mana cost is
-        // the combined one ({2}{R}{U} for Fire // Ice), which put the
-        // wrong price on every half (found by the P6-AJ scenarios,
-        // 2026-10-20). A fused cast's state is the whole card, so it keeps
-        // the combined cost, which is what fusing costs.
+        return faceManaCost(sa);
+    }
+
+    /**
+     * The FACE this spell is cast from, when it has one: Fire's {1}{R},
+     * Stomp's {1}{R}, a Room door's own cost. The card's mana cost is
+     * the combined one ({2}{R}{U} for Fire // Ice), which put the
+     * wrong price on every half (found by the P6-AJ scenarios,
+     * 2026-10-20). A fused cast's state is the whole card, so it keeps
+     * the combined cost, which is what fusing costs.
+     */
+    private static String faceManaCost(SpellAbility sa) {
         forge.card.mana.ManaCost mana = sa.isSpell() && sa.getCardState() != null
                 ? sa.getCardState().getManaCost()
                 : sa.getHostCard().getManaCost();
