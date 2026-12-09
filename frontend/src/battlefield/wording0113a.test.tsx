@@ -205,9 +205,10 @@ describe("W1 matchText: headings, hints, targets, Cancel, the result", () => {
     expect(hintFor("chooseCounterType", 2)).toBe(
       "Each kind of counter does something different. You have to choose one.",
     );
-    expect(hintFor("chooseModeForAbility", 2)).toBe(
-      "The card does the mode you pick. If you can pass, passing means no more modes.",
-    );
+    // Spec 0169 Amendment 1 (Decision 23): no sentence for a choice that must
+    // be made; the pass sentence, without "mode", when passing is possible.
+    expect(hintFor("chooseModeForAbility", 2, true)).toBe("");
+    expect(hintFor("chooseModeForAbility", 2)).toBe("You may pass: then no option is chosen.");
     expect(hintFor("chooseSingleEntityForEffect", 2)).toBe(
       "Only these can be chosen. The line above says why.",
     );

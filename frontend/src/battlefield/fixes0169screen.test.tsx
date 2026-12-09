@@ -10,7 +10,7 @@ import { act, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { EMPTY_LOBBY, type MatchView } from "../lobby";
 import { reduceMatch, type MatchState } from "../match";
-import { hintFor } from "../matchText";
+import { headingOf, hintFor, modesHeading, promptOf } from "../matchText";
 import { plainHint } from "./QuestionWindows";
 
 const socket = vi.hoisted(() => ({
@@ -207,16 +207,123 @@ describe("F-0169-D · B4: the result banner closes any open report and rises abo
 });
 
 describe("F-0169-F · B6: the mode hint speaks of passing only when passing is possible", () => {
-  it("a mode that must be chosen: the first sentence alone; an optional one: the passing hint", () => {
-    expect(hintFor("chooseModeForAbility", 2, true)).toBe("The card does the mode you pick.");
+  it("a choice that must be made: no sentence (Amendment 1); an optional one: the passing sentence", () => {
+    expect(hintFor("chooseModeForAbility", 2, true)).toBe("");
     expect(hintFor("chooseModeForAbility", 2, false)).toBe(
-      "The card does the mode you pick. If you can pass, passing means no more modes.",
+      "You may pass: then no option is chosen.",
     );
-    expect(plainHint("chooseModeForAbility", 2, true)).toBe("The card does the mode you pick.");
+    expect(plainHint("chooseModeForAbility", 2, true)).toBe("");
     // Other kinds do not change with the flag.
     expect(hintFor("chooseCounterType", 2, true)).toBe(hintFor("chooseCounterType", 2, false));
     expect(hintFor("chooseSingleEntityForEffect", 1, true)).toBe(
       hintFor("chooseSingleEntityForEffect", 1),
     );
+  });
+});
+
+describe("F-0169-H · Amendment 1 (Decision 23): a choose-one bubble says what the card says", () => {
+  it("the header follows the card's own words, from how many the game asks for", () => {
+    expect(modesHeading(1, 1, 2)).toBe("Choose one");
+    expect(modesHeading(0, 1, 2)).toBe("Choose one");
+    expect(modesHeading(2, 2, 4)).toBe("Choose two");
+    expect(modesHeading(3, 3, 3)).toBe("Choose three");
+    expect(modesHeading(1, 2, 2)).toBe("Choose one or both");
+    expect(modesHeading(0, 2, 3)).toBe("Choose up to two");
+    expect(modesHeading(0, 3, 3)).toBe("Choose any number");
+    expect(modesHeading(1, 3, 3)).toBe("Choose one or more");
+    expect(modesHeading(1, 3, 4)).toBe("Choose one to three");
+    expect(modesHeading(2, 4, 5)).toBe("Choose two to four");
+    // Never the word "mode".
+    const cases: [number, number, number][] = [
+      [1, 1, 2],
+      [2, 2, 4],
+      [1, 2, 2],
+      [0, 2, 3],
+      [1, 3, 3],
+    ];
+    for (const [min, num, offered] of cases) {
+      expect(modesHeading(min, num, offered)).not.toMatch(/mode/i);
+    }
+  });
+
+  it("headingOf and promptOf: the modal card's header, and no line under it", () => {
+    const abrade = {
+      kind: "chooseModeForAbility",
+      prompt: "Choose a mode for Abrade.",
+      options: [{ actionId: "m:0" }, { actionId: "m:1" }],
+      arrange: { modes: { min: 1, num: 1 } },
+    };
+    expect(headingOf(abrade)).toBe("Choose one");
+    expect(promptOf(abrade)).toBeNull();
+    expect(headingOf({ ...abrade, arrange: { modes: { min: 2, num: 2 } } })).toBe("Choose two");
+    expect(headingOf({ ...abrade, arrange: null })).toBe("Choose one");
+    // Other kinds keep their prompt and their own heading.
+    const target = { kind: "chooseTargetsFor", prompt: "Deal 2 damage.", options: [] };
+    expect(headingOf(target)).toBeNull();
+    expect(promptOf(target)).toBe("Deal 2 damage.");
+  });
+
+  it("on the real game screen: title 'Choose one', the options, no sentence, no hint", () => {
+    const view = render(<GameScreen match={match} me="u-1" onLeave={() => {}} />);
+    const c = view.container;
+    send(
+      state({
+        stack: [],
+        hand: [
+          {
+            id: "card:7",
+            seat: 1,
+            owner: 1,
+            name: "Abrade",
+            kind: "instant",
+            types: "Instant",
+            tapped: false,
+            faceDown: false,
+            known: true,
+          },
+        ],
+      }),
+    );
+    act(() =>
+      socket.onState!((previous) =>
+        reduceMatch(previous, {
+          type: "DECISION_REQUEST",
+          decisionId: 169,
+          stateVersion: revision,
+          kind: "chooseModeForAbility",
+          actedForSeat: 1,
+          authorisedSeat: 1,
+          mandatory: true,
+          prompt: "Choose a mode for Abrade.",
+          options: [
+            { actionId: "mode:0:card:7", label: "Abrade deals 3 damage to target creature." },
+            { actionId: "mode:1:card:7", label: "Destroy target artifact." },
+          ],
+          arrange: {
+            modes: {
+              num: 1,
+              min: 1,
+              repeat: false,
+              budget: null,
+              spent: null,
+              chosen: [],
+              paws: [0, 0],
+              escalate: null,
+            },
+          },
+        }),
+      ),
+    );
+    const window_ = c.querySelector<HTMLElement>('[data-kind="chooseModeForAbility"]')!;
+    expect(window_).not.toBeNull();
+    expect(window_.querySelector(".gs-question-title")!.textContent).toBe("Choose one");
+    expect(window_.querySelector(".decision-prompt")).toBeNull();
+    for (const p of window_.querySelectorAll("p.gs-win-prompt")) {
+      expect(p.textContent, "no empty paragraph under the title").not.toBe("");
+    }
+    expect(window_.textContent).not.toMatch(/mode/i);
+    expect(window_.textContent).not.toMatch(/pass/i);
+    expect(window_.textContent).toContain("Abrade deals 3 damage to target creature.");
+    expect(window_.textContent).toContain("Destroy target artifact.");
   });
 });

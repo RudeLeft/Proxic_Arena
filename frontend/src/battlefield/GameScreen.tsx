@@ -80,7 +80,9 @@ import {
   NameSearch,
   cancelWords,
   headingFor,
+  headingOf,
   hintFor,
+  promptOf,
   matchUrl,
   optionalCostTitle,
   resultText,
@@ -2562,7 +2564,9 @@ export function GameScreen({
                 // Spec 0055: the action ("Deal 1 damage"), when the card's words say.
                 (decision.kind === "chooseTargetsFor"
                   ? targetWords(decision.prompt, decision.about?.name ?? null)?.title
-                  : null) ?? headingFor(decision.kind),
+                  : null) ??
+                  headingOf(decision) ??
+                  headingFor(decision.kind),
               )),
       passWord: passWordFor(decision, question, listOpen),
       artUrl,
@@ -2893,7 +2897,7 @@ export function GameScreen({
                         kind: decision.kind,
                         heading:
                           decision.actedForSeat === mine?.seatNumber
-                            ? headingFor(decision.kind)
+                            ? (headingOf(decision) ?? headingFor(decision.kind))
                             : playingFor(board, decision.actedForSeat),
                         ...combatWords(decision.kind, board, board.seat),
                         // W-14: "All attack" selects; you then point.
@@ -5304,7 +5308,7 @@ function QuestionBar({
       <div className="gs-your-move" data-kind={decision.kind}>
         <h2 className="gs-question-title pa-visually-hidden">
           {decision.actedForSeat === mySeat
-            ? headingFor(decision.kind)
+            ? (headingOf(decision) ?? headingFor(decision.kind))
             : playingFor(players, decision.actedForSeat)}
         </h2>
       </div>
@@ -5325,7 +5329,7 @@ function QuestionBar({
   );
   const heading =
     decision.actedForSeat === mySeat
-      ? headingFor(decision.kind)
+      ? (headingOf(decision) ?? headingFor(decision.kind))
       : playingFor(players, decision.actedForSeat);
   // Spec 0001 D3 (owner 2026-10-22): a scry's or a surveil's cards, shown
   // to you alone as pictures, and clicked like the board. A card no
@@ -5340,9 +5344,9 @@ function QuestionBar({
     return (
       <div className="gs-question gs-question-looking" data-kind={decision.kind}>
         <h2 className="gs-question-title">{heading}</h2>
-        {decision.prompt && (
+        {promptOf(decision) && (
           <p className="gs-question-prompt decision-prompt">
-            <ManaText text={decision.prompt} />
+            <ManaText text={promptOf(decision) ?? ""} />
           </p>
         )}
         {notice && (
@@ -5383,9 +5387,11 @@ function QuestionBar({
           })}
         </ul>
         {rest.length > 0 && <ul className="gs-options">{rest.map(option)}</ul>}
-        <p className="gs-question-foot">
-          {hintFor(decision.kind, decision.options.length, decision.mandatory)}
-        </p>
+        {hintFor(decision.kind, decision.options.length, decision.mandatory) && (
+          <p className="gs-question-foot">
+            {hintFor(decision.kind, decision.options.length, decision.mandatory)}
+          </p>
+        )}
         {/* "No more": the rules allow stopping here (none, or no more). */}
         {question.canPass && (
           <button type="button" className="gs-pass" disabled={busy} onClick={() => onAnswer(null)}>
@@ -5402,14 +5408,16 @@ function QuestionBar({
     return (
       <div className="gs-question gs-question-slim" data-kind={decision.kind}>
         <h2 className="gs-question-title">{heading}</h2>
-        {decision.prompt && (
+        {promptOf(decision) && (
           <p className="gs-question-prompt decision-prompt">
-            <ManaText text={decision.prompt} />
+            <ManaText text={promptOf(decision) ?? ""} />
           </p>
         )}
-        <p className="gs-question-hint">
-          {hintFor(decision.kind, decision.options.length, decision.mandatory)}
-        </p>
+        {hintFor(decision.kind, decision.options.length, decision.mandatory) && (
+          <p className="gs-question-hint">
+            {hintFor(decision.kind, decision.options.length, decision.mandatory)}
+          </p>
+        )}
         {/* A few choices the board cannot show ("All attack"): inline. */}
         {question.listed.length > 0 && (
           <ul className="gs-options gs-options-inline">{question.listed.map(option)}</ul>
@@ -5437,9 +5445,9 @@ function QuestionBar({
   return (
     <div className="gs-question" data-kind={decision.kind}>
       <h2 className="gs-question-title">{heading}</h2>
-      {decision.prompt && (
+      {promptOf(decision) && (
         <p className="gs-question-prompt decision-prompt">
-          <ManaText text={decision.prompt} />
+          <ManaText text={promptOf(decision) ?? ""} />
         </p>
       )}
       {notice && (
@@ -5467,9 +5475,11 @@ function QuestionBar({
           {question.listed.length > 0 && (
             <ul className="gs-options">{question.listed.map(option)}</ul>
           )}
-          <p className="gs-question-foot">
-            {hintFor(decision.kind, decision.options.length, decision.mandatory)}
-          </p>
+          {hintFor(decision.kind, decision.options.length, decision.mandatory) && (
+            <p className="gs-question-foot">
+              {hintFor(decision.kind, decision.options.length, decision.mandatory)}
+            </p>
+          )}
         </>
       )}
       {/* On your move, Pass is the act button in the right-hand column (the

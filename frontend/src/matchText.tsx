@@ -238,7 +238,9 @@ export function headingFor(kind: string): string {
     case "chooseCounterType":
       return "Choose a kind of counter";
     case "chooseModeForAbility":
-      return "Choose a mode";
+      // Spec 0169 Amendment 1 (Decision 23): the card's own header; the
+      // count-aware form is modesHeading (the game screen asks it first).
+      return "Choose one";
     case "announceRequirements":
       return "Choose how much";
     case "chooseSingleEntityForEffect":
@@ -417,11 +419,13 @@ export function hintFor(kind: string, options: number, mandatory = false): strin
       // allowed at all, means "no more modes" rather than
       // cancelling the spell -- which is worth saying, because
       // every other Pass in this panel cancels something. Spec 0169 (B6):
-      // said only when passing is possible; a mode that must be chosen
-      // (Abrade's first) gets the first sentence alone.
-      return mandatory
-        ? "The card does the mode you pick."
-        : "The card does the mode you pick. If you can pass, passing means no more modes.";
+      // said only when passing is possible. Amendment 1 (Decision 23): a
+      // choice that must be made gets no sentence at all -- the title is
+      // the card's own words and the options follow. THE HINT HOOK: where
+      // a card's choices need a sentence or two (owner: "some choices may
+      // be confusing"), it goes here, per card or per kind, with its own
+      // canvas; none is invented yet.
+      return mandatory ? "" : "You may pass: then no option is chosen.";
     case "chooseSingleEntityForEffect":
       // The generic chooser: sacrificing something, exiling
       // something, searching a library. Forge's own line above
@@ -758,4 +762,43 @@ export function targetWords(prompt: string | null, name: string | null): TargetW
     choose: hint.replace(/^Click /, "Choose "),
     decline: optional && title ? `Don't ${title.charAt(0).toLowerCase()}${title.slice(1)}` : null,
   };
+}
+
+/**
+ * Spec 0169 Amendment 1 (Decision 23) -- a modal card's header, as the card
+ * prints it, from how many modes the game asks for ([min]..[num] of the
+ * [offered] modes): "Choose one", "Choose two", "Choose one or both",
+ * "Choose up to two", "Choose one or more", "Choose any number", and
+ * "Choose two to four" for the rest. Never the word "mode".
+ */
+export function modesHeading(min: number, num: number, offered = Infinity): string {
+  if (num <= 1) return "Choose one";
+  if (min >= num) return `Choose ${numberWord(num)}`;
+  if (min <= 0) return num >= offered ? "Choose any number" : `Choose up to ${numberWord(num)}`;
+  if (min === 1 && num === 2) return "Choose one or both";
+  if (min === 1 && num >= offered) return "Choose one or more";
+  return `Choose ${numberWord(min)} to ${numberWord(num)}`;
+}
+
+/** The heading of a question when its kind alone does not say it: a modal card's header (Amendment 1), else null. */
+export function headingOf(decision: {
+  kind: string;
+  options: readonly unknown[];
+  arrange?: { modes?: { min: number; num: number } | null } | null;
+}): string | null {
+  if (decision.kind !== "chooseModeForAbility") return null;
+  const modes = decision.arrange?.modes;
+  return modes
+    ? modesHeading(modes.min, modes.num, decision.options.length)
+    : headingFor(decision.kind);
+}
+
+/**
+ * Spec 0169 Amendment 1 (Decision 23) -- the game's own prompt as the line
+ * under a question's title: none for a modal card ("Choose a mode for
+ * Abrade." said nothing the title and the options do not), the prompt for
+ * every other kind.
+ */
+export function promptOf(decision: { kind: string; prompt?: string | null }): string | null {
+  return decision.kind === "chooseModeForAbility" ? null : (decision.prompt ?? null);
 }

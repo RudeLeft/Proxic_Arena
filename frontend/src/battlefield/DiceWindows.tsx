@@ -16,6 +16,7 @@
 import { useRef, useState, type ReactNode } from "react";
 import type { Decision, DecisionOption, Snapshot, SnapshotCard, SnapshotRoll } from "../match";
 import { capitalNumber, numberWord } from "../words";
+import { modesHeading } from "../matchText";
 import { Die3D } from "./Die3D";
 import { Bubble } from "./GameWindow";
 import { ManaText } from "./ManaCost";
@@ -608,12 +609,12 @@ export function modesTitle(
   modes: NonNullable<NonNullable<Decision["arrange"]>["modes"]>,
   count: number,
   used: number,
+  offered = Infinity,
 ): string {
   if (modes.budget != null) return `Choose modes: ${used} of ${modes.budget} paw prints used`;
   const so = count > 0 ? ` (${numberWord(count)} chosen)` : "";
-  if (modes.min === modes.num) return `Choose ${numberWord(modes.num)}${so}`;
-  const from = modes.min <= 0 ? "up to" : `${numberWord(modes.min)} to`;
-  return `Choose ${from} ${numberWord(modes.num)}${so}`;
+  // Spec 0169 Amendment 1 (Decision 23): the card's own header.
+  return `${modesHeading(modes.min, modes.num, offered)}${so}`;
 }
 
 /**
@@ -637,7 +638,7 @@ export function ModesWindow(props: Common & { onDone: (labels: string[]) => void
     decision.options.reduce((sum, o, i) => sum + (ticked[o.label ?? ""] ?? 0) * paws(i), 0);
   const canAdd = (i: number) =>
     modes.budget != null ? used + paws(i) <= modes.budget : count < modes.num;
-  const title = modesTitle(modes, count, used);
+  const title = modesTitle(modes, count, used, decision.options.length);
   const enough = count >= modes.min && count > 0;
   const plan = () =>
     decision.options.flatMap(

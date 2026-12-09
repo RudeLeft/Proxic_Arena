@@ -211,3 +211,72 @@ divide by. No Phase 11 budget is exceeded (frame p95 at 4x stays 16.8 ms on ever
   6's (clicks), not changed here.
 - The scratch Playwright spec and deck used for the pictures are not committed (they live in the
   session's scratchpad); the committed real-click check for B5 is `match-attachments`.
+
+## Amendments
+
+### Amendment 1 (2026-12-09, owner, by prompt, Canvas 5 v1 option C; Decision 23) -- a choose-one bubble says what the card says
+
+**Owner:** "I like C it follows what is on the card. We should make that a rule. Keep in mind some
+choices may be confusing and we may want a sentence or two to better explain the choices but i think
+for this it should be a simple choice."
+
+**What changed (SOURCE).**
+- **The title is the card's own header**, derived from how many modes the game asks for (the
+  question's `arrange.modes.min` and `.num`, against the number offered), never the word "mode":
+  `matchText.tsx` `modesHeading(min, num, offered)` --
+
+  | min / num / offered | Header |
+  |---|---|
+  | any / 1 | Choose one |
+  | min = num (2, 3, ...) | Choose two, Choose three, ... |
+  | 1 / 2 | Choose one or both |
+  | 0 / n, n below the number offered | Choose up to two (three, ...) |
+  | 0 / n, n at least the number offered | Choose any number |
+  | 1 / n, n at least the number offered | Choose one or more |
+  | otherwise | Choose two to four (min to num) |
+
+  `headingOf(decision)` gives it to the game screen for every `chooseModeForAbility` question (the
+  general bubble: `GameScreen.tsx` `questionWindow`'s heading and `QuestionBar`'s); the several-modes
+  window (`DiceWindows.tsx` `ModesWindow`, `modesTitle`) now builds its title on the same header, keeping
+  its "(one chosen)" count and the paw-print form ("Choose modes: 3 of 5 paw prints used").
+  `headingFor("chooseModeForAbility")` falls back to "Choose one" (it was "Choose a mode").
+- **No sentence under the title.** The game's prompt ("Choose a mode for Abrade.", "Choose another
+  mode for X, or pass to take no more.") is not drawn for a mode question: `matchText.tsx`
+  `promptOf(decision)` is null for the kind, and every place that drew `decision.prompt` under a
+  question's title reads it (`QuestionWindows.tsx` `TableQuestionWindow`, `ChoiceWindow`;
+  `GameScreen.tsx` `QuestionBar`). The worker's prompt is unchanged (it still reaches the page and
+  a screen reader's `aria-label` is untouched).
+- **No hint for a choice that must be made.** `hintFor("chooseModeForAbility", n, true)` is "" (the
+  page draws no hint paragraph when the hint is empty); B6's rule stays: when passing is possible the
+  hint is the one pass sentence, reworded without "mode": "You may pass: then no option is chosen."
+  (The former "If you can pass, passing means no more modes." could not be kept without the word.)
+- **The hint hook.** Where a card's choices need a sentence or two (the owner's reservation), it
+  goes in `hintFor`'s `chooseModeForAbility` case (per kind) or beside `headingOf` (per card), each
+  with its own canvas; none is invented here, so the plain form is what every modal card gets.
+
+**Scope.** `frontend/src/matchText.tsx`, `battlefield/GameScreen.tsx`, `QuestionWindows.tsx`,
+`DiceWindows.tsx`; tests `fixes0169screen.test.tsx` (F-0169-F updated, F-0169-H new),
+`wording0113a.test.tsx` (W1-014's hint: now the Amendment's words; spec 0113's table row is history
+of what it was). Not changed: the worker's prompts and the several-modes window's layout.
+
+**Acceptance test F-0169-H** (unit, `fixes0169screen.test.tsx`): `modesHeading` gives every header
+in the table above and never contains "mode"; `headingOf` / `promptOf` give "Choose one" and null for
+Abrade's question, "Choose two" for a two-mode one, and leave a target question's prompt and heading
+alone; on the real game screen a `chooseModeForAbility` question (Abrade, mandatory) is titled
+"Choose one" with its two options, no `.decision-prompt` line, and no "mode" or "pass" anywhere in
+the window. Real screen (stack C, 1920x1080): `local/notes/phase-12/shots/0169/B6a-abrade-choose-one-host(-crop).png`
+and `B6a-kolaghan-choose-two-host(-crop).png` (Kolaghan's Command: "Choose two").
+
+**As built (RUN).** Frontend `tsc -b`, `eslint .`, prettier clean; vitest 186 files, 2,450 tests
+passed (F-0169-H's three tests new; F-0169-F and W1-014's hint test updated); `check-wording.py
+--source` 0 hits; `check-doc-refs.py` OK. Stack C rebuilt from this branch (port 8082; stack B not
+touched) and one dealt game played by a scratch Playwright spec (the Amendment's deck: the first batch's
+plus Kolaghan's Command): `B6a-abrade-choose-one-host-crop.png` reads "ABRADE / Choose one" and the two
+modes, nothing else (the DOM dumped by the spec: title, the two option buttons, Peek; no
+`.decision-prompt`, no paragraph under the title -- the first run showed an empty `gs-win-prompt`
+paragraph from the table window's unconditional hint line, now guarded);
+`B6a-kolaghan-choose-two-host-crop.png` reads "KOLAGHAN'S COMMAND / Choose two" over the three modes
+the game offered (no creature card in the graveyard, so three), with "Pick two more". No "mode" or
+"pass" in either window (the spec asserted it). Not seen on a real screen: "Choose one or both",
+"Choose up to two", "Choose any number", "Choose one or more" (unit-tested only); an optional
+choose-one question with its new pass sentence (none in this deck).

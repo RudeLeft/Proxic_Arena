@@ -14,7 +14,7 @@
 
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import type { Decision, DecisionEarlier, DecisionOption, Snapshot, SnapshotCard } from "../match";
-import { hintFor, targetWords } from "../matchText";
+import { hintFor, promptOf, targetWords } from "../matchText";
 import { PICTURE_XS, type PictureSize } from "../pictureSizes";
 import { SharpCard, closeUpOf } from "../closeUp";
 import { CardFace, figure, lookOf, shortType } from "./Board";
@@ -530,9 +530,9 @@ export function TableQuestionWindow(props: Common) {
         </>
       }
     >
-      {!short && (words?.said ?? decision.prompt) && (
+      {!short && (words?.said ?? promptOf(decision)) && (
         <p className="gs-win-prompt gs-question-prompt decision-prompt">
-          <ManaText text={words?.said ?? decision.prompt ?? ""} />
+          <ManaText text={words?.said ?? promptOf(decision) ?? ""} />
         </p>
       )}
       {payLine(decision) && (
@@ -541,14 +541,18 @@ export function TableQuestionWindow(props: Common) {
         </p>
       )}
       <ChosenLine decision={decision} board={board} />
-      <p className={`gs-win-prompt${short ? " gs-target-short" : ""}`}>
-        <ManaText
-          text={
-            (short ? words.choose : words?.hint) ??
-            plainHint(decision.kind, decision.options.length, decision.mandatory)
-          }
-        />
-      </p>
+      {/* Spec 0169 Amendment 1: no paragraph at all when the kind has no hint. */}
+      {((short ? words.choose : words?.hint) ??
+        plainHint(decision.kind, decision.options.length, decision.mandatory)) && (
+        <p className={`gs-win-prompt${short ? " gs-target-short" : ""}`}>
+          <ManaText
+            text={
+              (short ? words.choose : words?.hint) ??
+              plainHint(decision.kind, decision.options.length, decision.mandatory)
+            }
+          />
+        </p>
+      )}
       {question.listed.length > 0 && (
         <ul className="gs-win-list">
           {question.listed.map((o) => (
@@ -710,9 +714,9 @@ export function ChoiceWindow(props: Common) {
         }
         actions={pass}
       >
-        {(words?.said ?? decision.prompt) && (
+        {(words?.said ?? promptOf(decision)) && (
           <p className="gs-win-prompt gs-question-prompt decision-prompt">
-            <ManaText text={words?.said ?? decision.prompt ?? ""} />
+            <ManaText text={words?.said ?? promptOf(decision) ?? ""} />
           </p>
         )}
         {colours ? (
