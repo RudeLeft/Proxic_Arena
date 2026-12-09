@@ -208,3 +208,57 @@ designed next.
 - B7 the Forge integrity check reads the pinned source tree and hashes committed bytes (tool).
 
 Scope: exactly these seven, as drawn on Canvas 3; nothing else changes. Built as spec 0169.
+
+## Decision 18 — Layers: direction A, one list, same tree
+
+**Owner, by prompt, 2026-12-09, Canvas 4 v1, Question 1, Panel 3:** "A: One list, same tree."
+
+Every layer number on the game screen becomes a name from one list (a module plus CSS custom
+properties); the screen's structure stays as it is (no new stacking contexts on cards); the aiming
+beam and the settled arrow become one drawing; the plate pop-outs render through a portal. A CI
+check holds every game-screen z-index to the list. Exact scope: `standards/GATE_4_LAYERS_PROPOSAL.md`,
+direction A. Built only after the remaining Canvas 4 questions are answered and a spec is written.
+
+## Decision 19 — An arrow meeting a window: the window wins
+
+**Owner, by prompt, 2026-12-09, Canvas 4 v1, Question 3, Panel 4:** "The window, arrow under it."
+
+As today. Peek (hold Space) shows the arrow through the window.
+
+## Decision 20 — The game chat stays on top
+
+**Owner, by prompt, 2026-12-09, Canvas 4 v1, Question 4, Panels 2 and 5:** "As today, chat on
+top. The chat windows kind of exists outside the game being played its a communication tool and is
+part of the game ui. So it make sense for it to float above everything else. Players should know to
+move it out of the way or close it."
+
+The chat (docked or floating) stays above every game window, including decision windows; only the
+close-ups and loading stay above it, as today. The proposal's recommendation (chat under decisions)
+is rejected; the layer list's chat row is "keep".
+
+## Decision 21 — The one arrow draws over every card (place 2)
+
+**Owner, by prompt, 2026-12-09, Canvas 4 v1, Question 2, Panel 4:** "Place 2: over every card."
+
+Arrows (settled and aiming, one drawing) are over the table's cards, the stack, the pile fans and
+the hand, and under windows, prompts, the plate pop-outs and the casting card. A card never hides
+an arrow. Spec 0066's routing round the stack stays; its "stack over the lines" and the rendering
+note's "below the hand" are amended (Decision 7 list).
+
+Before the answer the owner asked whether the standard covers the column with the player plates
+and the numbers that pop up for damage and life. Answer given: the plate column is layer 2 (rail,
+under arrows as today), its pop-outs layer 12 (moved above cards and arrows), damage numbers and
+slashes on cards are layer 8 (over cards and arrows, as today), life changes roll inside the plate,
+mana balls and crown flights are layer 11; the CI check fails a build on any piece carrying a
+number not on the list.
+
+## Decision 22 — One key, one owner: the Escape and Space order
+
+**Owner, by prompt, 2026-12-09, Canvas 4 v1, Question 5, Panel 5:** "Approve the order."
+
+Escape closes only the top-most thing: close-up, then the game menu, then a plate pop-out, then
+the action pop-up, then cancelling a target or payment, then unselecting attackers. Space: typing
+in chat first, then "resolve now", then Peek.
+
+**Gate 4 is approved with Decisions 18-22.** The approved standard is written in
+`PHASE_12_APPROVED_STANDARDS.md`; the build is spec 0170.

@@ -4,7 +4,7 @@
 not the source of truth; these files are. Read this file, then the ones it links, at the start of
 every session, after any context loss, before asking the owner anything, and before changing code.
 
-Last updated: 2026-12-09 (Gate 2 approved; the first bug batch, spec 0169, is being built).
+Last updated: 2026-12-09 (Gate 4 approved; spec 0169 building; spec 0170 = the layer standard, next build).
 
 ## The files
 
@@ -16,7 +16,8 @@ Last updated: 2026-12-09 (Gate 2 approved; the first bug batch, spec 0169, is be
 | `PHASE_12_GATE_2.md` | The Gate 2 package: what the inventory found, the register, protections, on-screen results, the first bug batch, priorities. |
 | `PHASE_12_DISCOVERY.md` | Findings so far, numbered, with evidence. Discovery never closes. |
 | `inventory/` | Gate 2 inventories: windows and messages, layers and input, card and player state, card coverage, on-screen check. Each has a `.md` (plain English) and a `.json` (machine). |
-| `standards/` | Standard proposals per gate (`GATE_4_LAYERS_PROPOSAL.md` first). `PHASE_12_APPROVED_STANDARDS.md` is created when the first one is approved. |
+| `PHASE_12_APPROVED_STANDARDS.md` | Only approved standards, each with its decisions. Standard 1 = layers and input (Gate 4). |
+| `standards/` | Standard proposals per gate (`GATE_4_LAYERS_PROPOSAL.md` first). |
 | `CANVAS_INDEX.md` | Every canvas: number, version, file, what it asks, decision. |
 | `local/notes/phase-12/canvases/` | The canvases (HTML and pictures). On the owner's PC, not on GitHub (Decision 14). |
 | `register/` | The register's summary counts and the rules-vs-Forge keyword comparison. The full card file (`population.jsonl`, about 9.5 MB) is rebuilt by the script into `local/notes/phase-12/register/`. |
@@ -48,7 +49,7 @@ These records are in `docs/phase-12/`, on GitHub with the code (Decision 14). Th
 
 ## Where things stand
 
-- **Gate:** 2 approved 2026-12-09 (Decision 16). **Now: building spec 0169 (Canvas 3, bugs B1-B7, Decision 17) on branch `p12-bugs`; Gate 4 (layers) proposal sent to the owner as Canvas 4 (`standards/GATE_4_LAYERS_PROPOSAL.md`).**
+- **Gate:** 2 approved 2026-12-09 (Decision 16). **Now: building spec 0169 (Canvas 3, bugs B1-B7, Decision 17) on branch `p12-bugs`; Gate 4 approved 2026-12-09 (Decisions 18-22, Standard 1). Spec 0170 (the layer standard) is built after 0169 lands, on its own branch.**
 - **Code state:** branch `p12` in `.worktrees/p12`, equal to main at 76621859 (1.91.1). No
   production change made. Next spec number: 0169.
 - **Done so far (all read-only):**
@@ -63,7 +64,7 @@ These records are in `docs/phase-12/`, on GitHub with the code (Decision 14). Th
     register's first real version built (Finding 7: 389 behaviour groups, 24 unknown, 93
     unsupported, 406 excluded).
 - **Order of work:** bugs first, then standard by standard, each released once approved (Decision 13).
-- **Waiting on the owner:** Canvas 4 questions 1-5 (Gate 4); then spec 0169's release OK.
+- **Waiting on the owner:** spec 0169's release OK when it reports; nothing else.
 - **Real-screen check done** (Finding 8): 188 screenshots in `local/notes/phase-12/shots/`, results in `inventory/on-screen.md`.
 - **Phase 11 baseline on this build:** taken 2026-12-09 into `local/notes/phase-12/baseline/1.91.1-stack-b/` (redraw-bench, redraw-game, repaint, busy-board; 3 runs each). Compare every Phase 12 build against it with `node ci/measure.mjs compare <after>/<measure> --against <that>/<measure>`.
 - **Next authorized action:** finish Gate 2 (read-only): the real-screen check, then the Gate 2
