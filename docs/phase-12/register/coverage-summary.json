@@ -1,0 +1,989 @@
+{
+ "what": "Coverage register summary, made by scripts/phase12/groups.py from the pinned Forge card scripts (forge-2.0.16, 583714b8).",
+ "labels": "Counts: RUN. Reasons for excluded and unsupported: SOURCE (Forge CardRules.isVariant; Arena CardPool.describe, ForgeRuntime.lookup and Resolution.usesStickers).",
+ "meaning": {
+  "accounted": "every rules line of the script was placed in at least one behaviour group; says nothing about playing correctly",
+  "unknown": "at least one line could not be placed; listed, never counted as passing",
+  "unsupported": "Forge has the card and Arena refuses it today",
+  "excluded": "cannot be in an Open Format two-player deck",
+  "machineChecked": 0,
+  "seenOnScreen": 0
+ },
+ "scripts": {
+  "card": 34465,
+  "token": 864
+ },
+ "scriptsTotal": 35329,
+ "faces": {
+  "card": 35454,
+  "token": 866
+ },
+ "statusByKind": {
+  "card/accounted": 33942,
+  "card/excluded": 406,
+  "card/unknown": 24,
+  "card/unsupported": 93,
+  "token/accounted": 864
+ },
+ "cardScripts": {
+  "accounted": 33942,
+  "unknown": 24,
+  "unsupported": 93,
+  "excluded": 406
+ },
+ "tokenScripts": {
+  "accounted": 864,
+  "unknown": 0,
+  "unsupported": 0,
+  "excluded": 0
+ },
+ "cardFacesByStatus": {
+  "accounted": 34931,
+  "unknown": 24,
+  "unsupported": 93,
+  "excluded": 406
+ },
+ "reconciles": true,
+ "behaviourLines": 109195,
+ "groups": 389,
+ "groupsWithCards": 389,
+ "unknownPatterns": {
+  "continuous static with no effect the mapper knows": 13,
+  "Planechase or Archenemy effect on a deck card": 10,
+  "unclassified line": 6,
+  "zone pair PlanarDeck>PlanarDeck": 3,
+  "zone pair Sideboard>None": 1,
+  "zone pair Library,Sideboard>None": 1
+ },
+ "unknownCards": [
+  {
+   "name": "Ballot Broker",
+   "why": [
+    "continuous static with no effect the mapper knows"
+   ]
+  },
+  {
+   "name": "Brago's Representative",
+   "why": [
+    "continuous static with no effect the mapper knows"
+   ]
+  },
+  {
+   "name": "Damping Engine",
+   "why": [
+    "continuous static with no effect the mapper knows"
+   ]
+  },
+  {
+   "name": "Divine Purge",
+   "why": [
+    "continuous static with no effect the mapper knows"
+   ]
+  },
+  {
+   "name": "Extrapolate the Impossible",
+   "why": [
+    "zone pair Sideboard>None"
+   ]
+  },
+  {
+   "name": "Fractured Powerstone",
+   "why": [
+    "a deck card with a Planechase or Archenemy effect: what it does in a normal two-player game is not established"
+   ]
+  },
+  {
+   "name": "Illusion of Choice",
+   "why": [
+    "continuous static with no effect the mapper knows"
+   ]
+  },
+  {
+   "name": "Lost in Thought",
+   "why": [
+    "continuous static with no effect the mapper knows"
+   ]
+  },
+  {
+   "name": "Missy",
+   "why": [
+    "a deck card with a Planechase or Archenemy effect: what it does in a normal two-player game is not established"
+   ]
+  },
+  {
+   "name": "Opposition Agent",
+   "why": [
+    "continuous static with no effect the mapper knows"
+   ]
+  },
+  {
+   "name": "Path of the Animist",
+   "why": [
+    "a deck card with a Planechase or Archenemy effect: what it does in a normal two-player game is not established"
+   ]
+  },
+  {
+   "name": "Path of the Enigma",
+   "why": [
+    "a deck card with a Planechase or Archenemy effect: what it does in a normal two-player game is not established"
+   ]
+  },
+  {
+   "name": "Path of the Ghosthunter",
+   "why": [
+    "a deck card with a Planechase or Archenemy effect: what it does in a normal two-player game is not established"
+   ]
+  },
+  {
+   "name": "Path of the Pyromancer",
+   "why": [
+    "a deck card with a Planechase or Archenemy effect: what it does in a normal two-player game is not established"
+   ]
+  },
+  {
+   "name": "Path of the Schemer",
+   "why": [
+    "a deck card with a Planechase or Archenemy effect: what it does in a normal two-player game is not established"
+   ]
+  },
+  {
+   "name": "Rainbow Dash",
+   "why": [
+    "continuous static with no effect the mapper knows"
+   ]
+  },
+  {
+   "name": "Start the TARDIS",
+   "why": [
+    "a deck card with a Planechase or Archenemy effect: what it does in a normal two-player game is not established"
+   ]
+  },
+  {
+   "name": "Susan Foreman",
+   "why": [
+    "a deck card with a Planechase or Archenemy effect: what it does in a normal two-player game is not established"
+   ]
+  },
+  {
+   "name": "TARDIS",
+   "why": [
+    "a deck card with a Planechase or Archenemy effect: what it does in a normal two-player game is not established"
+   ]
+  },
+  {
+   "name": "The Valeyard",
+   "why": [
+    "continuous static with no effect the mapper knows"
+   ]
+  },
+  {
+   "name": "Tivit, Seller of Secrets",
+   "why": [
+    "continuous static with no effect the mapper knows"
+   ]
+  },
+  {
+   "name": "Turtles Forever",
+   "why": [
+    "zone pair Library,Sideboard>None"
+   ]
+  },
+  {
+   "name": "Volrath's Curse",
+   "why": [
+    "continuous static with no effect the mapper knows"
+   ]
+  },
+  {
+   "name": "Zilortha, Strength Incarnate",
+   "why": [
+    "continuous static with no effect the mapper knows"
+   ]
+  }
+ ],
+ "unsupported": [
+  {
+   "name": "A Good Day to Pie",
+   "reason": "uses stickers: refused at import (ForgeRuntime.Resolution.usesStickers, spec 0129); in Phase 12 scope by Decision 2"
+  },
+  {
+   "name": "Aerialephant",
+   "reason": "uses stickers: refused at import (ForgeRuntime.Resolution.usesStickers, spec 0129); in Phase 12 scope by Decision 2"
+  },
+  {
+   "name": "Ambassador Blorpityblorpboop",
+   "reason": "uses stickers: refused at import (ForgeRuntime.Resolution.usesStickers, spec 0129); in Phase 12 scope by Decision 2"
+  },
+  {
+   "name": "Ancestral Hot Dog Minotaur",
+   "reason": "sticker sheet: Arena refuses sticker decks today (spec 0129); in Phase 12 scope by Decision 2"
+  },
+  {
+   "name": "_____ _____ Rocketship",
+   "reason": "uses stickers: refused at import (ForgeRuntime.Resolution.usesStickers, spec 0129); in Phase 12 scope by Decision 2"
+  },
+  {
+   "name": "_____ _____ _____ Trespasser",
+   "reason": "uses stickers: refused at import (ForgeRuntime.Resolution.usesStickers, spec 0129); in Phase 12 scope by Decision 2"
+  },
+  {
+   "name": "_____ Balls of Fire",
+   "reason": "uses stickers: refused at import (ForgeRuntime.Resolution.usesStickers, spec 0129); in Phase 12 scope by Decision 2"
+  },
+  {
+   "name": "_____ Bird Gets the Worm",
+   "reason": "uses stickers: refused at import (ForgeRuntime.Resolution.usesStickers, spec 0129); in Phase 12 scope by Decision 2"
+  },
+  {
+   "name": "_____ Goblin",
+   "reason": "uses stickers: refused at import (ForgeRuntime.Resolution.usesStickers, spec 0129); in Phase 12 scope by Decision 2"
+  },
+  {
+   "name": "_____-o-saurus",
+   "reason": "uses stickers: refused at import (ForgeRuntime.Resolution.usesStickers, spec 0129); in Phase 12 scope by Decision 2"
+  },
+  {
+   "name": "Baaallerina",
+   "reason": "uses stickers: refused at import (ForgeRuntime.Resolution.usesStickers, spec 0129); in Phase 12 scope by Decision 2"
+  },
+  {
+   "name": "Big Winner",
+   "reason": "uses stickers: refused at import (ForgeRuntime.Resolution.usesStickers, spec 0129); in Phase 12 scope by Decision 2"
+  },
+  {
+   "name": "Bioluminary",
+   "reason": "uses stickers: refused at import (ForgeRuntime.Resolution.usesStickers, spec 0129); in Phase 12 scope by Decision 2"
+  },
+  {
+   "name": "Carnival Carnivore",
+   "reason": "uses stickers: refused at import (ForgeRuntime.Resolution.usesStickers, spec 0129); in Phase 12 scope by Decision 2"
+  },
+  {
+   "name": "Carnival Elephant Meteor",
+   "reason": "sticker sheet: Arena refuses sticker decks today (spec 0129); in Phase 12 scope by Decision 2"
+  },
+  {
+   "name": "Chicken Troupe",
+   "reason": "uses stickers: refused at import (ForgeRuntime.Resolution.usesStickers, spec 0129); in Phase 12 scope by Decision 2"
+  },
+  {
+   "name": "Clandestine Chameleon",
+   "reason": "uses stickers: refused at import (ForgeRuntime.Resolution.usesStickers, spec 0129); in Phase 12 scope by Decision 2"
+  },
+  {
+   "name": "Command Performance",
+   "reason": "uses stickers: refused at import (ForgeRuntime.Resolution.usesStickers, spec 0129); in Phase 12 scope by Decision 2"
+  },
+  {
+   "name": "Contortionist Otter Storm",
+   "reason": "sticker sheet: Arena refuses sticker decks today (spec 0129); in Phase 12 scope by Decision 2"
+  },
+  {
+   "name": "Cool Fluffy Loxodon",
+   "reason": "sticker sheet: Arena refuses sticker decks today (spec 0129); in Phase 12 scope by Decision 2"
+  },
+  {
+   "name": "Costume Shop",
+   "reason": "uses stickers: refused at import (ForgeRuntime.Resolution.usesStickers, spec 0129); in Phase 12 scope by Decision 2"
+  },
+  {
+   "name": "Croakid Amphibonaut",
+   "reason": "uses stickers: refused at import (ForgeRuntime.Resolution.usesStickers, spec 0129); in Phase 12 scope by Decision 2"
+  },
+  {
+   "name": "Cursed Firebreathing Yogurt",
+   "reason": "sticker sheet: Arena refuses sticker decks today (spec 0129); in Phase 12 scope by Decision 2"
+  },
+  {
+   "name": "Deep-Fried Plague Myr",
+   "reason": "sticker sheet: Arena refuses sticker decks today (spec 0129); in Phase 12 scope by Decision 2"
+  },
+  {
+   "name": "Demonic Tourist Laser",
+   "reason": "sticker sheet: Arena refuses sticker decks today (spec 0129); in Phase 12 scope by Decision 2"
+  },
+  {
+   "name": "Done for the Day",
+   "reason": "uses stickers: refused at import (ForgeRuntime.Resolution.usesStickers, spec 0129); in Phase 12 scope by Decision 2"
+  },
+  {
+   "name": "Eldrazi Guacamole Tightrope",
+   "reason": "sticker sheet: Arena refuses sticker decks today (spec 0129); in Phase 12 scope by Decision 2"
+  },
+  {
+   "name": "Elemental Time Flamingo",
+   "reason": "sticker sheet: Arena refuses sticker decks today (spec 0129); in Phase 12 scope by Decision 2"
+  },
+  {
+   "name": "Eternal Acrobat Toast",
+   "reason": "sticker sheet: Arena refuses sticker decks today (spec 0129); in Phase 12 scope by Decision 2"
+  },
+  {
+   "name": "Familiar Beeble Mascot",
+   "reason": "sticker sheet: Arena refuses sticker decks today (spec 0129); in Phase 12 scope by Decision 2"
+  },
+  {
+   "name": "Fight the _____ Fight",
+   "reason": "uses stickers: refused at import (ForgeRuntime.Resolution.usesStickers, spec 0129); in Phase 12 scope by Decision 2"
+  },
+  {
+   "name": "Finishing Move",
+   "reason": "uses stickers: refused at import (ForgeRuntime.Resolution.usesStickers, spec 0129); in Phase 12 scope by Decision 2"
+  },
+  {
+   "name": "Geek Lotus Warrior",
+   "reason": "sticker sheet: Arena refuses sticker decks today (spec 0129); in Phase 12 scope by Decision 2"
+  },
+  {
+   "name": "Giant Mana Cake",
+   "reason": "sticker sheet: Arena refuses sticker decks today (spec 0129); in Phase 12 scope by Decision 2"
+  },
+  {
+   "name": "Glitterflitter",
+   "reason": "uses stickers: refused at import (ForgeRuntime.Resolution.usesStickers, spec 0129); in Phase 12 scope by Decision 2"
+  },
+  {
+   "name": "Goblin Airbrusher",
+   "reason": "uses stickers: refused at import (ForgeRuntime.Resolution.usesStickers, spec 0129); in Phase 12 scope by Decision 2"
+  },
+  {
+   "name": "Goblin Coward Parade",
+   "reason": "sticker sheet: Arena refuses sticker decks today (spec 0129); in Phase 12 scope by Decision 2"
+  },
+  {
+   "name": "Grabby Tabby",
+   "reason": "uses stickers: refused at import (ForgeRuntime.Resolution.usesStickers, spec 0129); in Phase 12 scope by Decision 2"
+  },
+  {
+   "name": "Happy Dead Squirrel",
+   "reason": "sticker sheet: Arena refuses sticker decks today (spec 0129); in Phase 12 scope by Decision 2"
+  },
+  {
+   "name": "Jetpack Death Seltzer",
+   "reason": "sticker sheet: Arena refuses sticker decks today (spec 0129); in Phase 12 scope by Decision 2"
+  },
+  {
+   "name": "Last Voyage of the _____",
+   "reason": "uses stickers: refused at import (ForgeRuntime.Resolution.usesStickers, spec 0129); in Phase 12 scope by Decision 2"
+  },
+  {
+   "name": "Lineprancers",
+   "reason": "uses stickers: refused at import (ForgeRuntime.Resolution.usesStickers, spec 0129); in Phase 12 scope by Decision 2"
+  },
+  {
+   "name": "Make a _____ Splash",
+   "reason": "uses stickers: refused at import (ForgeRuntime.Resolution.usesStickers, spec 0129); in Phase 12 scope by Decision 2"
+  },
+  {
+   "name": "Minotaur de Force",
+   "reason": "uses stickers: refused at import (ForgeRuntime.Resolution.usesStickers, spec 0129); in Phase 12 scope by Decision 2"
+  },
+  {
+   "name": "Misunderstood Trapeze Elf",
+   "reason": "sticker sheet: Arena refuses sticker decks today (spec 0129); in Phase 12 scope by Decision 2"
+  },
+  {
+   "name": "Mystic Doom Sandwich",
+   "reason": "sticker sheet: Arena refuses sticker decks today (spec 0129); in Phase 12 scope by Decision 2"
+  },
+  {
+   "name": "Narrow-Minded Baloney Fireworks",
+   "reason": "sticker sheet: Arena refuses sticker decks today (spec 0129); in Phase 12 scope by Decision 2"
+  },
+  {
+   "name": "Night Brushwagg Ringmaster",
+   "reason": "sticker sheet: Arena refuses sticker decks today (spec 0129); in Phase 12 scope by Decision 2"
+  },
+  {
+   "name": "Notorious Sliver War",
+   "reason": "sticker sheet: Arena refuses sticker decks today (spec 0129); in Phase 12 scope by Decision 2"
+  },
+  {
+   "name": "Park Bleater",
+   "reason": "uses stickers: refused at import (ForgeRuntime.Resolution.usesStickers, spec 0129); in Phase 12 scope by Decision 2"
+  },
+  {
+   "name": "Phyrexian Midway Bamboozle",
+   "reason": "sticker sheet: Arena refuses sticker decks today (spec 0129); in Phase 12 scope by Decision 2"
+  },
+  {
+   "name": "Pin Collection",
+   "reason": "uses stickers: refused at import (ForgeRuntime.Resolution.usesStickers, spec 0129); in Phase 12 scope by Decision 2"
+  },
+  {
+   "name": "Playable Delusionary Hydra",
+   "reason": "sticker sheet: Arena refuses sticker decks today (spec 0129); in Phase 12 scope by Decision 2"
+  },
+  {
+   "name": "Primal Elder Kitty",
+   "reason": "sticker sheet: Arena refuses sticker decks today (spec 0129); in Phase 12 scope by Decision 2"
+  },
+  {
+   "name": "Prize Wall",
+   "reason": "uses stickers: refused at import (ForgeRuntime.Resolution.usesStickers, spec 0129); in Phase 12 scope by Decision 2"
+  },
+  {
+   "name": "Proficient Pyrodancer",
+   "reason": "uses stickers: refused at import (ForgeRuntime.Resolution.usesStickers, spec 0129); in Phase 12 scope by Decision 2"
+  },
+  {
+   "name": "Robo-Piñata",
+   "reason": "uses stickers: refused at import (ForgeRuntime.Resolution.usesStickers, spec 0129); in Phase 12 scope by Decision 2"
+  },
+  {
+   "name": "Roxi, Publicist to the Stars",
+   "reason": "uses stickers: refused at import (ForgeRuntime.Resolution.usesStickers, spec 0129); in Phase 12 scope by Decision 2"
+  },
+  {
+   "name": "Sanguine Sipper",
+   "reason": "uses stickers: refused at import (ForgeRuntime.Resolution.usesStickers, spec 0129); in Phase 12 scope by Decision 2"
+  },
+  {
+   "name": "Sassy Gremlin Blood",
+   "reason": "sticker sheet: Arena refuses sticker decks today (spec 0129); in Phase 12 scope by Decision 2"
+  },
+  {
+   "name": "Scampire",
+   "reason": "uses stickers: refused at import (ForgeRuntime.Resolution.usesStickers, spec 0129); in Phase 12 scope by Decision 2"
+  },
+  {
+   "name": "Scared Stiff",
+   "reason": "uses stickers: refused at import (ForgeRuntime.Resolution.usesStickers, spec 0129); in Phase 12 scope by Decision 2"
+  },
+  {
+   "name": "Slimy Burrito Illusion",
+   "reason": "sticker sheet: Arena refuses sticker decks today (spec 0129); in Phase 12 scope by Decision 2"
+  },
+  {
+   "name": "Snazzy Aether Homunculus",
+   "reason": "sticker sheet: Arena refuses sticker decks today (spec 0129); in Phase 12 scope by Decision 2"
+  },
+  {
+   "name": "Space Fungus Snickerdoodle",
+   "reason": "sticker sheet: Arena refuses sticker decks today (spec 0129); in Phase 12 scope by Decision 2"
+  },
+  {
+   "name": "Spooky Clown Mox",
+   "reason": "sticker sheet: Arena refuses sticker decks today (spec 0129); in Phase 12 scope by Decision 2"
+  },
+  {
+   "name": "Squid Fire Knight",
+   "reason": "sticker sheet: Arena refuses sticker decks today (spec 0129); in Phase 12 scope by Decision 2"
+  },
+  {
+   "name": "Squishy Sphinx Ninja",
+   "reason": "sticker sheet: Arena refuses sticker decks today (spec 0129); in Phase 12 scope by Decision 2"
+  },
+  {
+   "name": "Sticky Kavu Daredevil",
+   "reason": "sticker sheet: Arena refuses sticker decks today (spec 0129); in Phase 12 scope by Decision 2"
+  },
+  {
+   "name": "Stiltstrider",
+   "reason": "uses stickers: refused at import (ForgeRuntime.Resolution.usesStickers, spec 0129); in Phase 12 scope by Decision 2"
+  },
+  {
+   "name": "Sword-Swallowing Seraph",
+   "reason": "uses stickers: refused at import (ForgeRuntime.Resolution.usesStickers, spec 0129); in Phase 12 scope by Decision 2"
+  },
+  {
+   "name": "Ticketomaton",
+   "reason": "uses stickers: refused at import (ForgeRuntime.Resolution.usesStickers, spec 0129); in Phase 12 scope by Decision 2"
+  },
+  {
+   "name": "Trained Blessed Mind",
+   "reason": "sticker sheet: Arena refuses sticker decks today (spec 0129); in Phase 12 scope by Decision 2"
+  },
+  {
+   "name": "Trendy Circus Pirate",
+   "reason": "sticker sheet: Arena refuses sticker decks today (spec 0129); in Phase 12 scope by Decision 2"
+  },
+  {
+   "name": "Tusk and Whiskers",
+   "reason": "uses stickers: refused at import (ForgeRuntime.Resolution.usesStickers, spec 0129); in Phase 12 scope by Decision 2"
+  },
+  {
+   "name": "Unassuming Gelatinous Serpent",
+   "reason": "sticker sheet: Arena refuses sticker decks today (spec 0129); in Phase 12 scope by Decision 2"
+  },
+  {
+   "name": "Unglued Pea-Brained Dinosaur",
+   "reason": "sticker sheet: Arena refuses sticker decks today (spec 0129); in Phase 12 scope by Decision 2"
+  },
+  {
+   "name": "Unhinged Beast Hunt",
+   "reason": "sticker sheet: Arena refuses sticker decks today (spec 0129); in Phase 12 scope by Decision 2"
+  },
+  {
+   "name": "Unique Charmed Pants",
+   "reason": "sticker sheet: Arena refuses sticker decks today (spec 0129); in Phase 12 scope by Decision 2"
+  },
+  {
+   "name": "Unlawful Entry",
+   "reason": "uses stickers: refused at import (ForgeRuntime.Resolution.usesStickers, spec 0129); in Phase 12 scope by Decision 2"
+  },
+  {
+   "name": "Unsanctioned Ancient Juggler",
+   "reason": "sticker sheet: Arena refuses sticker decks today (spec 0129); in Phase 12 scope by Decision 2"
+  },
+  {
+   "name": "Unstable Robot Dragon",
+   "reason": "sticker sheet: Arena refuses sticker decks today (spec 0129); in Phase 12 scope by Decision 2"
+  },
+  {
+   "name": "Urza's Dark Cannonball",
+   "reason": "sticker sheet: Arena refuses sticker decks today (spec 0129); in Phase 12 scope by Decision 2"
+  },
+  {
+   "name": "Vampire Champion Fury",
+   "reason": "sticker sheet: Arena refuses sticker decks today (spec 0129); in Phase 12 scope by Decision 2"
+  },
+  {
+   "name": "Wee Champion",
+   "reason": "uses stickers: refused at import (ForgeRuntime.Resolution.usesStickers, spec 0129); in Phase 12 scope by Decision 2"
+  },
+  {
+   "name": "Weird Angel Flame",
+   "reason": "sticker sheet: Arena refuses sticker decks today (spec 0129); in Phase 12 scope by Decision 2"
+  },
+  {
+   "name": "Werewolf Lightning Mage",
+   "reason": "sticker sheet: Arena refuses sticker decks today (spec 0129); in Phase 12 scope by Decision 2"
+  },
+  {
+   "name": "Wild Ogre Bupkis",
+   "reason": "sticker sheet: Arena refuses sticker decks today (spec 0129); in Phase 12 scope by Decision 2"
+  },
+  {
+   "name": "Wizards of the _____",
+   "reason": "uses stickers: refused at import (ForgeRuntime.Resolution.usesStickers, spec 0129); in Phase 12 scope by Decision 2"
+  },
+  {
+   "name": "Wolf in _____ Clothing",
+   "reason": "uses stickers: refused at import (ForgeRuntime.Resolution.usesStickers, spec 0129); in Phase 12 scope by Decision 2"
+  },
+  {
+   "name": "Wrinkly Monkey Shenanigans",
+   "reason": "sticker sheet: Arena refuses sticker decks today (spec 0129); in Phase 12 scope by Decision 2"
+  },
+  {
+   "name": "Yawgmoth Merfolk Soul",
+   "reason": "sticker sheet: Arena refuses sticker decks today (spec 0129); in Phase 12 scope by Decision 2"
+  },
+  {
+   "name": "Zombie Cheese Magician",
+   "reason": "sticker sheet: Arena refuses sticker decks today (spec 0129); in Phase 12 scope by Decision 2"
+  }
+ ],
+ "excluded": {
+  "Archenemy scheme": {
+   "count": 102,
+   "examples": [
+    "A Display of My Dark Power",
+    "A Premonition of Your Demise",
+    "A Reckoning Approaches",
+    "All in Good Time",
+    "All Shall Smolder in My Wake"
+   ]
+  },
+  "Planechase plane": {
+   "count": 159,
+   "examples": [
+    "Academy at Tolaria West",
+    "Agyrem",
+    "Akoum",
+    "Amy's Home",
+    "Antarctic Research Base"
+   ]
+  },
+  "Conspiracy (draft-only)": {
+   "count": 25,
+   "examples": [
+    "Adriana's Valor",
+    "Advantageous Proclamation",
+    "Assemble the Rank and Vile",
+    "Backup Plan",
+    "Brago's Favor"
+   ]
+  },
+  "Vanguard avatar": {
+   "count": 106,
+   "examples": [
+    "Akroma, Angel of Wrath Avatar",
+    "Arcanis, the Omnipotent Avatar",
+    "Arcbound Overseer Avatar",
+    "Ashling, the Extinguisher Avatar",
+    "Ashling the Pilgrim Avatar"
+   ]
+  },
+  "Planechase phenomenon": {
+   "count": 14,
+   "examples": [
+    "Caught in a Parallel Universe",
+    "Chaotic Aether",
+    "Fixed Point in Time",
+    "Human-Time Lord Meta-Crisis",
+    "Interplanar Tunnel"
+   ]
+  }
+ },
+ "flags": {
+  "noPrintingFound": {
+   "count": 19,
+   "meaning": "THINK: no edition file lists this name, so Forge may not load it into its card pool; not checked against a running Forge",
+   "names": [
+    "Blinding Radiance",
+    "Goblin Bruiser",
+    "Ogre Painbringer",
+    "A-Alrund's Epiphany",
+    "A-Baba Lysaga, Night Witch",
+    "A-Divide by Zero",
+    "A-Esika's Chariot",
+    "A-Faceless Haven",
+    "A-Fires of Invention",
+    "A-Goldspan Dragon",
+    "A-Hullbreaker Horror",
+    "A-Kumano Faces Kakkazan",
+    "A-Luminarch Aspirant",
+    "A-Monster Manual",
+    "A-Omnath, Locus of Creation",
+    "A-The Meathook Massacre",
+    "A-Unholy Heat",
+    "Titanic Pelagosaur",
+    "Treetop Recluse"
+   ]
+  },
+  "planechaseOnlyEffectOnDeckCard": {
+   "count": 10,
+   "meaning": "a card that can be in a deck but has a Planechase or Archenemy effect; what it does in a normal game is not established",
+   "names": [
+    "Fractured Powerstone",
+    "Missy",
+    "Path of the Animist",
+    "Path of the Enigma",
+    "Path of the Ghosthunter",
+    "Path of the Pyromancer",
+    "Path of the Schemer",
+    "Start the TARDIS",
+    "Susan Foreman",
+    "TARDIS"
+   ]
+  }
+ },
+ "mechanicsLabStatusEntries": {
+  "note": "cards with their own entry in docs/testing/mechanics-lab-status.json, by that file's result; not counted as machineChecked until each is matched to a behaviour group",
+  "byResult": {
+   "PASSED": 53,
+   "BLOCKED_BY_UNSUPPORTED_PRESET": 6,
+   "NOT_YET_TESTED": 2,
+   "CLASSIFIED": 1
+  }
+ },
+ "parametersTheMapperDoesNotRead": {
+  "meaning": "script parameter names on behaviour lines that groups.py never looks at, with line counts; a limit of the method (top 40 per line class)",
+  "trigger": {
+   "Execute": 18515,
+   "TriggerDescription": 18287,
+   "ValidCard": 13170,
+   "TriggerZones": 9737,
+   "ValidPlayer": 2773,
+   "Phase": 2622,
+   "ValidActivatingPlayer": 1424,
+   "ValidSource": 1352,
+   "CombatDamage": 1032,
+   "Secondary": 746,
+   "IsPresent": 627,
+   "CheckSVar": 504,
+   "Static": 337,
+   "SVarCompare": 259,
+   "PresentCompare": 233,
+   "AttackingPlayer": 192,
+   "ValidBlocker": 144,
+   "ValidCards": 137,
+   "ValidAttackers": 127,
+   "ActivatorThisTurnCast": 114,
+   "TargetsValid": 106,
+   "ValidSA": 105,
+   "NoResolvingCheck": 95,
+   "Number": 93,
+   "PresentZone": 92,
+   "AttackedTarget": 65,
+   "Alone": 60,
+   "Attacked": 59,
+   "OneOff": 46,
+   "TriggerController": 45,
+   "PresentDefined": 40,
+   "ValidAttackersAmount": 38,
+   "ResolvedLimit": 36,
+   "WerewolfUntransformCondition": 33,
+   "FirstTime": 33,
+   "WerewolfTransformCondition": 32,
+   "PhaseCount": 31,
+   "ThisDoor": 29,
+   "ValidResult": 28,
+   "Activator": 28
+  },
+  "ability": {
+   "SpellDescription": 23994,
+   "SubAbility": 15993,
+   "TgtPrompt": 7273,
+   "TokenScript": 3742,
+   "NumCards": 3689,
+   "NumAtt": 3401,
+   "NumDmg": 3397,
+   "LifeAmount": 3151,
+   "ClearRemembered": 2771,
+   "ValidCards": 2663,
+   "StackDescription": 2621,
+   "TokenOwner": 2553,
+   "ChangeNum": 2397,
+   "NumDef": 2333,
+   "AILogic": 2020,
+   "Amount": 1828,
+   "ConditionPresent": 1655,
+   "RememberObjects": 1651,
+   "RememberChanged": 1283,
+   "StaticAbilities": 1268,
+   "ConditionDefined": 1235,
+   "IsCurse": 1125,
+   "TokenAmount": 1072,
+   "DigNum": 1025,
+   "ETB": 1014,
+   "ConditionCheckSVar": 832,
+   "Execute": 831,
+   "ConditionCompare": 831,
+   "Mandatory": 792,
+   "DestinationZone": 718,
+   "TriggerDescription": 660,
+   "ConditionSVarCompare": 635,
+   "UnlessPayer": 603,
+   "SacValid": 583,
+   "Type": 582,
+   "Types": 571,
+   "Tapped": 559,
+   "Triggers": 522,
+   "ValidTgtsDesc": 513,
+   "ExileOnMoved": 504
+  },
+  "replacement": {
+   "Description": 2212,
+   "ReplaceWith": 1639,
+   "ValidCard": 1457,
+   "ReplacementResult": 944,
+   "ActiveZones": 799,
+   "Layer": 403,
+   "ValidSource": 315,
+   "Prevent": 217,
+   "ValidStepTurnToController": 210,
+   "ValidPlayer": 187,
+   "IsCombat": 138,
+   "ValidSA": 130,
+   "PreventionEffect": 130,
+   "Secondary": 64,
+   "DamageTarget": 59,
+   "ValidLKI": 45,
+   "IsPresent": 34,
+   "ValidToken": 31,
+   "ValidCounterType": 27,
+   "AlwaysReplace": 27,
+   "Skip": 24,
+   "AILogic": 22,
+   "Phase": 21,
+   "ValidCause": 18,
+   "CheckSVar": 15,
+   "EffectOnly": 14,
+   "SVarCompare": 11,
+   "ExecuteMode": 11,
+   "IsDamage": 10,
+   "Result": 10,
+   "PresentZone": 9,
+   "ValidLoseReason": 9,
+   "Fizzle": 8,
+   "NotFirstCardInDrawStep": 7,
+   "ValidObject": 7,
+   "PresentCompare": 7,
+   "Hellbent": 5,
+   "ValidActivator": 5,
+   "DamageAmount": 4,
+   "ExcludeDestination": 4
+  },
+  "static": {
+   "Description": 8656,
+   "AffectedDefined": 2662,
+   "ValidCard": 1842,
+   "AffectedZone": 1117,
+   "EffectZone": 905,
+   "Amount": 688,
+   "Type": 682,
+   "ValidAttacker": 650,
+   "IsPresent": 546,
+   "Condition": 396,
+   "Activator": 373,
+   "CheckSVar": 352,
+   "ValidSA": 347,
+   "ValidBlocker": 286,
+   "SVarCompare": 229,
+   "ValidCreature": 201,
+   "Secondary": 182,
+   "Caster": 181,
+   "PresentCompare": 136,
+   "ValidPlayer": 124,
+   "Target": 74,
+   "MayPlayLimit": 74,
+   "MayPlayWithoutManaCost": 67,
+   "ValidSpell": 53,
+   "PresentZone": 47,
+   "UnlessDefender": 45,
+   "MayPlayIgnoreType": 44,
+   "ValidCause": 36,
+   "Max": 35,
+   "ValidMode": 33,
+   "MayPlayIgnoreColor": 29,
+   "MayPlayAltManaCost": 28,
+   "MustAttack": 27,
+   "ValidSource": 27,
+   "MayPlayDontGrantZonePermissions": 25,
+   "Relative": 24,
+   "Trigger": 23,
+   "ManaConversion": 20,
+   "RaiseCost": 20,
+   "MayPlayPlayer": 19
+  },
+  "unclassified": {
+   "Chance": 3,
+   "MinTurn": 2
+  },
+  "distinct": {
+   "trigger": 158,
+   "ability": 830,
+   "replacement": 69,
+   "static": 117,
+   "unclassified": 2
+  }
+ },
+ "grantedKeywordsTop": {
+  "Flying": 787,
+  "Trample": 643,
+  "Haste": 573,
+  "First Strike": 432,
+  "Indestructible": 407,
+  "Vigilance": 362,
+  "Lifelink": 292,
+  "Deathtouch": 247,
+  "Hexproof": 238,
+  "Menace": 217,
+  "Double Strike": 203,
+  "HIDDEN CARDNAME can't block.": 116,
+  "Reach": 110,
+  "HIDDEN This card doesn't untap during your next untap step.": 106,
+  "Protection": 77,
+  "Shroud": 74,
+  "Ward": 68,
+  "Landwalk": 62,
+  "Fear": 38,
+  "Defender": 29,
+  "HIDDEN CARDNAME's power and toughness are switched": 28,
+  "Prismatic": 24,
+  "Flashback": 24,
+  "Enchant": 23,
+  "Cascade": 20,
+  "Intimidate": 19,
+  "Protection from black": 18,
+  "Suspend": 18,
+  "HIDDEN CARDNAME must be blocked if able.": 16,
+  "Banding": 16,
+  "Shadow": 16,
+  "Protection from red": 15,
+  "Equip": 14,
+  "Wither": 14,
+  "Convoke": 14,
+  "Flash": 13,
+  "HIDDEN All creatures able to block CARDNAME do so.": 12,
+  "Prevent all damage that would be dealt to CARDNAME.": 12,
+  "Prevent all damage that would be dealt by CARDNAME.": 10,
+  "Infect": 10,
+  "Protection from white": 10,
+  "HIDDEN CARDNAME can't attack or block.": 9,
+  "Exalted": 9,
+  "Affinity": 9,
+  "Unearth": 9,
+  "Protection from blue": 9,
+  "Protection from green": 9,
+  "UntapAdjust": 9,
+  "Melee": 8,
+  "Persist": 8,
+  "Toxic": 8,
+  "Horsemanship": 8,
+  "Prevent all combat damage that would be dealt by CARDNAME.": 8,
+  "Protection from everything": 8,
+  "CARDNAME can't block.": 8,
+  "Bands with other": 7,
+  "Myriad": 7,
+  "Escape": 7,
+  "Flanking": 6,
+  "Protection from each color": 6
+ },
+ "counterKindsTop": {
+  "P1P1": 2569,
+  "ENERGY": 142,
+  "M1M1": 140,
+  "CHARGE": 120,
+  "STUN": 99,
+  "TIME": 67,
+  "LOYALTY": 56,
+  "QUEST": 37,
+  "OIL": 33,
+  "Any": 25,
+  "EachFromSource": 24,
+  "TICKET": 23,
+  "Flying": 21,
+  "SHIELD": 20,
+  "SPORE": 20,
+  "All": 19,
+  "STORAGE": 18,
+  "DEPLETION": 18,
+  "PLAN": 16,
+  "Experience": 15,
+  "Indestructible": 15,
+  "LORE": 14,
+  "P1P0": 12,
+  "VERSE": 11,
+  "KI": 11,
+  "STUDY": 10,
+  "FINALITY": 9,
+  "ExistingCounter": 9,
+  "FLOOD": 8,
+  "P2P2": 8,
+  "FUSE": 8,
+  "M0M1": 8,
+  "Lifelink": 7,
+  "Deathtouch": 7,
+  "POINT": 7,
+  "P0P1": 7,
+  "SOUL": 7,
+  "DOOM": 6,
+  "Trample": 6,
+  "Menace": 6,
+  "BOUNTY": 6,
+  "ICE": 6,
+  "FLAME": 6,
+  "TIDE": 6,
+  "GROWTH": 5,
+  "HOUR": 5,
+  "FATE": 5,
+  "Vigilance": 4,
+  "LUCK": 4,
+  "Double Strike": 4,
+  "PAGE": 4,
+  "BRICK": 4,
+  "HATCHLING": 4,
+  "PRESSURE": 4,
+  "First Strike": 4,
+  "POISON": 4,
+  "FUNGUS": 4,
+  "PLAGUE": 4,
+  "Reach": 3,
+  "COIN": 3
+ },
+ "counterKindsDistinct": 260
+}

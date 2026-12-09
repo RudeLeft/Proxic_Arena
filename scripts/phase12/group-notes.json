@@ -1,0 +1,19 @@
+{
+ "BASE-CREATURE": "The biggest group: every creature face. It only says the card attacks, blocks and shows power and toughness; everything else a creature does is in its other groups.",
+ "TGT-PERM-1": "One target on the board. Still mixes yours, the opponent's and either; creature, land, any permanent. Pick proof cards for each of those before calling it proven.",
+ "BASE-PERMANENT": "Artifacts and enchantments that stay on the board, creature or not. A vanilla artifact creature is in this group and in the creature group.",
+ "BASE-SPELL": "Every instant and sorcery face, including the spell halves of split, adventure and prepare cards.",
+ "KW-COMBAT": "Printed combat keywords. Which of them show on the card itself and which only in the close-up is Decision 5, not settled here.",
+ "DUR-TURN": "Includes effects with no written duration that Forge ends at end of turn by default (pump, animate, effect). The default was read from the effect kind, not from each card (THINK).",
+ "COST-MANA": "Activated abilities with mana in the cost. Spells' own mana cost is not counted here.",
+ "TR-ETB": "Enters-the-battlefield triggers of every kind: the card's own, another permanent's, landfall, constellation. What the trigger then does is in the effect groups.",
+ "EF-PUMP": "Forge's Pump effect covers +N/+N, granted keywords, and plain 'remember this' steps with no visible change. The last kind should be split out by hand.",
+ "COST-TAP": "Tap as a cost, mana abilities included (about half of these are lands and mana rocks).",
+ "EF-TOKEN": "Token creation, including investigate, amass, incubate and the keywords that make tokens. Which token and how many are not split here.",
+ "EF-DRAW": "Draw effects for any player and any number. 'Draw unless' and 'may draw' also sit in the choice groups.",
+ "MECH-PLUMBING": "Script steps a player never sees on their own (clean up, store a number, branch, repeat). Kept as a group so the lines are accounted for; it needs no screen check of its own, but a repeat may ask a question, which is in the choice groups.",
+ "EF-COUNTERS-PUT": "Putting counters. The kind of counter is in the counter-kind groups beside it.",
+ "GRANT-KW-TEMP": "A keyword given for a time. The worker already sends gained keywords (Finding 2); where they show is the open question.",
+ "TR-PHASE": "Beginning-of-step triggers. The step is not split here (upkeep, end step, combat).",
+ "EF-DAMAGE": "Damage to a chosen target or a defined object; divided damage is also in the divide group."
+}

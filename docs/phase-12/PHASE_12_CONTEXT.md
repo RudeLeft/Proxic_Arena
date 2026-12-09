@@ -4,7 +4,7 @@
 not the source of truth; these files are. Read this file, then the ones it links, at the start of
 every session, after any context loss, before asking the owner anything, and before changing code.
 
-Last updated: 2026-12-08 (Gate 1 approved; Gate 2 inventory is next).
+Last updated: 2026-12-09 (Gate 2 package ready for the owner: `PHASE_12_GATE_2.md`, Canvas 3).
 
 ## The files
 
@@ -13,12 +13,14 @@ Last updated: 2026-12-08 (Gate 1 approved; Gate 2 inventory is next).
 | `PHASE_12_MASTER_PROMPT.md` | The owner's master prompt, revision 4. **Controlling document** (Decision 9). Never edited. |
 | `PHASE_12_DECISIONS.md` | Every owner decision, numbered, with the owner's words. Added to, never rewritten. |
 | `PHASE_12_PLAN.md` | The plan and Gate 1 package (the "first response", master prompt section 13). |
+| `PHASE_12_GATE_2.md` | The Gate 2 package: what the inventory found, the register, protections, on-screen results, the first bug batch, priorities. |
 | `PHASE_12_DISCOVERY.md` | Findings so far, numbered, with evidence. Discovery never closes. |
+| `inventory/` | Gate 2 inventories: windows and messages, layers and input, card and player state, card coverage, on-screen check. Each has a `.md` (plain English) and a `.json` (machine). |
 | `PHASE_12_APPROVED_STANDARDS.md` | Not created yet: nothing is approved as a standard before Gate 3. |
 | `CANVAS_INDEX.md` | Every canvas: number, version, file, what it asks, decision. |
 | `local/notes/phase-12/canvases/` | The canvases (HTML and pictures). On the owner's PC, not on GitHub (Decision 14). |
 | `register/` | The register's summary counts and the rules-vs-Forge keyword comparison. The full card file (`population.jsonl`, about 9.5 MB) is rebuilt by the script into `local/notes/phase-12/register/`. |
-| `scripts/phase12/` | The read-only scripts that make the register. |
+| `scripts/phase12/` | The read-only scripts that make the register: `population.py` (reads the card files), `groups.py` (behaviour groups), `backlog.py` (status counts). Run order and arguments are in `inventory/card-coverage.md`. |
 | `local/notes/phase-12/rules/` | Official Comprehensive Rules, effective 2026-11-06 (Decision 11). On the owner's PC. |
 | `visuals/` | The master prompt's figures. Illustrative only, not designs. The interactive guide (`PHASE_12_VISUAL_GUIDE.html`) is in `local/notes/phase-12/`. |
 
@@ -46,7 +48,7 @@ These records are in `docs/phase-12/`, on GitHub with the code (Decision 14). Th
 
 ## Where things stand
 
-- **Gate:** 1 approved 2026-12-08 (Decision 15). **Now: Gate 2, the inventory (read-only).**
+- **Gate:** 2 package sent to the owner 2026-12-09; waiting for Gate 2 approval and the Canvas 3 answers (B1-B7). Still read-only: no production change made.
 - **Code state:** branch `p12` in `.worktrees/p12`, equal to main at 76621859 (1.91.1). No
   production change made. Next spec number: 0169.
 - **Done so far (all read-only):**
@@ -57,9 +59,15 @@ These records are in `docs/phase-12/`, on GitHub with the code (Decision 14). Th
     commit with a clean tree; one approved patch (0001, Leyline) lives in `forge_patches/`.
   - First look at the battlefield code: 195 files; layer numbers are set in about 90 separate
     places (Finding 1).
+  - 2026-12-09: four code inventories written (Finding 6: 66 findings, 11 high) and the card
+    register's first real version built (Finding 7: 389 behaviour groups, 24 unknown, 93
+    unsupported, 406 excluded).
 - **Order of work:** bugs first, then standard by standard, each released once approved (Decision 13).
-- **Waiting on the owner:** nothing.
-- **Next authorized action:** Gate 2 inventory (read-only): real
+- **Waiting on the owner:** Gate 2 approval; Canvas 3 (which bugs to fix now).
+- **Real-screen check done** (Finding 8): 188 screenshots in `local/notes/phase-12/shots/`, results in `inventory/on-screen.md`.
+- **Phase 11 baseline on this build:** being taken into `local/notes/phase-12/baseline/1.91.1-stack-b/` with `ci/measure.mjs touched`.
+- **Next authorized action:** finish Gate 2 (read-only): the real-screen check, then the Gate 2
+  package for the owner (inventory summary, the first bug batch per Decision 13, priorities). Was: real
   screenshots of every battlefield component family, the behaviour groups for the card register,
   the message and window inventory, the Phase 11 baseline numbers.
 
@@ -70,13 +78,17 @@ These records are in `docs/phase-12/`, on GitHub with the code (Decision 14). Th
 | Card files / faces | 34,465 / 35,454 |
 | Token files | 864 |
 | Keyword lines seen on cards (distinct) | 255 |
-| Effect kinds / trigger kinds / static kinds / replacement kinds | 194 / 186 / 82 / 34 |
-| Accounted for (mapped to a behaviour group) | 0 — groups not built yet (Gate 2) |
+| Effect kinds / trigger kinds / static kinds / replacement kinds | 195 / 141 / 97 / 38 |
+| Behaviour groups | 389 |
+| Accounted for (mapped to behaviour groups) | 33,942 cards (34,931 faces) + 864 tokens |
+| Unknown | 24 cards (named in `register/coverage-summary.json`) |
+| Unsupported (stickers, in scope by Decision 2) | 93 |
+| Excluded (Forge variant cards Arena never offers) | 406 |
 | Checked by machine | 0 |
 | Seen on screen | 0 |
-| Unknown / unsupported | not yet measured |
 
-Last completed partition: population extraction (all card and token files). Next: behaviour groups.
+Last completed partition: behaviour groups over the whole population (2026-12-09). Next: tie the
+Mechanics Lab's scenarios to groups (first machine checks), then on-screen checks per group.
 
 ## Open conflicts and questions
 

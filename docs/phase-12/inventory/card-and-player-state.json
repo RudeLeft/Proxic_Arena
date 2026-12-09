@@ -1,0 +1,1910 @@
+{
+ "written": "2026-12-09",
+ "branch": "p12 (main, 1.91.1)",
+ "labels": "RUN / SOURCE / THINK; default SOURCE; nothing seen on the running game",
+ "sentFields": [
+  {
+   "on": "card",
+   "field": "id",
+   "meaning": "The card's id (\"card:N\"), the same one a question uses",
+   "visibility": "public",
+   "since": "§6.46",
+   "writtenIn": "forge-worker/src/main/java/net/barnflix/proxic/worker/game/ViewerSnapshot.java describe"
+  },
+  {
+   "on": "card",
+   "field": "seat",
+   "meaning": "Who controls it",
+   "visibility": "public",
+   "since": "",
+   "writtenIn": "forge-worker/src/main/java/net/barnflix/proxic/worker/game/ViewerSnapshot.java describe"
+  },
+  {
+   "on": "card",
+   "field": "owner",
+   "meaning": "Whose deck it came from (differs from seat after a control change)",
+   "visibility": "public",
+   "since": "",
+   "writtenIn": "forge-worker/src/main/java/net/barnflix/proxic/worker/game/ViewerSnapshot.java describe"
+  },
+  {
+   "on": "card",
+   "field": "enteredAt",
+   "meaning": "When it arrived (the game's own timestamp); keeps a row in arrival order",
+   "visibility": "public",
+   "since": "§7.61 B11",
+   "writtenIn": "forge-worker/src/main/java/net/barnflix/proxic/worker/game/ViewerSnapshot.java describe"
+  },
+  {
+   "on": "card",
+   "field": "token",
+   "meaning": "It is a token",
+   "visibility": "public",
+   "since": "§7.61 B12",
+   "writtenIn": "forge-worker/src/main/java/net/barnflix/proxic/worker/game/ViewerSnapshot.java describe"
+  },
+  {
+   "on": "card",
+   "field": "tapped",
+   "meaning": "Tapped or not",
+   "visibility": "public",
+   "since": "",
+   "writtenIn": "forge-worker/src/main/java/net/barnflix/proxic/worker/game/ViewerSnapshot.java describe"
+  },
+  {
+   "on": "card",
+   "field": "faceDown",
+   "meaning": "Lying face down",
+   "visibility": "public",
+   "since": "",
+   "writtenIn": "forge-worker/src/main/java/net/barnflix/proxic/worker/game/ViewerSnapshot.java describe"
+  },
+  {
+   "on": "card",
+   "field": "phasedOut",
+   "meaning": "Phased out (still drawn in its place)",
+   "visibility": "public",
+   "since": "spec 0080",
+   "writtenIn": "forge-worker/src/main/java/net/barnflix/proxic/worker/game/ViewerSnapshot.java describe"
+  },
+  {
+   "on": "card",
+   "field": "shields",
+   "meaning": "Regeneration shields waiting (a number)",
+   "visibility": "public",
+   "since": "spec 0080",
+   "writtenIn": "forge-worker/src/main/java/net/barnflix/proxic/worker/game/ViewerSnapshot.java describe"
+  },
+  {
+   "on": "card",
+   "field": "indestructible",
+   "meaning": "Has indestructible now (printed or given)",
+   "visibility": "public",
+   "since": "spec 0080",
+   "writtenIn": "forge-worker/src/main/java/net/barnflix/proxic/worker/game/ViewerSnapshot.java describe"
+  },
+  {
+   "on": "card",
+   "field": "preventNext",
+   "meaning": "\"Prevent the next N damage\" waiting on it",
+   "visibility": "public",
+   "since": "spec 0101",
+   "writtenIn": "forge-worker/src/main/java/net/barnflix/proxic/worker/game/ViewerSnapshot.java describe"
+  },
+  {
+   "on": "card",
+   "field": "pairedWith",
+   "meaning": "Soulbond partner's id, while both are on the battlefield",
+   "visibility": "public",
+   "since": "spec 0111",
+   "writtenIn": "forge-worker/src/main/java/net/barnflix/proxic/worker/game/ViewerSnapshot.java describe, pairedWith"
+  },
+  {
+   "on": "card",
+   "field": "known",
+   "meaning": "Whether this viewer may identify the card",
+   "visibility": "per viewer",
+   "since": "§6.42",
+   "writtenIn": "forge-worker/src/main/java/net/barnflix/proxic/worker/game/ViewerSnapshot.java describe"
+  },
+  {
+   "on": "card",
+   "field": "name",
+   "meaning": "Its name, or \"Face-down\"",
+   "visibility": "per viewer (identity)",
+   "since": "",
+   "writtenIn": "forge-worker/src/main/java/net/barnflix/proxic/worker/game/ViewerSnapshot.java describe"
+  },
+  {
+   "on": "card",
+   "field": "printing",
+   "meaning": "Set and collector number; the server turns it into art and crop",
+   "visibility": "per viewer (identity)",
+   "since": "P6-BD",
+   "writtenIn": "forge-worker/src/main/java/net/barnflix/proxic/worker/game/ViewerSnapshot.java describe"
+  },
+  {
+   "on": "card",
+   "field": "art / crop",
+   "meaning": "Picture reference and its art crop (added by the server from printing)",
+   "visibility": "per viewer (identity)",
+   "since": "§6.123 / spec 0051",
+   "writtenIn": "frontend/src/match.ts SnapshotCard"
+  },
+  {
+   "on": "card",
+   "field": "face / faces",
+   "meaning": "Which face is up and every face's name (two-faced, split, adventure, Room)",
+   "visibility": "per viewer (identity)",
+   "since": "§6.79",
+   "writtenIn": "forge-worker/src/main/java/net/barnflix/proxic/worker/game/ViewerSnapshot.java describe"
+  },
+  {
+   "on": "card",
+   "field": "locked",
+   "meaning": "A Room's doors still locked, by name",
+   "visibility": "public",
+   "since": "spec 0083",
+   "writtenIn": "forge-worker/src/main/java/net/barnflix/proxic/worker/game/ViewerSnapshot.java describe"
+  },
+  {
+   "on": "card",
+   "field": "kind",
+   "meaning": "creature, land, other or unknown: how to draw it",
+   "visibility": "public (\"creature\" for a face-down creature)",
+   "since": "",
+   "writtenIn": "forge-worker/src/main/java/net/barnflix/proxic/worker/game/ViewerSnapshot.java kindOf"
+  },
+  {
+   "on": "card",
+   "field": "types",
+   "meaning": "The full type line now",
+   "visibility": "per viewer (identity); a face-down creature sends the face-down type",
+   "since": "",
+   "writtenIn": "forge-worker/src/main/java/net/barnflix/proxic/worker/game/ViewerSnapshot.java describe"
+  },
+  {
+   "on": "card",
+   "field": "manaCost",
+   "meaning": "Printed mana cost of the face that is up",
+   "visibility": "per viewer (identity)",
+   "since": "owner 2026-10-21",
+   "writtenIn": "forge-worker/src/main/java/net/barnflix/proxic/worker/game/ViewerSnapshot.java describe"
+  },
+  {
+   "on": "card",
+   "field": "power / toughness",
+   "meaning": "Current power and toughness after every effect",
+   "visibility": "public (a face-down creature sends its 2/2 as changed)",
+   "since": "",
+   "writtenIn": "forge-worker/src/main/java/net/barnflix/proxic/worker/game/ViewerSnapshot.java describe"
+  },
+  {
+   "on": "card",
+   "field": "basePower / baseToughness",
+   "meaning": "Power and toughness before counters and effects",
+   "visibility": "per viewer (identity)",
+   "since": "Phase 9 W-19",
+   "writtenIn": "forge-worker/src/main/java/net/barnflix/proxic/worker/game/ViewerSnapshot.java describe"
+  },
+  {
+   "on": "card",
+   "field": "damage",
+   "meaning": "Damage marked on it this turn",
+   "visibility": "public",
+   "since": "",
+   "writtenIn": "forge-worker/src/main/java/net/barnflix/proxic/worker/game/ViewerSnapshot.java describe"
+  },
+  {
+   "on": "card",
+   "field": "sick",
+   "meaning": "New this turn and cannot attack yet. Already false for a creature with haste (the engine's own CardView isSick checks haste)",
+   "visibility": "public",
+   "since": "",
+   "writtenIn": "forge-worker/src/main/java/net/barnflix/proxic/worker/game/ViewerSnapshot.java describe"
+  },
+  {
+   "on": "card",
+   "field": "attacking / blocking",
+   "meaning": "Attacking or blocking right now",
+   "visibility": "public",
+   "since": "",
+   "writtenIn": "forge-worker/src/main/java/net/barnflix/proxic/worker/game/ViewerSnapshot.java describe"
+  },
+  {
+   "on": "card",
+   "field": "keywords",
+   "meaning": "Every keyword it has NOW, after all effects (the game's own titles, e.g. \"Flying\", \"Protection from red\", \"Ward {2}\")",
+   "visibility": "per viewer (identity)",
+   "since": "§6.85",
+   "writtenIn": "forge-worker/src/main/java/net/barnflix/proxic/worker/game/ViewerSnapshot.java describe"
+  },
+  {
+   "on": "card",
+   "field": "gained",
+   "meaning": "The keywords it has now that its face does not print",
+   "visibility": "per viewer (identity); battlefield only",
+   "since": "spec 0085",
+   "writtenIn": "forge-worker/src/main/java/net/barnflix/proxic/worker/game/Marks.java gained"
+  },
+  {
+   "on": "card",
+   "field": "unblockable",
+   "meaning": "A \"can't be blocked\" it was given by another effect (not its own printed one; not \"except by...\")",
+   "visibility": "per viewer (identity); battlefield only",
+   "since": "spec 0085",
+   "writtenIn": "forge-worker/src/main/java/net/barnflix/proxic/worker/game/Marks.java unblockable"
+  },
+  {
+   "on": "card",
+   "field": "lostAbilities",
+   "meaning": "A creature that has lost all its abilities (Humility, Turn to Frog)",
+   "visibility": "per viewer (identity); battlefield only",
+   "since": "spec 0085",
+   "writtenIn": "forge-worker/src/main/java/net/barnflix/proxic/worker/game/Marks.java lostAll"
+  },
+  {
+   "on": "card",
+   "field": "counters",
+   "meaning": "Every counter kind on it: name and count",
+   "visibility": "public (sent for a face-down creature too)",
+   "since": "",
+   "writtenIn": "forge-worker/src/main/java/net/barnflix/proxic/worker/game/ViewerSnapshot.java describe"
+  },
+  {
+   "on": "card",
+   "field": "counterFrom",
+   "meaning": "Where its counters came from, oldest first",
+   "visibility": "public",
+   "since": "spec 0045",
+   "writtenIn": "forge-worker/src/main/java/net/barnflix/proxic/worker/game/ViewerSnapshot.java forViewer (battlefield loop)"
+  },
+  {
+   "on": "card",
+   "field": "makes",
+   "meaning": "What mana a land makes now, as symbols",
+   "visibility": "public",
+   "since": "spec 0046",
+   "writtenIn": "forge-worker/src/main/java/net/barnflix/proxic/worker/game/ViewerSnapshot.java manaMade"
+  },
+  {
+   "on": "card",
+   "field": "prepared",
+   "meaning": "Id of the prepared spell waiting in exile for this creature",
+   "visibility": "public",
+   "since": "spec 0082",
+   "writtenIn": "forge-worker/src/main/java/net/barnflix/proxic/worker/game/ViewerSnapshot.java forViewer (battlefield loop)"
+  },
+  {
+   "on": "card",
+   "field": "holds",
+   "meaning": "Ids of the exiled cards this permanent holds (Banishing Light, imprint, Hideaway)",
+   "visibility": "public (ids only; each held card is named in exile as the viewer may know it)",
+   "since": "spec 0085",
+   "writtenIn": "forge-worker/src/main/java/net/barnflix/proxic/worker/game/Marks.java held"
+  },
+  {
+   "on": "card",
+   "field": "copy / copyOf / artOwner",
+   "meaning": "It is a copy, which card it copied, and whose deck has the copied picture",
+   "visibility": "public (copyOf stripped when that card is hidden)",
+   "since": "spec 0079",
+   "writtenIn": "forge-worker/src/main/java/net/barnflix/proxic/worker/game/ViewerSnapshot.java describe"
+  },
+  {
+   "on": "card",
+   "field": "ringBearer",
+   "meaning": "It is the Ring-bearer",
+   "visibility": "public",
+   "since": "",
+   "writtenIn": "forge-worker/src/main/java/net/barnflix/proxic/worker/game/ViewerSnapshot.java describe"
+  },
+  {
+   "on": "card",
+   "field": "sector / sprocket",
+   "meaning": "Un-set state: a creature's sector, a Contraption's sprocket",
+   "visibility": "public",
+   "since": "Phase 8 Amendment 1",
+   "writtenIn": "forge-worker/src/main/java/net/barnflix/proxic/worker/game/ViewerSnapshot.java describe"
+  },
+  {
+   "on": "card",
+   "field": "attachedTo",
+   "meaning": "The card this Aura or Equipment is attached to",
+   "visibility": "public",
+   "since": "",
+   "writtenIn": "forge-worker/src/main/java/net/barnflix/proxic/worker/game/ViewerSnapshot.java describe"
+  },
+  {
+   "on": "card",
+   "field": "attachedToPlayer",
+   "meaning": "The player an Aura (a Curse) enchants",
+   "visibility": "public",
+   "since": "spec 0100",
+   "writtenIn": "forge-worker/src/main/java/net/barnflix/proxic/worker/game/ViewerSnapshot.java describe"
+  },
+  {
+   "on": "card",
+   "field": "merged",
+   "meaning": "The cards inside a mutated creature, top first",
+   "visibility": "per viewer (identity)",
+   "since": "spec 0058",
+   "writtenIn": "forge-worker/src/main/java/net/barnflix/proxic/worker/game/ViewerSnapshot.java describe"
+  },
+  {
+   "on": "card (exile)",
+   "field": "exiledBy",
+   "meaning": "Name of the card that exiled it",
+   "visibility": "public",
+   "since": "Phase 9 W-18",
+   "writtenIn": "forge-worker/src/main/java/net/barnflix/proxic/worker/game/ViewerSnapshot.java forViewer (exile loop)"
+  },
+  {
+   "on": "card (exile)",
+   "field": "playable",
+   "meaning": "This viewer may play it from exile",
+   "visibility": "per viewer",
+   "since": "Phase 9 W-18",
+   "writtenIn": "forge-worker/src/main/java/net/barnflix/proxic/worker/game/ViewerSnapshot.java forViewer (exile loop)"
+  },
+  {
+   "on": "card (graveyard, exile)",
+   "field": "uses / foretold / plotted",
+   "meaning": "Who may still use it from the pile and how (cast, ability, suspended); foretold; plotted",
+   "visibility": "public reasons for everyone, private ones for the viewer only",
+   "since": "spec 0087",
+   "writtenIn": "forge-worker/src/main/java/net/barnflix/proxic/worker/game/PileUses.java"
+  },
+  {
+   "on": "card (own hand)",
+   "field": "costNow / costWhy",
+   "meaning": "What casting it costs right now when that is not the printed cost, and why",
+   "visibility": "per viewer (own hand only)",
+   "since": "spec 0058",
+   "writtenIn": "forge-worker/src/main/java/net/barnflix/proxic/worker/game/GameHost.java"
+  },
+  {
+   "on": "card (hand)",
+   "field": "seen",
+   "meaning": "Another player has seen this hand card",
+   "visibility": "per viewer",
+   "since": "spec 0070 Amendment 1",
+   "writtenIn": "forge-worker/src/main/java/net/barnflix/proxic/worker/game/SeenHands.java"
+  },
+  {
+   "on": "player",
+   "field": "seat / name / life",
+   "meaning": "Seat number, name, life total",
+   "visibility": "public",
+   "since": "",
+   "writtenIn": "forge-worker/src/main/java/net/barnflix/proxic/worker/game/ViewerSnapshot.java forViewer (players loop)"
+  },
+  {
+   "on": "player",
+   "field": "thisTurn",
+   "meaning": "This turn so far: spells cast, life gained, whether a permanent of theirs left the battlefield",
+   "visibility": "public",
+   "since": "spec 0103",
+   "writtenIn": "forge-worker/src/main/java/net/barnflix/proxic/worker/game/ViewerSnapshot.java thisTurn"
+  },
+  {
+   "on": "player",
+   "field": "preventNext",
+   "meaning": "\"Prevent the next N damage\" waiting for this player",
+   "visibility": "public",
+   "since": "spec 0101",
+   "writtenIn": "forge-worker/src/main/java/net/barnflix/proxic/worker/game/ViewerSnapshot.java forViewer (players loop)"
+  },
+  {
+   "on": "player",
+   "field": "controlledBy / controlledFrom",
+   "meaning": "Another player controls this one now (Mindslaver), and the card that did it",
+   "visibility": "public (the card only when the viewer may see it)",
+   "since": "spec 0102",
+   "writtenIn": "forge-worker/src/main/java/net/barnflix/proxic/worker/game/ViewerSnapshot.java forViewer; forge-worker/src/main/java/net/barnflix/proxic/worker/game/GameHost.java"
+  },
+  {
+   "on": "player",
+   "field": "manaPool / manaFrom",
+   "meaning": "Floating mana by colour, and which card made each",
+   "visibility": "public",
+   "since": "§7.61 B6 / spec 0086 Amendment 1",
+   "writtenIn": "forge-worker/src/main/java/net/barnflix/proxic/worker/game/ViewerSnapshot.java manaPool; forge-worker/src/main/java/net/barnflix/proxic/worker/game/PlayerMarks.java manaFrom"
+  },
+  {
+   "on": "player",
+   "field": "handCount / libraryCount / graveyardCount",
+   "meaning": "How many cards in each zone",
+   "visibility": "public",
+   "since": "",
+   "writtenIn": "forge-worker/src/main/java/net/barnflix/proxic/worker/game/ViewerSnapshot.java forViewer (players loop)"
+  },
+  {
+   "on": "player",
+   "field": "mulligans",
+   "meaning": "How many times this player mulliganed",
+   "visibility": "public",
+   "since": "Phase 9 W-15",
+   "writtenIn": "forge-worker/src/main/java/net/barnflix/proxic/worker/game/ViewerSnapshot.java forViewer (players loop)"
+  },
+  {
+   "on": "player",
+   "field": "counters",
+   "meaning": "Every counter on the player (poison, energy, experience, rad, tickets, any other)",
+   "visibility": "public",
+   "since": "§6.96",
+   "writtenIn": "forge-worker/src/main/java/net/barnflix/proxic/worker/game/ViewerSnapshot.java forViewer (players loop)"
+  },
+  {
+   "on": "player",
+   "field": "designations",
+   "meaning": "monarch, initiative, city's blessing (only these three)",
+   "visibility": "public",
+   "since": "§6.96",
+   "writtenIn": "forge-worker/src/main/java/net/barnflix/proxic/worker/game/ViewerSnapshot.java forViewer (players loop)"
+  },
+  {
+   "on": "player",
+   "field": "command / commandWords / commandIds",
+   "meaning": "What is in the command zone (emblems, a dungeon with its room, the Ring), what each does, and each piece's id",
+   "visibility": "public",
+   "since": "§6.96 / Phase 9 W-21 / spec 0086",
+   "writtenIn": "forge-worker/src/main/java/net/barnflix/proxic/worker/game/ViewerSnapshot.java commandWords"
+  },
+  {
+   "on": "player",
+   "field": "ringTempted",
+   "meaning": "How many times the Ring has tempted this player",
+   "visibility": "public",
+   "since": "",
+   "writtenIn": "forge-worker/src/main/java/net/barnflix/proxic/worker/game/ViewerSnapshot.java forViewer (players loop)"
+  },
+  {
+   "on": "player",
+   "field": "dungeonsCompleted",
+   "meaning": "Names of the dungeons this player has completed",
+   "visibility": "public",
+   "since": "§6.96",
+   "writtenIn": "forge-worker/src/main/java/net/barnflix/proxic/worker/game/ViewerSnapshot.java forViewer (players loop)"
+  },
+  {
+   "on": "game",
+   "field": "emblems",
+   "meaning": "Each emblem with the card that made it (for its picture)",
+   "visibility": "public",
+   "since": "spec 0086",
+   "writtenIn": "forge-worker/src/main/java/net/barnflix/proxic/worker/game/PlayerMarks.java emblems"
+  },
+  {
+   "on": "game",
+   "field": "dayTime",
+   "meaning": "Day or night, once it is one of them",
+   "visibility": "public",
+   "since": "§6.96",
+   "writtenIn": "forge-worker/src/main/java/net/barnflix/proxic/worker/game/ViewerSnapshot.java forViewer"
+  },
+  {
+   "on": "game",
+   "field": "turn / phase / activeSeat / prioritySeat",
+   "meaning": "Turn number, step, whose turn, who has priority",
+   "visibility": "public",
+   "since": "",
+   "writtenIn": "forge-worker/src/main/java/net/barnflix/proxic/worker/game/ViewerSnapshot.java forViewer"
+  },
+  {
+   "on": "game",
+   "field": "combat",
+   "meaning": "Each attacker with what it attacks, and each block",
+   "visibility": "public",
+   "since": "",
+   "writtenIn": "forge-worker/src/main/java/net/barnflix/proxic/worker/game/ViewerSnapshot.java combatOf"
+  },
+  {
+   "on": "game",
+   "field": "blockerCandidates",
+   "meaning": "The creatures the game offers as blockers, from the attack until the blocks",
+   "visibility": "public",
+   "since": "spec 0101",
+   "writtenIn": "forge-worker/src/main/java/net/barnflix/proxic/worker/game/GameHost.java"
+  },
+  {
+   "on": "stack entry",
+   "field": "id / description / source / name / owner / controller / kind / targets / manaCost / why",
+   "meaning": "What is on the stack, whose it is, what it targets, why a trigger triggered",
+   "visibility": "per viewer for the name of a face-down spell; else public",
+   "since": "spec 0045 (why)",
+   "writtenIn": "forge-worker/src/main/java/net/barnflix/proxic/worker/game/ViewerSnapshot.java forViewer (stack loop)"
+  },
+  {
+   "on": "stack entry",
+   "field": "copy / copyOf / group / copyingId / aiming / artOwner",
+   "meaning": "A copy of a spell and what it copies",
+   "visibility": "public",
+   "since": "specs 0079, 0082",
+   "writtenIn": "forge-worker/src/main/java/net/barnflix/proxic/worker/game/ViewerSnapshot.java forViewer (stack loop)"
+  },
+  {
+   "on": "stack entry",
+   "field": "splitSecond / cantBeCountered / ward / from",
+   "meaning": "Split second; can't be countered; a ward trigger; a monarch or initiative trigger",
+   "visibility": "public",
+   "since": "specs 0083, 0101, 0086",
+   "writtenIn": "forge-worker/src/main/java/net/barnflix/proxic/worker/game/ViewerSnapshot.java forViewer (stack loop)"
+  },
+  {
+   "on": "stack entry",
+   "field": "x / modes / extra / kicks / hits / shares",
+   "meaning": "What the caster chose: X, modes, extra costs, overload's hits, divided damage",
+   "visibility": "public",
+   "since": "spec 0100",
+   "writtenIn": "forge-worker/src/main/java/net/barnflix/proxic/worker/game/SpellChoices.java"
+  }
+ ],
+ "notSent": [
+  "The card's rules text. The close-up shows the card picture; no text is sent, so a card with no picture has no rules text anywhere on the game screen (SOURCE: no text field in ViewerSnapshot describe or in SnapshotCard).",
+  "Where a gained ability came from and how long it lasts. `gained` is a list of keyword names only (SOURCE: Marks.java gained).",
+  "Non-keyword abilities gained or lost (an activated or triggered ability given by another card), and \"can't be blocked except by...\" (a written limit, STUB-005 in Marks.java unblockable).",
+  "Why a creature cannot attack or block (detained, pacified, \"can't attack\" effects), goaded, exerted, monstrous, renowned, suspected, saddled, Class level, Case solved, \"doesn't untap\", chosen name/type/colour, a battle's protector, player speed, player hexproof and \"can't lose\" (see section 5)."
+ ],
+ "shownWhere": [
+  {
+   "field": "seat (controller)",
+   "onCard": "Which side of the table it sits on",
+   "closeUp": "\"Whose: Yours / Name's\"",
+   "plateOrTray": "",
+   "gap": ""
+  },
+  {
+   "field": "owner",
+   "onCard": "Nothing",
+   "closeUp": "Nothing (\"Whose\" is the controller)",
+   "plateOrTray": "",
+   "gap": "NOT SHOWN: a creature you took shows no sign of whose it really is"
+  },
+  {
+   "field": "token",
+   "onCard": "Nothing on the card (it piles with identical tokens)",
+   "closeUp": "Chip \"Token\"",
+   "plateOrTray": "",
+   "gap": ""
+  },
+  {
+   "field": "tapped",
+   "onCard": "Card leans 5 degrees, picture and bars darken, word TAPPED in the middle (unless ATTACKING, BLOCKING or TARGET takes that place)",
+   "closeUp": "Chip \"Tapped\"",
+   "plateOrTray": "",
+   "gap": ""
+  },
+  {
+   "field": "faceDown / known",
+   "onCard": "Card back picture with \"Face-down\" bar; its owner sees the real name",
+   "closeUp": "\"Face down\" box, no facts, for a viewer who may not know it",
+   "plateOrTray": "",
+   "gap": ""
+  },
+  {
+   "field": "phasedOut",
+   "onCard": "See-through grey ghost with a shimmer, pale-blue square mark (two cards, one dashed); cannot be clicked",
+   "closeUp": "Nothing",
+   "plateOrTray": "",
+   "gap": "No explanation in the close-up (only the hover words)"
+  },
+  {
+   "field": "shields (regeneration)",
+   "onCard": "Green-rimmed square with a green shield and tick. The number is NOT drawn (hover says \"two regeneration shields\")",
+   "closeUp": "Nothing",
+   "plateOrTray": "",
+   "gap": "Count hidden on the card; nothing in the close-up"
+  },
+  {
+   "field": "indestructible",
+   "onCard": "Gold hexagon square (never folds)",
+   "closeUp": "Only as the word \"Indestructible\" in the keyword line",
+   "plateOrTray": "",
+   "gap": ""
+  },
+  {
+   "field": "preventNext (card)",
+   "onCard": "Pale round shield square with the number; ticks down when used",
+   "closeUp": "Nothing",
+   "plateOrTray": "",
+   "gap": "Nothing in the close-up"
+  },
+  {
+   "field": "pairedWith",
+   "onCard": "Gold chain-link square on both cards; pointing at one lifts and lights the partner",
+   "closeUp": "\"Paired with: Name\"",
+   "plateOrTray": "",
+   "gap": ""
+  },
+  {
+   "field": "name / types / manaCost",
+   "onCard": "Name in the top bar, short type in the bottom bar; mana cost on hand and stack cards only",
+   "closeUp": "Name with mana cost, full type line",
+   "plateOrTray": "",
+   "gap": ""
+  },
+  {
+   "field": "face / faces / locked",
+   "onCard": "A Room draws two doors, the locked ones closed with a keyhole",
+   "closeUp": "The close-up shows the face that is up only; no way to see the other face",
+   "plateOrTray": "",
+   "gap": "Other face of a two-faced card cannot be inspected in the game close-up"
+  },
+  {
+   "field": "power / toughness, base, damage",
+   "onCard": "Bottom bar number: green when above printed, red when below; damage shows as toughness left in red",
+   "closeUp": "Printed size struck through, then the size now, \", with N damage\"",
+   "plateOrTray": "",
+   "gap": "Colour alone tells raised from lowered on the card (the close-up has the words)"
+  },
+  {
+   "field": "sick",
+   "onCard": "Drifting \"zZz\" at the upper left, unless the creature has haste",
+   "closeUp": "Chip \"New this turn: can't attack yet\"",
+   "plateOrTray": "",
+   "gap": ""
+  },
+  {
+   "field": "attacking / blocking",
+   "onCard": "Orange ring + word ATTACKING; blue ring + word BLOCKING; lines to what it attacks or blocks",
+   "closeUp": "Chips \"Attacking\", \"Blocking\"",
+   "plateOrTray": "",
+   "gap": ""
+  },
+  {
+   "field": "keywords (printed or not)",
+   "onCard": "Hexproof, shroud, protection, ward: always a gold square. Flying: the card hovers with a shadow (no square). First strike, double strike, deathtouch, trample, menace, lifelink: a square ONLY during combat and ONLY on attackers, blockers and creatures offered as blockers. Everything else: nothing",
+   "closeUp": "One line of all current keywords, comma separated",
+   "plateOrTray": "",
+   "gap": "Printed keywords are invisible on the card outside combat; in the close-up, no word says which are printed and which were given"
+  },
+  {
+   "field": "gained",
+   "onCard": "Gold square for ten keywords when gained: flying, first strike, double strike, deathtouch, trample, menace, haste, lifelink, vigilance, reach. It rises off the card, settles, and shrinks away when it ends. Hover says e.g. \"Deathtouch (gained)\". Any other gained keyword (infect, wither, defender, fear, intimidate, shadow, skulk, flash, prowess...) has no mark",
+   "closeUp": "Not marked as gained: the keyword is simply in the keyword line. No source, no duration",
+   "plateOrTray": "",
+   "gap": "Close-up does not say gained, from what, or until when"
+  },
+  {
+   "field": "unblockable",
+   "onCard": "Gold square: arrow through a gap in a wall; hover \"Can't be blocked\"",
+   "closeUp": "Nothing (it is not a keyword, so it is not in the keyword line)",
+   "plateOrTray": "",
+   "gap": "SENT, shown on card, MISSING from the close-up"
+  },
+  {
+   "field": "lostAbilities",
+   "onCard": "Grey square: dashed sparkle struck through; printed marks drop while it lasts",
+   "closeUp": "Nothing (the keyword line is just empty)",
+   "plateOrTray": "",
+   "gap": "MISSING from the close-up"
+  },
+  {
+   "field": "counters / counterFrom",
+   "onCard": "One round badge per kind: picture + number. Eight kinds have pictures; any other is grey with its first two letters. Four or more kinds fold into \"··· N\". Loyalty is the bottom-bar number",
+   "closeUp": "One line per kind in words, with where the last came from",
+   "plateOrTray": "",
+   "gap": "Unknown kinds read as two letters (\"Vi\", \"DE\")"
+  },
+  {
+   "field": "makes",
+   "onCard": "Pill of mana symbols on a land",
+   "closeUp": "Nothing",
+   "plateOrTray": "",
+   "gap": ""
+  },
+  {
+   "field": "prepared",
+   "onCard": "Gold square with the prepared spell's picture",
+   "closeUp": "Nothing",
+   "plateOrTray": "",
+   "gap": "Nothing in the close-up"
+  },
+  {
+   "field": "holds",
+   "onCard": "A picture tab on the holder's right edge with the held card's art and name (a back for a hidden card)",
+   "closeUp": "Nothing on the holder; the held card's own close-up says \"Exiled by\"",
+   "plateOrTray": "",
+   "gap": "Holder's close-up does not list what it holds"
+  },
+  {
+   "field": "copy / copyOf",
+   "onCard": "Gold square with two overlapping cards; hover \"A copy\"",
+   "closeUp": "Nothing",
+   "plateOrTray": "",
+   "gap": "Close-up does not say it is a copy or of what"
+  },
+  {
+   "field": "ringBearer",
+   "onCard": "Gold square with a ring",
+   "closeUp": "Chip \"Ring-bearer\"",
+   "plateOrTray": "Player tray: Ring badge with the tempt count",
+   "gap": ""
+  },
+  {
+   "field": "sector / sprocket",
+   "onCard": "A teal-rimmed word on the card",
+   "closeUp": "Chips \"Sector X\", \"On sprocket N\"",
+   "plateOrTray": "",
+   "gap": ""
+  },
+  {
+   "field": "attachedTo",
+   "onCard": "The Aura or Equipment is a named tab on its host's right edge",
+   "closeUp": "Host: \"Attached: names\"; the attachment: \"On: host\"",
+   "plateOrTray": "",
+   "gap": ""
+  },
+  {
+   "field": "attachedToPlayer",
+   "onCard": "",
+   "closeUp": "",
+   "plateOrTray": "A Curse is a tab on the enchanted player's plate",
+   "gap": ""
+  },
+  {
+   "field": "merged",
+   "onCard": "One card",
+   "closeUp": "\"Cards in this creature: A (top), B\" and a note",
+   "plateOrTray": "",
+   "gap": ""
+  },
+  {
+   "field": "exiledBy / playable / uses / foretold / plotted",
+   "onCard": "",
+   "closeUp": "\"Exiled by: X\", \"You may: play it from exile\"",
+   "plateOrTray": "Exile and graveyard trays and the fan of playable pile cards",
+   "gap": "Plotted and foretold are shown only off the battlefield (they are pile states)"
+  },
+  {
+   "field": "costNow / costWhy",
+   "onCard": "Hand card shows the cost now, changed symbols marked",
+   "closeUp": "Cost now, and the green line why",
+   "plateOrTray": "",
+   "gap": ""
+  },
+  {
+   "field": "seen",
+   "onCard": "Eye sign on the hand card's corner",
+   "closeUp": "",
+   "plateOrTray": "",
+   "gap": ""
+  },
+  {
+   "field": "life",
+   "onCard": "",
+   "closeUp": "",
+   "plateOrTray": "Life shield with the number on the plate",
+   "gap": ""
+  },
+  {
+   "field": "thisTurn",
+   "onCard": "",
+   "closeUp": "",
+   "plateOrTray": "Three small counts under the name (spells, life gained, a permanent left); pointing lists them in words",
+   "gap": ""
+  },
+  {
+   "field": "preventNext (player)",
+   "onCard": "",
+   "closeUp": "",
+   "plateOrTray": "Pale round badge at the shield's lower right",
+   "gap": ""
+  },
+  {
+   "field": "controlledBy / controlledFrom",
+   "onCard": "",
+   "closeUp": "",
+   "plateOrTray": "Gold chain round the plate, the card that did it in a gold square",
+   "gap": ""
+  },
+  {
+   "field": "manaPool / manaFrom",
+   "onCard": "",
+   "closeUp": "",
+   "plateOrTray": "Mana chips in the status tray; balls fly from the card that made them",
+   "gap": ""
+  },
+  {
+   "field": "handCount / libraryCount / graveyardCount",
+   "onCard": "",
+   "closeUp": "",
+   "plateOrTray": "Zone tiles with numbers; the opponent's hand as card backs; library warns when low",
+   "gap": ""
+  },
+  {
+   "field": "mulligans",
+   "onCard": "",
+   "closeUp": "",
+   "plateOrTray": "Only in the opening-hand window (\"Name mulliganed twice\"); not on the plate during the game",
+   "gap": "Not shown after the opening hand"
+  },
+  {
+   "field": "counters (player)",
+   "onCard": "",
+   "closeUp": "",
+   "plateOrTray": "Poison: drop badge at the shield's lower left with a ring of ten notches. Energy, experience, rad, tickets: round picture badges in the tray. Any other kind: grey dot badge",
+   "gap": ""
+  },
+  {
+   "field": "designations",
+   "onCard": "",
+   "closeUp": "",
+   "plateOrTray": "Monarch: crown on the face picture. Initiative: mark on its lower corner. City's blessing: gold badge in the tray. All three also in the tray's list with a plain-words rule",
+   "gap": ""
+  },
+  {
+   "field": "command / commandWords / emblems",
+   "onCard": "",
+   "closeUp": "",
+   "plateOrTray": "Emblem: square tile with its planeswalker's picture. Dungeon: small map card with a marker. The Ring: badge. A click opens one list with what each does",
+   "gap": ""
+  },
+  {
+   "field": "ringTempted",
+   "onCard": "",
+   "closeUp": "",
+   "plateOrTray": "Ring badge with the count; the list lights the abilities earned",
+   "gap": ""
+  },
+  {
+   "field": "dungeonsCompleted",
+   "onCard": "",
+   "closeUp": "",
+   "plateOrTray": "Nothing",
+   "gap": "SENT, NOT SHOWN anywhere (read into match.ts, used by no screen piece)"
+  },
+  {
+   "field": "dayTime",
+   "onCard": "",
+   "closeUp": "",
+   "plateOrTray": "Day/Night medallion and a word in the turn header",
+   "gap": ""
+  },
+  {
+   "field": "stack: splitSecond / cantBeCountered / copy / x / modes",
+   "onCard": "On the stack card: stopwatch square, seal square, copy square, gold \"X=N\" medallion, mode lines with the chosen ones lit",
+   "closeUp": "The stack close-up lists targets, shares, modes, extra costs",
+   "plateOrTray": "",
+   "gap": ""
+  }
+ ],
+ "grantedKeywords": {
+  "question": "A creature gains haste or deathtouch from another card. What does a player see?",
+  "onCardGained": "A gold-rimmed square mark at the card's lower left: a skull for deathtouch, speed lines and a chevron for haste. It rises off the card when the ability arrives, stays while it lasts and shrinks away when it ends. Pointing at the mark column gives a tooltip, \"Deathtouch (gained)\" or \"Haste (gained)\". A creature with haste also has no \"zZz\". On a crowded card (tapped, attacking, new this turn) gained marks are the first to fold into a grey \"··· N\" badge, so the skull itself can disappear into a number.",
+  "onCardPrinted": "A creature with deathtouch PRINTED on it shows no mark at all outside combat. During combat it gets the skull square only if it is already attacking, already blocking, or is being offered as a blocker after attackers are declared. Printed haste never has a mark (only the missing zZz).",
+  "ownerCase": "While the player is choosing attackers, the opponent's untapped creatures are not yet \"offered as blockers\" (the worker sends that list only after attackers are declared). So an opposing creature with printed deathtouch has NO mark at the moment the attack is decided; one with gained deathtouch does. The skull appears on the printed one only after the attack is locked in.",
+  "closeUp": "Right-click opens the close-up: the big card picture, and one line of every keyword it has now (\"Deathtouch, Haste\"). It does not say which were gained, from which card, or until when. There is no mark key: the close-up never shows the square marks or explains them.",
+  "labels": "SOURCE: marks.tsx cardMarks, GAINED and COMBAT; fromSnapshot.ts tableCards (inCombat) and COMBAT_STEPS; GameHost.java (blockerCandidates only after attackers are declared and before blocks); GameScreen.tsx Inspect, InspectFacts, InspectChips. Not seen on screen in this pass (no servers were started)."
+ },
+ "cardStates": [
+  {
+   "state": "Normal",
+   "classOrAttribute": ".bf-card + .bf-look-creature / -land / -artifact / -walker",
+   "look": "Frame and bars coloured by kind (green-grey creature, green land, blue-grey artifact/other, purple planeswalker), 1px border, soft drop shadow",
+   "where": "battlefield.css .bf-card; Board.tsx lookOf"
+  },
+  {
+   "state": "Can be chosen (can act, playable, legal target: all one look)",
+   "classOrAttribute": ".bf-choosable, .bf-breathes, the Breath layer",
+   "look": "A gold ring that breathes (1.5px ring, glow swelling every 1.8s). Reduced motion: a still gold ring. No shape or word",
+   "where": "game.css .bf-breath, .bf-card.bf-choosable; Board.tsx act"
+  },
+  {
+   "state": "Cannot be paid for right now",
+   "classOrAttribute": ".bf-unpayable",
+   "look": "Greyed (half saturation, 80% brightness), no breath, still clickable",
+   "where": "game.css .bf-card.bf-unpayable"
+  },
+  {
+   "state": "Selected (clicked; its choices are open)",
+   "classOrAttribute": ".bf-selected",
+   "look": "3px pale-blue outline (#9ccbff)",
+   "where": "game.css .bf-card.bf-selected"
+  },
+  {
+   "state": "Marked to attack or block (before confirming)",
+   "classOrAttribute": ".bf-marked, .bf-marked-n",
+   "look": "3px pale-gold outline, gold glow, lifted 6%, a round gold seal with a tick on the top-right corner (a count on a pile)",
+   "where": "game.css .bf-card.bf-marked, .bf-marked-n"
+  },
+  {
+   "state": "Chosen as a target of the spell being cast",
+   "classOrAttribute": ".bf-chosen-target + .bf-state-target",
+   "look": "The word TARGET in a gold pill across the middle. No ring of its own (the class has no rule)",
+   "where": "Board.tsx tableCard; battlefield.css .bf-state-target"
+  },
+  {
+   "state": "Targeted by something on the stack",
+   "classOrAttribute": ".bf-targeted + Sight",
+   "look": "Four still corner brackets outside the card: gold for your spell, blue-violet for the opponent's",
+   "where": "Sight.tsx; battlefield.css .bf-sight"
+  },
+  {
+   "state": "Attacking",
+   "classOrAttribute": ".bf-attacking + .bf-state-attacking, data-attacking",
+   "look": "Amber border, orange glow, word ATTACKING in an amber pill; lines to what it attacks",
+   "where": "battlefield.css .bf-attacking, .bf-state-attacking"
+  },
+  {
+   "state": "Blocking",
+   "classOrAttribute": ".bf-blocking + .bf-state-blocking",
+   "look": "Blue ring and glow, word BLOCKING in a blue pill",
+   "where": "battlefield.css .bf-blocking, .bf-state-blocking"
+  },
+  {
+   "state": "Blocked (an attacker that has a blocker)",
+   "classOrAttribute": "none",
+   "look": "No state of its own: only the block line between the two cards",
+   "where": "Board.tsx (no class or data attribute for it)"
+  },
+  {
+   "state": "Aimed (pointing at an attacker to see its line)",
+   "classOrAttribute": "data-aimed",
+   "look": "Brighter orange ring",
+   "where": "battlefield.css .bf-card[data-aimed]"
+  },
+  {
+   "state": "Pointed blocker",
+   "classOrAttribute": "data-pointed-blocker",
+   "look": "Thick bright-blue ring",
+   "where": "battlefield.css .bf-card[data-pointed-blocker]"
+  },
+  {
+   "state": "Tapped",
+   "classOrAttribute": ".bf-dim, data-tapped, layout TAPPED_TILT",
+   "look": "Leans 5 degrees, picture and bars darkened, word TAPPED in a dark pill (lowest priority word)",
+   "where": "layout.ts TAPPED_TILT; battlefield.css .bf-dim, .bf-state"
+  },
+  {
+   "state": "New this turn (summoning sick)",
+   "classOrAttribute": ".bf-zz",
+   "look": "Three drifting letters \"zZz\" upper left; none with haste",
+   "where": "Board.tsx sick; battlefield.css .bf-zz"
+  },
+  {
+   "state": "Flying",
+   "classOrAttribute": ".bf-fly, .bf-fly-shadow, the Flight wrapper",
+   "look": "The card hovers with a shadow on the table (bobs on a crowded board); a tapped flyer rests",
+   "where": "Board.tsx flies"
+  },
+  {
+   "state": "Picked to discard",
+   "classOrAttribute": ".bf-picked",
+   "look": "3px red outline (#e5533d), red glow, lifted 8%",
+   "where": "game.css .bf-card.bf-picked"
+  },
+  {
+   "state": "Picked to pay a cost",
+   "classOrAttribute": ".bf-pay-picked + .bf-pay-<kind>, PaySign",
+   "look": "2px ring in the cost's colour and a round corner sign with the cost's picture (tap, untap, sacrifice, exile, hand, library, discard, reveal)",
+   "where": "PaySign.tsx; game.css .bf-pay-*"
+  },
+  {
+   "state": "Lit (a report row or log line points at it)",
+   "classOrAttribute": ".bf-lit",
+   "look": "2px pale-gold ring and glow",
+   "where": "game.css .bf-lit"
+  },
+  {
+   "state": "Lifted (pointing at a stack card lifts its source and targets; pointing at a soulbond partner)",
+   "classOrAttribute": ".bf-lifted",
+   "look": "Rises 6%, grows 5%, gold ring and glow",
+   "where": "battlefield.css .bf-card.bf-lifted"
+  },
+  {
+   "state": "Keyboard focus",
+   "classOrAttribute": ":focus-visible",
+   "look": "2px blue outline inside the edge (#8fc6ff)",
+   "where": "battlefield.css .bf-card:focus-visible"
+  },
+  {
+   "state": "Hover",
+   "classOrAttribute": "none on the card",
+   "look": "No hover look on a table card (the cursor changes; an Aura tab comes to the front)",
+   "where": "battlefield.css (no .bf-card:hover rule)"
+  },
+  {
+   "state": "Moving / in flight",
+   "classOrAttribute": ".bf-moving, .bf-flight, flights",
+   "look": "Bigger drop shadow while it travels",
+   "where": "battlefield.css .bf-moving .bf-card"
+  },
+  {
+   "state": "Ghost (a card leaving, kept for its exit)",
+   "classOrAttribute": ".bf-ghost",
+   "look": "Not clickable; a spell leaving the stack glows gold unless countered or fizzled",
+   "where": "battlefield.css .bf-ghost"
+  },
+  {
+   "state": "Phased out",
+   "classOrAttribute": "data-phased",
+   "look": "30% frame, contents at 34% and grey, pale-blue glow, a shimmer; not clickable",
+   "where": "battlefield.css .bf-card[data-phased]"
+  },
+  {
+   "state": "Face down",
+   "classOrAttribute": "data-face=\"down\", .bf-card-back",
+   "look": "Card-back picture, italic \"Face-down\" bar, 2/2 for a creature",
+   "where": "Board.tsx CardFace; battlefield.css .bf-card-back"
+  },
+  {
+   "state": "In hand",
+   "classOrAttribute": ".bf-hand",
+   "look": "Fanned, tilted 2.4 degrees a card; shows the mana cost; same choosable, unpayable, picked and pay looks",
+   "where": "Board.tsx; layout.ts HAND_TILT"
+  },
+  {
+   "state": "Seen by the other player (hand)",
+   "classOrAttribute": "data-seen, PaySign seen",
+   "look": "White eye sign on the corner",
+   "where": "Board.tsx; PaySign.tsx"
+  },
+  {
+   "state": "On the stack",
+   "classOrAttribute": ".bf-stack-card, .bf-stack-top, .bf-stack-mine / -theirs",
+   "look": "Artifact-look card with a gold edge for yours and a red edge for theirs; squares for copy, split second, can't be countered",
+   "where": "Board.tsx; battlefield.css .bf-stack-*"
+  },
+  {
+   "state": "Revealed",
+   "classOrAttribute": "RevealTray",
+   "look": "Shown in a tray, not a card state on the table",
+   "where": "RevealTray.tsx"
+  },
+  {
+   "state": "Pile of identical cards",
+   "classOrAttribute": "data-pile, .bf-pile",
+   "look": "One card with \"×N\" on a pale chip at the upper left",
+   "where": "battlefield.css .bf-pile"
+  }
+ ],
+ "combinedStates": [
+  {
+   "combination": "Tapped + attacking",
+   "possible": "Yes, the usual attacker",
+   "handling": "Handled: lean and dim stay, ATTACKING replaces TAPPED. A vigilance attacker is told apart only by not leaning"
+  },
+  {
+   "combination": "Tapped + attacking + legal target",
+   "possible": "Yes",
+   "handling": "Handled: the gold breath is a separate layer over the orange ring. With reduced motion the still gold ring REPLACES the orange attack ring (both are box-shadow on the card; the more specific rule wins), so the ring no longer says attacking; the word still does"
+  },
+  {
+   "combination": "Attacking + chosen as target",
+   "possible": "Yes",
+   "handling": "The middle word becomes TARGET and ATTACKING disappears (one word slot: TARGET > BLOCKING > ATTACKING > TAPPED). TARGET and ATTACKING pills are the same amber colour"
+  },
+  {
+   "combination": "Attacking + lifted or lit or pay-picked or marked",
+   "possible": "Yes",
+   "handling": "Each of these sets box-shadow on the card, so the orange attack ring is replaced while it lasts; the word stays"
+  },
+  {
+   "combination": "Blocking + targeted",
+   "possible": "Yes",
+   "handling": "Handled: corner brackets are outside the card, the blue ring stays"
+  },
+  {
+   "combination": "Choosable + targeted",
+   "possible": "Yes",
+   "handling": "Handled by design (spec 0088): brackets are a shape, the breath is a glow"
+  },
+  {
+   "combination": "Selected + choosable",
+   "possible": "Yes",
+   "handling": "Handled: outline (blue) and breath (gold) are different properties"
+  },
+  {
+   "combination": "Marked + picked",
+   "possible": "Unlikely together",
+   "handling": "Both set outline, box-shadow and lift; the later rule wins"
+  },
+  {
+   "combination": "Phased out + anything",
+   "possible": "No clicks reach it",
+   "handling": "Handled: pointer events are off; marks stay at full strength"
+  },
+  {
+   "combination": "Tapped + new this turn + marks",
+   "possible": "Yes (a creature that entered tapped, or was tapped for a cost)",
+   "handling": "Room for only two squares or badges (RUN on a copy of placeBadges); see F-CARD-05"
+  }
+ ],
+ "markRoom": {
+  "label": "RUN on a copy of CardBadges.tsx placeBadges",
+  "plain": {
+   "badges": 8,
+   "squares": 6
+  },
+  "stateWord": {
+   "badges": 4,
+   "squares": 4
+  },
+  "newThisTurn": {
+   "badges": 4,
+   "squares": 4
+  },
+  "landManaPill": {
+   "badges": 4,
+   "squares": 4
+  },
+  "pile": {
+   "badges": 6,
+   "squares": 6
+  },
+  "tappedAndNew_or_tappedLand": {
+   "badges": 2,
+   "squares": 2
+  }
+ },
+ "assets": [
+  {
+   "piece": "card-back.webp",
+   "meaning": "A face-down or hidden card",
+   "size": "Fills the card",
+   "family": "painted webp",
+   "colours": "brown and gold",
+   "where": "frontend/src/assets"
+  },
+  {
+   "piece": "mana/sym_*.png (68 files)",
+   "meaning": "Mana and cost symbols (colours, hybrid, Phyrexian, numbers, tap, snow)",
+   "size": "0.13 of card height on a land; text height in costs",
+   "family": "raster PNG (Scryfall look)",
+   "colours": "the five mana colours",
+   "where": "frontend/src/assets/mana; ManaCost.tsx, manaPictures.ts"
+  },
+  {
+   "piece": "zones/library.webp, graveyard.webp, exile.webp",
+   "meaning": "Library, graveyard and exile tiles",
+   "size": "Fixed in the right-hand column",
+   "family": "painted webp",
+   "colours": "",
+   "where": "frontend/src/assets/zones"
+  },
+  {
+   "piece": "life-banner.svg",
+   "meaning": "The life shield behind the life number",
+   "size": "46 x 54 column units",
+   "family": "SVG file",
+   "colours": "",
+   "where": "frontend/src/assets; game.css .gs-life-shield"
+  },
+  {
+   "piece": "avatars/* (134), deck-icons/* (100)",
+   "meaning": "Player faces and deck icons",
+   "size": "UI-008 sizes: plate face 56, stack \"cast by\" 40, report rows 28",
+   "family": "painted webp",
+   "colours": "",
+   "where": "frontend/src/assets; pictureSizes.ts"
+  },
+  {
+   "piece": "trophies/belt-mark.webp",
+   "meaning": "Belt holder mark under the name",
+   "size": "small",
+   "family": "painted webp",
+   "colours": "gold",
+   "where": "BeltMark.tsx"
+  },
+  {
+   "piece": "Counter badge (round)",
+   "meaning": "Something you count: +1/+1, -1/-1, charge, shield, stun, oil, lore, time; others grey with two letters; \"··· N\" for folded",
+   "size": "0.15 of card height; number 0.098",
+   "family": "inline flat SVG glyph in a coloured disc, CSS pill",
+   "colours": "green, red, blue, steel, yellow, purple, brown, teal, grey",
+   "where": "CardBadges.tsx COUNTER_KIND, GLYPH"
+  },
+  {
+   "piece": "Square mark (gold rim)",
+   "meaning": "Something the card is: Ring-bearer, prepared, copy, phased, regeneration shield, indestructible, prevent-next, hexproof, shroud, protection (in its colours), ward (with its number), lost abilities, paired, and the ten gained keywords plus can't be blocked",
+   "size": "0.17 of card height; picture 80%",
+   "family": "inline multi-colour SVG on a dark gold-rimmed square",
+   "colours": "rim gold #e9c46a; phased pale blue, shield green, lost grey; pictures in many colours",
+   "where": "CardBadges.tsx; marks.tsx PICTURE, MarkIcon"
+  },
+  {
+   "piece": "State word",
+   "meaning": "TAPPED, ATTACKING, BLOCKING, TARGET",
+   "size": "text 0.07 of card height",
+   "family": "CSS text pill",
+   "colours": "dark, amber, blue, amber",
+   "where": "battlefield.css .bf-state*"
+  },
+  {
+   "piece": "zZz",
+   "meaning": "New this turn",
+   "size": "letters 0.09 to 0.11 of card height",
+   "family": "text glyphs in the display font",
+   "colours": "white with black edge",
+   "where": "battlefield.css .bf-zz"
+  },
+  {
+   "piece": "×N",
+   "meaning": "A pile of identical cards",
+   "size": "text 0.07 of card height",
+   "family": "text glyph chip",
+   "colours": "pale chip, dark text",
+   "where": "battlefield.css .bf-pile"
+  },
+  {
+   "piece": "Sector / sprocket word",
+   "meaning": "Un-set position",
+   "size": "text 0.07 of card height",
+   "family": "CSS text chip",
+   "colours": "teal rim #5fb8c9",
+   "where": "battlefield.css .bf-zone"
+  },
+  {
+   "piece": "Sight corners",
+   "meaning": "Targeted by a stack entry",
+   "size": "arms 0.178 of card height, 0.111 outside the card",
+   "family": "inline SVG strokes",
+   "colours": "gold #ffd98a (yours), blue-violet #aeb8ff (theirs)",
+   "where": "Sight.tsx"
+  },
+  {
+   "piece": "Breath",
+   "meaning": "You can pick this",
+   "size": "card outline",
+   "family": "CSS box-shadow animation",
+   "colours": "gold",
+   "where": "Breath.tsx; game.css .bf-breath"
+  },
+  {
+   "piece": "Marked seal",
+   "meaning": "Chosen to attack or block",
+   "size": "0.26 of card height",
+   "family": "CSS gradient disc + SVG tick",
+   "colours": "gold",
+   "where": "game.css .bf-marked-n"
+  },
+  {
+   "piece": "Pay corner sign",
+   "meaning": "Picked to pay: tap, untap, sacrifice, exile, to hand, to library, discard, reveal; also the \"seen\" eye",
+   "size": "0.207 of card height",
+   "family": "inline stroked SVG in a dark disc",
+   "colours": "eight colours, one per cost",
+   "where": "PaySign.tsx SIGN_COLOUR, ICON"
+  },
+  {
+   "piece": "Aura / Equipment tab, held tab",
+   "meaning": "Attached to this card; held in exile by this card",
+   "size": "0.12 of card height wide, full height",
+   "family": "CSS tab with vertical name, small glyph or art crop",
+   "colours": "kind colours; held tab blue-grey with a gold-rimmed crop",
+   "where": "Board.tsx tableCard; battlefield.css .bf-tag*"
+  },
+  {
+   "piece": "Kind glyphs",
+   "meaning": "Land, creature, artifact/other, planeswalker on a tab or a card with no picture",
+   "size": "about 1.1em",
+   "family": "inline stroked SVG",
+   "colours": "current text colour",
+   "where": "Board.tsx GLYPH"
+  },
+  {
+   "piece": "P/T number",
+   "meaning": "Size now; green raised, red lowered or damaged",
+   "size": "bar text 0.075 of card height",
+   "family": "text",
+   "colours": "green #7be08a, red #ff6b57",
+   "where": "SizeFigure.tsx; battlefield.css .bf-pt"
+  },
+  {
+   "piece": "X medallion, mode lines",
+   "meaning": "X paid; modes chosen",
+   "size": "on the stack card",
+   "family": "CSS text medallion; text lines with a gem",
+   "colours": "gold; chosen gold, others grey struck through",
+   "where": "SpellMarks.tsx"
+  },
+  {
+   "piece": "Stack squares",
+   "meaning": "Copy (two cards), split second (stopwatch), can't be countered (seal)",
+   "size": "as the square mark",
+   "family": "inline SVG on the gold square",
+   "colours": "gold",
+   "where": "CardBadges.tsx TWIN, STOPWATCH, SEAL"
+  },
+  {
+   "piece": "Room doors",
+   "meaning": "Locked and unlocked halves of a Room",
+   "size": "half the card each",
+   "family": "CSS + SVG keyhole",
+   "colours": "gold keyhole",
+   "where": "RoomDoors.tsx"
+  },
+  {
+   "piece": "Poison badge",
+   "meaning": "Poison counters, ten notches",
+   "size": "40 x 40 column units",
+   "family": "inline SVG",
+   "colours": "green",
+   "where": "PoisonBadge.tsx; game.css .gs-poison"
+  },
+  {
+   "piece": "Prevent badge (player)",
+   "meaning": "Prevent the next N damage",
+   "size": "24 x 24 column units",
+   "family": "inline SVG",
+   "colours": "pale blue-white",
+   "where": "PreventBadge.tsx; game.css .gs-prevent"
+  },
+  {
+   "piece": "Count badges (player)",
+   "meaning": "Energy, experience, rad, tickets, the Ring's temptations, city's blessing, other",
+   "size": "tray badge",
+   "family": "inline SVG picture on a dark disc with a coloured rim",
+   "colours": "yellow, blue, green, orange, gold, gold, grey",
+   "where": "playerMarks.tsx COUNT_LOOK"
+  },
+  {
+   "piece": "Crown / initiative marks",
+   "meaning": "Monarch; initiative",
+   "size": "on the 56 face picture",
+   "family": "inline SVG",
+   "colours": "gold",
+   "where": "playerMarks.tsx FaceMarks"
+  },
+  {
+   "piece": "Emblem tile, dungeon map",
+   "meaning": "An emblem (its planeswalker's picture); a dungeon with the marker's room",
+   "size": "tray tile; map 66 x 30",
+   "family": "art crop in a square; inline SVG map",
+   "colours": "gold marker",
+   "where": "playerMarks.tsx EmblemTile, DungeonMap"
+  },
+  {
+   "piece": "Control chain",
+   "meaning": "Another player controls this one",
+   "size": "round the plate",
+   "family": "inline SVG chain + gold-rimmed art square",
+   "colours": "gold",
+   "where": "GameScreen.tsx ControlChain"
+  },
+  {
+   "piece": "This-turn counts",
+   "meaning": "Spells cast, life gained, a permanent left",
+   "size": "small icons under the name",
+   "family": "inline flat SVG",
+   "colours": "gold bolt, others",
+   "where": "thisTurn.tsx"
+  },
+  {
+   "piece": "Day/Night medallion",
+   "meaning": "Day or night",
+   "size": "in the turn header",
+   "family": "inline SVG",
+   "colours": "",
+   "where": "DayMedallion.tsx"
+  },
+  {
+   "piece": "Dropped sign",
+   "meaning": "The player's connection is down",
+   "size": "on the face picture",
+   "family": "inline stroked SVG",
+   "colours": "",
+   "where": "GameScreen.tsx (plate)"
+  },
+  {
+   "piece": "Hourglass",
+   "meaning": "Time counter; waiting",
+   "size": "badge glyph",
+   "family": "inline SVG with gradients",
+   "colours": "teal badge",
+   "where": "frontend/src/Hourglass.tsx"
+  }
+ ],
+ "colourMeanings": [
+  {
+   "colour": "Gold / amber",
+   "meanings": [
+    "You can pick this (breath)",
+    "Targeted by your spell (corners)",
+    "Chosen target (TARGET pill, #e0a44a)",
+    "Attacking (the ATTACKING pill and border use --bf-attack, which is the same #e0a44a)",
+    "Marked to attack or block (pale gold outline and seal)",
+    "Lifted and lit cards",
+    "Rim of every square mark (\"something the card is\")",
+    "Your own stack cards' edge",
+    "Tap cost sign",
+    "Main buttons and the turn's owner on a plate"
+   ],
+   "clash": "One colour carries at least ten meanings. TARGET and ATTACKING pills are the identical colour and differ only by the word."
+  },
+  {
+   "colour": "Orange",
+   "meanings": [
+    "Attacking glow (rgb 255 90 31)",
+    "Aimed attacker",
+    "Sacrifice cost sign (#ff6a2a)"
+   ],
+   "clash": ""
+  },
+  {
+   "colour": "Blue",
+   "meanings": [
+    "Selected (pale blue outline #9ccbff)",
+    "Blocking (ring #3b8fd6, pill #2f6fae)",
+    "Pointed blocker (#6cc6ff)",
+    "Keyboard focus (#8fc6ff)",
+    "Phased out (pale blue)",
+    "Return-to-hand cost sign (#6cc6ff)",
+    "Exile cost sign (#bfe3ff)",
+    "Charge counter",
+    "Hexproof and ward pictures"
+   ],
+   "clash": "Selected, focus, blocking and a hand-cost pick are four blues close enough to confuse."
+  },
+  {
+   "colour": "Blue-violet",
+   "meanings": [
+    "Targeted by the opponent's spell (#aeb8ff)",
+    "Library cost sign (#a99bff)"
+   ],
+   "clash": ""
+  },
+  {
+   "colour": "Red",
+   "meanings": [
+    "Picked to discard (#e5533d)",
+    "The opponent's stack cards' edge",
+    "Combat action button border (#c2453b)",
+    "-1/-1 counter",
+    "Power or toughness lowered, or damage",
+    "Hexproof and shroud's strike-through"
+   ],
+   "clash": "Red means discard, opponent, combat and lowered."
+  },
+  {
+   "colour": "Green",
+   "meanings": [
+    "+1/+1 counter",
+    "Power or toughness raised",
+    "Regeneration shield rim",
+    "Poison",
+    "Deathtouch skull",
+    "Reach arrow",
+    "Rad counter",
+    "\"Costs less\" line in the close-up",
+    "Creature and land frames"
+   ],
+   "clash": "Green means both good for the card (raised, regeneration) and deadly (poison, deathtouch)."
+  },
+  {
+   "colour": "Grey",
+   "meanings": [
+    "Lost all abilities",
+    "Unknown counter kind",
+    "Folded \"··· N\"",
+    "Cannot be paid for (greyed card)",
+    "Tapped (darkened)"
+   ],
+   "clash": ""
+  },
+  {
+   "colour": "White",
+   "meanings": [
+    "Reveal cost sign and the seen eye"
+   ],
+   "clash": ""
+  }
+ ],
+ "tokens": {
+  "families": {
+   "--pa-* (frontend/src/styles.css)": "Fonts (--pa-text, --pa-display, --pa-card, --pa-mono), ten text sizes (--pa-size-xs 12px to --pa-size-2xl 32px, plus panel 21, title 34, result 80), three line heights, two letter-spacings, five picture sizes (--pa-picture-xs 28 to -xl 120), and --pa-pace for motion speed. NO colour tokens: only the five unprefixed page colours --bg, --panel, --line, --text, --muted.",
+   "--bf-* (battlefield.css, game.css)": "Card frame, bar and text colours per kind (creature, land, artifact, walker: 12 tokens), --bf-table, --bf-rail, --bf-line, --bf-ink, --bf-muted, --bf-focus, --bf-attack, plus --bf-pay (the cost colour, set per class), --bf-mark-border and --bf-text-scale (bigger text setting).",
+   "--card-h": "The card's height; almost everything on a card is a fraction of it (218 uses in battlefield.css).",
+   "--gs-*": "No token family: --gs- names are used only as local variables in 8 places."
+  },
+  "measured (RUN, scratch script g2card-tokens.py over the four stylesheets, comments removed)": {
+   "battlefield.css": {
+    "colour declarations with a raw value": 300,
+    "colour declarations using only tokens": 40,
+    "distinct hex colours": 163,
+    "font-size declarations": 21,
+    "font sizes as a fraction of card height": 19,
+    "font sizes from a --pa-size token": 0
+   },
+   "game.css": {
+    "colour declarations with a raw value": 727,
+    "colour declarations using only tokens": 8,
+    "distinct hex colours": 293,
+    "font-size declarations": 163,
+    "font sizes from a --pa-size token": 158,
+    "distinct border-radius values": 31
+   },
+   "report.css": {
+    "colour declarations with a raw value": 79,
+    "colour declarations using only tokens": 1,
+    "distinct hex colours": 32
+   },
+   "inline colours in screen code": "marks.tsx 45 distinct hex colours, CardBadges.tsx 30, Arrows.tsx 35, Board.tsx 29, playerMarks.tsx 20, PaySign.tsx 8"
+  },
+  "fonts": {
+   "--pa-card (Proxic Card Title, then Barlow Condensed)": "Card name and type bars, tabs, pile count, life number, poison number, action button word",
+   "--pa-display (Barlow Condensed)": "zZz, headings, capital labels, counts",
+   "--pa-text (Segoe UI / system)": "Reading text in windows and the close-up",
+   "Inter (named directly, not a token, and not shipped in assets/fonts)": "Counter badge numbers, the ward number, the prevent number, the two-letter counter fallback. It falls back to the system sans-serif where Inter is not installed (THINK: so these numbers can differ by machine; the CI Linux font-width lesson applies)."
+  },
+  "textSizesOnCards": "Bars 0.075 of card height; state word, pile count, tab and sector word 0.07; counter number 0.098; zZz 0.09 to 0.11; mana pip letter 0.08. Windows and plates use the --pa-size steps (mostly xs 12, sm 13, md 14, base 16, xl 24).",
+  "buttonFamilies": [
+   "gs-act: the big pill action button on the right (variants combat red, cancel grey, discard red, discard-idle, waiting, pause) with gs-act-word and gs-act-sub",
+   "gs-act-all: the wide square-cornered \"all\" button above it",
+   "gs-win-btn with -main and -quiet: buttons inside game windows",
+   "gs-win-chip-btn: chip-shaped choices inside windows",
+   "pa-button with -quiet and -brass: the site-wide button, used in the close-up's Close and a few game windows",
+   "gs-chip / gs-chip-more: status tray chips",
+   "gs-menu-button, gs-icon-button, gs-switch-sides-button: one-off header buttons",
+   "bf-card and bf-tag are themselves buttons (every card and tab)"
+  ]
+ },
+ "statusBacklog": [
+  {
+   "status": "Exerted",
+   "sentToday": "No. Only the exert QUESTION exists (choose attackers to exert)",
+   "shownToday": "No",
+   "naturalPlace": "A square mark (\"something the card is\"), with its end in the close-up"
+  },
+  {
+   "status": "Goaded",
+   "sentToday": "No",
+   "shownToday": "No",
+   "naturalPlace": "A square mark; combat-relevant, so the non-folding group"
+  },
+  {
+   "status": "Monstrous",
+   "sentToday": "No (its +1/+1 counters are sent as counters)",
+   "shownToday": "Only the counters",
+   "naturalPlace": "A square mark"
+  },
+  {
+   "status": "Renowned",
+   "sentToday": "No (counters only)",
+   "shownToday": "Only the counters",
+   "naturalPlace": "A square mark"
+  },
+  {
+   "status": "Suspected",
+   "sentToday": "No. THINK: if the game adds menace as a keyword it would arrive in `gained` and show the menace square, without saying \"suspected\" or \"can't block\"",
+   "shownToday": "At most a menace square",
+   "naturalPlace": "A square mark"
+  },
+  {
+   "status": "Saddled",
+   "sentToday": "No. Crewed is sent as a one-round event (`crewed`), not a state; nothing for saddled",
+   "shownToday": "No",
+   "naturalPlace": "A square mark, until end of turn"
+  },
+  {
+   "status": "Class level",
+   "sentToday": "No",
+   "shownToday": "No",
+   "naturalPlace": "A number on the card (the count family) or a square with a number, like ward"
+  },
+  {
+   "status": "Case solved",
+   "sentToday": "No",
+   "shownToday": "No",
+   "naturalPlace": "A square mark"
+  },
+  {
+   "status": "\"Doesn't untap\"",
+   "sentToday": "No. A stun counter is sent as a counter and has its yellow badge",
+   "shownToday": "Stun counters only",
+   "naturalPlace": "A square mark near the TAPPED word; non-folding"
+  },
+  {
+   "status": "Leaves or returns at end of turn (unearth, dash, Flickerwisp)",
+   "sentToday": "No. Unearth is only a pile-use reason (`uses`) before it is used",
+   "shownToday": "No",
+   "naturalPlace": "A square mark with a clock, and the close-up line"
+  },
+  {
+   "status": "Player hexproof / can't lose / life can't change",
+   "sentToday": "No. `designations` carries only monarch, initiative and city's blessing",
+   "shownToday": "No",
+   "naturalPlace": "The plate: a badge by the life shield, in the poison and prevent family, and the tray list's \"Held\" section"
+  },
+  {
+   "status": "Exhaust / power-up used",
+   "sentToday": "No",
+   "shownToday": "No",
+   "naturalPlace": "A square mark, or the choice simply no longer offered plus a close-up line"
+  },
+  {
+   "status": "Battle protector",
+   "sentToday": "No. A battle's defense counters arrive as a counter named DEFENSE and draw as a grey \"DE\" badge",
+   "shownToday": "\"DE\" badge only",
+   "naturalPlace": "The attack-line and face-picture language (who protects it); the defense number as a bottom-bar figure like loyalty"
+  },
+  {
+   "status": "Player speed (Start your engines)",
+   "sentToday": "No (unless the game keeps it as a player counter: THINK, not checked)",
+   "shownToday": "No",
+   "naturalPlace": "A count badge in the player tray (the energy family)"
+  },
+  {
+   "status": "Harnessed",
+   "sentToday": "No",
+   "shownToday": "No",
+   "naturalPlace": "A square mark"
+  },
+  {
+   "status": "Detained / can't attack or block",
+   "sentToday": "No",
+   "shownToday": "No",
+   "naturalPlace": "A square mark in the non-folding, combat-relevant group"
+  },
+  {
+   "status": "Chosen name / type / colour",
+   "sentToday": "No",
+   "shownToday": "No",
+   "naturalPlace": "The close-up facts list (\"Chosen: Elf\"); a small tab or word on the card like the sector word"
+  },
+  {
+   "status": "Plotted",
+   "sentToday": "Yes: `plotted` on the exiled card and a \"cast\" use (spec 0087)",
+   "shownToday": "Yes, in the exile pile's fan and tray",
+   "naturalPlace": "Already attached to the pile fan"
+  },
+  {
+   "status": "Warped",
+   "sentToday": "No (searched: only unrelated card names)",
+   "shownToday": "No",
+   "naturalPlace": "As \"leaves at end of turn\" on the battlefield, and the pile fan afterwards"
+  },
+  {
+   "status": "Soulbond",
+   "sentToday": "Yes: `pairedWith` (spec 0111)",
+   "shownToday": "Yes: chain-link square on both, partner lights, \"Paired with\" in the close-up",
+   "naturalPlace": "Done; the model for the others"
+  }
+ ],
+ "findings": [
+  {
+   "id": "F-CARD-01",
+   "title": "Printed combat abilities are invisible when the attack is being decided",
+   "seen": "A creature with deathtouch, first strike, double strike, trample, menace or lifelink PRINTED on it has no mark outside combat, and during combat only once it attacks, blocks or is offered as a blocker. While choosing attackers, an opposing deathtouch creature shows nothing unless the deathtouch was given by another card.",
+   "evidence": "SOURCE: marks.tsx cardMarks (the `inCombat` branch) and COMBAT; fromSnapshot.ts tableCards; GameHost.java sends blockerCandidates only after attackers are declared.",
+   "affects": "The attacking player, every combat",
+   "severity": "High",
+   "why": "It is the owner's own test case (Decision 5) and the data is already sent."
+  },
+  {
+   "id": "F-CARD-02",
+   "title": "The close-up does not say what was gained, from where, or until when",
+   "seen": "The close-up lists current keywords in one line. `gained` is sent but not used there; no source and no duration is sent at all.",
+   "evidence": "SOURCE: GameScreen.tsx Inspect (keywords line); Marks.java gained (names only).",
+   "affects": "Anyone inspecting a changed creature",
+   "severity": "High",
+   "why": "Master prompt section 8 asks for effect, source and duration when known."
+  },
+  {
+   "id": "F-CARD-03",
+   "title": "There is no mark key",
+   "seen": "Nothing in the close-up shows a card's square marks or explains them. The only explanation of a mark is a browser tooltip on the whole mark column (all marks' words in one tooltip, not per mark). Tooltips need a mouse and a pause.",
+   "evidence": "SOURCE: GameScreen.tsx Inspect, InspectFacts, InspectChips (no marks); CardBadges.tsx CardBadgesView (`title` on .bf-badges).",
+   "affects": "Every player meeting a mark for the first time",
+   "severity": "High",
+   "why": "The backlog's mark-key item is unbuilt; about 30 different pictures have no legend."
+  },
+  {
+   "id": "F-CARD-04",
+   "title": "Eight sent states are missing from the close-up",
+   "seen": "Can't be blocked (given), lost all abilities, a copy and what it copies, phased out, regeneration shields and their count, prevent-next, prepared spell, and what a card holds in exile are drawn on the card but the close-up says nothing about them.",
+   "evidence": "SOURCE: GameScreen.tsx Inspect and InspectFacts compared with CardBadges.tsx CardBadgesView's `words`.",
+   "affects": "Anyone inspecting those cards",
+   "severity": "Medium",
+   "why": "The card mark and the close-up disagree about what the card is."
+  },
+  {
+   "id": "F-CARD-05",
+   "title": "Marks that never fold can run out of room and are then placed on top of each other",
+   "seen": "Fixed squares (hexproof, shroud, each protection, ward, lost, paired, Ring-bearer, copy, phased, shield, hexagon, prevent, prepared) never fold. A plain card has room for 6 squares; a tapped, attacking, blocking or new-this-turn card for 4; a tapped card that is also new this turn, or a tapped land, for 2. Past that the placing code gives up and gives every extra item the same default spot.",
+   "evidence": "RUN: scratch script g2card-place.py, a line-for-line copy of CardBadges.tsx placeBadges and the fold loop (5 fixed squares on an attacking card: 1 position for 5 items; 2 fixed squares + folded badge on a tapped new card: 1 position for 3 items). SOURCE: CardBadgesView's last fallback. THINK: the overlap itself was not seen on screen.",
+   "affects": "Boards with stacked protection effects (Commander-style decks most)",
+   "severity": "Medium",
+   "why": "Rare, but when it happens essential marks cover each other and Phase 12 will add more non-folding statuses."
+  },
+  {
+   "id": "F-CARD-06",
+   "title": "On a busy card the counters and gained marks collapse into one number",
+   "seen": "An attacking card with 4 counter kinds, 3 fixed squares and 3 gained keywords shows 3 squares and \"··· 7\": no counter and no gained keyword is visible. At 5 marks (2 fixed, 3 gained) plus 2 counter kinds it shows 1 counter, 2 squares and \"··· 4\". What is inside \"··· N\" is only in the tooltip.",
+   "evidence": "RUN: g2card-place.py cases \"10 things\" and \"5 marks\" for the state-word room.",
+   "affects": "Players reading a crowded combat",
+   "severity": "Medium",
+   "why": "The fold hides exactly the combat abilities Decision 5 wants up front."
+  },
+  {
+   "id": "F-CARD-07",
+   "title": "Only ten gained keywords have a mark",
+   "seen": "A creature given infect, wither, toxic, defender, fear, intimidate, shadow, skulk, horsemanship, flash, prowess or any other keyword outside the list of ten shows nothing on the card.",
+   "evidence": "SOURCE: marks.tsx GAINED.",
+   "affects": "Players facing those effects",
+   "severity": "Medium",
+   "why": "Infect and \"can't block\"-type keywords change combat decisions."
+  },
+  {
+   "id": "F-CARD-08",
+   "title": "\"Can be chosen\" is one look for three different things",
+   "seen": "A card you can play or activate, a creature you can pick as an attacker, and a legal target all breathe the same gold. Nothing says which kind of choice it is.",
+   "evidence": "SOURCE: Board.tsx act (`canChoose` drives the one class); game.css .bf-breath.",
+   "affects": "Every decision",
+   "severity": "Medium",
+   "why": "Master prompt 8A lists actionable and eligible as separate states."
+  },
+  {
+   "id": "F-CARD-09",
+   "title": "Gold means too many things; TARGET and ATTACKING are the same colour",
+   "seen": "Gold or amber is used for pickable, targeted, chosen target, attacking, marked, lit, lifted, your stack card and every mark's rim. --bf-attack is #e0a44a, the same value as the TARGET pill.",
+   "evidence": "SOURCE: battlefield.css --bf-attack, .bf-state-attacking, .bf-state-target; game.css .bf-breath, .bf-marked, .bf-lit.",
+   "affects": "All players; colour-blind players most",
+   "severity": "Medium",
+   "why": "The semantic colour set the master prompt asks for does not exist yet."
+  },
+  {
+   "id": "F-CARD-10",
+   "title": "Several meanings rest on colour alone",
+   "seen": "Power/toughness raised or lowered (green or red number), whose stack card it is (gold or red edge), whose spell targets a card (gold or blue-violet corners), selected versus focused versus blocking (three blues), and which cost a pay ring stands for when the corner sign is off-screen.",
+   "evidence": "SOURCE: battlefield.css .bf-pt .g/.r, .bf-sight-over; Sight.tsx; game.css .bf-selected, .bf-pay-*.",
+   "affects": "Colour-blind players",
+   "severity": "Medium",
+   "why": "Master prompt section 3: do not rely on colour alone."
+  },
+  {
+   "id": "F-CARD-11",
+   "title": "One word slot: a state word can hide another",
+   "seen": "Only one of TARGET, BLOCKING, ATTACKING, TAPPED shows. A tapped creature chosen as a target loses TAPPED; an attacker chosen as a target loses ATTACKING. With reduced motion a pickable attacker also loses its orange ring.",
+   "evidence": "SOURCE: Board.tsx tableCard (the nested choice of state word); game.css reduced-motion rule for .bf-card.bf-choosable.",
+   "affects": "Players in combat with spells",
+   "severity": "Low",
+   "why": "The lean, dimming and lines still show most of it."
+  },
+  {
+   "id": "F-CARD-12",
+   "title": "A blocked attacker has no state of its own",
+   "seen": "Nothing on an attacker says it has been blocked; only the line to its blocker does.",
+   "evidence": "SOURCE: Board.tsx tableCard (no class or word for it).",
+   "affects": "Attacker and defender on crowded boards",
+   "severity": "Low",
+   "why": "Depends on the arrows being readable (another inventory)."
+  },
+  {
+   "id": "F-CARD-13",
+   "title": "Different protections share one picture",
+   "seen": "\"Hexproof\" and \"hexproof from black\" are the same shield. Protection from creatures, from artifacts, from everything and from a card type are all the same steel shield; only the five colours are told apart. The difference is in the tooltip words only.",
+   "evidence": "SOURCE: marks.tsx cardMarks (hexproof branch) and protectionShield.",
+   "affects": "Players deciding what can target or block",
+   "severity": "Low",
+   "why": "The mark is there to answer \"can I target this\" and does not for these cases."
+  },
+  {
+   "id": "F-CARD-14",
+   "title": "Owner of a controlled card is never shown",
+   "seen": "After a control change the card sits on the new controller's side and the close-up's \"Whose\" names the controller. The owner is sent and shown nowhere.",
+   "evidence": "SOURCE: GameScreen.tsx InspectFacts; ViewerSnapshot.java describe (`owner`).",
+   "affects": "Games with control effects",
+   "severity": "Low",
+   "why": "Matters for bounce and end-of-game effects."
+  },
+  {
+   "id": "F-CARD-15",
+   "title": "Dungeons completed are sent and never shown",
+   "seen": "`dungeonsCompleted` is read into the page's data and used by no screen piece.",
+   "evidence": "RUN: search of frontend/src for the name finds only match.ts. ",
+   "affects": "Players of venture decks",
+   "severity": "Low",
+   "why": "Some cards count completed dungeons."
+  },
+  {
+   "id": "F-CARD-16",
+   "title": "Regeneration shield count is not drawn",
+   "seen": "Two shields look the same as one; the number is only in the tooltip. Prevent-next, ward and counters do draw their number.",
+   "evidence": "SOURCE: CardBadges.tsx CardBadgesView (REGEN_SHIELD has no number).",
+   "affects": "Rare",
+   "severity": "Low",
+   "why": "Inconsistent with the other counted marks."
+  },
+  {
+   "id": "F-CARD-17",
+   "title": "Counters without a picture read as two letters",
+   "seen": "Any counter kind outside the eight drawn ones is a grey badge with its first two letters: keyword counters (\"Vi\", \"Fl\"), a battle's defense (\"DE\"), and every other named kind. Kinds that start alike cannot be told apart.",
+   "evidence": "SOURCE: CardBadges.tsx Glyph and COUNTER_KIND; spec 0076 As built.",
+   "affects": "Decks using other counters (many)",
+   "severity": "Medium",
+   "why": "Eight kinds are drawn; the game has many more (THINK: the full count is the card register's job)."
+  },
+  {
+   "id": "F-CARD-18",
+   "title": "Three icon style families and three picture boxes for the same job",
+   "seen": "Card counters are white flat glyphs on coloured discs (20 box); card squares are multi-colour drawings on a dark gold square (24 box); player badges are single-colour pictures on a dark disc with a coloured rim (24 box centred on zero); cost signs are thin strokes in a dark disc; mana is raster PNG. The same idea is drawn twice differently: shield (counter, regeneration, protection, prevent, hexproof), the Ring (card square and player badge), lightning (charge counter, energy, spells this turn).",
+   "evidence": "SOURCE: CardBadges.tsx GLYPH; marks.tsx PICTURE; playerMarks.tsx COUNT_LOOK; PaySign.tsx ICON; thisTurn.tsx.",
+   "affects": "Visual consistency (master prompt section 3)",
+   "severity": "Medium",
+   "why": "Each phase added its own set; there is no shared icon library or file."
+  },
+  {
+   "id": "F-CARD-19",
+   "title": "Game-screen colours are almost all raw values",
+   "seen": "No semantic colour tokens exist. battlefield.css has 300 colour declarations with raw values against 40 token-only; game.css 727 against 8; 163 and 293 distinct hex colours. Mark pictures carry 45 more in code.",
+   "evidence": "RUN: scratch script g2card-tokens.py (counts above).",
+   "affects": "Every future change to the look",
+   "severity": "Medium",
+   "why": "A standard cannot propagate (master prompt section 3) until meanings have names."
+  },
+  {
+   "id": "F-CARD-20",
+   "title": "Inter is named for mark numbers but is not a token and is not shipped",
+   "seen": "Badge numbers, the ward number and the prevent number ask for Inter by name. The shipped fonts are Barlow Condensed and the card-title font only.",
+   "evidence": "SOURCE: battlefield.css .bf-badges, .bf-badge-n, .bf-mark-prevent .bf-prevent-n; marks.tsx MarkIcon; assets/fonts listing. THINK: effect on screen not measured.",
+   "affects": "Readability of the smallest numbers; machine-to-machine differences",
+   "severity": "Low",
+   "why": "The smallest text on the board has the least controlled font."
+  },
+  {
+   "id": "F-CARD-21",
+   "title": "Mark and badge sizes have no named token and no minimum",
+   "seen": "Marks are 0.17 and badges 0.15 of the card's height, written as numbers in CSS and again in code (MARK_H, BADGE_H). UI-008 covers player pictures and deck icons only, so these sizes are not under any standard. On a crowded row at 1920x1080 a mark can be about 15 to 20 pixels (THINK: from the fractions; not measured on screen).",
+   "evidence": "SOURCE: battlefield.css .bf-mark, .bf-badge; CardBadges.tsx MARK_H, BADGE_H; AGENTS.md UI-008; pictureSizes.ts.",
+   "affects": "Legibility on crowded boards",
+   "severity": "Medium",
+   "why": "Needs real measurement at Gate 2 screenshots."
+  },
+  {
+   "id": "F-CARD-22",
+   "title": "The other face of a two-faced card cannot be inspected in a game",
+   "seen": "The game close-up shows the face that is up. The faces' names are sent, but there is no \"turn over\" as the deck page has.",
+   "evidence": "SOURCE: GameScreen.tsx Inspect; frontend/src/CardZoom.tsx (deck page only).",
+   "affects": "Players facing transforming cards",
+   "severity": "Medium",
+   "why": "A player cannot read what a card will become."
+  },
+  {
+   "id": "F-CARD-23",
+   "title": "Mulligan count disappears after the opening hand",
+   "seen": "Sent all game; shown only in the opening-hand window.",
+   "evidence": "SOURCE: OpeningHand.tsx; no use in the plate (GameScreen.tsx).",
+   "affects": "Minor",
+   "severity": "Low",
+   "why": "Public information, rarely needed later."
+  },
+  {
+   "id": "F-CARD-24",
+   "title": "Rules text exists only inside the picture",
+   "seen": "No rules text is sent. A card or token without a picture, and any reader who cannot read the scan, has only name, type, size and keywords.",
+   "evidence": "SOURCE: ViewerSnapshot.java describe; GameScreen.tsx Inspect (\"No picture\" box).",
+   "affects": "Tokens without art, screen-reader users",
+   "severity": "Medium",
+   "why": "Limits every \"explain it in the close-up\" item in the backlog."
+  }
+ ],
+ "keep": [
+  "The two-shape language from spec 0076: a round badge with a number is something you count, a gold-rimmed square is something the card is. Colour always comes with a picture inside the marks.",
+  "Everything shown is read from what the game sends (keywords now, never printed text), so Humility and similar effects are right.",
+  "Marks keep clear of the name, the size, the state word, the zZz, mana symbols and the pile count, and never make a card jump (Phase 10).",
+  "Rise, settle and shrink for marks that arrive and end (spec 0085); a click hurries it; reduced motion shows the mark without movement.",
+  "Fold order: gained keywords fold first; protection, hexproof, ward and indestructible stay (owner's rule).",
+  "Targeted versus pickable by shape (corner brackets versus breath), spec 0088: a non-colour cue that works.",
+  "State words on the card (TAPPED, ATTACKING, BLOCKING, TARGET): text, not colour.",
+  "Corner signs for costs (spec 0070): a picture per cost, on the card, no popup.",
+  "Soulbond (spec 0111) as the model for a status: sent by the game, a mark on the card, a relationship you can point at, and a line in the close-up.",
+  "Counter origins (spec 0045) and the written-out counter words in the close-up.",
+  "Aura and Equipment tabs and held-card tabs on the host's edge.",
+  "Player plate pieces: life shield, poison ring of ten, prevent badge, crown on the face, this-turn counts, the tray's one list with plain-words rules.",
+  "Hidden information: nothing of a hidden card is sent; a face-down creature shows only what the rules make public.",
+  "Text sizes in windows and plates already come from the --pa-size steps (158 of 163 in game.css), and card text scales with the card.",
+  "UI-008 picture sizes for faces (56 plate, 40 stack, 28 report rows)."
+ ],
+ "notCovered": [
+  "No screenshots and nothing seen on the running app: no server or Docker was started, by instruction. Every \"how it looks\" line is from the stylesheets and code (SOURCE), not from a screen.",
+  "The exact overlap in F-CARD-05 and real pixel sizes of marks at 1920x1080 and larger (F-CARD-21) need the real board (/dev/board).",
+  "Contrast ratios were not measured.",
+  "Hand, stack, tray and pile states are listed but not explored in depth (the stack and windows belong to other inventories). Arrows and lines, layers, windows and messages, and the card register were left to the other agents.",
+  "Whether the game engine can supply each missing status in section 5 (which call gives \"goaded\" and so on) was not traced; that table says only what Arena sends and shows today.",
+  "Spectator and second-seat differences were read in the worker code only, not compared on two screens.",
+  "Keyboard and screen-reader behaviour of marks beyond what the labels and titles show in code."
+ ]
+}
