@@ -195,7 +195,8 @@ test("a planeswalker ability is paid for, and modal cards ask which mode", async
       },
       {
         name: "the modal choice",
-        heading: /Choose a mode/,
+        // Spec 0169 Amendment 1 (Decision 23): the title is the card's own words.
+        heading: /^Choose one$/,
         shot: "test-results/seen/choose-mode.png",
         check: async (panel: Locator) => {
           // Alley Evasion is "choose one —", and the two modes do
