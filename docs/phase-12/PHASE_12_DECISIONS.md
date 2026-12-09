@@ -185,3 +185,26 @@ rules file, screenshots, the visual guide.
 
 The plan (`PHASE_12_PLAN.md`) is approved. The Gate 2 inventory may start. Gate 2 is read-only:
 real screenshots, the card register and the list of gaps. No game code changes.
+
+## Decision 16 — Gate 2 approved
+
+**Owner, by prompt, 2026-12-09:** "Approve Gate 2."
+
+The inventory (`PHASE_12_GATE_2.md` and `inventory/`) is complete enough to move on. Discovery
+continues. The approved bugs are fixed first (Decision 13); the layer standard (Gate 4) is
+designed next.
+
+## Decision 17 — Canvas 3: all seven bugs fixed now
+
+**Owner, by prompt, 2026-12-09, Canvas 3 v1:** B1, B2, B3, B4, B5, B6 and B7, all chosen.
+
+- B1 turn header: the approved words "Opponent's turn".
+- B2 play log: the countered line survives an empty stack.
+- B3 cast button: a spell shows its mana cost; the extra cost stays in the words (checked on a
+  flashback and an escape card).
+- B4 the result window closes any open report and sits above it.
+- B5 equipping asks once; a bubble with nothing to offer is not drawn.
+- B6 the mode bubble's passing hint only when passing is possible.
+- B7 the Forge integrity check reads the pinned source tree and hashes committed bytes (tool).
+
+Scope: exactly these seven, as drawn on Canvas 3; nothing else changes. Built as spec 0169.

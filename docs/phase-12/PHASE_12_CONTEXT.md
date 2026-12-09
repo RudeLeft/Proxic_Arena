@@ -4,7 +4,7 @@
 not the source of truth; these files are. Read this file, then the ones it links, at the start of
 every session, after any context loss, before asking the owner anything, and before changing code.
 
-Last updated: 2026-12-09 (Gate 2 package ready for the owner: `PHASE_12_GATE_2.md`, Canvas 3).
+Last updated: 2026-12-09 (Gate 2 approved; the first bug batch, spec 0169, is being built).
 
 ## The files
 
@@ -48,7 +48,7 @@ These records are in `docs/phase-12/`, on GitHub with the code (Decision 14). Th
 
 ## Where things stand
 
-- **Gate:** 2 package sent to the owner 2026-12-09; waiting for Gate 2 approval and the Canvas 3 answers (B1-B7). Still read-only: no production change made.
+- **Gate:** 2 approved 2026-12-09 (Decision 16). **Now: building spec 0169 (Canvas 3, bugs B1-B7, Decision 17) on branch `p12-bugs`; designing Gate 4 (layers) next.**
 - **Code state:** branch `p12` in `.worktrees/p12`, equal to main at 76621859 (1.91.1). No
   production change made. Next spec number: 0169.
 - **Done so far (all read-only):**
@@ -63,9 +63,9 @@ These records are in `docs/phase-12/`, on GitHub with the code (Decision 14). Th
     register's first real version built (Finding 7: 389 behaviour groups, 24 unknown, 93
     unsupported, 406 excluded).
 - **Order of work:** bugs first, then standard by standard, each released once approved (Decision 13).
-- **Waiting on the owner:** Gate 2 approval; Canvas 3 (which bugs to fix now).
+- **Waiting on the owner:** nothing until spec 0169 comes back with screenshots.
 - **Real-screen check done** (Finding 8): 188 screenshots in `local/notes/phase-12/shots/`, results in `inventory/on-screen.md`.
-- **Phase 11 baseline on this build:** being taken into `local/notes/phase-12/baseline/1.91.1-stack-b/` with `ci/measure.mjs touched`.
+- **Phase 11 baseline on this build:** taken 2026-12-09 into `local/notes/phase-12/baseline/1.91.1-stack-b/` (redraw-bench, redraw-game, repaint, busy-board; 3 runs each). Compare every Phase 12 build against it with `node ci/measure.mjs compare <after>/<measure> --against <that>/<measure>`.
 - **Next authorized action:** finish Gate 2 (read-only): the real-screen check, then the Gate 2
   package for the owner (inventory summary, the first bug batch per Decision 13, priorities). Was: real
   screenshots of every battlefield component family, the behaviour groups for the card register,
