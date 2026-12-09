@@ -262,3 +262,15 @@ in chat first, then "resolve now", then Peek.
 
 **Gate 4 is approved with Decisions 18-22.** The approved standard is written in
 `PHASE_12_APPROVED_STANDARDS.md`; the build is spec 0170.
+
+## Decision 23 — A choose-one bubble says what the card says, and no more
+
+**Owner, by prompt, 2026-12-09, Canvas 5 v1, option C:** "I like C it follows what is on the card.
+We should make that a rule. Keep in mind some choices may be confusing and we may want a sentence
+or two to better explain the choices but i think for this it should be a simple choice."
+
+The bubble's title is the card's own words ("Choose one", "Choose two", "Choose one or both"),
+then the options; no sentence by default. Where the choices are confusing, a sentence or two may
+explain them. This is a rule for every choose-one / choose-two card (about 1,100) and goes into
+the words standard (Gate 5) as its first entry; it ships first in spec 0169 (Amendment 1) and
+1.92.0 (owner: "Release 1.92.0 with the wording").
