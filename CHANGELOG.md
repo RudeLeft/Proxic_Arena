@@ -4,6 +4,18 @@ What changed for players and for whoever runs the server, in plain
 words, newest first. Each release on GitHub carries the same notes
 (1.43.0 was not published on its own: its notes are in 1.44.0's).
 
+## 1.92.0 — 2026-12-09
+
+Phase 12 begins: seven game-screen fixes, and choose-one bubbles that say what the card says.
+
+- **The turn header fits.** It now reads "Opponent's turn" instead of being cut off mid-word.
+- **Countered spells show in the play log.** The "was countered" line no longer goes missing.
+- **Spells with an extra cost show their mana cost.** Deadly Dispute, Village Rites, Tormenting Voice and about 215 others now show {1}{B}-style costs on the cast button, with the extra cost in the words. Escape spells too.
+- **"You won" is never covered.** An open report window closes when the game ends, so the banner's buttons are clear.
+- **Equipping asks once.** The empty second question after you click the creature is gone.
+- **Choose-one bubbles say what the card says.** "Choose one", "Choose two", "Choose one or both" and so on, then the options, with no extra sentence. The word "mode" is gone.
+- The Forge integrity check now runs from any copy of the project and lists the approved patches (for whoever runs the checks).
+
 ## 1.91.1 — 2026-12-07
 
 A fix on the Hall of Champions.

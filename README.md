@@ -6,7 +6,7 @@ exported by Proxic Deck Builder, and play a real game of Magic
 adjudicated by Forge — not by a hand-written approximation of the
 rules.
 
-**Version 1.91.1 (2026-12-07).** The main build was completed in 1.1.0,
+**Version 1.92.0 (2026-12-09).** The main build was completed in 1.1.0,
 with every question Forge can ask answered (Phase 8); 1.2.0 added the
 redesigned lobby with avatars, a friendlier chat and card close-ups in
 the Deck Depot; 1.3.0 added online/away badges, the Hall of Champions,
@@ -115,7 +115,8 @@ it pays and adds a play log and a floating window to the game chat;
 1.89.1 keeps lands still when some creatures stay home in combat, words the trample-over-planeswalkers split plainly, and widens the Lobby, Hall and Deck Depot again with Account and Admin centred;
 1.90.0 takes WebP card pictures only, keeps the page bar at the top of every page, and fits every badge on the Account page;
 1.91.0 gives every player picture and deck icon one of five standard sizes, with rank rings around the picture;
-1.91.1 keeps the Hall's "How rating works" words from being cut off.
+1.91.1 keeps the Hall's "How rating works" words from being cut off;
+1.92.0 opens Phase 12 with seven game-screen fixes and choose-one bubbles that say what the card says.
 Two players
 play a real game of Magic, run by Forge, on a graphical battlefield in
 the style of MTG Arena — cards clicked to play, target, attack and
@@ -132,7 +133,7 @@ code, data and connection at once and keeps what it read, pictures are
 WebP, a slow or dropped connection catches up and a dropped player pauses
 the game -- measured before and after in Chromium and WebKit, with
 Firefox in CI. Its exit gate lists what was not met. 1.77.0 released
-2026-11-29, and the feature specs since then shipped in 1.78.0-1.91.1; no
+2026-11-29, and the feature specs since then shipped in 1.78.0-1.92.0; no
 phase was active until Phase 12 (Battlefield Standardization) began on
 2026-12-08 (`PHASE_12_BATTLEFIELD_STANDARDIZATION_LOCKED.md`).
 
