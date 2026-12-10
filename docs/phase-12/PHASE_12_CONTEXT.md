@@ -65,13 +65,17 @@ These records are in `docs/phase-12/`, on GitHub with the code (Decision 14). Th
     unsupported, 406 excluded).
 - **Order of work:** bugs first, then standard by standard, each released once approved (Decision 13).
 - **Waiting on the owner:** spec 0170's release OK (1.93.0); nothing else.
-- **Raised by the owner 2026-12-09, for Gate 6 (clicks):** what a question window points at. A window about a
+- **Raised by the owner 2026-12-09, for Gate 6 (clicks): "where question windows point".** The owner's
+  case: equip Bonesplitter (turn 7) and the window points at the empty stack. Today a window about a
   card on the table sits beside it only if it clears the stack column, the cards the question needs
   clicked and the table edge (`anchorByCard`, spec 0057 item 6); otherwise it falls back to the stack's
-  spot and points at it even when the stack is empty. Cards in the front line's right end (spec
-  0163/0164: equipment such as Bonesplitter) never pass, so their windows always point at the empty
-  stack. Owner's screenshot: equip Bonesplitter, turn 7. Canvas owed at Gate 6, with the real-screen
-  cases (creature in the middle, creature at the edge, equipment).
+  spot and points there even when the stack is empty. Cards at the front line's right end (spec
+  0163/0164, e.g. equipment) never pass. **Scope (owner): every window that points, not this one**
+  -- the question, choice, number, name, choose-one, dice, sector, sprocket, crank, dungeon, trigger
+  confirm and copy-target windows, and the action pop-up -- for every place the card can be: hand,
+  middle of the table, table edge, the right-end column, the stack, a card being cast, and a question
+  about no card at all. The standard says what each points at, and what happens when there's no room.
+  Canvas owed at Gate 6 with real-screen cases.
 - **Real-screen check done** (Finding 8): 188 screenshots in `local/notes/phase-12/shots/`, results in `inventory/on-screen.md`.
 - **Phase 11 baseline on this build:** taken 2026-12-09 into `local/notes/phase-12/baseline/1.91.1-stack-b/` (redraw-bench, redraw-game, repaint, busy-board; 3 runs each). Compare every Phase 12 build against it with `node ci/measure.mjs compare <after>/<measure> --against <that>/<measure>`.
 - **Next authorized action:** finish Gate 2 (read-only): the real-screen check, then the Gate 2
