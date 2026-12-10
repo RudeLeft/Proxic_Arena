@@ -4,6 +4,19 @@ What changed for players and for whoever runs the server, in plain
 words, newest first. Each release on GitHub carries the same notes
 (1.43.0 was not published on its own: its notes are in 1.44.0's).
 
+## 1.95.0 — 2026-12-10
+
+Phase 12's third standard: the game screen speaks one way.
+
+- **Reports sit in a column at the top left**, beside GAME CHAT. The newest is open, older ones fold to one line, and at most three stay. Older ones go to the play log, with an "earlier · in the play log" link. × closes one report; CLOSE closes them all.
+- **Each report says who and which card once** ("Pat · Opt"), then one short sentence.
+- **Point at a picture in a report to see the card big.** A face-down card stays face-down. Clicking a picture still lights where the card is now.
+- **Shorter target windows.** When the card is already big on screen, the window doesn't repeat its text. Equipping reads "Equip Bonesplitter". "Target", "may", "up to" and each target's own amount (Arc Trail's 2 and 1) are always kept.
+- **Copies of one trigger share one window**, like "Deal 1 damage, twice". Click a target to aim them all, use "Choose each one" to aim them one by one, or decline them all at once. Yes/no copies offer "Yes to both", "Choose each one" and "No to both". The game windows have no tick boxes any more.
+- **One set of words everywhere.** Choose (not pick or select), battlefield (not board or in play), the other player's name instead of seat numbers, and straight apostrophes. Turn numbers and progress ("1 of 2") are digits.
+- **A game that fails now says** "Something went wrong, so this game has no winner. The admins have the details." The Admin page shows those details: the card, the turn, the step and what was on the stack.
+- A new check stops retired words from coming back (for whoever runs the checks).
+
 ## 1.94.0 — 2026-12-10
 
 Phase 12's second standard: the game screen has one look, and each colour means one thing.
