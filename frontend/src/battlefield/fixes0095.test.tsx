@@ -277,9 +277,13 @@ describe("5 · the waiting plate's glow is two still shadows whose opacity breat
       return at < 0 ? "" : css.slice(at, css.indexOf("}", at));
     };
     expect(block(".gs-seat-deciding::before")).toMatch(/animation-name: gs-deciding-strong/);
-    expect(block(".gs-seat-deciding::before")).toMatch(/0 0 22px rgb\(217 178 106 \/ 45%\)/);
+    expect(block(".gs-seat-deciding::before")).toMatch(
+      /0 0 22px rgb\(var\(--c-gold-line-rgb\) \/ 45%\)/,
+    );
     expect(block(".gs-seat-deciding::after")).toMatch(/animation-name: gs-deciding-soft/);
-    expect(block(".gs-seat-deciding::after")).toMatch(/0 0 8px rgb\(217 178 106 \/ 15%\)/);
+    expect(block(".gs-seat-deciding::after")).toMatch(
+      /0 0 8px rgb\(var\(--c-gold-line-rgb\) \/ 15%\)/,
+    );
     expect(css).toMatch(/\.gs-seat-deciding::after \{[\s\S]*?inset: -2px -1px -1px;/);
     // The step ladder's gem: a still shadow; only its transform moves.
     expect(css).toMatch(/\.gs-gem \{[^}]*box-shadow: 0 0 10px[^}]*transition: transform/);

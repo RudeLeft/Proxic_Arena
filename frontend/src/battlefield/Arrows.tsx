@@ -6,24 +6,41 @@
 import type { ReactNode } from "react";
 import { bladePath, pathOf, routeAt, type Route } from "./effects";
 import type { Point } from "./motion";
+import { COLOUR } from "./colours";
 
 const f1 = (n: number) => n.toFixed(1);
 
 /** Gold: a spell's beam and its ripple (LINE_THEME.target). */
-const GOLD = { aura: "#f0a830", body: "#f4c25e", flow: "#fffaf0", ring: "#ffe39a" } as const;
+const GOLD = {
+  aura: COLOUR.gold74,
+  body: COLOUR.gold81b,
+  flow: COLOUR.gold98,
+  ring: COLOUR.gold91b,
+} as const;
 
 /**
  * Spec 0100, item 7 (combat Q2 A, reworked) -- the other player's beams:
- * cool blue-violet (beam #8f9cff, flow #e4e8ff), corners #aeb8ff (Sight).
+ * magenta since spec 0171 (Decision 25; was blue-violet #8f9cff, which could pass for the
+ * block blue): beam `theirs`, flow `theirsCore`, corners `theirs` (Sight).
  */
-const THEIRS = { aura: "#8f9cff", body: "#8f9cff", flow: "#e4e8ff", ring: "#c9d0ff" } as const;
+export const THEIRS_BEAM = {
+  aura: COLOUR.theirs,
+  body: COLOUR.theirs,
+  flow: COLOUR.theirsCore,
+  ring: COLOUR.theirsRing,
+} as const;
 
 /** Spec 0100, item 3 -- an evoked spell's grey beam to its caster's graveyard (canvas #8d9a92 / #d5dcd8). */
-const GREY = { aura: "#8d9a92", body: "#aab4ae", flow: "#d5dcd8", ring: "#d5dcd8" } as const;
+const GREY = {
+  aura: COLOUR.grey62,
+  body: COLOUR.grey72,
+  flow: COLOUR.moss86,
+  ring: COLOUR.moss86,
+} as const;
 
 /** A beam's colours: yours, the other player's, or an evoked spell's grey. */
 export type BeamTone = "mine" | "theirs" | "grey";
-const TONES = { mine: GOLD, theirs: THEIRS, grey: GREY } as const;
+const TONES = { mine: GOLD, theirs: THEIRS_BEAM, grey: GREY } as const;
 
 /**
  * Spec 0069, item 1 (A2 · Molten blade): thick at the attacker, a white-hot
@@ -57,41 +74,41 @@ export function AttackBlade({
           x2={tip.x}
           y2={tip.y}
         >
-          <stop offset="0" stopColor="#d6380c" />
-          <stop offset="0.4" stopColor="#ff6a1c" />
-          <stop offset="0.8" stopColor="#ffb547" />
-          <stop offset="1" stopColor="#fff3c8" />
+          <stop offset="0" stopColor={COLOUR.red48} />
+          <stop offset="0.4" stopColor={COLOUR.orange63} />
+          <stop offset="0.8" stopColor={COLOUR.gold79b} />
+          <stop offset="1" stopColor={COLOUR.gold96} />
         </linearGradient>
       </defs>
       {shadow}
       <path
         d={bladePath(route, w * 7)}
         className="bf-blade-haze"
-        style={{ fill: "#ff5a1f" }}
+        style={{ fill: COLOUR.attackGlow }}
         filter="url(#bf-heat)"
       />
       <path
         d={bladePath(route, w * 4.2)}
         className="bf-blade-glow"
-        style={{ fill: "#ff7a3d" }}
+        style={{ fill: COLOUR.orange66 }}
         filter="url(#bf-glow)"
       />
       <path
         d={bladePath(route, w * 3.6)}
         className="bf-blade-body"
         style={{ fill: `url(#${uid}-m)` }}
-        stroke="#ffd59a"
+        stroke={COLOUR.gold88}
         strokeWidth={w * 0.18}
       />
       <path
         d={bladePath(route, w * 1.5)}
-        style={{ fill: "#fff1d0" }}
+        style={{ fill: COLOUR.gold96c }}
         opacity={0.85}
         filter="url(#bf-soft)"
       />
       {embers.map((i) => (
         <g key={i} className="bf-blade-ember" style={{ animationDelay: `${-i * 0.23}s` }}>
-          <circle r={w * (0.32 + (i % 3) * 0.1)} fill={i % 2 ? "#ffd27a" : "#ff8a3d"}>
+          <circle r={w * (0.32 + (i % 3) * 0.1)} fill={i % 2 ? COLOUR.gold86c : COLOUR.orange69}>
             <animateMotion
               dur="1.6s"
               begin={`${-i * 0.23}s`}
@@ -150,7 +167,7 @@ export function Ripple({
             <circle
               cy={-r}
               r={w * 0.35}
-              fill="#fff4d6"
+              fill={COLOUR.gold96c}
               className="bf-ripple-spark"
               style={{
                 animationDelay: `${(i % 4) * 0.3}s`,
@@ -192,7 +209,12 @@ function BeamLife({ d, w, tone }: { d: string; w: number; tone: BeamTone }) {
   if (tone === "mine")
     return (
       <g className="bf-beam-glint" data-glint="true">
-        <circle r={w * 1.1} fill="#fff4d0" className="bf-beam-glint-dot" filter="url(#bf-glow)">
+        <circle
+          r={w * 1.1}
+          fill={COLOUR.gold96b}
+          className="bf-beam-glint-dot"
+          filter="url(#bf-glow)"
+        >
           <animateMotion
             dur="2.2s"
             repeatCount="indefinite"
@@ -211,8 +233,8 @@ function BeamLife({ d, w, tone }: { d: string; w: number; tone: BeamTone }) {
         <circle
           key={i}
           r={w * 0.55}
-          fill="#f4f5ff"
-          stroke="#8f9cff"
+          fill={COLOUR.theirsCore}
+          stroke={COLOUR.theirs}
           strokeWidth={w * 0.25}
           className="bf-beam-mote"
           style={{ animationDelay: `${-i * 0.72}s` }}
@@ -229,9 +251,15 @@ function Share({ at, w, n }: { at: Point; w: number; n: number }) {
   const r = w * 3.4;
   return (
     <g className="bf-beam-share" data-share={n} transform={`translate(${f1(at.x)} ${f1(at.y)})`}>
-      <circle r={r} fill="#e9b54a" stroke="#10161b" strokeWidth={w * 0.6} />
-      <circle r={r * 0.82} fill="#f6d68a" opacity={0.55} />
-      <text dy="0.36em" textAnchor="middle" fontSize={r * 1.25} fontWeight={800} fill="#1a1206">
+      <circle r={r} fill={COLOUR.gold77} stroke={COLOUR.slate7} strokeWidth={w * 0.6} />
+      <circle r={r * 0.82} fill={COLOUR.gold86} opacity={0.55} />
+      <text
+        dy="0.36em"
+        textAnchor="middle"
+        fontSize={r * 1.25}
+        fontWeight={800}
+        fill={COLOUR.gold6}
+      >
         {n}
       </text>
     </g>
@@ -310,19 +338,19 @@ export function SwordsMark({ count }: { count?: number | undefined }) {
     <g key={turn} transform={`rotate(${turn})`}>
       <g className={cls}>
         <path d="M0 -8.5 L1.3 -6.8 L1.3 3 L-1.3 3 L-1.3 -6.8 Z" fill="url(#bf-steel)" />
-        <rect x={-3.6} y={3} width={7.2} height={1.6} rx={0.8} fill="#e0a44a" />
-        <rect x={-0.9} y={4.6} width={1.8} height={3.2} fill="#b98a4a" />
+        <rect x={-3.6} y={3} width={7.2} height={1.6} rx={0.8} fill={COLOUR.goldEdge} />
+        <rect x={-0.9} y={4.6} width={1.8} height={3.2} fill={COLOUR.orange61} />
       </g>
     </g>
   );
   return (
     <g className="bf-swords-mark">
-      <circle r={12.5} className="bf-swords-halo" fill="#3aa8ff" filter="url(#bf-glow)" />
+      <circle r={12.5} className="bf-swords-halo" fill={COLOUR.block} filter="url(#bf-glow)" />
       <path
         className="bf-swords-shield"
         d="M0 -11.5 L9.5 -8 Q9.5 4 0 11.5 Q-9.5 4 -9.5 -8 Z"
         fill="url(#bf-shield)"
-        stroke="#8fd3ff"
+        stroke={COLOUR.blue82}
         strokeWidth={1.4}
         strokeLinejoin="round"
       />
@@ -334,15 +362,15 @@ export function SwordsMark({ count }: { count?: number | undefined }) {
             key={t}
             transform={`rotate(${t})`}
             d="M0 -2.2 L0.6 -6.5 L0 -8.4 L-0.6 -6.5 Z"
-            fill="#fff4d6"
+            fill={COLOUR.gold96c}
           />
         ))}
-        <circle r={2} fill="#fff" />
+        <circle r={2} fill={COLOUR.white} />
       </g>
       {count !== undefined && (
         <g className="bf-swords-count" transform="translate(11 -7)" data-count={count}>
-          <circle r={6.8} fill="#0f1a26" stroke="#8fd3ff" strokeWidth={1.2} />
-          <text dy="0.36em" textAnchor="middle" fontSize={9.5} fontWeight={800} fill="#ffffff">
+          <circle r={6.8} fill={COLOUR.slate7b} stroke={COLOUR.blue82} strokeWidth={1.2} />
+          <text dy="0.36em" textAnchor="middle" fontSize={9.5} fontWeight={800} fill={COLOUR.white}>
             {count}
           </text>
         </g>
@@ -352,7 +380,7 @@ export function SwordsMark({ count }: { count?: number | undefined }) {
           key={t}
           transform={`rotate(${t})`}
           d="M0 2.6 L0 -8"
-          stroke="#fff"
+          stroke={COLOUR.white}
           strokeWidth={0.9}
           pathLength={1}
           fill="none"

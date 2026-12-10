@@ -12,7 +12,7 @@
 // options Forge sent; what a viewer may not see was never sent (§7.45).
 
 import { Breath } from "./Breath";
-import { useKeyOwner } from "./keys";
+import { useFocusBy, useKeyOwner } from "./keys";
 import { ESCAPE_ORDER, SPACE_ORDER } from "./layers";
 import { PopOut } from "./PopOut";
 import { AimPointer } from "./AimPointer";
@@ -280,6 +280,8 @@ import {
 } from "./combatPlan";
 import { useVoiceClick } from "../voiceClick";
 import "./game.css";
+import { COLOUR, tint } from "./colours";
+import { CLOSE_PATH, CloseMark } from "./CloseMark";
 
 /** Spec 0005 — the response window on your own spell or trigger (spec 0035, owner 2026-10-29: 5 s). */
 const RESPONSE_WINDOW_MS = 5000; // not paced: a wait (spec 0106)
@@ -366,6 +368,8 @@ export function GameScreen({
   const [resultAside, setResultAside] = useState(false);
   // Spec 0103, item 6 (Q7 A) -- "Bigger text", from this browser (proxic.biggerText).
   const [bigger, setBigger] = useBiggerText();
+  // Spec 0171 -- the keyboard ring on a typing box waits for the Tab key.
+  useFocusBy();
   // Shown only when it lasts: a refresh or a blip is not news (owner 2026-10-24).
   // P11-D6 (spec 0119; owner answer 4) -- or an open connection silent for
   // 5 s (match.ts SILENCE_MS): the notice after the same settle, ~6.5 s.
@@ -3981,8 +3985,8 @@ function usePlateEnd(
         play(
           el.querySelector(".gs-poison"),
           [
-            { filter: "drop-shadow(0 0 0 rgb(110 230 120 / 0%))" },
-            { filter: "drop-shadow(0 0 14px rgb(110 230 120 / 90%))" },
+            { filter: `drop-shadow(0 0 0 ${tint(COLOUR.green83, 0)})` },
+            { filter: `drop-shadow(0 0 14px ${tint(COLOUR.green83, 0.9)})` },
           ],
           BREAK_AT,
           400,
@@ -3996,10 +4000,11 @@ function usePlateEnd(
     play(
       el,
       [
-        { boxShadow: "inset 0 1px 0 rgb(255 255 255 / 6%), 0 0 0 0 rgb(240 196 106 / 0%)" },
         {
-          boxShadow:
-            "inset 0 1px 0 rgb(255 255 255 / 6%), 0 0 0 1.6px rgb(240 196 106 / 68%), 0 0 27px rgb(240 196 106 / 44%)",
+          boxShadow: `inset 0 1px 0 ${tint(COLOUR.white, 0.06)}, 0 0 0 0 ${tint(COLOUR.gold, 0)}`,
+        },
+        {
+          boxShadow: `inset 0 1px 0 ${tint(COLOUR.white, 0.06)}, 0 0 0 1.6px ${tint(COLOUR.gold, 0.68)}, 0 0 27px ${tint(COLOUR.gold, 0.44)}`,
         },
       ],
       FLARE_AT,
@@ -4009,8 +4014,8 @@ function usePlateEnd(
     play(
       life?.querySelector(".gs-life-shield"),
       [
-        { filter: "drop-shadow(0 0 0 rgb(255 214 120 / 0%))" },
-        { filter: "drop-shadow(0 0 10px rgb(255 214 120 / 100%))" },
+        { filter: `drop-shadow(0 0 0 ${tint(COLOUR.gold87, 0)})` },
+        { filter: `drop-shadow(0 0 10px ${COLOUR.gold87})` },
       ],
       FLARE_AT,
       GLOW_MS,
@@ -4310,7 +4315,7 @@ function SeatBlockView({
               <svg className="gs-life-crack" viewBox="0 0 55 65" preserveAspectRatio="none">
                 <g
                   fill="none"
-                  stroke="#fff3df"
+                  stroke={COLOUR.orange96}
                   strokeWidth="1.7"
                   strokeLinecap="round"
                   strokeLinejoin="round"
@@ -4481,9 +4486,9 @@ function CurseTab({ card, glowing }: { card: SnapshotCard; glowing: string | nul
     if (!glowing || !el || typeof el.animate !== "function") return undefined;
     const glow = el.animate(
       [
-        { boxShadow: "-1px 0 3px rgb(0 0 0 / 50%)" },
-        { boxShadow: "0 0 16px 5px rgb(241 195 106 / 90%)", offset: 0.5 },
-        { boxShadow: "-1px 0 3px rgb(0 0 0 / 50%)" },
+        { boxShadow: `-1px 0 3px ${tint(COLOUR.black, 0.5)}` },
+        { boxShadow: `0 0 16px 5px ${tint(COLOUR.gold, 0.9)}`, offset: 0.5 },
+        { boxShadow: `-1px 0 3px ${tint(COLOUR.black, 0.5)}` },
       ],
       { duration: paced(600), easing: "ease-in-out" },
     );
@@ -4536,7 +4541,7 @@ const EMBLEM = {
   resolve: "M12 4v11M7 10l5 5 5-5M6 20h12",
   sword: "M14.5 17.5L4 7V4h3l10.5 10.5M13 19l6-6M16 16l4 4",
   shield: "M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z",
-  cancel: "M7 7l10 10M17 7L7 17",
+  cancel: CLOSE_PATH,
   wait: "M7 4h10M7 20h10M8 4c0 5 8 5 8 8s-8 3-8 8M16 4c0 5-8 5-8 8s8 3 8 8",
   flag: "M6 21V4M6 4h11l-2.5 4L17 12H6",
   ask: "M12 19V6M6 11l6-6 6 6",
@@ -5256,10 +5261,10 @@ function ControlChain({ control }: { control: NonNullable<PlateFacts["control"]>
             <path
               d="M12 3 L20 7 V17 L12 21 L4 17 V7 Z"
               fill="none"
-              stroke="#fff"
+              stroke={COLOUR.white}
               strokeWidth="1.8"
             />
-            <circle cx="12" cy="12" r="3" fill="#fff" />
+            <circle cx="12" cy="12" r="3" fill={COLOUR.white} />
           </svg>
         </span>
       )}
@@ -5596,11 +5601,11 @@ function ResultBanner({
         {sentence}
       </p>
       <div className="gs-over-buttons">
-        <button type="button" className="pa-button pa-button-brass" onClick={onLeave}>
+        <button type="button" className="gs-win-btn gs-win-btn-main" onClick={onLeave}>
           {over.leaveWord}
         </button>
         {onAside && (
-          <button type="button" className="pa-button pa-button-quiet" onClick={onAside}>
+          <button type="button" className="gs-win-btn gs-over-aside" onClick={onAside}>
             Look at the board
           </button>
         )}
@@ -6113,7 +6118,7 @@ export function Inspect({
             <button
               ref={close}
               type="button"
-              className="pa-button pa-button-quiet"
+              className="gs-win-btn gs-inspect-close"
               onClick={onClose}
             >
               Close
@@ -6338,7 +6343,7 @@ export function StackInspect({
             <button
               ref={close}
               type="button"
-              className="pa-button pa-button-quiet"
+              className="gs-win-btn gs-inspect-close"
               onClick={onClose}
             >
               Close
@@ -6456,7 +6461,7 @@ export function ZoneViewer({
             aria-label="Close"
             onClick={onClose}
           >
-            ×
+            <CloseMark />
           </button>
         </div>
         <div className="gs-ztray-tabs" role="tablist">
@@ -6779,12 +6784,12 @@ const SWITCH_SIDES_MS = paced(700);
 /** Spec 0067, item 1 -- the shield's short red shake as a blow lands (the canvas's A). */
 const LIFE_HIT_MS = paced(320);
 const LIFE_HIT_FRAMES: Keyframe[] = [
-  { transform: "translateX(0)", filter: "drop-shadow(0 0 8px rgb(255 60 40 / 100%))" },
+  { transform: "translateX(0)", filter: `drop-shadow(0 0 8px ${COLOUR.red57})` },
   { transform: "translateX(3px)", offset: 0.17 },
   { transform: "translateX(-2.5px)", offset: 0.33 },
   { transform: "translateX(2px)", offset: 0.5 },
   { transform: "translateX(-1px)", offset: 0.67 },
-  { transform: "translateX(0)", filter: "drop-shadow(0 0 0 rgb(255 60 40 / 0%))" },
+  { transform: "translateX(0)", filter: `drop-shadow(0 0 0 ${tint(COLOUR.red57, 0)})` },
 ];
 
 /** Spec 0067, item 8 (A) -- three characters ("-12", "100"): the shield's number shrinks to fit. */
@@ -6884,15 +6889,11 @@ function SpectatorOver({
       </h2>
       <p className="gs-spectator-over-why">{[over.sub, over.turn].filter(Boolean).join(" · ")}</p>
       <div className="gs-spectator-over-buttons">
-        <button type="button" className="pa-button pa-button-brass" onClick={onLeave}>
+        <button type="button" className="gs-win-btn gs-win-btn-main" onClick={onLeave}>
           Back to the lobby
         </button>
         {onAnother && (
-          <button
-            type="button"
-            className="pa-button pa-button-quiet gs-spectate-another"
-            onClick={onAnother}
-          >
+          <button type="button" className="gs-win-btn gs-spectate-another" onClick={onAnother}>
             {EYE}
             Spectate another game
           </button>

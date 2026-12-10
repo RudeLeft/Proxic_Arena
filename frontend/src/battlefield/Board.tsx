@@ -43,9 +43,12 @@ import {
 } from "react";
 import { useFit } from "../FitName";
 import "./battlefield.css";
+import { COLOUR, ensureColourStyles, tint } from "./colours";
 
 // Spec 0170 -- the layer list as CSS custom properties, once per document.
 ensureLayerStyles();
+// Spec 0171 -- the colour list, the same way.
+ensureColourStyles();
 import cardBack from "../assets/card-back.webp";
 import {
   FAN_CLOSE_MS,
@@ -1597,7 +1600,7 @@ const CRACK = (
     <path
       d="M23 6 L20 16 L26 22 L19 33 L24 41 M26 22 L35 27 M19 33 L10 37"
       fill="none"
-      stroke="#ff3a24"
+      stroke={COLOUR.red57}
       strokeWidth="4"
       opacity=".45"
       strokeLinejoin="round"
@@ -1605,7 +1608,7 @@ const CRACK = (
     <path
       d="M23 6 L20 16 L26 22 L19 33 L24 41 M26 22 L35 27 M19 33 L10 37"
       fill="none"
-      stroke="#fff1e0"
+      stroke={COLOUR.orange96}
       strokeWidth="1.6"
       strokeLinejoin="round"
     />
@@ -1618,7 +1621,7 @@ const CRACK_CARD = (
     <path
       d="M23 6 L20 16 L26 22 L19 33 L24 41 M26 22 L35 27 M19 33 L10 37"
       fill="none"
-      stroke="#ff3a24"
+      stroke={COLOUR.red57}
       strokeWidth="4"
       opacity=".45"
       strokeLinejoin="round"
@@ -1627,7 +1630,7 @@ const CRACK_CARD = (
     <path
       d="M23 6 L20 16 L26 22 L19 33 L24 41 M26 22 L35 27 M19 33 L10 37"
       fill="none"
-      stroke="#fff1e0"
+      stroke={COLOUR.orange96}
       strokeWidth="1.6"
       strokeLinejoin="round"
       vectorEffect="non-scaling-stroke"
@@ -1883,18 +1886,18 @@ function HexDome({ id }: { id: string }) {
           <path
             d="M3 0 H9 L12 5.2 L9 10.4 H3 L0 5.2 Z"
             fill="none"
-            stroke="#ffe08a"
+            stroke={COLOUR.gold90b}
             strokeWidth=".9"
           />
         </pattern>
         <radialGradient id={`${grid}-g`}>
-          <stop offset="55%" stopColor="#ffd77a" stopOpacity="0" />
-          <stop offset="100%" stopColor="#ffd77a" stopOpacity=".55" />
+          <stop offset="55%" stopColor={COLOUR.gold87} stopOpacity="0" />
+          <stop offset="100%" stopColor={COLOUR.gold87} stopOpacity=".55" />
         </radialGradient>
       </defs>
       <ellipse rx="58" ry="68" fill={`url(#${grid}-g)`} />
       <ellipse rx="58" ry="68" fill={`url(#${grid})`} opacity=".8" />
-      <ellipse rx="58" ry="68" fill="none" stroke="#fff3c4" strokeWidth="1.6" />
+      <ellipse rx="58" ry="68" fill="none" stroke={COLOUR.gold96} strokeWidth="1.6" />
     </svg>
   );
 }
@@ -1925,8 +1928,8 @@ function UmbraShield({
           <path d={heater} />
         </clipPath>
         <linearGradient id={`${clip}-g`} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor={silver ? "#e4ebf3" : "#f2e6b0"} />
-          <stop offset="1" stopColor={silver ? "#3c4856" : "#8a6a2a"} />
+          <stop offset="0" stopColor={silver ? COLOUR.slate92 : COLOUR.gold91c} />
+          <stop offset="1" stopColor={silver ? COLOUR.slate31 : COLOUR.gold47} />
         </linearGradient>
       </defs>
       <path d={heater} fill={`url(#${clip}-g)`} fillOpacity=".82" />
@@ -1942,18 +1945,18 @@ function UmbraShield({
           opacity=".9"
         />
       )}
-      <path d={heater} fill="none" stroke={silver ? "#b4c2d2" : "#f2c46a"} strokeWidth="4" />
+      <path d={heater} fill="none" stroke={silver ? COLOUR.slate78 : COLOUR.gold} strokeWidth="4" />
       <path
         d="M14 14 H86 V50 C86 78 68 95 50 105 C32 95 14 78 14 50 Z"
         fill="none"
-        stroke="#fff3c8"
+        stroke={COLOUR.gold96}
         strokeWidth="1.6"
         opacity=".8"
       />
       <g
         className="bf-umbra-crack"
         fill="none"
-        stroke="#fffaf0"
+        stroke={COLOUR.gold98}
         strokeWidth="2.2"
         strokeLinecap="round"
       >
@@ -2237,7 +2240,7 @@ function SwingBeam({
           <path
             d={corners}
             fill="none"
-            stroke="#0b0f0d"
+            stroke={COLOUR.moss3}
             strokeWidth={a!.h * SIGHT_ARM * (8 / 24)}
             strokeLinecap="round"
             strokeLinejoin="round"
@@ -2245,7 +2248,7 @@ function SwingBeam({
           <path
             d={corners}
             fill="none"
-            stroke={look.tone === "theirs" ? "#aeb8ff" : "#ffd98a"}
+            stroke={look.tone === "theirs" ? COLOUR.theirs : COLOUR.gold88c}
             strokeWidth={a!.h * SIGHT_ARM * (4 / 24)}
             strokeLinecap="round"
             strokeLinejoin="round"
@@ -2657,7 +2660,7 @@ function tableCard(k: TableCardKey): { drawn: Drawn; content: ReactNode } {
               <svg viewBox="0 0 20 20">
                 <path
                   d="M4 10.5 L8.5 15 L16 6"
-                  stroke="#1a1408"
+                  stroke={COLOUR.gold6}
                   strokeWidth="3"
                   fill="none"
                   strokeLinecap="round"
@@ -3235,22 +3238,21 @@ function playFans({
 
 /** The glow swelling as a card lands in the fan (the canvas: 0.42, up to 0.92, back). */
 const FAN_SWELL: Keyframe[] = [
-  { boxShadow: "0 0 0 1px rgb(242 196 106 / 38%), 0 0 7px rgb(242 196 106 / 30%)" },
-  { boxShadow: "0 0 0 2px rgb(242 196 106 / 83%), 0 0 15px rgb(242 196 106 / 64%)" },
-  { boxShadow: "0 0 0 1px rgb(242 196 106 / 38%), 0 0 7px rgb(242 196 106 / 30%)" },
+  { boxShadow: `0 0 0 1px ${tint(COLOUR.gold, 0.38)}, 0 0 7px ${tint(COLOUR.gold, 0.3)}` },
+  { boxShadow: `0 0 0 2px ${tint(COLOUR.gold, 0.83)}, 0 0 15px ${tint(COLOUR.gold, 0.64)}` },
+  { boxShadow: `0 0 0 1px ${tint(COLOUR.gold, 0.38)}, 0 0 7px ${tint(COLOUR.gold, 0.3)}` },
 ];
 /** A tile's look while its glow waits for its card to rise (game.css .gs-zone), and while it waits for one to sink. */
-const TILE_DARK: Keyframe = { boxShadow: "none", borderColor: "#2a323c" };
+const TILE_DARK: Keyframe = { boxShadow: "none", borderColor: COLOUR.slate18 };
 const TILE_LIT: Keyframe = {
-  boxShadow:
-    "0 0 0 1.75px #f2c46a, 0 0 16.8px rgb(242 196 106 / 56%), inset 0 0 11.2px rgb(240 190 90 / 25%)",
-  borderColor: "#e9c46a",
+  boxShadow: `0 0 0 1.75px ${COLOUR.gold}, 0 0 16.8px ${tint(COLOUR.gold, 0.56)}, inset 0 0 11.2px ${tint(COLOUR.gold81b, 0.25)}`,
+  borderColor: COLOUR.gold81,
 };
 /** A tile pulsing as a card rises out of it. */
 const TILE_PULSE: Keyframe[] = [
-  { boxShadow: "0 0 0 2px #f2c46a, 0 0 18px rgb(242 196 106 / 60%)" },
-  { boxShadow: "0 0 0 3px #f2c46a, 0 0 34px rgb(242 196 106 / 95%)" },
-  { boxShadow: "0 0 0 2px #f2c46a, 0 0 18px rgb(242 196 106 / 60%)" },
+  { boxShadow: `0 0 0 2px ${COLOUR.gold}, 0 0 18px ${tint(COLOUR.gold, 0.6)}` },
+  { boxShadow: `0 0 0 3px ${COLOUR.gold}, 0 0 34px ${tint(COLOUR.gold, 0.95)}` },
+  { boxShadow: `0 0 0 2px ${COLOUR.gold}, 0 0 18px ${tint(COLOUR.gold, 0.6)}` },
 ];
 /** The time badge's pop (the canvas: up to 1.45, 0.3 s). */
 const TIME_POP: Keyframe[] = [
@@ -5281,10 +5283,8 @@ export function Board({
           ? null
           : document.querySelector<HTMLElement>(`[data-rise-from="${s.riseFrom}"]`);
       if (tileEl && typeof tileEl.animate === "function") {
-        const lit =
-          "0 0 0 2px #f2c46a, 0 0 20px rgb(242 196 106 / 80%), inset 0 0 14px rgb(240 190 90 / 35%)";
-        const dark =
-          "0 0 0 0 rgb(242 196 106 / 0%), 0 0 0 rgb(242 196 106 / 0%), inset 0 0 0 rgb(240 190 90 / 0%)";
+        const lit = `0 0 0 2px ${COLOUR.gold}, 0 0 20px ${tint(COLOUR.gold, 0.8)}, inset 0 0 14px ${tint(COLOUR.gold81b, 0.35)}`;
+        const dark = `0 0 0 0 ${tint(COLOUR.gold, 0)}, 0 0 0 ${tint(COLOUR.gold, 0)}, inset 0 0 0 ${tint(COLOUR.gold81b, 0)}`;
         const total = SHOW_MS + paced(300);
         tileEl.animate(
           [
@@ -6585,13 +6585,13 @@ export function Board({
             offset: 0,
             opacity: 0.34,
             filter: "grayscale(0.7) brightness(1.15)",
-            boxShadow: "0 0 0 1px rgb(207 230 255 / 55%), 0 0 12px rgb(207 230 255 / 45%)",
+            boxShadow: `0 0 0 1px ${tint(COLOUR.blue90b, 0.55)}, 0 0 12px ${tint(COLOUR.blue90b, 0.45)}`,
           },
           {
             offset: 0.5,
             opacity: 0.8,
             filter: "grayscale(0.2) brightness(1.3)",
-            boxShadow: "0 0 0 2px rgb(207 230 255 / 80%), 0 0 20px rgb(207 230 255 / 70%)",
+            boxShadow: `0 0 0 2px ${tint(COLOUR.blue90b, 0.8)}, 0 0 20px ${tint(COLOUR.blue90b, 0.7)}`,
           },
           { offset: 1, opacity: 1, filter: "grayscale(0) brightness(1)" },
         ],
@@ -8448,12 +8448,12 @@ export function Board({
             ?.querySelector<HTMLElement>(SLOT_CARD)
             ?.animate(
               [
-                { offset: 0, boxShadow: "0 0 0 0 rgb(255 236 180 / 0%)" },
+                { offset: 0, boxShadow: `0 0 0 0 ${tint(COLOUR.gold94, 0)}` },
                 {
                   offset: 0.5,
-                  boxShadow: "0 0 0 2px rgb(255 236 180 / 70%), 0 0 18px rgb(255 236 180 / 55%)",
+                  boxShadow: `0 0 0 2px ${tint(COLOUR.gold94, 0.7)}, 0 0 18px ${tint(COLOUR.gold94, 0.55)}`,
                 },
-                { offset: 1, boxShadow: "0 0 0 0 rgb(255 236 180 / 0%)" },
+                { offset: 1, boxShadow: `0 0 0 0 ${tint(COLOUR.gold94, 0)}` },
               ],
               { duration: paced(500), delay: times.blow, easing: "ease-in-out" },
             );
@@ -10626,13 +10626,13 @@ export function Board({
               <feGaussianBlur stdDeviation="5" />
             </filter>
             <linearGradient id="bf-steel" x1="0" y1="-1" x2="0" y2="1">
-              <stop offset="0" stopColor="#ffffff" />
-              <stop offset="0.5" stopColor="#bfe6ff" />
-              <stop offset="1" stopColor="#6c9cc4" />
+              <stop offset="0" stopColor={COLOUR.white} />
+              <stop offset="0.5" stopColor={COLOUR.blue89} />
+              <stop offset="1" stopColor={COLOUR.blue62} />
             </linearGradient>
             <linearGradient id="bf-shield" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stopColor="#2b4a6a" />
-              <stop offset="1" stopColor="#101a26" />
+              <stop offset="0" stopColor={COLOUR.blue30} />
+              <stop offset="1" stopColor={COLOUR.slate7b} />
             </linearGradient>
             <filter id="bf-shadow" x="-50%" y="-50%" width="200%" height="200%">
               <feGaussianBlur stdDeviation={g.cardH * 0.03} />
@@ -10672,7 +10672,7 @@ export function Board({
                       depth > 1 && (
                         <path
                           d={arcShadow(route, depth)}
-                          stroke="#000"
+                          stroke={COLOUR.black}
                           strokeWidth={w * 1.6}
                           className="bf-line-shadow"
                           filter="url(#bf-shadow)"
@@ -10742,7 +10742,7 @@ export function Board({
                       cx={chip.x}
                       cy={chip.y}
                       r={g.cardH * 0.085}
-                      fill="#c2532f"
+                      fill={COLOUR.red49c}
                       stroke={theme.core}
                       strokeWidth={w * 0.35}
                     />
@@ -10753,7 +10753,7 @@ export function Board({
                       textAnchor="middle"
                       fontSize={g.cardH * 0.085}
                       fontWeight={700}
-                      fill="#fff"
+                      fill={COLOUR.white}
                     >
                       ×{line.count}
                     </text>
@@ -11413,7 +11413,7 @@ function StrikeView({
           ref={beam}
           d={strike.d}
           fill="none"
-          stroke={strike.tone === "theirs" ? "#8f9cff" : "#f1c36a"}
+          stroke={strike.tone === "theirs" ? COLOUR.theirs : COLOUR.gold}
           strokeWidth={strike.w}
           strokeLinecap="round"
           style={{ opacity: 0 }}

@@ -11,6 +11,7 @@
 
 import type { Box, Geometry, Slot } from "./layout";
 import type { Point } from "./motion";
+import { COLOUR } from "./colours";
 
 // Stacking: every layer number is a name in layers.ts (spec 0170, Phase 12
 // Standard 1); Z_MARKED, Z_LINES and Z_EFFECTS lived here until then.
@@ -29,11 +30,11 @@ export type TargetRef = { object: string } | { player: number };
  * the target a beam; an attachment has no line.)
  */
 export const LINE_THEME = {
-  attack: { aura: "#ff5a1f", body: "#ff7a3d", core: "#ffe1c4" },
-  block: { aura: "#3aa8ff", body: "#6cc6ff", core: "#e4f5ff" },
-  target: { aura: "#f0a830", body: "#f4c25e", core: "#fff4d6" },
+  attack: { aura: COLOUR.attackGlow, body: COLOUR.orange66, core: COLOUR.orange91 },
+  block: { aura: COLOUR.block, body: COLOUR.blue77, core: COLOUR.blue96 },
+  target: { aura: COLOUR.gold74, body: COLOUR.gold81b, core: COLOUR.gold96c },
   // Spec 0028 — an ability on the stack, back to the permanent it came from: faint.
-  source: { aura: "#5c6472", body: "#8a8f98", core: "#d8dde4" },
+  source: { aura: COLOUR.slate42, body: COLOUR.grey59, core: COLOUR.slate88 },
 } as const;
 export type LineKind = keyof typeof LINE_THEME;
 

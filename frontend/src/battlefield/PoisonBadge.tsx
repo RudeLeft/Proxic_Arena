@@ -19,6 +19,7 @@ import { memo, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { Snapshot } from "../match";
 import { paced, hurry } from "./motion";
 import { countWords } from "../words";
+import { COLOUR, tint } from "./colours";
 
 type Player = Snapshot["players"][number];
 
@@ -42,19 +43,24 @@ function notch(i: number): string {
 }
 
 const PULSE_FRAMES: Keyframe[] = [
-  { transform: "scale(1.25)", filter: "drop-shadow(0 0 10px #7be08a)" },
-  { transform: "scale(1)", filter: "drop-shadow(0 0 0 rgb(123 224 138 / 0%))" },
+  { transform: "scale(1.25)", filter: `drop-shadow(0 0 10px ${COLOUR.gain})` },
+  { transform: "scale(1)", filter: `drop-shadow(0 0 0 ${tint(COLOUR.gain, 0)})` },
 ];
 const PULSE_MS = paced(400);
 /** The first counter: the badge grows in at its place, then pulses. */
 const GROW_FRAMES: Keyframe[] = [
   { transform: "scale(0)", opacity: 0, offset: 0 },
-  { transform: "scale(1.25)", opacity: 1, offset: 0.55, filter: "drop-shadow(0 0 10px #7be08a)" },
+  {
+    transform: "scale(1.25)",
+    opacity: 1,
+    offset: 0.55,
+    filter: `drop-shadow(0 0 10px ${COLOUR.gain})`,
+  },
   {
     transform: "scale(1)",
     opacity: 1,
     offset: 1,
-    filter: "drop-shadow(0 0 0 rgb(123 224 138 / 0%))",
+    filter: `drop-shadow(0 0 0 ${tint(COLOUR.gain, 0)})`,
   },
 ];
 const GROW_MS = paced(520);
@@ -136,8 +142,8 @@ function PoisonBadgeView({
     for (let i = Math.min(removed.from, POISON_NOTCHES) - 1, k = 0; i >= removed.to; i--, k++) {
       dark[i]?.animate(
         [
-          { offset: 0, stroke: "#9fe05a" },
-          { offset: 1, stroke: "#9fe05a" },
+          { offset: 0, stroke: COLOUR.green83b },
+          { offset: 1, stroke: COLOUR.green83b },
         ],
         { duration: (k + 1) * UNPOISON_STEP_MS, easing: "steps(1, end)" },
       );

@@ -469,7 +469,9 @@ describe("Fusion burst (Phase 10 A-10)", () => {
     const peak = Math.max(...frames.map(scaleOf));
     expect(peak).toBeGreaterThan(MERGE_RISE_SCALE - 0.03);
     expect(peak).toBeLessThanOrEqual(MERGE_RISE_SCALE + 1e-9);
-    expect(frames.some((f) => String(f["filter"]).includes(`rgb(${colour}`))).toBe(true);
+    expect(
+      frames.some((f) => String(f["filter"]).includes(`rgba(${colour.split(" ").join(", ")}`)),
+    ).toBe(true);
   });
 
   it("the partner and the old face: pulled in with a wind-up away, fading into the merge from the slam, either side of the spot", () => {
@@ -577,7 +579,7 @@ describe("Lift and glide (Phase 10 A-14)", () => {
     expect(top[0]).toBeCloseTo(0, 6);
     expect(top[1]).toBeCloseTo(500 - RETURN_RISE * 140, 6);
     expect(top.at(-1)).toBeCloseTo(RETURN_GROW, 6);
-    expect(String(at(frames, RETURN_RISE_MS)["filter"])).toContain("rgba(241, 195, 106");
+    expect(String(at(frames, RETURN_RISE_MS)["filter"])).toContain("rgba(242, 196, 106");
     expect(String(frames.at(-1)!["filter"])).toContain("0px 0px 0px"); // glow gone as it lands
     const middle = numbers(at(frames, RETURN_RISE_MS + RETURN_GLIDE_MS / 2)["transform"]);
     // Halfway down from the rise to its place, and the arc above that.

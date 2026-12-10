@@ -10,6 +10,7 @@ import { useRef, useState, type JSX } from "react";
 import type { ThisTurn } from "../match";
 import { PopOut } from "./PopOut";
 import { countWords } from "../words";
+import { COLOUR } from "./colours";
 
 /** The canvas's three pictures (TI.spell, TI.life, TI.left). */
 function SpellIcon() {
@@ -17,8 +18,8 @@ function SpellIcon() {
     <svg viewBox="0 0 24 24" aria-hidden="true">
       <path
         d="M13.5 2 L5 13.5 H11 L9.5 22 L19 9.5 H12.8 Z"
-        fill="#f2c46a"
-        stroke="#1a1206"
+        fill={COLOUR.gold}
+        stroke={COLOUR.gold6}
         strokeWidth=".8"
         strokeLinejoin="round"
       />
@@ -31,9 +32,14 @@ function LifeIcon() {
     <svg viewBox="0 0 24 24" aria-hidden="true">
       <path
         d="M12 20.5 C5.5 16 3 12.5 3 9.2 C3 6.6 5 4.5 7.5 4.5 C9.5 4.5 11 5.7 12 7.4 C13 5.7 14.5 4.5 16.5 4.5 C19 4.5 21 6.6 21 9.2 C21 12.5 18.5 16 12 20.5 Z"
-        fill="#3c9a4c"
+        fill={COLOUR.green57}
       />
-      <path d="M12 9.2 V15.4 M8.9 12.3 H15.1" stroke="#fff" strokeWidth="2" strokeLinecap="round" />
+      <path
+        d="M12 9.2 V15.4 M8.9 12.3 H15.1"
+        stroke={COLOUR.white}
+        strokeWidth="2"
+        strokeLinecap="round"
+      />
     </svg>
   );
 }
@@ -48,14 +54,14 @@ function LeftIcon() {
         height="13"
         rx="1.6"
         fill="none"
-        stroke="#c6d4c3"
+        stroke={COLOUR.moss83}
         strokeWidth="1.8"
         strokeDasharray="2.6 2"
       />
       <path
         d="M11 11.5 H21 M17.5 7.8 L21.2 11.5 L17.5 15.2"
         fill="none"
-        stroke="#e9eee8"
+        stroke={COLOUR.grey92}
         strokeWidth="2"
         strokeLinecap="round"
         strokeLinejoin="round"

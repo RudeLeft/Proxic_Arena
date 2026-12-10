@@ -15,16 +15,17 @@ import type { FanCard, FanMore, FanZone } from "./pileFan";
 import { paced } from "./motion";
 import { capitalNumber, countWords } from "../words";
 import { Hourglass } from "../Hourglass";
+import { COLOUR } from "./colours";
 
 /** The canvas's corner signs: an exile star on blue, a tombstone on grey. */
 const SIGN: Record<FanZone, ReactNode> = {
   exile: (
     <path
       d="M10 1.5 L12.2 7.8 L18.5 10 L12.2 12.2 L10 18.5 L7.8 12.2 L1.5 10 L7.8 7.8 Z"
-      fill="#eaf4ff"
+      fill={COLOUR.blue96}
     />
   ),
-  graveyard: <path d="M5 18 V8 A5 5 0 0 1 15 8 V18 Z" fill="#eeeeee" />,
+  graveyard: <path d="M5 18 V8 A5 5 0 0 1 15 8 V18 Z" fill={COLOUR.grey94} />,
 };
 
 /** Amendment 1 -- the gold-rimmed squares (0076's look): what the card is, there. */
@@ -35,20 +36,20 @@ const SQUARE: Record<"foretold" | "plotted" | "ability", ReactNode> = {
       <path
         d="M2 12S5.6 6 12 6 22 12 22 12 18.4 18 12 18 2 12 2 12z"
         fill="none"
-        stroke="#f2c46a"
+        stroke={COLOUR.gold}
         strokeWidth="1.9"
       />
-      <circle cx="12" cy="12" r="3.1" fill="#f2c46a" />
+      <circle cx="12" cy="12" r="3.1" fill={COLOUR.gold} />
     </>
   ),
   // A clock-hand: plotted, cast on a later turn.
   plotted: (
     <>
-      <circle cx="12" cy="12" r="8.6" fill="none" stroke="#f2c46a" strokeWidth="1.9" />
+      <circle cx="12" cy="12" r="8.6" fill="none" stroke={COLOUR.gold} strokeWidth="1.9" />
       <path
         d="M12 6.6V12l3.8 2.6"
         fill="none"
-        stroke="#f2c46a"
+        stroke={COLOUR.gold}
         strokeWidth="2.2"
         strokeLinecap="round"
       />
@@ -56,7 +57,9 @@ const SQUARE: Record<"foretold" | "plotted" | "ability", ReactNode> = {
   ),
   // An ability used from here (Unearth, Scavenge, Embalm, Encore):
   // the activation's bolt.
-  ability: <path d="M13.5 2.5 6 13.2h5.2L9.8 21.5 18 10.2h-5.3z" fill="#f2c46a" stroke="none" />,
+  ability: (
+    <path d="M13.5 2.5 6 13.2h5.2L9.8 21.5 18 10.2h-5.3z" fill={COLOUR.gold} stroke="none" />
+  ),
 };
 
 export function FanCardView({

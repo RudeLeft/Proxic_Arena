@@ -18,6 +18,7 @@ import { ManaText, symbolUrl } from "./ManaCost";
 import { PeekFoot, usePeek } from "./GameWindow";
 import { DungeonPicture } from "./playerMarks";
 import { PICTURE_XS, type PictureSize } from "../pictureSizes";
+import { COLOUR } from "./colours";
 
 /** Where a revealed card went, as the tray says it. */
 export function wentWords(to: string | null | undefined): string | null {
@@ -114,9 +115,9 @@ export function ReportMarkPicture({ mark }: { mark: ReportMark }) {
       <svg viewBox="0 0 100 100" aria-hidden="true">
         <defs>
           <radialGradient id={won ? "gs-coin-won" : "gs-coin-lost"} cx="38%" cy="32%" r="75%">
-            <stop offset="0" stopColor={won ? "#fff2b8" : "#d9b99a"} />
-            <stop offset="0.55" stopColor={won ? "#e2b04a" : "#9c7656"} />
-            <stop offset="1" stopColor={won ? "#9a6a18" : "#5b4232"} />
+            <stop offset="0" stopColor={won ? COLOUR.gold94 : COLOUR.orange77} />
+            <stop offset="0.55" stopColor={won ? COLOUR.gold75b : COLOUR.sand53} />
+            <stop offset="1" stopColor={won ? COLOUR.gold49 : COLOUR.sand30} />
           </radialGradient>
         </defs>
         <circle cx="50" cy="50" r="46" fill={`url(#${won ? "gs-coin-won" : "gs-coin-lost"})`} />
@@ -125,7 +126,7 @@ export function ReportMarkPicture({ mark }: { mark: ReportMark }) {
           cy="50"
           r="46"
           fill="none"
-          stroke={won ? "#7a5210" : "#3f2e22"}
+          stroke={won ? COLOUR.gold38 : COLOUR.sand21}
           strokeWidth="3"
         />
         <circle
@@ -133,7 +134,7 @@ export function ReportMarkPicture({ mark }: { mark: ReportMark }) {
           cy="50"
           r="37"
           fill="none"
-          stroke={won ? "#fbe3a0" : "#c4a385"}
+          stroke={won ? COLOUR.gold91 : COLOUR.sand69}
           strokeWidth="2"
           strokeDasharray="3 4"
           opacity="0.8"
@@ -142,7 +143,7 @@ export function ReportMarkPicture({ mark }: { mark: ReportMark }) {
           <path
             d="M31 52 L45 66 L71 37"
             fill="none"
-            stroke="#5a3a08"
+            stroke={COLOUR.gold28}
             strokeWidth="9"
             strokeLinecap="round"
             strokeLinejoin="round"
@@ -151,7 +152,7 @@ export function ReportMarkPicture({ mark }: { mark: ReportMark }) {
           <path
             d="M35 35 L65 65 M65 35 L35 65"
             fill="none"
-            stroke="#2e2119"
+            stroke={COLOUR.orange13}
             strokeWidth="9"
             strokeLinecap="round"
           />
@@ -178,7 +179,7 @@ export function GameMedallion({ size = 44 }: { size?: number }) {
         <path
           d="M12 3l7 3v6c0 4-3 7-7 9c-4-2-7-5-7-9V6z"
           fill="none"
-          stroke="#d9b26a"
+          stroke={COLOUR.goldLine}
           strokeWidth="2"
         />
       </svg>
@@ -513,13 +514,13 @@ function ReportBody({
               >
                 {who?.face}
                 <svg className="gs-reveal-ring" viewBox="0 0 56 56" aria-hidden="true">
-                  <circle cx="28" cy="28" r="26" stroke="#0b0f0d" strokeWidth="5" />
+                  <circle cx="28" cy="28" r="26" stroke={COLOUR.moss3} strokeWidth="5" />
                   <circle
                     className="gs-reveal-ring-pg"
                     cx="28"
                     cy="28"
                     r="26"
-                    stroke="#ffd98a"
+                    stroke={COLOUR.gold88c}
                     strokeWidth="3"
                     transform="rotate(-90 28 28)"
                     style={{
@@ -533,14 +534,14 @@ function ReportBody({
                     <path
                       d="M15.5 10a5.5 5.5 0 1 1-1.8-4.1"
                       fill="none"
-                      stroke="#f2d48a"
+                      stroke={COLOUR.gold86}
                       strokeWidth="2"
                       strokeLinecap="round"
                     />
                     <path
                       d="M14.6 2.6 L14.2 6.4 L10.5 5.9"
                       fill="none"
-                      stroke="#f2d48a"
+                      stroke={COLOUR.gold86}
                       strokeWidth="2"
                       strokeLinecap="round"
                       strokeLinejoin="round"
@@ -622,11 +623,7 @@ function ReportBody({
           ) : null
         }
       >
-        <button
-          type="button"
-          className="pa-button pa-button-quiet gs-reveal-close"
-          onClick={onClose}
-        >
+        <button type="button" className="gs-win-btn gs-reveal-close" onClick={onClose}>
           Close
         </button>
       </PeekFoot>

@@ -23,6 +23,7 @@ import type { Box, Geometry } from "./layout";
 import { paced, anchors } from "./motion";
 import { pictureUrl } from "../closeUp";
 import { besideTile, SHOW_SCALE } from "./graves";
+import { COLOUR, tint } from "./colours";
 
 /** The rise out of the tile, the hold, the settle (the canvas's 0.3, 0.6, 0.4 s). */
 export const TOP_RISE_MS = paced(300);
@@ -89,7 +90,7 @@ export function topShowFrames(
   big: number,
 ): Keyframe[] {
   const at = (ms: number) => ms / TOP_SHOW_MS;
-  const glow = (g: number) => `drop-shadow(0px 0px ${14 * g}px rgba(241, 195, 106, ${0.85 * g}))`;
+  const glow = (g: number) => `drop-shadow(0px 0px ${14 * g}px ${tint(COLOUR.gold, 0.85 * g)})`;
   return [
     {
       offset: 0,

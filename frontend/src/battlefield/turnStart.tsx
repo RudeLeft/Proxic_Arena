@@ -19,6 +19,7 @@ import type { Snapshot } from "../match";
 import type { Geometry } from "./layout";
 import { reducedMotion, useHurry } from "./playerMarks";
 import { paced } from "./motion";
+import { COLOUR, tint } from "./colours";
 
 /** The light along the plate's top edge (the canvas: 0.45 s). */
 export const PLATE_RUN_MS = paced(450);
@@ -58,9 +59,9 @@ export function runFrames(width: number): Keyframe[] {
 }
 
 const SHIELD_FRAMES: Keyframe[] = [
-  { offset: 0, filter: "drop-shadow(0 0 0 rgb(240 190 90 / 0%))" },
-  { offset: 0.5, filter: "drop-shadow(0 0 12px rgb(240 190 90 / 100%))" },
-  { offset: 1, filter: "drop-shadow(0 0 0 rgb(240 190 90 / 0%))" },
+  { offset: 0, filter: `drop-shadow(0 0 0 ${tint(COLOUR.gold81b, 0)})` },
+  { offset: 0.5, filter: `drop-shadow(0 0 12px ${COLOUR.gold81b})` },
+  { offset: 1, filter: `drop-shadow(0 0 0 ${tint(COLOUR.gold81b, 0)})` },
 ];
 
 /** Lights [plate]'s top edge and glows [shield] when a turn begins for [seat]. */

@@ -15,6 +15,7 @@
 //   the holder set off; a card that stays in exile (an imprint, a Hideaway
 //   card) is sunk into the pile with its tab and never rises.
 import { paced } from "./motion";
+import { COLOUR, tint } from "./colours";
 
 export const RISE_MS = paced(500);
 export const RISE_HOLD_MS = 350; // not paced: a wait (spec 0106)
@@ -136,7 +137,7 @@ export function combatPopFrames(): Keyframe[] {
 export const HELD_IN_MS = paced(600);
 export function heldInFrames(): Keyframe[] {
   const glow = (g: number) =>
-    `1px 0 3px rgb(0 0 0 / 50%), 0 0 ${(12 * g).toFixed(1)}px ${(4 * g).toFixed(1)}px rgb(241 195 106 / ${(0.9 * g).toFixed(2)})`;
+    `1px 0 3px ${tint(COLOUR.black, 0.5)}, 0 0 ${(12 * g).toFixed(1)}px ${(4 * g).toFixed(1)}px ${tint(COLOUR.gold, 0.9 * g)}`;
   return [0, 0.2, 0.4, 0.6, 0.8, 1].map((p) => ({
     offset: p,
     opacity: Math.min(1, p / 0.2),
@@ -193,7 +194,7 @@ export function tileGlowFrames(): Keyframe[] {
       offset: p,
       boxShadow:
         v > 0
-          ? `0 0 0 ${(1.5 * Math.min(1, v)).toFixed(2)}px #f2c46a, 0 0 ${(14 * v).toFixed(1)}px rgb(242 196 106 / ${Math.min(1, 0.8 * v).toFixed(2)})`
+          ? `0 0 0 ${(1.5 * Math.min(1, v)).toFixed(2)}px ${COLOUR.gold}, 0 0 ${(14 * v).toFixed(1)}px ${tint(COLOUR.gold, Math.min(1, 0.8 * v))}`
           : "none",
     };
   });
@@ -202,7 +203,7 @@ export function tileGlowFrames(): Keyframe[] {
 export function freedGlowFrames(duration: number): Keyframe[] {
   const fadeFrom = Math.min(1, 1100 / duration);
   const glow = (g: number) =>
-    `drop-shadow(0px 0px ${(16 * g).toFixed(1)}px rgba(241, 195, 106, ${(0.8 * g).toFixed(2)}))`;
+    `drop-shadow(0px 0px ${(16 * g).toFixed(1)}px ${tint(COLOUR.gold, 0.8 * g)})`;
   return [
     { offset: 0, filter: glow(0.8) },
     { offset: fadeFrom, filter: glow(0.8) },

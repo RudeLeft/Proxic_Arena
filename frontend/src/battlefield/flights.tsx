@@ -29,6 +29,7 @@ import { paced, hurry } from "./motion";
 import { symbolUrl } from "./ManaCost";
 import { pillFrames, COUNT_PILL_MS, reducedMotion } from "./playerMarks";
 import { holdPool, poolKey, releaseAllPools, releasePool } from "./poolHeld";
+import { COLOUR } from "./colours";
 
 interface Point {
   x: number;
@@ -57,7 +58,7 @@ export const BALLS_ONE_BY_ONE = 6;
 /** Mana lost at the end of a step: its balls fade out of the chip. */
 export const LOST_MS = paced(600);
 
-const ENERGY_BALL = { core: "#fff8d8", body: "#e8c547", glow: "#ffe58a" };
+const ENERGY_BALL = { core: COLOUR.gold96c, body: COLOUR.gold80c, glow: COLOUR.gold91d };
 const easeIO = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 const bump = (t: number) => (t <= 0 || t >= 1 ? 0 : Math.sin(Math.PI * t));
 
@@ -452,7 +453,7 @@ export function PlayerFlights({ board }: { board: Snapshot }) {
       const b = rectOf(dest);
       if (!dest || !b) continue;
       const a = from ? old.holders.get(`${kind}:${from}`) : undefined;
-      const glow = kind === "monarch" ? "#f2c46a" : "#b9a2ff";
+      const glow = kind === "monarch" ? COLOUR.gold : COLOUR.violet72;
       if (!a) {
         // Held for the first time: it grows in on its face.
         (dest as HTMLElement).animate?.(
@@ -497,10 +498,10 @@ export function PlayerFlights({ board }: { board: Snapshot }) {
         b,
         { x: (a.x + b.x) / 2, y: Math.min(a.y, b.y) - 60 },
         RING_FLY_MS,
-        "#f2c46a",
+        COLOUR.gold,
         0.5,
       );
-      holdThenLand(dest, RING_FLY_MS, "#f2c46a");
+      holdThenLand(dest, RING_FLY_MS, COLOUR.gold);
     }
     // 8 -- an emblem out of its ability on the stack, into its tile.
     const had = new Set((before.emblems ?? []).map((e) => e.id));
@@ -521,13 +522,13 @@ export function PlayerFlights({ board }: { board: Snapshot }) {
         b,
         { x: (a.x + b.x) / 2, y: Math.min(a.y, b.y) - 60 },
         EMBLEM_FLY_MS,
-        "#b9a2ff",
+        COLOUR.violet72,
         0.9,
         // Out of the card: a third of the tile's size as it leaves.
         0.3 * (b.w / Math.max(1, a.w)),
         EMBLEM_AFTER_MS,
       );
-      holdThenLand(dest, EMBLEM_AFTER_MS + EMBLEM_FLY_MS, "#b9a2ff");
+      holdThenLand(dest, EMBLEM_AFTER_MS + EMBLEM_FLY_MS, COLOUR.violet72);
     }
     // 7 B -- energy paid: sparks to what it paid for.
     for (const p of now.players) {
@@ -607,14 +608,13 @@ export function PlayerFlights({ board }: { board: Snapshot }) {
         if (out.spent > 0)
           pill(at, `−${out.spent}`, { col: c.glow, face: c.body }, down, symbolOf(out.colour));
         if (out.lost > 0) {
-          pill(at, `−${out.lost}`, { col: "#b7bdc6", face: "#2a2f36" }, down, null);
+          pill(at, `−${out.lost}`, { col: COLOUR.slate76, face: COLOUR.slate18 }, down, null);
           for (let i = 0; i < Math.min(out.lost, SPARKS_MAX); i++) {
             const s = Math.max(8, at.h * 0.5);
             const grey = dot({
               width: `${s}px`,
               height: `${s}px`,
-              background:
-                "radial-gradient(circle at 38% 36%, #f2f4f6 0 22%, #8d939b 48%, #8d939b 100%)",
+              background: `radial-gradient(circle at 38% 36%, ${COLOUR.slate96} 0 22%, ${COLOUR.grey59} 48%, ${COLOUR.grey59} 100%)`,
               opacity: "0",
             });
             const dx = (i - (Math.min(out.lost, SPARKS_MAX) - 1) / 2) * s * 0.8;

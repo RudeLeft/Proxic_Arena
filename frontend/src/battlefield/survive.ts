@@ -19,6 +19,7 @@
 import type { Box } from "./layout";
 import type { Point } from "./motion";
 import { paced } from "./motion";
+import { COLOUR, tint } from "./colours";
 
 /** One mark, as the Board's FightMark takes it. */
 export interface SurviveMark {
@@ -253,8 +254,8 @@ export function wardFlareFrames(): Keyframe[] {
       transform: `scale(${(1 + 1.5 * b).toFixed(3)})`,
       boxShadow:
         b > 0.01
-          ? `0 0 ${(18 * b).toFixed(1)}px ${(6 * b).toFixed(1)}px rgb(159 196 255 / ${(0.9 * b).toFixed(2)}), 0 1px 3px #000a`
-          : "0 1px 3px #000a",
+          ? `0 0 ${(18 * b).toFixed(1)}px ${(6 * b).toFixed(1)}px ${tint(COLOUR.blue79, 0.9 * b)}, 0 1px 3px ${tint(COLOUR.black, 0.667)}`
+          : `0 1px 3px ${tint(COLOUR.black, 0.667)}`,
     };
   });
 }
@@ -413,9 +414,19 @@ export function shieldBreakMarks(
       kind: "shieldbreak",
       style: { left, top, width: size, height: size, ["--card-h"]: `${box.h}px` },
       frames: [
-        { offset: 0, opacity: 1, transform: "scale(1)", boxShadow: "0 0 0 0px #7be08a" },
-        { offset: 0.3, opacity: 1, transform: "scale(1.6)", boxShadow: "0 0 0 4px #7be08a" },
-        { offset: 1, opacity: 0, transform: "scale(2.2)", boxShadow: "0 0 18px 6px #7be08a00" },
+        { offset: 0, opacity: 1, transform: "scale(1)", boxShadow: `0 0 0 0px ${COLOUR.gain}` },
+        {
+          offset: 0.3,
+          opacity: 1,
+          transform: "scale(1.6)",
+          boxShadow: `0 0 0 4px ${COLOUR.gain}`,
+        },
+        {
+          offset: 1,
+          opacity: 0,
+          transform: "scale(2.2)",
+          boxShadow: `0 0 18px 6px ${tint(COLOUR.gain, 0)}`,
+        },
       ],
       duration: BREAK_MS,
       delay,

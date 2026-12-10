@@ -8,6 +8,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { arrange, type Notice } from "./notices";
+import { CloseMark } from "./battlefield/CloseMark";
 
 /** Runs `done` after `ms` of not being paused. */
 function useFade(ms: number | undefined, paused: boolean, done: (() => void) | undefined) {
@@ -58,7 +59,7 @@ function NoticeCard({ notice, paused }: { notice: Notice; paused: boolean }) {
           aria-label={`Close: ${notice.title}`}
           onClick={notice.close}
         >
-          ×
+          <CloseMark />
         </button>
       )}
       {notice.fadeMs ? (

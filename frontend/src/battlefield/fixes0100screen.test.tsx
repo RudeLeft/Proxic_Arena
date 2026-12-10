@@ -268,7 +268,7 @@ describe("F-0100-F · Bob's Curse on Alice", () => {
       expect(glowing.dataset.glowing).toBe("true");
       expect(
         animations.some(
-          (a) => a.element === glowing && JSON.stringify(a.frames).includes("rgb(241 195 106"),
+          (a) => a.element === glowing && JSON.stringify(a.frames).includes("rgba(242, 196, 106"),
         ),
       ).toBe(true);
     });

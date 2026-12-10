@@ -27,8 +27,10 @@ import type { Snapshot, SnapshotCard } from "../match";
 
 const RESOLVE_MS = paced(380);
 const GREEN = "#7be08a";
-const RED = "#ff6b57";
-const GREY = "#c9d2cc";
+// Spec 0171 (Decision 26): down and damage are the attack orange (was coral #ff6b57);
+// the grey is the list's grey82 (#c9d2cc, one name with #c6cfca).
+const RED = "#ff6a2a";
+const GREY = "#c6cfca";
 const GOLD = "#f2c95c";
 const size = { width: 1920, height: 1080 };
 type Call = {
@@ -239,7 +241,7 @@ describe("Giant Growth, then the turn's end (F-0078-A)", () => {
     const el2 = draw([bears], [], back);
     view.rerender(el2);
     const [grey] = floats(c, bears.id).filter((f) => f.textContent === "−3/−3");
-    expect(grey!.style.color).toBe("rgb(201, 210, 204)");
+    expect(grey!.style.color).toBe("rgb(198, 207, 202)");
     expect(glows(cardOf(c, bears.id))).toHaveLength(0);
     expect(shakes(cardOf(c, bears.id))).toHaveLength(0);
     expect(callOf(ptOf(c, bears.id))).toHaveLength(1); // the pop
@@ -299,7 +301,7 @@ describe("Grasp of Darkness (F-0078-C)", () => {
     expect(shakes(card)).toHaveLength(1);
     expect(shakes(card)[0]!.options.delay).toBe(RESOLVE_MS);
     expect(floats(c, baloth.id).map((f) => f.textContent)).toEqual(["−4/−4"]);
-    expect(floats(c, baloth.id)[0]!.style.color).toBe("rgb(255, 107, 87)");
+    expect(floats(c, baloth.id)[0]!.style.color).toBe("rgb(255, 106, 42)");
     at(view, RESOLVE_MS + TICK_LEAD_MS, el);
     expect(ptOf(c, baloth.id).dataset.size).toBe("1/1");
     expect(ptOf(c, baloth.id).dataset.tint).toBe(RED);
@@ -417,7 +419,7 @@ describe("A 4/4 left with 3 damage (F-0078-E)", () => {
     const el2 = draw([baloth], [], then([hurt], [baloth], { wornOff: true }));
     view.rerender(el2);
     expect(floats(c, baloth.id).map((f) => [f.textContent, f.style.color])).toEqual([
-      ["+3", "rgb(201, 210, 204)"],
+      ["+3", "rgb(198, 207, 202)"],
     ]);
     at(view, TICK_LEAD_MS, el2);
     expect(ptOf(c, baloth.id).dataset.tint).toBe(GREY);
@@ -480,7 +482,7 @@ describe("A planeswalker, and a counter taken off (F-0078-F)", () => {
     view.rerender(draw([one], [], then([feeder], [one])));
     const c = view.container;
     expect(floats(c, feeder.id).map((f) => f.textContent)).toEqual(["−1/−1"]);
-    expect(floats(c, feeder.id)[0]!.style.color).toBe("rgb(255, 107, 87)");
+    expect(floats(c, feeder.id)[0]!.style.color).toBe("rgb(255, 106, 42)");
     expect(shakes(cardOf(c, feeder.id))).toHaveLength(1);
     const n = cardOf(c, feeder.id).querySelector('[data-counter="P1P1"] .bf-badge-n')!;
     expect(callOf(n).at(-1)!.frames[1]!.transform).toBe("scale(1.5)");

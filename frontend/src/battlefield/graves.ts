@@ -28,6 +28,7 @@
 
 import type { Box } from "./layout";
 import { paced, cubicBezier, MOVE_MS, placement, type Point } from "./motion";
+import { COLOUR, tint } from "./colours";
 
 /** A card drawn at a moment: centre, rotation, scale (sx squeezes it edge-on), opacity, filter. */
 export interface Pose {
@@ -388,7 +389,7 @@ export function strikeBeamFrames(w: number): Keyframe[] {
     frames.push({
       offset: at(ms),
       strokeWidth: `${w * strikeFlare(ms)}px`,
-      stroke: ms < paced(40) ? "#f1c36a" : "#fff3c9",
+      stroke: ms < paced(40) ? COLOUR.gold : COLOUR.gold96b,
       opacity: 1 - S(ms, STRIKE_MS + paced(80), STRIKE_FX_MS),
     });
   }
@@ -491,9 +492,9 @@ const SHOW_BOW: Record<ShowTo, number> = {
 };
 
 const goldGlow = (g: number) =>
-  `brightness(1) drop-shadow(0px 0px ${14 * g}px rgba(241, 195, 106, ${0.85 * g}))`;
+  `brightness(1) drop-shadow(0px 0px ${14 * g}px ${tint(COLOUR.gold, 0.85 * g)})`;
 const coldGlow = (b: number, g: number) =>
-  `brightness(${b}) drop-shadow(0px 0px ${12 * g}px rgba(191, 224, 255, ${0.85 * g}))`;
+  `brightness(${b}) drop-shadow(0px 0px ${12 * g}px ${tint(COLOUR.ice, 0.85 * g)})`;
 
 /**
  * One card out of a graveyard or exile: from its tile (`from`) up to `show`

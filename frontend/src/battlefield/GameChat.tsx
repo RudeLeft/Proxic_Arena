@@ -38,6 +38,7 @@ import {
   CHAT_MIN,
   type Rect,
 } from "./chatPlace";
+import { CloseMark } from "./CloseMark";
 
 type Tab = "chat" | "log";
 type Mode = "docked" | "floating" | "popped";
@@ -566,7 +567,7 @@ function ChatWindow({
             aria-label="Close the game chat"
             onClick={onClose}
           >
-            ×
+            <CloseMark />
           </button>
         )}
       </div>

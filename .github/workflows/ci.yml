@@ -234,6 +234,9 @@ jobs:
       # Spec 0170 (Phase 12 Standard 1, AGENTS UI-009): every z-index on the game
       # screen is a name from frontend/src/battlefield/layers.ts; a bare number fails.
       - run: node ci/check-layers.mjs --self-test && node ci/check-layers.mjs
+      # Spec 0171 (Phase 12 Standard 2, AGENTS UI-010): every colour on the game
+      # screen is a name from frontend/src/battlefield/colours.ts; a loose colour fails.
+      - run: node ci/check-colours.mjs --self-test && node ci/check-colours.mjs
       # Spec 0152 Amendment 1: the Lab and the page specs are dealt by measured
       # time, every scenario and every page spec to exactly one machine.
       - run: python3 -I ci/lab-shard.py --self-test

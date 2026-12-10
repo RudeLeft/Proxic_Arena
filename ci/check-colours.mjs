@@ -1,0 +1,417 @@
+// Spec 0171 (Phase 12 Standard 2, Decision 26; AGENTS UI-010) -- every colour
+// on the game screen is a name from frontend/src/battlefield/colours.ts.
+//
+// Fails the build when a game-screen file writes a colour itself instead of
+// naming one from the list:
+//
+//   - in a style sheet: a hex colour (#abc, #aabbcc, #aabbccdd), an rgb() /
+//     rgba() / hsl() / hsla() with numbers in it, or a CSS colour keyword
+//     (white, black, red ...) in a declaration's value. Names are
+//     `var(--c-<name>)`, with transparency `rgb(var(--c-<name>-rgb) / 40%)`;
+//     `var(--c-<name>)` must be a name the list has. `transparent`,
+//     `currentColor` and `inherit` are not colours and pass;
+//   - in the code: the same literals inside a string or template string, and
+//     a colour keyword given to a colour property (fill="white",
+//     { color: "black" }). The code reads `COLOUR.<name>`, and `tint()` for
+//     transparency.
+//
+// Not counted: comments, and the inside of a `url(...)` picture (a data-URI
+// cursor or noise texture is a picture, like the mana PNGs). colours.ts
+// itself is the list. Test files, the dev-only pages (DevBoardPage,
+// DevBenchPage) and their made-up cards (fixture.ts) are not the game screen.
+//
+// Scope: frontend/src/battlefield (its code and both sheets), the report
+// dialog (ReportDialog.tsx, report.css) and the hourglass the game screen
+// shows (Hourglass.tsx).
+//
+//   node ci/check-colours.mjs              over the repository
+//   node ci/check-colours.mjs --self-test  planted faults are caught, the clean text passes
+import { readdirSync, readFileSync, statSync } from "node:fs";
+import { dirname, join, relative } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+const SRC = join(root, "frontend", "src");
+const BATTLEFIELD = join(SRC, "battlefield");
+const LIST = join(BATTLEFIELD, "colours.ts");
+const EXTRA = ["ReportDialog.tsx", "report.css", "Hourglass.tsx"].map((f) =>
+    join(SRC, f),
+);
+const SKIP =
+    /(?:\.test\.tsx?|[\\/]colours\.ts|[\\/]Dev(?:Board|Bench)Page\.tsx|[\\/]fixture\.ts)$/;
+
+/** CSS colour keywords (CSS Color 4), without transparent / currentcolor. */
+const KEYWORDS = new Set(
+    (
+        "aliceblue antiquewhite aqua aquamarine azure beige bisque black blanchedalmond blue " +
+        "blueviolet brown burlywood cadetblue chartreuse chocolate coral cornflowerblue cornsilk " +
+        "crimson cyan darkblue darkcyan darkgoldenrod darkgray darkgreen darkgrey darkkhaki " +
+        "darkmagenta darkolivegreen darkorange darkorchid darkred darksalmon darkseagreen " +
+        "darkslateblue darkslategray darkslategrey darkturquoise darkviolet deeppink deepskyblue " +
+        "dimgray dimgrey dodgerblue firebrick floralwhite forestgreen fuchsia gainsboro ghostwhite " +
+        "gold goldenrod gray green greenyellow grey honeydew hotpink indianred indigo ivory khaki " +
+        "lavender lavenderblush lawngreen lemonchiffon lightblue lightcoral lightcyan " +
+        "lightgoldenrodyellow lightgray lightgreen lightgrey lightpink lightsalmon lightseagreen " +
+        "lightskyblue lightslategray lightslategrey lightsteelblue lightyellow lime limegreen linen " +
+        "magenta maroon mediumaquamarine mediumblue mediumorchid mediumpurple mediumseagreen " +
+        "mediumslateblue mediumspringgreen mediumturquoise mediumvioletred midnightblue mintcream " +
+        "mistyrose moccasin navajowhite navy oldlace olive olivedrab orange orangered orchid " +
+        "palegoldenrod palegreen paleturquoise palevioletred papayawhip peachpuff peru pink plum " +
+        "powderblue purple rebeccapurple red rosybrown royalblue saddlebrown salmon sandybrown " +
+        "seagreen seashell sienna silver skyblue slateblue slategray slategrey snow springgreen " +
+        "steelblue tan teal thistle tomato turquoise violet wheat white whitesmoke yellow yellowgreen"
+    ).split(" "),
+);
+
+const HEX =
+    /#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})(?![0-9a-zA-Z_-])/g;
+const FUNC = /\b(?:rgba?|hsla?)\(/g;
+const WORD = /(?<![\w-])([a-zA-Z]+)(?![\w-])/g;
+const COLOUR_PROPS =
+    /(?:\b(?:fill|stroke|color|stopColor|floodColor|lightingColor|background|backgroundColor|borderColor|outlineColor|caretColor|textDecorationColor|"stop-color"|"flood-color")\s*[:=]\s*\{?\s*)(["'`])([a-zA-Z]+)\1/g;
+
+/** Blank a span, keeping line breaks so offsets and line numbers hold. */
+const blank = (s) => s.replace(/[^\n]/g, " ");
+
+/** A style sheet with comments, selectors, url() pictures and quoted strings blanked: only values remain. */
+export function cssValues(text) {
+    let t = text.replace(/\/\*[\s\S]*?\*\//g, blank);
+    t = t.replace(/url\((?:"[^"]*"|'[^']*'|[^)]*)\)/g, blank);
+    t = t.replace(/"[^"\n]*"|'[^'\n]*'/g, blank);
+    // A selector or at-rule prelude is the text before a `{` back to the last `{`, `}` or `;`.
+    t = t.replace(/(^|[{};])([^{};]*)(?=\{)/g, (_m, a, sel) => a + blank(sel));
+    // Property names: `name:` at the start of a declaration.
+    t = t.replace(
+        /(^|[{;]\s*)([a-zA-Z-]+)(\s*:)/gm,
+        (_m, a, prop, c) => a + blank(prop) + c,
+    );
+    // Custom-property names inside var(): var(--c-gold) is a name, not a word.
+    t = t.replace(/var\(--[\w-]+/g, blank);
+    return t;
+}
+
+/** The colour literals in a style sheet's text: [{ start, end, literal }]. */
+export function cssLiterals(text) {
+    const values = cssValues(text);
+    const found = [];
+    for (const m of values.matchAll(HEX))
+        found.push({
+            start: m.index,
+            end: m.index + m[0].length,
+            literal: m[0],
+        });
+    for (const m of values.matchAll(FUNC)) {
+        const close = values.indexOf(")", m.index);
+        const inner = values.slice(m.index + m[0].length, close);
+        if (/^\s*var\(/.test(text.slice(m.index + m[0].length, close + 1)))
+            continue;
+        if (!/\d/.test(inner)) continue;
+        found.push({
+            start: m.index,
+            end: close + 1,
+            literal: text.slice(m.index, close + 1),
+        });
+    }
+    for (const m of values.matchAll(WORD)) {
+        if (KEYWORDS.has(m[1].toLowerCase()))
+            found.push({
+                start: m.index,
+                end: m.index + m[1].length,
+                literal: m[1],
+            });
+    }
+    return found.sort((a, b) => a.start - b.start);
+}
+
+/** Code with comments blanked (strings kept). */
+export function codeWithoutComments(text) {
+    let out = "";
+    let i = 0;
+    let quote = null;
+    while (i < text.length) {
+        const c = text[i];
+        if (quote) {
+            out += c;
+            if (c === "\\") {
+                out += text[i + 1] ?? "";
+                i += 2;
+                continue;
+            }
+            if (c === quote) quote = null;
+            i += 1;
+            continue;
+        }
+        if (c === "/" && text[i + 1] === "/") {
+            const end = text.indexOf("\n", i);
+            const stop = end < 0 ? text.length : end;
+            out += blank(text.slice(i, stop));
+            i = stop;
+            continue;
+        }
+        if (c === "/" && text[i + 1] === "*") {
+            const end = text.indexOf("*/", i + 2);
+            const stop = end < 0 ? text.length : end + 2;
+            out += blank(text.slice(i, stop));
+            i = stop;
+            continue;
+        }
+        if (c === '"' || c === "'" || c === "`") quote = c;
+        out += c;
+        i += 1;
+    }
+    return out;
+}
+
+/** The colour literals in a code file's text: [{ start, end, literal }]. */
+export function codeLiterals(text) {
+    const code = codeWithoutComments(text);
+    const found = [];
+    // Inside strings and template strings only: walk them.
+    const strings =
+        /"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'|`(?:[^`\\]|\\[\s\S])*`/g;
+    for (const s of code.matchAll(strings)) {
+        let body = s[0];
+        // A url(...) picture inside a string is a picture.
+        body = body.replace(/url\((?:[^()]|\([^()]*\))*\)/g, blank);
+        for (const m of body.matchAll(HEX)) {
+            // `#id` selectors and anchors are words; a colour has a hex digit only.
+            found.push({
+                start: s.index + m.index,
+                end: s.index + m.index + m[0].length,
+                literal: m[0],
+            });
+        }
+        for (const m of body.matchAll(FUNC)) {
+            const after = body.slice(m.index + m[0].length);
+            if (/^\s*var\(/.test(after)) continue;
+            let depth = 1;
+            let j = 0;
+            while (j < after.length && depth > 0) {
+                if (after[j] === "(") depth += 1;
+                else if (after[j] === ")") depth -= 1;
+                j += 1;
+            }
+            found.push({
+                start: s.index + m.index,
+                end: s.index + m.index + m[0].length + j,
+                literal: body.slice(m.index, m.index + m[0].length + j),
+            });
+        }
+        // A template string holding CSS: keywords in its values.
+        if (s[0][0] === "`" && /[a-z-]+\s*:\s*[^;]+;/.test(body)) {
+            const css = cssLiterals(body.slice(1, -1)).filter(
+                (l) => !/^[#a-z]+\(|^#/i.test(l.literal) || false,
+            );
+            for (const l of css)
+                if (KEYWORDS.has(l.literal.toLowerCase()))
+                    found.push({
+                        start: s.index + 1 + l.start,
+                        end: s.index + 1 + l.end,
+                        literal: l.literal,
+                    });
+        }
+    }
+    for (const m of code.matchAll(COLOUR_PROPS)) {
+        if (!KEYWORDS.has(m[2].toLowerCase())) continue;
+        const at = m.index + m[0].length - m[2].length - 1;
+        found.push({ start: at, end: at + m[2].length, literal: m[2] });
+    }
+    return found.sort((a, b) => a.start - b.start);
+}
+
+/** The CSS names the list writes (`--c-<name>` and `--c-<name>-rgb`). */
+export function namesOf(listSource) {
+    const m = /export const COLOUR = Object\.freeze\(\{([\s\S]*?)\n\}\);/.exec(
+        listSource,
+    );
+    if (!m) throw new Error("colours.ts: no COLOUR block");
+    const dash = (s) =>
+        s
+            .replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)
+            .replace(/(\d+)/g, "-$1");
+    return new Set(
+        [...m[1].matchAll(/^\s*([a-zA-Z][a-zA-Z0-9]*):/gm)].map((k) =>
+            dash(k[1]),
+        ),
+    );
+}
+
+const lineOf = (text, at) => text.slice(0, at).split("\n").length;
+
+/** The faults in one file's text: [{ file, line, text, why }]. */
+export function checkText(file, text, names) {
+    const isCss = /\.css$/.test(file);
+    const lines = text.split("\n");
+    const faults = [];
+    const literals = isCss ? cssLiterals(text) : codeLiterals(text);
+    for (const l of literals) {
+        const line = lineOf(text, l.start);
+        faults.push({
+            file,
+            line,
+            text: lines[line - 1].trim(),
+            why: `a colour that is not a name from colours.ts: ${l.literal}`,
+        });
+    }
+    // Every var(--c-...) must be a name the list has.
+    const scan = isCss
+        ? text.replace(/\/\*[\s\S]*?\*\//g, blank)
+        : codeWithoutComments(text);
+    for (const m of scan.matchAll(/var\(--c-([a-z0-9-]+?)(-rgb)?\)/g)) {
+        if (!names.has(m[1])) {
+            const line = lineOf(text, m.index);
+            faults.push({
+                file,
+                line,
+                text: lines[line - 1].trim(),
+                why: `no colour "${m[1]}" in colours.ts`,
+            });
+        }
+    }
+    return faults;
+}
+
+function* files(dir) {
+    for (const name of readdirSync(dir)) {
+        const p = join(dir, name);
+        if (statSync(p).isDirectory()) yield* files(p);
+        else if (/\.(css|tsx?)$/.test(name) && !SKIP.test(p)) yield p;
+    }
+}
+
+export function scopeFiles() {
+    return [...files(BATTLEFIELD), ...EXTRA];
+}
+
+export function checkRepo() {
+    const names = namesOf(readFileSync(LIST, "utf8"));
+    const faults = [];
+    for (const file of scopeFiles()) {
+        faults.push(
+            ...checkText(
+                relative(root, file).replace(/\\/g, "/"),
+                readFileSync(file, "utf8"),
+                names,
+            ),
+        );
+    }
+    return faults;
+}
+
+function selfTest() {
+    const names = namesOf(readFileSync(LIST, "utf8"));
+    let cases = 0;
+    const expectFaults = (file, text, n, what) => {
+        cases += 1;
+        const got = checkText(file, text, names);
+        if (got.length !== n) {
+            console.error(
+                `self-test: ${what}: expected ${n} fault(s), got ${got.length}`,
+                got,
+            );
+            process.exit(1);
+        }
+    };
+    const any = [...names][0];
+    expectFaults(
+        "a.css",
+        ".x {\n  color: #e0a44a;\n}\n",
+        1,
+        "a hex colour in CSS",
+    );
+    expectFaults(
+        "a.css",
+        ".x {\n  background: rgb(0 0 0 / 40%);\n}\n",
+        1,
+        "an rgb() in CSS",
+    );
+    expectFaults(
+        "a.css",
+        ".x {\n  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.5),\n    0 2px 4px #000;\n}\n",
+        2,
+        "two on a multi-line value",
+    );
+    expectFaults(
+        "a.css",
+        ".x {\n  border: 1px solid white;\n}\n",
+        1,
+        "a colour keyword in CSS",
+    );
+    expectFaults(
+        "a.css",
+        `.x {\n  color: var(--c-${any});\n  background: rgb(var(--c-${any}-rgb) / 40%);\n  border-color: transparent;\n  fill: currentColor;\n}\n`,
+        0,
+        "names, transparent and currentColor",
+    );
+    expectFaults(
+        "a.css",
+        ".x {\n  color: var(--c-nowhere);\n}\n",
+        1,
+        "a name not in the list",
+    );
+    expectFaults(
+        "a.css",
+        '/* #e0a44a white */\n#root .white-space, .red:hover {\n  white-space: nowrap;\n  animation: bf-red-pulse 1s;\n  cursor: url("data:image/svg+xml,%23000") 2 2, auto;\n  font-family: "Proxic Card Title";\n}\n',
+        0,
+        "comments, selectors, names with a colour word, url() pictures",
+    );
+    expectFaults(
+        "a.tsx",
+        'const GOLD = "#f4c25e";\n',
+        1,
+        "a hex string in code",
+    );
+    expectFaults(
+        "a.tsx",
+        "const s = `0 0 4px rgba(${r}, 1, 2, 0.4)`;\n",
+        1,
+        "a dynamic rgba() in a template",
+    );
+    expectFaults(
+        "a.tsx",
+        '<path fill="white" stroke={"black"} />\nconst s = { color: "red" };\n',
+        3,
+        "keywords given to colour properties",
+    );
+    expectFaults(
+        "a.tsx",
+        'const c = COLOUR.gold;\nconst t = tint(COLOUR.gold, 0.4);\nconst k = "white";\nconst id = "#gs-root";\n// "#e0a44a"\n',
+        0,
+        "names, a word that is not a colour property, an id, a comment",
+    );
+    expectFaults(
+        "a.tsx",
+        "const css = `.x { color: white; }`;\n",
+        1,
+        "a keyword inside a CSS template string",
+    );
+    const live = checkRepo();
+    if (live.length > 0) {
+        console.error(
+            `self-test: the repository itself has ${live.length} fault(s), first:`,
+            live.slice(0, 5),
+        );
+        process.exit(1);
+    }
+    console.log(
+        `check-colours self-test: OK (${cases} cases, repository clean)`,
+    );
+}
+
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+    if (process.argv.includes("--self-test")) selfTest();
+    else {
+        const faults = checkRepo();
+        if (faults.length > 0) {
+            for (const f of faults)
+                console.error(`${f.file}:${f.line}: ${f.why}\n    ${f.text}`);
+            console.error(
+                `\ncheck-colours: ${faults.length} fault(s). Every colour on the game screen is a name from frontend/src/battlefield/colours.ts (spec 0171, AGENTS UI-010).`,
+            );
+            process.exit(1);
+        }
+        console.log(
+            "check-colours: every colour on the game screen is a name from colours.ts",
+        );
+    }
+}

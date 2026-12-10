@@ -19,6 +19,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { paced } from "./motion";
+import { COLOUR } from "./colours";
 
 /** What a card's number says: power, the toughness it has left, loyalty. */
 export interface Size {
@@ -194,13 +195,13 @@ export const SHRINK_BEAT_MS = 600; // not paced: a wait (spec 0106)
 
 /** The colours, as the canvas's (and 0077's): up, down, gold, quiet. */
 export const SIZE_COLOUR: Record<SizeLook, string> = {
-  up: "#7be08a",
-  down: "#ff6b57",
-  hit: "#ff6b57",
-  loyalDown: "#ff6b57",
-  loyalUp: "#f2c95c",
-  worn: "#c9d2cc",
-  healed: "#c9d2cc",
+  up: COLOUR.gain,
+  down: COLOUR.attack,
+  hit: COLOUR.attack,
+  loyalDown: COLOUR.attack,
+  loyalUp: COLOUR.gold83,
+  worn: COLOUR.grey82,
+  healed: COLOUR.grey82,
 };
 
 /** How many points a change counts. */

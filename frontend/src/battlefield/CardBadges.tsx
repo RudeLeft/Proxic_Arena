@@ -23,8 +23,9 @@ import { paced } from "./motion";
 import { onLifeClocks, preventedBlowIn } from "./lifeTicks";
 import { capital, someWords } from "../words";
 import { Hourglass } from "../Hourglass";
+import { COLOUR, tint } from "./colours";
 
-const W = "#fff";
+const W = COLOUR.white;
 
 /** The canvas's pictures (G), on a 20x20 box (the ring on 24x24). */
 const GLYPH: Record<string, ReactNode> = {
@@ -53,20 +54,20 @@ const GLYPH: Record<string, ReactNode> = {
   stun: (
     <path
       d="M10 1.5 L11.9 8.1 L18.5 10 L11.9 11.9 L10 18.5 L8.1 11.9 L1.5 10 L8.1 8.1 Z"
-      fill="#1a1206"
+      fill={COLOUR.gold6}
     />
   ),
   oil: (
     <path
       d="M10 2 C10 2 4.2 9.2 4.2 13 A5.8 5.8 0 0 0 15.8 13 C15.8 9.2 10 2 10 2 Z"
-      fill="#e7d9ff"
+      fill={COLOUR.violet88}
     />
   ),
   lore: (
     <path
       d="M2.5 4.5 H8.5 C9.6 4.5 10 5.3 10 5.3 C10 5.3 10.4 4.5 11.5 4.5 H17.5 V15.5 H11.5 C10.4 15.5 10 16.3 10 16.3 C10 16.3 9.6 15.5 8.5 15.5 H2.5 Z M10 5.3 V16.3"
       fill={W}
-      stroke="#6b5130"
+      stroke={COLOUR.orange36}
       strokeWidth="1"
     />
   ),
@@ -82,17 +83,17 @@ const GLYPH: Record<string, ReactNode> = {
 /** The kinds drawn (the canvas's KIND): colour, picture, and whether it
  * changes power/toughness (those come first). */
 export const COUNTER_KIND: Record<string, { colour: string; glyph: string; pt?: boolean }> = {
-  P1P1: { colour: "#3c9a4c", glyph: "up", pt: true },
-  M1M1: { colour: "#c0443a", glyph: "down", pt: true },
-  CHARGE: { colour: "#3b7fd0", glyph: "bolt" },
-  SHIELD: { colour: "#8b9aab", glyph: "shield" },
-  STUN: { colour: "#e3b23c", glyph: "stun" },
-  OIL: { colour: "#6a4791", glyph: "oil" },
-  LORE: { colour: "#a7814a", glyph: "lore" },
-  TIME: { colour: "#2c9a99", glyph: "time" },
+  P1P1: { colour: COLOUR.green57, glyph: "up", pt: true },
+  M1M1: { colour: COLOUR.red47, glyph: "down", pt: true },
+  CHARGE: { colour: COLOUR.blue50, glyph: "bolt" },
+  SHIELD: { colour: COLOUR.slate63, glyph: "shield" },
+  STUN: { colour: COLOUR.gold75d, glyph: "stun" },
+  OIL: { colour: COLOUR.mauve37, glyph: "oil" },
+  LORE: { colour: COLOUR.gold56, glyph: "lore" },
+  TIME: { colour: COLOUR.teal58, glyph: "time" },
 };
 /** Any other kind: grey, with its first letters. */
-export const OTHER_COLOUR = "#5d6863";
+export const OTHER_COLOUR = COLOUR.grey43;
 /** Past this many kinds, the rest fold into "··· N" (spec 0076 item 2). */
 export const SHOWN_KINDS = 3;
 
@@ -110,7 +111,7 @@ function Glyph({ name }: { name: string }) {
           x="10"
           y="14"
           textAnchor="middle"
-          fontFamily="Inter,sans-serif"
+          style={{ fontFamily: "var(--pa-display)" }}
           fontWeight="800"
           fontSize="9.5"
           fill={W}
@@ -124,19 +125,32 @@ function Glyph({ name }: { name: string }) {
 
 const RING = (
   <svg viewBox="0 0 24 24" aria-hidden="true">
-    <ellipse cx="12" cy="13.5" rx="7.6" ry="6.6" fill="none" stroke="#f2d48a" strokeWidth="3" />
     <ellipse
       cx="12"
       cy="13.5"
       rx="7.6"
       ry="6.6"
       fill="none"
-      stroke="#fff6d8"
+      stroke={COLOUR.gold86}
+      strokeWidth="3"
+    />
+    <ellipse
+      cx="12"
+      cy="13.5"
+      rx="7.6"
+      ry="6.6"
+      fill="none"
+      stroke={COLOUR.gold96c}
       strokeWidth="1"
       opacity=".55"
       transform="translate(-0.6 -0.8)"
     />
-    <path d="M12 3.2 L14.4 6 L12 8.4 L9.6 6 Z" fill="#fff1c6" stroke="#b07a1c" strokeWidth=".8" />
+    <path
+      d="M12 3.2 L14.4 6 L12 8.4 L9.6 6 Z"
+      fill={COLOUR.gold96}
+      stroke={COLOUR.gold53}
+      strokeWidth=".8"
+    />
   </svg>
 );
 
@@ -154,7 +168,7 @@ export const TWIN = (
       height="12"
       rx="1.5"
       fill="none"
-      stroke="#f2c95c"
+      stroke={COLOUR.gold83}
       strokeWidth="1.8"
     />
     <rect
@@ -163,8 +177,8 @@ export const TWIN = (
       width="9"
       height="12"
       rx="1.5"
-      fill="#0b0f0d"
-      stroke="#f2c95c"
+      fill={COLOUR.moss3}
+      stroke={COLOUR.gold83}
       strokeWidth="1.8"
     />
   </svg>
@@ -177,10 +191,10 @@ export const TWIN = (
  */
 export const STOPWATCH = (
   <svg viewBox="0 0 20 20" aria-hidden="true">
-    <circle cx="10" cy="11" r="6.5" fill="none" stroke="#f2c95c" strokeWidth="1.8" />
+    <circle cx="10" cy="11" r="6.5" fill="none" stroke={COLOUR.gold83} strokeWidth="1.8" />
     <path
       d="M10 11 V7.5 M8 2.5 H12 M10 2.5 V4.5"
-      stroke="#f2c95c"
+      stroke={COLOUR.gold83}
       strokeWidth="1.8"
       strokeLinecap="round"
     />
@@ -191,14 +205,14 @@ export const SEAL = (
     <path
       d="M10 2 L12 4.2 L15 3.8 L15.4 6.8 L18 8.4 L16.6 11 L17.6 13.8 L14.8 14.8 L13.6 17.6 L10.8 16.6 L10 16.8 L7.2 17.6 L6 14.8 L3.2 13.8 L4.2 11 L2.8 8.4 L5.4 6.8 L5.8 3.8 L8.8 4.2 Z"
       fill="none"
-      stroke="#f2c95c"
+      stroke={COLOUR.gold83}
       strokeWidth="1.5"
       strokeLinejoin="round"
     />
     <path
       d="M6.8 10.2 L9 12.4 L13.4 7.8"
       fill="none"
-      stroke="#f2c95c"
+      stroke={COLOUR.gold83}
       strokeWidth="1.8"
       strokeLinecap="round"
       strokeLinejoin="round"
@@ -222,7 +236,7 @@ export const PHASED = (
       height="14"
       rx="2"
       fill="none"
-      stroke="#9fd0ff"
+      stroke={COLOUR.blue82b}
       strokeWidth="1.8"
       strokeDasharray="2.6 2"
     />
@@ -232,8 +246,8 @@ export const PHASED = (
       width="11"
       height="14"
       rx="2"
-      fill="#9fd0ff44"
-      stroke="#dff0ff"
+      fill={tint(COLOUR.blue82b, 0.267)}
+      stroke={COLOUR.blue94}
       strokeWidth="1.6"
     />
   </svg>
@@ -242,25 +256,25 @@ export const REGEN_SHIELD = (
   <svg viewBox="0 0 24 24" aria-hidden="true">
     <path
       d="M12 2 L20 5 V11 C20 16.5 16.5 20.5 12 22 C7.5 20.5 4 16.5 4 11 V5 Z"
-      fill="#2c5e37"
-      stroke="#fff"
+      fill={COLOUR.green36}
+      stroke={COLOUR.white}
       strokeWidth="1.6"
     />
-    <path d="M8 12 L11 15 L16 9" fill="none" stroke="#bff0c0" strokeWidth="2" />
+    <path d="M8 12 L11 15 L16 9" fill="none" stroke={COLOUR.green90} strokeWidth="2" />
   </svg>
 );
 export const HEXAGON = (
   <svg viewBox="0 0 24 24" aria-hidden="true">
     <path
       d="M12 2.5 L20.5 7.25 V16.75 L12 21.5 L3.5 16.75 V7.25 Z"
-      fill="#e9c46a33"
-      stroke="#f2c46a"
+      fill={tint(COLOUR.gold81, 0.2)}
+      stroke={COLOUR.gold}
       strokeWidth="1.8"
     />
     <path
       d="M12 7 L16.3 9.5 V14.5 L12 17 L7.7 14.5 V9.5 Z"
       fill="none"
-      stroke="#fff3c4"
+      stroke={COLOUR.gold96}
       strokeWidth="1.2"
     />
   </svg>
@@ -286,7 +300,7 @@ export const SPROUT = (
     <path
       d="M10 18 V9 M10 11 C6 11 4 8 4 5 C8 5 10 7 10 11 M10 9 C10 6 12 3 16 3 C16 7 13 9 10 9"
       fill="none"
-      stroke="#f4ffe8"
+      stroke={COLOUR.green99}
       strokeWidth="1.6"
       strokeLinecap="round"
     />
@@ -733,7 +747,14 @@ function PreventSquare({
       style={goneAt !== null ? { ["--gone-at" as string]: `${goneAt}ms` } : undefined}
     >
       <svg viewBox="0 0 24 24" aria-hidden="true">
-        <circle cx="12" cy="12" r="9.2" fill="#cfe6ff30" stroke="#dff0ff" strokeWidth="1.8" />
+        <circle
+          cx="12"
+          cy="12"
+          r="9.2"
+          fill={tint(COLOUR.blue90b, 0.188)}
+          stroke={COLOUR.blue94}
+          strokeWidth="1.8"
+        />
       </svg>
       {steps.map((k, i) => (
         <span
@@ -862,7 +883,7 @@ function playBadges(root: HTMLElement, changes: readonly Playing[]) {
           frames.push({
             offset: q,
             transform: `scale(${Math.max(0.01, i === 0 ? 0.01 : backOut(q)).toFixed(3)})`,
-            boxShadow: `0 0 0 ${(3 * (1 - q)).toFixed(2)}px ${colour}, 0 1px 3px #000a`,
+            boxShadow: `0 0 0 ${(3 * (1 - q)).toFixed(2)}px ${colour}, 0 1px 3px ${tint(COLOUR.black, 0.667)}`,
           });
         }
         badge.animate(frames, {
@@ -893,9 +914,18 @@ function playBadges(root: HTMLElement, changes: readonly Playing[]) {
         if (b.to > b.from)
           badge.animate(
             [
-              { offset: 0, boxShadow: `0 0 0 0px ${colour}, 0 1px 3px #000a` },
-              { offset: 0.5, boxShadow: `0 0 0 3px ${colour}, 0 1px 3px #000a` },
-              { offset: 1, boxShadow: `0 0 0 0px ${colour}, 0 1px 3px #000a` },
+              {
+                offset: 0,
+                boxShadow: `0 0 0 0px ${colour}, 0 1px 3px ${tint(COLOUR.black, 0.667)}`,
+              },
+              {
+                offset: 0.5,
+                boxShadow: `0 0 0 3px ${colour}, 0 1px 3px ${tint(COLOUR.black, 0.667)}`,
+              },
+              {
+                offset: 1,
+                boxShadow: `0 0 0 0px ${colour}, 0 1px 3px ${tint(COLOUR.black, 0.667)}`,
+              },
             ],
             { duration: paced(500), delay: p.wait, easing: "linear" },
           );

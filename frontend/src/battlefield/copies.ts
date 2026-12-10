@@ -28,6 +28,7 @@ import type { BoardCard, StackView } from "./Board";
 import { glideAt, poseOf, track, type Pose } from "./graves";
 import type { Box } from "./layout";
 import { paced, FLIP_MS, MOVE_MS } from "./motion";
+import { COLOUR, tint } from "./colours";
 
 // --- Q1 A · the ghost of the original -----------------------------------------------
 
@@ -119,7 +120,7 @@ export function markFrames(): Keyframe[] {
 /** The original glowing gold while its ghost lifts off (a bump, as A-09's). */
 export function glowFrames(): Keyframe[] {
   const glow = (g: number) =>
-    `drop-shadow(0px 0px ${(14 * g).toFixed(1)}px rgba(241, 195, 106, ${(0.9 * g).toFixed(2)}))`;
+    `drop-shadow(0px 0px ${(14 * g).toFixed(1)}px ${tint(COLOUR.gold, 0.9 * g)})`;
   return [0, 0.25, 0.5, 0.75, 1].map((p) => ({
     offset: p,
     filter: glow(Math.sin(Math.PI * p)),

@@ -24,6 +24,7 @@ import { memo, useEffect, useLayoutEffect, useRef, useState, type ReactNode } fr
 import type { CommandWords, SnapshotEmblem, StackEntry } from "../match";
 import { paced, hurry } from "./motion";
 import { PopOut } from "./PopOut";
+import { COLOUR } from "./colours";
 
 export function reducedMotion(): boolean {
   return typeof window !== "undefined" && typeof window.matchMedia === "function"
@@ -61,22 +62,22 @@ export interface CountLook {
 /** The canvas's pictures and colours (spec 0038's dots, now pictures). */
 export const COUNT_LOOK: Record<string, CountLook> = {
   energy: {
-    col: "#e8c547",
-    face: "#1f1b0b",
+    col: COLOUR.gold80c,
+    face: COLOUR.sand10,
     pic: <path d="M2.5 -11 L-6 1.5 L-0.5 1.5 L-2.5 11 L6 -2 L0.5 -2 Z" />,
     one: "energy",
     many: "energy",
   },
   experience: {
-    col: "#8fb3e8",
-    face: "#0e1622",
+    col: COLOUR.blue72,
+    face: COLOUR.slate7b,
     pic: <path d="M0 -11 L3 -3 L11 0 L3 3 L0 11 L-3 3 L-11 0 L-3 -3Z" />,
     one: "experience counter",
     many: "experience counters",
   },
   rad: {
-    col: "#9fe05a",
-    face: "#0f1a0c",
+    col: COLOUR.green83b,
+    face: COLOUR.moss8,
     pic: (
       <>
         <circle r="2.2" />
@@ -89,8 +90,8 @@ export const COUNT_LOOK: Record<string, CountLook> = {
     many: "rad counters",
   },
   ticket: {
-    col: "#e0905a",
-    face: "#1f140c",
+    col: COLOUR.orange67,
+    face: COLOUR.gold6,
     pic: (
       <path d="M-10 -6 H10 V-2.4 A2.4 2.4 0 0 0 10 2.4 V6 H-10 V2.4 A2.4 2.4 0 0 0 -10 -2.4 Z M-3 -6 V6" />
     ),
@@ -99,8 +100,8 @@ export const COUNT_LOOK: Record<string, CountLook> = {
   },
   // Amendment 1 -- the Ring's temptations: a gold ring.
   ring: {
-    col: "#f2c95c",
-    face: "#1c160a",
+    col: COLOUR.gold83,
+    face: COLOUR.gold6,
     pic: (
       <path
         fillRule="evenodd"
@@ -112,8 +113,8 @@ export const COUNT_LOOK: Record<string, CountLook> = {
   },
   // Amendment 1 -- the city's blessing: a gold city.
   blessing: {
-    col: "#f2c95c",
-    face: "#1c160a",
+    col: COLOUR.gold83,
+    face: COLOUR.gold6,
     pic: (
       <path d="M-10 9 V-1 L-7 -4 L-4 -1 V-6 L0 -10 L4 -6 V-1 L7 -4 L10 -1 V9 Z M-1.6 9 V4 A1.6 1.6 0 0 1 1.6 4 V9 Z" />
     ),
@@ -121,8 +122,8 @@ export const COUNT_LOOK: Record<string, CountLook> = {
     many: "the city's blessing",
   },
   other: {
-    col: "#9aa2ad",
-    face: "#141a22",
+    col: COLOUR.slate66,
+    face: COLOUR.slate7,
     pic: <circle r="5" />,
     one: "counter",
     many: "counters",
@@ -439,7 +440,7 @@ export function DungeonMap({
   // it. The step's animations start once it is there (the move re-mounts it).
   const [hold, setHold] = useState<HTMLElement | null>(null);
   const step = useRef<{ from: number } | null>(null);
-  useGrowIn(ref, "#b9a2ff", !fresh);
+  useGrowIn(ref, COLOUR.violet72, !fresh);
   useLayoutEffect(() => {
     const from = was.current;
     was.current = here;
@@ -492,7 +493,7 @@ export function DungeonMap({
     el.animate(
       [
         { offset: 0, boxShadow: "0 0 0 0 transparent" },
-        { offset: 0.4, boxShadow: "0 0 10px 2px #b9a2ff" },
+        { offset: 0.4, boxShadow: `0 0 10px 2px ${COLOUR.violet72}` },
         { offset: 1, boxShadow: "0 0 0 0 transparent" },
       ],
       { duration: paced(500), delay: MAP_GLOW_AT, easing: "ease-out" },
@@ -622,7 +623,7 @@ export function EmblemTile({
   fresh: boolean;
 }) {
   const ref = useRef<HTMLButtonElement>(null);
-  useGrowIn(ref, "#b9a2ff", !fresh);
+  useGrowIn(ref, COLOUR.violet72, !fresh);
   const picture = emblem?.crop ?? emblem?.art ?? null;
   return (
     <button
@@ -652,25 +653,25 @@ export const CROWN = (
   <svg viewBox="0 0 28 22" aria-hidden="true">
     <path
       d="M2 18 L3.5 6 L9 11 L14 3 L19 11 L24.5 6 L26 18 Z"
-      fill="#f2c95c"
-      stroke="#5a3c0c"
+      fill={COLOUR.gold83}
+      stroke={COLOUR.gold28}
       strokeWidth="1"
     />
-    <path d="M5 15 L23 15" stroke="#fff3cc" strokeWidth="0.8" opacity="0.7" />
+    <path d="M5 15 L23 15" stroke={COLOUR.gold96b} strokeWidth="0.8" opacity="0.7" />
     <rect
       x="2"
       y="17"
       width="24"
       height="4"
       rx="1"
-      fill="#c99a3a"
-      stroke="#5a3c0c"
+      fill={COLOUR.gold66c}
+      stroke={COLOUR.gold28}
       strokeWidth="0.8"
     />
-    <circle cx="14" cy="12.5" r="2" fill="#d8162b" />
-    <circle cx="3.5" cy="6" r="1.4" fill="#fff3cc" />
-    <circle cx="14" cy="3" r="1.4" fill="#fff3cc" />
-    <circle cx="24.5" cy="6" r="1.4" fill="#fff3cc" />
+    <circle cx="14" cy="12.5" r="2" fill={COLOUR.red46b} />
+    <circle cx="3.5" cy="6" r="1.4" fill={COLOUR.gold96b} />
+    <circle cx="14" cy="3" r="1.4" fill={COLOUR.gold96b} />
+    <circle cx="24.5" cy="6" r="1.4" fill={COLOUR.gold96b} />
   </svg>
 );
 
@@ -678,11 +679,16 @@ export const INITIATIVE = (
   <svg viewBox="0 0 24 28" aria-hidden="true">
     <path
       d="M12 1 L23 5 V14 C23 21 18 25 12 27 C6 25 1 21 1 14 V5 Z"
-      fill="#2a2240"
-      stroke="#e0b860"
+      fill={COLOUR.mauve16}
+      stroke={COLOUR.gold77b}
       strokeWidth="1.6"
     />
-    <path d="M8 22 V13 A4 4 0 0 1 16 13 V22 Z" fill="#0b0912" stroke="#b9a2ff" strokeWidth="1.2" />
+    <path
+      d="M8 22 V13 A4 4 0 0 1 16 13 V22 Z"
+      fill={COLOUR.slate4}
+      stroke={COLOUR.violet72}
+      strokeWidth="1.2"
+    />
   </svg>
 );
 

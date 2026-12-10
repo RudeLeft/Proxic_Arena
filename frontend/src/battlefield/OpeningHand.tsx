@@ -26,6 +26,7 @@ import {
 } from "./opening";
 import { reducedMotion, useHurry } from "./playerMarks";
 import { paced } from "./motion";
+import { COLOUR, tint } from "./colours";
 
 /** The questions this window answers. */
 export const OPENING_KINDS = new Set([
@@ -558,11 +559,14 @@ function useOpeningMotion(
     const win = winRef.current;
     if (!closing || !win || reducedMotion() || typeof win.animate !== "function") return;
     const wr = win.getBoundingClientRect();
-    win.animate([{ backgroundColor: "rgb(4 6 8 / 66%)" }, { backgroundColor: "rgb(4 6 8 / 0%)" }], {
-      duration: KEEP_FADE_MS,
-      easing: "ease-out",
-      fill: "forwards",
-    });
+    win.animate(
+      [{ backgroundColor: tint(COLOUR.black, 0.66) }, { backgroundColor: tint(COLOUR.black, 0) }],
+      {
+        duration: KEEP_FADE_MS,
+        easing: "ease-out",
+        fill: "forwards",
+      },
+    );
     for (const part of win.querySelectorAll<HTMLElement>(".gs-opening-head, .gs-opening-buttons"))
       part.animate([{ opacity: 1 }, { opacity: 0 }], {
         duration: KEEP_FADE_MS,

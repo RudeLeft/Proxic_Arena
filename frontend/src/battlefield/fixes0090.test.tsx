@@ -203,13 +203,14 @@ describe("F-0090-B · the glow is a soft layer whose opacity alone animates", ()
       css.split("}").find((block) => block.includes(`animation-name: ${name};`)) ?? "";
     const dim = rule("gs-breathe-dim");
     const bright = rule("gs-breathe-bright");
-    expect(dim).toContain("0 0 0 1.5px rgb(233 194 122 / 85%)");
-    expect(dim).toContain("0 0 6px 1px rgb(255 205 110 / 35%)");
-    expect(bright).toContain("0 0 0 1.5px #ffd98a");
-    expect(bright).toContain("0 0 18px 5px rgb(255 205 110 / 75%)");
+    // Spec 0171: the same colours, named from the list (colours.ts).
+    expect(dim).toContain("0 0 0 1.5px rgb(var(--c-gold-80b-rgb) / 85%)");
+    expect(dim).toContain("0 0 6px 1px rgb(var(--c-gold-85b-rgb) / 35%)");
+    expect(bright).toContain("0 0 0 1.5px var(--c-gold-88c)");
+    expect(bright).toContain("0 0 18px 5px rgb(var(--c-gold-85b-rgb) / 75%)");
     // The card keeps the still part: its drop shadow.
     expect(css).toMatch(
-      /\.gs-ztray-card\.gs-nameable \{\s*box-shadow: 0 4px 10px rgb\(0 0 0 \/ 45%\);/,
+      /\.gs-ztray-card\.gs-nameable \{\s*box-shadow: 0 4px 10px rgb\(var\(--c-black-rgb\) \/ 45%\);/,
     );
   });
 

@@ -9,6 +9,7 @@
 
 import type { Box, Geometry, Side } from "./layout";
 import { HAND_READ_LIFT, HAND_RISE_LIFT } from "./layers";
+import { COLOUR, rgbOf, tint } from "./colours";
 
 /**
  * Spec 0106, item 1 (owner 2026-11-19, Q3 C) -- the pace of every movement
@@ -274,8 +275,8 @@ export const FLIP_MS = paced(760);
 const FLIP_LIFT = 0.16; // of the card's height
 const FLIP_GROW = 1.14;
 const EDGE = 0.475; // when it is edge-on
-const UNGLOWED = "drop-shadow(0px 0px 0px rgba(241, 195, 106, 0))";
-const GLOWED = "drop-shadow(0px 0px 14px rgba(241, 195, 106, 0.9))";
+const UNGLOWED = `drop-shadow(0px 0px 0px ${tint(COLOUR.gold, 0)})`;
+const GLOWED = `drop-shadow(0px 0px 14px ${tint(COLOUR.gold, 0.9)})`;
 
 /** The keyframes for one half of a flip, run on the card itself (`.bf-card`),
  * linear over FLIP_MS: "out" -- the old face; "in" -- the new face. */
@@ -327,8 +328,8 @@ const MERGE_BRIGHT_MS = paced(600);
 const MERGE_GLOW_MS = paced(900);
 /** The merge's colour (r g b): a meld purple, a mutate green (the canvas's). */
 export const MERGE_COLOUR: Record<MergeKind, string> = {
-  meld: "185 147 232",
-  mutate: "110 220 150",
+  meld: rgbOf(COLOUR.violet67).join(" "),
+  mutate: rgbOf(COLOUR.mutateLight).join(" "),
 };
 // The canvas's curves: the pull speeds into its slam; the rise eases out.
 const pullEase = cubicBezier(0.6, 0, 0.9, 0.5);
@@ -414,7 +415,7 @@ export function mergeFrames(
       offset: ms / MERGE_MS,
       transform: `translate3d(${p.x}px, ${p.y}px, 0) rotate(${p.r}deg) scale(${p.s})`,
       opacity: typeof seen === "number" ? seen : seen ? 1 : 0,
-      filter: `brightness(${bright}) drop-shadow(0px 0px ${40 * k * glow}px rgb(${colour} / ${0.95 * glow}))`,
+      filter: `brightness(${bright}) drop-shadow(0px 0px ${40 * k * glow}px ${tint(colour, 0.95 * glow)})`,
     };
   };
   const before = part !== "new";
@@ -494,12 +495,11 @@ export function fateMs(fate: Fate): number {
   return fate === "defeated" ? SHAKE_MS + CRACK_MS : fate === "spent" ? SPENT_FOLD_MS : BANISH_MS;
 }
 
-const SHATTERED = "brightness(0.55) grayscale(0.6) drop-shadow(0px 0px 0px rgba(191, 224, 255, 0))";
-const WHOLE = "brightness(1) grayscale(0) drop-shadow(0px 0px 0px rgba(191, 224, 255, 0))";
-const BANISHED =
-  "brightness(1.9) grayscale(0.5) drop-shadow(0px 0px 14px rgba(191, 224, 255, 0.85))";
+const SHATTERED = `brightness(0.55) grayscale(0.6) drop-shadow(0px 0px 0px ${tint(COLOUR.ice, 0)})`;
+const WHOLE = `brightness(1) grayscale(0) drop-shadow(0px 0px 0px ${tint(COLOUR.ice, 0)})`;
+const BANISHED = `brightness(1.9) grayscale(0.5) drop-shadow(0px 0px 14px ${tint(COLOUR.ice, 0.85)})`;
 /** Spec 0084: dimmed and greyed as it folds (the canvas's 0.6 brightness, 0.55 grey). */
-const SPENT = "brightness(0.6) grayscale(0.55) drop-shadow(0px 0px 0px rgba(191, 224, 255, 0))";
+const SPENT = `brightness(0.6) grayscale(0.55) drop-shadow(0px 0px 0px ${tint(COLOUR.ice, 0)})`;
 
 /**
  * One animation for the whole leaving -- the fate, then the Glide -- so a
@@ -615,7 +615,7 @@ const returnGlow = (ms: number) => {
       ? ms / RETURN_GLOW_PEAK_MS
       : (RETURN_MS - ms) / (RETURN_MS - RETURN_GLOW_PEAK_MS);
   const a = Math.max(0, Math.min(1, g));
-  return `drop-shadow(0px 0px ${12 * a}px rgba(241, 195, 106, ${0.7 * a}))`;
+  return `drop-shadow(0px 0px ${12 * a}px ${tint(COLOUR.gold, 0.7 * a)})`;
 };
 
 /**

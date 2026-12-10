@@ -10,12 +10,15 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 
+// Spec 0171 (Phase 12 Standard 2 item 6) -- the board's own sheet too: the
+// 11px count and the never-shipped "Inter" got in because it was not read.
 const SHEETS = [
   "styles.css",
   "shell/base.css",
   "shell/app.css",
   "report.css",
   "battlefield/game.css",
+  "battlefield/battlefield.css",
 ];
 // Spec 0132 added two steps the shared page style needs (canvas 0, section
 // B): "panel" (21px, a panel's title) and "title" (34px, a page's title).
@@ -23,13 +26,19 @@ const STEPS = ["xs", "sm", "md", "base", "lg", "xl", "panel", "2xl", "title", "r
 
 const read = (path: string) => readFileSync(fileURLToPath(new URL(path, import.meta.url)), "utf8");
 
-/** Every value a declaration of [property] has in [css], with its line. */
+/**
+ * Every value a declaration of [property] has in [css], with its line. Spec
+ * 0171: a value written over several lines (prettier splits a long `font:`)
+ * counts too, its spaces closed up; comments are not declarations.
+ */
 function values(css: string, property: string): { line: number; value: string }[] {
   const found: { line: number; value: string }[] = [];
-  css.split("\n").forEach((text, index) => {
-    const match = new RegExp(`(?:^|[\\s;{])${property}:\\s*([^;]+);`).exec(text);
-    if (match) found.push({ line: index + 1, value: match[1]!.trim() });
-  });
+  const text = css.replace(/\/\*[\s\S]*?\*\//g, (c) => c.replace(/[^\n]/g, " "));
+  const re = new RegExp(`(^|[\\s;{])${property}:\\s*([^;{}]+);`, "g");
+  for (const match of text.matchAll(re)) {
+    const line = text.slice(0, match.index + match[1]!.length).split("\n").length;
+    found.push({ line, value: match[2]!.replace(/\s+/g, " ").trim() });
+  }
   return found;
 }
 
@@ -40,6 +49,21 @@ const onACard = /^calc\(var\(--card-h\) \* [0-9.]+\)$/;
 const scaledStep = new RegExp(
   `^calc\\(var\\(--pa-size-(${STEPS.join("|")})\\) \\* var\\(--bf-text-scale, 1\\)\\)$`,
 );
+
+// Spec 0171 -- a `font:` shorthand: [weight] size[/line-height] face, the size
+// a step or a card multiple, the face one of the shared ones (a page sheet's
+// `, inherit` fallback allowed).
+const shorthandOk = new RegExp(
+  `^([0-9]{3} )?(var\\(--pa-size-(${STEPS.join("|")})\\)|calc\\(var\\(--card-h\\) \\* [0-9.]+\\))( ?/ ?[0-9.]+)? var\\(--pa-(display|text|mono|card)(, inherit)?\\)$`,
+);
+// Spec 0171 -- battlefield.css's sizes that follow what they sit in: text on
+// a card times "Bigger text" (spec 0103), the P/T's own 1em times it, and the
+// figure inside a mana symbol (0.6 of the symbol).
+const RELATIVE = new Set([
+  "calc(1em * var(--bf-text-scale, 1))",
+  "0.6em",
+  "calc(var(--card-h) * 0.098 * var(--bf-text-scale, 1))",
+]);
 
 describe("the type scale", () => {
   it("defines every step in rem, so the browser's own text size is followed", () => {
@@ -54,12 +78,17 @@ describe("the type scale", () => {
   for (const sheet of SHEETS) {
     it(`${sheet}: every text size is a step on the scale`, () => {
       const off = values(read(sheet), "font-size").filter(
-        ({ value }) => !onTheScale.test(value) && !onACard.test(value) && !scaledStep.test(value),
+        ({ value }) =>
+          !onTheScale.test(value) &&
+          !onACard.test(value) &&
+          !scaledStep.test(value) &&
+          !RELATIVE.has(value),
       );
       expect(off, `sizes off the scale in ${sheet}`).toEqual([]);
-      // The `font:` shorthand sizes text too.
+      // The `font:` shorthand sizes text too, and names a face (spec 0171: both
+      // from the shared ones -- a step or a card multiple, and a --pa- face).
       const shorthand = values(read(sheet), "font").filter(
-        ({ value }) => value !== "inherit" && !/var\(--pa-size-/.test(value),
+        ({ value }) => value !== "inherit" && !shorthandOk.test(value),
       );
       expect(shorthand, `font shorthand off the scale in ${sheet}`).toEqual([]);
     });

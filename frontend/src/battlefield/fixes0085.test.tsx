@@ -707,8 +707,8 @@ describe("F-0085-E · Banishing Light and Fiend Hunter: a picture tab, and the c
     const slot = slotOf(view.container, "card:20");
     const rise = runsOf(slot).find((c) => Number(c.options.duration) === SHOW_MS)!;
     expect(delayOf(rise)).toBe(FREED_WAIT_MS);
-    const glow = runsOf(slot.querySelector(".bf-card")!).find((c) =>
-      String(c.frames[0]!.filter).includes("241, 195, 106"),
+    const glow = runsOf(slot.querySelector(".bf-card")!).find(
+      (c) => String(c.frames[0]!.filter).includes("242, 196, 106"), // spec 0171: COLOUR.gold
     );
     expect(glow && delayOf(glow)).toBe(FREED_WAIT_MS);
     const tile = view.container.querySelector('[data-zone-tile="opponent:exile"]')!;

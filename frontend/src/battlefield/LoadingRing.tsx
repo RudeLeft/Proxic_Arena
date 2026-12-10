@@ -11,17 +11,18 @@
 
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { symbolUrl } from "./ManaCost";
+import { COLOUR, tint } from "./colours";
 
 /** The colour pie, clockwise from the top, as on the back of a card. */
 const PIE = ["W", "U", "B", "R", "G"] as const;
 type Pip = (typeof PIE)[number];
 /** Each symbol's light (the canvas's colours). */
-const LIGHT: Record<Pip, readonly [number, number, number]> = {
-  W: [255, 240, 200],
-  U: [90, 170, 255],
-  B: [170, 110, 200],
-  R: [255, 110, 50],
-  G: [90, 210, 110],
+const LIGHT: Record<Pip, string> = {
+  W: COLOUR.gold96b,
+  U: COLOUR.manaLightU,
+  B: COLOUR.manaLightB,
+  R: COLOUR.manaLightR,
+  G: COLOUR.manaLightG,
 };
 
 /** The ending: the symbols fall into the centre... */
@@ -31,11 +32,11 @@ export const REVEAL_MS = 600; // not paced: the loading screen, not the table (s
 /** ...and the last sparks fade: then the loading screen is gone (under 1.5 s). */
 export const BURST_MS = 1200; // not paced: the loading screen, not the table (spec 0106)
 
-const BACKDROP = "#05070a";
+const BACKDROP = COLOUR.black;
 const ORBIT = 112;
 const PIP = 50;
 
-const rgba = (c: readonly number[], a: number) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
+const rgba = (c: string, a: number) => tint(c, a);
 const easeIn = (t: number) => Math.max(0, Math.min(1, t)) ** 3;
 const rnd = (a: number, b: number) => a + Math.random() * (b - a);
 
@@ -54,7 +55,7 @@ interface Spark {
   r: number;
   grow?: number;
   w?: number;
-  c: readonly number[];
+  c: string;
   life: number;
   max: number;
   drag?: number;
@@ -230,8 +231,8 @@ function Vortex({ ready }: { ready: boolean }) {
       // The swirl's glow at the centre.
       if (!ending || t < inS) {
         const core = ctx.createRadialGradient(CX, CY, 0, CX, CY, 150);
-        core.addColorStop(0, `rgba(255,230,180,${ending ? 0.35 + easeIn(t / inS) * 0.65 : 0.12})`);
-        core.addColorStop(1, "rgba(255,230,180,0)");
+        core.addColorStop(0, tint(COLOUR.gold92b, ending ? 0.35 + easeIn(t / inS) * 0.65 : 0.12));
+        core.addColorStop(1, tint(COLOUR.gold92b, 0));
         ctx.fillStyle = core;
         ctx.beginPath();
         ctx.arc(CX, CY, 150, 0, Math.PI * 2);
@@ -329,7 +330,7 @@ function Vortex({ ready }: { ready: boolean }) {
           vx: 0,
           vy: 0,
           grow: far / revealS,
-          c: [255, 240, 210],
+          c: COLOUR.gold96c,
           w: 6,
           life: revealS,
           max: revealS,
@@ -359,7 +360,7 @@ function Vortex({ ready }: { ready: boolean }) {
           ctx.stroke();
         } else {
           const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r * 2);
-          g.addColorStop(0, rgba([255, 255, 255], a));
+          g.addColorStop(0, rgba(COLOUR.white, a));
           g.addColorStop(0.3, rgba(p.c, a));
           g.addColorStop(1, rgba(p.c, 0));
           ctx.fillStyle = g;
@@ -373,7 +374,7 @@ function Vortex({ ready }: { ready: boolean }) {
       sparks = keep;
 
       if (flash > 0) {
-        ctx.fillStyle = `rgba(255,248,230,${flash * 0.85})`;
+        ctx.fillStyle = tint(COLOUR.manaLightFlash, flash * 0.85);
         ctx.fillRect(0, 0, W, H);
       }
     };

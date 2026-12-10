@@ -10,14 +10,15 @@
 
 import { useEffect, useState } from "react";
 import { paced } from "./motion";
+import { COLOUR } from "./colours";
 
 export type Half = "top" | "bottom";
 
 /** The keyhole, the canvas's (gold on the square's dark face). */
 export const KEYHOLE = (
   <svg viewBox="0 0 20 20" aria-hidden="true">
-    <circle cx="10" cy="8" r="3.3" fill="#f2c95c" />
-    <path d="M8.4 9.5 L7.4 16 H12.6 L11.6 9.5 Z" fill="#f2c95c" />
+    <circle cx="10" cy="8" r="3.3" fill={COLOUR.gold83} />
+    <path d="M8.4 9.5 L7.4 16 H12.6 L11.6 9.5 Z" fill={COLOUR.gold83} />
   </svg>
 );
 

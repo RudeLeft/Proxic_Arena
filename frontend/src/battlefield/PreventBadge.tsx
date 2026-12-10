@@ -18,16 +18,22 @@ import { memo, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { paced, hurry } from "./motion";
 import { PREVENT_STEP_MS, PREVENT_TICK_AT_MS } from "./CardBadges";
 import { onLifeClocks, preventedBlowIn } from "./lifeTicks";
+import { COLOUR, tint } from "./colours";
 
 /** As it arrives: the badge grows in at its place. */
 const GROW_FRAMES: Keyframe[] = [
   { transform: "scale(0)", opacity: 0, offset: 0 },
-  { transform: "scale(1.2)", opacity: 1, offset: 0.6, filter: "drop-shadow(0 0 8px #dff0ff)" },
+  {
+    transform: "scale(1.2)",
+    opacity: 1,
+    offset: 0.6,
+    filter: `drop-shadow(0 0 8px ${COLOUR.blue94})`,
+  },
   {
     transform: "scale(1)",
     opacity: 1,
     offset: 1,
-    filter: "drop-shadow(0 0 0 rgb(223 240 255 / 0%))",
+    filter: `drop-shadow(0 0 0 ${tint(COLOUR.blue94, 0)})`,
   },
 ];
 export const PREVENT_GROW_MS = paced(420);

@@ -19,7 +19,7 @@ export const SIGHT_ARM = 24 / 135;
 /**
  * The four corners, drawn over the card's slot (absolute, outside its edges).
  * Spec 0100, item 7 -- `theirs`: aimed by the other player's spell or
- * ability, the corners are blue-violet (#aeb8ff), the same shape.
+ * ability, the corners are magenta (`COLOUR.theirs`, spec 0171), the same shape.
  */
 export function Sight({ theirs = false }: { theirs?: boolean } = {}) {
   return (

@@ -9,18 +9,19 @@
 
 import type { ReactNode } from "react";
 import type { PayTone } from "./payPicks";
+import { COLOUR } from "./colours";
 
 /** The canvas's colours (KC), by what the cost does. */
 export const SIGN_COLOUR: Record<PayTone, string> = {
-  tap: "#f4c25e",
-  untap: "#ffe7a8",
-  sacrifice: "#ff6a2a",
-  exile: "#bfe3ff",
-  hand: "#6cc6ff",
-  library: "#a99bff",
-  discard: "#b4ada4",
-  reveal: "#ffffff",
-  other: "#b4ada4",
+  tap: COLOUR.gold81b,
+  untap: COLOUR.gold92c,
+  sacrifice: COLOUR.lose,
+  exile: COLOUR.ice,
+  hand: COLOUR.payHand,
+  library: COLOUR.blue69,
+  discard: COLOUR.lose,
+  reveal: COLOUR.white,
+  other: COLOUR.grey71,
 };
 
 const TURN = (

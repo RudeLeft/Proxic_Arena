@@ -17,6 +17,7 @@
 import type { Box } from "./layout";
 import type { Point } from "./motion";
 import { paced } from "./motion";
+import { COLOUR, tint } from "./colours";
 
 /** The motes run for this long (the canvas's 0.5 s): each one half of it, spread over the other half. */
 export const ALIVE_MOTES_MS = paced(500);
@@ -179,13 +180,13 @@ export function ptFloat(
 /** The card's breath: a little bigger and gold for a moment (composited onto its own transform). */
 export function breathFrames(): Keyframe[] {
   return [
-    { offset: 0, transform: "scale(1)", filter: "drop-shadow(0 0 0 rgba(242, 196, 106, 0))" },
+    { offset: 0, transform: "scale(1)", filter: `drop-shadow(0 0 0 ${tint(COLOUR.gold, 0)})` },
     {
       offset: 0.5,
       transform: "scale(1.08)",
-      filter: "drop-shadow(0 0 12px rgba(242, 196, 106, 0.85))",
+      filter: `drop-shadow(0 0 12px ${tint(COLOUR.gold, 0.85)})`,
     },
-    { offset: 1, transform: "scale(1)", filter: "drop-shadow(0 0 0 rgba(242, 196, 106, 0))" },
+    { offset: 1, transform: "scale(1)", filter: `drop-shadow(0 0 0 ${tint(COLOUR.gold, 0)})` },
   ];
 }
 

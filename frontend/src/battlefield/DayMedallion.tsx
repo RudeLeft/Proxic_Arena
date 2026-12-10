@@ -6,18 +6,19 @@
 
 import { useEffect, useLayoutEffect, useRef } from "react";
 import { paced, hurry } from "./motion";
+import { COLOUR } from "./colours";
 
 const SUN = (
   <svg viewBox="0 0 20 20" aria-hidden="true">
-    <circle cx="10" cy="10" r="4" fill="#fff6d0" />
-    <g stroke="#fff6d0" strokeWidth="1.6" strokeLinecap="round">
+    <circle cx="10" cy="10" r="4" fill={COLOUR.gold96b} />
+    <g stroke={COLOUR.gold96b} strokeWidth="1.6" strokeLinecap="round">
       <path d="M10 1.5V4M10 16V18.5M1.5 10H4M16 10H18.5M4 4L5.7 5.7M14.3 14.3L16 16M16 4L14.3 5.7M5.7 14.3L4 16" />
     </g>
   </svg>
 );
 const MOON = (
   <svg viewBox="0 0 20 20" aria-hidden="true">
-    <path d="M13.5 3.5 A7 7 0 1 0 16.5 13 A5.6 5.6 0 0 1 13.5 3.5 Z" fill="#eef2ff" />
+    <path d="M13.5 3.5 A7 7 0 1 0 16.5 13 A5.6 5.6 0 0 1 13.5 3.5 Z" fill={COLOUR.blue95} />
   </svg>
 );
 
@@ -36,7 +37,7 @@ export function medallionFrames(): Keyframe[] {
     frames.push({
       offset: i / 18,
       transform: `scaleX(${sx.toFixed(3)}) scale(${(1 + 0.35 * g).toFixed(3)})`,
-      filter: `drop-shadow(0 0 ${(8 * g).toFixed(2)}px #f2c46a)`,
+      filter: `drop-shadow(0 0 ${(8 * g).toFixed(2)}px ${COLOUR.gold})`,
     });
   }
   return frames;

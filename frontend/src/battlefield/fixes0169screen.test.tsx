@@ -201,7 +201,7 @@ describe("F-0169-D · B4: the result banner closes any open report and rises abo
     view.rerender(<GameScreen match={ended({ concededSeat: 2 })} me="u-1" onLeave={() => {}} />);
     send(state({ action: fizzle }));
     act(() => {
-      c.querySelector<HTMLButtonElement>(".gs-over-buttons .pa-button-quiet")!.click();
+      c.querySelector<HTMLButtonElement>(".gs-over-buttons .gs-over-aside")!.click();
     });
     expect(c.querySelector(".gs-over")).toBeNull();
     expect(c.querySelector(".bf-gamestate .gs-over")).toBeNull();

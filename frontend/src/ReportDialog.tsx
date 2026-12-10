@@ -12,6 +12,11 @@ import { toJpeg } from "html-to-image";
 import { apiFetch } from "./auth";
 import { logLine, recentLog } from "./reportLog";
 import "./report.css";
+import { COLOUR, ensureColourStyles } from "./battlefield/colours";
+import { CloseMark } from "./battlefield/CloseMark";
+
+// Spec 0171 -- report.css reads the game screen's colour list; the dialog opens on every page.
+ensureColourStyles();
 
 /** What a game screen knows about the moment a report is about. */
 export interface ReportGame {
@@ -160,7 +165,7 @@ export function ReportButton({ place, game }: { place: "header" | "game"; game?:
         cacheBust: false,
         quality: SCREEN_QUALITY,
         // A JPEG has no see-through: the page's own background behind it.
-        backgroundColor: getComputedStyle(document.body).backgroundColor || "#0b0f14",
+        backgroundColor: getComputedStyle(document.body).backgroundColor || COLOUR.slate4,
         filter: (node) => !(node instanceof HTMLElement && node.dataset["reportSkip"] === "true"),
       });
     } catch {
@@ -448,7 +453,7 @@ export function ReportDialog({
               aria-label="Close"
               onClick={onClose}
             >
-              ✕
+              <CloseMark />
             </button>
           </div>
         </div>
@@ -525,7 +530,7 @@ export function ReportDialog({
                         aria-label={`Remove ${card}`}
                         onClick={() => setCards(cards.filter((c) => c !== card))}
                       >
-                        {card} ×
+                        {card} <CloseMark />
                       </button>
                     ))}
                     <input

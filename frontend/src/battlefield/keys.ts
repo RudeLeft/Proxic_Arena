@@ -96,3 +96,29 @@ export function useKeyOwner(
     };
   }, [key, rank, active]);
 }
+
+/**
+ * Spec 0171 (Standard 2, the white ring) -- how focus last moved: the Tab key
+ * ("key") or the pointer ("pointer"), on <html data-focus-by>. A typing box
+ * counts as focus-visible on a click too; the sheet shows its ring only after
+ * the Tab key. Listens for Tab and pointer presses only: Escape and Space stay
+ * with their owners above.
+ */
+export function useFocusBy(): void {
+  useEffect(() => {
+    const root = document.documentElement;
+    const key = (event: KeyboardEvent) => {
+      if (event.key === "Tab") root.dataset.focusBy = "key";
+    };
+    const pointer = () => {
+      root.dataset.focusBy = "pointer";
+    };
+    document.addEventListener("keydown", key, true);
+    document.addEventListener("pointerdown", pointer, true);
+    return () => {
+      document.removeEventListener("keydown", key, true);
+      document.removeEventListener("pointerdown", pointer, true);
+      delete root.dataset.focusBy;
+    };
+  }, []);
+}

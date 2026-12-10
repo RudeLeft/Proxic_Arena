@@ -39,6 +39,7 @@ import { manaSymbols, symbolUrl } from "./ManaCost";
 import { assignBalls, litShadow, pipWords, type PaidStep } from "./manaBalls";
 import { paced, MOVE_EASING, MOVE_MS, glideFramesAs, lateFade } from "./motion";
 import { castingStackBox, runFrames, runMs, type AsideRun, type Offset } from "./stepAside";
+import { COLOUR } from "./colours";
 
 /**
  * Spec 0072 -- the other player's card's Glide (A-00) into or out of its
@@ -171,18 +172,18 @@ function useSeeThrough(
 /** The sparks' colour: the card's one colour, gold for several or none. */
 export function emberColour(manaCost: string | null): string {
   const colours: Record<string, string> = {
-    W: "#f6e7b0",
-    U: "#7cbcff",
-    B: "#b993e8",
-    R: "#ff7a3c",
-    G: "#72dc7e",
+    W: COLOUR.gold91c,
+    U: COLOUR.blue74,
+    B: COLOUR.violet67,
+    R: COLOUR.orange66,
+    G: COLOUR.green80,
   };
   const found = new Set(
     manaSymbols(manaCost)
       .flatMap((s) => s.split(""))
       .filter((c) => c in colours),
   );
-  return found.size === 1 ? colours[[...found][0]!]! : "#f1c36a";
+  return found.size === 1 ? colours[[...found][0]!]! : COLOUR.gold;
 }
 
 /**

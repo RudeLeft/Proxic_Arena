@@ -27,10 +27,10 @@ describe("the cost under the card being cast", () => {
 
 describe("the sparks' colour", () => {
   it("is the card's one colour, gold for several or none", () => {
-    expect(emberColour("{R}")).toBe("#ff7a3c");
-    expect(emberColour("{1}{W}{W}")).toBe("#f6e7b0");
-    expect(emberColour("{W}{U}")).toBe("#f1c36a");
-    expect(emberColour(null)).toBe("#f1c36a");
+    expect(emberColour("{R}")).toBe("#ff7a3d"); // spec 0171: one name with the attack glow's #ff7a3d
+    expect(emberColour("{1}{W}{W}")).toBe("#f2e6b0"); // spec 0171: one name with #f2e6b0
+    expect(emberColour("{W}{U}")).toBe("#f2c46a"); // spec 0171: COLOUR.gold
+    expect(emberColour(null)).toBe("#f2c46a"); // spec 0171: COLOUR.gold
   });
 });
 

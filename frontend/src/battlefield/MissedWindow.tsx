@@ -116,11 +116,7 @@ export function MissedWindow({
       </ol>
       <div className="gs-missed-foot">
         <span className="gs-missed-hold">The play log has them too.</span>
-        <button
-          type="button"
-          className="pa-button pa-button-quiet gs-reveal-close"
-          onClick={onClose}
-        >
+        <button type="button" className="gs-win-btn gs-reveal-close" onClick={onClose}>
           Close
         </button>
       </div>

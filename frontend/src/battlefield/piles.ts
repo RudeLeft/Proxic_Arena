@@ -16,6 +16,7 @@
 
 import type { Box } from "./layout";
 import { paced, fateFrames, glideFrames, MOVE_MS, type Fate } from "./motion";
+import { COLOUR, tint } from "./colours";
 
 /** D · Peel off: the lift off the top of the pile (the canvas's 160 ms, eased out). */
 export const PEEL_MS = paced(160);
@@ -68,7 +69,7 @@ export function peelFrames(
   const fated = fateFrames(fate, off, to, cardW, cardH, origin, toOrigin);
   const duration = PEEL_MS + fated.duration;
   const share = (ms: number) => ms / duration;
-  const whole = "brightness(1) grayscale(0) drop-shadow(0px 0px 0px rgba(191, 224, 255, 0))";
+  const whole = `brightness(1) grayscale(0) drop-shadow(0px 0px 0px ${tint(COLOUR.ice, 0)})`;
   const frames: Keyframe[] = [];
   const steps = 6;
   for (let k = 0; k < steps; k++) {

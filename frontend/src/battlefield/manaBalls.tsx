@@ -20,6 +20,7 @@ import type { Box, Geometry } from "./layout";
 import { paced, hurry } from "./motion";
 import { offsetAt, type AsideRun } from "./stepAside";
 import { manaWords, pictureSymbol, symbolWords } from "../words";
+import { COLOUR } from "./colours";
 
 /** One ball's flight (the canvas's look C: 0.62 s). */
 export const BALL_MS = paced(620);
@@ -48,12 +49,12 @@ export const BALLS_LONGEST_MS = 8000; // not paced: a limit (spec 0106)
  * colourless is grey.
  */
 export const MANA_BALL: Record<string, { core: string; body: string; glow: string }> = {
-  W: { core: "#fffdf2", body: "#f8f2d6", glow: "#fff0b0" },
-  U: { core: "#e6f3ff", body: "#3b8ee8", glow: "#8cc6ff" },
-  B: { core: "#eadfff", body: "#2a1838", glow: "#d2bff5" },
-  R: { core: "#ffe6db", body: "#e63f27", glow: "#ff8e6a" },
-  G: { core: "#e8ffeb", body: "#2aa84a", glow: "#86ec9a" },
-  C: { core: "#ffffff", body: "#9da3ab", glow: "#d9dee4" },
+  W: { core: COLOUR.gold98, body: COLOUR.gold93, glow: COLOUR.gold95 },
+  U: { core: COLOUR.blue96, body: COLOUR.blue58, glow: COLOUR.blue78 },
+  B: { core: COLOUR.violet91, body: COLOUR.violet12, glow: COLOUR.violet80 },
+  R: { core: COLOUR.orange93, body: COLOUR.red52, glow: COLOUR.red71 },
+  G: { core: COLOUR.green98b, body: COLOUR.green61, glow: COLOUR.green86 },
+  C: { core: COLOUR.white, body: COLOUR.slate66, glow: COLOUR.slate88 },
 };
 
 export function ballColour(colour: string) {

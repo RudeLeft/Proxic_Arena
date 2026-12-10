@@ -405,7 +405,8 @@ describe("F-0100-E · whose beam, a beam that swings, pointing lifts", () => {
     expect(beam!.dataset.from).toBe("stack:4");
     expect(beam!.querySelector('[data-tone="theirs"]')).toBeTruthy();
     expect(beam!.querySelector('[data-motes="true"]')).toBeTruthy();
-    expect(beam!.querySelector(".bf-beam-body")!.getAttribute("stroke")).toBe("#8f9cff");
+    // Spec 0171 (Decision 25): magenta, was blue-violet #8f9cff.
+    expect(beam!.querySelector(".bf-beam-body")!.getAttribute("stroke")).toBe("#ff4fb3");
     expect(
       slotOf(c, BEARS.id).querySelector("[data-sight-tone]")!.getAttribute("data-sight-tone"),
     ).toBe("theirs");
