@@ -309,3 +309,13 @@ Every game-screen colour comes from one named list, held by a CI check. Written 
 **Owner, by prompt, 2026-12-10:** "Approve Gate 3." Standard 2 (the look) as written, built as
 spec 0171 on its own branch, with screenshots and speed numbers before the release question.
 Icons wait for Gate 7; where windows point waits for Gate 6.
+
+## Decision 28 — Paying signs in the colour list
+
+**Owner, by prompt, 2026-12-10, Canvas 8 v1:** "Approve all three." After two questions
+("explain the other cost", "where do these icons populate on the card?"), answered in plain
+English with two stills from the spec 0070 recordings.
+
+The corner sign on a card picked to pay a cost: sacrifice and discard are crimson (`loseText`,
+`#e0566c`, the readable crimson), was orange and grey; return to hand is teal (`#4fc9c0`), was
+the block blue. Tap, untap, exile, into a library, reveal and the grey "other" dot are unchanged.

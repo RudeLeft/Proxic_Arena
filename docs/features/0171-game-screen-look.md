@@ -67,8 +67,10 @@ loading ring's lights keep their looks under names. 362 names in all.
 1. **Close drawn one way** = one SVG × (`CloseMark.tsx`, the cancel coin's path) on every close
    button that showed a letter (the chat, the zone tray, notices, the Report dialog and its card
    chip). The word CLOSE at a window's foot stays a second button.
-2. **Paying from the hand** = teal `#4fc9c0` (Standard 2 only said "not the block blue").
-3. **Paying by sacrifice or discard** = crimson (something you lose); exile pay stays ice.
+2. **Paying from the hand** = teal `#4fc9c0` (Standard 2 only said "not the block blue");
+   owner approved on Canvas 8 (Decision 28).
+3. **Paying by sacrifice or discard** = crimson (something you lose), the corner sign in the
+   readable `loseText`; exile pay stays ice. Owner approved on Canvas 8 (Decision 28).
 4. **Power/toughness down and damage numbers** = attack orange (was a coral red).
 5. **Crimson words** on the dark window use `loseText #e0566c` (4.8:1); `#b8283c` on the window is
    only 2.9:1, so it fills shapes (white on it is 6.2:1).

@@ -91,8 +91,8 @@ describe("F-0171-B one colour, one meaning (Decisions 25 and 26)", () => {
   it("something you lose is crimson; paying from the hand is not the block blue", () => {
     expect(rule(GAME, ".gs-act.gs-act-discard")).toContain("var(--c-lose)");
     expect(rule(GAME, ".gs-zone-empty")).toContain("var(--c-lose)");
-    expect(SIGN_COLOUR.sacrifice).toBe(COLOUR.lose);
-    expect(SIGN_COLOUR.discard).toBe(COLOUR.lose);
+    expect(SIGN_COLOUR.sacrifice).toBe(COLOUR.loseText);
+    expect(SIGN_COLOUR.discard).toBe(COLOUR.loseText);
     expect(SIGN_COLOUR.hand).not.toBe(COLOUR.block);
     expect(rule(GAME, ".bf-pay-hand")).toContain("var(--c-pay-hand)");
   });

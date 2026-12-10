@@ -15,11 +15,11 @@ import { COLOUR } from "./colours";
 export const SIGN_COLOUR: Record<PayTone, string> = {
   tap: COLOUR.gold81b,
   untap: COLOUR.gold92c,
-  sacrifice: COLOUR.lose,
+  sacrifice: COLOUR.loseText,
   exile: COLOUR.ice,
   hand: COLOUR.payHand,
   library: COLOUR.blue69,
-  discard: COLOUR.lose,
+  discard: COLOUR.loseText,
   reveal: COLOUR.white,
   other: COLOUR.grey71,
 };
