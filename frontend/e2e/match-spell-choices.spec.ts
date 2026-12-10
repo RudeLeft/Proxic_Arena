@@ -216,10 +216,10 @@ test("Arc Lightning's split stands at its ripples, blue-violet; Spellskite swing
 
         // The host, the caster of the Bolt: its report window (step 2), as
         // the recorder saw it on any frame.
-        const told = page.locator(".gs-reveal").filter({ hasText: "changed your Lightning Bolt" });
+        const told = page.locator(".gs-reveal").filter({ hasText: "Changed your Lightning Bolt" });
         const heard: string | undefined =
           isHost && skiteClicked && !swung
-            ? (await saidOf(host)).find((s) => s.includes("changed your Lightning Bolt"))
+            ? (await saidOf(host)).find((s) => s.includes("Changed your Lightning Bolt"))
             : undefined;
         if (heard) {
           // The beam swings on the board under the window (a moment after
@@ -618,7 +618,9 @@ test("Arc Lightning's split stands at its ripples, blue-violet; Spellskite swing
     // for the Bolt is asserted where it was read, above).
     expect(boltButtons, "the guest chose Spellskite's target from List choices").not.toBeNull();
     expect(swung, "the host was told its Bolt's target changed").not.toBeNull();
-    expect(swung!["said"]).toContain("changed your Lightning Bolt's target to Spellskite.");
+    // Spec 0172 (Decision 30): who and the card on the WHO line, the sentence without the name.
+    expect(swung!["said"]).toMatch(/\S+ · Spellskite/);
+    expect(swung!["said"]).toContain("Changed your Lightning Bolt's target to Spellskite.");
     const swings = swung!["swings"] as { to: string; key: string; at: string; f: number }[];
     expect(swings.length, "the Bolt's beam swung (frames drawn mid-swing)").toBeGreaterThan(0);
     expect(

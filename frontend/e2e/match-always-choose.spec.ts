@@ -220,7 +220,7 @@ test("Appetite for Brains with one card that fits: the host clicks it; the guest
         }
 
         // Step 2 -- the guest's window, kept past the turn line, then closed.
-        const exiled = windowSaying(page, /exiled your Hill Giant\./);
+        const exiled = windowSaying(page, /Exiled your Hill Giant\./);
         if (!isHost && (await exiled.count()) > 0) {
           const turn = await turnOf(page);
           if (!told) {
@@ -287,12 +287,12 @@ test("Appetite for Brains with one card that fits: the host clicks it; the guest
         }
         if (isHost) {
           for (const s of await page.locator(".gs-reveal").allTextContents())
-            if (/exiled/.test(s) && !hostSaid.includes(s)) hostSaid.push(s);
+            if (/exiled/i.test(s) && !hostSaid.includes(s)) hostSaid.push(s);
         }
         // Any other window this test is not about: closed.
         const other = page
           .locator(".gs-reveal")
-          .filter({ hasNotText: /exiled your Hill Giant|Revealed by Appetite for Brains/ })
+          .filter({ hasNotText: /Exiled your Hill Giant|Revealed by Appetite for Brains/ })
           .locator(".gs-reveal-close");
         if ((await other.count()) > 0) {
           await clickNow(other);
@@ -452,10 +452,12 @@ test("Appetite for Brains with one card that fits: the host clicks it; the guest
     expect(tray!["rows"], "the seven-card hand sits in one row").toBe(1);
     expect(clicked, "the host really clicked Hill Giant").toBe(true);
     expect(hostSaid, "the caster gets no window for it").toEqual([]);
-    expect(told?.said, "the guest's window").toMatch(/exiled your Hill Giant\./);
+    // Spec 0172 (Decision 30): who and the card on the WHO line, the sentence without the name.
+    expect(told?.said, "the guest's window").toMatch(/\S+ · Appetite for Brains/);
+    expect(told?.said, "the guest's window").toMatch(/Exiled your Hill Giant\./);
     expect(toldLater, "the guest's window is still there after the next turn begins").toBe(true);
     expect(toldClosed, "the guest really closed it").toBe(true);
-    await expect(windowSaying(guest, /exiled your Hill Giant/)).toHaveCount(0);
+    await expect(windowSaying(guest, /Exiled your Hill Giant/)).toHaveCount(0);
     expect(reveal, "the second Appetite: the host's plain reveal of the hand").not.toBeNull();
     expect(revealLater, "the reveal is still there after the next turn begins").toBe(true);
     expect(revealClosed, "the host really closed it").toBe(true);

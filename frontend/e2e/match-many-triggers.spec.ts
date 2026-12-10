@@ -322,7 +322,12 @@ test("seven Goblins die: no order question for copies, one target, one yes to al
 
         // A lone trigger's own target window (one Goblin Arsonist dying on its
         // own: no copies, so no "choose a target" window above): its "Don't".
-        const lone = panel.locator('.gs-win[data-kind="chooseTargetsFor"] button.gs-win-decline');
+        // Never the copies window's "Don't": since spec 0172 it declines every
+        // copy, and that window can open between the look above and this one
+        // (the turn-108 run of 2026-12-10: all four declined, never asked yes).
+        const lone = panel.locator(
+          '.gs-win[data-kind="chooseTargetsFor"]:not(:has(button.gs-copies-each)) button.gs-win-decline',
+        );
         if ((await lone.count()) > 0) {
           await clickNow(lone);
           continue;

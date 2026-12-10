@@ -61,7 +61,8 @@ const pkg = join(process.cwd(), "..", "Test Deck", "quiet-windows-deck.zip");
 const SHOTS = process.env.PROXIC_SHOTS ?? "test-results/seen";
 const CLIPS = process.env.PROXIC_CLIPS;
 
-const SHORT = "Choose a creature that isn't a Vampire, Werewolf or Zombie.";
+// Spec 0172 (Decision 31): the instruction keeps "target".
+const SHORT = "Choose a target creature that isn't a Vampire, Werewolf or Zombie.";
 
 const lit = (page: Page, name: RegExp) =>
   page
@@ -233,6 +234,7 @@ test("your spell's short target window; no window for Mist Raven's bounce, a pla
       griptideCast: false,
       report: null as null | {
         said: string;
+        by: string;
         pointedDim: number;
         clicked: boolean;
         litTile: string[];
@@ -276,6 +278,8 @@ test("your spell's short target window; no window for Mist Raven's bounce, a pla
             const said = (
               (await tray.locator(".gs-reveal-said").allTextContents())[0] ?? ""
             ).trim();
+            // Spec 0172 (Decision 30): who and the card on their own line.
+            const by = ((await tray.locator(".gs-reveal-by").allTextContents())[0] ?? "").trim();
             const before = await dimmedFrames(page);
             for (const part of [
               tray.locator(".gs-reveal-head"),
@@ -328,7 +332,7 @@ test("your spell's short target window; no window for Mist Raven's bounce, a pla
               .catch(() => undefined);
             const undimmed =
               (await page.locator(".gs-lit, .gs-screen.gs-report-pointing").count()) === 0;
-            st.report = { said, pointedDim, clicked, litTile, undimmed: !!spot && undimmed };
+            st.report = { said, by, pointedDim, clicked, litTile, undimmed: !!spot && undimmed };
             await host.screenshot({ path: join(SHOTS, "0109-report-host-meanwhile.png") });
             continue;
           }
@@ -549,7 +553,9 @@ test("your spell's short target window; no window for Mist Raven's bounce, a pla
     ).toBe(true);
     // 3.
     expect(st.report, "the guest's Griptide window came").not.toBeNull();
-    expect(st.report!.said).toMatch(/put your Mist Raven on top of your library\.$/);
+    // Spec 0172 (Decision 30): who and the card on the WHO line, the sentence without the name.
+    expect(st.report!.by).toMatch(/^\S+ · Griptide$/);
+    expect(st.report!.said).toBe("Put your Mist Raven on top of your library.");
     expect(st.report!.pointedDim, "pointing across the window never dims the table").toBe(0);
     expect(st.report!.clicked, "the picture was really clicked").toBe(true);
     // Where the Raven lies now: the top of the guest's library (its tile), or,

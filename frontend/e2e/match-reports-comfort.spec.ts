@@ -712,7 +712,8 @@ test("a report replays by R and by its medallion, the table unchanged after; Bra
     // guest's Island bright, everything else at the split-second dim; a
     // second click brings the table back.
     expect(pointed, "the host's window gathered the two fetches").not.toBeNull();
-    expect(pointed!["numbers"]).toEqual(["1", "2"]);
+    // Spec 0172 (Decision 30): the newest open at the top, the older folded under it.
+    expect(pointed!["numbers"]).toEqual(["2", "1"]);
     const pointedOnly = pointed!["pointedOnly"] as string[][];
     expect(
       pointedOnly.filter((set) => set[0] !== "" || set.length > 1),

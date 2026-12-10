@@ -303,9 +303,9 @@ test("dice tumble on the stack; the roll, sector, sprocket and crank windows say
     });
     const sprocket = window(/^Put Goblin Slingshot on a sprocket$/);
     await expect(sprocket.locator(".gs-place")).toHaveText([
-      /cranks next turn · empty/,
-      /cranks in two turns · empty/,
-      /cranks in three turns · Goblin Slingshot/,
+      /cranks next turn, empty/, // spec 0172: no ' · ' inside a sentence
+      /cranks in two turns, empty/,
+      /cranks in three turns, Goblin Slingshot/,
     ]);
     await expect(sprocket).not.toContainText("--");
     await guest.screenshot({ path: "test-results/seen/w17-sprocket.png" });

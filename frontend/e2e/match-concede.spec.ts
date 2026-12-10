@@ -122,7 +122,7 @@ test("conceding is a real loss: Forge names the other player the winner, and bot
     const banner = guest.locator(".gs-over");
     await expect(banner.getByRole("heading", { name: "You won" })).toBeVisible();
     await expect(banner.locator(".gs-over-why")).toHaveText(
-      new RegExp(`^${testUser} conceded · Turn \\d+$`),
+      new RegExp(`^${testUser} conceded\\. Turn \\d+\\.$`), // spec 0172: whole sentences
     );
     await expect(
       host.locator(".gs-over").getByRole("heading", { name: `${secondUser} won` }),

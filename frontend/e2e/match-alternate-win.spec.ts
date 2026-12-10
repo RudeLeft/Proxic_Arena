@@ -186,7 +186,7 @@ test("Laboratory Maniac wins the game, and both players are told why", async ({ 
     const banner = host.locator(".gs-over");
     await expect(banner.getByRole("heading", { name: "You won" })).toBeVisible();
     await expect(banner.locator(".gs-over-why")).toHaveText(
-      /^You won because of Laboratory Maniac · Turn \d+$/,
+      /^You won because of Laboratory Maniac\. Turn \d+\.$/, // spec 0172: whole sentences
     );
     await expect(
       matchPanel(guest).getByText(/Your opponent won on turn \d+ because of Laboratory Maniac\./),

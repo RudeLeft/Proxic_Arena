@@ -208,7 +208,9 @@ test("counters, triggers and reveals say what happened", async ({ browser }) => 
           if (to.length > 0 && to.every((t) => t === "hand" || t === "bottom")) {
             // Amendment 12 -- who did it, in this reader's words; Amendment
             // 13 -- the caster, who chose, has no tray for it.
-            expect(seenTray.text).toMatch(/\S+ revealed the top four cards of their library/);
+            // Spec 0172 (Decision 30): who on the WHO line, the sentence without the name.
+            expect(seenTray.text).toMatch(/\S+ · Goblin Ringleader/);
+            expect(seenTray.text).toContain("Revealed the top four cards of their library");
             await expect(
               other.locator(".gs-reveal").filter({ hasText: "Goblin Ringleader" }),
               "the player who cast it is not shown what they chose",

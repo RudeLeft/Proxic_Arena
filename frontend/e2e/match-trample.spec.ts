@@ -371,7 +371,9 @@ test("trample: Change split keeps it all on the blocker and the defender is told
       "2",
     ]);
     expect(kept.lifeAfter, "all on the Elf: the guest's life is unchanged").toBe(kept.lifeBefore);
-    expect(kept.told).toContain(`${testUser} put all three on your`);
+    // Spec 0172 (Decision 30): who and the card on the WHO line, the sentence without the name.
+    expect(kept.told).toContain(`${testUser} · Garruk's Companion`);
+    expect(kept.told).toContain("Put all three on your");
     expect(kept.told).toContain("none trampled over.");
     // 2. The split made for the host: no window, two trampled over, no report.
     expect(made.tray, "no damage window when the split is not changed").toBeUndefined();

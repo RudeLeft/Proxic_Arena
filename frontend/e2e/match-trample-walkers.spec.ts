@@ -371,7 +371,9 @@ test("trample over planeswalkers: the planeswalker is in the split, and Change s
     expect(unblocked.lifeAfter, "all on Liliana: the guest's life is unchanged").toBe(
       unblocked.lifeBefore,
     );
-    expect(unblocked.told).toContain("put all seven on your Liliana of the Veil");
+    // Spec 0172 (Decision 30): who and the card on the WHO line, the sentence without the name.
+    expect(unblocked.told).toMatch(/\S+ · Thrasta, Tempest's Roar/);
+    expect(unblocked.told).toContain("Put all seven on your Liliana of the Veil");
     expect(unblocked.told).toContain("none trampled over.");
   } finally {
     await clearEverything(host).catch(() => undefined);
