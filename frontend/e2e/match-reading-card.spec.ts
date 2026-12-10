@@ -254,7 +254,10 @@ test("sliding the mouse along a 7-card hand shows each whole card clear of the f
             expect(s.readings, `${where}: one reading card`).toBe(1);
             expect(s.reading, `${where}: a reading card`).not.toBeNull();
             expect(s.hidden, `${where}: hidden from screen readers`).toBe("true");
-            expect(s.pointerEvents, `${where}: can't be clicked`).toBe("none");
+            // Spec 0170 (Standard 1, item 6): the reading card takes the
+            // pointer only to hand a click to its own hand card; the pointer
+            // stays on the hovered card (checked below).
+            expect(s.pointerEvents, `${where}: clicks go to its card`).toBe("auto");
             // The whole picture, loaded: the card's scan (the close-up copy
             // once it is whole), not the table face's art window.
             expect(s.scan, `${where}: the whole card's picture`).not.toBeNull();
