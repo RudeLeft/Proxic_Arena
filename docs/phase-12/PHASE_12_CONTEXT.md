@@ -4,7 +4,7 @@
 not the source of truth; these files are. Read this file, then the ones it links, at the start of
 every session, after any context loss, before asking the owner anything, and before changing code.
 
-Last updated: 2026-12-09 (Gate 4 approved; spec 0169 building; spec 0170 = the layer standard, next build).
+Last updated: 2026-12-09 (spec 0169 released in 1.92.0; spec 0170, the layer standard, built and on main, waiting for the owner's release OK).
 
 ## The files
 
@@ -49,9 +49,9 @@ These records are in `docs/phase-12/`, on GitHub with the code (Decision 14). Th
 
 ## Where things stand
 
-- **Gate:** 2 approved 2026-12-09 (Decision 16). **Now: building spec 0169 (Canvas 3, bugs B1-B7, Decision 17) on branch `p12-bugs`; Gate 4 approved 2026-12-09 (Decisions 18-22, Standard 1). Spec 0170 (the layer standard) is built after 0169 lands, on its own branch.**
-- **Code state:** branch `p12` in `.worktrees/p12`, equal to main at 76621859 (1.91.1). No
-  production change made. Next spec number: 0169.
+- **Gate:** 2 approved 2026-12-09 (Decision 16). Gate 4 approved 2026-12-09 (Decisions 18-22, Standard 1). **Spec 0169 (bugs B1-B7 + Amendment 1, Decision 23) released in 1.92.0. Spec 0170 (Standard 1, the layer standard) built on branch `p12-layers` and pushed to main (f978b3dc); next after its release: Gate 3 (look), then Gate 5 (words).**
+- **Code state:** main at f978b3dc (1.92.0 + spec 0170). Next spec number: 0171;
+  next canvas: Canvas 6; next decision: 24.
 - **Done so far (all read-only):**
   - Card population read from the pinned Forge source: 34,465 card files (35,454 faces) and 864
     token files. Register in `register/population.jsonl`, summary beside it.
@@ -64,7 +64,7 @@ These records are in `docs/phase-12/`, on GitHub with the code (Decision 14). Th
     register's first real version built (Finding 7: 389 behaviour groups, 24 unknown, 93
     unsupported, 406 excluded).
 - **Order of work:** bugs first, then standard by standard, each released once approved (Decision 13).
-- **Waiting on the owner:** spec 0169's release OK when it reports; nothing else.
+- **Waiting on the owner:** spec 0170's release OK (1.93.0); nothing else.
 - **Real-screen check done** (Finding 8): 188 screenshots in `local/notes/phase-12/shots/`, results in `inventory/on-screen.md`.
 - **Phase 11 baseline on this build:** taken 2026-12-09 into `local/notes/phase-12/baseline/1.91.1-stack-b/` (redraw-bench, redraw-game, repaint, busy-board; 3 runs each). Compare every Phase 12 build against it with `node ci/measure.mjs compare <after>/<measure> --against <that>/<measure>`.
 - **Next authorized action:** finish Gate 2 (read-only): the real-screen check, then the Gate 2
