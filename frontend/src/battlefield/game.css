@@ -6576,11 +6576,15 @@ html[data-focus-by="key"] .gs-screen :is(input, textarea, [contenteditable="true
   height: 58px;
 }
 .gs-report-column .gs-reveal-name,
+/* The place is never cut short ("→ top of library" read "→ top of..."): it wraps
+   under the small picture instead. */
 .gs-report-column .gs-reveal-to {
-  max-width: 84px;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
+  max-width: 112px;
+  padding: 2px 8px;
+  border-radius: 8px;
+  white-space: normal;
+  text-align: center;
+  line-height: 1.2;
   font-size: var(--pa-size-xs);
 }
 .gs-report-column .gs-report-row {
