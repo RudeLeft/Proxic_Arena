@@ -274,3 +274,14 @@ then the options; no sentence by default. Where the choices are confusing, a sen
 explain them. This is a rule for every choose-one / choose-two card (about 1,100) and goes into
 the words standard (Gate 5) as its first entry; it ships first in spec 0169 (Amendment 1) and
 1.92.0 (owner: "Release 1.92.0 with the wording").
+
+## Decision 24 — The look: one window family, today's green
+
+**Owner, by prompt, 2026-12-10, Canvas 6 v1, Question 1:** "A: one family, today's green."
+
+Every game window takes today's green question window: green surface, 12 px corners, thin gold
+inner line. The close-up, game menu and fallback question move from slate to it; the report's
+WHO line turns from blue to the same gold as the question's; CLOSE is the same outlined gold
+button as every other second choice; titles in the card face everywhere. Kept: the medallion
+faces, PEEK, the bubble pointer, the act pill. The colour meanings (Canvas 6 Question 2) were
+asked back by the owner ("when do these colors get used? and on what?") and are pending.
