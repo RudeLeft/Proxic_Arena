@@ -8,6 +8,7 @@
 // what these return; the timing is CSS's and the Web Animations API's.
 
 import type { Box, Geometry, Side } from "./layout";
+import { HAND_READ_LIFT, HAND_RISE_LIFT } from "./layers";
 
 /**
  * Spec 0106, item 1 (owner 2026-11-19, Q3 C) -- the pace of every movement
@@ -874,7 +875,7 @@ function cornersOf(box: Box, origin: { x: number; y: number }): Point[] {
  */
 export function handRiseBox(rest: Box, g: Geometry, side: Side = "viewer"): Box {
   const rise = HAND_RISE * g.cardH * (side === "viewer" ? -1 : 1);
-  return { ...rest, y: rest.y + rise, z: rest.z + 1000 };
+  return { ...rest, y: rest.y + rise, z: rest.z + HAND_RISE_LIFT };
 }
 
 /**
@@ -911,5 +912,5 @@ export function handReadBox(
     side === "viewer"
       ? Math.min(g.handTop, ...corners.map((c) => c.y)) - gap - h
       : Math.max(g.height - g.handTop, ...corners.map((c) => c.y)) + gap;
-  return { x: left, y, w, h, scale: HAND_READ, rotation: 0, z: rest.z + 2000 };
+  return { x: left, y, w, h, scale: HAND_READ, rotation: 0, z: rest.z + HAND_READ_LIFT };
 }

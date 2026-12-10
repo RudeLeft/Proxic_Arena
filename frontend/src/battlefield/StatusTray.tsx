@@ -36,6 +36,9 @@ import {
 } from "react";
 import type { CommandWords, Snapshot, SnapshotEmblem } from "../match";
 import { PeekFoot, usePeek } from "./GameWindow";
+import { useKeyOwner } from "./keys";
+import { ESCAPE_ORDER } from "./layers";
+import { PopOut } from "./PopOut";
 import { ManaText, symbolUrl } from "./ManaCost";
 import {
   CountBadge,
@@ -169,22 +172,21 @@ function StatusTrayView({
   const toggle = () => setOpenSeat(open ? null : player.seat);
   const peek = usePeek(open);
   const tray = useRef<HTMLDivElement | null>(null);
+  // Spec 0170 -- the list is a pop-out (PopOut.tsx) over the table, placed
+  // from the tray's rectangle; a click inside it is not a click away.
+  const list = useRef<HTMLElement | null>(null);
 
-  // Esc, or a click anywhere outside this tray and its list, closes it.
+  // Esc (third in the Escape order: spec 0170, Decision 22), or a click
+  // anywhere outside this tray and its list, closes it.
+  useKeyOwner("Escape", ESCAPE_ORDER.popOut, open, () => setOpenSeat(null));
   useEffect(() => {
     if (!open) return undefined;
-    const key = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setOpenSeat(null);
-    };
     const away = (event: PointerEvent) => {
-      if (!tray.current?.contains(event.target as Node)) setOpenSeat(null);
+      const at = event.target as Node;
+      if (!tray.current?.contains(at) && !list.current?.contains(at)) setOpenSeat(null);
     };
-    window.addEventListener("keydown", key);
     window.addEventListener("pointerdown", away, true);
-    return () => {
-      window.removeEventListener("keydown", key);
-      window.removeEventListener("pointerdown", away, true);
-    };
+    return () => window.removeEventListener("pointerdown", away, true);
   }, [open]);
   // A list left open when the tray goes (the game ends) does not linger.
   useEffect(() => () => setOpenSeat(null), []);
@@ -397,14 +399,24 @@ function StatusTrayView({
         </button>
       )}
       {open && (
-        <StatusList
-          player={player}
-          side={side}
-          spectating={spectating}
-          peek={peek}
-          mana={mana}
-          onClose={() => setOpenSeat(null)}
-        />
+        // Where the rail's CSS put it: 7.4 + 14 rail units left of the tray,
+        // its top 4 above the opponent's tray, its bottom 4 below yours.
+        <PopOut
+          anchor={tray.current}
+          corner={side === "opponent" ? "top-right" : "bottom-right"}
+          dx={-(7.4 + 14)}
+          dy={side === "opponent" ? -4 : 4}
+          holderRef={list}
+        >
+          <StatusList
+            player={player}
+            side={side}
+            spectating={spectating}
+            peek={peek}
+            mana={mana}
+            onClose={() => setOpenSeat(null)}
+          />
+        </PopOut>
       )}
     </div>
   );
@@ -490,7 +502,7 @@ function StatusList({
     .map((c) => countWords(c.name, c.count));
   return (
     <div
-      className={`gs-status-list${peek ? " gs-win-peek" : ""}`}
+      className={`gs-status-list gs-status-list-${side}${peek ? " gs-win-peek" : ""}`}
       role="dialog"
       aria-label={`${player.name}: in play for ${yours ? "you" : "them"}`}
       data-whose={yours ? "yours" : "theirs"}

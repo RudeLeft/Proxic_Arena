@@ -16,7 +16,6 @@ import {
   FAN_H,
   FAN_PLACES,
   FAN_SIGN,
-  Z_FAN,
   fanBoxes,
   fanCards,
   fanMore,
@@ -26,6 +25,7 @@ import {
   pileGlows,
   type FanCard,
 } from "./pileFan";
+import { LAYER } from "./layers";
 import { boardFromSnapshot } from "./fromSnapshot";
 import { BAND_EDGE, geometry, layout, type Box } from "./layout";
 import { syntheticBoard } from "./fixture";
@@ -281,7 +281,7 @@ describe("F-0087-A · E · the fan beside the plate", () => {
     const second = boxes.get("card:11")!;
     // 4 px apart: never overlapping.
     expect(first.x - (second.x + second.w)).toBeCloseTo(4, 3);
-    expect(Z_FAN).toBeLessThan(10000); // under the hand
+    expect(LAYER.fans).toBeLessThan(LAYER.hand); // under the hand (layers.ts, spec 0170)
   });
 
   it("for the other player's plate, the top-right corner, above their land line", () => {
@@ -394,7 +394,7 @@ describe("F-0087-A · E · the fan beside the plate", () => {
     expect(dart.querySelector('[data-object-id="card:12"]')!.textContent).toContain("Lava Dart");
     const box = fanBoxes(fanCards(stageBoard(1)), g).get("card:12")!;
     expect(dart.style.transform).toBe(asTransform(`translate3d(${box.x}px, ${box.y}px, 0)`));
-    expect(Number(dart.style.zIndex)).toBeLessThan(10000);
+    expect(Number(dart.style.zIndex)).toBeLessThan(LAYER.hand);
   });
 
   it("its sign sits inside the card's top-right corner, under the whole-width name bar (spec 0106, Amendment 1)", () => {

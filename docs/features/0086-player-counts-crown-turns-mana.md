@@ -96,7 +96,7 @@ Built as approved (7 B, 8 the recommended set, 10 C + B, 11 A) with Amendment 1;
 - The sweep is skipped on your own extra turn (the turn does not "become" yours; the plate lighting again and the report window tell it). The canvas has no sweep in its extra-turn scene.
 - A dungeon completed: the report is the latest report, so a report made by the last room's own effect a moment before (Oubliette's discard) is replaced by it (0088 gathers reports).
 - The canvas has no pictures for tickets, the Ring's count or the city's blessing: drawn in its style (a ticket, a gold ring, a gold city).
-- While a dungeon's map lifts over the table, the rail is raised above the board's cards (1.6 s), so the map is never under a stack card (found filming F-0086-C: it lifted behind Fates' Reversal on the stack).
+- While a dungeon's map lifts over the table, the rail is raised above the board's cards (1.6 s), so the map is never under a stack card (found filming F-0086-C: it lifted behind Fates' Reversal on the stack). *As of 2026-12-09 (spec 0170, Phase 12 Standard 1 move 2, Decision 18):* the mechanism is replaced, the intent kept: the rail is no longer raised (`.bf-rail:has(.gs-map-stepping)` is gone); while it steps the map is drawn through the pop-out portal (`PopOut.tsx`, `LAYER.popouts` in `layers.ts`) over every card, arrow and the stack, where a holder of its size keeps its place in the row (`.gs-map-hold`).
 
 **Evidence.**
 - Worker: `PlayerMarksTest` (3) and the suite: `mvn -o test` green (164 run, 0 failed); `mvn -o package -DskipTests` built. Server: `MatchArtTest` gains the emblem picture; ktlint, detekt and the server suite green (687 tests).

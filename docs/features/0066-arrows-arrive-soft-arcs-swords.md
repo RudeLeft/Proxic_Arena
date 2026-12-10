@@ -215,3 +215,12 @@ target's side edge when the two stand face to face across the middle
 (code: frontend/src/battlefield/Board.tsx, `attackOnto`). A
 stack card's beam to a card, and an attack at a player (`arcToRing`),
 still follow item 3.
+
+*As of 2026-12-09 (spec 0170, Phase 12 Standard 1, Decision 21, owner by prompt):* item 2's
+"drawn under the stack's words and badges" is amended. The one arrow drawing (`svg.bf-lines`,
+`LAYER.arrows` in `layers.ts`) is now OVER the stack's cards, caption and badges, as it is over
+every card on the table, in a pile fan and in a hand ("place 2: over every card"); only the
+casting card, the plate pop-outs, notices, prompts and the windows are above it. The routing
+round the stack (`arcToRing`'s `keepOut`, `Clear.badges`, the studs) is kept as built, so an
+arrow still goes round the stack and leaves from its stud; it simply can no longer be lost
+behind a stack card. The aiming beam (`AimPointer`) draws in the same SVG since 0170.

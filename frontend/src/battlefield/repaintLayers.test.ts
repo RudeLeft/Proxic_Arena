@@ -7,7 +7,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { Z_EFFECTS } from "./effects";
+import { LEVEL } from "./layers";
 
 const css = readFileSync(join(process.cwd(), "src", "battlefield", "battlefield.css"), "utf-8");
 const board = readFileSync(join(process.cwd(), "src", "battlefield", "Board.tsx"), "utf-8");
@@ -27,7 +27,7 @@ describe("the effects overlay's own layer (P11-C5)", () => {
 
   it("adds no stacking: the overlay is positioned and has its z-index on the board", () => {
     expect(rule(".bf-effects")).toMatch(/position:\s*absolute;/);
-    expect(Z_EFFECTS).toBeGreaterThan(0);
-    expect(board).toMatch(/className="bf-effects" style=\{\{ zIndex: Z_EFFECTS \}\}/);
+    expect(LEVEL.effectsBox).toBeGreaterThan(0);
+    expect(board).toMatch(/className="bf-effects" style=\{\{ zIndex: LEVEL.effectsBox \}\}/);
   });
 });

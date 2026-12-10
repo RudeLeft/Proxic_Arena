@@ -13,6 +13,7 @@
 import type { Snapshot, SnapshotCard } from "../match";
 import { BAND_EDGE, type Box, type Geometry, type Side } from "./layout";
 import { exilePile } from "./fromSnapshot";
+import { LAYER } from "./layers";
 
 export type FanZone = "graveyard" | "exile";
 export type FanHow = "cast" | "ability" | "suspended";
@@ -166,8 +167,8 @@ const FAN_MAX_W = 0.3;
 /** The hand keeps this far from the fan. */
 export const FAN_HAND_GAP = 16 / CANVAS_H;
 
-/** The fan's z: above the table's cards, under the hand (Z_HAND 10000). */
-export const Z_FAN = 9000;
+// The fan's z is LAYER.fans (layers.ts, spec 0170): above the table's cards,
+// under the hand.
 
 /** A fan card's drawn size at this geometry. */
 function fanSize(g: Geometry): { w: number; h: number; gap: number } {
@@ -261,7 +262,7 @@ function fanLayout(
       h,
       scale,
       rotation: 0,
-      z: Z_FAN + i,
+      z: LAYER.fans + i,
     });
     shown.forEach((card, i) => boxes.set(card.id, at(i)));
     if (hidden.length > 0) {

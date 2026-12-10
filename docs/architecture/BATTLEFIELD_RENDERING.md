@@ -43,7 +43,8 @@ As built: there are no attachment lines. Auras and Equipment are tabs
 on their host's right edge, each its own button (Phase 10 A-17,
 `BATTLEFIELD_LAYOUT_CONTRACT.md` §7a; they were name tags across the
 host's picture under PHASE 7 AMENDMENT 4), and the one line layer sits
-above the battlefield and below the hand (§5 point 5).
+above the battlefield and below the hand (§5 point 5; since spec 0170,
+2026-12-09, above the hand too: see the note there).
 
 One coordinate system, one input path, one render pass. Nothing is
 synchronised between two technologies, because there are not two.
@@ -216,7 +217,15 @@ rather than teleports.
    under 2000, a card selected to attack or block 4400 (W-14), the fights'
    dimming 4550 and the fighters over it 4600 (Phase 10 A-13), lines 5000
    (4800 since spec 0066, under the stack's cards and words),
-   bursts, numbers and the fights' marks 6000, hand 10000+). Every line
+   bursts, numbers and the fights' marks 6000, hand 10000+). *As of
+   2026-12-09 (spec 0170, Phase 12 Standard 1, Decisions 18 and 21): "below
+   the hand" is amended. The one arrow SVG (`svg.bf-lines`, now also holding
+   the aiming beam) is `LAYER.arrows` in `frontend/src/battlefield/layers.ts`,
+   OVER every card: the table's, the stack's, the pile fans' and the hand's
+   (the reading card too); under the casting card, the plate pop-outs,
+   notices, prompts and every window. Every number above is a name in that
+   one list now (cards, light, raised, stack, fans, hand, arrows, effects
+   ...); the `.gs-screen` tree is unchanged.* Every line
    starts and ends **inside the card's picture**, never on its name or
    power/toughness bar (the mock ended its block line at 72% of the card's
    height for the same reason). *Spec 0059 (2026-11-07):* an attack line is

@@ -43,6 +43,9 @@ import {
 } from "react";
 import { useFit } from "../FitName";
 import "./battlefield.css";
+
+// Spec 0170 -- the layer list as CSS custom properties, once per document.
+ensureLayerStyles();
 import cardBack from "../assets/card-back.webp";
 import {
   FAN_CLOSE_MS,
@@ -176,10 +179,9 @@ import {
   type Port,
   type Route,
   type TargetRef,
-  Z_EFFECTS,
-  Z_LINES,
-  Z_MARKED,
 } from "./effects";
+import { ensureLayerStyles, INSIDE, LAYER, LEAVING_LIFT, LEVEL } from "./layers";
+import { AimLayerContext } from "./AimPointer";
 import {
   FIGHT_DIM,
   FIGHT_FOCUS_MS,
@@ -883,14 +885,15 @@ interface BoardBaseProps {
   onSwinging?: (swinging: boolean) => void;
   /** The right-hand column's contents, drawn inside the rail. */
   rail?: ReactNode;
-  /** The top bar (turn and step), drawn over the play area. */
+  /** The notices over the play area (turn flash, pause dim, table notices): LAYER.notices. */
   top?: ReactNode;
   /**
-   * Spec 0169 (B4) -- the top layer raised while the result banner is on it:
-   * above the report windows, the casting card and the question windows,
-   * under the chat, the Report dialog and the close-ups (`.bf-top-over`).
+   * Spec 0170 (Standard 1, move 3) -- the game-state windows over the play
+   * area (the result banner, the pause window), placed as `top` is but at
+   * LAYER.state with the away window: over the decision and report windows,
+   * under the gear, the chat and the close-ups. Replaces spec 0169's raised top layer.
    */
-  topRaised?: boolean;
+  state?: ReactNode;
   /** Things drawn beside an object (the action pop-up), given where each
    * object is now. */
   overlay?: (at: (objectId: string) => Box | null, geometry: Geometry) => ReactNode;
@@ -1131,6 +1134,14 @@ function ReadingCardView({ reading: r }: { reading: Reading }) {
       aria-hidden="true"
       data-reading={r.id}
       data-read-side={r.side}
+      // Spec 0170 (Standard 1, item 6) -- a click on the reading card goes to
+      // its own hand card, never to a neighbour it covers (F-LAY-11).
+      onClick={(event) => {
+        const own = event.currentTarget.parentElement?.querySelector<HTMLElement>(
+          `[data-object-id="${r.id}"]`,
+        );
+        own?.click();
+      }}
       style={{
         width: r.box.w,
         height: r.box.h,
@@ -1562,8 +1573,8 @@ interface ReturnMark {
   of: string;
 }
 
-/** Phase 10 A-14 -- riffles (and spec 0073's token sparks) above everything on the table and the hand. */
-const Z_RETURN_MARK = 9000;
+// Phase 10 A-14 -- riffles (and spec 0073's token sparks) are LEVEL.returnMark
+// (layers.ts, spec 0170): in the flights-and-effects family, over the arrows.
 
 /**
  * Phase 10 A-11, A-12 (owner 2026-11-06, Amendment 15): an attacker steps
@@ -1751,8 +1762,8 @@ const SPELL_HIT_MS = paced(150);
  */
 const SHUFFLE_AFTER_MS = paced(850);
 
-/** Phase 10 A-13: the fights' dimming, above the table; the fighters above it. */
-const Z_FIGHT_DIM = 4550;
+// Phase 10 A-13: the fights' dimming is LEVEL.dim, above the table; the
+// fighters LEVEL.fight above it (layers.ts, spec 0170).
 /** Spec 0107 -- the "Change split" button's mark (the canvas's): one line forking in two. */
 const SPLIT_ICON = (
   <svg viewBox="0 0 20 20" width="1em" height="1em" aria-hidden="true">
@@ -1766,8 +1777,6 @@ const SPLIT_ICON = (
     />
   </svg>
 );
-const Z_FIGHT = 4600;
-
 /** Phase 10 A-13 -- one mark of a fight (fights.ts): drawn, then gone when its animation ends. */
 interface FightMark {
   key: string;
@@ -1963,10 +1972,9 @@ interface Fusion {
   size: number;
 }
 
-/** Above every table card (a leaving card's ghost is its z + 2000) and a board wipe's flash; below the lines and the hand. */
-const Z_MERGE_DIM = 4550;
-const Z_MERGE = 4600;
-const Z_MERGE_FX = 4700;
+// A merge: LEVEL.dim, LEVEL.merge and LEVEL.mergeBurst (layers.ts, spec 0170):
+// above every table card (a leaving card's ghost is its z + LEAVING_LIFT) and
+// a board wipe's flash; below the arrows and the hand.
 
 /** A-10 -- the burst's sparks: fixed, so a test can count them (the canvas's are random). */
 const MERGE_SPARKS = Array.from({ length: 30 }, (_, i) => {
@@ -3614,7 +3622,7 @@ export function Board({
   onSwinging,
   rail,
   top,
-  topRaised = false,
+  state,
   overlay,
   castCover = null,
   landingOnStack = null,
@@ -4507,9 +4515,9 @@ export function Board({
     if (opponentHand.some((card) => card.id === pointed && card.shown)) return;
     setPointed(null);
   }, [pointed, hand, opponentHand]);
-  // A card selected to attack or block draws over its neighbours (Z_MARKED).
+  // A card selected to attack or block draws over its neighbours (LEVEL.marked).
   const zOf = (item: Item) =>
-    marked && item.ids.some((one) => marked.includes(one)) ? Z_MARKED : item.box.z;
+    marked && item.ids.some((one) => marked.includes(one)) ? LEVEL.marked : item.box.z;
 
   /** Where every object is drawn now: piles' members and hosts' tags
    * share their card's box. */
@@ -5134,7 +5142,7 @@ export function Board({
             own: { frames: peelInFrames(fromHere, to, g.cardW, g.cardH), duration: PEEL_IN_MS },
             waits: true,
             mark: true,
-            zIndex: Z_LINES - 97,
+            zIndex: LEVEL.stackPeel,
             stack: whole
               ? {
                   low: artUrl(s.art!),
@@ -5261,7 +5269,7 @@ export function Board({
           duration: SHOW_MS,
         },
         waits: true,
-        zIndex: Z_RETURN_MARK - 10,
+        zIndex: LEVEL.pileFlight,
       });
       // The tile glows while its card is shown: up 0.2 s, held, then down from
       // paced(120) before the show ends to paced(300) after it -- 0.42 s of
@@ -5368,7 +5376,7 @@ export function Board({
             own: { frames: peelInFrames(from, to, g.cardW, g.cardH), duration: PEEL_IN_MS },
             waits: true,
             mark: true,
-            zIndex: Z_LINES - 98,
+            zIndex: LEVEL.stackWaiting,
             stack: whole
               ? {
                   low: artUrl(s.art!),
@@ -6119,7 +6127,7 @@ export function Board({
         id: "fight",
       });
       // Above the dimming while the fights play.
-      slot.animate([{ zIndex: Z_FIGHT }, { zIndex: Z_FIGHT }], {
+      slot.animate([{ zIndex: LEVEL.fight }, { zIndex: LEVEL.fight }], {
         duration: plan.total,
         delay: hold,
         id: "fight",
@@ -6133,7 +6141,7 @@ export function Board({
     added.push({
       key: key("dim"),
       kind: "dim",
-      style: { zIndex: Z_FIGHT_DIM },
+      style: { zIndex: LEVEL.dim },
       frames: [
         { offset: 0, opacity: 0 },
         { offset: Math.min(dimIn, 0.5), opacity: FIGHT_DIM },
@@ -7091,7 +7099,7 @@ export function Board({
               sweptFrames(from, held, to, g.cardW, g.cardH, centred),
               SWEPT_MS,
               T,
-              { motes: true, zIndex: Z_RETURN_MARK - 10 + i },
+              { motes: true, zIndex: LEVEL.pileFlight + i },
             ),
           );
         });
@@ -7453,7 +7461,7 @@ export function Board({
                   whose: side === "viewer" ? " bf-stack-mine" : " bf-stack-theirs",
                 }
               : undefined,
-            zIndex: Z_LINES - 50,
+            zIndex: LEVEL.leaveResolving,
           });
           // The card itself: unseen until the flip turns its new face round.
           element.animate(
@@ -7499,7 +7507,7 @@ export function Board({
                   duration: COPY_GHOST_MS,
                 },
                 waits: true,
-                zIndex: Z_LINES - 49,
+                zIndex: LEVEL.leaveCopy,
               });
             glowOriginal(item.id, delay + paced(80));
           }
@@ -7744,7 +7752,7 @@ export function Board({
           graveGhosts.push(
             ghostAt(flickLook, `flicker:${item.id}`, was, out.frames, out.duration, hold, {
               motes: true,
-              zIndex: Z_RETURN_MARK - 10,
+              zIndex: LEVEL.pileFlight,
             }),
           );
           const start = hold + out.duration;
@@ -7789,7 +7797,7 @@ export function Board({
           const start = moving ? placedNow(host) : null;
           if (moving) for (const a of host.getAnimations()) if (a.id !== "fight") a.cancel();
           // Above the dimmed table while it runs; its own place after.
-          host.style.zIndex = String(Z_MERGE + 1);
+          host.style.zIndex = String(LEVEL.mergeHost);
           const run = host.animate(
             mergeFrames("new", was.box, item.box, g.cardW, g.cardH, item.origin, colour, start),
             { duration: MERGE_MS, easing: "linear" },
@@ -7809,7 +7817,7 @@ export function Board({
             toOrigin: item.origin,
             fade: false,
             delay: 0,
-            zIndex: Z_MERGE,
+            zIndex: LEVEL.merge,
             merge: { part: "old", colour, start },
           });
           for (const partner of merge.partners) {
@@ -7826,7 +7834,7 @@ export function Board({
                 toOrigin: onTable.origin,
                 fade: false,
                 delay: 0,
-                zIndex: Z_MERGE - 1,
+                zIndex: LEVEL.mergePartner,
                 merge: { part: "partner", colour, start: null },
               });
             } else if (onStack) {
@@ -7863,7 +7871,7 @@ export function Board({
                       whose: side === "viewer" ? " bf-stack-mine" : " bf-stack-theirs",
                     }
                   : undefined,
-                zIndex: Z_MERGE - 1,
+                zIndex: LEVEL.mergePartner,
                 merge: { part: "partner", colour, start: null },
               });
             }
@@ -8160,7 +8168,7 @@ export function Board({
             waits: true,
             ...(peel ? { peel } : {}),
             // Above the fights' dimming and fighters, as its pile's own card.
-            ...(fighting ? { inFight: true, zIndex: Z_FIGHT + 1 } : {}),
+            ...(fighting ? { inFight: true, zIndex: LEVEL.fightGhost } : {}),
           });
           leaveAt.set(id, delay);
         });
@@ -8200,7 +8208,7 @@ export function Board({
               ),
               DISCARD_MS,
               delay,
-              { fade: true, waits: false, zIndex: Z_RETURN_MARK - 20 },
+              { fade: true, waits: false, zIndex: LEVEL.discard },
             ),
           );
           tick(`${m.to.side}:${m.to.zone}`, delay + DISCARD_MS, 1);
@@ -8293,11 +8301,11 @@ export function Board({
                 fade: true,
                 delay: breaks,
                 fate,
-                ...(fight ? { fight, zIndex: Z_FIGHT + 1 } : {}),
+                ...(fight ? { fight, zIndex: LEVEL.fightGhost } : {}),
                 ...(peel ? { peel } : {}),
                 // A fighting card shows its fight, over the pile it leaves.
                 ...(waitsOf.has(id) && !fight ? { waits: true } : {}),
-                ...(fightEnd !== undefined ? { inFight: true, zIndex: Z_FIGHT + 1 } : {}),
+                ...(fightEnd !== undefined ? { inFight: true, zIndex: LEVEL.fightGhost } : {}),
               },
         );
       }
@@ -8420,7 +8428,7 @@ export function Board({
                 : mark.kind === "umbrashield"
                   ? { src: was.drawn.crop ?? was.drawn.art ?? null }
                   : {}),
-              style: { ...mark.style, zIndex: Z_LINES + 4 },
+              style: { ...mark.style, zIndex: INSIDE.high },
             });
           const dest = departures?.get(id) ?? `${was.drawn.side}:graveyard`;
           leaving.push({
@@ -8532,7 +8540,7 @@ export function Board({
             left: at.box.x + at.box.w + 30 * k,
             top: at.box.y + 10 * k,
             fontSize: 32 * k,
-            zIndex: Z_LINES + 5,
+            zIndex: INSIDE.higher,
           },
           frames: [
             { offset: 0, opacity: 0, transform: "translate(-50%, -50%)" },
@@ -8591,7 +8599,7 @@ export function Board({
             fade: false,
             delay: TETHER_MS,
             chained: true,
-            zIndex: Z_LINES - 50,
+            zIndex: LEVEL.leaveResolving,
           });
           continue;
         }
@@ -8688,7 +8696,7 @@ export function Board({
                 ash: true,
                 // Under the stack cards above it, as on the stack (the countering
                 // spell, resolving, in front of it).
-                zIndex: Z_LINES - 51 - Math.max(0, to),
+                zIndex: LEVEL.leaveCountered - Math.max(0, to),
                 stack: whole
                   ? {
                       low: artUrl(s.art!),
@@ -8841,7 +8849,7 @@ export function Board({
                 smoke: true,
                 fxAt: FIZZLE_GREY_AT,
                 mark: copy,
-                zIndex: Z_LINES - 51 - Math.max(0, spotOf),
+                zIndex: LEVEL.leaveCountered - Math.max(0, spotOf),
                 stack: stackLook(),
               },
             ),
@@ -8891,7 +8899,7 @@ export function Board({
                 gold: true,
                 fxAt: RESOLVE_MS,
                 mark: true,
-                zIndex: Z_LINES - 50,
+                zIndex: LEVEL.leaveResolving,
                 stack: stackLook(),
               },
             ),
@@ -8958,7 +8966,7 @@ export function Board({
                 whose: side === "viewer" ? " bf-stack-mine" : " bf-stack-theirs",
               }
             : undefined,
-          zIndex: Z_LINES - 50,
+          zIndex: LEVEL.leaveResolving,
         });
       }
       // Spec 0085 (4 A) -- a holder leaving: each held card's tab flies from
@@ -9044,7 +9052,7 @@ export function Board({
               left: pile.x - 38 * k,
               top: pile.y,
               fontSize: 36 * k,
-              zIndex: Z_LINES + 6,
+              zIndex: INSIDE.top,
             },
             frames: [
               { offset: 0, opacity: 0, transform: "translate(-50%, -50%)" },
@@ -9441,6 +9449,9 @@ export function Board({
   // put back, fading, outside React's lines (with reduced motion asked
   // for, it just goes).
   const linesRef = useRef<SVGSVGElement>(null);
+  // Spec 0170 -- the aiming beam (AimPointer) draws into the one arrow SVG,
+  // in this group over the settled lines: one drawing, one level.
+  const [aimLayer, setAimLayer] = useState<SVGGElement | null>(null);
   const leavingRef = useRef<SVGGElement>(null);
   const lastLines = useRef(new Map<string, SVGGElement>());
   useLayoutEffect(() => {
@@ -10139,10 +10150,18 @@ export function Board({
       </aside>
       {top && (
         <div
-          className={`bf-top${topRaised ? " bf-top-over" : ""}`}
+          className="bf-top"
           style={{ width: g.play.w, ["--rail-scale" as string]: String(g.height / 900) }}
         >
           {top}
+        </div>
+      )}
+      {state && (
+        <div
+          className="bf-gamestate"
+          style={{ width: g.play.w, ["--rail-scale" as string]: String(g.height / 900) }}
+        >
+          {state}
         </div>
       )}
       <div
@@ -10235,7 +10254,7 @@ export function Board({
               style={{
                 left: box.x + box.w / 2,
                 top: box.y + box.h + g.cardH * 0.12,
-                zIndex: Z_LINES - 90,
+                zIndex: LEVEL.stackSplit,
                 fontSize: Math.max(12, g.cardH * 0.1),
               }}
               onClick={() => onSplit?.(split.actionId)}
@@ -10270,7 +10289,7 @@ export function Board({
                   height: g.cardH,
                   transformOrigin: "0 0",
                   transform: `translate3d(${box.x}px, ${box.y}px, 0) scale(${box.scale})`,
-                  zIndex: Z_LINES - 100,
+                  zIndex: LEVEL.stackFront,
                   pointerEvents: "none",
                   ["--stack-scale" as string]: String(box.scale),
                 }}
@@ -10330,12 +10349,14 @@ export function Board({
                 // Pointed at, a card lower in the stack comes to the front.
                 // Spec 0082: copies on their way are in front of it all.
                 zIndex: waiting
-                  ? Z_LINES - 98
+                  ? LEVEL.stackWaiting
                   : focus === s.id && i > 0
-                    ? Z_LINES - 99
-                    : Z_LINES - 100 - i,
+                    ? LEVEL.stackPointed
+                    : LEVEL.stackFront - i,
                 ["--stack-scale" as string]: String(box.scale),
-                ...(hiddenStack === s.id ? { opacity: 0 } : {}),
+                // Spec 0170 (Standard 1, item 6) -- hidden under its own flight,
+                // it takes no clicks until it lands (F-LAY-11).
+                ...(hiddenStack === s.id ? { opacity: 0, pointerEvents: "none" as const } : {}),
                 ...(quietStack?.has(s.id) ||
                 rose.current.has(s.id) ||
                 (s.copy && s.copyOf) ||
@@ -10530,7 +10551,7 @@ export function Board({
               top: spot[0].y + spot[0].h + g.cardH * 0.05,
               width: Math.max(spot[0].w, g.cardW * 2.6),
               fontSize: Math.max(11, g.cardH * 0.085),
-              zIndex: Z_LINES - 99,
+              zIndex: LEVEL.stackCaption,
             }}
           >
             {/* Amendment 13 (item 12) -- one line, one style: what resolves
@@ -10556,7 +10577,7 @@ export function Board({
               top: u.at.y,
               width: (lifeR + gap) * 2,
               height: (lifeR + gap) * 2,
-              zIndex: Z_LINES - 1,
+              zIndex: LEVEL.attackedLife,
             }}
           >
             <span className="bf-attacked-count">{u.count} attacking</span>
@@ -10570,7 +10591,7 @@ export function Board({
             tile={p.tile}
             theirs={p.theirs}
             artUrl={artUrl}
-            z={Z_LINES - 201}
+            z={LEVEL.peek}
           />
         ))}
         <svg
@@ -10578,9 +10599,12 @@ export function Board({
           className="bf-lines"
           width={g.width}
           height={g.height}
-          // Spec 0066, item 2 -- under the stack's cards, caption and
-          // badges (Z_LINES - 100 and up), still over every card on the table.
-          style={{ zIndex: Z_LINES - 200 }}
+          // Spec 0170 (Decision 21, place 2) -- the ONE arrow drawing, over
+          // every card: the table's, the stack's, the fans' and the hand's;
+          // under the casting card, pop-outs, notices and every window. Spec
+          // 0066's routing round the stack stays (it was "under the stack"
+          // until 0170). The aiming beam (AimPointer) draws in here too.
+          style={{ zIndex: LAYER.arrows }}
           aria-hidden="true"
         >
           <defs>
@@ -10764,9 +10788,12 @@ export function Board({
           })}
           {/* Spec 0063: a line that goes fades out here (never just vanishes). */}
           <g ref={leavingRef} className="bf-lines-leaving" />
+          <g ref={setAimLayer} className="bf-lines-aim" />
         </svg>
         {/* A stack object is "where" its spot is: a spell cast flies there (spec 0044). */}
-        {overlay?.(overlayAt, g)}
+        <AimLayerContext.Provider value={aimLayer}>
+          {overlay?.(overlayAt, g)}
+        </AimLayerContext.Provider>
         {marks
           .filter((m) => m.kind === "dim")
           .map((m) => (
@@ -10776,7 +10803,7 @@ export function Board({
               done={() => setMarks((list) => list.filter((x) => x.key !== m.key))}
             />
           ))}
-        <div className="bf-effects" style={{ zIndex: Z_EFFECTS }} aria-hidden="true">
+        <div className="bf-effects" style={{ zIndex: LEVEL.effectsBox }} aria-hidden="true">
           {marks
             .filter((m) => m.kind !== "dim")
             .map((m) => (
@@ -10878,10 +10905,10 @@ export function Board({
                 setFusions((list) => list.filter((x) => x.key !== f.key));
             }}
           >
-            <span className="bf-merge-dim" style={{ zIndex: Z_MERGE_DIM }} />
+            <span className="bf-merge-dim" style={{ zIndex: LEVEL.dim }} />
             <span
               className="bf-merge-burst"
-              style={{ left: f.at.x, top: f.at.y, zIndex: Z_MERGE_FX }}
+              style={{ left: f.at.x, top: f.at.y, zIndex: LEVEL.mergeBurst }}
             >
               <span className="bf-merge-flash" />
               <span className="bf-merge-ring" />
@@ -11158,7 +11185,7 @@ function GhostCard({
         width: cardW,
         height: cardH,
         ...from,
-        zIndex: ghost.zIndex ?? ghost.box.z + 2000,
+        zIndex: ghost.zIndex ?? ghost.box.z + LEAVING_LIFT,
         ...(ghost.waits ? { opacity: 0 } : {}),
         ...(ghost.stack ? { ["--stack-scale" as string]: String(ghost.box.scale) } : {}),
         ...(ghost.fate
@@ -11379,7 +11406,7 @@ function StrikeView({
       data-strike={strike.of}
       data-tone={strike.tone}
       aria-hidden="true"
-      style={{ zIndex: Z_LINES - 40 }}
+      style={{ zIndex: LEVEL.strike }}
     >
       <svg width={width} height={height}>
         <path
@@ -11479,7 +11506,7 @@ function FizzleView({
       width={width}
       height={height}
       aria-hidden="true"
-      style={{ zIndex: Z_EFFECTS + 5 }}
+      style={{ zIndex: LEVEL.fizzle }}
     >
       <path
         ref={glow}
@@ -11544,7 +11571,7 @@ function ReturnMarkView({ mark, done }: { mark: ReturnMark; done: () => void }) 
     // Runs once: a mark plays what it was given when it appeared.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  const style = { ...mark.style, opacity: 0, zIndex: Z_RETURN_MARK };
+  const style = { ...mark.style, opacity: 0, zIndex: LEVEL.returnMark };
   if (mark.kind === "spark")
     // Spec 0073 -- the flare a token grows out of, with its rays.
     return (

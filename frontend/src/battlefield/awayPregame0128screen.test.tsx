@@ -16,6 +16,7 @@ import { arrive, awayEndText, type Arrival, type MatchState } from "../match";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { endLifeSteps } from "./lifeTicks";
+import { LAYER } from "./layers";
 
 const socket = vi.hoisted(() => ({
   onState: null as null | ((apply: (previous: MatchState) => MatchState) => void),
@@ -219,13 +220,16 @@ const button = (away: HTMLElement, name: string) =>
   [...away.querySelectorAll<HTMLButtonElement>("button")].find((b) => b.textContent === name)!;
 const prompt = (away: HTMLElement) =>
   away.querySelector(".gs-win-prompt:not(.gs-win-notice)")?.textContent;
-/** A rule's z-index in game.css (jsdom does not load the sheet). */
+/** A rule's z-index in game.css (jsdom does not load the sheet): a layer name
+ * from layers.ts since spec 0170, with a sibling offset where one is written. */
 const css = readFileSync(join(__dirname, "game.css"), "utf8").replace(/\r\n/g, "\n");
 const zOf = (selector: string) => {
   const at = css.indexOf(`\n${selector} {`);
   expect(at, selector).toBeGreaterThanOrEqual(0);
   const rule = css.slice(at, css.indexOf("}", at));
-  return Number(/z-index:\s*(\d+)/.exec(rule)?.[1]);
+  const m = /z-index:\s*(?:calc\()?var\(--layer-([a-z]+)\)(?:\s*\+\s*(\d+))?/.exec(rule);
+  expect(m, `${selector} names a layer`).not.toBeNull();
+  return LAYER[m![1] as keyof typeof LAYER] + Number(m![2] ?? 0);
 };
 
 describe("spec 0128: End the game before the first turn", () => {

@@ -213,14 +213,23 @@ describe("the reading card along a 7-card hand (F-0094-A)", () => {
     });
   }
 
-  it("can't be clicked or pointed at; the hand card keeps its label", () => {
+  it("holds no button of its own; the hand card keeps its label; its click goes to its own card (spec 0170)", () => {
+    // Spec 0170 (Standard 1, item 6): the reading card takes the pointer only
+    // to hand a click to its own hand card (until then it was pointer-events:
+    // none, and a click on it reached whatever lay under it, F-LAY-11).
     const css = readFileSync(join(process.cwd(), "src", "battlefield", "battlefield.css"), "utf-8");
-    expect(css).toMatch(/\.bf-read \{[^}]*pointer-events: none;/);
+    expect(css).toMatch(/\.bf-read \{[^}]*pointer-events: auto;/);
+    expect(css).toMatch(/\.bf-read \* \{\s*pointer-events: none;/);
     const c = open();
     board();
     fireEvent.pointerEnter(handButton(c, "card:3"));
     expect(reading(c)!.querySelector("button, [tabindex]")).toBeNull();
     expect(handButton(c, "card:3").getAttribute("aria-label")).toContain("Bear 3, in your hand");
+    const clicked: string[] = [];
+    for (const b of c.querySelectorAll<HTMLButtonElement>('[data-zone="viewer:hand"]'))
+      b.addEventListener("click", () => clicked.push(b.dataset["objectId"]!));
+    fireEvent.click(reading(c)!);
+    expect(clicked).toEqual(["card:3"]);
   });
 
   it("keyboard focus shows it too", () => {

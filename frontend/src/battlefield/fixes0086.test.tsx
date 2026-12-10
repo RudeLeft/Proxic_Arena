@@ -442,8 +442,13 @@ describe("the dungeon is a map card whose marker steps (F-0086-C)", () => {
     expect(el.dataset["riseFrom"]).toBe("card:77");
     calls.length = 0;
     view.rerender(map("Lost Well"));
-    expect(el.dataset["room"]).toBe("Lost Well");
-    const lift = calls.find((c) => c.element === el && c.options.duration === MAP_LIFT_MS)!;
+    // Spec 0170: while it steps the map is drawn in the pop-out layer (a new
+    // element in place of the one in the row, which a holder of its size keeps).
+    const stepping = view.container.querySelector<HTMLElement>(".gs-map")!;
+    expect(stepping.classList.contains("gs-map-stepping")).toBe(true);
+    expect(view.container.querySelector(".gs-map-hold")).not.toBeNull();
+    expect(stepping.dataset["room"]).toBe("Lost Well");
+    const lift = calls.find((c) => c.element === stepping && c.options.duration === MAP_LIFT_MS)!;
     expect(String(lift.frames[1]!.transform)).toContain("scale(2.6)");
     expect(lift.frames[3]!.transform).toBe("none");
     const marker = calls.find((c) => c.element.classList.contains("gs-map-marker"))!;

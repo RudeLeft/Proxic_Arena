@@ -6,6 +6,7 @@
 // form. The game carries on behind it; nobody else is told.
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { useLocation } from "react-router";
 import { toJpeg } from "html-to-image";
 import { apiFetch } from "./auth";
@@ -196,18 +197,30 @@ export function ReportButton({ place, game }: { place: "header" | "game"; game?:
           <BugIcon size={22} />
         </button>
       )}
-      {open && (
-        <ReportDialog
-          {...(game ? { game } : {})}
-          picture={picture}
-          onClose={() => {
-            setOpen(false);
-            setPicture(null);
-          }}
-        />
-      )}
+      {open &&
+        dialogAt(
+          place,
+          <ReportDialog
+            {...(game ? { game } : {})}
+            picture={picture}
+            onClose={() => {
+              setOpen(false);
+              setPicture(null);
+            }}
+          />,
+        )}
     </>
   );
+}
+
+/**
+ * Spec 0170 (Standard 1, move 5) -- on the game screen the dialog is drawn
+ * with the close-ups (`.gs-screen > .pa-report-backdrop`, LAYER.closeups),
+ * not inside the gear's box, so the chat can no longer cover it.
+ */
+function dialogAt(place: "header" | "game", dialog: ReactNode): ReactNode {
+  const screen = place === "game" ? document.querySelector(".gs-screen") : null;
+  return screen ? createPortal(dialog, screen) : dialog;
 }
 
 function Choice({

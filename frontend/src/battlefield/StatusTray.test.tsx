@@ -246,7 +246,7 @@ describe("the status tray's list (W-21)", () => {
     // Each thing once: the command zone is not said twice.
     expect(list.textContent.split("Liliana, Defiant Necromancer").length - 1).toBe(1);
     act(() => {
-      fireEvent.keyDown(window, { key: "Escape" });
+      fireEvent.keyDown(document.body, { key: "Escape" });
     });
   });
 
@@ -266,7 +266,7 @@ describe("the status tray's list (W-21)", () => {
     fireEvent.click(mine);
     expect(lists()).toEqual(["Pat: in play for you"]);
     act(() => {
-      fireEvent.keyDown(window, { key: "Escape" });
+      fireEvent.keyDown(document.body, { key: "Escape" });
     });
     expect(lists()).toEqual([]);
 
@@ -292,7 +292,7 @@ describe("the status tray's list (W-21)", () => {
     const list = () => c.querySelector(".gs-status-list")!;
     expect(list().classList.contains("gs-win-peek")).toBe(false);
     act(() => {
-      fireEvent.keyDown(window, { code: "Space", key: " " });
+      fireEvent.keyDown(document.body, { code: "Space", key: " " });
     });
     expect(list().classList.contains("gs-win-peek")).toBe(true);
     act(() => {
@@ -309,7 +309,7 @@ describe("the status tray's list (W-21)", () => {
     });
     expect(list().classList.contains("gs-win-peek")).toBe(false);
     act(() => {
-      fireEvent.keyDown(window, { key: "Escape" });
+      fireEvent.keyDown(document.body, { key: "Escape" });
     });
   });
 });

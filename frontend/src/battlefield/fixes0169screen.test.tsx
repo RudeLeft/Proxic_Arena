@@ -171,21 +171,24 @@ describe("F-0169-A · B1: the turn head reads the approved words on both seats",
 });
 
 describe("F-0169-D · B4: the result banner closes any open report and rises above it", () => {
-  it("a report left open from an earlier turn: gone when the game ends, the top layer raised", () => {
+  // Spec 0170 (Standard 1, move 3): the banner is in the game-state layer
+  // (`.bf-gamestate`, LAYER.state) with the pause and away windows, not in a
+  // raised top layer (0169's `.bf-top-over`).
+  it("a report left open from an earlier turn: gone when the game ends, the banner in the game-state layer", () => {
     const view = render(<GameScreen match={match} me="u-1" onLeave={() => {}} />);
     const c = view.container;
     send(state({ action: fizzle }));
     expect(c.querySelector(".gs-reveal")!.textContent).toContain("Abrade did nothing");
-    // The top layer is at its usual level while the game runs.
-    expect(c.querySelector(".bf-top")?.classList.contains("bf-top-over") ?? false).toBe(false);
+    // No game-state window while the game runs.
+    expect(c.querySelector(".bf-gamestate .gs-over")).toBeNull();
     // Bob concedes (a concession shows the banner at once, spec 0089).
     view.rerender(<GameScreen match={ended({ concededSeat: 2 })} me="u-1" onLeave={() => {}} />);
     send(state({ action: fizzle }));
     expect(c.querySelector(".gs-over")).toBeTruthy();
     expect(c.querySelector(".gs-reveal")).toBeNull();
-    const top = c.querySelector<HTMLElement>(".bf-top")!;
-    expect(top.classList.contains("bf-top-over")).toBe(true);
+    const top = c.querySelector<HTMLElement>(".bf-gamestate")!;
     expect(top.querySelector(".gs-over")).toBeTruthy();
+    expect(c.querySelector(".bf-top .gs-over")).toBeNull();
     // The worker keeps sending the report with the next board: still closed.
     send(state({ action: fizzle, turn: 8 }));
     expect(c.querySelector(".gs-reveal")).toBeNull();
@@ -201,7 +204,7 @@ describe("F-0169-D · B4: the result banner closes any open report and rises abo
       c.querySelector<HTMLButtonElement>(".gs-over-buttons .pa-button-quiet")!.click();
     });
     expect(c.querySelector(".gs-over")).toBeNull();
-    expect(c.querySelector(".bf-top")?.classList.contains("bf-top-over") ?? false).toBe(false);
+    expect(c.querySelector(".bf-gamestate .gs-over")).toBeNull();
     expect(c.querySelector(".gs-reveal")).toBeNull();
   });
 });

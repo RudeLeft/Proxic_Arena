@@ -126,3 +126,9 @@ it each card).
   The local stack's card pictures are plain coloured stand-ins, so the clip
   shows the reading card's place and size, not real printed text.
 ## Amendments
+
+*As of 2026-12-09 (spec 0170, Phase 12 Standard 1 item 6, Decision 18):* item 2's "can't be
+clicked" is amended: the reading card now takes the pointer only to hand a click on to its own
+hand card (`Board.tsx` `ReadingCardView`), never to a card it covers (the inventory's F-LAY-11);
+it is still never pointed at (the hand card under it keeps the pointer) and still hidden from
+screen readers. Its layer is `LEVEL.handRead` in `layers.ts`.

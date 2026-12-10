@@ -813,7 +813,10 @@ test("spec 0094: along the hand, the reading card is handReadBox's and covers no
       );
       expect(seen.under, `${where}: the pointer stays on the hovered card`).toBe(card.id);
       expect(seen.box, where).not.toBeNull();
-      expect(seen.pointerEvents).toBe("none");
+      // Spec 0170 (Standard 1, item 6): the reading card takes the pointer only
+      // to hand a click to its own hand card; the pointer itself stays on the
+      // hovered card (checked above), as spec 0094 asked.
+      expect(seen.pointerEvents).toBe("auto");
       const want = handReadBox(rest, g);
       for (const [got, w] of [
         [seen.box!.x, want.x],

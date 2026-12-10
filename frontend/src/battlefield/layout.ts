@@ -38,6 +38,8 @@
  * middle line, sharing it with the creatures' last row with a gap. Creature
  * rows fill one at a time (fillFirst). A side has two sizes, 100% and 75%.
  */
+import { LAYER } from "./layers";
+
 const HALF_TOP = 0.0964;
 const HALF_BOTTOM = 0.3642 + 0.1333;
 const LINE_PITCH = 0.2302 - HALF_TOP; // of board height, between line tops, at full size
@@ -1762,8 +1764,9 @@ function sizeSide(
 
 // --- layout -------------------------------------------------------------------
 
-const Z_BATTLEFIELD = 10;
-const Z_HAND = 10000; // above every battlefield z (a few thousand at most), the lines and the effects
+// Spec 0170 -- the layer numbers are layers.ts's: LAYER.cards (10, plus the
+// line and place) and LAYER.hand (10000 + i, above every battlefield z, which
+// is a few thousand at most).
 
 /** A hand of [n] cards fanned across the play area: where the first
  * card's left edge is, the step between cards, and the middle index. */
@@ -2033,10 +2036,10 @@ export function layout(input: LayoutInput, viewport: Viewport): Layout {
           rotation: lead.tapped || lead.paying === "lean" ? TAPPED_TILT : 0,
           // Left to right, so a card overlaps the one before it (§7.9);
           // each stretch in plan.lines adds 400 (a shared line is two
-          // stretches), far under Z_HAND. Spec 0093: a land row
+          // stretches), far under LAYER.hand. Spec 0093: a land row
           // is laid right to left, so its order is turned round -- by place,
           // so a land leaving its place changes no other land's z.
-          z: Z_BATTLEFIELD + (lineIndex * 100 + (line.places?.[i] ?? i)) * 4,
+          z: LAYER.cards + (lineIndex * 100 + (line.places?.[i] ?? i)) * 4,
         };
         const attachedCards = attachmentsOf.get(lead.id) ?? [];
         for (const member of members) {
@@ -2078,7 +2081,7 @@ export function layout(input: LayoutInput, viewport: Viewport): Layout {
       h: g.cardH,
       scale: 1,
       rotation: off * HAND_TILT,
-      z: Z_HAND + i,
+      z: LAYER.hand + i,
     });
   });
 
@@ -2096,7 +2099,7 @@ export function layout(input: LayoutInput, viewport: Viewport): Layout {
       h: g.cardH,
       scale: 1,
       rotation: -off * HAND_TILT,
-      z: Z_HAND + i,
+      z: LAYER.hand + i,
     });
   });
 

@@ -6,7 +6,7 @@
 .gs-screen {
   position: fixed;
   inset: 0;
-  z-index: 20;
+  z-index: var(--screen-over-page);
   background: #05070a;
   color: #e6e9ee;
   font-family: var(--pa-text);
@@ -37,7 +37,7 @@
    table, which is already drawn under it: above everything, and never
    in the way of a click. */
 .gs-loading-ready {
-  z-index: 45000;
+  z-index: var(--layer-loading);
   pointer-events: none;
 }
 .gs-vortex-canvas {
@@ -161,7 +161,7 @@
   pointer-events: none;
   /* Under the plate, as its own shadow was (the rail's transform makes it
      the stacking context: above the rail, below every plate's content). */
-  z-index: -1;
+  z-index: var(--inside-behind);
   /* Longhands, not a shorthand without a name: Vite 8's CSS minifier
      (Lightning CSS) turned "animation: 2.4s ease-in-out infinite" into
      "animation: none", and the glow stood still (spec 0130 step 8a). */
@@ -279,7 +279,7 @@
 .gs-life-shield {
   position: absolute;
   inset: 0;
-  z-index: -1;
+  z-index: var(--inside-behind);
   background: url("../assets/life-banner.svg") center / 100% 100% no-repeat;
   pointer-events: none;
 }
@@ -389,7 +389,7 @@
   height: 40px;
   display: grid;
   place-items: center;
-  z-index: 2;
+  z-index: var(--inside-low);
   cursor: help;
 }
 .gs-poison svg {
@@ -459,7 +459,7 @@
   height: 24px;
   display: grid;
   place-items: center;
-  z-index: 2;
+  z-index: var(--inside-low);
   cursor: help;
 }
 .gs-prevent svg {
@@ -516,7 +516,7 @@
   position: absolute;
   right: 7px;
   top: -9px;
-  z-index: 3;
+  z-index: var(--inside-mid);
   box-sizing: border-box;
   --card-h: 58px;
   width: 42px;
@@ -1050,17 +1050,43 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   left: 0;
   top: 0;
   height: 0;
-  z-index: 15000;
+  z-index: var(--layer-notices);
   pointer-events: none;
 }
-/* Spec 0169 (B4) -- while the result banner is on it, the top layer rises
-   above the report windows (29000), the replay (28000), the casting card
-   (25000) and the question windows (30000), and stays under the Report
-   dialog's anchor (31000), the chat (35000) and the close-ups (40000):
-   nothing of the game covers the banner's buttons any more. The layer list
-   itself is Phase 12 Gate 4's; this is one state on one box. */
-.bf-top.bf-top-over {
-  z-index: 30500;
+/* Spec 0170 (Standard 1, move 3) -- the game-state windows' holder: the
+   result banner and the pause window, placed as .bf-top is, at the
+   game-state layer with the away window (over the decision and report
+   windows, under the gear, the chat and the close-ups). Replaces spec
+   0169's `.bf-top-over` state. */
+.bf-gamestate {
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 0;
+  z-index: var(--layer-state);
+  pointer-events: none;
+}
+/* Spec 0170 (Standard 1, move 2) -- the rail pop-outs' layer: empty and
+   pointer-events: none until a list opens; each pop-out (PopOut.tsx) is
+   placed from its plate piece's measured rectangle and scaled as the rail
+   is, so it lands on the pixels the rail's own CSS gave it. */
+.gs-popouts {
+  position: absolute;
+  inset: 0;
+  z-index: var(--layer-popouts);
+  pointer-events: none;
+}
+.gs-popout {
+  position: absolute;
+  pointer-events: none;
+}
+.gs-popout > * {
+  pointer-events: auto;
+}
+/* Spec 0170 (move 5) -- the Report dialog opened from the game's gear sits
+   with the close-ups (report.css's own number is for the other pages). */
+.gs-screen > .pa-report-backdrop {
+  z-index: var(--layer-closeups);
 }
 /* Spec 0030 — the turn ladder between the plates, in the rail's 900-pixel
    units: from 288 (top), clear of the opponent's plate and of
@@ -1132,7 +1158,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 }
 .gs-gem {
   position: absolute;
-  z-index: 1;
+  z-index: var(--inside-base);
   left: 7.5px;
   top: 3.5px;
   width: 13px;
@@ -1224,7 +1250,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   position: absolute;
   left: 20px;
   top: 12px;
-  z-index: 16000;
+  z-index: var(--layer-prompts);
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -1266,22 +1292,13 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   color: #f4cdc6;
 }
 
-.gs-banner {
-  position: absolute;
-  left: 50%;
-  top: 12px;
-  z-index: 16000;
-  max-width: 560px;
-  transform: translateX(-50%);
-}
-
 /* --- the question ---------------------------------------------------------------- */
 
 .gs-question {
   position: absolute;
   left: 42%;
   top: 50%;
-  z-index: 16000;
+  z-index: var(--layer-prompts);
   width: min(560px, 60vw);
   max-height: 46vh;
   overflow-y: auto;
@@ -1433,7 +1450,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 
 .gs-popup {
   position: absolute;
-  z-index: 30000;
+  z-index: var(--layer-decision);
   pointer-events: auto;
   /* Phase 9 W-16: wide enough for an ability's words beside its cost. */
   width: 380px;
@@ -1668,7 +1685,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   inset: auto;
   right: 7px;
   top: -9px;
-  z-index: 3;
+  z-index: var(--inside-mid);
   width: 42px;
   height: 58px;
   border-radius: 4px;
@@ -1692,7 +1709,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 /* Under the banner's own picture, as its box-shadow was. */
 .gs-life.gs-choosable:not(.gs-targeted)::before,
 .gs-life.gs-choosable:not(.gs-targeted)::after {
-  z-index: -2;
+  z-index: var(--inside-behind2);
 }
 .bf-breath::before,
 .gs-life.gs-choosable:not(.gs-targeted)::before,
@@ -1768,7 +1785,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
  * that fades after about two seconds (the ring stays, owner). */
 .gs-nothing-note {
   position: absolute;
-  z-index: 40;
+  z-index: var(--layer-notices);
   transform: translate(-50%, -100%);
   max-width: 260px;
   padding: 5px 10px;
@@ -1823,7 +1840,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   position: absolute;
   right: calc(var(--card-h) * -0.08);
   top: calc(var(--card-h) * -0.08);
-  z-index: 3;
+  z-index: var(--inside-mid);
   width: calc(var(--card-h) * 0.26);
   height: calc(var(--card-h) * 0.26);
   display: grid;
@@ -1903,7 +1920,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   position: absolute;
   right: calc(var(--card-h) * -0.081);
   top: calc(var(--card-h) * -0.081);
-  z-index: 3;
+  z-index: var(--inside-mid);
   box-sizing: border-box;
   width: calc(var(--card-h) * 0.207);
   height: calc(var(--card-h) * 0.207);
@@ -1978,7 +1995,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 .gs-backdrop {
   position: absolute;
   inset: 0;
-  z-index: 40000;
+  z-index: var(--layer-closeups);
   display: grid;
   place-items: center;
   background: rgb(5 7 10 / 70%);
@@ -2265,7 +2282,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   left: 0;
   top: 0;
   bottom: 0;
-  z-index: 35000;
+  z-index: var(--layer-chat);
   width: min(360px, 86vw);
   transform: translateX(-100%);
   transition: transform 0.2s ease;
@@ -2374,7 +2391,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 }
 .gs-cw-floating {
   position: absolute;
-  z-index: 35001;
+  z-index: calc(var(--layer-chat) + 1);
   border: 1px solid #4b5563;
   border-radius: 10px;
   box-shadow: 0 12px 36px #000a;
@@ -2509,7 +2526,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   position: absolute;
   right: 0;
   bottom: 0;
-  z-index: 6;
+  z-index: var(--inside-top);
   width: 18px;
   height: 18px;
   cursor: nwse-resize;
@@ -2529,7 +2546,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 /* While it is dragged: the places it keeps clear of. */
 .gs-cw-zone {
   position: absolute;
-  z-index: 35000;
+  z-index: var(--layer-chat);
   border: 2px dashed #e0a44a;
   border-radius: 10px;
   background: repeating-linear-gradient(45deg, #e0a44a1c 0 8px, transparent 8px 16px);
@@ -2583,7 +2600,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 .gs-log-head {
   position: sticky;
   top: 0;
-  z-index: 2;
+  z-index: var(--inside-low);
   display: flex;
   align-items: baseline;
   gap: 8px;
@@ -2704,7 +2721,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   position: absolute;
   left: 50%;
   bottom: 12px;
-  z-index: 5;
+  z-index: var(--inside-higher);
   transform: translateX(-50%);
   margin: 0;
   padding: 5px 14px;
@@ -2721,7 +2738,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 }
 .gs-log-peek {
   position: fixed;
-  z-index: 40000;
+  z-index: var(--layer-closeups);
   width: 250px;
   border-radius: 12px;
   overflow: hidden;
@@ -2786,7 +2803,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   left: 0;
   top: 0;
   height: 0;
-  z-index: 30001;
+  z-index: var(--layer-state);
   pointer-events: none;
 }
 /* On their plate, from the moment they drop. */
@@ -2917,7 +2934,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   bottom: 16px;
   /* Above the windows (.gs-win, 30000): a wide tray must never cover the
      gear, Report or "List choices" (PHASE_09 W-00 rule 5). */
-  z-index: 31000;
+  z-index: var(--layer-gear);
 }
 .gs-dock {
   display: flex;
@@ -3164,9 +3181,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   text-overflow: ellipsis;
 }
 .gs-status-list {
-  position: absolute;
-  right: calc(100% + 7.4px + 14px);
-  z-index: 40000;
+  position: relative;
   display: flex;
   flex-direction: column;
   width: 380px;
@@ -3185,12 +3200,6 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   text-align: left;
   transition: opacity 120ms ease;
 }
-.gs-status-opponent .gs-status-list {
-  top: -4px;
-}
-.gs-status-viewer .gs-status-list {
-  bottom: -4px;
-}
 .gs-status-pointer {
   position: absolute;
   right: -8px;
@@ -3201,10 +3210,10 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   background: #121a17;
   transform: rotate(45deg);
 }
-.gs-status-opponent .gs-status-pointer {
+.gs-status-list-opponent .gs-status-pointer {
   top: 14px;
 }
-.gs-status-viewer .gs-status-pointer {
+.gs-status-list-viewer .gs-status-pointer {
   bottom: 14px;
 }
 /* Only the middle scrolls: the pointer and the buttons always show. */
@@ -3284,7 +3293,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 /* A bubble beside the card asking; a tray from the bottom for many cards. */
 .gs-win {
   position: absolute;
-  z-index: 30000;
+  z-index: var(--layer-decision);
   box-sizing: border-box;
   display: flex;
   gap: 12px;
@@ -3300,8 +3309,14 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   pointer-events: auto;
   transition: opacity 120ms ease;
 }
+/* Spec 0170 (Standard 1, item 6) -- a window faded by Peek takes no clicks
+   while faded; its own Peek button keeps the pointer that holds it. */
 .gs-win-peek {
   opacity: 0.06;
+  pointer-events: none;
+}
+.gs-win-peek .gs-peek-btn {
+  pointer-events: auto;
 }
 .gs-bubble {
   flex-direction: column;
@@ -3626,7 +3641,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
    .gs-win: it asks nothing, and the scripted games find questions by it. */
 .gs-reveal {
   position: absolute;
-  z-index: 29000;
+  z-index: var(--layer-reports);
   /* Spec 0071 -- above the resting hand: RevealTray sets the bottom from the
      layout (reportBottom); this is only where nothing has measured yet. */
   bottom: 12px;
@@ -3902,7 +3917,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   position: absolute;
   top: 10px;
   right: 10px;
-  z-index: 2;
+  z-index: var(--inside-low);
   padding: 3px 9px;
   border-radius: 999px;
   background: #d9b26a;
@@ -3915,7 +3930,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   position: absolute;
   top: -8px;
   left: -8px;
-  z-index: 2;
+  z-index: var(--inside-low);
   width: 28px;
   height: 28px;
   border-radius: 50%;
@@ -3964,7 +3979,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 /* Brainstorm (W-07): the hand cards clicked, numbered in the order they go on top. */
 .gs-hand-num {
   position: absolute;
-  z-index: 26000;
+  z-index: calc(var(--layer-casting) + 100);
   width: 30px;
   height: 30px;
   transform: translate(-50%, -60%);
@@ -4364,7 +4379,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 /* Spec 0042 -- the spell being cast (CastingCard.tsx); spec 0110: at the stack's next slot. */
 .gs-cast {
   position: absolute;
-  z-index: 25000;
+  z-index: var(--layer-casting);
   pointer-events: none;
   animation: gs-cast-in calc(0.3s * var(--pa-pace, 1)) ease-out;
 }
@@ -4476,7 +4491,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   position: fixed;
   inset: 0;
   /* Over the board and the rail, under the question windows (15000+). */
-  z-index: 14000;
+  z-index: var(--layer-marks);
   pointer-events: none;
   overflow: visible;
 }
@@ -4615,11 +4630,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
    list's dark panel and pointer, a gold line), left of the column over the
    table's edge, level with the pill; the ladder is not covered. */
 .gs-watching-list {
-  position: absolute;
-  right: calc(100% + 7.4px + 14px);
-  top: -40px;
-  z-index: 40000;
-  display: none;
+  position: relative;
   min-width: 170px;
   max-width: 260px;
   box-sizing: border-box;
@@ -4631,10 +4642,6 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   box-shadow:
     0 16px 44px rgb(0 0 0 / 70%),
     inset 0 1px 0 rgb(255 255 255 / 6%);
-}
-.gs-watching:hover + .gs-watching-list,
-.gs-watching:focus + .gs-watching-list {
-  display: block;
 }
 .gs-watching-pointer {
   top: 14px;
@@ -4814,7 +4821,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 .gs-opening {
   position: absolute;
   top: 0;
-  z-index: 17000;
+  z-index: calc(var(--layer-prompts) + 1000);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -4912,7 +4919,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 /* A card of the window on its way out, drawn where it stood. */
 .gs-opening-leaving {
   position: absolute;
-  z-index: 2;
+  z-index: var(--inside-low);
   pointer-events: none;
   transition: none;
 }
@@ -5067,7 +5074,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 /* On the stack: the die rolls out beside the card that rolled and lands. */
 .gs-roll {
   position: absolute;
-  z-index: 4500;
+  z-index: calc(var(--layer-light) + 100);
   pointer-events: none;
   filter: drop-shadow(0 6px 6px rgb(0 0 0 / 50%));
 }
@@ -5283,7 +5290,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   height: auto;
   aspect-ratio: 1;
   border-radius: 12%;
-  z-index: 3;
+  z-index: var(--inside-mid);
   pointer-events: none;
 }
 
@@ -5331,7 +5338,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 .gs-unpoison {
   left: 50%;
   top: 50%;
-  z-index: 2;
+  z-index: var(--inside-low);
   font-size: var(--pa-size-md);
   opacity: 0;
 }
@@ -5396,7 +5403,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   position: absolute;
   left: 50%;
   top: 50%;
-  z-index: 5;
+  z-index: var(--inside-higher);
   display: inline-flex;
   align-items: center;
   gap: 3px;
@@ -5434,8 +5441,13 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   cursor: pointer;
   transform-origin: 50% 50%;
 }
-.gs-map-stepping {
-  z-index: 30;
+/* Spec 0170 -- while it steps, the map is drawn in the pop-out layer
+   (PopOut.tsx) over the cards and the stack; this holds its place in the row. */
+.gs-map-hold {
+  flex: none;
+  display: inline-block;
+  width: 53px;
+  height: 24px;
 }
 .gs-map svg {
   position: absolute;
@@ -5513,7 +5525,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 }
 .gs-holder {
   position: absolute;
-  z-index: 3;
+  z-index: var(--inside-mid);
   pointer-events: auto;
   filter: drop-shadow(0 1px 2px rgb(0 0 0 / 80%));
   transform-origin: 50% 50%;
@@ -5596,7 +5608,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 .gs-turn-sweep {
   position: absolute;
   top: 0;
-  z-index: 3;
+  z-index: var(--layer-notices);
   pointer-events: none;
   opacity: 0;
   background: linear-gradient(
@@ -5613,7 +5625,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 .gs-flights {
   position: fixed;
   inset: 0;
-  z-index: 14000;
+  z-index: var(--layer-marks);
   pointer-events: none;
   overflow: visible;
 }
@@ -5645,11 +5657,8 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   display: inline-flex;
   pointer-events: none;
 }
-/* Spec 0086 (8) -- while a dungeon's map lifts over the table, the rail
-   (and so the map) is above the board's cards: never under a stack card. */
-.bf-rail:has(.gs-map-stepping) {
-  z-index: 9000;
-}
+/* Spec 0086 (8) raised the whole rail while a dungeon's map lifted; since
+   spec 0170 the stepping map is a pop-out (PopOut.tsx, --layer-popouts). */
 
 /* Spec 0087 -- a Graveyard or Exile tile holding a card someone may still
    play from there glows gold (the canvas's tileGlow at 0.7). */
@@ -5671,7 +5680,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   display: flex;
   flex-direction: column;
   gap: 4px;
-  z-index: 6;
+  z-index: var(--inside-top);
   pointer-events: none;
 }
 .gs-curse-tab {
@@ -5770,7 +5779,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   position: absolute;
   inset: -1px;
   pointer-events: none;
-  z-index: 8;
+  z-index: var(--inside-float);
 }
 .gs-control-chain {
   position: absolute;
@@ -5951,9 +5960,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   opacity: 0.45;
 }
 .gs-thisturn-list {
-  position: absolute;
-  right: calc(100% + 12px);
-  z-index: 86;
+  position: relative;
   width: 350px;
   padding: 12px 16px;
   box-sizing: border-box;
@@ -5967,12 +5974,6 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   color: #e3e8e4;
   pointer-events: none;
   animation: gs-thisturn-in 0.22s cubic-bezier(0.3, 0.7, 0.2, 1);
-}
-.gs-thisturn-list-opponent {
-  top: 0;
-}
-.gs-thisturn-list-viewer {
-  bottom: 0;
 }
 @keyframes gs-thisturn-in {
   from {
@@ -6029,10 +6030,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
    the canvas's 108-high cards at 1080 are 90 here, the first centred 43 left
    of the rail (61 left of the tile), 77 apart, 18 above the tile's middle. */
 .gs-known {
-  position: absolute;
-  right: calc(100% + 29px);
-  top: 26px;
-  z-index: 70;
+  position: relative;
   display: flex;
   flex-direction: row-reverse;
   gap: 13px;
@@ -6177,7 +6175,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 .gs-replay {
   position: absolute;
   inset: 0;
-  z-index: 28000;
+  z-index: var(--layer-replay);
   pointer-events: none;
 }
 .gs-replay * {
@@ -6527,7 +6525,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   position: absolute;
   right: -6px;
   bottom: -6px;
-  z-index: 4;
+  z-index: var(--inside-high);
   width: 22px;
   height: 22px;
   border-radius: 50%;

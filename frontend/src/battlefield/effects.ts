@@ -12,12 +12,8 @@
 import type { Box, Geometry, Slot } from "./layout";
 import type { Point } from "./motion";
 
-/** Stacking, between the battlefield (up to ~2000) and the hand (10000). */
-/** A card selected to attack or block (W-14): lifted over its neighbours,
-    so its seal shows (Amendment 13, item 10); under the lines. */
-export const Z_MARKED = 4400;
-export const Z_LINES = 5000;
-export const Z_EFFECTS = 6000;
+// Stacking: every layer number is a name in layers.ts (spec 0170, Phase 12
+// Standard 1); Z_MARKED, Z_LINES and Z_EFFECTS lived here until then.
 
 /** A spell's damage number (AMENDMENT 7 item 5). Combat's fights are fights.ts
  * (Phase 10 A-13), which replaced AMENDMENT 7's swoop. */

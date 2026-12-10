@@ -6,8 +6,9 @@
 // the list in words, beside the plate. Both plates, both players: public.
 // Forge's own numbers (players[i].thisTurn); nothing is counted here.
 
-import { useState, type JSX } from "react";
+import { useRef, useState, type JSX } from "react";
 import type { ThisTurn } from "../match";
+import { PopOut } from "./PopOut";
 import { countWords } from "../words";
 
 /** The canvas's three pictures (TI.spell, TI.life, TI.left). */
@@ -126,11 +127,15 @@ export function ThisTurnCounts({
   side: "viewer" | "opponent";
 }) {
   const [open, setOpen] = useState(false);
+  // Spec 0170 -- the list is a pop-out (PopOut.tsx) over the table, placed
+  // from the plate piece this span sits in (its offsetParent).
+  const own = useRef<HTMLSpanElement | null>(null);
   if (!counts) return null;
   const rows = thisTurnRows(counts, mine);
   const said = thisTurnWords(counts, name, mine);
   return (
     <span
+      ref={own}
       className="gs-thisturn"
       role="group"
       tabIndex={0}
@@ -157,25 +162,33 @@ export function ThisTurnCounts({
         );
       })}
       {open && (
-        <span
-          className={`gs-thisturn-list gs-thisturn-list-${side}`}
-          role="tooltip"
-          aria-hidden="true"
+        // Where the rail's CSS put it: 12 rail units left of the plate
+        // piece, level with its top (the opponent's) or bottom (yours).
+        <PopOut
+          anchor={(own.current?.offsetParent as HTMLElement | null) ?? own.current}
+          corner={side === "opponent" ? "top-right" : "bottom-right"}
+          dx={-12}
         >
-          <span className="gs-reveal-by gs-thisturn-by">{`${name}, this turn`}</span>
-          {rows.map((r) => {
-            const Icon = ICONS[r.key]!;
-            return (
-              <span key={r.key} className="gs-thisturn-row">
-                <i>
-                  <Icon />
-                </i>
-                <span>{r.words}</span>
-                <b className={r.none ? "gs-thisturn-no" : undefined}>{r.value}</b>
-              </span>
-            );
-          })}
-        </span>
+          <span
+            className={`gs-thisturn-list gs-thisturn-list-${side}`}
+            role="tooltip"
+            aria-hidden="true"
+          >
+            <span className="gs-reveal-by gs-thisturn-by">{`${name}, this turn`}</span>
+            {rows.map((r) => {
+              const Icon = ICONS[r.key]!;
+              return (
+                <span key={r.key} className="gs-thisturn-row">
+                  <i>
+                    <Icon />
+                  </i>
+                  <span>{r.words}</span>
+                  <b className={r.none ? "gs-thisturn-no" : undefined}>{r.value}</b>
+                </span>
+              );
+            })}
+          </span>
+        </PopOut>
       )}
     </span>
   );

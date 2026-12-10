@@ -20,6 +20,8 @@ import {
   type ReactNode,
 } from "react";
 import type { Box, Geometry } from "./layout";
+import { useKeyOwner } from "./keys";
+import { SPACE_ORDER } from "./layers";
 import { ManaText } from "./ManaCost";
 
 // Rule 6 (Amendment 18): holding Space, or holding any window's Peek
@@ -76,26 +78,18 @@ export function usePeek(active: boolean): boolean {
     () => peeking,
     () => false,
   );
+  // Spec 0170 (Decision 22) -- Space's owners in order: typing in the chat,
+  // spec 0035's countdown ("resolve now"), then Peek (keys.ts decides).
+  useKeyOwner("Space", SPACE_ORDER.peek, active, () => setPeeking(true));
   useEffect(() => {
     if (!active) return undefined;
-    const typing = (target: EventTarget | null) =>
-      target instanceof HTMLElement && target.closest("input, textarea, select, [contenteditable]");
-    const down = (event: KeyboardEvent) => {
-      // Spec 0035's countdown takes Space first ("resolve now"); the Peek
-      // button still works then.
-      if (event.code !== "Space" || event.defaultPrevented || typing(event.target)) return;
-      event.preventDefault();
-      setPeeking(true);
-    };
     const up = (event: KeyboardEvent) => {
       if (event.code === "Space") setPeeking(false);
     };
     const away = () => setPeeking(false);
-    window.addEventListener("keydown", down);
     window.addEventListener("keyup", up);
     window.addEventListener("blur", away);
     return () => {
-      window.removeEventListener("keydown", down);
       window.removeEventListener("keyup", up);
       window.removeEventListener("blur", away);
       // A window closing while held must not leave the next one faded.

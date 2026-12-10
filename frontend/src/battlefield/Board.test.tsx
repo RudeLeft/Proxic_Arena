@@ -16,6 +16,7 @@ import { applyChanges, combatScript, syntheticBoard } from "./fixture";
 import { TAPPED_ORIGIN, inCombat, layout } from "./layout";
 import { anchors, LIFE_R, paced, placement, RETURN_MS, type AnchorId } from "./motion";
 import { pointOn, STACK_READ_SCALE, stackSpotBoxes, STUD_AT, TIP_GAP } from "./effects";
+import { LAYER, LEVEL } from "./layers";
 
 /**
  * The drawn board — PHASE_07 §7.42 and §7.45, BATTLEFIELD_RENDERING.md §7
@@ -514,7 +515,7 @@ describe("Board movement", () => {
     expect(rise[0]!.frames[0]!.opacity).toBe(0);
     expect(rise[0]!.frames.at(-1)!.opacity).toBe(1);
     expect(asTransform(rise[0]!.frames.at(-1)!.transform)).toBe(host.style.transform);
-    expect(host.style.zIndex).toBe("4601"); // above the dimmed table while it runs
+    expect(host.style.zIndex).toBe(String(LEVEL.mergeHost)); // above the dimmed table while it runs
     // Not also flipped (A-09): no flip ghost, nothing turned on its card.
     expect(view.container.querySelector("[data-flip]")).toBeNull();
     expect(calls.some((c) => c.element === host.querySelector(SLOT_CARD))).toBe(false);
@@ -1275,14 +1276,16 @@ describe("Board lines and effects", () => {
     const studs = c.querySelectorAll("[data-stud]");
     expect(studs).toHaveLength(1);
     expect(studs[0]!.closest(".bf-stack-slot")!.querySelector('[data-order="1"]')).not.toBeNull();
-    // Under the stack's cards (their number and face badges are in them)
-    // and its caption; over every card on the table.
+    // Spec 0170 (Decision 21, place 2): the arrows are over the stack's
+    // cards and caption, and over every card on the table and in a hand
+    // (until 0170 the stack was over the lines; its routing round the stack stays).
     const z = (e: Element | null) => Number((e as HTMLElement).style.zIndex);
     const linesZ = z(c.querySelector(".bf-lines"));
-    for (const slot of c.querySelectorAll(".bf-stack-slot")) expect(linesZ).toBeLessThan(z(slot));
-    expect(linesZ).toBeLessThan(z(c.querySelector(".bf-stack-caption")));
-    for (const slot of c.querySelectorAll(".bf-slot:not(.bf-stack-slot)"))
-      if (!slot.querySelector('[data-zone$=":hand"]')) expect(linesZ).toBeGreaterThan(z(slot));
+    expect(linesZ).toBe(LAYER.arrows);
+    for (const slot of c.querySelectorAll(".bf-stack-slot"))
+      expect(linesZ).toBeGreaterThan(z(slot));
+    expect(linesZ).toBeGreaterThan(z(c.querySelector(".bf-stack-caption")));
+    for (const slot of c.querySelectorAll(".bf-slot")) expect(linesZ).toBeGreaterThan(z(slot));
     // Pointing at the second card: it comes to the front, its stud and line.
     fireEvent.pointerEnter(c.querySelector('[data-object-id="stack:1"]')!);
     expect(lines(c, "target")).toEqual(["stack:1>card:215"]);

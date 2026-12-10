@@ -23,6 +23,7 @@ import { sameProps } from "./sameProps";
 import { memo, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import type { CommandWords, SnapshotEmblem, StackEntry } from "../match";
 import { paced, hurry } from "./motion";
+import { PopOut } from "./PopOut";
 
 export function reducedMotion(): boolean {
   return typeof window !== "undefined" && typeof window.matchMedia === "function"
@@ -432,6 +433,12 @@ export function DungeonMap({
   const here = plan.rooms.findIndex((r) => r.here);
   const was = useRef(here);
   const [stepping, setStepping] = useState(false);
+  // Spec 0170 (Standard 1, move 2) -- while it steps, the map is drawn in the
+  // pop-out layer (PopOut.tsx) over the cards and the stack, where a span of
+  // its size holds its place in the row; spec 0086 lifted the whole rail for
+  // it. The step's animations start once it is there (the move re-mounts it).
+  const [hold, setHold] = useState<HTMLElement | null>(null);
+  const step = useRef<{ from: number } | null>(null);
   useGrowIn(ref, "#b9a2ff", !fresh);
   useLayoutEffect(() => {
     const from = was.current;
@@ -439,11 +446,26 @@ export function DungeonMap({
     const el = ref.current;
     if (from === here || here < 0 || !el || typeof el.animate !== "function" || reducedMotion())
       return;
+    step.current = { from };
+    setStepping(true);
+  }, [here]);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    const pending = step.current;
+    // The button is back once its holder is measured (PopOut draws nothing
+    // before): until then, wait.
+    if (!stepping || !pending || !el) return;
+    if (typeof el.animate !== "function") {
+      step.current = null;
+      setStepping(false);
+      return;
+    }
+    step.current = null;
+    const { from } = pending;
     const lift = el.animate(mapLiftFrames(side === "opponent"), {
       duration: MAP_LIFT_MS,
       easing: "cubic-bezier(0.45, 0, 0.25, 1)",
     });
-    setStepping(true);
     const done = () => setStepping(false);
     lift.onfinish = done;
     lift.oncancel = done;
@@ -476,10 +498,10 @@ export function DungeonMap({
       { duration: paced(500), delay: MAP_GLOW_AT, easing: "ease-out" },
     );
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once per step
-  }, [here]);
+  }, [stepping, hold]);
   useHurry(ref, stepping);
   const at = here >= 0 ? plan.rooms[here] : undefined;
-  return (
+  const map = (
     <button
       ref={ref}
       type="button"
@@ -522,6 +544,15 @@ export function DungeonMap({
         />
       )}
     </button>
+  );
+  if (!stepping) return map;
+  return (
+    <>
+      <span ref={setHold} className="gs-map-hold" aria-hidden="true" />
+      <PopOut anchor={hold} corner="top-left">
+        {map}
+      </PopOut>
+    </>
   );
 }
 

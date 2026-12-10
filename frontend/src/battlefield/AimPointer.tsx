@@ -5,10 +5,23 @@
 //    shows the tab the card will sit in.
 // The pointer is followed outside React (one listener, a few attributes),
 // so moving the mouse never re-draws the board.
-import { useEffect, useRef } from "react";
+//
+// Spec 0170 (Standard 1, move 1; Decision 21) -- ONE arrow drawing: the beam
+// is drawn inside the board's own arrow SVG (`svg.bf-lines`, its
+// `.bf-lines-aim` group, handed down by AimLayerContext), so it is at the
+// arrows' level while you aim and stays there once chosen. Until spec 0170
+// it was a second SVG at a level of its own (26000), far above the settled
+// beam (4800): the same arrow visibly changed level at the click (AC-02).
+// The tab preview is an HTML piece beside the SVG, at the same layer.
+import { createContext, useContext, useEffect, useRef } from "react";
+import { createPortal } from "react-dom";
 import { Beam, Ripple } from "./Arrows";
 import { effectSizes, rectEdge } from "./effects";
+import { LAYER } from "./layers";
 import type { Box, Geometry } from "./layout";
+
+/** The group inside the board's arrow SVG the aiming beam draws into (Board.tsx). */
+export const AimLayerContext = createContext<SVGGElement | null>(null);
 
 /** How far short of the pointer's tip the beam stops, in card heights. */
 const SHORT = 0.04;
@@ -42,7 +55,8 @@ export function AimPointer({
   /** An Aura's or Equipment's name while its creature is chosen: a tab preview, no beam. */
   attach: string | null;
 }) {
-  const svg = useRef<SVGSVGElement>(null);
+  const layer = useContext(AimLayerContext);
+  const own = useRef<SVGGElement | SVGSVGElement | null>(null);
   const beam = useRef<SVGGElement>(null);
   const ripple = useRef<SVGGElement>(null);
   const tab = useRef<HTMLSpanElement>(null);
@@ -54,8 +68,8 @@ export function AimPointer({
   const fh = from?.h;
   useEffect(() => {
     const move = (e: PointerEvent) => {
-      const own = svg.current ?? tab.current;
-      const board = own?.closest<HTMLElement>(".bf-board") ?? own?.parentElement;
+      const here: Element | null = own.current ?? tab.current;
+      const board = here?.closest<HTMLElement>(".bf-board") ?? here?.parentElement;
       if (!board) return;
       const frame = board.getBoundingClientRect();
       const at = { x: e.clientX - frame.left, y: e.clientY - frame.top };
@@ -133,7 +147,7 @@ export function AimPointer({
         style={{
           width: cardH * 0.12,
           fontSize: cardH * 0.07,
-          zIndex: 26000,
+          zIndex: LAYER.arrows,
         }}
       >
         {attach}
@@ -141,22 +155,44 @@ export function AimPointer({
     );
   if (!from) return null;
   const w = effectSizes(geometry).line;
-  return (
-    <svg
-      ref={svg}
-      className="bf-pointer"
-      data-testid="aim-pointer"
-      width={geometry.width}
-      height={geometry.height}
-      style={{ zIndex: 26000 }}
-      aria-hidden="true"
-    >
+  const drawing = (
+    <>
       <g ref={beam} className="bf-pointer-beam" data-off="true">
         <Beam d="M0 0" w={w} />
       </g>
       <g ref={ripple} className="bf-pointer-ripple" data-off="true">
         <Ripple at={{ x: 0, y: 0 }} r={r} w={w} reduced={reducedMotion()} />
       </g>
+    </>
+  );
+  if (layer)
+    return createPortal(
+      <g
+        ref={(el) => {
+          own.current = el;
+        }}
+        className="bf-pointer"
+        data-testid="aim-pointer"
+        aria-hidden="true"
+      >
+        {drawing}
+      </g>,
+      layer,
+    );
+  // No board arrow SVG to draw into (a bare test): its own, at the arrows' level.
+  return (
+    <svg
+      ref={(el) => {
+        own.current = el;
+      }}
+      className="bf-pointer"
+      data-testid="aim-pointer"
+      width={geometry.width}
+      height={geometry.height}
+      style={{ zIndex: LAYER.arrows }}
+      aria-hidden="true"
+    >
+      {drawing}
     </svg>
   );
 }

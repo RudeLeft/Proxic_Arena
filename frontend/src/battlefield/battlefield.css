@@ -83,6 +83,7 @@
   position: absolute;
   top: 0;
   bottom: 0;
+  z-index: var(--layer-rail);
   background: var(--bf-rail);
   border-left: 1px solid var(--bf-line);
 }
@@ -120,14 +121,16 @@
 }
 
 /* Spec 0094 (owner 2026-11-16, A) -- the reading card: the whole printed
-   card of the hand card pointed at, 2.6x, clear of the fan. Never clicked,
-   never pointed at: the pointer stays on the hand card under it. Its marks
-   are the hand card's, sized off its own height (--card-h). */
+   card of the hand card pointed at, 2.6x, clear of the fan. Never pointed
+   at: the pointer stays on the hand card under it. Spec 0170 (Standard 1,
+   item 6): a click on it is a click on its own hand card (Board.tsx
+   ReadingCardView), never on a card it covers. Its marks are the hand
+   card's, sized off its own height (--card-h). */
 .bf-read {
   position: absolute;
   left: 0;
   top: 0;
-  pointer-events: none;
+  pointer-events: auto;
   border-radius: calc(var(--card-h) * 0.045);
   box-shadow:
     0 calc(var(--card-h) * 0.03) calc(var(--card-h) * 0.08) rgb(0 0 0 / 65%),
@@ -174,7 +177,7 @@
   position: absolute;
   top: 4.2%;
   right: 6%;
-  z-index: 2;
+  z-index: var(--inside-low);
   display: inline-flex;
   padding: 0.2em 0.3em;
   border-radius: 999px;
@@ -292,7 +295,7 @@
   left: 0;
   top: 0;
   pointer-events: none;
-  z-index: 4400;
+  z-index: var(--layer-light);
   overflow: visible;
 }
 .bf-tethers path {
@@ -358,7 +361,7 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
-  z-index: 4500;
+  z-index: calc(var(--layer-light) + 100);
   background: linear-gradient(100deg, transparent 30%, rgb(255 250 235 / 55%) 50%, transparent 70%);
   animation: bf-sweep var(--sweep-ms, 220ms) ease-in-out both;
 }
@@ -620,7 +623,7 @@
     0 0 10px #000;
   font-variant-numeric: tabular-nums;
   pointer-events: none;
-  z-index: 8;
+  z-index: var(--inside-float);
   transform-origin: 20% 60%;
 }
 
@@ -932,7 +935,7 @@
 /* A fanned tab pointed at comes to the front, whole. */
 .bf-tag:hover,
 .bf-tag:focus-visible {
-  z-index: 99 !important;
+  z-index: var(--inside-hover) !important;
 }
 .bf-tag-glyph {
   flex: none;
@@ -1347,7 +1350,7 @@
   left: 50%;
   bottom: 1.5%;
   transform: translateX(-50%);
-  z-index: 2;
+  z-index: var(--inside-low);
   display: flex;
   /* The words over the symbols: at this size both don't fit across a card. */
   flex-direction: column;
@@ -1584,7 +1587,7 @@
 .bf-sight {
   position: absolute;
   inset: calc(var(--card-h) * -0.1111);
-  z-index: 2;
+  z-index: var(--inside-low);
   pointer-events: none;
 }
 .bf-sight svg {
@@ -1632,7 +1635,7 @@
   inset: 0;
   pointer-events: none;
   /* P11-C5 -- a layer of its own, always (it already stacks on its own: its
-     z-index, Z_EFFECTS). Without it, each time a card starts to glide or fly
+     z-index, LEVEL.effectsBox). Without it, each time a card starts to glide or fly
      the browser lifts everything drawn after the board (these effects, the
      stack's words, the flights, the chat tab) into new window-sized layers
      and draws them all again, then drops them when it lands: a whole window
@@ -1907,7 +1910,7 @@
     12px/1.5 "Segoe UI",
     system-ui,
     sans-serif;
-  z-index: 100000;
+  z-index: var(--layer-dev);
 }
 .bf-dev-next {
   font: inherit;
@@ -2277,7 +2280,6 @@ img.bf-makes-pip {
   object-fit: cover;
   opacity: 0;
   pointer-events: none;
-  z-index: 5;
 }
 .bf-return-riffle {
   position: absolute;
@@ -2382,7 +2384,7 @@ img.bf-makes-pip {
   position: absolute;
   left: calc(var(--card-h) * 0.03);
   bottom: calc(var(--card-h) * 0.15);
-  z-index: 3;
+  z-index: var(--inside-mid);
   pointer-events: none;
 }
 /* An "xN" number held while it ticks (a storm's copies landing, resolving). */
@@ -2631,7 +2633,7 @@ img.bf-makes-pip {
   position: absolute;
   left: calc(var(--card-h) * 0.03);
   bottom: calc(var(--card-h) * 0.15);
-  z-index: 3;
+  z-index: var(--inside-mid);
   pointer-events: none;
   animation: bf-spell-mark-in calc(380ms * var(--pa-pace, 1)) cubic-bezier(0.34, 1.9, 0.5, 1)
     calc(100ms * var(--pa-pace, 1)) both;
@@ -2660,7 +2662,7 @@ img.bf-makes-pip {
     0 0 0 3px #17202e,
     0 2px 6px #000c;
   pointer-events: none;
-  z-index: 5;
+  z-index: var(--inside-higher);
   animation: bf-stack-rest-in calc(150ms * var(--pa-pace, 1)) ease-out both;
 }
 .bf-stack-rest .gs-coin-dial {
@@ -2714,7 +2716,7 @@ img.bf-makes-pip {
   border: 2px solid #e9c46a;
   border-radius: 10px;
   pointer-events: none;
-  z-index: 4;
+  z-index: var(--inside-high);
   box-shadow:
     0 0 12px #f2c46a88,
     inset 0 0 10px #f2c46a44;
@@ -2778,7 +2780,7 @@ img.bf-makes-pip {
   top: 0;
   height: calc(var(--card-h) * 0.12);
   font-size: calc(var(--card-h) * 0.072);
-  z-index: 2;
+  z-index: var(--inside-low);
 }
 .bf-room-art {
   position: absolute;
@@ -2804,7 +2806,7 @@ img.bf-makes-pip {
   right: 0;
   top: calc(var(--card-h) * 0.12);
   bottom: 0;
-  z-index: 3;
+  z-index: var(--inside-mid);
   background: repeating-linear-gradient(90deg, #3a2a1c 0 7px, #2c1f15 7px 9px);
   border: 1px solid #6a4a2a;
   transform-origin: 0 50%;
@@ -2827,7 +2829,7 @@ img.bf-makes-pip {
   right: 0;
   top: calc(var(--card-h) * 0.12);
   bottom: 0;
-  z-index: 2;
+  z-index: var(--inside-low);
   opacity: 0;
   pointer-events: none;
   background: radial-gradient(ellipse at 20% 50%, rgb(255 220 140 / 90%), transparent 70%);
@@ -2839,7 +2841,7 @@ img.bf-makes-pip {
   width: calc(var(--card-h) * 0.2);
   height: calc(var(--card-h) * 0.2);
   margin: calc(var(--card-h) * -0.1) 0 0 calc(var(--card-h) * -0.1);
-  z-index: 5;
+  z-index: var(--inside-higher);
   pointer-events: none;
 }
 /* Opening (the canvas's: the square 0.2 s; the door 0.6 s from 0.15 s; the
@@ -2892,7 +2894,7 @@ img.bf-makes-pip {
   inset: 0;
   border-radius: inherit;
   pointer-events: none;
-  z-index: 6;
+  z-index: var(--inside-top);
   animation: bf-room-glow calc(500ms * var(--pa-pace, 1)) linear calc(600ms * var(--pa-pace, 1))
     both;
 }
@@ -2915,7 +2917,7 @@ img.bf-makes-pip {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  z-index: 4400;
+  z-index: var(--layer-light);
 }
 .bf-wash > span {
   position: absolute;
@@ -3350,7 +3352,7 @@ img.bf-makes-pip {
   border-radius: 50%;
   display: grid;
   place-items: center;
-  z-index: 4;
+  z-index: var(--inside-high);
   box-shadow:
     0 0 0 2px #0e1512,
     0 1px 3px #000a;
@@ -3404,7 +3406,7 @@ img.bf-makes-pip {
     0 1px 3px #000a;
   display: grid;
   place-items: center;
-  z-index: 3;
+  z-index: var(--inside-mid);
   pointer-events: none;
 }
 .bf-fan-square svg {
@@ -3425,7 +3427,7 @@ img.bf-makes-pip {
   background: rgb(10 14 12 / 92%);
   border: 2px solid #2c9a99;
   box-shadow: 0 1px 3px #000a;
-  z-index: 5;
+  z-index: var(--inside-higher);
   pointer-events: none;
   transform-origin: 30% 50%;
 }
@@ -3464,7 +3466,7 @@ img.bf-makes-pip {
 /* The rising -N off the time badge (0077's float, the canvas's red). */
 .bf-fan-float {
   position: absolute;
-  z-index: 9800;
+  z-index: calc(var(--layer-fans) + 800);
   font-weight: 800;
   font-family: var(--pa-card, inherit);
   white-space: nowrap;
@@ -3535,7 +3537,7 @@ img.bf-makes-pip {
   box-shadow:
     0 0 0 2px #f4c25e,
     0 0 calc(var(--card-h) * 0.18) calc(var(--card-h) * 0.04) rgb(240 168 48 / 70%);
-  z-index: 3;
+  z-index: var(--inside-mid);
   transition:
     translate calc(180ms * var(--pa-pace, 1)) ease-out,
     scale calc(180ms * var(--pa-pace, 1)) ease-out,
@@ -3557,7 +3559,7 @@ img.bf-makes-pip {
    card, 0.8 on the stack). */
 .bf-xmed {
   position: absolute;
-  z-index: 4;
+  z-index: var(--inside-high);
   top: calc(var(--card-h) * -0.04);
   right: calc(var(--card-h) * -0.06);
   width: calc(var(--card-h) * 0.164);
@@ -3585,7 +3587,7 @@ img.bf-makes-pip {
    corner (it rides the card's own flight). */
 .gs-cast-xmed {
   position: absolute;
-  z-index: 4;
+  z-index: var(--inside-high);
   top: -4%;
   right: -9%;
   width: 29%;
@@ -3619,7 +3621,7 @@ img.bf-makes-pip {
    art band; long modes shortened to two lines (the close-up has them all). */
 .bf-modes {
   position: absolute;
-  z-index: 2;
+  z-index: var(--inside-low);
   left: 5%;
   right: 5%;
   top: 17%;
@@ -3680,7 +3682,6 @@ img.bf-makes-pip {
   left: 0;
   top: 0;
   pointer-events: none;
-  z-index: 6;
 }
 .bf-peek-card {
   position: absolute;

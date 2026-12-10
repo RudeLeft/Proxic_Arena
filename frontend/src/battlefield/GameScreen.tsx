@@ -12,6 +12,9 @@
 // options Forge sent; what a viewer may not see was never sent (§7.45).
 
 import { Breath } from "./Breath";
+import { useKeyOwner } from "./keys";
+import { ESCAPE_ORDER, SPACE_ORDER } from "./layers";
+import { PopOut } from "./PopOut";
 import { AimPointer } from "./AimPointer";
 import { ReportButton, whoseTurnWords, type ReportGame } from "../ReportDialog";
 import {
@@ -2092,38 +2095,27 @@ export function GameScreen({
     if (move.answer) answer(move.answer);
   }, [decision, game.awaiting, answer, board]);
 
-  // Esc unselects everything.
-  useEffect(() => {
-    if (marked.length === 0) return undefined;
-    const escape = (event: KeyboardEvent) => {
-      if (event.key !== "Escape" || event.defaultPrevented) return;
-      setMarked([]);
-      setCombatNote(null);
-    };
-    document.addEventListener("keydown", escape);
-    return () => document.removeEventListener("keydown", escape);
-  }, [marked.length]);
+  // Esc unselects everything -- last in the Escape order (spec 0170, Decision
+  // 22, keys.ts): only when nothing above it is open.
+  useKeyOwner("Escape", ESCAPE_ORDER.unselect, marked.length > 0, () => {
+    setMarked([]);
+    setCombatNote(null);
+  });
 
   // Esc backs out of a target, a payment or an ability choice (owner
-  // 2026-10-22), unless a window of its own is open and takes Esc first.
+  // 2026-10-22). Spec 0170 (Decision 22): fifth in the Escape order, so an
+  // open close-up, the game menu, a plate pop-out or the action pop-up takes
+  // the press instead (keys.ts decides; typing never reaches here).
   const cancellable =
     !!decision &&
     !!question &&
     CANCEL_KINDS.has(decision.kind) &&
     question.canPass &&
     game.awaiting === null;
-  useEffect(() => {
-    if (!cancellable || offer || inspecting || viewer) return undefined;
-    const escape = (event: KeyboardEvent) => {
-      if (event.key !== "Escape" || event.defaultPrevented) return;
-      const target = event.target as HTMLElement | null;
-      if (target && /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName)) return;
-      // Amendment 17: a target question's own cancel, else a pass.
-      answer(question?.cancel ?? null);
-    };
-    document.addEventListener("keydown", escape);
-    return () => document.removeEventListener("keydown", escape);
-  }, [cancellable, offer, inspecting, viewer, answer, question]);
+  useKeyOwner("Escape", ESCAPE_ORDER.cancel, cancellable, () =>
+    // Amendment 17: a target question's own cancel, else a pass.
+    answer(question?.cancel ?? null),
+  );
 
   // Spec 0005 — the response window. Your own spell or trigger is on top:
   // the act button counts down and, if you let it run out, your page passes
@@ -2180,22 +2172,20 @@ export function GameScreen({
   useEffect(() => {
     if (counting && (inspecting || viewer)) pauseWindow();
   }, [counting, inspecting, viewer, pauseWindow]);
-  // Space resolves now.
-  useEffect(() => {
-    if (!counting) return undefined;
-    const space = (event: KeyboardEvent) => {
-      if (event.key !== " " || event.defaultPrevented) return;
+  // Space resolves now: before Peek, after typing (spec 0170, Decision 22; keys.ts).
+  useKeyOwner(
+    "Space",
+    SPACE_ORDER.resolveNow,
+    counting,
+    () => answer(null),
+    (event) => {
+      // A focused button is its own click -- except the act button itself,
+      // still focused from the last answer.
       const target = event.target as HTMLElement | null;
-      // Typing is not Space-to-resolve; a focused button is its own click --
-      // except the act button itself, still focused from the last answer.
       const onAct = !!target?.closest(".gs-act");
-      if (!onAct && target && /^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(target.tagName)) return;
-      event.preventDefault();
-      answer(null);
-    };
-    document.addEventListener("keydown", space);
-    return () => document.removeEventListener("keydown", space);
-  }, [counting, answer]);
+      return onAct || !(target && /^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(target.tagName));
+    },
+  );
 
   const decisionId = decision?.decisionId ?? null;
   const search = useCallback(
@@ -2836,8 +2826,20 @@ export function GameScreen({
             unpayable={unpayable}
             selected={selected}
             asking={question?.context === "choose"}
-            topRaised={!!over && !over.aside && bannerDue}
             top={
+              <>
+                {turning > 0 && <div key={turning} className="gs-turning" aria-hidden="true" />}
+                {/* Spec 0120 -- the quiet dim over the table (not the rail); players only. */}
+                {!watching && !finished && pause.dropped && pause.shown && (
+                  <div className="gs-pause-dim" aria-hidden="true" />
+                )}
+                <KeptNoticeStack notices={tableNotices} place="table" />
+              </>
+            }
+            // Spec 0170 (Standard 1, move 3) -- the result and the pause window
+            // at the game-state layer, with the away window (spec 0169's B4 made
+            // structural).
+            state={
               <>
                 {over && !over.aside && bannerDue && (
                   <EndEnter start={end?.start ?? -1}>
@@ -2853,12 +2855,6 @@ export function GameScreen({
                     )}
                   </EndEnter>
                 )}
-                {turning > 0 && <div key={turning} className="gs-turning" aria-hidden="true" />}
-                {/* Spec 0120 -- the quiet dim over the table (not the rail); players only. */}
-                {!watching && !finished && pause.dropped && pause.shown && (
-                  <div className="gs-pause-dim" aria-hidden="true" />
-                )}
-                <KeptNoticeStack notices={tableNotices} place="table" />
                 {pauseWindowShown && !finished && theirPause && (
                   // Spec 0120 (answers 1, 2) -- beside their plate, once per drop.
                   <PauseWindow
@@ -3267,6 +3263,8 @@ export function GameScreen({
           />
         )}
 
+        {/* Spec 0170 (Standard 1, move 2) -- where the plate pop-outs draw (PopOut.tsx). */}
+        <div className="gs-popouts" />
         <div className="gs-corner">
           {/* Spec 0067 (item 10, B) -- what a spectator is watching, and how
             to leave it, in one place: "Spectating Alice vs Bob · Stop". */}
@@ -3547,6 +3545,10 @@ function StepLadderView({
   watchers?: readonly string[];
 }) {
   const target = STEPS.findIndex((step) => step.phases.includes(board.phase));
+  // Spec 0170 -- the watching list is a pop-out (PopOut.tsx) placed from the
+  // ladder's rectangle, opened by pointing at (or focusing) the pill.
+  const [watchingOpen, setWatchingOpen] = useState(false);
+  const pill = useRef<HTMLSpanElement | null>(null);
   // Owner 2026-10-22: steps nobody stops at went by in one jump, and the
   // game felt fast-forwarded. The gem sweeps over every step passed, the
   // passed gems filling as it goes. It only shows; the game is never held
@@ -3665,9 +3667,14 @@ function StepLadderView({
           pointing at it lists who. */}
       {!board.spectator && watching > 0 && (
         <span
+          ref={pill}
           className="gs-watching"
           role="status"
           tabIndex={0}
+          onMouseEnter={() => setWatchingOpen(true)}
+          onMouseLeave={() => setWatchingOpen(false)}
+          onFocus={() => setWatchingOpen(true)}
+          onBlur={() => setWatchingOpen(false)}
           aria-label={
             watchers.length > 0
               ? `${capitalNumber(watching)} watching: ${andList(watchers)}`
@@ -3679,16 +3686,23 @@ function StepLadderView({
       )}
       {/* Spec 0067 -- pointing at (or focusing) the pill opens who, beside
           the column over the table's edge, so the ladder stays readable. */}
-      {!board.spectator && watching > 0 && watchers.length > 0 && (
-        <div className="gs-watching-list" aria-hidden="true" data-testid="watching-list">
-          <span className="gs-status-pointer gs-watching-pointer" />
-          <p className="gs-watching-head">Watching</p>
-          <ul>
-            {watchers.map((name) => (
-              <li key={name}>{name}</li>
-            ))}
-          </ul>
-        </div>
+      {!board.spectator && watching > 0 && watchers.length > 0 && watchingOpen && (
+        <PopOut
+          anchor={(pill.current?.offsetParent as HTMLElement | null) ?? pill.current}
+          corner="top-right"
+          dx={-(7.4 + 14)}
+          dy={-40}
+        >
+          <div className="gs-watching-list" aria-hidden="true" data-testid="watching-list">
+            <span className="gs-status-pointer gs-watching-pointer" />
+            <p className="gs-watching-head">Watching</p>
+            <ul>
+              {watchers.map((name) => (
+                <li key={name}>{name}</li>
+              ))}
+            </ul>
+          </div>
+        </PopOut>
       )}
       {/* data-step: the step the game is IN; the highlight may still be
           walking towards it. */}
@@ -5798,6 +5812,8 @@ export function ActionPopup({
 }) {
   // Amendment 22: Space or Peek fades the ability menu too (owner 2026-11-06).
   const peek = usePeek(true);
+  // Spec 0170 (Decision 22) -- Escape closes the pop-up, after a close-up, the game menu and a plate pop-out.
+  useKeyOwner("Escape", ESCAPE_ORDER.actionPopup, true, onClose);
   const first = useRef<HTMLButtonElement | null>(null);
   useEffect(() => first.current?.focus({ preventScroll: true }), []);
   // Centred on the card, but never past the board's edges (owner
@@ -5825,9 +5841,6 @@ export function ActionPopup({
       role="dialog"
       aria-label={`${name}: what it can do`}
       style={style}
-      onKeyDown={(event) => {
-        if (event.key === "Escape") onClose();
-      }}
     >
       <div className="gs-popup-head">
         {card?.art && !(card.faceDown && !card.known) && (
@@ -6013,6 +6026,8 @@ export function Inspect({
   const close = useRef<HTMLButtonElement | null>(null);
   // Amendment 18 -- Space or Peek fades this window too.
   const peek = usePeek(true);
+  // Spec 0170 (Decision 22) -- a close-up owns Escape first.
+  useKeyOwner("Escape", ESCAPE_ORDER.closeUp, true, onClose);
   useEffect(() => close.current?.focus({ preventScroll: true }), []);
   const hidden = card && card.faceDown && !card.known;
   return (
@@ -6023,9 +6038,6 @@ export function Inspect({
         aria-modal="true"
         aria-label={`${name}, close up`}
         onClick={(event) => event.stopPropagation()}
-        onKeyDown={(event) => {
-          if (event.key === "Escape") onClose();
-        }}
       >
         {card?.art && !hidden ? (
           // The close-up copy (AMENDMENT 8): the table's copy is 384 px
@@ -6198,6 +6210,8 @@ export function StackInspect({
   const close = useRef<HTMLButtonElement | null>(null);
   // Amendment 18 -- Space or Peek fades this window too.
   const peek = usePeek(true);
+  // Spec 0170 (Decision 22) -- a close-up owns Escape first.
+  useKeyOwner("Escape", ESCAPE_ORDER.closeUp, true, onClose);
   useEffect(() => close.current?.focus({ preventScroll: true }), []);
   const at = board.stack.findIndex((entry) => entry.id === id);
   const entry = board.stack[at]!;
@@ -6230,9 +6244,6 @@ export function StackInspect({
         aria-modal="true"
         aria-label={`${entry.name}, on the stack, close up`}
         onClick={(event) => event.stopPropagation()}
-        onKeyDown={(event) => {
-          if (event.key === "Escape") onClose();
-        }}
       >
         {art ? (
           <SharpCard
@@ -6390,6 +6401,8 @@ export function ZoneViewer({
   const close = useRef<HTMLButtonElement | null>(null);
   // Amendment 18 -- Space or Peek fades this window too.
   const peek = usePeek(true);
+  // Spec 0170 (Decision 22) -- a close-up owns Escape first.
+  useKeyOwner("Escape", ESCAPE_ORDER.closeUp, true, onClose);
   useEffect(() => close.current?.focus({ preventScroll: true }), []);
   // Spec 0113 (W1-288): "Their graveyard" when the name is missing, never "Their's".
   const whose = (s: number) => {
@@ -6430,9 +6443,6 @@ export function ZoneViewer({
         aria-modal="true"
         aria-label={title}
         onClick={(event) => event.stopPropagation()}
-        onKeyDown={(event) => {
-          if (event.key === "Escape") onClose();
-        }}
       >
         <div className="gs-ztray-head">
           <h2 className="gs-viewer-title">{title}</h2>
@@ -6577,21 +6587,16 @@ function GameMenu({
   const [abandoning, setAbandoning] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
   const dock = useRef<HTMLDivElement | null>(null);
-  // The gear's menu closes on a click anywhere else, or Escape.
+  // The gear's menu closes on a click anywhere else, or Escape (second in
+  // the Escape order, after a close-up: spec 0170, Decision 22).
+  useKeyOwner("Escape", ESCAPE_ORDER.gameMenu, menuOpen, () => setMenuOpen(false));
   useEffect(() => {
     if (!menuOpen) return undefined;
     const away = (event: MouseEvent) => {
       if (dock.current && !dock.current.contains(event.target as Node)) setMenuOpen(false);
     };
-    const escape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setMenuOpen(false);
-    };
     document.addEventListener("mousedown", away);
-    document.addEventListener("keydown", escape);
-    return () => {
-      document.removeEventListener("mousedown", away);
-      document.removeEventListener("keydown", escape);
-    };
+    return () => document.removeEventListener("mousedown", away);
   }, [menuOpen]);
   const abandon = async () => {
     setAbandoning(true);

@@ -13,6 +13,7 @@ import { MOVE_MS, type AnchorId } from "./motion";
 import { PEEL_MS, TOKEN_AFTER_MS, TOKEN_BEAT_ABILITY_MS, TOKEN_BEAT_MS, TOKEN_MS } from "./piles";
 import type { CombatWave } from "./fights";
 import { geometry } from "./layout";
+import { LEVEL } from "./layers";
 
 const size = { width: 1920, height: 1080 };
 type Call = {
@@ -480,8 +481,8 @@ describe("F-0073-D · two tokens of a pile die in combat: they peel off together
       expect(g.dataset.fate).toBe("defeated");
       expect(g.dataset.peel).toBe("true");
       expect(g.style.opacity).toBe("0"); // the pile fights as itself first
-      // Above the fights' dimming and the fighters (A-13's 4600), not under its neighbours.
-      expect(Number(g.style.zIndex)).toBeGreaterThan(4600);
+      // Above the fights' dimming and the fighters (A-13's LEVEL.fight), not under its neighbours.
+      expect(Number(g.style.zIndex)).toBeGreaterThan(LEVEL.fight);
     }
     // Together: the same moment, the same length, fanning off to two places.
     expect(Number(runs[0]!.options.delay)).toBeGreaterThan(500);
