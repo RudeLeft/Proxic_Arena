@@ -56,7 +56,7 @@ const OUT = "test-results/production";
 // The RESULT line only (see match-alternate-win.spec.ts: "You won the
 // die roll" must not end the loop).
 const OVER =
-  /You won on turn|You won\.|opponent won|was a draw|ended without a result|stopped before it finished/;
+  /You won on turn|You won\.|opponent won|was a draw|ended without a result|stopped before it finished|Something went wrong, so this game has no winner/;
 
 type Card = { id: string; seat: number; name?: string; art?: string };
 type State = {

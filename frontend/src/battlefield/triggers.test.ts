@@ -27,6 +27,9 @@ const option = (
   objectId,
   payable: true,
   cost: null,
+  // Spec 0172 -- the worker's roles for a yes/no question's options.
+  ...(actionId === "confirm:yes" ? { role: "yes" as const } : {}),
+  ...(actionId === "confirm:no" ? { role: "no" as const } : {}),
 });
 
 function decision(over: Partial<Decision>): Decision {
@@ -164,10 +167,8 @@ describe("yes/no questions in plain words (W-04)", () => {
   });
 
   it("makes the question a title", () => {
-    expect(confirmTitle("Yes — use the triggered ability of Boggart Shenanigans?")).toBe(
-      "Use Boggart Shenanigans?",
-    );
-    expect(confirmTitle("Yes — pay {2} for Rhystic Study?")).toBe("Pay {2} for Rhystic Study?");
+    // Spec 0172 -- the older worker's "Yes — ..." branch is gone; the worker writes "Yes, ..." / "Yes: ...".
+    expect(confirmTitle("Yes, pay {2} for Rhystic Study")).toBe("Pay {2} for Rhystic Study?");
   });
 });
 
@@ -285,8 +286,9 @@ describe("calmer trigger storms (spec 0043)", () => {
 describe("the yes answer, as the worker now writes it", () => {
   it("reads a verb question and a named one back as a title", () => {
     expect(confirmTitle("Yes, pay {2} for Rhystic Study")).toBe("Pay {2} for Rhystic Study?");
-    expect(confirmTitle("Yes, use the triggered ability of Boggart Shenanigans")).toBe(
-      "Use Boggart Shenanigans?",
+    // Spec 0172 -- an optional trigger's title is its action now (TriggerWindows' triggerTitle).
+    expect(confirmTitle("Yes, use Boggart Shenanigans's triggered ability")).toBe(
+      "Use Boggart Shenanigans's triggered ability?",
     );
     expect(confirmTitle("Yes: Mages' Contest: top the bid?")).toBe("Mages' Contest: top the bid?");
   });

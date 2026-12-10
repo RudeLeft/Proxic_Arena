@@ -206,7 +206,7 @@ describe("every window's Peek says 'or hold Space' (F-0057-C)", () => {
 describe("a chosen cost: the effect, 'Cancel' and the action (F-0057-D)", () => {
   const eulogist = decision({
     prompt: "Sacrifice Elvish Eulogist?",
-    options: [{ actionId: "confirm:yes", label: "Pay the cost" }],
+    options: [{ actionId: "confirm:yes", role: "yes", label: "Pay the cost" }],
     about: {
       name: "Elvish Eulogist",
       kind: "ability",
@@ -252,8 +252,12 @@ describe("a chosen cost: the effect, 'Cancel' and the action (F-0057-D)", () => 
         decision={decision({
           prompt: "Pay {2}{R} for Skirk Drill Sergeant?",
           options: [
-            { actionId: "confirm:yes", label: "Yes, pay {2}{R} for Skirk Drill Sergeant" },
-            { actionId: "confirm:no", label: "No" },
+            {
+              actionId: "confirm:yes",
+              role: "yes",
+              label: "Yes, pay {2}{R} for Skirk Drill Sergeant",
+            },
+            { actionId: "confirm:no", role: "no", label: "No" },
           ],
           about: {
             name: "Skirk Drill Sergeant",
@@ -274,7 +278,7 @@ describe("a chosen cost: the effect, 'Cancel' and the action (F-0057-D)", () => 
       />,
     ).container;
     const buttons = [...c.querySelectorAll(".gs-win-actions > button")].map((b) => b.textContent);
-    expect(buttons).toEqual(["Skip", "Pay"]);
+    expect(buttons).toEqual(["Don't pay", "Pay"]);
   });
 });
 

@@ -157,7 +157,7 @@ test("a stack blocks a stack: select from the pile, point at theirs, and blocker
           // Selected and not pointed: the button waits (owner: locked).
           await expect(panel.locator("button.gs-act-combat")).toBeDisabled();
           await expect(panel.locator("button.gs-act-combat")).toContainText(
-            `${capitalNumber(n)} selected`,
+            `${capitalNumber(n)} chosen`,
           );
           await page.screenshot({ path: "test-results/seen/block-selected.png" });
           const theirs = page

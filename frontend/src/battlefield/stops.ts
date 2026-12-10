@@ -8,7 +8,7 @@
 import type { MatchOutcome } from "../lobby";
 import type { Snapshot } from "../match";
 import { capital, capitalNumber, numberWord, timesWord } from "../words";
-import { winWords } from "../matchText";
+import { FAILED_WORDS, winWords } from "../matchText";
 
 type BoardCard = Snapshot["battlefield"][number];
 
@@ -48,7 +48,7 @@ export function unblockedPower(board: Snapshot): number | null {
 }
 
 /**
- * A name with whose it is: "your Shock", "Pat’s Shock". A name that already
+ * A name with whose it is: "your Shock", "Pat's Shock". A name that already
  * starts with "The" takes no whose: "The Monarch" (the monarch's end-of-turn
  * draw), never "your The Monarch" (CI run 44910790927's trace; decided while
  * owner away, 2026-11-21). `whose` carries its own trailing space.
@@ -188,7 +188,7 @@ export const STEPS: { label: string; phases: string[] }[] = [
 
 /**
  * Spec 0002, Phase 9 W-25 — the rail's line when nothing is asked of you:
- * whose move it is ("Pat’s move", never in capitals), what the screen
+ * whose move it is ("Pat's move", never in capitals), what the screen
  * shows them doing under it, and the seat, so their corner can glow.
  *
  * `asking` is who the server says is being asked (`seat: null`: nobody,
@@ -248,7 +248,7 @@ function movesLine(
         : "Choosing their opening hand"
       : null;
   return {
-    word: name ? `${name}’s move` : "The other player’s move",
+    word: name ? `${name}'s move` : "The other player's move",
     sub:
       seat === null
         ? ""
@@ -268,13 +268,15 @@ function movesLine(
  */
 function doingLine(board: Snapshot, mySeat: number, doing: string | null): string | null {
   if (!doing) return null;
-  if (doing !== "Choosing") return doing;
+  // Spec 0172 (Decision 29) -- a target question: "Choosing a target for Shock".
+  const what = doing === "Choosing a target" ? "Choosing a target" : "Making a choice";
+  if (doing !== "Choosing" && doing !== "Choosing a target") return doing;
   const top = board.stack[0];
-  if (!top) return "Making a choice";
-  if (top.controller === mySeat) return `Making a choice for ${owned("your ", top.name)}`;
+  if (!top) return what;
+  if (top.controller === mySeat) return `${what} for ${owned("your ", top.name)}`;
   // Spec 0067 -- a spectator (mySeat -1) reads whose by name.
   const owner = board.players.find((p) => p.seat === top.controller)?.name;
-  return `Making a choice for ${owned(mySeat < 0 && owner ? `${owner}’s ` : "their ", top.name)}`;
+  return `${what} for ${owned(mySeat < 0 && owner ? `${owner}'s ` : "their ", top.name)}`;
 }
 
 /** W-25 — the step, and whose turn it is: "Main 1, their turn" (spec 0113, W1-039). */
@@ -284,7 +286,7 @@ function stepLine(board: Snapshot, mySeat: number): string {
   if (board.activeSeat === mySeat) return `${step}, your turn`;
   // Spec 0067 -- a spectator (mySeat -1) reads whose turn by name.
   const active = board.players.find((p) => p.seat === board.activeSeat)?.name;
-  return `${step}, ${mySeat < 0 && active ? `${active}’s` : "their"} turn`;
+  return `${step}, ${mySeat < 0 && active ? `${active}'s` : "their"} turn`;
 }
 
 /**
@@ -327,7 +329,7 @@ interface Loser {
  */
 const LOSS_WORDS: Record<string, (who: Loser) => string> = {
   Milled: (w) => `${w.you ? "You" : w.name} had to draw from an empty library`,
-  LifeReachedZero: (w) => `${w.you ? "Your" : `${w.name}’s`} life reached zero`,
+  LifeReachedZero: (w) => `${w.you ? "Your" : `${w.name}'s`} life reached zero`,
   Poisoned: (w) => `${w.you ? "You" : w.name} got ten poison counters`,
   CommanderDamage: (w) => `${w.you ? "You" : w.name} took 21 damage from one commander`,
   SpellEffect: (w) => `${w.you ? "You" : w.name} lost because of a card`,
@@ -335,9 +337,9 @@ const LOSS_WORDS: Record<string, (who: Loser) => string> = {
     `${w.you ? "You" : w.name} lost because a card made ${w.you ? "your" : "their"} opponent win`,
 };
 
-/** "Pat’s " for a name, "Their " without one (spec 0113, W1-290: never "Their’s"). */
+/** "Pat's " for a name, "Their " without one (spec 0113, W1-290: never "Their's"). */
 function nameWhose(name: string | undefined): string {
-  return name ? `${name}’s ` : "Their ";
+  return name ? `${name}'s ` : "Their ";
 }
 
 /**
@@ -357,7 +359,7 @@ export function gameOverWords(
   const nameOf = (seat: number) =>
     seat === mySeat ? "Your " : nameWhose(board.players.find((p) => p.seat === seat)?.name);
   if (stopped || outcome?.kind === "FAILED") {
-    return { word: "Game over", sub: "The game stopped before it finished. Nobody won it.", turn };
+    return { word: "Game over", sub: FAILED_WORDS, turn };
   }
   if (!outcome || outcome.kind !== "WINNER" || outcome.winningSeat === null) {
     return outcome?.kind === "DRAW"

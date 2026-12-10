@@ -137,7 +137,7 @@ describe("the status tray (spec 0038)", () => {
       "red",
     ]);
     expect(list.textContent).not.toMatch(/\d [WUBR] mana/);
-    expect(list.textContent).toContain("four energy · two experience counters");
+    expect(list.textContent).toContain("four energy, two experience counters");
     fireEvent.click(more);
   });
 });
@@ -225,7 +225,7 @@ describe("the status tray's list (W-21)", () => {
     const c = render(<StatusTray player={busy()} side="viewer" />).container;
     fireEvent.click(c.querySelector(".gs-map")!);
     const list = c.querySelector(".gs-status-list")!;
-    expect(list.getAttribute("aria-label")).toBe("Pat: in play for you");
+    expect(list.getAttribute("aria-label")).toBe("Pat: in effect for you");
     expect(list.textContent).toContain(HELD_WORDS["monarch"]);
     expect(list.textContent).toContain(HELD_WORDS["initiative"]);
     const ring = [...list.querySelectorAll(".gs-status-ring li")];
@@ -264,7 +264,7 @@ describe("the status tray's list (W-21)", () => {
       [...c.querySelectorAll(".gs-status-list")].map((l) => l.getAttribute("aria-label"));
 
     fireEvent.click(mine);
-    expect(lists()).toEqual(["Pat: in play for you"]);
+    expect(lists()).toEqual(["Pat: in effect for you"]);
     act(() => {
       fireEvent.keyDown(document.body, { key: "Escape" });
     });
@@ -281,7 +281,7 @@ describe("the status tray's list (W-21)", () => {
       fireEvent.pointerDown(theirs);
     });
     fireEvent.click(theirs);
-    expect(lists()).toEqual(["RudeLeft: in play for them"]);
+    expect(lists()).toEqual(["RudeLeft: in effect for them"]);
     fireEvent.click(theirs);
     expect(lists()).toEqual([]);
   });

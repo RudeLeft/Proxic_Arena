@@ -230,7 +230,7 @@ export function OpeningHand({
     title = `Put ${countWords(most, "card")} back`;
     line =
       left > 0
-        ? `Click the cards that go to the bottom of your library. ${capitalNumber(left)} more to go.`
+        ? `Choose the cards that go to the bottom of your library. ${capitalNumber(left)} more to go.`
         : `${most === 1 ? "This one goes" : "These go"} to the bottom of your library.`;
     pickable = (card) => !!optionFor(decision, card);
     pickWord = "Goes back";
@@ -241,7 +241,7 @@ export function OpeningHand({
             {
               key: "put-back",
               word: `Keep these ${numberWord(hand.length - most)}`,
-              sub: `${most === 1 ? "The one" : `The ${numberWord(most)}`} you picked go${most === 1 ? "es" : ""} to the bottom`,
+              sub: `${most === 1 ? "The one" : `The ${numberWord(most)}`} you chose go${most === 1 ? "es" : ""} to the bottom`,
               act: () => onPutBack(picked),
             },
           ];
@@ -249,16 +249,17 @@ export function OpeningHand({
     // Leyline of the Void and the like: begin the game with it in play.
     most = hand.length;
     title = "Your opening hand";
-    line = "Tick the cards to begin the game with in play. They aren't cast, and nothing is paid.";
+    line =
+      "Choose the cards to begin the game with on the battlefield. They aren't cast, and nothing is paid.";
     pickable = (card) => !!optionFor(decision, card);
-    pickWord = "✓ Starts in play";
+    pickWord = "✓ Starts on the battlefield";
     buttons = [
       {
         key: "begin",
         word:
           picked.length > 0
-            ? `Begin with ${numberWord(picked.length)} in play`
-            : "Begin with none in play",
+            ? `Begin with ${numberWord(picked.length)} on the battlefield`
+            : "Begin with none on the battlefield",
         act: () => onBegin(picked),
       },
     ];
@@ -313,7 +314,9 @@ export function OpeningHand({
                   )}
                   {on && <span className="gs-opening-tag">{pickWord}</span>}
                   {!on && can && kind === "chooseSaToActivateFromOpeningHand" && (
-                    <span className="gs-opening-tag gs-opening-tag-quiet">Start in play?</span>
+                    <span className="gs-opening-tag gs-opening-tag-quiet">
+                      Start on the battlefield?
+                    </span>
                   )}
                   {/* Spec 0089 (Q2 A) -- its back, laid over it while it is face down on its way. */}
                   <img className="gs-opening-cardback" src={cardBack} alt="" draggable={false} />

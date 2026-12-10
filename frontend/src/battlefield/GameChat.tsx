@@ -123,6 +123,7 @@ export function GameChat({
   handCount,
   onInspect,
   logOnly = false,
+  logAsk = 0,
 }: {
   open: boolean;
   onToggle: (open: boolean) => void;
@@ -138,9 +139,18 @@ export function GameChat({
   onInspect: (id: string) => boolean;
   /** Spec 0067 -- a spectator: the play log only, read-only; no chat and no box to type in. */
   logOnly?: boolean;
+  /**
+   * Spec 0172 (Decision 30) -- grows each time the report column's "N
+   * earlier · in the play log" link is clicked: the play log tab opens.
+   */
+  logAsk?: number;
 }) {
   const { lobby, send } = useLobbyConnection();
   const [tab, setTab] = useState<Tab>(logOnly ? "log" : "chat");
+  // Spec 0172 -- the report column asked for the play log.
+  useEffect(() => {
+    if (logAsk > 0) setTab("log");
+  }, [logAsk]);
   const remembered = useMemo(() => loadPlace(me), [me]);
   const [mode, setMode] = useState<Mode>(remembered.mode);
   const [rect, setRect] = useState<Rect | null>(remembered.rect);
@@ -519,8 +529,8 @@ function ChatWindow({
           <button
             type="button"
             className="gs-cw-ib"
-            title="Float it on the table"
-            aria-label="Float the chat on the table"
+            title="Float it over the battlefield"
+            aria-label="Float the chat over the battlefield"
             onClick={onUndock}
           >
             ⇱

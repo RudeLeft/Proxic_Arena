@@ -6520,3 +6520,149 @@ html[data-focus-by="key"] .gs-screen :is(input, textarea, [contenteditable="true
   outline-offset: 2px;
   box-shadow: 0 0 0 5px rgb(var(--c-focus-halo-rgb) / 70%);
 }
+
+/* Spec 0172 (Phase 12 Standard 3, Decision 30; canvas 9 v3, Q1) -- the
+   report column: docked at the top left of the battlefield beside the GAME
+   CHAT tab (RevealTray sets its place and width), the newest open at the
+   top, at most two older folded under it, each with its own ×; "N earlier
+   · in the play log" under them; Peek and Close at the foot. The chat opens
+   over it (--layer-chat is above --layer-reports). */
+.gs-reveal.gs-report-column {
+  transform: none;
+  bottom: auto;
+  right: auto;
+  max-width: none;
+  padding: 10px 12px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.gs-report-column .gs-report-rows {
+  margin: 0;
+  border-bottom: 0;
+  overflow: visible;
+  gap: 4px;
+}
+.gs-report-column .gs-report-full {
+  position: relative;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--c-moss-20b);
+}
+.gs-report-column .gs-reveal-head {
+  margin-bottom: 8px;
+  padding-right: 28px;
+}
+.gs-report-column .gs-reveal-said {
+  font-size: var(--pa-size-md);
+  max-width: none;
+}
+.gs-report-column .gs-reveal-cards {
+  flex-wrap: wrap;
+  gap: 8px;
+  overflow: visible;
+}
+.gs-report-column .gs-reveal-card {
+  width: 84px;
+  cursor: pointer;
+}
+.gs-report-column .gs-reveal-card .gs-win-bigcard,
+.gs-report-column .gs-reveal-mark {
+  width: 84px;
+  height: 117px;
+}
+.gs-report-column .gs-reveal-mark img,
+.gs-report-column .gs-reveal-mark svg {
+  width: 58px;
+  height: 58px;
+}
+.gs-report-column .gs-reveal-name,
+.gs-report-column .gs-reveal-to {
+  max-width: 84px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: var(--pa-size-xs);
+}
+.gs-report-column .gs-report-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  border-bottom: 1px solid var(--c-moss-20b);
+}
+.gs-report-column .gs-report-row-open {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  border-bottom: 0;
+  padding-right: 30px;
+}
+.gs-report-x {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--c-grey-82);
+  font-size: var(--pa-size-lg);
+  line-height: 1;
+  cursor: pointer;
+}
+.gs-report-row .gs-report-x {
+  top: 50%;
+  transform: translateY(-50%);
+}
+.gs-report-x:hover {
+  background: rgb(var(--c-hover-rgb) / 12%);
+  color: var(--c-sand-91);
+}
+.gs-report-earlier {
+  align-self: flex-start;
+  padding: 2px 0;
+  border: 0;
+  background: transparent;
+  color: var(--c-gold-line);
+  font-family: var(--pa-text);
+  font-size: var(--pa-size-sm);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.gs-report-column .gs-reveal-foot {
+  margin-top: 2px;
+}
+/* The card pointed at, big beside the column: the hand's reading card's size. */
+.gs-report-read {
+  position: absolute;
+  top: 0;
+  left: calc(100% + 12px);
+  pointer-events: none;
+}
+.gs-report-read .gs-win-bigcard {
+  width: 268px;
+  height: 374px;
+  border-radius: 12px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .gs-report-read {
+    animation: bf-read-in 160ms ease-out;
+  }
+}
+/* Spec 0172 (Decision 31) -- a window's small picture opens the close-up. */
+.gs-win-picture-open {
+  display: block;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: zoom-in;
+}
+.gs-win-picture-open:hover .bf-card {
+  outline: 2px solid var(--c-hover);
+  outline-offset: 2px;
+}
+.gs-cost-next {
+  margin-top: 6px;
+}

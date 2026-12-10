@@ -7,7 +7,7 @@
 // 5; PAUSED refused quietly; "Bob is back" while catching up and for 1 s
 // after; a click then only ends the look; no flash on a flap within 10 s; the
 // away window at once when its time has come (the budget); the plate's
-// "Dropped" then "Away · N min"; spectators the words and the sign only; this
+// "Dropped" then "Away for N min"; spectators the words and the sign only; this
 // page's own line down. (Harness as catchUpScreen's.)
 
 import { act, fireEvent, render } from "@testing-library/react";
@@ -301,7 +301,7 @@ describe("F-0120-H · the pause on the game screen", () => {
     tick(2_000);
     backAt(2, 2_000);
     expect(actText(c)).toContain("Bob is back");
-    expect(actText(c)).toContain("Catching up · paused");
+    expect(actText(c)).toContain("Catching up, paused");
     expect(pill(c, 2)).toBe("Catching up");
     resumed(2);
     expect(actText(c)).toContain("The game goes on");
@@ -361,7 +361,7 @@ describe("F-0120-H · the pause on the game screen", () => {
       back: true,
     });
     expect(pauseWin(c)).toBeNull();
-    expect(actText(c)).toContain("Catching up · paused");
+    expect(actText(c)).toContain("Catching up, paused");
   });
 
   it("a new drop within 10 s of the last shows at once", () => {
@@ -374,7 +374,7 @@ describe("F-0120-H · the pause on the game screen", () => {
     expect(actText(c)).toContain("Connection dropped");
   });
 
-  it("the plate says Dropped for a minute, then Away · N min; the away window replaces the pause window at its time", () => {
+  it("the plate says Dropped for a minute, then Away for N min; the away window replaces the pause window at its time", () => {
     const c = open();
     pausedAt(2);
     // One-second steps: the threshold is a minute, and 50 ms steps here were
@@ -382,7 +382,7 @@ describe("F-0120-H · the pause on the game screen", () => {
     tick(59_000, 1_000);
     expect(pill(c, 2)).toBe("Dropped");
     tick(2_000);
-    expect(pill(c, 2)).toBe("Away · 1 min");
+    expect(pill(c, 2)).toBe("Away for 1 min");
     expect(pauseWin(c)).not.toBeNull();
     tick(9 * 60_000, 1_000);
     expect(pauseWin(c)).toBeNull();

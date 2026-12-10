@@ -161,12 +161,12 @@ describe("F-0169-A · B1: the turn head reads the approved words on both seats",
     mine.unmount();
     const theirs = render(<GameScreen match={match} me="u-1" onLeave={() => {}} />);
     send(state({ activeSeat: 2 }));
-    expect(theirs.container.querySelector(".gs-whose")!.textContent).toBe("Opponent’s turn");
+    expect(theirs.container.querySelector(".gs-whose")!.textContent).toBe("Opponent's turn");
     theirs.unmount();
     // Bob's own page: the same words from his side.
     const bob = render(<GameScreen match={match} me="u-2" onLeave={() => {}} />);
     send(state({ activeSeat: 1, seat: 2 }));
-    expect(bob.container.querySelector(".gs-whose")!.textContent).toBe("Opponent’s turn");
+    expect(bob.container.querySelector(".gs-whose")!.textContent).toBe("Opponent's turn");
   });
 });
 

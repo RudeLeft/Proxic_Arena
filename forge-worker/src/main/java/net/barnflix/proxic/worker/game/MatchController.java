@@ -1057,6 +1057,14 @@ public final class MatchController extends GeneratedControllerBase {
             return null;
         }
         String description = ability.getDescription() == null ? "" : ability.getDescription().trim();
+        // Spec 0172 (Decision 31) -- a spell's later part has no words of its
+        // own (Arc Trail's "1 damage to any other target"): the spell's own
+        // sentence, so its window says what it is for (the part's amount and
+        // "other" come from the ability's facts, `targetsSoFar`).
+        SpellAbility root = ability.getRootAbility();
+        if (description.isEmpty() && root != null && root != ability && root.getDescription() != null) {
+            description = root.getDescription().trim();
+        }
         // Spec 0055 (owner 2026-11-06): a trigger's own words are its
         // trigger description, not its ability's (empty for most: Boggart
         // Shenanigans' target window said only "Choose a target").
@@ -1501,7 +1509,32 @@ public final class MatchController extends GeneratedControllerBase {
         if (root != null && root != ability && root.getApi() == forge.game.ability.ApiType.Charm) {
             targets.addProperty("mode", true);
         }
+        // Spec 0172 (Decision 31) -- each of two differently-sized targets names
+        // its own amount (Arc Trail: 2 damage, then 1 to "any other target"):
+        // the damage this part deals when it is a fixed number (Forge's NumDmg),
+        // and whether it must be another target (Forge's TargetUnique). Facts
+        // from the ability, never read from the words.
+        Integer damage = fixedDamage(ability);
+        if (damage != null) {
+            targets.addProperty("damage", damage);
+        }
+        if (ability.hasParam("TargetUnique")) {
+            targets.addProperty("other", true);
+        }
         return targets;
+    }
+
+    /** Spec 0172 -- a DealDamage ability's fixed amount ("NumDmg$ 2"), or null (X, a count, divided, not damage). */
+    static Integer fixedDamage(SpellAbility ability) {
+        if (ability == null || ability.getApi() != forge.game.ability.ApiType.DealDamage
+                || ability.isDividedAsYouChoose()) {
+            return null;
+        }
+        String amount = ability.getParam("NumDmg");
+        if (amount == null || !amount.matches("\\d+")) {
+            return null;
+        }
+        return Integer.valueOf(amount);
     }
 
     /**
@@ -5480,6 +5513,11 @@ public final class MatchController extends GeneratedControllerBase {
         String card = ViewerSnapshot.nameFor(wrapper.getTrigger().getHostCard(), player.getView());
         // Phase 9 W-04: the bubble shows the card asking, by name.
         host.offerSubject(wrapper, player.getView());
+        // Spec 0172 (Decision 31, proposal 3c row 1) -- what the trigger does, in
+        // the card's words ("Boggart Shenanigans may deal 1 damage to target
+        // player or planeswalker."): the window's line, and its title as the
+        // action ("Deal 1 damage?"), the card in the WHO line.
+        host.offerEffect(triggerEffect(wrapper.getTrigger().toString(), card));
         return askYesNo(
                 "confirmTrigger",
                 // Spec 0113 (W1-215) -- a capital, and the card's own.
@@ -5727,7 +5765,7 @@ public final class MatchController extends GeneratedControllerBase {
                 return false;
             }
         }
-        return askYesNo("confirmAction", message, false);
+        return askYesNo("confirmAction", engineWords("confirmAction", sa == null ? null : sa.getHostCard(), message), false);
     }
 
     /** Apply this replacement effect? Forge asks; the player answers. */
@@ -5737,7 +5775,9 @@ public final class MatchController extends GeneratedControllerBase {
             SpellAbility effect,
             forge.game.GameEntity affected,
             String question) {
-        return askYesNo("confirmReplacementEffect", question, false);
+        return askYesNo("confirmReplacementEffect",
+                engineWords("confirmReplacementEffect", replacement == null ? null : replacement.getHostCard(), question),
+                false);
     }
 
     @Override
@@ -5746,7 +5786,21 @@ public final class MatchController extends GeneratedControllerBase {
             forge.game.player.PlayerActionConfirmMode mode,
             String message,
             String logic) {
-        return askYesNo("confirmStaticApplication", message, false);
+        return askYesNo("confirmStaticApplication", engineWords("confirmStaticApplication", host, message), false);
+    }
+
+    /**
+     * Spec 0172 (Phase 12 Standard 3, proposal 3d rule 4) -- a yes/no question
+     * in the engine's own words: when none of our patterns rewrites it
+     * (PlainWords#forgeWords leaves it as it is), it is recorded in the
+     * worker's log with its kind and card. Returns [question] unchanged.
+     */
+    static String engineWords(String kind, forge.game.card.Card card, String question) {
+        if (question != null && question.replaceAll("[ \t]+", " ").trim()
+                .equals(PlainWords.forgeWords(question))) {
+            PlainWords.recordFallback(kind, card == null ? null : card.getName(), question);
+        }
+        return question;
     }
 
     /**
@@ -6743,6 +6797,10 @@ public final class MatchController extends GeneratedControllerBase {
         String words = PlainWords.humanise(forgeWords == null ? "" : forgeWords.trim());
         if (words.isEmpty() || words.contains(" effect's value for ")) {
             words = name + " chose " + PlainWords.tidy(said.split("\\R", 2)[0]);
+        } else {
+            // Spec 0172 (proposal 3d rule 4) -- the engine's own sentence reached
+            // the report: recorded for the discovery list.
+            PlainWords.recordFallback("toldValue", card, words);
         }
         return new ActionReports.Value(who, words.endsWith(".") ? words : words + ".", null, null);
     }

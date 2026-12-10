@@ -228,7 +228,7 @@ describe("F-0104-G · one card fits: it is lit, the rest dimmed with the game's 
       "mana value 2",
     ]);
     // The tray's words: whose hand, and the card's own words (its name is the tray's line).
-    expect(c.textContent).toContain("Look at Bob’s hand");
+    expect(c.textContent).toContain("Look at Bob's hand");
     expect(c.textContent).toContain(
       "You choose a card from it with mana value 4 or greater and exile that card.",
     );

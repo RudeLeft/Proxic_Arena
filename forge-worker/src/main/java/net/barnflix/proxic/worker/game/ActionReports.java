@@ -1849,14 +1849,19 @@ final class ActionReports {
         if (open.isEmpty()) {
             return null;
         }
-        // Spec 0088, Amendment 1 (owner) -- the newest and at most three older
-        // ones as rows; the rest drop off.
+        // Spec 0172 (Decision 30) -- the newest and a few older ones (the page
+        // shows three); how many older still are open goes as `earlier`, the
+        // "N earlier · in the play log" link.
+        int earlier = ReportBook.earlier(open.size());
         open = ReportBook.window(open);
         JsonObject newest = open.get(open.size() - 1);
         if (open.size() > 1) {
             JsonArray older = new JsonArray();
             open.subList(0, open.size() - 1).forEach(older::add);
             newest.add("gathered", older);
+        }
+        if (earlier > 0) {
+            newest.addProperty("earlier", earlier);
         }
         return newest;
     }

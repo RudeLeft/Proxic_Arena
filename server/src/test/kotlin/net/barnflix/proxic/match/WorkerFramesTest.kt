@@ -2,6 +2,7 @@ package net.barnflix.proxic.match
 
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import net.barnflix.proxic.deck.DeckEntry
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -42,6 +43,26 @@ class WorkerFramesTest {
         assertEquals(8L, request?.stateVersion)
         assertEquals("action:0:card:7", request?.options?.single()?.actionId)
         assertEquals("Mountain - tap", request?.options?.single()?.label)
+        assertEquals(null, request?.options?.single()?.role)
+    }
+
+    @Test
+    fun `a yes or no option carries its role through (spec 0172)`() {
+        val request =
+            readDecisionFrame(
+                frame(
+                    """
+                    {"type":"DECISION_REQUEST","decisionId":"13","actedForSeat":1,
+                     "authorisedSeat":1,"kind":"confirmTrigger","stateVersion":"9",
+                     "options":[{"actionId":"confirm:yes","label":"Deal 1 damage","role":"yes"},
+                                {"actionId":"confirm:no","label":"Don't","role":"no"}]}
+                    """.trimIndent(),
+                ),
+            )
+
+        assertEquals(listOf("yes", "no"), request?.options?.map { it.role })
+        val yes = request!!.options.first().toJson()
+        assertEquals("yes", yes["role"]?.jsonPrimitive?.content)
     }
 
     @Test

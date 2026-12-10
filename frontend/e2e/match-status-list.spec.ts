@@ -248,7 +248,7 @@ test("the status tray's list says what things do, beside the tray; Space and Pee
     // Found by its role and whose it is, its words read (PROTO-006, spec 0113).
     const list = panel.locator('[role="dialog"][data-whose="yours"]');
     await expect(list).toBeVisible();
-    await expect(list).toHaveAccessibleName(/: in play for you/);
+    await expect(list).toHaveAccessibleName(/: in effect for you/);
     const listBox = await box(list);
     const rail = await box(panel.locator(".bf-rail"));
     expect(listBox.x + listBox.width, "left of the right-hand column").toBeLessThanOrEqual(
@@ -295,7 +295,7 @@ test("the status tray's list says what things do, beside the tray; Space and Pee
     await theirTray.locator(".gs-chip-more, .gs-count, .gs-emblem").first().click();
     const theirs = panel.locator('[role="dialog"][data-whose="theirs"]');
     await expect(theirs).toBeVisible();
-    await expect(theirs).toHaveAccessibleName(/: in play for them/);
+    await expect(theirs).toHaveAccessibleName(/: in effect for them/);
     await expect(list).toHaveCount(0);
     await expect(theirs).toContainText(
       "Yours for the rest of the game: cards with ascend count it.",

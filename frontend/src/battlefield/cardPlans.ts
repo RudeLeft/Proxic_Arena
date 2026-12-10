@@ -44,8 +44,9 @@ export function stepAnswer(step: PlanStep, decision: Decision): string | null | 
     const at = values.indexOf(step.value);
     return at >= 0 ? (decision.options[at]?.actionId ?? undefined) : undefined;
   }
-  const word = step.yes ? /^yes\b/i : /^no\b/i;
-  return decision.options.find((o) => word.test(o.label ?? ""))?.actionId ?? undefined;
+  // Spec 0172 (proposal 3d rule 2) -- the yes and the no by the roles the worker gives them.
+  const role = step.yes ? "yes" : "no";
+  return decision.options.find((o) => o.role === role)?.actionId ?? undefined;
 }
 
 /**

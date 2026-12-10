@@ -198,11 +198,14 @@ class Words0115RoutesTest {
 
     /**
      * F-0115-B (W3-022) -- a match the worker stopped, with the worker's
-     * detail (a class name), reaches the Admin API as its code only; the
-     * detail is in the server log, from the moment it stopped.
+     * detail (a class name), reaches the Admin API's `ending` as its code
+     * only; the detail is in the server log, from the moment it stopped.
+     * Spec 0172 (Phase 12 Decision 33): the detail also goes to the Admin
+     * page as `failureDetail`, beside the ending, so the admins see what
+     * failed without the server log (Admin only).
      */
     @Test
-    fun `F-0115-B a stopped game's worker detail stays out of the reply and is in the log`() =
+    fun `F-0115-B a stopped game's worker detail is its own field for the Admin page, and is in the log`() =
         testApplication {
             application { module(config()) }
             val detail = "UnsupportedOperationException: choosePermanentsToSacrifice"
@@ -226,8 +229,8 @@ class Words0115RoutesTest {
             val body = call(session("RudeLeft"), "GET", "/api/admin/matches").bodyAsText()
             assertTrue(body.contains(matchId.toString()), body)
             assertTrue(body.contains("\"ending\":\"Stopped: WORKER_STOPPED\""), body)
-            assertFalse(body.contains("UnsupportedOperationException"), body)
-            assertFalse(body.contains("choosePermanentsToSacrifice"), body)
+            assertFalse(body.contains("\"ending\":\"Stopped: UnsupportedOperationException"), body)
+            assertTrue(body.contains("\"failureDetail\":\"$detail\""), body)
             assertTrue(
                 logged.list.map { it.formattedMessage }.any { it.contains(matchId.toString()) && it.contains(detail) },
                 "the worker's detail was not logged: ${logged.list.map { it.formattedMessage }}",

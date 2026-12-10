@@ -261,8 +261,18 @@ public final class GameHost {
      * says "IllegalStateException" and nothing about why.
      */
     void failRunaway(String detail) {
-        failure.compareAndSet(null, new IllegalStateException(detail));
+        if (failure.compareAndSet(null, new IllegalStateException(detail))) {
+            failedWhere.compareAndSet(null, whereNow());
+        }
     }
+
+    /**
+     * Spec 0172 (Decision 33) -- where the FIRST failure happened (whereNow at
+     * that moment), for the record: a crash's or a runaway's own message does
+     * not say it (failUnsupported writes it into its message).
+     */
+    private final java.util.concurrent.atomic.AtomicReference<String> failedWhere =
+            new java.util.concurrent.atomic.AtomicReference<>();
 
     /**
      * The game thread died — §6.15, §6.162.
@@ -279,7 +289,9 @@ public final class GameHost {
      * next out of Forge usually does not.
      */
     void recordCrash(Throwable t) {
-        failure.compareAndSet(null, t);
+        if (failure.compareAndSet(null, t)) {
+            failedWhere.compareAndSet(null, whereNow());
+        }
     }
 
     /**
@@ -319,31 +331,70 @@ public final class GameHost {
         if (g == null) {
             return "";
         }
-        StringBuilder b = new StringBuilder();
         try {
             forge.game.phase.PhaseHandler phase = g.getPhaseHandler();
-            b.append(" -- turn ").append(phase.getTurn());
-            if (phase.getPlayerTurn() != null) {
-                b.append(", ").append(phase.getPlayerTurn().getName()).append("'s");
-            }
-            b.append(' ').append(phase.getPhase());
             forge.game.zone.MagicStack stack = g.getStack();
-            if (!stack.isEmpty()) {
-                forge.game.spellability.SpellAbility sa = stack.peekAbility();
-                b.append(stack.isResolving() ? ", while resolving " : ", with on top of the stack ")
-                        .append(sa.getHostCard() == null ? sa.toString() : sa.getHostCard().getName());
-                if (sa.isTrigger()) {
-                    b.append("'s trigger");
-                } else if (sa.isActivatedAbility()) {
-                    b.append("'s ability");
-                }
-                if (sa.getActivatingPlayer() != null) {
-                    b.append(" (").append(sa.getActivatingPlayer().getName()).append(')');
+            java.util.List<String> entries = new java.util.ArrayList<>();
+            for (forge.game.spellability.SpellAbilityStackInstance instance : stack) {
+                forge.game.spellability.SpellAbility sa = instance.getSpellAbility();
+                if (sa != null) {
+                    entries.add(stackEntryWords(sa));
                 }
             }
+            String asked = null;
+            com.google.gson.JsonObject about = subject;
+            if (about != null && about.has("name")) {
+                asked = about.get("name").getAsString();
+            }
+            return whereWords(phase.getTurn(),
+                    phase.getPlayerTurn() == null ? null : phase.getPlayerTurn().getName(),
+                    String.valueOf(phase.getPhase()), entries, stack.isResolving(), asked);
         } catch (RuntimeException e) {
             // A description must never hide the failure it describes.
-            b.append(" (where: unknown)");
+            return " (where: unknown)";
+        }
+    }
+
+    /** Spec 0172 -- one stack entry for the failure record: "Boggart Shenanigans's trigger (Bob)". */
+    private static String stackEntryWords(forge.game.spellability.SpellAbility sa) {
+        StringBuilder b = new StringBuilder(sa.getHostCard() == null ? sa.toString() : sa.getHostCard().getName());
+        if (sa.isTrigger()) {
+            b.append("'s trigger");
+        } else if (sa.isActivatedAbility()) {
+            b.append("'s ability");
+        }
+        if (sa.getActivatingPlayer() != null) {
+            b.append(" (").append(sa.getActivatingPlayer().getName()).append(')');
+        }
+        return b.toString();
+    }
+
+    /**
+     * Spec 0172 (Phase 12 Standard 3, Decision 33: "Makes sure that the
+     * logging on the issue is good so that the admin can determine the
+     * problem later") -- where a failure happened, for the admins' record:
+     * the turn and whose it was, the step, the card (the one resolving or on
+     * top, and the card the last question was about), and the whole stack,
+     * top first. Was (owner 2026-10-22) the top of the stack only. Admins and
+     * logs only, never a player's screen.
+     */
+    static String whereWords(int turn, String activePlayer, String step, java.util.List<String> stack,
+            boolean resolving, String asked) {
+        StringBuilder b = new StringBuilder(" -- turn ").append(turn);
+        if (activePlayer != null) {
+            b.append(", ").append(activePlayer).append("'s");
+        }
+        b.append(' ').append(step);
+        if (stack.isEmpty()) {
+            b.append(", the stack empty");
+        } else {
+            b.append(resolving ? ", while resolving " : ", with on top of the stack ").append(stack.get(0));
+            if (stack.size() > 1) {
+                b.append("; the stack, top first: ").append(String.join("; ", stack));
+            }
+        }
+        if (asked != null && !asked.isBlank()) {
+            b.append("; the last question was about ").append(asked);
         }
         return b.toString();
     }
@@ -2413,6 +2464,22 @@ public final class GameHost {
     }
 
     /**
+     * Spec 0172 (Phase 12 Standard 3, proposal 3d rule 2) -- the role of a
+     * yes/no question's option, from the worker's own option ids
+     * (MatchController#askYesNo, MatchCostDecision's "Pay the cost"): "yes",
+     * "no", or null for any other option.
+     */
+    public static String roleOf(String optionId) {
+        if ("confirm:yes".equals(optionId)) {
+            return "yes";
+        }
+        if ("confirm:no".equals(optionId)) {
+            return "no";
+        }
+        return null;
+    }
+
+    /**
      * The same, for a question about ANOTHER player's card (an Edict asks
      * its target): named as [viewer] may know it, so a face-down source
      * stays "Face-down" (P6-I). Null: the asker's own card, its real name.
@@ -2425,7 +2492,20 @@ public final class GameHost {
         forge.game.card.Card card = sa.getHostCard();
         com.google.gson.JsonObject about = new com.google.gson.JsonObject();
         about.addProperty("name", viewer == null ? card.getName() : ViewerSnapshot.nameFor(card, viewer));
-        about.addProperty("kind", sa.isSpell() ? "spell" : sa.isTrigger() ? "trigger" : "ability");
+        // Spec 0172 (Decision 31) -- by the root ability: a modal spell's chosen
+        // mode (Abrade) and a spell's second part (Arc Trail's "another
+        // target") are the spell's, so their windows sit short beside its big
+        // card and Cancel says "Cancel Abrade", not "The ability is not used".
+        forge.game.spellability.SpellAbility root = sa.getRootAbility() == null ? sa : sa.getRootAbility();
+        about.addProperty("kind", root.isSpell() ? "spell" : root.isTrigger() ? "trigger" : "ability");
+        // Spec 0172 (Decision 31) -- an equip (or fortify) ability by its
+        // keyword, so its window's title is "Equip Bonesplitter", never its
+        // sentence twice (Forge's own fact: SpellAbility#isEquip).
+        if (sa.isEquip()) {
+            about.addProperty("keyword", "Equip");
+        } else if (sa.isKeyword(forge.game.keyword.Keyword.FORTIFY)) {
+            about.addProperty("keyword", "Fortify");
+        }
         // Spec 0057, item 6 -- WHICH card, so the window can sit by it: a
         // card on the battlefield (public), or the asker's own in hand.
         forge.game.zone.ZoneType zone = card.getZone() == null ? null : card.getZone().getZoneType();
@@ -2488,6 +2568,18 @@ public final class GameHost {
         if (effect != null && !effect.isBlank()) {
             about.addProperty("effect", effect);
         }
+    }
+
+    /**
+     * Spec 0172 (Decision 31) -- what an optional trigger does, in the card's
+     * own words, for its yes/no window. Set after offerSubject; empty is nothing.
+     */
+    void offerEffect(String effect) {
+        com.google.gson.JsonObject about = subject;
+        if (about == null || effect == null || effect.isBlank()) {
+            return;
+        }
+        about.addProperty("effect", effect);
     }
 
     /**
@@ -2798,6 +2890,11 @@ public final class GameHost {
         String message = failed.getMessage();
         String detail = failed.getClass().getSimpleName()
                 + (message == null ? "" : ": " + message);
+        // Spec 0172 -- where it happened, when the message does not say it.
+        String where = failedWhere.get();
+        if (where != null && !where.isEmpty() && (message == null || !message.contains(" -- turn "))) {
+            detail = detail + where;
+        }
         // §6.189 — the counts, because the ratio between them is
         // what names a runaway that reached no stub at all.
         if (!decisionCounts.isEmpty()) {

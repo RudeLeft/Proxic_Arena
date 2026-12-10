@@ -15,7 +15,7 @@ import { act, fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { EMPTY_LOBBY, type MatchView } from "../lobby";
 import { reduceMatch, type MatchState } from "../match";
-import { REPORT_HAND_GAP } from "./RevealTray";
+import { COLUMN_LEFT } from "./RevealTray";
 
 const socket = vi.hoisted(() => ({
   onState: null as null | ((apply: (previous: MatchState) => MatchState) => void),
@@ -186,37 +186,36 @@ function open(me = "u-1") {
   return render(<GameScreen match={match} me={me} onLeave={() => {}} />).container;
 }
 
-describe("a report sits above your resting hand (F-0071-A)", () => {
+// Spec 0172 (Decision 30) replaced F-0071-A's place above the hand: the
+// report is a column docked at the top left of the battlefield, beside the
+// GAME CHAT tab, at every size and whether or not a question is open; the
+// hand is never under it.
+describe("a report is the column at the top left (F-0071-A, as spec 0172 moved it)", () => {
   for (const [w, h] of [
     [1920, 1080],
     [2560, 1440],
   ] as const) {
-    it(`at ${w}x${h}: its bottom edge is above the hand's top`, () => {
+    it(`at ${w}x${h}: docked at the top left, clear of the hand`, () => {
       size.width = w;
       size.height = h;
       const c = open();
       board({ reveal: DURESS });
       const tray = c.querySelector<HTMLElement>(".gs-reveal")!;
       expect(tray).not.toBeNull();
-      expect(tray.className).not.toContain("gs-reveal-top");
-      const bottom = parseFloat(tray.style.bottom);
-      // The highest resting hand card (the middle of the fan).
+      expect(tray.className).toContain("gs-report-column");
+      expect(parseFloat(tray.style.left)).toBe(COLUMN_LEFT);
+      expect(tray.style.bottom).toBe("");
       const handTop = Math.min(...HAND.map((x) => yOf(slotOf(c, x.id))));
-      expect(Number.isFinite(handTop)).toBe(true);
-      // The board's own size changed with the window (TEST-007).
-      expect(handTop).toBeGreaterThan(h * 0.85);
-      expect(h - bottom).toBeLessThanOrEqual(handTop - REPORT_HAND_GAP + 0.5);
-      expect(h - bottom).toBeGreaterThan(handTop - REPORT_HAND_GAP - 8);
+      expect(parseFloat(tray.style.top)).toBeLessThan(handTop / 3);
     });
   }
 
-  it("while a question's window holds the bottom it waits at the top", () => {
+  it("a question's window does not move it", () => {
     const c = open();
     board({ reveal: DURESS });
     askWindow(["card:61", "card:62"], []);
     const tray = c.querySelector<HTMLElement>(".gs-reveal")!;
-    expect(tray.className).toContain("gs-reveal-top");
-    // The top's own place, not the hand's: no bottom set over it.
+    expect(parseFloat(tray.style.left)).toBe(COLUMN_LEFT);
     expect(tray.style.bottom).toBe("");
   });
 });

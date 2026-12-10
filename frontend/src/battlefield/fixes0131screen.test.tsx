@@ -223,11 +223,18 @@ describe("F-0131-A · a new question is drawn without the last one's list, selec
   });
 });
 
-describe("F-0131-B · Same target for all is ticked for a new first copy from its first frame", () => {
-  it("unticked on one batch's first copy, ticked on the next batch's first copy at once", () => {
+// Spec 0172 (Decision 32) took the tick box away: the copies window offers
+// "Choose each one" instead. The same rule holds -- a new batch's first copy
+// is drawn as the one window for all of them from its first frame, never
+// with the last batch's "Choose each one" still chosen.
+describe("F-0131-B · a new first copy is the window for all of them from its first frame", () => {
+  it("Choose each one on one batch's first copy; the next batch's first copy asks for all at once", () => {
     const c = open();
-    const box = () => c.querySelector<HTMLInputElement>(".gs-win-check input");
-    look = () => (box() ? box()!.checked : "none");
+    const eachButton = () =>
+      [...c.querySelectorAll<HTMLButtonElement>(".gs-bubble button")].find(
+        (b) => b.textContent === "Choose each one",
+      ) ?? null;
+    look = () => (eachButton() ? "all" : "each");
     const goblin = (n: number) =>
       Array.from({ length: n }, (_, i) => ({
         id: `stack:${10 + i}`,
@@ -248,15 +255,16 @@ describe("F-0131-B · Same target for all is ticked for a new first copy from it
         about: { name: "Goblin Arsonist", kind: "trigger", copy: "1", copies: "3", batch },
       });
     first("a");
-    expect(box()!.checked).toBe(true);
-    fireEvent.click(box()!);
-    expect(box()!.checked).toBe(false);
+    expect(c.querySelector(".gs-bubble input[type=checkbox]")).toBeNull();
+    expect(eachButton()).not.toBeNull();
+    fireEvent.click(eachButton()!);
+    expect(eachButton()).toBeNull();
     take();
     // The game takes the question back (priority moved) and asks a new batch's first copy.
     first("b");
     const seen = take();
     expect(seen.length).toBeGreaterThan(0);
-    expect(seen).toEqual(seen.map(() => true));
+    expect(seen).toEqual(seen.map(() => "all"));
   });
 });
 
@@ -342,8 +350,8 @@ describe("F-0131-F · after Yes to all, no copy's yes window is drawn, not even 
       ask(
         "confirmTrigger",
         [
-          { actionId: "yes", label: "Yes" },
-          { actionId: "no", label: "No" },
+          { actionId: "yes", label: "Yes", role: "yes" },
+          { actionId: "no", label: "No", role: "no" },
         ],
         {
           prompt: "Use Boggart Shenanigans's triggered ability?",
@@ -353,7 +361,7 @@ describe("F-0131-F · after Yes to all, no copy's yes window is drawn, not even 
     send(state({ stack: copies(3) }));
     const one = confirm();
     const all = [...c.querySelectorAll<HTMLButtonElement>(".gs-bubble button")].find(
-      (b) => b.textContent === "Yes to all three",
+      (b) => b.textContent === "Yes to all 3",
     );
     expect(all).toBeTruthy();
     fireEvent.click(all!);

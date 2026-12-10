@@ -154,7 +154,7 @@ describe("F-0124-A · while Bob acts during your passing turn: Bob's move, then 
     message({ type: "MATCH_ASKING", seat: 2, doing: "Choosing" });
     send(state({ passing, phase: "COMBAT_BEGIN", stack: [bolt] }));
     expect(passingNow(c)).toBeNull();
-    expect(waitingWords(c)).toContain("Bob’s move");
+    expect(waitingWords(c)).toContain("Bob's move");
     expect(waitingWords(c)).not.toContain("Nothing to play");
   });
 
@@ -186,7 +186,7 @@ describe("F-0124-A · while Bob acts during your passing turn: Bob's move, then 
     send(state({ passing, phase: "COMBAT_BEGIN" }));
     message({ type: "MATCH_ASKING", seat: 2 });
     expect(passingNow(c)).toBeNull();
-    expect(waitingWords(c)).toContain("Bob’s move");
+    expect(waitingWords(c)).toContain("Bob's move");
     message({ type: "MATCH_ASKING", seat: 1 });
     message({ type: "MATCH_ASKING", seat: null });
     expect(passingNow(c)).not.toBeNull();

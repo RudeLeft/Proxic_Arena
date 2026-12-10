@@ -67,7 +67,7 @@ const question = (frames: Rec[], id: number) =>
 const ALICE_PICKS = ["card:60", "card:55"];
 const BOB_BEARS = ["card:75", "card:63"];
 // The server's words (AskingWords), a no-break space before the dot.
-const NEXT = "Choosing what to sacrifice\u00a0· you choose next";
+const NEXT = "Choosing what to sacrifice. You choose next.";
 
 beforeEach(() => {
   socket.answered = [];
@@ -154,10 +154,10 @@ describe("F-0112-D · the waiting line, from a real board and the server's word"
     const c = open("u-2");
     frame(snap(B, 139));
     frame({ type: "MATCH_ASKING", seat: 1, doing: NEXT });
-    expect(waiting(c)).toEqual({ word: "Alice’s move", sub: NEXT });
+    expect(waiting(c)).toEqual({ word: "Alice's move", sub: NEXT });
     // The plain words for a reader who is not next (Alice's line while Bob chooses).
     frame({ type: "MATCH_ASKING", seat: 1, doing: "Choosing what to sacrifice" });
-    expect(waiting(c)).toEqual({ word: "Alice’s move", sub: "Choosing what to sacrifice" });
+    expect(waiting(c)).toEqual({ word: "Alice's move", sub: "Choosing what to sacrifice" });
     // The catch-all word keeps its "for their {card}" (Barter in Blood is on top).
     frame({ type: "MATCH_ASKING", seat: 1, doing: "Choosing" });
     expect(waiting(c).sub).toBe("Making a choice for their Barter in Blood");
@@ -178,9 +178,9 @@ describe("F-0112-D · Bob's window opens with what Alice sacrificed", () => {
     const head = win.querySelector(".gs-win-head")!;
     expect(earlier.compareDocumentPosition(head) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(earlier.querySelector(".gs-reveal-face")).not.toBeNull();
-    expect(earlier.querySelector(".gs-reveal-by")!.textContent).toBe("Alice, with Barter in Blood");
+    expect(earlier.querySelector(".gs-reveal-by")!.textContent).toBe("Alice · Barter in Blood");
     expect(earlier.querySelector(".gs-earlier-said")!.textContent).toBe(
-      "Alice sacrificed Walking Corpse and Walking Corpse.",
+      "Sacrificed Walking Corpse and Walking Corpse.",
     );
     const pics = [...earlier.querySelectorAll<HTMLElement>(".gs-earlier-card")];
     expect(pics.map((p) => p.dataset.earlierId)).toEqual(ALICE_PICKS);
@@ -212,7 +212,7 @@ describe("F-0112-D · Bob's window opens with what Alice sacrificed", () => {
     frame(snap(B, 142));
     frame(question(B, 118));
     expect(sacrificeWindow(c)!.querySelector(".gs-earlier-said")!.textContent).toBe(
-      "Alice sacrificed Walking Corpse and Walking Corpse.",
+      "Sacrificed Walking Corpse and Walking Corpse.",
     );
   });
 

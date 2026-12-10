@@ -61,6 +61,10 @@ class ReportBookTest {
                 ReportBook.window(List.of("Delta", "Strand", "C1", "C2", "C3")));
         assertEquals(List.of("Delta", "Strand"), ReportBook.window(List.of("Delta", "Strand")));
         assertEquals(3, ReportBook.ROWS);
+        // Spec 0172 (Decision 30): the ones dropped are counted, "N earlier · in the play log".
+        assertEquals(1, ReportBook.earlier(5));
+        assertEquals(0, ReportBook.earlier(4));
+        assertEquals(0, ReportBook.earlier(2));
     }
 
     @Test

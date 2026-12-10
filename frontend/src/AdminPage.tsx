@@ -1360,6 +1360,11 @@ function GamesPanel({ matches }: { matches: AdminMatches | null }) {
                 title={outcome.code ?? undefined}
               >
                 {outcome.text}
+                {m.failureDetail && (
+                  // Spec 0172 (Decision 33) — what the worker recorded: the
+                  // engine question, the card, turn, step and stack.
+                  <span className="pa-admin-failure-detail">{m.failureDetail}</span>
+                )}
               </span>
               <span className="pa-admin-account-meta">{lasted || "—"}</span>
               <span className="pa-admin-account-meta">

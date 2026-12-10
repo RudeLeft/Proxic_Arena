@@ -159,7 +159,7 @@ test("naming a card is a search over Forge's names, and the pick is one of them"
 
       const over = await matchPanel(host)
         .getByText(
-          /The game is over|was a draw|ended without a result|You won on turn|You won\.|opponent won|won on turn|stopped before it finished/,
+          /The game is over|was a draw|ended without a result|You won on turn|You won\.|opponent won|won on turn|stopped before it finished|Something went wrong, so this game has no winner/,
         )
         .count();
       if (over > 0) break;

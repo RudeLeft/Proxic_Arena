@@ -289,7 +289,7 @@ test("spec 0124: the ante window, Bob's move over Passing, and Passing re-checke
           stackLooks.looks += 1;
           if (now.passing !== null) stackLooks.passing += 1;
         }
-        if (bolt === "cast" && /’s move/.test(now.waiting)) {
+        if (bolt === "cast" && /'s move/.test(now.waiting)) {
           duringBolt = { passing: now.passing, waiting: now.waiting };
           bolt = "seen";
           await host.screenshot({ path: join(SHOTS, "0124-host-bobs-move.png") });

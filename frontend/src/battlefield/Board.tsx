@@ -4056,12 +4056,12 @@ export function Board({
       return {
         className: `${canChoose && !dim ? " bf-choosable" : ""}${isSelected ? " bf-selected" : ""}${dim ? " bf-unpayable" : ""}${isTargeted ? " bf-targeted" : ""}${isLifted ? " bf-lifted" : ""}${isChosen ? " bf-chosen-target" : ""}${marks ? " bf-marked" : ""}${isLit ? " bf-lit" : ""}${isPicked ? " bf-picked" : ""}${pay ? ` bf-pay-picked bf-pay-${pay.tone}` : ""}`,
         words: [
-          isPicked ? "picked to discard" : "",
+          isPicked ? "chosen to discard" : "",
           pay ? payWords(pay) : "",
           canChoose ? "can be chosen" : "",
           dim ? "not enough mana right now" : "",
-          isSelected ? "selected" : "",
-          marks ? (ids.length > 1 ? `${marks} selected` : "selected") : "",
+          isSelected ? "chosen" : "",
+          marks ? (ids.length > 1 ? `${marks} chosen` : "chosen") : "",
           isTargeted ? "targeted" : "",
           isChosen ? "chosen as a target" : "",
           isLit ? "pointed at" : "",

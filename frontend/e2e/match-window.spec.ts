@@ -124,7 +124,7 @@ test("your own spell counts down from 5 and resolves; a click on the countdown r
             ranOutFrom = await opponentLife(page);
             // F-0035-H: it starts from 5, and is still counting past 2 s.
             await expect(windowButton).toContainText(/Resolves in [45]/);
-            await expect(windowButton).toContainText("Click to resolve it now.");
+            await expect(windowButton).toContainText("Choose it to resolve it now.");
             await page.waitForTimeout(Math.max(0, seenAt + 2_500 - Date.now()));
             await expect(windowButton, "still counting after 2.5 s").toHaveCount(1);
             await host.screenshot({ path: "test-results/seen/window-counting.png" });

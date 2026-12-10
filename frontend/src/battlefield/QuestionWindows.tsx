@@ -14,7 +14,7 @@
 
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import type { Decision, DecisionEarlier, DecisionOption, Snapshot, SnapshotCard } from "../match";
-import { hintFor, promptOf, targetWords } from "../matchText";
+import { costLine, hintFor, promptOf, targetWords } from "../matchText";
 import { PICTURE_XS, type PictureSize } from "../pictureSizes";
 import { SharpCard, closeUpOf } from "../closeUp";
 import { CardFace, figure, lookOf, shortType } from "./Board";
@@ -176,9 +176,18 @@ export function beingCast(board: Snapshot, decision: Decision, card: SnapshotCar
   );
 }
 
-export function Picture({ card, artUrl }: { card: SnapshotCard; artUrl: (art: string) => string }) {
+export function Picture({
+  card,
+  artUrl,
+  onInspect,
+}: {
+  card: SnapshotCard;
+  artUrl: (art: string) => string;
+  /** Spec 0172 (Decision 31) -- a click on the small picture opens the card's close-up. */
+  onInspect?: ((id: string) => void) | null;
+}) {
   const look = lookOf(card.kind, card.types);
-  return (
+  const face = (
     <div className={`bf-card bf-look-${look}`} aria-hidden="true">
       <CardFace
         name={card.name}
@@ -190,6 +199,19 @@ export function Picture({ card, artUrl }: { card: SnapshotCard; artUrl: (art: st
         known={card.known}
       />
     </div>
+  );
+  // A face-down card this player may not know opens nothing (its close-up would show only its back).
+  if (!onInspect || (card.faceDown && !card.known)) return face;
+  return (
+    <button
+      type="button"
+      className="gs-win-picture-open"
+      aria-label={`Look at ${card.name}`}
+      title={`Look at ${card.name}`}
+      onClick={() => onInspect(card.id)}
+    >
+      {face}
+    </button>
   );
 }
 
@@ -381,6 +403,8 @@ export interface Common {
   onAnswer: (actionId: string | null) => void;
   /** Spec 0112 -- a player's medallion and name, by seat (the report windows' own). */
   whoOf?: (seat: number | null, size?: PictureSize) => { name: string; face: ReactNode } | null;
+  /** Spec 0172 (Decision 31) -- open a card's close-up (the window's small picture). */
+  onInspect?: ((id: string) => void) | null;
 }
 
 /** "A", "A and B", "A, B and C". */
@@ -389,9 +413,13 @@ export function andList(names: readonly string[]): string {
   return `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
 }
 
-/** Spec 0112 -- "RudeLeft sacrificed Abattoir Ghoul and Makeshift Mauler." */
-export function earlierWords(player: string, row: DecisionEarlier): string {
-  return `${player} sacrificed ${andList(row.cards.map((c) => c.name))}.`;
+/**
+ * Spec 0112 -- "Sacrificed Abattoir Ghoul and Makeshift Mauler." under the
+ * "RUDELEFT · BARTER IN BLOOD" line (spec 0172, Decision 30: WHO · CARD
+ * once, the sentence without them).
+ */
+export function earlierWords(row: DecisionEarlier): string {
+  return `Sacrificed ${andList(row.cards.map((c) => c.name))}.`;
 }
 
 /**
@@ -427,11 +455,8 @@ export function EarlierLines({
             <div className="gs-reveal-who">
               {who?.face}
               <div>
-                <span className="gs-reveal-by">
-                  {name}
-                  {source ? `, with ${source}` : ""}
-                </span>
-                <p className="gs-reveal-said gs-earlier-said">{earlierWords(name, row)}</p>
+                <span className="gs-reveal-by">{source ? `${name} · ${source}` : name}</span>
+                <p className="gs-reveal-said gs-earlier-said">{earlierWords(row)}</p>
               </div>
             </div>
             <ul className="gs-earlier-cards">
@@ -454,18 +479,38 @@ export function EarlierLines({
 
 /**
  * Spec 0109, item 5 -- a target question gets the short window (title and
- * "Choose a creature ..." only) when it is for the asked player's own spell
- * and that spell's big card is on screen: the snapshot's `casting` entry,
- * this seat's, the spell the question is about (PROTO-006: from the board
- * and the decision, never from the words). A trigger or an ability has no
- * big card, a copy has its own window, and a mode of a modal spell keeps
- * its line (the big card shows every mode: `arrange.targets.mode`).
+ * "Choose a target creature ..." only) when it is for the asked player's own
+ * spell and that spell's big card is on screen: the snapshot's `casting`
+ * entry, this seat's, the spell the question is about (PROTO-006: from the
+ * board and the decision, never from the words). Spec 0172 (Decision 31):
+ * a mode of a modal spell too (Abrade: the big card shows its modes), in
+ * the choice window as in the table's (Counterspell), and an equip (its
+ * title "Equip Bonesplitter" says it all). A trigger or another ability of
+ * a battlefield card keeps its sentence: it has no big card.
  */
 export function shortTargetWindow(decision: Decision, board: Snapshot): boolean {
-  if (decision.kind !== "chooseTargetsFor" || decision.about?.kind !== "spell") return false;
-  if (decision.actedForSeat !== board.seat || decision.arrange?.targets?.mode) return false;
+  if (decision.kind !== "chooseTargetsFor" || decision.actedForSeat !== board.seat) return false;
+  if (decision.about?.keyword) return true;
+  if (decision.about?.kind !== "spell") return false;
   const name = decision.about.name;
   return board.casting.some((c) => c.seat === board.seat && c.name === name);
+}
+
+/** Spec 0172 -- the target words of a question, with this part's own facts from the game. */
+function wordsOf(decision: Decision, name: string | null) {
+  return decision.kind === "chooseTargetsFor"
+    ? targetWords(decision.prompt, name, decision.arrange?.targets ?? null)
+    : null;
+}
+
+/** Spec 0172 (Decision 31) -- "Next, you'll pay its cost: ..." on its own line. */
+function CostLine({ decision }: { decision: Decision }) {
+  const line = decision.kind === "chooseTargetsFor" ? costLine(decision.prompt) : null;
+  return line ? (
+    <p className="gs-win-prompt gs-cost-next">
+      <ManaText text={line} />
+    </p>
+  ) : null;
 }
 
 /**
@@ -479,8 +524,8 @@ export function TableQuestionWindow(props: Common) {
   // Amendment 20: when the question doesn't say, the card resolving on the stack.
   const name = decision.about?.name ?? source?.name ?? board.stack[0]?.name ?? null;
   const title = props.heading;
-  // Spec 0055: a target window says what the card will do, and what to click.
-  const words = decision.kind === "chooseTargetsFor" ? targetWords(decision.prompt, name) : null;
+  // Spec 0055: a target window says what the card will do, and what to choose.
+  const words = wordsOf(decision, name);
   // Spec 0109, item 5 (canvas "5", option A) -- beside your own spell's big
   // card the card says what it does: the window says only what to do.
   const short = words !== null && shortTargetWindow(decision, board);
@@ -501,7 +546,7 @@ export function TableQuestionWindow(props: Common) {
       kind={decision.kind}
       picture={
         source && !beingCast(board, decision, source) ? (
-          <Picture card={source} artUrl={artUrl} />
+          <Picture card={source} artUrl={artUrl} onInspect={props.onInspect ?? null} />
         ) : null
       }
       lead={
@@ -535,6 +580,7 @@ export function TableQuestionWindow(props: Common) {
           <ManaText text={words?.said ?? promptOf(decision) ?? ""} />
         </p>
       )}
+      <CostLine decision={decision} />
       {payLine(decision) && (
         <p className="gs-win-prompt gs-pay-then">
           <ManaText text={payLine(decision) ?? ""} />
@@ -654,8 +700,11 @@ export function ChoiceWindow(props: Common) {
     const q = query.trim().toLowerCase();
     return q ? choices.filter((o) => (o.label ?? "").toLowerCase().includes(q)) : choices;
   }, [choices, query]);
-  // Spec 0055: a target list says what the card will do, and what to pick.
-  const words = decision.kind === "chooseTargetsFor" ? targetWords(decision.prompt, name) : null;
+  // Spec 0055: a target list says what the card will do, and what to choose.
+  const words = wordsOf(decision, name);
+  // Spec 0172 (Decision 31) -- beside your own spell's big card (Counterspell),
+  // the choice window drops the card's sentence too.
+  const short = words !== null && shortTargetWindow(decision, board);
   // The game's hint ("not cast, nothing paid"), and the table as the
   // other way to answer when it can.
   const hint = [
@@ -668,7 +717,7 @@ export function ChoiceWindow(props: Common) {
       : words
         ? ""
         : plainHint(decision.kind, decision.options.length, decision.mandatory),
-    question.onBoard.size > 0 ? "Or click a highlighted card or player on the table." : "",
+    question.onBoard.size > 0 ? "Or choose a highlighted card or player on the battlefield." : "",
   ]
     .filter(Boolean)
     .join(" ");
@@ -709,16 +758,17 @@ export function ChoiceWindow(props: Common) {
         kind={decision.kind}
         picture={
           source && !beingCast(board, decision, source) ? (
-            <Picture card={source} artUrl={artUrl} />
+            <Picture card={source} artUrl={artUrl} onInspect={props.onInspect ?? null} />
           ) : null
         }
         actions={pass}
       >
-        {(words?.said ?? promptOf(decision)) && (
+        {!short && (words?.said ?? promptOf(decision)) && (
           <p className="gs-win-prompt gs-question-prompt decision-prompt">
             <ManaText text={words?.said ?? promptOf(decision) ?? ""} />
           </p>
         )}
+        <CostLine decision={decision} />
         {colours ? (
           <ul className="gs-win-list gs-win-colours">
             {choices.map((o) => {
@@ -782,7 +832,8 @@ export function ChoiceWindow(props: Common) {
       title={title}
       titleClass="gs-question-title"
       kind={decision.kind}
-      prompt={decision.prompt}
+      // Spec 0172 (Decision 31) -- beside your own spell's big card, only what to choose.
+      prompt={short ? words.choose : decision.prompt}
       actions={pass}
     >
       {choices.length > SEARCH_FROM && (
@@ -1142,7 +1193,9 @@ export function NameWindow(
         </p>
       )}
       {layout.objects.length > 0 && (
-        <p className="gs-win-prompt">Click a card on the table, or search for any other name.</p>
+        <p className="gs-win-prompt">
+          Choose a card on the battlefield, or search for any other name.
+        </p>
       )}
       <input
         className="gs-win-search gs-name-search"

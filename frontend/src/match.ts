@@ -58,6 +58,12 @@ export interface DecisionOption {
    * it as its own small button under the attacker (`fight.attacker`).
    */
   fight?: DamageFight | null;
+  /**
+   * Spec 0172 (Phase 12 Standard 3, proposal 3d rule 2) -- a yes/no
+   * question's yes or no, from the worker; absent for any other option. The
+   * page never tells them apart by a label's first word.
+   */
+  role?: "yes" | "no" | null;
 }
 
 /**
@@ -389,6 +395,13 @@ export interface TargetsLayout {
    * mode's line. From the game, never from the words.
    */
   mode?: boolean;
+  /**
+   * Spec 0172 (Decision 31) -- this part's own damage when it is a fixed
+   * number (Arc Trail: 2, then 1), and whether it must be another target
+   * than the parts before it ("any other target"). From the game.
+   */
+  damage?: number;
+  other?: boolean;
 }
 
 /**
@@ -456,6 +469,8 @@ export interface DecisionAbout {
    */
   pay?: string | null;
   then?: string | null;
+  /** Spec 0172 (Decision 31) -- an equip or fortify ability, by its keyword ("Equip"). */
+  keyword?: string | null;
 }
 
 /** What one search matched: the best few, and how many there were. */
@@ -782,6 +797,12 @@ export interface SnapshotReveal {
    * same window. Each is a whole report (its own key, stamp and cards).
    */
   gathered?: SnapshotReveal[];
+  /**
+   * Spec 0172 (Decision 30) -- how many open reports are older than the
+   * ones sent: the column's "N earlier · in the play log" link. The page
+   * adds the ones it does not show itself.
+   */
+  earlier?: number;
 }
 
 /** Spec 0075 -- one picture in a report window that is not a card. */
@@ -2089,6 +2110,9 @@ function asAction(value: unknown, nested = false): SnapshotReveal | null {
     ...(asString(row["byWords"]) ? { byWords: asString(row["byWords"])! } : {}),
     ...(marks.length ? { marks } : {}),
     ...(gathered.length ? { gathered } : {}),
+    ...(!nested && (asNumber(row["earlier"]) ?? 0) > 0
+      ? { earlier: asNumber(row["earlier"])! }
+      : {}),
   };
 }
 
@@ -2797,6 +2821,8 @@ function asTargets(value: unknown): TargetsLayout | null {
     more: asNumber(v["more"]) ?? 0,
     cancel: asString(v["cancel"]),
     ...(v["mode"] === true ? { mode: true } : {}),
+    ...((asNumber(v["damage"]) ?? 0) > 0 ? { damage: asNumber(v["damage"])! } : {}),
+    ...(v["other"] === true ? { other: true } : {}),
   };
 }
 
@@ -3124,6 +3150,7 @@ function asAbout(value: unknown): DecisionAbout | null {
     // Spec 0061, item 5.
     ...(pairs["pay"] ? { pay: pairs["pay"] } : {}),
     ...(pairs["then"] ? { then: pairs["then"] } : {}),
+    ...(pairs["keyword"] ? { keyword: pairs["keyword"] } : {}),
   };
 }
 
@@ -3156,6 +3183,7 @@ function asOptions(value: unknown): DecisionOption[] {
       types: asString(row["types"]),
       use: asUse(row["use"]),
       fight: asFight(row["fight"]),
+      ...(row["role"] === "yes" || row["role"] === "no" ? { role: row["role"] } : {}),
     });
   }
   return options;

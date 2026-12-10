@@ -109,6 +109,14 @@ export function serverWasUpdated(match: MatchView, stopping = false): boolean {
  * a name is the only interpretation allowed, and it uses the
  * participant list the page already holds.
  */
+/**
+ * Spec 0172 (Phase 12 Standard 3, Decision 33) -- a game that failed: the
+ * Game over banner's sub-line and the result's sentence, word for word as
+ * the owner chose them. The admins' record has the details.
+ */
+export const FAILED_WORDS =
+  "Something went wrong, so this game has no winner. The admins have the details.";
+
 export function resultText(
   match: MatchView,
   mySeat: number | null,
@@ -119,7 +127,8 @@ export function resultText(
   if (match.status === "FAILED_RUNTIME" || match.outcome?.kind === "FAILED") {
     // §6.154 — not a loss for anybody. A match that stopped is a
     // fault, and recording a winner for it would be a lie.
-    return "The game stopped before it finished. Nobody won it.";
+    // Spec 0172 (Decision 33) -- the owner's words, exactly.
+    return FAILED_WORDS;
   }
   const outcome = match.outcome;
   if (!outcome) return "The game is over.";
@@ -406,9 +415,9 @@ export function hintFor(kind: string, options: number, mandatory = false): strin
     case "assignCombatDamage":
       return "Assign the damage one point at a time. The game assigns none of it for you.";
     case "exertAttackers":
-      return "Click each attacker to exert, one at a time. Pass when you are done.";
+      return "Choose each attacker to exert, one at a time. Pass when you are done.";
     case "enlistAttackers":
-      return "Click each attacker to enlist, one at a time. Pass when you are done.";
+      return "Choose each attacker to enlist, one at a time. Pass when you are done.";
     case "chooseCounterType":
       // The prompt above already names the card, because Forge
       // wrote it. What this adds is that the kind MATTERS: these
@@ -453,7 +462,7 @@ export function hintFor(kind: string, options: number, mandatory = false): strin
       // Says where the list came from, because this is the one
       // family of choices that is NOT about anything on the
       // board: the list is Forge's, not the page's (P6-AH).
-      return "Choose one of these. None of them is a card on the board.";
+      return "Choose one of these. None of them is a card on the battlefield.";
     case "chooseBinary":
       // The call is yours; the flip is not. Worth saying, because
       // a player who calls heads and loses should know the game
@@ -464,19 +473,19 @@ export function hintFor(kind: string, options: number, mandatory = false): strin
       // the top", "closest to the bottom" — because that is the
       // entire decision, and a list of cards with no end named
       // reads as a choice of ONE rather than a sort.
-      return "Pick them one by one, in order. You have to put them all in order.";
+      return "Choose them one by one, in order. You have to put them all in order.";
     case "chooseEntitiesForEffect":
       // Several, one click at a time. The prompt carries the
       // count -- how many more are needed, or how many more are
       // allowed -- so this says what the clicking IS.
-      return "Pick them one at a time. The line above says how many more.";
+      return "Choose them one at a time. The line above says how many more.";
     case "choosePermanentsToSacrifice":
     case "choosePermanentsToDestroy":
       // Spec 0001: an edict asks YOU about your own, even on the
       // other player's spell -- so this says whose choice it is.
       // Asked even with one to choose (0001 D2): you see what you
       // lose before it goes.
-      return "It is your choice: click one of yours on the board.";
+      return "It is your choice: choose one of yours on the battlefield.";
     case "announceRequirements":
       // Says what the number COSTS, because that is the part a
       // list of numbers does not show. Not "the list stops at
@@ -520,7 +529,7 @@ export function hintFor(kind: string, options: number, mandatory = false): strin
     case "chooseCardsForCost":
       // An "unless you pay" while something resolves: passing is a real
       // answer -- the line above says what happens then.
-      return "Pick the cards to pay with. The line above says what happens if you do not pay.";
+      return "Choose the cards to pay with. The line above says what happens if you do not pay.";
     case "chooseOptionalCosts":
       return "Pay it as you cast the spell, or choose No to cast it without.";
     // Phase 9 Amendment 20: the kinds whose window already says it all --
@@ -705,31 +714,50 @@ function countWord(count: string): string {
 const VERBS =
   /^(deal|destroy|return|exile|gain|get|lose|tap|untap|sacrifice|counter|draw|put|create|fight|attach|copy|choose|reveal|discard|mill|shuffle|regenerate|prevent|transform|goad|double|cast|block|attack)$/i;
 
-export function targetWords(prompt: string | null, name: string | null): TargetWords | null {
+/**
+ * Spec 0172 (Phase 12 Standard 3, Decisions 29 and 31) -- the words keep
+ * what the rules say exactly: "target", "may", "up to" and each count; the
+ * instruction is "Choose ..." (never "Click" or "pick"); "any target" is any
+ * creature, player, planeswalker or battle, so it is said as the card says
+ * it. [part] is this target's own facts from the game (Arc Trail's 2 damage
+ * to any target, then 1 to any other target).
+ */
+export function targetWords(
+  prompt: string | null,
+  name: string | null,
+  part: { damage?: number; other?: boolean } | null = null,
+): TargetWords | null {
   if (!prompt) return null;
   let sentence = prompt.trim();
+  // Spec 0172 -- the cost that follows is its own line (`costLine`), not the sentence's.
+  sentence = sentence.replace(/\s*Next, you'll pay its cost:.*$/s, "").trim();
   // The worker's "Mogg Fanatic: It deals ..." form: the name, then the effect.
   if (name && sentence.startsWith(`${name}: `)) sentence = sentence.slice(name.length + 2);
   if (name) sentence = sentence.replace(/^(It|it) /, `${name} `);
   if (!/\btarget\b/i.test(sentence)) return null;
 
-  // What to click: the words after the first "target" (or "any target").
+  // What to choose: the words after the first "target" (or "any target").
   let hint: string;
-  if (/\bany target\b/i.test(sentence)) {
-    hint = "Click any creature, player or planeswalker.";
+  if (part?.other && /\bany (?:other )?target\b/i.test(sentence)) {
+    hint = "Choose any other target.";
+  } else if (/\bany target\b/i.test(sentence)) {
+    hint = "Choose any target.";
   } else {
-    const after = sentence.slice(sentence.search(/\btarget\b/i) + "target ".length);
+    const at = sentence.search(/\btarget\b/i);
+    const after = sentence.slice(at + "target ".length);
     const count = /\b(two|three|four|five|\d+|up to \w+) target\b/i.exec(sentence)?.[1];
+    const other = /\banother target\b/i.test(sentence);
     const noun = readNoun(after, !count || /^(up to )?one$/i.test(count));
+    const lead = count ? `${countWord(count)} target` : other ? "another target" : "a target";
     hint =
       noun === null
-        ? "Click a highlighted card."
+        ? "Choose a highlighted card."
         : noun
-          ? `Click ${count ? countWord(count) : article(noun)} ${noun}.`
-          : "Click a highlighted card or player.";
+          ? `Choose ${lead} ${noun}.`
+          : "Choose a highlighted card or player.";
   }
 
-  const said = capital(plainTargets(sentence));
+  const said = capital(sentence);
 
   // The action: the sentence after the card's name ("may" set aside), its
   // verb made an instruction, cut before "to ..." or "until ...".
@@ -754,14 +782,49 @@ export function targetWords(prompt: string | null, name: string | null): TargetW
     const at = action.indexOf(cut);
     if (at > 0 && action.slice(0, at).trim().includes(" ")) action = action.slice(0, at);
   }
+  // Spec 0172 -- this part's own amount, when the game says it (Arc Trail's 2, then 1).
+  if (part?.damage) action = `Deal ${part.damage} damage`;
   const title = action.length > 0 && action.length <= TITLE_MOST ? capital(action) : null;
   return {
     title,
     said,
     hint,
-    choose: hint.replace(/^Click /, "Choose "),
-    decline: optional && title ? `Don't ${title.charAt(0).toLowerCase()}${title.slice(1)}` : null,
+    choose: hint,
+    // Decision 31 (canvas option c): "Don't deal damage" -- the decline names the act, not its amount.
+    decline:
+      optional && title ? `Don't ${lowerFirst(title.replace(/\b\d+ (?=damage\b)/, ""))}` : null,
   };
+}
+
+const lowerFirst = (text: string) => text.charAt(0).toLowerCase() + text.slice(1);
+
+/**
+ * Spec 0172 (Decision 31) -- a target question's title: an equip by its
+ * keyword and card ("Equip Bonesplitter", never the sentence twice), else
+ * the action its words say ("Deal 2 damage"), else null.
+ */
+export function targetTitle(decision: {
+  kind: string;
+  prompt: string | null;
+  about?: { name: string; keyword?: string | null } | null;
+  arrange?: { targets?: { damage?: number; other?: boolean } | null } | null;
+}): string | null {
+  if (decision.kind !== "chooseTargetsFor") return null;
+  const about = decision.about ?? null;
+  if (about?.keyword) return `${about.keyword} ${about.name}`;
+  return (
+    targetWords(decision.prompt, about?.name ?? null, decision.arrange?.targets ?? null)?.title ??
+    null
+  );
+}
+
+/**
+ * Spec 0172 (Decision 31) -- "Next, you'll pay its cost: ..." on its own
+ * line, after the target words; null when the prompt has none.
+ */
+export function costLine(prompt: string | null): string | null {
+  const m = /Next, you'll pay its cost:.*$/s.exec(prompt ?? "");
+  return m ? m[0].trim() : null;
 }
 
 /**

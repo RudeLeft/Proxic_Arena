@@ -128,7 +128,8 @@ final class CombatChoices {
                             "declareAttackers",
                             offered,
                             false,
-                            "Choose a creature to attack with, or pass to stop attacking.",
+                            // Spec 0172 (proposal 3c row 13) -- one line everywhere.
+                            ATTACK_PROMPT,
                             pending -> host.publishDecision(pending, labels));
 
             if (DecisionGate.PASS.equals(choice)) {
@@ -166,6 +167,12 @@ final class CombatChoices {
             combat.addAttacker(chosen, defender);
         }
     }
+
+    /** Spec 0172 (Phase 12 Standard 3, proposal 3c row 13) -- the attack question's one line. */
+    static final String ATTACK_PROMPT = "Choose attackers, then what they attack.";
+
+    /** Spec 0172 -- the block question's line, in the attack's shape. */
+    static final String BLOCK_PROMPT = "Choose blockers, then what they block.";
 
     /** AMENDMENT 13 — every creature still offered attacks, in one answer. */
     static final String ALL_ATTACK = "attackers:all";
@@ -208,9 +215,9 @@ final class CombatChoices {
      * Spec 0113 (W1-264, W1-336) -- Forge's reason, without its card numbers;
      * a menace attacker blocked by one creature ([menace] the attackers with
      * menace, by name): "Boggart Brute has menace: block it with two or more
-     * creatures." Too few blockers otherwise: "Not allowed: ... can't be
-     * blocked by just one creature." (or "by only two creatures"); any other
-     * reason: "Not allowed: " and Forge's reason.
+     * creatures." Too few blockers otherwise: "... can't be blocked by just
+     * one creature." (or "by only two creatures"); any other reason (spec
+     * 0172): "That block isn't allowed: " and Forge's reason, recorded.
      */
     static String blockRefused(String problem, java.util.Set<String> menace) {
         String plain = problem.replaceAll("\\s\\(\\d+\\)", "").trim();
@@ -221,10 +228,13 @@ final class CombatChoices {
             if (menace.contains(attacker)) {
                 return attacker + " has menace: block it with two or more creatures.";
             }
-            return "Not allowed: " + attacker + " can't be blocked by " + (n == 1 ? "just one creature"
+            return attacker + " can't be blocked by " + (n == 1 ? "just one creature"
                     : "only " + PlainWords.count(n, "creature")) + ".";
         }
-        return "Not allowed: " + plain;
+        // Spec 0172 (proposal 3c row 15, 3d rule 4) -- no pattern for Forge's
+        // reason: its words, said as ours, and recorded for the discovery list.
+        PlainWords.recordFallback("blockRefused", null, plain);
+        return "That block isn't allowed: " + plain;
     }
 
     /** Forge's verdict on the whole block, with Forge's own reason when it refuses. */
@@ -348,7 +358,8 @@ final class CombatChoices {
                             "declareBlockers",
                             offered,
                             false,
-                            "Choose a creature to block with, or pass to take the damage.",
+                            // Spec 0172 (proposal 3c row 13) -- the blockers' line in the same shape.
+                            BLOCK_PROMPT,
                             pending -> host.publishDecision(pending, labels));
 
             if (DecisionGate.PASS.equals(choice)) {
@@ -819,7 +830,7 @@ final class CombatChoices {
                 String id = "damage:card:" + blocker.getId();
                 byId.put(id, blocker);
                 labels.put(id, describe(blocker)
-                        + " · " + assigned.getOrDefault(blocker, 0) + " damage so far");
+                        + ": " + assigned.getOrDefault(blocker, 0) + " damage so far");
             }
             // A null key is Forge's way of saying "the defending player".
             // Trample reaches them only once every blocker has lethal
@@ -830,7 +841,7 @@ final class CombatChoices {
             if ((trampleOver && allLethal(attacker, blockers, assigned)) || (divides && defender != null)) {
                 labels.put("damage:defender", String.valueOf(defender)
                         // Spec 0113 (W1-221) -- "(trample)" only when it is trample.
-                        + " · " + assigned.getOrDefault(null, 0) + " damage so far"
+                        + ": " + assigned.getOrDefault(null, 0) + " damage so far"
                         + (trampleOver && allLethal(attacker, blockers, assigned) ? " (trample)" : ""));
             }
 

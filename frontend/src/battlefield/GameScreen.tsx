@@ -93,7 +93,7 @@ import {
   SERVER_UPDATE_TITLE,
   SERVER_UPDATE_WORDS,
   serverWasUpdated,
-  targetWords,
+  targetTitle,
 } from "../matchText";
 import { Board, CardFace, counterWords, figure, lookOf, shortType, type PiledCard } from "./Board";
 import {
@@ -682,7 +682,7 @@ export function GameScreen({
       matchId: match.matchId,
       opponent: them?.name ?? "your opponent",
       turn: board.turn,
-      // Spec 0114 W2-080: never the raw phase, never "their’s turn".
+      // Spec 0114 W2-080: never the raw phase, never "their's turn".
       whose: whoseTurnWords(board.activeSeat === board.seat, them?.name),
       step: STEPS.find((s) => s.phases.includes(board.phase))?.label ?? "",
       cards: [...new Set(names)].sort(),
@@ -1094,12 +1094,13 @@ export function GameScreen({
   const [listOpen, setListOpen] = useQuestionState(asking, false);
 
   // PHASE_09 W-06 (owner 2026-10-30) -- what the player chose to answer
-  // once for many copies of one trigger: "Same target for all" (ticked to
-  // start) and "Yes to all".
+  // once for many copies of one trigger: one target for them all, and "Yes
+  // to all". Spec 0172 (Decision 32): no tick box -- the target chosen aims
+  // every copy unless the player chose "Choose each one".
   const [copies, setCopies] = useState<Copies | null>(null);
-  // Spec 0131 -- ticked afresh for each first copy's question, from its
-  // first render (kept with its question).
-  const [sameTarget, setSameTarget] = useQuestionState(asking, true);
+  // Spec 0172 -- "Choose each one", for this first copy's question alone
+  // (kept with its question, spec 0131).
+  const [eachCopy, setEachCopy] = useQuestionState(asking, false);
   // The last question answered, by the player or for them: never twice.
   const answered = useRef<number | null>(null);
 
@@ -1122,14 +1123,17 @@ export function GameScreen({
         const card = decision.options.find((o) => o.actionId === actionId)?.objectId;
         if (card) setHandOrder((list) => [...list, card]);
       }
-      // The first copy's target, however it was chosen (bubble or board).
+      // The first copy's target, however it was chosen (window or battlefield).
       if (actionId && isCopyTarget(decision) && (decision.about?.copy ?? 1) === 1) {
         const chosen = decision.options.find((o) => o.actionId === actionId);
+        const declined = actionId === decision.arrange?.targets?.cancel;
         setCopies({
           name: decision.about!.name,
-          target: sameTarget ? (chosen?.objectId ?? null) : null,
+          target: eachCopy || declined ? null : (chosen?.objectId ?? null),
           yesLeft: 0,
           noLeft: 0,
+          // Spec 0172 -- "Don't ..." on the first copy declines them all.
+          ...(declined && !eachCopy ? { decline: true } : {}),
         });
       }
       // §6.132: the question stays on screen until the server says it was
@@ -1139,7 +1143,7 @@ export function GameScreen({
       setOffer(null);
       socketRef.current?.answer(decision.decisionId, actionId);
     },
-    [decision, sameTarget, refusedWhilePaused, setSelected, setOffer],
+    [decision, eachCopy, refusedWhilePaused, setSelected, setOffer],
   );
 
   // PHASE_09 W-05, W-06 -- answers the player already gave: the same
@@ -1984,7 +1988,7 @@ export function GameScreen({
           if (move.left.length > 0) {
             setMarked(move.left);
             setCombatNote(
-              move.why ?? `${nameOf(board, move.left[0]!)} can't go there. Still selected.`,
+              move.why ?? `${nameOf(board, move.left[0]!)} can't go there. Still chosen.`,
             );
           }
           if (move.answer) answer(move.answer);
@@ -2093,7 +2097,7 @@ export function GameScreen({
     if (!move.plan && move.left.length > 0) {
       setMarked(move.left);
       setCombatNote(
-        move.why ?? `${nameOf(board, move.left[0]!)} can't go there. The rest are still selected.`,
+        move.why ?? `${nameOf(board, move.left[0]!)} can't go there. The rest are still chosen.`,
       );
     }
     if (move.answer) answer(move.answer);
@@ -2283,9 +2287,18 @@ export function GameScreen({
   const trayShowsReveal =
     !!decision &&
     (trayOf(decision) === "split" || trayOf(decision) === "piles" || trayOf(decision) === "hidden");
+  // Spec 0172 (Decision 30) -- reports closed one by one (their ×), by stamp:
+  // the page's own; the worker forgets them when the whole column is closed.
+  const [closedOne, setClosedOne] = useState<{ key: string; stamps: ReadonlySet<number> }>({
+    key: "",
+    stamps: new Set(),
+  });
+  const closedOneNow = closedOne.key === closedKey ? closedOne.stamps : undefined;
+  // Spec 0172 -- the column's "N earlier · in the play log" opens the log.
+  const [logAsk, setLogAsk] = useState(0);
   // Spec 0088 (Q3 C) -- the reports not closed yet: the newest, and the
   // older ones gathered with it (each its own stamp).
-  const openAction = openReports(reportBoard?.action ?? null, closedNow);
+  const openAction = openReports(reportBoard?.action ?? null, closedNow, closedOneNow);
   // Phase 9 Amendment 12 -- a report of who did what, or a plain reveal:
   // whichever came last.
   const latestTray =
@@ -2352,6 +2365,19 @@ export function GameScreen({
     }
     if (!board?.spectator) socketRef.current?.reportsClosed(upTo);
   };
+  /** Spec 0172 (Decision 30) -- one report's ×: that one leaves the column; the last one closes them all. */
+  const closeOneReport = (shown: SnapshotReveal, one: SnapshotReveal) => {
+    const left = [...(shown.gathered ?? []), shown].filter((r) => r.key !== one.key);
+    if (left.length === 0 || !one.stamp) {
+      closeReports(shown);
+      return;
+    }
+    const stamp = one.stamp;
+    setClosedOne((previous) => ({
+      key: closedKey,
+      stamps: new Set([...(previous.key === closedKey ? previous.stamps : []), stamp]),
+    }));
+  };
   // Phase 9 Amendment 12 -- a report's acting player: their picture and
   // name. Spec 0088 (Q3 C) -- each gathered row has its own (smaller).
   // Spec 0168: the acting player M 56, a gathered row's XS 28 (QuestionWindows).
@@ -2362,7 +2388,7 @@ export function GameScreen({
           name:
             actingSeat === board?.seat && !board?.spectator
               ? "You"
-              : (board?.players.find((p) => p.seat === actingSeat)?.name ?? "A player"),
+              : (board?.players.find((p) => p.seat === actingSeat)?.name ?? "Your opponent"),
           face: (
             <span className="gs-reveal-face">
               <Avatar
@@ -2555,18 +2581,17 @@ export function GameScreen({
               binaryTitle(decision) ??
               targetsTitle(
                 decision,
-                // Spec 0055: the action ("Deal 1 damage"), when the card's words say.
-                (decision.kind === "chooseTargetsFor"
-                  ? targetWords(decision.prompt, decision.about?.name ?? null)?.title
-                  : null) ??
-                  headingOf(decision) ??
-                  headingFor(decision.kind),
+                // Spec 0055: the action ("Deal 1 damage"), when the card's words say;
+                // spec 0172: an equip's "Equip Bonesplitter".
+                targetTitle(decision) ?? headingOf(decision) ?? headingFor(decision.kind),
               )),
       passWord: passWordFor(decision, question, listOpen),
       artUrl,
       onAnswer: answer,
       // Spec 0112 -- the earlier sacrifices' medallions, as the reports draw them.
       whoOf: actingAs,
+      // Spec 0172 (Decision 31) -- the window's small picture opens the close-up.
+      onInspect: setInspecting,
     };
     // W-12 (Amendment 16): naming a card, beside the card asking.
     if (decision.kind === "chooseCardName" && decision.searchable && decision.arrange?.name) {
@@ -2652,6 +2677,7 @@ export function GameScreen({
           geometry={geometry}
           busy={busy}
           artUrl={artUrl}
+          onInspect={setInspecting}
           onAnswer={(id) => answer(id === PASS_ANSWER ? null : id)}
           onYesToAll={(count, actionId) => {
             setCopies((previous) => ({
@@ -2683,10 +2709,12 @@ export function GameScreen({
           anchor={anchor}
           geometry={geometry}
           busy={busy}
-          same={sameTarget}
+          each={eachCopy}
           artUrl={artUrl}
-          onSame={setSameTarget}
+          onEach={() => setEachCopy(true)}
           onAnswer={answer}
+          onDeclineAll={answer}
+          onInspect={setInspecting}
         />
       );
     }
@@ -3110,7 +3138,7 @@ export function GameScreen({
                       lines={catchUp.away}
                       geometry={geometry}
                       nameOf={(seat) =>
-                        board?.players.find((p) => p.seat === seat)?.name ?? `Seat ${seat}`
+                        board?.players.find((p) => p.seat === seat)?.name ?? "Your opponent"
                       }
                       mySeat={board?.seat ?? 0}
                       artUrl={artUrl}
@@ -3148,6 +3176,11 @@ export function GameScreen({
                       atTop={windowed}
                       artUrl={artUrl}
                       onClose={() => closeReports(reveal)}
+                      onCloseOne={(one) => closeOneReport(reveal, one)}
+                      onEarlier={() => {
+                        setChatOpen(true);
+                        setLogAsk((n) => n + 1);
+                      }}
                       drainMs={holdingWindow === reveal.key ? RESTART_HOLD_MS : null}
                     />
                   )}
@@ -3407,6 +3440,7 @@ export function GameScreen({
             handCount={board.hand.length}
             logOnly={watching}
             onInspect={inspectFromLog}
+            logAsk={logAsk}
           />
         )}
       </section>
@@ -3616,11 +3650,11 @@ function StepLadderView({
   // sign; the approved words are back (Phase 12 Canvas 3, Decision 17).
   const whose = board.spectator
     ? board.activeName
-      ? `${board.activeName}’s turn`
+      ? `${board.activeName}'s turn`
       : "Their turn"
     : mine
       ? "Your turn"
-      : "Opponent’s turn";
+      : "Opponent's turn";
   const part = combatPart(board.phase);
   // The passed gems fill in order as the gem goes over them.
   const delayOf = (i: number) =>
@@ -5113,7 +5147,7 @@ function Rail({
       <Coin emblem="ask" />
       <span className="gs-act-text">
         <span className="gs-waiting-word">Your answer</span>
-        <span className="gs-waiting-sub">Your choice is above the board</span>
+        <span className="gs-waiting-sub">Your choice is on the battlefield</span>
       </span>
     </div>
   );
@@ -5487,8 +5521,8 @@ function QuestionBar({
           {onBoardCount > 0 && (
             <p className="gs-question-hint">
               {question.context === "priority"
-                ? "Click a card to see what it can do."
-                : "Click a highlighted card or player to choose it."}
+                ? "Choose a card to see what it can do."
+                : "Choose a highlighted card or player."}
             </p>
           )}
           {question.listed.length > 0 && (
@@ -5595,7 +5629,7 @@ function ResultBanner({
         {over.word}
       </h2>
       <p className="gs-over-why" aria-hidden="true">
-        {[over.sub, over.turn].filter(Boolean).join(" · ")}
+        {overWhy(over.sub, over.turn)}
       </p>
       <p id="gs-over-text" className="pa-visually-hidden">
         {sentence}
@@ -5649,11 +5683,11 @@ export function markedWords(
   kind: string,
 ): { word: string; sub: string; aria: string } {
   const verb = kind === "declareAttackers" ? "attack" : "block";
-  const word = `${capitalNumber(marked)} selected`;
+  const word = `${capitalNumber(marked)} chosen`;
   return {
     word,
-    sub: `Click what they ${verb}, or press Esc to unselect them`,
-    aria: `${word}. Click what they ${verb}, or press Escape to unselect them.`,
+    sub: `Choose what they ${verb}, or press Esc to take them back`,
+    aria: `${word}. Choose what they ${verb}, or press Escape to take them back.`,
   };
 }
 
@@ -5668,7 +5702,7 @@ export function resolveWords(
 ): { word: string; sub: string; aria: string } {
   return {
     word: `Resolves in ${countdown}`,
-    sub: `${name ? owned("Your ", name) : "Yours"}. Click to resolve it now.`,
+    sub: `${name ? owned("Your ", name) : "Yours"}. Choose it to resolve it now.`,
     aria: `Pass: Resolve ${name ?? "it"} now, or in ${countWords(countdown, "second")}.`,
   };
 }
@@ -5694,9 +5728,9 @@ export function combatWords(
     return attacking.length > 0
       ? {
           word: `Attack with ${numberWord(attacking.length)}`,
-          sub: `${totalPower(attacking)} power. Select more, or click one to take it back.`,
+          sub: `${totalPower(attacking)} power. Choose more, or click one to take it back.`,
         }
-      : { word: "No attacks", sub: "Select creatures, then click what they attack" };
+      : { word: "No attacks", sub: "Choose attackers, then what they attack" };
   }
   const n = board.battlefield.filter((c) => c.blocking && c.seat === mySeat).length;
   const through = unblockedPower(board);
@@ -5705,10 +5739,10 @@ export function combatWords(
         word: `Block with ${numberWord(n)}`,
         sub:
           through === null
-            ? "Select more, or click a blocker to take it back"
+            ? "Choose more, or click a blocker to take it back"
             : `${through} power still gets through`,
       }
-    : { word: "No blocks", sub: "Select creatures, then click what they block" };
+    : { word: "No blocks", sub: "Choose blockers, then what they block" };
 }
 
 /**
@@ -6523,7 +6557,7 @@ export function ZoneViewer({
                   {copies > 1 && <span className="gs-ztray-many">×{copies}</span>}
                   {aimed?.ids.has(card.id) && <Sight theirs={aimed.theirs} />}
                 </button>
-                {notes.length > 0 && <span className="gs-ztray-note">{notes.join(" · ")}</span>}
+                {notes.length > 0 && <span className="gs-ztray-note">{notes.join(", ")}</span>}
               </li>
             );
           })}
@@ -6849,7 +6883,7 @@ function SwitchSides({ from, onSwitch }: { from: string | null; onSwitch: () => 
       <span>
         {from ? (
           <>
-            From <b>{from}</b>’s side
+            From <b>{from}</b>'s side
           </>
         ) : (
           "From this side"
@@ -6887,7 +6921,7 @@ function SpectatorOver({
       <h2 id="gs-spectator-over-title" className="gs-spectator-over-title">
         {over.word}
       </h2>
-      <p className="gs-spectator-over-why">{[over.sub, over.turn].filter(Boolean).join(" · ")}</p>
+      <p className="gs-spectator-over-why">{overWhy(over.sub, over.turn)}</p>
       <div className="gs-spectator-over-buttons">
         <button type="button" className="gs-win-btn gs-win-btn-main" onClick={onLeave}>
           Back to the lobby
@@ -6957,4 +6991,14 @@ function placeOf(
     };
   }
   return { box: boxAt(where[`${origin.side}:${origin.zone}`], g), origin: { x: 0.5, y: 0.5 } };
+}
+
+/**
+ * Spec 0172 (Decision 29) -- the Game over banner's line under the result:
+ * why, then the turn, as sentences ("Bob conceded. Turn 7."); no middle dot
+ * (that is WHO · CARD's alone).
+ */
+export function overWhy(sub: string, turn: string): string {
+  const said = sub && !/[.!?]$/.test(sub) ? `${sub}.` : sub;
+  return [said, turn ? `${turn}.` : ""].filter(Boolean).join(" ");
 }

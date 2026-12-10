@@ -263,7 +263,7 @@ describe("F-0102-A · Karn's restart: the window holds the table; the sweep to t
     send(game2({ action: restartReport }));
     // The window first, its bar draining over 4 s; game 1's table still drawn.
     const win = c.querySelector<HTMLElement>(".gs-reveal")!;
-    expect(win.textContent).toContain("Bob restarted the game. This is game 2.");
+    expect(win.textContent).toContain("Restarted the game. This is game 2.");
     expect(c.querySelector<HTMLElement>(".gs-reveal-drain")!.style.animationDuration).toBe(
       `${RESTART_HOLD_MS}ms`,
     );
@@ -338,11 +338,11 @@ describe("F-0102-A · Karn's restart: the window holds the table; the sweep to t
       vi.advanceTimersByTime(200);
     });
     expect(sweeps(c).length).toBeGreaterThanOrEqual(5);
-    expect(c.querySelector(".gs-reveal")!.textContent).toContain("restarted the game");
+    expect(c.querySelector(".gs-reveal")!.textContent).toContain("Restarted the game");
     act(() => {
       vi.advanceTimersByTime(5000);
     });
-    expect(c.querySelector(".gs-reveal")!.textContent).toContain("restarted the game");
+    expect(c.querySelector(".gs-reveal")!.textContent).toContain("Restarted the game");
   });
 
   it("Bob's page (he restarted it, no window): the sweep at once, from the moment between the games", () => {
@@ -415,7 +415,7 @@ describe("F-0102-A · Karn's restart: the window holds the table; the sweep to t
     });
     expect(onTable(c, "card:30")).toBeNull();
     expect(sweeps(c)).toHaveLength(0);
-    expect(c.querySelector(".gs-reveal")!.textContent).toContain("restarted the game");
+    expect(c.querySelector(".gs-reveal")!.textContent).toContain("Restarted the game");
   });
 
   it("openingOf: game 2's deal after the empty table between the games, never across any other epoch change", () => {

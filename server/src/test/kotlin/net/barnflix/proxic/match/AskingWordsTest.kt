@@ -57,7 +57,7 @@ class AskingWordsTest {
     fun `an each-player sacrifice tells the next chooser, and only them`() {
         // Spec 0112: Alice (seat 2 here) chooses first; Bob (seat 1) is next.
         val asked = question("choosePermanentsToSacrifice").copy(nextSeats = listOf(1))
-        assertEquals("Choosing what to sacrifice\u00A0· you choose next", doingWord(asked, 1))
+        assertEquals("Choosing what to sacrifice. You choose next.", doingWord(asked, 1))
         // Another reader, a spectator, the reconnect path (no reader): the plain words.
         assertEquals("Choosing what to sacrifice", doingWord(asked, 3))
         assertEquals("Choosing what to sacrifice", doingWord(asked, null))

@@ -35,12 +35,21 @@ data class AdminMatchView(
     /**
      * How it ended, in a line: Forge's result, or the stored code of why
      * it stopped ("Stopped: WORKER_STOPPED"), which the page words. Admin
-     * only. Never the worker's own detail (spec 0115, W3-022): that is in
-     * the server log, written when the match stopped, and in the record.
+     * only. The worker's own detail is [failureDetail] (spec 0172; spec
+     * 0115, W3-022 had kept it to the server log and the record).
      */
     val ending: String? = null,
     /** Spec 0139 (review #14) — the turns a finished game lasted; null when unknown. */
     val turns: Int? = null,
+    /**
+     * Spec 0172 (Phase 12 Decision 33: "Makes sure that the logging on the
+     * issue is good so that the admin can determine the problem later") --
+     * for a game that stopped while it was played, the worker's record of
+     * why: the engine question, the card, the turn, the step and the stack
+     * (`failure_detail`, V016). Admin only, never a player's screen. Null for
+     * every other ending.
+     */
+    val failureDetail: String? = null,
 )
 
 @Serializable
@@ -60,7 +69,7 @@ class AdminMatches(
                 .prepareStatement(
                     """
                     SELECT m.match_id, m.status, m.created_at, m.ended_at,
-                           m.result_summary, m.failure_code,
+                           m.result_summary, m.failure_code, m.failure_detail,
                            string_agg(p.display_name_snapshot, ' vs ' ORDER BY p.seat_number) AS players,
                            string_agg(p.seat_number || '=' || p.display_name_snapshot, '|') AS seats
                       FROM match m
@@ -92,6 +101,10 @@ class AdminMatches(
                                                 seatNames(rows.getString("seats")),
                                             ),
                                         turns = turnsOf(rows.getString("status"), rows.getString("result_summary")),
+                                        failureDetail =
+                                            rows.getString("failure_detail").takeIf {
+                                                rows.getString("status") == "FAILED_RUNTIME"
+                                            },
                                     ),
                                 )
                             }
@@ -133,9 +146,8 @@ class AdminMatches(
          * that stopped at Eldrazi Monument's trigger said only "Stopped".
          *
          * Spec 0115 (W3-022): the stored code only, which the page turns
-         * into words (`admin.ts` `REASON_WORDS`). The worker's detail (a
-         * class name and a Forge method) went to the server log when the
-         * match stopped (`MatchEndings.finish`) and is never sent here.
+         * into words (`admin.ts` `REASON_WORDS`). The worker's detail goes
+         * beside it as `failureDetail` (spec 0172, Decision 33).
          */
         fun endingOf(
             status: String,

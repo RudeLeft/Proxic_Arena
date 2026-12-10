@@ -156,9 +156,9 @@ describe("the report window tells what the other player did (F-0075-A, B, C, D)"
       },
     });
     const tray = c.querySelector<HTMLElement>(".gs-reveal")!;
-    expect(tray.querySelector(".gs-reveal-by")!.textContent).toBe("Bob, with Unsummon");
+    expect(tray.querySelector(".gs-reveal-by")!.textContent).toBe("Bob · Unsummon");
     expect(tray.querySelector(".gs-reveal-said")!.textContent).toBe(
-      "Bob returned your Grizzly Bears to your hand.",
+      "Returned your Grizzly Bears to your hand.",
     );
     const shown = tray.querySelector<HTMLElement>('[data-revealed-id="action:7:0"]')!;
     expect(shown.dataset.to).toBe("hand");
@@ -179,7 +179,7 @@ describe("the report window tells what the other player did (F-0075-A, B, C, D)"
       },
     });
     const tray = c.querySelector<HTMLElement>(".gs-reveal")!;
-    expect(tray.querySelector(".gs-reveal-said")!.textContent).toBe("Bob chose white.");
+    expect(tray.querySelector(".gs-reveal-said")!.textContent).toBe("Chose white.");
     const mark = tray.querySelector<HTMLElement>('[data-mark="color"]')!;
     expect(mark).not.toBeNull();
     const picture = mark.querySelector<HTMLElement>(".gs-reveal-mark-white")!;
@@ -242,8 +242,8 @@ describe("the report window tells what the other player did (F-0075-A, B, C, D)"
       },
     });
     const tray = c.querySelector<HTMLElement>(".gs-reveal")!;
-    expect(tray.querySelector(".gs-reveal-by")!.textContent).toBe("You, with Stitch in Time");
-    expect(tray.querySelector(".gs-reveal-said")!.textContent).toBe("You flipped a coin and won.");
+    expect(tray.querySelector(".gs-reveal-by")!.textContent).toBe("You · Stitch in Time");
+    expect(tray.querySelector(".gs-reveal-said")!.textContent).toBe("Flipped a coin and won.");
     expect(tray.querySelector('[data-mark="coin"] .gs-reveal-mark-won')).not.toBeNull();
   });
 
@@ -278,7 +278,7 @@ describe("the report window tells what the other player did (F-0075-A, B, C, D)"
     });
     const tray = c.querySelector<HTMLElement>(".gs-reveal")!;
     expect(tray.querySelector(".gs-reveal-said")!.textContent).toBe(
-      "Bob looked at your hand. It has no cards.",
+      "Looked at your hand. It has no cards.",
     );
     expect(tray.querySelectorAll(".gs-reveal-cards > li")).toHaveLength(0);
   });

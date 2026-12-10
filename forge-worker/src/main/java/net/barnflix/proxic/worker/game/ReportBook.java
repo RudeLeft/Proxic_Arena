@@ -30,14 +30,23 @@ final class ReportBook<P, R> {
 
     /**
      * Spec 0088, Amendment 1 (owner 2026-11-14, "keep only 3 rows") -- the
-     * window shows at most this many older reports as rows above the newest;
-     * older ones drop off.
+     * window holds at most this many older reports beside the newest; older
+     * ones drop off. Spec 0172 (Phase 12 Standard 3, Decision 30): the page's
+     * column shows three at most (the newest and two older, reports.ts ROWS);
+     * the one more sent lets the page close one report alone (its ×) and
+     * still show three, and the ones dropped are counted ({@link #earlier})
+     * for the column's "N earlier · in the play log" link.
      */
     static final int ROWS = 3;
 
     /** What one reader's window holds, oldest first: the newest and at most ROWS before it. */
     static <T> List<T> window(List<T> open) {
         return open.size() <= ROWS + 1 ? open : new ArrayList<>(open.subList(open.size() - ROWS - 1, open.size()));
+    }
+
+    /** Spec 0172 -- how many open reports are older than the window sends (the "earlier" link's count). */
+    static int earlier(int open) {
+        return Math.max(0, open - ROWS - 1);
     }
 
     /** One report: its stamp (rising), and the one reader it is for, or null for every reader. */

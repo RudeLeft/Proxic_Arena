@@ -384,6 +384,13 @@ public final class WorkerMain {
                             option.addProperty("label",
                                     GAME.tidy(net.barnflix.proxic.worker.game.PlainWords.forgeWords(
                                             net.barnflix.proxic.worker.game.PlainWords.humanise(labels.get(id)))));
+                            // Spec 0172 (proposal 3d rule 2) -- a yes/no question's
+                            // yes and no told as roles, so the page never reads
+                            // them from a label's first word.
+                            String role = net.barnflix.proxic.worker.game.GameHost.roleOf(id);
+                            if (role != null) {
+                                option.addProperty("role", role);
+                            }
                             // §7.61 B5 -- what this option is about.
                             String object = GAME.objectIdOf(id);
                             if (object != null) {

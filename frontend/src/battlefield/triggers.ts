@@ -4,9 +4,9 @@
 // Seven Goblins die with Boggart Shenanigans out: seven copies of one
 // trigger. The worker no longer asks their order (they are copies) and
 // tells each target question which copy it is ("2 of 7"). This is what the
-// page then answers for the player BECAUSE THE PLAYER SAID SO -- "Same
-// target for all 7", "Yes to all 7" -- and the plain words a yes/no
-// question is put in. Pure: no React, no socket; the game screen keeps the
+// page then answers for the player BECAUSE THE PLAYER SAID SO -- a target
+// chosen for every copy, "Yes to all 7" (spec 0172: one window for all the
+// copies, no tick box) -- and the plain words a yes/no question is put in. Pure: no React, no socket; the game screen keeps the
 // state and sends the answers.
 
 import type { Decision, DecisionOption, StackEntry } from "../match";
@@ -15,15 +15,20 @@ import type { Decision, DecisionOption, StackEntry } from "../match";
 export interface Copies {
   /** The card the copies come from, as the question names it. */
   name: string;
-  /** "Same target for all": the target's object id ("player:2", "card:N"). */
+  /** The target chosen for every copy (spec 0172: unless "Choose each one"): its object id ("player:2", "card:N"). */
   target: string | null;
   /** "Yes to all": how many more yes questions to answer for the player. */
   yesLeft: number;
-  /** Spec 0043 "Skip all": how many more "pay?" questions to answer no. */
+  /**
+   * Spec 0043 "Skip all": how many more "pay?" questions to answer no;
+   * spec 0172, "No to both" / "No to all 3": how many more trigger questions.
+   */
   noLeft: number;
+  /** Spec 0172 (Decision 32) -- "Don't ...": every copy's target question declined. */
+  decline?: boolean;
 }
 
-/** The yes/no questions (askYesNo in the worker: "Yes, <question>" or "Yes: <question>", "No"). */
+/** The yes/no questions (askYesNo in the worker: its options carry the roles "yes" and "no"). */
 export const CONFIRM_KINDS = new Set([
   "confirmTrigger",
   "confirmAction",
@@ -50,32 +55,34 @@ export function isCopyTarget(decision: Decision): boolean {
   );
 }
 
-/** The yes and the no of a yes/no question, when it is one. */
+/**
+ * The yes and the no of a yes/no question, when it is one. Spec 0172
+ * (proposal 3d rule 2): told by the roles the worker gives them, never by a
+ * label's first word.
+ */
 export function yesNo(decision: Decision): { yes: DecisionOption; no: DecisionOption } | null {
   if (!CONFIRM_KINDS.has(decision.kind)) return null;
-  const yes = decision.options.find((o) => (o.label ?? "").startsWith("Yes"));
-  const no = decision.options.find((o) => o !== yes);
+  const yes = decision.options.find((o) => o.role === "yes");
+  const no = decision.options.find((o) => o.role === "no");
   if (yes && no) return { yes, no };
   // Amendment 20: one "do it" answer and a pass ("Exile it?" asked as a cost).
   const only = decision.options.length === 1 ? decision.options[0] : undefined;
-  if (only && !decision.mandatory) {
+  if (only && only.role === "yes" && !decision.mandatory) {
     return { yes: only, no: { actionId: PASS_ANSWER, label: "No" } as DecisionOption };
   }
   return null;
 }
 
 /**
- * A yes/no question as a title in plain words: "Yes — use the triggered
- * ability of Boggart Shenanigans?" becomes "Use Boggart Shenanigans?".
+ * A yes/no question as a title in plain words: the worker's yes label
+ * "Yes, pay {2} for Rhystic Study" becomes "Pay {2} for Rhystic Study?",
+ * "Yes: Mages' Contest: ..." its question. Spec 0172 removed the branch for
+ * an older worker's "use the triggered ability of ..." (no worker sends it).
  */
 export function confirmTitle(yesLabel: string): string {
-  // "Yes, pay {2} for Rhystic Study" / "Yes: Mages' Contest: ..." since
-  // Amendment 13 (item 11); "Yes — ..." from an older worker.
   const plain = /^Yes,\s/.test(yesLabel);
-  let question = yesLabel.replace(/^Yes(?:\s*[—-]\s*|,\s*|:\s*)/, "").trim();
+  let question = yesLabel.replace(/^Yes(?:,\s*|:\s*)/, "").trim();
   if (plain && !question.endsWith("?")) question += "?";
-  const trigger = /^use the triggered ability of (.+?)\?$/.exec(question);
-  if (trigger) return `Use ${trigger[1]}?`;
   return question.charAt(0).toUpperCase() + question.slice(1);
 }
 
@@ -133,11 +140,21 @@ export function copiesOnStack(stack: readonly StackEntry[], name: string): numbe
  */
 export function autoAnswer(decision: Decision, copies: Copies | null): string | null {
   if (!copies || decision.about?.name !== copies.name) return null;
-  if (isCopyTarget(decision) && copies.target !== null && (decision.about.copy ?? 1) > 1) {
-    return decision.options.find((o) => o.objectId === copies.target)?.actionId ?? null;
+  if (isCopyTarget(decision) && (decision.about.copy ?? 1) > 1) {
+    // Spec 0172 (Decision 32) -- "Don't ..." declined them all.
+    if (copies.decline) return decision.arrange?.targets?.cancel ?? null;
+    // The target chosen for every copy; a copy that can't take it is asked on its own.
+    if (copies.target !== null) {
+      return decision.options.find((o) => o.objectId === copies.target)?.actionId ?? null;
+    }
+    return null;
   }
   if (decision.kind === "confirmTrigger" && copies.yesLeft > 0) {
     return yesNo(decision)?.yes.actionId ?? null;
+  }
+  // Spec 0172 -- "No to both" / "No to all 3".
+  if (decision.kind === "confirmTrigger" && copies.noLeft > 0) {
+    return yesNo(decision)?.no.actionId ?? null;
   }
   if (decision.kind === "confirmPayment" && copies.noLeft > 0) {
     return yesNo(decision)?.no.actionId ?? null;
@@ -147,7 +164,11 @@ export function autoAnswer(decision: Decision, copies: Copies | null): string | 
 
 /** After the page answered for the player: one fewer yes (or "Skip all" no) to give. */
 export function afterAuto(decision: Decision, copies: Copies): Copies {
-  if (decision.kind === "confirmTrigger") return { ...copies, yesLeft: copies.yesLeft - 1 };
+  if (decision.kind === "confirmTrigger") {
+    return copies.yesLeft > 0
+      ? { ...copies, yesLeft: copies.yesLeft - 1 }
+      : { ...copies, noLeft: copies.noLeft - 1 };
+  }
   if (decision.kind === "confirmPayment") return { ...copies, noLeft: copies.noLeft - 1 };
   return copies;
 }

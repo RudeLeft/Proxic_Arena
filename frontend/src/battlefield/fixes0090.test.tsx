@@ -169,11 +169,11 @@ describe("F-0090-A · the speed test's Phase 10 moments", () => {
     const counts = storm.steps.map((step) => step.board.copying?.[0]?.count ?? 1);
     expect(Math.max(...counts)).toBe(STORM_COPIES);
     expect(storm.steps.some((step) => step.board.stack?.[0]?.count === STORM_COPIES)).toBe(true);
-    // The reports: each new one gathers the older ones, at most three rows.
+    // The reports: each new one gathers the older ones, at most two rows (spec 0172: three in the column).
     const reports = benchScene("reports")!;
     expect(reports.steps).toHaveLength(REPORTS);
     expect(reports.steps.map((step) => step.board.reports?.gathered?.length ?? 0)).toEqual([
-      0, 1, 2, 3, 3,
+      0, 1, 2, 2, 2,
     ]);
   });
 });

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-// Spec 0070 as amended -- click-to-pay marks: every card picked to pay a
+// Spec 0070 as amended -- click-to-pay marks: every card chosen to pay a
 // cost is marked at once; a tap leans 5 degrees, never sideways; a picked
 // card clicked again is taken back; the other player is shown nothing; and
 // Reduce motion keeps the mark but does not animate the lean (F-0070-A..E).
@@ -203,7 +203,7 @@ function open(me = "u-1") {
   return render(<GameScreen match={match} me={me} onLeave={() => {}} />).container;
 }
 
-describe("each card picked to tap is marked at once and leans (F-0070-A)", () => {
+describe("each card chosen to tap is marked at once and leans (F-0070-A)", () => {
   it("TAP on the picked Elf, leaning 5 degrees; the others upright and choosable", () => {
     const c = open();
     board({});
@@ -214,7 +214,7 @@ describe("each card picked to tap is marked at once and leans (F-0070-A)", () =>
     expect(picked.dataset["payPicked"]).toBe("TAP");
     expect(picked.className).toContain("bf-pay-tap");
     expect(picked.getAttribute("aria-label")).toContain(
-      "picked to tap. Click again to take it back.",
+      "chosen to tap. Click again to take it back.",
     );
     expect(ribbonOf(c, "card:10")?.textContent).toBe("TAP");
     // Leans as a tapped card does -- never sideways -- and is not tapped yet.

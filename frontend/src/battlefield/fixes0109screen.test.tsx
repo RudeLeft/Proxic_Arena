@@ -210,7 +210,9 @@ describe("F-0109-A · the short window only while your own spell's big card show
     });
     expect(c.querySelector(".gs-cast")).toBeTruthy();
     expect(title(c)).toBe("Choose a target");
-    expect(lines(c)).toEqual(["Choose a creature that isn't a Vampire, Werewolf or Zombie."]);
+    expect(lines(c)).toEqual([
+      "Choose a target creature that isn't a Vampire, Werewolf or Zombie.",
+    ]);
     expect(c.querySelector(".gs-bubble .decision-prompt")).toBeNull();
     // "Up to" with one chosen: the title says how many more (targetsTitle, unchanged
     // by this spec; its digits are spec 0113's wording), the chosen line stays.
@@ -223,7 +225,7 @@ describe("F-0109-A · the short window only while your own spell's big card show
     expect(title(c)).toBe("Choose up to one more target");
     expect(lines(c)).toEqual([
       "Chosen so far: Gryff Vanguard",
-      "Choose a creature that isn't a Vampire, Werewolf or Zombie.",
+      "Choose a target creature that isn't a Vampire, Werewolf or Zombie.",
     ]);
     expect(c.querySelector(".gs-bubble .gs-targets-done")).toBeTruthy();
   });
@@ -238,8 +240,8 @@ describe("F-0109-A · the short window only while your own spell's big card show
       options: targets,
     });
     expect(lines(c)).toEqual([
-      "Destroy a non-Vampire, non-Werewolf, non-Zombie creature.",
-      "Click a creature that isn't a Vampire, Werewolf or Zombie.",
+      "Destroy target non-Vampire, non-Werewolf, non-Zombie creature.",
+      "Choose a target creature that isn't a Vampire, Werewolf or Zombie.",
     ]);
   });
 
@@ -254,8 +256,8 @@ describe("F-0109-A · the short window only while your own spell's big card show
       options: targets,
     });
     expect(lines(c)).toEqual([
-      "Destroy a non-Vampire, non-Werewolf, non-Zombie creature.",
-      "Click a creature that isn't a Vampire, Werewolf or Zombie.",
+      "Destroy target non-Vampire, non-Werewolf, non-Zombie creature.",
+      "Choose a target creature that isn't a Vampire, Werewolf or Zombie.",
     ]);
     // None at all.
     send(state({ battlefield: [vanguard, geist] }));
@@ -265,7 +267,7 @@ describe("F-0109-A · the short window only while your own spell's big card show
       arrange: arrange(),
       options: targets,
     });
-    expect(lines(c)[0]).toBe("Destroy a non-Vampire, non-Werewolf, non-Zombie creature.");
+    expect(lines(c)[0]).toBe("Destroy target non-Vampire, non-Werewolf, non-Zombie creature.");
   });
 
   it("a trigger's window keeps its sentence (Boggart Shenanigans)", () => {
@@ -286,12 +288,13 @@ describe("F-0109-A · the short window only while your own spell's big card show
       ],
     });
     expect(lines(c)).toEqual([
-      "Boggart Shenanigans may deal 1 damage to a player or planeswalker.",
-      "Click a player or planeswalker.",
+      "Boggart Shenanigans may deal 1 damage to target player or planeswalker.",
+      "Choose a target player or planeswalker.",
     ]);
   });
 
-  it("Izzet Charm, a mode being targeted: keeps the mode's line beside its big card", () => {
+  // Spec 0172 (Decision 31): a mode beside its big card is short too (Abrade).
+  it("Izzet Charm, a mode being targeted: the short form beside its big card", () => {
     const c = open();
     const charm = card("card:71", 1, "Izzet Charm", { kind: "instant", types: "Instant" });
     send(state({ battlefield: [vanguard, geist], casting: [charm] }));
@@ -302,7 +305,7 @@ describe("F-0109-A · the short window only while your own spell's big card show
       options: targets,
     });
     expect(c.querySelector(".gs-cast")).toBeTruthy();
-    expect(lines(c)).toEqual(["Izzet Charm deals 2 damage to a creature.", "Click a creature."]);
+    expect(lines(c)).toEqual(["Choose a target creature."]);
   });
 });
 

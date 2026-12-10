@@ -457,9 +457,9 @@ describe("the board's words", () => {
     );
   });
 
-  it("W1-103: a card picked to pay", () => {
+  it("W1-103: a card chosen to pay", () => {
     expect(payWords({ word: "Tap", tone: "tap", lean: true, actionId: "unpick:card:1" })).toBe(
-      "picked to tap. Click again to take it back.",
+      "chosen to tap. Click again to take it back.",
     );
   });
 
@@ -704,8 +704,8 @@ describe("the status tray and the plate's marks", () => {
     ).container;
     fireEvent.click(c.querySelector('[data-count-kind="ring"]')!);
     const list = c.querySelector(".gs-status-list")!;
-    expect(list.getAttribute("aria-label")).toBe("Alice: in play for you");
-    expect(list.querySelector(".gs-status-from")!.textContent).toBe("Alice: in play for you");
+    expect(list.getAttribute("aria-label")).toBe("Alice: in effect for you");
+    expect(list.querySelector(".gs-status-from")!.textContent).toBe("Alice: in effect for you");
     expect(list.querySelector(".gs-status-thing")!.textContent).toMatch(
       /^The Ring: tempted three times/,
     );
@@ -774,16 +774,16 @@ describe("the act button's words", () => {
   it("W1-040 and W1-292: your own spell's countdown", () => {
     expect(resolveWords("Lightning Bolt", 3)).toEqual({
       word: "Resolves in 3",
-      sub: "Your Lightning Bolt. Click to resolve it now.",
+      sub: "Your Lightning Bolt. Choose it to resolve it now.",
       aria: "Pass: Resolve Lightning Bolt now, or in three seconds.",
     });
   });
 
   it("W1-042: some selected, not yet pointed", () => {
     expect(markedWords(2, "declareAttackers")).toEqual({
-      word: "Two selected",
-      sub: "Click what they attack, or press Esc to unselect them",
-      aria: "Two selected. Click what they attack, or press Escape to unselect them.",
+      word: "Two chosen",
+      sub: "Choose what they attack, or press Esc to take them back",
+      aria: "Two chosen. Choose what they attack, or press Escape to take them back.",
     });
   });
 
@@ -796,7 +796,7 @@ describe("the act button's words", () => {
     });
     expect(combatWords("declareAttackers", b, 1)).toEqual({
       word: "Attack with two",
-      sub: "5 power. Select more, or click one to take it back.",
+      sub: "5 power. Choose more, or click one to take it back.",
     });
     const blocks = snap({
       battlefield: [
@@ -906,7 +906,7 @@ describe("the game screen's own words", () => {
       alice.querySelector('[data-zone-tile="viewer:graveyard"]')!.getAttribute("aria-label"),
     ).toMatch(/^Alice's graveyard, empty/);
     // Spec 0169 (B1): the approved words (specs 0030 and 0034), which fit the line.
-    expect(document.querySelector(".gs-whose")!.textContent).toBe("Opponent’s turn");
+    expect(document.querySelector(".gs-whose")!.textContent).toBe("Opponent's turn");
     expect(document.querySelector(".gs-game")!.textContent).toBe(" (Game 2)");
   });
 

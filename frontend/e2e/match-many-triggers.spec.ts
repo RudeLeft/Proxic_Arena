@@ -5,9 +5,9 @@
 // casts Pyroclasm: every Goblin dies at once, and Boggart Shenanigans
 // triggers once for each. Copies of one trigger are not an order question;
 // if a Goblin Arsonist died too, the order tray shows two cards, the
-// Boggart copies as one. The first copy's target is asked in a bubble
-// beside the stack with "Same target for all" ticked; the first yes offers
-// "Yes to all N". After those clicks the page answers the rest itself, and
+// Boggart copies as one. The first copy's target is asked in one window for
+// all of them (spec 0172: "Choose each one" beside it, no tick box); the
+// first yes offers "Yes to all N". After those clicks the page answers the rest itself, and
 // the opponent loses a life for each copy.
 
 import { test, expect, type Page } from "@playwright/test";
@@ -30,7 +30,7 @@ import {
 /** The windows the loop reads first, by name; its catch-all never answers one. */
 const READ_ABOVE = [
   '[role="dialog"][aria-label="Choose the order your triggers resolve in"]',
-  '[role="dialog"][aria-label$="choose a target"]',
+  '.gs-win[data-kind="chooseTargetsFor"]:has(button.gs-copies-each)',
   '.gs-win[data-kind="chooseTargetsFor"]:has(button.gs-win-decline)',
   ".gs-bubble:has(button.gs-win-btn-main)",
 ].join(", ");
@@ -79,7 +79,12 @@ async function bubbleCard(page: Page): Promise<string | null> {
     .first()
     .textContent({ timeout: 2_000 })
     .catch(() => null);
-  return from === null ? null : from.replace(/: \S+ cop(?:y|ies) on the stack$/, "").trim();
+  // Spec 0172 (Decision 32): "NAME · 4 triggers" / "NAME · trigger 1 of 4".
+  return from === null
+    ? null
+    : from
+        .replace(/(?:: \S+ cop(?:y|ies) on the stack| · \d+ triggers?| · trigger \d+ of \d+)$/i, "")
+        .trim();
 }
 
 /** Spec 0131 -- what the page's watcher saw: a Boggart Shenanigans yes window drawn after Yes to all. */
@@ -169,7 +174,7 @@ async function life(page: Page, side: "opponent" | "viewer"): Promise<number> {
   await lifeSettled(page); // spec 0067: the plate steps with the fights
   return Number((await page.locator(`.gs-seat-${side} .gs-life-n`).first().textContent()) ?? NaN);
 }
-/** Spec 0113: "Yes to all seven", "Same target for all 17": the count, in words up to ten. */
+/** Spec 0113: "Yes to all seven"; spec 0172: "Yes to both", "Yes to all 17" (digits). */
 const NUMBER_WORDS = [
   "zero",
   "one",
@@ -185,6 +190,8 @@ const NUMBER_WORDS = [
 ];
 const countIn = (text: string | null | undefined): number => {
   const last = (text ?? "").trim().split(/\s+/).pop() ?? "";
+  // Spec 0172 (Decision 32): "Yes to both" for two.
+  if (last.toLowerCase() === "both") return 2;
   const word = NUMBER_WORDS.indexOf(last.toLowerCase());
   return word >= 0 ? word : Number(/\d+/.exec(last)?.[0] ?? 0);
 };
@@ -287,9 +294,12 @@ test("seven Goblins die: no order question for copies, one target, one yes to al
           continue;
         }
 
-        // W-06: the first copy's target, "Same target for all" ticked.
-        // Spec 0055: "Boggart Shenanigans: Deal 1 damage, choose a target".
-        const target = page.getByRole("dialog", { name: /choose a target$/ });
+        // W-06: the first copy's target -- spec 0172 (Decision 32): one window
+        // for all of them ("BOGGART SHENANIGANS · 7 TRIGGERS", "Deal 1 damage,
+        // 7 times"), "Choose each one" beside it, no tick box.
+        const target = page.locator(
+          '.gs-win[data-kind="chooseTargetsFor"]:has(button.gs-copies-each)',
+        );
         if ((await target.count()) > 0) {
           // Another card's target (a Goblin Arsonist's): the opponent, unrecorded.
           const name = (await target.first().getAttribute("aria-label")) ?? "";
@@ -300,10 +310,9 @@ test("seven Goblins die: no order question for copies, one target, one yes to al
             continue;
           }
           await page.screenshot({ path: `${SEEN}/copy-target.png` });
-          const same = target.getByRole("checkbox", { name: /^Same target for all \w+$/ });
-          await expect(same).toBeChecked();
-          const words = await target.locator("label.gs-win-check").textContent();
-          copies = countIn(words);
+          await expect(target.getByRole("checkbox")).toHaveCount(0);
+          const from = (await target.locator(".gs-win-from").textContent()) ?? "";
+          copies = Number(/(\d+) triggers/i.exec(from)?.[1] ?? 0);
           lifeBefore = await life(page, "opponent");
           await clickNow(
             target.locator("button.gs-win-chip").filter({ hasNotText: /\(you\)|^You$/ }),
@@ -320,7 +329,7 @@ test("seven Goblins die: no order question for copies, one target, one yes to al
         }
 
         // W-04: the yes -- "Yes to all N" when it is one of N copies.
-        const all = page.getByRole("button", { name: /^Yes to all \w+$/ });
+        const all = page.getByRole("button", { name: /^Yes to (both|all \w+)$/ });
         if ((await all.count()) > 0) {
           const card = await bubbleCard(page);
           if (card === null) continue;
@@ -361,7 +370,7 @@ test("seven Goblins die: no order question for copies, one target, one yes to al
         // between W-04's look above and this one, and W-04 records it.
         const yes = page
           .locator(".gs-bubble button.gs-win-btn-main")
-          .filter({ hasNotText: /^Yes to all/ });
+          .filter({ hasNotText: /^Yes to (both|all)/ });
         if ((await yes.count()) > 0) {
           const card = await bubbleCard(page);
           if (card === null) continue;
@@ -470,7 +479,7 @@ test("seven Goblins die: no order question for copies, one target, one yes to al
     expect(cast, `the host never cast Pyroclasm over its Goblins${why}`).toBe(true);
     expect(
       copies,
-      `the first copy's target was asked with Same target for all` +
+      `the first copy's target was asked for all of them` +
         `${died ? " (the Goblins died)" : " (the Goblins never died)"}${why}`,
     ).toBeGreaterThan(1);
     expect(yesToAll, "the first yes offered Yes to all").toBe(copies);

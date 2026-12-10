@@ -354,7 +354,9 @@ describe("the floating window (F-0064-C)", () => {
   it("floats clear of the hand and the column, drags, resizes, and is remembered", () => {
     const { chat, view } = screen();
     open(chat());
-    fireEvent.click(within(chat()).getByRole("button", { name: "Float the chat on the table" }));
+    fireEvent.click(
+      within(chat()).getByRole("button", { name: "Float the chat over the battlefield" }),
+    );
     const win = () => within(chat()).getByTestId("game-chat-window");
     const at = () => {
       const s = win().style;

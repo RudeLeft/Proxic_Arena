@@ -35,7 +35,7 @@ const MANIAC = "Laboratory Maniac";
 // the die roll", and a bare "You won" here once ended the loop before
 // anybody had answered anything.
 const OVER =
-  /You won on turn|You won\.|opponent won|was a draw|ended without a result|stopped before it finished/;
+  /You won on turn|You won\.|opponent won|was a draw|ended without a result|stopped before it finished|Something went wrong, so this game has no winner/;
 
 // What each spell costs in Islands, so nothing unaffordable is
 // clicked: Forge offers spells it cannot pay for, and an unpaid cast
@@ -126,7 +126,7 @@ test("Laboratory Maniac wins the game, and both players are told why", async ({ 
         // to put back, Forge's first option could have been it.
         pick = find(/^Island/);
         if (pick < 0) pick = labels.findIndex((label) => !label.startsWith(MANIAC));
-      } else if (/Choose a creature to attack/.test(prompt)) {
+      } else if (/Choose attackers/.test(prompt)) {
         // Nobody attacks: life must not move.
         pick = -1;
       } else if (live === host) {

@@ -118,6 +118,14 @@ export function countWords(n: number, noun: string, many: string = plural(noun))
   return `${numberWord(n)} ${n === 1 ? noun : many}`;
 }
 
+/**
+ * Spec 0172 (Phase 12 Standard 3, Decision 29) -- every one of [n]: "both"
+ * for two, "all 3" for more (a game value, in digits, as the canvas has it).
+ */
+export function allWord(n: number): string {
+  return n === 2 ? "both" : `all ${n}`;
+}
+
 /** "a" or "an" before [word], by its sound where the letter misleads ("a one-shot", "an 8/8"). */
 export function article(word: string): "a" | "an" {
   const w = word.trim().toLowerCase();

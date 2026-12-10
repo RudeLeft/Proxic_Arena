@@ -62,7 +62,7 @@ const HAND_KIND = '[data-kind="chooseSingleEntityForEffect"]';
 const handTray = (page: Page) =>
   matchPanel(page)
     .locator(`.gs-win.gs-tray${HAND_KIND}`)
-    .filter({ hasText: /Look at .+’s hand/ });
+    .filter({ hasText: /Look at .+'s hand/ });
 const windowSaying = (page: Page, words: RegExp) =>
   page.locator(".gs-reveal").filter({ hasText: words });
 const inHand = (page: Page, name: RegExp) =>
@@ -443,7 +443,7 @@ test("Appetite for Brains with one card that fits: the host clicks it; the guest
     expect(read.filter((r) => r.name !== "Hill Giant").every((r) => r.disabled && !r.lit)).toBe(
       true,
     );
-    expect(tray!["text"], "whose hand, in the tray's words").toMatch(/Look at .+’s hand/);
+    expect(tray!["text"], "whose hand, in the tray's words").toMatch(/Look at .+'s hand/);
     expect(tray!["text"], "the card's own words").toContain("mana value 4 or greater");
     expect(tray!["text"]).not.toMatch(/Forge/);
     expect(tray!["guestTrays"], "the guest's page has no tray for the host's choice").toBe(0);

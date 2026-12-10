@@ -1,0 +1,401 @@
+// Spec 0172 (Phase 12 Standard 3, Decision 29; AGENTS UI-011) -- the
+// battlefield's words follow one word list.
+//
+// Fails the build when battlefield player text uses a word or pattern the
+// list retired:
+//
+//   - "pick", "select" or "tick" for a decision: the word is "Choose"
+//     ("Click" only to take a pick back);
+//   - "the board", "the table" or "in play" for the zone: it is "the
+//     battlefield";
+//   - "Seat 2" for a player: their name, or "your opponent";
+//   - a curly apostrophe (straight ones only), three dots for an ellipsis
+//     ("…"), or a middle dot anywhere but WHO · CARD (and the documented
+//     exceptions below);
+//   - "Forge" (the engine's name is never player text; check-wording.py
+//     checks the other pages).
+//
+// What is read:
+//
+//   - page strings: every string, template and JSX text in the game
+//     screen's code (frontend/src/battlefield, and matchText.tsx), through
+//     scripts/page-strings.mjs (the frontend's own TypeScript, so comments
+//     are never read). A JSX attribute that no player reads (className,
+//     data-*, href, key ...), an import, a type, a compared or indexed
+//     string, a case label, a console call or an Error are not player text;
+//   - worker sentence templates: the string literals in the worker's
+//     player-text files (WORKER below), comments left out.
+//
+// Not counted: test files, the dev-only pages and their made-up cards, the
+// worker's log lines (System.err), and card rules text, which reaches the
+// player from the game and is never in these files. ALLOW lists each
+// documented exception with its reason.
+//
+//   node ci/check-words.mjs              over the repository
+//   node ci/check-words.mjs --self-test  planted faults are caught, the clean text passes
+import { execFileSync } from "node:child_process";
+import { readdirSync, readFileSync, statSync } from "node:fs";
+import { dirname, join, relative } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+const SRC = join(root, "frontend", "src");
+const BATTLEFIELD = join(SRC, "battlefield");
+const EXTRA = ["matchText.tsx"].map((f) => join(SRC, f));
+const SKIP =
+    /(?:\.test\.tsx?|[\\/]Dev(?:Board|Bench)Page\.tsx|[\\/]benchScenes\.ts|[\\/]fixture\.ts|[\\/]colours\.ts|[\\/]layers\.ts)$/;
+const WORKER_DIR = join(
+    root,
+    "forge-worker",
+    "src",
+    "main",
+    "java",
+    "net",
+    "barnflix",
+    "proxic",
+    "worker",
+    "game",
+);
+/** The worker's files whose strings are player sentences (reports, prompts, refusals). */
+const WORKER = [
+    "ActionReports.java",
+    "CombatChoices.java",
+    "MatchCostDecision.java",
+].map((f) => join(WORKER_DIR, f));
+
+/** The retired words and patterns: [name, pattern, what to write instead]. */
+export const RULES = [
+    ["pick", /\b(?:pick|picks|picked|picking)\b/i, 'say "Choose"'],
+    [
+        "select",
+        /\b(?:select|selects|selected|selecting|unselect|unselects|unselected)\b/i,
+        'say "Choose"',
+    ],
+    // "Click" only to take a pick back: a sentence with "click" in it says "take it back".
+    [
+        "click",
+        /(?:^|[.!?]\s+)(?:(?!take (?:it|them) back)[^.!?])*\bclick\b(?:(?!take (?:it|them) back)[^.!?])*(?:[.!?]|$)/i,
+        'say "Choose" ("Click" only to take a pick back)',
+    ],
+    ["tick", /\b(?:tick|ticks|ticked|untick)\b/i, 'say "Choose"'],
+    [
+        "board",
+        /\b(?:on|onto|from|to|off|of|in|above|below|over|under|across|around) the (?:board|table)\b/i,
+        'the zone is "the battlefield"',
+    ],
+    ["in play", /\bin play\b/i, 'the zone is "the battlefield"'],
+    ["seat", /\bSeat (?:\d|\$\{)/, 'the player\'s name, or "your opponent"'],
+    ["curly apostrophe", /\u2019/, "a straight apostrophe"],
+    ["three dots", /\.\.\.(?!\})/, 'an ellipsis "…"'],
+    [
+        "engine name",
+        /\bForge\b/,
+        "game words only (AGENTS: no engine name in player text)",
+    ],
+    ["middle dot", / · /, 'only in WHO · CARD ("${...} · ${...}")'],
+];
+
+/** A middle dot that is WHO · CARD: a name and a card, either side a value or a word. */
+const WHO_CARD =
+    /^(?:\$\{\.\.\.\}|[^·]*\$\{\.\.\.\}) · (?:\$\{\.\.\.\}|trigger \$\{\.\.\.\} of \$\{\.\.\.\}|\$\{\.\.\.\} (?:triggers|payments))$/;
+
+/**
+ * Documented exceptions: [file (relative), rule, text pattern, reason].
+ * Every entry must still match something, so a stale one fails too.
+ */
+export const ALLOW = [
+    [
+        "frontend/src/battlefield/RevealTray.tsx",
+        "middle dot",
+        /^earlier · in the play log$/,
+        'Decision 30\'s link, "N earlier · in the play log", as canvas 9 v3 draws it',
+    ],
+    [
+        "frontend/src/battlefield/abilities.ts",
+        "middle dot",
+        /^·$/,
+        'reads the worker\'s "Name · words" label apart; never shown',
+    ],
+    [
+        "frontend/src/battlefield/QuestionWindows.tsx",
+        "middle dot",
+        /^·$/,
+        'reads the worker\'s "Name · words" label apart; never shown',
+    ],
+    [
+        "frontend/src/battlefield/GameScreen.tsx",
+        "click",
+        /^Couldn't move you\. Click again to open Discord\.$/,
+        "a link to press again, not a decision in the game",
+    ],
+];
+
+function walk(dir, out = []) {
+    for (const name of readdirSync(dir)) {
+        const full = join(dir, name);
+        if (statSync(full).isDirectory()) walk(full, out);
+        else if (/\.tsx?$/.test(name) && !SKIP.test(full)) out.push(full);
+    }
+    return out;
+}
+
+/** Not player text: where a string sits that no player reads. */
+function silent(where, text = "") {
+    // A class name or one lowercase word (a state's or a kind's name) is code, not words.
+    if (
+        /^\s*(?:bf|gs|pa)-[\w-]+(?:\s|$)/.test(text) ||
+        /^[a-z][\w-]*$/.test(text)
+    )
+        return true;
+    if (!where) return false;
+    if (
+        where === "import" ||
+        where === "type" ||
+        where === "index" ||
+        where === "key" ||
+        where === "case"
+    )
+        return true;
+    if (where === "compare") return true;
+    if (/^attr:(?!(?:aria-label|title|alt|placeholder|label)$)/.test(where))
+        return true;
+    return /^(?:console\.\w+|new (?:Error|TypeError|RangeError)|\S*(?:querySelector(?:All)?|closest|matches|getAttribute|setAttribute|hasAttribute|getItem|setItem|removeItem|startsWith|endsWith|includes|test|exec|match|replace|split|indexOf|addEventListener|removeEventListener|dispatchEvent|getPropertyValue|setProperty|animate|classList\.\w+|postMessage|createElement|send|answer|setTab|setMode|useState|useRef|has|get|set|delete))$/.test(
+        where,
+    );
+}
+
+/** Every page string of the game screen: {file, line, text}. */
+function pageStrings() {
+    const files = [...walk(BATTLEFIELD), ...EXTRA];
+    const out = execFileSync(
+        process.execPath,
+        [join(root, "scripts", "page-strings.mjs"), ...files],
+        {
+            encoding: "utf8",
+            maxBuffer: 64 * 1024 * 1024,
+        },
+    );
+    return out
+        .split("\n")
+        .filter(Boolean)
+        .map((line) => JSON.parse(line))
+        .filter((s) => !silent(s.where, s.text));
+}
+
+/** A Java source's string literals, comments and log lines left out: {line, text}. */
+export function javaStrings(text) {
+    const out = [];
+    let i = 0;
+    let line = 1;
+    let statementStart = 0;
+    while (i < text.length) {
+        const c = text[i];
+        if (c === "\n") {
+            line += 1;
+            i += 1;
+        } else if (c === "/" && text[i + 1] === "/") {
+            while (i < text.length && text[i] !== "\n") i += 1;
+        } else if (c === "/" && text[i + 1] === "*") {
+            const end = text.indexOf("*/", i + 2);
+            const stop = end < 0 ? text.length : end + 2;
+            line += (text.slice(i, stop).match(/\n/g) ?? []).length;
+            i = stop;
+        } else if (c === ";" || c === "{" || c === "}") {
+            statementStart = i + 1;
+            i += 1;
+        } else if (c === "'") {
+            i += text[i + 1] === "\\" ? 4 : 3;
+        } else if (c === '"') {
+            if (text.startsWith('"""', i)) {
+                const end = text.indexOf('"""', i + 3);
+                const stop = end < 0 ? text.length : end + 3;
+                line += (text.slice(i, stop).match(/\n/g) ?? []).length;
+                i = stop;
+                continue;
+            }
+            let j = i + 1;
+            let value = "";
+            while (j < text.length && text[j] !== '"') {
+                if (text[j] === "\\") {
+                    value +=
+                        text[j + 1] === "u"
+                            ? String.fromCharCode(
+                                  parseInt(text.slice(j + 2, j + 6), 16),
+                              )
+                            : text[j + 1];
+                    j += text[j + 1] === "u" ? 6 : 2;
+                } else {
+                    value += text[j];
+                    j += 1;
+                }
+            }
+            const statement = text.slice(statementStart, i);
+            // A log line, a regular expression or a key is not player text.
+            if (
+                !/System\.(?:err|out)|Pattern\.compile|\.matches\(|replaceAll\(|replaceFirst\(|\.equals\(|addProperty\(\s*$|\.has\(|\.get\(\s*$|startsWith\(|endsWith\(|contains\(|indexOf\(|split\(|case\s*$/.test(
+                    statement.slice(-80),
+                )
+            ) {
+                out.push({ line, text: value });
+            }
+            i = j + 1;
+        } else {
+            i += 1;
+        }
+    }
+    return out;
+}
+
+function workerStrings() {
+    return WORKER.flatMap((file) =>
+        javaStrings(readFileSync(file, "utf8")).map((s) => ({
+            file: relative(root, file).split("\\").join("/"),
+            ...s,
+        })),
+    );
+}
+
+/** The faults in [strings]: {file, line, text, rule, fix}; [used] collects the ALLOW entries that matched. */
+export function faults(strings, used = new Set()) {
+    const out = [];
+    for (const s of strings) {
+        for (const [name, pattern, fix] of RULES) {
+            if (!pattern.test(s.text)) continue;
+            if (name === "middle dot" && WHO_CARD.test(s.text.trim())) continue;
+            const allowed = ALLOW.findIndex(
+                ([file, rule, text]) =>
+                    file === s.file &&
+                    rule === name &&
+                    text.test(s.text.trim()),
+            );
+            if (allowed >= 0) {
+                used.add(allowed);
+                continue;
+            }
+            out.push({
+                file: s.file,
+                line: s.line,
+                text: s.text,
+                rule: name,
+                fix,
+            });
+        }
+    }
+    return out;
+}
+
+function report(found) {
+    for (const f of found) {
+        process.stderr.write(
+            `${f.file}:${f.line}: ${f.rule} (${f.fix}): ${JSON.stringify(f.text)}\n`,
+        );
+    }
+}
+
+function selfTest() {
+    let cases = 0;
+    const expect = (what, text, n) => {
+        cases += 1;
+        const got = faults([
+            { file: "frontend/src/battlefield/X.tsx", line: 1, text },
+        ]);
+        if (got.length !== n) {
+            process.stderr.write(
+                `self-test: ${what}: expected ${n} fault(s), got ${got.length}\n`,
+            );
+            process.exit(1);
+        }
+    };
+    expect("pick", "Pick a creature.", 1);
+    expect("select", "Select a target.", 1);
+    expect("tick", "Tick the cards to keep.", 1);
+    expect("board", "Choose a highlighted card on the board.", 1);
+    expect("board", "Your choice is above the board", 1);
+    expect("table", "It goes back to the table.", 1);
+    expect("in play", "Begin with it in play", 1);
+    expect("seat", "Seat 2", 1);
+    expect("seat template", "Seat ${...}", 1);
+    expect("curly", "Pat\u2019s move", 1);
+    expect("dots", "Waiting...", 1);
+    expect("forge", "Forge asked", 1);
+    expect("stray dot", "Finished · RudeLeft won", 1);
+    expect("click to decide", "Click a highlighted card.", 1);
+    expect("click in a later sentence", "Deal 1 damage. Click a player.", 1);
+    expect("picked", "Two picked.", 1);
+    expect("unselect", "Press Esc to unselect them", 1);
+    expect(
+        "clean click back",
+        "Choose them in order. Click a numbered card to take it back.",
+        0,
+    );
+    expect("clean choose", "Choose a target creature.", 0);
+    expect("clean battlefield", "It returns to the battlefield.", 0);
+    expect("clean who card", "${...} · ${...}", 0);
+    expect("clean copies", "${...} · ${...} triggers", 0);
+    expect("clean copy n", "${...} · trigger ${...} of ${...}", 0);
+    expect("clean ellipsis", "Search 5 choices…", 0);
+    expect("clean apostrophe", "Pat's move", 0);
+    expect("clean template", "${...}", 0);
+    expect("words inside", "epicurean tables", 0);
+    // The Java reader: comments and log lines are left out, strings kept.
+    cases += 1;
+    const java = javaStrings(
+        '// Pick one\n/* Select */ String a = "Choose a card.";\nSystem.err.println("pick me");\n' +
+            'if (x.equals("Seat 2")) {}\nreturn "Not on the board";',
+    );
+    if (
+        java.length !== 2 ||
+        java[0].text !== "Choose a card." ||
+        java[1].text !== "Not on the board"
+    ) {
+        process.stderr.write(
+            `self-test: java strings read wrong: ${JSON.stringify(java)}\n`,
+        );
+        process.exit(1);
+    }
+    const live = run();
+    if (live.length > 0) {
+        process.stderr.write(
+            `self-test: the repository itself has ${live.length} fault(s), first:\n`,
+        );
+        report(live.slice(0, 5));
+        process.exit(1);
+    }
+    process.stdout.write(
+        `check-words self-test: OK (${cases} cases, repository clean)\n`,
+    );
+}
+
+function run() {
+    const used = new Set();
+    const found = faults([...pageStrings(), ...workerStrings()], used);
+    ALLOW.forEach(([file, rule, text, why], i) => {
+        if (!used.has(i) && !/never matches/.test(why)) {
+            found.push({
+                file,
+                line: 0,
+                text: String(text),
+                rule: `stale exception (${rule})`,
+                fix: "remove it from ALLOW",
+            });
+        }
+    });
+    return found;
+}
+
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+    if (process.argv.includes("--self-test")) selfTest();
+    else {
+        const found = run();
+        if (found.length > 0) {
+            report(found);
+            process.stderr.write(
+                `check-words: ${found.length} retired word(s) in battlefield player text\n`,
+            );
+            process.exit(1);
+        }
+        process.stdout.write(
+            "check-words: the battlefield's words follow the word list\n",
+        );
+    }
+}

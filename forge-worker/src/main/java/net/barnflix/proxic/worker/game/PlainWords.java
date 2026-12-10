@@ -561,6 +561,33 @@ public final class PlainWords {
         return t;
     }
 
+    /** Spec 0172 -- the fallbacks already recorded in this worker's log, so each is written once. */
+    private static final java.util.Set<String> RECORDED = java.util.concurrent.ConcurrentHashMap.newKeySet();
+
+    /** Spec 0172 -- at most this many distinct fallbacks are written per worker (a runaway card can't fill the log). */
+    static final int RECORD_MOST = 500;
+
+    /**
+     * Spec 0172 (Phase 12 Standard 3, proposal 3d rule 4) -- the engine's own
+     * words reached a player because no pattern of ours fits them: written to
+     * the worker's log (stderr, the admins' match record) as one line,
+     * "proxic: engine words: kind=..., card=..., text=...", once per distinct
+     * text, so it joins the discovery list. Nothing is invented to fill the
+     * gap. Returns the line written, or null when it was already recorded.
+     */
+    static String recordFallback(String kind, String card, String text) {
+        if (text == null || text.isBlank()) {
+            return null;
+        }
+        String line = "proxic: engine words: kind=" + kind + ", card=" + (card == null ? "-" : card)
+                + ", text=" + text.replaceAll("\\s+", " ").trim();
+        if (RECORDED.size() >= RECORD_MOST || !RECORDED.add(line)) {
+            return null;
+        }
+        System.err.println(line);
+        return line;
+    }
+
     /**
      * Spec 0113 (W1-338..W1-342, W1-347) -- the English Forge's cost and mode
      * text gets wrong as it builds it ("five untapped Elfs", "creaturess", "a

@@ -146,7 +146,7 @@ describe("the plan answers the game's questions", () => {
     expect(move.why).toBe("It's tapped.");
   });
 
-  it("a target the follow-up does not offer is left to the player; the rest stay selected", () => {
+  it("a target the follow-up does not offer is left to the player; the rest stay chosen", () => {
     const plan: CombatPlan = {
       kind: "declareAttackers",
       steps: [

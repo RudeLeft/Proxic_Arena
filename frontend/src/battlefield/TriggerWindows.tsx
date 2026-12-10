@@ -10,7 +10,7 @@ import { Bubble, Tray } from "./GameWindow";
 import type { Box, Geometry } from "./layout";
 import { ManaText } from "./ManaCost";
 import { targetWords } from "../matchText";
-import { capitalNumber, countWords, numberWord } from "../words";
+import { allWord, capitalNumber, timesWord } from "../words";
 import {
   abilityWords,
   confirmTitle,
@@ -27,14 +27,17 @@ function Picture({
   name,
   art,
   artUrl,
+  onInspect = null,
 }: {
   card: SnapshotCard | null;
   name: string;
   art: string | null;
   artUrl: (art: string) => string;
+  /** Spec 0172 (Decision 31) -- a click opens the card's close-up. */
+  onInspect?: ((id: string) => void) | null;
 }) {
   const look = lookOf(card?.kind ?? "other", card?.types ?? "");
-  return (
+  const face = (
     <div className={`bf-card bf-look-${look}`} aria-hidden="true">
       <CardFace
         name={card?.name ?? name}
@@ -46,6 +49,18 @@ function Picture({
         known={card?.known ?? true}
       />
     </div>
+  );
+  if (!card || !onInspect || (card.faceDown && !card.known)) return face;
+  return (
+    <button
+      type="button"
+      className="gs-win-picture-open"
+      aria-label={`Look at ${card.name}`}
+      title={`Look at ${card.name}`}
+      onClick={() => onInspect(card.id)}
+    >
+      {face}
+    </button>
   );
 }
 
@@ -76,9 +91,20 @@ function sourceOf(
 }
 
 /**
+ * Spec 0172 (Decision 31, proposal 3c row 1) -- an optional trigger's title
+ * as its action ("Deal 1 damage?"), from what the game says it does; null
+ * when its words don't say one.
+ */
+export function triggerTitle(effect: string | null | undefined, name: string): string | null {
+  const title = effect ? targetWords(effect, name)?.title : null;
+  return title ? `${title}?` : null;
+}
+
+/**
  * W-04 — a yes/no question, beside the stack: the card asking, its
- * question as a title, what it would hit; "Yes to all N" when it is one of
- * N copies of one trigger on the stack.
+ * question as a title, what it would hit. Spec 0172 (Decision 32): one of
+ * several copies of one trigger asks once for them all -- "Yes to both" /
+ * "Yes to all 3", "No to both", or "Choose each one" to be asked per copy.
  */
 export function ConfirmWindow({
   decision,
@@ -90,6 +116,7 @@ export function ConfirmWindow({
   onAnswer,
   onYesToAll,
   onSkipAll,
+  onInspect = null,
 }: {
   decision: Decision;
   board: Snapshot;
@@ -99,11 +126,15 @@ export function ConfirmWindow({
   artUrl: (art: string) => string;
   onAnswer: (actionId: string) => void;
   onYesToAll: (count: number, actionId: string) => void;
-  /** Spec 0043: "Skip all N" -- no to this payment and the rest of the batch. */
+  /** Spec 0043 "Skip all N", spec 0172 "No to both": no to this one and the rest of the batch. */
   onSkipAll: (count: number, actionId: string) => void;
+  /** Spec 0172 (Decision 31) -- the small picture opens the close-up. */
+  onInspect?: ((id: string) => void) | null;
 }) {
   const pair = yesNo(decision)!;
   const name = decision.about?.name ?? "";
+  // Spec 0172 -- "Choose each one": this window asks for this copy alone.
+  const [each, setEach] = useState(false);
   // Spec 0043: a trigger's own cost ("you may pay {2}{R}") asked first.
   const paying = decision.kind === "confirmPayment";
   // Spec 0057, item 3 -- a cost the player chose to pay (Elvish Eulogist's
@@ -114,34 +145,53 @@ export function ConfirmWindow({
     !act && (decision.kind === "confirmTrigger" || paying) && name
       ? copiesOnStack(board.stack, name)
       : 0;
+  const many = copies > 1 && !each;
   const top = name ? board.stack.find((s) => s.kind === "trigger" && s.name === name) : undefined;
   const source = name ? sourceOf(board, name) : null;
-  // Amendment 20: when the "yes" isn't worded as one ("Pay the cost"),
-  // the game's own question is the title ("Exile Grizzly Bears?").
-  const title = /^Yes/.test(pair.yes.label ?? "Yes")
-    ? confirmTitle(pair.yes.label ?? "Yes")
-    : (decision.prompt ?? confirmTitle(pair.yes.label ?? "Yes"));
+  // Spec 0172 -- a trigger's title is its action ("Deal 1 damage?"); the
+  // game's own question otherwise (Amendment 20: "Exile Grizzly Bears?").
+  const effect = decision.kind === "confirmTrigger" ? (decision.about?.effect ?? null) : null;
+  const yesLabel = pair.yes.label ?? "";
+  const title =
+    triggerTitle(effect, name) ??
+    (/^Yes[,:]\s/.test(yesLabel)
+      ? confirmTitle(yesLabel)
+      : (decision.prompt ?? confirmTitle(yesLabel)));
+  const quiet = (word: string, id: string) => (
+    <button
+      type="button"
+      className="gs-win-btn gs-win-btn-quiet"
+      disabled={busy}
+      onClick={() => onAnswer(id)}
+    >
+      {word}
+    </button>
+  );
   return (
     <Bubble
       anchor={anchor}
       geometry={geometry}
       label={title}
-      from={copies > 1 ? `${name}: ${countWords(copies, "copy")} on the stack` : name || "Confirm"}
+      // Spec 0172 (Decision 32) -- WHO · CARD: "BOGGART SHENANIGANS · 2 TRIGGERS".
+      from={
+        many ? `${name} · ${copies} ${paying ? "payments" : "triggers"}` : name || "Your answer"
+      }
       title={title}
       picture={
-        source ? <Picture card={source.card} name={name} art={source.art} artUrl={artUrl} /> : null
+        source ? (
+          <Picture
+            card={source.card}
+            name={name}
+            art={source.art}
+            artUrl={artUrl}
+            onInspect={onInspect}
+          />
+        ) : null
       }
       actions={
         act ? (
           <>
-            <button
-              type="button"
-              className="gs-win-btn gs-win-btn-quiet"
-              disabled={busy}
-              onClick={() => onAnswer(pair.no.actionId)}
-            >
-              Cancel
-            </button>
+            {quiet("Cancel", pair.no.actionId)}
             <button
               type="button"
               className="gs-win-btn gs-win-btn-main gs-cost-act"
@@ -153,22 +203,15 @@ export function ConfirmWindow({
           </>
         ) : paying ? (
           <>
-            <button
-              type="button"
-              className="gs-win-btn gs-win-btn-quiet"
-              disabled={busy}
-              onClick={() => onAnswer(pair.no.actionId)}
-            >
-              Skip
-            </button>
-            {copies > 1 && (
+            {quiet("Don't pay", pair.no.actionId)}
+            {many && (
               <button
                 type="button"
                 className="gs-win-btn"
                 disabled={busy}
                 onClick={() => onSkipAll(copies, pair.no.actionId)}
               >
-                Skip all {numberWord(copies)}
+                Don't pay for {allWord(copies)}
               </button>
             )}
             <button
@@ -180,52 +223,51 @@ export function ConfirmWindow({
               Pay
             </button>
           </>
-        ) : (
+        ) : many ? (
           <>
             <button
               type="button"
               className="gs-win-btn gs-win-btn-quiet"
               disabled={busy}
-              onClick={() => onAnswer(pair.no.actionId)}
+              onClick={() => onSkipAll(copies, pair.no.actionId)}
             >
-              No
+              No to {allWord(copies)}
             </button>
-            {copies > 1 ? (
-              <>
-                <button
-                  type="button"
-                  className="gs-win-btn"
-                  disabled={busy}
-                  onClick={() => onAnswer(pair.yes.actionId)}
-                >
-                  Just this one
-                </button>
-                <button
-                  type="button"
-                  className="gs-win-btn gs-win-btn-main"
-                  disabled={busy}
-                  onClick={() => onYesToAll(copies, pair.yes.actionId)}
-                >
-                  Yes to all {numberWord(copies)}
-                </button>
-              </>
-            ) : (
-              <button
-                type="button"
-                className="gs-win-btn gs-win-btn-main"
-                disabled={busy}
-                onClick={() => onAnswer(pair.yes.actionId)}
-              >
-                Yes
-              </button>
-            )}
+            <button
+              type="button"
+              className="gs-win-btn gs-copies-each"
+              disabled={busy}
+              onClick={() => setEach(true)}
+            >
+              Choose each one
+            </button>
+            <button
+              type="button"
+              className="gs-win-btn gs-win-btn-main"
+              disabled={busy}
+              onClick={() => onYesToAll(copies, pair.yes.actionId)}
+            >
+              Yes to {allWord(copies)}
+            </button>
+          </>
+        ) : (
+          <>
+            {quiet("No", pair.no.actionId)}
+            <button
+              type="button"
+              className="gs-win-btn gs-win-btn-main"
+              disabled={busy}
+              onClick={() => onAnswer(pair.yes.actionId)}
+            >
+              Yes
+            </button>
           </>
         )
       }
     >
       {top && top.targets.length > 0 && (
         <span className="gs-win-target">
-          At {top.targets.map((t) => targetName(board, t)).join(" and ")}
+          Targeting {top.targets.map((t) => targetName(board, t)).join(" and ")}
         </span>
       )}
       {act
@@ -234,9 +276,10 @@ export function ConfirmWindow({
               <ManaText text={decision.about.effect} />
             </p>
           )
-        : decision.prompt && (
+        : // Spec 0172 -- a trigger keeps its sentence (it has no big card).
+          (effect ?? decision.prompt) && (
             <p className="gs-win-prompt">
-              <ManaText text={decision.prompt} />
+              <ManaText text={effect ?? decision.prompt ?? ""} />
             </p>
           )}
     </Bubble>
@@ -244,9 +287,12 @@ export function ConfirmWindow({
 }
 
 /**
- * W-06 — the target of one of several copies of a trigger, beside the
- * stack, with "Same target for all N" (ticked to start, owner 2026-10-30).
- * The board can still be clicked instead.
+ * W-06 — the target of several copies of one trigger, beside the stack.
+ * Spec 0172 (Decision 32, canvas option c; no tick box): one window for
+ * all the copies -- "BOGGART SHENANIGANS · 2 TRIGGERS", "Deal 1 damage,
+ * twice" -- where the target chosen aims every copy (a copy that can't
+ * take it is asked on its own), "Choose each one" asks per copy, and
+ * "Don't ..." declines them all. The battlefield can still be clicked.
  */
 export function CopyTargetWindow({
   decision,
@@ -254,58 +300,92 @@ export function CopyTargetWindow({
   anchor,
   geometry,
   busy,
-  same,
+  each,
   artUrl,
-  onSame,
+  onEach,
   onAnswer,
+  onDeclineAll,
+  onInspect = null,
 }: {
   decision: Decision;
   board: Snapshot;
   anchor: Box;
   geometry: Geometry;
   busy: boolean;
-  same: boolean;
+  /** "Choose each one" was chosen: this copy is asked alone. */
+  each: boolean;
   artUrl: (art: string) => string;
-  onSame: (same: boolean) => void;
+  onEach: () => void;
   onAnswer: (actionId: string) => void;
+  /** "Don't ...": this copy declined, and every copy after it. */
+  onDeclineAll: (actionId: string) => void;
+  onInspect?: ((id: string) => void) | null;
 }) {
   const about = decision.about!;
   const source = sourceOf(board, about.name);
-  const first = (about.copy ?? 1) === 1;
-  // Spec 0055: what the card will do, and what to click.
-  const words = targetWords(decision.prompt, about.name);
+  const count = about.copies ?? 1;
+  const all = (about.copy ?? 1) === 1 && !each;
+  // Spec 0055: what the card will do, and what to choose.
+  const words = targetWords(decision.prompt, about.name, decision.arrange?.targets ?? null);
   const cancel = decision.arrange?.targets?.cancel ?? null;
+  const action = words?.title ?? "Choose a target";
+  const title = all ? `${action}, ${timesWord(count)}` : action;
+  const choose = words?.choose ?? "Choose a target.";
   return (
     <Bubble
       anchor={anchor}
       geometry={geometry}
-      label={`${about.name}: ${words?.title ? `${words.title}, ` : ""}choose a target`}
-      from={`${about.name}: trigger ${numberWord(about.copy ?? 1)} of ${numberWord(about.copies ?? 1)}`}
-      title={words?.title ?? "Choose a target"}
-      picture={<Picture card={source.card} name={about.name} art={source.art} artUrl={artUrl} />}
+      label={`${about.name}: ${title}`}
+      kind={decision.kind}
+      from={
+        all
+          ? `${about.name} · ${count} triggers`
+          : `${about.name} · trigger ${about.copy ?? 1} of ${count}`
+      }
+      title={title}
+      picture={
+        <Picture
+          card={source.card}
+          name={about.name}
+          art={source.art}
+          artUrl={artUrl}
+          onInspect={onInspect}
+        />
+      }
       actions={
-        words?.decline && cancel ? (
-          <button
-            type="button"
-            className="gs-win-btn gs-win-decline"
-            disabled={busy}
-            onClick={() => onAnswer(cancel)}
-          >
-            {words.decline}
-          </button>
-        ) : null
+        <>
+          {all && (
+            <button
+              type="button"
+              className="gs-win-btn gs-copies-each"
+              disabled={busy}
+              onClick={onEach}
+            >
+              Choose each one
+            </button>
+          )}
+          {words?.decline && cancel && (
+            <button
+              type="button"
+              className="gs-win-btn gs-win-decline"
+              disabled={busy}
+              onClick={() => (all ? onDeclineAll(cancel) : onAnswer(cancel))}
+            >
+              {words.decline}
+            </button>
+          )}
+        </>
       }
     >
+      {/* Spec 0172 -- a trigger keeps its sentence (it has no big card). */}
       {(words?.said ?? decision.prompt) && (
         <p className="gs-win-prompt">
           <ManaText text={words?.said ?? decision.prompt ?? ""} />
         </p>
       )}
-      {words && (
-        <p className="gs-win-prompt">
-          <ManaText text={words.hint} />
-        </p>
-      )}
+      <p className="gs-win-prompt">
+        <ManaText text={all ? `${choose.replace(/\.$/, "")} for ${allWord(count)}.` : choose} />
+      </p>
       <div className="gs-win-chips">
         {/* Amendment 17: the question's own cancel is not a target. */}
         {decision.options
@@ -331,12 +411,6 @@ export function CopyTargetWindow({
             </button>
           ))}
       </div>
-      {first && (
-        <label className="gs-win-check">
-          <input type="checkbox" checked={same} onChange={(e) => onSame(e.target.checked)} />
-          Same target for all {numberWord(about.copies ?? 1)}
-        </label>
-      )}
     </Bubble>
   );
 }
@@ -378,8 +452,8 @@ export function OrderTray({
       title="Which resolves first?"
       prompt={
         picked === null
-          ? "They are numbered in a sensible order: damage first, payments last. Click Done, or click them in your own order. The first one you click resolves first."
-          : "Click them in the order they should resolve: the first one you click resolves first."
+          ? "They are numbered in a sensible order: damage first, payments last. Choose Done, or choose them in your own order. The first one you choose resolves first."
+          : "Choose them in the order they should resolve: the first one you choose resolves first."
       }
       actions={
         <>

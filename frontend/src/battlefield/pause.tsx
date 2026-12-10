@@ -13,7 +13,7 @@
 //     every drop, replaced by the away window at 10 minutes (answer 2).
 // The look shows 1.5 s after the pause (a quick refresh shows nothing), or
 // at once when a move is tried meanwhile. When the seat has a connection
-// again: "<name> is back / Catching up · paused" and a green "Catching up";
+// again: "<name> is back / Catching up, paused" and a green "Catching up";
 // then, as the game goes on, "<name> is back / The game goes on" for 1 s, a
 // green glow and "Back" (Q4 B); a click on the act button then only ends the
 // look (answer 3). A new drop within 10 s of the last shows at once, with no
@@ -45,7 +45,7 @@ export function pauseClock(ms: number): string {
 
 /** Answer 4 -- the pill under the dropped player's name. */
 export function droppedWord(ms: number): string {
-  return ms < DROPPED_WORD_MS ? "Dropped" : `Away · ${Math.floor(ms / 60_000)} min`;
+  return ms < DROPPED_WORD_MS ? "Dropped" : `Away for ${Math.floor(ms / 60_000)} min`;
 }
 
 /** The plate's part (answer 4): its pill, green when back, the picture greyed, the glow. */
@@ -214,7 +214,7 @@ export function PauseAct({
         <PauseCoin path={FF_ICON} fill />
         <span className="gs-act-text">
           <span className="gs-waiting-name">{d.name} is back</span>
-          <span className="gs-waiting-sub">Catching up · paused</span>
+          <span className="gs-waiting-sub">Catching up, paused</span>
         </span>
       </div>
     );

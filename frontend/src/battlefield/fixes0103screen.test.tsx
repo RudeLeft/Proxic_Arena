@@ -237,7 +237,7 @@ describe("F-0103-C · replay: R or the medallion, at half speed, only while the 
     const view = render(<GameScreen match={match} me="u-1" onLeave={() => {}} />);
     const c = view.container;
     unsummoned();
-    expect(c.querySelector(".gs-reveal")!.textContent).toContain("Bob returned your Serra Angel");
+    expect(c.querySelector(".gs-reveal")!.textContent).toContain("Returned your Serra Angel");
     // Offered: the medallion is a button (its replay sign), the foot names R.
     expect(medallion(c)!.dataset.replayOffered).toBe("true");
     expect(c.querySelector(".gs-reveal-foot")!.textContent).toContain("Press R to replay");
@@ -447,9 +447,9 @@ describe("F-0103-B · numbered, oldest first", () => {
     const c = view.container;
     threeReports();
     expect([...c.querySelectorAll(".gs-report-n")].map((b) => b.textContent)).toEqual([
-      "1",
-      "2",
       "3",
+      "2",
+      "1",
     ]);
   });
 

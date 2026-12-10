@@ -83,15 +83,15 @@ describe("passWords", () => {
       board("MAIN1", 1, [{ name: "Lightning Bolt", controller, targets } as never]);
     expect(passWords(bolt(2, [{ player: 1 }]), 1)).toEqual({
       word: "Resolve",
-      sub: "Bob’s Lightning Bolt at you",
+      sub: "Bob's Lightning Bolt at you",
     });
     expect(passWords(bolt(1, [{ player: 2 }]), 1).sub).toBe("Your Lightning Bolt at Bob");
     const atBear = {
       ...bolt(2, [{ object: "card:7" }, { player: 1 }]),
       battlefield: [creature("card:7", 1, 2)],
     } as unknown as Snapshot;
-    expect(passWords(atBear, 1).sub).toBe("Bob’s Lightning Bolt at Bear card:7 (and one more)");
-    expect(passWords(bolt(2, []), 1).sub).toBe("Bob’s Lightning Bolt");
+    expect(passWords(atBear, 1).sub).toBe("Bob's Lightning Bolt at Bear card:7 (and one more)");
+    expect(passWords(bolt(2, []), 1).sub).toBe("Bob's Lightning Bolt");
   });
 
   it("while they attack, says the blocks come next, with the power coming (owner 2026-10-22, spec 0034)", () => {
@@ -143,7 +143,7 @@ describe("gameOverWords (spec 0034)", () => {
   it("says who won, and why when the board shows it", () => {
     expect(gameOverWords(lives(5, 0), 1, outcome(1))).toEqual({
       word: "You won",
-      sub: "Bob’s life fell to 0",
+      sub: "Bob's life fell to 0",
       turn: "Turn 7",
     });
     expect(gameOverWords(lives(0, 5), 1, outcome(2))).toEqual({
@@ -165,7 +165,7 @@ describe("gameOverWords (spec 0034)", () => {
       "You had to draw from an empty library",
     );
     expect(gameOverWords(lives(5, 0), 1, outcome(1, { lossReason: "Unheard" })).sub).toBe(
-      "Bob’s life fell to 0",
+      "Bob's life fell to 0",
     );
   });
 
@@ -173,17 +173,17 @@ describe("gameOverWords (spec 0034)", () => {
   it("says where a life fell to, below zero too", () => {
     expect(gameOverWords(lives(14, -3), 1, outcome(1, { lossReason: "LifeReachedZero" }))).toEqual({
       word: "You won",
-      sub: "Bob’s life fell to -3",
+      sub: "Bob's life fell to -3",
       turn: "Turn 7",
     });
     expect(gameOverWords(lives(-12, 3), 1, outcome(2, { lossReason: "LifeReachedZero" })).sub).toBe(
       "Your life fell to -12",
     );
     expect(gameOverWords(lives(5, -3), -1, outcome(1, { lossReason: "LifeReachedZero" })).sub).toBe(
-      "Bob’s life fell to -3",
+      "Bob's life fell to -3",
     );
     // No reason sent: the board says it.
-    expect(gameOverWords(lives(5, -1), 1, outcome(1)).sub).toBe("Bob’s life fell to -1");
+    expect(gameOverWords(lives(5, -1), 1, outcome(1)).sub).toBe("Bob's life fell to -1");
     // A concession with life still above zero stays a concession.
     expect(gameOverWords(lives(5, 4), 1, outcome(1, { concededSeat: 2 })).sub).toBe("Bob conceded");
   });
@@ -192,7 +192,7 @@ describe("gameOverWords (spec 0034)", () => {
     expect(gameOverWords(lives(5, 5), 1, null).word).toBe("Game over");
     expect(gameOverWords(lives(5, 5), 1, { ...outcome(null), kind: "DRAW" }).word).toBe("A draw");
     expect(gameOverWords(lives(5, 5), 1, null, true).sub).toBe(
-      "The game stopped before it finished. Nobody won it.",
+      "Something went wrong, so this game has no winner. The admins have the details.",
     );
   });
 
@@ -208,7 +208,7 @@ describe("gameOverWords (spec 0034)", () => {
   it("a spectator is nobody's you (W-24)", () => {
     expect(gameOverWords(lives(5, 0), -1, outcome(1))).toEqual({
       word: "Alice won",
-      sub: "Bob’s life fell to 0",
+      sub: "Bob's life fell to 0",
       turn: "Turn 7",
     });
   });
@@ -238,7 +238,7 @@ describe("waitingLine", () => {
   it("names the seat the server says is asked, not the one with priority", () => {
     // Priority says seat 2; the server says seat 1 is deciding.
     expect(waitingLine(table(2), 2, { seat: 1 }, 1, false)).toEqual({
-      word: "Alice’s move",
+      word: "Alice's move",
       sub: "Main 1, their turn",
       seat: 1,
     });
@@ -247,7 +247,7 @@ describe("waitingLine", () => {
 
   it("between two questions, stays on whoever was last asked rather than flicker", () => {
     expect(waitingLine(table(2), 1, { seat: null }, 2, false)).toEqual({
-      word: "Bob’s move",
+      word: "Bob's move",
       sub: "Main 1, your turn",
       seat: 2,
     });
@@ -291,12 +291,12 @@ describe("waitingLine", () => {
   });
 
   it("guesses from priority as before when the server has never said", () => {
-    expect(waitingLine(table(2), 1, null, null, false).word).toBe("Bob’s move");
+    expect(waitingLine(table(2), 1, null, null, false).word).toBe("Bob's move");
     expect(waitingLine(table(1), 1, null, null, false)).toEqual(moment);
     // Their spell on the stack: it is theirs that is going on.
     const theirs = table(1, [{ name: "Shock", controller: 2 }]);
     expect(waitingLine(theirs, 1, null, null, false)).toEqual({
-      word: "Bob’s move",
+      word: "Bob's move",
       sub: "Main 1, your turn",
       seat: 2,
     });
@@ -320,7 +320,7 @@ describe("waitingLine", () => {
   });
 
   it("a spectator waits for whoever is asked, never for a moment of their own", () => {
-    expect(waitingLine(table(1), -1, { seat: 1 }, 1, false).word).toBe("Alice’s move");
+    expect(waitingLine(table(1), -1, { seat: 1 }, 1, false).word).toBe("Alice's move");
   });
 });
 

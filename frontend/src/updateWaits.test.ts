@@ -136,7 +136,9 @@ describe("a game the server stopped under (F-0056-D)", () => {
   it("any other stop keeps its own words", () => {
     const fault = match({ status: "FAILED_RUNTIME", failureCode: "WORKER_STOPPED" });
     expect(serverWasUpdated(fault)).toBe(false);
-    expect(resultText(fault, 1)).toBe("The game stopped before it finished. Nobody won it.");
+    expect(resultText(fault, 1)).toBe(
+      "Something went wrong, so this game has no winner. The admins have the details.",
+    );
     expect(endingWords(fault, board, false, "").word).toBe("Game over");
   });
 });

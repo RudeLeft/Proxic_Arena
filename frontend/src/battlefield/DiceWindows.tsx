@@ -118,7 +118,7 @@ export function diceWords(decision: Decision): {
     case "ignore":
       return {
         title: "Ignore which roll?",
-        says: "Click the die to ignore. The other one counts.",
+        says: "Choose the die to ignore. The other one counts.",
         pass: null,
         main: null,
         dieWord: "ignore",
@@ -271,7 +271,7 @@ function PlaceChoices({
             }}
           >
             <b>{name}</b>
-            <span>{[note, words(cards)].filter(Boolean).join(" · ")}</span>
+            <span>{[note, words(cards)].filter(Boolean).join(", ")}</span>
           </button>
         </li>
       ))}
@@ -428,7 +428,7 @@ export function CrankWindow(props: Common) {
       <p className="gs-win-prompt">
         {one
           ? "When cranked, it does what it says right away."
-          : "Click each one you want to crank, then click Don't crank for the rest."}
+          : "Choose each one you want to crank, then choose Don't crank for the rest."}
       </p>
       {body}
     </Bubble>
@@ -665,12 +665,12 @@ export function ModesWindow(props: Common & { onDone: (labels: string[]) => void
           disabled={busy || !enough}
           onClick={() => onDone(plan())}
         >
-          {enough ? "Done" : `Pick ${numberWord(Math.max(1, modes.min - count))} more`}
+          {enough ? "Done" : `Choose ${numberWord(Math.max(1, modes.min - count))} more`}
         </button>
       }
     >
       {modes.chosen.length > 0 && (
-        <p className="gs-win-prompt">Chosen: {modes.chosen.join(" · ")}</p>
+        <p className="gs-win-prompt">Chosen: {modes.chosen.join(", ")}</p>
       )}
       {modes.escalate && (
         <p className="gs-win-prompt">

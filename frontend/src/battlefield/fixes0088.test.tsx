@@ -586,17 +586,43 @@ describe("F-0088-C · reports gather in one window", () => {
     expect(openReports({ ...report(1, "x"), stamp: 0 }, 9)?.key).toBe("action:1");
   });
 
-  it("Amendment 1: at most three older reports as rows; older ones drop off", () => {
+  it("Spec 0172 (Decision 30): three at most; the rest are counted as earlier, in the play log", () => {
     const five = {
       ...report(5, "Bob surveilled 1."),
       gathered: [1, 2, 3, 4].map((n) => report(n, `report ${n}`)),
+      earlier: 2,
     };
     const open = openReports(five, 0)!;
     expect(open.key).toBe("action:5");
-    expect(open.gathered!.map((r) => r.key)).toEqual(["action:2", "action:3", "action:4"]);
+    expect(open.gathered!.map((r) => r.key)).toEqual(["action:3", "action:4"]);
+    // The worker's two beyond what it sent, and the two the column has no room for.
+    expect(open.earlier).toBe(4);
     const c = render(tray(open)).container;
     expect(c.querySelectorAll(".gs-report-row")).toHaveLength(ROWS);
     expect(c.querySelector('[data-report="action:1"]')).toBeNull();
+    expect(c.querySelector(".gs-report-earlier")!.textContent).toBe("4 earlier · in the play log");
+  });
+
+  it("Spec 0172: a report closed by its own × leaves; the others stay", () => {
+    const three = { ...report(3, "Bob surveilled 1."), gathered: [report(1, "a"), report(2, "b")] };
+    const open = openReports(three, 0, new Set([2]))!;
+    expect(open.gathered!.map((r) => r.key)).toEqual(["action:1"]);
+    const closed: string[] = [];
+    const c = render(
+      <RevealTray
+        reveal={three}
+        who={who(2)}
+        whoOf={who}
+        geometry={g}
+        artUrl={(a) => a}
+        onClose={() => closed.push("all")}
+        onCloseOne={(r) => closed.push(r.key)}
+      />,
+    ).container;
+    fireEvent.click(c.querySelector('[data-report="action:1"] .gs-report-x')!);
+    fireEvent.click(c.querySelector(".gs-report-full .gs-report-x")!);
+    fireEvent.click(c.querySelector(".gs-reveal-close")!);
+    expect(closed).toEqual(["action:1", "action:3", "all"]);
   });
 
   it("Amendment 1: the rows never scroll (no height cap, nothing to scroll)", () => {
@@ -604,7 +630,7 @@ describe("F-0088-C · reports gather in one window", () => {
     const rule = /\.gs-report-rows \{([^}]*)\}/.exec(css)![1]!;
     expect(rule).not.toMatch(/max-height/);
     expect(rule).not.toMatch(/overflow(-y)?:\s*(auto|scroll)/);
-    expect(ROWS).toBe(3);
+    expect(ROWS).toBe(2);
   });
 
   it("layoutOf: the newest in full, the others its rows; a clicked row opens in full", () => {
@@ -628,25 +654,23 @@ describe("F-0088-C · reports gather in one window", () => {
     />
   );
 
-  it("one window: the older reports as one-line rows at the top (WHO · CARD, the sentence), the newest in full", () => {
+  it("one column: the newest in full at the top, the older ones as one-line rows under it (WHO · CARD, the sentence)", () => {
     const c = render(tray(window_)).container;
     expect(c.querySelectorAll(".gs-reveal")).toHaveLength(1);
-    // At least the canvas's 600 wide at 1080, so the rows read across it.
-    expect(c.querySelector<HTMLElement>(".gs-reveal")!.style.minWidth).toBe("600px");
+    // Spec 0172 -- a narrow column (canvas 9 v3: 340 at 1080).
+    expect(c.querySelector<HTMLElement>(".gs-reveal")!.style.width).toBe("340px");
     const rows = [...c.querySelectorAll<HTMLElement>(".gs-report-row")];
-    expect(rows.map((r) => r.dataset["report"])).toEqual(["action:1", "action:2"]);
-    expect(rows[0]!.textContent).toContain("Bob, with Polluted Delta");
+    // Newest first, under the open one.
+    expect(rows.map((r) => r.dataset["report"])).toEqual(["action:2", "action:1"]);
+    expect(rows[1]!.textContent).toContain("Bob · Polluted Delta");
     // No row is a list item: a question's choices are list items' buttons (the scripted games).
-    expect(c.querySelector(".gs-report-rows li, .gs-report-row[role='listitem']")).toBeNull();
-    expect(rows[0]!.textContent).toContain("put Island onto the battlefield");
+    expect(c.querySelector(".gs-report-row li, .gs-report-row[role='listitem']")).toBeNull();
+    expect(rows[1]!.textContent).toContain("put Island onto the battlefield");
     const full = c.querySelector<HTMLElement>(".gs-report-full")!;
     expect(full.dataset["report"]).toBe("action:3");
-    expect(full.textContent).toContain("Bob surveilled 1");
-    // The rows sit above the full report.
-    expect(
-      c.querySelector(".gs-report-rows")!.compareDocumentPosition(full) &
-        Node.DOCUMENT_POSITION_FOLLOWING,
-    ).toBeTruthy();
+    expect(full.textContent).toContain("Surveilled 1");
+    // Spec 0172 -- the full report sits above the rows.
+    expect(full.compareDocumentPosition(rows[0]!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
   it("a click on a row opens it in full; a newer report shows in full again", () => {
@@ -675,7 +699,7 @@ describe("F-0088-C · reports gather in one window", () => {
     const came = calls.find((c) => c.element === full)!;
     expect(came.options.duration).toBe(300);
     expect(came.frames[0]!.opacity).toBe(0);
-    expect(String(came.frames[0]!.transform)).toContain("translateY(20px)");
+    expect(String(came.frames[0]!.transform)).toContain("translateY(-12px)");
     expect(calls.find((c) => c.element === row)!.frames[0]!.opacity).toBe(0);
   });
 

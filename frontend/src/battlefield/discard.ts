@@ -45,21 +45,20 @@ export function discardWords(
   if (k >= count && k > 0) {
     return {
       word: count === 1 ? `Discard ${pickedNames[0]}` : `Discard ${countWords(count, "card")}`,
-      sub: "Or click another card",
+      sub: "Or choose another card",
       ready: true,
     };
   }
   if (k === 0) {
     return {
       word: `Discard ${numberWord(count)}`,
-      sub:
-        count === 1 ? "Click a card to pick it" : `Click ${countWords(count, "card")} to pick them`,
+      sub: count === 1 ? "Choose a card" : `Choose ${countWords(count, "card")}`,
       ready: false,
     };
   }
   return {
     word: `Discard ${numberWord(count)}`,
-    sub: `${capitalNumber(k)} picked. Click ${numberWord(count - k)} more.`,
+    sub: `${capitalNumber(k)} chosen. Choose ${numberWord(count - k)} more.`,
     ready: false,
   };
 }

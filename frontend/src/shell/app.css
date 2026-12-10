@@ -3432,6 +3432,14 @@
 .pa-admin-outcome {
   font-size: var(--pa-size-base);
 }
+/* Spec 0172 (Decision 33) — a stopped game's record, under its result. */
+.pa-admin-failure-detail {
+  display: block;
+  margin-top: 4px;
+  font-size: var(--pa-size-sm);
+  opacity: 0.8;
+  overflow-wrap: anywhere;
+}
 .pa-admin-record a.pa-btn {
   display: inline-flex;
   align-items: center;

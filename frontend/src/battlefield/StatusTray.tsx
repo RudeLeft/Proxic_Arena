@@ -505,13 +505,13 @@ function StatusList({
     <div
       className={`gs-status-list gs-status-list-${side}${peek ? " gs-win-peek" : ""}`}
       role="dialog"
-      aria-label={`${player.name}: in play for ${yours ? "you" : "them"}`}
+      aria-label={`${player.name}: in effect for ${yours ? "you" : "them"}`}
       data-whose={yours ? "yours" : "theirs"}
     >
       <span className="gs-status-pointer" aria-hidden="true" />
       <div className="gs-status-body">
         <p className="gs-status-from">
-          {player.name}: in play for {yours ? "you" : "them"}
+          {player.name}: in effect for {yours ? "you" : "them"}
         </p>
         {mana.length > 0 && (
           <section>
@@ -530,7 +530,7 @@ function StatusList({
         {counters.length > 0 && (
           <section>
             <h3 className="gs-status-sec">Counters</h3>
-            <p className="gs-status-line">{counters.join(" · ")}</p>
+            <p className="gs-status-line">{counters.join(", ")}</p>
           </section>
         )}
         {held.length > 0 && (

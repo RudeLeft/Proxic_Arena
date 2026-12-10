@@ -289,13 +289,13 @@ test("three matches at once stay separate, and one crashing leaves the others pl
     await expect(
       matchPanel(all[0]!.host)
         .locator(".gs-over-why")
-        .getByText(/stopped before it finished/),
+        .getByText(/Something went wrong, so this game has no winner/),
       "the crashed match tells its players it stopped",
     ).toBeVisible({ timeout: 60_000 });
     await expect(
       matchPanel(all[0]!.guest)
         .locator(".gs-over-why")
-        .getByText(/stopped before it finished/),
+        .getByText(/Something went wrong, so this game has no winner/),
       "and the other player is told too",
     ).toBeVisible({ timeout: 60_000 });
     expect(["LAUNCHING", "RUNNING"]).not.toContain((await currentMatch(all[0]!.host))?.status);

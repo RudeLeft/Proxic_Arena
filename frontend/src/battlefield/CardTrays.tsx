@@ -182,12 +182,12 @@ export function OrderCardsTray(props: TrayProps) {
           : "Put them in order";
   const prompt =
     to === "top"
-      ? "Click them in the order you'll draw them: 1 is the top card. Click a numbered card to take it back."
+      ? "Choose them in the order you'll draw them: 1 is the top card. Click a numbered card to take it back."
       : to === "bottom" && first === "bottom"
-        ? "Click them in order: 1 goes to the very bottom. Or click Any order. Click a numbered card to take it back."
+        ? "Choose them in order: 1 goes to the very bottom. Or choose Any order. Click a numbered card to take it back."
         : to === "bottom"
-          ? "Click them in order: 1 ends up nearest the top. Or click Any order. Click a numbered card to take it back."
-          : "Click them in the order they go: 1 goes first. Click a numbered card to take it back.";
+          ? "Choose them in order: 1 ends up nearest the top. Or choose Any order. Click a numbered card to take it back."
+          : "Choose them in the order they go: 1 goes first. Click a numbered card to take it back.";
   return (
     <Tray
       geometry={props.geometry}
@@ -310,7 +310,7 @@ export function RowsTray(props: TrayProps) {
       from={name ? `${name}: only you can see these` : "Only you can see these"}
       title={title}
       kind={decision.kind}
-      prompt={`Click a card to move it to the other row.${top.length > 1 ? " In the top row, card 1 is drawn first. Click Sooner to move a card up." : ""}`}
+      prompt={`Choose a card to move it to the other row.${top.length > 1 ? " In the top row, card 1 is drawn first. Sooner moves a card up." : ""}`}
       actions={
         <MainButton busy={busy} onClick={finish}>
           Done
@@ -431,7 +431,7 @@ export function HiddenZoneTray(props: TrayProps) {
   const title =
     zone === "hand"
       ? ownerName
-        ? `Look at ${ownerName}’s hand`
+        ? `Look at ${ownerName}'s hand`
         : "Choose a card from their hand"
       : few
         ? "Choose from these"
@@ -574,7 +574,7 @@ export function SplitTray(props: TrayProps) {
       from={caster ? `${name}, ${caster}'s spell` : name}
       title="Split these into two piles"
       kind={decision.kind}
-      prompt={`Click a card to move it to the other pile. ${caster ?? "The caster"} takes one pile; the other goes to their graveyard.`}
+      prompt={`Choose a card to move it to the other pile. ${caster ?? "The caster"} takes one pile; the other goes to their graveyard.`}
       actions={
         <MainButton
           busy={busy}

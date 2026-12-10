@@ -111,6 +111,12 @@ export interface AdminMatch {
   ending: string | null;
   /** Spec 0139 (review #14) — the turns a finished game lasted; absent or null when unknown. */
   turns?: number | null;
+  /**
+   * Spec 0172 (Decision 33) — for a game that stopped while it was played,
+   * the worker's record of why: the engine question, the card, the turn, the
+   * step and the stack. Admin only.
+   */
+  failureDetail?: string | null;
 }
 
 export interface AdminMatches {

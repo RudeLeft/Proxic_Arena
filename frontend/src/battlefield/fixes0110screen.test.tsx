@@ -388,7 +388,7 @@ describe("F-0110-D · spec 0109's short target window, beside the card at its ne
     const lines = [...c.querySelectorAll<HTMLElement>(".gs-bubble .gs-win-prompt")].map(
       (p) => p.textContent,
     );
-    expect(lines).toEqual(["Choose a creature that isn't a Vampire, Werewolf or Zombie."]);
+    expect(lines).toEqual(["Choose a target creature that isn't a Vampire, Werewolf or Zombie."]);
     const bubble = c.querySelector<HTMLElement>(".gs-bubble")!;
     const b = styleBox(bubble);
     const card = styleBox(castCard(c)!);

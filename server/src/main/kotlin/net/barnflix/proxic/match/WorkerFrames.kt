@@ -118,6 +118,7 @@ private fun readOptions(value: JsonElement?): List<DecisionOption> =
             types = option["types"]?.jsonPrimitive?.contentOrNull,
             use = option["use"] as? JsonObject,
             fight = option["fight"] as? JsonObject,
+            role = option["role"]?.jsonPrimitive?.contentOrNull,
         )
     }
 

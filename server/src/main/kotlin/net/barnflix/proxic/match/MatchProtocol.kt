@@ -42,6 +42,12 @@ data class DecisionOption(
      * declare blockers). Passed through untouched, like [use].
      */
     val fight: JsonObject? = null,
+    /**
+     * Spec 0172 (Phase 12 Standard 3) -- a yes/no question's "yes" or "no",
+     * so the browser never tells them apart by a label's first word.
+     * Passed through untouched, like [objectId].
+     */
+    val role: String? = null,
 ) {
     /** The option as the browser reads it: what the worker sent, nothing added. */
     fun toJson(): JsonObject =
@@ -58,6 +64,8 @@ data class DecisionOption(
             use?.let { put("use", it) }
             // Spec 0107 -- "Change split": the fight it changes.
             fight?.let { put("fight", it) }
+            // Spec 0172 -- the yes or the no of a yes/no question.
+            role?.let { put("role", it) }
         }
 }
 

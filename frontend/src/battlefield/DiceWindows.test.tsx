@@ -249,9 +249,9 @@ describe("sectors and sprockets (W-17)", () => {
     });
     const c = render(<SprocketWindow {...common(d, b)} onLight={vi.fn()} />).container;
     expect([...c.querySelectorAll(".gs-place")].map((p) => p.textContent)).toEqual([
-      "Sprocket 1cranks next turn · empty",
-      "Sprocket 2cranks in two turns · empty",
-      "Sprocket 3cranks in three turns · Boomflinger",
+      "Sprocket 1cranks next turn, empty",
+      "Sprocket 2cranks in two turns, empty",
+      "Sprocket 3cranks in three turns, Boomflinger",
     ]);
   });
 
@@ -401,7 +401,7 @@ describe("a yes/no worded as one answer (Phase 9 Amendment 20)", () => {
       decision({
         kind: "confirmPayment",
         prompt: "Exile Grizzly Bears?",
-        options: [{ actionId: "confirm:yes", label: "Pay the cost" }],
+        options: [{ actionId: "confirm:yes", role: "yes", label: "Pay the cost" }],
       }),
     );
     expect(pair?.yes.actionId).toBe("confirm:yes");
@@ -412,7 +412,7 @@ describe("a yes/no worded as one answer (Phase 9 Amendment 20)", () => {
         decision({
           kind: "confirmPayment",
           mandatory: true,
-          options: [{ actionId: "confirm:yes", label: "Pay the cost" }],
+          options: [{ actionId: "confirm:yes", role: "yes", label: "Pay the cost" }],
         }),
       ),
     ).toBeNull();
@@ -424,8 +424,8 @@ describe("a yes/no worded as one answer (Phase 9 Amendment 20)", () => {
         decision({
           kind: "confirmBidAction",
           options: [
-            { actionId: "y", label: "Yes: Mages' Contest: top the bid?" },
-            { actionId: "n", label: "No" },
+            { actionId: "y", label: "Yes: Mages' Contest: top the bid?", role: "yes" },
+            { actionId: "n", label: "No", role: "no" },
           ],
         }),
       ),

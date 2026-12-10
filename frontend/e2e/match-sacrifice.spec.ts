@@ -18,7 +18,7 @@
 //
 // Spec 0112 (F-0112-E, AGENTS TEST-012) -- the second test: Barter in
 // Blood, two creatures each, dealt (spec 0098). While the host chooses, the
-// guest's waiting line reads "Choosing what to sacrifice · you choose next";
+// guest's waiting line reads "Choosing what to sacrifice. You choose next.";
 // the host REALLY clicks its two creatures; the guest's window opens with
 // "{host} sacrificed {A} and {B}." and the two pictures; the guest REALLY
 // clicks its two; meanwhile the host's line has no "you choose next"; both
@@ -214,7 +214,7 @@ const SHOTS = process.env.PROXIC_SHOTS ?? "test-results/seen";
 const CLIPS = process.env.PROXIC_CLIPS;
 const SAC_WORDS = "Choosing what to sacrifice";
 // A no-break space before the dot (the server's AskingWords).
-const NEXT_WORDS = `${SAC_WORDS}\u00a0· you choose next`;
+const NEXT_WORDS = `${SAC_WORDS}. You choose next.`;
 
 /** A creature of this page's own on the battlefield the page lights. */
 const litCreature = (page: Page) =>
@@ -468,14 +468,15 @@ test("Barter in Blood: the waiting player is told they choose next, then what wa
     expect(st.hostPicks, "the host really clicked two creatures").toHaveLength(2);
     expect(st.guestPicks, "the guest really clicked two creatures").toHaveLength(2);
     // 1. The guest, waiting: whose move, what they are choosing, and that the guest is next.
-    const hostName = (st.guestWhileHost!.word ?? "").replace(/’s move$/, "");
-    expect(st.guestWhileHost!.word).toMatch(/’s move$/);
+    const hostName = (st.guestWhileHost!.word ?? "").replace(/'s move$/, "");
+    expect(st.guestWhileHost!.word).toMatch(/'s move$/);
     expect(st.guestWhileHost!.sub).toBe(NEXT_WORDS);
     // 2. The guest's window: the host's medallion, WHO · CARD, the sentence,
     //    the two pictures (the cards the host clicked, in that order), first.
     const named = st.hostPicks.map((p) => p.name.match(/Typhoid Rats|Walking Corpse/)![0]);
-    expect(st.guestAsked!.earlierSaid).toBe(`${hostName} sacrificed ${named[0]} and ${named[1]}.`);
-    expect(st.guestAsked!.earlierBy).toBe(`${hostName}, with Barter in Blood`);
+    // Spec 0172 (Decision 30): WHO · CARD once, the sentence without them.
+    expect(st.guestAsked!.earlierSaid).toBe(`Sacrificed ${named[0]} and ${named[1]}.`);
+    expect(st.guestAsked!.earlierBy).toBe(`${hostName} · Barter in Blood`);
     expect(st.guestAsked!.earlierFace).toBe(true);
     expect(st.guestAsked!.earlierFirst).toBe(true);
     expect(st.guestAsked!.earlierPics.map((p) => p.id)).toEqual(st.hostPicks.map((p) => p.id));

@@ -170,7 +170,7 @@ describe("the act button stays steady while triggers go on the stack (F-0058-E)"
   it("holds the last button for a moment when nothing is asked, then moves on", () => {
     vi.useFakeTimers();
     const pass = <button type="button">Next · To combat</button>;
-    const waiting = <div>Bob’s move</div>;
+    const waiting = <div>Bob's move</div>;
     const hook = renderHook(
       ({ node, quiet }: { node: unknown; quiet: boolean }) =>
         useSteadyAct(node as never, quiet, null),
@@ -182,7 +182,7 @@ describe("the act button stays steady while triggers go on the stack (F-0058-E)"
     act(() => {
       vi.advanceTimersByTime(STEADY_MS + 10);
     });
-    expect(words(hook.result.current)).toBe("Bob’s move");
+    expect(words(hook.result.current)).toBe("Bob's move");
   });
 
   it("says 'Putting triggers on the stack' through the triggers, then changes once", () => {

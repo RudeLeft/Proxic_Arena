@@ -60,6 +60,9 @@ const option = (actionId: string, objectId: string | null, label = actionId) => 
   label,
   payable: true,
   cost: null,
+  // Spec 0172 -- the worker's roles for a yes/no question's options.
+  ...(actionId === "confirm:yes" ? { role: "yes" as const } : {}),
+  ...(actionId === "confirm:no" ? { role: "no" as const } : {}),
 });
 
 describe("the steps a tray plans", () => {

@@ -7,6 +7,18 @@ import kotlinx.serialization.json.intOrNull
 /** Spec 0112 -- what the asked player is doing while they choose what to sacrifice. */
 const val SACRIFICING = "Choosing what to sacrifice"
 
+/** The questions whose kind alone says what is being chosen. */
+private val KIND_WORDS =
+    mapOf(
+        "declareAttackers" to "Choosing attackers",
+        "chooseDefender" to "Choosing attackers",
+        "declareBlockers" to "Choosing blockers",
+        "chooseBlockTarget" to "Choosing blockers",
+        // Spec 0172 (Decision 29) -- a target question says so: "Bob is choosing a target".
+        "chooseTargetsFor" to "Choosing a target",
+        "chooseSector" to "Choosing a sector",
+    )
+
 /**
  * Phase 9 Amendment 21 — what the asked player is doing, for everyone
  * else's waiting line: "Splitting the cards", "Choosing a pile". Only
@@ -24,10 +36,9 @@ const val SACRIFICING = "Choosing what to sacrifice"
  * Spec 0112 -- an "each player" sacrifice (Barter in Blood) reads "Choosing
  * what to sacrifice"; for a reader the game will ask next (the worker's
  * `nextSeats`, a seat list -- never the prompt's English, PROTO-006) it adds
- * " · you choose next". The same words whether the reader has two creatures
- * or ten. A spectator, or the reconnect path (no reader), gets the plain words.
- * A no-break space before the dot: a line too long for the act button wraps
- * after "·", never with "·" starting the second line.
+ * ". You choose next." (spec 0172, proposal 3c row 19: sentences, no middle
+ * dot). The same words whether the reader has two creatures or ten. A
+ * spectator, or the reconnect path (no reader), gets the plain words.
  */
 fun doingWord(
     request: DecisionRequest,
@@ -49,16 +60,8 @@ fun doingWord(
             "Choosing a pile"
         }
 
-        request.kind == "declareAttackers" || request.kind == "chooseDefender" -> {
-            "Choosing attackers"
-        }
-
-        request.kind == "declareBlockers" || request.kind == "chooseBlockTarget" -> {
-            "Choosing blockers"
-        }
-
-        request.kind == "chooseSector" -> {
-            "Choosing a sector"
+        request.kind in KIND_WORDS -> {
+            KIND_WORDS.getValue(request.kind)
         }
 
         request.kind == "chooseSingleCardFace" && arrange?.containsKey("dungeons") == true -> {
@@ -67,7 +70,7 @@ fun doingWord(
 
         request.kind == "choosePermanentsToSacrifice" -> {
             if (readerSeat != null && readerSeat in request.nextSeats) {
-                "$SACRIFICING\u00A0· you choose next"
+                "$SACRIFICING. You choose next."
             } else {
                 SACRIFICING
             }

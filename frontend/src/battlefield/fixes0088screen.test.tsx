@@ -162,11 +162,11 @@ describe("F-0088-B · a report from the end of a turn stays until it is closed",
   it("Bob's Opt in Alice's end step: the window stays through the turn line, until she closes it", () => {
     const c = open();
     send(state({ action: opt }));
-    expect(c.querySelector(".gs-reveal")!.textContent).toContain("Bob scried 1");
+    expect(c.querySelector(".gs-reveal")!.textContent).toContain("Scried 1");
     // Bob's turn begins (the worker keeps sending it): still there.
     send(state({ turn: 8, phase: "UPKEEP", activeSeat: 2, action: opt }));
     send(state({ turn: 8, phase: "DRAW", activeSeat: 2, action: opt }));
-    expect(c.querySelector(".gs-reveal")!.textContent).toContain("Bob scried 1");
+    expect(c.querySelector(".gs-reveal")!.textContent).toContain("Scried 1");
     // Closed: gone, and the game is told up to which report.
     fireEvent.click(c.querySelector(".gs-reveal-close")!);
     expect(c.querySelector(".gs-reveal")).toBeNull();
@@ -176,7 +176,7 @@ describe("F-0088-B · a report from the end of a turn stays until it is closed",
     expect(c.querySelector(".gs-reveal")).toBeNull();
     // A newer report opens the window again.
     send(state({ action: report(6, "Bob searched their library.", "Polluted Delta") }));
-    expect(c.querySelector(".gs-reveal")!.textContent).toContain("Bob searched");
+    expect(c.querySelector(".gs-reveal")!.textContent).toContain("Searched their library");
   });
 
   it("an older reveal does not come back when the report window is closed (they share the stamps)", () => {
@@ -188,7 +188,7 @@ describe("F-0088-B · a report from the end of a turn stays until it is closed",
       cards: [{ id: "reveal:3:0", seat: 2, name: "Goblin Piker", known: true, faceDown: false }],
     };
     send(state({ action: opt, reveal }));
-    expect(c.querySelector(".gs-reveal")!.textContent).toContain("Bob scried 1");
+    expect(c.querySelector(".gs-reveal")!.textContent).toContain("Scried 1");
     fireEvent.click(c.querySelector(".gs-reveal-close")!);
     expect(c.querySelector(".gs-reveal")).toBeNull();
     send(state({ action: opt, reveal }));
@@ -228,12 +228,13 @@ describe("F-0088-C · two fetch lands, then Consider: one window, older reports 
     send(state({ action: consider }));
     expect(c.querySelectorAll(".gs-reveal")).toHaveLength(1);
     const rows = [...c.querySelectorAll<HTMLElement>(".gs-report-row")];
-    expect(rows.map((r) => r.dataset["report"])).toEqual(["action:1", "action:2"]);
-    expect(rows[0]!.textContent).toContain("Bob, with Polluted Delta");
-    expect(rows[1]!.textContent).toContain("Bob, with Flooded Strand");
-    expect(c.querySelector(".gs-report-full")!.textContent).toContain("Bob surveilled 1");
+    // Spec 0172 -- newest first, under the open one.
+    expect(rows.map((r) => r.dataset["report"])).toEqual(["action:2", "action:1"]);
+    expect(rows[1]!.textContent).toContain("Bob · Polluted Delta");
+    expect(rows[0]!.textContent).toContain("Bob · Flooded Strand");
+    expect(c.querySelector(".gs-report-full")!.textContent).toContain("Surveilled 1");
     // A row opens in full on a click.
-    fireEvent.click(rows[0]!.querySelector("button")!);
+    fireEvent.click(rows[1]!.querySelector("button")!);
     expect(c.querySelector(".gs-report-full")!.textContent).toContain("put Island onto");
   });
 
@@ -250,7 +251,7 @@ describe("F-0088-C · two fetch lands, then Consider: one window, older reports 
       }),
     );
     expect(c.querySelectorAll(".gs-report-row")).toHaveLength(0);
-    expect(c.querySelector(".gs-report-full")!.textContent).toContain("Bob looked at");
+    expect(c.querySelector(".gs-report-full")!.textContent).toContain("Looked at");
   });
 });
 

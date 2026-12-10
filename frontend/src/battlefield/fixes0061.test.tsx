@@ -148,17 +148,17 @@ describe("the hand-size discard needs a pick and Discard (F-0061-C)", () => {
   it("the button: grey until picked, then names the card (the canvas's words)", () => {
     expect(discardWords([], 1)).toEqual({
       word: "Discard one",
-      sub: "Click a card to pick it",
+      sub: "Choose a card",
       ready: false,
     });
     expect(discardWords(["Elvish Warrior"], 1)).toEqual({
       word: "Discard Elvish Warrior",
-      sub: "Or click another card",
+      sub: "Or choose another card",
       ready: true,
     });
     expect(discardWords(["Shock"], 2)).toEqual({
       word: "Discard two",
-      sub: "One picked. Click one more.",
+      sub: "One chosen. Choose one more.",
       ready: false,
     });
     expect(discardWords(["Shock", "Overrun"], 2).word).toBe("Discard two cards");

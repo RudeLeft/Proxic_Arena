@@ -10,7 +10,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import type { ReportMark, SnapshotCard, SnapshotReveal } from "../match";
-import { FOLD_MS, GATHERED_W, layoutOf, reportsOf } from "./reports";
+import { COLUMN_W, FOLD_MS, layoutOf, reportsOf, saidWithoutWho } from "./reports";
 import { lightOff, lightOn } from "./reportLight";
 import type { Geometry } from "./layout";
 import { BigCard } from "./QuestionWindows";
@@ -188,8 +188,10 @@ export function GameMedallion({ size = 44 }: { size?: number }) {
 }
 
 /**
- * Who a report is by, as its line says it: "Bob, with Demonic Tutor"; the
- * game's own (spec 0124): "Your deck · Contract from Below", under its shield.
+ * Who a report is by, as its line says it. Spec 0172 (Phase 12 Standard 3,
+ * Decision 30): WHO · CARD once, "RUDELEFT · SHOCK" (capitals by the
+ * style), and the sentence under it does not say them again; the game's own
+ * (spec 0124): "Your deck · Contract from Below", under its shield.
  */
 export function reportWho(
   report: SnapshotReveal,
@@ -201,7 +203,8 @@ export function reportWho(
       line: `${report.byWords} · ${report.source ?? ""}`,
       face: <GameMedallion size={size} />,
     };
-  return { line: `${who?.name ?? "A player"}, with ${report.source ?? ""}`, face: who?.face };
+  const name = who?.name ?? "Your opponent";
+  return { line: report.source ? `${name} · ${report.source}` : name, face: who?.face };
 }
 
 /** Spec 0075 -- the words under a picture that is not a card. */
@@ -221,12 +224,15 @@ function ReportRow({
   who,
   artUrl,
   onOpen,
+  onCloseOne,
   n,
 }: {
   report: SnapshotReveal;
   who: { name: string; face: ReactNode } | null;
   artUrl: (art: string) => string;
   onOpen: () => void;
+  /** Spec 0172 (Decision 30) -- its ×: this report alone closes. */
+  onCloseOne: () => void;
   /** Spec 0103, item 2 -- its place in the window, 1 the oldest (the stack's order badge). */
   n: number;
 }) {
@@ -252,7 +258,9 @@ function ReportRow({
         </span>
         <span className="gs-report-row-words">
           <span className="gs-reveal-by">{by.line}</span>
-          <span className="gs-report-row-said">{report.said}</span>
+          <span className="gs-report-row-said">
+            {saidWithoutWho(report.said, report.byWords ? null : who?.name, report.source)}
+          </span>
         </span>
         {first && (
           <span
@@ -262,7 +270,23 @@ function ReportRow({
           />
         )}
       </button>
+      <CloseOne label={by.line} onClose={onCloseOne} />
     </div>
+  );
+}
+
+/** Spec 0172 (Decision 30) -- a report's own ×: that report alone closes (CLOSE closes them all). */
+function CloseOne({ label, onClose }: { label: string; onClose: () => void }) {
+  return (
+    <button
+      type="button"
+      className="gs-report-x"
+      aria-label={`Close this report: ${label}`}
+      title="Close this report"
+      onClick={onClose}
+    >
+      ×
+    </button>
   );
 }
 
@@ -284,9 +308,10 @@ export const REPLAY_RING_C = 2 * Math.PI * 26;
 export function RevealTray({
   reveal,
   geometry,
-  atTop,
   artUrl,
   onClose,
+  onCloseOne = null,
+  onEarlier = null,
   who,
   whoOf,
   drainMs = null,
@@ -308,25 +333,29 @@ export function RevealTray({
   whoOf?: (seat: number | null, size?: PictureSize) => { name: string; face: ReactNode } | null;
   reveal: SnapshotReveal;
   geometry: Geometry;
-  /** A question's window holds the bottom: the tray waits at the top. */
-  atTop: boolean;
+  /** Spec 0172 -- no longer moves the column (it is docked at the top left); kept for callers. */
+  atTop?: boolean;
   artUrl: (art: string) => string;
+  /** CLOSE: every report in the column closes. */
   onClose: () => void;
+  /** Spec 0172 (Decision 30) -- a report's ×: that one alone; null when the column has one report. */
+  onCloseOne?: ((report: SnapshotReveal) => void) | null;
+  /** Spec 0172 -- the "N earlier · in the play log" link: opens the play log. */
+  onEarlier?: (() => void) | null;
 }) {
   // Amendment 18 -- Space or Peek fades this window too.
   const peek = usePeek(true);
   // Spec 0088 (Q3 C) -- the older reports gathered with this one fold into
-  // rows at the top; the newest shows in full, unless a row was opened.
-  // A newer report coming in shows in full again.
+  // rows; the newest shows in full, unless a row was opened. A newer report
+  // coming in shows in full again.
   const [opened, setOpened] = useState<{ at: string; key: string | null }>({ at: "", key: null });
-  const { full, rows } = layoutOf(reveal, opened.at === reveal.key ? opened.key : null);
+  const { full } = layoutOf(reveal, opened.at === reveal.key ? opened.key : null);
   // Spec 0103, items 1-2, as spec 0109 item 13 (owner 2026-11-20, canvas
   // "13" option A) left it -- the window points at the table only on a
   // click: a click on a picture dims the table to that card (where it lies
   // now); a second click on it, a click on the table outside any window, or
   // closing the window brings the table back; a click on another picture
-  // moves the dim. Pointing does nothing, and the read-through is gone
-  // (owner 2026-11-20, "Remove it"): nothing else lights the table.
+  // moves the dim.
   const trayRef = useRef<HTMLDivElement>(null);
   // The game screen, kept: a window going is unmounted after its ref is gone.
   const screenEl = useRef<HTMLElement | null>(null);
@@ -335,9 +364,13 @@ export function RevealTray({
     return screenEl.current;
   };
   const all = reportsOf(reveal);
+  // Spec 0172 (canvas 9 v3, Q1) -- the newest at the top of the column, the older folded under it.
+  const column = [...all].reverse();
   const order = new Map(all.map((r, i) => [r.key, i + 1]));
   /** The picture clicked: its report and its card, while the table is dimmed to it. */
   const [lit, setLit] = useState<{ report: string; card: string } | null>(null);
+  // Spec 0172 (Decision 30) -- the picture pointed at, big beside the column (the reading card).
+  const [reading, setReading] = useState<SnapshotCard | null>(null);
   const point = (key: string, card: SnapshotCard | null) => {
     // Dimmed only when something could be kept bright (lightOn's count).
     if (card && lightOn(screenOf(), [card], viewerSeat) > 0) {
@@ -354,6 +387,8 @@ export function RevealTray({
   const litCard = lit
     ? (all.find((r) => r.key === lit.report)?.cards.find((c) => c.id === lit.card) ?? null)
     : null;
+  // The card pointed at, while this window still shows it.
+  const readCard = reading ? (full.cards.find((c) => c.id === reading.id) ?? null) : null;
   // Kept across redraws: a board redrawn under the dim (a new snapshot) may
   // rewrite a card's classes, so the dim is laid again after each render;
   // when the card is no longer anywhere to light, the table comes back.
@@ -380,7 +415,7 @@ export function RevealTray({
   // The table back as it was when the window goes.
   useEffect(() => () => lightOff(screenOf()), []);
   const fullWho = full === reveal ? (who ?? null) : (whoOf?.(full.by ?? null) ?? null);
-  // A report folding into its row, and the newest coming in under it
+  // A report folding into its row, and the newest coming in above it
   // (the canvas's 0.3 s): once per new report, never on a redraw.
   const rowsRef = useRef<HTMLDivElement>(null);
   const fullRef = useRef<HTMLDivElement>(null);
@@ -393,7 +428,7 @@ export function RevealTray({
     if (body && typeof body.animate === "function")
       body.animate(
         [
-          { opacity: 0, transform: "translateY(20px)" },
+          { opacity: 0, transform: "translateY(-12px)" },
           { opacity: 1, transform: "none" },
         ],
         { duration: FOLD_MS, easing: "cubic-bezier(0, 0, 0.2, 1)" },
@@ -405,52 +440,82 @@ export function RevealTray({
         easing: "cubic-bezier(0, 0, 0.2, 1)",
       });
   }, [full.key]);
+  const scale = geometry.height / 1080;
+  const earlier = reveal.earlier ?? 0;
+  const closeOne = all.length > 1 && onCloseOne ? onCloseOne : null;
   return (
     <div
       ref={trayRef}
-      className={`gs-reveal${atTop ? " gs-reveal-top" : ""}${peek ? " gs-win-peek" : ""}`}
+      className={`gs-reveal gs-report-column${peek ? " gs-win-peek" : ""}`}
       role="region"
       aria-label={full.said ?? full.title.replace(/:$/, "")}
       data-by={full.by || undefined}
-      data-gathered={rows.length || undefined}
+      data-gathered={all.length - 1 || undefined}
       style={{
-        left: geometry.play.x + geometry.play.w * 0.45,
-        maxWidth: geometry.play.w * 0.82,
-        // Spec 0088 (Q3 C) -- a window of gathered reports is the canvas's
-        // 600 at 1080 wide at least, so its rows read across it.
-        ...(rows.length > 0
-          ? { minWidth: Math.min(GATHERED_W * (geometry.height / 1080), geometry.play.w * 0.82) }
-          : {}),
-        // Spec 0071, item 1 -- above your hand, not on it; at the top while
-        // a question's window holds the bottom (.gs-reveal-top).
-        ...(atTop ? {} : { bottom: reportBottom(geometry) }),
+        // Spec 0172 (Decision 30) -- docked at the top left of the
+        // battlefield, beside the GAME CHAT tab (the chat opens over it).
+        left: COLUMN_LEFT,
+        top: geometry.play.y + COLUMN_TOP * scale,
+        width: Math.min(COLUMN_W * Math.max(scale, 0.75), geometry.play.w * 0.4),
       }}
     >
-      {rows.length > 0 && (
-        <div ref={rowsRef} className="gs-report-rows" role="group" aria-label="Earlier reports">
-          {rows.map((r) => (
+      <div ref={rowsRef} className="gs-report-rows" role="group" aria-label="Reports">
+        {column.map((r) =>
+          r === full ? (
+            <ReportBody
+              key={r.key}
+              report={r}
+              who={fullWho}
+              artUrl={artUrl}
+              bodyRef={fullRef}
+              replay={replay && replay.key === r.key ? replay : null}
+              n={all.length > 1 ? (order.get(r.key) ?? null) : null}
+              litCard={litCard && lit?.report === r.key ? lit.card : null}
+              onPick={(card) => pick(r.key, card)}
+              onRead={setReading}
+              onCloseOne={closeOne ? () => closeOne(r) : null}
+            />
+          ) : (
             <ReportRow
               key={r.key}
               report={r}
               who={whoOf?.(r.by ?? null, PICTURE_XS) ?? null}
               artUrl={artUrl}
               onOpen={() => setOpened({ at: reveal.key, key: r === reveal ? null : r.key })}
+              onCloseOne={() => (closeOne ? closeOne(r) : onClose())}
               n={order.get(r.key) ?? 0}
             />
-          ))}
-        </div>
+          ),
+        )}
+      </div>
+      {earlier > 0 && (
+        // Spec 0172 (Decision 30) -- the older ones are in the play log.
+        <button
+          type="button"
+          className="gs-report-earlier"
+          onClick={() => onEarlier?.()}
+          disabled={!onEarlier}
+        >
+          {earlier} earlier · in the play log
+        </button>
       )}
-      <ReportBody
-        report={full}
-        who={fullWho}
-        artUrl={artUrl}
-        bodyRef={fullRef}
-        onClose={onClose}
-        replay={replay && replay.key === full.key ? replay : null}
-        n={rows.length > 0 ? (order.get(full.key) ?? null) : null}
-        litCard={litCard && lit?.report === full.key ? lit.card : null}
-        onPick={(card) => pick(full.key, card)}
-      />
+      {/* Spec 0057, item 2 -- Peek on the left, Close (all) on the right. */}
+      <PeekFoot
+        className="gs-reveal-foot"
+        after={
+          replay?.offered ? (
+            // Spec 0103, item 3 -- the foot names the key.
+            <span className="gs-reveal-replay-key">
+              {". Press "}
+              <kbd className="gs-key">R</kbd> to replay
+            </span>
+          ) : null
+        }
+      >
+        <button type="button" className="gs-win-btn gs-reveal-close" onClick={onClose}>
+          Close
+        </button>
+      </PeekFoot>
       {drainMs !== null && (
         <span
           className="gs-reveal-drain"
@@ -458,9 +523,22 @@ export function RevealTray({
           style={{ animationDuration: `${drainMs}ms` }}
         />
       )}
+      {readCard && (
+        // Spec 0172 (Decision 30) -- the card pointed at, big beside the
+        // column, as the hand's reading card; a face-down card stays
+        // face-down (BigCard draws its back). Gone when the pointer leaves.
+        <div className="gs-report-read" aria-hidden="true" data-reading={readCard.id}>
+          <BigCard card={readCard} artUrl={artUrl} />
+        </div>
+      )}
     </div>
   );
 }
+
+/** Spec 0172 -- the column's left edge: clear of the GAME CHAT tab (32 wide) at the screen's left. */
+export const COLUMN_LEFT = 44;
+/** Spec 0172 -- the column's top, below the battlefield's top edge, at 1080. */
+export const COLUMN_TOP = 12;
 
 /** One report in full: who, the sentence, the cards as pictures, then Peek and Close. */
 function ReportBody({
@@ -468,12 +546,17 @@ function ReportBody({
   who,
   artUrl,
   bodyRef,
-  onClose,
   replay,
   n,
   litCard,
   onPick,
+  onRead,
+  onCloseOne,
 }: {
+  /** Spec 0172 (Decision 30) -- a picture pointed at (its reading card), or null when the pointer left. */
+  onRead: (card: SnapshotCard | null) => void;
+  /** Spec 0172 -- this report's ×, or null when it is the only one (CLOSE does it). */
+  onCloseOne: (() => void) | null;
   /** Spec 0103, item 2 -- its order number in a gathered window; null alone. */
   n: number | null;
   /** Spec 0109, item 13 -- the picture the table is dimmed to now, or null. */
@@ -485,7 +568,6 @@ function ReportBody({
   who: { name: string; face: ReactNode } | null;
   artUrl: (art: string) => string;
   bodyRef: { current: HTMLDivElement | null };
-  onClose: () => void;
 }) {
   return (
     <div className="gs-report-full" ref={bodyRef} data-report={reveal.key}>
@@ -554,7 +636,10 @@ function ReportBody({
             )}
             <div>
               <span className="gs-reveal-by">{reportWho(reveal, who).line}</span>
-              <h2 className="gs-reveal-title gs-reveal-said">{reveal.said}</h2>
+              {onCloseOne && <CloseOne label={reportWho(reveal, who).line} onClose={onCloseOne} />}
+              <h2 className="gs-reveal-title gs-reveal-said">
+                {saidWithoutWho(reveal.said, reveal.byWords ? null : who?.name, reveal.source)}
+              </h2>
               {/* Spec 0057, item 7 -- why: a reveal paid as a cost. */}
               {reveal.why && (
                 <p className="gs-reveal-why">
@@ -580,8 +665,12 @@ function ReportBody({
             data-lit={litCard === card.id ? "true" : undefined}
             tabIndex={0}
             aria-pressed={litCard === card.id}
-            aria-label={`Show ${card.faceDown && !card.known ? "the face-down card" : card.name} on the table`}
+            aria-label={`Show ${card.faceDown && !card.known ? "the face-down card" : card.name} on the battlefield`}
             onClick={() => onPick(card)}
+            onPointerEnter={() => onRead(card)}
+            onPointerLeave={() => onRead(null)}
+            onFocus={() => onRead(card)}
+            onBlur={() => onRead(null)}
             onKeyDown={(event) => {
               if (event.key !== "Enter" && event.key !== " ") return;
               // Space here is the picture's, not Peek's (usePeek skips a handled key).
@@ -608,25 +697,6 @@ function ReportBody({
           </li>
         ))}
       </ul>
-      {/* Spec 0057, item 2 -- the question windows' footer: Peek and "or hold
-        Space" on the left, Close on the right. */}
-      <PeekFoot
-        className="gs-reveal-foot"
-        after={
-          replay?.offered ? (
-            // Spec 0103, item 3 -- the foot names the key.
-            <span className="gs-reveal-replay-key">
-              {/* Spec 0113 (W1-096): a sentence of its own, no " · ". */}
-              {". Press "}
-              <kbd className="gs-key">R</kbd> to replay
-            </span>
-          ) : null
-        }
-      >
-        <button type="button" className="gs-win-btn gs-reveal-close" onClick={onClose}>
-          Close
-        </button>
-      </PeekFoot>
     </div>
   );
 }

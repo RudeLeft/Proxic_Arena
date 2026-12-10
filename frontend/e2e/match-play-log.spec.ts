@@ -276,7 +276,7 @@ test("each player's play log, the floating window and the window of its own", as
     await host.screenshot({ path: join(shots, "docked-tabs.png") });
 
     // --- F-0064-C: floating, clear of the hand and the column ------------------
-    await chatOf(host).getByRole("button", { name: "Float the chat on the table" }).click();
+    await chatOf(host).getByRole("button", { name: "Float the chat over the battlefield" }).click();
     const win = chatOf(host).getByTestId("game-chat-window");
     await expect(win).toHaveClass(/gs-cw-floating/);
     await chatOf(host)

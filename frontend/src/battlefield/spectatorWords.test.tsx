@@ -232,7 +232,7 @@ describe("a spectator is nobody's you (spec 0067)", () => {
     // The moments did reach the screen, in names.
     expect(said).toContain("Alice");
     expect(said).toMatch(/Damage: Alice's Grizzly Bears hit Bob/);
-    expect(said).toContain("Main 1, Bob’s turn");
+    expect(said).toContain("Main 1, Bob's turn");
     expect(said).toContain("Next: Alice's trigger");
     expect(said).not.toMatch(PLAYER_WORDS);
 
@@ -261,7 +261,7 @@ describe("a spectator is nobody's you (spec 0067)", () => {
     });
     const ended = words(view.container);
     expect(ended).toContain("Alice won");
-    expect(ended).toContain("Bob’s life fell to -3");
+    expect(ended).toContain("Bob's life fell to -3");
     expect(ended).not.toMatch(PLAYER_WORDS);
   });
 

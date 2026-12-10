@@ -697,7 +697,7 @@ export const TARGETING = '[data-kind="chooseTargetsFor"]';
  * - a click on a creature during "Declare attackers" SELECTS it (Phase 9
  *   W-14), the combat button locks until it is pointed somewhere, and a bot
  *   that only passes combat waits forever (match-sacrifice, 2026-11-08:
- *   "Declare attackers" stuck for 120 s with "1 selected");
+ *   "Declare attackers" stuck for 120 s with "1 chosen");
  * - a click on a board card on your move ACTIVATES it (CI 45050944578:
  *   Mogg Fanatic, whose "Sacrifice Mogg Fanatic?" no branch answered).
  * The check and the click are one step in the page, so nothing can arrive
