@@ -131,6 +131,85 @@ beam above the hand, the settled one below it). Eleven new findings F-SCR-01..11
 left open covers the "You won" banner; equipping asks a second empty question; the mode bubble's
 passing hint shows when passing is impossible; the turn header clip confirmed.
 
+## Finding 9 — Ideas from another open-source Forge client (MTGClownfish), for Gates 6 and 7
+
+- **What was read (SOURCE, 2026-12-10):** github.com/misterbojinglez/MTGClownfish at 8f9c398, a
+  3D desktop Commander client on Forge (GPL-2.0; not ours). Ideas only: no code, art, sound or
+  wording is to be copied, and its `docs/arena-interactions.md` is not a source for us (it is built
+  from the MTG Arena client's internal names and interface text). Proxic was checked by reading
+  main at 1.95.0 (a23364a5); nothing was run.
+- **Already ours or level (SOURCE):** buttons that say what they do ("Attack with two", "No
+  blocks", the act button naming where a pass lands); PEEK (theirs is "View Battlefield"); one tray
+  for the cards only you see (theirs: one "place the cards" dialog). They have no equivalent of
+  Standards 1-3.
+
+Each item below needs a numbered canvas and owner approval before any change (Decision 1). None
+is proposed yet.
+
+### 9a — A look for each card state (Gate 7)
+
+- **Seen (SOURCE):** `client/src/scene/cardStatus.ts` draws each state on the card itself, not as
+  a word: goad (chevrons pointing away from whoever goaded it, with a label naming them); one
+  "frost" look for every stuck state (detained, stunned, doesn't untap); hexproof as a dome that
+  flashes only when someone tries to target it; ward; suspected; phasing; shield counters; a
+  face-down emblem; a tab marking a copy. Their rule: state looks sit under the power/toughness
+  and counter badge, and labels stay out of that corner.
+- **Ours (SOURCE):** three states have squares (spec 0080: phased out, regeneration shield,
+  indestructible); the rest are word tags, kept until Gate 7 (Standard 3 item 8).
+- **Why it matters (THINK):** grouping the stuck states under one look, and showing a protection
+  only at the moment it matters, are ideas Gate 7 can weigh against Standard 2's colour meanings
+  (ice = protection).
+- **Status:** open. Gate 7. Canvas owed.
+
+### 9b — Asking before a likely mistake (Gate 6)
+
+- **Seen (SOURCE):** `client/src/ui/hud.ts` `confirmChoice` asks before three picks: a destroy or
+  damage effect aimed at your own permanent, a target with ward, and a second copy of a legendary
+  you already control. Their notes: start with those three, add a setting to turn warnings off,
+  and "wrong warnings are worse than none".
+- **Ours (SOURCE):** no such question found (searched the frontend for confirmations, ward and the
+  legend rule).
+- **Why it matters (THINK):** it adds a click and makes no choice for the player, so it should sit
+  with "the screen never invents, skips or automates a choice" and spec 0104. It is new behaviour,
+  not a standard, so it would be its own spec.
+- **Status:** open. Gate 6 (clicks and choices). Canvas owed.
+
+### 9c — Where a creature's power and toughness come from (Gate 7)
+
+- **Seen (SOURCE):** their card close-up lists each source that changes printed power and
+  toughness, when it differs from the card.
+- **Ours (SOURCE):** the close-up says more since 1.34.0. A breakdown by source was not found.
+- **Status:** open. Gate 7 (card information). Canvas owed.
+
+### 9d — Splitting damage or counters on the table (Gate 6)
+
+- **Seen (SOURCE):** `hud.ts` `distributeOnTable` puts the +/− on the target cards themselves, so
+  no window covers the board being aimed at.
+- **Ours (SOURCE):** one split window (1.40.0, `CardTrays.tsx`), with PEEK.
+- **Status:** open. Gate 6, beside "where question windows point". Canvas owed with real-screen
+  cases.
+
+### 9e — Four bugs they found from Forge's own wording, checked against ours
+
+1. "Closest to top" on a bottom-of-library order (Impulse's rest went to the wrong end). **Ours:
+   already handled** (SOURCE): `MatchController.orderPrompt` asks "Which goes at the very bottom
+   of your library?" (Phase 9 W-07).
+2. Trample over a planeswalker counted with toughness, not loyalty. **Ours: already handled**
+   (SOURCE): `CombatChoices.lethal` returns the planeswalker's current loyalty.
+3. A blocker that already has lethal damage marked still took one point (a minimum of 1).
+   **Ours: already handled** (SOURCE): `CombatChoices.lethal` uses Forge's `getLethalDamage`, at
+   least 0.
+4. Claiming a target dies while ignoring prevention, protection or damage doubling. **Ours: not
+   known.** The split window shows "needs N ✓" from the worker's lethal number; whether that number
+   allows for prevention, protection or doubling was not checked. THINK until RUN with, for
+   example, a protection-from-red creature split with Arc Lightning.
+
+### Not taken: things they do that our decisions already rule out
+
+Choosing where the game stops and full control (spec 0035 removed stop options); remembered
+answers and "always pass on this ability" (spec 0104); repeating a loop for the player (it
+automates); spells kept only in a Stack panel (spec 0110 floats the casting card).
+
 ## Not yet looked at (so nobody assumes it was)
 
 Animations and motion as a family (Phase 10's work) beyond what the layer inventory touched;
