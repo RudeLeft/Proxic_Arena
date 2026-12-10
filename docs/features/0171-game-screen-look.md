@@ -122,3 +122,32 @@ Amended to the new names and values (the standard changed what is right): `Casti
 magenta), `fixes0078` (down and damage orange, the list's grey), `fixes0085`, `fixes0100screen`,
 `motion.test.ts` (the list's gold), `fixes0090`, `fixes0095` (the same glows, named),
 `fixes0169screen` (the result window's second button).
+
+## As built (2026-12-10, branch p12-look) -- what was built, not a change to the spec
+
+Checked on the real app, stack B (port 8081) built from the branch, in three two-seat games and the
+dev board, at 1920x1080. Screenshots in `local/notes/phase-12/shots/0171/` (before shots of the
+same moments in `local/notes/phase-12/shots/`, `shots/0169/` and `shots/0170/`). Measured with
+`getComputedStyle`:
+
+- Question bubble, report window, close-up, game menu and (on the game screen) the Report
+  dialog: background `rgb(18, 26, 23)`, edge `rgb(58, 74, 66)`, 12 px corners, the one shadow
+  with the thin gold inner line; WHO line `rgb(217, 178, 106)` 12 px in both the question and the
+  report; titles in the card face at 24 px, `rgb(241, 239, 230)`.
+- ATTACKING tag `rgb(255, 106, 42)` with dark ink, on both seats; BLOCKING `rgb(47, 111, 174)`
+  (dev board: a real game's defender was never asked to block in three tries).
+- Your beam `#f4c25e`; the other seat sees it `#ff4fb3`, with magenta corners on the target.
+- Discard act: crimson edge `#b8283c`, words `#e0566c`; the picked card ringed crimson.
+- Count bubble: `rgb(233, 238, 232)` with `rgb(16, 21, 18)` figures.
+- The Tab key: a card and a window button get `2px solid #ffffff`, offset 2 px, and the dark
+  5 px halo, `:focus-visible` true, `data-focus-by="key"`; after a mouse click the focused button
+  is not `:focus-visible` and draws no outline (`data-focus-by="pointer"`).
+- The result window's buttons: the main gold gradient and the outlined second.
+- e2e on stack B, unchanged: `match-report` (the Report dialog in the game), `match-concede`
+  (two: the result window's buttons, the chat's close), `match-card-trays` and `match-numbers`
+  (the second buttons' old `gs-win-btn-quiet` hook, kept on the elements), `match-ability-menu`
+  (a Close by its name): 6 passed. No e2e assertion needed changing: none read a game-screen
+  colour.
+- Speed, `ci/measure.mjs touched` (redraw bench and game, repaint, busy board; 3 runs each)
+  against `local/notes/phase-12/baseline/1.91.1-stack-b`: no number more than 10% worse; the
+  moves past 10% are all lower (style time, GC, worst frame), within run-to-run spread.
