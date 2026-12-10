@@ -4,6 +4,19 @@ What changed for players and for whoever runs the server, in plain
 words, newest first. Each release on GitHub carries the same notes
 (1.43.0 was not published on its own: its notes are in 1.44.0's).
 
+## 1.93.0 — 2026-12-09
+
+Phase 12's first standard: everything on the game screen stacks in one fixed order.
+
+- **Arrows draw over every card.** Target and attack arrows, and the beam while you aim, now show over your hand and the stack instead of disappearing under them. Windows, notices and the chat still sit over the arrows.
+- **Pop-up lists open on top.** The "this turn" list, a player's status list, the watching list, known cards and the dungeon map now open over the cards, the stack and the arrows.
+- **The pause and result windows sit with the away window.** Nothing on the table covers "You won" or the pause window.
+- **The chat stays on top of everything.** Move it or close it to see what's under it.
+- **A faded window lets clicks through.** While you Peek, the faded window no longer catches clicks meant for the table.
+- **Clicking the big reading card plays the card.** When you hover a hand card, clicking its enlarged copy does the same as clicking the card.
+- **Escape and Space do one thing at a time.** Escape closes the topmost thing first: a close-up, then the menu, then a list, then a pop-up, then a target you're choosing. A close-up now closes on Escape wherever you clicked last.
+- A new check stops any future change from adding a stacking number outside the fixed order (for whoever runs the checks).
+
 ## 1.92.0 — 2026-12-09
 
 Phase 12 begins: seven game-screen fixes, and choose-one bubbles that say what the card says.
