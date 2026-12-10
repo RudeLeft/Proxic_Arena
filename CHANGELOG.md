@@ -4,6 +4,20 @@ What changed for players and for whoever runs the server, in plain
 words, newest first. Each release on GitHub carries the same notes
 (1.43.0 was not published on its own: its notes are in 1.44.0's).
 
+## 1.94.0 — 2026-12-10
+
+Phase 12's second standard: the game screen has one look, and each colour means one thing.
+
+- **Every game window looks the same.** Questions, reports, reveals, the close-up, the game menu, status lists and the Report dialog are all the same green window. The small gold line saying whose card it is and the title look the same in every one.
+- **One set of buttons.** A gold main button, an outlined gold second button, and one grey look for anything you can't press right now. Choice chips match.
+- **One colour, one meaning.** Gold is something you can click or choose. Orange is attack and damage (the ATTACKING tag and damage numbers are orange now). Blue is block. Crimson is something you lose. Green is gains. Ice is protection.
+- **The other player's aim is magenta.** Their arrows and the corners on what they picked are now magenta instead of a blue that looked like blocking.
+- **Paying signs in the new colours.** When you pay by clicking cards, the sign on a card you sacrifice or discard is crimson, and a card returned to your hand is teal.
+- **Counts are easier to read.** Every count is one light bubble with dark figures.
+- **Close looks the same everywhere.** Every close button on the game screen uses the same ×.
+- **The Tab key shows a white ring** on whatever it reaches. A mouse click never shows it, and hovering no longer turns things gold.
+- A new check stops any future change from adding a colour outside the named list (for whoever runs the checks).
+
 ## 1.93.0 — 2026-12-09
 
 Phase 12's first standard: everything on the game screen stacks in one fixed order.
