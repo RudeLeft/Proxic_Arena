@@ -4,7 +4,7 @@
 not the source of truth; these files are. Read this file, then the ones it links, at the start of
 every session, after any context loss, before asking the owner anything, and before changing code.
 
-Last updated: 2026-12-09 (spec 0169 released in 1.92.0; spec 0170, the layer standard, built and on main, waiting for the owner's release OK).
+Last updated: 2026-12-10 (1.93.0 released = spec 0170; Gate 3 approved, Decisions 24-27, Standard 2; spec 0171, the look, building on branch `p12-look`).
 
 ## The files
 
@@ -49,9 +49,9 @@ These records are in `docs/phase-12/`, on GitHub with the code (Decision 14). Th
 
 ## Where things stand
 
-- **Gate:** 2 approved 2026-12-09 (Decision 16). Gate 4 approved 2026-12-09 (Decisions 18-22, Standard 1). **Spec 0169 (bugs B1-B7 + Amendment 1, Decision 23) released in 1.92.0. Spec 0170 (Standard 1, the layer standard) built on branch `p12-layers` and pushed to main (f978b3dc); next after its release: Gate 3 (look), then Gate 5 (words).**
-- **Code state:** main at f978b3dc (1.92.0 + spec 0170). Next spec number: 0171;
-  next canvas: Canvas 6; next decision: 24.
+- **Gate:** 2 approved 2026-12-09 (Decision 16). Gate 4 approved 2026-12-09 (Decisions 18-22, Standard 1). **Spec 0169 released in 1.92.0; spec 0170 (Standard 1) released in 1.93.0. Gate 3 approved 2026-12-10 (Decisions 24-27, Standard 2: the look). Now: spec 0171 (Standard 2) building on branch `p12-look`; next: Gate 5 (words).**
+- **Code state:** main at 1.93.0 + Phase 12 records. Next spec number: 0172 (0171 = the look);
+  next canvas: Canvas 8; next decision: 28.
 - **Done so far (all read-only):**
   - Card population read from the pinned Forge source: 34,465 card files (35,454 faces) and 864
     token files. Register in `register/population.jsonl`, summary beside it.
@@ -64,7 +64,7 @@ These records are in `docs/phase-12/`, on GitHub with the code (Decision 14). Th
     register's first real version built (Finding 7: 389 behaviour groups, 24 unknown, 93
     unsupported, 406 excluded).
 - **Order of work:** bugs first, then standard by standard, each released once approved (Decision 13).
-- **Waiting on the owner:** spec 0170's release OK (1.93.0); nothing else.
+- **Waiting on the owner:** nothing until spec 0171 reports (then its release OK).
 - **Raised by the owner 2026-12-09, for Gate 6 (clicks): "where question windows point".** The owner's
   case: equip Bonesplitter (turn 7) and the window points at the empty stack. Today a window about a
   card on the table sits beside it only if it clears the stack column, the cards the question needs

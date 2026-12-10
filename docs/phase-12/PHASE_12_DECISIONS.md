@@ -303,3 +303,9 @@ Gold = you can click or choose it; orange = attack and damage (the ATTACKING tag
 orange); blue = block; magenta = the other player's aim; crimson = something you lose; green =
 gains and growth; ice = protection; one white ring with a dark halo = keyboard (Tab) focus only.
 Every game-screen colour comes from one named list, held by a CI check. Written as Standard 2.
+
+## Decision 27 — Gate 3 approved
+
+**Owner, by prompt, 2026-12-10:** "Approve Gate 3." Standard 2 (the look) as written, built as
+spec 0171 on its own branch, with screenshots and speed numbers before the release question.
+Icons wait for Gate 7; where windows point waits for Gate 6.
