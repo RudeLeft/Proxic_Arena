@@ -43,3 +43,41 @@ Source proposal: `standards/GATE_4_LAYERS_PROPOSAL.md` (Canvas 4 v1). Built as s
    lines" (now under; routing kept); BATTLEFIELD_RENDERING §5.5 "below the hand" (now above); spec
    0086's rail lift (mechanism replaced by the portal, intent kept). Kept: specs 0069/0070 looks,
    0063 timing, 0128 away window, 0110 casting card, Phase 9 W-00 rule 5, Amendment 12, Canvas 3 B4.
+
+## Standard 2 — The look of the game screen (Gate 3; Decisions 24-26, 2026-12-10)
+
+Source: `inventory/look.md` (the look inventory), Canvas 6 v1 and Canvas 7 v1. To be built as one
+spec (next number) once Gate 3 is approved.
+
+1. **One window family, today's green (Decision 24).** Every game window uses today's question
+   window: green surface `#121a17`, 1 px `#3a4a42` edge, 12 px corners, the thin gold inner line,
+   the same shadow. The close-up, the game menu and the fallback question move from slate to it.
+2. **One WHO line.** The same size, weight and gold in questions and reports (the report's blue
+   goes). Titles in the card face and one size in every window, the close-up included.
+3. **One button set.** One main button (today's window gold), one second button (outlined gold;
+   CLOSE is one of these), one "unavailable" look. Today's five golds and four greys go.
+4. **One colour, one meaning (Decision 26):**
+
+   | Colour | Means | On |
+   |---|---|---|
+   | Gold | You can click or choose it | Choosable and playable cards, the act button, a window's main answer, your aim and your TARGET tag, "Your turn" and the step now |
+   | Orange | Attack and damage | The attack sword, attacker glow, the ATTACKING tag (was gold), the attacked life circle, damage numbers |
+   | Blue | Block | The block beam, the BLOCKING tag, the blocker's glow (paying from the hand stops borrowing it) |
+   | Magenta (Decision 25) | The other player's aim | Their beams and the TARGET mark on what they picked (was periwinkle) |
+   | Crimson | Something you lose | Picked to discard or sacrifice, the Discard act button, an empty library (darker than today, never like attack) |
+   | Green | Gains and growth | Life gained, +1/+1, power and toughness up, a player back |
+   | Ice | Protection | Shield, ward, prevented damage, phased out |
+   | White ring + dark halo | Keyboard focus only | Whatever the Tab key reaches: cards, the act button, window buttons, options, menu rows, chat. Replaces seven looks; never colour alone |
+
+   Hover, count bubbles and other non-meanings move off gold; count bubbles become one light
+   bubble with dark figures.
+5. **One named colour list.** Every game-screen colour is a name from one list; a CI check (like
+   `ci/check-layers.mjs`) fails the build on a loose colour on the game screen.
+6. **Fixed in every direction (Canvas 6 "common"):** one number bubble (today ten), close drawn one
+   way (today five), corners from a short list (today 39), the never-shipped "Inter" font removed,
+   the type-size check extended to `battlefield.css` and `font:` shorthands.
+7. **Kept:** the medallion faces, PEEK and "or hold Space", the bubble pointer, the act pill and
+   its coin, the picture sizes (UI-008), the card-type frame colours, counters' colour plus
+   symbol, the word tags, match speed and reduced motion.
+8. **Not in this standard:** the icon family and ability icons (Gate 7, card information); where
+   windows point (Gate 6).

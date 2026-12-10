@@ -285,3 +285,21 @@ WHO line turns from blue to the same gold as the question's; CLOSE is the same o
 button as every other second choice; titles in the card face everywhere. Kept: the medallion
 faces, PEEK, the bubble pointer, the act pill. The colour meanings (Canvas 6 Question 2) were
 asked back by the owner ("when do these colors get used? and on what?") and are pending.
+
+## Decision 25 — The other player's aim is magenta
+
+**Owner, by prompt, 2026-12-10, Canvas 7 v1:** "Magenta." Asked by the owner on Canvas 6
+Question 2 ("can we pick a better color for the other player's aim"). Their beams and the TARGET
+mark on the card they picked are magenta (`#ff4fb3`, light core `#ffe3f3`), replacing today's
+periwinkle `#8f9cff`, which could be mistaken for the block blue.
+
+## Decision 26 — One colour, one meaning
+
+**Owner, by prompt, 2026-12-10, Canvas 6 v1 Question 2 (with Decision 25):** "Approve the list."
+After two questions from the owner ("when do these colors get used? and on what?", "What would
+white be used on specifically?"), answered in plain English before the prompt.
+
+Gold = you can click or choose it; orange = attack and damage (the ATTACKING tag turns from gold to
+orange); blue = block; magenta = the other player's aim; crimson = something you lose; green =
+gains and growth; ice = protection; one white ring with a dark halo = keyboard (Tab) focus only.
+Every game-screen colour comes from one named list, held by a CI check. Written as Standard 2.
