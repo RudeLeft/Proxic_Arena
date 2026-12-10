@@ -319,3 +319,74 @@ English with two stills from the spec 0070 recordings.
 The corner sign on a card picked to pay a cost: sacrifice and discard are crimson (`loseText`,
 `#e0566c`, the readable crimson), was orange and grey; return to hand is teal (`#4fc9c0`), was
 the block blue. Tap, untap, exile, into a library, reveal and the grey "other" dot are unchanged.
+
+## Decision 29 — The word list (Gate 5)
+
+**Owner, by prompt, 2026-12-10, Canvas 9 v1, Question 3:** "Approve the list."
+
+One word per idea, as in `standards/GATE_5_WORDS_PROPOSAL.md` section 3 (writing rules 3a,
+terminology 3b, before/after 3c): "Choose" for every decision ("Click" only to take a pick back);
+"battlefield" for the zone (not board, table, in play); the other player's name, "your opponent"
+when unknown, never "Seat N"; Pass = priority only, Cancel {card} = back out, Don't {action} =
+decline a may, Done = finish choosing, No only beside Yes; titles a command when you must and a
+question when you may; the middle dot only in WHO · CARD; active voice in the log with exact rules
+verbs; target vs choose, may vs must, exactly vs up to, cast vs put onto the battlefield kept exact.
+
+## Decision 30 — Every report waits for CLOSE, in a column at the top left
+
+**Owner, by prompt, 2026-12-10.** Canvas 9 v1 Question 1: "I like the idea of A but maybe we put
+more thought into how its displayed." Canvas 9 v2 Question 1 v2: "I like A3. Can we expand on
+that. If i click it or hover over the cards does it do anything?" Canvas 9 v3 Question 1 v3:
+"Approve as drawn."
+
+Every report kind keeps its window and waits for CLOSE (the proposal's direction B, "to the play
+log", was not chosen; open conflict 2 is settled in favour of the 2026-11-12 rule). The reports
+sit in one narrow column docked at the top left of the battlefield, beside the GAME CHAT tab:
+WHO · CARD once, one sentence, small card pictures; the newest open, older ones folded to one line
+(click to open), at most three, a fourth pushes the oldest to the play log with an "N earlier · in
+the play log" link; × closes one, CLOSE closes all, PEEK fades it; the chat opens over it.
+Pointing at a card picture shows the card big beside the column (new); clicking a picture lights
+where the card is now and the medallion replays the move (both as today).
+
+## Decision 31 — Card text in target windows: option B
+
+**Owner, by prompt, 2026-12-10.** Canvas 9 v1 Question 2: "I like the idea of B but i need more
+details on it". Canvas 9 v2 Question 2 v2 (nine cases): "I think B is good" (with the copies
+question, Decision 32).
+
+A target window drops the card's sentence when the card is big on screen (your spell being cast,
+the chosen mode lit) and never repeats its own title; the sentence stays for triggers and
+abilities of cards on the battlefield. Always: a "may" stays visible; "up to" and exact counts
+stay; "target" stays "target"; "any target" includes battles; each of two differently-sized
+targets names its own amount (Arc Trail, checked on screen before building); "Next, you'll pay
+its cost" stays its own line; the small picture opens the close-up. Narrows spec 0055 (owner
+2026-11-06) and widens spec 0109 item 5.
+
+## Decision 32 — Copies of one trigger: two buttons; no tick boxes in playing windows
+
+**Owner, by prompt, 2026-12-10, Canvas 9 v3 Question 2 v3:** "I like c: two buttons, no tick. Do
+you see this causing any issue or conflicts. I dont think we should use ticks/checkboxes. we need
+buttons". Asked how far: "Anything that deals with playing the game on the battlefield. Leave the
+bug reporter alone and the other pages. this is just for the message boxes that are part of
+playing cards on the battlefield".
+
+Copies of one trigger: one window for all ("Deal 1 damage, twice", "BOGGART SHENANIGANS · 2
+TRIGGERS"); clicking a target aims every copy; "Choose each one" asks per copy; "Don't ..."
+declines all. When a copy can't legally take the target, it is asked on its own. The yes/no form:
+"Yes to both", "Choose each one", "No to both". Keeps the 2026-10-30 default (same target unless
+you say otherwise). Rule: no tick boxes or checkboxes in the windows for playing cards on the
+battlefield; buttons only. The Report dialog and other pages are not covered.
+
+## Decision 33 — Earlier rules kept; the Game over words
+
+**Owner, by prompt, 2026-12-10.** Canvas 9 v3 Question 4 v2: "Keep, with 3 and 7 changed. For 3 if
+a card doesnt work in Forge it kills the game?" (answered: the effect is skipped, the game plays
+on, nobody is given the win). Question 5: "I like option B. Makes sure that the logging on the
+issue is good so that the admin can determine the problem later".
+
+Kept: "Resolves in 5" (your own pass, stoppable); "Passing. Nothing to play"; no explaining window
+for the one who did it (with its listed exceptions); reports wait for CLOSE; word tags until
+Gate 7. Changed: progress as digits ("1 of 2"), counts as words, "both" for two (amends spec
+0113); the Game over line for a failed game: "Something went wrong, so this game has no winner.
+The admins have the details." The build must check that the failure record names the card, the
+engine question, the turn, step and stack, and that the Admin page shows it.

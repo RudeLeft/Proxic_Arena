@@ -81,3 +81,37 @@ spec (next number) once Gate 3 is approved.
    symbol, the word tags, match speed and reduced motion.
 8. **Not in this standard:** the icon family and ability icons (Gate 7, card information); where
    windows point (Gate 6).
+
+## Standard 3 — Messages and words on the battlefield (Gate 5; Decisions 23, 29-33, 2026-12-10)
+
+Source: `standards/GATE_5_WORDS_PROPOSAL.md` (research), Canvas 9 v1, v2 and v3. To be built as
+spec 0172 once Gate 5 is approved; engine-text mapping (proposal 3d rules 1 and 3 in full) is a
+later spec.
+
+1. **Say what the card says, and no more (Decision 23).** Card-printed headers are titles as
+   printed; a sentence or two only where the choices are confusing.
+2. **The word list (Decision 29).** The writing rules, terminology and before/after pairs in the
+   proposal's section 3 (3a, 3b, 3c) are binding for all new battlefield text; a CI word check
+   flags the old words.
+3. **Reports (Decision 30).** Every report kind waits for CLOSE, in one column at the top left of
+   the battlefield: WHO · CARD once, one sentence, small pictures; newest open, older folded, at
+   most three, the oldest then to the play log with a link; × one, CLOSE all, PEEK; pointing at a
+   picture shows the card big; clicking lights where it is now; the medallion replays.
+4. **Target windows (Decision 31).** No card sentence when the card is big on screen; never repeat
+   the title; the sentence stays for triggers and abilities of battlefield cards. A "may", "up
+   to", "target", each target's own amount and "Next, you'll pay its cost" always stay visible;
+   "any target" includes battles; the small picture opens the close-up.
+5. **Buttons, never tick boxes (Decision 32)** in windows for playing cards on the battlefield.
+   Copies of one trigger: one window, clicking aims all, "Choose each one", "Don't ..." declines
+   all; yes/no copies: "Yes to both", "Choose each one", "No to both".
+6. **Numbers (Decision 33).** Words for counts, digits for game values and progress ("1 of 2"),
+   "both" for two.
+7. **Game over for a failed game (Decision 33):** "Something went wrong, so this game has no
+   winner. The admins have the details." The failure record names the card, the engine question,
+   turn, step and stack, and the Admin page shows it.
+8. **Kept (Decision 33):** "Resolves in 5"; "Passing. Nothing to play"; no explaining window for
+   the one who did it (with its exceptions); word tags until Gate 7.
+9. **Safe fallbacks** (proposal 3d rules 2, 4, 5 now): yes and no told by the worker as roles,
+   every engine-text fallback recorded, a rewrite by pattern only with a test pinning named cards.
+10. **Not in this standard:** where windows point (Gate 6); card states, tags and icons (Gate 7);
+    the Report dialog and other pages.
