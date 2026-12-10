@@ -390,3 +390,8 @@ Gate 7. Changed: progress as digits ("1 of 2"), counts as words, "both" for two 
 0113); the Game over line for a failed game: "Something went wrong, so this game has no winner.
 The admins have the details." The build must check that the failure record names the card, the
 engine question, the turn, step and stack, and that the Admin page shows it.
+
+## Decision 34 — Gate 5 approved
+
+**Owner, by prompt, 2026-12-10:** "Approve Gate 5." Standard 3 (messages and words) as written,
+built as spec 0172 on its own branch, with screenshots and checks before the release question.

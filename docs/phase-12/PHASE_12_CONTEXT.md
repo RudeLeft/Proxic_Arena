@@ -4,7 +4,7 @@
 not the source of truth; these files are. Read this file, then the ones it links, at the start of
 every session, after any context loss, before asking the owner anything, and before changing code.
 
-Last updated: 2026-12-10 (1.94.0 released = spec 0171; Gate 5 answered: Decisions 29-33, Canvas 9 v1-v3, Standard 3 written; waiting on Gate 5 approval).
+Last updated: 2026-12-10 (1.94.0 released = spec 0171; Gate 5 answered: Decisions 29-33, Canvas 9 v1-v3, Standard 3 written; Gate 5 approved, Decision 34; spec 0172 building on branch `p12-words`).
 
 ## The files
 
@@ -49,9 +49,9 @@ These records are in `docs/phase-12/`, on GitHub with the code (Decision 14). Th
 
 ## Where things stand
 
-- **Gate:** 2 approved 2026-12-09 (Decision 16). Gate 4 approved 2026-12-09 (Decisions 18-22, Standard 1). **Spec 0169 released in 1.92.0; spec 0170 (Standard 1) released in 1.93.0. Gate 3 approved 2026-12-10 (Decisions 24-27, Standard 2: the look). Spec 0171 (Standard 2) released in 1.94.0 (Decision 28 on Canvas 8 settled its paying-sign colours). Gate 5 (words) answered 2026-12-10 (Decisions 29-33, Standard 3); waiting on the owner's Gate 5 approval, then spec 0172.**
+- **Gate:** 2 approved 2026-12-09 (Decision 16). Gate 4 approved 2026-12-09 (Decisions 18-22, Standard 1). **Spec 0169 released in 1.92.0; spec 0170 (Standard 1) released in 1.93.0. Gate 3 approved 2026-12-10 (Decisions 24-27, Standard 2: the look). Spec 0171 (Standard 2) released in 1.94.0 (Decision 28 on Canvas 8 settled its paying-sign colours). Gate 5 (words) answered 2026-12-10 (Decisions 29-33, Standard 3); Gate 5 approved (Decision 34); spec 0172 (Standard 3) building on branch `p12-words`.**
 - **Code state:** main at 1.94.0. Next spec number: 0172;
-  next canvas: Canvas 10; next decision: 34.
+  next canvas: Canvas 10; next decision: 35.
 - **Done so far (all read-only):**
   - Card population read from the pinned Forge source: 34,465 card files (35,454 faces) and 864
     token files. Register in `register/population.jsonl`, summary beside it.
@@ -64,7 +64,7 @@ These records are in `docs/phase-12/`, on GitHub with the code (Decision 14). Th
     register's first real version built (Finding 7: 389 behaviour groups, 24 unknown, 93
     unsupported, 406 excluded).
 - **Order of work:** bugs first, then standard by standard, each released once approved (Decision 13).
-- **Waiting on the owner:** Gate 5 approval (Standard 3), then the spec 0172 build.
+- **Waiting on the owner:** nothing until spec 0172 reports (then its release OK).
 - **Raised by the owner 2026-12-09, for Gate 6 (clicks): "where question windows point".** The owner's
   case: equip Bonesplitter (turn 7) and the window points at the empty stack. Today a window about a
   card on the table sits beside it only if it clears the stack column, the cards the question needs
