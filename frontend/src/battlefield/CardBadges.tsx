@@ -502,6 +502,8 @@ function CardBadgesView({
   card: {
     /** Spec 0078 -- its id: a change to its counters plays on its badges. */
     id?: string;
+    /** Spec 0187 -- its name: a counter from its own ability says so. */
+    name?: string;
     counters?: readonly Counter[];
     counterFrom?: readonly { counter: string; added: number; from: string }[] | undefined;
     /** Spec 0082 -- prepared: the spell's picture in its sigil. */
@@ -548,7 +550,9 @@ function CardBadgesView({
   const h = sigilH(drawnH);
   const place: BadgeRoom = { ...room, sigilH: h, roof: badgeRoof(drawnH) };
   const counterWordsOf = (c: Counter) =>
-    counterWords({ counters: [c], counterFrom: card.counterFrom }, pile).join(". ");
+    counterWords({ name: card.name, counters: [c], counterFrom: card.counterFrom }, pile).join(
+      ". ",
+    );
   const counterItem = (c: Counter): ColumnItem => ({
     key: `counter:${c.name}`,
     h: BADGE_H,

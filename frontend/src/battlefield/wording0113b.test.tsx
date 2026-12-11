@@ -528,7 +528,13 @@ describe("close-ups and trays", () => {
         onClose={vi.fn()}
       />,
     ).container;
-    expect(c.querySelector(".gs-inspect-pt")!.textContent).toBe("3/3, with 2 damage");
+    // Spec 0187 (Decision 50 D5) -- the total, then damage on its own line, then what is left.
+    const rows = [...c.querySelectorAll(".gs-cu-pt tr")].map((tr) => tr.textContent);
+    expect(rows.slice(-3)).toEqual([
+      "Total3/3",
+      "Damage (removed at cleanup)−2",
+      "Toughness left1",
+    ]);
   });
 
   it("W1-107, W1-108, W1-109: the stack close-up's facts", () => {

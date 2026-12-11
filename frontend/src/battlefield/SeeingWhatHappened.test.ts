@@ -26,7 +26,7 @@ describe("a card's counters, and where they came from", () => {
       ],
     };
     expect(counterWords(pridemate)).toEqual([
-      "a +1/+1 counter, the last from Ajani's Pridemate's trigger: RudeLeft gained 1 life (Soul Warden)",
+      "a +1/+1 counter, the last from Ajani's Pridemate's trigger, when RudeLeft gained 1 life (Soul Warden)",
     ]);
     expect(counterWords({ counters: [{ name: "P1P1", count: 2 }] })).toEqual([
       "two +1/+1 counters",

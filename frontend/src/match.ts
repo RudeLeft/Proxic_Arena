@@ -335,6 +335,35 @@ export interface GivenBy {
   toughness?: number | undefined;
 }
 
+/**
+ * Spec 0187 (Decision 50 D5) -- one change a resolved effect made (Giant
+ * Growth's +3/+3, a protection), with who made it and how long it lasts only
+ * when the game recorded that as it happened.
+ */
+export interface PtPump {
+  power?: number | undefined;
+  toughness?: number | undefined;
+  keywords?: string[] | undefined;
+  from?: string | undefined;
+  until?: string | undefined;
+}
+
+/**
+ * Spec 0187 -- the parts of a creature's power and toughness the game keeps
+ * apart (the worker's Marks.pt): its counters', its own abilities', a value
+ * an effect set, switched, and each resolved change. Boosts other cards give
+ * are in `givenBy`.
+ */
+export interface PtParts {
+  counters?: [number, number] | undefined;
+  own?: [number, number] | undefined;
+  set?:
+    | { power?: number | undefined; toughness?: number | undefined; own?: boolean; from?: string }
+    | undefined;
+  switched?: boolean | undefined;
+  pumps?: PtPump[] | undefined;
+}
+
 export interface MergedCard {
   id: string;
   name: string;
@@ -710,6 +739,10 @@ export interface SnapshotCard {
   hasty?: boolean | undefined;
   /** Spec 0182 -- which other card gives it what (never guessed; absent: none named). */
   givenBy?: GivenBy[] | undefined;
+  /** Spec 0187 -- its power and toughness in parts, for the close-up (absent: none beyond printed). */
+  pt?: PtParts | undefined;
+  /** Spec 0187 -- a two-faced card's other face's picture, for the close-up's Turn over. */
+  backArt?: string | null | undefined;
   lostAbilities?: boolean | undefined;
   /**
    * Spec 0085 (4 A) -- the exiled cards this permanent holds ("card:N", each
@@ -2440,6 +2473,8 @@ function asCard(row: Record<string, unknown>): SnapshotCard | null {
     unblockable: row["unblockable"] === true ? true : undefined,
     hasty: row["hasty"] === true ? true : undefined,
     givenBy: asGivenBy(row["givenBy"]),
+    pt: asPtParts(row["pt"]),
+    backArt: asHash(row["backArt"]) ?? undefined,
     lostAbilities: row["lostAbilities"] === true ? true : undefined,
     holds: Array.isArray(row["holds"])
       ? onlyStrings(row["holds"]).filter((id) => /^card:\d+$/.test(id))
@@ -2489,6 +2524,59 @@ export function asGivenBy(value: unknown): GivenBy[] | undefined {
     return [one];
   });
   return out.length ? out : undefined;
+}
+
+/** A [power, toughness] pair of numbers, or nothing. */
+function asPair(value: unknown): [number, number] | undefined {
+  if (!Array.isArray(value) || value.length !== 2) return undefined;
+  const [p, t] = value as unknown[];
+  return typeof p === "number" && typeof t === "number" ? [p, t] : undefined;
+}
+
+/** Spec 0187 -- `pt`: the parts as sent, anything misshapen left out. */
+export function asPtParts(value: unknown): PtParts | undefined {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) return undefined;
+  const r = value as Record<string, unknown>;
+  const out: PtParts = {};
+  const counters = asPair(r["counters"]);
+  if (counters) out.counters = counters;
+  const own = asPair(r["own"]);
+  if (own) out.own = own;
+  if (typeof r["set"] === "object" && r["set"] !== null) {
+    const s = r["set"] as Record<string, unknown>;
+    const set: NonNullable<PtParts["set"]> = {};
+    const p = asNumber(s["power"]);
+    const t = asNumber(s["toughness"]);
+    if (p !== null) set.power = p;
+    if (t !== null) set.toughness = t;
+    if (s["own"] === true) set.own = true;
+    const from = asString(s["from"]);
+    if (from) set.from = from;
+    if (p !== null || t !== null) out.set = set;
+  }
+  if (r["switched"] === true) out.switched = true;
+  if (Array.isArray(r["pumps"])) {
+    const pumps = r["pumps"].flatMap((entry): PtPump[] => {
+      if (typeof entry !== "object" || entry === null) return [];
+      const e = entry as Record<string, unknown>;
+      const one: PtPump = {};
+      const p = asNumber(e["power"]);
+      const t = asNumber(e["toughness"]);
+      if (p) one.power = p;
+      if (t) one.toughness = t;
+      if (Array.isArray(e["keywords"])) {
+        const kw = onlyStrings(e["keywords"]);
+        if (kw.length) one.keywords = kw;
+      }
+      const from = asString(e["from"]);
+      const until = asString(e["until"]);
+      if (from) one.from = from;
+      if (until) one.until = until;
+      return one.power || one.toughness || one.keywords ? [one] : [];
+    });
+    if (pumps.length) out.pumps = pumps;
+  }
+  return Object.keys(out).length ? out : undefined;
 }
 
 function asMerged(value: unknown): MergedCard[] | undefined {

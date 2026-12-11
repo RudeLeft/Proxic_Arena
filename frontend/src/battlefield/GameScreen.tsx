@@ -95,14 +95,8 @@ import {
   serverWasUpdated,
   targetTitle,
 } from "../matchText";
-import { Board, CardFace, counterWords, figure, lookOf, shortType, type PiledCard } from "./Board";
-import {
-  boardFromSnapshot,
-  exilePile,
-  keepCards,
-  partnerName,
-  type BoardData,
-} from "./fromSnapshot";
+import { Board, CardFace, figure, lookOf, shortType, type PiledCard } from "./Board";
+import { boardFromSnapshot, exilePile, keepCards, type BoardData } from "./fromSnapshot";
 import { fanCards, pileGlows } from "./pileFan";
 import { sameProps } from "./sameProps";
 import { preparedMarkBox } from "./copies";
@@ -283,7 +277,8 @@ import { NoticeStack } from "../NoticeStack";
 import { inArrival, type Notice } from "../notices";
 import { usePageNotices } from "../shell/PageNotices";
 import { SharpCard, closeUpOf, fetchAhead, pictureUrl } from "../closeUp";
-import { ManaCost, ManaText, costChange, manaSymbols, withSymbols } from "./ManaCost";
+import { CloseUpSections } from "./CloseUpSections";
+import { ManaCost, ManaText, costChange, manaSymbols } from "./ManaCost";
 import {
   combatPart,
   gameOverWords,
@@ -294,7 +289,7 @@ import {
   unblockedPower,
   waitingLine,
 } from "./stops";
-import { groupCopies, printedPt, zoneNotes, type ZoneName } from "./zoneTray";
+import { groupCopies, zoneNotes, type ZoneName } from "./zoneTray";
 import { OpeningHand, OPENING_KINDS, optionFor } from "./OpeningHand";
 import { KEEP_MS } from "./opening";
 import { abilityParts } from "./abilities";
@@ -6598,6 +6593,16 @@ export function Inspect({
   useKeyOwner("Escape", ESCAPE_ORDER.closeUp, true, onClose);
   useEffect(() => close.current?.focus({ preventScroll: true }), []);
   const hidden = card && card.faceDown && !card.known;
+  // Spec 0187 (Decision 49 D8) -- a two-faced card's other face, when its
+  // deck brought that face's picture (`backArt`).
+  const [turned, setTurned] = useState(false);
+  const shownArt = card && turned && card.backArt ? card.backArt : card?.art;
+  // Turned over, the title is the other face's name (the sections still
+  // describe the face that is up: the game sends no other).
+  const shownName =
+    card && turned && card.backArt && card.faces?.length === 2
+      ? (card.faces.find((f) => f !== card.name) ?? name)
+      : name;
   return (
     <div className={`gs-backdrop${peek ? " gs-win-peek" : ""}`} onClick={onClose}>
       <div
@@ -6607,14 +6612,15 @@ export function Inspect({
         aria-label={`${name}, close up`}
         onClick={(event) => event.stopPropagation()}
       >
-        {card?.art && !hidden ? (
+        {shownArt && !hidden ? (
           // The close-up copy (AMENDMENT 8): the table's copy is 384 px
           // wide, and this is drawn at up to 300 px times the screen's
           // scaling. The table's copy shows until it is whole (spec 0015).
           <SharpCard
+            key={shownArt}
             className="gs-inspect-art"
-            low={artUrl(card.art)}
-            high={closeUpOf(artUrl(card.art))}
+            low={artUrl(shownArt)}
+            high={closeUpOf(artUrl(shownArt))}
             alt=""
           />
         ) : (
@@ -6624,7 +6630,7 @@ export function Inspect({
         )}
         <div className="gs-inspect-text">
           <h2 className="gs-inspect-name">
-            {name}
+            {shownName}
             {card && !hidden && (costNow ?? card.manaCost) && (
               <ManaCost
                 cost={(costNow ?? card.manaCost)!}
@@ -6641,19 +6647,6 @@ export function Inspect({
                   <ManaText text={card.costWhy} />
                 </p>
               )}
-              {card.power !== null && card.toughness !== null && (
-                <p className="gs-inspect-pt">
-                  {/* Phase 9 W-19: as printed, then as it is now. */}
-                  {printedPt(card) && (
-                    <s className="gs-inspect-printed" title="As printed">
-                      {printedPt(card)}
-                    </s>
-                  )}
-                  {card.power}/{card.toughness}
-                  {card.damage > 0 && `, with ${card.damage} damage`}
-                </p>
-              )}
-              {card.keywords.length > 0 && <p>{withSymbols(card.keywords.join(", "))}</p>}
               {/* Spec 0058, item 8 -- a mutated creature: the cards in it, top first. */}
               {card.merged && card.merged.length > 1 && (
                 <>
@@ -6666,18 +6659,24 @@ export function Inspect({
                   </p>
                 </>
               )}
-              <InspectFacts card={card} board={board} mySeat={mySeat} />
-              {/* Spec 0045: each kind of counter, and where the last came from. */}
-              {counterWords(card).map((words) => (
-                <p key={words} className="gs-inspect-counter">
-                  {words}
-                </p>
-              ))}
+              <InspectFacts card={card} />
+              {/* Spec 0187 (Decision 50 D5) -- the fixed sections, one item per line. */}
+              <CloseUpSections card={card} board={board} mySeat={mySeat} artUrl={artUrl} />
               <InspectChips card={card} />
             </>
           )}
           {/* Spec 0057, item 2 -- Peek and "or hold Space" left, Close right. */}
           <PeekFoot className="gs-inspect-foot">
+            {card?.backArt && !hidden && (
+              <button
+                type="button"
+                className="gs-win-btn gs-inspect-turn"
+                aria-pressed={turned}
+                onClick={() => setTurned(!turned)}
+              >
+                Turn over
+              </button>
+            )}
             <button
               ref={close}
               type="button"
@@ -6694,32 +6693,12 @@ export function Inspect({
 }
 
 /**
- * Phase 9 W-19 -- what has changed about it, and whose it is: what is
- * attached to it (and to what it is attached), and in exile, why it is
- * there and whether you may play it.
+ * Phase 9 W-19 -- in exile, why it is there and whether you may play it.
+ * Spec 0187: whose it is, what is attached to it and its pair are the
+ * close-up's own sections now (CloseUpSections), one item per line.
  */
-function InspectFacts({
-  card,
-  board,
-  mySeat,
-}: {
-  card: SnapshotCard;
-  board: Snapshot;
-  mySeat: number;
-}) {
-  const nameOf = (seat: number) => board.players.find((p) => p.seat === seat)?.name ?? "Their";
-  const onTable = board.battlefield.some((c) => c.id === card.id);
-  const attached = board.battlefield.filter((c) => c.attachedTo === card.id);
-  const host = card.attachedTo ? cardOf(board, card.attachedTo) : null;
+function InspectFacts({ card }: { card: SnapshotCard }) {
   const rows: [string, string][] = [];
-  if (onTable) rows.push(["Whose", card.seat === mySeat ? "Yours" : `${nameOf(card.seat)}'s`]);
-  if (attached.length > 0) rows.push(["Attached", attached.map((c) => c.name).join(", ")]);
-  if (host) rows.push(["On", host.name]);
-  // Spec 0111 -- its soulbond partner, as this viewer may know it (HID-005).
-  const partner = card.pairedWith
-    ? board.battlefield.find((c) => c.id === card.pairedWith)
-    : undefined;
-  if (onTable && partner) rows.push(["Paired with", partnerName(partner)]);
   if (card.exiledBy) rows.push(["Exiled by", card.exiledBy]);
   if (card.playable) rows.push(["You may", "play it from exile"]);
   if (rows.length === 0) return null;
@@ -6738,13 +6717,9 @@ function InspectFacts({
 /** Phase 9 W-19 -- its state now, as chips. */
 function InspectChips({ card }: { card: SnapshotCard }) {
   const chips = [
-    card.tapped && "Tapped",
+    // Spec 0187 -- tapped, attacking, blocking, the Ring, a sector and a
+    // sprocket are sigils: the close-up's "Sigils on this card" says them.
     card.sick && "New this turn: can't attack yet",
-    card.attacking && "Attacking",
-    card.blocking && "Blocking",
-    card.ringBearer && "Ring-bearer",
-    card.sector && `Sector ${card.sector}`,
-    card.sprocket && `On sprocket ${card.sprocket}`,
     card.token && "Token",
   ].filter((c): c is string => typeof c === "string");
   if (chips.length === 0) return null;

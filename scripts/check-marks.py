@@ -42,6 +42,11 @@ from the snapshots both seats were sent -- a permanent's `keywords`,
               +2/+0), Bonesplitter (attached, +2/+0), Goblin King (not
               attached, mountainwalk, +1/+1) -- both seats, the ids the
               board's own; Goblin King names no source on itself
+  closeup     Spec 0187 (Decision 50 D5): Alice's Grizzly Bears equipped with
+              Bonesplitter, then Giant Growth: `pt.pumps` is +3/+3 "from Giant
+              Growth", "until end of turn" (recorded as it resolved), 7/5,
+              Bonesplitter stays in `givenBy`; after the turn no `pt` at all.
+              humility also checks `pt.set`: 1/1 from Humility
 
 Exit 0 when every scenario held, 1 when one did not, 2 when one never
 reached its point.
@@ -455,7 +460,13 @@ def humility():
             return "inconclusive", f"seat {seat} never saw Humility take the Firewalker's abilities", found
         if "Protection from red" in (lost[0].get("keywords") or []):
             problems.append(f"seat {seat}: under Humility no protection")
-    return result(problems, "Humility: Kor Firewalker lostAbilities, no protection, both seats", found)
+        # Spec 0187 -- the close-up's "Set to 1/1 by Humility" line: Forge's layer 7b table.
+        pt_set = (lost[-1].get("pt") or {}).get("set") or {}
+        found[f"set{seat}"] = pt_set
+        if pt_set != {"power": 1, "toughness": 1, "from": "Humility"}:
+            problems.append(f"seat {seat}: pt.set is 1/1 from Humility: {pt_set}")
+    return result(problems, "Humility: Kor Firewalker lostAbilities, no protection, pt.set 1/1 from Humility, "
+                            "both seats", found)
 
 
 # --- held cards: banishing light, fiend hunter, chrome mox, hideaway ------------------------------
@@ -740,6 +751,80 @@ def given():
                             "+2/+0), the Goblin names Goblin King (mountainwalk, +1/+1), both seats", found)
 
 
+# --- the close-up's power and toughness parts (spec 0187) -------------------------------------------
+
+
+def closeup():
+    """Alice's Grizzly Bears equipped with Bonesplitter, then Giant Growth: `pt.pumps` names it, until end of turn."""
+    st = {"turn": None}
+    plan = [("Grizzly Bears", lambda g: True), ("Bonesplitter", lambda g: bool(g.mine(1, name="Grizzly Bears")))]
+    cast, done = casts(plan)
+
+    def policy(g, f):
+        kind, seat = f.get("kind"), f["authorisedSeat"]
+        if seat != 1:
+            return DEFAULT
+        bears = g.mine(1, name="Grizzly Bears")
+        if kind == "chooseTargetsFor":
+            return target(f, first_id(bears)) or DEFAULT
+        if kind != "chooseSpellAbilityToPlay":
+            return DEFAULT
+        land = g.play_land(f)
+        if land:
+            return land
+        if stack_of(g, 1):
+            return None
+        splitter = g.mine(1, name="Bonesplitter")
+        if splitter and bears and not splitter[0].get("attachedTo"):
+            o = ability(g, f, "Bonesplitter")
+            if o:
+                return o
+        o = cast(g, f)
+        if o:
+            return o
+        if st["turn"] is None and splitter and splitter[0].get("attachedTo"):
+            o = named(g, f, "Giant Growth")
+            if o:
+                st["turn"] = g.turn
+            return o
+        return None
+
+    g = game("closeup", [("Forest", 30), ("Grizzly Bears", 10), ("Bonesplitter", 10), ("Giant Growth", 10)],
+             [("Swamp", 60)],
+             deal={1: {"hand": ["Forest", "Grizzly Bears", "Forest", "Bonesplitter", "Forest", "Giant Growth",
+                                "Forest"], "top": ["Forest"] * 8}})
+    w = Watch(g)
+    g.run(policy, until=lambda g: (w.see(), st["turn"] is not None and g.turn >= st["turn"] + 2)[1], max_turn=14)
+    w.see()
+    found = {"stopped": g.stopped_badly(), "grown on turn": st["turn"]}
+    problems = [found["stopped"]] if found["stopped"] else []
+    if st["turn"] is None:
+        return "inconclusive", "Giant Growth was never cast", found
+    want = {"power": 3, "toughness": 3, "from": "Giant Growth", "until": "until end of turn"}
+    for seat in (1, 2):
+        boards = w.boards(seat)
+        grown = [c for b in boards for c in cards_named(b, "Grizzly Bears")
+                 if any(p.get("power") == 3 for p in (c.get("pt") or {}).get("pumps") or [])]
+        if not grown:
+            problems.append(f"seat {seat}: the Bears never had Giant Growth's part")
+            continue
+        bears = grown[-1]
+        found[f"pt{seat}"] = bears.get("pt")
+        found[f"bytes{seat}"] = len(json.dumps(bears.get("pt"), separators=(",", ":")))
+        if (bears.get("pt") or {}).get("pumps") != [want]:
+            problems.append(f"seat {seat}: pt.pumps is Giant Growth's +3/+3 until end of turn: {bears.get('pt')}")
+        if (bears.get("power"), bears.get("toughness")) != (7, 5):
+            problems.append(f"seat {seat}: the Bears are 7/5 (2/2 +2/+0 +3/+3): {bears.get('power')}/"
+                            f"{bears.get('toughness')}")
+        if not any(e.get("name") == "Bonesplitter" and e.get("power") == 2 for e in bears.get("givenBy") or []):
+            problems.append(f"seat {seat}: Bonesplitter's +2/+0 stays in givenBy: {bears.get('givenBy')}")
+        after = cards_named(boards[-1], "Grizzly Bears")
+        if not after or "pt" in after[0]:
+            problems.append(f"seat {seat}: after the turn the Bears have no pt parts: {after[:1]}")
+    return result(problems, "Giant Growth: pt.pumps +3/+3 from Giant Growth until end of turn, Bonesplitter in "
+                            "givenBy, 7/5; gone after the turn; both seats", found)
+
+
 SCENARIOS = {
     "heroic": heroic,
     "mom": mom,
@@ -757,6 +842,7 @@ SCENARIOS = {
     "mox": mox,
     "hideaway": hideaway,
     "given": given,
+    "closeup": closeup,
 }
 
 if __name__ == "__main__":

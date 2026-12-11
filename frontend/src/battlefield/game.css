@@ -2265,11 +2265,84 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 .gs-inspect-facts dd {
   margin: 0;
 }
-.gs-inspect-pt {
+/* Spec 0187 (Decision 50 D5) -- the close-up's fixed sections, one item per
+   line; it scrolls inside itself when a card has a great deal on it. */
+.gs-inspect-text {
+  max-height: min(84vh, 900px);
+  overflow-y: auto;
+}
+.gs-cu-section {
+  margin-top: 12px;
+}
+.gs-cu-title {
+  margin: 0 0 4px;
+  color: var(--c-gold-69);
+  font-size: var(--pa-size-sm);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.gs-cu-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.gs-cu-list li + li {
+  margin-top: 4px;
+}
+.gs-cu-pt {
+  border-collapse: collapse;
+  min-width: 240px;
+}
+.gs-cu-pt td {
+  padding: 1px 0;
+}
+.gs-cu-pt td.gs-cu-num {
+  padding-left: 16px;
+  text-align: right;
   font-family: var(--pa-display);
   font-weight: 700;
-  font-size: var(--pa-size-xl);
-  color: var(--c-slate-92);
+  font-variant-numeric: tabular-nums;
+}
+.gs-cu-pt tr[data-row="total"] td {
+  border-top: 1px solid var(--c-slate-31);
+  padding-top: 3px;
+  color: var(--c-window-title);
+  font-weight: 700;
+}
+.gs-cu-pt tr[data-row="damage"] td {
+  color: var(--c-attack);
+}
+.gs-cu-gives {
+  color: var(--c-window-muted);
+}
+.gs-cu-link,
+.gs-cu-sigil {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.gs-cu-thumb {
+  flex: none;
+  width: 28px;
+  height: 40px;
+  object-fit: cover;
+  border-radius: 2px;
+}
+.gs-cu-nothumb {
+  background: var(--c-slate-18);
+}
+.gs-cu-sigil-pic {
+  flex: none;
+  width: 28px;
+  height: 28px;
+}
+.gs-cu-sigil-pic svg {
+  width: 100%;
+  height: 100%;
+}
+.gs-inspect-text .gs-cu-owner {
+  margin: 0;
 }
 .gs-inspect-text .pa-button {
   margin-top: 16px;
@@ -2407,12 +2480,6 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   color: var(--c-grey-92);
   font-size: var(--pa-size-sm);
   text-align: center;
-}
-/* Phase 9 W-19 -- the close-up: as printed, struck through, before now. */
-.gs-inspect-printed {
-  margin-right: 8px;
-  color: var(--c-grey-54);
-  font-size: var(--pa-size-lg);
 }
 .gs-inspect-chips {
   display: flex;

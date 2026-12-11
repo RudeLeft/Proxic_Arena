@@ -266,6 +266,293 @@ final class Marks {
         }
     }
 
+    /**
+     * Spec 0187 (Standard 6 item 6, Decision 50 D5) -- the timestamps of the
+     * changes a resolved effect made to [card] (Forge's static id 0: Giant
+     * Growth's +3/+3, Seasoned Dungeoneer's protection, Mutavault's 2/2), in
+     * Forge's three tables. Causes records who made each as it happens.
+     */
+    static Set<Long> resolvedStamps(Card card) {
+        Set<Long> out = new java.util.TreeSet<>();
+        for (var cell : card.getPTBoostTable().cellSet()) {
+            if (cell.getColumnKey() == 0) {
+                out.add(cell.getRowKey());
+            }
+        }
+        for (var cell : card.getChangedCardKeywords().cellSet()) {
+            if (cell.getColumnKey() == 0) {
+                out.add(cell.getRowKey());
+            }
+        }
+        for (var cell : card.getSetPTTable().cellSet()) {
+            if (cell.getColumnKey() == 0) {
+                out.add(cell.getRowKey());
+            }
+        }
+        return out;
+    }
+
+    /**
+     * Spec 0187 -- how long a resolved change lasts, from the ability part's
+     * own Duration (Forge's addUntilCommand): none is until end of turn. Only
+     * the kinds a player reads plainly; any other (Permanent, Perpetual, an
+     * upkeep, a step) is null -- left out, never guessed. [whose]: the
+     * ability's controller, [host]: its card, for the kinds that name them.
+     * Pure, for MarksTest.
+     */
+    static String untilWords(String duration, String whose, String host) {
+        if (duration == null) {
+            return "until end of turn";
+        }
+        return switch (duration) {
+            case "UntilEndOfCombat" -> "until end of combat";
+            case "UntilYourNextTurn" -> whose == null ? null : "until " + whose + "'s next turn";
+            case "UntilTheEndOfYourNextTurn" -> whose == null ? null : "until the end of " + whose + "'s next turn";
+            case "UntilHostLeavesPlay" -> host == null ? null : "for as long as " + host + " stays on the battlefield";
+            default -> null;
+        };
+    }
+
+    /** The ability kinds whose Duration says how long their change lasts. */
+    private static final Set<ApiType> LASTING = Set.of(ApiType.Pump, ApiType.PumpAll, ApiType.Protection,
+            ApiType.ProtectionAll, ApiType.Animate, ApiType.AnimateAll, ApiType.Debuff);
+
+    /**
+     * Spec 0187 -- how long the change [sa] made lasts: the Duration of its
+     * parts that make such changes (a later "then it gains trample" part
+     * included). When they differ, or none of its parts is such a kind, null:
+     * which part made which change is not known, so nothing is said.
+     */
+    static String untilOf(SpellAbility sa) {
+        Set<String> durations = new LinkedHashSet<>();
+        int parts = 0;
+        for (SpellAbility part = sa; part != null; part = part.getSubAbility()) {
+            if (part.getApi() != null && LASTING.contains(part.getApi())) {
+                parts++;
+                durations.add(String.valueOf(part.getParam("Duration")));
+            }
+        }
+        if (parts == 0 || durations.size() != 1) {
+            return null;
+        }
+        String duration = durations.iterator().next();
+        Card host = sa.getHostCard();
+        return untilWords("null".equals(duration) ? null : duration,
+                sa.getActivatingPlayer() == null ? null : sa.getActivatingPlayer().getName(),
+                host == null || host.isFaceDown() ? null : host.getName());
+    }
+
+    /**
+     * Spec 0187 -- what a resolving [sa] is called as the maker of a change:
+     * "Giant Growth", "Seasoned Dungeoneer's trigger", "Mutavault's ability",
+     * "a copy of Giant Growth". Null for a face-down card's (hidden).
+     */
+    static String makerOf(SpellAbility sa) {
+        Card host = sa == null ? null : sa.getHostCard();
+        if (host == null || host.isFaceDown()) {
+            return null;
+        }
+        String what = sa.isSpell() ? host.getName()
+                : host.getName() + (sa.isTrigger() ? "'s trigger" : "'s ability");
+        return sa.isCopied() ? "a copy of " + what : what;
+    }
+
+    /** One resolved change while it is gathered, by its timestamp. */
+    private static final class Pumped {
+        int power;
+        int toughness;
+        final List<String> keywords = new ArrayList<>();
+    }
+
+    private static JsonArray pair(int p, int t) {
+        JsonArray out = new JsonArray();
+        out.add(p);
+        out.add(t);
+        return out;
+    }
+
+    /**
+     * Spec 0187 (Decision 50 D5) -- the parts of [card]'s power and toughness
+     * that Forge keeps apart, for the close-up's "Power and toughness" lines.
+     * Every number is Forge's own: <ul>
+     * <li>`counters`: what its counters add (Card#getPowerBonusFromCounters);</li>
+     * <li>`own`: what its own static abilities add (Wolfir Silverheart's own
+     * +4/+4 while paired);</li>
+     * <li>`set`: a value set by an effect (Humility's 1/1, Mutavault's 2/2, a
+     * characteristic-defining star: `own`), and who set it when known;</li>
+     * <li>`switched`: its power and toughness are switched;</li>
+     * <li>`pumps`: each resolved change (Giant Growth's +3/+3, a protection),
+     * oldest first, with who made it and how long it lasts when Causes
+     * recorded that as it happened -- never inferred.</li></ul>
+     * Boosts from other cards' statics are in `givenBy`. Empty when it has
+     * none of these. Public, as the permanent is.
+     */
+    static JsonObject pt(Card card, Causes causes) {
+        JsonObject out = new JsonObject();
+        try {
+            int cp = card.getPowerBonusFromCounters();
+            int ct = card.getToughnessBonusFromCounters();
+            if (cp != 0 || ct != 0) {
+                out.add("counters", pair(cp, ct));
+            }
+            Map<Long, StaticAbility> statics = null;
+            Map<Long, Pumped> pumps = new java.util.TreeMap<>();
+            int op = 0;
+            int ot = 0;
+            for (var cell : card.getPTBoostTable().cellSet()) {
+                if (cell.getColumnKey() == 0) {
+                    Pumped p = pumps.computeIfAbsent(cell.getRowKey(), x -> new Pumped());
+                    p.power += cell.getValue().getLeft();
+                    p.toughness += cell.getValue().getRight();
+                    continue;
+                }
+                if (statics == null) {
+                    statics = staticsById(card.getGame());
+                }
+                Card source = sourceOf(statics.get(cell.getColumnKey()));
+                if (source != null && source.getId() == card.getId()) {
+                    op += cell.getValue().getLeft();
+                    ot += cell.getValue().getRight();
+                }
+            }
+            if (op != 0 || ot != 0) {
+                out.add("own", pair(op, ot));
+            }
+            Set<String> has = new LinkedHashSet<>();
+            for (KeywordInterface k : card.getUnhiddenKeywords()) {
+                has.add(title(k));
+            }
+            for (var cell : card.getChangedCardKeywords().cellSet()) {
+                if (cell.getColumnKey() != 0 || cell.getValue().getKeywords() == null) {
+                    continue;
+                }
+                for (KeywordInterface k : cell.getValue().getKeywords()) {
+                    String t = title(k);
+                    if (t != null && has.contains(t)) {
+                        List<String> kws = pumps.computeIfAbsent(cell.getRowKey(), x -> new Pumped()).keywords;
+                        if (!kws.contains(t)) {
+                            kws.add(t);
+                        }
+                    }
+                }
+            }
+            JsonObject set = setBy(card, causes);
+            if (set != null) {
+                out.add("set", set);
+            }
+            if (card.getAmountOfKeyword("CARDNAME's power and toughness are switched") % 2 != 0) {
+                out.addProperty("switched", true);
+            }
+            JsonArray made = new JsonArray();
+            for (Map.Entry<Long, Pumped> each : pumps.entrySet()) {
+                Pumped p = each.getValue();
+                if (p.power == 0 && p.toughness == 0 && p.keywords.isEmpty()) {
+                    continue;
+                }
+                JsonObject one = new JsonObject();
+                if (p.power != 0) {
+                    one.addProperty("power", p.power);
+                }
+                if (p.toughness != 0) {
+                    one.addProperty("toughness", p.toughness);
+                }
+                if (!p.keywords.isEmpty()) {
+                    JsonArray kw = new JsonArray();
+                    p.keywords.forEach(kw::add);
+                    one.add("keywords", kw);
+                }
+                Causes.Made by = causes == null ? null : causes.madeOf(card, each.getKey());
+                if (by != null && by.from() != null) {
+                    one.addProperty("from", by.from());
+                }
+                if (by != null && by.until() != null) {
+                    one.addProperty("until", by.until());
+                }
+                made.add(one);
+            }
+            if (made.size() > 0) {
+                out.add("pumps", made);
+            }
+        } catch (RuntimeException e) {
+            // Presentation: if Forge's records cannot be read, no parts (the
+            // close-up then shows the printed and total lines only).
+            return new JsonObject();
+        }
+        return out;
+    }
+
+    /**
+     * Spec 0187 -- a power or toughness an effect SET (Forge's layer 7a/7b
+     * tables, read in Forge's own order: the latest wins), with who set it:
+     * `own` for its own characteristic-defining ability or static, `from` for
+     * another card's static (as givenBy names it) or a recorded resolved
+     * effect. Null when nothing sets it.
+     */
+    private static JsonObject setBy(Card card, Causes causes) {
+        if (card.getSetPTTable().isEmpty() && card.getSetPTCharacterDefiningTable().isEmpty()) {
+            return null;
+        }
+        Integer power = null;
+        Integer toughness = null;
+        boolean own = false;
+        String from = null;
+        Map<Long, StaticAbility> statics = null;
+        List<Map.Entry<Boolean, com.google.common.collect.Table.Cell<Long, Long,
+                org.apache.commons.lang3.tuple.Pair<Integer, Integer>>>> cells = new ArrayList<>();
+        card.getSetPTCharacterDefiningTable().cellSet().forEach(c -> cells.add(Map.entry(true, c)));
+        card.getSetPTTable().cellSet().forEach(c -> cells.add(Map.entry(false, c)));
+        for (var each : cells) {
+            var cell = each.getValue();
+            if (cell.getValue().getLeft() == null && cell.getValue().getRight() == null) {
+                continue;
+            }
+            if (cell.getValue().getLeft() != null) {
+                power = cell.getValue().getLeft();
+            }
+            if (cell.getValue().getRight() != null) {
+                toughness = cell.getValue().getRight();
+            }
+            own = false;
+            from = null;
+            if (each.getKey()) {
+                own = true;
+            } else if (cell.getColumnKey() == 0) {
+                Causes.Made by = causes == null ? null : causes.madeOf(card, cell.getRowKey());
+                from = by == null ? null : by.from();
+            } else {
+                if (statics == null) {
+                    statics = staticsById(card.getGame());
+                }
+                Card source = sourceOf(statics.get(cell.getColumnKey()));
+                if (source != null && source.getId() == card.getId()) {
+                    own = true;
+                } else if (source != null) {
+                    Card now = card.getGame().getCardState(source, null);
+                    Card shown = now != null ? now : source;
+                    String[] as = shownAs(shown.getId(), shown.getName(),
+                            shown.getZone() == null ? null : shown.getZone().getZoneType(), shown.isFaceDown());
+                    from = as == null ? null : as[1];
+                }
+            }
+        }
+        if (power == null && toughness == null) {
+            return null;
+        }
+        JsonObject out = new JsonObject();
+        if (power != null) {
+            out.addProperty("power", power);
+        }
+        if (toughness != null) {
+            out.addProperty("toughness", toughness);
+        }
+        if (own) {
+            out.addProperty("own", true);
+        } else if (from != null) {
+            out.addProperty("from", from);
+        }
+        return out;
+    }
+
     /** Every static ability in the zones Forge reads them from, by id. */
     private static Map<Long, StaticAbility> staticsById(Game game) {
         Map<Long, StaticAbility> out = new LinkedHashMap<>();

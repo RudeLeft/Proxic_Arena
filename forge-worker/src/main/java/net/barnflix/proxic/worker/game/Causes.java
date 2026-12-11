@@ -36,6 +36,27 @@ final class Causes {
     private final java.util.Map<Integer, java.util.Deque<JsonObject>> counterFrom =
             new java.util.concurrent.ConcurrentHashMap<>();
 
+    /**
+     * Spec 0187 -- who made a resolved change (Forge's static id 0) and how
+     * long it lasts, as recorded when Forge made it; both null when it was
+     * made outside a resolution or before the record began (said as "an
+     * effect", never guessed).
+     */
+    record Made(String from, String until) {}
+
+    private static final Made UNKNOWN = new Made(null, null);
+
+    /** Card id -> each resolved change's timestamp -> who made it. */
+    private final java.util.Map<Integer, java.util.Map<Long, Made>> made =
+            new java.util.concurrent.ConcurrentHashMap<>();
+
+    /**
+     * Spec 0187 -- Forge's timestamp when a board was last read: a change
+     * stamped at or before it existed then, so a later resolution cannot
+     * claim it.
+     */
+    private volatile long floor;
+
     /** A player's last life gain and what was resolving then. */
     private record Gain(int amount, String by) {}
 
@@ -116,6 +137,8 @@ final class Causes {
                 if (who != null) {
                     lastGain.put(who, new Gain(lives.newLives() - lives.oldLives(), resolvingName()));
                 }
+            } else if (event instanceof forge.game.event.GameEventCardStatsChanged stats) {
+                noteMade(stats);
             } else if (event instanceof forge.game.event.GameEventSpellResolved) {
                 settleReveals();
             } else if (event instanceof forge.game.event.GameEventTurnBegan) {
@@ -183,6 +206,72 @@ final class Causes {
                 kept.removeFirst();
             }
         }
+    }
+
+    /**
+     * Spec 0187 -- Forge changed these cards' power, toughness or abilities:
+     * each resolved change (static id 0) not seen before is recorded with
+     * the spell or ability resolving now (PumpEffect, ProtectEffect and the
+     * rest fire this event as they apply) -- or as unknown outside a
+     * resolution.
+     */
+    private void noteMade(forge.game.event.GameEventCardStatsChanged stats) {
+        Made by = UNKNOWN;
+        if (game.getStack().isResolving() && !game.getStack().isEmpty()) {
+            SpellAbility sa = game.getStack().peekAbility();
+            if (sa != null) {
+                by = new Made(Marks.makerOf(sa), Marks.untilOf(sa));
+            }
+        }
+        for (forge.game.card.CardView view : stats.cards()) {
+            Card card = view == null ? null : game.findById(view.getId());
+            if (card != null) {
+                claim(card, by);
+            }
+        }
+    }
+
+    /** [card]'s resolved changes not recorded yet are [by]'s, if made since the last board. */
+    private void claim(Card card, Made by) {
+        java.util.Map<Long, Made> kept = made.computeIfAbsent(card.getId(),
+                id -> new java.util.concurrent.ConcurrentHashMap<>());
+        try {
+            for (long stamp : Marks.resolvedStamps(card)) {
+                kept.putIfAbsent(stamp, stamp > floor ? by : UNKNOWN);
+            }
+        } catch (RuntimeException e) {
+            // Forge's tables changing as they are read: these stay unknown.
+        }
+    }
+
+    /**
+     * Spec 0187 -- who made [card]'s resolved change stamped [stamp], or null
+     * when not known. A change seen first here (made without the event) is
+     * kept as unknown, so no later resolution claims it; records of changes
+     * Forge has since ended are dropped.
+     */
+    Made madeOf(Card card, long stamp) {
+        java.util.Map<Long, Made> kept = made.computeIfAbsent(card.getId(),
+                id -> new java.util.concurrent.ConcurrentHashMap<>());
+        Made by = kept.putIfAbsent(stamp, UNKNOWN);
+        return by == null || by == UNKNOWN ? null : by;
+    }
+
+    /** Spec 0187 -- a board is being read: drop ended changes and raise the floor. */
+    void boardRead() {
+        floor = game.getTimestamp();
+        made.forEach((id, kept) -> {
+            Card card = game.findById(id);
+            if (card == null) {
+                made.remove(id);
+            } else {
+                try {
+                    kept.keySet().retainAll(Marks.resolvedStamps(card));
+                } catch (RuntimeException e) {
+                    // Forge's tables changing as they are read: kept until the next board.
+                }
+            }
+        });
     }
 
     /** Where this card's counters came from, oldest first; null when unknown. */

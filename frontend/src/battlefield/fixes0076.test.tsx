@@ -380,7 +380,7 @@ describe("spec 0076 -- counters and the Ring-bearer as pictures", () => {
       counterFrom: from,
     });
     const words =
-      "two +1/+1 counters, the last from Ajani's Pridemate's trigger: Pat gained 1 life (Soul Warden)";
+      "two +1/+1 counters, the last from Ajani's Pridemate's trigger, when Pat gained 1 life (Soul Warden)";
     const card = cardOf(draw([mate]), mate.id);
     // Spec 0178: each piece of the column has its own note (data-note).
     expect(notes(card)).toEqual([words.charAt(0).toUpperCase() + words.slice(1)]);
@@ -418,8 +418,11 @@ describe("spec 0076 -- counters and the Ring-bearer as pictures", () => {
         onClose={vi.fn()}
       />,
     ).container;
-    expect([...closeUp.querySelectorAll(".gs-inspect-counter")].map((p) => p.textContent)).toEqual([
-      words,
-    ]);
+    // Spec 0187 -- the close-up's Counters section, one line each, capitalised.
+    expect(
+      [...closeUp.querySelectorAll('.gs-cu-section[aria-label="Counters"] li')].map(
+        (p) => p.textContent,
+      ),
+    ).toEqual([words.charAt(0).toUpperCase() + words.slice(1)]);
   });
 });

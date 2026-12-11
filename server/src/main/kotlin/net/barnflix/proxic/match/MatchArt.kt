@@ -5,6 +5,7 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import java.util.concurrent.ConcurrentHashMap
@@ -237,7 +238,10 @@ class MatchArt(
         val asset =
             printing?.let { art["$PRINTING$it|$name"] } ?: art[name] ?: art[FACE + name.lowercase()]
                 ?: return if (token) tokenArt(entry, name, allowed) else entry
-        return wearing(entry, asset, cropIn(art, name, printing), allowed)
+        // Spec 0187 (Decision 49 D8) -- a two-faced card's other face, for
+        // the close-up's Turn over: its own picture when the deck carried
+        // one (a back by its face name, a front as above), never a guess.
+        return wearing(entry, asset, cropIn(art, name, printing), allowed, backOf(entry, name, art, printing))
     }
 
     /**
@@ -264,13 +268,16 @@ class MatchArt(
         asset: String,
         crop: String?,
         allowed: MutableSet<String>,
+        back: String? = null,
     ): JsonObject {
         allowed.add(asset)
         crop?.let(allowed::add)
+        back?.let(allowed::add)
         return buildJsonObject {
             entry.forEach { (key, value) -> put(key, value) }
             put("art", JsonPrimitive(asset))
             crop?.let { put("crop", JsonPrimitive(it)) }
+            back?.let { put("backArt", JsonPrimitive(it)) }
         }
     }
 
@@ -363,6 +370,26 @@ class MatchArt(
         private const val TOKEN_SUFFIX = " Token"
 
         private fun frontFaceOf(name: String): String = name.substringBefore(" // ").trim()
+
+        /**
+         * Spec 0187 -- the picture of the other face of a card with exactly
+         * two faces (the worker's `faces`: a transforming or modal two-faced
+         * card, an adventurer), not a Room: a back by its face name, a front
+         * as any card; null when the deck carried none. The worker sends
+         * `faces` only for a card this viewer may identify.
+         */
+        private fun backOf(
+            entry: JsonObject,
+            name: String,
+            art: Map<String, String>,
+            printing: String?,
+        ): String? {
+            if (entry.containsKey("locked")) return null
+            val faces = (entry["faces"] as? JsonArray)?.mapNotNull { it.jsonPrimitive.contentOrNull } ?: return null
+            if (faces.size != 2 || name !in faces) return null
+            val other = faces.first { it != name }
+            return printing?.let { art["$PRINTING$it|$other"] } ?: art[other] ?: art[FACE + other.lowercase()]
+        }
 
         /**
          * Spec 0053 -- the key a printing's own art crop is filed under:

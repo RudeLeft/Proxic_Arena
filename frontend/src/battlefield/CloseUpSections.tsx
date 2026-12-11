@@ -1,0 +1,149 @@
+// Spec 0187 (Phase 12 Standard 6 item 6, Decision 50 D5, Decision 49 D7/D8)
+// -- the close-up's fixed sections, one item per line: Power and toughness,
+// Printed abilities, Given abilities, Counters, Attached, Paired, Sigils on
+// this card, and Owner. The words are closeUpLines'; this only draws them.
+
+import type { Snapshot, SnapshotCard } from "../match";
+import {
+  cardSigils,
+  counterLines,
+  givenAbilities,
+  linkLines,
+  ownerLine,
+  printedAbilities,
+  ptRows,
+  type LinkLine,
+} from "./closeUpLines";
+import { MarkIcon } from "./marks";
+
+function Section({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <section className="gs-cu-section" aria-label={title}>
+      <h3 className="gs-cu-title">{title}</h3>
+      {children}
+    </section>
+  );
+}
+
+function Link({ line, artUrl }: { line: LinkLine; artUrl: (art: string) => string }) {
+  return (
+    <li className="gs-cu-link" data-link={line.key}>
+      {line.art ? (
+        <img className="gs-cu-thumb" src={artUrl(line.art)} alt="" />
+      ) : (
+        <span className="gs-cu-thumb gs-cu-nothumb" aria-hidden="true" />
+      )}
+      <span>
+        <b>{line.name}</b>
+        {line.gives && <span className="gs-cu-gives"> {line.gives}</span>}
+      </span>
+    </li>
+  );
+}
+
+export function CloseUpSections({
+  card,
+  board,
+  mySeat,
+  artUrl,
+}: {
+  card: SnapshotCard;
+  board: Snapshot;
+  mySeat: number;
+  artUrl: (art: string) => string;
+}) {
+  const onTable = board.battlefield.some((c) => c.id === card.id);
+  const rows = ptRows(card, board);
+  const printed = printedAbilities(card);
+  const given = onTable ? givenAbilities(card, board) : [];
+  const counters = counterLines(card);
+  const links = onTable ? linkLines(card, board) : { attached: [], on: null, paired: null };
+  const sigils = onTable ? cardSigils(card, board) : [];
+  return (
+    <div className="gs-cu" data-closeup-sections="">
+      {rows && (
+        <Section title="Power and toughness">
+          <table className="gs-cu-pt">
+            <tbody>
+              {rows.map((row, i) => (
+                <tr key={`${row.label}:${i}`} data-row={row.kind ?? "part"}>
+                  <td>{row.label}</td>
+                  <td className="gs-cu-num">{row.value}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </Section>
+      )}
+      {(printed.length > 0 || card.lostAbilities) && (
+        <Section title="Printed abilities">
+          <ul className="gs-cu-list">
+            {card.lostAbilities && <li>It has lost all its abilities</li>}
+            {printed.map((words) => (
+              <li key={words}>{words}</li>
+            ))}
+          </ul>
+        </Section>
+      )}
+      {given.length > 0 && (
+        <Section title="Given abilities">
+          <ul className="gs-cu-list">
+            {given.map((g) => (
+              <li key={g.words} data-given-line="">
+                <b>{g.words}</b> {g.from}
+              </li>
+            ))}
+          </ul>
+        </Section>
+      )}
+      {counters.length > 0 && (
+        <Section title="Counters">
+          <ul className="gs-cu-list">
+            {counters.map((words) => (
+              <li key={words}>{words}</li>
+            ))}
+          </ul>
+        </Section>
+      )}
+      {(links.attached.length > 0 || links.on) && (
+        <Section title="Attached">
+          <ul className="gs-cu-list">
+            {links.on && <Link line={links.on} artUrl={artUrl} />}
+            {links.attached.map((line) => (
+              <Link key={line.key} line={line} artUrl={artUrl} />
+            ))}
+          </ul>
+        </Section>
+      )}
+      {links.paired && (
+        <Section title="Paired">
+          <ul className="gs-cu-list">
+            <Link line={links.paired} artUrl={artUrl} />
+          </ul>
+        </Section>
+      )}
+      {sigils.length > 0 && (
+        <Section title="Sigils on this card">
+          <ul className="gs-cu-list">
+            {sigils.map((mark) => (
+              <li key={mark.key} className="gs-cu-sigil" data-sigil-key={mark.key}>
+                <span className="gs-cu-sigil-pic" aria-hidden="true">
+                  <MarkIcon mark={mark} />
+                </span>
+                <span>
+                  <b>{mark.words}.</b> {mark.meaning}
+                  {mark.given && <span className="gs-cu-gives"> {mark.given.line}</span>}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </Section>
+      )}
+      {onTable && (
+        <Section title="Owner">
+          <p className="gs-cu-owner">{ownerLine(card, board, mySeat)}</p>
+        </Section>
+      )}
+    </div>
+  );
+}

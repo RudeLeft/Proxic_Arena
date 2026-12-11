@@ -154,12 +154,10 @@ const linkWords = (c: ParentNode, id: string) =>
 const lit = (c: ParentNode, id: string) => cardButton(c, id).getAttribute("data-lifted") === "true";
 function closeUpOf(c: ParentNode, id: string): string[] {
   act(() => void fireEvent.contextMenu(cardButton(c, id)));
-  const facts = document.querySelector(".gs-inspect .gs-inspect-facts");
-  const rows = facts
-    ? [...facts.querySelectorAll("dt")].map(
-        (dt) => `${dt.textContent} ${dt.nextElementSibling?.textContent}`,
-      )
-    : [];
+  // Spec 0187 -- the pair is the close-up's own line now (its "Paired" section).
+  const rows = [...document.querySelectorAll(".gs-inspect .gs-cu-link b")].map(
+    (b) => b.textContent ?? "",
+  );
   act(() => void fireEvent.keyDown(document.querySelector(".gs-inspect")!, { key: "Escape" }));
   return rows;
 }

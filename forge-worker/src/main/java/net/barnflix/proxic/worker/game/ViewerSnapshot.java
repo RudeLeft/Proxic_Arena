@@ -86,6 +86,10 @@ final class ViewerSnapshot {
         // Spec 0047 -- a null viewer is the PUBLIC view, for spectators:
         // nobody's hand, no library, nothing face down, no notices.
         PlayerView viewing = viewer == null ? null : viewer.getView();
+        // Spec 0187 -- changes made from here on are new to the record.
+        if (causes != null) {
+            causes.boardRead();
+        }
 
         JsonObject snapshot = new JsonObject();
         snapshot.addProperty("stateRevision", revision);
@@ -286,6 +290,16 @@ final class ViewerSnapshot {
                         ? null : causes.counterOrigins(card);
                 if (origins != null) {
                     described.add("counterFrom", origins);
+                }
+                // Spec 0187 (Decision 50 D5) -- the parts of its power and
+                // toughness, for the close-up's lines (Marks.pt): Forge's own
+                // numbers; who made a resolved change only as Causes recorded
+                // it. A card field: the per-card update sends it on change.
+                if (card.isCreature() && described.has("power")) {
+                    JsonObject parts = Marks.pt(card, causes);
+                    if (parts.size() > 0) {
+                        described.add("pt", parts);
+                    }
                 }
                 // Spec 0046 -- what a land makes, from its mana abilities
                 // as they are now (public: the card is on the table).

@@ -100,4 +100,22 @@ class MarksTest {
         assertEquals("{\"id\":\"card:9\",\"attached\":true,\"power\":2}",
                 Marks.givenJson(List.of(new Marks.Given("card:9", null, true, List.of(), 2, 0))).get(0).toString());
     }
+
+    @Test
+    void aResolvedChangeSaysHowLongOnlyForTheKindsItCanSayPlainly() {
+        // Spec 0187 -- Forge's addUntilCommand: no Duration is end of turn.
+        assertEquals("until end of turn", Marks.untilWords(null, "Pat", "Giant Growth"));
+        assertEquals("until end of combat", Marks.untilWords("UntilEndOfCombat", "Pat", null));
+        assertEquals("until Pat's next turn", Marks.untilWords("UntilYourNextTurn", "Pat", null));
+        assertEquals("until the end of Pat's next turn", Marks.untilWords("UntilTheEndOfYourNextTurn", "Pat", null));
+        assertEquals("for as long as Mirror Entity stays on the battlefield",
+                Marks.untilWords("UntilHostLeavesPlay", "Pat", "Mirror Entity"));
+        // Lasting, or a kind not said plainly: left out, never guessed.
+        assertNull(Marks.untilWords("Permanent", "Pat", "Giant Growth"));
+        assertNull(Marks.untilWords("Perpetual", "Pat", "Giant Growth"));
+        assertNull(Marks.untilWords("UntilYourNextUpkeep", "Pat", "Giant Growth"));
+        // A name it would need but may not say (a face-down host): nothing.
+        assertNull(Marks.untilWords("UntilHostLeavesPlay", "Pat", null));
+        assertNull(Marks.untilWords("UntilYourNextTurn", null, "X"));
+    }
 }
