@@ -440,6 +440,31 @@ describe("F-0174-D (E0 0.4) · a modal spell is the big casting card from its mo
     expect(leaving(c)).toBeNull();
   });
 
+  it("it waits while the spell before it still turns over at the same place: never drawn under Bob's Counterspell", () => {
+    const c = open("u-1");
+    const counter = spell("card:7", 2, "Counterspell", { manaCost: "{U}{U}" });
+    send(state(1, { hand: [abrade] }));
+    send(state(1, { hand: [abrade], casting: [counter] }));
+    expect(castCard(c)).not.toBeNull();
+    // Paid, on the stack, and resolved before it was ever shown here: it
+    // turns face up where it waited (its reveal flight).
+    send(state(1, { hand: [abrade], stack: [entry("stack:6", "card:7", 2, "Counterspell")] }));
+    send(state(1, { hand: [abrade] }));
+    ask("chooseModeForAbility", modes);
+    const turning = leaving(c);
+    expect(turning).not.toBeNull();
+    expect(turning!.getAttribute("data-card")).toBe("card:7");
+    // Abrade's big card is not drawn under it meanwhile.
+    expect(castCard(c)).toBeNull();
+    // It turns over and fades where it stands, then goes (a painted frame later).
+    advance(5000);
+    for (const a of animations.filter((r) => r.element === turning))
+      act(() => (a.animation.onfinish as null | (() => void))?.call(a.animation));
+    advance(120);
+    expect(leaving(c)).toBeNull();
+    expect(castCard(c)?.getAttribute("aria-label")).toBe("Being cast: Abrade");
+  });
+
   it("announcedFromHand: only a spell in this hand that the mode question names", () => {
     const b = reduceMatch(EMPTY_MATCH, {
       type: "MATCH_SNAPSHOT",

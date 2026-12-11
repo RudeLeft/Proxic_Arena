@@ -1272,6 +1272,33 @@ export function GameScreen({
     const timer = window.setTimeout(freeRisen, FREE_RISE_CAP_MS);
     return () => window.clearTimeout(timer);
   }, [freeCasting, freeRisen]);
+  const lastCasting = useRef<{
+    card: SnapshotCard;
+    hidden: boolean;
+    handCount: number;
+    /** Spec 0072 -- the other player's: where it was cast from (null: yours). */
+    origin: CastOrigin | null;
+    libraryCount: number;
+    /** The battlefield while it was being cast: what is new after is it. */
+    battlefield: Set<string>;
+  } | null>(null);
+  const [flight, setFlight] = useState<{
+    card: SnapshotCard;
+    /** The opponent's spell: turns face up (committed) or stays down (cancelled). */
+    reveal: boolean;
+    hidden: boolean;
+    key: number;
+    battlefield: Set<string>;
+    /** Spec 0091 Amendment 1 -- it sets off from its step aside, to this spot when nothing else holds the spell. */
+    from?: Offset | null;
+    spot?: Box | null;
+    /**
+     * Spec 0174 (Gate 7a E0 0.1) -- it has landed: its stack card is drawn,
+     * solid, under it (no longer `hiddenStack`), and the flight goes only
+     * once that has been painted (`afterPaint`).
+     */
+    landed?: boolean;
+  } | null>(null);
   // Spec 0174 (Gate 7a E0 0.4, Decisions 35 and 47) -- a spell from your hand
   // whose modes are asked before it is cast (Abrade's "Choose one": the game
   // asks before the card moves, so there is no `casting` entry yet) is the
@@ -1285,7 +1312,16 @@ export function GameScreen({
   else if (announcedOn.current && announcedOn.current.board !== board) announcedOn.current = null;
   const announced =
     announcedNow ?? (announcedOn.current?.board === board ? announcedOn.current.card : null);
-  const castingNow = board?.casting[0] ?? optionalFromHand ?? announced ?? freeCasting;
+  // It waits while the spell before it still has its card on screen: lingering
+  // there (`lastCasting`), or flying to the stack or turning face up
+  // (`flight`) at the same place. Seen in the real game: Pat's Counterspell,
+  // resolved, turned face up where it waited just as Abrade's big card rose
+  // there, and was drawn over it (Abrade looked like a magenta card).
+  const announcedClear =
+    (!lastCasting.current || lastCasting.current.card.id === announced?.id) &&
+    (!flight || !!flight.landed || flight.hidden);
+  const castingNow =
+    board?.casting[0] ?? optionalFromHand ?? (announcedClear ? announced : null) ?? freeCasting;
   // Spec 0174 (E0 0.4) -- that card, still in the hand on the board, is not
   // drawn there while it floats as the casting card: one card, one place.
   const castFromHand =
@@ -1300,16 +1336,6 @@ export function GameScreen({
   // stays exactly where it is until every ball for it has landed (P10-R1:
   // its pips must still be there to light), then flies as before. Bounded
   // by BALLS_LONGEST_MS, whatever the balls do.
-  const lastCasting = useRef<{
-    card: SnapshotCard;
-    hidden: boolean;
-    handCount: number;
-    /** Spec 0072 -- the other player's: where it was cast from (null: yours). */
-    origin: CastOrigin | null;
-    libraryCount: number;
-    /** The battlefield while it was being cast: what is new after is it. */
-    battlefield: Set<string>;
-  } | null>(null);
   const lingerSince = useRef<{ id: string; at: number } | null>(null);
   // Spec 0091 -- the casting card's step aside, while a card under it is
   // spent or tapped to pay: one run at a time (stepAside.ts), planned once
@@ -1675,23 +1701,6 @@ export function GameScreen({
   // place there, and the board shows the card only once it has.
   const castFrom = useRef<{ id: string; box: Box } | null>(null);
   const handCountOf = (seat: number) => board?.players.find((p) => p.seat === seat)?.handCount ?? 0;
-  const [flight, setFlight] = useState<{
-    card: SnapshotCard;
-    /** The opponent's spell: turns face up (committed) or stays down (cancelled). */
-    reveal: boolean;
-    hidden: boolean;
-    key: number;
-    battlefield: Set<string>;
-    /** Spec 0091 Amendment 1 -- it sets off from its step aside, to this spot when nothing else holds the spell. */
-    from?: Offset | null;
-    spot?: Box | null;
-    /**
-     * Spec 0174 (Gate 7a E0 0.1) -- it has landed: its stack card is drawn,
-     * solid, under it (no longer `hiddenStack`), and the flight goes only
-     * once that has been painted (`afterPaint`).
-     */
-    landed?: boolean;
-  } | null>(null);
   // Spec 0174 (Gate 7a E0 0.1) -- the flight landed: first its stack card is
   // drawn under it, then, a painted frame later, the flight goes. Before,
   // both happened in one render and the stack card faded in from nothing.

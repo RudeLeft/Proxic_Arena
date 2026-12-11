@@ -191,6 +191,9 @@ test("the cast card lands solid, the countdown starts on landing, their back wai
       label: string;
       handAbrade: number;
       reading: number;
+      over: number;
+      picture: string;
+      handPicture: string;
       cast: Box | null;
     },
     modePicked: false,
@@ -245,9 +248,15 @@ test("the cast card lands solid, the countdown starts on landing, their back wai
         if (isHost && st.abradeClicked && !st.modePicked && (await modes.count()) > 0) {
           if (!st.modeSeen) {
             await expect
-              .poll(() => host.locator(".gs-cast:not(.gs-cast-leaving)").count(), {
-                timeout: 5_000,
-              })
+              // Pat's Counterspell, resolved, first turns face up where it
+              // waited (about 2 s); Abrade's big card rises there after it.
+              .poll(
+                () =>
+                  host
+                    .locator('.gs-cast:not(.gs-cast-leaving)[aria-label="Being cast: Abrade"]')
+                    .count(),
+                { timeout: 10_000 },
+              )
               .toBeGreaterThan(0)
               .catch(() => undefined);
             await host.waitForTimeout(700);
@@ -266,6 +275,22 @@ test("the cast card lands solid, the countdown starts on landing, their back wai
               handAbrade,
               // The pointer is still where the hand's Abrade was clicked.
               reading: await host.locator(".bf-read").count(),
+              // Nothing else at its place: the Counterspell before it, turning
+              // face up there, was drawn over it (its picture on "Abrade").
+              over: await host.locator(".gs-cast-leaving").count(),
+              picture:
+                (await cast
+                  .locator("img.gs-cast-picture")
+                  .getAttribute("src", { timeout: 2_000 })
+                  .catch(() => null)) ?? "",
+              handPicture:
+                (await host
+                  .locator('[data-zone="viewer:hand"]')
+                  .filter({ hasText: /Abrade/ })
+                  .locator('img[src^="/api/pictures/"]')
+                  .first()
+                  .getAttribute("src")
+                  .catch(() => null)) ?? "",
               cast: (await cast.count())
                 ? await cast.evaluate((e) => {
                     const r = e.getBoundingClientRect();
@@ -358,6 +383,11 @@ test("the cast card lands solid, the countdown starts on landing, their back wai
           if ((await graveCount(host, "viewer")) >= 1 && (await graveCount(host, "opponent")) >= 1)
             st.countered = true;
         }
+        if (st.shockAimed && !st.countered && (await stackCount(host)) === 0) {
+          // The Shock resolved without its answer: say so now, not after 120 s.
+          if ((await onBoard(host, "opponent", /Raging Goblin/).count()) === 0)
+            throw new Error("the Shock resolved before the guest's Counterspell was cast");
+        }
         // --- the end: Abrade resolved, the Goblin gone.
         if (st.abradeAimed && (await stackCount(host)) === 0) {
           if ((await onBoard(host, "opponent", /Raging Goblin/).count()) === 0) {
@@ -374,6 +404,19 @@ test("the cast card lands solid, the countdown starts on landing, their back wai
           continue;
         }
         const unread = isHost ? undefined : TARGETING;
+        // While the Shock waits for its answer, nobody presses anything but
+        // the planned clicks. (Run 12 of 2026-12-11: the guest's move arrived
+        // between this look at the act button and the next one, and the
+        // catch-all below passed it 46 ms after it came; the Shock resolved
+        // and the game went on to turn 84 without its Goblin.)
+        if (st.shockAimed && !st.counterAimed && (await stackCount(page)) > 0) {
+          if (isHost && st.shockLanded && (await priorityHere(page)))
+            await clickNow(passButton(page));
+          else if (!isHost && st.shockLanded && (await lit(guest, /Counterspell/).count()) > 0) {
+            if (await realClick(guest, lit(guest, /Counterspell/))) st.counterClicked = true;
+          } else await page.waitForTimeout(200);
+          continue;
+        }
         if (!(await priorityHere(page))) {
           const listed = panel.locator(".gs-question li button, .gs-win li button");
           const main = panel.locator(".gs-win button.gs-win-btn-main:not(:disabled)");
@@ -477,6 +520,11 @@ test("the cast card lands solid, the countdown starts on landing, their back wai
     expect(st.modeSeen!.label).toBe("Being cast: Abrade");
     expect(st.modeSeen!.handAbrade, "the hand's Abrade is not drawn as well").toBe(0);
     expect(st.modeSeen!.reading, "no reading card of it over the hand either").toBe(0);
+    expect(st.modeSeen!.over, "no other card turning over at its place").toBe(0);
+    expect(st.modeSeen!.handPicture, "the hand's Abrade has a picture").not.toBe("");
+    expect(st.modeSeen!.picture, "the big card shows Abrade's own picture").toBe(
+      `${st.modeSeen!.handPicture}?size=full`,
+    );
     expect(st.done, "Abrade resolved: the Goblin is gone").toBe(true);
   } finally {
     console.log(`0174 game: ${JSON.stringify(st)}`);

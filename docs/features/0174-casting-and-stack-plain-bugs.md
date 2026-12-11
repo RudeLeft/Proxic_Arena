@@ -33,7 +33,9 @@ at their card), 0005 and 0035 (the response countdown).
    one". Today no big card shows: the window points at a raised copy of the hand card, and the big
    card appears only after you pick, somewhere else. Now Abrade becomes the big casting card at its
    waiting place as soon as it asks, the window points at it, the hand does not draw it twice, and
-   the same card carries on through the target and the payment. Pat's screen is unchanged: Pat
+   the same card carries on through the target and the payment. If the spell before it still has its
+  card in that place (Pat's Counterspell turning face up there after it resolved), Abrade's big card
+  rises once that card has gone, about two seconds later, never under it. Pat's screen is unchanged: Pat
    sees nothing until the spell is cast.
 5. **The big card fades only over cards you can choose.** The big card turns see-through when your
    pointer passes over a card it covers, so you can click that card. Today any card on the stack
@@ -85,7 +87,9 @@ at their card), 0005 and 0035 (the response countdown).
 - `announcedFromHand`: for a `chooseModeForAbility` question about a spell, from your own hand,
   with nothing being cast yet, that hand card is the casting card (after `optionalFromHand`, before
   `freeCasting`). It is kept through a cleared question while the board is the same one, so the
-  big card does not drop out between the mode and the cast.
+  big card does not drop out between the mode and the cast. It waits (`announcedClear`) while the
+  spell before it is still on screen at that place: lingering there (`lastCasting`) or flying or
+  turning face up (`flight`, until it has landed).
 - `castFromHand`: the hand card being shown as the casting card. Board draws its hand slot hidden
   (`landing`), and that card neither rises nor gets a reading card when pointed at (the pointer is
   still there after the click); `subjectOf` and `handSubjectId` treat it as the casting card, so the window points
@@ -138,8 +142,8 @@ protocol change.
     `fixes0091.test.tsx`, `fixes0105screen.test.tsx` and `fixes0110screen.test.tsx` F-0110-C were
     changed to say so;
   - specs 0005 and 0035's countdown "from the question": from landing (the game still waits).
-- **Unit tests:** `fixes0174screen.test.tsx`, 9 tests, F-0174-A..E. The whole frontend suite passes
-  (191 files, 2532 tests), with typecheck, eslint and prettier.
+- **Unit tests:** `fixes0174screen.test.tsx`, 10 tests, F-0174-A..E. The whole frontend suite passes
+  (191 files, 2533 tests), with typecheck, eslint and prettier.
 - **Mutations** (each fix undone on its own; the named tests fail every time):
   1. `castOnItsWay` hides a landed flight's card again -- F-0174-A, both tests.
   2. Board's landed slot keeps its opacity transition -- F-0174-A.
@@ -149,6 +153,8 @@ protocol change.
   6. `CHOOSABLE` matching every stack card again -- F-0174-E and F-0110-C.
   7. the shown hand card keeps its reading card -- F-0174-D.
   8. the shown hand card rises when pointed at -- F-0174-D.
+  9. the announced card not waiting for the spell before it (`announcedClear` left out) -- F-0174-D,
+     "it waits while the spell before it still turns over at the same place".
 - **Real-click game F-0174-F (TEST-012; RUN on local stack B, 1920x1080):**
   `e2e/match-stack-hand-off.spec.ts` with the deck `protocol/fixtures/stack-hand-off-deck` (built in
   CI). The same spec was run first against stack B as it stood (main, before this work), where it
@@ -163,12 +169,39 @@ protocol change.
   | Guest's Counterspell back on the host's readable Shock | x 1386-1630 over the Shock (1338-1630) | x 996-1239, beside it, 0 overlap |
   | Abrade's mode question | no big card; the hand card raised | "Being cast: Abrade" at the stack spot (x 1386, y 369), the hand's Abrade not drawn, no reading card |
 
-  The after run passed 4 times out of 5. The other run failed after the Shock, Counterspell and
-  back checks had all been read correctly (their numbers as above). The log line that would say
-  why was cut short, and the run's results were cleared, so the cause is not known. The next 3 runs
-  passed. While building the check, the first after run showed a second big Abrade: the reading
-  card of the hand card under the pointer. The `castFromHand` guard in Board fixed it, and the
-  spec now checks for it.
+  While building the check, the first after run showed a second big Abrade: the reading card of
+  the hand card under the pointer. The `castFromHand` guard in Board fixed it, and the spec checks
+  for it.
+
+  **The "magenta Abrade" (coordinator's review).** In the after shot the big Abrade card looked
+  magenta, the colour of Counterspell's test picture. It was not a placeholder colour: Abrade's
+  card had its own picture, and Pat's Counterspell was drawn over it. A timeline of the host's
+  page showed why: Pat's card back stayed at the stack spot until the Abrade question came; the
+  announced Abrade then replaced it as the casting card, so the resolved Counterspell's reveal
+  flight began at that moment, turning face up at the same spot over Abrade's new big card for
+  about two seconds. Fixed with `announcedClear` (above): Abrade's card now rises when the
+  Counterspell's card has gone (timeline: Counterspell from 13.20 s to 15.12 s, Abrade from 15.10 s;
+  nothing over it). The spec checks that no other card is at its place and that the big card
+  shows Abrade's own picture.
+
+  **The unexplained failure.** One run in five failed, with no cause recorded. Five more runs
+  found it again: run 12 of 2026-12-11 stalled at turn 84. The game record
+  (`/data/match-records/<match>.jsonl.gz`) showed the guest's move with Shock on the stack answered
+  with a pass 46 ms after it was asked, with Counterspell still in hand. That was not the page: no
+  countdown runs on the other player's spell. It was the test's own catch-all. The guest's move
+  arrived between the test's look at the act button and its next look, and the "not my move:
+  press pass" branch pressed it. The Shock resolved and the Goblin died; the test then counted the
+  two graveyards as "countered" and played on to turn 84. Fixed in the test: while the Shock waits
+  for its answer, only the planned clicks are made, and a Shock that resolves first fails at once
+  with that sentence.
+
+  **Runs on stack B, 2026-12-11.** Before these fixes, the committed build passed 5 of 5, but the
+  overlap was there in every run (it was not checked then). With the fixes, the last 5 runs in a row
+  (runs 21-25) all passed: Abrade's big card had its own picture, no other card was at its place,
+  and the Shock waited for its Counterspell every time. Runs in between failed only on test-side
+  problems, which are fixed above: a cast poll too short for the two-second wait, a picture check
+  that read a mana symbol, and (in one run) the stray pass.
+
 - **Evidence:** `local/notes/phase-12/shots/0174/before/` and `after/` (git-ignored), from both
   seats: `0174-2-their-back-beside-*` (0.3), `0174-3-counterspell-aims-*` (0.5's context, the Shock
   choosable), `0174-4-abrade-mode-*` (0.4; the guest's view unchanged, nothing shown),
