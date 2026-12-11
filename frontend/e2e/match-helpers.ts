@@ -596,6 +596,24 @@ export async function answerCardTray(
   const clickNow = saying
     ? async (t: Locator) => void (await clickUnless(t, ":not(*)", saying))
     : clickNowOf;
+  // The trigger-order tray: no data-kind and no tile ids, so the tray
+  // locator below never finds it; its label names it.
+  const order = matchPanel(page)
+    .locator(`.gs-win.gs-tray${not}[aria-label="Choose the order your triggers resolve in"]`)
+    .first();
+  if ((await order.count()) > 0) {
+    // Spec 0177 (Decision 42): a numbered trigger clicked again is taken
+    // back with the ones after it, and Done waits until all are numbered.
+    // The suggested order is numbered already: Done. Else the next one not
+    // numbered yet. (Clicking the first tile on every pass took it back
+    // each time: "Which resolves first?" unanswered for 120 s, CI run
+    // 48825328865, match-what-happened.)
+    const ready = order.locator("button.gs-win-btn-main:not(:disabled)");
+    const next = order.locator('button.gs-win-tile:not(:disabled):not([aria-label*=", number "])');
+    if ((await ready.count()) > 0) await clickNow(ready);
+    else if ((await next.count()) > 0) await clickNow(next);
+    return true;
+  }
   const tray = matchPanel(page)
     .locator(
       `.gs-win.gs-tray${not}:has(button.gs-win-tile[data-object-id]), .gs-win.gs-tray${not}:has(.gs-win-piles)`,

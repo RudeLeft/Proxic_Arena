@@ -551,7 +551,7 @@ test("printed combat squares in combat; a Stifled ping crumbles with a window to
 // 1. Menace (item 1): the host REALLY attacks with Boggart Brute (menace);
 //    the guest REALLY clicks Grizzly Bears, then the Brute (a lone block),
 //    then Done blocking. The game refuses: on BOTH pages the Brute's menace
-//    square pulses (0101's combat pulse, WHY_PULSE_MS) as the guest's note
+//    sigil pulses (WHY_PULSE_MS; spec 0178's sigil) as the guest's note
 //    says why, and the Bears stay in front of the Brute. The guest takes the
 //    Bears back (a real click) and is done; the Brute's 3 reaches her.
 // 2. Prevention (item 2): the host Bolts the guest; the guest REALLY casts
@@ -1069,12 +1069,15 @@ test("menace pops at a refused lone block on both pages; a player's prevent-the-
 
     // 1 -- the pop at the refusal, on both pages, with the lone block standing.
     expect(refused, "the guest's lone block of the Brute was refused").not.toBeNull();
-    // The pop-on at the attack (0101's COMBAT_POP_MS, 360) first, then the
-    // why-pulse at the refusal (WHY_PULSE_MS, 500): both paced alike.
+    // The why-pulse at the refusal: WHY_PULSE_MS, the canvas's 500 at the
+    // table's pace (motion.ts PACE 1.25), so 625. Spec 0178 took away 0101's
+    // pop-on at the attack (its sigils show all the time), which this check
+    // once read first to learn the pace; the menace sigil keeps the pulse.
+    const whyPulse = 500 * 1.25;
     for (const [who, seen] of Object.entries({ host: refused!.host, guest: refused!.guest }))
       expect(
-        seen.menace.slice(1).some((d) => Math.abs(d - (seen.menace[0]! * 500) / 360) <= 2),
-        `${who}: the menace square pulsed at the refusal (${JSON.stringify(seen.menace)})`,
+        seen.menace.some((d) => Math.abs(d - whyPulse) <= 2),
+        `${who}: the menace sigil pulsed at the refusal (${JSON.stringify(seen.menace)})`,
       ).toBe(true);
     expect(refused!.bearsFront, "the Bears stay in front of the Brute at the refusal").toBe(true);
     expect(tookBack, "the guest took the Bears back with a real click").toBe(true);

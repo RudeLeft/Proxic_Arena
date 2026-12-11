@@ -14,9 +14,10 @@
 //    On the guest's page, while it is paid, the card's back waits at the
 //    same stack column, off the middle.
 // 2. With Victim of Night on the stack (one entry), the host REALLY clicks
-//    Disfigure: its big card waits at the next slot (the stack column's
-//    right edge, lower than the entry under it), and on the guest's page the
-//    back does too. Aimed at Elite Vanguard (a real click) and paid with a
+//    Disfigure: its big card waits beside the readable stack, left of the
+//    entry and level with it, never over it (spec 0179, which overturned
+//    0110's "next slot"), and on the guest's page the back waits at the
+//    stack column too. Aimed at Elite Vanguard (a real click) and paid with a
 //    real click on a Swamp.
 // 3. Both settle into the stack and resolve: Elite Vanguard and Gryff
 //    Vanguard go to the guest's graveyard.
@@ -447,16 +448,19 @@ test("the card being cast waits big at its stack spot through target and payment
     atStackColumn(second.host, "Disfigure (host)");
     expect(second.host.stack, "one entry on the stack under it").toHaveLength(1);
     const entry = second.host.stack[0]!;
+    // Spec 0179 (Standard 5 item 3; it overturns 0110's waiting place over
+    // the stack's next slot): a card cast with a spell on the stack waits
+    // BESIDE the readable stack, left of the entry and its badges, its
+    // middle level with the entry's -- never over it (castingStackBox with
+    // CAST_PLACE; F-0179-B).
     expect(
-      Math.abs(second.host.card.x + second.host.card.w - (entry.x + entry.w)),
-      "its right edge on the stack column's",
-    ).toBeLessThan(2);
-    expect(
-      second.host.card.y + second.host.card.h / 2,
-      "the next slot: lower than the entry it waits over",
-    ).toBeGreaterThan(entry.y + entry.h / 2);
-    expect(second.host.card.y, "a slot lower than the first cast's").toBeGreaterThan(
-      first.host.card.y,
+      second.host.card.x + second.host.card.w,
+      "beside the entry: its right edge left of the entry's left edge",
+    ).toBeLessThanOrEqual(entry.x + 0.5);
+    const middle = second.host.card.y + second.host.card.h / 2;
+    expect(middle, "level with the entry (its middle within the entry)").toBeGreaterThan(entry.y);
+    expect(middle, "level with the entry (its middle within the entry)").toBeLessThan(
+      entry.y + entry.h,
     );
     expect(second.guest, "the guest saw the second cast").not.toBeNull();
     atStackColumn(second.guest!, "Disfigure (guest's view)");
