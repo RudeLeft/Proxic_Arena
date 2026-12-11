@@ -178,6 +178,7 @@ import {
   arcToRing,
   stackCaptionBottom,
   stackPlaqueBox,
+  sourceThread,
   pointOn,
   routeAt,
   shownShare,
@@ -10357,7 +10358,9 @@ export function Board({
       at: pointOn(p.box, p.origin, right ? 1 : 0, 0.35),
       out: { x: right ? 1 : -1, y: 0 },
     };
-    add("source", s.source, s.id, arc(from, to, g.cardH, g.cardH * 0.19));
+    // Spec 0181c -- never across the plaque under the front card.
+    const plaque = spot[0] && landed.length > 0 ? stackPlaqueBox(spot[0], g) : null;
+    add("source", s.source, s.id, sourceThread(from, to, g.cardH, plaque));
   }
   const lines = [...byKey.values()];
   // Spec 0100, item 8 -- what each stack entry aimed at and where each beam

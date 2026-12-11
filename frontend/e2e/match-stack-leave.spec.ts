@@ -104,6 +104,9 @@ type Frame = {
   act: string;
   rest: Box | null;
   restCard: Box | null;
+  /** Spec 0181c: points of the dotted source thread inside the plaque's frame. */
+  threadInPlaque: number;
+  thread: boolean;
 };
 
 /** From now on, every painted frame of [page] (spec 0184). */
@@ -158,6 +161,34 @@ const record = (page: Page) =>
         plaque: box(document.querySelector(".bf-stack-caption")),
         pips: box(document.querySelector(".bf-owe-pips")),
         move: document.querySelector("[data-stack-move]")?.textContent ?? null,
+        ...(() => {
+          // Spec 0181c -- the source thread's centre line against the plaque's frame (both lines).
+          const lines = [...(document.querySelector(".bf-stack-caption")?.children ?? [])].map(
+            (e) => e.getBoundingClientRect(),
+          );
+          const paths = [
+            ...document.querySelectorAll<SVGPathElement>('[data-line="source"] path'),
+          ].filter((p) => (p.getTotalLength?.() ?? 0) > 40);
+          let inside = 0;
+          if (lines.length)
+            for (const path of paths) {
+              const m = path.getScreenCTM();
+              if (!m) continue;
+              const total = path.getTotalLength();
+              for (let i = 0; i <= 60; i++) {
+                const q = path.getPointAtLength((total * i) / 60);
+                const x = m.a * q.x + m.c * q.y + m.e;
+                const y = m.b * q.x + m.d * q.y + m.f;
+                if (
+                  lines.some(
+                    (r) => x > r.left + 1 && x < r.right - 1 && y > r.top + 1 && y < r.bottom - 1,
+                  )
+                )
+                  inside++;
+              }
+            }
+          return { threadInPlaque: inside, thread: paths.length > 0 };
+        })(),
         act: [...document.querySelectorAll(".gs-waiting-sub")].map((e) => e.textContent).join(" "),
         rest: box(document.querySelector("[data-rest-ring]")),
         restCard: box(
@@ -319,6 +350,9 @@ test("the same card leaves the stack (resolved, countered, a creature landing) a
     disagree: [] as string[],
     restFrames: 0,
     ringOut: [] as string[],
+    // Spec 0181c: frames where the source thread crosses the plaque; frames with both drawn.
+    threadCross: [] as string[],
+    threadWithPlaque: 0,
     plaqueWithPips: 0,
     journeys: {} as Record<string, Journey | null>,
   };
@@ -493,6 +527,9 @@ test("the same card leaves the stack (resolved, countered, a creature landing) a
                 )
                   st.ringOut.push(`${who}@${Math.round(f.t)}`);
                 if (!f.plaque) continue;
+                if (f.thread) st.threadWithPlaque += 1;
+                if (f.threadInPlaque > 0)
+                  st.threadCross.push(`${who}@${Math.round(f.t)}: ${f.threadInPlaque}`);
                 if (f.pips) st.plaqueWithPips += 1;
                 for (const [what, b] of [
                   ["paying", f.paying],
@@ -847,6 +884,11 @@ test("the same card leaves the stack (resolved, countered, a creature landing) a
       [],
     );
     expect(st.ringOut, "frames where the resting ring runs past its stack card").toEqual([]);
+    // Spec 0181c -- the Equip's dotted thread from Bonesplitter goes round the plaque.
+    expect(st.threadWithPlaque, "frames with the thread and the plaque both drawn").toBeGreaterThan(
+      10,
+    );
+    expect(st.threadCross, "frames where the source thread crosses the plaque").toEqual([]);
   } finally {
     console.log(`0184 game: ${JSON.stringify({ ...st, journeys: undefined })}`);
     console.log(`0184 journeys: ${JSON.stringify(st.journeys)}`);
