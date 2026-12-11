@@ -156,7 +156,8 @@ Built on `p12-clicks` 2026-12-10 (not pushed, not released).
   square turned 45 degrees, centred on the window's outer edge), `NOTCH_GAP` = 8 px on every side,
   `NOTCH_END` = 22 px from a window corner. The table is the play area less a 12 px margin (40 px on
   the left, clear of the game chat's tab, both scaled with the height); the far spot's right edge is
-  left of the stack column and its bottom at 60% of the table's height; the middle spot is centred
+  left of the stack column and its bottom one margin above the action button's top (`ACT_TOP_OF_900`,
+  the `.gs-act` top in the rail's 900 units; the same box for every card, checked in F-0173-B); the middle spot is centred
   left of the stack column. Tapped cards are kept by their drawn box (the tilt is 5 degrees).
 - **The windows** -- `Bubble` (every family: question, choice, number, name, choose-one, modes,
   dice, sector, sprocket, crank, dungeon, yes/no, copies) measures its own height before paint
@@ -193,4 +194,8 @@ Built on `p12-clicks` 2026-12-10 (not pushed, not released).
   shorter than about 400 px; under another stack card, or taller, it takes the far spot (ring and
   line), as the rule says. A trigger whose source has left and is not yet on the stack (Forge
   chooses a trigger's target before it goes on the stack) has no card to point at: the middle spot.
-
+- **Checked in a real page** (review 2026-12-11) -- Chandra's "Choose a card to play" is a card tray
+  (out of scope: trays do not point), not a step-4 window. Step 4 on stack B: Boggart Shenanigans'
+  "Deal 1 damage?" resolving with a second stack entry under it (the entry added to the host's board
+  in the relay, the question Forge's own) -- the far spot above the action button, the gold ring on
+  the stack card and the dashed gold line from the window's measured edge to it.

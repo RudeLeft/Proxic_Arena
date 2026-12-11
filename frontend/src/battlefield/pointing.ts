@@ -38,8 +38,13 @@ const WINDOW_W = 380;
 /** At 1080 high: the margin windows keep from the table's edges, and the left one (clear of the game chat's tab). */
 const EDGE_AT_1080 = 12;
 const LEFT_AT_1080 = 40;
-/** The fixed far spot's bottom (above the action button) and the middle spot's centre, of the table's height. */
-const FAR_BOTTOM = 0.6;
+/**
+ * The action button's top, in the rail's 900-unit height (`.gs-act` in game.css; the rail is scaled
+ * to the screen's height). The fixed far spot sits just above it, against the stack's column
+ * (Decision 35: "the fixed spot above the action button").
+ */
+export const ACT_TOP_OF_900 = 554;
+/** The middle spot's centre, of the table's height. */
 const MIDDLE_Y = 0.5;
 
 /** Where a window sits, relative to its card. "far": step 4; "middle": no card. */
@@ -113,7 +118,7 @@ export function tableFor(geometry: Geometry): Table {
     w: right - x,
     h: bottom - y,
     farRight: stackLeft - edge,
-    farBottom: geometry.play.y + geometry.play.h * FAR_BOTTOM,
+    farBottom: geometry.play.y + (geometry.height * ACT_TOP_OF_900) / 900 - edge,
     middleX: (x + stackLeft) / 2,
     middleY: geometry.play.y + geometry.play.h * MIDDLE_Y,
   };

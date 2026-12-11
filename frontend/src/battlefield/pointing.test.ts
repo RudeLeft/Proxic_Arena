@@ -13,6 +13,7 @@ import { stackSpotBoxes } from "./effects";
 import type { Question } from "./interaction";
 import { geometry as layoutGeometry, type Box, type Rect } from "./layout";
 import {
+  ACT_TOP_OF_900,
   NOTCH_DEPTH,
   NOTCH_GAP,
   WINDOW_GAP,
@@ -306,6 +307,46 @@ describe("a crowded table (F-0173-B)", () => {
     const { from, to } = placed.line!;
     expect(from.x).toBeCloseTo(placed.x, 3);
     expect(to.x).toBeCloseTo(corner.x + W, 3);
+  });
+
+  it("the far spot is the fixed spot above the action button: its bottom just above the button's top, its right edge at the stack's column, the same for any card", () => {
+    // The action button's top in game.css (rail units of 900) is the number the far spot uses.
+    const css = readFileSync(join(__dirname, "game.css"), "utf8");
+    const act = /\.gs-act,\s*\.gs-waiting\s*\{[^}]*?top:\s*([\d.]+)px/.exec(css);
+    expect(Number(act?.[1])).toBe(ACT_TOP_OF_900);
+    for (const size of [
+      { width: 1920, height: 1080 },
+      { width: 2560, height: 1440 },
+    ]) {
+      const geo = layoutGeometry(size);
+      const t = tableFor(geo);
+      const actTop = (geo.height * ACT_TOP_OF_900) / 900;
+      const spots = [box(60, 700), box(700, 120), box(400, 860)].map((card) => {
+        const k = geo.height / 1080;
+        const c = { x: card.x * k, y: card.y * k, w: card.w * k, h: card.h * k };
+        // Cards to choose everywhere but the card itself and the far spot.
+        const spot = { x: t.farRight - 380, y: t.farBottom - 240, w: 380, h: 240 };
+        const all: Rect[] = [];
+        for (let x = t.x; x < t.x + t.w; x += c.w + 4)
+          for (let y = t.y; y < t.y + t.h; y += c.h + 4) {
+            const b = { x, y, w: c.w, h: c.h };
+            if (
+              !overlaps(b, { x: c.x - 5, y: c.y - 5, w: c.w + 10, h: c.h + 10 }) &&
+              !overlaps(b, spot)
+            )
+              all.push(b);
+          }
+        return placeWindow({ ...base, card: c, keep: all }, { w: 380, h: 240 }, t);
+      });
+      for (const p of spots) {
+        expect(p.step).toBe(4);
+        expect(p.y + p.h).toBeLessThan(actTop);
+        expect(actTop - (p.y + p.h)).toBeLessThanOrEqual(24 * (geo.height / 1080));
+        expect(p.x + p.w).toBeCloseTo(t.farRight, 0);
+      }
+      // Fixed: the same box whatever the card.
+      expect(new Set(spots.map((p) => `${Math.round(p.x)},${Math.round(p.y)}`)).size).toBe(1);
+    }
   });
 });
 
