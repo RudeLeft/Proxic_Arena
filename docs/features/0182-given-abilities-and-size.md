@@ -125,10 +125,12 @@ kept as it is), 0078 (the number in the bottom bar: its green and red at rest ar
   (F-0182-C); "while attached" dropped (F-0182-A); damage not orange (F-0182-E); a keyword counter
   drawn as a badge too (F-0182-G); defense not in the bar (F-0182-H); the "+" on printed keywords
   (F-0182-B); a tab lighting nothing (F-0182-D); the worker naming a source in a hand (MarksTest).
-- **Real page** (stack B): `e2e/match-given.spec.ts` -- a real game on the real server, the board
+- **Real page** (stack B, 2026-12-11, passed twice, 1.5 min each): `e2e/match-given.spec.ts` -- a real game on the real server, the board
   said to both pages with the guest's own cards on the table and `givenBy` in the shape the worker
   sent in the Lab: the "+" corner; real mouse moves light Rancor's tab from the Bears' trample, the
   Bears' number from Bonesplitter's tab, the trample and the number from Rancor's tab, and Goblin
   King itself from the Goblin's mountainwalk; the Pridemate's "7/5" with the 5 orange, then 7/7 at
   cleanup; "quest" on its badge; the battle's 5 in its bar; the flying counter once. Pictures:
-  `local/notes/phase-12/shots/0182/`.
+  `local/notes/phase-12/shots/0182/`. The first run's pictures showed two things fixed before the
+  second: the font's "+" was 4 px wide at play size (now two drawn bars), and a lit number's bone
+  colour barely showed on the bar (it now wears the same ring as a lit sigil or tab).

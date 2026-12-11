@@ -237,8 +237,9 @@ test("0182: the + corner, pointing lights the source, 7/5 in orange and its clea
       "data-given",
       "true",
     );
-    const plus = await trample.evaluate((e) => getComputedStyle(e, "::after").content);
-    expect(plus).toBe('"+"');
+    // The plus: two bars drawn in the corner's round.
+    const plus = await trample.evaluate((e) => getComputedStyle(e, "::after").backgroundImage);
+    expect(plus.match(/linear-gradient/g)).toHaveLength(2);
 
     // Pointing at Rancor's trample lights Rancor's tab (and nothing else).
     await point(guest, trample);

@@ -2102,10 +2102,14 @@ img.bf-makes-pip {
   text-align: center;
 }
 .bf-mark[data-given]::after {
-  content: "+";
-  width: 1.05em;
-  height: 1.05em;
-  line-height: 0.95em;
+  /* Two bars, not the font's "+": a text plus is 4 px wide at play size. */
+  content: "";
+  width: 1.1em;
+  height: 1.1em;
+  background:
+    linear-gradient(var(--c-sigil-ink), var(--c-sigil-ink)) center / 62% 2px no-repeat,
+    linear-gradient(var(--c-sigil-ink), var(--c-sigil-ink)) center / 2px 62% no-repeat,
+    var(--c-sigil);
 }
 .bf-mark[data-kw-counter]::after {
   content: "";
@@ -2125,6 +2129,10 @@ img.bf-makes-pip {
 .bf-pt[data-lit] {
   color: var(--c-bone);
   text-shadow: 0 0 0.4em var(--c-bone);
+  /* The same ring as a lit sigil or tab: the bone glow alone barely shows on the bar. */
+  outline: 2px solid var(--c-bone);
+  outline-offset: 1px;
+  border-radius: 3px;
 }
 /* Spec 0182 (Decision 50 D4) -- a rare counter kind: its word, not two
    letters, on a pill as wide as the word. */
