@@ -14,8 +14,9 @@ particular to its card.
 
 A policy is called with (game, frame) for every DECISION_REQUEST and
 returns an actionId, None (pass / decline), DEFAULT to let the
-harness answer, or HOLD to leave the question unanswered (a scenario that
-ends the game another way, e.g. a concession, PHASE_07 §7.55).
+harness answer, HOLD to leave the question unanswered (a scenario that
+ends the game another way, e.g. a concession, PHASE_07 §7.55), or CANCEL
+to back out of a spell at its first "Choose one" (spec 0180).
 
 Run with `python -I`: the harness puts its own directory on the path, so
 a scenario finds it.
@@ -33,6 +34,15 @@ import uuid
 
 DEFAULT = object()
 HOLD = object()
+# Spec 0180 -- back out of a spell at its first "Choose one" (answers None).
+# A plain None there is taken as DEFAULT, the first mode, as before the
+# Cancel existed: a scenario that cast something wants it to go ahead.
+CANCEL = object()
+
+
+def cancels_cast(frame):
+    """Spec 0180 -- this question's "no" cancels the spell being cast (about.cancel "cast")."""
+    return (frame.get("about") or {}).get("cancel") == "cast"
 
 # A worker that says nothing for this long has stopped: the game ends with
 # WORKER_SILENT instead of hanging until CI kills the whole check, and the
@@ -212,6 +222,10 @@ class Game:
         if kind in ("mulliganKeepHand", "chooseStartingPlayer", "applyManaToCost", "confirmPayment",
                     "chooseCardsToDiscardToMaximumHandSize", "chooseManaAbility", "chooseTargetsFor"):
             return options[0]["actionId"] if options else None
+        # Spec 0180: a spell's first "Choose one" may be cancelled (not
+        # "mandatory"), so the same holds there: the first mode.
+        if kind == "chooseModeForAbility" and cancels_cast(frame):
+            return options[0]["actionId"] if options else None
         return options[0]["actionId"] if (options and frame.get("mandatory")) else None
 
     # --- the loop -------------------------------------------------------------
@@ -317,7 +331,10 @@ class Game:
             choice = policy(self, frame)
             if choice is HOLD:
                 continue
-            if choice is DEFAULT or (choice is None and frame.get("mandatory")):
+            if choice is CANCEL:
+                # Spec 0180: the scenario backs out on purpose (None).
+                choice = None
+            elif choice is DEFAULT or (choice is None and (frame.get("mandatory") or cancels_cast(frame))):
                 # No pass on a question the rules make you answer.
                 choice = self.default(frame)
             last_question = frame

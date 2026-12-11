@@ -154,6 +154,27 @@ export function actCancel(decision: Decision | null | undefined, legacy: boolean
   return t.cancel !== null && declineOf(decision) === null;
 }
 
+// Spec 0180 (Decision 55) -- Cancel at a spell's first "Choose one".
+
+/**
+ * The game marks a spell's first "Choose one" (`about.cancel` "cast") when
+ * its "no" cancels the spell: Abrade goes back to the hand, nothing spent.
+ * Only the caster's own first pick of a spell or ability cast from their
+ * move; never a trigger, an opponent's pick or a "choose up to" pick.
+ */
+export function cancelsCast(decision: Decision | null | undefined): boolean {
+  return decision?.kind === "chooseModeForAbility" && decision.about?.cancel === "cast";
+}
+
+/**
+ * Whether the window must be answered with a choice (no Pass, no "you may
+ * pass" hint): the game's `mandatory`, or a "no" that is the act button's
+ * Cancel and not a pass (spec 0180).
+ */
+export function mustChoose(decision: Decision): boolean {
+  return decision.mandatory || cancelsCast(decision);
+}
+
 /** What a screen reader hears on a chosen card: "chosen 1 of 2" or "chosen first". */
 export function gemWords(n: number, count: PickCount | null): string {
   return count ? `chosen ${n} of ${count.of}` : `chosen ${numberWord(n)}`;

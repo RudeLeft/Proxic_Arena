@@ -2618,6 +2618,33 @@ public final class GameHost {
         }
     }
 
+    /**
+     * Spec 0180 (Decision 55) -- this question's "no" cancels the cast (a
+     * spell's first "Choose one"): `cancel` "cast". Asked before anything is
+     * paid, so it says nothing was: a payment backed out of earlier leaves
+     * its mana abilities on the ability until the next payment starts
+     * (PlaySpellAbility.playAbility clears them after the modes). And it
+     * goes back where it was.
+     */
+    void subjectBacksOutOfCast(forge.game.card.Card card) {
+        backsOutOfCast(subject, card);
+    }
+
+    /** Spec 0180 -- [subjectBacksOutOfCast]'s facts on [about] (null: nothing asked about). */
+    static void backsOutOfCast(com.google.gson.JsonObject about, forge.game.card.Card card) {
+        if (about != null) {
+            about.remove("untap");
+            about.remove("kept");
+            about.addProperty("cancel", "cast");
+            // Where it goes back to: the zone it is cast from, where it still
+            // is (Forge sets "cast from" only when the card moves, after).
+            forge.game.zone.Zone zone = card == null ? null : card.getZone();
+            if (zone != null && zone.getZoneType() != forge.game.zone.ZoneType.Stack) {
+                about.addProperty("from", zone.getZoneType().name().toLowerCase(java.util.Locale.ROOT));
+            }
+        }
+    }
+
     /** Spec 0176 -- one more fact on the subject of the question being asked (MatchController#subjectStops). */
     void subjectSays(String key, String value) {
         com.google.gson.JsonObject now = subject;

@@ -84,6 +84,17 @@ and `ReplacementHandler.replaceDamageList`, for prevented damage (spec
 0080; code: forge-worker/.../game/Survivors.java, `damageList`). AGENTS VEND-004's
 record of them is in those two specs.
 
+*Added 2026-12-11 (owner decision, Decision 55, spec 0180):* no reflection,
+but one dependency on Forge's ORDER of steps. Cancel at a spell's first
+"Choose one" relies on Forge asking the modes (`CharmEffect.makeChoices`,
+from `PlaySpellAbility.playAbility`) before the card moves to the stack or
+anything is paid, with nothing between that question and the worker's
+`MatchController.playChosenSpellAbility` that catches an exception. The
+worker stops the cast there and calls Forge's own clean-up
+(`Game.clearTopLibsCast`). The Lab's `check-modes.py` "cancel" scenarios
+guard it on every Forge update (VEND-005): if Forge moved the card first,
+the card would not be back in hand.
+
 ## Forge adapter strategy
 
 **Strategy A — a Proxic-owned `PlayerController`**, on `forge-core` +

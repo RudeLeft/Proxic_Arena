@@ -26,7 +26,15 @@ import { ManaText, symbolUrl } from "./ManaCost";
 import { payMarks, payWords, type PayMark } from "./payPicks";
 import { PaySign, SIGN_COLOUR } from "./PaySign";
 import { PickGem } from "./PickGem";
-import { countLine, declineOf, doneOf, doneWords, pickCount, pickGems } from "./choosing";
+import {
+  countLine,
+  declineOf,
+  doneOf,
+  doneWords,
+  mustChoose,
+  pickCount,
+  pickGems,
+} from "./choosing";
 
 /** At most this many short choices in a bubble; more go to the tray. */
 export const BUBBLE_MOST = 6;
@@ -623,12 +631,12 @@ export function TableQuestionWindow(props: Common) {
       <ChosenLine decision={decision} board={board} />
       {/* Spec 0169 Amendment 1: no paragraph at all when the kind has no hint. */}
       {((short ? words.choose : words?.hint) ??
-        plainHint(decision.kind, decision.options.length, decision.mandatory)) && (
+        plainHint(decision.kind, decision.options.length, mustChoose(decision))) && (
         <p className={`gs-win-prompt${short ? " gs-target-short" : ""}`}>
           <ManaText
             text={
               (short ? words.choose : words?.hint) ??
-              plainHint(decision.kind, decision.options.length, decision.mandatory)
+              plainHint(decision.kind, decision.options.length, mustChoose(decision))
             }
           />
         </p>
@@ -754,7 +762,7 @@ export function ChoiceWindow(props: Common) {
       ? ""
       : words
         ? ""
-        : plainHint(decision.kind, decision.options.length, decision.mandatory),
+        : plainHint(decision.kind, decision.options.length, mustChoose(decision)),
     question.onBoard.size > 0 ? "Or choose a highlighted card or player on the battlefield." : "",
   ]
     .filter(Boolean)
@@ -999,7 +1007,9 @@ export function ListTray(props: Common & { onClose: () => void }) {
       )}
       {decision.kind !== "chooseSpellAbilityToPlay" && (
         <p className="gs-win-prompt">
-          <ManaText text={plainHint(decision.kind, decision.options.length, decision.mandatory)} />
+          <ManaText
+            text={plainHint(decision.kind, decision.options.length, mustChoose(decision))}
+          />
         </p>
       )}
       <div className="gs-win-groups">

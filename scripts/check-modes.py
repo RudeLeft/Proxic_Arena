@@ -13,6 +13,25 @@ board.
   spree      Three Steps Ahead: two modes, each with its own extra cost
   pawprint   Season of Weaving: modes within a five-pawprint budget
 
+Spec 0180 (Decision 55) -- Cancel at a spell's first "Choose one". The
+first pick of a spell cast from priority is not mandatory and carries
+about.cancel "cast"; Cancel leaves the card in hand, the lands untapped,
+nothing on the stack, no cast counted (a prowess watcher unchanged), and
+the card still offered; cast again it resolves. These also guard Forge's
+order on every Forge update: the worker's Cancel relies on Forge asking
+the mode before the card moves or anything is paid.
+
+  cancel-abrade    Abrade (with Monastery Swiftspear watching), then recast
+  cancel-charm     Izzet Charm, then recast: draw two
+  cancel-escalate  Collective Brutality; recast with one mode then Pass:
+                   no Cancel at the later pick, no escalate discard
+  cancel-spree     Three Steps Ahead: no mode cost charged by the Cancel
+  trigger-prince   Charming Prince's enter trigger: required, no Cancel
+  trigger-gandalf  Gandalf the Grey's cast trigger: required, no Cancel
+  trigger-depth-defiler  Depth Defiler's own cast trigger, inside its cast: required, no Cancel
+  chooser-lat-nam  Library of Lat-Nam: the opponent's pick, no Cancel
+  upto             Season of Weaving: Pass at the first pick = no mode
+
 Phase 9 Amendment 21: every mode question also says how many modes in
 all, how many at least, which are chosen so far, each mode's paw prints
 and the budget spent, and escalate's cost -- so the window can count
@@ -29,7 +48,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from lab import DEFAULT, Game, card_of  # noqa: E402
+from lab import CANCEL, DEFAULT, Game, card_of  # noqa: E402
 
 JAR, RES = sys.argv[1], sys.argv[2]
 # A trace DIRECTORY, or a trace FILE path as CI passes every check one
@@ -408,7 +427,317 @@ def pawprint():
     return result(problems, "five one-pawprint modes chosen, nothing offered past the budget, five drawn", found)
 
 
-SCENARIOS = {"escalate": escalate, "cryptic": cryptic, "entwine": entwine, "spree": spree, "pawprint": pawprint}
+# --- spec 0180: Cancel at a spell's first "Choose one" (Decision 55) -----------
+
+
+def facts(g, card_id, watcher=None):
+    """What a Cancel must leave as it was: the card in hand, the lands, the
+    stack, the spells cast this turn, a prowess watcher's power."""
+    me = g.player(1, 1)
+    w = g.mine(1, name=watcher) if watcher else []
+    return {"in_hand": any(c.get("id") == card_id for c in g.mine(1, "hand")),
+            "untapped": len(g.untapped_lands(1)), "stack": len(g.state.get(1, {}).get("stack") or []),
+            "spells": (me.get("thisTurn") or {}).get("spells"), "life": me.get("life"),
+            "watcher": w[0].get("power") if w else None}
+
+
+def mode_frame(f):
+    """The parts of a mode question the Cancel rests on."""
+    return {"seat": f["authorisedSeat"], "mandatory": f.get("mandatory"),
+            "about": {k: (f.get("about") or {}).get(k) for k in ("name", "kind", "cancel", "from", "untap", "kept")},
+            "chosen": ((f.get("arrange") or {}).get("modes") or {}).get("chosen")}
+
+
+def cancel_then_cast(name, deck, hand, top, card, lands, picks, target=None, watcher=None,
+                     one_then_pass=False, seat2=BEARS, max_turn=30):
+    """Cast `card`, Cancel at its first "Choose one"; then cast the same card
+    again and pick `picks` (passing after the first when `one_then_pass`)."""
+    g = game(name, deck, seat2=seat2, hand=hand, top=top)
+    st = {"phase": "wait", "id": None, "before": None, "after": None, "asked": [], "offered_again": False,
+          "picked": [], "grave": 0}
+
+    def policy(g, f):
+        if f["authorisedSeat"] == 2:
+            return seat2_bears(g, f)
+        kind = f.get("kind")
+        if kind == "chooseSpellAbilityToPlay":
+            if watcher and not g.mine(1, name=watcher):
+                o = cast(g, f, watcher)
+                if o:
+                    return o
+            o = cast(g, f, card)
+            if st["phase"] == "cancelled":
+                st["after"] = facts(g, st["id"], watcher)
+                st["offered_again"] = bool(o) and card_of(o) == st["id"]
+                st["phase"] = "recast"
+                st["grave"] = len(g.zone(1, "graveyard", owner=1, name=card))
+                st["recast_hand"] = g.player(1, 1).get("handCount")
+                return o
+            if st["phase"] != "wait":
+                return None
+            if len(g.untapped_lands(1)) < lands:
+                return g.play_land(f)
+            ready = o and (seat2 is not BEARS or g.zone(1, "battlefield", owner=2, name="Grizzly Bears"))
+            if ready and (not watcher or g.mine(1, name=watcher)):
+                st["id"] = card_of(o)
+                st["before"] = facts(g, st["id"], watcher)
+                st["phase"] = "cast"
+                return o
+            return g.play_land(f)
+        if kind == "chooseModeForAbility" and st["phase"] in ("cast", "recast"):
+            st["asked"].append((st["phase"], mode_frame(f)))
+            if st["phase"] == "cast":
+                st["phase"] = "cancelled"
+                return CANCEL
+            if one_then_pass and st["picked"]:
+                return None
+            for text in picks:
+                if text not in st["picked"]:
+                    o = pick(f, text)
+                    if o:
+                        st["picked"].append(text)
+                        return o
+            return None
+        if kind == "chooseTargetsFor" and target:
+            return next((o["actionId"] for o in f["options"] if target in (o.get("label") or "")), DEFAULT)
+        return DEFAULT
+
+    g.run(policy, until=lambda g: st["phase"] == "recast" and st["id"]
+          and any(c.get("id") == st["id"] for c in g.mine(1, "graveyard"))
+          and not g.state.get(1, {}).get("stack"), max_turn=max_turn)
+    found = {"before": st["before"], "after": st["after"], "asked": st["asked"], "picked": st["picked"],
+             "offered_again": st["offered_again"], "stopped": g.stopped_badly(),
+             "hand": [st.get("recast_hand"), g.player(1, 1).get("handCount")],
+             "resolved": bool(st["id"]) and any(c.get("id") == st["id"] for c in g.mine(1, "graveyard"))}
+    if st["before"] is None:
+        return g, st, found, ["inconclusive"]
+    problems = [found["stopped"]] if found["stopped"] else []
+    first = st["asked"][0][1] if st["asked"] else None
+    if not first:
+        problems.append("the mode was never asked")
+    else:
+        if first["mandatory"] is not False or first["about"]["cancel"] != "cast":
+            problems.append(f"the first Choose one can be cancelled (not mandatory, cancel 'cast'): {first}")
+        if first["about"]["from"] != "hand" or first["about"]["untap"] or first["about"]["kept"]:
+            problems.append(f"Cancel says it goes back to the hand and nothing is spent: {first['about']}")
+    b, a = st["before"], st["after"]
+    if a is None:
+        problems.append("never asked again after the Cancel")
+    else:
+        if not a["in_hand"]:
+            problems.append(f"{card} is back in the hand (same card): {a}")
+        for key in ("untapped", "stack", "spells", "life", "watcher"):
+            if a[key] != b[key]:
+                problems.append(f"Cancel changed nothing ({key}): {b[key]} -> {a[key]}")
+        if not st["offered_again"]:
+            problems.append(f"{card} is still offered after the Cancel (not declined)")
+    if not found["resolved"]:
+        problems.append(f"{card} cast again and resolved")
+    return g, st, found, problems
+
+
+def cancel_abrade():
+    g, st, found, problems = cancel_then_cast(
+        "cancel-abrade", [("Mountain", 34), ("Abrade", 13), ("Monastery Swiftspear", 13)],
+        hand=["Mountain"] * 3 + ["Monastery Swiftspear", "Abrade", "Abrade"], top=["Mountain"] * 4,
+        card="Abrade", lands=2, picks=["3 damage"], target="Grizzly", watcher="Monastery Swiftspear")
+    if problems == ["inconclusive"]:
+        return "inconclusive", "never cast Abrade with the Bears out", found
+    if not g.zone(1, "graveyard", owner=2, name="Grizzly Bears"):
+        problems.append("the recast Abrade dealt 3 damage to the Bears")
+    return result(problems, "Abrade: Cancel at Choose one -- back in hand, lands untapped, no prowess, no cast "
+                            "counted, still offered; cast again it killed the Bears", found)
+
+
+def cancel_charm():
+    g, st, found, problems = cancel_then_cast(
+        "cancel-charm", [("Island", 17), ("Mountain", 17), ("Izzet Charm", 26)],
+        hand=["Island", "Mountain", "Island", "Izzet Charm", "Izzet Charm", "Mountain"], top=["Island", "Mountain"] * 3,
+        card="Izzet Charm", lands=2, picks=["Draw two"])
+    if problems == ["inconclusive"]:
+        return "inconclusive", "never cast Izzet Charm", found
+    return result(problems, "Izzet Charm: Cancel at Choose one changed nothing; cast again it drew two", found)
+
+
+def cancel_escalate():
+    g, st, found, problems = cancel_then_cast(
+        "cancel-escalate", [("Swamp", 24), ("Collective Brutality", 36)],
+        hand=["Swamp"] * 3 + ["Collective Brutality"] * 4, top=["Swamp"] * 4,
+        card="Collective Brutality", lands=2, picks=["-2/-2"], target="Grizzly", one_then_pass=True)
+    if problems == ["inconclusive"]:
+        return "inconclusive", "never cast Collective Brutality with the Bears out", found
+    later = [m for phase, m in st["asked"] if phase == "recast" and m["chosen"]]
+    if not later:
+        problems.append("escalate asked a second mode after the first")
+    elif later[0]["about"]["cancel"] is not None or later[0]["mandatory"] is not False:
+        problems.append(f"a later pick keeps Pass ('no more modes'), no Cancel: {later[0]}")
+    if st["picked"] != ["-2/-2"]:
+        problems.append(f"one mode, then Pass: {st['picked']}")
+    if not g.zone(1, "graveyard", owner=2, name="Grizzly Bears"):
+        problems.append("the one mode (-2/-2) killed the Bears")
+    before, after = found["hand"]
+    if before is not None and after != before - 1:  # the spell alone: no escalate discard
+        problems.append(f"no escalate discard with one mode: hand {before} -> {after}")
+    return result(problems, "Collective Brutality: Cancel at the first pick changed nothing; cast again, one mode "
+                            "then Pass -- no Cancel there, no escalate cost", found)
+
+
+def cancel_spree():
+    g, st, found, problems = cancel_then_cast(
+        "cancel-spree", [("Island", 30), ("Three Steps Ahead", 30)],
+        hand=["Island"] * 4 + ["Three Steps Ahead"] * 3, top=["Island"] * 6,
+        card="Three Steps Ahead", lands=3, picks=["Draw two"], one_then_pass=True)
+    if problems == ["inconclusive"]:
+        return "inconclusive", "never cast Three Steps Ahead", found
+    return result(problems, "Three Steps Ahead: Cancel at the first mode changed nothing, no mode cost charged; "
+                            "cast again with one mode", found)
+
+
+def trigger_modes(name, deck, hand, top, cast_first, lands, trigger_of, pick_text, seat2=BEARS, spell=None,
+                  spell_lands=0, target=None, max_turn=30, seat2_answers=False):
+    """A modal TRIGGER (or a mode another player picks): its question has no
+    Cancel -- required, no cancel mark."""
+    g = game(name, deck, seat2=seat2, hand=hand, top=top)
+    st = {"asked": [], "cast": False, "spell": False}
+
+    def policy(g, f):
+        kind = f.get("kind")
+        if kind == "chooseModeForAbility" and (f.get("about") or {}).get("name") == trigger_of:
+            st["asked"].append(mode_frame(f))
+            return pick(f, pick_text) or DEFAULT
+        if f["authorisedSeat"] == 2:
+            return seat2_bears(g, f)
+        if kind == "chooseSpellAbilityToPlay":
+            if not st["cast"]:
+                if len(g.untapped_lands(1)) < lands:
+                    return g.play_land(f)
+                o = cast(g, f, cast_first)
+                st["cast"] = bool(o)
+                return o or g.play_land(f)
+            if spell and not st["spell"] and g.mine(1, name=cast_first):
+                if len(g.untapped_lands(1)) < spell_lands:
+                    return g.play_land(f)
+                o = cast(g, f, spell)
+                st["spell"] = bool(o)
+                return o or g.play_land(f)
+            return g.play_land(f)
+        if kind == "chooseTargetsFor" and target:
+            return next((o["actionId"] for o in f["options"] if target in (o.get("label") or "")), DEFAULT)
+        return DEFAULT
+
+    g.run(policy, until=lambda g: st["asked"] and not g.state.get(1, {}).get("stack"), max_turn=max_turn)
+    found = {"asked": st["asked"], "stopped": g.stopped_badly()}
+    if not st["asked"]:
+        return g, found, None
+    problems = [found["stopped"]] if found["stopped"] else []
+    q = st["asked"][0]
+    if q["mandatory"] is not True or q["about"]["cancel"] is not None:
+        problems.append(f"no Cancel on {trigger_of}'s modes (required, no cancel mark): {q}")
+    return g, found, problems
+
+
+def prince():
+    g, found, problems = trigger_modes(
+        "trigger-prince", [("Plains", 30), ("Charming Prince", 30)],
+        hand=["Plains"] * 3 + ["Charming Prince"] * 2, top=["Plains"] * 4,
+        cast_first="Charming Prince", lands=2, trigger_of="Charming Prince", pick_text="gain 3 life")
+    if problems is None:
+        return "inconclusive", "Charming Prince's trigger was never asked", found
+    if g.player(1, 1).get("life") != 23:
+        problems.append(f"the trigger's mode happened (gain 3): life {g.player(1, 1).get('life')}")
+    return result(problems, "Charming Prince's enter trigger: modes required, no Cancel; 3 life gained", found)
+
+
+def gandalf():
+    g, found, problems = trigger_modes(
+        "trigger-gandalf", [("Island", 15), ("Mountain", 17), ("Gandalf the Grey", 14), ("Lightning Bolt", 14)],
+        hand=["Island", "Mountain", "Island", "Mountain", "Island", "Gandalf the Grey", "Lightning Bolt"],
+        top=["Mountain"] * 6, cast_first="Gandalf the Grey", lands=5, trigger_of="Gandalf the Grey",
+        pick_text="3 damage to each opponent", spell="Lightning Bolt", spell_lands=1, target="Grizzly", max_turn=34)
+    if problems is None:
+        return "inconclusive", "Gandalf's cast trigger was never asked", found
+    if g.player(1, 2).get("life", 20) > 17:
+        problems.append(f"Gandalf's mode happened (3 to each opponent): {g.player(1, 2).get('life')}")
+    return result(problems, "Gandalf the Grey's cast trigger, asked while a spell is cast: required, no Cancel", found)
+
+
+def depth_defiler():
+    # The spell's OWN "when you cast this spell" modal trigger: the same card
+    # as the cast. Forge 2.0.16 asks its modes after the cast has returned
+    # (the "not being cast now" guard already stops it); the "not a trigger"
+    # guard keeps it required should a Forge update ask it inside the cast.
+    g, found, problems = trigger_modes(
+        "trigger-depth-defiler", [("Island", 30), ("Depth Defiler", 30)],
+        hand=["Island"] * 5 + ["Depth Defiler"] * 2, top=["Island"] * 6,
+        cast_first="Depth Defiler", lands=5, trigger_of="Depth Defiler",
+        pick_text="draws two cards", max_turn=34)
+    if problems is None:
+        return "inconclusive", "Depth Defiler's cast trigger was never asked", found
+    g.run(lambda g, f: seat2_bears(g, f) if f["authorisedSeat"] == 2 else None,
+          until=lambda g: g.mine(1, name="Depth Defiler"), max_turn=36)
+    if not g.mine(1, name="Depth Defiler"):
+        problems.append("Depth Defiler is on the battlefield (its cast went on)")
+    return result(problems, "Depth Defiler's own cast trigger, asked inside its cast: required, no Cancel", found)
+
+
+def lat_nam():
+    g, found, problems = trigger_modes(
+        "chooser-lat-nam", [("Island", 30), ("Library of Lat-Nam", 30)],
+        hand=["Island"] * 5 + ["Library of Lat-Nam"] * 2, top=["Island"] * 6,
+        cast_first="Library of Lat-Nam", lands=5, trigger_of="Library of Lat-Nam", pick_text="draw three")
+    if problems is None:
+        return "inconclusive", "Library of Lat-Nam's modes were never asked", found
+    q = found["asked"][0]
+    if q["seat"] != 2:
+        problems.append(f"the opponent chooses the mode: asked seat {q['seat']}")
+    return result(problems, "Library of Lat-Nam: the opponent's choice of mode is required, no Cancel for anyone",
+                  found)
+
+
+def up_to():
+    g = game("upto", [("Island", 30), ("Season of Weaving", 30)],
+             hand=["Island"] * 5 + ["Season of Weaving"] * 2, top=["Island"] * 4)
+    st = {"cast": None, "asked": [], "hand": None}
+
+    def policy(g, f):
+        if f["authorisedSeat"] == 2:
+            return seat2_bears(g, f)
+        kind = f.get("kind")
+        if kind == "chooseSpellAbilityToPlay":
+            if st["cast"] is None and len(g.untapped_lands(1)) >= 6:
+                o = cast(g, f, "Season of Weaving")
+                if o:
+                    st["cast"] = card_of(o)
+                    st["hand"] = g.player(1, 1).get("handCount")
+                    return o
+            return g.play_land(f) if st["cast"] is None else None
+        if kind == "chooseModeForAbility" and st["cast"]:
+            st["asked"].append(mode_frame(f))
+            return None  # "up to": no mode at all
+        return DEFAULT
+
+    g.run(policy, until=lambda g: st["cast"] and any(c.get("id") == st["cast"] for c in g.mine(1, "graveyard"))
+          and not g.state.get(1, {}).get("stack"), max_turn=32)
+    found = {"asked": st["asked"], "hand": [st["hand"], g.player(1, 1).get("handCount")],
+             "stopped": g.stopped_badly()}
+    if not st["cast"]:
+        return "inconclusive", "never had six Islands", found
+    problems = [found["stopped"]] if found["stopped"] else []
+    if len(st["asked"]) != 1 or st["asked"][0]["about"]["cancel"] is not None \
+            or st["asked"][0]["mandatory"] is not False:
+        problems.append(f"one question, Pass allowed, no Cancel mark: {st['asked']}")
+    if not any(c.get("id") == st["cast"] for c in g.mine(1, "graveyard")):
+        problems.append("the spell was cast with no mode and went to the graveyard")
+    if st["hand"] is not None and found["hand"][1] != st["hand"] - 1:
+        problems.append(f"nothing drawn with no mode: hand {found['hand']}")
+    return result(problems, "Season of Weaving (choose up to): Pass at the first pick still casts it with no mode",
+                  found)
+
+
+SCENARIOS = {"escalate": escalate, "cryptic": cryptic, "entwine": entwine, "spree": spree, "pawprint": pawprint,
+             "cancel-abrade": cancel_abrade, "cancel-charm": cancel_charm, "cancel-escalate": cancel_escalate,
+             "cancel-spree": cancel_spree, "trigger-prince": prince, "trigger-gandalf": gandalf, "trigger-depth-defiler": depth_defiler,
+             "chooser-lat-nam": lat_nam, "upto": up_to}
 
 if __name__ == "__main__":
     import json

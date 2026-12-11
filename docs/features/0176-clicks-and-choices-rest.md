@@ -57,7 +57,9 @@ are not built (see "Not built").
 
 1. **Cancel at the mode step** (item 8's second half). For a spell, the game engine accepts a
    mode choice with no mode chosen and goes on casting; there is no legal way back out at that
-   step without changing the engine, which this project does not do.
+   step without changing the engine, which this project does not do. *Later (2026-12-11, Decisions 54
+   and 55):* research found Forge asks the mode before the card moves or anything is paid, so
+   spec 0180 builds this Cancel in the worker with no engine change.
 2. **Take-back of a land tapped for mana** (item 4's second half). Untapping one land mid-payment
    can't be undone cleanly inside the engine's payment for every cost (sunburst, X); the page's
    mana symbols also only count up today. It needs its own spec with Lab scenarios (a basic land,

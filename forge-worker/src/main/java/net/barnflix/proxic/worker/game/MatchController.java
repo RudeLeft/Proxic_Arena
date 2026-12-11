@@ -880,13 +880,70 @@ public final class MatchController extends GeneratedControllerBase {
         if (cycling) {
             host.cycling(sa.getHostCard().getId());
         }
+        // Spec 0180 (Decision 55) -- the card cast from priority, so its first
+        // "Choose one" may be backed out of. Not a face-down card: Forge turns
+        // it face up before the modes and only its own exit turns it back.
+        int was = castingAtPriority;
+        castingAtPriority = sa != null && sa.getHostCard() != null && !sa.getHostCard().isFaceDown()
+                ? sa.getHostCard().getId() : -1;
         try {
             return forge.game.player.PlaySpellAbility.playSpellAbility(this, player, sa);
+        } catch (ModeCancelled backedOut) {
+            // Spec 0180 -- Cancel at the first "Choose one": Forge asked the
+            // mode (CharmEffect.makeChoices, from PlaySpellAbility.playAbility)
+            // before the card moved, anything was paid or the stack was
+            // frozen. What Forge's own exit there does is done here: the top
+            // of each library is no longer held for the cast (CR 401.5).
+            player.getGame().clearTopLibsCast(sa);
+            return false;
         } finally {
+            castingAtPriority = was;
             if (cycling) {
                 host.cycling(-1);
             }
         }
+    }
+
+    /**
+     * Spec 0180 (Decision 55) -- the card id of the spell or ability being
+     * cast from priority (playChosenSpellAbility), or -1. Only its own first
+     * "Choose one" may be cancelled.
+     */
+    private int castingAtPriority = -1;
+
+    /**
+     * Spec 0180 -- the player cancelled at a spell's first "Choose one".
+     * Thrown from chooseModeForAbility and caught in playChosenSpellAbility;
+     * between them run only CharmEffect.makeChoices,
+     * PlaySpellAbility.playAbility and PlaySpellAbility.playSpellAbility,
+     * none of which catches (Forge 2.0.16; the Lab's check-modes "cancel"
+     * scenarios guard it on every Forge update).
+     */
+    static final class ModeCancelled extends RuntimeException {
+        ModeCancelled() {
+            super("cancelled at the mode step", null, false, false);
+        }
+    }
+
+    /**
+     * Spec 0180 (Decision 55) -- may this mode question be backed out of?
+     * Only the caster's first, required pick of a spell or ability they are
+     * casting from priority ([castCardId], -1 when none). Never a triggered
+     * ability (a modal trigger, even one put on the stack while the spell is
+     * cast), a copy, modes another player chooses, or a "choose up to"
+     * spell's pick (there a pass means no mode).
+     */
+    static boolean cancelsAtModes(forge.game.spellability.SpellAbility sa, Player asker,
+                                  int castCardId, int round, int min) {
+        return castCardId >= 0
+                && round == 0
+                && min >= 1
+                && sa != null
+                && !sa.isTrigger()
+                && !sa.isCopied()
+                && sa.getActivatingPlayer() == asker
+                && sa.getHostCard() != null
+                && sa.getHostCard().getId() == castCardId;
     }
 
     /**
@@ -2307,6 +2364,9 @@ public final class MatchController extends GeneratedControllerBase {
 
             // The first `min` cannot be declined; the rest can.
             boolean mandatory = round < min;
+            // Spec 0180 (Decision 55) -- except that the caster may cancel
+            // the cast at its first pick: then "no" backs out of the spell.
+            boolean cancels = cancelsAtModes(sa, player, castingAtPriority, round, min);
             String prompt = mandatory
                     ? "Choose a mode for " + sa.getHostCard().getName() + "."
                     : "Choose another mode for " + sa.getHostCard().getName()
@@ -2320,6 +2380,9 @@ public final class MatchController extends GeneratedControllerBase {
             // Spec 0173 (Decision 35) -- which card the modes are for, so the
             // window points at it (Abrade in the hand, lifted, before it is cast).
             host.offerSubject(sa);
+            if (cancels) {
+                host.subjectBacksOutOfCast(sa.getHostCard());
+            }
             try {
                 String choice =
                         host.gate().ask(
@@ -2327,9 +2390,13 @@ public final class MatchController extends GeneratedControllerBase {
                                 authorisedSeat,
                                 "chooseModeForAbility",
                                 new java.util.ArrayList<>(byId.keySet()),
-                                mandatory,
+                                mandatory && !cancels,
                                 prompt,
                                 pending -> host.publishDecision(pending, labels));
+                if (cancels && DecisionGate.PASS.equals(choice)) {
+                    // Spec 0180 -- Cancel: the card stays in hand, nothing paid.
+                    throw new ModeCancelled();
+                }
                 if (DecisionGate.PASS.equals(choice)) {
                     // Only reachable when this one was optional:
                     // the gate refuses a pass on a mandatory

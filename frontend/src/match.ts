@@ -499,11 +499,12 @@ export interface DecisionAbout {
    * mana paid so far: `untap` some cards untap; `kept` the cards whose mana
    * can't be undone (it stays in the pool, they stay as they are); `cancel`
    * "stop" when backing out only stops choosing new targets (the spell keeps
-   * its own). From the game, on the asker's own question only.
+   * its own). From the game, on the asker's own question only. Spec 0180:
+   * "cast" when backing out cancels the spell at its first "Choose one".
    */
   untap?: boolean;
   kept?: string[];
-  cancel?: "stop";
+  cancel?: "stop" | "cast";
 }
 
 /** What one search matched: the best few, and how many there were. */
@@ -3213,6 +3214,8 @@ function asAbout(value: unknown): DecisionAbout | null {
     ...(pairs["untap"] === "true" ? { untap: true } : {}),
     ...(pairs["kept"] ? { kept: pairs["kept"].split("\n").filter((n) => n.length > 0) } : {}),
     ...(pairs["cancel"] === "stop" ? { cancel: "stop" as const } : {}),
+    // Spec 0180 -- Cancel at a spell's first "Choose one".
+    ...(pairs["cancel"] === "cast" ? { cancel: "cast" as const } : {}),
   };
 }
 

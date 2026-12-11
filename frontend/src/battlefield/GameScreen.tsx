@@ -122,10 +122,12 @@ import {
 } from "./dealing";
 import {
   actCancel,
+  cancelsCast,
   doneOption,
   gemNumbers,
   isWrongClick,
   keyButton,
+  mustChoose,
   notePlace,
   targetTakeBack,
   WRONG_NOTE_MS,
@@ -2350,7 +2352,7 @@ export function GameScreen({
   const cancellable =
     !!decision &&
     !!question &&
-    actCancel(decision, CANCEL_KINDS.has(decision.kind) && question.canPass) &&
+    actCancel(decision, cancelKind(decision) && question.canPass) &&
     game.awaiting === null;
   // Spec 0176 (Decision 41) -- and Esc presses a window's decline or Start
   // over (its button marked data-key="esc"), at the same place in the order:
@@ -3292,7 +3294,7 @@ export function GameScreen({
                   decision &&
                   question &&
                   // Spec 0175 (Decision 37): one "no", and Cancel only where legal.
-                  actCancel(decision, CANCEL_KINDS.has(decision.kind) && question.canPass) &&
+                  actCancel(decision, cancelKind(decision) && question.canPass) &&
                   !listOpen
                     ? { ...cancelWords(decision.about), answer: question.cancel }
                     : null
@@ -5967,9 +5969,9 @@ function QuestionBar({
           })}
         </ul>
         {rest.length > 0 && <ul className="gs-options">{rest.map(option)}</ul>}
-        {hintFor(decision.kind, decision.options.length, decision.mandatory) && (
+        {hintFor(decision.kind, decision.options.length, mustChoose(decision)) && (
           <p className="gs-question-foot">
-            {hintFor(decision.kind, decision.options.length, decision.mandatory)}
+            {hintFor(decision.kind, decision.options.length, mustChoose(decision))}
           </p>
         )}
         {/* "No more": the rules allow stopping here (none, or no more). */}
@@ -5993,9 +5995,9 @@ function QuestionBar({
             <ManaText text={promptOf(decision) ?? ""} />
           </p>
         )}
-        {hintFor(decision.kind, decision.options.length, decision.mandatory) && (
+        {hintFor(decision.kind, decision.options.length, mustChoose(decision)) && (
           <p className="gs-question-hint">
-            {hintFor(decision.kind, decision.options.length, decision.mandatory)}
+            {hintFor(decision.kind, decision.options.length, mustChoose(decision))}
           </p>
         )}
         {/* A few choices the board cannot show ("All attack"): inline. */}
@@ -6007,18 +6009,11 @@ function QuestionBar({
             <ManaText text={notice} />
           </p>
         )}
-        {question.context !== "priority" &&
-          question.canPass &&
-          !CANCEL_KINDS.has(decision.kind) && (
-            <button
-              type="button"
-              className="gs-pass"
-              disabled={busy}
-              onClick={() => onAnswer(null)}
-            >
-              Pass
-            </button>
-          )}
+        {question.context !== "priority" && question.canPass && !cancelKind(decision) && (
+          <button type="button" className="gs-pass" disabled={busy} onClick={() => onAnswer(null)}>
+            Pass
+          </button>
+        )}
       </div>
     );
   }
@@ -6055,9 +6050,9 @@ function QuestionBar({
           {question.listed.length > 0 && (
             <ul className="gs-options">{question.listed.map(option)}</ul>
           )}
-          {hintFor(decision.kind, decision.options.length, decision.mandatory) && (
+          {hintFor(decision.kind, decision.options.length, mustChoose(decision)) && (
             <p className="gs-question-foot">
-              {hintFor(decision.kind, decision.options.length, decision.mandatory)}
+              {hintFor(decision.kind, decision.options.length, mustChoose(decision))}
             </p>
           )}
         </>
@@ -6065,7 +6060,7 @@ function QuestionBar({
       {/* On your move, Pass is the act button in the right-hand column (the
           canvas); here only when this question's "no" is not a pass of
           priority. Never when the rules give no "no" (Phase 6). */}
-      {question.context !== "priority" && question.canPass && !CANCEL_KINDS.has(decision.kind) && (
+      {question.context !== "priority" && question.canPass && !cancelKind(decision) && (
         <button type="button" className="gs-pass" disabled={busy} onClick={() => onAnswer(null)}>
           Pass
         </button>
@@ -6085,7 +6080,7 @@ function passWordFor(decision: Decision, question: Question, inList: boolean): s
   if (question.context === "priority" || !question.canPass) return null;
   // An optional cost's "no" casts the spell without it (spec 0042).
   if (decision.kind === "chooseOptionalCosts") return "No";
-  if (!CANCEL_KINDS.has(decision.kind)) return "Pass";
+  if (!cancelKind(decision)) return "Pass";
   return inList ? cancelWords(decision.about).word : null;
 }
 
@@ -6121,6 +6116,11 @@ const CANCEL_KINDS = new Set([
   "CostUnattach",
   "CostExileFromStack",
 ]);
+
+/** Spec 0180 -- a backing-out kind, or a spell's first "Choose one" that cancels it. */
+function cancelKind(decision: Decision): boolean {
+  return CANCEL_KINDS.has(decision.kind) || cancelsCast(decision);
+}
 
 /** The two combat questions, answered on the board and the act button. */
 const COMBAT_KINDS = new Set(["declareAttackers", "declareBlockers"]);
