@@ -165,8 +165,8 @@ test("0186: states as sigils with their notes; the blue block clasp", async ({ b
       snap.state["priority"] = you;
       snap.state["combat"] = {
         attackers: [
-          { attacker: A1, defender: { player: them } },
-          { attacker: A2, defender: { player: them } },
+          { id: A1, target: { player: them } },
+          { id: A2, target: { player: them } },
         ],
         blocks: [
           { blocker: B1, attacker: A1 },
@@ -176,9 +176,19 @@ test("0186: states as sigils with their notes; the blue block clasp", async ({ b
       };
       r.send(snap);
     };
-    board(g);
-    board(h);
     const card = (page: Page, id: string) => page.locator(`button.bf-card[data-object-id="${id}"]`);
+    // Said again until both pages show it (a page may still be settling its
+    // socket when the first one goes).
+    await expect
+      .poll(
+        async () => {
+          if ((await card(guest, A1).count()) === 0) board(g);
+          if ((await card(host, A1).count()) === 0) board(h);
+          return (await card(guest, A1).count()) + (await card(host, A1).count());
+        },
+        { timeout: 30_000, intervals: [500, 1_000, 2_000] },
+      )
+      .toBe(2);
     await expect(card(guest, A1)).toBeVisible(QUICK);
     await expect(card(host, A1)).toBeVisible(QUICK);
     const sigils = (page: Page, id: string) =>
@@ -213,6 +223,17 @@ test("0186: states as sigils with their notes; the blue block clasp", async ({ b
     await shot(guest, "1-guest-states-and-clasps.png");
     await shot(host, "2-host-states-and-clasps.png");
 
+    // Pointing at the attacker with two blockers: its clasp brightens, the other dims.
+    const a1 = (await card(guest, A1).boundingBox())!;
+    await guest.mouse.move(a1.x + a1.width * 0.2, a1.y + a1.height / 2);
+    await expect(guest.locator(`[data-clasp][data-attacker="${A1}"]`)).toHaveClass(
+      /bf-clasp-hot/,
+      QUICK,
+    );
+    await expect(guest.locator(`[data-clasp][data-attacker="${A2}"]`)).toHaveClass(/bf-clasp-dim/);
+    await shot(guest, "3-guest-clasp-pointed.png");
+    await guest.mouse.move(5, 5);
+
     // Pointing at the borrowed sigil: whose it is, and for how long.
     const note = (page: Page) => page.locator(".bf-sigil-note");
     const point = async (page: Page, id: string, sigil: string) => {
@@ -222,26 +243,15 @@ test("0186: states as sigils with their notes; the blue block clasp", async ({ b
     await point(guest, BORROWED, "borrowed");
     await expect(note(guest)).toContainText(`Owned by ${theirName}`, QUICK);
     await expect(note(guest)).toContainText("Yours until end of turn (Act of Treason).");
-    await shot(guest, "3-guest-borrowed-note.png");
+    await shot(guest, "4-guest-borrowed-note.png");
     await point(host, BORROWED, "borrowed");
     await expect(note(host)).toContainText("Owned by you", QUICK);
     await expect(note(host)).toContainText(`${yourName} controls it until end of turn`);
-    await shot(host, "4-host-borrowed-note.png");
+    await shot(host, "5-host-borrowed-note.png");
     await point(host, GOADED, "goaded");
     await expect(note(host)).toContainText(`Goaded by ${yourName}`, QUICK);
     await guest.mouse.move(5, 5);
     await host.mouse.move(5, 5);
-
-    // Pointing at the attacker with two blockers: its clasp brightens, the other dims.
-    const a1 = (await card(guest, A1).boundingBox())!;
-    await guest.mouse.move(a1.x + a1.width * 0.2, a1.y + a1.height / 2);
-    await expect(guest.locator(`[data-clasp][data-attacker="${A1}"]`)).toHaveClass(
-      /bf-clasp-hot/,
-      QUICK,
-    );
-    await expect(guest.locator(`[data-clasp][data-attacker="${A2}"]`)).toHaveClass(/bf-clasp-dim/);
-    await shot(guest, "5-guest-clasp-pointed.png");
-    await guest.mouse.move(5, 5);
   } finally {
     await hostContext.close();
     await guestContext.close();
