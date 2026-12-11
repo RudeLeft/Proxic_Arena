@@ -3175,6 +3175,18 @@ export function GameScreen({
             stack={stackShown}
             copying={data.copying}
             clock={counting && windowId !== null ? String(windowId) : null}
+            // Spec 0181 (Decision 47 E4 a) -- the plaque's "whose move".
+            stackMove={{
+              mine: !board.spectator && question?.context === "priority",
+              // The other player by name (a spectator: either); never your own name.
+              name:
+                board.prioritySeat !== null &&
+                board.prioritySeat !== undefined &&
+                (board.spectator || board.prioritySeat !== board.seat)
+                  ? (board.players.find((p) => p.seat === board.prioritySeat)?.name ?? null)
+                  : null,
+              countdown,
+            }}
             onFrontArriving={setFrontArriving}
             clockMs={RESPONSE_WINDOW_MS}
             handCosts={handCosts}

@@ -165,7 +165,10 @@ function draw(
 }
 const slotOf = (c: HTMLElement, id: string) =>
   c.querySelector<HTMLElement>(`[data-object-id="${id}"]`)!.closest<HTMLElement>(".bf-slot")!;
-const beams = (c: HTMLElement) => [...c.querySelectorAll<SVGGElement>('[data-line="target"]')];
+// Spec 0181 (E3 A): the beams in focus (the rest are drawn faint).
+const beams = (c: HTMLElement) => [
+  ...c.querySelectorAll<SVGGElement>('[data-line="target"]:not(.bf-line-faint)'),
+];
 
 // --- F-0100-C ------------------------------------------------------------------------------------
 

@@ -1,0 +1,272 @@
+// @vitest-environment jsdom
+
+// Spec 0181 (Phase 12 Standard 5 items 5 and 6; Decision 46 E3 A and its
+// magenta side answer, Decision 47 E4 a) -- the readable pile and the plaque:
+// F-0181-A the magenta edge, F-0181-B each strip's words, F-0181-C every
+// item's arrow (focus bright, the rest faint, nothing moves on pointing),
+// F-0181-D the plaque, F-0181-E "+N" for what does not fit. The real-click
+// game is `e2e/match-stack-read.spec.ts` (F-0181-F).
+
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { fireEvent, render } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { Board, type StackView } from "./Board";
+import { combatScript } from "./fixture";
+import { moveSaid, nextSaid, plain, stripSaid, type Speaker } from "./stackRead";
+
+const size = { width: 1920, height: 1080 };
+beforeEach(() => {
+  vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(size.width);
+  vi.spyOn(HTMLElement.prototype, "clientHeight", "get").mockReturnValue(size.height);
+  vi.stubGlobal(
+    "ResizeObserver",
+    class {
+      observe() {}
+      disconnect() {}
+    },
+  );
+  vi.stubGlobal("matchMedia", () => ({ matches: false }));
+  (HTMLElement.prototype as unknown as { animate: unknown }).animate = function () {
+    return {
+      finished: new Promise<void>(() => {}),
+      onfinish: null,
+      cancel() {},
+      playState: "running",
+      currentTime: 0,
+      playbackRate: 1,
+      effect: { getComputedTiming: () => ({ endTime: 0 }) },
+    };
+  };
+});
+afterEach(() => {
+  delete (HTMLElement.prototype as unknown as { animate?: unknown }).animate;
+  vi.restoreAllMocks();
+  vi.unstubAllGlobals();
+});
+
+const s8 = combatScript(8);
+// Four items from both players, as on Canvas 11 v2: Bree's Counterspell at
+// your Shock, your Shock at Bree, Bree's Serra Angel trigger at you, Bree's
+// Shock at White Knight (card:202).
+const counter: StackView = {
+  id: "stack:14",
+  name: "Counterspell",
+  by: "Bree",
+  seat: 2,
+  kind: "spell",
+  source: null,
+  targets: [{ object: "stack:13" }],
+};
+const myShock: StackView = {
+  id: "stack:13",
+  name: "Shock",
+  by: "Ash",
+  seat: 1,
+  kind: "spell",
+  source: null,
+  targets: [{ player: 2 }],
+};
+const trigger: StackView = {
+  id: "stack:12",
+  name: "Serra Angel",
+  by: "Bree",
+  seat: 2,
+  kind: "trigger",
+  source: null,
+  targets: [{ player: 1 }],
+};
+const theirShock: StackView = {
+  id: "stack:2",
+  name: "Shock",
+  by: "Bree",
+  seat: 2,
+  kind: "spell",
+  source: null,
+  targets: [{ object: "card:202" }],
+};
+const pile = [counter, myShock, trigger, theirShock];
+
+function board(stack: StackView[], extra: Partial<Parameters<typeof Board>[0]> = {}) {
+  return (
+    <Board
+      battlefield={s8.board.battlefield}
+      hand={s8.board.hand}
+      viewerSeat={s8.board.viewerSeat}
+      opponentName="Bree"
+      artUrl={(a) => a}
+      stack={stack}
+      {...extra}
+    />
+  );
+}
+const slotOf = (c: Element, id: string) =>
+  c.querySelector(`[data-object-id="${id}"]`)!.closest<HTMLElement>(".bf-stack-slot")!;
+
+describe("F-0181-A · theirs magenta", () => {
+  it("the other player's items wear a magenta edge (their aim's colour), yours gold", () => {
+    const css = readFileSync(resolve(__dirname, "battlefield.css"), "utf8");
+    expect(css).toMatch(/\.bf-stack-theirs \{\s*outline: 2px solid var\(--c-theirs\);/);
+    expect(css).toMatch(/\.bf-stack-mine \{\s*outline: 2px solid var\(--c-gold-edge\);/);
+    const c = render(board(pile)).container;
+    expect(c.querySelector('[data-object-id="stack:14"]')!.className).toContain("bf-stack-theirs");
+    expect(c.querySelector('[data-object-id="stack:13"]')!.className).toContain("bf-stack-mine");
+  });
+});
+
+describe("F-0181-B · each strip says whose it is and what it aims at", () => {
+  it("on every item, under its name bar, in its owner's colour", () => {
+    const c = render(board(pile)).container;
+    const said = (id: string) => c.querySelector(`[data-stack-aim="${id}"]`)!.textContent;
+    expect(said("stack:14")).toBe("Bree's → your Shock");
+    expect(said("stack:13")).toBe("yours → Bree");
+    expect(said("stack:12")).toBe("Bree's → you");
+    expect(said("stack:2")).toBe("Bree's → White Knight");
+    // Whose, coloured: Bree's magenta, yours gold.
+    const aim = c.querySelector('[data-stack-aim="stack:14"]')!;
+    expect(aim.querySelector(".bf-said-theirs")!.textContent).toBe("Bree's");
+    expect(aim.querySelector(".bf-said-mine")!.textContent).toBe("your Shock");
+    // Inside the strip each card shows (the top 20%), never beside it.
+    const css = readFileSync(resolve(__dirname, "battlefield.css"), "utf8");
+    const rule = /\.bf-stack-aim \{([^}]*)\}/.exec(css)![1]!;
+    const top = Number(/top: ([0-9.]+)%/.exec(rule)![1]);
+    const height = Number(/height: ([0-9.]+)%/.exec(rule)![1]);
+    expect(top + height).toBeLessThanOrEqual(20);
+  });
+
+  it("the words, pure: nothing aimed at, more than one target, a spectator", () => {
+    const sp: Speaker = {
+      viewerSeat: 1,
+      viewerName: null,
+      nameOf: (s) => (s === 2 ? "Pat" : null),
+    };
+    const none = () => null;
+    expect(plain(stripSaid({ ...trigger, by: "Pat", targets: [] }, none, sp))).toBe(
+      "Pat's trigger",
+    );
+    expect(plain(stripSaid({ ...myShock, targets: [] }, none, sp))).toBe("yours");
+    expect(
+      plain(stripSaid({ ...myShock, targets: [{ player: 2 }, { player: 1 }] }, none, sp)),
+    ).toBe("yours → Pat (and one more)");
+    // A spectator watching seat 1 (Ash): names, never "you" or "yours".
+    const watching: Speaker = {
+      viewerSeat: 1,
+      viewerName: "Ash",
+      nameOf: (s) => (s === 1 ? "Ash" : "Pat"),
+    };
+    expect(plain(stripSaid({ ...myShock, targets: [{ player: 1 }] }, none, watching))).toBe(
+      "Ash's → Ash",
+    );
+  });
+});
+
+describe("F-0181-C · every item's arrow, the focused one bright", () => {
+  it("each item with a target has its stud and arrow; only the front's is bright", () => {
+    const c = render(board(pile)).container;
+    const from = (sel: string) =>
+      [...c.querySelectorAll(`[data-line="target"]${sel}`)].map((l) => l.getAttribute("data-from"));
+    expect(from(":not(.bf-line-faint)")).toEqual(["stack:14"]);
+    expect(new Set(from(".bf-line-faint"))).toEqual(new Set(["stack:13", "stack:12", "stack:2"]));
+    expect(c.querySelectorAll("[data-stud]")).toHaveLength(4);
+    // The bright one is drawn last: over the faint ones.
+    const all = from("");
+    expect(all[all.length - 1]).toBe("stack:14");
+  });
+
+  it("pointing at a lower strip brightens its arrow; no card moves or comes forward, nothing fades", () => {
+    const c = render(board(pile)).container;
+    const before = pile.map((s) => {
+      const slot = slotOf(c, s.id);
+      return [slot.style.transform, slot.style.zIndex, slot.style.opacity];
+    });
+    fireEvent.pointerEnter(c.querySelector('[data-object-id="stack:12"]')!);
+    expect(
+      [...c.querySelectorAll('[data-line="target"]:not(.bf-line-faint)')].map((l) =>
+        l.getAttribute("data-from"),
+      ),
+    ).toEqual(["stack:12"]);
+    expect(
+      pile.map((s) => {
+        const slot = slotOf(c, s.id);
+        return [slot.style.transform, slot.style.zIndex, slot.style.opacity];
+      }),
+    ).toEqual(before);
+    expect(c.querySelectorAll("[data-stud]")).toHaveLength(4);
+  });
+});
+
+describe("F-0181-D · the plaque under the stack", () => {
+  it("what resolves next and at what, names in their owner's colour; then whose move", () => {
+    const c = render(
+      board(pile, {
+        stackMove: { mine: true, name: null, countdown: 4 },
+        clock: "7",
+        clockMs: 5000,
+      }),
+    ).container;
+    const next = c.querySelector(".bf-stack-next")!;
+    expect(next.textContent).toBe("Next: Bree's Counterspell, at your Shock");
+    expect(next.querySelector(".bf-said-theirs")!.textContent).toBe("Bree's Counterspell");
+    expect(next.querySelector(".bf-said-mine")!.textContent).toBe("your Shock");
+    const move = c.querySelector(".bf-stack-move")!;
+    expect(move.textContent).toBe("Your turn to respond · 4");
+    // The white ring, running for the countdown.
+    expect(move.querySelector(".bf-stack-move-ring")).not.toBeNull();
+    const css = readFileSync(resolve(__dirname, "battlefield.css"), "utf8");
+    expect(css).toMatch(/\.bf-stack-move-ring circle \{[^}]*stroke: var\(--c-white\);/);
+  });
+
+  it("their move: '<name> may respond', no ring; nobody known: the first line alone", () => {
+    // Even with a countdown somewhere on the page (another question's): no ring on their move.
+    const view = render(
+      board(pile, {
+        stackMove: { mine: false, name: "Bree", countdown: null },
+        clock: "7",
+        clockMs: 5000,
+      }),
+    );
+    const move = view.container.querySelector(".bf-stack-move")!;
+    expect(move.textContent).toBe("Bree may respond");
+    expect(move.querySelector(".bf-stack-move-ring")).toBeNull();
+    view.rerender(board(pile, { stackMove: null }));
+    expect(view.container.querySelector(".bf-stack-move")).toBeNull();
+    expect(view.container.querySelector(".bf-stack-next")!.textContent).toBe(
+      "Next: Bree's Counterspell, at your Shock",
+    );
+  });
+
+  it("the plaque wears the window's frame, and no word pill's gold", () => {
+    const css = readFileSync(resolve(__dirname, "battlefield.css"), "utf8");
+    const next = /\.bf-stack-next,\s*\.bf-stack-move \{([^}]*)\}/.exec(css)![1]!;
+    expect(next).toContain("background: var(--c-window);");
+    expect(next).toContain("border-inline: 2px solid var(--c-window-edge);");
+    expect(moveSaid({ mine: true, name: null, countdown: null })).toBe("Your turn to respond");
+    expect(moveSaid(null)).toBeNull();
+    const sp: Speaker = { viewerSeat: 1, viewerName: null, nameOf: () => "Pat" };
+    expect(
+      plain(nextSaid({ ...trigger, by: "Pat", targets: [{ player: 1 }] }, () => null, sp)),
+    ).toBe("Next: Pat's trigger, at you");
+  });
+});
+
+describe("F-0181-E · what does not fit is counted, '+N'", () => {
+  it("past the name bars that fit, the last strip drawn says how many more", () => {
+    const many: StackView[] = Array.from({ length: 12 }, (_, i) => ({
+      ...theirShock,
+      id: `stack:${100 + i}`,
+      targets: [],
+    }));
+    const c = render(board(many)).container;
+    const drawn = c.querySelectorAll('[data-zone="stack"]').length;
+    expect(drawn).toBeLessThan(12);
+    const more = c.querySelectorAll("[data-stack-more]");
+    expect(more).toHaveLength(1);
+    expect(more[0]!.textContent).toBe(`+${12 - drawn}`);
+    expect(
+      more[0]!.closest(".bf-stack-slot")!.querySelector(`[data-order="${drawn}"]`),
+    ).not.toBeNull();
+    // Fewer than fit: no "+N".
+    const few = render(board(pile)).container;
+    expect(few.querySelectorAll("[data-stack-more]")).toHaveLength(0);
+  });
+});

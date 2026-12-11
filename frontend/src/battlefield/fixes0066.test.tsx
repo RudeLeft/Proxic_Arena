@@ -82,10 +82,13 @@ function board(stack: StackView[], extra: Partial<Parameters<typeof Board>[0]> =
     />
   );
 }
+// Spec 0181 (E3 A) -- the Bolt already on the stack has its own arrow now
+// (faint): these read the arriving card's lines only.
+const BOLT = "stack:1>";
 const lines = (c: Element, kind: string) =>
-  [...c.querySelectorAll(`[data-line="${kind}"]`)].map(
-    (g) => `${g.getAttribute("data-from")}>${g.getAttribute("data-to")}`,
-  );
+  [...c.querySelectorAll(`[data-line="${kind}"]`)]
+    .map((g) => `${g.getAttribute("data-from")}>${g.getAttribute("data-to")}`)
+    .filter((l) => !l.startsWith(BOLT));
 const shock = s8.stack[0]!; // Shock at White Knight (card:202), on top
 const bolt = s8.stack[1]!;
 
@@ -95,7 +98,7 @@ describe("arrows wait for their card (F-0066-A)", () => {
     const view = render(board([bolt]));
     view.rerender(board([shock, bolt], { hiddenStack: shock.id, quietStack: new Set([shock.id]) }));
     expect(lines(view.container, "target")).toEqual([]);
-    expect(view.container.querySelectorAll("[data-stud]")).toHaveLength(0);
+    expect(view.container.querySelectorAll("[data-stud]")).toHaveLength(1); // the Bolt's
     // Landed: the card shows (it does not slide in again), fading in from
     // the flight (160 ms); then its arrow draws.
     view.rerender(board([shock, bolt], { hiddenStack: null, quietStack: new Set([shock.id]) }));
@@ -104,7 +107,7 @@ describe("arrows wait for their card (F-0066-A)", () => {
       vi.advanceTimersByTime(LANDED_FADE_MS + 4);
     });
     expect(lines(view.container, "target")).toEqual([`${shock.id}>card:202`]);
-    expect(view.container.querySelectorAll("[data-stud]")).toHaveLength(1);
+    expect(view.container.querySelectorAll("[data-stud]")).toHaveLength(2);
   });
 
   it("the other player's cast is hidden on the stack while it turns over, is held and flies too", () => {

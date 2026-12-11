@@ -1006,6 +1006,12 @@
   stroke-dashoffset: 1;
   animation: bf-line-draw calc(300ms * var(--pa-pace, 1)) cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
 }
+/* Spec 0181 (Decision 46 E3 A) -- every stack item's arrow is drawn: the
+   one in focus (pointed at, else the front) bright, the rest faint. Never
+   eased: pointing brightens it at once (Decision 46 E2 B, no fades). */
+.bf-line-faint {
+  opacity: 0.35;
+}
 .bf-line-thread {
   opacity: 0;
   animation: bf-line-thread calc(300ms * var(--pa-pace, 1)) ease-out forwards;
@@ -1411,8 +1417,9 @@
   outline: 2px solid var(--c-gold-edge);
   outline-offset: -1px;
 }
+/* Spec 0181 (Decision 46 side answer) -- theirs magenta, as their aim is. */
 .bf-stack-theirs {
-  outline: 2px solid var(--c-red-53b);
+  outline: 2px solid var(--c-theirs);
   outline-offset: -1px;
 }
 .bf-stack-tag {
@@ -1533,29 +1540,131 @@
     display: none;
   }
 }
-/* Under the front card: who cast it, and how many wait (owner 2026-10-22). */
+/* Spec 0181 (Decision 47 E4 a) -- under the front card, a framed plaque
+   in the window style (green, a thin inner gold line): what resolves next
+   and at what, then whose move it is. It often sits over the board's
+   right-hand cards (spec 0028), so it is solid. Its width is the caption's
+   room; the plaque hugs its words at the right. */
 .bf-stack-caption {
   position: absolute;
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  gap: 2px;
   pointer-events: none;
-  text-align: right;
+  text-align: left;
   white-space: nowrap;
-  font-family: var(--pa-text, "Segoe UI", system-ui, sans-serif);
   line-height: 1.25;
-  text-shadow: 0 1px 3px rgb(var(--c-black-rgb) / 90%);
 }
-/* A dark backing on each line: the caption often sits over the board's
-   right-hand cards (spec 0028). */
+.bf-stack-next,
+.bf-stack-move {
+  display: flex;
+  align-items: center;
+  gap: 0.45em;
+  box-sizing: border-box;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  background: var(--c-window);
+  border-inline: 2px solid var(--c-window-edge);
+  padding-inline: 0.8em;
+}
+/* The first line: the plaque's top, in the card face's font. */
 .bf-stack-next {
-  padding: 1px 6px;
-  border-radius: 4px;
-  background: rgb(var(--c-slate-4-rgb) / 85%);
-  color: var(--c-gold);
+  display: block;
+  padding-block: 0.4em 0.15em;
+  border-top: 2px solid var(--c-window-edge);
+  border-radius: 12px 12px 0 0;
+  box-shadow:
+    0 8px 20px rgb(var(--c-black-rgb) / 60%),
+    inset 0 1px 0 0 rgb(var(--c-gold-line-rgb) / 30%),
+    inset 1px 0 0 0 rgb(var(--c-gold-line-rgb) / 30%),
+    inset -1px 0 0 0 rgb(var(--c-gold-line-rgb) / 30%);
+  color: var(--c-window-title);
+  font-family: var(--pa-card);
+}
+/* Alone (nobody known to have the move): the plaque closes under it. */
+.bf-stack-next:last-child {
+  padding-bottom: 0.4em;
+  border-bottom: 2px solid var(--c-window-edge);
+  border-radius: 12px;
+}
+/* The second line: whose move it is, in the text font. */
+.bf-stack-move {
+  min-width: 100%;
+  padding-block: 0.15em 0.45em;
+  border-bottom: 2px solid var(--c-window-edge);
+  border-radius: 0 0 12px 12px;
+  box-shadow:
+    0 8px 20px rgb(var(--c-black-rgb) / 60%),
+    inset 0 -1px 0 0 rgb(var(--c-gold-line-rgb) / 30%),
+    inset 1px 0 0 0 rgb(var(--c-gold-line-rgb) / 30%),
+    inset -1px 0 0 0 rgb(var(--c-gold-line-rgb) / 30%);
+  color: var(--c-window-ink);
+  font-family: var(--pa-text, "Segoe UI", system-ui, sans-serif);
+}
+.bf-stack-caption:has(.bf-stack-move) .bf-stack-next {
+  min-width: 100%;
+}
+/* Names in their owner's colour: yours gold (as on the stack edge), theirs magenta. */
+.bf-said-mine {
+  color: var(--c-gold-edge);
+}
+.bf-said-theirs {
+  color: var(--c-theirs);
+}
+/* The countdown: a white ring (not gold: nothing here is to be clicked). */
+.bf-stack-move-ring {
+  flex: none;
+  width: 1.25em;
+  height: 1.25em;
+  transform: rotate(-90deg);
+}
+.bf-stack-move-ring circle {
+  fill: none;
+  stroke: var(--c-white);
+  stroke-width: 3;
+  stroke-dasharray: 100;
+  stroke-dashoffset: 0;
+  animation: bf-stack-clock var(--clock-ms) linear forwards;
+}
+/* Spec 0181 (Decision 46 E3 A) -- each strip says whose it is and what it
+   aims at, on a dark band under its name bar (inside the part a strip
+   shows). Drawn at the card's size, so the slot's scale grows it. */
+.bf-stack-aim {
+  position: absolute;
+  left: 4%;
+  right: 4%;
+  top: 11.5%;
+  height: 7%;
+  display: flex;
+  align-items: center;
+  padding: 0 4%;
+  box-sizing: border-box;
+  overflow: hidden;
+  border-radius: calc(var(--card-h) * 0.02);
+  background: rgb(var(--c-window-rgb) / 88%);
+  color: var(--c-window-ink);
+  font-family: var(--pa-text, "Segoe UI", system-ui, sans-serif);
+  font-size: calc(var(--card-h) * 0.05);
   font-weight: 600;
-  letter-spacing: 0.04em;
+  line-height: 1;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  pointer-events: none;
+  z-index: var(--inside-low);
+}
+/* Spec 0181 (E3 A) -- how many older items did not fit, on the last strip drawn. */
+.bf-stack-more {
+  display: grid;
+  place-items: center;
+  height: calc(var(--card-h) * 0.15);
+  padding: 0 calc(var(--card-h) * 0.04);
+  border-radius: calc(var(--card-h) * 0.075);
+  background: var(--c-window);
+  box-shadow: 0 0 0 1px var(--c-window-edge);
+  color: var(--c-window-title);
+  font-weight: 700;
+  font-size: calc(var(--card-h) * 0.1);
 }
 @keyframes bf-stack-in {
   from {

@@ -1,17 +1,10 @@
 // @vitest-environment jsdom
 
 import { act, fireEvent, render } from "@testing-library/react";
+import { nextSaid, plain } from "./stackRead";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { asTransform } from "../test-css";
-import {
-  Board,
-  SLOT_CARD,
-  stackCaption,
-  type BoardCard,
-  type Merge,
-  type Return,
-  type StackView,
-} from "./Board";
+import { Board, SLOT_CARD, type BoardCard, type Merge, type Return, type StackView } from "./Board";
 import { applyChanges, combatScript, syntheticBoard } from "./fixture";
 import { TAPPED_ORIGIN, inCombat, layout } from "./layout";
 import { anchors, LIFE_R, paced, placement, RETURN_MS, type AnchorId } from "./motion";
@@ -766,10 +759,12 @@ describe("Board lines and effects", () => {
       />
     );
   }
-  const lines = (c: Element, kind: string) =>
-    [...c.querySelectorAll(`[data-line="${kind}"]`)].map(
+  const lines = (c: Element, kind: string, only = "") =>
+    [...c.querySelectorAll(`[data-line="${kind}"]${only}`)].map(
       (g) => `${g.getAttribute("data-from")}>${g.getAttribute("data-to")}`,
     );
+  // Spec 0181 (E3 A) -- every stack item's arrow is drawn; the one in focus bright.
+  const BRIGHT = ":not(.bf-line-faint)";
 
   it("fire lines from unblocked attackers, on pointing; blockers stand facing what they block (A-12)", () => {
     const c = render(scene(2)).container;
@@ -1249,15 +1244,18 @@ describe("Board lines and effects", () => {
 
   it("the front stack object's target line; a pointed-at one's instead (spec 0028)", () => {
     const view = render(scene(8));
-    expect(lines(view.container, "target")).toEqual(["stack:2>card:202"]);
+    expect(lines(view.container, "target", BRIGHT)).toEqual(["stack:2>card:202"]);
+    // Spec 0181: the other item's arrow is drawn too, faint, under it.
+    expect(lines(view.container, "target", ".bf-line-faint")).toEqual(["stack:1>card:215"]);
     view.rerender(scene(9));
-    expect(lines(view.container, "target")).toEqual(["stack:1>card:215"]);
+    expect(lines(view.container, "target", BRIGHT)).toEqual(["stack:1>card:215"]);
+    expect(lines(view.container, "target", ".bf-line-faint")).toEqual(["stack:2>card:202"]);
   });
 
   it("F-0066-B: a target arc leaves the stack card's stud and comes down on the top of its target, under the stack's words and badges", () => {
     const view = render(scene(8));
     const c = view.container;
-    const line = c.querySelector<SVGGElement>('[data-line="target"]')!;
+    const line = c.querySelector<SVGGElement>(`[data-line="target"]${BRIGHT}`)!;
     const s = combatScript(8);
     const out = layout(
       s.combat ? { ...s.board, battlefield: inCombat(s.board.battlefield, s.combat) } : s.board,
@@ -1275,9 +1273,12 @@ describe("Board lines and effects", () => {
     const [sx, sy] = line.getAttribute("data-start")!.split(",").map(Number) as [number, number];
     expect(sx).toBeCloseTo(front!.x - front!.h * 0.02, 0);
     expect(sy).toBeCloseTo(front!.y + front!.h * STUD_AT, 0);
-    const studs = c.querySelectorAll("[data-stud]");
-    expect(studs).toHaveLength(1);
-    expect(studs[0]!.closest(".bf-stack-slot")!.querySelector('[data-order="1"]')).not.toBeNull();
+    // Spec 0181 (E3 A): each item with an arrow has its own stud; the front's among them.
+    const studs = [...c.querySelectorAll("[data-stud]")];
+    expect(studs).toHaveLength(s.stack.filter((e) => e.targets.length > 0).length);
+    expect(
+      studs.some((st) => st.closest(".bf-stack-slot")!.querySelector('[data-order="1"]')),
+    ).toBe(true);
     // Spec 0170 (Decision 21, place 2): the arrows are over the stack's
     // cards and caption, and over every card on the table and in a hand
     // (until 0170 the stack was over the lines; its routing round the stack stays).
@@ -1288,12 +1289,11 @@ describe("Board lines and effects", () => {
       expect(linesZ).toBeGreaterThan(z(slot));
     expect(linesZ).toBeGreaterThan(z(c.querySelector(".bf-stack-caption")));
     for (const slot of c.querySelectorAll(".bf-slot")) expect(linesZ).toBeGreaterThan(z(slot));
-    // Pointing at the second card: it comes to the front, its stud and line.
+    // Pointing at the second card: its line is the bright one (spec 0181:
+    // both studs stay, the cards keep their places).
     fireEvent.pointerEnter(c.querySelector('[data-object-id="stack:1"]')!);
-    expect(lines(c, "target")).toEqual(["stack:1>card:215"]);
-    const now = c.querySelectorAll("[data-stud]");
-    expect(now).toHaveLength(1);
-    expect(now[0]!.closest(".bf-stack-slot")!.querySelector('[data-order="2"]')).not.toBeNull();
+    expect(lines(c, "target", BRIGHT)).toEqual(["stack:1>card:215"]);
+    expect(c.querySelectorAll("[data-stud]")).toHaveLength(studs.length);
   });
 
   it("draws every stack object, numbered in the order they resolve (F-0028-A)", () => {
@@ -1640,15 +1640,22 @@ describe("Board lines and effects", () => {
   });
 });
 
-// Phase 9 Amendment 13 (item 12) -- one line under the stack, one style.
+// Phase 9 Amendment 13 (item 12), spec 0181 (Decision 47 E4 a) -- the plaque's first line.
 describe("the line under the stack", () => {
-  it("names who resolves next and how many wait", () => {
-    const theirs = { by: "Pat", kind: "trigger", name: "Soul Warden", seat: 2 };
-    expect(stackCaption([theirs], 1, 1, 4)).toBe("Next: Pat's trigger");
-    expect(stackCaption([theirs, theirs], 1, 2, 4)).toBe("Next: Pat's trigger. Two on the stack.");
-    expect(stackCaption([{ by: "RudeLeft", kind: "spell", name: "Shock", seat: 1 }], 1, 1, 4)).toBe(
-      "Next: your Shock",
-    );
+  it("names whose resolves next, and at what", () => {
+    const sp = {
+      viewerSeat: 1,
+      viewerName: null,
+      nameOf: (seat: number) => (seat === 2 ? "Pat" : null),
+    };
+    const none = () => null;
+    const theirs = { by: "Pat", kind: "trigger", name: "Soul Warden", seat: 2, targets: [] };
+    expect(plain(nextSaid(theirs, none, sp))).toBe("Next: Pat's trigger");
+    expect(
+      plain(
+        nextSaid({ by: "RudeLeft", kind: "spell", name: "Shock", seat: 1, targets: [] }, none, sp),
+      ),
+    ).toBe("Next: your Shock");
   });
 });
 

@@ -73,7 +73,6 @@ import { fanBoxes, fanMore, fanReach, type FanCard, type FanMore, type FanZone }
 import { ManaCost, ManaText, costChange, symbolUrl } from "./ManaCost";
 import { litShadow, owingWords, pipWords, type PayPip } from "./manaBalls";
 import {
-  capitalNumber,
   manaWords,
   numberWord,
   ordinalWord,
@@ -83,6 +82,15 @@ import {
   symbolWords,
 } from "../words";
 import { ASIDE_MS, castCoverBox, castingStackBox, chooseUnderStack, covers } from "./stepAside";
+import {
+  moveSaid,
+  nextSaid,
+  stripSaid,
+  type Named,
+  type Said,
+  type Speaker,
+  type StackMove,
+} from "./stackRead";
 import { SharpCard, closeUpOf } from "../closeUp";
 import {
   inCombat,
@@ -822,6 +830,8 @@ interface BoardBaseProps {
   quietStack?: ReadonlySet<string>;
   /** Amendment 13 (item 8) -- the mana still due for the front stack object. */
   stackOwing?: readonly string[] | null;
+  /** Spec 0181 (Decision 47 E4 a) -- whose move it is, for the plaque's second line. */
+  stackMove?: StackMove | null;
   /**
    * Spec 0062 -- the cost of the ability or trigger being paid, every
    * symbol kept and each lit as it is paid (in the colour of the mana that
@@ -986,29 +996,6 @@ function stackFocus(stack: readonly StackView[] | undefined, pointed: string | n
   return pointed && stack.some((s) => s.id === pointed) ? pointed : stack[0]!.id;
 }
 
-/**
- * Amendment 13 (item 12) -- the line under the stack: "Next: Pat's trigger ·
- * 2 on the stack". A spell is named; a trigger or ability is called one.
- */
-export function stackCaption(
-  stack: readonly { by?: string | null; kind?: string; name: string; seat?: number }[],
-  viewerSeat: number,
-  total: number,
-  shown: number,
-  viewerName: string | null = null,
-): string {
-  const front = stack[0];
-  if (!front) return "";
-  const what =
-    front.kind === "trigger" ? "trigger" : front.kind === "ability" ? "ability" : front.name;
-  const whose =
-    front.seat === viewerSeat && !viewerName ? "your" : front.by ? `${front.by}'s` : null;
-  const next = whose ? `Next: ${whose} ${what}` : `Next: ${what}`;
-  if (total <= 1) return next;
-  const hidden = stack.length > shown ? `, ${numberWord(stack.length - shown)} not shown` : "";
-  return `${next}. ${capitalNumber(total)} on the stack${hidden}.`;
-}
-
 /** Spec 0113 (W1-277, W1-278) -- what a land makes, said: "green or blue mana". */
 export function makesWords(makes: readonly string[]): string {
   return `${orList(makes.map((m) => symbolWords(pictureSymbol(m))))} mana`;
@@ -1020,6 +1007,26 @@ const STACK_KIND: Record<string, string> = {
   ability: "Ability",
   trigger: "Trigger",
 };
+
+/**
+ * Spec 0181 (Decision 47 E4 a, Decision 46 side answer) -- words whose names
+ * wear their owner's colour: yours gold, theirs magenta.
+ */
+function SaidParts({ parts }: { parts: readonly Said[] }) {
+  return (
+    <>
+      {parts.map((p, i) =>
+        p.tone ? (
+          <span key={i} className={`bf-said-${p.tone}`}>
+            {p.text}
+          </span>
+        ) : (
+          <Fragment key={i}>{p.text}</Fragment>
+        ),
+      )}
+    </>
+  );
+}
 
 function Glyph({ look, className }: { look: Look; className: string }) {
   return (
@@ -2329,6 +2336,8 @@ interface BeamLook {
   swing?: { from: Point; box: Box | null; to: Box | null; id: string };
   /** Item 8 -- the beam from its stack card to any point (the swing's path on the way). */
   routeTo?: (end: Point) => Route;
+  /** Spec 0181 (E3 A) -- a stack item's beam while another is in focus: drawn faint. */
+  faint?: boolean;
 }
 
 const refKey = (ref: TargetRef) => ("player" in ref ? `player:${ref.player}` : ref.object);
@@ -3662,6 +3671,7 @@ export function Board({
   restPause = NOT_PAUSED,
   quietStack,
   stackOwing = null,
+  stackMove = null,
   stackPay = null,
   stackPayLive = false,
   combat,
@@ -9977,6 +9987,22 @@ export function Board({
   // words come when it lands (a click hurries its arrival, and so them).
   const landed = (stack ?? []).filter((s) => !stackWaiting(s));
   const landedTotal = landed.reduce((n, s) => n + (s.count ?? 1), 0);
+  // Spec 0181 (E3 A, E4 a) -- the stack's words: who is who, what is what.
+  const speaker: Speaker = {
+    viewerSeat,
+    viewerName,
+    nameOf: (seat) => (seat === viewerSeat ? viewerName : opponentName),
+  };
+  const nameOfTarget = (id: string): Named | null => {
+    const card = byId.get(id);
+    if (card) return { name: card.name, seat: card.seat };
+    const entry = (stack ?? []).find((e) => e.id === id);
+    if (entry) return { name: entry.name, seat: entry.seat, onStack: true };
+    const pile = piled?.get(id);
+    return pile ? { name: pile.faceDown ? "a face-down card" : pile.name, seat: pile.seat } : null;
+  };
+  // Spec 0181 (E3 A) -- past what fits even as name bars: counted, "+N", on the last drawn strip.
+  const folded = Math.max(0, (stack ?? []).length - spot.length);
   const focus = stackFocus(stack, pointedOnStack ?? pointedStack);
   const shown = (stack ?? []).filter((s) => s.id === focus);
   // Spec 0100, item 5 -- the cards the focused entry aims at in a pile,
@@ -10000,10 +10026,15 @@ export function Board({
           : [];
       }),
     );
-  // Spec 0066, item 1 -- the stack card whose arrows show, once it has arrived.
-  let studAt = -1;
-  for (const s of shown) {
+  // Spec 0066, item 1 -- the stack cards whose arrows show, once arrived.
+  // Spec 0181 (Decision 46 E3 A, Standard 5 item 5) -- every drawn item's
+  // arrows, not only the focused one's: the focused (pointed, else front)
+  // bright and last (on top), the rest faint from their own studs.
+  const studs = new Set<number>();
+  const aiming = [...(stack ?? []).filter((s) => s.id !== focus && spotBox.has(s.id)), ...shown];
+  for (const s of aiming) {
     if (stackWaiting(s)) continue;
+    const faint = s.id !== focus;
     // From the spell's own card on the stack (the last drawn one, for an
     // object further down than the cards shown): its stud.
     const index = spotBox.has(s.id) ? spotIndex(s.id) : spot.length - 1;
@@ -10023,6 +10054,7 @@ export function Board({
       : undefined;
     // Spec 0100, item 7 -- whose it is, by its beam: yours gold, theirs blue-violet.
     const tone: BeamTone = s.seat !== undefined && s.seat !== viewerSeat ? "theirs" : "mine";
+    const dim = faint ? { faint } : {};
     // Item 3 -- kicked: a doubled beam.
     const doubled = !!s.extra?.includes("kicked");
     // Item 8 -- the one target that changed since the last board: its end swings.
@@ -10039,12 +10071,13 @@ export function Board({
       const onStack = "object" in t && !positions.has(t.object) ? spotIndex(t.object) : -1;
       if (onStack >= 0) {
         const beam = stackBeam(spot, start.at, onStack, g.cardH, gap);
-        add("target", s.id, refKey(t), beam.route, beam.aim, { tone });
+        add("target", s.id, refKey(t), beam.route, beam.aim, { tone, ...dim });
         continue;
       }
       const share = s.shares?.[refKey(t)];
       const look: BeamLook = {
         tone,
+        ...dim,
         ...(doubled ? { doubled } : {}),
         ...(share !== undefined ? { share } : {}),
       };
@@ -10134,7 +10167,7 @@ export function Board({
       for (const id of (s.hits ?? []).filter((h) => positions.has(h)).slice(0, HITS_DRAWN)) {
         const t = { object: id };
         const route = onto(start, t, clear, spot[index]);
-        add("target", s.id, id, route, aimOf(t, route), { tone });
+        add("target", s.id, id, route, aimOf(t, route), { tone, ...dim });
       }
     // Item 3 -- evoked: a grey beam to its caster's own graveyard tile.
     if (s.extra?.includes("evoked") && s.seat !== undefined) {
@@ -10149,11 +10182,12 @@ export function Board({
           { at: tile, r: g.cardH * 0.12 },
           {
             tone: "grey",
+            ...dim,
           },
         );
       }
     }
-    if (s.targets.length > 0 || s.hits?.length || s.extra?.includes("evoked")) studAt = index;
+    if (s.targets.length > 0 || s.hits?.length || s.extra?.includes("evoked")) studs.add(index);
   }
   // Spec 0082 -- a card of copies on its way aims from where it waits,
   // once it has peeled on (the target being picked shows no line yet).
@@ -10624,7 +10658,7 @@ export function Board({
                 </span>
               )}
               {/* Spec 0066, item 2 -- where its arrows leave from. */}
-              {!waiting && i === studAt && (
+              {!waiting && studs.has(i) && (
                 <span
                   className="bf-stack-stud"
                   data-stud="true"
@@ -10637,7 +10671,20 @@ export function Board({
                 {!waiting && <span className="bf-stack-n">{i + 1}</span>}
                 {s.caster && <img className="bf-stack-by" src={s.caster} alt="" />}
                 {s.count && <span className="bf-stack-many">×{s.count}</span>}
+                {/* Spec 0181 (E3 A) -- the oldest, past what fits: counted here, never silently gone. */}
+                {!waiting && folded > 0 && i === spot.length - 1 && (
+                  <span className="bf-stack-more" data-stack-more={folded}>
+                    +{folded}
+                  </span>
+                )}
               </span>
+              {/* Spec 0181 (Decision 46 E3 A) -- whose it is and what it aims
+                  at, on its strip under the name bar: "Pat's → Hill Giant". */}
+              {!waiting && (
+                <span className="bf-stack-aim" data-stack-aim={s.id} aria-hidden="true">
+                  <SaidParts parts={stripSaid(s, nameOfTarget, speaker)} />
+                </span>
+              )}
               {i === 0 && clock && clockMs !== undefined && !stackWaiting(s) && (
                 // Spec 0028 — the response window's auto-pass (GameScreen's
                 // RESPONSE_WINDOW_MS, 5 s), counting down round the card.
@@ -10674,12 +10721,33 @@ export function Board({
               zIndex: LEVEL.stackCaption,
             }}
           >
-            {/* Amendment 13 (item 12) -- one line, one style: what resolves
-                next, whose, and how many wait. The card's own plate says
-                what it does, so pointing adds nothing here. */}
-            <span className="bf-stack-next">
-              {stackCaption(landed, viewerSeat, landedTotal, spot.length, viewerName)}
+            {/* Spec 0181 (Decision 47 E4 a) -- a framed plaque: what resolves
+                next and at what, names in their owner's colour; then whose
+                move it is, with a white ring while your countdown runs. The
+                count is on the numbered badges and "+N" (Amendment 13 item
+                12's one line becomes these two). */}
+            <span className="bf-stack-next" data-stack-total={landedTotal}>
+              <SaidParts parts={nextSaid(landed[0]!, nameOfTarget, speaker)} />
             </span>
+            {moveSaid(stackMove) !== null && (
+              <span
+                className={`bf-stack-move${stackMove?.mine ? " bf-stack-move-mine" : ""}`}
+                data-stack-move={stackMove?.mine ? "mine" : "theirs"}
+              >
+                {stackMove?.mine && stackMove.countdown !== null && clock && (
+                  <svg
+                    key={clock}
+                    className="bf-stack-move-ring"
+                    viewBox="0 0 20 20"
+                    aria-hidden="true"
+                    style={{ ["--clock-ms" as string]: `${clockMs ?? 0}ms` }}
+                  >
+                    <circle cx="10" cy="10" r="8" pathLength={100} />
+                  </svg>
+                )}
+                {moveSaid(stackMove)}
+              </span>
+            )}
           </div>
         )}
         {/* Spec 0063 (R2): an attacked player's life circle glows, with
@@ -10772,7 +10840,7 @@ export function Board({
             return (
               <g
                 key={line.key}
-                className={`bf-line bf-line-${line.kind}`}
+                className={`bf-line bf-line-${line.kind}${line.look?.faint ? " bf-line-faint" : ""}`}
                 data-key={line.key}
                 data-line={line.kind}
                 data-from={line.from}

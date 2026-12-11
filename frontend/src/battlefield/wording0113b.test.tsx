@@ -7,19 +7,13 @@
 // of the rendered components.
 
 import { act, fireEvent, render } from "@testing-library/react";
+import { nextSaid, plain } from "./stackRead";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { geometry as layoutGeometry } from "./layout";
 import { EMPTY_LOBBY, type MatchView } from "../lobby";
 import { reduceMatch, type MatchState, type Snapshot, type SnapshotCard } from "../match";
 import { abilityParts } from "./abilities";
-import {
-  Board,
-  counterName,
-  counterWords,
-  makesWords,
-  stackCaption,
-  type BoardCard,
-} from "./Board";
+import { Board, counterName, counterWords, makesWords, type BoardCard } from "./Board";
 import { fanWords, FanMoreView } from "./FanCards";
 import { captionOf, manyOf, type Stand } from "./fights";
 import { ManaCost, ManaText } from "./ManaCost";
@@ -352,8 +346,11 @@ describe("the board's words", () => {
 
   it("W1-100: the line under the stack", () => {
     const theirs = { by: "Pat", kind: "trigger", name: "Soul Warden", seat: 2 };
-    expect(stackCaption([theirs, theirs, theirs], 1, 3, 2)).toBe(
-      "Next: Pat's trigger. Three on the stack, one not shown.",
+    // Spec 0181 (Decision 47 E4 a): the plaque names what is next; how many
+    // wait is on the numbered badges, the ones that do not fit on "+N".
+    const sp = { viewerSeat: 1, viewerName: null, nameOf: () => "Pat" };
+    expect(plain(nextSaid({ ...theirs, targets: [{ player: 1 }] }, () => null, sp))).toBe(
+      "Next: Pat's trigger, at you",
     );
   });
 

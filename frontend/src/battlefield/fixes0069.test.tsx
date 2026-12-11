@@ -79,7 +79,7 @@ const pair = (v: string | null) => v!.split(",").map(Number) as [number, number]
 describe("the beam and its ripple (F-0069-B, F-0069-C)", () => {
   it("at a card: the beam stops at its top edge, the ripple is on its picture, nothing runs over its name", () => {
     const c = render(board([shock, bolt])).container;
-    const line = c.querySelector<SVGGElement>('[data-line="target"]')!;
+    const line = c.querySelector<SVGGElement>('[data-line="target"]:not(.bf-line-faint)')!;
     expect(line.getAttribute("data-to")).toBe("card:202");
     // A beam: glow, body and flowing light -- no arrowhead, no rune circle.
     expect(line.querySelectorAll(".bf-beam-aura, .bf-beam-body, .bf-beam-flow")).toHaveLength(3);
@@ -114,7 +114,7 @@ describe("the beam and its ripple (F-0069-B, F-0069-C)", () => {
     for (const seat of [1, 2]) {
       const spell: StackView = { ...shock, targets: [{ player: seat }] };
       const c = render(board([spell])).container;
-      const line = c.querySelector<SVGGElement>('[data-line="target"]')!;
+      const line = c.querySelector<SVGGElement>('[data-line="target"]:not(.bf-line-faint)')!;
       const side = seat === s8.board.viewerSeat ? "viewer:life" : "opponent:life";
       const life = anchors(g)[side];
       const reach = LIFE_R * g.height + TIP_GAP * g.cardH;
@@ -147,7 +147,7 @@ describe("something on the stack as the target (F-0069-D)", () => {
       targets: [{ object: bolt.id }],
     };
     const c = render(board([counter, bolt])).container;
-    const line = c.querySelector<SVGGElement>('[data-line="target"]')!;
+    const line = c.querySelector<SVGGElement>('[data-line="target"]:not(.bf-line-faint)')!;
     expect(line.getAttribute("data-from")).toBe("stack:9");
     expect(line.getAttribute("data-to")).toBe(bolt.id);
     const spots = stackSpotBoxes(g, 2, STACK_READ_SCALE);
@@ -309,7 +309,7 @@ describe("reduce motion: still pictures (F-0069-H)", () => {
     expect(blade.querySelector(".bf-blade-body")).not.toBeNull();
     expect(blade.querySelectorAll("animateMotion, .bf-blade-ember")).toHaveLength(0);
     // The beam and the ripple's ring: there, still.
-    const beam = c.querySelector('[data-line="target"]')!;
+    const beam = c.querySelector('[data-line="target"]:not(.bf-line-faint)')!;
     expect(beam.querySelector(".bf-beam-body")).not.toBeNull();
     expect(beam.querySelectorAll(".bf-ripple circle")).toHaveLength(1);
     expect(beam.querySelectorAll(".bf-ripple-ring, .bf-ripple-spark, animateMotion")).toHaveLength(
