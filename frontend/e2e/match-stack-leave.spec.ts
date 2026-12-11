@@ -96,6 +96,9 @@ type Frame = {
   paying: Drawn | null;
   table: Drawn[];
   graves: Record<string, Box>;
+  /** Spec 0181's plaque under the stack, and the cost pips (paying card's or under the stack card). */
+  plaque: Box | null;
+  pips: Box | null;
 };
 
 /** From now on, every painted frame of [page] (spec 0184). */
@@ -124,6 +127,11 @@ const record = (page: Page) =>
         graves[tile.dataset["zoneTile"]!] = { x: r.x, y: r.y, w: r.width, h: r.height };
       }
       const pay = document.querySelector(".bf-pay-ability-card");
+      const box = (e: Element | null) => {
+        if (!e) return null;
+        const r = e.getBoundingClientRect();
+        return { x: r.x, y: r.y, w: r.width, h: r.height };
+      };
       w.s0184.push({
         t: performance.now() - t0,
         stack: [...document.querySelectorAll<HTMLElement>('button[data-zone="stack"]')].map((b) =>
@@ -142,6 +150,8 @@ const record = (page: Page) =>
           ),
         ].map((b) => drawn(b, b.dataset["objectId"] ?? "")),
         graves,
+        plaque: box(document.querySelector(".bf-stack-caption")),
+        pips: box(document.querySelector(".bf-owe-pips")),
       });
       if (w.s0184.length < 8000) requestAnimationFrame(tick);
     };
@@ -290,6 +300,8 @@ test("the same card leaves the stack (resolved, countered, a creature landing) a
     stripped: false,
     onStackSeen: false,
     payingSeen: null as null | { paying: Box; table: Box; stackScale: string },
+    plaqueOverlaps: [] as string[],
+    plaqueWithPips: 0,
     journeys: {} as Record<string, Journey | null>,
   };
   const seat = (page: Page) => (page === host ? "host" : "guest");
@@ -443,6 +455,19 @@ test("the same card leaves the stack (resolved, countered, a creature landing) a
           }
           if (st.phase === "equip") {
             await finish("ability", (seen, who) => {
+              const cut = (a: Box, b: Box) =>
+                Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x)) *
+                Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y));
+              for (const f of seen) {
+                if (!f.plaque) continue;
+                if (f.pips) st.plaqueWithPips += 1;
+                for (const [what, b] of [
+                  ["paying", f.paying],
+                  ["pips", f.pips],
+                ] as const)
+                  if (b && cut(f.plaque, b) > 1)
+                    st.plaqueOverlaps.push(`${who}:${what}@${Math.round(f.t)}`);
+              }
               if (who === "guest") {
                 // The guest never sees the host's payment card (it is the host's question).
                 const id = firstStack(seen);
@@ -780,6 +805,10 @@ test("the same card leaves the stack (resolved, countered, a creature landing) a
     expect(st.payingSeen, "the paying card was seen").toBeTruthy();
     expect(st.payingSeen!.stackScale).toContain("scale(2.25)");
     expect(j["guest:ability"], "the guest sees the Equip on the stack").toBeTruthy();
+    // The ability's card and its pips never under spec 0181's plaque.
+    expect(st.plaqueOverlaps, "frames where the plaque covers the paying card or its pips").toEqual(
+      [],
+    );
   } finally {
     console.log(`0184 game: ${JSON.stringify({ ...st, journeys: undefined })}`);
     console.log(`0184 journeys: ${JSON.stringify(st.journeys)}`);

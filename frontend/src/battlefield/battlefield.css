@@ -1383,11 +1383,12 @@
   position: absolute;
   inset: 0;
 }
-.bf-pay-ability > .bf-stack-owe,
-.bf-stack-owe.bf-owe-quiet {
+.bf-pay-ability > .bf-stack-owe {
   top: 103%;
   bottom: auto;
 }
+/* Landed on the stack, its last ball still flying: the pips at the card's
+   foot, where the pill was -- spec 0181's plaque is under the card. */
 .bf-pay-ability .bf-stack-owe-word,
 .bf-owe-quiet .bf-stack-owe-word {
   display: none;

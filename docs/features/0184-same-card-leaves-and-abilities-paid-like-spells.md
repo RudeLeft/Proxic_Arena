@@ -52,8 +52,10 @@ beam and ash), spec 0062 (each mana ball flies to the symbol it paid).
 - The paying card stays while the last mana ball lands (the same hold the pill had), then
   0.4 seconds more, so there is never a moment with neither card (the real game showed one such
   frame without it). A cancelled payment takes it away 0.4 seconds after the question.
-- Once the stack card has taken over, the ability's cost pips stay under it, without the words
-  "Still to pay", until the last ball has lit its pip.
+- Once the stack card has taken over, the ability's cost pips stay at the card's foot (where the
+  pill was), without the words "Still to pay", until the last ball has lit its pip. They are
+  never under spec 0181's plaque, which sits just under the card. The paying card itself is
+  drawn only while the stack is empty, so it never meets the plaque.
 - The ability's card shows "Ability" and what the ability does on its plate; when the payment
   question does not say what it does, the plate shows the card's name.
 - The paying card comes in with the stack's usual slide-in. It does not rise out of its source
@@ -113,5 +115,7 @@ The deck is `protocol/fixtures/stack-leave-deck` (CI builds the package).
 - The largest step between frames is a fast glide, not a jump: about 57 px for the creature
   and up to 79 px for the countered card. The 79 px was across a 56 ms frame, about three
   dropped frames.
+- After the rebase onto 0181 and 0182 the game ran once more on stack B and passed. In 118 frames
+  the plaque and the ability's pips showed together, and they never overlapped.
 - Frames and screenshots are kept in `local/notes/phase-12/shots/0184/` (git-ignored), with
   contact sheets `0184-strip-*.jpg`.
