@@ -197,13 +197,21 @@ test("0177: ordering and damage by clicking; the note clear of gems; the title a
     // 1. The 0176 note fix: the first card chosen (its gem), its neighbour
     // clicked though it can't be: the note sits clear of every gem and the card.
     const hexproof = "Hexproof: your spells and abilities can't target it.";
-    targets([ids[0]!], [], { unavailable: { [ids[1]!]: hexproof, [ids[2]!]: hexproof } });
+    const cannot = [ids[1]!, ids[2]!, ...theirs];
+    targets([ids[0]!], [], {
+      unavailable: Object.fromEntries(cannot.map((c) => [c, hexproof])),
+    });
     await expect(card(guest, ids[0]!)).toHaveAttribute("data-gem", "1", QUICK);
-    let wrong = ids[1]!;
-    if (!(await realClick(guest, card(guest, wrong)))) {
-      wrong = ids[2]!;
-      expect(await realClick(guest, card(guest, wrong))).toBe(true);
+    await shot(guest, "1a-guest-before-wrong-click.png");
+    // The first the window does not cover (it sits beside the card it points at).
+    let wrong = "";
+    for (const c of cannot) {
+      if (await realClick(guest, card(guest, c))) {
+        wrong = c;
+        break;
+      }
     }
+    expect(wrong, "a card that can't be chosen, really clicked").not.toBe("");
     const note = guest.locator("[data-wrong-note]");
     await expect(note).toHaveText(hexproof, QUICK);
     await expect(note).toHaveAttribute("data-placed", "true", QUICK);
@@ -349,6 +357,7 @@ test("0177: ordering and damage by clicking; the note clear of gems; the title a
     const minus = lifeGem.locator(".bf-gem-minus");
     await expect(minus).toHaveCSS("opacity", "1", QUICK);
     await shot(guest, "5c-guest-gem-minus.png");
+    // A real click where the − shows: the gem's own face, pointed at.
     expect(await realClick(guest, minus)).toBe(true);
     await expect(left).toHaveAttribute("data-left", "1", QUICK);
     await click(card(guest, theirs[1]!), "0");

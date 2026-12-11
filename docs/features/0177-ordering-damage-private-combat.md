@@ -52,8 +52,10 @@ coordinator is asking the owner.
 - The damage gem is the gold gem's cut in Standard 2's damage orange (named colours `attack`,
   `orange33..orange79`); while damage is dealt every gem on the table is the damage gem (the gold
   ones belong to other questions and are never shown with it).
-- The − shows when the gem is pointed at, at its bottom right; a click on the gem itself, or the
-  card, gives one more.
+- The − shows when the gem is pointed at, over the gem's own face (its number), so it never
+  covers the card's or the life's number; a click there takes one point back, and a click on the
+  card gives one more. (First tried at the bottom right: on stack B it sat over the life number,
+  and at the top left it went under the player panel's edge.)
 - Trample: Done stays dark while the player has points and a blocker has less than lethal, with
   the reason in the window. Divided damage: Done dark until each target has 1. Deathtouch and
   the rest are the game's to check (it asks again, the gems kept by what is being dealt).

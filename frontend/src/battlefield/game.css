@@ -2077,20 +2077,22 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 }
 .bf-gem-damage::after {
   box-shadow: 0 0 0 2px rgb(var(--c-attack-glow-rgb) / 80%);
+  /* The burst ring lies over the −: it must not take its click (stack B). */
+  pointer-events: none;
 }
+/* Pointed at, the gem's own face turns to the − (over its number): one
+   click there takes one point back; inside the gem, so it never covers the
+   card's or the life's own number and nothing beside it can hide it. */
 .bf-gem-minus {
   position: absolute;
-  right: -30%;
-  bottom: -30%;
-  width: 55%;
-  height: 55%;
+  inset: 16%;
   display: grid;
   place-items: center;
   border-radius: 50%;
   font-style: normal;
   font-family: var(--pa-card);
   font-weight: 700;
-  font-size: calc(var(--card-h) * 0.15);
+  font-size: calc(var(--card-h) * 0.2);
   line-height: 1;
   color: var(--c-attack-ink);
   background: var(--c-attack);
