@@ -669,3 +669,14 @@ before Forge goes further and uses Forge's own clean-up; no Forge patch. Modal t
 opponent chooses, spells cast by an effect, "choose up to" spells (Pass = zero modes) and later
 picks of "one or more" stay as today. A Mechanics Lab scenario guards Forge's step order on every
 Forge update.
+
+## Decision 56 — Release review of 1.97.0: three looks kept, the block clasp reworked
+
+**Owner, by prompt, 2026-12-11**, after 1.97.0 was released and the four looks were shown
+(`local/notes/phase-12/release-review/`): "I approve of all of these except for 1 clasp i dont like
+how it looks at all. we need to rework this". Kept as built: the close-up shows a given ability or a
+pairing both in its own section and in "Sigils on this card" (spec 0187); the stack plaque's three
+lines (spec 0181b); the close-up's "Damage (removed at cleanup)" line in orange (spec 0187). The blue
+block clasp (Decision 51 D8b, spec 0186) is to be reworked: research and a canvas (Canvas 14) first,
+then the owner's pick, then a spec. Blockers keep lining up with their attacker and their blue rims
+until then.
