@@ -148,6 +148,8 @@ close-up will carry the key in step c).
   F-0076-D); haste ignoring the worker's flag (F-0178-G); the bone rim gold (F-0178-A); haste put
   in the column (F-0178-B, G); the worker's `hasteMatters` ignoring "on the battlefield"
   (`MarksTest`).
+- **Worker and Lab**: the worker's 350 tests pass; every scenario in CI's Mechanics Lab list (82)
+  passed locally on this branch's worker.
 - **Real page** (stack B, 2026-12-11, passed): `e2e/match-sigils.spec.ts` -- a real game on the
   real server, the board said to both pages with the guest's own cards on the table (as spec
   0175's check): no `.bf-state` / `.bf-zone` word or column tooltip on either page; the attacker's
