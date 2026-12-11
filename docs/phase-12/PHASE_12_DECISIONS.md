@@ -649,3 +649,13 @@ needs a target, you pick the target when the trigger goes on the stack, with no 
 (603.3d); the one "no" is asked when it resolves, named for the effect ("Deal 1 damage" / "Don't
 deal 1 damage", 603.5). This is today's flow; spec 0175 removed the duplicate "no" buttons. Canvas
 10's "No thanks" at the target step is superseded.
+
+## Decision 54 — The two blocked clicks items: plan both
+
+**Owner, by prompt, 2026-12-11:** "Both, incl. engine change". Spec 0176 found two Standard 4 items
+that need more than the page: (1) Cancel at a spell's mode step ("Choose one" for Abrade), where the
+rules engine has already begun casting and has no clean way back; (2) taking back one land tapped for
+mana mid-payment (Cancel already untaps everything). Both are planned: the one-land take-back as its
+own spec in this release; the mode-step Cancel needs an engine change, researched first and shown to
+the owner (exactly what it touches) for a separate OK before any Forge patch (AGENTS Forge
+boundaries).
