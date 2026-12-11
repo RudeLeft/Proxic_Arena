@@ -148,3 +148,35 @@ question, window and choice, now and in future.
 9. **Rules safety:** the game alone decides legality, counts and refunds; nothing is skipped, chosen
    for the player, hidden or re-timed; hidden cards stay hidden; Standards 1-3 apply.
 10. **Not in this standard:** card states, tags, icons and the close-up (Gate 7).
+
+## Standard 5 — Casting a card and the stack (Gate 7a; Decisions 45-47, 2026-12-11)
+
+Canvas 11 and 11 v2. Research and film: `standards/GATE_7A_CASTING_STACK_PROPOSAL.md`. Binding on
+every spell, ability and trigger from the hand or table to the stack and off it, now and in future.
+
+1. **Kept:** the big casting card the mana pops into, and its floating while casting (Decision 45).
+2. **One card, one journey** (Decision 47 E1): no swap, dim, swell, vanish or fade-in. After paying,
+   the same card calms and glides at full strength onto its exact stack spot; nothing is blank between.
+   The countdown and its ring start when the card lands, never before.
+3. **Answering a stack item** (E1 A+): the big card floats beside the stack, never over it or its
+   caption; an aim line to the target; the target keeps its strip and the arrow after landing.
+4. **No fades, no jumps, one size** (Decision 46 E2): pointing over the stack fades nothing and brings
+   nothing forward; the big card steps aside only when a stack card must be chosen; the stack keeps
+   one size for both players.
+5. **A readable pile** (E3 A): each strip says whose it is and what it aims at; every item's arrow is
+   drawn (the front bright, the rest faint); many items fold into name bars with "+N", none hidden.
+   The other player's items have a **magenta** edge.
+6. **The plaque** (Decision 47 E4): under the stack, "Next: <item>, at <target>" and whose move it is,
+   in the window style, names in their owner's colour, a white countdown ring.
+7. **Leaving the stack** (E5 A): the resolving card's own card goes to where it goes (graveyard,
+   battlefield with its face, ash when countered), then the rest moves down.
+8. **The other player's cast** (E6 C): their back rises beside the stack (never over your spell),
+   turns over in place, and that same card settles in. Hidden cards stay hidden (spec 0044 kept).
+9. **Abilities and triggers** (E7 b): a small card paid like a spell at about 1.5× today's size, one
+   face throughout, then the same glide.
+10. **Plain bugs fixed regardless** (Canvas 11 E0): blank frames, the late countdown, their back over
+    your spell, Abrade's missing big card while choosing a mode, fades over cards you can't choose.
+11. **Safety:** timings never delay priority or the countdown wrongly (the worker's stack-rest
+    timings are re-measured with any change); transform/opacity only; no new per-snapshot data unless
+    measured (Phase 11); nothing jumps (Phase 10); Gate 6's far spot beside the stack stays clear;
+    Standards 1-4 apply.

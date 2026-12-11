@@ -527,3 +527,21 @@ very confusing to know what is happening."
   - E7: "It should stay like today but can we improve/align the mana payment method to closer match
     the big card payment style".
 - **E0** (plain bugs) is fixed whatever is chosen.
+
+## Decision 47 — Gate 7a, Canvas 11 v2: E1, E4, E7 answered
+
+**Owner, by prompt, 2026-12-11 (Canvas 11 v2).**
+- **E1 A+, the glide with the answer case:** after paying, the same big card calms and glides at full
+  strength onto its exact stack spot; the countdown starts when it lands. When the spell answers a
+  stack item (Counterspell at Pat's Shock), the big card floats beside the stack, never over it; a
+  gold aim line runs to the target, which glows as choosable; the click gives it the gold gem and the
+  arrow; after paying, the same card glides onto the top of the stack with its arrow on the target.
+  (The A+B "lands as a big front card" mix was not chosen: it covers nothing A+ misses and undoes E3 A.)
+- **E4 a, a framed plaque:** the two lines under the stack ("Next: Pat's Counterspell, at your
+  Shock" / "Your turn to respond · 4") sit in the game's window style with a thin inner line, card
+  names in their owner's colour (Pat's magenta, yours gold), a white countdown ring (not gold), and
+  "Pat may respond" with no ring on their move.
+- **E7 b, abilities paid like the big card at a slightly larger size:** an ability or trigger keeps a
+  small card (no big card), but pays like a spell (mana balls, cost pips lighting one by one, sway
+  and sparks, one face throughout) at about 1.5× today's size, then glides onto its stack spot with
+  only a slight grow.
