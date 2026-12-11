@@ -141,3 +141,31 @@ The deck is `protocol/fixtures/stack-leave-deck` (CI builds the package).
   The lands journey went stack then table, with a hand-over of 0 px, landedFirst true, and
   about 30 frames moving. The strip is in `local/notes/phase-12/shots/0184b/strip/`
   (`goblin-host-2849` to `-3910`).
+
+## 0184c: "host:counterspell: no jump between frames" on CI (2026-12-11)
+
+- **What failed.** CI run 48866173828 (main 59cd919b) failed `match-stack-hand-off`'s spec
+  0179 check on both tries. It measured 47.4 px, then 61.2 px, against a limit of 40 px
+  between frames.
+- **It was a fast glide read at CI's frame rate, not a snap.**
+  - Earlier main runs measured the same journey at 23.8 to 24.0 px, with one run at 39.7 px.
+    The same glide gave a different worst step, which is what dropped frames do.
+  - Locally the Counterspell's glide is one smooth eased curve, about 368 px long. It peaks
+    at about 1.45 px per ms, or 24-26 px in a 17 ms frame.
+  - A 47-61 px step therefore needs a 32-42 ms frame. The check already allowed frames up to
+    60 ms (STALL_MS). On CI the glide took 26 frames, against 34 locally, so its frames were
+    longer.
+  - CI frames were not downloaded. Lengthening frames locally with CPU throttling or a busy
+    main thread did not change the frame times.
+- **The check is now per frame time.** `journeyOf` in `frontend/e2e/match-stack-hand-off.spec.ts`
+  counts a step as px per 60 Hz frame:
+  - the formula is `px * 16.7 / max(frame ms, 16.7)`;
+  - frame times come from requestAnimationFrame's own time (`ft`), not from when the tick
+    ran;
+  - the limit stays 40;
+  - `jumpPx` and `jumpMs` are logged with it.
+  - No other spec asserts this measure. `match-cast-step-aside` already scales its allowance
+    by frame time, and `match-stack-leave` records jumps without asserting them.
+- **A real snap still fails.** With the glide's easing mutated to `steps(3, jump-none)`, the
+  card jumps 184 px in a 17 ms frame. The check read 177.5 and failed. With the mutation
+  reverted, the spec ran three times clean on stack B.

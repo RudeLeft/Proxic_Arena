@@ -122,6 +122,8 @@ type Cast = {
 type Slot = { id: string; x: number; y: number; w: number; h: number; o: number; z: string };
 type Frame = {
   t: number;
+  /** Spec 0184c: the frame's own time (requestAnimationFrame's), what its boxes were drawn for. */
+  ft?: number;
   flight: number | null;
   slots: number[];
   ring: boolean;
@@ -155,12 +157,13 @@ const record = (page: Page) =>
       const r = el.getBoundingClientRect();
       return { x: r.x, y: r.y, w: r.width, h: r.height };
     };
-    const tick = () => {
+    const tick = (frameTime: number) => {
       const flight = document.querySelector<HTMLElement>(".gs-cast-leaving");
       const slotEls = [...document.querySelectorAll<HTMLElement>(".bf-stack-slot")];
       const caption = document.querySelector(".bf-stack-caption");
       w.s0174.push({
         t: performance.now() - t0,
+        ft: frameTime - t0,
         flight: flight ? Number(getComputedStyle(flight).opacity) : null,
         slots: slotEls.map((s) => Number(getComputedStyle(s).opacity)),
         // Spec 0181: the countdown ring is the plaque's.
@@ -212,8 +215,16 @@ type Journey = {
   elements: number;
   /** Frames between its first and last with it missing. */
   gaps: number;
-  /** The biggest move of its centre between two frames, px. */
+  /**
+   * Spec 0184c -- the biggest move of its centre between two frames, px, per
+   * 60 Hz frame: a step across a longer frame counts for its share of one
+   * (47 px over 33 ms is 24 px a frame, the glide's own speed). A snap still
+   * shows: it is far more than a frame's worth at any frame time.
+   */
   jump: number;
+  /** That step as drawn (px) and the frame time it took (ms), for the log. */
+  jumpPx: number;
+  jumpMs: number;
   /** The biggest change of its width between two frames, as a share. */
   grow: number;
   /** The weakest it was drawn while not rising in (after its first solid frame). */
@@ -233,6 +244,8 @@ type Journey = {
  * the card's motion: a jump is read only between frames drawn closer.
  */
 const STALL_MS = 60;
+/** Spec 0184c -- one frame at 60 Hz, ms: [Journey.jump] is per this long. */
+const FRAME_MS = 1000 / 60;
 /**
  * Spec 0179 -- a casting card's journey through the frames: by the card's id
  * on the casting element ([card]), until it is gone, ending on [stackId].
@@ -252,6 +265,8 @@ function journeyOf(seen: Frame[], card: string): Journey | null {
   const from = Math.max(first, set > 0 ? set - 1 : last);
   let gaps = 0;
   let jump = 0;
+  let jumpPx = 0;
+  let jumpMs = 0;
   let grow = 0;
   let weakest = 1;
   let solid = false;
@@ -270,10 +285,12 @@ function journeyOf(seen: Frame[], card: string): Journey | null {
     const p = at[i - 1];
     if (i > from && p && seen[i]!.t - seen[i - 1]!.t > STALL_MS) stalls += 1;
     else if (i > from && p) {
-      jump = Math.max(
-        jump,
-        Math.hypot(c.x + c.w / 2 - p.x - p.w / 2, c.y + c.h / 2 - p.y - p.h / 2),
-      );
+      const px = Math.hypot(c.x + c.w / 2 - p.x - p.w / 2, c.y + c.h / 2 - p.y - p.h / 2);
+      const f = seen[i]!;
+      const q = seen[i - 1]!;
+      const ms = f.ft !== undefined && q.ft !== undefined ? f.ft - q.ft : f.t - q.t;
+      const perFrame = (px * FRAME_MS) / Math.max(ms, FRAME_MS);
+      if (perFrame > jump) [jump, jumpPx, jumpMs] = [perFrame, px, ms];
       grow = Math.max(grow, Math.abs(c.w - p.w) / p.w);
     }
     if (c.turning && c.back) {
@@ -315,6 +332,8 @@ function journeyOf(seen: Frame[], card: string): Journey | null {
     elements,
     gaps,
     jump,
+    jumpPx,
+    jumpMs,
     grow,
     weakest,
     landing,
@@ -882,7 +901,7 @@ test("the cast card lands solid, the countdown starts on landing, their back wai
       expect(j, `${key}: its casting card was drawn`).not.toBeNull();
       expect(j!.elements, `${key}: one element all the way`).toBe(1);
       expect(j!.gaps, `${key}: no frame without it until it landed`).toBe(0);
-      expect(j!.jump, `${key}: no jump between frames (px)`).toBeLessThan(40);
+      expect(j!.jump, `${key}: no jump between frames (px per 60 Hz frame)`).toBeLessThan(40);
       expect(j!.grow, `${key}: no sudden size change between frames`).toBeLessThan(0.12);
       expect(j!.weakest, `${key}: solid as it travels`).toBeGreaterThan(0.99);
       expect(j!.travelFrames, `${key}: seen travelling, frame by frame`).toBeGreaterThan(8);
