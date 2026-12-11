@@ -2132,7 +2132,7 @@ img.bf-makes-pip {
   /* The same ring as a lit sigil or tab: the bone glow alone barely shows on the bar. */
   outline: 2px solid var(--c-bone);
   outline-offset: 1px;
-  border-radius: 3px;
+  border-radius: 2px;
 }
 /* Spec 0182 (Decision 50 D4) -- a rare counter kind: its word, not two
    letters, on a pill as wide as the word. */
