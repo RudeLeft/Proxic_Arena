@@ -14,6 +14,18 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class MarksTest {
 
     @Test
+    void hasteMattersOnlyOnTheTurnItCameUnderControlOnTheBattlefield() {
+        // Spec 0178: a hasty creature cast this turn.
+        assertTrue(Marks.hasteMatters(true, true, false));
+        // Without haste it is sick: the zZz, not haste.
+        assertFalse(Marks.hasteMatters(true, true, true));
+        // A turn later haste no longer matters.
+        assertFalse(Marks.hasteMatters(true, false, false));
+        // In the hand Forge still says "first turn": never.
+        assertFalse(Marks.hasteMatters(false, true, false));
+    }
+
+    @Test
     void onlyWhatTheFaceDoesNotPrintIsGained() {
         // Run Amok on Grizzly Bears: trample is gained.
         assertEquals(List.of("Trample"), Marks.gainedTitles(List.of("Trample"), Set.of()));

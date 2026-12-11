@@ -1173,6 +1173,12 @@ final class ViewerSnapshot {
             // A creature that cannot attack yet looks identical
             // to one that can, and the difference decides turns.
             entry.addProperty("sick", view.isSick());
+            // Spec 0178 (Decision 49 D1) -- haste is shown only on the
+            // turn it matters: it came under its controller's control this
+            // turn and haste lets it attack anyway. Sent only then.
+            if (Marks.hasteMatters(card.isInPlay(), view.isFirstTurnControlled(), view.isSick())) {
+                entry.addProperty("hasty", true);
+            }
             entry.addProperty("attacking", view.isAttacking());
             entry.addProperty("blocking", view.isBlocking());
         }

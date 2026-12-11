@@ -75,6 +75,10 @@ function draw(battlefield: BoardCard[]) {
     .container;
 }
 
+/** Spec 0178 -- what pointing at each piece of a card's column says, bottom up. */
+const notes = (card: HTMLElement) =>
+  [...card.querySelectorAll<HTMLElement>(".bf-badges .bf-badge-at")].map((a) => a.dataset.note);
+
 const cardOf = (c: HTMLElement, id: string) =>
   c.querySelector<HTMLElement>(`button[data-object-id="${id}"]`)!;
 
@@ -117,7 +121,9 @@ describe("spec 0076 -- counters and the Ring-bearer as pictures", () => {
     expect(badge.querySelector(".bf-badge-n")!.textContent).toBe("1");
   });
 
-  it("F-0076-B: four or more kinds -- three badges, then '··· N'; pointing lists all", () => {
+  // Spec 0178: the fold is "+N" (a dark round with the count), and pointing
+  // at each piece of the column says its own words (the one tooltip is gone).
+  it("F-0076-B: four or more kinds -- three badges, then '+N'; pointing says each", () => {
     const angel = permanent({
       name: "Serra Angel",
       counters: [
@@ -133,15 +139,13 @@ describe("spec 0076 -- counters and the Ring-bearer as pictures", () => {
     expect(badges.map((b) => b.dataset.counter)).toEqual(["CHARGE", "STUN", "OIL", "more"]);
     const more = badges[3]!;
     expect(more.classList.contains("bf-badge-more")).toBe(true);
-    expect(more.querySelector(".bf-badge-n")!.textContent).toBe("2");
-    expect(more.querySelectorAll("svg circle")).toHaveLength(3);
-    const title = card.querySelector(".bf-badges")!.getAttribute("title")!.split("\n");
-    expect(title).toEqual([
-      "four charge counters",
-      "three stun counters",
-      "two oil counters",
-      "a shield counter",
-      "a time counter",
+    expect(more.querySelector(".bf-badge-n")!.textContent).toBe("+2");
+    expect(card.querySelector(".bf-badges")!.getAttribute("title")).toBeNull();
+    expect(notes(card)).toEqual([
+      "Four charge counters",
+      "Three stun counters",
+      "Two oil counters",
+      "Two more",
     ]);
     // Three kinds exactly: no fold.
     const three = permanent({
@@ -154,16 +158,18 @@ describe("spec 0076 -- counters and the Ring-bearer as pictures", () => {
     expect(cardOf(draw([three]), three.id).querySelector(".bf-badge-more")).toBeNull();
   });
 
-  it("F-0076-C: the Ring-bearer is a gold ring in a gold-rimmed square, no word", () => {
+  // Spec 0178: the Ring-bearer is a sigil now -- the ring picture, a bone rim (never gold).
+  it("F-0076-C: the Ring-bearer is the ring sigil, bone-rimmed, no word", () => {
     const frodo = permanent({ name: "Frodo, Sauron's Bane", ringBearer: true });
     const card = cardOf(draw([frodo]), frodo.id);
     const ring = card.querySelector(".bf-badges .bf-mark.bf-mark-ring")!;
     expect(ring).not.toBeNull();
-    expect(ring.querySelectorAll("svg ellipse")).toHaveLength(2);
+    expect(ring.querySelectorAll("svg circle")).toHaveLength(2);
+    expect(ring.getAttribute("data-rim")).toBe("bone");
     expect(ring.textContent).toBe("");
     expect(card.querySelector(".bf-ring")).toBeNull();
     expect(card.textContent).not.toContain("Ring-bearer");
-    expect(card.querySelector(".bf-badges")!.getAttribute("title")).toBe("Ring-bearer");
+    expect(notes(card)).toEqual(["Ring-bearer"]);
     expect(card.getAttribute("aria-label")).toContain("Ring-bearer");
   });
 
@@ -190,7 +196,7 @@ describe("spec 0076 -- counters and the Ring-bearer as pictures", () => {
     expect(lead.querySelector(".bf-pile")!.textContent).toBe("×3");
     expect(lead.querySelector(".bf-badge-n")!.textContent).toBe("1");
     // Per card: the pile's badge says "on each".
-    expect(lead.querySelector(".bf-badges")!.getAttribute("title")).toBe("a +1/+1 counter on each");
+    expect(notes(lead)).toEqual(["A +1/+1 counter on each"]);
     const land = cardOf(c, saga.id);
     expect(land.querySelector(".bf-makes")).not.toBeNull();
     // Loyalty stays the planeswalker's number, never a badge.
@@ -223,10 +229,11 @@ describe("spec 0076 -- counters and the Ring-bearer as pictures", () => {
         new RegExp(`\\n\\s*${prop}: calc\\(var\\(--card-h\\) \\* ([0-9.]+)\\)`).exec(body)![1],
       );
     const px = 1 / 96;
-    const tag = 0.07 * 1.44 + 2 * px; // .bf-state: font 0.07, padding 0.22em, borders
-    expect(rule(".bf-state")).toMatch(/top: 50%/);
-    expect(STATE_BAND[0]).toBeLessThanOrEqual(0.5 - tag / 2);
-    expect(STATE_BAND[1]).toBeGreaterThanOrEqual(0.5 + tag / 2);
+    const tag = 0.07 * 1.44 + 2 * px; // .bf-pile: font 0.07, padding 0.22em, borders
+    // Spec 0178: the middle strip is sigils (MARK_H tall), centred.
+    expect(rule(".bf-strip")).toMatch(/top: 50%/);
+    expect(STATE_BAND[0]).toBeLessThanOrEqual(0.5 - MARK_H / 2);
+    expect(STATE_BAND[1]).toBeGreaterThanOrEqual(0.5 + MARK_H / 2);
     const zz = rule(".bf-zz");
     expect(ZZZ_BAND[0]).toBeLessThanOrEqual(1 - frac(zz, "top") - frac(zz, "height"));
     expect(ZZZ_BAND[1]).toBeGreaterThanOrEqual(1 - frac(zz, "top"));
@@ -237,7 +244,8 @@ describe("spec 0076 -- counters and the Ring-bearer as pictures", () => {
     expect(BADGE_FLOOR_MANA).toBeGreaterThanOrEqual(0.18 + 0.13 + 2 * 0.02 + 2 * px);
     expect(frac(rule(".bf-badge"), "height")).toBe(BADGE_H);
     expect(rule(".bf-badge-n")).toMatch(/calc\(var\(--card-h\) \* 0\.098\)/);
-    expect(frac(rule(".bf-mark"), "width")).toBe(MARK_H);
+    expect(rule(".bf-mark")).toMatch(/width: calc\(var\(--card-h\) \* var\(--sigil-h, 0\.17\)\)/);
+    expect(MARK_H).toBe(0.17);
 
     // Where each badge stands, read back from the page: no badge in a band
     // a mark on that card has, none above the roof, none over another.
@@ -246,7 +254,10 @@ describe("spec 0076 -- counters and the Ring-bearer as pictures", () => {
         let top = 0;
         return [...col.querySelectorAll<HTMLElement>(".bf-badge-at")].map((at) => {
           const below = Number(/\* (-?[0-9.]+)\)/.exec(at.style.marginBottom)![1]);
-          const h = at.querySelector(".bf-mark") ? MARK_H : BADGE_H;
+          const sigil = Number(
+            col.closest<HTMLElement>(".bf-badges")!.style.getPropertyValue("--sigil-h"),
+          );
+          const h = at.querySelector(".bf-mark, .bf-badge-more") ? sigil : BADGE_H;
           const y = top + below;
           top = y + h;
           return { column, y, top: y + h, below };
@@ -284,7 +295,9 @@ describe("spec 0076 -- counters and the Ring-bearer as pictures", () => {
       ],
     });
     const attacking = cardOf(draw([corpse]), corpse.id);
-    expect(attacking.querySelector(".bf-state")!.textContent).toBe("Attacking");
+    expect(attacking.querySelector(".bf-strip")!.getAttribute("data-strip")).toBe(
+      "attacking tapped",
+    );
     const placed = clear(attacking, [STATE_BAND], BADGE_FLOOR, BADGE_ROOF);
     expect(placed).toHaveLength(4);
     expect(placed.map((b) => b.column)).toEqual([0, 0, 1, 1]);
@@ -324,14 +337,13 @@ describe("spec 0076 -- counters and the Ring-bearer as pictures", () => {
       });
     const tight = draw([crowd(), crowd()]).querySelector<HTMLElement>('button[data-pile="2"]')!;
     clear(tight, [STATE_BAND, ZZZ_BAND], BADGE_FLOOR, BADGE_ROOF_PILE);
-    expect(tight.querySelector(".bf-badge-more .bf-badge-n")!.textContent).toBe("3");
+    expect(tight.querySelector(".bf-badge-more .bf-badge-n")!.textContent).toMatch(/^\+[1-4]$/);
     expect(
       placeBadges([BADGE_H, BADGE_H, BADGE_H], {
         pile: true,
         mana: false,
         state: true,
         zzz: true,
-        zone: false,
       }),
     ).toBeNull();
   });
@@ -352,7 +364,8 @@ describe("spec 0076 -- counters and the Ring-bearer as pictures", () => {
     const words =
       "two +1/+1 counters, the last from Ajani's Pridemate's trigger: Pat gained 1 life (Soul Warden)";
     const card = cardOf(draw([mate]), mate.id);
-    expect(card.querySelector(".bf-badges")!.getAttribute("title")).toBe(words);
+    // Spec 0178: each piece of the column has its own note (data-note).
+    expect(notes(card)).toEqual([words.charAt(0).toUpperCase() + words.slice(1)]);
 
     const snap = {
       ...mate,

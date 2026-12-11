@@ -166,8 +166,11 @@ test("counters, triggers and reveals say what happened", async ({ browser }) => 
             /^\d+$/,
           );
           await expect(chip).not.toContainText("+1/+1");
-          await expect(chip).toHaveAttribute(
-            "title",
+          // Spec 0178: the badge's own note (what pointing at it says).
+          await expect(
+            chip.locator('.bf-badge-at:has([data-counter="P1P1"])').first(),
+          ).toHaveAttribute(
+            "data-note",
             /Ajani's Pridemate's trigger: .* gained 1 life \(Soul Warden\)/,
           );
           await chip.hover(SOON).catch(() => undefined);

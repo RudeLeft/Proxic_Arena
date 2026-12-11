@@ -5,6 +5,9 @@
 // the battlefield, in the hand, on the stack, on a life total and on a
 // window's tile; the window says "1 of 2". A pick is never drawn like a state
 // (Standard 6 item 1): it is a gem, never a word tag.
+//
+// Spec 0178 (Standard 6 item 8) -- chosen with no number (Phase 9 Amendment
+// 17's "Target", a window's "Chosen"): the same gem with a tick.
 
 import { COLOUR } from "./colours";
 
@@ -16,12 +19,17 @@ export function PickGem({
   n,
   corner,
 }: {
-  n: number;
+  /** Its number (1 = chosen first); none: a tick. */
+  n?: number | undefined;
   /** Where it sits on its card (game.css): the battlefield's top left, the hand's top middle. */
   corner?: "top-left" | "top" | undefined;
 }) {
   return (
-    <span className={`bf-gem${corner ? ` bf-gem-${corner}` : ""}`} data-gem={n} aria-hidden="true">
+    <span
+      className={`bf-gem${corner ? ` bf-gem-${corner}` : ""}`}
+      data-gem={n ?? "tick"}
+      aria-hidden="true"
+    >
       <svg viewBox="0 0 24 24">
         <path d={OUTLINE} fill={COLOUR.gold53} stroke={COLOUR.gold96} strokeWidth="1.2" />
         <path d="M12 1.5 L19.4 4.6 L16.5 7.5 L12 5.6 L7.5 7.5 L4.6 4.6 Z" fill={COLOUR.gold91} />
@@ -33,7 +41,20 @@ export function PickGem({
         />
         <path d={TABLE} fill={COLOUR.gold} />
       </svg>
-      <b>{n}</b>
+      {n !== undefined ? (
+        <b>{n}</b>
+      ) : (
+        <svg className="bf-gem-tick" viewBox="0 0 24 24">
+          <path
+            d="M7.5 12.5l3 3 6-6.5"
+            fill="none"
+            stroke={COLOUR.mainInk}
+            strokeWidth="2.6"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+      )}
     </span>
   );
 }

@@ -75,10 +75,15 @@ describe("F-0171-B one colour, one meaning (Decisions 25 and 26)", () => {
     expect(COLOUR.windowEdge).toBe("#3a4a42");
   });
 
-  it("the ATTACKING tag is orange, not the TARGET tag's gold", () => {
-    expect(rule(BOARD, ".bf-state-attacking")).toContain("background: var(--c-attack);");
-    expect(rule(BOARD, ".bf-state-target")).toContain("background: var(--c-gold-edge);");
-    expect(rule(BOARD, ".bf-state-blocking")).toContain("background: var(--c-block-tag);");
+  // Spec 0178 (Decisions 50-51): the word tags became state sigils -- the
+  // attacking sigil's rim is orange, the blocking one's blue, tapped grey;
+  // "Target" is the gold gem with a tick. No sigil rim is gold.
+  it("the attacking sigil is orange, blocking blue, tapped grey; no sigil rim is gold", () => {
+    expect(rule(BOARD, ".bf-rim-orange")).toContain("--rim: var(--c-attack);");
+    expect(rule(BOARD, ".bf-rim-block")).toContain("--rim: var(--c-block);");
+    expect(rule(BOARD, ".bf-rim-tapped")).toContain("--rim: var(--c-grey-62);");
+    expect(BOARD).not.toMatch(/\.bf-state[\s,{-]/);
+    expect(BOARD).not.toMatch(/--rim: var\(--c-gold/);
   });
 
   it("the other player's beam, strike and corners are magenta; nothing is periwinkle", () => {

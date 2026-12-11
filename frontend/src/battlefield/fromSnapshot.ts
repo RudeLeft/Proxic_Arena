@@ -640,6 +640,7 @@ function toBoardCard(
     // abilities, and the cards it holds in exile.
     ...(card.gained?.length ? { gained: card.gained } : {}),
     ...(card.unblockable ? { unblockable: true } : {}),
+    ...(card.hasty ? { hasty: true } : {}),
     ...(card.lostAbilities ? { lostAbilities: true } : {}),
     ...(holding.length > 0 ? { holding } : {}),
     // Spec 0082 -- prepared: the gold square with its spell's picture.

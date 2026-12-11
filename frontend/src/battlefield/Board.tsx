@@ -304,6 +304,7 @@ import { GHOST_AT as UMBRA_GHOST_AT, umbraGhostBox, umbraMarks, umbraTimes } fro
 import { payWords, type PayMark, type PayTone } from "./payPicks";
 import { PaySign } from "./PaySign";
 import { PickGem } from "./PickGem";
+import { HasteSigil, sigilH, StateStrip } from "./SigilParts";
 import {
   BADGE_FLOOR,
   CardBadges,
@@ -314,7 +315,7 @@ import {
   TWIN,
   type GoneMark,
 } from "./CardBadges";
-import { cardMarks, HEX_MARK, MarkIcon, type CardMark } from "./marks";
+import { cardMarks, HEX_MARK, MarkIcon, stripSigils, type CardMark } from "./marks";
 import {
   FREED_WAIT_MS,
   HELD_ARC,
@@ -1246,6 +1247,11 @@ function flies(card: BoardCard): boolean {
 }
 
 /** Came in this turn and cannot attack yet: not with haste. */
+/** Spec 0178 -- haste matters this turn (the worker's `hasty`): its sigil stands where the zZz would. */
+function hasty(card: BoardCard): boolean {
+  return card.hasty === true && !card.faceDown && !sick(card);
+}
+
 function sick(card: BoardCard): boolean {
   return (
     card.sick === true &&
@@ -2459,6 +2465,8 @@ interface TableCardKey {
   zzStep: boolean;
   gone: readonly GoneMark[] | undefined;
   onGone: (key: string) => void;
+  /** Spec 0178 -- how tall it is drawn, in pixels (its sigils never go under 20 px). */
+  drawnH: number;
   artUrl: (art: string) => string;
   onPick: ((objectId: string, members?: readonly string[]) => void) | undefined;
   onInspect: ((objectId: string) => void) | undefined;
@@ -2529,6 +2537,8 @@ function tableCard(k: TableCardKey): { drawn: Drawn; content: ReactNode } {
   const pt = figure(lead);
   // Spec 0085 (4 A) -- the cards it holds in exile, each a picture tab.
   const holding = lead.holding ?? [];
+  // Spec 0178 -- the middle strip: attacking or blocking, and tapped.
+  const strip = stripSigils(lead);
   const handlers = actHandlers(k.act.pickId, [...k.ids], k.onPick, k.onInspect);
   // Spec 0090 (2): its glow, and (3) a flyer's hover classes. Spec 0108,
   // items 8/9: the classes and the clock are its wrapper's (`.bf-flight`),
@@ -2614,42 +2624,28 @@ function tableCard(k: TableCardKey): { drawn: Drawn; content: ReactNode } {
             ) : (
               <CardFace {...drawn} />
             )}
-            {/* Spec 0076 -- its counters and the Ring-bearer as badges, low
-              on the left; pointing says spec 0045's words. They keep
-              clear of everything else on the card (item 5): the state
-              word, the x N, a land's mana symbols, the zZz. */}
+            {/* Spec 0076, spec 0178 -- its counters and sigils in the left
+              column, low on the left; pointing at one says what it is. They
+              keep clear of everything else on the card (item 5): the middle
+              strip, the x N, a land's mana symbols, the zZz or haste. */}
             <CardBadges
               card={lead}
               artUrl={k.artUrl}
               gone={k.gone}
               onGone={k.onGone}
               pile={count > 1}
+              drawnH={k.drawnH}
               room={{
                 pile: count > 1,
                 mana: Boolean(lead.makes && lead.makes.length > 0 && !lead.faceDown),
-                state: Boolean(
-                  (k.act.chosen && k.act.gem === undefined) ||
-                  lead.blocking ||
-                  lead.attacking ||
-                  lead.tapped,
-                ),
-                zzz: sick(lead),
-                zone: Boolean(lead.sector || lead.sprocket),
+                state: strip.length > 0,
+                zzz: sick(lead) || hasty(lead),
               }}
             />
-            {k.act.chosen && k.act.gem === undefined ? (
-              // Phase 9 Amendment 17: already chosen for the spell being cast.
-              // Spec 0175 (Decision 36; Standard 6 item 8): the gold gem
-              // stands for it whenever the pick has its number.
-              <span className="bf-state bf-state-target">Target</span>
-            ) : lead.blocking ? (
-              // Phase 10 A-12: blue, on a blocker standing facing its attacker.
-              <span className="bf-state bf-state-blocking">Blocking</span>
-            ) : lead.attacking ? (
-              <span className="bf-state bf-state-attacking">Attacking</span>
-            ) : lead.tapped ? (
-              <span className="bf-state">Tapped</span>
-            ) : null}
+            {/* Spec 0178 (Decision 51 D8a) -- attacking, blocking and tapped as
+              state sigils in the middle strip, side by side: no word is
+              written across the card. */}
+            <StateStrip marks={strip} h={sigilH(k.drawnH)} />
             {shownCount > 1 && <span className="bf-pile">×{shownCount}</span>}
             {/* Spec 0046 -- what a land makes, as mana symbols. */}
             {lead.makes && lead.makes.length > 0 && !lead.faceDown && (
@@ -2684,8 +2680,8 @@ function tableCard(k: TableCardKey): { drawn: Drawn; content: ReactNode } {
                 <i style={zzDelay(lead.id, 2, k.zzStep)}>z</i>
               </span>
             )}
-            {lead.sector && <span className="bf-zone">{lead.sector}</span>}
-            {lead.sprocket && <span className="bf-zone">Sprocket {lead.sprocket}</span>}
+            {/* Spec 0178 (Decision 49 D1) -- haste on the turn it matters, where the zZz would be. */}
+            {hasty(lead) && <HasteSigil h={sigilH(k.drawnH)} />}
           </button>
           {/* Spec 0090 (2): its glow, over its edge, as its shadow was. */}
           {breathes && <Breath style={breathStyle(lead.id, flies(lead))} />}
@@ -2698,6 +2694,9 @@ function tableCard(k: TableCardKey): { drawn: Drawn; content: ReactNode } {
             beside the card on its top left, as the pay sign is. Spec 0176: a
             pile with several selected to attack keeps its "✓ 2" seal instead. */}
           {k.act.gem !== undefined && !(k.act.marks > 0 && count > 1) && <PickGem n={k.act.gem} />}
+          {/* Spec 0178 (Standard 6 item 8) -- chosen with no number (Phase 9
+            Amendment 17's "Target"): the gold gem with a tick, never a word. */}
+          {k.act.chosen && k.act.gem === undefined && <PickGem />}
           {/* Amendment 13 (item 10): the seal hangs over the card's corner, so
             it sits beside the card, which clips what crosses its edge. */}
           {k.act.marks > 0 && (k.act.gem === undefined || count > 1) && (
@@ -4392,6 +4391,7 @@ export function Board({
         zzStep,
         gone: goneMarks.get(lead.id),
         onGone: dropGoneMark,
+        drawnH: (pinned?.get(lead.id) ?? slot.box).h,
         artUrl,
         onPick: onPick ? pickNow : undefined,
         onInspect: onInspect ? inspectNow : undefined,
@@ -11391,7 +11391,7 @@ function FightMarkDrawn({ mark, done }: { mark: FightMark; done: () => void }) {
   return (
     <div
       ref={ref}
-      className={`bf-fight-${mark.kind}${mark.kind === "caption" ? " pa-visually-hidden" : ""}${mark.kind === "riser" && mark.markOf?.icon === "lost" ? " bf-fight-riser-lost" : ""}${mark.deathtouch ? " bf-fight-deathtouch" : ""}${mark.poison ? " bf-fight-poisoned" : ""}${mark.tone ? ` bf-fight-${mark.tone}` : ""}`}
+      className={`bf-fight-${mark.kind}${mark.kind === "caption" ? " pa-visually-hidden" : ""}${mark.kind === "riser" && mark.markOf?.sigil === "lost" ? " bf-fight-riser-lost" : ""}${mark.deathtouch ? " bf-fight-deathtouch" : ""}${mark.poison ? " bf-fight-poisoned" : ""}${mark.tone ? ` bf-fight-${mark.tone}` : ""}`}
       data-fight={mark.kind}
       // Spec 0107 (owner: "remove any captions") -- a fight's words are for
       // screen readers only: never over the table.

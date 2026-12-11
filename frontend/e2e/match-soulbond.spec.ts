@@ -93,7 +93,11 @@ const seenOn = (page: Page) =>
       out.ids[name] = b.dataset.objectId ?? "";
       out.marks[name] = !!b.querySelector('[data-mark="paired"]:not([data-leaving="true"])');
       out.lifted[name] = b.dataset.lifted === "true";
-      out.words[name] = b.querySelector<HTMLElement>(".bf-badges")?.title ?? "";
+      // Spec 0178: each sigil's own note (what pointing at it says).
+      out.words[name] = [...b.querySelectorAll<HTMLElement>(".bf-badges .bf-badge-at")]
+        .filter((a) => !a.querySelector('[data-leaving="true"]'))
+        .map((a) => a.dataset.note ?? "")
+        .join(" | ");
     }
     return out;
   });

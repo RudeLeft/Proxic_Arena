@@ -329,7 +329,8 @@ describe("mana said in words", () => {
 // --- The board ---------------------------------------------------------------------------
 
 describe("the board's words", () => {
-  it("W1-099: the state tags are words, not code-like capitals", () => {
+  // Spec 0178 (Decision 51 D8a): the tags are state sigils now; their words are the notes.
+  it("W1-099: the state tags are sigils whose notes are words, not code-like capitals", () => {
     const c = render(
       <Board
         battlefield={[
@@ -341,7 +342,10 @@ describe("the board's words", () => {
         artUrl={(a) => a}
       />,
     ).container;
-    const tags = [...c.querySelectorAll(".bf-state")].map((t) => t.textContent);
+    expect(c.querySelectorAll(".bf-state")).toHaveLength(0);
+    const tags = [...c.querySelectorAll<HTMLElement>(".bf-strip .bf-mark")].map(
+      (t) => t.dataset.note,
+    );
     expect(tags).toContain("Attacking");
     expect(tags).toContain("Tapped");
   });
@@ -430,8 +434,9 @@ describe("the board's words", () => {
         artUrl={(a) => a}
       />,
     ).container;
-    expect(c.querySelector(".bf-badges")!.getAttribute("title")).toBe(
-      "Two regeneration shields: the next time it would be destroyed, it taps instead",
+    // Spec 0178: the sigil's note says it (its title; the line says what it does).
+    expect(c.querySelector<HTMLElement>(".bf-badges .bf-badge-at")!.dataset.note).toBe(
+      "Two regeneration shields",
     );
   });
 

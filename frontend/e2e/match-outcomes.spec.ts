@@ -5,8 +5,9 @@
 //    deathtouch) and the guest REALLY clicks Youthful Knight (printed first
 //    strike) to block it. On both pages the gold squares are on as the
 //    attack is declared -- deathtouch on the Rats, first strike on the
-//    Knight, a creature the game offers as a blocker -- and gone once combat
-//    is over.
+//    Knight, a creature the game offers as a blocker. Spec 0178 (Decision
+//    49 D1): they are sigils now and stay after combat (the Knight's first
+//    strike is still there once the Rats are gone).
 // 2. Didn't happen (item 2), after step 3: the host activates Prodigal Pyromancer at the
 //    guest's Knight; the guest REALLY casts Stifle on the ability. The
 //    host's page plays the grey crumble on the ability (no spark at the
@@ -188,7 +189,8 @@ test("printed combat squares in combat; a Stifled ping crumbles with a window to
         if ((await page.locator(".gs-over").count()) > 0) break;
         if (await discardIfAsked(page)) continue;
 
-        // Once combat is over: no combat square left on either page.
+        // Once combat is over: spec 0178 -- the surviving Knight still wears
+        // its first-strike sigil on both pages (all the time, not combat only).
         if (atAttack && !afterCombat && blocked) {
           const step =
             (await host
@@ -198,11 +200,11 @@ test("printed combat squares in combat; a Stifled ping crumbles with a window to
           if (/main ?2|end|cleanup/i.test(step)) {
             await expect
               .poll(() => squaresNow(host), { timeout: 15_000 }) // habit 3: was 5 s
-              .toBe(0)
+              .toBeGreaterThan(0)
               .catch(() => undefined);
             await expect
               .poll(() => squaresNow(guest), { timeout: 15_000 })
-              .toBe(0)
+              .toBeGreaterThan(0)
               .catch(() => undefined);
             afterCombat = { host: await squaresNow(host), guest: await squaresNow(guest) };
           }
@@ -500,7 +502,14 @@ test("printed combat squares in combat; a Stifled ping crumbles with a window to
       ).toBe(true);
     }
     expect(blocked, "the guest really clicked the Knight to block").toBe(true);
-    expect(afterCombat, "combat ended").toEqual({ host: 0, guest: 0 });
+    expect(afterCombat, "combat ended").not.toBeNull();
+    expect(afterCombat!.host, "host: the Knight's first strike stays (spec 0178)").toBeGreaterThan(
+      0,
+    );
+    expect(
+      afterCombat!.guest,
+      "guest: the Knight's first strike stays (spec 0178)",
+    ).toBeGreaterThan(0);
 
     expect(stifleTold, "the host was told its ability was countered").not.toBeNull();
     expect(

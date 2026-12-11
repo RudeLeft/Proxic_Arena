@@ -95,12 +95,14 @@ describe("Board", () => {
     expect(bar.firstElementChild!.textContent).toBe(creature.getAttribute("data-pt"));
   });
 
-  it("an attacker says ATTACKING, a tapped card says TAPPED", () => {
+  it("an attacker wears the attacking sigil, a tapped card the tapped one -- no words (spec 0178)", () => {
     const container = draw();
     const attacker = container.querySelector('[data-attacking="true"]')!;
-    expect(attacker.querySelector(".bf-state")!.textContent).toBe("Attacking");
+    expect(attacker.querySelector(".bf-strip")!.getAttribute("data-strip")).toMatch(/^attacking/);
+    expect(attacker.querySelector(".bf-strip")!.textContent).toBe("");
     const tapped = container.querySelector('.bf-card[data-tapped="true"]:not([data-attacking])')!;
-    expect(tapped.querySelector(".bf-state")!.textContent).toBe("Tapped");
+    expect(tapped.querySelector(".bf-strip")!.getAttribute("data-strip")).toBe("tapped");
+    expect(container.querySelector(".bf-state")).toBeNull();
   });
 
   it("an opponent's face-down card shows no name", () => {
@@ -790,7 +792,7 @@ describe("Board lines and effects", () => {
       "card:202",
     ]);
     const guide = c.querySelector('[data-object-id="card:211"]')!;
-    expect(guide.textContent).toContain("Blocking");
+    expect(guide.querySelector(".bf-strip")!.getAttribute("data-strip")).toMatch(/^blocking/);
     expect(guide.getAttribute("data-blocking")).toBe("true");
     expect(guide.classList.contains("bf-blocking")).toBe(true);
     expect(guide.getAttribute("aria-label")).toContain("blocking Serra Angel");
@@ -815,10 +817,10 @@ describe("Board lines and effects", () => {
     expect(
       c.querySelectorAll("[data-attack-badge], .bf-aim-at, .bf-aim, .bf-aim-name"),
     ).toHaveLength(0);
-    // Each attacker: the tag and the warm edge; the words still say what it attacks.
+    // Each attacker: the attacking sigil (spec 0178) and the warm edge; the words still say what it attacks.
     for (const id of ["card:201", "card:202", "card:203"]) {
       const card = c.querySelector(`[data-object-id="${id}"]`)!;
-      expect(card.textContent).toContain("Attacking");
+      expect(card.querySelector(".bf-strip")!.getAttribute("data-strip")).toMatch(/^attacking/);
       expect(card.classList.contains("bf-attacking")).toBe(true);
     }
     const token = c.querySelector('[data-object-id="card:203"]')!;

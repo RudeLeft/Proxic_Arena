@@ -452,7 +452,11 @@ const row = (id: string, seat: number, name: string, extra: Record<string, unkno
   ...extra,
 });
 
-describe("F-0101-E · printed combat abilities, from the attack through damage", () => {
+// Spec 0178 (Decision 49 D1) replaces spec 0101 item 3's "in combat only":
+// every combat ability wears its sigil all the time, printed or given, so a
+// printed deathtouch is there while attackers are chosen. Flying is a sigil
+// too (the gate's own example: Vampire Nighthawk, three sigils).
+describe("F-0101-E · printed combat abilities, all the time (spec 0178)", () => {
   const nighthawk = row("card:60", 2, "Vampire Nighthawk", {
     keywords: ["Flying", "Deathtouch", "Lifelink"],
     attacking: true,
@@ -467,18 +471,16 @@ describe("F-0101-E · printed combat abilities, from the attack through damage",
   const keys = (data: ReturnType<typeof at>, id: string) =>
     cardMarks(data.battlefield.find((c) => c.id === id)!).map((m) => m.key);
 
-  it("on the attacker from declare attackers; on a blocker candidate, not on a creature that is not one", () => {
+  it("in combat: every printed combat ability, evasion first; nothing on a creature without one", () => {
     const data = at("COMBAT_DECLARE_ATTACKERS", { blockerCandidates: ["card:61"] });
-    expect(keys(data, "card:60")).toEqual(["kw:deathtouch", "kw:lifelink"]);
+    expect(keys(data, "card:60")).toEqual(["kw:flying", "kw:deathtouch", "kw:lifelink"]);
     expect(keys(data, "card:61")).toEqual(["kw:first strike"]);
     expect(keys(data, "card:62")).toEqual([]);
-    // Flying is left out (the card already hovers).
-    expect(keys(data, "card:60")).not.toContain("kw:flying");
   });
 
-  it("outside combat, and once combat is over, not shown; gained ones unchanged", () => {
-    expect(keys(at("MAIN1"), "card:60")).toEqual([]);
-    expect(keys(at("MAIN2", { blockerCandidates: ["card:61"] }), "card:61")).toEqual([]);
+  it("outside combat the same sigils, printed and given alike, with no combat pop", () => {
+    expect(keys(at("MAIN1"), "card:60")).toEqual(["kw:flying", "kw:deathtouch", "kw:lifelink"]);
+    expect(keys(at("MAIN2"), "card:61")).toEqual(["kw:first strike"]);
     const gained = boardFromSnapshot(
       snap(1, 11, {
         phase: "MAIN1",
@@ -490,16 +492,23 @@ describe("F-0101-E · printed combat abilities, from the attack through damage",
     );
     const m = cardMarks(gained.battlefield[0]!);
     expect(m.map((x) => [x.key, x.words, !!x.combat])).toEqual([
-      ["kw:deathtouch", "Deathtouch (gained)", false],
+      ["kw:first strike", "First strike", false],
+      ["kw:deathtouch", "Deathtouch", false],
     ]);
   });
 
-  it("pops on as it is declared (no riser), and pops on the deathtouch hit; gone at end of combat", () => {
+  it("there before combat, no riser as it is declared, pops on the deathtouch hit; stays after combat", () => {
     const hawk = card("card:60", 2, "Vampire Nighthawk", {
       keywords: ["Flying", "Deathtouch", "Lifelink"],
     });
     const kn = card("card:61", 1, "Benalish Knight", { keywords: ["First Strike"] });
     const view = render(draw([hawk, kn]));
+    const dtOf = () =>
+      view.container
+        .querySelector('[data-object-id="card:60"]')!
+        .closest(".bf-slot")!
+        .querySelector<HTMLElement>('.bf-mark[data-mark="kw:deathtouch"]');
+    expect(dtOf()).toBeTruthy();
     calls.length = 0;
     view.rerender(
       draw([
@@ -507,12 +516,7 @@ describe("F-0101-E · printed combat abilities, from the attack through damage",
         { ...kn, inCombat: true },
       ]),
     );
-    const dt = view.container
-      .querySelector('[data-object-id="card:60"]')!
-      .closest(".bf-slot")!
-      .querySelector('.bf-mark[data-mark="kw:deathtouch"]')!;
-    expect(dt).toBeTruthy();
-    expect(calls.some((c) => c.element === dt)).toBe(true);
+    expect(dtOf()).toBeTruthy();
     expect(view.container.querySelector('[data-fight="riser"]')).toBeNull();
     calls.length = 0;
     view.rerender(
@@ -534,16 +538,14 @@ describe("F-0101-E · printed combat abilities, from the attack through damage",
         },
       ),
     );
-    const dt2 = view.container
-      .querySelector('[data-object-id="card:60"]')!
-      .closest(".bf-slot")!
-      .querySelector('.bf-mark[data-mark="kw:deathtouch"]')!;
+    const dt2 = dtOf()!;
     expect(calls.some((c) => c.element === dt2)).toBe(true);
     view.rerender(draw([hawk, kn]));
-    expect(
-      view.container.querySelector('.bf-mark[data-mark="kw:deathtouch"][data-leaving]') ??
-        view.container.querySelector('.bf-mark[data-mark="kw:deathtouch"]'),
-    ).toBeTruthy();
-    expect(cardMarks(hawk).map((x) => x.key)).toEqual([]);
+    expect(dtOf()?.dataset["leaving"]).toBeUndefined();
+    expect(cardMarks(hawk).map((x) => x.key)).toEqual([
+      "kw:flying",
+      "kw:deathtouch",
+      "kw:lifelink",
+    ]);
   });
 });

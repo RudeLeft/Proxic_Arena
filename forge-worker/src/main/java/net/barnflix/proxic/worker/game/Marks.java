@@ -47,6 +47,17 @@ final class Marks {
     private Marks() {
     }
 
+    /**
+     * Spec 0178 (Decision 49 D1) -- haste matters on the battlefield this
+     * turn: the creature came under its controller's control this turn
+     * (Forge's raw summoning sickness) yet is not sick, because haste lets
+     * it attack and tap. Off the battlefield, Forge's view still says
+     * "first turn", so that never counts.
+     */
+    static boolean hasteMatters(boolean inPlay, boolean firstTurnControlled, boolean sick) {
+        return inPlay && firstTurnControlled && !sick;
+    }
+
     /** Forge's "Protection from from red" (KeywordWithType), as ViewerSnapshot fixes it. */
     private static final String DOUBLED_FROM = "Protection from from ";
 

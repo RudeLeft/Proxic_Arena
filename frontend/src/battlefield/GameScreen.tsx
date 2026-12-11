@@ -5813,7 +5813,8 @@ function QuestionBar({
                     faceDown={card.faceDown}
                     known={card.known}
                   />
-                  {chosen && <span className="bf-state">Chosen</span>}
+                  {/* Spec 0178 (Standard 6 item 8): the gem with a tick, no word. */}
+                  {chosen && <PickGem />}
                 </button>
                 {pick && <Breath />}
               </li>

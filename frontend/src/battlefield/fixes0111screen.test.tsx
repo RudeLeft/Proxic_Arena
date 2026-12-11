@@ -145,8 +145,12 @@ const cardButton = (c: ParentNode, id: string) =>
 /** The link mark on a card, not one shrinking away. */
 const link = (c: ParentNode, id: string) =>
   cardButton(c, id).querySelector<HTMLElement>('[data-mark="paired"]:not([data-leaving="true"])');
+/** Spec 0178: what pointing at each piece of its column says (each sigil's own note). */
 const linkWords = (c: ParentNode, id: string) =>
-  cardButton(c, id).querySelector<HTMLElement>(".bf-badges")?.title ?? "";
+  [...cardButton(c, id).querySelectorAll<HTMLElement>(".bf-badges .bf-badge-at")]
+    .filter((a) => !a.querySelector('[data-leaving="true"]'))
+    .map((a) => a.dataset.note ?? "")
+    .join(" | ");
 const lit = (c: ParentNode, id: string) => cardButton(c, id).getAttribute("data-lifted") === "true";
 function closeUpOf(c: ParentNode, id: string): string[] {
   act(() => void fireEvent.contextMenu(cardButton(c, id)));

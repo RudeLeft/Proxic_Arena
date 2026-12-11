@@ -334,20 +334,22 @@ async function differences(
         Math.min(a.r, b.r) - Math.max(a.l, b.l) > 0.5 &&
         Math.min(a.b, b.b) - Math.max(a.t, b.t) > 0.5;
       for (const card of document.querySelectorAll<HTMLElement>("button.bf-card")) {
-        const items = [...card.querySelectorAll<HTMLElement>(".bf-badge, .bf-mark")];
+        const items = [
+          ...card.querySelectorAll<HTMLElement>(".bf-badges .bf-badge, .bf-badges .bf-mark"),
+        ];
         if (items.length === 0) continue;
         const id = card.dataset.objectId;
-        // Spec 0076 item 5: not under the state word (TAPPED, ATTACKING,
-        // BLOCKING, TARGET), the zZz or a sector word either.
+        // Spec 0076 item 5: not under the middle strip (spec 0178: the
+        // attacking, blocking and tapped sigils), the zZz or haste either.
         const others = [
           ".bf-bar-top",
           ".bf-bar-bottom",
           ".bf-pile",
           ".bf-makes",
           ".bf-pt",
-          ".bf-state",
+          ".bf-strip .bf-mark",
           ".bf-zz",
-          ".bf-zone",
+          ".bf-haste",
         ]
           .flatMap((s) => [...card.querySelectorAll<HTMLElement>(s)])
           .map((el) => [el.className, frame(el, card)] as const);
@@ -368,9 +370,12 @@ async function differences(
             if (other !== item && meets(r, frame(other, card)))
               out.push(`${id}: two badges overlap`);
         }
-        // TAPPED / ATTACKING, the zZz and the rest paint over the badges.
-        const column = card.querySelector(".bf-badges")!;
-        for (const mark of card.querySelectorAll(".bf-state, .bf-zz, .bf-pile, .bf-makes"))
+        // The middle strip, the zZz and the rest paint over the badges.
+        const column = card.querySelector(".bf-badges");
+        if (!column) continue;
+        for (const mark of card.querySelectorAll(
+          ".bf-strip, .bf-zz, .bf-haste, .bf-pile, .bf-makes",
+        ))
           if (!(column.compareDocumentPosition(mark) & Node.DOCUMENT_POSITION_FOLLOWING))
             out.push(`${id}: the badges are drawn over ${mark.className}`);
       }

@@ -11,7 +11,17 @@
 import { sameProps } from "./sameProps";
 import { memo, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { counterWords } from "./Board";
-import { cardMarks, MarkIcon, type CardMark, type Marked } from "./marks";
+import { columnSigils, sortMarks, type CardMark, type ColumnFacts } from "./marks";
+import { SHIELD, SIGILS } from "./sigils";
+import {
+  noteOf,
+  Sigil,
+  SIGIL_H,
+  SigilNote,
+  sigilH,
+  useSigilPointing,
+  type NoteText,
+} from "./SigilParts";
 import {
   BADGE_GROW_MS,
   BADGE_OUT_MS,
@@ -21,7 +31,7 @@ import {
 } from "./sizeTicks";
 import { paced } from "./motion";
 import { onLifeClocks, preventedBlowIn } from "./lifeTicks";
-import { capital, someWords } from "../words";
+import { capital, capitalNumber } from "../words";
 import { Hourglass } from "../Hourglass";
 import { COLOUR, tint } from "./colours";
 
@@ -122,37 +132,6 @@ function Glyph({ name }: { name: string }) {
     </svg>
   );
 }
-
-const RING = (
-  <svg viewBox="0 0 24 24" aria-hidden="true">
-    <ellipse
-      cx="12"
-      cy="13.5"
-      rx="7.6"
-      ry="6.6"
-      fill="none"
-      stroke={COLOUR.gold86}
-      strokeWidth="3"
-    />
-    <ellipse
-      cx="12"
-      cy="13.5"
-      rx="7.6"
-      ry="6.6"
-      fill="none"
-      stroke={COLOUR.gold96c}
-      strokeWidth="1"
-      opacity=".55"
-      transform="translate(-0.6 -0.8)"
-    />
-    <path
-      d="M12 3.2 L14.4 6 L12 8.4 L9.6 6 Z"
-      fill={COLOUR.gold96}
-      stroke={COLOUR.gold53}
-      strokeWidth=".8"
-    />
-  </svg>
-);
 
 /**
  * Spec 0079 -- the copy mark's picture: two overlapping cards, gold (the
@@ -292,27 +271,17 @@ export function badgeOrder(counters: readonly Counter[]): Counter[] {
 }
 
 export const BADGE_H = 0.15;
-export const MARK_H = 0.17;
+/** A sigil's share of the card's height (spec 0085's square; never under 20 px: SigilParts' sigilH). */
+export const MARK_H = SIGIL_H;
 
-/** Spec 0082 -- a prepared spell with no picture: a sprout, as the canvas drew it. */
-export const SPROUT = (
-  <svg viewBox="0 0 20 20" aria-hidden="true">
-    <path
-      d="M10 18 V9 M10 11 C6 11 4 8 4 5 C8 5 10 7 10 11 M10 9 C10 6 12 3 16 3 C16 7 13 9 10 9"
-      fill="none"
-      stroke={COLOUR.green99}
-      strokeWidth="1.6"
-      strokeLinecap="round"
-    />
-  </svg>
-);
 /**
  * Where badges may stand, in fractions of the card's height measured up
  * from its bottom edge. Spec 0076 item 5: a badge never sits under (or
  * over) anything else on the card -- the bars, the x N, a land's mana
- * symbols, the state word (TAPPED, ATTACKING, BLOCKING, TARGET), the zZz,
- * a sector word. Each band below is that mark's box (battlefield.css),
- * padded for its 1px borders at the smallest card.
+ * symbols, the middle strip (spec 0178: the attacking, blocking and tapped
+ * sigils where the words were), the zZz or the haste sigil in its place.
+ * Each band below is that mark's box (battlefield.css), padded for its 1px
+ * borders at the smallest card.
  */
 export const BADGE_GAP = 0.018;
 /** Above the bottom bar (0.132). */
@@ -323,11 +292,15 @@ export const BADGE_FLOOR_MANA = 0.39;
 export const BADGE_ROOF = 0.86;
 /** Below a pile's x N (top 0.155, about 0.12 tall at the smallest card). */
 export const BADGE_ROOF_PILE = 0.72;
-/** The state word, centred (0.1 tall + borders). */
-export const STATE_BAND: readonly [number, number] = [0.435, 0.565];
-/** The zZz's box (top 0.15, 0.27 tall): above the state word (spec 0092). */
-export const ZZZ_BAND: readonly [number, number] = [0.58, 0.85];
-/** A sector or sprocket word (top 38%, 0.1 tall + borders). */
+/** Spec 0178 -- the middle strip, centred: a sigil's height (badges keep BADGE_GAP above). */
+export function stateBand(h: number = MARK_H): readonly [number, number] {
+  return [0.5 - h / 2, 0.5 + h / 2];
+}
+export const STATE_BAND: readonly [number, number] = stateBand();
+/** The zZz's box (top 0.145, 0.27 tall): above the middle strip (spec 0092; spec 0178 raised
+ *  it 0.005 so the strip's sigils clear it); haste stands in it. */
+export const ZZZ_BAND: readonly [number, number] = [0.585, 0.855];
+/** A sector or sprocket word (top 38%, 0.1 tall + borders): gone since spec 0178 (they are sigils). */
 export const ZONE_BAND: readonly [number, number] = [0.5, 0.635];
 /** Columns, left to right: two always fit inside the card's width. */
 export const BADGE_COLUMNS = 2;
@@ -335,9 +308,14 @@ export const BADGE_COLUMNS = 2;
 export interface BadgeRoom {
   pile: boolean;
   mana: boolean;
+  /** The middle strip is drawn (attacking, blocking, tapped, or a pick's gem). */
   state: boolean;
+  /** The zZz, or haste in its place. */
   zzz: boolean;
-  zone: boolean;
+  /** A sector or sprocket word (none since spec 0178). */
+  zone?: boolean;
+  /** The sigils' share of the card's height (sigilH), for the middle strip's band. */
+  sigilH?: number;
 }
 
 /**
@@ -352,7 +330,7 @@ export function placeBadges(
   const floor = room.mana ? BADGE_FLOOR_MANA : BADGE_FLOOR;
   const roof = room.pile ? BADGE_ROOF_PILE : BADGE_ROOF;
   const bands = [
-    ...(room.state ? [STATE_BAND] : []),
+    ...(room.state ? [stateBand(room.sigilH)] : []),
     ...(room.zzz ? [ZZZ_BAND] : []),
     ...(room.zone ? [ZONE_BAND] : []),
   ];
@@ -385,7 +363,53 @@ export function placeBadges(
 }
 
 /**
- * Spec 0085 -- a mark that has just ended (the turn's end took the trample
+ * Spec 0178 (Decision 50, "too many fold into a +N") -- which go first when
+ * the column is full: "more abilities", then what it is, then combat, then
+ * counters, then can't / must; protection and survival fold last. Lower
+ * folds first; inside a rank, the higher on the card first.
+ */
+export const FOLD_RANK: Readonly<Record<number, number>> = Object.freeze({
+  6: 0,
+  5: 1,
+  4: 2,
+  1: 3,
+  3: 4,
+  2: 5,
+});
+
+/**
+ * The column, folded to fit: which items stay (in order, bottom up), and
+ * where each stands, with the "+N" last (at the top) when any folded.
+ * [extra] are items already folded (a fourth kind of counter and on). When
+ * not even one item fits beside the "+N", only the "+N" stands.
+ */
+export function fitColumn(
+  items: readonly { h: number; group: number }[],
+  room: BadgeRoom,
+  moreH: number,
+  extra = 0,
+): { keep: boolean[]; placed: { column: number; y: number }[]; folded: number } {
+  const keep = items.map(() => true);
+  const order = items
+    .map((_, i) => i)
+    .sort((a, b) => FOLD_RANK[items[a]!.group]! - FOLD_RANK[items[b]!.group]! || b - a);
+  for (let next = 0; ; next++) {
+    const shown = items.filter((_, i) => keep[i]);
+    const folded = items.length - shown.length + extra;
+    const placed = placeBadges([...shown.map((s) => s.h), ...(folded > 0 ? [moreH] : [])], room);
+    if (placed) return { keep, placed, folded };
+    if (next >= order.length)
+      return {
+        keep,
+        placed: placeBadges([moreH], room) ?? [{ column: 0, y: BADGE_FLOOR }],
+        folded,
+      };
+    keep[order[next]!] = false;
+  }
+}
+
+/**
+ * Spec 0085 -- a sigil that has just ended (the turn's end took the trample
  * away): drawn where it stood until it has shrunk away (0078's leaving
  * look), then gone. `key` is this leaving's own (one per round).
  */
@@ -396,12 +420,23 @@ export interface GoneMark {
   delay: number;
 }
 
-/** Spec 0085 -- a mark shrinks away over this long (the canvas's 0.35 s). */
+/** Spec 0085 -- a sigil shrinks away over this long (the canvas's 0.35 s). */
 export const MARK_OUT_MS = paced(350);
 
+/** One piece of the column: a counter badge or a sigil, what pointing says, what it folds into. */
+interface ColumnItem {
+  key: string;
+  h: number;
+  group: number;
+  node: ReactNode;
+  note: NoteText;
+}
+
 /**
- * A permanent's badges, or nothing. Loyalty is not one: it is the
- * planeswalker's number in the bottom bar (`figure`), unchanged.
+ * A permanent's left column, or nothing: its counters (round badges, spec
+ * 0076) and its sigils in the fixed order (spec 0178), up from the lower
+ * left. Loyalty is not one: it is the planeswalker's number in the bottom
+ * bar (`figure`), unchanged.
  */
 function CardBadgesView({
   card,
@@ -410,35 +445,28 @@ function CardBadgesView({
   artUrl,
   gone,
   onGone,
+  drawnH,
 }: {
   card: {
     /** Spec 0078 -- its id: a change to its counters plays on its badges. */
     id?: string;
     counters?: readonly Counter[];
     counterFrom?: readonly { counter: string; added: number; from: string }[] | undefined;
-    ringBearer?: boolean | undefined;
-    /** Spec 0079 -- a copy (a Clone, a token copy): the gold copy mark. */
-    copy?: boolean | undefined;
-    /** Spec 0080 -- phased out, regeneration shields, indestructible: a square each. */
-    phasedOut?: boolean | undefined;
-    shields?: number | undefined;
-    indestructible?: boolean | undefined;
-    /** Spec 0101, row 7 -- "prevent the next N damage": the pale round shield square with N, and used on this board. */
-    preventNext?: number | undefined;
-    preventUsed?: { from: number; to: number } | undefined;
-    /** Spec 0082 -- prepared: a gold-rimmed square with the spell's picture. */
+    /** Spec 0082 -- prepared: the spell's picture in its sigil. */
     prepared?: { id: string; name: string; art: string | null; crop: string | null } | undefined;
-  } & Marked;
+  } & ColumnFacts;
   /** Spec 0082 -- a picture's address (the prepared spell's). */
   artUrl?: ((art: string) => string) | undefined;
   /** A pile: its cards are identical, counters included -- "on each". */
   pile: boolean;
   /** What else is on the card, which the badges keep clear of. */
   room: BadgeRoom;
-  /** Spec 0085 -- its marks that have just ended, shrinking away. */
+  /** Spec 0085 -- its sigils that have just ended, shrinking away. */
   gone?: readonly GoneMark[] | undefined;
   /** Spec 0085 -- one of them has gone. */
   onGone?: ((key: string) => void) | undefined;
+  /** Spec 0178 -- how tall the card is drawn, in pixels: its sigils never go under 20 px. */
+  drawnH?: number | undefined;
 }) {
   // Spec 0078 (2 A, 8 B) -- a counter taken off for good: its badge stays,
   // with the number it had, until it has shrunk away.
@@ -449,239 +477,84 @@ function CardBadgesView({
       if (b.to === 0 && p.wait + BADGE_OUT_MS > 0 && !card.counters?.some((c) => c.name === b.name))
         leaving.push({ name: b.name, count: b.from });
   const ref = useRef<HTMLSpanElement>(null);
+  const { pointed, on } = useSigilPointing();
   useLayoutEffect(() => {
     if (!ref.current) return;
     playBadges(ref.current, card.id ? changes : []);
     playGone(ref.current, gone ?? [], onGone);
   });
   const kinds = badgeOrder([...(card.counters ?? []), ...leaving]);
-  // Spec 0085 -- its protection and gained-ability marks, and those just ended.
-  const now = cardMarks(card);
+  // Spec 0178 -- its sigils in the fixed order, with those just ended (spec 0085).
+  const now = columnSigils(card);
   const ending = (gone ?? []).filter((g) => !now.some((m) => m.key === g.mark.key));
-  const marks = [...now, ...ending.map((g) => g.mark)];
-  const keep = marks.filter((m) => !m.folds);
-  const foldable = marks.filter((m) => m.folds);
-  const squares = [
-    card.ringBearer,
-    card.prepared,
-    card.copy,
-    card.phasedOut,
-    (card.shields ?? 0) > 0,
-    card.indestructible,
-    (card.preventNext ?? 0) > 0 || !!card.preventUsed,
-  ].filter(Boolean).length;
-  if (kinds.length === 0 && squares === 0 && marks.length === 0) return null;
-  // Spec item 2: past three kinds, "··· N". With less room (a tapped pile
-  // that came in this turn), fold sooner, so every badge still shows whole.
-  // Spec 0085 (owner): gained keywords fold into the "··· N" first; the
-  // protection marks never fold before them.
-  const ring = Array<number>(squares + keep.length).fill(MARK_H);
-  let shownN = Math.min(kinds.length, SHOWN_KINDS);
-  let shownKw = foldable.length;
-  let placed: { column: number; y: number }[] | null = null;
-  const tryPlace = (n: number, kw: number) => {
-    const counterMore = kinds.length > n ? 1 : 0;
-    const more = counterMore || foldable.length > kw ? 1 : 0;
-    // The "··· N" stands after the counters when a counter folded, else last.
-    return placeBadges(
-      [
-        ...Array<number>(n + counterMore).fill(BADGE_H),
-        ...ring,
-        ...Array<number>(kw).fill(MARK_H),
-        ...(more && !counterMore ? [BADGE_H] : []),
-      ],
-      room,
-    );
-  };
-  for (; shownKw >= 0; shownKw--) {
-    placed = tryPlace(shownN, shownKw);
-    if (placed) break;
-  }
-  if (!placed) {
-    shownKw = 0;
-    for (; shownN >= 0; shownN--) {
-      placed = tryPlace(shownN, 0);
-      if (placed) break;
-    }
-  }
-  if (!placed) {
-    shownN = 0;
-    shownKw = 0;
-    placed = placeBadges(kinds.length > 0 || foldable.length > 0 ? [BADGE_H] : ring, room) ?? [
-      { column: 0, y: BADGE_FLOOR },
-    ];
-  }
-  const shown = kinds.slice(0, Math.max(0, shownN));
-  const shownMarks = foldable.slice(0, Math.max(0, shownKw));
-  const counterFolded = kinds.length > shown.length;
-  const folded = kinds.length - shown.length + (foldable.length - shownMarks.length);
-  const words = [
-    ...counterWords(
-      { counters: kinds.filter((k) => !leaving.includes(k)), counterFrom: card.counterFrom },
-      pile,
-    ),
-    card.ringBearer ? "Ring-bearer" : "",
-    card.prepared ? `Prepared: ${card.prepared.name}` : "",
-    card.copy ? "A copy" : "",
-    card.phasedOut
-      ? "Phased out: treated as though it doesn't exist until its controller's next turn"
-      : "",
-    (card.shields ?? 0) > 0
-      ? `${(card.shields ?? 0) > 1 ? capital(someWords(card.shields ?? 0, "regeneration shield")) : "Regeneration shield"}: the next time it would be destroyed, it taps instead`
-      : "",
-    card.indestructible ? "Indestructible" : "",
-    (card.preventNext ?? 0) > 0
-      ? `Prevent the next ${card.preventNext} damage to it this turn`
-      : "",
-    ...now.map((m) => m.words),
-  ].filter(Boolean);
-  const moreItem = {
-    key: "more",
+  const sigils = sortMarks([...now, ...ending.map((g) => g.mark)]);
+  if (kinds.length === 0 && sigils.length === 0) return null;
+  const h = sigilH(drawnH);
+  const place: BadgeRoom = { ...room, sigilH: h };
+  const counterWordsOf = (c: Counter) =>
+    counterWords({ counters: [c], counterFrom: card.counterFrom }, pile).join(". ");
+  const counterItem = (c: Counter): ColumnItem => ({
+    key: `counter:${c.name}`,
     h: BADGE_H,
-    node: (
-      <span className="bf-badge bf-badge-more" data-counter="more">
-        <span className="bf-badge-g">
-          <svg viewBox="0 0 20 20" aria-hidden="true">
-            {GLYPH.more}
-          </svg>
-        </span>
-        <span className="bf-badge-n">{folded}</span>
-      </span>
-    ),
-  };
-  const markItem = (m: CardMark) => ({
-    key: m.key,
-    h: MARK_H,
+    group: 1,
+    note: { title: capital(counterWordsOf(c)) },
     node: (
       <span
-        className={`bf-mark bf-mark-kw${m.icon === "lost" ? " bf-mark-lost" : ""}${m.icon === "paired" ? " bf-mark-pair" : ""}`}
-        data-mark={m.key}
-        data-folds={m.folds ? "true" : undefined}
-        data-leaving={ending.some((g) => g.mark.key === m.key) ? "true" : undefined}
+        className="bf-badge"
+        data-counter={c.name}
+        data-leaving={leaving.some((l) => l.name === c.name) ? "true" : undefined}
+        style={{ ["--k" as string]: COUNTER_KIND[c.name]?.colour ?? OTHER_COLOUR }}
       >
-        <MarkIcon mark={m} />
+        <span className="bf-badge-g">
+          <Glyph name={c.name} />
+        </span>
+        <span className="bf-badge-n">{c.count}</span>
       </span>
     ),
   });
-  const items: { key: string; h: number; node: ReactNode }[] = [
-    ...shown.map((c) => ({
-      key: c.name,
-      h: BADGE_H,
+  const sigilItem = (m: CardMark): ColumnItem => {
+    const leavingNow = ending.some((g) => g.mark.key === m.key);
+    let node: ReactNode;
+    if (m.sigil === "prevent")
+      node = <PreventSquare id={card.id} n={card.preventNext ?? 0} used={card.preventUsed} />;
+    else if (m.sigil === "prepared" && card.prepared) {
+      // Spec 0082 -- the prepared spell's picture (its art crop, else the
+      // card; the sprout without one) in its sigil.
+      const art = card.prepared.crop ?? card.prepared.art;
+      node = (
+        <Sigil mark={m} leaving={leavingNow} markOf={card.prepared.id}>
+          {art && artUrl ? <img src={artUrl(art)} alt="" /> : undefined}
+        </Sigil>
+      );
+    } else node = <Sigil mark={m} leaving={leavingNow} />;
+    return { key: m.key, h, group: SIGILS[m.sigil].group ?? 5, note: noteOf(m), node };
+  };
+  const shownKinds = kinds.slice(0, SHOWN_KINDS);
+  const extraKinds = kinds.slice(SHOWN_KINDS);
+  const all: ColumnItem[] = [...shownKinds.map(counterItem), ...sigils.map(sigilItem)];
+  const fit = fitColumn(all, place, h, extraKinds.length);
+  const items = all.filter((_, i) => fit.keep[i]);
+  const foldedItems = [...all.filter((_, i) => !fit.keep[i]), ...extraKinds.map(counterItem)];
+  if (fit.folded > 0)
+    items.push({
+      key: "more",
+      h,
+      group: 6,
+      note: {
+        title: `${capitalNumber(fit.folded)} more`,
+        list: foldedItems.map((i) => i.note.title),
+      },
       node: (
-        <span
-          className="bf-badge"
-          data-counter={c.name}
-          data-leaving={leaving.some((l) => l.name === c.name) ? "true" : undefined}
-          style={{ ["--k" as string]: COUNTER_KIND[c.name]?.colour ?? OTHER_COLOUR }}
-        >
-          <span className="bf-badge-g">
-            <Glyph name={c.name} />
-          </span>
-          <span className="bf-badge-n">{c.count}</span>
+        <span className="bf-badge bf-badge-more" data-counter="more">
+          <span className="bf-badge-n">+{fit.folded}</span>
         </span>
       ),
-    })),
-    ...(folded > 0 && counterFolded ? [moreItem] : []),
-    ...(card.ringBearer
-      ? [{ key: "ring", h: MARK_H, node: <span className="bf-mark bf-mark-ring">{RING}</span> }]
-      : []),
-    // Spec 0082 -- the prepared spell, on its creature: its picture in a
-    // gold-rimmed square (the art crop, else the card; the sprout without one).
-    ...(card.prepared
-      ? [
-          {
-            key: "prepared",
-            h: MARK_H,
-            node: (
-              <span
-                className="bf-mark bf-mark-prepared"
-                data-mark="prepared"
-                data-mark-of={card.prepared.id}
-              >
-                {(card.prepared.crop ?? card.prepared.art) && artUrl ? (
-                  <img src={artUrl((card.prepared.crop ?? card.prepared.art)!)} alt="" />
-                ) : (
-                  SPROUT
-                )}
-              </span>
-            ),
-          },
-        ]
-      : []),
-    ...(card.copy
-      ? [
-          {
-            key: "copy",
-            h: MARK_H,
-            node: (
-              <span className="bf-mark bf-mark-copy" data-copy-mark="true">
-                {TWIN}
-              </span>
-            ),
-          },
-        ]
-      : []),
-    ...(card.phasedOut
-      ? [
-          {
-            key: "phased",
-            h: MARK_H,
-            node: (
-              <span className="bf-mark bf-mark-phased" data-mark="phased">
-                {PHASED}
-              </span>
-            ),
-          },
-        ]
-      : []),
-    ...((card.shields ?? 0) > 0
-      ? [
-          {
-            key: "shield",
-            h: MARK_H,
-            node: (
-              <span className="bf-mark bf-mark-shield" data-mark="shield">
-                {REGEN_SHIELD}
-              </span>
-            ),
-          },
-        ]
-      : []),
-    ...(card.indestructible
-      ? [
-          {
-            key: "hex",
-            h: MARK_H,
-            node: (
-              <span className="bf-mark bf-mark-hex" data-mark="indestructible">
-                {HEXAGON}
-              </span>
-            ),
-          },
-        ]
-      : []),
-    // Spec 0101, row 7 -- "prevent the next N damage" (new): the pale round
-    // shield square with N; used, N ticks down and, at 0, the square goes.
-    ...((card.preventNext ?? 0) > 0 || card.preventUsed
-      ? [
-          {
-            key: "prevent",
-            h: MARK_H,
-            node: <PreventSquare id={card.id} n={card.preventNext ?? 0} used={card.preventUsed} />,
-          },
-        ]
-      : []),
-    // Spec 0085 -- protection and lost abilities (never folded), then the
-    // gained keywords that fit; the rest are in the "··· N".
-    ...keep.map(markItem),
-    ...shownMarks.map(markItem),
-    ...(folded > 0 && !counterFolded ? [moreItem] : []),
-  ];
+    });
   // A column is a flex column from the bottom; each item's margin below
   // puts it at its height (column-reverse: the first item is the lowest).
-  const columns: { key: string; h: number; node: ReactNode; below: number }[][] = [];
+  const columns: (ColumnItem & { below: number })[][] = [];
   items.forEach((item, n) => {
-    const at = placed[n] ?? { column: 0, y: BADGE_FLOOR };
+    const at = fit.placed[n] ?? { column: 0, y: BADGE_FLOOR };
     const col = (columns[at.column] ??= []);
     col.push({ ...item, below: at.y - lastTop(col) });
   });
@@ -689,9 +562,9 @@ function CardBadgesView({
     <span
       ref={ref}
       className="bf-badges"
-      title={words.join("\n")}
-      data-badges={kinds.length + squares + now.length}
-      data-folded={folded > 0 ? folded : undefined}
+      style={{ ["--sigil-h" as string]: h.toFixed(4) }}
+      data-badges={kinds.length + sigils.length}
+      data-folded={fit.folded > 0 ? fit.folded : undefined}
     >
       {columns.map((col, c) => (
         <span key={c} className="bf-badge-col">
@@ -699,13 +572,16 @@ function CardBadgesView({
             <span
               key={item.key}
               className="bf-badge-at"
+              data-note={item.note.title}
               style={{ marginBottom: `calc(var(--card-h) * ${item.below.toFixed(4)})` }}
+              {...on(item.note)}
             >
               {item.node}
             </span>
           ))}
         </span>
       ))}
+      {pointed && <SigilNote anchor={pointed.el} note={pointed.note} />}
     </span>
   );
 }
@@ -740,21 +616,24 @@ function PreventSquare({
   const goneAt = used && used.to === 0 ? start + steps.length * PREVENT_STEP_MS : null;
   return (
     <span
-      className="bf-mark bf-mark-prevent"
+      className="bf-mark bf-sigil bf-rim-ice bf-mark-prevent"
       data-mark="prevent-next"
+      data-sigil="prevent"
+      data-rim="ice"
       data-prevent={used ? used.to : n}
       data-used={used ? "true" : undefined}
       style={goneAt !== null ? { ["--gone-at" as string]: `${goneAt}ms` } : undefined}
     >
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <circle
-          cx="12"
-          cy="12"
-          r="9.2"
-          fill={tint(COLOUR.blue90b, 0.188)}
-          stroke={COLOUR.blue94}
-          strokeWidth="1.8"
-        />
+      {/* Spec 0178 -- the shield sigil, its count ticking inside (spec 0101 row 7). */}
+      <svg
+        viewBox="0 0 24 24"
+        aria-hidden="true"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinejoin="round"
+      >
+        <path d={SHIELD} />
       </svg>
       {steps.map((k, i) => (
         <span

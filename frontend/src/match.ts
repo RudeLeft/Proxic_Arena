@@ -685,6 +685,8 @@ export interface SnapshotCard {
    */
   gained?: string[] | undefined;
   unblockable?: boolean | undefined;
+  /** Spec 0178 -- haste matters now: it came under its controller's control this turn. */
+  hasty?: boolean | undefined;
   lostAbilities?: boolean | undefined;
   /**
    * Spec 0085 (4 A) -- the exiled cards this permanent holds ("card:N", each
@@ -2413,6 +2415,7 @@ function asCard(row: Record<string, unknown>): SnapshotCard | null {
     // Spec 0085 -- gained keywords, given "can't be blocked", lost abilities, held cards.
     gained: Array.isArray(row["gained"]) ? onlyStrings(row["gained"]) : undefined,
     unblockable: row["unblockable"] === true ? true : undefined,
+    hasty: row["hasty"] === true ? true : undefined,
     lostAbilities: row["lostAbilities"] === true ? true : undefined,
     holds: Array.isArray(row["holds"])
       ? onlyStrings(row["holds"]).filter((id) => /^card:\d+$/.test(id))

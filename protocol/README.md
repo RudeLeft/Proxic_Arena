@@ -879,6 +879,10 @@ card.unblockable          spec 0085: true while a "can't be blocked" it was
                           given applies to it (a CantBlockBy static naming no
                           blocker, not the card's own printed ability:
                           Distortion Strike, Rogue's Passage). Public
+card.hasty                spec 0178: on a creature on the battlefield, true
+                          only on the turn haste matters (it came under its
+                          controller's control this turn and is not sick
+                          because of haste); absent otherwise. Public
 card.lostAbilities        spec 0085: on a creature, true while Forge has
                           removed all its abilities (Humility, Turn to Frog:
                           a "remove all" keyword change). Public

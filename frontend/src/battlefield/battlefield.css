@@ -703,7 +703,6 @@
 
 /* --- badges ------------------------------------------------------------- */
 
-.bf-state,
 .bf-pile {
   position: absolute;
   font-size: calc(var(--card-h) * 0.07);
@@ -713,34 +712,31 @@
   padding: 0.22em 0.4em;
   pointer-events: none;
 }
-.bf-state {
-  /* Owner 2026-11-21 (spec 0113 item 10): the tag shows in capitals as
-   * before; its words stay ordinary for a screen reader. */
-  text-transform: uppercase;
+/* Spec 0178 (Decision 51 D8a) -- the middle strip: attacking (orange sword),
+   blocking (blue shield) and tapped (grey turned arrow) as state sigils,
+   side by side, centred on the card. No word is written across a card: the
+   ATTACKING / BLOCKING / TAPPED / TARGET tags are gone (TARGET is the gold
+   gem with a tick, PickGem). */
+.bf-strip {
+  position: absolute;
   left: 50%;
   top: 50%;
   transform: translate(-50%, -50%);
-  background: rgb(var(--c-moss-3-rgb) / 82%);
-  color: var(--c-grey-62);
-  border: 1px solid var(--c-moss-20b);
+  display: flex;
+  gap: calc(var(--card-h) * 0.03);
+  pointer-events: none;
 }
-/* Spec 0171 (Decision 26) -- orange: attack and damage. It was gold, like TARGET. */
-.bf-state-attacking {
-  color: var(--c-attack-ink);
-  background: var(--c-attack);
-  border-color: var(--c-attack);
+.bf-strip-at,
+.bf-haste {
+  display: block;
+  pointer-events: auto;
+  cursor: help;
 }
-/* Spec 0037 — a blocker sitting on the attacker it blocks: blue. */
-.bf-state-blocking {
-  color: var(--c-block-ink);
-  background: var(--c-block-tag);
-  border-color: var(--c-blue-69b);
-}
-/* Phase 9 Amendment 17: already chosen as a target of the spell being cast. */
-.bf-state-target {
-  color: var(--c-main-ink);
-  background: var(--c-gold-edge);
-  border-color: var(--c-gold-86);
+/* Haste on the turn it matters: where the zZz would be (spec 0092's box). */
+.bf-haste {
+  position: absolute;
+  left: calc(var(--card-h) * 0.045);
+  top: calc(var(--card-h) * 0.15);
 }
 /* Phase 10 A-12 -- a blocker standing facing its attacker: it glows blue,
    as an attacker glows red (Amendment 15). */
@@ -1968,12 +1964,12 @@ img.bf-makes-pip {
    above the bottom bar (the strip a crowded row still shows). A round
    badge (picture + number) is counted; a gold-rimmed square is something
    the card is. Sizes follow --card-h, as on the canvas. Where each stands
-   is CardBadges.placeBadges: up the column, stepping over the state word,
-   the zZz and a sector word, below the name (or a pile's x N), above a
+   is CardBadges.placeBadges: up the column, stepping over the middle strip
+   and the zZz (or haste), below the name (or a pile's x N), above a
    land's mana symbols, then a second column to the right -- so a badge
    never covers anything, nor is covered. The columns span the card's
-   height; each badge sits at its height by its margin below. Pointing
-   says spec 0045's words (title); the card's click works through it (it
+   height; each badge sits at its height by its margin below. Pointing at
+   one shows its own note (spec 0178, SigilParts); the card's click works through it (it
    is inside the card's button). */
 .bf-badges {
   position: absolute;
@@ -2028,50 +2024,113 @@ img.bf-makes-pip {
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.02em;
 }
-.bf-badge-more {
-  --k: var(--c-grey-37);
-  border-style: dashed;
-}
-.bf-badge-more .bf-badge-n {
-  margin-left: calc(var(--card-h) * 0.03);
-}
-/* Something the card is: a rounded square with a gold rim, no number. */
+/* Spec 0178 (Decisions 49-52) -- a sigil: one dark rounded square, its
+   picture in one light ink, rimmed by its group -- ice (protection and
+   survival), orange (combat and evasion), crimson (can't / must), bone (the
+   rest); blue only for blocking, grey for tapped. Never gold (gold means
+   "you can choose"). 0.17 of the card's height (23 px on a Normal card at
+   1080), never under 20 px: --sigil-h is SigilParts.sigilH. */
 .bf-mark {
-  width: calc(var(--card-h) * 0.17);
-  height: calc(var(--card-h) * 0.17);
+  --rim: var(--c-bone);
+  position: relative;
+  width: calc(var(--card-h) * var(--sigil-h, 0.17));
+  height: calc(var(--card-h) * var(--sigil-h, 0.17));
   border-radius: calc(var(--card-h) * 0.035);
-  background: radial-gradient(circle at 40% 35%, var(--c-gold-19), var(--c-gold-6));
+  background: var(--c-sigil);
+  color: var(--c-sigil-ink);
   /* Spec 0103, item 6 -- "Bigger text": 2.5px. */
-  border: var(--bf-mark-border, 1.5px) solid var(--c-gold-81);
+  border: var(--bf-mark-border, 1.5px) solid var(--rim);
   display: grid;
   place-items: center;
-  box-shadow:
-    0 0 calc(var(--card-h) * 0.05) rgb(var(--c-gold-81-rgb) / 40%),
-    0 1px 3px rgb(var(--c-black-rgb) / 66.7%);
+  box-shadow: 0 1px 3px rgb(var(--c-black-rgb) / 66.7%);
   box-sizing: border-box;
 }
 .bf-mark svg {
-  width: 80%;
-  height: 80%;
+  width: 76%;
+  height: 76%;
 }
-
-/* Un-sets (public): a creature's sector, a Contraption's sprocket -- a word
- * on the card like the Ring-bearer, lower down and cooler, so the two never
- * read as one. */
-.bf-zone {
+.bf-rim-ice {
+  --rim: var(--c-ice);
+}
+.bf-rim-orange {
+  --rim: var(--c-attack);
+}
+.bf-rim-crimson {
+  --rim: var(--c-lose);
+}
+.bf-rim-bone {
+  --rim: var(--c-bone);
+}
+.bf-rim-block {
+  --rim: var(--c-block);
+}
+.bf-rim-tapped {
+  --rim: var(--c-grey-62);
+  color: var(--c-slate-86);
+}
+/* A number on a sigil ("more abilities" 3, sprocket 2): small, low right. */
+.bf-sigil-n {
   position: absolute;
-  left: 50%;
-  top: 38%;
-  transform: translateX(-50%);
-  padding: 1px 5px;
-  border: 1px solid var(--c-teal-70);
-  border-radius: 2px;
-  background: rgb(var(--c-slate-4-rgb) / 88%);
-  color: var(--c-teal-92);
-  font-weight: 700;
-  font-size: calc(var(--card-h) * 0.07);
-  letter-spacing: 0.06em;
-  white-space: nowrap;
+  right: -0.25em;
+  bottom: -0.3em;
+  min-width: 1.1em;
+  padding: 0 0.15em;
+  box-sizing: border-box;
+  border-radius: 999px;
+  background: var(--c-sigil);
+  border: 1px solid var(--rim);
+  font: 700 calc(var(--card-h) * 0.07) / 1.1 var(--pa-display);
+  color: var(--c-sigil-ink);
+  text-align: center;
+}
+/* "+N": a dark round with a light edge, the count of what folded. */
+.bf-badge.bf-badge-more {
+  justify-content: center;
+  width: calc(var(--card-h) * var(--sigil-h, 0.17));
+  height: calc(var(--card-h) * var(--sigil-h, 0.17));
+  padding: 0;
+  border: 1.5px solid var(--c-sigil-more-edge);
+  background: var(--c-sigil-more);
+}
+.bf-badge-more .bf-badge-n {
+  margin-left: 0;
+  font-size: calc(var(--card-h) * 0.08);
+  color: var(--c-sigil-more-edge);
+}
+/* Pointing at a sigil (spec 0178): its own note, in the window family,
+   beside it, over the cards (the pop-out layer); never takes the pointer. */
+.bf-sigil-note {
+  position: absolute;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  max-width: 280px;
+  padding: 8px 12px;
+  border: 1px solid var(--c-window-edge);
+  border-radius: 8px;
+  background: var(--c-window);
+  box-shadow: var(--gs-window-shadow);
+  color: var(--c-window-ink);
+  font-family: var(--pa-text);
+  font-size: var(--pa-size-sm);
+  line-height: 1.3;
+  pointer-events: none;
+  white-space: normal;
+}
+.bf-sigil-note .bf-sigil-big {
+  --card-h: 165px;
+  --sigil-h: 0.17;
+  flex: none;
+}
+.bf-sigil-note-words {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.bf-sigil-note-words b {
+  font-family: var(--pa-card);
+  font-size: var(--pa-size-base);
+  color: var(--c-window-title);
 }
 
 /* Mana costs as symbols, at the right of a card's name bar (owner
@@ -2198,7 +2257,8 @@ img.bf-makes-pip {
 .bf-zz {
   position: absolute;
   left: calc(var(--card-h) * 0.045);
-  top: calc(var(--card-h) * 0.15);
+  /* Spec 0178: 0.145 (was 0.15), its foot on the middle strip's top. */
+  top: calc(var(--card-h) * 0.145);
   width: calc(var(--card-h) * 0.25);
   height: calc(var(--card-h) * 0.27);
   pointer-events: none;
@@ -2547,33 +2607,18 @@ img.bf-makes-pip {
     animation: none;
   }
 }
-/* The phased mark stays readable on the faded card: the card's opacity is
-   the button's, so the mark (inside it) is lifted back with its own glow. */
+/* The phased sigil stays readable on the faded card: the card's opacity is
+   the button's, so the sigil (inside it) is lifted back with its own glow. */
 .bf-mark-phased {
-  border-color: var(--c-blue-82b);
   box-shadow:
-    0 0 calc(var(--card-h) * 0.06) rgb(var(--c-blue-82b-rgb) / 66.7%),
+    0 0 calc(var(--card-h) * 0.06) rgb(var(--c-ice-rgb) / 66.7%),
     0 1px 3px rgb(var(--c-black-rgb) / 66.7%);
 }
-/* Q3 B -- a regeneration shield waiting: green-rimmed square. */
-.bf-mark-shield {
-  border-color: var(--c-gain);
-  box-shadow:
-    0 0 calc(var(--card-h) * 0.05) rgb(var(--c-gain-rgb) / 40%),
-    0 1px 3px rgb(var(--c-black-rgb) / 66.7%);
-}
-/* Q4b F1 -- indestructible, at rest: the gold hexagon. */
-.bf-mark-hex {
-  border-color: var(--c-gold);
-}
-/* Spec 0082 (C) -- prepared: a gold-rimmed square holding the spell's
-   picture, a little glow round it (the canvas's prepared square). */
+/* Spec 0082 (C) -- prepared: the sigil holds the spell's picture (bone rim,
+   spec 0178: never gold). */
 .bf-mark-prepared {
   overflow: hidden;
   background: linear-gradient(160deg, var(--c-green-71), var(--c-green-26));
-  box-shadow:
-    0 0 calc(var(--card-h) * 0.06) rgb(var(--c-gold-81-rgb) / 53.3%),
-    0 1px 3px rgb(var(--c-black-rgb) / 66.7%);
 }
 .bf-mark-prepared img {
   width: 100%;
@@ -3099,15 +3144,6 @@ img.bf-makes-pip {
 
 /* --- Spec 0085: protection and gained-ability marks; what a card holds ------ */
 
-/* 2 B -- a gained ability's (or protection's) square: 0076's gold-rimmed
-   square. Lost all its abilities: the same square, grey. */
-.bf-mark-lost {
-  border-color: var(--c-grey-62);
-  background: radial-gradient(circle at 40% 35%, var(--c-moss-20b), var(--c-moss-8b));
-  box-shadow:
-    0 0 calc(var(--card-h) * 0.04) rgb(var(--c-grey-62-rgb) / 33.3%),
-    0 1px 3px rgb(var(--c-black-rgb) / 66.7%);
-}
 /* The icon rising off the card, then dropping into its square (the canvas's riser). */
 .bf-fight-riser {
   position: absolute;
@@ -3595,9 +3631,10 @@ img.bf-makes-pip {
 }
 .bf-card.bf-lifted .bf-mark-pair,
 .bf-card[data-pair-pointed="true"] .bf-mark-pair {
+  /* Spec 0178: white, never gold (gold means "you can choose"). */
   box-shadow:
-    0 0 0 2px var(--c-gold-91),
-    0 0 calc(var(--card-h) * 0.12) var(--c-gold);
+    0 0 0 2px var(--c-white),
+    0 0 calc(var(--card-h) * 0.12) rgb(var(--c-white-rgb) / 60%);
 }
 /* Item 1 (round 2 Q1 B) -- the X medallion: on the stack card's top-right
    corner at 0.8 the casting card's size (the canvas: 84 px on a 410 px

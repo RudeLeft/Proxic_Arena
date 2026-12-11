@@ -407,6 +407,11 @@ given "can't be blocked" (`unblockable`), that a creature lost all its
 abilities (`lostAbilities`), and which exiled cards it `holds` (Banishing
 Light's, an imprint, a Hideaway card; ids only, each named in `exile` as
 the viewer may know it).
+Spec 0178: a creature on the battlefield says `hasty` (true, absent
+otherwise) only on the turn haste matters: it came under its controller's
+control this turn and haste is why it is not sick. About 13 bytes on one
+card for one turn; it is a card field, so the per-card update sends it only
+when it changes.
 Spec 0080: phased-out permanents
 are sent, flagged `phasedOut` (they were left out and drawn exiled), with
 the round's `phased` changes; a flicker is one move ("flickered", `via`

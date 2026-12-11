@@ -60,6 +60,14 @@ export const COLOUR = Object.freeze({
   gain: "#7be08a",
   /** Ice: protection -- shield, ward, prevented damage, phased out. */
   ice: "#bfe3ff",
+  /** Sigils (Standard 6, Decision 50; spec 0178): rims by group -- ice, orange (attack), crimson
+   *  (lose), and bone for everything else, never gold -- on one dark square, in one light ink. */
+  bone: "#d8ccb0",
+  sigil: "#161b20",
+  sigilInk: "#f3efe4",
+  /** The "+N" of folded sigils: a dark round with a light edge (the approved sheet). */
+  sigilMore: "#232a32",
+  sigilMoreEdge: "#cfd6de",
   /** Keyboard focus only: a white ring with a dark halo, never colour alone. */
   focus: "#ffffff",
   focusHalo: "#000000",

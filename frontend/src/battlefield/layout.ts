@@ -191,6 +191,8 @@ export interface LayoutCard {
   /** Spec 0085 -- gained keywords, a given "can't be blocked", lost abilities: a stack compares these too. */
   gained?: readonly string[] | undefined;
   unblockable?: boolean | undefined;
+  /** Spec 0178 -- haste matters this turn: the haste sigil where the zZz would be. */
+  hasty?: boolean | undefined;
   lostAbilities?: boolean | undefined;
   /**
    * Spec 0085 (4 A) -- the exiled cards it holds: each a picture tab on its
@@ -485,6 +487,7 @@ function identity(card: LayoutCard): string {
     card.preventNext ?? 0,
     [...(card.gained ?? [])].sort(),
     card.unblockable === true,
+    card.hasty === true,
     card.lostAbilities === true,
   ]);
 }
