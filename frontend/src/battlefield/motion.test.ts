@@ -728,6 +728,8 @@ const PACE_TABLE: Record<string, Record<string, PaceClass>> = {
     SWEEP_MS: "move",
     HANDOFF_MS: "move",
     FREE_RISE_CAP_MS: "limit",
+    // Spec 0174 (E0 0.1) -- the flight goes after a painted frame, or this at most.
+    AFTER_PAINT_CAP_MS: "limit",
     RESOLVING_AFTER_MS: "wait",
     STEADY_MS: "wait",
     PLACING_QUIET_MS: "wait",

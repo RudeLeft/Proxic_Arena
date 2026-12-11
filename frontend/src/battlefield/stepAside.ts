@@ -16,7 +16,7 @@
 // moment of a step. The board (Board.tsx), the balls (manaBalls.tsx) and
 // the card (CastingCard.tsx) all read the same answers.
 
-import { STACK_SCALE, stackSpotBoxes } from "./effects";
+import { STACK_SCALE, stackBadgeRects, stackSpotBoxes } from "./effects";
 import type { Box, Geometry } from "./layout";
 import { BALL_LAG_MS, BALL_MS, POP_MS } from "./manaBalls";
 import { paced, MOVE_MS, SPENT_BEAT_MS, SPENT_FOLD_MS } from "./motion";
@@ -41,16 +41,32 @@ const UNDER = 66;
  * rail, which holds the act panel). A pure function of the board's size
  * and the stack's count (UI-003).
  */
-export function castingStackBox(g: Geometry, stack: number): Box {
+export function castingStackBox(g: Geometry, stack: number, seen: number = STACK_SCALE): Box {
   const h = Math.min(g.cardH * GROW, g.height * 0.5);
   const w = (h * g.cardW) / g.cardH;
-  const slot = stackSpotBoxes(g, Math.max(0, stack) + 1, STACK_SCALE)[0]!;
   const top = g.height * TRACK;
   const bottom = Math.max(top + h, g.handTop - g.inset - UNDER);
+  const n = Math.max(0, stack);
+  if (seen > STACK_SCALE && n > 0) {
+    // Spec 0174 (Gate 7a E0 0.3, Decision 47 E6) -- the stack this viewer
+    // sees is the readable one (they are asked nothing): the card waits
+    // beside it, never over the card it answers. Left of the front card and
+    // its number badges, by one gap, its middle on the front card's.
+    const spots = stackSpotBoxes(g, n, seen);
+    const front = spots[0]!;
+    const left = Math.min(front.x, ...stackBadgeRects(spots, g.cardH).map((b) => b.x0));
+    const y = Math.min(Math.max(front.y + front.h / 2 - h / 2, top), bottom - h);
+    const x = Math.max(g.play.x + g.inset, left - BESIDE_GAP - w);
+    return { x, y, w, h, scale: h / g.cardH, rotation: 0, z: 0 };
+  }
+  const slot = stackSpotBoxes(g, n + 1, STACK_SCALE)[0]!;
   const y = Math.min(Math.max(slot.y + slot.h / 2 - h / 2, top), bottom - h);
   const x = Math.max(g.play.x + g.inset, slot.x + slot.w - w);
   return { x, y, w, h, scale: h / g.cardH, rotation: 0, z: 0 };
 }
+
+/** Spec 0174 (E0 0.3) -- the room between the waiting card and the readable stack's badges. */
+export const BESIDE_GAP = 12;
 
 /** Spec 0091, item 1 -- the slide aside, and the glide back (about 0.25 s each). */
 export const ASIDE_MS = paced(250);

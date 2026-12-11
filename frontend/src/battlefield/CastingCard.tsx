@@ -72,6 +72,12 @@ const SETTLE_MS = paced(140);
 /** The opponent's card: turning over, then held face up, before it flies. */
 export const FLIP_MS = paced(420);
 export const HOLD_MS = 650; // not paced: a wait (spec 0106)
+/**
+ * Spec 0174 (Gate 7a E0 0.1) -- how solid the flight is as it lands on its
+ * stack card: whole, so the card drawn under it in that frame takes over
+ * with no dip (it was 0.35, then nothing, then a fade-in from 0).
+ */
+export const FLIGHT_END_OPACITY = 1;
 
 // Spec 0110 -- where the card waits: the stack's next slot (stepAside.ts,
 // so the board can tell what it covers, spec 0091).
@@ -81,11 +87,12 @@ export { castingStackBox };
 export const SEE_THROUGH = 0.14;
 
 /**
- * Something to click for the question being asked (Board marks it); spec
- * 0110: or a stack entry, which the card now sits over (pointed at, it is
- * read).
+ * Something to click for the question being asked (Board marks it, a stack
+ * card the question lets you choose included). Spec 0174 (Gate 7a E0 0.5,
+ * Decision 48) -- only that: spec 0110 added every stack card, choosable or
+ * not, so crossing the stack column under the card faded it for nothing.
  */
-const CHOOSABLE = '[data-choosable="true"], [data-zone="stack"]';
+export const CHOOSABLE = '[data-choosable="true"]';
 
 function inside(r: DOMRect, x: number, y: number): boolean {
   return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
@@ -744,9 +751,12 @@ export function CastingFlight({
       const start = { transform: `translate(${ox}px, ${oy}px) scale(1) rotate(0deg)`, opacity: 1 };
       const end = {
         transform: `translate(${dx}px, ${dy}px) scale(${there.h / box.h}) rotate(${there.rotation}deg)`,
-        // On the stack it fades into the small card there; on the
-        // battlefield it IS the card, which appears as it lands.
-        opacity: landingRef.current ? 1 : 0.35,
+        // Spec 0174 (Gate 7a E0 0.1, Decision 47 E1) -- it lands at full
+        // strength, wherever it lands: the stack card is drawn solid under
+        // it before it goes (GameScreen `landed`), so nothing is blank
+        // between. It used to dim to 0.35 and the stack card faded in from 0
+        // after it had gone: 1-3 empty frames in every hand-off filmed.
+        opacity: FLIGHT_END_OPACITY,
       };
       animation = el.animate(
         landingRef.current
@@ -785,7 +795,7 @@ export function CastingFlight({
             { transform: el.style.transform, opacity: Number(el.style.opacity || 1) },
             {
               transform: `translate(${nx}px, ${ny}px) scale(${now.h / box.h}) rotate(${now.rotation}deg)`,
-              opacity: landingRef.current ? 1 : 0.35,
+              opacity: FLIGHT_END_OPACITY,
             },
           ],
           { duration: SETTLE_MS, easing: "ease-out", fill: "forwards" },

@@ -16,7 +16,8 @@
 //   (RUN: no `casting` entry until the modes are chosen), so no big card is
 //   drawn for them, as before.
 // F-0110-C: see-through at the new place (a stack entry pointed at under it
-//   fades the card); a real click on the Bears answers the target question.
+//   fades the card -- since spec 0174, only one the question lets you
+//   choose); a real click on the Bears answers the target question.
 // F-0110-D: spec 0109's short target window (F-0109-A's case) is beside the
 //   card, not over it.
 // F-0110-G: Bob's view of Alice's cast (and a spectator's): the back, the
@@ -348,7 +349,23 @@ describe("F-0110-C · see-through at the stack spot; a click on the creature the
     expect(entry).not.toBeNull();
     expect(card.dataset["seeThrough"]).toBeUndefined();
     const box = castingStackBox(g, 1);
+    // Spec 0174 (E0 0.5): a stack entry the question does not let you choose
+    // no longer fades it (spec 0110 counted every stack card).
+    expect(entry.dataset["choosable"]).toBeUndefined();
     pointerAt(entry, box.x + box.w / 2, box.y + box.h / 2);
+    expect(card.dataset["seeThrough"]).toBeUndefined();
+    // One it may choose (Shock as a target, the same question) still does.
+    frame({
+      ...askOf("chooseTargetsFor", 0),
+      decisionId: 167,
+      options: [
+        ...(askOf("chooseTargetsFor", 0)["options"] as Rec[]),
+        { actionId: "target:stack:9", label: "Shock", objectId: "stack:9" },
+      ],
+    });
+    const choosable = c.querySelector<HTMLElement>('button[data-zone="stack"]')!;
+    expect(choosable.dataset["choosable"]).toBe("true");
+    pointerAt(choosable, box.x + box.w / 2, box.y + box.h / 2);
     expect(card.dataset["seeThrough"]).toBe("true");
     // Off it, on the empty table: solid again.
     pointerAt(c.querySelector('[data-testid="battlefield"]')!, 300, 300);

@@ -389,6 +389,7 @@ export function subjectOf(
   board: Snapshot,
   at: At | null,
   casting: Box | null,
+  castingFromHand: string | null = null,
 ): Subject | null {
   const resolving = decision.resolving ?? null;
   if (resolving && at) {
@@ -396,6 +397,10 @@ export function subjectOf(
     if (box) return { id: resolving, box, inHand: false };
   }
   const id = decision.about?.card ?? null;
+  // Spec 0174 (Gate 7a E0 0.4) -- the hand card floating as the casting card
+  // (a modal spell's mode, an optional cost): the window points at that card.
+  if (id && casting && id === castingFromHand)
+    return { id: "casting", box: casting, inHand: false };
   if (id && at) {
     const inHand = board.hand.some((c) => c.id === id);
     if (inHand || board.battlefield.some((c) => c.id === id)) {
@@ -410,9 +415,15 @@ export function subjectOf(
  * Spec 0173 -- the hand card a question is about, which rises out of the
  * hand while its window is open (what subjectOf finds first in the hand).
  */
-export function handSubjectId(decision: Decision | null, board: Snapshot | null): string | null {
+export function handSubjectId(
+  decision: Decision | null,
+  board: Snapshot | null,
+  castingFromHand: string | null = null,
+): string | null {
   if (!decision || !board || decision.resolving) return null;
   const id = decision.about?.card ?? null;
+  // Spec 0174 (E0 0.4) -- not the card already up as the casting card.
+  if (id !== null && id === castingFromHand) return null;
   return id && board.hand.some((c) => c.id === id) ? id : null;
 }
 

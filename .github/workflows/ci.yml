@@ -980,6 +980,12 @@ jobs:
         run: |
           node scripts/make-ci-deck.mjs "Test Deck/cast-at-stack-deck.zip" protocol/fixtures/cast-at-stack-deck
 
+      # Spec 0174 -- Shock, Counterspell and Abrade at a Raging Goblin, for the
+      # real-click game (match-stack-hand-off.spec.ts).
+      - name: Build the stack hand-off deck package
+        run: |
+          node scripts/make-ci-deck.mjs "Test Deck/stack-hand-off-deck.zip" protocol/fixtures/stack-hand-off-deck
+
       # Spec 0110 -- thirteen different green creatures, so a line reaches the
       # casting card at the stack spot, for match-cast-step-aside.spec.ts
       # (spec 0091's real-click game, dealt since 0110).

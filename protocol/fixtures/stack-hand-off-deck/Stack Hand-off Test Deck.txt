@@ -1,0 +1,6 @@
+24 Mountain
+24 Island
+4 Shock
+4 Abrade
+4 Counterspell
+4 Raging Goblin

@@ -112,7 +112,7 @@ import { NO_MARKS, PAY_HOLD_MS, payMarks, withPick, withoutPick, type PayMark } 
 import { PickGem } from "./PickGem";
 import { actCancel, doneOption, gemNumbers } from "./choosing";
 import { BURST_MS, LoadingRing, useVortexHandover } from "./LoadingRing";
-import { stackSpotBoxes } from "./effects";
+import { STACK_SCALE, stackScaleSeen, stackSpotBoxes } from "./effects";
 import { OPPONENT_HAND_ORIGIN, type Box, type Geometry } from "./layout";
 import { PACE, paced, anchors, boxAt } from "./motion";
 import {
@@ -1272,7 +1272,24 @@ export function GameScreen({
     const timer = window.setTimeout(freeRisen, FREE_RISE_CAP_MS);
     return () => window.clearTimeout(timer);
   }, [freeCasting, freeRisen]);
-  const castingNow = board?.casting[0] ?? optionalFromHand ?? freeCasting;
+  // Spec 0174 (Gate 7a E0 0.4, Decisions 35 and 47) -- a spell from your hand
+  // whose modes are asked before it is cast (Abrade's "Choose one": the game
+  // asks before the card moves, so there is no `casting` entry yet) is the
+  // big casting card from that question on, as the optional cost's is: the
+  // worker names it (`about.card`, spec 0173). Kept between the mode
+  // questions on the same board (Fiery Confluence asks three times; an
+  // answer clears the question before the next board comes).
+  const announcedNow = announcedFromHand(board, decision);
+  const announcedOn = useRef<{ board: Snapshot; card: SnapshotCard } | null>(null);
+  if (announcedNow && board) announcedOn.current = { board, card: announcedNow };
+  else if (announcedOn.current && announcedOn.current.board !== board) announcedOn.current = null;
+  const announced =
+    announcedNow ?? (announcedOn.current?.board === board ? announcedOn.current.card : null);
+  const castingNow = board?.casting[0] ?? optionalFromHand ?? announced ?? freeCasting;
+  // Spec 0174 (E0 0.4) -- that card, still in the hand on the board, is not
+  // drawn there while it floats as the casting card: one card, one place.
+  const castFromHand =
+    castingNow && board?.hand.some((card) => card.id === castingNow.id) ? castingNow.id : null;
   // Spec 0062 -- the balls: which steps flew, which landed (manaBalls). A
   // landing re-draws the page (the cast card may then go).
   const balls = useRef(newLedger());
@@ -1318,6 +1335,9 @@ export function GameScreen({
     setAsideOver((n) => n + 1);
   }, []);
   const wasCasting = lastCasting.current;
+  // Spec 0174 (E0 0.3) -- the stack size this viewer saw on the last drawing
+  // (`stackSeen`, below), for the step aside planned before it is known.
+  const stackSeenRef = useRef(STACK_SCALE);
   // Once per board: the cards under the casting card spent (folding and
   // going) or tapped (its ball flying) to pay, where the board drew them
   // just before. The card being cast, or the one just cast (Village Rites'
@@ -1361,7 +1381,16 @@ export function GameScreen({
         const box = atBefore(card.id);
         if (box) acting.push({ id: card.id, box, kind: "tapped" });
       }
-      const to = asideOffset(g, castingStackBox(g, stackUnder(board, shown.id)), acting);
+      const to = asideOffset(
+        g,
+        castingStackBox(
+          g,
+          stackUnder(board, shown.id),
+          // Spec 0174 (E0 0.3) -- where it is drawn (the stack size last seen).
+          seenFor(shown, board, stackSeenRef.current),
+        ),
+        acting,
+      );
       if (to) {
         const lastN = Math.max(0, ...(before.payments ?? []).map((p) => p.n));
         const mana = (board.payments ?? [])
@@ -1498,8 +1527,18 @@ export function GameScreen({
   // docks / heldSpot). Spec 0110 (owner 2026-11-20) -- that place is the
   // stack's next slot, big, for either seat's spell: keyed on the board's
   // `casting` entry and the stack under it, never on the question.
+  // Spec 0174 (Gate 7a E0 0.3, Decision 47 E6) -- the other player's card
+  // (to a spectator, either player's) is placed for the stack this viewer
+  // sees: readable while they are asked nothing, so it waits beside the
+  // stack, never over the spell it answers. Your own card keeps the slot
+  // (you are the one asked, the stack is at STACK_SCALE for you then).
+  const stackSeen = stackScaleSeen(question?.context === "choose", (stackPay?.length ?? 0) > 0);
+  stackSeenRef.current = stackSeen;
+  const castSeen = (card: SnapshotCard): number => seenFor(card, board, stackSeen);
+  const castBox = (geometry: Geometry, card: SnapshotCard): Box =>
+    castingStackBox(geometry, stackUnder(board, card.id), castSeen(card));
   const castingAt = (geometry: Geometry): Box | null =>
-    casting ? castingStackBox(geometry, stackUnder(board, casting.id)) : null;
+    casting ? castBox(geometry, casting) : null;
   // Spec 0072 -- the other player's spell (to a spectator, either
   // player's): where it was cast from, read once, on the board where it
   // first appears being cast (theirCast.ts). A card that was face up there
@@ -1646,7 +1685,20 @@ export function GameScreen({
     /** Spec 0091 Amendment 1 -- it sets off from its step aside, to this spot when nothing else holds the spell. */
     from?: Offset | null;
     spot?: Box | null;
+    /**
+     * Spec 0174 (Gate 7a E0 0.1) -- it has landed: its stack card is drawn,
+     * solid, under it (no longer `hiddenStack`), and the flight goes only
+     * once that has been painted (`afterPaint`).
+     */
+    landed?: boolean;
   } | null>(null);
+  // Spec 0174 (Gate 7a E0 0.1) -- the flight landed: first its stack card is
+  // drawn under it, then, a painted frame later, the flight goes. Before,
+  // both happened in one render and the stack card faded in from nothing.
+  const landFlight = useCallback((key: number) => {
+    setFlight((now) => (now && now.key === key ? { ...now, landed: true } : now));
+    afterPaint(() => setFlight((now) => (now && now.key === key ? null : now)));
+  }, []);
   // The battlefield as it is while a spell is being cast, read on every
   // board: the last one before it is paid is what "new" is measured from.
   const fieldWhileCasting = useRef<Set<string>>(new Set());
@@ -2165,6 +2217,9 @@ export function GameScreen({
   // keyed to the question and the stack's top). Amendment 13, item 1.
   const [paused, setPaused] = useState(false);
   const windowPaused = windowId !== null && paused;
+  // Spec 0174 (Gate 7a E0 0.2) -- the board says whether the stack's front
+  // card is still on its way (rising, sliding in, or just under its flight).
+  const [frontArriving, setFrontArriving] = useState(false);
   // Owner 2026-11-04: only the tab in front counts down. A hidden tab (a
   // second one, forgotten) never resolves anything for the player; back
   // in front, its countdown starts again from 5.
@@ -2175,7 +2230,14 @@ export function GameScreen({
     return () => document.removeEventListener("visibilitychange", changed);
   }, []);
   // Spec 0120 (D10) -- paused: the countdown stops, and starts again at 5 when the game goes on.
-  const counting = windowId !== null && !paused && !hidden && !gamePaused;
+  const windowOpen = windowId !== null && !paused && !hidden && !gamePaused;
+  // Spec 0174 (Gate 7a E0 0.2, Decision 47 E1) -- the 5 s and its ring start
+  // when the stack card has landed on this screen (its flight or rise over,
+  // as the rest ring does), never while it is still in the air unseen: the
+  // film found 2.2-2.3 s of it gone when the card first showed. Only the
+  // page's own auto-pass waits; the game waits for the answer either way,
+  // and the answer can be given (Space, the act button) all the while.
+  const counting = windowOpen && hiddenStack === null && !frontArriving;
   const pauseWindow = useCallback(() => {
     if (windowId !== null) setPaused(true);
   }, [windowId]);
@@ -2204,13 +2266,13 @@ export function GameScreen({
   }, [counting, windowId]);
   // Reading a card or a list pauses it: you are thinking.
   useEffect(() => {
-    if (counting && (inspecting || viewer)) pauseWindow();
-  }, [counting, inspecting, viewer, pauseWindow]);
+    if (windowOpen && (inspecting || viewer)) pauseWindow();
+  }, [windowOpen, inspecting, viewer, pauseWindow]);
   // Space resolves now: before Peek, after typing (spec 0170, Decision 22; keys.ts).
   useKeyOwner(
     "Space",
     SPACE_ORDER.resolveNow,
-    counting,
+    windowOpen,
     () => answer(null),
     (event) => {
       // A focused button is its own click -- except the act button itself,
@@ -2584,7 +2646,7 @@ export function GameScreen({
     const at = atRef.current;
     const casting = castingAt(geometry);
     return windowAsk({
-      subject: decision && board ? subjectOf(decision, board, at, casting) : null,
+      subject: decision && board ? subjectOf(decision, board, at, casting, castFromHand) : null,
       question,
       board: board!,
       geometry,
@@ -2860,6 +2922,7 @@ export function GameScreen({
             }
             moments={data.moments}
             castCover={casting ? stackUnder(board, casting.id) : null}
+            castCoverSeen={casting ? castSeen(casting) : STACK_SCALE}
             landingOnStack={
               asideCut.current?.board === board
                 ? { id: asideCut.current.stackId, ms: asideCut.current.ms }
@@ -2871,6 +2934,7 @@ export function GameScreen({
             onStackFocus={setStackFocusId}
             onSwinging={onSwinging}
             flyingOnto={flyingOnto}
+            castFromHand={castFromHand}
             handLeft={
               theirOrigin?.zone === "hand" && theirOrigin.side === "opponent"
                 ? theirOrigin.back
@@ -2885,6 +2949,7 @@ export function GameScreen({
             stack={stackShown}
             copying={data.copying}
             clock={counting && windowId !== null ? String(windowId) : null}
+            onFrontArriving={setFrontArriving}
             clockMs={RESPONSE_WINDOW_MS}
             handCosts={handCosts}
             damage={data.damage}
@@ -2903,7 +2968,7 @@ export function GameScreen({
             liftHand={
               // Spec 0173 (Decision 35) -- the hand card a window is about rises.
               windowed && !answeredForYou && decision?.kind !== PRIORITY_KIND
-                ? handSubjectId(decision, board)
+                ? handSubjectId(decision, board, castFromHand)
                 : null
             }
             chosenTargets={chosenTargets}
@@ -3092,7 +3157,7 @@ export function GameScreen({
                         aimCopy && at(aimCopy.id)
                           ? at(aimCopy.id)
                           : aimCard
-                            ? castingStackBox(geometry, stackUnder(board, aimCard.id))
+                            ? castBox(geometry, aimCard)
                             : aimSource
                               ? at(aimSource.id)
                               : board?.stack[0]
@@ -3107,7 +3172,7 @@ export function GameScreen({
                       key={casting.id}
                       card={casting}
                       geometry={geometry}
-                      box={castingStackBox(geometry, stackUnder(board, casting.id))}
+                      box={castBox(geometry, casting)}
                       from={
                         castFrom.current?.id === casting.id
                           ? castFrom.current.box
@@ -3140,7 +3205,7 @@ export function GameScreen({
                           key={`back:${going.key}`}
                           card={going.card}
                           geometry={geometry}
-                          box={castingStackBox(geometry, stackUnder(board, going.card.id))}
+                          box={castBox(geometry, going.card)}
                           to={null}
                           artUrl={artUrl}
                           hidden={!going.faceUp}
@@ -3169,13 +3234,13 @@ export function GameScreen({
                           key={flight.key}
                           card={flight.card}
                           geometry={geometry}
-                          box={castingStackBox(geometry, stackUnder(board, flight.card.id))}
+                          box={castBox(geometry, flight.card)}
                           to={
                             at(onStack?.id ?? flyingOnto ?? flight.card.id) ?? flight.spot ?? null
                           }
                           fromOffset={flight.from ?? null}
                           artUrl={artUrl}
-                          onDone={() => setFlight(null)}
+                          onDone={() => landFlight(flight.key)}
                           reveal={flight.reveal}
                           hidden={flight.hidden}
                           landing={flyingOnto !== null && !onStack}
@@ -3921,13 +3986,68 @@ export function spellOf(entry: { source?: string | null; kind?: string }, card: 
  * frame (before its flight exists). Null for none. (A cancelled hidden cast
  * goes back to a hand: no stack card has it as its source.)
  */
+/** Spec 0174 -- the longest `afterPaint` waits when no frame comes (a hidden tab). */
+export const AFTER_PAINT_CAP_MS = 100; // not paced: a limit (spec 0106)
+
+/**
+ * Spec 0174 (Gate 7a E0 0.1) -- runs [then] once the frame being drawn now
+ * has been painted: two animation frames (the first runs before that paint,
+ * the second after it), or AFTER_PAINT_CAP_MS when no frame comes.
+ */
+export function afterPaint(then: () => void): void {
+  let done = false;
+  const once = () => {
+    if (done) return;
+    done = true;
+    then();
+  };
+  window.setTimeout(once, AFTER_PAINT_CAP_MS);
+  if (typeof window.requestAnimationFrame === "function")
+    window.requestAnimationFrame(() => window.requestAnimationFrame(once));
+}
+
+/** Spec 0174 (E0 0.4) -- the questions that choose a modal spell's modes before it is cast. */
+const ANNOUNCE_KINDS: ReadonlySet<string> = new Set(["chooseModeForAbility"]);
+
+/**
+ * Spec 0174 (Gate 7a E0 0.4) -- the spell in your hand a mode question is
+ * about, before the game has made it a cast (no `casting` entry yet): the
+ * card the worker names (`about.card`, spec 0173), a spell, in this hand.
+ * Never a guess by name (PROTO-001), never another player's card.
+ */
+export function announcedFromHand(
+  board: Snapshot | null,
+  decision: Decision | null,
+): SnapshotCard | null {
+  if (!board || !decision || board.casting.length > 0 || board.spectator) return null;
+  if (!ANNOUNCE_KINDS.has(decision.kind)) return null;
+  const about = decision.about;
+  if (!about || about.kind !== "spell" || !about.card) return null;
+  return board.hand.find((card) => card.id === about.card) ?? null;
+}
+
+/**
+ * Spec 0174 (Gate 7a E0 0.3) -- the stack size [card]'s casting card is
+ * placed for: the size this viewer sees ([seen]) for the other player's
+ * card (a spectator's: either player's), STACK_SCALE for your own.
+ */
+export function seenFor(
+  card: { seat: number },
+  board: { seat: number; spectator?: boolean } | null,
+  seen: number,
+): number {
+  return board && (card.seat !== board.seat || board.spectator) ? seen : STACK_SCALE;
+}
+
 export function castOnItsWay(
-  flight: { card: { id: string }; hidden: boolean } | null,
+  flight: { card: { id: string }; hidden: boolean; landed?: boolean } | null,
   lingering: string | null,
   lastCast: string | null,
   casting: string | null,
 ): string | null {
-  if (flight && !flight.hidden) return flight.card.id;
+  // Spec 0174 (Gate 7a E0 0.1) -- landed: its stack card is shown, solid,
+  // under it, for the frame before the flight goes.
+  if (flight && !flight.hidden) return flight.landed ? null : flight.card.id;
   // (The other player's too, face down while its balls fly: spec 0066.)
   if (lingering !== null) return lingering;
   return lastCast !== null && lastCast !== casting ? lastCast : null;

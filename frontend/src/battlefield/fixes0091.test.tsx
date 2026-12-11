@@ -499,7 +499,8 @@ describe("F-0091-B · Village Rites' covered Bears; Llanowar Elves under it tapp
     expect(start.dy).toBeCloseTo(away.dy, 0);
     // Spec 0110: into the stack slot beside it, a straight settle (no arc).
     expect(fly.frames.length).toBe(2);
-    expect(fly.frames.at(-1)!.opacity).toBe(0.35);
+    // Spec 0174 (E0 0.1): it lands solid (it faded to 0.35 before).
+    expect(fly.frames.at(-1)!.opacity).toBe(1);
     // The stack card that leaves waits, unseen, until the flight has landed.
     const stackGhost = ghost(c, "stack:1")!;
     expect(stackGhost).not.toBeNull();

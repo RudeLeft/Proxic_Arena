@@ -918,6 +918,17 @@ export const STACK_SCALE = 1.5;
  * be clicked under it.
  */
 export const STACK_READ_SCALE = 3;
+
+/**
+ * Phase 9 W-20, spec 0066 item 5 -- the size the stack is drawn at for this
+ * viewer: STACK_SCALE while something is to be chosen on the table under it
+ * ([asking]) or "Still to pay" shows ([paying]), else readable. Spec 0174
+ * (E0 0.3): ONE rule, read by the board and by the other player's waiting
+ * card (castingStackBox), so the card is placed for the stack actually seen.
+ */
+export function stackScaleSeen(asking: boolean, paying: boolean): number {
+  return asking || paying ? STACK_SCALE : STACK_READ_SCALE;
+}
 /** How much of each card behind the front one shows: its name bar and a little art. */
 export const STACK_PEEK = 0.2;
 /** The least of it that may show when a tall stack has to tighten: the name bar. */

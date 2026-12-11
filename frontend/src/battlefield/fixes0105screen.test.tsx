@@ -289,8 +289,8 @@ describe("F-0105-G · a permanent spell with a rest flies to the stack, then gli
     advance(200); // DECIDE_MS: it sets off
     const flight = animations.filter((a) => a.element === leaving).at(-1);
     expect(flight).toBeTruthy();
-    // On the stack it fades into the small card there (0.35); on the battlefield it would land solid (1).
-    expect(flight!.frames.at(-1)!["opacity"]).toBe(0.35);
+    // Spec 0174 (E0 0.1): it lands solid on its stack card too (it faded to 0.35 before).
+    expect(flight!.frames.at(-1)!["opacity"]).toBe(1);
     expect(ring(c)).toBeNull();
     act(() => {
       flight!.animation.onfinish?.call(

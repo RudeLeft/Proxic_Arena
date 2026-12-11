@@ -171,7 +171,7 @@ import {
   shownShare,
   SOURCE_AT,
   STACK_READ_SCALE,
-  STACK_SCALE,
+  stackScaleSeen,
   stackSpotBoxes,
   STUD_AT,
   studY,
@@ -725,6 +725,12 @@ interface BoardBaseProps {
    */
   flyingOnto?: string | null;
   /**
+   * Spec 0174 (Gate 7a E0 0.4) -- the card in your hand floating as the
+   * casting card before the game has cast it (a modal spell's modes, an
+   * optional cost): not drawn in the hand meanwhile (its place kept).
+   */
+  castFromHand?: string | null;
+  /**
    * Spec 0072, item 1 -- the other player is casting a card from their
    * hidden hand: the back at this place in their fan (as it was) left for
    * the middle, and the backs after it close the gap. Applied only on the
@@ -775,6 +781,8 @@ interface BoardBaseProps {
    * over (GameScreen.tsx stackUnder), or null when nothing is being cast.
    */
   castCover?: number | null;
+  /** Spec 0174 (E0 0.3) -- the stack size the casting card is placed for (castingStackBox's `seen`). */
+  castCoverSeen?: number;
   /**
    * Spec 0091 Amendment 1 -- the card just cast, held aside, flies to this
    * stack entry's spot as its spell leaves the stack: the stack card waits,
@@ -797,6 +805,12 @@ interface BoardBaseProps {
    * the ones that were, which do not slide in again once shown.
    */
   hiddenStack?: string | null;
+  /**
+   * Spec 0174 (Gate 7a E0 0.2) -- told whether the stack's front card is
+   * still on its way here (under its flight, rising, sliding in, just
+   * landed): the response countdown starts only once it is not.
+   */
+  onFrontArriving?: ((arriving: boolean) => void) | undefined;
   /**
    * Spec 0120 (D10) -- the game is paused ([held]: a resting ring stops,
    * grey, "Paused"); [epoch] counts the times it went on: the ring then runs
@@ -3612,8 +3626,10 @@ export function Board({
   onRestartSwept,
   moments = null,
   flyingOnto = null,
+  castFromHand = null,
   handLeft = null,
   hiddenStack = null,
+  onFrontArriving,
   restPause = NOT_PAUSED,
   quietStack,
   stackOwing = null,
@@ -3655,6 +3671,7 @@ export function Board({
   state,
   overlay,
   castCover = null,
+  castCoverSeen,
   landingOnStack = null,
 }: BoardProps) {
   const ref = useRef<HTMLDivElement>(null);
@@ -3688,7 +3705,7 @@ export function Board({
   // except while something is to be chosen on the table under it -- and
   // (spec 0066, item 5) while "Still to pay" is shown, held a moment after
   // the payment question for its last ball: it keeps its size till it goes.
-  const stackScale = asking || (stackPay && stackPay.length > 0) ? STACK_SCALE : STACK_READ_SCALE;
+  const stackScale = stackScaleSeen(!!asking, !!stackPay && stackPay.length > 0);
   const [ghosts, setGhosts] = useState<Ghost[]>([]);
   /** Phase 10 A-07: the board wipe's flash, keyed by when it began. */
   const [sweep, setSweep] = useState<number | null>(null);
@@ -4379,7 +4396,9 @@ export function Board({
       if (!rest) continue;
       // Spec 0094 -- pointed at, it only rises a little; the reading card
       // above the fan shows the whole card (ReadingCard, below).
-      const zoomed = pointed === card.id || liftHand === card.id;
+      // Spec 0174 (E0 0.4) -- the hand card being shown as the big casting
+      // card neither rises nor has a reading card: it is drawn once, there.
+      const zoomed = card.id !== castFromHand && (pointed === card.id || liftHand === card.id);
       const key: HandCardKey = {
         card,
         // Owner 2026-10-21: the cost the cast would take right now when
@@ -4454,6 +4473,7 @@ export function Board({
     artUrl,
     pointed,
     liftHand,
+    castFromHand,
     act,
     handCosts,
     pinned,
@@ -4470,7 +4490,8 @@ export function Board({
   const reading = useMemo((): Reading | null => {
     if (!result || !pointed) return null;
     const g = result.geometry;
-    const mine = hand.find((card) => card.id === pointed);
+    // Spec 0174 (E0 0.4) -- not for the hand card shown as the big casting card.
+    const mine = hand.find((card) => card.id === pointed && card.id !== castFromHand);
     if (mine) {
       const rest = result.boxes.get(mine.id);
       if (!rest) return null;
@@ -4542,7 +4563,7 @@ export function Board({
         cost: shown.manaCost ?? null,
       },
     };
-  }, [result, pointed, hand, opponentHand, act, handCosts, artUrl, keepRight]);
+  }, [result, pointed, hand, opponentHand, act, handCosts, artUrl, keepRight, castFromHand]);
   // A card pointed at that has left the hand (cast, discarded) is no longer
   // pointed at: back in the hand, it waits for the pointer again.
   useEffect(() => {
@@ -4743,6 +4764,16 @@ export function Board({
     }
     return Math.max(0, s.rest.ms - (landed - seen));
   };
+  // Spec 0174 (Gate 7a E0 0.2) -- the front card still on its way: the
+  // response countdown waits for it (GameScreen `counting`), told before
+  // this frame is painted, so no ring is drawn for it while it is unseen.
+  const frontCard = stack?.[0];
+  const frontArriving = !!frontCard && stackWaiting(frontCard);
+  const frontArrivingRef = useRef(onFrontArriving);
+  frontArrivingRef.current = onFrontArriving;
+  useLayoutEffect(() => {
+    frontArrivingRef.current?.(frontArriving);
+  }, [frontArriving]);
   useLayoutEffect(() => {
     const here = new Set((stack ?? []).map((s) => s.id));
     const now = performance.now();
@@ -6638,6 +6669,8 @@ export function Board({
   // Spec 0091 -- read as each update's movements start.
   const castCoverRef = useRef(castCover);
   castCoverRef.current = castCover;
+  const castCoverSeenRef = useRef(castCoverSeen);
+  castCoverSeenRef.current = castCoverSeen;
   const landingRef = useRef(landingOnStack);
   landingRef.current = landingOnStack;
   // After each commit, before paint: start what should move.
@@ -8142,7 +8175,7 @@ export function Board({
       // Spec 0091 -- the casting card covers it: it waits for the step aside.
       const cover =
         castCoverRef.current !== null && !reducedMotion()
-          ? castCoverBox(castingStackBox(g, castCoverRef.current))
+          ? castCoverBox(castingStackBox(g, castCoverRef.current, castCoverSeenRef.current))
           : null;
       const asideWait = (box: Box) => (cover && covers(cover, box) ? ASIDE_MS : 0);
       for (const [lead, ids] of before.piles) {
@@ -10224,7 +10257,7 @@ export function Board({
             z={zOf(item)}
             cardW={g.cardW}
             cardH={g.cardH}
-            landing={item.id === flyingOnto && item.ids.length === 1}
+            landing={(item.id === flyingOnto || item.id === castFromHand) && item.ids.length === 1}
             register={registerSlot}
           >
             {item.content}
@@ -10391,6 +10424,10 @@ export function Board({
                 // Spec 0170 (Standard 1, item 6) -- hidden under its own flight,
                 // it takes no clicks until it lands (F-LAY-11).
                 ...(hiddenStack === s.id ? { opacity: 0, pointerEvents: "none" as const } : {}),
+                // Spec 0174 (Gate 7a E0 0.1) -- its flight has landed on it:
+                // shown whole at once, under the flight still there (no
+                // 160 ms fade-in from nothing after the flight has gone).
+                ...(justLanded === s.id ? { transitionProperty: "transform" } : {}),
                 ...(quietStack?.has(s.id) ||
                 rose.current.has(s.id) ||
                 (s.copy && s.copyOf) ||
@@ -10555,9 +10592,10 @@ export function Board({
                 {s.caster && <img className="bf-stack-by" src={s.caster} alt="" />}
                 {s.count && <span className="bf-stack-many">×{s.count}</span>}
               </span>
-              {i === 0 && clock && clockMs !== undefined && (
+              {i === 0 && clock && clockMs !== undefined && !stackWaiting(s) && (
                 // Spec 0028 — the response window's auto-pass (GameScreen's
                 // RESPONSE_WINDOW_MS, 5 s), counting down round the card.
+                // Spec 0174 (E0 0.2) -- drawn only once the card has landed.
                 <svg
                   key={clock}
                   className="bf-stack-clock"
