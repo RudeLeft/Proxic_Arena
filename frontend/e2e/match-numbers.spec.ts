@@ -247,7 +247,8 @@ test("number questions: the dial for X, a kicker and energy; one tray for a spli
               `numbers: ${spellName}, two targets chosen, ${atCount ? "at" : "below"} the count`,
             );
             const title = bubble.locator(".gs-win-title");
-            if (atCount) await expect(title).not.toContainText("more");
+            // Spec 0177: at the count the title says it is ready.
+            if (atCount) await expect(title).toHaveText("Two targets chosen");
             else await expect(title).toHaveText(/^Choose up to \w+ more targets?$/);
             const tags = page.locator('[data-chosen-target="true"]');
             await expect(tags, "a TARGET tag on each chosen target").toHaveCount(2);
