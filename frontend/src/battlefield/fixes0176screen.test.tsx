@@ -286,6 +286,24 @@ describe("F-0176-C · Enter and Esc, no number keys (Decision 41)", () => {
     expect(socket.answers).toEqual(["picks:done"]);
   });
 
+  it("a card just clicked keeps focus: Enter still presses Done, never the card again", () => {
+    const c = open();
+    send(board());
+    ask(
+      electrolyze(
+        ["card:60", "player:2"],
+        [
+          { actionId: "picks:done", label: "Done", objectId: null },
+          { actionId: "target:cancel", label: "Cancel", objectId: null },
+        ],
+      ),
+    );
+    const giantCard = cardOf(c, "card:60");
+    giantCard.focus();
+    fireEvent.keyDown(giantCard, { key: "Enter", code: "Enter" });
+    expect(socket.answers).toEqual(["picks:done"]);
+  });
+
   it("Esc backs out of a spell you started (its Cancel), and does nothing on a trigger that must happen", () => {
     open();
     send(board());

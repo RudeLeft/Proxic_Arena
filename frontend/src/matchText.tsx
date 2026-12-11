@@ -607,16 +607,21 @@ export function cancelWords(about: DecisionAbout | null): { word: string; sub: s
     return { word: "Stop choosing", sub: `${about.name} keeps the targets it had.` };
   }
   const spent = spentWords(about);
+  // Spec 0176 -- what was paid comes first: the act button shows one line
+  // (the whole sentence is its tooltip and its spoken name).
+  const paid = about.untap || (about.kept ?? []).length > 0;
   switch (about.kind) {
     case "spell":
       return {
         word: `Cancel ${about.name}`,
-        sub: `It goes back to your ${about.from ?? "hand"}. ${spent}`,
+        sub: paid
+          ? `${spent} It goes back to your ${about.from ?? "hand"}.`
+          : `It goes back to your ${about.from ?? "hand"}. ${spent}`,
       };
     case "ability":
       return {
         word: `Cancel ${about.name}`,
-        sub: `The ability is not used. ${spent}`,
+        sub: paid ? `${spent} The ability is not used.` : `The ability is not used. ${spent}`,
       };
     case "trigger":
       return { word: `Cancel ${about.name}`, sub: "The trigger does nothing." };
@@ -625,15 +630,20 @@ export function cancelWords(about: DecisionAbout | null): { word: string; sub: s
   }
 }
 
-/** Spec 0176 -- what happens to the mana paid so far when backing out, in one or two sentences. */
+/**
+ * Spec 0176 -- what happens to the mana paid so far when backing out, short
+ * (canvas 10: "your lands untap"): what you tapped untaps; mana from a
+ * source that can't be undone (a Treasure, a pain land's damage) stays.
+ */
 export function spentWords(about: DecisionAbout): string {
   const kept = about.kept ?? [];
-  if (kept.length === 0)
-    return about.untap ? "What you tapped for mana untaps." : "Nothing is spent.";
-  const its = kept.length === 1 ? "its" : "their";
-  return about.untap
-    ? `What you tapped for mana untaps, except ${andWords(kept)}: ${its} mana stays in your mana pool.`
-    : `The mana from ${andWords(kept)} stays in your mana pool.`;
+  if (kept.length === 0) return about.untap ? "What you tapped untaps." : "Nothing is spent.";
+  // A card's name keeps its capitals.
+  const stays =
+    kept.length === 1
+      ? `${kept[0]}'s mana stays in your pool.`
+      : `${about.untap ? "mana" : "Mana"} from ${andWords(kept)} stays in your pool.`;
+  return about.untap ? `What you tapped untaps; ${stays}` : stays;
 }
 
 /** "A", "A and B", "A, B and C". */

@@ -39,10 +39,12 @@ are not built (see "Not built").
   target is chosen when it goes on the stack, with no "no" there (no decline, no Cancel). When it
   resolves, one window asks "Deal 1 damage" or "Don't deal 1 damage". Before, the player could
   say no twice.
-- **Cancel says what comes back.** "Cancel Shock — It goes back to your hand. Nothing is spent."
-  With lands tapped: "What you tapped for mana untaps." With a Treasure sacrificed for mana: "The
-  mana from Treasure stays in your mana pool." Choosing new targets for a spell already on the
-  stack (Redirect's kind of effect): "Stop choosing — Lightning Bolt keeps the targets it had."
+- **Cancel says what comes back** (canvas 10: "Shock goes back to your hand, your lands untap").
+  The action button: "Cancel Shock — It goes back to your hand. Nothing is spent." With lands
+  tapped, what was paid comes first, because the button shows one line: "What you tapped untaps.
+  It goes back to your hand." With a Treasure sacrificed for mana: "Treasure's mana stays in your
+  pool." The whole sentence is the button's tooltip. Choosing new targets for a spell already on
+  the stack (Redirect's kind of effect): "Stop choosing — Lightning Bolt keeps the targets it had."
 - **Done at the count everywhere.** Enlisting, exerting, splicing, cranking, revealing cards from
   hand for a cost, and "tap two untapped creatures that share a creature type" now show "1 of 2",
   the gold gem, take-back, and wait for the gold Done, like every other question with several
@@ -71,8 +73,11 @@ are not built (see "Not built").
   focused button keeps Enter for itself. Esc presses a button marked as the window's decline.
 - A may trigger's resolution window names its buttons for the effect ("Deal 1 damage" / "Don't
   deal 1 damage"), from the trigger's own words; "Yes" / "No" when there are none.
-- Cancel's words: "What you tapped for mana untaps", "... stays in your mana pool", "Stop
-  choosing".
+- Cancel's words: "What you tapped untaps", "Treasure's mana stays in your pool", "Stop
+  choosing"; what was paid first on the one-line button, the whole sentence as its tooltip
+  (the button's sub line was already cut at one line before this spec).
+- Enter on a card just clicked on the table (it keeps the focus) presses the window's gold
+  button, not the card again: found on stack B, where Enter after a take-back clicked the card.
 - Enlist, exert, splice and crank wear the pick sign of their nearest kind (enlist and exert
   "other", splice "reveal", crank "other").
 - Combat's gems keep combat's colours: the gem on, the gold edge and the tick seal off.

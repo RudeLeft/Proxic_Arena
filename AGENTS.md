@@ -492,7 +492,7 @@ Release-blocking. Treat every rule here as security, not presentation.
   the asking window's decline or Start over, spec 0176), unselect
   attackers; Space to typing in chat, then "resolve now", then Peek;
   Enter to the asking window's lit gold button (a focused button keeps
-  its own; no number keys, Decision 41); nothing listens for those keys
+  its own, a table card or life total not; no number keys, Decision 41); nothing listens for those keys
   on its own. A new layer needs the
   owner's approval and a spec. **Gate:** `node ci/check-layers.mjs` in
   CI's checks job (self-tested) fails any `z-index`/`zIndex` under

@@ -122,7 +122,7 @@ describe("F-0176-C · the button a key presses", () => {
   });
 });
 
-describe("F-0176-E · Cancel says what comes back", () => {
+describe("F-0176-E · Cancel says what comes back, what was paid first", () => {
   const shock = (over: Partial<DecisionAbout> = {}): DecisionAbout => ({
     name: "Shock",
     kind: "spell",
@@ -134,15 +134,21 @@ describe("F-0176-E · Cancel says what comes back", () => {
   it("nothing paid: nothing is spent", () => {
     expect(cancelWords(shock()).sub).toBe("It goes back to your hand. Nothing is spent.");
   });
-  it("lands tapped: they untap", () => {
-    expect(spentWords(shock({ untap: true }))).toBe("What you tapped for mana untaps.");
+  it("lands tapped: they untap, said first", () => {
+    expect(spentWords(shock({ untap: true }))).toBe("What you tapped untaps.");
+    expect(cancelWords(shock({ untap: true })).sub).toBe(
+      "What you tapped untaps. It goes back to your hand.",
+    );
   });
   it("a Treasure sacrificed: its mana stays in the pool", () => {
     expect(cancelWords(shock({ kept: ["Treasure"] })).sub).toBe(
-      "It goes back to your hand. The mana from Treasure stays in your mana pool.",
+      "Treasure's mana stays in your pool. It goes back to your hand.",
     );
     expect(spentWords(shock({ untap: true, kept: ["Treasure", "Sulfurous Springs"] }))).toBe(
-      "What you tapped for mana untaps, except Treasure and Sulfurous Springs: their mana stays in your mana pool.",
+      "What you tapped untaps; mana from Treasure and Sulfurous Springs stays in your pool.",
+    );
+    expect(spentWords(shock({ untap: true, kept: ["Treasure"] }))).toBe(
+      "What you tapped untaps; Treasure's mana stays in your pool.",
     );
   });
   it("new targets for a spell on the stack: Stop choosing, the spell keeps its targets", () => {

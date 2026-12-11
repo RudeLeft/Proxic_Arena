@@ -2272,8 +2272,9 @@ export function GameScreen({
     () => cancellable || keyButton(document, "Escape") !== null,
   );
   // Spec 0176 (Decision 41) -- Enter presses the window's gold (main) button
-  // when it is lit; a focused button keeps its own Enter, and there are no
-  // number keys.
+  // when it is lit; a focused button keeps its own Enter (but not a card or
+  // a life total just clicked on the table: that Enter would click it again,
+  // found on stack B), and there are no number keys.
   useKeyOwner(
     "Enter",
     ENTER_ORDER.window,
@@ -2281,7 +2282,8 @@ export function GameScreen({
     () => keyButton(document, "Enter")?.click(),
     (event) => {
       const target = event.target as HTMLElement | null;
-      if (target?.closest("button, a, [role=button]")) return false;
+      if (target?.closest("button, a, [role=button]") && !target.closest(".bf-card, .gs-life"))
+        return false;
       return keyButton(document, "Enter") !== null;
     },
   );
@@ -5369,6 +5371,7 @@ function Rail({
       disabled={busy}
       onClick={() => onAnswer(cancel.answer)}
       aria-label={`${cancel.word}: ${cancel.sub}`}
+      title={cancel.sub}
     >
       <Coin emblem="cancel" />
       <span className="gs-act-text">
