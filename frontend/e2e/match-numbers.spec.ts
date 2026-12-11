@@ -245,9 +245,19 @@ test("number questions: the dial for X, a kicker and energy; one tray for a spli
             await expect(bubble.locator(".gs-targets-chosen")).toHaveText(
               /^Chosen so far: .+ and .+$/,
             );
-            await expect(bubble.locator(".gs-win-title")).toHaveText(
-              /^Choose up to \w+ more targets?$/,
+            // "2 of 3": the title says how many more may be. "2 of 2" (Rolling
+            // Thunder with X = 2: two damage, two targets at most) is Done at
+            // the count (spec 0175): none more, so no "up to" (CI run
+            // 48809169164 expected one there).
+            const count = bubble.locator(".gs-pick-count");
+            await expect(count).toHaveText(/^2 of [2-9]$/);
+            const atCount = ((await count.textContent()) ?? "").trim() === "2 of 2";
+            console.log(
+              `numbers: ${spellName}, two targets chosen, ${atCount ? "at" : "below"} the count`,
             );
+            const title = bubble.locator(".gs-win-title");
+            if (atCount) await expect(title).not.toContainText("more");
+            else await expect(title).toHaveText(/^Choose up to \w+ more targets?$/);
             const tags = page.locator('[data-chosen-target="true"]');
             await expect(tags, "a TARGET tag on each chosen target").toHaveCount(2);
             const done = bubble.locator("button.gs-targets-done");
@@ -284,22 +294,29 @@ test("number questions: the dial for X, a kicker and energy; one tray for a spli
           const listed = panel.locator(
             ".gs-question li button, .gs-win li button, .gs-win button.gs-win-btn-main",
           );
-          const them = panel.locator(".gs-seat-opponent .gs-life.gs-choosable");
+          // Never a target already chosen: since spec 0176 a click on one
+          // takes it back (Decision 36).
+          const fresh = ':not([data-chosen-target="true"])';
+          const them = panel.locator(`.gs-seat-opponent .gs-life.gs-choosable${fresh}`);
           const creature = page.locator(
-            '.bf-cards button[data-choosable="true"][data-zone*="creature"]',
+            `.bf-cards button[data-choosable="true"][data-zone*="creature"]${fresh}`,
           );
           const theirs = creature.and(page.locator('[data-controller="opponent"]'));
           const board = page.locator(
-            '.bf-cards button[data-choosable="true"], .gs-life.gs-choosable, [data-zone="viewer:hand"][data-choosable="true"]',
+            `.bf-cards button[data-choosable="true"]${fresh}, .gs-life.gs-choosable${fresh}, [data-zone="viewer:hand"][data-choosable="true"]${fresh}`,
           );
-          if ((await them.count()) > 0) await click(them);
-          else if (isTarget && divided && (await theirs.count()) > 0) await click(theirs);
-          else if (isTarget && divided && (await creature.count()) > 0) await click(creature);
           // Never a window read above (the split, a dial), nor a target
           // question that opened after the look above: each can open between
           // those looks and these clicks, and is read on the next pass.
           const unread = isTarget ? ASKED_ABOVE : `${ASKED_ABOVE}, ${TARGETING}`;
-          if ((await board.count()) > 0) await clickUnlessCombat(board, unread);
+          // One click a pass, and the next pass reads what it chose: two
+          // clicks in one pass (the other player, then a creature, then
+          // anything on the table) chose three targets for Arc Lightning on
+          // stack B, 2026-12-11 ("3 of 3"), and three are never split.
+          if ((await them.count()) > 0) await click(them);
+          else if (isTarget && divided && (await theirs.count()) > 0) await click(theirs);
+          else if (isTarget && divided && (await creature.count()) > 0) await click(creature);
+          else if ((await board.count()) > 0) await clickUnlessCombat(board, unread);
           else if ((await listed.count()) > 0) await clickUnlessCombat(listed, unread);
           else await click(passOrAct(page));
           if (isTarget) targeted.set(page, (targeted.get(page) ?? 0) + 1);
