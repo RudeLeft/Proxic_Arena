@@ -51,7 +51,7 @@ final class Payments {
     }
 
     private record Paid(int n, int seat, int payment, String forId, String kind, boolean hidden, String cost,
-            String owing, List<Mana> mana) {
+            String owing, List<Mana> mana, int back) {
     }
 
     private final Deque<Paid> kept = new ArrayDeque<>();
@@ -89,14 +89,33 @@ final class Payments {
         return fresh;
     }
 
-    /** One step of [payment] paid [mana]; [owing] is what is still due after it. */
-    synchronized void paid(int seat, Payment payment, String forId, String kind, boolean hidden, String owing,
+    /**
+     * One step of [payment] paid [mana]; [owing] is what is still due after it.
+     * Its number (0 when nothing was paid, so nothing is recorded).
+     */
+    synchronized int paid(int seat, Payment payment, String forId, String kind, boolean hidden, String owing,
             List<Mana> mana) {
         if (mana == null || mana.isEmpty()) {
-            return;
+            return 0;
         }
-        kept.addLast(new Paid(++seen, seat, payment.id(), forId, kind, hidden, payment.cost(), owing,
-                List.copyOf(mana)));
+        add(new Paid(++seen, seat, payment.id(), forId, kind, hidden, payment.cost(), owing,
+                List.copyOf(mana), 0));
+        return seen;
+    }
+
+    /**
+     * Spec 0183 -- step [step] of [payment] taken back (its permanent untapped,
+     * its mana out of the cost): a record with no mana and `back` = that
+     * step's number, so a page drops that step's symbols; [owing] is what is
+     * due again after it.
+     */
+    synchronized void takenBack(int seat, Payment payment, String forId, String kind, boolean hidden,
+            String owing, int step) {
+        add(new Paid(++seen, seat, payment.id(), forId, kind, hidden, payment.cost(), owing, List.of(), step));
+    }
+
+    private void add(Paid record) {
+        kept.addLast(record);
         while (kept.size() > KEPT) {
             kept.removeFirst();
         }
@@ -134,6 +153,9 @@ final class Payments {
                 mana.add(one);
             }
             o.add("mana", mana);
+            if (p.back() > 0) {
+                o.addProperty("back", p.back());
+            }
             out.add(o);
         }
         return out;

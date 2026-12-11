@@ -85,6 +85,12 @@ public final class CostPicks {
     static final Pay EXERT = new Pay("EXERT", "other", false);
     static final Pay SPLICE = new Pay("SPLICE", "reveal", false);
     static final Pay CRANK = new Pay("CRANK", "other", false);
+    /**
+     * Spec 0183 (Decision 54) -- a permanent tapped for mana while paying:
+     * the TAP sign, not leaning (it is tapped already); clicked again, it
+     * is taken back (ManaPayment).
+     */
+    static final Pay MANA = new Pay("TAP", "tap", false);
 
     /**
      * The Pay of one of Forge's cost classes, by its simple name, for a

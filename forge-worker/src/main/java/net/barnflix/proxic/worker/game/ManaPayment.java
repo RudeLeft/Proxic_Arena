@@ -121,6 +121,9 @@ final class ManaPayment {
         int lifeToLose = 0;
         // Spec 0062 -- each step's mana, told to every seat as it is paid.
         Payments.Payment payment = host.payments().open(paidFor, toPay.toString(), false);
+        // Spec 0183 -- each permanent tapped for this payment, in order: one
+        // may be clicked again to take it back.
+        List<Tapped> tapped = new ArrayList<>();
 
         while (!toPay.isPaid()) {
             LinkedHashMap<String, Card> sources = usableSources(toPay, paidFor);
@@ -149,18 +152,48 @@ final class ManaPayment {
             host.offerSubject(paidFor);
             offerPurpose(paidFor);
             host.offerOwing(toPay.toString());
+            // Spec 0183 -- what was tapped for this payment and can be taken
+            // back wears the TAP sign, and a click on it takes it back; a
+            // tapped permanent that can't be, says why at the card.
+            LinkedHashMap<String, Tapped> backs = new LinkedHashMap<>();
+            java.util.Map<String, String> why = new java.util.HashMap<>();
+            // A permanent sacrificed for its mana (a Treasure, a Lotus Petal)
+            // is gone: nothing to click, nothing to take back.
+            tapped.removeIf(one -> !one.card.isInPlay());
+            for (Tapped one : tapped) {
+                String reason = whyNotBack(one, toPay, paidFor);
+                if (reason == null) {
+                    backs.put("card:" + one.card.getId(), one);
+                } else {
+                    why.put("card:" + one.card.getId(), reason);
+                }
+            }
+            tappedBefore(tapped, paidFor, why);
+            java.util.Map<String, String> picked = new java.util.LinkedHashMap<>();
+            backs.forEach((objectId, one) -> picked.put(objectId, ViewerSnapshot.nameFor(one.card, player.getView())));
+            host.offerPicking(picked.isEmpty() ? null : CostPicks.picking(CostPicks.MANA, picked));
+            host.offerUnavailable(why);
             String choice =
                     host.gate().ask(
                             actedForSeat,
                             authorisedSeat,
                             "applyManaToCost",
-                            new ArrayList<>(labels.keySet()),
+                            CostPicks.answers(labels.keySet(), backs.keySet()),
                             false,
                             prompt == null || prompt.isBlank() ? null : prompt,
                             pending -> host.publishDecision(pending, labels));
 
             if (DecisionGate.PASS.equals(choice)) {
                 return false;
+            }
+            Tapped back = backs.get(CostPicks.unpicked(choice));
+            if (back != null) {
+                if (takeBack(back, toPay, paidFor, payment)) {
+                    tapped.remove(back);
+                }
+                lastRemaining = toPay.toString();
+                stalled = 0;
+                continue;
             }
             if (floating.containsKey(choice)) {
                 // Forge's own "click the mana pool" (InputPayMana.useManaFromPool).
@@ -190,11 +223,12 @@ final class ManaPayment {
                 }
                 continue;
             }
-            Card tapped = sources.get(choice);
-            if (tapped == null) {
+            Card source = sources.get(choice);
+            if (source == null) {
                 return false;
             }
-            if (!activate(tapped, toPay, paidFor, payment)) {
+            Tapped made = activate(source, toPay, paidFor, payment);
+            if (made == null) {
                 // The player declined which ability, or Forge would
                 // not activate the one chosen. Their choice, and it
                 // waited for them: NOT a stall. Counting it as one
@@ -203,6 +237,7 @@ final class ManaPayment {
                 // treating a person as a runaway loop.
                 continue;
             }
+            tapped.add(made);
 
             // §6.189 — an ability really activated: did it change anything?
             String nowRemaining = toPay.toString();
@@ -327,7 +362,7 @@ final class ManaPayment {
      * thread, and there is no UI thread here. True when an ability was really activated; false
      * when nothing was.
      */
-    private boolean activate(Card card, ManaCostBeingPaid toPay, SpellAbility paidFor, Payments.Payment payment)
+    private Tapped activate(Card card, ManaCostBeingPaid toPay, SpellAbility paidFor, Payments.Payment payment)
             throws InterruptedException {
         byte canUse = acceptableColors(toPay);
         byte needed = neededColors(toPay);
@@ -339,12 +374,12 @@ final class ManaPayment {
             }
         }
         if (usable.isEmpty()) {
-            return false;
+            return null;
         }
 
         SpellAbility chosen = usable.size() == 1 ? usable.get(0) : chooseAbility(card, usable, paidFor);
         if (chosen == null) {
-            return false;
+            return null;
         }
 
         // Which colours this ability may produce for this payment.
@@ -359,19 +394,32 @@ final class ManaPayment {
         chosen.setManaExpressChoice(ColorSet.fromMask(producible));
 
         if (!PlaySpellAbility.playSpellAbility(controller, player, chosen)) {
-            return false;
+            return null;
         }
 
+        // Spec 0183 -- what it made, and Forge's own word on whether tapping
+        // it can be undone, read now: a trigger on the tap says no at once,
+        // and a later clean-up of Forge's undo list would say yes again.
+        List<forge.game.mana.Mana> made = new ArrayList<>();
         List<AbilityManaPart> parts = chosen.getAllManaParts();
+        for (AbilityManaPart part : parts) {
+            made.addAll(part.getLastManaProduced());
+        }
+        Tapped one = new Tapped(card, chosen, made, chosen.isUndoable() && chosen.getSubAbility() == null);
         for (AbilityManaPart part : parts) {
             if (!part.meetsManaRestrictions(paidFor)) {
                 // Produced, but not usable for THIS. It stays in
                 // the pool, which is what Forge does too.
-                return true;
+                return one;
             }
         }
-        tell(payment, paidFor, toPay, payFromAbility(paidFor, toPay, chosen, "card:" + card.getId()));
-        return true;
+        java.util.Map<forge.card.mana.ManaCostShard, Integer> before = unpaid(toPay);
+        java.util.Map<String, Integer> xBefore = xPaid(toPay);
+        List<Payments.Mana> paid = payFromAbility(paidFor, toPay, chosen, "card:" + card.getId(), one.paid);
+        one.change.putAll(difference(before, unpaid(toPay)));
+        one.xChange.putAll(difference(xBefore, xPaid(toPay)));
+        one.step = tell(payment, paidFor, toPay, paid);
+        return one;
     }
 
     /**
@@ -385,7 +433,8 @@ final class ManaPayment {
      * Lab's check-mana-balls fails on a symbol paid wrongly.
      */
     private List<Payments.Mana> payFromAbility(
-            SpellAbility paidFor, ManaCostBeingPaid toPay, SpellAbility chosen, String from) {
+            SpellAbility paidFor, ManaCostBeingPaid toPay, SpellAbility chosen, String from,
+            List<forge.game.mana.Mana> spent) {
         forge.game.mana.ManaPool pool = player.getManaPool();
         paidFor.getPayingManaAbilities().add(chosen);
         List<Payments.Mana> paid = new ArrayList<>();
@@ -397,6 +446,7 @@ final class ManaPayment {
                 List<String> before = Payments.shards(toPay);
                 if (pool.tryPayCostWithMana(paidFor, toPay, mana, false)) {
                     paidFor.getPayingMana().add(mana);
+                    spent.add(mana);
                     paid.add(new Payments.Mana(Payments.colour(mana.getColor()),
                             Payments.shardPaid(before, Payments.shards(toPay)), from));
                 }
@@ -414,12 +464,12 @@ final class ManaPayment {
      * the last mana would be a state the game never stops in, and the Lab
      * reads "stack empty" as "done".
      */
-    private void tell(Payments.Payment payment, SpellAbility paidFor, ManaCostBeingPaid toPay,
+    private int tell(Payments.Payment payment, SpellAbility paidFor, ManaCostBeingPaid toPay,
             List<Payments.Mana> mana) {
         if (mana.isEmpty()) {
-            return;
+            return 0;
         }
-        host.paid(actedForSeat, payment, paidFor, toPay.toString(), mana);
+        return host.paid(actedForSeat, payment, paidFor, toPay.toString(), mana);
     }
 
     /**
@@ -469,5 +519,218 @@ final class ManaPayment {
                         new ArrayList<>(byId.keySet()),
                         pending -> host.publishDecision(pending, labels));
         return DecisionGate.PASS.equals(choice) ? null : byId.get(choice);
+    }
+
+    // --- Spec 0183: taking back one permanent tapped for this payment ---------
+
+    /**
+     * Spec 0183 (Phase 12 Decision 54) -- one permanent tapped for this
+     * payment: the ability used, every mana it made, the mana of it that paid
+     * this cost, and how that changed the cost (Forge's unpaid symbols after
+     * less before; what X was paid with). Taking it back is that change, the
+     * other way round, and Forge's own undo of the ability.
+     */
+    static final class Tapped {
+        final Card card;
+        final SpellAbility ability;
+        final List<forge.game.mana.Mana> made;
+        final List<forge.game.mana.Mana> paid = new ArrayList<>();
+        final java.util.Map<forge.card.mana.ManaCostShard, Integer> change = new java.util.HashMap<>();
+        final java.util.Map<String, Integer> xChange = new java.util.HashMap<>();
+        final boolean undoable;
+        /** Its Payments step (0: it paid nothing this cost could use). */
+        int step;
+
+        Tapped(Card card, SpellAbility ability, List<forge.game.mana.Mana> made, boolean undoable) {
+            this.card = card;
+            this.ability = ability;
+            this.made = made;
+            this.undoable = undoable;
+        }
+    }
+
+    /** The reasons a tapped permanent can't be taken back: plain words, at the card. */
+    static final String NOT_UNDOABLE = "Its mana can't be taken back: tapping it did more than make mana.";
+    static final String PAID_WITH_MANA = "Its mana can't be taken back: it was paid for with other mana.";
+    static final String MANA_USED = "Its mana can't be taken back: some of it was already used.";
+    static final String PART_FINISHED = "Its mana can't be taken back: other mana finished the part it paid.";
+    static final String X_COUNTED = "Its mana can't be taken back: this spell counts the colors spent on X.";
+    static final String TAPPED_BEFORE = "It was tapped before you started paying for this.";
+
+    /** Spec 0183 -- "It was tapped for convoke. Cancel to start over." (improvise, waterbend the same). */
+    static String tappedFor(String how) {
+        return "It was tapped for " + how + ". Cancel to start over.";
+    }
+
+    /**
+     * Spec 0183 -- why [one] can't be taken back now, or null when it can.
+     * Forge's facts only: its undo (CR 733's reversible mana abilities), the
+     * mana it made still in the pool or in this payment, the cost's symbols.
+     */
+    static String whyNotBack(Tapped one, ManaCostBeingPaid toPay, SpellAbility paidFor) {
+        // Forge undoes a pain land's mana as any other (ManaEffect marks it
+        // undoable) but not its damage: whatever else the ability did
+        // (a SubAbility) can't be taken back, so neither can its mana.
+        if (!one.undoable || !one.ability.isUndoable() || one.ability.getSubAbility() != null) {
+            return NOT_UNDOABLE;
+        }
+        if (!one.ability.getPayingMana().isEmpty()) {
+            return PAID_WITH_MANA;
+        }
+        Player owner = one.ability.getActivatingPlayer();
+        for (forge.game.mana.Mana mana : one.made) {
+            boolean inPayment = contains(one.paid, mana) && contains(paidFor.getPayingMana(), mana);
+            if (!inPayment && !inPool(owner, mana)) {
+                return MANA_USED;
+            }
+        }
+        for (java.util.Map.Entry<forge.card.mana.ManaCostShard, Integer> e : one.change.entrySet()) {
+            // A symbol this mana left behind (the {1} of a {2/R} paid with
+            // green) must still be unpaid to be taken away again.
+            if (e.getValue() > 0 && toPay.getUnpaidShards(e.getKey()) < e.getValue()) {
+                return PART_FINISHED;
+            }
+        }
+        if (!one.xChange.isEmpty() && countsXColors(toPay, paidFor)) {
+            return X_COUNTED;
+        }
+        return null;
+    }
+
+    /**
+     * Spec 0183 -- X paid by color matters only where the cost says which
+     * color X takes (a colored X) or the card counts it (xColorPaid): there
+     * Forge keeps a count a take-back can't give back.
+     */
+    private static boolean countsXColors(ManaCostBeingPaid toPay, SpellAbility paidFor) {
+        for (forge.card.mana.ManaCostShard shard : toPay.getDistinctShards()) {
+            if (shard == forge.card.mana.ManaCostShard.COLORED_X) {
+                return true;
+            }
+        }
+        Card host = paidFor == null ? null : paidFor.getHostCard();
+        if (host == null) {
+            return false;
+        }
+        for (String value : host.getSVars().values()) {
+            if (value != null && value.contains("xColorPaid")) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Spec 0183 -- the player's other tapped permanents: tapped for convoke
+     * (or improvise, waterbend) for this, or before this payment began.
+     */
+    private void tappedBefore(List<Tapped> tapped, SpellAbility paidFor, java.util.Map<String, String> why) {
+        java.util.Map<Integer, String> convoked = host.convoked(paidFor);
+        for (Card card : player.getCardsIn(ZoneType.Battlefield)) {
+            if (!card.isTapped() || tapped.stream().anyMatch(one -> one.card == card)) {
+                continue;
+            }
+            String how = convoked.get(card.getId());
+            why.put("card:" + card.getId(), how != null ? tappedFor(how) : TAPPED_BEFORE);
+        }
+    }
+
+    /**
+     * Spec 0183 -- take [one] back: its mana out of this payment and back
+     * where it was made, Forge's own undo of the ability (the mana leaves the
+     * pool, the permanent untaps: SpellAbility.undo, as Forge's refund does
+     * for a cancelled spell), and the cost's symbols as they were before it.
+     * True when it was taken back; false, with nothing changed, when Forge's
+     * undo said no.
+     */
+    private boolean takeBack(Tapped one, ManaCostBeingPaid toPay, SpellAbility paidFor, Payments.Payment payment) {
+        forge.game.mana.ManaPool pool = player.getManaPool();
+        paidFor.getPayingMana().removeIf(mana -> contains(one.paid, mana));
+        pool.addMana(one.paid);
+        if (!one.ability.undo()) {
+            pool.removeMana(one.paid);
+            paidFor.getPayingMana().addAll(one.paid);
+            return false;
+        }
+        paidFor.getPayingManaAbilities().removeIf(ability -> ability == one.ability);
+        player.getGame().getStack().clearUndoStack(one.ability);
+        undoChange(toPay, one);
+        player.getGame().fireEvent(new forge.game.event.GameEventZone(ZoneType.Battlefield, player,
+                forge.game.event.EventValueChangeType.ComplexUpdate, null));
+        if (one.step > 0) {
+            host.takenBack(actedForSeat, payment, paidFor, toPay.toString(), one.step);
+        }
+        return true;
+    }
+
+    /** Spec 0183 -- the cost's symbols, and X's colors, as they were before [one] paid. */
+    static void undoChange(ManaCostBeingPaid toPay, Tapped one) {
+        one.change.forEach((shard, n) -> {
+            if (n < 0) {
+                toPay.increaseShard(shard, -n);
+            } else if (n > 0) {
+                toPay.decreaseShard(shard, n);
+            }
+        });
+        java.util.Map<String, Integer> x = toPay.getXManaCostPaidByColor();
+        if (x != null) {
+            one.xChange.forEach((colour, n) -> {
+                x.merge(colour, -n, Integer::sum);
+                if (x.getOrDefault(colour, 0) <= 0) {
+                    x.remove(colour);
+                }
+            });
+        }
+    }
+
+    /** Forge's unpaid symbols, counted. */
+    static java.util.Map<forge.card.mana.ManaCostShard, Integer> unpaid(ManaCostBeingPaid toPay) {
+        java.util.Map<forge.card.mana.ManaCostShard, Integer> out = new java.util.HashMap<>();
+        for (forge.card.mana.ManaCostShard shard : toPay.getUnpaidShards()) {
+            out.merge(shard, 1, Integer::sum);
+        }
+        return out;
+    }
+
+    /** What X has been paid with so far, by color (a copy). */
+    static java.util.Map<String, Integer> xPaid(ManaCostBeingPaid toPay) {
+        java.util.Map<String, Integer> x = toPay.getXManaCostPaidByColor();
+        return x == null ? new java.util.HashMap<>() : new java.util.HashMap<>(x);
+    }
+
+    /** After less before, by key; keys that did not change are left out. */
+    static <K> java.util.Map<K, Integer> difference(java.util.Map<K, Integer> before, java.util.Map<K, Integer> after) {
+        java.util.Map<K, Integer> out = new java.util.HashMap<>();
+        java.util.Set<K> keys = new java.util.HashSet<>(before.keySet());
+        keys.addAll(after.keySet());
+        for (K key : keys) {
+            int d = after.getOrDefault(key, 0) - before.getOrDefault(key, 0);
+            if (d != 0) {
+                out.put(key, d);
+            }
+        }
+        return out;
+    }
+
+    /** By identity: two mana of one color are equal objects to Forge's lists. */
+    private static boolean contains(java.util.Collection<forge.game.mana.Mana> list, forge.game.mana.Mana mana) {
+        for (forge.game.mana.Mana each : list) {
+            if (each == mana) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static boolean inPool(Player owner, forge.game.mana.Mana mana) {
+        if (owner == null) {
+            return false;
+        }
+        for (forge.game.mana.Mana each : owner.getManaPool()) {
+            if (each == mana) {
+                return true;
+            }
+        }
+        return false;
     }
 }

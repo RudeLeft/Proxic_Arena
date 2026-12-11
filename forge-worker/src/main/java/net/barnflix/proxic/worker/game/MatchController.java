@@ -4692,6 +4692,8 @@ public final class MatchController extends GeneratedControllerBase {
         // pick may be taken back, and the other player is shown nothing
         // until the cost is paid.
         if (!CHECKING.get() && !chosen.isEmpty()) {
+            // Spec 0183 -- so the mana payment after it can say why these stay tapped.
+            host.noteConvoked(sa, keyword.toLowerCase(java.util.Locale.ROOT), chosen.keySet());
             Payments.Payment payment = host.payments().open(sa, manaCost.toString(), true);
             forge.game.mana.ManaCostBeingPaid owing = new forge.game.mana.ManaCostBeingPaid(manaCost);
             for (java.util.Map.Entry<forge.game.card.Card, forge.card.mana.ManaCostShard> one : chosen.entrySet()) {

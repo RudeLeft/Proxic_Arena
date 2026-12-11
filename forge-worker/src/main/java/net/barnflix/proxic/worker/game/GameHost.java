@@ -489,8 +489,19 @@ public final class GameHost {
      * not yet on the stack: the page draws it face down to the others) and
      * an ability of a face-down permanent keep their cost to the payer.
      */
-    void paid(int seat, Payments.Payment payment, forge.game.spellability.SpellAbility paidFor, String owing,
+    int paid(int seat, Payments.Payment payment, forge.game.spellability.SpellAbility paidFor, String owing,
             java.util.List<Payments.Mana> mana) {
+        return record(seat, payment, paidFor, owing, mana, 0);
+    }
+
+    /** Spec 0183 -- step [step] of [payment] taken back; [owing] is what is due again. */
+    void takenBack(int seat, Payments.Payment payment, forge.game.spellability.SpellAbility paidFor, String owing,
+            int step) {
+        record(seat, payment, paidFor, owing, java.util.List.of(), step);
+    }
+
+    private int record(int seat, Payments.Payment payment, forge.game.spellability.SpellAbility paidFor,
+            String owing, java.util.List<Payments.Mana> mana, int back) {
         forge.game.card.Card card = paidFor == null ? null : paidFor.getHostCard();
         boolean beingCast = false;
         // A spell is being cast until it is on the stack (Forge puts the card
@@ -510,7 +521,12 @@ public final class GameHost {
                 : paidFor.isSpell() ? "spell"
                 : "ability";
         boolean hidden = beingCast || (card != null && card.isFaceDown());
-        payments.paid(seat, payment, card == null ? null : "card:" + card.getId(), kind, hidden, owing, mana);
+        String forId = card == null ? null : "card:" + card.getId();
+        if (back > 0) {
+            payments.takenBack(seat, payment, forId, kind, hidden, owing, back);
+            return 0;
+        }
+        return payments.paid(seat, payment, forId, kind, hidden, owing, mana);
     }
 
     private synchronized com.google.gson.JsonArray rollsSoFar() {
@@ -2254,6 +2270,26 @@ public final class GameHost {
      *  offered cannot act now, by object id ("card:N"). Same lifetime as
      *  the two above: set before the ask, cleared after it is published. */
     private volatile java.util.Map<String, String> unavailable = java.util.Map.of();
+
+    /**
+     * Spec 0183 -- the permanents tapped for convoke, improvise or waterbend
+     * ([how]) for [paidFor], so its mana payment can say why they can't be
+     * taken back there (Forge taps them before the mana is asked).
+     */
+    private volatile Object convokedFor = null;
+    private volatile java.util.Map<Integer, String> convoked = java.util.Map.of();
+
+    void noteConvoked(Object paidFor, String how, java.util.Collection<forge.game.card.Card> cards) {
+        java.util.Map<Integer, String> ids = new java.util.HashMap<>();
+        cards.forEach(card -> ids.put(card.getId(), how));
+        convoked = ids;
+        convokedFor = paidFor;
+    }
+
+    /** Spec 0183 -- card id to "convoke" / "improvise" / "waterbend", for [paidFor] only. */
+    java.util.Map<Integer, String> convoked(Object paidFor) {
+        return paidFor != null && paidFor == convokedFor ? convoked : java.util.Map.of();
+    }
 
     void offerUnavailable(java.util.Map<String, String> byObject) {
         unavailable = byObject;

@@ -110,6 +110,9 @@ export interface PaymentGroup {
 function group(records: readonly SnapshotPayment[]): PaymentGroup {
   const first = records[0]!;
   const latest = records[records.length - 1]!;
+  // Spec 0183 -- a step taken back (its land untapped) pays nothing any more:
+  // its symbols go dark again.
+  const back = new Set(records.flatMap((r) => (r.back ? [r.back] : [])));
   return {
     payment: first.payment,
     for: first.for,
@@ -118,7 +121,7 @@ function group(records: readonly SnapshotPayment[]): PaymentGroup {
     cost: first.cost,
     owing: latest.owing,
     mana: records.flatMap((r) =>
-      r.mana.map((m, k) => ({
+      (back.has(r.n) ? [] : r.mana).map((m, k) => ({
         n: r.n,
         k,
         colour: m.colour,

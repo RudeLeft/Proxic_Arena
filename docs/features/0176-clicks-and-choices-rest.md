@@ -64,6 +64,10 @@ are not built (see "Not built").
    can't be undone cleanly inside the engine's payment for every cost (sunburst, X); the page's
    mana symbols also only count up today. It needs its own spec with Lab scenarios (a basic land,
    a Treasure, a pain land). Cancel still untaps everything that can be untapped, as before.
+   *Later (2026-12-11, Decision 54):* spec 0183 builds it in the worker with no engine change: the
+   game's own undo of the one mana ability, and the cost put back to what it was before that mana;
+   sunburst counts the mana that paid, so a taken-back mana is not counted; X on a card that counts
+   its colors is refused with a reason; the page's symbols count back down.
 
 ## Calls I made (Standard 4 is silent)
 

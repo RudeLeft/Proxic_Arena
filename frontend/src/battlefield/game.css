@@ -744,6 +744,17 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   border-color: var(--c-grey-48);
   color: var(--c-slate-96);
 }
+/* Spec 0183 (fix b) -- Cancel says its whole sentence ("It goes back to your
+ * hand. Nothing is spent."): the button grows upwards from the act slot's
+ * bottom edge (612 of the rail's 900, into the empty "All attack" slot above)
+ * instead of cutting the words off; one line of words keeps its 58. */
+.gs-act.gs-act-cancel {
+  top: auto;
+  bottom: 288px;
+  height: auto;
+  min-height: 58px;
+  padding-block: 6px;
+}
 /* Spec 0061, item 3 (way a) -- "Discard Elvish Warrior": red once a card is
    picked; grey and unclickable until then ("Click a card to pick it"). */
 .gs-act.gs-act-discard {
@@ -931,9 +942,9 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 .gs-act-discard .gs-act-sub {
   -webkit-line-clamp: 1;
 }
-/* Two lines of name leave room for one line under it. */
+/* Spec 0183 (fix b) -- the whole sentence under the name (the button grows). */
 .gs-act-cancel .gs-act-sub {
-  -webkit-line-clamp: 1;
+  -webkit-line-clamp: 5;
 }
 .gs-act-sub {
   font-size: var(--pa-size-xs);

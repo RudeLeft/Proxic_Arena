@@ -527,7 +527,7 @@ jobs:
           # writes its trace to the file named here, or beside it, one per game.)
           printf '%s\n' \
               cost-kinds you-choose who-did-it card-actions numbers card-trays surveil sacrifice \
-              many-triggers what-happened combat-choices stops blocks shapes modes \
+              many-triggers what-happened combat-choices stops blocks shapes modes mana-take-back \
               agent-of-kotis panglacial-wurm card-name leyline karn multiface \
               mindslaver characteristics player-state mana-choice alternate-win \
               attachments printings face-down costs results \

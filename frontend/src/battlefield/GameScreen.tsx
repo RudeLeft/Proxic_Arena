@@ -2074,11 +2074,19 @@ export function GameScreen({
   // and the cards picked to discard, numbered in the order chosen. Spec 0176
   // (Standard 4 item 2) -- and the attackers or blockers selected, not yet
   // sent (combat keeps its own gold ring; Board draws no gold edge on them).
+  const payingMana = decision?.kind === "applyManaToCost";
   const gems = useMemo(
     () =>
       // Spec 0177 -- while damage is dealt, the gems are its points (orange).
-      dealGems ?? gemNumbers([...chosenTargets, ...payPicks.keys(), ...discardPick, ...marked]),
-    [dealGems, chosenTargets, payPicks, discardPick, marked],
+      // Spec 0183 -- lands tapped for mana (TAP, a click takes one back) are not numbered.
+      dealGems ??
+      gemNumbers([
+        ...chosenTargets,
+        ...(payingMana ? [] : payPicks.keys()),
+        ...discardPick,
+        ...marked,
+      ]),
+    [dealGems, chosenTargets, payPicks, payingMana, discardPick, marked],
   );
   const discardButton =
     discarding && board && !answeredForYou

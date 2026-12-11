@@ -78,9 +78,13 @@ export function questionOf(decision: Decision, visible: ReadonlySet<string>): Qu
   // Listed: what the board cannot show, and -- inside a context -- what
   // it cannot tell apart: two modes of one spell are one card on the
   // board, so they are listed too (the card still offers them).
+  // Spec 0183 (fix a) -- a spell's modes are always listed, even one: the
+  // card on the board is the spell, not the mode, and its "Choose one"
+  // window showed no button when only one mode could be chosen.
+  const modes = decision.kind === "chooseModeForAbility";
   const listed = options.filter((option) => {
     const mine = option.objectId ? onBoard.get(option.objectId) : undefined;
-    return !mine || (context === "choose" && mine.length > 1);
+    return modes || !mine || (context === "choose" && mine.length > 1);
   });
   return {
     context,

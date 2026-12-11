@@ -798,7 +798,8 @@ export function ChoiceWindow(props: Common) {
 
   // Spec 0175 -- picks held in a tray wait for Done there (the picked tiles
   // stay, a click takes one back), even with nothing left to choose.
-  const holding = (decision.picking?.picked.length ?? 0) > 0;
+  // Spec 0183: not a mana payment's picks (lands tapped for it, on the table).
+  const holding = decision.kind !== "applyManaToCost" && (decision.picking?.picked.length ?? 0) > 0;
   if (fitsBubble(choices, board) && !holding) {
     return (
       <Bubble

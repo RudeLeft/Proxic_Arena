@@ -388,6 +388,11 @@ export interface SnapshotPayment {
   /** Still due after this step; absent where hidden. */
   owing: string | null;
   mana: PaidMana[];
+  /**
+   * Spec 0183 -- this record takes step `back` (its `n`) back: a permanent
+   * tapped for the payment was untapped and its mana taken out. No mana.
+   */
+  back?: number;
 }
 
 /**
@@ -3145,6 +3150,7 @@ function asPayments(value: unknown): SnapshotPayment[] {
         cost: asString(e["cost"]),
         owing: asString(e["owing"]),
         mana,
+        ...(asNumber(e["back"]) ? { back: asNumber(e["back"])! } : {}),
       },
     ];
   });

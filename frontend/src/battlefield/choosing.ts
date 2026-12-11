@@ -45,7 +45,10 @@ export function pickGems(
 ): ReadonlyMap<string, number> {
   return gemNumbers([
     ...(decision?.kind === "chooseTargetsFor" ? (decision.arrange?.targets?.chosen ?? []) : []),
-    ...(decision?.picking?.picked.map((p) => p.objectId) ?? []),
+    // Spec 0183: lands tapped for mana are no numbered picks (their sign is TAP).
+    ...(decision?.kind === "applyManaToCost"
+      ? []
+      : (decision?.picking?.picked.map((p) => p.objectId) ?? [])),
     ...discards,
   ]);
 }
@@ -127,7 +130,15 @@ export function doneOf(decision: Decision | null | undefined): Done | null {
   if (offered) return { actionId: offered.actionId, n, noun: "card" };
   // "Up to" picks a window holds (spec 0071), before the count: a pass with
   // some chosen goes on with them. A cost's pass backs out instead: no Done.
-  if (decision.picking && n > 0 && !decision.mandatory && !decision.kind.startsWith("Cost")) {
+  // Spec 0183: nor a mana payment's (its picks are permanents tapped for it,
+  // which a click takes back; its pass backs out of the spell).
+  if (
+    decision.picking &&
+    n > 0 &&
+    !decision.mandatory &&
+    !decision.kind.startsWith("Cost") &&
+    decision.kind !== "applyManaToCost"
+  ) {
     return { actionId: null, n, noun: "card" };
   }
   return null;
