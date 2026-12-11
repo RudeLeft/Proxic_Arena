@@ -4,6 +4,24 @@ What changed for players and for whoever runs the server, in plain
 words, newest first. Each release on GitHub carries the same notes
 (1.43.0 was not published on its own: its notes are in 1.44.0's).
 
+## 1.97.0 — 2026-12-11
+
+Phase 12's clicks, casting and card information, all in one release.
+
+- **Choosing is clicking.** Picked cards get a numbered gold gem ("1 of 2"). Click a picked card again to take it back. One click answers a one-pick question; several picks use a gold Done. A wrong click shakes and says why.
+- **Ordering and damage by clicking.** Put cards in order by clicking them in turn. Assign trample damage by clicking blockers or the player, one orange gem per point. Done waits until every blocker that must be destroyed has enough.
+- **Your attackers and blockers stay private** until you send them.
+- **Cancel while picking a mode.** At a spell's "Choose one", Cancel puts it back in your hand with nothing spent. Every legal mode is a button.
+- **Take back a land.** Tapped the wrong land while paying? Click it again: it untaps and its mana comes back out of the payment. Where that's impossible (a sacrificed Treasure, a pain land), the game says why.
+- **A readable stack.** Each stack card says whose it is and what it aims at ("Pat's → your Shock"). Theirs are magenta, yours gold. Every item's arrow shows. A plaque under the stack says what's next and whose turn it is to respond.
+- **One card, one journey.** A cast card, a resolved spell and a countered spell each travel as the same card to where they go, with no fades. Abilities are paid with their card shown big, like a spell.
+- **Sigils on cards.** Flying, trample, deathtouch, can't block, goaded, exerted, borrowed and the rest are small pictures in the card's left column. Point at one to read what it means. A "+" corner means another card gave it; pointing lights that card.
+- **Power and toughness made plain.** A card shows only its current size. Damage shows as the toughness taken down, in orange ("7/5"). Rare counters show as words.
+- **The close-up explains everything.** One line per source of power and toughness, printed and given abilities, counters and where they came from, attached cards and what they give, the owner, and Turn over for two-faced cards.
+- **Player icons.** An ice shield for can't be targeted, a lock for can't lose, a heart for life can't change, each saying where it came from and how long.
+- **Blocks are clasped.** A blue clasp ties each blocker to its attacker.
+- **Fixed:** a mode question chosen by the opponent could name a card still in the caster's hand. It no longer does.
+
 ## 1.96.0 — 2026-12-11
 
 Phase 12's fourth standard, first step: game windows point at the card they're about.
