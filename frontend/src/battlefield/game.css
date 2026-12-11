@@ -5777,6 +5777,59 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 .gs-life-face {
   position: relative;
 }
+/* Spec 0185 (Decision 50 D6) -- player sigils: round, in the card sigils'
+   look (dark face, light outline picture, the group's rim). On the plate they
+   stand in a row across its top edge, right-aligned over the life shield
+   (the shield is 158..204 of the 214 padding box): the head row has no room
+   beside the shield (the name, poison and "prevent" badges fill it). 22 rail
+   units, so never under 20 px (the sigils' floor). */
+.gs-plate-sigils {
+  position: absolute;
+  right: 8px;
+  top: -12px;
+  display: flex;
+  gap: 4px;
+  z-index: var(--inside-top);
+}
+.gs-psigil {
+  position: relative;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  padding: 0;
+  border-radius: 50%;
+  border: 1.5px solid var(--rim);
+  background: var(--c-sigil);
+  color: var(--c-sigil-ink);
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  box-shadow: 0 1px 3px rgb(var(--c-black-rgb) / 66.7%);
+  cursor: help;
+}
+.gs-psigil svg {
+  width: 68%;
+  height: 68%;
+}
+.gs-psigil-big {
+  width: 28px;
+  height: 28px;
+}
+/* The tray list's key: each sigil, its name, and where from and how long. */
+.gs-sigil-key-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 4px 0 6px;
+}
+.gs-sigil-key-row p {
+  margin: 2px 0 0;
+}
+.gs-sigil-key-row b {
+  color: var(--c-white);
+  font-weight: 600;
+}
 .gs-holder {
   position: absolute;
   z-index: var(--inside-mid);

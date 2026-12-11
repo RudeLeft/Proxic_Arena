@@ -1,0 +1,310 @@
+// Spec 0185 (Phase 12 Standard 6 items 7, 10 and 11; Decision 50 D6) --
+// player sigils on the plate, in a real game on the real server, played by
+// real clicks (TEST-003):
+//
+//  - the host begins with Leyline of Sanctity: an ice shield on the host's
+//    plate, on both pages; pointing at it (a real mouse move) says what it
+//    means, "From Leyline of Sanctity, while it stays.";
+//  - the host casts Angel's Grace: a lock, "until end of turn", gone after;
+//  - the host casts Teferi's Protection: an ice heart that stays through the
+//    guest's turn and goes at the host's next turn, "until your next turn" on
+//    the host's page and "until RudeLeft's next turn" on the guest's;
+//  - a click on a plate sigil opens the tray list, the key, with each card
+//    and how long.
+//
+// Dealt (spec 0098): the host holds the Leyline, Angel's Grace, Teferi's
+// Protection and Plains; the guest Plains only. The deck is
+// protocol/fixtures/player-sigils-deck; locally:
+//
+//   node scripts/make-ci-deck.mjs "Test Deck/player-sigils-deck.zip" protocol/fixtures/player-sigils-deck
+
+import { expect, test, type Page } from "@playwright/test";
+import { existsSync, mkdirSync } from "node:fs";
+import { join } from "node:path";
+import { secondPassword, secondUser, signIn, signInAs, testUser } from "./helpers";
+import {
+  answerCardTray,
+  boardCards,
+  cardCount,
+  clearEverything,
+  clickNow,
+  clickUnlessCombat,
+  discardIfAsked,
+  matchPanel,
+  passButton,
+  passCombat,
+  PAYING,
+  pointAt,
+  realClick,
+  realClickIf,
+  sharedDeck,
+  startAMatch,
+  watchGame,
+} from "./match-helpers";
+
+test.describe.configure({ timeout: 900_000 });
+
+const pkg = join(process.cwd(), "..", "Test Deck", "player-sigils-deck.zip");
+const SHOTS = join(process.env.PROXIC_SHOTS ?? "test-results/seen", "0185");
+
+const lit = (page: Page, name: RegExp) =>
+  page
+    .locator('[data-zone="viewer:hand"][data-choosable="true"]:not([data-unpayable="true"])')
+    .filter({ hasText: name });
+const priorityHere = async (page: Page) =>
+  (await matchPanel(page)
+    .locator("button.gs-act:not(.gs-act-combat):not(.gs-act-cancel):not(.gs-act-discard)")
+    .count()) > 0;
+const stepOf = async (page: Page) =>
+  (
+    (await page
+      .locator(".gs-steps")
+      .getAttribute("data-step")
+      .catch(() => "")) ?? ""
+  ).trim();
+const stackCount = (page: Page) => page.locator('button[data-zone="stack"]').count();
+const untappedPlains = (page: Page) =>
+  cardCount(
+    boardCards(page, "viewer")
+      .and(page.locator('[data-tapped="false"]'))
+      .filter({ hasText: /^Plains/ }),
+  );
+/** The host's plate as [page] draws it ("viewer" on the host's own page). */
+const hostPlate = (page: Page, host: Page) =>
+  page.locator(`.gs-seat-${page === host ? "viewer" : "opponent"}`);
+const sigilsOn = (page: Page, host: Page) =>
+  hostPlate(page, host)
+    .locator("[data-player-sigil]")
+    .evaluateAll((els) => els.map((e) => (e as HTMLElement).dataset.playerSigil ?? ""));
+const hostsTurn = async (host: Page) =>
+  (await host.locator(".gs-seat-viewer.gs-seat-active").count()) > 0;
+
+/** A real mouse move onto a plate sigil, and the note it opens. */
+async function noteOf(page: Page, host: Page, id: string): Promise<string> {
+  const sigil = hostPlate(page, host).locator(`[data-player-sigil="${id}"]`);
+  await pointAt(page, sigil);
+  const note = page.locator(`.gs-popouts .gs-player-note[data-player-note="${id}"]`);
+  await expect(note, `pointing at ${id} opens its note`).toBeVisible({ timeout: 5_000 });
+  return ((await note.textContent()) ?? "").replace(/\s+/g, " ");
+}
+async function away(page: Page) {
+  await page.mouse.move(400, 500, { steps: 3 });
+}
+
+test("player sigils: the shield, the lock and the heart on the plate, their notes, and the tray key", async ({
+  browser,
+}) => {
+  test.skip(!existsSync(pkg), "no player-sigils deck package (CI builds it)");
+  mkdirSync(SHOTS, { recursive: true });
+  const viewport = { width: 1920, height: 1080 };
+  const host = await (await browser.newContext({ viewport })).newPage();
+  await signIn(host);
+  await clearEverything(host);
+  const guest = await (await browser.newContext({ viewport })).newPage();
+  await signInAs(guest, secondUser, secondPassword);
+  await clearEverything(guest);
+
+  try {
+    const deck = await sharedDeck(host, guest, pkg);
+    const of = (name: string, n: number) => Array.from({ length: n }, () => name);
+    await startAMatch(host, guest, deck, {
+      deal: {
+        host: {
+          hand: [
+            "Leyline of Sanctity",
+            "Plains",
+            "Angel's Grace",
+            "Plains",
+            "Teferi's Protection",
+            "Plains",
+            "Plains",
+          ],
+          top: of("Plains", 12),
+        },
+        guest: { hand: of("Plains", 7), top: of("Plains", 12) },
+      },
+    });
+
+    const st = {
+      shield: null as null | { host: string; guest: string },
+      graceClicked: false,
+      lock: null as null | { guest: string; key: string[] },
+      lockGone: false,
+      teferiClicked: false,
+      heart: null as null | { host: string; guest: string },
+      heartOnGuestsTurn: false,
+      heartGone: false,
+    };
+    const done = () => st.heartGone && st.lockGone;
+    const watch = watchGame([host, guest], () => st);
+    const deadline = Date.now() + 700_000;
+
+    while (!done() && Date.now() < deadline) {
+      await watch.check();
+
+      // --- what the plates show, read on both pages each round.
+      const onHost = await sigilsOn(host, host);
+      const onGuest = await sigilsOn(guest, host);
+      if (!st.shield && onHost.includes("target") && onGuest.includes("target")) {
+        const guestNote = await noteOf(guest, host, "target");
+        await guest.screenshot({ path: join(SHOTS, "1-leyline-shield-note-guest.png") });
+        await away(guest);
+        const hostNote = await noteOf(host, host, "target");
+        await host.screenshot({ path: join(SHOTS, "1-leyline-shield-note-host.png") });
+        await away(host);
+        st.shield = { host: hostNote, guest: guestNote };
+        continue;
+      }
+      if (
+        st.graceClicked &&
+        !st.lock &&
+        onHost.includes("cantLose") &&
+        onGuest.includes("cantLose")
+      ) {
+        const guestNote = await noteOf(guest, host, "cantLose");
+        await guest.screenshot({ path: join(SHOTS, "2-grace-lock-note-guest.png") });
+        await away(guest);
+        // A click on the lock opens the host's tray list: the key.
+        await realClick(host, hostPlate(host, host).locator('[data-player-sigil="cantLose"]'));
+        const list = host.locator(".gs-status-list");
+        await expect(list, "the lock's click opens the tray list").toBeVisible({ timeout: 5_000 });
+        const key = (await list.locator(".gs-sigil-key-row").allTextContents()).map((t) =>
+          t.replace(/\s+/g, " "),
+        );
+        await host.screenshot({ path: join(SHOTS, "3-tray-key-host.png") });
+        await host.keyboard.press("Escape");
+        st.lock = { guest: guestNote, key };
+        continue;
+      }
+      if (
+        st.lock &&
+        !st.lockGone &&
+        !onHost.includes("cantLose") &&
+        !onGuest.includes("cantLose")
+      ) {
+        st.lockGone = true;
+      }
+      if (
+        st.teferiClicked &&
+        !st.heart &&
+        onHost.includes("lifeCantChange") &&
+        onGuest.includes("lifeCantChange")
+      ) {
+        const guestNote = await noteOf(guest, host, "lifeCantChange");
+        await guest.screenshot({ path: join(SHOTS, "4-teferi-heart-note-guest.png") });
+        await away(guest);
+        const hostNote = await noteOf(host, host, "lifeCantChange");
+        await host.screenshot({ path: join(SHOTS, "4-teferi-heart-note-host.png") });
+        await away(host);
+        st.heart = { host: hostNote, guest: guestNote };
+        continue;
+      }
+      if (
+        st.heart &&
+        !st.heartOnGuestsTurn &&
+        !(await hostsTurn(host)) &&
+        onGuest.includes("lifeCantChange")
+      ) {
+        st.heartOnGuestsTurn = true;
+        await guest.screenshot({ path: join(SHOTS, "5-heart-stays-on-guests-turn-guest.png") });
+      }
+      if (
+        st.heartOnGuestsTurn &&
+        !st.heartGone &&
+        (await hostsTurn(host)) &&
+        !onHost.includes("lifeCantChange") &&
+        !onGuest.includes("lifeCantChange")
+      ) {
+        st.heartGone = true;
+        await host.screenshot({ path: join(SHOTS, "6-heart-gone-host.png") });
+        break;
+      }
+
+      for (const page of [host, guest]) {
+        const isHost = page === host;
+        const panel = matchPanel(page);
+        if ((await page.locator(".gs-over").count()) > 0) break;
+        if (await discardIfAsked(page)) continue;
+        // Paying: a real click on a Plains the page lights.
+        if ((await panel.locator('[data-kind="applyManaToCost"]').count()) > 0) {
+          const land = page.locator(
+            '.bf-cards button[data-choosable="true"][data-controller="viewer"]:not([data-zone$=":hand"])',
+            { hasText: /^Plains/ },
+          );
+          if ((await land.count()) > 0) await realClickIf(page, land.first(), PAYING);
+          continue;
+        }
+        if (await answerCardTray(page)) continue;
+        if ((await panel.locator("button.gs-act-combat").count()) > 0) {
+          await passCombat(page);
+          continue;
+        }
+        if (!(await priorityHere(page))) {
+          const listed = panel.locator(".gs-question li button, .gs-win li button");
+          const main = panel.locator(".gs-win button.gs-win-btn-main:not(:disabled)");
+          if ((await listed.count()) > 0) await clickUnlessCombat(listed);
+          else if ((await main.count()) > 0) await clickUnlessCombat(main);
+          else if ((await passButton(page).count()) > 0) await clickNow(passButton(page));
+          continue;
+        }
+        const main = /Main/.test(await stepOf(page));
+        const empty = (await stackCount(page)) === 0;
+        if (main && empty) {
+          const land = lit(page, /^Plains/);
+          if ((await land.count()) > 0) {
+            await realClick(page, land.first());
+            continue;
+          }
+          if (
+            isHost &&
+            st.shield &&
+            !st.graceClicked &&
+            (await lit(page, /Angel's Grace/).count()) > 0
+          ) {
+            if (await realClick(page, lit(page, /Angel's Grace/).first())) st.graceClicked = true;
+            continue;
+          }
+          if (
+            isHost &&
+            st.lockGone &&
+            !st.teferiClicked &&
+            (await untappedPlains(page)) >= 3 &&
+            (await lit(page, /Teferi's Protection/).count()) > 0
+          ) {
+            if (await realClick(page, lit(page, /Teferi's Protection/).first()))
+              st.teferiClicked = true;
+            continue;
+          }
+        }
+        await clickNow(passButton(page));
+      }
+    }
+
+    console.log(`0185 game: ${JSON.stringify(st)}`);
+    // The shield: both pages, the card and how long; the meaning for each.
+    expect(st.shield, "the Leyline's shield was on both pages").not.toBeNull();
+    expect(st.shield!.guest).toContain("Can't be targeted");
+    expect(st.shield!.guest).toContain(
+      `Spells and abilities you control can't target ${testUser}.`,
+    );
+    expect(st.shield!.guest).toContain("From Leyline of Sanctity, while it stays.");
+    expect(st.shield!.host).toContain(
+      "Spells and abilities your opponents control can't target you.",
+    );
+    // The lock: until end of turn, then gone; the key lists both with their cards.
+    expect(st.lock, "Angel's Grace's lock was on both pages").not.toBeNull();
+    expect(st.lock!.guest).toContain("From Angel's Grace, until end of turn.");
+    expect(st.lock!.key.join(" | ")).toContain("From Leyline of Sanctity, while it stays.");
+    expect(st.lock!.key.join(" | ")).toContain("From Angel's Grace, until end of turn.");
+    expect(st.lockGone, "the lock went when the turn ended").toBe(true);
+    // The heart: whose next turn, said to each; stays through the guest's turn; then gone.
+    expect(st.heart, "Teferi's Protection's heart was on both pages").not.toBeNull();
+    expect(st.heart!.host).toContain("From Teferi's Protection, until your next turn.");
+    expect(st.heart!.guest).toContain(`From Teferi's Protection, until ${testUser}'s next turn.`);
+    expect(st.heartOnGuestsTurn, "life can't change stayed through the guest's turn").toBe(true);
+    expect(st.heartGone, "it went at the host's next turn, on both pages").toBe(true);
+  } finally {
+    await host.context().close();
+    await guest.context().close();
+  }
+});

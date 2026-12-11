@@ -249,6 +249,10 @@ command-zone cards. Also public: "prevent the next N" waiting on a player
 id once that card is hidden; spec 0102), and what each player did this
 turn (`thisTurn`: spells cast, life gained, a permanent left the
 battlefield; spec 0103).
+Spec 0185: a player's `states` (can't be targeted, can't lose, life can't
+change) are public; each names its card only when that card is face up in a
+public zone (battlefield, graveyard, exile, command, stack), never a card in
+a hand or library, and never a card the game does not link to the state.
 
 ## Match assets
 

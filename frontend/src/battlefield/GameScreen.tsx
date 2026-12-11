@@ -199,9 +199,10 @@ import {
   sweepDone,
 } from "./restart";
 import { LibraryTop, libraryTopBox } from "./LibraryTop";
-import { StatusTray } from "./StatusTray";
+import { StatusTray, openStatusList } from "./StatusTray";
 import { PlayerFlights } from "./flights";
 import { FaceMarks, reducedMotion as motionOff, useHurry } from "./playerMarks";
+import { PlateSigils, plateSaid, plateWho, type Who } from "./PlayerSigils";
 import { Rolling, TurnSweep, usePlateLight } from "./turnStart";
 import {
   BANNER_AT,
@@ -4615,6 +4616,8 @@ interface PlateFacts {
    * on this board: the damage wave's key and how much it stopped; else null.
    */
   preventSoaked: { key: string; prevented: number } | null;
+  /** Spec 0185 -- who the plate's sigil notes are about, and to whom. */
+  who: Who;
 }
 
 function plateFacts(
@@ -4670,6 +4673,7 @@ function plateFacts(
     holders: board.stack.filter((s) => s.from === "monarch" || s.from === "initiative"),
     turn: { gameEpoch: board.gameEpoch, turn: board.turn, activeSeat: board.activeSeat },
     preventSoaked: soakedOn(board, seat),
+    who: plateWho(board, player, mine),
   };
 }
 
@@ -4806,18 +4810,19 @@ function SeatBlockView({
       <span ref={runRef} className="gs-seat-run" aria-hidden="true" />
       {/* Spec 0100, item 6 (round 2 Q5 A) -- the Curses on this player. */}
       <CurseTabs curses={facts.curses} />
+      {/* Spec 0185 (Decision 50 D6) -- the player sigils along the plate's top edge. */}
+      <PlateSigils player={player} who={facts.who} onOpenKey={() => openStatusList(player.seat)} />
       {/* Spec 0102, item 2 (owner, missed Q7 A) -- another player plays this turn. */}
       {facts.control && <ControlChain control={facts.control} />}
       {end?.role === "won" && <span ref={flareRef} className="gs-seat-flare" aria-hidden="true" />}
       <span className="pa-visually-hidden">
         {said} {life} life
         {shown.poison > 0 ? `, ${countWords(shown.poison, "poison counter")}` : ""}
-        {(player.preventNext ?? 0) > 0
-          ? `, the next ${player.preventNext} damage prevented`
-          : ""}, {countWords(player.handCount, "card")} in hand,{" "}
-        {countWords(player.libraryCount, "card")} in library,{" "}
-        {countWords(player.graveyardCount, "card")} in graveyard and {countWords(exiled, "card")} in
-        exile.
+        {(player.preventNext ?? 0) > 0 ? `, the next ${player.preventNext} damage prevented` : ""}
+        {plateSaid(player.states) ? `, ${plateSaid(player.states)}` : ""},{" "}
+        {countWords(player.handCount, "card")} in hand, {countWords(player.libraryCount, "card")} in
+        library, {countWords(player.graveyardCount, "card")} in graveyard and{" "}
+        {countWords(exiled, "card")} in exile.
       </span>
       <div className="gs-seat-head">
         <span className="gs-life-face">
@@ -4837,7 +4842,12 @@ function SeatBlockView({
             </span>
           )}
           {/* Spec 0086 (8) -- the crown on the monarch's face, the initiative on its corner. */}
-          <FaceMarks seat={player.seat} designations={player.designations} stack={facts.holders} />
+          <FaceMarks
+            seat={player.seat}
+            designations={player.designations}
+            stack={facts.holders}
+            who={facts.who}
+          />
         </span>
         <span className="gs-seat-who">
           {/* Spec 0041: 12 characters in full, smaller if need be. */}
@@ -5734,6 +5744,7 @@ function Rail({
           key={`tray-${them.seat}`}
           player={them}
           side="opponent"
+          who={plateWho(board, them, false)}
           spectating={board.spectator === true}
           emblems={board.emblems ?? []}
           artUrl={pictureUrl}
@@ -5744,6 +5755,7 @@ function Rail({
           key={`tray-${me.seat}`}
           player={me}
           side="viewer"
+          who={plateWho(board, me, true)}
           spectating={board.spectator === true}
           emblems={board.emblems ?? []}
           artUrl={pictureUrl}

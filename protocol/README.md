@@ -897,6 +897,19 @@ card.hasty                spec 0178: on a creature on the battlefield, true
                           only on the turn haste matters (it came under its
                           controller's control this turn and is not sick
                           because of haste); absent otherwise. Public
+player.states             spec 0185: the plate's player states, absent when
+                          none: [{kind, what?, from?, how?, until?}]; kind is
+                          hexproof|shroud|protection (the keyword is on the
+                          player now), cantLose (a "can't happen" replacement
+                          stops the loss) or lifeCantChange (a CantChangeLife
+                          static applies); what: protection's "from ..."
+                          ("everything"); from: the name of the card the game
+                          links to it (the static's or replacement's card, or
+                          the card that made Forge's effect), only when that
+                          card is face up in a public zone, never guessed (a
+                          pump on a player has none); how, only with from:
+                          while (its permanent stays) | eot | nextTurn (until
+                          seat `until`'s next turn) | game. Public
 card.lostAbilities        spec 0085: on a creature, true while Forge has
                           removed all its abilities (Humility, Turn to Frog:
                           a "remove all" keyword change). Public

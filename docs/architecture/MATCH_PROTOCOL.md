@@ -418,6 +418,11 @@ keywords and the power and toughness it adds), from Forge's own records,
 never guessed; a source in a hand or a library is left out. About 60-75
 bytes a source, sent only when it changes (measured over a Lab game: six
 updates, 702 bytes in all).
+Spec 0185: a player says its `states` (absent when none): can't be targeted
+(hexproof, shroud, protection), can't lose, life can't change, each with the
+card the game links to it and how long, when the game says (never guessed).
+Leyline of Sanctity's is 73 bytes, Teferi's Protection's two 134; a player
+entry goes whole in a delta only when something on it changed (P11-D4).
 Spec 0080: phased-out permanents
 are sent, flagged `phasedOut` (they were left out and drawn exiled), with
 the round's `phased` changes; a flicker is one move ("flickered", `via`

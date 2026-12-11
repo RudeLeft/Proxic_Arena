@@ -59,6 +59,7 @@ import {
   timesWord,
 } from "../words";
 import { COLOUR } from "./colours";
+import { SigilKey, type Who } from "./PlayerSigils";
 
 type Player = Snapshot["players"][number];
 
@@ -143,6 +144,10 @@ function setOpenSeat(seat: number | null) {
   openSeat = seat;
   for (const watcher of openWatchers) watcher();
 }
+/** Spec 0185 -- a plate sigil's click opens its player's list (the key). */
+export function openStatusList(seat: number) {
+  setOpenSeat(seat);
+}
 const watchOpen = (watcher: () => void) => {
   openWatchers.add(watcher);
   return () => openWatchers.delete(watcher);
@@ -152,12 +157,15 @@ const watchOpen = (watcher: () => void) => {
 function StatusTrayView({
   player,
   side,
+  who,
   spectating = false,
   emblems = [],
   artUrl,
 }: {
   player: Player;
   side: "opponent" | "viewer";
+  /** Spec 0185 -- who its key's words are about, and to whom. */
+  who?: Who | undefined;
   /** Spec 0067 -- a spectator's tray: nobody's "you". */
   spectating?: boolean;
   /** Spec 0086 -- the board's emblems, each with the card that made it (its picture). */
@@ -412,6 +420,7 @@ function StatusTrayView({
           <StatusList
             player={player}
             side={side}
+            who={who}
             spectating={spectating}
             peek={peek}
             mana={mana}
@@ -481,6 +490,7 @@ function Leaving({ children, onGone }: { children: ReactNode; onGone: () => void
 function StatusList({
   player,
   side,
+  who,
   spectating,
   peek,
   mana,
@@ -488,6 +498,7 @@ function StatusList({
 }: {
   player: Player;
   side: "opponent" | "viewer";
+  who: Who | undefined;
   spectating: boolean;
   peek: boolean;
   mana: readonly string[];
@@ -496,7 +507,10 @@ function StatusList({
   // Spec 0067 -- a spectator's trays are nobody's: "for them" both.
   const yours = side === "viewer" && !spectating;
   const words = player.commandWords ?? [];
-  const held = player.designations;
+  // Spec 0185 -- the monarch and the initiative are in the key (with the
+  // plate's sigils); the Held section keeps the rest (the city's blessing).
+  const keyed = who !== undefined;
+  const held = player.designations.filter((d) => !keyed || (d !== "monarch" && d !== "initiative"));
   // Spec 0077 -- poison is the badge by the life shield, not listed here.
   const counters = player.counters
     .filter((c) => c.name.toUpperCase() !== "POISON")
@@ -513,6 +527,8 @@ function StatusList({
         <p className="gs-status-from">
           {player.name}: in effect for {yours ? "you" : "them"}
         </p>
+        {/* Spec 0185 (D6) -- the key: each player sigil, its card and how long. */}
+        {who && <SigilKey player={player} who={who} />}
         {mana.length > 0 && (
           <section>
             <h3 className="gs-status-sec">Mana</h3>

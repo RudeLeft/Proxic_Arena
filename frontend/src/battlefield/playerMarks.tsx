@@ -25,6 +25,7 @@ import type { CommandWords, SnapshotEmblem, StackEntry } from "../match";
 import { paced, hurry } from "./motion";
 import { PopOut } from "./PopOut";
 import { COLOUR } from "./colours";
+import { PlateNote, holderNote, usePlatePointing, type Who } from "./PlayerSigils";
 
 export function reducedMotion(): boolean {
   return typeof window !== "undefined" && typeof window.matchMedia === "function"
@@ -710,11 +711,15 @@ function FaceMarksView({
   seat,
   designations,
   stack,
+  who,
 }: {
   seat: number;
   designations: readonly string[];
   stack: readonly StackEntry[];
+  /** Spec 0185 (D6) -- pointing explains each, in the sigil note (else the old title). */
+  who?: Who | undefined;
 }) {
+  const { pointed, on } = usePlatePointing();
   const marks = (["monarch", "initiative"] as const).filter((d) => designations.includes(d));
   if (marks.length === 0) return null;
   return (
@@ -729,13 +734,15 @@ function FaceMarksView({
             data-seat={seat}
             data-rise-from={`${kind}:${seat}`}
             role="img"
-            aria-label={HOLDER_WORDS[kind]}
-            title={HOLDER_WORDS[kind]}
+            aria-label={who ? holderNote(kind, who).lines[0] : HOLDER_WORDS[kind]}
+            title={who ? undefined : HOLDER_WORDS[kind]}
+            {...(who ? on(holderNote(kind, who)) : {})}
           >
             {kind === "monarch" ? CROWN : INITIATIVE}
           </span>
         );
       })}
+      {pointed && <PlateNote anchor={pointed.el} note={pointed.note} />}
     </>
   );
 }

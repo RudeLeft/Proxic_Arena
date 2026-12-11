@@ -820,6 +820,61 @@ export interface SnapshotPlayer {
   manaFrom?: ManaRun[] | undefined;
   /** Spec 0086 -- each command-zone piece's id ("card:N"), one per `command` entry. */
   commandIds?: string[] | undefined;
+  /**
+   * Spec 0185 (Decision 50 D6) -- the plate's player states, each with the
+   * card the game links to it and how long, when the game says; empty when
+   * none (and from an older worker).
+   */
+  states?: PlayerState[] | undefined;
+}
+
+/** Spec 0185 -- the kinds of player state the plate shows. */
+export type PlayerStateKind = "hexproof" | "shroud" | "protection" | "cantLose" | "lifeCantChange";
+
+/** Spec 0185 -- one player state, as the worker sends it. */
+export interface PlayerState {
+  kind: PlayerStateKind;
+  /** Protection's "from ..." ("everything"). */
+  what?: string | undefined;
+  /** The card the game links to it, when it is public; never guessed. */
+  from?: string | undefined;
+  /** How long, when the game says: while its permanent stays, end of turn, a player's next turn, the game. */
+  how?: "while" | "eot" | "nextTurn" | "game" | undefined;
+  /** For "nextTurn": whose next turn (a seat). */
+  until?: number | undefined;
+}
+
+const STATE_KINDS: readonly PlayerStateKind[] = [
+  "hexproof",
+  "shroud",
+  "protection",
+  "cantLose",
+  "lifeCantChange",
+];
+const STATE_HOWS = ["while", "eot", "nextTurn", "game"] as const;
+
+/** Spec 0185 -- the states, keeping only well-formed ones of the kinds the page knows. */
+export function asPlayerStates(value: unknown): PlayerState[] | undefined {
+  if (!Array.isArray(value)) return undefined;
+  const out = value.flatMap((entry): PlayerState[] => {
+    const e = (typeof entry === "object" && entry !== null ? entry : {}) as Record<string, unknown>;
+    const kind = STATE_KINDS.find((k) => k === e["kind"]);
+    if (!kind) return [];
+    const what = asString(e["what"]) ?? undefined;
+    const from = asString(e["from"]) ?? undefined;
+    const how = from ? STATE_HOWS.find((h) => h === e["how"]) : undefined;
+    const until = how === "nextTurn" ? (asNumber(e["until"]) ?? undefined) : undefined;
+    return [
+      {
+        kind,
+        ...(what ? { what } : {}),
+        ...(from ? { from } : {}),
+        ...(how ? { how } : {}),
+        ...(until !== undefined ? { until } : {}),
+      },
+    ];
+  });
+  return out.length > 0 ? out : undefined;
 }
 
 /** Spec 0086 -- [n] floating mana of [colour] made by [from]. */
@@ -2288,6 +2343,7 @@ function asPlayers(value: unknown): SnapshotPlayer[] {
       manaPool: asManaPool(row["manaPool"]),
       manaFrom: asManaFrom(row["manaFrom"]),
       commandIds: Array.isArray(row["commandIds"]) ? onlyStrings(row["commandIds"]) : undefined,
+      states: asPlayerStates(row["states"]),
     });
   }
   return players;

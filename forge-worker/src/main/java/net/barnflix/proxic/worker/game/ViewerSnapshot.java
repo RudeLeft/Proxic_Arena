@@ -203,6 +203,12 @@ final class ViewerSnapshot {
             if (designations.size() > 0) {
                 entry.add("designations", designations);
             }
+            // Spec 0185 (Decision 50 D6) -- can't be targeted, can't lose,
+            // life can't change: with the card the game links and how long.
+            JsonArray states = PlayerStates.of(game, player, seatOf);
+            if (states != null) {
+                entry.add("states", states);
+            }
             JsonArray command = new JsonArray();
             JsonArray commandWords = new JsonArray();
             // Spec 0086 -- each command-zone piece's id, one per `command`

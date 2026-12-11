@@ -533,7 +533,7 @@ jobs:
               attachments printings face-down costs results \
               tracked-state text-effects coin-flip board-data concede mana-cost \
               library-order bottom-order search-words mana-pool mulligan unreachable dice unset \
-              take-backs trigger-costs land-mana spectator moves thrown-away mana-balls               play-log pay-picks seen-hands life-changes pt-changes copies survivors wipes polish spent marks players piles anywhere game-flow top-goes-home spell-choices survive-rows didnt-happen turn-ends known-top always-choose stack-rests no-target quiet-reports soulbond card-owner semantic-choices moments trample-walkers \
+              take-backs trigger-costs land-mana spectator moves thrown-away mana-balls               play-log pay-picks seen-hands life-changes pt-changes copies survivors wipes polish spent marks players piles anywhere game-flow top-goes-home spell-choices survive-rows didnt-happen turn-ends known-top always-choose stack-rests no-target quiet-reports soulbond card-owner semantic-choices moments trample-walkers player-sigils \
             | python3 -I ci/lab-shard.py "$shard" 3 \
             | xargs -n 1 -P 3 sh -c \
               'limit=300; case $0 in you-choose|cost-kinds|who-did-it|card-actions|shapes|always-choose|stops|stack-rests|combat-choices) limit=900;; esac;
@@ -960,6 +960,12 @@ jobs:
       - name: Build the trample-walkers deck package
         run: |
           node scripts/make-ci-deck.mjs "Test Deck/trample-walkers-deck.zip" protocol/fixtures/trample-walkers-deck
+
+      # Spec 0185 -- Leyline of Sanctity, Angel's Grace and Teferi's
+      # Protection, for the plate's player sigils (match-player-sigils.spec.ts).
+      - name: Build the player-sigils deck package
+        run: |
+          node scripts/make-ci-deck.mjs "Test Deck/player-sigils-deck.zip" protocol/fixtures/player-sigils-deck
 
       # Spec 0108 -- Rebuke, Slayer of the Wicked, Mist Raven with Sharpened
       # Pitchfork, and the two mills, for the real-click games
