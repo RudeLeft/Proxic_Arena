@@ -160,27 +160,56 @@ test("0186: states as sigils with their notes; 0188: the blue block tether", asy
       creature(8, GOADED, them, { states: { goadedBy: [you] } }),
     ];
     let revision = 3_000_000;
-    const board = (r: typeof g) => {
+    const board = (r: typeof g, calm = false) => {
       const snap = JSON.parse(r.lastSnap) as { state: Record<string, unknown> };
       snap.state["stateRevision"] = ++revision;
-      snap.state["battlefield"] = table;
-      snap.state["phase"] = "COMBAT_DECLARE_BLOCKERS";
+      snap.state["battlefield"] = calm
+        ? table.map((c) => ({
+            ...c,
+            attacking: false,
+            tapped: false,
+            blocking: false,
+            blocks: undefined,
+          }))
+        : table;
+      snap.state["phase"] = calm ? "MAIN2" : "COMBAT_DECLARE_BLOCKERS";
       snap.state["activeSeat"] = you;
       snap.state["priority"] = you;
-      snap.state["combat"] = {
-        attackers: [
-          { id: A1, target: { player: them } },
-          { id: A2, target: { player: them } },
-        ],
-        blocks: [
-          { blocker: B1, attacker: A1 },
-          { blocker: B2, attacker: A1 },
-          { blocker: B3, attacker: A2 },
-        ],
-      };
+      snap.state["combat"] = calm
+        ? null
+        : {
+            attackers: [
+              { id: A1, target: { player: them } },
+              { id: A2, target: { player: them } },
+            ],
+            blocks: [
+              { blocker: B1, attacker: A1 },
+              { blocker: B2, attacker: A1 },
+              { blocker: B3, attacker: A2 },
+            ],
+          };
       r.send(snap);
     };
     const card = (page: Page, id: string) => page.locator(`button.bf-card[data-object-id="${id}"]`);
+    /** The empty run between two cards straight down (or up) the line x. */
+    const gapAt = (page: Page, x: number, one: string, other: string) =>
+      page.evaluate(
+        ([x, one, other]) => {
+          const ids: (string | null)[] = [];
+          for (let y = 150; y < 950; y += 0.5)
+            ids.push(
+              document
+                .elementsFromPoint(x, y)
+                .map((e) => e.closest<HTMLElement>("button.bf-card")?.dataset.objectId ?? null)
+                .find((id) => id === one || id === other) ?? null,
+            );
+          const lastOf = (id: string) => ids.lastIndexOf(id);
+          const firstOf = (id: string) => ids.indexOf(id);
+          const [hi, lo] = firstOf(one) < firstOf(other) ? [one, other] : [other, one];
+          return (firstOf(lo) - lastOf(hi) - 1) * 0.5;
+        },
+        [x, one, other] as const,
+      );
     // Said again until both pages show it (a page may still be settling its
     // socket when the first one goes).
     await expect
@@ -265,16 +294,30 @@ test("0186: states as sigils with their notes; 0188: the blue block tether", asy
           Math.abs(sc.y - (attackerBelow ? a.y : a.y + a.height)),
           `${who}: ${attacker}'s shield at its edge facing the blockers`,
         ).toBeLessThan(rad + 10);
-        // Never over a name: every name bar on the table stays clear of it.
-        for (const id of [attacker, ...blockers]) {
-          const bar = (await card(page, id).locator(".bf-bar-top").boundingBox())!;
-          const nx = Math.max(bar.x, Math.min(sc.x, bar.x + bar.width));
-          const ny = Math.max(bar.y, Math.min(sc.y, bar.y + bar.height));
+        // Owner 2026-12-11: while blocks are set the gap is wide (28 px),
+        // measured down the shield's line between the two cards.
+        for (const b of blockers)
           expect(
-            Math.hypot(sc.x - nx, sc.y - ny),
-            `${who}: ${attacker}'s shield clear of ${id}'s name`,
-          ).toBeGreaterThanOrEqual(rad - 0.5);
+            await gapAt(page, sc.x, b, attacker),
+            `${who}: ${b} to ${attacker} gap`,
+          ).toBeGreaterThanOrEqual(26);
+        // Touching no text: every name and bottom line of the fight clear of it.
+        for (const id of [attacker, ...blockers]) {
+          for (const bar of await card(page, id).locator(".bf-bar").all()) {
+            const r = (await bar.boundingBox())!;
+            const nx = Math.max(r.x, Math.min(sc.x, r.x + r.width));
+            const ny = Math.max(r.y, Math.min(sc.y, r.y + r.height));
+            expect(
+              Math.hypot(sc.x - nx, sc.y - ny),
+              `${who}: ${attacker}'s shield clear of ${id}'s words`,
+            ).toBeGreaterThanOrEqual(rad - 0.5);
+          }
         }
+        // Each line visibly curves down to the shield (at least 10 px).
+        for (const h of await page
+          .locator(`[data-block-tether][data-attacker="${attacker}"] .bf-block-tether-line`)
+          .evaluateAll((els) => els.map((e) => (e as SVGGraphicsElement).getBBox().height)))
+          expect(h, `${who}: ${attacker}'s line drops`).toBeGreaterThanOrEqual(10);
       }
     }
     await shot(guest, "1-guest-states-and-tethers.png");
@@ -311,6 +354,20 @@ test("0186: states as sigils with their notes; 0188: the blue block tether", asy
     await expect(note(host)).toContainText(`Goaded by ${yourName}`, QUICK);
     await guest.mouse.move(5, 5);
     await host.mouse.move(5, 5);
+
+    // After combat (spec 0188): the tethers fade and the fight glides back
+    // together -- the gap is the table's own again.
+    board(g, true);
+    board(h, true);
+    for (const page of [guest, host]) {
+      await expect(page.locator("[data-block-tether]")).toHaveCount(0, QUICK);
+      await still(page);
+      const a = (await card(page, A2).boundingBox())!;
+      const b = (await card(page, B3).boundingBox())!;
+      const gap = Math.max(a.y - (b.y + b.height), b.y - (a.y + a.height));
+      expect(gap, "the gap after combat").toBeLessThan(16);
+      expect(gap, "the gap after combat").toBeGreaterThan(4);
+    }
   } finally {
     await hostContext.close();
     await guestContext.close();

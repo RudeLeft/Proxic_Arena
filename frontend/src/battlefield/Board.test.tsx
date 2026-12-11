@@ -1145,23 +1145,36 @@ describe("Board lines and effects", () => {
         expect(knight, what).toHaveLength(1);
         expect(knight[0]!.lines, what).toHaveLength(1);
         checkTethers(view.container, many.boxes, what);
-        // The shield sits just above the lower card of the fight: its ring
-        // touches that card's top edge.
+        // Spec 0188 (owner 2026-12-11): while blocks are set the fight's
+        // gap is at least 26 px; the shield sits in it touching neither card
+        // (no name, no bottom line), and each line visibly curves down to it.
         for (const t of blockTethers(view.container)) {
-          const lower =
-            frame({ x: t.cx, y: t.cy }, many.boxes.get(t.attacker)!).y < 0
-              ? [t.attacker]
-              : t.blockers;
-          const gapTo = Math.min(
-            ...lower.map((id) => {
-              const b = many.boxes.get(id)!;
-              const top = pointOn(b, TAPPED_ORIGIN, 0.5, 0).y;
-              return Math.abs(top - (t.cy + t.halo));
-            }),
-          );
-          expect(gapTo, `${what}: ${t.attacker}'s shield just above its lower card`).toBeLessThan(
-            3,
-          );
+          const a = many.boxes.get(t.attacker)!;
+          const aBelow = frame({ x: t.cx, y: t.cy }, a).y < 0.5;
+          const aEdge = pointOn(a, TAPPED_ORIGIN, 0.5, aBelow ? 0 : 1).y;
+          for (const id of t.blockers) {
+            const b = many.boxes.get(id)!;
+            const bEdge = pointOn(b, TAPPED_ORIGIN, 0.5, aBelow ? 1 : 0).y;
+            expect(
+              Math.abs(aEdge - bEdge),
+              `${what}: ${id}'s gap to ${t.attacker}`,
+            ).toBeGreaterThanOrEqual(26);
+          }
+          for (const id of [t.attacker, ...t.blockers]) {
+            const b = many.boxes.get(id)!;
+            for (const p of ring(t)) {
+              const f = frame(p, b);
+              expect(
+                f.x > 0 && f.x < 1 && f.y > -0.002 && f.y < 1.002,
+                `${what}: ${t.attacker}'s shield at ${p.x},${p.y} on ${id}`,
+              ).toBe(false);
+            }
+          }
+          for (const l of t.lines)
+            expect(
+              Math.abs(l.points.at(-1)!.y - l.points[0]!.y),
+              `${what}: ${t.attacker}'s line from ${l.blocker} drops`,
+            ).toBeGreaterThanOrEqual(10);
         }
       }
       view.unmount();

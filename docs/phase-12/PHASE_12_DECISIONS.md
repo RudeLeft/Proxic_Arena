@@ -685,3 +685,7 @@ until then.
 line from the foot of each blocker down to its attacker, the lines meeting at a small blue shield in
 the gap just above the attacker. It works the same for one, two or three blockers; the blue and
 orange rims, the centre sigils, the line-up and the point-to-brighten stay. Built as spec 0188.
+
+**Owner, by prompt, 2026-12-11 (after the 0188 shots):** a wider gap during blocks -- while blocks
+are set, each fight's blockers and its attacker glide apart to about a 28 px gap so the tether's curves
+and shield show as on Canvas 14 A, and glide back after combat (spec 0188).

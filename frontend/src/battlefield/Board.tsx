@@ -10075,9 +10075,9 @@ export function Board({
   // Spec 0188 (Decision 56, Canvas 14 A) -- the blue tether of each fight: a
   // short blue line from the foot of each blocker curving to its attacker,
   // the lines of one fight meeting at one small blue shield in the gap just
-  // above the attacker. The shield sits wholly above the lower card's top
-  // edge (where its name is), so it never covers a name; it may rest on the
-  // upper card's foot. Same for one, two or three blockers, either side.
+  // above the attacker. The shield sits in the gap, touching neither card
+  // (never a name, never a bottom line). Same for one, two or three
+  // blockers, either side.
   const blockTethers = [...lined].map(([attacker, blockers]) => {
     const a = bounds(attacker);
     const r = Math.max(5, g.cardW * 0.094); // Canvas 14: 9 px on a 96 px card
@@ -10099,13 +10099,22 @@ export function Board({
     // The lower cards (their names face the gap): the attacker below, or
     // the blockers below it. The shield's ring stays above all of them.
     const lower = s > 0 ? [{ id: attacker, ...a }] : feet;
-    let floor = Infinity;
-    for (const c of lower)
-      for (const x of [cx - halo, cx, cx + halo])
-        if (x >= c.x0 && x <= c.x1) floor = Math.min(floor, edgeYAt(c.id, x));
-    if (floor === Infinity) floor = s > 0 ? ay : Math.min(...feet.map((f) => f.y));
-    // One pixel clear: a tapped card leans, and its edge with it.
-    const cy = floor - halo - 1;
+    const upper = s > 0 ? feet : [{ id: attacker, ...a }];
+    const edge = (cards: typeof lower, pick: (u: number, v: number) => number, none: number) => {
+      let y = NaN;
+      for (const c of cards)
+        for (const x of [cx - halo, cx, cx + halo])
+          if (x >= c.x0 && x <= c.x1)
+            y = Number.isNaN(y) ? edgeYAt(c.id, x) : pick(y, edgeYAt(c.id, x));
+      return Number.isNaN(y) ? none : y;
+    };
+    const floor = edge(lower, Math.min, s > 0 ? ay : Math.min(...feet.map((f) => f.y)));
+    const ceiling = edge(upper, Math.max, s > 0 ? Math.max(...feet.map((f) => f.y)) : ay);
+    // Spec 0188 (owner 2026-12-11): centred in the gap, which opens while
+    // blocks are set (layout's FIGHT_GAP), one pixel clear of both cards (a
+    // tapped card leans, and its edge with it); where the gap is too narrow,
+    // clear of the lower card's name first.
+    const cy = Math.min(Math.max((floor + ceiling) / 2, ceiling + halo + 1), floor - halo - 1);
     const lines = feet.map((f) => {
       // From the blocker's edge (its round cap just touching it) to the shield.
       const y0 = f.y + s * (w / 2);

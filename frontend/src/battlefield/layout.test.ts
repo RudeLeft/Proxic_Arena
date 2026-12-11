@@ -16,6 +16,7 @@ import {
   TAB_W,
   tabAt,
   tabRoom,
+  FIGHT_GAP,
   SHOW_MIN,
   TAPPED_TILT,
   kindOf,
@@ -1561,12 +1562,13 @@ describe("big combats (spec 0037, Phase 10 A-12)", () => {
     expect(facing).toHaveLength(2);
     const [l, r] = facing.map((s) => s.box).sort((p, q) => p.x - q.x);
     // Side by side, centred under it, in the viewer's front line, just
-    // across the middle -- facing it, edge to edge but never on it.
+    // across the middle -- facing it, never on it; spec 0188: while blocks
+    // are set, FIGHT_GAP apart (28 px at 1920x1080).
     expect(l!.y).toBe(r!.y);
     expect(r!.x).toBeGreaterThan(l!.x + l!.w);
     expect((l!.x + r!.x + r!.w) / 2).toBeCloseTo(host.x + host.w / 2, 6);
     expect(l!.y).toBeGreaterThan(host.y + host.h);
-    expect(l!.y - (host.y + host.h)).toBeLessThan(host.h * 0.15);
+    expect(l!.y - (host.y + host.h)).toBeCloseTo(FIGHT_GAP * vp.height, 6);
     expect(out.rowOf.get(b1.id)).toBe("viewer:creature-1");
     expect(out.rowOf.get(rest[0]!.id)).toBe("viewer:creature-2");
     expect(overlaps(out)).toEqual([]);
@@ -1578,6 +1580,45 @@ describe("big combats (spec 0037, Phase 10 A-12)", () => {
     const t = up.boxes.get(theirs.id)!;
     expect(t.y + t.h).toBeLessThan(m.y);
     expect(t.x + t.w / 2).toBeCloseTo(m.x + m.w / 2, 6);
+  });
+
+  it("F-0188-C: while blocks are set the fight's gap opens to 28 px (at least 26), lands, noncreatures and the hand stay, and after combat it is back", () => {
+    const full = { width: 1920, height: 1080 };
+    const attacker = goblin(2, { attacking: true, tapped: true });
+    const b1 = goblin(1, { blocking: true, blocks: attacker.id });
+    const b2 = goblin(1, { blocking: true, blocks: attacker.id });
+    const rest = [
+      goblin(1),
+      goblin(2),
+      card({ seat: 1, kind: "land", types: "Land", name: "Forest" }),
+      card({ seat: 2, kind: "land", types: "Land", name: "Mountain" }),
+      card({ seat: 1, kind: "other", types: "Artifact", name: "Sol Ring" }),
+      card({ seat: 2, kind: "other", types: "Enchantment", name: "Pacifism" }),
+    ];
+    const hand = [card({ seat: 1, name: "Shock", kind: "other", types: "Instant" })];
+    const calmCards = [attacker, b1, b2].map((c): LayoutCard => {
+      const copy = { ...c, attacking: false, tapped: false, blocking: false };
+      delete copy.blocks;
+      return copy;
+    });
+    const calm = layout({ viewerSeat: 1, hand, battlefield: [...calmCards, ...rest] }, full);
+    const fight = layout({ viewerSeat: 1, hand, battlefield: [attacker, b1, b2, ...rest] }, full);
+    const done = layout({ viewerSeat: 1, hand, battlefield: [...calmCards, ...rest] }, full);
+    const gapOf = (out: ReturnType<typeof layout>) => {
+      const a = out.boxes.get(attacker.id)!;
+      return Math.min(...[b1, b2].map((b) => out.boxes.get(b.id)!.y)) - (a.y + a.h);
+    };
+    expect(gapOf(fight)).toBeGreaterThanOrEqual(26);
+    expect(gapOf(fight)).toBeCloseTo(28, 6);
+    // Out of combat the creatures are where they always were (they glide back).
+    for (const c of [attacker, b1, b2, ...rest])
+      expect(done.boxes.get(c.id), c.name).toEqual(calm.boxes.get(c.id));
+    expect(gapOf(calm)).toBeLessThan(14);
+    // Lands, noncreatures and the hand never move for it.
+    const at = (b: Box | undefined) => [b!.x, b!.y, b!.rotation];
+    for (const c of [...rest.filter((c) => c.kind !== "creature"), ...hand])
+      expect(at(fight.boxes.get(c.id)), c.name).toEqual(at(calm.boxes.get(c.id)));
+    expect(overlaps(fight)).toEqual([]);
   });
 
   it("A-12: a blocker on each of several attackers, and three on one -- each faces its own, nothing covered", () => {
@@ -2771,7 +2812,10 @@ describe("creatures that stay home step aside (spec 0164)", () => {
   const gapOf = (out: ReturnType<typeof layout>) => 0.5 * out.geometry.referencePitch;
   /** Where the stay-home group must end: SHARE_GAP left of the front line's noncreatures, else at the rail. */
   function homeEnd(out: ReturnType<typeof layout>, stuff: readonly LayoutCard[], y: number) {
-    const beside = stuff.map((c) => out.boxes.get(c.id)!).filter((b) => Math.abs(b.y - y) < 1e-6);
+    // Spec 0188: while blocks are set the creatures step out from the middle
+    // (at most half FIGHT_GAP) and the noncreatures beside them stay.
+    const step = (FIGHT_GAP * out.geometry.height) / 2 + 1e-6;
+    const beside = stuff.map((c) => out.boxes.get(c.id)!).filter((b) => Math.abs(b.y - y) <= step);
     return beside.length > 0
       ? Math.min(...beside.map((b) => span(b)[0])) - gapOf(out)
       : railEnd(out);

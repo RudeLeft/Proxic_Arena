@@ -98,6 +98,12 @@ const HAND_PITCH = 0.78; // of card width
  * nothing of it is cut. */
 export const TAPPED_TILT = 5;
 /**
+ * Spec 0188 (owner 2026-12-11, by prompt) -- while blocks are set, the gap
+ * between a fight's blockers and its attacker across the middle opens to
+ * this (28 px at 1920x1080), so the blue tether's curves and shield show.
+ */
+export const FIGHT_GAP = 28 / 1080;
+/**
  * Phase 10 A-17 (owner 2026-11-06, Amendment 9): an attached card is a TAB
  * on its host's right edge, the card's full height, this wide (of the card's
  * height: the old name tag's height). The host's slot is wider by its tabs,
@@ -2082,6 +2088,8 @@ export function layout(input: LayoutInput, viewport: Viewport): Layout {
     });
   }
 
+  spreadFights(g, slots, boxes, rowOf, lines);
+
   // The viewer's hand: a shallow arc along the baseline, centred in the
   // play area, partly below the edge (§7.52a, from the canvas).
   const fan = handFan(input.hand.length, g, input.keepRight?.viewer ?? 0);
@@ -2118,6 +2126,75 @@ export function layout(input: LayoutInput, viewport: Viewport): Layout {
 
   if (input.previousLayout) keepUnchanged(input.previousLayout, slots, boxes, lines);
   return { geometry: g, boxes, slots, rowOf, lines, scales, sharing, overcrowded, lands, overflow };
+}
+
+/**
+ * Spec 0188 (owner 2026-12-11, by prompt) -- while blocks are set (a blocker
+ * stands facing its attacker, Phase 10 A-12), each side's creature lines --
+ * the fight row nearest the middle and the creature lines behind it -- step
+ * out from the middle together, so the fight row's gap across the middle
+ * opens to FIGHT_GAP. They take only the spare room before the next line that
+ * stays (other permanents, lands) or the band's edge: lands, other
+ * permanents (spec 0163), the hands and the rail never move, and no line
+ * comes nearer another than lines already stand. Out of combat the lines
+ * are where they always were, so the cards glide back.
+ */
+function spreadFights(
+  g: Geometry,
+  slots: readonly Slot[],
+  boxes: Map<string, Box>,
+  rowOf: ReadonlyMap<string, RowId>,
+  lines: Line[],
+): void {
+  if (!slots.some((slot) => slot.faces)) return;
+  const front = (side: Side) => lines.find((l) => l.id === `${side}:creature-1`);
+  const top = front("opponent");
+  const bottom = front("viewer");
+  if (!top || !bottom) return;
+  const cardTop = (l: Line) => l.rect.y + (l.rect.h - g.cardH * l.scale) / 2;
+  const gap = cardTop(bottom) - (cardTop(top) + g.cardH * top.scale);
+  const need = Math.max(0, FIGHT_GAP * g.height - gap) / 2;
+  if (need <= 0) return;
+  for (const side of ["opponent", "viewer"] as const) {
+    const out = side === "opponent" ? -1 : 1;
+    const own = lines.filter((l) => l.side === side);
+    const half = g.halves[side];
+    // The creature lines (the fight row first, nearest the middle); the
+    // rest -- lands, and other permanents (spec 0163: they never move in
+    // combat) -- stay where they are.
+    const moving = own.filter((l) => l.kind === "creature");
+    if (moving.length === 0) continue;
+    const staying = own.filter((l) => l.kind !== "creature");
+    // The room: from each creature line out to the nearest line that stays
+    // across from it (sharing some of its width), or to the band's edge.
+    let room =
+      side === "opponent"
+        ? Math.min(...moving.map((l) => l.rect.y)) - half.y
+        : half.y + half.h - Math.max(...moving.map((l) => l.rect.y + l.rect.h));
+    for (const m of moving)
+      for (const f of staying) {
+        const across =
+          Math.min(m.rect.x + m.rect.w, f.rect.x + f.rect.w) - Math.max(m.rect.x, f.rect.x);
+        if (across <= 1e-6) continue;
+        const ahead =
+          side === "opponent" ? m.rect.y - (f.rect.y + f.rect.h) : f.rect.y - (m.rect.y + m.rect.h);
+        if (ahead >= -1e-6) room = Math.min(room, ahead);
+      }
+    const d = Math.min(need, Math.max(0, room));
+    if (d <= 0) continue;
+    const ids = new Set(moving.map((l) => l.id));
+    const moved = new Set<Box>();
+    for (const [id, row] of rowOf) {
+      if (!ids.has(row)) continue;
+      const box = boxes.get(id)!;
+      if (moved.has(box)) continue;
+      moved.add(box);
+      box.y += out * d;
+    }
+    lines.forEach((l, i) => {
+      if (moving.includes(l)) lines[i] = { ...l, rect: { ...l.rect, y: l.rect.y + out * d } };
+    });
+  }
 }
 
 function sameBox(a: Box, b: Box): boolean {
