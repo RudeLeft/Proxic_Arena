@@ -1,0 +1,117 @@
+# 0184 — The same card leaves the stack, and abilities paid like spells
+
+**Status:** **Approved by the owner 2026-12-11 (by prompt)**, Phase 12 Gate 7a, Standard 5 step 4
+(`docs/phase-12/PHASE_12_APPROVED_STANDARDS.md` Standard 5 items 7 and 9; Decisions 46 E5 A and
+47 E7 b in `docs/phase-12/PHASE_12_DECISIONS.md`; Canvas 11 v2's E5 and E7 drawings).
+**Built:** on branch `p12-leave` (from main 7ea8af93); not pushed, not released.
+**Follows:** spec 0174 (the casting card and the stack's five plain bugs), spec 0179 (one card, one
+journey; no fades), spec 0181 (the readable stack and its plaque), spec 0074 (a countered spell's
+beam and ash), spec 0062 (each mana ball flies to the symbol it paid).
+
+## What the player sees (plain English)
+
+- **A spell that resolves leaves as itself.** You cast Shock at Pat's Raging Goblin and it
+  resolves: the Shock card on the stack lifts a little while its spark runs to the Goblin, then
+  glides into your graveyard and lands there, solid all the way. Before, it faded to almost
+  nothing on its way, so it looked as though it vanished.
+- **A countered spell visibly goes to its owner's graveyard.** Pat counters your Raging Goblin:
+  the beam strikes it, it turns to grey ash and glides into your graveyard, seen all the way in.
+  Before, it faded out just before it reached the graveyard.
+- **A permanent spell lands in its place.** A Raging Goblin that resolves goes from its stack card
+  to its place on the table as one card, solid from the first moment. Before, it started faint at
+  the stack and grew solid on the way.
+- **The rest of the stack moves down after.** When the front card leaves, the cards behind it wait
+  until it has lifted off, then move down into place, instead of sliding under it.
+- **Abilities are paid like spells.** You click Bonesplitter's Equip {1} and your Goblin. While
+  you pay, Bonesplitter's own card stands at the stack's next spot, a little smaller than a spell
+  being cast (1.5 times the old small paying card), swaying with sparks. Its cost sits under it
+  and lights up as each mana ball lands, like a spell's. When it is paid, that same card glides
+  onto the stack, growing only a little. Before, a "Still to pay" pill stood alone there and the
+  whole stack shrank while you paid.
+- **The stack keeps its size while you pay for an ability.** It no longer steps back to the small
+  size (spec 0179's one size, now for abilities too).
+- **Triggers are unchanged.** A trigger that asks for mana (pay {1} or it is countered) keeps the
+  plain "Still to pay" pill.
+
+## Calls I made
+
+- The resolving card lifts 6% of a card's height and grows 4% while its spark runs (the spark's
+  own time, unchanged), holds that for the first third of its glide, and is back to its own size
+  as it lands. It glides on today's timings (`fights.ts` untouched).
+- The countered card keeps the grey ash's 0.75 opacity to the end (it was 0.75 fading to 0 over
+  the last 15% of its glide). A spell that fizzles (spec 0079's smoke) and a copy that ends (its
+  gold motes) keep their approved looks.
+- The ability's card shows the face its stack card will have: the source's picture with "Ability"
+  and its words, or the plain card face when no picture may be shown. There is no dark "Ability"
+  card in between.
+- 1.5 times is 2.25 table cards (the old paying card was 1.5; a spell being cast is the big card;
+  the readable stack is 3), so landing on the readable stack is almost a pure move.
+- The stack card rises from the paying card only if that card was drawn in the last 4 seconds (the
+  board that puts it on the stack follows the last payment at once); a later ability of the same
+  card rises from its source as before.
+- The paying card stays while the last mana ball lands (the same hold the pill had), then
+  0.4 seconds more, so there is never a moment with neither card (the real game showed one such
+  frame without it). A cancelled payment takes it away 0.4 seconds after the question.
+- Once the stack card has taken over, the ability's cost pips stay under it, without the words
+  "Still to pay", until the last ball has lit its pip.
+- The ability's card shows "Ability" and what the ability does on its plate; when the payment
+  question does not say what it does, the plate shows the card's name.
+- The paying card comes in with the stack's usual slide-in. It does not rise out of its source
+  on the table.
+- Only the empty-stack case draws the ability's own card. An ability activated while the stack
+  already holds something (an instant-speed pump in response) keeps the pill under the front card,
+  as today. See "Later".
+
+## Tests
+
+| Ref | What | Where |
+|---|---|---|
+| F-0184-A | Resolved: solid all the way (no 0.15 fade), lifted during the spark, lands on the graveyard; the rest of the stack waits for it | `frontend/src/battlefield/fixes0184.test.tsx` |
+| F-0184-B | Countered: the ash card's last pose is still drawn | same |
+| F-0184-C | A permanent spell: its table card glides from its stack spot at full opacity | same |
+| F-0184-D | An ability's own card at 1.5 times with its pips, sway and sparks; held for its last ball; a trigger keeps the pill; the stack keeps its size (spec 0066's test updated) | same, `fixes0066.test.tsx` |
+| F-0184-E | Paid: the stack card rises from the paying card, solid, at its place and size; a stale paying card is not used | same |
+| F-0184-F | The real-click game: four journeys read frame by frame on both pages (a creature lands, a Shock resolves, a Goblin is countered, Equip is paid) | `frontend/e2e/match-stack-leave.spec.ts` |
+
+The deck is `protocol/fixtures/stack-leave-deck` (CI builds the package).
+
+## Later
+
+- An ability paid while the stack is not empty: its own card beside the stack, like a spell cast
+  in answer (spec 0179's answer case), instead of the pill under the front card.
+
+## As built
+
+- `frontend/src/battlefield/Board.tsx`:
+  - the resolving ghost (`lift`, solid to its pile);
+  - a permanent spell's glide starts solid;
+  - the rest of the stack waits RESOLVE_MS (`transitionDelay`);
+  - the paying slot draws `AbilityPaying` at ABILITY_PAY_SCALE;
+  - `payRise` / `paidFrom` let the stack card rise from the paying card;
+  - the held and lingering paying card;
+  - quiet pips under the landed ability;
+  - `stackScaleSeen` is no longer told about payments.
+- `frontend/src/battlefield/graves.ts` (`counterPose`): no end fade.
+- `frontend/src/battlefield/AbilityPaying.tsx`: the ability's own card.
+- `frontend/src/battlefield/leaving.ts`: the constants, `liftFrames` and `payingAbility`.
+- `frontend/src/battlefield/GameScreen.tsx`: passes the ability being paid for.
+- `frontend/src/battlefield/CastingCard.tsx`: `Embers` exported.
+- Unit tests: `fixes0184.test.tsx` (14 tests). Spec 0066's F-0066-E is updated for the one size.
+  Every mutation of the new logic was caught, except one equivalent mutant: the "asked" flag
+  passed to `payingAbility`, which Board's own `stackPayLive` check already covers.
+- The real-click game ran on stack B twice, once without and once with the frame strip; both
+  passed. Every journey on both pages had 0 frames missing, 0 frames with two of it, and a
+  hand-over distance of 0 px:
+  - **A creature lands:** stack card to table card, solid, about 30 frames moving.
+  - **Resolved:** the Shock's stack card lifts and is solid all the way into the host's
+    graveyard (about 1 px from its tile), about 37 frames moving.
+  - **Countered:** the grey card is drawn at 0.75 to the end and reaches its owner's graveyard
+    (about 1 px from the tile).
+  - **The ability:** the paying card is drawn at scale 2.25 and hands over to its stack card
+    13 px off, solid. The stack card then grows onto the stack over about 20 frames, with at
+    most a 3 px step between frames.
+- The largest step between frames is a fast glide, not a jump: about 57 px for the creature
+  and up to 79 px for the countered card. The 79 px was across a 56 ms frame, about three
+  dropped frames.
+- Frames and screenshots are kept in `local/notes/phase-12/shots/0184/` (git-ignored), with
+  contact sheets `0184-strip-*.jpg`.

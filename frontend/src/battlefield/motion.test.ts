@@ -958,6 +958,8 @@ const PACE_TABLE: Record<string, Record<string, PaceClass>> = {
     CALM_MS: "move",
   },
   "DayMedallion.tsx": { MEDALLION_MS: "move", TURN_MS: "move" },
+  // Spec 0184 -- how fresh the ability's paying card must be to rise from it.
+  "leaving.ts": { PAY_RISE_FRESH_MS: "wait", PAY_LINGER_MS: "wait" },
   "DiceWindows.tsx": { ROLL_LINGER_MS: "wait" },
   "FanCards.tsx": {
     FAN_RISE_MS: "move",

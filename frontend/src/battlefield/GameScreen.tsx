@@ -129,6 +129,7 @@ import {
 } from "./choosing";
 import { BURST_MS, LoadingRing, useVortexHandover } from "./LoadingRing";
 import { STACK_READ_SCALE, stackSpotBoxes } from "./effects";
+import { payingAbility } from "./leaving";
 import { OPPONENT_HAND_ORIGIN, type Box, type Geometry } from "./layout";
 import { PACE, paced, anchors, boxAt } from "./motion";
 import {
@@ -3165,6 +3166,8 @@ export function GameScreen({
             restPause={restPause}
             stackPay={stackPay}
             stackPayLive={owingNow !== null}
+            // Spec 0184 (E7 b) -- an activated ability, paid like a spell.
+            stackPayCard={payingAbility(owingNow !== null, decision?.about)}
             quietStack={quietStack.current}
             combat={data.combat}
             stack={stackShown}

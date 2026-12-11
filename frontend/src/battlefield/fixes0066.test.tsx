@@ -13,7 +13,7 @@ import { paced } from "./motion";
 import { castOnItsWay, spellOf } from "./GameScreen";
 import { combatScript } from "./fixture";
 import { inCombat, layout } from "./layout";
-import { SOURCE_AT, STACK_READ_SCALE, STACK_SCALE, stackSpotBoxes, TIP_GAP } from "./effects";
+import { SOURCE_AT, STACK_READ_SCALE, stackSpotBoxes, TIP_GAP } from "./effects";
 import { boardFromSnapshot } from "./fromSnapshot";
 import { EMPTY_MATCH, reduceMatch, type Snapshot } from "../match";
 import type { PayPip } from "./manaBalls";
@@ -235,14 +235,17 @@ describe('"Still to pay" keeps its size until it goes (F-0066-E)', () => {
   const scaleOf = (c: Element, id: string) =>
     c.querySelector(`[data-object-id="${id}"]`)!.closest<HTMLElement>(".bf-slot")!.style.transform;
 
-  it("the stack stays at its asking size while the pill is held after the question", () => {
+  // Spec 0184 (Standard 5 item 9, Decision 47 E7 b) overturns the step back
+  // while paying: the stack keeps its one readable size (spec 0179), the
+  // ability's own card paying at ABILITY_PAY_SCALE instead.
+  it("the stack keeps its readable size while the pill is held after the question", () => {
     const ability: StackView = { ...shock, id: "stack:5", kind: "ability", targets: [] };
-    // Asked (paying): the asking size.
+    // Asked (paying): readable.
     const view = render(board([ability], { asking: true, stackPay: pips, stackPayLive: true }));
-    expect(scaleOf(view.container, "stack:5")).toContain(`scale(${STACK_SCALE})`);
+    expect(scaleOf(view.container, "stack:5")).toContain(`scale(${STACK_READ_SCALE})`);
     // The question is over, the pill held for its last ball: still that size.
     view.rerender(board([ability], { asking: false, stackPay: pips, stackPayLive: false }));
-    expect(scaleOf(view.container, "stack:5")).toContain(`scale(${STACK_SCALE})`);
+    expect(scaleOf(view.container, "stack:5")).toContain(`scale(${STACK_READ_SCALE})`);
     expect(view.container.querySelectorAll(".bf-stack-owe")).toHaveLength(1);
     // The pill gone: the stack is readable again.
     view.rerender(board([ability], { asking: false, stackPay: null }));

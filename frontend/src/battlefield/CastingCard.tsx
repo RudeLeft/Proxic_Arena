@@ -332,7 +332,7 @@ export function stillOwing(labels: readonly (string | null)[]): string[] | null 
   return null;
 }
 
-function Embers({ colour }: { colour: string }) {
+export function Embers({ colour }: { colour: string }) {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const canvas = ref.current;

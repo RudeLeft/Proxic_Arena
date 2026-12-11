@@ -336,7 +336,9 @@ export function counterPose(ms: number, from: Pose, to: Pose, cardH: number): Po
   }
   const p = S(ms, COUNTER_GO_MS, COUNTER_MS);
   const g = glideAt({ ...from, s: shrunk }, to, p, cardH);
-  return { ...g, o: 0.75 * (1 - S(p, 0.85, 1)), filter: ASHEN(1, 1) };
+  // Spec 0184 (Decision 46 E5 A) -- the ash reaches its owner's graveyard,
+  // seen all the way in (it no longer fades out just before the tile).
+  return { ...g, o: 0.75, filter: ASHEN(1, 1) };
 }
 
 export function counterFrames(

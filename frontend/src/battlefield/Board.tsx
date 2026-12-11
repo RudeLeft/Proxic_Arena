@@ -92,6 +92,8 @@ import {
   type StackMove,
 } from "./stackRead";
 import { SharpCard, closeUpOf } from "../closeUp";
+import { AbilityPaying } from "./AbilityPaying";
+import { ABILITY_PAY_SCALE, PAY_LINGER_MS, PAY_RISE_FRESH_MS, liftFrames } from "./leaving";
 import {
   inCombat,
   HAND_ORIGIN,
@@ -869,6 +871,13 @@ interface BoardBaseProps {
    * last ball after the question, it goes with its card.
    */
   stackPayLive?: boolean;
+  /**
+   * Spec 0184 (Decision 47 E7 b) -- the activated ability being paid for, by
+   * its source card ("card:N"), with its name and what it does, as the payer
+   * is told: drawn as its own card at the stack's next spot, paid like a
+   * spell. Null for anything else (a trigger's payment keeps "Still to pay").
+   */
+  stackPayCard?: { id: string; name: string; does: string | null } | null;
   /** The newest damage dealt: played once per `key`. */
   damage?: DamageWave | null;
   /** Spec 0077 -- the round's life and poison changes: played once per `key`. */
@@ -1577,6 +1586,12 @@ interface Ghost extends Drawn {
   bundled?: boolean;
   /** Spec 0074 -- a countered spell: no resolve glow; grey ash rises off it. */
   ash?: boolean;
+  /**
+   * Spec 0184 (Decision 46 E5 A) -- a resolved spell's own card: it lifts a
+   * little for this long before it sets off (its card inside, while it waits
+   * `delay`), then glides solid into its pile.
+   */
+  lift?: number;
   /** Spec 0074 -- going into exile out of a graveyard: the pale light rises off it. */
   motes?: boolean;
   /**
@@ -3449,9 +3464,12 @@ export function stackRestRecord(): StackRestSeen[] {
  * pill, spec 0057's size): a grey pip per generic mana, each lit as it is
  * paid, in that mana's colour.
  */
-function OwePill({ pips }: { pips: readonly PayPip[] }) {
+function OwePill({ pips, quiet = false }: { pips: readonly PayPip[]; quiet?: boolean }) {
   return (
-    <span className="bf-stack-owe" aria-label={`Still to pay: ${owingWords(pips) || "nothing"}`}>
+    <span
+      className={`bf-stack-owe${quiet ? " bf-owe-quiet" : ""}`}
+      aria-label={`Still to pay: ${owingWords(pips) || "nothing"}`}
+    >
       <span className="bf-stack-owe-word">Still to pay</span>
       <span className="bf-owe-pips">
         {pips.map((pip, i) => {
@@ -3697,6 +3715,7 @@ export function Board({
   stackMove = null,
   stackPay = null,
   stackPayLive = false,
+  stackPayCard = null,
   combat,
   stack,
   copying = NO_STACK,
@@ -4094,7 +4113,11 @@ export function Board({
       chooseUnderStack(result.geometry, result.boxes, choosable, stackCount),
     [asking, result, choosable, stackCount],
   );
-  const stackScale = stackScaleSeen(choosableUnderStack, !!stackPay && stackPay.length > 0);
+  // Spec 0184 (Standard 5 item 9) -- paying for an ability no longer shrinks
+  // the stack: the ability's card pays at ABILITY_PAY_SCALE and lands on the
+  // readable stack with only a slight grow (lands to tap under the column
+  // still step it back, spec 0179's chooseUnder).
+  const stackScale = stackScaleSeen(choosableUnderStack, false);
 
   /**
    * What one object's button does and says (§7.24-§7.30). A pile answers
@@ -4673,6 +4696,58 @@ export function Board({
   const stackEls = useRef(new Map<string, HTMLDivElement>());
   const arriving = useRef(new Map<string, number>());
   const rose = useRef(new Set<string>());
+  /**
+   * Spec 0184 (E7 b) -- where the ability being paid for was drawn last (its
+   * card at the stack's next spot), by its source: its stack card rises from
+   * there, solid, once paid.
+   */
+  const payRise = useRef<{ source: string; box: Box; at: number } | null>(null);
+  // The ability's card stays while its last mana ball lands (GameScreen holds
+  // `stackPay` for it after the question): until its stack card takes over,
+  // never a moment with neither.
+  // The real game showed one frame with neither between the question's end
+  // and the stack card's board, so it also lingers PAY_LINGER_MS after that.
+  const heldPayCard = useRef<{
+    card: NonNullable<typeof stackPayCard>;
+    pips: readonly PayPip[];
+    until: number | null;
+  } | null>(null);
+  const [, setPayLinger] = useState(0);
+  {
+    const held = heldPayCard.current;
+    if (stackPayCard)
+      heldPayCard.current = {
+        card: stackPayCard,
+        pips: stackPay && stackPay.length > 0 ? stackPay : (held?.pips ?? []),
+        until: null,
+      };
+    else if (held && stackPay && stackPay.length > 0)
+      heldPayCard.current = { ...held, pips: stackPay };
+    else if (held && held.until === null)
+      heldPayCard.current = { ...held, until: performance.now() + PAY_LINGER_MS };
+    else if (held && held.until !== null && performance.now() >= held.until)
+      heldPayCard.current = null;
+  }
+  const payHeld = heldPayCard.current;
+  const payCard = stackPayCard ?? payHeld?.card ?? null;
+  const payUntil = payHeld?.until ?? null;
+  useEffect(() => {
+    if (payUntil === null) return undefined;
+    const timer = window.setTimeout(
+      () => setPayLinger((n) => n + 1),
+      Math.max(0, payUntil - performance.now()) + 16,
+    );
+    return () => window.clearTimeout(timer);
+  }, [payUntil]);
+  const paidFrom = (s: StackView): Box | undefined => {
+    const was = payRise.current;
+    return s.kind === "ability" &&
+      !!s.source &&
+      was?.source === s.source &&
+      performance.now() - was.at < PAY_RISE_FRESH_MS
+      ? was.box
+      : undefined;
+  };
   // Spec 0088 (Q1 A) -- triggers waiting for their spell to land (cascade), by the spell's stack id.
   const afterLanding = useRef(new Map<string, () => void>());
   const [, setArrived] = useState(0);
@@ -4733,6 +4808,17 @@ export function Board({
   const seenStack = previous.current
     ? new Set(previous.current.stack.flatMap((was) => [was.s.id, ...(was.s.members ?? [])]))
     : null;
+  // Spec 0184 (E5 A) -- an entry left the stack with this stack (kept for
+  // every render of it, so the wait is not dropped by a re-render).
+  const stackSeen = useRef<{ stack: typeof stack; left: boolean }>({ stack, left: false });
+  if (stackSeen.current.stack !== stack) {
+    const was = stackSeen.current.stack ?? [];
+    stackSeen.current = {
+      stack,
+      left: was.some((w) => !(stack ?? []).some((s) => s.id === w.id)),
+    };
+  }
+  const stackLeftNow = stackSeen.current.left;
   const freshOnStack = (s: StackView) =>
     seenStack !== null && !seenStack.has(s.id) && s.id !== hiddenStack && !quietStack?.has(s.id);
   // Spec 0084 -- an ability whose card left the table as it was played (a
@@ -4791,6 +4877,7 @@ export function Board({
       !s.copy &&
       (s.kind === "trigger" || s.kind === "ability") &&
       ((!!s.source && positions.has(s.source) && byId.has(s.source)) ||
+        paidFrom(s) !== undefined ||
         (!!s.leftFrom && (!!previous.current?.at.get(s.leftFrom) || !!fanBox(s.leftFrom))) ||
         railBox(s) !== undefined) &&
       !reducedMotion()
@@ -5329,9 +5416,18 @@ export function Board({
     const spots = spotsNow;
     const still = reducedMotion();
     /** Out of its card, up off the table in a short arc, growing to the stack card's size (520 ms). */
-    const riseOff = (el: HTMLElement, from: Box, to: Box, delay: number, arrived: () => void) => {
+    const riseOff = (
+      el: HTMLElement,
+      from: Box,
+      to: Box,
+      delay: number,
+      arrived: () => void,
+      paid = false,
+    ) => {
       const k0 = from.h / g.cardH;
-      const lift = g.cardH * 0.4;
+      // Spec 0184 (E7 b) -- from the ability's own paying card: solid all the
+      // way, a short glide with a slight grow (no rise out of nothing).
+      const lift = g.cardH * (paid ? 0.08 : 0.4);
       const at = (f: number) =>
         `translate3d(${from.x + (to.x - from.x) * f}px, ${
           from.y + (to.y - from.y) * f - Math.sin(Math.PI * f) * lift
@@ -5340,7 +5436,7 @@ export function Board({
         [0, 0.15, 0.35, 0.5, 0.65, 0.85, 1].map((f) => ({
           offset: f,
           transform: at(f),
-          opacity: f === 0 ? 0 : 1,
+          opacity: f === 0 && !paid ? 0 : 1,
         })),
         {
           duration: RISE_MS,
@@ -5573,7 +5669,10 @@ export function Board({
       const shown = rises && !still && s.showFrom ? showTrigger(s, peels) : undefined;
       const theirBack =
         rises && s.fromTheirHand !== undefined ? middleBack(s.fromTheirHand) : undefined;
+      const paid = paidFrom(s);
+      if (paid) payRise.current = null;
       const from =
+        paid ??
         shown?.box ??
         theirBack ??
         (s.source ? sourceBox(s.source) : s.leftFrom ? sourceBox(s.leftFrom) : undefined) ??
@@ -5638,7 +5737,7 @@ export function Board({
         });
         return;
       }
-      riseOff(el, spellOf ? outOf(from) : from, to, hold, arrived);
+      riseOff(el, spellOf ? outOf(from) : from, to, hold, arrived, paid !== undefined);
     });
     if (peels.length > 0) setGhosts((list) => [...list, ...peels]);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once per stack
@@ -7742,7 +7841,9 @@ export function Board({
         glide(
           element,
           glideFrames(fromBox, item.box, g.cardW, g.cardH, fromOrigin, item.origin, {
-            from: was ? 1 : 0.2,
+            // Spec 0184 (E5 A) -- a permanent spell leaves the stack as its
+            // own card, solid: never faint at its stack spot.
+            from: was || fromStack ? 1 : 0.2,
             to: 1,
           }),
           delay,
@@ -9095,6 +9196,10 @@ export function Board({
           toOrigin: ret ? retOrigin : into ? into.origin : { x: 0, y: 0 },
           fade: !ret,
           delay: ret ? hold : RESOLVE_MS + hold,
+          // Spec 0184 (Decision 46 E5 A) -- the same card leaves: it lifts a
+          // little while its spark runs (RESOLVE_MS), then glides solid all
+          // the way into its pile (no fading out on the way).
+          ...(ret ? {} : { lift: RESOLVE_MS }),
           ...(ret
             ? {
                 returning: {
@@ -10444,13 +10549,18 @@ export function Board({
           />
         ))}
         {(stack ?? []).length === 0 &&
-          stackPayLive &&
-          stackPay &&
-          stackPay.length > 0 &&
+          ((stackPayLive && !!stackPay && stackPay.length > 0) ||
+            (!!payCard && !!payHeld && payHeld.pips.length > 0)) &&
           (() => {
+            const pips = payCard && payHeld ? payHeld.pips : stackPay!;
             // Spec 0062 -- an ability is on the stack only once it is paid:
-            // its "Still to pay" stands where it will go.
-            const box = stackSpotBoxes(g, 1, stackScale)[0]!;
+            // its "Still to pay" stands where it will go. Spec 0184 (E7 b)
+            // -- an activated ability: its own card there, paid like a spell
+            // at ABILITY_PAY_SCALE; its stack card rises from here (payRise).
+            const paying = payCard;
+            const box = stackSpotBoxes(g, 1, paying ? ABILITY_PAY_SCALE : stackScale)[0]!;
+            if (paying) payRise.current = { source: paying.id, box, at: performance.now() };
+            const source = paying ? byId.get(paying.id) : undefined;
             return (
               <div
                 key="stack-spot:paying"
@@ -10465,7 +10575,36 @@ export function Board({
                   ["--stack-scale" as string]: String(box.scale),
                 }}
               >
-                <OwePill pips={stackPay} />
+                {paying ? (
+                  <AbilityPaying
+                    ability={{
+                      id: paying.id,
+                      name: source?.name ?? paying.name,
+                      art: source?.art ?? null,
+                      // Its sparks in the colours of the cost being paid.
+                      manaCost: pips.map((p) => `{${p.symbol}}`).join(""),
+                      does: paying.does,
+                    }}
+                    artUrl={artUrl}
+                    face={
+                      <CardFace
+                        name={source?.name ?? paying.name}
+                        look="artifact"
+                        type="Ability"
+                        pt=""
+                        art={null}
+                        crop={null}
+                        faceDown={false}
+                        known={false}
+                        cost={null}
+                        fit
+                      />
+                    }
+                    pips={<OwePill pips={pips} />}
+                  />
+                ) : (
+                  <OwePill pips={pips} />
+                )}
               </div>
             );
           })()}
@@ -10531,6 +10670,9 @@ export function Board({
                 // shown whole at once, under the flight still there (no
                 // 160 ms fade-in from nothing after the flight has gone).
                 ...(justLanded === s.id ? { transitionProperty: "transform" } : {}),
+                // Spec 0184 (E5 A) -- an entry just left: the rest move down
+                // once it has lifted off (RESOLVE_MS), not under it.
+                ...(stackLeftNow && !waiting ? { transitionDelay: `${RESOLVE_MS}ms, 0ms` } : {}),
                 ...(quietStack?.has(s.id) ||
                 rose.current.has(s.id) ||
                 (s.copy && s.copyOf) ||
@@ -10669,7 +10811,14 @@ export function Board({
               )}
               {/* Amendment 13 (item 8) -- paying for this one: what's still due,
                   under its words, as on a card being cast. */}
-              {i === 0 && stackPay && stackPay.length > 0 && <OwePill pips={stackPay} />}
+              {i === 0 && stackPay && stackPay.length > 0 && (
+                // Spec 0184 (E7 b) -- the ability its own card was paid for:
+                // its pips stay under it, as they were while it was paid.
+                <OwePill
+                  pips={stackPay}
+                  quiet={s.kind === "ability" && !!payCard && s.source === payCard.id}
+                />
+              )}
               {i === 0 && !stackPay && stackOwing && stackOwing.length > 0 && (
                 <span
                   className="bf-stack-owe"
@@ -11313,7 +11462,7 @@ function GhostCard({
           cardH,
           ghost.origin,
           ghost.toOrigin,
-          { from: ghost.faint ? 0.2 : 1, to: ghost.fade ? 0.15 : 1 },
+          { from: ghost.faint ? 0.2 : 1, to: ghost.fade && !ghost.lift ? 0.15 : 1 },
           null,
           // A-17: pulled along its chain.
           ghost.chained ? { arc: PULL_ARC } : {},
@@ -11332,6 +11481,21 @@ function GhostCard({
     animation.onfinish = done;
     // A-13: killed in a fight -- its moves in the fight, on its card, first.
     const card = ghost.fight ? element.querySelector<HTMLElement>(SLOT_CARD) : null;
+    // Spec 0184 (E5 A) -- the resolved spell lifting off the stack while its
+    // spark runs, and settling as it lands (its card inside: transform only).
+    const lifted =
+      ghost.lift && typeof element.querySelector === "function"
+        ? element.querySelector<HTMLElement>(SLOT_CARD)
+        : null;
+    const lifting =
+      ghost.lift && lifted && typeof lifted.animate === "function"
+        ? lifted.animate(liftFrames(ghost.lift, MOVE_MS, cardH), {
+            duration: ghost.lift + MOVE_MS,
+            delay: Math.max(0, ghost.delay - ghost.lift),
+            easing: "linear",
+            fill: "both",
+          })
+        : null;
     const fought =
       ghost.fight && card && typeof card.animate === "function"
         ? card.animate(ghost.fight.frames, {
@@ -11360,6 +11524,7 @@ function GhostCard({
       animation.cancel();
       fought?.cancel();
       turnedDown?.cancel();
+      lifting?.cancel();
     };
     // Runs once: a ghost goes where it was sent when it appeared.
     // eslint-disable-next-line react-hooks/exhaustive-deps

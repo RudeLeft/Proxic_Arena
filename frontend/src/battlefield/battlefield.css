@@ -1374,6 +1374,25 @@
   width: calc(var(--card-h) * 0.15);
   height: calc(var(--card-h) * 0.15);
 }
+/* Spec 0184 (Decision 47 E7 b) -- an activated ability paid like a spell: its
+   own card at the stack's next spot (ABILITY_PAY_SCALE), swaying with sparks
+   (CastingCard's sway and embers), its cost pips under it, no words. */
+.bf-pay-ability,
+.bf-pay-ability-card,
+.bf-pay-ability .bf-stack-card {
+  position: absolute;
+  inset: 0;
+}
+.bf-pay-ability > .bf-stack-owe,
+.bf-stack-owe.bf-owe-quiet {
+  top: 103%;
+  bottom: auto;
+}
+.bf-pay-ability .bf-stack-owe-word,
+.bf-owe-quiet .bf-stack-owe-word {
+  display: none;
+}
+
 /* Spec 0062 -- every symbol of the cost kept, each lit as it is paid (look C):
    unlit dim, lit full in the colour of the mana that paid it (set inline). */
 .bf-owe-pips {

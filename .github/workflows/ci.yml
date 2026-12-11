@@ -986,6 +986,13 @@ jobs:
         run: |
           node scripts/make-ci-deck.mjs "Test Deck/stack-hand-off-deck.zip" protocol/fixtures/stack-hand-off-deck
 
+      # Spec 0184 -- Shock resolves, Counterspell counters a Raging Goblin, a
+      # Raging Goblin lands, Bonesplitter's Equip is paid like a spell, for
+      # the real-click game (match-stack-leave.spec.ts).
+      - name: Build the stack leave deck package
+        run: |
+          node scripts/make-ci-deck.mjs "Test Deck/stack-leave-deck.zip" protocol/fixtures/stack-leave-deck
+
       # Spec 0110 -- thirteen different green creatures, so a line reaches the
       # casting card at the stack spot, for match-cast-step-aside.spec.ts
       # (spec 0091's real-click game, dealt since 0110).
