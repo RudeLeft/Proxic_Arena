@@ -207,6 +207,18 @@ test("your own spell counts down from 5 and resolves; a click on the countdown r
           else await click(passOrAct(page));
           continue;
         }
+        // Spec 0174 (E0 0.2, Decision 47): the countdown, and with it the
+        // window button, starts when the spell's card has landed on the
+        // stack, a second or two after the cast. Nothing is pressed while it
+        // flies: a card clicked then pauses the window (spec 0005), and CI
+        // run 48804820899 cast the next Shock there and found it "Paused".
+        if (page === host && (await page.locator('[data-zone="stack"]').count()) > 0) {
+          const landed = await windowButton.waitFor({ timeout: 5_000 }).then(
+            () => true,
+            () => false,
+          );
+          if (landed) continue;
+        }
         const land = hand.filter({ hasText: "Mountain" });
         if ((await land.count()) > 0) {
           await click(land);
