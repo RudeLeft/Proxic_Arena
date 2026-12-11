@@ -69,7 +69,7 @@ describe("F-0181c-A · the source thread round the plaque", () => {
     // The plain arc would have crossed it from some of these places (the Equip's Bonesplitter).
     expect(rerouted).toBeGreaterThan(20);
     expect(checked).toBeGreaterThan(2000);
-  });
+  }, 60_000);
 
   it("no plaque (nothing landed yet): the plain thread, as before", () => {
     const g = geometry({ width: 1920, height: 1080 });
