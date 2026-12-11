@@ -1480,27 +1480,10 @@
     0 2px 6px rgb(var(--c-black-rgb) / 70%);
   object-fit: cover;
 }
-/* The response window (GameScreen's RESPONSE_WINDOW_MS), running down round the front card. */
-.bf-stack-clock {
-  /* As close to the card, and as thin, at the readable size (W-20). */
-  --clock-gap: calc(4% * 1.5 / var(--stack-scale, 1.5));
-  position: absolute;
-  inset: calc(0% - var(--clock-gap));
-  width: calc(100% + 2 * var(--clock-gap));
-  height: calc(100% + 2 * var(--clock-gap));
-  overflow: visible;
-  pointer-events: none;
-}
-.bf-stack-clock rect {
-  fill: none;
-  stroke: var(--c-gold-81b);
-  stroke-width: calc(3 * 1.5 / var(--stack-scale, 1.5));
-  stroke-dasharray: 100;
-  stroke-dashoffset: 0;
-  filter: drop-shadow(0 0 4px rgb(var(--c-gold-74-rgb) / 80%));
-  animation: bf-stack-clock var(--clock-ms) linear forwards;
-}
-@keyframes bf-stack-clock {
+/* The response window (GameScreen's RESPONSE_WINDOW_MS) runs down on the
+   plaque's white ring (.bf-stack-move-ring); spec 0181 took the gold ring
+   round the front card away (owner 2026-12-11: one countdown). */
+@keyframes bf-countdown {
   to {
     stroke-dashoffset: 100;
   }
@@ -1532,7 +1515,7 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .bf-stack-clock rect,
+  .bf-stack-move-ring circle,
   .bf-spark {
     animation: none;
   }
@@ -1625,7 +1608,7 @@
   stroke-width: 3;
   stroke-dasharray: 100;
   stroke-dashoffset: 0;
-  animation: bf-stack-clock var(--clock-ms) linear forwards;
+  animation: bf-countdown var(--clock-ms) linear forwards;
 }
 /* Spec 0181 (Decision 46 E3 A) -- each strip says whose it is and what it
    aims at, on a dark band under its name bar (inside the part a strip

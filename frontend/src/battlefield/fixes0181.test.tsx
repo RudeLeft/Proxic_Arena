@@ -212,6 +212,8 @@ describe("F-0181-D · the plaque under the stack", () => {
     expect(move.textContent).toBe("Your turn to respond · 4");
     // The white ring, running for the countdown.
     expect(move.querySelector(".bf-stack-move-ring")).not.toBeNull();
+    // Owner 2026-12-11: ONE countdown -- no ring round the front card any more.
+    expect(c.querySelectorAll('[style*="--clock-ms"]')).toHaveLength(1);
     const css = readFileSync(resolve(__dirname, "battlefield.css"), "utf8");
     expect(css).toMatch(/\.bf-stack-move-ring circle \{[^}]*stroke: var\(--c-white\);/);
   });

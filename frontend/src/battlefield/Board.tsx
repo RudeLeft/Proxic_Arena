@@ -10685,21 +10685,6 @@ export function Board({
                   <SaidParts parts={stripSaid(s, nameOfTarget, speaker)} />
                 </span>
               )}
-              {i === 0 && clock && clockMs !== undefined && !stackWaiting(s) && (
-                // Spec 0028 — the response window's auto-pass (GameScreen's
-                // RESPONSE_WINDOW_MS, 5 s), counting down round the card.
-                // Spec 0174 (E0 0.2) -- drawn only once the card has landed.
-                <svg
-                  key={clock}
-                  className="bf-stack-clock"
-                  viewBox="0 0 100 140"
-                  preserveAspectRatio="none"
-                  aria-hidden="true"
-                  style={{ ["--clock-ms" as string]: `${clockMs}ms` }}
-                >
-                  <rect x="1.5" y="1.5" width="97" height="137" rx="6" pathLength={100} />
-                </svg>
-              )}
             </div>
           );
         })}
@@ -10734,17 +10719,25 @@ export function Board({
                 className={`bf-stack-move${stackMove?.mine ? " bf-stack-move-mine" : ""}`}
                 data-stack-move={stackMove?.mine ? "mine" : "theirs"}
               >
-                {stackMove?.mine && stackMove.countdown !== null && clock && (
-                  <svg
-                    key={clock}
-                    className="bf-stack-move-ring"
-                    viewBox="0 0 20 20"
-                    aria-hidden="true"
-                    style={{ ["--clock-ms" as string]: `${clockMs ?? 0}ms` }}
-                  >
-                    <circle cx="10" cy="10" r="8" pathLength={100} />
-                  </svg>
-                )}
+                {/* Spec 0181 (owner 2026-12-11) -- the one countdown: the
+                    ring round the front card (spec 0028) is gone. Spec 0174
+                    (E0 0.2): only once the front card has landed. */}
+                {stackMove?.mine &&
+                  stackMove.countdown !== null &&
+                  clock &&
+                  clockMs !== undefined &&
+                  stack?.[0] &&
+                  !stackWaiting(stack[0]) && (
+                    <svg
+                      key={clock}
+                      className="bf-stack-move-ring"
+                      viewBox="0 0 20 20"
+                      aria-hidden="true"
+                      style={{ ["--clock-ms" as string]: `${clockMs}ms` }}
+                    >
+                      <circle cx="10" cy="10" r="8" pathLength={100} />
+                    </svg>
+                  )}
                 {moveSaid(stackMove)}
               </span>
             )}

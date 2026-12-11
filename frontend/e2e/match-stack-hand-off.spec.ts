@@ -163,7 +163,8 @@ const record = (page: Page) =>
         t: performance.now() - t0,
         flight: flight ? Number(getComputedStyle(flight).opacity) : null,
         slots: slotEls.map((s) => Number(getComputedStyle(s).opacity)),
-        ring: !!document.querySelector(".bf-stack-clock"),
+        // Spec 0181: the countdown ring is the plaque's.
+        ring: !!document.querySelector(".bf-stack-move-ring"),
         casts: [...document.querySelectorAll<HTMLElement>(".gs-cast")].map((el) => ({
           el: idOf(el),
           card: el.dataset["objectId"] ?? el.dataset["card"] ?? "",
