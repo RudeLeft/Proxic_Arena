@@ -19,10 +19,13 @@ Each scenario is its own small game (Mechanics Lab, Layer B):
                 (unattack), attacks again, then seat 1 passes: the Bears
                 attacks and seat 2 loses 2. Before spec 0042 the first
                 attack ended the question: one attacker could not be taken
-                back.
+                back. Spec 0177 (Decision 39): while it is chosen and not yet
+                sent, seat 1's board shows the Bears attacking and seat 2's
+                does not; once sent, seat 2's does.
   block-one     seat 2's ONE Grizzly Bears blocks seat 1's attacker, is
                 taken back (unblock), blocks again, then seat 2 passes: the
-                attack is blocked and seat 2 loses nothing.
+                attack is blocked and seat 2 loses nothing. Spec 0177: the
+                block is seat 2's alone until sent, as the attack is.
   untarget      spec 0176 (Decision 36): seat 1 casts Ghostly Flicker
                 (two target lands it controls), picks a land, takes it back
                 with the question's own take-back ("unpick:card:N", from
@@ -70,6 +73,28 @@ def stack_empty(g):
 
 def payable(f, o):
     return o and not any(x["actionId"] == o and x.get("payable") is False for x in f["options"])
+
+
+def shows(g, viewer, cid, key):
+    """Spec 0177 (Decision 39): does [viewer]'s board show [cid] attacking ("attacking") or blocking?"""
+    board = g.state.get(viewer, {})
+    card = next((c for c in board.get("battlefield") or [] if c.get("id") == cid), {})
+    combat = board.get("combat") or {}
+    if key == "attacking":
+        listed = any(a.get("id") == cid for a in combat.get("attackers") or [])
+    else:
+        listed = any(b.get("blocker") == cid for b in combat.get("blocks") or [])
+    return bool(card.get(key)) or listed
+
+
+def private(st, problems, who, other, what):
+    """Spec 0177 -- while choosing, only the chooser saw it; once sent, the other did too."""
+    if any(theirs for _, theirs in st["seen"]):
+        problems.append(f"seat {other} saw the {what} while seat {who} was still choosing: {st['seen']}")
+    if not all(own for own, _ in st["seen"]):
+        problems.append(f"seat {who} did not see its own {what} while choosing: {st['seen']}")
+    if not st["seen_after"]:
+        problems.append(f"seat {other} never saw the {what} once it was sent")
 
 
 def outcome(problems, ok, found):
@@ -190,7 +215,7 @@ def retarget():
 
 def attack_one():
     g = game("attack-one", BEARS, [("Island", 60)], deal={1: {"hand": ["Forest"] * 4 + ["Grizzly Bears"] * 3}})
-    st = {"steps": [], "life": None, "after": None, "bears": None}
+    st = {"steps": [], "life": None, "after": None, "bears": None, "seen": [], "seen_after": False}
 
     def policy(g, f):
         k, seat = f.get("kind"), f["authorisedSeat"]
@@ -204,6 +229,9 @@ def attack_one():
                 st["life"] = (g.player(1, 2) or {}).get("life")
             attack, back = f"attacker:{st['bears']}", f"unattack:{st['bears']}"
             n = len(st["steps"])
+            if n in (1, 3):
+                # Spec 0177: chosen, not yet sent -- seat 1's board shows it, seat 2's does not.
+                st["seen"].append((shows(g, 1, st["bears"], "attacking"), shows(g, 2, st["bears"], "attacking")))
             if n in (0, 2) and attack in ids:
                 st["steps"].append("attack")
                 return attack
@@ -226,6 +254,8 @@ def attack_one():
         return DEFAULT
 
     def until(g):
+        if "done" in st["steps"] and shows(g, 2, st["bears"], "attacking"):
+            st["seen_after"] = True
         if "done" in st["steps"] and stack_empty(g) and g.state.get(1, {}).get("phase") in (
                 "COMBAT_END", "MAIN2", "END_OF_TURN", "CLEANUP"):
             st["after"] = (g.player(1, 2) or {}).get("life")
@@ -238,6 +268,10 @@ def attack_one():
     problems = []
     if st["steps"] != ["attack", "take back", "attack", "done"]:
         problems.append(f"attack, take back, attack, done was not offered in turn: {st['steps']}")
+    else:
+        private(st, problems, 1, 2, "attacker")
+    if problems:
+        pass
     elif st["after"] is None or st["life"] - st["after"] != 2:
         problems.append(f"the Bears attacked once confirmed, but seat 2 went {st['life']} -> {st['after']}")
     return outcome(problems, "one Bears: attacked, taken back, attacked again; confirmed, 2 damage", found)
@@ -245,7 +279,8 @@ def attack_one():
 
 def block_one():
     g = game("block-one", BEARS, BEARS, deal={1: {"hand": ["Forest"] * 4 + ["Grizzly Bears"] * 3}, 2: {"hand": ["Forest"] * 4 + ["Grizzly Bears"] * 3}})
-    st = {"attacked": False, "steps": [], "life": None, "after": None, "blocker": None}
+    st = {"attacked": False, "steps": [], "life": None, "after": None, "blocker": None, "seen": [],
+          "seen_after": False}
 
     def policy(g, f):
         k, seat = f.get("kind"), f["authorisedSeat"]
@@ -265,6 +300,9 @@ def block_one():
                 st["blocker"] = next((card_of(i) for i in ids if i.startswith("blocker:")), None)
             block, back = f"blocker:{st['blocker']}", f"unblock:{st['blocker']}"
             n = len(st["steps"])
+            if n in (1, 3):
+                # Spec 0177: chosen, not yet sent -- seat 2's board shows it, seat 1's does not.
+                st["seen"].append((shows(g, 2, st["blocker"], "blocking"), shows(g, 1, st["blocker"], "blocking")))
             if n in (0, 2) and block in ids:
                 st["steps"].append("block")
                 return block
@@ -287,6 +325,8 @@ def block_one():
         return DEFAULT
 
     def until(g):
+        if "done" in st["steps"] and st["blocker"] and shows(g, 1, st["blocker"], "blocking"):
+            st["seen_after"] = True
         if "done" in st["steps"] and stack_empty(g) and g.state.get(1, {}).get("phase") in (
                 "COMBAT_END", "MAIN2", "END_OF_TURN", "CLEANUP"):
             st["after"] = (g.player(1, 2) or {}).get("life")
@@ -299,6 +339,10 @@ def block_one():
     problems = []
     if st["steps"] != ["block", "take back", "block", "done"]:
         problems.append(f"block, take back, block, done was not offered in turn: {st['steps']}")
+    else:
+        private(st, problems, 2, 1, "blocker")
+    if problems:
+        pass
     elif st["after"] != st["life"]:
         problems.append(f"the attack was blocked, but seat 2 went {st['life']} -> {st['after']}")
     return outcome(problems, "one Bears: blocked, taken back, blocked again; confirmed, no damage", found)

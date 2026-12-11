@@ -64,6 +64,8 @@ public final class GameHost {
     /** Spec 0045 -- what caused what, for this game. */
     private volatile Causes causes;
     private volatile Thread gameThread;
+    /** Spec 0177 (Decision 39) -- the seat still choosing attackers or blockers, or null. */
+    private volatile PrivateCombat.Declaring declaring;
 
     /**
      * How a game ending leaves this class.
@@ -1865,6 +1867,8 @@ public final class GameHost {
                             causes,
                             seen);
             long seatViewed = Timing.now();
+            // Spec 0177 (Decision 39) -- attackers or blockers still being chosen: this seat's alone.
+            hideDeclaring(current, snapshot, seat, blockRefused.size() > 0);
             if (damage != null) {
                 snapshot.add("damage", damage.deepCopy());
             }
@@ -1956,6 +1960,7 @@ public final class GameHost {
             com.google.gson.JsonObject everyone = ViewerSnapshot.of(
                     current, null, seatsByPlayer(current), revision, java.util.List.of(), epoch.get(), causes);
             long publicViewed = Timing.now();
+            hideDeclaring(current, everyone, PUBLIC_SEAT, blockRefused.size() > 0);
             if (damage != null) {
                 everyone.add("damage", damage.deepCopy());
             }
@@ -2543,6 +2548,41 @@ public final class GameHost {
         refundFacts(about, root, viewer);
         subject = about;
         subjectAbility = root;
+    }
+
+    /**
+     * Spec 0177 (Decision 39) -- [seat] is choosing attackers ([blocks]
+     * false) or blockers: until [declared], every other board is drawn as
+     * if none were chosen yet (PrivateCombat).
+     */
+    void declaring(int seat, boolean blocks) {
+        declaring = new PrivateCombat.Declaring(seat, blocks);
+    }
+
+    /** Spec 0177 -- the declaration is done (accepted, or the question ended): everyone sees it. */
+    void declared() {
+        declaring = null;
+    }
+
+    /**
+     * Spec 0177 -- [snapshot], for [seat], without the attackers or blockers
+     * another seat is still choosing. [refused]: the declaration was sent and
+     * the game refused it (menace's lone blocker): it was sent, so every seat
+     * sees what was refused (spec 0125's refusal names it).
+     */
+    private void hideDeclaring(Game current, com.google.gson.JsonObject snapshot, int seat, boolean refused) {
+        PrivateCombat.Declaring now = declaring;
+        forge.game.combat.Combat combat = current.getCombat();
+        if (now == null || refused || now.seat() == seat || combat == null) {
+            return;
+        }
+        java.util.Set<String> ids = new java.util.HashSet<>();
+        if (now.blocks()) {
+            combat.getAllBlockers().forEach(card -> ids.add("card:" + card.getId()));
+        } else {
+            combat.getAttackers().forEach(card -> ids.add("card:" + card.getId()));
+        }
+        PrivateCombat.hide(snapshot, ids, now.blocks());
     }
 
     /**

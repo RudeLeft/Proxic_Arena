@@ -66,7 +66,21 @@ final class CombatChoices {
      * game is almost always true, so it is almost always one
      * click per creature.
      */
+    /**
+     * Spec 0177 (Decision 39) -- while the attackers are being chosen,
+     * only the seat choosing sees them (GameHost.declaring); everyone sees
+     * them once the declaration is done.
+     */
     void declareAttackers(Player attacker, Combat combat) throws InterruptedException {
+        host.declaring(authorisedSeat, false);
+        try {
+            declareAttackersAsked(attacker, combat);
+        } finally {
+            host.declared();
+        }
+    }
+
+    private void declareAttackersAsked(Player attacker, Combat combat) throws InterruptedException {
         List<GameEntity> defenders = new ArrayList<>();
         combat.getDefenders().forEach(defenders::add);
         if (defenders.isEmpty()) {
@@ -314,7 +328,21 @@ final class CombatChoices {
      * "what do I do about THAT one". Forge decides whether the
      * block is legal.
      */
+    /**
+     * Spec 0177 (Decision 39) -- while the blockers are being chosen,
+     * only the seat choosing sees them (GameHost.declaring); everyone sees
+     * them once the declaration is done.
+     */
     void declareBlockers(Player defender, Combat combat) throws InterruptedException {
+        host.declaring(authorisedSeat, true);
+        try {
+            declareBlockersAsked(defender, combat);
+        } finally {
+            host.declared();
+        }
+    }
+
+    private void declareBlockersAsked(Player defender, Combat combat) throws InterruptedException {
         while (true) {
             List<Card> attackers = new ArrayList<>(combat.getAttackers());
             if (attackers.isEmpty()) {
