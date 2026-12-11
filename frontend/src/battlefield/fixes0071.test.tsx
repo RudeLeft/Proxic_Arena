@@ -341,7 +341,12 @@ describe("picks stay in the window, signed, and can be taken back (F-0071-C)", (
     expect(picked.querySelector<HTMLElement>(".bf-pay-sign")!.dataset["sign"]).toBe("hand");
     expect(picked.textContent).toContain("Forest");
     expect(c.querySelectorAll(".gs-win-tile")).toHaveLength(3);
-    expect([...c.querySelectorAll("button")].some((b) => b.textContent === "Done")).toBe(true);
+    // Spec 0176 (Standard 4 item 2): the pick's gold gem on its tile.
+    expect(picked.querySelector(".bf-gem")?.textContent).toBe("1");
+    // Spec 0176 (Standard 4 item 3): the gold Done with the count.
+    expect(
+      [...c.querySelectorAll("button")].some((b) => b.textContent === "Done with one card"),
+    ).toBe(true);
     fireEvent.click(picked);
     expect(socket.answers.at(-1)).toEqual([asked, "unpick:card:70"]);
   });

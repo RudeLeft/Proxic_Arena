@@ -31,6 +31,7 @@ import { countWords, numberWord } from "../words";
 import type { Geometry } from "./layout";
 import { BigCard, PickedTile } from "./QuestionWindows";
 import { payMarks } from "./payPicks";
+import { doneOf, doneWords, pickGems } from "./choosing";
 import {
   DAMAGE_TO_PLAYER,
   askingName,
@@ -423,6 +424,9 @@ export function HiddenZoneTray(props: TrayProps) {
   );
   const name = askingName(board, decision);
   const several = decision.kind === "chooseEntitiesForEffect";
+  // Spec 0176 (Standard 4 item 2) -- each picked tile's gold gem, in the order picked.
+  const gems = pickGems(decision);
+  const done = doneOf(decision);
   // Spec 0104 (canvas Q1) -- "Look at Bob's hand.": whose hand, from the game.
   const ownerName =
     zone === "hand" && decision.arrange?.owner != null
@@ -459,7 +463,19 @@ export function HiddenZoneTray(props: TrayProps) {
       prompt={plainPrompt(decision.prompt, name)}
       wide={zone === "hand"}
       actions={
-        !decision.mandatory ? (
+        // Spec 0176 (Standard 4 item 3) -- once something is picked, the gold
+        // Done with the count, as every question needing several picks.
+        done ? (
+          <button
+            type="button"
+            className="gs-win-btn gs-win-btn-main gs-targets-done"
+            data-done={done.actionId ?? "pass"}
+            disabled={busy}
+            onClick={() => props.onAnswer(done.actionId)}
+          >
+            {doneWords(done)}
+          </button>
+        ) : !decision.mandatory ? (
           <button
             type="button"
             className="gs-win-btn gs-win-btn-quiet"
@@ -509,6 +525,7 @@ export function HiddenZoneTray(props: TrayProps) {
                 named
                 busy={busy}
                 onAnswer={props.onAnswer}
+                gem={gems.get(g.card.id)}
               />
             );
           }

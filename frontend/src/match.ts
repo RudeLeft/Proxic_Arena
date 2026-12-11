@@ -420,6 +420,11 @@ export interface TargetsLayout {
    * game; a trigger that must happen has no `cancel` and no `may`.
    */
   may?: boolean;
+  /**
+   * Spec 0176 (Decision 36) -- each chosen target's take-back answer, in the
+   * order of `chosen`: a second click on it sends this. From the game.
+   */
+  back?: string[];
 }
 
 /**
@@ -489,6 +494,16 @@ export interface DecisionAbout {
   then?: string | null;
   /** Spec 0172 (Decision 31) -- an equip or fortify ability, by its keyword ("Equip"). */
   keyword?: string | null;
+  /**
+   * Spec 0176 (Standard 4 item 3) -- what backing out gives back, from the
+   * mana paid so far: `untap` some cards untap; `kept` the cards whose mana
+   * can't be undone (it stays in the pool, they stay as they are); `cancel`
+   * "stop" when backing out only stops choosing new targets (the spell keeps
+   * its own). From the game, on the asker's own question only.
+   */
+  untap?: boolean;
+  kept?: string[];
+  cancel?: "stop";
 }
 
 /** What one search matched: the best few, and how many there were. */
@@ -2860,6 +2875,9 @@ function asTargets(value: unknown): TargetsLayout | null {
     ...((asNumber(v["damage"]) ?? 0) > 0 ? { damage: asNumber(v["damage"])! } : {}),
     ...(v["other"] === true ? { other: true } : {}),
     ...(v["may"] === true ? { may: true } : {}),
+    ...(Array.isArray(v["back"])
+      ? { back: v["back"].filter((id): id is string => typeof id === "string") }
+      : {}),
   };
 }
 
@@ -3188,6 +3206,10 @@ function asAbout(value: unknown): DecisionAbout | null {
     ...(pairs["pay"] ? { pay: pairs["pay"] } : {}),
     ...(pairs["then"] ? { then: pairs["then"] } : {}),
     ...(pairs["keyword"] ? { keyword: pairs["keyword"] } : {}),
+    // Spec 0176 -- what backing out gives back.
+    ...(pairs["untap"] === "true" ? { untap: true } : {}),
+    ...(pairs["kept"] ? { kept: pairs["kept"].split("\n").filter((n) => n.length > 0) } : {}),
+    ...(pairs["cancel"] === "stop" ? { cancel: "stop" as const } : {}),
   };
 }
 

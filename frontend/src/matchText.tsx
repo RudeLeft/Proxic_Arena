@@ -593,27 +593,53 @@ export function matchUrl(matchId: string): string {
 /**
  * What Cancel says (owner 2026-10-22: "cancel all, by name"): backing out
  * undoes the whole thing -- Forge returns the card where it came from and
- * refunds any mana paid -- so nothing is spent. Spec 0113 (W1-046..W1-048):
- * whole sentences, no " · ".
+ * refunds any mana paid. Spec 0113 (W1-046..W1-048): whole sentences, no
+ * " · ". Spec 0176 (Standard 4 item 3, Decision 37: "saying what comes
+ * back", Gate 6 I-6): what the mana paid so far does, from the game's own
+ * facts -- what was tapped for mana untaps, and mana that can't be undone (a
+ * Treasure sacrificed, a pain land) stays in the pool -- and, while new
+ * targets are chosen for a spell on the stack, backing out only stops the
+ * choosing ("Stop choosing").
  */
 export function cancelWords(about: DecisionAbout | null): { word: string; sub: string } {
   if (!about) return { word: "Cancel", sub: "Back out. Nothing is spent." };
+  if (about.cancel === "stop") {
+    return { word: "Stop choosing", sub: `${about.name} keeps the targets it had.` };
+  }
+  const spent = spentWords(about);
   switch (about.kind) {
     case "spell":
       return {
         word: `Cancel ${about.name}`,
-        sub: `It goes back to your ${about.from ?? "hand"}. Nothing is spent.`,
+        sub: `It goes back to your ${about.from ?? "hand"}. ${spent}`,
       };
     case "ability":
       return {
         word: `Cancel ${about.name}`,
-        sub: "The ability is not used. Nothing is spent.",
+        sub: `The ability is not used. ${spent}`,
       };
     case "trigger":
       return { word: `Cancel ${about.name}`, sub: "The trigger does nothing." };
     default:
       return { word: "Cancel", sub: `Nothing is done with ${about.name}.` };
   }
+}
+
+/** Spec 0176 -- what happens to the mana paid so far when backing out, in one or two sentences. */
+export function spentWords(about: DecisionAbout): string {
+  const kept = about.kept ?? [];
+  if (kept.length === 0)
+    return about.untap ? "What you tapped for mana untaps." : "Nothing is spent.";
+  const its = kept.length === 1 ? "its" : "their";
+  return about.untap
+    ? `What you tapped for mana untaps, except ${andWords(kept)}: ${its} mana stays in your mana pool.`
+    : `The mana from ${andWords(kept)} stays in your mana pool.`;
+}
+
+/** "A", "A and B", "A, B and C". */
+function andWords(names: readonly string[]): string {
+  if (names.length <= 1) return names[0] ?? "";
+  return `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
 }
 
 /**

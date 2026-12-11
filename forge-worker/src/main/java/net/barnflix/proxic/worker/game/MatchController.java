@@ -1297,11 +1297,31 @@ public final class MatchController extends GeneratedControllerBase {
                     ? ViewerSnapshot.nameFor(spell.getHostCard(), player.getView()) : String.valueOf(target));
         }
         String prompt = newTargetWords(sa.getHostCard().getName(), sa.isCopied(), now, optional);
-        if (selectTargets(sa, filter, prompt)) {
-            return sa.getTargets();
+        boolean was = choosingNewTargets;
+        choosingNewTargets = true;
+        try {
+            if (selectTargets(sa, filter, prompt)) {
+                return sa.getTargets();
+            }
+        } finally {
+            choosingNewTargets = was;
         }
         sa.setTargets(old);
         return null;
+    }
+
+    /**
+     * Spec 0176 (Standard 4 item 3, "Cancel ... saying what comes back") --
+     * while new targets are chosen for a spell already on the stack (a copy,
+     * a change of targets), backing out stops only the choosing: the spell
+     * keeps the targets it had. The window says so ("Stop choosing").
+     */
+    private boolean choosingNewTargets = false;
+
+    private void subjectStops() {
+        if (choosingNewTargets) {
+            host.subjectSays("cancel", "stop");
+        }
     }
 
     private boolean selectTargets(SpellAbility ability,
@@ -1333,7 +1353,25 @@ public final class MatchController extends GeneratedControllerBase {
         boolean cancellable = targetsCancellable(ability);
         boolean full = false;
 
-        while (ability.getTargets().size() < most) {
+        while (true) {
+            int count = ability.getTargets().size();
+            if (count >= most || full) {
+                if (count >= min && CostPicks.waitsForDone(most, count, true)) {
+                    // Spec 0175 (Decision 37) -- several targets are never sent at
+                    // the count by themselves: Done goes on, Cancel (where legal)
+                    // backs out. Spec 0176 (Decision 36) -- and a chosen target
+                    // clicked again is taken back: the loop goes round again.
+                    String done = askTargetsDone(ability, most, cancellable, prompt);
+                    if (TAKEN_BACK.equals(done)) {
+                        full = false;
+                        continue;
+                    }
+                    if (!CostPicks.DONE.equals(done)) {
+                        return false;
+                    }
+                }
+                return count >= min && divideAll(ability);
+            }
             java.util.List<forge.game.GameEntity> candidates =
                     restrictions.getAllCandidates(ability);
             // Already chosen ones are not offered again: a target
@@ -1375,7 +1413,7 @@ public final class MatchController extends GeneratedControllerBase {
             }
             if (candidates.isEmpty() && onStack.isEmpty()) {
                 full = true;
-                break;
+                continue;
             }
 
             boolean enough = ability.getTargets().size() >= min;
@@ -1421,11 +1459,15 @@ public final class MatchController extends GeneratedControllerBase {
             how.add("targets", targetsSoFar(ability, enough, most, cancellable));
 
             host.offerSubject(ability);
+            subjectStops();
             // Phase 9 W-06: one of several copies going on the stack
             // together -- "2 of 7", so one answer can serve them all.
             if (copiesTotal > 1 && ability.isTrigger()) {
                 host.offerCopies(copyNumber, copiesTotal);
             }
+            // Spec 0176 (Decision 40) -- why each card on the battlefield and
+            // each player not offered can't be chosen, for a wrong click's note.
+            host.offerUnavailable(targetWhy(ability, byId.values()));
             com.google.gson.JsonObject before = host.arrange();
             host.arranging(how);
             try {
@@ -1434,13 +1476,18 @@ public final class MatchController extends GeneratedControllerBase {
                                 actedForSeat,
                                 authorisedSeat,
                                 "chooseTargetsFor",
-                                new java.util.ArrayList<>(labels.keySet()),
+                                // Spec 0176 (Decision 36) -- and a take-back of each target
+                                // chosen so far ("unpick:" + its id, never listed).
+                                CostPicks.answers(labels.keySet(), chosenIds(ability)),
                                 // Spec 0175 -- a trigger that must happen: no pass
                                 // until enough are chosen (a pass was its cancel).
                                 !cancellable && !enough,
                                 prompt,
                                 pending -> host.publishDecision(pending, labels));
 
+                if (takeBack(ability, choice)) {
+                    continue;
+                }
                 if (CANCEL_TARGETS.equals(choice)) {
                     // Back out, however many are chosen: Forge reads
                     // false as the player changing their mind.
@@ -1475,25 +1522,18 @@ public final class MatchController extends GeneratedControllerBase {
             }
         }
 
-        int count = ability.getTargets().size();
-        if (count >= min && CostPicks.waitsForDone(most, count, full || count >= most)) {
-            // Spec 0175 (Decision 37) -- several targets are never sent at the
-            // count by themselves: Done goes on, Cancel (where legal) backs out.
-            Boolean done = askTargetsDone(ability, most, cancellable, prompt);
-            if (done == null || !done) {
-                return false;
-            }
-        }
-        return count >= min && divideAll(ability);
     }
+
+    /** Spec 0176 -- what askTargetsDone returns when a target was taken back. */
+    private static final String TAKEN_BACK = "taken back";
 
     /**
      * Spec 0175 (Decision 37) -- the last question of several targets: Done
-     * (or a pass, the same) is true, the target question's own Cancel false,
-     * null when the question could not be asked. Taking a target back is a
-     * later step (Standard 4 item 2; the spec's "Later steps").
+     * (or a pass, the same) returns CostPicks.DONE, the target question's own
+     * Cancel or an unanswerable question null. Spec 0176 (Decision 36): a
+     * click on a chosen target takes it back and returns TAKEN_BACK.
      */
-    private Boolean askTargetsDone(SpellAbility ability, int most, boolean cancellable, String prompt) {
+    private String askTargetsDone(SpellAbility ability, int most, boolean cancellable, String prompt) {
         java.util.LinkedHashMap<String, String> labels = new java.util.LinkedHashMap<>();
         labels.put(CostPicks.DONE, "Done");
         if (cancellable) {
@@ -1502,6 +1542,7 @@ public final class MatchController extends GeneratedControllerBase {
         com.google.gson.JsonObject how = new com.google.gson.JsonObject();
         how.add("targets", targetsSoFar(ability, true, most, cancellable));
         host.offerSubject(ability);
+        subjectStops();
         if (copiesTotal > 1 && ability.isTrigger()) {
             host.offerCopies(copyNumber, copiesTotal);
         }
@@ -1509,13 +1550,16 @@ public final class MatchController extends GeneratedControllerBase {
         host.arranging(how);
         try {
             String choice = host.gate().ask(actedForSeat, authorisedSeat, "chooseTargetsFor",
-                    new java.util.ArrayList<>(labels.keySet()), false, prompt,
+                    CostPicks.answers(labels.keySet(), chosenIds(ability)), false, prompt,
                     pending -> host.publishDecision(pending, labels));
+            if (takeBack(ability, choice)) {
+                return TAKEN_BACK;
+            }
             if (CANCEL_TARGETS.equals(choice)) {
                 host.gate().notePlayerBackedOut();
-                return false;
+                return null;
             }
-            return true;
+            return CostPicks.DONE;
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
             return null;
@@ -1525,16 +1569,87 @@ public final class MatchController extends GeneratedControllerBase {
     }
 
     /**
+     * Spec 0176 (Decision 36) -- the snapshot id of each target chosen so far,
+     * in the order chosen: "card:N", "player:SEAT" or "stack:N" (the ids the
+     * page draws the gems on), each with the target itself.
+     */
+    private java.util.LinkedHashMap<String, forge.game.GameObject> chosenById(SpellAbility ability) {
+        java.util.LinkedHashMap<String, forge.game.GameObject> out = new java.util.LinkedHashMap<>();
+        for (forge.game.GameObject target : ability.getTargets()) {
+            String id = null;
+            if (target instanceof forge.game.card.Card card) {
+                id = "card:" + card.getId();
+            } else if (target instanceof Player who) {
+                id = host.objectIdOf("target:player:" + who.getId());
+            } else if (target instanceof SpellAbility spell) {
+                for (forge.game.spellability.SpellAbilityStackInstance instance : player.getGame().getStack()) {
+                    if (instance.getSpellAbility() == spell) {
+                        id = "stack:" + instance.getId();
+                    }
+                }
+            }
+            if (id != null) {
+                out.put(id, target);
+            }
+        }
+        return out;
+    }
+
+    private java.util.List<String> chosenIds(SpellAbility ability) {
+        return new java.util.ArrayList<>(chosenById(ability).keySet());
+    }
+
+    /**
+     * Spec 0176 (Decision 36, Standard 4 item 2) -- [choice] takes back one of
+     * [ability]'s chosen targets ("unpick:card:12"): it is removed, as Forge's
+     * own target selection removes a target clicked again while choosing
+     * (rule 601.2c: the targets are not final until the choosing is done).
+     */
+    private boolean takeBack(SpellAbility ability, String choice) {
+        String objectId = CostPicks.unpicked(choice);
+        if (objectId == null) {
+            return false;
+        }
+        forge.game.GameObject target = chosenById(ability).get(objectId);
+        return target != null && ability.getTargets().remove(target);
+    }
+
+    /**
+     * Spec 0176 (Decision 40) -- the reason for each card on the battlefield,
+     * and each player, that is not offered as a target of [ability] now
+     * ([offered]) and not chosen already: the page shows it at the card when
+     * it is clicked. Words read off Forge's facts (WhyNot.target).
+     */
+    private java.util.Map<String, String> targetWhy(SpellAbility ability,
+            java.util.Collection<forge.game.GameEntity> offered) {
+        java.util.Map<String, String> why = new java.util.HashMap<>();
+        java.util.Set<forge.game.GameObject> chosen = new java.util.HashSet<>();
+        ability.getTargets().forEach(chosen::add);
+        for (forge.game.card.Card card : player.getGame().getCardsIn(forge.game.zone.ZoneType.Battlefield)) {
+            if (!offered.contains(card) && !chosen.contains(card)) {
+                why.put("card:" + card.getId(), WhyNot.target(ability, card, player));
+            }
+        }
+        for (Player each : player.getGame().getPlayers()) {
+            String id = host.objectIdOf("target:player:" + each.getId());
+            if (id != null && !offered.contains(each) && !chosen.contains(each)) {
+                why.put(id, WhyNot.target(ability, each, player));
+            }
+        }
+        return why;
+    }
+
+    /**
      * Spec 0175 (Decision 37, Gate 6 I-5) -- whether the player may back out
      * of choosing [ability]'s targets: yes for a spell or ability they
-     * started, a copy's new targets and a "may" trigger (Forge's
-     * OptionalDecider, isOptionalTrigger); no for a trigger that must happen.
+     * started and a copy's new targets; no for a trigger, a "may" trigger
+     * included since spec 0176.
      */
     static boolean targetsCancellable(SpellAbility ability) {
-        if (ability == null || !ability.isTrigger() || ability.isCopied()) {
-            return true;
-        }
-        return optionalTrigger(ability);
+        // Spec 0176 (Decision 53, rule 603.3d) -- a trigger's targets are chosen
+        // as it goes on the stack, a "may" trigger's too: no "no" here. Its one
+        // "no" is asked when it resolves (confirmTrigger, rule 603.5).
+        return ability == null || !ability.isTrigger() || ability.isCopied();
     }
 
     /** Spec 0175 -- a "may" trigger: Forge's own flag, on the ability or the trigger it is part of. */
@@ -1578,6 +1693,11 @@ public final class MatchController extends GeneratedControllerBase {
         }
         com.google.gson.JsonObject targets = new com.google.gson.JsonObject();
         targets.add("chosen", chosen);
+        // Spec 0176 (Decision 36) -- each chosen one's take-back answer, in the
+        // same order: a second click on it sends this (never listed).
+        com.google.gson.JsonArray back = new com.google.gson.JsonArray();
+        chosen.forEach(id -> back.add(CostPicks.unpickId(id.getAsString())));
+        targets.add("back", back);
         targets.addProperty("enough", enough);
         targets.addProperty("more", Math.max(0, most - ability.getTargets().size()));
         // Spec 0175 (Decision 37) -- the cancel answer only where backing out is
@@ -3339,7 +3459,8 @@ public final class MatchController extends GeneratedControllerBase {
     @Override
     public List<forge.game.card.Card> enlistAttackers(List<forge.game.card.Card> attackers) {
         return pickSeveral("enlistAttackers", attackers, 0, attackers.size(), "Enlist with which attackers?",
-                "Each taps a creature you control that isn't attacking and adds its power until end of turn.");
+                "Each taps a creature you control that isn't attacking and adds its power until end of turn.",
+                "or pass", CostPicks.ENLIST);
     }
 
     /**
@@ -3351,7 +3472,7 @@ public final class MatchController extends GeneratedControllerBase {
     @Override
     public List<forge.game.card.Card> exertAttackers(List<forge.game.card.Card> attackers) {
         return pickSeveral("exertAttackers", attackers, 0, attackers.size(), "Exert which attackers?",
-                "An exerted creature doesn't untap during your next untap step.");
+                "An exerted creature doesn't untap during your next untap step.", "or pass", CostPicks.EXERT);
     }
 
     /**
@@ -3367,7 +3488,8 @@ public final class MatchController extends GeneratedControllerBase {
         int most = Math.min(max, valid.size());
         int least = Math.min(min, most);
         return new forge.game.card.CardCollection(pickSeveral("chooseCardsToRevealFromHand", valid, least, most,
-                most == 1 ? "Reveal a card from your hand." : "Reveal cards from your hand.", ""));
+                most == 1 ? "Reveal a card from your hand." : "Reveal cards from your hand.", "", "or pass",
+                CostPicks.REVEAL));
     }
 
     /**
@@ -3451,7 +3573,8 @@ public final class MatchController extends GeneratedControllerBase {
     public List<forge.game.card.Card> chooseCardsForSplice(SpellAbility sa, List<forge.game.card.Card> cards) {
         String spell = sa.getHostCard() == null ? "the spell" : sa.getHostCard().getName();
         return pickSeveral("chooseCardsForSplice", cards, 0, cards.size(), "Splice onto " + spell + "?",
-                "You pay each card's splice cost, and its effect is added; the card stays in your hand.");
+                "You pay each card's splice cost, and its effect is added; the card stays in your hand.",
+                "or pass", CostPicks.SPLICE);
     }
 
     /**
@@ -3743,7 +3866,8 @@ public final class MatchController extends GeneratedControllerBase {
             return contraptions;
         }
         return pickSeveral("chooseContraptionsToCrank", contraptions, 0, contraptions.size(),
-                "Crank which Contraptions on sprocket " + player.getCrankCounter() + "?", "");
+                "Crank which Contraptions on sprocket " + player.getCrankCounter() + "?", "", "or pass",
+                CostPicks.CRANK);
     }
 
     /**

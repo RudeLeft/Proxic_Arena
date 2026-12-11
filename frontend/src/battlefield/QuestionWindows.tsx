@@ -589,6 +589,7 @@ export function TableQuestionWindow(props: Common) {
             <button
               type="button"
               className="gs-win-btn gs-win-decline"
+              data-key="esc"
               disabled={busy}
               onClick={() => onAnswer(decline.id)}
             >

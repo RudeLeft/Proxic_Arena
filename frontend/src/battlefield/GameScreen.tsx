@@ -13,7 +13,7 @@
 
 import { Breath } from "./Breath";
 import { useFocusBy, useKeyOwner } from "./keys";
-import { ESCAPE_ORDER, SPACE_ORDER } from "./layers";
+import { ENTER_ORDER, ESCAPE_ORDER, SPACE_ORDER } from "./layers";
 import { PopOut } from "./PopOut";
 import { AimPointer } from "./AimPointer";
 import { ReportButton, whoseTurnWords, type ReportGame } from "../ReportDialog";
@@ -110,7 +110,16 @@ import { clickOn, PRIORITY_KIND, questionOf, type Question } from "./interaction
 import { DISCARD_KIND, discardCount, discardWords, togglePick } from "./discard";
 import { NO_MARKS, PAY_HOLD_MS, payMarks, withPick, withoutPick, type PayMark } from "./payPicks";
 import { PickGem } from "./PickGem";
-import { actCancel, doneOption, gemNumbers } from "./choosing";
+import {
+  actCancel,
+  doneOption,
+  gemNumbers,
+  isWrongClick,
+  keyButton,
+  targetTakeBack,
+  WRONG_NOTE_MS,
+  wrongWords,
+} from "./choosing";
 import { BURST_MS, LoadingRing, useVortexHandover } from "./LoadingRing";
 import { STACK_SCALE, stackScaleSeen, stackSpotBoxes } from "./effects";
 import { OPPONENT_HAND_ORIGIN, type Box, type Geometry } from "./layout";
@@ -980,6 +989,15 @@ export function GameScreen({
   // Spec 0058, item 4 -- a click that only selects (the blue ring): a note
   // by the card that fades. `n` counts clicks, so each one shows it again.
   const [nothing, setNothing] = useState<{ objectId: string; n: number } | null>(null);
+  // Spec 0176 (Decision 40) -- a wrong click while the game asks for a choice:
+  // the card shakes, then the game's reason sits at it for about 3 s. `n`
+  // counts clicks, so each shakes again; nothing chosen so far changes.
+  const [wrong, setWrong] = useState<{ objectId: string; text: string; n: number } | null>(null);
+  useEffect(() => {
+    if (!wrong) return undefined;
+    const timer = window.setTimeout(() => setWrong(null), WRONG_NOTE_MS);
+    return () => window.clearTimeout(timer);
+  }, [wrong]);
   const [inspecting, setInspecting] = useState<string | null>(null);
   const [viewer, setViewer] = useState<{
     seat: number;
@@ -2003,10 +2021,12 @@ export function GameScreen({
   const pickedNow = useMemo(() => new Set(discardPick), [discardPick]);
   // Spec 0175 (Decision 36) -- the gold gems: the targets chosen, the cards
   // picked (held between a pick and the next question, as their signs are)
-  // and the cards picked to discard, numbered in the order chosen.
+  // and the cards picked to discard, numbered in the order chosen. Spec 0176
+  // (Standard 4 item 2) -- and the attackers or blockers selected, not yet
+  // sent (combat keeps its own gold ring; Board draws no gold edge on them).
   const gems = useMemo(
-    () => gemNumbers([...chosenTargets, ...payPicks.keys(), ...discardPick]),
-    [chosenTargets, payPicks, discardPick],
+    () => gemNumbers([...chosenTargets, ...payPicks.keys(), ...discardPick, ...marked]),
+    [chosenTargets, payPicks, discardPick, marked],
   );
   const discardButton =
     discarding && board && !answeredForYou
@@ -2043,6 +2063,19 @@ export function GameScreen({
         setOffer(null);
         setWhy(null);
         answer(back.actionId);
+        return;
+      }
+      // Spec 0176 (Decision 36) -- a chosen target clicked again: taken back.
+      const untarget = targetTakeBack(
+        decision,
+        members && members.length > 0 ? members : [objectId],
+      );
+      if (untarget) {
+        setSelected(null);
+        setOffer(null);
+        setWhy(null);
+        setWrong(null);
+        answer(untarget);
         return;
       }
       // Spec 0061, item 3 -- discarding to hand size: a click only picks
@@ -2126,6 +2159,21 @@ export function GameScreen({
         setInspecting(objectId);
         return;
       }
+      // Spec 0176 (Decision 40) -- the game is asking for a choice and this
+      // is not one: a shake, then the game's reason at the card; the picks
+      // so far are kept and nothing is answered.
+      if (result.kind === "select" && isWrongClick(decision, question?.onBoard, objectId)) {
+        setSelected(null);
+        setOffer(null);
+        setWhy(null);
+        setNothing(null);
+        setWrong((previous) => ({
+          objectId,
+          text: wrongWords(decision, objectId),
+          n: (previous?.n ?? 0) + 1,
+        }));
+        return;
+      }
       // A card with nothing to do is only highlighted: no window
       // (AMENDMENT 12). Right-click is the close look (§7.30).
       setSelected(objectId);
@@ -2207,9 +2255,35 @@ export function GameScreen({
     !!question &&
     actCancel(decision, CANCEL_KINDS.has(decision.kind) && question.canPass) &&
     game.awaiting === null;
-  useKeyOwner("Escape", ESCAPE_ORDER.cancel, cancellable, () =>
-    // Amendment 17: a target question's own cancel, else a pass.
-    answer(question?.cancel ?? null),
+  // Spec 0176 (Decision 41) -- and Esc presses a window's decline or Start
+  // over (its button marked data-key="esc"), at the same place in the order:
+  // a window never shows a decline beside the act button's Cancel.
+  const asked = !!decision && game.awaiting === null;
+  useKeyOwner(
+    "Escape",
+    ESCAPE_ORDER.cancel,
+    asked,
+    () => {
+      const button = keyButton(document, "Escape");
+      // Amendment 17: a target question's own cancel, else a pass.
+      if (button) button.click();
+      else answer(question?.cancel ?? null);
+    },
+    () => cancellable || keyButton(document, "Escape") !== null,
+  );
+  // Spec 0176 (Decision 41) -- Enter presses the window's gold (main) button
+  // when it is lit; a focused button keeps its own Enter, and there are no
+  // number keys.
+  useKeyOwner(
+    "Enter",
+    ENTER_ORDER.window,
+    asked,
+    () => keyButton(document, "Enter")?.click(),
+    (event) => {
+      const target = event.target as HTMLElement | null;
+      if (target?.closest("button, a, [role=button]")) return false;
+      return keyButton(document, "Enter") !== null;
+    },
   );
 
   // Spec 0005 — the response window. Your own spell or trigger is on top:
@@ -2982,6 +3056,7 @@ export function GameScreen({
             }
             chosenTargets={chosenTargets}
             gems={gems}
+            shake={wrong}
             payPicks={payPicks}
             turnNow={{ turn: board.turn, activeSeat: board.activeSeat, phase: board.phase }}
             lit={lit}
@@ -3399,6 +3474,12 @@ export function GameScreen({
                       </span>
                     ) : null;
                   })}
+                  {wrong &&
+                    (() => {
+                      // Spec 0176 (Decision 40) -- the reason, after the shake.
+                      const box = at(wrong.objectId);
+                      return box ? <WrongNote key={wrong.n} box={box} text={wrong.text} /> : null;
+                    })()}
                   {nothing &&
                     nothing.objectId === selected &&
                     !offer &&
@@ -6209,6 +6290,24 @@ export function NothingNote({ box, onDone }: { box: Box; onDone: () => void }) {
       onAnimationEnd={onDone}
     >
       Nothing to do with this card right now
+    </p>
+  );
+}
+
+/**
+ * Spec 0176 (Decision 40) -- a wrong click's note: the game's reason (or
+ * today's "Nothing to do with this card right now"), at the card once it has
+ * shaken, for about three seconds (GameScreen's `wrong`).
+ */
+export function WrongNote({ box, text }: { box: Box; text: string }) {
+  return (
+    <p
+      className="gs-nothing-note gs-wrong-note"
+      role="status"
+      data-wrong-note=""
+      style={{ left: Math.max(box.x + box.w / 2, 140), top: box.y - 8 }}
+    >
+      {text}
     </p>
   );
 }

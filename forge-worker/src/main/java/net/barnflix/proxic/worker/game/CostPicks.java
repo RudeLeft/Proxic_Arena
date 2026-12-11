@@ -76,6 +76,17 @@ public final class CostPicks {
     static final Pay GAIN_CONTROL = new Pay("GIVE", "other", false);
 
     /**
+     * Spec 0176 (Standard 4 item 3, Decision 37) -- the other questions that
+     * list cards one at a time: picked cards are held and signed, and Done
+     * comes at the count (MatchController's pickSeveral). The sign is the
+     * plain dot ("other"), a revealed or spliced card the reveal's.
+     */
+    static final Pay ENLIST = new Pay("ENLIST", "other", false);
+    static final Pay EXERT = new Pay("EXERT", "other", false);
+    static final Pay SPLICE = new Pay("SPLICE", "reveal", false);
+    static final Pay CRANK = new Pay("CRANK", "other", false);
+
+    /**
      * The Pay of one of Forge's cost classes, by its simple name, for a
      * cost paid while something resolves (chooseCardsForCost: "unless you
      * return an Island"). A class not named here pays with the plain

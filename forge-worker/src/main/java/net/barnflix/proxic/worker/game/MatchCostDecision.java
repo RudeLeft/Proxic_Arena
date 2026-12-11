@@ -456,10 +456,23 @@ final class MatchCostDecision extends GeneratedCostDecisionBase {
             });
             final forge.game.card.CardCollection colours = left;
             forge.game.card.CardCollection shown = new forge.game.card.CardCollection();
-            while (shown.size() < needed) {
-                // Spec 0113 (W1-231) -- "Reveal two cards that share a color (1 of 2)."
-                Pick next = pick(left, shown, CostPicks.REVEAL, "CostReveal", "Reveal " + PlainWords.count(needed, "card")
-                        + " that share a color (" + (shown.size() + 1) + " of " + needed + ").", false);
+            String said = "Reveal " + PlainWords.count(needed, "card") + " that share a color";
+            while (true) {
+                Pick next;
+                if (shown.size() < needed) {
+                    // Spec 0113 (W1-231) -- "Reveal two cards that share a color (1 of 2)."
+                    next = pick(left, shown, CostPicks.REVEAL, "CostReveal", said
+                            + " (" + (shown.size() + 1) + " of " + needed + ").", false, needed);
+                } else if (CostPicks.waitsForDone(needed, shown.size(), true)) {
+                    // Spec 0176 (Decision 37) -- Done at the count, as every cost of several cards.
+                    next = pick(new forge.game.card.CardCollection(), shown, CostPicks.REVEAL, "CostReveal",
+                            said + ".", true, needed);
+                    if (next.done()) {
+                        return PaymentDecision.card(shown);
+                    }
+                } else {
+                    return PaymentDecision.card(shown);
+                }
                 if (next.back() != null) {
                     shown.remove(next.back());
                 } else if (next.card() == null) {
@@ -472,7 +485,6 @@ final class MatchCostDecision extends GeneratedCostDecisionBase {
                     left = forge.game.card.CardLists.filter(left, c -> c != one && c.sharesColorWith(one));
                 }
             }
-            return PaymentDecision.card(shown);
         }
         forge.game.card.CardCollectionView valid = forge.game.card.CardLists.getValidCards(
                 from, cost.getType().split(";"), player, source, ability);
@@ -1126,11 +1138,24 @@ final class MatchCostDecision extends GeneratedCostDecisionBase {
             });
             final forge.game.card.CardCollection sharing = left;
             forge.game.card.CardCollection tapped = new forge.game.card.CardCollection();
-            while (tapped.size() < (needed == null ? 0 : needed)) {
-                // Spec 0113 (W1-241) -- "Tap two creatures that share a creature type (1 of 2)."
-                Pick next = pick(left, tapped, CostPicks.TAP, "CostTapType", "Tap "
-                        + PlainWords.counted(needed == null ? 0 : needed, what)
-                        + " that share a creature type (" + (tapped.size() + 1) + " of " + needed + ").", false);
+            int count = needed == null ? 0 : needed;
+            String said = "Tap " + PlainWords.counted(count, what) + " that share a creature type";
+            while (true) {
+                Pick next;
+                if (tapped.size() < count) {
+                    // Spec 0113 (W1-241) -- "Tap two creatures that share a creature type (1 of 2)."
+                    next = pick(left, tapped, CostPicks.TAP, "CostTapType", said
+                            + " (" + (tapped.size() + 1) + " of " + needed + ").", false, count);
+                } else if (CostPicks.waitsForDone(count, tapped.size(), true)) {
+                    // Spec 0176 (Decision 37) -- Done at the count, as every cost of several cards.
+                    next = pick(new forge.game.card.CardCollection(), tapped, CostPicks.TAP, "CostTapType",
+                            said + ".", true, count);
+                    if (next.done()) {
+                        return PaymentDecision.card(tapped);
+                    }
+                } else {
+                    return PaymentDecision.card(tapped);
+                }
                 if (next.back() != null) {
                     tapped.remove(next.back());
                 } else if (next.card() == null) {
@@ -1143,7 +1168,6 @@ final class MatchCostDecision extends GeneratedCostDecisionBase {
                     left = forge.game.card.CardLists.filter(left, c1 -> c1 != one && c1.sharesCreatureTypeWith(one));
                 }
             }
-            return PaymentDecision.card(tapped);
         }
         if (needed == null) {
             forge.game.card.CardCollection chosen = new forge.game.card.CardCollection();

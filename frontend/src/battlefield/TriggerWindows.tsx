@@ -158,10 +158,19 @@ export function ConfirmWindow({
     (/^Yes[,:]\s/.test(yesLabel)
       ? confirmTitle(yesLabel)
       : (decision.prompt ?? confirmTitle(yesLabel)));
+  // Spec 0176 (Decision 53, rule 603.5) -- a "may" trigger's one "no", asked
+  // as it resolves, named for the effect: "Deal 1 damage" / "Don't deal 1
+  // damage" (its words from the game, as its title is).
+  const may = effect ? targetWords(effect, name) : null;
+  const named = may?.title && may.decline ? may.title : null;
+  const yesWord = named ?? "Yes";
+  const noWord = named ? `Don't ${named.charAt(0).toLowerCase()}${named.slice(1)}` : "No";
+  // Spec 0176 (Decision 41) -- the decline is Esc's (data-key="esc").
   const quiet = (word: string, id: string) => (
     <button
       type="button"
       className="gs-win-btn gs-win-btn-quiet"
+      data-key="esc"
       disabled={busy}
       onClick={() => onAnswer(id)}
     >
@@ -253,14 +262,14 @@ export function ConfirmWindow({
           </>
         ) : (
           <>
-            {quiet("No", pair.no.actionId)}
+            {quiet(noWord, pair.no.actionId)}
             <button
               type="button"
               className="gs-win-btn gs-win-btn-main"
               disabled={busy}
               onClick={() => onAnswer(pair.yes.actionId)}
             >
-              Yes
+              {yesWord}
             </button>
           </>
         )
@@ -462,6 +471,7 @@ export function OrderTray({
           <button
             type="button"
             className="gs-win-btn gs-win-btn-quiet"
+            data-key="esc"
             disabled={busy || picked === null || picked.length === 0}
             onClick={() => setPicked([])}
           >

@@ -23,6 +23,13 @@ Each scenario is its own small game (Mechanics Lab, Layer B):
   block-one     seat 2's ONE Grizzly Bears blocks seat 1's attacker, is
                 taken back (unblock), blocks again, then seat 2 passes: the
                 attack is blocked and seat 2 loses nothing.
+  untarget      spec 0176 (Decision 36): seat 1 casts Ghostly Flicker
+                (two target lands it controls), picks a land, takes it back
+                with the question's own take-back ("unpick:card:N", from
+                targets.back), then picks the two others and presses Done:
+                the take-back removed the pick (the next question offers it
+                again, nothing chosen), and the spell on the stack targets
+                the two others, not the one taken back.
 
 Each scenario that never reaches its moment is played again, up to three
 games in all (a fresh shuffle each); a wrong answer is final.
@@ -32,6 +39,7 @@ reached its moment.
 """
 import json
 import os
+import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -296,7 +304,75 @@ def block_one():
     return outcome(problems, "one Bears: blocked, taken back, blocked again; confirmed, no damage", found)
 
 
-SCENARIOS = {"recast": recast, "retarget": retarget, "attack-one": attack_one, "block-one": block_one}
+def untarget():
+    """Spec 0176 (Decision 36): a chosen target taken back before Done."""
+    g = game("untarget", [("Island", 30), ("Ghostly Flicker", 30)],
+             deal={1: {"hand": ["Island"] * 5 + ["Ghostly Flicker"] * 2}})
+    st = {"card": None, "first": None, "steps": [], "offered_again": None, "picked": [], "targets": None}
+
+    def policy(g, f):
+        k, seat = f.get("kind"), f["authorisedSeat"]
+        if seat != 1:
+            return DEFAULT
+        if k == "chooseTargetsFor" and st["card"]:
+            t = (f.get("arrange") or {}).get("targets") or {}
+            chosen, back = t.get("chosen") or [], t.get("back") or []
+            offered = [card_of(o["actionId"]) for o in f["options"] if card_of(o["actionId"])]
+            if st["first"] is None and offered:
+                st["first"] = offered[0]
+                st["steps"].append("pick")
+                return f"target:{offered[0]}"
+            if "take back" not in st["steps"]:
+                if chosen == [st["first"]] and back:
+                    st["steps"].append("take back")
+                    return back[0]
+                st["steps"].append(f"unexpected: chosen {chosen}, back {back}")
+                return None
+            if st["offered_again"] is None:
+                st["offered_again"] = not chosen and st["first"] in offered
+            other = next((c for c in offered if c != st["first"] and c not in st["picked"]), None)
+            if other:
+                st["picked"].append(other)
+                return f"target:{other}"
+            st["steps"].append(f"unexpected: nothing else to pick {offered}")
+            return None
+        if k == "chooseSpellAbilityToPlay" and stack_empty(g) and st["card"] is None:
+            land = g.play_land(f)
+            if land:
+                return land
+            if len(g.mine(1)) >= 3:
+                o = g.option(f, name="Ghostly Flicker", zone="hand", land=False)
+                if payable(f, o):
+                    st["card"] = card_of(o)
+                    return o
+            return None
+        return DEFAULT
+
+    def until(g):
+        for entry in g.state.get(1, {}).get("stack") or []:
+            if entry.get("name") == "Ghostly Flicker" and len(st["picked"]) == 2:
+                st["targets"] = json.dumps(entry.get("targets"))
+        return st["targets"] is not None or any(s.startswith("unexpected") for s in st["steps"])
+
+    g.run(policy, until=until, max_turn=14)
+    found = {k: st[k] for k in st} | {"stopped": g.stopped_badly()}
+    if st["first"] is None:
+        return "inconclusive", "Ghostly Flicker was never cast with three lands", found
+    problems = [s for s in st["steps"] if s.startswith("unexpected")]
+    if not st["offered_again"]:
+        problems.append("after the take-back the land was not offered again with nothing chosen")
+    if st["targets"] is None:
+        problems.append("Ghostly Flicker never reached the stack with two targets")
+    else:
+        def named(cid):
+            return re.search(re.escape(cid) + r"(?!\d)", st["targets"]) is not None
+        if named(st["first"]) or not all(named(c) for c in st["picked"]):
+            problems.append(f"the stack's targets are not the two picked after the take-back: {st['targets']}")
+    return outcome(problems, "a land picked, taken back, two others picked: Flicker targets those two", found)
+
+
+SCENARIOS = {"recast": recast, "retarget": retarget, "attack-one": attack_one, "block-one": block_one,
+             "untarget": untarget}
 
 if __name__ == "__main__":
     codes = []

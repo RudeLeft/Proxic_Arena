@@ -8,6 +8,9 @@
 // the status list AND cancelled the spell).
 import { useEffect, useRef } from "react";
 
+/** The keys with one owner each (spec 0170; Enter since spec 0176). */
+export type OwnedKey = "Escape" | "Space" | "Enter";
+
 type Owner = {
   rank: number;
   handle: (event: KeyboardEvent) => void;
@@ -26,6 +29,8 @@ export function typing(target: EventTarget | null): boolean {
 
 function keyOf(event: KeyboardEvent): string | null {
   if (event.key === "Escape") return "Escape";
+  // Spec 0176 (Decision 41) -- Enter presses a window's gold button.
+  if (event.key === "Enter") return "Enter";
   if (event.code === "Space" || event.key === " ") return "Space";
   return null;
 }
@@ -63,7 +68,7 @@ export function resetKeyOwners(
 }
 
 /** The ranks registered for a key right now, lowest first (tests and the dev note). */
-export function keyOwners(key: "Escape" | "Space"): number[] {
+export function keyOwners(key: OwnedKey): number[] {
   return [...(owners.get(key) ?? [])].map((o) => o.rank).sort((a, b) => a - b);
 }
 
@@ -72,7 +77,7 @@ export function keyOwners(key: "Escape" | "Space"): number[] {
  * is the latest render's.
  */
 export function useKeyOwner(
-  key: "Escape" | "Space",
+  key: OwnedKey,
   rank: number,
   active: boolean,
   handle: (event: KeyboardEvent) => void,

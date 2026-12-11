@@ -158,3 +158,65 @@ export function actCancel(decision: Decision | null | undefined, legacy: boolean
 export function gemWords(n: number, count: PickCount | null): string {
   return count ? `chosen ${n} of ${count.of}` : `chosen ${numberWord(n)}`;
 }
+
+// Spec 0176 (Phase 12 Standard 4, the rest of it; Decisions 36, 40 and 41).
+
+/**
+ * Decision 36 -- a second click on a chosen target takes it back: the game's
+ * take-back answer for the first of [ids] (a pile's cards) that is a chosen
+ * target, or null. The answers come from the question (`targets.back`).
+ */
+export function targetTakeBack(
+  decision: Decision | null | undefined,
+  ids: readonly string[],
+): string | null {
+  const t = decision?.kind === "chooseTargetsFor" ? decision.arrange?.targets : null;
+  if (!t?.back) return null;
+  for (const id of ids) {
+    const at = t.chosen.indexOf(id);
+    if (at >= 0 && t.back[at]) return t.back[at];
+  }
+  return null;
+}
+
+/**
+ * Decision 40 -- a click that chooses nothing while the game is asking for a
+ * choice: the card shakes, then says why. Not on your move (a click there
+ * selects, and a card that can't be played says why in its own panel), not
+ * on a stack card (its close-up opens), and not on a card the question offers.
+ */
+export function isWrongClick(
+  decision: Decision | null | undefined,
+  offered: ReadonlyMap<string, unknown> | undefined,
+  objectId: string,
+): boolean {
+  if (!decision || decision.kind === "chooseSpellAbilityToPlay") return false;
+  if (objectId.startsWith("stack:")) return false;
+  return !offered?.has(objectId);
+}
+
+/** Decision 40 -- the game's reason at the card, or today's words when the game gave none. */
+export function wrongWords(decision: Decision | null | undefined, objectId: string): string {
+  return decision?.unavailable[objectId] ?? NOTHING_NOW;
+}
+
+/** Spec 0058, item 4 -- the note's words when there is no reason to show. */
+export const NOTHING_NOW = "Nothing to do with this card right now";
+
+/** Decision 40 -- how long a wrong click's note stays: about three seconds. */
+export const WRONG_NOTE_MS = 3600; // not paced: a wait (spec 0106)
+
+/**
+ * Decision 41 -- the window button a key presses: Enter the gold (main)
+ * button when lit, Esc the decline or Start over (marked `data-key="esc"`).
+ * Only in a window (`.gs-win`), never one being peeked through, and only
+ * when exactly one is there (two would be a guess).
+ */
+export function keyButton(root: ParentNode, key: "Enter" | "Escape"): HTMLButtonElement | null {
+  const sel =
+    key === "Enter"
+      ? ".gs-win:not(.gs-win-peek) .gs-win-btn-main:not(:disabled)"
+      : '.gs-win:not(.gs-win-peek) button[data-key="esc"]:not(:disabled)';
+  const found = [...root.querySelectorAll<HTMLButtonElement>(sel)];
+  return found.length === 1 ? found[0]! : null;
+}

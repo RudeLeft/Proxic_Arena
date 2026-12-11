@@ -877,6 +877,11 @@ interface BoardBaseProps {
    * from the question alone, so only the asking player ever sees one.
    */
   gems?: ReadonlyMap<string, number>;
+  /**
+   * Spec 0176 (Decision 40) -- the card a wrong click shakes; `n` counts the
+   * clicks, so each one shakes it again.
+   */
+  shake?: { objectId: string; n: number } | null;
   /** Spec 0070 -- the cards picked so far to pay a cost: a Ribbon each (a
    * tap leans); a click on one takes it back. */
   payPicks?: ReadonlyMap<string, PayMark>;
@@ -2690,11 +2695,12 @@ function tableCard(k: TableCardKey): { drawn: Drawn; content: ReactNode } {
             <PaySign tone={k.act.pay.tone} />
           )}
           {/* Spec 0175 (Decision 36) -- chosen: the gold gem with its number,
-            beside the card on its top left, as the pay sign is. */}
-          {k.act.gem !== undefined && <PickGem n={k.act.gem} />}
+            beside the card on its top left, as the pay sign is. Spec 0176: a
+            pile with several selected to attack keeps its "✓ 2" seal instead. */}
+          {k.act.gem !== undefined && !(k.act.marks > 0 && count > 1) && <PickGem n={k.act.gem} />}
           {/* Amendment 13 (item 10): the seal hangs over the card's corner, so
             it sits beside the card, which clips what crosses its edge. */}
-          {k.act.marks > 0 && (
+          {k.act.marks > 0 && (k.act.gem === undefined || count > 1) && (
             <span className="bf-marked-n" aria-hidden="true">
               <svg viewBox="0 0 20 20">
                 <path
@@ -3657,6 +3663,7 @@ export function Board({
   liftHand = null,
   chosenTargets,
   gems,
+  shake = null,
   payPicks,
   turnNow = null,
   lit,
@@ -4100,8 +4107,11 @@ export function Board({
       const pay = ids.map((one) => payPicks?.get(one)).find((mark) => mark !== undefined);
       // Spec 0175 (Decision 36) -- chosen: a gold edge and the gold gem.
       const gem = ids.map((one) => gems?.get(one)).find((n) => n !== undefined);
+      // Spec 0176 -- an attacker or blocker selected keeps combat's own ring:
+      // its gem, no gold edge. A wrong click shakes the card.
+      const shaking = shake && ids.includes(shake.objectId) ? ` bf-shake-${shake.n % 2}` : "";
       return {
-        className: `${gem !== undefined ? " bf-gem-chosen" : ""}${canChoose && !dim ? " bf-choosable" : ""}${isSelected ? " bf-selected" : ""}${dim ? " bf-unpayable" : ""}${isTargeted ? " bf-targeted" : ""}${isLifted ? " bf-lifted" : ""}${isChosen ? " bf-chosen-target" : ""}${marks ? " bf-marked" : ""}${isLit ? " bf-lit" : ""}${isPicked ? " bf-picked" : ""}${pay ? ` bf-pay-picked bf-pay-${pay.tone}` : ""}`,
+        className: `${shaking}${gem !== undefined && !marks ? " bf-gem-chosen" : ""}${canChoose && !dim ? " bf-choosable" : ""}${isSelected ? " bf-selected" : ""}${dim ? " bf-unpayable" : ""}${isTargeted ? " bf-targeted" : ""}${isLifted ? " bf-lifted" : ""}${isChosen ? " bf-chosen-target" : ""}${marks ? " bf-marked" : ""}${isLit ? " bf-lit" : ""}${isPicked ? " bf-picked" : ""}${pay ? ` bf-pay-picked bf-pay-${pay.tone}` : ""}`,
         words: [
           isPicked ? "chosen to discard" : "",
           pay ? payWords(pay) : "",
@@ -4153,6 +4163,7 @@ export function Board({
     picked,
     chosenTargets,
     gems,
+    shake,
     payPicks,
     lit,
     targeted,

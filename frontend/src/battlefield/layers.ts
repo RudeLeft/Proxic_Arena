@@ -170,6 +170,11 @@ export const ESCAPE_ORDER = Object.freeze({
   unselect: 6,
 });
 
+/** Spec 0176 (Decision 41) -- Enter: the asking window's gold button (typing and a focused button first). */
+export const ENTER_ORDER = Object.freeze({
+  window: 1,
+});
+
 /** Space: typing in chat (the browser's own), then "resolve now", then Peek. */
 export const SPACE_ORDER = Object.freeze({
   resolveNow: 2,

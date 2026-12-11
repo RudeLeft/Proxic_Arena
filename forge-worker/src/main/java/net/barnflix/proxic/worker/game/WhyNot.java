@@ -177,4 +177,43 @@ final class WhyNot {
         }
         return "It can't be cast right now.";
     }
+
+    /**
+     * Spec 0176 (Phase 12 Standard 4 item 6, Decision 40) -- why a card on the
+     * battlefield or a player is not offered as a target of [sa], for the note
+     * a wrong click shows at it. Read off Forge's own facts: the static
+     * ability that stops the targeting (Forge's StaticAbilityCantTarget --
+     * shroud, hexproof, protection are keywords made into such abilities; a
+     * card like Leyline of Sanctity is one too), else the ability's own
+     * restriction. Words only: what is offered is still Forge's. Never names
+     * a face-down card: it is "it", and the names said are [sa]'s own card's
+     * and the static's card's as [viewer] may know them.
+     */
+    static String target(SpellAbility sa, forge.game.GameEntity entity, Player viewer) {
+        String source = sa.getHostCard() == null ? "This"
+                : ViewerSnapshot.nameFor(sa.getHostCard(), viewer.getView());
+        String it = entity instanceof Player p ? (p == viewer ? "you" : p.getName()) : "it";
+        forge.game.staticability.StaticAbility stops =
+                forge.game.staticability.StaticAbilityCantTarget.cantTarget(entity, sa);
+        if (stops != null) {
+            forge.game.keyword.KeywordInterface keyword = stops.getKeyword();
+            Keyword kind = keyword == null ? null : keyword.getKeyword();
+            if (kind == Keyword.SHROUD) {
+                return "Shroud: nothing can target " + it + ".";
+            }
+            if (kind == Keyword.HEXPROOF) {
+                return "Hexproof: your spells and abilities can't target " + it + ".";
+            }
+            if (kind == Keyword.PROTECTION) {
+                // Forge's keyword title reads "Protection from from black": the keyword only.
+                return "Protection: " + source + " can't target " + it + ".";
+            }
+            Card from = stops.getHostCard();
+            if (from != null && from != entity && !from.isFaceDown()) {
+                return ViewerSnapshot.nameFor(from, viewer.getView()) + ": " + source + " can't target " + it + ".";
+            }
+            return source + " can't target " + it + " right now.";
+        }
+        return source + " can't target " + it + ".";
+    }
 }

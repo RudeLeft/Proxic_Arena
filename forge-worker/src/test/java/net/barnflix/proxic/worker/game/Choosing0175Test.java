@@ -116,7 +116,8 @@ class Choosing0175Test {
         assertFalse(MatchController.optionalTrigger(kavu));
 
         WrappedAbility boggart = triggered(card(game, alice, "Boggart Shenanigans"), alice);
-        assertTrue(MatchController.targetsCancellable(boggart), "Boggart Shenanigans' trigger is a may");
+        // Spec 0176 (Decision 53): a may's targets are chosen, its "no" asked when it resolves.
+        assertFalse(MatchController.targetsCancellable(boggart), "Boggart Shenanigans' trigger: no no at its targets");
         assertTrue(MatchController.optionalTrigger(boggart));
 
         SpellAbility shock = card(game, alice, "Shock").getFirstSpellAbility();

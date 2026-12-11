@@ -1801,6 +1801,59 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
     animation-timing-function: steps(1, end);
   }
 }
+/* Spec 0176 (Decision 40) -- a wrong click while the game asks for a choice:
+   the card gives a short shake, then the game's reason sits at it for about
+   three seconds (GameScreen's WrongNote; it starts once the shake is over).
+   Two names for one shake, so a second click shakes again. Reduced motion:
+   no shake, the note at once. */
+.bf-card.bf-shake-0 {
+  animation: bf-shake-0 0.32s ease-in-out;
+}
+.bf-card.bf-shake-1 {
+  animation: bf-shake-1 0.32s ease-in-out;
+}
+@keyframes bf-shake-0 {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  20%,
+  60% {
+    translate: -5px 0;
+  }
+  40%,
+  80% {
+    translate: 5px 0;
+  }
+}
+@keyframes bf-shake-1 {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  20%,
+  60% {
+    translate: -5px 0;
+  }
+  40%,
+  80% {
+    translate: 5px 0;
+  }
+}
+.gs-wrong-note {
+  white-space: normal;
+  width: max-content;
+  animation: gs-nothing-note 3.2s ease 0.32s both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .bf-card.bf-shake-0,
+  .bf-card.bf-shake-1 {
+    animation: none;
+  }
+  .gs-wrong-note {
+    animation-delay: 0s;
+  }
+}
 .bf-card.bf-unpayable {
   filter: saturate(0.5) brightness(0.8);
   /* §7.54: dimmed, no glow, still clickable -- Forge has the last word. */

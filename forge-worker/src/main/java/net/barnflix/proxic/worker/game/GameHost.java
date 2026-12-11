@@ -2540,8 +2540,50 @@ public final class GameHost {
             about.addProperty("from", from == null
                     ? "hand" : from.getZoneType().name().toLowerCase(java.util.Locale.ROOT));
         }
+        refundFacts(about, root, viewer);
         subject = about;
         subjectAbility = root;
+    }
+
+    /**
+     * Spec 0176 (Standard 4 item 3: Cancel "saying what comes back", Gate 6
+     * I-6) -- what backing out gives back, from the mana already paid for
+     * [root] (Forge's ManaRefundService: an ability it can undo untaps its
+     * card and takes its mana back; one it can't, a Treasure sacrificed or a
+     * pain land's damage, keeps its card as it is and its mana floats in the
+     * pool). "untap": some lands (or other cards) untap; "kept": the cards
+     * whose mana can't be undone, one name per line. Only for the asker's
+     * own question ([viewer] null): what they paid with is theirs.
+     */
+    static void refundFacts(com.google.gson.JsonObject about,
+            forge.game.spellability.SpellAbility root, forge.game.player.PlayerView viewer) {
+        if (viewer != null || root == null) {
+            return;
+        }
+        boolean untap = false;
+        java.util.List<String> kept = new java.util.ArrayList<>();
+        for (forge.game.spellability.SpellAbility paid : root.getPayingManaAbilities()) {
+            forge.game.card.Card from = paid.getHostCard();
+            if (paid.isUndoable()) {
+                untap = true;
+            } else if (from != null && !kept.contains(from.getName())) {
+                kept.add(from.getName());
+            }
+        }
+        if (untap) {
+            about.addProperty("untap", "true");
+        }
+        if (!kept.isEmpty()) {
+            about.addProperty("kept", String.join("\n", kept));
+        }
+    }
+
+    /** Spec 0176 -- one more fact on the subject of the question being asked (MatchController#subjectStops). */
+    void subjectSays(String key, String value) {
+        com.google.gson.JsonObject now = subject;
+        if (now != null) {
+            now.addProperty(key, value);
+        }
     }
 
     /**

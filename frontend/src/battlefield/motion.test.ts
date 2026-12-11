@@ -865,6 +865,8 @@ const PACE_TABLE: Record<string, Record<string, PaceClass>> = {
     KEEP_MS: "move",
   },
   "payPicks.ts": { PAY_HOLD_MS: "wait" },
+  // Spec 0176 (Decision 40): how long a wrong click's reason stays at the card.
+  "choosing.ts": { WRONG_NOTE_MS: "wait" },
   // P11-D6 (spec 0119): the catch-up's limit, its floor, and its estimate of a board's moment.
   "catchUp.ts": {
     CATCH_UP_LIMIT_MS: "limit",
