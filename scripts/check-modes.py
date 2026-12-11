@@ -594,9 +594,10 @@ def cancel_spree():
 
 
 def trigger_modes(name, deck, hand, top, cast_first, lands, trigger_of, pick_text, seat2=BEARS, spell=None,
-                  spell_lands=0, target=None, max_turn=30, seat2_answers=False):
+                  spell_lands=0, target=None, max_turn=30, seat2_answers=False, also=None):
     """A modal TRIGGER (or a mode another player picks): its question has no
-    Cancel -- required, no cancel mark."""
+    Cancel -- required, no cancel mark. `also`, if given, is one more thing
+    the game plays on for in the same run (a Game plays once: lab.py)."""
     g = game(name, deck, seat2=seat2, hand=hand, top=top)
     st = {"asked": [], "cast": False, "spell": False}
 
@@ -625,7 +626,8 @@ def trigger_modes(name, deck, hand, top, cast_first, lands, trigger_of, pick_tex
             return next((o["actionId"] for o in f["options"] if target in (o.get("label") or "")), DEFAULT)
         return DEFAULT
 
-    g.run(policy, until=lambda g: st["asked"] and not g.state.get(1, {}).get("stack"), max_turn=max_turn)
+    g.run(policy, until=lambda g: st["asked"] and not g.state.get(1, {}).get("stack") and (also is None or also(g)),
+          max_turn=max_turn)
     found = {"asked": st["asked"], "stopped": g.stopped_badly()}
     if not st["asked"]:
         return g, found, None
@@ -670,11 +672,14 @@ def depth_defiler():
         "trigger-depth-defiler", [("Island", 30), ("Depth Defiler", 30)],
         hand=["Island"] * 5 + ["Depth Defiler"] * 2, top=["Island"] * 6,
         cast_first="Depth Defiler", lands=5, trigger_of="Depth Defiler",
-        pick_text="draws two cards", max_turn=34)
+        pick_text="draws two cards", max_turn=36,
+        # The Defiler on the battlefield is waited for in the SAME run: a
+        # second g.run() on this game read the killed worker's last queued
+        # frames into the closed trace (CI run 48840692181, "I/O operation
+        # on closed file"; locally the queue was empty, so it passed).
+        also=lambda g: g.mine(1, name="Depth Defiler"))
     if problems is None:
         return "inconclusive", "Depth Defiler's cast trigger was never asked", found
-    g.run(lambda g, f: seat2_bears(g, f) if f["authorisedSeat"] == 2 else None,
-          until=lambda g: g.mine(1, name="Depth Defiler"), max_turn=36)
     if not g.mine(1, name="Depth Defiler"):
         problems.append("Depth Defiler is on the battlefield (its cast went on)")
     return result(problems, "Depth Defiler's own cast trigger, asked inside its cast: required, no Cancel", found)

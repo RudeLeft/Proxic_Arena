@@ -256,6 +256,16 @@ class Game:
             yield line
 
     def run(self, policy, until=lambda g: False, max_turn=20):
+        if self.stderr_file.closed:
+            # A Game plays once: run() ends by killing the worker and closing
+            # the trace. A second run() read the dead worker's last queued
+            # frames into the closed trace and crashed ("I/O operation on
+            # closed file", check-modes trigger-depth-defiler, CI run
+            # 48840692181). Say so as the game's error instead, so the
+            # scenario fails with a reason: put the whole wait in one `until`.
+            self.error = {"errorCode": "RUN_AFTER_END",
+                          "detail": "Game.run() called again after the game stopped; a Game plays once"}
+            return self
         last_question = None
         retried = set()  # questions whose refused pass was answered again
         for line in self._lines():
