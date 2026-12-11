@@ -610,3 +610,26 @@ rules-timing checks; each release asked separately.
     block lines up unter that card? is there a way we can improve that? For C i need some more ideas.
     For A can we gather together all the cards that use text in the middle attacking, blocking,
     tapped, etc and figure out how we will display those?"
+
+## Decision 51 — Gate 7, Canvas 12 v3 answers
+
+**Owner, by prompt, 2026-12-11 (Canvas 12 v3).**
+- **Naming, scheme A "Sigils":** the little pictures are sigils: ability sigils (flying, deathtouch),
+  state sigils (attacking, tapped, goaded), player sigils (monarch, can't lose). Counters stay
+  counters; the gold gem and magenta corners for picks are **aim marks**, not sigils; attachment tabs
+  stay tabs. A target (a spell's choice) and attacking (a creature's combat state) have different
+  names and looks.
+- **D8a, one system for words on cards:** attacking (orange sword), blocking (blue shield) and tapped
+  (grey turned arrow, plus today's lean and darkening) become state sigils where the word was, side by
+  side when two apply; every other state (goaded, detained, exerted, doesn't untap, monstrous,
+  renowned, suspected, saddled, sector, sprocket) is a sigil in the left column; phased out, face
+  down, the zZz, ×N piles and land mana stay as they are; TARGET and CHOSEN become gold gems; no word
+  is ever written across a card's picture again.
+- **D8b A, a blue clasp:** blockers keep lining up with the attacker they block; a small blue clasp
+  in the gap ties each pair, forked for two blockers on one attacker; damage splits use the orange
+  damage gems. The numbered shields and the attacker's shield-and-swords sign go.
+- **D8c, sigil only:** the owner asked "if you take control of something should the card move from
+  their side to your and then back to their side when they get it back?" — it already does (it crosses
+  to its controller's side and back, spec 0109). While borrowed it wears a crimson "borrowed" state
+  sigil whose note says "Owned by Pat. Yours until end of turn (Act of Treason)"; the owner's row
+  closes the gap as today (no ghost).

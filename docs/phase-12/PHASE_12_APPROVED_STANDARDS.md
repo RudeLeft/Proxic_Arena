@@ -180,3 +180,46 @@ every spell, ability and trigger from the hand or table to the stack and off it,
     timings are re-measured with any change); transform/opacity only; no new per-snapshot data unless
     measured (Phase 11); nothing jumps (Phase 10); Gate 6's far spot beside the stack stays clear;
     Standards 1-4 apply.
+
+## Standard 6 — Card information (Gate 7; Decisions 49-51, 2026-12-11)
+
+Canvas 12, 12 v2 and 12 v3. Research and real games: `standards/GATE_7_CARD_INFO_PROPOSAL.md`.
+Binding on every card on the battlefield, its close-up and the player plates, now and in future.
+
+1. **Names** (Decision 51): ability sigils, state sigils and player sigils; counters; aim marks (the
+   gold gem and magenta corners for picks); attachment tabs. A pick is never called or drawn like a
+   state.
+2. **At a glance** (Decision 49 D1): every combat ability and every can't / must state shows all the
+   time, printed or given (the 31 glance kinds and the card states). Haste shows only on the turn it
+   matters, where the zZz would be. Abilities that matter at one moment share one "more abilities"
+   sigil with a number.
+3. **The sigils** (Decision 50 D2): one original outline picture family; rims by group (ice protection
+   and survival, orange combat and evasion, crimson can't / must, bone the rest), never gold; they grow
+   with the card, never under 20 px; the left column; a fixed order in 6 groups; overflow folds into a
+   "+N" you can point at. Each evasion kind has its own picture, never a letter as the meaning.
+4. **Given abilities** (D3): a plain "+" corner; pointing lights the attachment tab that gives it, or
+   the source card itself when there's no tab ("Trample. From Rancor, while attached"); pointing at a
+   tab lights everything it gives. A source is never guessed.
+5. **Power and toughness** (D4, the owner's rule): the card shows only its current size; damage shows
+   the toughness taken down, in orange ("7/5"); cleanup resets it. Printed numbers and the breakdown
+   live in the close-up only. Counters as pictures (rare kinds as a word); a battle's defense in its
+   bottom bar.
+6. **The close-up** (D5): one page with fixed sections: "Power and toughness" (one line per source,
+   a total, damage on its own orange line), printed abilities, given abilities (source and how long),
+   counters (where they came from), each attached card and the pairing on its own line with what it
+   gives, the sigils on this card (the mark key, D7), the owner, and Turn over for two-faced cards.
+7. **Players** (D6): an ice shield on the plate for can't be targeted, a lock for can't lose, the crown
+   as today; each plate icon explains itself when pointed at; the tray list is the key, with source and
+   how long.
+8. **No words across cards** (D8a): attacking, blocking and tapped are state sigils where the word
+   was; every other state is a sigil in the left column; TARGET and CHOSEN are gold gems.
+9. **Blocks** (D8b): blockers line up with their attacker; a blue clasp ties each pair, forked for two
+   blockers. **Borrowed cards** (D8c): they cross to their controller's side and back; a crimson
+   "borrowed" sigil names the owner and how long.
+10. **Plain fixes:** goad names the creature that must attack; one keyword counter shows once; "life
+    can't change" stays on the plate while it lasts; counter-source sentences rewritten; protection
+    wording and duration; the close-up says what attachments give.
+11. **Safety:** the game alone decides what a card has; no source is inferred; nothing stale after an
+    effect ends; hidden cards stay hidden (a face-down card shows only what the rules make public);
+    new per-snapshot data only on change and measured (Phase 11); nothing jumps (Phase 10); Standards
+    1-5 apply.
