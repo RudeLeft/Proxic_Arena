@@ -186,7 +186,9 @@ test("0178: sigils in the left column, the +N, the middle strip, haste; no words
       snap.state["activeSeat"] = you;
       snap.state["priority"] = you;
       snap.state["combat"] = {
-        attackers: [{ attacker: ATTACKER, defender: { player: them } }],
+        // As the worker sends combat: each attacker {id, target} (spec 0186
+        // found {attacker, defender} here, a shape the page drops).
+        attackers: [{ id: ATTACKER, target: { player: them } }],
         blocks: [{ blocker: BLOCKER, attacker: ATTACKER }],
       };
       r.send(snap);
