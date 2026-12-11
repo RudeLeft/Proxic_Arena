@@ -266,7 +266,11 @@ def tap_two():
         return DEFAULT
 
     def until(g):
-        if len(st["picked"]) >= 2 and stack_empty(g) and st["after"] is None:
+        # Spec 0175: two picked wait for Done (the board between is not yet
+        # paid) -- read it once the ability has been on the stack and left.
+        if st["used"] and not stack_empty(g):
+            st["stacked"] = True
+        if len(st["picked"]) >= 2 and st.get("stacked") and stack_empty(g) and st["after"] is None:
             st["after"] = {"tapped": sorted(cid for cid, c in lions(g).items() if c.get("tapped")),
                            "untapped": sorted(cid for cid, c in lions(g).items() if not c.get("tapped")),
                            "target_tapped": any(c["id"] == st["target"] and c.get("tapped")

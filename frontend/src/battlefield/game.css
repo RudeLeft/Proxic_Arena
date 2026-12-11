@@ -1935,6 +1935,106 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   width: 64%;
   height: 64%;
 }
+/* Spec 0175 (Phase 12 Standard 4 item 2, Decision 36 "a: gold gem") -- the
+   one "chosen" mark: a gold edge on the card and a faceted gold gem with its
+   number in the card-title lettering on the card's top left (the pay sign
+   keeps the top right), popping in with a small burst of golden light. On a
+   hand card it sits at the top middle (each card hides the right of the one
+   before it, and the left holds the pay sign). PickGem.tsx draws it. */
+.bf-card.bf-gem-chosen,
+.bf-card.bf-choosable.bf-gem-chosen {
+  animation: none;
+  box-shadow:
+    0 0 0 2px var(--c-gold),
+    0 0 calc(var(--card-h) * 0.08) rgb(var(--c-gold-84-rgb) / 45%),
+    0 4px 10px rgb(var(--c-black-rgb) / 50%);
+}
+.bf-gem {
+  position: absolute;
+  left: calc(var(--card-h) * -0.09);
+  top: calc(var(--card-h) * -0.09);
+  z-index: var(--inside-mid);
+  width: calc(var(--card-h) * 0.24);
+  height: calc(var(--card-h) * 0.24);
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  filter: drop-shadow(0 2px 4px rgb(var(--c-black-rgb) / 60%));
+  animation: bf-gem-in calc(0.36s * var(--pa-pace, 1)) ease-out both;
+}
+.bf-gem svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.bf-gem b {
+  position: relative;
+  font-family: var(--pa-card);
+  font-weight: 700;
+  font-size: calc(var(--card-h) * 0.12);
+  line-height: 1;
+  color: var(--c-main-ink);
+  text-shadow: 0 1px 0 rgb(var(--c-gold-96-rgb) / 70%);
+}
+/* The burst: a ring of golden light that grows out of the gem and fades. */
+.bf-gem::after {
+  content: "";
+  position: absolute;
+  inset: -20%;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px rgb(var(--c-gold-87-rgb) / 80%);
+  opacity: 0;
+  animation: bf-gem-burst calc(0.5s * var(--pa-pace, 1)) ease-out both;
+}
+.bf-gem-top {
+  left: 50%;
+  margin-left: calc(var(--card-h) * -0.12);
+}
+.gs-win-tile-picked .bf-gem {
+  --card-h: 120px;
+}
+/* "1 of 2" in the window, in the gem's lettering. */
+.gs-pick-count {
+  font-family: var(--pa-card);
+  font-weight: 700;
+}
+.gs-life .bf-gem {
+  --card-h: 90px;
+  left: -14%;
+  top: -14%;
+}
+@keyframes bf-gem-in {
+  0% {
+    transform: scale(0.01);
+    opacity: 0;
+  }
+  40% {
+    opacity: 1;
+  }
+  65% {
+    transform: scale(1.15);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+@keyframes bf-gem-burst {
+  0% {
+    transform: scale(0.6);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(1.6);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bf-gem,
+  .bf-gem::after {
+    animation: none;
+  }
+}
 /* The canvas's pop: out of nothing, a little past full size, back. */
 @keyframes bf-sign-in {
   0% {

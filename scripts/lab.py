@@ -60,6 +60,11 @@ class Game:
         # Spec 0035 -- {seat: True}: the seat follows the one stops rule; a
         # seat without it is asked at every step, as before.
         self.stops = stops or {}
+        # Spec 0175 (Decision 37): a question that is only Done (several
+        # picks made, waiting at the count) is pressed here, so a scenario
+        # written before it sees the questions it always saw; one that looks
+        # at the Done question itself sets this False.
+        self.press_done = True
         # TEST ONLY (protocol/README.md, "the Lab's deal") -- {seat:
         # {"hand": [names], "top": [names]}}: after Forge's shuffle, the
         # opening hand holds `hand` (the rest of it from the shuffle) and
@@ -179,6 +184,15 @@ class Game:
 
     # --- the routine questions -------------------------------------------------
 
+    @staticmethod
+    def only_done(frame):
+        """Spec 0175: the Done of a question that offers nothing else to pick, or None."""
+        options = frame.get("options", [])
+        done = next((o["actionId"] for o in options if o.get("actionId") in ("picks:done", "cost:done")), None)
+        if done and not any(o.get("objectId") for o in options):
+            return done
+        return None
+
     def default(self, frame):
         kind = frame.get("kind")
         options = frame.get("options", [])
@@ -186,6 +200,12 @@ class Game:
             return self.play_land(frame)
         if kind in ("declareAttackers", "declareBlockers"):
             return None
+        # Spec 0175 (Decision 37): several picks wait for Done at the count
+        # ("picks:done", a cost's "cost:done"); a scenario that picked them
+        # wants them used, never the cost's pass (which backs out).
+        done = self.only_done(frame)
+        if done:
+            return done
         # A target question is not "mandatory" (passing cancels the
         # spell), so it must be named here: a scenario that cast
         # something wants it to go ahead.
@@ -289,6 +309,11 @@ class Game:
             if kind != "DECISION_REQUEST":
                 continue
             self.asked.append((frame["authorisedSeat"], frame.get("kind"), frame.get("prompt"), self.labels(frame)))
+            done = self.only_done(frame) if self.press_done else None
+            if done:
+                last_question = frame
+                self.answer(frame, done)
+                continue
             choice = policy(self, frame)
             if choice is HOLD:
                 continue

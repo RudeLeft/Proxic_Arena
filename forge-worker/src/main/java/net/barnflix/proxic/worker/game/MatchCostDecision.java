@@ -1177,7 +1177,10 @@ final class MatchCostDecision extends GeneratedCostDecisionBase {
      * Spec 0070 -- one pick of a cost paid card by card: a card, a card
      * picked before taken back ([back]), or neither (a pass, or Done).
      */
-    private record Pick(Card card, Card back) {
+    private record Pick(Card card, Card back, boolean done) {
+        Pick(Card card, Card back) {
+            this(card, back, false);
+        }
     }
 
     /** [cards] less those in [chosen], in Forge's order. */
@@ -1197,6 +1200,15 @@ final class MatchCostDecision extends GeneratedCostDecisionBase {
      */
     private Pick pick(forge.game.card.CardCollectionView cards, java.util.List<Card> chosen, CostPicks.Pay pay,
             String kind, String prompt, boolean done) {
+        return pick(cards, chosen, pay, kind, prompt, done, 0);
+    }
+
+    /**
+     * The same; spec 0175 (Decision 36): with [needed] above zero the
+     * picking says how many the cost needs ("1 of 2" in the window).
+     */
+    private Pick pick(forge.game.card.CardCollectionView cards, java.util.List<Card> chosen, CostPicks.Pay pay,
+            String kind, String prompt, boolean done, int needed) {
         java.util.LinkedHashMap<String, Card> byId = new java.util.LinkedHashMap<>();
         java.util.LinkedHashMap<String, String> labels = new java.util.LinkedHashMap<>();
         for (Card card : cards) {
@@ -1213,7 +1225,8 @@ final class MatchCostDecision extends GeneratedCostDecisionBase {
         // What backing out of this cost undoes (owner 2026-10-22).
         host.offerSubject(ability);
         if (pay != null) {
-            host.offerPicking(CostPicks.picking(pay, chosen, player.getView()));
+            host.offerPicking(needed > 0 ? CostPicks.picking(pay, chosen, player.getView(), needed, needed)
+                    : CostPicks.picking(pay, chosen, player.getView()));
         }
         try {
             String choice = host.gate().ask(
@@ -1227,7 +1240,7 @@ final class MatchCostDecision extends GeneratedCostDecisionBase {
                 return new Pick(null, back);
             }
             return new Pick(DecisionGate.PASS.equals(choice) || "cost:done".equals(choice)
-                    ? null : byId.get(choice), null);
+                    ? null : byId.get(choice), null, "cost:done".equals(choice));
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
             return new Pick(null, null);
@@ -1294,21 +1307,34 @@ final class MatchCostDecision extends GeneratedCostDecisionBase {
                     + " to pay its cost.";
         }
         java.util.List<Card> chosen = new java.util.ArrayList<>();
-        while (chosen.size() < needed) {
-            String remaining = needed > 1 ? " (" + (chosen.size() + 1) + " of " + needed + ")" : "";
-            // Spec 0070 -- what is left is the list less what is picked: a
-            // card taken back is offered again.
-            Pick next = pick(notPicked(cards, chosen), chosen, pay, kind, prompt + remaining, false);
-            if (next.back() != null) {
-                chosen.remove(next.back());
+        while (true) {
+            while (chosen.size() < needed) {
+                String remaining = needed > 1 ? " (" + (chosen.size() + 1) + " of " + needed + ")" : "";
+                // Spec 0070 -- what is left is the list less what is picked: a
+                // card taken back is offered again.
+                Pick next = pick(notPicked(cards, chosen), chosen, pay, kind, prompt + remaining, false, needed);
+                if (next.back() != null) {
+                    chosen.remove(next.back());
+                    continue;
+                }
+                if (next.card() == null) {
+                    return null;
+                }
+                chosen.add(next.card());
+            }
+            // Spec 0175 (Decision 37) -- several cards: never paid at the count by
+            // themselves. "Done" pays; a click on a picked card takes it back; a
+            // pass still backs out of the cost, as on every question before it.
+            if (!CostPicks.waitsForDone(needed, chosen.size(), true)) {
+                return chosen;
+            }
+            Pick last = pick(new forge.game.card.CardCollection(), chosen, pay, kind, prompt, true, needed);
+            if (last.back() != null) {
+                chosen.remove(last.back());
                 continue;
             }
-            if (next.card() == null) {
-                return null;
-            }
-            chosen.add(next.card());
+            return last.done() ? chosen : null;
         }
-        return chosen;
     }
 
     /** An empty table is "could not pay", not "paid nothing". */

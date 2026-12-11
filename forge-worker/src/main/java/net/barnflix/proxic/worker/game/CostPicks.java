@@ -37,6 +37,25 @@ public final class CostPicks {
     static final String UNPICK = "unpick:";
 
     /**
+     * Spec 0175 (Phase 12 Standard 4 item 3, Decision 37) -- "Done": the one
+     * answer that ends a question needing several picks once the count is
+     * reached. Several picks are never sent at the count by themselves: the
+     * last question asks for Done, and a pick can still be taken back
+     * before it. A cost's own Done is "cost:done" (MatchCostDecision).
+     */
+    public static final String DONE = "picks:done";
+
+    /**
+     * Spec 0175 -- whether a question needing [most] picks, [chosen] of them
+     * chosen and nothing more to choose ([full]), waits for Done: several
+     * may be picked (most above one) and at least one is. One pick needed
+     * is answered by its click (Decision 37).
+     */
+    static boolean waitsForDone(int most, int chosen, boolean full) {
+        return most > 1 && chosen > 0 && full;
+    }
+
+    /**
      * What the cost does to the cards picked for it: the Ribbon's word,
      * its tone (the page's colour), and whether a picked card leans.
      */
@@ -187,6 +206,25 @@ public final class CostPicks {
             picked.put("card:" + card.getId(), ViewerSnapshot.nameFor(card, viewer));
         }
         return picking(pay, picked);
+    }
+
+    /**
+     * Spec 0175 (Decision 36) -- the same, with how many the question needs:
+     * at least [least], at most [most] ("1 of 2" in the window). Facts from
+     * the loop asking, never read from the words.
+     */
+    static JsonObject picking(Pay pay, Iterable<forge.game.card.Card> chosen, forge.game.player.PlayerView viewer,
+                              int least, int most) {
+        JsonObject out = picking(pay, chosen, viewer);
+        counted(out, least, most);
+        return out;
+    }
+
+    /** Spec 0175 -- "least" and "most" on a picking. */
+    static JsonObject counted(JsonObject picking, int least, int most) {
+        picking.addProperty("least", Math.max(0, least));
+        picking.addProperty("most", Math.max(0, most));
+        return picking;
     }
 
     /**

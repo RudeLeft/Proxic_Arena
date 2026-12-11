@@ -1326,6 +1326,12 @@ public final class MatchController extends GeneratedControllerBase {
         boolean divided = ability.isDividedAsYouChoose();
         int toDivide = divided ? ability.getStillToDivide() : 0;
         int most = toDivide > 0 ? Math.min(max, toDivide) : max;
+        // Spec 0175 (Decision 37, Gate 6 I-5) -- Cancel only where backing out
+        // is legal: never on a trigger that must happen (rule 603.3d: its
+        // targets are chosen as it goes on the stack, and only a "may" can be
+        // declined). Forge's own fact, never read from the words.
+        boolean cancellable = targetsCancellable(ability);
+        boolean full = false;
 
         while (ability.getTargets().size() < most) {
             java.util.List<forge.game.GameEntity> candidates =
@@ -1368,6 +1374,7 @@ public final class MatchController extends GeneratedControllerBase {
                 }
             }
             if (candidates.isEmpty() && onStack.isEmpty()) {
+                full = true;
                 break;
             }
 
@@ -1407,9 +1414,11 @@ public final class MatchController extends GeneratedControllerBase {
             // (a pass with enough chosen means "no more", so it cannot
             // also mean "cancel"), and the page is told what is chosen
             // and whether that is enough, never reading it from words.
-            labels.put(CANCEL_TARGETS, "Cancel");
+            if (cancellable) {
+                labels.put(CANCEL_TARGETS, "Cancel");
+            }
             com.google.gson.JsonObject how = new com.google.gson.JsonObject();
-            how.add("targets", targetsSoFar(ability, enough, most));
+            how.add("targets", targetsSoFar(ability, enough, most, cancellable));
 
             host.offerSubject(ability);
             // Phase 9 W-06: one of several copies going on the stack
@@ -1426,7 +1435,9 @@ public final class MatchController extends GeneratedControllerBase {
                                 authorisedSeat,
                                 "chooseTargetsFor",
                                 new java.util.ArrayList<>(labels.keySet()),
-                                false,
+                                // Spec 0175 -- a trigger that must happen: no pass
+                                // until enough are chosen (a pass was its cancel).
+                                !cancellable && !enough,
                                 prompt,
                                 pending -> host.publishDecision(pending, labels));
 
@@ -1464,7 +1475,75 @@ public final class MatchController extends GeneratedControllerBase {
             }
         }
 
-        return ability.getTargets().size() >= min && divideAll(ability);
+        int count = ability.getTargets().size();
+        if (count >= min && CostPicks.waitsForDone(most, count, full || count >= most)) {
+            // Spec 0175 (Decision 37) -- several targets are never sent at the
+            // count by themselves: Done goes on, Cancel (where legal) backs out.
+            Boolean done = askTargetsDone(ability, most, cancellable, prompt);
+            if (done == null || !done) {
+                return false;
+            }
+        }
+        return count >= min && divideAll(ability);
+    }
+
+    /**
+     * Spec 0175 (Decision 37) -- the last question of several targets: Done
+     * (or a pass, the same) is true, the target question's own Cancel false,
+     * null when the question could not be asked. Taking a target back is a
+     * later step (Standard 4 item 2; the spec's "Later steps").
+     */
+    private Boolean askTargetsDone(SpellAbility ability, int most, boolean cancellable, String prompt) {
+        java.util.LinkedHashMap<String, String> labels = new java.util.LinkedHashMap<>();
+        labels.put(CostPicks.DONE, "Done");
+        if (cancellable) {
+            labels.put(CANCEL_TARGETS, "Cancel");
+        }
+        com.google.gson.JsonObject how = new com.google.gson.JsonObject();
+        how.add("targets", targetsSoFar(ability, true, most, cancellable));
+        host.offerSubject(ability);
+        if (copiesTotal > 1 && ability.isTrigger()) {
+            host.offerCopies(copyNumber, copiesTotal);
+        }
+        com.google.gson.JsonObject before = host.arrange();
+        host.arranging(how);
+        try {
+            String choice = host.gate().ask(actedForSeat, authorisedSeat, "chooseTargetsFor",
+                    new java.util.ArrayList<>(labels.keySet()), false, prompt,
+                    pending -> host.publishDecision(pending, labels));
+            if (CANCEL_TARGETS.equals(choice)) {
+                host.gate().notePlayerBackedOut();
+                return false;
+            }
+            return true;
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            return null;
+        } finally {
+            host.arranging(before);
+        }
+    }
+
+    /**
+     * Spec 0175 (Decision 37, Gate 6 I-5) -- whether the player may back out
+     * of choosing [ability]'s targets: yes for a spell or ability they
+     * started, a copy's new targets and a "may" trigger (Forge's
+     * OptionalDecider, isOptionalTrigger); no for a trigger that must happen.
+     */
+    static boolean targetsCancellable(SpellAbility ability) {
+        if (ability == null || !ability.isTrigger() || ability.isCopied()) {
+            return true;
+        }
+        return optionalTrigger(ability);
+    }
+
+    /** Spec 0175 -- a "may" trigger: Forge's own flag, on the ability or the trigger it is part of. */
+    static boolean optionalTrigger(SpellAbility ability) {
+        if (ability == null || !ability.isTrigger()) {
+            return false;
+        }
+        SpellAbility root = ability.getRootAbility();
+        return ability.isOptionalTrigger() || (root != null && root.isOptionalTrigger());
     }
 
     /** Phase 9 Amendment 17 -- the target question's own "cancel" answer. */
@@ -1477,7 +1556,8 @@ public final class MatchController extends GeneratedControllerBase {
      * cancel (the answer that backs out). The page shows Done only when
      * enough is true, and never works this out from the prompt.
      */
-    private com.google.gson.JsonObject targetsSoFar(SpellAbility ability, boolean enough, int most) {
+    private com.google.gson.JsonObject targetsSoFar(SpellAbility ability, boolean enough, int most,
+                                                    boolean cancellable) {
         com.google.gson.JsonArray chosen = new com.google.gson.JsonArray();
         for (forge.game.GameObject target : ability.getTargets()) {
             String id = null;
@@ -1500,7 +1580,14 @@ public final class MatchController extends GeneratedControllerBase {
         targets.add("chosen", chosen);
         targets.addProperty("enough", enough);
         targets.addProperty("more", Math.max(0, most - ability.getTargets().size()));
-        targets.addProperty("cancel", CANCEL_TARGETS);
+        // Spec 0175 (Decision 37) -- the cancel answer only where backing out is
+        // legal, and "may" for a trigger the player may decline (its one "no").
+        if (cancellable) {
+            targets.addProperty("cancel", CANCEL_TARGETS);
+        }
+        if (optionalTrigger(ability)) {
+            targets.addProperty("may", true);
+        }
         // Spec 0109, item 5 -- a target for one mode of a modal spell (a
         // charm, escalate: Forge's Charm root, CharmEffect#chainAbilities):
         // the big card shows every mode, so the page's short window keeps
@@ -2587,89 +2674,143 @@ public final class MatchController extends GeneratedControllerBase {
         java.util.List<T> chosen = new java.util.ArrayList<>();
         java.util.List<T> remaining = new java.util.ArrayList<>();
         options.forEach(remaining::add);
+        // Spec 0175 (Decision 37) -- a pass, or an unanswerable question, ends
+        // the picking; reaching the count does not (Done, below).
+        boolean stopped = false;
 
-        while (chosen.size() < max && !remaining.isEmpty()) {
-            java.util.LinkedHashMap<String, T> byId = new java.util.LinkedHashMap<>();
-            java.util.LinkedHashMap<String, String> labels = new java.util.LinkedHashMap<>();
-            for (T candidate : remaining) {
-                // §6.46 — typed, because a card id and a player id
-                // share a number space.
-                String id = (candidate instanceof forge.game.card.Card card)
-                        ? "card:" + card.getId()
-                        : "player:" + candidate.getId();
-                byId.put(id, candidate);
-                // The name as this player sees it: Forge's toString adds
-                // its internal number ("Grizzly Bears (62)"), and a list
-                // of cards off the board shows the label as it is.
-                labels.put(id, candidate instanceof forge.game.card.Card card
-                        ? ViewerSnapshot.nameFor(card, player.getView())
-                        : String.valueOf(candidate));
-            }
-
-            boolean mandatory = chosen.size() < min;
-            // A lone required pick needs no count: the title says it.
-            String prompt = min == 1 && max == 1
-                    ? title
-                    : title + (mandatory
-                        ? " (" + PlainWords.number(min - chosen.size()) + " more needed)"
-                        : " (up to " + (chosen.isEmpty() ? PlainWords.number(max)
-                                : PlainWords.number(max - chosen.size()) + " more") + ", " + stop + ")");
-            if (chosen.isEmpty() && !context.isEmpty()) {
-                prompt = prompt + " " + context;
-            }
-
-            T picked;
-            java.util.List<String> answers = new java.util.ArrayList<>(byId.keySet());
-            java.util.List<forge.game.card.Card> pickedCards = new java.util.ArrayList<>();
-            if (pay != null) {
-                chosen.forEach(one -> pickedCards.add((forge.game.card.Card) one));
-                java.util.List<String> pickedIds = new java.util.ArrayList<>();
-                pickedCards.forEach(card -> pickedIds.add("card:" + card.getId()));
-                answers = CostPicks.answers(byId.keySet(), pickedIds);
-                host.offerPicking(CostPicks.picking(pay, pickedCards, player.getView()));
-            }
-            try {
-                String choice =
-                        host.gate().ask(
-                                actedForSeat,
-                                authorisedSeat,
-                                kind,
-                                answers,
-                                mandatory,
-                                prompt,
-                                pending -> host.publishDecision(pending, labels));
-                if (DecisionGate.PASS.equals(choice)) {
-                    // Only reachable once the minimum is met; the
-                    // gate refuses a pass before that.
-                    break;
+        while (true) {
+            while (!stopped && chosen.size() < max && !remaining.isEmpty()) {
+                java.util.LinkedHashMap<String, T> byId = new java.util.LinkedHashMap<>();
+                java.util.LinkedHashMap<String, String> labels = new java.util.LinkedHashMap<>();
+                for (T candidate : remaining) {
+                    // §6.46 — typed, because a card id and a player id
+                    // share a number space.
+                    String id = (candidate instanceof forge.game.card.Card card)
+                            ? "card:" + card.getId()
+                            : "player:" + candidate.getId();
+                    byId.put(id, candidate);
+                    // The name as this player sees it: Forge's toString adds
+                    // its internal number ("Grizzly Bears (62)"), and a list
+                    // of cards off the board shows the label as it is.
+                    labels.put(id, candidate instanceof forge.game.card.Card card
+                            ? ViewerSnapshot.nameFor(card, player.getView())
+                            : String.valueOf(candidate));
                 }
-                forge.game.card.Card back = pay == null ? null : CostPicks.taken(choice, pickedCards);
-                if (back != null) {
-                    // Spec 0071 -- taken back: offered again where it was.
-                    chosen.remove(back);
-                    remaining = CostPicks.left(options, chosen);
-                    continue;
-                }
-                picked = byId.get(choice);
-            } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
-                picked = null;
-            }
 
-            if (picked == null) {
-                if (!mandatory) {
-                    break;
+                boolean mandatory = chosen.size() < min;
+                // A lone required pick needs no count: the title says it.
+                String prompt = min == 1 && max == 1
+                        ? title
+                        : title + (mandatory
+                            ? " (" + PlainWords.number(min - chosen.size()) + " more needed)"
+                            : " (up to " + (chosen.isEmpty() ? PlainWords.number(max)
+                                    : PlainWords.number(max - chosen.size()) + " more") + ", " + stop + ")");
+                if (chosen.isEmpty() && !context.isEmpty()) {
+                    prompt = prompt + " " + context;
                 }
-                // Required and unanswerable: the first remaining
-                // candidate is the only answer certainly still
-                // valid, and returning short of the minimum would
-                // strand the effect.
-                picked = remaining.get(0);
+
+                T picked;
+                java.util.List<String> answers = new java.util.ArrayList<>(byId.keySet());
+                java.util.List<forge.game.card.Card> pickedCards = new java.util.ArrayList<>();
+                if (pay != null) {
+                    chosen.forEach(one -> pickedCards.add((forge.game.card.Card) one));
+                    java.util.List<String> pickedIds = new java.util.ArrayList<>();
+                    pickedCards.forEach(card -> pickedIds.add("card:" + card.getId()));
+                    answers = CostPicks.answers(byId.keySet(), pickedIds);
+                    host.offerPicking(CostPicks.picking(pay, pickedCards, player.getView(), min, max));
+                }
+                try {
+                    String choice =
+                            host.gate().ask(
+                                    actedForSeat,
+                                    authorisedSeat,
+                                    kind,
+                                    answers,
+                                    mandatory,
+                                    prompt,
+                                    pending -> host.publishDecision(pending, labels));
+                    if (DecisionGate.PASS.equals(choice)) {
+                        // Only reachable once the minimum is met; the
+                        // gate refuses a pass before that.
+                        stopped = true;
+                        break;
+                    }
+                    forge.game.card.Card back = pay == null ? null : CostPicks.taken(choice, pickedCards);
+                    if (back != null) {
+                        // Spec 0071 -- taken back: offered again where it was.
+                        chosen.remove(back);
+                        remaining = CostPicks.left(options, chosen);
+                        continue;
+                    }
+                    picked = byId.get(choice);
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                    picked = null;
+                }
+
+                if (picked == null) {
+                    if (!mandatory) {
+                        stopped = true;
+                        break;
+                    }
+                    // Required and unanswerable: the first remaining
+                    // candidate is the only answer certainly still
+                    // valid, and returning short of the minimum would
+                    // strand the effect.
+                    picked = remaining.get(0);
+                }
+                remaining.remove(picked);
+                chosen.add(picked);
             }
-            remaining.remove(picked);
-            chosen.add(picked);
+            // Spec 0175 (Decision 37) -- several picks, nothing more to pick: never
+            // sent by themselves. Done, or a click on a picked card takes it back
+            // (only where picks are held and signed, [pay]: spec 0071's windows).
+            if (stopped || pay == null
+                    || !CostPicks.waitsForDone(max, chosen.size(), chosen.size() >= max || remaining.isEmpty())) {
+                break;
+            }
+            T back = askDone(kind, title, chosen, pay, min, max);
+            if (back == null) {
+                break;
+            }
+            chosen.remove(back);
+            remaining = CostPicks.left(options, chosen);
         }
         return chosen;
+    }
+
+    /**
+     * Spec 0175 (Decision 37) -- the last question of several picks: "Done"
+     * (or a pass, the same), or a take-back of one picked card, which is
+     * returned. Asked with the picks so far, as every pick question is.
+     */
+    private <T extends forge.game.GameEntity> T askDone(
+            String kind, String title, java.util.List<T> chosen, CostPicks.Pay pay, int min, int max) {
+        java.util.List<forge.game.card.Card> pickedCards = new java.util.ArrayList<>();
+        chosen.forEach(one -> pickedCards.add((forge.game.card.Card) one));
+        java.util.List<String> pickedIds = new java.util.ArrayList<>();
+        pickedCards.forEach(card -> pickedIds.add("card:" + card.getId()));
+        java.util.LinkedHashMap<String, String> labels = new java.util.LinkedHashMap<>();
+        labels.put(CostPicks.DONE, "Done");
+        host.offerPicking(CostPicks.picking(pay, pickedCards, player.getView(), min, max));
+        try {
+            String choice = host.gate().ask(actedForSeat, authorisedSeat, kind,
+                    CostPicks.answers(labels.keySet(), pickedIds), false, title,
+                    pending -> host.publishDecision(pending, labels));
+            forge.game.card.Card back = CostPicks.taken(choice, pickedCards);
+            if (back == null) {
+                return null;
+            }
+            for (T one : chosen) {
+                if (one == back) {
+                    return one;
+                }
+            }
+            return null;
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            return null;
+        }
     }
 
     /**

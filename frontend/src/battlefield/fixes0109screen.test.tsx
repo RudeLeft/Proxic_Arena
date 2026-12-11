@@ -223,7 +223,9 @@ describe("F-0109-A · the short window only while your own spell's big card show
       options: targets,
     });
     expect(title(c)).toBe("Choose up to one more target");
+    // Spec 0175 (Decision 36): "1 of 2" in the window, before the chosen line.
     expect(lines(c)).toEqual([
+      "1 of 2",
       "Chosen so far: Gryff Vanguard",
       "Choose a target creature that isn't a Vampire, Werewolf or Zombie.",
     ]);

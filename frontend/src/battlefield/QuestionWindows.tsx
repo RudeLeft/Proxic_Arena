@@ -25,6 +25,8 @@ import type { Geometry } from "./layout";
 import { ManaText, symbolUrl } from "./ManaCost";
 import { payMarks, payWords, type PayMark } from "./payPicks";
 import { PaySign, SIGN_COLOUR } from "./PaySign";
+import { PickGem } from "./PickGem";
+import { countLine, declineOf, doneOf, doneWords, pickCount, pickGems } from "./choosing";
 
 /** At most this many short choices in a bubble; more go to the tray. */
 export const BUBBLE_MOST = 6;
@@ -336,6 +338,9 @@ export function chosenWords(decision: Decision, board: Snapshot): string | null 
  * Amendment 17 (owner: option B) -- Done, once enough targets are
  * chosen: go on with them. A pass, which with enough chosen the game
  * reads as "no more"; backing out is the act button and Esc.
+ * Spec 0175 (Decision 37) -- every question needing several picks: the gold
+ * Done with the count ("Done with two targets", "Done with two cards"),
+ * sending the game's own Done when it waits for one at the count.
  */
 function DoneButton({
   decision,
@@ -346,27 +351,45 @@ function DoneButton({
   busy: boolean;
   onAnswer: (actionId: string | null) => void;
 }) {
-  const t = decision.arrange?.targets;
-  if (decision.kind !== "chooseTargetsFor" || !t?.enough) return null;
-  const n = t.chosen.length;
+  const done = doneOf(decision);
+  if (!done) return null;
   return (
     <button
       type="button"
       className="gs-win-btn gs-win-btn-main gs-targets-done"
+      data-done={done.actionId ?? "pass"}
       disabled={busy}
-      onClick={() => onAnswer(null)}
+      onClick={() => onAnswer(done.actionId)}
     >
       {/* Spec 0113 (W1-025): "Done with two targets", no " · ". */}
-      {n === 0
-        ? "Done with no target"
-        : `Done with ${n === 1 ? "one target" : countWords(n, "target")}`}
+      {doneWords(done)}
     </button>
   );
 }
 
+/**
+ * Spec 0175 (Decision 36) -- "1 of 2" in the window, each chosen one by its
+ * gem; and Amendment 17's "Chosen so far: ..." for targets.
+ */
 function ChosenLine({ decision, board }: { decision: Decision; board: Snapshot }) {
   const words = chosenWords(decision, board);
-  return words ? <p className="gs-win-prompt gs-targets-chosen">{words}</p> : null;
+  const count = pickCount(decision);
+  if (!words && !count) return null;
+  return (
+    <>
+      {count && (
+        <p className="gs-win-prompt gs-pick-count" data-pick-count={countLine(count)}>
+          {countLine(count)}
+        </p>
+      )}
+      {words && <p className="gs-win-prompt gs-targets-chosen">{words}</p>}
+    </>
+  );
+}
+
+/** Spec 0175 -- a Done that is a pass stands in for the window's "Pass": one way to go on. */
+function passUnlessDone(decision: Decision, word: string | null): string | null {
+  return doneOf(decision)?.actionId === null ? null : word;
 }
 
 /** "Pass", or what backing out undoes ("Cancel Lightning Bolt"). */
@@ -530,12 +553,12 @@ export function TableQuestionWindow(props: Common) {
   // Spec 0109, item 5 (canvas "5", option A) -- beside your own spell's big
   // card the card says what it does: the window says only what to do.
   const short = words !== null && shortTargetWindow(decision, board);
-  const decline =
-    words?.decline &&
-    decision.arrange?.targets?.cancel &&
-    decision.arrange.targets.chosen.length === 0
-      ? { word: words.decline, id: decision.arrange.targets.cancel }
-      : null;
+  // Spec 0175 (Decision 37) -- one "no": a "may" trigger's decline, named for
+  // the effect, only where the game lets it be declined (`may` and `cancel`).
+  const declineId = declineOf(decision);
+  const decline = declineId
+    ? { word: words?.decline ?? `Don't use ${name ?? "it"}`, id: declineId }
+    : null;
   return (
     <Bubble
       anchor={props.anchor}
@@ -572,7 +595,11 @@ export function TableQuestionWindow(props: Common) {
               {decline.word}
             </button>
           )}
-          <PassButton word={props.passWord} busy={busy} onPass={() => onAnswer(null)} />
+          <PassButton
+            word={passUnlessDone(decision, props.passWord)}
+            busy={busy}
+            onPass={() => onAnswer(null)}
+          />
         </>
       }
     >
@@ -626,6 +653,7 @@ export function PickedTile({
   named,
   busy,
   onAnswer,
+  gem,
 }: {
   card: SnapshotCard;
   mark: PayMark;
@@ -636,6 +664,8 @@ export function PickedTile({
   named?: boolean;
   busy: boolean;
   onAnswer: (actionId: string) => void;
+  /** Spec 0175 (Decision 36) -- its gold gem number, in the order chosen. */
+  gem?: number | undefined;
 }) {
   return (
     <button
@@ -651,6 +681,7 @@ export function PickedTile({
     >
       <BigCard card={card} artUrl={artUrl} small={small ?? false} />
       <PaySign tone={mark.tone} />
+      {gem !== undefined && <PickGem n={gem} />}
       {named && <span className="gs-win-tile-name">{card.name}</span>}
     </button>
   );
@@ -725,7 +756,11 @@ export function ChoiceWindow(props: Common) {
   const pass = (
     <>
       <DoneButton decision={decision} busy={busy} onAnswer={onAnswer} />
-      <PassButton word={props.passWord} busy={busy} onPass={() => onAnswer(null)} />
+      <PassButton
+        word={passUnlessDone(decision, props.passWord)}
+        busy={busy}
+        onPass={() => onAnswer(null)}
+      />
     </>
   );
   const colours = choices.length > 0 && choices.every((o) => colourSymbol(o.label) !== null);
@@ -747,7 +782,10 @@ export function ChoiceWindow(props: Common) {
     </ul>
   );
 
-  if (fitsBubble(choices, board)) {
+  // Spec 0175 -- picks held in a tray wait for Done there (the picked tiles
+  // stay, a click takes one back), even with nothing left to choose.
+  const holding = (decision.picking?.picked.length ?? 0) > 0;
+  if (fitsBubble(choices, board) && !holding) {
     return (
       <Bubble
         anchor={props.anchor}
@@ -821,6 +859,7 @@ export function ChoiceWindow(props: Common) {
     (c) => c.id,
   );
   const tiles = withPicked(shown, (o) => o.objectId, [...marks.keys()], boardOrder);
+  const gems = pickGems(decision);
   // Many cards (Escape's graveyard of eleven): smaller cards, as the search
   // tray's, and they scroll under the title and question, which stay put.
   const smallTiles = tiles.length > 4;
@@ -866,6 +905,7 @@ export function ChoiceWindow(props: Common) {
                     small={smallTiles}
                     busy={busy}
                     onAnswer={onAnswer}
+                    gem={gems.get(t.picked)}
                   />
                 </li>
               );
@@ -899,6 +939,7 @@ export function ChoiceWindow(props: Common) {
           ))}
         </ul>
       )}
+      <ChosenLine decision={decision} board={board} />
       {hint && (
         <p className="gs-win-prompt">
           <ManaText text={hint} />

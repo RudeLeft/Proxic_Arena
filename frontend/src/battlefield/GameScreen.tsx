@@ -109,6 +109,8 @@ import { preparedMarkBox } from "./copies";
 import { clickOn, PRIORITY_KIND, questionOf, type Question } from "./interaction";
 import { DISCARD_KIND, discardCount, discardWords, togglePick } from "./discard";
 import { NO_MARKS, PAY_HOLD_MS, payMarks, withPick, withoutPick, type PayMark } from "./payPicks";
+import { PickGem } from "./PickGem";
+import { actCancel, doneOption, gemNumbers } from "./choosing";
 import { BURST_MS, LoadingRing, useVortexHandover } from "./LoadingRing";
 import { stackSpotBoxes } from "./effects";
 import { OPPONENT_HAND_ORIGIN, type Box, type Geometry } from "./layout";
@@ -1938,6 +1940,13 @@ export function GameScreen({
     });
   }, [discarding]);
   const pickedNow = useMemo(() => new Set(discardPick), [discardPick]);
+  // Spec 0175 (Decision 36) -- the gold gems: the targets chosen, the cards
+  // picked (held between a pick and the next question, as their signs are)
+  // and the cards picked to discard, numbered in the order chosen.
+  const gems = useMemo(
+    () => gemNumbers([...chosenTargets, ...payPicks.keys(), ...discardPick]),
+    [chosenTargets, payPicks, discardPick],
+  );
   const discardButton =
     discarding && board && !answeredForYou
       ? {
@@ -2131,11 +2140,11 @@ export function GameScreen({
   // 2026-10-22). Spec 0170 (Decision 22): fifth in the Escape order, so an
   // open close-up, the game menu, a plate pop-out or the action pop-up takes
   // the press instead (keys.ts decides; typing never reaches here).
+  // Spec 0175 (Decision 37): only where backing out is legal, never beside a "may"'s decline.
   const cancellable =
     !!decision &&
     !!question &&
-    CANCEL_KINDS.has(decision.kind) &&
-    question.canPass &&
+    actCancel(decision, CANCEL_KINDS.has(decision.kind) && question.canPass) &&
     game.awaiting === null;
   useKeyOwner("Escape", ESCAPE_ORDER.cancel, cancellable, () =>
     // Amendment 17: a target question's own cancel, else a pass.
@@ -2768,6 +2777,19 @@ export function GameScreen({
     if (question.listed.length <= 3 && onBoardCount > 0) {
       return <TableQuestionWindow key={decision.decisionId} {...common} />;
     }
+    // Spec 0175 (Decision 37) -- the count reached, waiting for Done: the same
+    // window as the picks before it, while they are on the table (targets, and
+    // cards picked on the battlefield); a tray's picks keep their tray.
+    if (
+      doneOption(decision) &&
+      question.listed.length === 0 &&
+      (decision.kind === "chooseTargetsFor" ||
+        (decision.picking?.picked ?? []).every((p) =>
+          board.battlefield.some((c) => c.id === p.objectId),
+        ))
+    ) {
+      return <TableQuestionWindow key={decision.decisionId} {...common} />;
+    }
     return <ChoiceWindow key={decision.decisionId} {...common} />;
   };
   const objectName = (id: string) => nameOf(board, id);
@@ -2885,6 +2907,7 @@ export function GameScreen({
                 : null
             }
             chosenTargets={chosenTargets}
+            gems={gems}
             payPicks={payPicks}
             turnNow={{ turn: board.turn, activeSeat: board.activeSeat, phase: board.phase }}
             lit={lit}
@@ -2984,8 +3007,8 @@ export function GameScreen({
                 cancel={
                   decision &&
                   question &&
-                  CANCEL_KINDS.has(decision.kind) &&
-                  question.canPass &&
+                  // Spec 0175 (Decision 37): one "no", and Cancel only where legal.
+                  actCancel(decision, CANCEL_KINDS.has(decision.kind) && question.canPass) &&
                   !listOpen
                     ? { ...cancelWords(decision.about), answer: question.cancel }
                     : null
@@ -4244,12 +4267,20 @@ function plateChoice(
   seat: number,
   question: Question | null,
   aim: ReadonlySet<string> | null | undefined,
-): { choosable: boolean; chosenTarget: boolean; libTopChoosable: boolean } {
+): {
+  choosable: boolean;
+  chosenTarget: boolean;
+  chosenGem: number | null;
+  libTopChoosable: boolean;
+} {
   const id = `player:${seat}`;
   const libTop = (board.libraryTop ?? []).find((c) => c.seat === seat);
+  const at = question?.chosen.indexOf(id) ?? -1;
   return {
     choosable: Boolean(question?.onBoard.has(id) || aim?.has(id)),
-    chosenTarget: question?.chosen.includes(id) ?? false,
+    chosenTarget: at >= 0,
+    // Spec 0175 (Decision 36) -- its gold gem number (targets are numbered first, choosing.ts).
+    chosenGem: at >= 0 ? at + 1 : null,
     libTopChoosable: !!libTop && Boolean(question?.onBoard.has(libTop.id)),
   };
 }
@@ -4263,6 +4294,7 @@ function SeatBlockView({
   link = null,
   choosable,
   chosenTarget,
+  chosenGem = null,
   libTopChoosable,
   busy,
   onPick,
@@ -4281,6 +4313,8 @@ function SeatBlockView({
   choosable: boolean;
   /** Amendment 17: already chosen as a target of the spell being cast. */
   chosenTarget: boolean;
+  /** Spec 0175 (Decision 36) -- that target's gold gem number. */
+  chosenGem?: number | null;
   /** The library's top card on view can be chosen. */
   libTopChoosable: boolean;
   busy: boolean;
@@ -4444,11 +4478,15 @@ function SeatBlockView({
             )}
           </span>
           <span className="gs-life-n">{life}</span>
-          {chosenTarget && (
-            <span className="gs-life-target" aria-hidden="true">
-              Target
-            </span>
-          )}
+          {/* Spec 0175 (Decision 36) -- chosen: the gold gem, never a word tag. */}
+          {chosenTarget &&
+            (chosenGem !== null ? (
+              <PickGem n={chosenGem} />
+            ) : (
+              <span className="gs-life-target" aria-hidden="true">
+                Target
+              </span>
+            ))}
         </button>
       </div>
       {/* Spec 0125, item 2 (A) -- "prevent the next N": the pale badge at the shield's lower right. */}

@@ -303,6 +303,7 @@ import {
 import { GHOST_AT as UMBRA_GHOST_AT, umbraGhostBox, umbraMarks, umbraTimes } from "./umbra";
 import { payWords, type PayMark, type PayTone } from "./payPicks";
 import { PaySign } from "./PaySign";
+import { PickGem } from "./PickGem";
 import {
   BADGE_FLOOR,
   CardBadges,
@@ -856,6 +857,12 @@ interface BoardBaseProps {
   /** Phase 9 Amendment 17 -- the targets already chosen for the spell
    * being cast: a TARGET tag, so the player sees what is picked. */
   chosenTargets?: ReadonlySet<string>;
+  /**
+   * Spec 0175 (Decision 36) -- every chosen card's gold gem number, in the
+   * order chosen (choosing.ts `pickGems`: targets, picks, discards). Drawn
+   * from the question alone, so only the asking player ever sees one.
+   */
+  gems?: ReadonlyMap<string, number>;
   /** Spec 0070 -- the cards picked so far to pay a cost: a Ribbon each (a
    * tap leans); a click on one takes it back. */
   payPicks?: ReadonlyMap<string, PayMark>;
@@ -2393,6 +2400,8 @@ interface Marks {
   words: string[];
   marks: number;
   chosen: boolean;
+  /** Spec 0175 -- its gold gem number when chosen. */
+  gem: number | undefined;
   targeted: boolean;
   /** Spec 0100, item 7 -- targeted by the other player's spell or ability. */
   theirs: boolean;
@@ -2599,13 +2608,20 @@ function tableCard(k: TableCardKey): { drawn: Drawn; content: ReactNode } {
               room={{
                 pile: count > 1,
                 mana: Boolean(lead.makes && lead.makes.length > 0 && !lead.faceDown),
-                state: Boolean(k.act.chosen || lead.blocking || lead.attacking || lead.tapped),
+                state: Boolean(
+                  (k.act.chosen && k.act.gem === undefined) ||
+                  lead.blocking ||
+                  lead.attacking ||
+                  lead.tapped,
+                ),
                 zzz: sick(lead),
                 zone: Boolean(lead.sector || lead.sprocket),
               }}
             />
-            {k.act.chosen ? (
+            {k.act.chosen && k.act.gem === undefined ? (
               // Phase 9 Amendment 17: already chosen for the spell being cast.
+              // Spec 0175 (Decision 36; Standard 6 item 8): the gold gem
+              // stands for it whenever the pick has its number.
               <span className="bf-state bf-state-target">Target</span>
             ) : lead.blocking ? (
               // Phase 10 A-12: blue, on a blocker standing facing its attacker.
@@ -2659,6 +2675,9 @@ function tableCard(k: TableCardKey): { drawn: Drawn; content: ReactNode } {
             // card's corner (beside the card, which clips its edge); no words.
             <PaySign tone={k.act.pay.tone} />
           )}
+          {/* Spec 0175 (Decision 36) -- chosen: the gold gem with its number,
+            beside the card on its top left, as the pay sign is. */}
+          {k.act.gem !== undefined && <PickGem n={k.act.gem} />}
           {/* Amendment 13 (item 10): the seal hangs over the card's corner, so
             it sits beside the card, which clips what crosses its edge. */}
           {k.act.marks > 0 && (
@@ -2907,6 +2926,7 @@ function handCard(k: HandCardKey): { drawn: Drawn; content: ReactNode } {
           <CardFace {...drawn} />
         </button>
         {handBreathes && <Breath />}
+        {k.act.gem !== undefined && <PickGem n={k.act.gem} corner="top" />}
         {k.act.pay ? (
           <PaySign tone={k.act.pay.tone} corner="top-left" />
         ) : (
@@ -3620,6 +3640,7 @@ export function Board({
   picked,
   liftHand = null,
   chosenTargets,
+  gems,
   payPicks,
   turnNow = null,
   lit,
@@ -4060,8 +4081,10 @@ export function Board({
       const marks = marked ? ids.filter((one) => marked.includes(one)).length : 0;
       const isPicked = ids.some((one) => picked?.has(one));
       const pay = ids.map((one) => payPicks?.get(one)).find((mark) => mark !== undefined);
+      // Spec 0175 (Decision 36) -- chosen: a gold edge and the gold gem.
+      const gem = ids.map((one) => gems?.get(one)).find((n) => n !== undefined);
       return {
-        className: `${canChoose && !dim ? " bf-choosable" : ""}${isSelected ? " bf-selected" : ""}${dim ? " bf-unpayable" : ""}${isTargeted ? " bf-targeted" : ""}${isLifted ? " bf-lifted" : ""}${isChosen ? " bf-chosen-target" : ""}${marks ? " bf-marked" : ""}${isLit ? " bf-lit" : ""}${isPicked ? " bf-picked" : ""}${pay ? ` bf-pay-picked bf-pay-${pay.tone}` : ""}`,
+        className: `${gem !== undefined ? " bf-gem-chosen" : ""}${canChoose && !dim ? " bf-choosable" : ""}${isSelected ? " bf-selected" : ""}${dim ? " bf-unpayable" : ""}${isTargeted ? " bf-targeted" : ""}${isLifted ? " bf-lifted" : ""}${isChosen ? " bf-chosen-target" : ""}${marks ? " bf-marked" : ""}${isLit ? " bf-lit" : ""}${isPicked ? " bf-picked" : ""}${pay ? ` bf-pay-picked bf-pay-${pay.tone}` : ""}`,
         words: [
           isPicked ? "chosen to discard" : "",
           pay ? payWords(pay) : "",
@@ -4075,6 +4098,7 @@ export function Board({
         ],
         marks,
         chosen: isChosen,
+        gem,
         // Spec 0088 (Q5 C) -- the sight corners go on it.
         targeted: isTargeted,
         // Spec 0100, item 7 -- in the other player's blue-violet.
@@ -4092,6 +4116,7 @@ export function Board({
           "data-marked": marks ? String(marks) : undefined,
           "data-unpayable": dim ? "true" : undefined,
           "data-chosen-target": isChosen ? "true" : undefined,
+          "data-gem": gem !== undefined ? String(gem) : undefined,
           "data-lit": isLit ? "true" : undefined,
           "data-picked": isPicked ? "true" : undefined,
           "data-pay-picked": pay ? pay.word : undefined,
@@ -4110,6 +4135,7 @@ export function Board({
     marked,
     picked,
     chosenTargets,
+    gems,
     payPicks,
     lit,
     targeted,
@@ -10375,6 +10401,8 @@ export function Board({
             >
               {/* Spec 0088 (Q5 C) -- a spell a spell targets (Counterspell's) wears the corners too. */}
               {a.targeted && <Sight theirs={a.theirs} />}
+              {/* Spec 0175 (Decision 36) -- a spell chosen as a target: its gold gem. */}
+              {a.gem !== undefined && <PickGem n={a.gem} />}
               <button
                 type="button"
                 className={`bf-card bf-stack-card bf-look-artifact${i === 0 ? " bf-stack-top" : ""}${whose}${a.className}${a.breathing && !a.pay && !a.still ? " bf-breathes" : ""}`}

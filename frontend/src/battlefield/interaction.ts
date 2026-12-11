@@ -20,6 +20,7 @@
 //   library) are listed, so every answer stays reachable (§7.29, §7.33).
 
 import type { Decision, DecisionOption } from "../match";
+import { isDoneId } from "./choosing";
 
 /** Forge's main question: what to do with priority. */
 export const PRIORITY_KIND = "chooseSpellAbilityToPlay";
@@ -63,7 +64,11 @@ export function questionOf(decision: Decision, visible: ReadonlySet<string>): Qu
   const splits = decision.options.flatMap((o) =>
     o.fight?.attacker ? [{ attacker: o.fight.attacker, actionId: o.actionId }] : [],
   );
-  const options = decision.options.filter((option) => option.actionId !== cancel && !option.fight);
+  // Spec 0175 (Decision 37) -- Done is the window's gold Done button
+  // (choosing.ts `doneOf`), never a card's action or a listed choice.
+  const options = decision.options.filter(
+    (option) => option.actionId !== cancel && !option.fight && !isDoneId(option.actionId),
+  );
   const onBoard = new Map<string, DecisionOption[]>();
   for (const option of options) {
     if (option.objectId && visible.has(option.objectId)) {

@@ -1,0 +1,160 @@
+// Spec 0175 (Phase 12 Standard 4, step 2; Decisions 36, 37 and 39) -- the
+// choosing look and the click / Done rules, in one place.
+//
+//   Decision 36  One choosing look: soft gold glow = you can choose it (the
+//                board's breath, unchanged); chosen = a gold edge and a faceted
+//                GOLD GEM with its number (1, 2, 3 in the order chosen), and
+//                "1 of 2" in the window. A second click on a chosen card takes
+//                it back wherever the game holds the pick (costs, the cards a
+//                window picks several of, discards); targets and tapped lands
+//                are a later step.
+//   Decision 37  One pick needed: the click answers. Several or "up to": a gold
+//                Done with the count, never sent at the count by itself (the
+//                game asks for Done, "picks:done" / a cost's "cost:done"). One
+//                "no": a "may" trigger's decline in its window, otherwise
+//                Cancel on the act button only where backing out is legal (a
+//                trigger that must happen has none: the game sends no cancel).
+//   Decision 39  The waiting player sees the card ringed (spec 0173); the picks
+//                travel only on the question, which only the asker is sent, so
+//                the gems are drawn from the question alone and never on their
+//                screen.
+//
+// Pure: what is chosen, how many are needed, and what ends the question are
+// the game's (the question's `arrange.targets`, `picking`, options); the page
+// only draws them (UI-001).
+
+import type { Decision, DecisionOption } from "../match";
+import { countWords, numberWord } from "../words";
+
+/** The answers that end a question needing several picks (worker CostPicks.DONE, MatchCostDecision). */
+export function isDoneId(actionId: string): boolean {
+  return actionId === "picks:done" || actionId === "cost:done";
+}
+
+/** No gems: one map, so "none" is never a new object (spec 0131). */
+export const NO_GEMS: ReadonlyMap<string, number> = new Map();
+
+/**
+ * Each chosen object's gem number, 1 first, in the order chosen: a target
+ * question's chosen targets, a pick question's picks, then [discards] (the
+ * hand cards picked to discard to hand size, held by the page until sent).
+ */
+export function pickGems(
+  decision: Decision | null | undefined,
+  discards: readonly string[] = [],
+): ReadonlyMap<string, number> {
+  return gemNumbers([
+    ...(decision?.kind === "chooseTargetsFor" ? (decision.arrange?.targets?.chosen ?? []) : []),
+    ...(decision?.picking?.picked.map((p) => p.objectId) ?? []),
+    ...discards,
+  ]);
+}
+
+/** The gem numbers of [ids], already in the order chosen: 1 first, a repeat keeps its first number. */
+export function gemNumbers(ids: readonly string[]): ReadonlyMap<string, number> {
+  if (ids.length === 0) return NO_GEMS;
+  const out = new Map<string, number>();
+  for (const id of ids) if (!out.has(id)) out.set(id, out.size + 1);
+  return out;
+}
+
+/** "1 of 2": how many are chosen of how many the question needs, or null for one pick. */
+export interface PickCount {
+  n: number;
+  of: number;
+}
+
+export function pickCount(decision: Decision | null | undefined): PickCount | null {
+  if (!decision) return null;
+  const t = decision.arrange?.targets;
+  if (decision.kind === "chooseTargetsFor" && t) {
+    const of = t.chosen.length + Math.max(0, t.more);
+    return of > 1 ? { n: t.chosen.length, of } : null;
+  }
+  const picking = decision.picking;
+  if (picking?.most !== undefined && picking.most > 1) {
+    return { n: picking.picked.length, of: picking.most };
+  }
+  return null;
+}
+
+/** Decision 33: digits for progress -- "1 of 2". */
+export function countLine(count: PickCount): string {
+  return `${count.n} of ${count.of}`;
+}
+
+/** The game's Done answer on this question, when it offers one. */
+export function doneOption(decision: Decision | null | undefined): DecisionOption | null {
+  return decision?.options.find((o) => isDoneId(o.actionId)) ?? null;
+}
+
+/**
+ * A "may" trigger's one "no" (Decision 37): its decline, while nothing is
+ * chosen -- the target question's own cancel answer, which the game sends
+ * only where backing out is legal. Null for anything else.
+ */
+export function declineOf(decision: Decision | null | undefined): string | null {
+  const t = decision?.kind === "chooseTargetsFor" ? decision.arrange?.targets : null;
+  return t?.may && t.cancel && t.chosen.length === 0 ? t.cancel : null;
+}
+
+/**
+ * The window's gold Done (Decision 37): the answer it sends (null = a pass,
+ * which with enough chosen the game reads as "no more"), how many are chosen,
+ * and what they are. Null when there is no Done: one pick needed, nothing
+ * chosen yet where the minimum is above none, or a "may" whose one "no" is
+ * its decline.
+ */
+export interface Done {
+  actionId: string | null;
+  n: number;
+  noun: "target" | "card";
+}
+
+export function doneOf(decision: Decision | null | undefined): Done | null {
+  if (!decision) return null;
+  const offered = doneOption(decision);
+  if (decision.kind === "chooseTargetsFor") {
+    const t = decision.arrange?.targets;
+    if (!t) return offered ? { actionId: offered.actionId, n: 0, noun: "target" } : null;
+    if (offered) return { actionId: offered.actionId, n: t.chosen.length, noun: "target" };
+    if (!t.enough) return null;
+    // One "no": with nothing chosen, a "may" declines rather than going on with none.
+    if (t.chosen.length === 0 && declineOf(decision)) return null;
+    return { actionId: null, n: t.chosen.length, noun: "target" };
+  }
+  const n = decision.picking?.picked.length ?? 0;
+  if (offered) return { actionId: offered.actionId, n, noun: "card" };
+  // "Up to" picks a window holds (spec 0071), before the count: a pass with
+  // some chosen goes on with them. A cost's pass backs out instead: no Done.
+  if (decision.picking && n > 0 && !decision.mandatory && !decision.kind.startsWith("Cost")) {
+    return { actionId: null, n, noun: "card" };
+  }
+  return null;
+}
+
+/** "Done with two targets", "Done with one card", "Done with no target". */
+export function doneWords(done: Done): string {
+  if (done.n === 0) return `Done with no ${done.noun}`;
+  return `Done with ${done.n === 1 ? `one ${done.noun}` : countWords(done.n, done.noun)}`;
+}
+
+/**
+ * Whether the act button may say Cancel (and Esc cancel) on this question,
+ * given today's rule for it (`legacy`: a backing-out kind the rules let
+ * pass). Decision 37: on a target question only when the game sent its
+ * cancel answer (never on a trigger that must happen), and never beside a
+ * "may"'s own decline (one "no").
+ */
+export function actCancel(decision: Decision | null | undefined, legacy: boolean): boolean {
+  if (!legacy || !decision) return false;
+  if (decision.kind !== "chooseTargetsFor") return true;
+  const t = decision.arrange?.targets;
+  if (!t) return true;
+  return t.cancel !== null && declineOf(decision) === null;
+}
+
+/** What a screen reader hears on a chosen card: "chosen 1 of 2" or "chosen first". */
+export function gemWords(n: number, count: PickCount | null): string {
+  return count ? `chosen ${n} of ${count.of}` : `chosen ${numberWord(n)}`;
+}

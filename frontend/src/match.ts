@@ -219,6 +219,12 @@ export interface DecisionPicking {
   lean: boolean;
   /** In the order picked. */
   picked: { objectId: string; actionId: string; label: string }[];
+  /**
+   * Spec 0175 (Decision 36) -- how many the question needs, when the game
+   * says: at least `least`, at most `most` ("1 of 2" in the window).
+   */
+  least?: number;
+  most?: number;
 }
 
 /** Item 5 -- one attacker's combat damage, to split among its blockers. */
@@ -408,6 +414,12 @@ export interface TargetsLayout {
    */
   damage?: number;
   other?: boolean;
+  /**
+   * Spec 0175 (Decision 37) -- a trigger the player may decline (Forge's
+   * "may", OptionalDecider): its window's one "no" is the decline. From the
+   * game; a trigger that must happen has no `cancel` and no `may`.
+   */
+  may?: boolean;
 }
 
 /**
@@ -2757,7 +2769,15 @@ function asPicking(value: unknown): DecisionPicking | null {
           : [];
       })
     : [];
-  return { word, tone: asString(v["tone"]) ?? "other", lean: v["lean"] === true, picked };
+  const most = asNumber(v["most"]);
+  return {
+    word,
+    tone: asString(v["tone"]) ?? "other",
+    lean: v["lean"] === true,
+    picked,
+    // Spec 0175 -- the count, when the game gives it.
+    ...(most !== null && most > 0 ? { least: asNumber(v["least"]) ?? 0, most } : {}),
+  };
 }
 
 function asFight(value: unknown): DamageFight | null {
@@ -2839,6 +2859,7 @@ function asTargets(value: unknown): TargetsLayout | null {
     ...(v["mode"] === true ? { mode: true } : {}),
     ...((asNumber(v["damage"]) ?? 0) > 0 ? { damage: asNumber(v["damage"])! } : {}),
     ...(v["other"] === true ? { other: true } : {}),
+    ...(v["may"] === true ? { may: true } : {}),
   };
 }
 
