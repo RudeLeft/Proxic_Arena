@@ -357,6 +357,32 @@ test("the same card leaves the stack (resolved, countered, a creature landing) a
     journeys: {} as Record<string, Journey | null>,
   };
   const seat = (page: Page) => (page === host ? "host" : "guest");
+  /**
+   * Spec 0184b -- every stack card drawn solid on both pages, and no casting
+   * card in flight: the journey starts from a landed stack card. (A pass
+   * while the card still flew made "lands" start at the table, 3 frames.)
+   */
+  const landedOnBoth = async () => {
+    for (const page of [host, guest]) {
+      const ok = await page
+        .evaluate(() => {
+          if (document.querySelector(".gs-cast")) return false;
+          const cards = [...document.querySelectorAll('button[data-zone="stack"]')];
+          return (
+            cards.length > 0 &&
+            cards.every((el) => {
+              let o = 1;
+              for (let e: Element | null = el; e && e !== document.body; e = e.parentElement)
+                o *= Number(getComputedStyle(e).opacity);
+              return o > 0.99;
+            })
+          );
+        })
+        .catch(() => false);
+      if (!ok) return false;
+    }
+    return true;
+  };
   const startRecording = async () => {
     if (st.recording) return;
     st.recording = true;
@@ -666,9 +692,7 @@ test("the same card leaves the stack (resolved, countered, a creature landing) a
               (st.phase === "counter" && isHost && st.counterAimed && n === 2));
           // Not before its card has landed on the stack on both pages (the
           // journey is from the stack card, not from a casting card in flight).
-          const flying =
-            (await host.locator(".gs-cast").count()) + (await guest.locator(".gs-cast").count());
-          if (resolvingNow && !st.stripped && flying > 0) {
+          if (resolvingNow && !st.stripped && !(await landedOnBoth())) {
             await page.waitForTimeout(200);
             continue;
           }
@@ -689,7 +713,11 @@ test("the same card leaves the stack (resolved, countered, a creature landing) a
             await clickUnlessCombat(listed, isHost ? undefined : TARGETING);
           else if ((await main.count()) > 0)
             await clickUnlessCombat(main, isHost ? undefined : TARGETING);
-          else if ((await passButton(page).count()) > 0) await clickNow(passButton(page));
+          // Spec 0184b -- a question's Pass by name, never passButton's
+          // first: priority can arrive between the look above and this click,
+          // and its act button ("Resolve Pat's Raging Goblin") would then be
+          // first, passing before the journey's card had landed.
+          else await clickNow(panel.locator("button.gs-pass"));
           continue;
         }
 
@@ -717,6 +745,10 @@ test("the same card leaves the stack (resolved, countered, a creature landing) a
             (st.phase === "goblin" && isHost && st.cast) ||
             (st.phase === "shock" && !isHost && st.aimed) ||
             (st.phase === "counter" && isHost && st.counterAimed && onStack === 2);
+          if (resolving && !st.stripped && !(await landedOnBoth())) {
+            await page.waitForTimeout(200);
+            continue;
+          }
           if (resolving && !st.stripped) {
             st.stripped = true;
             await startRecording();

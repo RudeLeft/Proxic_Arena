@@ -119,3 +119,25 @@ The deck is `protocol/fixtures/stack-leave-deck` (CI builds the package).
   the plaque and the ability's pips showed together, and they never overlapped.
 - Frames and screenshots are kept in `local/notes/phase-12/shots/0184/` (git-ignored), with
   contact sheets `0184-strip-*.jpg`.
+
+## 0184b: the "lands" journey failing (2026-12-11)
+
+- **What failed.** From 0181c's runs on, "host: lands" failed on every run: the stack card was
+  seen for about 3 frames and the table card started at its own place, about 670 px off.
+  The same failure came with 0181c's change switched off, so it was not from 0181c.
+- **The cause was the test, not the page.** A debug run logged the host's clicks. The bot's
+  "not my move" branch looked for priority and found none. A moment later the Goblin reached
+  the stack, and the branch's `passButton(page)` click took the first act button, which was by
+  then "Resolve Pat's Raging Goblin". That passed while the guest's card was still flying in,
+  before the journey's stack card had landed. The guard on the resolving pass
+  (`.gs-cast` count) was never reached on that path.
+- **The fix is in `frontend/e2e/match-stack-leave.spec.ts`:**
+  - the "not my move" branch clicks only a question's `button.gs-pass`;
+  - both resolving passes wait for `landedOnBoth()`: no casting card on either page, and every
+    stack card drawn solid on both.
+- **Product:** no change. The page offers Resolve while the card flies in, as it did when 0184
+  passed.
+- **Stack B:** three clean runs of `match-stack-leave.spec.ts`, the first with the frame strip.
+  The lands journey went stack then table, with a hand-over of 0 px, landedFirst true, and
+  about 30 frames moving. The strip is in `local/notes/phase-12/shots/0184b/strip/`
+  (`goblin-host-2849` to `-3910`).
