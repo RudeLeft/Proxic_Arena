@@ -20,6 +20,7 @@ import {
   discardIfAsked,
   lifeSettled,
   matchPanel,
+  passCombat,
   passOrAct,
   PRIORITY,
   sharedDeck,
@@ -70,6 +71,19 @@ test("a click with nothing asked selects and does not attack; a cancelled target
         const panel = matchPanel(page);
         // Spec 0061: discarding to hand size is pick, then Discard.
         if (await discardIfAsked(page)) continue;
+        // Nobody attacks or blocks in this game: combat is passed, by its own
+        // button. The catch-all below used to answer combat by clicking the
+        // first choosable card or life, skipping a creature whose WORDS said
+        // "attacking". Spec 0178 took the words off the card (a sigil now), so
+        // it clicked the creature (selects, Phase 9 W-14), the life (points it:
+        // attacking, still unsent, spec 0177), the creature again (takes it
+        // back), and so on, never the combat button: "Declare attackers"
+        // waited 120 s (CI run 48840692181, a hasty Raging Goblin before the
+        // cancel check was done; reproduced on stack B on turn 1).
+        if ((await panel.locator(".gs-combat").count()) > 0) {
+          await passCombat(page);
+          continue;
+        }
         const priority =
           (await panel
             .locator("button.gs-act:not(.gs-act-combat):not(.gs-act-cancel):not(.gs-act-discard)")
@@ -90,7 +104,11 @@ test("a click with nothing asked selects and does not attack; a cancelled target
             await click(idle);
             const card = panel.locator(`.bf-cards button[data-object-id="${id}"]`);
             await expect(card, "the click selects it").toHaveAttribute("data-selected", "true");
-            await expect(card, "and it does not attack").not.toContainText(/attacking/i);
+            // Spec 0178: attacking is a sigil and data-attacking, not a word on the card.
+            await expect(card, "and it does not attack").not.toHaveAttribute(
+              "data-attacking",
+              "true",
+            );
             await expect(
               panel.locator(
                 "button.gs-act:not(.gs-act-combat):not(.gs-act-cancel):not(.gs-act-discard)",
@@ -172,10 +190,11 @@ test("a click with nothing asked selects and does not attack; a cancelled target
             ".gs-question li button, .gs-win li button, .gs-combat li button",
           );
           // Not a creature already attacking or blocking: since spec 0042 a
-          // click on it takes it back, and the loop would never end.
-          const board = panel
-            .locator('.bf-cards button[data-choosable="true"], .gs-life.gs-choosable')
-            .filter({ hasNotText: /attacking|blocking/i });
+          // click on it takes it back, and the loop would never end. By its
+          // data-attacking / data-blocking: spec 0178 took the words off the card.
+          const board = panel.locator(
+            '.bf-cards button[data-choosable="true"]:not([data-attacking="true"]):not([data-blocking="true"]), .gs-life.gs-choosable',
+          );
           if ((await listed.count()) > 0) await clickUnless(listed, PRIORITY);
           else if ((await board.count()) > 0) await clickUnless(board, PRIORITY);
           else await click(passOrAct(page));
