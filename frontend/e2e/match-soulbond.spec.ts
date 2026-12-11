@@ -346,19 +346,15 @@ test("soulbond: the link mark on both cards on both pages; pointing lights the p
       }),
       "Tandem Lookout takes a real right-click",
     ).toBe(true);
-    const facts = host.locator(".gs-inspect .gs-inspect-facts");
-    await expect
-      .poll(
-        async () =>
-          host.evaluate(() =>
-            [...document.querySelectorAll(".gs-inspect .gs-inspect-facts dt")].map(
-              (dt) => `${dt.textContent} ${dt.nextElementSibling?.textContent ?? ""}`,
-            ),
-          ),
-        { timeout: 10_000 },
-      )
-      .toContain("Paired with Elder Cathar");
-    await expect(facts).toHaveCount(1);
+    // Spec 0187: the pair is the close-up's own "Paired" section, one line
+    // (the partner's picture, "Paired with Elder Cathar" and what it gives
+    // while paired); the old "Paired with" facts row is gone.
+    const paired = host.locator(
+      '.gs-inspect section.gs-cu-section[aria-label="Paired"] .gs-cu-link',
+    );
+    await expect(paired, "one Paired line").toHaveCount(1, { timeout: 10_000 });
+    await expect(paired.locator("b")).toHaveText("Paired with Elder Cathar");
+    await expect(host.locator(".gs-inspect .gs-inspect-facts")).toHaveCount(0);
     await host.screenshot({ path: join(SHOTS, "0111-4-close-up-host.png") });
     await host.keyboard.press("Escape");
   } finally {

@@ -263,7 +263,9 @@ test("the status tray's list says what things do, beside the tray; Space and Pee
     }
     // What each thing does.
     await expect(list).toContainText("You draw a card at the end of your turn");
-    await expect(list).toContainText("Venture into the Undercity each upkeep");
+    // Spec 0185: the initiative says what it means for the player, as the
+    // crown does: "You venture into the Undercity each upkeep."
+    await expect(list).toContainText("You venture into the Undercity each upkeep");
     await expect(list.locator(".gs-status-ring .gs-status-lit")).toHaveCount(2);
     await expect(list.locator(".gs-status-ring .gs-status-off")).toHaveCount(2);
     await expect(list).toContainText("Undercity: in Secret Entrance");

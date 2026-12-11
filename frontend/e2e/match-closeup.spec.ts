@@ -133,7 +133,15 @@ test("0187: the close-up's sections, one item per line, damage in orange, Turn o
     const WOLFIR = "card:9604";
     const PRIDEMATE = "card:9605";
     const SEEKER = "card:9606";
-    const otherArt = (base(1)["art"] ?? null) as string | null;
+    // The other face's picture: a hand card's picture that is NOT the
+    // Stormseeker's own (base(5)). base(1) was the same basic as base(5) in
+    // some deals (both Mountain or both Plains), so Turn over changed nothing
+    // to see (CI run 48856427537, "Browser tests (match 7/11)").
+    const otherArt =
+      hand
+        .map((c) => c["art"] as string | undefined)
+        .find((art) => art && art !== base(5)["art"]) ?? null;
+    expect(otherArt, "two different pictures in the hand").not.toBeNull();
     const table: Frame[] = [
       permanent(0, BEARS, {
         name: "Grizzly Bears",

@@ -166,12 +166,15 @@ test("counters, triggers and reveals say what happened", async ({ browser }) => 
             /^\d+$/,
           );
           await expect(chip).not.toContainText("+1/+1");
-          // Spec 0178: the badge's own note (what pointing at it says).
+          // Spec 0178: the badge's own note (what pointing at it says), in
+          // spec 0187's counter sentence (item 10, P-04): "A +1/+1 counter,
+          // the last from Ajani's Pridemate's trigger, when Pat gained 1 life
+          // (Soul Warden)".
           await expect(
             chip.locator('.bf-badge-at:has([data-counter="P1P1"])').first(),
           ).toHaveAttribute(
             "data-note",
-            /Ajani's Pridemate's trigger: .* gained 1 life \(Soul Warden\)/,
+            /the last from Ajani's Pridemate's trigger, when \S+ gained 1 life \(Soul Warden\)/,
           );
           await chip.hover(SOON).catch(() => undefined);
           await page.screenshot({ path: "test-results/seen/0045-counter.png" });

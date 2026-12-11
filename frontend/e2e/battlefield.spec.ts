@@ -999,17 +999,14 @@ test("lines and combat effects follow the game (Amendments 4 and 7)", async ({ p
       ...blocks
         .filter((b) => blocksOf(b.blocker) > 1 && !faces(b))
         .map((b) => `block ${b.blocker}>${b.attacker}`),
-      // Spec 0028: the pointed-at stack object's line, else the front one's;
-      // and every ability's faint line back to its permanent.
-      ...scene.stack
-        .filter((s) =>
-          scene.stack.some((x) => x.id === scene.pointedStack)
-            ? s.id === scene.pointedStack
-            : s === scene.stack[0],
-        )
-        .flatMap((s) =>
-          s.targets.map((t) => `target ${s.id}>${"player" in t ? `player:${t.player}` : t.object}`),
-        ),
+      // Spec 0181 (item 3, Decision 46 E3 A; it overturned spec 0028's "the
+      // pointed-at stack object's line, else the front one's"): every drawn
+      // stack item's lines, the one in focus bright and the rest faint (the
+      // script's piles are far under the eight drawn); and every ability's
+      // faint line back to its permanent.
+      ...scene.stack.flatMap((s) =>
+        s.targets.map((t) => `target ${s.id}>${"player" in t ? `player:${t.player}` : t.object}`),
+      ),
       ...scene.stack.filter((s) => s.source).map((s) => `source ${s.source}>${s.id}`),
     ];
     // A spell's target line is drawn once its stack card has landed, which
@@ -1088,11 +1085,15 @@ test("lines and combat effects follow the game (Amendments 4 and 7)", async ({ p
       }
     };
     checkEnds(atRest);
-    if (atRest.some((l) => l.from.startsWith("stack:")))
-      expect(
-        await page.locator("[data-stud]").count(),
-        `${what}: one stud, on the card whose arrows show`,
-      ).toBe(1);
+    // Spec 0181: each stack card with an arrow has its own stud (was one,
+    // on the one card whose arrows showed).
+    const aiming = new Set(
+      atRest.filter((l) => l.kind === "target" && l.from.startsWith("stack:")).map((l) => l.from),
+    );
+    expect(
+      await page.locator("[data-stud]").count(),
+      `${what}: a stud on each stack card whose arrows show`,
+    ).toBe(aiming.size);
 
     // Spec 0063: no badge or name pill; every drawn attacker -- blocked ones
     // and piles too -- draws its own arrow while pointed at (one per pile;
