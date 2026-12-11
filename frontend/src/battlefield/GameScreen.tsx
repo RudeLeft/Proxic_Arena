@@ -106,7 +106,7 @@ import {
 import { fanCards, pileGlows } from "./pileFan";
 import { sameProps } from "./sameProps";
 import { preparedMarkBox } from "./copies";
-import { clickOn, questionOf, type Question } from "./interaction";
+import { clickOn, PRIORITY_KIND, questionOf, type Question } from "./interaction";
 import { DISCARD_KIND, discardCount, discardWords, togglePick } from "./discard";
 import { NO_MARKS, PAY_HOLD_MS, payMarks, withPick, withoutPick, type PayMark } from "./payPicks";
 import { BURST_MS, LoadingRing, useVortexHandover } from "./LoadingRing";
@@ -221,7 +221,24 @@ import {
   SprocketWindow,
   binaryTitle,
 } from "./DiceWindows";
-import { anchorByCard, PeekFoot, usePeek, WindowFacts, type Anchor } from "./GameWindow";
+import {
+  askOf,
+  FarMarks,
+  notchStyle,
+  PeekFoot,
+  useMeasuredHeight,
+  usePeek,
+  WindowFacts,
+  type Anchor,
+} from "./GameWindow";
+import {
+  handSubjectId,
+  placeWindow,
+  subjectOf,
+  tableFor,
+  windowAsk,
+  type PointAsk,
+} from "./pointing";
 import { ConfirmWindow, CopyTargetWindow, OrderTray } from "./TriggerWindows";
 import {
   DamageTray,
@@ -2546,24 +2563,34 @@ export function GameScreen({
       {questionWindow(geometry)}
     </>
   );
+  // Spec 0173 (Decision 35) -- the other player's hand backs, for the
+  // windows' step 3 ("the rest"): covered only when nothing better fits.
+  const theirHand = (): Box[] =>
+    (data?.opponentHand ?? [])
+      .map((card) => atRef.current?.(card.id) ?? null)
+      .filter((b): b is Box => b !== null);
+  // Spec 0173 (Decision 35) -- the request for the question's window: its
+  // subject, what it keeps clear, and what it may cover when it must.
+  const questionAsk = (geometry: Geometry): PointAsk => {
+    const at = atRef.current;
+    const casting = castingAt(geometry);
+    return windowAsk({
+      subject: decision && board ? subjectOf(decision, board, at, casting) : null,
+      question,
+      board: board!,
+      geometry,
+      at,
+      casting,
+      extra: theirHand(),
+    });
+  };
   const questionWindow = (geometry: Geometry) => {
     if (!decision || !question || !board || answeredForYou) return null;
-    // Spec 0042: beside the card being cast, when one is.
-    // Spec 0057, item 6: else by the card asking, in the hand (above it) or
-    // on the battlefield (beside it); else by the stack.
-    const stackSpot = stackSpotBoxes(geometry, Math.max(1, board.stack.length))[0]!;
-    const middle = castingAt(geometry);
-    const anchor: Anchor = middle
-      ? castingWindowAnchor(
-          middle,
-          casting!.id,
-          question,
-          board,
-          geometry,
-          stackSpot,
-          atRef.current,
-        )
-      : askingCardAnchor(decision, question, board, geometry, stackSpot, atRef.current);
+    // Spec 0173 (Decision 35) -- ONE anchor for every pointing window: the
+    // card the question is about (the resolving stack card, the card the
+    // game names -- in the hand or on the battlefield, a trigger's source
+    // included -- or the casting card), and what the window keeps clear.
+    const anchor: Anchor = questionAsk(geometry);
     const common = {
       decision,
       question,
@@ -2851,6 +2878,12 @@ export function GameScreen({
             choosable={boardChoosable}
             marked={marked}
             picked={pickedNow}
+            liftHand={
+              // Spec 0173 (Decision 35) -- the hand card a window is about rises.
+              windowed && !answeredForYou && decision?.kind !== PRIORITY_KIND
+                ? handSubjectId(decision, board)
+                : null
+            }
             chosenTargets={chosenTargets}
             payPicks={payPicks}
             turnNow={{ turn: board.turn, activeSeat: board.activeSeat, phase: board.phase }}
@@ -3231,6 +3264,25 @@ export function GameScreen({
                       />
                     </div>
                   )}
+                  {(() => {
+                    // Spec 0173 (Decision 39) -- the card the other player is
+                    // choosing for, ringed on this screen (only what the
+                    // server says everyone can see; never a hidden card).
+                    const them = game.asking;
+                    const subject = them?.subject ?? null;
+                    if (!board || !subject || them?.seat == null) return null;
+                    if (!board.spectator && them.seat === board.seat) return null;
+                    const box = subject === "casting" ? castingAt(geometry) : at(subject);
+                    return box ? (
+                      <span
+                        key={`their-ring-${subject}`}
+                        className="gs-asking-ring gs-their-ring"
+                        data-subject={subject}
+                        aria-hidden="true"
+                        style={{ left: box.x, top: box.y, width: box.w, height: box.h }}
+                      />
+                    ) : null;
+                  })()}
                   {handOrder.map((id, i) => {
                     const box = at(id);
                     return box ? (
@@ -3258,7 +3310,28 @@ export function GameScreen({
                     // what it can't do now, greyed with why; or, for a card
                     // that can't be played, the reason, until clicked away.
                     <ActionPopup
-                      box={at(selected)}
+                      anchor={(() => {
+                        // Spec 0173 (Decision 43) -- beside its card, like every window.
+                        const box = at(selected);
+                        const casting = castingAt(geometry);
+                        return windowAsk({
+                          subject: box
+                            ? {
+                                id: selected,
+                                box,
+                                inHand: !!board?.hand.some((c) => c.id === selected),
+                              }
+                            : null,
+                          question: null,
+                          board,
+                          geometry,
+                          at,
+                          casting,
+                          extra: theirHand(),
+                          choosable: false,
+                        });
+                      })()}
+                      geometry={geometry}
                       name={objectName(selected)}
                       card={board ? cardOf(board, selected) : null}
                       artUrl={pictureUrl}
@@ -5142,15 +5215,10 @@ function Rail({
         {waiting.sub && <span className="gs-waiting-sub">{waiting.sub}</span>}
       </span>
     </div>
-  ) : (
-    <div className="gs-waiting gs-waiting-question" role="status">
-      <Coin emblem="ask" />
-      <span className="gs-act-text">
-        <span className="gs-waiting-word">Your answer</span>
-        <span className="gs-waiting-sub">Your choice is on the battlefield</span>
-      </span>
-    </div>
-  );
+  ) : // Spec 0173 (Decision 41, D7) -- a window holds the answer: the action
+  // button shows only Cancel where backing out is legal (the branch above),
+  // otherwise nothing -- never words saying the choice is on the battlefield.
+  null;
   // Spec 0058, item 5 -- nothing asked of you: the last button, for a moment.
   // Spec 0097, item 2 -- "Passing" is not held over the turn line: it goes as
   // the turn does.
@@ -5746,78 +5814,6 @@ export function combatWords(
 }
 
 /**
- * Spec 0068 -- the window of a question about the card being cast: beside
- * that card (always in one place), on whichever side covers
- * nothing the question needs clicked (anchorByCard); on its left, as
- * before, if neither side is clear. The card no longer moves out of the
- * window's way, so the window does: found in a real game, Swords to
- * Plowshares' window on the left hid the creature to exile. Spec 0110: the
- * card is at the stack's next slot now (castingStackBox), so its right is
- * the stack: left, then above it.
- */
-export function castingWindowAnchor(
-  middle: Box,
-  castingId: string,
-  question: Question | null,
-  board: Snapshot,
-  geometry: Geometry,
-  stackSpot: Box,
-  at: ((objectId: string) => Box | null) | null,
-): Anchor {
-  const avoid =
-    question && at
-      ? [...question.onBoard.keys()]
-          .filter((id) => id !== castingId && !board.hand.some((c) => c.id === id))
-          .map((id) => at(id))
-          .filter((b): b is Box => b !== null)
-      : [];
-  return anchorByCard({
-    card: middle,
-    inHand: false,
-    geometry,
-    stack: stackSpot,
-    avoid,
-    fallback: middle,
-    // Spec 0110 -- beside the stack its right is never clear: above it next.
-    orAbove: true,
-  });
-}
-
-/**
- * Spec 0057, item 6 (owner A) -- where a question's window sits: by the card
- * it is about when that card is in the hand or on the battlefield (the game
- * names it: `about.card`, for an ability or a card being played -- a
- * trigger or a spell is on the stack, and stays by it); otherwise by the
- * stack. Clear of whatever the question needs clicked.
- */
-export function askingCardAnchor(
-  decision: Decision,
-  question: Question | null,
-  board: Snapshot,
-  geometry: Geometry,
-  stackSpot: Box,
-  at: ((objectId: string) => Box | null) | null,
-): Anchor {
-  const about = decision.about;
-  const id = about?.card && (about.kind === "ability" || about.kind === "card") ? about.card : null;
-  const inHand = !!id && board.hand.some((c) => c.id === id);
-  const onField = !!id && board.battlefield.some((c) => c.id === id);
-  if (!id || (!inHand && !onField) || !at) return stackSpot;
-  const avoid = [...(question?.onBoard.keys() ?? [])]
-    .filter((other) => other !== id)
-    .map((other) => at(other))
-    .filter((b): b is Box => b !== null);
-  return anchorByCard({
-    card: at(id),
-    inHand,
-    geometry,
-    stack: stackSpot,
-    avoid,
-    fallback: stackSpot,
-  });
-}
-
-/**
  * Phase 9 W-16 (owner 2026-11-03, option A) -- what a card can do: its
  * picture and name once; each ability with its cost first and large (a
  * green +1, a red -3, mana), then its words; the abilities it can't use
@@ -5825,7 +5821,8 @@ export function askingCardAnchor(
  * Each choice keeps the game's whole line for a screen reader.
  */
 export function ActionPopup({
-  box,
+  anchor,
+  geometry,
   name,
   card,
   artUrl,
@@ -5837,7 +5834,9 @@ export function ActionPopup({
   onInspect,
   onClose,
 }: {
-  box: { x: number; y: number; w: number; h: number } | null;
+  /** Spec 0173 (Decision 43) -- its card and what it keeps clear (pointing.ts). */
+  anchor: Anchor;
+  geometry: Geometry;
   name: string;
   card: SnapshotCard | null;
   artUrl: (art: string) => string;
@@ -5855,17 +5854,13 @@ export function ActionPopup({
   useKeyOwner("Escape", ESCAPE_ORDER.actionPopup, true, onClose);
   const first = useRef<HTMLButtonElement | null>(null);
   useEffect(() => first.current?.focus({ preventScroll: true }), []);
-  // Centred on the card, but never past the board's edges (owner
-  // 2026-11-03): a card in the far-left column opens it fully on screen.
-  // Half the menu's 380px width, plus 8px (40px on the left, clear of the
-  // game chat's tab).
-  const style = box
-    ? {
-        left: `clamp(230px, ${box.x + box.w / 2}px, calc(100% - 198px))`,
-        top: box.y > 300 ? box.y - 12 : box.y + box.h + 12,
-        transform: box.y > 300 ? "translate(-50%, -100%)" : "translate(-50%, 0)",
-      }
-    : { left: "40%", top: "40%" };
+  // Spec 0173 (Decision 43, replacing the owner's 2026-11-03 "centred over
+  // the card") -- a window like any other: beside its card by Decision 35's
+  // order, its notch at the card with the same gap, never off the table.
+  const [self, height] = useMeasuredHeight();
+  const ask = askOf(anchor);
+  const placed = placeWindow(ask, { w: POPUP_W, h: height }, tableFor(geometry));
+  const style = { left: placed.x, top: placed.y, ...notchStyle(placed) };
   const cost = (c: string | null, kind: string | null) =>
     c ? (
       <span className={`gs-ab-cost gs-ab-${kind ?? "mana"}`} aria-hidden="true">
@@ -5875,148 +5870,158 @@ export function ActionPopup({
       <span className="gs-ab-cost gs-ab-none" aria-hidden="true" />
     );
   return (
-    <div
-      className={`gs-popup${peek ? " gs-win-peek" : ""}`}
-      role="dialog"
-      aria-label={`${name}: what it can do`}
-      style={style}
-    >
-      <div className="gs-popup-head">
-        {card?.art && !(card.faceDown && !card.known) && (
-          <img className="gs-popup-pic" src={artUrl(card.art)} alt="" draggable={false} />
+    <>
+      <FarMarks placed={placed} card={ask.card} peek={peek} />
+      <div
+        ref={self}
+        className={`gs-popup${peek ? " gs-win-peek" : ""}`}
+        role="dialog"
+        aria-label={`${name}: what it can do`}
+        data-side={placed.side}
+        data-step={placed.step}
+        style={style}
+      >
+        <span className="gs-bubble-pointer" aria-hidden="true" />
+        <div className="gs-popup-head">
+          {card?.art && !(card.faceDown && !card.known) && (
+            <img className="gs-popup-pic" src={artUrl(card.art)} alt="" draggable={false} />
+          )}
+          <span>
+            <span className="gs-popup-name">{name}</span>
+            {card?.types && <span className="gs-popup-count">{card.types}</span>}
+          </span>
+        </div>
+        {why && (
+          <p className="gs-popup-why" role="status">
+            <b>Not now.</b> <ManaText text={why} />
+          </p>
         )}
-        <span>
-          <span className="gs-popup-name">{name}</span>
-          {card?.types && <span className="gs-popup-count">{card.types}</span>}
-        </span>
-      </div>
-      {why && (
-        <p className="gs-popup-why" role="status">
-          <b>Not now.</b> <ManaText text={why} />
-        </p>
-      )}
-      {(options.length > 0 || notNow.length > 0) && (
-        <ul className="gs-popup-actions">
-          {/* Spec 0061, item 1 -- the play this card can't make now, first and
+        {(options.length > 0 || notNow.length > 0) && (
+          <ul className="gs-popup-actions">
+            {/* Spec 0061, item 1 -- the play this card can't make now, first and
               greyed, with why: its only choices throw it away. */}
-          {notNow
-            .filter((row) => row.use)
-            .map((row) => (
-              <li
-                key={row.label}
-                className="gs-ab-no gs-ab-use-no"
-                data-use={row.use}
-                aria-label={`${row.label}: ${row.why}`}
-              >
-                <span className="gs-ab-words">
-                  <span className="gs-ab-said gs-ab-title">{row.label}</span>
-                  <em className="gs-ab-why">{row.why}</em>
-                </span>
-              </li>
-            ))}
-          {playFirst(options).map((o, i) => {
-            const use = o.use ?? null;
-            if (use) {
-              // Spec 0057, item 5 -- play it (gold, the main choice), or
-              // throw it away for something (red: says what is lost).
-              const plays = use.kind === "land" || use.kind === "spell";
-              const price = use.cost ?? (plays ? o.cost : null);
+            {notNow
+              .filter((row) => row.use)
+              .map((row) => (
+                <li
+                  key={row.label}
+                  className="gs-ab-no gs-ab-use-no"
+                  data-use={row.use}
+                  aria-label={`${row.label}: ${row.why}`}
+                >
+                  <span className="gs-ab-words">
+                    <span className="gs-ab-said gs-ab-title">{row.label}</span>
+                    <em className="gs-ab-why">{row.why}</em>
+                  </span>
+                </li>
+              ))}
+            {playFirst(options).map((o, i) => {
+              const use = o.use ?? null;
+              if (use) {
+                // Spec 0057, item 5 -- play it (gold, the main choice), or
+                // throw it away for something (red: says what is lost).
+                const plays = use.kind === "land" || use.kind === "spell";
+                const price = use.cost ?? (plays ? o.cost : null);
+                return (
+                  <li key={o.actionId}>
+                    <button
+                      ref={i === 0 ? first : undefined}
+                      type="button"
+                      className={`gs-option gs-ab gs-ab-use ${plays ? "gs-ab-play" : "gs-ab-discard"}${
+                        o.payable ? "" : " gs-option-unpayable"
+                      }`}
+                      data-use={use.kind}
+                      aria-label={`${use.title}${price ? ` ${price}` : ""}${use.line ? `. ${use.line}` : ""}${
+                        o.payable ? "" : ", not enough mana right now"
+                      }`}
+                      disabled={busy}
+                      onClick={() => onChoose(o.actionId)}
+                    >
+                      <span className="gs-ab-words">
+                        <span className="gs-ab-said gs-ab-title">
+                          <ManaText text={plays || !price ? use.title : `${use.title}: ${price}`} />
+                          {plays && price && (
+                            <span className="gs-ab-use-cost">
+                              <ManaText text={price} />
+                            </span>
+                          )}
+                        </span>
+                        {use.line && (
+                          <span className="gs-ab-line">
+                            <ManaText text={use.line} />
+                          </span>
+                        )}
+                        {!o.payable && <em className="gs-ab-why">Not enough mana right now</em>}
+                      </span>
+                    </button>
+                  </li>
+                );
+              }
+              const parts = abilityParts(o.label ?? o.actionId, name);
               return (
                 <li key={o.actionId}>
                   <button
                     ref={i === 0 ? first : undefined}
                     type="button"
-                    className={`gs-option gs-ab gs-ab-use ${plays ? "gs-ab-play" : "gs-ab-discard"}${
-                      o.payable ? "" : " gs-option-unpayable"
-                    }`}
-                    data-use={use.kind}
-                    aria-label={`${use.title}${price ? ` ${price}` : ""}${use.line ? `. ${use.line}` : ""}${
-                      o.payable ? "" : ", not enough mana right now"
-                    }`}
+                    className={`gs-option gs-ab${o.payable ? "" : " gs-option-unpayable"}`}
+                    aria-label={`${o.label ? manaTextWords(o.label) : "This choice"}${o.payable ? "" : ", not enough mana right now"}`}
                     disabled={busy}
                     onClick={() => onChoose(o.actionId)}
                   >
+                    {cost(parts.cost, parts.kind)}
                     <span className="gs-ab-words">
-                      <span className="gs-ab-said gs-ab-title">
-                        <ManaText text={plays || !price ? use.title : `${use.title}: ${price}`} />
-                        {plays && price && (
-                          <span className="gs-ab-use-cost">
-                            <ManaText text={price} />
-                          </span>
-                        )}
+                      {/* Amendment 13 (item 4) -- one paragraph, symbols inline. */}
+                      <span className="gs-ab-said">
+                        <ManaText text={parts.text} />
                       </span>
-                      {use.line && (
-                        <span className="gs-ab-line">
-                          <ManaText text={use.line} />
-                        </span>
-                      )}
                       {!o.payable && <em className="gs-ab-why">Not enough mana right now</em>}
                     </span>
                   </button>
                 </li>
               );
-            }
-            const parts = abilityParts(o.label ?? o.actionId, name);
-            return (
-              <li key={o.actionId}>
-                <button
-                  ref={i === 0 ? first : undefined}
-                  type="button"
-                  className={`gs-option gs-ab${o.payable ? "" : " gs-option-unpayable"}`}
-                  aria-label={`${o.label ? manaTextWords(o.label) : "This choice"}${o.payable ? "" : ", not enough mana right now"}`}
-                  disabled={busy}
-                  onClick={() => onChoose(o.actionId)}
-                >
-                  {cost(parts.cost, parts.kind)}
-                  <span className="gs-ab-words">
-                    {/* Amendment 13 (item 4) -- one paragraph, symbols inline. */}
-                    <span className="gs-ab-said">
-                      <ManaText text={parts.text} />
-                    </span>
-                    {!o.payable && <em className="gs-ab-why">Not enough mana right now</em>}
-                  </span>
-                </button>
-              </li>
-            );
-          })}
-          {notNow
-            .filter((row) => !row.use)
-            .map((row) => {
-              const parts = abilityParts(row.label, name);
-              return (
-                <li
-                  key={row.label}
-                  className="gs-ab gs-ab-no"
-                  aria-label={`${row.label}: ${row.why}`}
-                >
-                  {cost(parts.cost, parts.kind)}
-                  <span className="gs-ab-words">
-                    <span className="gs-ab-said">
-                      <ManaText text={parts.text} />
-                    </span>
-                    <em className="gs-ab-why">{row.why}</em>
-                  </span>
-                </li>
-              );
             })}
-        </ul>
-      )}
-      <div className="gs-popup-foot">
-        <button
-          ref={options.length === 0 ? first : undefined}
-          type="button"
-          className="gs-link"
-          onClick={onInspect}
-        >
-          Look closer
-        </button>
-        <button type="button" className="gs-link" onClick={onClose}>
-          Close
-        </button>
+            {notNow
+              .filter((row) => !row.use)
+              .map((row) => {
+                const parts = abilityParts(row.label, name);
+                return (
+                  <li
+                    key={row.label}
+                    className="gs-ab gs-ab-no"
+                    aria-label={`${row.label}: ${row.why}`}
+                  >
+                    {cost(parts.cost, parts.kind)}
+                    <span className="gs-ab-words">
+                      <span className="gs-ab-said">
+                        <ManaText text={parts.text} />
+                      </span>
+                      <em className="gs-ab-why">{row.why}</em>
+                    </span>
+                  </li>
+                );
+              })}
+          </ul>
+        )}
+        <div className="gs-popup-foot">
+          <button
+            ref={options.length === 0 ? first : undefined}
+            type="button"
+            className="gs-link"
+            onClick={onInspect}
+          >
+            Look closer
+          </button>
+          <button type="button" className="gs-link" onClick={onClose}>
+            Close
+          </button>
+        </div>
       </div>
-    </div>
+    </>
   );
 }
+
+/** Spec 0173 -- the action pop-up's width (game.css `.gs-popup`). */
+const POPUP_W = 380;
 
 /**
  * Spec 0058, item 4 -- the note by a clicked card that has nothing to do

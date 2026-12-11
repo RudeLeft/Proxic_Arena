@@ -159,6 +159,13 @@ data class DecisionRequest(
      */
     val about: Map<String, String> = emptyMap(),
     /**
+     * Spec 0173 (Decision 35) -- the stack entry ("stack:N") this question
+     * belongs to while it resolves: the asking seat's window points at it,
+     * and every reader's waiting line names it ([subjectWord]). Public: the
+     * entry is on the stack for everyone.
+     */
+    val resolving: String? = null,
+    /**
      * Spec 0001 D3 — the cards the asking player is LOOKING at (a scry's,
      * a surveil's top cards), described as a snapshot describes a card to
      * that player. The worker built them for the asker alone; the server
@@ -498,6 +505,7 @@ interface DecisionAnnouncer {
         userId: java.util.UUID,
         seat: Int?,
         doing: String? = null,
+        subject: String? = null,
     ) = Unit
 
     companion object {

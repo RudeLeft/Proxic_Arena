@@ -2110,6 +2110,9 @@ public final class MatchController extends GeneratedControllerBase {
             // the player can tick them all at once.
             com.google.gson.JsonObject before = host.arrange();
             host.arranging(modesLayout(sa, remaining, chosen, min, num, allowRepeat, spentPawprint));
+            // Spec 0173 (Decision 35) -- which card the modes are for, so the
+            // window points at it (Abrade in the hand, lifted, before it is cast).
+            host.offerSubject(sa);
             try {
                 String choice =
                         host.gate().ask(

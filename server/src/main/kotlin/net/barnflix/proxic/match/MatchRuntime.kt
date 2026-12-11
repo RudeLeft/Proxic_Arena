@@ -358,5 +358,5 @@ fun askingFor(
 ): JsonObject? {
     val running = runtime.liveMatch(matchId) ?: return null
     val pending = running.pending()
-    return askingMessage(pending?.authorisedSeat, pending?.let(::doingWord))
+    return askingMessage(pending?.authorisedSeat, pending?.let(::doingWord), pending?.let(::subjectWord))
 }

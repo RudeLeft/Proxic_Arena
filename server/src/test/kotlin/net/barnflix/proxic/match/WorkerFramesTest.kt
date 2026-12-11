@@ -251,6 +251,23 @@ class WorkerFramesTest {
         assertTrue(!decisionMessage(request.copy(about = emptyMap())).toString().contains("about"))
     }
 
+    /** Spec 0173 (Decision 35) -- the resolving stack entry reaches the asking browser. */
+    @Test
+    fun `the stack entry a question belongs to reaches the browser`() {
+        val request =
+            readDecisionFrame(
+                frame(
+                    """
+                    {"decisionId":"7","actedForSeat":1,"authorisedSeat":1,"kind":"confirmAction",
+                     "stateVersion":"3","options":[],"resolving":"stack:12"}
+                    """.trimIndent(),
+                ),
+            )!!
+        assertEquals("stack:12", request.resolving)
+        assertTrue(decisionMessage(request).toString().contains("\"resolving\":\"stack:12\""))
+        assertTrue(!decisionMessage(request.copy(resolving = null)).toString().contains("resolving"))
+    }
+
     /** Spec 0001 D3 -- the cards a surveil shows reach the asked player, as sent. */
     @Test
     fun `the cards a question shows reach the browser`() {

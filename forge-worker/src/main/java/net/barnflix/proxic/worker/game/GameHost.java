@@ -2459,6 +2459,13 @@ public final class GameHost {
      */
     private volatile com.google.gson.JsonObject subject = null;
 
+    /**
+     * Spec 0173 (Decision 35) -- the subject's ability (its root), to tell
+     * whether the question belongs to the stack entry that is resolving.
+     * Same lifetime as [subject].
+     */
+    private volatile forge.game.spellability.SpellAbility subjectAbility = null;
+
     void offerSubject(forge.game.spellability.SpellAbility sa) {
         offerSubject(sa, null);
     }
@@ -2487,6 +2494,7 @@ public final class GameHost {
     void offerSubject(forge.game.spellability.SpellAbility sa, forge.game.player.PlayerView viewer) {
         if (sa == null || sa.getHostCard() == null) {
             subject = null;
+            subjectAbility = null;
             return;
         }
         forge.game.card.Card card = sa.getHostCard();
@@ -2512,6 +2520,20 @@ public final class GameHost {
         if (zone == forge.game.zone.ZoneType.Battlefield
                 || (viewer == null && zone == forge.game.zone.ZoneType.Hand)) {
             about.addProperty("card", "card:" + card.getId());
+        } else if (viewer == null && castFromHand(game, card, zone)) {
+            // Spec 0173 (Decision 35) -- a spell from the asker's hand, moved
+            // to the stack zone but not yet an entry (Abrade's "Choose one"):
+            // the asker's page still draws it in the hand, lifted, until the
+            // casting card arrives. The asker's own card only.
+            about.addProperty("card", "card:" + card.getId());
+        }
+        // Spec 0173 (Decision 39) -- what EVERYONE can see the question is
+        // about, for the other players' waiting line and ring: a face-up card
+        // on the battlefield, or the spell being cast (in the stack zone, not
+        // yet on the stack). Never a card in a hand, never a face-down card.
+        String seen = seenSubject(game, card, zone);
+        if (seen != null) {
+            about.addProperty("seen", seen);
         }
         if (sa.isSpell()) {
             forge.game.zone.Zone from = card.getCastFrom();
@@ -2519,9 +2541,93 @@ public final class GameHost {
                     ? "hand" : from.getZoneType().name().toLowerCase(java.util.Locale.ROOT));
         }
         subject = about;
+        subjectAbility = root;
+    }
+
+    /**
+     * Spec 0173 (Decision 39) -- "card:N" for a face-up card on the
+     * battlefield, "casting" for the face-up spell being cast; null for
+     * anything a player other than its controller may not see.
+     */
+    static String seenSubject(Game g, forge.game.card.Card card, forge.game.zone.ZoneType zone) {
+        if (card == null || card.isFaceDown()) {
+            return null;
+        }
+        if (zone == forge.game.zone.ZoneType.Battlefield) {
+            return "card:" + card.getId();
+        }
+        if (zone == forge.game.zone.ZoneType.Stack && g != null) {
+            return notOnStack(g, card) ? "casting" : null;
+        }
+        return null;
+    }
+
+    /**
+     * Spec 0173 (Decision 35) -- a spell being cast from its controller's
+     * hand: in the stack zone, cast from the hand, not yet on the stack.
+     */
+    static boolean castFromHand(Game g, forge.game.card.Card card, forge.game.zone.ZoneType zone) {
+        if (card == null || zone != forge.game.zone.ZoneType.Stack) {
+            return false;
+        }
+        forge.game.zone.Zone from = card.getCastFrom();
+        // No zone recorded: the hand, as the `from` word reads it.
+        if (from != null && from.getZoneType() != forge.game.zone.ZoneType.Hand) {
+            return false;
+        }
+        return notOnStack(g, card);
+    }
+
+    private static boolean notOnStack(Game g, forge.game.card.Card card) {
+        if (g == null) {
+            return true;
+        }
+        for (forge.game.spellability.SpellAbilityStackInstance each : g.getStack()) {
+            if (card.equals(each.getSourceCard())) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /**
+     * Spec 0173 (Decision 35) -- the stack entry ("stack:N") the question
+     * belongs to while it resolves: the top of a resolving stack, when the
+     * question names no subject or its subject is that entry (the same
+     * ability, or the same card's). Null otherwise. Public: the entry is on
+     * the stack for everyone.
+     */
+    public String resolving() {
+        return resolvingOf(game, subject != null, subjectAbility);
+    }
+
+    /** {@link #resolving()} for a game: `named` -- the question has a subject, `mine` its root ability. */
+    static String resolvingOf(Game g, boolean named, forge.game.spellability.SpellAbility mine) {
+        if (g == null || !g.getStack().isResolving()) {
+            return null;
+        }
+        forge.game.spellability.SpellAbilityStackInstance top = g.getStack().peek();
+        if (top == null) {
+            return null;
+        }
+        if (named) {
+            forge.game.spellability.SpellAbility theirs = top.getSpellAbility();
+            if (mine == null || theirs == null) {
+                return null;
+            }
+            forge.game.spellability.SpellAbility root =
+                    theirs.getRootAbility() == null ? theirs : theirs.getRootAbility();
+            boolean same = root == mine
+                    || (mine.getHostCard() != null && mine.getHostCard().equals(top.getSourceCard()));
+            if (!same) {
+                return null;
+            }
+        }
+        return "stack:" + top.getId();
     }
 
     void offerSubject(forge.game.card.Card card) {
+        subjectAbility = null;
         if (card == null) {
             subject = null;
             return;
@@ -2534,6 +2640,11 @@ public final class GameHost {
         forge.game.zone.ZoneType zone = card.getZone() == null ? null : card.getZone().getZoneType();
         if (zone == forge.game.zone.ZoneType.Battlefield || zone == forge.game.zone.ZoneType.Hand) {
             about.addProperty("card", "card:" + card.getId());
+        }
+        // Spec 0173 (Decision 39) -- a face-up battlefield card is seen by all.
+        String seen = zone == forge.game.zone.ZoneType.Battlefield ? seenSubject(game, card, zone) : null;
+        if (seen != null) {
+            about.addProperty("seen", seen);
         }
         subject = about;
     }
@@ -2772,6 +2883,7 @@ public final class GameHost {
         notNow = java.util.Map.of();
         owing = null;
         subject = null;
+        subjectAbility = null;
         picking = null;
         responseWindow = false;
     }

@@ -367,6 +367,11 @@ public final class WorkerMain {
                             if (GAME.subject() != null) {
                                 ask.add("about", GAME.tidyAbout(GAME.subject()));
                             }
+                            // Spec 0173 -- the resolving stack entry it belongs to.
+                            String resolvingNow = GAME.resolving();
+                            if (resolvingNow != null) {
+                                ask.addProperty("resolving", resolvingNow);
+                            }
                             if (GAME.arrange() != null) {
                                 ask.add("arrange", GAME.arrange());
                             }
@@ -460,6 +465,12 @@ public final class WorkerMain {
                         // What backing out of this question undoes (owner 2026-10-22).
                         if (GAME.subject() != null) {
                             ask.add("about", GAME.tidyAbout(GAME.subject()));
+                        }
+                        // Spec 0173 (Decision 35) -- the stack entry this question
+                        // belongs to while it resolves: its window points at that card.
+                        String resolving = GAME.resolving();
+                        if (resolving != null) {
+                            ask.addProperty("resolving", resolving);
                         }
                         // Spec 0005 -- a response window: the asked player's own
                         // spell or trigger is on top, and their page counts down.

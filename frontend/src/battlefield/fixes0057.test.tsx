@@ -9,9 +9,9 @@ import { styled } from "../test-css";
 import type { Decision, DecisionOption, Snapshot, SnapshotCard, SnapshotReveal } from "../match";
 import { Board } from "./Board";
 import { CastingFlight, castingStackBox } from "./CastingCard";
-import { ActionPopup, askingCardAnchor, Inspect, StackInspect, ZoneViewer } from "./GameScreen";
-import { Bubble, anchorByCard, bubbleBox } from "./GameWindow";
-import type { Question } from "./interaction";
+import { ActionPopup, Inspect, StackInspect, ZoneViewer } from "./GameScreen";
+import { Bubble } from "./GameWindow";
+import { placeWindow, subjectOf, tableFor } from "./pointing";
 import { geometry as layoutGeometry, type Box, type Geometry } from "./layout";
 import { RevealTray } from "./RevealTray";
 import { StatusTray } from "./StatusTray";
@@ -87,9 +87,6 @@ function decision(over: Record<string, unknown>): Decision {
     ...over,
   } as unknown as Decision;
 }
-
-const question = (onBoard: string[] = []) =>
-  ({ listed: [], onBoard: new Map(onBoard.map((id) => [id, []])) }) as unknown as Question;
 
 // --- item 2: Peek footers ------------------------------------------------------------------
 
@@ -355,7 +352,8 @@ describe("a card's play is the main choice; discarding it is marked (F-0057-H)",
     const onChoose = vi.fn();
     const c = render(
       <ActionPopup
-        box={box(500, 900)}
+        anchor={box(500, 900)}
+        geometry={geometry}
         name="Forgotten Cave"
         card={cave}
         artUrl={(a) => a}
@@ -387,7 +385,8 @@ describe("a card's play is the main choice; discarding it is marked (F-0057-H)",
   it("leaves a card without such a choice as it was", () => {
     const c = render(
       <ActionPopup
-        box={box(500, 900)}
+        anchor={box(500, 900)}
+        geometry={geometry}
         name="Shock"
         card={card({ name: "Shock" })}
         artUrl={(a) => a}
@@ -414,67 +413,59 @@ describe("a card's play is the main choice; discarding it is marked (F-0057-H)",
 });
 
 // --- item 6: windows by the card asking ----------------------------------------------------
+// Spec 0173 (Decision 35) replaced item 6's rule ("else by the stack"): the
+// window now always points at its card, by pointing.ts; these keep item 6's
+// intent (above a hand card, beside a battlefield card, never over a card to
+// click) under the new rule.
 
-describe("windows sit by the card asking (F-0057-F)", () => {
-  const stack = { x: 1500, y: 300, w: 140, h: 196, scale: 1, rotation: 0, z: 0 };
+describe("windows sit by the card asking (F-0057-F, as amended by spec 0173)", () => {
   const g2 = {
     ...geometry,
     play: { x: 0, y: 0, w: 1700, h: 1080 },
   };
+  const ask = (card: Box, over: Partial<Parameters<typeof placeWindow>[0]> = {}) => ({
+    card,
+    keep: [],
+    yourLands: [],
+    theirLands: [],
+    rest: [],
+    ...over,
+  });
+  const size = { w: 380, h: 240 };
 
   it("a hand card: above it, pointing down", () => {
-    const hand = box(600, 900);
-    const anchor = anchorByCard({
-      card: hand,
-      inHand: true,
-      geometry: g2,
-      stack,
-      avoid: [],
-      fallback: stack,
-    });
-    expect(anchor.side).toBe("above");
-    const window = bubbleBox(anchor, g2);
-    expect(window.y + window.h).toBeLessThanOrEqual(hand.y);
-    expect(window.x).toBeLessThanOrEqual(hand.x + hand.w / 2);
-    expect(window.x + window.w).toBeGreaterThanOrEqual(hand.x + hand.w / 2);
+    const hand = box(600, 800);
+    const placed = placeWindow(ask(hand, { inHand: true }), size, tableFor(g2));
+    expect(placed.side).toBe("above");
+    expect(placed.y + placed.h).toBeLessThanOrEqual(hand.y);
+    expect(placed.x).toBeLessThanOrEqual(hand.x + hand.w / 2);
+    expect(placed.x + placed.w).toBeGreaterThanOrEqual(hand.x + hand.w / 2);
   });
 
-  it("a battlefield card: beside it, on the side with room, never over the stack", () => {
-    const left = box(200, 400);
-    expect(
-      anchorByCard({ card: left, inHand: false, geometry: g2, stack, avoid: [], fallback: stack })
-        .side,
-    ).toBe("right");
-    // Close to the stack: no room on the right, so on its left.
+  it("a battlefield card: beside it, on the side with room", () => {
+    expect(placeWindow(ask(box(200, 400)), size, tableFor(g2)).side).toBe("right");
     const near = box(1300, 400);
-    const anchor = anchorByCard({
-      card: near,
-      inHand: false,
-      geometry: g2,
-      stack,
-      avoid: [],
-      fallback: stack,
-    });
-    expect(anchor.side).toBe("left");
-    const window = bubbleBox(anchor, g2);
-    expect(window.x + window.w).toBeLessThanOrEqual(near.x);
+    const placed = placeWindow(ask(near), size, tableFor(g2));
+    expect(placed.side).toBe("left");
+    expect(placed.x + placed.w).toBeLessThanOrEqual(near.x);
   });
 
-  it("never over a card to click: then by the stack, as before", () => {
+  it("never over a card to click: above or below it instead, still pointing at it", () => {
     const left = box(200, 400);
-    const blocking = [box(330, 380, 400, 300), box(0, 380, 190, 300)];
-    const anchor = anchorByCard({
-      card: left,
-      inHand: false,
-      geometry: g2,
-      stack,
-      avoid: blocking,
-      fallback: stack,
-    });
-    expect(anchor).toBe(stack);
+    const blocking = [box(330, 400, 400, 300), box(0, 400, 190, 300)];
+    const placed = placeWindow(ask(left, { keep: blocking }), size, tableFor(g2));
+    expect(["above", "below"]).toContain(placed.side);
+    for (const b of blocking) {
+      const covers =
+        placed.x < b.x + b.w &&
+        b.x < placed.x + placed.w &&
+        placed.y < b.y + b.h &&
+        b.y < placed.y + placed.h;
+      expect(covers).toBe(false);
+    }
   });
 
-  it("the game names the card; a trigger or a spell stays by the stack", () => {
+  it("the game names the card -- an ability, a card in hand, and a trigger's source too", () => {
     const eulogist = card({ id: "card:1" });
     const b = board({
       battlefield: [eulogist],
@@ -486,23 +477,18 @@ describe("windows sit by the card asking (F-0057-F)", () => {
       decision({
         about: { name: "x", kind: "ability", from: null, copy: null, copies: null, ...over },
       });
-    expect(askingCardAnchor(about({ card: "card:1" }), question(), b, g2, stack, at).side).toBe(
-      "right",
-    );
+    expect(subjectOf(about({ card: "card:1" }), b, at, null)?.id).toBe("card:1");
     // getAbilityToPlay: which way to cast the card in hand.
-    expect(
-      askingCardAnchor(about({ kind: "card", card: "card:4" }), question(), b, g2, stack, at).side,
-    ).toBe("above");
-    expect(
-      askingCardAnchor(about({ kind: "trigger", card: "card:1" }), question(), b, g2, stack, at),
-    ).toBe(stack);
-    expect(askingCardAnchor(decision({}), question(), b, g2, stack, at)).toBe(stack);
+    expect(subjectOf(about({ kind: "card", card: "card:4" }), b, at, null)?.inHand).toBe(true);
+    // Spec 0173: a trigger points at its source while you choose.
+    expect(subjectOf(about({ kind: "trigger", card: "card:1" }), b, at, null)?.id).toBe("card:1");
+    expect(subjectOf(decision({}), b, at, null)).toBeNull();
   });
 
   it("the bubble points at the card from the side it takes", () => {
     const c = render(
       <Bubble
-        anchor={{ ...box(200, 400), side: "right" }}
+        anchor={box(200, 400)}
         geometry={g2}
         label="x"
         from="Elvish Eulogist"

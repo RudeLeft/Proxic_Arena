@@ -1016,12 +1016,6 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   line-height: 1.3;
   color: var(--c-sand-77);
 }
-.gs-waiting-question {
-  border-color: var(--c-sand-39);
-}
-.gs-waiting-question .gs-coin svg path {
-  stroke: var(--c-gold-edge);
-}
 
 /* Choosable and selected, in the column too (a life total to target):
    Amendment 13 (item 5) -- the same breathing glow as the board. */
@@ -3297,31 +3291,90 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 .gs-bubble {
   flex-direction: column;
 }
-/* Pointing right, at the card on the stack. */
+/* Spec 0173 (Decision 35, Canvas 10 v3 "a") -- the notch: a 16 px square
+   turned 45 degrees, its centre ON the window's outer edge (the edge's 1 px
+   border is why the offsets are 9, not 8), so its tip stands
+   pointing.ts NOTCH_DEPTH (8 x root 2) out of the edge on every side. It
+   sits on the edge facing the card, --gs-notch along it (pointing.ts). The
+   window and the action pop-up share it. */
 .gs-bubble-pointer {
   position: absolute;
-  top: 26px;
-  right: -9px;
+  box-sizing: border-box;
   width: 16px;
   height: 16px;
   border-top: 1px solid var(--c-moss-30);
   border-right: 1px solid var(--c-moss-30);
   background: var(--c-moss-8b);
+  pointer-events: none;
+}
+/* Left of its card: on the right edge, pointing right. */
+[data-side="left"] > .gs-bubble-pointer {
+  top: calc(var(--gs-notch, 26px) - 9px);
+  right: -9px;
   transform: rotate(45deg);
 }
-/* Spec 0057, item 6 -- right of a card on the table: pointing left. */
-.gs-bubble-right .gs-bubble-pointer {
-  right: auto;
+/* Right of its card: on the left edge, pointing left. */
+[data-side="right"] > .gs-bubble-pointer {
+  top: calc(var(--gs-notch, 26px) - 9px);
   left: -9px;
   transform: rotate(-135deg);
 }
-/* Above a card in the hand: pointing down at it. */
-.gs-bubble-above .gs-bubble-pointer {
-  top: auto;
-  right: auto;
+/* Above its card (a card in the hand): on the bottom edge, pointing down. */
+[data-side="above"] > .gs-bubble-pointer {
   bottom: -9px;
-  left: calc(var(--gs-pointer-x, 50%) - 8px);
+  left: calc(var(--gs-notch, 50%) - 9px);
   transform: rotate(135deg);
+}
+/* Below its card: on the top edge, pointing up. */
+[data-side="below"] > .gs-bubble-pointer {
+  top: -9px;
+  left: calc(var(--gs-notch, 50%) - 9px);
+  transform: rotate(-45deg);
+}
+/* The far spot and the middle of the table: no notch. */
+[data-side="far"] > .gs-bubble-pointer,
+[data-side="middle"] > .gs-bubble-pointer {
+  display: none;
+}
+/* Spec 0173 (Decision 35, step 4; Decision 39) -- the gold ring on the card a
+   window at the far spot is about, and on the card the other player is
+   choosing for. Outside the card's edge, never over its picture. */
+.gs-asking-ring {
+  position: absolute;
+  box-sizing: content-box;
+  margin: -5px 0 0 -5px;
+  padding: 2px;
+  border: 3px solid var(--c-gold);
+  border-radius: 12px;
+  box-shadow: 0 0 14px rgb(var(--c-gold-rgb) / 55%);
+  pointer-events: none;
+  transition: opacity 120ms ease;
+}
+.gs-far-ring {
+  z-index: var(--layer-decision);
+}
+/* The waiting player's ring: a light on the table, over the cards. */
+.gs-their-ring {
+  z-index: var(--layer-light);
+}
+/* Step 4's thin dashed gold line (Standard 2's arrow line, dashed), from the
+   window to its card. */
+.gs-far-line {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  z-index: var(--layer-decision);
+  pointer-events: none;
+  transition: opacity 120ms ease;
+}
+.gs-far-line path {
+  fill: none;
+  stroke: var(--c-gold);
+  stroke-width: 2;
+  stroke-dasharray: 6 6;
+  stroke-linecap: round;
 }
 .gs-tray {
   bottom: 12px;

@@ -8,6 +8,7 @@ import { describe, expect, it, vi } from "vitest";
 import type { Decision, DecisionOption, SnapshotCard } from "../match";
 import { DISCARD_KIND, discardCount, discardWords, togglePick } from "./discard";
 import { boardFromSnapshot } from "./fromSnapshot";
+import { geometry as layoutGeometry } from "./layout";
 import { ActionPopup, DiscardAct } from "./GameScreen";
 import { PRIORITY_KIND, clickOn, questionOf, throwsAway } from "./interaction";
 import { payLine, payTitle } from "./QuestionWindows";
@@ -88,7 +89,8 @@ describe("a cycling card with only cycling offered opens its menu (F-0061-A)", (
     const onChoose = vi.fn();
     const c = render(
       <ActionPopup
-        box={{ x: 500, y: 900, w: 100, h: 140 }}
+        anchor={{ x: 500, y: 900, w: 100, h: 140, scale: 1, rotation: 0, z: 0 }}
+        geometry={layoutGeometry({ width: 1920, height: 1080 })}
         name="Forgotten Cave"
         card={null}
         artUrl={(a) => a}

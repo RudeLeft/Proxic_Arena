@@ -270,8 +270,9 @@ class MatchHub(
         userId: UUID,
         seat: Int?,
         doing: String?,
+        subject: String?,
     ) {
-        sendTo(matchId, userId, askingMessage(seat, doing))
+        sendTo(matchId, userId, askingMessage(seat, doing, subject))
     }
 }
 
@@ -320,6 +321,8 @@ fun decisionMessage(request: DecisionRequest): JsonObject =
         if (request.about.isNotEmpty()) {
             putJsonObject("about") { request.about.forEach { (key, value) -> put(key, value) } }
         }
+        // Spec 0173 (Decision 35) -- the stack entry it belongs to while that resolves.
+        request.resolving?.let { put("resolving", it) }
         // Spec 0005 — a response window: the asked player's own spell or
         // trigger is on top; their page counts down (Phase 8 Amendment 4).
         if (request.window) put("window", true)
@@ -402,10 +405,13 @@ fun clearedMessage(): JsonObject = envelope("DECISION_CLEARED") { }
 fun askingMessage(
     seat: Int?,
     doing: String? = null,
+    subject: String? = null,
 ): JsonObject =
     envelope("MATCH_ASKING") {
         if (seat == null) put("seat", kotlinx.serialization.json.JsonNull) else put("seat", seat)
         if (seat != null && doing != null) put("doing", doing)
+        // Spec 0173 (Decision 39) -- what everyone can see it is about ([subjectWord]).
+        if (seat != null && doing != null && subject != null) put("subject", subject)
     }
 
 /** §6.110 — the greeting, before any decision. */

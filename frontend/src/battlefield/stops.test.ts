@@ -272,22 +272,62 @@ describe("waitingLine", () => {
     );
     // Phase 9 Amendment 21: the server's word for what they are doing wins,
     // and a choice that isn't priority is never "May respond".
-    const doing = (b: Snapshot, word: string | null) =>
-      waitingLine(b, 1, { seat: 2, doing: word }, 2, false).sub;
-    const fof = at("MAIN1", 1, [], [{ name: "Fact or Fiction", controller: 1 }]);
+    // Spec 0173 (Decision 39): "for" names the decision's SUBJECT, never the
+    // stack's top; no subject, no "for".
+    const doing = (b: Snapshot, word: string | null, subject: string | null = null) =>
+      waitingLine(b, 1, { seat: 2, doing: word, subject }, 2, false).sub;
+    const fof = at("MAIN1", 1, [], [{ id: "stack:1", name: "Fact or Fiction", controller: 1 }]);
     expect(doing(fof, "Splitting the cards")).toBe("Splitting the cards");
-    expect(doing(fof, "Choosing")).toBe("Making a choice for your Fact or Fiction");
-    expect(doing(at("MAIN1", 2, [], [{ name: "Ponder", controller: 2 }]), "Choosing")).toBe(
-      "Making a choice for their Ponder",
-    );
+    expect(doing(fof, "Choosing", "stack:1")).toBe("Making a choice for your Fact or Fiction");
+    // The stack's top is never guessed at.
+    expect(doing(fof, "Choosing")).toBe("Making a choice");
+    expect(
+      doing(
+        at("MAIN1", 2, [], [{ id: "stack:4", name: "Ponder", controller: 2 }]),
+        "Choosing",
+        "stack:4",
+      ),
+    ).toBe("Making a choice for their Ponder");
     expect(doing(fof, null)).toBe("May respond to your Fact or Fiction");
     // A name that starts with "The" takes no whose: never "your The Monarch".
-    const crown = at("MAIN1", 1, [], [{ name: "The Monarch", controller: 1 }]);
+    const crown = at("MAIN1", 1, [], [{ id: "stack:2", name: "The Monarch", controller: 1 }]);
     expect(sub(crown)).toBe("May respond to The Monarch");
-    expect(doing(crown, "Choosing")).toBe("Making a choice for The Monarch");
-    expect(doing(at("MAIN1", 2, [], [{ name: "The Monarch", controller: 2 }]), "Choosing")).toBe(
-      "Making a choice for The Monarch",
+    expect(doing(crown, "Choosing", "stack:2")).toBe("Making a choice for The Monarch");
+    expect(
+      doing(
+        at("MAIN1", 2, [], [{ id: "stack:3", name: "The Monarch", controller: 2 }]),
+        "Choosing",
+        "stack:3",
+      ),
+    ).toBe("Making a choice for The Monarch");
+  });
+
+  it("names the decision's subject, from the reader's own board, never a hidden card (spec 0173)", () => {
+    // Boggart Shenanigans' trigger: its source on the battlefield, nothing on the stack yet.
+    const shenanigans = {
+      ...board("MAIN1", 2, [], [
+        { id: "card:41", seat: 2, name: "Boggart Shenanigans" },
+        { id: "card:42", seat: 2, name: "Morph", faceDown: true, known: false },
+      ] as never[]),
+      prioritySeat: 2,
+    } as Snapshot;
+    const line = (doing: string, subject: string | null) =>
+      waitingLine(shenanigans, 1, { seat: 2, doing, subject }, 2, false).sub;
+    expect(line("Choosing a target", "card:41")).toBe(
+      "Choosing a target for their Boggart Shenanigans",
     );
+    // A face-down card is never named; an unknown subject neither.
+    expect(line("Choosing", "card:42")).toBe("Making a choice");
+    expect(line("Choosing a target", "card:99")).toBe("Choosing a target");
+    // The spell being cast.
+    const casting = {
+      ...shenanigans,
+      casting: [{ id: "card:7", seat: 2, name: "Shock" }],
+    } as unknown as Snapshot;
+    expect(
+      waitingLine(casting, 1, { seat: 2, doing: "Choosing a target", subject: "casting" }, 2, false)
+        .sub,
+    ).toBe("Choosing a target for their Shock");
   });
 
   it("guesses from priority as before when the server has never said", () => {

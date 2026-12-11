@@ -6,8 +6,8 @@ import { useState } from "react";
 import type { Decision, DecisionOption, Snapshot, SnapshotCard, TargetRef } from "../match";
 import { CardFace, figure, lookOf, shortType } from "./Board";
 import { SharpCard, closeUpOf } from "../closeUp";
-import { Bubble, Tray } from "./GameWindow";
-import type { Box, Geometry } from "./layout";
+import { Bubble, Tray, type Anchor } from "./GameWindow";
+import type { Geometry } from "./layout";
 import { ManaText } from "./ManaCost";
 import { targetWords } from "../matchText";
 import { allWord, capitalNumber, timesWord } from "../words";
@@ -120,7 +120,8 @@ export function ConfirmWindow({
 }: {
   decision: Decision;
   board: Snapshot;
-  anchor: Box;
+  /** Spec 0173 -- what the window points at and keeps clear (GameWindow `Anchor`). */
+  anchor: Anchor;
   geometry: Geometry;
   busy: boolean;
   artUrl: (art: string) => string;
@@ -309,7 +310,8 @@ export function CopyTargetWindow({
 }: {
   decision: Decision;
   board: Snapshot;
-  anchor: Box;
+  /** Spec 0173 -- what the window points at and keeps clear (GameWindow `Anchor`). */
+  anchor: Anchor;
   geometry: Geometry;
   busy: boolean;
   /** "Choose each one" was chosen: this copy is asked alone. */

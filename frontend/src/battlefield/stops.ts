@@ -205,7 +205,7 @@ export const STEPS: { label: string; phases: string[] }[] = [
 export function waitingLine(
   board: Snapshot,
   mySeat: number,
-  asking: { seat: number | null; doing?: string | null } | null,
+  asking: { seat: number | null; doing?: string | null; subject?: string | null } | null,
   lastAsked: number | null,
   resolving: boolean,
   resting = false,
@@ -227,7 +227,13 @@ export function waitingLine(
   // milliseconds, so the line stays on whoever was last asked.
   const seat = asking.seat ?? lastAsked;
   if (seat === null || seat === mySeat) return moment;
-  return movesLine(board, mySeat, seat, asking.seat === seat ? (asking.doing ?? null) : null);
+  return movesLine(
+    board,
+    mySeat,
+    seat,
+    asking.seat === seat ? (asking.doing ?? null) : null,
+    asking.seat === seat ? (asking.subject ?? null) : null,
+  );
 }
 
 function movesLine(
@@ -235,6 +241,7 @@ function movesLine(
   mySeat: number,
   seat: number | null,
   doing: string | null = null,
+  subject: string | null = null,
 ): { word: string; sub: string; seat: number | null } {
   const player = board.players.find((p) => p.seat === seat);
   const name = player?.name;
@@ -253,7 +260,7 @@ function movesLine(
       seat === null
         ? ""
         : (pregame ??
-          doingLine(board, mySeat, doing) ??
+          doingLine(board, mySeat, doing, subject) ??
           whatTheyDo(board, mySeat, seat) ??
           stepLine(board, mySeat)),
     seat,
@@ -263,20 +270,55 @@ function movesLine(
 /**
  * Phase 9 Amendment 21 -- the server's word for what they are doing: its
  * own words for a choice everyone can see ("Splitting the cards"); for any
- * other choice, the spell it is for -- never "May respond", which is for
- * when they are being given the chance to.
+ * other choice, what it is for -- never "May respond", which is for when
+ * they are being given the chance to.
+ *
+ * Spec 0173 (Decision 39) -- what it is for is the decision's SUBJECT, as
+ * the server names it (`subject`: "card:N", "stack:N" or "casting"), read
+ * from this reader's own board: "Choosing a target for their Boggart
+ * Shenanigans". Never the stack's top (a trigger is chosen for before it is
+ * on the stack). A subject this reader can't see, or can't name (face
+ * down), is not named: "Choosing a target", "Making a choice".
  */
-function doingLine(board: Snapshot, mySeat: number, doing: string | null): string | null {
+function doingLine(
+  board: Snapshot,
+  mySeat: number,
+  doing: string | null,
+  subject: string | null = null,
+): string | null {
   if (!doing) return null;
   // Spec 0172 (Decision 29) -- a target question: "Choosing a target for Shock".
   const what = doing === "Choosing a target" ? "Choosing a target" : "Making a choice";
   if (doing !== "Choosing" && doing !== "Choosing a target") return doing;
-  const top = board.stack[0];
-  if (!top) return what;
-  if (top.controller === mySeat) return `${what} for ${owned("your ", top.name)}`;
+  const named = subjectNamed(board, subject);
+  if (!named) return what;
+  if (named.seat === mySeat) return `${what} for ${owned("your ", named.name)}`;
   // Spec 0067 -- a spectator (mySeat -1) reads whose by name.
-  const owner = board.players.find((p) => p.seat === top.controller)?.name;
-  return `${what} for ${owned(mySeat < 0 && owner ? `${owner}'s ` : "their ", top.name)}`;
+  const owner = board.players.find((p) => p.seat === named.seat)?.name;
+  return `${what} for ${owned(mySeat < 0 && owner ? `${owner}'s ` : "their ", named.name)}`;
+}
+
+/**
+ * Spec 0173 (Decision 39) -- the subject's name and whose it is, from this
+ * reader's board; null when the reader can't see or can't name it.
+ */
+export function subjectNamed(
+  board: Snapshot,
+  subject: string | null,
+): { id: string; name: string; seat: number | null } | null {
+  if (!subject) return null;
+  if (subject === "casting") {
+    const card = board.casting[0];
+    return card && !(card.faceDown && !card.known) && card.name
+      ? { id: card.id, name: card.name, seat: card.seat }
+      : null;
+  }
+  const entry = board.stack.find((s) => s.id === subject);
+  if (entry) return entry.name ? { id: entry.id, name: entry.name, seat: entry.controller } : null;
+  const card = board.battlefield.find((c) => c.id === subject);
+  return card && !(card.faceDown && !card.known) && card.name
+    ? { id: card.id, name: card.name, seat: card.seat }
+    : null;
 }
 
 /** W-25 — the step, and whose turn it is: "Main 1, their turn" (spec 0113, W1-039). */

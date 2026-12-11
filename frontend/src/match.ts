@@ -160,6 +160,12 @@ export interface Decision {
    */
   about: DecisionAbout | null;
   /**
+   * Spec 0173 (Decision 35) -- the stack entry ("stack:N") this question
+   * belongs to while it resolves: its window points at that card. Absent
+   * otherwise.
+   */
+  resolving?: string | null;
+  /**
    * Spec 0001 D3 (owner 2026-10-22) — the cards this question shows you
    * alone (a scry's or a surveil's top cards), as pictures, described as
    * a snapshot describes a card. Empty for every other question.
@@ -1276,9 +1282,12 @@ export interface MatchState {
    * when nobody is and the rules engine is working; null before it has
    * said (an older server never does, and the screen then guesses from
    * priority as it used to). Phase 9 Amendment 21 -- `doing`: the server's
-   * word for what they are doing ("Splitting the cards").
+   * word for what they are doing ("Splitting the cards"). Spec 0173
+   * (Decision 39) -- `subject`: what everyone can see they are choosing
+   * for ("card:N" on the battlefield, "stack:N", or "casting"), named and
+   * ringed from this reader's own board; absent for anything hidden.
    */
-  asking: { seat: number | null; doing?: string | null } | null;
+  asking: { seat: number | null; doing?: string | null; subject?: string | null } | null;
   /** Spec 0047 -- how many people are watching (players are told). */
   watching: number;
   /** Spec 0067 -- who is watching, by display name (players are told). */
@@ -1617,9 +1626,15 @@ export function reduceMatch(state: MatchState, message: Record<string, unknown>)
       if (seat === null) return { ...state, asking: { seat: null } };
       const asked = asNumber(seat);
       const doing = asString(message["doing"]);
+      const subject = asString(message["subject"]);
       return asked === null
         ? state
-        : { ...state, asking: doing ? { seat: asked, doing } : { seat: asked } };
+        : {
+            ...state,
+            asking: doing
+              ? { seat: asked, doing, ...(subject ? { subject } : {}) }
+              : { seat: asked },
+          };
     }
 
     case "DECISION_OPTIONS": {
@@ -2697,6 +2712,7 @@ function asDecision(message: Record<string, unknown>): Decision | null {
     owing: asString(message["owing"]),
     refused: asString(message["refused"]),
     about: asAbout(message["about"]),
+    resolving: asString(message["resolving"]),
     looking: asCards(message["looking"]),
     arrange: asArrange(message["arrange"]),
     window: message["window"] === true,

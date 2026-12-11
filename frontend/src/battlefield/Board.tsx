@@ -847,6 +847,12 @@ interface BoardBaseProps {
   marked?: readonly string[];
   /** Spec 0061, item 3 -- hand cards picked to discard, not yet confirmed: a red outline, lifted. */
   picked?: ReadonlySet<string>;
+  /**
+   * Spec 0173 (Decision 35) -- the hand card a question's window is about
+   * (Abrade's "Choose one" before it is cast): it rises as a card pointed at
+   * does, and the window sits above it.
+   */
+  liftHand?: string | null;
   /** Phase 9 Amendment 17 -- the targets already chosen for the spell
    * being cast: a TARGET tag, so the player sees what is picked. */
   chosenTargets?: ReadonlySet<string>;
@@ -3612,6 +3618,7 @@ export function Board({
   selected,
   marked,
   picked,
+  liftHand = null,
   chosenTargets,
   payPicks,
   turnNow = null,
@@ -4346,7 +4353,7 @@ export function Board({
       if (!rest) continue;
       // Spec 0094 -- pointed at, it only rises a little; the reading card
       // above the fan shows the whole card (ReadingCard, below).
-      const zoomed = pointed === card.id;
+      const zoomed = pointed === card.id || liftHand === card.id;
       const key: HandCardKey = {
         card,
         // Owner 2026-10-21: the cost the cast would take right now when
@@ -4420,6 +4427,7 @@ export function Board({
     viewerSeat,
     artUrl,
     pointed,
+    liftHand,
     act,
     handCosts,
     pinned,

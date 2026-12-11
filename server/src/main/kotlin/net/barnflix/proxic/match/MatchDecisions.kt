@@ -243,10 +243,21 @@ class MatchDecisions(
         // one actually deciding (under Mindslaver, the controller).
         everyone(live) { other ->
             // Spec 0104: each player's own line (a choice from their hand says so).
-            announcer.asking(live.match.matchId, other, request.authorisedSeat, doingWord(request, live.seatOf(other)))
+            announcer.asking(
+                live.match.matchId,
+                other,
+                request.authorisedSeat,
+                doingWord(request, live.seatOf(other)),
+                subjectWord(request),
+            )
         }
         // Phase 9 Amendment 22: spectators too -- public, as for the players.
-        tell { announcer.spectate(live.match.matchId, askingMessage(request.authorisedSeat, doingWord(request))) }
+        tell {
+            announcer.spectate(
+                live.match.matchId,
+                askingMessage(request.authorisedSeat, doingWord(request), subjectWord(request)),
+            )
+        }
     }
 
     /** Say something to every participant, once each. */

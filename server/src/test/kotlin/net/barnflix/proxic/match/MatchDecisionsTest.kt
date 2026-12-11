@@ -79,6 +79,7 @@ class MatchDecisionsTest {
                 userId: UUID,
                 seat: Int?,
                 doing: String?,
+                subject: String?,
             ) {
                 asked += "${name(userId)}/ASKING:${seat ?: "nobody"}"
             }

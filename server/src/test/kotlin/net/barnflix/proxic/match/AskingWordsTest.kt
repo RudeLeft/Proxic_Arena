@@ -78,4 +78,28 @@ class AskingWordsTest {
         // Nobody asked: no word either.
         assertEquals(setOf("protocolVersion", "type", "messageId", "seat"), askingMessage(null, "Choosing").keys)
     }
+
+    @Test
+    fun `the subject is what everyone can see -- the resolving entry, else the worker's seen (F-0173-D)`() {
+        // Spec 0173 (Decision 39): Boggart Shenanigans' trigger, its source face up on the battlefield.
+        val trigger =
+            question("chooseTargetsFor").copy(
+                about = mapOf("name" to "Boggart Shenanigans", "seen" to "card:41"),
+            )
+        assertEquals("card:41", subjectWord(trigger))
+        // Resolving: the stack entry wins.
+        assertEquals("stack:9", subjectWord(trigger.copy(resolving = "stack:9")))
+        // The spell being cast.
+        val about = { map: Map<String, String> -> question("chooseModeForAbility").copy(about = map) }
+        assertEquals("casting", subjectWord(about(mapOf("seen" to "casting"))))
+        // A hand card is never "seen" (the worker never sets it): no subject, and nothing else passes.
+        assertNull(subjectWord(about(mapOf("card" to "card:7"))))
+        assertNull(subjectWord(about(mapOf("seen" to "Secret Card"))))
+        // The message: beside a doing word only.
+        val message = askingMessage(2, "Choosing a target", subjectWord(trigger))
+        assertEquals("card:41", message["subject"]?.toString()?.trim('"'))
+        val keys = setOf("protocolVersion", "type", "messageId", "seat")
+        assertEquals(keys, askingMessage(2, null, "card:41").keys)
+        assertEquals(keys, askingMessage(null, "Choosing", "card:41").keys)
+    }
 }

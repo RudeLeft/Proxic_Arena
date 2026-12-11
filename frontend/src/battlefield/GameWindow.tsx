@@ -18,8 +18,10 @@ import {
   useState,
   useSyncExternalStore,
   type ReactNode,
+  type RefObject,
 } from "react";
-import type { Box, Geometry } from "./layout";
+import type { Box, Geometry, Rect } from "./layout";
+import { placeWindow, tableFor, windowWidth, type Placed, type PointAsk } from "./pointing";
 import { useKeyOwner } from "./keys";
 import { SPACE_ORDER } from "./layers";
 import { ManaText } from "./ManaCost";
@@ -165,127 +167,86 @@ export function PeekFoot({
   );
 }
 
-const BUBBLE_W = 380;
-const GAP = 18;
-/** About how tall a quick question is, for choosing where it fits. */
-export const BUBBLE_H = 240;
-
 /**
- * Spec 0057, item 6 -- which side of the card asking a bubble sits on:
- * left of it (the stack's top card, as before), right of it, or above it
- * (a card in the hand).
+ * Spec 0173 (Decision 35) -- what a window points at: the request
+ * `windowAsk` builds (pointing.ts), or a card's box alone (points at it,
+ * nothing else to keep clear).
  */
-export type BubbleSide = "left" | "right" | "above";
+export type Anchor = PointAsk | Box;
 
-/** Where a bubble points: a card's box, and the side the bubble takes. */
-export type Anchor = Box & { side?: BubbleSide };
+/** About how tall a quick question is, until it has measured itself. */
+const ESTIMATE_H = 240;
 
-/** A bubble's width on this table. */
-export function bubbleWidth(geometry: Geometry): number {
-  return Math.min(BUBBLE_W, geometry.play.w * 0.34);
-}
-
-/** Where a bubble pointing at `anchor` is drawn: its left, top, and (for "above") its bottom edge. */
-export function bubbleSpot(
-  anchor: Anchor,
-  geometry: Geometry,
-): { left: number; top: number; above: boolean } {
-  const width = bubbleWidth(geometry);
-  const side = anchor.side ?? "left";
-  if (side === "above") {
-    const left = Math.min(
-      Math.max(anchor.x + anchor.w / 2 - width / 2, geometry.play.x + geometry.inset),
-      geometry.play.x + geometry.play.w - geometry.inset - width,
-    );
-    return { left, top: anchor.y - GAP, above: true };
-  }
-  const left =
-    side === "right" ? anchor.x + anchor.w + GAP : Math.max(geometry.inset, anchor.x - GAP - width);
-  const top = Math.min(Math.max(anchor.y - 8, geometry.inset), geometry.height * 0.6);
-  return { left, top, above: false };
-}
-
-/** The box a bubble at `anchor` takes, at about its usual height. */
-export function bubbleBox(anchor: Anchor, geometry: Geometry, height = BUBBLE_H) {
-  const spot = bubbleSpot(anchor, geometry);
-  const w = bubbleWidth(geometry);
-  return { x: spot.left, y: spot.above ? spot.top - height : spot.top, w, h: height };
-}
-
-function overlapping(
-  a: { x: number; y: number; w: number; h: number },
-  b: { x: number; y: number; w: number; h: number },
-): boolean {
-  return a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+/** The request for an anchor. */
+export function askOf(anchor: Anchor): PointAsk {
+  return "keep" in anchor
+    ? anchor
+    : {
+        card: { x: anchor.x, y: anchor.y, w: anchor.w, h: anchor.h },
+        keep: [],
+        yourLands: [],
+        theirLands: [],
+        rest: [],
+      };
 }
 
 /**
- * Spec 0057, item 6 (owner A, "by the card asking") -- a window about a
- * card in the hand sits above it; about a card on the battlefield, beside
- * it, on the side with room. Never over the stack (nor the act button
- * under it), never over a card the question needs clicked (`avoid`), never
- * off the table: if no place by the card is clear, `fallback` (by the
- * stack, as before).
- *
- * Spec 0110 -- the card being cast waits beside the stack, so its right is
- * never clear: `orAbove` also tries above it before the fallback.
+ * Spec 0173 -- a window's own height, measured before it paints (so a tall
+ * window is never placed as if it were short); the estimate until then and
+ * where nothing is laid out (tests).
  */
-export function anchorByCard({
+export function useMeasuredHeight(): [RefObject<HTMLDivElement | null>, number] {
+  const self = useRef<HTMLDivElement | null>(null);
+  const [height, setHeight] = useState<number | null>(null);
+  // Every render on purpose: the window's words change its height. Settles
+  // at once -- it sets only a changed height.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useLayoutEffect(() => {
+    const h = self.current?.offsetHeight ?? 0;
+    if (h > 0 && (height === null || Math.abs(h - height) > 0.5)) setHeight(h);
+  });
+  return [self, height ?? ESTIMATE_H];
+}
+
+/**
+ * Spec 0173 (Decision 35) -- the far spot's gold ring on the card and the thin
+ * dashed gold line to it (step 4 only); nothing otherwise.
+ */
+export function FarMarks({
+  placed,
   card,
-  inHand,
-  geometry,
-  stack,
-  avoid,
-  fallback,
-  orAbove = false,
+  peek,
 }: {
-  orAbove?: boolean;
-  card: Box | null;
-  inHand: boolean;
-  geometry: Geometry;
-  /** The stack's top spot: windows stay left of it. */
-  stack: Box;
-  avoid: readonly Box[];
-  fallback: Anchor;
-}): Anchor {
-  if (!card) return fallback;
-  const right = Math.min(stack.x, geometry.play.x + geometry.play.w) - geometry.inset;
-  const fits = (anchor: Anchor) => {
-    const box = bubbleBox(anchor, geometry);
-    // Spec 0110 -- above the card being cast (beside the stack) it may
-    // reach over the stack's column, never over its top card.
-    const until =
-      anchor.side === "above" && orAbove
-        ? geometry.play.x + geometry.play.w - geometry.inset
-        : right;
-    return (
-      box.x >= geometry.play.x + geometry.inset &&
-      box.x + box.w <= until &&
-      box.y >= geometry.inset &&
-      box.y + box.h <= geometry.height - geometry.inset &&
-      !overlapping(box, stack) &&
-      !avoid.some((b) => overlapping(box, b))
-    );
-  };
-  const sides: BubbleSide[] = inHand
-    ? ["above"]
-    : // The side with more room first.
-      right - (card.x + card.w) >= card.x - geometry.play.x
-      ? ["right", "left"]
-      : ["left", "right"];
-  if (orAbove && !inHand) sides.push("above");
-  for (const side of sides) {
-    const anchor: Anchor = { ...card, side };
-    if (fits(anchor)) return anchor;
-  }
-  return fallback;
+  placed: Placed;
+  card: Rect | null;
+  peek: boolean;
+}) {
+  if (placed.step !== 4 || !placed.line || !card) return null;
+  const { from, to } = placed.line;
+  return (
+    <>
+      <svg className={`gs-far-line${peek ? " gs-win-peek" : ""}`} aria-hidden="true">
+        <path d={`M ${from.x} ${from.y} L ${to.x} ${to.y}`} />
+      </svg>
+      <span
+        className={`gs-asking-ring gs-far-ring${peek ? " gs-win-peek" : ""}`}
+        aria-hidden="true"
+        style={{ left: card.x, top: card.y, width: card.w, height: card.h }}
+      />
+    </>
+  );
+}
+
+/** The notch's place along its edge, for the style sheet. */
+export function notchStyle(placed: Placed): Record<string, string> {
+  return placed.notch === null ? {} : { ["--gs-notch" as string]: `${placed.notch}px` };
 }
 
 /**
- * A quick question, beside the card asking: to the left of `anchor` (the
- * stack's top card, or where it will be), its pointer at the card's top,
- * kept on the table. Spec 0057, item 6: or right of a card, or above one
- * in the hand (`anchor.side`), pointing at it.
+ * A quick question, pointing at the card it is about (spec 0173, Decision
+ * 35: placed by pointing.ts, its notch on the edge facing the card; at the
+ * far spot with a ring and a dashed line; mid-table with no notch when it is
+ * about no card).
  */
 export function Bubble({
   anchor,
@@ -318,49 +279,43 @@ export function Bubble({
   actions: ReactNode;
 }) {
   const peek = usePeek(true);
-  const width = bubbleWidth(geometry);
-  const { left, top, above } = bubbleSpot(anchor, geometry);
-  const side = anchor.side ?? "left";
+  const width = windowWidth(geometry);
+  const [self, height] = useMeasuredHeight();
+  const ask = askOf(anchor);
+  const placed = placeWindow(ask, { w: width, h: height }, tableFor(geometry));
+  const side = placed.side;
   return (
-    <div
-      className={`gs-win gs-bubble gs-bubble-${side}${peek ? " gs-win-peek" : ""}`}
-      role="dialog"
-      data-kind={kind}
-      data-side={side}
-      aria-label={label}
-      style={{
-        left,
-        top,
-        width,
-        ...(above ? { transform: "translateY(-100%)" } : {}),
-        ...(side === "above"
-          ? {
-              ["--gs-pointer-x" as string]: `${Math.min(
-                Math.max(anchor.x + anchor.w / 2 - left, 24),
-                width - 24,
-              )}px`,
-            }
-          : {}),
-      }}
-    >
-      <span className="gs-bubble-pointer" aria-hidden="true" />
-      {lead}
-      <div className="gs-win-head">
-        {picture && <div className="gs-win-picture">{picture}</div>}
-        <div className="gs-win-words">
-          <span className="gs-win-from">{from}</span>
-          <h2 className={`gs-win-title${titleClass ? ` ${titleClass}` : ""}`}>
-            <ManaText text={title} />
-          </h2>
+    <>
+      <FarMarks placed={placed} card={ask.card} peek={peek} />
+      <div
+        ref={self}
+        className={`gs-win gs-bubble gs-bubble-${side}${peek ? " gs-win-peek" : ""}`}
+        role="dialog"
+        data-kind={kind}
+        data-side={side}
+        data-step={placed.step}
+        aria-label={label}
+        style={{ left: placed.x, top: placed.y, width, ...notchStyle(placed) }}
+      >
+        <span className="gs-bubble-pointer" aria-hidden="true" />
+        {lead}
+        <div className="gs-win-head">
+          {picture && <div className="gs-win-picture">{picture}</div>}
+          <div className="gs-win-words">
+            <span className="gs-win-from">{from}</span>
+            <h2 className={`gs-win-title${titleClass ? ` ${titleClass}` : ""}`}>
+              <ManaText text={title} />
+            </h2>
+          </div>
+        </div>
+        {children}
+        <WindowFactLines title={title} />
+        <div className="gs-win-actions">
+          <PeekHint />
+          {actions}
         </div>
       </div>
-      {children}
-      <WindowFactLines title={title} />
-      <div className="gs-win-actions">
-        <PeekHint />
-        {actions}
-      </div>
-    </div>
+    </>
   );
 }
 

@@ -158,9 +158,14 @@ describe("F-0112-D · the waiting line, from a real board and the server's word"
     // The plain words for a reader who is not next (Alice's line while Bob chooses).
     frame({ type: "MATCH_ASKING", seat: 1, doing: "Choosing what to sacrifice" });
     expect(waiting(c)).toEqual({ word: "Alice's move", sub: "Choosing what to sacrifice" });
-    // The catch-all word keeps its "for their {card}" (Barter in Blood is on top).
-    frame({ type: "MATCH_ASKING", seat: 1, doing: "Choosing" });
+    // The catch-all word keeps its "for their {card}" -- the subject the
+    // server names (spec 0173: Barter in Blood resolving), never the stack's top.
+    const stack = (snap(B, 139)["state"] as { stack: { id: string; name: string }[] }).stack;
+    const entry = stack.find((e) => e.name === "Barter in Blood")!;
+    frame({ type: "MATCH_ASKING", seat: 1, doing: "Choosing", subject: entry.id });
     expect(waiting(c).sub).toBe("Making a choice for their Barter in Blood");
+    frame({ type: "MATCH_ASKING", seat: 1, doing: "Choosing" });
+    expect(waiting(c).sub).toBe("Making a choice");
   });
 });
 

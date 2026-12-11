@@ -8,6 +8,7 @@
 
 import { act, fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { geometry as layoutGeometry } from "./layout";
 import { EMPTY_LOBBY, type MatchView } from "../lobby";
 import { reduceMatch, type MatchState, type Snapshot, type SnapshotCard } from "../match";
 import { abilityParts } from "./abilities";
@@ -618,7 +619,8 @@ describe("close-ups and trays", () => {
   it("W1-300: an option with no label is 'This choice'", () => {
     const c = render(
       <ActionPopup
-        box={box}
+        anchor={box}
+        geometry={layoutGeometry({ width: 1920, height: 1080 })}
         name="Shock"
         card={snapCard({ name: "Shock" })}
         artUrl={(a) => a}

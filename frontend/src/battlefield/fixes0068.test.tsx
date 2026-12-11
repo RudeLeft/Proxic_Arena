@@ -16,7 +16,7 @@ import { EMPTY_LOBBY, type MatchView } from "../lobby";
 import { reduceMatch, type MatchState } from "../match";
 import { FLIP_MS, HOLD_MS, castingStackBox } from "./CastingCard";
 import { stackSpotBoxes } from "./effects";
-import { bubbleBox } from "./GameWindow";
+import { placeWindow, tableFor, windowAsk } from "./pointing";
 import type { Question } from "./interaction";
 import { geometry as layoutGeometry, type Box } from "./layout";
 import type { Snapshot } from "../match";
@@ -42,7 +42,7 @@ vi.mock("../shell/LobbyConnection", () => ({
   useLobbyConnection: () => ({ lobby: EMPTY_LOBBY, setLobby: () => {}, send: () => {} }),
 }));
 
-const { GameScreen, castingWindowAnchor } = await import("./GameScreen");
+const { GameScreen } = await import("./GameScreen");
 
 // jsdom lays nothing out: the window's size is the test's, and a box is
 // what its inline style says (enough for the cast card and the cards).
@@ -304,40 +304,47 @@ describe("see-through over what it covers (F-0068-B)", () => {
   });
 });
 
-describe("the question's window beside the casting card (F-0068-B, at its place as spec 0110)", () => {
+// Spec 0173 (Decision 35) -- the window beside the casting card is placed by
+// pointing.ts now: spec 0068's order (left, then above) is kept as steps 1-2,
+// and "left anyway" became step 3 / the far spot (it never covers a target).
+describe("the question's window beside the casting card (F-0068-B, as amended by spec 0173)", () => {
   const g = layoutGeometry({ width: 1920, height: 1080 });
   const middle = castingStackBox(g, 0);
   const stack = stackSpotBoxes(g, 1)[0]!;
-  const empty = { hand: [] } as unknown as Snapshot;
+  const empty = { hand: [], battlefield: [], stack: [], seat: 1 } as unknown as Snapshot;
   const asking = (ids: string[]) =>
     ({ onBoard: new Map(ids.map((id) => [id, []])), listed: [] }) as unknown as Question;
   const covers = (a: { x: number; y: number; w: number; h: number }, b: Box) =>
     a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+  const place = (ids: string[], at: (id: string) => Box | null) =>
+    placeWindow(
+      windowAsk({
+        subject: { id: "casting", box: middle, inHand: false },
+        question: asking(ids),
+        board: empty,
+        geometry: g,
+        at,
+        casting: middle,
+      }),
+      { w: 380, h: 240 },
+      tableFor(g),
+    );
 
   it("sits on its left when nothing to click is there", () => {
-    const anchor = castingWindowAnchor(middle, "card:3", asking([]), empty, g, stack, () => null);
-    expect(anchor.side ?? "left").toBe("left");
+    expect(place([], () => null).side).toBe("left");
   });
 
   // Spec 0110: its right is the stack now, never clear; above it is next.
-  it("goes above it when its left would hide the creature to target", () => {
-    const left = bubbleBox({ ...middle, side: "left" }, g);
+  it("moves off the creature to target, still pointing at it", () => {
+    const left = place([], () => null);
     const sliver: Box = { ...middle, x: left.x + left.w - 60, y: left.y + 30, w: 98, h: 137 };
-    const anchor = castingWindowAnchor(
-      middle,
-      "card:3",
-      asking(["card:9"]),
-      empty,
-      g,
-      stack,
-      (id) => (id === "card:9" ? sliver : null),
-    );
-    expect(anchor.side).toBe("above");
-    expect(covers(bubbleBox(anchor, g), sliver)).toBe(false);
-    expect(covers(bubbleBox(anchor, g), middle)).toBe(false);
-    expect(covers(bubbleBox(anchor, g), stack)).toBe(false);
-    // The card itself has not moved.
-    expect({ x: anchor.x, y: anchor.y }).toEqual({ x: middle.x, y: middle.y });
+    const placed = place(["card:9"], (id) => (id === "card:9" ? sliver : null));
+    // Slid along its left, or above it: still pointing at it.
+    expect(placed.step).toBeLessThanOrEqual(2);
+    expect(placed.tip).not.toBeNull();
+    expect(covers(placed, sliver)).toBe(false);
+    expect(covers(placed, middle)).toBe(false);
+    expect(covers(placed, stack)).toBe(false);
   });
 });
 

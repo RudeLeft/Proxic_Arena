@@ -19,9 +19,9 @@ import { PICTURE_XS, type PictureSize } from "../pictureSizes";
 import { SharpCard, closeUpOf } from "../closeUp";
 import { CardFace, figure, lookOf, shortType } from "./Board";
 import { capital, countWords, numberWord, timesWord } from "../words";
-import { Bubble, Tray } from "./GameWindow";
+import { Bubble, Tray, type Anchor } from "./GameWindow";
 import type { Question } from "./interaction";
-import type { Box, Geometry } from "./layout";
+import type { Geometry } from "./layout";
 import { ManaText, symbolUrl } from "./ManaCost";
 import { payMarks, payWords, type PayMark } from "./payPicks";
 import { PaySign, SIGN_COLOUR } from "./PaySign";
@@ -392,7 +392,8 @@ export interface Common {
   question: Question;
   board: Snapshot;
   geometry: Geometry;
-  anchor: Box;
+  /** Spec 0173 -- what the window points at and keeps clear (GameWindow `Anchor`). */
+  anchor: Anchor;
   busy: boolean;
   notice: string | null;
   /** The question's heading ("Choose a target", "Playing for Alice" -- spec 0102: a name, never a seat). */

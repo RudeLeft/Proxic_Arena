@@ -75,6 +75,7 @@ fun readDecisionFrame(frame: JsonObject): DecisionRequest? =
                     .mapNotNull { (key, value) ->
                         (value as? JsonPrimitive)?.contentOrNull?.let { key to it }
                     }.toMap(),
+            resolving = (frame["resolving"] as? JsonPrimitive)?.contentOrNull,
             looking = (frame["looking"] as? JsonArray).orEmpty().mapNotNull { it as? JsonObject },
             arrange = frame["arrange"] as? JsonObject,
             window = (frame["window"] as? JsonPrimitive)?.booleanOrNull == true,

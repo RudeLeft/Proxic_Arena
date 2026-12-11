@@ -7,6 +7,19 @@ import kotlinx.serialization.json.intOrNull
 /** Spec 0112 -- what the asked player is doing while they choose what to sacrifice. */
 const val SACRIFICING = "Choosing what to sacrifice"
 
+/**
+ * Spec 0173 (Phase 12 Decision 39) -- what EVERY reader may be told the
+ * question is about, for their waiting line and ring: the resolving stack
+ * entry ("stack:N"), else the worker's `seen` ("card:N", a face-up card on
+ * the battlefield; "casting", the spell being cast). Only those shapes pass;
+ * the worker never sets `seen` for a card in a hand or a face-down card, so
+ * nothing hidden travels (HID-001). Each reader's page names it from its own
+ * board.
+ */
+fun subjectWord(request: DecisionRequest): String? =
+    request.resolving?.takeIf { it.startsWith("stack:") }
+        ?: request.about["seen"]?.takeIf { it == "casting" || it.startsWith("card:") }
+
 /** The questions whose kind alone says what is being chosen. */
 private val KIND_WORDS =
     mapOf(
