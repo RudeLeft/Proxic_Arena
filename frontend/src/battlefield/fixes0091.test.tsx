@@ -22,6 +22,7 @@ import {
   covers,
 } from "./stepAside";
 import { geometry as layoutGeometry } from "./layout";
+import { STACK_READ_SCALE } from "./effects";
 import { FLY_MS } from "./CastingCard";
 import { BALL_MS, POP_MS } from "./manaBalls";
 import { MOVE_MS, SPENT_FOLD_MS } from "./motion";
@@ -597,7 +598,8 @@ describe("spec 0110 · what it covers follows the stack under it", () => {
     }));
     const theirs = [...others(2, "creature"), permanent("card:61", 2, "Goblin Guide")];
     board({ casting: [giant()], battlefield: theirs, stack: nine });
-    const low = castingStackBox(g, 9);
+    // Spec 0179 -- beside the readable stack (CAST_PLACE), low with the column.
+    const low = castingStackBox(g, 9, STACK_READ_SCALE);
     expectNearPx(styleBox(castCard(c)!), { x: low.x, y: low.y });
     // At the empty stack's slot the Goblin Guide would be under it; at this one it is not.
     const guideBox = slotBox(c, "card:61");

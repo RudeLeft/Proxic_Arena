@@ -16,7 +16,7 @@
 // moment of a step. The board (Board.tsx), the balls (manaBalls.tsx) and
 // the card (CastingCard.tsx) all read the same answers.
 
-import { STACK_SCALE, stackBadgeRects, stackSpotBoxes } from "./effects";
+import { STACK_READ_SCALE, STACK_SCALE, stackBadgeRects, stackSpotBoxes } from "./effects";
 import type { Box, Geometry } from "./layout";
 import { BALL_LAG_MS, BALL_MS, POP_MS } from "./manaBalls";
 import { paced, MOVE_MS, SPENT_BEAT_MS, SPENT_FOLD_MS } from "./motion";
@@ -99,6 +99,26 @@ export function covers(cover: Box, box: Box): boolean {
   const h = Math.min(cover.y + cover.h, box.y + box.h) - Math.max(cover.y, box.y);
   if (w <= 0 || h <= 0 || box.w <= 0 || box.h <= 0) return false;
   return w * h >= COVERED_SHARE * box.w * box.h;
+}
+
+/**
+ * Spec 0179 (Decision 46 E2 B) -- whether a card the question lets you choose
+ * ([choosable], drawn at [boxes]) lies under the readable stack column of
+ * [count] items: the one case the stack steps back to its small size.
+ */
+export function chooseUnderStack(
+  g: Geometry,
+  boxes: ReadonlyMap<string, Box>,
+  choosable: Iterable<string>,
+  count: number,
+): boolean {
+  if (count <= 0) return false;
+  const column = stackSpotBoxes(g, count, STACK_READ_SCALE);
+  for (const id of choosable) {
+    const box = boxes.get(id);
+    if (box && column.some((spot) => covers(spot, box))) return true;
+  }
+  return false;
 }
 
 export interface Offset {

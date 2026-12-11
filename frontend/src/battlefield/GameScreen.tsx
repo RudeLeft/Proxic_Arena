@@ -121,7 +121,7 @@ import {
   wrongWords,
 } from "./choosing";
 import { BURST_MS, LoadingRing, useVortexHandover } from "./LoadingRing";
-import { STACK_SCALE, stackScaleSeen, stackSpotBoxes } from "./effects";
+import { STACK_READ_SCALE, stackSpotBoxes } from "./effects";
 import { OPPONENT_HAND_ORIGIN, type Box, type Geometry } from "./layout";
 import { PACE, paced, anchors, boxAt } from "./motion";
 import {
@@ -1379,9 +1379,6 @@ export function GameScreen({
     setAsideOver((n) => n + 1);
   }, []);
   const wasCasting = lastCasting.current;
-  // Spec 0174 (E0 0.3) -- the stack size this viewer saw on the last drawing
-  // (`stackSeen`, below), for the step aside planned before it is known.
-  const stackSeenRef = useRef(STACK_SCALE);
   // Once per board: the cards under the casting card spent (folding and
   // going) or tapped (its ball flying) to pay, where the board drew them
   // just before. The card being cast, or the one just cast (Village Rites'
@@ -1430,8 +1427,8 @@ export function GameScreen({
         castingStackBox(
           g,
           stackUnder(board, shown.id),
-          // Spec 0174 (E0 0.3) -- where it is drawn (the stack size last seen).
-          seenFor(shown, board, stackSeenRef.current),
+          // Spec 0179 -- where it is drawn: beside the readable stack (CAST_PLACE).
+          CAST_PLACE,
         ),
         acting,
       );
@@ -1571,16 +1568,14 @@ export function GameScreen({
   // docks / heldSpot). Spec 0110 (owner 2026-11-20) -- that place is the
   // stack's next slot, big, for either seat's spell: keyed on the board's
   // `casting` entry and the stack under it, never on the question.
-  // Spec 0174 (Gate 7a E0 0.3, Decision 47 E6) -- the other player's card
-  // (to a spectator, either player's) is placed for the stack this viewer
-  // sees: readable while they are asked nothing, so it waits beside the
-  // stack, never over the spell it answers. Your own card keeps the slot
-  // (you are the one asked, the stack is at STACK_SCALE for you then).
-  const stackSeen = stackScaleSeen(question?.context === "choose", (stackPay?.length ?? 0) > 0);
-  stackSeenRef.current = stackSeen;
-  const castSeen = (card: SnapshotCard): number => seenFor(card, board, stackSeen);
+  // Spec 0174 (Gate 7a E0 0.3) placed the other player's card beside the
+  // readable stack. Spec 0179 (Decision 47 E1 A+, Decision 46 E2 B) -- every
+  // casting card, yours too: the stack keeps one size, so a spell cast while
+  // others are on the stack (an answer: Counterspell at Pat's Shock) waits
+  // beside it, never over the spell it answers or its caption; onto an empty
+  // stack it waits at the next slot, where it will land.
   const castBox = (geometry: Geometry, card: SnapshotCard): Box =>
-    castingStackBox(geometry, stackUnder(board, card.id), castSeen(card));
+    castingStackBox(geometry, stackUnder(board, card.id), CAST_PLACE);
   const castingAt = (geometry: Geometry): Box | null =>
     casting ? castBox(geometry, casting) : null;
   // Spec 0072 -- the other player's spell (to a spectator, either
@@ -1821,6 +1816,27 @@ export function GameScreen({
   const hiddenStack = castNow
     ? (board?.stack.find((entry) => spellOf(entry, castNow))?.id ?? null)
     : null;
+  // Spec 0179 (Decision 47 E1 A+) -- one card, one journey: on the board that
+  // ends a cast, the card is no longer being cast, and its journey (`flight`)
+  // is set only once that board has been drawn. For that drawing the same
+  // card stays, exactly as it was (`going`), so it is never taken away and
+  // drawn again. Not a cancelled back going home (theirBack, or a hidden
+  // card back in its owner's hand: CastingFlight's).
+  const goneNow = lastCasting.current;
+  const departingHidden = !!goneNow?.hidden;
+  const departing =
+    goneNow &&
+    goneNow.card.id !== casting?.id &&
+    (!flight || flight.card.id !== goneNow.card.id) &&
+    theirBack.current?.id !== goneNow.card.id &&
+    !(goneNow.hidden && handCountOf(goneNow.card.seat) > goneNow.handCount)
+      ? goneNow.card
+      : null;
+  // A card cast again before its journey ended (cancelled, then cast at
+  // once): the cast card is the one drawn; the old journey is over.
+  useEffect(() => {
+    if (flight && !flight.hidden && casting?.id === flight.card.id) setFlight(null);
+  }, [flight, casting]);
   // A stack card first drawn under a flight does not slide in again later.
   const quietStack = useRef(new Set<string>());
   if (hiddenStack) quietStack.current.add(hiddenStack);
@@ -3007,7 +3023,7 @@ export function GameScreen({
             }
             moments={data.moments}
             castCover={casting ? stackUnder(board, casting.id) : null}
-            castCoverSeen={casting ? castSeen(casting) : STACK_SCALE}
+            castCoverSeen={CAST_PLACE}
             landingOnStack={
               asideCut.current?.board === board
                 ? { id: asideCut.current.stackId, ms: asideCut.current.ms }
@@ -3253,33 +3269,87 @@ export function GameScreen({
                       attach={aimAttach}
                     />
                   )}
-                  {casting && (
-                    <CastingCard
-                      key={casting.id}
-                      card={casting}
-                      geometry={geometry}
-                      box={castBox(geometry, casting)}
-                      from={
-                        castFrom.current?.id === casting.id
-                          ? castFrom.current.box
-                          : ownPileRise(casting, geometry)
-                      }
-                      owing={castOwing}
-                      cost={castCost}
-                      paid={castPaid?.mana ?? null}
-                      artUrl={artUrl}
-                      hiddenBy={castingHiddenBy}
-                      asking={decision?.decisionId ?? null}
-                      theirs={
-                        theirCast && riseFrom.current?.id === theirCast.id
-                          ? riseFrom.current.glide
-                          : null
-                      }
-                      onRisen={casting.id === freeCasting?.id ? freeRisen : undefined}
-                      aside={aside}
-                      onAsideDone={asideDone}
-                    />
-                  )}
+                  {/* Spec 0179 (Decision 47 E1 A+, Decision 46 E6 C) -- one card, one
+                      journey: the card cast (or cancelled) goes on as the SAME
+                      element, keyed by its card, from its place to where it
+                      went; never replaced by a second drawing. One list, so the
+                      key carries the element from "being cast" to "on its way". */}
+                  {[
+                    ...(flight && !flight.hidden && flight.card.id !== casting?.id
+                      ? [flight.card]
+                      : []
+                    )
+                      .concat(departing && departing.id !== flight?.card.id ? [departing] : [])
+                      .map((card) => {
+                        const journey = flight && flight.card.id === card.id ? flight : null;
+                        const onStack = journey
+                          ? board?.stack.find((entry) => spellOf(entry, card.id))
+                          : undefined;
+                        return (
+                          <CastingCard
+                            key={card.id}
+                            card={card}
+                            geometry={geometry}
+                            box={castBox(geometry, card)}
+                            from={null}
+                            owing={null}
+                            artUrl={artUrl}
+                            hiddenBy={
+                              (journey ? journey.reveal : departingHidden)
+                                ? (board?.players.find((p) => p.seat === card.seat)?.name ??
+                                  "Your opponent")
+                                : null
+                            }
+                            aside={asideRun.current?.card === card.id ? asideRun.current : null}
+                            onAsideDone={asideDone}
+                            going={!journey}
+                            leave={
+                              journey
+                                ? {
+                                    key: journey.key,
+                                    to:
+                                      at(onStack?.id ?? flyingOnto ?? card.id) ??
+                                      journey.spot ??
+                                      null,
+                                    reveal: journey.reveal,
+                                    landing: flyingOnto !== null && !onStack,
+                                    fromOffset: journey.from ?? null,
+                                    x: onStack?.x,
+                                    onDone: () => landFlight(journey.key),
+                                  }
+                                : null
+                            }
+                          />
+                        );
+                      }),
+                    casting && (
+                      <CastingCard
+                        key={casting.id}
+                        card={casting}
+                        geometry={geometry}
+                        box={castBox(geometry, casting)}
+                        from={
+                          castFrom.current?.id === casting.id
+                            ? castFrom.current.box
+                            : ownPileRise(casting, geometry)
+                        }
+                        owing={castOwing}
+                        cost={castCost}
+                        paid={castPaid?.mana ?? null}
+                        artUrl={artUrl}
+                        hiddenBy={castingHiddenBy}
+                        asking={decision?.decisionId ?? null}
+                        theirs={
+                          theirCast && riseFrom.current?.id === theirCast.id
+                            ? riseFrom.current.glide
+                            : null
+                        }
+                        onRisen={casting.id === freeCasting?.id ? freeRisen : undefined}
+                        aside={aside}
+                        onAsideDone={asideDone}
+                      />
+                    ),
+                  ]}
                   {theirBack.current &&
                     (() => {
                       const going = theirBack.current;
@@ -3312,28 +3382,20 @@ export function GameScreen({
                         />
                       );
                     })()}
-                  {flight &&
-                    (() => {
-                      const onStack = board?.stack.find((entry) => spellOf(entry, flight.card.id));
-                      return (
-                        <CastingFlight
-                          key={flight.key}
-                          card={flight.card}
-                          geometry={geometry}
-                          box={castBox(geometry, flight.card)}
-                          to={
-                            at(onStack?.id ?? flyingOnto ?? flight.card.id) ?? flight.spot ?? null
-                          }
-                          fromOffset={flight.from ?? null}
-                          artUrl={artUrl}
-                          onDone={() => landFlight(flight.key)}
-                          reveal={flight.reveal}
-                          hidden={flight.hidden}
-                          landing={flyingOnto !== null && !onStack}
-                          x={onStack?.x}
-                        />
-                      );
-                    })()}
+                  {/* A hidden card going home (a cancelled cast seen as a back): its own drawing. */}
+                  {flight?.hidden && (
+                    <CastingFlight
+                      key={flight.key}
+                      card={flight.card}
+                      geometry={geometry}
+                      box={castBox(geometry, flight.card)}
+                      to={at(flyingOnto ?? flight.card.id) ?? flight.spot ?? null}
+                      fromOffset={flight.from ?? null}
+                      artUrl={artUrl}
+                      onDone={() => landFlight(flight.key)}
+                      hidden
+                    />
+                  )}
                   {/* Spec 0103, item 3 -- the replay's layer, over the table. */}
                   {replayNow && (
                     <ReplayLayer
@@ -4119,17 +4181,11 @@ export function announcedFromHand(
 }
 
 /**
- * Spec 0174 (Gate 7a E0 0.3) -- the stack size [card]'s casting card is
- * placed for: the size this viewer sees ([seen]) for the other player's
- * card (a spectator's: either player's), STACK_SCALE for your own.
+ * Spec 0179 (Standard 5 items 3-4) -- the stack size every casting card is
+ * placed for: the readable one, the stack's one size. (Spec 0174's `seenFor`
+ * placed your own for the half size, over the stack it answered.)
  */
-export function seenFor(
-  card: { seat: number },
-  board: { seat: number; spectator?: boolean } | null,
-  seen: number,
-): number {
-  return board && (card.seat !== board.seat || board.spectator) ? seen : STACK_SCALE;
-}
+export const CAST_PLACE = STACK_READ_SCALE;
 
 export function castOnItsWay(
   flight: { card: { id: string }; hidden: boolean; landed?: boolean } | null,

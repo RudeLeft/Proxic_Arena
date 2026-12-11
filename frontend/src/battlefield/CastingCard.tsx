@@ -28,6 +28,14 @@
 // the cast and for both seats ("Yes, same spot"), so the middle of the table
 // is never covered. Paid, it settles into its slot (a short move); the other
 // player's back rises there, flips there and is held there.
+//
+// Spec 0179 (Phase 12 Standard 5 step 2, Decisions 46 E2 B, 47 E1 A+ and 46
+// E6 C) -- one card, one journey: once paid (or cancelled), THIS card calms
+// (its sway eases straight, its sparks die down, its cost folds in) and
+// glides at full strength onto its place ([leave]); no second drawing takes
+// over. The other player's back turns face up on this same card, where it
+// waits, then glides the same way. CastingFlight is left for a hidden card
+// going home (a cancelled cast seen as a back).
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { SnapshotCard } from "../match";
@@ -36,7 +44,7 @@ import { figure } from "./Board";
 import { TWIN } from "./CardBadges";
 import type { Box, Geometry } from "./layout";
 import { manaSymbols, symbolUrl } from "./ManaCost";
-import { assignBalls, litShadow, pipWords, type PaidStep } from "./manaBalls";
+import { assignBalls, litShadow, pipWords, type PaidStep, type PayPip } from "./manaBalls";
 import { paced, MOVE_EASING, MOVE_MS, glideFramesAs, lateFade } from "./motion";
 import { castingStackBox, runFrames, runMs, type AsideRun, type Offset } from "./stepAside";
 import { COLOUR } from "./colours";
@@ -78,6 +86,32 @@ export const HOLD_MS = 650; // not paced: a wait (spec 0106)
  * with no dip (it was 0.35, then nothing, then a fade-in from 0).
  */
 export const FLIGHT_END_OPACITY = 1;
+/**
+ * Spec 0179 (Decision 47 E1 A+) -- as it sets off, the card calms in this
+ * long: the sway eases to straight, the sparks die down and the cost folds
+ * into the card, while it already moves (Gate 7a E1 A: "over 250 ms").
+ */
+export const CALM_MS = paced(200);
+/** Spec 0179 -- the glide onto its place: Phase 10's easing (A-00), not the old flight's. */
+export const JOURNEY_EASING = MOVE_EASING;
+
+/**
+ * Spec 0179 (Decision 47 E1 A+, Decision 46 E6 C) -- the casting card's
+ * journey once it is cast or cancelled: where to ([to], read when it sets
+ * off; null: its spell already gone, it fades where it stands), whether it
+ * first turns face up there ([reveal]: the other player's back), whether
+ * [to] is its battlefield place ([landing]), and where it was held aside
+ * ([fromOffset]). [onDone] once it has arrived.
+ */
+export interface Leave {
+  key: number;
+  to: Box | null;
+  reveal: boolean;
+  landing: boolean;
+  fromOffset: Offset | null;
+  x?: number | undefined;
+  onDone: () => void;
+}
 
 // Spec 0110 -- where the card waits: the stack's next slot (stepAside.ts,
 // so the board can tell what it covers, spec 0091).
@@ -93,6 +127,19 @@ export const SEE_THROUGH = 0.14;
  * not, so crossing the stack column under the card faded it for nothing.
  */
 export const CHOOSABLE = '[data-choosable="true"]';
+
+/**
+ * Spec 0179 (Decision 46 E2 B, Standard 5 item 4) -- pointing over the stack
+ * fades nothing: a stack card, choosable or not, never makes the big card
+ * see-through (the card waits beside the stack instead of over it).
+ */
+export const NEVER_SEE_THROUGH = '[data-zone="stack"]';
+
+/** What, under the pointer or the focus, makes the card see-through. */
+function seeThroughOf(target: Element | null): Element | null {
+  const hit = target?.closest(CHOOSABLE) ?? null;
+  return hit && !hit.closest(NEVER_SEE_THROUGH) ? hit : null;
+}
 
 function inside(r: DOMRect, x: number, y: number): boolean {
   return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
@@ -126,7 +173,7 @@ function useSeeThrough(
     }
     const covers = (target: Element | null, x: number, y: number) => {
       const el = ref.current;
-      if (!el || !target?.closest(CHOOSABLE) || el.contains(target)) return false;
+      if (!el || !seeThroughOf(target) || el.contains(target)) return false;
       return inside(el.getBoundingClientRect(), x, y);
     };
     const move = (event: PointerEvent) => {
@@ -139,7 +186,7 @@ function useSeeThrough(
     };
     const focusIn = (event: FocusEvent) => {
       const el = ref.current;
-      const target = (event.target as Element | null)?.closest(CHOOSABLE) ?? null;
+      const target = seeThroughOf(event.target as Element | null);
       setFocused(
         !!el &&
           !!target &&
@@ -168,7 +215,7 @@ function useSeeThrough(
     const target = document.elementFromPoint(at.x, at.y);
     const now =
       !!el &&
-      !!target?.closest(CHOOSABLE) &&
+      !!seeThroughOf(target) &&
       !el.contains(target) &&
       inside(el.getBoundingClientRect(), at.x, at.y);
     setPointed(now);
@@ -393,7 +440,16 @@ export function CastingCard({
   onRisen,
   aside = null,
   onAsideDone,
+  going = false,
+  leave = null,
 }: {
+  /**
+   * Spec 0179 -- cast or cancelled, its journey not begun yet (the frame
+   * before it is told where to go): drawn exactly as it last was.
+   */
+  going?: boolean;
+  /** Spec 0179 -- its journey: this card, calming, glides to its place. */
+  leave?: Leave | null;
   /**
    * Spec 0091 -- a step aside while a card under it is spent or tapped to
    * pay (stepAside.ts): played once per run, on the page's clock.
@@ -435,10 +491,17 @@ export function CastingCard({
   asking?: number | null;
 }) {
   const ref = useRef<HTMLDivElement>(null);
-  const hidden = hiddenBy !== null;
+  // Spec 0179 -- on its way (going, or its journey begun), it is drawn as it
+  // last was while cast: its back or face, its cost pips as last lit. The
+  // board no longer has it being cast, so what it says now is not used.
+  const held = going || leave !== null;
+  const lastHiddenBy = useRef(hiddenBy);
+  if (!held) lastHiddenBy.current = hiddenBy;
+  const hiddenName = held ? lastHiddenBy.current : hiddenBy;
+  const hidden = hiddenName !== null;
   // Spec 0068, item 2 -- your own card fades off what you point at under
   // it; the other player's never needs to (nothing of yours waits on it).
-  const see = useSeeThrough(ref, !hidden && !theirs, asking);
+  const see = useSeeThrough(ref, !hidden && !theirs && !held, asking);
   const [gliding] = useState(() => !!theirs && !stillMotion());
   const colour = emberColour(hidden ? null : card.manaCost);
   // Rise out of the hand once, when it first appears.
@@ -488,9 +551,10 @@ export function CastingCard({
   // the board, so a click hurries it (A-00).
   const doneRef = useRef(onAsideDone);
   doneRef.current = onAsideDone;
+  const stepRef = useRef<Animation | null>(null);
   useLayoutEffect(() => {
     const el = ref.current;
-    if (!aside || aside.done || !el) return undefined;
+    if (!aside || aside.done || !el || held) return undefined;
     const key = aside.key;
     if (typeof el.animate !== "function") {
       doneRef.current?.(key);
@@ -501,6 +565,7 @@ export function CastingCard({
       easing: "linear",
       ...(aside.still ? {} : { composite: "add" as CompositeOperation }),
     });
+    stepRef.current = step;
     const elapsed = performance.now() - aside.start;
     if (elapsed > 0) step.currentTime = elapsed;
     el.dataset["stepAside"] = aside.still ? "see-through" : "aside";
@@ -523,28 +588,208 @@ export function CastingCard({
   }, [aside?.key]);
   // Spec 0062 -- the opponent's spell is a back: no pips (its cost is not
   // even sent); the balls fly to the back itself (data-ball-for).
-  const pips =
+  const pipsNow: PayPip[] =
     hidden || theirs ? [] : assignBalls(costPips(cost ?? card.manaCost, owing), paid ?? []);
+  const lastPips = useRef(pipsNow);
+  if (!held) lastPips.current = pipsNow;
+  const pips = held ? lastPips.current : pipsNow;
+  // Spec 0179 -- the journey, once per [leave] (one card, one journey).
+  const leaveRef = useRef(leave);
+  leaveRef.current = leave;
+  const swayRef = useRef<HTMLDivElement>(null);
+  const backRef = useRef<HTMLDivElement>(null);
+  const faceRef = useRef<HTMLDivElement>(null);
+  const flashRef = useRef<HTMLSpanElement>(null);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    const now = leaveRef.current;
+    if (!now) return undefined;
+    const done = () => (leaveRef.current ?? now).onDone();
+    if (!el || typeof el.animate !== "function" || (!now.to && !now.reveal)) {
+      done();
+      return undefined;
+    }
+    // A step aside still under way is over: the journey starts where it is
+    // (fromOffset), never back at its place first.
+    stepRef.current?.cancel();
+    const moves: Animation[] = [];
+    // It calms as it sets off (E1 A): the sway eases to straight from where
+    // it is, the sparks die down, the cost folds into the card.
+    const sway = swayRef.current;
+    if (sway) {
+      const from = getComputedStyle(sway).transform;
+      sway.style.animation = "none";
+      moves.push(
+        sway.animate(
+          [{ transform: from && from !== "none" ? from : "none" }, { transform: "none" }],
+          {
+            duration: CALM_MS,
+            easing: "ease-out",
+            fill: "forwards",
+          },
+        ),
+      );
+    }
+    const embers = el.querySelector<HTMLElement>(".gs-cast-embers");
+    if (embers)
+      moves.push(
+        embers.animate([{ opacity: 1 }, { opacity: 0 }], { duration: CALM_MS, fill: "forwards" }),
+      );
+    const costLine = el.querySelector<HTMLElement>(".gs-cast-cost");
+    if (costLine)
+      moves.push(
+        costLine.animate(
+          [
+            { transform: "translateX(-50%)", opacity: 1 },
+            { transform: "translateX(-50%) translateY(-40px) scale(0.5)", opacity: 0 },
+          ],
+          { duration: CALM_MS, easing: "ease-in", fill: "forwards" },
+        ),
+      );
+    // Decision 46 E6 C -- the other player's back turns face up right here, on
+    // this card, and is held a moment before it glides.
+    if (now.reveal && backRef.current && faceRef.current && flashRef.current) {
+      const half = FLIP_MS / 2;
+      moves.push(
+        backRef.current.animate([{ transform: "scaleX(1)" }, { transform: "scaleX(0)" }], {
+          duration: half,
+          easing: "ease-in",
+          fill: "forwards",
+        }),
+        faceRef.current.animate([{ transform: "scaleX(0)" }, { transform: "scaleX(1)" }], {
+          duration: half,
+          delay: half,
+          easing: "ease-out",
+          fill: "both",
+        }),
+        flashRef.current.animate([{ opacity: 0 }, { opacity: 0.85 }, { opacity: 0 }], {
+          duration: FLIP_MS,
+          delay: half - 60,
+          easing: "ease-out",
+          fill: "both",
+        }),
+      );
+    }
+    const ox = now.fromOffset?.dx ?? 0;
+    const oy = now.fromOffset?.dy ?? 0;
+    let glide: Animation | null = null;
+    const toward = (there: Box) => ({
+      transform: `translate(${there.x + there.w / 2 - (box.x + box.w / 2)}px, ${there.y + there.h / 2 - (box.y + box.h / 2)}px) scale(${there.h / box.h}) rotate(${there.rotation}deg)`,
+      // Gate 7a E0 0.1, E1 A -- at full strength the whole way.
+      opacity: FLIGHT_END_OPACITY,
+    });
+    const go = () => {
+      const there = leaveRef.current?.to ?? null;
+      // Its spell already gone before this viewer saw it there (and not on
+      // the battlefield): shown face up all the same, then gone where it stands.
+      if (!there) {
+        glide = el.animate([{ opacity: 1 }, { opacity: 0 }], {
+          duration: FLY_MS,
+          fill: "forwards",
+        });
+        glide.onfinish = done;
+        return;
+      }
+      const start = { transform: `translate(${ox}px, ${oy}px) scale(1) rotate(0deg)`, opacity: 1 };
+      const end = toward(there);
+      const dx = there.x + there.w / 2 - (box.x + box.w / 2);
+      const dy = there.y + there.h / 2 - (box.y + box.h / 2);
+      glide = el.animate(
+        leaveRef.current?.landing
+          ? [
+              start,
+              {
+                transform: `translate(${(ox + dx) * 0.5}px, ${(oy + dy) * 0.5 - 60}px) scale(0.75) rotate(5deg)`,
+                opacity: 1,
+                offset: 0.5,
+              },
+              end,
+            ]
+          : [start, end],
+        { duration: FLY_MS, easing: JOURNEY_EASING, fill: "forwards" },
+      );
+      // Its place moved while it travelled (the stack grew, a row shifted):
+      // a short glide on to where it is now, then it has arrived.
+      glide.onfinish = () => {
+        const later = leaveRef.current?.to ?? null;
+        if (
+          !later ||
+          !glide ||
+          (Math.abs(later.x - there.x) < 3 && Math.abs(later.y - there.y) < 3)
+        ) {
+          done();
+          return;
+        }
+        glide.commitStyles();
+        glide.cancel();
+        glide = el.animate(
+          [
+            { transform: el.style.transform, opacity: Number(el.style.opacity || 1) },
+            toward(later),
+          ],
+          { duration: SETTLE_MS, easing: "ease-out", fill: "forwards" },
+        );
+        glide.onfinish = done;
+      };
+    };
+    // Your own sets off at once (Decision 47: no wait); the other player's
+    // turns over and is held first (spec 0044, kept).
+    const wait = now.reveal ? FLIP_MS + HOLD_MS : 0;
+    const timer = wait > 0 ? window.setTimeout(go, wait) : null;
+    if (timer === null) go();
+    return () => {
+      if (timer !== null) window.clearTimeout(timer);
+      glide?.cancel();
+      moves.forEach((m) => m.cancel());
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once per journey
+  }, [leave?.key]);
+  const turning = hidden && !!leave?.reveal;
   return (
     <div
       ref={ref}
-      className={`gs-cast${see ? " gs-cast-see" : ""}${gliding ? " gs-cast-glide" : ""}`}
+      className={`gs-cast${see ? " gs-cast-see" : ""}${gliding ? " gs-cast-glide" : ""}${leave ? " gs-cast-leaving" : ""}`}
       data-from={theirs ? "theirs" : undefined}
       data-see-through={see ? "true" : undefined}
       data-object-id={card.id}
       data-ball-for={card.id}
+      data-card={leave ? card.id : undefined}
+      data-landing={leave?.landing ? "true" : undefined}
+      data-from-aside={leave?.fromOffset ? "true" : undefined}
+      data-journey={leave ? "leaving" : going ? "going" : undefined}
       style={{
         left: box.x,
         top: box.y,
         width: box.w,
         height: box.h,
+        ...(leave?.fromOffset
+          ? { transform: `translate(${leave.fromOffset.dx}px, ${leave.fromOffset.dy}px)` }
+          : {}),
         ["--gs-cast-colour" as string]: colour,
       }}
       role="img"
-      aria-label={hidden ? `${hiddenBy} is casting a spell` : `Being cast: ${card.name}`}
+      aria-label={hidden ? `${hiddenName} is casting a spell` : `Being cast: ${card.name}`}
     >
       <Embers colour={colour} />
-      <div className="gs-cast-sway">{hidden ? <Back /> : <Face card={card} artUrl={artUrl} />}</div>
+      <div ref={swayRef} className="gs-cast-sway">
+        {hidden ? (
+          // Spec 0179 (E6 C) -- the back on a turning leaf, so the same back
+          // turns over in place; the face behind it only once it is revealed.
+          <>
+            {turning && (
+              <div ref={faceRef} className="gs-cast-turn" style={{ transform: "scaleX(0)" }}>
+                <Face card={card} artUrl={artUrl} />
+              </div>
+            )}
+            <div ref={backRef} className="gs-cast-turn">
+              <Back />
+            </div>
+            {turning && <span ref={flashRef} className="gs-cast-flash" />}
+          </>
+        ) : (
+          <Face card={card} artUrl={artUrl} />
+        )}
+      </div>
       {pips.length > 0 && (
         <div className="gs-cast-cost" aria-label={owing ? "Paying its cost" : "Its cost"}>
           {pips.map((pip, i) => {
@@ -590,6 +835,12 @@ export function CastingCard({
             );
           })}
         </div>
+      )}
+      {/* Spec 0100, item 1 -- the X it was paid with rides it onto the stack card's corner. */}
+      {leave && leave.x !== undefined && (
+        <span className="gs-cast-xmed" data-x={leave.x} aria-hidden="true">
+          X={leave.x}
+        </span>
       )}
     </div>
   );

@@ -954,6 +954,8 @@ const PACE_TABLE: Record<string, Record<string, PaceClass>> = {
     SETTLE_MS: "move",
     FLIP_MS: "move",
     HOLD_MS: "wait",
+    // Spec 0179 -- the casting card calms as it sets off.
+    CALM_MS: "move",
   },
   "DayMedallion.tsx": { MEDALLION_MS: "move", TURN_MS: "move" },
   "DiceWindows.tsx": { ROLL_LINGER_MS: "wait" },

@@ -81,7 +81,7 @@ import {
   someWords,
   symbolWords,
 } from "../words";
-import { ASIDE_MS, castCoverBox, castingStackBox, covers } from "./stepAside";
+import { ASIDE_MS, castCoverBox, castingStackBox, chooseUnderStack, covers } from "./stepAside";
 import { SharpCard, closeUpOf } from "../closeUp";
 import {
   inCombat,
@@ -3708,11 +3708,6 @@ export function Board({
   const swungKeys = useRef(new Map<string, string>());
   /** The swings under way (and done), by stack entry and new target. */
   const swings = useRef(new Map<string, NonNullable<BeamLook["swing"]> & { done: boolean }>());
-  // Phase 9 W-20 -- the stack readable (the whole card, close-up size),
-  // except while something is to be chosen on the table under it -- and
-  // (spec 0066, item 5) while "Still to pay" is shown, held a moment after
-  // the payment question for its last ball: it keeps its size till it goes.
-  const stackScale = stackScaleSeen(!!asking, !!stackPay && stackPay.length > 0);
   const [ghosts, setGhosts] = useState<Ghost[]>([]);
   /** Phase 10 A-07: the board wipe's flash, keyed by when it began. */
   const [sweep, setSweep] = useState<number | null>(null);
@@ -4027,6 +4022,23 @@ export function Board({
     }
   }, [scales, sideSizes]);
   const byId = useMemo(() => new Map(table.map((card) => [card.id, card])), [table]);
+  // Phase 9 W-20 -- the stack readable (the whole card, close-up size).
+  // Spec 0179 (Decision 46 E2 B, Standard 5 item 4) -- one size, for both
+  // players: a question no longer shrinks it (it zoomed 3 -> 1.5 -> 3 within
+  // one cast). It steps back to STACK_SCALE only while a card the question
+  // lets you choose lies under the readable column, and (spec 0066, item 5)
+  // while "Still to pay" is shown, held a moment after the payment question
+  // for its last ball: it keeps its size till it goes.
+  const stackCount = (stack ?? []).length;
+  const choosableUnderStack = useMemo(
+    () =>
+      !!asking &&
+      !!result &&
+      !!choosable &&
+      chooseUnderStack(result.geometry, result.boxes, choosable, stackCount),
+    [asking, result, choosable, stackCount],
+  );
+  const stackScale = stackScaleSeen(choosableUnderStack, !!stackPay && stackPay.length > 0);
 
   /**
    * What one object's button does and says (§7.24-§7.30). A pile answers
@@ -10424,13 +10436,12 @@ export function Board({
                 height: g.cardH,
                 transformOrigin: "0 0",
                 transform: `translate3d(${box.x}px, ${box.y}px, 0) scale(${box.scale})`,
-                // Pointed at, a card lower in the stack comes to the front.
+                // Spec 0179 (Decision 46 E2 B, Standard 5 item 4) -- pointing
+                // brings nothing forward: each card keeps its place in the
+                // pile (a pointed card lower in the stack used to jump to the
+                // front, and back when the pointer moved on).
                 // Spec 0082: copies on their way are in front of it all.
-                zIndex: waiting
-                  ? LEVEL.stackWaiting
-                  : focus === s.id && i > 0
-                    ? LEVEL.stackPointed
-                    : LEVEL.stackFront - i,
+                zIndex: waiting ? LEVEL.stackWaiting : LEVEL.stackFront - i,
                 ["--stack-scale" as string]: String(box.scale),
                 // Spec 0170 (Standard 1, item 6) -- hidden under its own flight,
                 // it takes no clicks until it lands (F-LAY-11).

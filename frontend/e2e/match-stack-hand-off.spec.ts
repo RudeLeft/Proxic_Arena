@@ -20,13 +20,28 @@
 // held by the unit test F-0174-E; here the shots show the guest's
 // Counterspell aiming at the Shock.
 //
+// Spec 0179 (F-0179-E, Standard 5 step 2) -- the same game, every painted
+// frame of both pages from the Shock's payment to the Counterspell's landing:
+// - one card, one journey: each casting card is ONE element (tagged in the
+//   page) from its place to its stack card, never missing a frame between,
+//   never jumping, and it ends on its stack card's box;
+// - no fades over the stack: the casting card is solid while it travels, no
+//   stack card is ever half-faded, and pointing the real mouse over the stack
+//   while the guest aims fades nothing and brings nothing forward;
+// - the answer case: the guest's own Counterspell waits beside the stack,
+//   never over the Shock it answers or the line under it;
+// - their back turns in place: on the host's page the Counterspell's back
+//   turns face up where it waits, on the same element that then glides in.
+// With PROXIC_STRIP set, a few screenshots of each hand-off from both seats
+// go to PROXIC_STRIP (spec 0179's frame strip).
+//
 // Every wait is on a state, never an animation's length. The deck is
 // protocol/fixtures/stack-hand-off-deck. CI builds it; locally:
 //
 //   node scripts/make-ci-deck.mjs "Test Deck/stack-hand-off-deck.zip" protocol/fixtures/stack-hand-off-deck
 
 import { test, expect, type Page } from "@playwright/test";
-import { existsSync, mkdirSync } from "node:fs";
+import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { secondPassword, secondUser, signIn, signInAs } from "./helpers";
 import {
@@ -51,6 +66,11 @@ import {
 } from "./match-helpers";
 
 test.describe.configure({ timeout: 900_000 });
+// Spec 0179 -- every painted frame is the evidence here, and Playwright's
+// trace snapshots stalled both pages for about 0.7 s at once (2026-12-11, stack
+// B: no frame drawn through a whole glide). The game writes its own frames
+// (0179-frames-*.json) and screenshots instead.
+test.use({ trace: "off" });
 
 const pkg = join(process.cwd(), "..", "Test Deck", "stack-hand-off-deck.zip");
 const SHOTS = process.env.PROXIC_SHOTS ?? "test-results/seen";
@@ -85,30 +105,254 @@ const graveCount = async (page: Page, side: "viewer" | "opponent") =>
       0,
   );
 
-type Frame = { t: number; flight: number | null; slots: number[]; ring: boolean };
+/** One casting card as drawn in a frame: which element (tagged once), its box, how solid. */
+type Cast = {
+  el: number;
+  card: string;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  opacity: number;
+  leaving: boolean;
+  back: boolean;
+  turning: boolean;
+};
+/** One stack card as drawn: its object, box, opacity and z order. */
+type Slot = { id: string; x: number; y: number; w: number; h: number; o: number; z: string };
+type Frame = {
+  t: number;
+  flight: number | null;
+  slots: number[];
+  ring: boolean;
+  casts: Cast[];
+  stack: Slot[];
+  caption: { x: number; y: number; w: number; h: number } | null;
+};
 
-/** From now on, every painted frame: the flight's opacity, each stack slot's, the ring. */
+/**
+ * From now on, every painted frame: the flight's opacity, each stack slot's,
+ * the ring (spec 0174); every casting card by element, with its box and
+ * opacity, and every stack card (spec 0179).
+ */
 const record = (page: Page) =>
   page.evaluate(() => {
-    const w = window as unknown as { s0174: Frame[] };
+    const w = window as unknown as { s0174: Frame[]; s0179ids?: WeakMap<Element, number> };
     w.s0174 = [];
+    const ids = (w.s0179ids ??= new WeakMap<Element, number>());
+    let next = 0;
+    const idOf = (el: Element) => {
+      let id = ids.get(el);
+      if (id === undefined) {
+        next += 1;
+        id = next;
+        ids.set(el, id);
+      }
+      return id;
+    };
     const t0 = performance.now();
+    const rect = (el: Element) => {
+      const r = el.getBoundingClientRect();
+      return { x: r.x, y: r.y, w: r.width, h: r.height };
+    };
     const tick = () => {
       const flight = document.querySelector<HTMLElement>(".gs-cast-leaving");
+      const slotEls = [...document.querySelectorAll<HTMLElement>(".bf-stack-slot")];
+      const caption = document.querySelector(".bf-stack-caption");
       w.s0174.push({
         t: performance.now() - t0,
         flight: flight ? Number(getComputedStyle(flight).opacity) : null,
-        slots: [...document.querySelectorAll<HTMLElement>(".bf-stack-slot")].map((s) =>
-          Number(getComputedStyle(s).opacity),
-        ),
+        slots: slotEls.map((s) => Number(getComputedStyle(s).opacity)),
         ring: !!document.querySelector(".bf-stack-clock"),
+        casts: [...document.querySelectorAll<HTMLElement>(".gs-cast")].map((el) => ({
+          el: idOf(el),
+          card: el.dataset["objectId"] ?? el.dataset["card"] ?? "",
+          ...rect(el),
+          opacity: Number(getComputedStyle(el).opacity),
+          leaving: el.classList.contains("gs-cast-leaving"),
+          back: !!el.querySelector(".gs-cast-back"),
+          // Turning: its two leaves (back, face) with one part-way folded.
+          turning: (() => {
+            const leaves = [...el.querySelectorAll<HTMLElement>(".gs-cast-turn")];
+            const scaleX = (e: HTMLElement) => {
+              const m = /matrix\(([^,]+),/.exec(getComputedStyle(e).transform);
+              return m ? Math.abs(Number(m[1])) : 1;
+            };
+            return (
+              leaves.length === 2 && leaves.some((l) => scaleX(l) > 0.001 && scaleX(l) < 0.999)
+            );
+          })(),
+        })),
+        stack: slotEls.flatMap((s) => {
+          const b = s.querySelector<HTMLElement>('button[data-zone="stack"]');
+          return b
+            ? [
+                {
+                  id: b.dataset["objectId"] ?? "",
+                  ...rect(b),
+                  o: Number(getComputedStyle(s).opacity),
+                  z: s.style.zIndex,
+                },
+              ]
+            : [];
+        }),
+        caption: caption ? rect(caption) : null,
       });
-      if (w.s0174.length < 4000) requestAnimationFrame(tick);
+      if (w.s0174.length < 12000) requestAnimationFrame(tick);
     };
     requestAnimationFrame(tick);
   });
 const frames = (page: Page) =>
   page.evaluate(() => (window as unknown as { s0174: Frame[] }).s0174 ?? []);
+
+type Journey = {
+  card: string;
+  /** Distinct elements that drew this card. */
+  elements: number;
+  /** Frames between its first and last with it missing. */
+  gaps: number;
+  /** The biggest move of its centre between two frames, px. */
+  jump: number;
+  /** The biggest change of its width between two frames, as a share. */
+  grow: number;
+  /** The weakest it was drawn while not rising in (after its first solid frame). */
+  weakest: number;
+  /** Its last box against the stack card that took over (px, worst edge). */
+  landing: number | null;
+  /** Frames it was turning face up, and how far its centre moved meanwhile. */
+  turnFrames: number;
+  turnMove: number;
+  /** Frames drawn while it travelled, between its waiting place and its stack card. */
+  travelFrames: number;
+  /** Frames the page drew more than STALL_MS apart while it was on screen (the browser, not the card). */
+  stalls: number;
+};
+/**
+ * Two frames this far apart are a stalled page (Playwright, the machine), not
+ * the card's motion: a jump is read only between frames drawn closer.
+ */
+const STALL_MS = 60;
+/**
+ * Spec 0179 -- a casting card's journey through the frames: by the card's id
+ * on the casting element ([card]), until it is gone, ending on [stackId].
+ */
+function journeyOf(seen: Frame[], card: string): Journey | null {
+  const at = seen.map((f) => f.casts.find((c) => c.card === card) ?? null);
+  const first = at.findIndex((c) => c !== null);
+  if (first < 0) return null;
+  let last = first;
+  at.forEach((c, i) => {
+    if (c) last = i;
+  });
+  const elements = new Set(at.flatMap((c) => (c ? [c.el] : []))).size;
+  // Moves are read from the last frame it waited at its place (its rise from
+  // the hand is a Glide of its own, spec 0042): the hand-off and the journey.
+  const set = at.findIndex((c) => c?.leaving);
+  const from = Math.max(first, set > 0 ? set - 1 : last);
+  let gaps = 0;
+  let jump = 0;
+  let grow = 0;
+  let weakest = 1;
+  let solid = false;
+  let turnFrames = 0;
+  let turnFrom: Cast | null = null;
+  let turnMove = 0;
+  let stalls = 0;
+  for (let i = first; i <= last; i += 1) {
+    const c = at[i];
+    if (!c) {
+      gaps += 1;
+      continue;
+    }
+    if (c.opacity > 0.99) solid = true;
+    if (solid && i >= from) weakest = Math.min(weakest, c.opacity);
+    const p = at[i - 1];
+    if (i > from && p && seen[i]!.t - seen[i - 1]!.t > STALL_MS) stalls += 1;
+    else if (i > from && p) {
+      jump = Math.max(
+        jump,
+        Math.hypot(c.x + c.w / 2 - p.x - p.w / 2, c.y + c.h / 2 - p.y - p.h / 2),
+      );
+      grow = Math.max(grow, Math.abs(c.w - p.w) / p.w);
+    }
+    if (c.turning && c.back) {
+      turnFrames += 1;
+      turnFrom ??= c;
+      turnMove = Math.max(
+        turnMove,
+        Math.hypot(
+          c.x + c.w / 2 - turnFrom.x - turnFrom.w / 2,
+          c.y + c.h / 2 - turnFrom.y - turnFrom.h / 2,
+        ),
+      );
+    }
+  }
+  const end = at[last]!;
+  const off = (s: Slot) =>
+    Math.max(
+      Math.abs(s.x - end.x),
+      Math.abs(s.y - end.y),
+      Math.abs(s.x + s.w - end.x - end.w),
+      Math.abs(s.y + s.h - end.y - end.h),
+    );
+  // The stack card that took over: the nearest one drawn solid the frame after.
+  const after = (seen[last + 1]?.stack ?? []).filter((s) => s.o > 0.95);
+  const landing = after.length ? Math.min(...after.map(off)) : null;
+  const still = at[from];
+  const travelFrames = at
+    .slice(from, last + 1)
+    .filter(
+      (c) =>
+        c &&
+        still &&
+        c.leaving &&
+        Math.max(Math.abs(c.x - still.x), Math.abs(c.y - still.y), Math.abs(c.w - still.w)) > 2 &&
+        Math.max(Math.abs(c.x - end.x), Math.abs(c.y - end.y), Math.abs(c.w - end.w)) > 2,
+    ).length;
+  return {
+    card,
+    elements,
+    gaps,
+    jump,
+    grow,
+    weakest,
+    landing,
+    turnFrames,
+    turnMove,
+    travelFrames,
+    stalls,
+  };
+}
+/** Any stack card drawn half-faded (between 5% and 95%) in these frames: the fades Standard 5 removed. */
+const halfFaded = (seen: Frame[]) =>
+  seen.flatMap((f) =>
+    f.stack.filter((s) => s.o > 0.05 && s.o < 0.95).map((s) => `${s.id}@${Math.round(f.t)}`),
+  );
+
+/** Spec 0179 -- a few screenshots of both pages over [ms], for the frame strip. */
+async function strip(pages: [Page, string][], name: string, ms: number) {
+  const dir = process.env.PROXIC_STRIP;
+  if (!dir) return;
+  mkdirSync(dir, { recursive: true });
+  const t0 = Date.now();
+  await Promise.all(
+    pages.map(async ([page, seat]) => {
+      let n = 0;
+      while (Date.now() - t0 < ms) {
+        const at = Date.now() - t0;
+        await page
+          .screenshot({
+            path: join(dir, `${name}-${seat}-${String(at).padStart(4, "0")}.jpg`),
+            type: "jpeg",
+            quality: 70,
+          })
+          .catch(() => undefined);
+        n += 1;
+      }
+      return n;
+    }),
+  );
+}
 
 type HandOff = {
   /** The first frame after the flight was gone, from the first frame read. */
@@ -199,6 +443,18 @@ test("the cast card lands solid, the countdown starts on landing, their back wai
     modePicked: false,
     abradeAimed: false,
     done: false,
+    // Spec 0179.
+    shockStrip: false,
+    counterStrip: false,
+    aimSeen: null as null | {
+      own: Box | null;
+      shock: Box | null;
+      caption: Box | null;
+      opacity: number;
+    },
+    hover: null as null | { opacities: number[]; seeThrough: boolean; z: string[] },
+    journeys: null as null | Record<string, Journey | null>,
+    faded: null as null | string[],
   };
   try {
     const deck = await sharedDeck(host, guest, pkg);
@@ -337,6 +593,52 @@ test("the cast card lands solid, the countdown starts on landing, their back wai
             const pick = guest.locator('button[data-zone="stack"][data-choosable="true"]');
             if ((await pick.count()) > 0) {
               await guest.waitForTimeout(500);
+              // Spec 0179 -- the answer case: its own card beside the stack.
+              const own = guest.locator(".gs-cast:not(.gs-cast-leaving)");
+              const boxOf = async (l: ReturnType<Page["locator"]>) =>
+                (await l.count())
+                  ? await l.first().evaluate((e) => {
+                      const r = e.getBoundingClientRect();
+                      return { x: r.x, y: r.y, w: r.width, h: r.height };
+                    })
+                  : null;
+              st.aimSeen = {
+                own: await boxOf(own),
+                shock: await boxOf(pick),
+                caption: await boxOf(guest.locator(".bf-stack-caption")),
+                opacity: (await own.count())
+                  ? await own.first().evaluate((e) => Number(getComputedStyle(e).opacity))
+                  : 0,
+              };
+              // Spec 0179 (E2 B) -- the real mouse over its card, the stack, and back:
+              // nothing fades, nothing comes forward.
+              const opacities: number[] = [];
+              const z: string[] = [];
+              let seeThrough = false;
+              const look = async () => {
+                if (await own.count()) {
+                  opacities.push(
+                    await own.first().evaluate((e) => Number(getComputedStyle(e).opacity)),
+                  );
+                  if ((await own.first().getAttribute("data-see-through")) === "true")
+                    seeThrough = true;
+                }
+                z.push(
+                  (await guest
+                    .locator(".bf-stack-slot")
+                    .evaluateAll((els) =>
+                      els.map((e) => (e as HTMLElement).style.zIndex).join(","),
+                    )) ?? "",
+                );
+              };
+              for (const target of [own, pick, own, pick]) {
+                const at = st.aimSeen && (await boxOf(target));
+                if (!at) continue;
+                await guest.mouse.move(at.x + at.w / 2, at.y + at.h / 2, { steps: 8 });
+                await guest.waitForTimeout(250);
+                await look();
+              }
+              st.hover = { opacities, seeThrough, z };
               await guest.screenshot({ path: join(SHOTS, "0174-3-counterspell-aims-guest.png") });
               await host.screenshot({ path: join(SHOTS, "0174-3-counterspell-aims-host.png") });
               if (await realClick(guest, pick.first())) st.counterAimed = true;
@@ -373,6 +675,29 @@ test("the cast card lands solid, the countdown starts on landing, their back wai
             }
             if (await realClickIf(page, land.first(), PAYING)) {
               if (!isHost && st.counterAimed) st.islandsPaid += 1;
+              // Spec 0179 -- the frame strip (PROXIC_STRIP only).
+              if (isHost && st.shockAimed && !st.shockStrip) {
+                st.shockStrip = true;
+                await strip(
+                  [
+                    [host, "host"],
+                    [guest, "guest"],
+                  ],
+                  "shock",
+                  4_000,
+                );
+              }
+              if (!isHost && st.islandsPaid === 2 && !st.counterStrip) {
+                st.counterStrip = true;
+                await strip(
+                  [
+                    [guest, "guest"],
+                    [host, "host"],
+                  ],
+                  "counterspell",
+                  4_500,
+                );
+              }
             }
             continue;
           }
@@ -380,8 +705,28 @@ test("the cast card lands solid, the countdown starts on landing, their back wai
 
         // --- Shock countered: back in the host's graveyard, the Goblin alive.
         if (st.counterAimed && !st.countered && (await stackCount(host)) === 0) {
-          if ((await graveCount(host, "viewer")) >= 1 && (await graveCount(host, "opponent")) >= 1)
+          if (
+            (await graveCount(host, "viewer")) >= 1 &&
+            (await graveCount(host, "opponent")) >= 1
+          ) {
             st.countered = true;
+            // Spec 0179 -- both journeys, from both seats' frames.
+            const [h, g] = [await frames(host), await frames(guest)];
+            const ids = (seen: Frame[]) => [
+              ...new Set(seen.flatMap((f) => f.casts.map((c) => c.card))),
+            ];
+            const named = (seen: Frame[], seat: string) =>
+              Object.fromEntries(
+                ids(seen).map((id, i) => [
+                  `${seat}:${i === 0 ? "shock" : "counterspell"}`,
+                  journeyOf(seen, id),
+                ]),
+              );
+            st.journeys = { ...named(h, "host"), ...named(g, "guest") };
+            st.faded = [...halfFaded(h), ...halfFaded(g)];
+            writeFileSync(join(SHOTS, "0179-frames-host.json"), JSON.stringify(h));
+            writeFileSync(join(SHOTS, "0179-frames-guest.json"), JSON.stringify(g));
+          }
         }
         if (st.shockAimed && !st.countered && (await stackCount(host)) === 0) {
           // The Shock resolved without its answer: say so now, not after 120 s.
@@ -415,6 +760,19 @@ test("the cast card lands solid, the countdown starts on landing, their back wai
           else if (!isHost && st.shockLanded && (await lit(guest, /Counterspell/).count()) > 0) {
             if (await realClick(guest, lit(guest, /Counterspell/))) st.counterClicked = true;
           } else await page.waitForTimeout(200);
+          continue;
+        }
+        // Spec 0179 -- the Counterspell's planned exchange: no catch-all
+        // either (its card must land before anyone passes). The guest's own
+        // countdown passes for it; the host passes once its card has landed.
+        if (st.counterAimed && !st.countered && (await stackCount(page)) > 0) {
+          if (
+            isHost &&
+            (await priorityHere(page)) &&
+            (await page.locator(".gs-cast").count()) === 0
+          )
+            await clickNow(passButton(page));
+          else await page.waitForTimeout(200);
           continue;
         }
         if (!(await priorityHere(page))) {
@@ -515,6 +873,42 @@ test("the cast card lands solid, the countdown starts on landing, their back wai
       seen.stack[0]!.w,
       "the host's stack is readable (not asked): wider than the big card",
     ).toBeGreaterThan(seen.back!.w);
+    // 4. Spec 0179 -- one card, one journey; no fades; the answer case; their back turns in place.
+    const journeys = st.journeys;
+    expect(journeys, "both journeys read from both pages").not.toBeNull();
+    for (const key of ["host:shock", "guest:shock", "host:counterspell", "guest:counterspell"]) {
+      const j = journeys![key];
+      expect(j, `${key}: its casting card was drawn`).not.toBeNull();
+      expect(j!.elements, `${key}: one element all the way`).toBe(1);
+      expect(j!.gaps, `${key}: no frame without it until it landed`).toBe(0);
+      expect(j!.jump, `${key}: no jump between frames (px)`).toBeLessThan(40);
+      expect(j!.grow, `${key}: no sudden size change between frames`).toBeLessThan(0.12);
+      expect(j!.weakest, `${key}: solid as it travels`).toBeGreaterThan(0.99);
+      expect(j!.travelFrames, `${key}: seen travelling, frame by frame`).toBeGreaterThan(8);
+      expect(j!.landing, `${key}: it ends on the stack card that takes over (px)`).not.toBeNull();
+      expect(j!.landing!, `${key}: it ends on the stack card that takes over (px)`).toBeLessThan(4);
+    }
+    // The other player's back turns face up where it waits, on that same element.
+    for (const key of ["host:counterspell", "guest:shock"]) {
+      expect(journeys![key]!.turnFrames, `${key}: seen turning`).toBeGreaterThan(0);
+      expect(journeys![key]!.turnMove, `${key}: turned in place (px)`).toBeLessThan(2);
+    }
+    expect(st.faded, "no stack card half-faded in any frame").toEqual([]);
+    // The answer case, on the guest's own screen.
+    const aim = st.aimSeen;
+    expect(aim?.own, "the guest's own Counterspell card while it aims").toBeTruthy();
+    expect(aim!.shock, "the Shock it answers").toBeTruthy();
+    expect(overlap(aim!.own!, aim!.shock!), "its card never over the Shock").toBe(0);
+    if (aim!.caption)
+      expect(overlap(aim!.own!, aim!.caption), "nor over the line under it").toBe(0);
+    expect(aim!.shock!.w, "the guest's stack readable while it aims (one size)").toBeGreaterThan(
+      aim!.own!.w,
+    );
+    expect(aim!.opacity).toBeGreaterThan(0.99);
+    // Pointing over the stack: nothing fades, nothing comes forward.
+    expect(st.hover?.seeThrough, "never see-through over the stack").toBe(false);
+    expect(Math.min(...st.hover!.opacities)).toBeGreaterThan(0.99);
+    expect(new Set(st.hover!.z).size, "the stack's order unchanged while pointed at").toBe(1);
     // 3. Abrade's mode question: the big casting card, the hand not drawing it twice.
     expect(st.modeSeen, "Abrade asked for its mode").not.toBeNull();
     expect(st.modeSeen!.label).toBe("Being cast: Abrade");
@@ -528,6 +922,7 @@ test("the cast card lands solid, the countdown starts on landing, their back wai
     expect(st.done, "Abrade resolved: the Goblin is gone").toBe(true);
   } finally {
     console.log(`0174 game: ${JSON.stringify(st)}`);
+    console.log(`0179 journeys: ${JSON.stringify(st.journeys)}`);
     await host.screenshot({ path: join(SHOTS, "0174-last-host.png") }).catch(() => undefined);
     await guest.screenshot({ path: join(SHOTS, "0174-last-guest.png") }).catch(() => undefined);
     await clearEverything(host).catch(() => undefined);

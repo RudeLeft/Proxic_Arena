@@ -34,6 +34,7 @@ import { EMPTY_LOBBY, type MatchView } from "../lobby";
 import { reduceMatch, type MatchState } from "../match";
 import { FLIP_MS, HOLD_MS } from "./CastingCard";
 import { geometry as layoutGeometry, type Box } from "./layout";
+import { STACK_READ_SCALE } from "./effects";
 import { BALLS_LONGEST_MS } from "./manaBalls";
 import { castingStackBox } from "./stepAside";
 
@@ -344,17 +345,20 @@ describe("F-0110-C · see-through at the stack spot; a click on the creature the
     });
     frame(askOf("chooseTargetsFor", 0));
     const card = castCard(c)!;
-    atPlace(card, castingStackBox(g, 1));
+    // Spec 0179 (Standard 5 item 3) -- with a spell on the stack it waits
+    // beside the readable stack, not over it.
+    atPlace(card, castingStackBox(g, 1, STACK_READ_SCALE));
     const entry = c.querySelector<HTMLElement>('button[data-zone="stack"]')!;
     expect(entry).not.toBeNull();
     expect(card.dataset["seeThrough"]).toBeUndefined();
-    const box = castingStackBox(g, 1);
+    const box = castingStackBox(g, 1, STACK_READ_SCALE);
     // Spec 0174 (E0 0.5): a stack entry the question does not let you choose
     // no longer fades it (spec 0110 counted every stack card).
     expect(entry.dataset["choosable"]).toBeUndefined();
     pointerAt(entry, box.x + box.w / 2, box.y + box.h / 2);
     expect(card.dataset["seeThrough"]).toBeUndefined();
-    // One it may choose (Shock as a target, the same question) still does.
+    // Spec 0179 (Decision 46 E2 B) -- one it may choose (Shock as a target,
+    // the same question) no longer does either: nothing fades over the stack.
     frame({
       ...askOf("chooseTargetsFor", 0),
       decisionId: 167,
@@ -366,7 +370,7 @@ describe("F-0110-C · see-through at the stack spot; a click on the creature the
     const choosable = c.querySelector<HTMLElement>('button[data-zone="stack"]')!;
     expect(choosable.dataset["choosable"]).toBe("true");
     pointerAt(choosable, box.x + box.w / 2, box.y + box.h / 2);
-    expect(card.dataset["seeThrough"]).toBe("true");
+    expect(card.dataset["seeThrough"]).toBeUndefined();
     // Off it, on the empty table: solid again.
     pointerAt(c.querySelector('[data-testid="battlefield"]')!, 300, 300);
     expect(card.dataset["seeThrough"]).toBeUndefined();
@@ -461,11 +465,15 @@ describe("F-0110-G · Bob's view of Alice's cast, and a spectator's: the same st
       const leaving = c.querySelector<HTMLElement>(".gs-cast-leaving")!;
       expect(leaving.querySelector(".gs-cast-turn")).not.toBeNull();
       atPlace(leaving);
+      // Spec 0179 (E6 C) -- the same element that rose: only its moves from now count.
+      const mark = played.length;
       const moves = () =>
-        played.filter(
-          (p) =>
-            p.el === leaving && p.frames.some((f) => String(f.transform).includes("translate")),
-        );
+        played
+          .slice(mark)
+          .filter(
+            (p) =>
+              p.el === leaving && p.frames.some((f) => String(f.transform).includes("translate")),
+          );
       act(() => void vi.advanceTimersByTime(FLIP_MS + HOLD_MS - 10));
       expect(moves()).toHaveLength(0);
       act(() => void vi.advanceTimersByTime(20));

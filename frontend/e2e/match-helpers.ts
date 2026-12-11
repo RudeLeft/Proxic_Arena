@@ -26,6 +26,7 @@ import { basename, extname, join } from "node:path";
 import { emailOf, importPackage, secondUser, shareOpenDeckWith, testUser } from "./helpers";
 import { geometry } from "../src/battlefield/layout";
 import { castingStackBox } from "../src/battlefield/stepAside";
+import { STACK_READ_SCALE } from "../src/battlefield/effects";
 
 // --- the real mouse (P11-B7: one copy, for every spec) ---------------------
 //
@@ -1451,7 +1452,12 @@ export async function castCentre(page: Page, selector = ".gs-cast:not(.gs-cast-l
   // Spec 0110 -- its place is the stack's next slot (castingStackBox), no
   // longer the middle of the window (spec 0068): dx, dy are how far its
   // centre is from there.
-  const place = castingStackBox(geometry({ width: seen.w, height: seen.bh }), seen.stack);
+  // Spec 0179 -- every casting card is placed for the readable stack (beside it when it holds any).
+  const place = castingStackBox(
+    geometry({ width: seen.w, height: seen.bh }),
+    seen.stack,
+    STACK_READ_SCALE,
+  );
   return {
     dx: seen.x - (place.x + place.w / 2),
     dy: seen.y - (place.y + place.h / 2),

@@ -48,7 +48,7 @@ vi.mock("../shell/LobbyConnection", () => ({
   useLobbyConnection: () => ({ lobby: EMPTY_LOBBY, setLobby: () => {}, send: () => {} }),
 }));
 
-const { GameScreen, castOnItsWay, announcedFromHand, seenFor } = await import("./GameScreen");
+const { GameScreen, castOnItsWay, announcedFromHand, CAST_PLACE } = await import("./GameScreen");
 const { LANDED_FADE_MS } = await import("./Board");
 
 type Recorded = { element: Element; frames: Keyframe[]; animation: Animation };
@@ -352,12 +352,11 @@ describe("F-0174-C (E0 0.3) · the other player's waiting card, for the stack th
     expect(castingStackBox(g, 0, STACK_READ_SCALE)).toEqual(castingStackBox(g, 0));
   });
 
-  it("seenFor: the other player's card (a spectator's, either) follows the viewer's stack; your own keeps STACK_SCALE", () => {
-    expect(seenFor({ seat: 2 }, { seat: 1 }, STACK_READ_SCALE)).toBe(STACK_READ_SCALE);
-    expect(seenFor({ seat: 1 }, { seat: 1 }, STACK_READ_SCALE)).toBe(STACK_SCALE);
-    expect(seenFor({ seat: 1 }, { seat: 1, spectator: true }, STACK_READ_SCALE)).toBe(
-      STACK_READ_SCALE,
-    );
+  // Spec 0179 (Standard 5 items 3-4) replaced 0174's `seenFor` (your own
+  // card placed for the half size): every casting card is placed for the
+  // readable stack, the stack's one size.
+  it("every casting card is placed for the readable stack (spec 0179 CAST_PLACE)", () => {
+    expect(CAST_PLACE).toBe(STACK_READ_SCALE);
   });
 
   it("Bob's screen: Alice's back while she pays for Counterspell is beside his readable Lightning Bolt, not over it", () => {

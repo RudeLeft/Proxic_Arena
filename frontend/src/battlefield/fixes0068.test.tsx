@@ -379,11 +379,16 @@ describe("the other player's reveal is held at its place (F-0068-C, the place as
     expect(leaving).not.toBeNull();
     expect(leaving.querySelector(".gs-cast-turn")).not.toBeNull();
     expectNearPx(centreOf(leaving), placeCentre(1920, 947));
+    // Spec 0179 (E6 C) -- the same element that rose there: only its moves from now count.
+    const mark = animations.length;
     const moves = () =>
-      animations.filter(
-        (a) =>
-          a.element === leaving && a.frames.some((f) => String(f.transform).includes("translate")),
-      );
+      animations
+        .slice(mark)
+        .filter(
+          (a) =>
+            a.element === leaving &&
+            a.frames.some((f) => String(f.transform).includes("translate")),
+        );
     act(() => void vi.advanceTimersByTime(FLIP_MS + HOLD_MS - 10));
     expect(moves()).toHaveLength(0); // held, still at its place
     act(() => void vi.advanceTimersByTime(20));
