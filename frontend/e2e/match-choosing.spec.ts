@@ -27,6 +27,18 @@ type Frame = Record<string, unknown>;
 const SHOTS = join(process.cwd(), "test-results", "seen", "0175");
 const QUICK = { timeout: 5_000 };
 
+/** A picture once the page is still: cards landed, the gem's pop and burst done. */
+async function shot(page: Page, name: string) {
+  await page
+    .waitForFunction(
+      () => document.getAnimations().filter((a) => a.playState === "running").length === 0,
+      undefined,
+      { timeout: 4_000 },
+    )
+    .catch(() => undefined);
+  await page.screenshot({ path: join(SHOTS, name) });
+}
+
 /** A page's socket, said again: its boards kept whole, its questions caught while [catching]. */
 function relay(page: Page) {
   const r = {
@@ -97,7 +109,10 @@ test("0175: the gold gem, one click for one pick, Done for several, take-back; t
     // The table: three of the guest's own cards, pictures and all, on the
     // guest's side, the same three on the host's screen.
     const gSnap = JSON.parse(g.lastSnap) as { state: Record<string, unknown> };
-    const hand = (gSnap.state["hand"] as Frame[]).slice(0, 3);
+    // Three different names: two cards of one name share a pile on the table.
+    const hand = (gSnap.state["hand"] as Frame[])
+      .filter((c, i, all) => all.findIndex((o) => o["name"] === c["name"]) === i)
+      .slice(0, 3);
     expect(hand.length).toBe(3);
     const ids = ["card:9101", "card:9102", "card:9103"];
     const table = hand.map((c, i) => ({
@@ -163,7 +178,7 @@ test("0175: the gold gem, one click for one pick, Done for several, take-back; t
     twoTargets([], [target(0), target(1), target(2)]);
     await expect(card(guest, ids[0]!)).toHaveClass(/bf-choosable/, QUICK);
     await expect(guest.locator(".bf-gem")).toHaveCount(0);
-    await guest.screenshot({ path: join(SHOTS, "1-guest-pickable.png") });
+    await shot(guest, "1-guest-pickable.png");
 
     // A real click on the first: its answer, and nothing else.
     expect(await realClick(guest, card(guest, ids[0]!))).toBe(true);
@@ -171,7 +186,9 @@ test("0175: the gold gem, one click for one pick, Done for several, take-back; t
     expect(g.answers[0]!["actionId"]).toBe(`target:${ids[0]}`);
 
     // 2. Picked: the gem "1" on it, "1 of 2" in the window; the host sees the ring, no gem.
-    twoTargets([ids[0]!], [target(1), target(2)]);
+    const them = `player:${h.seat}`;
+    const atThem = { actionId: `target:${them}`, label: "RudeLeft", objectId: them };
+    twoTargets([ids[0]!], [target(1), target(2), atThem]);
     await expect(card(guest, ids[0]!)).toHaveAttribute("data-gem", "1", QUICK);
     await expect(guest.locator(`.bf-gem[data-gem="1"]`)).toHaveCount(1);
     await expect(gPanel.locator(".gs-pick-count")).toHaveText("1 of 2", QUICK);
@@ -180,19 +197,21 @@ test("0175: the gold gem, one click for one pick, Done for several, take-back; t
     await expect(host.locator(`.gs-their-ring[data-subject="${ids[0]}"]`)).toBeVisible(QUICK);
     await expect(host.locator(".bf-gem")).toHaveCount(0);
     await expect(host.locator("[data-gem]")).toHaveCount(0);
-    await guest.screenshot({ path: join(SHOTS, "2-guest-picked-gem-1-of-2.png") });
-    await host.screenshot({ path: join(SHOTS, "2-host-ring-no-gem.png") });
+    await shot(guest, "2-guest-picked-gem-1-of-2.png");
+    await shot(host, "2-host-ring-no-gem.png");
 
-    // 3. Several: both chosen -- never sent by itself; the gold Done with the count.
-    expect(await realClick(guest, card(guest, ids[1]!))).toBe(true);
+    // 3. Several: the second is the other player (a click on their life) -- never
+    // sent by itself; gem 2 on their life total and the gold Done with the count.
+    const life = guest.locator(`.gs-life[data-object-id="${them}"]`);
+    expect(await realClick(guest, life)).toBe(true);
     await expect.poll(() => g.answers.length, QUICK).toBe(2);
-    expect(g.answers[1]!["actionId"]).toBe(`target:${ids[1]}`);
-    twoTargets([ids[0]!, ids[1]!], [{ actionId: "picks:done", label: "Done", objectId: null }]);
-    await expect(card(guest, ids[1]!)).toHaveAttribute("data-gem", "2", QUICK);
+    expect(g.answers[1]!["actionId"]).toBe(`target:${them}`);
+    twoTargets([ids[0]!, them], [{ actionId: "picks:done", label: "Done", objectId: null }]);
+    await expect(life.locator(".bf-gem")).toHaveText("2", QUICK);
     const done = gPanel.locator(".gs-targets-done");
     await expect(done).toHaveText("Done with two targets", QUICK);
     await expect(gPanel.locator(".gs-pick-count")).toHaveText("2 of 2");
-    await guest.screenshot({ path: join(SHOTS, "3-guest-done-with-two.png") });
+    await shot(guest, "3-guest-done-with-two.png");
     expect(await realClick(guest, done)).toBe(true);
     await expect.poll(() => g.answers.length, QUICK).toBe(3);
     expect(g.answers[2]!["actionId"]).toBe("picks:done");
@@ -218,7 +237,7 @@ test("0175: the gold gem, one click for one pick, Done for several, take-back; t
       });
     sacrifice([ids[2]!], [{ actionId: `cost:${ids[0]}`, label: names[0], objectId: ids[0] }]);
     await expect(card(guest, ids[2]!)).toHaveAttribute("data-gem", "1", QUICK);
-    await guest.screenshot({ path: join(SHOTS, "4a-guest-cost-picked.png") });
+    await shot(guest, "4a-guest-cost-picked.png");
     expect(await realClick(guest, card(guest, ids[2]!))).toBe(true);
     await expect.poll(() => g.answers.length, QUICK).toBe(4);
     expect(g.answers[3]!["actionId"]).toBe(`unpick:${ids[2]}`);
@@ -227,7 +246,7 @@ test("0175: the gold gem, one click for one pick, Done for several, take-back; t
       [0, 1, 2].map((i) => ({ actionId: `cost:${ids[i]}`, label: names[i], objectId: ids[i] })),
     );
     await expect(guest.locator(".bf-gem")).toHaveCount(0, QUICK);
-    await guest.screenshot({ path: join(SHOTS, "4b-guest-taken-back.png") });
+    await shot(guest, "4b-guest-taken-back.png");
 
     // 5. One pick: one click is the answer -- no Done, no count.
     ask({
@@ -240,10 +259,68 @@ test("0175: the gold gem, one click for one pick, Done for several, take-back; t
     await expect(card(guest, ids[2]!)).toHaveClass(/bf-choosable/, QUICK);
     await expect(gPanel.locator(".gs-targets-done")).toHaveCount(0);
     await expect(gPanel.locator(".gs-pick-count")).toHaveCount(0);
-    await guest.screenshot({ path: join(SHOTS, "5-guest-one-pick.png") });
+    await shot(guest, "5-guest-one-pick.png");
     expect(await realClick(guest, card(guest, ids[2]!))).toBe(true);
     await expect.poll(() => g.answers.length, QUICK).toBe(5);
     expect(g.answers[4]!["actionId"]).toBe(`target:${ids[2]}`);
+
+    // 6. In the hand: a card picked to discard wears its gem at the top middle.
+    const inHand = String((gSnap.state["hand"] as Frame[])[3]!["id"]);
+    ask({
+      kind: "CostDiscard",
+      prompt: "Discard two cards to pay the cost.",
+      about: { name: "Faithless Looting", kind: "spell", from: "hand" },
+      picking: {
+        word: "DISCARD",
+        tone: "discard",
+        picked: [{ objectId: inHand, actionId: `unpick:${inHand}`, label: "a card" }],
+        least: 2,
+        most: 2,
+      },
+      options: [
+        {
+          actionId: `cost:${String((gSnap.state["hand"] as Frame[])[4]!["id"])}`,
+          label: "a card",
+          objectId: String((gSnap.state["hand"] as Frame[])[4]!["id"]),
+        },
+      ],
+    });
+    await expect(
+      guest
+        .locator(`[data-object-id="${inHand}"] .bf-gem, [data-object-id="${inHand}"][data-gem="1"]`)
+        .first(),
+    ).toBeAttached(QUICK);
+    await shot(guest, "6-guest-hand-gem.png");
+
+    // 7. On the stack: the other player's spell chosen as a target.
+    const stackSnap = JSON.parse(g.lastSnap) as { state: Record<string, unknown> };
+    stackSnap.state["stateRevision"] = ++revision;
+    stackSnap.state["battlefield"] = table;
+    stackSnap.state["stack"] = [
+      {
+        id: "stack:900",
+        kind: "spell",
+        name: "Lightning Bolt",
+        description: "Lightning Bolt deals 3 damage to any target.",
+        controller: h.seat,
+        owner: h.seat,
+        manaCost: "{R}",
+        targets: [],
+      },
+    ];
+    g.send(stackSnap);
+    ask({
+      kind: "chooseTargetsFor",
+      prompt: "Counter target spell.",
+      about: { name: "Counterspell", kind: "spell", from: "hand" },
+      arrange: {
+        targets: { chosen: ["stack:900"], enough: true, more: 0, cancel: "target:cancel" },
+      },
+      options: [{ actionId: "target:cancel", label: "Cancel", objectId: null }],
+    });
+    await expect(guest.locator('[data-object-id="stack:900"]').first()).toBeVisible(QUICK);
+    await expect(guest.locator(".bf-stack-slot .bf-gem, .bf-gem").first()).toBeVisible(QUICK);
+    await shot(guest, "7-guest-stack-gem.png");
   } finally {
     await clearEverything(host).catch(() => undefined);
     await clearEverything(guest).catch(() => undefined);

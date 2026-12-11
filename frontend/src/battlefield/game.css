@@ -552,7 +552,7 @@
   color: var(--c-grey-92);
   font-family: var(--pa-card);
   font-weight: 600;
-  font-size: calc(var(--card-h) * 0.12);
+  font-size: calc(var(--card-h) * 0.17);
   line-height: 1.25;
   text-align: left;
 }
@@ -1951,11 +1951,11 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 }
 .bf-gem {
   position: absolute;
-  left: calc(var(--card-h) * -0.09);
-  top: calc(var(--card-h) * -0.09);
+  left: calc(var(--card-h) * -0.12);
+  top: calc(var(--card-h) * -0.12);
   z-index: var(--inside-mid);
-  width: calc(var(--card-h) * 0.24);
-  height: calc(var(--card-h) * 0.24);
+  width: calc(var(--card-h) * 0.34);
+  height: calc(var(--card-h) * 0.34);
   display: grid;
   place-items: center;
   pointer-events: none;
@@ -1972,7 +1972,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   position: relative;
   font-family: var(--pa-card);
   font-weight: 700;
-  font-size: calc(var(--card-h) * 0.12);
+  font-size: calc(var(--card-h) * 0.17);
   line-height: 1;
   color: var(--c-main-ink);
   text-shadow: 0 1px 0 rgb(var(--c-gold-96-rgb) / 70%);
@@ -1989,10 +1989,15 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 }
 .bf-gem-top {
   left: 50%;
-  margin-left: calc(var(--card-h) * -0.12);
+  margin-left: calc(var(--card-h) * -0.17);
 }
 .gs-win-tile-picked .bf-gem {
   --card-h: 120px;
+}
+/* The stack's cards are drawn larger: the gem keeps the battlefield's size,
+   clear of the card's name. */
+.bf-stack-slot > .bf-gem {
+  --card-h: 110px;
 }
 /* "1 of 2" in the window, in the gem's lettering. */
 .gs-pick-count {
@@ -2000,7 +2005,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   font-weight: 700;
 }
 .gs-life .bf-gem {
-  --card-h: 90px;
+  --card-h: 76px;
   left: -14%;
   top: -14%;
 }

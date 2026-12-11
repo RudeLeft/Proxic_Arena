@@ -126,7 +126,10 @@ cheap to add next: the worker already holds the targets chosen so far in one loo
   Done sending a pass -- each caught; the worker -- Cancel on every trigger, Done for a single pick,
   the "may" read only from a parent ability -- each caught.
 - **Lab**: every scenario in CI's list, run locally on this branch's worker.
-- **Real page** (written; not yet run, see the report): `e2e/match-choosing.spec.ts` on a local stack (real game, the guest's questions
-  said as the worker says them, real mouse clicks): pickable glow, gem 1 with "1 of 2", the host's
-  ring with no gem, "Done with two targets" sending `picks:done`, a cost's take-back, Shock answered
-  by one click.
+- **Real page** (stack B, 2026-12-11, passed): `e2e/match-choosing.spec.ts` (a real game, the
+  guest's questions said as the worker says them on a table of the guest's own cards, real mouse
+  clicks): pickable glow; gem 1 with "1 of 2"; the host's ring with no gem; gem 2 on the other
+  player's life and "Done with two targets" sending `picks:done`; a cost's pick taken back by a
+  second click; Shock answered by one click; a hand card picked to discard (gem at the top middle);
+  a spell on the stack chosen (its gem kept at the battlefield's size, `.bf-stack-slot > .bf-gem`).
+  Pictures: `local/notes/phase-12/shots/0175/`.
