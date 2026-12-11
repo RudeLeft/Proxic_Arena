@@ -115,3 +115,36 @@ later spec.
    every engine-text fallback recorded, a rewrite by pattern only with a test pinning named cards.
 10. **Not in this standard:** where windows point (Gate 6); card states, tags and icons (Gate 7);
     the Report dialog and other pages.
+
+## Standard 4 — Clicks and choices on the battlefield (Gate 6; Decisions 35-42, 2026-12-11)
+
+Canvas 10 v1-v4. Research: `standards/GATE_6_CLICKS_PROPOSAL.md`. Binding on every battlefield
+question, window and choice, now and in future.
+
+1. **Windows point at their card** (Decision 35): the hand card before casting, the casting card, the
+   stack card while resolving, a trigger's source while choosing; no card = fixed mid-table spot.
+   Placement order beside → above/below → over cards not asked about (your lands first) → the fixed
+   spot above the action button. Never covers its card, choosable cards, the stack and its caption.
+   The notch sits on the edge facing the card with **one fixed notch-to-card gap on every side**; a
+   dashed gold line only at the fixed spot. The action pop-up follows the same rule.
+2. **One choosing look** (Decision 36): soft gold glow = choosable; gold edge + a **gold gem** number =
+   chosen, "N of M" in the window; no glow + a reason on pointing = can't. A second click takes back,
+   targets and undoable mana included.
+3. **Confirming** (Decision 37): one pick = the click answers; several or "up to" = Done with the
+   count, never automatic; one decline named for the effect, only for a "may"; Cancel only where
+   legal, saying what comes back; no Cancel on a mandatory trigger; a "may" asked once; never
+   auto-choose (countdown and auto-pass unchanged).
+4. **Table or window** (Decision 38): cards on the table are chosen on the table (targets, costs,
+   attackers, blockers, damage); hidden cards, ordering, modes, numbers, names, dice, piles, scry and
+   yes/no stay windows. Damage and divided damage: click a card to add 1, shown as an **orange damage
+   gem**; − on a gem takes one back; Start over; Done only when all is assigned; the game checks it.
+5. **The waiting player** (Decision 39): the card ringed and the right card named; unfinished picks
+   private until sent.
+6. **Wrong clicks** (Decision 40): a shake, then the game's reason at the card; picks kept.
+7. **Action button and keys** (Decision 41): no misleading words while a window holds the answer;
+   Enter = main button, Esc = decline/cancel/start over; no number keys.
+8. **Ordering** (Decision 42): click pictures in turn in a window, gold gem numbers, take back from a
+   number on, Start over, Done when all are numbered.
+9. **Rules safety:** the game alone decides legality, counts and refunds; nothing is skipped, chosen
+   for the player, hidden or re-timed; hidden cards stay hidden; Standards 1-3 apply.
+10. **Not in this standard:** card states, tags, icons and the close-up (Gate 7).

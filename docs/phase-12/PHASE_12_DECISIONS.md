@@ -446,3 +446,34 @@ damage" / "Divide 3 damage", "N left"); each click on a blocker or target adds 1
 **orange damage gem** (the Q2 gem shape in the damage colour); pointing at a gem shows a − to take one
 back; "Start over" clears; Done lights only when all is assigned; the game still checks the split
 (lethal order, deathtouch, trample) and keeps the gems if it refuses.
+
+## Decision 39 — Gate 6 Q5: what the waiting player sees
+
+**Owner, by prompt (Canvas 10 Q5 "A: card ringed, right words").** The waiting player sees the card
+being thought about ringed and a correct waiting line naming it ("Choosing a target for their Boggart
+Shenanigans", the decision's subject, never the stack top). Unfinished picks stay private: attackers,
+blockers, damage splits and targets are shown only once sent.
+
+## Decision 40 — Gate 6 Q6: a wrong click shakes, then says why
+
+**Owner, by prompt (Canvas 10 Q6: "I like B and A. When you click it you get a shake and then a
+message explaining why.").** Clicking something that can't be chosen: the card gives a short shake,
+then a short reason note at the card from the game ("Hexproof: your spells can't target it"), about
+3 s. Picks so far are kept. Refusals after sending keep today's alert line and keep the picks. The
+reason never names a hidden card.
+
+## Decision 41 — Gate 6 Q7: the action button and the keyboard
+
+**Owner, by prompt (Canvas 10 Q7: "I approve D7, I approve D9 but with some changes: lets do enter and
+esc but leave out 1-9").** D7: while a window holds the answer, the action button shows only Cancel
+(where legal) or nothing, never "Your choice is on the battlefield". D9: Enter = the window's gold
+(main) button when lit; Esc = decline, cancel where legal, or Start over; **no 1-9 keys**. D8 (the
+action pop-up) is settled by Decision 35 (Canvas 10 v4 explains it).
+
+## Decision 42 — Gate 6 D10: ordering by clicking in turn
+
+**Owner, by prompt (Canvas 10 v4 D10 "a: click in order", after asking "is this a window message?").**
+Ordering (library put-backs such as Ponder, several triggers at once, damage order) is a question
+window pointing at its place (the library, the stack). Click the small pictures in turn; each gets
+the gold gem number (1 = top / first); clicking a numbered one takes back it and the ones after it;
+Start over clears; Done lights only when all are numbered. No dragging.
