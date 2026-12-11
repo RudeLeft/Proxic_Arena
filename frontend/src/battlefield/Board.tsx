@@ -39,6 +39,7 @@ import {
   useRef,
   useState,
   type CSSProperties,
+  type PointerEvent,
   type ReactNode,
 } from "react";
 import { useFit } from "../FitName";
@@ -304,7 +305,7 @@ import { GHOST_AT as UMBRA_GHOST_AT, umbraGhostBox, umbraMarks, umbraTimes } fro
 import { payWords, type PayMark, type PayTone } from "./payPicks";
 import { PaySign } from "./PaySign";
 import { PickGem } from "./PickGem";
-import { HasteSigil, sigilH, StateStrip } from "./SigilParts";
+import { HasteSigil, lightGiven, sigilH, StateStrip } from "./SigilParts";
 import {
   BADGE_FLOOR,
   CardBadges,
@@ -1043,7 +1044,10 @@ export function figure(card: {
   counters?: readonly { name: string; count: number }[];
 }): string {
   if (card.power !== null && card.toughness !== null) return `${card.power}/${card.toughness}`;
-  const loyalty = card.counters?.find((c) => c.name === "LOYALTY");
+  // Spec 0182 (Decision 50 D4) -- a battle's defense, in its bottom bar as loyalty is.
+  const loyalty =
+    card.counters?.find((c) => c.name === "LOYALTY") ??
+    card.counters?.find((c) => c.name === "DEFENSE");
   return loyalty ? String(loyalty.count) : "";
 }
 
@@ -2376,6 +2380,17 @@ interface Item {
   content: ReactNode;
 }
 
+/** Spec 0182 -- a tab's pointing: light the host's sigils and number that name it. */
+function givenPointing(id: string) {
+  return {
+    onPointerEnter: (event: PointerEvent<HTMLElement>) => {
+      if (event.pointerType !== "touch") lightGiven(event.currentTarget.ownerDocument, id, true);
+    },
+    onPointerLeave: (event: PointerEvent<HTMLElement>) =>
+      lightGiven(event.currentTarget.ownerDocument, id, false),
+  };
+}
+
 /**
  * Spec 0096 -- what a click and a right-click on an object do: pick it (with
  * the whole pile, for "block with all of these"), or show it close up.
@@ -2564,6 +2579,12 @@ function tableCard(k: TableCardKey): { drawn: Drawn; content: ReactNode } {
       basePower: lead.basePower,
       baseToughness: lead.baseToughness,
       damage: lead.damage,
+      // Spec 0182 -- what adds to its size, lit when its tab is pointed at.
+      givenBy:
+        lead.givenBy
+          ?.filter((g) => g.power || g.toughness)
+          .map((g) => g.id)
+          .join(" ") || undefined,
     },
   };
   return {
@@ -2739,6 +2760,8 @@ function tableCard(k: TableCardKey): { drawn: Drawn; content: ReactNode } {
                       className={`bf-tag bf-look-${tagLook}${tagAct.className}${tagBreathes ? " bf-breathes" : ""}`}
                       {...tagAct.data}
                       {...actHandlers(tagAct.pickId, [card.id], k.onPick, k.onInspect)}
+                      // Spec 0182 (Decision 50 D3) -- pointing at a tab lights everything it gives.
+                      {...givenPointing(card.id)}
                       aria-label={[
                         `${card.name}, attached to ${lead.faceDown && !lead.known ? "a face-down card" : lead.name}`,
                         (card.seat === k.viewerSeat ? "viewer" : "opponent") === "viewer"

@@ -593,12 +593,10 @@
   /* Spec 0078: it pops from here (the canvas's). */
   transform-origin: 30% 55%;
 }
-/* Spec 0078 (at rest, A) -- bigger than printed green, smaller red; the
-   toughness a damaged creature has left, red (6 A). */
-.bf-pt .g {
-  color: var(--c-gain);
-}
-.bf-pt .r {
+/* Spec 0182 (Decision 50 D4, replacing 0078's green and red against
+   printed) -- at rest only the size it has now; the toughness damage took
+   down, orange ("7/5"), until cleanup. */
+.bf-pt .dmg {
   color: var(--c-attack);
 }
 /* Spec 0078 -- the number a change rises with ("+3/+3", "−4/−4", "+1"),
@@ -2085,6 +2083,61 @@ img.bf-makes-pip {
   font: 700 calc(var(--card-h) * 0.07) / 1.1 var(--pa-display);
   color: var(--c-sigil-ink);
   text-align: center;
+}
+/* Spec 0182 (Decision 50 D3) -- given, not printed: a plain "+" in the
+   sigil's top right corner, in its ink, on its own dark. A keyword counter's
+   keyword (Standard 6 item 10): a small round in the rim's colour there
+   instead -- the counter, shown once. */
+.bf-mark[data-given]::after,
+.bf-mark[data-kw-counter]::after {
+  position: absolute;
+  top: -0.32em;
+  right: -0.32em;
+  box-sizing: border-box;
+  border-radius: 999px;
+  border: 1px solid var(--rim);
+  background: var(--c-sigil);
+  font: 800 calc(var(--card-h) * 0.075) / 1 var(--pa-display);
+  color: var(--c-sigil-ink);
+  text-align: center;
+}
+.bf-mark[data-given]::after {
+  content: "+";
+  width: 1.05em;
+  height: 1.05em;
+  line-height: 0.95em;
+}
+.bf-mark[data-kw-counter]::after {
+  content: "";
+  width: 0.7em;
+  height: 0.7em;
+  background: var(--rim);
+}
+/* Spec 0182 -- pointing at a given sigil lights the card that gives it (its
+   tab when attached, else the card); pointing at a tab lights what it gives.
+   A bone ring, never gold (gold means "you can choose"). */
+.bf-card[data-lit],
+.bf-tag[data-lit],
+.bf-mark[data-lit] {
+  outline: 2px solid var(--c-bone);
+  outline-offset: 2px;
+}
+.bf-pt[data-lit] {
+  color: var(--c-bone);
+  text-shadow: 0 0 0.4em var(--c-bone);
+}
+/* Spec 0182 (Decision 50 D4) -- a rare counter kind: its word, not two
+   letters, on a pill as wide as the word. */
+.bf-badge-g.bf-badge-g-word {
+  width: auto;
+  border-radius: 999px;
+}
+/* Spec 0182 (Decision 50 D4) -- a rare counter kind: its word, not two letters. */
+.bf-badge-word {
+  padding: 0 0.35em;
+  font: 700 calc(var(--card-h) * 0.075) / 1 var(--pa-display);
+  color: var(--c-white);
+  white-space: nowrap;
 }
 /* "+N": a dark round with a light edge, the count of what folded. */
 .bf-badge.bf-badge-more {

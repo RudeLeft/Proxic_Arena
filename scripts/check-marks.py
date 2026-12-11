@@ -35,6 +35,13 @@ from the snapshots both seats were sent -- a permanent's `keywords`,
   hideaway    Alice's Mosswort Bridge hides a card face down: it `holds` it,
               both seats; for Bob that exiled card is not known (no name),
               for Alice it is (Amendment 1)
+  given       Spec 0182 (Decision 50 D3): Alice's Grizzly Bears enchanted by
+              Rancor and equipped with Bonesplitter, and her Raging Goblin
+              beside Goblin King: each card's `givenBy` names what gives it
+              what, from Forge's own records -- Rancor (attached, trample,
+              +2/+0), Bonesplitter (attached, +2/+0), Goblin King (not
+              attached, mountainwalk, +1/+1) -- both seats, the ids the
+              board's own; Goblin King names no source on itself
 
 Exit 0 when every scenario held, 1 when one did not, 2 when one never
 reached its point.
@@ -642,6 +649,97 @@ def hideaway():
                   found)
 
 
+# --- given: who gives what (spec 0182) ------------------------------------------------------------
+
+
+def given():
+    st = {"king": False}
+    plan = [("Raging Goblin", lambda g: True), ("Grizzly Bears", lambda g: True),
+            ("Rancor", lambda g: bool(g.mine(1, name="Grizzly Bears"))),
+            ("Bonesplitter", lambda g: bool(g.mine(1, name="Grizzly Bears"))),
+            ("Goblin King", lambda g: bool(g.mine(1, name="Raging Goblin")))]
+    cast, done = casts(plan)
+
+    def policy(g, f):
+        kind, seat = f.get("kind"), f["authorisedSeat"]
+        if seat != 1:
+            return DEFAULT
+        if kind == "chooseTargetsFor":
+            return target(f, first_id(g.mine(1, name="Grizzly Bears"))) or DEFAULT
+        if kind != "chooseSpellAbilityToPlay":
+            return DEFAULT
+        land = g.play_land(f)
+        if land:
+            return land
+        if stack_of(g, 1):
+            return None
+        splitter = g.mine(1, name="Bonesplitter")
+        bears = g.mine(1, name="Grizzly Bears")
+        if splitter and bears and not splitter[0].get("attachedTo"):
+            o = ability(g, f, "Bonesplitter")
+            if o:
+                return o
+        o = cast(g, f)
+        if o and "Goblin King" in done:
+            st["king"] = True
+        return o
+
+    g = game("given", [("Forest", 20), ("Mountain", 20), ("Grizzly Bears", 5), ("Raging Goblin", 5),
+                       ("Rancor", 3), ("Bonesplitter", 3), ("Goblin King", 4)], [("Swamp", 60)],
+             deal={1: {"hand": ["Mountain", "Raging Goblin", "Forest", "Grizzly Bears", "Rancor", "Bonesplitter",
+                                "Mountain"],
+                       "top": ["Goblin King", "Forest", "Mountain", "Forest", "Mountain", "Forest"]}})
+    w = Watch(g)
+
+    def ready(b):
+        bears = cards_named(b, "Grizzly Bears")
+        goblin = cards_named(b, "Raging Goblin")
+        return bool(bears and goblin and len(bears[0].get("givenBy") or []) >= 2
+                    and goblin[0].get("givenBy"))
+
+    def until(g):
+        w.see()
+        return all(any(ready(b) for b in w.boards(s)) for s in (1, 2))             and all(not stack_of(g, s) for s in (1, 2))
+
+    g.run(policy, until=until, max_turn=12)
+    w.see()
+    found = {"stopped": g.stopped_badly(), "cast": sorted(done)}
+    problems = [found["stopped"]] if found["stopped"] else []
+    for seat in (1, 2):
+        boards = [b for b in w.boards(seat) if ready(b)]
+        if not boards:
+            return "inconclusive", f"seat {seat} never saw the Bears and the Goblin given to", found
+        b = boards[-1]
+        ids = {name: first_id(cards_named(b, name))
+               for name in ("Rancor", "Bonesplitter", "Goblin King", "Grizzly Bears", "Raging Goblin")}
+        bears = cards_named(b, "Grizzly Bears")[0]
+        goblin = cards_named(b, "Raging Goblin")[0]
+        king = cards_named(b, "Goblin King")[0]
+        found[f"bears{seat}"] = bears.get("givenBy")
+        found[f"goblin{seat}"] = goblin.get("givenBy")
+        by = {e.get("id"): e for e in bears.get("givenBy") or []}
+        rancor = by.get(ids["Rancor"]) or {}
+        if not (rancor.get("name") == "Rancor" and rancor.get("attached") is True
+                and "trample" in lower(rancor.get("keywords")) and rancor.get("power") == 2
+                and "toughness" not in rancor):
+            problems.append(f"seat {seat}: the Bears name Rancor: attached, trample, +2/+0: {rancor}")
+        splitter = by.get(ids["Bonesplitter"]) or {}
+        if not (splitter.get("name") == "Bonesplitter" and splitter.get("attached") is True
+                and splitter.get("power") == 2 and not splitter.get("keywords")):
+            problems.append(f"seat {seat}: the Bears name Bonesplitter: attached, +2/+0: {splitter}")
+        if set(by) - {ids["Rancor"], ids["Bonesplitter"]}:
+            problems.append(f"seat {seat}: the Bears name only Rancor and Bonesplitter: {sorted(by)}")
+        lord = next((e for e in goblin.get("givenBy") or [] if e.get("id") == ids["Goblin King"]), {})
+        if not (lord.get("name") == "Goblin King" and not lord.get("attached")
+                and any("mountainwalk" in k for k in lower(lord.get("keywords")))
+                and lord.get("power") == 1 and lord.get("toughness") == 1):
+            problems.append(f"seat {seat}: the Goblin names Goblin King: mountainwalk, +1/+1: {lord}")
+        if any(e.get("id") == ids["Goblin King"] for e in king.get("givenBy") or []):
+            problems.append(f"seat {seat}: Goblin King names no source on itself")
+    return result(problems, "givenBy: the Bears name Rancor (attached, trample, +2/+0) and Bonesplitter (attached, "
+                            "+2/+0), the Goblin names Goblin King (mountainwalk, +1/+1), both seats", found)
+
+
 SCENARIOS = {
     "heroic": heroic,
     "mom": mom,
@@ -658,6 +756,7 @@ SCENARIOS = {
     "fiend": lambda: returns("fiend", "Fiend Hunter", 3, "Lightning Bolt", [("Forest", 20), ("Mountain", 20)]),
     "mox": mox,
     "hideaway": hideaway,
+    "given": given,
 }
 
 if __name__ == "__main__":

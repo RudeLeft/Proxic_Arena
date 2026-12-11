@@ -1216,6 +1216,15 @@ final class ViewerSnapshot {
             if (gained.size() > 0) {
                 entry.add("gained", gained);
             }
+            // Spec 0182 (Decision 50 D3) -- which card gives it which of
+            // them, and which power and toughness: Forge's own records
+            // (never guessed); a source in a hand or a library is not named.
+            // A card field, so the per-card update (P11-D4) sends it only
+            // when it changes.
+            JsonArray givenBy = Marks.givenBy(card);
+            if (givenBy.size() > 0) {
+                entry.add("givenBy", givenBy);
+            }
             if (Marks.unblockable(card)) {
                 entry.addProperty("unblockable", true);
             }

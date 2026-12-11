@@ -198,7 +198,9 @@ const GROWTH = (target: string): StackView => ({
 });
 
 describe("Giant Growth, then the turn's end (F-0078-A)", () => {
-  it("pops and switches 2/2 -> 5/5 at once with a green +3/+3, green at rest; back in grey", () => {
+  // Spec 0182 (Decision 50 D4): at rest the number is the size it has now,
+  // uncoloured -- no green or red against printed; the printed size is the close-up's.
+  it("pops and switches 2/2 -> 5/5 at once with a green +3/+3, plain at rest; back in grey", () => {
     const bears = permanent({});
     const grown = { ...bears, power: 5, toughness: 5 };
     const view = render(draw([bears], [GROWTH(bears.id)]));
@@ -227,14 +229,12 @@ describe("Giant Growth, then the turn's end (F-0078-A)", () => {
     }
     expect(seen).toEqual(["2/2", "2/2", "5/5"]);
     expect(ptOf(c, bears.id).dataset.tint).toBe(GREEN);
-    // The clock ends: at rest, green (bigger than printed), the printed size said.
+    // The clock ends: at rest, plain (spec 0182), the size it has now said.
     act(() => endSizeSteps());
     expect(ptOf(c, bears.id).dataset.tint).toBeUndefined();
-    expect([...ptOf(c, bears.id).querySelectorAll(".g")].map((s) => s.textContent)).toEqual([
-      "5",
-      "5",
-    ]);
-    expect(ptOf(c, bears.id).title).toBe("5/5, printed 2/2");
+    expect(ptOf(c, bears.id).textContent).toBe("5/5");
+    expect(ptOf(c, bears.id).querySelectorAll("span")).toHaveLength(0);
+    expect(ptOf(c, bears.id).title).toBe("5/5");
     // The turn ends: back in grey with a grey −3/−3 and a pop, no glow, no shake.
     calls.length = 0;
     const back = then([grown], [bears], { wornOff: true });
@@ -284,7 +284,7 @@ describe("Soul Warden and Ajani's Pridemate (F-0078-B)", () => {
 });
 
 describe("Grasp of Darkness (F-0078-C)", () => {
-  it("on a 5/5 that lives: the small shake, a red −4/−4, straight to 1/1, red at rest", () => {
+  it("on a 5/5 that lives: the small shake, a red −4/−4, straight to 1/1, plain at rest", () => {
     const baloth = permanent({
       name: "Durkwood Baloth",
       power: 5,
@@ -306,10 +306,9 @@ describe("Grasp of Darkness (F-0078-C)", () => {
     expect(ptOf(c, baloth.id).dataset.size).toBe("1/1");
     expect(ptOf(c, baloth.id).dataset.tint).toBe(RED);
     act(() => endSizeSteps());
-    expect([...ptOf(c, baloth.id).querySelectorAll(".r")].map((s) => s.textContent)).toEqual([
-      "1",
-      "1",
-    ]);
+    // Spec 0182: smaller than printed is not coloured at rest; only damage is.
+    expect(ptOf(c, baloth.id).textContent).toBe("1/1");
+    expect(ptOf(c, baloth.id).querySelectorAll("span")).toHaveLength(0);
   });
 
   it("on a 4/4 that dies: its red −4/−4 rises, it reads 0/0 in red, then shatters", () => {
@@ -408,10 +407,11 @@ describe("A 4/4 left with 3 damage (F-0078-E)", () => {
     // Held until the hit lands: 4/4, and not red yet.
     at(view, 0, el);
     expect(ptOf(c, baloth.id).textContent).toBe("4/4");
-    expect(ptOf(c, baloth.id).querySelector(".r")).toBeNull();
+    expect(ptOf(c, baloth.id).querySelector(".dmg")).toBeNull();
     at(view, 1000, el);
     expect(ptOf(c, baloth.id).textContent).toBe("4/1");
-    expect(ptOf(c, baloth.id).querySelector(".r")!.textContent).toBe("1");
+    // Spec 0182: the toughness damage took down, orange (.dmg).
+    expect(ptOf(c, baloth.id).querySelector(".dmg")!.textContent).toBe("1");
     expect(ptOf(c, baloth.id).title).toBe("4/4 with 3 damage");
     expect(cardOf(c, baloth.id).getAttribute("aria-label")).toContain("4/4, 3 damage");
     // The turn ends: the damage goes, grey, with a grey "+3" rising (Amendment 1).
@@ -425,7 +425,7 @@ describe("A 4/4 left with 3 damage (F-0078-E)", () => {
     expect(ptOf(c, baloth.id).dataset.tint).toBe(GREY);
     act(() => endSizeSteps());
     expect(ptOf(c, baloth.id).textContent).toBe("4/4");
-    expect(ptOf(c, baloth.id).querySelector(".r")).toBeNull();
+    expect(ptOf(c, baloth.id).querySelector(".dmg")).toBeNull();
   });
 });
 

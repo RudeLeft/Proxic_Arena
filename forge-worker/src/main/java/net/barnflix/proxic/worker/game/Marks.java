@@ -1,6 +1,7 @@
 package net.barnflix.proxic.worker.game;
 
 import com.google.gson.JsonArray;
+import com.google.gson.JsonObject;
 import forge.game.Game;
 import forge.game.ability.ApiType;
 import forge.game.card.Card;
@@ -103,6 +104,175 @@ final class Marks {
         } catch (RuntimeException e) {
             // A mark is presentation: if Forge's lists cannot be read, no mark.
             return new JsonArray();
+        }
+        return out;
+    }
+
+    /**
+     * Spec 0182 (Standard 6 item 4, Decision 50 D3) -- one card that gives
+     * [card] something: its id and name as this viewer may know them (null
+     * when it may not), whether it is attached to [card] (an Aura or
+     * Equipment: its tab), the keywords it gives (Forge's titles, in the
+     * order [card] has them) and the power and toughness it adds.
+     */
+    record Given(String id, String name, boolean attached, List<String> keywords, int power, int toughness) {
+    }
+
+    /** The zones a giving card may be named from: every one but a hand and a library. */
+    static boolean publicZone(ZoneType zone) {
+        return zone == ZoneType.Battlefield || zone == ZoneType.Graveyard || zone == ZoneType.Exile
+                || zone == ZoneType.Command || zone == ZoneType.Stack;
+    }
+
+    /**
+     * What a source is called on the card it gives to: its own id and name
+     * when it is somewhere public and face up; a face-down one keeps its id
+     * (the board shows its back) but no name; one in a hand or a library, or
+     * nowhere, gives no entry at all (null) -- the page then says "given by
+     * an effect", never a guess. Pure, for MarksTest.
+     */
+    static String[] shownAs(int id, String name, ZoneType zone, boolean faceDown) {
+        if (zone == null || !publicZone(zone)) {
+            return null;
+        }
+        return new String[] {"card:" + id, faceDown ? null : name};
+    }
+
+    /** The entries as the snapshot sends them: empty parts left out, in the order given. Pure. */
+    static JsonArray givenJson(List<Given> given) {
+        JsonArray out = new JsonArray();
+        for (Given g : given) {
+            if (g.keywords().isEmpty() && g.power() == 0 && g.toughness() == 0) {
+                continue;
+            }
+            JsonObject one = new JsonObject();
+            one.addProperty("id", g.id());
+            if (g.name() != null) {
+                one.addProperty("name", g.name());
+            }
+            if (g.attached()) {
+                one.addProperty("attached", true);
+            }
+            if (!g.keywords().isEmpty()) {
+                JsonArray kw = new JsonArray();
+                g.keywords().forEach(kw::add);
+                one.add("keywords", kw);
+            }
+            if (g.power() != 0) {
+                one.addProperty("power", g.power());
+            }
+            if (g.toughness() != 0) {
+                one.addProperty("toughness", g.toughness());
+            }
+            out.add(one);
+        }
+        return out;
+    }
+
+    /** One source's parts while they are gathered. */
+    private static final class Gathering {
+        final Card source;
+        final List<String> keywords = new ArrayList<>();
+        int power;
+        int toughness;
+
+        Gathering(Card source) {
+            this.source = source;
+        }
+    }
+
+    /**
+     * The card a static ability's change is shown as coming from: its host,
+     * or for an effect Forge made (a command-zone effect card that is not an
+     * emblem) the card that made it. Null when there is none.
+     */
+    private static Card sourceOf(StaticAbility st) {
+        if (st == null) {
+            return null;
+        }
+        Card host = st.getHostCard();
+        if (host != null && host.isImmutable() && !host.isEmblem()) {
+            host = host.getEffectSource();
+        }
+        return host;
+    }
+
+    /**
+     * Spec 0182 -- who gives [card] what, read from Forge's own records,
+     * never inferred: each keyword it has that a static ability of ANOTHER
+     * card added (KeywordInterface#getStatic: Rancor, Goblin King, an
+     * Equipment), and each power/toughness boost a static ability of another
+     * card added (Card#getPTBoostTable, keyed by that ability's id:
+     * Bonesplitter's +2/+0). A pump that resolved (Giant Growth: static id
+     * 0), the card's own abilities and its keyword counters (its own static)
+     * name no source. Public parts only (shownAs).
+     */
+    static JsonArray givenBy(Card card) {
+        try {
+            Map<Integer, Gathering> by = new LinkedHashMap<>();
+            for (KeywordInterface k : card.getUnhiddenKeywords()) {
+                Card source = sourceOf(k.getStatic());
+                String t = title(k);
+                if (source == null || t == null || source.getId() == card.getId()) {
+                    continue;
+                }
+                List<String> kws = by.computeIfAbsent(source.getId(), x -> new Gathering(source)).keywords;
+                if (!kws.contains(t)) {
+                    kws.add(t);
+                }
+            }
+            var boosts = card.getPTBoostTable();
+            if (!boosts.isEmpty()) {
+                Map<Long, StaticAbility> statics = null;
+                for (var cell : boosts.cellSet()) {
+                    long staticId = cell.getColumnKey();
+                    if (staticId == 0) {
+                        continue;
+                    }
+                    if (statics == null) {
+                        statics = staticsById(card.getGame());
+                    }
+                    Card source = sourceOf(statics.get(staticId));
+                    if (source == null || source.getId() == card.getId()) {
+                        continue;
+                    }
+                    Gathering g = by.computeIfAbsent(source.getId(), x -> new Gathering(source));
+                    g.power += cell.getValue().getLeft();
+                    g.toughness += cell.getValue().getRight();
+                }
+            }
+            List<Given> out = new ArrayList<>();
+            for (Gathering gathered : by.values()) {
+                // A static ability's host can be a copy Forge kept from an
+                // earlier zone (no zone of its own); the card as it is now is
+                // the one with the same id.
+                Card now = card.getGame().getCardState(gathered.source, null);
+                Card source = now != null ? now : gathered.source;
+                String[] shown = shownAs(source.getId(), source.getName(),
+                        source.getZone() == null ? null : source.getZone().getZoneType(), source.isFaceDown());
+                if (shown == null) {
+                    continue;
+                }
+                boolean attached = source.getEntityAttachedTo() != null
+                        && source.getEntityAttachedTo().getId() == card.getId()
+                        && source.getEntityAttachedTo() instanceof Card;
+                out.add(new Given(shown[0], shown[1], attached, gathered.keywords, gathered.power,
+                        gathered.toughness));
+            }
+            return givenJson(out);
+        } catch (RuntimeException e) {
+            // A mark is presentation: if Forge's records cannot be read, no source.
+            return new JsonArray();
+        }
+    }
+
+    /** Every static ability in the zones Forge reads them from, by id. */
+    private static Map<Long, StaticAbility> staticsById(Game game) {
+        Map<Long, StaticAbility> out = new LinkedHashMap<>();
+        for (Card c : game.getCardsIn(ZoneType.STATIC_ABILITIES_SOURCE_ZONES)) {
+            for (StaticAbility st : c.getStaticAbilities()) {
+                out.put((long) st.getId(), st);
+            }
         }
         return out;
     }

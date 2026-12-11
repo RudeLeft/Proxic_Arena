@@ -2,12 +2,16 @@ package net.barnflix.proxic.worker.game;
 
 import org.junit.jupiter.api.Test;
 
+import com.google.gson.JsonArray;
+import forge.game.zone.ZoneType;
+
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** Spec 0085 -- gained keywords and the cards a permanent holds, as sent. */
@@ -66,5 +70,34 @@ class MarksTest {
                 new Marks.Link(60, 20, false, false, true)), Set.of(20));
         assertEquals(List.of(61, 60), held.get(20));
         assertTrue(Marks.holdersOf(List.of(), Set.of(20)).isEmpty());
+    }
+    @Test
+    void aGivingCardIsNamedOnlyFromAPublicZoneAndAFaceDownOneNever() {
+        assertEquals("card:7", Marks.shownAs(7, "Rancor", ZoneType.Battlefield, false)[0]);
+        assertEquals("Rancor", Marks.shownAs(7, "Rancor", ZoneType.Battlefield, false)[1]);
+        assertEquals("Anger", Marks.shownAs(9, "Anger", ZoneType.Graveyard, false)[1]);
+        // A face-down source: its back is on the board, its name is not said.
+        assertEquals("card:8", Marks.shownAs(8, "Secret", ZoneType.Battlefield, true)[0]);
+        assertNull(Marks.shownAs(8, "Secret", ZoneType.Battlefield, true)[1]);
+        // A hand or a library: no entry at all, so nothing names a hidden card.
+        assertNull(Marks.shownAs(5, "Hidden", ZoneType.Hand, false));
+        assertNull(Marks.shownAs(5, "Hidden", ZoneType.Library, false));
+        assertNull(Marks.shownAs(5, "Hidden", null, false));
+    }
+
+    @Test
+    void givenEntriesLeaveOutEmptyPartsAndKeepTheirOrder() {
+        JsonArray out = Marks.givenJson(List.of(
+                new Marks.Given("card:7", "Rancor", true, List.of("Trample"), 2, 0),
+                new Marks.Given("card:3", "Goblin King", false, List.of("Mountainwalk"), 1, 1),
+                new Marks.Given("card:4", null, false, List.of(), 0, 0)));
+        assertEquals(2, out.size(), "a source that gives nothing is not sent");
+        assertEquals("{\"id\":\"card:7\",\"name\":\"Rancor\",\"attached\":true,"
+                + "\"keywords\":[\"Trample\"],\"power\":2}", out.get(0).toString());
+        assertEquals("{\"id\":\"card:3\",\"name\":\"Goblin King\",\"keywords\":[\"Mountainwalk\"],"
+                + "\"power\":1,\"toughness\":1}", out.get(1).toString());
+        // Bonesplitter's +2/+0, no keyword; a face-down source, no name.
+        assertEquals("{\"id\":\"card:9\",\"attached\":true,\"power\":2}",
+                Marks.givenJson(List.of(new Marks.Given("card:9", null, true, List.of(), 2, 0))).get(0).toString());
     }
 }

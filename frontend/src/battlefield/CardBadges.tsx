@@ -103,13 +103,26 @@ export const COUNTER_KIND: Record<string, { colour: string; glyph: string; pt?: 
   LORE: { colour: COLOUR.gold56, glyph: "lore" },
   TIME: { colour: COLOUR.teal58, glyph: "time" },
 };
-/** Any other kind: grey, with its first letters. */
+/** Any other kind: grey, with its name as a word (spec 0182; its first letters before). */
 export const OTHER_COLOUR = COLOUR.grey43;
+
+/**
+ * Spec 0182 (Decision 50 D4) -- a rare kind's word on its badge: its name as
+ * players say it, the first word only ("quest", "experience", "ice").
+ */
+export function counterWord(name: string): string {
+  // Board's counterName, without importing the Board: "P2P2" is "+2/+2".
+  const pt = /^([PM])(\d+)([PM])(\d+)$/.exec(name);
+  if (pt) return `${pt[1] === "P" ? "+" : "-"}${pt[2]}/${pt[3] === "P" ? "+" : "-"}${pt[4]}`;
+  return name.replaceAll("_", " ").toLowerCase().trim().split(/\s+/)[0] ?? "";
+}
 /** Past this many kinds, the rest fold into "··· N" (spec 0076 item 2). */
 export const SHOWN_KINDS = 3;
 
 function Glyph({ name }: { name: string }) {
   const kind = COUNTER_KIND[name];
+  // Spec 0182 -- a rare kind: its word, not two letters.
+  if (!kind) return <span className="bf-badge-word">{counterWord(name)}</span>;
   // Spec 0157 -- the time counter's hourglass is the canvas's "B: glass
   // only", with gradients of its own (on a 24x24 box).
   if (kind?.glyph === "time") return <Hourglass />;
@@ -265,10 +278,13 @@ type Counter = { name: string; count: number };
 /** The badges' order (the canvas's): +1/+1 and -1/-1 first, then the most. */
 export function badgeOrder(counters: readonly Counter[]): Counter[] {
   const pt = (c: Counter) => (COUNTER_KIND[c.name]?.pt ? 1 : 0);
-  return counters
-    .filter((c) => c.name !== "LOYALTY")
-    .slice()
-    .sort((a, b) => pt(b) - pt(a) || b.count - a.count);
+  return (
+    counters
+      // Loyalty, and a battle's defense (spec 0182, Decision 50 D4), are its bottom bar's number.
+      .filter((c) => c.name !== "LOYALTY" && c.name !== "DEFENSE")
+      .slice()
+      .sort((a, b) => pt(b) - pt(a) || b.count - a.count)
+  );
 }
 
 export const BADGE_H = 0.15;
@@ -519,9 +535,13 @@ function CardBadgesView({
     playBadges(ref.current, card.id ? changes : []);
     playGone(ref.current, gone ?? [], onGone);
   });
-  const kinds = badgeOrder([...(card.counters ?? []), ...leaving]);
   // Spec 0178 -- its sigils in the fixed order, with those just ended (spec 0085).
   const now = columnSigils(card);
+  // Spec 0182 (Standard 6 item 10) -- a keyword counter its sigil shows is not a badge too.
+  const onSigil = new Set(now.flatMap((m) => (m.kwCounter ? [m.kwCounter] : [])));
+  const kinds = badgeOrder([...(card.counters ?? []), ...leaving]).filter(
+    (c) => !onSigil.has(c.name),
+  );
   const ending = (gone ?? []).filter((g) => !now.some((m) => m.key === g.mark.key));
   const sigils = sortMarks([...now, ...ending.map((g) => g.mark)]);
   if (kinds.length === 0 && sigils.length === 0) return null;
@@ -541,7 +561,7 @@ function CardBadgesView({
         data-leaving={leaving.some((l) => l.name === c.name) ? "true" : undefined}
         style={{ ["--k" as string]: COUNTER_KIND[c.name]?.colour ?? OTHER_COLOUR }}
       >
-        <span className="bf-badge-g">
+        <span className={COUNTER_KIND[c.name] ? "bf-badge-g" : "bf-badge-g bf-badge-g-word"}>
           <Glyph name={c.name} />
         </span>
         <span className="bf-badge-n">{c.count}</span>

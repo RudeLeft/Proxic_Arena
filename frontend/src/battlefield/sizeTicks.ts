@@ -83,7 +83,11 @@ const PT_COUNTERS = new Set(["P1P1", "M1M1"]);
 
 /** A card's size as its number shows it: the toughness it has left. */
 export function sizeOf(card: Sized): Size {
-  const loyalty = card.counters?.find((c) => c.name === "LOYALTY")?.count ?? null;
+  // Spec 0182 (Decision 50 D4) -- a battle's defense is its bottom bar's number, as loyalty is.
+  const loyalty =
+    card.counters?.find((c) => c.name === "LOYALTY")?.count ??
+    card.counters?.find((c) => c.name === "DEFENSE")?.count ??
+    null;
   if (card.power === null || card.toughness === null)
     return { power: null, toughness: null, loyalty };
   return {

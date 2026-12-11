@@ -641,6 +641,8 @@ function toBoardCard(
     ...(card.gained?.length ? { gained: card.gained } : {}),
     ...(card.unblockable ? { unblockable: true } : {}),
     ...(card.hasty ? { hasty: true } : {}),
+    // Spec 0182 -- who gives it what (the "+" corner, lighting the source).
+    ...(card.givenBy?.length ? { givenBy: card.givenBy } : {}),
     ...(card.lostAbilities ? { lostAbilities: true } : {}),
     ...(holding.length > 0 ? { holding } : {}),
     // Spec 0082 -- prepared: the gold square with its spell's picture.

@@ -32,6 +32,7 @@ import {
   type SigilId,
 } from "./sigils";
 import { capital, capitalNumber, someWords } from "../words";
+import type { GivenBy } from "../match";
 
 /** One sigil on a card: its key (stable across boards), its kind, and what pointing at it says. */
 export interface CardMark {
@@ -50,6 +51,50 @@ export interface CardMark {
   letter?: string;
   /** Spec 0101 item 3's in-place pop; no sigil sets it since spec 0178 (they show all the time). */
   combat?: boolean;
+  /**
+   * Spec 0182 (Decision 50 D3) -- given, not printed: the plain "+" corner.
+   * [by]: the cards the game named as giving it (pointing lights each: its
+   * tab, or the card itself); [line]: where it came from, in the note.
+   */
+  given?: { by: readonly string[]; line: string } | undefined;
+  /**
+   * Spec 0182 (Standard 6 item 10) -- the keyword counter that gives it
+   * (its name as sent, "Flying"): shown once, on this sigil, not as a badge
+   * as well.
+   */
+  kwCounter?: string | undefined;
+}
+
+/**
+ * Spec 0182 (Standard 6 item 10; rule 122.1b) -- the keyword counters, by
+ * their keyword (lower case): a counter of one of these kinds is the keyword
+ * it gives, so it shows once, on that keyword's sigil.
+ */
+export const KEYWORD_COUNTERS: readonly string[] = [
+  "flying",
+  "first strike",
+  "double strike",
+  "deathtouch",
+  "decayed",
+  "exalted",
+  "haste",
+  "hexproof",
+  "indestructible",
+  "lifelink",
+  "menace",
+  "reach",
+  "shadow",
+  "trample",
+  "vigilance",
+];
+
+/** A counter's kind as a keyword counter's keyword ("FIRST_STRIKE", "First Strike": "first strike"), or null. */
+export function keywordCounter(name: string): string | null {
+  const k = name.replaceAll("_", " ").toLowerCase().trim();
+  if (KEYWORD_COUNTERS.includes(k)) return k;
+  // "Hexproof:Card.Black" and "Trample:Planeswalker" are kinds of their keyword.
+  const head = k.split(":")[0]!.trim();
+  return k.includes(":") && (head === "hexproof" || head === "trample") ? k : null;
 }
 
 /** The keyword titles (Forge's, lower case) that are a sigil of their own. */
@@ -146,6 +191,34 @@ export interface Marked {
   /** Spec 0111 -- soulbond: the partner's id, and its name as the viewer may know it. */
   pairedWith?: string | undefined;
   pairedName?: string | undefined;
+  /** Spec 0182 -- which other card gives it what, as the game recorded it. */
+  givenBy?: readonly GivenBy[] | undefined;
+  /** Spec 0182 -- its counters: a keyword counter is its keyword's sigil, once. */
+  counters?: readonly { name: string; count: number }[] | undefined;
+}
+
+/** "Rancor", "Rancor and Goblin King", "Rancor, Bonesplitter and Goblin King". */
+function andList(names: readonly string[]): string {
+  if (names.length <= 1) return names[0] ?? "";
+  return `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]!}`;
+}
+
+/**
+ * Spec 0182 (Decision 50 D3) -- the note's line for a given keyword: who gave
+ * it, as the game recorded it. "From Rancor, while attached." "From Goblin
+ * King." A source the game did not name: "Given by an effect." (never a
+ * guess). A face-down source: "a face-down card".
+ */
+export function givenLine(sources: readonly GivenBy[]): string {
+  if (sources.length === 0) return "Given by an effect.";
+  const names = sources.map((g) => g.name ?? "a face-down card");
+  const attached = sources.every((g) => g.attached);
+  return `From ${andList(names)}${attached ? ", while attached" : ""}.`;
+}
+
+/** Spec 0182 -- a keyword counter's line: "From a flying counter." "From 2 flying counters." */
+export function counterLine(kind: string, count: number): string {
+  return count > 1 ? `From ${count} ${kind} counters.` : `From a ${kind} counter.`;
 }
 
 /** A keyword's sigil, keyed so the same kind keeps its key from board to board. */
@@ -161,6 +234,27 @@ function keywordMark(title: string, id: SigilId): CardMark {
   if (ward !== null) mark.n = ward;
   if (id === "mountainwalk" && t !== "mountainwalk")
     mark.meaning = `Can't be blocked while the defending player controls a ${landOf(title)}.`;
+  return mark;
+}
+
+/**
+ * Spec 0182 -- a keyword sigil with where it came from: a keyword counter's
+ * (shown once, here), or given ("+": `gained`, not printed) with the cards
+ * the game named as giving it. A printed keyword is left as it is.
+ */
+function givenMark(card: Marked, title: string, mark: CardMark): CardMark {
+  const t = title.toLowerCase().trim();
+  const counter = (card.counters ?? []).find((c) => keywordCounter(c.name) === t);
+  if (counter) {
+    mark.kwCounter = counter.name;
+    mark.given = { by: [], line: counterLine(t, counter.count) };
+    return mark;
+  }
+  if (!(card.gained ?? []).some((g) => g.toLowerCase().trim() === t)) return mark;
+  const sources = (card.givenBy ?? []).filter((g) =>
+    (g.keywords ?? []).some((k) => k.toLowerCase().trim() === t),
+  );
+  mark.given = { by: sources.map((g) => g.id), line: givenLine(sources) };
   return mark;
 }
 
@@ -195,7 +289,7 @@ export function cardMarks(card: Marked): CardMark[] {
       continue;
     }
     const id = keywordSigil(title);
-    if (id) add(keywordMark(title, id));
+    if (id) add(givenMark(card, title, keywordMark(title, id)));
   }
   if (card.lostAbilities)
     add({

@@ -412,6 +412,12 @@ otherwise) only on the turn haste matters: it came under its controller's
 control this turn and haste is why it is not sick. About 13 bytes on one
 card for one turn; it is a card field, so the per-card update sends it only
 when it changes.
+Spec 0182: a permanent on the battlefield says which other card gives it
+what (`givenBy`: the source's id and name, whether it is attached, the
+keywords and the power and toughness it adds), from Forge's own records,
+never guessed; a source in a hand or a library is left out. About 60-75
+bytes a source, sent only when it changes (measured over a Lab game: six
+updates, 702 bytes in all).
 Spec 0080: phased-out permanents
 are sent, flagged `phasedOut` (they were left out and drawn exiled), with
 the round's `phased` changes; a flicker is one move ("flickered", `via`

@@ -1,10 +1,12 @@
 // Spec 0078 (owner 2026-11-12, canvas pt-1112) -- a permanent's number in its
 // bottom bar: power / the toughness it has left, or a planeswalker's loyalty.
 //
-// At rest (A): a number bigger than printed is green, smaller red; damage
-// left on a creature that lives shows as the toughness it has left, in red
-// ("4/1" on a 4/4 with 3 damage, look A of item 6), until the turn's end.
-// Pointing at it says the printed size and the damage. While a change plays
+// At rest (spec 0182, Decision 50 D4, replacing 0078's green and red against
+// printed): only the size it has now, in the bar's own colour; damage on a
+// creature that lives shows as the toughness taken down, in orange ("7/5" on
+// a 7/7 with 2 damage), until cleanup resets it. Printed numbers and the
+// breakdown are the close-up's. Pointing at it says the size and the damage;
+// pointing at a tab that adds to it lights it (`givenBy`). While a change plays
 // (sizeTicks.ts) the number switches at once, in the change's colour (Amendment 1),
 // and its looks run on the card: the pop, the soft edge, the small shake,
 // the rising number -- each a Web Animation, so a click hurries it (A-00).
@@ -32,6 +34,8 @@ export interface Figure {
   basePower?: number | undefined;
   baseToughness?: number | undefined;
   damage?: number | undefined;
+  /** Spec 0182 -- the cards the game named as adding to its power or toughness, space-separated. */
+  givenBy?: string | undefined;
 }
 
 /** Each change's looks run once, whichever drawing of the card (a ghost too) shows it first. */
@@ -175,47 +179,16 @@ function SizeFigureView({ figure }: { figure: Figure }) {
   });
   const loyal = size.power === null || size.toughness === null;
   const damage = Math.max(0, figure.damage ?? 0);
-  const printed =
-    figure.basePower !== undefined &&
-    figure.baseToughness !== undefined &&
-    figure.size.power !== null &&
-    (figure.basePower !== figure.size.power ||
-      figure.baseToughness !== (figure.size.toughness ?? 0) + damage)
-      ? `${figure.basePower}/${figure.baseToughness}`
-      : null;
   const whole =
     figure.size.power !== null && figure.size.toughness !== null
       ? `${figure.size.power}/${figure.size.toughness + damage}`
       : "";
-  const title = loyal
-    ? undefined
-    : [damage > 0 ? `${whole} with ${damage} damage` : whole, printed ? `printed ${printed}` : ""]
-        .filter(Boolean)
-        .join(", ");
-  // At rest, each number against what is printed; the toughness left in red with damage.
-  const pClass =
-    !loyal && figure.basePower !== undefined
-      ? size.power! > figure.basePower
-        ? "g"
-        : size.power! < figure.basePower
-          ? "r"
-          : ""
-      : "";
-  // The toughness it has left: red once damage shows on it (not while the
-  // number is still held for the fight to land), else against what is printed.
+  const title = loyal ? undefined : damage > 0 ? `${whole} with ${damage} damage` : whole;
+  // Spec 0182 -- the toughness taken down by damage, in orange (not while the
+  // number is still held for the fight to land); nothing else is coloured.
   const left = loyal ? 0 : size.toughness!;
   const full = loyal ? 0 : figure.size.toughness! + damage;
-  const tClass = loyal
-    ? ""
-    : damage > 0 && left < full
-      ? "r"
-      : figure.baseToughness !== undefined
-        ? left > figure.baseToughness
-          ? "g"
-          : left < figure.baseToughness
-            ? "r"
-            : ""
-        : "";
+  const hurt = !loyal && damage > 0 && left < full;
   return (
     <span
       ref={ref}
@@ -223,14 +196,16 @@ function SizeFigureView({ figure }: { figure: Figure }) {
       title={title}
       data-size={loyal ? String(size.loyalty ?? "") : `${size.power}/${size.toughness}`}
       data-tint={tint ?? undefined}
+      data-damaged={hurt ? "true" : undefined}
+      data-given-by={figure.givenBy || undefined}
       style={tint ? { color: tint, textShadow: `0 0 0.4em ${tint}` } : undefined}
     >
       {loyal ? (
         String(size.loyalty ?? "")
       ) : (
         <>
-          {pClass && !tint ? <span className={pClass}>{size.power}</span> : size.power}/
-          {tClass && !tint ? <span className={tClass}>{size.toughness}</span> : size.toughness}
+          {size.power}/
+          {hurt && !tint ? <span className="dmg">{size.toughness}</span> : size.toughness}
         </>
       )}
     </span>

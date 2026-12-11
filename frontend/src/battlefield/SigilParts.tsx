@@ -15,8 +15,13 @@
 //     written across a card's picture.
 //   - `HasteSigil`: haste only on the turn it matters, where the zZz would
 //     be (Decision 49 D1 (ii)).
+//   - Spec 0182 (Decision 50 D3): a given sigil wears a plain "+" corner (a
+//     keyword counter's, a counter dot instead), its note says where it came
+//     from, and pointing at it lights the card that gives it -- its tab when
+//     it is attached, else the card itself (`lightSources`).
 
 import {
+  useEffect,
   useLayoutEffect,
   useState,
   type CSSProperties,
@@ -108,6 +113,11 @@ export function Sigil({
       data-leaving={leaving ? "true" : undefined}
       data-mark-of={markOf}
       {...(mark.sigil === "copy" ? { "data-copy-mark": "true" } : {})}
+      {...(mark.kwCounter
+        ? { "data-kw-counter": mark.kwCounter }
+        : mark.given
+          ? { "data-given": "true", "data-given-by": mark.given.by.join(" ") || undefined }
+          : {})}
     >
       {children ?? <MarkIcon mark={mark} />}
       {mark.n !== undefined && <b className="bf-sigil-n">{mark.n}</b>}
@@ -127,7 +137,41 @@ export interface NoteText {
 
 /** The pointing note of [mark]: its name and one line (the approved sheet's words). */
 export function noteOf(mark: CardMark): NoteText {
-  return { title: mark.words, line: mark.meaning, mark };
+  // Spec 0182 -- a given one says where it came from, under its line.
+  return mark.given
+    ? { title: mark.words, line: mark.meaning, mark, list: [mark.given.line] }
+    : { title: mark.words, line: mark.meaning, mark };
+}
+
+/**
+ * Spec 0182 (Decision 50 D3) -- light (or stop lighting) the cards that give
+ * a sigil: each source's tab when it is attached here or anywhere (an Aura,
+ * an Equipment), else the card itself on the battlefield. Only ids the game
+ * named; nothing is lit for "given by an effect".
+ */
+export function lightSources(doc: Document, ids: readonly string[], on: boolean): void {
+  for (const id of ids) {
+    const sel = `[data-object-id="${CSS.escape(id)}"]`;
+    const tabs = doc.querySelectorAll<HTMLElement>(`.bf-tag${sel}`);
+    const els = tabs.length > 0 ? tabs : doc.querySelectorAll<HTMLElement>(`.bf-card${sel}`);
+    for (const el of els) {
+      if (on) el.dataset["lit"] = "source";
+      else delete el.dataset["lit"];
+    }
+  }
+}
+
+/**
+ * Spec 0182 -- pointing at a tab (Rancor on the Bears) lights everything it
+ * gives: the sigils and the number that name it.
+ */
+export function lightGiven(doc: Document, sourceId: string, on: boolean): void {
+  for (const el of doc.querySelectorAll<HTMLElement>(
+    `[data-given-by~="${CSS.escape(sourceId)}"]`,
+  )) {
+    if (on) el.dataset["lit"] = "given";
+    else delete el.dataset["lit"];
+  }
 }
 
 /**
@@ -142,16 +186,28 @@ export function useSigilPointing(): {
   };
 } {
   const [pointed, setPointed] = useState<{ el: HTMLElement; note: NoteText } | null>(null);
+  // Spec 0182 -- a sigil that goes (or changes) while pointed at leaves nothing lit.
+  useEffect(
+    () => () => {
+      const by = pointed?.note.mark?.given?.by ?? [];
+      if (pointed && by.length) lightSources(pointed.el.ownerDocument, by, false);
+    },
+    [pointed],
+  );
   return {
     pointed,
     on: (note) => ({
       onPointerEnter: (event) => {
         if (event.pointerType === "touch") return;
         setPointed({ el: event.currentTarget, note });
+        const by = note.mark?.given?.by ?? [];
+        if (by.length) lightSources(event.currentTarget.ownerDocument, by, true);
       },
       onPointerLeave: (event) => {
         const el = event.currentTarget;
         setPointed((was) => (was && was.el === el ? null : was));
+        const by = note.mark?.given?.by ?? [];
+        if (by.length) lightSources(el.ownerDocument, by, false);
       },
     }),
   };

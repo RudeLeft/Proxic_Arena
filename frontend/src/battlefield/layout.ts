@@ -39,6 +39,7 @@
  * rows fill one at a time (fillFirst). A side has two sizes, 100% and 75%.
  */
 import { LAYER } from "./layers";
+import type { GivenBy } from "../match";
 
 const HALF_TOP = 0.0964;
 const HALF_BOTTOM = 0.3642 + 0.1333;
@@ -193,6 +194,8 @@ export interface LayoutCard {
   unblockable?: boolean | undefined;
   /** Spec 0178 -- haste matters this turn: the haste sigil where the zZz would be. */
   hasty?: boolean | undefined;
+  /** Spec 0182 -- which other card gives it what: a stack compares these too. */
+  givenBy?: readonly GivenBy[] | undefined;
   lostAbilities?: boolean | undefined;
   /**
    * Spec 0085 (4 A) -- the exiled cards it holds: each a picture tab on its
@@ -488,6 +491,7 @@ function identity(card: LayoutCard): string {
     [...(card.gained ?? [])].sort(),
     card.unblockable === true,
     card.hasty === true,
+    JSON.stringify(card.givenBy ?? []),
     card.lostAbilities === true,
   ]);
 }

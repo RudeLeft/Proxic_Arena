@@ -114,11 +114,12 @@ describe("spec 0076 -- counters and the Ring-bearer as pictures", () => {
     expect(card.getAttribute("aria-label")).toContain("a stun counter");
   });
 
-  it("F-0076-A: a kind not drawn yet is grey with its first letters", () => {
-    const lions = permanent({ counters: [{ name: "Vigilance", count: 1 }] });
+  // Spec 0182 (Decision 50 D4): a rare kind says its word, not two letters.
+  it("F-0076-A: a kind not drawn yet is grey with its word", () => {
+    const lions = permanent({ counters: [{ name: "QUEST", count: 1 }] });
     const badge = cardOf(draw([lions]), lions.id).querySelector<HTMLElement>(".bf-badge")!;
     expect(badge.style.getPropertyValue("--k")).toBe(OTHER_COLOUR);
-    expect(badge.querySelector("svg text")!.textContent).toBe("Vi");
+    expect(badge.querySelector(".bf-badge-word")!.textContent).toBe("quest");
     expect(badge.querySelector(".bf-badge-n")!.textContent).toBe("1");
   });
 

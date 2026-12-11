@@ -320,6 +320,21 @@ export interface TriggerSource {
 }
 
 /** Spec 0058, item 8 -- one card of a mutated creature (public). */
+/**
+ * Spec 0182 (Decision 50 D3) -- one card that gives a permanent something,
+ * as the game recorded it: its id, its name as the viewer may know it (none
+ * for a face-down one), whether it is attached (an Aura or Equipment), the
+ * keywords it gives (Forge's titles) and the power and toughness it adds.
+ */
+export interface GivenBy {
+  id: string;
+  name?: string | undefined;
+  attached?: boolean | undefined;
+  keywords?: string[] | undefined;
+  power?: number | undefined;
+  toughness?: number | undefined;
+}
+
 export interface MergedCard {
   id: string;
   name: string;
@@ -693,6 +708,8 @@ export interface SnapshotCard {
   unblockable?: boolean | undefined;
   /** Spec 0178 -- haste matters now: it came under its controller's control this turn. */
   hasty?: boolean | undefined;
+  /** Spec 0182 -- which other card gives it what (never guessed; absent: none named). */
+  givenBy?: GivenBy[] | undefined;
   lostAbilities?: boolean | undefined;
   /**
    * Spec 0085 (4 A) -- the exiled cards this permanent holds ("card:N", each
@@ -2422,6 +2439,7 @@ function asCard(row: Record<string, unknown>): SnapshotCard | null {
     gained: Array.isArray(row["gained"]) ? onlyStrings(row["gained"]) : undefined,
     unblockable: row["unblockable"] === true ? true : undefined,
     hasty: row["hasty"] === true ? true : undefined,
+    givenBy: asGivenBy(row["givenBy"]),
     lostAbilities: row["lostAbilities"] === true ? true : undefined,
     holds: Array.isArray(row["holds"])
       ? onlyStrings(row["holds"]).filter((id) => /^card:\d+$/.test(id))
@@ -2448,6 +2466,31 @@ function asUses(value: unknown): PileUse[] | undefined {
 }
 
 /** Spec 0058, item 8 -- a mutated creature's cards; undefined for anything else. */
+/** Spec 0182 -- `givenBy`: each entry with a card id; anything else left out. */
+export function asGivenBy(value: unknown): GivenBy[] | undefined {
+  if (!Array.isArray(value)) return undefined;
+  const out = value.flatMap((entry): GivenBy[] => {
+    if (typeof entry !== "object" || entry === null) return [];
+    const r = entry as Record<string, unknown>;
+    const id = asString(r["id"]);
+    if (!id || !/^card:\d+$/.test(id)) return [];
+    const one: GivenBy = { id };
+    const name = asString(r["name"]);
+    if (name) one.name = name;
+    if (r["attached"] === true) one.attached = true;
+    if (Array.isArray(r["keywords"])) {
+      const kw = onlyStrings(r["keywords"]);
+      if (kw.length) one.keywords = kw;
+    }
+    const p = asNumber(r["power"]);
+    const t = asNumber(r["toughness"]);
+    if (p) one.power = p;
+    if (t) one.toughness = t;
+    return [one];
+  });
+  return out.length ? out : undefined;
+}
+
 function asMerged(value: unknown): MergedCard[] | undefined {
   if (!Array.isArray(value)) return undefined;
   const parts = value.flatMap((entry) => {

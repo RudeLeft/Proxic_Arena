@@ -875,6 +875,20 @@ card.gained               spec 0085: on the battlefield, the keywords it has
                           Intervention's "Hexproof", Mother of Runes'
                           "Protection from red"); absent when none. Only for a
                           card the viewer may identify. Public
+card.givenBy              spec 0182: on the battlefield, which other card gives
+                          it what, read from Forge's own records (never
+                          guessed): [{id, name?, attached?, keywords?, power?,
+                          toughness?}] -- Rancor: {"id":"card:34","name":
+                          "Rancor","attached":true,"keywords":["Trample"],
+                          "power":2}. `attached` when the source is the Aura or
+                          Equipment on this card; `keywords` are Forge's titles
+                          as `gained` sends them; power and toughness are what
+                          that source adds. A resolved pump (Giant Growth), the
+                          card's own abilities and its keyword counters name no
+                          source. A source in a hand or a library is left out;
+                          a face-down one has no name. Absent when none.
+                          About 60-75 bytes a source; a card field, so the
+                          per-card update sends it only when it changes. Public
 card.unblockable          spec 0085: true while a "can't be blocked" it was
                           given applies to it (a CantBlockBy static naming no
                           blocker, not the card's own printed ability:
