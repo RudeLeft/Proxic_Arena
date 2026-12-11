@@ -4,6 +4,16 @@ What changed for players and for whoever runs the server, in plain
 words, newest first. Each release on GitHub carries the same notes
 (1.43.0 was not published on its own: its notes are in 1.44.0's).
 
+## 1.96.0 — 2026-12-11
+
+Phase 12's fourth standard, first step: game windows point at the card they're about.
+
+- **Every question window points at its card.** It sits beside the card with a small notch aimed at it, always the same distance away. Equipping Bonesplitter points at Bonesplitter, a Boggart Shenanigans trigger points at Boggart Shenanigans, and Abrade's "Choose one" sits above the card in your hand.
+- **Windows keep out of the way.** A window never covers the card it's about, a card you can choose, or the stack. On a crowded table it goes over your lands first. When there's no room anywhere near, it waits beside the stack with a gold ring on the card and a dashed gold line to it.
+- **A card's ability list stays on the table.** Clicking Chandra, Torch of Defiance near the right edge no longer spills the list over the turn list and the action button.
+- **The other player knows which card.** While you choose, they read "Choosing a target for their Boggart Shenanigans", with that card ringed. A spell still shown as a card back is never named.
+- **No more "Your choice is on the battlefield".** While a window holds the answer, the action button shows only Cancel (where it's allowed) or nothing.
+
 ## 1.95.0 — 2026-12-10
 
 Phase 12's third standard: the game screen speaks one way.
