@@ -220,3 +220,54 @@ export function keyButton(root: ParentNode, key: "Enter" | "Escape"): HTMLButton
   const found = [...root.querySelectorAll<HTMLButtonElement>(sel)];
   return found.length === 1 ? found[0]! : null;
 }
+
+/** A rectangle, as layout.ts's Box: x, y from the top left. */
+interface Rect {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+function overlaps(a: Rect, b: Rect): boolean {
+  return a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+}
+
+/**
+ * Spec 0177 (the 0176 note fix) -- where a wrong click's note goes: never
+ * over the card it is about, never over a gem (the card's own or a
+ * neighbour's). Tried in turn: above the card, below it, to its right, to
+ * its left (each kept inside [bounds]); then above every gem it would
+ * cross. Returns the note's top left.
+ */
+export function notePlace(
+  card: Rect,
+  note: { w: number; h: number },
+  avoid: readonly Rect[],
+  bounds: Rect,
+  gap = 10,
+): { x: number; y: number } {
+  const clamp = (x: number, y: number) => ({
+    x: Math.min(Math.max(x, bounds.x + 4), bounds.x + bounds.w - note.w - 4),
+    y: Math.min(Math.max(y, bounds.y + 4), bounds.y + bounds.h - note.h - 4),
+  });
+  const cx = card.x + card.w / 2 - note.w / 2;
+  const cy = card.y + card.h / 2 - note.h / 2;
+  const tries = [
+    clamp(cx, card.y - gap - note.h),
+    clamp(cx, card.y + card.h + gap),
+    clamp(card.x + card.w + gap, cy),
+    clamp(card.x - gap - note.w, cy),
+  ];
+  const clear = (p: { x: number; y: number }) => {
+    const r = { ...p, ...note };
+    return !overlaps(r, card) && !avoid.some((a) => overlaps(r, a));
+  };
+  const found = tries.find(clear);
+  if (found) return found;
+  // Above everything it would cross: the card and the gems in its column.
+  const x = tries[0]!.x;
+  const column = [card, ...avoid].filter((a) => a.x < x + note.w && x < a.x + a.w);
+  const top = Math.min(...column.map((a) => a.y));
+  return { x, y: top - gap - note.h };
+}

@@ -172,10 +172,13 @@ test("the card trays: order, rows, a hidden zone, the split and the piles, answe
               await click(anyOrder);
               continue;
             }
-            // Clicked in reverse: each gets the next number; the last numbers itself.
+            // Clicked in reverse: each gets the next gold gem. Spec 0177
+            // (Decision 42): the last one is clicked too, and Done waits for it.
             const count = await tiles.count();
             for (let i = count - 1; i >= 1; i--) await click(tiles.nth(i));
-            await expect(tray.locator(".gs-win-tile-num"), "every card numbered").toHaveCount(
+            await expect(tray.getByRole("button", { name: "Done" }), "not yet").toBeDisabled();
+            await click(tiles.nth(0));
+            await expect(tray.locator(".gs-win-tile .bf-gem"), "every card numbered").toHaveCount(
               count,
             );
             seen.add("order");

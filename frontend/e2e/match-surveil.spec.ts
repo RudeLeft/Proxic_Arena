@@ -106,7 +106,8 @@ test("surveil and scry show their cards to the player looking, and are answered 
             ).toHaveCount(1, { timeout: 15_000 });
           } else if ((await top.count()) > 1) {
             // All kept: numbered in draw order; Sooner swaps the first two.
-            await expect(top.locator(".gs-win-tile-num"), "numbered in draw order").toHaveCount(
+            // Spec 0177 (Decision 42): the number is the gold gem.
+            await expect(top.locator(".bf-gem"), "numbered in draw order").toHaveCount(
               await top.count(),
             );
             const second = (await top.nth(1).getAttribute("data-object-id")) ?? "";

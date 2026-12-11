@@ -8,7 +8,9 @@
 //
 // F-0107-J: "Change split" stands under its attacker, only while the
 // attacker's player is asked, and its click answers with its option; the
-// damage question that follows opens the window filled in 2 / 4.
+// damage question that follows opens the window filled in 2 / 4 (spec 0177,
+// Decision 38: dealt by clicking now, from 6 left: 2 on the Bears, 4 to the
+// player).
 // F-0107-G: the blow on the shield lands at the carry-on's moment, after the
 // blocker's. F-0107-H: the trample square pops then (and deathtouch's too).
 // F-0107-I: no visible caption: the words are a visually hidden live line.
@@ -163,7 +165,7 @@ describe("F-0107-J · Change split, under the attacker, while its player is aske
     expect(socket.answered).toEqual(["split:card:7"]);
   });
 
-  it("the damage question that follows opens the window filled in: 2 on the Bears, 4 to the player", () => {
+  it("the damage question that follows is dealt by clicking (spec 0177): 2 on the Bears, 4 to the player", () => {
     const c = open();
     send(ROUND.auto.stopBoard);
     frame(ROUND.auto.stop);
@@ -189,11 +191,28 @@ describe("F-0107-J · Change split, under the attacker, while its player is aske
       ],
       arrange: { damage: fight },
     });
-    const tray = c.querySelector('.gs-win.gs-tray[data-kind="assignCombatDamage"]')!;
-    expect(tray).not.toBeNull();
-    expect(tray.querySelector(".gs-win-left")!.textContent).toBe("Damage left: 0");
-    const values = [...tray.querySelectorAll(".gs-win-stepper b")].map((b) => b.textContent);
-    expect(values).toEqual(["2", "4"]);
+    const win = c.querySelector('.gs-win[data-kind="assignCombatDamage"]')!;
+    expect(win).not.toBeNull();
+    expect(win.querySelector(".gs-win-title")!.textContent).toBe("Assign 6 damage");
+    expect(win.querySelector(".gs-deal-left")!.getAttribute("data-left")).toBe("6");
+    const bears = c.querySelector<HTMLElement>('.bf-card[data-object-id="card:64"]')!;
+    const life = c.querySelector<HTMLElement>('.gs-life[data-object-id="player:2"]')!;
+    for (let i = 0; i < 2; i++) fireEvent.click(bears);
+    for (let i = 0; i < 4; i++) fireEvent.click(life);
+    expect(win.querySelector(".gs-deal-left")!.textContent).toBe("All 6 assigned.");
+    // The card's gem sits beside it (Board), the life's inside it.
+    expect(bears.parentElement!.querySelector(".bf-gem-damage")?.getAttribute("data-gem")).toBe(
+      "2",
+    );
+    expect(life.querySelector(".bf-gem-damage")?.getAttribute("data-gem")).toBe("4");
+    // Spec 0177 -- the − on a gem takes one back; another click gives it again.
+    fireEvent.click(life.querySelector(".bf-gem-minus")!);
+    expect(life.querySelector(".bf-gem-damage")?.getAttribute("data-gem")).toBe("3");
+    expect(win.querySelector<HTMLButtonElement>("[data-deal-done]")!.disabled).toBe(true);
+    fireEvent.click(life);
+    expect(socket.answered).toEqual(["split:card:7"]);
+    fireEvent.click(win.querySelector<HTMLButtonElement>("[data-deal-done]")!);
+    expect(socket.answered).toEqual(["split:card:7", "damage:card:64"]);
     // While the window is open the button is gone (the question it belonged to is over).
     expect(c.querySelector(".bf-split")).toBeNull();
   });

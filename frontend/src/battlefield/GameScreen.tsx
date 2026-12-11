@@ -109,13 +109,24 @@ import { preparedMarkBox } from "./copies";
 import { clickOn, PRIORITY_KIND, questionOf, type Question } from "./interaction";
 import { DISCARD_KIND, discardCount, discardWords, togglePick } from "./discard";
 import { NO_MARKS, PAY_HOLD_MS, payMarks, withPick, withoutPick, type PayMark } from "./payPicks";
-import { PickGem } from "./PickGem";
+import { GemTone, PickGem } from "./PickGem";
+import { DealWindow } from "./DealWindow";
+import {
+  dealClick,
+  dealIds,
+  dealingOf,
+  dealReady,
+  dealSteps,
+  dealTakeBack,
+  dealtCounts,
+} from "./dealing";
 import {
   actCancel,
   doneOption,
   gemNumbers,
   isWrongClick,
   keyButton,
+  notePlace,
   targetTakeBack,
   WRONG_NOTE_MS,
   wrongWords,
@@ -251,15 +262,7 @@ import {
   type PointAsk,
 } from "./pointing";
 import { ConfirmWindow, CopyTargetWindow, OrderTray } from "./TriggerWindows";
-import {
-  DamageTray,
-  DivideTray,
-  HiddenZoneTray,
-  OrderCardsTray,
-  PilesTray,
-  RowsTray,
-  SplitTray,
-} from "./CardTrays";
+import { HiddenZoneTray, OrderCardsTray, PilesTray, RowsTray, SplitTray } from "./CardTrays";
 import { orderSteps, stepAnswer, trayOf, type PlanStep } from "./cardPlans";
 import {
   afterAuto,
@@ -1941,6 +1944,27 @@ export function GameScreen({
         decision.looking.every((card) => handOrder.includes(card.id))) ||
       // W-14: the game's "What does X attack?" while a plan answers it.
       (planRef.current !== null && !DECLARE_KINDS.has(decision.kind)));
+  // Spec 0177 (Decision 38) -- damage dealt by clicking (dealing.ts): the
+  // points given so far, in click order. Kept by what is being dealt (not
+  // the question), so a split the game refuses comes back with its gems.
+  const dealing = useMemo(
+    () => (board && !board.spectator && !answeredForYou ? dealingOf(decision, board) : null),
+    [decision, board, answeredForYou],
+  );
+  const dealKey = dealing
+    ? `${board?.turn}:${dealing.kind}:${dealing.attacker ?? ""}:${[...dealIds(dealing)].join(",")}`
+    : "";
+  const [dealt, setDealt] = useState<{ key: string; clicks: string[] }>({ key: "", clicks: [] });
+  const dealClicks = useMemo(
+    () =>
+      dealing && dealt.key === dealKey && dealt.clicks.length <= dealing.total ? dealt.clicks : [],
+    [dealing, dealt, dealKey],
+  );
+  const dealGems = useMemo(() => (dealing ? dealtCounts(dealClicks) : null), [dealing, dealClicks]);
+  const dealDone = useCallback(() => {
+    if (!dealing || !dealReady(dealing, dealClicks)) return;
+    setPlan(dealSteps(dealing, dealClicks));
+  }, [dealing, dealClicks]);
   // Spec 0069, items 5 and 7 -- while you choose targets the beam follows
   // your pointer from the card it is for (the card being cast, or the card
   // whose ability it is, or the front stack card); an Aura or Equipment
@@ -1998,6 +2022,14 @@ export function GameScreen({
     const base = aimAt ? new Set([...choosable, ...aimAt]) : choosable;
     return nameable ? new Set([...base, ...nameable]) : base;
   }, [aimAt, choosable, nameable]);
+  // Spec 0177 -- dealing damage: its blockers or targets glow, while points are left.
+  const dealChoosable = useMemo(
+    () =>
+      dealing && dealClicks.length < dealing.total
+        ? new Set([...boardChoosable, ...dealIds(dealing)])
+        : boardChoosable,
+    [dealing, dealClicks, boardChoosable],
+  );
   // Between two questions there is a moment with none: only a question of
   // another kind (and no plan running) ends the selection.
   useEffect(() => {
@@ -2041,8 +2073,10 @@ export function GameScreen({
   // (Standard 4 item 2) -- and the attackers or blockers selected, not yet
   // sent (combat keeps its own gold ring; Board draws no gold edge on them).
   const gems = useMemo(
-    () => gemNumbers([...chosenTargets, ...payPicks.keys(), ...discardPick, ...marked]),
-    [chosenTargets, payPicks, discardPick, marked],
+    () =>
+      // Spec 0177 -- while damage is dealt, the gems are its points (orange).
+      dealGems ?? gemNumbers([...chosenTargets, ...payPicks.keys(), ...discardPick, ...marked]),
+    [dealGems, chosenTargets, payPicks, discardPick, marked],
   );
   const discardButton =
     discarding && board && !answeredForYou
@@ -2071,6 +2105,20 @@ export function GameScreen({
   const lastTarget = useRef<string | null>(null);
   const pick = useCallback(
     (objectId: string, members?: readonly string[]) => {
+      // Spec 0177 (Decision 38) -- dealing damage: a blocker, a target or a
+      // life total clicked gets 1 more, while any is left.
+      if (dealing) {
+        const ids = dealIds(dealing);
+        const hit = [objectId, ...(members ?? [])].find((id) => ids.has(id));
+        if (hit) {
+          setDealt({ key: dealKey, clicks: dealClick(dealing, dealClicks, hit) });
+          setSelected(null);
+          setOffer(null);
+          setWhy(null);
+          setWrong(null);
+          return;
+        }
+      }
       // Spec 0070 -- a card picked to pay a cost, clicked again: taken back.
       const back = payPicks.get(objectId);
       if (back) {
@@ -2202,8 +2250,41 @@ export function GameScreen({
           : null,
       );
     },
-    [question, answer, decision, marked, aimAt, board, payPicks, setSelected, setOffer],
+    [
+      question,
+      answer,
+      decision,
+      marked,
+      aimAt,
+      board,
+      payPicks,
+      setSelected,
+      setOffer,
+      dealing,
+      dealKey,
+      dealClicks,
+    ],
   );
+  // Spec 0177 -- the − on a damage gem takes one point back (before the
+  // card's own click, which would give one more).
+  useEffect(() => {
+    if (!dealing) return;
+    const onMinus = (event: MouseEvent) => {
+      const minus = (event.target as Element | null)?.closest?.(".bf-gem-minus");
+      // On a life total the gem is inside it; on a card, beside it (Board).
+      const gem = minus?.closest(".bf-gem");
+      const owner =
+        minus?.closest("[data-object-id]") ??
+        gem?.parentElement?.querySelector(":scope > [data-object-id]");
+      const id = owner?.getAttribute("data-object-id");
+      if (!minus || !id) return;
+      event.stopPropagation();
+      event.preventDefault();
+      setDealt({ key: dealKey, clicks: dealTakeBack(dealClicks, id) });
+    };
+    document.addEventListener("click", onMinus, true);
+    return () => document.removeEventListener("click", onMinus, true);
+  }, [dealing, dealKey, dealClicks]);
 
   // P11-C4 -- the gear's callbacks, the same on every board.
   const toggleList = useCallback(() => setListOpen((open) => !open), [setListOpen]);
@@ -2842,6 +2923,41 @@ export function GameScreen({
     if (decision.kind === "chooseContraptionsToCrank") {
       return <CrankWindow key={decision.decisionId} {...common} />;
     }
+    // Spec 0177 (Decision 38) -- damage dealt by clicking: the window points
+    // at the attacker (combat) or the spell (divided), the points are gems.
+    if (dealing) {
+      const at = atRef.current;
+      const attackerBox = dealing.attacker && at ? at(dealing.attacker) : null;
+      return (
+        <DealWindow
+          key={dealKey}
+          dealing={dealing}
+          clicks={dealClicks}
+          from={
+            dealing.attacker
+              ? nameOf(board, dealing.attacker)
+              : (decision.about?.name ?? "Divide as you choose")
+          }
+          anchor={
+            attackerBox
+              ? windowAsk({
+                  subject: { id: dealing.attacker!, box: attackerBox, inHand: false },
+                  question,
+                  board,
+                  geometry,
+                  at,
+                  casting: castingAt(geometry),
+                  extra: theirHand(),
+                })
+              : anchor
+          }
+          geometry={geometry}
+          busy={busy}
+          onStartOver={() => setDealt({ key: dealKey, clicks: [] })}
+          onDone={dealDone}
+        />
+      );
+    }
     // PHASE_09 group 3 -- the card trays (W-07..W-10).
     const tray = trayOf(decision);
     if (tray) {
@@ -2858,8 +2974,6 @@ export function GameScreen({
       if (tray === "rows") return <RowsTray key={decision.decisionId} {...trayProps} />;
       if (tray === "hidden") return <HiddenZoneTray key={decision.decisionId} {...trayProps} />;
       if (tray === "split") return <SplitTray key={decision.decisionId} {...trayProps} />;
-      if (tray === "damage") return <DamageTray key={decision.decisionId} {...trayProps} />;
-      if (tray === "divide") return <DivideTray key={decision.decisionId} {...trayProps} />;
       return <PilesTray key={decision.decisionId} {...trayProps} />;
     }
     // W-11 -- one number, on the dial (Amendment 14).
@@ -2957,8 +3071,9 @@ export function GameScreen({
   };
   const objectName = (id: string) => nameOf(board, id);
 
+  // Spec 0177 -- while damage is dealt, every gem is the orange damage gem.
   return (
-    <SeatsContext.Provider value={match.participants}>
+    <TableContexts participants={match.participants} gemTone={dealing ? "damage" : "gold"}>
       <section
         ref={screenRef}
         className={`gs-screen${bigger ? " gs-bigger" : ""}`}
@@ -3063,7 +3178,7 @@ export function GameScreen({
             // Spec 0107 -- "Change split" under each blocked trampler, while asked.
             splits={busy || watching ? undefined : question?.splits}
             onSplit={(actionId) => answer(actionId)}
-            choosable={boardChoosable}
+            choosable={dealChoosable}
             marked={marked}
             picked={pickedNow}
             liftHand={
@@ -3136,6 +3251,8 @@ export function GameScreen({
                 board={board}
                 question={question}
                 aim={aimAt}
+                dealGems={dealing ? (dealGems ?? null) : null}
+                dealable={dealing && dealClicks.length < dealing.total ? dealIds(dealing) : null}
                 actingSeat={actingSeat}
                 mySeat={board.seat}
                 asking={
@@ -3237,8 +3354,8 @@ export function GameScreen({
                     />
                   )}
                   {/* Spec 0086 -- the crown, the initiative, emblems, the Ring,
-                      energy's sparks and mana coming in, flying (flights.tsx);
-                      and, when the turn becomes yours, the band of light. */}
+                    energy's sparks and mana coming in, flying (flights.tsx);
+                    and, when the turn becomes yours, the band of light. */}
                   {board && <KeptPlayerFlights board={board} />}
                   {board && <KeptTurnSweep board={turnOf(board)} geometry={geometry} />}
                   {board && (
@@ -3602,7 +3719,7 @@ export function GameScreen({
           />
         ) : null}
         {/* Spec 0065 -- the mana vortex while the table is coming, and its
-          burst played over the table once it is here (never holding it up). */}
+        burst played over the table once it is here (never holding it up). */}
         {vortex.show && (
           <LoadingRing
             words={
@@ -3625,7 +3742,7 @@ export function GameScreen({
         <div className="gs-popouts" />
         <div className="gs-corner">
           {/* Spec 0067 (item 10, B) -- what a spectator is watching, and how
-            to leave it, in one place: "Spectating Alice vs Bob · Stop". */}
+          to leave it, in one place: "Spectating Alice vs Bob · Stop". */}
           {watching && board && drawn && (
             <SpectatingChip
               names={[...board.players].sort((a, b) => a.seat - b.seat).map((p) => p.name)}
@@ -3633,7 +3750,7 @@ export function GameScreen({
             />
           )}
           {/* Spec 0065 (owner 2026-11-07): no logo in the corner; nothing
-            replaces it. The game's state is still said to a screen reader. */}
+          replaces it. The game's state is still said to a screen reader. */}
           <p className="gs-status pa-visually-hidden" role="status">
             {finished
               ? updated
@@ -3648,13 +3765,13 @@ export function GameScreen({
         </div>
 
         {/* Owner 2026-10-21: the game's controls at the bottom left, where no
-          card is drawn -- a gear (Bigger text, Join voice when the table has a channel, Concede,
-          Abandon; spec 0035 took Stops out). The chat opens
-          from its tab on the left edge, which pulses for a new message
-          (owner 2026-10-28: no chat icon here). */}
+        card is drawn -- a gear (Bigger text, Join voice when the table has a channel, Concede,
+        Abandon; spec 0035 took Stops out). The chat opens
+        from its tab on the left edge, which pulses for a new message
+        (owner 2026-10-28: no chat icon here). */}
         <div className="gs-dock-anchor" hidden={!drawn && !longLoad}>
           {/* Spec 0047 -- a spectator concedes nothing: they can only leave
-            (the chip, top left) or, spec 0067, turn the table round. */}
+          (the chip, top left) or, spec 0067, turn the table round. */}
           {watching ? (
             board && (
               <SwitchSides
@@ -3728,8 +3845,8 @@ export function GameScreen({
         )}
 
         {/* A stack object that has resolved is gone, and so is its close-up.
-            After the zone viewer, so a card opened from it is on top
-            (Phase 9 W-19: it opened behind the list). */}
+          After the zone viewer, so a card opened from it is on top
+          (Phase 9 W-19: it opened behind the list). */}
         {inspecting && board && !inspecting.startsWith("stack:") && (
           <Inspect
             card={cardOf(board, inspecting)}
@@ -3748,7 +3865,7 @@ export function GameScreen({
         )}
 
         {/* Spec 0067 (checklist 5) -- a spectator reads the public play log,
-          read-only: no chat, no box to type in. */}
+        read-only: no chat, no box to type in. */}
         {drawn && board && (
           <KeptGameChat
             open={chatOpen}
@@ -3765,7 +3882,7 @@ export function GameScreen({
           />
         )}
       </section>
-    </SeatsContext.Provider>
+    </TableContexts>
   );
 }
 
@@ -3823,6 +3940,23 @@ const KeptGameChat = memo(GameChat, sameProps);
  * screen, which a spectator has although the lobby holds no match of theirs.
  */
 const SeatsContext = createContext<MatchView["participants"] | null>(null);
+
+/** The match's seats (SeatsContext) and, spec 0177, the gems' tone (PickGem's GemTone). */
+function TableContexts({
+  participants,
+  gemTone,
+  children,
+}: {
+  participants: MatchView["participants"];
+  gemTone: "gold" | "damage";
+  children: ReactNode;
+}) {
+  return (
+    <SeatsContext.Provider value={participants}>
+      <GemTone.Provider value={gemTone}>{children}</GemTone.Provider>
+    </SeatsContext.Provider>
+  );
+}
 
 // --- helpers -----------------------------------------------------------------------
 
@@ -4535,6 +4669,8 @@ function plateChoice(
   seat: number,
   question: Question | null,
   aim: ReadonlySet<string> | null | undefined,
+  dealGems: ReadonlyMap<string, number> | null = null,
+  dealable: ReadonlySet<string> | null = null,
 ): {
   choosable: boolean;
   chosenTarget: boolean;
@@ -4545,10 +4681,11 @@ function plateChoice(
   const libTop = (board.libraryTop ?? []).find((c) => c.seat === seat);
   const at = question?.chosen.indexOf(id) ?? -1;
   return {
-    choosable: Boolean(question?.onBoard.has(id) || aim?.has(id)),
+    choosable: Boolean(question?.onBoard.has(id) || aim?.has(id) || dealable?.has(id)),
     chosenTarget: at >= 0,
-    // Spec 0175 (Decision 36) -- its gold gem number (targets are numbered first, choosing.ts).
-    chosenGem: at >= 0 ? at + 1 : null,
+    // Spec 0175 (Decision 36) -- its gold gem number (targets are numbered
+    // first, choosing.ts); spec 0177 -- while dealing, the damage it takes.
+    chosenGem: dealGems ? (dealGems.get(id) ?? null) : at >= 0 ? at + 1 : null,
     libTopChoosable: !!libTop && Boolean(question?.onBoard.has(libTop.id)),
   };
 }
@@ -4747,14 +4884,16 @@ function SeatBlockView({
           </span>
           <span className="gs-life-n">{life}</span>
           {/* Spec 0175 (Decision 36) -- chosen: the gold gem, never a word tag. */}
-          {chosenTarget &&
-            (chosenGem !== null ? (
-              <PickGem n={chosenGem} />
-            ) : (
+          {/* Spec 0177 -- or, while damage is dealt, the damage it takes (orange). */}
+          {chosenGem !== null ? (
+            <PickGem n={chosenGem} />
+          ) : (
+            chosenTarget && (
               <span className="gs-life-target" aria-hidden="true">
                 Target
               </span>
-            ))}
+            )
+          )}
         </button>
       </div>
       {/* Spec 0125, item 2 (A) -- "prevent the next N": the pale badge at the shield's lower right. */}
@@ -5234,6 +5373,8 @@ function Rail({
   board,
   question,
   aim = null,
+  dealGems = null,
+  dealable = null,
   actingSeat = null,
   mySeat,
   asking,
@@ -5268,6 +5409,10 @@ function Rail({
   question: Question | null;
   /** W-14 -- what the selected creatures can be pointed at. */
   aim?: ReadonlySet<string> | null;
+  /** Spec 0177 -- dealing damage: the points each life total has (orange gems). */
+  dealGems?: ReadonlyMap<string, number> | null;
+  /** Spec 0177 -- dealing damage: the life totals a click gives a point to. */
+  dealable?: ReadonlySet<string> | null;
   /** Spec 0120 -- each seat's plate while its connection is down or just back (W-26's pill). */
   link?: (seat: number) => PlateLink | null;
   /** Spec 0120 -- the act button while the game is paused (pause.tsx PauseAct), or null. */
@@ -5593,7 +5738,7 @@ function Rail({
           link={link(them.seat)}
           end={plateEnd(end, them.seat)}
           deciding={waiting?.seat === them.seat || actingSeat === them.seat}
-          {...plateChoice(board, them.seat, question, aim)}
+          {...plateChoice(board, them.seat, question, aim, dealGems, dealable)}
           busy={busy}
           onPick={onPick}
           onView={onView}
@@ -5620,7 +5765,7 @@ function Rail({
           link={link(me.seat)}
           end={plateEnd(end, me.seat)}
           deciding={actingSeat === me.seat}
-          {...plateChoice(board, me.seat, question, null)}
+          {...plateChoice(board, me.seat, question, null, dealGems, dealable)}
           busy={busy}
           onPick={onPick}
           onView={onView}
@@ -6360,12 +6505,39 @@ export function NothingNote({ box, onDone }: { box: Box; onDone: () => void }) {
  * shaken, for about three seconds (GameScreen's `wrong`).
  */
 export function WrongNote({ box, text }: { box: Box; text: string }) {
+  const self = useRef<HTMLParagraphElement | null>(null);
+  // Spec 0177 (the 0176 note fix) -- placed once measured: never over its
+  // card or any gem (choosing.ts notePlace). Above the card until then.
+  const [at, setAt] = useState<{ x: number; y: number } | null>(null);
+  useLayoutEffect(() => {
+    const note = self.current;
+    const frame = (note?.offsetParent as HTMLElement | null)?.getBoundingClientRect();
+    if (!note || !frame || frame.width === 0) return;
+    const gems = [...document.querySelectorAll(".bf-gem")].map((g) => {
+      const r = g.getBoundingClientRect();
+      return { x: r.left - frame.left, y: r.top - frame.top, w: r.width, h: r.height };
+    });
+    setAt(
+      notePlace(box, { w: note.offsetWidth, h: note.offsetHeight }, gems, {
+        x: 0,
+        y: 0,
+        w: frame.width,
+        h: frame.height,
+      }),
+    );
+  }, [box]);
   return (
     <p
+      ref={self}
       className="gs-nothing-note gs-wrong-note"
       role="status"
       data-wrong-note=""
-      style={{ left: Math.max(box.x + box.w / 2, 140), top: box.y - 8 }}
+      data-placed={at ? "true" : undefined}
+      style={
+        at
+          ? { left: at.x, top: at.y, transform: "none" }
+          : { left: Math.max(box.x + box.w / 2, 140), top: box.y - 8 }
+      }
     >
       {text}
     </p>

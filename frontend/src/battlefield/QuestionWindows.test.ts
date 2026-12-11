@@ -172,6 +172,15 @@ describe("Phase 9 Amendment 17 -- choosing several targets", () => {
     );
   });
 
+  it("spec 0177: the count reached, the title says it is ready", () => {
+    expect(targetsTitle(asked(["player:2", "card:7"], 0), "Choose a target")).toBe(
+      "Two targets chosen",
+    );
+    expect(targetsTitle(asked(["card:7"], 0), "Choose a target")).toBe("One target chosen");
+    // Not enough yet (a part still owed): the question's own heading.
+    expect(targetsTitle(asked(["card:7"], 0, false), "Choose a target")).toBe("Choose a target");
+  });
+
   it("names what is chosen, players and cards, in the order chosen", () => {
     expect(chosenWords(asked(["player:2", "card:7"], 1), table)).toBe(
       "Chosen so far: RudeLeft and Hill Giant",

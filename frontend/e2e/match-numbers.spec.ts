@@ -9,8 +9,9 @@
 //              what each time costs
 //   a number   Harnessed Lightning: "Pay how much energy?", how much there is
 //   the split  Arc Lightning, Rolling Thunder: every target
-//              first (two here), then one tray, "Split N damage", + and -,
-//              Done -- and no share asked again
+//              first (two here), then one window, "Divide N damage" (spec
+//              0177: dealt by REAL clicks on the targets, an orange gem
+//              each), Done -- and no share asked again
 //   two targets Arc Lightning, Rolling Thunder (Phase 9 Amendment 17):
 //              with two chosen, "Choose up to one more target", "Chosen so far:
 //              ...", a TARGET tag on each; the first time the act button's
@@ -34,7 +35,10 @@ import {
   clearEverything,
   clickNow,
   clickUnlessCombat,
+  dealByClicking,
+  dealOffer,
   discardIfAsked,
+  usualDeal,
   matchPanel,
   passCombat,
   passOrAct,
@@ -127,36 +131,23 @@ test("number questions: the dial for X, a kicker and energy; one tray for a spli
         const tray = panel.locator('.gs-win[data-kind="divideAsYouChoose"]').first();
         if ((await tray.count()) > 0) {
           const title = ((await tray.locator(".gs-win-title").textContent()) ?? "").trim();
-          if (splitDone && !(await tray.locator(".gs-win-stepper").count())) {
-            askedAgain.push(title);
-          }
-          if ((await tray.locator(".gs-win-stepper").count()) === 0) {
-            // A share asked on its own (not from the tray): answer it.
+          const dealt = (await tray.locator(".gs-deal-left").count()) > 0;
+          if (splitDone && !dealt) askedAgain.push(title);
+          if (!dealt) {
+            // A share asked on its own (not from the window): answer it.
             await click(tray.locator("li button").first());
             continue;
           }
-          expect(title, "the split's title").toMatch(/^Split \d+ damage$/);
-          await expect(tray.locator(".gs-win-left")).toHaveText(/left: 0$/);
-          const less = tray.getByRole("button", { name: "One less" });
-          const more = tray.getByRole("button", { name: "One more" });
-          // Move one point from the first target that has more than 1 to another.
-          const shares = (await tray.locator(".gs-win-stepper b").allTextContents()).map(Number);
-          const from = shares.findIndex((n) => n > 1);
-          if (from >= 0) {
-            await click(less.nth(from));
-            await expect(tray.locator(".gs-win-left")).toHaveText(/left: 1$/);
-            await click(more.nth(from === 0 ? 1 : 0));
-          }
-          await expect(tray.locator(".gs-win-left")).toHaveText(/left: 0$/);
+          expect(title, "the split's title").toMatch(/^Divide \d+ damage$/);
+          const offer = await dealOffer(page);
+          expect(offer?.left, "all of it left to deal").toBe(offer?.total);
+          const words = ((await tray.textContent()) ?? "").replace(/\s+/g, " ").trim();
+          const plan = offer ? usualDeal(offer) : [];
           if (!seen.has("divideAsYouChoose")) {
             await page.screenshot({ path: "test-results/seen/numbers-divideAsYouChoose.png" });
-            seen.set("divideAsYouChoose", {
-              title,
-              shares: await tray.locator(".gs-win-stepper b").allTextContents(),
-              words: ((await tray.textContent()) ?? "").replace(/\s+/g, " ").trim(),
-            });
+            seen.set("divideAsYouChoose", { title, shares: plan, words });
           }
-          await click(tray.getByRole("button", { name: "Done" }));
+          expect(await dealByClicking(page, plan), "dealt by real clicks").toBe(true);
           splitDone = true;
           targeted.set(page, 0);
           continue;

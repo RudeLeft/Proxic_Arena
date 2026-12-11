@@ -2062,6 +2062,48 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   left: -14%;
   top: -14%;
 }
+/* Spec 0177 (Decision 42) -- an order's gold gem on a window's picture. */
+.gs-win-tile > .bf-gem {
+  --card-h: 120px;
+}
+/* Spec 0177 (Decision 38) -- the orange damage gem: its lettering on the
+   damage colour; pointing at it shows a − that takes one point back. */
+.bf-gem-damage {
+  pointer-events: auto;
+}
+.bf-gem-damage b {
+  color: var(--c-attack-ink);
+  text-shadow: none;
+}
+.bf-gem-damage::after {
+  box-shadow: 0 0 0 2px rgb(var(--c-attack-glow-rgb) / 80%);
+}
+.bf-gem-minus {
+  position: absolute;
+  right: -30%;
+  bottom: -30%;
+  width: 55%;
+  height: 55%;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  font-style: normal;
+  font-family: var(--pa-card);
+  font-weight: 700;
+  font-size: calc(var(--card-h) * 0.15);
+  line-height: 1;
+  color: var(--c-attack-ink);
+  background: var(--c-attack);
+  box-shadow: 0 1px 3px rgb(var(--c-black-rgb) / 60%);
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity calc(0.12s * var(--pa-pace, 1)) ease-out;
+}
+.bf-gem-damage:hover .bf-gem-minus {
+  opacity: 1;
+  pointer-events: auto;
+}
 @keyframes bf-gem-in {
   0% {
     transform: scale(0.01);

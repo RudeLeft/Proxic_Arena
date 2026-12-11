@@ -304,8 +304,13 @@ export function payLine(decision: Decision): string | null {
  */
 export function targetsTitle(decision: Decision, heading: string): string {
   const t = decision.arrange?.targets;
-  if (decision.kind !== "chooseTargetsFor" || !t || t.chosen.length === 0 || t.more <= 0) {
-    return heading;
+  if (decision.kind !== "chooseTargetsFor" || !t || t.chosen.length === 0) return heading;
+  // Spec 0177 -- the count reached (Electrolyze at "2 of 2"): the title says
+  // it is ready, never "Choose a target" again; Done stays lit.
+  if (t.more <= 0) {
+    if (!t.enough) return heading;
+    const n = t.chosen.length;
+    return `${capital(numberWord(n))} target${n === 1 ? "" : "s"} chosen`;
   }
   return `Choose up to ${numberWord(t.more)} more target${t.more === 1 ? "" : "s"}`;
 }

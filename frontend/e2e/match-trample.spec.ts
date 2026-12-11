@@ -5,9 +5,9 @@
 // attacker). The host's page shows "Change split" under the Companion.
 //
 // 1. First combat: the host REALLY clicks "Change split"; the damage window
-//    opens filled in (1 on the Elf, 2 to the guest); the host REALLY clicks
-//    − on the guest and + on the Elf until all three are on the Elf, then
-//    Done, then the act button. The guest's page gets the report window
+//    opens (spec 0177, Decision 38: "Assign 3 damage", 3 left, dealt by
+//    clicking); the host REALLY clicks the Elf three times (an orange gem,
+//    3), then Done, then the act button. The guest's page gets the report window
 //    ("... none trampled over."), and the guest's life is unchanged.
 // 2. Next combat, blocked again: the host just clicks the act button. No
 //    damage window opens, the guest's life falls by the excess (two, read
@@ -29,6 +29,8 @@ import {
   clickIf,
   clickNow,
   clickUnlessCombat,
+  dealByClicking,
+  dealOffer,
   discardIfAsked,
   isAsked,
   lifeSettled,
@@ -45,7 +47,7 @@ import {
 test.describe.configure({ timeout: 1_200_000 });
 
 /** The damage window: a step reads and answers it; no catch-all may. */
-const DAMAGE_KIND = '.gs-win.gs-tray[data-kind="assignCombatDamage"]';
+const DAMAGE_KIND = '.gs-win[data-kind="assignCombatDamage"]:has(.gs-deal-left)';
 
 const pkg = join(process.cwd(), "..", "Test Deck", "trample-deck.zip");
 const SHOTS = process.env.PROXIC_SHOTS ?? "test-results/seen";
@@ -252,38 +254,25 @@ test("trample: Change split keeps it all on the blocker and the defender is told
           continue;
         }
         // The damage window (opened by "Change split").
-        const tray = panel.locator('.gs-win.gs-tray[data-kind="assignCombatDamage"]');
+        const tray = panel.locator(DAMAGE_KIND);
         if ((await tray.count()) > 0) {
           const current = combats[combats.length - 1];
           if (!current?.split) {
             if (current) current.tray = true;
-            await clickNow(tray.locator(".gs-win-btn-main:not(:disabled)"));
+            await dealByClicking(page);
             continue;
           }
-          const values = async () => tray.locator(".gs-win-stepper b").allTextContents();
-          current.trayFilled = await values();
+          // Spec 0177 -- it opens with everything left; the Elf clicked for all of it.
+          const offer = await dealOffer(page);
+          if (!offer) continue;
+          current.trayFilled = [String(offer.left)];
           await host.screenshot({ path: join(SHOTS, "trample-host-window.png") });
-          const blocker = tray.locator(".gs-win-damage-one[data-object-id^='card:']").first();
-          const player = tray.locator('.gs-win-damage-one[data-object-id="player"]');
-          // − on the guest until nothing goes to them, + on the Elf until nothing is left.
-          for (
-            let i = 0;
-            i < 10 &&
-            (await player
-              .locator(".gs-win-stepper b")
-              .textContent(SOON)
-              .catch(() => "0")) !== "0";
-            i++
-          )
-            await realClick(page, player.getByRole("button", { name: "One less" }));
-          for (let i = 0; i < 10; i++) {
-            const more = blocker.getByRole("button", { name: "One more" });
-            if (await more.isDisabled(SOON).catch(() => true)) break;
-            await realClick(page, more);
-          }
-          await expect(tray.locator(".gs-win-left")).toHaveText("Damage left: 0");
+          const elf = offer.targets[0]!.id;
+          expect(
+            await dealByClicking(page, Array<string>(offer.left).fill(elf)),
+            "all on the Elf, by real clicks",
+          ).toBe(true);
           await host.screenshot({ path: join(SHOTS, "trample-host-window-changed.png") });
-          await realClick(page, tray.getByRole("button", { name: "Done" }));
           await expect(tray).toHaveCount(0, { timeout: 20_000 });
           continue;
         }
@@ -297,9 +286,7 @@ test("trample: Change split keeps it all on the blocker and the defender is told
           if (current.split && current.trayFilled === undefined) {
             await page.screenshot({ path: join(SHOTS, "trample-host-change-split.png") });
             expect(await realClick(page, split), "Change split can be really clicked").toBe(true);
-            await expect(
-              panel.locator('.gs-win.gs-tray[data-kind="assignCombatDamage"]'),
-            ).toHaveCount(1, {
+            await expect(panel.locator(DAMAGE_KIND)).toHaveCount(1, {
               timeout: 20_000,
             });
             continue;
@@ -365,11 +352,8 @@ test("trample: Change split keeps it all on the blocker and the defender is told
     console.log(`trample combats: ${JSON.stringify(combats)}`);
     expect(combats.length, "two blocked combats").toBe(2);
     const [kept, made] = combats as [(typeof combats)[number], (typeof combats)[number]];
-    // 1. Change split: filled in 1 and 2, all three moved onto the Elf.
-    expect(kept.trayFilled, "the window opened filled in: lethal, the rest to the guest").toEqual([
-      "1",
-      "2",
-    ]);
+    // 1. Change split (spec 0177): opened with all three left, all three clicked onto the Elf.
+    expect(kept.trayFilled, "the window opened with all three to deal").toEqual(["3"]);
     expect(kept.lifeAfter, "all on the Elf: the guest's life is unchanged").toBe(kept.lifeBefore);
     // Spec 0172 (Decision 30): who and the card on the WHO line, the sentence without the name.
     expect(kept.told).toContain(`${testUser} · Garruk's Companion`);

@@ -7,16 +7,16 @@
 //
 // 1. First combat, blocked: the guest REALLY blocks with a Grizzly Bears.
 //    "Change split" stands under Thrasta on the host's page only; the host
-//    REALLY clicks it and the damage window holds the Bears, then Liliana,
-//    then the guest, filled in 2 / 3 / 2 (the planeswalker is in the split:
-//    spec 0162). Done as filled in, then the act button: asked once, the
-//    guest loses 2, the Bears and Liliana die.
+//    REALLY clicks it and the damage window (spec 0177: dealt by clicking on
+//    the table) offers the Bears (needs 2), then Liliana (needs 3), then the
+//    guest (the planeswalker is in the split: spec 0162). The host REALLY
+//    clicks 2 / 3 / 2, Done, then the act button: asked once, the guest
+//    loses 2, the Bears and Liliana die.
 // 2. Next combat, at the guest's second Liliana, UNBLOCKED: "Change split"
-//    is there too (new in 0162). The host REALLY clicks it, the window opens
-//    filled in 3 / 4, the host REALLY clicks − on the guest and + on Liliana
-//    until all seven are on her, Done, the act button: the guest's life is
-//    unchanged and the guest's page gets the report window ("... none
-//    trampled over.").
+//    is there too (new in 0162). The host REALLY clicks it, the window
+//    offers Liliana (needs 3) and the guest; the host REALLY clicks Liliana
+//    seven times, Done, the act button: the guest's life is unchanged and
+//    the guest's page gets the report window ("... none trampled over.").
 //
 // Every wait is on a state. The deck is protocol/fixtures/trample-walkers-deck;
 // CI builds it; locally:
@@ -34,6 +34,8 @@ import {
   clickIf,
   clickNow,
   clickUnlessCombat,
+  dealByClicking,
+  dealOffer,
   discardIfAsked,
   isAsked,
   lifeSettled,
@@ -49,7 +51,7 @@ import {
 
 test.describe.configure({ timeout: 1_200_000 });
 
-const DAMAGE_KIND = '.gs-win.gs-tray[data-kind="assignCombatDamage"]';
+const DAMAGE_KIND = '.gs-win[data-kind="assignCombatDamage"]:has(.gs-deal-left)';
 const pkg = join(process.cwd(), "..", "Test Deck", "trample-walkers-deck.zip");
 const SHOTS = process.env.PROXIC_SHOTS ?? "test-results/seen";
 const THRASTA = /^Thrasta, Tempest's Roar/;
@@ -244,38 +246,31 @@ test("trample over planeswalkers: the planeswalker is in the split, and Change s
         const tray = panel.locator(DAMAGE_KIND);
         if ((await tray.count()) > 0) {
           const current = combats[combats.length - 1]!;
-          const values = async () => tray.locator(".gs-win-stepper b").allTextContents();
           if (current.trayFilled !== undefined) {
-            // Asked a second time (at damage): recorded, answered as filled in.
+            // Asked a second time (at damage): recorded, dealt as usual.
             current.stops += 100;
-            await clickNow(tray.locator(".gs-win-btn-main:not(:disabled)"));
+            await dealByClicking(page);
             continue;
           }
-          current.trayFilled = await values();
+          // Spec 0177 -- what it offers: each target's need, then the player.
+          const offer = await dealOffer(page);
+          if (!offer) continue;
+          current.trayFilled = [
+            ...offer.targets.map((t) => String(t.needs)),
+            ...(offer.player ? ["player"] : []),
+          ];
           const tag = current.blocked ? "blocked" : "unblocked";
           await host.screenshot({ path: join(SHOTS, `p0162-${tag}-window.png`) });
-          if (!current.blocked) {
-            const walker = tray.locator(".gs-win-damage-one[data-object-id^='card:']").first();
-            const player = tray.locator('.gs-win-damage-one[data-object-id="player"]');
-            for (
-              let i = 0;
-              i < 10 &&
-              (await player
-                .locator(".gs-win-stepper b")
-                .textContent(SOON)
-                .catch(() => "0")) !== "0";
-              i++
-            )
-              await realClick(page, player.getByRole("button", { name: "One less" }));
-            for (let i = 0; i < 10; i++) {
-              const more = walker.getByRole("button", { name: "One more" });
-              if (await more.isDisabled(SOON).catch(() => true)) break;
-              await realClick(page, more);
-            }
-            await expect(tray.locator(".gs-win-left")).toHaveText("Damage left: 0");
+          const walker = offer.targets[offer.targets.length - 1]!.id;
+          expect(
+            await dealByClicking(
+              page,
+              current.blocked ? undefined : Array<string>(offer.left).fill(walker),
+            ),
+            "dealt by real clicks",
+          ).toBe(true);
+          if (!current.blocked)
             await host.screenshot({ path: join(SHOTS, "p0162-unblocked-window-changed.png") });
-          }
-          await realClick(page, tray.getByRole("button", { name: "Done" }));
           await expect(tray).toHaveCount(0, { timeout: 20_000 });
           continue;
         }
@@ -361,12 +356,16 @@ test("trample over planeswalkers: the planeswalker is in the split, and Change s
     console.log(`trample-walkers combats: ${JSON.stringify(combats)}`);
     expect(combats.length, "two combats at Liliana").toBe(2);
     const [blocked, unblocked] = combats as [(typeof combats)[number], (typeof combats)[number]];
-    // 1. Blocked: the window holds the Bears, Liliana, the guest: 2 / 3 / 2; asked once.
-    expect(blocked.trayFilled, "the Bears 2, Liliana 3, the guest 2").toEqual(["2", "3", "2"]);
+    // 1. Blocked: the window offers the Bears (2), Liliana (3), the guest; 2 / 3 / 2 clicked; asked once.
+    expect(blocked.trayFilled, "the Bears 2, Liliana 3, then the guest").toEqual([
+      "2",
+      "3",
+      "player",
+    ]);
     expect(blocked.stops, "asked once: no damage window again at damage").toBeLessThan(100);
     expect(blocked.lifeAfter, "the usual split: two past Liliana").toBe(blocked.lifeBefore - 2);
-    // 2. Unblocked: Change split there, filled in 3 / 4, all seven moved onto Liliana.
-    expect(unblocked.trayFilled, "Liliana 3, the guest 4").toEqual(["3", "4"]);
+    // 2. Unblocked: Change split there, Liliana (3) and the guest offered, all seven clicked onto Liliana.
+    expect(unblocked.trayFilled, "Liliana 3, then the guest").toEqual(["3", "player"]);
     expect(unblocked.stops, "asked once").toBeLessThan(100);
     expect(unblocked.lifeAfter, "all on Liliana: the guest's life is unchanged").toBe(
       unblocked.lifeBefore,

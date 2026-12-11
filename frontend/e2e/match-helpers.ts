@@ -1470,3 +1470,97 @@ export async function castCentre(page: Page, selector = ".gs-cast:not(.gs-cast-l
 
 /** [clickNow] by another name, for [answerCardTray]'s own `clickNow`. */
 const clickNowOf = (target: Locator) => clickNow(target);
+
+/**
+ * Spec 0177 (Decision 38) -- the damage window: damage is dealt by clicking
+ * the blockers, targets or life total on the table (an orange gem each).
+ */
+export const DEAL_WINDOW = ".gs-win:has(.gs-deal-left)";
+
+/** What the damage window offers: its total, its targets (in order, with what each needs) and the player. */
+export async function dealOffer(page: Page): Promise<{
+  kind: string;
+  left: number;
+  total: number;
+  targets: { id: string; needs: number }[];
+  player: string | null;
+} | null> {
+  const line = matchPanel(page).locator(`${DEAL_WINDOW} .gs-deal-left`).first();
+  return line
+    .evaluate(
+      (p) => {
+        const win = p.closest(".gs-win");
+        return {
+          kind: win?.getAttribute("data-kind") ?? "",
+          left: Number(p.getAttribute("data-left")),
+          total: Number(p.getAttribute("data-total")),
+          targets: (p.getAttribute("data-targets") ?? "")
+            .split(",")
+            .filter(Boolean)
+            .map((t) => {
+              const at = t.lastIndexOf("=");
+              return { id: t.slice(0, at), needs: Number(t.slice(at + 1)) };
+            }),
+          player: p.getAttribute("data-player"),
+        };
+      },
+      undefined,
+      { timeout: 1_000 },
+    )
+    .catch(() => null);
+}
+
+/**
+ * The usual split, as the old trays filled it in: combat -- enough to
+ * destroy each in order, the rest to the player (trample) or the last one;
+ * divided -- one each, the rest to the first.
+ */
+export function usualDeal(offer: NonNullable<Awaited<ReturnType<typeof dealOffer>>>): string[] {
+  const out: string[] = [];
+  let left = offer.left;
+  if (offer.kind === "divideAsYouChoose") {
+    for (const t of offer.targets) if (left-- > 0) out.push(t.id);
+    while (left-- > 0) out.push(offer.targets[0]!.id);
+    return out;
+  }
+  for (const t of offer.targets) {
+    const give = Math.min(t.needs, left);
+    for (let i = 0; i < give; i++) out.push(t.id);
+    left -= give;
+  }
+  const rest = offer.player ?? offer.targets[offer.targets.length - 1]!.id;
+  while (left-- > 0) out.push(rest);
+  return out;
+}
+
+/**
+ * Deal the damage window's points by REAL clicks on the table (TEST-003),
+ * one per id in [ids] (default: the usual split), each waited for, then
+ * Done. False when a click did not land or Done stayed dark.
+ */
+export async function dealByClicking(page: Page, ids?: string[]): Promise<boolean> {
+  const offer = await dealOffer(page);
+  if (!offer) return false;
+  const plan = ids ?? usualDeal(offer);
+  const line = matchPanel(page).locator(`${DEAL_WINDOW} .gs-deal-left`).first();
+  let left = offer.left;
+  for (const id of plan) {
+    const target = matchPanel(page)
+      .locator(`.bf-card[data-object-id="${id}"], .gs-life[data-object-id="${id}"]`)
+      .first();
+    if (!(await realClick(page, target))) return false;
+    const want = String(left - 1);
+    const landed = await expect
+      .poll(() => line.getAttribute("data-left").catch(() => null), { timeout: 3_000 })
+      .toBe(want)
+      .then(
+        () => true,
+        () => false,
+      );
+    if (!landed) return false;
+    left -= 1;
+  }
+  const done = matchPanel(page).locator(`${DEAL_WINDOW} [data-deal-done]:not(:disabled)`);
+  if ((await done.count()) === 0) return false;
+  return realClick(page, done.first());
+}

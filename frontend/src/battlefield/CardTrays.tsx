@@ -7,6 +7,8 @@
 //       Impulse's rest): click them in the order they go -- a gold number
 //       each; a numbered card clicked again is taken back, with the ones
 //       after it. Ponder: "Shuffle instead". The bottom: "Any order".
+//       Spec 0177 (Decision 42): the number is the gold gem, "2 of 3",
+//       Start over, and the last card is clicked too.
 // W-08  scry and surveil: two rows, top and bottom (or graveyard); a click
 //       moves a card across; two or more on top are numbered in draw
 //       order, "Sooner" moves one up. One window for the cards and their
@@ -17,9 +19,8 @@
 //       dimmed, with why.
 // W-10  Fact or Fiction: the split (click a card to move it between the
 //       piles) and the choice (the two piles, "Take this pile").
-// W-11  a split "divided as you choose" (Rolling Thunder, Arc Lightning):
-//       every target with − and +, at least 1 each, filled in to start,
-//       Done when nothing is left (Amendment 14, like the damage tray).
+// (W-11's split "divided as you choose" and the damage tray are gone: spec
+// 0177, Decision 38, deals them by clicking on the table -- dealing.ts.)
 //
 // Where the game asks one card at a time, the tray asks once and hands
 // the page a plan (cardPlans.ts) that answers the rest.
@@ -32,14 +33,10 @@ import type { Geometry } from "./layout";
 import { BigCard, PickedTile } from "./QuestionWindows";
 import { payMarks } from "./payPicks";
 import { doneOf, doneWords, pickGems } from "./choosing";
+import { PickGem } from "./PickGem";
 import {
-  DAMAGE_TO_PLAYER,
   askingName,
   cardGroups,
-  damageSteps,
-  divideSteps,
-  usualDivide,
-  usualSplit,
   notOffered,
   orderSteps,
   placeWords,
@@ -102,7 +99,8 @@ function Tile({
       data-object-id={card.id}
       onClick={onClick}
     >
-      {num != null && <span className="gs-win-tile-num">{num}</span>}
+      {/* Spec 0177 (Decision 42) -- an order's number is the gold gem. */}
+      {num != null && <PickGem n={num} />}
       {many != null && many > 1 && <span className="gs-win-tile-many">×{many}</span>}
       <BigCard card={card} artUrl={artUrl} small={small ?? false} />
       <span className="gs-win-tile-name">{card.name}</span>
@@ -150,6 +148,29 @@ function QuietButton({
   );
 }
 
+/** Spec 0177 (Decisions 38, 41, 42) -- clears every number or point; Esc presses it. */
+function StartOver({
+  busy,
+  disabled,
+  onClick,
+}: {
+  busy: boolean;
+  disabled: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      className="gs-win-btn gs-win-btn-quiet"
+      data-key="esc"
+      disabled={busy || disabled}
+      onClick={onClick}
+    >
+      Start over
+    </button>
+  );
+}
+
 /** W-07 -- put cards in order: click them in the order they go. */
 export function OrderCardsTray(props: TrayProps) {
   const { decision, board, busy, artUrl } = props;
@@ -162,14 +183,13 @@ export function OrderCardsTray(props: TrayProps) {
   const first = ordering ? (decision.arrange?.first ?? "top") : "top";
   const shuffle = decision.arrange?.shuffle === true;
   const name = askingName(board, decision);
+  // Spec 0177 (Decision 42) -- each card clicked in turn, the last one too
+  // (Done only when every card has its number); a numbered one clicked
+  // again takes it back with the ones after it.
   const click = (id: string) =>
     setNumbered((list) => {
       const at = list.indexOf(id);
-      if (at >= 0) return list.slice(0, at);
-      const next = [...list, id];
-      // The last one has only one place left.
-      const rest = choosable.filter((c) => !next.includes(c.id));
-      return rest.length === 1 ? [...next, rest[0]!.id] : next;
+      return at >= 0 ? list.slice(0, at) : [...list, id];
     });
   const done = numbered.length === choosable.length;
   const thenNo: PlanStep[] = shuffle ? [{ kind: "confirmAction", yes: false }] : [];
@@ -230,6 +250,7 @@ export function OrderCardsTray(props: TrayProps) {
               Any order
             </QuietButton>
           )}
+          <StartOver busy={busy} disabled={numbered.length === 0} onClick={() => setNumbered([])} />
           <MainButton
             busy={busy}
             disabled={!done}
@@ -240,6 +261,9 @@ export function OrderCardsTray(props: TrayProps) {
         </>
       }
     >
+      <p className="gs-win-prompt gs-pick-count">
+        {numbered.length} of {choosable.length}
+      </p>
       <div className="gs-win-tiles">
         {choosable.map((card) => {
           const at = numbered.indexOf(card.id);
@@ -662,269 +686,6 @@ export function PilesTray(props: TrayProps) {
                   Take this pile
                 </MainButton>
               )}
-            </div>
-          );
-        })}
-      </div>
-    </Tray>
-  );
-}
-
-/** "Grizzly Bears (2/2) · 1 damage so far": the points a blocker already has. */
-function soFar(label: string | null): number {
-  const m = /(\d+) (?:damage )?so far/.exec(label ?? "");
-  return m ? Number(m[1]) : 0;
-}
-
-/**
- * Item 5 (owner 2026-11-01) -- combat damage among two or more blockers,
- * in one tray: the attacker and its blockers as pictures, each with what it
- * needs to die; filled in the usual way (lethal to each in order, the rest
- * to the last, or to the player with trample); + and - move points; Done
- * when none is left. Trample reaches the player only once every blocker
- * has lethal (CR 702.19c). The game's one-point questions are answered
- * from the split.
- */
-export function DamageTray(props: TrayProps) {
-  const { decision, board, busy, artUrl } = props;
-  const fight = decision.arrange!.damage!;
-  // Asked again part way (a plan stopped): only what is left to give.
-  const given = fight.blockers.map((b) =>
-    soFar(decision.options.find((o) => o.objectId === b.card)?.label ?? null),
-  );
-  const givenPlayer = soFar(
-    decision.options.find((o) => o.actionId === DAMAGE_TO_PLAYER)?.label ?? null,
-  );
-  const total = fight.damage - given.reduce((a, b) => a + b, 0) - givenPlayer;
-  const needs = fight.blockers.map((b, i) => Math.max(0, b.lethal - given[i]!));
-  const toPlayer = fight.trample || fight.divides;
-  const [split, setSplit] = useState(() =>
-    usualSplit({
-      ...fight,
-      damage: total,
-      blockers: fight.blockers.map((b, i) => ({ ...b, lethal: needs[i]! })),
-    }),
-  );
-  const left = total - split.blockers.reduce((a, b) => a + b, 0) - split.player;
-  const allLethal = split.blockers.every((n, i) => n >= needs[i]!);
-  const valid = left === 0 && (split.player === 0 || fight.divides || allLethal);
-  const cardOf = (id: string | null) => board.battlefield.find((c) => c.id === id) ?? null;
-  const attacker = cardOf(fight.attacker);
-  const defender = board.players.find((p) => p.seat !== board.seat);
-  const move = (i: number | "player", by: number) =>
-    setSplit((now) => {
-      const next = { blockers: [...now.blockers], player: now.player };
-      if (i === "player") next.player = Math.max(0, next.player + by);
-      else next.blockers[i] = Math.max(0, next.blockers[i]! + by);
-      return next;
-    });
-  const stepper = (i: number | "player", value: number, canAdd: boolean) => (
-    <span className="gs-win-stepper">
-      <button
-        type="button"
-        className="gs-win-chip-btn"
-        aria-label="One less"
-        disabled={busy || value === 0}
-        onClick={() => move(i, -1)}
-      >
-        −
-      </button>
-      <b aria-live="polite">{value}</b>
-      <button
-        type="button"
-        className="gs-win-chip-btn"
-        aria-label="One more"
-        disabled={busy || left <= 0 || !canAdd}
-        onClick={() => move(i, 1)}
-      >
-        +
-      </button>
-    </span>
-  );
-  const name = attacker?.name ?? askingName(board, decision) ?? "Your attacker";
-  // Spec 0162 (owner 2026-12-07, "Add the planeswalker") -- trample over
-  // planeswalkers puts the planeswalker attacked in the split as its last
-  // row; the line then names it. Told by the game's combat (what this
-  // attacker attacks), never by the card's type: a planeswalker that is a
-  // creature may be a blocker.
-  const attacked = board.combat?.attackers.find((a) => a.id === fight.attacker)?.target;
-  const walkerRow =
-    attacked !== undefined &&
-    "object" in attacked &&
-    fight.blockers.some((b) => b.card === attacked.object);
-  // Owner 2026-12-07 ("Yes, use that"): unblocked, the planeswalker is the
-  // only row, so the line names no blockers.
-  const walkerOnly = walkerRow && fight.blockers.length === 1;
-  return (
-    <Tray
-      geometry={props.geometry}
-      label="Assign combat damage"
-      from={`${name}: ${total} damage`}
-      title="Assign combat damage"
-      kind={decision.kind}
-      prompt={
-        fight.trample
-          ? walkerOnly
-            ? "Already filled in: the planeswalker's loyalty, the rest to the player (trample). Use + and − to change it."
-            : walkerRow
-              ? "Already filled in: enough to destroy each blocker, then the planeswalker's loyalty, the rest to the player (trample). Use + and − to change it."
-              : "Already filled in: enough to destroy each blocker, the rest to the player (trample). Use + and − to change it."
-          : "Already filled in: enough to destroy each blocker in order, the rest to the last one. Use + and − to change it."
-      }
-      actions={
-        <>
-          <span className={`gs-win-left${left === 0 ? " gs-win-left-done" : ""}`}>
-            Damage left: {left}
-          </span>
-          <MainButton
-            busy={busy}
-            disabled={!valid}
-            onClick={() =>
-              props.onPlan(
-                damageSteps(
-                  decision.kind,
-                  fight.blockers.map((b) => b.card),
-                  split,
-                ),
-              )
-            }
-          >
-            Done
-          </MainButton>
-        </>
-      }
-    >
-      <div className="gs-win-tiles gs-win-damage">
-        {fight.blockers.map((b, i) => {
-          const card = cardOf(b.card);
-          const n = split.blockers[i]!;
-          return (
-            <div key={b.card} className="gs-win-damage-one" data-object-id={b.card}>
-              {card ? (
-                <div
-                  className="gs-win-tile gs-win-tile-small"
-                  aria-label={`${card.name}, needs ${needs[i]}`}
-                >
-                  <BigCard card={card} artUrl={artUrl} small />
-                  <span className="gs-win-tile-name">{card.name}</span>
-                </div>
-              ) : null}
-              <span className={`gs-win-tile-caption${n >= needs[i]! ? " gs-win-lethal" : ""}`}>
-                needs {needs[i]}
-                {n >= needs[i]! ? " ✓" : ""}
-              </span>
-              {stepper(i, n, true)}
-            </div>
-          );
-        })}
-        {toPlayer && (
-          <div className="gs-win-damage-one" data-object-id="player">
-            <div className="gs-win-damage-player">
-              <b>{defender?.name ?? "Defending player"}</b>
-              <span>{defender ? `${defender.life} life` : ""}</span>
-            </div>
-            <span className="gs-win-tile-caption">
-              {fight.divides || allLethal
-                ? fight.trample
-                  ? "trample: the rest"
-                  : "any of it"
-                : "after each blocker has enough to die"}
-            </span>
-            {stepper("player", split.player, fight.divides || allLethal)}
-          </div>
-        )}
-      </div>
-    </Tray>
-  );
-}
-
-/**
- * W-11 (Amendment 14, owner 2026-11-03: option A) -- a split "divided as
- * you choose", once every target is chosen: each target with its share,
- * − and +, at least 1 each; filled in to start (enough to kill each
- * creature in order, the rest to the player); Done when none is left. The
- * game's one-share-at-a-time questions are answered from the split.
- */
-export function DivideTray(props: TrayProps) {
-  const { decision, board, busy, artUrl } = props;
-  const split = decision.arrange!.divide!;
-  const [shares, setShares] = useState(() => usualDivide(split));
-  const left = split.total - shares.reduce((a, b) => a + b, 0);
-  const what = split.what === "damage" ? "damage" : split.what === "counters" ? "counters" : "";
-  const name = askingName(board, decision) ?? "Your spell";
-  const move = (i: number, by: number) =>
-    setShares((now) => now.map((n, j) => (j === i ? Math.max(1, n + by) : n)));
-  const title = `Split ${split.total}${what ? ` ${what}` : ""}`;
-  return (
-    <Tray
-      geometry={props.geometry}
-      label={title}
-      from={name}
-      title={title}
-      kind={decision.kind}
-      prompt="Each target gets at least one. Use + and − to change it."
-      actions={
-        <>
-          <span className={`gs-win-left${left === 0 ? " gs-win-left-done" : ""}`}>
-            {what ? `${what[0]!.toUpperCase()}${what.slice(1)}` : "Amount"} left: {left}
-          </span>
-          <MainButton
-            busy={busy}
-            disabled={left !== 0}
-            onClick={() => props.onPlan(divideSteps(decision.kind, split.total, shares))}
-          >
-            Done
-          </MainButton>
-        </>
-      }
-    >
-      <div className="gs-win-tiles gs-win-damage">
-        {split.targets.map((t, i) => {
-          const card = board.battlefield.find((c) => c.id === t.object) ?? null;
-          const who = t.object?.startsWith("player:")
-            ? board.players.find((p) => `player:${p.seat}` === t.object)
-            : undefined;
-          const n = shares[i]!;
-          const dies = t.lethal !== null && what === "damage" && n >= t.lethal;
-          return (
-            <div key={`${t.object}-${i}`} className="gs-win-damage-one" data-object-id={t.object}>
-              {card ? (
-                <div className="gs-win-tile gs-win-tile-small" aria-label={card.name}>
-                  <BigCard card={card} artUrl={artUrl} small />
-                  <span className="gs-win-tile-name">{card.name}</span>
-                </div>
-              ) : (
-                <div className="gs-win-damage-player">
-                  <b>{who ? (who.seat === board.seat ? "You" : who.name) : "A target"}</b>
-                  <span>{who ? `${who.life} life` : ""}</span>
-                </div>
-              )}
-              <span className={`gs-win-tile-caption${dies ? " gs-win-lethal" : ""}`}>
-                {t.lethal !== null && what === "damage"
-                  ? `needs ${t.lethal}${dies ? " ✓" : ""}`
-                  : " "}
-              </span>
-              <span className="gs-win-stepper">
-                <button
-                  type="button"
-                  className="gs-win-chip-btn"
-                  aria-label="One less"
-                  disabled={busy || n <= 1}
-                  onClick={() => move(i, -1)}
-                >
-                  −
-                </button>
-                <b aria-live="polite">{n}</b>
-                <button
-                  type="button"
-                  className="gs-win-chip-btn"
-                  aria-label="One more"
-                  disabled={busy || left <= 0}
-                  onClick={() => move(i, 1)}
-                >
-                  +
-                </button>
-              </span>
             </div>
           );
         })}

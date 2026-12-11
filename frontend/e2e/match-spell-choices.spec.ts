@@ -37,6 +37,8 @@ import {
   clickIf,
   clickNow,
   clickUnlessCombat,
+  dealByClicking,
+  dealOffer,
   discardIfAsked,
   matchPanel,
   passButton,
@@ -58,7 +60,7 @@ const SHOTS = process.env.PROXIC_SHOTS ?? "test-results/seen";
  * catch-all below (it can open between that look and theirs, and its main
  * button is its Done).
  */
-const SPLIT = '.gs-win[data-kind="divideAsYouChoose"]:has(.gs-win-stepper)';
+const SPLIT = '.gs-win[data-kind="divideAsYouChoose"]:has(.gs-deal-left)';
 
 /**
  * On every frame from now: each beam that swings (its line's target as it
@@ -242,23 +244,16 @@ test("Arc Lightning's split stands at its ripples, blue-violet; Spellskite swing
           continue;
         }
 
-        // The split tray (step 1, the guest): 2 to the Ogre, 1 to the host.
-        const tray = panel.locator('.gs-win[data-kind="divideAsYouChoose"]').first();
-        if ((await tray.count()) > 0 && (await tray.locator(".gs-win-stepper").count()) > 0) {
-          const rows = tray.locator(".gs-win-damage-one");
-          const ids = await rows.evaluateAll((els) =>
-            els.map((e) => e.getAttribute("data-object-id")),
-          );
-          const shares = (await tray.locator(".gs-win-stepper b").allTextContents()).map(Number);
-          const at = ids.findIndex((id) => !id?.startsWith("player:"));
-          const player = ids.findIndex((id) => id?.startsWith("player:"));
-          if (at >= 0 && player >= 0 && shares[at] === 1) {
-            // One from the host to the Ogre.
-            await clickNow(tray.getByRole("button", { name: "One less" }).nth(player));
-            await clickNow(tray.getByRole("button", { name: "One more" }).nth(at));
-            continue;
-          }
-          await clickNow(tray.getByRole("button", { name: "Done" }));
+        // The split (step 1, the guest): 2 to the Ogre, 1 to the host --
+        // spec 0177, dealt by REAL clicks on them (an orange gem each).
+        const tray = panel.locator(SPLIT).first();
+        if ((await tray.count()) > 0) {
+          const offer = await dealOffer(page);
+          const ogre = offer?.targets.find((t) => !t.id.startsWith("player:"))?.id;
+          const life = offer?.targets.find((t) => t.id.startsWith("player:"))?.id;
+          if (offer && ogre && life && offer.left === 3)
+            await dealByClicking(page, [ogre, ogre, life]);
+          else if (offer) await dealByClicking(page);
           continue;
         }
         if (await answerCardTray(page)) continue;

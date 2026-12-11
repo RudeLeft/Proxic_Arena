@@ -9,6 +9,7 @@ import { SharpCard, closeUpOf } from "../closeUp";
 import { Bubble, Tray, type Anchor } from "./GameWindow";
 import type { Geometry } from "./layout";
 import { ManaText } from "./ManaCost";
+import { PickGem } from "./PickGem";
 import { targetWords } from "../matchText";
 import { allWord, capitalNumber, timesWord } from "../words";
 import {
@@ -454,7 +455,9 @@ export function OrderTray({
   const groups = orderGroups(options);
   const suggested = sensibleOrder(groups).map((g) => g.key);
   const order = picked ?? suggested;
-  const done = picked === null || picked.length >= groups.length - 1;
+  // Spec 0177 (Decision 42) -- Done once every one is numbered (the
+  // suggested order is: one click), the last one clicked too.
+  const done = picked === null || picked.length === groups.length;
   return (
     <Tray
       geometry={geometry}
@@ -463,8 +466,8 @@ export function OrderTray({
       title="Which resolves first?"
       prompt={
         picked === null
-          ? "They are numbered in a sensible order: damage first, payments last. Choose Done, or choose them in your own order. The first one you choose resolves first."
-          : "Choose them in the order they should resolve: the first one you choose resolves first."
+          ? "They are numbered in a sensible order: damage first, payments last. Choose Done, or Start over and choose them in your own order. Click a numbered one to take it back with the ones after it."
+          : "Choose them in the order they should resolve: 1 resolves first. Click a numbered one to take it back with the ones after it."
       }
       actions={
         <>
@@ -472,7 +475,7 @@ export function OrderTray({
             type="button"
             className="gs-win-btn gs-win-btn-quiet"
             data-key="esc"
-            disabled={busy || picked === null || picked.length === 0}
+            disabled={busy || (picked !== null && picked.length === 0)}
             onClick={() => setPicked([])}
           >
             Start over
@@ -488,6 +491,9 @@ export function OrderTray({
         </>
       }
     >
+      <p className="gs-win-prompt gs-pick-count">
+        {order.length} of {groups.length}
+      </p>
       <div className="gs-win-tiles">
         {groups.map((group) => {
           const o = group.options[0]!;
@@ -511,11 +517,21 @@ export function OrderTray({
               key={group.key}
               type="button"
               className="gs-win-tile"
-              disabled={busy || (picked !== null && at >= 0)}
+              disabled={busy}
               aria-label={`${name}${many}${at >= 0 ? `, number ${at + 1}` : ""}`}
-              onClick={() => setPicked((list) => [...(list ?? []), group.key])}
+              // Spec 0177 (Decision 42) -- a numbered one clicked again takes
+              // it back with the ones after it (the suggested order: starts
+              // the player's own from it).
+              onClick={() =>
+                setPicked((list) => {
+                  const now = list ?? suggested;
+                  const back = now.indexOf(group.key);
+                  if (back >= 0) return now.slice(0, back);
+                  return [...(list ?? []), group.key];
+                })
+              }
             >
-              {at >= 0 && <span className="gs-win-tile-num">{at + 1}</span>}
+              {at >= 0 && <PickGem n={at + 1} />}
               {many && <span className="gs-win-tile-many">{many.trim()}</span>}
               <BigCard card={card} name={name} words={words} artUrl={artUrl} />
               {source && (

@@ -7,8 +7,10 @@
 // answers every one of the game's questions from that split.
 //
 // A real game: the host attacks with everything, the guest blocks one big
-// attacker with two creatures; the host sees the tray filled in (damage
-// left 0), presses Done, and is never asked a point at a time.
+// attacker with two creatures; the host is never asked a point at a time.
+// Spec 0177 (Decision 38): the tray is now a window at the attacker
+// ("Assign N damage", all of it left); the host REALLY clicks each blocker
+// on the table (an orange gem each), then Done.
 //
 // Uses the landing test deck (protocol/fixtures/landing-deck).
 
@@ -22,6 +24,8 @@ import {
   clearEverything,
   clickNow,
   clickUnlessCombat,
+  dealByClicking,
+  dealOffer,
   matchPanel,
   passButton,
   sharedDeck,
@@ -31,12 +35,14 @@ import {
 } from "./match-helpers";
 
 /** The damage window: a step reads and answers it; no catch-all may. */
-const DAMAGE_KIND = '.gs-win.gs-tray[data-kind="assignCombatDamage"]';
+const DAMAGE_KIND = '.gs-win[data-kind="assignCombatDamage"]:has(.gs-deal-left)';
 const pkg = join(process.cwd(), "..", "Test Deck", "landing-deck.zip");
 const CREATURES =
   /^(Birds of Paradise|Grizzly Bears|Llanowar Elves|Elvish Mystic|Centaur Courser|Giant Spider|Craw Wurm|Kalonian Tusker|Leatherback Baloth)/;
 
-test("two blockers: the damage is one tray, filled in, one click", async ({ browser }) => {
+test("two blockers: the damage is one window, dealt by clicking the blockers", async ({
+  browser,
+}) => {
   test.skip(!existsSync(pkg), "no landing deck package (CI builds it)");
   test.setTimeout(900_000);
   const viewport = { width: 1920, height: 1080 };
@@ -96,20 +102,14 @@ test("two blockers: the damage is one tray, filled in, one click", async ({ brow
         if ((await page.locator(".gs-over").count()) > 0) break;
 
         // The damage tray.
-        const tray = panel.locator('.gs-win.gs-tray[data-kind="assignCombatDamage"]');
+        const tray = panel.locator(DAMAGE_KIND);
         if ((await tray.count()) > 0) {
-          const blockers = tray.locator(".gs-win-damage-one[data-object-id^='card:']");
-          // Polled (P11 test sweep, habit 3): the tray can draw before its pictures.
-          await expect
-            .poll(() => blockers.count(), {
-              timeout: 5_000,
-              message: "two or more blockers, as pictures",
-            })
-            .toBeGreaterThanOrEqual(2);
-          await expect(tray.locator(".gs-win-left")).toHaveText("Damage left: 0");
-          await expect(tray.locator(".gs-win-tile-caption").first()).toContainText("needs");
+          const offer = await dealOffer(page);
+          expect(offer?.targets.length ?? 0, "two or more blockers").toBeGreaterThanOrEqual(2);
+          expect(offer?.left, "all of it left to deal").toBe(offer?.total);
+          await expect(tray.locator(".gs-win-title")).toHaveText(/^Assign \d+ damage$/);
           if (trays === 0) await page.screenshot({ path: "test-results/seen/damage-tray.png" });
-          await clickNow(tray.getByRole("button", { name: "Done" }));
+          expect(await dealByClicking(page), "dealt by real clicks on the blockers").toBe(true);
           trays += 1;
           // Every one of the game's point-at-a-time questions answered from it.
           await expect

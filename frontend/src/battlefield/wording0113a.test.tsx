@@ -20,9 +20,8 @@ import {
   winWords,
 } from "../matchText";
 import { AwayWindow } from "./AwayWindow";
+import { dealLine, dealTitle, dealWhy, dealingOf } from "./dealing";
 import {
-  DamageTray,
-  DivideTray,
   HiddenZoneTray,
   tileLabel,
   OrderCardsTray,
@@ -610,7 +609,7 @@ describe("W1 TriggerWindows", () => {
     ).container;
     expect(text(c, ".gs-win-from")).toBe("Three triggers at once");
     expect(text(c, ".gs-win-prompt")).toBe(
-      "They are numbered in a sensible order: damage first, payments last. Choose Done, or choose them in your own order. The first one you choose resolves first.",
+      "They are numbered in a sensible order: damage first, payments last. Choose Done, or Start over and choose them in your own order. Click a numbered one to take it back with the ones after it.",
     );
   });
 });
@@ -685,7 +684,9 @@ describe("W1 CardTrays and cardPlans", () => {
     const c = render(<PilesTray {...tray(d, board())} />).container;
     expect(text(c, ".gs-win-row-name")).toBe("Pile 1: three cards, one face down");
   });
-  it("W1-070..W1-072: the damage tray", () => {
+  // Spec 0177 (Decision 38) -- the damage and divide trays are gone: damage
+  // is dealt by clicking on the table (dealing.ts, DealWindow). Their lines:
+  it("W1-070..W1-072 (spec 0177): dealing combat damage by clicking", () => {
     const fight = (trample: boolean) =>
       decision({
         kind: "assignCombatDamage",
@@ -703,93 +704,19 @@ describe("W1 CardTrays and cardPlans", () => {
     const b = board({
       battlefield: [card("card:1", "Bear", { seat: 2 }), card("card:9", "Giant", { power: 6 })],
     });
-    const t = render(<DamageTray {...tray(fight(true), b)} />).container;
-    expect(text(t, ".gs-win-prompt")).toBe(
-      "Already filled in: enough to destroy each blocker, the rest to the player (trample). Use + and − to change it.",
-    );
-    const n = render(<DamageTray {...tray(fight(false), b)} />).container;
-    expect(text(n, ".gs-win-prompt")).toBe(
-      "Already filled in: enough to destroy each blocker in order, the rest to the last one. Use + and − to change it.",
-    );
-  });
-  it("W1-070 with trample over planeswalkers (spec 0162): the line adds the planeswalker", () => {
-    // Thrasta attacks Liliana (3), blocked by a Hill Giant: the worker puts
-    // the planeswalker last in the split (CombatChoices.damageOrder).
-    const fight = decision({
-      kind: "assignCombatDamage",
-      options: [],
-      arrange: {
-        damage: {
-          damage: 7,
-          attacker: "card:9",
-          blockers: [
-            { card: "card:1", lethal: 3 },
-            { card: "card:5", lethal: 3 },
-          ],
-          trample: true,
-          divides: false,
-        },
-      },
-    });
-    const liliana = card("card:5", "Liliana", {
-      seat: 2,
-      kind: "other",
-      types: "Legendary Planeswalker — Liliana",
-      power: null,
-      toughness: null,
-    });
-    const atWalker = board({
-      battlefield: [card("card:1", "Giant", { seat: 2 }), liliana, card("card:9", "Thrasta")],
-      combat: {
-        attackers: [{ id: "card:9", target: { object: "card:5" } }],
-        blocks: [{ blocker: "card:1", attacker: "card:9" }],
-      },
-    });
-    const w = render(<DamageTray {...tray(fight, atWalker)} />).container;
-    expect(text(w, ".gs-win-prompt")).toBe(
-      "Already filled in: enough to destroy each blocker, then the planeswalker's loyalty, the rest to the player (trample). Use + and − to change it.",
-    );
-    // A planeswalker among the rows that is not the one attacked (one that
-    // is a creature, blocking) leaves the line as it was.
-    const atPlayer = board({
-      battlefield: [card("card:1", "Giant", { seat: 2 }), liliana, card("card:9", "Thrasta")],
-      combat: {
-        attackers: [{ id: "card:9", target: { player: 2 } }],
-        blocks: [
-          { blocker: "card:1", attacker: "card:9" },
-          { blocker: "card:5", attacker: "card:9" },
-        ],
-      },
-    });
-    const p = render(<DamageTray {...tray(fight, atPlayer)} />).container;
-    expect(text(p, ".gs-win-prompt")).toBe(
-      "Already filled in: enough to destroy each blocker, the rest to the player (trample). Use + and − to change it.",
-    );
-    // Unblocked (owner 2026-12-07, "Yes, use that"): the planeswalker is the
-    // only row, and the line names no blockers.
-    const alone = decision({
-      kind: "assignCombatDamage",
-      options: [],
-      arrange: {
-        damage: {
-          damage: 7,
-          attacker: "card:9",
-          blockers: [{ card: "card:5", lethal: 3 }],
-          trample: true,
-          divides: false,
-        },
-      },
-    });
-    const unblocked = board({
-      battlefield: [liliana, card("card:9", "Thrasta")],
-      combat: { attackers: [{ id: "card:9", target: { object: "card:5" } }], blocks: [] },
-    });
-    const u = render(<DamageTray {...tray(alone, unblocked)} />).container;
-    expect(text(u, ".gs-win-prompt")).toBe(
-      "Already filled in: the planeswalker's loyalty, the rest to the player (trample). Use + and − to change it.",
+    const t = dealingOf(fight(true), b)!;
+    expect(dealTitle(t)).toBe("Assign 6 damage");
+    expect(dealLine(t, [])).toBe("Choose a blocker or the player to give it 1 damage. 6 left.");
+    expect(dealLine(t, ["card:1"])).toBe("5 left.");
+    const n = dealingOf(fight(false), b)!;
+    expect(dealLine(n, [])).toBe("Choose a blocker to give it 1 damage. 6 left.");
+    expect(dealLine(n, Array<string>(6).fill("card:1"))).toBe("All 6 assigned.");
+    // Trample: the player only once the blocker has enough.
+    expect(dealWhy(t, ["card:1", ...Array<string>(5).fill("player:2")])).toBe(
+      "Trample: each blocker needs enough to be destroyed before the player gets any.",
     );
   });
-  it("W1-073: the divide tray", () => {
+  it("W1-073 (spec 0177): dividing by clicking", () => {
     const d = decision({
       kind: "divideAsYouChoose",
       arrange: {
@@ -805,14 +732,15 @@ describe("W1 CardTrays and cardPlans", () => {
         },
       },
     });
-    const c = render(
-      <DivideTray
-        {...tray(d, board({ battlefield: [card("card:1", "Bear"), card("card:2", "Elf")] }))}
-      />,
-    ).container;
-    expect(text(c, ".gs-win-prompt")).toBe(
-      "Each target gets at least one. Use + and − to change it.",
+    const split = dealingOf(
+      d,
+      board({ battlefield: [card("card:1", "Bear"), card("card:2", "Elf")] }),
+    )!;
+    expect(dealTitle(split)).toBe("Divide 3 damage");
+    expect(dealLine(split, [])).toBe(
+      "Choose a target to give it 1 damage; each target gets at least 1. 3 left.",
     );
+    expect(dealWhy(split, ["card:1", "card:1", "card:1"])).toBe("Each target gets at least 1.");
   });
 });
 
