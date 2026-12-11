@@ -26,6 +26,7 @@ import {
   STACK_READ_SCALE,
   STACK_SCALE,
   stackCaptionBottom,
+  stackPlaqueBox,
   stackSpotBoxes,
   STACK_PEEK,
   STACK_PEEK_MIN,
@@ -445,13 +446,13 @@ describe("soft arcs (F-0066-C)", () => {
             at: { x: box.x - box.h * 0.02, y: box.y + box.h * STUD_AT },
             out: { x: -1, y: 0 },
           };
-          // The caption under the front card (Board.tsx: its box).
-          const wide = Math.max(box.w, g.cardW * 2.6);
+          // The plaque under the front card (Board.tsx: its box), all of its frame.
+          const p = stackPlaqueBox(box, g);
           const caption = [
-            { x: box.x + box.w - wide, y: box.y + box.h + g.cardH * 0.05 },
-            { x: box.x + box.w, y: box.y + box.h + g.cardH * 0.05 },
-            { x: box.x + box.w, y: box.y + box.h + g.cardH * 0.2 },
-            { x: box.x + box.w - wide, y: box.y + box.h + g.cardH * 0.2 },
+            { x: p.x0, y: p.y0 },
+            { x: p.x1, y: p.y0 },
+            { x: p.x1, y: p.y1 },
+            { x: p.x0, y: p.y1 },
           ];
           const where = `${name} ${size.width}x${size.height} x${scale}`;
           for (const slot of l.slots) {
@@ -518,19 +519,20 @@ describe("soft arcs (F-0066-C)", () => {
           for (const scale of [STACK_SCALE, STACK_READ_SCALE]) {
             for (const count of [1, 3]) {
               const spots = stackSpotBoxes(g, count, scale);
-              const wide = Math.max(spots[0]!.w, g.cardW * 2.6);
+              const wide = spots[0]!.x + spots[0]!.w - stackPlaqueBox(spots[0]!, g).x0;
               const clear = {
                 top: Math.min(...spots.map((b) => b.y)) - g.cardH * 0.05,
                 bottom: stackCaptionBottom(spots[0]!, g),
                 captionLeft: spots[0]!.x + spots[0]!.w - wide,
                 captionTop: spots[0]!.y + spots[0]!.h,
                 badges: stackBadgeRects(spots, g.cardH),
+                right: Math.max(...spots.map((b) => b.x + b.w)),
               };
               const caption = [
                 { x: spots[0]!.x + spots[0]!.w - wide, y: spots[0]!.y + spots[0]!.h },
                 { x: spots[0]!.x + spots[0]!.w, y: spots[0]!.y + spots[0]!.h },
-                { x: spots[0]!.x + spots[0]!.w, y: clear.bottom },
-                { x: spots[0]!.x + spots[0]!.w - wide, y: clear.bottom },
+                { x: spots[0]!.x + spots[0]!.w, y: stackPlaqueBox(spots[0]!, g).y1 },
+                { x: spots[0]!.x + spots[0]!.w - wide, y: stackPlaqueBox(spots[0]!, g).y1 },
               ];
               // The front card's stud, and one further back's (pointed at, it comes to the front).
               for (const box of [spots[0]!, spots[spots.length - 1]!]) {

@@ -177,7 +177,7 @@ import {
   arcShadow,
   arcToRing,
   stackCaptionBottom,
-  plaqueFont,
+  stackPlaqueBox,
   pointOn,
   routeAt,
   shownShare,
@@ -1044,6 +1044,25 @@ const STACK_KIND: Record<string, string> = {
  * Spec 0181 (Decision 47 E4 a, Decision 46 side answer) -- words whose names
  * wear their owner's colour: yours gold, theirs magenta.
  */
+/**
+ * Spec 0181b -- the plaque's first line, "Next: Pat's Counterspell," with
+ * "at your Shock" on a line of its own (the same words, read the same).
+ */
+function NextParts({ parts }: { parts: readonly Said[] }) {
+  const at = parts.findIndex((p) => p.text === ", at ");
+  if (at < 0) return <SaidParts parts={parts} />;
+  return (
+    <>
+      <SaidParts parts={parts.slice(0, at)} />
+      {", "}
+      <span className="bf-stack-at">
+        {"at "}
+        <SaidParts parts={parts.slice(at + 1)} />
+      </span>
+    </>
+  );
+}
+
 function SaidParts({ parts }: { parts: readonly Said[] }) {
   return (
     <>
@@ -3417,12 +3436,15 @@ export const STACK_IN_MS = paced(260);
 export const LANDED_FADE_MS = paced(176);
 /**
  * Spec 0105 (canvas feedback-1119 "Q2") -- the resting ring: 54 px on the
- * canvas's 293 x 410 stack card, its centre 36 px in from the right edge and
- * 29 px up from the bottom; as fractions of the card.
+ * canvas's 293 x 410 stack card; as fractions of the card. Spec 0181b: its
+ * centre 40 px in from the right edge and 40 px up from the bottom (the
+ * canvas had 36 and 29): its dark edge (3 px on the card, scaled with it,
+ * about 9 px at the canvas's size) ran past the card's bottom and over its
+ * rounded corner. Now ring and edge sit inside the card's corner.
  */
 export const REST_RING = 54 / 293;
-export const REST_RING_X = (293 - 36) / 293;
-export const REST_RING_Y = (410 - 29) / 410;
+export const REST_RING_X = (293 - 40) / 293;
+export const REST_RING_Y = (410 - 40) / 410;
 /**
  * Spec 0120 (D10) -- after a pause a resting spell rests again for this long
  * (the worker's StackRests.REST_MS: the card is on the stack already, so no
@@ -10173,11 +10195,13 @@ export function Board({
       ? {
           top: Math.min(...spot.map((b) => b.y)) - g.cardH * 0.05,
           bottom: stackCaptionBottom(spot[0], g),
-          // The caption: wider than the card, its right edge on the card's.
-          captionLeft: spot[0].x + spot[0].w - Math.max(spot[0].w, g.cardW * 2.6),
+          // The plaque: wider than the card, its right edge on the card's.
+          captionLeft: stackPlaqueBox(spot[0], g).x0,
           captionTop: spot[0].y + spot[0].h,
           // Each card's number and face badges, beside its name bar.
           badges: stackBadgeRects(spot, g.cardH),
+          // Spec 0181b -- past its right edge is not behind it.
+          right: Math.max(...spot.map((b) => b.x + b.w)),
         }
       : undefined;
     // Spec 0100, item 7 -- whose it is, by its beam: yours gold, theirs blue-violet.
@@ -10871,13 +10895,14 @@ export function Board({
           <div
             className="bf-stack-caption"
             aria-hidden="true"
+            // Spec 0181b -- where arrows keep clear to: the plaque's frame stays above it.
+            data-keep-bottom={stackPlaqueBox(spot[0], g).y1}
             style={{
               // Wider than the card, its right edge on the card's: the
               // words stay on one line without running off the table.
-              left: spot[0].x + spot[0].w - Math.max(spot[0].w, g.cardW * 2.6),
-              top: spot[0].y + spot[0].h + g.cardH * 0.05,
-              width: Math.max(spot[0].w, g.cardW * 2.6),
-              fontSize: plaqueFont(g),
+              left: stackPlaqueBox(spot[0], g).x0,
+              top: stackPlaqueBox(spot[0], g).y0,
+              width: stackPlaqueBox(spot[0], g).x1 - stackPlaqueBox(spot[0], g).x0,
               zIndex: LEVEL.stackCaption,
             }}
           >
@@ -10887,17 +10912,20 @@ export function Board({
                 count is on the numbered badges and "+N" (Amendment 13 item
                 12's one line becomes these two). */}
             <span className="bf-stack-next" data-stack-total={landedTotal}>
-              <SaidParts parts={nextSaid(landed[0]!, nameOfTarget, speaker)} />
+              <NextParts parts={nextSaid(landed[0]!, nameOfTarget, speaker)} />
             </span>
             {moveSaid(stackMove) !== null && (
               <span
-                className={`bf-stack-move${stackMove?.mine ? " bf-stack-move-mine" : ""}`}
-                data-stack-move={stackMove?.mine ? "mine" : "theirs"}
+                className={`bf-stack-move${stackMove?.mine && !stackMove.resting ? " bf-stack-move-mine" : ""}`}
+                data-stack-move={
+                  stackMove?.resting ? "resting" : stackMove?.mine ? "mine" : "theirs"
+                }
               >
                 {/* Spec 0181 (owner 2026-12-11) -- the one countdown: the
                     ring round the front card (spec 0028) is gone. Spec 0174
                     (E0 0.2): only once the front card has landed. */}
                 {stackMove?.mine &&
+                  !stackMove.resting &&
                   stackMove.countdown !== null &&
                   clock &&
                   clockMs !== undefined &&

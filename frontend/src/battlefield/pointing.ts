@@ -19,7 +19,7 @@
 // placeWindow with its real size.
 
 import type { Decision, Snapshot, SnapshotCard } from "../match";
-import { stackBadgeRects, stackCaptionBottom } from "./effects";
+import { stackBadgeRects, stackPlaqueBox } from "./effects";
 import type { Question } from "./interaction";
 import type { Box, Geometry, Rect } from "./layout";
 
@@ -432,15 +432,10 @@ export function stackKeep(spots: readonly Box[], geometry: Geometry): Rect[] {
   const front = spots[0];
   if (!front) return [];
   const out: Rect[] = spots.map((b) => ({ x: b.x, y: b.y, w: b.w, h: b.h }));
-  // The caption: wider than the card, its right edge on the card's (Board.tsx).
-  const wide = Math.max(front.w, geometry.cardW * 2.6);
+  // The plaque: wider than the card, its right edge on the card's (Board.tsx).
+  const plaque = stackPlaqueBox(front, geometry);
   const top = front.y + front.h;
-  out.push({
-    x: front.x + front.w - wide,
-    y: top,
-    w: wide,
-    h: stackCaptionBottom(front, geometry) - top,
-  });
+  out.push({ x: plaque.x0, y: top, w: plaque.x1 - plaque.x0, h: plaque.y1 - top });
   for (const r of stackBadgeRects(spots, geometry.cardH)) {
     out.push({ x: r.x0, y: r.y0, w: r.x1 - r.x0, h: r.y1 - r.y0 });
   }

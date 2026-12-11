@@ -214,6 +214,13 @@ describe("F-0105-E · the ring runs from landing; the stack card leaves with the
     // The act line says it, in the canvas's words.
     advance(500);
     expect(c.textContent).toContain(RESTING_WORDS);
+    // Spec 0181b -- the plaque says the same, from the same fact: never
+    // "<name> may respond" (the board's priority seat is the caster's)
+    // while the button says nobody can.
+    const move = c.querySelector<HTMLElement>("[data-stack-move]")!;
+    expect(move.textContent).toBe(RESTING_WORDS);
+    expect(move.dataset["stackMove"]).toBe("resting");
+    expect(move.querySelector(".bf-stack-move-ring")).toBeNull();
     // Long past the rest, no board: the game has not resolved it, so neither has the screen.
     advance(20000);
     expect(c.querySelector('[data-object-id="stack:6"]')).toBeTruthy();
@@ -240,6 +247,8 @@ describe("F-0105-E · the ring runs from landing; the stack card leaves with the
     expect(c.querySelector('[data-object-id="stack:6"]')).toBeTruthy();
     expect(ring(c)).toBeNull();
     expect(c.textContent).not.toContain(RESTING_WORDS);
+    // Spec 0181b -- not resting: the plaque names who may respond.
+    expect(c.querySelector("[data-stack-move]")!.textContent).toMatch(/ may respond$/);
   });
 
   it("only the top of the stack wears the ring", () => {

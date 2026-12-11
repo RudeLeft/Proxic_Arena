@@ -1842,6 +1842,10 @@ export function GameScreen({
   // A stack card first drawn under a flight does not slide in again later.
   const quietStack = useRef(new Set<string>());
   if (hiddenStack) quietStack.current.add(hiddenStack);
+  // Spec 0105 -- the top of the stack resting, nobody asked about it, its
+  // card landed: the act button says "Resolving. Nobody can respond." and
+  // (spec 0181b) the plaque's move line says the same, from this one fact.
+  const restingNow = !!board?.stack[0]?.rest && board.stack[0].id !== hiddenStack;
   const arrived = useRef<number | null>(null);
   // Spec 0131 (the "Yes to all" blink) -- the copy the page answered itself
   // stays answered for you until the game takes the answer. After the last
@@ -3185,6 +3189,7 @@ export function GameScreen({
                   ? (board.players.find((p) => p.seat === board.prioritySeat)?.name ?? null)
                   : null,
               countdown,
+              resting: restingNow,
             }}
             onFrontArriving={setFrontArriving}
             clockMs={RESPONSE_WINDOW_MS}
@@ -3326,7 +3331,7 @@ export function GameScreen({
                   setResolveAll(new Set(board.stack.map((entry) => entry.id)));
                   answer(null);
                 }}
-                resting={!!board.stack[0]?.rest && board.stack[0].id !== hiddenStack}
+                resting={restingNow}
                 onView={setViewer}
                 over={over}
                 onLeave={onLeave}

@@ -7,6 +7,7 @@
  */
 import type { TargetRef } from "./effects";
 import { numberWord } from "../words";
+import { RESTING_WORDS } from "./stops";
 
 /** Whose a part of the words is: it takes its owner's colour (yours gold, theirs magenta). */
 export type Tone = "mine" | "theirs" | null;
@@ -125,6 +126,12 @@ export interface StackMove {
   name: string | null;
   /** The viewer's own spell's countdown, in whole seconds, while it runs. */
   countdown: number | null;
+  /**
+   * Spec 0181b -- the top of the stack rests before it resolves, nobody
+   * asked about it: the same fact the act button's "One moment / Resolving.
+   * Nobody can respond." comes from (GameScreen `restingNow`).
+   */
+  resting?: boolean;
 }
 
 /**
@@ -134,6 +141,8 @@ export interface StackMove {
  */
 export function moveSaid(move: StackMove | null | undefined): string | null {
   if (!move) return null;
+  // Spec 0181b -- never "Pat may respond" while the button says nobody can.
+  if (move.resting) return RESTING_WORDS;
   if (move.mine) {
     return move.countdown !== null
       ? `Your turn to respond · ${move.countdown}`

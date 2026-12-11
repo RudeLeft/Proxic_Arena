@@ -1444,6 +1444,9 @@
 }
 .bf-stack-tag {
   position: absolute;
+  /* Spec 0181b -- over the sight corners of a targeted stack card (.bf-sight,
+     inside-low): its number is never half hidden. */
+  z-index: var(--inside-high);
   right: 100%;
   top: 1%;
   display: flex;
@@ -1557,6 +1560,8 @@
   text-align: left;
   white-space: nowrap;
   line-height: 1.25;
+  /* Spec 0181b -- the reading size (effects.ts PLAQUE_FONT, PLAQUE_H). */
+  font-size: var(--pa-size-base);
 }
 .bf-stack-next,
 .bf-stack-move {
@@ -1590,6 +1595,12 @@
   padding-bottom: 0.4em;
   border-bottom: 2px solid var(--c-window-edge);
   border-radius: 12px;
+}
+/* Spec 0181b -- "at ..." on its own line under "Next: ...,". */
+.bf-stack-at {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 /* The second line: whose move it is, in the text font. */
 .bf-stack-move {

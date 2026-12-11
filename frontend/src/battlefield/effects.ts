@@ -392,9 +392,13 @@ function throughStack(c: Curve, start: Port, clear: Clear, cardH: number): boole
   const m = 0.05 * cardH;
   return routePoints([c], 64).some(
     (p) =>
-      ((p.x - s.x) * -start.out.x > 0 && p.y > clear.top && p.y < clear.bottom + m) ||
+      ((p.x - s.x) * -start.out.x > 0 &&
+        (clear.right === undefined || p.x < clear.right + m) &&
+        p.y > clear.top &&
+        p.y < clear.bottom + m) ||
       (clear.captionLeft !== undefined &&
         p.x > clear.captionLeft - m &&
+        (clear.right === undefined || p.x < clear.right + m) &&
         p.y > (clear.captionTop ?? clear.bottom) &&
         p.y < clear.bottom + m) ||
       // (Its way out, level with the stud: a card further back has its
@@ -463,6 +467,8 @@ export interface Clear {
   captionTop?: number;
   /** The number and face badges beside the stack cards' name bars. */
   badges?: readonly Rect[];
+  /** Spec 0181b -- the stack's right edge: an arrow past it is not behind the stack. */
+  right?: number;
 }
 
 /**
@@ -703,49 +709,99 @@ function studRound(
   const above = end.y < clear.top;
   const lane = above ? Math.min(s.x, leftOf(clear.badges, s.x)) - STUD_CLEAR * cardH : x;
   const head = keepOut.find((k) => ring.y > k.y0 && ring.y < k.y1);
-  // The level the arrow crosses to the plate at: over the stack (and over
-  // the plate's head, for the top circle), or under the caption -- as close
-  // to it as stays clear.
-  for (const gap of [0.15, 0.25, 0.35])
-    for (const k of [0.7, 0.9, 1]) {
-      const level = above
-        ? Math.min(clear.top, head ? head.y0 : clear.top) - gap * cardH
-        : clear.bottom + gap * cardH;
-      if (level <= 0.05 * cardH || (!above && level > end.y - 0.15 * cardH)) continue;
+  return studRoundOn(above, lane, head) ?? (above ? null : overAndDown());
+
+  /**
+   * Spec 0181b -- a circle below the stack with no way under the plaque
+   * (the plaque's frame reaching down past the circle's top): out level to
+   * just past the badges, up past the stack's top, a rounded corner, along
+   * over the stack, and down onto the circle from above, past the stack's
+   * right edge. Each corner rounded.
+   */
+  function overAndDown(): Route | null {
+    const lane = Math.min(s.x, leftOf(clear.badges, s.x)) - STUD_CLEAR * cardH;
+    const bend = 0.3 * cardH;
+    for (const gap of [0.15, 0.25, 0.35, 0.5]) {
+      const level = clear.top - gap * cardH;
+      if (level <= 0.05 * cardH) continue;
       const turn = Math.min(0.4 * cardH, Math.abs(s.y - level) / 3);
-      const p = { x: lane, y: s.y + (above ? -turn : turn) };
+      const p = { x: lane, y: s.y - turn };
       const out: Curve = {
         start: s,
         c1: { x: lane, y: s.y },
         c2: { x: lane, y: s.y + (p.y - s.y) * 0.5 },
         end: p,
       };
-      const w = {
-        x: head ? Math.min(head.x0 - 0.15 * cardH, (lane + end.x) / 2) : (lane + end.x) / 2,
-        y: level,
-      };
-      const go = Math.abs(level - p.y);
+      const a = { x: lane + bend, y: level };
       const rise: Curve = {
         start: p,
-        c1: { x: lane, y: p.y + (above ? -1 : 1) * go * k },
-        c2: { x: lane + (w.x - lane) * (1.15 - k), y: level },
-        end: w,
+        c1: { x: lane, y: p.y - (p.y - level) * 0.6 },
+        c2: { x: lane, y: level },
+        end: a,
       };
-      const drop = Math.max(0.1 * cardH, end.y - level);
-      const land: Curve = {
-        start: w,
-        c1: { x: w.x + (end.x - w.x) * 0.5, y: level },
-        c2: { x: end.x, y: end.y - drop * 0.7 },
-        end,
-      };
-      const route = [out, rise, land];
-      if (
-        route.every((c) => !entersAny(c, keepOut) && !throughStack(c, start, clear, cardH)) &&
-        routePoints(route, 24).every((q) => q.y > 0)
-      )
-        return route;
+      for (const k of [0.15, 0.3]) {
+        const land: Curve = {
+          start: a,
+          c1: { x: end.x, y: level },
+          c2: { x: end.x, y: level + (end.y - level) * k },
+          end,
+        };
+        const route = [out, rise, land];
+        if (
+          route.every((c) => !entersAny(c, keepOut) && !throughStack(c, start, clear, cardH)) &&
+          routePoints(route, 24).every((q) => q.y > 0)
+        )
+          return route;
+      }
     }
-  return null;
+    return null;
+  }
+
+  function studRoundOn(above: boolean, lane: number, head: Rect | undefined): Route | null {
+    // The level the arrow crosses to the plate at: over the stack (and over
+    // the plate's head, for the top circle), or under the caption -- as close
+    // to it as stays clear.
+    for (const gap of [0.15, 0.25, 0.35])
+      for (const k of [0.7, 0.9, 1]) {
+        const level = above
+          ? Math.min(clear.top, head ? head.y0 : clear.top) - gap * cardH
+          : clear.bottom + gap * cardH;
+        if (level <= 0.05 * cardH || (!above && level > end.y - 0.15 * cardH)) continue;
+        const turn = Math.min(0.4 * cardH, Math.abs(s.y - level) / 3);
+        const p = { x: lane, y: s.y + (above ? -turn : turn) };
+        const out: Curve = {
+          start: s,
+          c1: { x: lane, y: s.y },
+          c2: { x: lane, y: s.y + (p.y - s.y) * 0.5 },
+          end: p,
+        };
+        const w = {
+          x: head ? Math.min(head.x0 - 0.15 * cardH, (lane + end.x) / 2) : (lane + end.x) / 2,
+          y: level,
+        };
+        const go = Math.abs(level - p.y);
+        const rise: Curve = {
+          start: p,
+          c1: { x: lane, y: p.y + (above ? -1 : 1) * go * k },
+          c2: { x: lane + (w.x - lane) * (1.15 - k), y: level },
+          end: w,
+        };
+        const drop = Math.max(0.1 * cardH, end.y - level);
+        const land: Curve = {
+          start: w,
+          c1: { x: w.x + (end.x - w.x) * 0.5, y: level },
+          c2: { x: end.x, y: end.y - drop * 0.7 },
+          end,
+        };
+        const route = [out, rise, land];
+        if (
+          route.every((c) => !entersAny(c, keepOut) && !throughStack(c, start, clear, cardH)) &&
+          routePoints(route, 24).every((q) => q.y > 0)
+        )
+          return route;
+      }
+    return null;
+  }
 }
 
 /**
@@ -975,22 +1031,37 @@ export function stackSpotBoxes(g: Geometry, count: number, scale = STACK_SCALE):
 }
 
 /**
- * Spec 0181 (Decision 47 E4 a) -- the plaque's text size under the stack
- * (the caption's size since 0066), growing with the table.
+ * Spec 0181b -- the plaque's text: the type scale's reading size
+ * (`--pa-size-base`, 16 px; battlefield.css), so it reads at a glance.
  */
-export function plaqueFont(g: Geometry): number {
-  return Math.max(11, g.cardH * 0.085);
+export const PLAQUE_FONT = 16;
+/**
+ * Its whole frame, at most three lines ("Next: Pat's Counterspell," / "at
+ * your Shock" / "Your turn to respond · 4"): 3 x 1.25 line heights, 1.15 em
+ * of padding, 2 + 2 px of edge. (At 16 px the "at ..." takes its own line:
+ * a plaque wide enough for one line pushes a window beside a card under the
+ * stack to the far spot -- pointing.test.ts, F-0173-A.)
+ */
+export const PLAQUE_H = PLAQUE_FONT * (3 * 1.25 + 1.15) + 4;
+
+/**
+ * Spec 0066 / 0181b -- the stack's plaque under its front card: its right
+ * edge on the card's, a little below it, wide enough for its words. Board
+ * draws it here; arrows and windows keep clear of all of it.
+ */
+export function stackPlaqueBox(front: Box, g: Geometry): Rect {
+  const w = Math.max(front.w, g.cardW * 2.6);
+  const y0 = front.y + front.h + g.cardH * 0.05;
+  return { x0: front.x + front.w - w, x1: front.x + front.w, y0, y1: y0 + PLAQUE_H };
 }
 
 /**
  * Spec 0066 -- the bottom of the stack's caption ("Next: ..."), under its
  * front card: an arrow to a life circle beyond the stack passes below it.
- * Spec 0181: the caption is the two-line plaque, three text heights. (Its
- * frame reaches about 0.65 of a text height lower; counting that bends an
- * arrow at a life circle across a player's plate on the 8-attacker board.)
+ * Spec 0181b: the whole plaque's frame.
  */
 export function stackCaptionBottom(front: Box, g: Geometry): number {
-  return front.y + front.h + g.cardH * 0.05 + plaqueFont(g) * 3;
+  return stackPlaqueBox(front, g).y1;
 }
 
 /**

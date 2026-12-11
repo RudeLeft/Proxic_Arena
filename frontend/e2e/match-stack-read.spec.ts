@@ -102,6 +102,14 @@ type Pile = {
   move: string | null;
   ring: boolean;
   plaqueBg: string;
+  /** Spec 0181b: the plaque's text size, its frame's bottom against where arrows keep clear to. */
+  plaqueFont: string;
+  plaqueBottom: number;
+  keepBottom: number;
+  /** Arrow points (their centre lines) inside the plaque's frame. */
+  inPlaque: number;
+  /** Stack numbers whose centre or corners show something else on top. */
+  hiddenNumbers: string[];
 };
 const pileOf = (page: Page): Promise<Pile> =>
   page.evaluate(() => {
@@ -125,6 +133,49 @@ const pileOf = (page: Page): Promise<Pile> =>
         (l) => l.getAttribute("data-from") ?? "",
       );
     const move = document.querySelector(".bf-stack-move");
+    // Spec 0181b -- the plaque's whole frame (both lines), kept clear of every arrow.
+    const plaque = document.querySelector<HTMLElement>(".bf-stack-caption");
+    const lines = [...(plaque?.children ?? [])].map((e) => e.getBoundingClientRect());
+    const frame = lines.length
+      ? {
+          left: Math.min(...lines.map((r) => r.left)),
+          right: Math.max(...lines.map((r) => r.right)),
+          top: Math.min(...lines.map((r) => r.top)),
+          bottom: Math.max(...lines.map((r) => r.bottom)),
+        }
+      : null;
+    // (data-keep-bottom is in the board's own coordinates.)
+    const board = (plaque?.offsetParent ?? document.body).getBoundingClientRect();
+    let inPlaque = 0;
+    for (const path of document.querySelectorAll<SVGPathElement>('[data-line="target"] path')) {
+      const m = path.getScreenCTM();
+      const total = path.getTotalLength?.() ?? 0;
+      if (!m || !frame || total < 40) continue;
+      for (let i = 0; i <= 80; i++) {
+        const q = path.getPointAtLength((total * i) / 80);
+        const x = m.a * q.x + m.c * q.y + m.e;
+        const y = m.b * q.x + m.d * q.y + m.f;
+        if (x > frame.left + 1 && x < frame.right - 1 && y > frame.top + 1 && y < frame.bottom - 1)
+          inPlaque++;
+      }
+    }
+    // Spec 0181b -- every number fully seen: its centre and four inset corners are its own.
+    const hiddenNumbers = [...document.querySelectorAll<HTMLElement>(".bf-stack-n")]
+      .filter((n) => {
+        const r = n.getBoundingClientRect();
+        const d = r.width * 0.2;
+        return [
+          [r.left + r.width / 2, r.top + r.height / 2],
+          [r.left + d, r.top + d],
+          [r.right - d, r.top + d],
+          [r.left + d, r.bottom - d],
+          [r.right - d, r.bottom - d],
+        ].some(([x, y]) => {
+          const top = document.elementFromPoint(x!, y!);
+          return !top || !(top === n || n.contains(top));
+        });
+      })
+      .map((n) => n.textContent ?? "");
     return {
       items,
       studs: document.querySelectorAll("[data-stud]").length,
@@ -135,6 +186,11 @@ const pileOf = (page: Page): Promise<Pile> =>
       ring: !!move?.querySelector(".bf-stack-move-ring"),
       plaqueBg: getComputedStyle(document.querySelector(".bf-stack-next") ?? document.body)
         .backgroundColor,
+      plaqueFont: getComputedStyle(plaque ?? document.body).fontSize,
+      plaqueBottom: frame?.bottom ?? 0,
+      keepBottom: Number(plaque?.getAttribute("data-keep-bottom") ?? 0) + board.top,
+      inPlaque,
+      hiddenNumbers,
     };
   });
 
@@ -405,6 +461,14 @@ test("four spells from both players: every strip readable, every arrow drawn, th
           expect(p.ring, `${at}: no ring on their move`).toBe(false);
         }
         expect(p.plaqueBg, `${at}: the plaque in the window green`).toBe("rgb(18, 26, 23)");
+        // Spec 0181b (F-0181b-C) -- readable, all of it clear of arrows; every number seen.
+        expect(p.plaqueFont, `${at}: the plaque at the body size`).toBe("16px");
+        expect(
+          p.plaqueBottom,
+          `${at}: the plaque's frame inside its kept-clear box`,
+        ).toBeLessThanOrEqual(p.keepBottom + 1);
+        expect(p.inPlaque, `${at}: arrow points inside the plaque's frame`).toBe(0);
+        expect(p.hiddenNumbers, `${at}: stack numbers half hidden`).toEqual([]);
         // One size: every item the same width, and the same on both pages.
         expect(new Set(p.items.map((i) => Math.round(i.w))).size, `${at}: one size`).toBe(1);
       }
