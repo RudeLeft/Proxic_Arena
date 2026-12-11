@@ -107,6 +107,9 @@ asks for them. A touch screen has no pointing; the tray key carries the words th
   how long, in the pop-out layer; none for a touch; the crown's note in place of its title; whose
   next turn from each seat and a spectator's; no source line without a card.
   `fixes0185.test.tsx`.
+- **F-0185-F** (where a plate note stands): left of the whole plate, never over its name or
+  life; level with its sigil when there is room, and never past the screen's top or bottom edge
+  (the first real game's shot had the far plate's note cut off at the top). `fixes0185.test.tsx`.
 - **F-0185-D** (the tray key): a click on a plate sigil opens the list; each sigil with its card
   and how long, the monarch once. `fixes0185.test.tsx`.
 - **F-0185-E** (the worker): Forge's durations to "how long" and nothing else; a card named only
@@ -115,8 +118,8 @@ asks for them. A touch screen has no pointing; the tray key carries the words th
 - **Mutation check** (each made by hand and put back, all caught): the plate's order swapped;
   "your next turn" never said; "how long" kept without a card (page parser); a touch opening the
   note; the key without its card and how long; the monarch in "Held" as well as the key; the
-  lock's rim not bone; a plate click opening no key; every plate taken as the viewer's own
-  (`fixes0185.test.tsx`). Worker (`PlayerStatesTest`): a card in a hand named; the game's default
+  lock's rim not bone; a plate click opening no key; every plate taken as the viewer's own; the
+  note not kept on the screen; the note beside the sigil, over the plate (`fixes0185.test.tsx`). Worker (`PlayerStatesTest`): a card in a hand named; the game's default
   duration lost; "how long" without a card; duplicates kept; "until your next turn" sent as end
   of turn.
 - **Worker and Lab**: the worker's 377 tests pass; every scenario in CI's Mechanics Lab list (84,
@@ -126,3 +129,14 @@ asks for them. A touch screen has no pointing; the tray key carries the words th
   check-deltas passed. check-hidden-hands reported two offers in `modes`' lat-nam game (a
   "Choose one" asked of the other seat listing the hand card's modes); that path is spec
   0180's mode question, untouched here, and is reported separately.
+- **Real page** (stack B, 2026-12-11): `e2e/match-player-sigils.spec.ts`, a real-click game.
+  Leyline of Sanctity: the shield on the caster's plate on both pages, its note with the meaning
+  for each seat ("your opponents" / "you control ... RudeLeft"), the card and "while it stays".
+  Angel's Grace: the lock, its note "until end of turn"; a click on the lock opens the tray list
+  with both rows of the key; the lock gone at the next turn. Teferi's Protection: the heart, its
+  note "until your next turn" for the caster and "until RudeLeft's next turn" for the other
+  player; still there through the other player's turn; gone at the caster's next turn. Deltas:
+  0 resyncs, 0 mismatches on both pages. Its first run passed, but the shots showed the far
+  plate's note cut off at the screen's top and covering the plate's name. That was fixed
+  (F-0185-F); the game was run again and passed, and the eight shots were looked at
+  (`local/notes/phase-12/shots/0185/`).

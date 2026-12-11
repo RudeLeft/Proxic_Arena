@@ -19,6 +19,7 @@ import {
   howLong,
   meaning,
   plateNote,
+  plateNotePlace,
   plateSigils,
   sourceLine,
   type Who,
@@ -363,5 +364,30 @@ describe("F-0185-D · the tray list is the key", () => {
     // The monarch is in the key, not twice (the Held section keeps the rest).
     expect(list.textContent.match(/monarch/gi)?.length ?? 0).toBe(1);
     expect(list.querySelectorAll(".gs-status-thing").length).toBe(0);
+  });
+});
+
+describe("F-0185-F · a plate note stays on the screen, beside the plate", () => {
+  const layer = new DOMRect(0, 0, 1920, 1080);
+  // The 0185 shot: the far plate's sigil sits at the very top of the screen.
+  const plate = new DOMRect(1648, 32, 258, 238);
+  const sigil = new DOMRect(1872, 20, 22, 22);
+
+  it("never past the top or the bottom edge", () => {
+    const top = plateNotePlace(sigil, plate, layer, 96);
+    expect(Number(top.top) - 48).toBeGreaterThanOrEqual(0);
+    const low = plateNotePlace(new DOMRect(1872, 1070, 22, 22), plate, layer, 96);
+    expect(Number(low.top) + 48).toBeLessThanOrEqual(1080);
+  });
+
+  it("left of the whole plate, not over its name or life", () => {
+    const at = plateNotePlace(sigil, plate, layer, 96);
+    expect(at.right).toBe(1920 - 1648 + 8);
+    expect(at.left).toBeUndefined();
+  });
+
+  it("level with the sigil when there is room", () => {
+    const mid = plateNotePlace(new DOMRect(1872, 800, 22, 22), plate, layer, 96);
+    expect(Number(mid.top)).toBeCloseTo(811);
   });
 });

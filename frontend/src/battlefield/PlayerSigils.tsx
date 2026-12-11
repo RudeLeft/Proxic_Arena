@@ -21,6 +21,7 @@
 
 import {
   useLayoutEffect,
+  useRef,
   useState,
   type CSSProperties,
   type PointerEvent,
@@ -29,7 +30,7 @@ import {
 import { createPortal } from "react-dom";
 import type { PlayerState, Snapshot, SnapshotPlayer } from "../match";
 import { popOutHolder } from "./PopOut";
-import { notePlace } from "./SigilParts";
+import { NOTE_GAP, notePlace } from "./SigilParts";
 import { SHIELD, type SigilRim } from "./sigils";
 import { andList } from "../words";
 
@@ -254,18 +255,47 @@ export function usePlatePointing(): {
   };
 }
 
-/** The note, beside its piece, through the pop-out layer (spec 0178's note). */
+/**
+ * Where a plate note stands: beside the whole plate (never over its name or
+ * life), level with the sigil, and wholly on the screen -- a sigil at the top
+ * of the far plate would put a centred note's top off it (the 0185 shot).
+ * [noteH] is the note's height before scaling (0 until measured).
+ */
+export function plateNotePlace(
+  sigil: DOMRect,
+  plate: DOMRect | null,
+  layer: DOMRect,
+  noteH: number,
+): CSSProperties {
+  const beside = plate ? new DOMRect(plate.left, sigil.top, plate.width, sigil.height) : sigil;
+  const place = notePlace(beside, layer);
+  const scale = Math.max(1, layer.height / 1080);
+  const half = (noteH * scale) / 2;
+  const edge = NOTE_GAP * scale;
+  const top = Math.min(Math.max(Number(place.top), half + edge), layer.height - half - edge);
+  return { ...place, top };
+}
+
+/** The note, beside its plate, through the pop-out layer (spec 0178's note). */
 export function PlateNote({ anchor, note }: { anchor: HTMLElement; note: PlateNoteText }) {
   const [style, setStyle] = useState<CSSProperties | null>(null);
+  const self = useRef<HTMLDivElement | null>(null);
   const holder = popOutHolder(anchor);
   useLayoutEffect(() => {
     if (!holder) return;
-    const next = notePlace(anchor.getBoundingClientRect(), holder.getBoundingClientRect());
+    const plate = anchor.closest(".gs-seat");
+    const next = plateNotePlace(
+      anchor.getBoundingClientRect(),
+      plate ? plate.getBoundingClientRect() : null,
+      holder.getBoundingClientRect(),
+      self.current?.offsetHeight ?? 0,
+    );
     setStyle((was) => (JSON.stringify(was) === JSON.stringify(next) ? was : next));
-  }, [anchor, holder, note]);
+  }, [anchor, holder, note, style]);
   if (!holder || !style) return null;
   return createPortal(
     <div
+      ref={self}
       className="bf-sigil-note gs-player-note"
       data-player-note={note.id}
       style={style}
