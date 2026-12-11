@@ -35,10 +35,14 @@ which still bind).
 - **Haste shows only on the turn it matters,** where the zZz would be: a creature cast this turn
   with haste wears the bolt sigil there instead of the zZz. Next turn it is gone.
 - **One left column, never two** (the catalog's Akroma example). It fills up from the bottom bar to
-  the name bar, stepping over the middle strip and the zZz (or haste), as far as fits at the card's
-  size. **Too many to fit fold into a "+N"** at the top of that same column: "more abilities" folds
-  first, then what it is, then combat, then counters, then can't / must; can't be harmed or targeted
-  folds last.
+  the name bar, stepping over the zZz (or haste), and over the middle strip only where the strip
+  really reaches the column, as far as fits at the card's size. **Counters never fold:** they are
+  not sigils, and always stand at the column's foot. **Too many sigils to fit fold into a "+N"** at
+  the top of that same column: "more abilities" folds first, then what it is, then combat, then
+  can't / must; can't be harmed or targeted folds last.
+- **An attacking, tapped Vampire Nighthawk shows flying, deathtouch and lifelink** (Decision 49
+  D1), on a Normal card and on a Compact one: the strip's two sigils move right just far enough to
+  clear the column.
 - **Point at any sigil** (or counter, or the "+N") and a small note opens beside it, in the game's
   window style: the picture, its name and one line ("Deathtouch. Any damage it deals to a creature
   destroys it."). The "+N" note lists what folded. The note never takes a click.
@@ -84,14 +88,19 @@ Standards 4 and 5 (Decision 52):
 - **Spec 0085's rise and shrink** stays: a sigil that arrives rises off the card and settles; one
   that ends shrinks away. Spec 0101's combat-only pop is gone (they show all the time).
 - **The soulbond glow** on pointing is white, not gold.
-- **How much one column holds** (sigils 0.17 of the card, counters 0.15, a 0.018 gap, between the
-  bottom bar and the name bar): with nothing in the middle, three sigils (four pieces when two of
-  them are counters); beside the middle strip (attacking, blocking, tapped),
-  two (one below it, one above); beside the strip and the zZz (a blocker that came in this turn),
-  one, which is the "+N" when more than one thing is to show. A counter and two sigils with a "+N"
-  miss by 0.004 of the card, so on a crowded card at rest the counter folds before protection, as
-  Decision 50's order says. (Built first as two columns side by side; the coordinator's review on
-  2026-12-11 held it to one column.)
+- **How much one column holds** (sigils 0.17 of the card, counters 0.15, the 0.018 gap, between
+  the bottom bar and the name bar): three sigils, or a counter, a sigil and the "+N" (a counter,
+  two sigils and a "+N" miss by 0.004 of the card, so the second sigil folds; the counter never
+  does). The middle strip takes no room from a sigil-wide piece when it clears the column
+  (`stripPlace`): one strip sigil, centred, always does; two (attacking and tapped) are moved right
+  just far enough, which fits on a Normal card (0.17) and a Compact one at 102 px (0.196); on a card
+  under about 99 px (its 20 px sigils past 0.202 of it), the two no longer fit beside the column,
+  and the column steps over the strip. A counter's badge is wider than a sigil and always steps over the
+  strip. Beside the zZz (a creature that came in this turn) the column stops under it. A counter
+  folds only when not even the counters and the "+N" fit (a pile under its x N); spec 0076's fourth
+  kind of counter and on still go in the "+N". (Built first as two columns; the coordinator's review
+  on 2026-12-11 held it to one column, counters never folding, the strip stepped over only where it
+  overlaps.)
 - **The zZz's box rose by 0.005 of the card** (top 0.145, was 0.15) so a Normal card's middle-strip
   sigils clear it.
 - **UI-008 does not conflict:** its gate (`avatarSizes.test.ts`) covers player pictures and deck
@@ -140,8 +149,10 @@ close-up will carry the key in step c).
   `fixes0178.test.tsx`.
 - **F-0178-D** (size): 0.17 of the card, 23 px on Normal, never under 20 px; the CSS sizes the
   square by `--sigil-h`. `fixes0178.test.tsx`, `fixes0076.test.tsx`.
-- **F-0178-E** (one column and the fold): one `.bf-badge-col` on every card; the counter lowest
-  when shown; the fold order, the "+N" at the top, can't be harmed or targeted kept.
+- **F-0178-E** (one column and the fold): one `.bf-badge-col` on every card; the counter at the
+  foot and never folded; the fold order, the "+N" at the top, can't be harmed or targeted kept;
+  the attacking, tapped Nighthawk at 137 px and 102 px shows its three sigils and no "+N", with the
+  strip where `stripPlace` puts it.
   `fixes0178.test.tsx`, `fixes0085.test.tsx`, `fixes0076.test.tsx`.
 - **F-0178-F** (the middle strip, no words): attacking and tapped side by side, blocking blue; no
   `.bf-state` or `.bf-zone` word on any card. `fixes0178.test.tsx`, `Board.test.tsx`,
@@ -161,16 +172,20 @@ close-up will carry the key in step c).
   in the column (F-0178-B, G); the worker's `hasteMatters` ignoring "on the battlefield"
   (`MarksTest`). After the one-column change: a second column allowed (`BADGE_COLUMNS = 2`, 6 tests
   fail: F-0178-E, F-0076-D, F-0080-F, F-0085-D x3); the column bound off by one (6 fail); counters
-  drawn above the sigils (F-0178-C, F-0178-E).
+  drawn above the sigils (F-0178-C, F-0178-E). After the counters and strip rulings: counters
+  folding before can't / must (3 fail); the strip stepped over everywhere (5 fail); the strip never
+  moved (2 fail); a counter's badge taken as sigil-wide (1 fails, F-0076-D).
 - **Worker and Lab**: the worker's 350 tests pass; every scenario in CI's Mechanics Lab list (82)
   passed locally on this branch's worker.
-- **Real page** (stack B, 2026-12-11, passed; run again after the one-column change, passed):
-  `e2e/match-sigils.spec.ts` -- a real game on the real server, the board said to both pages with
-  the guest's own cards on the table (as spec 0175's check): no `.bf-state` / `.bf-zone` word or
-  column tooltip on either page; one column on every card; the attacker's flying and deathtouch in
-  order with "attacking tapped" in the strip; the blocker's blue shield; a tapped card's arrow;
-  haste in the zZz's place; the crowded card's hexproof and red protection with "+9" at the
-  column's top; real mouse moves open the "+N" note ("Nine more": the two +1/+1 counters, ward,
-  the combat sigils, two more abilities) and deathtouch's note; a Normal sigil 23.6 px on a 138
-  px card, a Compact one 20.0 px on a 102 px card (the floor). Pictures:
+- **Real page** (stack B, 2026-12-11, passed; run again after each of the coordinator's rulings,
+  last passed in 2.7 min): `e2e/match-sigils.spec.ts` -- a real game on the real server, the board
+  said to both pages with the guest's own cards on the table (as spec 0175's check): no
+  `.bf-state` / `.bf-zone` word or column tooltip on either page; one column on every card; nothing
+  in a column under its strip, measured in the card's own frame; the attacking, tapped Vampire
+  Nighthawk's flying, deathtouch and lifelink with no "+N", "attacking tapped" beside them; the
+  Compact side's attacker (a 108 px card) holding the same three; the blocker's blue shield; a
+  tapped card's arrow; haste in the zZz's place; the crowded card's +1/+1 counter at the foot,
+  hexproof, "+9" at the top; real mouse moves open the "+N" note ("Nine more": red protection,
+  ward, the combat sigils, two more abilities) and deathtouch's note; a Normal sigil 23.6 px on a
+  137 px card, a Compact one 20.0 px on a 102 px card (the floor). Pictures:
   `local/notes/phase-12/shots/0178/`.

@@ -131,10 +131,13 @@ test("0178: sigils in the left column, the +N, the middle strip, haste; no words
     const HASTY = "card:9203";
     const CROWDED = "card:9204";
     const TAPPED = "card:9205";
+    // Decision 49 D1's own example: an attacking Vampire Nighthawk.
+    const NIGHTHAWK = ["Flying", "Deathtouch", "Lifelink"];
+    const COMPACT_ATTACKER = "card:9480";
     const table: Frame[] = [
-      // Two sigils: the one column holds two beside the strip (spec 0178).
       creature(0, ATTACKER, you, {
-        keywords: ["Flying", "Deathtouch"],
+        name: "Vampire Nighthawk",
+        keywords: NIGHTHAWK,
         attacking: true,
         tapped: true,
       }),
@@ -170,6 +173,9 @@ test("0178: sigils in the left column, the +N, the middle strip, haste; no words
           tapped: n % 3 === 0,
         }),
       ),
+      // The same three on the Compact side, attacking and tapped (a look only:
+      // what a Compact attacker's column holds).
+      creature(86, COMPACT_ATTACKER, them, { keywords: NIGHTHAWK, attacking: true, tapped: true }),
     ];
     let revision = 2_000_000;
     const board = (r: typeof g) => {
@@ -197,15 +203,17 @@ test("0178: sigils in the left column, the +N, the middle strip, haste; no words
       await expect(page.locator(".bf-badges[title]")).toHaveCount(0);
     }
 
-    // The attacker: flying then deathtouch up the column; the strip:
-    // attacking and tapped side by side.
+    // The attacking, tapped Nighthawk (Decision 49 D1): flying, deathtouch and
+    // lifelink up the column, no "+N"; the strip: attacking and tapped side
+    // by side, moved right to clear the column.
     const attacker = card(guest, ATTACKER);
-    await expect(attacker.locator(".bf-badges [data-sigil]")).toHaveCount(2);
+    await expect(attacker.locator(".bf-badges [data-sigil]")).toHaveCount(3);
     expect(
       await attacker
         .locator(".bf-badges [data-sigil]")
         .evaluateAll((els) => els.map((e) => (e as HTMLElement).dataset.sigil)),
-    ).toEqual(["flying", "deathtouch"]);
+    ).toEqual(["flying", "deathtouch", "lifelink"]);
+    await expect(attacker.locator(".bf-badge-more")).toHaveCount(0);
     // Spec 0178: ONE left column on every card, never a second.
     for (const page of [guest, host])
       expect(
@@ -256,7 +264,45 @@ test("0178: sigils in the left column, the +N, the middle strip, haste; no words
         .evaluate((e) => !!e.querySelector(".bf-badge-more")),
     ).toBe(true);
     await expect(crowded.locator('[data-sigil="hexproof"]')).toHaveCount(1);
-    await expect(crowded.locator('[data-sigil="protection"]')).toHaveCount(1);
+    // The counter never folds: the column's foot.
+    expect(
+      await crowded
+        .locator(".bf-badge-at")
+        .first()
+        .evaluate((e) => !!e.querySelector('[data-counter="P1P1"]')),
+    ).toBe(true);
+    // Nothing in the column under the strip, on any card, on either page --
+    // measured in the card's own frame (layout offsets), as a tapped card's
+    // tilt would grow its screen boxes into each other.
+    for (const page of [guest, host])
+      expect(
+        await page.locator("button.bf-card").evaluateAll((cards) =>
+          cards.flatMap((c) => {
+            const strip = c.querySelector<HTMLElement>(".bf-strip");
+            if (!strip) return [];
+            const box = (el: HTMLElement) => {
+              let l = 0;
+              let t = 0;
+              for (let e: HTMLElement | null = el; e && e !== c;) {
+                l += e.offsetLeft;
+                t += e.offsetTop;
+                e = e.offsetParent as HTMLElement | null;
+              }
+              return { l, t, r: l + el.offsetWidth, b: t + el.offsetHeight };
+            };
+            const s = box(strip);
+            // The strip stands at translateY(-50%).
+            s.t -= strip.offsetHeight / 2;
+            s.b -= strip.offsetHeight / 2;
+            return [...c.querySelectorAll<HTMLElement>(".bf-badge-at")].flatMap((at) => {
+              const b = box(at);
+              const apart =
+                b.r <= s.l + 0.5 || b.l >= s.r - 0.5 || b.b <= s.t + 0.5 || b.t >= s.b - 0.5;
+              return apart ? [] : [c.getAttribute("data-object-id")];
+            });
+          }),
+        ),
+      ).toEqual([]);
     await shot(guest, "1-guest-normal-sigils-strip-haste.png");
 
     // Pointing at the "+N" (a real mouse move): the note lists what folded.
@@ -289,6 +335,24 @@ test("0178: sigils in the left column, the +N, the middle strip, haste; no words
     // Compact: the crowded side's cards are smaller than the Normal ones.
     expect(compactCard).toBeLessThan(normalCard * 0.9);
     expect(compact).toBeGreaterThanOrEqual(19.5);
+    // What a Compact attacker's column holds (reported, Decision 49 D1): the
+    // Compact side's attacker, in the combat lane at its side's size, seen
+    // by the guest.
+    const ca = card(guest, COMPACT_ATTACKER);
+    await expect(ca.locator(".bf-strip")).toHaveAttribute("data-strip", "attacking tapped");
+    const held = await ca
+      .locator(".bf-badge-at")
+      .evaluateAll((els) =>
+        els.map(
+          (e) =>
+            e.querySelector<HTMLElement>("[data-sigil]")?.dataset.sigil ?? e.textContent?.trim(),
+        ),
+      );
+    console.log(
+      `0178 Compact attacker (${(await cardH(guest, COMPACT_ATTACKER)).toFixed(0)} px card): ${held.join(", ")}`,
+    );
+    expect(await cardH(guest, COMPACT_ATTACKER)).toBeLessThan(normalCard * 0.9);
+    expect(held).toEqual(["flying", "deathtouch", "lifelink"]);
     await shot(host, "4-host-compact-side.png");
   } finally {
     await hostContext.close();

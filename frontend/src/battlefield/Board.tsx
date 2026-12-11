@@ -2639,6 +2639,7 @@ function tableCard(k: TableCardKey): { drawn: Drawn; content: ReactNode } {
                 pile: count > 1,
                 mana: Boolean(lead.makes && lead.makes.length > 0 && !lead.faceDown),
                 state: strip.length > 0,
+                stripN: strip.length,
                 zzz: sick(lead) || hasty(lead),
               }}
             />

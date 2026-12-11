@@ -448,13 +448,12 @@ describe("F-0085-C · Run Amok: trample rises and settles over the ATTACKING wor
 // --- F-0085-D · a crowded small attacking card ------------------------------------------------------
 
 // Spec 0178 (Decision 50) replaces 0085's fold: too many fold into one "+N" at
-// the top, "more abilities" first, then what it is, then combat, then
-// counters, then can't / must; protection and survival fold last. One
-// column only: an attacking card holds two pieces (one below the strip, one
-// above), a card with nothing in the middle three.
+// the top, "more abilities" first, then what it is, then combat, then can't /
+// must; protection and survival fold last; counters never fold. One column
+// only; an attacking card's one-sigil strip is centred and a sigil clears it.
 describe("F-0085-D · a crowded small attacking card: protection stays, combat folds before counters", () => {
-  const room = { pile: false, mana: false, state: true, zzz: false };
-  it("a counter, red protection, hexproof, the hexagon and trample: all but one survival sigil fold", () => {
+  const room = { pile: false, mana: false, state: true, stripN: 1, zzz: false };
+  it("a counter, red protection, hexproof, the hexagon and trample: the counter stays, one survival sigil, the rest fold", () => {
     const holder = document.body.appendChild(document.createElement("div"));
     holder.className = "gs-popouts";
     const view = render(
@@ -470,24 +469,24 @@ describe("F-0085-D · a crowded small attacking card: protection stays, combat f
       />,
     );
     const c = view.container;
-    // One column beside the strip: one piece below it, the "+N" above.
+    // One column: the counter at its foot, one survival sigil, the "+N".
     const survival = ["kw:protection from red", "kw:hexproof", "indestructible"].filter((k) =>
       c.querySelector(`[data-mark="${k}"]`),
     );
     expect(survival).toHaveLength(1);
     expect(c.querySelector('[data-mark="kw:trample"]')).toBeNull();
-    expect(c.querySelector('[data-counter="P1P1"]')).toBeNull();
+    expect(c.querySelector('[data-counter="P1P1"]')).toBeTruthy();
     const more = c.querySelector<HTMLElement>('[data-counter="more"]')!;
-    expect(more.querySelector(".bf-badge-n")?.textContent).toBe("+4");
+    expect(more.querySelector(".bf-badge-n")?.textContent).toBe("+3");
     // The "+N" is the column's top piece.
     const pieces = [...c.querySelectorAll<HTMLElement>(".bf-badge-at")];
     expect(pieces[pieces.length - 1]!.contains(more)).toBe(true);
     // Pointing at it lists what folded.
     fireEvent.pointerEnter(more.closest(".bf-badge-at")!);
     const note = holder.querySelector(".bf-sigil-note")!;
-    expect(note.textContent).toContain("Four more");
+    expect(note.textContent).toContain("Three more");
     expect(note.textContent).toContain("Trample");
-    expect(note.textContent).toContain("Two +1/+1 counters");
+    expect(note.textContent).not.toContain("+1/+1 counters");
     view.unmount();
     holder.remove();
   });

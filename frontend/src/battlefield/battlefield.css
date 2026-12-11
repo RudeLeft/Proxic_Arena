@@ -719,9 +719,11 @@
    gem with a tick, PickGem). */
 .bf-strip {
   position: absolute;
-  left: 50%;
+  /* Centred, or moved right just enough to clear the left column's
+     sigils (SigilParts.stripPlace, Decision 49 D1's attacking Nighthawk). */
+  left: calc(var(--card-h) * var(--strip-left, 0.2722));
   top: 50%;
-  transform: translate(-50%, -50%);
+  transform: translateY(-50%);
   display: flex;
   gap: calc(var(--card-h) * 0.03);
   pointer-events: none;

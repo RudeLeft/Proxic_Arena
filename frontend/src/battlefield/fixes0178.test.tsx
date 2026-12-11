@@ -29,7 +29,17 @@ import { Board, type BoardCard } from "./Board";
 import { BADGE_H, CardBadges, fitColumn, FOLD_RANK, MARK_H } from "./CardBadges";
 import { cardMarks, columnSigils, keywordSigil, stripSigils } from "./marks";
 import { PickGem } from "./PickGem";
-import { notePlace, SIGIL_H, SIGIL_MIN_PX, sigilH } from "./SigilParts";
+import {
+  CARD_W,
+  COLUMN_LEFT,
+  notePlace,
+  SIGIL_H,
+  SIGIL_MIN_PX,
+  sigilH,
+  STRIP_CLEAR,
+  STRIP_GAP,
+  stripPlace,
+} from "./SigilParts";
 import {
   isSummaryKeyword,
   RIM_COLOUR,
@@ -252,24 +262,32 @@ describe("F-0178-D · 0.17 of the card, never under 20 px", () => {
 });
 
 describe("F-0178-E · too many fold into one '+N' at the top", () => {
-  it("the fold order: more abilities, what it is, combat, counters, can't / must; protection last", () => {
+  it("the fold order: more abilities, what it is, combat, can't / must; protection last; counters never", () => {
     const order = Object.entries(FOLD_RANK)
       .sort((a, b) => a[1] - b[1])
       .map(([g]) => Number(g));
-    expect(order).toEqual([6, 5, 4, 1, 3, 2]);
+    // Counters (group 1) last of all: only when not even they and the "+N" fit.
+    expect(order).toEqual([6, 5, 4, 3, 2, 1]);
     // One column's worth: a counter and a sigil each of groups 2-6, little room.
     const items = [1, 2, 3, 4, 5, 6].map((group) => ({
       group,
       h: group === 1 ? BADGE_H : MARK_H,
     }));
-    const fit = fitColumn(items, { ...room, state: true }, MARK_H);
-    expect(fit.folded).toBeGreaterThan(0);
-    const kept = items.filter((_, i) => fit.keep[i]).map((i) => i.group);
-    // Whatever stays is never folded after something that went.
-    for (const k of kept)
-      for (const g of items.filter((_, i) => !fit.keep[i]).map((i) => i.group))
-        expect(FOLD_RANK[k]!).toBeGreaterThanOrEqual(FOLD_RANK[g]!);
-    expect(kept).toContain(2);
+    for (const r of [
+      { ...room, state: true },
+      { ...room, state: true, stripN: 2 },
+      { ...room, state: true, zzz: true, stripN: 1 },
+    ]) {
+      const fit = fitColumn(items, r, MARK_H);
+      expect(fit.folded).toBeGreaterThan(0);
+      const kept = items.filter((_, i) => fit.keep[i]).map((i) => i.group);
+      // Whatever stays is never folded after something that went.
+      for (const k of kept)
+        for (const g of items.filter((_, i) => !fit.keep[i]).map((i) => i.group))
+          expect(FOLD_RANK[k]!).toBeGreaterThanOrEqual(FOLD_RANK[g]!);
+      // The counter never folds.
+      expect(kept).toContain(1);
+    }
   });
 
   it("the '+N' is a dark round with the count, the column's top piece", () => {
@@ -309,12 +327,16 @@ describe("F-0178-E · too many fold into one '+N' at the top", () => {
     for (const [drawnH, r] of [
       [137, room],
       [102, room],
-      [137, { ...room, state: true }],
+      [137, { ...room, state: true, stripN: 1 }],
+      [137, { ...room, state: true, stripN: 2 }],
+      [102, { ...room, state: true, stripN: 2 }],
     ] as const) {
       const view = render(<CardBadges card={crowded} pile={false} room={r} drawnH={drawnH} />);
       expect(view.container.querySelectorAll(".bf-badge-col")).toHaveLength(1);
       const pieces = [...view.container.querySelectorAll<HTMLElement>(".bf-badge-at")];
-      expect(pieces.length).toBeGreaterThan(1);
+      expect(pieces.length).toBeGreaterThan(2);
+      // The counter at the foot (it never folds), the "+N" at the top.
+      expect(pieces[0]!.querySelector('[data-counter="P1P1"]')).toBeTruthy();
       expect(pieces[pieces.length - 1]!.querySelector(".bf-badge-more")).toBeTruthy();
       // Protection and survival fold last: they stay while anything else folds.
       expect(view.container.querySelector('[data-mark="kw:hexproof"]')).toBeTruthy();
@@ -342,6 +364,52 @@ describe("F-0178-E · too many fold into one '+N' at the top", () => {
     const fit = fitColumn(items, room, MARK_H);
     expect(fit.folded).toBeGreaterThan(0);
     expect(fit.placed.every((p) => p.column === 0)).toBe(true);
+  });
+
+  it("Decision 49 D1: an attacking, tapped Vampire Nighthawk shows flying, deathtouch and lifelink, no '+N'", () => {
+    const hawk = permanent({
+      name: "Vampire Nighthawk",
+      keywords: ["Flying", "Deathtouch", "Lifelink"],
+      attacking: true,
+      tapped: true,
+    });
+    for (const drawnH of [137, 102]) {
+      const h = sigilH(drawnH);
+      // The strip makes way: two sigils, moved right of a sigil-wide column.
+      const at = stripPlace(2, h);
+      expect(at.clears).toBe(true);
+      expect(at.left).toBeGreaterThanOrEqual(COLUMN_LEFT + h + STRIP_CLEAR - 1e-9);
+      expect(at.left + 2 * h + STRIP_GAP).toBeLessThanOrEqual(CARD_W - COLUMN_LEFT + 1e-9);
+      const view = render(
+        <CardBadges
+          card={hawk}
+          pile={false}
+          room={{ ...room, state: true, stripN: stripSigils(hawk).length }}
+          drawnH={drawnH}
+        />,
+      );
+      expect(
+        [...view.container.querySelectorAll<HTMLElement>(".bf-badges [data-sigil]")].map(
+          (e) => e.dataset["sigil"],
+        ),
+      ).toEqual(["flying", "deathtouch", "lifelink"]);
+      expect(view.container.querySelector(".bf-badge-more")).toBeNull();
+      view.unmount();
+    }
+    // On the board: the strip stands where stripPlace says, the column shows all three.
+    const board = draw([hawk]);
+    const strip = board.querySelector<HTMLElement>(".bf-strip")!;
+    expect(strip.dataset["strip"]).toBe("attacking tapped");
+    const drawn = Number(strip.style.getPropertyValue("--sigil-h"));
+    expect(Number(strip.style.getPropertyValue("--strip-left"))).toBeCloseTo(
+      stripPlace(2, drawn).left,
+      3,
+    );
+    expect(cardOf(board, hawk.id).querySelectorAll(".bf-badges [data-sigil]")).toHaveLength(3);
+    expect(cardOf(board, hawk.id).querySelector(".bf-badge-more")).toBeNull();
+    // A one-sigil strip stays centred; and a strip too wide to move steps over.
+    expect(stripPlace(1, 0.17).left).toBeCloseTo(CARD_W / 2 - 0.085, 6);
+    expect(stripPlace(2, 0.26).clears).toBe(false);
   });
 });
 

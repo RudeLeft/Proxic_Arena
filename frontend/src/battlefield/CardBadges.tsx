@@ -19,6 +19,7 @@ import {
   SIGIL_H,
   SigilNote,
   sigilH,
+  stripPlace,
   useSigilPointing,
   type NoteText,
 } from "./SigilParts";
@@ -312,8 +313,14 @@ export const BADGE_COLUMNS = 1;
 export interface BadgeRoom {
   pile: boolean;
   mana: boolean;
-  /** The middle strip is drawn (attacking, blocking, tapped, or a pick's gem). */
+  /** The middle strip is drawn (attacking, blocking, tapped). */
   state: boolean;
+  /**
+   * Spec 0178 -- how many sigils the strip holds. Known, the column steps
+   * over the strip only where it really overlaps it (stripPlace: a sigil
+   * clears it, a counter's wider badge may not); unknown, everywhere.
+   */
+  stripN?: number;
   /** The zZz, or haste in its place. */
   zzz: boolean;
   /** A sector or sprocket word (none since spec 0178). */
@@ -325,23 +332,26 @@ export interface BadgeRoom {
 /**
  * Each item's column and height off the bottom: up the column from the
  * floor, stepping over every band. Null when they do not all fit in it
- * (BADGE_COLUMNS, one since spec 0178).
+ * (BADGE_COLUMNS, one since spec 0178). [wide] marks the items wider than a
+ * sigil (a counter's badge, its picture and number): spec 0178 steps over
+ * the middle strip only for what really overlaps it.
  */
 export function placeBadges(
   heights: readonly number[],
   room: BadgeRoom,
+  wide: readonly boolean[] = [],
 ): { column: number; y: number }[] | null {
   const floor = room.mana ? BADGE_FLOOR_MANA : BADGE_FLOOR;
   const roof = room.pile ? BADGE_ROOF_PILE : BADGE_ROOF;
-  const bands = [
-    ...(room.state ? [stateBand(room.sigilH)] : []),
-    ...(room.zzz ? [ZZZ_BAND] : []),
-    ...(room.zone ? [ZONE_BAND] : []),
-  ];
+  const others = [...(room.zzz ? [ZZZ_BAND] : []), ...(room.zone ? [ZONE_BAND] : [])];
+  const strip = room.state ? stateBand(room.sigilH) : null;
+  const sigilClears =
+    room.stripN !== undefined && stripPlace(room.stripN, room.sigilH ?? MARK_H).clears;
   const out: { column: number; y: number }[] = [];
   let column = 0;
   let next = floor;
-  for (const h of heights) {
+  for (const [i, h] of heights.entries()) {
+    const bands = strip && !(sigilClears && !wide[i]) ? [strip, ...others] : others;
     for (;;) {
       let y = next;
       for (let moved = true; moved;) {
@@ -369,16 +379,19 @@ export function placeBadges(
 /**
  * Spec 0178 (Decision 50, "too many fold into a +N") -- which go first when
  * the column is full: "more abilities", then what it is, then combat, then
- * counters, then can't / must; protection and survival fold last. Lower
- * folds first; inside a rank, the higher on the card first.
+ * can't / must; protection and survival fold last. Lower folds first;
+ * inside a rank, the higher on the card first. Counters (group 1) are not
+ * sigils and never fold (the coordinator's ruling, 2026-12-11): they always
+ * stand at the column's foot. Their rank here is only a last resort, for a
+ * card with no room even for its counters and the "+N".
  */
 export const FOLD_RANK: Readonly<Record<number, number>> = Object.freeze({
   6: 0,
   5: 1,
   4: 2,
-  1: 3,
-  3: 4,
-  2: 5,
+  3: 3,
+  2: 4,
+  1: 5,
 });
 
 /**
@@ -400,7 +413,11 @@ export function fitColumn(
   for (let next = 0; ; next++) {
     const shown = items.filter((_, i) => keep[i]);
     const folded = items.length - shown.length + extra;
-    const placed = placeBadges([...shown.map((s) => s.h), ...(folded > 0 ? [moreH] : [])], room);
+    const placed = placeBadges(
+      [...shown.map((s) => s.h), ...(folded > 0 ? [moreH] : [])],
+      room,
+      shown.map((s) => s.group === 1),
+    );
     if (placed) return { keep, placed, folded };
     if (next >= order.length)
       return {

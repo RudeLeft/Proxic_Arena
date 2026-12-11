@@ -39,6 +39,32 @@ export function sigilH(drawnH: number | undefined): number {
   return Math.max(SIGIL_H, SIGIL_MIN_PX / drawnH);
 }
 
+/** A card's width over its height (layout.ts CARD_ASPECT, 5:7). */
+export const CARD_W = 0.7143;
+/** The left column's left edge (battlefield.css .bf-badges), and the same edge kept on the right. */
+export const COLUMN_LEFT = 0.03;
+/** Between the strip's sigils (battlefield.css .bf-strip gap). */
+export const STRIP_GAP = 0.03;
+/** Between the column and the strip when the strip makes way (the column's own gap, BADGE_GAP). */
+export const STRIP_CLEAR = 0.018;
+
+/**
+ * Spec 0178 (Decision 49 D1, the attacking Nighthawk) -- where the middle
+ * strip stands across the card, in card heights from its left edge, and
+ * whether a sigil-wide column clears it. Centred when that already clears
+ * a sigil in the column; else moved right just far enough to clear it, if
+ * it still fits inside the card; else centred, and the column steps over it
+ * (`clears` false).
+ */
+export function stripPlace(n: number, h: number): { left: number; clears: boolean } {
+  const w = n * h + Math.max(0, n - 1) * STRIP_GAP;
+  const centred = CARD_W / 2 - w / 2;
+  const want = COLUMN_LEFT + h + STRIP_CLEAR;
+  if (centred >= want - 1e-9) return { left: centred, clears: true };
+  if (want + w <= CARD_W - COLUMN_LEFT + 1e-9) return { left: want, clears: true };
+  return { left: centred, clears: false };
+}
+
 /** The older class each sigil kept from the spec that first drew it (tests and motion find them). */
 const OLD_CLASS: Partial<Record<CardMark["sigil"], string>> = {
   ring: "bf-mark-ring",
@@ -205,7 +231,11 @@ export function StateStrip({ marks, h }: { marks: readonly CardMark[]; h: number
     <span
       className="bf-strip"
       data-strip={marks.map((m) => m.sigil).join(" ")}
-      style={{ ["--sigil-h" as string]: h.toFixed(4) }}
+      style={{
+        ["--sigil-h" as string]: h.toFixed(4),
+        // Centred, or moved right to clear the left column (stripPlace).
+        ["--strip-left" as string]: stripPlace(marks.length, h).left.toFixed(4),
+      }}
     >
       {marks.map((m) => (
         <span key={m.key} className="bf-strip-at" {...on(noteOf(m))}>

@@ -28,6 +28,7 @@ import {
   placeBadges,
 } from "./CardBadges";
 import { Inspect } from "./GameScreen";
+import { stripPlace } from "./SigilParts";
 
 const size = { width: 1920, height: 1080 };
 beforeEach(() => {
@@ -257,10 +258,11 @@ describe("spec 0076 -- counters and the Ring-bearer as pictures", () => {
           const sigil = Number(
             col.closest<HTMLElement>(".bf-badges")!.style.getPropertyValue("--sigil-h"),
           );
-          const h = at.querySelector(".bf-mark, .bf-badge-more") ? sigil : BADGE_H;
+          const square = !!at.querySelector(".bf-mark, .bf-badge-more");
+          const h = square ? sigil : BADGE_H;
           const y = top + below;
           top = y + h;
-          return { column, y, top: y + h, below };
+          return { column, y, top: y + h, below, square };
         });
       });
     const clear = (
@@ -271,11 +273,23 @@ describe("spec 0076 -- counters and the Ring-bearer as pictures", () => {
     ) => {
       const at = stands(card);
       expect(at.length).toBeGreaterThan(0);
+      // Spec 0178: a sigil-wide square may stand level with the strip when
+      // the strip makes way (stripPlace); a counter's wider badge never.
+      const strip = card.querySelector<HTMLElement>(".bf-strip");
+      const stripClears =
+        !!strip &&
+        stripPlace(
+          strip.querySelectorAll(".bf-strip-at").length,
+          Number(strip.style.getPropertyValue("--sigil-h")),
+        ).clears;
       for (const b of at) {
         expect(b.below).toBeGreaterThanOrEqual(0);
         expect(b.y).toBeGreaterThanOrEqual(floor - 1e-6);
         expect(b.top).toBeLessThanOrEqual(roof + 1e-6);
-        for (const [lo, hi] of bands) expect(b.y >= hi - 1e-6 || b.top <= lo + 1e-6).toBe(true);
+        for (const band of bands) {
+          if (band === STATE_BAND && b.square && stripClears) continue;
+          expect(b.y >= band[1] - 1e-6 || b.top <= band[0] + 1e-6).toBe(true);
+        }
       }
       // Spec 0178: one left column, never a second.
       expect(Math.max(...at.map((b) => b.column))).toBe(0);
@@ -316,10 +330,10 @@ describe("spec 0076 -- counters and the Ring-bearer as pictures", () => {
     });
     const s = cardOf(draw([sick]), sick.id);
     expect(s.querySelector(".bf-zz")).not.toBeNull();
-    // Spec 0092: the zZz's box sits above the strip, so with the strip one
-    // piece fits below it; spec 0178's one column: that piece is the "+N"
-    // (nothing fits beside it), still covering nothing.
-    expect(clear(s, [STATE_BAND, ZZZ_BAND], BADGE_FLOOR, BADGE_ROOF)).toHaveLength(1);
+    // Spec 0092: the zZz's box sits above the strip. Spec 0178's one column:
+    // a counter at its foot, then a sigil-wide square level with the strip
+    // (one tapped sigil, centred, clears it), below the zZz; nothing covered.
+    expect(clear(s, [STATE_BAND, ZZZ_BAND], BADGE_FLOOR, BADGE_ROOF)).toHaveLength(2);
     // A pile: below its x N; a land: above its mana symbols.
     clear(lead, [], BADGE_FLOOR, BADGE_ROOF_PILE);
     clear(land, [], BADGE_FLOOR_MANA, BADGE_ROOF);
