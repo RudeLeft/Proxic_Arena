@@ -17,7 +17,8 @@
 // F-0186-E  from the wire to the board: the snapshot's `states` (only known
 //           shapes kept) reach the card's left column with the owner's name,
 //           through the real snapshot path; a face-down card's public ward.
-// F-0186-G  the clasp: Board.test.tsx and fixes0066 / fixes0069.
+// F-0186-G  the clasp: replaced by spec 0188's blue tether (F-0188-A/B in
+//           Board.test.tsx, fixes0066 / fixes0069).
 
 import { fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";

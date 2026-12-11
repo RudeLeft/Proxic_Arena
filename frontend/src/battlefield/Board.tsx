@@ -9737,7 +9737,7 @@ export function Board({
   useLayoutEffect(() => {
     const now = new Map<string, SVGGElement>();
     for (const line of linesRef.current?.querySelectorAll<SVGGElement>(
-      ":scope > [data-line], :scope > [data-clasp]",
+      ":scope > [data-line], :scope > [data-block-tether]",
     ) ?? []) {
       now.set(line.dataset.key ?? "", line.cloneNode(true) as SVGGElement);
     }
@@ -9745,12 +9745,12 @@ export function Board({
     if (out && !reducedMotion()) {
       for (const [key, line] of lastLines.current) {
         if (now.has(key)) continue;
-        const claspKey = line.getAttribute("data-clasp");
+        const blockKey = line.getAttribute("data-block-tether");
         line.removeAttribute("data-line");
-        line.removeAttribute("data-clasp");
+        line.removeAttribute("data-block-tether");
         line.setAttribute(
-          claspKey !== null ? "data-clasp-leaving" : "data-line-leaving",
-          claspKey ?? line.dataset.key ?? "",
+          blockKey !== null ? "data-block-tether-leaving" : "data-line-leaving",
+          blockKey ?? line.dataset.key ?? "",
         );
         line.classList.add("bf-line-out");
         out.appendChild(line);
@@ -10024,7 +10024,7 @@ export function Board({
   for (const a of combat?.attackers ?? []) {
     // Spec 0059 item 9: no attack lines at rest; the one pointed at
     // (focused, tapped) draws its line. Spec 0066, item 4: a blocked one
-    // has no arrow -- its fights are tied by the blue clasp (spec 0186).
+    // has no arrow -- its fights are tied by the blue tether (spec 0188).
     // Spec 0069: an attack at a planeswalker or battle shows all the time --
     // it is the unusual one, and the count at the player does not cover it.
     if (blockedIds.has(a.id)) continue;
@@ -10038,12 +10038,11 @@ export function Board({
       "object" in a.target ? attackOnto(a.id, a.target.object) : onto(facing(a.id), a.target),
     );
   }
-  // Spec 0186 (Decision 51 D8b A) -- a blue clasp in the gap ties each
-  // blocked attacker to the blockers standing in line with it (Phase 10
-  // A-12), forked for two or more; it replaces spec 0069's shield-and-swords
-  // marks and their number. Still (no motion), only in the gap, never over a
-  // card; gone when combat ends. A blocker not in line with its attacker (one
-  // blocking several) keeps its block line.
+  // Spec 0186 (Decision 51 D8b) -- each blocked attacker is tied to the
+  // blockers standing in line with it (Phase 10 A-12); since spec 0188
+  // (Decision 56) by a blue tether (below), which replaced 0186's clasp and
+  // spec 0069's shield-and-swords marks. Gone when combat ends. A blocker not
+  // in line with its attacker (one blocking several) keeps its block line.
   const lined = new Map<string, string[]>();
   const blockPairs = new Set<string>();
   for (const b of combat?.blocks ?? []) {
@@ -10073,48 +10072,66 @@ export function Board({
     const xs = [0, 1].map((fx) => pointOn(p.box, p.origin, fx, 0.5).x);
     return { x0: Math.min(...xs), x1: Math.max(...xs) };
   };
-  const clasps = [...lined].map(([attacker, blockers]) => {
+  // Spec 0188 (Decision 56, Canvas 14 A) -- the blue tether of each fight: a
+  // short blue line from the foot of each blocker curving to its attacker,
+  // the lines of one fight meeting at one small blue shield in the gap just
+  // above the attacker. The shield sits wholly above the lower card's top
+  // edge (where its name is), so it never covers a name; it may rest on the
+  // upper card's foot. Same for one, two or three blockers, either side.
+  const blockTethers = [...lined].map(([attacker, blockers]) => {
     const a = bounds(attacker);
-    const bar = g.cardW * 0.35;
-    const w = Math.max(2, g.cardW * 0.035);
-    // Each blocker's foot: the middle of where it and the attacker overlap.
+    const r = Math.max(5, g.cardW * 0.094); // Canvas 14: 9 px on a 96 px card
+    const halo = r + Math.max(1, g.cardW * 0.021); // the dark ring round it
+    const w = Math.max(1.5, g.cardW * 0.031); // Canvas 14: 3 px
+    // Each blocker's foot: the middle of its edge facing the attacker.
     const feet = blockers
       .map((id) => {
         const d = bounds(id);
-        const lo = Math.max(a.x0, d.x0);
-        const hi = Math.min(a.x1, d.x1);
-        const x = hi > lo ? (lo + hi) / 2 : (d.x0 + d.x1) / 2;
-        return { id, x, y: edgeYAt(id, x) };
+        const x = (d.x0 + d.x1) / 2;
+        return { id, x, y: edgeYAt(id, x), ...d };
       })
       .sort((u, v) => u.x - v.x);
     const mean = feet.reduce((n, f) => n + f.x, 0) / feet.length;
-    const ax = Math.min(Math.max(mean, a.x0 + bar / 2), a.x1 - bar / 2);
-    const ay = edgeYAt(attacker, ax);
+    const cx = Math.min(Math.max(mean, a.x0 + halo), a.x1 - halo);
+    const ay = edgeYAt(attacker, cx);
     // Towards the attacker: +1 when it stands below its blockers.
     const s = Math.sign(ay - feet[0]!.y) || 1;
-    const gap = Math.min(...feet.map((f) => Math.abs(ay - f.y)));
-    const inset = Math.min(gap * 0.15, w * 1.5);
-    const h = (x: number, y: number) =>
-      `M${(x - bar / 2).toFixed(1)} ${y.toFixed(1)}h${bar.toFixed(1)}`;
-    const v = (x: number, y0: number, y1: number) =>
-      `M${x.toFixed(1)} ${y0.toFixed(1)}V${y1.toFixed(1)}`;
-    const atA = ay - s * inset;
-    const parts = feet.map((f) => h(f.x, f.y + s * inset));
-    parts.push(h(ax, atA));
-    if (feet.length === 1) parts.push(v(feet[0]!.x, feet[0]!.y + s * inset, atA));
-    else {
-      // Forked: each blocker down to one cross bar halfway, then one stem.
-      const far = s > 0 ? Math.max(...feet.map((f) => f.y)) : Math.min(...feet.map((f) => f.y));
-      const mid = (far + s * inset + atA) / 2;
-      for (const f of feet) parts.push(v(f.x, f.y + s * inset, mid));
-      parts.push(`M${feet[0]!.x.toFixed(1)} ${mid.toFixed(1)}H${feet.at(-1)!.x.toFixed(1)}`);
-      parts.push(v(ax, mid, atA));
-    }
+    // The lower cards (their names face the gap): the attacker below, or
+    // the blockers below it. The shield's ring stays above all of them.
+    const lower = s > 0 ? [{ id: attacker, ...a }] : feet;
+    let floor = Infinity;
+    for (const c of lower)
+      for (const x of [cx - halo, cx, cx + halo])
+        if (x >= c.x0 && x <= c.x1) floor = Math.min(floor, edgeYAt(c.id, x));
+    if (floor === Infinity) floor = s > 0 ? ay : Math.min(...feet.map((f) => f.y));
+    // One pixel clear: a tapped card leans, and its edge with it.
+    const cy = floor - halo - 1;
+    const lines = feet.map((f) => {
+      // From the blocker's edge (its round cap just touching it) to the shield.
+      const y0 = f.y + s * (w / 2);
+      const k = Math.max(4, Math.abs(cy - y0) * 0.6);
+      return {
+        id: f.id,
+        d:
+          `M${f.x.toFixed(1)} ${y0.toFixed(1)}` +
+          `C${f.x.toFixed(1)} ${(y0 + s * k).toFixed(1)} ` +
+          `${cx.toFixed(1)} ${(cy - s * k).toFixed(1)} ` +
+          `${cx.toFixed(1)} ${cy.toFixed(1)}`,
+      };
+    });
+    const fight = `${attacker}:${feet.map((f) => drawn(f.id)).join("+")}`;
     return {
-      key: `${attacker}:${feet.map((f) => drawn(f.id)).join("+")}`,
+      // The key carries where it is drawn: a table that moves under a
+      // fight fades the old tether out and the new one in (nothing jumps).
+      key: `${fight}@${Math.round(cx)},${Math.round(cy)}`,
+      fight,
       attacker,
       blockers: feet.map((f) => f.id),
-      d: parts.join(""),
+      lines,
+      cx,
+      cy,
+      r,
+      halo,
       w,
     };
   });
@@ -11127,31 +11144,73 @@ export function Board({
               </g>
             );
           })}
-          {/* Spec 0186 (D8b) -- the blue clasp of each blocked attacker and its
-              blockers; pointing at one of them brightens its clasp and dims
-              the rest. */}
-          {clasps.map((c) => {
+          {/* Spec 0188 (Decision 56) -- the blue tether of each fight: its
+              lines under, its shield on top; pointing at one of its cards
+              brightens it and dims the rest. */}
+          {blockTethers.map((t) => {
             const hot =
               aimed !== null &&
-              (aimed === drawn(c.attacker) || c.blockers.some((id) => drawn(id) === aimed));
+              (aimed === drawn(t.attacker) || t.blockers.some((id) => drawn(id) === aimed));
             const dim = aimed !== null && !hot;
+            const q = t.r * 0.62;
             return (
               <g
-                key={`clasp:${c.key}`}
-                className={`bf-clasp${hot ? " bf-clasp-hot" : ""}${dim ? " bf-clasp-dim" : ""}`}
-                data-key={`clasp:${c.key}`}
-                data-clasp={c.key}
-                data-attacker={c.attacker}
-                data-blockers={c.blockers.join(" ")}
+                key={`block-tether:${t.key}`}
+                className={`bf-block-tether${hot ? " bf-block-tether-hot" : ""}${dim ? " bf-block-tether-dim" : ""}`}
+                data-key={`block-tether:${t.key}`}
+                data-block-tether={t.fight}
+                data-attacker={t.attacker}
+                data-blockers={t.blockers.join(" ")}
               >
-                <path
-                  className="bf-clasp-glow"
-                  d={c.d}
-                  stroke={COLOUR.block}
-                  strokeWidth={c.w * 2.2}
-                  filter="url(#bf-glow)"
-                />
-                <path className="bf-clasp-bar" d={c.d} stroke={COLOUR.block} strokeWidth={c.w} />
+                <g className="bf-block-tether-in">
+                  {t.lines.map((l) => (
+                    <path
+                      key={`glow:${l.id}`}
+                      className="bf-block-tether-glow"
+                      d={l.d}
+                      stroke={COLOUR.block}
+                      strokeWidth={t.w * 2.2}
+                      filter="url(#bf-glow)"
+                    />
+                  ))}
+                  {t.lines.map((l) => (
+                    <path
+                      key={l.id}
+                      className="bf-block-tether-line"
+                      data-blocker={l.id}
+                      d={l.d}
+                      stroke={COLOUR.block}
+                      strokeWidth={t.w}
+                    />
+                  ))}
+                  <g
+                    className="bf-block-tether-shield"
+                    data-cx={t.cx.toFixed(1)}
+                    data-cy={t.cy.toFixed(1)}
+                  >
+                    <circle cx={t.cx} cy={t.cy} r={t.halo} fill={COLOUR.blue12} />
+                    <circle
+                      className="bf-block-tether-rim"
+                      cx={t.cx}
+                      cy={t.cy}
+                      r={t.r}
+                      fill={COLOUR.blue20}
+                      stroke={COLOUR.block}
+                      strokeWidth={Math.max(1, t.w * 0.67)}
+                    />
+                    <path
+                      d={
+                        `M${t.cx.toFixed(1)} ${(t.cy - q).toFixed(1)}` +
+                        `l${(q * 0.83).toFixed(1)} ${(q * 0.33).toFixed(1)}` +
+                        `v${(q * 0.58).toFixed(1)}` +
+                        `c0 ${(q * 0.58).toFixed(1)} ${(-q * 0.42).toFixed(1)} ${(q * 0.92).toFixed(1)} ${(-q * 0.83).toFixed(1)} ${(q * 1.08).toFixed(1)}` +
+                        `c${(-q * 0.42).toFixed(1)} ${(-q * 0.17).toFixed(1)} ${(-q * 0.83).toFixed(1)} ${(-q * 0.5).toFixed(1)} ${(-q * 0.83).toFixed(1)} ${(-q * 1.08).toFixed(1)}` +
+                        `v${(-q * 0.58).toFixed(1)}z`
+                      }
+                      fill={COLOUR.blockInk}
+                    />
+                  </g>
+                </g>
               </g>
             );
           })}

@@ -315,8 +315,9 @@ describe("reduce motion: still pictures (F-0069-H)", () => {
     expect(beam.querySelectorAll(".bf-ripple-ring, .bf-ripple-spark, animateMotion")).toHaveLength(
       0,
     );
-    // The block clasps (spec 0186): drawn, still shapes.
-    expect(c.querySelectorAll("[data-clasp] .bf-clasp-bar").length).toBe(2);
+    // The block tethers (spec 0188): drawn, still shapes, there at once.
+    expect(c.querySelectorAll("[data-block-tether] .bf-block-tether-line").length).toBe(3);
+    expect(c.querySelectorAll("[data-block-tether] .bf-block-tether-shield").length).toBe(2);
     // The pointer while choosing: a still ring.
     const aim = render(
       <div className="bf-board">
@@ -340,7 +341,8 @@ describe("reduce motion: still pictures (F-0069-H)", () => {
       ".bf-blade-haze",
       ".bf-blade-glow",
       ".bf-beam-flow",
-      ".bf-clasp",
+      ".bf-block-tether",
+      ".bf-block-tether-in",
       ".bf-tab-preview",
     ])
       expect(blocks, name).toMatch(new RegExp(`\\${name}[,\\s]`));

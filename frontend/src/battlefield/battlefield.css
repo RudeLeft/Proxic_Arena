@@ -1186,27 +1186,38 @@
     scale: 0.4;
   }
 }
-/* Spec 0186 (Decision 51 D8b A) -- the blue clasp that ties each blocked
-   attacker to the blockers in line with it, in the gap between them: a still
-   shape (no motion), its soft blue glow under it. Pointing at one of the pair
-   brightens its clasp and dims the rest. It replaced spec 0069's
-   shield-and-steel marks. */
-.bf-clasp {
+/* Spec 0188 (Decision 56, Canvas 14 A) -- the blue tether that ties each
+   blocked attacker to the blockers in line with it: a short line from each
+   blocker's foot to one small blue shield just above the attacker, its soft
+   blue glow under it. It replaced spec 0186's clasp. It arrives once the
+   cards have glided into line (only opacity moves; spec 0069) and fades when
+   combat ends; pointing at one of the fight brightens it and dims the rest. */
+.bf-block-tether {
   fill: none;
   stroke-linecap: round;
   stroke-linejoin: round;
   transition: opacity calc(160ms * var(--pa-pace, 1)) ease-out;
 }
-.bf-clasp path {
+.bf-block-tether-in {
+  opacity: 0;
+  animation: bf-line-in calc(160ms * var(--pa-pace, 1)) ease-out
+    calc(var(--move-ms, 320ms) * var(--pa-pace, 1)) forwards;
+}
+.bf-line-out .bf-block-tether-in {
+  animation: none;
+  opacity: 1;
+}
+.bf-block-tether-line,
+.bf-block-tether-glow {
   fill: none;
 }
-.bf-clasp-glow {
+.bf-block-tether-glow {
   opacity: 0.35;
 }
-.bf-clasp-dim {
+.bf-block-tether-dim {
   opacity: 0.4;
 }
-.bf-clasp-hot .bf-clasp-glow {
+.bf-block-tether-hot .bf-block-tether-glow {
   opacity: 0.7;
 }
 
@@ -1752,8 +1763,12 @@
   .bf-line-thread {
     opacity: 0.8;
   }
-  .bf-clasp {
+  .bf-block-tether {
     transition: none;
+  }
+  .bf-block-tether-in {
+    animation: none;
+    opacity: 1;
   }
   .bf-line-chip {
     opacity: 1;

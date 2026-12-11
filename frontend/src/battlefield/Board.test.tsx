@@ -978,108 +978,209 @@ describe("Board lines and effects", () => {
   });
 
   /**
-   * Spec 0186 -- each clasp's points (its path's ends and corners), and the
-   * cards it may not cross: every point must lie outside every card on the
-   * table, in that card's own frame (a tapped card leans).
+   * Spec 0188 -- the blue tethers: each line's points along its curve, its
+   * shield, and where a card's name is (its top bar, 13.2% of its height, in
+   * the card's own frame: a tapped card leans).
    */
-  function claspPoints(m: SVGGElement): { x: number; y: number }[] {
-    const d = m.querySelector(".bf-clasp-bar")!.getAttribute("d")!;
-    const out: { x: number; y: number }[] = [];
-    let at = { x: 0, y: 0 };
-    for (const [, cmd, a, b] of d.matchAll(/([MhVH])(-?[\d.]+)(?: (-?[\d.]+))?/g)) {
-      if (cmd === "M") at = { x: Number(a), y: Number(b) };
-      else if (cmd === "h") at = { x: at.x + Number(a), y: at.y };
-      else if (cmd === "V") at = { x: at.x, y: Number(a) };
-      else at = { x: Number(a), y: at.y };
-      out.push(at);
-    }
-    return out;
+  type P = { x: number; y: number };
+  function curve(d: string): P[] {
+    const n = [...d.matchAll(/-?[\d.]+/g)].map((m) => Number(m[0]));
+    expect(d, "M x y C x y x y x y").toMatch(/^M[-\d. ]+C[-\d. ]+$/);
+    const [x0, y0, x1, y1, x2, y2, x3, y3] = n as [
+      number,
+      number,
+      number,
+      number,
+      number,
+      number,
+      number,
+      number,
+    ];
+    return Array.from({ length: 21 }, (_, i) => {
+      const t = i / 20;
+      const u = 1 - t;
+      return {
+        x: u * u * u * x0 + 3 * u * u * t * x1 + 3 * u * t * t * x2 + t * t * t * x3,
+        y: u * u * u * y0 + 3 * u * u * t * y1 + 3 * u * t * t * y2 + t * t * t * y3,
+      };
+    });
   }
-  function inCard(p: { x: number; y: number }, b: Parameters<typeof pointOn>[0]): boolean {
+  function frame(p: P, b: Parameters<typeof pointOn>[0]): P {
     const o = pointOn(b, TAPPED_ORIGIN, 0, 0);
     const ax = pointOn(b, TAPPED_ORIGIN, 1, 0);
     const ay = pointOn(b, TAPPED_ORIGIN, 0, 1);
-    const along = (q: { x: number; y: number }) =>
+    const along = (q: P) =>
       ((p.x - o.x) * (q.x - o.x) + (p.y - o.y) * (q.y - o.y)) /
       ((q.x - o.x) ** 2 + (q.y - o.y) ** 2);
-    const fx = along(ax);
-    const fy = along(ay);
-    return fx > 0.01 && fx < 0.99 && fy > 0.01 && fy < 0.99;
+    return { x: along(ax), y: along(ay) };
   }
-  const clasps = (c: Element) =>
-    [...c.querySelectorAll<SVGGElement>("[data-clasp]")].map((m) => ({
-      el: m,
-      attacker: m.dataset.attacker!,
-      blockers: m.dataset.blockers!.split(" ").sort(),
-      hot: m.classList.contains("bf-clasp-hot"),
-      dim: m.classList.contains("bf-clasp-dim"),
-      bars: (m.querySelector(".bf-clasp-bar")!.getAttribute("d")!.match(/h/g) ?? []).length,
-      width: Number(m.querySelector(".bf-clasp-bar")!.getAttribute("stroke-width")),
-      colour: m.querySelector(".bf-clasp-bar")!.getAttribute("stroke"),
-    }));
-
-  it("F-0186-G: three, four and five blockers are one forked clasp each, in the gap; no number, no shield-and-swords", () => {
+  /** On the card's name bar (its top 13.2%). */
+  const onName = (p: P, b: Parameters<typeof pointOn>[0]) => {
+    const f = frame(p, b);
+    return f.x > 0 && f.x < 1 && f.y > 0 && f.y < 0.132;
+  };
+  /** The shield's ring: its centre and points round its outer dark ring. */
+  const ring = (t: ReturnType<typeof blockTethers>[number]): P[] => [
+    { x: t.cx, y: t.cy },
+    ...Array.from({ length: 36 }, (_, i) => ({
+      x: t.cx + t.halo * Math.cos((i * Math.PI) / 18),
+      y: t.cy + t.halo * Math.sin((i * Math.PI) / 18),
+    })),
+  ];
+  const blockTethers = (c: Element) =>
+    [...c.querySelectorAll<SVGGElement>("[data-block-tether]")].map((m) => {
+      const shield = m.querySelector<SVGGElement>(".bf-block-tether-shield");
+      const circles = [...(shield?.querySelectorAll("circle") ?? [])];
+      return {
+        el: m,
+        attacker: m.dataset.attacker!,
+        blockers: m.dataset.blockers!.split(" ").sort(),
+        hot: m.classList.contains("bf-block-tether-hot"),
+        dim: m.classList.contains("bf-block-tether-dim"),
+        lines: [...m.querySelectorAll<SVGPathElement>(".bf-block-tether-line")].map((l) => ({
+          blocker: l.dataset.blocker!,
+          points: curve(l.getAttribute("d")!),
+          width: Number(l.getAttribute("stroke-width")),
+          colour: l.getAttribute("stroke"),
+        })),
+        shields: m.querySelectorAll(".bf-block-tether-shield").length,
+        cx: Number(circles[0]?.getAttribute("cx")),
+        cy: Number(circles[0]?.getAttribute("cy")),
+        halo: Number(circles[0]?.getAttribute("r")),
+        r: Number(circles[1]?.getAttribute("r")),
+        rim: circles[1]?.getAttribute("stroke"),
+        glyph: shield?.querySelector("path")?.getAttribute("fill"),
+      };
+    });
+  /** A fight's checks: one line per blocker from its foot to one shield, clear of every name. */
+  function checkTethers(
+    c: Element,
+    boxes: Map<string, Parameters<typeof pointOn>[0]>,
+    what: string,
+  ) {
+    const all = blockTethers(c);
+    expect(all.length, `${what}: tethers`).toBeGreaterThan(0);
+    for (const t of all) {
+      const at = `${what}: ${t.attacker}`;
+      expect(t.shields, `${at}: one shield`).toBe(1);
+      expect(t.rim, `${at}: block-blue rim`).toBe(COLOUR.block);
+      expect(t.glyph, `${at}: light shield glyph`).toBe(COLOUR.blockInk);
+      // Canvas 14: a 9 px shield, 3 px lines, at 1920x1080.
+      expect(t.r, at).toBeGreaterThan(7);
+      expect(t.r, at).toBeLessThan(12);
+      expect(t.lines.map((l) => l.blocker).sort(), `${at}: a line per blocker`).toEqual(t.blockers);
+      const attacker = boxes.get(t.attacker)!;
+      // Just above the attacker (or at its foot when it stands above): within it, side to side.
+      const fa = frame({ x: t.cx, y: t.cy }, attacker);
+      expect(fa.x > 0 && fa.x < 1, `${at}: over the attacker`).toBe(true);
+      for (const l of t.lines) {
+        expect(l.colour, at).toBe(COLOUR.block);
+        expect(l.width, at).toBeGreaterThan(2);
+        expect(l.width, at).toBeLessThan(4.5);
+        // From the blocker's foot (the edge facing its attacker) ...
+        const f = frame(l.points[0]!, boxes.get(l.blocker)!);
+        expect(Math.abs(f.x - 0.5), `${at}: from the middle of ${l.blocker}`).toBeLessThan(0.02);
+        expect(
+          Math.min(Math.abs(f.y), Math.abs(f.y - 1)),
+          `${at}: at ${l.blocker}'s edge`,
+        ).toBeLessThan(0.03);
+        // ... to the shield.
+        expect(Math.hypot(l.points.at(-1)!.x - t.cx, l.points.at(-1)!.y - t.cy), at).toBeLessThan(
+          0.5,
+        );
+      }
+      // Never over a name: not the shield, not a line.
+      for (const [id, b] of boxes) {
+        for (const p of ring(t))
+          expect(onName(p, b), `${at}: shield at ${p.x},${p.y} on ${id}'s name`).toBe(false);
+        for (const l of t.lines)
+          for (const p of l.points)
+            expect(onName(p, b), `${at}: line at ${p.x},${p.y} on ${id}'s name`).toBe(false);
+      }
+    }
+  }
+  /** Serra Angel blocked by Goblin Guide, Llanowar Elves and [n] more; White Knight by Grizzly Bears. */
+  function blockScene(n: number, viewerSeat: number) {
     const s = combatScript(2);
     const guide = s.board.battlefield.find((card) => card.id === "card:211")!;
-    const more = (n: number) =>
-      Array.from({ length: n }, (_, i) => ({ ...guide, id: `card:9${i}`, enteredAt: 900 + i }));
-    const board = (n: number) => {
-      const extra = more(n);
-      const combat = {
-        attackers: s.combat!.attackers,
-        blocks: [
-          ...s.combat!.blocks,
-          ...extra.map((x) => ({ blocker: x.id, attacker: "card:201" })),
-        ],
-      };
-      const battlefield = [...s.board.battlefield, ...extra];
-      return {
-        out: layout({ ...s.board, battlefield: inCombat(battlefield, combat) }, size),
-        view: (
-          <Board
-            battlefield={battlefield}
-            hand={s.board.hand}
-            viewerSeat={s.board.viewerSeat}
-            artUrl={art}
-            combat={combat}
-            stack={[]}
-          />
-        ),
-      };
+    const extra = Array.from({ length: n }, (_, i) => ({
+      ...guide,
+      id: `card:9${i}`,
+      enteredAt: 900 + i,
+    }));
+    const combat = {
+      attackers: s.combat!.attackers,
+      blocks: [...s.combat!.blocks, ...extra.map((x) => ({ blocker: x.id, attacker: "card:201" }))],
     };
-    const view = render(board(1).view);
-    for (const n of [1, 2, 3]) {
-      const many = board(n);
-      view.rerender(many.view);
-      const angel = clasps(view.container).filter((m) => m.attacker === "card:201");
-      expect(angel, `${n + 2} blockers: one clasp`).toHaveLength(1);
-      // A bar under each blocker, one on the attacker: forked.
-      expect(angel[0]!.bars, `${n + 2} blockers`).toBe(n + 2 + 1);
-      expect(angel[0]!.blockers).toHaveLength(n + 2);
-      // Only in the gap: no point of it on any card.
-      for (const m of clasps(view.container))
-        for (const p of claspPoints(m.el))
-          for (const [id, b] of many.out.boxes)
-            expect(inCard(p, b), `clasp of ${m.attacker} at ${p.x},${p.y} on ${id}`).toBe(false);
-      // The Knight's own clasp is untouched.
-      expect(clasps(view.container).filter((m) => m.attacker === "card:202")).toHaveLength(1);
+    const battlefield = [...s.board.battlefield, ...extra];
+    return {
+      boxes: layout({ ...s.board, viewerSeat, battlefield: inCombat(battlefield, combat) }, size)
+        .boxes,
+      view: (
+        <Board
+          battlefield={battlefield}
+          hand={s.board.hand}
+          viewerSeat={viewerSeat}
+          artUrl={art}
+          combat={combat}
+          stack={[]}
+        />
+      ),
+    };
+  }
+
+  it("F-0188-A: one blue tether per fight, its lines meeting at one shield clear of every name; 1-5 blockers, both seats", () => {
+    for (const seat of [1, 2]) {
+      const view = render(blockScene(0, seat).view);
+      for (const n of [0, 1, 2, 3]) {
+        const many = blockScene(n, seat);
+        view.rerender(many.view);
+        const what = `seat ${seat}, ${n + 2} blockers`;
+        const angel = blockTethers(view.container).filter((m) => m.attacker === "card:201");
+        expect(angel, `${what}: one tether`).toHaveLength(1);
+        expect(angel[0]!.blockers, what).toHaveLength(n + 2);
+        expect(angel[0]!.lines, what).toHaveLength(n + 2);
+        // The Knight's one-on-one tether: one line, one shield.
+        const knight = blockTethers(view.container).filter((m) => m.attacker === "card:202");
+        expect(knight, what).toHaveLength(1);
+        expect(knight[0]!.lines, what).toHaveLength(1);
+        checkTethers(view.container, many.boxes, what);
+        // The shield sits just above the lower card of the fight: its ring
+        // touches that card's top edge.
+        for (const t of blockTethers(view.container)) {
+          const lower =
+            frame({ x: t.cx, y: t.cy }, many.boxes.get(t.attacker)!).y < 0
+              ? [t.attacker]
+              : t.blockers;
+          const gapTo = Math.min(
+            ...lower.map((id) => {
+              const b = many.boxes.get(id)!;
+              const top = pointOn(b, TAPPED_ORIGIN, 0.5, 0).y;
+              return Math.abs(top - (t.cy + t.halo));
+            }),
+          );
+          expect(gapTo, `${what}: ${t.attacker}'s shield just above its lower card`).toBeLessThan(
+            3,
+          );
+        }
+      }
+      view.unmount();
     }
-    expect(view.container.querySelectorAll("[data-swords], .bf-swords-count")).toHaveLength(0);
+    expect(document.querySelectorAll("[data-swords], .bf-swords-count, [data-clasp]")).toHaveLength(
+      0,
+    );
   });
 
-  it("F-0186-G (F-0066-D): a blue clasp for each blocked attacker; no arrow to blockers; pointing brightens its clasp", () => {
+  it("F-0188-B (F-0066-D): no arrow to blockers; pointing at a fight brightens its tether and dims the rest", () => {
     const c = render(scene(2)).container;
     // Serra Angel is blocked by Goblin Guide and Llanowar Elves, White
-    // Knight by Grizzly Bears: one clasp each, all combat long.
+    // Knight by Grizzly Bears: one tether each, all combat long.
     expect(
-      clasps(c)
+      blockTethers(c)
         .map((m) => `${m.attacker}x${m.blockers.join("+")}`)
         .sort(),
     ).toEqual(["card:201xcard:211+card:212", "card:202xcard:213"]);
-    expect(clasps(c).every((m) => !m.hot && !m.dim)).toBe(true);
-    // Blue (the block colour), one width; forked for two, straight for one.
-    expect(new Set(clasps(c).map((m) => m.colour))).toEqual(new Set([COLOUR.block]));
-    expect(new Set(clasps(c).map((m) => m.width)).size).toBe(1);
+    expect(blockTethers(c).every((m) => !m.hot && !m.dim)).toBe(true);
     const out = layout(
       {
         ...combatScript(2).board,
@@ -1087,14 +1188,9 @@ describe("Board lines and effects", () => {
       },
       size,
     );
-    expect(clasps(c).find((m) => m.attacker === "card:201")!.bars).toBe(3);
-    expect(clasps(c).find((m) => m.attacker === "card:202")!.bars).toBe(2);
-    for (const m of clasps(c))
-      for (const p of claspPoints(m.el))
-        for (const [id, b] of out.boxes)
-          expect(inCard(p, b), `clasp of ${m.attacker} at ${p.x},${p.y} on ${id}`).toBe(false);
+    checkTethers(c, out.boxes, "scene 2");
     // Pointing at the Angel: no arrow (no attack line, no block line), its
-    // clasp brightens, the Knight's dims, its blockers light up blue.
+    // tether brightens, the Knight's dims, its blockers light up blue.
     const angel = c.querySelector('[data-object-id="card:201"]')!;
     expect(angel.getAttribute("data-aims")).toBe("player:1");
     fireEvent.pointerEnter(angel);
@@ -1102,12 +1198,12 @@ describe("Board lines and effects", () => {
     expect(lines(c, "block")).toEqual([]);
     expect(angel.getAttribute("data-aimed")).toBe("true");
     expect(
-      clasps(c)
+      blockTethers(c)
         .filter((m) => m.hot)
         .map((m) => m.attacker),
     ).toEqual(["card:201"]);
     expect(
-      clasps(c)
+      blockTethers(c)
         .filter((m) => m.dim)
         .map((m) => m.attacker),
     ).toEqual(["card:202"]);
@@ -1117,15 +1213,15 @@ describe("Board lines and effects", () => {
     expect(lit.sort()).toEqual(["card:211", "card:212"]);
     fireEvent.pointerLeave(angel);
     expect(c.querySelectorAll("[data-pointed-blocker]")).toHaveLength(0);
-    expect(clasps(c).every((m) => !m.hot && !m.dim)).toBe(true);
-    // White Knight, blocked by Grizzly Bears: its clasp, still no arrow.
+    expect(blockTethers(c).every((m) => !m.hot && !m.dim)).toBe(true);
+    // White Knight, blocked by Grizzly Bears: its tether, still no arrow.
     fireEvent.pointerEnter(c.querySelector('[data-object-id="card:202"]')!);
-    expect(lines(c, "attack")).toEqual(["card:203>card:215"]);
     expect(
-      clasps(c)
+      blockTethers(c)
         .filter((m) => m.hot)
         .map((m) => m.attacker),
     ).toEqual(["card:202"]);
+    expect(lines(c, "attack")).toEqual(["card:203>card:215"]);
   });
 
   it("a line that goes fades out over 160 ms, outside the lines' count; with reduced motion it just goes", () => {
@@ -1574,14 +1670,16 @@ describe("Board lines and effects", () => {
     expect(c.querySelector("[data-attacked-player]")!.textContent).toBe("299 attacking");
     expect(lines(c, "attack")).toEqual([]);
     // Spec 0066: the blocked one answers too -- no arrow, its fight's
-    // clasp brightens (spec 0186).
+    // tether brightens (spec 0188).
     const blocked = c.querySelector('[data-object-id="card:5000"]')!;
     expect(blocked.getAttribute("data-aims")).toBe("player:1");
-    expect(c.querySelectorAll("[data-clasp]")).toHaveLength(1);
+    expect(c.querySelectorAll("[data-block-tether]")).toHaveLength(1);
     fireEvent.pointerEnter(blocked);
     expect(lines(c, "attack")).toEqual([]);
     expect(lines(c, "block")).toEqual([]);
-    expect(c.querySelector("[data-clasp]")!.classList.contains("bf-clasp-hot")).toBe(true);
+    expect(c.querySelector("[data-block-tether]")!.classList.contains("bf-block-tether-hot")).toBe(
+      true,
+    );
   });
 
   it("a creature a spell killed waits for its burst before it leaves", () => {

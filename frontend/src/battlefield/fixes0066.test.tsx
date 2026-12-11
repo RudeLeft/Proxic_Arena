@@ -261,8 +261,8 @@ describe('"Still to pay" keeps its size until it goes (F-0066-E)', () => {
   });
 });
 
-describe("the block clasps fade when combat ends (P10-R1; spec 0186)", () => {
-  it("each clasp goes over 160 ms, outside the clasps' count", () => {
+describe("the block tethers fade when combat ends (P10-R1; spec 0188)", () => {
+  it("each tether goes over 160 ms, outside the tethers' count", () => {
     vi.useFakeTimers();
     const s2 = combatScript(2);
     const props = {
@@ -272,14 +272,16 @@ describe("the block clasps fade when combat ends (P10-R1; spec 0186)", () => {
       artUrl: art,
     };
     const view = render(<Board {...props} combat={s2.combat} />);
-    expect(view.container.querySelectorAll("[data-clasp]")).toHaveLength(2);
+    expect(view.container.querySelectorAll("[data-block-tether]")).toHaveLength(2);
     view.rerender(<Board {...props} combat={null} />);
-    expect(view.container.querySelectorAll("[data-clasp]")).toHaveLength(0);
-    expect(view.container.querySelectorAll(".bf-line-out[data-clasp-leaving]")).toHaveLength(2);
+    expect(view.container.querySelectorAll("[data-block-tether]")).toHaveLength(0);
+    expect(view.container.querySelectorAll(".bf-line-out[data-block-tether-leaving]")).toHaveLength(
+      2,
+    );
     act(() => {
       vi.advanceTimersByTime(paced(160) + 10);
     });
-    expect(view.container.querySelectorAll("[data-clasp-leaving]")).toHaveLength(0);
+    expect(view.container.querySelectorAll("[data-block-tether-leaving]")).toHaveLength(0);
     // Pointing at nothing does not leave a mark behind either.
     fireEvent.pointerLeave(view.container);
   });

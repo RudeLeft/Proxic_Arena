@@ -1104,12 +1104,12 @@ test("lines and combat effects follow the game (Amendments 4 and 7)", async ({ p
       `${what}: no badges`,
     ).toBe(0);
     const leadOf = (id: string) => expected.slots.find((s) => s.ids.includes(id))!.ids[0]!;
-    // Spec 0186 (D8b): every fighting pair, as drawn (one per pile and
-    // blocker), all combat long: tied by its attacker's blue clasp when the
+    // Spec 0186 (D8b), 0188: every fighting pair, as drawn (one per pile and
+    // blocker), all combat long: tied by its attacker's blue tether when the
     // blocker stands in line with it, else its block line.
     const pairs = new Set(blocks.map((b) => `${leadOf(b.attacker)}x${leadOf(b.blocker)}`));
     const tied = await page.evaluate(() => [
-      ...[...document.querySelectorAll<SVGGElement>("[data-clasp]")].flatMap((m) =>
+      ...[...document.querySelectorAll<SVGGElement>("[data-block-tether]")].flatMap((m) =>
         m.dataset.blockers!.split(" ").map((b) => [m.dataset.attacker!, b] as const),
       ),
       ...[...document.querySelectorAll<SVGGElement>('[data-line="block"]')].map(
@@ -1118,7 +1118,7 @@ test("lines and combat effects follow the game (Amendments 4 and 7)", async ({ p
     ]);
     expect(
       new Set(tied.map(([a, b]) => `${leadOf(a)}x${leadOf(b)}`)),
-      `${what}: a clasp or a block line per fight`,
+      `${what}: a tether or a block line per fight`,
     ).toEqual(pairs);
     expect(tied.length, `${what}: each fight tied once`).toBe(pairs.size);
     const attackers = scene.combat?.attackers ?? [];
@@ -1127,7 +1127,7 @@ test("lines and combat effects follow the game (Amendments 4 and 7)", async ({ p
       const firstOf = new Map<string, string>();
       for (const a of attackers) {
         if (leadOf(a.id) !== lead) continue;
-        // Spec 0066: a blocked attacker has no arrow (its fights are tied by its clasp, spec 0186).
+        // Spec 0066: a blocked attacker has no arrow (its fights are tied by its tether, spec 0188).
         const ends = blockedIds.has(a.id) ? [] : [aimKey(a.target)];
         for (const to of ends) {
           const key = to.startsWith("player:") ? to : leadOf(to);

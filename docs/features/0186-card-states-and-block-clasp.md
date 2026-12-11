@@ -35,7 +35,8 @@ replaces), Phase 10 A-12 (a blocker stands in line with its attacker).
   clasp in the gap between them ties the pair: a bar under the blocker, a stem, a bar at the
   attacker. Two or more blockers on one attacker fork into one stem. It is still (no motion),
   never over a card, brightens when either card is pointed at (the others dim), and fades when
-  combat ends. It replaces the shield-and-swords marks and their number. A blocker not in line
+  combat ends. It replaces the shield-and-swords marks and their number. (Replaced by spec 0188's blue
+  tether, Decision 56.) A blocker not in line
   with its attacker (one blocking several) keeps its block line.
 - **Spoken label.** The states are said in the card's label too ("goaded by you").
 

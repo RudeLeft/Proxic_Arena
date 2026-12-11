@@ -1,15 +1,17 @@
 // Spec 0186 (Phase 12 Standard 6 step e; Decisions 49-52) -- the states the
-// game now sends, and the blue block clasp, in a real game page on the real
-// server (TEST-003):
+// game now sends, and (spec 0188, Decision 56) the blue block tether, in a
+// real game page on the real server (TEST-003):
 //
 //  - a permanent's `states` as sigils in its left column: can't attack or
 //    block, goaded (naming who), borrowed (crimson, naming the owner and how
 //    long), Class level with its number, leaves at end of turn;
 //  - pointing at the borrowed sigil (a real mouse move): its note says whose
 //    it is and for how long, on each page in that page's own words;
-//  - a blue clasp ties each blocked attacker to its blockers, forked for
-//    two; pointing at an attacker brightens its clasp and dims the other;
-//    no shield-and-swords mark anywhere.
+//  - a blue tether ties each blocked attacker to its blockers: a line from
+//    each blocker's foot to one small blue shield just above the attacker,
+//    never over a card's name, on both pages (each sees the fight from its
+//    own side); pointing at an attacker brightens its tether and dims the
+//    other; no clasp, no shield-and-swords mark anywhere.
 //
 // What the worker sends was proven by its own tests (States0186Test) and the
 // Mechanics Lab (check-states.py: Pacifism, Act of Treason, a goad and its
@@ -73,7 +75,9 @@ function relay(page: Page) {
     .then(() => r);
 }
 
-test("0186: states as sigils with their notes; the blue block clasp", async ({ browser }) => {
+test("0186: states as sigils with their notes; 0188: the blue block tether", async ({
+  browser,
+}) => {
   test.setTimeout(240_000);
   const hostContext = await browser.newContext({ viewport: { width: 1920, height: 1080 } });
   const host = await hostContext.newPage();
@@ -125,7 +129,7 @@ test("0186: states as sigils with their notes; the blue block clasp", async ({ b
     const them = h.seat;
     const theirName = players.find((p) => p.seat === them)!.name;
     const yourName = players.find((p) => p.seat === you)!.name;
-    const A1 = "card:9601"; // blocked by two: a forked clasp
+    const A1 = "card:9601"; // blocked by two: two lines into one shield
     const A2 = "card:9602"; // blocked by one
     const B1 = "card:9701";
     const B2 = "card:9702";
@@ -209,29 +213,84 @@ test("0186: states as sigils with their notes; the blue block clasp", async ({ b
     }
     await expect(card(guest, CLASS).locator(".bf-sigil-n")).toHaveText("2");
 
-    // The clasps: one per blocked attacker, forked for two; no swords.
+    // The tethers (spec 0188): one per blocked attacker, a line per blocker
+    // into one blue shield, clear of every card's name; no clasp, no swords.
     for (const page of [guest, host]) {
-      await expect(page.locator("[data-clasp]")).toHaveCount(2);
-      await expect(page.locator("[data-swords], .bf-swords-mark")).toHaveCount(0);
-      expect(
-        await page
-          .locator(`[data-clasp][data-attacker="${A1}"]`)
-          .getAttribute("data-blockers")
-          .then((b) => b!.split(" ").sort()),
-      ).toEqual([B1, B2]);
+      const who = page === guest ? "guest" : "host";
+      await expect(page.locator("[data-block-tether]")).toHaveCount(2);
+      await expect(page.locator("[data-clasp], [data-swords], .bf-swords-mark")).toHaveCount(0);
+      const one = page.locator(`[data-block-tether][data-attacker="${A1}"]`);
+      expect(await one.getAttribute("data-blockers").then((b) => b!.split(" ").sort())).toEqual([
+        B1,
+        B2,
+      ]);
+      await expect(one.locator(".bf-block-tether-line")).toHaveCount(2);
+      await expect(
+        page.locator(`[data-block-tether][data-attacker="${A2}"] .bf-block-tether-line`),
+      ).toHaveCount(1);
+      // Measured once the cards have glided into line. Drawn and arrived
+      // (not held at nothing).
+      await still(page);
+      await expect
+        .poll(() =>
+          page
+            .locator(".bf-block-tether-in")
+            .evaluateAll((els) => els.map((e) => Number(getComputedStyle(e).opacity))),
+        )
+        .toEqual([1, 1]);
+      for (const [attacker, blockers] of [
+        [A1, [B1, B2]],
+        [A2, [B3]],
+      ] as const) {
+        const shield = (await page
+          .locator(
+            `[data-block-tether][data-attacker="${attacker}"] .bf-block-tether-shield circle`,
+          )
+          .first()
+          .boundingBox())!;
+        const sc = { x: shield.x + shield.width / 2, y: shield.y + shield.height / 2 };
+        const rad = shield.width / 2;
+        // Canvas 14: about 9 px (11 with its dark ring) at 1920x1080.
+        expect(rad, `${who}: ${attacker} shield size`).toBeGreaterThan(8);
+        expect(rad, `${who}: ${attacker} shield size`).toBeLessThan(14);
+        // In the gap by its attacker: between the attacker and its blockers.
+        const a = (await card(page, attacker).boundingBox())!;
+        expect(sc.x, `${who}: over ${attacker}`).toBeGreaterThan(a.x);
+        expect(sc.x, `${who}: over ${attacker}`).toBeLessThan(a.x + a.width);
+        const bTop = Math.min(
+          ...(await Promise.all(blockers.map((b) => card(page, b).boundingBox()))).map((b) => b!.y),
+        );
+        const attackerBelow = a.y > bTop;
+        expect(
+          Math.abs(sc.y - (attackerBelow ? a.y : a.y + a.height)),
+          `${who}: ${attacker}'s shield at its edge facing the blockers`,
+        ).toBeLessThan(rad + 10);
+        // Never over a name: every name bar on the table stays clear of it.
+        for (const id of [attacker, ...blockers]) {
+          const bar = (await card(page, id).locator(".bf-bar-top").boundingBox())!;
+          const nx = Math.max(bar.x, Math.min(sc.x, bar.x + bar.width));
+          const ny = Math.max(bar.y, Math.min(sc.y, bar.y + bar.height));
+          expect(
+            Math.hypot(sc.x - nx, sc.y - ny),
+            `${who}: ${attacker}'s shield clear of ${id}'s name`,
+          ).toBeGreaterThanOrEqual(rad - 0.5);
+        }
+      }
     }
-    await shot(guest, "1-guest-states-and-clasps.png");
-    await shot(host, "2-host-states-and-clasps.png");
+    await shot(guest, "1-guest-states-and-tethers.png");
+    await shot(host, "2-host-states-and-tethers.png");
 
-    // Pointing at the attacker with two blockers: its clasp brightens, the other dims.
+    // Pointing at the attacker with two blockers: its tether brightens, the other dims.
     const a1 = (await card(guest, A1).boundingBox())!;
     await guest.mouse.move(a1.x + a1.width * 0.2, a1.y + a1.height / 2);
-    await expect(guest.locator(`[data-clasp][data-attacker="${A1}"]`)).toHaveClass(
-      /bf-clasp-hot/,
+    await expect(guest.locator(`[data-block-tether][data-attacker="${A1}"]`)).toHaveClass(
+      /bf-block-tether-hot/,
       QUICK,
     );
-    await expect(guest.locator(`[data-clasp][data-attacker="${A2}"]`)).toHaveClass(/bf-clasp-dim/);
-    await shot(guest, "3-guest-clasp-pointed.png");
+    await expect(guest.locator(`[data-block-tether][data-attacker="${A2}"]`)).toHaveClass(
+      /bf-block-tether-dim/,
+    );
+    await shot(guest, "3-guest-tether-pointed.png");
     await guest.mouse.move(5, 5);
 
     // Pointing at the borrowed sigil: whose it is, and for how long.

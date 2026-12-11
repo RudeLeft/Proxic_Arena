@@ -1,7 +1,7 @@
 // Spec 0069 -- the looks of the board's arrows and marks: the molten attack
 // blade (A2), the gold beam of a spell or ability with its ripple and sparks
 // on what it targets (T4 + L3). (The shield-and-steel block mark, B4, gave
-// way to the blue clasp, spec 0186.) All motion is CSS or SVG animation (nothing per frame in
+// way to the blue tether, spec 0188.) All motion is CSS or SVG animation (nothing per frame in
 // script); with "reduce motion" each is a still picture.
 import type { ReactNode } from "react";
 import { bladePath, pathOf, routeAt, type Route } from "./effects";
