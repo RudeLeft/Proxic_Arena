@@ -680,3 +680,8 @@ lines (spec 0181b); the close-up's "Damage (removed at cleanup)" line in orange 
 block clasp (Decision 51 D8b, spec 0186) is to be reworked: research and a canvas (Canvas 14) first,
 then the owner's pick, then a spec. Blockers keep lining up with their attacker and their blue rims
 until then.
+
+**Owner, by prompt, 2026-12-11 (Canvas 14):** "A: blue tether". The clasp is replaced by a short blue
+line from the foot of each blocker down to its attacker, the lines meeting at a small blue shield in
+the gap just above the attacker. It works the same for one, two or three blockers; the blue and
+orange rims, the centre sigils, the line-up and the point-to-brighten stay. Built as spec 0188.

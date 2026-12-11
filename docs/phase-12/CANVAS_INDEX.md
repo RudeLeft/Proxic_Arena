@@ -25,6 +25,7 @@ Canvas files are on the owner's PC in `local/notes/phase-12/canvases/` (Decision
 | Canvas 12 | v2 | `canvas-12-v2-card-info.html`, link https://claude.ai/artifact/QCqgGWdmbsivt15M97EczD (picture: `canvas-12-v2.png`) | D2 before/after, evasion pictures, D3 tabs, D4 the owner's damage rule, D5, D6, D7 naming, D8 combat/stolen | D2 **all six**, evasion **a**, D3 **plain +**, D4 **A**, D5 **Power and toughness**, D6 **yes** (Decision 50); D7 naming and D8 to v3 |
 | Canvas 12 | v3 | `canvas-12-v3-card-info.html`, link https://claude.ai/artifact/K71U2Z4AjWWZbETezrCNuS (picture: `canvas-12-v3.png`) | Naming map, every word on a card, blocks, borrowed cards | Names **A, Sigils**; D8a **the one system**; D8b **A, blue clasp**; D8c **sigil only** (Decision 51) |
 | Canvas 13 | v1 | `canvas-13-may-trigger.html`, link https://claude.ai/artifact/AxGMZSPwLqHfK8KKmo9itA (picture: `canvas-13.png`) | A "you may" trigger with a target: the rules' order vs asking up front | **A, keep the rules' order** (Decision 53) |
+| Canvas 14 | v1 | `canvas-14-block-look.html`, link https://claude.ai/artifact/EXZZ86TNmDBWAELyNngCvi | How a block looks: five replacements for the clasp | **A, blue tether** (Decision 56) |
 
 Next free number: Canvas 14. Numbers are never reused; a revised canvas is "Canvas N v2" and the
 old version is kept.
