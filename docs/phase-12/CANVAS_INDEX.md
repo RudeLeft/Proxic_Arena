@@ -19,6 +19,7 @@ Canvas files are on the owner's PC in `local/notes/phase-12/canvases/` (Decision
 | Canvas 10 | v2 | `canvas-10-v2-clicks.html`, link https://claude.ai/artifact/Kpfm6MHWGSqCvHpQd9fp5V (pictures: `canvas-10-v2-q1..q3.png`) | Q1 on a crowded table; Q2 gem / seal / crest numbers; Q4 finish a damage split a/b/c | Q2 **a, gold gem** (Decision 36); Q1 and Q4 asked again on v3 |
 | Canvas 10 | v3 | `canvas-10-v3-clicks.html`, link https://claude.ai/artifact/YP2NoMh2WHNFi6xve9qHsF (pictures: `canvas-10-v3-q1.png`, `canvas-10-v3-q4.png`, `canvas-10-v4-q4.png`) | Q1 the notch on any edge, same gap; Q4 v3 option C drawn; Q4 v4 the owner's click-to-assign | Q1 **a** (Decision 35); Q4 v4 **a, orange damage gem** (Decision 38) |
 | Canvas 10 | v4 | `canvas-10-v4-clicks.html`, link https://claude.ai/artifact/SHoo5Q9fQU3ggDWhhYLJHa (picture: `canvas-10-v4.png`) | D10 ordering in a window; what D8 (the action pop-up) was | D10 **a, click in order** (Decision 42); D8 **A** (Decision 43) |
+| Canvas 11 | v1 | `canvas-11-casting-stack.html`, link https://claude.ai/artifact/1DAS9ukqvQiW7vRmc5daEP (picture: `canvas-11.png`) | Gate 7a casting and the stack: today's snap, fade and pile (real film), E0 bugs, E1-E7 | E2 **B**, E3 **A** + magenta edge, E5 **A**, E6 **C** (Decision 46); E1, E4, E7 to v2 |
 
-Next free number: Canvas 11. Numbers are never reused; a revised canvas is "Canvas N v2" and the
+Next free number: Canvas 12. Numbers are never reused; a revised canvas is "Canvas N v2" and the
 old version is kept.

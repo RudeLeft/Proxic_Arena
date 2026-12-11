@@ -504,3 +504,26 @@ very confusing to know what is happening."
   questions, then a standard. Keep: the big casting card the mana pops into, and the floating while
   casting. Fix: the snap into the stack after paying, the focus/defocus fade, the disconnected flow,
   and confusion when several items pile up.
+
+## Decision 46 — Gate 7a, Canvas 11: E2, E3, E5, E6 answered
+
+**Owner, by prompt, 2026-12-11 (Canvas 11).**
+- **E2 B, no fades:** nothing fades or jumps when the pointer passes over the stack. The big card
+  steps aside only when a stack card must be chosen (Counterspell's target). The stack keeps one size.
+- **E3 A, a readable cascade:** today's column, every strip saying whose it is and what it aims at
+  ("Pat's trigger → you"), every item's arrow drawn (the front one bright, the rest faint), and many
+  items folding into name bars with "+N". **Side question: magenta**: the other player's items on
+  the stack get a magenta edge instead of red, matching their aim.
+- **E5 A, the same card leaves:** a resolving spell's own card leaves for where it goes (Shock's spark
+  hits, then it glides to the graveyard; Hill Giant keeps its face on the way to its row; a countered
+  spell turns to ash), then the rest moves down.
+- **E6 C, their back turns in place:** the other player's card back rises beside the stack (never over
+  your spell), turns over where it is, and that same card settles into the stack.
+- **Asked again on Canvas 11 v2:**
+  - E1: the owner, "should it be a mix of A and B. I like the glide. I only say a mix of B because
+    what if there are cards on the stack and you are playing a dispel/cancel type card one on the
+    stack? Feel free to challenge this i just want to make sure we build a complete solution".
+  - E4: "I like option A can we improve the presentation of the two lines below the stack".
+  - E7: "It should stay like today but can we improve/align the mana payment method to closer match
+    the big card payment style".
+- **E0** (plain bugs) is fixed whatever is chosen.
