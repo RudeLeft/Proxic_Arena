@@ -488,3 +488,19 @@ the notch pointing at it, by Decision 35's placement order and gap, and always s
 
 **Owner, by prompt, 2026-12-11:** "Approve Gate 6." Standard 4 (clicks and choices) as written, with
 Decision 43. Built in steps, windows pointing at their card first; each release asked separately.
+
+## Decision 45 — Side gate 7a: casting and the stack
+
+**Owner, in chat, 2026-12-11:** "Can we add a side gate maybe 7a or something. I want a full research
+task done on the card casting and stack. Overall i love the big card the mana pops into to cast it. I
+mostly like the stack but i probably could use improvement. The casting and stack components do not
+seem to mesh well. when casting a spell it floats which i like and once you pay for its mana cost it
+awkwardly snaps into the stack. sometimes the stack focuses then defocuses the card with a weird fade
+effect. The whole casting to stack flow feels disconnected. I want a full review of both playing a
+card and how it integrates into the stack. When multiple cards start piling into the stack it can get
+very confusing to know what is happening."
+- Gate 7a is added between Gates 6 and 7: research (playing a card from hand to resolution, the stack
+  and its many-items states, the hand-off between them, both players' views), then a canvas and
+  questions, then a standard. Keep: the big casting card the mana pops into, and the floating while
+  casting. Fix: the snap into the stack after paying, the focus/defocus fade, the disconnected flow,
+  and confusion when several items pile up.
