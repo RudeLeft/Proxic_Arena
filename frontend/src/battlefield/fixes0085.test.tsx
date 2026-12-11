@@ -449,10 +449,12 @@ describe("F-0085-C · Run Amok: trample rises and settles over the ATTACKING wor
 
 // Spec 0178 (Decision 50) replaces 0085's fold: too many fold into one "+N" at
 // the top, "more abilities" first, then what it is, then combat, then
-// counters, then can't / must; protection and survival fold last.
+// counters, then can't / must; protection and survival fold last. One
+// column only: an attacking card holds two pieces (one below the strip, one
+// above), a card with nothing in the middle three.
 describe("F-0085-D · a crowded small attacking card: protection stays, combat folds before counters", () => {
   const room = { pile: false, mana: false, state: true, zzz: false };
-  it("a counter, red protection, hexproof, the hexagon and trample: trample and the counter fold, protection stays", () => {
+  it("a counter, red protection, hexproof, the hexagon and trample: all but one survival sigil fold", () => {
     const holder = document.body.appendChild(document.createElement("div"));
     holder.className = "gs-popouts";
     const view = render(
@@ -468,48 +470,49 @@ describe("F-0085-D · a crowded small attacking card: protection stays, combat f
       />,
     );
     const c = view.container;
-    expect(c.querySelector('[data-mark="kw:protection from red"]')).toBeTruthy();
-    expect(c.querySelector('[data-mark="kw:hexproof"]')).toBeTruthy();
-    expect(c.querySelector('[data-mark="indestructible"]')).toBeTruthy();
+    // One column beside the strip: one piece below it, the "+N" above.
+    const survival = ["kw:protection from red", "kw:hexproof", "indestructible"].filter((k) =>
+      c.querySelector(`[data-mark="${k}"]`),
+    );
+    expect(survival).toHaveLength(1);
     expect(c.querySelector('[data-mark="kw:trample"]')).toBeNull();
     expect(c.querySelector('[data-counter="P1P1"]')).toBeNull();
     const more = c.querySelector<HTMLElement>('[data-counter="more"]')!;
-    expect(more.querySelector(".bf-badge-n")?.textContent).toBe("+2");
+    expect(more.querySelector(".bf-badge-n")?.textContent).toBe("+4");
     // The "+N" is the column's top piece.
     const pieces = [...c.querySelectorAll<HTMLElement>(".bf-badge-at")];
     expect(pieces[pieces.length - 1]!.contains(more)).toBe(true);
     // Pointing at it lists what folded.
     fireEvent.pointerEnter(more.closest(".bf-badge-at")!);
     const note = holder.querySelector(".bf-sigil-note")!;
-    expect(note.textContent).toContain("Two more");
+    expect(note.textContent).toContain("Four more");
     expect(note.textContent).toContain("Trample");
     expect(note.textContent).toContain("Two +1/+1 counters");
     view.unmount();
     holder.remove();
   });
 
-  it("a counter, two protections, trample and haste: all fit; haste is never in the column", () => {
+  it("a counter, hexproof, trample and haste: all fit; haste is never in the column", () => {
     const view = render(
       <CardBadges
         card={card("card:1", 1, "Grizzly Bears", {
           counters: [{ name: "P1P1", count: 1 }],
-          keywords: ["Hexproof", "Protection from red", "Trample", "Haste"],
+          keywords: ["Hexproof", "Trample", "Haste"],
           gained: ["Trample", "Haste"],
         })}
         pile={false}
-        room={room}
+        room={{ ...room, state: false }}
       />,
     );
     const c = view.container;
     expect(c.querySelector('[data-counter="P1P1"]')).toBeTruthy();
     expect(c.querySelector('[data-mark="kw:hexproof"]')).toBeTruthy();
-    expect(c.querySelector('[data-mark="kw:protection from red"]')).toBeTruthy();
     expect(c.querySelector('[data-mark="kw:trample"]')).toBeTruthy();
     expect(c.querySelector('[data-sigil="haste"]')).toBeNull();
     expect(c.querySelector('[data-counter="more"]')).toBeNull();
   });
 
-  it("two kinds of counter, two protections and trample: trample folds before any counter", () => {
+  it("two kinds of counter, hexproof, trample and menace: both fold before any counter", () => {
     const view = render(
       <CardBadges
         card={card("card:1", 1, "Grizzly Bears", {
@@ -517,33 +520,35 @@ describe("F-0085-D · a crowded small attacking card: protection stays, combat f
             { name: "P1P1", count: 1 },
             { name: "STUN", count: 1 },
           ],
-          keywords: ["Hexproof", "Protection from red", "Trample"],
-          gained: ["Trample"],
+          keywords: ["Hexproof", "Trample", "Menace"],
+          gained: ["Trample", "Menace"],
         })}
         pile={false}
-        room={room}
+        room={{ ...room, state: false }}
       />,
     );
     const c = view.container;
     expect(c.querySelector('[data-counter="P1P1"]')).toBeTruthy();
+    expect(c.querySelector('[data-counter="STUN"]')).toBeTruthy();
     expect(c.querySelector('[data-mark="kw:trample"]')).toBeNull();
+    expect(c.querySelector('[data-mark="kw:menace"]')).toBeNull();
     expect(c.querySelector('[data-mark="kw:hexproof"]')).toBeTruthy();
-    expect(c.querySelector('[data-mark="kw:protection from red"]')).toBeTruthy();
+    expect(c.querySelector('[data-counter="more"] .bf-badge-n')?.textContent).toBe("+2");
   });
 
   it("many combat abilities and every protection: never a protection sigil folded before them", () => {
     const view = render(
       <CardBadges
         card={card("card:1", 1, "Grizzly Bears", {
-          keywords: ["Hexproof", "Protection from black", "Ward {1}"],
+          keywords: ["Hexproof", "Protection from black"],
           gained: ["Flying", "Trample", "Haste", "Lifelink", "Menace", "Reach"],
         })}
         pile={false}
-        room={room}
+        room={{ ...room, state: false }}
       />,
     );
     const c = view.container;
-    for (const key of ["kw:hexproof", "kw:protection from black", "kw:ward {1}"])
+    for (const key of ["kw:hexproof", "kw:protection from black"])
       expect(c.querySelector(`[data-mark="${key}"]`), key).toBeTruthy();
     // Five combat sigils (haste is not one in the column): all in the "+5".
     expect(c.querySelector('[data-counter="more"] .bf-badge-n')?.textContent).toBe("+5");

@@ -563,9 +563,11 @@ describe("F-0080-F · a click hurries it; reduce motion keeps the marks; marks n
 
   it("every square fits between the bottom bar and the name bar, clear of the state word", () => {
     const room = { pile: false, mana: false, state: true, zzz: false, zone: false };
-    // Tapped, folded counters ("··· N"), phased out, a shield and indestructible.
-    const placed = placeBadges([0.15, MARK_H, MARK_H, MARK_H], room);
+    // Tapped, a counter and a square: spec 0178's one column holds them, one
+    // each side of the strip; a third piece does not fit (it folds).
+    const placed = placeBadges([0.15, MARK_H], room);
     expect(placed).not.toBeNull();
+    expect(placeBadges([0.15, MARK_H, MARK_H], room)).toBeNull();
     for (const [i, at] of placed!.entries()) {
       const h = i < 1 ? 0.15 : MARK_H;
       expect(at.y).toBeGreaterThanOrEqual(BADGE_FLOOR);

@@ -1966,8 +1966,9 @@ img.bf-makes-pip {
    the card is. Sizes follow --card-h, as on the canvas. Where each stands
    is CardBadges.placeBadges: up the column, stepping over the middle strip
    and the zZz (or haste), below the name (or a pile's x N), above a
-   land's mana symbols, then a second column to the right -- so a badge
-   never covers anything, nor is covered. The columns span the card's
+   land's mana symbols -- one column only (spec 0178: the rest fold into
+   the "+N" at its top) -- so a badge never covers anything, nor is
+   covered. The column spans the card's
    height; each badge sits at its height by its margin below. Pointing at
    one shows its own note (spec 0178, SigilParts); the card's click works through it (it
    is inside the card's button). */

@@ -262,7 +262,7 @@ describe("F-0178-E · too many fold into one '+N' at the top", () => {
       group,
       h: group === 1 ? BADGE_H : MARK_H,
     }));
-    const fit = fitColumn(items, { ...room, state: true, zzz: true }, MARK_H);
+    const fit = fitColumn(items, { ...room, state: true }, MARK_H);
     expect(fit.folded).toBeGreaterThan(0);
     const kept = items.filter((_, i) => fit.keep[i]).map((i) => i.group);
     // Whatever stays is never folded after something that went.
@@ -286,6 +286,62 @@ describe("F-0178-E · too many fold into one '+N' at the top", () => {
     const top = pieces[pieces.length - 1]!;
     expect(top.querySelector(".bf-badge-more .bf-badge-n")!.textContent).toMatch(/^\+\d$/);
     expect(view.container.querySelector('[data-mark="kw:hexproof"]')).toBeTruthy();
+  });
+
+  it("ONE left column (the Akroma example): the counter lowest, the '+N' its top, never a second column", () => {
+    // The real-game check's crowded Plains: a counter and eleven abilities.
+    const crowded = {
+      counters: [{ name: "P1P1", count: 2 }],
+      keywords: [
+        "Hexproof",
+        "Protection from red",
+        "Ward {2}",
+        "Flying",
+        "Menace",
+        "First Strike",
+        "Trample",
+        "Lifelink",
+        "Vigilance",
+        "Prowess",
+        "Exalted",
+      ],
+    };
+    for (const [drawnH, r] of [
+      [137, room],
+      [102, room],
+      [137, { ...room, state: true }],
+    ] as const) {
+      const view = render(<CardBadges card={crowded} pile={false} room={r} drawnH={drawnH} />);
+      expect(view.container.querySelectorAll(".bf-badge-col")).toHaveLength(1);
+      const pieces = [...view.container.querySelectorAll<HTMLElement>(".bf-badge-at")];
+      expect(pieces.length).toBeGreaterThan(1);
+      expect(pieces[pieces.length - 1]!.querySelector(".bf-badge-more")).toBeTruthy();
+      // Protection and survival fold last: they stay while anything else folds.
+      expect(view.container.querySelector('[data-mark="kw:hexproof"]')).toBeTruthy();
+      view.unmount();
+    }
+    // With room, the counter is the column's lowest piece (the catalog's ①).
+    const view = render(
+      <CardBadges
+        card={{ counters: [{ name: "P1P1", count: 2 }], keywords: ["Hexproof"] }}
+        pile={false}
+        room={room}
+        drawnH={137}
+      />,
+    );
+    const pieces = [...view.container.querySelectorAll<HTMLElement>(".bf-badge-at")];
+    expect(
+      pieces.map((p) =>
+        p
+          .querySelector("[data-counter], [data-mark]")!
+          .getAttribute(p.querySelector("[data-counter]") ? "data-counter" : "data-mark"),
+      ),
+    ).toEqual(["P1P1", "kw:hexproof"]);
+    // fitColumn puts everything it keeps in column 0.
+    const items = Array.from({ length: 9 }, (_, i) => ({ group: (i % 5) + 2, h: MARK_H }));
+    const fit = fitColumn(items, room, MARK_H);
+    expect(fit.folded).toBeGreaterThan(0);
+    expect(fit.placed.every((p) => p.column === 0)).toBe(true);
   });
 });
 

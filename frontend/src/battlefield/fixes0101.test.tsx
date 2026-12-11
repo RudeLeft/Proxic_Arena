@@ -498,9 +498,9 @@ describe("F-0101-E · printed combat abilities, all the time (spec 0178)", () =>
   });
 
   it("there before combat, no riser as it is declared, pops on the deathtouch hit; stays after combat", () => {
-    const hawk = card("card:60", 2, "Vampire Nighthawk", {
-      keywords: ["Flying", "Deathtouch", "Lifelink"],
-    });
+    // Spec 0178's one column holds two pieces beside the strip, so the
+    // attacker here has deathtouch alone (with three, two fold into "+2").
+    const hawk = card("card:60", 2, "Typhoid Rats", { keywords: ["Deathtouch"] });
     const kn = card("card:61", 1, "Benalish Knight", { keywords: ["First Strike"] });
     const view = render(draw([hawk, kn]));
     const dtOf = () =>
@@ -542,10 +542,6 @@ describe("F-0101-E · printed combat abilities, all the time (spec 0178)", () =>
     expect(calls.some((c) => c.element === dt2)).toBe(true);
     view.rerender(draw([hawk, kn]));
     expect(dtOf()?.dataset["leaving"]).toBeUndefined();
-    expect(cardMarks(hawk).map((x) => x.key)).toEqual([
-      "kw:flying",
-      "kw:deathtouch",
-      "kw:lifelink",
-    ]);
+    expect(cardMarks(hawk).map((x) => x.key)).toEqual(["kw:deathtouch"]);
   });
 });

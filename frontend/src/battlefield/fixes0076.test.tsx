@@ -277,11 +277,13 @@ describe("spec 0076 -- counters and the Ring-bearer as pictures", () => {
         expect(b.top).toBeLessThanOrEqual(roof + 1e-6);
         for (const [lo, hi] of bands) expect(b.y >= hi - 1e-6 || b.top <= lo + 1e-6).toBe(true);
       }
-      expect(Math.max(...at.map((b) => b.column))).toBeLessThan(2);
+      // Spec 0178: one left column, never a second.
+      expect(Math.max(...at.map((b) => b.column))).toBe(0);
       return at;
     };
     // The coordinator's case: an attacking card with four kinds -- every
-    // badge whole, the ATTACKING word clear, a second column to the right.
+    // badge whole, the strip clear. Spec 0178: one column, so one counter
+    // below the strip and the "+N" above it.
     const corpse = permanent({
       name: "Walking Corpse",
       seat: 2,
@@ -299,8 +301,9 @@ describe("spec 0076 -- counters and the Ring-bearer as pictures", () => {
       "attacking tapped",
     );
     const placed = clear(attacking, [STATE_BAND], BADGE_FLOOR, BADGE_ROOF);
-    expect(placed).toHaveLength(4);
-    expect(placed.map((b) => b.column)).toEqual([0, 0, 1, 1]);
+    expect(placed).toHaveLength(2);
+    expect(placed.map((b) => b.column)).toEqual([0, 0]);
+    expect(attacking.querySelector(".bf-badge-more .bf-badge-n")!.textContent).toBe("+3");
     // Tapped, came in this turn, a Ring-bearer too: over the zZz as well.
     const sick = permanent({
       tapped: true,
@@ -313,10 +316,10 @@ describe("spec 0076 -- counters and the Ring-bearer as pictures", () => {
     });
     const s = cardOf(draw([sick]), sick.id);
     expect(s.querySelector(".bf-zz")).not.toBeNull();
-    // Spec 0092: the zZz's box now sits above the state word, so with a
-    // state word one badge fits in each column (was two in the first); the
-    // third goes in "··· N", still covering nothing.
-    expect(clear(s, [STATE_BAND, ZZZ_BAND], BADGE_FLOOR, BADGE_ROOF)).toHaveLength(2);
+    // Spec 0092: the zZz's box sits above the strip, so with the strip one
+    // piece fits below it; spec 0178's one column: that piece is the "+N"
+    // (nothing fits beside it), still covering nothing.
+    expect(clear(s, [STATE_BAND, ZZZ_BAND], BADGE_FLOOR, BADGE_ROOF)).toHaveLength(1);
     // A pile: below its x N; a land: above its mana symbols.
     clear(lead, [], BADGE_FLOOR, BADGE_ROOF_PILE);
     clear(land, [], BADGE_FLOOR_MANA, BADGE_ROOF);

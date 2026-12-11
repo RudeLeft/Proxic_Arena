@@ -302,8 +302,12 @@ export const STATE_BAND: readonly [number, number] = stateBand();
 export const ZZZ_BAND: readonly [number, number] = [0.585, 0.855];
 /** A sector or sprocket word (top 38%, 0.1 tall + borders): gone since spec 0178 (they are sigils). */
 export const ZONE_BAND: readonly [number, number] = [0.5, 0.635];
-/** Columns, left to right: two always fit inside the card's width. */
-export const BADGE_COLUMNS = 2;
+/**
+ * Spec 0178 (Standard 6 item 3; the catalog's Akroma example) -- ONE left
+ * column: what does not fit up it folds into the "+N" at its top, never a
+ * second column to the right.
+ */
+export const BADGE_COLUMNS = 1;
 
 export interface BadgeRoom {
   pile: boolean;
@@ -319,9 +323,9 @@ export interface BadgeRoom {
 }
 
 /**
- * Each item's column and height off the bottom: up each column from the
- * floor, stepping over every band, then the next column to the right.
- * Null when they do not fit in BADGE_COLUMNS columns.
+ * Each item's column and height off the bottom: up the column from the
+ * floor, stepping over every band. Null when they do not all fit in it
+ * (BADGE_COLUMNS, one since spec 0178).
  */
 export function placeBadges(
   heights: readonly number[],

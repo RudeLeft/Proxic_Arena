@@ -132,8 +132,9 @@ test("0178: sigils in the left column, the +N, the middle strip, haste; no words
     const CROWDED = "card:9204";
     const TAPPED = "card:9205";
     const table: Frame[] = [
+      // Two sigils: the one column holds two beside the strip (spec 0178).
       creature(0, ATTACKER, you, {
-        keywords: ["Flying", "Deathtouch", "Lifelink"],
+        keywords: ["Flying", "Deathtouch"],
         attacking: true,
         tapped: true,
       }),
@@ -196,15 +197,24 @@ test("0178: sigils in the left column, the +N, the middle strip, haste; no words
       await expect(page.locator(".bf-badges[title]")).toHaveCount(0);
     }
 
-    // The attacker: flying, deathtouch, lifelink in order; the strip:
+    // The attacker: flying then deathtouch up the column; the strip:
     // attacking and tapped side by side.
     const attacker = card(guest, ATTACKER);
-    await expect(attacker.locator(".bf-badges [data-sigil]")).toHaveCount(3);
+    await expect(attacker.locator(".bf-badges [data-sigil]")).toHaveCount(2);
     expect(
       await attacker
         .locator(".bf-badges [data-sigil]")
         .evaluateAll((els) => els.map((e) => (e as HTMLElement).dataset.sigil)),
-    ).toEqual(["flying", "deathtouch", "lifelink"]);
+    ).toEqual(["flying", "deathtouch"]);
+    // Spec 0178: ONE left column on every card, never a second.
+    for (const page of [guest, host])
+      expect(
+        await page
+          .locator(".bf-badges")
+          .evaluateAll((els) =>
+            Math.max(0, ...els.map((e) => e.querySelectorAll(".bf-badge-col").length)),
+          ),
+      ).toBe(1);
     await expect(attacker.locator(".bf-strip")).toHaveAttribute("data-strip", "attacking tapped");
     await expect(card(guest, TAPPED).locator(".bf-strip")).toHaveAttribute("data-strip", "tapped");
     await expect(card(host, BLOCKER).locator(".bf-strip")).toHaveAttribute(
@@ -238,6 +248,13 @@ test("0178: sigils in the left column, the +N, the middle strip, haste; no words
     const more = crowded.locator(".bf-badge-more");
     await expect(more).toHaveCount(1);
     await expect(more.locator(".bf-badge-n")).toHaveText(/^\+\d+$/);
+    await expect(crowded.locator(".bf-badge-col")).toHaveCount(1);
+    expect(
+      await crowded
+        .locator(".bf-badge-at")
+        .last()
+        .evaluate((e) => !!e.querySelector(".bf-badge-more")),
+    ).toBe(true);
     await expect(crowded.locator('[data-sigil="hexproof"]')).toHaveCount(1);
     await expect(crowded.locator('[data-sigil="protection"]')).toHaveCount(1);
     await shot(guest, "1-guest-normal-sigils-strip-haste.png");
