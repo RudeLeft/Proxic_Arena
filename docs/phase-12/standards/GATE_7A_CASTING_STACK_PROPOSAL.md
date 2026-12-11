@@ -1,13 +1,20 @@
 # Gate 7a proposal: casting a card and the stack
 
-**Side gate 7a (Decision 45).** Research only: no game code was changed. Phase 1 of the research is
-code, documents and history (this file). Phase 2 is filming on stack B (port 8081) once spec 0173's
-builder has finished with it; section H is the plan. Everything here was read at commit f6d1c573
-(main plus the Phase 12 records, 1.95.0 code).
+**Side gate 7a (Decision 45).** Research only: no game code was changed. Phase 1 of the research was
+code, documents and history, read at commit f6d1c573 (main plus the Phase 12 records, 1.95.0 code).
+Phase 2, the film, was shot on 2026-12-10 on stack B (port 8081) running main at a1b288a2 (1.95.0
+plus spec 0173), from both seats at once; section H4 lists what was filmed and where the frames are.
+Every INFERENCE the film could settle is now a RUN with its frame files; the film corrected some of
+them, and those corrections are marked **(corrected by the film)**.
 
 Evidence labels follow AGENTS EVID-001: **SOURCE** (read in the code or a spec), **RUN** (seen on a
-real screen, the Gate 6 and spec 0172 screenshots in `local/notes/phase-12/shots/`), **INFERENCE**
-(worked out from the code, to be confirmed by the Phase 2 film), **USER** (the owner's words).
+real screen: the g7a film in `local/notes/phase-12/shots/g7a/`, and the earlier Gate 6 and spec 0172
+screenshots in `local/notes/phase-12/shots/`), **INFERENCE** (worked out from the code, not filmed),
+**USER** (the owner's words). Film paths below are relative to `local/notes/phase-12/shots/g7a/`;
+`log-host.jsonl` and `log-guest.jsonl` in each run folder are the per-frame logs (H2 layer 1).
+
+**Caveat for the canvas:** stack B serves no card pictures, so every card in the film is a flat
+colour block with its name bar. The motion, sizes, fades and order are real; the faces are not.
 
 ---
 
@@ -20,26 +27,34 @@ with its cost under it lighting up as each mana ball flies in, is kept in every 
 two different pictures drawn by two different parts of the screen, and nothing joins them. When
 the payment is done:
 
-1. the big card is taken away and a plain copy of it is put in its place (for a moment there may be
-   neither), and the copy stops swaying and loses its sparks and its cost line all at once;
-2. the copy waits still for about a sixth of a second, then slides into the stack while it turns
-   see-through (to about a third), and it actually gets a little *bigger* on the way, because the
-   stack card it heads for is bigger than the "big" card;
-3. the copy disappears, and only then does the real stack card fade in from nothing;
-4. at the same moment the rest of the stack grows from its small size to its readable size, and
-   the countdown ring on the card has already been running, unseen, while the card was flying.
+0. after your last click the big card sits still for about a second (it waits for its last mana
+   ball), while the spell is already on the stack, invisible, underneath it;
+1. the big card is then swapped for a plain copy of itself in the same frame, and the copy stops
+   swaying and loses its sparks and its cost line all at once;
+2. the copy waits still for about a fifth of a second, then slides into the stack in about two
+   thirds of a second while it turns see-through (to about a third), and it gets about 20%
+   *bigger* on the way, because the stack card it heads for is bigger than the "big" card;
+3. the copy disappears, and for one to three frames **nothing at all is drawn there**; only then does
+   the real stack card fade in from nothing, over a fifth of a second, and the caption and arrow
+   pop on a frame later;
+4. when other spells are already on the stack, the whole column grows from half size to readable
+   size during the same moment; and the countdown ring on the new card has been running, unseen,
+   all along: when you first see it, almost half of its 5 seconds are gone.
 
-So the eye sees a card stop, dim, swell, vanish and come back. That is the snap.
+So the eye sees a card stop, dim, swell, vanish and come back. That is the snap. The film shows it
+on every spell, from both seats.
 
 **Why the stack "focuses then defocuses" with a fade.** Since November the big card waits *on top
 of* the stack, so while you cast, the stack is hidden behind it. When your pointer passes over the
 big card (for example on its way to the act button or to the stack), the screen thinks you are
 pointing at the stack card underneath: the big card fades almost away (to 14%) so you can see the
 stack, the stack card under the pointer jumps to the front and its targets lift, and when the
-pointer moves on, it all fades back. That fade in and out is the "weird fade". There is a second,
-related effect: the stack shrinks to half size every time you are asked anything (a target, a
-payment, a yes or no) and grows back to its readable size when you are not, so the stack zooms in
-and out during a single cast.
+pointer moves on, it all fades back. That fade in and out is the "weird fade". It happens even
+without moving the pointer: a new question (the payment after the target) arriving while the pointer
+rests there starts the fade on its own. There is a second, related effect: the stack shrinks to
+half size every time you are asked anything (a target, a payment, a yes or no) and grows back to
+its readable size when you are not, so the stack zooms in and out during a single cast. The film
+caught all of these (section H4, S5).
 
 **Why it all feels disconnected.** The casting card, the flight and the stack card are three
 separate drawings at three sizes (2.5, 1.5 and 3 times a table card), handed over with fades and
@@ -94,35 +109,41 @@ Five plain bugs (section E0) have one fix each (Decision 4).
 | See-through | the big card fading to 14% over something clickable | `CastingCard.tsx` `useSeeThrough`, `SEE_THROUGH`, `.gs-cast-see` | n/a |
 | Reports | the report column, top left (spec 0172, Decision 30) | `ReportDialog.tsx`, `reports.ts` | `LAYER.reports` |
 
-Sizes at 1920×1080 (INFERENCE from `castingStackBox`, `stackSpotBoxes` and spec 0110's measured
-big card, x 1386-1630): a table card is about 98 × 136 px; the big casting card is 2.5 table cards
-(about 244 × 340); a stack card is 1.5 table cards (about 146 × 204) while you are asked anything
-(`STACK_SCALE`) and 3 table cards (about 293 × 408) otherwise (`STACK_READ_SCALE`). **The readable
-stack card is bigger than the "big" casting card.**
+Sizes at 1920×1080 (RUN, measured in the film's per-frame logs, `run1/log-host.jsonl`): a table
+card is 98 × 136 px; the big casting card is 244 × 341 at x 1386 (2.5 table cards); a stack card is
+146 × 205 at x 1484 while you are asked anything (`STACK_SCALE`, 1.5) and 292 × 409 at x 1338
+otherwise (`STACK_READ_SCALE`, 3). With one item the readable card's top is y 335 and the big card's
+y 369; each item added moves both down about 41 px (the front card's top was y 335, 376, 417, 458,
+499 for one to five items; `run2/log-host.jsonl`). **The readable stack card is bigger than the
+"big" casting card.**
 
 Timings below are as played: every movement is paced 1.25× (`motion.ts` `PACE`, `paced`); waits
 are not (spec 0106).
 
-### A1. A spell with a target: Shock, cast by you (SOURCE, with INFERENCE where marked)
+### A1. A spell with a target: Shock, cast by you (SOURCE; RUN where marked, from the film)
+
+Filmed as S1 (`run1/S1-shock*`, `sheets/S1-host-handoff.jpg`, `sheets/S1-guest-handoff.jpg`) and as
+every other spell in both runs; the timings in the RUN marks are from the per-frame logs, measured
+from the click on the last land.
 
 | # | What you see | Component | What moves, and how | What triggers it |
 |---|---|---|---|---|
 | 1 | You click Shock in hand | hand | nothing yet; the click's box is kept (`castFrom`) | local click; the answer is sent |
 | 2 | Shock rises out of the hand to the stack column, big | `CastingCard` | Web Animation from the hand card's box (translate + scale, opacity 0.6 → 1), `FLY_MS` 700 ms, `cubic-bezier(.2,.8,.2,1)`; then sways for ever (`gs-cast-sway`, 3.4 s, ±1.6°, 6 px up), 60 embers on a canvas | snapshot with `casting[0]` = Shock |
-| 3 | "Choose any target" window left of it; an aim beam follows the pointer | `TableQuestionWindow`, `AimPointer` | beam drawn outside React | decision (target), `context` "choose" |
+| 3 | "Choose any target" window left of it, pointing at the big card (spec 0173; RUN: window x 987-1367 beside the card at x 1386, `run1/S1-shock/target-host.png`); an aim beam follows the pointer | `TableQuestionWindow`, `AimPointer` | beam drawn outside React | decision (target), `context` "choose" |
 | 3a | The stack (if anything is on it) shrinks to half size | stack | CSS transform transition, `--move-ms` 250 ms paced (312 ms), `SETTLE_EASING` | any non-priority question: `asking={question?.context === "choose"}` → `stackScale` |
 | 4 | You click Pat | — | target corners on Pat | local click, answer |
 | 5 | "Pay the mana" window; pips under the card | `CastingCard` pips | — | decision `applyManaToCost` |
 | 6 | You click a Mountain: a ball flies to the pip, the pip pops | `manaBalls`, `CastingCard` | ball `BALL_MS` 775 ms arc; pip pop `POP_MS` 325 ms | snapshot `payments` |
 | 6a | If the Mountain is under the big card, the big card steps aside and back | `CastingCard` `aside` (spec 0091) | `ASIDE_MS` 312 ms out, held, 250 ms wait, 312 ms back | `stepAside.ts` `asideOffset` |
-| 7 | Paid. The big card stays until its last ball lands | `GameScreen.tsx` `lingering` | none | snapshot: `casting` empty, Shock on the stack; `pending` balls |
-| 8 | **The big card is replaced by a flight** | `CastingCard` unmounts; `CastingFlight` mounts | the flight is set in a `useEffect` after the render that removed the big card: **one painted frame may show neither** (INFERENCE) | `lastCasting` effect → `setFlight` |
-| 9 | The flight holds still | `CastingFlight` | none for `DECIDE_MS` 150 ms; **no sway, no embers, no pips** (the flight draws only the face) | `setTimeout` |
-| 10 | It slides to the stack slot and dims | `CastingFlight` | two keyframes, translate + scale to the stack card's box, opacity 1 → **0.35**, `FLY_MS` 700 ms, `cubic-bezier(.5,0,.2,1)`; if the slot moved meanwhile, a second hop of `SETTLE_MS` 175 ms | timer |
-| 10a | Meanwhile the stack grows back to readable size | stack | 312 ms transform transition; the content swaps at once from the small card face (`CardFace`) to the whole picture (`SharpCard`, `whole`) | you have priority again → `asking` false |
-| 10b | Meanwhile the response countdown is running | act button, `.bf-stack-clock` | the ring is inside the stack slot, which is still opacity 0 | decision with `window` → `counting` |
-| 11 | The flight vanishes; the stack card fades in | `Board` stack slot | flight removed (`onDone` → `setFlight(null)`); `hiddenStack` clears, the slot's `opacity: 0` goes, CSS transition 160 ms paced (200 ms) **from 0** | flight's `onfinish` |
-| 12 | Caption appears; the beam draws in | caption, `Arrows` | caption: no transition (pops); beam: draws in about 300 ms after `LANDED_FADE_MS` (220 ms) | `stackWaiting` → `landed` |
+| 7 | Paid. The big card stays until its last ball lands | `GameScreen.tsx` `lingering` | none. RUN: the stack slot for Shock exists from about 0.4 s after the click, at its final readable box and opacity 0, under the big card; the big card stays, swaying, until about 1.2-1.6 s after the click | snapshot: `casting` empty, Shock on the stack; `pending` balls |
+| 8 | **The big card is replaced by a flight** | `CastingCard` unmounts; `CastingFlight` mounts | RUN **(corrected by the film)**: in the same painted frame, in every hand-off filmed (34 of 34, both seats, both runs). No blank frame here | `lastCasting` effect → `setFlight` |
+| 9 | The flight holds still | `CastingFlight` | none for `DECIDE_MS` 150 ms (RUN: 200-230 ms between the swap and the first move); **no sway, no embers, no pips** (the flight draws only the face; RUN `sheets/S1-host-handoff.jpg`, frames 01430 → 01536) | `setTimeout` |
+| 10 | It slides to the stack slot and dims | `CastingFlight` | two keyframes, translate + scale to the stack card's box, opacity 1 → **0.35**, `FLY_MS` 700 ms, `cubic-bezier(.5,0,.2,1)`; if the slot moved meanwhile, a second hop of `SETTLE_MS` 175 ms. RUN: 650-670 ms, from 244 × 341 to 292 × 409 (it grows 20%), ending at opacity 0.35; no second hop was seen in the film | timer |
+| 10a | Meanwhile the stack grows back to readable size | stack | 312 ms transform transition; the content swaps at once from the small card face (`CardFace`) to the whole picture (`SharpCard`, `whole`). RUN: only when other items are already on the stack (they grow from 146 to 292 wide behind the big card, `sheets/S4-shock2-slow-host.jpg`); a spell cast onto an empty stack is at 3 from its first frame | you have priority again → `asking` false |
+| 10b | Meanwhile the response countdown is running | act button, `.bf-stack-clock` | the ring is inside the stack slot, which is still opacity 0. RUN: the ring's animation starts with the slot, at opacity 0 | decision with `window` → `counting` |
+| 11 | The flight vanishes; the stack card fades in | `Board` stack slot | flight removed (`onDone` → `setFlight(null)`); `hiddenStack` clears, the slot's `opacity: 0` goes, CSS transition 160 ms paced (200 ms) **from 0**. RUN **(corrected by the film)**: **this is where the blank is**: 1-3 frames at full speed (17-50 ms; 4 in the slowed runs) with the flight gone and the stack card still at opacity 0-0.07, in 34 of 34 hand-offs; then 0 → 1 in 200 ms | flight's `onfinish` |
+| 12 | Caption appears; the beam draws in | caption, `Arrows` | caption: no transition (pops); beam: draws in about 300 ms after `LANDED_FADE_MS` (220 ms). RUN: caption, beam and rest ring appear together 15-35 ms after the card is solid, about 2.6 s (caster) and 3.3 s (other player) after the click | `stackWaiting` → `landed` |
 | 13 | You pass (or the countdown passes for you); Pat passes, or nobody can answer and it rests | rest ring | rest ring drains `rest.ms` from when the card landed | worker `StackRests` (`REST_MS` 2500, `ARRIVE_SPELL_MS` 3400) |
 | 14 | Shock glows, a spark flies to Pat, Pat's life drops | stack ghost (`.bf-ghost[data-ghost-of^="stack:"]`), `.bf-spark` | glow + spark `RESOLVE_MS` 475 ms | snapshot: Shock gone from the stack |
 | 15 | Shock flies to your graveyard tile; the rest of the stack slides down | ghost, stack slots | Glide to the tile; slots' transform transition | same snapshot |
@@ -133,14 +154,26 @@ are not (spec 0106).
   creature glides out of its stack card to its place in the creature line (spec 0105, `fromStack` in
   the movement code), which is one continuous move. The older path, where the flight lands straight
   on the battlefield (`CastingFlight` `landing`, owner 2026-11-01 item 2), is now rare because spec
-  0105 makes every cast spell rest on the stack first (SOURCE).
+  0105 makes every cast spell rest on the stack first (SOURCE). RUN (`run1/S2-creature-resolve-guest-1`,
+  `sheets/S2-resolve-start.jpg`): the hand-off is identical to Shock's; on resolve the readable
+  whole-picture stack card turns, in one frame, into a dimmed table-style face (name bar, "3/3
+  Creature", the summoning-sick marks) at the stack spot, which then shrinks onto its place: one more
+  face swap, at the other end of the journey.
 - **Spell with X (Blaze).** The X number window points at the big card; once paid, a gold X
   medallion pops on the flight's corner and rides it to the stack card's corner (`gs-cast-xmed`,
   `XMedallion`, spec 0100 item 1). The medallion is the one piece that does travel across the
-  hand-off, and it shows that a shared element is possible (SOURCE).
+  hand-off, and it shows that a shared element is possible (SOURCE). RUN (`run1/S7-blaze/x-dial-host.png`):
+  the X window (spec 0173) sits left of the big card while it is still rising; the payment for a
+  large X is one land at a time (about 0.47 s each) and the pip row shows at most eight. The
+  medallion's ride was not caught: the burst ended before the last land was paid.
 - **Modal spell (Abrade).** Forge asks the mode **before** the card is cast, so `casting` is empty:
   no big card, Abrade still sits in your hand, and the "Choose one" window points at the empty stack
-  slot (RUN: `shots/0172/abrade-mode.png`, Gate 6 section C). The big card appears only for the
+  slot (RUN: `shots/0172/abrade-mode.png`, Gate 6 section C). **Changed by spec 0173** (RUN
+  `run1/S8-abrade/mode-host.png`): the window now sits mid-table and points at a large Abrade
+  (about 255 × 355, x 690-945, y 610-965) standing just above the hand, where Abrade is raised; not
+  at the empty slot. That large card is Abrade lifted from the hand (0173's `liftHand`), not the casting card (no sway, no
+  pips, not at the waiting place beside the stack), so the player does see the card while choosing,
+  but it then appears a second time, at another place, as the casting card. The big casting card appears only for the
   target question, rising from the hand then. The other player sees a back for Abrade (RUN
   `target-abrade-other-player.png`). Spec 0110 left this open ("modal spells show no big card during
   mode questions").
@@ -149,7 +182,14 @@ are not (spec 0106).
   (`stackPay`, `OwePill`, `.bf-stack-paying`). Once paid, the ability's stack card rises out of its
   source (`RISE_MS` 650 ms, `riseOff`); Mogg Fanatic, already sacrificed, lifts off where it was
   (spec 0084, `leftFrom`). The equip window points at the empty stack slot (RUN
-  `equip-bonesplitter.png`; spec 0173 fixes where it points, not that there is no card).
+  `equip-bonesplitter.png`; spec 0173 fixes where it points, not that there is no card). RUN
+  (`run1/S3-equip-handoff`, `sheets/S3-equip-host.jpg`, log `run1/log-host.jsonl`): while you pay,
+  the "Still to pay" pill floats alone in the stack column and the pay window points at Bonesplitter
+  on the table (0173). Once paid, the ability's card rises from Bonesplitter's place at **1.5** (146 ×
+  205) with the pill still on it, its response ring already running from the first frame; it stays
+  at 1.5 for about 1.1 s while "Still to pay" is held for its last ball (`stackPay`), shows for one
+  frame a small dark "Ability" face, then grows to 3 with the whole picture and the words plate.
+  Three looks in under two seconds. On the other seat the same rise comes from the top of the table.
 - **A trigger (Boggart Shenanigans).** Its target is chosen before it is on the stack, so the
   window has no card to sit beside (spec 0173 points it at the source). Once it is on the stack it
   rises out of Boggart Shenanigans (`RISE_MS`); copies of one trigger are one card "×N" (spec 0043).
@@ -164,8 +204,13 @@ are not (spec 0106).
   stack card fades in. The board is held `THEIR_SPELL_HOLD_MS` (2125 ms) when you are not being
   asked anything (`GameScreen.tsx` `spotlight`, `held`). Your stack is at readable size all the while
   (you are not asked), but the back is placed for the half-size stack (`castingStackBox` always uses
-  `STACK_SCALE`), so **the back covers the readable stack card it is answering** (INFERENCE from the
-  geometry; spec 0110 noted it as an open finding).
+  `STACK_SCALE`), so **the back covers the readable stack card it is answering** (spec 0110 noted it
+  as an open finding). RUN (`sheets/S4-their-back-host.jpg`, `run2/S4-counterspell-rise`): Pat's back
+  for Counterspell stands at x 1386-1630, y 451-792 over your readable Lightning Bolt at x 1338-1630,
+  y 458-867, from the end of its rise until it turns over. Timings RUN (`sheets/S1-guest-handoff.jpg`):
+  back still about 1.1-1.6 s after the caster's last click, turn-and-hold about 1.2 s, then the same
+  0.65 s dimming slide and blank frames as the caster's; the waiting player's card lands about 0.65 s
+  after the caster's. Their stack card has a red edge, the caster's a gold one.
 
 ### A3. The owner's three complaints, and their exact causes
 
@@ -178,21 +223,36 @@ marked):
    `useEffect`, which React runs after that render has been painted. A board that arrives from the
    socket is not a "discrete" update, so the frame in between can be painted with no big card and the
    stack card still hidden (`hiddenStack` covers the stack card, nothing covers the gap). One blank
-   frame, about 16 ms (INFERENCE; the film's per-frame log in H decides it).
+   frame, about 16 ms, was the Phase 1 guess. RUN **(corrected by the film)**: the swap from big
+   card to flight happened in the same frame in 34 of 34 hand-offs (`g7a-phases` over both runs'
+   logs). The blank is real but sits at the other end: when the flight is removed at 0.35, the stack
+   card is still at opacity 0 for 1-3 frames (item 4). The two elements are still the root cause.
+   Before any of this, the big card sits still for 1.1-1.6 s after the last click, waiting for its
+   last mana ball (`lingering`), while the spell is already on the stack, invisible, under it.
 2. **The life goes out of it.** The flight draws only the face: the sway (up to 6 px and 1.6°) snaps
    to straight, the embers and the cost pips vanish, in the same frame. Then it waits still for
    `DECIDE_MS` (150 ms), a wait kept from 2026-11-01 for spells that resolve at once, which spec
-   0105 has since made rare.
+   0105 has since made rare. RUN: 200-230 ms still (`sheets/S1-host-handoff.jpg`, frames 01430 and
+   01536: sway, embers and pips gone between them).
 3. **It grows and dims on the way.** The flight ends at the stack card's box: at priority the stack
    is readable (3 table cards), so the 2.5-card "big" card *grows* about 20% while fading to 35%. When
    a question is still open it shrinks to 1.5 instead. Either way the eye reads a different card.
+   RUN: 244 × 341 → 292 × 409 in 650-670 ms, ending at opacity 0.35, in every spell filmed.
 4. **Fade out, then fade in, not a cross-fade.** The stack card is `opacity: 0` until the flight is
    gone, then fades in from 0 over 200 ms. The flight's own comment says "it fades into the small card
    there", but the card there is not drawn while it does. So the brightness goes 100% → 35% → gone →
-   0% → 100%.
+   0% → 100%. RUN: exactly that, with 1-3 empty frames between "gone" and "0%"
+   (`run2/log-guest.jsonl` around the first Shock: flight at 0.35, then the slot at 0.07, 0.41,
+   0.71, 0.87, 0.96, 1 over 200 ms).
 5. **Everything else moves at the same moment.** The same board that ends the payment gives you
    priority back, so the whole stack column rescales from 1.5 to 3 (312 ms) and its content swaps
    from the small face to the whole picture in one frame; the caption pops in; the beam draws in.
+   RUN **(corrected by the film)**: the rescale happens only when other items are already on the
+   stack; then they grow from 146 to 292 wide and move up behind the flight
+   (`sheets/S4-shock2-slow-host.jpg`, slowed 4×). Onto an empty stack the slot is at 3 from its
+   first frame. The caption, beam and rest ring appear together 15-35 ms after the card is solid.
+   From the last click to a readable, arrowed card: about 2.6-2.8 s for the caster, about 3.3 s
+   for the other player.
 
 **(b) "Sometimes the stack focuses then defocuses the card with a weird fade."** Two mechanisms,
 both introduced when spec 0110 moved the big card on top of the stack column:
@@ -214,7 +274,24 @@ both introduced when spec 0110 moved the big card on top of the stack column:
    trigger's question during the opponent's turn shrinks it again. With the content swap in item (a)
    5, that reads as focus / defocus.
 
-Which of these the owner saw is for the film (H, sequence S5); the code allows all three.
+RUN, all three filmed (section H4, S5):
+
+- Item 1 (`sheets/S5-fade-host.jpg`, `run2/S5-pointer-rest`, `run2/log-host.jsonl`): with Lightning
+  Bolt being paid and the pointer resting over the stack under it, the big card went from 1 to 0.14
+  in about 180 ms and stayed there while the pointer rested; moving off brought it back in about
+  150 ms. When the payment question arrived with the pointer already resting there, the fade started
+  with no movement. The straight path from a land to the act button that the film used passed
+  below the stack cards and did not fade; the fade needs the pointer inside both the big card and a
+  stack card.
+- Item 2 (`run2/S5b-counter-hover`, `run2/log-guest.jsonl`): during Counterspell's target question,
+  pointing at strip 2 raised it to the front at once (no transition), lifted its targets, and the
+  drawn beams went from 8 to 11; passing over strips 3 and 4 made more instant jumps (beams up to
+  14); moving off undid each in one frame.
+- Item 3: the stack was 1.5 (146 × 205 at x 1484) for whoever was asked and 3 for the other, and
+  went 3 → 1.5 → 3 within one cast (`run2/log-guest.jsonl`: with the host's first Shock on the
+  stack, Pat's target question for Mogg Fanatic shrank it from 292 to 146 wide in about 300 ms).
+
+The fade in item 1 is the likeliest "weird fade"; item 2 and the zoom add to it.
 
 **(c) "The whole casting to stack flow feels disconnected."** Structural (SOURCE):
 
@@ -226,15 +303,20 @@ Which of these the owner saw is for the film (H, sequence S5); the code allows a
   the stack card is a gold- or red-edged card with a number badge and the caster's face; the small
   stack card is a different face again (`CardFace` with the "Spell" bar). None of the stack card's
   marks (number, caster, owner edge) appear on the big card, so nothing says "this is the same object".
+  RUN: an ability changes look twice on its way (1.5 with the pill, a one-frame dark "Ability" face,
+  then 3 with the whole picture; `sheets/S3-equip-host.jpg`), and a permanent spell changes once
+  more as it resolves (readable picture → dimmed table face at the stack spot → its place;
+  `sheets/S2-resolve-start.jpg`).
 - **Three sizes and two positions.** 2.5 (casting), 1.5 (stack while asked), 3 (stack readable); the
   big card is centred on the half-size slot, the readable card sits elsewhere.
 - **Not every play gets the big card.** Spells do; modal spells only after the mode; abilities and
   triggers never. A land plays as one clean move. So "playing a card" has four different looks.
 - **The opponent's cast is a third drawing** (back, flip, flight), with its own timings.
 - **While you respond, you cannot see what you respond to**: the big card covers the stack column
-  and its caption (INFERENCE from the geometry: with one entry at half size, the stack card is about
-  x 1484-1630, y 438-642, inside the big card's x 1386-1630, y 390-730; RUN `counterspell.png`, where
-  only the target corners of the spell under it show at the big card's bottom edge).
+  and its caption. RUN (measured, `run2/log-guest.jsonl` and `run2/S5b-counter-hover`): while Pat
+  chose Counterspell's target with four items on the stack, the half-size column (x 1484-1630,
+  y 376-704) sat wholly inside the big card (x 1386-1630, y 451-792 and the column's upper strips
+  above it); the readable card being answered is under it. Earlier RUN `counterspell.png` agrees.
 
 ---
 
@@ -249,6 +331,10 @@ Which of these the owner saw is for the film (H, sequence S5); the code allows a
 - **How many show** (INFERENCE, 1920×1080, room about 790 px): at readable size (408 px cards) up to
   about 8; at half size (204 px) up to about 24. Past that, the **oldest** are not drawn and the
   caption adds ", two not shown" (as built; spec 0028 approved name bars, the build drops them).
+  RUN for up to five only (S10 reached five items, not ten; the overflow stays INFERENCE): five
+  readable items fill x 1338-1630, y 212-908 (`run2/S4-stills/n05-host.png`); the column then covers
+  the viewer's bottom-right permanent (Boggart Shenanigans in `n05-guest.png`), and its top strip
+  and target corners overlap the top-right permanent row.
 - **1 item:** one card, centred on the middle line. **2:** the front card plus an 82 px strip above
   (readable). **3-5:** strips of 82 px. **6-8:** strips shrink toward 49 px. **10+:** 8 drawn, the rest
   counted in words only.
@@ -260,13 +346,18 @@ Which of these the owner saw is for the film (H, sequence S5); the code allows a
 - **Triggers and abilities:** the source card's picture with the words plate; "Trigger" or
   "Ability" on the bar (`STACK_KIND`).
 - **The caption** (`stackCaption`): "Next: your Shock" for one; "Next: Pat's trigger. Three on the
-  stack, one not shown." for more. It counts only items that have landed (spec 0086 Amendment 3),
+  stack, one not shown." for more (RUN: "Next: Pat's Counterspell. Five on the stack.", while the
+  act button says "Resolve Pat's Counterspell at Shock": the caption never says what the item aims
+  at). It counts only items that have landed (spec 0086 Amendment 3),
   sits under the front card on a dark backing, and is covered by windows placed left of the stack
   (RUN `window--10.png`: "…ur trigger. Two on the stack.").
 - **Arrows:** only **one** entry's arrows are drawn: the pointed one, else the front one
   (`stackFocus` → `shown` → `studAt`). Every stack arrow leaves the gold stud on that card's left
   edge (spec 0066), yours gold, theirs magenta (Decision 25). An ability's source has a faint dotted
   thread. Target corners (`Sight`) are drawn only for the focused entry's targets (`targeted`).
+  RUN (`run2/S4-stills/n05-host.png`): when the target is itself a stack item (Counterspell at
+  Lightning Bolt), the corners frame that item's whole hidden card box, enclosing four strips, and
+  the beam's end ring covers the front card's number badge.
 - **Response ring** on the front card after your own cast (5 s); **rest ring** when nobody can
   answer (2.5 s, then 0.8 s for each later one in a run).
 
@@ -295,7 +386,12 @@ Which of these the owner saw is for the film (H, sequence S5); the code allows a
    player's aim is magenta and crimson means "something you lose". The stack's red edge is not in
    Standard 2's table (THINK: a question for the canvas, not a bug).
 
-### B3. Both players' views of the same moment (SOURCE, INFERENCE for the sizes)
+### B3. Both players' views of the same moment (SOURCE; sizes RUN)
+
+RUN for the sizes and timings (both seats' logs in `run1` and `run2`; `run2/S4-stack/*-host.png`
+and `*-guest.png` are the same moments side by side): the asked player's stack is 146 × 205 at
+x 1484, the waiting player's 292 × 409 at x 1338; the waiting player's card lands about 0.65 s after
+the caster's.
 
 | Moment | The caster (asked) | The other player (waiting) |
 |---|---|---|
@@ -310,7 +406,7 @@ Which of these the owner saw is for the film (H, sequence S5); the code allows a
 
 ## C. Timing: snapshots, animations, reports, the countdown and the resolve
 
-Order of events for your own Shock (SOURCE; INFERENCE where marked):
+Order of events for your own Shock (SOURCE; RUN where marked, from the film's logs):
 
 1. **Snapshot N** (casting starts) → `CastingCard` mounts; rise 700 ms.
 2. **Snapshots N+1..** (target, pay) → questions; balls (775 ms each, 87 ms apart); pips.
@@ -318,14 +414,19 @@ Order of events for your own Shock (SOURCE; INFERENCE where marked):
    `window` arrives **in the same message**. At once: `counting` starts the 5 s countdown
    (`RESPONSE_WINDOW_MS`, `setInterval`), the stack rescales to 3, the caption is withheld.
 4. Balls still flying → `lingering` keeps the big card (cap 8 s).
-5. Last ball lands → big card unmounts; the flight mounts after paint (possible blank frame).
+5. Last ball lands → big card unmounts; the flight mounts (RUN: in the same frame, 34 of 34).
 6. 150 ms still, 700 ms move, flight gone, 200 ms fade-in, 220 ms until "arrived", beam draws in.
-   **From snapshot M to a readable, arrowed stack card: about 1.1-1.3 s after the last ball**
-   (INFERENCE).
+   **From snapshot M to a readable, arrowed stack card: about 1.1-1.3 s after the last ball**, the
+   Phase 1 estimate. RUN: about 1.1-1.2 s after the last ball, but the last ball lands 1.1-1.6 s
+   after the last click, so from the click it is about 2.6-2.8 s for the caster and about 3.3 s for
+   the other player; with 1-3 empty frames before the fade-in.
 7. **Race 1: the countdown runs while the card is in the air.** The 5 s starts at step 3. The ring
    (`.bf-stack-clock`, keyed on `windowId`, CSS animation of 5 s) is drawn inside the stack slot,
    which is opacity 0 until step 6, so when the card appears its ring is already about a quarter
-   gone, and the act button's "Resolves in 5" has counted down to 4 (INFERENCE). Nothing auto-passes
+   gone, and the act button's "Resolves in 5" has counted down to 4 (Phase 1 estimate). RUN
+   **(worse than estimated)**: when a spell's card first shows, its 5 s ring has already run
+   2.2-2.3 s, almost half (run1: Bonesplitter, Abrade, Boggart Shenanigans, Raging Goblin, from
+   `run1/log-host.jsonl` and `log-guest.jsonl`); for an ability, about 0.15 s. Nothing auto-passes
    early (the full 5 s is honoured), so this is a presentation fault, not a rules one. The **rest**
    ring does it right: `restRing` starts from when the card landed (`restLanded`).
 8. **Race 2: the worker's arrival allowance.** `StackRests.ARRIVE_SPELL_MS` (3400 ms) is the
@@ -337,17 +438,21 @@ Order of events for your own Shock (SOURCE; INFERENCE where marked):
 9. **Race 3: the opponent's held board.** `held` keeps their cast on screen for 2125 ms unless a
    question for you arrives, in which case it is dropped at once (`askedNow`), and the flip and
    flight play on the question's board. Your response question can therefore appear while their card
-   is still turning over (INFERENCE).
+   is still turning over (INFERENCE: not isolated by the film; the S4 responses came after the
+   opponent's card had landed).
 10. **Reports (spec 0172).** A report rides on the snapshot that caused it and opens in the top-left
     column straight away, while the stack card it describes may still be glowing or flying on the
     right (`openReports` has no wait for the stack's animations). For the other player, "Pat cast
-    Shock" can be read before the card is seen on the stack (INFERENCE; the film decides). Reports
+    Shock" can be read before the card is seen on the stack (INFERENCE: the film's logs did not
+    record the report column, so this is still unmeasured). Reports
     are at the other end of the table, so this is a reading-order issue, not an overlap.
 11. **Double animations.** (i) `CastingCard`'s rise runs a Web Animation on opacity 0.6 → 1 while
     the CSS `gs-cast-in` keyframes run opacity 0 → 1 on the same element; the Web Animation wins while
     it runs, so this is harmless but dead weight. (ii) When a question arrives during the flight, the
     stack rescales while the flight is aimed at the old box; `CastingFlight` corrects with a
-    second 175 ms hop at the end (`SETTLE_MS`), a visible two-step landing (INFERENCE).
+    second 175 ms hop at the end (`SETTLE_MS`), a visible two-step landing (Phase 1 inference). RUN:
+    not seen in any filmed flight; every flight ended in one move on the slot's box. The older items
+    growing behind the flight (A3 a 5) is the visible double motion instead.
 12. **Hurry.** A click hurries running animations to 100 ms (`hurry`), but the flight's 150 ms
     `DECIDE_MS` and the reveal's 650 ms `HOLD_MS` are `setTimeout`s, which a click does not shorten.
 
@@ -394,10 +499,10 @@ into and the floating while casting (Decision 45). Card examples use the Gate 6 
 
 | # | Bug | Fix |
 |---|---|---|
-| 0.1 | A possible blank frame between the big card and its flight (A3 a 1) | create the flight in the same render that removes the big card (or keep the big card until the flight is painted) |
-| 0.2 | The response ring and "Resolves in" run while the card is still flying, unseen (C 7) | start the countdown's visible ring, and the 5 s, when the stack card has landed (as `restRing` already does), never before the decision arrived |
-| 0.3 | The other player's back covers the readable stack card it answers (A2; spec 0110 open finding) | place the waiting card for the stack size the viewer actually sees |
-| 0.4 | A modal spell shows no big card while its mode is chosen (A2; spec 0110 open finding) | show the big card from the mode question on; the window points at it (Decision 35) |
+| 0.1 | Blank frames at the hand-off. RUN: not between the big card and its flight (same frame, 34 of 34) but between the flight's end and the stack card's fade-in: 1-3 empty frames in every hand-off (A3 a 1, a 4) | draw the stack card at full strength under the flight before the flight is removed (no fade-in from 0); also covered by E1 A |
+| 0.2 | The response ring and "Resolves in" run while the card is still flying, unseen (C 7). RUN: 2.2-2.3 s of the 5 s gone when a spell's card first shows | start the countdown's visible ring, and the 5 s, when the stack card has landed (as `restRing` already does), never before the decision arrived |
+| 0.3 | The other player's back covers the readable stack card it answers (A2; spec 0110 open finding; RUN `sheets/S4-their-back-host.jpg`) | place the waiting card for the stack size the viewer actually sees |
+| 0.4 | A modal spell shows no big casting card while its mode is chosen (A2; spec 0110 open finding). Since 0173 the window points at a large raised hand view instead, so the card shows at two places in turn (RUN `run1/S8-abrade/mode-host.png`) | show the big casting card from the mode question on, at the waiting place; the window points at it (Decision 35) |
 | 0.5 | The big card fades over stack cards that are not choosable (A3 b 1) | only choosable stack cards count (`data-choosable`), not every stack card; superseded by E2 if B is chosen |
 
 0.2 and 0.4 need care: 0.2 must not shorten or lengthen the time the rules give (the countdown is a
@@ -617,7 +722,7 @@ in every option: E1 B and C change where that card is, not the rule.
 
 ## H. Phase 2 filming plan (stack B, port 8081, when it is free)
 
-Not started. No Playwright, no games, no stack A, no rebuild of stack B until the go.
+Done 2026-12-10: H1-H3 are the plan as written; H4 is what was filmed.
 
 ### H1. Set-up
 
@@ -677,6 +782,75 @@ Expected time: dealt games avoid Gate 6's 25-minute games; about 2-3 hours with 
 contact sheets. Each sequence's frames and logs then go into section A of this file (RUN rows
 replacing the INFERENCE marks) before the canvas (Canvas 11) is drawn.
 
+### H4. What was filmed (2026-12-10, stack B, port 8081, main at a1b288a2)
+
+Stack B reported 1.95.0 with spec 0173, and test deals applied (`queueDeal` 204). Two dealt games,
+host RudeLeft and guest Pat, 1920×1080, both pages recorded every frame (H2 layer 1) with JPEG
+bursts (layer 2; some at 0.25 speed, named `-slow`). No stack A, no rebuild, one Playwright run at a
+time; the temporary specs were removed from `frontend/e2e/` afterwards. Decks: `G7a Test Deck`
+(Mountain, Island, Shock, Hill Giant, Bonesplitter, Blaze, Abrade, Counterspell, Raging Goblin, Mogg
+Fanatic, Boggart Shenanigans) for run 1, and `G7a Stack Deck` (Shock, Lightning Bolt and Galvanic
+Blast instead of the one-of-a-kind spells, so a deal never needs a fifth copy) for run 2.
+
+| Seq | Folder(s) under `local/notes/phase-12/shots/g7a/` | Notes |
+|---|---|---|
+| S1 | `run1/S1-shock`, `S1-shock-rise`, `S1-shock-handoff`; `sheets/S1-host-handoff.jpg`, `S1-guest-handoff.jpg` | complete, both seats |
+| S2 | `run1/S2-creature-rise`, `S2-creature-handoff`, `S2-creature-resolve-guest-1`; `sheets/S2-resolve-start.jpg` | complete |
+| S3 | `run1/S3-bonesplitter-cast-*`, `S3-equip`, `S3-equip-click`, `S3-equip-handoff`, `S3-equip-resolve-host-1`; `sheets/S3-equip-host.jpg` | complete |
+| S4 | `run2/S4-shock1-*`, `S4-fanatic`, `S4-shock2-rise`, `S4-shock2-handoff-slow`, `S4-counterspell-rise`, `S4-counterspell-handoff`, `S4-stack`, `S4-stills`, `S4-resolve-host-n05` … `-n01`; `sheets/S4-their-back-host.jpg`, `S4-shock2-slow-host.jpg`, `S4-resolve-host.jpg` | five items, both players (Shock, Mogg Fanatic's ability, Boggart trigger, Lightning Bolt, Counterspell); resolved down to empty |
+| S5 | `run2/S5-pointer-cross`, `S5-pointer-rest`, `S5b-counter-hover`; `sheets/S5-fade-host.jpg` | complete |
+| S6 | inside S4's resolve folders and `run1/S2-creature-resolve-guest-1` | spell, ability, trigger and countered spell; no fizzle filmed |
+| S7 | `run1/S7-blaze`, `S7-blaze-rise`, `S7-blaze-handoff`, `S7-blaze-resolve-guest-1` | the hand-off fell outside its burst (paying a large X takes long) |
+| S8 | `run1/S8-abrade`, `S8-abrade-rise`, `S8-abrade-handoff`, `S8-abrade-resolve-host-1` | complete; see A2 for what 0173 changed |
+| S9 | `run1/S9-land` | complete |
+| S10 | `run2/S10-shock-1` … `-4` (rise / handoff), `S10-stills` | reached five items, not ten: the 10+ overflow is still INFERENCE |
+| S11 | not filmed | no morph card in either deck; the face-down rules stay SOURCE |
+| their casts | `run1/S12-their-*`, `run2/R2-their-*` | the waiting player's view of each opponent spell or ability |
+
+Some run 1 resolve folders carry the wrong name (for example `S12-their-goblin-resolve-host-1` shows
+Bonesplitter resolving); the frames inside are right. `events.json` in each run folder lists every
+sequence with its start time in the logs. `g7a-*` helper scripts (timeline, hand-off phases,
+contact sheets) stayed in the session scratchpad.
+
+**What spec 0173 changed from the Phase 1 prediction (RUN):** the target, pay and X windows now
+sit left of the big casting card and point at it (A1 step 3); the ability's pay window points at its
+source on the table (A2, S3); the modal "Choose one" window points at Abrade lifted from the hand
+(0173's `liftHand`, the worker now names the card in `about.card`), not at the empty slot (A2, S8).
+0173's far spot, the window's last resort when its card has no room (left of the stack column,
+above the action button, with a gold ring and a dashed line to the card), sits beside the stack:
+any option that moves the stack column or the big card (E1 B and C, E2 C, E3 B and C) must leave
+that spot clear, or move it with them. The big card's own waiting place did not change: it still
+stands over the stack column, so the covering findings (A2, A3 c) stand.
+
+**New findings from the film (not in Phase 1):**
+
+1. The blank is at the end of the flight, not at its start (A3 a 1, 34 of 34).
+2. The big card waits 1.1-1.6 s after the last click with the spell already, invisibly, on the
+   stack under it (A3 a 1).
+3. The response countdown is almost half gone (2.2-2.3 s) when a spell's card first shows (C 7).
+4. Abilities change look three times in under two seconds (A2, S3); permanents once more on resolve.
+5. Target corners on a stack item frame its whole hidden card box, four strips deep, and the
+   beam's end ring covers the front number badge (B1).
+6. Five readable items reach y 908 and cover the viewer's bottom-right permanent; the top strip
+   overlaps the top-right permanent row (B1).
+7. The front card and the big card both step down about 41 px per item, so the waiting place moves
+   as the stack grows (A0).
+8. The caption never names what the next item aims at, though the act button does (B1).
+
+**Best frames for the canvas (Canvas 11):**
+
+1. `run2/S4-stills/n05-host.png` and `n05-guest.png`: five items, both seats, same moment.
+2. `sheets/S1-host-handoff.jpg` (frames `run1/S1-shock-handoff/host-01430`, `-02303`, `-02424`,
+   `-02537`, `-02769`): the snap from the caster's seat.
+3. `sheets/S1-guest-handoff.jpg` (`guest-01122`, `-01335`, `-01654`): back, flip, flight.
+4. `sheets/S5-fade-host.jpg` and `run2/S5-pointer-rest/still-host.png`: the fade.
+5. `sheets/S4-their-back-host.jpg`: the opponent's back over your readable spell.
+6. `sheets/S3-equip-host.jpg` (`run1/S3-equip-handoff/host-00992`, `-02147`, `-02377`): an
+   ability's three looks.
+7. `run1/S8-abrade/mode-host.png`: the modal question after 0173.
+8. `sheets/S2-resolve-start.jpg` (`run1/S2-creature-resolve-guest-1/host-00156`): the face swap on
+   resolve.
+
 ---
 
 ## Evidence notes
@@ -703,6 +877,10 @@ replacing the INFERENCE marks) before the canvas (Canvas 11) is drawn.
   0170; Phase 9 Amendments 7 (W-20) and 13; Phase 10 `PHASE_10_ANIMATION_LOCKED.md` (A-00, A-21,
   Amendment 3) and `PHASE_10_EXIT_GATE.md`; `docs/architecture/BATTLEFIELD_RENDERING.md` and
   `BATTLEFIELD_LAYOUT_CONTRACT.md` section 7e.
-- **INFERENCE** to confirm in Phase 2: the blank frame (A3 a 1), the sizes in pixels, the overlap
-  geometry, the ring's state on landing (C 7), the two-step landing (C 11 ii), the report-before-card
-  order (C 10).
+- **RUN** (the Phase 2 film, 2026-12-10, stack B at a1b288a2): `local/notes/phase-12/shots/g7a/`
+  (section H4). Settled by it: the blank frame (corrected: at the end, A3 a 1), the sizes in pixels
+  (A0), the overlap geometry (A2, A3 c), the ring's state on landing (C 7, worse than estimated), the
+  two-step landing (C 11 ii, not seen), the stack zoom (A3 a 5, corrected: only with other items).
+- **INFERENCE** still open after the film: the report-before-card order (C 10), the response
+  question during the opponent's flip (C 9), the 10+ overflow (B1), the face-down spell (S11), the X
+  medallion's ride (A2).
