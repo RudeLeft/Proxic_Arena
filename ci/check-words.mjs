@@ -111,6 +111,12 @@ export const ALLOW = [
         'Decision 30\'s link, "N earlier · in the play log", as canvas 9 v3 draws it',
     ],
     [
+        "frontend/src/battlefield/stackRead.ts",
+        "middle dot",
+        /^Your turn to respond · \$\{\.\.\.\}$/,
+        'Decision 47\'s plaque line, "Your turn to respond · 4", as canvas 11 v2 draws it',
+    ],
+    [
         "frontend/src/battlefield/abilities.ts",
         "middle dot",
         /^·$/,
