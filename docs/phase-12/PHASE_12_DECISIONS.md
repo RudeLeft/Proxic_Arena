@@ -579,3 +579,34 @@ rules-timing checks; each release asked separately.
   - D8: "I want the attacking and tapped to be demonstrated via graphics or a mark. Same with a
     blocked attacker, the game already has a shield icon we need to rework that so it shows whos
     blocking and whos blocked. I want a rework of the owner of a stolen card".
+
+## Decision 50 — Gate 7, Canvas 12 v2 answers
+
+**Owner, by prompt, 2026-12-11 (Canvas 12 v2).**
+- **D2, all six approved:** one picture style for every card picture; rims coloured by group (ice
+  protection and survival, orange combat and evasion, crimson can't / must, bone the rest) instead of
+  gold; the pictures grow with the card and are never under 20 px; still the left column; a fixed
+  order in 6 groups; too many fold into a "+N" you can point at.
+- **Evasion pictures, style a (outlines):** each evasion kind has its own picture (wings, two figures
+  for menace, moon and gear for fear, two colours for intimidate, figure and shadow, horse head, land
+  with a walking arrow, small against big for skulk, crossed-out shield), no letters as the meaning,
+  each with its pointing line.
+- **D3, plain "+":** a given ability's picture has a plain "+" corner; pointing at it lights the
+  attachment tab that gives it ("Trample. From Rancor, while attached"); pointing at a tab lights
+  everything it gives (pictures and power/toughness); a source with no tab (Goblin King) lights itself.
+- **D4 A, the owner's rule:** the card shows only its current power and toughness; damage shows the
+  toughness taken down, in orange ("7/5"); cleanup resets it; the printed numbers and the breakdown
+  are in the close-up only. Counters as pictures (rare kinds as a word); a battle's defense in its
+  bottom bar.
+- **D5:** each attached card and the pairing on its own line with a small picture and what it gives;
+  the breakdown one line per source with a total and damage on its own orange line; the section
+  "Now" renamed **"Power and toughness"**.
+- **D6:** pointing notes on every plate icon, and the tray list as the key (source and how long).
+- **To Canvas 12 v3 (owner's words):**
+  - D7 naming: "you said target marks are called marks. What are we calling the icons overall? what
+    would mtg rules consider the them abilities? im looking for suggestions. should be give all of
+    them an overall name? Should TARGET marks be called something different that "ATTACK" marks?"
+  - D8: "for B blocking and attacking: isnt it setup right now that when something is blocked the
+    block lines up unter that card? is there a way we can improve that? For C i need some more ideas.
+    For A can we gather together all the cards that use text in the middle attacking, blocking,
+    tapped, etc and figure out how we will display those?"
