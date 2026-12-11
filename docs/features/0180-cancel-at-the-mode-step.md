@@ -149,4 +149,9 @@ well as its options.
   card named. The test fails on every one. The subject's half: check-hidden-hands, widened,
   reports it on the trace from 0180's parent ("is about card:42") and not after the fix.
 - **Lab**: `chooser-lat-nam` passes and check-hidden-hands is clean on it (on 0180's parent:
-  three leaks).
+  three leaks). On this branch (rebased on 76260541), every scenario in CI's Lab list (84, all
+  14 of `modes` included) exits 0 on Forge 2.0.16's cards, and over their traces
+  check-snapshot-first, check-hidden-hands (widened), check-hidden-log, check-kinds,
+  check-hidden-tops, check-hidden-mulligans, check-hidden-information, check-wording and
+  check-deltas pass, each saying the same over the boards as the page rebuilds them. The
+  worker's 382 tests pass.
