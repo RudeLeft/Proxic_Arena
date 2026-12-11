@@ -21,6 +21,7 @@ Canvas files are on the owner's PC in `local/notes/phase-12/canvases/` (Decision
 | Canvas 10 | v4 | `canvas-10-v4-clicks.html`, link https://claude.ai/artifact/SHoo5Q9fQU3ggDWhhYLJHa (picture: `canvas-10-v4.png`) | D10 ordering in a window; what D8 (the action pop-up) was | D10 **a, click in order** (Decision 42); D8 **A** (Decision 43) |
 | Canvas 11 | v1 | `canvas-11-casting-stack.html`, link https://claude.ai/artifact/1DAS9ukqvQiW7vRmc5daEP (picture: `canvas-11.png`) | Gate 7a casting and the stack: today's snap, fade and pile (real film), E0 bugs, E1-E7 | E2 **B**, E3 **A** + magenta edge, E5 **A**, E6 **C** (Decision 46); E1, E4, E7 to v2 |
 | Canvas 11 | v2 | `canvas-11-v2-casting-stack.html`, link https://claude.ai/artifact/NJonMDbzSz6ZJwmqFjhGke (picture: `canvas-11-v2.png`) | E1 answering a stack item, E4 the two lines' look, E7 abilities paid like the big card | E1 **A+**, E4 **a**, E7 **b** (Decision 47) |
+| Canvas 12 | v1 | `canvas-12-card-info.html`, link https://claude.ai/artifact/U2fSo3YBHJMSXLM8GC2f5c (picture: `canvas-12.png`) | Gate 7 card information: today (real games), D1-D8 | D1 **A + haste (ii)**, D7 **Reading 1**, D8 part (Decision 49); D2-D6, D8 rest to v2 |
 
-Next free number: Canvas 12. Numbers are never reused; a revised canvas is "Canvas N v2" and the
+Next free number: Canvas 13. Numbers are never reused; a revised canvas is "Canvas N v2" and the
 old version is kept.

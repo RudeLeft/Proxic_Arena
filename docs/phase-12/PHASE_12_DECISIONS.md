@@ -552,3 +552,30 @@ very confusing to know what is happening."
 written. Built in steps (the plain bugs first, then the glide and no fades, then the readable stack
 and plaque, then leaving the stack and the other player's cast, abilities with them), each with
 rules-timing checks; each release asked separately.
+
+## Decision 49 — Gate 7, Canvas 12: first answers
+
+**Owner, by prompt, 2026-12-11 (Canvas 12).**
+- **D1 A + haste (ii):** every combat ability and every "can't / must" status shows on the card all
+  the time, printed or given (Pat's Vampire Nighthawk shows deathtouch while you choose attackers);
+  haste shows only on the turn it matters, where the zZz would be.
+- **D7 Reading 1:** "I want 6 mark keys" meant item 6 of the 2026-11-13 list: the close-up lists each
+  mark with its picture and one line of words, plus a one-line note when pointing at a mark. The owner
+  asked "should they be called Marks?" and whether the "(printed)" lines show in game today (they
+  don't; they're the proposed key): both go to Canvas 12 v2.
+- **D8, settled parts:** drop the TARGET word where the gold gem or magenta mark already shows the
+  pick; the owner and a Turn over button in the close-up.
+- **To Canvas 12 v2 (owner's words):**
+  - D2: "the canvas is not really clear on what it is im approving".
+  - D3: "Im ok with Option B but we already have a attachment box that attaches to the side of a
+    card for equipment artifacts i believe, how would those work together".
+  - D4: "This needs to be reworked. The zoom can show the print the card just needs to show what
+    Power/toughness the card has. when it takes damage it needs to show what it was taken down to.
+    once clean up happens the card resets to its power/toughness. we need a canvas on this".
+  - D5: "Option A Is really good but the Attached and paired needs to be reworked. I do not want
+    distinct items listed on the same line as others. NOW needs to be renamed its to vague and the
+    breakdown needs to be reworked".
+  - D6: "I like option A but the icons need an explanation. rework this".
+  - D8: "I want the attacking and tapped to be demonstrated via graphics or a mark. Same with a
+    blocked attacker, the game already has a shield icon we need to rework that so it shows whos
+    blocking and whos blocked. I want a rework of the owner of a stolen card".
