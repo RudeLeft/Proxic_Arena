@@ -659,3 +659,13 @@ mana mid-payment (Cancel already untaps everything). Both are planned: the one-l
 own spec in this release; the mode-step Cancel needs an engine change, researched first and shown to
 the owner (exactly what it touches) for a separate OK before any Forge patch (AGENTS Forge
 boundaries).
+
+## Decision 55 — Cancel at a spell's mode step: no engine change
+
+**Owner, by prompt, 2026-12-11:** "A: no engine change". Research (`local/notes/phase-12/mode-cancel-
+research.md`) found Forge asks a spell's mode before the card moves or anything is paid. A Cancel at
+the first "Choose one" of a spell cast from priority is built in the worker, which stops the cast
+before Forge goes further and uses Forge's own clean-up; no Forge patch. Modal triggers, modes an
+opponent chooses, spells cast by an effect, "choose up to" spells (Pass = zero modes) and later
+picks of "one or more" stay as today. A Mechanics Lab scenario guards Forge's step order on every
+Forge update.
