@@ -423,6 +423,13 @@ Spec 0185: a player says its `states` (absent when none): can't be targeted
 card the game links to it and how long, when the game says (never guessed).
 Leyline of Sanctity's is 73 bytes, Teferi's Protection's two 134; a player
 entry goes whole in a delta only when something on it changed (P11-D4).
+Spec 0186: a permanent on the battlefield carries `states` (can't attack /
+block, must attack, must be blocked, goaded by whom, detained, exerted,
+doesn't untap, borrowed with the effect's own duration words and source,
+monstrous, renowned, suspected, saddled, leaves at end of turn; Class level
+and a chosen colour / type only for a viewer who may identify it); absent
+when none, sent only on change (16-54 bytes measured). A face-down creature
+sends its public keywords (a disguised card's Ward).
 Spec 0080: phased-out permanents
 are sent, flagged `phasedOut` (they were left out and drawn exiled), with
 the round's `phased` changes; a flicker is one move ("flickered", `via`

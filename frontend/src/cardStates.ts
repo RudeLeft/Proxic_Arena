@@ -1,0 +1,88 @@
+// Spec 0186 (Phase 12 Standard 6 step e) -- a card's states as the game sends
+// them (the worker's `states`, States.java), and the parser that keeps them to
+// their shapes. The sigils they become are battlefield/states.ts's.
+
+/** What the game sends (States.java), as the page keeps it. */
+export interface CardStates {
+  cantAttack?: true;
+  cantBlock?: true;
+  mustAttack?: true;
+  /** all / able / one / two / by: how it must be blocked. */
+  lure?: string;
+  /** The seats that goaded it. */
+  goadedBy?: number[];
+  detained?: true;
+  exerted?: true;
+  /** "next": not during its controller's next untap step; "always": not during its untap steps. */
+  noUntap?: "next" | "always";
+  /** Owned by someone else: Forge's LoseControl words, and the face-up card that did it. */
+  borrowed?: { until?: string[]; from?: string };
+  monstrous?: true;
+  renowned?: true;
+  suspected?: true;
+  saddled?: true;
+  classLevel?: number;
+  chosenColors?: string[];
+  chosenType?: string;
+  /** When it leaves and where to. */
+  leaves?: { at: string; to: string };
+}
+
+/** Who is who, for the notes: the viewer, the card's owner and controller, and each seat's name. */
+export interface StatePeople {
+  viewer: number;
+  owner: number;
+  controller: number;
+  names: Readonly<Record<number, string>>;
+}
+
+/** The wire's `states`, kept to the shapes above (anything else dropped). */
+export function asStates(value: unknown): CardStates | undefined {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return undefined;
+  const v = value as Record<string, unknown>;
+  const out: CardStates = {};
+  const flag = (key: keyof CardStates) => {
+    if (v[key] === true) (out as Record<string, unknown>)[key] = true;
+  };
+  for (const key of [
+    "cantAttack",
+    "cantBlock",
+    "mustAttack",
+    "detained",
+    "exerted",
+    "monstrous",
+    "renowned",
+    "suspected",
+    "saddled",
+  ] as const)
+    flag(key);
+  if (typeof v["lure"] === "string") out.lure = v["lure"];
+  if (Array.isArray(v["goadedBy"]))
+    out.goadedBy = (v["goadedBy"] as unknown[]).filter((n): n is number => typeof n === "number");
+  if (v["noUntap"] === "next" || v["noUntap"] === "always") out.noUntap = v["noUntap"];
+  const b = v["borrowed"];
+  if (b && typeof b === "object" && !Array.isArray(b)) {
+    const bb = b as Record<string, unknown>;
+    out.borrowed = {
+      ...(Array.isArray(bb["until"])
+        ? {
+            until: (bb["until"] as unknown[]).filter((s): s is string => typeof s === "string"),
+          }
+        : {}),
+      ...(typeof bb["from"] === "string" ? { from: bb["from"] } : {}),
+    };
+  }
+  if (typeof v["classLevel"] === "number") out.classLevel = v["classLevel"];
+  if (Array.isArray(v["chosenColors"]))
+    out.chosenColors = (v["chosenColors"] as unknown[]).filter(
+      (s): s is string => typeof s === "string",
+    );
+  if (typeof v["chosenType"] === "string") out.chosenType = v["chosenType"];
+  const l = v["leaves"];
+  if (l && typeof l === "object" && !Array.isArray(l)) {
+    const ll = l as Record<string, unknown>;
+    if (typeof ll["at"] === "string" && typeof ll["to"] === "string")
+      out.leaves = { at: ll["at"], to: ll["to"] };
+  }
+  return Object.keys(out).length > 0 ? out : undefined;
+}

@@ -261,8 +261,8 @@ describe('"Still to pay" keeps its size until it goes (F-0066-E)', () => {
   });
 });
 
-describe("crossed swords fade when combat ends (P10-R1)", () => {
-  it("each mark goes over 160 ms, outside the marks' count", () => {
+describe("the block clasps fade when combat ends (P10-R1; spec 0186)", () => {
+  it("each clasp goes over 160 ms, outside the clasps' count", () => {
     vi.useFakeTimers();
     const s2 = combatScript(2);
     const props = {
@@ -272,14 +272,14 @@ describe("crossed swords fade when combat ends (P10-R1)", () => {
       artUrl: art,
     };
     const view = render(<Board {...props} combat={s2.combat} />);
-    expect(view.container.querySelectorAll("[data-swords]")).toHaveLength(3);
+    expect(view.container.querySelectorAll("[data-clasp]")).toHaveLength(2);
     view.rerender(<Board {...props} combat={null} />);
-    expect(view.container.querySelectorAll("[data-swords]")).toHaveLength(0);
-    expect(view.container.querySelectorAll(".bf-line-out[data-swords-leaving]")).toHaveLength(3);
+    expect(view.container.querySelectorAll("[data-clasp]")).toHaveLength(0);
+    expect(view.container.querySelectorAll(".bf-line-out[data-clasp-leaving]")).toHaveLength(2);
     act(() => {
       vi.advanceTimersByTime(paced(160) + 10);
     });
-    expect(view.container.querySelectorAll("[data-swords-leaving]")).toHaveLength(0);
+    expect(view.container.querySelectorAll("[data-clasp-leaving]")).toHaveLength(0);
     // Pointing at nothing does not leave a mark behind either.
     fireEvent.pointerLeave(view.container);
   });

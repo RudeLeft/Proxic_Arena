@@ -198,6 +198,8 @@ public final class GameHost {
         created.subscribeToEvents(new MoveLog());
         // Spec 0079 -- what each token copy copied, recorded as it enters.
         created.subscribeToEvents(new Copies.Listener(created));
+        // Spec 0186 -- each control change seen resolving: how long, from what.
+        created.subscribeToEvents(new States.Listener(created));
         // Spec 0064 -- the play log, written per seat from what each may see.
         PlayLog log = new PlayLog(created, player -> seatOf.get(player.getOriginalLobbyPlayer()));
         this.playLog = log;

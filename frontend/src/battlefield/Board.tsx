@@ -161,7 +161,7 @@ import {
   type AnchorId,
   type Point,
 } from "./motion";
-import { AttackBlade, SwordsMark, TargetBeam, type BeamTone } from "./Arrows";
+import { AttackBlade, TargetBeam, type BeamTone } from "./Arrows";
 import {
   beamToBanner,
   centreOf,
@@ -328,6 +328,7 @@ import {
   type GoneMark,
 } from "./CardBadges";
 import { cardMarks, HEX_MARK, MarkIcon, stripSigils, type CardMark } from "./marks";
+import { stateMarks } from "./states";
 import {
   FREED_WAIT_MS,
   HELD_ARC,
@@ -4445,6 +4446,10 @@ export function Board({
           ? `blocking ${byId.get(slot.faces ?? lead.blocks ?? "")?.name ?? "an attacker"}`
           : "",
         lead.ringBearer ? "Ring-bearer" : "",
+        // Spec 0186 -- its states, as their sigils' notes name them ("goaded by Pat").
+        ...stateMarks(lead.states, lead.statePeople).map(
+          (m) => m.words.charAt(0).toLowerCase() + m.words.slice(1),
+        ),
         // Spec 0111 -- its soulbond partner, as this viewer may know it.
         lead.pairedWith ? `paired with ${lead.pairedName ?? "another creature"}` : "",
         flies(lead) ? "flying" : "",
@@ -9731,7 +9736,7 @@ export function Board({
   useLayoutEffect(() => {
     const now = new Map<string, SVGGElement>();
     for (const line of linesRef.current?.querySelectorAll<SVGGElement>(
-      ":scope > [data-line], :scope > [data-swords]",
+      ":scope > [data-line], :scope > [data-clasp]",
     ) ?? []) {
       now.set(line.dataset.key ?? "", line.cloneNode(true) as SVGGElement);
     }
@@ -9739,12 +9744,12 @@ export function Board({
     if (out && !reducedMotion()) {
       for (const [key, line] of lastLines.current) {
         if (now.has(key)) continue;
-        const swordsKey = line.getAttribute("data-swords");
+        const claspKey = line.getAttribute("data-clasp");
         line.removeAttribute("data-line");
-        line.removeAttribute("data-swords");
+        line.removeAttribute("data-clasp");
         line.setAttribute(
-          swordsKey !== null ? "data-swords-leaving" : "data-line-leaving",
-          swordsKey ?? line.dataset.key ?? "",
+          claspKey !== null ? "data-clasp-leaving" : "data-line-leaving",
+          claspKey ?? line.dataset.key ?? "",
         );
         line.classList.add("bf-line-out");
         out.appendChild(line);
@@ -10018,7 +10023,7 @@ export function Board({
   for (const a of combat?.attackers ?? []) {
     // Spec 0059 item 9: no attack lines at rest; the one pointed at
     // (focused, tapped) draws its line. Spec 0066, item 4: a blocked one
-    // has no arrow -- its fights are crossed swords.
+    // has no arrow -- its fights are tied by the blue clasp (spec 0186).
     // Spec 0069: an attack at a planeswalker or battle shows all the time --
     // it is the unusual one, and the count at the player does not cover it.
     if (blockedIds.has(a.id)) continue;
@@ -10032,20 +10037,28 @@ export function Board({
       "object" in a.target ? attackOnto(a.id, a.target.object) : onto(facing(a.id), a.target),
     );
   }
-  // Spec 0069, item 6 (after spec 0066, item 4) -- one mark for each
-  // fighting pair; where each goes is settled below.
-  const swordsR = 11 * (g.cardW / 62) * 0.9;
-  const swords: {
-    key: string;
-    attacker: string;
-    blocker: string;
-    at: Point;
-    r: number;
-    /** Where a facing blocker meets its attacker, to order the marks (spec 0069). */
-    faced?: number;
-    /** Four or more blockers, drawn as one mark with the number (spec 0069). */
-    count?: number;
-  }[] = [];
+  // Spec 0186 (Decision 51 D8b A) -- a blue clasp in the gap ties each
+  // blocked attacker to the blockers standing in line with it (Phase 10
+  // A-12), forked for two or more; it replaces spec 0069's shield-and-swords
+  // marks and their number. Still (no motion), only in the gap, never over a
+  // card; gone when combat ends. A blocker not in line with its attacker (one
+  // blocking several) keeps its block line.
+  const lined = new Map<string, string[]>();
+  const blockPairs = new Set<string>();
+  for (const b of combat?.blocks ?? []) {
+    if (!positions.has(b.attacker) || !positions.has(b.blocker)) continue;
+    // One per drawn pair (a pile's copies are one card on the table).
+    const pair = `${drawn(b.attacker)}:${drawn(b.blocker)}`;
+    if (blockPairs.has(pair)) continue;
+    blockPairs.add(pair);
+    if (faced.get(b.blocker) === drawn(b.attacker)) {
+      const list = lined.get(drawn(b.attacker)) ?? [];
+      if (!list.some((id) => drawn(id) === drawn(b.blocker))) list.push(b.blocker);
+      lined.set(drawn(b.attacker), list);
+      continue;
+    }
+    add("block", b.blocker, b.attacker, onto(facing(b.blocker), { object: b.attacker }));
+  }
   // The y of a card's edge facing the middle, at x (tilt included).
   const edgeYAt = (id: string, x: number) => {
     const p = positions.get(id)!;
@@ -10059,77 +10072,51 @@ export function Board({
     const xs = [0, 1].map((fx) => pointOn(p.box, p.origin, fx, 0.5).x);
     return { x0: Math.min(...xs), x1: Math.max(...xs) };
   };
-  for (const b of combat?.blocks ?? []) {
-    if (!positions.has(b.attacker) || !positions.has(b.blocker)) continue;
-    const key = `${drawn(b.attacker)}:${drawn(b.blocker)}`;
-    if (swords.some((m) => m.key === key)) continue;
-    if (faced.get(b.blocker) === drawn(b.attacker)) {
-      const a = bounds(b.attacker);
-      const d = bounds(b.blocker);
-      const lo = Math.max(a.x0, d.x0);
-      const hi = Math.min(a.x1, d.x1);
-      const x = hi > lo ? (lo + hi) / 2 : (a.x0 + a.x1 + d.x0 + d.x1) / 4;
-      const ya = edgeYAt(b.attacker, x);
-      const yd = edgeYAt(b.blocker, x);
-      swords.push({
-        key,
-        attacker: b.attacker,
-        blocker: b.blocker,
-        at: { x, y: (ya + yd) / 2 },
-        r: Math.max(5, Math.min(swordsR, Math.abs(yd - ya) / 2 + 2)),
-        faced: x,
-      });
-      continue;
+  const clasps = [...lined].map(([attacker, blockers]) => {
+    const a = bounds(attacker);
+    const bar = g.cardW * 0.35;
+    const w = Math.max(2, g.cardW * 0.035);
+    // Each blocker's foot: the middle of where it and the attacker overlap.
+    const feet = blockers
+      .map((id) => {
+        const d = bounds(id);
+        const lo = Math.max(a.x0, d.x0);
+        const hi = Math.min(a.x1, d.x1);
+        const x = hi > lo ? (lo + hi) / 2 : (d.x0 + d.x1) / 2;
+        return { id, x, y: edgeYAt(id, x) };
+      })
+      .sort((u, v) => u.x - v.x);
+    const mean = feet.reduce((n, f) => n + f.x, 0) / feet.length;
+    const ax = Math.min(Math.max(mean, a.x0 + bar / 2), a.x1 - bar / 2);
+    const ay = edgeYAt(attacker, ax);
+    // Towards the attacker: +1 when it stands below its blockers.
+    const s = Math.sign(ay - feet[0]!.y) || 1;
+    const gap = Math.min(...feet.map((f) => Math.abs(ay - f.y)));
+    const inset = Math.min(gap * 0.15, w * 1.5);
+    const h = (x: number, y: number) =>
+      `M${(x - bar / 2).toFixed(1)} ${y.toFixed(1)}h${bar.toFixed(1)}`;
+    const v = (x: number, y0: number, y1: number) =>
+      `M${x.toFixed(1)} ${y0.toFixed(1)}V${y1.toFixed(1)}`;
+    const atA = ay - s * inset;
+    const parts = feet.map((f) => h(f.x, f.y + s * inset));
+    parts.push(h(ax, atA));
+    if (feet.length === 1) parts.push(v(feet[0]!.x, feet[0]!.y + s * inset, atA));
+    else {
+      // Forked: each blocker down to one cross bar halfway, then one stem.
+      const far = s > 0 ? Math.max(...feet.map((f) => f.y)) : Math.min(...feet.map((f) => f.y));
+      const mid = (far + s * inset + atA) / 2;
+      for (const f of feet) parts.push(v(f.x, f.y + s * inset, mid));
+      parts.push(`M${feet[0]!.x.toFixed(1)} ${mid.toFixed(1)}H${feet.at(-1)!.x.toFixed(1)}`);
+      parts.push(v(ax, mid, atA));
     }
-    const route = onto(facing(b.blocker), { object: b.attacker });
-    add("block", b.blocker, b.attacker, route);
-    if (route)
-      swords.push({
-        key,
-        attacker: b.attacker,
-        blocker: b.blocker,
-        at: routeAt(route, 0.5),
-        r: swordsR,
-      });
-  }
-  // Spec 0069, item 6 (B4): one mark size, whatever the gap or how many
-  // block. The marks of the blockers facing an attacker sit ON the attacker's
-  // picture, in the band between its name (or its power line) on the side
-  // facing them and its ATTACKING tag: never over a name, power, type line or
-  // tag. One in the middle; two or three side by side, in the blockers'
-  // left-to-right order; four or more are one mark in the middle, with the
-  // number. A blocker not facing its attacker has its mark on its dotted bar.
-  {
-    const fixedR = g.cardW * 0.13;
-    const byAttacker = new Map<string, typeof swords>();
-    for (const m of swords) {
-      if (m.faced === undefined) {
-        m.r = fixedR;
-        continue;
-      }
-      const list = byAttacker.get(m.attacker) ?? [];
-      list.push(m);
-      byAttacker.set(m.attacker, list);
-    }
-    for (const [attacker, list] of byAttacker) {
-      const p = positions.get(attacker)!;
-      const near = centreOf(p.box, p.origin).y > middle ? 0.27 : 0.73;
-      if (list.length >= 4) {
-        const one = list[0]!;
-        one.at = pointOn(p.box, p.origin, 0.5, near);
-        one.r = fixedR;
-        one.count = list.length;
-        for (const m of list.slice(1)) swords.splice(swords.indexOf(m), 1);
-        continue;
-      }
-      list.sort((u, v) => u.faced! - v.faced!);
-      list.forEach((m, i) => {
-        const fx = list.length === 1 ? 0.5 : 0.2 + (0.6 * i) / (list.length - 1);
-        m.at = pointOn(p.box, p.origin, fx, near);
-        m.r = fixedR;
-      });
-    }
-  }
+    return {
+      key: `${attacker}:${feet.map((f) => drawn(f.id)).join("+")}`,
+      attacker,
+      blockers: feet.map((f) => f.id),
+      d: parts.join(""),
+      w,
+    };
+  });
   // Spec 0043: every object, a "×9" card counting nine.
   // Spec 0086, Amendment 3 (owner 2026-11-14) -- the line under the stack
   // tells only the cards that have landed there: one still held for the
@@ -11009,15 +10996,6 @@ export function Board({
               <feDisplacementMap in="SourceGraphic" scale={g.cardH * 0.09} />
               <feGaussianBlur stdDeviation="5" />
             </filter>
-            <linearGradient id="bf-steel" x1="0" y1="-1" x2="0" y2="1">
-              <stop offset="0" stopColor={COLOUR.white} />
-              <stop offset="0.5" stopColor={COLOUR.blue89} />
-              <stop offset="1" stopColor={COLOUR.blue62} />
-            </linearGradient>
-            <linearGradient id="bf-shield" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stopColor={COLOUR.blue30} />
-              <stop offset="1" stopColor={COLOUR.slate7b} />
-            </linearGradient>
             <filter id="bf-shadow" x="-50%" y="-50%" width="200%" height="200%">
               <feGaussianBlur stdDeviation={g.cardH * 0.03} />
             </filter>
@@ -11146,27 +11124,31 @@ export function Board({
               </g>
             );
           })}
-          {/* Spec 0066, item 4 (2 · Crossed swords): a mark between each
-              fighting pair, all combat long; pointing at an attacker
-              brightens its fights and dims the rest. */}
-          {swords.map((m) => {
-            const lead = drawn(m.attacker);
-            const hot = aimed !== null && aimed === lead;
+          {/* Spec 0186 (D8b) -- the blue clasp of each blocked attacker and its
+              blockers; pointing at one of them brightens its clasp and dims
+              the rest. */}
+          {clasps.map((c) => {
+            const hot =
+              aimed !== null &&
+              (aimed === drawn(c.attacker) || c.blockers.some((id) => drawn(id) === aimed));
             const dim = aimed !== null && !hot;
             return (
               <g
-                key={`swords:${m.key}`}
-                className={`bf-swords${hot ? " bf-swords-hot" : ""}${dim ? " bf-swords-dim" : ""}`}
-                data-key={`swords:${m.key}`}
-                data-swords={m.key}
-                data-attacker={m.attacker}
-                data-blocker={m.blocker}
-                transform={`translate(${m.at.x.toFixed(1)} ${m.at.y.toFixed(1)})`}
-                style={{ ["--swords-delay" as string]: `${MOVE_MS}ms` }}
+                key={`clasp:${c.key}`}
+                className={`bf-clasp${hot ? " bf-clasp-hot" : ""}${dim ? " bf-clasp-dim" : ""}`}
+                data-key={`clasp:${c.key}`}
+                data-clasp={c.key}
+                data-attacker={c.attacker}
+                data-blockers={c.blockers.join(" ")}
               >
-                <g transform={`scale(${(m.r / 11).toFixed(3)})`} data-r={m.r.toFixed(1)}>
-                  <SwordsMark count={m.count} />
-                </g>
+                <path
+                  className="bf-clasp-glow"
+                  d={c.d}
+                  stroke={COLOUR.block}
+                  strokeWidth={c.w * 2.2}
+                  filter="url(#bf-glow)"
+                />
+                <path className="bf-clasp-bar" d={c.d} stroke={COLOUR.block} strokeWidth={c.w} />
               </g>
             );
           })}

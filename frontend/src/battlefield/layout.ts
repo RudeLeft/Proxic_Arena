@@ -40,6 +40,7 @@
  */
 import { LAYER } from "./layers";
 import type { GivenBy } from "../match";
+import type { CardStates, StatePeople } from "../cardStates";
 
 const HALF_TOP = 0.0964;
 const HALF_BOTTOM = 0.3642 + 0.1333;
@@ -196,6 +197,9 @@ export interface LayoutCard {
   hasty?: boolean | undefined;
   /** Spec 0182 -- which other card gives it what: a stack compares these too. */
   givenBy?: readonly GivenBy[] | undefined;
+  /** Spec 0186 -- its states (state sigils), and who is who for their notes: a stack compares them too. */
+  states?: CardStates | undefined;
+  statePeople?: StatePeople | undefined;
   lostAbilities?: boolean | undefined;
   /**
    * Spec 0085 (4 A) -- the exiled cards it holds: each a picture tab on its
@@ -493,6 +497,8 @@ function identity(card: LayoutCard): string {
     card.hasty === true,
     JSON.stringify(card.givenBy ?? []),
     card.lostAbilities === true,
+    JSON.stringify(card.states ?? null),
+    card.statePeople ? `${card.statePeople.owner}:${card.statePeople.controller}` : "",
   ]);
 }
 

@@ -12,6 +12,7 @@
 // direction, never a wrong board, because the board is the snapshot.
 
 import type { LifeChanges, Snapshot, SnapshotCard, SurviveHow } from "../match";
+import type { StatePeople } from "../cardStates";
 import { sameContent } from "./sameProps";
 import { sizeChanges, type SizeChanges } from "./sizeTicks";
 import type {
@@ -509,6 +510,13 @@ export function tableCards(snapshot: Snapshot, previous: Snapshot | null): Board
     exile ??= new Map(snapshot.exile.map((c) => [c.id, c]));
     return exile.get(id);
   };
+  // Spec 0186 -- who is who, for the state sigils' notes (one object per board).
+  let names: Record<number, string> | null = null;
+  const peopleOf = (card: SnapshotCard): StatePeople | undefined => {
+    if (!card.states) return undefined;
+    names ??= Object.fromEntries(snapshot.players.map((p) => [p.seat, p.name]));
+    return { viewer: snapshot.seat, owner: card.owner ?? card.seat, controller: card.seat, names };
+  };
   return snapshot.battlefield.map((card) => {
     const prep = prepared.get(card.id);
     const held = card.holds?.length ? card.holds.map(inExile) : [];
@@ -533,7 +541,12 @@ export function tableCards(snapshot: Snapshot, previous: Snapshot | null): Board
       sameRefs(was.held, held)
     )
       return was.out;
-    const out = withOutcomes(toBoardCard(card, prep, heldOf(held)), card, inCombat, used);
+    const out = withOutcomes(
+      toBoardCard(card, prep, heldOf(held), peopleOf(card)),
+      card,
+      inCombat,
+      used,
+    );
     if (!used) derived.set(card, { prepared: prep, held, inCombat, out });
     return out;
   });
@@ -595,6 +608,7 @@ function toBoardCard(
   card: SnapshotCard,
   prepared?: SnapshotCard,
   holding: readonly HeldCard[] = [],
+  people?: StatePeople,
 ): BoardCard {
   return {
     id: card.id,
@@ -644,6 +658,9 @@ function toBoardCard(
     // Spec 0182 -- who gives it what (the "+" corner, lighting the source).
     ...(card.givenBy?.length ? { givenBy: card.givenBy } : {}),
     ...(card.lostAbilities ? { lostAbilities: true } : {}),
+    // Spec 0186 -- its states (state sigils), and who is who for their notes.
+    ...(card.states ? { states: card.states } : {}),
+    ...(people ? { statePeople: people } : {}),
     ...(holding.length > 0 ? { holding } : {}),
     // Spec 0082 -- prepared: the gold square with its spell's picture.
     ...(prepared

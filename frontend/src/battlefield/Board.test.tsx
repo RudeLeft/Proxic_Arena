@@ -10,6 +10,7 @@ import { TAPPED_ORIGIN, inCombat, layout } from "./layout";
 import { anchors, LIFE_R, paced, placement, RETURN_MS, type AnchorId } from "./motion";
 import { pointOn, STACK_READ_SCALE, stackSpotBoxes, STUD_AT, TIP_GAP } from "./effects";
 import { LAYER, LEVEL } from "./layers";
+import { COLOUR } from "./colours";
 
 /**
  * The drawn board — PHASE_07 §7.42 and §7.45, BATTLEFIELD_RENDERING.md §7
@@ -976,54 +977,48 @@ describe("Board lines and effects", () => {
     }
   });
 
-  /** Each block mark: where it is on its attacker's card (0..1 across and down), and its size. */
-  function marksOn(c: Element, out: ReturnType<typeof layout>) {
-    return [...c.querySelectorAll<SVGGElement>("[data-swords]")].map((m) => {
-      const [x, y] = m
-        .getAttribute("transform")!
-        .replace(/[^\d. -]/g, "")
-        .trim()
-        .split(/ +/)
-        .map(Number) as [number, number];
-      const attacker = m.dataset.attacker!;
-      const b = out.boxes.get(attacker)!;
-      const o = pointOn(b, TAPPED_ORIGIN, 0, 0);
-      const ax = pointOn(b, TAPPED_ORIGIN, 1, 0);
-      const ay = pointOn(b, TAPPED_ORIGIN, 0, 1);
-      const along = (p: { x: number; y: number }) =>
-        ((x - o.x) * (p.x - o.x) + (y - o.y) * (p.y - o.y)) / ((p.x - o.x) ** 2 + (p.y - o.y) ** 2);
-      return {
-        attacker,
-        fx: along(ax),
-        fy: along(ay),
-        r: Number(m.querySelector<SVGGElement>("[data-r]")!.dataset.r),
-        h: b.h,
-        w: b.w,
-        count: m.querySelector<SVGGElement>("[data-count]")?.dataset.count ?? null,
-      };
-    });
-  }
-  /** On the attacker's picture: clear of its name, its power and type line, and its ATTACKING tag. */
-  function clearOfWords(m: ReturnType<typeof marksOn>[number], out: ReturnType<typeof layout>) {
-    void out;
-    const top = m.fy - m.r / m.h;
-    const bottom = m.fy + m.r / m.h;
-    const where = `mark on ${m.attacker} at ${m.fx.toFixed(2)},${m.fy.toFixed(2)}`;
-    // Inside the card, side to side.
-    expect(m.fx - m.r / m.w, where).toBeGreaterThan(0);
-    expect(m.fx + m.r / m.w, where).toBeLessThan(1);
-    if (m.fy < 0.5) {
-      // Under the name bar (the top 14%), above the tag (from 43%).
-      expect(top, where).toBeGreaterThan(0.14);
-      expect(bottom, where).toBeLessThan(0.43);
-    } else {
-      // Under the tag (to 57%), above the power and type line (the bottom 14%).
-      expect(top, where).toBeGreaterThan(0.57);
-      expect(bottom, where).toBeLessThan(0.86);
+  /**
+   * Spec 0186 -- each clasp's points (its path's ends and corners), and the
+   * cards it may not cross: every point must lie outside every card on the
+   * table, in that card's own frame (a tapped card leans).
+   */
+  function claspPoints(m: SVGGElement): { x: number; y: number }[] {
+    const d = m.querySelector(".bf-clasp-bar")!.getAttribute("d")!;
+    const out: { x: number; y: number }[] = [];
+    let at = { x: 0, y: 0 };
+    for (const [, cmd, a, b] of d.matchAll(/([MhVH])(-?[\d.]+)(?: (-?[\d.]+))?/g)) {
+      if (cmd === "M") at = { x: Number(a), y: Number(b) };
+      else if (cmd === "h") at = { x: at.x + Number(a), y: at.y };
+      else if (cmd === "V") at = { x: at.x, y: Number(a) };
+      else at = { x: Number(a), y: at.y };
+      out.push(at);
     }
+    return out;
   }
+  function inCard(p: { x: number; y: number }, b: Parameters<typeof pointOn>[0]): boolean {
+    const o = pointOn(b, TAPPED_ORIGIN, 0, 0);
+    const ax = pointOn(b, TAPPED_ORIGIN, 1, 0);
+    const ay = pointOn(b, TAPPED_ORIGIN, 0, 1);
+    const along = (q: { x: number; y: number }) =>
+      ((p.x - o.x) * (q.x - o.x) + (p.y - o.y) * (q.y - o.y)) /
+      ((q.x - o.x) ** 2 + (q.y - o.y) ** 2);
+    const fx = along(ax);
+    const fy = along(ay);
+    return fx > 0.01 && fx < 0.99 && fy > 0.01 && fy < 0.99;
+  }
+  const clasps = (c: Element) =>
+    [...c.querySelectorAll<SVGGElement>("[data-clasp]")].map((m) => ({
+      el: m,
+      attacker: m.dataset.attacker!,
+      blockers: m.dataset.blockers!.split(" ").sort(),
+      hot: m.classList.contains("bf-clasp-hot"),
+      dim: m.classList.contains("bf-clasp-dim"),
+      bars: (m.querySelector(".bf-clasp-bar")!.getAttribute("d")!.match(/h/g) ?? []).length,
+      width: Number(m.querySelector(".bf-clasp-bar")!.getAttribute("stroke-width")),
+      colour: m.querySelector(".bf-clasp-bar")!.getAttribute("stroke"),
+    }));
 
-  it("F-0069-F: three blockers are three marks side by side; four or more are one mark in the middle with the number", () => {
+  it("F-0186-G: three, four and five blockers are one forked clasp each, in the gap; no number, no shield-and-swords", () => {
     const s = combatScript(2);
     const guide = s.board.battlefield.find((card) => card.id === "card:211")!;
     const more = (n: number) =>
@@ -1052,53 +1047,39 @@ describe("Board lines and effects", () => {
         ),
       };
     };
-    // Three blockers on the Angel: three marks, the same size, in a row.
-    const three = board(1);
-    const view = render(three.view);
-    let marks = marksOn(view.container, three.out).filter((m) => m.attacker === "card:201");
-    expect(
-      marks
-        .map((m) => m.fx)
-        .sort((a, b) => a - b)
-        .map((v) => v.toFixed(2)),
-    ).toEqual(["0.20", "0.50", "0.80"]);
-    expect(marks.every((m) => m.count === null)).toBe(true);
-    for (const m of marks) clearOfWords(m, three.out);
-    const r = marks[0]!.r;
-    // Four, then five: one mark in the middle, the same size, with the number.
-    for (const n of [2, 3]) {
+    const view = render(board(1).view);
+    for (const n of [1, 2, 3]) {
       const many = board(n);
       view.rerender(many.view);
-      marks = marksOn(view.container, many.out).filter((m) => m.attacker === "card:201");
-      expect(marks).toHaveLength(1);
-      expect(marks[0]!.fx).toBeCloseTo(0.5, 2);
-      expect(marks[0]!.r).toBeCloseTo(r, 1);
-      expect(marks[0]!.count).toBe(String(n + 2));
-      clearOfWords(marks[0]!, many.out);
-      // The Knight's one mark is untouched.
-      expect(
-        marksOn(view.container, many.out).filter((m) => m.attacker === "card:202"),
-      ).toHaveLength(1);
+      const angel = clasps(view.container).filter((m) => m.attacker === "card:201");
+      expect(angel, `${n + 2} blockers: one clasp`).toHaveLength(1);
+      // A bar under each blocker, one on the attacker: forked.
+      expect(angel[0]!.bars, `${n + 2} blockers`).toBe(n + 2 + 1);
+      expect(angel[0]!.blockers).toHaveLength(n + 2);
+      // Only in the gap: no point of it on any card.
+      for (const m of clasps(view.container))
+        for (const p of claspPoints(m.el))
+          for (const [id, b] of many.out.boxes)
+            expect(inCard(p, b), `clasp of ${m.attacker} at ${p.x},${p.y} on ${id}`).toBe(false);
+      // The Knight's own clasp is untouched.
+      expect(clasps(view.container).filter((m) => m.attacker === "card:202")).toHaveLength(1);
     }
+    expect(view.container.querySelectorAll("[data-swords], .bf-swords-count")).toHaveLength(0);
   });
 
-  it("F-0066-D, F-0069-F: a shield-and-steel mark for each fighting pair on the attacker's picture, one size; no arrow to blockers; pointing brightens its fights", () => {
+  it("F-0186-G (F-0066-D): a blue clasp for each blocked attacker; no arrow to blockers; pointing brightens its clasp", () => {
     const c = render(scene(2)).container;
-    const swords = () =>
-      [...c.querySelectorAll<SVGGElement>("[data-swords]")].map((m) => ({
-        pair: `${m.dataset.attacker}x${m.dataset.blocker}`,
-        hot: m.classList.contains("bf-swords-hot"),
-        dim: m.classList.contains("bf-swords-dim"),
-        at: m.getAttribute("transform")!,
-      }));
     // Serra Angel is blocked by Goblin Guide and Llanowar Elves, White
-    // Knight by Grizzly Bears: a mark per pair, all combat long.
+    // Knight by Grizzly Bears: one clasp each, all combat long.
     expect(
-      swords()
-        .map((m) => m.pair)
+      clasps(c)
+        .map((m) => `${m.attacker}x${m.blockers.join("+")}`)
         .sort(),
-    ).toEqual(["card:201xcard:211", "card:201xcard:212", "card:202xcard:213"]);
-    expect(swords().every((m) => !m.hot && !m.dim)).toBe(true);
+    ).toEqual(["card:201xcard:211+card:212", "card:202xcard:213"]);
+    expect(clasps(c).every((m) => !m.hot && !m.dim)).toBe(true);
+    // Blue (the block colour), one width; forked for two, straight for one.
+    expect(new Set(clasps(c).map((m) => m.colour))).toEqual(new Set([COLOUR.block]));
+    expect(new Set(clasps(c).map((m) => m.width)).size).toBe(1);
     const out = layout(
       {
         ...combatScript(2).board,
@@ -1106,30 +1087,14 @@ describe("Board lines and effects", () => {
       },
       size,
     );
-    const marks = marksOn(c, out);
-    // Every mark the same size, whatever the gap and however many block.
-    expect(new Set(marks.map((m) => m.r.toFixed(1))).size).toBe(1);
-    expect(marks[0]!.r).toBeCloseTo(out.geometry.cardW * 0.13, 1);
-    // Two on the Angel, side by side; one on the Knight, in the middle.
-    const fxOf = (attacker: string) =>
-      marks
-        .filter((m) => m.attacker === attacker)
-        .map((m) => m.fx)
-        .sort((a, b) => a - b);
-    expect(fxOf("card:201")[0]).toBeCloseTo(0.2, 2);
-    expect(fxOf("card:201")[1]).toBeCloseTo(0.8, 2);
-    expect(fxOf("card:202")[0]).toBeCloseTo(0.5, 2);
-    for (const m of marks) clearOfWords(m, out);
-    // The clash: the swords swing in over the shield, sparks burst once.
-    const one = c.querySelector("[data-swords]")!;
-    expect(
-      one.querySelectorAll(
-        ".bf-swords-shield, .bf-swords-swing-r, .bf-swords-swing-l, .bf-swords-burst",
-      ),
-    ).toHaveLength(4);
-    expect(one.querySelector(".bf-swords-count")).toBeNull();
+    expect(clasps(c).find((m) => m.attacker === "card:201")!.bars).toBe(3);
+    expect(clasps(c).find((m) => m.attacker === "card:202")!.bars).toBe(2);
+    for (const m of clasps(c))
+      for (const p of claspPoints(m.el))
+        for (const [id, b] of out.boxes)
+          expect(inCard(p, b), `clasp of ${m.attacker} at ${p.x},${p.y} on ${id}`).toBe(false);
     // Pointing at the Angel: no arrow (no attack line, no block line), its
-    // two fights brighten, the Knight's dims, its blockers light up blue.
+    // clasp brightens, the Knight's dims, its blockers light up blue.
     const angel = c.querySelector('[data-object-id="card:201"]')!;
     expect(angel.getAttribute("data-aims")).toBe("player:1");
     fireEvent.pointerEnter(angel);
@@ -1137,31 +1102,30 @@ describe("Board lines and effects", () => {
     expect(lines(c, "block")).toEqual([]);
     expect(angel.getAttribute("data-aimed")).toBe("true");
     expect(
-      swords()
+      clasps(c)
         .filter((m) => m.hot)
-        .map((m) => m.pair)
-        .sort(),
-    ).toEqual(["card:201xcard:211", "card:201xcard:212"]);
+        .map((m) => m.attacker),
+    ).toEqual(["card:201"]);
     expect(
-      swords()
+      clasps(c)
         .filter((m) => m.dim)
-        .map((m) => m.pair),
-    ).toEqual(["card:202xcard:213"]);
+        .map((m) => m.attacker),
+    ).toEqual(["card:202"]);
     const lit = [...c.querySelectorAll<HTMLElement>("[data-pointed-blocker]")].map(
       (e) => e.dataset.objectId,
     );
     expect(lit.sort()).toEqual(["card:211", "card:212"]);
     fireEvent.pointerLeave(angel);
     expect(c.querySelectorAll("[data-pointed-blocker]")).toHaveLength(0);
-    expect(swords().every((m) => !m.hot && !m.dim)).toBe(true);
-    // White Knight, blocked by Grizzly Bears: its fight, still no arrow.
+    expect(clasps(c).every((m) => !m.hot && !m.dim)).toBe(true);
+    // White Knight, blocked by Grizzly Bears: its clasp, still no arrow.
     fireEvent.pointerEnter(c.querySelector('[data-object-id="card:202"]')!);
     expect(lines(c, "attack")).toEqual(["card:203>card:215"]);
     expect(
-      swords()
+      clasps(c)
         .filter((m) => m.hot)
-        .map((m) => m.pair),
-    ).toEqual(["card:202xcard:213"]);
+        .map((m) => m.attacker),
+    ).toEqual(["card:202"]);
   });
 
   it("a line that goes fades out over 160 ms, outside the lines' count; with reduced motion it just goes", () => {
@@ -1610,14 +1574,14 @@ describe("Board lines and effects", () => {
     expect(c.querySelector("[data-attacked-player]")!.textContent).toBe("299 attacking");
     expect(lines(c, "attack")).toEqual([]);
     // Spec 0066: the blocked one answers too -- no arrow, its fight's
-    // crossed swords brighten.
+    // clasp brightens (spec 0186).
     const blocked = c.querySelector('[data-object-id="card:5000"]')!;
     expect(blocked.getAttribute("data-aims")).toBe("player:1");
-    expect(c.querySelectorAll("[data-swords]")).toHaveLength(1);
+    expect(c.querySelectorAll("[data-clasp]")).toHaveLength(1);
     fireEvent.pointerEnter(blocked);
     expect(lines(c, "attack")).toEqual([]);
     expect(lines(c, "block")).toEqual([]);
-    expect(c.querySelector("[data-swords]")!.classList.contains("bf-swords-hot")).toBe(true);
+    expect(c.querySelector("[data-clasp]")!.classList.contains("bf-clasp-hot")).toBe(true);
   });
 
   it("a creature a spell killed waits for its burst before it leaves", () => {

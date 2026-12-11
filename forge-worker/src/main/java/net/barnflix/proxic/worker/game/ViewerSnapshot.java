@@ -1093,8 +1093,29 @@ final class ViewerSnapshot {
                 if (counters.size() > 0) {
                     entry.add("counters", counters);
                 }
+                // Spec 0186 -- what the rules make public of a face-down
+                // permanent: the keywords of its face-down state and what
+                // effects gave it (a disguised card's ward {2}, a pump's
+                // trample), and its public states. Forge's current state IS
+                // the face-down one, so nothing of the real card is read.
+                JsonArray downKeywords = new JsonArray();
+                if (card.isInPlay()) {
+                    for (forge.game.keyword.KeywordInterface keyword : card.getUnhiddenKeywords()) {
+                        String title = Marks.title(keyword);
+                        if (title != null) {
+                            downKeywords.add(title);
+                        }
+                    }
+                }
+                if (downKeywords.size() > 0) {
+                    entry.add("keywords", downKeywords);
+                }
             } else {
                 entry.addProperty("kind", "unknown");
+            }
+            JsonObject downStates = States.of(card, seatOf, false);
+            if (downStates != null) {
+                entry.add("states", downStates);
             }
             return entry;
         }
@@ -1250,6 +1271,11 @@ final class ViewerSnapshot {
             }
             if (state.isCreature() && Marks.lostAll(card)) {
                 entry.addProperty("lostAbilities", true);
+            }
+            // Spec 0186 -- its states the page draws as state sigils (States).
+            JsonObject states = States.of(card, seatOf, true);
+            if (states != null) {
+                entry.add("states", states);
             }
         }
 

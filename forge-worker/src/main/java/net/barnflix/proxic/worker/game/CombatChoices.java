@@ -206,8 +206,43 @@ final class CombatChoices {
         }
         // Spec 0097, item 5 -- on the combat button, where the player acted
         // (the attackers stay selected): the words of the question asked again.
-        host.offerRefused(actedForSeat, ATTACK_REFUSED);
+        host.offerRefused(actedForSeat, attackRefused(mustAttackLeftOut(combat)));
         return false;
+    }
+
+    /**
+     * Spec 0186 (Standard 6 item 10, Gate 7 P-01) -- a refused attack names
+     * the creature left home that must attack: goaded, or under a "must
+     * attack" (Forge's own state, States), able to attack now
+     * (CombatUtil#canAttack) and not in the attack. Forge refused the attack;
+     * this only picks the words. Null when there is none.
+     */
+    static String[] mustAttackLeftOut(Combat combat) {
+        Player attacking = combat.getAttackingPlayer();
+        if (attacking == null) {
+            return null;
+        }
+        for (Card c : attacking.getCreaturesInPlay()) {
+            if (combat.isAttacking(c) || !CombatUtil.canAttack(c)) {
+                continue;
+            }
+            if (c.isGoaded()) {
+                return new String[] {c.getName(), "goaded"};
+            }
+            if (!forge.game.staticability.StaticAbilityMustAttack.entitiesMustAttack(c).isEmpty()) {
+                return new String[] {c.getName(), "must"};
+            }
+        }
+        return null;
+    }
+
+    /** Spec 0186 -- the refusal's words, naming the creature that must attack when there is one. */
+    static String attackRefused(String[] leftOut) {
+        if (leftOut == null) {
+            return ATTACK_REFUSED;
+        }
+        return leftOut[0] + ("goaded".equals(leftOut[1]) ? " is goaded: it must attack this combat."
+                : " must attack this combat.") + " Change your attackers.";
     }
 
     /** Spec 0097, item 5 -- the canvas's words for a refused attack. */

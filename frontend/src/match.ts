@@ -26,6 +26,7 @@ import { countWords } from "./words";
 import { withHistory, type HeldHistory } from "./history";
 import { applyDelta, DeltaError, firstDifference } from "./delta";
 import { arrivedAt } from "./early";
+import { asStates, type CardStates } from "./cardStates";
 
 export interface DecisionOption {
   actionId: string;
@@ -743,6 +744,8 @@ export interface SnapshotCard {
   pt?: PtParts | undefined;
   /** Spec 0187 -- a two-faced card's other face's picture, for the close-up's Turn over. */
   backArt?: string | null | undefined;
+  /** Spec 0186 -- its states, as state sigils (on the battlefield, public; States.java). */
+  states?: CardStates | undefined;
   lostAbilities?: boolean | undefined;
   /**
    * Spec 0085 (4 A) -- the exiled cards this permanent holds ("card:N", each
@@ -2531,6 +2534,7 @@ function asCard(row: Record<string, unknown>): SnapshotCard | null {
     givenBy: asGivenBy(row["givenBy"]),
     pt: asPtParts(row["pt"]),
     backArt: asHash(row["backArt"]) ?? undefined,
+    states: asStates(row["states"]),
     lostAbilities: row["lostAbilities"] === true ? true : undefined,
     holds: Array.isArray(row["holds"])
       ? onlyStrings(row["holds"]).filter((id) => /^card:\d+$/.test(id))

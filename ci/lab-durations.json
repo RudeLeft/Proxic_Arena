@@ -81,6 +81,7 @@
     "top-goes-home": 11,
     "leyline": 10,
     "mulligan": 10,
-    "multiface": 10
+    "multiface": 10,
+    "states": 30
   }
 }

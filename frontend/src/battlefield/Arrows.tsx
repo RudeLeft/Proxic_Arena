@@ -1,7 +1,7 @@
 // Spec 0069 -- the looks of the board's arrows and marks: the molten attack
 // blade (A2), the gold beam of a spell or ability with its ripple and sparks
-// on what it targets (T4 + L3), and the shield-and-steel block mark with its
-// clash (B4). All motion is CSS or SVG animation (nothing per frame in
+// on what it targets (T4 + L3). (The shield-and-steel block mark, B4, gave
+// way to the blue clasp, spec 0186.) All motion is CSS or SVG animation (nothing per frame in
 // script); with "reduce motion" each is a still picture.
 import type { ReactNode } from "react";
 import { bladePath, pathOf, routeAt, type Route } from "./effects";
@@ -323,71 +323,6 @@ export function TargetBeam({
       {!reduced && <BeamLife d={d} w={w} tone={tone} />}
       {aim && <Ripple at={aim.at} r={aim.r} w={w} reduced={reduced} tone={tone} />}
       {share !== undefined && <Share at={routeAt(route, 0.88)} w={w} n={share} />}
-    </g>
-  );
-}
-
-/**
- * Spec 0069, item 6 (B4 · Shield and steel, with the clash): the mark of a
- * blocker on its attacker, 22 units across before it is scaled -- a blue
- * steel shield, the swords swinging in over it and striking, sparks bursting
- * where they meet; with `count`, the one mark that stands for that many.
- */
-export function SwordsMark({ count }: { count?: number | undefined }) {
-  const sword = (turn: number, cls: string) => (
-    <g key={turn} transform={`rotate(${turn})`}>
-      <g className={cls}>
-        <path d="M0 -8.5 L1.3 -6.8 L1.3 3 L-1.3 3 L-1.3 -6.8 Z" fill="url(#bf-steel)" />
-        <rect x={-3.6} y={3} width={7.2} height={1.6} rx={0.8} fill={COLOUR.goldEdge} />
-        <rect x={-0.9} y={4.6} width={1.8} height={3.2} fill={COLOUR.orange61} />
-      </g>
-    </g>
-  );
-  return (
-    <g className="bf-swords-mark">
-      <circle r={12.5} className="bf-swords-halo" fill={COLOUR.block} filter="url(#bf-glow)" />
-      <path
-        className="bf-swords-shield"
-        d="M0 -11.5 L9.5 -8 Q9.5 4 0 11.5 Q-9.5 4 -9.5 -8 Z"
-        fill="url(#bf-shield)"
-        stroke={COLOUR.blue82}
-        strokeWidth={1.4}
-        strokeLinejoin="round"
-      />
-      {sword(45, "bf-swords-swing-r")}
-      {sword(-45, "bf-swords-swing-l")}
-      <g className="bf-swords-burst">
-        {[0, 45, 90, 135, 180, 225, 270, 315].map((t) => (
-          <path
-            key={t}
-            transform={`rotate(${t})`}
-            d="M0 -2.2 L0.6 -6.5 L0 -8.4 L-0.6 -6.5 Z"
-            fill={COLOUR.gold96c}
-          />
-        ))}
-        <circle r={2} fill={COLOUR.white} />
-      </g>
-      {count !== undefined && (
-        <g className="bf-swords-count" transform="translate(11 -7)" data-count={count}>
-          <circle r={6.8} fill={COLOUR.slate7b} stroke={COLOUR.blue82} strokeWidth={1.2} />
-          <text dy="0.36em" textAnchor="middle" fontSize={9.5} fontWeight={800} fill={COLOUR.white}>
-            {count}
-          </text>
-        </g>
-      )}
-      {[45, -45].map((t) => (
-        <path
-          key={t}
-          transform={`rotate(${t})`}
-          d="M0 2.6 L0 -8"
-          stroke={COLOUR.white}
-          strokeWidth={0.9}
-          pathLength={1}
-          fill="none"
-          className="bf-swords-glint"
-          style={{ animationDelay: t > 0 ? "0.6s" : "0.85s" }}
-        />
-      ))}
     </g>
   );
 }

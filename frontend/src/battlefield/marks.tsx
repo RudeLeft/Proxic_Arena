@@ -33,6 +33,7 @@ import {
 } from "./sigils";
 import { capital, capitalNumber, someWords } from "../words";
 import type { GivenBy } from "../match";
+import { stateMarks, type CardStates, type StatePeople } from "./states";
 
 /** One sigil on a card: its key (stable across boards), its kind, and what pointing at it says. */
 export interface CardMark {
@@ -349,6 +350,9 @@ export interface ColumnFacts extends Marked {
   prepared?: { name: string } | undefined;
   sector?: string | null | undefined;
   sprocket?: number | null | undefined;
+  /** Spec 0186 -- its states, and who is who for their notes. */
+  states?: CardStates | undefined;
+  statePeople?: StatePeople | undefined;
 }
 
 /**
@@ -390,6 +394,8 @@ export function columnSigils(card: ColumnFacts): CardMark[] {
       n: card.sprocket,
       meaning: `The Contraption is on sprocket ${card.sprocket}.`,
     });
+  // Spec 0186 -- the states the game sends (can't / must, goaded, borrowed...).
+  out.push(...stateMarks(card.states, card.statePeople));
   return sortMarks(out);
 }
 

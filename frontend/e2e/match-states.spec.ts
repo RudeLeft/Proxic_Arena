@@ -1,0 +1,249 @@
+// Spec 0186 (Phase 12 Standard 6 step e; Decisions 49-52) -- the states the
+// game now sends, and the blue block clasp, in a real game page on the real
+// server (TEST-003):
+//
+//  - a permanent's `states` as sigils in its left column: can't attack or
+//    block, goaded (naming who), borrowed (crimson, naming the owner and how
+//    long), Class level with its number, leaves at end of turn;
+//  - pointing at the borrowed sigil (a real mouse move): its note says whose
+//    it is and for how long, on each page in that page's own words;
+//  - a blue clasp ties each blocked attacker to its blockers, forked for
+//    two; pointing at an attacker brightens its clasp and dims the other;
+//    no shield-and-swords mark anywhere.
+//
+// What the worker sends was proven by its own tests (States0186Test) and the
+// Mechanics Lab (check-states.py: Pacifism, Act of Treason, a goad and its
+// refusal, Ball Lightning, against the real worker). Here a real game is
+// started and the board is said to both pages as the worker says it
+// (routeWebSocket), with the guest's own cards on the table.
+
+import { expect, test, type Page, type WebSocketRoute } from "@playwright/test";
+import { join } from "node:path";
+import { secondPassword, secondUser, signIn, signInAs } from "./helpers";
+import { clearEverything, sharedDeck, startAMatch } from "./match-helpers";
+import { WholeBoards } from "../src/delta";
+
+type Frame = Record<string, unknown>;
+const SHOTS = join(process.cwd(), "test-results", "seen", "0186");
+const QUICK = { timeout: 5_000 };
+
+async function still(page: Page) {
+  await page
+    .waitForFunction(
+      () => document.getAnimations().filter((a) => a.playState === "running").length === 0,
+      undefined,
+      { timeout: 8_000 },
+    )
+    .catch(() => undefined);
+  await page.waitForTimeout(400);
+}
+
+async function shot(page: Page, name: string) {
+  await still(page);
+  await page.screenshot({ path: join(SHOTS, name) });
+}
+
+/** A page's socket, said again: its boards kept whole, its own boards held while [holding]. */
+function relay(page: Page) {
+  const r = {
+    client: null as WebSocketRoute | null,
+    lastSnap: "",
+    seat: 0,
+    holding: false,
+    send: (frame: Frame) => r.client?.send(JSON.stringify(frame)),
+  };
+  const whole = new WholeBoards();
+  return page
+    .routeWebSocket("**/ws/matches/**", (ws) => {
+      r.client = ws;
+      const server = ws.connectToServer();
+      server.onMessage((m) => {
+        if (typeof m !== "string") return ws.send(m);
+        if (/"MATCH_(SNAPSHOT|DELTA)"/.test(m)) {
+          r.lastSnap = whole.take(m);
+          r.seat = (JSON.parse(r.lastSnap) as { state: { seat: number } }).state.seat;
+          if (!r.holding) ws.send(r.lastSnap);
+          return;
+        }
+        if (r.holding && /"(DECISION_|MATCH_ASKING)/.test(m)) return;
+        ws.send(m);
+      });
+      ws.onMessage((m) => server.send(m));
+    })
+    .then(() => r);
+}
+
+test("0186: states as sigils with their notes; the blue block clasp", async ({ browser }) => {
+  test.setTimeout(240_000);
+  const hostContext = await browser.newContext({ viewport: { width: 1920, height: 1080 } });
+  const host = await hostContext.newPage();
+  await signIn(host);
+  await clearEverything(host);
+  const guestContext = await browser.newContext({ viewport: { width: 1920, height: 1080 } });
+  const guest = await guestContext.newPage();
+  await signInAs(guest, secondUser, secondPassword);
+  await clearEverything(guest);
+  const h = await relay(host);
+  const g = await relay(guest);
+
+  try {
+    const deck = await sharedDeck(
+      host,
+      guest,
+      join(process.cwd(), "..", "Test Deck", "ci-deck.zip"),
+    );
+    await startAMatch(host, guest, deck);
+    await expect.poll(() => g.seat > 0 && h.seat > 0, { timeout: 120_000 }).toBe(true);
+    g.holding = true;
+    h.holding = true;
+
+    const gSnap = JSON.parse(g.lastSnap) as { state: Record<string, unknown> };
+    const hand = gSnap.state["hand"] as Frame[];
+    const players = gSnap.state["players"] as { seat: number; name: string }[];
+    const base = (i: number) => hand[i % hand.length]!;
+    const creature = (i: number, id: string, seat: number, over: Frame): Frame => ({
+      ...base(i),
+      id,
+      seat,
+      owner: seat,
+      known: true,
+      faceDown: false,
+      kind: "creature",
+      types: "Creature — Test",
+      power: 3,
+      toughness: 3,
+      damage: 0,
+      tapped: false,
+      attacking: false,
+      blocking: false,
+      sick: false,
+      counters: [],
+      keywords: [],
+      ...over,
+    });
+    const you = g.seat;
+    const them = h.seat;
+    const theirName = players.find((p) => p.seat === them)!.name;
+    const yourName = players.find((p) => p.seat === you)!.name;
+    const A1 = "card:9601"; // blocked by two: a forked clasp
+    const A2 = "card:9602"; // blocked by one
+    const B1 = "card:9701";
+    const B2 = "card:9702";
+    const B3 = "card:9703";
+    const BORROWED = "card:9610";
+    const PACIFIED = "card:9611";
+    const CLASS = "card:9612";
+    const GOADED = "card:9710";
+    const table: Frame[] = [
+      creature(0, A1, you, { attacking: true, tapped: true }),
+      creature(1, A2, you, { attacking: true, tapped: true }),
+      // Theirs, borrowed by you until end of turn (Act of Treason).
+      creature(2, BORROWED, you, {
+        owner: them,
+        states: { borrowed: { until: ["EOT"], from: "Act of Treason" } },
+      }),
+      creature(3, PACIFIED, you, {
+        states: { cantAttack: true, cantBlock: true, leaves: { at: "end", to: "sacrifice" } },
+      }),
+      creature(4, CLASS, you, {
+        kind: "enchantment",
+        types: "Enchantment — Class",
+        states: { classLevel: 2 },
+      }),
+      creature(5, B1, them, { blocking: true, blocks: A1 }),
+      creature(6, B2, them, { blocking: true, blocks: A1 }),
+      creature(7, B3, them, { blocking: true, blocks: A2 }),
+      creature(8, GOADED, them, { states: { goadedBy: [you] } }),
+    ];
+    let revision = 3_000_000;
+    const board = (r: typeof g) => {
+      const snap = JSON.parse(r.lastSnap) as { state: Record<string, unknown> };
+      snap.state["stateRevision"] = ++revision;
+      snap.state["battlefield"] = table;
+      snap.state["phase"] = "COMBAT_DECLARE_BLOCKERS";
+      snap.state["activeSeat"] = you;
+      snap.state["priority"] = you;
+      snap.state["combat"] = {
+        attackers: [
+          { attacker: A1, defender: { player: them } },
+          { attacker: A2, defender: { player: them } },
+        ],
+        blocks: [
+          { blocker: B1, attacker: A1 },
+          { blocker: B2, attacker: A1 },
+          { blocker: B3, attacker: A2 },
+        ],
+      };
+      r.send(snap);
+    };
+    board(g);
+    board(h);
+    const card = (page: Page, id: string) => page.locator(`button.bf-card[data-object-id="${id}"]`);
+    await expect(card(guest, A1)).toBeVisible(QUICK);
+    await expect(card(host, A1)).toBeVisible(QUICK);
+    const sigils = (page: Page, id: string) =>
+      card(page, id)
+        .locator(".bf-badges [data-sigil]")
+        .evaluateAll((els) => els.map((e) => (e as HTMLElement).dataset.sigil));
+
+    // The states, as sigils, on both pages.
+    for (const page of [guest, host]) {
+      expect(await sigils(page, BORROWED)).toContain("borrowed");
+      expect(await sigils(page, PACIFIED)).toEqual(expect.arrayContaining(["noboth", "leaves"]));
+      expect(await sigils(page, CLASS)).toContain("classlevel");
+      expect(await sigils(page, GOADED)).toContain("goaded");
+      await expect(card(page, BORROWED).locator('[data-sigil="borrowed"]')).toHaveAttribute(
+        "data-rim",
+        "crimson",
+      );
+    }
+    await expect(card(guest, CLASS).locator(".bf-sigil-n")).toHaveText("2");
+
+    // The clasps: one per blocked attacker, forked for two; no swords.
+    for (const page of [guest, host]) {
+      await expect(page.locator("[data-clasp]")).toHaveCount(2);
+      await expect(page.locator("[data-swords], .bf-swords-mark")).toHaveCount(0);
+      expect(
+        await page
+          .locator(`[data-clasp][data-attacker="${A1}"]`)
+          .getAttribute("data-blockers")
+          .then((b) => b!.split(" ").sort()),
+      ).toEqual([B1, B2]);
+    }
+    await shot(guest, "1-guest-states-and-clasps.png");
+    await shot(host, "2-host-states-and-clasps.png");
+
+    // Pointing at the borrowed sigil: whose it is, and for how long.
+    const note = (page: Page) => page.locator(".bf-sigil-note");
+    const point = async (page: Page, id: string, sigil: string) => {
+      const box = (await card(page, id).locator(`[data-sigil="${sigil}"]`).boundingBox())!;
+      await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    };
+    await point(guest, BORROWED, "borrowed");
+    await expect(note(guest)).toContainText(`Owned by ${theirName}`, QUICK);
+    await expect(note(guest)).toContainText("Yours until end of turn (Act of Treason).");
+    await shot(guest, "3-guest-borrowed-note.png");
+    await point(host, BORROWED, "borrowed");
+    await expect(note(host)).toContainText("Owned by you", QUICK);
+    await expect(note(host)).toContainText(`${yourName} controls it until end of turn`);
+    await shot(host, "4-host-borrowed-note.png");
+    await point(host, GOADED, "goaded");
+    await expect(note(host)).toContainText(`Goaded by ${yourName}`, QUICK);
+    await guest.mouse.move(5, 5);
+    await host.mouse.move(5, 5);
+
+    // Pointing at the attacker with two blockers: its clasp brightens, the other dims.
+    const a1 = (await card(guest, A1).boundingBox())!;
+    await guest.mouse.move(a1.x + a1.width * 0.2, a1.y + a1.height / 2);
+    await expect(guest.locator(`[data-clasp][data-attacker="${A1}"]`)).toHaveClass(
+      /bf-clasp-hot/,
+      QUICK,
+    );
+    await expect(guest.locator(`[data-clasp][data-attacker="${A2}"]`)).toHaveClass(/bf-clasp-dim/);
+    await shot(guest, "5-guest-clasp-pointed.png");
+    await guest.mouse.move(5, 5);
+  } finally {
+    await hostContext.close();
+    await guestContext.close();
+  }
+});

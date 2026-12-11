@@ -114,6 +114,9 @@ gameEpoch    which Forge game of the match: 1, then 2 after Karn
 card.keywords  the keywords a card has NOW, Forge's titles, after every
              continuous effect -- under Humility a Serra Angel has none.
              Never derive them from printed text.
+             Spec 0186: a face-down creature on the battlefield sends its
+             unhidden keywords too (the Ward a disguised card has is
+             public), never its face's.
 player.counters      every counter Forge keeps on a player: POISON, ENERGY,
                      EXPERIENCE... as {name, count}
 player.designations  "monarch", "initiative", "city's blessing"
@@ -910,6 +913,24 @@ player.states             spec 0185: the plate's player states, absent when
                           pump on a player has none); how, only with from:
                           while (its permanent stays) | eot | nextTurn (until
                           seat `until`'s next turn) | game. Public
+card.states               spec 0186: on the battlefield (not phased out), the
+                          states the game holds, each key absent when false,
+                          the object absent when none: cantAttack, cantBlock,
+                          mustAttack, lure ("all" | "able" | "one" | "two" |
+                          "by"), goadedBy [seat], detained, exerted, noUntap
+                          ("next" | "always", only while tapped and not
+                          exerted), borrowed {until: [the effect's own
+                          LoseControl words, or "Static"], from: card name},
+                          both optional and set only from an effect seen
+                          resolving or a lasting effect whose source is face
+                          up (never guessed), monstrous, renowned, suspected,
+                          saddled, leaves {at: "end", to: "exile" | "hand" |
+                          "sacrifice"}; for a card the viewer may identify,
+                          also classLevel, chosenColors, chosenType. Public
+                          (rules-visible states); a face-down card the viewer
+                          may not identify sends only the public ones. A card
+                          field, so the per-card update sends it only on
+                          change; 16-54 bytes measured
 card.lostAbilities        spec 0085: on a creature, true while Forge has
                           removed all its abilities (Humility, Turn to Frog:
                           a "remove all" keyword change). Public

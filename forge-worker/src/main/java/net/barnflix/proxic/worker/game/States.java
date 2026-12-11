@@ -1,0 +1,533 @@
+package net.barnflix.proxic.worker.game;
+
+import com.google.gson.JsonArray;
+import com.google.gson.JsonObject;
+import forge.game.Game;
+import forge.game.GameEntity;
+import forge.game.StaticEffect;
+import forge.game.ability.AbilityFactory;
+import forge.game.ability.ApiType;
+import forge.game.card.Card;
+import forge.game.combat.CombatUtil;
+import forge.game.keyword.Keyword;
+import forge.game.keyword.KeywordInterface;
+import forge.game.player.Player;
+import forge.game.spellability.SpellAbility;
+import forge.game.staticability.StaticAbility;
+import forge.game.staticability.StaticAbilityCantAttackBlock;
+import forge.game.staticability.StaticAbilityMode;
+import forge.game.staticability.StaticAbilityMustAttack;
+import forge.game.trigger.Trigger;
+import forge.game.trigger.TriggerType;
+import forge.game.zone.ZoneType;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+/**
+ * Spec 0186 (Phase 12 Standard 6 step e; Decisions 49-52) -- the states of a
+ * permanent the game did not send before, read from Forge's own state (never
+ * a card's name or its rules text, ARCH-006), for the page's state sigils:
+ *
+ * <ul>
+ * <li>can't attack, can't block, must attack, must be blocked (lure): the
+ * statics and hidden keywords Forge's own combat checks read
+ * (StaticAbilityCantAttackBlock, StaticAbilityMustAttack,
+ * CombatUtil#attackerLureSatisfied);</li>
+ * <li>goaded (by whom), detained, doesn't untap, exerted;</li>
+ * <li>borrowed: controlled by someone other than its owner, with how long
+ * and from what, only when the worker saw the effect that did it resolve, or
+ * a lasting effect (Control Magic) gives it now -- never guessed;</li>
+ * <li>monstrous, renowned, suspected, saddled;</li>
+ * <li>a Class's level, a chosen colour or creature type (known cards
+ * only);</li>
+ * <li>leaves at a set time: unearthed, cast for dash, blitz or warp, or its
+ * own end-step trigger that sacrifices or exiles it with no condition.</li>
+ * </ul>
+ *
+ * All of it is public (Standard 6 item 11): each state is announced or seen
+ * as it happens, on a permanent on the battlefield. The face-down branch of
+ * the snapshot gets only the ones that say nothing of what the card is
+ * ({@link #of} with {@code known} false: no Class level, no chosen colour or
+ * type). Sent as one {@code states} object, only when the card has one, so
+ * the per-card update (P11-D4) sends it only when it changes.
+ */
+final class States {
+
+    private States() {
+    }
+
+    /**
+     * [card]'s states as the page reads them, or null for none. [known]: the
+     * viewer may identify the card (the face-down branch passes false).
+     */
+    static JsonObject of(Card card, Map<Player, Integer> seatOf, boolean known) {
+        if (card == null || !card.isInPlay() || card.isPhasedOut()) {
+            return null;
+        }
+        JsonObject out = new JsonObject();
+        try {
+            if (card.isCreature()) {
+                combat(card, out);
+                if (card.isGoaded()) {
+                    JsonArray by = new JsonArray();
+                    for (Player p : card.getGoaded()) {
+                        by.add(seatOf.getOrDefault(p, 0));
+                    }
+                    out.add("goadedBy", by);
+                }
+            }
+            if (card.isDetained()) {
+                out.addProperty("detained", true);
+            }
+            Player controller = card.getController();
+            boolean exerted = false;
+            for (Player p : seatOf.keySet()) {
+                exerted |= card.isExertedBy(p);
+            }
+            if (exerted) {
+                out.addProperty("exerted", true);
+            }
+            String noUntap = noUntap(card, controller, exerted);
+            if (noUntap != null) {
+                out.addProperty("noUntap", noUntap);
+            }
+            JsonObject borrowed = borrowed(card, seatOf);
+            if (borrowed != null) {
+                out.add("borrowed", borrowed);
+            }
+            if (card.isMonstrous()) {
+                out.addProperty("monstrous", true);
+            }
+            if (card.isRenowned()) {
+                out.addProperty("renowned", true);
+            }
+            if (card.isSuspected()) {
+                out.addProperty("suspected", true);
+            }
+            if (card.isSaddled()) {
+                out.addProperty("saddled", true);
+            }
+            JsonObject leaves = leaves(card);
+            if (leaves != null) {
+                out.add("leaves", leaves);
+            }
+            if (known) {
+                if (card.getType().hasSubtype("Class") && card.getClassLevel() > 0) {
+                    out.addProperty("classLevel", card.getClassLevel());
+                }
+                JsonArray colours = new JsonArray();
+                for (String c : card.getChosenColors()) {
+                    if (c != null && !c.isBlank()) {
+                        colours.add(c);
+                    }
+                }
+                if (colours.size() > 0) {
+                    out.add("chosenColors", colours);
+                }
+                String type = card.getChosenType();
+                if (type != null && !type.isBlank()) {
+                    out.addProperty("chosenType", type);
+                }
+            }
+        } catch (RuntimeException e) {
+            // A sigil is presentation: if Forge's state can't be read, none.
+            return null;
+        }
+        return out.size() == 0 ? null : out;
+    }
+
+    // --- can't / must ---------------------------------------------------------
+
+    /** The hidden keywords Forge's own combat checks read for "can't attack" and "can't block". */
+    static final String CANT_ATTACK = "CARDNAME can't attack.";
+    static final String CANT_BLOCK = "CARDNAME can't block.";
+    static final String CANT_EITHER = "CARDNAME can't attack or block.";
+
+    private static void combat(Card card, JsonObject out) {
+        // Detained says "can't attack or block" itself (its own sigil).
+        if (cantAttack(card)) {
+            out.addProperty("cantAttack", true);
+        }
+        if (cantBlock(card)) {
+            out.addProperty("cantBlock", true);
+        }
+        if (!StaticAbilityMustAttack.entitiesMustAttack(card).isEmpty()) {
+            out.addProperty("mustAttack", true);
+        }
+        String lure = lure(card);
+        if (lure != null) {
+            out.addProperty("lure", lure);
+        }
+    }
+
+    /**
+     * Forge says [card] can't attack ANY of the defenders it could attack now
+     * (StaticAbilityCantAttackBlock#applyCantAttackAbility, per defender), by
+     * a static or a hidden keyword -- not by defender (the defender sigil says
+     * that) and not by being detained (its own sigil). "Can't attack you" in a
+     * game with no planeswalker is "can't attack" now; with one, it is not.
+     */
+    static boolean cantAttack(Card card) {
+        if (card.hasKeyword(CANT_ATTACK) || card.hasKeyword(CANT_EITHER)) {
+            return true;
+        }
+        Player controller = card.getController();
+        if (controller == null) {
+            return false;
+        }
+        List<GameEntity> defenders = new ArrayList<>();
+        CombatUtil.getAllPossibleDefenders(controller).forEach(defenders::add);
+        if (defenders.isEmpty()) {
+            return false;
+        }
+        for (Card source : card.getGame().getCardsIn(ZoneType.STATIC_ABILITIES_SOURCE_ZONES)) {
+            for (StaticAbility st : source.getStaticAbilities()) {
+                if (!st.checkConditions(StaticAbilityMode.CantAttack) || st.isKeyword(Keyword.DEFENDER)) {
+                    continue;
+                }
+                boolean all = true;
+                for (GameEntity defender : defenders) {
+                    if (!StaticAbilityCantAttackBlock.applyCantAttackAbility(st, card, defender)) {
+                        all = false;
+                        break;
+                    }
+                }
+                if (all) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Forge says [card] can't block (StaticAbilityCantAttackBlock#applyCantBlockAbility
+     * over the same cards as its cantBlock, or the hidden keywords CombatUtil
+     * reads) -- not by decayed (its own sigil) and not by being detained.
+     */
+    static boolean cantBlock(Card card) {
+        if (card.hasKeyword(CANT_BLOCK) || card.hasKeyword(CANT_EITHER)) {
+            return true;
+        }
+        List<Card> sources = new ArrayList<>();
+        sources.add(card);
+        for (Card c : card.getGame().getCardsIn(ZoneType.STATIC_ABILITIES_SOURCE_ZONES)) {
+            if (c != card) {
+                sources.add(c);
+            }
+        }
+        for (Card source : sources) {
+            for (StaticAbility st : source.getStaticAbilities()) {
+                if (!st.checkConditions(StaticAbilityMode.CantBlock) || st.isKeyword(Keyword.DECAYED)) {
+                    continue;
+                }
+                if (StaticAbilityCantAttackBlock.applyCantBlockAbility(st, card)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Must be blocked, as CombatUtil#attackerLureSatisfied reads it: "all"
+     * (all creatures able to block it do so), "able" (it must be blocked if
+     * able), "one" (by exactly one), "two" (by two or more), "by" (certain
+     * creatures must block it), or null.
+     */
+    static String lure(Card card) {
+        if (card.hasStartOfKeyword("All creatures able to block CARDNAME do so.")) {
+            return "all";
+        }
+        if (card.hasStartOfKeyword("CARDNAME must be blocked by exactly one creature if able.")) {
+            return "one";
+        }
+        if (card.hasStartOfKeyword("CARDNAME must be blocked by two or more creatures if able.")) {
+            return "two";
+        }
+        if (card.hasStartOfKeyword("CARDNAME must be blocked if able.")) {
+            return "able";
+        }
+        for (KeywordInterface k : card.getKeywords()) {
+            String original = k.getOriginal();
+            if (original != null && original.startsWith("MustBeBlockedByAll")) {
+                return "all";
+            }
+            if (original != null && original.startsWith("MustBeBlockedBy ")) {
+                return "by";
+            }
+        }
+        return null;
+    }
+
+    /** The hidden keyword Forge's untap step reads (Card#canUntap, Untap#doUntap). */
+    static final String NO_UNTAP_NEXT = "This card doesn't untap during your next untap step.";
+
+    /**
+     * "next": it won't untap during its controller's next untap step (Frost
+     * Breath); "always": Forge's untap replacement says it doesn't untap there
+     * (Mana Vault, Meekstone), asked as Forge's untap step asks
+     * (Card#canUntap with that player, predicting). Only while it is tapped
+     * (it matters only then; STUB-005), and not when exerted (its own sigil,
+     * which Card#canUntap reads first).
+     */
+    static String noUntap(Card card, Player controller, boolean exerted) {
+        if (!card.isTapped() || exerted || controller == null) {
+            return null;
+        }
+        if (card.hasKeyword(NO_UNTAP_NEXT)) {
+            return "next";
+        }
+        return card.canUntap(controller, true) ? null : "always";
+    }
+
+    // --- borrowed (D8c) ---------------------------------------------------------
+
+    /**
+     * Owner and controller differ: {"until": [...], "from": "Act of Treason"},
+     * the parts only when known (an empty object when not). "until" holds
+     * Forge's own LoseControl words (EOT, EndOfCombat,
+     * UntilTheEndOfYourNextTurn, LeavesPlay, LoseControl, Untap,
+     * UntilSourceUnattached), or "Static" for a lasting effect (Control
+     * Magic). Who owns it is the card's `owner`, already sent.
+     */
+    static JsonObject borrowed(Card card, Map<Player, Integer> seatOf) {
+        Player owner = card.getOwner();
+        Player controller = card.getController();
+        if (owner == null || controller == null || owner == controller) {
+            return null;
+        }
+        JsonObject out = new JsonObject();
+        Lend lend = Lends.of(card.getGame()).now(card);
+        if (lend == null) {
+            lend = byStatic(card);
+        }
+        if (lend != null) {
+            if (!lend.until().isEmpty()) {
+                JsonArray until = new JsonArray();
+                lend.until().forEach(until::add);
+                out.add("until", until);
+            }
+            if (lend.from() != null) {
+                out.addProperty("from", lend.from());
+            }
+        }
+        return out;
+    }
+
+    /** How a control change lasts, and the face-up card that made it. */
+    record Lend(Player to, List<String> until, String from) {
+    }
+
+    /** The LoseControl words the page can say. */
+    static final Set<String> UNTIL = Set.of("EOT", "EndOfCombat", "UntilTheEndOfYourNextTurn", "LeavesPlay",
+            "LoseControl", "Untap", "UntilSourceUnattached");
+
+    /** Forge's LoseControl param, kept to the words the page can say, in Forge's order. */
+    static List<String> until(String loseControl) {
+        List<String> out = new ArrayList<>();
+        if (loseControl == null) {
+            return out;
+        }
+        for (String each : loseControl.split(",")) {
+            String w = each.trim();
+            if (UNTIL.contains(w) && !out.contains(w)) {
+                out.add(w);
+            }
+        }
+        return out;
+    }
+
+    /** A lasting effect giving control of [card] now (Control Magic's static): its face-up source. */
+    private static Lend byStatic(Card card) {
+        for (StaticEffect effect : card.getGame().getStaticEffects().getEffects()) {
+            if (!effect.hasParam("GainControl") || !effect.getAffectedCards().contains(card)) {
+                continue;
+            }
+            Card source = effect.getSource();
+            String from = source != null && !source.isFaceDown() ? source.getName() : null;
+            return new Lend(card.getController(), List.of("Static"), from);
+        }
+        return null;
+    }
+
+    /**
+     * Each game's record of the control changes the worker saw resolve:
+     * card id -> who it went to, how long, and from what. Read only while
+     * that player still controls it; dropped when the card moves.
+     */
+    static final class Lends {
+        private static final Map<Game, Lends> BY_GAME =
+                java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
+        private final Map<Integer, Lend> byCard = new java.util.concurrent.ConcurrentHashMap<>();
+
+        static Lends of(Game game) {
+            synchronized (BY_GAME) {
+                return BY_GAME.computeIfAbsent(game, g -> new Lends());
+            }
+        }
+
+        Lend now(Card card) {
+            Lend lend = byCard.get(card.getId());
+            return lend != null && lend.to() == card.getController() ? lend : null;
+        }
+
+        void record(int card, Lend lend) {
+            byCard.put(card, lend);
+        }
+
+        void forget(int card) {
+            byCard.remove(card);
+        }
+
+        void clear() {
+            byCard.clear();
+        }
+    }
+
+    /** Forge's events: a control change resolving is recorded; a card that moves is forgotten. */
+    static final class Listener {
+        private final Game game;
+
+        Listener(Game game) {
+            this.game = game;
+        }
+
+        @com.google.common.eventbus.Subscribe
+        public void on(forge.game.event.GameEvent event) {
+            if (event instanceof forge.game.event.GameEventSpellResolved resolved) {
+                recordControl(game, Copies.resolved(game, resolved));
+            } else if (event instanceof forge.game.event.GameEventCardChangeZone moved && moved.card() != null) {
+                Lends.of(game).forget(moved.card().getId());
+            } else if (event instanceof forge.game.event.GameEventGameRestarted) {
+                Lends.of(game).clear();
+            }
+        }
+    }
+
+    /**
+     * After [sa] resolved: each card it targeted to gain control of (as
+     * PlayLog's line reads it) that its new controller now holds, with
+     * LoseControl's words and the face-up source's name.
+     */
+    static void recordControl(Game game, SpellAbility sa) {
+        for (SpellAbility part = sa; part != null; part = part.getSubAbility()) {
+            if (part.getApi() != ApiType.GainControl || part.getTargets() == null) {
+                continue;
+            }
+            Card host = part.getHostCard();
+            String from = host != null && !host.isFaceDown() ? host.getName() : null;
+            for (Card target : part.getTargets().getTargetCards()) {
+                Card now = game.findById(target.getId());
+                if (now == null || !now.isInPlay() || now.getOwner() == null || now.getController() == null
+                        || now.getController() == now.getOwner()) {
+                    continue;
+                }
+                Lends.of(game).record(now.getId(),
+                        new Lend(now.getController(), until(part.getParam("LoseControl")), from));
+            }
+        }
+    }
+
+    // --- leaves at a set time -----------------------------------------------------
+
+    /**
+     * When it leaves and where to, only where Forge's state says so exactly:
+     * {"at": "end", "to": "exile" | "hand" | "sacrifice"}. Unearthed (exiled
+     * at the next end step); cast for dash (to the hand), blitz (sacrificed)
+     * or warp (exiled) -- PermanentEffect marks those on the card; or its own
+     * end-step trigger that sacrifices or exiles it, with no condition (Ball
+     * Lightning, a token made "sacrifice it at end of turn" by AtEOTTrig).
+     * Known limit (STUB-005): a delayed "at end of turn" made by another
+     * card's effect (Sneak Attack, Kiki-Jiki) lives in Forge's private
+     * delayed-trigger list, which the worker does not read (no reflection
+     * without the owner's approval, VEND-004); it is not shown.
+     */
+    static JsonObject leaves(Card card) {
+        String to = null;
+        if (card.isUnearthed()) {
+            to = "exile";
+        } else {
+            String cast = card.getSVar("EndOfTurnLeavePlay");
+            if ("Dash".equals(cast)) {
+                to = "hand";
+            } else if ("Blitz".equals(cast)) {
+                to = "sacrifice";
+            } else if ("Warp".equals(cast)) {
+                to = "exile";
+            } else {
+                to = ownEndStep(card);
+            }
+        }
+        if (to == null) {
+            return null;
+        }
+        JsonObject out = new JsonObject();
+        out.addProperty("at", "end");
+        out.addProperty("to", to);
+        return out;
+    }
+
+    /** The trigger params an unconditional end-step "sacrifice / exile it" may carry. */
+    private static final Set<String> PLAIN = Set.of("Mode", "Phase", "TriggerZones", "Execute",
+            "TriggerDescription", "Secondary", "Static");
+
+    /** Its own unconditional "at the beginning of the end step, sacrifice / exile it": where to. */
+    private static String ownEndStep(Card card) {
+        for (Trigger t : card.getTriggers()) {
+            if (t.getMode() != TriggerType.Phase || !"End of Turn".equalsIgnoreCase(t.getParam("Phase"))
+                    || !PLAIN.containsAll(t.getMapParams().keySet())) {
+                continue;
+            }
+            Map<String, String> ability = abilityOf(card, t);
+            if (ability == null || ability.containsKey("SubAbility") || ability.containsKey("ConditionCheckSVar")
+                    || ability.containsKey("Optional")) {
+                continue;
+            }
+            String api = ability.get("DB");
+            if ("Sacrifice".equals(api) && ("Self".equals(ability.get("SacValid"))
+                    || "Self".equals(ability.get("Defined")))) {
+                return "sacrifice";
+            }
+            if ("ChangeZone".equals(api) && "Self".equals(ability.get("Defined"))
+                    && "Exile".equals(ability.get("Destination"))) {
+                return "exile";
+            }
+        }
+        return null;
+    }
+
+    /** The trigger's ability as Forge's params, without making it (no Forge state changed). */
+    private static Map<String, String> abilityOf(Card card, Trigger t) {
+        SpellAbility over = t.getOverridingAbility();
+        if (over != null) {
+            Map<String, String> params = new java.util.HashMap<>(over.getMapParams());
+            if (over.getApi() != null && !params.containsKey("DB")) {
+                params.put("DB", over.getApi().name());
+            }
+            if (over.getSubAbility() != null) {
+                params.put("SubAbility", "yes");
+            }
+            return params;
+        }
+        if (!t.hasParam("Execute")) {
+            return null;
+        }
+        String script = card.getSVar(t.getParam("Execute"));
+        if (script == null || script.isBlank()) {
+            return null;
+        }
+        Map<String, String> params = new java.util.HashMap<>(AbilityFactory.getMapParams(script));
+        if (!params.containsKey("DB") && params.containsKey("AB")) {
+            params.put("DB", params.get("AB"));
+        }
+        return params;
+    }
+
+    /** For a test's eyes: the codes the page knows, in one place. */
+    static final List<String> LURE = Arrays.asList("all", "able", "one", "two", "by");
+}

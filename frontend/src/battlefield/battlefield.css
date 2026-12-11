@@ -1186,89 +1186,28 @@
     scale: 0.4;
   }
 }
-/* Spec 0069, item 6 (B4 · Shield and steel, with the clash) -- the mark of
-   a blocker on its attacker: it clicks into place as the blocker arrives,
-   the swords swing in over the shield and strike, sparks burst once where
-   they meet; then its halo breathes and light glints along the blades.
-   Pointing at an attacker brightens its fights and dims the rest. */
-.bf-swords {
+/* Spec 0186 (Decision 51 D8b A) -- the blue clasp that ties each blocked
+   attacker to the blockers in line with it, in the gap between them: a still
+   shape (no motion), its soft blue glow under it. Pointing at one of the pair
+   brightens its clasp and dims the rest. It replaced spec 0069's
+   shield-and-steel marks. */
+.bf-clasp {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
   transition: opacity calc(160ms * var(--pa-pace, 1)) ease-out;
 }
-.bf-swords-dim {
+.bf-clasp path {
+  fill: none;
+}
+.bf-clasp-glow {
+  opacity: 0.35;
+}
+.bf-clasp-dim {
   opacity: 0.4;
 }
-.bf-swords-mark {
-  transform-origin: 0 0;
-  filter: drop-shadow(0 2px 4px rgb(var(--c-black-rgb) / 70%));
-  transition: transform calc(160ms * var(--pa-pace, 1)) ease-out;
-  animation: bf-swords-in calc(240ms * var(--pa-pace, 1)) cubic-bezier(0.2, 0.7, 0.2, 1)
-    var(--swords-delay, 0ms) both;
-}
-.bf-swords-hot .bf-swords-mark {
-  transform: scale(1.1);
-}
-@keyframes bf-swords-in {
-  from {
-    opacity: 0;
-    scale: 1.5;
-  }
-}
-.bf-swords-halo {
-  opacity: 0.3;
-  animation: bf-line-breathe 2s ease-in-out infinite;
-}
-.bf-swords-swing-r,
-.bf-swords-swing-l {
-  animation: bf-swords-swing-r calc(260ms * var(--pa-pace, 1)) cubic-bezier(0.5, 0, 0.8, 1.4)
-    var(--swords-delay, 0ms) both;
-}
-.bf-swords-swing-l {
-  animation-name: bf-swords-swing-l;
-}
-@keyframes bf-swords-swing-r {
-  from {
-    rotate: 50deg;
-  }
-}
-@keyframes bf-swords-swing-l {
-  from {
-    rotate: -50deg;
-  }
-}
-.bf-swords-burst {
-  opacity: 0;
-  animation: bf-swords-burst calc(430ms * var(--pa-pace, 1)) ease-out
-    calc(var(--swords-delay, 0ms) + calc(220ms * var(--pa-pace, 1))) 1 both;
-}
-@keyframes bf-swords-burst {
-  0% {
-    opacity: 1;
-    scale: 0.4;
-  }
-  100% {
-    opacity: 0;
-    scale: 1.5;
-  }
-}
-.bf-swords-glint {
-  stroke-dasharray: 0.18 2;
-  stroke-dashoffset: 0.18;
-  animation: bf-swords-glint 2.2s ease-in-out infinite;
-}
-@keyframes bf-swords-glint {
-  0% {
-    stroke-dashoffset: 0.18;
-  }
-  45%,
-  100% {
-    stroke-dashoffset: -1;
-  }
-}
-.bf-line-out .bf-swords-mark,
-.bf-line-out .bf-swords-swing-r,
-.bf-line-out .bf-swords-swing-l,
-.bf-line-out .bf-swords-burst {
-  animation: none;
+.bf-clasp-hot .bf-clasp-glow {
+  opacity: 0.7;
 }
 
 /* The stack, as cards (owner 2026-10-21): a spell waiting to resolve is
@@ -1804,12 +1743,6 @@
   .bf-ripple-spark,
   .bf-tab-preview,
   .bf-stack-stud,
-  .bf-swords-mark,
-  .bf-swords-halo,
-  .bf-swords-swing-r,
-  .bf-swords-swing-l,
-  .bf-swords-burst,
-  .bf-swords-glint,
   .bf-stack-slot {
     animation: none;
   }
@@ -1819,14 +1752,12 @@
   .bf-line-thread {
     opacity: 0.8;
   }
-  .bf-swords,
-  .bf-swords-mark {
+  .bf-clasp {
     transition: none;
   }
   .bf-line-chip {
     opacity: 1;
   }
-  .bf-swords-glint,
   .bf-ripple-ring,
   .bf-ripple-spark {
     display: none;
