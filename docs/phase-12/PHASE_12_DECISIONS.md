@@ -641,3 +641,11 @@ in the middle of a card with a sigil?" — yes: ATTACKING, BLOCKING and TAPPED b
 TARGET and CHOSEN become gold gems; sector and sprocket words become left-column sigils; the zZz,
 ×N, land mana, phased out and face down keep their looks. Standard 6 is binding. The owner's
 direction: build everything approved (Standards 4-6) and ship it in one release.
+
+## Decision 53 — A "you may" trigger with a target: keep the rules' order
+
+**Owner, by prompt, 2026-12-11 (Canvas 13):** "A: keep the rules' order". For a "you may" trigger that
+needs a target, you pick the target when the trigger goes on the stack, with no "no" at that step
+(603.3d); the one "no" is asked when it resolves, named for the effect ("Deal 1 damage" / "Don't
+deal 1 damage", 603.5). This is today's flow; spec 0175 removed the duplicate "no" buttons. Canvas
+10's "No thanks" at the target step is superseded.
