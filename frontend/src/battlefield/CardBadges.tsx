@@ -291,6 +291,19 @@ export const BADGE_FLOOR = 0.15;
 export const BADGE_FLOOR_MANA = 0.39;
 /** Below the name bar (0.132). */
 export const BADGE_ROOF = 0.86;
+/**
+ * The roof on a card drawn [drawnH] px tall. The column stands in the
+ * card's padding box, its 2 px of borders shorter than the card, so its top
+ * clears the name bar (0.132) only below 1 - 0.132 - 2/H: under 250 px
+ * that is below BADGE_ROOF. It did not matter while the column never
+ * reached its roof; spec 0178's 20 px sigils fill it on a shrunk card (90
+ * px, the 200-permanent board at 1920x947), and the "+N" met the name bar
+ * (CI run 48819142537; F-0076-D).
+ */
+export function badgeRoof(drawnH: number | undefined): number {
+  if (drawnH === undefined || !(drawnH > 0)) return BADGE_ROOF;
+  return Math.min(BADGE_ROOF, 1 - 0.132 - 2 / drawnH);
+}
 /** Below a pile's x N (top 0.155, about 0.12 tall at the smallest card). */
 export const BADGE_ROOF_PILE = 0.72;
 /** Spec 0178 -- the middle strip, centred: a sigil's height (badges keep BADGE_GAP above). */
@@ -327,6 +340,8 @@ export interface BadgeRoom {
   zone?: boolean;
   /** The sigils' share of the card's height (sigilH), for the middle strip's band. */
   sigilH?: number;
+  /** The column's top on this card (badgeRoof); BADGE_ROOF when not known. */
+  roof?: number;
 }
 
 /**
@@ -342,7 +357,7 @@ export function placeBadges(
   wide: readonly boolean[] = [],
 ): { column: number; y: number }[] | null {
   const floor = room.mana ? BADGE_FLOOR_MANA : BADGE_FLOOR;
-  const roof = room.pile ? BADGE_ROOF_PILE : BADGE_ROOF;
+  const roof = room.pile ? BADGE_ROOF_PILE : (room.roof ?? BADGE_ROOF);
   const others = [...(room.zzz ? [ZZZ_BAND] : []), ...(room.zone ? [ZONE_BAND] : [])];
   const strip = room.state ? stateBand(room.sigilH) : null;
   const sigilClears =
@@ -511,7 +526,7 @@ function CardBadgesView({
   const sigils = sortMarks([...now, ...ending.map((g) => g.mark)]);
   if (kinds.length === 0 && sigils.length === 0) return null;
   const h = sigilH(drawnH);
-  const place: BadgeRoom = { ...room, sigilH: h };
+  const place: BadgeRoom = { ...room, sigilH: h, roof: badgeRoof(drawnH) };
   const counterWordsOf = (c: Counter) =>
     counterWords({ counters: [c], counterFrom: card.counterFrom }, pile).join(". ");
   const counterItem = (c: Counter): ColumnItem => ({

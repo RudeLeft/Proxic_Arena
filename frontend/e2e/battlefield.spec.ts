@@ -323,11 +323,15 @@ async function differences(
         for (let e: HTMLElement | null = el; e && e !== card; e = e.offsetParent as HTMLElement) {
           x += e.offsetLeft;
           y += e.offsetTop;
+          // Each box's own translate on the way up: the mana pill is centred
+          // by one, and spec 0178's middle strip by translateY(-50%) on its
+          // box, not on its sigils. Read from the sigil alone, the strip
+          // was half a sigil lower than drawn (CI run 48819142537: "a badge
+          // covers bf-mark-strip" where the two stood clear).
+          const m = new DOMMatrix(getComputedStyle(e).transform);
+          x += m.e;
+          y += m.f;
         }
-        // Its own translate (TAPPED is centred by one, the mana pill too).
-        const m = new DOMMatrix(getComputedStyle(el).transform);
-        x += m.e;
-        y += m.f;
         return { l: x, t: y, r: x + el.offsetWidth, b: y + el.offsetHeight };
       };
       const meets = (a: ReturnType<typeof frame>, b: ReturnType<typeof frame>) =>

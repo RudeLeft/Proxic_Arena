@@ -26,7 +26,15 @@ import { join } from "node:path";
 import { fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Board, type BoardCard } from "./Board";
-import { BADGE_H, CardBadges, fitColumn, FOLD_RANK, MARK_H } from "./CardBadges";
+import {
+  BADGE_H,
+  BADGE_ROOF,
+  badgeRoof,
+  CardBadges,
+  fitColumn,
+  FOLD_RANK,
+  MARK_H,
+} from "./CardBadges";
 import { cardMarks, columnSigils, keywordSigil, stripSigils } from "./marks";
 import { PickGem } from "./PickGem";
 import {
@@ -364,6 +372,37 @@ describe("F-0178-E · too many fold into one '+N' at the top", () => {
     const fit = fitColumn(items, room, MARK_H);
     expect(fit.folded).toBeGreaterThan(0);
     expect(fit.placed.every((p) => p.column === 0)).toBe(true);
+  });
+
+  it("on a shrunk card the column's top stays clear of the name bar and its borders", () => {
+    // The 200-permanent board at 1920x947 draws cards 90 px tall: 20 px
+    // sigils, three and the "+N" reached 0.855 of the card, past the bar's
+    // edge inside the 2 px of borders (CI run 48819142537).
+    expect(badgeRoof(undefined)).toBe(BADGE_ROOF);
+    expect(badgeRoof(300)).toBe(BADGE_ROOF);
+    for (const drawnH of [90, 102, 137]) {
+      const h = sigilH(drawnH);
+      const roof = badgeRoof(drawnH);
+      expect(roof).toBeLessThanOrEqual(1 - 0.132 - 2 / drawnH + 1e-9);
+      const items = Array.from({ length: 6 }, (_, i) => ({ group: (i % 4) + 2, h }));
+      const fit = fitColumn(items, { ...room, sigilH: h, roof }, h);
+      const sizes = [...items.filter((_, i) => fit.keep[i]).map((i) => i.h), h];
+      fit.placed.forEach((p, n) => expect(p.y + sizes[n]!).toBeLessThanOrEqual(roof + 1e-9));
+    }
+    // Drawn: on a 90 px card four sigils keep one beside a "+3" (under 0.86
+    // two and a "+2" stood, the "+N" on the name bar's edge).
+    const view = render(
+      <CardBadges
+        card={{ keywords: ["Hexproof", "Flying", "Trample", "Menace"] }}
+        pile={false}
+        room={room}
+        drawnH={90}
+      />,
+    );
+    expect(view.container.querySelector('[data-counter="more"] .bf-badge-n')?.textContent).toBe(
+      "+3",
+    );
+    view.unmount();
   });
 
   it("Decision 49 D1: an attacking, tapped Vampire Nighthawk shows flying, deathtouch and lifelink, no '+N'", () => {
