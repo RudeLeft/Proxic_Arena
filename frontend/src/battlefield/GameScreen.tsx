@@ -2948,7 +2948,13 @@ export function GameScreen({
                 aim={aimAt}
                 actingSeat={actingSeat}
                 mySeat={board.seat}
-                asking={game.asking}
+                asking={
+                  // Spec 0173 -- their spell still shown as its back (cast from
+                  // the hand, being paid for) is not named in the waiting line.
+                  game.asking?.subject === "casting" && castingHiddenBy !== null
+                    ? { ...game.asking, subject: null }
+                    : game.asking
+                }
                 busy={busy}
                 onPick={pickLatest}
                 onPass={() => answer(null)}

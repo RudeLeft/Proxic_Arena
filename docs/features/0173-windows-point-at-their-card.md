@@ -171,12 +171,13 @@ Built on `p12-clicks` 2026-12-10 (not pushed, not released).
 - **The waiting line and ring** -- worker `GameHost`: `about.seen` ("card:N" for a face-up
   battlefield card, "casting" for the face-up spell not yet an entry), `resolving()` ("stack:N" for
   the resolving top entry when the question names nothing or is that entry's), and `about.card`
-  also for the asker's own spell cast from the hand and not yet an entry (Abrade's "Choose one").
+  also for the asker's own spell cast from the hand and not yet an entry (Abrade's "Choose one"); the modes question (`chooseModeForAbility`) now offers its subject.
   `WorkerMain` sends `resolving` in both question frames. Server: `DecisionRequest.resolving`,
   `subjectWord()` (`AskingWords.kt`: the resolving entry, else `seen`, only those shapes),
   `askingMessage(seat, doing, subject)` to players, spectators and on reconnect. Page:
   `asking.subject`; `stops.ts` `doingLine` names the subject from the reader's own board via
-  `subjectNamed` (never the stack's top; a face-down or unknown card unnamed); the ring
+  `subjectNamed` (never the stack's top; a face-down or unknown card unnamed; the other player's
+  spell still rising as its back, cast from the hand, unnamed: "Choosing a target"); the ring
   `.gs-asking-ring.gs-their-ring` at the table light layer on the other player's screen.
 - **The action button** -- the "Your answer / Your choice is on the battlefield" branch draws
   nothing; Cancel where legal is unchanged.
