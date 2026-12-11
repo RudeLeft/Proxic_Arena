@@ -149,7 +149,7 @@ question, window and choice, now and in future.
    for the player, hidden or re-timed; hidden cards stay hidden; Standards 1-3 apply.
 10. **Not in this standard:** card states, tags, icons and the close-up (Gate 7).
 
-## Standard 5 — Casting a card and the stack (Gate 7a; Decisions 45-47, 2026-12-11)
+## Standard 5 — Casting a card and the stack (Gate 7a; Decisions 45-48, 2026-12-11)
 
 Canvas 11 and 11 v2. Research and film: `standards/GATE_7A_CASTING_STACK_PROPOSAL.md`. Binding on
 every spell, ability and trigger from the hand or table to the stack and off it, now and in future.

@@ -545,3 +545,10 @@ very confusing to know what is happening."
   small card (no big card), but pays like a spell (mana balls, cost pips lighting one by one, sway
   and sparks, one face throughout) at about 1.5× today's size, then glides onto its stack spot with
   only a slight grow.
+
+## Decision 48 — Gate 7a approved
+
+**Owner, by prompt, 2026-12-11:** "Approve Gate 7a." Standard 5 (casting a card and the stack) as
+written. Built in steps (the plain bugs first, then the glide and no fades, then the readable stack
+and plaque, then leaving the stack and the other player's cast, abilities with them), each with
+rules-timing checks; each release asked separately.
