@@ -15,6 +15,7 @@ Canvas files are on the owner's PC in `local/notes/phase-12/canvases/` (Decision
 | Canvas 9 | v1 | `canvas-9-words.html`, link https://claude.ai/artifact/DZvxG1payoLzWUxJNsfgk3 (pictures: `canvas-9-q1..q4.png`) | Gate 5: report windows A/B/C, card text in target windows A/B/C, the word list, earlier rules | Q3 **Approve the list** (Decision 29); Q1, Q2, Q4 asked again in v2/v3 |
 | Canvas 9 | v2 | `canvas-9-v2-words.html`, link https://claude.ai/artifact/3JerkDmrzqWzxX5QPAkBV7 (pictures: `canvas-9-v2-q1..q2.png`) | Reports kept, three layouts A1/A2/A3; option B in nine cases | Q1 **A3**, expanded in v3 (Decision 30); Q2 **B** (Decision 31) |
 | Canvas 9 | v3 | `canvas-9-v3-words.html`, link https://claude.ai/artifact/E7v6WQwVwxtSu6e6hECoFq (pictures: `canvas-9-v3-q1..q3.png`) | The report column's behaviour; copies wording a/b/c; earlier rules in detail; Game over words a/b/c | **As drawn** (Decision 30); **c, buttons** (Decision 32); **keep, 3 and 7 changed**; **b** (Decision 33) |
+| Canvas 10 | v1 | `canvas-10-clicks.html`, link https://claude.ai/artifact/RSESUZzFqHpjszfytYX59s (pictures: `canvas-10-s0..s8.png`) | Gate 6, clicks and choices: Q1 where windows point; Q2 one choosing look; Q3 confirm/decline/cancel; Q4 table vs window; Q5 the waiting player; Q6 wrong clicks; Q7 action button, pop-up, keyboard, ordering | waiting |
 
-Next free number: Canvas 10. Numbers are never reused; a revised canvas is "Canvas N v2" and the
+Next free number: Canvas 11. Numbers are never reused; a revised canvas is "Canvas N v2" and the
 old version is kept.
