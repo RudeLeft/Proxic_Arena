@@ -164,11 +164,13 @@ close-up will carry the key in step c).
   drawn above the sigils (F-0178-C, F-0178-E).
 - **Worker and Lab**: the worker's 350 tests pass; every scenario in CI's Mechanics Lab list (82)
   passed locally on this branch's worker.
-- **Real page** (stack B, 2026-12-11, passed): `e2e/match-sigils.spec.ts` -- a real game on the
-  real server, the board said to both pages with the guest's own cards on the table (as spec
-  0175's check): no `.bf-state` / `.bf-zone` word or column tooltip on either page; one column on
-  every card; the attacker's flying and deathtouch in order with "attacking tapped" in the strip; the blocker's
-  blue shield; a tapped card's arrow; haste in the zZz's place; the crowded card's "+6" with
-  hexproof and protection kept and the "+N" the column's top; real mouse moves open the "+N" note (the six that folded) and
-  deathtouch's note; a Normal sigil 23.4 px on a 137 px card, a Compact one 20.0 px on a 102 px
-  card (the floor). Pictures: `local/notes/phase-12/shots/0178/`.
+- **Real page** (stack B, 2026-12-11, passed; run again after the one-column change, passed):
+  `e2e/match-sigils.spec.ts` -- a real game on the real server, the board said to both pages with
+  the guest's own cards on the table (as spec 0175's check): no `.bf-state` / `.bf-zone` word or
+  column tooltip on either page; one column on every card; the attacker's flying and deathtouch in
+  order with "attacking tapped" in the strip; the blocker's blue shield; a tapped card's arrow;
+  haste in the zZz's place; the crowded card's hexproof and red protection with "+9" at the
+  column's top; real mouse moves open the "+N" note ("Nine more": the two +1/+1 counters, ward,
+  the combat sigils, two more abilities) and deathtouch's note; a Normal sigil 23.6 px on a 138
+  px card, a Compact one 20.0 px on a 102 px card (the floor). Pictures:
+  `local/notes/phase-12/shots/0178/`.
