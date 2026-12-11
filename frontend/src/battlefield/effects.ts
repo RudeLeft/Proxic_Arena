@@ -975,11 +975,22 @@ export function stackSpotBoxes(g: Geometry, count: number, scale = STACK_SCALE):
 }
 
 /**
+ * Spec 0181 (Decision 47 E4 a) -- the plaque's text size under the stack
+ * (the caption's size since 0066), growing with the table.
+ */
+export function plaqueFont(g: Geometry): number {
+  return Math.max(11, g.cardH * 0.085);
+}
+
+/**
  * Spec 0066 -- the bottom of the stack's caption ("Next: ..."), under its
  * front card: an arrow to a life circle beyond the stack passes below it.
+ * Spec 0181: the caption is the two-line plaque, three text heights. (Its
+ * frame reaches about 0.65 of a text height lower; counting that bends an
+ * arrow at a life circle across a player's plate on the 8-attacker board.)
  */
 export function stackCaptionBottom(front: Box, g: Geometry): number {
-  return front.y + front.h + g.cardH * 0.05 + Math.max(11, g.cardH * 0.085) * 1.9;
+  return front.y + front.h + g.cardH * 0.05 + plaqueFont(g) * 3;
 }
 
 /**

@@ -1632,9 +1632,13 @@
   font-weight: 600;
   line-height: 1;
   white-space: nowrap;
-  text-overflow: ellipsis;
   pointer-events: none;
   z-index: var(--inside-low);
+}
+.bf-stack-aim-words {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 /* Spec 0181 (E3 A) -- how many older items did not fit, on the last strip drawn. */
 .bf-stack-more {

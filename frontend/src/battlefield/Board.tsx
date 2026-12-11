@@ -175,6 +175,7 @@ import {
   arcShadow,
   arcToRing,
   stackCaptionBottom,
+  plaqueFont,
   pointOn,
   routeAt,
   shownShare,
@@ -10682,7 +10683,10 @@ export function Board({
                   at, on its strip under the name bar: "Pat's → Hill Giant". */}
               {!waiting && (
                 <span className="bf-stack-aim" data-stack-aim={s.id} aria-hidden="true">
-                  <SaidParts parts={stripSaid(s, nameOfTarget, speaker)} />
+                  {/* One run of words: a flex box would drop the spaces round "→". */}
+                  <span className="bf-stack-aim-words">
+                    <SaidParts parts={stripSaid(s, nameOfTarget, speaker)} />
+                  </span>
                 </span>
               )}
             </div>
@@ -10702,7 +10706,7 @@ export function Board({
               left: spot[0].x + spot[0].w - Math.max(spot[0].w, g.cardW * 2.6),
               top: spot[0].y + spot[0].h + g.cardH * 0.05,
               width: Math.max(spot[0].w, g.cardW * 2.6),
-              fontSize: Math.max(11, g.cardH * 0.085),
+              fontSize: plaqueFont(g),
               zIndex: LEVEL.stackCaption,
             }}
           >

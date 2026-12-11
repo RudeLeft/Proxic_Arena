@@ -96,6 +96,9 @@ Counterspells your Counterspell. That makes four spells, from both players.
   - the count leaves it (the numbered badges and "+N" carry it);
   - the first line adds what the item aims at.
   - `Board.test.tsx`, `wording0113b.test.tsx` and `fixes0086.test.tsx` were changed to say so.
+- **Spec 0028's gold countdown ring round the front card** (kept by spec 0174 F-0174-B): gone (owner,
+  2026-12-11: "One countdown, the plaque's white ring, is enough"). `fixes0174screen.test.tsx` and
+  `e2e/match-stack-hand-off.spec.ts` now read the plaque's ring.
 
 ## Scope
 
@@ -126,4 +129,45 @@ abilities and triggers paid like a spell (item 9).
 
 ## As built
 
-(Filled in below as the build completes.)
+Built on `p12-stackread` (2026-12-11), on main `ac41e541`.
+
+- **New:** `frontend/src/battlefield/stackRead.ts` -- the words: each strip's ("yours → Pat",
+  "Pat's → your Shock", "Pat's trigger" when it aims at nothing, "(and one more)"), the plaque's
+  "Next: …, at …" and its move line ("Your turn to respond · 4" / "Pat may respond").
+- **Board.tsx:** a `stackMove` prop (GameScreen passes who may act and the countdown); every drawn
+  item's arrows, the front's bright and drawn last, the rest at 35% (`bf-line-faint`), one stud
+  each; the strip words in their own run inside the strip (a flex box dropped the spaces round "→",
+  seen on the first shots and fixed, with a test); "+N" on the last drawn strip; the plaque.
+- **The one countdown:** the gold ring round the front card is removed (owner 2026-12-11); the
+  plaque's white ring shows only on the viewer's own move, while the front item is not waiting.
+- **"+N" accepted as is** (owner 2026-12-11): items past the room are counted on the last drawn
+  strip, not drawn.
+- **The plaque's height and the arrows (open, small):** `stackCaptionBottom` now counts three text
+  heights (was 1.9). The framed plaque really reaches about 3.65; counting all of it makes an arrow
+  at a life circle cross a player's plate on the 8-attacker board (F-0066-B fails at 3.4 and
+  above), so the last ~7 px of the plaque's frame are not kept clear of such an arrow.
+- **Plaque text size** stays the caption's (`max(11 px, 0.085 card heights)`, about 11 px at
+  1920x1080) for the same reason: a larger plaque pushes the arrow route into the plate.
+
+**Unit tests:** `fixes0181.test.tsx`, 9 tests (F-0181-A..E). Full frontend suite, eslint,
+prettier, both typechecks, check-layers, check-doc-refs, check-wording and the ci.yml python
+self-tests pass.
+
+**Mutations, 14 of 14 caught:** theirs edge red again; strip words not drawn; only the focused
+item's arrows; the rest not faint; the bright arrow drawn first; the countdown left off the move
+line; no "+N"; a strip without its target; the plaque without "at"; the ring on their move too;
+pointing moves a strip forward; names not coloured; the front card's gold ring back; the strip words
+back as loose flex children.
+
+**Real game (F-0181-F), stack B built from `p12-stackread`:** `e2e/match-stack-read.spec.ts`
+passed 3 runs in a row (about 1.5 min each). Building the check found: a player with every land tapped is auto-passed and gets no
+"may respond" line, so the deal carries a spare Mountain and Shock for each player and the guest's
+capture waits for its priority.
+
+**Shots** (`local/notes/phase-12/shots/0181/`, looked at): `0181-pile-guest-to-move-{guest,host}.png`
+and `0181-pile-host-to-move-{guest,host}.png` -- four items numbered 1-4, gold edges on one's own
+and magenta on the other's, each strip "whose → what", the front's arrow bright and three faint,
+the plaque "Next: your Counterspell, at RudeLeft's Counterspell" / "Your turn to respond · 4" with
+the white ring on the mover's page, "<name> may respond" and no ring on the other. A long strip ends in
+"…" inside its frame ("yours → RudeLeft's Cou…"). Seen and left open: the plaque's words are small
+(about 11 px, above); the second item's number badge sits half behind its caster's picture.

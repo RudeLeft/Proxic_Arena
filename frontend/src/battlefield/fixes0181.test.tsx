@@ -124,6 +124,11 @@ describe("F-0181-B · each strip says whose it is and what it aims at", () => {
     expect(said("stack:2")).toBe("Bree's → White Knight");
     // Whose, coloured: Bree's magenta, yours gold.
     const aim = c.querySelector('[data-stack-aim="stack:14"]')!;
+    // One run of words inside the (flex) strip: a flex box would drop the
+    // spaces round the arrow and draw "Bree's→your Shock".
+    expect(aim.children).toHaveLength(1);
+    expect(aim.firstElementChild!.className).toBe("bf-stack-aim-words");
+    expect(getComputedStyle(aim.firstElementChild!).display).not.toBe("flex");
     expect(aim.querySelector(".bf-said-theirs")!.textContent).toBe("Bree's");
     expect(aim.querySelector(".bf-said-mine")!.textContent).toBe("your Shock");
     // Inside the strip each card shows (the top 20%), never beside it.
