@@ -7,9 +7,12 @@ population accounting). Written 2026-12-10 from main at 730dafce (1.95.0 plus th
 A proposal only: nothing here is approved, and nothing in the game changes until the owner answers on
 the Gate 7 canvas (master prompt 11B; Decisions 1, 3, 4, 7, 13).
 
-**Phase 1 of 2.** This version is code, documents, the card data and history only. No game was played
-and no screenshot was taken (stack B on port 8081 is busy with spec 0173). Section H is the plan for
-Phase 2, the real screenshots, from both seats.
+**Phase 1 and Phase 2.** Phase 1 was code, documents, the card data and history only. Phase 2
+(2026-12-10) played four real games on stack B (port 8081, 1.95.0 plus spec 0173, test deals on) from
+both seats and checked each finding against the real page: section P, just before section H, lists
+each one as **RUN** (seen on the page) or **INFERENCE** (not shown on the page this time), with its
+frames. Stack B has no card pictures: every card is a flat colour block, so the frames show marks,
+numbers and words, never art.
 
 Sources: the Gate 2 inventory `inventory/card-and-player-state.md` (findings F-CARD-01 to F-CARD-24,
 written at 1.91.1 and re-checked here against 1.95.0), `inventory/look.md`, `inventory/card-coverage.md`,
@@ -21,7 +24,8 @@ deep dives in `local/notes/`, the worker and page code at 730dafce, and Forge 2.
 Labels, as in Gates 2, 5 and 6: **SOURCE** = read in the code; **RUN** = a script run for this
 proposal (the scripts are in the session scratchpad, named `g7-count.py`, `g7-count2.py`,
 `g7-buckets.py`; their method is in section B1); **THINK** = my judgement or inference, not checked on
-screen.
+screen. In section P only: **RUN** = seen on the real page in Phase 2; **INFERENCE** = still from the
+code, because the games did not reach that state.
 
 Not in this gate: the stack card's own squares (copy, split second, can't be countered, X, modes) and
 the casting card belong to side gate 7a (Decision 45, `GATE_7A_CASTING_STACK_PROPOSAL.md`); this
@@ -75,6 +79,23 @@ were printed, which were given, by what, or until when, and never explains the l
 10. **Players.** Hexproof for a player (Leyline of Sanctity), "you can't lose the game" (Platinum
     Angel), "your life can't change" (Teferi's Protection) and speed (Start your engines) are not
     sent. The monarch, initiative, poison and the rest are already shown well.
+
+**What the real games showed (Phase 2, section P).** Items 1 to 6, 8 and 10 were seen on the page,
+from both seats. Two things were better than this summary first said: the board tooltip and the
+close-up already say where each *counter* came from ("a flying counter, the last from Abigale's
+trigger"), and the close-up names a creature's Auras and Equipment ("Attached: Rancor,
+Bonesplitter"), though not what they give. Three things were worse or new:
+
+- **A goaded creature is invisible, and the game blames you for it.** Choosing "No attacks" with a
+  goaded creature got "That attack breaks a rule: a creature must attack", without saying which
+  creature; nothing on the board marks it.
+- **A keyword counter shows twice.** A creature with a flying counter wears a grey "Fl 1" badge
+  (too small to read) and also a "Flying (gained)" square.
+- **Teferi's Protection says "life can't change" once,** in the report window, and then the plate
+  shows nothing for the rest of the turn.
+
+Items 7 and 9 (the wrong fold and overlapping marks; the face-down disguise creature's ward) were not
+reached in these games and stay INFERENCE; so does the Compact card size, which no game reached.
 
 **How big the job is (counted, not sampled).** Every one of the 34,059 card files Arena can offer
 plus 864 token files was read. Forge has 203 keyword kinds; 31 need a mark at a glance, 37 a compact
@@ -741,13 +762,125 @@ Every spec: TEST-011 (code and eyes on the real game, both seats) and TEST-012 (
 
 ---
 
+## P. Phase 2: what the real page showed (2026-12-10)
+
+**How it was run.** Stack B (port 8081), not rebuilt: `/api/version` said 1.95.0, Forge 583714b8
+(the spec 0173 code is on it; its version file was not bumped), and its server runs with
+`PROXIC_TEST_DEALS=true`. Two browsers at 1920x1080, one per shared test account, one Playwright run
+at a time. A scratch script (`g7-shoot.spec.ts` in the session scratchpad, copied into `frontend/e2e`
+only while it ran, then deleted) dealt each seat's hand and draws with `queueDeal`, played both
+seats, and at each main phase and each combat step took both seats' screens, then for every card
+whose marks had changed: pointed at its first mark (a crop) and opened its close-up by right-click.
+It also wrote what every card drew (each mark's kind, box and rim colour, each counter, the number,
+the column's tooltip, the card's spoken label) to `dump.jsonl` and `looks.jsonl`, so the sizes below
+are measured, not read off pictures. Four games: run 1 (lords and haste), game 1 (equipment, counters,
+a planeswalker, soulbond, lost abilities), game 2 (face-down, goad, monarch, initiative, a Saga, a
+battle, Leyline of Sanctity) and game 3 (pump, damage, detain, Humility, Teferi's Protection).
+
+**Frames:** `local/notes/phase-12/shots/g7/` (git-ignored), 570 files. Names: game prefix (`r1-`,
+`g1-`, `g2-`, `g2a-` for an earlier game 2 attempt, `g3-`), turn, moment, seat. `-closeup-` is the
+close-up open; `-point-` is a crop while pointing at the mark column. **Stack B has no card
+pictures: every card is a flat colour block** (and the tokens a plain dark card), so no frame
+shows art.
+
+### P1. The findings, checked
+
+| Finding | Result | Frames (in `shots/g7/`) |
+|---|---|---|
+| Summary 1, F-CARD-01, G7-01: printed deathtouch invisible while attackers are chosen | **RUN, confirmed.** Vampire Nighthawk shows no square on either seat during "Declare attackers", and none after the attacker is pointed. Deathtouch and lifelink squares appear only at "Declare blockers", on the offered blocker, on both seats. Abigale's printed first strike and lifelink behave the same | `r1-T11-attackers-pointed-host.png`, then `r1-T11-incombat-host.png`; `r1-T11-attackers-choose-guest.png` |
+| Summary 2, A3, G7-17: given haste marked all game, printed haste never | **RUN, confirmed.** Goblin Piker, Goblin King and Soul Warden wear "Haste (gained)" from Fires of Yavimaya from turn 7 to turn 11 and on; Raging Goblin (printed haste) never shows a mark. Close-up line "Haste, Mountainwalk" for both kinds | `r1-T07-main1-board-host.png`, `r1-T11-incombat-host.png`, `r1-T07-main1-board-closeup-guest-Raging_Goblin-card63.png` |
+| Summary 3, G7-05: mountainwalk from Goblin King has no mark | **RUN, confirmed.** Green numbers (2/2 over a struck 1/1 in the close-up); no mountainwalk square on either seat while the other player has a Mountain; the close-up lists "Mountainwalk" with no source | as above |
+| Summary 4, G7-02, G7-10: can't attack, goad, detain not shown | **RUN, confirmed.** Pacifism: only its tab on Ajani's Pridemate; no mark; the close-up says "Attached: Pacifism" and nothing about attacking. Goad (Agitator Ant): no mark, no word in the spoken label, on either seat, all game. Detain (Lyev Decree on Vampire Nighthawk): no mark or word after it resolved | `g1-T11-incombat-host.png`, `g2-T08-goad-refused-guest.png`, `g3-T06-main2-board-host.png` |
+| Summary 5, G7-03: sources and durations never shown | **RUN, corrected in part.** Counters DO carry their source, on the board tooltip and in the close-up ("two +1/+1 counters, the last from Ajani's Pridemate's trigger: RudeLeft gained 1 life (Soul Warden)"; "a flying counter, the last from Abigale, Eloquent First-Year's trigger"). Attachments and pairs are named in the close-up ("Attached: Rancor, Bonesplitter", "Paired with: Wolfir Silverheart"). Still RUN-confirmed missing: the source of a given keyword (trample from Rancor says "Trample (gained)"), of "lost all its abilities", of a P/T change, and every duration (Giant Growth's 6/6 and Seasoned Dungeoneer's "Protection from creature" say nothing about end of turn) | `g1-T11-main1-board-closeup-guest-Soul_Warden-card8.png`, `g1-T11-main1-board-closeup-host-Grizzly_Bears-card1.png`, `g3-T08-after-growth-host.png` |
+| Summary 6, G7-11: no mark key | **RUN, confirmed.** Pointing at a mark shows only the browser's own tooltip (the column's `title`, not drawn in a screenshot); no key anywhere; the close-up lists no marks | the `-point-` crops; `looks.jsonl` holds each tooltip's words |
+| Summary 7, F-CARD-05/06, G7-13: wrong fold, marks drawn over each other | **INFERENCE (not reached).** The most crowded card was Soul Warden after Abigale: one lost square, three keyword squares and three counter badges, seven in all, in two columns; nothing folded and nothing overlapped. No card reached four counter kinds or five never-fold marks | `g1-T11-incombat-host.png` |
+| Summary 8, G7-15: square rims are gold | **RUN, measured.** Every keyword, pair and protection square: 1 px rim, rgb(233, 196, 106), the gold family of Standard 2's "you can choose" glow. The lost square's rim is grey, rgb(141, 154, 146). Contrast of the gold rim: 9.5:1 on the table, only 2.3:1 to 2.7:1 on the flat colour cards (INFERENCE for real art) | `g1-T11-main1-board-point-host-Soul_Warden-card8.png` |
+| Summary 9, G7-04: a face-down disguise creature's ward not sent | **INFERENCE (not reached).** The only face-down card was Willbender (morph, no ward). What was seen: its controller sees "Willbender" in italics, the other player "Face-down card", both with its +1/+1 counters and number (Agitator Ant's counters made it 10/10) | `g2-zz-stuck-host.png`, `g2-zz-stuck-guest.png` |
+| Summary 10, G7-09: player statuses not sent | **RUN for two.** Leyline of Sanctity on the battlefield all game: nothing on its controller's plate. Teferi's Protection: its report window says "Pat's life can't change", then the plate shows nothing while it lasts. Monarch (crown) and initiative (the small dungeon map by the plate) are shown on both seats. Platinum Angel and speed: INFERENCE (not played) | `g3-T12-attackers-choose-host.png`, `g2-zz-stuck-host.png` |
+| A2: "Abilities removed: all" | **RUN, confirmed.** Humility: every creature gets the grey struck square, tooltip "Lost all its abilities"; Nighthawk's close-up keeps no keyword line and says nothing about losing them; the number shows 2/3 struck, 1/1 now | `g3-T08-attackers-choose-host.png`, `g3-T08-after-growth-host.png` |
+| A2: temporary P/T change and damage | **RUN, confirmed.** Pridemate under Humility with two counters and Giant Growth: 6/6, the same green as a counter; nothing says what ends this turn. After Shock: "6/4", toughness in orange; the spoken label says "6/6, 2 damage" | `g3-T08-after-growth-host.png`, `g3-T08-attackers-choose-host.png` |
+| A2, F-CARD-17, G7-14: other counters read as two letters | **RUN, confirmed and worse.** The battle reads "DE 4"; flying, first strike and lifelink counters read "Fl 1", "Fi 1", "Li 1" in grey round badges whose letters are about 5 px high and cannot be read at 1080p. The Saga's lore counter has its picture | `g1-T11-main1-board-point-guest-Soul_Warden-card8.png`, `g2-T14-target-azgol-guest-guest.png` |
+| A2: phased out | **RUN for the board.** Teferi's Protection: the other seat's lands, Humility and Nighthawk become see-through grey cards with the phased square; tooltip "Phased out: treated as though it doesn't exist until its controller's next turn". The close-up of a phased card was not opened (INFERENCE that it is silent) | `g3-T12-attackers-choose-host.png` |
+| A2: soulbond | **RUN, confirmed.** Chain square on Bears and Wolfir Silverheart; tooltip "Paired with Wolfir Silverheart"; close-up "Paired with" | `g1-T11-incombat-host.png` |
+| A2: planeswalker | **RUN.** Chandra's loyalty is the number in her bar ("4"); being attacked shows the orange line to her and an orange edge; no mark | `g1-T09-attackers-pointed-guest.png` |
+
+### P2. New findings from the real page
+
+- **P-01 Goad blames the player.** With a goaded creature, "No attacks" is refused with "That attack
+  breaks a rule: a creature must attack, or one can't attack alone. Change your attackers." The
+  message does not name the creature and nothing on the board marks it (RUN,
+  `g2-T08-goad-refused-guest.png`). Strong support for D1's restriction family and G7-02.
+- **P-02 A keyword counter shows twice.** Abigale's flying, first strike and lifelink counters on Soul
+  Warden draw three unreadable "Fl/Fi/Li" badges and also three "(gained)" squares, which then show
+  out of combat too, unlike the same keywords printed (RUN, `g1-T11-incombat-host.png`). D2 and D4
+  should say which one wins (THINK: the keyword square, with "from a counter" as its source).
+- **P-03 One-time words for a lasting status.** "Pat's life can't change" exists only in Teferi's
+  report window (RUN). D6's plate status is the place it should stay visible.
+- **P-04 Counter-source sentences read badly.** "the last from Agitator Ant's trigger: It is
+  RudeLeft's end step", "four loyalty counters, the last from Chandra, Torch of Defiance" (RUN,
+  `looks.jsonl`). D3's "from X" wording should replace these, not sit beside them.
+- **P-05 "Protection from creature".** Seasoned Dungeoneer's grant reads in the singular, with no
+  "until end of turn" (RUN, `dump.jsonl` game 2, turn 13).
+- **P-06 Squares on a card that is moving are drawn mid-animation.** In one frame Abigale's squares
+  were about half size while they rose in (spec 0085); measured full size a moment later. Not a
+  defect; it means canvas crops must be taken at rest.
+- **P-07 The close-up names attachments but not what they give** ("Attached: Rancor, Bonesplitter";
+  the 6/2 has no breakdown) (RUN). Supports D3 and D5.
+
+### P3. Sizes, measured (RUN unless marked)
+
+| Thing | Normal, 1920x1080 | Compact |
+|---|---|---|
+| Battlefield card | 97 x 136 px (both seats; 109 x 144 px while lifted in combat) | not reached: eleven cards on one side (lands drawn as piles) stayed Normal. INFERENCE from spec 0150's 75%: about 73 x 102 px |
+| Square mark | 23 x 23 px (25 px on a lifted card), `MARK_H` 0.17 of the card height | INFERENCE about 17 px |
+| Counter badge | 33 x 20 px; its two letters about 5 px high | INFERENCE about 25 x 15 px |
+| Mark rim | 1 px, rgb(233, 196, 106); lost: rgb(141, 154, 146) | same |
+
+The Phase 1 estimate (136 px card, 23 px marks) was right. D2b's 20 px floor matters only at Compact
+and below.
+
+### P4. What Phase 2 could not produce
+
+- **Card art:** stack B has none (flat colour blocks).
+- **Compact size:** no side got crowded enough in four games (the most was eleven cards on one side, lands as piles).
+- **Overflow:** no card reached four counter kinds or five never-fold marks, so the "··· N" fold and
+  F-CARD-05's overlap were not seen.
+- **A disguise or cloak creature** (ward {2} face down): the deck had only a morph.
+- **H13's other rows:** exert (Ahn-Crop Crasher), Ranger Class, Platinum Angel, speed; and
+  Gravity Sphere (one ability removed), a quest counter: not played.
+- **Close-ups of a phased card** and of a face-down card from the other seat: not opened.
+- **Native tooltips:** the browser draws them outside the page, so no frame shows one; their words
+  are in `looks.jsonl`.
+
+### P5. Frames for the owner canvas
+
+1. `r1-T11-attackers-pointed-host.png` with `r1-T11-incombat-host.png`: the Nighthawk has no skull
+   while you choose attackers, then has one (D1).
+2. `r1-T07-main1-board-host.png`: given haste marked on three Goblins, printed haste on Raging Goblin
+   unmarked, mountainwalk unmarked (D1, A3).
+3. `r1-T07-main1-board-closeup-guest-Raging_Goblin-card63.png`: the close-up's "Haste, Mountainwalk",
+   no source (D3, D5).
+4. `g1-T11-incombat-host.png`: the busiest card (Soul Warden: lost square, three counter badges, three
+   squares), the paired Bears attacking, Pacifism only as a tab (D2, D4, P-02).
+5. `g1-T11-main1-board-closeup-guest-Soul_Warden-card8.png`: counter sources in words, but no "lost
+   all its abilities" (D5).
+6. `g2-T08-goad-refused-guest.png`: the goad refusal with nothing marked (D1, P-01).
+7. `g2-zz-stuck-host.png`: monarch crown and initiative map, a 10/10 face-down card, the battle's
+   "DE 4", eleven cards on one side still Normal (D6, D4).
+8. `g3-T08-attackers-choose-host.png`: Humility's grey squares, the Pridemate's 6/4 with orange
+   toughness (D4).
+9. `g3-T12-attackers-choose-host.png`: phased ghosts and the one-time "life can't change" (D6, P-03).
+10. `g1-T09-attackers-pointed-guest.png`: Chandra attacked; loyalty only in the bar (D8).
+
+---
+
 ## H. Phase 2 shooting plan (after "go shoot")
 
 **Where:** stack B, port 8081, once spec 0173's builder has freed it; never stack A. Two browsers,
 one per shared test account (one account per browser; `local/notes` e2e traps), 1920x1080, one
 Playwright run at a time. Deals by `queueDeal` (`frontend/e2e/match-helpers.ts`, hand and library top
 per seat) and `startAMatch`; morph games from `Test Deck/morph-deck.zip` as `match-face-down.spec.ts`
-does. Shots into `local/notes/phase-12/shots/gate-7/`.
+does. Shots into `local/notes/phase-12/shots/g7/` (as run: see section P).
 
 **For each state:** both seats (the controller and the other player), at rest, during declare
 attackers, during declare blockers where it applies, pointing at the mark column (the tooltip), and
