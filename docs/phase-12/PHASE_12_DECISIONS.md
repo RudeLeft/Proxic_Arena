@@ -633,3 +633,11 @@ rules-timing checks; each release asked separately.
   to its controller's side and back, spec 0109). While borrowed it wears a crimson "borrowed" state
   sigil whose note says "Owned by Pat. Yours until end of turn (Act of Treason)"; the owner's row
   closes the gap as today (no ghost).
+
+## Decision 52 — Gate 7 approved
+
+**Owner, by prompt, 2026-12-11:** "Approve Gate 7". The owner first asked "so did we replace all words
+in the middle of a card with a sigil?" — yes: ATTACKING, BLOCKING and TAPPED become state sigils;
+TARGET and CHOSEN become gold gems; sector and sprocket words become left-column sigils; the zZz,
+×N, land mana, phased out and face down keep their looks. Standard 6 is binding. The owner's
+direction: build everything approved (Standards 4-6) and ship it in one release.
