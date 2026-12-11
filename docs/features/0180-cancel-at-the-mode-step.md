@@ -117,3 +117,36 @@ only where legal).
   "Choose one" shows "Cancel Abrade" and no Pass. A real click on it puts Abrade back in the hand,
   lit, with no Mountain tapped, nothing on the stack and the Goblin untouched. Cast again, it
   kills the Goblin. Pictures are in `local/notes/phase-12/shots/0180/`.
+
+## 0180b: an opponent's mode question named a card in a hand (fix, 2026-12-11)
+
+**Found** by check-hidden-hands over the Lab's `chooser-lat-nam` game, the first game 0180 added
+in which another player picks the mode: Library of Lat-Nam ("An opponent chooses one") asks its
+caster's opponent while the card is still in the caster's hand (Forge asks the modes before it
+moves the card). That question named the card's id twice: in every option (`mode:N:card:ID`),
+and in what the question is about (`about.card`, with what was paid). check-hidden-hands saw the
+first; the second was found by reading the frame.
+
+**Cause** older than 0180: the option id dates from 2a8b1a25 (Phase 8, "Choose one"), and the
+question's subject was always taken as the asker's own card. 0180's own facts (`cancel`, `from`)
+reach only the caster (`cancelsAtModes` asks that the player asked is the one casting). The same
+game on the worker at 0180's parent (007195de^) gives the same leaks.
+
+**Fix** (worker, `MatchController`, no Forge patch): a mode option's id names the card only when
+the chooser controls it, or it is face up on the battlefield, in a graveyard, in exile or in the
+command zone (`modeId`, `namesInZone`); otherwise it is `mode:N` (nothing reads the card part:
+the page sends the id back). The question's subject is named as the chooser may know it
+(`offerSubject` with the chooser as viewer unless `choosesOwn`): never a card id from a hand,
+and nothing about what the caster paid. check-hidden-hands now reads the question's `about` as
+well as its options.
+
+**Checks**
+- `ModeLeak0180bTest` (worker): the opponent's pick of a card in a hand, a library or the stack
+  zone while it is being cast: `mode:N`; the chooser's own card and a face-up permanent keep
+  `mode:N:card:ID`; a face-down one does not.
+- **Mutation check** (each made by hand and put back): the id always kept; every card taken as
+  the chooser's own; the stack zone counted as public; the hand counted as public; a face-down
+  card named. The test fails on every one. The subject's half: check-hidden-hands, widened,
+  reports it on the trace from 0180's parent ("is about card:42") and not after the fix.
+- **Lab**: `chooser-lat-nam` passes and check-hidden-hands is clean on it (on 0180's parent:
+  three leaks).

@@ -187,6 +187,15 @@ def check(path, totals, leaks):
                         leaks.append(f"{path}:{number} decision {frame.get('decisionId')} "
                                      f"({frame.get('kind')}) to seat {seat} offers {card} "
                                      f"from seat {other}'s hand: {option.get('label')!r}")
+            # Spec 0180b -- what the question is about names no card of
+            # theirs either (Library of Lat-Nam's subject, asked of the
+            # opponent while it is still in its caster's hand).
+            for n in CARD.findall(json.dumps(frame.get("about") or {})):
+                card = f"card:{n}"
+                if card in hand and card not in allowed:
+                    leaks.append(f"{path}:{number} decision {frame.get('decisionId')} "
+                                 f"({frame.get('kind')}) to seat {seat} is about {card} "
+                                 f"from seat {other}'s hand")
 
 
 def main():

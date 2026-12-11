@@ -926,6 +926,39 @@ public final class MatchController extends GeneratedControllerBase {
     }
 
     /**
+     * Spec 0180b -- [chooser] controls [card]: a mode question about it is
+     * its own (the card named, its id, what was paid).
+     */
+    static boolean choosesOwn(forge.game.card.Card card, Player chooser) {
+        return card != null && chooser != null && chooser.equals(card.getController());
+    }
+
+    /**
+     * Spec 0180b -- a mode option's id: "mode:N:card:ID" when the chooser may
+     * know the card's id, else "mode:N". A card in a hand or library is never
+     * named to anyone but its controller (HiddenIds); one face up in a public
+     * zone is everyone's.
+     */
+    static String modeId(int index, forge.game.card.Card card, Player chooser) {
+        boolean known = card != null && (choosesOwn(card, chooser)
+                || (!card.isFaceDown() && card.getZone() != null
+                        && namesInZone(card.getZone().getZoneType())));
+        return "mode:" + index + (known ? ":card:" + card.getId() : "");
+    }
+
+    /**
+     * Spec 0180b -- the zones whose face-up cards anyone may be told the id
+     * of. Not the stack zone: a spell being cast is still drawn in its
+     * caster's hand until it reaches the stack (spec 0173).
+     */
+    static boolean namesInZone(forge.game.zone.ZoneType zone) {
+        return zone == forge.game.zone.ZoneType.Battlefield
+                || zone == forge.game.zone.ZoneType.Graveyard
+                || zone == forge.game.zone.ZoneType.Exile
+                || zone == forge.game.zone.ZoneType.Command;
+    }
+
+    /**
      * Spec 0180 (Decision 55) -- may this mode question be backed out of?
      * Only the caster's first, required pick of a spell or ability they are
      * casting from priority ([castCardId], -1 when none). Never a triggered
@@ -2357,7 +2390,10 @@ public final class MatchController extends GeneratedControllerBase {
             for (forge.game.spellability.AbilitySub mode : remaining) {
                 // §6.46 — typed, and indexed because two modes of
                 // one card can read the same and still be distinct.
-                String id = "mode:" + byId.size() + ":card:" + sa.getHostCard().getId();
+                // Spec 0180b -- the card's id only when the chooser may know
+                // it: Library of Lat-Nam's opponent picks while it is still
+                // in its caster's hand.
+                String id = modeId(byId.size(), sa.getHostCard(), player);
                 byId.put(id, mode);
                 labels.put(id, mode.toUnsuppressedString());
             }
@@ -2379,7 +2415,9 @@ public final class MatchController extends GeneratedControllerBase {
             host.arranging(modesLayout(sa, remaining, chosen, min, num, allowRepeat, spentPawprint));
             // Spec 0173 (Decision 35) -- which card the modes are for, so the
             // window points at it (Abrade in the hand, lifted, before it is cast).
-            host.offerSubject(sa);
+            // Spec 0180b -- another player's card is named as this chooser may
+            // know it (never its id while it is in a hand, nor its payment).
+            host.offerSubject(sa, choosesOwn(sa.getHostCard(), player) ? null : player.getView());
             if (cancels) {
                 host.subjectBacksOutOfCast(sa.getHostCard());
             }
