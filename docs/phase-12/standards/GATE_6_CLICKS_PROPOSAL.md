@@ -10,7 +10,7 @@ Sources: the Gate 2 inventories (`inventory/windows-and-messages.md` W-001..W-08
 kinds, `inventory/layers-and-input.md` section 6, `inventory/on-screen.md`,
 `inventory/card-and-player-state.md`), Standards 1-3 (`PHASE_12_APPROVED_STANDARDS.md`),
 Decisions 1-34, the owner's 2026-12-09 point about where question windows point
-(`PHASE_12_CONTEXT.md`), the code at 1.95.0, and a real game played on stack B (:8081) for this
+(`PHASE_12_CONTEXT.md`), the code at 1.95.0, and a real game played on stack B (port 8081) for this
 proposal (section C).
 
 Labels, as in Gates 2 and 5: **SOURCE** = read in the code; **RUN** = seen in a run made for this
@@ -270,7 +270,7 @@ Count: 13 families × 8 places = 104 cells; 60 can happen; **27 are wrong (✗)*
 
 ---
 
-## C. Real screenshots (stack B, :8081, 1.95.0 code)
+## C. Real screenshots (stack B, port 8081, 1.95.0 code)
 
 How they were made: a temporary Playwright script (deleted afterwards) played two real games on
 stack B with a 60-card test deck (Mountain, Island, Raging Goblin, Bonesplitter, Shock, Mogg
@@ -517,6 +517,6 @@ G6-7 (biggest rules risk). G6-1 alone fixes every wrong cell in B2.
 - Code read at 1.95.0 (main); code references are by file and function only.
 - Screenshots: `local/notes/phase-12/shots/gate6/` and, from spec 0172, `local/notes/phase-12/shots/0172/`
   (`equip.png`, `copies.png`, `yesno-copies.png`).
-- Stack B (:8081) ran the image built from this worktree after the 0172 code; later commits were
-  e2e-only and VERSION, so the game code was 1.95.0. Stack A (:8080) was not touched.
+- Stack B (port 8081) ran the image built from this worktree after the 0172 code; later commits were
+  e2e-only and VERSION, so the game code was 1.95.0. Stack A (port 8080) was not touched.
 - The temporary script and `frontend/test-results` were deleted after the runs.

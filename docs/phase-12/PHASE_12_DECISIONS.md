@@ -395,3 +395,54 @@ engine question, the turn, step and stack, and that the Admin page shows it.
 
 **Owner, by prompt, 2026-12-10:** "Approve Gate 5." Standard 3 (messages and words) as written,
 built as spec 0172 on its own branch, with screenshots and checks before the release question.
+
+## Decision 35 — Gate 6 Q1: a question window points at its card
+
+**Owner, by prompt, 2026-12-10/11 (Canvas 10 Q1 "A", Canvas 10 v2 Q1, Canvas 10 v3 Q1 "a").** Asked
+"Are we sure this will work… what if cards are in the way?", then "would it be possible for the
+pointing notch on the window to point to the card instead of the gold line?", then: "I agree with
+option A. Make sure the beside (left or right), above, bottom have the notch at the same distance to
+the card its pointing at."
+- Every pointing window (question, choice, number, name, choose-one, dice, sector, sprocket, crank,
+  dungeon, trigger confirm, copy-target, action pop-up) points at the card the question is about: a
+  hand card (lifted) before casting, the casting card while casting, the stack card while resolving,
+  a trigger's source while choosing; no card at all = a fixed spot mid-table with no pointer.
+- Placement order: 1 beside the card (left/right), 2 above or below it, 3 over cards it isn't asking
+  about (your lands, then the other player's lands, then the rest), 4 the fixed spot above the action
+  button. It never covers the card it's about, any card you can choose now, the stack and its
+  caption, or choosable life totals. PEEK / Space fades it.
+- The notch sits on whichever edge faces the card, slid along it to aim at the card; **the gap between
+  the notch tip and the card is one fixed size on every side** (tested on every placement). Steps 1-3
+  have no line; step 4 only adds the gold ring and a thin dashed gold line.
+- The action pop-up follows the same rule and stays on the table (also answers Canvas 10 D8).
+
+## Decision 36 — Gate 6 Q2: one choosing look, with a gold gem number
+
+**Owner, by prompt (Canvas 10 Q2 "I really like option A but can we stylize the numbers", Canvas 10
+v2 Q2 "a: gold gem").** Choosable = soft gold glow; chosen = gold edge + a faceted **gold gem** with
+the number (card-title lettering), popping in with a small burst of golden light, and "1 of 2" in the
+window; can't = no glow, pointing at it says why. Same on cards, life totals, stack cards and window
+tiles; attack/block keep their colours. A second click on a chosen card takes it back, targets and
+undoable mana lands included (mana that can't be undone says why).
+
+## Decision 37 — Gate 6 Q3: one click when one pick is needed, Done when several
+
+**Owner, by prompt (Canvas 10 Q3 "A: one click or Done").** One pick needed: the click is the answer.
+Several or "up to": a gold Done with the count, never automatic at the count. One decline button,
+named for the effect, only for a "may". Cancel {card} only where cancelling is legal, saying what
+comes back; no Cancel on a trigger that must happen; a "may" is asked once. Never auto-choose
+(the owner's countdown and auto-pass stay).
+
+## Decision 38 — Gate 6 Q4: damage assigned by clicking, with orange damage gems
+
+**Owner, by prompt (Canvas 10 Q4 "I like the idea behind option A but it feels clunky"; v2 asked
+about C; then the owner's own design: "the message points to the card saying Assign 3 damage and you
+have to click the target to assign the damage which adds a stylized number to the target you keep
+clicking targets until all damage is assigned"; Canvas 10 v3 Q4 v4 "a: orange damage gem").**
+Choices about cards on the table are made on the table (targets, sacrifices, attackers, blockers,
+damage); hidden cards, ordering, modes, numbers, names, dice, piles, scry and yes/no stay windows.
+Combat damage and divided damage: the usual window points at the attacker / casting card ("Assign 3
+damage" / "Divide 3 damage", "N left"); each click on a blocker or target adds 1, shown as an
+**orange damage gem** (the Q2 gem shape in the damage colour); pointing at a gem shows a − to take one
+back; "Start over" clears; Done lights only when all is assigned; the game still checks the split
+(lethal order, deathtouch, trample) and keeps the gems if it refuses.

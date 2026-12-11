@@ -51,7 +51,7 @@ These records are in `docs/phase-12/`, on GitHub with the code (Decision 14). Th
 
 - **Gate:** 2 approved 2026-12-09 (Decision 16). Gate 4 approved 2026-12-09 (Decisions 18-22, Standard 1). **Spec 0169 released in 1.92.0; spec 0170 (Standard 1) released in 1.93.0. Gate 3 approved 2026-12-10 (Decisions 24-27, Standard 2: the look). Spec 0171 (Standard 2) released in 1.94.0 (Decision 28 on Canvas 8 settled its paying-sign colours). Gate 5 (words) answered 2026-12-10 (Decisions 29-33, Standard 3); Gate 5 approved (Decision 34); spec 0172 (Standard 3) released in 1.95.0. Next: Gate 6 (clicks and choices).**
 - **Code state:** main at 1.95.0. Next spec number: 0173;
-  next canvas: Canvas 10; next decision: 35.
+  next canvas: Canvas 11; next decision: 39.
 - **Done so far (all read-only):**
   - Card population read from the pinned Forge source: 34,465 card files (35,454 faces) and 864
     token files. Register in `register/population.jsonl`, summary beside it.
@@ -64,7 +64,7 @@ These records are in `docs/phase-12/`, on GitHub with the code (Decision 14). Th
     register's first real version built (Finding 7: 389 behaviour groups, 24 unknown, 93
     unsupported, 406 excluded).
 - **Order of work:** bugs first, then standard by standard, each released once approved (Decision 13).
-- **Waiting on the owner:** nothing until the Gate 6 canvas (clicks and choices) is ready.
+- **Waiting on the owner:** Gate 6 Canvas 10 Questions 5-7 (Decisions 35-38 answered Q1-Q4).
 - **Raised by the owner 2026-12-09, for Gate 6 (clicks): "where question windows point".** The owner's
   case: equip Bonesplitter (turn 7) and the window points at the empty stack. Today a window about a
   card on the table sits beside it only if it clears the stack column, the cards the question needs
