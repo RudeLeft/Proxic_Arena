@@ -27,5 +27,5 @@ Canvas files are on the owner's PC in `local/notes/phase-12/canvases/` (Decision
 | Canvas 13 | v1 | `canvas-13-may-trigger.html`, link https://claude.ai/artifact/AxGMZSPwLqHfK8KKmo9itA (picture: `canvas-13.png`) | A "you may" trigger with a target: the rules' order vs asking up front | **A, keep the rules' order** (Decision 53) |
 | Canvas 14 | v1 | `canvas-14-block-look.html`, link https://claude.ai/artifact/EXZZ86TNmDBWAELyNngCvi | How a block looks: five replacements for the clasp | **A, blue tether** (Decision 56) |
 
-Next free number: Canvas 14. Numbers are never reused; a revised canvas is "Canvas N v2" and the
+Next free number: Canvas 15. Numbers are never reused; a revised canvas is "Canvas N v2" and the
 old version is kept.

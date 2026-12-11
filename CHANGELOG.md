@@ -4,6 +4,13 @@ What changed for players and for whoever runs the server, in plain
 words, newest first. Each release on GitHub carries the same notes
 (1.43.0 was not published on its own: its notes are in 1.44.0's).
 
+## 1.98.0 — 2026-12-11
+
+The block look, reworked after the 1.97.0 review.
+
+- **Blocks are tied with a blue line.** The thin clasp is gone. Each blocker now has a short blue line curving down to its attacker, and the lines meet at a small blue shield between the cards. One blocker gets a short stem and the shield.
+- **Room to see it.** While blocks are set, the creature rows glide a little apart so the lines and shield sit clear of every card's text. After combat they glide back. Lands, your hand and the side panel never move.
+
 ## 1.97.0 — 2026-12-11
 
 Phase 12's clicks, casting and card information, all in one release.
