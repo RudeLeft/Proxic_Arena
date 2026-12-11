@@ -99,6 +99,11 @@ type Frame = {
   /** Spec 0181's plaque under the stack, and the cost pips (paying card's or under the stack card). */
   plaque: Box | null;
   pips: Box | null;
+  /** Spec 0181b: the plaque's move line, the rail's act line, the resting ring and its stack card. */
+  move: string | null;
+  act: string;
+  rest: Box | null;
+  restCard: Box | null;
 };
 
 /** From now on, every painted frame of [page] (spec 0184). */
@@ -152,6 +157,15 @@ const record = (page: Page) =>
         graves,
         plaque: box(document.querySelector(".bf-stack-caption")),
         pips: box(document.querySelector(".bf-owe-pips")),
+        move: document.querySelector("[data-stack-move]")?.textContent ?? null,
+        act: [...document.querySelectorAll(".gs-waiting-sub")].map((e) => e.textContent).join(" "),
+        rest: box(document.querySelector("[data-rest-ring]")),
+        restCard: box(
+          document
+            .querySelector("[data-rest-ring]")
+            ?.closest(".bf-stack-slot")
+            ?.querySelector('button[data-zone="stack"]') ?? null,
+        ),
       });
       if (w.s0184.length < 8000) requestAnimationFrame(tick);
     };
@@ -301,6 +315,10 @@ test("the same card leaves the stack (resolved, countered, a creature landing) a
     onStackSeen: false,
     payingSeen: null as null | { paying: Box; table: Box; stackScale: string },
     plaqueOverlaps: [] as string[],
+    // Spec 0181b: frames where the plaque and the act line disagree, or the ring leaves its card.
+    disagree: [] as string[],
+    restFrames: 0,
+    ringOut: [] as string[],
     plaqueWithPips: 0,
     journeys: {} as Record<string, Journey | null>,
   };
@@ -459,6 +477,21 @@ test("the same card leaves the stack (resolved, countered, a creature landing) a
                 Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x)) *
                 Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y));
               for (const f of seen) {
+                // Spec 0181b -- "Resolving. Nobody can respond." on the button,
+                // never "... may respond" on the plaque in the same frame.
+                if (f.act.includes("Nobody can respond")) {
+                  st.restFrames += 1;
+                  if (f.move !== null && / may respond$|^Your turn/.test(f.move))
+                    st.disagree.push(`${who}@${Math.round(f.t)}: ${f.move}`);
+                }
+                // The resting ring inside its stack card (1 px for rounding).
+                if (
+                  f.rest &&
+                  f.restCard &&
+                  (f.rest.x + f.rest.w > f.restCard.x + f.restCard.w + 1 ||
+                    f.rest.y + f.rest.h > f.restCard.y + f.restCard.h + 1)
+                )
+                  st.ringOut.push(`${who}@${Math.round(f.t)}`);
                 if (!f.plaque) continue;
                 if (f.pips) st.plaqueWithPips += 1;
                 for (const [what, b] of [
@@ -809,6 +842,11 @@ test("the same card leaves the stack (resolved, countered, a creature landing) a
     expect(st.plaqueOverlaps, "frames where the plaque covers the paying card or its pips").toEqual(
       [],
     );
+    // Spec 0181b -- the plaque and the act button never disagree; the ring stays on its card.
+    expect(st.disagree, "frames: button says nobody can respond, plaque says someone may").toEqual(
+      [],
+    );
+    expect(st.ringOut, "frames where the resting ring runs past its stack card").toEqual([]);
   } finally {
     console.log(`0184 game: ${JSON.stringify({ ...st, journeys: undefined })}`);
     console.log(`0184 journeys: ${JSON.stringify(st.journeys)}`);

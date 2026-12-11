@@ -110,6 +110,8 @@ type Pile = {
   inPlaque: number;
   /** Stack numbers whose centre or corners show something else on top. */
   hiddenNumbers: string[];
+  /** The same look with 0181b's fix taken away (the probe's own proof). */
+  hiddenBefore: string[];
 };
 const pileOf = (page: Page): Promise<Pile> =>
   page.evaluate(() => {
@@ -160,22 +162,39 @@ const pileOf = (page: Page): Promise<Pile> =>
       }
     }
     // Spec 0181b -- every number fully seen: its centre and four inset corners are its own.
-    const hiddenNumbers = [...document.querySelectorAll<HTMLElement>(".bf-stack-n")]
-      .filter((n) => {
-        const r = n.getBoundingClientRect();
-        const d = r.width * 0.2;
-        return [
-          [r.left + r.width / 2, r.top + r.height / 2],
-          [r.left + d, r.top + d],
-          [r.right - d, r.top + d],
-          [r.left + d, r.bottom - d],
-          [r.right - d, r.bottom - d],
-        ].some(([x, y]) => {
-          const top = document.elementFromPoint(x!, y!);
-          return !top || !(top === n || n.contains(top));
-        });
-      })
-      .map((n) => n.textContent ?? "");
+    // (Both the number and the sight corners take no clicks; for this look only,
+    // the number and the corners' strokes are made hit-testable.)
+    const probe = document.createElement("style");
+    probe.textContent =
+      ".bf-stack-tag, .bf-stack-tag * { pointer-events: auto !important; }" +
+      " .bf-sight svg, .bf-sight path { pointer-events: visiblePainted !important; }";
+    document.head.append(probe);
+    const hiddenNow = () =>
+      [...document.querySelectorAll<HTMLElement>(".bf-stack-n")]
+        .filter((n) => {
+          const r = n.getBoundingClientRect();
+          const d = r.width * 0.2;
+          return [
+            [r.left + r.width / 2, r.top + r.height / 2],
+            [r.left + d, r.top + d],
+            [r.right - d, r.top + d],
+            [r.left + d, r.bottom - d],
+            [r.right - d, r.bottom - d],
+          ].some(([x, y]) => {
+            const top = document.elementFromPoint(x!, y!);
+            return !top || !(top === n || n.contains(top));
+          });
+        })
+        .map((n) => n.textContent ?? "");
+    const hiddenNumbers = hiddenNow();
+    // The probe's own proof: with the number put back under the corners (as
+    // before 0181b), it finds the targeted item's number hidden.
+    const undo = document.createElement("style");
+    undo.textContent = ".bf-stack-tag { z-index: auto !important; }";
+    document.head.append(undo);
+    const hiddenBefore = hiddenNow();
+    undo.remove();
+    probe.remove();
     return {
       items,
       studs: document.querySelectorAll("[data-stud]").length,
@@ -191,6 +210,7 @@ const pileOf = (page: Page): Promise<Pile> =>
       keepBottom: Number(plaque?.getAttribute("data-keep-bottom") ?? 0) + board.top,
       inPlaque,
       hiddenNumbers,
+      hiddenBefore,
     };
   });
 
@@ -469,6 +489,7 @@ test("four spells from both players: every strip readable, every arrow drawn, th
         ).toBeLessThanOrEqual(p.keepBottom + 1);
         expect(p.inPlaque, `${at}: arrow points inside the plaque's frame`).toBe(0);
         expect(p.hiddenNumbers, `${at}: stack numbers half hidden`).toEqual([]);
+        expect(p.hiddenBefore, `${at}: the probe sees the old half-hidden number`).toContain("2");
         // One size: every item the same width, and the same on both pages.
         expect(new Set(p.items.map((i) => Math.round(i.w))).size, `${at}: one size`).toBe(1);
       }
