@@ -116,7 +116,7 @@ later spec.
 10. **Not in this standard:** where windows point (Gate 6); card states, tags and icons (Gate 7);
     the Report dialog and other pages.
 
-## Standard 4 — Clicks and choices on the battlefield (Gate 6; Decisions 35-42, 2026-12-11)
+## Standard 4 — Clicks and choices on the battlefield (Gate 6; Decisions 35-44, 2026-12-11)
 
 Canvas 10 v1-v4. Research: `standards/GATE_6_CLICKS_PROPOSAL.md`. Binding on every battlefield
 question, window and choice, now and in future.
@@ -126,7 +126,7 @@ question, window and choice, now and in future.
    Placement order beside → above/below → over cards not asked about (your lands first) → the fixed
    spot above the action button. Never covers its card, choosable cards, the stack and its caption.
    The notch sits on the edge facing the card with **one fixed notch-to-card gap on every side**; a
-   dashed gold line only at the fixed spot. The action pop-up follows the same rule.
+   dashed gold line only at the fixed spot. The action pop-up follows the same rule (Decision 43).
 2. **One choosing look** (Decision 36): soft gold glow = choosable; gold edge + a **gold gem** number =
    chosen, "N of M" in the window; no glow + a reason on pointing = can't. A second click takes back,
    targets and undoable mana included.

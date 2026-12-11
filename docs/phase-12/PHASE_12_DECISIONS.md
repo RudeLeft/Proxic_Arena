@@ -477,3 +477,14 @@ Ordering (library put-backs such as Ponder, several triggers at once, damage ord
 window pointing at its place (the library, the stack). Click the small pictures in turn; each gets
 the gold gem number (1 = top / first); clicking a numbered one takes back it and the ones after it;
 Start over clears; Done lights only when all are numbered. No dragging.
+
+## Decision 43 — Gate 6 D8: the action pop-up is a window like any other
+
+**Owner, by prompt (Canvas 10 v4 D8 "A: like every window", after asking "What about D8?").** The
+action pop-up (a card's list of abilities, e.g. Chandra, Torch of Defiance) opens beside its card with
+the notch pointing at it, by Decision 35's placement order and gap, and always stays on the table.
+
+## Decision 44 — Gate 6 approved
+
+**Owner, by prompt, 2026-12-11:** "Approve Gate 6." Standard 4 (clicks and choices) as written, with
+Decision 43. Built in steps, windows pointing at their card first; each release asked separately.
