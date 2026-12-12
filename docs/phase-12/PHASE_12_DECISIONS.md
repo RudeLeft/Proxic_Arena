@@ -737,3 +737,16 @@ pointing at the stack card already lights the exact source, so two copies of one
 distinguishable; no rule depends on it. The thread (specs 0028, 0066, 0181c) is removed. Pointing at a
 stack card lights its source in the item's owner's colour: gold for yours, magenta for theirs. Aiming
 arrows are unchanged. Built with spec 0189.
+
+## Decision 62 — No beam from a stack card to its target; a pointer above the target instead
+
+**Owner, 2026-12-11, from two 1.98.0 screenshots of Eastfarthing Farmer's trigger aimed at Meriadoc
+Brandybuck:** "do the same thing for showing what the stack card is targeting. Remove the beam to the
+target card ... the status text below already says what its targeting". **By prompt (Canvas 18): "D:
+pointer above"** and **"Always, front card"**. The aiming beam from a stack card to its targets
+(spec 0069's look) is removed. The target wears a small glowing arrow bobbing just above it, with a
+thin outline round it, in the item's owner's colour (gold yours, magenta theirs); today's corners and
+small ring go. The front stack card's targets always wear it; pointing at a lower stack card shows
+that one's targets instead. A player target wears it above their life shield; a stack-card target
+above that stack card. While choosing targets for your own spell, the cards you have chosen wear the
+same pointer. With reduced motion the arrow does not bob. Built as spec 0190.

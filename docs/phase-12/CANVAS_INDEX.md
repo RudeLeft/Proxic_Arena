@@ -29,6 +29,7 @@ Canvas files are on the owner's PC in `local/notes/phase-12/canvases/` (Decision
 | Canvas 15 | v1 | `canvas-15-their-choice-ring.html`, link https://claude.ai/artifact/PTtnhGDLZoaEq3ZvZ1e1to | The ring while the other player chooses: magenta / magenta everywhere / gold | **A, magenta, none on their stack card** (Decision 57) |
 | Canvas 16 | v1 | `canvas-16-nothing-note.html`, link https://claude.ai/artifact/5AgADzFQm8sU2QSADf1cd9 | The words when a clicked card can't do anything | **A, say why on their move** (Decision 59) |
 | Canvas 17 | v1 | `canvas-17-life-shield-glow.html`, link https://claude.ai/artifact/EC9ekHhx6RY3oxZVhm3og3 | Attack the player: the life shield's glow | **A's pace with B's breathing** (Decision 60) |
+| Canvas 18 | v1 | `canvas-18-target-mark.html`, link https://claude.ai/artifact/TVwuE4ByWAPNbevGDN2jLN | The target mark with no beam; when it shows | **D, pointer above; always, front card** (Decision 62) |
 
-Next free number: Canvas 18. Numbers are never reused; a revised canvas is "Canvas N v2" and the
+Next free number: Canvas 19. Numbers are never reused; a revised canvas is "Canvas N v2" and the
 old version is kept.
