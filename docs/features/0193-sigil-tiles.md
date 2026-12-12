@@ -21,7 +21,11 @@ meanings, order and hover words stay.
   the sigil.
 - **Drawn large** -- the close-up's "Sigils on this card" (now 40 px, was the bare picture at 28)
   and the note when you point at a sigil -- the full tile: bevel, faint scratches, the rim light,
-  the picture 70% of the face.
+  the drawn picture about 70% of the face (its 24-unit box 90% of the face, since the shapes fill
+  15-20 of their 24 units). At 40 px the canvas's thin rim lines drew under a pixel, so the full
+  tile's rim light is 4 units on the frame and 2.4 round the face, with a stronger glow.
+  Protection's mana symbol is drawn over the embossed shield, outside the emboss filter, so it
+  keeps its own colour (under the filter it read as a dull brown dot).
 - **Protection from a colour** is the ivory shield holding that colour's mana symbol, the game's
   own mana picture; two or more colours share the round in upright bands.
 - **Hexproof** is a hexagon with a crossed-out aim mark (H1); **ward** a dome barrier with a coin
@@ -67,19 +71,27 @@ meanings, order and hover words stay.
 
 ## Checks
 
-- `fixes0193.test.tsx` F-0193-A..F: every sigil a card tile with its group's rim token; no gold or
+- `fixes0193.test.tsx` F-0193-A..G: every sigil a card tile with its group's rim token; no gold or
   theirs in the tile's rules or colours; hexproof H1 and ward W1, neither the shield; the emblem
-  80% on a card (at least 75%), 70% of the face in full; no ring; the note and the close-up draw
+  80% on a card (at least 75%), the drawn hexagon, shield and dome 65-80% of the face in full; no
+  ring; the full rim light at least 1.2 px at 40 px, the face's rim lit by the group, the glow
+  strong; protection's mana symbol outside the emboss; the note and the close-up draw
   the full tile, 40 px, protection holding the red mana. Mutation checks, each caught: the rim
   light gold, the lose rim theirs, the ice rim bone, gold in the metal, hexproof back to the
   shield, ward without its coin, the card emblem at 72%, a ring put back, the note drawing the card
-  tile, the close-up at 28 px, the close-up without its rim class.
+  tile, the close-up at 28 px, the close-up without its rim class; then the full emblem back at
+  its first 45%, the full emblem too big, the full rim back to 1.7, a faint inner rim, a faint
+  glow, the mana symbol under the emboss.
 - Updated for the new markup: `fixes0076` (the ring's two rounds in the emblem), `fixes0085`
   (protection's red mana picture), `fixes0178` (the emblem's ink class).
 - `e2e/match-sigil-tiles.spec.ts` (a real game, 1920 x 1080): every sigil on the table a tile, its
   rim light's computed colour its group's token and never gold or theirs, the emblem at least 75%
   of the sigil measured on screen, the gradients in use, no ring; the note and the close-up at
-  40 px full tiles; the tray key unchanged. Pictures in `local/notes/phase-12/shots/0193/`.
+  40 px full tiles; in the close-up (Guardian: ice; Raider: orange) each tile's rim light is its
+  group's token and at least 1.2 px, its drawn emblem 62-85% of the face (measured 71-83%), the
+  mana symbol unfiltered; a lose sigil drawn large (the Sentinel's "can't block" note) has the
+  violet rim; the tray key unchanged. The close-up lists keyword sigils only (a card's states
+  are its own lines there), so the violet group is checked on the note. Pictures in `local/notes/phase-12/shots/0193/`.
 - Speed, `/dev/bench` scenes on stack B at 1920 x 1080 (`e2e/bench-scenes.spec.ts` F-0090-A, three
   plays each): "flyers" (20 flying sigils on the table) and "army" (a Compact table, 6 sigils
   shown), before (main) and after. Frames p50 / p95 16.7 / 16.8 ms both, no long tasks, budgets

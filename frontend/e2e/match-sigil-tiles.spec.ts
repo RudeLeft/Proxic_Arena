@@ -70,7 +70,7 @@ function relay(page: Page) {
  * group's token and at least a pixel wide; the drawn emblem stands about 70% of
  * the face; protection's mana symbol is drawn outside the emboss, full colour.
  */
-async function closeUpTiles(page: Page) {
+async function closeUpTiles(page: Page): Promise<{ sigil: string; rim: string }[]> {
   const rows = await page.evaluate(() => {
     const token = (n: string) => {
       const probe = document.createElement("span");
@@ -83,7 +83,6 @@ async function closeUpTiles(page: Page) {
     const RIM: Record<string, string> = {
       ice: "ice",
       orange: "attack",
-      crimson: "lose",
       violet: "lose",
       bone: "bone",
       block: "block",
@@ -266,7 +265,6 @@ test("0193: sigil tiles -- group rims, no gold, emblem 80% on cards, full tiles 
       const RIM: Record<string, string> = {
         ice: "ice",
         orange: "attack",
-        crimson: "lose",
         violet: "lose",
         bone: "bone",
         block: "block",
@@ -372,17 +370,16 @@ test("0193: sigil tiles -- group rims, no gold, emblem 80% on cards, full tiles 
     await guest.keyboard.press("Escape");
     await expect(closeUp).toHaveCount(0, QUICK);
 
-    // An orange group in the close-up (the Raider), a lose one (the Sentinel).
-    const rims: string[] = [];
-    for (const [id, name] of [
-      [RAIDER, "4b-closeup-raider"],
-      [SENTINEL, "4c-closeup-sentinel"],
-    ] as const) {
-      await card(guest, id).click({ button: "right" });
+    // An orange group in the close-up (the Raider; its states -- goaded -- are
+    // the close-up's own lines, not sigils there).
+    const cuRims: string[] = [];
+    for (const [id, name] of [[RAIDER, "4b-closeup-raider"]] as const) {
+      // A flyer bobs: never "stable", so the click is forced.
+      await card(guest, id).click({ button: "right", force: true });
       await expect(closeUp).toBeVisible(QUICK);
       await expect(closeUp.locator("svg.bf-tile[data-tile='full']")).not.toHaveCount(0);
       await still(guest);
-      rims.push(...(await closeUpTiles(guest)).map((t) => t.rim));
+      for (const t of await closeUpTiles(guest)) cuRims.push(t.rim);
       await guest.screenshot({ path: join(SHOTS, `${name}.png`) });
       const at = (await closeUp
         .locator(".gs-cu-sigil-pic")
@@ -396,8 +393,33 @@ test("0193: sigil tiles -- group rims, no gold, emblem 80% on cards, full tiles 
       await guest.keyboard.press("Escape");
       await expect(closeUp).toHaveCount(0, QUICK);
     }
-    expect(rims, "orange").toContain("orange");
-    expect(rims, "lose").toContain("violet");
+    expect(cuRims, "orange").toContain("orange");
+
+    // A lose (violet) group drawn large: the Sentinel's "can't block" note.
+    const sentinel = card(guest, SENTINEL);
+    const noblock = sentinel.locator('[data-sigil="noblock"]');
+    await expect(noblock).toHaveAttribute("data-rim", "violet");
+    await pointAt(guest, sentinel.locator('.bf-badge-at:has([data-sigil="noblock"])'));
+    await expect(note).toBeVisible(QUICK);
+    const violet = await note.evaluate((n) => {
+      const rim = n.querySelector<SVGPathElement>(
+        "svg.bf-tile[data-tile='full'] .bf-tile-rim-full",
+      )!;
+      const probe = document.createElement("span");
+      probe.style.color = "var(--c-lose)";
+      document.body.append(probe);
+      const want = getComputedStyle(probe).color;
+      probe.remove();
+      return { stroke: getComputedStyle(rim).stroke, want };
+    });
+    expect(violet.stroke, "noblock note rim").toBe(violet.want);
+    await still(guest);
+    const nb = (await note.boundingBox())!;
+    await guest.screenshot({
+      path: join(SHOTS, "4c-noblock-note-crop.png"),
+      clip: { x: nb.x - 4, y: nb.y - 4, width: nb.width + 8, height: nb.height + 8 },
+    });
+    await guest.mouse.move(960, 540);
 
     // The key: the host's plate lock opens the tray list (player sigils, unchanged).
     const lock = host.locator('.gs-seat-viewer [data-player-sigil="cantLose"]');
