@@ -603,10 +603,8 @@ describe("F-0088-C · reports gather in one window", () => {
     expect(c.querySelector(".gs-report-earlier")!.textContent).toBe("4 earlier · in the play log");
   });
 
-  it("Spec 0172: a report closed by its own × leaves; the others stay", () => {
+  it("Spec 0191 (Decision 63): no report closes alone; CLOSE closes the column", () => {
     const three = { ...report(3, "Bob surveilled 1."), gathered: [report(1, "a"), report(2, "b")] };
-    const open = openReports(three, 0, new Set([2]))!;
-    expect(open.gathered!.map((r) => r.key)).toEqual(["action:1"]);
     const closed: string[] = [];
     const c = render(
       <RevealTray
@@ -616,13 +614,13 @@ describe("F-0088-C · reports gather in one window", () => {
         geometry={g}
         artUrl={(a) => a}
         onClose={() => closed.push("all")}
-        onCloseOne={(r) => closed.push(r.key)}
       />,
     ).container;
-    fireEvent.click(c.querySelector('[data-report="action:1"] .gs-report-x')!);
-    fireEvent.click(c.querySelector(".gs-report-full .gs-report-x")!);
+    expect(c.querySelector(".gs-report-x")).toBeNull();
+    fireEvent.click(c.querySelector('[data-report="action:1"] .gs-report-row-open')!);
+    expect(closed).toEqual([]);
     fireEvent.click(c.querySelector(".gs-reveal-close")!);
-    expect(closed).toEqual(["action:1", "action:3", "all"]);
+    expect(closed).toEqual(["all"]);
   });
 
   it("Amendment 1: the rows never scroll (no height cap, nothing to scroll)", () => {
@@ -657,8 +655,8 @@ describe("F-0088-C · reports gather in one window", () => {
   it("one column: the newest in full at the top, the older ones as one-line rows under it (WHO · CARD, the sentence)", () => {
     const c = render(tray(window_)).container;
     expect(c.querySelectorAll(".gs-reveal")).toHaveLength(1);
-    // Spec 0172 -- a narrow column (canvas 9 v3: 340 at 1080).
-    expect(c.querySelector<HTMLElement>(".gs-reveal")!.style.width).toBe("340px");
+    // Spec 0172 -- the column (canvas 9 v3); spec 0191 (Decision 63, Canvas 19 B): 440 at 1080.
+    expect(c.querySelector<HTMLElement>(".gs-reveal")!.style.width).toBe("440px");
     const rows = [...c.querySelectorAll<HTMLElement>(".gs-report-row")];
     // Newest first, under the open one.
     expect(rows.map((r) => r.dataset["report"])).toEqual(["action:2", "action:1"]);

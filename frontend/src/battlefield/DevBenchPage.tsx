@@ -25,6 +25,10 @@
 // moment's boards at their times and records every frame interval for the
 // moment's length (`window.__bench.scene`), for e2e/bench-scenes.spec.ts.
 //
+// Spec 0191 -- `&reportCards=N` (the reports scene) gives the newest report
+// N cards, so the report column's centred, wrapping cards can be looked at
+// and measured (e2e/report-window.spec.ts). Not part of the timed scene.
+//
 // Not linked from anywhere, signed-in only, and labelled: not a game.
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
@@ -37,6 +41,7 @@ import { RevealTray } from "./RevealTray";
 import { syntheticBoard } from "./fixture";
 import { geometry } from "./layout";
 import { MOVE_MS } from "./motion";
+import type { SnapshotReveal } from "../match";
 
 function number(params: URLSearchParams, key: string, fallback: number, max: number): number {
   const raw = params.get(key);
@@ -131,11 +136,31 @@ const nextFrame = () => new Promise<number>((done) => requestAnimationFrame(done
 export default function DevBenchPage() {
   const [params] = useSearchParams();
   const scene = params.get("scene");
-  return scene ? <SceneBench name={scene} /> : <RowBench params={params} />;
+  return scene ? (
+    <SceneBench name={scene} reportCards={number(params, "reportCards", 0, 12)} />
+  ) : (
+    <RowBench params={params} />
+  );
+}
+
+/** Spec 0191 -- the newest report with [n] cards (copies of its first), or as it was. */
+function withCards(reveal: SnapshotReveal, n: number): SnapshotReveal {
+  const first = reveal.cards[0];
+  if (n === 0 || !first) return reveal;
+  const names = ["Island", "Lightning Bolt", "Counterspell", "Forest", "Opt", "Swamp"];
+  return {
+    ...reveal,
+    cards: Array.from({ length: n }, (_, i) => ({
+      ...first,
+      id: `${first.id}:${i}`,
+      name: names[i % names.length]!,
+      art: `face:${i % SCENE_FACES}`,
+    })),
+  };
 }
 
 /** Spec 0090 -- one Phase 10 moment, played and timed. */
-function SceneBench({ name }: { name: string }) {
+function SceneBench({ name, reportCards }: { name: string; reportCards: number }) {
   const scene = useMemo<BenchScene | null>(() => benchScene(name), [name]);
   const [art, setArt] = useState<Map<string, string> | null>(null);
   const [now, setNow] = useState<SceneBoard | null>(null);
@@ -213,7 +238,7 @@ function SceneBench({ name }: { name: string }) {
           overlay={(_, g) =>
             board.reports ? (
               <RevealTray
-                reveal={board.reports}
+                reveal={withCards(board.reports, reportCards)}
                 geometry={g}
                 atTop={false}
                 artUrl={artUrl}

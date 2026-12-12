@@ -15,8 +15,8 @@
 import type { SnapshotReveal } from "../match";
 
 /**
- * The reports the player has not closed (stamps above [closedUpTo], and
- * spec 0172: not closed one by one, [closedOne]): the newest, carrying the
+ * The reports the player has not closed (stamps above [closedUpTo]; spec
+ * 0191: CLOSE is the only close, no report closes alone): the newest, carrying the
  * older open ones as `gathered`, oldest first, and how many older still are
  * open as `earlier` (the column's "N earlier · in the play log"); null when
  * none is open.
@@ -24,7 +24,6 @@ import type { SnapshotReveal } from "../match";
 export function openReports(
   action: SnapshotReveal | null,
   closedUpTo: number,
-  closedOne: ReadonlySet<number> = NONE,
 ): SnapshotReveal | null {
   if (!action) return null;
   const alone = (r: SnapshotReveal): SnapshotReveal => {
@@ -35,7 +34,7 @@ export function openReports(
   const all = [...(action.gathered ?? []), action]
     .map(alone)
     // A report with no stamp (an older worker) is closed by its key alone.
-    .filter((r) => !r.stamp || (r.stamp > closedUpTo && !closedOne.has(r.stamp)))
+    .filter((r) => !r.stamp || r.stamp > closedUpTo)
     .sort((a, b) => (a.stamp ?? 0) - (b.stamp ?? 0));
   const newest = all[all.length - 1];
   if (!newest) return null;
@@ -50,8 +49,6 @@ export function openReports(
   if (earlier > 0) out.earlier = earlier;
   return out;
 }
-
-const NONE: ReadonlySet<number> = new Set();
 
 /** Every report a window holds, oldest first: the gathered ones, then the newest. */
 export function reportsOf(window_: SnapshotReveal): SnapshotReveal[] {
@@ -81,8 +78,12 @@ export const GATHERED_W = 600;
  * 0088 Amendment 1's three rows.
  */
 export const ROWS = 2;
-/** Spec 0172 -- the report column's width at 1920 x 1080 (canvas 9 v3, Q1). */
-export const COLUMN_W = 340;
+/**
+ * The report column's width at 1920 x 1080: spec 0191 (Phase 12 Decision 63,
+ * Canvas 19 B) 440, so most sentences fit on one or two lines at the 16 px
+ * reading size; was spec 0172's 340 (canvas 9 v3, Q1).
+ */
+export const COLUMN_W = 440;
 /** A row's height at 1920 x 1080, in the canvas's pixels (58 at its 1.2 rail scale). */
 export const ROW_H = 48;
 /** A report folding into its row, and the newest coming in (the canvas's 0.3 s). */

@@ -2585,18 +2585,11 @@ export function GameScreen({
   const trayShowsReveal =
     !!decision &&
     (trayOf(decision) === "split" || trayOf(decision) === "piles" || trayOf(decision) === "hidden");
-  // Spec 0172 (Decision 30) -- reports closed one by one (their ×), by stamp:
-  // the page's own; the worker forgets them when the whole column is closed.
-  const [closedOne, setClosedOne] = useState<{ key: string; stamps: ReadonlySet<number> }>({
-    key: "",
-    stamps: new Set(),
-  });
-  const closedOneNow = closedOne.key === closedKey ? closedOne.stamps : undefined;
   // Spec 0172 -- the column's "N earlier · in the play log" opens the log.
   const [logAsk, setLogAsk] = useState(0);
   // Spec 0088 (Q3 C) -- the reports not closed yet: the newest, and the
   // older ones gathered with it (each its own stamp).
-  const openAction = openReports(reportBoard?.action ?? null, closedNow, closedOneNow);
+  const openAction = openReports(reportBoard?.action ?? null, closedNow);
   // Phase 9 Amendment 12 -- a report of who did what, or a plain reveal:
   // whichever came last.
   const latestTray =
@@ -2662,19 +2655,6 @@ export function GameScreen({
       // Private window: the worker forgets them all the same.
     }
     if (!board?.spectator) socketRef.current?.reportsClosed(upTo);
-  };
-  /** Spec 0172 (Decision 30) -- one report's ×: that one leaves the column; the last one closes them all. */
-  const closeOneReport = (shown: SnapshotReveal, one: SnapshotReveal) => {
-    const left = [...(shown.gathered ?? []), shown].filter((r) => r.key !== one.key);
-    if (left.length === 0 || !one.stamp) {
-      closeReports(shown);
-      return;
-    }
-    const stamp = one.stamp;
-    setClosedOne((previous) => ({
-      key: closedKey,
-      stamps: new Set([...(previous.key === closedKey ? previous.stamps : []), stamp]),
-    }));
   };
   // Phase 9 Amendment 12 -- a report's acting player: their picture and
   // name. Spec 0088 (Q3 C) -- each gathered row has its own (smaller).
@@ -3611,7 +3591,6 @@ export function GameScreen({
                       atTop={windowed}
                       artUrl={artUrl}
                       onClose={() => closeReports(reveal)}
-                      onCloseOne={(one) => closeOneReport(reveal, one)}
                       onEarlier={() => {
                         setChatOpen(true);
                         setLogAsk((n) => n + 1);

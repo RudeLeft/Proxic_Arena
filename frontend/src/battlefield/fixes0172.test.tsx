@@ -55,7 +55,6 @@ function column(r: SnapshotReveal, onEarlier = () => {}) {
       geometry={g}
       artUrl={(a) => a}
       onClose={() => {}}
-      onCloseOne={() => {}}
       onEarlier={onEarlier}
     />,
   ).container;

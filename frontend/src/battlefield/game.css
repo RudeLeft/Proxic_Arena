@@ -4213,7 +4213,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   font-size: var(--pa-size-sm);
 }
 /* Spec 0088 (Q3 C) -- older reports gathered in the same window: one line
-   each at the top (medallion, WHO · CARD, the sentence, a small picture),
+   each at the top (medallion, WHO · CARD, the sentence; spec 0191 took its small picture),
    the newest in full below; a click opens one. Amendment 1: at most three
    rows (older ones drop off), so they never scroll. */
 .gs-report-rows {
@@ -4259,27 +4259,19 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 .gs-report-row-words .gs-reveal-by {
   font-size: var(--pa-size-xs);
 }
+/* Spec 0191 (Decision 63) -- the folded line's sentence in the windows'
+   reading text, 16 px, as the stack plaque's (was the card font, 14 px bold);
+   no small picture at its right. */
 .gs-report-row-said {
   display: block;
   margin-top: 3px;
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
-  font-family: var(--pa-card);
-  font-weight: 700;
-  font-size: var(--pa-size-md);
+  font-family: var(--pa-text);
+  font-weight: 400;
+  font-size: var(--pa-size-base);
   color: var(--c-sand-91);
-}
-.gs-report-row-pic {
-  flex: none;
-  width: 28px;
-  height: 39px;
-  border: 1px solid var(--c-moss-30);
-  border-radius: 4px;
-  background: var(--c-moss-13b) center / cover no-repeat;
-}
-.gs-report-row-back {
-  background: url("../assets/card-back.webp") center / 100% 100% no-repeat;
 } /* No picture: the card's words on a plain card. */
 .gs-win-bigcard-words {
   box-sizing: border-box;
@@ -6998,9 +6990,11 @@ html[data-focus-by="key"] .gs-screen :is(input, textarea, [contenteditable="true
 /* Spec 0172 (Phase 12 Standard 3, Decision 30; canvas 9 v3, Q1) -- the
    report column: docked at the top left of the battlefield beside the GAME
    CHAT tab (RevealTray sets its place and width), the newest open at the
-   top, at most two older folded under it, each with its own ×; "N earlier
-   · in the play log" under them; Peek and Close at the foot. The chat opens
-   over it (--layer-chat is above --layer-reports). */
+   top, at most two older folded under it; "N earlier · in the play log"
+   under them; Peek and Close at the foot. Spec 0191 (Decision 63, Canvas 19
+   B): 440 wide at 1080, the sentences in the 16 px reading text, the cards
+   centred, no × (CLOSE closes the column). The chat opens over it
+   (--layer-chat is above --layer-reports). */
 .gs-reveal.gs-report-column {
   transform: none;
   bottom: auto;
@@ -7018,20 +7012,22 @@ html[data-focus-by="key"] .gs-screen :is(input, textarea, [contenteditable="true
   gap: 4px;
 }
 .gs-report-column .gs-report-full {
-  position: relative;
   padding-bottom: 8px;
   border-bottom: 1px solid var(--c-moss-20b);
 }
 .gs-report-column .gs-reveal-head {
   margin-bottom: 8px;
-  padding-right: 28px;
 }
 .gs-report-column .gs-reveal-said {
-  font-size: var(--pa-size-md);
+  font-family: var(--pa-text);
+  font-weight: 400;
+  font-size: var(--pa-size-base);
+  line-height: 1.35;
   max-width: none;
 }
 .gs-report-column .gs-reveal-cards {
   flex-wrap: wrap;
+  justify-content: center;
   gap: 8px;
   overflow: visible;
 }
@@ -7062,7 +7058,6 @@ html[data-focus-by="key"] .gs-screen :is(input, textarea, [contenteditable="true
   font-size: var(--pa-size-xs);
 }
 .gs-report-column .gs-report-row {
-  position: relative;
   display: flex;
   align-items: center;
   border-bottom: 1px solid var(--c-moss-20b);
@@ -7072,30 +7067,6 @@ html[data-focus-by="key"] .gs-screen :is(input, textarea, [contenteditable="true
   min-width: 0;
   height: 44px;
   border-bottom: 0;
-  padding-right: 30px;
-}
-.gs-report-x {
-  position: absolute;
-  top: 0;
-  right: 0;
-  width: 28px;
-  height: 28px;
-  padding: 0;
-  border: 0;
-  border-radius: 8px;
-  background: transparent;
-  color: var(--c-grey-82);
-  font-size: var(--pa-size-lg);
-  line-height: 1;
-  cursor: pointer;
-}
-.gs-report-row .gs-report-x {
-  top: 50%;
-  transform: translateY(-50%);
-}
-.gs-report-x:hover {
-  background: rgb(var(--c-hover-rgb) / 12%);
-  color: var(--c-sand-91);
 }
 .gs-report-earlier {
   align-self: flex-start;

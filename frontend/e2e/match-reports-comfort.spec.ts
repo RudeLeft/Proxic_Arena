@@ -226,6 +226,12 @@ test("a report replays by R and by its medallion, the table unchanged after; Bra
     let deltaOut = false;
     let deltaCracked = false;
     let pointed: Record<string, unknown> | null = null;
+    let column0191: {
+      col: { left: number; right: number };
+      chatTab: { right: number } | null;
+      x: number;
+      rowPics: number;
+    } | null = null;
     let replayed: Record<string, unknown> | null = null;
     let brainstormCast = false;
     const putBack: string[] = [];
@@ -330,6 +336,44 @@ test("a report replays by R and by its medallion, the table unchanged after; Bra
             () => (window as unknown as { __lit: string[][] }).__lit.length,
           );
           const numbers = await page.locator(".gs-report-n").allTextContents();
+          // Spec 0191 (Decision 63, Canvas 19 B) -- the column as the game
+          // draws it: its box, the GAME CHAT tab's, every card on the table
+          // it covers now and what it covered at spec 0172's 340, no ×, no
+          // corner picture; a shot of the page.
+          await page.mouse.move(960, 700);
+          await page.waitForTimeout(400);
+          column0191 = await page.evaluate(() => {
+            const rect = (el: Element | null) => {
+              if (!el) return null;
+              const r = el.getBoundingClientRect();
+              return { left: r.left, top: r.top, right: r.right, bottom: r.bottom };
+            };
+            const col = rect(document.querySelector(".gs-report-column"))!;
+            const over = (
+              r: { left: number; top: number; right: number; bottom: number },
+              right: number,
+            ) => r.left < right && r.right > col.left && r.top < col.bottom && r.bottom > col.top;
+            const cards = [
+              ...document.querySelectorAll<HTMLElement>(".bf-cards button[data-object-id]"),
+            ]
+              .filter((el) => !el.closest(".gs-reveal"))
+              .map((el) => ({
+                zone: el.dataset.zone ?? "",
+                name: el.dataset.objectId ?? "",
+                box: rect(el)!,
+              }));
+            return {
+              col,
+              chatTab: rect(document.querySelector(".gs-chat-tab")),
+              x: document.querySelectorAll(".gs-reveal .gs-report-x").length,
+              rowPics: document.querySelectorAll(".gs-reveal .gs-report-row-pic").length,
+              coversNow: cards.filter((c) => over(c.box, col.right)).map((c) => c.zone),
+              coveredAt340: cards.filter((c) => over(c.box, col.left + 340)).map((c) => c.zone),
+              opponentLands: cards.filter((c) => /opponent.*land/i.test(c.zone)).map((c) => c.box),
+            };
+          });
+          console.log(`0191 column: ${JSON.stringify(column0191)}`);
+          await page.screenshot({ path: join(SHOTS, "0191-game-two-reports.png") });
           // The pointer across the row, the top part and the picture (the
           // flicker's path, canvas "13"), the window left alone between.
           await page.mouse.move(0, 0);
@@ -712,6 +756,13 @@ test("a report replays by R and by its medallion, the table unchanged after; Bra
     // guest's Island bright, everything else at the split-second dim; a
     // second click brings the table back.
     expect(pointed, "the host's window gathered the two fetches").not.toBeNull();
+    // Spec 0191 (Decision 63): 440 wide at 1920x1080, clear of the GAME CHAT tab, no ×, no corner picture.
+    expect(column0191).not.toBeNull();
+    expect(column0191!.col.right - column0191!.col.left).toBeCloseTo(440, 0);
+    expect(column0191!.chatTab).not.toBeNull();
+    expect(column0191!.col.left).toBeGreaterThan(column0191!.chatTab!.right);
+    expect(column0191!.x).toBe(0);
+    expect(column0191!.rowPics).toBe(0);
     // Spec 0172 (Decision 30): the newest open at the top, the older folded under it.
     expect(pointed!["numbers"]).toEqual(["2", "1"]);
     const pointedOnly = pointed!["pointedOnly"] as string[][];

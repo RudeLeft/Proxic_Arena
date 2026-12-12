@@ -216,28 +216,22 @@ function markWords(mark: ReportMark): [string, string] {
 
 /**
  * Spec 0088 (Q3 C) -- an older report folded into one line at the top of the
- * window: its player's medallion, "WHO, with CARD", the sentence, a small picture
- * of its first card. A click opens it in full.
+ * window: its player's medallion, "WHO, with CARD", the sentence. A click
+ * opens it in full. Spec 0191 (Decision 63): no small picture at its right,
+ * and no × (CLOSE closes the column).
  */
 function ReportRow({
   report,
   who,
-  artUrl,
   onOpen,
-  onCloseOne,
   n,
 }: {
   report: SnapshotReveal;
   who: { name: string; face: ReactNode } | null;
-  artUrl: (art: string) => string;
   onOpen: () => void;
-  /** Spec 0172 (Decision 30) -- its ×: this report alone closes. */
-  onCloseOne: () => void;
   /** Spec 0103, item 2 -- its place in the window, 1 the oldest (the stack's order badge). */
   n: number;
 }) {
-  const first = report.cards[0];
-  const pic = first && !(first.faceDown && !first.known) ? (first.crop ?? first.art) : null;
   const by = reportWho(report, who, 32);
   return (
     // Not a list item: the scripted games read a question's choices as
@@ -262,31 +256,8 @@ function ReportRow({
             {saidWithoutWho(report.said, report.byWords ? null : who?.name, report.source)}
           </span>
         </span>
-        {first && (
-          <span
-            className={`gs-report-row-pic${pic ? "" : " gs-report-row-back"}`}
-            aria-hidden="true"
-            style={pic ? { backgroundImage: `url(${artUrl(pic)})` } : undefined}
-          />
-        )}
       </button>
-      <CloseOne label={by.line} onClose={onCloseOne} />
     </div>
-  );
-}
-
-/** Spec 0172 (Decision 30) -- a report's own ×: that report alone closes (CLOSE closes them all). */
-function CloseOne({ label, onClose }: { label: string; onClose: () => void }) {
-  return (
-    <button
-      type="button"
-      className="gs-report-x"
-      aria-label={`Close this report: ${label}`}
-      title="Close this report"
-      onClick={onClose}
-    >
-      ×
-    </button>
   );
 }
 
@@ -310,7 +281,6 @@ export function RevealTray({
   geometry,
   artUrl,
   onClose,
-  onCloseOne = null,
   onEarlier = null,
   who,
   whoOf,
@@ -336,10 +306,8 @@ export function RevealTray({
   /** Spec 0172 -- no longer moves the column (it is docked at the top left); kept for callers. */
   atTop?: boolean;
   artUrl: (art: string) => string;
-  /** CLOSE: every report in the column closes. */
+  /** CLOSE: every report in the column closes (spec 0191: the only way; no × per report). */
   onClose: () => void;
-  /** Spec 0172 (Decision 30) -- a report's ×: that one alone; null when the column has one report. */
-  onCloseOne?: ((report: SnapshotReveal) => void) | null;
   /** Spec 0172 -- the "N earlier · in the play log" link: opens the play log. */
   onEarlier?: (() => void) | null;
 }) {
@@ -442,7 +410,6 @@ export function RevealTray({
   }, [full.key]);
   const scale = geometry.height / 1080;
   const earlier = reveal.earlier ?? 0;
-  const closeOne = all.length > 1 && onCloseOne ? onCloseOne : null;
   return (
     <div
       ref={trayRef}
@@ -473,16 +440,13 @@ export function RevealTray({
               litCard={litCard && lit?.report === r.key ? lit.card : null}
               onPick={(card) => pick(r.key, card)}
               onRead={setReading}
-              onCloseOne={closeOne ? () => closeOne(r) : null}
             />
           ) : (
             <ReportRow
               key={r.key}
               report={r}
               who={whoOf?.(r.by ?? null, PICTURE_XS) ?? null}
-              artUrl={artUrl}
               onOpen={() => setOpened({ at: reveal.key, key: r === reveal ? null : r.key })}
-              onCloseOne={() => (closeOne ? closeOne(r) : onClose())}
               n={order.get(r.key) ?? 0}
             />
           ),
@@ -551,12 +515,9 @@ function ReportBody({
   litCard,
   onPick,
   onRead,
-  onCloseOne,
 }: {
   /** Spec 0172 (Decision 30) -- a picture pointed at (its reading card), or null when the pointer left. */
   onRead: (card: SnapshotCard | null) => void;
-  /** Spec 0172 -- this report's ×, or null when it is the only one (CLOSE does it). */
-  onCloseOne: (() => void) | null;
   /** Spec 0103, item 2 -- its order number in a gathered window; null alone. */
   n: number | null;
   /** Spec 0109, item 13 -- the picture the table is dimmed to now, or null. */
@@ -636,7 +597,6 @@ function ReportBody({
             )}
             <div>
               <span className="gs-reveal-by">{reportWho(reveal, who).line}</span>
-              {onCloseOne && <CloseOne label={reportWho(reveal, who).line} onClose={onCloseOne} />}
               <h2 className="gs-reveal-title gs-reveal-said">
                 {saidWithoutWho(reveal.said, reveal.byWords ? null : who?.name, reveal.source)}
               </h2>
