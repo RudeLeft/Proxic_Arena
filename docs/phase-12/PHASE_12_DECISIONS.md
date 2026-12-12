@@ -774,3 +774,17 @@ you lose" (Standard 2: a card picked to sacrifice or discard, the Discard button
 lose-group sigil rims) changes from crimson to a dark violet, a little darker than Canvas 21 v2's A.
 Orange (attack, damage), blue (block), gold (can click), green (gains) and ice (protection) are
 unchanged; the life shield keeps its own red picture. Built as spec 0192.
+
+## Decision 65 — The sigils in the owner's tile style: no ring, group-colour rims, new hexproof and ward
+
+**Owner, 2026-12-11:** "Can we improve the sigils with designs like these?" (nine reference tiles: a
+cut-corner slate tile, a bevelled metal rim with a rim light, an ivory emblem). **By prompt, Canvas 20:**
+"build these without the circle in the middle so the icon that matters is bigger"; frame **"Group
+colours"**; hexproof and ward **"recreate it so its different"**. **By prompt, Canvas 20 v2:** "Pair 1"
+and "Build it". Every sigil becomes a cut-corner tile with a silver metal frame whose rim light is its
+group's colour (ice protection, orange attack and combat, Decision 64's violet for can't / must, bone the
+rest; the blocking sigil stays blue), with a raised ivory emblem and no ring, on cards (simplified, no
+texture) and in the close-up and key (full). A protection-from-a-colour sigil is the ivory shield with
+that colour's mana symbol. Hexproof is a hexagon with a crossed-out aim mark (H1); ward is a dome
+barrier with a coin (W1). Supersedes the sigil look of Decision 50 (the groups and meanings stay). Built
+as spec 0193.
