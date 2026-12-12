@@ -750,3 +750,13 @@ small ring go. The front stack card's targets always wear it; pointing at a lowe
 that one's targets instead. A player target wears it above their life shield; a stack-card target
 above that stack card. While choosing targets for your own spell, the cards you have chosen wear the
 same pointer. With reduced motion the arrow does not bob. Built as spec 0190.
+
+## Decision 63 — The report window: wider, reading-size words, cards centred, no corner picture, no ×
+
+**Owner, 2026-12-11, from a 1.98.0 screenshot of the report column (Test Account's Many Partings);
+by prompt (Canvas 19): "I agree with option B. Also can we get rid of the X's. the close button allows
+you to close these we dont need two ways".** The report column (spec 0172, Decision 30) is 440 px wide
+at 1920 x 1080 (was 340), scaling as before. Its sentences use the 16 px reading text in the windows'
+text font, like the stack plaque and the other windows (were 14 px bold card font). The small card
+picture at the right of a folded line goes. The cards in a report are centred in the window. Each
+report's × goes; CLOSE closes the column, as today. Built as spec 0191.
