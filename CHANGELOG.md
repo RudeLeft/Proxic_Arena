@@ -4,6 +4,22 @@ What changed for players and for whoever runs the server, in plain
 words, newest first. Each release on GitHub carries the same notes
 (1.43.0 was not published on its own: its notes are in 1.44.0's).
 
+## 1.99.0 — 2026-12-11
+
+Your notes from playing 1.98.0: clearer colours, a new look for sigils, and a calmer stack.
+
+- **The other player's colour is dark red.** Their stack cards, their target arrow, the ring while they choose and their card lit on the table are now dark red, not magenta. Their name in words uses a lighter red, so it stays easy to read.
+- **"Something you lose" is dark violet.** The mark on a card you pick to sacrifice or discard, the Discard button and an empty library are now dark violet, not crimson, so they never look like the other player's colour.
+- **New sigils.** Every sigil is a cut-corner tile with a silver frame and a raised ivory picture, with no ring, so the picture is bigger. The frame glows in its group's colour: ice for protection, orange for combat, violet for can't or must. Hexproof is now a hexagon with a crossed-out aim mark, and ward is a dome with a coin, so neither looks like protection. Protection from a colour is a shield holding that colour's mana symbol.
+- **An arrow instead of a beam.** Stack cards no longer draw beams across the table. A small arrow bobs above whatever the front stack card is aiming at (gold for yours, red for theirs), and above a player's life shield when it aims at a player. Split damage shows each share by its arrow. Point at a lower stack card to see its targets instead.
+- **No more dotted line from a stack card to where it came from.** Pointing at a stack card lights its source in its owner's colour.
+- **Fewer labels on the stack.** A stack card no longer says "Yours" or "Theirs" on its own line; its colour already says whose it is.
+- **Clearer words for a card with nothing to do.** Clicking such a card now says why, for example that it's the other player's move, instead of "Nothing to do with this card right now".
+- **Attacking is easier to finish.** With attackers picked, the other player's life shield glows and gently breathes, instead of a gold box, so it's clear to click it.
+- **Easier-to-read reports.** The report window at the top left is wider, with text the same size as every other window and its cards centred. The little card picture and the × are gone; Close closes it.
+- **Fixed:** a gold frame showed behind the other player's floating card while they cast it.
+- **Fixed:** the card close-up could cut off the bottom of the card picture.
+
 ## 1.98.0 — 2026-12-11
 
 The block look, reworked after the 1.97.0 review.
