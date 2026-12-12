@@ -19,7 +19,7 @@
 //   node scripts/make-ci-deck.mjs "Test Deck/player-sigils-deck.zip" protocol/fixtures/player-sigils-deck
 
 import { expect, test, type Page } from "@playwright/test";
-import { existsSync, mkdirSync } from "node:fs";
+import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { secondPassword, secondUser, signIn, signInAs, testUser } from "./helpers";
 import {
@@ -142,9 +142,33 @@ test("player sigils: the shield, the lock and the heart on the plate, their note
     while (!done() && Date.now() < deadline) {
       await watch.check();
 
-      // --- what the plates show, read on both pages each round.
+      // --- what the plates show, read on both pages each round, and
+      // whether it was the guest's turn the whole time they were read.
+      const guestsTurnBefore = !(await hostsTurn(host));
       const onHost = await sigilsOn(host, host);
       const onGuest = await sigilsOn(guest, host);
+      const guestsTurn = guestsTurnBefore && !(await hostsTurn(host));
+      // The heart on the guest's page on the guest's turn: read in the round
+      // it is seen, before the notes below. The host's own turn ends the
+      // moment Teferi's Protection resolves (its lands phase out), so the
+      // heart is first seen on the guest's turn -- and the guest, its land
+      // played, passes on its own ("Nothing to play") well inside the ~3 s
+      // the two notes take. Waiting for a later round missed the whole turn
+      // (CI, specs 0189/0190: "heartOnGuestsTurn":false, the game to turn 108).
+      // No extra screenshot before the notes (the turn is short): the guest's
+      // note shot, taken this same round, is saved as shot 5 too.
+      let heartShotDue = false;
+      if (
+        st.teferiClicked &&
+        !st.heartOnGuestsTurn &&
+        guestsTurn &&
+        onGuest.includes("lifeCantChange")
+      ) {
+        st.heartOnGuestsTurn = true;
+        if (st.heart) {
+          await guest.screenshot({ path: join(SHOTS, "5-heart-stays-on-guests-turn-guest.png") });
+        } else heartShotDue = true;
+      }
       if (!st.shield && onHost.includes("target") && onGuest.includes("target")) {
         const guestNote = await noteOf(guest, host, "target");
         await guest.screenshot({ path: join(SHOTS, "1-leyline-shield-note-guest.png") });
@@ -191,7 +215,9 @@ test("player sigils: the shield, the lock and the heart on the plate, their note
         onGuest.includes("lifeCantChange")
       ) {
         const guestNote = await noteOf(guest, host, "lifeCantChange");
-        await guest.screenshot({ path: join(SHOTS, "4-teferi-heart-note-guest.png") });
+        const shot = await guest.screenshot({ path: join(SHOTS, "4-teferi-heart-note-guest.png") });
+        if (heartShotDue)
+          writeFileSync(join(SHOTS, "5-heart-stays-on-guests-turn-guest.png"), shot);
         await away(guest);
         const hostNote = await noteOf(host, host, "lifeCantChange");
         await host.screenshot({ path: join(SHOTS, "4-teferi-heart-note-host.png") });
@@ -201,14 +227,6 @@ test("player sigils: the shield, the lock and the heart on the plate, their note
       }
       if (
         st.heart &&
-        !st.heartOnGuestsTurn &&
-        !(await hostsTurn(host)) &&
-        onGuest.includes("lifeCantChange")
-      ) {
-        st.heartOnGuestsTurn = true;
-        await guest.screenshot({ path: join(SHOTS, "5-heart-stays-on-guests-turn-guest.png") });
-      }
-      if (
         st.heartOnGuestsTurn &&
         !st.heartGone &&
         (await hostsTurn(host)) &&
