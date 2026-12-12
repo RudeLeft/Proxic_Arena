@@ -6546,15 +6546,7 @@ const POPUP_W = 380;
  * right now (it keeps its blue ring); it fades after about two seconds.
  * Spec 0189 (Decision 59) -- its words from choosing.ts `nothingWords`.
  */
-export function NothingNote({
-  box,
-  text,
-  onDone,
-}: {
-  box: Box;
-  text: string;
-  onDone: () => void;
-}) {
+export function NothingNote({ box, text, onDone }: { box: Box; text: string; onDone: () => void }) {
   return (
     <p
       className="gs-nothing-note"

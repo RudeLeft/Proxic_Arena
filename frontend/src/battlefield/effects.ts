@@ -33,8 +33,7 @@ export const LINE_THEME = {
   attack: { aura: COLOUR.attackGlow, body: COLOUR.orange66, core: COLOUR.orange91 },
   block: { aura: COLOUR.block, body: COLOUR.blue77, core: COLOUR.blue96 },
   target: { aura: COLOUR.gold74, body: COLOUR.gold81b, core: COLOUR.gold96c },
-  // Spec 0028 — an ability on the stack, back to the permanent it came from: faint.
-  source: { aura: COLOUR.slate42, body: COLOUR.grey59, core: COLOUR.slate88 },
+  // (Spec 0028's faint "source" thread back to an ability's permanent went in spec 0189.)
 } as const;
 export type LineKind = keyof typeof LINE_THEME;
 
@@ -106,8 +105,6 @@ export const ARC_LOW = 0.23;
 export const ARC_HIGH = 1.07;
 /** Spec 0066, item 2 -- the stud a stack card's arrow leaves from: its left edge, at the picture. */
 export const STUD_AT = 0.45;
-/** Where the thread back to an ability's source meets its stack card: the left edge, under the badges. */
-export const SOURCE_AT = 0.22;
 
 /**
  * A card's edge facing the middle of the table -- the top edge of a card on
@@ -1053,72 +1050,6 @@ export function stackPlaqueBox(front: Box, g: Geometry): Rect {
   const w = Math.max(front.w, g.cardW * 2.6);
   const y0 = front.y + front.h + g.cardH * 0.05;
   return { x0: front.x + front.w - w, x1: front.x + front.w, y0, y1: y0 + PLAQUE_H };
-}
-
-/** Spec 0181c -- does a route pass inside a box (by `m` or more)? */
-export function crossesBox(r: Route, box: Rect, m = 0): boolean {
-  return routePoints(r, 48).some(
-    (p) => p.x > box.x0 - m && p.x < box.x1 + m && p.y > box.y0 - m && p.y < box.y1 + m,
-  );
-}
-
-/**
- * Spec 0028 / 0066 / 0181c -- the faint dotted thread from an ability's
- * source permanent to its stack card's left edge, never across the plaque
- * under the stack (`stackPlaqueBox`): its plain arc when that is clear,
- * else out level from the permanent past the plaque's left edge, and up
- * (or down) into the stack card from the left.
- */
-export function sourceThread(from: Port, to: Point, cardH: number, plaque: Rect | null): Route {
-  const plain = arc(from, to, cardH, cardH * 0.19);
-  const m = 0.05 * cardH;
-  const s = from.at;
-  // (A margin round the plaque -- but a permanent right under its foot
-  // starts inside that margin: its own first few px are not counted.)
-  const crosses = (r: Route) =>
-    routePoints(r, 48).some(
-      (p) =>
-        Math.hypot(p.x - s.x, p.y - s.y) > 2 * m &&
-        p.x > plaque!.x0 - m &&
-        p.x < plaque!.x1 + m &&
-        p.y > plaque!.y0 - m &&
-        p.y < plaque!.y1 + m,
-    ) || crossesBox(r, plaque!);
-  if (!plaque || !crosses(plain)) return plain;
-  for (const k of [0.3, 0.5, 0.8, 1.2]) {
-    const x = Math.min(s.x, to.x, plaque.x0) - k * cardH;
-    for (const lift of [0, 0.3, 0.6]) {
-      const c: Curve = {
-        start: s,
-        c1: { x, y: s.y + (s.y > plaque.y1 ? lift : -lift) * cardH },
-        c2: { x, y: to.y },
-        end: to,
-      };
-      if (!crosses([c])) return [c];
-    }
-  }
-  // (Close under the plaque: first down and left, clear of its foot, then
-  // round its left side and up -- two pieces, the corner rounded.)
-  for (const k of [0.3, 0.5, 0.8]) {
-    const w = {
-      x: Math.min(to.x, plaque.x0) - k * cardH,
-      y: Math.max(s.y, plaque.y1 + 0.3 * cardH),
-    };
-    const out: Curve = {
-      start: s,
-      c1: { x: s.x + from.out.x * 0.05 * cardH, y: w.y },
-      c2: { x: Math.min(s.x, plaque.x0), y: w.y },
-      end: w,
-    };
-    const up: Curve = {
-      start: w,
-      c1: { x: w.x - (Math.min(s.x, plaque.x0) - w.x) * 0.5, y: w.y },
-      c2: { x: w.x, y: to.y },
-      end: to,
-    };
-    if (!crosses([out, up])) return [out, up];
-  }
-  return plain;
 }
 
 /**

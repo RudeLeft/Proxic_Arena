@@ -1750,7 +1750,11 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   background: url("../assets/life-banner.svg") center / 100% 100% no-repeat;
   transform-origin: 50% 50%;
   pointer-events: none;
-  animation: 1.8s ease-in-out infinite;
+  /* Longhands, not a shorthand without a name: the CSS minifier turns that
+     into "animation: none" (spec 0130 step 8a). */
+  animation-duration: 1.8s;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
 }
 .gs-life.gs-choosable:not(.gs-targeted)::before {
   filter: drop-shadow(0 0 2px rgb(var(--c-gold-80b-rgb) / 85%))

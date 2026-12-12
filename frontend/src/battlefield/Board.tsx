@@ -178,11 +178,9 @@ import {
   arcToRing,
   stackCaptionBottom,
   stackPlaqueBox,
-  sourceThread,
   pointOn,
   routeAt,
   shownShare,
-  SOURCE_AT,
   STACK_READ_SCALE,
   stackScaleSeen,
   stackSpotBoxes,
@@ -4195,6 +4193,14 @@ export function Board({
     for (const t of s.targets) if ("object" in t) out.add(t.object);
     return out;
   }, [stack, pointedOnStack, pairPartner, byId]);
+  // Spec 0189 (Decision 61) -- the pointed stack item's source lights in the
+  // item's owner's colour, as its stack edge (spec 0181, the same rule for a
+  // spectator): magenta when theirs; yours stays gold.
+  const liftedTheirs = useMemo(() => {
+    if (pointedOnStack === null) return null;
+    const s = (stack ?? []).find((e) => e.id === pointedOnStack);
+    return s?.source && s.seat !== undefined && s.seat !== viewerSeat ? s.source : null;
+  }, [stack, pointedOnStack, viewerSeat]);
   const act = useMemo(() => {
     const pickOf = (ids: readonly string[]) => ids.find((id) => choosable?.has(id)) ?? ids[0]!;
     return (ids: readonly string[], inHand = false) => {
@@ -4213,6 +4219,7 @@ export function Board({
       const isSelected = ids.some((one) => one === selected);
       const isTargeted = ids.some((one) => targeted.has(one));
       const isLifted = ids.some((one) => lifted.has(one));
+      const liftedTheirsHere = liftedTheirs !== null && ids.includes(liftedTheirs);
       const isChosen = ids.some((one) => chosenTargets?.has(one));
       const isLit = ids.some((one) => lit?.has(one));
       const isPairPointed = pointedPair !== null && ids.includes(pointedPair);
@@ -4226,7 +4233,7 @@ export function Board({
       // its gem, no gold edge. A wrong click shakes the card.
       const shaking = shake && ids.includes(shake.objectId) ? ` bf-shake-${shake.n % 2}` : "";
       return {
-        className: `${shaking}${gem !== undefined && !marks ? " bf-gem-chosen" : ""}${canChoose && !dim ? " bf-choosable" : ""}${isSelected ? " bf-selected" : ""}${dim ? " bf-unpayable" : ""}${isTargeted ? " bf-targeted" : ""}${isLifted ? " bf-lifted" : ""}${isChosen ? " bf-chosen-target" : ""}${marks ? " bf-marked" : ""}${isLit ? " bf-lit" : ""}${isPicked ? " bf-picked" : ""}${pay ? ` bf-pay-picked bf-pay-${pay.tone}` : ""}`,
+        className: `${shaking}${gem !== undefined && !marks ? " bf-gem-chosen" : ""}${canChoose && !dim ? " bf-choosable" : ""}${isSelected ? " bf-selected" : ""}${dim ? " bf-unpayable" : ""}${isTargeted ? " bf-targeted" : ""}${isLifted ? " bf-lifted" : ""}${liftedTheirsHere ? " bf-lifted-theirs" : ""}${isChosen ? " bf-chosen-target" : ""}${marks ? " bf-marked" : ""}${isLit ? " bf-lit" : ""}${isPicked ? " bf-picked" : ""}${pay ? ` bf-pay-picked bf-pay-${pay.tone}` : ""}`,
         words: [
           isPicked ? "chosen to discard" : "",
           pay ? payWords(pay) : "",
@@ -4263,6 +4270,7 @@ export function Board({
           "data-picked": isPicked ? "true" : undefined,
           "data-pay-picked": pay ? pay.word : undefined,
           "data-lifted": isLifted ? "true" : undefined,
+          "data-lifted-tone": liftedTheirsHere ? "theirs" : undefined,
           "data-pair-pointed": isPairPointed ? "true" : undefined,
         },
         /** Spec 0096 -- the one a click picks (a pile's first choosable member, else its lead). */
@@ -4284,6 +4292,7 @@ export function Board({
     targeted,
     focusTheirs,
     lifted,
+    liftedTheirs,
     pointedPair,
     onPick,
     onInspect,
@@ -10370,24 +10379,8 @@ export function Board({
       add("target", w.id, refKey(t), route, aimOf(t, route));
     }
   }
-  // Spec 0028 — an ability, faintly, back to the permanent it came from.
-  // Spec 0066: a dotted thread from the permanent's side into the stack
-  // card's left edge just under its badges -- never at the stud.
-  for (const s of stack ?? []) {
-    if (!s.source || !spotBox.has(s.id) || stackWaiting(s)) continue;
-    const p = positions.get(s.source);
-    const box = spotBox.get(s.id)!;
-    if (!p) continue;
-    const to = { x: box.x - gap, y: box.y + box.h * SOURCE_AT };
-    const right = to.x >= centreOf(p.box, p.origin).x;
-    const from: Port = {
-      at: pointOn(p.box, p.origin, right ? 1 : 0, 0.35),
-      out: { x: right ? 1 : -1, y: 0 },
-    };
-    // Spec 0181c -- never across the plaque under the front card.
-    const plaque = spot[0] && landed.length > 0 ? stackPlaqueBox(spot[0], g) : null;
-    add("source", s.source, s.id, sourceThread(from, to, g.cardH, plaque));
-  }
+  // Spec 0189 (Decision 61) -- no thread back to the permanent it came from
+  // (specs 0028, 0066, 0181c): pointing at the stack card lights that card.
   const lines = [...byKey.values()];
   // Spec 0100, item 8 -- what each stack entry aimed at and where each beam
   // ended, for the next board to see what changed.
@@ -11100,10 +11093,9 @@ export function Board({
                     />
                   )
                 ) : (
-                  // Spec 0066 -- the thread back to an ability's source:
-                  // faint and dotted, a dot where it meets the stack card.
                   // Spec 0069 -- the short bar of a blocker not facing its
-                  // attacker: the same dots, no end.
+                  // attacker: faint and dotted, no end. (Spec 0066's thread
+                  // back to an ability's source went in spec 0189.)
                   <g className="bf-line-thread">
                     <path
                       d={d}
@@ -11118,15 +11110,6 @@ export function Board({
                       strokeWidth={w * 0.6}
                       strokeDasharray={`${w * 0.8} ${w * 1.7}`}
                     />
-                    {line.kind === "source" && (
-                      <circle
-                        cx={tip.x}
-                        cy={tip.y}
-                        r={w * 1.1}
-                        fill={theme.core}
-                        stroke={theme.body}
-                      />
-                    )}
                   </g>
                 )}
                 {/* Spec 0063: a pile's one arrow says how many it stands for. */}

@@ -3761,6 +3761,13 @@ img.bf-makes-pip {
     scale calc(180ms * var(--pa-pace, 1)) ease-out,
     box-shadow calc(180ms * var(--pa-pace, 1)) ease-out;
 }
+/* Spec 0189 (Decision 61) -- the source of THEIR stack item lights in their
+   colour, magenta, as their stack edge (spec 0181); yours stays gold. */
+.bf-card.bf-lifted.bf-lifted-theirs {
+  box-shadow:
+    0 0 0 2px var(--c-theirs),
+    0 0 calc(var(--card-h) * 0.18) calc(var(--card-h) * 0.04) rgb(var(--c-theirs-rgb) / 70%);
+}
 /* Spec 0111 (canvas "1" A) -- pointing at one of a soulbond pair: its
    partner lifts (bf-lifted, above) and both link marks glow. Nothing dims. */
 .bf-mark-pair {

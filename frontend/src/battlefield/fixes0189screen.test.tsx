@@ -326,7 +326,10 @@ describe("F-0189-F · Decision 60: the life shield glows in its own shape and br
       const props = new Set([...body.matchAll(/([a-z-]+):/g)].map((m) => m[1]));
       expect([...props].every((p) => p === "opacity" || p === "transform")).toBe(true);
     }
-    expect(glow("before")).toMatch(/animation: 1\.8s ease-in-out infinite;/);
+    // Longhands: the minifier turns a shorthand without a name into "animation: none".
+    expect(glow("before")).not.toMatch(/animation:/);
+    expect(glow("before")).toContain("animation-duration: 1.8s;");
+    expect(glow("before")).toContain("animation-iteration-count: infinite;");
     expect(glow("before")).toContain("animation-name: gs-shield-dim;");
     expect(glow("after")).toContain("animation-name: gs-shield-bright;");
   });

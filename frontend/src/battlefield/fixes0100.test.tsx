@@ -18,6 +18,8 @@
 //            fixes0100screen.test.tsx).
 
 import { act, fireEvent, render } from "@testing-library/react";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { EMPTY_MATCH, reduceMatch, type Snapshot } from "../match";
 import { Board, peekBox, type PiledCard, type StackView } from "./Board";
@@ -556,6 +558,50 @@ describe("F-0100-E · whose beam, a beam that swings, pointing lifts", () => {
     expect(
       [...c.querySelectorAll<HTMLElement>('[data-lifted="true"]')].map((el) => el.dataset.objectId),
     ).toEqual([KAVU.id]);
+  });
+
+  it("spec 0189 (Decision 61): their trigger lights its source magenta; yours gold; a spectator as 0181", () => {
+    const kavu = (controller: number) =>
+      boardOf({
+        stack: [
+          {
+            id: "stack:4",
+            kind: "trigger",
+            source: KAVU.id,
+            controller,
+            name: "Flametongue Kavu",
+            description: "Flametongue Kavu deals 4 damage to target creature.",
+            targets: [{ object: ANGEL.id }],
+          },
+        ],
+      }).data;
+    const point = (c: HTMLElement) =>
+      fireEvent.pointerEnter(c.querySelector<HTMLElement>('[data-object-id="stack:4"]')!);
+    const at = (c: HTMLElement, id: string) =>
+      c.querySelector<HTMLElement>(`[data-object-id="${id}"]`)!;
+    // Bob's (seat 2's) trigger on Alice's screen: the Kavu magenta, the Angel (its target) gold.
+    let c = render(draw(kavu(2))).container;
+    expect(at(c, KAVU.id).className).not.toContain("bf-lifted-theirs");
+    point(c);
+    expect(at(c, KAVU.id).className).toContain("bf-lifted-theirs");
+    expect(at(c, KAVU.id).dataset.liftedTone).toBe("theirs");
+    expect(at(c, ANGEL.id).className).toContain("bf-lifted");
+    expect(at(c, ANGEL.id).className).not.toContain("bf-lifted-theirs");
+    // Alice's own trigger: gold (no magenta class).
+    c = render(draw(kavu(1))).container;
+    point(c);
+    expect(at(c, KAVU.id).className).toContain("bf-lifted");
+    expect(at(c, KAVU.id).className).not.toContain("bf-lifted-theirs");
+    // Seen from seat 2 (a spectator watching from seat 2 too, spec 0181's rule): Bob's own, gold.
+    c = render(draw(kavu(2), 2)).container;
+    point(c);
+    expect(at(c, KAVU.id).className).not.toContain("bf-lifted-theirs");
+    // The sheet: magenta for theirs, gold for the plain lift.
+    const css = readFileSync(join(process.cwd(), "src", "battlefield", "battlefield.css"), "utf8");
+    expect(css).toMatch(
+      /\.bf-card\.bf-lifted\.bf-lifted-theirs \{\s*box-shadow:\s*0 0 0 2px var\(--c-theirs\),/,
+    );
+    expect(css).toMatch(/\.bf-card\.bf-lifted \{[^}]*0 0 0 2px var\(--c-gold-81b\),/);
   });
 
   it("a spell cast from a hand has no source on the table: only its targets lift", () => {

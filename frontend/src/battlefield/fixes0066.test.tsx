@@ -13,7 +13,7 @@ import { paced } from "./motion";
 import { castOnItsWay, spellOf } from "./GameScreen";
 import { combatScript } from "./fixture";
 import { inCombat, layout } from "./layout";
-import { SOURCE_AT, STACK_READ_SCALE, stackSpotBoxes, TIP_GAP } from "./effects";
+import { STACK_READ_SCALE } from "./effects";
 import { boardFromSnapshot } from "./fromSnapshot";
 import { EMPTY_MATCH, reduceMatch, type Snapshot } from "../match";
 import type { PayPip } from "./manaBalls";
@@ -176,7 +176,8 @@ describe("arrows wait for their card (F-0066-A)", () => {
       await Promise.resolve();
     });
     expect(lines(c, "target")).toEqual(["stack:9>card:215"]);
-    expect(lines(c, "source")).toEqual(["card:201>stack:9"]);
+    // Spec 0189 (Decision 61): no thread back to the Angel, ever.
+    expect(lines(c, "source")).toEqual([]);
   });
 
   it("a stack card with no card to rise from slides in; its arrow waits for that", () => {
@@ -203,8 +204,8 @@ describe("arrows wait for their card (F-0066-A)", () => {
   });
 });
 
-describe("the thread back to an ability's source (spec 0066)", () => {
-  it("a faint dotted thread into the stack card's side under its badges, never at the stud", () => {
+describe("no thread back to an ability's source (spec 0189, Decision 61; was spec 0066)", () => {
+  it("a trigger from a permanent on the table: no dotted line to it, its aim still drawn", () => {
     const s9 = combatScript(9);
     const c = render(
       <Board
@@ -216,14 +217,11 @@ describe("the thread back to an ability's source (spec 0066)", () => {
         stack={s9.stack}
       />,
     ).container;
-    const thread = c.querySelector<SVGGElement>('[data-line="source"]')!;
-    expect(thread.querySelector(".bf-line-thread")).not.toBeNull();
-    expect(thread.querySelector("polygon")).toBeNull(); // no arrowhead
-    const g = layout(s9.board, size).geometry;
-    const [front] = stackSpotBoxes(g, s9.stack.length, STACK_READ_SCALE);
-    const [x, y] = thread.getAttribute("data-end")!.split(",").map(Number) as [number, number];
-    expect(x).toBeCloseTo(front!.x - TIP_GAP * g.cardH, 0);
-    expect(y).toBeCloseTo(front!.y + front!.h * SOURCE_AT, 0);
+    // The stack has an item whose source is on the table.
+    const onTable = new Set(s9.board.battlefield.map((card) => card.id));
+    expect(s9.stack.some((s) => s.source && onTable.has(s.source))).toBe(true);
+    expect(c.querySelector('[data-line="source"]')).toBeNull();
+    expect(c.querySelectorAll(".bf-line-thread circle")).toHaveLength(0);
   });
 });
 
