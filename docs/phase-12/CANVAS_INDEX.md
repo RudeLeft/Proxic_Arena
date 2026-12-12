@@ -26,6 +26,7 @@ Canvas files are on the owner's PC in `local/notes/phase-12/canvases/` (Decision
 | Canvas 12 | v3 | `canvas-12-v3-card-info.html`, link https://claude.ai/artifact/K71U2Z4AjWWZbETezrCNuS (picture: `canvas-12-v3.png`) | Naming map, every word on a card, blocks, borrowed cards | Names **A, Sigils**; D8a **the one system**; D8b **A, blue clasp**; D8c **sigil only** (Decision 51) |
 | Canvas 13 | v1 | `canvas-13-may-trigger.html`, link https://claude.ai/artifact/AxGMZSPwLqHfK8KKmo9itA (picture: `canvas-13.png`) | A "you may" trigger with a target: the rules' order vs asking up front | **A, keep the rules' order** (Decision 53) |
 | Canvas 14 | v1 | `canvas-14-block-look.html`, link https://claude.ai/artifact/EXZZ86TNmDBWAELyNngCvi | How a block looks: five replacements for the clasp | **A, blue tether** (Decision 56) |
+| Canvas 15 | v1 | `canvas-15-their-choice-ring.html`, link https://claude.ai/artifact/PTtnhGDLZoaEq3ZvZ1e1to | The ring while the other player chooses: magenta / magenta everywhere / gold | **A, magenta, none on their stack card** (Decision 57) |
 
-Next free number: Canvas 15. Numbers are never reused; a revised canvas is "Canvas N v2" and the
+Next free number: Canvas 16. Numbers are never reused; a revised canvas is "Canvas N v2" and the
 old version is kept.

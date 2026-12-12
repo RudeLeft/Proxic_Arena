@@ -689,3 +689,11 @@ orange rims, the centre sigils, the line-up and the point-to-brighten stay. Buil
 **Owner, by prompt, 2026-12-11 (after the 0188 shots):** a wider gap during blocks -- while blocks
 are set, each fight's blockers and its attacker glide apart to about a 28 px gap so the tether's curves
 and shield show as on Canvas 14 A, and glide back after combat (spec 0188).
+
+## Decision 57 — The ring while the other player chooses: magenta, none on their stack card
+
+**Owner, by prompt, 2026-12-11 (Canvas 15, "A: magenta, none on stack")**, after a 1.98.0 screenshot
+showed a gold ring just outside the magenta outline of RudeLeft's March from the Black Gate trigger
+while RudeLeft chose. Decision 39's ring on the waiting player's screen is drawn in magenta (their
+colour; gold means "you can click this"), and not at all when the card is their stack card, which
+already wears its magenta outline. Built as spec 0189.
