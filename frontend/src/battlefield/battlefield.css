@@ -2125,11 +2125,14 @@ img.bf-makes-pip {
   height: 100%;
   overflow: visible;
 }
+/* On a card (23 px) the rim light is drawn a little bolder than the
+   canvas's 3 units and the glow is a soft wide stroke, so the group's colour
+   still reads at that size without a blur. */
 .bf-tile-glow {
   fill: none;
   stroke: var(--rim);
-  stroke-width: 6;
-  opacity: 0.4;
+  stroke-width: 9;
+  opacity: 0.45;
 }
 .bf-tile-glow-full {
   stroke-width: 5;
@@ -2157,7 +2160,7 @@ img.bf-makes-pip {
 .bf-tile-rim {
   fill: none;
   stroke: var(--rim);
-  stroke-width: 3;
+  stroke-width: 5;
 }
 .bf-tile-rim-full {
   stroke-width: 1.7;

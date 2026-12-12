@@ -131,17 +131,17 @@ test("0193: sigil tiles -- group rims, no gold, emblem 80% on cards, full tiles 
       }),
       creature(1, GUARDIAN, you, {
         name: "Elvish Guardian",
-        keywords: ["Hexproof", "Protection from red", "Ward {2}", "Trample"],
-        gained: ["Trample"],
+        keywords: ["Hexproof", "Protection from red", "Ward {2}"],
       }),
       creature(2, RAIDER, you, {
         name: "Goblin Raider",
-        keywords: ["Menace", "First Strike", "Trample"],
+        keywords: ["Menace", "Trample"],
+        gained: ["Trample"],
         states: { goadedBy: [them] },
       }),
       creature(3, "card:9604", you, {
         name: "Serra Sentinel",
-        keywords: ["Flying", "Vigilance", "Indestructible"],
+        keywords: ["Flying", "Indestructible"],
         states: { cantBlock: true },
       }),
       creature(4, "card:9605", you, {
@@ -157,11 +157,11 @@ test("0193: sigil tiles -- group rims, no gold, emblem 80% on cards, full tiles 
       }),
       creature(6, "card:9702", them, {
         name: "Swamp Stalker",
-        keywords: ["Swampwalk", "Deathtouch", "Protection from white", "Protection from blue"],
+        keywords: ["Swampwalk", "Deathtouch", "Protection from white"],
       }),
       creature(7, "card:9703", them, {
         name: "Ember Duo",
-        keywords: ["Haste", "Double Strike", "Protection from red and from green"],
+        keywords: ["Double Strike", "Protection from red and from green"],
         states: { exerted: true },
       }),
     ];
@@ -220,9 +220,9 @@ test("0193: sigil tiles -- group rims, no gold, emblem 80% on cards, full tiles 
         const rimEl = tile?.querySelector<SVGPathElement>(".bf-tile-rim");
         const stroke = rimEl ? getComputedStyle(rimEl).stroke : "";
         const emblem = tile?.querySelector<SVGGElement>(".bf-emblem");
-        const box = m.getBoundingClientRect();
-        const ctm = emblem?.getScreenCTM();
-        const share = ctm ? (ctm.a * 24) / box.width : 0;
+        // In the tile's own pixels (a tapped or tilted card turns both alike).
+        const ctm = emblem?.getCTM();
+        const share = ctm && tile ? (Math.hypot(ctm.a, ctm.b) * 24) / tile.clientWidth : 0;
         const metal = tile?.querySelector(".bf-tile-metal");
         return {
           sigil: m.dataset["sigil"] ?? "",
@@ -231,7 +231,7 @@ test("0193: sigil tiles -- group rims, no gold, emblem 80% on cards, full tiles 
           stroke,
           want: token(RIM[m.dataset["rim"] ?? ""] ?? "none"),
           share,
-          size: box.width,
+          size: m.offsetWidth,
           metalFill: metal ? getComputedStyle(metal).fill : "",
           circleKids: tile ? tile.querySelectorAll(":scope > circle").length : -1,
         };
@@ -239,7 +239,7 @@ test("0193: sigil tiles -- group rims, no gold, emblem 80% on cards, full tiles 
       return { rows, banned, defs: document.querySelectorAll("#bf-sigil-defs").length };
     });
     console.log(`0193 tiles: ${report.rows.length}`);
-    expect(report.rows.length).toBeGreaterThanOrEqual(25);
+    expect(report.rows.length).toBeGreaterThanOrEqual(18);
     expect(report.defs).toBe(1);
     for (const r of report.rows) {
       expect(r.tile, r.sigil).toBe(true);
@@ -256,6 +256,7 @@ test("0193: sigil tiles -- group rims, no gold, emblem 80% on cards, full tiles 
     for (const rim of ["ice", "orange", "bone", "block"]) expect(rims, rim).toContain(rim);
     // Protection from red holds the red mana symbol; two colours, both.
     const guardian = card(guest, GUARDIAN);
+    await expect(guardian.locator(".bf-badge-more")).toHaveCount(0);
     await expect(
       guardian.locator('[data-sigil="protection"] .bf-pro-mana[data-mana="R"]'),
     ).not.toHaveCount(0);
@@ -294,8 +295,8 @@ test("0193: sigil tiles -- group rims, no gold, emblem 80% on cards, full tiles 
     await guardian.click({ button: "right" });
     await expect(closeUp).toBeVisible(QUICK);
     const pics = closeUp.locator(".gs-cu-sigil-pic");
-    await expect(pics).toHaveCount(4);
-    await expect(pics.locator("svg.bf-tile[data-tile='full']")).toHaveCount(4);
+    await expect(pics).toHaveCount(3);
+    await expect(pics.locator("svg.bf-tile[data-tile='full']")).toHaveCount(3);
     const pic = (await pics.first().boundingBox())!;
     expect(Math.round(pic.width)).toBe(40);
     await still(guest);

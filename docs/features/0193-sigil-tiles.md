@@ -45,6 +45,10 @@ meanings, order and hover words stay.
 - **Prevent damage** keeps its count, now dark on the ivory shield; a prepared spell's picture fills
   the tile's face, cut to its shape. The phased sigil's ice glow and the paired sigil's white glow
   are now the tile's own glow, widened, not a square shadow.
+- **The rim light a little bolder on cards.** At 23 px the canvas's 3-unit rim light and its
+  blurred glow read as a hairline, and the groups looked alike in the real game's screenshot; the
+  card tile draws the rim light at 5 units (about 1 px) with a wider soft glow (9 units, 45%), no
+  blur. The full tile keeps the canvas's widths.
 - The lose group is drawn with the lose token (`--c-lose`), never a literal, so spec 0192's violet
   reaches it.
 
@@ -76,3 +80,11 @@ meanings, order and hover words stay.
   rim light's computed colour its group's token and never gold or theirs, the emblem at least 75%
   of the sigil measured on screen, the gradients in use, no ring; the note and the close-up at
   40 px full tiles; the tray key unchanged. Pictures in `local/notes/phase-12/shots/0193/`.
+- Speed, `/dev/bench` scenes on stack B at 1920 x 1080 (`e2e/bench-scenes.spec.ts` F-0090-A, three
+  plays each): "flyers" (20 flying sigils on the table) and "army" (a Compact table, 6 sigils
+  shown), before (main) and after. Frames p50 / p95 16.7 / 16.8 ms both, no long tasks, budgets
+  met; main-thread work per second flyers 40-104 before, 41-73 after (1x), 155-292 before, 152-163
+  after (4x CPU); army 41-85 before, 51-68 after (1x), 173-236 before, 159-181 after (4x). No
+  regression.
+- The e2e specs the markup touches, on stack B: `match-sigils`, `match-closeup`, `match-states`,
+  `match-given`, `battlefield`.
