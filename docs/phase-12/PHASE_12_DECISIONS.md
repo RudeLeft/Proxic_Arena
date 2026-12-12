@@ -696,7 +696,10 @@ and shield show as on Canvas 14 A, and glide back after combat (spec 0188).
 showed a gold ring just outside the magenta outline of RudeLeft's March from the Black Gate trigger
 while RudeLeft chose. Decision 39's ring on the waiting player's screen is drawn in magenta (their
 colour; gold means "you can click this"), and not at all when the card is their stack card, which
-already wears its magenta outline. Built as spec 0189.
+already wears its magenta outline. **Owner, 2026-12-11, second 1.98.0 screenshot:** their floating
+casting card had a still frame behind it ("another card behind it that isnt floating"); that was the
+same ring, drawn at the casting card's fixed spot. No ring on a card they are casting either. Built as
+spec 0189.
 
 ## Decision 58 — No "yours trigger" / "RudeLeft's trigger" line on a stack card
 
