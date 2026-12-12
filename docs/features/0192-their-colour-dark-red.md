@@ -61,4 +61,10 @@ changed. `check-words` passes.
 - Updated: `fixes0074`, `fixes0100` (the beam and strike stroke), `fixes0178`, `fixes0186` (rim
   name), and e2e `match-choosing` (the waiting ring `rgb(168, 28, 28)`), `match-stack-read` (their
   edge), `match-states` (the rim class).
-- Shots in `local/notes/phase-12/shots/0192/`.
+- e2e on stack B, all passing: `match-choosing` (the waiting ring is `rgb(168, 28, 28)` in the real
+  page), `match-stack-read` (their edge, and spec 0190's pointer, in dark red), `match-states` (the
+  violet rim).
+- Shots in `local/notes/phase-12/shots/0192/` at 1920 x 1080: `1-their-trigger-on-stack.png`,
+  `2-plaque-words-2x.png`, `2b-stack-aim-words-2x.png`, `3-ring-while-they-choose.png` (with a 3x
+  crop), `4-sacrifice-pick.png` (with a 3x crop of the violet sign), `5a-discard-idle.png`,
+  `5b-discard-picked.png`, `5c-discard-button.png`.
