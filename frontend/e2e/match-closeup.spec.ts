@@ -316,6 +316,11 @@ test("0187: the close-up's sections, one item per line, damage in orange, Turn o
     // A card of one face: no Turn over.
     await open(PRIDEMATE);
     await expect(closeUp.getByRole("button", { name: "Turn over" })).toHaveCount(0);
+    // The picture keeps a card's shape however long the text column is
+    // (owner 2026-12-11: a stretched box cut the card's sides off).
+    const box = (await closeUp.locator(".gs-inspect-art").first().boundingBox())!;
+    expect(box.width / box.height, "the close-up picture is card-shaped").toBeGreaterThan(0.69);
+    expect(box.width / box.height, "the close-up picture is card-shaped").toBeLessThan(0.74);
     await shut();
   } finally {
     await hostContext.close();
