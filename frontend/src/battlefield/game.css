@@ -1654,7 +1654,6 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   .bf-card.bf-choosable.bf-breathes,
   .bf-tag.bf-choosable.bf-breathes,
   .gs-libtop.gs-breathes,
-  .gs-life.gs-choosable:not(.gs-targeted),
   .gs-ztray-card.gs-castable,
   .gs-ztray-card.gs-nameable {
     box-shadow: 0 4px 10px rgb(var(--c-black-rgb) / 45%);
@@ -1688,8 +1687,6 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 /* A flyer's glow hovers with it: spec 0108, inside its wrapper (`.bf-flight`). */
 .bf-breath::before,
 .bf-breath::after,
-.gs-life.gs-choosable:not(.gs-targeted)::before,
-.gs-life.gs-choosable:not(.gs-targeted)::after,
 .gs-ztray-card.gs-nameable::before,
 .gs-ztray-card.gs-castable::before,
 .gs-ztray-card.gs-nameable::after,
@@ -1701,13 +1698,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   pointer-events: none;
   animation: 1.8s ease-in-out var(--breath-delay, 0s) infinite;
 }
-/* Under the banner's own picture, as its box-shadow was. */
-.gs-life.gs-choosable:not(.gs-targeted)::before,
-.gs-life.gs-choosable:not(.gs-targeted)::after {
-  z-index: var(--inside-behind2);
-}
 .bf-breath::before,
-.gs-life.gs-choosable:not(.gs-targeted)::before,
 .gs-ztray-card.gs-nameable::before,
 .gs-ztray-card.gs-castable::before {
   box-shadow:
@@ -1716,7 +1707,6 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   animation-name: gs-breathe-dim;
 }
 .bf-breath::after,
-.gs-life.gs-choosable:not(.gs-targeted)::after,
 .gs-ztray-card.gs-nameable::after,
 .gs-ztray-card.gs-castable::after {
   box-shadow:
@@ -1743,10 +1733,89 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
     opacity: 1;
   }
 }
+/* Spec 0189 (Decision 60, Canvas 17: A's pace, B's breathing) -- the other
+   player's life shield you can choose: no box, a gold glow in the shield's
+   own shape, about twice as bright at its peak as a card's bright half, a
+   breath every 1.8 s, and the shield swelling about 8% and back. Spec 0090's
+   rule: each glow is the shield's picture with a still drop shadow, under
+   the shield; only opacity and transform animate (composited, never
+   repainted). The scale is round the shield's centre, so the number stays
+   centred and the plate does not move. */
+.gs-life.gs-choosable:not(.gs-targeted)::before,
+.gs-life.gs-choosable:not(.gs-targeted)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: var(--inside-behind2);
+  background: url("../assets/life-banner.svg") center / 100% 100% no-repeat;
+  transform-origin: 50% 50%;
+  pointer-events: none;
+  animation: 1.8s ease-in-out infinite;
+}
+.gs-life.gs-choosable:not(.gs-targeted)::before {
+  filter: drop-shadow(0 0 2px rgb(var(--c-gold-80b-rgb) / 85%))
+    drop-shadow(0 0 5px rgb(var(--c-gold-85b-rgb) / 45%));
+  animation-name: gs-shield-dim;
+}
+.gs-life.gs-choosable:not(.gs-targeted)::after {
+  filter: drop-shadow(0 0 3px var(--c-gold-88c)) drop-shadow(0 0 10px var(--c-gold-85b))
+    drop-shadow(0 0 20px rgb(var(--c-gold-85b-rgb) / 90%));
+  opacity: 0;
+  animation-name: gs-shield-bright;
+}
+.gs-life.gs-choosable:not(.gs-targeted) .gs-life-shield {
+  transform-origin: 50% 50%;
+  animation: gs-shield-swell 1.8s ease-in-out infinite;
+}
+@keyframes gs-shield-dim {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0;
+    transform: scale(1.08);
+  }
+}
+@keyframes gs-shield-bright {
+  0%,
+  100% {
+    opacity: 0;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+}
+@keyframes gs-shield-swell {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.08);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  /* Spec 0189 (Decision 60) -- still: the bright shield-shaped glow, no swell, no box. */
+  .gs-life.gs-choosable:not(.gs-targeted)::before {
+    display: none;
+  }
+  .gs-life.gs-choosable:not(.gs-targeted)::after {
+    animation: none;
+    opacity: 1;
+  }
+  .gs-life.gs-choosable:not(.gs-targeted) .gs-life-shield {
+    animation: none;
+  }
+  .gs-life.gs-choosable {
+    box-shadow: none;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .bf-breath,
-  .gs-life.gs-choosable::before,
-  .gs-life.gs-choosable::after,
   .gs-ztray-card.gs-nameable::before,
   .gs-ztray-card.gs-castable::before,
   .gs-ztray-card.gs-nameable::after,
@@ -3633,9 +3702,19 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 .gs-far-ring {
   z-index: var(--layer-decision);
 }
-/* The waiting player's ring: a light on the table, over the cards. */
+/* The waiting player's ring: a light on the table, over the cards.
+   Spec 0189 (Decision 57, Canvas 15 A) -- in their colour, magenta (gold
+   means "you can click this"), as their stack edge is (spec 0181). A
+   spectator watching from the asker's seat sees it gold, as that
+   spectator sees the asker's stack edge gold. */
 .gs-their-ring {
   z-index: var(--layer-light);
+  border-color: var(--c-theirs);
+  box-shadow: 0 0 14px rgb(var(--c-theirs-rgb) / 55%);
+}
+.gs-their-ring-mine {
+  border-color: var(--c-gold);
+  box-shadow: 0 0 14px rgb(var(--c-gold-rgb) / 55%);
 }
 /* Step 4's thin dashed gold line (Standard 2's arrow line, dashed), from the
    window to its card. */

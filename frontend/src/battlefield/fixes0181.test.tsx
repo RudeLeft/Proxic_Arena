@@ -146,10 +146,9 @@ describe("F-0181-B · each strip says whose it is and what it aims at", () => {
       nameOf: (s) => (s === 2 ? "Pat" : null),
     };
     const none = () => null;
-    expect(plain(stripSaid({ ...trigger, by: "Pat", targets: [] }, none, sp))).toBe(
-      "Pat's trigger",
-    );
-    expect(plain(stripSaid({ ...myShock, targets: [] }, none, sp))).toBe("yours");
+    // Spec 0189 (Decision 58): nothing aimed at, no words ("Pat's trigger" is gone).
+    expect(stripSaid({ ...trigger, by: "Pat", targets: [] }, none, sp)).toEqual([]);
+    expect(stripSaid({ ...myShock, targets: [] }, none, sp)).toEqual([]);
     expect(
       plain(stripSaid({ ...myShock, targets: [{ player: 2 }, { player: 1 }] }, none, sp)),
     ).toBe("yours → Pat (and one more)");
@@ -275,5 +274,32 @@ describe("F-0181-E · what does not fit is counted, '+N'", () => {
     // Fewer than fit: no "+N".
     const few = render(board(pile)).container;
     expect(few.querySelectorAll("[data-stack-more]")).toHaveLength(0);
+  });
+});
+
+describe("F-0189-D · Decision 58: no whose-only line on a stack card", () => {
+  const noTarget = (seat: number, id: string): StackView => ({
+    ...trigger,
+    id,
+    seat,
+    by: seat === 2 ? "Bree" : "Ash",
+    targets: [],
+  });
+  it("a trigger aimed at nothing: no strip, no band, from either seat's trigger; the outline and plaque kept", () => {
+    const c = render(board([noTarget(2, "stack:21"), noTarget(1, "stack:20")])).container;
+    expect(c.querySelector('[data-stack-aim="stack:21"]')).toBeNull();
+    expect(c.querySelector('[data-stack-aim="stack:20"]')).toBeNull();
+    expect(c.querySelector(".bf-stack-aim")).toBeNull();
+    // The plaque still says it ("Next: Bree's trigger"); nothing else does.
+    expect(c.textContent).not.toMatch(/yours trigger/);
+    expect(c.textContent.match(/Bree's trigger/g)).toHaveLength(1);
+    expect(c.textContent).toContain("Next: Bree's trigger");
+    // Its owner's outline stays.
+    expect(c.querySelector('[data-object-id="stack:21"]')!.className).toContain("bf-stack-theirs");
+    expect(c.querySelector('[data-object-id="stack:20"]')!.className).toContain("bf-stack-mine");
+  });
+  it("an aimed trigger keeps its line", () => {
+    const c = render(board([trigger])).container;
+    expect(c.querySelector('[data-stack-aim="stack:12"]')!.textContent).toBe("Bree's → you");
   });
 });

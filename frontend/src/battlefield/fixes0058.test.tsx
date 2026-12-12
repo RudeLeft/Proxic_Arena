@@ -138,9 +138,12 @@ describe("a cheaper card shows its real cost, and why, with no ring (F-0058-B)",
 describe("the blue ring explains itself (F-0058-D)", () => {
   it("a note by the card, which goes when it has faded", () => {
     const done = vi.fn();
-    const c = render(<NothingNote box={box} onDone={done} />).container;
+    // Spec 0189 (Decision 59): its words are given (choosing.ts nothingWords).
+    const c = render(
+      <NothingNote box={box} text="Wait for your turn to act" onDone={done} />,
+    ).container;
     const note = c.querySelector(".gs-nothing-note")!;
-    expect(note.textContent).toBe("Nothing to do with this card right now");
+    expect(note.textContent).toBe("Wait for your turn to act");
     expect(note.getAttribute("role")).toBe("status");
     // Above the card's middle.
     expect((note as HTMLElement).style.left).toBe("350px");

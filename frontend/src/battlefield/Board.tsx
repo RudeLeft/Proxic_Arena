@@ -10676,6 +10676,8 @@ export function Board({
           const kind = STACK_KIND[s.kind ?? "spell"] ?? "Spell";
           // Spec 0105 -- resting, nobody able to answer: how long its ring runs here.
           const ringMs = restRing(s, i);
+          // Spec 0181 / 0189 -- its strip's words (none when nothing is aimed at).
+          const stripParts = waiting ? [] : stripSaid(s, nameOfTarget, speaker);
           return (
             <div
               key={`stack-spot:${rk}`}
@@ -10891,12 +10893,13 @@ export function Board({
                 )}
               </span>
               {/* Spec 0181 (Decision 46 E3 A) -- whose it is and what it aims
-                  at, on its strip under the name bar: "Pat's → Hill Giant". */}
-              {!waiting && (
+                  at, on its strip under the name bar: "Pat's → Hill Giant".
+                  Spec 0189 (Decision 58): nothing aimed at, no strip at all. */}
+              {!waiting && stripParts.length > 0 && (
                 <span className="bf-stack-aim" data-stack-aim={s.id} aria-hidden="true">
                   {/* One run of words: a flex box would drop the spaces round "→". */}
                   <span className="bf-stack-aim-words">
-                    <SaidParts parts={stripSaid(s, nameOfTarget, speaker)} />
+                    <SaidParts parts={stripParts} />
                   </span>
                 </span>
               )}

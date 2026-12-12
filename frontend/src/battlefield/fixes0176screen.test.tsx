@@ -224,7 +224,7 @@ describe("F-0176-A · a wrong click shakes, then says why (Decision 40)", () => 
     expect(c.querySelector("[data-wrong-note]")).toBeNull();
   });
 
-  it("no reason from the game: today's words, still a shake", () => {
+  it("no reason from the game: your own move's words (spec 0189, Decision 59), still a shake", () => {
     const c = open();
     send(board());
     ask(
@@ -234,7 +234,7 @@ describe("F-0176-A · a wrong click shakes, then says why (Decision 40)", () => 
     expect(socket.answers).toEqual([]);
     expect(cardOf(c, "card:62").className).toContain("bf-shake-1");
     expect(c.querySelector("[data-wrong-note]")?.textContent).toBe(
-      "Nothing to do with this card right now",
+      "This card can't do anything right now",
     );
   });
 

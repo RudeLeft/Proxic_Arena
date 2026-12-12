@@ -227,13 +227,34 @@ export function isWrongClick(
   return !offered?.has(objectId);
 }
 
-/** Decision 40 -- the game's reason at the card, or today's words when the game gave none. */
-export function wrongWords(decision: Decision | null | undefined, objectId: string): string {
-  return decision?.unavailable[objectId] ?? NOTHING_NOW;
+/**
+ * Decision 40 -- the game's reason at the card; spec 0189 (Decision 59) --
+ * when the game gave none, the words for whose move it is: the other
+ * player's ([theirMove]: nothing is asked of you, the waiting line says
+ * "Bob's move") "Wait for your turn to act", your own "This card can't do
+ * anything right now". The one source of the words for the wrong-click note
+ * and the nothing-to-do note (NothingNote).
+ */
+export function nothingWords(
+  decision: Decision | null | undefined,
+  objectId: string,
+  theirMove: boolean,
+): string {
+  return decision?.unavailable[objectId] ?? (theirMove ? WAIT_YOUR_TURN : NOTHING_NOW);
 }
 
-/** Spec 0058, item 4 -- the note's words when there is no reason to show. */
-export const NOTHING_NOW = "Nothing to do with this card right now";
+/**
+ * Decision 40 -- a wrong click's words: only while the game asks you
+ * something, so always your own move.
+ */
+export function wrongWords(decision: Decision | null | undefined, objectId: string): string {
+  return nothingWords(decision, objectId, false);
+}
+
+/** Spec 0189 (Decision 59) -- no reason from the game, on your own move. */
+export const NOTHING_NOW = "This card can't do anything right now";
+/** Spec 0189 (Decision 59) -- no reason from the game, on the other player's move. */
+export const WAIT_YOUR_TURN = "Wait for your turn to act";
 
 /** Decision 40 -- how long a wrong click's note stays: about three seconds. */
 export const WRONG_NOTE_MS = 3600; // not paced: a wait (spec 0106)

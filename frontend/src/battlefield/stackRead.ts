@@ -90,17 +90,19 @@ function targetsSaid(e: StackSaid, find: (id: string) => Named | null, sp: Speak
 
 /**
  * Item 5 (E3 A) -- the strip's line: whose it is, and what it aims at:
- * "yours → Raging Goblin", "Pat's → you", "Pat's trigger" (nothing aimed at).
+ * "yours → Raging Goblin", "Pat's → you".
+ *
+ * Spec 0189 (Phase 12 Decision 58) -- nothing aimed at, no line: "yours
+ * trigger" / "Pat's trigger" only said whose it is and its kind, which the
+ * card's gold or magenta outline and the plaque already say. Board draws no
+ * strip for an empty line.
  */
 export function stripSaid(e: StackSaid, find: (id: string) => Named | null, sp: Speaker): Said[] {
+  const aimed = targetsSaid(e, find, sp);
+  if (aimed.length === 0) return [];
   const name = e.by ?? (e.seat !== undefined ? sp.nameOf(e.seat) : null);
   const owner = isYou(e.seat, sp) ? "yours" : name ? `${name}'s` : "";
   const tone = toneOf(e.seat, sp);
-  const aimed = targetsSaid(e, find, sp);
-  if (aimed.length === 0) {
-    const kind = e.kind === "trigger" ? " trigger" : e.kind === "ability" ? " ability" : "";
-    return owner || kind ? [{ text: `${owner}${kind}`.trim(), tone }] : [];
-  }
   return [...(owner ? [{ text: owner, tone }] : []), { text: " → ", tone: null }, ...aimed];
 }
 

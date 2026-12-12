@@ -125,6 +125,7 @@ import {
   notePlace,
   targetTakeBack,
   WRONG_NOTE_MS,
+  nothingWords,
   wrongWords,
 } from "./choosing";
 import { BURST_MS, LoadingRing, useVortexHandover } from "./LoadingRing";
@@ -140,6 +141,7 @@ import {
   preparedOn,
   type CastOrigin,
 } from "./theirCast";
+import { theirRing } from "./theirRing";
 import type { TheirGlide } from "./CastingCard";
 import {
   actingMs,
@@ -990,7 +992,9 @@ export function GameScreen({
   const [why, setWhy] = useState<{ objectId: string; text: string } | null>(null);
   // Spec 0058, item 4 -- a click that only selects (the blue ring): a note
   // by the card that fades. `n` counts clicks, so each one shows it again.
-  const [nothing, setNothing] = useState<{ objectId: string; n: number } | null>(null);
+  const [nothing, setNothing] = useState<{ objectId: string; n: number; text: string } | null>(
+    null,
+  );
   // Spec 0176 (Decision 40) -- a wrong click while the game asks for a choice:
   // the card shakes, then the game's reason sits at it for about 3 s. `n`
   // counts clicks, so each shakes again; nothing chosen so far changes.
@@ -2255,9 +2259,21 @@ export function GameScreen({
       setOffer(result.kind === "offer" ? result.options : null);
       // Spec 0058, item 4 -- and says so, briefly, when nothing else will
       // (no reason to show, no greyed abilities).
+      // Spec 0189 (Decision 59) -- its words say whose move it is: the
+      // other player's when nothing is asked of you and your own turn is not
+      // passing for you (the act button's "Bob's move", ActBar `waiting`).
+      const theirMove =
+        !decision &&
+        !!board &&
+        !board.spectator &&
+        !(passingOf(board, board.seat) && !othersMove(board, board.seat, game.asking));
       setNothing(
         result.kind === "select" && !reason && (decision?.notNow?.[objectId]?.length ?? 0) === 0
-          ? (previous) => ({ objectId, n: (previous?.n ?? 0) + 1 })
+          ? (previous) => ({
+              objectId,
+              n: (previous?.n ?? 0) + 1,
+              text: nothingWords(decision, objectId, theirMove),
+            })
           : null,
       );
     },
@@ -2268,6 +2284,7 @@ export function GameScreen({
       marked,
       aimAt,
       board,
+      game.asking,
       payPicks,
       setSelected,
       setOffer,
@@ -3653,15 +3670,17 @@ export function GameScreen({
                     // Spec 0173 (Decision 39) -- the card the other player is
                     // choosing for, ringed on this screen (only what the
                     // server says everyone can see; never a hidden card).
-                    const them = game.asking;
-                    const subject = them?.subject ?? null;
-                    if (!board || !subject || them?.seat == null) return null;
-                    if (!board.spectator && them.seat === board.seat) return null;
-                    const box = subject === "casting" ? castingAt(geometry) : at(subject);
+                    // Spec 0189 (Decision 57) -- magenta, theirs; none on a
+                    // card shown on the stack (it wears its own outline) or
+                    // on the card being cast (it shows big, floating).
+                    const ring = board ? theirRing(game.asking, board) : null;
+                    if (!ring) return null;
+                    const { subject } = ring;
+                    const box = at(subject);
                     return box ? (
                       <span
                         key={`their-ring-${subject}`}
-                        className="gs-asking-ring gs-their-ring"
+                        className={`gs-asking-ring gs-their-ring${ring.theirs ? "" : " gs-their-ring-mine"}`}
                         data-subject={subject}
                         aria-hidden="true"
                         style={{ left: box.x, top: box.y, width: box.w, height: box.h }}
@@ -3693,7 +3712,12 @@ export function GameScreen({
                     (() => {
                       const box = at(selected);
                       return box ? (
-                        <NothingNote key={nothing.n} box={box} onDone={() => setNothing(null)} />
+                        <NothingNote
+                          key={nothing.n}
+                          box={box}
+                          text={nothing.text}
+                          onDone={() => setNothing(null)}
+                        />
                       ) : null;
                     })()}
                   {selected && (offer || why || (decision?.notNow?.[selected]?.length ?? 0) > 0) ? (
@@ -6520,8 +6544,17 @@ const POPUP_W = 380;
 /**
  * Spec 0058, item 4 -- the note by a clicked card that has nothing to do
  * right now (it keeps its blue ring); it fades after about two seconds.
+ * Spec 0189 (Decision 59) -- its words from choosing.ts `nothingWords`.
  */
-export function NothingNote({ box, onDone }: { box: Box; onDone: () => void }) {
+export function NothingNote({
+  box,
+  text,
+  onDone,
+}: {
+  box: Box;
+  text: string;
+  onDone: () => void;
+}) {
   return (
     <p
       className="gs-nothing-note"
@@ -6529,14 +6562,14 @@ export function NothingNote({ box, onDone }: { box: Box; onDone: () => void }) {
       style={{ left: Math.max(box.x + box.w / 2, 140), top: box.y - 8 }}
       onAnimationEnd={onDone}
     >
-      Nothing to do with this card right now
+      {text}
     </p>
   );
 }
 
 /**
- * Spec 0176 (Decision 40) -- a wrong click's note: the game's reason (or
- * today's "Nothing to do with this card right now"), at the card once it has
+ * Spec 0176 (Decision 40) -- a wrong click's note: the game's reason (or,
+ * spec 0189, choosing.ts `nothingWords`), at the card once it has
  * shaken, for about three seconds (GameScreen's `wrong`).
  */
 export function WrongNote({ box, text }: { box: Box; text: string }) {
