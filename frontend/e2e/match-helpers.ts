@@ -238,7 +238,7 @@ export async function clickAt(
  * Waits (at most [timeout]) until every page has settled: nothing on its
  * stack, no look playing to an end (a looping one may go on: a flyer's sway
  * never ends), and nothing changed for [quietMs] -- longer than any board
- * the game screen holds still (SWING_HOLD_MS: 1.5 s; THEIR_SPELL_HOLD_MS,
+ * the game screen holds still (THEIR_SPELL_HOLD_MS,
  * about 2.1 s, is mostly its card's flight, a look playing), so a held board
  * is never read mid-moment. True when they settled, false when time ran out
  * (the caller says what that means; nothing throws).

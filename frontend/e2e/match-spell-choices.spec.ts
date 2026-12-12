@@ -3,22 +3,26 @@
 //
 // 1. The guest casts Arc Lightning, really clicking the host's Gray Ogre and
 //    the host's life shield as its targets, and splits it 2 / 1 in the split
-//    tray. The host REALLY points at the stack card (the mouse moves onto
-//    it): on the host's page a gold 2 stands at the Ogre's ripple and a gold
-//    1 at the host's shield (item 4), the beams are blue-violet, the guest's
-//    (item 7), and the Ogre -- its target -- lifts (item 9).
+//    tray. While the guest chooses, the Ogre it has chosen wears the gold
+//    target pointer on the guest's page (spec 0190, Decision 62). The host
+//    REALLY points at the stack card (the mouse moves onto it): on the host's
+//    page no beam is drawn; the Ogre and the host's life shield wear the
+//    magenta pointer, the guest's colour (item 7, spec 0190), a 2 beside the
+//    Ogre's and a 1 beside the shield's (item 4), and the Ogre -- its target
+//    -- lifts (item 9).
 // 2. The host casts Lightning Bolt at the guest's Ogre; the guest REALLY
 //    clicks Spellskite to take it, and chooses its target from "List
 //    choices": one button names the Bolt, "Lightning Bolt on the stack"
 //    (spec 0116, F-0116-C), and the guest really clicks it. (The board
 //    click of a spell on the stack sends the same answer, target:stack:,
 //    and is covered by the page's board tests.) On the host's page the
-//    Bolt's beam swings to Spellskite as one beam (item 8), and the host --
-//    the caster -- gets the report window "... changed your Lightning
-//    Bolt's target to Spellskite." (the guest gets none).
+//    Bolt's pointer moves to Spellskite, gold (the host's Bolt; no beam to
+//    swing since spec 0190), and the host -- the caster -- gets the report
+//    window "... changed your Lightning Bolt's target to Spellskite." (the
+//    guest gets none).
 // 3. The guest casts Reanimate at the host's Ogre in the host's graveyard:
-//    on the host's page the beam runs to the host's Graveyard tile and the
-//    Ogre peeks out of it with the corners (item 5).
+//    on the host's page the Ogre peeks out of the Graveyard tile wearing the
+//    magenta pointer (item 5, spec 0190).
 //
 // Dealt (spec 0098), so every moment comes on the first game. The deck is
 // protocol/fixtures/spell-choices-deck. CI builds it; locally:
@@ -63,45 +67,27 @@ const SHOTS = process.env.PROXIC_SHOTS ?? "test-results/seen";
 const SPLIT = '.gs-win[data-kind="divideAsYouChoose"]:has(.gs-deal-left)';
 
 /**
- * On every frame from now: each beam that swings (its line's target as it
- * swings, and the frame), each report said, and -- once a beam has swung --
- * the first frame its line is seen at rest on that new target (the same
- * element, on the board or fading out as the spell goes): the swing landed.
- * Cut short, the line fades out mid-swing (its swing still in it).
+ * On every frame from now: each target pointer drawn (the card it is on, its
+ * name and its colour; the first frame each is seen) and each report said.
+ * Spec 0190 (Decision 62): the pointer took the place of the beam.
  */
 async function recorder(page: Page) {
   await page.evaluate(() => {
     const w = window as unknown as {
-      __swings: { to: string; at: string; key: string; f: number }[];
-      __landed: { to: string; key: string; f: number }[];
+      __aims: { on: string; name: string; tone: string; f: number }[];
       __said: string[];
     };
-    w.__swings = [];
-    w.__landed = [];
+    w.__aims = [];
     w.__said = [];
     let frame = 0;
-    const swungTo = new Map<string, string>();
     const tick = () => {
       frame += 1;
-      for (const s of document.querySelectorAll<SVGGElement>("[data-swing]")) {
-        const line = s.closest<SVGGElement>("[data-line]");
-        const key = line?.dataset.key ?? "";
-        const to = line?.dataset.to ?? "";
-        w.__swings.push({ to, at: s.dataset.swingAt ?? "", key, f: frame });
-        if (key) swungTo.set(key, to);
-      }
-      // On the board, or fading out with the spell gone: when the Bolt's
-      // resolution waits behind the held board, the swing's last frame
-      // releases it, and the beam at rest may only be seen leaving.
-      for (const line of document.querySelectorAll<SVGGElement>(
-        "[data-line], [data-line-leaving]",
-      )) {
-        const key = line.dataset.key ?? line.getAttribute("data-line-leaving") ?? "";
-        const to = swungTo.get(key);
-        if (to === undefined || to !== line.dataset.to) continue;
-        if (line.querySelector("[data-swing]")) continue;
-        if (w.__landed.some((l) => l.key === key)) continue;
-        w.__landed.push({ to, key, f: frame });
+      for (const m of document.querySelectorAll<HTMLElement>(".bf-cards [data-pointer]")) {
+        const card = m.parentElement?.querySelector<HTMLElement>("button[data-object-id]");
+        const on = card?.dataset.objectId ?? "";
+        const tone = m.dataset.pointer ?? "";
+        if (!w.__aims.some((a) => a.on === on && a.tone === tone))
+          w.__aims.push({ on, name: card?.getAttribute("aria-label") ?? "", tone, f: frame });
       }
       for (const r of document.querySelectorAll(".gs-reveal")) {
         const text = (r.textContent ?? "").replace(/\s+/g, " ").trim();
@@ -112,15 +98,11 @@ async function recorder(page: Page) {
     requestAnimationFrame(tick);
   });
 }
-const swingsOf = (page: Page) =>
+const aimsOf = (page: Page) =>
   page.evaluate(
     () =>
-      (window as unknown as { __swings: { to: string; at: string; key: string; f: number }[] })
-        .__swings,
-  );
-const landedOf = (page: Page) =>
-  page.evaluate(
-    () => (window as unknown as { __landed: { to: string; key: string; f: number }[] }).__landed,
+      (window as unknown as { __aims: { on: string; name: string; tone: string; f: number }[] })
+        .__aims,
   );
 const saidOf = (page: Page) =>
   page.evaluate(() => (window as unknown as { __said: string[] }).__said);
@@ -133,7 +115,7 @@ const stackCard = (page: Page, name: string) =>
 const idOf = (l: Locator) =>
   l.first().evaluate((el) => el.getAttribute("data-object-id") ?? "", null, { timeout: 2_000 });
 
-test("Arc Lightning's split stands at its ripples, blue-violet; Spellskite swings the Bolt's beam and tells its caster; Reanimate aims at a card peeking out of the graveyard", async ({
+test("Arc Lightning's split stands at its magenta pointers; Spellskite moves the Bolt's pointer and tells its caster; Reanimate aims at a card peeking out of the graveyard", async ({
   browser,
 }) => {
   test.skip(!existsSync(pkg), "no spell-choices deck package (CI builds it)");
@@ -152,8 +134,7 @@ test("Arc Lightning's split stands at its ripples, blue-violet; Spellskite swing
         // The host: an Ogre on its third land, a Bolt kept for the guest's.
         // Nothing else to cast: when Spellskite's ability resolves the game
         // passes for the host and the Bolt resolves about a third of a
-        // second later -- the page holds that board for the swing (owner
-        // 2026-11-18).
+        // second later (since spec 0190 no board is held for a swing).
         host: {
           hand: [
             "Mountain",
@@ -192,6 +173,8 @@ test("Arc Lightning's split stands at its ripples, blue-violet; Spellskite swing
     // Step 2's "List choices" buttons that name the Bolt, as the guest saw them (spec 0116).
     let boltButtons: string[] | null = null;
     let swung: Record<string, unknown> | null = null;
+    // Spec 0190: the pointer on the Ogre the guest has chosen, on its own page.
+    let chosenPointer: string | null = null;
     let reanimateCast = false;
     let reanimate: Record<string, unknown> | null = null;
     let hostOgre = "";
@@ -224,17 +207,20 @@ test("Arc Lightning's split stands at its ripples, blue-violet; Spellskite swing
             ? (await saidOf(host)).find((s) => s.includes("Changed your Lightning Bolt"))
             : undefined;
         if (heard) {
-          // The beam swings on the board under the window (a moment after
-          // Spellskite's ability has glowed and gone).
+          // The Bolt's pointer moves to Spellskite on the board under the
+          // window (a moment after Spellskite's ability has glowed and gone).
           await expect
-            .poll(async () => (await swingsOf(host)).length, { timeout: 5_000 })
-            .toBeGreaterThan(0)
+            .poll(
+              async () =>
+                (await aimsOf(host)).some((a) => /^Spellskite/.test(a.name) && a.tone === "mine"),
+              { timeout: 5_000 },
+            )
+            .toBe(true)
             .catch(() => undefined);
           if ((await told.count()) > 0)
             await host.screenshot({ path: join(SHOTS, "spell-choices-retarget.png") });
-          // The swing's frames, and whether it landed, are read when the
-          // game is done (the recorder keeps every frame): the game goes on
-          // at once, so the board's hold is what keeps the Bolt on screen.
+          // The pointers seen are read when the game is done (the recorder
+          // keeps every frame).
           swung = { said: heard, guestSaid: await saidOf(guest) };
           if ((await told.count()) > 0) await clickNow(told.locator(".gs-reveal-close"));
           continue;
@@ -277,34 +263,27 @@ test("Arc Lightning's split stands at its ripples, blue-violet; Spellskite swing
             await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 8 });
             await page.waitForTimeout(700);
             const id = await idOf(arcOnStack);
-            const beams = page.locator(`[data-line="target"][data-from="${id}"]`);
-            // Both beams drawn (the Ogre's and the host's), each with its share.
+            // Spec 0190: both targets wear the pointer, each with its share.
             await expect
-              .poll(
-                () => page.locator(`[data-line="target"][data-from="${id}"] [data-share]`).count(),
-                {
-                  timeout: 10_000,
-                },
-              )
+              .poll(() => page.locator("[data-pointer] [data-share]").count(), {
+                timeout: 10_000,
+              })
               .toBe(2)
               .catch(() => undefined);
-            const toOgre = beams.filter({ has: page.locator("[data-share]") });
-            const seat = await page.evaluate(
-              () => document.querySelector(".gs-seat-viewer")?.getAttribute("data-seat") ?? "",
+            const pointers = await page.evaluate(() =>
+              [...document.querySelectorAll<HTMLElement>("[data-pointer]")].map((m) => {
+                const card = m.parentElement?.querySelector<HTMLElement>("button[data-object-id]");
+                const life = m.closest(".gs-life");
+                return {
+                  on: life
+                    ? `life:${life.closest(".gs-seat-viewer") ? "viewer" : "opponent"}`
+                    : (card?.dataset.objectId ?? ""),
+                  tone: m.dataset.pointer ?? "",
+                  share: m.querySelector("[data-share]")?.getAttribute("data-share") ?? null,
+                };
+              }),
             );
-            const shareAt = (to: string) =>
-              page
-                .locator(`[data-line="target"][data-from="${id}"][data-to="${to}"] [data-share]`)
-                .first()
-                .getAttribute("data-share", { timeout: 2_000 })
-                .catch(() => null);
-            const ogreTo = (
-              await toOgre.evaluateAll((els) =>
-                els
-                  .map((e) => e.getAttribute("data-to") ?? "")
-                  .filter((t) => t.startsWith("card:")),
-              )
-            )[0];
+            const ogreTo = pointers.find((m) => m.on.startsWith("card:"))?.on;
             hostOgre = ogreTo ?? "";
             // The pointed-at target lifts on its own render (P11 test sweep,
             // habit 3): waited for before the one read below, which checks it.
@@ -314,13 +293,12 @@ test("Arc Lightning's split stands at its ripples, blue-violet; Spellskite swing
               .catch(() => undefined);
             await host.screenshot({ path: join(SHOTS, "spell-choices-arc-pointed.png") });
             arc = {
-              beams: await beams.count(),
+              beams: await page.locator(`[data-line="target"][data-from="${id}"]`).count(),
               ogre: ogreTo,
-              ogreShare: ogreTo ? await shareAt(ogreTo) : null,
-              playerShare: await shareAt(`player:${seat}`),
-              tones: await page
-                .locator(`[data-line="target"][data-from="${id}"] [data-tone]`)
-                .evaluateAll((els) => [...new Set(els.map((e) => e.getAttribute("data-tone")))]),
+              ogreShare: pointers.find((m) => m.on === ogreTo)?.share ?? null,
+              playerShare: pointers.find((m) => m.on === "life:viewer")?.share ?? null,
+              onShield: pointers.some((m) => m.on === "life:viewer"),
+              tones: [...new Set(pointers.map((m) => m.tone))],
               lifted: await page
                 .locator('[data-lifted="true"]')
                 .evaluateAll((els) => els.map((e) => e.getAttribute("data-object-id"))),
@@ -337,13 +315,17 @@ test("Arc Lightning's split stands at its ripples, blue-violet; Spellskite swing
         if (isHost && reanimateCast && !reanimate && (await reOnStack.count()) > 0) {
           await page.waitForTimeout(900);
           const id = await idOf(reOnStack);
-          const line = page.locator(`[data-line="target"][data-from="${id}"]`).first();
-          // Polled, not read once: the other player's spell lands later since
-          // spec 0106's pace (CI 2026-11-20 read the line before it had its
-          // target), so wait for the aim itself.
+          // Spec 0190: no beam; what it aims at is the card peeking out
+          // wearing the pointer. Polled, not read once: the other player's
+          // spell lands later since spec 0106's pace (CI 2026-11-20 read
+          // before it had its target), so wait for the aim itself.
           let to: string | null = null;
           for (let i = 0; i < 40 && !to; i++) {
-            to = await line.getAttribute("data-to", { timeout: 250 }).catch(() => null);
+            to = await page
+              .locator("[data-peek-of]")
+              .first()
+              .getAttribute("data-peek-of", { timeout: 250 })
+              .catch(() => null);
             if (!to) await page.waitForTimeout(150);
           }
           // Once it has risen out of the tile (its rise is 450 ms, paced to
@@ -381,16 +363,17 @@ test("Arc Lightning's split stands at its ripples, blue-violet; Spellskite swing
                 return { x: r.x, y: r.y, width: r.width, height: r.height };
               };
               const peeks = to ? [...document.querySelectorAll(`[data-peek-of="${to}"]`)] : [];
-              const line = document.querySelector(`[data-line="target"][data-from="${id}"]`);
+              const beams = document.querySelectorAll(`[data-line="target"][data-from="${id}"]`);
               return {
                 peek: peeks.length,
-                sight: peeks.reduce(
-                  (n, el) => n + el.querySelectorAll('[data-sight="true"]').length,
-                  0,
+                pointer: peeks.flatMap((el) =>
+                  [...el.querySelectorAll<HTMLElement>("[data-pointer]")].map(
+                    (m) => m.dataset.pointer ?? "",
+                  ),
                 ),
                 peekBox: box(peeks[0] ?? null),
                 tile: box(document.querySelector('[data-zone-tile="viewer:graveyard"]')),
-                end: line?.getAttribute("data-end") ?? null,
+                beams: beams.length,
               };
             },
             { to, id },
@@ -438,9 +421,15 @@ test("Arc Lightning's split stands at its ripples, blue-violet; Spellskite swing
           if (/Arc Lightning/.test(label)) {
             const chosen = await page.locator('[data-chosen-target="true"]').count();
             if (chosen === 0 && (await theirOgre.count()) > 0) await realClick(page, theirOgre);
-            else if (chosen === 1 && (await theirLife.count()) > 0)
+            else if (chosen === 1 && (await theirLife.count()) > 0) {
+              // Spec 0190: the Ogre it has chosen wears the gold pointer.
+              chosenPointer = await page
+                .locator('.bf-slot:has(button[data-chosen-target="true"]) [data-pointer]')
+                .first()
+                .getAttribute("data-pointer", { timeout: 2_000 })
+                .catch(() => null);
               await realClick(page, theirLife);
-            else if ((await done.count()) > 0) await clickUnlessCombat(done, SPLIT);
+            } else if ((await done.count()) > 0) await clickUnlessCombat(done, SPLIT);
             else
               await clickUnlessCombat(
                 panel.locator(".gs-win li button, .gs-question li button"),
@@ -591,19 +580,21 @@ test("Arc Lightning's split stands at its ripples, blue-violet; Spellskite swing
       }
     }
 
-    if (swung) {
-      swung["swings"] = await swingsOf(host);
-      swung["landed"] = await landedOf(host);
-    }
+    if (swung) swung["aims"] = await aimsOf(host);
     console.log(`step 1 (Arc Lightning, the host's page): ${JSON.stringify(arc)}`);
     console.log(`step 2 (Spellskite, the host's page): ${JSON.stringify(swung)}`);
     console.log(`step 3 (Reanimate, the host's page): ${JSON.stringify(reanimate)}`);
     expect(arc, "the host pointed at the guest's Arc Lightning").not.toBeNull();
-    // Item 4: a gold 2 at the Ogre's ripple, a gold 1 at the host's shield.
-    expect(arc!["ogreShare"], "2 at the Ogre's ripple").toBe("2");
-    expect(arc!["playerShare"], "1 at the host's shield").toBe("1");
-    // Item 7: the guest's beams, blue-violet, on the host's page.
-    expect(arc!["tones"], "the other player's beams are blue-violet").toEqual(["theirs"]);
+    // Spec 0190: the guest's chosen Ogre wore the gold pointer while it chose.
+    expect(chosenPointer, "the chosen Ogre wears the gold pointer").toBe("mine");
+    // Spec 0190: no beam; the pointer on the Ogre and above the host's shield.
+    expect(arc!["beams"], "no beam from the stack card").toBe(0);
+    expect(arc!["onShield"], "the pointer above the host's life shield").toBe(true);
+    // Item 4: a 2 beside the Ogre's pointer, a 1 beside the shield's.
+    expect(arc!["ogreShare"], "2 beside the Ogre's pointer").toBe("2");
+    expect(arc!["playerShare"], "1 beside the shield's pointer").toBe("1");
+    // Item 7 / 0190: the guest's pointers, magenta, on the host's page.
+    expect(arc!["tones"], "the other player's pointers are magenta").toEqual(["theirs"]);
     // Item 9: its target lifts; nothing fades.
     expect(arc!["lifted"], "the Ogre, its target, lifts").toContain(arc!["ogre"]);
     expect(arc!["faded"], "nothing dims").toBe(0);
@@ -616,31 +607,14 @@ test("Arc Lightning's split stands at its ripples, blue-violet; Spellskite swing
     // Spec 0172 (Decision 30): who and the card on the WHO line, the sentence without the name.
     expect(swung!["said"]).toMatch(/\S+ · Spellskite/);
     expect(swung!["said"]).toContain("Changed your Lightning Bolt's target to Spellskite.");
-    const swings = swung!["swings"] as { to: string; key: string; at: string; f: number }[];
-    expect(swings.length, "the Bolt's beam swung (frames drawn mid-swing)").toBeGreaterThan(0);
+    // Spec 0190: no beam to swing; the Bolt's pointer moved to Spellskite,
+    // gold on the host's page (the host's Bolt).
+    const aims = swung!["aims"] as { on: string; name: string; tone: string; f: number }[];
     expect(
-      swings.some((s) => Number(s.at) > 0 && Number(s.at) < 1),
-      "frames were drawn part-way through the swing",
+      aims.some((a) => /^Spellskite/.test(a.name) && a.tone === "mine"),
+      "the Bolt's gold pointer came to Spellskite",
     ).toBe(true);
-    // The host could not answer: the board was held until the swing played
-    // through, the Bolt still on the stack (owner 2026-11-18). Seen as the
-    // beam at rest on Spellskite -- the same line, on the board or fading
-    // out as the Bolt resolves -- after the last swing frame. Not the largest
-    // progress sampled: a swing that lands draws its resting beam on the
-    // same frame (progress 1 is never drawn), so its last swing frame is
-    // one frame short of the end, and on CI's slower or stalled frames that
-    // was 0.83 for a swing that did land (CI 9d9b399, run 44489458035).
-    // Cut short (the Bolt resolving first), the line fades out mid-swing.
-    // A line that goes keeps its last look as it fades (no key then): only
-    // the frames drawn on the board count.
-    const drawn = swings.filter((s) => s.key !== "");
-    const landed = swung!["landed"] as { to: string; key: string; f: number }[];
-    const last = drawn[drawn.length - 1]!;
-    expect(
-      landed.filter((l) => l.key === last.key && l.to === last.to && l.f > last.f),
-      "the swing played through before the Bolt resolved (its beam came to rest on Spellskite)",
-    ).toHaveLength(1);
-    expect(new Set(drawn.map((s) => s.key)).size, "one beam element throughout").toBe(1);
+    expect(await host.locator("[data-swing]").count(), "nothing swings").toBe(0);
     const guestSaid = swung!["guestSaid"] as string[];
     expect(
       guestSaid.filter((s) => s.includes("changed")),
@@ -650,7 +624,8 @@ test("Arc Lightning's split stands at its ripples, blue-violet; Spellskite swing
     expect(reanimate, "the host saw the guest's Reanimate").not.toBeNull();
     expect(reanimate!["to"], "Reanimate aims at the host's Ogre").toBe(hostOgre);
     expect(reanimate!["peek"], "the Ogre peeks out of the Graveyard tile").toBe(1);
-    expect(reanimate!["sight"], "wearing the corners").toBe(1);
+    expect(reanimate!["pointer"], "wearing the magenta pointer").toEqual(["theirs"]);
+    expect(reanimate!["beams"], "no beam to the tile").toBe(0);
     const tile = reanimate!["tile"] as { x: number; y: number; width: number; height: number };
     const peek = reanimate!["peekBox"] as { x: number; y: number; width: number; height: number };
     expect(

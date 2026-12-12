@@ -86,10 +86,10 @@ describe("F-0171-B one colour, one meaning (Decisions 25 and 26)", () => {
     expect(BOARD).not.toMatch(/--rim: var\(--c-gold/);
   });
 
-  it("the other player's beam, strike and corners are magenta; nothing is periwinkle", () => {
+  it("the other player's beam, strike and target pointer are magenta; nothing is periwinkle", () => {
     expect(THEIRS_BEAM.body).toBe(COLOUR.theirs);
     expect(THEIRS_BEAM.flow).toBe(COLOUR.theirsCore);
-    expect(rule(BOARD, ".bf-sight-theirs .bf-sight-over")).toContain("var(--c-theirs)");
+    expect(rule(BOARD, ".bf-tpointer-theirs")).toContain("--pointer: var(--c-theirs);");
     expect(Object.values(COLOUR)).not.toContain("#8f9cff");
   });
 

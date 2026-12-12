@@ -1006,12 +1006,6 @@
   stroke-dashoffset: 1;
   animation: bf-line-draw calc(300ms * var(--pa-pace, 1)) cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
 }
-/* Spec 0181 (Decision 46 E3 A) -- every stack item's arrow is drawn: the
-   one in focus (pointed at, else the front) bright, the rest faint. Never
-   eased: pointing brightens it at once (Decision 46 E2 B, no fades). */
-.bf-line-faint {
-  opacity: 0.35;
-}
 .bf-line-thread {
   opacity: 0;
   animation: bf-line-thread calc(300ms * var(--pa-pace, 1)) ease-out forwards;
@@ -1164,27 +1158,6 @@
 }
 .bf-tab-preview[data-off="true"] {
   display: none;
-}
-/* Spec 0066, item 2 -- the stud a stack card's arrows leave from: a small
-   gold diamond on its left edge, at the picture. */
-.bf-stack-stud {
-  position: absolute;
-  left: 0;
-  top: 45%;
-  width: calc(var(--card-h) * 0.04);
-  height: calc(var(--card-h) * 0.05);
-  translate: -50% -50%;
-  background: var(--c-gold-81b);
-  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
-  filter: drop-shadow(0 0 2px rgb(var(--c-gold-96c-rgb) / 90%));
-  pointer-events: none;
-  animation: bf-stud-in calc(160ms * var(--pa-pace, 1)) ease-out both;
-}
-@keyframes bf-stud-in {
-  from {
-    opacity: 0;
-    scale: 0.4;
-  }
 }
 /* Spec 0188 (Decision 56, Canvas 14 A) -- the blue tether that ties each
    blocked attacker to the blockers in line with it: a short line from each
@@ -1394,7 +1367,7 @@
 }
 .bf-stack-tag {
   position: absolute;
-  /* Spec 0181b -- over the sight corners of a targeted stack card (.bf-sight,
+  /* Spec 0181b -- over the outline of a targeted stack card (.bf-tpointer,
      inside-low): its number is never half hidden. */
   z-index: var(--inside-high);
   right: 100%;
@@ -1641,56 +1614,80 @@
   }
 }
 
-/* Spec 0088 (owner Q5 C) -- what a spell or ability on the stack targets
-   wears four still gold corners just outside it, like a sight (Sight.tsx);
-   "you can pick this" keeps its gold breath. Never animated: they read with
-   motion turned down and without colour. The canvas's numbers on its
-   135-high card: 15 px outside each edge, 24 px arms, a 4 px pale-gold
-   stroke over an 8 px dark one. (Until 0088 a target breathed gold too.) */
-.bf-sight {
+/* Spec 0190 (Phase 12 Decision 62, Canvas 18 D "pointer above") -- what the
+   stack item in focus targets (and what you have chosen for your own spell)
+   wears a small glowing arrow bobbing just above it, pointing down, and a
+   thin outline round it, in the item's owner's colour: gold yours, magenta
+   theirs (spec 0181's stack edges: --c-gold-edge, --c-theirs). It replaced
+   spec 0088's four sight corners and the beam's ripple. The canvas's numbers
+   on its 128-high card (TargetPointer.tsx): a 22 x 14 arrow, its point 10 px
+   above the card, bobbing 5 px every 1.4 s; a 2 px outline. Spec 0090's
+   rule: the glow is a still drop shadow and only transform animates. */
+.bf-tpointer {
+  --pointer: var(--c-gold-edge);
+  /* The arrow's own scale: the card's height, at most a table card's and a
+     little (a close-up drawn larger keeps a small arrow); on a stack card
+     scaled up to be read, its scale undone (--tp-scale, TargetPointer.tsx). */
+  --tp-h: calc(min(var(--card-h), 160px) / var(--tp-scale, 1));
   position: absolute;
-  inset: calc(var(--card-h) * -0.1111);
+  inset: 0;
   z-index: var(--inside-low);
   pointer-events: none;
 }
-.bf-sight svg {
+.bf-tpointer-theirs {
+  --pointer: var(--c-theirs);
+}
+.bf-tpointer-outline {
   position: absolute;
-  width: calc(var(--card-h) * 0.1778);
-  height: calc(var(--card-h) * 0.1778);
+  inset: 0;
+  border-radius: calc(var(--card-h) * 0.045);
+  box-shadow: 0 0 0 calc(2px / var(--tp-scale, 1)) var(--pointer);
+}
+.bf-tpointer-arrow {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + var(--tp-h) * 0.0781);
+  width: calc(var(--tp-h) * 0.1719);
+  height: calc(var(--tp-h) * 0.1094);
+  margin-left: calc(var(--tp-h) * -0.0859);
+  /* Over every mark on the card's own top edge. */
+  z-index: var(--inside-high);
+  will-change: transform;
+  animation: bf-tpointer-bob calc(1400ms * var(--pa-pace, 1)) ease-in-out infinite;
+}
+.bf-tpointer-arrow svg {
+  display: block;
+  width: 100%;
+  height: 100%;
   overflow: visible;
+  fill: var(--pointer);
+  filter: drop-shadow(0 0 calc(var(--tp-h) * 0.039) var(--pointer));
 }
-.bf-sight-tl {
-  left: 0;
-  top: 0;
+@keyframes bf-tpointer-bob {
+  50% {
+    transform: translateY(calc(var(--tp-h) * -0.039));
+  }
 }
-.bf-sight-tr {
-  right: 0;
-  top: 0;
-  transform: rotate(90deg);
+/* Spec 0100, item 4 -- its share of divided damage, beside the arrow. */
+.bf-tpointer-share {
+  position: absolute;
+  left: calc(50% + var(--tp-h) * 0.11);
+  bottom: calc(100% + var(--tp-h) * 0.06);
+  z-index: var(--inside-high);
+  min-width: 1.4em;
+  padding: 0 4px;
+  border: 1.5px solid var(--pointer);
+  border-radius: 999px;
+  background: var(--c-moss-3);
+  color: var(--c-white);
+  font: 700 var(--pa-size-sm) / 1.3 var(--pa-card);
+  text-align: center;
 }
-.bf-sight-br {
-  right: 0;
-  bottom: 0;
-  transform: rotate(180deg);
-}
-.bf-sight-bl {
-  left: 0;
-  bottom: 0;
-  transform: rotate(270deg);
-}
-.bf-sight-under,
-.bf-sight-over {
-  fill: none;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.bf-sight-under {
-  stroke: var(--c-moss-3);
-  stroke-width: 8;
-}
-.bf-sight-over {
-  stroke: var(--c-gold-88c);
-  stroke-width: 4;
+@media (prefers-reduced-motion: reduce) {
+  /* Spec 0190 (Decision 62) -- with reduced motion the arrow does not bob. */
+  .bf-tpointer-arrow {
+    animation: none;
+  }
 }
 
 .bf-effects {
@@ -1753,7 +1750,6 @@
   .bf-ripple-ring,
   .bf-ripple-spark,
   .bf-tab-preview,
-  .bf-stack-stud,
   .bf-stack-slot {
     animation: none;
   }
@@ -3714,11 +3710,6 @@ img.bf-makes-pip {
   visibility: hidden;
 }
 
-/* Spec 0100, item 7 (combat Q2 A, reworked) -- the other player's corners:
-   the same shape, magenta (spec 0171, Decision 25; was blue-violet). */
-.bf-sight-theirs .bf-sight-over {
-  stroke: var(--c-theirs);
-}
 /* Item 7 -- yours: a slow glint running down the beam; theirs: soft motes
    drifting along it. Only opacity animates in CSS; the travel is the SVG's. */
 .bf-beam-glint-dot {

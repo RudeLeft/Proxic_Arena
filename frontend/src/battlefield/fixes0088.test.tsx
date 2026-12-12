@@ -23,7 +23,7 @@ import { anchors, fateMs, MOVE_MS, paced } from "./motion";
 import { DISCARD_MS, SHOW_MS, SHOW_RISE_MS, SHOW_SCALE, besideTile } from "./graves";
 import { ROWS, layoutOf, openReports } from "./reports";
 import { RevealTray } from "./RevealTray";
-import { SIGHT_ARM, SIGHT_OUT } from "./Sight";
+import { POINTER_GAP, POINTER_H, POINTER_W } from "./TargetPointer";
 import {
   TOP_HOLD_MS,
   TOP_RISE_MS,
@@ -750,9 +750,10 @@ describe("F-0088-D · the top card's place and its rise and show", () => {
   });
 });
 
-// --- F-0088-E: targeted wears the sight corners -------------------------------------------------------
+// --- F-0088-E: targeted wears the pointer (spec 0190; was the sight corners) -------------------------------------------------------
 
-describe("F-0088-E · targeted: four still corners; pickable: the breath", () => {
+// Spec 0190 (Decision 62): the corners became the pointer above the card.
+describe("F-0088-E · targeted: the pointer (0190, was four still corners); pickable: the breath", () => {
   let entered = 0;
   const bear = (id: string, name = "Grizzly Bears"): BoardCard => ({
     id,
@@ -800,37 +801,38 @@ describe("F-0088-E · targeted: four still corners; pickable: the breath", () =>
     />
   );
 
-  it("Murder's target wears the corners; the other creature none", () => {
+  it("Murder's target wears the pointer; the other creature none", () => {
     const c = render(board()).container;
     const target = c.querySelector(`[data-object-id="${ids[0]}"]`)!.closest(".bf-slot")!;
     const other = c.querySelector(`[data-object-id="${ids[1]}"]`)!.closest(".bf-slot")!;
-    expect(target.querySelector('[data-sight="true"]')).toBeTruthy();
-    expect(target.querySelectorAll(".bf-sight svg")).toHaveLength(4);
-    expect(other.querySelector('[data-sight="true"]')).toBeNull();
+    expect(target.querySelector('[data-pointer="theirs"]')).toBeTruthy();
+    expect(target.querySelectorAll("[data-pointer-arrow] svg")).toHaveLength(1);
+    expect(other.querySelector("[data-pointer]")).toBeNull();
   });
 
-  it("while Alice picks a target for her Bolt: corners on the Bears, the breath on what she may pick", () => {
+  it("while Alice picks a target for her Bolt: the pointer on the Bears, the breath on what she may pick", () => {
     const c = render(board(new Set(ids))).container;
     const target = c.querySelector<HTMLElement>(`[data-object-id="${ids[0]}"]`)!;
     const other = c.querySelector<HTMLElement>(`[data-object-id="${ids[1]}"]`)!;
     // Both may be picked: both breathe.
     expect(target.className).toContain("bf-choosable");
     expect(other.className).toContain("bf-choosable");
-    // Only the one Murder aims at wears the sight.
-    expect(target.closest(".bf-slot")!.querySelector('[data-sight="true"]')).toBeTruthy();
-    expect(other.closest(".bf-slot")!.querySelector('[data-sight="true"]')).toBeNull();
+    // Only the one Murder aims at wears the pointer.
+    expect(target.closest(".bf-slot")!.querySelector("[data-pointer]")).toBeTruthy();
+    expect(other.closest(".bf-slot")!.querySelector("[data-pointer]")).toBeNull();
     expect(target.getAttribute("aria-label")).toContain("targeted");
   });
 
-  it("the corners are still (no animation, with or without reduce motion), drawn just outside the card", () => {
+  it("the pointer is no script animation (its bob is CSS, spec 0190), and is drawn with reduce motion too", () => {
     const c = render(board()).container;
-    const sight = c.querySelector<HTMLElement>('[data-sight="true"]')!;
-    expect(calls.some((a) => sight.contains(a.element))).toBe(false);
-    // The canvas's numbers on its 135-high card: 15 out, 24-long arms.
-    expect(SIGHT_OUT).toBeCloseTo(15 / 135, 5);
-    expect(SIGHT_ARM).toBeCloseTo(24 / 135, 5);
+    const pointer = c.querySelector<HTMLElement>("[data-pointer]")!;
+    expect(calls.some((a) => pointer.contains(a.element))).toBe(false);
+    // Canvas 18 D's numbers on its 128-high card: a 22 x 14 arrow, 10 px above it.
+    expect(POINTER_W).toBeCloseTo(22 / 128, 5);
+    expect(POINTER_H).toBeCloseTo(14 / 128, 5);
+    expect(POINTER_GAP).toBeCloseTo(10 / 128, 5);
     still = true;
     const quiet = render(board()).container;
-    expect(quiet.querySelector('[data-sight="true"]')).toBeTruthy();
+    expect(quiet.querySelector("[data-pointer]")).toBeTruthy();
   });
 });

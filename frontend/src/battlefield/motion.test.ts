@@ -708,7 +708,6 @@ const PACE_TABLE: Record<string, Record<string, PaceClass>> = {
     SHUFFLE_AFTER_MS: "move",
     TETHERS_GONE_MS: "limit",
     LINE_OUT_MS: "move",
-    SWING_MS: "move",
     RESOLVE_MS: "move",
     FAN_GONE_MS: "limit",
     FAN_AFTER_LAND_MS: "wait",
@@ -724,8 +723,8 @@ const PACE_TABLE: Record<string, Record<string, PaceClass>> = {
     PAUSE_SHAKE_MS: "wait",
     LANDING_BEAT_MS: "wait",
     THEIR_SPELL_HOLD_MS: "derived",
-    SWING_HOLD_MS: "limit",
     SWEEP_MS: "move",
+    RETARGET_HOLD_MS: "limit",
     HANDOFF_MS: "move",
     FREE_RISE_CAP_MS: "limit",
     // Spec 0174 (E0 0.1) -- the flight goes after a painted frame, or this at most.
@@ -1045,7 +1044,7 @@ const UNPACED: [string, string, number][] = [
   ["restart.ts", "RESTART_WAIT_MS", 30_000],
   ["Board.tsx", "SPELL_WAIT_MS", 6500],
   ["GameScreen.tsx", "RESPONSE_WINDOW_MS", 5000],
-  ["GameScreen.tsx", "SWING_HOLD_MS", 1500],
+  ["GameScreen.tsx", "RETARGET_HOLD_MS", 1200],
   ["catchUp.ts", "CATCH_UP_LIMIT_MS", 6000],
 ];
 

@@ -82,32 +82,38 @@ function board(stack: StackView[], extra: Partial<Parameters<typeof Board>[0]> =
     />
   );
 }
-// Spec 0181 (E3 A) -- the Bolt already on the stack has its own arrow now
-// (faint): these read the arriving card's lines only.
-const BOLT = "stack:1>";
 const lines = (c: Element, kind: string) =>
-  [...c.querySelectorAll(`[data-line="${kind}"]`)]
-    .map((g) => `${g.getAttribute("data-from")}>${g.getAttribute("data-to")}`)
-    .filter((l) => !l.startsWith(BOLT));
+  [...c.querySelectorAll(`[data-line="${kind}"]`)].map(
+    (g) => `${g.getAttribute("data-from")}>${g.getAttribute("data-to")}`,
+  );
+// Spec 0190 (Decision 62) -- no beam from a stack card: what wears the pointer.
+const pointed = (c: Element) =>
+  [...c.querySelectorAll<HTMLElement>("[data-pointer]")]
+    .map(
+      (p) =>
+        p.parentElement!.querySelector<HTMLElement>("button[data-object-id]")!.dataset.objectId,
+    )
+    .sort();
 const shock = s8.stack[0]!; // Shock at White Knight (card:202), on top
 const bolt = s8.stack[1]!;
 
-describe("arrows wait for their card (F-0066-A)", () => {
-  it("your cast: no arrow while the card flies, then it draws from the card", () => {
+// Spec 0190 (Decision 62): no arrow at all from a stack card; the target's
+// pointer never runs ahead of the table (HID-005) -- not while the card is
+// still hidden on its way.
+describe("arrows wait for their card (F-0066-A; no arrows since 0190)", () => {
+  it("your cast: no pointer while the card flies hidden, then on its target; never an arrow", () => {
     vi.useFakeTimers();
     const view = render(board([bolt]));
     view.rerender(board([shock, bolt], { hiddenStack: shock.id, quietStack: new Set([shock.id]) }));
     expect(lines(view.container, "target")).toEqual([]);
-    expect(view.container.querySelectorAll("[data-stud]")).toHaveLength(1); // the Bolt's
-    // Landed: the card shows (it does not slide in again), fading in from
-    // the flight (160 ms); then its arrow draws.
+    expect(pointed(view.container)).toEqual([]);
+    expect(view.container.querySelectorAll("[data-stud]")).toHaveLength(0);
     view.rerender(board([shock, bolt], { hiddenStack: null, quietStack: new Set([shock.id]) }));
-    expect(lines(view.container, "target")).toEqual([]);
     act(() => {
       vi.advanceTimersByTime(LANDED_FADE_MS + 4);
     });
-    expect(lines(view.container, "target")).toEqual([`${shock.id}>card:202`]);
-    expect(view.container.querySelectorAll("[data-stud]")).toHaveLength(2);
+    expect(lines(view.container, "target")).toEqual([]);
+    expect(pointed(view.container)).toEqual(["card:202"]);
   });
 
   it("the other player's cast is hidden on the stack while it turns over, is held and flies too", () => {
@@ -130,7 +136,7 @@ describe("arrows wait for their card (F-0066-A)", () => {
     expect(castOnItsWay(null, null, "card:77", "card:77")).toBe(null);
   });
 
-  it("a trigger rises out of its card to the stack; its arrow waits until it has arrived", async () => {
+  it("a trigger rises out of its card to the stack; no arrow, its target's pointer shows as it rises", async () => {
     vi.useFakeTimers();
     const trigger: StackView = {
       id: "stack:9",
@@ -145,9 +151,10 @@ describe("arrows wait for their card (F-0066-A)", () => {
     calls.length = 0;
     view.rerender(board([trigger, bolt]));
     const c = view.container;
-    // No arrow (nor thread back to the Angel) from a card still on its way.
+    // No arrow (nor thread back to the Angel); the Emperor wears the pointer.
     expect(lines(c, "target")).toEqual([]);
     expect(lines(c, "source")).toEqual([]);
+    expect(pointed(c)).toEqual(["card:215"]);
     const slot = c.querySelector('[data-object-id="stack:9"]')!.closest<HTMLElement>(".bf-slot")!;
     expect(slot.dataset.rising).toBe("true");
     expect(slot.style.animation).toBe("none"); // not the pop-in
@@ -175,12 +182,13 @@ describe("arrows wait for their card (F-0066-A)", () => {
       rise.finish();
       await Promise.resolve();
     });
-    expect(lines(c, "target")).toEqual(["stack:9>card:215"]);
+    expect(lines(c, "target")).toEqual([]);
+    expect(pointed(c)).toEqual(["card:215"]);
     // Spec 0189 (Decision 61): no thread back to the Angel, ever.
     expect(lines(c, "source")).toEqual([]);
   });
 
-  it("a stack card with no card to rise from slides in; its arrow waits for that", () => {
+  it("a stack card with no card to rise from slides in; no arrow, before or after", () => {
     vi.useFakeTimers();
     const view = render(board([bolt]));
     view.rerender(board([shock, bolt]));
@@ -188,10 +196,11 @@ describe("arrows wait for their card (F-0066-A)", () => {
     act(() => {
       vi.advanceTimersByTime(STACK_IN_MS + 20);
     });
-    expect(lines(view.container, "target")).toEqual([`${shock.id}>card:202`]);
+    expect(lines(view.container, "target")).toEqual([]);
+    expect(pointed(view.container)).toEqual(["card:202"]);
   });
 
-  it("with reduced motion nothing rises, and the arrow is not held back", () => {
+  it("with reduced motion nothing rises, and the pointer is not held back", () => {
     vi.useFakeTimers();
     reduced = true;
     const view = render(board([bolt]));
@@ -199,7 +208,8 @@ describe("arrows wait for their card (F-0066-A)", () => {
     act(() => {
       vi.advanceTimersByTime(20);
     });
-    expect(lines(view.container, "target")).toEqual([`${shock.id}>card:202`]);
+    expect(lines(view.container, "target")).toEqual([]);
+    expect(pointed(view.container)).toEqual(["card:202"]);
     expect(view.container.querySelectorAll("[data-rising]")).toHaveLength(0);
   });
 });

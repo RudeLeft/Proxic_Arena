@@ -86,6 +86,7 @@ export const LEVEL = Object.freeze({
   dim: LAYER.light + 150,
   mergeBurst: LAYER.light + 300,
   // raised cards
+  /** A card picked to attack or block; a card wearing the target pointer (spec 0190). */
   marked: LAYER.raised,
   /** A meld partner flying in, under the host and its old face. */
   mergePartner: LAYER.raised + 199,

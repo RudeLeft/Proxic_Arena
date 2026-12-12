@@ -2,8 +2,8 @@
 
 // Spec 0181 (Phase 12 Standard 5 items 5 and 6; Decision 46 E3 A and its
 // magenta side answer, Decision 47 E4 a) -- the readable pile and the plaque:
-// F-0181-A the magenta edge, F-0181-B each strip's words, F-0181-C every
-// item's arrow (focus bright, the rest faint, nothing moves on pointing),
+// F-0181-A the magenta edge, F-0181-B each strip's words, F-0181-C (since
+// spec 0190 no arrows; nothing moves on pointing),
 // F-0181-D the plaque, F-0181-E "+N" for what does not fit. The real-click
 // game is `e2e/match-stack-read.spec.ts` (F-0181-F).
 
@@ -164,38 +164,38 @@ describe("F-0181-B · each strip says whose it is and what it aims at", () => {
   });
 });
 
-describe("F-0181-C · every item's arrow, the focused one bright", () => {
-  it("each item with a target has its stud and arrow; only the front's is bright", () => {
+// Spec 0190 (Phase 12 Decision 62) overturned 0181's "every item's arrow":
+// no stack card draws a beam or a stud; the focused item's targets wear the
+// pointer (fixes0190.test.tsx). Pointing still moves nothing.
+describe("F-0181-C · no item's arrow (0190); pointing moves nothing", () => {
+  it("no arrow and no stud on any item; the front's target wears the pointer", () => {
     const c = render(board(pile)).container;
-    const from = (sel: string) =>
-      [...c.querySelectorAll(`[data-line="target"]${sel}`)].map((l) => l.getAttribute("data-from"));
-    expect(from(":not(.bf-line-faint)")).toEqual(["stack:14"]);
-    expect(new Set(from(".bf-line-faint"))).toEqual(new Set(["stack:13", "stack:12", "stack:2"]));
-    expect(c.querySelectorAll("[data-stud]")).toHaveLength(4);
-    // The bright one is drawn last: over the faint ones.
-    const all = from("");
-    expect(all[all.length - 1]).toBe("stack:14");
+    expect(c.querySelectorAll('[data-line="target"]')).toHaveLength(0);
+    expect(c.querySelectorAll("[data-stud]")).toHaveLength(0);
+    expect(slotOf(c, "stack:13").querySelector('[data-pointer="theirs"]')).not.toBeNull();
   });
 
-  it("pointing at a lower strip brightens its arrow; no card moves or comes forward, nothing fades", () => {
+  it("pointing at a lower strip moves the pointer to its target; no card moves or comes forward, nothing fades", () => {
     const c = render(board(pile)).container;
     const before = pile.map((s) => {
       const slot = slotOf(c, s.id);
       return [slot.style.transform, slot.style.zIndex, slot.style.opacity];
     });
-    fireEvent.pointerEnter(c.querySelector('[data-object-id="stack:12"]')!);
+    fireEvent.pointerEnter(c.querySelector('[data-object-id="stack:2"]')!);
+    expect(slotOf(c, "stack:13").querySelector("[data-pointer]")).toBeNull();
     expect(
-      [...c.querySelectorAll('[data-line="target"]:not(.bf-line-faint)')].map((l) =>
-        l.getAttribute("data-from"),
-      ),
-    ).toEqual(["stack:12"]);
+      c
+        .querySelector('button[data-object-id="card:202"]')!
+        .closest(".bf-slot")!
+        .querySelector('[data-pointer="theirs"]'),
+    ).not.toBeNull();
     expect(
       pile.map((s) => {
         const slot = slotOf(c, s.id);
         return [slot.style.transform, slot.style.zIndex, slot.style.opacity];
       }),
     ).toEqual(before);
-    expect(c.querySelectorAll("[data-stud]")).toHaveLength(4);
+    expect(c.querySelectorAll('[data-line="target"]')).toHaveLength(0);
   });
 });
 

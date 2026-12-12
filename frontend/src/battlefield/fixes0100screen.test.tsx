@@ -4,19 +4,22 @@
 // real game screen, its socket replaced, handed the boards the worker sends:
 //
 //  F-0100-D  Meren's end-step trigger on Llanowar Elves (card:28) in Alice's
-//            graveyard: the beam runs to the Graveyard tile, the Elves peek
-//            out of it with the corners, and opening the pile shows the
-//            corners on them there -- on both seats.
+//            graveyard: the Elves peek out of the Graveyard tile wearing the
+//            pointer (no beam since spec 0190), and opening the pile shows
+//            the pointer on them there -- on both seats.
 //  F-0100-F  Bob's Curse on Alice: a tab on Alice's plate, the card still in
 //            Bob's rows; the tab glows when its trigger rises.
 //  F-0100-C  the screen's part of item 1 and the close-up: the X medallion
 //            on the card flying to the stack; "X is 6", the modes and the
 //            extra costs in the close-up.
 //  item 9    the life shield follows the stack entry pointed at, not the
-//            front one.
-//  item 8    a spell's target changed: the next board waits for the beam's
-//            swing.
+//            front one; F-0190-F its pointer above the shield in the item's
+//            owner's colour, gold on a player you chose.
+//  item 8    a spell's target changed: the board is held RETARGET_HOLD_MS so
+//            its pointer is seen on the new target (spec 0190: no swing).
 
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { act, fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { EMPTY_LOBBY, type MatchView } from "../lobby";
@@ -43,7 +46,7 @@ vi.mock("../shell/LobbyConnection", () => ({
   useLobbyConnection: () => ({ lobby: EMPTY_LOBBY, setLobby: () => {}, send: () => {} }),
 }));
 
-const { GameScreen } = await import("./GameScreen");
+const { GameScreen, RETARGET_HOLD_MS } = await import("./GameScreen");
 
 type Recorded = {
   element: Element;
@@ -188,7 +191,7 @@ describe("F-0100-D · Meren's trigger on a card in Alice's graveyard", () => {
     [1, "u-1"],
     [2, "u-2"],
   ] as const)
-    it(`seat ${seat}: a beam to the Graveyard tile, the peek card with corners, corners in the opened pile`, () => {
+    it(`seat ${seat}: no beam; the peek card and the opened pile wear the pointer`, () => {
       const c = open(me);
       send(state(seat, { battlefield: [meren], graveyard: [elves] }));
       send(state(seat, { battlefield: [meren], graveyard: [elves], stack: [trigger] }));
@@ -197,28 +200,23 @@ describe("F-0100-D · Meren's trigger on a card in Alice's graveyard", () => {
         vi.advanceTimersByTime(30_000);
       });
       send(state(seat, { battlefield: [meren], graveyard: [elves], stack: [trigger] }));
-      const line = c.querySelector<SVGGElement>('[data-line="target"][data-to="card:28"]');
-      expect(line).toBeTruthy();
+      expect(c.querySelector('[data-line="target"]')).toBeNull();
       const peek = c.querySelector<HTMLElement>('[data-peek-of="card:28"]')!;
       expect(peek).toBeTruthy();
-      expect(peek.querySelector('[data-sight="true"]')).toBeTruthy();
-      // The beam ends just over the peek card, by the tile.
-      const end = line!.dataset.end!.split(",").map(Number);
-      const top = parseFloat(peek.style.top);
-      const left = parseFloat(peek.style.left);
-      const w = parseFloat(peek.style.width);
-      expect(Math.abs(end[0]! - (left + w / 2))).toBeLessThan(2);
-      expect(end[1]!).toBeLessThan(top);
+      // Alice's (seat 1's) trigger: gold on her screen, magenta on Bob's.
+      expect(peek.querySelector("[data-pointer]")!.getAttribute("data-pointer")).toBe(
+        seat === 1 ? "mine" : "theirs",
+      );
       // It peeks out of the tile of the side it lies on.
       const tile = c.querySelector<HTMLElement>(
         `[data-zone-tile="${seat === 1 ? "viewer" : "opponent"}:graveyard"]`,
       )!;
       expect(tile).toBeTruthy();
-      // Open the pile: the Elves wear the corners there too.
+      // Open the pile: the Elves wear the pointer there too.
       fireEvent.click(tile);
       const shown = c.querySelector<HTMLElement>('.gs-ztray-card[data-aimed="true"]')!;
       expect(shown).toBeTruthy();
-      expect(shown.querySelector('[data-sight="true"]')).toBeTruthy();
+      expect(shown.querySelector("[data-pointer]")).toBeTruthy();
       expect(shown.getAttribute("aria-label")).toContain("Llanowar Elves");
     });
 });
@@ -386,14 +384,44 @@ describe("item 9 · the life shield follows the stack card pointed at", () => {
     send(state(1, { phase: "MAIN1", battlefield: [bears], stack: [murder, shock] }));
     const shield = () => c.querySelector<HTMLElement>('.gs-seat[data-seat="1"] .gs-life')!;
     expect(shield().className).not.toContain("gs-targeted");
+    expect(shield().querySelector("[data-pointer]")).toBeNull();
     fireEvent.pointerEnter(c.querySelector<HTMLElement>('[data-object-id="stack:7"]')!);
     expect(shield().className).toContain("gs-targeted");
+    // Spec 0190 (F-0190-F): Bob's Shock -- the magenta pointer above Alice's shield.
+    expect(shield().className).toContain("gs-targeted-theirs");
+    expect(shield().querySelector("[data-pointer]")!.getAttribute("data-pointer")).toBe("theirs");
+    expect(shield().querySelector("[data-pointer] [data-pointer-arrow]")).toBeTruthy();
+  });
+
+  it("F-0190-F: Alice's own Shock at Bob, in front: a gold pointer above Bob's shield, none on hers", () => {
+    const c = open("u-1");
+    const shock = {
+      id: "stack:7",
+      kind: "spell",
+      source: "card:71",
+      controller: 1,
+      name: "Shock",
+      description: "Shock",
+      targets: [{ player: 2 }],
+    };
+    send(state(1, { phase: "MAIN1", stack: [shock] }));
+    const shield = (seat: number) =>
+      c.querySelector<HTMLElement>(`.gs-seat[data-seat="${seat}"] .gs-life`)!;
+    expect(shield(2).querySelector("[data-pointer]")!.getAttribute("data-pointer")).toBe("mine");
+    expect(shield(2).className).not.toContain("gs-targeted-theirs");
+    expect(shield(1).querySelector("[data-pointer]")).toBeNull();
+    // The shield's outline and the pointer's look: no pulsing glow any more.
+    const css = readFileSync(join(process.cwd(), "src", "battlefield", "game.css"), "utf8");
+    expect(css).not.toMatch(/gs-life-targeted/);
+    expect(css).toMatch(
+      /\.gs-life\.gs-targeted-theirs \.gs-life-shield \{\s*filter: drop-shadow\(0 0 0\.5px var\(--c-theirs\)\)/,
+    );
   });
 });
 
-// --- item 8 (owner 2026-11-18): the board is held for the swing -------------------------------------
+// --- item 8 (owner 2026-11-18; spec 0190): held so the pointer is seen on the new target ---
 
-describe("item 8 · a spell's target changed: the next board waits for the swing", () => {
+describe("item 8 · a spell's target changed: held while its pointer shows the new target (0190)", () => {
   const goblin = card("card:30", 2, "Goblin Guide", { power: 2, toughness: 2 });
   const skite = card("card:22", 2, "Spellskite", { power: 0, toughness: 4 });
   const bolt = (target: string) => ({
@@ -426,33 +454,20 @@ describe("item 8 · a spell's target changed: the next board waits for the swing
     return () => c.querySelector('[data-object-id="stack:5"]');
   };
 
-  it("the Bolt stays on the stack, its beam swinging, until it lands; then the board moves on", () => {
+  it("the Bolt stays on the stack, its gold pointer on Spellskite, no swing; then the board moves on", () => {
     const c = open("u-1");
     const bolted = boards(c);
     expect(bolted(), "held: the Bolt still on the stack").toBeTruthy();
-    const swing = c.querySelector("[data-swing]");
-    expect(swing, "its beam swings to Spellskite").toBeTruthy();
-    // It lands (its clock finishes): the held board goes, the Bolt resolves.
-    const clock = animations.find((a) => a.element === swing)!.animation!;
+    expect(c.querySelector("[data-swing]"), "no beam to swing").toBeNull();
+    const skiteSlot = c.querySelector('button[data-object-id="card:22"]')!.closest(".bf-slot")!;
+    expect(skiteSlot.querySelector('[data-pointer="mine"]'), "your Bolt's pointer").not.toBeNull();
     act(() => {
-      vi.advanceTimersByTime(600);
+      vi.advanceTimersByTime(RETARGET_HOLD_MS - 200);
     });
-    expect(bolted(), "still held while it swings").toBeTruthy();
-    expect(c.querySelector('.gs-seat[data-seat="2"]')).toBeTruthy();
-    act(() => (clock.onfinish as unknown as () => void)());
+    expect(bolted(), "still held").toBeTruthy();
     act(() => {
-      vi.advanceTimersByTime(600);
+      vi.advanceTimersByTime(800);
     });
-    expect(bolted()).toBeNull();
-  });
-
-  it("never held longer than SWING_HOLD_MS", () => {
-    const c = open("u-1");
-    const bolted = boards(c);
-    expect(bolted()).toBeTruthy();
-    act(() => {
-      vi.advanceTimersByTime(1_500);
-    });
-    expect(bolted()).toBeNull();
+    expect(bolted(), "the board moved on: the Bolt resolved").toBeNull();
   });
 });

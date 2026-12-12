@@ -5,19 +5,17 @@
 // worker's snapshots (match.ts's parser, then fromSnapshot):
 //
 //  F-0100-C  X medallion on the stack card; the modes as the card's text (the
-//            chosen lit, the rest struck through); a number at each ripple
-//            (divided damage only); a doubled beam (kicked), a grey beam to
-//            the caster's graveyard (evoked), a fan of beams with corners on
-//            all (overloaded).
-//  F-0100-E  the other player's beams blue-violet, yours gold; a target that
-//            changes swings the same beam element and ends on the new target;
-//            pointing at a stack card lifts its source and targets and dims
-//            nothing (no card's opacity or filter changes).
-//  item 5    a target in a graveyard: the beam to the tile and the card
-//            peeking out of it, with the corners (the game screen's half is
+//            chosen lit, the rest struck through); divided damage's number
+//            beside each target's pointer. Since spec 0190 (Decision 62) no
+//            beam at all: kicked, evoked and overloaded draw none (the
+//            pointer goes on all an overload hits).
+//  F-0100-E  the pointer's colour: the other player's magenta, yours gold; a
+//            new target simply moves it (no swing since 0190); pointing at a
+//            stack card lifts its source and targets and dims nothing.
+//  item 5    a target in a graveyard: the card peeking out of its tile,
+//            wearing the pointer (the game screen's half is
 //            fixes0100screen.test.tsx).
-
-import { act, fireEvent, render } from "@testing-library/react";
+import { fireEvent, render } from "@testing-library/react";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -25,7 +23,7 @@ import { EMPTY_MATCH, reduceMatch, type Snapshot } from "../match";
 import { Board, peekBox, type PiledCard, type StackView } from "./Board";
 import { boardFromSnapshot } from "./fromSnapshot";
 import { geometry } from "./layout";
-import { anchors, paced } from "./motion";
+import { anchors } from "./motion";
 
 const size = { width: 1920, height: 1080 };
 type Clock = { element: Element; options: KeyframeAnimationOptions; animation: Animation };
@@ -167,10 +165,11 @@ function draw(
 }
 const slotOf = (c: HTMLElement, id: string) =>
   c.querySelector<HTMLElement>(`[data-object-id="${id}"]`)!.closest<HTMLElement>(".bf-slot")!;
-// Spec 0181 (E3 A): the beams in focus (the rest are drawn faint).
-const beams = (c: HTMLElement) => [
-  ...c.querySelectorAll<SVGGElement>('[data-line="target"]:not(.bf-line-faint)'),
-];
+// Spec 0190 (Decision 62): no beam from a stack card; its targets wear the pointer.
+const beams = (c: HTMLElement) => [...c.querySelectorAll<SVGGElement>('[data-line="target"]')];
+/** The pointer on a card's slot (or null), and its colour. */
+const pointerOn = (c: HTMLElement, id: string) =>
+  slotOf(c, id).querySelector<HTMLElement>("[data-pointer]");
 
 // --- F-0100-C ------------------------------------------------------------------------------------
 
@@ -231,7 +230,7 @@ describe("F-0100-C · what the caster chose, on the spell", () => {
     expect(c.querySelectorAll(".bf-mode-off")).toHaveLength(0);
   });
 
-  it("Arc Lightning 2 / 1: a gold 2 at the Ogre's ripple, a gold 1 at Alice's shield", () => {
+  it("Arc Lightning 2 / 1: a 2 beside the Ogre's pointer (Alice's shield's 1 is the game screen's)", () => {
     const { data } = boardOf({
       stack: [
         spell("stack:4", "Arc Lightning", 2, {
@@ -244,14 +243,13 @@ describe("F-0100-C · what the caster chose, on the spell", () => {
     });
     expect(data.stack[0]!.shares).toEqual({ [OGRE.id]: 2, "player:1": 1 });
     const c = render(draw(data)).container;
-    const byTo = new Map(beams(c).map((b) => [b.dataset.to, b]));
-    expect(byTo.get(OGRE.id)!.querySelector("[data-share]")!.getAttribute("data-share")).toBe("2");
-    expect(byTo.get("player:1")!.querySelector("[data-share]")!.getAttribute("data-share")).toBe(
-      "1",
+    expect(beams(c)).toHaveLength(0);
+    expect(pointerOn(c, OGRE.id)!.querySelector("[data-share]")!.getAttribute("data-share")).toBe(
+      "2",
     );
   });
 
-  it("Fireball split between two creatures (Decided 2): its medallion, no number on any beam", () => {
+  it("Fireball split between two creatures (Decided 2): its medallion, both wear the pointer, no number", () => {
     const { data } = boardOf({
       stack: [
         spell("stack:4", "Fireball", 2, {
@@ -261,12 +259,14 @@ describe("F-0100-C · what the caster chose, on the spell", () => {
       ],
     });
     const c = render(draw(data)).container;
-    expect(beams(c)).toHaveLength(2);
+    expect(beams(c)).toHaveLength(0);
+    expect(pointerOn(c, OGRE.id)).toBeTruthy();
+    expect(pointerOn(c, ANGEL.id)).toBeTruthy();
     expect(c.querySelector("[data-share]")).toBeNull();
     expect(c.querySelector('.bf-xmed[data-x="8"]')).toBeTruthy();
   });
 
-  it("kicked Burst Lightning: the beam to the Angel is doubled (two strands)", () => {
+  it("kicked Burst Lightning: no doubled beam (spec 0190); the Angel wears the pointer", () => {
     const { data } = boardOf({
       stack: [
         spell("stack:4", "Burst Lightning", 2, {
@@ -276,27 +276,23 @@ describe("F-0100-C · what the caster chose, on the spell", () => {
       ],
     });
     const c = render(draw(data)).container;
-    const [beam] = beams(c);
-    expect(beam!.querySelector('[data-doubled="true"]')).toBeTruthy();
-    expect(beam!.querySelectorAll(".bf-beam-body")).toHaveLength(2);
+    expect(beams(c)).toHaveLength(0);
+    expect(c.querySelector("[data-doubled]")).toBeNull();
+    expect(pointerOn(c, ANGEL.id)).toBeTruthy();
   });
 
-  it("overloaded Cyclonic Rift (no targets): a beam fanned to each card it hits, corners on all", () => {
+  it("overloaded Cyclonic Rift (no targets): no fan of beams; the pointer on all it hits", () => {
     const hits = [OGRE.id, ANGEL.id, BEARS.id];
     const { data } = boardOf({
       stack: [spell("stack:4", "Cyclonic Rift", 2, { extra: ["overloaded"], hits })],
     });
     const c = render(draw(data)).container;
-    expect(
-      beams(c)
-        .map((b) => b.dataset.to)
-        .sort(),
-    ).toEqual([...hits].sort());
-    for (const id of hits) expect(slotOf(c, id).querySelector('[data-sight="true"]')).toBeTruthy();
-    expect(slotOf(c, GOBLIN.id).querySelector('[data-sight="true"]')).toBeNull();
+    expect(beams(c)).toHaveLength(0);
+    for (const id of hits) expect(pointerOn(c, id)!.dataset.pointer).toBe("theirs");
+    expect(pointerOn(c, GOBLIN.id)).toBeNull();
   });
 
-  it("an overload of twenty: at most six beams drawn, corners on every one", () => {
+  it("an overload of twenty: no beams, the pointer on every one", () => {
     const many = Array.from({ length: 20 }, (_, i) => row(`card:${100 + i}`, 1, `Bear ${i}`));
     const s = snap(1, {
       battlefield: many,
@@ -309,27 +305,26 @@ describe("F-0100-C · what the caster chose, on the spell", () => {
     });
     const data = boardFromSnapshot(s, s);
     const c = render(draw(data)).container;
-    expect(beams(c).length).toBeLessThanOrEqual(6);
-    expect(c.querySelectorAll('.bf-slot [data-sight="true"]').length).toBeGreaterThanOrEqual(6);
+    expect(beams(c)).toHaveLength(0);
+    // One per drawn card (a pile of like bears is one card on the table).
+    expect(c.querySelectorAll(".bf-slot [data-pointer]").length).toBe(
+      c.querySelectorAll('.bf-slot button[data-zone]:not([data-zone="stack"])').length,
+    );
   });
 
-  it("evoked Mulldrifter: a grey beam from the stack card to Bob's own graveyard tile", () => {
+  it("evoked Mulldrifter: no grey beam to Bob's graveyard (spec 0190; the close-up says Evoked)", () => {
     const { data } = boardOf({
       stack: [spell("stack:4", "Mulldrifter", 2, { extra: ["evoked"] })],
     });
     const c = render(draw(data)).container;
-    const [beam] = beams(c);
-    expect(beam!.dataset.to).toBe("pile:2:graveyard");
-    expect(beam!.querySelector('[data-tone="grey"]')).toBeTruthy();
-    const end = beam!.dataset.end!.split(",").map(Number);
-    const tile = anchors(geometry(size))["opponent:graveyard"];
-    expect(Math.hypot(end[0]! - tile.x, end[1]! - tile.y)).toBeLessThan(60);
+    expect(c.querySelectorAll("[data-line]")).toHaveLength(0);
+    expect(c.querySelector('[data-tone="grey"]')).toBeNull();
   });
 });
 
 // --- item 5 (the Board's half) ---------------------------------------------------------------------
 
-describe("item 5 · a target in a graveyard: the beam to the tile, the card peeking out", () => {
+describe("item 5 · a target in a graveyard: the card peeking out, wearing the pointer (no beam, 0190)", () => {
   const wurm: PiledCard = {
     id: "card:28",
     seat: 1,
@@ -349,20 +344,21 @@ describe("item 5 · a target in a graveyard: the beam to the tile, the card peek
     );
 
   for (const seat of [1, 2])
-    it(`seat ${seat}: the beam ends on the peek card at its tile; the card wears the corners`, () => {
+    it(`seat ${seat}: the card peeks out at its tile, wearing the pointer; no beam`, () => {
       const { data } = reanimate(seat);
       const c = render(draw(data, seat, new Map([[wurm.id, wurm]]))).container;
-      const [beam] = beams(c);
-      expect(beam!.dataset.to).toBe("card:28");
+      expect(beams(c)).toHaveLength(0);
       const peek = c.querySelector<HTMLElement>('[data-peek-of="card:28"]')!;
       expect(peek).toBeTruthy();
-      expect(peek.querySelector('[data-sight="true"]')).toBeTruthy();
+      // Bob's (seat 2's) Reanimate: magenta on Alice's screen, gold on his.
+      expect(peek.querySelector("[data-pointer]")!.getAttribute("data-pointer")).toBe(
+        seat === 1 ? "theirs" : "mine",
+      );
       const g = geometry(size);
       const tile = anchors(g)[`${seat === 1 ? "viewer" : "opponent"}:graveyard`];
       const box = peekBox(tile, g);
-      const end = beam!.dataset.end!.split(",").map(Number);
-      expect(Math.abs(end[0]! - (box.x + box.w / 2))).toBeLessThan(2);
-      expect(end[1]!).toBeLessThan(box.y);
+      expect(parseFloat(peek.style.left)).toBeCloseTo(box.x, 0);
+      expect(parseFloat(peek.style.top)).toBeCloseTo(box.y, 0);
       // 0.8 of a table card, its name readable (the canvas's PEEK, owner 2026-11-18).
       expect(parseFloat(peek.style.height)).toBeCloseTo(g.cardH * 0.8, 0);
       // On the table, not under the rail: wholly left of it, at the tile's height.
@@ -374,22 +370,23 @@ describe("item 5 · a target in a graveyard: the beam to the tile, the card peek
       expect(rise).toBeTruthy();
     });
 
-  it("a face-down exiled card: the beam ends on the tile, no peek card", () => {
+  it("a face-down exiled card: no beam, no peek card", () => {
     const { data } = boardOf({
       exile: [row("card:28", 1, "Face-down", { faceDown: true, known: false })],
       stack: [spell("stack:4", "Some Spell", 2, { targets: [{ object: "card:28" }] })],
     });
     const hidden = { ...wurm, zone: "exile" as const, faceDown: true };
     const c = render(draw(data, 1, new Map([[hidden.id, hidden]]))).container;
-    expect(beams(c)).toHaveLength(1);
+    expect(beams(c)).toHaveLength(0);
     expect(c.querySelector("[data-peek-of]")).toBeNull();
   });
 });
 
 // --- F-0100-E ------------------------------------------------------------------------------------
 
-describe("F-0100-E · whose beam, a beam that swings, pointing lifts", () => {
-  it("Bob's Murder is blue-violet with blue-violet corners; Alice's Bolt is gold with a glint", () => {
+// Spec 0190 (Decision 62): no beams, so no swing; whose it is shows in the pointer's colour.
+describe("F-0100-E · whose pointer, a new target, pointing lifts", () => {
+  it("Bob's Murder: a magenta pointer on the Bears; Alice's Bolt: a gold one on the Goblin", () => {
     const { data } = boardOf({
       stack: [
         spell("stack:5", "Lightning Bolt", 1, { targets: [{ object: GOBLIN.id }] }),
@@ -397,126 +394,28 @@ describe("F-0100-E · whose beam, a beam that swings, pointing lifts", () => {
       ],
     });
     const c = render(draw(data)).container;
-    // The front (Alice's Bolt) shows: gold, a glint, gold corners on the Goblin.
-    expect(beams(c)[0]!.querySelector('[data-tone="mine"]')).toBeTruthy();
-    expect(beams(c)[0]!.querySelector('[data-glint="true"]')).toBeTruthy();
-    expect(
-      slotOf(c, GOBLIN.id).querySelector("[data-sight-tone]")!.getAttribute("data-sight-tone"),
-    ).toBe("mine");
-    // Point at Bob's Murder: blue-violet, motes, blue-violet corners on the Bears.
-    const murder = c.querySelector<HTMLElement>('[data-object-id="stack:4"]')!;
-    fireEvent.pointerEnter(murder);
-    const [beam] = beams(c);
-    expect(beam!.dataset.from).toBe("stack:4");
-    expect(beam!.querySelector('[data-tone="theirs"]')).toBeTruthy();
-    expect(beam!.querySelector('[data-motes="true"]')).toBeTruthy();
-    // Spec 0171 (Decision 25): magenta, was blue-violet #8f9cff.
-    expect(beam!.querySelector(".bf-beam-body")!.getAttribute("stroke")).toBe("#ff4fb3");
-    expect(
-      slotOf(c, BEARS.id).querySelector("[data-sight-tone]")!.getAttribute("data-sight-tone"),
-    ).toBe("theirs");
+    expect(beams(c)).toHaveLength(0);
+    // The front (Alice's Bolt): gold on the Goblin, nothing on the Bears.
+    expect(pointerOn(c, GOBLIN.id)!.dataset.pointer).toBe("mine");
+    expect(pointerOn(c, BEARS.id)).toBeNull();
+    // Point at Bob's Murder: magenta on the Bears, the Goblin's goes.
+    fireEvent.pointerEnter(c.querySelector<HTMLElement>('[data-object-id="stack:4"]')!);
+    expect(pointerOn(c, BEARS.id)!.dataset.pointer).toBe("theirs");
+    expect(pointerOn(c, GOBLIN.id)).toBeNull();
   });
 
-  it("with motion turned down: no glint and no motes", () => {
-    still = true;
-    const { data } = boardOf({
-      stack: [spell("stack:5", "Lightning Bolt", 1, { targets: [{ object: GOBLIN.id }] })],
-    });
-    const c = render(draw(data)).container;
-    expect(c.querySelector("[data-glint]")).toBeNull();
-  });
-
-  it("Spellskite takes the Bolt: one beam element swings to Spellskite, the corners ride it, then land", () => {
+  it("Spellskite takes the Bolt: the pointer moves to Spellskite; nothing swings, nothing holds", () => {
     const bolt = (target: string) =>
       boardOf({
         stack: [spell("stack:5", "Lightning Bolt", 1, { targets: [{ object: target }] })],
       });
     const view = render(draw(bolt(GOBLIN.id).data));
-    const before = beams(view.container);
-    expect(before).toHaveLength(1);
-    expect(before[0]!.dataset.to).toBe(GOBLIN.id);
+    expect(pointerOn(view.container, GOBLIN.id)).toBeTruthy();
     view.rerender(draw(bolt(SKITE.id).data));
-    const after = beams(view.container);
-    expect(after).toHaveLength(1);
-    // The same element, not a leave-and-redraw.
-    expect(after[0]).toBe(before[0]);
-    expect(after[0]!.dataset.to).toBe(SKITE.id);
-    const swing = after[0]!.querySelector<SVGGElement>("[data-swing]")!;
-    expect(swing).toBeTruthy();
-    // The corners ride the beam's end: none on Spellskite until it lands.
-    expect(after[0]!.querySelector(".bf-swing-sight")).toBeTruthy();
-    expect(slotOf(view.container, SKITE.id).querySelector('[data-sight="true"]')).toBeNull();
-    expect(view.container.querySelector("[data-line-leaving]")).toBeNull();
-    // Its clock is a Web Animation of SWING_MS (a click hurries it); it lands.
-    const clock = clocks.find((k) => k.element === swing)!;
-    expect(Number(clock.options.duration)).toBe(paced(400));
-    act(() => (clock.animation.onfinish as unknown as () => void)());
-    expect(slotOf(view.container, SKITE.id).querySelector('[data-sight="true"]')).toBeTruthy();
-    expect(beams(view.container)[0]).toBe(before[0]);
-    expect(beams(view.container)[0]!.querySelector("[data-swing]")).toBeNull();
-  });
-
-  it("the Bolt under Spellskite's ability (its beam not shown): when the ability resolves, it swings from the Goblin", () => {
-    const ability = {
-      id: "stack:6",
-      kind: "ability",
-      source: SKITE.id,
-      controller: 2,
-      name: "Spellskite",
-      description: "Change a target of target spell or ability to Spellskite.",
-      targets: [{ object: "stack:5" }],
-    };
-    const under = boardOf({
-      stack: [ability, spell("stack:5", "Lightning Bolt", 1, { targets: [{ object: GOBLIN.id }] })],
-    });
-    const view = render(draw(under.data));
-    // Only the ability's beam shows (to the Bolt).
-    expect(beams(view.container).map((b) => b.dataset.from)).toEqual(["stack:6"]);
-    const after = boardOf({
-      stack: [spell("stack:5", "Lightning Bolt", 1, { targets: [{ object: SKITE.id }] })],
-    });
-    view.rerender(draw(after.data));
-    const [bolt] = beams(view.container);
-    expect(bolt!.dataset.to).toBe(SKITE.id);
-    expect(bolt!.querySelector("[data-swing]")).toBeTruthy();
-  });
-
-  it("the Bolt's new target arrives while the ability is still in front: it swings once the Bolt's beam shows", () => {
-    // The real game (F-0100-G): a board with the Bolt already aiming at
-    // Spellskite while Spellskite's ability is still in front of it, then the
-    // ability gone. The Bolt's beam was never drawn at Spellskite before.
-    const ability = {
-      id: "stack:6",
-      kind: "ability",
-      source: SKITE.id,
-      controller: 2,
-      name: "Spellskite",
-      description: "Change a target of target spell or ability to Spellskite.",
-      targets: [{ object: "stack:5" }],
-    };
-    const bolt = (target: string) =>
-      spell("stack:5", "Lightning Bolt", 1, { targets: [{ object: target }] });
-    const view = render(draw(boardOf({ stack: [bolt(GOBLIN.id)] }).data));
-    view.rerender(draw(boardOf({ stack: [ability, bolt(GOBLIN.id)] }).data));
-    view.rerender(draw(boardOf({ stack: [ability, bolt(SKITE.id)] }).data));
-    // The Bolt's beam is not drawn while the ability is in front.
-    expect(beams(view.container).some((b) => b.dataset.from === "stack:5")).toBe(false);
-    view.rerender(draw(boardOf({ stack: [bolt(SKITE.id)] }).data));
-    const [line] = beams(view.container);
-    expect(line!.dataset.to).toBe(SKITE.id);
-    expect(line!.querySelector("[data-swing]")).toBeTruthy();
-  });
-
-  it("with motion turned down: no swing; the beam simply points at the new target", () => {
-    still = true;
-    const bolt = (target: string) =>
-      boardOf({
-        stack: [spell("stack:5", "Lightning Bolt", 1, { targets: [{ object: target }] })],
-      });
-    const view = render(draw(bolt(GOBLIN.id).data));
-    view.rerender(draw(bolt(SKITE.id).data));
-    expect(view.container.querySelector("[data-swing]")).toBeNull();
-    expect(beams(view.container)[0]!.dataset.to).toBe(SKITE.id);
+    expect(pointerOn(view.container, SKITE.id)).toBeTruthy();
+    expect(pointerOn(view.container, GOBLIN.id)).toBeNull();
+    expect(view.container.querySelector("[data-swing], .bf-swing-sight")).toBeNull();
+    expect(beams(view.container)).toHaveLength(0);
   });
 
   it("pointing at the Kavu's trigger lifts the Kavu (source) and the Angel (target); nothing dims", () => {

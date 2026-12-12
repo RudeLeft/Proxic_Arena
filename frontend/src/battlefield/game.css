@@ -2507,6 +2507,8 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   position: relative;
   width: 160px;
   height: 223px;
+  /* Spec 0190 -- the target pointer sizes itself off the card's height. */
+  --card-h: 223px;
   padding: 0;
   overflow: visible;
   border: none;
@@ -3368,11 +3370,37 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   background: var(--c-window-raised);
 }
 
-/* A spell on the stack targets this player: the life banner glows gold
-   (a drop-shadow, so the glow follows the banner's shape). */
-.gs-life.gs-targeted {
-  filter: drop-shadow(0 0 6px rgb(var(--c-gold-74-rgb) / 70%));
-  animation: gs-life-targeted 1.6s ease-in-out infinite;
+/* Spec 0190 (Phase 12 Decision 62, Canvas 18 D) -- a spell or ability on
+   the stack targets this player (or you chose them for your own spell): the
+   pointer bobs above the life shield (TargetPointer, sized as on a 96-high
+   card), and a thin outline follows the shield's own shape (still drop
+   shadows on its picture, nothing animated), in the item's owner's colour.
+   Until 0190 the whole banner pulsed a gold glow. Spec 0189's breathing
+   glow (choosable, not targeted) is its own. */
+.gs-life .bf-tpointer {
+  --card-h: 96px;
+}
+.gs-life .bf-tpointer-outline {
+  display: none;
+}
+.gs-life.gs-targeted .gs-life-shield,
+.gs-life.gs-chosen-target .gs-life-shield {
+  filter: drop-shadow(0 0 0.5px var(--c-gold-edge)) drop-shadow(0 0 0.5px var(--c-gold-edge))
+    drop-shadow(0 0 0.5px var(--c-gold-edge));
+}
+.gs-life.gs-targeted-theirs .gs-life-shield {
+  filter: drop-shadow(0 0 0.5px var(--c-theirs)) drop-shadow(0 0 0.5px var(--c-theirs))
+    drop-shadow(0 0 0.5px var(--c-theirs));
+}
+/* The player whose turn it is keeps their shield's light under the outline. */
+.gs-life-active.gs-targeted .gs-life-shield,
+.gs-life-active.gs-chosen-target .gs-life-shield {
+  filter: drop-shadow(0 0 0.5px var(--c-gold-edge)) drop-shadow(0 0 0.5px var(--c-gold-edge))
+    drop-shadow(0 0 4px rgb(var(--c-gold-81b-rgb) / 95%));
+}
+.gs-life-active.gs-targeted-theirs .gs-life-shield {
+  filter: drop-shadow(0 0 0.5px var(--c-theirs)) drop-shadow(0 0 0.5px var(--c-theirs))
+    drop-shadow(0 0 4px rgb(var(--c-gold-81b-rgb) / 95%));
 }
 /* Phase 9 Amendment 17: this player is already a chosen target. */
 .gs-life.gs-chosen-target {
@@ -3394,16 +3422,6 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   font: 700 var(--pa-size-xs) / 1.2 var(--pa-display);
   letter-spacing: 0.08em;
   pointer-events: none;
-}
-@keyframes gs-life-targeted {
-  50% {
-    filter: drop-shadow(0 0 12px rgb(var(--c-gold-88c-rgb) / 90%));
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .gs-life.gs-targeted {
-    animation: none;
-  }
 }
 
 /* Mana symbols close up: beside the name, and inside the card's text. */

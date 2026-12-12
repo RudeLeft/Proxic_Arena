@@ -47,7 +47,7 @@ import { PICTURE_M, inRail, type PictureSize } from "../pictureSizes";
 import { ownVoice, type OwnVoiceMode } from "../voice";
 import { BeltMark } from "../BeltMark";
 import { FitName } from "../FitName";
-import { Sight } from "./Sight";
+import { TargetPointer } from "./TargetPointer";
 import { extraWords } from "./SpellMarks";
 import {
   andList,
@@ -330,15 +330,12 @@ export const LANDING_BEAT_MS = 250; // not paced: a wait (spec 0106)
  */
 export const THEIR_SPELL_HOLD_MS = FLIP_MS + REVEAL_HOLD_MS + FLY_MS + LANDING_BEAT_MS;
 /**
- * Spec 0100, item 8 (owner 2026-11-18) -- the longest a board whose spell
- * changed target is held for its beam's swing (the stack card in front
- * resolving, 380 ms, then the 400 ms swing; the Board says when it lands).
+ * Spec 0100 item 8 (owner 2026-11-18), as spec 0190 left it -- how long a
+ * board whose spell changed target is held, so its target pointer is seen on
+ * the new target before the spell resolves on the next board (it was held
+ * for the beam's swing, at most 1500 ms; Decision 62 took the beam away).
  */
-const SWING_HOLD_MS = 1500; // not paced: a limit (spec 0106)
-/** Spec 0131 -- no card lit (W-17): one set, so a new question shows it without a new object. */
-const NONE_LIT: ReadonlySet<string> = new Set();
-/** Spec 0131 -- no card picked to discard. */
-const NO_PICKS: string[] = [];
+export const RETARGET_HOLD_MS = 1200; // not paced: a limit (spec 0106)
 
 /** Spec 0100, item 8 -- a stack entry on both boards aims at something new (as many targets, one changed). */
 export function retargeted(was: Snapshot, now: Snapshot): boolean {
@@ -349,6 +346,10 @@ export function retargeted(was: Snapshot, now: Snapshot): boolean {
     return entry.targets.some((t, i) => targetKey(t) !== targetKey(before.targets[i]!));
   });
 }
+/** Spec 0131 -- no card lit (W-17): one set, so a new question shows it without a new object. */
+const NONE_LIT: ReadonlySet<string> = new Set();
+/** Spec 0131 -- no card picked to discard. */
+const NO_PICKS: string[] = [];
 
 export function GameScreen({
   match,
@@ -585,33 +586,25 @@ export function GameScreen({
     return () => window.clearTimeout(timer);
   }, [turning]);
   // Spec 0100, item 8 (owner 2026-11-18) -- a spell's target changed: that
-  // board is held until its beam has swung (the Board says when it lands),
-  // so the swing is on screen before the spell resolves on the next board.
-  // At most SWING_HOLD_MS; never with motion turned down (no swing then).
-  const [swingHeld, setSwingHeld] = useState<Snapshot | null>(null);
+  // board is held RETARGET_HOLD_MS, so its pointer is seen on the new target
+  // before the spell resolves on the next board (spec 0190: no swing now;
+  // held with motion turned down too -- the pointer is still drawn).
+  const [retargetHeld, setRetargetHeld] = useState<Snapshot | null>(null);
   const lastLatest = useRef<Snapshot | null>(null);
   useEffect(() => {
     const was = lastLatest.current;
     lastLatest.current = latest;
-    if (was && latest && !motionOff() && !catchingRef.current && retargeted(was, latest)) {
+    if (was && latest && !catchingRef.current && retargeted(was, latest)) {
       // It is newer than any board still held for a spell to be seen.
       setHeld(null);
-      setSwingHeld(latest);
+      setRetargetHeld(latest);
     }
   }, [latest]);
-  const swingStarted = useRef(false);
-  const onSwinging = useCallback((on: boolean) => {
-    if (on) swingStarted.current = true;
-    else if (swingStarted.current) {
-      swingStarted.current = false;
-      setSwingHeld(null);
-    }
-  }, []);
   useEffect(() => {
-    if (!swingHeld) return undefined;
-    const timer = window.setTimeout(() => setSwingHeld(null), SWING_HOLD_MS);
+    if (!retargetHeld) return undefined;
+    const timer = window.setTimeout(() => setRetargetHeld(null), RETARGET_HOLD_MS);
     return () => window.clearTimeout(timer);
-  }, [swingHeld]);
+  }, [retargetHeld]);
   // Spec 0102, item 1 (owner, round 2 Q6 B) -- Karn restarted the game. Game
   // 1's last board is kept drawn (its restarting ability resolved) while the
   // other player's report window is open -- at most RESTART_HOLD_MS -- and
@@ -698,7 +691,7 @@ export function GameScreen({
     ? (restarting.sweep ?? restarting.held)
     : // Spec 0131 -- a held spell is never drawn once you are asked or the
       // table catches up (the effects above drop it a render later).
-      (dealRef.current?.board ?? swingHeld ?? (held && !askedNow && !catching ? held : latest));
+      (dealRef.current?.board ?? retargetHeld ?? (held && !askedNow && !catching ? held : latest));
   const board = useMemo(
     () => turnedRound(shownBoard, watching && flipped),
     [shownBoard, watching, flipped],
@@ -3156,7 +3149,6 @@ export function GameScreen({
             pileCards={pileCards}
             piled={piled}
             onStackFocus={setStackFocusId}
-            onSwinging={onSwinging}
             flyingOnto={flyingOnto}
             castFromHand={castFromHand}
             handLeft={
@@ -3268,6 +3260,7 @@ export function GameScreen({
               <Rail
                 catchingUp={catching ? { progress: catchUp.progress, onSkip: catchUp.skip } : null}
                 stackFocus={stackFocusId}
+                stackHidden={hiddenStack}
                 link={plateLink}
                 pauseAct={pauseActNode}
                 end={end}
@@ -4605,6 +4598,13 @@ interface PlateFacts {
   priority: boolean;
   /** The stack entry in focus targets this player. */
   targeted: boolean;
+  /**
+   * Spec 0190 (Decision 62) -- whose that entry is, for its pointer's colour
+   * above the life shield: "theirs" magenta, else gold (spec 0181's edges).
+   */
+  targetedBy: "mine" | "theirs";
+  /** Spec 0100, item 4 -- this player's share of its divided damage. */
+  targetShare: number | undefined;
   /** How many of this player's hand cards this viewer may see. */
   visibleHand: number;
   exiled: number;
@@ -4633,17 +4633,27 @@ function plateFacts(
   player: SnapshotPlayer,
   mine: boolean,
   stackFocus: string | null,
+  stackHidden: string | null = null,
 ): PlateFacts {
   const seat = player.seat;
   // The stack entry in focus targets this player: their life total glows
   // (owner 2026-10-21), as a targeted card does on the board. Spec 0100,
   // item 9: the entry pointed at (the Board's focus), else the front one.
-  const focused = board.stack.find((e) => e.id === stackFocus) ?? board.stack[0];
+  // Spec 0190 -- never ahead of the table: not while its card is hidden on its way.
+  const found = board.stack.find((e) => e.id === stackFocus) ?? board.stack[0];
+  const focused = found && found.id !== stackHidden ? found : undefined;
   return {
     spectator: board.spectator === true,
     active: board.activeSeat === seat,
     priority: board.prioritySeat === seat,
     targeted: (focused?.targets ?? []).some((t) => "player" in t && t.player === seat),
+    targetedBy:
+      focused?.controller !== undefined &&
+      focused.controller !== null &&
+      focused.controller !== board.seat
+        ? "theirs"
+        : "mine",
+    targetShare: focused?.shares?.[`player:${seat}`],
     visibleHand: board.otherHands.filter((card) => card.seat === seat).length,
     // Spec 0082 -- a spell prepared on a creature is drawn on it, not in the pile.
     exiled: exilePile(board).filter((card) => card.seat === seat).length,
@@ -4885,7 +4895,7 @@ function SeatBlockView({
         <button
           type="button"
           ref={lifeRef}
-          className={`gs-life${active ? " gs-life-active" : ""}${choosable ? " gs-choosable" : ""}${targeted ? " gs-targeted" : ""}${chosenTarget ? " gs-chosen-target" : ""}${lifeIsLong(life) ? " gs-life-long" : ""}${broken ? " gs-life-broken" : ""}`}
+          className={`gs-life${active ? " gs-life-active" : ""}${choosable ? " gs-choosable" : ""}${targeted ? " gs-targeted" : ""}${targeted && !chosenTarget && facts.targetedBy === "theirs" ? " gs-targeted-theirs" : ""}${chosenTarget ? " gs-chosen-target" : ""}${lifeIsLong(life) ? " gs-life-long" : ""}${broken ? " gs-life-broken" : ""}`}
           aria-label={`${player.name}, ${life} life${chosenTarget ? ", chosen as a target" : ""}${choosable ? ", can be chosen" : ""}`}
           data-life={life}
           data-object-id={id}
@@ -4921,6 +4931,15 @@ function SeatBlockView({
             )}
           </span>
           <span className="gs-life-n">{life}</span>
+          {/* Spec 0190 (Decision 62, Canvas 18 D) -- a target of the stack item
+              in focus, or one you have chosen: the pointer above the shield, in
+              the item's owner's colour (one you chose is yours: gold). */}
+          {(targeted || chosenTarget) && (
+            <TargetPointer
+              theirs={targeted && !chosenTarget && facts.targetedBy === "theirs"}
+              share={targeted && !chosenTarget ? facts.targetShare : undefined}
+            />
+          )}
           {/* Spec 0175 (Decision 36) -- chosen: the gold gem, never a word tag. */}
           {/* Spec 0177 -- or, while damage is dealt, the damage it takes (orange). */}
           {chosenGem !== null ? (
@@ -5435,6 +5454,7 @@ function Rail({
   discard = null,
   onDiscard,
   stackFocus = null,
+  stackHidden = null,
   resting = false,
 }: {
   /** P11-D6 (spec 0119, Q3 A) -- catching up after a stall: the sign, how far, and a skip. */
@@ -5443,6 +5463,8 @@ function Rail({
   resting?: boolean;
   /** Spec 0100, item 9 -- the stack entry whose beams show (the Board's focus). */
   stackFocus?: string | null;
+  /** Spec 0190 -- the stack card still hidden on its way: its target's pointer waits (HID-005). */
+  stackHidden?: string | null;
   board: Snapshot;
   question: Question | null;
   /** W-14 -- what the selected creatures can be pointed at. */
@@ -5773,7 +5795,7 @@ function Rail({
         <SeatBlock
           key={`seat-${them.seat}`}
           player={them}
-          facts={plateFacts(board, them, false, stackFocus)}
+          facts={plateFacts(board, them, false, stackFocus, stackHidden)}
           mine={false}
           link={link(them.seat)}
           end={plateEnd(end, them.seat)}
@@ -5800,7 +5822,7 @@ function Rail({
         <SeatBlock
           key={`seat-${me.seat}`}
           player={me}
-          facts={plateFacts(board, me, true, stackFocus)}
+          facts={plateFacts(board, me, true, stackFocus, stackHidden)}
           mine
           link={link(me.seat)}
           end={plateEnd(end, me.seat)}
@@ -7083,7 +7105,7 @@ export function ZoneViewer({
                     </span>
                   )}
                   {copies > 1 && <span className="gs-ztray-many">×{copies}</span>}
-                  {aimed?.ids.has(card.id) && <Sight theirs={aimed.theirs} />}
+                  {aimed?.ids.has(card.id) && <TargetPointer theirs={aimed.theirs} />}
                 </button>
                 {notes.length > 0 && <span className="gs-ztray-note">{notes.join(", ")}</span>}
               </li>

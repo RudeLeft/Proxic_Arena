@@ -8,7 +8,7 @@
 // the gap) on the board's clock, so a click hurries it (A-00).
 
 import { Breath } from "./Breath";
-import { Sight } from "./Sight";
+import { TargetPointer } from "./TargetPointer";
 import type { CSSProperties, ReactNode } from "react";
 import type { Box } from "./layout";
 import type { FanCard, FanMore, FanZone } from "./pileFan";
@@ -123,7 +123,7 @@ export function FanCardView({
         {face}
       </button>
       {breathes && <Breath />}
-      {sight && <Sight theirs={sight === "theirs"} />}
+      {sight && <TargetPointer theirs={sight === "theirs"} />}
       <span
         className={`bf-fan-sign bf-fan-sign-${card.zone}`}
         data-sign={card.zone}

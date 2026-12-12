@@ -258,9 +258,10 @@ describe("F-0108-A · a flyer, its glow, tabs and marks float as one piece", () 
     }
     // The card's glow right after the card (it follows the card's own movements).
     expect(card.nextElementSibling?.classList.contains("bf-breath")).toBe(true);
-    const corners = slot.querySelector(".bf-sight");
-    expect(corners).not.toBeNull();
-    expect(flight.contains(corners)).toBe(true);
+    // Spec 0190: the target pointer (was the gold corners) rides in it too.
+    const pointer = slot.querySelector("[data-pointer]");
+    expect(pointer).not.toBeNull();
+    expect(flight.contains(pointer)).toBe(true);
     // Hit areas unchanged: a click on the tab chooses the tab, on the card the card.
     fireEvent.click(
       slot.querySelector<HTMLElement>(`button.bf-tag[data-object-id="${PITCHFORK}"]`)!,

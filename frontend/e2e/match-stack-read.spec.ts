@@ -16,8 +16,10 @@
 // - every item is drawn, numbered 1-4, the other player's with the magenta
 //   edge and yours with the gold one (Decision 46's side answer);
 // - each strip says whose it is and what it aims at (E3 A);
-// - every item's arrow is drawn, one bright (the front) and three faint, each
-//   from its own stud (E3 A);
+// - no item draws an arrow or a stud (spec 0190, Decision 62; was E3 A's
+//   arrows): the front item's target -- the other Counterspell -- wears the
+//   pointer above it, gold on the page of the one whose Counterspell it is,
+//   magenta on the other (F-0190-G);
 // - the plaque under the stack: "Next: <whose> Counterspell, at <whose>
 //   Counterspell", then whose move it is: "Your turn to respond" with a white
 //   ring on the mover's page, "<name> may respond" on the other (E4 a);
@@ -84,7 +86,7 @@ const settled = async (page: Page) =>
     .locator(".bf-stack-slot")
     .evaluateAll((els) => els.every((e) => Number(getComputedStyle(e).opacity) > 0.99)));
 
-/** What a page shows of the pile: each item's words, edges, studs, beams, the plaque. */
+/** What a page shows of the pile: each item's words, edges, studs, beams, pointers, the plaque. */
 type Pile = {
   items: {
     id: string;
@@ -96,8 +98,10 @@ type Pile = {
     w: number;
   }[];
   studs: number;
-  bright: string[];
-  faint: string[];
+  /** Every stack beam's source (none since spec 0190). */
+  beams: string[];
+  /** Spec 0190 -- each target pointer: the card it is on, its colour, its arrow above the card. */
+  pointers: { on: string; tone: string; above: boolean; arrowColour: string }[];
   next: string;
   move: string | null;
   ring: boolean;
@@ -110,8 +114,6 @@ type Pile = {
   inPlaque: number;
   /** Stack numbers whose centre or corners show something else on top. */
   hiddenNumbers: string[];
-  /** The same look with 0181b's fix taken away (the probe's own proof). */
-  hiddenBefore: string[];
 };
 const pileOf = (page: Page): Promise<Pile> =>
   page.evaluate(() => {
@@ -130,10 +132,22 @@ const pileOf = (page: Page): Promise<Pile> =>
         };
       },
     );
-    const from = (sel: string) =>
-      [...document.querySelectorAll(`[data-line="target"]${sel}`)].map(
-        (l) => l.getAttribute("data-from") ?? "",
-      );
+    const beams = [...document.querySelectorAll('[data-line="target"]')].map(
+      (l) => l.getAttribute("data-from") ?? "",
+    );
+    const pointers = [...document.querySelectorAll<HTMLElement>("[data-pointer]")].map((m) => {
+      const card = m.parentElement!.querySelector<HTMLElement>("button[data-object-id]");
+      const arrow = m.querySelector("[data-pointer-arrow] svg")!;
+      const a = arrow.getBoundingClientRect();
+      const c = card?.getBoundingClientRect();
+      return {
+        on: card?.dataset["objectId"] ?? "",
+        tone: m.dataset["pointer"] ?? "",
+        // Its point a little above the card's top edge (the bob takes it up, never down).
+        above: !!c && a.bottom <= c.top + 1 && a.bottom >= c.top - 30,
+        arrowColour: getComputedStyle(arrow).fill,
+      };
+    });
     const move = document.querySelector(".bf-stack-move");
     // Spec 0181b -- the plaque's whole frame (both lines), kept clear of every arrow.
     const plaque = document.querySelector<HTMLElement>(".bf-stack-caption");
@@ -162,12 +176,12 @@ const pileOf = (page: Page): Promise<Pile> =>
       }
     }
     // Spec 0181b -- every number fully seen: its centre and four inset corners are its own.
-    // (Both the number and the sight corners take no clicks; for this look only,
-    // the number and the corners' strokes are made hit-testable.)
+    // (Both the number and the target pointer take no clicks; for this look
+    // only, the number and the pointer's parts are made hit-testable.)
     const probe = document.createElement("style");
     probe.textContent =
       ".bf-stack-tag, .bf-stack-tag * { pointer-events: auto !important; }" +
-      " .bf-sight svg, .bf-sight path { pointer-events: visiblePainted !important; }";
+      " .bf-tpointer-arrow, .bf-tpointer-arrow * { pointer-events: auto !important; }";
     document.head.append(probe);
     const hiddenNow = () =>
       [...document.querySelectorAll<HTMLElement>(".bf-stack-n")]
@@ -187,19 +201,12 @@ const pileOf = (page: Page): Promise<Pile> =>
         })
         .map((n) => n.textContent ?? "");
     const hiddenNumbers = hiddenNow();
-    // The probe's own proof: with the number put back under the corners (as
-    // before 0181b), it finds the targeted item's number hidden.
-    const undo = document.createElement("style");
-    undo.textContent = ".bf-stack-tag { z-index: auto !important; }";
-    document.head.append(undo);
-    const hiddenBefore = hiddenNow();
-    undo.remove();
     probe.remove();
     return {
       items,
       studs: document.querySelectorAll("[data-stud]").length,
-      bright: from(":not(.bf-line-faint)"),
-      faint: from(".bf-line-faint"),
+      beams,
+      pointers,
       next: document.querySelector(".bf-stack-next")?.textContent ?? "",
       move: move?.textContent ?? null,
       ring: !!move?.querySelector(".bf-stack-move-ring"),
@@ -210,7 +217,6 @@ const pileOf = (page: Page): Promise<Pile> =>
       keepBottom: Number(plaque?.getAttribute("data-keep-bottom") ?? 0) + board.top,
       inPlaque,
       hiddenNumbers,
-      hiddenBefore,
     };
   });
 
@@ -460,11 +466,19 @@ test("four spells from both players: every strip readable, every arrow drawn, th
                 `${them}'s → you`,
               ],
         );
-        // Every arrow: one bright (the front's), three faint, four studs.
-        expect(p.bright.length, `${at}: one bright arrow`).toBe(1);
-        expect(p.faint.length, `${at}: the other three faint`).toBe(3);
-        expect(p.studs, `${at}: each item its stud`).toBe(4);
-        expect(p.bright[0], `${at}: the bright one is the front's`).toBe(p.items[0]!.id);
+        // Spec 0190 (F-0190-G): no arrow and no stud; the front's target (item
+        // 2, the other Counterspell) wears the pointer above it -- gold on the
+        // page whose Counterspell is in front (the guest's), magenta on the other.
+        expect(p.beams, `${at}: no stack beam`).toEqual([]);
+        expect(p.studs, `${at}: no stud`).toBe(0);
+        expect(
+          p.pointers.map((m) => [m.on, m.tone]),
+          `${at}: one pointer, on the front's target`,
+        ).toEqual([[p.items[1]!.id, seat === "guest" ? "mine" : "theirs"]]);
+        expect(p.pointers[0]!.above, `${at}: the arrow above the stack card`).toBe(true);
+        expect(p.pointers[0]!.arrowColour, `${at}: its colour, the stack edge's`).toBe(
+          seat === "guest" ? "rgb(224, 164, 74)" : "rgb(255, 79, 179)",
+        );
         // The plaque.
         expect(p.next, `${at}: the plaque's first line`).toBe(
           seat === "guest"
@@ -489,7 +503,6 @@ test("four spells from both players: every strip readable, every arrow drawn, th
         ).toBeLessThanOrEqual(p.keepBottom + 1);
         expect(p.inPlaque, `${at}: arrow points inside the plaque's frame`).toBe(0);
         expect(p.hiddenNumbers, `${at}: stack numbers half hidden`).toEqual([]);
-        expect(p.hiddenBefore, `${at}: the probe sees the old half-hidden number`).toContain("2");
         // One size: every item the same width, and the same on both pages.
         expect(new Set(p.items.map((i) => Math.round(i.w))).size, `${at}: one size`).toBe(1);
       }

@@ -999,15 +999,9 @@ test("lines and combat effects follow the game (Amendments 4 and 7)", async ({ p
       ...blocks
         .filter((b) => blocksOf(b.blocker) > 1 && !faces(b))
         .map((b) => `block ${b.blocker}>${b.attacker}`),
-      // Spec 0181 (item 3, Decision 46 E3 A; it overturned spec 0028's "the
-      // pointed-at stack object's line, else the front one's"): every drawn
-      // stack item's lines, the one in focus bright and the rest faint (the
-      // script's piles are far under the eight drawn); and every ability's
-      // faint line back to its permanent.
-      ...scene.stack.flatMap((s) =>
-        s.targets.map((t) => `target ${s.id}>${"player" in t ? `player:${t.player}` : t.object}`),
-      ),
-      ...scene.stack.filter((s) => s.source).map((s) => `source ${s.source}>${s.id}`),
+      // Spec 0190 (Decision 62): no stack item draws a line to its targets
+      // (they wear the pointer, checked below); spec 0189 (Decision 61): no
+      // thread back to an ability's permanent.
     ];
     // A spell's target line is drawn once its stack card has landed, which
     // can be a moment after the last movement stops (CI run 46801173685, step
@@ -1085,15 +1079,29 @@ test("lines and combat effects follow the game (Amendments 4 and 7)", async ({ p
       }
     };
     checkEnds(atRest);
-    // Spec 0181: each stack card with an arrow has its own stud (was one,
-    // on the one card whose arrows showed).
-    const aiming = new Set(
-      atRest.filter((l) => l.kind === "target" && l.from.startsWith("stack:")).map((l) => l.from),
+    // Spec 0190 (Decision 62): no stud; the focused stack item's targets on
+    // the table -- the pointed-at item's (step 9), else the front one's --
+    // wear the pointer (one per drawn card), nothing else does.
+    expect(await page.locator("[data-stud]").count(), `${what}: no stud`).toBe(0);
+    const front = scene.stack.find((s) => s.id === scene.pointedStack) ?? scene.stack[0];
+    const aimedAt = new Set(
+      [
+        ...(front?.targets ?? []).flatMap((t) => ("object" in t ? [t.object] : [])),
+        ...(front?.hits ?? []),
+      ]
+        .filter((id) => expected.slots.some((s) => s.ids.includes(id)))
+        .map((id) => leadIn(id)),
+    );
+    const wearing = await page.evaluate(() =>
+      [...document.querySelectorAll<HTMLElement>(".bf-cards [data-pointer]")].map(
+        (m) =>
+          m.parentElement!.querySelector<HTMLElement>("button[data-object-id]")!.dataset.objectId!,
+      ),
     );
     expect(
-      await page.locator("[data-stud]").count(),
-      `${what}: a stud on each stack card whose arrows show`,
-    ).toBe(aiming.size);
+      new Set(wearing.filter((id) => !id.startsWith("stack:"))),
+      `${what}: the front item's targets wear the pointer`,
+    ).toEqual(aimedAt);
 
     // Spec 0063: no badge or name pill; every drawn attacker -- blocked ones
     // and piles too -- draws its own arrow while pointed at (one per pile;

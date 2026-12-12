@@ -162,15 +162,15 @@ describe("F-0181b-A · the plaque at the reading size, all of it kept clear", ()
 });
 
 describe("F-0181b-B · every stack number fully seen", () => {
-  it("the number and caster tag is drawn over a targeted stack card's sight corners", () => {
-    expect(rule(".bf-sight")).toMatch(/z-index: var\(--inside-low\);/);
+  it("the number and caster tag is drawn over a targeted stack card's pointer outline (0190)", () => {
+    expect(rule(".bf-tpointer")).toMatch(/z-index: var\(--inside-low\);/);
     expect(rule(".bf-stack-tag")).toMatch(/z-index: var\(--inside-high\);/);
     expect(INSIDE.high).toBeGreaterThan(INSIDE.low);
-    // Bree's Counterspell targets your Shock: the Shock wears the corners and
+    // Bree's Counterspell targets your Shock: the Shock wears the pointer and
     // its number, in the same slot, is drawn after them and above them.
     const c = render(board(pile)).container;
     const slot = c.querySelector('[data-object-id="stack:13"]')!.closest(".bf-stack-slot")!;
-    expect(slot.querySelector(".bf-sight")).not.toBeNull();
+    expect(slot.querySelector(".bf-tpointer")).not.toBeNull();
     expect(slot.querySelector(".bf-stack-tag .bf-stack-n")!.textContent).toBe("2");
   });
 });

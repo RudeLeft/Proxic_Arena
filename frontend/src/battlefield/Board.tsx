@@ -161,7 +161,7 @@ import {
   type AnchorId,
   type Point,
 } from "./motion";
-import { AttackBlade, TargetBeam, type BeamTone } from "./Arrows";
+import { AttackBlade, TargetBeam } from "./Arrows";
 import {
   beamToBanner,
   centreOf,
@@ -176,7 +176,6 @@ import {
   arcHeight,
   arcShadow,
   arcToRing,
-  stackCaptionBottom,
   stackPlaqueBox,
   pointOn,
   routeAt,
@@ -365,7 +364,7 @@ import {
   followStarted,
   pauseFlyers,
 } from "./breathMotion";
-import { Sight, SIGHT_ARM, SIGHT_OUT } from "./Sight";
+import { TargetPointer } from "./TargetPointer";
 import { ModeLines, XMedallion } from "./SpellMarks";
 import {
   ALIVE_BACK_MS,
@@ -954,14 +953,8 @@ interface BoardBaseProps {
    * tile, and the card peeks out of it.
    */
   piled?: ReadonlyMap<string, PiledCard>;
-  /** Spec 0100, item 9 -- the stack entry whose beams show now (pointed at, else the front). */
+  /** Spec 0100, item 9 / 0190 -- the stack entry whose targets wear the pointer now (pointed at, else the front). */
   onStackFocus?: (id: string | null) => void;
-  /**
-   * Spec 0100, item 8 (owner 2026-11-18) -- a beam is swinging to a new
-   * target (true), or has landed (false): the game screen holds the next
-   * board until it has.
-   */
-  onSwinging?: (swinging: boolean) => void;
   /** The right-hand column's contents, drawn inside the rail. */
   rail?: ReactNode;
   /** The notices over the play area (turn flash, pause dim, table notices): LAYER.notices. */
@@ -2138,11 +2131,6 @@ interface Effect {
 /** Spec 0063 -- how long a line takes to fade out when it goes (battlefield.css bf-line-out). */
 const LINE_OUT_MS = paced(160);
 
-/** Spec 0100, item 8 (combat Q4 A) -- a beam's end swinging to its new target: 0.4 s. */
-const SWING_MS = paced(400);
-/** Spec 0100, item 3 -- an overloaded spell's fan: at most this many beams drawn (the canvas's 6); corners on all. */
-const HITS_DRAWN = 6;
-
 /** Spec 0100, item 5 -- the peek card's size, of a table card (the canvas's 0.8). */
 export const PEEK_SCALE = 0.8;
 
@@ -2226,7 +2214,7 @@ function PeekCard({
       }}
       aria-hidden="true"
     >
-      <Sight theirs={theirs} />
+      <TargetPointer theirs={theirs} />
       <div className="bf-peek-card">
         <CardFace
           name={card.name}
@@ -2245,126 +2233,6 @@ function PeekCard({
   );
 }
 
-/** The four sight corners round a box, in the lines' own coordinates (Sight's numbers). */
-function cornerPaths(box: Box): string {
-  const out = box.h * SIGHT_OUT;
-  const arm = box.h * SIGHT_ARM;
-  const x0 = box.x - out;
-  const y0 = box.y - out;
-  const x1 = box.x + box.w + out;
-  const y1 = box.y + box.h + out;
-  return [
-    `M${x0} ${y0 + arm}V${y0}H${x0 + arm}`,
-    `M${x1 - arm} ${y0}H${x1}V${y0 + arm}`,
-    `M${x1} ${y1 - arm}V${y1}H${x1 - arm}`,
-    `M${x0 + arm} ${y1}H${x0}V${y1 - arm}`,
-  ].join(" ");
-}
-
-/**
- * Spec 0100, item 8 (combat Q4 A) -- a beam whose spell changed target:
- * its end swings from where it pointed to the new target in one motion
- * (SWING_MS, lifted on the way as the canvas's), its corners riding with
- * it; then it is the beam at rest. The motion is a Web Animation's clock,
- * so a click hurries it (A-00); one element throughout.
- */
-function SwingBeam({
-  look,
-  route,
-  aim,
-  routeTo,
-  w,
-  onDone,
-}: {
-  look: BeamLook & { swing: NonNullable<BeamLook["swing"]> };
-  route: Route;
-  aim: { at: Point; r: number } | undefined;
-  routeTo: (end: Point) => Route;
-  w: number;
-  onDone: (id: string) => void;
-}) {
-  const ref = useRef<SVGGElement>(null);
-  const [q, setQ] = useState(0);
-  const done = useRef(onDone);
-  done.current = onDone;
-  const id = look.swing.id;
-  useLayoutEffect(() => {
-    const el = ref.current;
-    if (!el || typeof el.animate !== "function") {
-      setQ(1);
-      done.current(id);
-      return undefined;
-    }
-    const clock = el.animate([{ opacity: 1 }, { opacity: 1 }], { duration: SWING_MS });
-    let frame = 0;
-    const step = () => {
-      const t = Number(clock.currentTime ?? SWING_MS) / SWING_MS;
-      setQ(Math.min(1, t));
-      if (t < 1) frame = requestAnimationFrame(step);
-    };
-    frame = requestAnimationFrame(step);
-    clock.onfinish = () => {
-      setQ(1);
-      done.current(id);
-    };
-    return () => {
-      cancelAnimationFrame(frame);
-      clock.cancel();
-    };
-  }, [id]);
-  const tip = route[route.length - 1]!.end;
-  const from = look.swing.from;
-  const e = q < 0.5 ? 2 * q * q : 1 - (-2 * q + 2) ** 2 / 2;
-  const lift =
-    Math.min(110, 0.55 * Math.hypot(tip.x - from.x, tip.y - from.y)) * Math.sin(Math.PI * e);
-  const end = { x: from.x + (tip.x - from.x) * e, y: from.y + (tip.y - from.y) * e - lift };
-  const a = look.swing.box;
-  const b = look.swing.to;
-  const corners =
-    q < 1 && a && b
-      ? cornerPaths({
-          ...b,
-          x: a.x + (b.x - a.x) * e,
-          y: a.y + (b.y - a.y) * e - lift,
-          w: a.w + (b.w - a.w) * e,
-          h: a.h + (b.h - a.h) * e,
-        })
-      : null;
-  return (
-    <g ref={ref} data-swing={id} data-swing-at={q.toFixed(2)}>
-      <TargetBeam
-        route={q >= 1 ? route : routeTo(end)}
-        aim={q >= 1 ? aim : undefined}
-        w={w}
-        reduced={false}
-        tone={look.tone}
-        doubled={!!look.doubled}
-        share={q >= 1 ? look.share : undefined}
-      />
-      {corners && (
-        <g className="bf-swing-sight" data-sight-tone={look.tone === "theirs" ? "theirs" : "mine"}>
-          <path
-            d={corners}
-            fill="none"
-            stroke={COLOUR.moss3}
-            strokeWidth={a!.h * SIGHT_ARM * (8 / 24)}
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-          <path
-            d={corners}
-            fill="none"
-            stroke={look.tone === "theirs" ? COLOUR.theirs : COLOUR.gold88c}
-            strokeWidth={a!.h * SIGHT_ARM * (4 / 24)}
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </g>
-      )}
-    </g>
-  );
-}
-
 /** Spec 0028 — how long a resolving stack card glows, its spark travelling, before it leaves. */
 const RESOLVE_MS = paced(380);
 
@@ -2380,21 +2248,6 @@ interface Line {
   count: number;
   /** Spec 0069 -- a target pointer's crosshair: where it locks on, and how big. */
   aim?: { at: Point; r: number };
-  /** Spec 0100 -- how a target beam looks: whose (item 7), kicked (item 3), its share (item 4). */
-  look?: BeamLook;
-}
-
-/** Spec 0100 -- a target beam's look. */
-interface BeamLook {
-  tone: BeamTone;
-  doubled?: boolean;
-  share?: number;
-  /** Item 8 -- its end swinging from where it pointed before (that end, and the card's box there). */
-  swing?: { from: Point; box: Box | null; to: Box | null; id: string };
-  /** Item 8 -- the beam from its stack card to any point (the swing's path on the way). */
-  routeTo?: (end: Point) => Route;
-  /** Spec 0181 (E3 A) -- a stack item's beam while another is in focus: drawn faint. */
-  faint?: boolean;
 }
 
 const refKey = (ref: TargetRef) => ("player" in ref ? `player:${ref.player}` : ref.object);
@@ -2508,9 +2361,12 @@ interface Marks {
   chosen: boolean;
   /** Spec 0175 -- its gold gem number when chosen. */
   gem: number | undefined;
+  /** Spec 0190 -- it wears the target pointer. */
   targeted: boolean;
   /** Spec 0100, item 7 -- targeted by the other player's spell or ability. */
   theirs: boolean;
+  /** Spec 0100, item 4 -- its share of divided damage, beside the pointer. */
+  share: number | undefined;
   pay: PayMark | undefined;
   breathing: boolean;
   still: boolean;
@@ -2666,8 +2522,8 @@ function tableCard(k: TableCardKey): { drawn: Drawn; content: ReactNode } {
           />
         )}
         <Flight flies={flies(lead)} className={flyClass} style={hoverDelay(lead.id, k.inStep)}>
-          {/* Spec 0088 (Q5 C) -- targeted: four still gold corners just outside it. */}
-          {k.act.targeted && <Sight theirs={k.act.theirs} />}
+          {/* Spec 0190 (Decision 62) -- targeted: the pointer above it, an outline round it. */}
+          {k.act.targeted && <TargetPointer theirs={k.act.theirs} share={k.act.share} />}
           <button
             type="button"
             className={`bf-card bf-look-${look}${lead.tapped ? " bf-dim" : ""}${lead.attacking ? " bf-attacking" : ""}${lead.blocking ? " bf-blocking" : ""}${k.act.className}${breathes ? " bf-breathes" : ""}${flyClass}`}
@@ -3769,7 +3625,6 @@ export function Board({
   pileCards,
   piled,
   onStackFocus,
-  onSwinging,
   rail,
   top,
   state,
@@ -3791,20 +3646,6 @@ export function Board({
   // Spec 0028 — the stack card the player points at: its line shows
   // instead of the front card's, and the rest of the stack fades.
   const [pointedOnStack, setPointedOnStack] = useState<string | null>(null);
-  // Spec 0100, item 8 -- a beam swinging to a new target: that target's
-  // corners wait until it lands (they ride the beam's end meanwhile).
-  const [swinging, setSwinging] = useState<{ id: string; to: string } | null>(null);
-  /** What each stack entry aimed at, and where each target beam ended, on the last board. */
-  const aimsBefore = useRef(new Map<string, string[]>());
-  const tipsBefore = useRef(new Map<string, Point>());
-  const linesSeen = useRef<{ aims: Map<string, string[]>; tips: Map<string, Point> }>({
-    aims: new Map(),
-    tips: new Map(),
-  });
-  /** A beam that swung keeps its first key: its new key -> that key. */
-  const swungKeys = useRef(new Map<string, string>());
-  /** The swings under way (and done), by stack entry and new target. */
-  const swings = useRef(new Map<string, NonNullable<BeamLook["swing"]> & { done: boolean }>());
   const [ghosts, setGhosts] = useState<Ghost[]>([]);
   /** Phase 10 A-07: the board wipe's flash, keyed by when it began. */
   const [sweep, setSweep] = useState<number | null>(null);
@@ -4146,24 +3987,32 @@ export function Board({
    * as its first choosable member (tapping "a Forest" is choosing one of
    * them, §7.58), else as its lead.
    */
-  // What the stack's shown objects target glows (owner 2026-10-21).
-  // Spec 0100, item 3 -- an overloaded spell's corners go on all it would hit.
-  // Item 8 -- a target the beam is still swinging to gets its corners when it lands.
+  // Spec 0190 (Decision 62, Canvas 18 D) -- what the stack item in focus
+  // targets wears the pointer: always the front item's, the one pointed at
+  // instead while it is pointed at. Spec 0100, item 3 -- an overloaded
+  // spell's pointer goes on all it would hit.
   const targeted = useMemo(
     () =>
       new Set(
         (stack ?? [])
+          // Never ahead of the table (HID-005): not while its card is still
+          // hidden on its way (the other player's cast turning over, flying).
           .filter((s) => s.id === stackFocus(stack, pointedOnStack ?? pointedStack))
+          .filter((s) => s.id !== hiddenStack)
           .flatMap((s) => [
             ...s.targets.flatMap((t) => ("object" in t ? [t.object] : [])),
             ...(s.hits ?? []),
-          ])
-          .filter((id) => id !== swinging?.to),
+          ]),
       ),
-    [stack, pointedStack, pointedOnStack, swinging],
+    [stack, pointedStack, pointedOnStack, hiddenStack],
   );
-  // Spec 0100, item 7 -- whose the focused entry is: the corners on its
-  // targets are the other player's blue-violet, or your gold.
+  // Spec 0100, item 4 -- divided damage: each target's share, beside its pointer.
+  const targetShares = useMemo(() => {
+    const s = (stack ?? []).find((e) => e.id === stackFocus(stack, pointedOnStack ?? pointedStack));
+    return new Map(Object.entries(s?.shares ?? {}));
+  }, [stack, pointedStack, pointedOnStack]);
+  // Spec 0100, item 7 / 0190 -- whose the focused entry is: the pointer on
+  // its targets is the other player's magenta, or your gold.
   const focusTheirs = useMemo(() => {
     const s = (stack ?? []).find((e) => e.id === stackFocus(stack, pointedOnStack ?? pointedStack));
     return s?.seat !== undefined && s.seat !== viewerSeat;
@@ -4248,10 +4097,17 @@ export function Board({
         marks,
         chosen: isChosen,
         gem,
-        // Spec 0088 (Q5 C) -- the sight corners go on it.
-        targeted: isTargeted,
-        // Spec 0100, item 7 -- in the other player's blue-violet.
-        theirs: isTargeted && focusTheirs,
+        // Spec 0190 (Decision 62) -- the pointer goes on it: a target of the
+        // stack item in focus, or one you have chosen for your own spell.
+        targeted: isTargeted || isChosen,
+        // Spec 0100, item 7 / 0190 -- in the other player's magenta (one
+        // you chose is yours: gold).
+        theirs: isTargeted && !isChosen && focusTheirs,
+        // Spec 0100, item 4 -- its share of divided damage, beside the pointer.
+        share:
+          isTargeted && !isChosen
+            ? ids.map((one) => targetShares.get(one)).find((n) => n !== undefined)
+            : undefined,
         pay,
         // Spec 0090 (2) -- it breathes "you can pick this" (the soft layer,
         // Breath): choosable and not dimmed (a tab, always then). A card
@@ -4290,6 +4146,7 @@ export function Board({
     payPicks,
     lit,
     targeted,
+    targetShares,
     focusTheirs,
     lifted,
     liftedTheirs,
@@ -4712,9 +4569,13 @@ export function Board({
     if (opponentHand.some((card) => card.id === pointed && card.shown)) return;
     setPointed(null);
   }, [pointed, hand, opponentHand]);
-  // A card selected to attack or block draws over its neighbours (LEVEL.marked).
+  // A card selected to attack or block draws over its neighbours (LEVEL.marked);
+  // so does one wearing the target pointer (spec 0190): its arrow stands above
+  // it, over the row above, never under that row's cards.
   const zOf = (item: Item) =>
-    marked && item.ids.some((one) => marked.includes(one)) ? LEVEL.marked : item.box.z;
+    item.ids.some((one) => marked?.includes(one) || targeted.has(one) || chosenTargets?.has(one))
+      ? LEVEL.marked
+      : item.box.z;
 
   /** Where every object is drawn now: piles' members and hosts' tags
    * share their card's box. */
@@ -9769,35 +9630,6 @@ export function Board({
     lastLines.current = now;
   });
 
-  // Spec 0100, item 8 -- after each drawing: what the stack aimed at and
-  // where its beams ended, for the next board; a swing starting withholds
-  // its new target's corners (they ride the beam's end) until it lands.
-  // eslint-disable-next-line react-hooks/exhaustive-deps -- after every drawing, on purpose; it sets state only when the swing changes
-  useLayoutEffect(() => {
-    const seen = linesSeen.current;
-    aimsBefore.current = seen.aims;
-    tipsBefore.current = seen.tips;
-    for (const [id] of swings.current) {
-      if (!seen.aims.has(id.split(":").slice(0, 2).join(":"))) swings.current.delete(id);
-    }
-    for (const [own, first] of swungKeys.current) {
-      if (!seen.tips.has(first)) swungKeys.current.delete(own);
-    }
-    const active = [...swings.current.values()].find((s) => !s.done);
-    const want = active ? { id: active.id, to: active.id.split(":").slice(2).join(":") } : null;
-    if ((want?.id ?? null) !== (swinging?.id ?? null)) setSwinging(want);
-  });
-  // Spec 0100, item 8 -- the game screen holds the next board while it swings.
-  const swingingNow = swinging !== null;
-  useEffect(() => {
-    onSwinging?.(swingingNow);
-  }, [swingingNow, onSwinging]);
-  const swingDone = useCallback((id: string) => {
-    const swing = swings.current.get(id);
-    if (swing) swing.done = true;
-    setSwinging((now) => (now?.id === id ? null : now));
-  }, []);
-
   // Spec 0090 (2, 3) -- after every drawing, and after every other effect has
   // started its animations: each glow layer plays its card's movements; the
   // flyers bob in step (more than FLY_SYNC_AT), or not at all while the tab
@@ -9949,7 +9781,6 @@ export function Board({
   };
   // The stack, drawn as cards at the right edge of the play area.
   const spot = stackSpotBoxes(g, (stack ?? []).length, stackScale);
-  const spotBox = new Map((stack ?? []).slice(0, spot.length).map((s, i) => [s.id, spot[i]!]));
   // Spec 0082 -- the copies on their way, each card beside the entry it
   // copies; every copy on it (and the card) answers to "where is it".
   const waitingAt = waitingBoxes(copying, stack ?? [], spot);
@@ -9959,16 +9790,6 @@ export function Board({
     if (!box) continue;
     for (const id of [w.id, ...(w.members ?? [])]) waitingBox.set(id, box);
   }
-  // Spec 0066, item 2 -- a stack card's arrows leave its stud: a small gold
-  // diamond on its left edge, at the picture (an arrow at a player too).
-  const studOf = (index: number): Port | null => {
-    const box = spot[index];
-    return box
-      ? { at: { x: box.x - box.h * 0.02, y: studY(spot, index, g.cardH) }, out: { x: -1, y: 0 } }
-      : null;
-  };
-  const spotIndex = (id: string) =>
-    (stack ?? []).slice(0, spot.length).findIndex((s) => s.id === id);
   // One line per DRAWN thing, not per object: a pile of 300 Goblin tokens
   // attacking is one card on the table, so it is one fire line (owner
   // report 2026-10-23: 300 lines, each blurred and fanned into its own
@@ -9981,13 +9802,9 @@ export function Board({
     to: string,
     route: Route | null,
     aim?: { at: Point; r: number },
-    look?: BeamLook,
   ) => {
     if (!route) return;
-    const own = `${kind}:${drawn(from)}:${to.startsWith("player:") || to.startsWith("pile:") ? to : drawn(to)}`;
-    // Spec 0100, item 8 -- a beam that swung to a new target keeps its
-    // element (its first key) for as long as it points there.
-    const key = swungKeys.current.get(own) ?? own;
+    const key = `${kind}:${drawn(from)}:${to.startsWith("player:") || to.startsWith("pile:") ? to : drawn(to)}`;
     const same = byKey.get(key);
     if (same) same.count += 1;
     else
@@ -9999,7 +9816,6 @@ export function Board({
         route,
         count: 1,
         ...(aim ? { aim } : {}),
-        ...(look ? { look } : {}),
       });
   };
   // Spec 0100, item 5 (missed Q2 A) -- a target lying in a graveyard or an
@@ -10199,171 +10015,13 @@ export function Board({
           : [];
       }),
     );
-  // Spec 0066, item 1 -- the stack cards whose arrows show, once arrived.
-  // Spec 0181 (Decision 46 E3 A, Standard 5 item 5) -- every drawn item's
-  // arrows, not only the focused one's: the focused (pointed, else front)
-  // bright and last (on top), the rest faint from their own studs.
-  const studs = new Set<number>();
-  const aiming = [...(stack ?? []).filter((s) => s.id !== focus && spotBox.has(s.id)), ...shown];
-  for (const s of aiming) {
-    if (stackWaiting(s)) continue;
-    const faint = s.id !== focus;
-    // From the spell's own card on the stack (the last drawn one, for an
-    // object further down than the cards shown): its stud.
-    const index = spotBox.has(s.id) ? spotIndex(s.id) : spot.length - 1;
-    const start: Port = studOf(index) ?? { at: where.stack, out: { x: -1, y: 0 } };
-    // Spec 0066 (owner, 2026-11-08): never behind a stack card -- an arc
-    // to a life circle beyond the stack goes round its cards and caption.
-    const clear = spot[0]
-      ? {
-          top: Math.min(...spot.map((b) => b.y)) - g.cardH * 0.05,
-          bottom: stackCaptionBottom(spot[0], g),
-          // The plaque: wider than the card, its right edge on the card's.
-          captionLeft: stackPlaqueBox(spot[0], g).x0,
-          captionTop: spot[0].y + spot[0].h,
-          // Each card's number and face badges, beside its name bar.
-          badges: stackBadgeRects(spot, g.cardH),
-          // Spec 0181b -- past its right edge is not behind it.
-          right: Math.max(...spot.map((b) => b.x + b.w)),
-        }
-      : undefined;
-    // Spec 0100, item 7 -- whose it is, by its beam: yours gold, theirs blue-violet.
-    const tone: BeamTone = s.seat !== undefined && s.seat !== viewerSeat ? "theirs" : "mine";
-    const dim = faint ? { faint } : {};
-    // Item 3 -- kicked: a doubled beam.
-    const doubled = !!s.extra?.includes("kicked");
-    // Item 8 -- the one target that changed since the last board: its end swings.
-    const before = aimsBefore.current.get(s.id);
-    const nowKeys = s.targets.map(refKey);
-    const changed =
-      before && before.length === nowKeys.length && !reducedMotion()
-        ? nowKeys.filter((k, i) => k !== before[i])
-        : [];
-    for (const t of s.targets) {
-      // Spec 0069, item 4 -- something on the stack (a counterspell's
-      // target): the ripple beside that stack card's name, left of its
-      // badges, and the beam from this card's stud to it.
-      const onStack = "object" in t && !positions.has(t.object) ? spotIndex(t.object) : -1;
-      if (onStack >= 0) {
-        const beam = stackBeam(spot, start.at, onStack, g.cardH, gap);
-        add("target", s.id, refKey(t), beam.route, beam.aim, { tone, ...dim });
-        continue;
-      }
-      const share = s.shares?.[refKey(t)];
-      const look: BeamLook = {
-        tone,
-        ...dim,
-        ...(doubled ? { doubled } : {}),
-        ...(share !== undefined ? { share } : {}),
-      };
-      // Spec 0100, item 5 -- a card in a graveyard or a face-up exile: the
-      // beam runs to its tile, to the card peeking out of it.
-      // A card standing in its pile's fan (0087): the beam runs to it there.
-      const fanBox =
-        "object" in t && !positions.has(t.object) ? fanBoxesNow.get(t.object) : undefined;
-      if (fanBox) {
-        const route = arc(
-          start,
-          { x: fanBox.x + fanBox.w / 2, y: fanBox.y - gap },
-          g.cardH,
-          undefined,
-          clear,
-        );
-        add(
-          "target",
-          s.id,
-          refKey(t),
-          route,
-          {
-            at: { x: fanBox.x + fanBox.w / 2, y: fanBox.y + fanBox.h * 0.42 },
-            r: fanBox.h * 0.1,
-          },
-          look,
-        );
-        continue;
-      }
-      const pile = "object" in t && !positions.has(t.object) ? peekOf(t.object) : null;
-      if (pile) {
-        const box = pile.box;
-        const route = box
-          ? arc(start, { x: box.x + box.w / 2, y: box.y - gap }, g.cardH, undefined, clear)
-          : arcToRing(start, pile.tile, g.cardH * 0.12, g.cardH, clear, plates);
-        const aim = box
-          ? { at: { x: box.x + box.w / 2, y: box.y + box.h * 0.42 }, r: box.h * 0.18 }
-          : { at: pile.tile, r: g.cardH * 0.12 };
-        add("target", s.id, refKey(t), route, aim, look);
-        continue;
-      }
-      const route = onto(start, t, clear, spot[index]);
-      // Item 8 -- swung: the line keeps the element it had, its end moving.
-      const k = refKey(t);
-      const swingId = `${s.id}:${k}`;
-      if (changed.length === 1 && changed[0] === k && route && !swings.current.has(swingId)) {
-        const from = before![nowKeys.indexOf(k)]!;
-        const fromKey = `target:${drawn(s.id)}:${from.startsWith("player:") ? from : drawn(from)}`;
-        const oldKey = swungKeys.current.get(fromKey) ?? fromKey;
-        // Where its beam ended last board; or, when it was not shown then
-        // (another entry was in front: Spellskite's ability, waiting above
-        // it), where it would have ended -- the old target's top edge.
-        const old = positions.get(from);
-        const fromTip =
-          tipsBefore.current.get(oldKey) ??
-          (old
-            ? topOf(old.box, old.origin, gap)
-            : from.startsWith("player:")
-              ? playerPoint(Number(from.slice(7)), viewerSeat, where)
-              : undefined);
-        if (fromTip) {
-          swungKeys.current.set(
-            `target:${drawn(s.id)}:${k.startsWith("player:") ? k : drawn(k)}`,
-            oldKey,
-          );
-          const was = positions.get(from);
-          const now = "object" in t ? positions.get(t.object) : undefined;
-          swings.current.set(swingId, {
-            from: fromTip,
-            box: was ? was.box : null,
-            to: now ? now.box : null,
-            id: swingId,
-            done: false,
-          });
-        }
-      }
-      const swing = swings.current.get(swingId);
-      if (swing && !swing.done) {
-        look.swing = swing;
-        look.routeTo = (end: Point) => arc(start, end, g.cardH, undefined, clear);
-      }
-      add("target", s.id, k, route, aimOf(t, route), look);
-    }
-    // Spec 0100, item 3 -- overloaded (it targets nothing): a beam fanned to
-    // every card it would hit now; at most HITS_DRAWN beams, corners on all.
-    if (s.extra?.includes("overloaded"))
-      for (const id of (s.hits ?? []).filter((h) => positions.has(h)).slice(0, HITS_DRAWN)) {
-        const t = { object: id };
-        const route = onto(start, t, clear, spot[index]);
-        add("target", s.id, id, route, aimOf(t, route), { tone, ...dim });
-      }
-    // Item 3 -- evoked: a grey beam to its caster's own graveyard tile.
-    if (s.extra?.includes("evoked") && s.seat !== undefined) {
-      const tile = where[`${s.seat === viewerSeat ? "viewer" : "opponent"}:graveyard`];
-      if (tile) {
-        const route = arcToRing(start, tile, g.cardH * 0.12, g.cardH, clear, plates);
-        add(
-          "target",
-          s.id,
-          `pile:${s.seat}:graveyard`,
-          route,
-          { at: tile, r: g.cardH * 0.12 },
-          {
-            tone: "grey",
-            ...dim,
-          },
-        );
-      }
-    }
-    if (s.targets.length > 0 || s.hits?.length || s.extra?.includes("evoked")) studs.add(index);
-  }
+  // Spec 0190 (Phase 12 Decision 62, Canvas 18 D) -- no beam from a stack
+  // card to what it targets (spec 0069's look, every item's since spec
+  // 0181): its targets wear the pointer instead (TargetPointer, `targeted`),
+  // and the words under the stack say what it aims at. So no stud either
+  // (spec 0066 item 2: where the beams left). Kicked, overloaded and evoked
+  // are said in the stack card's close-up (SpellMarks' words); a share of
+  // divided damage stands beside its target's pointer.
   // Spec 0082 -- a card of copies on its way aims from where it waits,
   // once it has peeled on (the target being picked shows no line yet).
   for (const w of copying) {
@@ -10382,27 +10040,6 @@ export function Board({
   // Spec 0189 (Decision 61) -- no thread back to the permanent it came from
   // (specs 0028, 0066, 0181c): pointing at the stack card lights that card.
   const lines = [...byKey.values()];
-  // Spec 0100, item 8 -- what each stack entry aimed at and where each beam
-  // ended, for the next board to see what changed.
-  // An entry whose beams were not drawn this board (another one in front:
-  // Spellskite's ability above the Bolt, then resolving) keeps what it aimed
-  // at when they last were, so its beam swings once it is drawn again.
-  const beamsDrawn = new Set(lines.filter((l) => l.kind === "target").map((l) => l.from));
-  linesSeen.current = {
-    aims: new Map(
-      (stack ?? []).map((s) => [
-        s.id,
-        beamsDrawn.has(s.id)
-          ? s.targets.map(refKey)
-          : (aimsBefore.current.get(s.id) ?? s.targets.map(refKey)),
-      ]),
-    ),
-    tips: new Map(
-      lines
-        .filter((l) => l.kind === "target")
-        .map((l) => [l.key, l.route[l.route.length - 1]!.end]),
-    ),
-  };
   // Spec 0063 (R2) -- each player attacked by unblocked attackers: how many.
   const underAttack: { seat: number; at: Point; count: number; hot: boolean }[] = [];
   for (const a of combat?.attackers ?? []) {
@@ -10716,8 +10353,8 @@ export function Board({
                   : {}),
               }}
             >
-              {/* Spec 0088 (Q5 C) -- a spell a spell targets (Counterspell's) wears the corners too. */}
-              {a.targeted && <Sight theirs={a.theirs} />}
+              {/* Spec 0190 -- a spell a spell targets (Counterspell's) wears the pointer too, above it. */}
+              {a.targeted && <TargetPointer theirs={a.theirs} share={a.share} scale={box.scale} />}
               {/* Spec 0175 (Decision 36) -- a spell chosen as a target: its gold gem. */}
               {a.gem !== undefined && <PickGem n={a.gem} />}
               <button
@@ -10863,15 +10500,6 @@ export function Board({
                   <span className="bf-stack-owe-word">Still to pay</span>
                   <ManaText text={stackOwing.map((m) => `{${m}}`).join("")} />
                 </span>
-              )}
-              {/* Spec 0066, item 2 -- where its arrows leave from. */}
-              {!waiting && studs.has(i) && (
-                <span
-                  className="bf-stack-stud"
-                  data-stud="true"
-                  aria-hidden="true"
-                  style={{ top: `${((studY(spot, i, g.cardH) - box.y) / box.h) * 100}%` }}
-                />
               )}
               {/* Beside the card's name bar, so neither covers the name. */}
               <span className="bf-stack-tag" aria-hidden="true">
@@ -11039,7 +10667,7 @@ export function Board({
             return (
               <g
                 key={line.key}
-                className={`bf-line bf-line-${line.kind}${line.look?.faint ? " bf-line-faint" : ""}`}
+                className={`bf-line bf-line-${line.kind}`}
                 data-key={line.key}
                 data-line={line.kind}
                 data-from={line.from}
@@ -11071,27 +10699,8 @@ export function Board({
                 ) : line.kind === "target" ? (
                   // Spec 0069, items 2-4 (T4 · Beam, L3 · Ripple and sparks):
                   // the beam stops at the card's top edge, never over its name.
-                  line.look?.swing && line.look.routeTo ? (
-                    // Spec 0100, item 8 -- its end swinging to the new target.
-                    <SwingBeam
-                      look={{ ...line.look, swing: line.look.swing }}
-                      route={route}
-                      aim={line.aim}
-                      routeTo={line.look.routeTo}
-                      w={w}
-                      onDone={swingDone}
-                    />
-                  ) : (
-                    <TargetBeam
-                      route={route}
-                      aim={line.aim}
-                      w={w}
-                      reduced={still}
-                      tone={line.look?.tone ?? "mine"}
-                      doubled={!!line.look?.doubled}
-                      share={line.look?.share}
-                    />
-                  )
+                  // Since spec 0190 only a card of copies on its way (spec 0082).
+                  <TargetBeam route={route} aim={line.aim} w={w} reduced={still} />
                 ) : (
                   // Spec 0069 -- the short bar of a blocker not facing its
                   // attacker: faint and dotted, no end. (Spec 0066's thread

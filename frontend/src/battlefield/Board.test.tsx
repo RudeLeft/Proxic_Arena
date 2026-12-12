@@ -8,7 +8,7 @@ import { Board, SLOT_CARD, type BoardCard, type Merge, type Return, type StackVi
 import { applyChanges, combatScript, syntheticBoard } from "./fixture";
 import { TAPPED_ORIGIN, inCombat, layout } from "./layout";
 import { anchors, LIFE_R, paced, placement, RETURN_MS, type AnchorId } from "./motion";
-import { pointOn, STACK_READ_SCALE, stackSpotBoxes, STUD_AT, TIP_GAP } from "./effects";
+import { pointOn, TIP_GAP } from "./effects";
 import { LAYER, LEVEL } from "./layers";
 import { COLOUR } from "./colours";
 
@@ -764,8 +764,6 @@ describe("Board lines and effects", () => {
     [...c.querySelectorAll(`[data-line="${kind}"]${only}`)].map(
       (g) => `${g.getAttribute("data-from")}>${g.getAttribute("data-to")}`,
     );
-  // Spec 0181 (E3 A) -- every stack item's arrow is drawn; the one in focus bright.
-  const BRIGHT = ":not(.bf-line-faint)";
 
   it("fire lines from unblocked attackers, on pointing; blockers stand facing what they block (A-12)", () => {
     const c = render(scene(2)).container;
@@ -1315,43 +1313,29 @@ describe("Board lines and effects", () => {
     expect(c.querySelectorAll("[data-line]")).toHaveLength(0);
   });
 
-  it("the front stack object's target line; a pointed-at one's instead (spec 0028)", () => {
+  // Spec 0190 (Decision 62): no beam from a stack card; the target wears the pointer.
+  const pointedAt = (c: Element) =>
+    [...c.querySelectorAll<HTMLElement>("[data-pointer]")]
+      .map(
+        (p) =>
+          p.parentElement!.querySelector<HTMLElement>("button[data-object-id]")!.dataset.objectId,
+      )
+      .sort();
+
+  it("the front stack object's target wears the pointer; a pointed-at one's instead (spec 0028, 0190)", () => {
     const view = render(scene(8));
-    expect(lines(view.container, "target", BRIGHT)).toEqual(["stack:2>card:202"]);
-    // Spec 0181: the other item's arrow is drawn too, faint, under it.
-    expect(lines(view.container, "target", ".bf-line-faint")).toEqual(["stack:1>card:215"]);
+    expect(lines(view.container, "target")).toEqual([]);
+    expect(pointedAt(view.container)).toEqual(["card:202"]);
     view.rerender(scene(9));
-    expect(lines(view.container, "target", BRIGHT)).toEqual(["stack:1>card:215"]);
-    expect(lines(view.container, "target", ".bf-line-faint")).toEqual(["stack:2>card:202"]);
+    expect(lines(view.container, "target")).toEqual([]);
+    expect(pointedAt(view.container)).toEqual(["card:215"]);
   });
 
-  it("F-0066-B: a target arc leaves the stack card's stud and comes down on the top of its target, under the stack's words and badges", () => {
+  it("F-0066-B / 0190: no arc and no stud from a stack card; the arrows' drawing is over every card", () => {
     const view = render(scene(8));
     const c = view.container;
-    const line = c.querySelector<SVGGElement>(`[data-line="target"]${BRIGHT}`)!;
-    const s = combatScript(8);
-    const out = layout(
-      s.combat ? { ...s.board, battlefield: inCombat(s.board.battlefield, s.combat) } : s.board,
-      size,
-    );
-    const g = out.geometry;
-    const knight = out.boxes.get("card:202")!;
-    const [ex, ey] = line.getAttribute("data-end")!.split(",").map(Number) as [number, number];
-    // The top of White Knight, a hair above it (it comes down onto it).
-    const corners = [0, 1].map((fx) => pointOn(knight, TAPPED_ORIGIN, fx, 0));
-    expect(ex).toBeCloseTo(pointOn(knight, TAPPED_ORIGIN, 0.5, 0.5).x, 0);
-    expect(ey).toBeCloseTo(Math.min(...corners.map((q) => q.y)) - TIP_GAP * g.cardH, 0);
-    // From the stud: the front stack card's left edge, at its picture.
-    const [front] = stackSpotBoxes(g, s.stack.length, STACK_READ_SCALE);
-    const [sx, sy] = line.getAttribute("data-start")!.split(",").map(Number) as [number, number];
-    expect(sx).toBeCloseTo(front!.x - front!.h * 0.02, 0);
-    expect(sy).toBeCloseTo(front!.y + front!.h * STUD_AT, 0);
-    // Spec 0181 (E3 A): each item with an arrow has its own stud; the front's among them.
-    const studs = [...c.querySelectorAll("[data-stud]")];
-    expect(studs).toHaveLength(s.stack.filter((e) => e.targets.length > 0).length);
-    expect(
-      studs.some((st) => st.closest(".bf-stack-slot")!.querySelector('[data-order="1"]')),
-    ).toBe(true);
+    expect(c.querySelectorAll('[data-line="target"]')).toHaveLength(0);
+    expect(c.querySelectorAll("[data-stud]")).toHaveLength(0);
     // Spec 0170 (Decision 21, place 2): the arrows are over the stack's
     // cards and caption, and over every card on the table and in a hand
     // (until 0170 the stack was over the lines; its routing round the stack stays).
@@ -1362,11 +1346,10 @@ describe("Board lines and effects", () => {
       expect(linesZ).toBeGreaterThan(z(slot));
     expect(linesZ).toBeGreaterThan(z(c.querySelector(".bf-stack-caption")));
     for (const slot of c.querySelectorAll(".bf-slot")) expect(linesZ).toBeGreaterThan(z(slot));
-    // Pointing at the second card: its line is the bright one (spec 0181:
-    // both studs stay, the cards keep their places).
+    // Pointing at the second card: its target wears the pointer instead.
     fireEvent.pointerEnter(c.querySelector('[data-object-id="stack:1"]')!);
-    expect(lines(c, "target", BRIGHT)).toEqual(["stack:1>card:215"]);
-    expect(c.querySelectorAll("[data-stud]")).toHaveLength(studs.length);
+    expect(pointedAt(c)).toEqual(["card:215"]);
+    expect(c.querySelectorAll("[data-stud]")).toHaveLength(0);
   });
 
   it("draws every stack object, numbered in the order they resolve (F-0028-A)", () => {
