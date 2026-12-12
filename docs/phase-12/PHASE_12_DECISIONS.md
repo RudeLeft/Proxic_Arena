@@ -759,7 +759,9 @@ you to close these we dont need two ways".** The report column (spec 0172, Decis
 at 1920 x 1080 (was 340), scaling as before. Its sentences use the 16 px reading text in the windows'
 text font, like the stack plaque and the other windows (were 14 px bold card font). The small card
 picture at the right of a folded line goes. The cards in a report are centred in the window. Each
-report's × goes; CLOSE closes the column, as today. Built as spec 0191.
+report's × goes; CLOSE closes the column, as today. Built as spec 0191. **Owner, by prompt, 2026-12-11,
+after 0191's screenshot:** at 440 px the column covers the left half of the other player's first land at
+1920 x 1080 (340 px covered nothing); "Keep 440 px".
 
 ## Decision 64 — The other player's colour is dark red; "something you lose" becomes dark violet
 
