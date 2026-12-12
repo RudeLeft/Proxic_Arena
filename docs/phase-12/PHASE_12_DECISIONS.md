@@ -705,3 +705,11 @@ trigger and the magenta one for the other player". The line under a stack card's
 whose it is and its kind ("yours trigger", "RudeLeft's trigger") is removed: the card's gold or
 magenta outline and the plaque ("Next: your trigger") already say it. A line that says what the item
 aims at ("→ Raging Goblin") stays, as Decision 46 E3 A. Built with spec 0189.
+
+## Decision 59 — The words when a clicked card can't do anything
+
+**Owner, by prompt, 2026-12-11 (Canvas 16, "A: say why on their move")**, after a 1.98.0 screenshot of
+"Nothing to do with this card right now" by an Orc Army token clicked on the other player's turn ("it
+doesnt sound right"). When the game gives no reason of its own: while the other player has the move,
+the note reads "Wait for your turn to act"; on the viewer's own move, "This card can't do anything
+right now". A reason the game gives (Decision 40) still shows instead. Built with spec 0189.
