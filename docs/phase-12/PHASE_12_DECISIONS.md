@@ -697,3 +697,11 @@ showed a gold ring just outside the magenta outline of RudeLeft's March from the
 while RudeLeft chose. Decision 39's ring on the waiting player's screen is drawn in magenta (their
 colour; gold means "you can click this"), and not at all when the card is their stack card, which
 already wears its magenta outline. Built as spec 0189.
+
+## Decision 58 — No "yours trigger" / "RudeLeft's trigger" line on a stack card
+
+**Owner, 2026-12-11, from a 1.98.0 screenshot of Shire Shirriff's trigger:** "Can we remove the yours
+trigger and the magenta one for the other player". The line under a stack card's name that only says
+whose it is and its kind ("yours trigger", "RudeLeft's trigger") is removed: the card's gold or
+magenta outline and the plaque ("Next: your trigger") already say it. A line that says what the item
+aims at ("→ Raging Goblin") stays, as Decision 46 E3 A. Built with spec 0189.
