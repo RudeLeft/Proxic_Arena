@@ -2135,8 +2135,8 @@ img.bf-makes-pip {
   opacity: 0.45;
 }
 .bf-tile-glow-full {
-  stroke-width: 5;
-  opacity: 0.55;
+  stroke-width: 8;
+  opacity: 0.8;
   filter: url(#bf-sg-glow);
 }
 .bf-tile-metal {
@@ -2162,14 +2162,16 @@ img.bf-makes-pip {
   stroke: var(--rim);
   stroke-width: 5;
 }
+/* Full (about 40 px): the canvas's 1.7 and 0.8 drew under a pixel there, so
+   the rim light is 4 units on the frame and 2.4 round the face. */
 .bf-tile-rim-full {
-  stroke-width: 1.7;
+  stroke-width: 4;
 }
 .bf-tile-rim-inner {
   fill: none;
   stroke: var(--rim);
-  stroke-width: 0.8;
-  opacity: 0.4;
+  stroke-width: 2.4;
+  opacity: 0.75;
 }
 /* The emblem's inks (sigilEmblems.tsx): ivory lines, shapes and dots, dark cuts. */
 .bf-gl {

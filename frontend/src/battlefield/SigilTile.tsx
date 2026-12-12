@@ -20,7 +20,7 @@
 
 import type { ReactNode } from "react";
 import { COLOUR } from "./colours";
-import { sigilBody, type SigilId } from "./sigils";
+import { protectionMana, sigilBody, type SigilId } from "./sigils";
 
 /** The tile's box, in its own units (the canvas's 120). */
 export const TILE = 120;
@@ -44,8 +44,11 @@ const O12 = oct(12);
 export const EMBLEM = {
   /** On a card: 96 of 120, 80% of the sigil. */
   card: { at: 12, scale: 4, stroke: 2.3 },
-  /** Full: 67.2 of the face's 96, 70% of the face. */
-  full: { at: 26.4, scale: 2.8, stroke: 1.8 },
+  /**
+   * Full: an 86.4 box on the face's 96, so the drawn emblem (a hexagon 20 of
+   * its 24 units, a shield 15) stands about 70% of the face, as the canvas.
+   */
+  full: { at: 16.8, scale: 3.6, stroke: 1.6 },
 } as const;
 
 export type TileMode = keyof typeof EMBLEM;
@@ -170,7 +173,16 @@ export function SigilTile({
 }) {
   ensureSigilDefs();
   const e = EMBLEM[mode];
-  const body = bare ? null : (own ?? sigilBody(id, colours, letter));
+  // Full: protection's mana symbol stands over the embossed shield, outside the
+  // emboss, so its colour is the symbol's own (the emboss would darken it).
+  const manaApart =
+    mode === "full" &&
+    own === undefined &&
+    id === "protection" &&
+    letter === undefined &&
+    (colours?.length ?? 0) > 0;
+  const body = bare ? null : (own ?? sigilBody(id, colours, letter, manaApart));
+  const mana = manaApart && !bare ? protectionMana(colours ?? []) : null;
   const emblem =
     body === null ? null : (
       <g
@@ -185,6 +197,16 @@ export function SigilTile({
           </g>
         )}
         {body}
+      </g>
+    );
+  const manaOver =
+    mana === null ? null : (
+      <g
+        className="bf-gl bf-emblem-mana"
+        transform={`translate(${e.at} ${e.at}) scale(${e.scale})`}
+        strokeWidth={e.stroke}
+      >
+        {mana}
       </g>
     );
   if (mode === "card")
@@ -213,6 +235,7 @@ export function SigilTile({
       <path className="bf-tile-rim bf-tile-rim-full" d={O17} />
       <path className="bf-tile-rim-inner" d={O9} />
       {emblem}
+      {manaOver}
     </svg>
   );
 }

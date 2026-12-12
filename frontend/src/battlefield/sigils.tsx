@@ -414,7 +414,13 @@ export function sectorLetter(sector: string): string {
  * protection from a name or everything). [letter]: a sector's Greek letter in
  * place of a picture.
  */
-export function sigilBody(id: SigilId, colours?: readonly string[], letter?: string): ReactNode {
+export function sigilBody(
+  id: SigilId,
+  colours?: readonly string[],
+  letter?: string,
+  /** Protection: the shield alone (the full tile draws the mana over it). */
+  shieldOnly?: boolean,
+): ReactNode {
   if (letter !== undefined)
     return (
       <text
@@ -427,7 +433,8 @@ export function sigilBody(id: SigilId, colours?: readonly string[], letter?: str
         {letter}
       </text>
     );
-  if (id === "protection") return protectionPicture(colours ?? []);
+  if (id === "protection")
+    return shieldOnly ? <path className="f" d={SHIELD} /> : protectionPicture(colours ?? []);
   return EMBLEMS[id] ?? null;
 }
 
@@ -463,7 +470,7 @@ const MANA: Record<string, string> = {
 /** The mana symbol's round: its middle and size on the shield (the canvas's). */
 const PRO_X = 12;
 const PRO_Y = 11.5;
-const PRO_R = 4.6;
+const PRO_R = 5;
 
 /** One colour's mana symbol, the game's own picture (manaPictures), clipped to [clip]. */
 function manaRound(c: string, clip?: string): ReactNode {
@@ -504,19 +511,26 @@ function manaRound(c: string, clip?: string): ReactNode {
  */
 function protectionPicture(colours: readonly string[]): ReactNode {
   if (colours.length === 0) return PRO_ANY;
-  const shield = <path className="f" d={SHIELD} />;
-  if (colours.length === 1)
-    return (
-      <>
-        {shield}
-        {manaRound(colours[0]!)}
-      </>
-    );
+  return (
+    <>
+      <path className="f" d={SHIELD} />
+      {protectionMana(colours)}
+    </>
+  );
+}
+
+/**
+ * Protection's mana symbols alone (none named: nothing), on the emblem's box:
+ * the full tile draws them over its embossed shield, outside the emboss, so
+ * the symbol keeps its own colour (spec 0193).
+ */
+export function protectionMana(colours: readonly string[]): ReactNode {
+  if (colours.length === 0) return null;
+  if (colours.length === 1) return manaRound(colours[0]!);
   const id = (i: number) => `bf-sigil-pro-${colours.join("")}-${i}`;
   const w = (PRO_R * 2) / colours.length;
   return (
     <>
-      {shield}
       <defs>
         {colours.map((c, i) => (
           <clipPath key={c} id={id(i)}>

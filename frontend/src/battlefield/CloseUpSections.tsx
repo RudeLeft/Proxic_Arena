@@ -132,6 +132,7 @@ export function CloseUpSections({
                 <span
                   className={`gs-cu-sigil-pic bf-rim-${SIGILS[mark.sigil].rim}`}
                   data-rim={SIGILS[mark.sigil].rim}
+                  data-sigil={mark.sigil}
                   aria-hidden="true"
                 >
                   <SigilTile

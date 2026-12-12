@@ -17,6 +17,8 @@
 // F-0193-F  drawn large -- the close-up's "Sigils on this card" and a
 //           sigil's note -- the full tile, bevel and rim light; protection
 //           holds the game's own mana symbol.
+// F-0193-G  the full tile's rim light reads at 40 px; protection's mana
+//           symbol is drawn outside the emboss, at its own colour.
 
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -141,11 +143,98 @@ describe("F-0193-D · the emblem's share of the tile", () => {
     expect(size / TILE).toBeCloseTo(0.8, 2);
     expect(at * 2 + size).toBeCloseTo(TILE, 5);
   });
-  it("full: about 70% of the face (the face is inset 12)", () => {
+  it("full: the drawn emblem about 70% of the face (the face is inset 12), centred", () => {
     const { at, size } = share("full");
-    expect(size / (TILE - 24)).toBeCloseTo(0.7, 2);
     expect(at * 2 + size).toBeCloseTo(TILE, 5);
-    expect(EMBLEM.full.scale).toBeLessThan(EMBLEM.card.scale);
+    // The emblem's own outline (hexagon, shield, dome), not its 24-unit box:
+    // its larger side, scaled into the tile, against the face's 96.
+    for (const id of ["hexproof", "protection", "ward"] as const) {
+      const { container, unmount } = render(<SigilTile mode="full" id={id} colours={["R"]} />);
+      const shape = container.querySelector(".bf-emblem > path")!;
+      const d = shape.getAttribute("d")!;
+      unmount();
+      const [w, h] = outline(d);
+      const drawn = (Math.max(w, h) * EMBLEM.full.scale) / (TILE - 24);
+      expect(drawn, id).toBeGreaterThanOrEqual(0.65);
+      expect(drawn, id).toBeLessThanOrEqual(0.8);
+    }
+  });
+});
+
+/**
+ * A path's width and height from its points (M L H V C A, absolute or
+ * relative; a curve's control points and an arc's end -- enough for the
+ * emblem outlines, all lines, one arc and one curve).
+ */
+function outline(d: string): [number, number] {
+  const xs: number[] = [];
+  const ys: number[] = [];
+  let x = 0;
+  let y = 0;
+  const tokens = d.match(/[a-zA-Z]|-?\d*\.?\d+(?:e-?\d+)?/g)!;
+  let cmd = "M";
+  let i = 0;
+  const num = () => Number(tokens[i++]);
+  const at = (nx: number, ny: number) => {
+    xs.push(nx);
+    ys.push(ny);
+  };
+  while (i < tokens.length) {
+    if (/[a-zA-Z]/.test(tokens[i]!)) cmd = tokens[i++]!;
+    const rel = cmd === cmd.toLowerCase();
+    const ox = rel ? x : 0;
+    const oy = rel ? y : 0;
+    switch (cmd.toUpperCase()) {
+      case "M":
+      case "L":
+        x = ox + num();
+        y = oy + num();
+        break;
+      case "H":
+        x = ox + num();
+        break;
+      case "V":
+        y = oy + num();
+        break;
+      case "C": {
+        const c = [num(), num(), num(), num()];
+        at(ox + c[0]!, oy + c[1]!);
+        at(ox + c[2]!, oy + c[3]!);
+        x = ox + num();
+        y = oy + num();
+        break;
+      }
+      case "A":
+        i += 5;
+        x = ox + num();
+        y = oy + num();
+        break;
+      default:
+        continue;
+    }
+    at(x, y);
+  }
+  return [Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)];
+}
+
+describe("F-0193-G · the full tile's rim light and the mana symbol", () => {
+  it("the rim light reads at 40 px: at least 1.2 px on the frame, the face's rim lit too", () => {
+    const rule = (sel: string) => rulesOf(css, [sel]).join("\n");
+    const width = (sel: string) => Number(/stroke-width:\s*([\d.]+)/.exec(rule(sel))![1]);
+    const px = 40 / TILE;
+    expect(width(".bf-tile-rim-full {") * px).toBeGreaterThanOrEqual(1.2);
+    expect(width(".bf-tile-rim-inner {") * px).toBeGreaterThanOrEqual(0.6);
+    expect(rule(".bf-tile-rim-inner {")).toMatch(/stroke:\s*var\(--rim\)/);
+    const glow = rule(".bf-tile-glow-full {");
+    expect(Number(/opacity:\s*([\d.]+)/.exec(glow)![1])).toBeGreaterThanOrEqual(0.7);
+  });
+  it("protection's mana symbol stands outside the emboss, at its own colour", () => {
+    const { container } = render(<SigilTile mode="full" id="protection" colours={["R"]} />);
+    const mana = container.querySelectorAll('.bf-pro-mana[data-mana="R"]');
+    expect(mana).toHaveLength(1);
+    expect(mana[0]!.closest("[filter]")).toBeNull();
+    expect(mana[0]!.closest(".bf-gl-shade")).toBeNull();
+    expect(container.querySelector(".bf-emblem path.f")!.getAttribute("d")).toBe(SHIELD);
   });
 });
 

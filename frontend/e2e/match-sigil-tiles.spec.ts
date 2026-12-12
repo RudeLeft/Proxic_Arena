@@ -65,6 +65,64 @@ function relay(page: Page) {
     .then(() => r);
 }
 
+/**
+ * The close-up's full tiles, measured on the screen: the rim light is the
+ * group's token and at least a pixel wide; the drawn emblem stands about 70% of
+ * the face; protection's mana symbol is drawn outside the emboss, full colour.
+ */
+async function closeUpTiles(page: Page) {
+  const rows = await page.evaluate(() => {
+    const token = (n: string) => {
+      const probe = document.createElement("span");
+      probe.style.color = `var(--c-${n})`;
+      document.body.append(probe);
+      const c = getComputedStyle(probe).color;
+      probe.remove();
+      return c;
+    };
+    const RIM: Record<string, string> = {
+      ice: "ice",
+      orange: "attack",
+      crimson: "lose",
+      violet: "lose",
+      bone: "bone",
+      block: "block",
+    };
+    return [...document.querySelectorAll<HTMLElement>(".gs-inspect .gs-cu-sigil-pic")].map((p) => {
+      const tile = p.querySelector<SVGSVGElement>("svg.bf-tile[data-tile='full']")!;
+      const rimEl = tile.querySelector<SVGPathElement>(".bf-tile-rim-full")!;
+      const px = tile.clientWidth / 120;
+      const emblem = tile.querySelector<SVGGElement>(".bf-emblem")!;
+      // The whole drawn emblem (its outline, on its own 24-unit box).
+      const b = emblem.getBBox();
+      const scale = emblem.transform.baseVal.consolidate()!.matrix.a;
+      const mana = tile.querySelector(".bf-pro-mana");
+      return {
+        sigil: p.dataset["sigil"] ?? "",
+        rim: p.dataset["rim"] ?? "",
+        stroke: getComputedStyle(rimEl).stroke,
+        want: token(RIM[p.dataset["rim"] ?? ""] ?? "none"),
+        rimPx: parseFloat(getComputedStyle(rimEl).strokeWidth) * px,
+        share: (Math.max(b.width, b.height) * scale) / 96,
+        manaFiltered: mana ? !!mana.closest("[filter]") : false,
+        manaFilter: mana ? getComputedStyle(mana).filter : "none",
+        manaOpacity: mana ? getComputedStyle(mana).opacity : "1",
+      };
+    });
+  });
+  for (const r of rows) {
+    console.log(`0193 close-up ${r.sigil} ${r.rim}: emblem ${(r.share * 100).toFixed(1)}% of face`);
+    expect(r.stroke, `${r.sigil} rim`).toBe(r.want);
+    expect(r.rimPx, `${r.sigil} rim width`).toBeGreaterThanOrEqual(1.2);
+    expect(r.share, `${r.sigil} emblem`).toBeGreaterThanOrEqual(0.62);
+    expect(r.share, `${r.sigil} emblem`).toBeLessThanOrEqual(0.85);
+    expect(r.manaFiltered, `${r.sigil} mana`).toBe(false);
+    expect(r.manaFilter, `${r.sigil} mana`).toBe("none");
+    expect(r.manaOpacity, `${r.sigil} mana`).toBe("1");
+  }
+  return rows;
+}
+
 test("0193: sigil tiles -- group rims, no gold, emblem 80% on cards, full tiles large", async ({
   browser,
 }) => {
@@ -121,6 +179,7 @@ test("0193: sigil tiles -- group rims, no gold, emblem 80% on cards, full tiles 
     const NIGHTHAWK = "card:9601";
     const GUARDIAN = "card:9602";
     const RAIDER = "card:9603";
+    const SENTINEL = "card:9604";
     const BLOCKER = "card:9701";
     const table: Frame[] = [
       creature(0, NIGHTHAWK, you, {
@@ -139,7 +198,7 @@ test("0193: sigil tiles -- group rims, no gold, emblem 80% on cards, full tiles 
         gained: ["Trample"],
         states: { goadedBy: [them] },
       }),
-      creature(3, "card:9604", you, {
+      creature(3, SENTINEL, you, {
         name: "Serra Sentinel",
         keywords: ["Flying", "Indestructible"],
         states: { cantBlock: true },
@@ -300,9 +359,45 @@ test("0193: sigil tiles -- group rims, no gold, emblem 80% on cards, full tiles 
     const pic = (await pics.first().boundingBox())!;
     expect(Math.round(pic.width)).toBe(40);
     await still(guest);
+    const ice = await closeUpTiles(guest);
+    for (const t of ice) expect(t.rim, t.sigil).toBe("ice");
+    expect(ice.map((t) => t.sigil).sort()).toEqual(["hexproof", "protection", "ward"]);
     await guest.screenshot({ path: join(SHOTS, "4-closeup-sigils.png") });
+    // A 4x look at the three tiles (real pixels, scaled afterwards).
+    const row = (await pics.first().locator("xpath=../..").boundingBox())!;
+    await guest.screenshot({
+      path: join(SHOTS, "4-closeup-sigils-crop.png"),
+      clip: { x: row.x - 4, y: row.y - 4, width: row.width + 8, height: row.height + 8 },
+    });
     await guest.keyboard.press("Escape");
     await expect(closeUp).toHaveCount(0, QUICK);
+
+    // An orange group in the close-up (the Raider), a lose one (the Sentinel).
+    const rims: string[] = [];
+    for (const [id, name] of [
+      [RAIDER, "4b-closeup-raider"],
+      [SENTINEL, "4c-closeup-sentinel"],
+    ] as const) {
+      await card(guest, id).click({ button: "right" });
+      await expect(closeUp).toBeVisible(QUICK);
+      await expect(closeUp.locator("svg.bf-tile[data-tile='full']")).not.toHaveCount(0);
+      await still(guest);
+      rims.push(...(await closeUpTiles(guest)).map((t) => t.rim));
+      await guest.screenshot({ path: join(SHOTS, `${name}.png`) });
+      const at = (await closeUp
+        .locator(".gs-cu-sigil-pic")
+        .first()
+        .locator("xpath=../..")
+        .boundingBox())!;
+      await guest.screenshot({
+        path: join(SHOTS, `${name}-crop.png`),
+        clip: { x: at.x - 4, y: at.y - 4, width: at.width + 8, height: at.height + 8 },
+      });
+      await guest.keyboard.press("Escape");
+      await expect(closeUp).toHaveCount(0, QUICK);
+    }
+    expect(rims, "orange").toContain("orange");
+    expect(rims, "lose").toContain("violet");
 
     // The key: the host's plate lock opens the tray list (player sigils, unchanged).
     const lock = host.locator('.gs-seat-viewer [data-player-sigil="cantLose"]');
