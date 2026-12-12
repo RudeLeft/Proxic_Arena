@@ -31,6 +31,8 @@ Canvas files are on the owner's PC in `local/notes/phase-12/canvases/` (Decision
 | Canvas 17 | v1 | `canvas-17-life-shield-glow.html`, link https://claude.ai/artifact/EC9ekHhx6RY3oxZVhm3og3 | Attack the player: the life shield's glow | **A's pace with B's breathing** (Decision 60) |
 | Canvas 18 | v1 | `canvas-18-target-mark.html`, link https://claude.ai/artifact/TVwuE4ByWAPNbevGDN2jLN | The target mark with no beam; when it shows | **D, pointer above; always, front card** (Decision 62) |
 | Canvas 19 | v1 | `canvas-19-report-window.html`, link https://claude.ai/artifact/PuCaCHBQNz5tD2m7mgozWK | The report window: width, words, centred cards | **B, 440 px; and no ×** (Decision 63) |
+| Canvas 20 | v1 | `canvas-20-sigil-style.html` (being drawn) | The sigils in the owner's tile style | open |
+| Canvas 21 | v2 | `canvas-21-their-colour.html`, `canvas-21-v2-their-colour.html`, link https://claude.ai/artifact/Mx59Cp3kjw4khjZvTCmBFB | Theirs dark red; a new colour for lose | **theirs dark red; lose violet A, darker** (Decision 64) |
 
-Next free number: Canvas 20. Numbers are never reused; a revised canvas is "Canvas N v2" and the
+Next free number: Canvas 22. Numbers are never reused; a revised canvas is "Canvas N v2" and the
 old version is kept.

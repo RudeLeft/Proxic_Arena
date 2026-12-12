@@ -760,3 +760,15 @@ at 1920 x 1080 (was 340), scaling as before. Its sentences use the 16 px reading
 text font, like the stack plaque and the other windows (were 14 px bold card font). The small card
 picture at the right of a folded line goes. The cards in a report are centred in the window. Each
 report's × goes; CLOSE closes the column, as today. Built as spec 0191.
+
+## Decision 64 — The other player's colour is dark red; "something you lose" becomes dark violet
+
+**Owner, 2026-12-11, Canvas 21 and v2:** "i really want the opponent color to be dark read. what color
+can we make lose to avoid confusion", then **by prompt, v2: "I like option A. lets darken the purple a
+little more".** Everything that is the other player's (their stack card's edge, their aim and target
+pointer, the ring while they choose, their source lit on the table, their name in words) changes from
+magenta to dark red, with a lighter red for words on dark windows so they stay readable. "Something
+you lose" (Standard 2: a card picked to sacrifice or discard, the Discard button, an empty library, the
+lose-group sigil rims) changes from crimson to a dark violet, a little darker than Canvas 21 v2's A.
+Orange (attack, damage), blue (block), gold (can click), green (gains) and ice (protection) are
+unchanged; the life shield keeps its own red picture. Built as spec 0192.
