@@ -14,8 +14,10 @@
 //     up: (1) counters, (2) can't be harmed or targeted, (3) can't / must,
 //     (4) combat, evasion first, (5) what it is, (6) more abilities; then
 //     "+N" (CardBadges).
-//   - Every picture is drawn here once, on a 24-unit box, in the sigil's ink
-//     (currentColor): one stroke weight, no fill but a few dots.
+//   - Spec 0193 (Decision 65, Canvas 20 v2): every picture is a raised
+//     ivory emblem with no ring (sigilEmblems.tsx), standing in a cut-corner
+//     tile with a silver frame whose rim light is the group's colour
+//     (SigilTile.tsx).
 //
 // Which sigils a card wears is read from what the game sent (ARCH-002,
 // UI-005): its keywords now (printed or given alike), and the worker's state
@@ -25,6 +27,8 @@
 
 import type { ReactNode } from "react";
 import { COLOUR } from "./colours";
+import { symbolUrl } from "./manaPictures";
+import { EMBLEMS, PRO_ANY } from "./sigilEmblems";
 
 /** A sigil's rim (its group's colour), or the middle strip's own. */
 export type SigilRim = "ice" | "orange" | "violet" | "bone" | "block" | "tapped";
@@ -46,401 +50,6 @@ export interface SigilKind {
 
 // The catalog's shield, which several pictures share.
 export const SHIELD = "M12 2.5l7.5 3v5.5c0 5.2-3.3 8.8-7.5 10.5-4.2-1.7-7.5-5.3-7.5-10.5V5.5z";
-// A landwalk's walking arrow under its land.
-const WALK = "M3.5 20h14M15 17.5l3 2.5-3 2.5";
-
-const dot = (cx: number, cy: number, r: number) => (
-  <circle cx={cx} cy={cy} r={r} fill="currentColor" stroke="none" />
-);
-
-/** The pictures, from the approved sheet (outline style a), keyed by sigil id. */
-const PICTURES: Record<string, ReactNode> = {
-  // 2 -- can't be harmed or targeted
-  hexproof: (
-    <>
-      <path d={SHIELD} />
-      <circle cx="12" cy="11.5" r="3.2" />
-      <path d="M7.5 16.5l9-10" />
-    </>
-  ),
-  shroud: (
-    <>
-      <path d={SHIELD} />
-      <path d="M8 8.5h8M8 12h8M9.2 15.5h5.6" />
-    </>
-  ),
-  ward: (
-    <>
-      <path d={SHIELD} />
-      <path d="M12 7.5l3.2 4-3.2 4-3.2-4z" />
-    </>
-  ),
-  indestructible: (
-    <>
-      <path d="M7 3.5h10l4 5.5-9 11.5L3 9z" />
-      <path d="M3 9h18M9.5 3.5L12 9l2.5-5.5M12 9v11.5" />
-    </>
-  ),
-  umbra: (
-    <>
-      <ellipse cx="12" cy="4.5" rx="6.5" ry="2.2" />
-      <path d="M12 9l5.5 2.2v3.6c0 3.2-2.3 5.4-5.5 6.7-3.2-1.3-5.5-3.5-5.5-6.7v-3.6z" />
-    </>
-  ),
-  absorb: (
-    <>
-      <path d={SHIELD} />
-      <path d="M8.5 11.5h7" />
-    </>
-  ),
-  regen: (
-    <>
-      <path d={SHIELD} />
-      <path d="M8.5 15c0-4 2.5-6.5 7-7-.5 4.5-3 7-7 7zM8.5 15l3.5-3.5" />
-    </>
-  ),
-  prevent: (
-    <>
-      <path d={SHIELD} />
-      <path d="M12 7s-3 3.6-3 5.6a3 3 0 0 0 6 0C15 10.6 12 7 12 7z" />
-    </>
-  ),
-  phased: <rect x="5" y="3.5" width="14" height="17" rx="2" strokeDasharray="3 2.4" />,
-  // 3 -- can't / must
-  noattack: (
-    <>
-      <path d="M17 6l-.6 2.8-5.6 5.6-2.2-2.2L14.2 6.6z" />
-      <path d="M7.4 11.6l4 4M9 14l-2.4 2.4" />
-      <circle cx="12" cy="12" r="9.5" />
-      <path d="M5.3 5.3l13.4 13.4" />
-    </>
-  ),
-  noblock: (
-    <>
-      <path d="M7 7.5h10v9H7zM7 12h10M10.3 7.5V12M13.7 12v4.5" />
-      <circle cx="12" cy="12" r="9.5" />
-      <path d="M5.3 5.3l13.4 13.4" />
-    </>
-  ),
-  noboth: (
-    <>
-      <path d="M12.5 5l-.4 2.3-3.6 3.6-1.6-1.6 3.6-3.6zM5.6 8.4l2.6 2.6" />
-      <path d="M11.5 13h6v5.5h-6zM11.5 15.7h6M14.5 13v2.7" />
-      <circle cx="12" cy="12" r="9.5" />
-      <path d="M5.3 5.3l13.4 13.4" />
-    </>
-  ),
-  mustattack: (
-    <>
-      <path d="M15 4l-.8 3.6-7.4 7.4-2.4-2.4L11.8 5.2z" />
-      <path d="M3.4 11.4l5.2 5.2M5.6 14.4L3 17" />
-      <path d="M19.5 6v8.5" />
-      {dot(19.5, 19, 1.5)}
-    </>
-  ),
-  lure: (
-    <>
-      <path d="M12 3v10" />
-      <path d="M12 13a4 4 0 1 0 4 4" />
-      {dot(12, 4, 1.6)}
-    </>
-  ),
-  decayed: (
-    <>
-      <path d="M8 5.5a2.3 2.3 0 1 0-2.6 2.6l1 1 2.6-2.6zM16 18.5a2.3 2.3 0 1 0 2.6-2.6l-1-1-2.6 2.6z" />
-      <path d="M9 7.5l3 3-1 1 3 3M15 16.5l-3-3" />
-    </>
-  ),
-  goaded: (
-    <>
-      <circle cx="12" cy="12" r="7" />
-      <circle cx="12" cy="12" r="2.6" />
-      <path d="M12 2v4M12 18v4M2 12h4M18 12h4" />
-    </>
-  ),
-  detained: (
-    <path d="M7.5 12.5V6.8a1.4 1.4 0 0 1 2.8 0V11M10.3 10.5V5.2a1.4 1.4 0 0 1 2.8 0v5.6M13.1 10.8V6.2a1.4 1.4 0 0 1 2.8 0v6M15.9 11.5V9.4a1.4 1.4 0 0 1 2.8 0v4.4c0 4-2.8 7-6.8 7h-1c-2.8 0-4.6-1.8-5.6-3.8l-1.8-3.3a1.4 1.4 0 0 1 2.4-1.4l1.6 2.2" />
-  ),
-  nountap: (
-    <>
-      <path d="M19 12a7 7 0 1 1-2.1-5" />
-      <path d="M17.5 2.5v4.5H13" />
-      <path d="M4 20L20 4" />
-    </>
-  ),
-  exerted: (
-    <>
-      <path d="M12 3c3 4 5 6.5 5 9.5a5 5 0 0 1-10 0C7 9.5 9 7 12 3z" />
-      <path d="M12 16v-4M10 14l2 2 2-2" />
-    </>
-  ),
-  lost: (
-    <>
-      <path d="M12 3v5M12 16v5M3 12h5M16 12h5M6.3 6.3l2.8 2.8M14.9 14.9l2.8 2.8M17.7 6.3l-2.8 2.8M9.1 14.9l-2.8 2.8" />
-      <path d="M3.5 20.5l17-17" />
-    </>
-  ),
-  borrowed: <path d="M3 9h13l-3.5-3.5M21 15H8l3.5 3.5" />,
-  // 4 -- combat: evasion first (style a: outlines), then combat damage, then the rest
-  flying: (
-    <path d="M3 19c2-6 6-11 18-15-2 5-5 7-8 8 2 .3 4 0 6-1-2 3-5 5-9 5 1 .6 2.4.8 4 .6C11 19 7 20.5 3 19z" />
-  ),
-  menace: (
-    <>
-      <circle cx="7.5" cy="7" r="2.8" />
-      <path d="M2.5 20v-3a5 5 0 0 1 10 0v3" />
-      <circle cx="16.5" cy="7" r="2.8" />
-      <path d="M11.5 20v-3a5 5 0 0 1 10 0v3" />
-    </>
-  ),
-  fear: (
-    <>
-      <path d="M11 3a8 8 0 1 0 7.5 11A6.5 6.5 0 0 1 11 3z" />
-      <circle cx="18" cy="18.5" r="2.3" />
-      <path d="M18 14.2v1.5M18 21.3v1.2M13.8 18.5h1.5M20.8 18.5h1.4M15.3 15.8l1 1M20.7 15.8l-1 1" />
-    </>
-  ),
-  intimidate: (
-    <>
-      <circle cx="8.5" cy="12" r="6" />
-      <circle cx="15.5" cy="12" r="6" />
-      <path d="M12 7.1a6 6 0 0 1 0 9.8 6 6 0 0 1 0-9.8z" fill="currentColor" stroke="none" />
-    </>
-  ),
-  shadow: (
-    <>
-      <g strokeDasharray="2.4 2">
-        <circle cx="15.5" cy="6.5" r="2.8" />
-        <path d="M10.5 20v-3.5a5 5 0 0 1 10 0V20" />
-      </g>
-      <circle cx="9" cy="8" r="2.8" />
-      <path d="M4 21v-3a5 5 0 0 1 10 0v3" />
-    </>
-  ),
-  horsemanship: (
-    <>
-      <path d="M8 21l1-6.5-3.5-2.5 2-4.5L11 5l1-2.5 1.5 2.5c4 .8 6.5 4.5 6 9.5l-2.5.3-2.5-2.3-1.5 2V21" />
-      {dot(13.6, 8.6, 1.1)}
-    </>
-  ),
-  skulk: (
-    <>
-      <circle cx="15" cy="9.5" r="6.5" />
-      {dot(13, 8.5, 1)}
-      {dot(17, 8.5, 1)}
-      <circle cx="5.5" cy="17.5" r="3" />
-      <path d="M9.5 21.5h11" />
-    </>
-  ),
-  mountainwalk: (
-    <>
-      <path d="M2.5 15.5L9 5l3.5 5.5 2-3 6.5 8z" />
-      <path d={WALK} />
-    </>
-  ),
-  forestwalk: (
-    <>
-      <path d="M12 2.5L7 9.5h3l-4 6h12l-4-6h3z" />
-      <path d={WALK} />
-    </>
-  ),
-  islandwalk: (
-    <>
-      <path d="M2.5 9c2-2 3.5-2 5.5 0s3.5 2 5.5 0 3.5-2 5.5 0M2.5 14c2-2 3.5-2 5.5 0s3.5 2 5.5 0 3.5-2 5.5 0" />
-      <path d={WALK} />
-    </>
-  ),
-  swampwalk: (
-    <>
-      <path d="M5 15.5c0-4 3-8 7-8s7 4 7 8z" />
-      <circle cx="9.5" cy="12" r="1" />
-      <circle cx="14.5" cy="12" r="1" />
-      <path d={WALK} />
-    </>
-  ),
-  plainswalk: (
-    <>
-      <circle cx="12" cy="10" r="3.5" />
-      <path d="M12 2.5v2M12 15.5v1M4.5 10h2M17.5 10h2M6.7 4.7l1.4 1.4M15.9 4.7l-1.4 1.4" />
-      <path d={WALK} />
-    </>
-  ),
-  unblockable: (
-    <>
-      <path d={SHIELD} />
-      <path d="M3.5 21L20.5 3" />
-    </>
-  ),
-  firststrike: (
-    <>
-      <path d="M20 4l-1 4.5-8.5 8.5-3-3L16 5.5z" />
-      <path d="M5.5 12.5l6 6M8 16l-4 4" />
-    </>
-  ),
-  doublestrike: (
-    <>
-      <path d="M20 4l-.8 3.6-7.4 7.4-2.4-2.4L16.4 5z" />
-      <path d="M4 4l.8 3.6 3.4 3.4M14.6 13l1 1M7.2 12.4l4.4 4.4M5.6 17.8l2.4-2.4M16.8 12.4l-4.4 4.4M18.4 17.8L16 15.4" />
-    </>
-  ),
-  deathtouch: (
-    <>
-      <path d="M12 3c-4.4 0-7 2.8-7 6.6 0 2.3 1 3.8 2.4 4.7V18h9.2v-3.7c1.4-.9 2.4-2.4 2.4-4.7C19 5.8 16.4 3 12 3z" />
-      {dot(9.3, 10, 1.7)}
-      {dot(14.7, 10, 1.7)}
-      <path d="M10 18v3M14 18v3" />
-    </>
-  ),
-  trample: (
-    <>
-      <path d="M2.5 12h14M12.5 7l5 5-5 5" />
-      <path d="M20 3v6M20 15v6" />
-      <path d="M22 10.5l-1 .8M22 13.5l-1-.8" />
-    </>
-  ),
-  lifelink: (
-    <>
-      <path d="M12 20.5s-7.5-4.6-7.5-10.3A4.2 4.2 0 0 1 12 7.6a4.2 4.2 0 0 1 7.5 2.6c0 5.7-7.5 10.3-7.5 10.3z" />
-      <path d="M12 10.5v5.5M9.3 13.2h5.4" />
-    </>
-  ),
-  infect: (
-    <>
-      <circle cx="12" cy="12" r="5.5" />
-      <path d="M12 2.5v19" />
-    </>
-  ),
-  wither: (
-    <>
-      <path d="M4 20c0-8 4.5-14 15-15.5C18 13 13 18.5 4 20z" />
-      <path d="M4 20l8-8" />
-    </>
-  ),
-  toxic: (
-    <>
-      <path d="M12 2.5S5.5 10 5.5 14.5a6.5 6.5 0 0 0 13 0C18.5 10 12 2.5 12 2.5z" />
-      {dot(12, 15, 2)}
-    </>
-  ),
-  haste: <path d="M13.5 2L5 13.5h6.2L10 22l9-12.5h-6.3L13.5 2z" />,
-  vigilance: (
-    <>
-      <path d="M2 12s4-6.5 10-6.5S22 12 22 12s-4 6.5-10 6.5S2 12 2 12z" />
-      <circle cx="12" cy="12" r="3" />
-    </>
-  ),
-  reach: (
-    <>
-      <path d="M12 21V7M6.5 12.5L12 7l5.5 5.5" />
-      <path d="M3.5 3.5h17" />
-    </>
-  ),
-  defender: (
-    <path d="M3 5.5h18v14H3zM3 10.2h18M3 14.8h18M9 5.5v4.7M15 5.5v4.7M6 10.2v4.6M12 10.2v4.6M18 10.2v4.6M9 14.8v4.7M15 14.8v4.7" />
-  ),
-  banding: <path d="M6 21.5V3M6 4h12l-3 4 3 4H6" />,
-  bandswith: <path d="M4.5 21V4M4.5 5h7.5l-2 3 2 3H4.5M13.5 21V9M13.5 10H20l-2 3 2 3h-6.5" />,
-  flanking: (
-    <>
-      <path d="M2.5 12h10M9 8l4 4-4 4" />
-      <path d="M16.5 5v14M20.5 5v14" />
-    </>
-  ),
-  // 5 -- what it is
-  paired: (
-    <>
-      <path d="M10 14l4-4" />
-      <path d="M8.8 11.2l-2.3 2.3a3.2 3.2 0 0 0 4.5 4.5l2.3-2.3M15.2 12.8l2.3-2.3A3.2 3.2 0 0 0 13 6l-2.3 2.3" />
-    </>
-  ),
-  copy: (
-    <>
-      <rect x="8.5" y="7.5" width="11" height="13.5" rx="2" />
-      <path d="M5 16.5V5a2 2 0 0 1 2-2h8.5" />
-    </>
-  ),
-  ring: (
-    <>
-      <circle cx="12" cy="14" r="6.5" />
-      <circle cx="12" cy="14" r="3.6" />
-      <path d="M9 5.5L12 3l3 2.5" />
-    </>
-  ),
-  leaves: (
-    <path d="M6 3h12M6 21h12M7.5 3c0 5 4.5 6 4.5 9s-4.5 4-4.5 9M16.5 3c0 5-4.5 6-4.5 9s4.5 4 4.5 9" />
-  ),
-  classlevel: (
-    <>
-      <path d="M6 3h12v18l-6-4-6 4z" />
-      <path d="M10 8v5M14 8v5" />
-    </>
-  ),
-  chosen: (
-    <>
-      <path d="M3 12.5l9.5-9.5H21v8.5L11.5 21z" />
-      <circle cx="16.5" cy="7.5" r="1.6" />
-    </>
-  ),
-  monstrous: <path d="M6 20C8 13 10 8 15 3M10 21c2-6 4-10 9-14M3.5 15C5 11 6.5 8.5 10 5" />,
-  renowned: (
-    <>
-      <path d="M7 20C3 16 3 9 6 5M17 20c4-4 4-11 1-15" />
-      <path d="M5 9l-2-1M4.5 13l-2 0M5.5 17l-2 1M19 9l2-1M19.5 13l2 0M18.5 17l2 1" />
-      <path d="M12 7l1.5 3 3.2.4-2.4 2.2.7 3.2L12 14.3l-3 1.5.7-3.2-2.4-2.2 3.2-.4z" />
-    </>
-  ),
-  suspected: (
-    <>
-      <circle cx="10" cy="10" r="6" />
-      <path d="M14.5 14.5L21 21" />
-      <path d="M9 8.5a1.6 1.6 0 1 1 2.2 1.6c-.7.3-1.2.8-1.2 1.6M10 13.5v.1" />
-    </>
-  ),
-  saddled: (
-    <>
-      <path d="M3 10c3 0 4 3 9 3s6-3 9-3c0 5-4 8-9 8s-9-3-9-8z" />
-      <path d="M7 16v4M17 16v4" />
-    </>
-  ),
-  sprocket: (
-    <>
-      <circle cx="12" cy="12" r="4" />
-      <path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1" />
-    </>
-  ),
-  // A prepared spell with no picture of its own (spec 0082's sprout, in outline).
-  prepared: (
-    <path d="M12 21v-9M12 14c-4 0-6-3-6-6.5 4 0 6 2.5 6 6.5M12 12c0-3.5 2-6.5 6-6.5 0 3.5-2.5 6.5-6 6.5" />
-  ),
-  // A sector with no letter: the three-way split it is one of.
-  sector: (
-    <>
-      <circle cx="12" cy="12" r="9" />
-      <path d="M12 12V3M12 12l7.8 4.5M12 12l-7.8 4.5" />
-    </>
-  ),
-  // 6 -- more abilities
-  more: (
-    <>
-      <path d="M7.5 3.5h10.5a2 2 0 0 1 2 2v1.5h-3.5M7.5 3.5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V5.5" />
-      <path d="M9 9h5.5M9 12.5h5.5M9 16h3.5" />
-    </>
-  ),
-  // the middle strip
-  attacking: (
-    <>
-      <path d="M19 3.5l-.8 4-9 9-3.2-3.2 9-9z" />
-      <path d="M4.5 12.5l7 7M7.5 16.5L3.5 20.5" />
-    </>
-  ),
-  blocking: <path d={SHIELD} />,
-  tapped: (
-    <>
-      <path d="M5 12a7 7 0 1 0 2-5" />
-      <path d="M3.5 3.5V8H8" />
-    </>
-  ),
-};
 
 /**
  * Every card sigil, in the fixed order (the approved sheet's): the order of
@@ -799,9 +408,32 @@ export function sectorLetter(sector: string): string {
 }
 
 /**
- * A sigil's picture on its 24-unit box, in its ink. [colours]: protection's
- * dot takes the colour it names (W U B R G); none is a white dot. [letter]: a
- * sector's Greek letter in place of a picture.
+ * Spec 0193 (Decision 65) -- a sigil's emblem on its 24-unit box: the ink
+ * classes' shapes (sigilEmblems.tsx), no wrapper, for a tile (SigilTile) or a
+ * bare picture (SigilPicture). [colours]: protection's mana symbols (none:
+ * protection from a name or everything). [letter]: a sector's Greek letter in
+ * place of a picture.
+ */
+export function sigilBody(id: SigilId, colours?: readonly string[], letter?: string): ReactNode {
+  if (letter !== undefined)
+    return (
+      <text
+        className="d"
+        x="12"
+        y="17.5"
+        textAnchor="middle"
+        style={{ fontFamily: "var(--pa-card)", fontWeight: 700, fontSize: 16 }}
+      >
+        {letter}
+      </text>
+    );
+  if (id === "protection") return protectionPicture(colours ?? []);
+  return EMBLEMS[id] ?? null;
+}
+
+/**
+ * A sigil's emblem alone, on its 24-unit box, in the ivory inks (the riser
+ * that rises off a card draws it so). In a tile, SigilTile draws the same body.
  */
 export function SigilPicture({
   id,
@@ -812,37 +444,14 @@ export function SigilPicture({
   colours?: readonly string[] | undefined;
   letter?: string | undefined;
 }) {
-  let body: ReactNode = PICTURES[id] ?? null;
-  if (id === "protection") body = protectionPicture(colours ?? []);
-  if (letter !== undefined)
-    body = (
-      <text
-        x="12"
-        y="17.5"
-        textAnchor="middle"
-        fill="currentColor"
-        stroke="none"
-        style={{ fontFamily: "var(--pa-card)", fontWeight: 700, fontSize: 16 }}
-      >
-        {letter}
-      </text>
-    );
   return (
-    <svg
-      viewBox="0 0 24 24"
-      aria-hidden="true"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      {body}
+    <svg className="bf-gl" viewBox="0 0 24 24" aria-hidden="true" strokeWidth="2">
+      {sigilBody(id, colours, letter)}
     </svg>
   );
 }
 
-/** Protection's mana colours, as its dot takes them. */
+/** Protection's mana colours, where no mana picture is found (a flat round). */
 const MANA: Record<string, string> = {
   W: COLOUR.gold88d,
   U: COLOUR.blue50,
@@ -851,46 +460,72 @@ const MANA: Record<string, string> = {
   G: COLOUR.green51,
 };
 
-/** The shield with a dot in the colour it names (two or more: the dot split in upright bands). */
+/** The mana symbol's round: its middle and size on the shield (the canvas's). */
+const PRO_X = 12;
+const PRO_Y = 11.5;
+const PRO_R = 4.6;
+
+/** One colour's mana symbol, the game's own picture (manaPictures), clipped to [clip]. */
+function manaRound(c: string, clip?: string): ReactNode {
+  const url = symbolUrl(c);
+  const at = { clipPath: clip ? `url(#${clip})` : undefined };
+  return url ? (
+    <image
+      key={c}
+      className="bf-pro-mana"
+      data-mana={c}
+      href={url}
+      x={PRO_X - PRO_R}
+      y={PRO_Y - PRO_R}
+      width={PRO_R * 2}
+      height={PRO_R * 2}
+      {...at}
+    />
+  ) : (
+    <circle
+      key={c}
+      className="bf-pro-mana"
+      data-mana={c}
+      cx={PRO_X}
+      cy={PRO_Y}
+      r={PRO_R}
+      fill={MANA[c] ?? COLOUR.white}
+      stroke="none"
+      {...at}
+    />
+  );
+}
+
+/**
+ * Spec 0193 (Decision 65) -- protection from a colour: the ivory shield
+ * holding that colour's mana symbol, in its colour (the game's own mana
+ * pictures); two or more: the symbols side by side in upright bands, as one
+ * round. None named: the shield with a dark ring.
+ */
 function protectionPicture(colours: readonly string[]): ReactNode {
-  const ring = { stroke: "currentColor", strokeWidth: 1.2 };
-  if (colours.length <= 1)
+  if (colours.length === 0) return PRO_ANY;
+  const shield = <path className="f" d={SHIELD} />;
+  if (colours.length === 1)
     return (
       <>
-        <path d={SHIELD} />
-        <circle
-          cx="12"
-          cy="11.5"
-          r="3.6"
-          fill={colours.length === 1 ? MANA[colours[0]!] : COLOUR.white}
-          {...ring}
-        />
+        {shield}
+        {manaRound(colours[0]!)}
       </>
     );
   const id = (i: number) => `bf-sigil-pro-${colours.join("")}-${i}`;
-  const w = 7.2 / colours.length;
+  const w = (PRO_R * 2) / colours.length;
   return (
     <>
-      <path d={SHIELD} />
+      {shield}
       <defs>
         {colours.map((c, i) => (
           <clipPath key={c} id={id(i)}>
-            <rect x={8.4 + i * w} y="7" width={w} height="9" />
+            <rect x={PRO_X - PRO_R + i * w} y={PRO_Y - PRO_R} width={w} height={PRO_R * 2} />
           </clipPath>
         ))}
       </defs>
-      {colours.map((c, i) => (
-        <circle
-          key={c}
-          cx="12"
-          cy="11.5"
-          r="3.6"
-          fill={MANA[c]}
-          stroke="none"
-          clipPath={`url(#${id(i)})`}
-        />
-      ))}
-      <circle cx="12" cy="11.5" r="3.6" fill="none" {...ring} />
+      {colours.map((c, i) => manaRound(c, id(i)))}
+      <circle className="k" cx={PRO_X} cy={PRO_Y} r={PRO_R} strokeWidth=".7" />
     </>
   );
 }

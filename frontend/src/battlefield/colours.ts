@@ -78,6 +78,20 @@ export const COLOUR = Object.freeze({
   /** The "+N" of folded sigils: a dark round with a light edge (the approved sheet). */
   sigilMore: "#232a32",
   sigilMoreEdge: "#cfd6de",
+  /** Spec 0193 (Decision 65, Canvas 20 v2) -- the sigil tile: a silver metal frame (its rim light
+   *  is the group's colour, above), a dark slate face, a raised ivory emblem (white to `sigilInk`
+   *  to `sigilIvoryLow`) with dark cuts. Never gold, never theirs. */
+  sigilIvoryLow: "#c8bea6",
+  sigilCut: "#18212e",
+  sigilMetal: "#cdc7ba",
+  sigilMetalMid: "#77746e",
+  sigilMetalLow: "#2e3034",
+  sigilMetalEdge: "#a39e93",
+  sigilBevel: "#3e4044",
+  sigilFaceHi: "#2a3b52",
+  sigilFace: "#142031",
+  sigilFaceLow: "#0a111b",
+  sigilEmbossLow: "#5e5340",
   /** Keyboard focus only: a white ring with a dark halo, never colour alone. */
   focus: "#ffffff",
   focusHalo: "#000000",

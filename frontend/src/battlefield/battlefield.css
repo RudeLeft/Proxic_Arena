@@ -2095,7 +2095,7 @@ img.bf-makes-pip {
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.02em;
 }
-/* Spec 0178 (Decisions 49-52) -- a sigil: one dark rounded square, its
+/* Spec 0178 (Decisions 49-52) -- a sigil: its tile (spec 0193 below), its
    picture in one light ink, rimmed by its group -- ice (protection and
    survival), orange (combat and evasion), violet (can't / must), bone (the
    rest); blue only for blocking, grey for tapped. Never gold (gold means
@@ -2106,19 +2106,117 @@ img.bf-makes-pip {
   position: relative;
   width: calc(var(--card-h) * var(--sigil-h, 0.17));
   height: calc(var(--card-h) * var(--sigil-h, 0.17));
-  border-radius: calc(var(--card-h) * 0.035);
-  background: var(--c-sigil);
   color: var(--c-sigil-ink);
-  /* Spec 0103, item 6 -- "Bigger text": 2.5px. */
-  border: var(--bf-mark-border, 1.5px) solid var(--rim);
   display: grid;
   place-items: center;
-  box-shadow: 0 1px 3px rgb(var(--c-black-rgb) / 66.7%);
   box-sizing: border-box;
 }
-.bf-mark svg {
-  width: 76%;
-  height: 76%;
+/* Spec 0193 (Decision 65, Canvas 20 v2) -- the sigil tile (SigilTile.tsx): a
+   cut-corner silver frame whose rim light is the group's colour (--rim), a
+   dark slate face, a raised ivory emblem with no ring. Its gradients are
+   written once per document; before them, flat list colours. Gradients and
+   flat strokes on cards, no blur; the full tile (close-up, note) adds the
+   canvas's glow and emboss. Never gold, never theirs. */
+.bf-tile {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.bf-tile-glow {
+  fill: none;
+  stroke: var(--rim);
+  stroke-width: 6;
+  opacity: 0.4;
+}
+.bf-tile-glow-full {
+  stroke-width: 5;
+  opacity: 0.55;
+  filter: url(#bf-sg-glow);
+}
+.bf-tile-metal {
+  fill: url(#bf-sg-metal) var(--c-sigil-metal);
+}
+.bf-tile-bevel {
+  fill: url(#bf-sg-bevel) var(--c-sigil-bevel);
+}
+.bf-tile-face {
+  fill: url(#bf-sg-face) var(--c-sigil-face);
+}
+.bf-tile-texture path {
+  fill: none;
+  stroke: var(--c-white);
+}
+.bf-tile-face-edge {
+  fill: none;
+  stroke: var(--c-black);
+  stroke-width: 1.2;
+}
+.bf-tile-rim {
+  fill: none;
+  stroke: var(--rim);
+  stroke-width: 3;
+}
+.bf-tile-rim-full {
+  stroke-width: 1.7;
+}
+.bf-tile-rim-inner {
+  fill: none;
+  stroke: var(--rim);
+  stroke-width: 0.8;
+  opacity: 0.4;
+}
+/* The emblem's inks (sigilEmblems.tsx): ivory lines, shapes and dots, dark cuts. */
+.bf-gl {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.bf-gl .s {
+  fill: none;
+  stroke: url(#bf-sg-iv) var(--c-sigil-ink);
+}
+.bf-gl .f {
+  fill: url(#bf-sg-iv) var(--c-sigil-ink);
+  stroke: url(#bf-sg-iv) var(--c-sigil-ink);
+}
+.bf-gl .d {
+  fill: url(#bf-sg-iv) var(--c-sigil-ink);
+  stroke: none;
+}
+.bf-gl .k {
+  fill: none;
+  stroke: var(--c-sigil-cut);
+}
+.bf-gl .kf {
+  fill: var(--c-sigil-cut);
+  stroke: var(--c-sigil-cut);
+}
+.bf-gl .kd {
+  fill: var(--c-sigil-cut);
+  stroke: none;
+}
+/* On a card the emblem stands raised by a dark copy under it, not a filter. */
+.bf-gl-shade {
+  opacity: 0.85;
+}
+.bf-gl-shade .s,
+.bf-gl-shade .k {
+  stroke: var(--c-black);
+}
+.bf-gl-shade .f,
+.bf-gl-shade .kf {
+  fill: var(--c-black);
+  stroke: var(--c-black);
+}
+.bf-gl-shade .d,
+.bf-gl-shade .kd {
+  fill: var(--c-black);
+}
+.bf-gl-shade image {
+  display: none;
 }
 .bf-rim-ice {
   --rim: var(--c-ice);
@@ -2137,7 +2235,6 @@ img.bf-makes-pip {
 }
 .bf-rim-tapped {
   --rim: var(--c-grey-62);
-  color: var(--c-slate-86);
 }
 /* A number on a sigil ("more abilities" 3, sprocket 2): small, low right. */
 .bf-sigil-n {
@@ -2251,9 +2348,10 @@ img.bf-makes-pip {
   pointer-events: none;
   white-space: normal;
 }
+/* Spec 0193 -- drawn large: the full tile at 40 px (the close-up's size). */
 .bf-sigil-note .bf-sigil-big {
-  --card-h: 165px;
-  --sigil-h: 0.17;
+  width: 40px;
+  height: 40px;
   flex: none;
 }
 .bf-sigil-note-words {
@@ -2743,26 +2841,21 @@ img.bf-makes-pip {
 }
 /* The phased sigil stays readable on the faded card: the card's opacity is
    the button's, so the sigil (inside it) is lifted back with its own glow. */
-.bf-mark-phased {
-  box-shadow:
-    0 0 calc(var(--card-h) * 0.06) rgb(var(--c-ice-rgb) / 66.7%),
-    0 1px 3px rgb(var(--c-black-rgb) / 66.7%);
+.bf-mark-phased .bf-tile-glow {
+  stroke-width: 14;
+  opacity: 0.6;
 }
 /* Spec 0082 (C) -- prepared: the sigil holds the spell's picture (bone rim,
    spec 0178: never gold). */
-.bf-mark-prepared {
-  overflow: hidden;
-  background: linear-gradient(160deg, var(--c-green-71), var(--c-green-26));
-}
+/* Spec 0193 -- the spell's picture fills the tile's face, cut to its shape. */
 .bf-mark-prepared img {
-  width: 100%;
-  height: 100%;
+  position: absolute;
+  inset: 7.5%;
+  width: 85%;
+  height: 85%;
   object-fit: cover;
   display: block;
-}
-.bf-mark-prepared svg {
-  width: 76%;
-  height: 76%;
+  clip-path: polygon(24% 0, 76% 0, 100% 24%, 100% 76%, 76% 100%, 24% 100%, 0 76%, 0 24%);
 }
 
 /* Q5 A -- prevented damage: a pale, see-through round shield in front of
@@ -3483,13 +3576,11 @@ img.bf-makes-pip {
 }
 /* Row 7 -- "prevent the next N": a pale round shield square with N; used,
    the number ticks down (each digit in its turn) and the square goes. */
-.bf-mark.bf-mark-prevent svg {
-  width: 80%;
-  height: 80%;
-}
+/* Spec 0193 -- the count stands dark on the tile's ivory shield. */
 .bf-mark-prevent .bf-prevent-n {
   font-family: var(--pa-display);
   font-weight: 800;
+  color: var(--c-sigil-cut);
 }
 /* Each count in its window: unseen before and after it (no fill), the
    last (what is left) stays. */
@@ -3762,15 +3853,18 @@ img.bf-makes-pip {
 }
 /* Spec 0111 (canvas "1" A) -- pointing at one of a soulbond pair: its
    partner lifts (bf-lifted, above) and both link marks glow. Nothing dims. */
-.bf-mark-pair {
-  transition: box-shadow calc(180ms * var(--pa-pace, 1)) ease-out;
+.bf-mark-pair .bf-tile-glow {
+  transition:
+    stroke-width calc(180ms * var(--pa-pace, 1)) ease-out,
+    opacity calc(180ms * var(--pa-pace, 1)) ease-out;
 }
-.bf-card.bf-lifted .bf-mark-pair,
-.bf-card[data-pair-pointed="true"] .bf-mark-pair {
-  /* Spec 0178: white, never gold (gold means "you can choose"). */
-  box-shadow:
-    0 0 0 2px var(--c-white),
-    0 0 calc(var(--card-h) * 0.12) rgb(var(--c-white-rgb) / 60%);
+.bf-card.bf-lifted .bf-mark-pair .bf-tile-glow,
+.bf-card[data-pair-pointed="true"] .bf-mark-pair .bf-tile-glow {
+  /* Spec 0178: white, never gold (gold means "you can choose"); spec 0193:
+     round the tile, as its glow. */
+  stroke: var(--c-white);
+  stroke-width: 16;
+  opacity: 0.7;
 }
 /* Item 1 (round 2 Q1 B) -- the X medallion: on the stack card's top-right
    corner at 0.8 the casting card's size (the canvas: 84 px on a 410 px

@@ -14,7 +14,8 @@ import {
   ptRows,
   type LinkLine,
 } from "./closeUpLines";
-import { MarkIcon } from "./marks";
+import { SIGILS } from "./sigils";
+import { SigilTile } from "./SigilTile";
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
@@ -127,8 +128,18 @@ export function CloseUpSections({
           <ul className="gs-cu-list">
             {sigils.map((mark) => (
               <li key={mark.key} className="gs-cu-sigil" data-sigil-key={mark.key}>
-                <span className="gs-cu-sigil-pic" aria-hidden="true">
-                  <MarkIcon mark={mark} />
+                {/* Spec 0193 (Decision 65) -- the full tile, 40 px, rimmed by its group. */}
+                <span
+                  className={`gs-cu-sigil-pic bf-rim-${SIGILS[mark.sigil].rim}`}
+                  data-rim={SIGILS[mark.sigil].rim}
+                  aria-hidden="true"
+                >
+                  <SigilTile
+                    mode="full"
+                    id={mark.sigil}
+                    colours={mark.colours}
+                    letter={mark.letter}
+                  />
                 </span>
                 <span>
                   <b>{mark.words}.</b> {mark.meaning}

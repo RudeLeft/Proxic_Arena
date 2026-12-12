@@ -23,6 +23,7 @@ import {
   useSigilPointing,
   type NoteText,
 } from "./SigilParts";
+import { SigilTile } from "./SigilTile";
 import {
   BADGE_GROW_MS,
   BADGE_OUT_MS,
@@ -684,17 +685,9 @@ function PreventSquare({
       data-used={used ? "true" : undefined}
       style={goneAt !== null ? { ["--gone-at" as string]: `${goneAt}ms` } : undefined}
     >
-      {/* Spec 0178 -- the shield sigil, its count ticking inside (spec 0101 row 7). */}
-      <svg
-        viewBox="0 0 24 24"
-        aria-hidden="true"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinejoin="round"
-      >
-        <path d={SHIELD} />
-      </svg>
+      {/* Spec 0178 -- the shield sigil, its count ticking inside (spec 0101 row 7);
+          spec 0193 -- in its tile, the ivory shield, the count dark on it. */}
+      <SigilTile mode="card" id="prevent" body={<path className="f" d={SHIELD} />} />
       {steps.map((k, i) => (
         <span
           key={k}

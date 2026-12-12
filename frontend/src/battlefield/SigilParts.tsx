@@ -1,8 +1,8 @@
 // Spec 0178 (Phase 12 Standard 6 step 1; Decisions 49-52) -- a sigil as the
 // card draws it, and the pieces round it:
 //
-//   - `Sigil`: the dark square, rimmed by its group (sigils.tsx), its picture
-//     in the sigil ink. It grows with the card and is never under 20 px
+//   - `Sigil`: its tile (SigilTile.tsx, spec 0193: a cut-corner silver tile
+//     whose rim light is its group's colour, the raised ivory emblem). It grows with the card and is never under 20 px
 //     (`sigilH`: 0.17 of the card's height, 23 px on a Normal card at
 //     1920x1080, more on a Compact one so it stays 20).
 //   - `SigilNote`: pointing at a sigil shows its own note -- its picture, its
@@ -29,8 +29,9 @@ import {
   type ReactNode,
 } from "react";
 import { createPortal } from "react-dom";
-import { MarkIcon, type CardMark } from "./marks";
+import { type CardMark } from "./marks";
 import { SIGILS } from "./sigils";
+import { SigilTile } from "./SigilTile";
 import { popOutHolder } from "./PopOut";
 
 /** A sigil's share of its card's height (spec 0085's square: 23 px on a Normal card at 1080). */
@@ -90,7 +91,11 @@ export function sigilClass(mark: Pick<CardMark, "sigil">): string {
   return `bf-mark bf-sigil bf-rim-${kind.rim} ${old}`;
 }
 
-/** One sigil's square, with an optional body in place of its picture (a prepared spell's art). */
+/**
+ * One sigil: its tile (spec 0193, Decision 65: the card tile, the emblem 80%
+ * of it), with an optional body over the face in place of its emblem (a
+ * prepared spell's art).
+ */
 export function Sigil({
   mark,
   leaving,
@@ -119,7 +124,14 @@ export function Sigil({
           ? { "data-given": "true", "data-given-by": mark.given.by.join(" ") || undefined }
           : {})}
     >
-      {children ?? <MarkIcon mark={mark} />}
+      <SigilTile
+        mode="card"
+        id={mark.sigil}
+        colours={mark.colours}
+        letter={mark.letter}
+        bare={children !== undefined && children !== null}
+      />
+      {children}
       {mark.n !== undefined && <b className="bf-sigil-n">{mark.n}</b>}
     </span>
   );
@@ -261,7 +273,13 @@ export function SigilNote({ anchor, note }: { anchor: HTMLElement; note: NoteTex
     >
       {note.mark && (
         <span className={`${sigilClass(note.mark)} bf-sigil-big`} aria-hidden="true">
-          <MarkIcon mark={note.mark} />
+          {/* Spec 0193 -- drawn large: the full tile, bevel and rim light. */}
+          <SigilTile
+            mode="full"
+            id={note.mark.sigil}
+            colours={note.mark.colours}
+            letter={note.mark.letter}
+          />
         </span>
       )}
       <span className="bf-sigil-note-words">

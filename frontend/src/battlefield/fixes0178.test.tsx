@@ -112,7 +112,8 @@ describe("F-0178-A · one picture family, rims by group, never gold", () => {
       const { container } = render(<SigilPicture id={id} />);
       const svg = container.querySelector("svg")!;
       expect(svg.getAttribute("viewBox"), id).toBe("0 0 24 24");
-      expect(svg.getAttribute("stroke"), id).toBe("currentColor");
+      // Spec 0193: the ivory inks (`.bf-gl`), not one stroke colour.
+      expect(svg.getAttribute("class"), id).toBe("bf-gl");
       expect(svg.childElementCount, id).toBeGreaterThan(0);
     }
   });

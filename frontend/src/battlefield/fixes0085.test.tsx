@@ -361,9 +361,9 @@ describe("F-0085-B · Mother of Runes: a red protection square, and it pulses wh
         room={{ pile: false, mana: false, state: false, zzz: false }}
       />,
     );
-    // Spec 0178: the shield with a dot in the colour it names; ward's cost on its sigil.
+    // Spec 0178: the shield with the colour it names; spec 0193: the red mana symbol on it.
     const red = view.container.querySelector<HTMLElement>('[data-mark="kw:protection from red"]')!;
-    expect(red.querySelector('circle[fill="#d0452a"]')).toBeTruthy();
+    expect(red.querySelector('.bf-emblem > .bf-pro-mana[data-mana="R"]')).toBeTruthy();
     expect(view.container.querySelector('[data-mark="kw:ward {2}"] .bf-sigil-n')?.textContent).toBe(
       "2",
     );

@@ -166,7 +166,8 @@ describe("spec 0076 -- counters and the Ring-bearer as pictures", () => {
     const card = cardOf(draw([frodo]), frodo.id);
     const ring = card.querySelector(".bf-badges .bf-mark.bf-mark-ring")!;
     expect(ring).not.toBeNull();
-    expect(ring.querySelectorAll("svg circle")).toHaveLength(2);
+    // Spec 0193: the emblem's two rounds (the dark copy under it aside).
+    expect(ring.querySelectorAll(".bf-emblem > circle")).toHaveLength(2);
     expect(ring.getAttribute("data-rim")).toBe("bone");
     expect(ring.textContent).toBe("");
     expect(card.querySelector(".bf-ring")).toBeNull();
