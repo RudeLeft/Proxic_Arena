@@ -203,7 +203,7 @@ describe("F-0100-D · Meren's trigger on a card in Alice's graveyard", () => {
       expect(c.querySelector('[data-line="target"]')).toBeNull();
       const peek = c.querySelector<HTMLElement>('[data-peek-of="card:28"]')!;
       expect(peek).toBeTruthy();
-      // Alice's (seat 1's) trigger: gold on her screen, magenta on Bob's.
+      // Alice's (seat 1's) trigger: gold on her screen, red on Bob's.
       expect(peek.querySelector("[data-pointer]")!.getAttribute("data-pointer")).toBe(
         seat === 1 ? "mine" : "theirs",
       );
@@ -387,7 +387,7 @@ describe("item 9 · the life shield follows the stack card pointed at", () => {
     expect(shield().querySelector("[data-pointer]")).toBeNull();
     fireEvent.pointerEnter(c.querySelector<HTMLElement>('[data-object-id="stack:7"]')!);
     expect(shield().className).toContain("gs-targeted");
-    // Spec 0190 (F-0190-F): Bob's Shock -- the magenta pointer above Alice's shield.
+    // Spec 0190 (F-0190-F): Bob's Shock -- the red pointer above Alice's shield.
     expect(shield().className).toContain("gs-targeted-theirs");
     expect(shield().querySelector("[data-pointer]")!.getAttribute("data-pointer")).toBe("theirs");
     expect(shield().querySelector("[data-pointer] [data-pointer-arrow]")).toBeTruthy();

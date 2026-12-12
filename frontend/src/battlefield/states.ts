@@ -6,8 +6,8 @@
 //
 //   - can't attack / can't block (both: one "can't attack or block"), must
 //     attack, must be blocked (lure), goaded (by whom), detained, doesn't
-//     untap, exerted: group 3, crimson.
-//   - borrowed (D8c, "sigil only"): group 3, crimson, its note naming the
+//     untap, exerted: group 3, violet.
+//   - borrowed (D8c, "sigil only"): group 3, violet, its note naming the
 //     owner and how long ("Owned by Pat. Yours until end of turn (Act of
 //     Treason)."). The card already crosses to its controller's side and back
 //     (spec 0109); the owner's row closes the gap as before (no ghost).

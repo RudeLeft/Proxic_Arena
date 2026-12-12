@@ -175,12 +175,12 @@ describe("F-0190-B · the pointer on the front item's targets, in its owner's co
     expect(slotOf(c, "card:202").style.zIndex).not.toBe(String(LEVEL.marked));
   });
 
-  it("their spell at a creature: magenta", () => {
+  it("their spell at a creature: red", () => {
     const c = render(board([theirShock])).container;
     expect(pointers(c)).toEqual(["card:202 theirs"]);
   });
 
-  it("always the front item's: their Counterspell's target, your Shock on the stack, magenta", () => {
+  it("always the front item's: their Counterspell's target, your Shock on the stack, red", () => {
     const c = render(board(pile)).container;
     expect(pointers(c)).toEqual(["stack:13 theirs"]);
     const shock = c.querySelector('[data-object-id="stack:13"]')!.closest(".bf-stack-slot")!;
@@ -220,7 +220,7 @@ describe("F-0190-D · while you choose, and divided damage", () => {
     expect(pointers(c)).toEqual(["card:202 mine"]);
   });
 
-  it("chosen while their spell is in front: gold on what you chose, magenta on theirs", () => {
+  it("chosen while their spell is in front: gold on what you chose, red on theirs", () => {
     const c = render(board([theirShock], { chosenTargets: new Set(["card:201"]) })).container;
     expect(pointers(c)).toEqual(["card:201 mine", "card:202 theirs"]);
   });
@@ -255,7 +255,7 @@ describe("F-0190-E · its look (Canvas 18 D)", () => {
     return css.slice(at, css.indexOf("}", at));
   };
 
-  it("the arrow stands above the card; the outline is round it; gold and magenta from spec 0181's edges", () => {
+  it("the arrow stands above the card; the outline is round it; gold and red from spec 0181's edges", () => {
     expect(rule(".bf-tpointer-arrow")).toMatch(/bottom: calc\(100% \+ var\(--tp-h\) \* 0\.0781\);/);
     // Its scale: the card's height, never larger than a table card's and a little.
     expect(rule(".bf-tpointer")).toMatch(

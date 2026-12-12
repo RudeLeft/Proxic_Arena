@@ -1035,7 +1035,7 @@ const STACK_KIND: Record<string, string> = {
 
 /**
  * Spec 0181 (Decision 47 E4 a, Decision 46 side answer) -- words whose names
- * wear their owner's colour: yours gold, theirs magenta.
+ * wear their owner's colour: yours gold, theirs red.
  */
 /**
  * Spec 0181b -- the plaque's first line, "Next: Pat's Counterspell," with
@@ -4012,7 +4012,7 @@ export function Board({
     return new Map(Object.entries(s?.shares ?? {}));
   }, [stack, pointedStack, pointedOnStack]);
   // Spec 0100, item 7 / 0190 -- whose the focused entry is: the pointer on
-  // its targets is the other player's magenta, or your gold.
+  // its targets is the other player's red, or your gold.
   const focusTheirs = useMemo(() => {
     const s = (stack ?? []).find((e) => e.id === stackFocus(stack, pointedOnStack ?? pointedStack));
     return s?.seat !== undefined && s.seat !== viewerSeat;
@@ -4044,7 +4044,7 @@ export function Board({
   }, [stack, pointedOnStack, pairPartner, byId]);
   // Spec 0189 (Decision 61) -- the pointed stack item's source lights in the
   // item's owner's colour, as its stack edge (spec 0181, the same rule for a
-  // spectator): magenta when theirs; yours stays gold.
+  // spectator): red when theirs; yours stays gold.
   const liftedTheirs = useMemo(() => {
     if (pointedOnStack === null) return null;
     const s = (stack ?? []).find((e) => e.id === pointedOnStack);
@@ -4100,7 +4100,7 @@ export function Board({
         // Spec 0190 (Decision 62) -- the pointer goes on it: a target of the
         // stack item in focus, or one you have chosen for your own spell.
         targeted: isTargeted || isChosen,
-        // Spec 0100, item 7 / 0190 -- in the other player's magenta (one
+        // Spec 0100, item 7 / 0190 -- in the other player's red (one
         // you chose is yours: gold).
         theirs: isTargeted && !isChosen && focusTheirs,
         // Spec 0100, item 4 -- its share of divided damage, beside the pointer.

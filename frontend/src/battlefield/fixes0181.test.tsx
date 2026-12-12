@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 
 // Spec 0181 (Phase 12 Standard 5 items 5 and 6; Decision 46 E3 A and its
-// magenta side answer, Decision 47 E4 a) -- the readable pile and the plaque:
-// F-0181-A the magenta edge, F-0181-B each strip's words, F-0181-C (since
+// red side answer, Decision 47 E4 a) -- the readable pile and the plaque:
+// F-0181-A the red edge, F-0181-B each strip's words, F-0181-C (since
 // spec 0190 no arrows; nothing moves on pointing),
 // F-0181-D the plaque, F-0181-E "+N" for what does not fit. The real-click
 // game is `e2e/match-stack-read.spec.ts` (F-0181-F).
@@ -103,8 +103,8 @@ function board(stack: StackView[], extra: Partial<Parameters<typeof Board>[0]> =
 const slotOf = (c: Element, id: string) =>
   c.querySelector(`[data-object-id="${id}"]`)!.closest<HTMLElement>(".bf-stack-slot")!;
 
-describe("F-0181-A · theirs magenta", () => {
-  it("the other player's items wear a magenta edge (their aim's colour), yours gold", () => {
+describe("F-0181-A · theirs red", () => {
+  it("the other player's items wear a red edge (their aim's colour), yours gold", () => {
     const css = readFileSync(resolve(__dirname, "battlefield.css"), "utf8");
     expect(css).toMatch(/\.bf-stack-theirs \{\s*outline: 2px solid var\(--c-theirs\);/);
     expect(css).toMatch(/\.bf-stack-mine \{\s*outline: 2px solid var\(--c-gold-edge\);/);
@@ -122,7 +122,7 @@ describe("F-0181-B · each strip says whose it is and what it aims at", () => {
     expect(said("stack:13")).toBe("yours → Bree");
     expect(said("stack:12")).toBe("Bree's → you");
     expect(said("stack:2")).toBe("Bree's → White Knight");
-    // Whose, coloured: Bree's magenta, yours gold.
+    // Whose, coloured: Bree's red, yours gold.
     const aim = c.querySelector('[data-stack-aim="stack:14"]')!;
     // One run of words inside the (flex) strip: a flex box would drop the
     // spaces round the arrow and draw "Bree's→your Shock".

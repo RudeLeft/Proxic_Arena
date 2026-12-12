@@ -9,10 +9,10 @@
 //
 // Two kinds of name, one list:
 //   - MEANINGS (first): one colour, one meaning (Decision 26). Gold: you can
-//     click or choose it. Orange: attack and damage. Blue: block. Magenta: the
-//     other player's aim (Decision 25). Crimson: something you lose. Green:
-//     gains and growth. Ice: protection. White ring + dark halo: keyboard
-//     focus only. Plus the one window family (Decision 24), the one button
+//     click or choose it. Orange: attack and damage. Blue: block. Dark red:
+//     the other player's (Decision 25, red since Decision 64). Dark violet:
+//     something you lose (Decision 64). Green: gains and growth. Ice:
+//     protection. White ring + dark halo: keyboard focus only. Plus the one window family (Decision 24), the one button
 //     set and the one number bubble.
 //   - THE PALETTE (after): every other colour the screen draws -- shadows,
 //     felt, card frames, mana, medallions, glows -- named by family and
@@ -48,20 +48,30 @@ export const COLOUR = Object.freeze({
   block: "#3aa8ff",
   blockTag: "#2f6fae",
   blockInk: "#eaf4ff",
-  /** Magenta: the other player's aim (Decision 25) -- their beams and the TARGET mark on what they picked. */
-  theirs: "#ff4fb3",
-  theirsCore: "#ffe3f3",
-  theirsRing: "#ff9fd4",
-  /** Crimson: something you lose -- picked to discard or sacrifice, the Discard act button, an empty library.
-   *  Darker than attack; as words on a dark window, `loseText` (contrast 4.8:1 on `window`). */
-  lose: "#b8283c",
-  loseText: "#e0566c",
+  /** Dark red: the other player's (Decision 25; dark red since Decision 64, spec 0192, Canvas 21 v2;
+   *  was magenta #ff4fb3) -- their beams and aim, the target pointer on what they aim at (spec 0190), their stack
+   *  card's edge, the ring while they choose, their source lit on the table. Edges and marks only:
+   *  every WORD in their colour is `theirsText`, a lighter red: 6.5:1 on `window`, and 4.6:1 on
+   *  the stack strip's see-through aim band even over a white card (at least 4.5:1, look.test.ts;
+   *  the canvas's #e8605a fell to 3.7:1 there). `theirsCore` is the beam's light core,
+   *  `theirsRing` the ring at its end. */
+  theirs: "#a81c1c",
+  theirsText: "#f47870",
+  theirsCore: "#ffd9d4",
+  theirsRing: "#e8605a",
+  /** Dark violet: something you lose (Decision 64, spec 0192; was crimson #b8283c) -- picked to
+   *  discard or sacrifice, the Discard act button, an empty library, the lose-group sigil rims.
+   *  Canvas 21 v2's A (#8a3fd1), darkened. As words on a dark window, `loseText` (6.5:1 on
+   *  `window`; at least 4.8:1, look.test.ts); a figure on a `lose` fill is `loseInk` (8.4:1). */
+  lose: "#6a2aa8",
+  loseText: "#b48ae6",
+  loseInk: "#ffffff",
   /** Green: gains and growth -- life gained, +1/+1, power and toughness up, a player back. */
   gain: "#7be08a",
   /** Ice: protection -- shield, ward, prevented damage, phased out. */
   ice: "#bfe3ff",
-  /** Sigils (Standard 6, Decision 50; spec 0178): rims by group -- ice, orange (attack), crimson
-   *  (lose), and bone for everything else, never gold -- on one dark square, in one light ink. */
+  /** Sigils (Standard 6, Decision 50; spec 0178): rims by group -- ice, orange (attack), violet
+   *  (lose, Decision 64), and bone for everything else, never gold -- on one dark square, in one light ink. */
   bone: "#d8ccb0",
   sigil: "#161b20",
   sigilInk: "#f3efe4",

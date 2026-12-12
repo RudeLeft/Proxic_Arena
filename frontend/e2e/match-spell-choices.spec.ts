@@ -7,7 +7,7 @@
 //    target pointer on the guest's page (spec 0190, Decision 62). The host
 //    REALLY points at the stack card (the mouse moves onto it): on the host's
 //    page no beam is drawn; the Ogre and the host's life shield wear the
-//    magenta pointer, the guest's colour (item 7, spec 0190), a 2 beside the
+//    red pointer, the guest's colour (item 7, spec 0190), a 2 beside the
 //    Ogre's and a 1 beside the shield's (item 4), and the Ogre -- its target
 //    -- lifts (item 9).
 // 2. The host casts Lightning Bolt at the guest's Ogre; the guest REALLY
@@ -22,7 +22,7 @@
 //    guest gets none).
 // 3. The guest casts Reanimate at the host's Ogre in the host's graveyard:
 //    on the host's page the Ogre peeks out of the Graveyard tile wearing the
-//    magenta pointer (item 5, spec 0190).
+//    red pointer (item 5, spec 0190).
 //
 // Dealt (spec 0098), so every moment comes on the first game. The deck is
 // protocol/fixtures/spell-choices-deck. CI builds it; locally:
@@ -115,7 +115,7 @@ const stackCard = (page: Page, name: string) =>
 const idOf = (l: Locator) =>
   l.first().evaluate((el) => el.getAttribute("data-object-id") ?? "", null, { timeout: 2_000 });
 
-test("Arc Lightning's split stands at its magenta pointers; Spellskite moves the Bolt's pointer and tells its caster; Reanimate aims at a card peeking out of the graveyard", async ({
+test("Arc Lightning's split stands at its red pointers; Spellskite moves the Bolt's pointer and tells its caster; Reanimate aims at a card peeking out of the graveyard", async ({
   browser,
 }) => {
   test.skip(!existsSync(pkg), "no spell-choices deck package (CI builds it)");
@@ -593,8 +593,8 @@ test("Arc Lightning's split stands at its magenta pointers; Spellskite moves the
     // Item 4: a 2 beside the Ogre's pointer, a 1 beside the shield's.
     expect(arc!["ogreShare"], "2 beside the Ogre's pointer").toBe("2");
     expect(arc!["playerShare"], "1 beside the shield's pointer").toBe("1");
-    // Item 7 / 0190: the guest's pointers, magenta, on the host's page.
-    expect(arc!["tones"], "the other player's pointers are magenta").toEqual(["theirs"]);
+    // Item 7 / 0190: the guest's pointers, red, on the host's page.
+    expect(arc!["tones"], "the other player's pointers are red").toEqual(["theirs"]);
     // Item 9: its target lifts; nothing fades.
     expect(arc!["lifted"], "the Ogre, its target, lifts").toContain(arc!["ogre"]);
     expect(arc!["faded"], "nothing dims").toBe(0);
@@ -624,7 +624,7 @@ test("Arc Lightning's split stands at its magenta pointers; Spellskite moves the
     expect(reanimate, "the host saw the guest's Reanimate").not.toBeNull();
     expect(reanimate!["to"], "Reanimate aims at the host's Ogre").toBe(hostOgre);
     expect(reanimate!["peek"], "the Ogre peeks out of the Graveyard tile").toBe(1);
-    expect(reanimate!["pointer"], "wearing the magenta pointer").toEqual(["theirs"]);
+    expect(reanimate!["pointer"], "wearing the red pointer").toEqual(["theirs"]);
     expect(reanimate!["beams"], "no beam to the tile").toBe(0);
     const tile = reanimate!["tile"] as { x: number; y: number; width: number; height: number };
     const peek = reanimate!["peekBox"] as { x: number; y: number; width: number; height: number };

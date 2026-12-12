@@ -117,11 +117,11 @@ describe("F-0178-A · one picture family, rims by group, never gold", () => {
     }
   });
 
-  it("rims: ice, orange, crimson, bone by group; blue and grey only in the strip; no gold", () => {
+  it("rims: ice, orange, violet, bone by group; blue and grey only in the strip; no gold", () => {
     expect(RIM_COLOUR).toEqual({
       ice: COLOUR.ice,
       orange: COLOUR.attack,
-      crimson: COLOUR.lose,
+      violet: COLOUR.lose,
       bone: COLOUR.bone,
       block: COLOUR.block,
       tapped: COLOUR.grey62,
@@ -132,7 +132,7 @@ describe("F-0178-A · one picture family, rims by group, never gold", () => {
     for (const colour of Object.values(RIM_COLOUR)) expect(golds).not.toContain(colour);
     for (const [id, kind] of Object.entries(SIGILS)) {
       if (kind.group === 2) expect(kind.rim, id).toBe("ice");
-      if (kind.group === 3) expect(kind.rim, id).toBe("crimson");
+      if (kind.group === 3) expect(kind.rim, id).toBe("violet");
       if (kind.group === 5 || kind.group === 6) expect(kind.rim, id).toBe("bone");
       if (kind.group === 4) expect(["orange", "bone"], id).toContain(kind.rim);
       if (kind.rim === "block" || kind.rim === "tapped") expect(kind.group, id).toBeNull();

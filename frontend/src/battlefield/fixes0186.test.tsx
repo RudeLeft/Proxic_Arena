@@ -4,10 +4,10 @@
 // game now sends, as state sigils, and the blue block clasp.
 //
 // F-0186-A  can't attack / can't block (both: one "can't attack or block"),
-//           must attack, must be blocked: crimson, group 3, from `states`.
+//           must attack, must be blocked: violet, group 3, from `states`.
 // F-0186-B  goaded names who goaded it ("you" for the viewer); detained,
 //           doesn't untap (next / always), exerted.
-// F-0186-C  borrowed (D8c, sigil only): crimson, its note naming the owner and
+// F-0186-C  borrowed (D8c, sigil only): violet, its note naming the owner and
 //           how long, from the game's words only; "Yours" for the controller,
 //           the controller's name for the owner; nothing invented when the
 //           game named no duration.
@@ -59,7 +59,7 @@ const ids = (states: Parameters<typeof stateMarks>[0], p?: StatePeople) =>
   stateMarks(states, p).map((m) => m.sigil);
 const room = { pile: false, mana: false, state: false, zzz: false };
 
-describe("F-0186-A · can't / must, crimson", () => {
+describe("F-0186-A · can't / must, violet", () => {
   it("can't attack, can't block, both as one; must attack; lure's kinds", () => {
     expect(ids({ cantAttack: true })).toEqual(["noattack"]);
     expect(ids({ cantBlock: true })).toEqual(["noblock"]);
@@ -73,7 +73,7 @@ describe("F-0186-A · can't / must, crimson", () => {
     );
     for (const id of ["noattack", "noblock", "noboth", "mustattack", "lure"] as const) {
       expect(SIGILS[id].group).toBe(3);
-      expect(RIM_COLOUR[SIGILS[id].rim]).toBe(RIM_COLOUR.crimson);
+      expect(RIM_COLOUR[SIGILS[id].rim]).toBe(RIM_COLOUR.violet);
     }
     expect(stateMarks(undefined)).toEqual([]);
   });
@@ -105,7 +105,7 @@ describe("F-0186-C · borrowed: the owner and how long, never invented", () => {
       people(1, 2, 1),
     )[0]!;
     expect(m.sigil).toBe("borrowed");
-    expect(RIM_COLOUR[SIGILS.borrowed.rim]).toBe(RIM_COLOUR.crimson);
+    expect(RIM_COLOUR[SIGILS.borrowed.rim]).toBe(RIM_COLOUR.violet);
     expect(`${m.words}. ${m.meaning}`).toBe(
       "Owned by Pat. Yours until end of turn (Act of Treason).",
     );

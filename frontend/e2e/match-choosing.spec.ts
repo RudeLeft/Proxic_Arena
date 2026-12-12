@@ -195,10 +195,10 @@ test("0175: the gold gem, one click for one pick, Done for several, take-back; t
     await expect(gPanel.locator(".gs-targets-done")).toHaveText("Done with one target");
     h.send({ type: "MATCH_ASKING", seat: g.seat, doing: "Choosing targets", subject: ids[0] });
     await expect(host.locator(`.gs-their-ring[data-subject="${ids[0]}"]`)).toBeVisible(QUICK);
-    // Spec 0189 (Decision 57): in their colour, magenta (colours.ts `theirs`), never gold.
+    // Spec 0189 (Decision 57): in their colour, red (colours.ts `theirs`), never gold.
     await expect(host.locator(`.gs-their-ring[data-subject="${ids[0]}"]`)).toHaveCSS(
       "border-top-color",
-      "rgb(255, 79, 179)",
+      "rgb(168, 28, 28)",
     );
     await expect(host.locator(".bf-gem")).toHaveCount(0);
     await expect(host.locator("[data-gem]")).toHaveCount(0);

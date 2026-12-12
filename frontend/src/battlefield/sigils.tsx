@@ -5,10 +5,10 @@
 //
 //   - Names (Decision 51): ability sigils (flying, deathtouch), state sigils
 //     (attacking, tapped, goaded). Counters stay counters; the gold gem and
-//     the magenta corners are aim marks, never sigils.
+//     the red corners are aim marks, never sigils.
 //   - Rims by group (Decision 50 D2), never gold (gold means "you can
 //     choose"): ice for protection and survival, orange for combat and
-//     evasion, crimson for can't / must and things you'll lose, bone for the
+//     evasion, violet for can't / must and things you'll lose, bone for the
 //     rest. Blue only for blocking; the tapped sigil's rim is grey.
 //   - A fixed order in six groups, from the bottom of the card's left column
 //     up: (1) counters, (2) can't be harmed or targeted, (3) can't / must,
@@ -27,7 +27,7 @@ import type { ReactNode } from "react";
 import { COLOUR } from "./colours";
 
 /** A sigil's rim (its group's colour), or the middle strip's own. */
-export type SigilRim = "ice" | "orange" | "crimson" | "bone" | "block" | "tapped";
+export type SigilRim = "ice" | "orange" | "violet" | "bone" | "block" | "tapped";
 
 /** The column's groups, bottom up (group 1 is the counters, which are not sigils). */
 export type SigilGroup = 2 | 3 | 4 | 5 | 6;
@@ -501,42 +501,42 @@ export const SIGILS = Object.freeze({
     "Treated as though it doesn't exist until its controller's next untap step.",
     "state",
   ),
-  // 3 -- can't / must (crimson)
-  noattack: k(3, "crimson", "Can't attack", "It can't attack.", "state"),
-  noblock: k(3, "crimson", "Can't block", "It can't block.", "state"),
-  noboth: k(3, "crimson", "Can't attack or block", "It can't attack or block.", "state"),
-  mustattack: k(3, "crimson", "Must attack", "It attacks each combat if able.", "state"),
-  lure: k(3, "crimson", "Must be blocked", "All creatures able to block it do so.", "state"),
+  // 3 -- can't / must (violet)
+  noattack: k(3, "violet", "Can't attack", "It can't attack.", "state"),
+  noblock: k(3, "violet", "Can't block", "It can't block.", "state"),
+  noboth: k(3, "violet", "Can't attack or block", "It can't attack or block.", "state"),
+  mustattack: k(3, "violet", "Must attack", "It attacks each combat if able.", "state"),
+  lure: k(3, "violet", "Must be blocked", "All creatures able to block it do so.", "state"),
   decayed: k(
     3,
-    "crimson",
+    "violet",
     "Decayed",
     "It can't block. When it attacks, it's sacrificed at end of combat.",
   ),
-  goaded: k(3, "crimson", "Goaded", "It attacks each combat if able.", "state"),
+  goaded: k(3, "violet", "Goaded", "It attacks each combat if able.", "state"),
   detained: k(
     3,
-    "crimson",
+    "violet",
     "Detained",
     "It can't attack or block, and its abilities can't be activated.",
     "state",
   ),
   nountap: k(
     3,
-    "crimson",
+    "violet",
     "Doesn't untap",
     "It doesn't untap during its controller's untap step.",
     "state",
   ),
   exerted: k(
     3,
-    "crimson",
+    "violet",
     "Exerted",
     "It won't untap during its controller's next untap step.",
     "state",
   ),
-  lost: k(3, "crimson", "Lost all abilities", "It has no abilities while this lasts.", "state"),
-  borrowed: k(3, "crimson", "Borrowed", "It goes back to its owner when this ends.", "state"),
+  lost: k(3, "violet", "Lost all abilities", "It has no abilities while this lasts.", "state"),
+  borrowed: k(3, "violet", "Borrowed", "It goes back to its owner when this ends.", "state"),
   // 4 -- combat: evasion first (orange), combat damage (orange), the rest (bone)
   flying: k(4, "orange", "Flying", "Only creatures with flying or reach can block it."),
   menace: k(4, "orange", "Menace", "It can't be blocked except by two or more creatures."),
@@ -732,7 +732,7 @@ export function sigilRank(id: SigilId): number {
 export const RIM_COLOUR: Record<SigilRim, string> = {
   ice: COLOUR.ice,
   orange: COLOUR.attack,
-  crimson: COLOUR.lose,
+  violet: COLOUR.lose,
   bone: COLOUR.bone,
   block: COLOUR.block,
   tapped: COLOUR.grey62,

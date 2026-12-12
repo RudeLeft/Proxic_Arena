@@ -3,7 +3,7 @@
 //
 // The target wears a small glowing arrow bobbing just above it, pointing
 // down at it, and a thin outline round it, in the stack item's owner's
-// colour: gold yours, magenta theirs (spec 0181's stack edges, the same
+// colour: gold yours, red theirs (spec 0181's stack edges, the same
 // names). It replaced spec 0088's four sight corners and spec 0069's ripple
 // at the end of the aiming beam, which went with the beam.
 //
@@ -28,7 +28,7 @@ export const POINTER_W = 22 / 128;
 /**
  * The pointer, drawn over the card's slot (absolute: the outline on the
  * card's edges, the arrow above them). `theirs`: aimed by the other
- * player's spell or ability, magenta. `share`: its part of divided damage
+ * player's spell or ability, red. `share`: its part of divided damage
  * (spec 0100 item 4), beside the arrow. `scale`: the card's own drawn
  * scale (a stack card's), undone for the pointer.
  */

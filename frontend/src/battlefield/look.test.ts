@@ -66,9 +66,12 @@ describe("F-0171-A the colour list", () => {
 
 describe("F-0171-B one colour, one meaning (Decisions 25 and 26)", () => {
   it("the meanings are the standard's colours", () => {
-    expect(COLOUR.theirs).toBe("#ff4fb3");
-    expect(COLOUR.theirsCore).toBe("#ffe3f3");
-    expect(COLOUR.lose).toBe("#b8283c");
+    // Spec 0192 (Decision 64): theirs dark red, lose dark violet.
+    expect(COLOUR.theirs).toBe("#a81c1c");
+    expect(COLOUR.theirsText).toBe("#f47870");
+    expect(COLOUR.theirsCore).toBe("#ffd9d4");
+    expect(COLOUR.lose).toBe("#6a2aa8");
+    expect(COLOUR.loseText).toBe("#b48ae6");
     expect(COLOUR.focus).toBe("#ffffff");
     expect(COLOUR.bubble).toBe("#e9eee8");
     expect(COLOUR.window).toBe("#121a17");
@@ -86,14 +89,14 @@ describe("F-0171-B one colour, one meaning (Decisions 25 and 26)", () => {
     expect(BOARD).not.toMatch(/--rim: var\(--c-gold/);
   });
 
-  it("the other player's beam, strike and target pointer are magenta; nothing is periwinkle", () => {
+  it("the other player's beam, strike and target pointer are red; nothing is periwinkle", () => {
     expect(THEIRS_BEAM.body).toBe(COLOUR.theirs);
     expect(THEIRS_BEAM.flow).toBe(COLOUR.theirsCore);
     expect(rule(BOARD, ".bf-tpointer-theirs")).toContain("--pointer: var(--c-theirs);");
     expect(Object.values(COLOUR)).not.toContain("#8f9cff");
   });
 
-  it("something you lose is crimson; paying from the hand is not the block blue", () => {
+  it("something you lose is dark violet; paying from the hand is not the block blue", () => {
     expect(rule(GAME, ".gs-act.gs-act-discard")).toContain("var(--c-lose)");
     expect(rule(GAME, ".gs-zone-empty")).toContain("var(--c-lose)");
     expect(SIGN_COLOUR.sacrifice).toBe(COLOUR.loseText);
@@ -247,5 +250,70 @@ describe("F-0171-F common fixes", () => {
     for (const f of readdirSync(dir).filter((n) => /\.(css|tsx?)$/.test(n) && !/test/.test(n))) {
       expect(read(`./${f}`), f).not.toMatch(/\bInter\s*[,;"')]/);
     }
+  });
+});
+
+// Spec 0192 (Decision 64, Canvas 21 v2) -- the two changed meanings stay
+// readable: words in their colour and in the lose colour on the window, and
+// the Discard act button's words and coin figure on their fills. WCAG 2
+// contrast ratio, (L1 + 0.05) / (L2 + 0.05).
+const luminance = (colour: string): number => {
+  const [r, g, b] = rgbOf(colour).map((v) => {
+    const c = v / 255;
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!;
+};
+const contrast = (a: string, b: string): number => {
+  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  return (hi! + 0.05) / (lo! + 0.05);
+};
+/** `top` at `alpha` over `under`, as the sheet's `rgb(var(--c-x-rgb) / N%)`. */
+const over = (top: string, alpha: number, under: string): string =>
+  "#" +
+  rgbOf(top)
+    .map((v, i) => Math.round(v * alpha + rgbOf(under)[i]! * (1 - alpha)))
+    .map((v) => v.toString(16).padStart(2, "0"))
+    .join("");
+
+describe("F-0192 their dark red and the lose violet are readable", () => {
+  it("words in their colour use theirsText, at least 4.5:1 on the window", () => {
+    expect(contrast(COLOUR.theirsText, COLOUR.window)).toBeGreaterThanOrEqual(4.5);
+    // The stack strip's aim band: the window at 88% over the card -- at worst over white.
+    expect(
+      contrast(COLOUR.theirsText, over(COLOUR.window, 0.88, COLOUR.white)),
+    ).toBeGreaterThanOrEqual(4.5);
+    expect(rule(BOARD, ".bf-said-theirs")).toContain("color: var(--c-theirs-text);");
+    // No word is written in the dark red itself.
+    for (const [sheet, css] of Object.entries(SHEETS)) {
+      expect(noComments(css), sheet).not.toMatch(/(^|[\s;{])color: var\(--c-theirs\)/m);
+    }
+  });
+
+  it("loseText is at least 4.8:1 on the window, and on the lose tints the Discard choice uses", () => {
+    expect(contrast(COLOUR.loseText, COLOUR.window)).toBeGreaterThanOrEqual(4.8);
+    expect(
+      contrast(COLOUR.loseText, over(COLOUR.lose, 0.22, COLOUR.window)),
+    ).toBeGreaterThanOrEqual(4.5);
+    expect(
+      contrast(COLOUR.loseText, over(COLOUR.lose, 0.34, COLOUR.window)),
+    ).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it("the Discard act button: its words at least 4.5:1 on both ends of its fill, its coin's figure on lose", () => {
+    const act = rule(GAME, ".gs-act.gs-act-discard");
+    expect(act).toContain("color: var(--c-lose-text);");
+    expect(act).toContain("var(--c-violet-12) 0%, var(--c-mauve-7) 100%");
+    expect(contrast(COLOUR.loseText, COLOUR.violet12)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(COLOUR.loseText, COLOUR.mauve7)).toBeGreaterThanOrEqual(4.5);
+    expect(rule(GAME, ".gs-act-discard .gs-coin svg path")).toContain("stroke: var(--c-lose-ink);");
+    expect(contrast(COLOUR.loseInk, COLOUR.lose)).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it("their dark red and the lose violet never look alike (and neither is the attack orange)", () => {
+    const [a, b, c] = [rgbOf(COLOUR.theirs), rgbOf(COLOUR.lose), rgbOf(COLOUR.attack)];
+    const far = (x: number[], y: number[]) => Math.hypot(...x.map((v, i) => v - y[i]!));
+    expect(far(a, b)).toBeGreaterThan(100);
+    expect(far(a, c)).toBeGreaterThan(100);
   });
 });

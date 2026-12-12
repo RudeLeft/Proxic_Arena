@@ -635,7 +635,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   color: var(--c-slate-81);
   text-shadow: 0 1px 2px var(--c-black);
 }
-/* Spec 0045 -- a library nearly empty glows gold; empty, crimson (spec 0171: something you
+/* Spec 0045 -- a library nearly empty glows gold; empty, violet (spec 0171, 0192: something you
    lose), and says so. */
 .gs-zone-low {
   border-color: var(--c-gold-69);
@@ -646,7 +646,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 }
 .gs-zone-empty {
   border-color: var(--c-lose);
-  background: linear-gradient(var(--c-red-12), var(--c-rose-3));
+  background: linear-gradient(var(--c-violet-12), var(--c-mauve-3));
   box-shadow: inset 0 0 14px rgb(var(--c-lose-rgb) / 55%);
 }
 .gs-zone-empty .gs-zone-n {
@@ -755,18 +755,19 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   min-height: 58px;
   padding-block: 6px;
 }
-/* Spec 0061, item 3 (way a) -- "Discard Elvish Warrior": red once a card is
-   picked; grey and unclickable until then ("Click a card to pick it"). */
+/* Spec 0061, item 3 (way a) -- "Discard Elvish Warrior": violet (something you lose; spec
+   0192, Decision 64; was red) once a card is picked; grey and unclickable until then ("Click a
+   card to pick it"). Its words `loseText` on the dark violet, its coin's figure `loseInk`. */
 .gs-act.gs-act-discard {
   border-color: var(--c-lose);
-  background: linear-gradient(180deg, var(--c-red-12) 0%, var(--c-rose-7) 100%);
+  background: linear-gradient(180deg, var(--c-violet-12) 0%, var(--c-mauve-7) 100%);
   color: var(--c-lose-text);
 }
 .gs-act-discard .gs-coin {
   background: var(--c-lose);
 }
 .gs-act-discard .gs-coin svg path {
-  stroke: var(--c-white);
+  stroke: var(--c-lose-ink);
 }
 .gs-act.gs-act-discard.gs-act-discard-idle {
   border-color: var(--c-grey-37);
@@ -779,7 +780,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
 .gs-act-discard-idle .gs-coin svg path {
   stroke: var(--c-moss-86);
 }
-/* Spec 0061, item 3 -- a hand card picked to discard: lifted, outlined red. */
+/* Spec 0061, item 3 -- a hand card picked to discard: lifted, outlined violet (spec 0192). */
 .bf-card.bf-picked,
 .bf-card.bf-choosable.bf-picked {
   animation: none;
@@ -3730,7 +3731,7 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   z-index: var(--layer-decision);
 }
 /* The waiting player's ring: a light on the table, over the cards.
-   Spec 0189 (Decision 57, Canvas 15 A) -- in their colour, magenta (gold
+   Spec 0189 (Decision 57, Canvas 15 A) -- in their colour, red (gold
    means "you can click this"), as their stack edge is (spec 0181). A
    spectator watching from the asker's seat sees it gold, as that
    spectator sees the asker's stack edge gold. */

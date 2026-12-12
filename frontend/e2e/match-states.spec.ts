@@ -3,7 +3,7 @@
 // real game page on the real server (TEST-003):
 //
 //  - a permanent's `states` as sigils in its left column: can't attack or
-//    block, goaded (naming who), borrowed (crimson, naming the owner and how
+//    block, goaded (naming who), borrowed (violet, naming the owner and how
 //    long), Class level with its number, leaves at end of turn;
 //  - pointing at the borrowed sigil (a real mouse move): its note says whose
 //    it is and for how long, on each page in that page's own words;
@@ -237,7 +237,7 @@ test("0186: states as sigils with their notes; 0188: the blue block tether", asy
       expect(await sigils(page, GOADED)).toContain("goaded");
       await expect(card(page, BORROWED).locator('[data-sigil="borrowed"]')).toHaveAttribute(
         "data-rim",
-        "crimson",
+        "violet",
       );
     }
     await expect(card(guest, CLASS).locator(".bf-sigil-n")).toHaveText("2");

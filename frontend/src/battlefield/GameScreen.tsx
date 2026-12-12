@@ -3642,7 +3642,7 @@ export function GameScreen({
                     // Spec 0173 (Decision 39) -- the card the other player is
                     // choosing for, ringed on this screen (only what the
                     // server says everyone can see; never a hidden card).
-                    // Spec 0189 (Decision 57) -- magenta, theirs; none on a
+                    // Spec 0189 (Decision 57) -- red, theirs; none on a
                     // card shown on the stack (it wears its own outline) or
                     // on the card being cast (it shows big, floating).
                     const ring = board ? theirRing(game.asking, board) : null;
@@ -4600,7 +4600,7 @@ interface PlateFacts {
   targeted: boolean;
   /**
    * Spec 0190 (Decision 62) -- whose that entry is, for its pointer's colour
-   * above the life shield: "theirs" magenta, else gold (spec 0181's edges).
+   * above the life shield: "theirs" red, else gold (spec 0181's edges).
    */
   targetedBy: "mine" | "theirs";
   /** Spec 0100, item 4 -- this player's share of its divided damage. */

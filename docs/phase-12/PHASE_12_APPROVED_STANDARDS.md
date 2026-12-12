@@ -63,8 +63,8 @@ spec (next number) once Gate 3 is approved.
    | Gold | You can click or choose it | Choosable and playable cards, the act button, a window's main answer, your aim and your TARGET tag, "Your turn" and the step now |
    | Orange | Attack and damage | The attack sword, attacker glow, the ATTACKING tag (was gold), the attacked life circle, damage numbers |
    | Blue | Block | The block beam, the BLOCKING tag, the blocker's glow (paying from the hand stops borrowing it) |
-   | Magenta (Decision 25) | The other player's aim | Their beams and the TARGET mark on what they picked (was periwinkle) |
-   | Crimson | Something you lose | Picked to discard or sacrifice, the Discard act button, an empty library (darker than today, never like attack) |
+   | Dark red (Decision 25; dark red since Decision 64, was magenta) | The other player's | Their beams and aim, the TARGET mark on what they picked, their stack card's edge, the ring while they choose, their source lit on the table (was periwinkle, then magenta); their words in a lighter red that reads on a dark window |
+   | Dark violet (Decision 64, was crimson) | Something you lose | Picked to discard or sacrifice, the Discard act button, an empty library, the can't / must sigil rims (never like attack or theirs) |
    | Green | Gains and growth | Life gained, +1/+1, power and toughness up, a player back |
    | Ice | Protection | Shield, ward, prevented damage, phased out |
    | White ring + dark halo | Keyboard focus only | Whatever the Tab key reaches: cards, the act button, window buttons, options, menu rows, chat. Replaces seven looks; never colour alone |
@@ -165,7 +165,7 @@ every spell, ability and trigger from the hand or table to the stack and off it,
    one size for both players.
 5. **A readable pile** (E3 A): each strip says whose it is and what it aims at; every item's arrow is
    drawn (the front bright, the rest faint); many items fold into name bars with "+N", none hidden.
-   The other player's items have a **magenta** edge.
+   The other player's items have a **dark red** edge (magenta until Decision 64).
 6. **The plaque** (Decision 47 E4): under the stack, "Next: <item>, at <target>" and whose move it is,
    in the window style, names in their owner's colour, a white countdown ring.
 7. **Leaving the stack** (E5 A): the resolving card's own card goes to where it goes (graveyard,
@@ -187,14 +187,14 @@ Canvas 12, 12 v2 and 12 v3. Research and real games: `standards/GATE_7_CARD_INFO
 Binding on every card on the battlefield, its close-up and the player plates, now and in future.
 
 1. **Names** (Decision 51): ability sigils, state sigils and player sigils; counters; aim marks (the
-   gold gem and magenta corners for picks); attachment tabs. A pick is never called or drawn like a
+   gold gem for picks; the target pointer, gold yours and dark red theirs, spec 0190); attachment tabs. A pick is never called or drawn like a
    state.
 2. **At a glance** (Decision 49 D1): every combat ability and every can't / must state shows all the
    time, printed or given (the 31 glance kinds and the card states). Haste shows only on the turn it
    matters, where the zZz would be. Abilities that matter at one moment share one "more abilities"
    sigil with a number.
 3. **The sigils** (Decision 50 D2): one original outline picture family; rims by group (ice protection
-   and survival, orange combat and evasion, crimson can't / must, bone the rest), never gold; they grow
+   and survival, orange combat and evasion, violet can't / must (crimson until Decision 64), bone the rest), never gold; they grow
    with the card, never under 20 px; the left column; a fixed order in 6 groups; overflow folds into a
    "+N" you can point at. Each evasion kind has its own picture, never a letter as the meaning.
 4. **Given abilities** (D3): a plain "+" corner; pointing lights the attachment tab that gives it, or
@@ -214,7 +214,7 @@ Binding on every card on the battlefield, its close-up and the player plates, no
 8. **No words across cards** (D8a): attacking, blocking and tapped are state sigils where the word
    was; every other state is a sigil in the left column; TARGET and CHOSEN are gold gems.
 9. **Blocks** (D8b): blockers line up with their attacker; a blue clasp ties each pair, forked for two
-   blockers. **Borrowed cards** (D8c): they cross to their controller's side and back; a crimson
+   blockers. **Borrowed cards** (D8c): they cross to their controller's side and back; a violet
    "borrowed" sigil names the owner and how long.
 10. **Plain fixes:** goad names the creature that must attack; one keyword counter shows once; "life
     can't change" stays on the plate while it lasts; counter-source sentences rewritten; protection

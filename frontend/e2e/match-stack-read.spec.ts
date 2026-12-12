@@ -13,13 +13,13 @@
 // only once its card has landed, and the next one answers.
 //
 // With all four landed, on both pages:
-// - every item is drawn, numbered 1-4, the other player's with the magenta
+// - every item is drawn, numbered 1-4, the other player's with the red
 //   edge and yours with the gold one (Decision 46's side answer);
 // - each strip says whose it is and what it aims at (E3 A);
 // - no item draws an arrow or a stud (spec 0190, Decision 62; was E3 A's
 //   arrows): the front item's target -- the other Counterspell -- wears the
 //   pointer above it, gold on the page of the one whose Counterspell it is,
-//   magenta on the other (F-0190-G);
+//   red on the other (F-0190-G);
 // - the plaque under the stack: "Next: <whose> Counterspell, at <whose>
 //   Counterspell", then whose move it is: "Your turn to respond" with a white
 //   ring on the mover's page, "<name> may respond" on the other (E4 a);
@@ -220,7 +220,7 @@ const pileOf = (page: Page): Promise<Pile> =>
     };
   });
 
-test("four spells from both players: every strip readable, every arrow drawn, theirs magenta, the plaque says what is next and whose move", async ({
+test("four spells from both players: every strip readable, every arrow drawn, theirs red, the plaque says what is next and whose move", async ({
   browser,
 }) => {
   test.skip(!existsSync(pkg), "no stack hand-off deck package (CI builds it)");
@@ -443,9 +443,9 @@ test("four spells from both players: every strip readable, every arrow drawn, th
           expect(item.mine, `${at}: item ${i + 1} gold if yours`).toBe(
             guests === (seat === "guest"),
           );
-          expect(item.theirs, `${at}: item ${i + 1} magenta if theirs`).toBe(!item.mine);
+          expect(item.theirs, `${at}: item ${i + 1} red if theirs`).toBe(!item.mine);
           if (item.theirs)
-            expect(item.outline, `${at}: item ${i + 1}'s magenta edge`).toBe("rgb(255, 79, 179)");
+            expect(item.outline, `${at}: item ${i + 1}'s red edge`).toBe("rgb(168, 28, 28)");
         });
         // Each strip's words: whose, and at what.
         expect(
@@ -468,7 +468,7 @@ test("four spells from both players: every strip readable, every arrow drawn, th
         );
         // Spec 0190 (F-0190-G): no arrow and no stud; the front's target (item
         // 2, the other Counterspell) wears the pointer above it -- gold on the
-        // page whose Counterspell is in front (the guest's), magenta on the other.
+        // page whose Counterspell is in front (the guest's), red on the other.
         expect(p.beams, `${at}: no stack beam`).toEqual([]);
         expect(p.studs, `${at}: no stud`).toBe(0);
         expect(
@@ -477,7 +477,7 @@ test("four spells from both players: every strip readable, every arrow drawn, th
         ).toEqual([[p.items[1]!.id, seat === "guest" ? "mine" : "theirs"]]);
         expect(p.pointers[0]!.above, `${at}: the arrow above the stack card`).toBe(true);
         expect(p.pointers[0]!.arrowColour, `${at}: its colour, the stack edge's`).toBe(
-          seat === "guest" ? "rgb(224, 164, 74)" : "rgb(255, 79, 179)",
+          seat === "guest" ? "rgb(224, 164, 74)" : "rgb(168, 28, 28)",
         );
         // The plaque.
         expect(p.next, `${at}: the plaque's first line`).toBe(

@@ -9,7 +9,7 @@ import type { TargetRef } from "./effects";
 import { numberWord } from "../words";
 import { RESTING_WORDS } from "./stops";
 
-/** Whose a part of the words is: it takes its owner's colour (yours gold, theirs magenta). */
+/** Whose a part of the words is: it takes its owner's colour (yours gold, theirs red). */
 export type Tone = "mine" | "theirs" | null;
 
 export interface Said {
@@ -94,7 +94,7 @@ function targetsSaid(e: StackSaid, find: (id: string) => Named | null, sp: Speak
  *
  * Spec 0189 (Phase 12 Decision 58) -- nothing aimed at, no line: "yours
  * trigger" / "Pat's trigger" only said whose it is and its kind, which the
- * card's gold or magenta outline and the plaque already say. Board draws no
+ * card's gold or red outline and the plaque already say. Board draws no
  * strip for an empty line.
  */
 export function stripSaid(e: StackSaid, find: (id: string) => Named | null, sp: Speaker): Said[] {

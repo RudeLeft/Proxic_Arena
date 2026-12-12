@@ -1360,7 +1360,7 @@
   outline: 2px solid var(--c-gold-edge);
   outline-offset: -1px;
 }
-/* Spec 0181 (Decision 46 side answer) -- theirs magenta, as their aim is. */
+/* Spec 0181 (Decision 46 side answer) -- theirs red, as their aim is. */
 .bf-stack-theirs {
   outline: 2px solid var(--c-theirs);
   outline-offset: -1px;
@@ -1542,12 +1542,13 @@
 .bf-stack-caption:has(.bf-stack-move) .bf-stack-next {
   min-width: 100%;
 }
-/* Names in their owner's colour: yours gold (as on the stack edge), theirs magenta. */
+/* Names in their owner's colour: yours gold (as on the stack edge), theirs red -- the lighter
+   red for words, `theirsText` (spec 0192, Decision 64: at least 4.5:1 on the window). */
 .bf-said-mine {
   color: var(--c-gold-edge);
 }
 .bf-said-theirs {
-  color: var(--c-theirs);
+  color: var(--c-theirs-text);
 }
 /* The countdown: a white ring (not gold: nothing here is to be clicked). */
 .bf-stack-move-ring {
@@ -1617,7 +1618,7 @@
 /* Spec 0190 (Phase 12 Decision 62, Canvas 18 D "pointer above") -- what the
    stack item in focus targets (and what you have chosen for your own spell)
    wears a small glowing arrow bobbing just above it, pointing down, and a
-   thin outline round it, in the item's owner's colour: gold yours, magenta
+   thin outline round it, in the item's owner's colour: gold yours, red
    theirs (spec 0181's stack edges: --c-gold-edge, --c-theirs). It replaced
    spec 0088's four sight corners and the beam's ripple. The canvas's numbers
    on its 128-high card (TargetPointer.tsx): a 22 x 14 arrow, its point 10 px
@@ -2096,7 +2097,7 @@ img.bf-makes-pip {
 }
 /* Spec 0178 (Decisions 49-52) -- a sigil: one dark rounded square, its
    picture in one light ink, rimmed by its group -- ice (protection and
-   survival), orange (combat and evasion), crimson (can't / must), bone (the
+   survival), orange (combat and evasion), violet (can't / must), bone (the
    rest); blue only for blocking, grey for tapped. Never gold (gold means
    "you can choose"). 0.17 of the card's height (23 px on a Normal card at
    1080), never under 20 px: --sigil-h is SigilParts.sigilH. */
@@ -2125,7 +2126,7 @@ img.bf-makes-pip {
 .bf-rim-orange {
   --rim: var(--c-attack);
 }
-.bf-rim-crimson {
+.bf-rim-violet {
   --rim: var(--c-lose);
 }
 .bf-rim-bone {
@@ -2573,7 +2574,7 @@ img.bf-makes-pip {
   box-sizing: border-box;
 }
 /* Spec 0100 item 7 (owner 2026-11-18): the other player's strike flares in
- * their beam's magenta (Arrows.tsx THEIRS; spec 0171, Decision 25), not gold. */
+ * their beam's red (Arrows.tsx THEIRS; spec 0171, Decision 25), not gold. */
 .bf-strike[data-tone="theirs"] path {
   filter: drop-shadow(0 0 4px var(--c-theirs));
 }
@@ -3753,7 +3754,7 @@ img.bf-makes-pip {
     box-shadow calc(180ms * var(--pa-pace, 1)) ease-out;
 }
 /* Spec 0189 (Decision 61) -- the source of THEIR stack item lights in their
-   colour, magenta, as their stack edge (spec 0181); yours stays gold. */
+   colour, red, as their stack edge (spec 0181); yours stays gold. */
 .bf-card.bf-lifted.bf-lifted-theirs {
   box-shadow:
     0 0 0 2px var(--c-theirs),

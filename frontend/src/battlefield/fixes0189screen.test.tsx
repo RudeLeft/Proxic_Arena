@@ -2,8 +2,8 @@
 
 // Spec 0189 (Phase 12 Decision 57, Canvas 15 A) -- the ring on the waiting
 // player's screen while the other player chooses (spec 0173, Decision 39) is
-// magenta, their colour, and absent on a card shown on the stack, which
-// already wears its magenta outline (spec 0181). The real game screen, its
+// red, their colour, and absent on a card shown on the stack, which
+// already wears its red outline (spec 0181). The real game screen, its
 // socket replaced, with spec 0112's Lab frames (fixes0112.round.json): on
 // Bob's board (seat 2) at revision 139, Alice's Barter in Blood is
 // "stack:17" (its card "card:5") and her Walking Corpse "card:60" is on the
@@ -130,8 +130,8 @@ const css = readFileSync(resolve(dirname(fileURLToPath(import.meta.url)), "game.
 const rule = (selector: string) =>
   new RegExp(`\\n${selector.replace(/[.]/g, "\\.")} \\{([^}]*)\\}`).exec(css)?.[1] ?? "";
 
-describe("F-0189-A · the ring is magenta, their colour", () => {
-  it("on a battlefield card they are choosing for: the magenta ring, not gold", () => {
+describe("F-0189-A · the ring is red, their colour", () => {
+  it("on a battlefield card they are choosing for: the red ring, not gold", () => {
     const c = open("u-2");
     frame(snap(ROUND.barter.seat2, 139));
     frame({ type: "MATCH_ASKING", seat: 1, doing: "Choosing", subject: "card:60" });
@@ -139,7 +139,7 @@ describe("F-0189-A · the ring is magenta, their colour", () => {
     expect(r).not.toBeNull();
     expect(r.dataset.subject).toBe("card:60");
     expect(r.classList.contains("gs-their-ring-mine")).toBe(false);
-    // The sheet: magenta border and glow on the waiting player's ring.
+    // The sheet: red border and glow on the waiting player's ring.
     const theirs = rule(".gs-their-ring");
     expect(theirs).toMatch(/border-color: var\(--c-theirs\);/);
     expect(theirs).toMatch(/box-shadow: 0 0 14px rgb\(var\(--c-theirs-rgb\) \/ 55%\);/);
@@ -148,7 +148,7 @@ describe("F-0189-A · the ring is magenta, their colour", () => {
 });
 
 describe("F-0189-B · no ring on a card shown on the stack", () => {
-  it("their stack item (it wears its magenta outline), and the spell's own card", () => {
+  it("their stack item (it wears its red outline), and the spell's own card", () => {
     const c = open("u-2");
     frame(snap(ROUND.barter.seat2, 139));
     expect(c.querySelector('[data-object-id="stack:17"]')!.className).toContain("bf-stack-theirs");
@@ -186,7 +186,7 @@ describe("F-0189-C · a spectator: spec 0181's rule", () => {
     delete state["seat"];
     return { ...s, state };
   };
-  it("watching from the other seat: magenta; from the asker's: gold, as their stack edge", () => {
+  it("watching from the other seat: red; from the asker's: gold, as their stack edge", () => {
     let c = open("u-9");
     frame(watching(2));
     frame({ type: "MATCH_ASKING", seat: 1, doing: "Choosing", subject: "card:60" });
@@ -219,7 +219,7 @@ describe("F-0189-B · what counts as shown on the stack", () => {
     expect(ask("copying:2")).toBeNull();
     expect(ask("copying:9")).toBeNull();
   });
-  it("a trigger's source on the table: the magenta ring", () => {
+  it("a trigger's source on the table: the red ring", () => {
     expect(ask("card:40")).toEqual({ subject: "card:40", theirs: true });
   });
   it("the card being cast: no ring (it shows big, floating)", () => {

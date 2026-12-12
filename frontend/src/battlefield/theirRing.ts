@@ -14,7 +14,7 @@ import type { Snapshot } from "../match";
  * - No ring on the card being cast ("casting"): it already shows big in
  *   front of everyone, floating, and a still ring at its resting box read as
  *   a second card behind it (owner, 1.98.0 screenshot).
- * - The colour follows spec 0181's rule for the stack edge: theirs (magenta)
+ * - The colour follows spec 0181's rule for the stack edge: theirs (red)
  *   when the asking seat is not the seat this board is drawn from, yours
  *   (gold) otherwise -- which only a spectator watching from the asker's seat
  *   ever sees, as that spectator sees the asker's stack items gold.

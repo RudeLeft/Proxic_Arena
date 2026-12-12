@@ -20,8 +20,8 @@ const GOLD = {
 
 /**
  * Spec 0100, item 7 (combat Q2 A, reworked) -- the other player's beams:
- * magenta since spec 0171 (Decision 25; was blue-violet #8f9cff, which could pass for the
- * block blue): beam `theirs`, flow `theirsCore`, corners `theirs` (Sight).
+ * dark red since spec 0192 (Decision 64; magenta from spec 0171, Decision 25; blue-violet
+ * #8f9cff before that, which could pass for the block blue): beam `theirs`, flow `theirsCore`, corners `theirs` (Sight).
  */
 export const THEIRS_BEAM = {
   aura: COLOUR.theirs,

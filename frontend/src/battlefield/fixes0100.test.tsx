@@ -9,7 +9,7 @@
 //            beside each target's pointer. Since spec 0190 (Decision 62) no
 //            beam at all: kicked, evoked and overloaded draw none (the
 //            pointer goes on all an overload hits).
-//  F-0100-E  the pointer's colour: the other player's magenta, yours gold; a
+//  F-0100-E  the pointer's colour: the other player's red, yours gold; a
 //            new target simply moves it (no swing since 0190); pointing at a
 //            stack card lifts its source and targets and dims nothing.
 //  item 5    a target in a graveyard: the card peeking out of its tile,
@@ -350,7 +350,7 @@ describe("item 5 · a target in a graveyard: the card peeking out, wearing the p
       expect(beams(c)).toHaveLength(0);
       const peek = c.querySelector<HTMLElement>('[data-peek-of="card:28"]')!;
       expect(peek).toBeTruthy();
-      // Bob's (seat 2's) Reanimate: magenta on Alice's screen, gold on his.
+      // Bob's (seat 2's) Reanimate: red on Alice's screen, gold on his.
       expect(peek.querySelector("[data-pointer]")!.getAttribute("data-pointer")).toBe(
         seat === 1 ? "theirs" : "mine",
       );
@@ -386,7 +386,7 @@ describe("item 5 · a target in a graveyard: the card peeking out, wearing the p
 
 // Spec 0190 (Decision 62): no beams, so no swing; whose it is shows in the pointer's colour.
 describe("F-0100-E · whose pointer, a new target, pointing lifts", () => {
-  it("Bob's Murder: a magenta pointer on the Bears; Alice's Bolt: a gold one on the Goblin", () => {
+  it("Bob's Murder: a red pointer on the Bears; Alice's Bolt: a gold one on the Goblin", () => {
     const { data } = boardOf({
       stack: [
         spell("stack:5", "Lightning Bolt", 1, { targets: [{ object: GOBLIN.id }] }),
@@ -398,7 +398,7 @@ describe("F-0100-E · whose pointer, a new target, pointing lifts", () => {
     // The front (Alice's Bolt): gold on the Goblin, nothing on the Bears.
     expect(pointerOn(c, GOBLIN.id)!.dataset.pointer).toBe("mine");
     expect(pointerOn(c, BEARS.id)).toBeNull();
-    // Point at Bob's Murder: magenta on the Bears, the Goblin's goes.
+    // Point at Bob's Murder: red on the Bears, the Goblin's goes.
     fireEvent.pointerEnter(c.querySelector<HTMLElement>('[data-object-id="stack:4"]')!);
     expect(pointerOn(c, BEARS.id)!.dataset.pointer).toBe("theirs");
     expect(pointerOn(c, GOBLIN.id)).toBeNull();
@@ -459,7 +459,7 @@ describe("F-0100-E · whose pointer, a new target, pointing lifts", () => {
     ).toEqual([KAVU.id]);
   });
 
-  it("spec 0189 (Decision 61): their trigger lights its source magenta; yours gold; a spectator as 0181", () => {
+  it("spec 0189 (Decision 61): their trigger lights its source red; yours gold; a spectator as 0181", () => {
     const kavu = (controller: number) =>
       boardOf({
         stack: [
@@ -478,7 +478,7 @@ describe("F-0100-E · whose pointer, a new target, pointing lifts", () => {
       fireEvent.pointerEnter(c.querySelector<HTMLElement>('[data-object-id="stack:4"]')!);
     const at = (c: HTMLElement, id: string) =>
       c.querySelector<HTMLElement>(`[data-object-id="${id}"]`)!;
-    // Bob's (seat 2's) trigger on Alice's screen: the Kavu magenta, the Angel (its target) gold.
+    // Bob's (seat 2's) trigger on Alice's screen: the Kavu red, the Angel (its target) gold.
     let c = render(draw(kavu(2))).container;
     expect(at(c, KAVU.id).className).not.toContain("bf-lifted-theirs");
     point(c);
@@ -486,7 +486,7 @@ describe("F-0100-E · whose pointer, a new target, pointing lifts", () => {
     expect(at(c, KAVU.id).dataset.liftedTone).toBe("theirs");
     expect(at(c, ANGEL.id).className).toContain("bf-lifted");
     expect(at(c, ANGEL.id).className).not.toContain("bf-lifted-theirs");
-    // Alice's own trigger: gold (no magenta class).
+    // Alice's own trigger: gold (no red class).
     c = render(draw(kavu(1))).container;
     point(c);
     expect(at(c, KAVU.id).className).toContain("bf-lifted");
@@ -495,7 +495,7 @@ describe("F-0100-E · whose pointer, a new target, pointing lifts", () => {
     c = render(draw(kavu(2), 2)).container;
     point(c);
     expect(at(c, KAVU.id).className).not.toContain("bf-lifted-theirs");
-    // The sheet: magenta for theirs, gold for the plain lift.
+    // The sheet: red for theirs, gold for the plain lift.
     const css = readFileSync(join(process.cwd(), "src", "battlefield", "battlefield.css"), "utf8");
     expect(css).toMatch(
       /\.bf-card\.bf-lifted\.bf-lifted-theirs \{\s*box-shadow:\s*0 0 0 2px var\(--c-theirs\),/,
