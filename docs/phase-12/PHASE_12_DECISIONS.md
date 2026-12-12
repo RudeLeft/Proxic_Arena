@@ -725,3 +725,15 @@ shield while choosing what attackers attack. The square box goes. The choosable 
 gold glow that follows the shield's own outline, about twice as bright at its peak as today, at A's
 pace (1.8 s a breath), and the shield swells about 8% and back with each breath (B). With reduced
 motion: a still, bright glow. Cards that breathe gold are unchanged. Built with spec 0189.
+
+## Decision 61 — No dotted thread from a stack card to its source; the source lights in its owner's colour
+
+**Owner, 2026-12-11, from two 1.98.0 screenshots of Eastfarthing Farmer's trigger:** "get rid of the
+gray dotted line that points the stack card to the one on the battlefield. Right now if you hover over
+the stack card it highlights the card it came from which i think is enough ... have the opponents card
+on that stack that's magenta highlight that card on the battlefield as magenta as well instead of
+gold". Checked first: the thread is only ever drawn to a card on the battlefield (spec 0028/0066), and
+pointing at the stack card already lights the exact source, so two copies of one card stay
+distinguishable; no rule depends on it. The thread (specs 0028, 0066, 0181c) is removed. Pointing at a
+stack card lights its source in the item's owner's colour: gold for yours, magenta for theirs. Aiming
+arrows are unchanged. Built with spec 0189.
