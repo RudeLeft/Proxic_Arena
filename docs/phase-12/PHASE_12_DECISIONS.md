@@ -716,3 +716,12 @@ aims at ("→ Raging Goblin") stays, as Decision 46 E3 A. Built with spec 0189.
 doesnt sound right"). When the game gives no reason of its own: while the other player has the move,
 the note reads "Wait for your turn to act"; on the viewer's own move, "This card can't do anything
 right now". A reason the game gives (Decision 40) still shows instead. Built with spec 0189.
+
+## Decision 60 — Attack the player: the life shield glows in its own shape and breathes
+
+**Owner, by prompt, 2026-12-11 (Canvas 17, "lets do a mix of A and B. The pulse speed of a and the
+breathing of b")**, after a 1.98.0 screenshot of the square gold box round the other player's life
+shield while choosing what attackers attack. The square box goes. The choosable life shield gets a
+gold glow that follows the shield's own outline, about twice as bright at its peak as today, at A's
+pace (1.8 s a breath), and the shield swells about 8% and back with each breath (B). With reduced
+motion: a still, bright glow. Cards that breathe gold are unchanged. Built with spec 0189.
