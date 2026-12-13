@@ -90,6 +90,16 @@ replaces), Phase 10 A-12 (a blocker stands in line with its attacker).
 - Mutation checks on each guard (worker and page), each caught and restored.
 - Lab scenario `scripts/check-states.py`, in CI's Lab list.
 - A real-click game on stack B, shots in `local/notes/phase-12/shots/0186/`.
+- **Added at Gate 9 (2026-12-12):** the trace-wide `scripts/check-hidden-information.py` did not
+  know this spec's `states` and `keywords` on a face-down card, so it would have flagged the worker's
+  correct board and its face-down path had never fired in CI (HID-004: no Lab trace has a face-down
+  permanent with a state or a keyword). It now lets through only the public states (`UNKNOWN_STATES`:
+  never a chosen colour or type, never a Class level, no unknown state) and only a face-down
+  creature's keyword titles, never one naming how it turns face up (Morph, Megamorph, Disguise).
+  Its `--self-test` plants each fault (12 new cases); a two-board trace fixture with a face-down
+  card's `chosenColors` exits 1, and the same with public states exits 0 (main's check exited 1 on
+  it). Still owed: a Lab scenario that puts a disguised or goaded face-down card on the table, so
+  the check reads it in a real game.
 
 ## Not built
 

@@ -17,6 +17,9 @@
 // F-0179-D (E6 C): the other player's back turns face up on the same element,
 //   where it waits, and that same card glides in; its face is not drawn
 //   before (HID).
+// F-0190-G (spec 0190, HID-005, Decision 39; added at Gate 9): no target
+//   pointer on a card or a life shield while the other player's cast is
+//   still a back on its way; there once it lands.
 
 import { act, fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -506,5 +509,76 @@ describe("F-0179-D (E6 C) · the other player's back turns face up in place, and
     advance(120);
     expect(allCasts(c)).toBe(0);
     expect(removed().length).toBe(1);
+  });
+});
+
+// --- F-0190-G (spec 0190, HID-005, Decision 39) -------------------------------------------------
+
+// Gate 9 (2026-12-12): the target pointer never runs ahead of the table. While
+// Bob's Shock is still a back turning over and flying in, Alice sees no pointer
+// on the Bears it aims at, nor above her life shield; once his card has landed
+// she does. Before he sends his target there is nothing to draw: the casting
+// card carries no targets, and only Alice's own question marks chosen ones.
+describe("F-0190-G · no target pointer while the other player's cast is hidden on its way", () => {
+  it("Alice: Bob's Shock at her Bears and at her, no pointer until his card lands", () => {
+    const c = open("u-1");
+    const bears = spell("card:61", 1, "Grizzly Bears", {
+      kind: "creature",
+      types: "Creature — Bear",
+      power: 2,
+      toughness: 2,
+    });
+    send(state(1, { battlefield: [bears], activeSeat: 2, prioritySeat: 2 }));
+    const shock = spell("card:71", 2, "Shock");
+    // Bob is casting: his card is a back to Alice, and he is choosing targets.
+    send(state(1, { battlefield: [bears], casting: [shock], activeSeat: 2, prioritySeat: 2 }));
+    const pointerOn = (id: string) =>
+      c
+        .querySelector(`button[data-object-id="${id}"]`)!
+        .closest(".bf-slot")!
+        .querySelector("[data-pointer]");
+    const shield = () => c.querySelector<HTMLElement>('.gs-seat[data-seat="1"] .gs-life')!;
+    expect(pointerOn("card:61")).toBeNull();
+    expect(shield().querySelector("[data-pointer]")).toBeNull();
+    const card = castCard(c)!;
+    expect(card.querySelector(".gs-cast-back")).not.toBeNull();
+    const mark = animations.length;
+    // Sent: on the stack aiming at both, its card still turning over beside it.
+    const onStack = (targets: unknown[]) => ({
+      ...entry("stack:9", "card:71", 2, "Shock"),
+      targets,
+    });
+    send(
+      state(1, {
+        battlefield: [bears],
+        stack: [onStack([{ object: "card:61" }, { player: 1 }])],
+        activeSeat: 2,
+        prioritySeat: 2,
+      }),
+    );
+    expect(leaving(c)).toBe(card);
+    const hidden = () => {
+      expect(pointerOn("card:61")).toBeNull();
+      expect(shield().querySelector("[data-pointer]")).toBeNull();
+      expect(shield().className).not.toContain("gs-targeted");
+    };
+    hidden();
+    // Turning over and held face up beside the stack: still none.
+    advance(FLIP_MS + HOLD_MS - 50);
+    hidden();
+    // It glides and lands: now both wear Bob's pointer.
+    advance(100);
+    const glide = animations
+      .slice(mark)
+      .find(
+        (a) => a.element === card && String(a.frames.at(-1)?.["transform"] ?? "").includes("scale"),
+      )!;
+    expect(glide).toBeTruthy();
+    hidden();
+    finish(glide);
+    advance(120);
+    expect(allCasts(c)).toBe(0);
+    expect(pointerOn("card:61")!.getAttribute("data-pointer")).toBe("theirs");
+    expect(shield().querySelector("[data-pointer]")!.getAttribute("data-pointer")).toBe("theirs");
   });
 });

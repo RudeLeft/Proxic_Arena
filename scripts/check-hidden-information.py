@@ -20,7 +20,11 @@ rules that need no other seat's board to check:
               facts of a face-down card (UNKNOWN_KEYS: whose, where, tapped,
               in combat, its 2/2 and the like) -- never a printing, a cost,
               rules text, a base P/T, faces or a picture's owner. A new key
-              on such a card fails here until someone decides it is public
+              on such a card fails here until someone decides it is public.
+              Spec 0186 (Gate 9, 2026-12-12): its `states` only the public
+              ones (UNKNOWN_STATES: never a chosen colour or type, never a
+              Class level), its `keywords` only a face-down creature's titles,
+              never one naming how it turns face up
   typed ids   every object a board lists has a typed id (§6.46): `card:` in
               the card lists, `stack:` on the stack, `known:` in knownTop,
               `copying:` in copying -- a bare number is no object
@@ -55,7 +59,27 @@ UNKNOWN_KEYS = {
     "tapped", "sick", "attacking", "blocking", "damage", "enteredAt",
     "power", "toughness", "pairedWith", "foretold", "uses", "counters",
     "attachedTo", "attachedToPlayer", "phasedOut",
+    # Spec 0186 (ViewerSnapshot's face-down branch): the keywords of a face-down
+    # creature's face-down state and what effects gave it (a disguised card's
+    # ward {2}, a pump's trample), and its public states. Both are checked
+    # further by unknown_card_problems: only the public parts may travel.
+    "keywords", "states",
 }
+# The states a card the viewer may not identify may carry (States.of with
+# `known` false): each is announced or seen as it happens to a permanent on
+# the battlefield (Standard 6 item 11). Not here, so failing: a Class's level,
+# a chosen colour or creature type (sent only to who may look at the card,
+# HID-003), and any new state until someone decides it is public.
+UNKNOWN_STATES = {
+    "cantAttack", "cantBlock", "mustAttack", "lure", "goadedBy", "detained",
+    "exerted", "noUntap", "borrowed", "monstrous", "renowned", "suspected",
+    "saddled", "leaves",
+}
+# The parts of the two states that are objects (States.borrowed, States.leaves).
+STATE_PARTS = {"borrowed": {"until", "from"}, "leaves": {"at", "to"}}
+# A keyword that turns a face-down card face up names the real card's own cost
+# (CR 702.37, 702.168): never a public keyword of the face-down 2/2.
+TURN_UP_KEYWORDS = ("Morph", "Megamorph", "Disguise")
 ID_PREFIX = {"stack": "stack:", "knownTop": "known:", "copying": "copying:"}
 PRIVATE_LISTS = ("hand", "otherHands", "knownTop")
 
@@ -65,6 +89,41 @@ def card_lists(state):
     for key, value in state.items():
         if isinstance(value, list) and any(isinstance(c, dict) and "id" in c for c in value):
             yield key, [c for c in value if isinstance(c, dict)]
+
+
+def unknown_card_problems(card):
+    """What the `states` and `keywords` of a card the viewer may not identify
+    give away: anything past the public states, or a keyword that is not a
+    public one of a face-down creature."""
+    problems = []
+    if "states" in card:
+        states = card["states"]
+        if not isinstance(states, dict):
+            problems.append(f"states that are not an object: {states!r}")
+        else:
+            extra = sorted(set(states) - UNKNOWN_STATES)
+            if extra:
+                problems.append(f"states only who may look at it may know: {extra}")
+            for part, allowed in STATE_PARTS.items():
+                value = states.get(part)
+                if value is None:
+                    continue
+                if not isinstance(value, dict):
+                    problems.append(f"a {part} state that is not an object: {value!r}")
+                elif set(value) - allowed:
+                    problems.append(f"a {part} state carrying {sorted(set(value) - allowed)}")
+    if "keywords" in card:
+        keywords = card["keywords"]
+        if card.get("kind") != "creature":
+            # The worker sends keywords only for a face-down CREATURE.
+            problems.append(f"keywords on a {card.get('kind')!r} card: {keywords!r}")
+        elif not isinstance(keywords, list) or not all(isinstance(k, str) for k in keywords):
+            problems.append(f"keywords that are not a list of titles: {keywords!r}")
+        else:
+            turn_up = [k for k in keywords if k.split(" ", 1)[0] in TURN_UP_KEYWORDS]
+            if turn_up:
+                problems.append(f"a keyword naming how it turns face up: {turn_up}")
+    return problems
 
 
 def board_problems(seat, state):
@@ -107,6 +166,8 @@ def board_problems(seat, state):
                 extra = sorted(set(card) - UNKNOWN_KEYS)
                 if extra:
                     problems.append(f"seat {seat}: a card it may not see carries {extra}, in {key}: {card.get('id')}")
+                for p in unknown_card_problems(card):
+                    problems.append(f"seat {seat}: a card it may not see carries {p}, in {key}: {card.get('id')}")
     return problems
 
 
@@ -174,6 +235,29 @@ def self_test():
         "a card id on the stack fails": fails(1, stack=[{"id": "card:3"}]),
         "another seat's board fails": fails(1, seat=2),
     }
+    # Spec 0186's face-down branch (HID-004): a disguised 2/2 under Pacifism,
+    # goaded, borrowed and leaving at end of turn, with its ward -- all public.
+    disguised = dict(morph, keywords=["Ward {2}", "Trample"], states={
+        "cantAttack": True, "cantBlock": True, "goadedBy": [1], "detained": True,
+        "borrowed": {"until": ["EOT"], "from": "Act of Treason"},
+        "leaves": {"at": "end", "to": "exile"}, "noUntap": "next"})
+    results.update({
+        "a face-down card's public states and ward pass": not board_problems(1, dict(clean, battlefield=[disguised])),
+        "the same in the public view pass": not board_problems(0, dict(public, battlefield=[disguised])),
+        "a face-down card's chosen colour fails": fails(1, battlefield=[
+            dict(disguised, states=dict(disguised["states"], chosenColors=["red"]))]),
+        "a face-down card's chosen type fails": fails(1, battlefield=[dict(morph, states={"chosenType": "Elf"})]),
+        "a face-down card's Class level fails": fails(1, battlefield=[dict(morph, states={"classLevel": 2})]),
+        "a state nobody called public fails": fails(1, battlefield=[dict(morph, states={"realName": "Serra Angel"})]),
+        "states that are not an object fail": fails(1, battlefield=[dict(morph, states=["cantAttack"])]),
+        "a borrowed state with more than how long and from what fails": fails(1, battlefield=[
+            dict(morph, states={"borrowed": {"until": ["EOT"], "card": "Serra Angel"}})]),
+        "a face-down card's morph cost fails": fails(1, battlefield=[dict(morph, keywords=["Morph {1}{U}"])]),
+        "a face-down card's disguise cost fails": fails(0, battlefield=[dict(morph, keywords=["Disguise {3}{W}"])]),
+        "keywords that are not titles fail": fails(1, battlefield=[dict(morph, keywords=[{"name": "Flying"}])]),
+        "keywords on an unknown non-creature fail": fails(1, exile=[dict(morph, kind="unknown",
+                                                                         keywords=["Flying"])]),
+    })
     import os
     import tempfile
     with tempfile.TemporaryDirectory() as tmp:

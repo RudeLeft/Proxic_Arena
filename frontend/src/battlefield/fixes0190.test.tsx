@@ -6,8 +6,10 @@
 // the front item's targets in its owner's colour, and on a stack card;
 // F-0190-C a lower item's targets while it is pointed at; F-0190-D the
 // targets you choose wear it gold, a share beside it; F-0190-E its look:
-// above the card, only transform moves, no bob with reduced motion. The
-// player's life shield is in fixes0100screen.test.tsx (item 9 / F-0190-F).
+// above the card, only transform moves, no bob with reduced motion; F-0190-G
+// never ahead of the table (HID-005, Decision 39). The player's life shield is
+// in fixes0100screen.test.tsx (item 9 / F-0190-F); F-0190-G's game-screen half
+// in fixes0179screen.test.tsx.
 
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -244,6 +246,43 @@ describe("F-0190-D · while you choose, and divided damage", () => {
         .querySelector("[data-share]")?.textContent;
     expect(share("card:201")).toBe("2");
     expect(share("card:202")).toBe("1");
+  });
+});
+
+// Gate 9 (2026-12-12): the guard "never while the other player's cast is
+// hidden, never their targets before they are sent" (HID-005, Decision 39)
+// had no test of its own (HID-004, TEST-004). The game screen's half (their
+// card still turning over and flying in) is F-0190-G in fixes0179screen.
+describe("F-0190-G · never ahead of the table (HID-005, Decision 39)", () => {
+  it("their Shock while its card is still hidden on its way: no pointer on its target; landed: there", () => {
+    const view = render(board([theirShock], { hiddenStack: theirShock.id }));
+    expect(pointers(view.container)).toEqual([]);
+    expect(view.container.querySelector(".bf-targeted")).toBeNull();
+    // The same board once it has landed: the guard is what held it back.
+    view.rerender(board([theirShock], { hiddenStack: null }));
+    expect(pointers(view.container)).toEqual(["card:202 theirs"]);
+  });
+
+  it("the hidden one is in front: no pointer anywhere, not even on a card the next item aims at", () => {
+    const c = render(board([theirShock, myTrigger], { hiddenStack: theirShock.id })).container;
+    expect(pointers(c)).toEqual([]);
+  });
+
+  it("their copies still being aimed beside the stack: none of their targets wears it", () => {
+    const aiming: StackView = {
+      ...theirShock,
+      id: "stack:30",
+      copy: true,
+      copyOf: theirShock.id,
+      waiting: true,
+      aiming: true,
+      targets: [{ object: "card:214" }],
+    };
+    const c = render(board([], { copying: [aiming] })).container;
+    expect(pointers(c)).toEqual([]);
+    // Sent onto the stack with that target: now it does.
+    const sent = render(board([{ ...aiming, waiting: false, aiming: false }])).container;
+    expect(pointers(sent)).toEqual(["card:214 theirs"]);
   });
 });
 
