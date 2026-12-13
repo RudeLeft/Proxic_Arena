@@ -2,7 +2,7 @@
 
 **Status:** **Approved by the owner 2026-12-11 (by prompt)**, Phase 12 Decisions 57, 58, 59, 60 and 61
 (Canvas 15 "A: magenta, none on stack", Canvas 16 "A: say why on their move", Canvas 17 "A's pace with
-B's breathing"), plus one plain fix (the close-up picture's shape). **Built (on main), not released.**
+B's breathing"), plus one plain fix (the close-up picture's shape). **Released in 1.99.0.**
 **Follows:** spec 0173 (Decision 39, the ring on the waiting screen), spec 0181 (theirs magenta on the
 stack, the strip's words), spec 0176 (Decision 40, the wrong-click note), spec 0090 (the breathing
 glow's paint rule), specs 0028 / 0066 / 0181c (the source thread, now removed).

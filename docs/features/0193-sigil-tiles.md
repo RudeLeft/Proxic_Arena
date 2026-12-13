@@ -1,7 +1,7 @@
 # 0193 — The sigils in the owner's tile style
 
 **Status:** **Approved by the owner 2026-12-11 (by prompt, Canvas 20 v2: "Pair 1", "Build it")**,
-Phase 12 Decision 65. **Built (on main), not released.**
+Phase 12 Decision 65. **Released in 1.99.0.**
 **Follows:** specs 0178 (sigils on cards), 0182 (the "+" given corner), 0185 (player sigils), 0186
 (the states as sigils), 0187 (the close-up). Supersedes the sigil look of Decision 50; the groups,
 meanings, order and hover words stay.

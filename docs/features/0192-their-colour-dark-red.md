@@ -1,7 +1,7 @@
 # 0192 — Their colour is dark red; "something you lose" is dark violet
 
 **Status:** **Approved by the owner 2026-12-11 (by prompt)**, Phase 12 Decision 64 (Canvas 21 and
-Canvas 21 v2: "I like option A. lets darken the purple a little more"). **Built (on main), not released.**
+Canvas 21 v2: "I like option A. lets darken the purple a little more"). **Released in 1.99.0.**
 **Follows:** spec 0171 (Standard 2, Decisions 25-26: one colour, one meaning), spec 0181 (theirs on the
 stack), spec 0178 (sigil rims), spec 0189 (the ring while they choose, the lit source).
 **Canvas:** `local/notes/phase-12/canvases/canvas-21-v2-their-colour.html`.

@@ -1,7 +1,7 @@
 # 0188 — The block clasp becomes a blue tether
 
 **Status:** **Approved by the owner 2026-12-11 (by prompt, Canvas 14: "A: blue tether")**, Phase 12
-Decision 56. **Built (on main), not released.** The owner approved a wider gap during blocks
+Decision 56. **Released in 1.98.0.** The owner approved a wider gap during blocks
 (by prompt, 2026-12-11, after the first shots): about 28 px instead of the table's 12.
 **Follows:** spec 0186 (the blue block clasp it replaces), Decision 51 D8b, Phase 10 A-12 (a
 blocker stands in line with its attacker).

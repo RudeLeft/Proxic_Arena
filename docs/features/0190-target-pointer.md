@@ -1,7 +1,7 @@
 # 0190 — No beam to a stack card's target; a pointer above the target
 
 **Status:** **Approved by the owner 2026-12-11 (by prompt, Canvas 18: "D: pointer above" and
-"Always, front card")**, Phase 12 Decision 62. **Built (on main), not released.**
+"Always, front card")**, Phase 12 Decision 62. **Released in 1.99.0.**
 **Follows:** spec 0069 (the beam and its ripple), spec 0088 (the four sight corners), spec 0100
 items 3-9 (whose beam, kicked, overloaded, evoked, shares, the swing), spec 0181 (every stack
 item's beam, the owner's edge colours), Decision 61 / spec 0189 (no source thread).
@@ -89,3 +89,23 @@ item's beam, the owner's edge colours), Decision 61 / spec 0189 (no source threa
   the shield; the chosen Ogre gold while choosing; the Bolt's gold pointer on Spellskite; the peek
   card wears the pointer). `fixes0100screen` item 8: the board held `RETARGET_HOLD_MS`.
 - Shots in `local/notes/phase-12/shots/0190/`.
+- **Added at Gate 9 (2026-12-12), F-0190-G:** the "When it shows" guard had no bite test of its own
+  (HID-004, TEST-004). `fixes0190.test.tsx` F-0190-G: their Shock while its card is hidden on its
+  way wears no pointer and does once it has landed; with the hidden item in front, no pointer at
+  all; their copies still being aimed beside the stack (spec 0082, `copying`) put none on their
+  targets, and do once sent onto the stack. `fixes0179screen.test.tsx` F-0190-G, the real game
+  screen: Bob's Shock at Alice's Bears and at Alice -- no pointer on the Bears or above her life
+  shield while his back turns over, is held and glides in; both wear his once it lands.
+  Mutation checks, each caught: the board's `hiddenStack` filter removed (3 tests fail);
+  `plateFacts` ignoring `stackHidden` (the screen test fails); copies on their way feeding the
+  pointer (1 fails).
+
+## As built / open
+
+- **The stack-pile pointer over the strip of the card behind -- awaiting owner (recorded at Gate
+  9, 2026-12-12).** As built above ("It is drawn over the row above"): on a stack card, the
+  pointer's arrow stands over the bottom of the strip of the card behind it, so it can cover part
+  of that card's strip text (its "→ ..." line). Seen in the 0190 shots; no owner decision, ROADMAP
+  row or Discovery entry recorded it until now. Choices for the owner (a short canvas): accept it,
+  nudge the arrow, or clip it at the strip. Not changed until the owner picks (Decision 4: a
+  canvas first).

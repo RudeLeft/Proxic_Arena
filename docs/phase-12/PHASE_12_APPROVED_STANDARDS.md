@@ -3,6 +3,9 @@
 Only what the owner has approved, by prompt, with the decision that approved it. Proposals live in
 `standards/`; nothing here is a proposal.
 
+Brought up to date with Decisions 56-65 on 2026-12-12 (Gate 9): where a later decision changed an
+item, the item says what holds now and names the decision; "was ..." keeps what it replaced.
+
 ## Standard 1 — Battlefield layers and input (Gate 4; Decisions 18-22, 2026-12-09)
 
 Source proposal: `standards/GATE_4_LAYERS_PROPOSAL.md` (Canvas 4 v1). Built as spec 0170.
@@ -62,8 +65,8 @@ spec (next number) once Gate 3 is approved.
    |---|---|---|
    | Gold | You can click or choose it | Choosable and playable cards, the act button, a window's main answer, your aim and your TARGET tag, "Your turn" and the step now |
    | Orange | Attack and damage | The attack sword, attacker glow, the ATTACKING tag (was gold), the attacked life circle, damage numbers |
-   | Blue | Block | The block beam, the BLOCKING tag, the blocker's glow (paying from the hand stops borrowing it) |
-   | Dark red (Decision 25; dark red since Decision 64, was magenta) | The other player's | Their beams and aim, the TARGET mark on what they picked, their stack card's edge, the ring while they choose, their source lit on the table (was periwinkle, then magenta); their words in a lighter red that reads on a dark window |
+   | Blue | Block | The block tether (Decision 56) and a block line where a blocker is not in line, the BLOCKING tag, the blocker's glow (paying from the hand stops borrowing it) |
+   | Dark red (Decision 25; dark red since Decision 64, was magenta) | The other player's | Their aim, the target pointer on what their stack item aims at (Decision 62; was the TARGET mark and their stack beams), their stack card's edge, the ring while they choose (Decision 57), their source lit on the table (Decision 61) (was periwinkle, then magenta); their words in a lighter red that reads on a dark window |
    | Dark violet (Decision 64, was crimson) | Something you lose | Picked to discard or sacrifice, the Discard act button, an empty library, the can't / must sigil rims (never like attack or theirs) |
    | Green | Gains and growth | Life gained, +1/+1, power and toughness up, a player back |
    | Ice | Protection | Shield, ward, prevented damage, phased out |
@@ -95,8 +98,14 @@ later spec.
    flags the old words.
 3. **Reports (Decision 30).** Every report kind waits for CLOSE, in one column at the top left of
    the battlefield: WHO · CARD once, one sentence, small pictures; newest open, older folded, at
-   most three, the oldest then to the play log with a link; × one, CLOSE all, PEEK; pointing at a
-   picture shows the card big; clicking lights where it is now; the medallion replays.
+   most three, the oldest then to the play log with a link; CLOSE closes the column, PEEK; pointing
+   at a picture shows the card big; clicking lights where it is now; the medallion replays.
+   **Since Decision 63 (Canvas 19 B, spec 0191):** no × on any report (was "× one, CLOSE all"); the
+   column is 440 px wide at 1920 x 1080 (was 340), scaling as before; every report sentence, open
+   or folded, in the 16 px reading text in the windows' text font (was 14 px bold card font); no
+   small card picture on a folded line; the cards centred in the window, wrapping in centred lines.
+   The owner kept 440 px knowing it covers the left half of the other player's first land at
+   1920 x 1080 (Decision 63).
 4. **Target windows (Decision 31).** No card sentence when the card is big on screen; never repeat
    the title; the sentence stays for triggers and abilities of battlefield cards. A "may", "up
    to", "target", each target's own amount and "Next, you'll pay its cost" always stay visible;
@@ -129,7 +138,10 @@ question, window and choice, now and in future.
    dashed gold line only at the fixed spot. The action pop-up follows the same rule (Decision 43).
 2. **One choosing look** (Decision 36): soft gold glow = choosable; gold edge + a **gold gem** number =
    chosen, "N of M" in the window; no glow + a reason on pointing = can't. A second click takes back,
-   targets and undoable mana included.
+   targets and undoable mana included. **A choosable life shield (Decision 60, Canvas 17, spec
+   0189):** no square box; a gold glow that follows the shield's own outline, about twice a card's
+   brightness at its peak, one breath every 1.8 s with the shield swelling about 8% and back; with
+   reduced motion a still, bright glow.
 3. **Confirming** (Decision 37): one pick = the click answers; several or "up to" = Done with the
    count, never automatic; one decline named for the effect, only for a "may"; Cancel only where
    legal, saying what comes back; no Cancel on a mandatory trigger; a "may" asked once; never
@@ -139,8 +151,14 @@ question, window and choice, now and in future.
    yes/no stay windows. Damage and divided damage: click a card to add 1, shown as an **orange damage
    gem**; − on a gem takes one back; Start over; Done only when all is assigned; the game checks it.
 5. **The waiting player** (Decision 39): the card ringed and the right card named; unfinished picks
-   private until sent.
-6. **Wrong clicks** (Decision 40): a shake, then the game's reason at the card; picks kept.
+   private until sent. **The ring (Decision 57, Canvas 15 A, spec 0189):** in the other player's
+   colour, dark red since Decision 64 (was gold, then magenta), and none on a card shown on the stack
+   or on the card they are casting. **No target pointer ahead of the table (spec 0190):** never
+   while their cast is still hidden on its way, never on their targets before they are sent.
+6. **Wrong clicks** (Decision 40): a shake, then the game's reason at the card; picks kept. **When
+   the game gives no reason (Decision 59, Canvas 16 A, spec 0189):** "Wait for your turn to act"
+   while the other player has the move; "This card can't do anything right now" on your own move
+   (was "Nothing to do with this card right now").
 7. **Action button and keys** (Decision 41): no misleading words while a window holds the answer;
    Enter = main button, Esc = decline/cancel/start over; no number keys.
 8. **Ordering** (Decision 42): click pictures in turn in a window, gold gem numbers, take back from a
@@ -153,19 +171,33 @@ question, window and choice, now and in future.
 
 Canvas 11 and 11 v2. Research and film: `standards/GATE_7A_CASTING_STACK_PROPOSAL.md`. Binding on
 every spell, ability and trigger from the hand or table to the stack and off it, now and in future.
+Amended by Decisions 58, 61, 62 and 64 (specs 0189, 0190, 0192).
 
 1. **Kept:** the big casting card the mana pops into, and its floating while casting (Decision 45).
 2. **One card, one journey** (Decision 47 E1): no swap, dim, swell, vanish or fade-in. After paying,
    the same card calms and glides at full strength onto its exact stack spot; nothing is blank between.
    The countdown and its ring start when the card lands, never before.
 3. **Answering a stack item** (E1 A+): the big card floats beside the stack, never over it or its
-   caption; an aim line to the target; the target keeps its strip and the arrow after landing.
+   caption; an aim line to the target while choosing; after landing the target keeps its strip and
+   wears the target pointer (Decision 62; was "the arrow after landing").
 4. **No fades, no jumps, one size** (Decision 46 E2): pointing over the stack fades nothing and brings
    nothing forward; the big card steps aside only when a stack card must be chosen; the stack keeps
    one size for both players.
-5. **A readable pile** (E3 A): each strip says whose it is and what it aims at; every item's arrow is
-   drawn (the front bright, the rest faint); many items fold into name bars with "+N", none hidden.
-   The other player's items have a **dark red** edge (magenta until Decision 64).
+5. **A readable pile** (E3 A): a strip says what the item aims at ("yours → Raging Goblin"); many
+   items fold into name bars with "+N", none hidden. The other player's items have a **dark red**
+   edge (magenta until Decision 64).
+   - **No whose-only line (Decision 58, spec 0189):** an item that aims at nothing has no strip and
+     no empty band (was "yours trigger", "Pat's trigger"); its edge and the plaque say whose it is.
+   - **The target pointer, no beams (Decision 62, Canvas 18 D "pointer above", "Always, front card";
+     spec 0190):** nothing is drawn from a stack item to what it targets (was "every item's arrow is
+     drawn, the front bright, the rest faint"). The target wears a small glowing arrow bobbing just
+     above it and a thin outline, in the item's owner's colour (gold yours, dark red theirs): always
+     the front item's targets, a lower item's instead while it is pointed at; above a player's life
+     shield; above a stack card a counterspell aims at; the targets you choose for your own spell
+     wear it gold. With reduced motion the arrow does not bob.
+   - **No source thread (Decision 61, spec 0189):** no dotted thread from a stack item to the card
+     it came from; pointing at the stack item lights its source in the item's owner's colour (gold
+     yours, dark red theirs).
 6. **The plaque** (Decision 47 E4): under the stack, "Next: <item>, at <target>" and whose move it is,
    in the window style, names in their owner's colour, a white countdown ring.
 7. **Leaving the stack** (E5 A): the resolving card's own card goes to where it goes (graveyard,
@@ -185,6 +217,7 @@ every spell, ability and trigger from the hand or table to the stack and off it,
 
 Canvas 12, 12 v2 and 12 v3. Research and real games: `standards/GATE_7_CARD_INFO_PROPOSAL.md`.
 Binding on every card on the battlefield, its close-up and the player plates, now and in future.
+Amended by Decisions 56, 64 and 65 (specs 0188, 0192, 0193).
 
 1. **Names** (Decision 51): ability sigils, state sigils and player sigils; counters; aim marks (the
    gold gem for picks; the target pointer, gold yours and dark red theirs, spec 0190); attachment tabs. A pick is never called or drawn like a
@@ -193,10 +226,18 @@ Binding on every card on the battlefield, its close-up and the player plates, no
    time, printed or given (the 31 glance kinds and the card states). Haste shows only on the turn it
    matters, where the zZz would be. Abilities that matter at one moment share one "more abilities"
    sigil with a number.
-3. **The sigils** (Decision 50 D2): one original outline picture family; rims by group (ice protection
+3. **The sigils** (Decision 50 D2; the look since Decision 65): rims by group (ice protection
    and survival, orange combat and evasion, violet can't / must (crimson until Decision 64), bone the rest), never gold; they grow
    with the card, never under 20 px; the left column; a fixed order in 6 groups; overflow folds into a
    "+N" you can point at. Each evasion kind has its own picture, never a letter as the meaning.
+   **The tile (Decision 65, Canvas 20 v2 "Pair 1", spec 0193; was "one original outline picture
+   family"):** every card sigil is a cut-corner tile with a silver metal frame whose rim light is its
+   group's colour (the blocking sigil blue, tapped grey; never gold, never theirs), and a raised ivory
+   emblem with **no ring** round it. On cards the simple tile (emblem 80% of the sigil); in the
+   close-up and the pointing note the full tile. Protection from a colour is the ivory shield holding
+   that colour's mana symbol; **hexproof** is a hexagon with a crossed-out aim mark (H1); **ward** a
+   dome barrier with a coin (W1). The player sigils on the plate (item 7) keep their own look (spec
+   0193 kept them; restyling them would be the owner's question).
 4. **Given abilities** (D3): a plain "+" corner; pointing lights the attachment tab that gives it, or
    the source card itself when there's no tab ("Trample. From Rancor, while attached"); pointing at a
    tab lights everything it gives. A source is never guessed.
@@ -213,8 +254,14 @@ Binding on every card on the battlefield, its close-up and the player plates, no
    how long.
 8. **No words across cards** (D8a): attacking, blocking and tapped are state sigils where the word
    was; every other state is a sigil in the left column; TARGET and CHOSEN are gold gems.
-9. **Blocks** (D8b): blockers line up with their attacker; a blue clasp ties each pair, forked for two
-   blockers. **Borrowed cards** (D8c): they cross to their controller's side and back; a violet
+9. **Blocks** (D8b): blockers line up with their attacker. **The blue tether (Decision 56, Canvas 14
+   A, spec 0188; was "a blue clasp ties each pair, forked for two blockers"):** a short blue line from
+   the foot of each blocker curving to its attacker, the lines of one fight meeting at one small blue
+   shield in the gap just above the attacker, never over a card's name; the same for one, two or
+   three blockers, on either side. **The 28 px block gap (Decision 56, by prompt after the 0188 shots;
+   approved without a numbered canvas):** while blocks are set, each fight's blockers and its attacker
+   glide apart to about a 28 px gap (12 px before), using only spare room, and glide back after
+   combat. **Borrowed cards** (D8c): they cross to their controller's side and back; a violet
    "borrowed" sigil names the owner and how long.
 10. **Plain fixes:** goad names the creature that must attack; one keyword counter shows once; "life
     can't change" stays on the plate while it lasts; counter-source sentences rewritten; protection

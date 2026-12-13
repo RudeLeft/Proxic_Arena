@@ -1,7 +1,7 @@
 # 0191 — The report window: wider, reading-size words, cards centred, no ×
 
 **Status:** **Approved by the owner 2026-12-11 (by prompt, Canvas 19: "I agree with option B. Also
-can we get rid of the X's")**, Phase 12 Decision 63. **Built (on main), not released.**
+can we get rid of the X's")**, Phase 12 Decision 63. **Released in 1.99.0.**
 **Follows:** spec 0172 (the report column, Decision 30), spec 0088 (reports gather and fold).
 **Canvas:** Canvas 19, option B (`local/notes/phase-12/canvases/canvas-19-report-window.html`).
 
@@ -60,3 +60,35 @@ can we get rid of the X's")**, Phase 12 Decision 63. **Built (on main), not rele
 - `e2e/match-reports-comfort.spec.ts` (a real game): the column 440 wide, right of the GAME CHAT
   tab, no ×, no corner picture; what it covers on the table logged.
 - Shots in `local/notes/phase-12/shots/0191/`.
+
+## As built / open
+
+Recorded at Gate 9, 2026-12-12 (read from the code; no new game run).
+
+- **The "→ battlefield" tag wraps under a report card (a plain bug, open).** Each card in a report
+  is an 84 px column (`.gs-report-column .gs-reveal-card`, `game.css`), and its destination tag
+  (`RevealTray.tsx` `destination`, `.gs-reveal-to`: `white-space: normal`, `max-width: 112px`) is
+  held to that 84 px, so "→ battlefield" breaks onto two lines under the picture (and the longer
+  "→ shuffled into library" onto more). The 112 px cap was written for the tag before the cards were
+  84 px. One fix to show the owner (Decision 4), not yet built.
+- **The column over a choosable land (open, for the owner).** The owner kept 440 px knowing it
+  covers the left half of the other player's first land at 1920 x 1080 (Decision 63). What the code
+  does when that land is a legal target or a choice:
+  - Nothing moves the column aside. `GameScreen.tsx` draws the column whenever a report is open
+    (`reveal && !catching && ...`), with no test of the question, and `RevealTray` places it at a
+    fixed spot (`COLUMN_LEFT`, `COLUMN_TOP`, `COLUMN_W`). The pointing rule (UI-012,
+    `pointing.ts`) places the pointing windows clear of choosable cards; the report column is not
+    one of them.
+  - The column takes the pointer on its whole box (`.gs-reveal`: `pointer-events: auto`, at
+    `--layer-reports`, above the cards), so **the covered half of the land can't be clicked**; a
+    click there lands on the report.
+  - The land can still be chosen: by its uncovered right half (it glows gold there), after CLOSE
+    (Tab and Enter work too), or while PEEK is held (the button, or holding Space when Space has nothing else to do,
+    Standard 1 item 7: `.gs-win-peek` has `pointer-events: none`). Choices that also list the land in a window are unaffected.
+  - No test or dev scene covers it: `fixes0191.test.tsx`, `e2e/report-window.spec.ts` (/dev/bench)
+    and `e2e/match-reports-comfort.spec.ts` measure the column and log what it covers, but none has
+    a choosable card under it.
+  - Standard 1 item 6 says a required decision is never covered below the close-ups except by a
+    game-state window. Whether a choosable card half under the report column counts as covered is
+    the owner's call (keep, or have the column step aside or fade while a card under it can be
+    chosen: a canvas first).
