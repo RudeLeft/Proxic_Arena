@@ -6,7 +6,7 @@
 
 import type { Page } from "@playwright/test";
 import type { Ctx, Step, StepHandler } from "./groups-driver";
-import { answer, choices, realClick } from "./match-helpers";
+import { PAYING, answer, choices, matchPanel, realClick } from "./match-helpers";
 
 type Batch4Step = Step & {
   name?: string;
@@ -57,12 +57,28 @@ const expectStep: StepHandler = async (ctx: Ctx, step: Step) => {
       8_000,
       page,
     );
-  const key = `expect:${ctx.recipe.steps.indexOf(step)}`;
+  // A combat moment (the board's combat.blocks) is shot as it stands: waiting would let
+  // the damage step go by.
+  if ((s as Batch4Step & { board?: boolean }).board) return true;
+  // So is a mana pool: passing on would empty it.
+  if (s.path?.startsWith("manaPool")) return true;
+  return settledStep(ctx, step);
+};
+
+/**
+ * Before a shot: a few seconds of the routine (payments, passes), then nothing being paid
+ * for and both stacks empty. The driver's "pass resolved" can end while a spell is still
+ * being paid for, before anything is on the stack.
+ */
+const settledStep: StepHandler = async (ctx: Ctx, step: Step) => {
+  const key = `settled:${ctx.recipe.steps.indexOf(step)}`;
   const since = (ctx.mark[key] as number | undefined) ?? Date.now();
   ctx.mark[key] = since;
   if (Date.now() - since < 3_000) return false;
-  for (const p of [ctx.pages[1], ctx.pages[2]])
+  for (const p of [ctx.pages[1], ctx.pages[2]]) {
     if ((await p.locator('[data-zone="stack"]').count()) > 0) return false;
+    if ((await p.locator(PAYING).count()) > 0) return false;
+  }
   return true;
 };
 
@@ -86,6 +102,44 @@ const castWith: StepHandler = async (ctx: Ctx, step: Step) => {
   return answer(options.nth(i));
 };
 
+/** A cost asked as a yes/no in its window ("Pay 2 life?"): the button holding the words. */
+const payWith: StepHandler = async (ctx: Ctx, step: Step) => {
+  const s = step as Batch4Step;
+  const page = ctx.pages[s.seat ?? 1];
+  const button = page
+    .locator(".gs-win button, .gs-question button")
+    .filter({ hasText: new RegExp(s.contains!.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i") });
+  if ((await button.count()) === 0) return false;
+  return realClick(page, button.first());
+};
+
+const WINDOW = ".gs-win, .gs-question";
+const words = (w: string) => new RegExp(w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i");
+
+/** Over when a question window holding the words is on that seat's screen (one with no card). */
+const askedText: StepHandler = async (ctx: Ctx, step: Step) => {
+  const s = step as Batch4Step;
+  const page = ctx.pages[s.seat ?? 1];
+  return (
+    (await page
+      .locator(WINDOW)
+      .filter({ hasText: words(s.contains!) })
+      .count()) > 0
+  );
+};
+
+/** The question window's button holding the words, clicked. */
+const say: StepHandler = async (ctx: Ctx, step: Step) => {
+  const s = step as Batch4Step;
+  const page = ctx.pages[s.seat ?? 1];
+  const button = page
+    .locator(WINDOW)
+    .locator("button")
+    .filter({ hasText: words(s.contains!) });
+  if ((await button.count()) === 0) return false;
+  return realClick(page, button.first());
+};
+
 /** Over when that seat is asked that question: it waits a little, not acting, so the shot follows. */
 const asked: StepHandler = async (ctx: Ctx, step: Step) => {
   const s = step as Batch4Step;
@@ -93,39 +147,68 @@ const asked: StepHandler = async (ctx: Ctx, step: Step) => {
   return waitFor(async () => (await askedKind(page)) === s.kind, 4_000, page);
 };
 
-/** Over when "List choices" shows the card's ability holding the words, the list left open. */
+/** On this page's own move, the act button up (not one held between questions). */
+async function onMove(page: Page): Promise<boolean> {
+  const panel = matchPanel(page);
+  return (
+    (await panel
+      .locator("button.gs-act:not(.gs-act-combat):not(.gs-act-cancel):not(.gs-act-discard)")
+      .count()) > 0 && (await panel.locator(".gs-act-held").count()) === 0
+  );
+}
+
+/**
+ * Over when the card's ability holding the words is offered in "List choices", the list
+ * left open for the shot. A permanent's ability line there starts with its cost, not the
+ * card's name (the card is the picture beside it), so the words alone are matched for a
+ * permanent; a card elsewhere (hand, the library's top) is matched by name too. (Clicking
+ * a permanent with one mana ability taps it at once: no menu to shoot.)
+ */
 const offered: StepHandler = async (ctx: Ctx, step: Step) => {
-  const s = step as Batch4Step;
+  const s = step as Batch4Step & { zone?: string | null };
   const page = ctx.pages[s.seat ?? 1];
+  const onTable = (s.zone ?? "battlefield") === "battlefield";
   const labels = await listed(page);
-  return labels.some((l) => l.startsWith(s.name!) && l.includes(s.contains!));
+  return labels.some((l) => l.includes(s.contains!) && (onTable || l.startsWith(s.name!)));
 };
 
-/** The card in hand that can't be cast, pointed at and clicked as a player would: its "why not" shows. */
+/** The card in hand that can't be cast, clicked as a player would: over when its "why not" shows. */
 const whyNot: StepHandler = async (ctx: Ctx, step: Step) => {
   const s = step as Batch4Step;
   const page = ctx.pages[s.seat ?? 1];
-  if ((await page.locator('[data-zone="stack"]').count()) > 0) return false;
+  const why = page.locator(".gs-popup .gs-popup-why");
+  if ((await why.count()) > 0) return true;
+  if (!(await onMove(page)) || (await page.locator('[data-zone="stack"]').count()) > 0)
+    return false;
   const card = page
-    .locator('.bf-cards button.bf-card[data-zone$=":hand"], button.bf-card[data-zone$=":hand"]')
+    .locator('[data-zone="viewer:hand"]:not([data-choosable="true"])')
     .filter({ hasText: s.name! })
     .first();
-  if ((await card.count()) === 0) return false;
-  return realClick(page, card);
+  if ((await card.count()) === 0 || !(await realClick(page, card))) return false;
+  return waitFor(async () => (await why.count()) > 0, 2_000, page);
 };
 
 /**
- * Cast from hand while the other seat's turn is on (flash given by another card). Only a
- * replay recipe uses it today (SA-FLASH), so the Lab plays it; here it casts when offered.
+ * Cast from hand while the other seat's turn is on (flash given by another card): on the
+ * other player's turn, with this seat holding priority, the card in hand is clicked, as a
+ * player casts it (it is lit as playable only because something gives it flash).
  */
 const castOnTurn: StepHandler = async (ctx: Ctx, step: Step) => {
   const s = step as Batch4Step;
   const page = ctx.pages[s.seat ?? 1];
-  const options = await choices(page);
-  const labels = (await options.allTextContents()).map((l) => l.trim());
-  const i = labels.findIndex((l) => l.startsWith(s.name!) && !/Play land/.test(l));
-  if (i < 0) return false;
-  return answer(options.nth(i));
+  if ((await page.locator(".gs-whose-mine").count()) > 0) return false;
+  if ((await matchPanel(page).getByRole("button", { name: "Pass" }).count()) === 0) {
+    const listed = await choices(page);
+    const labels = (await listed.allTextContents()).map((l) => l.trim());
+    const i = labels.findIndex((l) => l.startsWith(s.name!) && !/Play land/.test(l));
+    return i >= 0 && answer(listed.nth(i));
+  }
+  const card = page
+    .locator('[data-zone="viewer:hand"][data-choosable="true"]')
+    .filter({ hasText: s.name! })
+    .first();
+  if ((await card.count()) === 0) return false;
+  return realClick(page, card);
 };
 
 /** A skipped step: nothing to bring about on the page; the Lab watched the phases. */
@@ -133,6 +216,10 @@ const neverPhase: StepHandler = () => Promise.resolve(true);
 
 export const STEPS: Record<string, StepHandler> = {
   expect: expectStep,
+  askedText,
+  say,
+  settled: settledStep,
+  payWith,
   castWith,
   castOnTurn,
   asked,

@@ -17,6 +17,15 @@ recipe's routine. The browser half has the same names in frontend/e2e/groups-ste
         activate a permanent's ability so named; with "settle": true, only once the stack is
         empty (the browser has no "pass resolved" step before it: there the pass outran the
         page and gave the turn away).
+    {"custom": "askedText", "contains": "weren't blocked"} then {"shoot": ...} then
+    {"custom": "say", "contains": "Yes"}
+        A question with no card to know it by (no "about"): waited for by its words, shot, and
+        answered by the button holding the words (in the Lab the default answers it).
+    {"custom": "settled"}
+        Before a live shot after "pass resolved": the browser waits until nothing is being paid
+        for and both stacks are empty; over at once in the Lab.
+    {"custom": "payWith", "contains": "Pay 2 life"}
+        Answers a cost asked as a yes/no (confirmPayment) with the option holding the words.
     {"custom": "castOnTurn", "name": "Grizzly Bears", "active": 2}
         Cast from hand only while that seat's turn is on (flash given by another card).
     {"custom": "asked", "kind": "declareBlockers", "seat": 1}
@@ -147,5 +156,44 @@ def never_phase(runner, game, frame, step):
     return NOT_MINE
 
 
-STEPS = {"expect": expect, "castWith": cast_with, "castOnTurn": cast_on_turn, "asked": asked,
+def pay_with(runner, game, frame, step):
+    """A cost asked as a yes/no (confirmPayment, "Pay 2 life?"): the option holding the words."""
+    if frame.get("kind") != "confirmPayment" or frame["authorisedSeat"] != step.get("seat", 1):
+        return NOT_MINE
+    # The page's button says what the cost is (the question's "act"); the Lab's option says
+    # "Pay the cost": the words are looked for in the question, the option is its yes.
+    words = " ".join([frame.get("prompt") or "", (frame.get("about") or {}).get("act") or ""])
+    if step["contains"].lower() in words.lower():
+        for o in frame.get("options") or []:
+            if o.get("role") == "yes":
+                runner.done(step)
+                return o["actionId"]
+    return NOT_MINE
+
+
+def settled(runner, game, frame, step):
+    """The browser waits here for the board to settle before a shot; the Lab has nothing to wait for."""
+    runner.done(step)
+    return NOT_MINE
+
+
+def asked_text(runner, game, frame, step):
+    """Over when the seat is asked a question whose prompt or an option holds the words (a question
+    with no card to know it by); the Lab's default then answers it, so "say" has nothing left to do."""
+    if frame.get("authorisedSeat") != step.get("seat", 1) or not frame.get("kind"):
+        return NOT_MINE
+    words = [frame.get("prompt") or ""] + [o.get("label") or "" for o in frame.get("options") or []]
+    if any(step["contains"].lower() in w.lower() for w in words):
+        runner.done(step)
+    return NOT_MINE
+
+
+def say(runner, game, frame, step):
+    """The browser clicks the window's button holding the words; in the Lab "askedText" before it
+    has already let the default answer, so this is over at once."""
+    runner.done(step)
+    return NOT_MINE
+
+
+STEPS = {"askedText": asked_text, "say": say, "settled": settled, "payWith": pay_with, "expect": expect, "castWith": cast_with, "castOnTurn": cast_on_turn, "asked": asked,
          "offered": offered, "whyNot": why_not, "neverPhase": never_phase}
