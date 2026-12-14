@@ -61,9 +61,9 @@ They are recorded below.
 - **Impact**: the common case (one taxed creature, or paying for some and not others with nothing
   else forcing an attack) ends where a legal redeclaration would. Only the restart case loses mana or
   other payments. Rare.
-- **Status**: **open, for the owner.** Options: accept as a known limit (add it to RULES_COVERAGE's
-  known limits); or a Forge patch proposal under VEND-002 and §1A Rule 1. No page or worker
-  workaround (ARCH-002).
+- **Status**: **open: prove it first** (owner, 2026-12-15, Phase 12 Decision 79). A Lab game
+  reproduces the restart case; if the tax is really kept, a Forge patch proposal (VEND-002) goes to
+  the owner. No page or worker workaround (ARCH-002).
 
 ## RD-002 — Forge asks a spell's modes before moving it to the stack
 
@@ -103,8 +103,9 @@ They are recorded below.
   rules deviation.
 - **Impact**: none on the game's result; the other player sees nothing of a cancelled cast
   (specs 0174, 0179). Every digital Magic client works this way.
-- **Status**: **for the owner to accept by name** as a deliberate deviation, or to ask for it to
-  be limited.
+- **Status**: **accepted by name** (owner, 2026-12-15, Phase 12 Decision 78): kept as deliberate
+  exceptions, and listed with the patches in `forge_patches/README.md` ("Proxic's rule exceptions")
+  so a question about patches includes them.
 
 ## Notes checked and found not to be discrepancies
 

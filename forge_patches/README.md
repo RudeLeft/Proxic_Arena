@@ -1,6 +1,9 @@
 # Forge patches
 
-**One local Forge patch is applied: 0001.** It is a patch file in this
+**One local Forge patch is applied: 0001.** Proxic's own deliberate rule
+exceptions, which are not engine patches, are listed at the end
+("Proxic's rule exceptions"), so the answer to "what do we patch?"
+includes them. It is a patch file in this
 directory, applied by the Docker build to a fresh clone of the pinned
 commit in `../forge-pin.properties`. Patch 0002 was approved too and was
 dropped at the move to forge-2.0.16 (owner, 2026-11-29; below), its file
@@ -121,3 +124,19 @@ makes 2,048 Goblin tokens): **110 s without, 41 s with**; 1,024 tokens
 3.2 s -> 1.8 s. What remains is Forge recomputing static abilities
 (devotion and the layer system) for each token entering -- quadratic, and
 inherent to its design; not patched.
+
+---
+
+## Proxic's rule exceptions (not engine patches)
+
+Changes that let a player do something the Magic Comprehensive Rules
+themselves don't allow. They change no game result and use Forge's own
+undo, so nothing here touches the engine. Each one was accepted by the
+owner by name as a deliberate exception (Phase 12 Decision 78,
+2026-12-15; `docs/phase-12/register/RULES_DISCREPANCIES.md` RD-003).
+
+| Exception | What the player can do | Rule it goes beyond | Spec | Check |
+|---|---|---|---|---|
+| Cancel during a cast | Back out at the target or payment step; the card goes back, nothing is paid | CR 734.1 undoes only illegal actions | Phase 9, words in 0176 | Lab `check-modes.py` |
+| Cancel at "Choose one" | Back out at a spell's first mode pick | CR 734.1 | 0180 (Decision 55) | Lab `check-modes.py` |
+| Take back a land | Untap one permanent just tapped for mana, only when nothing else happened (no trigger, mana not spent elsewhere) | CR 605.3b, 734.1 | 0183 (Decision 54) | Lab `check-mana-take-back.py` |

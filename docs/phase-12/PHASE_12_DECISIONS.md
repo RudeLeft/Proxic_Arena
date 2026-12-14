@@ -890,3 +890,44 @@ Skanos, White Dragon Vassal.", the new card and the chosen colour's plate, with 
 turning a face-down card face up, which showed the same "Revealed by ... -> battlefield" window. The player
 who did it gets no window (owner rule 2026-11-15). The no-picture tile's words no longer spill over its
 caption.
+
+## Decision 77 — A specialized card wears no chosen-colour mark
+
+**Owner, by prompt, 2026-12-15, Canvas 31 section c31-sigil, option B: "no mark".** The specialized card's
+name, picture and cost already say its colour, and nothing in the game uses the choice later, so no
+"Chosen: white" sigil is added. The engine clears the choice when the card specializes; nothing to show.
+
+## Decision 78 — The take-backs stay, recorded as exceptions with the patches
+
+**Owner, by prompt, 2026-12-15: "Keep both, make sure we file this under "patches" so if I ask in the
+future what we have patches it will be included".** Cancel during a cast (including at "Choose one", spec
+0180) and taking back a land just tapped for mana (spec 0183) are kept. They go beyond CR 734.1, which
+undoes only illegal actions; both end exactly as a legal take-back would. Recorded as RD-003 (accepted) in
+`docs/phase-12/register/RULES_DISCREPANCIES.md` and listed in `forge_patches/README.md` under "Proxic's rule
+exceptions", so any answer about what we patch includes them.
+
+## Decision 79 — The attack-tax refund: prove it, then decide
+
+**Owner, by prompt, 2026-12-15: "Prove it, then decide".** RD-001 (the engine charges Propaganda-style taxes
+one creature at a time and keeps what was paid if the attack starts over) was found by reading the code.
+A Lab game reproduces the restart case first; if the tax really is kept, a Forge patch proposal goes to the
+owner (VEND-002). No page or worker workaround.
+
+## Decision 80 — AGENTS rules for Standards 5 and 6 and for rules fidelity
+
+**Owner, by prompt, 2026-12-15: "Add all three".** AGENTS.md gains the drafted rules for Standard 5 (casting
+and the stack), Standard 6 (card information: sigils) and Magic rules fidelity (the Comprehensive Rules are
+the yardstick; each change names the rules it touches; any difference is recorded and brought to the
+owner), each with its gate (draft in the Gate 9 notes: the existing spec tests plus `ci/check-sigils.mjs`, a
+stack-fade scan and `scripts/check-rules-fidelity.py`).
+
+## Decision 81 — The 17 costs the game couldn't pay are supported, with a safety net
+
+**Owner, by prompt, 2026-12-15, Canvas 32 v2 section C: "make all 17 work + A".** The 17 cards whose cost
+ended the game with no winner (Arc-Slogger and six more exiling from the top of a library, Night Soil,
+Spinning Darkness, Fabrication Foundry, The Capitoline Triad, Baron Helmut Zemo, Eye of Ojer Taq,
+Nethergoyf's escape, Transmutation Font, Sphinx of the Chimes, Jotun Grunt's upkeep) each get the question
+the game already knows how to ask, with a Lab game per cost. Safety net A stays as the backstop: a player's
+own spell or ability with a cost Proxic can't pay yet is taken back with the report "Proxic can't do this
+yet: ... Nothing happened, and your {R} is back." instead of ending the game. A cost the game itself asks
+for keeps failing loudly (not paying there has consequences).
