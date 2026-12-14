@@ -4,6 +4,19 @@ What changed for players and for whoever runs the server, in plain
 words, newest first. Each release on GitHub carries the same notes
 (1.43.0 was not published on its own: its notes are in 1.44.0's).
 
+## 1.100.0 — 2026-12-13
+
+Six more card statuses on the table, and two small fixes.
+
+- **A chosen card name stays on the card.** A card that named a card (like Pithing Needle) shows it on its "Chosen" sigil: point at it to read "Chosen: Grim Lavamancer".
+- **Case solved.** A solved Case shows a folder-with-a-tick sigil: its Solved ability works for the rest of the game.
+- **Exhaust or power-up used.** A card whose once-only ability has been used shows an empty-battery sigil; pointing at it says which ability and that it can't be used again.
+- **Harnessed.** A harnessed card shows the ∞ sigil: its ∞ ability works for the rest of the game.
+- **Who protects a battle.** A battle shows a helm sigil: "Protected by you. You defend it." or "Protected by Pat. Pat defends it."
+- **Every state in the close-up.** The close-up's "Sigils on this card" now also lists states such as goaded, exerted and chosen, not only abilities.
+- **Fixed:** in the report window, "→ battlefield" under a card wrapped onto two lines. It now stays on one.
+- **For whoever runs the server:** the speed tests' idle and busy-board measurements now measure what they should; nothing changed for players.
+
 ## 1.99.0 — 2026-12-11
 
 Your notes from playing 1.98.0: clearer colours, a new look for sigils, and a calmer stack.
