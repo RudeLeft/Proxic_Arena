@@ -3,8 +3,8 @@
  "rule": "verified + defect + dispositions + open = groups; verified only with a machine PASS and a seen shot",
  "totals": {
   "groups": 389,
-  "verified": 333,
-  "defect": 12,
+  "verified": 334,
+  "defect": 11,
   "dispositions": 0,
   "open": 44,
   "machinePass": 366,
@@ -39,7 +39,7 @@
    "groups": 60,
    "machinePass": 59,
    "seen": 58,
-   "verified": 52
+   "verified": 53
   },
   "3": {
    "families": [
@@ -96,7 +96,7 @@
    "groups": 28,
    "machinePass": 28,
    "seen": 28,
-   "verified": 22
+   "verified": 23
   },
   "CNT": {
    "groups": 8,
@@ -197,9 +197,9 @@
  },
  "cards": {
   "source": "local/notes/phase-12/register/coverage-register.jsonl",
-  "evidenceDigest": "8925c3fd9130cf87bc612d782c3adf325583eecf82112b2e84633cbe5f500889",
+  "evidenceDigest": "2506efd030820ff45bc57ab6ec64314a742826462dcbc0147cd90028c487cb49",
   "accounted": 33942,
-  "verified": 27038,
+  "verified": 27041,
   "byStatus": {
    "accounted": 33942,
    "excluded": 406,
@@ -1318,11 +1318,11 @@
    "e2e": null,
    "screen": "SEEN",
    "kind": "live",
-   "shots": 3,
+   "shots": 4,
    "representative": "Pain's Reward",
-   "disposition": "defect",
+   "disposition": "verified",
    "proposedDisposition": null,
-   "state": "defect"
+   "state": "verified"
   },
   {
    "code": "CH-VILLAIN",

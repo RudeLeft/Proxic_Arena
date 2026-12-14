@@ -2,14 +2,14 @@
 
 Made by `scripts/phase12/evidence.py` from `docs/phase-12/register/group-evidence/batch-N.json` (Phase 12 Decisions 8, 66 and 67). Do not edit by hand.
 
-**389 groups:** 333 verified, 12 defects, 0 with an owner's disposition, 44 open. Machine PASS 366 (FAIL 1); seen on screen 354 (320 live, 34 replay).
+**389 groups:** 334 verified, 11 defects, 0 with an owner's disposition, 44 open. Machine PASS 366 (FAIL 1); seen on screen 354 (320 live, 34 replay).
 
-**Cards** (accounted, from the card-to-group register): 27038 of 33942 verified (a card counts only when all its groups are).
+**Cards** (accounted, from the card-to-group register): 27041 of 33942 verified (a card counts only when all its groups are).
 
 | Batch | Families | Stack | Groups | Machine PASS | Seen | Verified |
 |---|---|---|---|---|---|---|
 | 1 | BASE FACE COST SPELL ACT KW | B (8081) | 76 | 76 | 76 | 72 |
-| 2 | TGT CH TR | C (8082) | 60 | 59 | 58 | 52 |
+| 2 | TGT CH TR | C (8082) | 60 | 59 | 58 | 53 |
 | 3 | EF | D (8083) | 76 | 75 | 73 | 70 |
 | 4 | SA RP ST CNT DUR GRANT | E (8084) | 67 | 65 | 65 | 59 |
 | 5 | ZM ZMALL MECH | B (8081), in turns with batch 1 | 110 | 91 | 82 | 80 |
@@ -18,7 +18,7 @@ Made by `scripts/phase12/evidence.py` from `docs/phase-12/register/group-evidenc
 |---|---|---|---|---|
 | ACT | 2 | 2 | 2 | 2 |
 | BASE | 18 | 18 | 18 | 17 |
-| CH | 28 | 28 | 28 | 22 |
+| CH | 28 | 28 | 28 | 23 |
 | CNT | 8 | 8 | 8 | 8 |
 | COST | 16 | 16 | 16 | 16 |
 | DUR | 5 | 5 | 5 | 4 |
@@ -101,7 +101,7 @@ Made by `scripts/phase12/evidence.py` from `docs/phase-12/register/group-evidenc
 | BG-059 | CH-CLASH | Clash: both reveal the top card, each may put it on the bottom | 2 | PASS | groups-2 | SEEN (live) | Lash Out | defect |  |
 | BG-060 | CH-COIN | Flip a coin (may call heads or tails) | 2 | PASS | groups-2 | SEEN (live) | Stitch in Time | verified |  |
 | BG-061 | CH-DICE | Roll dice (results, rerolls, modifiers) | 2 | PASS | groups-2 | SEEN (live) | Ebony Fly | verified |  |
-| BG-062 | CH-BID | Bid life | 2 | PASS | groups-2 | SEEN (live) | Pain's Reward | defect |  |
+| BG-062 | CH-BID | Bid life | 2 | PASS | groups-2 | SEEN (live) | Pain's Reward | verified |  |
 | BG-063 | CH-VILLAIN | Villainous choice: an opponent picks one of two outcomes | 2 | PASS | groups-2 | SEEN (live) | This Is How It Ends | verified |  |
 | BG-064 | CH-RANDOM | Something chosen at random (no question; the result must be shown) | 2 | PASS | groups-2 | SEEN (live) | Burning Inquiry | verified |  |
 | BG-065 | CH-OTHER-CHOOSER | A player other than the controller makes the choice | 2 | PASS | groups-2 | SEEN (live) | Karn Liberated | verified |  |

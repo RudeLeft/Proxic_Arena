@@ -2522,6 +2522,16 @@ public final class MatchController extends GeneratedControllerBase {
             return min;
         }
 
+        // Spec 0201 (Decision 71) -- Pain's Reward's starting bid. Forge's
+        // BidLifeEffect asks it while the spell RESOLVES ("You start the
+        // bidding with a bid of any number": the caster must open, 0 is a
+        // bid) and unboxes the answer into an int, so a null is a
+        // NullPointerException that ends the game. Nothing is being cast,
+        // so there is nothing for a pass to unwind: no Pass. Only this
+        // opening bid -- topping the bid is confirmBidAction (a yes/no,
+        // optional as the card says) and then chooseNumber.
+        boolean bid = isStartingBid(ability);
+
         int ceiling = ceilingFor(min, max);
         java.util.LinkedHashMap<String, Integer> byId = new java.util.LinkedHashMap<>();
         java.util.LinkedHashMap<String, String> labels = new java.util.LinkedHashMap<>();
@@ -2530,7 +2540,7 @@ public final class MatchController extends GeneratedControllerBase {
             // card id that happens to look like one.
             String id = "number:" + value;
             byId.put(id, value);
-            labels.put(id, announce + " = " + value);
+            labels.put(id, bid ? "Bid " + value + " life" : announce + " = " + value);
         }
         // Phase 9 Amendment 14 -- the dial: what each X costs, which of
         // them the mana that can be made covers (the rest stay choosable,
@@ -2552,19 +2562,30 @@ public final class MatchController extends GeneratedControllerBase {
         host.offerSubject(ability);
         host.offerCosts(costs);
         host.offerUnpayable(unpayable);
+        String oracle = ability.getHostCard().getOracleText();
         com.google.gson.JsonObject how = numberLayout(byId.values(), priced ? canMake : null, null, null,
-                NumberCosts.sentence(ability.getHostCard().getOracleText(), "\\b" + java.util.regex.Pattern.quote(announce) + "\\b"));
+                bid ? bidSentence(oracle)
+                        : NumberCosts.sentence(oracle, "\\b" + java.util.regex.Pattern.quote(announce) + "\\b"));
+        if (bid) {
+            // What is being counted, for the page's words (spec 0201):
+            // "Your starting bid", "Bid N life", opening at 0.
+            how.getAsJsonObject("number").addProperty("counts", "bid");
+        }
 
         // Forge's own split: a mandatory cost gets a prompt that
         // cannot be cancelled, anything else can be backed out of.
-        boolean mandatory = cost != null && cost.isMandatory();
+        // The starting bid is answered while the spell resolves: always.
+        boolean mandatory = bid || (cost != null && cost.isMandatory());
         String title = "X".equals(announce)
                 ? ability.getParamOrDefault("XAnnounceTitle", announce)
                 : ability.getParamOrDefault("AnnounceTitle", announce);
+        String prompt = bid
+                ? "Your starting bid for " + ability.getHostCard().getName() + "."
+                : "Choose " + title + " for " + ability.getHostCard().getName() + ".";
 
         try {
             String choice = askArranged(how, "announceRequirements", new java.util.ArrayList<>(byId.keySet()),
-                    mandatory, "Choose " + title + " for " + ability.getHostCard().getName() + ".", labels);
+                    mandatory, prompt, labels);
             if (DecisionGate.PASS.equals(choice)) {
                 // Only reachable when this was cancellable. Forge
                 // unwinds the cast, which is what a player who
@@ -2577,6 +2598,31 @@ public final class MatchController extends GeneratedControllerBase {
             Thread.currentThread().interrupt();
             return null;
         }
+    }
+
+    /**
+     * Spec 0201 -- is this announce the opening bid of a life auction?
+     * Forge's BidLifeEffect is the only caller of announceRequirements for
+     * a BidLife ability (its StartBidding$ Any; Pain's Reward at the pin),
+     * and it asks during resolution, never while casting.
+     */
+    static boolean isStartingBid(SpellAbility ability) {
+        return ability != null && ability.getApi() == forge.game.ability.ApiType.BidLife;
+    }
+
+    /**
+     * Spec 0201 -- the card's own words about the bid: its sentence that
+     * opens the auction and the one about the starting bid ("Each player may
+     * bid life. You start the bidding with a bid of any number."), whichever
+     * of them the card has; null when it has neither.
+     */
+    static String bidSentence(String oracle) {
+        String opens = NumberCosts.sentence(oracle, "\\bmay bid\\b");
+        String start = NumberCosts.sentence(oracle, "\\bstart the bidding\\b");
+        if (opens == null) {
+            return start;
+        }
+        return start == null || start.equals(opens) ? opens : opens + " " + start;
     }
 
     /**

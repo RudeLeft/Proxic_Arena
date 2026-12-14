@@ -1543,30 +1543,36 @@
     "kind": "live",
     "shots": [
      {
-      "path": "local/notes/phase-12/shots/gate-9-groups/CH-BID--after--seat1.png",
-      "sha256": "738bd4bba570283a21ef8134927c3f9b43a8265a754e5d495cf4df3334217f79",
+      "path": "local/notes/phase-12/shots/gate-9-groups/CH-BID--question--seat1.png",
+      "sha256": "1fdbe17afeb8c902c6e195f08c62e7f259bdd4b8c7a2de9b37dfa515596368d5",
       "seat": 1,
-      "line": "After Pat declined: RudeLeft at 19 life (bid 1 paid), library 77 -> 73 (four cards drawn, eleven in hand), Pain's Reward in the graveyard"
+      "line": "Live, seat 1 (turn 1, RudeLeft's main 1, stack B, spec 0201 worker), G9-B2-D03 resolved by spec 0201: Pain's Reward's starting bid beside the resolving card reads 'Your starting bid', the card's own words 'Each player may bid life. You start the bidding with a bid of any number.', the dial at 0 with the None chip and one button 'Bid 0 life'; no Pass, no Cancel, no act button (Canvas 26 A)."
      },
      {
-      "path": "local/notes/phase-12/shots/gate-9-groups/CH-BID--question--seat1.png",
-      "sha256": "2cbd783b49762ea343538d5685c61beb2af9b6198b03e4f6695335de7fffc4b9",
-      "seat": 1,
-      "line": "Pain's Reward's starting bid on the caster's screen: a 'Choose X' window (9, None chip) with 'Cast Pain's Reward with X = 9' and 'Pass' buttons - wrong words and a game-ending Pass (G9-B2-D03)"
+      "path": "local/notes/phase-12/shots/gate-9-groups/CH-BID--bid--seat2.png",
+      "sha256": "21def7cbb343b3c2985efb6dbf61a5132aef4b5bc225d9557cd9d93f74c4f3d9",
+      "seat": 2,
+      "line": "Live, seat 2 (Pat) at the same moment: no window; the action button reads 'RudeLeft's move / Making a choice for their Pain's Reward' and the stack card is in RudeLeft's dark red."
      },
      {
       "path": "local/notes/phase-12/shots/gate-9-groups/CH-BID--question--seat2.png",
-      "sha256": "5488dd285c707461cc8f069633ac51213dbbec7066e910098fd63783904daf9c",
+      "sha256": "94b14a22de0f3f1d6068c085257c4f7f0ddcdc30ccc5cdb7269b44cb7456c8ae",
       "seat": 2,
-      "line": "Pat's screen: 'YOUR ANSWER / Top the bid? RudeLeft's bid is 1 life.' No / Yes; plaque 'RudeLeft may respond' (G9-B3-D01)"
+      "line": "Pat's screen after RudeLeft clicked + once and 'Bid 1 life' and declined to top it: 'YOUR ANSWER / Top the bid? RudeLeft's bid is 1 life.' with No and Yes (topping stays optional)."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/CH-BID--after--seat1.png",
+      "sha256": "7281fa6ed9e382c15237ac10458ba75497f0d6c0f1ff3382ccbc2251c2046307",
+      "seat": 1,
+      "line": "After Pat declined: RudeLeft at 19 life (the bid of 1 paid), library 78 -> 74 (four cards drawn), Pain's Reward in the graveyard, Pat at 20; the game goes on (main 2, End turn)."
      }
     ]
    },
-   "disposition": "defect",
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
-   "defectRef": "G9-B2-D03",
-   "notes": "Lab: passing the starting-bid question (sent not mandatory) throws a NullPointerException and fails the match. Browser: that question offers a Pass button, and is worded 'Choose X' / 'Cast Pain's Reward with X = 9' (see D01). defects-batch2.md D03."
+   "defectRef": null,
+   "notes": "G9-B2-D03 resolved by spec 0201 (docs/features/0201-starting-bid-cant-be-passed.md, Decision 71): the starting bid is asked mandatory while Pain's Reward resolves (a pass had reached the engine as no number and failed the match), worded as a bid ('Your starting bid', the card's own words, opening at 0, 'Bid N life'). Lab: the recipe's bid step answers only a mandatory question counting 'bid' (WRONG on the unfixed worker: the NullPointerException); real clicks on stack B, both seats."
   },
   "CH-VILLAIN": {
    "bg": "BG-063",

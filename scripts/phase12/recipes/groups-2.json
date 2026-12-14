@@ -1647,10 +1647,19 @@
      "pay": true
     },
     {
+     "custom": "asked",
+     "kind": "announceRequirements"
+    },
+    {
      "shoot": "question"
     },
     {
-     "answer": "= 1"
+     "seat": 2,
+     "shoot": "bid"
+    },
+    {
+     "custom": "bid",
+     "n": 1
     },
     {
      "custom": "confirm",
@@ -1683,7 +1692,7 @@
    "witness": {
     "question": "confirmBidAction"
    },
-   "notes": "Pain's Reward: the starting bid (1), then each player asked whether to top it; both say no."
+   "notes": "Pain's Reward: the starting bid, asked as a bid with no Pass (spec 0201, Decision 71: \"Your starting bid\", the dial at 0, + once, \"Bid 1 life\"), shot from both seats; then each player asked whether to top it; both say no."
   },
   {
    "group": "CH-VILLAIN",

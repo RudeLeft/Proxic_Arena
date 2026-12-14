@@ -673,9 +673,11 @@ arrange.number            on a number question (announceRequirements,
                           (each option's number, in the options' order),
                           canMake (mana that can be made; absent when no
                           mana is asked), keyword and each (multikicker,
-                          "{2}"), says (the card's sentence). Each option's
-                          cost and payable say what it costs and whether it
-                          can be paid (Phase 9 Amendment 14)
+                          "{2}"), says (the card's sentence), counts ("bid":
+                          Pain's Reward's starting bid, asked as the spell
+                          resolves, mandatory; absent for an X; spec 0201).
+                          Each option's cost and payable say what it costs
+                          and whether it can be paid (Phase 9 Amendment 14)
 arrange.name              on the name-a-card question (chooseCardName,
                           searchable): title ("Name a nonland card"), says
                           (the card's sentence), objects (the cards this

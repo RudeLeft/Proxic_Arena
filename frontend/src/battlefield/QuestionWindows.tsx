@@ -1057,6 +1057,15 @@ export function dialWords(
   const card = name ?? "it";
   const said = layout?.says ? `${layout.says} ` : "";
   const make = layout?.canMake != null ? `You can make ${numberWord(layout.canMake)} mana.` : "";
+  if (decision.kind === "announceRequirements" && layout?.counts === "bid") {
+    // Spec 0201 (Decision 71, Canvas 26 A) -- Pain's Reward's starting bid:
+    // already cast and resolving, so no "Cast" and no X; the card's own words.
+    return {
+      title: "Your starting bid",
+      says: said.trim(),
+      button: (n) => `Bid ${n} life`,
+    };
+  }
   if (decision.kind === "announceRequirements") {
     const spell = decision.about?.kind !== "ability";
     return {
@@ -1113,10 +1122,12 @@ export function NumberWindow(props: Common) {
   values.forEach((_, i) => {
     if (payable(i)) most = i;
   });
-  // Starts at the most that can be paid (a kicker: none); when nothing can
-  // be paid, at the least.
+  // Starts at the most that can be paid (a kicker: none; a bid, spec 0201:
+  // 0, as a bid has no "most you can pay"); when nothing can be paid, at
+  // the least.
+  const bid = layout.counts === "bid";
   const [at, setAt] = useState(() =>
-    decision.kind === "chooseNumberForKeywordCost" ? 0 : Math.max(0, most),
+    decision.kind === "chooseNumberForKeywordCost" || bid ? 0 : Math.max(0, most),
   );
   const option = decision.options[at];
   const n = values[at] ?? 0;
@@ -1176,7 +1187,7 @@ export function NumberWindow(props: Common) {
         <button type="button" className="gs-win-chip-btn" disabled={busy} onClick={() => setAt(0)}>
           {values[0] === 0 ? "None" : `Least: ${values[0]}`}
         </button>
-        {most >= 0 && layout.canMake !== null && (
+        {most >= 0 && layout.canMake !== null && !bid && (
           <button
             type="button"
             className="gs-win-chip-btn"

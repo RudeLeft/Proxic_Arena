@@ -21,8 +21,12 @@
 //   {"custom": "asked", "seat": N, "kind": "<question kind>"[, "label": "<button>"]}
 //       true once that seat's page shows a question of that kind (a payment the routine would
 //       otherwise answer before the shot that follows), or a button of that name (any case).
+//   {"custom": "bid", "n": N}
+//       spec 0201: Pain's Reward's starting bid -- the window reads "Your starting bid", opens
+//       at 0 with "Bid 0 life" and has no Pass; "+" clicked N times, then "Bid N life". Not done
+//       (the recipe stalls and fails) while any of that is not so.
 
-import { PAYING, answer, choices, isAsked, matchPanel } from "./match-helpers";
+import { PAYING, answer, choices, isAsked, matchPanel, realClick } from "./match-helpers";
 import type { Ctx, Step, StepHandler } from "./groups-driver";
 
 type Batch2Step = Step & { name?: string; kind?: string; label?: string };
@@ -129,7 +133,26 @@ async function asked(ctx: Ctx, step: Batch2Step): Promise<boolean> {
   return (await page.getByRole("button", { name: new RegExp(`^${step.label}$`, "i") }).count()) > 0;
 }
 
+async function bid(ctx: Ctx, step: Batch2Step & { n?: number }): Promise<boolean> {
+  const page = ctx.pages[step.seat ?? 1];
+  const win = page.locator(".gs-win").filter({ has: page.locator(".gs-dial") });
+  if ((await win.count()) === 0) return false;
+  const n = step.n ?? 0;
+  const go = win.locator(".gs-dial-go");
+  if (!(await win.textContent())?.includes("Your starting bid")) return false;
+  if ((await win.locator(".gs-dial-n").textContent())?.trim() !== "0") return false;
+  if ((await go.textContent())?.trim() !== "Bid 0 life") return false;
+  // No pass on the bid: no Pass or Cancel, in the window or on the act button.
+  const pass = matchPanel(page).getByRole("button", { name: /^(Pass|Cancel)\b/ });
+  if ((await pass.count()) > 0) return false;
+  const more = win.getByRole("button", { name: "One more" });
+  for (let i = 0; i < n; i++) await realClick(page, more);
+  if ((await go.textContent())?.trim() !== `Bid ${n} life`) return false;
+  return answer(go);
+}
+
 export const STEPS: Record<string, StepHandler> = {
+  bid,
   onStack,
   paid,
   castWith,

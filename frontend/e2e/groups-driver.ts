@@ -819,6 +819,20 @@ export async function playLive(
         seat === (recipe.steps[i + 1]?.seat ?? step.seat ?? 1)
       )
         break;
+      // Nor the question a custom step waiting on this seat names by its kind (spec 0201:
+      // CH-BID's "Top the bid?" was answered Yes -- the window's gold button -- in the moment
+      // between the "asked" step looking and Pat's window arriving, so Pat topped the bid).
+      // A yes/no without a kind counts when it shows the button the step names -- the same
+      // test as the step's own (groups-steps-2.ts asked/confirm), so this only covers the race.
+      const held = step.custom ? (step as { kind?: string; label?: string }) : null;
+      if (held?.kind && seat === (step.seat ?? 1)) {
+        const label = (held.label ?? "").replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        const named =
+          held.label !== undefined &&
+          kind === UNKINDED &&
+          (await page.getByRole("button", { name: new RegExp(`^${label}$`, "i") }).count()) > 0;
+        if (kind === held.kind || named) continue;
+      }
       if (await holdsAttackPriority(ctx, i, seat)) continue;
       const did = await routine(page, settled(ctx, seat));
       if (did === "answered") answered(ctx, seat);

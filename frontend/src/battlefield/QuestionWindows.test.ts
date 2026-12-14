@@ -116,6 +116,23 @@ describe("the dial's words", () => {
     expect(words.button(3)).toBe("Cast Fireball with X = 3");
   });
 
+  it("spec 0201: the starting bid says what it counts, never X or Cast", () => {
+    const says = "Each player may bid life. You start the bidding with a bid of any number.";
+    const words = dialWords(
+      ask("announceRequirements", { says, counts: "bid" }),
+      "Pain's Reward",
+      null,
+    );
+    expect(words.title).toBe("Your starting bid");
+    expect(words.says).toBe(says);
+    expect(words.button(0)).toBe("Bid 0 life");
+    expect(words.button(3)).toBe("Bid 3 life");
+    // Without the worker's "counts", an X stays an X.
+    expect(dialWords(ask("announceRequirements", { says }), "Pain's Reward", null).title).toBe(
+      "Choose X",
+    );
+  });
+
   it("multikicker: how many times, what each time costs", () => {
     const words = dialWords(
       ask("chooseNumberForKeywordCost", { keyword: "Multikicker", each: "{2}", canMake: 5 }),

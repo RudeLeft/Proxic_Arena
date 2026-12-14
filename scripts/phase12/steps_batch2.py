@@ -25,6 +25,11 @@ The browser half of each is in frontend/e2e/groups-steps-2.ts, by the same name.
         wait until the seat is asked that kind of question (then answered the usual way): the
         moment for a shot of a question the harness answers itself, such as a payment. The label
         is for the page only (a yes/no window found by its button).
+    {"custom": "bid", "n": N}
+        spec 0201 -- Pain's Reward's starting bid (announceRequirements as the spell resolves):
+        answered N only when it is asked as the bid it is -- mandatory (no Pass) and counting
+        "bid"; otherwise left to the usual answer and the step never done (the recipe fails). The
+        page reads "Your starting bid", clicks + N times and "Bid N life".
 """
 import importlib.util
 import json
@@ -192,4 +197,18 @@ def confirm(runner, game, frame, step):
     return pick
 
 
-STEPS = {"onStack": on_stack, "confirm": confirm, "doneTargets": done_targets, "paid": paid, "castWith": cast_with, "nameCard": name_card, "asked": asked}
+def bid(runner, game, frame, step):
+    """Spec 0201: the opening bid, asked as a bid with no Pass, answered N."""
+    if frame.get("kind") != "announceRequirements" or frame["authorisedSeat"] != step.get("seat", 1):
+        return _not_mine()
+    number = ((frame.get("arrange") or {}).get("number") or {})
+    if not frame.get("mandatory") or number.get("counts") != "bid":
+        return _not_mine()
+    want = f"number:{step['n']}"
+    if not any(o.get("actionId") == want for o in frame.get("options", [])):
+        return _not_mine()
+    runner.done(step)
+    return want
+
+
+STEPS = {"bid": bid, "onStack": on_stack, "confirm": confirm, "doneTargets": done_targets, "paid": paid, "castWith": cast_with, "nameCard": name_card, "asked": asked}

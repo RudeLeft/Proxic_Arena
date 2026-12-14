@@ -500,6 +500,11 @@ export interface NumberLayout {
   keyword: string | null;
   each: string | null;
   says: string | null;
+  /**
+   * Spec 0201 -- what the number counts, when it is not an X: "bid" (Pain's
+   * Reward's starting bid, asked while the spell resolves). Absent: an X.
+   */
+  counts?: string | null;
 }
 
 /**
@@ -3040,6 +3045,7 @@ function asNumberLayout(value: unknown): NumberLayout | null {
     keyword: asString(v["keyword"]),
     each: asString(v["each"]),
     says: asString(v["says"]),
+    counts: asString(v["counts"]),
   };
 }
 
