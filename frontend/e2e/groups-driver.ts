@@ -63,8 +63,6 @@ export type Step = {
   pass?: "resolved" | "turn";
   shoot?: string;
   custom?: string;
-  /** A custom step's checks (Batch 3's "expect"); the live ones are read by liveChecks. */
-  check?: LiveCheck[];
 };
 /**
  * One check, in the Lab's words (scripts/phase12/steps_batch3.py): {"player": 1,
@@ -771,7 +769,9 @@ export async function playLive(
       expect(handler, `custom step ${step.custom} is in no groups-steps-${batch}.ts`).toBeTruthy();
       if (await handler!(ctx, step)) {
         // The numbers the batch's step does not read (Batch 3: hand count, life, power).
-        if (step.check) await liveChecks(pages, step.check);
+        // (Not on Step: a batch's own step types its "check" its own way, Batch 3's Check.)
+        const checks = (step as { check?: LiveCheck[] }).check;
+        if (checks) await liveChecks(pages, checks);
         i += 1;
         continue;
       }
