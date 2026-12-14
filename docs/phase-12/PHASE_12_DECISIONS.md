@@ -864,3 +864,29 @@ at it (spec 0042).
   at 0 ("Cast Taste of Paradise" / "Pay it twice"). Real X spells keep "Choose X" (G9-B2-D01).
 - **Clash (Canvas 29):** "Clash: top or bottom?" with "both players saw these cards" on both seats
   (G9-B2-D05).
+
+## Decision 74 — Trigger text shows only the card's own words
+
+**Owner, by prompt, 2026-12-15, Canvas 30 section A: "A: card's words only".** A trigger's text on the stack
+and in its windows is the card's own words. The engine's bracketed note after it ("[Number Attackers:
+[Raffine, Scheming Seer, Grizzly Bears]]", about 260 cards, mostly attack triggers) is never shown; the
+page's own cut is replaced by the server sending the words without it, and the word check gains a rule for
+a "[Label: value]" note so it can't come back. No keyword lines of our own (option B) and no "what set it
+off" line (option C). Found while checking Extort (Gate 9).
+
+## Decision 75 — A specialized card has its own picture
+
+**Owner, by prompt, 2026-12-15, Canvas 31 section c31-pic, option A: "Deck Builder sends them".** The Deck
+Builder sends the pictures of a Specialize card's five specialized faces with the deck (Skanos, Dragon
+Vassal -> Skanos, White Dragon Vassal and the other four), so the new card shows its own picture. Needs a
+Deck Builder release; decks sent before it are sent again. Never the old card's picture (option B).
+
+## Decision 76 — The other player sees a standard report when a card specializes or flips
+
+**Owner, by prompt, 2026-12-15, Canvas 31 section c31-window, option A: "standard report".** When a card
+specializes, the other player gets the standard report window: "Skanos, Dragon Vassal specialized into
+Skanos, White Dragon Vassal.", the new card and the chosen colour's plate, with no "-> battlefield" tag
+(nothing moved). The same fix covers flip cards (Bushi Tenderfoot -> Kenzo the Hardhearted) and an effect
+turning a face-down card face up, which showed the same "Revealed by ... -> battlefield" window. The player
+who did it gets no window (owner rule 2026-11-15). The no-picture tile's words no longer spill over its
+caption.
