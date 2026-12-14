@@ -1,4 +1,2581 @@
 {
  "batch": 1,
- "recipes": []
+ "recipes": [
+  {
+   "group": "BASE-LAND",
+   "card": "Forest",
+   "seat1": {
+    "hand": [
+     "Forest",
+     "Llanowar Elves"
+    ],
+    "fill": "Forest"
+   },
+   "steps": [
+    {
+     "play": "Forest"
+    },
+    {
+     "cast": "Llanowar Elves"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "played"
+    }
+   ],
+   "witness": {
+    "question": "chooseSpellAbilityToPlay",
+    "field": "tapped"
+   },
+   "notes": "Play a land from hand by its card, then tap it for mana: the Forest on the board, tapped."
+  },
+  {
+   "group": "BASE-CREATURE",
+   "card": "Isamaru, Hound of Konda",
+   "seat1": {
+    "battlefield": [
+     "Isamaru, Hound of Konda",
+     "Plains"
+    ],
+    "fill": "Plains"
+   },
+   "steps": [
+    {
+     "attack": [
+      "Isamaru, Hound of Konda"
+     ]
+    },
+    {
+     "shoot": "attacking"
+    },
+    {
+     "pass": "turn"
+    }
+   ],
+   "witness": {
+    "field": "attacking"
+   },
+   "notes": "A creature attacks: shown attacking on both boards."
+  },
+  {
+   "group": "BASE-PERMANENT",
+   "card": "Blood Moon",
+   "seat1": {
+    "hand": [
+     "Blood Moon"
+    ],
+    "battlefield": [
+     "Mountain",
+     "Mountain",
+     "Mountain"
+    ],
+    "fill": "Mountain"
+   },
+   "steps": [
+    {
+     "cast": "Blood Moon"
+    },
+    {
+     "shoot": "cast"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "on-board"
+    }
+   ],
+   "witness": {
+    "stack": "stack"
+   },
+   "notes": "An enchantment is cast, sits on the stack, then stays on the board in its row."
+  },
+  {
+   "group": "BASE-SPELL",
+   "card": "Fog",
+   "seat1": {
+    "hand": [
+     "Fog"
+    ],
+    "battlefield": [
+     "Forest"
+    ],
+    "fill": "Forest"
+   },
+   "steps": [
+    {
+     "cast": "Fog"
+    },
+    {
+     "shoot": "stack"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "stack": "stack"
+   },
+   "notes": "An instant on the stack, then in the graveyard."
+  },
+  {
+   "group": "BASE-PLANESWALKER",
+   "card": "Narset, Parter of Veils",
+   "seat1": {
+    "hand": [
+     "Narset, Parter of Veils"
+    ],
+    "battlefield": [
+     "Island",
+     "Island",
+     "Island"
+    ]
+   },
+   "steps": [
+    {
+     "cast": "Narset, Parter of Veils"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "loyalty"
+    },
+    {
+     "pass": "turn"
+    }
+   ],
+   "witness": {
+    "field": "counters:LOYALTY"
+   },
+   "notes": "A planeswalker enters with its loyalty counters, on both boards."
+  },
+  {
+   "group": "BASE-BATTLE",
+   "card": "Invasion of Zendikar",
+   "seat1": {
+    "hand": [
+     "Invasion of Zendikar"
+    ],
+    "battlefield": [
+     "Forest",
+     "Forest",
+     "Forest",
+     "Forest"
+    ],
+    "fill": "Forest"
+   },
+   "steps": [
+    {
+     "cast": "Invasion of Zendikar"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "on-board"
+    },
+    {
+     "pass": "turn"
+    }
+   ],
+   "witness": {
+    "field": "counters:DEFENSE"
+   },
+   "notes": "A battle enters with defense counters and a protector."
+  },
+  {
+   "group": "BASE-AURA",
+   "card": "Pacifism",
+   "seat1": {
+    "hand": [
+     "Pacifism"
+    ],
+    "battlefield": [
+     "Plains",
+     "Plains"
+    ],
+    "fill": "Plains"
+   },
+   "seat2": {
+    "battlefield": [
+     "Grizzly Bears"
+    ],
+    "fill": "Forest"
+   },
+   "steps": [
+    {
+     "cast": "Pacifism"
+    },
+    {
+     "target": "Grizzly Bears"
+    },
+    {
+     "shoot": "aimed"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "attached"
+    },
+    {
+     "pass": "turn"
+    }
+   ],
+   "witness": {
+    "question": "chooseTargetsFor",
+    "field": "attachedTo"
+   },
+   "notes": "An Aura chooses what it enchants as it is cast, then is shown attached."
+  },
+  {
+   "group": "BASE-EQUIPMENT",
+   "also": [
+    "KW-ACTIVATED"
+   ],
+   "card": "Bonesplitter",
+   "seat1": {
+    "battlefield": [
+     "Bonesplitter",
+     "Grizzly Bears",
+     "Mountain"
+    ],
+    "fill": "Mountain"
+   },
+   "steps": [
+    {
+     "activate": "Bonesplitter"
+    },
+    {
+     "target": "Grizzly Bears"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "equipped"
+    },
+    {
+     "pass": "turn"
+    }
+   ],
+   "witness": {
+    "question": "chooseTargetsFor",
+    "field": "attachedTo"
+   },
+   "notes": "Equip (a keyword ability on the board, KW-ACTIVATED) moves Bonesplitter onto a creature: shown attached."
+  },
+  {
+   "group": "BASE-VEHICLE",
+   "card": "Smuggler's Copter",
+   "seat1": {
+    "battlefield": [
+     "Smuggler's Copter",
+     "Grizzly Bears"
+    ],
+    "fill": "Forest"
+   },
+   "steps": [
+    {
+     "activate": "Smuggler's Copter",
+     "contains": "Crew"
+    },
+    {
+     "answer": "first"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "crewed"
+    },
+    {
+     "pass": "turn"
+    }
+   ],
+   "witness": {
+    "question": "CostTapType"
+   },
+   "notes": "Crew 1: tap a creature to crew the Vehicle."
+  },
+  {
+   "group": "BASE-SAGA",
+   "also": [
+    "BASE-TOKEN"
+   ],
+   "card": "History of Benalia",
+   "seat1": {
+    "hand": [
+     "History of Benalia"
+    ],
+    "battlefield": [
+     "Plains",
+     "Plains",
+     "Plains"
+    ],
+    "fill": "Plains"
+   },
+   "steps": [
+    {
+     "cast": "History of Benalia"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "chapter-1"
+    },
+    {
+     "pass": "turn"
+    }
+   ],
+   "witness": {
+    "field": "counters:LORE"
+   },
+   "notes": "The Saga enters with a lore counter and chapter I makes a Knight token (BASE-TOKEN on the same board)."
+  },
+  {
+   "group": "BASE-CLASS",
+   "card": "Ranger Class",
+   "seat1": {
+    "hand": [
+     "Ranger Class"
+    ],
+    "battlefield": [
+     "Forest",
+     "Forest",
+     "Forest",
+     "Forest"
+    ],
+    "fill": "Forest"
+   },
+   "steps": [
+    {
+     "cast": "Ranger Class"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "activate": "Ranger Class"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "level-2"
+    },
+    {
+     "pass": "turn"
+    }
+   ],
+   "witness": {
+    "field": "states:classLevel"
+   },
+   "notes": "Ranger Class levels up to 2: the Class level sigil with its number."
+  },
+  {
+   "group": "BASE-CASE",
+   "card": "Case of the Locked Hothouse",
+   "seat1": {
+    "battlefield": [
+     "Case of the Locked Hothouse",
+     "Forest",
+     "Forest",
+     "Forest",
+     "Forest",
+     "Island",
+     "Island",
+     "Island"
+    ],
+    "fill": "Forest"
+   },
+   "steps": [
+    {
+     "pass": "turn"
+    },
+    {
+     "pass": "turn"
+    },
+    {
+     "shoot": "solved"
+    },
+    {
+     "pass": "turn"
+    }
+   ],
+   "witness": {
+    "field": "states:solved"
+   },
+   "notes": "Seven lands at its owner's end step: the Case is solved (the solved sigil)."
+  },
+  {
+   "group": "BASE-ROOM",
+   "card": "Dollmaker's Shop",
+   "seat1": {
+    "hand": [
+     "Dollmaker's Shop // Porcelain Gallery"
+    ],
+    "battlefield": [
+     "Plains",
+     "Plains",
+     "Plains",
+     "Forest",
+     "Forest",
+     "Forest",
+     "Forest",
+     "Island"
+    ],
+    "fill": "Plains"
+   },
+   "steps": [
+    {
+     "cast": "Dollmaker's Shop"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "door"
+    },
+    {
+     "activate": "Dollmaker's Shop",
+     "contains": "Unlock"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "unlocked"
+    },
+    {
+     "pass": "turn"
+    }
+   ],
+   "witness": {
+    "question": "chooseSpellAbilityToPlay",
+    "stack": "stack"
+   },
+   "notes": "A Room is cast by one door, then the other door is unlocked."
+  },
+  {
+   "group": "BASE-DUNGEON",
+   "card": "Lost Mine of Phandelver",
+   "seat1": {
+    "hand": [
+     "Fates' Reversal"
+    ],
+    "battlefield": [
+     "Swamp",
+     "Swamp"
+    ],
+    "fill": "Swamp"
+   },
+   "steps": [
+    {
+     "cast": "Fates' Reversal"
+    },
+    {
+     "answer": "Lost Mine"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "ventured"
+    },
+    {
+     "pass": "turn"
+    }
+   ],
+   "witness": {
+    "stack": "stack"
+   },
+   "notes": "Venturing into the dungeon (Fates' Reversal) brings out the dungeon card, Lost Mine of Phandelver. The register's only card member, Dungeon Master, never ventures."
+  },
+  {
+   "group": "BASE-ATTRACTION",
+   "card": "Clown Extruder",
+   "seat1": {
+    "deck": [
+     [
+      "Coming Attraction",
+      1
+     ],
+     [
+      "Forest",
+      59
+     ],
+     [
+      "Clown Extruder",
+      10
+     ]
+    ],
+    "hand": [
+     "Coming Attraction"
+    ],
+    "battlefield": [
+     "Forest",
+     "Forest",
+     "Forest"
+    ]
+   },
+   "steps": [
+    {
+     "cast": "Coming Attraction"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "opened"
+    },
+    {
+     "pass": "turn"
+    },
+    {
+     "pass": "turn"
+    },
+    {
+     "shoot": "later"
+    },
+    {
+     "pass": "turn"
+    }
+   ],
+   "witness": {
+    "stack": "stack",
+    "card": "Coming Attraction"
+   },
+   "notes": "Open an Attraction from the Attraction deck: Clown Extruder on the board."
+  },
+  {
+   "group": "BASE-CONTRAPTION",
+   "card": "Dispatch Dispensary",
+   "seat1": {
+    "deck": [
+     [
+      "Wrench-Rigger",
+      1
+     ],
+     [
+      "Mountain",
+      59
+     ],
+     [
+      "Dispatch Dispensary",
+      15
+     ]
+    ],
+    "hand": [
+     "Wrench-Rigger"
+    ],
+    "battlefield": [
+     "Mountain"
+    ]
+   },
+   "steps": [
+    {
+     "cast": "Wrench-Rigger"
+    },
+    {
+     "answer": "first"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "assembled"
+    },
+    {
+     "pass": "turn"
+    }
+   ],
+   "witness": {
+    "question": "chooseSprocket",
+    "card": "Wrench-Rigger"
+   },
+   "notes": "Wrench-Rigger assembles a Contraption onto a sprocket."
+  },
+  {
+   "group": "BASE-SPACECRAFT",
+   "card": "Atmospheric Greenhouse",
+   "seat1": {
+    "battlefield": [
+     "Atmospheric Greenhouse",
+     "Grizzly Bears"
+    ],
+    "fill": "Forest"
+   },
+   "steps": [
+    {
+     "activate": "Atmospheric Greenhouse",
+     "contains": "Station"
+    },
+    {
+     "answer": "first"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "stationed"
+    },
+    {
+     "pass": "turn"
+    }
+   ],
+   "witness": {
+    "field": "counters:CHARGE"
+   },
+   "notes": "Station: tap a creature to put charge counters on the Spacecraft."
+  },
+  {
+   "group": "FACE-TRANSFORM",
+   "card": "Delver of Secrets",
+   "seat1": {
+    "battlefield": [
+     "Delver of Secrets"
+    ],
+    "top": [
+     "Opt"
+    ],
+    "fill": "Island"
+   },
+   "steps": [
+    {
+     "answer": "first"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "transformed"
+    },
+    {
+     "pass": "turn"
+    }
+   ],
+   "witness": {
+    "field": "keywords",
+    "card": "Insectile Aberration"
+   },
+   "notes": "Upkeep: Delver reveals Opt and transforms into Insectile Aberration (flying)."
+  },
+  {
+   "group": "FACE-MODAL",
+   "card": "Bala Ged Recovery",
+   "seat1": {
+    "hand": [
+     "Bala Ged Recovery"
+    ],
+    "fill": "Forest"
+   },
+   "steps": [
+    {
+     "play": "Bala Ged Recovery"
+    },
+    {
+     "shoot": "land-face"
+    },
+    {
+     "pass": "turn"
+    }
+   ],
+   "witness": {
+    "question": "chooseSpellAbilityToPlay"
+   },
+   "notes": "A modal two-faced card played as its land back face."
+  },
+  {
+   "group": "FACE-SPLIT",
+   "card": "Wear",
+   "seat1": {
+    "hand": [
+     "Wear // Tear"
+    ],
+    "battlefield": [
+     "Mountain",
+     "Mountain"
+    ],
+    "fill": "Mountain"
+   },
+   "seat2": {
+    "battlefield": [
+     "Bonesplitter"
+    ]
+   },
+   "steps": [
+    {
+     "cast": "Wear"
+    },
+    {
+     "target": "Bonesplitter"
+    },
+    {
+     "shoot": "aimed"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "question": "chooseTargetsFor",
+    "stack": "stack+targets"
+   },
+   "notes": "A split card: one half, Wear, cast at an artifact."
+  },
+  {
+   "group": "FACE-ADVENTURE",
+   "card": "Bonecrusher Giant",
+   "seat1": {
+    "hand": [
+     "Bonecrusher Giant"
+    ],
+    "battlefield": [
+     "Mountain",
+     "Mountain"
+    ],
+    "fill": "Mountain"
+   },
+   "steps": [
+    {
+     "cast": "Stomp"
+    },
+    {
+     "target": "opponent"
+    },
+    {
+     "shoot": "stack"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    },
+    {
+     "pass": "turn"
+    }
+   ],
+   "witness": {
+    "question": "chooseTargetsFor",
+    "stack": "stack+targets",
+    "card": "Stomp"
+   },
+   "notes": "The adventure half, Stomp, cast at the opponent; the card waits in exile."
+  },
+  {
+   "group": "FACE-OMEN",
+   "card": "Dirgur Island Dragon",
+   "seat1": {
+    "hand": [
+     "Dirgur Island Dragon"
+    ],
+    "battlefield": [
+     "Island",
+     "Island"
+    ],
+    "fill": "Island"
+   },
+   "steps": [
+    {
+     "cast": "Skimming Strike"
+    },
+    {
+     "shoot": "stack"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "stack": "stack",
+    "card": "Skimming Strike"
+   },
+   "notes": "The omen half, Skimming Strike, cast; the card is shuffled back into the library."
+  },
+  {
+   "group": "FACE-FLIP",
+   "card": "Bushi Tenderfoot",
+   "seat1": {
+    "hand": [
+     "Giant Growth"
+    ],
+    "battlefield": [
+     "Bushi Tenderfoot",
+     "Forest"
+    ],
+    "fill": "Plains"
+   },
+   "seat2": {
+    "battlefield": [
+     "Wild Cantor"
+    ],
+    "fill": "Forest"
+   },
+   "steps": [
+    {
+     "attack": [
+      "Bushi Tenderfoot"
+     ]
+    },
+    {
+     "seat": 2,
+     "block": [
+      "Wild Cantor"
+     ]
+    },
+    {
+     "cast": "Giant Growth"
+    },
+    {
+     "target": "Bushi Tenderfoot"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "flipped"
+    },
+    {
+     "pass": "turn"
+    }
+   ],
+   "witness": {
+    "field": "keywords",
+    "card": "Kenzo the Hardhearted"
+   },
+   "notes": "Bushi Tenderfoot's blocker dies: it flips to Kenzo the Hardhearted."
+  },
+  {
+   "group": "FACE-MELD",
+   "card": "Gisela, the Broken Blade",
+   "seat1": {
+    "battlefield": [
+     "Gisela, the Broken Blade",
+     "Bruna, the Fading Light"
+    ],
+    "fill": "Plains"
+   },
+   "steps": [
+    {
+     "pass": "turn"
+    },
+    {
+     "pass": "turn"
+    },
+    {
+     "shoot": "melded"
+    },
+    {
+     "pass": "turn"
+    }
+   ],
+   "witness": {
+    "field": "keywords",
+    "card": "Brisela, Voice of Nightmares"
+   },
+   "notes": "Gisela and Bruna meld at the end step into Brisela, Voice of Nightmares."
+  },
+  {
+   "group": "FACE-PREPARE",
+   "card": "Studious First-Year",
+   "seat1": {
+    "hand": [
+     "Studious First-Year"
+    ],
+    "battlefield": [
+     "Forest"
+    ],
+    "fill": "Forest"
+   },
+   "steps": [
+    {
+     "cast": "Studious First-Year"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "prepared"
+    },
+    {
+     "pass": "turn"
+    }
+   ],
+   "witness": {
+    "field": "prepared"
+   },
+   "notes": "Studious First-Year enters prepared."
+  },
+  {
+   "group": "FACE-VENGEANCE",
+   "card": "Hela, Mistress of Darkness",
+   "seat1": {
+    "hand": [
+     "Tormenting Voice",
+     "Hela, Mistress of Darkness"
+    ],
+    "battlefield": [
+     "Mountain",
+     "Mountain",
+     "Swamp",
+     "Swamp",
+     "Swamp"
+    ],
+    "fill": "Swamp"
+   },
+   "steps": [
+    {
+     "cast": "Tormenting Voice"
+    },
+    {
+     "answer": "Hela"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "custom": "cast-from",
+     "what": "Hela, Mistress of Darkness",
+     "contains": "Dark Tutor"
+    },
+    {
+     "shoot": "stack"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "stack": "stack",
+    "card": "Dark Tutor"
+   },
+   "notes": "Hela is discarded, then its vengeance half, Dark Tutor, is cast from the graveyard."
+  },
+  {
+   "group": "FACE-VARIANT",
+   "card": "Spider-Man, Web-Slinger",
+   "seat1": {
+    "hand": [
+     "Spider-Man, Web-Slinger"
+    ],
+    "battlefield": [
+     "Plains",
+     "Plains",
+     "Plains"
+    ],
+    "fill": "Plains"
+   },
+   "steps": [
+    {
+     "cast": "Spider-Man, Web-Slinger"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "on-board"
+    },
+    {
+     "pass": "turn"
+    }
+   ],
+   "witness": {
+    "question": "chooseSpellAbilityToPlay",
+    "stack": "stack"
+   },
+   "notes": "A card whose printing changes what it does, cast and on the board."
+  },
+  {
+   "group": "COST-TAP",
+   "card": "Millstone",
+   "seat1": {
+    "battlefield": [
+     "Millstone",
+     "Island",
+     "Island"
+    ],
+    "fill": "Island"
+   },
+   "steps": [
+    {
+     "activate": "Millstone"
+    },
+    {
+     "target": "opponent"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "tapped"
+    },
+    {
+     "pass": "turn"
+    }
+   ],
+   "witness": {
+    "question": "chooseTargetsFor",
+    "field": "tapped"
+   },
+   "notes": "{2}, {T}: Millstone taps itself to mill the opponent."
+  },
+  {
+   "group": "COST-UNTAP",
+   "card": "Patrol Signaler",
+   "seat1": {
+    "battlefield": [
+     "Patrol Signaler",
+     "Plains",
+     "Plains"
+    ],
+    "fill": "Plains"
+   },
+   "steps": [
+    {
+     "attack": [
+      "Patrol Signaler"
+     ]
+    },
+    {
+     "activate": "Patrol Signaler"
+    },
+    {
+     "shoot": "stack"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    },
+    {
+     "pass": "turn"
+    }
+   ],
+   "witness": {
+    "stack": "stack"
+   },
+   "notes": "The tapped Signaler untaps itself as the cost ({Q})."
+  },
+  {
+   "group": "COST-MANA",
+   "card": "River Boa",
+   "seat1": {
+    "battlefield": [
+     "River Boa",
+     "Forest"
+    ],
+    "fill": "Forest"
+   },
+   "steps": [
+    {
+     "activate": "River Boa"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "shield"
+    },
+    {
+     "pass": "turn"
+    }
+   ],
+   "witness": {
+    "field": "shields"
+   },
+   "notes": "{G}: regenerate River Boa, paid with mana."
+  },
+  {
+   "group": "COST-X",
+   "card": "Polukranos, World Eater",
+   "seat1": {
+    "battlefield": [
+     "Polukranos, World Eater",
+     "Forest",
+     "Forest",
+     "Forest"
+    ],
+    "fill": "Forest"
+   },
+   "seat2": {
+    "battlefield": [
+     "Grizzly Bears"
+    ],
+    "fill": "Forest"
+   },
+   "steps": [
+    {
+     "activate": "Polukranos, World Eater"
+    },
+    {
+     "answer": "1"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "monstrous"
+    },
+    {
+     "pass": "turn"
+    }
+   ],
+   "witness": {
+    "question": "announceRequirements"
+   },
+   "notes": "Monstrosity X: choose X, then pay."
+  },
+  {
+   "group": "COST-SAC",
+   "also": [
+    "SPELL-EXTRA-COST"
+   ],
+   "card": "Village Rites",
+   "seat1": {
+    "hand": [
+     "Village Rites"
+    ],
+    "battlefield": [
+     "Swamp",
+     "Grizzly Bears"
+    ],
+    "fill": "Swamp"
+   },
+   "steps": [
+    {
+     "cast": "Village Rites"
+    },
+    {
+     "answer": "first"
+    },
+    {
+     "shoot": "stack"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "stack": "stack"
+   },
+   "notes": "Sacrifice a creature as the spell's extra cost (SPELL-EXTRA-COST on the same moment)."
+  },
+  {
+   "group": "COST-DISCARD",
+   "card": "Tormenting Voice",
+   "seat1": {
+    "hand": [
+     "Tormenting Voice",
+     "Island"
+    ],
+    "battlefield": [
+     "Mountain",
+     "Mountain"
+    ],
+    "fill": "Mountain"
+   },
+   "steps": [
+    {
+     "cast": "Tormenting Voice"
+    },
+    {
+     "answer": "first"
+    },
+    {
+     "shoot": "stack"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "stack": "stack"
+   },
+   "notes": "Discard a card as the spell's extra cost."
+  },
+  {
+   "group": "COST-LIFE",
+   "card": "Call of the Ring",
+   "seat1": {
+    "battlefield": [
+     "Call of the Ring",
+     "Grizzly Bears"
+    ],
+    "fill": "Swamp"
+   },
+   "steps": [
+    {
+     "answer": "first"
+    },
+    {
+     "custom": "answer-kind",
+     "kind": "confirmPayment",
+     "pick": "first",
+     "moment": "pay-life-asked"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "paid"
+    },
+    {
+     "pass": "turn"
+    }
+   ],
+   "witness": {
+    "question": "confirmPayment"
+   },
+   "notes": "The Ring tempts; pay 2 life to draw."
+  },
+  {
+   "group": "COST-EXILE",
+   "also": [
+    "ACT-ZONE"
+   ],
+   "card": "Agent of Kotis",
+   "seat1": {
+    "hand": [
+     "Tormenting Voice",
+     "Agent of Kotis"
+    ],
+    "battlefield": [
+     "Grizzly Bears",
+     "Mountain",
+     "Mountain",
+     "Island",
+     "Island",
+     "Island",
+     "Island"
+    ],
+    "fill": "Island"
+   },
+   "steps": [
+    {
+     "cast": "Tormenting Voice"
+    },
+    {
+     "answer": "Agent of Kotis"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "custom": "cast-from",
+     "what": "Agent of Kotis",
+     "contains": "Renew"
+    },
+    {
+     "target": "Grizzly Bears"
+    },
+    {
+     "shoot": "stack"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    },
+    {
+     "pass": "turn"
+    }
+   ],
+   "witness": {
+    "question": "chooseTargetsFor",
+    "stack": "stack+targets"
+   },
+   "notes": "Renew: exile Agent of Kotis from the graveyard as the cost (ACT-ZONE: used from the graveyard, only as a sorcery)."
+  },
+  {
+   "group": "COST-COUNTERS",
+   "card": "Pentad Prism",
+   "seat1": {
+    "hand": [
+     "Pentad Prism"
+    ],
+    "battlefield": [
+     "Forest",
+     "Island"
+    ],
+    "fill": "Forest"
+   },
+   "steps": [
+    {
+     "cast": "Pentad Prism"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "counters"
+    },
+    {
+     "activate": "Pentad Prism"
+    },
+    {
+     "shoot": "removed"
+    },
+    {
+     "pass": "turn"
+    }
+   ],
+   "witness": {
+    "field": "counters:CHARGE"
+   },
+   "notes": "Remove a charge counter from Pentad Prism to add mana."
+  },
+  {
+   "group": "COST-TAP-OTHERS",
+   "card": "Heritage Druid",
+   "seat1": {
+    "battlefield": [
+     "Heritage Druid",
+     "Llanowar Elves",
+     "Llanowar Elves"
+    ],
+    "fill": "Forest"
+   },
+   "steps": [
+    {
+     "activate": "Heritage Druid"
+    },
+    {
+     "answer": "first"
+    },
+    {
+     "shoot": "tapped"
+    },
+    {
+     "pass": "turn"
+    }
+   ],
+   "witness": {
+    "question": "CostTapType"
+   },
+   "notes": "Tap three untapped Elves (not by {T}) for {G}{G}{G}."
+  },
+  {
+   "group": "COST-RETURN",
+   "card": "Attunement",
+   "seat1": {
+    "battlefield": [
+     "Attunement"
+    ],
+    "fill": "Island"
+   },
+   "steps": [
+    {
+     "activate": "Attunement"
+    },
+    {
+     "shoot": "stack"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "stack": "stack"
+   },
+   "notes": "Return Attunement to its owner's hand as the cost."
+  },
+  {
+   "group": "COST-REVEAL",
+   "card": "Living Destiny",
+   "seat1": {
+    "hand": [
+     "Living Destiny",
+     "Grizzly Bears",
+     "Isamaru, Hound of Konda"
+    ],
+    "battlefield": [
+     "Forest",
+     "Forest",
+     "Forest",
+     "Forest"
+    ],
+    "fill": "Forest"
+   },
+   "steps": [
+    {
+     "cast": "Living Destiny"
+    },
+    {
+     "answer": "first"
+    },
+    {
+     "shoot": "stack"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "stack": "stack"
+   },
+   "notes": "Reveal a creature card from hand as the cost."
+  },
+  {
+   "group": "COST-ENERGY",
+   "card": "Aether Hub",
+   "seat1": {
+    "hand": [
+     "Aether Hub",
+     "Isamaru, Hound of Konda"
+    ],
+    "fill": "Island"
+   },
+   "steps": [
+    {
+     "play": "Aether Hub"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "cast": "Isamaru, Hound of Konda"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "paid"
+    },
+    {
+     "pass": "turn"
+    }
+   ],
+   "witness": {
+    "player": "counter:ENERGY"
+   },
+   "notes": "Aether Hub gives energy, then pays it for coloured mana."
+  },
+  {
+   "group": "COST-LIBRARY",
+   "card": "Deranged Assistant",
+   "seat1": {
+    "battlefield": [
+     "Deranged Assistant"
+    ],
+    "fill": "Island"
+   },
+   "steps": [
+    {
+     "activate": "Deranged Assistant"
+    },
+    {
+     "shoot": "milled"
+    },
+    {
+     "pass": "turn"
+    }
+   ],
+   "witness": {
+    "field": "tapped"
+   },
+   "notes": "{T}, mill a card: add {C}."
+  },
+  {
+   "group": "COST-NAMED",
+   "card": "Dawnhand Dissident",
+   "seat1": {
+    "battlefield": [
+     "Dawnhand Dissident",
+     "Grizzly Bears"
+    ],
+    "fill": "Swamp"
+   },
+   "steps": [
+    {
+     "activate": "Dawnhand Dissident",
+     "contains": "Surveil"
+    },
+    {
+     "answer": "first"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "blighted"
+    },
+    {
+     "pass": "turn"
+    }
+   ],
+   "witness": {
+    "stack": "stack"
+   },
+   "notes": "Blight 1: put a -1/-1 counter on a creature you control as the cost."
+  },
+  {
+   "group": "COST-FREE",
+   "card": "Blinking Spirit",
+   "seat1": {
+    "battlefield": [
+     "Blinking Spirit"
+    ],
+    "fill": "Plains"
+   },
+   "steps": [
+    {
+     "activate": "Blinking Spirit"
+    },
+    {
+     "shoot": "stack"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "stack": "stack"
+   },
+   "notes": "{0}: return Blinking Spirit to its owner's hand."
+  },
+  {
+   "group": "ACT-LIMIT",
+   "card": "Aerial Doombot",
+   "seat1": {
+    "battlefield": [
+     "Aerial Doombot",
+     "Island",
+     "Island",
+     "Island",
+     "Island",
+     "Forest",
+     "Forest"
+    ],
+    "fill": "Island"
+   },
+   "steps": [
+    {
+     "activate": "Aerial Doombot"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "powered-up"
+    },
+    {
+     "pass": "turn"
+    }
+   ],
+   "witness": {
+    "field": "states:onceOnly"
+   },
+   "notes": "Power-up: an ability usable once; the battery sigil shows it used."
+  },
+  {
+   "group": "KW-COMBAT",
+   "card": "Vampire Nighthawk",
+   "seat1": {
+    "battlefield": [
+     "Vampire Nighthawk"
+    ],
+    "fill": "Plains"
+   },
+   "steps": [
+    {
+     "shoot": "on-board"
+    },
+    {
+     "pass": "turn"
+    }
+   ],
+   "witness": {
+    "field": "keywords"
+   },
+   "notes": "Flying, deathtouch, lifelink: the keyword marks."
+  },
+  {
+   "group": "KW-CHARACTER",
+   "card": "Sizzling Changeling",
+   "seat1": {
+    "battlefield": [
+     "Sizzling Changeling"
+    ],
+    "fill": "Plains"
+   },
+   "steps": [
+    {
+     "shoot": "on-board"
+    },
+    {
+     "pass": "turn"
+    }
+   ],
+   "witness": {
+    "field": "keywords"
+   },
+   "notes": "Changeling: every creature type."
+  },
+  {
+   "group": "KW-PREVENT",
+   "card": "Everdawn Champion",
+   "seat1": {
+    "battlefield": [
+     "Everdawn Champion"
+    ],
+    "fill": "Plains"
+   },
+   "seat2": {
+    "battlefield": [
+     "Grizzly Bears"
+    ],
+    "fill": "Forest"
+   },
+   "steps": [
+    {
+     "seat": 2,
+     "attack": [
+      "Grizzly Bears"
+     ]
+    },
+    {
+     "block": [
+      "Everdawn Champion"
+     ]
+    },
+    {
+     "shoot": "blocking"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after-damage"
+    },
+    {
+     "pass": "turn"
+    }
+   ],
+   "witness": {
+    "field": "blocking"
+   },
+   "notes": "Everdawn Champion blocks the Bears and takes no damage (not marked: seen as an undamaged blocker)."
+  },
+  {
+   "group": "KW-COMBAT-RULE",
+   "card": "Jackal Familiar",
+   "seat1": {
+    "battlefield": [
+     "Jackal Familiar",
+     "Grizzly Bears"
+    ],
+    "fill": "Mountain"
+   },
+   "steps": [
+    {
+     "attack": [
+      "Jackal Familiar",
+      "Grizzly Bears"
+     ]
+    },
+    {
+     "shoot": "attacking"
+    },
+    {
+     "pass": "turn"
+    }
+   ],
+   "witness": {
+    "field": "attacking"
+   },
+   "notes": "Can't attack alone: Jackal Familiar attacks beside the Bears (the rule is not marked)."
+  },
+  {
+   "group": "KW-PROTECT",
+   "card": "Hand of Honor",
+   "seat1": {
+    "battlefield": [
+     "Hand of Honor",
+     "Grizzly Bears"
+    ],
+    "fill": "Plains"
+   },
+   "seat2": {
+    "hand": [
+     "Doom Blade"
+    ],
+    "battlefield": [
+     "Swamp",
+     "Swamp"
+    ],
+    "fill": "Swamp"
+   },
+   "steps": [
+    {
+     "seat": 2,
+     "cast": "Doom Blade"
+    },
+    {
+     "target": "Grizzly Bears",
+     "seat": 2
+    },
+    {
+     "shoot": "aimed"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "pass": "turn"
+    }
+   ],
+   "witness": {
+    "field": "keywords"
+   },
+   "notes": "Protection from black: Doom Blade cannot aim at Hand of Honor, only at the Bears."
+  },
+  {
+   "group": "KW-WARD",
+   "card": "Sire of Seven Deaths",
+   "seat1": {
+    "battlefield": [
+     "Sire of Seven Deaths"
+    ],
+    "fill": "Plains"
+   },
+   "seat2": {
+    "hand": [
+     "Doom Blade"
+    ],
+    "battlefield": [
+     "Swamp",
+     "Swamp"
+    ],
+    "fill": "Swamp"
+   },
+   "steps": [
+    {
+     "seat": 2,
+     "cast": "Doom Blade"
+    },
+    {
+     "target": "Sire of Seven Deaths",
+     "seat": 2
+    },
+    {
+     "custom": "answer-kind",
+     "kind": "confirmPayment",
+     "pick": "none",
+     "moment": "ward-asked",
+     "seat": 2
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "countered"
+    },
+    {
+     "pass": "turn"
+    }
+   ],
+   "witness": {
+    "question": "confirmPayment",
+    "report": "COUNTER"
+   },
+   "notes": "Ward (pay 7 life): the opponent declines, the Doom Blade is countered."
+  },
+  {
+   "group": "KW-BANDING",
+   "card": "Benalish Hero",
+   "seat1": {
+    "battlefield": [
+     "Benalish Hero",
+     "Grizzly Bears"
+    ],
+    "fill": "Plains"
+   },
+   "steps": [
+    {
+     "attack": [
+      "Benalish Hero",
+      "Grizzly Bears"
+     ]
+    },
+    {
+     "shoot": "attacking"
+    },
+    {
+     "pass": "turn"
+    }
+   ],
+   "witness": {
+    "field": "keywords"
+   },
+   "notes": "Banding: Benalish Hero attacks."
+  },
+  {
+   "group": "KW-TIMING",
+   "card": "Cuboid Colony",
+   "seat1": {
+    "hand": [
+     "Cuboid Colony"
+    ],
+    "battlefield": [
+     "Forest",
+     "Island"
+    ],
+    "fill": "Island"
+   },
+   "steps": [
+    {
+     "cast": "Cuboid Colony"
+    },
+    {
+     "shoot": "stack"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    },
+    {
+     "pass": "turn"
+    }
+   ],
+   "witness": {
+    "stack": "stack"
+   },
+   "notes": "Flash: cast at instant speed."
+  },
+  {
+   "group": "KW-PHASING",
+   "card": "Sandbar Crocodile",
+   "seat1": {
+    "battlefield": [
+     "Sandbar Crocodile"
+    ],
+    "fill": "Island"
+   },
+   "steps": [
+    {
+     "pass": "turn"
+    },
+    {
+     "shoot": "phased"
+    },
+    {
+     "pass": "turn"
+    },
+    {
+     "pass": "turn"
+    }
+   ],
+   "witness": {
+    "field": "phasedOut"
+   },
+   "notes": "Phasing: Sandbar Crocodile phases out at its controller's untap step."
+  },
+  {
+   "group": "KW-TRIGGER",
+   "card": "Akrasan Squire",
+   "seat1": {
+    "battlefield": [
+     "Akrasan Squire"
+    ],
+    "fill": "Plains"
+   },
+   "steps": [
+    {
+     "attack": [
+      "Akrasan Squire"
+     ]
+    },
+    {
+     "shoot": "trigger"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    },
+    {
+     "pass": "turn"
+    }
+   ],
+   "witness": {
+    "stack": "stack"
+   },
+   "notes": "Exalted: it attacks alone and the trigger goes on the stack."
+  },
+  {
+   "group": "KW-TRIGGER-CHOICE",
+   "card": "Weaponcraft Enthusiast",
+   "seat1": {
+    "hand": [
+     "Weaponcraft Enthusiast"
+    ],
+    "battlefield": [
+     "Swamp",
+     "Swamp",
+     "Swamp"
+    ],
+    "fill": "Swamp"
+   },
+   "steps": [
+    {
+     "cast": "Weaponcraft Enthusiast"
+    },
+    {
+     "custom": "answer-kind",
+     "kind": "confirmPayment",
+     "pick": "first",
+     "moment": "fabricate-asked"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "fabricated"
+    },
+    {
+     "pass": "turn"
+    }
+   ],
+   "witness": {
+    "question": "confirmPayment",
+    "field": "counters:P1P1"
+   },
+   "notes": "Fabricate 2: counters or Servo tokens."
+  },
+  {
+   "group": "KW-ALT-CAST",
+   "card": "Mardu Scout",
+   "seat1": {
+    "hand": [
+     "Mardu Scout"
+    ],
+    "battlefield": [
+     "Mountain",
+     "Mountain"
+    ],
+    "fill": "Mountain"
+   },
+   "steps": [
+    {
+     "custom": "cast-from",
+     "what": "Mardu Scout",
+     "contains": "ash"
+    },
+    {
+     "shoot": "stack"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    },
+    {
+     "pass": "turn"
+    }
+   ],
+   "witness": {
+    "question": "chooseSpellAbilityToPlay",
+    "stack": "stack"
+   },
+   "notes": "Dash: cast Mardu Scout the other way."
+  },
+  {
+   "group": "KW-EXTRA-COST",
+   "card": "Burst Lightning",
+   "seat1": {
+    "hand": [
+     "Burst Lightning"
+    ],
+    "battlefield": [
+     "Mountain",
+     "Mountain",
+     "Mountain",
+     "Forest",
+     "Forest"
+    ],
+    "fill": "Mountain"
+   },
+   "steps": [
+    {
+     "cast": "Burst Lightning"
+    },
+    {
+     "answer": "first"
+    },
+    {
+     "target": "opponent"
+    },
+    {
+     "shoot": "stack"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "question": "chooseOptionalCosts",
+    "card": "-"
+   },
+   "notes": "Kicker: an optional cost chosen as it is cast."
+  },
+  {
+   "group": "KW-COST-HELP",
+   "card": "Reverse Engineer",
+   "seat1": {
+    "hand": [
+     "Reverse Engineer"
+    ],
+    "battlefield": [
+     "Island",
+     "Island",
+     "Bonesplitter",
+     "Millstone",
+     "Pentad Prism"
+    ],
+    "fill": "Island"
+   },
+   "steps": [
+    {
+     "cast": "Reverse Engineer"
+    },
+    {
+     "answer": "first"
+    },
+    {
+     "answer": "first"
+    },
+    {
+     "answer": "first"
+    },
+    {
+     "shoot": "stack"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "question": "chooseCardsForConvokeOrImprovise",
+    "card": "Bonesplitter"
+   },
+   "notes": "Improvise: artifacts tapped to help pay."
+  },
+  {
+   "group": "KW-ACTIVATED-ZONE",
+   "card": "Shoreline Ranger",
+   "seat1": {
+    "hand": [
+     "Shoreline Ranger"
+    ],
+    "battlefield": [
+     "Island",
+     "Island"
+    ],
+    "fill": "Island"
+   },
+   "steps": [
+    {
+     "custom": "cast-from",
+     "what": "Shoreline Ranger",
+     "contains": "ycling"
+    },
+    {
+     "shoot": "stack"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "stack": "stack"
+   },
+   "notes": "Islandcycling from the hand."
+  },
+  {
+   "group": "KW-ENTERS",
+   "card": "Simic Initiate",
+   "seat1": {
+    "hand": [
+     "Simic Initiate"
+    ],
+    "battlefield": [
+     "Forest"
+    ],
+    "fill": "Forest"
+   },
+   "steps": [
+    {
+     "cast": "Simic Initiate"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "on-board"
+    },
+    {
+     "pass": "turn"
+    }
+   ],
+   "witness": {
+    "field": "counters:P1P1"
+   },
+   "notes": "Graft 1: it enters with a +1/+1 counter."
+  },
+  {
+   "group": "KW-FACE-DOWN",
+   "card": "Willbender",
+   "seat1": {
+    "hand": [
+     "Willbender"
+    ],
+    "battlefield": [
+     "Island",
+     "Island",
+     "Island"
+    ],
+    "fill": "Island"
+   },
+   "steps": [
+    {
+     "custom": "cast-from",
+     "what": "Willbender",
+     "contains": "ace down"
+    },
+    {
+     "shoot": "stack"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "face-down"
+    },
+    {
+     "pass": "turn"
+    }
+   ],
+   "witness": {
+    "question": "chooseSpellAbilityToPlay"
+   },
+   "notes": "Morph: Willbender cast face down."
+  },
+  {
+   "group": "KW-COPIES",
+   "card": "Bloodbraid Elf",
+   "seat1": {
+    "hand": [
+     "Bloodbraid Elf"
+    ],
+    "top": [
+     "Lightning Bolt"
+    ],
+    "battlefield": [
+     "Mountain",
+     "Mountain",
+     "Forest",
+     "Forest"
+    ],
+    "fill": "Mountain"
+   },
+   "steps": [
+    {
+     "cast": "Bloodbraid Elf"
+    },
+    {
+     "answer": "first"
+    },
+    {
+     "answer": "first"
+    },
+    {
+     "target": "opponent"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "cascaded"
+    },
+    {
+     "pass": "turn"
+    }
+   ],
+   "witness": {
+    "question": "confirmAction"
+   },
+   "notes": "Cascade: Lightning Bolt revealed and cast for free."
+  },
+  {
+   "group": "KW-UPKEEP-COST",
+   "card": "Blastoderm",
+   "seat1": {
+    "hand": [
+     "Blastoderm"
+    ],
+    "battlefield": [
+     "Forest",
+     "Forest",
+     "Forest",
+     "Forest"
+    ],
+    "fill": "Forest"
+   },
+   "steps": [
+    {
+     "cast": "Blastoderm"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "fading"
+    },
+    {
+     "pass": "turn"
+    }
+   ],
+   "witness": {
+    "field": "counters:FADE"
+   },
+   "notes": "Fading 3: it enters with three fade counters."
+  },
+  {
+   "group": "KW-DECK",
+   "card": "Leyline of the Void",
+   "seat1": {
+    "hand": [
+     "Leyline of the Void"
+    ],
+    "fill": "Swamp"
+   },
+   "steps": [
+    {
+     "answer": "first"
+    },
+    {
+     "shoot": "leyline"
+    },
+    {
+     "pass": "turn"
+    }
+   ],
+   "witness": {
+    "question": "chooseSaToActivateFromOpeningHand"
+   },
+   "notes": "A Leyline begins the game on the battlefield from the opening hand."
+  },
+  {
+   "group": "KW-DAYNIGHT",
+   "card": "Reckless Stormseeker",
+   "seat1": {
+    "hand": [
+     "Reckless Stormseeker"
+    ],
+    "battlefield": [
+     "Mountain",
+     "Mountain",
+     "Mountain"
+    ],
+    "fill": "Mountain"
+   },
+   "steps": [
+    {
+     "cast": "Reckless Stormseeker"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "day"
+    },
+    {
+     "pass": "turn"
+    },
+    {
+     "pass": "turn"
+    },
+    {
+     "shoot": "night"
+    },
+    {
+     "pass": "turn"
+    }
+   ],
+   "witness": {
+    "field": "keywords",
+    "card": "Storm-Charged Slasher"
+   },
+   "notes": "Daybound: day, then night after a turn with no spells; it transforms to Storm-Charged Slasher."
+  },
+  {
+   "group": "KW-UNTAP-CHOICE",
+   "card": "Old Man of the Sea",
+   "seat1": {
+    "battlefield": [
+     "Old Man of the Sea"
+    ],
+    "fill": "Island"
+   },
+   "seat2": {
+    "battlefield": [
+     "Grizzly Bears"
+    ],
+    "fill": "Forest"
+   },
+   "steps": [
+    {
+     "activate": "Old Man of the Sea"
+    },
+    {
+     "target": "Grizzly Bears"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "pass": "turn"
+    },
+    {
+     "answer": "last"
+    },
+    {
+     "shoot": "kept-tapped"
+    },
+    {
+     "pass": "turn"
+    }
+   ],
+   "witness": {
+    "question": "chooseBinary",
+    "card": "-"
+   },
+   "notes": "At its controller's untap step: may choose not to untap Old Man of the Sea."
+  },
+  {
+   "group": "KW-PAIR",
+   "card": "Trusted Forcemage",
+   "seat1": {
+    "hand": [
+     "Trusted Forcemage"
+    ],
+    "battlefield": [
+     "Grizzly Bears",
+     "Forest",
+     "Forest",
+     "Forest"
+    ],
+    "fill": "Forest"
+   },
+   "steps": [
+    {
+     "cast": "Trusted Forcemage"
+    },
+    {
+     "answer": "first"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "paired"
+    },
+    {
+     "pass": "turn"
+    }
+   ],
+   "witness": {
+    "stack": "stack"
+   },
+   "notes": "Soulbond: pair with Grizzly Bears."
+  },
+  {
+   "group": "KW-UNSET",
+   "card": "Xenosquirrels",
+   "seat1": {
+    "hand": [
+     "Xenosquirrels"
+    ],
+    "battlefield": [
+     "Swamp",
+     "Swamp"
+    ],
+    "fill": "Swamp"
+   },
+   "steps": [
+    {
+     "cast": "Xenosquirrels"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "on-board"
+    },
+    {
+     "pass": "turn"
+    }
+   ],
+   "witness": {
+    "field": "counters:P1P1"
+   },
+   "notes": "An Un-set dice modifier; the sticker part waits on stickers."
+  },
+  {
+   "group": "KW-DIGITAL",
+   "card": "Soldiers of the Watch",
+   "seat1": {
+    "battlefield": [
+     "Soldiers of the Watch"
+    ],
+    "fill": "Plains"
+   },
+   "steps": [
+    {
+     "attack": [
+      "Soldiers of the Watch"
+     ]
+    },
+    {
+     "shoot": "trigger"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    },
+    {
+     "pass": "turn"
+    }
+   ],
+   "witness": {
+    "stack": "stack"
+   },
+   "notes": "Double team (digital): it attacks and conjures a duplicate."
+  },
+  {
+   "group": "KW-ASCEND",
+   "card": "Snubhorn Sentry",
+   "seat1": {
+    "battlefield": [
+     "Snubhorn Sentry",
+     "Forest",
+     "Forest",
+     "Forest",
+     "Forest",
+     "Island",
+     "Island",
+     "Island",
+     "Island",
+     "Mountain"
+    ],
+    "fill": "Plains"
+   },
+   "steps": [
+    {
+     "shoot": "blessing"
+    },
+    {
+     "pass": "turn"
+    }
+   ],
+   "witness": {
+    "field": "keywords"
+   },
+   "notes": "Ascend: ten permanents, the city's blessing."
+  },
+  {
+   "group": "KW-ONE-OFF",
+   "card": "Panglacial Wurm",
+   "seat1": {
+    "battlefield": [
+     "Evolving Wilds",
+     "Forest",
+     "Forest",
+     "Forest",
+     "Forest",
+     "Island",
+     "Island",
+     "Island"
+    ],
+    "top": [
+     "Panglacial Wurm"
+    ],
+    "fill": "Forest"
+   },
+   "steps": [
+    {
+     "activate": "Evolving Wilds"
+    },
+    {
+     "answer": "Panglacial"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "cast-from-library"
+    },
+    {
+     "pass": "turn"
+    }
+   ],
+   "witness": {
+    "stack": "stack"
+   },
+   "notes": "While searching the library, Panglacial Wurm may be cast from it."
+  }
+ ]
 }

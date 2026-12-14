@@ -1,2 +1,86 @@
-30 Island
-30 Forest
+4 Forest
+4 Island
+3 Mountain
+3 Plains
+3 Swamp
+1 Aerial Doombot
+1 Aether Hub
+1 Agent of Kotis
+1 Akrasan Squire
+1 Atmospheric Greenhouse
+1 Attunement
+1 Bala Ged Recovery
+1 Benalish Hero
+1 Blastoderm
+1 Blinking Spirit
+1 Blood Moon
+1 Bloodbraid Elf
+1 Bonecrusher Giant
+1 Bonesplitter
+1 Bruna, the Fading Light
+1 Burst Lightning
+1 Bushi Tenderfoot
+1 Call of the Ring
+1 Case of the Locked Hothouse
+1 Clown Extruder
+1 Coming Attraction
+1 Cuboid Colony
+1 Dawnhand Dissident
+1 Delver of Secrets
+1 Deranged Assistant
+1 Dirgur Island Dragon
+1 Dispatch Dispensary
+1 Dollmaker's Shop // Porcelain Gallery
+1 Doom Blade
+1 Everdawn Champion
+1 Evolving Wilds
+1 Fates' Reversal
+1 Fog
+1 Giant Growth
+1 Gisela, the Broken Blade
+1 Grizzly Bears
+1 Hand of Honor
+1 Hela, Mistress of Darkness
+1 Heritage Druid
+1 History of Benalia
+1 Invasion of Zendikar
+1 Isamaru, Hound of Konda
+1 Jackal Familiar
+1 Leyline of the Void
+1 Lightning Bolt
+1 Living Destiny
+2 Llanowar Elves
+1 Mardu Scout
+1 Millstone
+1 Narset, Parter of Veils
+1 Old Man of the Sea
+1 Opt
+1 Pacifism
+1 Panglacial Wurm
+1 Patrol Signaler
+1 Pentad Prism
+1 Polukranos, World Eater
+1 Ranger Class
+1 Reckless Stormseeker
+1 Reverse Engineer
+1 River Boa
+1 Sandbar Crocodile
+1 Shoreline Ranger
+1 Simic Initiate
+1 Sire of Seven Deaths
+1 Sizzling Changeling
+1 Smuggler's Copter
+1 Snubhorn Sentry
+1 Soldiers of the Watch
+1 Spider-Man, Web-Slinger
+1 Studious First-Year
+1 Tormenting Voice
+1 Trusted Forcemage
+1 Vampire Nighthawk
+1 Village Rites
+1 Weaponcraft Enthusiast
+1 Wear // Tear
+1 Wild Cantor
+1 Willbender
+1 Wrench-Rigger
+1 Xenosquirrels

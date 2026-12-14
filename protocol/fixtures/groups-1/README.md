@@ -6,10 +6,15 @@ Every card a batch 1 recipe (`scripts/phase12/recipes/groups-1.json`) deals -- t
 top or the battlefield (spec 0195) -- must be in it: the deal takes the named cards from the deck.
 
 ```text
-Groups 1 Deck.txt   30 Island, 30 Forest
+Groups 1 Deck.txt   99 cards: every card batch 1's recipes deal, as many as one seat's deal
+                    names at most, with 17 basics (4 Forest, 4 Island, 3 Mountain, 3 Plains,
+                    3 Swamp), one Clown Extruder (Coming Attraction's Attraction deck) and
+                    one Dispatch Dispensary (Wrench-Rigger's Contraption deck)
 ```
 
-Placeholder basics until batch 1 adds its cards.
+It fits under 100 because the recipes' land deals were mixed (a Room paid with Plains and Forests,
+ten permanents of four basics for Ascend) so the whole batch fits one deck. A recipe that
+deals more of a card than the deck holds fails at the deal (`LabDeal.problem`).
 Open Format: 60-100 cards, at most 4 of a card that is not a basic land; a batch whose cards will
 not fit one deck splits it (a second fixture, or a guest deck).
 
