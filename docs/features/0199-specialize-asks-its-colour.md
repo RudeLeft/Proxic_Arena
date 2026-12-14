@@ -123,7 +123,7 @@ other player sees the discard and the new face once it happens.
   3. The chosen colour is not shown on the card (no chosen-colour
      sigil); the new face's name and colours already say it.
 - **Seen in passing, not this spec's:** the batch 1 Lab's KW-FACE-DOWN
-  (Willbender) witness failed 2 of 4 runs ("seat 2 was asked
+  (Willbender) witness failed 3 of 5 runs ("seat 2 was asked
   chooseSpellAbilityToPlay"): its hidden check counts any priority
   question to seat 2, whatever the card. Recorded in ROADMAP Flakes,
   Open.
