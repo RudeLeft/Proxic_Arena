@@ -840,3 +840,27 @@ rules. It does: the card says "You start the bidding with a bid of any number", 
 (0 is allowed); only topping the bid is optional. The starting-bid question has no Pass while the spell
 resolves, reads "Your starting bid", opens at 0 and confirms "Bid N life" (Canvas 26 section A). Fixes
 Gate 9 defect G9-B2-D03 (passing ended the game). Released with specs 0199 and 0200.
+
+## Decision 72 — Propaganda-style taxes name their source; the coins go with the creature
+
+**Owner, by prompt, 2026-12-14, Canvas 25 v1 "I'm fine with option A" (asking where the pay box sits), then
+Canvas 25 v2 "A: under the Bears".** An attack or block tax (Propaganda, Ghostly Prison, War Cadence) is no
+longer drawn as the creature's own ability: no ABILITY stack card. The window comes from the tax's source,
+with that permanent's small picture in its corner (the window standard, spec 0042) and the source lit in
+its controller's colour (Decision 61). The window has the from-line PROPAGANDA, the title "Pay {2} for
+Grizzly Bears to attack" ("to block" for a block tax), the line "Propaganda: pay it, or pass and Grizzly
+Bears doesn't attack.", and the escape "Don't attack with Grizzly Bears / Nothing is spent." The "still to
+pay" coins sit at the foot of the creature being paid for (spec 0066: coins go with their card). Fixes Gate 9
+defect B4-D3.
+
+## Decision 73 — Paying "unless", the extra-cost dial and clash say what they are
+
+**Owner, by prompt, 2026-12-14, Canvases 27, 28 and 29, section A of each (v1): "Approve v1 A".** These
+windows have no corner picture: the asking card is a spell on the stack or being cast, and the window points
+at it (spec 0042).
+- **Paying for an opponent's "unless you pay" (Canvas 27):** "Pay {2} for Giant Growth?", the asking spell's
+  sentence, and "Don't pay / Giant Growth is countered." (G9-B2-D06).
+- **An optional extra cost paid N times (Canvas 28):** "Pay the extra cost how many times?". The dial opens
+  at 0 ("Cast Taste of Paradise" / "Pay it twice"). Real X spells keep "Choose X" (G9-B2-D01).
+- **Clash (Canvas 29):** "Clash: top or bottom?" with "both players saw these cards" on both seats
+  (G9-B2-D05).
