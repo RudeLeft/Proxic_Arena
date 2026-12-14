@@ -1,3 +1,66 @@
-52 Forest
-4 Grizzly Bears
-4 Giant Growth
+6 Forest
+4 Island
+7 Mountain
+4 Plains
+5 Swamp
+1 Act of Treason
+1 Adaptive Automaton
+1 Alchemist's Gift
+1 Amphin Mutineer
+1 Anafenza, Kin-Tree Spirit
+1 Arc Lightning
+1 Barbarian Outcast
+1 Blood Artist
+1 Brood Keeper
+1 Burning Inquiry
+1 Clone
+1 Council's Judgment
+1 Counterspell
+1 Cryptic Command
+1 Curiosity
+1 Curtains' Call
+1 Den Protector
+1 Ebony Fly
+1 Extinction Event
+1 Fact or Fiction
+1 Fireball
+1 Flame Jab
+1 Forge Boss
+1 Giant Growth
+2 Grizzly Bears
+1 Growth-Chamber Guardian
+1 Guttersnipe
+1 Harm's Way
+1 Harnessed Lightning
+1 Hero of Bladehold
+1 Horn of Greed
+1 Izzet Charm
+1 Karn Liberated
+1 Lash Out
+1 Make Disappear
+1 Manabarbs
+1 Mind Bend
+1 Mirkwood Bats
+1 Monitor Monitor
+1 Mother of Runes
+1 Ninja of the Deep Hours
+1 Obstinate Familiar
+1 Order of Succession
+1 Pain's Reward
+1 Pithing Needle
+1 Planar Void
+1 Raise the Alarm
+1 Reanimate
+1 Renewed Faith
+1 Run Away Together
+1 Scrabbling Skullcrab
+1 Seedglaive Mentor
+1 Stitch in Time
+1 Sylvan Offering
+1 Taste of Paradise
+1 The Master of Lake-town
+1 This Is How It Ends
+1 Thoughtseize
+1 Voice of All
+1 Wilderness Reclamation
+1 Zidane, Tantalus Thief

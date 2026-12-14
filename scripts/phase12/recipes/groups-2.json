@@ -25,6 +25,10 @@
      "pay": true
     },
     {
+     "custom": "paid",
+     "name": "Giant Growth"
+    },
+    {
      "shoot": "aimed"
     },
     {
@@ -39,6 +43,2889 @@
     "stack": "stack+targets"
    },
    "notes": "Gate 9 Batch 0 sample: one target permanent, yours; the batch adds the opponent's and either (group note)."
+  },
+  {
+   "group": "TGT-PERM-N",
+   "card": "Curtains' Call",
+   "seat1": {
+    "hand": [
+     "Curtains' Call"
+    ],
+    "battlefield": [
+     "Swamp",
+     "Swamp",
+     "Swamp",
+     "Swamp",
+     "Swamp"
+    ],
+    "fill": "Swamp"
+   },
+   "seat2": {
+    "battlefield": [
+     "Grizzly Bears",
+     "Grizzly Bears",
+     "Mother of Runes"
+    ],
+    "fill": "Plains"
+   },
+   "steps": [
+    {
+     "cast": "Curtains' Call"
+    },
+    {
+     "target": "Grizzly Bears"
+    },
+    {
+     "target": "Grizzly Bears"
+    },
+    {
+     "pay": true
+    },
+    {
+     "custom": "paid",
+     "name": "Curtains' Call"
+    },
+    {
+     "shoot": "aimed"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "question": "chooseTargetsFor",
+    "stack": "stack+targets"
+   },
+   "notes": "Destroy two target creatures: both of the opponent's Bears picked, then the spell aims at two. Mother of Runes stands by on the side that does not control the trigger so the stack is not passed through before the shot."
+  },
+  {
+   "group": "TGT-UPTO",
+   "card": "Amphin Mutineer",
+   "seat1": {
+    "hand": [
+     "Amphin Mutineer"
+    ],
+    "battlefield": [
+     "Island",
+     "Island",
+     "Island",
+     "Island"
+    ],
+    "fill": "Island"
+   },
+   "seat2": {
+    "battlefield": [
+     "Grizzly Bears"
+    ],
+    "fill": "Plains"
+   },
+   "steps": [
+    {
+     "cast": "Amphin Mutineer"
+    },
+    {
+     "pay": true
+    },
+    {
+     "custom": "paid",
+     "name": "Amphin Mutineer"
+    },
+    {
+     "shoot": "question"
+    },
+    {
+     "answer": "Grizzly Bears"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "question": "chooseTargetsFor"
+   },
+   "notes": "Exile up to one target creature: the enters trigger's target question, with 'Done with no target' offered at zero; the opponent's Bears picked."
+  },
+  {
+   "group": "TGT-VARIABLE",
+   "card": "Fireball",
+   "seat1": {
+    "hand": [
+     "Fireball"
+    ],
+    "battlefield": [
+     "Mountain",
+     "Mountain",
+     "Mountain",
+     "Mountain"
+    ],
+    "fill": "Mountain"
+   },
+   "seat2": {
+    "battlefield": [
+     "Grizzly Bears",
+     "Mother of Runes"
+    ],
+    "fill": "Plains"
+   },
+   "steps": [
+    {
+     "cast": "Fireball"
+    },
+    {
+     "answer": "X = 2"
+    },
+    {
+     "custom": "asked",
+     "kind": "chooseTargetsFor"
+    },
+    {
+     "shoot": "question"
+    },
+    {
+     "target": "Grizzly Bears"
+    },
+    {
+     "target": "opponent"
+    },
+    {
+     "custom": "doneTargets"
+    },
+    {
+     "pay": true
+    },
+    {
+     "custom": "paid",
+     "name": "Fireball"
+    },
+    {
+     "shoot": "aimed"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "question": "chooseTargetsFor",
+    "stack": "stack+targets"
+   },
+   "notes": "Any number of targets, the damage divided evenly: X = 2, the Bears and the opponent, then Done (the count is the player's). Mother of Runes stands by on the side that does not control the trigger so the stack is not passed through before the shot."
+  },
+  {
+   "group": "TGT-PLAYER",
+   "card": "Thoughtseize",
+   "seat1": {
+    "hand": [
+     "Thoughtseize"
+    ],
+    "battlefield": [
+     "Swamp"
+    ],
+    "fill": "Swamp"
+   },
+   "seat2": {
+    "hand": [
+     "Grizzly Bears",
+     "Giant Growth"
+    ],
+    "fill": "Plains"
+   },
+   "steps": [
+    {
+     "cast": "Thoughtseize"
+    },
+    {
+     "target": "opponent"
+    },
+    {
+     "pay": true
+    },
+    {
+     "custom": "paid",
+     "name": "Thoughtseize"
+    },
+    {
+     "shoot": "aimed"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "question": "chooseTargetsFor",
+    "stack": "stack+targets"
+   },
+   "notes": "Target player: the opponent's life total is clicked."
+  },
+  {
+   "group": "TGT-ANY",
+   "card": "Flame Jab",
+   "seat1": {
+    "hand": [
+     "Flame Jab"
+    ],
+    "battlefield": [
+     "Mountain"
+    ],
+    "fill": "Mountain"
+   },
+   "seat2": {
+    "battlefield": [
+     "Grizzly Bears"
+    ],
+    "fill": "Plains"
+   },
+   "steps": [
+    {
+     "cast": "Flame Jab"
+    },
+    {
+     "target": "opponent"
+    },
+    {
+     "pay": true
+    },
+    {
+     "custom": "paid",
+     "name": "Flame Jab"
+    },
+    {
+     "shoot": "aimed"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "question": "chooseTargetsFor",
+    "stack": "stack+targets"
+   },
+   "notes": "Any target: creatures and players both offered; the player is picked."
+  },
+  {
+   "group": "TGT-STACK",
+   "card": "Counterspell",
+   "seat1": {
+    "hand": [
+     "Grizzly Bears",
+     "Counterspell"
+    ],
+    "battlefield": [
+     "Forest",
+     "Forest",
+     "Island",
+     "Island"
+    ],
+    "fill": "Island"
+   },
+   "steps": [
+    {
+     "cast": "Grizzly Bears"
+    },
+    {
+     "pay": true
+    },
+    {
+     "custom": "paid",
+     "name": "Grizzly Bears"
+    },
+    {
+     "cast": "Counterspell"
+    },
+    {
+     "target": "Grizzly Bears"
+    },
+    {
+     "pay": true
+    },
+    {
+     "custom": "paid",
+     "name": "Counterspell"
+    },
+    {
+     "shoot": "aimed"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "question": "chooseTargetsFor",
+    "stack": "stack+targets"
+   },
+   "notes": "A spell on the stack (the caster's own Bears, priority held) aimed at by Counterspell; the target window is also checked for the same spell offered twice."
+  },
+  {
+   "group": "TGT-ZONECARD",
+   "card": "Reanimate",
+   "seat1": {
+    "hand": [
+     "Flame Jab",
+     "Reanimate"
+    ],
+    "battlefield": [
+     "Mountain",
+     "Swamp"
+    ],
+    "fill": "Swamp"
+   },
+   "seat2": {
+    "battlefield": [
+     "Blood Artist"
+    ],
+    "fill": "Plains"
+   },
+   "steps": [
+    {
+     "cast": "Flame Jab"
+    },
+    {
+     "target": "Blood Artist"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "cast": "Reanimate"
+    },
+    {
+     "target": "Blood Artist"
+    },
+    {
+     "pay": true
+    },
+    {
+     "custom": "paid",
+     "name": "Reanimate"
+    },
+    {
+     "shoot": "aimed"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "question": "chooseTargetsFor",
+    "stack": "stack+targets"
+   },
+   "notes": "Target creature card in a graveyard: the opponent's Blood Artist, killed by Flame Jab first."
+  },
+  {
+   "group": "TGT-DIVIDE",
+   "card": "Arc Lightning",
+   "seat1": {
+    "hand": [
+     "Arc Lightning"
+    ],
+    "battlefield": [
+     "Mountain",
+     "Mountain",
+     "Mountain"
+    ],
+    "fill": "Mountain"
+   },
+   "seat2": {
+    "battlefield": [
+     "Grizzly Bears",
+     "Mother of Runes"
+    ],
+    "fill": "Plains"
+   },
+   "steps": [
+    {
+     "cast": "Arc Lightning"
+    },
+    {
+     "target": "Grizzly Bears"
+    },
+    {
+     "target": "opponent"
+    },
+    {
+     "custom": "doneTargets"
+    },
+    {
+     "shoot": "question"
+    },
+    {
+     "answer": "first"
+    },
+    {
+     "pay": true
+    },
+    {
+     "custom": "paid",
+     "name": "Arc Lightning"
+    },
+    {
+     "shoot": "aimed"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "question": "divideAsYouChoose",
+    "stack": "stack+targets"
+   },
+   "notes": "3 damage divided among the Bears and the opponent. Mother of Runes stands by on the side that does not control the trigger so the stack is not passed through before the shot."
+  },
+  {
+   "group": "TGT-RELATION",
+   "card": "Run Away Together",
+   "seat1": {
+    "hand": [
+     "Run Away Together"
+    ],
+    "battlefield": [
+     "Grizzly Bears",
+     "Island",
+     "Island"
+    ],
+    "fill": "Island"
+   },
+   "seat2": {
+    "battlefield": [
+     "Grizzly Bears",
+     "Mother of Runes"
+    ],
+    "fill": "Plains"
+   },
+   "steps": [
+    {
+     "cast": "Run Away Together"
+    },
+    {
+     "target": "Grizzly Bears"
+    },
+    {
+     "target": "Grizzly Bears"
+    },
+    {
+     "pay": true
+    },
+    {
+     "custom": "paid",
+     "name": "Run Away Together"
+    },
+    {
+     "shoot": "aimed"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "question": "chooseTargetsFor",
+    "stack": "stack+targets"
+   },
+   "notes": "Two target creatures controlled by different players: once one Bears is picked, only the other player's is offered. Mother of Runes stands by on the side that does not control the trigger so the stack is not passed through before the shot."
+  },
+  {
+   "group": "CH-MODE-ONE",
+   "card": "Izzet Charm",
+   "seat1": {
+    "hand": [
+     "Izzet Charm"
+    ],
+    "battlefield": [
+     "Island",
+     "Mountain"
+    ],
+    "fill": "Island"
+   },
+   "seat2": {
+    "battlefield": [
+     "Grizzly Bears"
+    ],
+    "fill": "Plains"
+   },
+   "steps": [
+    {
+     "cast": "Izzet Charm"
+    },
+    {
+     "shoot": "question"
+    },
+    {
+     "answer": "damage"
+    },
+    {
+     "target": "Grizzly Bears"
+    },
+    {
+     "pay": true
+    },
+    {
+     "custom": "paid",
+     "name": "Izzet Charm"
+    },
+    {
+     "shoot": "aimed"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "question": "chooseModeForAbility"
+   },
+   "notes": "Choose one: the 2 damage mode."
+  },
+  {
+   "group": "CH-MODE-MANY",
+   "card": "Cryptic Command",
+   "seat1": {
+    "hand": [
+     "Cryptic Command"
+    ],
+    "battlefield": [
+     "Island",
+     "Island",
+     "Island",
+     "Island"
+    ],
+    "fill": "Island"
+   },
+   "seat2": {
+    "battlefield": [
+     "Grizzly Bears"
+    ],
+    "fill": "Plains"
+   },
+   "steps": [
+    {
+     "cast": "Cryptic Command"
+    },
+    {
+     "shoot": "question"
+    },
+    {
+     "answer": "Tap"
+    },
+    {
+     "answer": "Draw"
+    },
+    {
+     "pay": true
+    },
+    {
+     "custom": "paid",
+     "name": "Cryptic Command"
+    },
+    {
+     "shoot": "cast"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "question": "chooseModeForAbility"
+   },
+   "notes": "Choose two: tap the opponent's creatures and draw."
+  },
+  {
+   "group": "CH-OPTIONAL",
+   "card": "Ebony Fly",
+   "seat1": {
+    "battlefield": [
+     "Ebony Fly",
+     "Swamp",
+     "Swamp",
+     "Swamp",
+     "Swamp"
+    ],
+    "fill": "Swamp"
+   },
+   "steps": [
+    {
+     "activate": "Ebony Fly",
+     "contains": "Roll"
+    },
+    {
+     "pay": true
+    },
+    {
+     "custom": "asked",
+     "kind": "confirmAction",
+     "label": "Yes"
+    },
+    {
+     "shoot": "question"
+    },
+    {
+     "custom": "confirm",
+     "kind": "confirmAction",
+     "label": "Yes"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "question": "confirmAction"
+   },
+   "notes": "Ebony Fly's {4}: roll a d6, then 'you may have it become an X/X': the yes/no as it resolves."
+  },
+  {
+   "group": "CH-DICE",
+   "card": "Ebony Fly",
+   "seat1": {
+    "battlefield": [
+     "Ebony Fly",
+     "Monitor Monitor",
+     "Island",
+     "Swamp",
+     "Swamp",
+     "Swamp",
+     "Swamp"
+    ],
+    "fill": "Swamp"
+   },
+   "steps": [
+    {
+     "activate": "Ebony Fly",
+     "contains": "Roll"
+    },
+    {
+     "pay": true
+    },
+    {
+     "custom": "asked",
+     "kind": "chooseDiceToReroll"
+    },
+    {
+     "shoot": "question"
+    },
+    {
+     "custom": "confirm",
+     "kind": "confirmAction",
+     "label": "Yes"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "question": "chooseDiceToReroll"
+   },
+   "notes": "Ebony Fly's {4}: roll a d6 with Monitor Monitor out, which offers to reroll it for {1} (the dice Lab's reroll scenario): the reroll question, then the Fly an X/X."
+  },
+  {
+   "group": "CH-OPT-TRIGGER",
+   "card": "Curiosity",
+   "seat1": {
+    "hand": [
+     "Curiosity"
+    ],
+    "battlefield": [
+     "Grizzly Bears",
+     "Island"
+    ],
+    "fill": "Island"
+   },
+   "steps": [
+    {
+     "cast": "Curiosity"
+    },
+    {
+     "target": "Grizzly Bears"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "attack": [
+      "Grizzly Bears"
+     ]
+    },
+    {
+     "custom": "asked",
+     "kind": "confirmTrigger",
+     "label": "Yes"
+    },
+    {
+     "shoot": "question"
+    },
+    {
+     "custom": "confirm",
+     "kind": "confirmTrigger",
+     "label": "Yes"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "question": "confirmTrigger"
+   },
+   "notes": "Curiosity on the Bears; they hit the opponent: 'you may draw'."
+  },
+  {
+   "group": "CH-OPT-REPLACE",
+   "card": "Obstinate Familiar",
+   "seat1": {
+    "hand": [
+     "Burning Inquiry"
+    ],
+    "battlefield": [
+     "Obstinate Familiar",
+     "Mountain"
+    ],
+    "fill": "Mountain"
+   },
+   "steps": [
+    {
+     "cast": "Burning Inquiry"
+    },
+    {
+     "pay": true
+    },
+    {
+     "custom": "asked",
+     "kind": "confirmReplacementEffect",
+     "label": "Yes"
+    },
+    {
+     "shoot": "question"
+    },
+    {
+     "custom": "confirm",
+     "kind": "confirmReplacementEffect",
+     "label": "Yes"
+    },
+    {
+     "custom": "confirm",
+     "kind": "confirmReplacementEffect",
+     "label": "Yes"
+    },
+    {
+     "custom": "confirm",
+     "kind": "confirmReplacementEffect",
+     "label": "Yes"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "question": "confirmReplacementEffect",
+    "card": "Burning Inquiry"
+   },
+   "notes": "Burning Inquiry makes the caster draw three: Obstinate Familiar asks before each draw whether to skip it (yes, three times), all inside turn 1 so no hand runs past seven at a cleanup. The question's 'about' is empty (its label names Obstinate Familiar); Burning Inquiry on the stack is the card it is read against."
+  },
+  {
+   "group": "CH-UNLESS-PAY",
+   "card": "Make Disappear",
+   "seat1": {
+    "hand": [
+     "Make Disappear"
+    ],
+    "battlefield": [
+     "Island",
+     "Island"
+    ],
+    "fill": "Island"
+   },
+   "seat2": {
+    "hand": [
+     "Giant Growth"
+    ],
+    "battlefield": [
+     "Grizzly Bears",
+     "Forest",
+     "Forest",
+     "Forest"
+    ],
+    "fill": "Forest"
+   },
+   "steps": [
+    {
+     "seat": 2,
+     "cast": "Giant Growth"
+    },
+    {
+     "seat": 2,
+     "target": "Grizzly Bears"
+    },
+    {
+     "seat": 2,
+     "pay": true
+    },
+    {
+     "cast": "Make Disappear"
+    },
+    {
+     "answer": "No"
+    },
+    {
+     "target": "Giant Growth"
+    },
+    {
+     "pay": true
+    },
+    {
+     "custom": "asked",
+     "seat": 2,
+     "kind": "applyManaToCost"
+    },
+    {
+     "seat": 2,
+     "shoot": "question"
+    },
+    {
+     "seat": 2,
+     "pay": true
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "question": "applyManaToCost"
+   },
+   "notes": "Counter target spell unless its controller pays {2}: the opponent's Giant Growth (cast in the caster's turn) is countered unless they pay; they are asked to pay for Make Disappear (casualty declined)."
+  },
+  {
+   "group": "CH-ANNOUNCE",
+   "card": "Taste of Paradise",
+   "seat1": {
+    "hand": [
+     "Taste of Paradise"
+    ],
+    "battlefield": [
+     "Forest",
+     "Forest",
+     "Forest",
+     "Forest",
+     "Forest",
+     "Forest"
+    ],
+    "fill": "Forest"
+   },
+   "steps": [
+    {
+     "cast": "Taste of Paradise"
+    },
+    {
+     "shoot": "question"
+    },
+    {
+     "answer": "= 1"
+    },
+    {
+     "pay": true
+    },
+    {
+     "custom": "paid",
+     "name": "Taste of Paradise"
+    },
+    {
+     "shoot": "cast"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "question": "announceRequirements"
+   },
+   "notes": "As an additional cost, pay {1}{G} any number of times: the number announced before paying (one extra)."
+  },
+  {
+   "group": "CH-CARD",
+   "card": "Clone",
+   "seat1": {
+    "hand": [
+     "Clone"
+    ],
+    "battlefield": [
+     "Island",
+     "Island",
+     "Island",
+     "Island"
+    ],
+    "fill": "Island"
+   },
+   "seat2": {
+    "battlefield": [
+     "Grizzly Bears"
+    ],
+    "fill": "Plains"
+   },
+   "steps": [
+    {
+     "cast": "Clone"
+    },
+    {
+     "pay": true
+    },
+    {
+     "custom": "confirm",
+     "kind": "confirmReplacementEffect",
+     "label": "Yes"
+    },
+    {
+     "shoot": "question"
+    },
+    {
+     "answer": "Grizzly Bears"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "question": "chooseSingleEntityForEffect"
+   },
+   "notes": "Clone: 'you may have it enter as a copy' (yes), then the creature to copy, not a target."
+  },
+  {
+   "group": "CH-COLOR",
+   "card": "Voice of All",
+   "seat1": {
+    "hand": [
+     "Voice of All"
+    ],
+    "battlefield": [
+     "Plains",
+     "Plains",
+     "Plains",
+     "Plains"
+    ],
+    "fill": "Plains"
+   },
+   "steps": [
+    {
+     "cast": "Voice of All"
+    },
+    {
+     "pay": true
+    },
+    {
+     "shoot": "question"
+    },
+    {
+     "answer": "first"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "question": "chooseColors"
+   },
+   "notes": "As it enters, choose a colour: the chosen colour then shows on the card (spec 0186)."
+  },
+  {
+   "group": "CH-TYPE",
+   "card": "Adaptive Automaton",
+   "seat1": {
+    "hand": [
+     "Adaptive Automaton"
+    ],
+    "battlefield": [
+     "Mountain",
+     "Mountain",
+     "Mountain"
+    ],
+    "fill": "Mountain"
+   },
+   "steps": [
+    {
+     "cast": "Adaptive Automaton"
+    },
+    {
+     "pay": true
+    },
+    {
+     "shoot": "question"
+    },
+    {
+     "answer": "first"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "question": "chooseSomeType"
+   },
+   "notes": "As it enters, choose a creature type: the chosen type then shows on the card (spec 0186)."
+  },
+  {
+   "group": "CH-NAME",
+   "card": "Pithing Needle",
+   "seat1": {
+    "hand": [
+     "Pithing Needle"
+    ],
+    "battlefield": [
+     "Mountain"
+    ],
+    "fill": "Mountain"
+   },
+   "steps": [
+    {
+     "cast": "Pithing Needle"
+    },
+    {
+     "pay": true
+    },
+    {
+     "custom": "asked",
+     "kind": "chooseCardName"
+    },
+    {
+     "shoot": "question"
+    },
+    {
+     "custom": "nameCard",
+     "name": "Grizzly Bears"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "question": "chooseCardName"
+   },
+   "notes": "Pithing Needle names a card as it enters: the name searched for and picked (Grizzly Bears)."
+  },
+  {
+   "group": "CH-NUMBER",
+   "card": "Harnessed Lightning",
+   "seat1": {
+    "hand": [
+     "Harnessed Lightning"
+    ],
+    "battlefield": [
+     "Mountain",
+     "Mountain"
+    ],
+    "fill": "Mountain"
+   },
+   "seat2": {
+    "battlefield": [
+     "Grizzly Bears"
+    ],
+    "fill": "Plains"
+   },
+   "steps": [
+    {
+     "cast": "Harnessed Lightning"
+    },
+    {
+     "target": "Grizzly Bears"
+    },
+    {
+     "pay": true
+    },
+    {
+     "shoot": "question"
+    },
+    {
+     "answer": "last"
+    },
+    {
+     "custom": "confirm",
+     "label": "Pay"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "question": "chooseNumber"
+   },
+   "notes": "Harnessed Lightning: how much energy to pay, a number chosen as it resolves."
+  },
+  {
+   "group": "CH-PLAYER",
+   "card": "Sylvan Offering",
+   "seat1": {
+    "hand": [
+     "Sylvan Offering"
+    ],
+    "battlefield": [
+     "Forest",
+     "Forest"
+    ],
+    "fill": "Forest"
+   },
+   "steps": [
+    {
+     "cast": "Sylvan Offering"
+    },
+    {
+     "answer": "X = 1"
+    },
+    {
+     "pay": true
+    },
+    {
+     "shoot": "question"
+    },
+    {
+     "answer": "first"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "question": "chooseSingleEntityForEffect"
+   },
+   "notes": "Sylvan Offering (X = 1): choose an opponent, not a target."
+  },
+  {
+   "group": "CH-GENERIC",
+   "card": "Mind Bend",
+   "seat1": {
+    "hand": [
+     "Mind Bend"
+    ],
+    "battlefield": [
+     "Island"
+    ],
+    "fill": "Island"
+   },
+   "seat2": {
+    "battlefield": [
+     "Mirkwood Bats"
+    ],
+    "fill": "Plains"
+   },
+   "steps": [
+    {
+     "cast": "Mind Bend"
+    },
+    {
+     "target": "Mirkwood Bats"
+    },
+    {
+     "pay": true
+    },
+    {
+     "shoot": "question"
+    },
+    {
+     "answer": "Change color"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "question": "chooseSpellAbilitiesForEffect"
+   },
+   "notes": "Mind Bend on the opponent's Mirkwood Bats: change a colour word or a basic land type."
+  },
+  {
+   "group": "CH-SOURCE",
+   "card": "Harm's Way",
+   "seat1": {
+    "hand": [
+     "Harm's Way"
+    ],
+    "battlefield": [
+     "Plains"
+    ],
+    "fill": "Plains"
+   },
+   "seat2": {
+    "battlefield": [
+     "Grizzly Bears"
+    ],
+    "fill": "Plains"
+   },
+   "steps": [
+    {
+     "cast": "Harm's Way"
+    },
+    {
+     "target": "opponent"
+    },
+    {
+     "pay": true
+    },
+    {
+     "shoot": "question"
+    },
+    {
+     "answer": "Grizzly Bears"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "question": "chooseSingleEntityForEffect"
+   },
+   "notes": "Harm's Way: the source of damage (the opponent's Bears) chosen as it resolves."
+  },
+  {
+   "group": "CH-DIRECTION",
+   "card": "Order of Succession",
+   "seat1": {
+    "hand": [
+     "Order of Succession"
+    ],
+    "battlefield": [
+     "Island",
+     "Island",
+     "Island",
+     "Island"
+    ],
+    "fill": "Island"
+   },
+   "seat2": {
+    "battlefield": [
+     "Grizzly Bears"
+    ],
+    "fill": "Plains"
+   },
+   "steps": [
+    {
+     "cast": "Order of Succession"
+    },
+    {
+     "pay": true
+    },
+    {
+     "shoot": "question"
+    },
+    {
+     "answer": "first"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "question": "chooseBinary"
+   },
+   "notes": "Order of Succession: left or right."
+  },
+  {
+   "group": "CH-EVENODD",
+   "card": "Extinction Event",
+   "seat1": {
+    "hand": [
+     "Extinction Event"
+    ],
+    "battlefield": [
+     "Swamp",
+     "Swamp",
+     "Swamp",
+     "Swamp"
+    ],
+    "fill": "Swamp"
+   },
+   "seat2": {
+    "battlefield": [
+     "Grizzly Bears"
+    ],
+    "fill": "Plains"
+   },
+   "steps": [
+    {
+     "cast": "Extinction Event"
+    },
+    {
+     "pay": true
+    },
+    {
+     "shoot": "question"
+    },
+    {
+     "answer": "first"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "question": "chooseBinary"
+   },
+   "notes": "Extinction Event: odd or even."
+  },
+  {
+   "group": "CH-VOTE",
+   "card": "Council's Judgment",
+   "seat1": {
+    "hand": [
+     "Council's Judgment"
+    ],
+    "battlefield": [
+     "Plains",
+     "Plains",
+     "Plains"
+    ],
+    "fill": "Plains"
+   },
+   "seat2": {
+    "battlefield": [
+     "Grizzly Bears"
+    ],
+    "fill": "Plains"
+   },
+   "steps": [
+    {
+     "cast": "Council's Judgment"
+    },
+    {
+     "pay": true
+    },
+    {
+     "shoot": "question"
+    },
+    {
+     "answer": "Grizzly Bears"
+    },
+    {
+     "seat": 2,
+     "shoot": "question"
+    },
+    {
+     "seat": 2,
+     "answer": "Grizzly Bears"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "question": "chooseSingleEntityForEffect"
+   },
+   "notes": "Council's Judgment: each player votes (seat 1, then seat 2) for the opponent's Bears."
+  },
+  {
+   "group": "CH-PILES",
+   "card": "Fact or Fiction",
+   "seat1": {
+    "hand": [
+     "Fact or Fiction"
+    ],
+    "battlefield": [
+     "Island",
+     "Island",
+     "Island",
+     "Island"
+    ],
+    "fill": "Island"
+   },
+   "steps": [
+    {
+     "cast": "Fact or Fiction"
+    },
+    {
+     "pay": true
+    },
+    {
+     "custom": "asked",
+     "kind": "chooseCardsPile"
+    },
+    {
+     "shoot": "question"
+    },
+    {
+     "answer": "first"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "question": "chooseCardsPile"
+   },
+   "notes": "Fact or Fiction: the opponent splits five cards into piles, the caster picks one."
+  },
+  {
+   "group": "CH-CLASH",
+   "card": "Lash Out",
+   "seat1": {
+    "hand": [
+     "Lash Out"
+    ],
+    "battlefield": [
+     "Mountain",
+     "Mountain"
+    ],
+    "fill": "Mountain"
+   },
+   "seat2": {
+    "battlefield": [
+     "Grizzly Bears"
+    ],
+    "fill": "Plains"
+   },
+   "steps": [
+    {
+     "cast": "Lash Out"
+    },
+    {
+     "target": "Grizzly Bears"
+    },
+    {
+     "pay": true
+    },
+    {
+     "custom": "asked",
+     "kind": "willPutCardOnTop"
+    },
+    {
+     "shoot": "question"
+    },
+    {
+     "answer": "first"
+    },
+    {
+     "seat": 2,
+     "shoot": "question"
+    },
+    {
+     "seat": 2,
+     "answer": "first"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "question": "willPutCardOnTop"
+   },
+   "notes": "Lash Out clashes: each player puts the revealed top card on top or bottom."
+  },
+  {
+   "group": "CH-COIN",
+   "card": "Stitch in Time",
+   "seat1": {
+    "hand": [
+     "Stitch in Time"
+    ],
+    "battlefield": [
+     "Island",
+     "Mountain",
+     "Mountain"
+    ],
+    "fill": "Island"
+   },
+   "steps": [
+    {
+     "cast": "Stitch in Time"
+    },
+    {
+     "pay": true
+    },
+    {
+     "custom": "paid",
+     "name": "Stitch in Time"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "report": "COIN"
+   },
+   "notes": "Stitch in Time flips a coin: no call asked here, the flip's result reported."
+  },
+  {
+   "group": "CH-BID",
+   "card": "Pain's Reward",
+   "seat1": {
+    "hand": [
+     "Pain's Reward"
+    ],
+    "battlefield": [
+     "Swamp",
+     "Swamp",
+     "Swamp"
+    ],
+    "fill": "Swamp"
+   },
+   "steps": [
+    {
+     "cast": "Pain's Reward"
+    },
+    {
+     "pay": true
+    },
+    {
+     "shoot": "question"
+    },
+    {
+     "answer": "= 1"
+    },
+    {
+     "custom": "confirm",
+     "kind": "confirmBidAction",
+     "label": "No"
+    },
+    {
+     "custom": "asked",
+     "seat": 2,
+     "kind": "confirmBidAction",
+     "label": "No"
+    },
+    {
+     "seat": 2,
+     "shoot": "question"
+    },
+    {
+     "custom": "confirm",
+     "seat": 2,
+     "kind": "confirmBidAction",
+     "label": "No"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "question": "confirmBidAction"
+   },
+   "notes": "Pain's Reward: the starting bid (1), then each player asked whether to top it; both say no."
+  },
+  {
+   "group": "CH-VILLAIN",
+   "card": "This Is How It Ends",
+   "seat1": {
+    "hand": [
+     "This Is How It Ends"
+    ],
+    "battlefield": [
+     "Swamp",
+     "Swamp",
+     "Swamp",
+     "Swamp"
+    ],
+    "fill": "Swamp"
+   },
+   "seat2": {
+    "battlefield": [
+     "Grizzly Bears",
+     "Grizzly Bears"
+    ],
+    "fill": "Plains"
+   },
+   "steps": [
+    {
+     "cast": "This Is How It Ends"
+    },
+    {
+     "target": "Grizzly Bears"
+    },
+    {
+     "pay": true
+    },
+    {
+     "seat": 2,
+     "shoot": "question"
+    },
+    {
+     "seat": 2,
+     "answer": "first"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "question": "chooseSpellAbilitiesForEffect"
+   },
+   "notes": "This Is How It Ends: the opponent faces the villainous choice (lose 5 life, or shuffle another creature away)."
+  },
+  {
+   "group": "CH-RANDOM",
+   "card": "Burning Inquiry",
+   "seat1": {
+    "hand": [
+     "Burning Inquiry"
+    ],
+    "battlefield": [
+     "Mountain"
+    ],
+    "fill": "Mountain"
+   },
+   "steps": [
+    {
+     "cast": "Burning Inquiry"
+    },
+    {
+     "pay": true
+    },
+    {
+     "custom": "paid",
+     "name": "Burning Inquiry"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "report": "DISCARD"
+   },
+   "notes": "Burning Inquiry: each player draws three, then discards three at random; nothing asked, the discards reported."
+  },
+  {
+   "group": "CH-OTHER-CHOOSER",
+   "card": "Karn Liberated",
+   "seat1": {
+    "hand": [
+     "Karn Liberated"
+    ],
+    "battlefield": [
+     "Mountain",
+     "Mountain",
+     "Mountain",
+     "Mountain",
+     "Mountain",
+     "Mountain",
+     "Mountain"
+    ],
+    "fill": "Mountain"
+   },
+   "seat2": {
+    "hand": [
+     "Grizzly Bears",
+     "Giant Growth"
+    ],
+    "fill": "Plains"
+   },
+   "steps": [
+    {
+     "cast": "Karn Liberated"
+    },
+    {
+     "pay": true
+    },
+    {
+     "custom": "paid",
+     "name": "Karn Liberated"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "activate": "Karn Liberated",
+     "contains": "+4"
+    },
+    {
+     "target": "opponent"
+    },
+    {
+     "custom": "asked",
+     "seat": 2,
+     "kind": "chooseSingleEntityForEffect"
+    },
+    {
+     "shoot": "question"
+    },
+    {
+     "seat": 2,
+     "shoot": "question"
+    },
+    {
+     "seat": 2,
+     "answer": "first"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "question": "chooseSingleEntityForEffect"
+   },
+   "notes": "Karn Liberated +4 on the opponent: the opponent chooses which card of their hand to exile."
+  },
+  {
+   "group": "CH-PROTECTION",
+   "card": "Mother of Runes",
+   "seat1": {
+    "battlefield": [
+     "Mother of Runes",
+     "Grizzly Bears"
+    ],
+    "fill": "Plains"
+   },
+   "steps": [
+    {
+     "activate": "Mother of Runes"
+    },
+    {
+     "target": "Grizzly Bears"
+    },
+    {
+     "shoot": "question"
+    },
+    {
+     "answer": "first"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "question": "chooseProtectionType"
+   },
+   "notes": "Mother of Runes on the Bears: protection from the colour chosen."
+  },
+  {
+   "group": "CH-KEYWORD",
+   "card": "Alchemist's Gift",
+   "seat1": {
+    "hand": [
+     "Alchemist's Gift"
+    ],
+    "battlefield": [
+     "Swamp",
+     "Grizzly Bears"
+    ],
+    "fill": "Swamp"
+   },
+   "steps": [
+    {
+     "cast": "Alchemist's Gift"
+    },
+    {
+     "target": "Grizzly Bears"
+    },
+    {
+     "pay": true
+    },
+    {
+     "shoot": "question"
+    },
+    {
+     "answer": "first"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "question": "chooseKeywordForPump"
+   },
+   "notes": "Alchemist's Gift on the Bears: deathtouch or lifelink, chosen."
+  },
+  {
+   "group": "TR-ETB",
+   "card": "Anafenza, Kin-Tree Spirit",
+   "seat1": {
+    "hand": [
+     "Grizzly Bears"
+    ],
+    "battlefield": [
+     "Anafenza, Kin-Tree Spirit",
+     "Forest",
+     "Forest"
+    ],
+    "fill": "Forest"
+   },
+   "seat2": {
+    "fill": "Plains",
+    "battlefield": [
+     "Mother of Runes"
+    ]
+   },
+   "steps": [
+    {
+     "cast": "Grizzly Bears"
+    },
+    {
+     "pay": true
+    },
+    {
+     "custom": "onStack",
+     "name": "Anafenza, Kin-Tree Spirit"
+    },
+    {
+     "shoot": "trigger"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "stack": "stack"
+   },
+   "notes": "Anafenza: another creature (Grizzly Bears) enters, the bolster trigger on the stack. Mother of Runes stands by on the side that does not control the trigger so the stack is not passed through before the shot."
+  },
+  {
+   "group": "TR-LEAVES",
+   "card": "Blood Artist",
+   "seat1": {
+    "hand": [
+     "Flame Jab"
+    ],
+    "battlefield": [
+     "Blood Artist",
+     "Mountain"
+    ],
+    "fill": "Mountain"
+   },
+   "seat2": {
+    "fill": "Plains",
+    "battlefield": [
+     "Mother of Runes"
+    ]
+   },
+   "steps": [
+    {
+     "cast": "Flame Jab"
+    },
+    {
+     "target": "Blood Artist"
+    },
+    {
+     "pay": true
+    },
+    {
+     "target": "opponent"
+    },
+    {
+     "custom": "onStack",
+     "name": "Blood Artist"
+    },
+    {
+     "shoot": "trigger"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "stack": "stack"
+   },
+   "notes": "Blood Artist dies (Flame Jab): its trigger on the stack, aimed at the opponent (the target picked by a step, so no routine round passes the opponent in between). Mother of Runes stands by on the side that does not control the trigger so the stack is not passed through before the shot."
+  },
+  {
+   "group": "TR-ZONE-OTHER",
+   "card": "Planar Void",
+   "seat1": {
+    "hand": [
+     "Flame Jab"
+    ],
+    "battlefield": [
+     "Planar Void",
+     "Mountain"
+    ],
+    "fill": "Mountain"
+   },
+   "seat2": {
+    "fill": "Plains",
+    "battlefield": [
+     "Mother of Runes"
+    ]
+   },
+   "steps": [
+    {
+     "cast": "Flame Jab"
+    },
+    {
+     "target": "opponent"
+    },
+    {
+     "pay": true
+    },
+    {
+     "custom": "onStack",
+     "name": "Planar Void"
+    },
+    {
+     "shoot": "trigger"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "stack": "stack"
+   },
+   "notes": "Planar Void: Flame Jab goes to the graveyard, the exile trigger on the stack. Mother of Runes stands by on the side that does not control the trigger so the stack is not passed through before the shot."
+  },
+  {
+   "group": "TR-PHASE",
+   "card": "Wilderness Reclamation",
+   "seat1": {
+    "battlefield": [
+     "Wilderness Reclamation"
+    ],
+    "fill": "Forest"
+   },
+   "steps": [
+    {
+     "custom": "onStack",
+     "name": "Wilderness Reclamation"
+    },
+    {
+     "shoot": "trigger"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "stack": "stack"
+   },
+   "notes": "Wilderness Reclamation: the end step trigger on the stack."
+  },
+  {
+   "group": "TR-COMBAT",
+   "card": "Hero of Bladehold",
+   "seat1": {
+    "battlefield": [
+     "Hero of Bladehold"
+    ],
+    "fill": "Plains"
+   },
+   "seat2": {
+    "fill": "Plains",
+    "battlefield": [
+     "Mother of Runes"
+    ]
+   },
+   "steps": [
+    {
+     "attack": [
+      "Hero of Bladehold"
+     ]
+    },
+    {
+     "custom": "confirm",
+     "label": "Done"
+    },
+    {
+     "custom": "onStack",
+     "name": "Hero of Bladehold"
+    },
+    {
+     "shoot": "trigger"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "stack": "stack"
+   },
+   "notes": "Hero of Bladehold attacks: its battle cry and token triggers on the stack. Mother of Runes stands by on the side that does not control the trigger so the stack is not passed through before the shot."
+  },
+  {
+   "group": "TR-DAMAGE",
+   "card": "Ninja of the Deep Hours",
+   "seat1": {
+    "battlefield": [
+     "Ninja of the Deep Hours"
+    ],
+    "fill": "Island"
+   },
+   "seat2": {
+    "fill": "Plains",
+    "battlefield": [
+     "Mother of Runes"
+    ]
+   },
+   "steps": [
+    {
+     "attack": [
+      "Ninja of the Deep Hours"
+     ]
+    },
+    {
+     "custom": "onStack",
+     "name": "Ninja of the Deep Hours"
+    },
+    {
+     "shoot": "trigger"
+    },
+    {
+     "custom": "confirm",
+     "label": "Yes"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "stack": "stack"
+   },
+   "notes": "Ninja of the Deep Hours hits the opponent: its draw trigger on the stack. Mother of Runes stands by on the side that does not control the trigger so the stack is not passed through before the shot."
+  },
+  {
+   "group": "TR-CAST",
+   "card": "Guttersnipe",
+   "seat1": {
+    "hand": [
+     "Flame Jab"
+    ],
+    "battlefield": [
+     "Guttersnipe",
+     "Mountain"
+    ],
+    "fill": "Mountain"
+   },
+   "seat2": {
+    "fill": "Plains",
+    "battlefield": [
+     "Mother of Runes"
+    ]
+   },
+   "steps": [
+    {
+     "cast": "Flame Jab"
+    },
+    {
+     "target": "opponent"
+    },
+    {
+     "pay": true
+    },
+    {
+     "custom": "onStack",
+     "name": "Guttersnipe"
+    },
+    {
+     "shoot": "trigger"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "stack": "stack"
+   },
+   "notes": "Guttersnipe: Flame Jab cast, the damage trigger above the spell. Mother of Runes stands by on the side that does not control the trigger so the stack is not passed through before the shot."
+  },
+  {
+   "group": "TR-TARGETED",
+   "card": "Seedglaive Mentor",
+   "seat1": {
+    "hand": [
+     "Giant Growth"
+    ],
+    "battlefield": [
+     "Seedglaive Mentor",
+     "Forest"
+    ],
+    "fill": "Forest"
+   },
+   "seat2": {
+    "fill": "Plains",
+    "battlefield": [
+     "Mother of Runes"
+    ]
+   },
+   "steps": [
+    {
+     "cast": "Giant Growth"
+    },
+    {
+     "target": "Seedglaive Mentor"
+    },
+    {
+     "pay": true
+    },
+    {
+     "custom": "onStack",
+     "name": "Seedglaive Mentor"
+    },
+    {
+     "shoot": "trigger"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "stack": "stack"
+   },
+   "notes": "Seedglaive Mentor targeted by its controller's Giant Growth: the valiant trigger on the stack. Mother of Runes stands by on the side that does not control the trigger so the stack is not passed through before the shot."
+  },
+  {
+   "group": "TR-STATE",
+   "card": "Barbarian Outcast",
+   "seat1": {
+    "battlefield": [
+     "Barbarian Outcast"
+    ],
+    "fill": "Mountain"
+   },
+   "seat2": {
+    "fill": "Plains",
+    "battlefield": [
+     "Mother of Runes"
+    ]
+   },
+   "steps": [
+    {
+     "custom": "onStack",
+     "name": "Barbarian Outcast"
+    },
+    {
+     "shoot": "trigger"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "stack": "stack"
+   },
+   "notes": "Barbarian Outcast with no Swamp: the state trigger (sacrifice it) on the stack. Mother of Runes stands by on the side that does not control the trigger so the stack is not passed through before the shot."
+  },
+  {
+   "group": "TR-TAP",
+   "card": "Manabarbs",
+   "seat1": {
+    "hand": [
+     "Flame Jab"
+    ],
+    "battlefield": [
+     "Manabarbs",
+     "Mountain"
+    ],
+    "fill": "Mountain"
+   },
+   "seat2": {
+    "fill": "Plains",
+    "battlefield": [
+     "Mother of Runes"
+    ]
+   },
+   "steps": [
+    {
+     "cast": "Flame Jab"
+    },
+    {
+     "target": "opponent"
+    },
+    {
+     "pay": true
+    },
+    {
+     "custom": "onStack",
+     "name": "Manabarbs"
+    },
+    {
+     "shoot": "trigger"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "stack": "stack"
+   },
+   "notes": "Manabarbs: a Mountain tapped for mana, the damage trigger on the stack. Mother of Runes stands by on the side that does not control the trigger so the stack is not passed through before the shot."
+  },
+  {
+   "group": "TR-COUNTERS",
+   "card": "Growth-Chamber Guardian",
+   "seat1": {
+    "battlefield": [
+     "Growth-Chamber Guardian",
+     "Forest",
+     "Forest",
+     "Forest"
+    ],
+    "fill": "Forest"
+   },
+   "seat2": {
+    "fill": "Plains",
+    "battlefield": [
+     "Mother of Runes"
+    ]
+   },
+   "steps": [
+    {
+     "activate": "Growth-Chamber Guardian"
+    },
+    {
+     "pay": true
+    },
+    {
+     "custom": "asked",
+     "kind": "confirmTrigger",
+     "label": "Yes"
+    },
+    {
+     "shoot": "trigger"
+    },
+    {
+     "custom": "confirm",
+     "kind": "confirmTrigger",
+     "label": "Yes"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "stack": "stack"
+   },
+   "notes": "Growth-Chamber Guardian adapts: the +1/+1 counters' trigger on the stack, shot while its 'use the triggered ability?' Yes window holds it there. Mother of Runes stands by on the side that does not control the trigger so the stack is not passed through before the shot."
+  },
+  {
+   "group": "TR-LIFE",
+   "card": "The Master of Lake-town",
+   "seat1": {
+    "hand": [
+     "Flame Jab"
+    ],
+    "battlefield": [
+     "The Master of Lake-town",
+     "Mountain"
+    ],
+    "fill": "Mountain"
+   },
+   "seat2": {
+    "fill": "Plains",
+    "battlefield": [
+     "Mother of Runes"
+    ]
+   },
+   "steps": [
+    {
+     "cast": "Flame Jab"
+    },
+    {
+     "target": "opponent"
+    },
+    {
+     "pay": true
+    },
+    {
+     "custom": "onStack",
+     "name": "The Master of Lake-town"
+    },
+    {
+     "shoot": "trigger"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "stack": "stack"
+   },
+   "notes": "The Master of Lake-town: the opponent loses life to Flame Jab, the mill trigger on the stack. Mother of Runes stands by on the side that does not control the trigger so the stack is not passed through before the shot."
+  },
+  {
+   "group": "TR-CARDFLOW",
+   "card": "Renewed Faith",
+   "seat1": {
+    "hand": [
+     "Renewed Faith"
+    ],
+    "battlefield": [
+     "Plains",
+     "Plains"
+    ],
+    "fill": "Plains"
+   },
+   "seat2": {
+    "fill": "Plains",
+    "battlefield": [
+     "Mother of Runes"
+    ]
+   },
+   "steps": [
+    {
+     "custom": "castWith",
+     "name": "Renewed Faith",
+     "contains": "Cycling"
+    },
+    {
+     "pay": true
+    },
+    {
+     "custom": "onStack",
+     "name": "Renewed Faith"
+    },
+    {
+     "shoot": "trigger"
+    },
+    {
+     "custom": "confirm",
+     "label": "Yes"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "stack": "stack"
+   },
+   "notes": "Renewed Faith cycled: its 'when you cycle' trigger on the stack. Mother of Runes stands by on the side that does not control the trigger so the stack is not passed through before the shot."
+  },
+  {
+   "group": "TR-SACRIFICE",
+   "card": "Forge Boss",
+   "seat1": {
+    "battlefield": [
+     "Forge Boss",
+     "Barbarian Outcast"
+    ],
+    "fill": "Mountain"
+   },
+   "seat2": {
+    "fill": "Plains",
+    "battlefield": [
+     "Mother of Runes"
+    ]
+   },
+   "steps": [
+    {
+     "custom": "onStack",
+     "name": "Forge Boss"
+    },
+    {
+     "shoot": "trigger"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "stack": "stack"
+   },
+   "notes": "Forge Boss: Barbarian Outcast is sacrificed (no Swamps), the damage trigger on the stack. Mother of Runes stands by on the side that does not control the trigger so the stack is not passed through before the shot."
+  },
+  {
+   "group": "TR-FACE",
+   "card": "Den Protector",
+   "seat1": {
+    "hand": [
+     "Flame Jab",
+     "Den Protector"
+    ],
+    "battlefield": [
+     "Mountain",
+     "Forest",
+     "Forest",
+     "Forest",
+     "Forest",
+     "Forest"
+    ],
+    "fill": "Forest"
+   },
+   "seat2": {
+    "fill": "Plains",
+    "battlefield": [
+     "Mother of Runes"
+    ]
+   },
+   "steps": [
+    {
+     "cast": "Flame Jab"
+    },
+    {
+     "target": "opponent"
+    },
+    {
+     "pay": true
+    },
+    {
+     "custom": "paid",
+     "name": "Flame Jab"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "custom": "castWith",
+     "name": "Den Protector",
+     "contains": "face down"
+    },
+    {
+     "pay": true
+    },
+    {
+     "custom": "paid"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "activate": "Den Protector",
+     "contains": "face up"
+    },
+    {
+     "target": "Flame Jab"
+    },
+    {
+     "custom": "onStack",
+     "name": "Den Protector"
+    },
+    {
+     "shoot": "trigger"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "stack": "stack"
+   },
+   "notes": "Den Protector cast face down, then turned face up: its trigger (return Flame Jab) on the stack. The trigger's target picked by a step, so no routine round passes the opponent in between. Mother of Runes stands by on the side that does not control the trigger so the stack is not passed through before the shot."
+  },
+  {
+   "group": "TR-ATTACH",
+   "card": "Brood Keeper",
+   "seat1": {
+    "hand": [
+     "Curiosity"
+    ],
+    "battlefield": [
+     "Brood Keeper",
+     "Island"
+    ],
+    "fill": "Island"
+   },
+   "seat2": {
+    "fill": "Plains",
+    "battlefield": [
+     "Mother of Runes"
+    ]
+   },
+   "steps": [
+    {
+     "cast": "Curiosity"
+    },
+    {
+     "target": "Brood Keeper"
+    },
+    {
+     "pay": true
+    },
+    {
+     "custom": "onStack",
+     "name": "Brood Keeper"
+    },
+    {
+     "shoot": "trigger"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "stack": "stack"
+   },
+   "notes": "Brood Keeper: Curiosity attached to it, the Dragon token trigger on the stack. Mother of Runes stands by on the side that does not control the trigger so the stack is not passed through before the shot."
+  },
+  {
+   "group": "TR-CONTROL",
+   "card": "Zidane, Tantalus Thief",
+   "seat1": {
+    "hand": [
+     "Act of Treason"
+    ],
+    "battlefield": [
+     "Mountain",
+     "Mountain",
+     "Mountain",
+     "Mother of Runes"
+    ],
+    "fill": "Mountain"
+   },
+   "seat2": {
+    "battlefield": [
+     "Zidane, Tantalus Thief",
+     "Grizzly Bears"
+    ],
+    "fill": "Plains"
+   },
+   "steps": [
+    {
+     "cast": "Act of Treason"
+    },
+    {
+     "target": "Grizzly Bears"
+    },
+    {
+     "pay": true
+    },
+    {
+     "custom": "onStack",
+     "name": "Zidane, Tantalus Thief"
+    },
+    {
+     "shoot": "trigger"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "stack": "stack"
+   },
+   "notes": "Zidane (the opponent's): Act of Treason takes their Bears, their Treasure trigger on the stack. Mother of Runes stands by on the side that does not control the trigger so the stack is not passed through before the shot."
+  },
+  {
+   "group": "TR-LAND",
+   "card": "Horn of Greed",
+   "seat1": {
+    "hand": [
+     "Forest"
+    ],
+    "battlefield": [
+     "Horn of Greed"
+    ],
+    "fill": "Forest"
+   },
+   "seat2": {
+    "fill": "Plains",
+    "battlefield": [
+     "Mother of Runes"
+    ]
+   },
+   "steps": [
+    {
+     "play": "Forest"
+    },
+    {
+     "custom": "onStack",
+     "name": "Horn of Greed"
+    },
+    {
+     "shoot": "trigger"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "stack": "stack"
+   },
+   "notes": "Horn of Greed: a Forest played, the draw trigger on the stack. Mother of Runes stands by on the side that does not control the trigger so the stack is not passed through before the shot."
+  },
+  {
+   "group": "TR-TOKEN",
+   "card": "Mirkwood Bats",
+   "seat1": {
+    "hand": [
+     "Raise the Alarm"
+    ],
+    "battlefield": [
+     "Mirkwood Bats",
+     "Plains",
+     "Plains"
+    ],
+    "fill": "Plains"
+   },
+   "seat2": {
+    "fill": "Plains",
+    "battlefield": [
+     "Mother of Runes"
+    ]
+   },
+   "steps": [
+    {
+     "cast": "Raise the Alarm"
+    },
+    {
+     "pay": true
+    },
+    {
+     "custom": "onStack",
+     "name": "Mirkwood Bats"
+    },
+    {
+     "shoot": "trigger"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "stack": "stack"
+   },
+   "notes": "Mirkwood Bats: Raise the Alarm makes two tokens, the life-loss triggers on the stack. Mother of Runes stands by on the side that does not control the trigger so the stack is not passed through before the shot."
+  },
+  {
+   "group": "TR-MECHANIC",
+   "card": "Scrabbling Skullcrab",
+   "seat1": {
+    "hand": [
+     "Curiosity"
+    ],
+    "battlefield": [
+     "Scrabbling Skullcrab",
+     "Island"
+    ],
+    "fill": "Island"
+   },
+   "seat2": {
+    "fill": "Plains",
+    "battlefield": [
+     "Mother of Runes"
+    ]
+   },
+   "steps": [
+    {
+     "cast": "Curiosity"
+    },
+    {
+     "target": "Scrabbling Skullcrab"
+    },
+    {
+     "pay": true
+    },
+    {
+     "custom": "onStack",
+     "name": "Scrabbling Skullcrab"
+    },
+    {
+     "shoot": "trigger"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "stack": "stack"
+   },
+   "notes": "Scrabbling Skullcrab, eerie: Curiosity (an enchantment) enters, the mill trigger on the stack. Mother of Runes stands by on the side that does not control the trigger so the stack is not passed through before the shot."
+  },
+  {
+   "group": "TR-UNSET",
+   "card": "Goblin Slingshot",
+   "seat1": {
+    "deck": [
+     [
+      "Mountain",
+      30
+     ],
+     [
+      "Wrench-Rigger",
+      30
+     ],
+     [
+      "Goblin Slingshot",
+      15
+     ]
+    ],
+    "hand": [
+     "Wrench-Rigger"
+    ],
+    "battlefield": [
+     "Mountain"
+    ]
+   },
+   "maxTurn": 10,
+   "steps": [
+    {
+     "cast": "Wrench-Rigger"
+    },
+    {
+     "pay": true
+    },
+    {
+     "shoot": "question"
+    },
+    {
+     "answer": "next turn"
+    },
+    {
+     "shoot": "assembled"
+    },
+    {
+     "answer": "first"
+    },
+    {
+     "custom": "onStack",
+     "name": "Goblin Slingshot"
+    },
+    {
+     "shoot": "trigger"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "stack": "stack"
+   },
+   "notes": "Wrench-Rigger assembles a Goblin Slingshot on the sprocket that cranks next; cranked, its trigger on the stack. Lab only: no browser deck carries a Contraption deck yet."
   }
  ]
 }

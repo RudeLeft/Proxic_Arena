@@ -1,0 +1,140 @@
+// Phase 12 Gate 9, batch 2's own recipe steps (TGT, CH, TR): the browser half of
+// scripts/phase12/steps_batch2.py, by the same names. Loaded by groups-driver.ts loadSteps.
+//
+//   {"custom": "onStack", "name": "<card>"}
+//       true once an entry of that name shows on a seat's stack (a trigger waiting to be
+//       shot); until then the driver answers the routine plainly (pass, pay the first way).
+//   {"custom": "castWith", "name": "<card>", "contains": "<label part>"}
+//       the card's line in "List choices" whose label holds the words, clicked: a card's other
+//       way to be cast or used from the hand (face down, cycling).
+//   {"custom": "nameCard", "name": "<card name>"}
+//       "Name a card": the name typed in the search box and the matching result clicked.
+//   {"custom": "paid"[, "name": "<card>"]}  (no name: any stack entry, for a face-down spell)
+//       the rest of the cost paid here (no routine round in between), then true once the spell
+//       shows on the stack: after "pay", which pays one source, so the shot that follows shows
+//       the spell cast and still waiting, not half paid for nor passed through.
+//   {"custom": "doneTargets"}
+//       the target window's "Done with N targets" clicked: an "up to" question ended early.
+//   {"custom": "confirm", "label": "<button>"[, "kind": "<question kind>"]}
+//       a confirmation the routine leaves alone (a payment's "Pay", "Top the bid?" No) clicked
+//       by its whole name, any case.
+//   {"custom": "asked", "seat": N, "kind": "<question kind>"[, "label": "<button>"]}
+//       true once that seat's page shows a question of that kind (a payment the routine would
+//       otherwise answer before the shot that follows), or a button of that name (any case).
+
+import { PAYING, answer, choices, isAsked, matchPanel } from "./match-helpers";
+import type { Ctx, Step, StepHandler } from "./groups-driver";
+
+type Batch2Step = Step & { name?: string; kind?: string; label?: string };
+
+async function onStack(ctx: Ctx, step: Batch2Step): Promise<boolean> {
+  const name = step.name ?? ctx.recipe.card;
+  // Not the spell that aims at the card (its stack card names the target too): an entry
+  // that is no spell (data-rise-from marks a spell) and whose own name leads its label.
+  // The name anywhere in the label ("two copies of Mirkwood Bats, on the stack").
+  const label = name.replace(/"/g, '\\"');
+  const sel = `[data-zone="stack"]:not([data-rise-from])[aria-label*="${label}, "]`;
+  // Looked for a while before the routine goes on: a trigger lands with the priority that
+  // the routine would pass at once, before the shot (no step can hold the routine back).
+  const until = Date.now() + 4_000;
+  do {
+    for (const seat of [1, 2] as const) {
+      if ((await ctx.pages[seat].locator(sel).count()) > 0) return true;
+    }
+    await ctx.pages[1].waitForTimeout(100);
+  } while (Date.now() < until);
+  return false;
+}
+
+async function paid(ctx: Ctx, step: Batch2Step): Promise<boolean> {
+  const page = ctx.pages[step.seat ?? 1];
+  // The rest of the cost paid here, one source at a time, all inside this step: were the
+  // routine to pay the last source, it would pass the opponent's priority in the same round
+  // (the spell resolving before the shot that follows).
+  const until = Date.now() + 15_000;
+  while ((await page.locator(PAYING).count()) > 0) {
+    if (Date.now() > until) return false;
+    const options = await choices(page);
+    if ((await options.count()) > 0) await answer(options.first());
+    await page.waitForTimeout(150);
+  }
+  // Paid: the caster holds priority now, and nothing may pass it before the shot -- so the
+  // step ends here (the routine would pass next), once the spell shows on the stack.
+  const entry = page.locator('[data-zone="stack"]');
+  const spell = step.name === undefined ? entry : entry.filter({ hasText: step.name });
+  await spell
+    .first()
+    .waitFor({ timeout: 5_000 })
+    .catch(() => undefined);
+  return true;
+}
+
+async function castWith(ctx: Ctx, step: Batch2Step): Promise<boolean> {
+  const page = ctx.pages[step.seat ?? 1];
+  const asking =
+    (await isAsked(page)) ||
+    (await matchPanel(page).getByRole("button", { name: "Pass" }).count()) > 0;
+  if (!asking) return false;
+  const options = await choices(page);
+  const labels = await options.allTextContents();
+  const name = step.name ?? ctx.recipe.card;
+  const i = labels.findIndex(
+    (l) => l.trim().startsWith(name) && (!step.contains || l.includes(step.contains)),
+  );
+  if (i < 0) return false;
+  return answer(options.nth(i));
+}
+
+async function nameCard(ctx: Ctx, step: Batch2Step): Promise<boolean> {
+  const panel = matchPanel(ctx.pages[step.seat ?? 1]);
+  const box = panel.getByRole("searchbox", { name: "Card name" });
+  if ((await box.count()) === 0) return false;
+  const name = step.name ?? "";
+  await box.fill(name);
+  const results = panel.getByRole("list", { name: "Matching names" }).getByRole("button");
+  const exact = results.filter({
+    has: panel.page().locator(".gs-name-result-name", { hasText: name }),
+  });
+  await exact
+    .first()
+    .waitFor({ timeout: 30_000 })
+    .catch(() => undefined);
+  if ((await exact.count()) === 0) return false;
+  return answer(exact.first());
+}
+
+async function doneTargets(ctx: Ctx, step: Batch2Step): Promise<boolean> {
+  const done = ctx.pages[step.seat ?? 1].getByRole("button", { name: /^Done with/ });
+  if ((await done.count()) === 0) return false;
+  return answer(done.first());
+}
+
+async function confirm(ctx: Ctx, step: Batch2Step): Promise<boolean> {
+  const label = (step.label ?? "").replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const button = ctx.pages[step.seat ?? 1].getByRole("button", {
+    name: new RegExp(`^${label}$`, "i"),
+  });
+  if ((await button.count()) === 0) return false;
+  return answer(button.first());
+}
+
+async function asked(ctx: Ctx, step: Batch2Step): Promise<boolean> {
+  const page = ctx.pages[step.seat ?? 1];
+  const kinds = await page
+    .locator(".gs-question[data-kind], .gs-win[data-kind], .gs-your-move[data-kind]")
+    .evaluateAll((els) => els.map((e) => e.getAttribute("data-kind") ?? ""));
+  if (kinds.includes(step.kind ?? "")) return true;
+  // A yes/no window may carry no kind: its button, when the step names one.
+  if (!step.label) return false;
+  return (await page.getByRole("button", { name: new RegExp(`^${step.label}$`, "i") }).count()) > 0;
+}
+
+export const STEPS: Record<string, StepHandler> = {
+  onStack,
+  paid,
+  castWith,
+  nameCard,
+  doneTargets,
+  confirm,
+  asked,
+};
