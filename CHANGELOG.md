@@ -4,6 +4,18 @@ What changed for players and for whoever runs the server, in plain
 words, newest first. Each release on GitHub carries the same notes
 (1.43.0 was not published on its own: its notes are in 1.44.0's).
 
+## 1.102.0 — 2026-12-14
+
+Clearer windows for extra costs and clashes, fixed wording, and two rules fixes.
+
+- **Extra costs say what they are.** A spell with an optional extra cost you can pay several times (Taste of Paradise, the Adversaries, Primitive Justice) asks "Pay the extra cost how many times?", opens at 0 with "Cast Taste of Paradise", then reads "Pay it once" or "Pay it twice". Before, it looked like any other number question.
+- **Clash says it's a clash.** A clash's choice reads "Clash: top or bottom?" and notes that both players saw the cards. Before, it looked like a private scry.
+- **Wording fixed.** No more "CARDNAME" or "NICKNAME" in windows (Sinister Concoction's cost now says "Sacrifice Sinister Concoction"); missing spaces like "Remove a counter fromBoot Nipper" fixed; a Room with both doors locked is named as the Room, not "Face-down"; Seek and similar cards say where the rest went.
+- **Choose a type stays on screen.** The long "Choose a creature type" list fits the screen and is sorted A to Z.
+- **Dash and blitz show their hourglass.** A dashed or blitzed creature now wears the hourglass that says it returns or is sacrificed at end of turn.
+- **Standard Bearer is respected.** When a spell must target a Flagbearer if it can, only the allowed targets are offered, and clicking another says "You must choose Standard Bearer if you can."
+- **Harm's Way's source list is clean.** "Choose a source" no longer shows the game's internal list headings as buttons.
+
 ## 1.101.0 — 2026-12-14
 
 Fixes from checking every kind of card on screen: two ways a game could end by itself, a hidden-card leak, and clearer payment windows.
