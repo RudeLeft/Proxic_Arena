@@ -2,7 +2,7 @@
 
 Made by `scripts/phase12/evidence.py` from `docs/phase-12/register/group-evidence/batch-N.json` (Phase 12 Decisions 8, 66 and 67). Do not edit by hand.
 
-**389 groups:** 55 verified, 3 defects, 0 with an owner's disposition, 331 open. Machine PASS 197 (FAIL 0); seen on screen 63 (30 live, 33 replay).
+**389 groups:** 126 verified, 3 defects, 0 with an owner's disposition, 260 open. Machine PASS 197 (FAIL 0); seen on screen 135 (102 live, 33 replay).
 
 **Cards** (accounted, from the card-to-group register): 0 of 33942 verified (a card counts only when all its groups are).
 
@@ -10,7 +10,7 @@ Made by `scripts/phase12/evidence.py` from `docs/phase-12/register/group-evidenc
 |---|---|---|---|---|---|---|
 | 1 | BASE FACE COST SPELL ACT KW | B (8081) | 76 | 32 | 0 | 0 |
 | 2 | TGT CH TR | C (8082) | 60 | 20 | 1 | 0 |
-| 3 | EF | D (8083) | 76 | 75 | 1 | 0 |
+| 3 | EF | D (8083) | 76 | 75 | 73 | 71 |
 | 4 | SA RP ST CNT DUR GRANT | E (8084) | 67 | 65 | 61 | 55 |
 | 5 | ZM ZMALL MECH | B (8081), in turns with batch 1 | 110 | 5 | 0 | 0 |
 
@@ -22,7 +22,7 @@ Made by `scripts/phase12/evidence.py` from `docs/phase-12/register/group-evidenc
 | CNT | 8 | 8 | 8 | 8 |
 | COST | 16 | 5 | 0 | 0 |
 | DUR | 5 | 5 | 5 | 4 |
-| EF | 76 | 75 | 1 | 0 |
+| EF | 76 | 75 | 73 | 71 |
 | FACE | 11 | 3 | 0 | 0 |
 | GRANT | 2 | 2 | 2 | 2 |
 | KW | 28 | 9 | 0 | 0 |
@@ -126,38 +126,38 @@ Made by `scripts/phase12/evidence.py` from `docs/phase-12/register/group-evidenc
 | BG-084 | SPELL-EXTRA-COST | Spell with a non-mana cost written into it (sacrifice, discard, life...): the cast button must name it | 1 | PASS | agent-of-kotis | NOT_RUN | Village Rites | open |  |
 | BG-085 | ACT-ZONE | Ability used from a zone other than the board (hand, graveyard, exile, command) | 1 | PASS | agent-of-kotis | NOT_RUN | Agent of Kotis | open |  |
 | BG-086 | ACT-LIMIT | Ability with a use limit or timing rule (once a turn, sorcery speed, your turn only) | 1 | PASS | states | NOT_RUN | Agent of Kotis | open |  |
-| BG-087 | EF-DRAW | Draw cards | 3 | PASS | groups-3 | NOT_RUN | Divination | open |  |
-| BG-088 | EF-DISCARD-CHOOSE | Discard: the discarding player chooses | 3 | PASS | groups-3 | NOT_RUN | Mind Rot | open |  |
-| BG-089 | EF-DISCARD-LOOK | Discard: another player looks at the hand and chooses | 3 | PASS | groups-3 | NOT_RUN | Thoughtseize | open |  |
-| BG-090 | EF-DISCARD-RANDOM | Discard at random | 3 | PASS | groups-3 | NOT_RUN | Burning Inquiry | open |  |
-| BG-091 | EF-DISCARD-ALL | Discard a whole hand or a defined card | 3 | PASS | groups-3 | NOT_RUN | One with Nothing | open |  |
-| BG-092 | EF-DISCARD-UNLESS | Discard unless a card of a type is discarded | 3 | PASS | groups-3 | NOT_RUN | Thirst for Knowledge | open |  |
-| BG-093 | EF-MILL | Mill cards | 3 | PASS | groups-3 | NOT_RUN | Millstone | open |  |
-| BG-094 | EF-LOOK-TOP | Look at or reveal top cards and choose where they go | 3 | PASS | groups-3 | NOT_RUN | Impulse | open |  |
-| BG-095 | EF-DIG-UNTIL | Reveal cards from the top until one fits | 3 | PASS | groups-3 | NOT_RUN | Abundant Harvest | open |  |
-| BG-096 | EF-SCRY | Scry | 3 | PASS | groups-3 | SEEN (live) | Preordain | open |  |
-| BG-097 | EF-SURVEIL | Surveil | 3 | PASS | groups-3 | NOT_RUN | Consider | open |  |
-| BG-098 | EF-REORDER | Put cards back in an order you choose | 3 | PASS | groups-3 | NOT_RUN | Ponder | open |  |
-| BG-099 | EF-REVEAL | Reveal cards or a hand | 3 | PASS | groups-3 | NOT_RUN | Armored Kincaller | open |  |
-| BG-100 | EF-SHUFFLE | Shuffle a library | 3 | PASS | groups-3 | NOT_RUN | Elixir of Immortality | open |  |
-| BG-101 | EF-SEARCH | Search a hidden zone and choose cards | 3 | PASS | groups-3 | NOT_RUN | Demonic Tutor | open |  |
-| BG-102 | EF-TOKEN | Create tokens | 3 | PASS | groups-3 | NOT_RUN | History of Benalia | open |  |
-| BG-103 | EF-COPY-PERM | Create a token copy of a permanent | 3 | PASS | groups-3 | NOT_RUN | Cackling Counterpart | open |  |
-| BG-104 | EF-CLONE | A permanent becomes a copy of another | 3 | PASS | groups-3 | NOT_RUN | Clone | open |  |
-| BG-105 | EF-COPY-SPELL | Copy a spell or ability on the stack (may choose new targets) | 3 | PASS | groups-3 | NOT_RUN | Twincast | open |  |
-| BG-106 | EF-COUNTERSPELL | Counter a spell or ability | 3 | PASS | groups-3 | NOT_RUN | Counterspell | open |  |
-| BG-107 | EF-RETARGET | Change the targets of a spell or ability | 3 | PASS | groups-3 | NOT_RUN | Spellskite | open |  |
-| BG-108 | EF-PLAY | Cast or play a card from an effect (often free, often from another zone) | 3 | PASS | groups-3 | NOT_RUN | Invoke Calamity | open |  |
-| BG-109 | EF-EFFECT | A lasting effect with no permanent behind it (lives in the command zone) | 3 | PASS | groups-3 | NOT_RUN | Angel's Grace | open |  |
-| BG-110 | EF-DELAYED | Sets up a delayed trigger ('at the beginning of the next end step...') | 3 | PASS | groups-3 | NOT_RUN | Blessed Wine | open | indirect-showable |
-| BG-111 | EF-REFLEXIVE | 'When you do' follow-up trigger | 3 | PASS | groups-3 | NOT_RUN | Hypothesizzle | open |  |
-| BG-112 | EF-COUNTERS-PUT | Put counters on a permanent or player | 3 | PASS | groups-3 | NOT_RUN | Harnessed Lightning | open |  |
-| BG-113 | EF-COUNTERS-ALL | Put or remove counters on everything of a kind | 3 | PASS | groups-3 | NOT_RUN | Basri's Solidarity | open |  |
-| BG-114 | EF-COUNTERS-REMOVE | Remove counters | 3 | PASS | groups-3 | NOT_RUN | Price of Betrayal | open |  |
-| BG-115 | EF-COUNTERS-MOVE | Move counters between permanents | 3 | PASS | groups-3 | NOT_RUN | Fate Transfer | open |  |
-| BG-116 | EF-COUNTERS-MULTIPLY | Double or multiply counters | 3 | PASS | groups-3 | NOT_RUN | Invigorating Surge | open |  |
-| BG-117 | EF-PROLIFERATE | Proliferate: choose any number of permanents and players with counters | 3 | PASS | groups-3 | NOT_RUN | Contagion Clasp | open |  |
-| BG-118 | EF-TIMETRAVEL | Time travel: add or remove a time counter on each chosen card | 3 | PASS | groups-3 | NOT_RUN | All of History, All at Once | open |  |
+| BG-087 | EF-DRAW | Draw cards | 3 | PASS | groups-3 | SEEN (live) | Divination | verified |  |
+| BG-088 | EF-DISCARD-CHOOSE | Discard: the discarding player chooses | 3 | PASS | groups-3 | SEEN (live) | Mind Rot | verified |  |
+| BG-089 | EF-DISCARD-LOOK | Discard: another player looks at the hand and chooses | 3 | PASS | groups-3 | SEEN (live) | Thoughtseize | verified |  |
+| BG-090 | EF-DISCARD-RANDOM | Discard at random | 3 | PASS | groups-3 | SEEN (live) | Burning Inquiry | verified |  |
+| BG-091 | EF-DISCARD-ALL | Discard a whole hand or a defined card | 3 | PASS | groups-3 | SEEN (live) | One with Nothing | verified |  |
+| BG-092 | EF-DISCARD-UNLESS | Discard unless a card of a type is discarded | 3 | PASS | groups-3 | SEEN (live) | Thirst for Knowledge | verified |  |
+| BG-093 | EF-MILL | Mill cards | 3 | PASS | groups-3 | SEEN (live) | Millstone | verified |  |
+| BG-094 | EF-LOOK-TOP | Look at or reveal top cards and choose where they go | 3 | PASS | groups-3 | SEEN (live) | Impulse | verified |  |
+| BG-095 | EF-DIG-UNTIL | Reveal cards from the top until one fits | 3 | PASS | groups-3 | SEEN (live) | Abundant Harvest | verified |  |
+| BG-096 | EF-SCRY | Scry | 3 | PASS | groups-3 | SEEN (live) | Preordain | verified |  |
+| BG-097 | EF-SURVEIL | Surveil | 3 | PASS | groups-3 | SEEN (live) | Consider | verified |  |
+| BG-098 | EF-REORDER | Put cards back in an order you choose | 3 | PASS | groups-3 | SEEN (live) | Ponder | verified |  |
+| BG-099 | EF-REVEAL | Reveal cards or a hand | 3 | PASS | groups-3 | SEEN (live) | Armored Kincaller | verified |  |
+| BG-100 | EF-SHUFFLE | Shuffle a library | 3 | PASS | groups-3 | SEEN (live) | Elixir of Immortality | verified |  |
+| BG-101 | EF-SEARCH | Search a hidden zone and choose cards | 3 | PASS | groups-3 | SEEN (live) | Demonic Tutor | verified |  |
+| BG-102 | EF-TOKEN | Create tokens | 3 | PASS | groups-3 | SEEN (live) | History of Benalia | verified |  |
+| BG-103 | EF-COPY-PERM | Create a token copy of a permanent | 3 | PASS | groups-3 | SEEN (live) | Cackling Counterpart | verified |  |
+| BG-104 | EF-CLONE | A permanent becomes a copy of another | 3 | PASS | groups-3 | SEEN (live) | Clone | verified |  |
+| BG-105 | EF-COPY-SPELL | Copy a spell or ability on the stack (may choose new targets) | 3 | PASS | groups-3 | SEEN (live) | Twincast | verified |  |
+| BG-106 | EF-COUNTERSPELL | Counter a spell or ability | 3 | PASS | groups-3 | SEEN (live) | Counterspell | verified |  |
+| BG-107 | EF-RETARGET | Change the targets of a spell or ability | 3 | PASS | groups-3 | SEEN (live) | Spellskite | verified |  |
+| BG-108 | EF-PLAY | Cast or play a card from an effect (often free, often from another zone) | 3 | PASS | groups-3 | SEEN (live) | Invoke Calamity | verified |  |
+| BG-109 | EF-EFFECT | A lasting effect with no permanent behind it (lives in the command zone) | 3 | PASS | groups-3 | NOT_RUN | Angel's Grace | open | partial-backlog |
+| BG-110 | EF-DELAYED | Sets up a delayed trigger ('at the beginning of the next end step...') | 3 | PASS | groups-3 | SEEN (live) | Blessed Wine | verified | indirect-showable |
+| BG-111 | EF-REFLEXIVE | 'When you do' follow-up trigger | 3 | PASS | groups-3 | SEEN (live) | Hypothesizzle | verified |  |
+| BG-112 | EF-COUNTERS-PUT | Put counters on a permanent or player | 3 | PASS | groups-3 | SEEN (live) | Harnessed Lightning | verified |  |
+| BG-113 | EF-COUNTERS-ALL | Put or remove counters on everything of a kind | 3 | PASS | groups-3 | SEEN (live) | Basri's Solidarity | verified |  |
+| BG-114 | EF-COUNTERS-REMOVE | Remove counters | 3 | PASS | groups-3 | SEEN (live) | Price of Betrayal | verified |  |
+| BG-115 | EF-COUNTERS-MOVE | Move counters between permanents | 3 | PASS | groups-3 | SEEN (live) | Fate Transfer | verified |  |
+| BG-116 | EF-COUNTERS-MULTIPLY | Double or multiply counters | 3 | PASS | groups-3 | SEEN (live) | Invigorating Surge | verified |  |
+| BG-117 | EF-PROLIFERATE | Proliferate: choose any number of permanents and players with counters | 3 | PASS | groups-3 | SEEN (live) | Contagion Clasp | verified |  |
+| BG-118 | EF-TIMETRAVEL | Time travel: add or remove a time counter on each chosen card | 3 | PASS | groups-3 | SEEN (live) | All of History, All at Once | verified |  |
 | BG-119 | CNT-P1P1 | +1/+1 counters | 4 | PASS | groups-4 | SEEN (replay) | Battlegrowth | verified |  |
 | BG-120 | CNT-M1M1 | -1/-1 counters | 4 | PASS | groups-4 | SEEN (replay) | Grim Affliction | verified |  |
 | BG-121 | CNT-PT-OTHER | Other power/toughness counters (+1/+0, +2/+2, -0/-1...) | 4 | PASS | groups-4 | SEEN (replay) | Armor Thrull | verified |  |
@@ -166,50 +166,50 @@ Made by `scripts/phase12/evidence.py` from `docs/phase-12/register/group-evidenc
 | BG-124 | CNT-PLAYER | Counters on a player: energy, poison, experience, rad, ticket | 4 | PASS | groups-4 | SEEN (replay) | Aether Hub | verified |  |
 | BG-125 | CNT-NAMED | Named counters that only the card's own text reads (charge, time, quest, lore, oil...) | 4 | PASS | groups-4 | SEEN (replay) | Gemstone Array | verified |  |
 | BG-126 | CNT-ANY | Counter kind decided in play (any kind, a kind already there, each kind from a source) | 4 | PASS | groups-4 | SEEN (live) | Thrull Parasite | verified |  |
-| BG-127 | EF-DAMAGE | Deal damage to a chosen permanent or player | 3 | PASS | groups-3 | NOT_RUN | Fiery Temper | open |  |
-| BG-128 | EF-DAMAGE-ALL | Deal damage to each of a kind | 3 | PASS | groups-3 | NOT_RUN | Pyroclasm | open |  |
-| BG-129 | EF-FIGHT | Fight or bite | 3 | PASS | groups-3 | NOT_RUN | Prey Upon | open |  |
-| BG-130 | EF-PREVENT | Prevent damage (a shield, a fog) | 3 | PASS | groups-3 | NOT_RUN | Healing Salve | open |  |
-| BG-131 | EF-REGEN | Regenerate | 3 | PASS | groups-3 | NOT_RUN | River Boa | open |  |
-| BG-132 | EF-LIFE-GAIN | Gain life | 3 | PASS | groups-3 | NOT_RUN | Renewed Faith | open |  |
-| BG-133 | EF-LIFE-LOSE | Lose life | 3 | PASS | groups-3 | NOT_RUN | Gray Merchant of Asphodel | open |  |
-| BG-134 | EF-LIFE-SET | Set or exchange life totals | 3 | PASS | groups-3 | NOT_RUN | Repay in Kind | open |  |
-| BG-135 | EF-POISON | Give poison or rad counters | 3 | PASS | groups-3 | NOT_RUN | Prologue to Phyresis | open |  |
-| BG-136 | EF-DESTROY | Destroy a permanent | 3 | PASS | groups-3 | NOT_RUN | Abrupt Decay | open |  |
-| BG-137 | EF-DESTROY-ALL | Destroy each of a kind | 3 | PASS | groups-3 | NOT_RUN | Wrath of God | open |  |
-| BG-138 | EF-SAC | A player sacrifices permanents of their choice | 3 | PASS | groups-3 | NOT_RUN | Innocent Blood | open |  |
-| BG-139 | EF-SAC-ALL | Sacrifice each of a kind | 3 | PASS | groups-3 | NOT_RUN | Living Death | open |  |
-| BG-140 | EF-TAP | Tap or untap permanents | 3 | PASS | groups-3 | NOT_RUN | Dismal Backwater | open |  |
-| BG-141 | EF-TAP-CHOICE | Choose to tap or untap | 3 | PASS | groups-3 | NOT_RUN | Twiddle | open |  |
-| BG-142 | EF-PHASE-OUT | Phase out / phase in | 3 | PASS | groups-3 | NOT_RUN | Teferi's Protection | open |  |
-| BG-143 | EF-PUMP | Power and toughness change for a time | 3 | PASS | groups-3 | NOT_RUN | Dismember | open |  |
-| BG-144 | EF-PUMP-ALL | Power/toughness or keywords for each of a kind, for a time | 3 | PASS | groups-3 | NOT_RUN | Inspired Charge | open |  |
-| BG-145 | EF-DEBUFF | A permanent loses keywords for a time | 3 | PASS | groups-3 | NOT_RUN | Canopy Claws | open |  |
-| BG-146 | EF-ANIMATE | A permanent becomes something else for a time (types, colours, base stats, new abilities) | 3 | PASS | groups-3 | NOT_RUN | Mutavault | open |  |
-| BG-147 | EF-TEXT | Words on a card change (colour words, land types, text boxes swapped) | 3 | PASS | groups-3 | NOT_RUN | Mind Bend | open |  |
-| BG-148 | EF-PERPETUAL | Perpetual change (digital): follows the card between zones | 3 | PASS | groups-3 | NOT_RUN | Davriel's Withering | open | partial-backlog |
-| BG-149 | EF-TRANSFORM | Transform a two-faced permanent | 3 | PASS | groups-3 | NOT_RUN | Delver of Secrets | open |  |
-| BG-150 | EF-FLIP | Flip a flip card | 3 | PASS | groups-3 | NOT_RUN | Akki Lavarunner | open |  |
-| BG-151 | EF-FACE-UP | Turn a face-down permanent face up | 3 | PASS | groups-3 | NOT_RUN | Skirk Alarmist | open |  |
-| BG-152 | EF-FACE-DOWN | Put or turn a card face down (manifest, cloak, turn face down) | 3 | PASS | groups-3 | NOT_RUN | Soul Summons | open |  |
-| BG-153 | EF-MELD | Meld two cards | 3 | PASS | groups-3 | NOT_RUN | Gisela, the Broken Blade | open |  |
-| BG-154 | EF-CONTROL | Gain or exchange control of a permanent or spell | 3 | PASS | groups-3 | NOT_RUN | Act of Treason | open |  |
-| BG-155 | EF-CONTROL-PLAYER | Control another player's turn | 3 | PASS | groups-3 | NOT_RUN | Mindslaver | open |  |
-| BG-156 | EF-ATTACH | Attach or unattach an Aura or Equipment by an effect | 3 | PASS | groups-3 | NOT_RUN | Brass Squire | open |  |
-| BG-157 | EF-TURNS | Extra or skipped turns, phases and steps; end the turn | 3 | PASS | groups-3 | NOT_RUN | Time Warp | open |  |
+| BG-127 | EF-DAMAGE | Deal damage to a chosen permanent or player | 3 | PASS | groups-3 | SEEN (live) | Fiery Temper | verified |  |
+| BG-128 | EF-DAMAGE-ALL | Deal damage to each of a kind | 3 | PASS | groups-3 | SEEN (live) | Pyroclasm | verified |  |
+| BG-129 | EF-FIGHT | Fight or bite | 3 | PASS | groups-3 | SEEN (live) | Prey Upon | verified |  |
+| BG-130 | EF-PREVENT | Prevent damage (a shield, a fog) | 3 | PASS | groups-3 | SEEN (live) | Healing Salve | verified |  |
+| BG-131 | EF-REGEN | Regenerate | 3 | PASS | groups-3 | SEEN (live) | River Boa | verified |  |
+| BG-132 | EF-LIFE-GAIN | Gain life | 3 | PASS | groups-3 | SEEN (live) | Renewed Faith | verified |  |
+| BG-133 | EF-LIFE-LOSE | Lose life | 3 | PASS | groups-3 | SEEN (live) | Gray Merchant of Asphodel | verified |  |
+| BG-134 | EF-LIFE-SET | Set or exchange life totals | 3 | PASS | groups-3 | SEEN (live) | Repay in Kind | verified |  |
+| BG-135 | EF-POISON | Give poison or rad counters | 3 | PASS | groups-3 | SEEN (live) | Prologue to Phyresis | verified |  |
+| BG-136 | EF-DESTROY | Destroy a permanent | 3 | PASS | groups-3 | SEEN (live) | Abrupt Decay | verified |  |
+| BG-137 | EF-DESTROY-ALL | Destroy each of a kind | 3 | PASS | groups-3 | SEEN (live) | Wrath of God | verified |  |
+| BG-138 | EF-SAC | A player sacrifices permanents of their choice | 3 | PASS | groups-3 | SEEN (live) | Innocent Blood | verified |  |
+| BG-139 | EF-SAC-ALL | Sacrifice each of a kind | 3 | PASS | groups-3 | SEEN (live) | Living Death | verified |  |
+| BG-140 | EF-TAP | Tap or untap permanents | 3 | PASS | groups-3 | SEEN (live) | Dismal Backwater | verified |  |
+| BG-141 | EF-TAP-CHOICE | Choose to tap or untap | 3 | PASS | groups-3 | SEEN (live) | Twiddle | verified |  |
+| BG-142 | EF-PHASE-OUT | Phase out / phase in | 3 | PASS | groups-3 | SEEN (live) | Teferi's Protection | verified |  |
+| BG-143 | EF-PUMP | Power and toughness change for a time | 3 | PASS | groups-3 | SEEN (live) | Dismember | verified |  |
+| BG-144 | EF-PUMP-ALL | Power/toughness or keywords for each of a kind, for a time | 3 | PASS | groups-3 | SEEN (live) | Inspired Charge | verified |  |
+| BG-145 | EF-DEBUFF | A permanent loses keywords for a time | 3 | PASS | groups-3 | SEEN (live) | Canopy Claws | verified |  |
+| BG-146 | EF-ANIMATE | A permanent becomes something else for a time (types, colours, base stats, new abilities) | 3 | PASS | groups-3 | SEEN (live) | Mutavault | verified |  |
+| BG-147 | EF-TEXT | Words on a card change (colour words, land types, text boxes swapped) | 3 | PASS | groups-3 | SEEN (live) | Mind Bend | verified |  |
+| BG-148 | EF-PERPETUAL | Perpetual change (digital): follows the card between zones | 3 | PASS | groups-3 | SEEN (live) | Davriel's Withering | open | partial-backlog |
+| BG-149 | EF-TRANSFORM | Transform a two-faced permanent | 3 | PASS | groups-3 | SEEN (live) | Delver of Secrets | verified |  |
+| BG-150 | EF-FLIP | Flip a flip card | 3 | PASS | groups-3 | SEEN (live) | Akki Lavarunner | verified |  |
+| BG-151 | EF-FACE-UP | Turn a face-down permanent face up | 3 | PASS | groups-3 | SEEN (live) | Skirk Alarmist | verified |  |
+| BG-152 | EF-FACE-DOWN | Put or turn a card face down (manifest, cloak, turn face down) | 3 | PASS | groups-3 | SEEN (live) | Soul Summons | verified |  |
+| BG-153 | EF-MELD | Meld two cards | 3 | PASS | groups-3 | SEEN (live) | Gisela, the Broken Blade | verified |  |
+| BG-154 | EF-CONTROL | Gain or exchange control of a permanent or spell | 3 | PASS | groups-3 | SEEN (live) | Act of Treason | verified |  |
+| BG-155 | EF-CONTROL-PLAYER | Control another player's turn | 3 | PASS | groups-3 | SEEN (live) | Mindslaver | verified |  |
+| BG-156 | EF-ATTACH | Attach or unattach an Aura or Equipment by an effect | 3 | PASS | groups-3 | SEEN (live) | Brass Squire | verified |  |
+| BG-157 | EF-TURNS | Extra or skipped turns, phases and steps; end the turn | 3 | PASS | groups-3 | SEEN (live) | Time Warp | verified |  |
 | BG-158 | EF-COMBAT-CHANGE | Change combat after it is declared (remove from combat, new blocker, becomes blocked) | 3 | PASS | groups-3 | NOT_RUN | Reconnaissance | open |  |
-| BG-159 | EF-MUST-BLOCK | A creature must block or be blocked this turn | 3 | PASS | groups-3 | NOT_RUN | Hunt Down | open |  |
-| BG-160 | EF-MANA-FIXED | Add a fixed kind of mana | 3 | PASS | groups-3 | NOT_RUN | Dark Ritual | open |  |
-| BG-161 | EF-MANA-CHOICE | Add mana of a chosen colour or combination | 3 | PASS | groups-3 | NOT_RUN | Manamorphose | open |  |
-| BG-162 | EF-MANA-OTHER | Mana effects on a pool (drain, reflected colours) | 3 | PASS | groups-3 | NOT_RUN | Exotic Orchard | open |  |
-| BG-163 | EF-GAME-END | A player wins or loses the game by an effect; a draw | 3 | PASS | groups-3 | NOT_RUN | Phage the Untouchable | open |  |
-| BG-164 | EF-RESTART | Restart the game or play a subgame; remove a card from the game or match | 3 | PASS | groups-3 | NOT_RUN | Karn Liberated | open |  |
-| BG-165 | EF-MONARCH | Become the monarch | 3 | PASS | groups-3 | NOT_RUN | Palace Jailer | open |  |
-| BG-166 | EF-INITIATIVE | Take the initiative | 3 | PASS | groups-3 | NOT_RUN | White Plume Adventurer | open |  |
-| BG-167 | EF-RING | The Ring tempts you: choose a Ring-bearer | 3 | PASS | groups-3 | NOT_RUN | Call of the Ring | open |  |
-| BG-168 | EF-DAYNIGHT | Day and night | 3 | PASS | groups-3 | NOT_RUN | Brimstone Vandal | open |  |
+| BG-159 | EF-MUST-BLOCK | A creature must block or be blocked this turn | 3 | PASS | groups-3 | SEEN (live) | Hunt Down | open | partial-backlog |
+| BG-160 | EF-MANA-FIXED | Add a fixed kind of mana | 3 | PASS | groups-3 | SEEN (live) | Dark Ritual | verified |  |
+| BG-161 | EF-MANA-CHOICE | Add mana of a chosen colour or combination | 3 | PASS | groups-3 | SEEN (live) | Manamorphose | verified |  |
+| BG-162 | EF-MANA-OTHER | Mana effects on a pool (drain, reflected colours) | 3 | PASS | groups-3 | SEEN (live) | Exotic Orchard | verified |  |
+| BG-163 | EF-GAME-END | A player wins or loses the game by an effect; a draw | 3 | PASS | groups-3 | SEEN (live) | Phage the Untouchable | verified |  |
+| BG-164 | EF-RESTART | Restart the game or play a subgame; remove a card from the game or match | 3 | PASS | groups-3 | SEEN (live) | Karn Liberated | verified |  |
+| BG-165 | EF-MONARCH | Become the monarch | 3 | PASS | groups-3 | SEEN (live) | Palace Jailer | verified |  |
+| BG-166 | EF-INITIATIVE | Take the initiative | 3 | PASS | groups-3 | SEEN (live) | White Plume Adventurer | verified |  |
+| BG-167 | EF-RING | The Ring tempts you: choose a Ring-bearer | 3 | PASS | groups-3 | SEEN (live) | Call of the Ring | verified |  |
+| BG-168 | EF-DAYNIGHT | Day and night | 3 | PASS | groups-3 | SEEN (live) | Brimstone Vandal | verified |  |
 | BG-169 | EF-SPEED | Player speed (Start your engines) | 3 | NOT_RUN |  | NOT_RUN | Streaking Oilgorger | open | partial-backlog |
-| BG-170 | EF-VENTURE | Venture into the dungeon: choose a dungeon, then the next room | 3 | PASS | groups-3 | NOT_RUN | Nadaar, Selfless Paladin | open |  |
+| BG-170 | EF-VENTURE | Venture into the dungeon: choose a dungeon, then the next room | 3 | PASS | groups-3 | SEEN (live) | Nadaar, Selfless Paladin | verified |  |
 | BG-171 | ST-GOAD | Goad: must attack, and not its goader | 4 | PASS | groups-4 | SEEN (replay) | Disrupt Decorum | verified |  |
 | BG-172 | ST-DETAIN | Detain: can't attack, block or use abilities until your next turn | 4 | PASS | groups-4 | SEEN (live) | Lyev Decree | verified |  |
 | BG-173 | ST-ATTR-SUSPECTED | Suspect a creature (menace, can't block) | 4 | PASS | groups-4 | SEEN (replay) | Person of Interest | verified |  |

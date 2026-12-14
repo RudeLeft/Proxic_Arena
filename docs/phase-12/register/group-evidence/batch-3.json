@@ -29,11 +29,24 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/EF-DRAW--stack--seat1.png",
+      "sha256": "9570388ea874393cd3514e4af71b63332b3e54c1b7e7fe112ff67a96c90df682",
+      "seat": 1,
+      "line": "Seat 1 (RudeLeft), main 1: Divination on the stack, 'Next: your Divination', side panel 'Pat's move: May respond to your Divination'; seat 1's library 81."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/EF-DRAW--after--seat1.png",
+      "sha256": "1b65b86b4b8a3a7201ed4f87922a927b4c6367a84f322b1144b7e14decc19558",
+      "seat": 1,
+      "line": "After Divination resolves: seat 1's library 81 -> 79 and graveyard 1, two more cards at the right of the hand (Hill Giant, Plains)."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -62,14 +75,33 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/EF-DISCARD-CHOOSE--question--seat2.png",
+      "sha256": "fffc137a6fe00094471b9afeb058e49cc70b300e81e8132a517311979aaf77a4",
+      "seat": 2,
+      "line": "Seat 2 (Pat) asked by RudeLeft's Mind Rot ('RudeLeft's -> you'): 'Choose from these - Discard two cards from your hand (two more needed), 0 of 2', Pat's 7-card hand glowing; plaque says 'RudeLeft may respond' during the resolve-time question (G9-B3-D01)."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/EF-DISCARD-CHOOSE--after--seat1.png",
+      "sha256": "23c74c92d943b7a8c32fd8e24d670e46138048c5591b3ef7526633be45a1840c",
+      "seat": 1,
+      "line": "Seat 1 report 'You - Mind Rot: Pat discarded a Plains and an Island.' with both real pictures marked '-> graveyard'; Pat's graveyard 2."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/EF-DISCARD-CHOOSE--after--seat2.png",
+      "sha256": "973348aaf5466223bb6f6d23e019d2e82eca863d68284d6b4a000038ac0c7f04",
+      "seat": 2,
+      "line": "Seat 2 after discarding: Pat's hand down to 5, graveyard 2 (no report for the discarder); the pointer over the hand enlarges Living Death."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
-   "defectRef": null,
+   "defectRef": "G9-B3-D01",
    "notes": " The recipe plays Mind Rot (picked: Smuggler's Copter)."
   },
   "EF-DISCARD-LOOK": {
@@ -95,11 +127,30 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/EF-DISCARD-LOOK--question--seat1.png",
+      "sha256": "70f48149862fba9cbb963c81257cc04be5d267cfe8a7dca01c445e87c0412b7e",
+      "seat": 1,
+      "line": "Seat 1 resolving Thoughtseize (real picture, 'yours -> Pat'): window 'Thoughtseize: only you can see these - Choose a card from their hand' showing Lightning Bolt, Giant Growth, Mind Rot, Prologue to Phyresis; Pat's revealed hand shows eye marks at the top; plaque has no 'may respond' line here."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/EF-DISCARD-LOOK--after--seat1.png",
+      "sha256": "ba21ef6eed0a9e3631b35f6407ee77ef6aea05c6a6f7c37193c65098a836a07a",
+      "seat": 1,
+      "line": "Seat 1 after: RudeLeft 18 (lost 2), Pat's graveyard 1, Pat's hand still shown revealed (eye marks) with 6 cards."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/EF-DISCARD-LOOK--after--seat2.png",
+      "sha256": "9e918f3483d44c8f24dc462e9a2951240e9e80858e324b2f504bdfccaf3fd86c",
+      "seat": 2,
+      "line": "Seat 2 report 'RudeLeft - Thoughtseize: Looked at your hand and chose Lightning Bolt for you to discard.' with the Bolt marked '-> graveyard'; Pat's own hand shows eye marks (seen by the opponent)."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -128,11 +179,24 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/EF-DISCARD-RANDOM--after--seat1.png",
+      "sha256": "0c6ba9afc54c0674094ecc5ecae5967051f8a74fdb2b270448fc51b0153f52f0",
+      "seat": 1,
+      "line": "Seat 1 after Burning Inquiry: both drew 3 (libraries 81/82) and discarded 3 at random - RudeLeft graveyard 4 (Inquiry + 3), Pat graveyard 3; seat 1 gets no report window (caster)."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/EF-DISCARD-RANDOM--after--seat2.png",
+      "sha256": "66cf1179ab52007e8f921a3d0de4f667b810b787ace1cb96362f93715afdaf8f",
+      "seat": 2,
+      "line": "Seat 2 report 'RudeLeft - Burning Inquiry: Discarded an Island, Fate Transfer and a Swamp.' with the three cards marked '-> graveyard'; Pat graveyard 3, RudeLeft 4."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -161,14 +225,27 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/EF-DISCARD-ALL--after--seat1.png",
+      "sha256": "a349e0c21ab40c7a01cc77d65d6684cbbfae0e371f65de1054b3a554aa1a1ac4",
+      "seat": 1,
+      "line": "Seat 1 after One with Nothing (now turn 3, Pat's): RudeLeft's graveyard 7 but ONE card (Pyroclasm) still in his hand - second run in a row with one card left behind (G9-B3-D02, suspected)."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/EF-DISCARD-ALL--after--seat2.png",
+      "sha256": "ec8c0e0bcf95f1ca9b81ee7afd1e911220f41a3f705eec70ad435ede2de72a11",
+      "seat": 2,
+      "line": "Seat 2 report 'RudeLeft - One with Nothing: Discarded an Island, a Mountain, Invoke Calamity, Dismal Backwater, Dismember and Contagion Clasp.' (six cards, '-> graveyard'); RudeLeft's hand still shows one card back at the top (G9-B3-D02, suspected)."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
-   "defectRef": null,
+   "defectRef": "G9-B3-D02",
    "notes": " The recipe plays One with Nothing (picked: Ox of Agonas)."
   },
   "EF-DISCARD-UNLESS": {
@@ -194,14 +271,33 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/EF-DISCARD-UNLESS--question--seat1.png",
+      "sha256": "308cbba56152a07ce28a52a107030c7e16b9d5957891375f2d9a4c1b6abfc3be",
+      "seat": 1,
+      "line": "Seat 1 resolving Thirst for Knowledge (purple block, no picture/name) in Pat's End step: window 'Choose a card to discard - Discard two cards, or one artifact card'; plaque 'Pat may respond' during the resolve-time question (G9-B3-D01)."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/EF-DISCARD-UNLESS--after--seat1.png",
+      "sha256": "eb6c37259dc28e7d4d7d8a3308f2cba0f1fa477d80f25417e62079684c3d048c",
+      "seat": 1,
+      "line": "Seat 1 after: RudeLeft drew 3 then discarded 2 (no artifact chosen) - library 78, graveyard 3 (Thirst + 2)."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/EF-DISCARD-UNLESS--after--seat2.png",
+      "sha256": "d9c3c31d9ebcb4e94fa5d6f309bddd7c04a6346f15d3853b030e21c97a230cb3",
+      "seat": 2,
+      "line": "Seat 2 report 'RudeLeft - Thirst for Knowledge: Discarded Abrupt Decay and a Swamp.' with both pictures '-> graveyard'; RudeLeft graveyard 3."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
-   "defectRef": null,
+   "defectRef": "G9-B3-D01",
    "notes": " The recipe plays Thirst for Knowledge (picked: Wrench Mind)."
   },
   "EF-MILL": {
@@ -227,11 +323,24 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/EF-MILL--after--seat1.png",
+      "sha256": "f34b488113f7b377540d14698bb19163c04ad515cb9dafcee317b542b87e18ef",
+      "seat": 1,
+      "line": "Seat 1 after Millstone's ability on Pat: Pat library 83, graveyard 2; RudeLeft's Millstone and Islands on the battlefield; no report for the activator."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/EF-MILL--after--seat2.png",
+      "sha256": "bd063d854a542f190be2a617d1eb0b407cb7ef25dbbb3f4ce7e9bd90ad5aa0dc",
+      "seat": 2,
+      "line": "Seat 2 report 'RudeLeft - Millstone: You milled two cards.' with Ponder and Fiery Temper '-> graveyard'; Pat graveyard 2, library 83."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -260,11 +369,36 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/EF-LOOK-TOP--question--seat1.png",
+      "sha256": "52b411fd9c4e9aa33987dc0e89755ee14922a80285ae5ca04cfc8e6a1b756b82",
+      "seat": 1,
+      "line": "Seat 1, Impulse at the end step: 'Impulse: only you can see these - Choose from these: Choose a card to put into your hand', four cards (Opt and Mind Bend with real pictures, Divination, Ponder)."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/EF-LOOK-TOP--question--seat2.png",
+      "sha256": "ce15ddcfbbe882492116ac0313ddcc754c92f8a8165b87a4e3ebbc8ea5b39654",
+      "seat": 2,
+      "line": "Seat 2 at the same moment: no library card shown; 'RudeLeft's move - Making a choice for their Impulse'."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/EF-LOOK-TOP--after--seat1.png",
+      "sha256": "376686dd08d685b68ac68597f1c24d1197d0c0e0fc0e4fa1e62607866f85221a",
+      "seat": 1,
+      "line": "After Impulse: seat 1's library 81 (four looked at, one taken, three to the bottom), graveyard 1."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/EF-LOOK-TOP--after--seat2.png",
+      "sha256": "f2b80ad91629bc55ad736ecb77c2956c23fcd699946e5803fd70980c90d95bb8",
+      "seat": 2,
+      "line": "Seat 2's report 'RudeLeft - Impulse: Looked at the top four cards of their library, putting a card into their hand and three cards on the bottom' shows four face-down cards (-> hand, -> bottom of library x3): nothing hidden is named."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -293,11 +427,24 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/EF-DIG-UNTIL--question--seat1.png",
+      "sha256": "90442f9ec36835be0c3a15661f16d869373d6c03b11a5433188138d667527905",
+      "seat": 1,
+      "line": "Seat 1, Abundant Harvest resolving: 'Choose what it does - Choose: Land / Nonland'."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/EF-DIG-UNTIL--after--seat1.png",
+      "sha256": "f567540e3b4fbb8a14b52d11f71e36464c01dd41ad58e7194165e0e1b745404b",
+      "seat": 1,
+      "line": "After Abundant Harvest: seat 1's library 84 -> 83, graveyard 1, a Forest added at the right of the hand."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -346,13 +493,37 @@
       "sha256": "64131fca21561139dd4ca42507a0d7ace50554ce00785dda6a6dda6b373689d5",
       "seat": 1,
       "line": "After Opt resolves: seat 1's graveyard 1, library 51 (the drawn card in hand), the board back to priority in main 2."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/EF-SCRY--scry2-question--seat1.png",
+      "sha256": "a5e5e7ffcbb5f09ab7cc43bb45b35ce888920b293de29addb756e480bfc3cf21",
+      "seat": 1,
+      "line": "Seat 1, Preordain resolving: 'Preordain: only you can see these - Scry 2', Top of library row with Divination (1) and Ponder (2), empty Bottom of library row, Sooner and Done."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/EF-SCRY--scry2-question--seat2.png",
+      "sha256": "290c698a13bf9f027c2810afc3a0ad4f58d245ed89166f1be2b3d22bd575266e",
+      "seat": 2,
+      "line": "Seat 2 at the same moment: no library card shown; side panel 'RudeLeft's move - Making a choice for their Preordain', but the stack note says 'RudeLeft may respond' (G9-B3-D01)."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/EF-SCRY--scry2-after--seat1.png",
+      "sha256": "0b4b8ed177c68d6c7785c9c812f9f63e0df050cc0182036e4c8bbadd56502144",
+      "seat": 1,
+      "line": "After Preordain: seat 1's library 82, graveyard 1, Opt drawn into the hand."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/EF-SCRY--scry2-after--seat2.png",
+      "sha256": "348bdc221c947836ae5bfb48b96aa48b4ef1236288b52396c303515ec4b9a8aa",
+      "seat": 2,
+      "line": "Seat 2's report 'RudeLeft - Preordain: Scried 2 and put both on the bottom.' with two face-down cards (-> bottom of library): the cards are not named."
      }
     ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
-   "defectRef": null,
+   "defectRef": "G9-B3-D01",
    "notes": "The recipe now plays Preordain (scry 2: arrangeForScry, the group's named window). The first three shots are Batch 0's sample, Opt (scry 1: willPutCardOnTop), kept as they were.  The recipe plays Preordain (picked: Opt)."
   },
   "EF-SURVEIL": {
@@ -378,14 +549,39 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/EF-SURVEIL--question--seat1.png",
+      "sha256": "03076a0e65214f5193904318bedd3d3412867c4ba9709c0df7e8be9740c11614",
+      "seat": 1,
+      "line": "Seat 1, Consider at the end step: 'Consider: only you can see these - Surveil 1', Opt (real picture) in Top of library, empty Graveyard row, Done. The stack note says 'Pat may respond' while seat 1 chooses (G9-B3-D01)."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/EF-SURVEIL--question--seat2.png",
+      "sha256": "796b22a875ec8aa654fe138f19ae6f9eba8f8d2ad5ab8bca5b09242b214c08a2",
+      "seat": 2,
+      "line": "Seat 2 at the same moment: no library card shown; 'RudeLeft's move - Making a choice for their Consider'."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/EF-SURVEIL--after--seat1.png",
+      "sha256": "e144df7e097a29efe89cd1b0a1a8301b0b7638d5f26fe492a8c55460af43ee26",
+      "seat": 1,
+      "line": "After Consider: seat 1's library 82 (Opt drawn - it is in the hand), graveyard 1 (Consider)."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/EF-SURVEIL--after--seat2.png",
+      "sha256": "bed0b7c3e2ff749f3a6613ebd2c81bc3ca1a125315fca3860a7a2d970afa994d",
+      "seat": 2,
+      "line": "Seat 2's report 'RudeLeft - Consider: Surveilled 1 and kept it on top.' with one face-down card (-> top of library)."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
-   "defectRef": null,
+   "defectRef": "G9-B3-D01",
    "notes": " The recipe plays Consider (picked: Thought Erasure)."
   },
   "EF-REORDER": {
@@ -411,14 +607,39 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/EF-REORDER--question--seat1.png",
+      "sha256": "19e2258dcd5f20927239fcf0afcd665a0654e41a90a1fcf48a864004685b8e5d",
+      "seat": 1,
+      "line": "Seat 1, Ponder resolving: 'Ponder: only you can see these - Put them back in order, 0 of 3', Opt (real picture), Divination, Preordain, with Shuffle instead / Start over / Done."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/EF-REORDER--question--seat2.png",
+      "sha256": "425f4f540535e2ccd12c0cfe437384150bfb8811d7ad444ab327b6e6cce9ae0a",
+      "seat": 2,
+      "line": "Seat 2 at the same moment: no library card shown; 'RudeLeft's move - Making a choice for their Ponder', the stack note 'RudeLeft may respond' (G9-B3-D01)."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/EF-REORDER--after--seat1.png",
+      "sha256": "b87d02fb5fe060e2302151a13ebdcabc3c990991e2e047855e7f29bcd94d161b",
+      "seat": 1,
+      "line": "After Ponder (order kept, 'No' to the shuffle): seat 1's library 83, graveyard 1, Opt drawn (at the right of the hand)."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/EF-REORDER--after--seat2.png",
+      "sha256": "9f6f560fdb3dcb9087a97f3c9cdd6423485566f6fb1ecacff81479a933a51418",
+      "seat": 2,
+      "line": "Seat 2's report 'RudeLeft - Ponder: Looked at the top three cards of their library and put them back in the order they chose', three face-down cards marked '-> top of library'."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
-   "defectRef": null,
+   "defectRef": "G9-B3-D01",
    "notes": " The recipe plays Ponder (picked: Index)."
   },
   "EF-REVEAL": {
@@ -444,11 +665,30 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/EF-REVEAL--question--seat1.png",
+      "sha256": "5e99cd7587be0373172482a49fa57626023a133f68607a232c4719326c31e1c5",
+      "seat": 1,
+      "line": "Seat 1: Armored Kincaller on the battlefield, its trigger on the stack: 'Reveal from your hand - Reveal a card from your hand (up to one, or pass)', with Pass."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/EF-REVEAL--revealed--seat2.png",
+      "sha256": "b3d926065a64dbd40bb907a09701eedc3e318687f5ac8af4d05fd2e81f4b0ef8",
+      "seat": 2,
+      "line": "Seat 2 sees 'Revealed by Armored Kincaller' with the revealed Armored Kincaller (-> hand), the card marked with an eye in RudeLeft's hand; RudeLeft's life 23 (+3)."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/EF-REVEAL--after--seat1.png",
+      "sha256": "5945b86c2b0728900ecc8fb5130b6341f6614d768221de7fc6c37cb0da10bb05",
+      "seat": 1,
+      "line": "Seat 1 after the trigger: life 23 (+3 marker), the revealed Kincaller in hand carries the eye (revealed) mark."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -477,11 +717,24 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/EF-SHUFFLE--stack--seat1.png",
+      "sha256": "6630c30f3e43b36ba864f0a248593a7908e863b61cd490518e6d90a78637e891",
+      "seat": 1,
+      "line": "Seat 1: Elixir of Immortality's ability on the stack ('You gain 5 life. Shuffle Elixir of Immortality and your graveyard into their owner's library'), 'Pat's move - May respond to your Elixir of Immortality'."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/EF-SHUFFLE--after--seat1.png",
+      "sha256": "a2b027f3f8152c12a8b1cfba3be08dfd09f8ecd6cb3d0e8fe9f56a1231b51c4e",
+      "seat": 1,
+      "line": "After the ability: seat 1 at 25 life, the Elixir gone from the battlefield (shuffled in), library 82 after the next draw."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -510,14 +763,39 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/EF-SEARCH--question--seat1.png",
+      "sha256": "a8d1af93aeef0cd5894f1dd5062ca5468827aaaa0d6f4f1c8884832b0ab80725",
+      "seat": 1,
+      "line": "Seat 1, Demonic Tutor (real picture) resolving: 'Demonic Tutor: only you can see these - Search your library', 'Search 82 cards...', All / Spells / Lands filters, the library's cards in a grid."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/EF-SEARCH--question--seat2.png",
+      "sha256": "452cb85c26daccfff844d5e07cc3800224aa4f0e6a48ad0653f51abd1f1fd48d",
+      "seat": 2,
+      "line": "Seat 2 at the same moment: only Demonic Tutor on the stack, 'RudeLeft's move - Making a choice for their Demonic Tutor'; no library card shown. Stack note 'RudeLeft may respond' (G9-B3-D01)."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/EF-SEARCH--after--seat1.png",
+      "sha256": "2e122fd231a39e7f0b1260d3d7d4aa7833af6cf1429b6110762b92f249a6e83b",
+      "seat": 1,
+      "line": "After Demonic Tutor: seat 1's library 81, graveyard 1 (the Tutor), the found card in hand."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/EF-SEARCH--after--seat2.png",
+      "sha256": "4b847a9823e7f6ece1df115abd3ec2ad270d4d6a1e05e164c334c73ba955ebd0",
+      "seat": 2,
+      "line": "Seat 2's report 'RudeLeft - Demonic Tutor: Searched their library, putting a card into their hand, then shuffled' with one face-down card (-> hand): the found card is not named."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
-   "defectRef": null,
+   "defectRef": "G9-B3-D01",
    "notes": ""
   },
   "EF-TOKEN": {
@@ -547,11 +825,18 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/EF-TOKEN--after--seat1.png",
+      "sha256": "757ddcd881b9cee178428bae66dcbc692ab69f7124b8f95d55250e9d0adf89ae",
+      "seat": 1,
+      "line": "Seat 1 after History of Benalia's chapter I (the Saga, real picture, with lore counter 1 at the right): a 'Knight Token' 2/2 creature on the battlefield, summoning-sick."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -584,11 +869,18 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/EF-COPY-PERM--after--seat1.png",
+      "sha256": "354f7a656963b91e0082a8dd3181ae385ca8d3a37d474d188e3246e02bb1ae0a",
+      "seat": 1,
+      "line": "After Cackling Counterpart: two Grizzly Bears 2/2 on seat 1's battlefield, the new one summoning-sick with the copy sigil; Counterpart in the graveyard."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -617,11 +909,24 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/EF-CLONE--question--seat1.png",
+      "sha256": "e77b392688fc05a85ca15759fc76e451e9a2ed356acad212829fc55bfe07ba21",
+      "seat": 1,
+      "line": "RudeLeft's Clone on the stack with a 'Choose one' window: Choose a card, Hill Giant (Pat's) glowing as the only choice; turn 2 Main 1."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/EF-CLONE--after--seat1.png",
+      "sha256": "c28e88964ac1325d07d05cbeec8588b3faa550ccb697d0d55b0e11cde34f19ef",
+      "seat": 1,
+      "line": "After Clone resolves RudeLeft has a second Hill Giant 3/3 (summoning-sick zz, copy mark) under Pat's Hill Giant; Main 2."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -650,11 +955,24 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/EF-COPY-SPELL--question--seat1.png",
+      "sha256": "1f37b00a4aed949920d2cbffa0e14189a563c6f4ca33c4ad2285ebc0685789f0",
+      "seat": 1,
+      "line": "Stack: RudeLeft's Fiery Temper 'yours -> Pat' under Twincast 'yours -> your Fiery Temper' (Twincast a blank green block, no picture/name); 'Pat may respond'."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/EF-COPY-SPELL--after--seat1.png",
+      "sha256": "9becde99ec25bf41472f7000d479f96ebe64ed3b2578cf97727c43280f81b4b1",
+      "seat": 1,
+      "line": "After both resolve Pat is at 14 (two Fiery Tempers, 3 each), RudeLeft's graveyard 2; stack empty."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -683,11 +1001,24 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/EF-COUNTERSPELL--countering--seat1.png",
+      "sha256": "496fdbe177a9dff60cf92103c14ddb7a54427920d1fe6bf3db5c5280cd3ec45e",
+      "seat": 1,
+      "line": "Seat 1 in Pat's End step: Pat's Counterspell (real picture, red rim = theirs) 'Pat's -> your Fiery Temper' on top of RudeLeft's Fiery Temper 'yours -> Pat'; plaque 'Next: Pat's Counterspell, at your Fiery Temper / Your turn to respond'; Resolve and Let it all resolve offered."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/EF-COUNTERSPELL--after--seat1.png",
+      "sha256": "3d376ba8dfaf309cda95767c5fc815ab73d7f3da5595452059a4db0d38fef012",
+      "seat": 1,
+      "line": "After Counterspell resolves: Pat still 20, Fiery Temper in RudeLeft's graveyard (1) and Counterspell in Pat's (1); stack empty."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -716,11 +1047,24 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/EF-RETARGET--aimed--seat1.png",
+      "sha256": "e1e711aad64d4817d2ca771394df9f22ae3005634ba81b0541583f43e9fd0374",
+      "seat": 1,
+      "line": "Seat 1: Pat's Spellskite ability (red rim, purple placeholder, 'Ability: Change a target of target spell or ability to Spellskite') 'Pat's -> your Fiery Temper' over RudeLeft's Fiery Temper 'yours -> Pat'; plaque 'Next: Pat's ability, at your Fiery Temper / Your turn to respond'."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/EF-RETARGET--after--seat1.png",
+      "sha256": "cd4725faa6f94230762819b0e7a9fe87d5e85c69cfd6a4d32ff111cb1204b17f",
+      "seat": 1,
+      "line": "Seat 1's report 'Pat - Spellskite: Changed your Fiery Temper's target to Spellskite.' with Temper and Spellskite pictures; Pat still 20, Spellskite 0/4 survives."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -749,14 +1093,27 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/EF-PLAY--question--seat1.png",
+      "sha256": "7f98b43b0a9cfb502ce854ffc544930dce989756c19ca685c558f625bc5af8b6",
+      "seat": 1,
+      "line": "Seat 1, Invoke Calamity resolving: 'Invoke Calamity - Choose one - Choose a card to play', only 'Fiery Temper' offered. Stack note 'Pat may respond' while seat 1 itself is choosing (G9-B3-D01)."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/EF-PLAY--after--seat1.png",
+      "sha256": "b30e118e6c5d25709ec2cef97f5751383ba31aac5a88aa5ac6748454e38e6e44",
+      "seat": 1,
+      "line": "After playing Fiery Temper free: Pat 17 -> 14, seat 1's exile 3 (Calamity and the played cards), no mana spent beyond the Calamity."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
-   "defectRef": null,
+   "defectRef": "G9-B3-D01",
    "notes": " The recipe plays Invoke Calamity (picked: Creative Technique)."
   },
   "EF-EFFECT": {
@@ -787,10 +1144,10 @@
     "shots": []
    },
    "disposition": null,
-   "proposedDisposition": null,
+   "proposedDisposition": "partial-backlog",
    "decisionRef": null,
    "defectRef": null,
-   "notes": "Witness card set by hand to the state's source (Angel's Grace): lab_groups.witness_of writes '-' for a player fact, but check-group-witness.py files a player STATE under the card that gave it (a counter under '-')."
+   "notes": "Witness card set by hand to the state's source (Angel's Grace): lab_groups.witness_of writes '-' for a player fact, but check-group-witness.py files a player STATE under the card that gave it (a counter under '-').  Proposed partial-backlog: the Lab sees Angel's Grace's 'you can't lose this turn' effect, but nothing on the screen shows it (no badge, status or report); the player cannot tell it is in force. Owner to choose partial-backlog or a defect."
   },
   "EF-DELAYED": {
    "bg": "BG-110",
@@ -815,11 +1172,30 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/EF-DELAYED--stack--seat1.png",
+      "sha256": "ebd0ebd306224a67326338c5dc6ba81561f9a6d6d7c9858d05841db82844e094",
+      "seat": 1,
+      "line": "Turn 1 Main 1: RudeLeft's Blessed Wine on the stack (grey block, no picture/name; plaque 'Next: your Blessed Wine', 'Pat may respond'); RudeLeft 20, library 83."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/EF-DELAYED--next-turn--seat1.png",
+      "sha256": "af7c2f7f402898845200175dcdfb6ed2235b469e01819dd79297adbb2afc1445",
+      "seat": 1,
+      "line": "Turn 2 (Pat's) Main 1: RudeLeft at 21 and library 82 - the delayed 'draw at next upkeep' happened (the trigger itself is passed by the client and not shown on the stack)."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/EF-DELAYED--after--seat1.png",
+      "sha256": "2d43575ab087e07424c283bbd75e58c892026874d0568f2ed7a3a8ae2210e362",
+      "seat": 1,
+      "line": "Turn 2 Main 2: same result held - RudeLeft 21, library 82, graveyard 1 (Blessed Wine)."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": "indirect-showable",
    "decisionRef": null,
    "defectRef": null,
@@ -848,11 +1224,24 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/EF-REFLEXIVE--trigger--seat1.png",
+      "sha256": "3cb894072e226fd08e51a3b5e0dc9de169fe156fefdd3606bb01d6aa91f8b26e",
+      "seat": 1,
+      "line": "Seat 1 (in Pat's combat): Hypothesizzle's reflexive trigger on the stack, 'TRIGGER - When you do, Hypothesizzle deals 4 damage to target creature', 'yours -> Hill Giant', pointer over Pat's gold-edged Hill Giant; plaque 'Next: your trigger, at Hill Giant - Pat may respond'; seat 1's graveyard 2 (the spell and the discarded card)."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/EF-REFLEXIVE--after--seat1.png",
+      "sha256": "762583d3a47cc88c1fd30e05c743b34c7573239eaa4dfe370c18b609535dd298",
+      "seat": 1,
+      "line": "After the trigger: Pat's Hill Giant gone (Pat's graveyard 1); seat 1's graveyard 2."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -881,14 +1270,27 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/EF-COUNTERS-PUT--question--seat1.png",
+      "sha256": "64d9485c9fe8067f29c8585542958223398c723a66c7e38df09e3da4f3fd2cf2",
+      "seat": 1,
+      "line": "Harnessed Lightning resolving 'yours -> Hill Giant': window 'Pay how much energy? ... You have three energy' with -/3/+ and 'Pay three energy'; RudeLeft's counter chip shows 3 energy. Plaque still says 'Pat may respond' during the resolve-time question (G9-B3-D01)."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/EF-COUNTERS-PUT--after--seat1.png",
+      "sha256": "408b6a874250e6de231fead5caa5936da5b138134229a4c097fa9c64c2851187",
+      "seat": 1,
+      "line": "After paying: Hill Giant gone to Pat's graveyard (1), RudeLeft's energy chip gone (spent), Harnessed Lightning in RudeLeft's graveyard (1)."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
-   "defectRef": null,
+   "defectRef": "G9-B3-D01",
    "notes": " The recipe plays Harnessed Lightning (picked: Anafenza, Kin-Tree Spirit)."
   },
   "EF-COUNTERS-ALL": {
@@ -918,11 +1320,18 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/EF-COUNTERS-ALL--after--seat1.png",
+      "sha256": "5ce2d8af16059eef314d65b56b6d74fa73e1c5572c4b14d52c1420432a1b548c",
+      "seat": 1,
+      "line": "After Basri's Solidarity: Grizzly Bears 3/3 and Savannah Lions 3/2 on seat 1's battlefield, each with a green +1/+1 counter badge '1'; Solidarity in the graveyard."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -951,11 +1360,24 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/EF-COUNTERS-REMOVE--question--seat1.png",
+      "sha256": "2ffbfeaefce7c5808a188e0755963988d15687d3e61f223300f62cb2604eab98",
+      "seat": 1,
+      "line": "Seat 1, Price of Betrayal resolving at its own Servant of the Scale (1/1 with a +1/+1 counter badge '1', arrow above it): 'Price of Betrayal - Choose a number', stepper at 1, 'None', 'Choose 1'; plaque 'Next: your Price of Betrayal, at Servant of the Scale'."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/EF-COUNTERS-REMOVE--after--seat1.png",
+      "sha256": "429577a934d7398d50abd1e81ed8101c34430cc2e157861218dc8da05b768727",
+      "seat": 1,
+      "line": "After removing the counter: Servant of the Scale gone (0/0) from the battlefield, seat 1's graveyard 2 (Servant and Price of Betrayal)."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -988,11 +1410,18 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/EF-COUNTERS-MOVE--after--seat1.png",
+      "sha256": "f2103fb1c158a41daea670514392d67bcb7af5a040e011b27958dbf7f050932f",
+      "seat": 1,
+      "line": "After Fate Transfer: Grizzly Bears 3/3 with the moved +1/+1 counter badge '1'; Servant of the Scale (now 0/0) died, graveyard 2, and its death trigger asks 'Servant of the Scale - Choose a target'."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -1025,11 +1454,18 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/EF-COUNTERS-MULTIPLY--after--seat1.png",
+      "sha256": "9973c4da6ca7960da54222da70d2b8214c1fa4a3b5a91937310b40dcada56dca",
+      "seat": 1,
+      "line": "After Invigorating Surge: RudeLeft's Grizzly Bears shows a green +1/+1 counter chip '2' and reads 4/4; Surge in graveyard (1)."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -1058,14 +1494,27 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/EF-PROLIFERATE--question--seat1.png",
+      "sha256": "cd866f30febf75356ac8477f90e75170847d77f5c75377c92437959a02d9ee4e",
+      "seat": 1,
+      "line": "Seat 1, Contagion Clasp's ability (real picture) resolving: 'Contagion Clasp - Choose from these - ... for proliferate (up to one, or pass)', Pat's Hill Giant 2/2 with a -1/-1 badge '1' offered (gold edge). Plaque 'Pat may respond' while seat 1 chooses (G9-B3-D01)."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/EF-PROLIFERATE--after--seat1.png",
+      "sha256": "8e2888be296c3b72b7783560f52e40dc591e20c31fd536ff542e486b35bda25a",
+      "seat": 1,
+      "line": "After proliferate: Hill Giant 1/1 with the -1/-1 badge now '2'; Contagion Clasp tapped on seat 1's side."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
-   "defectRef": null,
+   "defectRef": "G9-B3-D01",
    "notes": " The recipe plays Grim Affliction (picked: Contagion Clasp). The recipe plays Contagion Clasp (picked: Grim Affliction)."
   },
   "EF-TIMETRAVEL": {
@@ -1091,11 +1540,24 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/EF-TIMETRAVEL--question--seat1.png",
+      "sha256": "f6798c5b6445b511eb89b95ab80100e96e1aa7e8f7db38f20cbb0c09e55ba282",
+      "seat": 1,
+      "line": "Seat 1, All of History, All at Once resolving (two stack cards, colour blocks): 'Choose from these - Choose a card (up to one, or pass)', Chronozoa (time-counter badge '3') offered with a gold edge."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/EF-TIMETRAVEL--after--seat1.png",
+      "sha256": "e7f1fa73cb04810249982e2f8efd39dd34918dc73f3261c5bfacbd595706e471",
+      "seat": 1,
+      "line": "After time travel: Chronozoa's time-counter badge reads '5' (was 3); stack empty, graveyard 1."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -1124,11 +1586,24 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/EF-DAMAGE--aimed--seat1.png",
+      "sha256": "7c51251e7b92c253a328a207e391c1c7a1a4b71b9fd16c2aad450f9cbe11ca0d",
+      "seat": 1,
+      "line": "Seat 1: Fiery Temper (real picture) on the stack, 'yours -> Pat', pointer over Pat's life shield; plaque 'Next: your Fiery Temper, at Pat - Pat may respond' and side panel 'Pat's move - May respond' agree (Pat holds priority here)."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/EF-DAMAGE--after--seat1.png",
+      "sha256": "eed2a26a0fe2649ef9ce960a5c49b2bfd82dc3fb4a5172a1d20aa529783b5406",
+      "seat": 1,
+      "line": "After Fiery Temper resolved: Pat's life 20 -> 17, seat 1's graveyard 1, stack empty."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -1157,11 +1632,24 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/EF-DAMAGE-ALL--stack--seat1.png",
+      "sha256": "d2042ddcb4c3240a510a7079656af9af60dd623ad6c1eb023bc9f07310296602",
+      "seat": 1,
+      "line": "Seat 1: Pyroclasm on the stack (colour block, no picture), plaque 'Next: your Pyroclasm - Pat may respond', side panel 'Pat's move - May respond to your Pyroclasm'; Pat's Hill Giant 3/3 undamaged."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/EF-DAMAGE-ALL--after--seat1.png",
+      "sha256": "911c7bec46eb912fa14880864e4588d7d93d4af9a4c9c7fc1dfa90f58996de9a",
+      "seat": 1,
+      "line": "After Pyroclasm: Hill Giant reads 3/1 with the toughness in red (2 damage marked); seat 1's graveyard 1."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -1190,11 +1678,24 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/EF-FIGHT--aimed--seat1.png",
+      "sha256": "2afe250d30862a07ca4a91f331385a6f08e95cd1716bc216dacfd05133630dc4",
+      "seat": 1,
+      "line": "Seat 1: Prey Upon (real picture) on the stack, 'yours -> Hill Giant (and ...', pointers over seat 1's Hill Giant and Pat's Grizzly Bears (both gold-edged); plaque 'at Hill Giant (and one more) - Pat may respond'."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/EF-FIGHT--after--seat1.png",
+      "sha256": "c043f9e3bb1e9564525bdc930879db42c17d86b60061aa5dbdbf19a3c37129ab",
+      "seat": 1,
+      "line": "After the fight: Grizzly Bears gone (Pat's graveyard 1), Hill Giant 3/1 with toughness in red (2 damage), seat 1's graveyard 1."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -1223,11 +1724,24 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/EF-PREVENT--aimed--seat1.png",
+      "sha256": "261dc6a6628f6a44beefba939ac49bd92a9c67123b648f57bce69ebc0fa3eb6b",
+      "seat": 1,
+      "line": "Turn 1 Main 1: RudeLeft's Healing Salve on the stack 'yours -> Grizzly Bears', chosen mode 'Prevent the next 3 damage...' marked, the life mode struck through; Bears marked as target."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/EF-PREVENT--after--seat1.png",
+      "sha256": "d7a783130162081a0048fdde0541ab07624c89d1bef4d1cb7c6e27e47e1a3d8d",
+      "seat": 1,
+      "line": "After Salve resolves: RudeLeft's Grizzly Bears carries a shield (prevention) badge; Salve in graveyard (1)."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -1260,11 +1774,18 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/EF-REGEN--after--seat1.png",
+      "sha256": "e4b9c0948f7623484a2a62a10651c0ebc9b7411fd8471a955cd2a8f4726e1318",
+      "seat": 1,
+      "line": "After River Boa's ability (real picture, turn 1 main 1): the Boa shows its islandwalk sigil and a regeneration-shield sigil below it; Forest tapped."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -1293,11 +1814,24 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/EF-LIFE-GAIN--stack--seat1.png",
+      "sha256": "d662dac77d75ce6b1931b22b2f8df532d184307ddddb9d36215949ddb5c1162a",
+      "seat": 1,
+      "line": "Seat 1: Renewed Faith (real picture, 'You gain 6 life') on the stack, plaque 'Pat may respond', side panel 'Pat's move - May respond to your Renewed Faith'; seat 1 at 20."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/EF-LIFE-GAIN--after--seat1.png",
+      "sha256": "964678d8aaee2066e6533011d00067f233afa90176a3fa459a7235408eb2ef15",
+      "seat": 1,
+      "line": "After Renewed Faith: seat 1's life shield 26, its gained-this-turn mark '+6'; graveyard 1."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -1326,11 +1860,24 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/EF-LIFE-LOSE--stack--seat1.png",
+      "sha256": "aae8db910f735c9577fadda2613c65bec0df85ee6ec2ab8d25363e00bc977a2f",
+      "seat": 1,
+      "line": "Seat 1: Gray Merchant of Asphodel (real picture) on the stack as a creature spell, plaque 'Pat may respond', side panel 'Pat's move - May respond'; both at 20."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/EF-LIFE-LOSE--after--seat1.png",
+      "sha256": "9cce74ea30c5b1a23bfd313143d6b652a036b050136ce20ee424c064d2cb396d",
+      "seat": 1,
+      "line": "After the Merchant's enter trigger: Pat 20 -> 18, seat 1 20 -> 22 with '+2' gained; the Merchant 2/4 on the battlefield, summoning-sick. The trigger itself was not caught on the stack."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -1359,11 +1906,24 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/EF-LIFE-SET--stack--seat1.png",
+      "sha256": "08ceaf226df4032ecb8bd43e048a29f1411307b58f250e63a9aac161802d6aea",
+      "seat": 1,
+      "line": "Turn 2 Main 1: Pat at 17 after Fiery Temper; RudeLeft's Repay in Kind on the stack (purple block, no picture/name), plaque 'Next: your Repay in Kind'; RudeLeft 20."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/EF-LIFE-SET--after--seat1.png",
+      "sha256": "10668c2965b01b83b5fde83202a2030626d2dbb9884beb308b79f217abc85dc4",
+      "seat": 1,
+      "line": "After Repay in Kind: RudeLeft's life set to 17 (Pat's lowest), Pat stays 17; graveyard 2."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -1392,11 +1952,18 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/EF-POISON--after--seat1.png",
+      "sha256": "475df9d967410598d40ac4455660034e94965e0cbb04e30d5750c1ec1704f4c4",
+      "seat": 1,
+      "line": "After Prologue to Phyresis: Pat's green poison drop '1' at the lower left of Pat's life shield; seat 1's graveyard 1."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -1425,11 +1992,24 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/EF-DESTROY--aimed--seat1.png",
+      "sha256": "e72a3610f7d70ab1ce588a64b3fbea327b464d6be17242553eb647505a13ee93",
+      "seat": 1,
+      "line": "Seat 1 (in Pat's combat): Abrupt Decay (real picture) on the stack, 'yours -> Grizzly Bears', pointer over Pat's gold-edged Bears; plaque 'at Grizzly Bears - Pat may respond'; a gold mark sits over the card's 'can't be countered' line."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/EF-DESTROY--after--seat1.png",
+      "sha256": "ca4edc7dbe0d829c0325bd5d28f4129dd408bb391e91f4f538ec43ea9827ee45",
+      "seat": 1,
+      "line": "After Abrupt Decay: Grizzly Bears gone from Pat's battlefield, Pat's graveyard 1, seat 1's graveyard 1."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -1458,11 +2038,24 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/EF-DESTROY-ALL--stack--seat1.png",
+      "sha256": "9a088514565f1ed5f63fb3df67f687a6a2567f039b6205d44eb6d0c0d0460172",
+      "seat": 1,
+      "line": "Seat 1: Wrath of God (real picture) on the stack, plaque 'Pat may respond', side panel 'Pat's move - May respond'; Pat's Hill Giant 3/3 and seat 1's Grizzly Bears 2/2 still on the battlefield."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/EF-DESTROY-ALL--after--seat1.png",
+      "sha256": "6dd25462eed320d4671bc94f086293c70d5355de21a3bfcb8656cb7131261fff",
+      "seat": 1,
+      "line": "After Wrath of God: both creatures gone; Pat's graveyard 1 (Giant), seat 1's graveyard 2 (Bears and Wrath)."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -1491,11 +2084,24 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/EF-SAC--question--seat1.png",
+      "sha256": "ad06892d96d466f11ce93728d80c6f0c414573f12c7749f0a9a68dc30e7fd9fc",
+      "seat": 1,
+      "line": "Seat 1, Innocent Blood resolving: 'Choose what to sacrifice - Innocent Blood: sacrifice a creature - choose one of yours', seat 1's Grizzly Bears and Savannah Lions gold-edged; plaque 'Next: your Innocent Blood' (no 'may respond' line here)."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/EF-SAC--after--seat1.png",
+      "sha256": "a8ee64d66ea241b20a7f9e4740feaa0f3d7bffee9e75942a843a7f46f8ea41b9",
+      "seat": 1,
+      "line": "After the sacrifices: seat 1 keeps only Savannah Lions (graveyard 2: Bears and Innocent Blood); Pat's Hill Giant gone (Pat's graveyard 1)."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -1524,11 +2130,24 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/EF-SAC-ALL--stack--seat1.png",
+      "sha256": "fa6a0e3be6ec3b83f9b64eccfb26ca4019d0daccbcc422a44034b2e17915880e",
+      "seat": 1,
+      "line": "Seat 1: Living Death (real picture) on the stack, plaque 'Pat may respond', side panel 'Pat's move - May respond'; Pat's Hill Giant and seat 1's Grizzly Bears on the battlefield, both graveyards empty."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/EF-SAC-ALL--after--seat1.png",
+      "sha256": "028622c5eb26fb512eccdfec11b5616af572dc667e67cf746d770cce9116a4eb",
+      "seat": 1,
+      "line": "After Living Death: both creatures sacrificed (no creature cards were in the graveyards to return); Pat's graveyard 1, seat 1's graveyard 2."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -1561,11 +2180,18 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/EF-TAP--after--seat1.png",
+      "sha256": "d1cf8caa7d4c32128727fa574361cb9a176dd27820cd10ef5e053a30c317b849",
+      "seat": 1,
+      "line": "After playing Dismal Backwater: the land sits turned (tapped, untap mark showing) on seat 1's battlefield; its gain-1 trigger resolved: seat 1 at 21 with '+1'."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -1594,11 +2220,24 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/EF-TAP-CHOICE--question--seat1.png",
+      "sha256": "0574d72791c4dcf679a6d68fd2cfa81b3cee4bda69f91f4d44e089ffd73d49f7",
+      "seat": 1,
+      "line": "Seat 1, Twiddle resolving at Pat's Hill Giant: 'Hill Giant - Tap or untap - Tap or untap Hill Giant?' with 'Tap' and 'Untap' buttons and the Giant's small picture; plaque 'Next: your Twiddle, at Hill Giant' (no 'may respond' line)."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/EF-TAP-CHOICE--after--seat1.png",
+      "sha256": "65d7eda6855e57735b8c6151070ba90f32eebb3f4a71caa153c3e3c3282f8dbe",
+      "seat": 1,
+      "line": "After 'Tap': Pat's Hill Giant turned and dimmed with the tapped mark; seat 1's graveyard 1."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -1627,11 +2266,24 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/EF-PHASE-OUT--after--seat1.png",
+      "sha256": "6f837733d6f17d666ba55506eaabea42646f9b6796d0b42aeed7753857daf4de",
+      "seat": 1,
+      "line": "Seat 1 after Teferi's Protection (turn 2 Main 1): Grizzly Bears and the Plains drawn faded/ghosted with a phased-out badge; two status badges over RudeLeft's life (protection, life can't change); Protection in exile (1)."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/EF-PHASE-OUT--after--seat2.png",
+      "sha256": "df234a5f0a58bc28af5aa86cad23cf2d5fb13797829149ac9923839273ce0498",
+      "seat": 2,
+      "line": "Seat 2's report 'RudeLeft - Teferi's Protection: RudeLeft's permanents phased out until RudeLeft's next turn. RudeLeft's life can't change.' with Bears + 3 Plains pictures; the Bears shows faded with the phased-out badge; badges over RudeLeft's life."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -1660,11 +2312,24 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/EF-PUMP--aimed--seat1.png",
+      "sha256": "f54cd430850629dbdfc0521f2e47d15e7d2b34b5df2f3c237b480151c2f56c13",
+      "seat": 1,
+      "line": "Seat 1 (in Pat's combat): Dismember (real picture) on the stack, 'yours -> Hill Giant', pointer over Pat's gold-edged Hill Giant 3/3; plaque 'at Hill Giant - Pat may respond'."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/EF-PUMP--after--seat1.png",
+      "sha256": "69b9b30f17024f226f2706ba096f499cd384e024734a129c6f2e81971ab1da1b",
+      "seat": 1,
+      "line": "After Dismember (-5/-5): Hill Giant gone, Pat's graveyard 1, seat 1's graveyard 1."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -1693,11 +2358,24 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/EF-PUMP-ALL--stack--seat1.png",
+      "sha256": "3d10e3991cd01ace049c587d0851012ffaacc94ae7f28a6faefd5593ef96bc7f",
+      "seat": 1,
+      "line": "Seat 1: Inspired Charge on the stack (colour block, no picture), plaque 'Pat may respond'; Grizzly Bears 2/2 and Savannah Lions 2/1."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/EF-PUMP-ALL--after--seat1.png",
+      "sha256": "2c3de6d40156c8e0eb7787ab78a73bf00c688555482ad6eb754ba73cf83bc6d0",
+      "seat": 1,
+      "line": "After Inspired Charge (+2/+1): Grizzly Bears 4/3 and Savannah Lions 4/2; seat 1's graveyard 1."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -1726,11 +2404,24 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/EF-DEBUFF--stack--seat1.png",
+      "sha256": "b73b19644bfa30070963350932553ab9194d7b227f92fa1dd152395cee5ccb57",
+      "seat": 1,
+      "line": "Seat 1: Canopy Claws on the stack (olive block, no picture/name) 'yours -> Wind Drake'; Pat's Wind Drake marked as the target and showing its flying sigil."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/EF-DEBUFF--after--seat1.png",
+      "sha256": "2e6ed294813d2812402f28c1dde351d7e49f4c2ff5473e0c6023b593430c5e3c",
+      "seat": 1,
+      "line": "After Canopy Claws: Pat's Wind Drake no longer shows the flying sigil; Claws flying to RudeLeft's graveyard (1)."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -1759,11 +2450,24 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/EF-ANIMATE--stack--seat1.png",
+      "sha256": "7b5a9e77927bc1c62fbabea81180cfa6266557e6b9cb432001baed58a61c139b",
+      "seat": 1,
+      "line": "Seat 1: Mutavault's ability on the stack ('has base power and toughness 2/2 and becomes a creature until end of turn'), plaque 'Next: your ability - Pat may respond'; Mutavault still a land in the land row."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/EF-ANIMATE--after--seat1.png",
+      "sha256": "0c9b9a66816d3a7c079127c79a417a8ad4873075d45a6fdef20c70b54deb8240",
+      "seat": 1,
+      "line": "After the ability: Mutavault moved to the creature row as '2/2 Creature Land', tapped (it paid its own {1})."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -1792,14 +2496,27 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/EF-TEXT--question--seat1.png",
+      "sha256": "2870585b9698a17b1163f3a77ff39c69eda4edc962ae69cb69abaea3d872030d",
+      "seat": 1,
+      "line": "Seat 1 resolving Mind Bend (real picture) 'yours -> Wind Drake' in Pat's combat: window 'Choose what it does - Change color / Change type'; plaque 'Pat may respond' during the resolve-time question (G9-B3-D01)."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/EF-TEXT--after--seat1.png",
+      "sha256": "46f11d154706f300db7a895025856df3e197932f23fcf79c463148b25f7a274b",
+      "seat": 1,
+      "line": "After Mind Bend: Wind Drake unchanged on screen (its text has no colour word to swap, so nothing visible changes and no text-changed mark); Mind Bend in RudeLeft's graveyard (1)."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
-   "defectRef": null,
+   "defectRef": "G9-B3-D01",
    "notes": ""
   },
   "EF-PERPETUAL": {
@@ -1825,15 +2542,28 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/EF-PERPETUAL--stack--seat1.png",
+      "sha256": "52bf5f03955ce161b79fad26765bb3437eeb346e3d6fc4b1ec1727318061e15d",
+      "seat": 1,
+      "line": "Seat 1: Davriel's Withering on the stack (lime block, no picture/name) 'yours -> Hill Giant'; Pat's Hill Giant 3/3 marked as target."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/EF-PERPETUAL--after--seat1.png",
+      "sha256": "607dda2284c47526bb59d9ddc3f271f4a57cbee74c7db7a3466f3e9df8bfc20d",
+      "seat": 1,
+      "line": "After Davriel's Withering: Pat's Hill Giant reads 2/1, but nothing marks the change as perpetual (no badge or note) - looks like an ordinary until-end-of-turn shrink."
+     }
+    ]
    },
    "disposition": null,
    "proposedDisposition": "partial-backlog",
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": "Proposed partial-backlog: the screen shows the new 2/1 but no perpetual mark, so a player cannot tell it lasts in every zone; the Lab sees it. Until a perpetual mark exists the screen half is partial."
   },
   "EF-TRANSFORM": {
    "bg": "BG-149",
@@ -1858,11 +2588,24 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/EF-TRANSFORM--stack--seat1.png",
+      "sha256": "a264af6e6c7fbd42ee7d1772f760373222206e3672e347b8cc492c1af6df6fc3",
+      "seat": 1,
+      "line": "Seat 1 turn 2 upkeep: Delver of Secrets' trigger on the stack with its real picture and full text ('...transform Delver of Secrets'); Delver 1/1 on the battlefield; 'Pat may respond' (priority, correct)."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/EF-TRANSFORM--after--seat1.png",
+      "sha256": "71c6b7b59fc118ceffcabfb295bd803cb5964d8d3d1c9eb78f858342fb23669b",
+      "seat": 1,
+      "line": "After the revealed instant: the same card now reads 'Insectile Aberration' 3/2 with flying - transformed; its back face shows the no-picture mark (the test pictures carry front faces only)."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -1891,11 +2634,18 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/EF-FLIP--after--seat1.png",
+      "sha256": "0183d522d396b902d4bd7e89426270ebb92433a7b2577f5435ea2a7f3d7f5434",
+      "seat": 1,
+      "line": "After Akki Lavarunner hit Pat (19): the card now reads 'Tok-Tok, Volcano Born' 2/2 Legendary Creature, tapped from attacking, with a protection sigil; the flipped face shows a dark empty frame (no picture)."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -1924,11 +2674,30 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/EF-FACE-UP--aimed--seat1.png",
+      "sha256": "86883cd2de0285351b86d9e22bc60785edb2c187fc6cfa401b063386f30159e0",
+      "seat": 1,
+      "line": "Seat 1: Skirk Alarmist's ability on the stack 'yours -> Exalted Angel', text 'Turn Face-down card (H4) face up...'; the owner sees the face-down 2/2 named Exalted Angel, marked as the target."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/EF-FACE-UP--aimed--seat2.png",
+      "sha256": "35128e9ff673b7b78342c190e10ffe884e0f4c6fe828c83bfe4195d63d6b57b9",
+      "seat": 2,
+      "line": "Seat 2 (Pat), same moment: the arrow reads 'RudeLeft's -> Face-down', the card shows only the back and '2/2 face down', plaque 'at Face-down' - the name stays hidden from the opponent."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/EF-FACE-UP--after--seat1.png",
+      "sha256": "c712b3f5a4be17856df99e71d8cd32b1260888df7978d6021dd3eb7a9b1ffaf8",
+      "seat": 1,
+      "line": "After it resolved: the card is face up as Exalted Angel 4/5 with flying (colour block, summoning-sick mark)."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -1957,11 +2726,30 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/EF-FACE-DOWN--stack--seat1.png",
+      "sha256": "333fd1a122eafb8f79c68a72adb177883e1534bf4057fa865ef2dc5a9ef01836",
+      "seat": 1,
+      "line": "Seat 1: Soul Summons on the stack (green block, no picture/name), 'Pat may respond' (priority, correct)."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/EF-FACE-DOWN--after--seat1.png",
+      "sha256": "13ffc561d67bf5b356f802c472574ff6d6856ba2d87908396c02c2ea0560059e",
+      "seat": 1,
+      "line": "After Soul Summons (manifest): seat 1 sees a face-down 2/2 whose header names its card, Grizzly Bears, in italics (owner only)."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/EF-FACE-DOWN--after--seat2.png",
+      "sha256": "361f979a6c723137ce062f0cb5925048a33843ffcb6a5c1b729a0d232df33781",
+      "seat": 2,
+      "line": "Seat 2 (Pat), same moment: RudeLeft's card shows only the card back and '2/2 face down', no name - hidden from the opponent."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -1990,11 +2778,18 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/EF-MELD--after--seat1.png",
+      "sha256": "b11db0e5e89203179b891ed100ceb76f679a527d062b83a5ddb97da732161fb9",
+      "seat": 1,
+      "line": "Seat 1 turn 2 cleanup: Gisela and Bruna are gone and one card 'Brisela, Voice of Nightmares' 9/10 legendary with flying stands in their place - melded; the melded face shows the no-picture mark (front-face test pictures)."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -2027,11 +2822,18 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/EF-CONTROL--after--seat1.png",
+      "sha256": "1cfd6612af1daa10eaa862548c4a6bb555696004d7b9c079b91d35e6e4099bb0",
+      "seat": 1,
+      "line": "After Act of Treason: Pat's Hill Giant now on RudeLeft's side with a borrowed (swap-arrows) badge and a haste (lightning) sigil; Act of Treason in graveyard (1)."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -2060,11 +2862,18 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/EF-CONTROL-PLAYER--controlling--seat1.png",
+      "sha256": "e1b9399d319e6b4df07b284b8e00912f9f1a94a8c43c470d013ec21ee1dea584",
+      "seat": 1,
+      "line": "Seat 1 during Pat's turn 2: window 'Playing for Pat' lists Pat's choices (Reconnaissance, Island - Play land, Grizzly Bears...), Pat's hand shown face up at the top, Pat's panel framed with the controller mark; Mindslaver in RudeLeft's graveyard (1)."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -2097,11 +2906,18 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/EF-ATTACH--after--seat1.png",
+      "sha256": "424151836f8a35f441072f85e7f91f06253968c5ff296218b6a295a7b7cc4e24",
+      "seat": 1,
+      "line": "After Brass Squire's ability: Bonesplitter shown as a tab tucked behind Grizzly Bears, which reads 4/2; Brass Squire tapped."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -2130,11 +2946,18 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/EF-TURNS--extra--seat2.png",
+      "sha256": "438c18a0165f92ecd3441bbd4bbae98ad2ee55195e12af9e6f140389f42e07bc",
+      "seat": 2,
+      "line": "Seat 2 (Pat) in turn 3: report 'RudeLeft - Time Warp: Extra turn: this is RudeLeft's turn again.' with Time Warp '-> graveyard'; turn tracker 'Turn 3, opponent's turn', 'RudeLeft's move'."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -2171,7 +2994,7 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": " The recipe plays Reconnaissance (picked: Fog Patch)."
+   "notes": "The recipe plays Reconnaissance (picked: Fog Patch).  Screen half open: the real client passes the declare-attackers priority by itself, so the live driver never gets to activate Reconnaissance with Grizzly Bears attacking (stuck at that step twice); needs a driver way to hold priority in combat."
   },
   "EF-MUST-BLOCK": {
    "bg": "BG-159",
@@ -2196,15 +3019,28 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/EF-MUST-BLOCK--aimed--seat1.png",
+      "sha256": "ff705dc9acf2b38d9a2bc940116fa190d0f7fed14770f58deaf24156029baf35",
+      "seat": 1,
+      "line": "Seat 1: Hunt Down on the stack (rose block, no picture/name) 'yours -> Wind Drake (and one more)', plaque 'at Wind Drake (and one more)'; Wind Drake and Grizzly Bears both marked as targets."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/EF-MUST-BLOCK--after--seat1.png",
+      "sha256": "57b3a6568aaf16a630ca37d74132ccfb8ae93743a1d96d7f01d0a94990c15dc1",
+      "seat": 1,
+      "line": "After Hunt Down: Wind Drake and Grizzly Bears unchanged - nothing marks that the Drake must block the Bears this turn (no badge or status)."
+     }
+    ]
    },
    "disposition": null,
-   "proposedDisposition": null,
+   "proposedDisposition": "partial-backlog",
    "decisionRef": null,
    "defectRef": null,
-   "notes": " The recipe plays Hunt Down (picked: Maraleaf Rider)."
+   "notes": " The recipe plays Hunt Down (picked: Maraleaf Rider).  Proposed partial-backlog: after Hunt Down nothing on the screen marks that Wind Drake must block Grizzly Bears this turn; the Lab sees the requirement. The stack and its two targets show."
   },
   "EF-MANA-FIXED": {
    "bg": "BG-160",
@@ -2229,11 +3065,30 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/EF-MANA-FIXED--cast--seat1.png",
+      "sha256": "1583cd54404c6fdfb8f1858b8f4a58799fffdc13bfd98c69522c6cdd40d071d4",
+      "seat": 1,
+      "line": "Seat 1 casting Dark Ritual (teal block, no picture/name): 'Pay the mana' window, the cost's black pip shown under the card, Swamp glowing as the source; 'Cancel Dark Ritual' offered."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/EF-MANA-FIXED--paying--seat1.png",
+      "sha256": "6d3146ccb9fcbe06b3f5f0029790c5e84780c92ffef6cb2f750e5975429737f1",
+      "seat": 1,
+      "line": "Seat 1 paying for Phyrexian Rager with Dark Ritual's mana: the pool chip reads 3 black, window line 'Use [B] you already made (three left)'; Ritual in graveyard (1)."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/EF-MANA-FIXED--after--seat1.png",
+      "sha256": "c4e932ab0c0d4c0c24d1d6e143af7a87a143651075859f81d023a669b1f581e0",
+      "seat": 1,
+      "line": "Phyrexian Rager resolving after being paid from the pool (pool chip gone); plaque 'Next: your Phyrexian Rager / Resolving. Nobody can respond.'"
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -2262,11 +3117,24 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/EF-MANA-CHOICE--question--seat1.png",
+      "sha256": "ebc2398b857c8d279c604de89a3be421713d7c7c344bd5167d33720991365dc5",
+      "seat": 1,
+      "line": "Seat 1 resolving Manamorphose (green block, no picture/name): window 'Choose the mana's colors - First of two mana from Manamorphose: which color?' with the five colour symbols; plaque has no 'may respond' line here."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/EF-MANA-CHOICE--after--seat1.png",
+      "sha256": "7eb93a273267b5a13f17df172e106966654be11103192877eabd0a862e9758c0",
+      "seat": 1,
+      "line": "After Manamorphose: RudeLeft's mana pool chip shows 2 white; drew a card (library 50), Manamorphose in graveyard (1)."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -2295,11 +3163,24 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/EF-MANA-OTHER--question--seat1.png",
+      "sha256": "200f2fd3c2751a6d33bf24fbf3ce6c9bed6223ab2fa7664cfb03f3b1ebcbe772",
+      "seat": 1,
+      "line": "Seat 1 tapped Exotic Orchard: window 'Choose a color - Choose which mana to make' offers exactly blue and green, the colours Pat's Island and Forest could make."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/EF-MANA-OTHER--after--seat1.png",
+      "sha256": "e4975500f30a51c1e421ac5bc347e4e80c7c301a467da64d69ca0a65eddf41d3",
+      "seat": 1,
+      "line": "After choosing blue: RudeLeft's mana pool chip shows 1 blue from Exotic Orchard."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -2328,11 +3209,18 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/EF-GAME-END--trigger--seat1.png",
+      "sha256": "a1a263b5b1040f4900b2f90124508c066bf33c33bb6e9b5c689e4dbf7b4a4c70",
+      "seat": 1,
+      "line": "Turn 2 combat damage: Phage the Untouchable hit Pat (16); its trigger on the stack with the real picture and text 'Whenever Phage deals combat damage to a player, that player loses the game'; Pat may respond (priority, correct here)."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -2361,11 +3249,24 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/EF-RESTART--stack--seat1.png",
+      "sha256": "1924d3bc2ef9315c9907834e4e8e819c131e5f5964c8efeae13aac1dd1bc873a",
+      "seat": 1,
+      "line": "Seat 1: Karn Liberated's +4 on the stack with its real picture, 'yours -> Pat', text 'Pat exiles from their hand'; Karn on the battlefield."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/EF-RESTART--restarted--seat2.png",
+      "sha256": "6ff8815f926b146642df668ee0a4982810e2e636c2c889c7f9affeeb59d87770",
+      "seat": 2,
+      "line": "Seat 2 (Pat) after Karn's -14: report 'RudeLeft - Karn Liberated: Restarted the game. This is game 2.' with Karn's picture; header 'Before the game', both libraries refilling (60 +8, 59 +), RudeLeft 'Choosing their opening hand'."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -2394,11 +3295,18 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/EF-MONARCH--after--seat1.png",
+      "sha256": "8ba5fcaa2da2a45d27a56fe0f6a3426416776af21cfcdc2619856b621f560c6f",
+      "seat": 1,
+      "line": "After Palace Jailer: a crown sits on RudeLeft's portrait (the monarch); Hill Giant is held under Palace Jailer as a side tab and Pat's exile reads 1."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -2427,11 +3335,30 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/EF-INITIATIVE--question--seat1.png",
+      "sha256": "bf6a79e397b09a42037633eba779f8012675cf3559fcbd3fdc85f068467adb62",
+      "seat": 1,
+      "line": "Seat 1 takes the initiative: Undercity's 'Search your library' window ('only you can see these') lists the five basic lands; the Undercity trigger on the stack; the dungeon chip and initiative mark by RudeLeft's portrait."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/EF-INITIATIVE--after--seat1.png",
+      "sha256": "9d754702ea258affb6eb11c77534d769325fd778cb941e2dc626b57d8a7bbaab",
+      "seat": 1,
+      "line": "After the search: RudeLeft keeps the initiative mark on his portrait, the Undercity track chip shows the first room, library 48; Forest in hand."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/EF-INITIATIVE--after--seat2.png",
+      "sha256": "927de5c4a77f001285ad4d9a7c102320a76d204307d7e29d4b04fac4517494de",
+      "seat": 2,
+      "line": "Seat 2 (Pat): report 'RudeLeft - Undercity: Searched their library, putting a Forest into their hand, then shuffled' with the revealed Forest; initiative mark and dungeon chip on RudeLeft's side."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -2460,11 +3387,24 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/EF-RING--question--seat1.png",
+      "sha256": "3abd4673f7ede7f8bea12ab45c917b8452a3e6d28e827730617ddf4adc699e1b",
+      "seat": 1,
+      "line": "Seat 1 upkeep: Call of the Ring's trigger with real picture on the stack, window 'Choose one - Choose your Ring-bearer', Grizzly Bears lit as the only choice; plaque 'Next: your trigger' (no 'may respond' here)."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/EF-RING--after--seat1.png",
+      "sha256": "4e130fac7a22ebb4dc0704903420e45f46a8f4425dad067b376fd526fb79928b",
+      "seat": 1,
+      "line": "After the Ring tempted seat 1: Grizzly Bears carries the Ring mark (Ring-bearer), the Ring chip by RudeLeft reads level 1; he paid 2 life (18) and drew (library 50)."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -2493,11 +3433,24 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/EF-DAYNIGHT--stack--seat1.png",
+      "sha256": "9056aa6045eadbc16e698825eb39a80e73b0d8682633ccf48dbd4d5249cb9ded",
+      "seat": 1,
+      "line": "Seat 1: Brimstone Vandal on the stack (orange block, no picture/name), 'Pat may respond'; turn header 'TURN 1' with no day/night yet."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/EF-DAYNIGHT--after--seat1.png",
+      "sha256": "eedb2cc3ea6b5450018ec81532bc8245abaff37b81a9c06adcb8316581a4c22a",
+      "seat": 1,
+      "line": "After Brimstone Vandal entered: the turn header now reads 'TURN 1 - DAY' with a sun disc - it became day."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -2530,7 +3483,7 @@
    "proposedDisposition": "partial-backlog",
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": "Proposed partial-backlog: Start your engines!/speed (BG-169) has no Lab recipe - the Lab cannot raise speed in a scripted game and the screen has no speed display yet."
   },
   "EF-VENTURE": {
    "bg": "BG-170",
@@ -2555,11 +3508,24 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/EF-VENTURE--question--seat1.png",
+      "sha256": "6731bebeeed4dd3770e71a63c8b06dab15546373035a45d900e445244fd29e21",
+      "seat": 1,
+      "line": "Seat 1: Nadaar's enter trigger with real picture and text on the stack; window 'Venture into which dungeon?' lists Dungeon of the Mad Mage, Lost Mine of Phandelver, Tomb of Annihilation with their rooms; no 'may respond' line."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/EF-VENTURE--after--seat1.png",
+      "sha256": "58cec41db29164b3d30fd1f9ab39f48ee239f1ece09acbd112538e31b1156078",
+      "seat": 1,
+      "line": "After venturing into Dungeon of the Mad Mage: the dungeon track chip above RudeLeft shows the first room lit, and Yawning Portal's 1 life gave 21 (+1)."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,

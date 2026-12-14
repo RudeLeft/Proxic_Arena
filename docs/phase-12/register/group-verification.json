@@ -3,14 +3,14 @@
  "rule": "verified + defect + dispositions + open = groups; verified only with a machine PASS and a seen shot",
  "totals": {
   "groups": 389,
-  "verified": 55,
+  "verified": 126,
   "defect": 3,
   "dispositions": 0,
-  "open": 331,
+  "open": 260,
   "machinePass": 197,
   "machineFail": 0,
-  "seen": 63,
-  "seenLive": 30,
+  "seen": 135,
+  "seenLive": 102,
   "seenReplay": 33
  },
  "byBatch": {
@@ -48,8 +48,8 @@
    "stack": "D (8083)",
    "groups": 76,
    "machinePass": 75,
-   "seen": 1,
-   "verified": 0
+   "seen": 73,
+   "verified": 71
   },
   "4": {
    "families": [
@@ -119,8 +119,8 @@
   "EF": {
    "groups": 76,
    "machinePass": 75,
-   "seen": 1,
-   "verified": 0
+   "seen": 73,
+   "verified": 71
   },
   "FACE": {
    "groups": 11,
@@ -197,7 +197,7 @@
  },
  "cards": {
   "source": "local/notes/phase-12/register/coverage-register.jsonl",
-  "evidenceDigest": "04ef16a3a0d3cf9341ff09cb78f9199733f13167b5273904703ffa64e1001dc2",
+  "evidenceDigest": "b948ec5f519c2d6d724896ea24c1f48a946616c8ebd92ee7160966b29e90cb11",
   "accounted": 33942,
   "verified": 0,
   "byStatus": {
@@ -1766,13 +1766,13 @@
    "machine": "PASS",
    "lab": "groups-3",
    "e2e": null,
-   "screen": "NOT_RUN",
-   "kind": null,
-   "shots": 0,
+   "screen": "SEEN",
+   "kind": "live",
+   "shots": 2,
    "representative": "Divination",
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
-   "state": "open"
+   "state": "verified"
   },
   {
    "code": "EF-DISCARD-CHOOSE",
@@ -1784,13 +1784,13 @@
    "machine": "PASS",
    "lab": "groups-3",
    "e2e": null,
-   "screen": "NOT_RUN",
-   "kind": null,
-   "shots": 0,
+   "screen": "SEEN",
+   "kind": "live",
+   "shots": 3,
    "representative": "Mind Rot",
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
-   "state": "open"
+   "state": "verified"
   },
   {
    "code": "EF-DISCARD-LOOK",
@@ -1802,13 +1802,13 @@
    "machine": "PASS",
    "lab": "groups-3",
    "e2e": null,
-   "screen": "NOT_RUN",
-   "kind": null,
-   "shots": 0,
+   "screen": "SEEN",
+   "kind": "live",
+   "shots": 3,
    "representative": "Thoughtseize",
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
-   "state": "open"
+   "state": "verified"
   },
   {
    "code": "EF-DISCARD-RANDOM",
@@ -1820,13 +1820,13 @@
    "machine": "PASS",
    "lab": "groups-3",
    "e2e": null,
-   "screen": "NOT_RUN",
-   "kind": null,
-   "shots": 0,
+   "screen": "SEEN",
+   "kind": "live",
+   "shots": 2,
    "representative": "Burning Inquiry",
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
-   "state": "open"
+   "state": "verified"
   },
   {
    "code": "EF-DISCARD-ALL",
@@ -1838,13 +1838,13 @@
    "machine": "PASS",
    "lab": "groups-3",
    "e2e": null,
-   "screen": "NOT_RUN",
-   "kind": null,
-   "shots": 0,
+   "screen": "SEEN",
+   "kind": "live",
+   "shots": 2,
    "representative": "One with Nothing",
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
-   "state": "open"
+   "state": "verified"
   },
   {
    "code": "EF-DISCARD-UNLESS",
@@ -1856,13 +1856,13 @@
    "machine": "PASS",
    "lab": "groups-3",
    "e2e": null,
-   "screen": "NOT_RUN",
-   "kind": null,
-   "shots": 0,
+   "screen": "SEEN",
+   "kind": "live",
+   "shots": 3,
    "representative": "Thirst for Knowledge",
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
-   "state": "open"
+   "state": "verified"
   },
   {
    "code": "EF-MILL",
@@ -1874,13 +1874,13 @@
    "machine": "PASS",
    "lab": "groups-3",
    "e2e": null,
-   "screen": "NOT_RUN",
-   "kind": null,
-   "shots": 0,
+   "screen": "SEEN",
+   "kind": "live",
+   "shots": 2,
    "representative": "Millstone",
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
-   "state": "open"
+   "state": "verified"
   },
   {
    "code": "EF-LOOK-TOP",
@@ -1892,13 +1892,13 @@
    "machine": "PASS",
    "lab": "groups-3",
    "e2e": null,
-   "screen": "NOT_RUN",
-   "kind": null,
-   "shots": 0,
+   "screen": "SEEN",
+   "kind": "live",
+   "shots": 4,
    "representative": "Impulse",
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
-   "state": "open"
+   "state": "verified"
   },
   {
    "code": "EF-DIG-UNTIL",
@@ -1910,13 +1910,13 @@
    "machine": "PASS",
    "lab": "groups-3",
    "e2e": null,
-   "screen": "NOT_RUN",
-   "kind": null,
-   "shots": 0,
+   "screen": "SEEN",
+   "kind": "live",
+   "shots": 2,
    "representative": "Abundant Harvest",
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
-   "state": "open"
+   "state": "verified"
   },
   {
    "code": "EF-SCRY",
@@ -1930,11 +1930,11 @@
    "e2e": null,
    "screen": "SEEN",
    "kind": "live",
-   "shots": 3,
+   "shots": 7,
    "representative": "Preordain",
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
-   "state": "open"
+   "state": "verified"
   },
   {
    "code": "EF-SURVEIL",
@@ -1946,13 +1946,13 @@
    "machine": "PASS",
    "lab": "groups-3",
    "e2e": null,
-   "screen": "NOT_RUN",
-   "kind": null,
-   "shots": 0,
+   "screen": "SEEN",
+   "kind": "live",
+   "shots": 4,
    "representative": "Consider",
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
-   "state": "open"
+   "state": "verified"
   },
   {
    "code": "EF-REORDER",
@@ -1964,13 +1964,13 @@
    "machine": "PASS",
    "lab": "groups-3",
    "e2e": null,
-   "screen": "NOT_RUN",
-   "kind": null,
-   "shots": 0,
+   "screen": "SEEN",
+   "kind": "live",
+   "shots": 4,
    "representative": "Ponder",
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
-   "state": "open"
+   "state": "verified"
   },
   {
    "code": "EF-REVEAL",
@@ -1982,13 +1982,13 @@
    "machine": "PASS",
    "lab": "groups-3",
    "e2e": null,
-   "screen": "NOT_RUN",
-   "kind": null,
-   "shots": 0,
+   "screen": "SEEN",
+   "kind": "live",
+   "shots": 3,
    "representative": "Armored Kincaller",
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
-   "state": "open"
+   "state": "verified"
   },
   {
    "code": "EF-SHUFFLE",
@@ -2000,13 +2000,13 @@
    "machine": "PASS",
    "lab": "groups-3",
    "e2e": null,
-   "screen": "NOT_RUN",
-   "kind": null,
-   "shots": 0,
+   "screen": "SEEN",
+   "kind": "live",
+   "shots": 2,
    "representative": "Elixir of Immortality",
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
-   "state": "open"
+   "state": "verified"
   },
   {
    "code": "EF-SEARCH",
@@ -2018,13 +2018,13 @@
    "machine": "PASS",
    "lab": "groups-3",
    "e2e": null,
-   "screen": "NOT_RUN",
-   "kind": null,
-   "shots": 0,
+   "screen": "SEEN",
+   "kind": "live",
+   "shots": 4,
    "representative": "Demonic Tutor",
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
-   "state": "open"
+   "state": "verified"
   },
   {
    "code": "EF-TOKEN",
@@ -2036,13 +2036,13 @@
    "machine": "PASS",
    "lab": "groups-3",
    "e2e": null,
-   "screen": "NOT_RUN",
-   "kind": null,
-   "shots": 0,
+   "screen": "SEEN",
+   "kind": "live",
+   "shots": 1,
    "representative": "History of Benalia",
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
-   "state": "open"
+   "state": "verified"
   },
   {
    "code": "EF-COPY-PERM",
@@ -2054,13 +2054,13 @@
    "machine": "PASS",
    "lab": "groups-3",
    "e2e": null,
-   "screen": "NOT_RUN",
-   "kind": null,
-   "shots": 0,
+   "screen": "SEEN",
+   "kind": "live",
+   "shots": 1,
    "representative": "Cackling Counterpart",
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
-   "state": "open"
+   "state": "verified"
   },
   {
    "code": "EF-CLONE",
@@ -2072,13 +2072,13 @@
    "machine": "PASS",
    "lab": "groups-3",
    "e2e": null,
-   "screen": "NOT_RUN",
-   "kind": null,
-   "shots": 0,
+   "screen": "SEEN",
+   "kind": "live",
+   "shots": 2,
    "representative": "Clone",
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
-   "state": "open"
+   "state": "verified"
   },
   {
    "code": "EF-COPY-SPELL",
@@ -2090,13 +2090,13 @@
    "machine": "PASS",
    "lab": "groups-3",
    "e2e": null,
-   "screen": "NOT_RUN",
-   "kind": null,
-   "shots": 0,
+   "screen": "SEEN",
+   "kind": "live",
+   "shots": 2,
    "representative": "Twincast",
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
-   "state": "open"
+   "state": "verified"
   },
   {
    "code": "EF-COUNTERSPELL",
@@ -2108,13 +2108,13 @@
    "machine": "PASS",
    "lab": "groups-3",
    "e2e": null,
-   "screen": "NOT_RUN",
-   "kind": null,
-   "shots": 0,
+   "screen": "SEEN",
+   "kind": "live",
+   "shots": 2,
    "representative": "Counterspell",
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
-   "state": "open"
+   "state": "verified"
   },
   {
    "code": "EF-RETARGET",
@@ -2126,13 +2126,13 @@
    "machine": "PASS",
    "lab": "groups-3",
    "e2e": null,
-   "screen": "NOT_RUN",
-   "kind": null,
-   "shots": 0,
+   "screen": "SEEN",
+   "kind": "live",
+   "shots": 2,
    "representative": "Spellskite",
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
-   "state": "open"
+   "state": "verified"
   },
   {
    "code": "EF-PLAY",
@@ -2144,13 +2144,13 @@
    "machine": "PASS",
    "lab": "groups-3",
    "e2e": null,
-   "screen": "NOT_RUN",
-   "kind": null,
-   "shots": 0,
+   "screen": "SEEN",
+   "kind": "live",
+   "shots": 2,
    "representative": "Invoke Calamity",
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
-   "state": "open"
+   "state": "verified"
   },
   {
    "code": "EF-EFFECT",
@@ -2167,7 +2167,7 @@
    "shots": 0,
    "representative": "Angel's Grace",
    "disposition": null,
-   "proposedDisposition": null,
+   "proposedDisposition": "partial-backlog",
    "state": "open"
   },
   {
@@ -2180,13 +2180,13 @@
    "machine": "PASS",
    "lab": "groups-3",
    "e2e": null,
-   "screen": "NOT_RUN",
-   "kind": null,
-   "shots": 0,
+   "screen": "SEEN",
+   "kind": "live",
+   "shots": 3,
    "representative": "Blessed Wine",
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": "indirect-showable",
-   "state": "open"
+   "state": "verified"
   },
   {
    "code": "EF-REFLEXIVE",
@@ -2198,13 +2198,13 @@
    "machine": "PASS",
    "lab": "groups-3",
    "e2e": null,
-   "screen": "NOT_RUN",
-   "kind": null,
-   "shots": 0,
+   "screen": "SEEN",
+   "kind": "live",
+   "shots": 2,
    "representative": "Hypothesizzle",
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
-   "state": "open"
+   "state": "verified"
   },
   {
    "code": "EF-COUNTERS-PUT",
@@ -2216,13 +2216,13 @@
    "machine": "PASS",
    "lab": "groups-3",
    "e2e": null,
-   "screen": "NOT_RUN",
-   "kind": null,
-   "shots": 0,
+   "screen": "SEEN",
+   "kind": "live",
+   "shots": 2,
    "representative": "Harnessed Lightning",
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
-   "state": "open"
+   "state": "verified"
   },
   {
    "code": "EF-COUNTERS-ALL",
@@ -2234,13 +2234,13 @@
    "machine": "PASS",
    "lab": "groups-3",
    "e2e": null,
-   "screen": "NOT_RUN",
-   "kind": null,
-   "shots": 0,
+   "screen": "SEEN",
+   "kind": "live",
+   "shots": 1,
    "representative": "Basri's Solidarity",
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
-   "state": "open"
+   "state": "verified"
   },
   {
    "code": "EF-COUNTERS-REMOVE",
@@ -2252,13 +2252,13 @@
    "machine": "PASS",
    "lab": "groups-3",
    "e2e": null,
-   "screen": "NOT_RUN",
-   "kind": null,
-   "shots": 0,
+   "screen": "SEEN",
+   "kind": "live",
+   "shots": 2,
    "representative": "Price of Betrayal",
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
-   "state": "open"
+   "state": "verified"
   },
   {
    "code": "EF-COUNTERS-MOVE",
@@ -2270,13 +2270,13 @@
    "machine": "PASS",
    "lab": "groups-3",
    "e2e": null,
-   "screen": "NOT_RUN",
-   "kind": null,
-   "shots": 0,
+   "screen": "SEEN",
+   "kind": "live",
+   "shots": 1,
    "representative": "Fate Transfer",
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
-   "state": "open"
+   "state": "verified"
   },
   {
    "code": "EF-COUNTERS-MULTIPLY",
@@ -2288,13 +2288,13 @@
    "machine": "PASS",
    "lab": "groups-3",
    "e2e": null,
-   "screen": "NOT_RUN",
-   "kind": null,
-   "shots": 0,
+   "screen": "SEEN",
+   "kind": "live",
+   "shots": 1,
    "representative": "Invigorating Surge",
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
-   "state": "open"
+   "state": "verified"
   },
   {
    "code": "EF-PROLIFERATE",
@@ -2306,13 +2306,13 @@
    "machine": "PASS",
    "lab": "groups-3",
    "e2e": null,
-   "screen": "NOT_RUN",
-   "kind": null,
-   "shots": 0,
+   "screen": "SEEN",
+   "kind": "live",
+   "shots": 2,
    "representative": "Contagion Clasp",
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
-   "state": "open"
+   "state": "verified"
   },
   {
    "code": "EF-TIMETRAVEL",
@@ -2324,13 +2324,13 @@
    "machine": "PASS",
    "lab": "groups-3",
    "e2e": null,
-   "screen": "NOT_RUN",
-   "kind": null,
-   "shots": 0,
+   "screen": "SEEN",
+   "kind": "live",
+   "shots": 2,
    "representative": "All of History, All at Once",
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
-   "state": "open"
+   "state": "verified"
   },
   {
    "code": "CNT-P1P1",
@@ -2486,13 +2486,13 @@
    "machine": "PASS",
    "lab": "groups-3",
    "e2e": null,
-   "screen": "NOT_RUN",
-   "kind": null,
-   "shots": 0,
+   "screen": "SEEN",
+   "kind": "live",
+   "shots": 2,
    "representative": "Fiery Temper",
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
-   "state": "open"
+   "state": "verified"
   },
   {
    "code": "EF-DAMAGE-ALL",
@@ -2504,13 +2504,13 @@
    "machine": "PASS",
    "lab": "groups-3",
    "e2e": null,
-   "screen": "NOT_RUN",
-   "kind": null,
-   "shots": 0,
+   "screen": "SEEN",
+   "kind": "live",
+   "shots": 2,
    "representative": "Pyroclasm",
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
-   "state": "open"
+   "state": "verified"
   },
   {
    "code": "EF-FIGHT",
@@ -2522,13 +2522,13 @@
    "machine": "PASS",
    "lab": "groups-3",
    "e2e": null,
-   "screen": "NOT_RUN",
-   "kind": null,
-   "shots": 0,
+   "screen": "SEEN",
+   "kind": "live",
+   "shots": 2,
    "representative": "Prey Upon",
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
-   "state": "open"
+   "state": "verified"
   },
   {
    "code": "EF-PREVENT",
@@ -2540,13 +2540,13 @@
    "machine": "PASS",
    "lab": "groups-3",
    "e2e": null,
-   "screen": "NOT_RUN",
-   "kind": null,
-   "shots": 0,
+   "screen": "SEEN",
+   "kind": "live",
+   "shots": 2,
    "representative": "Healing Salve",
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
-   "state": "open"
+   "state": "verified"
   },
   {
    "code": "EF-REGEN",
@@ -2558,13 +2558,13 @@
    "machine": "PASS",
    "lab": "groups-3",
    "e2e": null,
-   "screen": "NOT_RUN",
-   "kind": null,
-   "shots": 0,
+   "screen": "SEEN",
+   "kind": "live",
+   "shots": 1,
    "representative": "River Boa",
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
-   "state": "open"
+   "state": "verified"
   },
   {
    "code": "EF-LIFE-GAIN",
@@ -2576,13 +2576,13 @@
    "machine": "PASS",
    "lab": "groups-3",
    "e2e": null,
-   "screen": "NOT_RUN",
-   "kind": null,
-   "shots": 0,
+   "screen": "SEEN",
+   "kind": "live",
+   "shots": 2,
    "representative": "Renewed Faith",
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
-   "state": "open"
+   "state": "verified"
   },
   {
    "code": "EF-LIFE-LOSE",
@@ -2594,13 +2594,13 @@
    "machine": "PASS",
    "lab": "groups-3",
    "e2e": null,
-   "screen": "NOT_RUN",
-   "kind": null,
-   "shots": 0,
+   "screen": "SEEN",
+   "kind": "live",
+   "shots": 2,
    "representative": "Gray Merchant of Asphodel",
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
-   "state": "open"
+   "state": "verified"
   },
   {
    "code": "EF-LIFE-SET",
@@ -2612,13 +2612,13 @@
    "machine": "PASS",
    "lab": "groups-3",
    "e2e": null,
-   "screen": "NOT_RUN",
-   "kind": null,
-   "shots": 0,
+   "screen": "SEEN",
+   "kind": "live",
+   "shots": 2,
    "representative": "Repay in Kind",
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
-   "state": "open"
+   "state": "verified"
   },
   {
    "code": "EF-POISON",
@@ -2630,13 +2630,13 @@
    "machine": "PASS",
    "lab": "groups-3",
    "e2e": null,
-   "screen": "NOT_RUN",
-   "kind": null,
-   "shots": 0,
+   "screen": "SEEN",
+   "kind": "live",
+   "shots": 1,
    "representative": "Prologue to Phyresis",
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
-   "state": "open"
+   "state": "verified"
   },
   {
    "code": "EF-DESTROY",
@@ -2648,13 +2648,13 @@
    "machine": "PASS",
    "lab": "groups-3",
    "e2e": null,
-   "screen": "NOT_RUN",
-   "kind": null,
-   "shots": 0,
+   "screen": "SEEN",
+   "kind": "live",
+   "shots": 2,
    "representative": "Abrupt Decay",
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
-   "state": "open"
+   "state": "verified"
   },
   {
    "code": "EF-DESTROY-ALL",
@@ -2666,13 +2666,13 @@
    "machine": "PASS",
    "lab": "groups-3",
    "e2e": null,
-   "screen": "NOT_RUN",
-   "kind": null,
-   "shots": 0,
+   "screen": "SEEN",
+   "kind": "live",
+   "shots": 2,
    "representative": "Wrath of God",
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
-   "state": "open"
+   "state": "verified"
   },
   {
    "code": "EF-SAC",
@@ -2684,13 +2684,13 @@
    "machine": "PASS",
    "lab": "groups-3",
    "e2e": null,
-   "screen": "NOT_RUN",
-   "kind": null,
-   "shots": 0,
+   "screen": "SEEN",
+   "kind": "live",
+   "shots": 2,
    "representative": "Innocent Blood",
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
-   "state": "open"
+   "state": "verified"
   },
   {
    "code": "EF-SAC-ALL",
@@ -2702,13 +2702,13 @@
    "machine": "PASS",
    "lab": "groups-3",
    "e2e": null,
-   "screen": "NOT_RUN",
-   "kind": null,
-   "shots": 0,
+   "screen": "SEEN",
+   "kind": "live",
+   "shots": 2,
    "representative": "Living Death",
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
-   "state": "open"
+   "state": "verified"
   },
   {
    "code": "EF-TAP",
@@ -2720,13 +2720,13 @@
    "machine": "PASS",
    "lab": "groups-3",
    "e2e": null,
-   "screen": "NOT_RUN",
-   "kind": null,
-   "shots": 0,
+   "screen": "SEEN",
+   "kind": "live",
+   "shots": 1,
    "representative": "Dismal Backwater",
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
-   "state": "open"
+   "state": "verified"
   },
   {
    "code": "EF-TAP-CHOICE",
@@ -2738,13 +2738,13 @@
    "machine": "PASS",
    "lab": "groups-3",
    "e2e": null,
-   "screen": "NOT_RUN",
-   "kind": null,
-   "shots": 0,
+   "screen": "SEEN",
+   "kind": "live",
+   "shots": 2,
    "representative": "Twiddle",
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
-   "state": "open"
+   "state": "verified"
   },
   {
    "code": "EF-PHASE-OUT",
@@ -2756,13 +2756,13 @@
    "machine": "PASS",
    "lab": "groups-3",
    "e2e": null,
-   "screen": "NOT_RUN",
-   "kind": null,
-   "shots": 0,
+   "screen": "SEEN",
+   "kind": "live",
+   "shots": 2,
    "representative": "Teferi's Protection",
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
-   "state": "open"
+   "state": "verified"
   },
   {
    "code": "EF-PUMP",
@@ -2774,13 +2774,13 @@
    "machine": "PASS",
    "lab": "groups-3",
    "e2e": null,
-   "screen": "NOT_RUN",
-   "kind": null,
-   "shots": 0,
+   "screen": "SEEN",
+   "kind": "live",
+   "shots": 2,
    "representative": "Dismember",
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
-   "state": "open"
+   "state": "verified"
   },
   {
    "code": "EF-PUMP-ALL",
@@ -2792,13 +2792,13 @@
    "machine": "PASS",
    "lab": "groups-3",
    "e2e": null,
-   "screen": "NOT_RUN",
-   "kind": null,
-   "shots": 0,
+   "screen": "SEEN",
+   "kind": "live",
+   "shots": 2,
    "representative": "Inspired Charge",
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
-   "state": "open"
+   "state": "verified"
   },
   {
    "code": "EF-DEBUFF",
@@ -2810,13 +2810,13 @@
    "machine": "PASS",
    "lab": "groups-3",
    "e2e": null,
-   "screen": "NOT_RUN",
-   "kind": null,
-   "shots": 0,
+   "screen": "SEEN",
+   "kind": "live",
+   "shots": 2,
    "representative": "Canopy Claws",
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
-   "state": "open"
+   "state": "verified"
   },
   {
    "code": "EF-ANIMATE",
@@ -2828,13 +2828,13 @@
    "machine": "PASS",
    "lab": "groups-3",
    "e2e": null,
-   "screen": "NOT_RUN",
-   "kind": null,
-   "shots": 0,
+   "screen": "SEEN",
+   "kind": "live",
+   "shots": 2,
    "representative": "Mutavault",
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
-   "state": "open"
+   "state": "verified"
   },
   {
    "code": "EF-TEXT",
@@ -2846,13 +2846,13 @@
    "machine": "PASS",
    "lab": "groups-3",
    "e2e": null,
-   "screen": "NOT_RUN",
-   "kind": null,
-   "shots": 0,
+   "screen": "SEEN",
+   "kind": "live",
+   "shots": 2,
    "representative": "Mind Bend",
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
-   "state": "open"
+   "state": "verified"
   },
   {
    "code": "EF-PERPETUAL",
@@ -2864,9 +2864,9 @@
    "machine": "PASS",
    "lab": "groups-3",
    "e2e": null,
-   "screen": "NOT_RUN",
-   "kind": null,
-   "shots": 0,
+   "screen": "SEEN",
+   "kind": "live",
+   "shots": 2,
    "representative": "Davriel's Withering",
    "disposition": null,
    "proposedDisposition": "partial-backlog",
@@ -2882,13 +2882,13 @@
    "machine": "PASS",
    "lab": "groups-3",
    "e2e": null,
-   "screen": "NOT_RUN",
-   "kind": null,
-   "shots": 0,
+   "screen": "SEEN",
+   "kind": "live",
+   "shots": 2,
    "representative": "Delver of Secrets",
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
-   "state": "open"
+   "state": "verified"
   },
   {
    "code": "EF-FLIP",
@@ -2900,13 +2900,13 @@
    "machine": "PASS",
    "lab": "groups-3",
    "e2e": null,
-   "screen": "NOT_RUN",
-   "kind": null,
-   "shots": 0,
+   "screen": "SEEN",
+   "kind": "live",
+   "shots": 1,
    "representative": "Akki Lavarunner",
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
-   "state": "open"
+   "state": "verified"
   },
   {
    "code": "EF-FACE-UP",
@@ -2918,13 +2918,13 @@
    "machine": "PASS",
    "lab": "groups-3",
    "e2e": null,
-   "screen": "NOT_RUN",
-   "kind": null,
-   "shots": 0,
+   "screen": "SEEN",
+   "kind": "live",
+   "shots": 3,
    "representative": "Skirk Alarmist",
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
-   "state": "open"
+   "state": "verified"
   },
   {
    "code": "EF-FACE-DOWN",
@@ -2936,13 +2936,13 @@
    "machine": "PASS",
    "lab": "groups-3",
    "e2e": null,
-   "screen": "NOT_RUN",
-   "kind": null,
-   "shots": 0,
+   "screen": "SEEN",
+   "kind": "live",
+   "shots": 3,
    "representative": "Soul Summons",
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
-   "state": "open"
+   "state": "verified"
   },
   {
    "code": "EF-MELD",
@@ -2954,13 +2954,13 @@
    "machine": "PASS",
    "lab": "groups-3",
    "e2e": null,
-   "screen": "NOT_RUN",
-   "kind": null,
-   "shots": 0,
+   "screen": "SEEN",
+   "kind": "live",
+   "shots": 1,
    "representative": "Gisela, the Broken Blade",
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
-   "state": "open"
+   "state": "verified"
   },
   {
    "code": "EF-CONTROL",
@@ -2972,13 +2972,13 @@
    "machine": "PASS",
    "lab": "groups-3",
    "e2e": null,
-   "screen": "NOT_RUN",
-   "kind": null,
-   "shots": 0,
+   "screen": "SEEN",
+   "kind": "live",
+   "shots": 1,
    "representative": "Act of Treason",
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
-   "state": "open"
+   "state": "verified"
   },
   {
    "code": "EF-CONTROL-PLAYER",
@@ -2990,13 +2990,13 @@
    "machine": "PASS",
    "lab": "groups-3",
    "e2e": null,
-   "screen": "NOT_RUN",
-   "kind": null,
-   "shots": 0,
+   "screen": "SEEN",
+   "kind": "live",
+   "shots": 1,
    "representative": "Mindslaver",
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
-   "state": "open"
+   "state": "verified"
   },
   {
    "code": "EF-ATTACH",
@@ -3008,13 +3008,13 @@
    "machine": "PASS",
    "lab": "groups-3",
    "e2e": null,
-   "screen": "NOT_RUN",
-   "kind": null,
-   "shots": 0,
+   "screen": "SEEN",
+   "kind": "live",
+   "shots": 1,
    "representative": "Brass Squire",
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
-   "state": "open"
+   "state": "verified"
   },
   {
    "code": "EF-TURNS",
@@ -3026,13 +3026,13 @@
    "machine": "PASS",
    "lab": "groups-3",
    "e2e": null,
-   "screen": "NOT_RUN",
-   "kind": null,
-   "shots": 0,
+   "screen": "SEEN",
+   "kind": "live",
+   "shots": 1,
    "representative": "Time Warp",
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
-   "state": "open"
+   "state": "verified"
   },
   {
    "code": "EF-COMBAT-CHANGE",
@@ -3062,12 +3062,12 @@
    "machine": "PASS",
    "lab": "groups-3",
    "e2e": null,
-   "screen": "NOT_RUN",
-   "kind": null,
-   "shots": 0,
+   "screen": "SEEN",
+   "kind": "live",
+   "shots": 2,
    "representative": "Hunt Down",
    "disposition": null,
-   "proposedDisposition": null,
+   "proposedDisposition": "partial-backlog",
    "state": "open"
   },
   {
@@ -3080,13 +3080,13 @@
    "machine": "PASS",
    "lab": "groups-3",
    "e2e": null,
-   "screen": "NOT_RUN",
-   "kind": null,
-   "shots": 0,
+   "screen": "SEEN",
+   "kind": "live",
+   "shots": 3,
    "representative": "Dark Ritual",
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
-   "state": "open"
+   "state": "verified"
   },
   {
    "code": "EF-MANA-CHOICE",
@@ -3098,13 +3098,13 @@
    "machine": "PASS",
    "lab": "groups-3",
    "e2e": null,
-   "screen": "NOT_RUN",
-   "kind": null,
-   "shots": 0,
+   "screen": "SEEN",
+   "kind": "live",
+   "shots": 2,
    "representative": "Manamorphose",
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
-   "state": "open"
+   "state": "verified"
   },
   {
    "code": "EF-MANA-OTHER",
@@ -3116,13 +3116,13 @@
    "machine": "PASS",
    "lab": "groups-3",
    "e2e": null,
-   "screen": "NOT_RUN",
-   "kind": null,
-   "shots": 0,
+   "screen": "SEEN",
+   "kind": "live",
+   "shots": 2,
    "representative": "Exotic Orchard",
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
-   "state": "open"
+   "state": "verified"
   },
   {
    "code": "EF-GAME-END",
@@ -3134,13 +3134,13 @@
    "machine": "PASS",
    "lab": "groups-3",
    "e2e": null,
-   "screen": "NOT_RUN",
-   "kind": null,
-   "shots": 0,
+   "screen": "SEEN",
+   "kind": "live",
+   "shots": 1,
    "representative": "Phage the Untouchable",
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
-   "state": "open"
+   "state": "verified"
   },
   {
    "code": "EF-RESTART",
@@ -3152,13 +3152,13 @@
    "machine": "PASS",
    "lab": "groups-3",
    "e2e": null,
-   "screen": "NOT_RUN",
-   "kind": null,
-   "shots": 0,
+   "screen": "SEEN",
+   "kind": "live",
+   "shots": 2,
    "representative": "Karn Liberated",
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
-   "state": "open"
+   "state": "verified"
   },
   {
    "code": "EF-MONARCH",
@@ -3170,13 +3170,13 @@
    "machine": "PASS",
    "lab": "groups-3",
    "e2e": null,
-   "screen": "NOT_RUN",
-   "kind": null,
-   "shots": 0,
+   "screen": "SEEN",
+   "kind": "live",
+   "shots": 1,
    "representative": "Palace Jailer",
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
-   "state": "open"
+   "state": "verified"
   },
   {
    "code": "EF-INITIATIVE",
@@ -3188,13 +3188,13 @@
    "machine": "PASS",
    "lab": "groups-3",
    "e2e": null,
-   "screen": "NOT_RUN",
-   "kind": null,
-   "shots": 0,
+   "screen": "SEEN",
+   "kind": "live",
+   "shots": 3,
    "representative": "White Plume Adventurer",
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
-   "state": "open"
+   "state": "verified"
   },
   {
    "code": "EF-RING",
@@ -3206,13 +3206,13 @@
    "machine": "PASS",
    "lab": "groups-3",
    "e2e": null,
-   "screen": "NOT_RUN",
-   "kind": null,
-   "shots": 0,
+   "screen": "SEEN",
+   "kind": "live",
+   "shots": 2,
    "representative": "Call of the Ring",
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
-   "state": "open"
+   "state": "verified"
   },
   {
    "code": "EF-DAYNIGHT",
@@ -3224,13 +3224,13 @@
    "machine": "PASS",
    "lab": "groups-3",
    "e2e": null,
-   "screen": "NOT_RUN",
-   "kind": null,
-   "shots": 0,
+   "screen": "SEEN",
+   "kind": "live",
+   "shots": 2,
    "representative": "Brimstone Vandal",
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
-   "state": "open"
+   "state": "verified"
   },
   {
    "code": "EF-SPEED",
@@ -3260,13 +3260,13 @@
    "machine": "PASS",
    "lab": "groups-3",
    "e2e": null,
-   "screen": "NOT_RUN",
-   "kind": null,
-   "shots": 0,
+   "screen": "SEEN",
+   "kind": "live",
+   "shots": 2,
    "representative": "Nadaar, Selfless Paladin",
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
-   "state": "open"
+   "state": "verified"
   },
   {
    "code": "ST-GOAD",

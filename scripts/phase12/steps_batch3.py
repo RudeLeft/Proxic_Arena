@@ -5,6 +5,10 @@
                                               label holds Y (if given), in that phase (if given)
     {"custom": "controlled"}                       seat 1 is asked a question for seat 2 (Mindslaver)
     {"custom": "playFirst"}                        seat 1 plays first, whoever wins the roll
+    {"custom": "answerButton", "label": "No"}      answer a yes/no question by its button's word
+                                              (or, in the Lab, by the option's "role" if given);
+                                              with "browser": true only the real client asks it
+    {"custom": "answerPlayer", "who": "opponent"}  answer by a player's name ("opponent" or "you")
 
 Every batch 3 recipe starts with playFirst: lab_groups.py answers "Play first" for whichever
 seat wins the roll, so seat 2 started about half the games and a recipe's turn 1 was not
@@ -36,7 +40,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from lab_groups import NOT_MINE  # noqa: E402
+from lab_groups import NAMES, NOT_MINE, ROUTINE  # noqa: E402
 
 ZONES = ("battlefield", "hand", "graveyard", "exile", "stack")
 
@@ -174,7 +178,45 @@ def play_first(runner, game, frame, step):
     return o
 
 
-STEPS = {"expect": expect, "castWith": cast_with, "controlled": controlled, "playFirst": play_first}
+def answer_button(runner, game, frame, step):
+    # Any question kind, the routine ones too: Harnessed Lightning's "Spend three energy?" is a
+    # confirmPayment, which the browser's routine leaves open ({"label": "Pay", "role": "yes"}).
+    # "browser": a window only the real client opens (the Lab's worker answers it by itself:
+    # the order of two triggers, a "Pay 2 life?" offer), so here it is done.
+    if step.get("browser"):
+        runner.done(step)
+        return runner.policy(game, frame)  # this question belongs to the next step
+    if frame["authorisedSeat"] != step.get("seat", 1):
+        return NOT_MINE
+    want = step["label"].lower()
+
+    def says(o):  # "No", or "Yes: Apply replacement effect of Clone?..." (role "yes")
+        label = (o.get("label") or "").strip().lower()
+        return (label == want or label.startswith((want + ":", want + ",")) or o.get("role") == want
+                or (step.get("role") is not None and o.get("role") == step["role"]))
+
+    o = next((o["actionId"] for o in frame.get("options", []) if says(o)), None)
+    if o is None:
+        return NOT_MINE
+    runner.done(step)
+    return o
+
+
+def answer_player(runner, game, frame, step):
+    """Answer a question by the player's name: the Lab's seats are Alice and Bob, the browser's
+    are the test accounts, so a recipe names the player by "opponent" or "you"."""
+    seat = step.get("seat", 1)
+    if frame["authorisedSeat"] != seat or frame.get("kind") in ROUTINE:
+        return NOT_MINE
+    name = NAMES[3 - seat if step["who"] == "opponent" else seat]
+    o = next((o["actionId"] for o in frame.get("options", []) if (o.get("label") or "").strip() == name), None)
+    if o is None:
+        return NOT_MINE
+    runner.done(step)
+    return o
+
+
+STEPS = {"answerButton": answer_button, "answerPlayer": answer_player, "expect": expect, "castWith": cast_with, "controlled": controlled, "playFirst": play_first}
 
 
 def self_test():

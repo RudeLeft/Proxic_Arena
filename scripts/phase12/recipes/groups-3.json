@@ -101,6 +101,10 @@
     },
     {
      "shoot": "after"
+    },
+    {
+     "shoot": "after",
+     "seat": 2
     }
    ],
    "witness": {
@@ -148,6 +152,10 @@
     },
     {
      "shoot": "after"
+    },
+    {
+     "shoot": "after",
+     "seat": 2
     }
    ],
    "witness": {
@@ -188,6 +196,10 @@
     },
     {
      "shoot": "after"
+    },
+    {
+     "shoot": "after",
+     "seat": 2
     }
    ],
    "witness": {
@@ -235,6 +247,10 @@
     },
     {
      "shoot": "after"
+    },
+    {
+     "shoot": "after",
+     "seat": 2
     }
    ],
    "witness": {
@@ -272,6 +288,10 @@
     },
     {
      "shoot": "after"
+    },
+    {
+     "shoot": "after",
+     "seat": 2
     }
    ],
    "witness": {
@@ -315,6 +335,10 @@
     },
     {
      "shoot": "after"
+    },
+    {
+     "shoot": "after",
+     "seat": 2
     }
    ],
    "witness": {
@@ -516,6 +540,10 @@
     },
     {
      "answer": "first"
+    },
+    {
+     "custom": "answerButton",
+     "label": "No"
     },
     {
      "pass": "resolved"
@@ -797,6 +825,10 @@
      "cast": "Clone"
     },
     {
+     "custom": "answerButton",
+     "label": "Yes"
+    },
+    {
      "shoot": "question"
     },
     {
@@ -811,7 +843,8 @@
    ],
    "witness": {
     "question": "chooseSingleEntityForEffect"
-   }
+   },
+   "notes": "Clone first asks whether to apply its replacement ('Yes'), then which creature to copy."
   },
   {
    "group": "EF-COPY-SPELL",
@@ -846,10 +879,19 @@
      "target": "Fiery Temper"
     },
     {
+     "custom": "expect",
+     "check": [
+      {
+       "stack": "Twincast"
+      }
+     ]
+    },
+    {
      "shoot": "question"
     },
     {
-     "answer": "Bob"
+     "custom": "answerPlayer",
+     "who": "opponent"
     },
     {
      "pass": "resolved"
@@ -870,29 +912,37 @@
    "witness": {
     "stack": "stack+targets"
    },
-   "notes": "Twincast copies seat 1's Fiery Temper (may choose new targets); both hit: seat 2 at 14."
+   "seat2": {
+    "hand": [
+     "Opt"
+    ],
+    "battlefield": [
+     "Island"
+    ]
+   },
+   "notes": "Twincast copies seat 1's Fiery Temper (may choose new targets); both hit: seat 2 at 14. Seat 2 holds Opt and an Island: the game skips a seat with nothing to do, so without them the spell would resolve before the stack could be shot."
   },
   {
    "group": "EF-COUNTERSPELL",
    "card": "Counterspell",
    "seat1": {
     "hand": [
-     "Fiery Temper"
+     "Fiery Temper",
+     "Opt"
     ],
     "battlefield": [
      "Mountain",
      "Mountain",
-     "Mountain"
+     "Mountain",
+     "Island"
     ],
     "fill": "Mountain"
    },
    "seat2": {
     "hand": [
-     "Counterspell",
-     "Opt"
+     "Counterspell"
     ],
     "battlefield": [
-     "Island",
      "Island",
      "Island"
     ]
@@ -950,30 +1000,28 @@
     "stack": "stack+targets",
     "card": "Counterspell"
    },
-   "notes": "Seat 2 holds Opt and an Island: the game skips a seat with nothing to do, so without them the spell would resolve before the stack could be shot."
+   "notes": "Seat 1 holds Opt and an Island: the game skips a seat with nothing to do, so without them the spell would resolve before the stack could be shot."
   },
   {
    "group": "EF-RETARGET",
    "card": "Spellskite",
    "seat1": {
     "hand": [
-     "Fiery Temper"
+     "Fiery Temper",
+     "Opt"
     ],
     "battlefield": [
      "Mountain",
      "Mountain",
-     "Mountain"
+     "Mountain",
+     "Island"
     ],
     "fill": "Mountain"
    },
    "seat2": {
     "battlefield": [
      "Spellskite",
-     "Island",
      "Island"
-    ],
-    "hand": [
-     "Opt"
     ]
    },
    "steps": [
@@ -1016,7 +1064,7 @@
     "question": "chooseTarget",
     "card": "Spellskite"
    },
-   "notes": "Seat 2's Spellskite takes seat 1's Fiery Temper; seat 1 (the Fiery Temper's controller) is told. Seat 2 holds Opt and an Island: the game skips a seat with nothing to do, so without them the spell would resolve before the stack could be shot."
+   "notes": "Seat 2's Spellskite takes seat 1's Fiery Temper; seat 1 (the Fiery Temper's controller) is told. Seat 1 holds Opt and an Island: the game skips a seat with nothing to do, so without them the spell would resolve before the stack could be shot."
   },
   {
    "group": "EF-PLAY",
@@ -1150,7 +1198,9 @@
      "custom": "playFirst"
     },
     {
-     "cast": "Blessed Wine"
+     "custom": "castWith",
+     "name": "Blessed Wine",
+     "phase": "MAIN1"
     },
     {
      "custom": "expect",
@@ -1176,7 +1226,7 @@
      ]
     },
     {
-     "shoot": "trigger"
+     "shoot": "next-turn"
     },
     {
      "pass": "resolved"
@@ -1196,7 +1246,7 @@
      "Island"
     ]
    },
-   "notes": "The delayed draw goes on the stack at the next turn's upkeep (turn 2): shown then, not before. Seat 2 holds Opt and an Island: the game skips a seat with nothing to do, so without them the spell would resolve before the stack could be shot."
+   "notes": "The delayed draw goes on the stack at the next turn's upkeep (turn 2): the Lab sees it there. The real client passes that upkeep by itself, so the browser shows the spell on the stack and, on the next turn, the card it drew. Seat 2 holds Opt and an Island: the game skips a seat with nothing to do, so without them the spell would resolve before the stack could be shot."
   },
   {
    "group": "EF-REFLEXIVE",
@@ -1216,9 +1266,13 @@
    },
    "seat2": {
     "battlefield": [
-     "Hill Giant"
+     "Hill Giant",
+     "Island"
     ],
-    "fill": "Mountain"
+    "fill": "Mountain",
+    "hand": [
+     "Opt"
+    ]
    },
    "steps": [
     {
@@ -1232,6 +1286,14 @@
     },
     {
      "target": "Hill Giant"
+    },
+    {
+     "custom": "expect",
+     "check": [
+      {
+       "stack": "Hypothesizzle"
+      }
+     ]
     },
     {
      "shoot": "trigger"
@@ -1255,7 +1317,7 @@
    "witness": {
     "stack": "stack+targets"
    },
-   "notes": "Discard the Bolt; 'when you do' aims 4 damage at Hill Giant (the trigger with its target is the witness)."
+   "notes": "Discard the Bolt; 'when you do' aims 4 damage at Hill Giant (the trigger with its target is the witness). Seat 2 holds Opt and an Island: the game skips a seat with nothing to do, so without them the spell would resolve before the stack could be shot."
   },
   {
    "group": "EF-COUNTERS-PUT",
@@ -1293,6 +1355,11 @@
      "answer": "last"
     },
     {
+     "custom": "answerButton",
+     "label": "Pay",
+     "role": "yes"
+    },
+    {
      "pass": "resolved"
     },
     {
@@ -1302,7 +1369,7 @@
    "witness": {
     "question": "chooseNumber"
    },
-   "notes": "Three energy counters on seat 1, then how many to pay (up to)."
+   "notes": "Three energy counters on seat 1, then how many to pay (up to), then 'Spend three energy?' (Pay)."
   },
   {
    "group": "EF-COUNTERS-ALL",
@@ -1871,13 +1938,26 @@
      "custom": "playFirst"
     },
     {
-     "cast": "Healing Salve"
+     "custom": "castWith",
+     "name": "Healing Salve",
+     "phase": "MAIN1"
     },
     {
      "answer": "Prevent"
     },
     {
      "target": "Grizzly Bears"
+    },
+    {
+     "custom": "expect",
+     "check": [
+      {
+       "stack": "Healing Salve"
+      }
+     ]
+    },
+    {
+     "shoot": "aimed"
     },
     {
      "pass": "resolved"
@@ -1898,7 +1978,15 @@
    "witness": {
     "stack": "stack+targets"
    },
-   "notes": "The prevent-3 mode on Grizzly Bears: its preventNext shield on both boards."
+   "seat2": {
+    "hand": [
+     "Opt"
+    ],
+    "battlefield": [
+     "Island"
+    ]
+   },
+   "notes": "The prevent-3 mode on Grizzly Bears: its preventNext shield on both boards. Cast in seat 1's own main phase: an instant cast in the other turn loses its shield at that turn's end, before the shot. Seat 2 holds Opt and an Island: the game skips a seat with nothing to do, so without them the spell would resolve before the stack could be shot."
   },
   {
    "group": "EF-REGEN",
@@ -2103,9 +2191,6 @@
      ]
     },
     {
-     "shoot": "stack"
-    },
-    {
      "pass": "resolved"
     },
     {
@@ -2118,6 +2203,9 @@
        "stack": "Repay in Kind"
       }
      ]
+    },
+    {
+     "shoot": "stack"
     },
     {
      "pass": "resolved"
@@ -2525,7 +2613,9 @@
      "custom": "playFirst"
     },
     {
-     "cast": "Teferi's Protection"
+     "custom": "castWith",
+     "name": "Teferi's Protection",
+     "phase": "MAIN1"
     },
     {
      "custom": "expect",
@@ -2540,11 +2630,16 @@
     },
     {
      "shoot": "after"
+    },
+    {
+     "shoot": "after",
+     "seat": 2
     }
    ],
    "witness": {
     "report": "PHASE"
-   }
+   },
+   "notes": "Cast in seat 1's own main phase: cast in the other turn, its permanents phase back in at seat 1's next untap, before the shot."
   },
   {
    "group": "EF-PUMP",
@@ -2919,7 +3014,19 @@
      "custom": "playFirst"
     },
     {
-     "answer": "first"
+     "custom": "expect",
+     "check": [
+      {
+       "stack": "Delver of Secrets"
+      }
+     ]
+    },
+    {
+     "shoot": "stack"
+    },
+    {
+     "custom": "answerButton",
+     "label": "Yes"
     },
     {
      "pass": "resolved"
@@ -2939,7 +3046,15 @@
    "witness": {
     "stack": "stack"
    },
-   "notes": "Turn 1 upkeep: Delver reveals Opt and transforms."
+   "seat2": {
+    "hand": [
+     "Opt"
+    ],
+    "battlefield": [
+     "Island"
+    ]
+   },
+   "notes": "Upkeep: Delver's trigger looks at Opt, asks 'Reveal cards to other players?' (Yes), and transforms. Seat 2 holds Opt and an Island: the game skips a seat with nothing to do, so without them the spell would resolve before the stack could be shot."
   },
   {
    "group": "EF-FLIP",
@@ -3024,6 +3139,10 @@
      "shoot": "aimed"
     },
     {
+     "shoot": "aimed",
+     "seat": 2
+    },
+    {
      "pass": "resolved"
     },
     {
@@ -3050,7 +3169,7 @@
      "Island"
     ]
    },
-   "notes": "Seat 2 holds Opt and an Island: the game skips a seat with nothing to do, so without them the spell would resolve before the stack could be shot."
+   "notes": "The face-down Angel is shot from both seats: only its owner may see its name. Seat 2 holds Opt and an Island: the game skips a seat with nothing to do, so without them the spell would resolve before the stack could be shot."
   },
   {
    "group": "EF-FACE-DOWN",
@@ -3091,6 +3210,10 @@
     },
     {
      "shoot": "after"
+    },
+    {
+     "shoot": "after",
+     "seat": 2
     }
    ],
    "witness": {
@@ -3211,15 +3334,9 @@
      "target": "opponent"
     },
     {
-     "custom": "expect",
-     "check": [
-      {
-       "stack": "Mindslaver"
-      }
-     ]
-    },
-    {
-     "shoot": "stack"
+     "custom": "answerButton",
+     "label": "Sacrifice",
+     "role": "yes"
     },
     {
      "pass": "resolved"
@@ -3234,15 +3351,7 @@
    "witness": {
     "stack": "stack+targets"
    },
-   "seat2": {
-    "hand": [
-     "Opt"
-    ],
-    "battlefield": [
-     "Island"
-    ]
-   },
-   "notes": "Seat 1 then answers seat 2's questions in turn 2 (actedForSeat 2). Seat 2 holds Opt and an Island: the game skips a seat with nothing to do, so without them the spell would resolve before the stack could be shot."
+   "notes": "The cost asks 'Sacrifice Mindslaver?' (Sacrifice). Seat 1 then answers seat 2's questions in turn 2 (actedForSeat 2)."
   },
   {
    "group": "EF-ATTACH",
@@ -3800,7 +3909,9 @@
      "cast": "Palace Jailer"
     },
     {
-     "pass": "resolved"
+     "custom": "answerButton",
+     "label": "Done",
+     "browser": true
     },
     {
      "target": "Hill Giant"
@@ -3849,15 +3960,7 @@
      "cast": "White Plume Adventurer"
     },
     {
-     "custom": "expect",
-     "check": [
-      {
-       "stack": "White Plume Adventurer"
-      }
-     ]
-    },
-    {
-     "pass": "resolved"
+     "shoot": "question"
     },
     {
      "answer": "first"
@@ -3878,6 +3981,10 @@
     },
     {
      "shoot": "after"
+    },
+    {
+     "shoot": "after",
+     "seat": 2
     }
    ],
    "witness": {
@@ -3906,6 +4013,11 @@
      "answer": "first"
     },
     {
+     "custom": "answerButton",
+     "label": "Pay 2 life",
+     "browser": true
+    },
+    {
      "pass": "resolved"
     },
     {
@@ -3915,7 +4027,7 @@
    "witness": {
     "question": "chooseSingleEntityForEffect"
    },
-   "notes": "Turn 1 upkeep: the Ring tempts seat 1, who picks Grizzly Bears as Ring-bearer."
+   "notes": "Turn 1 upkeep: the Ring tempts seat 1, who picks Grizzly Bears as Ring-bearer; Call of the Ring then offers 'Pay 2 life?' to draw, a payment the real client asks and the Lab's worker answers by itself."
   },
   {
    "group": "EF-DAYNIGHT",
