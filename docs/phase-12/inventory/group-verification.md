@@ -2,17 +2,17 @@
 
 Made by `scripts/phase12/evidence.py` from `docs/phase-12/register/group-evidence/batch-N.json` (Phase 12 Decisions 8, 66 and 67). Do not edit by hand.
 
-**389 groups:** 249 verified, 10 defects, 0 with an owner's disposition, 130 open. Machine PASS 279 (FAIL 0); seen on screen 267 (234 live, 33 replay).
+**389 groups:** 332 verified, 13 defects, 0 with an owner's disposition, 44 open. Machine PASS 364 (FAIL 2); seen on screen 353 (319 live, 34 replay).
 
-**Cards** (accounted, from the card-to-group register): 22000 of 33942 verified (a card counts only when all its groups are).
+**Cards** (accounted, from the card-to-group register): 27086 of 33942 verified (a card counts only when all its groups are).
 
 | Batch | Families | Stack | Groups | Machine PASS | Seen | Verified |
 |---|---|---|---|---|---|---|
 | 1 | BASE FACE COST SPELL ACT KW | B (8081) | 76 | 75 | 75 | 71 |
 | 2 | TGT CH TR | C (8082) | 60 | 59 | 58 | 52 |
 | 3 | EF | D (8083) | 76 | 75 | 73 | 71 |
-| 4 | SA RP ST CNT DUR GRANT | E (8084) | 67 | 65 | 61 | 55 |
-| 5 | ZM ZMALL MECH | B (8081), in turns with batch 1 | 110 | 5 | 0 | 0 |
+| 4 | SA RP ST CNT DUR GRANT | E (8084) | 67 | 65 | 65 | 59 |
+| 5 | ZM ZMALL MECH | B (8081), in turns with batch 1 | 110 | 90 | 82 | 79 |
 
 | Family | Groups | Machine PASS | Seen | Verified |
 |---|---|---|---|---|
@@ -26,15 +26,15 @@ Made by `scripts/phase12/evidence.py` from `docs/phase-12/register/group-evidenc
 | FACE | 11 | 10 | 10 | 9 |
 | GRANT | 2 | 2 | 2 | 2 |
 | KW | 28 | 28 | 28 | 26 |
-| MECH | 36 | 3 | 0 | 0 |
-| RP | 14 | 13 | 12 | 11 |
-| SA | 25 | 25 | 23 | 20 |
+| MECH | 36 | 27 | 22 | 20 |
+| RP | 14 | 13 | 13 | 12 |
+| SA | 25 | 25 | 25 | 22 |
 | SPELL | 1 | 1 | 1 | 1 |
-| ST | 13 | 12 | 11 | 10 |
+| ST | 13 | 12 | 12 | 11 |
 | TGT | 10 | 10 | 10 | 10 |
 | TR | 22 | 21 | 20 | 20 |
-| ZM | 45 | 1 | 0 | 0 |
-| ZMALL | 29 | 1 | 0 | 0 |
+| ZM | 45 | 37 | 36 | 36 |
+| ZMALL | 29 | 26 | 24 | 23 |
 
 ## Every group
 
@@ -213,7 +213,7 @@ Made by `scripts/phase12/evidence.py` from `docs/phase-12/register/group-evidenc
 | BG-171 | ST-GOAD | Goad: must attack, and not its goader | 4 | PASS | groups-4 | SEEN (replay) | Disrupt Decorum | verified |  |
 | BG-172 | ST-DETAIN | Detain: can't attack, block or use abilities until your next turn | 4 | PASS | groups-4 | SEEN (live) | Lyev Decree | verified |  |
 | BG-173 | ST-ATTR-SUSPECTED | Suspect a creature (menace, can't block) | 4 | PASS | groups-4 | SEEN (replay) | Person of Interest | verified |  |
-| BG-174 | ST-ATTR-SOLVED | Solve a Case | 4 | PASS | groups-4 | NOT_RUN | Case of the Locked Hothouse | open |  |
+| BG-174 | ST-ATTR-SOLVED | Solve a Case | 4 | PASS | groups-4 | SEEN (replay) | Case of the Locked Hothouse | verified |  |
 | BG-175 | ST-ATTR-PLOTTED | A card becomes plotted by an effect | 4 | PASS | groups-4 | SEEN (replay) | Tumbleweed Rising | verified |  |
 | BG-176 | ST-ATTR-SADDLED | A Mount becomes saddled by an effect | 4 | PASS | groups-4 | SEEN (replay) | Gilded Ghoda | verified |  |
 | BG-177 | ST-ATTR-HARNESSED | A permanent becomes harnessed | 4 | PASS | groups-4 | SEEN (replay) | The Mind Stone | verified |  |
@@ -248,14 +248,14 @@ Made by `scripts/phase12/evidence.py` from `docs/phase-12/register/group-evidenc
 | BG-206 | TR-PLANAR | Planechase / Archenemy triggers (planeswalk, chaos, set a scheme in motion) | 2 | NOT_RUN |  | NOT_RUN |  | open | excluded-unreachable |
 | BG-207 | SA-PT | Static power/toughness change (lords, Auras, Equipment) | 4 | PASS | groups-4 | SEEN (replay) | Glorious Anthem | verified |  |
 | BG-208 | SA-KEYWORD | Static grant or removal of a keyword | 4 | PASS | groups-4 | SEEN (replay) | Levitation | verified |  |
-| BG-209 | SA-ABILITY | Static grant of an ability, trigger or other text | 4 | PASS | groups-4 | NOT_RUN | Cryptolith Rite | open |  |
+| BG-209 | SA-ABILITY | Static grant of an ability, trigger or other text | 4 | PASS | groups-4 | SEEN (live) | Cryptolith Rite | verified |  |
 | BG-210 | SA-TYPE | Static change of types, colours or name | 4 | PASS | groups-4 | SEEN (live) | Blood Moon | verified |  |
 | BG-211 | SA-LOSE-ALL | Static 'loses all abilities' | 4 | PASS | groups-4 | SEEN (replay) | Humility | verified |  |
 | BG-212 | SA-MAYPLAY | Permission to play, cast or look at cards from another zone | 4 | PASS | groups-4 | SEEN (live) | Future Sight | verified |  |
 | BG-213 | SA-PLAYER | Static change to a player (hand size, land plays, a keyword on the player) | 4 | PASS | groups-4 | SEEN (replay) | Leyline of Sanctity | open | partial-backlog |
 | BG-214 | SA-CONTROL | Static control change ('you control enchanted creature') | 4 | PASS | groups-4 | SEEN (replay) | Control Magic | verified |  |
 | BG-215 | SA-CDA | Characteristic-defining ability (power/toughness or colour set by a count) | 4 | PASS | groups-4 | SEEN (replay) | Tarmogoyf | verified |  |
-| BG-216 | SA-BLOCK-EXTRA | Can block an additional creature, or any number | 4 | PASS | groups-4 | NOT_RUN | Brave the Sands | open |  |
+| BG-216 | SA-BLOCK-EXTRA | Can block an additional creature, or any number | 4 | PASS | groups-4 | SEEN (live) | Brave the Sands | verified |  |
 | BG-217 | SA-DECLARES | Another player chooses how your creatures attack or block | 4 | PASS | groups-4 | SEEN (live) | Invasion Plans | verified |  |
 | BG-218 | SA-CANT-COMBAT | Can't attack or block, or limits on who may block or be attacked | 4 | PASS | groups-4 | SEEN (live) | Pacifism | verified |  |
 | BG-219 | SA-MUST-COMBAT | Must attack or must block | 4 | PASS | groups-4 | SEEN (replay) | Dauthi Slayer | verified |  |
@@ -273,7 +273,7 @@ Made by `scripts/phase12/evidence.py` from `docs/phase-12/register/group-evidenc
 | BG-231 | SA-RULE-CHANGE | A game rule is changed (triggers twice, legend rule off, extra loyalty uses, untap in other turns) | 4 | PASS | groups-4 | SEEN (replay) | Mirror Box | verified |  |
 | BG-232 | RP-ETB | Enters-the-battlefield replacement (tapped, with counters, as a copy, with a choice) | 4 | PASS | groups-4 | SEEN (live) | Diregraf Ghoul | verified |  |
 | BG-233 | RP-MOVE-ELSE | 'If it would go to a zone, it goes elsewhere instead' | 4 | PASS | groups-4 | SEEN (live) | Rest in Peace | verified |  |
-| BG-234 | RP-DAMAGE | Damage prevented, changed or redirected | 4 | PASS | groups-4 | NOT_RUN | Benevolent Unicorn | open |  |
+| BG-234 | RP-DAMAGE | Damage prevented, changed or redirected | 4 | PASS | groups-4 | SEEN (live) | Benevolent Unicorn | verified |  |
 | BG-235 | RP-UNTAP | Doesn't untap (untap step replaced) | 4 | PASS | groups-4 | SEEN (replay) | Meekstone | verified |  |
 | BG-236 | RP-CANT-COUNTER | Can't be countered | 4 | PASS | groups-4 | SEEN (live) | Abrupt Decay | verified |  |
 | BG-237 | RP-DRAW | A draw is replaced | 4 | PASS | groups-4 | SEEN (live) | Teferi's Ageless Insight | verified |  |
@@ -321,111 +321,111 @@ Made by `scripts/phase12/evidence.py` from `docs/phase-12/register/group-evidenc
 | BG-279 | GRANT-KW-TEMP | Keyword granted for a time by a spell or ability | 4 | PASS | groups-4 | SEEN (replay) | Jump | verified |  |
 | BG-280 | GRANT-KW-STATIC | Keyword granted by a static ability (lord, Aura, Equipment) | 4 | PASS | groups-4 | SEEN (replay) | Brave the Sands | verified |  |
 | BG-281 | MECH:Abandon | Named mechanic: Abandon a scheme (Archenemy) | 5 | NOT_RUN |  | NOT_RUN |  | open | excluded-unreachable |
-| BG-282 | MECH:AdvanceCrank | Named mechanic: Advance the crank counter | 5 | NOT_RUN |  | NOT_RUN | Clock of DOOOOOOOOOOOOM! | open |  |
-| BG-283 | MECH:Airbend | Named mechanic: Airbend (exile; its owner may recast for {2}) | 5 | NOT_RUN |  | NOT_RUN | Airbending Lesson | open |  |
-| BG-284 | MECH:Amass | Named mechanic: Amass (grow or create an Army token) | 5 | NOT_RUN |  | NOT_RUN | Lazotep Reaver | open |  |
-| BG-285 | MECH:AssembleContraption | Named mechanic: Assemble a Contraption | 5 | PASS | unset | NOT_RUN | Incite Insight | open |  |
-| BG-286 | MECH:Assimilate | Named mechanic: Assimilate | 5 | NOT_RUN |  | NOT_RUN | Assimilate the Wounded | open |  |
-| BG-287 | MECH:Balance | Named mechanic: Balance (each player evens out lands, hands, creatures) | 5 | NOT_RUN |  | NOT_RUN | Balance | open |  |
-| BG-288 | MECH:Blight | Named mechanic: Blight (put a -1/-1 counter on a creature you control) | 5 | NOT_RUN |  | NOT_RUN | Sinister Gnarlbark | open |  |
+| BG-282 | MECH:AdvanceCrank | Named mechanic: Advance the crank counter | 5 | PASS | groups-5 | NOT_RUN | Clock of DOOOOOOOOOOOOM! | open |  |
+| BG-283 | MECH:Airbend | Named mechanic: Airbend (exile; its owner may recast for {2}) | 5 | PASS | groups-5 | SEEN (live) | Airbending Lesson | verified |  |
+| BG-284 | MECH:Amass | Named mechanic: Amass (grow or create an Army token) | 5 | PASS | groups-5 | SEEN (live) | Lazotep Reaver | verified |  |
+| BG-285 | MECH:AssembleContraption | Named mechanic: Assemble a Contraption | 5 | PASS | groups-5 | NOT_RUN | Wrench-Rigger | open |  |
+| BG-286 | MECH:Assimilate | Named mechanic: Assimilate | 5 | PASS | groups-5 | NOT_RUN | Assimilate the Wounded | open |  |
+| BG-287 | MECH:Balance | Named mechanic: Balance (each player evens out lands, hands, creatures) | 5 | PASS | groups-5 | SEEN (live) | Balance | verified |  |
+| BG-288 | MECH:Blight | Named mechanic: Blight (put a -1/-1 counter on a creature you control) | 5 | PASS | groups-5 | SEEN (live) | Sinister Gnarlbark | verified |  |
 | BG-289 | MECH:ChaosEnsues | Named mechanic: Chaos ensues (Planechase) | 5 | NOT_RUN |  | NOT_RUN |  | open | excluded-unreachable |
-| BG-290 | MECH:ChooseSector | Named mechanic: Choose a sector (Space sculptor) | 5 | PASS | unset | NOT_RUN | Space Beleren | open |  |
-| BG-291 | MECH:ClaimThePrize | Named mechanic: Claim the prize (Attraction) | 5 | NOT_RUN |  | NOT_RUN | Pick-a-Beeble | open |  |
-| BG-292 | MECH:Connive | Named mechanic: Connive (draw, discard, maybe a counter) | 5 | NOT_RUN |  | NOT_RUN | Raffine, Scheming Seer | open |  |
-| BG-293 | MECH:Discover | Named mechanic: Discover (exile from the top until a hit; cast free or to hand) | 5 | NOT_RUN |  | NOT_RUN | Geological Appraiser | open |  |
-| BG-294 | MECH:Draft | Named mechanic: Draft from a spellbook (digital) | 5 | NOT_RUN |  | NOT_RUN | Cursebound Witch | open |  |
-| BG-295 | MECH:Earthbend | Named mechanic: Earthbend (a land becomes a creature with counters; returns if it dies) | 5 | NOT_RUN |  | NOT_RUN | Earthbending Lesson | open |  |
-| BG-296 | MECH:Empower | Named mechanic: Empower | 5 | NOT_RUN |  | NOT_RUN | Protege's Awakening | open |  |
-| BG-297 | MECH:Endure | Named mechanic: Endure (counters or a Spirit token) | 5 | NOT_RUN |  | NOT_RUN | Dusyut Earthcarver | open |  |
-| BG-298 | MECH:ExchangePower | Named mechanic: Exchange power between creatures | 5 | NOT_RUN |  | NOT_RUN | Serene Master | open |  |
-| BG-299 | MECH:ExchangeZone | Named mechanic: Exchange two zones (hand and graveyard) | 5 | NOT_RUN |  | NOT_RUN | Darkpact | open |  |
-| BG-300 | MECH:Explore | Named mechanic: Explore (reveal the top card; land to hand or a counter and a choice) | 5 | NOT_RUN |  | NOT_RUN | Merfolk Branchwalker | open |  |
-| BG-301 | MECH:FlipOntoBattlefield | Named mechanic: Flip a card onto the battlefield (dexterity) | 5 | NOT_RUN |  | NOT_RUN | Falling Star | open |  |
-| BG-302 | MECH:Heist | Named mechanic: Heist (digital: look at an opponent's library cards, take one) | 5 | NOT_RUN |  | NOT_RUN | Polterheist | open |  |
-| BG-303 | MECH:Incubate | Named mechanic: Incubate (an Incubator token that transforms) | 5 | NOT_RUN |  | NOT_RUN | Chrome Host Seedshark | open |  |
-| BG-304 | MECH:Investigate | Named mechanic: Investigate (create a Clue) | 5 | NOT_RUN |  | NOT_RUN | Thraben Inspector | open |  |
-| BG-305 | MECH:Learn | Named mechanic: Learn (discard to draw, or fetch a Lesson from outside the game) | 5 | NOT_RUN |  | NOT_RUN | Professor of Symbology | open |  |
-| BG-306 | MECH:MakeCard | Named mechanic: Conjure (digital: make a card) | 5 | NOT_RUN |  | NOT_RUN | Booster Tutor | open |  |
-| BG-307 | MECH:OpenAttraction | Named mechanic: Open an Attraction | 5 | NOT_RUN |  | NOT_RUN | Step Right Up | open |  |
+| BG-290 | MECH:ChooseSector | Named mechanic: Choose a sector (Space sculptor) | 5 | PASS | groups-5 | SEEN (live) | Space Beleren | verified |  |
+| BG-291 | MECH:ClaimThePrize | Named mechanic: Claim the prize (Attraction) | 5 | PASS | groups-5 | NOT_RUN | Pick-a-Beeble | open |  |
+| BG-292 | MECH:Connive | Named mechanic: Connive (draw, discard, maybe a counter) | 5 | PASS | groups-5 | SEEN (live) | Raffine, Scheming Seer | verified |  |
+| BG-293 | MECH:Discover | Named mechanic: Discover (exile from the top until a hit; cast free or to hand) | 5 | PASS | groups-5 | SEEN (live) | Geological Appraiser | verified |  |
+| BG-294 | MECH:Draft | Named mechanic: Draft from a spellbook (digital) | 5 | PASS | groups-5 | SEEN (live) | Cursebound Witch | verified |  |
+| BG-295 | MECH:Earthbend | Named mechanic: Earthbend (a land becomes a creature with counters; returns if it dies) | 5 | PASS | groups-5 | SEEN (live) | Earthbending Lesson | verified |  |
+| BG-296 | MECH:Empower | Named mechanic: Empower | 5 | PASS | groups-5 | SEEN (live) | Protege's Awakening | verified |  |
+| BG-297 | MECH:Endure | Named mechanic: Endure (counters or a Spirit token) | 5 | PASS | groups-5 | SEEN (live) | Dusyut Earthcarver | verified |  |
+| BG-298 | MECH:ExchangePower | Named mechanic: Exchange power between creatures | 5 | PASS | groups-5 | SEEN (live) | Serene Master | verified |  |
+| BG-299 | MECH:ExchangeZone | Named mechanic: Exchange two zones (hand and graveyard) | 5 | NOT_RUN |  | NOT_RUN | Darkpact | open | excluded-unreachable |
+| BG-300 | MECH:Explore | Named mechanic: Explore (reveal the top card; land to hand or a counter and a choice) | 5 | PASS | groups-5 | SEEN (live) | Merfolk Branchwalker | verified |  |
+| BG-301 | MECH:FlipOntoBattlefield | Named mechanic: Flip a card onto the battlefield (dexterity) | 5 | PASS | groups-5 | SEEN (live) | Falling Star | verified |  |
+| BG-302 | MECH:Heist | Named mechanic: Heist (digital: look at an opponent's library cards, take one) | 5 | PASS | groups-5 | SEEN (live) | Polterheist | verified |  |
+| BG-303 | MECH:Incubate | Named mechanic: Incubate (an Incubator token that transforms) | 5 | PASS | groups-5 | SEEN (live) | Chrome Host Seedshark | verified |  |
+| BG-304 | MECH:Investigate | Named mechanic: Investigate (create a Clue) | 5 | PASS | groups-5 | SEEN (live) | Thraben Inspector | verified |  |
+| BG-305 | MECH:Learn | Named mechanic: Learn (discard to draw, or fetch a Lesson from outside the game) | 5 | PASS | groups-5 | SEEN (live) | Professor of Symbology | verified |  |
+| BG-306 | MECH:MakeCard | Named mechanic: Conjure (digital: make a card) | 5 | PASS | groups-5 | SEEN (live) | Booster Tutor | verified |  |
+| BG-307 | MECH:OpenAttraction | Named mechanic: Open an Attraction | 5 | PASS | groups-5 | NOT_RUN | Step Right Up | open |  |
 | BG-308 | MECH:Planeswalk | Named mechanic: Planeswalk (Planechase) | 5 | NOT_RUN |  | NOT_RUN |  | open | excluded-unreachable |
 | BG-309 | MECH:PutSticker | Named mechanic: Put a sticker on a permanent | 5 | NOT_RUN |  | NOT_RUN |  | open | unsupported-pending-stickers |
-| BG-310 | MECH:Recruit | Named mechanic: Recruit | 5 | NOT_RUN |  | NOT_RUN | Lake-town Lookout | open |  |
+| BG-310 | MECH:Recruit | Named mechanic: Recruit | 5 | PASS | groups-5 | SEEN (live) | Lake-town Lookout | verified |  |
 | BG-311 | MECH:RollPlanarDice | Named mechanic: Roll the planar die (Planechase) | 5 | NOT_RUN |  | NOT_RUN |  | open | excluded-unreachable |
 | BG-312 | MECH:RunChaos | Named mechanic: Run chaos (Planechase) | 5 | NOT_RUN |  | NOT_RUN |  | open | excluded-unreachable |
-| BG-313 | MECH:Seek | Named mechanic: Seek (digital: a random card from the library) | 5 | NOT_RUN |  | NOT_RUN | Seek New Knowledge | open |  |
+| BG-313 | MECH:Seek | Named mechanic: Seek (digital: a random card from the library) | 5 | PASS | groups-5 | SEEN (live) | Seek New Knowledge | defect |  |
 | BG-314 | MECH:SetInMotion | Named mechanic: Set a scheme in motion (Archenemy) | 5 | NOT_RUN |  | NOT_RUN |  | open | excluded-unreachable |
-| BG-315 | MECH:UnlockDoor | Named mechanic: Unlock or lock a Room door | 5 | PASS | you-choose | NOT_RUN | Ghostly Keybearer | open |  |
-| BG-316 | ZM:Battlefield>Ante | Move chosen cards: battlefield to ante | 5 | NOT_RUN |  | NOT_RUN | Jeweled Bird | open | run-first |
-| BG-317 | ZM:Battlefield>Command | Move chosen cards: battlefield to command | 5 | NOT_RUN |  | NOT_RUN | Hellkite Courser | open | run-first |
-| BG-318 | ZM:Battlefield>Exile | Move chosen cards: battlefield to exile | 5 | NOT_RUN |  | NOT_RUN | Council's Judgment | open |  |
-| BG-319 | ZM:Battlefield>Graveyard | Move chosen cards: battlefield to graveyard | 5 | NOT_RUN |  | NOT_RUN | Timmerian Fiends | open |  |
-| BG-320 | ZM:Battlefield>Hand | Move chosen cards: battlefield to hand | 5 | NOT_RUN |  | NOT_RUN | Capsize | open |  |
-| BG-321 | ZM:Battlefield>Library | Move chosen cards: battlefield to library | 5 | NOT_RUN |  | NOT_RUN | Mystic Repeal | open |  |
-| BG-322 | ZM:Chosen>Battlefield | Move chosen cards: a card the effect names to battlefield | 5 | NOT_RUN |  | NOT_RUN | Kaya's Ghostform | open |  |
-| BG-323 | ZM:Chosen>Exile | Move chosen cards: a card the effect names to exile | 5 | NOT_RUN |  | NOT_RUN | Suspend Aggression | open |  |
-| BG-324 | ZM:Chosen>Hand | Move chosen cards: a card the effect names to hand | 5 | NOT_RUN |  | NOT_RUN | Venser's Diffusion | open |  |
-| BG-325 | ZM:Chosen>Library | Move chosen cards: a card the effect names to library | 5 | NOT_RUN |  | NOT_RUN | Bringer of Green Zenith's Twilight | open |  |
-| BG-326 | ZM:Command>Battlefield | Move chosen cards: command to battlefield | 5 | NOT_RUN |  | NOT_RUN | Derevi, Empyrial Tactician | open | run-first |
-| BG-327 | ZM:Command>Exile | Move chosen cards: command to exile | 5 | NOT_RUN |  | NOT_RUN | Palace Jailer | open | run-first |
-| BG-328 | ZM:Command>Hand | Move chosen cards: command to hand | 5 | NOT_RUN |  | NOT_RUN | Command Beacon | open | run-first |
-| BG-329 | ZM:Exile>Battlefield | Move chosen cards: exile to battlefield | 5 | NOT_RUN |  | NOT_RUN | Living Death | open |  |
-| BG-330 | ZM:Exile>Graveyard | Move chosen cards: exile to graveyard | 5 | NOT_RUN |  | NOT_RUN | Pull from Eternity | open |  |
-| BG-331 | ZM:Exile>Hand | Move chosen cards: exile to hand | 5 | NOT_RUN |  | NOT_RUN | Runic Repetition | open |  |
-| BG-332 | ZM:Exile>Library | Move chosen cards: exile to library | 5 | NOT_RUN |  | NOT_RUN | Riftsweeper | open |  |
-| BG-333 | ZM:Graveyard>Battlefield | Move chosen cards: graveyard to battlefield | 5 | NOT_RUN |  | NOT_RUN | Reanimate | open |  |
-| BG-334 | ZM:Graveyard>Exile | Move chosen cards: graveyard to exile | 5 | NOT_RUN |  | NOT_RUN | Dawnhand Dissident | open |  |
-| BG-335 | ZM:Graveyard>Hand | Move chosen cards: graveyard to hand | 5 | NOT_RUN |  | NOT_RUN | Den Protector | open |  |
-| BG-336 | ZM:Graveyard>Library | Move chosen cards: graveyard to library | 5 | NOT_RUN |  | NOT_RUN | False Mourning | open |  |
-| BG-337 | ZM:Hand>Battlefield | Move chosen cards: hand to battlefield | 5 | NOT_RUN |  | NOT_RUN | Leyline of the Void | open |  |
-| BG-338 | ZM:Hand>Command | Move chosen cards: hand to command | 5 | NOT_RUN |  | NOT_RUN | Champions of Archery | open | run-first |
-| BG-339 | ZM:Hand>Exile | Move chosen cards: hand to exile | 5 | NOT_RUN |  | NOT_RUN | Karn Liberated | open |  |
-| BG-340 | ZM:Hand>Graveyard | Move chosen cards: hand to graveyard | 5 | NOT_RUN |  | NOT_RUN | Song of Seasons | open |  |
-| BG-341 | ZM:Hand>Hand | Move chosen cards: hand to hand | 5 | NOT_RUN |  | NOT_RUN | Aether Searcher | open |  |
-| BG-342 | ZM:Hand>Library | Move chosen cards: hand to library | 5 | PASS | card-trays | NOT_RUN | Brainstorm | open |  |
-| BG-343 | ZM:Hand>Sideboard | Move chosen cards: hand to sideboard | 5 | NOT_RUN |  | NOT_RUN | Wizened Arbiter | open | run-first |
-| BG-344 | ZM:Library>Ante | Move chosen cards: library to ante | 5 | NOT_RUN |  | NOT_RUN | Contract from Below | open | run-first |
-| BG-345 | ZM:Library>Battlefield | Move chosen cards: library to battlefield | 5 | NOT_RUN |  | NOT_RUN | Roamer's Routine | open |  |
-| BG-346 | ZM:Library>Exile | Move chosen cards: library to exile | 5 | NOT_RUN |  | NOT_RUN | Bitter Ordeal | open |  |
-| BG-347 | ZM:Library>Graveyard | Move chosen cards: library to graveyard | 5 | NOT_RUN |  | NOT_RUN | Entomb | open |  |
-| BG-348 | ZM:Library>Hand | Move chosen cards: library to hand | 5 | NOT_RUN |  | NOT_RUN | Demonic Tutor | open |  |
-| BG-349 | ZM:Library>Library | Move chosen cards: library to library | 5 | NOT_RUN |  | NOT_RUN | Enlightened Tutor | open |  |
-| BG-350 | ZM:Several>Battlefield | Move chosen cards: several zones to battlefield | 5 | NOT_RUN |  | NOT_RUN | The Mind Stone | open |  |
-| BG-351 | ZM:Several>Exile | Move chosen cards: several zones to exile | 5 | NOT_RUN |  | NOT_RUN | Rest in Peace | open |  |
-| BG-352 | ZM:Several>Graveyard | Move chosen cards: several zones to graveyard | 5 | NOT_RUN |  | NOT_RUN | Frankenstein's Monster | open |  |
-| BG-353 | ZM:Several>Hand | Move chosen cards: several zones to hand | 5 | NOT_RUN |  | NOT_RUN | Unsubstantiate | open |  |
-| BG-354 | ZM:Several>Library | Move chosen cards: several zones to library | 5 | NOT_RUN |  | NOT_RUN | Commit | open |  |
-| BG-355 | ZM:Sideboard>Exile | Move chosen cards: sideboard to exile | 5 | NOT_RUN |  | NOT_RUN | Mountain Mover | open | run-first |
-| BG-356 | ZM:Sideboard>Hand | Move chosen cards: sideboard to hand | 5 | NOT_RUN |  | NOT_RUN | Burning Wish | open | run-first |
-| BG-357 | ZM:Sideboard>Library | Move chosen cards: sideboard to library | 5 | NOT_RUN |  | NOT_RUN | Research | open | run-first |
-| BG-358 | ZM:Stack>Exile | Move chosen cards: stack to exile | 5 | NOT_RUN |  | NOT_RUN | Expropriate | open |  |
-| BG-359 | ZM:Stack>Hand | Move chosen cards: stack to hand | 5 | NOT_RUN |  | NOT_RUN | Krark, the Thumbless | open |  |
-| BG-360 | ZM:Stack>Library | Move chosen cards: stack to library | 5 | NOT_RUN |  | NOT_RUN | Sanguine Sacrament | open |  |
-| BG-361 | ZMALL:Ante>Graveyard | Move every card of a kind: ante to graveyard | 5 | NOT_RUN |  | NOT_RUN | Jeweled Bird | open | run-first |
-| BG-362 | ZMALL:Battlefield>Command | Move every card of a kind: battlefield to command | 5 | NOT_RUN |  | NOT_RUN | Leadership Vacuum | open | run-first |
-| BG-363 | ZMALL:Battlefield>Exile | Move every card of a kind: battlefield to exile | 5 | NOT_RUN |  | NOT_RUN | Ravnica at War | open |  |
-| BG-364 | ZMALL:Battlefield>Hand | Move every card of a kind: battlefield to hand | 5 | NOT_RUN |  | NOT_RUN | Crush of Tentacles | open |  |
-| BG-365 | ZMALL:Battlefield>Library | Move every card of a kind: battlefield to library | 5 | NOT_RUN |  | NOT_RUN | Harmonic Convergence | open |  |
-| BG-366 | ZMALL:Command>Battlefield | Move every card of a kind: command to battlefield | 5 | NOT_RUN |  | NOT_RUN | Tevesh Szat, Doom of Fools | open | run-first |
+| BG-315 | MECH:UnlockDoor | Named mechanic: Unlock or lock a Room door | 5 | PASS | groups-5 | SEEN (live) | Ghostly Keybearer | defect |  |
+| BG-316 | ZM:Battlefield>Ante | Move chosen cards: battlefield to ante | 5 | NOT_RUN |  | NOT_RUN | Jeweled Bird | open | excluded-unreachable |
+| BG-317 | ZM:Battlefield>Command | Move chosen cards: battlefield to command | 5 | PASS | groups-5 | SEEN (live) | Hellkite Courser | verified |  |
+| BG-318 | ZM:Battlefield>Exile | Move chosen cards: battlefield to exile | 5 | PASS | groups-5 | SEEN (live) | Council's Judgment | verified |  |
+| BG-319 | ZM:Battlefield>Graveyard | Move chosen cards: battlefield to graveyard | 5 | NOT_RUN |  | NOT_RUN | Timmerian Fiends | open | excluded-unreachable |
+| BG-320 | ZM:Battlefield>Hand | Move chosen cards: battlefield to hand | 5 | PASS | groups-5 | SEEN (live) | Capsize | verified |  |
+| BG-321 | ZM:Battlefield>Library | Move chosen cards: battlefield to library | 5 | PASS | groups-5 | SEEN (live) | Mystic Repeal | verified |  |
+| BG-322 | ZM:Chosen>Battlefield | Move chosen cards: a card the effect names to battlefield | 5 | PASS | groups-5 | SEEN (live) | Kaya's Ghostform | verified |  |
+| BG-323 | ZM:Chosen>Exile | Move chosen cards: a card the effect names to exile | 5 | PASS | groups-5 | SEEN (live) | Suspend Aggression | verified |  |
+| BG-324 | ZM:Chosen>Hand | Move chosen cards: a card the effect names to hand | 5 | PASS | groups-5 | SEEN (live) | Venser's Diffusion | verified |  |
+| BG-325 | ZM:Chosen>Library | Move chosen cards: a card the effect names to library | 5 | PASS | groups-5 | SEEN (live) | Saiba Syphoner | verified |  |
+| BG-326 | ZM:Command>Battlefield | Move chosen cards: command to battlefield | 5 | PASS | groups-5 | SEEN (live) | Hellkite Courser | verified |  |
+| BG-327 | ZM:Command>Exile | Move chosen cards: command to exile | 5 | PASS | groups-5 | SEEN (live) | Palace Jailer | verified |  |
+| BG-328 | ZM:Command>Hand | Move chosen cards: command to hand | 5 | PASS | groups-5 | SEEN (live) | Command Beacon | verified |  |
+| BG-329 | ZM:Exile>Battlefield | Move chosen cards: exile to battlefield | 5 | PASS | groups-5 | SEEN (live) | Flickerwisp | verified |  |
+| BG-330 | ZM:Exile>Graveyard | Move chosen cards: exile to graveyard | 5 | PASS | groups-5 | SEEN (live) | Pull from Eternity | verified |  |
+| BG-331 | ZM:Exile>Hand | Move chosen cards: exile to hand | 5 | PASS | groups-5 | SEEN (live) | Distant Memories | verified |  |
+| BG-332 | ZM:Exile>Library | Move chosen cards: exile to library | 5 | PASS | groups-5 | SEEN (live) | Riftsweeper | verified |  |
+| BG-333 | ZM:Graveyard>Battlefield | Move chosen cards: graveyard to battlefield | 5 | PASS | groups-5 | SEEN (live) | Reanimate | verified |  |
+| BG-334 | ZM:Graveyard>Exile | Move chosen cards: graveyard to exile | 5 | PASS | groups-5 | SEEN (live) | Coffin Purge | verified |  |
+| BG-335 | ZM:Graveyard>Hand | Move chosen cards: graveyard to hand | 5 | PASS | groups-5 | SEEN (live) | Gravedigger | verified |  |
+| BG-336 | ZM:Graveyard>Library | Move chosen cards: graveyard to library | 5 | PASS | groups-5 | SEEN (live) | False Mourning | verified |  |
+| BG-337 | ZM:Hand>Battlefield | Move chosen cards: hand to battlefield | 5 | PASS | groups-5 | SEEN (live) | Elvish Pioneer | verified |  |
+| BG-338 | ZM:Hand>Command | Move chosen cards: hand to command | 5 | PASS | groups-5 | NOT_RUN | Champions of Archery | open | run-first |
+| BG-339 | ZM:Hand>Exile | Move chosen cards: hand to exile | 5 | PASS | groups-5 | SEEN (live) | Chrome Mox | verified |  |
+| BG-340 | ZM:Hand>Graveyard | Move chosen cards: hand to graveyard | 5 | PASS | groups-5 | SEEN (live) | Song of Seasons | verified |  |
+| BG-341 | ZM:Hand>Hand | Move chosen cards: hand to hand | 5 | FAIL | groups-5 | NOT_RUN | Aether Searcher | open | excluded-unreachable |
+| BG-342 | ZM:Hand>Library | Move chosen cards: hand to library | 5 | PASS | groups-5 | SEEN (live) | Brainstorm | verified |  |
+| BG-343 | ZM:Hand>Sideboard | Move chosen cards: hand to sideboard | 5 | NOT_RUN |  | NOT_RUN | Wizened Arbiter | open | excluded-unreachable |
+| BG-344 | ZM:Library>Ante | Move chosen cards: library to ante | 5 | NOT_RUN |  | NOT_RUN | Contract from Below | open | excluded-unreachable |
+| BG-345 | ZM:Library>Battlefield | Move chosen cards: library to battlefield | 5 | PASS | groups-5 | SEEN (live) | Evolving Wilds | verified |  |
+| BG-346 | ZM:Library>Exile | Move chosen cards: library to exile | 5 | PASS | groups-5 | SEEN (live) | Bitter Ordeal | verified |  |
+| BG-347 | ZM:Library>Graveyard | Move chosen cards: library to graveyard | 5 | PASS | groups-5 | SEEN (live) | Entomb | verified |  |
+| BG-348 | ZM:Library>Hand | Move chosen cards: library to hand | 5 | PASS | groups-5 | SEEN (live) | Demonic Tutor | verified |  |
+| BG-349 | ZM:Library>Library | Move chosen cards: library to library | 5 | PASS | groups-5 | SEEN (live) | Mystical Tutor | verified |  |
+| BG-350 | ZM:Several>Battlefield | Move chosen cards: several zones to battlefield | 5 | PASS | groups-5 | SEEN (live) | Cloudshift | verified |  |
+| BG-351 | ZM:Several>Exile | Move chosen cards: several zones to exile | 5 | PASS | groups-5 | SEEN (live) | Rest in Peace | verified |  |
+| BG-352 | ZM:Several>Graveyard | Move chosen cards: several zones to graveyard | 5 | PASS | groups-5 | SEEN (live) | Mox Diamond | verified |  |
+| BG-353 | ZM:Several>Hand | Move chosen cards: several zones to hand | 5 | PASS | groups-5 | SEEN (live) | Unsubstantiate | verified |  |
+| BG-354 | ZM:Several>Library | Move chosen cards: several zones to library | 5 | PASS | groups-5 | SEEN (live) | Commit | verified |  |
+| BG-355 | ZM:Sideboard>Exile | Move chosen cards: sideboard to exile | 5 | NOT_RUN |  | NOT_RUN | Mountain Mover | open | excluded-unreachable |
+| BG-356 | ZM:Sideboard>Hand | Move chosen cards: sideboard to hand | 5 | NOT_RUN |  | NOT_RUN | Burning Wish | open | excluded-unreachable |
+| BG-357 | ZM:Sideboard>Library | Move chosen cards: sideboard to library | 5 | NOT_RUN |  | NOT_RUN | Research | open | excluded-unreachable |
+| BG-358 | ZM:Stack>Exile | Move chosen cards: stack to exile | 5 | PASS | groups-5 | SEEN (live) | Teferi's Protection | verified |  |
+| BG-359 | ZM:Stack>Hand | Move chosen cards: stack to hand | 5 | PASS | groups-5 | SEEN (live) | Petals of Insight | verified |  |
+| BG-360 | ZM:Stack>Library | Move chosen cards: stack to library | 5 | PASS | groups-5 | SEEN (live) | Green Sun's Zenith | verified |  |
+| BG-361 | ZMALL:Ante>Graveyard | Move every card of a kind: ante to graveyard | 5 | NOT_RUN |  | NOT_RUN | Jeweled Bird | open | excluded-unreachable |
+| BG-362 | ZMALL:Battlefield>Command | Move every card of a kind: battlefield to command | 5 | PASS | groups-5 | SEEN (live) | Leadership Vacuum | verified |  |
+| BG-363 | ZMALL:Battlefield>Exile | Move every card of a kind: battlefield to exile | 5 | PASS | groups-5 | SEEN (live) | Ravnica at War | verified |  |
+| BG-364 | ZMALL:Battlefield>Hand | Move every card of a kind: battlefield to hand | 5 | PASS | groups-5 | SEEN (live) | Crush of Tentacles | verified |  |
+| BG-365 | ZMALL:Battlefield>Library | Move every card of a kind: battlefield to library | 5 | PASS | groups-5 | SEEN (live) | Harmonic Convergence | verified |  |
+| BG-366 | ZMALL:Command>Battlefield | Move every card of a kind: command to battlefield | 5 | PASS | groups-5 | SEEN (live) | Tevesh Szat, Doom of Fools | verified |  |
 | BG-367 | ZMALL:Command>Exile | Move every card of a kind: command to exile | 5 | NOT_RUN |  | NOT_RUN |  | open | excluded-unreachable |
-| BG-368 | ZMALL:Exile>Battlefield | Move every card of a kind: exile to battlefield | 5 | NOT_RUN |  | NOT_RUN | Karn Liberated | open |  |
-| BG-369 | ZMALL:Exile>Graveyard | Move every card of a kind: exile to graveyard | 5 | NOT_RUN |  | NOT_RUN | Epic Experiment | open |  |
-| BG-370 | ZMALL:Exile>Hand | Move every card of a kind: exile to hand | 5 | NOT_RUN |  | NOT_RUN | Bottled Cloister | open |  |
-| BG-371 | ZMALL:Exile>Library | Move every card of a kind: exile to library | 5 | NOT_RUN |  | NOT_RUN | Collected Conjuring | open |  |
-| BG-372 | ZMALL:Graveyard>Battlefield | Move every card of a kind: graveyard to battlefield | 5 | NOT_RUN |  | NOT_RUN | Planar Birth | open |  |
-| BG-373 | ZMALL:Graveyard>Exile | Move every card of a kind: graveyard to exile | 5 | NOT_RUN |  | NOT_RUN | Living Death | open |  |
-| BG-374 | ZMALL:Graveyard>Hand | Move every card of a kind: graveyard to hand | 5 | NOT_RUN |  | NOT_RUN | Shadow of the Grave | open |  |
-| BG-375 | ZMALL:Graveyard>Library | Move every card of a kind: graveyard to library | 5 | NOT_RUN |  | NOT_RUN | Mnemonic Nexus | open |  |
-| BG-376 | ZMALL:Hand>Battlefield | Move every card of a kind: hand to battlefield | 5 | NOT_RUN |  | NOT_RUN | Manabond | open |  |
-| BG-377 | ZMALL:Hand>Exile | Move every card of a kind: hand to exile | 5 | NOT_RUN |  | NOT_RUN | Hour of Glory | open |  |
-| BG-378 | ZMALL:Hand>Graveyard | Move every card of a kind: hand to graveyard | 5 | NOT_RUN |  | NOT_RUN | Harness Infinity | open |  |
-| BG-379 | ZMALL:Hand>Library | Move every card of a kind: hand to library | 5 | NOT_RUN |  | NOT_RUN | Winds of Change | open |  |
-| BG-380 | ZMALL:Library>Battlefield | Move every card of a kind: library to battlefield | 5 | NOT_RUN |  | NOT_RUN | Game Preserve | open |  |
-| BG-381 | ZMALL:Library>Exile | Move every card of a kind: library to exile | 5 | NOT_RUN |  | NOT_RUN | Paradigm Shift | open |  |
-| BG-382 | ZMALL:Library>Graveyard | Move every card of a kind: library to graveyard | 5 | NOT_RUN |  | NOT_RUN | Morality Shift | open |  |
-| BG-383 | ZMALL:Library>Hand | Move every card of a kind: library to hand | 5 | NOT_RUN |  | NOT_RUN | Moonlight Bargain | open |  |
-| BG-384 | ZMALL:Library>Library | Move every card of a kind: library to library | 5 | PASS | tracked-state | NOT_RUN | Aetherworks Marvel | open |  |
-| BG-385 | ZMALL:Several>Battlefield | Move every card of a kind: several zones to battlefield | 5 | NOT_RUN |  | NOT_RUN | Random Encounter | open |  |
-| BG-386 | ZMALL:Several>Exile | Move every card of a kind: several zones to exile | 5 | NOT_RUN |  | NOT_RUN | Identity Crisis | open |  |
-| BG-387 | ZMALL:Several>Hand | Move every card of a kind: several zones to hand | 5 | NOT_RUN |  | NOT_RUN | Cantankerous Keepers | open |  |
-| BG-388 | ZMALL:Several>Library | Move every card of a kind: several zones to library | 5 | NOT_RUN |  | NOT_RUN | Commit | open |  |
-| BG-389 | ZMALL:Stack>Exile | Move every card of a kind: stack to exile | 5 | NOT_RUN |  | NOT_RUN | Summary Dismissal | open |  |
+| BG-368 | ZMALL:Exile>Battlefield | Move every card of a kind: exile to battlefield | 5 | PASS | groups-5 | SEEN (live) | Faceless Butcher | verified |  |
+| BG-369 | ZMALL:Exile>Graveyard | Move every card of a kind: exile to graveyard | 5 | PASS | groups-5 | SEEN (live) | Epic Experiment | verified |  |
+| BG-370 | ZMALL:Exile>Hand | Move every card of a kind: exile to hand | 5 | FAIL | groups-5 | SEEN (live) | Bottled Cloister | defect |  |
+| BG-371 | ZMALL:Exile>Library | Move every card of a kind: exile to library | 5 | PASS | groups-5 | SEEN (live) | Collected Conjuring | verified |  |
+| BG-372 | ZMALL:Graveyard>Battlefield | Move every card of a kind: graveyard to battlefield | 5 | PASS | groups-5 | SEEN (live) | Myr Servitor | verified |  |
+| BG-373 | ZMALL:Graveyard>Exile | Move every card of a kind: graveyard to exile | 5 | PASS | groups-5 | SEEN (live) | Living Death | verified |  |
+| BG-374 | ZMALL:Graveyard>Hand | Move every card of a kind: graveyard to hand | 5 | PASS | groups-5 | SEEN (live) | Creeping Renaissance | verified |  |
+| BG-375 | ZMALL:Graveyard>Library | Move every card of a kind: graveyard to library | 5 | PASS | groups-5 | SEEN (live) | Elixir of Immortality | verified |  |
+| BG-376 | ZMALL:Hand>Battlefield | Move every card of a kind: hand to battlefield | 5 | PASS | groups-5 | SEEN (live) | Manabond | verified |  |
+| BG-377 | ZMALL:Hand>Exile | Move every card of a kind: hand to exile | 5 | PASS | groups-5 | SEEN (live) | Memory Jar | verified |  |
+| BG-378 | ZMALL:Hand>Graveyard | Move every card of a kind: hand to graveyard | 5 | PASS | groups-5 | SEEN (live) | Harness Infinity | verified |  |
+| BG-379 | ZMALL:Hand>Library | Move every card of a kind: hand to library | 5 | PASS | groups-5 | SEEN (live) | Winds of Change | verified |  |
+| BG-380 | ZMALL:Library>Battlefield | Move every card of a kind: library to battlefield | 5 | PASS | groups-5 | NOT_RUN | Game Preserve | open |  |
+| BG-381 | ZMALL:Library>Exile | Move every card of a kind: library to exile | 5 | PASS | groups-5 | SEEN (live) | Paradigm Shift | verified |  |
+| BG-382 | ZMALL:Library>Graveyard | Move every card of a kind: library to graveyard | 5 | PASS | groups-5 | SEEN (live) | Intuition | verified |  |
+| BG-383 | ZMALL:Library>Hand | Move every card of a kind: library to hand | 5 | PASS | groups-5 | SEEN (live) | Moonlight Bargain | verified |  |
+| BG-384 | ZMALL:Library>Library | Move every card of a kind: library to library | 5 | PASS | groups-5 | SEEN (live) | Manifold Insights | verified |  |
+| BG-385 | ZMALL:Several>Battlefield | Move every card of a kind: several zones to battlefield | 5 | PASS | groups-5 | NOT_RUN | Random Encounter | open |  |
+| BG-386 | ZMALL:Several>Exile | Move every card of a kind: several zones to exile | 5 | PASS | groups-5 | SEEN (live) | Identity Crisis | verified |  |
+| BG-387 | ZMALL:Several>Hand | Move every card of a kind: several zones to hand | 5 | PASS | groups-5 | NOT_RUN | Cantankerous Keepers | open |  |
+| BG-388 | ZMALL:Several>Library | Move every card of a kind: several zones to library | 5 | PASS | groups-5 | SEEN (live) | Day's Undoing | verified |  |
+| BG-389 | ZMALL:Stack>Exile | Move every card of a kind: stack to exile | 5 | PASS | groups-5 | SEEN (live) | Summary Dismissal | verified |  |

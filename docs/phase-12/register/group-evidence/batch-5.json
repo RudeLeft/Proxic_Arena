@@ -35,7 +35,7 @@
    "proposedDisposition": "no-screen-piece",
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": "Not run: engine plumbing with no piece on the screen (the plan's proposal kept)."
   },
   "MECH:Abandon": {
    "bg": "BG-281",
@@ -61,7 +61,7 @@
    "proposedDisposition": "excluded-unreachable",
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": "Not run: no accounted card with a printing (the plan's proposal kept)."
   },
   "MECH:AdvanceCrank": {
    "bg": "BG-282",
@@ -91,7 +91,7 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": "Browser shots read but none shows the effect: Live, turn 1 main 1 after the crank ability resolved: Clock of DOOOOOOOOOOOOM! (colour tile, seat 1's battlefield right) is tapped; no Contraption is on the board, so nothing visible was cranked (the deck has no Contraptions)."
   },
   "MECH:Airbend": {
    "bg": "BG-283",
@@ -116,11 +116,24 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/MECH_Airbend--after--seat1.png",
+      "sha256": "d02ea353488b717893b224dec8949529b61fd816d4ac416e7229bdccf72d028f",
+      "seat": 1,
+      "line": "Live, after Airbending Lesson resolved: Pat's Grizzly Bears has left the battlefield - Pat's Exile reads 1 and the airbent Bears shows small at the top right with a blue plus mark; seat 1 drew (library 80)."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/MECH_Airbend--target--seat1.png",
+      "sha256": "20e2c6848005b45776bca5e0d7e3bcf055174f2edc42f6bce5094ca1bbd2f1a0",
+      "seat": 1,
+      "line": "Live, turn 1 main 1: Airbending Lesson (purple tile, right) is being cast - 'Pay the mana' window with its three-mana tray; Pat's Grizzly Bears in the middle is the aim."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -153,11 +166,18 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/MECH_Amass--after--seat1.png",
+      "sha256": "1429ae745ed47a4e2d8d6fbd2bf859995ec71094dc81fb175d6e5bcca938196a",
+      "seat": 1,
+      "line": "Live, turn 2: seat 1's Lazotep Reaver (real picture) beside a Zombie Army token 1/1 carrying a green +1/+1 counter badge '1' - the army Amass made."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -194,7 +214,7 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": " The recipe plays Wrench-Rigger (picked: Incite Insight)."
+   "notes": "The recipe plays Wrench-Rigger (picked: Incite Insight). Machine-only: the browser package has no Contraption deck, so the assemble moment cannot be shown (stuck at the question shot on stack E)."
   },
   "MECH:Assimilate": {
    "bg": "BG-286",
@@ -227,7 +247,7 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": "Machine-only: the browser could not answer Assimilate the Wounded's target, a creature card in the opponent's graveyard (no board card, list line or tray tile offered it to the driver; three runs on stack E stopped at that step). Open for a driver that opens the graveyard to target."
   },
   "MECH:Balance": {
    "bg": "BG-287",
@@ -252,11 +272,24 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/MECH_Balance--after--seat1.png",
+      "sha256": "4fefe40076e3f76ec7c55e5e825cbacdf36efb795689bf244f0c61d45f9dc474",
+      "seat": 1,
+      "line": "Live, after Balance resolved: Pat's Forests down to three (+2), Pat's graveyard 3; RudeLeft keeps three Plains (+2), Balance in RudeLeft's graveyard (1)."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/MECH_Balance--question--seat2.png",
+      "sha256": "54e2b92d6ce5c3d5777b7f148c0313378b209112ecb1d916e14cc21aa76824bc",
+      "seat": 2,
+      "line": "Live, seat 2's page (Pat at the bottom): RudeLeft's Balance (pink tile) on the stack asks Pat 'Choose what to sacrifice' - 'Balance: sacrifice two Lands (two more needed)'; Pat has five Forests (+4), RudeLeft three Plains."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -285,11 +318,24 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/MECH_Blight--after--seat1.png",
+      "sha256": "b24eefc4e7c7f408851b2c2e0c898c208241dae599271651cf55e7c5497e0412",
+      "seat": 1,
+      "line": "Live, turn 2: seat 1's Grizzly Bears now 1/1 with a red -1/-1 counter badge '1' beside Sinister Gnarlbark 0/4 - the blight landed."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/MECH_Blight--question--seat1.png",
+      "sha256": "a6b32b80458f7b6a633e16ac5f5e85c7ae2f1f1531ac5cdb374218aa9ba6caee",
+      "seat": 1,
+      "line": "Live, turn 1 end step: Sinister Gnarlbark's trigger (stack: 'draw a card and blight 1 (put a -1/-1 counter on a creature you control)') asks 'Choose one - Choose a card'; Sinister Gnarlbark and Grizzly Bears are lit as the choices."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -319,7 +365,7 @@
    "proposedDisposition": "excluded-unreachable",
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": "Not run: no accounted card with a printing (the plan's proposal kept)."
   },
   "MECH:ChooseSector": {
    "bg": "BG-290",
@@ -341,11 +387,24 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/MECH_ChooseSector--after--seat1.png",
+      "sha256": "e8193f8ab46f159c8909254ca28f031189960cdf36e7702866094ee4aacc44b6",
+      "seat": 1,
+      "line": "Live, after the sector ability: Grizzly Bears (alpha mark) is 3/3 with a green +1/+1 counter badge '1'; Space Beleren on seat 1's battlefield right."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/MECH_ChooseSector--question--seat1.png",
+      "sha256": "481a1de223926dba0ebc718f298603b3032e208242c558641461c664233a5fb9",
+      "seat": 1,
+      "line": "Live: Space Beleren's -1 ability ('Put a +1/+1 counter on each creature in the sector of your choice') asks 'Choose a sector' - Alpha 'your Grizzly Bears', Beta empty, Gamma empty; the Bears carries the alpha sector mark."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -380,7 +439,7 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": "Browser shots read but none shows the effect: Live, turn 8: no attraction is on the board - the browser package has no attraction deck, so Claim the Prize cannot be shown (machine-only)."
   },
   "MECH:Connive": {
    "bg": "BG-292",
@@ -405,11 +464,24 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/MECH_Connive--after--seat1.png",
+      "sha256": "78ae463822efd38ded9860b6749eb328efb23127ba82c4a98f719ea0bf5f97ca",
+      "seat": 1,
+      "line": "Live, main 2 after the connive: Grizzly Bears is 4/4 with a green +1/+1 counter badge '2' (two nonland cards discarded), seat 1's graveyard 2, Pat at 15. A hand card's hover preview (Merfolk Branchwalker) sits over the left of the board."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/MECH_Connive--question--seat1.png",
+      "sha256": "91923f58ef3ddcfa9fc47f0b9d67eb5751620b41b32b89b627f8bfda3c00e21b",
+      "seat": 1,
+      "line": "Live, turn 1 attacks: Raffine and Grizzly Bears attacking Pat (orange attack line); Raffine's trigger ('yours -> Grizzly Bears', connive X) asks 'Choose from these - Discard two cards from your hand (two more needed), 0 of 2'. The stack card's text ends with Forge's '[Number Attackers: [Raffine, Scheming Seer, Grizzly Bears]]' (B5-D2)."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -438,11 +510,24 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/MECH_Discover--after--seat1.png",
+      "sha256": "39a107b41af198bb652d7a4d9d5004e5d6298a31db3628131da4a82283f4e729",
+      "seat": 1,
+      "line": "Live, after Cast: the free Shock hit Pat (18), Shock in seat 1's graveyard (1), Geological Appraiser 3/2 on the battlefield."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/MECH_Discover--question--seat1.png",
+      "sha256": "2b098a67644aa7d107405cb21641529b16260a38e0ee898101c5b35a41704d75",
+      "seat": 1,
+      "line": "Live: Geological Appraiser's discover 3 trigger (stack) asks 'Confirm - Do you want to cast Shock without paying its mana cost or put it into your hand?' with Cast / Hand; seat 1's exile reads 1 (Shock exiled by the discover)."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -471,11 +556,36 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/MECH_Draft--after--seat1.png",
+      "sha256": "315d632562a228320f42f4975b5105547ae6802fd1add86cf390856ef870a9aa",
+      "seat": 1,
+      "line": "Live, seat 1 after the draft: the drafted Cruel Reality is the last card in RudeLeft's hand (name on its strip)."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/MECH_Draft--after--seat2.png",
+      "sha256": "ae496e1ae9d34cdb859f8b30a619488eff6da014158d274c247334b73826293a",
+      "seat": 2,
+      "line": "Live, seat 2 after the draft: RudeLeft's hand shows to Pat as card backs only (top); no drafted card name anywhere on Pat's page."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/MECH_Draft--question--seat1.png",
+      "sha256": "e9bf90e6626482874cf27cc076695c06431649ca218b9f49a6af842eaf5ad625",
+      "seat": 1,
+      "line": "Live, seat 1: Cursebound Witch died (graveyard 2); its trigger 'draft a card from Cursebound Witch's spellbook' asks 'Choose one - Choose a card to draft': Cruel Reality, Sorcerer's Broom, Trespasser's Curse."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/MECH_Draft--question--seat2.png",
+      "sha256": "35ad69799fb7e11f3defe2bb2b265216ca24db1128c50051744a33723ab4e096",
+      "seat": 2,
+      "line": "Live, seat 2's page at the same moment: the trigger on the stack and 'RudeLeft's move - Making a choice for their Cursebound Witch'; no spellbook card is named to Pat."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -508,11 +618,18 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/MECH_Earthbend--after--seat1.png",
+      "sha256": "bc1d9e1efa95b737aaf663511e1cf410ba02729080f37cc5e7c93b976af63c76",
+      "seat": 1,
+      "line": "Live, after Earthbending Lesson: the targeted Forest is now a 4/4 'Creature Land' with a green +1/+1 counter badge '4'; Earthbending Lesson in seat 1's graveyard (1)."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -541,11 +658,18 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/MECH_Empower--after--seat1.png",
+      "sha256": "e8599136ec555d93f288188d43fde20257a7ab6210aa0dbed6e7076c55dccdf3",
+      "seat": 1,
+      "line": "Live, after Protege's Awakening: a 'Jace Token' planeswalker sits on seat 1's battlefield right with loyalty 6 ('6 Planeswalker')."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -574,11 +698,24 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/MECH_Endure--after--seat1.png",
+      "sha256": "fc7a6a6996b69fd046eeca0b91d016d3994b9aabda76d53d29e759c43c4eb16a",
+      "seat": 1,
+      "line": "Live, after Yes: Dusyut Earthcarver is 7/7 with a green +1/+1 counter badge '3'; no Spirit token was made."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/MECH_Endure--question--seat1.png",
+      "sha256": "9c6e22d59aa68a0b712ad5d2be58ef318aaa206a2dfce462bd08e4ed8c3981bd",
+      "seat": 1,
+      "line": "Live: Dusyut Earthcarver's enter trigger (endure 3) asks 'You may put 3 +1/+1 counters on Dusyut Earthcarver. If you don't, create a 3/3 white Spirit creature token.' with No / Yes."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -606,11 +743,24 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/MECH_ExchangePower--after--seat1.png",
+      "sha256": "e600b6bbfaf3deacd78b00aeae961f45ce410785e4daecf4264978aa85a6e5e4",
+      "seat": 1,
+      "line": "Live, Main 2 after combat: Serene Master survives and Pat's graveyard is 1 - the Grizzly Bears died to the exchanged power."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/MECH_ExchangePower--trigger--seat1.png",
+      "sha256": "69d2519b5f974cbf24f45ff83ff7399ec304eaaf67e13f1fe5cbb60dc5cdbfe2",
+      "seat": 1,
+      "line": "Live, declare blockers: Serene Master blocks the attacking Grizzly Bears; its trigger on the stack reads 'yours -> Grizzly Bears' - 'exchange its power and the power of target creature it's blocking'."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -637,10 +787,10 @@
     "shots": []
    },
    "disposition": null,
-   "proposedDisposition": null,
+   "proposedDisposition": "excluded-unreachable",
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": "Not run: Darkpact swaps a card with the top of the library only through ante; Open Format takes ante cards out at game start (spec 0124)."
   },
   "MECH:Explore": {
    "bg": "BG-300",
@@ -665,11 +815,24 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/MECH_Explore--after--seat1.png",
+      "sha256": "a7c82138c9714792ccf420c973ceb0e7d2d55bd66e66e94eb458a15d051dfd39",
+      "seat": 1,
+      "line": "Live, after Yes: Merfolk Branchwalker is 3/2 with a green +1/+1 counter badge '1'; seat 1's graveyard 1 (the Bears)."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/MECH_Explore--question--seat1.png",
+      "sha256": "28a0b8160e13717de44a022c01358ed524cd484e9b27ce179f21e9ae9ddf2152",
+      "seat": 1,
+      "line": "Live: Merfolk Branchwalker explores - a 'Revealed by Merfolk Branchwalker' window shows the revealed Grizzly Bears, and the trigger asks '[Explore] Put Grizzly Bears in your graveyard?' No / Yes."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -697,11 +860,18 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/MECH_FlipOntoBattlefield--after--seat1.png",
+      "sha256": "b856eb737ddb7e6185ed50bfe98482e24b7476932ca01b25277e075ab8d1220b",
+      "seat": 1,
+      "line": "Live, after Falling Star: the flip resolved with Falling Star in seat 1's graveyard (1); Pat's Grizzly Bears is still 2/2 on Pat's side (the flipped card touched nothing)."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -730,11 +900,36 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/MECH_Heist--after--seat1.png",
+      "sha256": "5cee3d910da354cea51f8d2343112bc38d2b2864a13fe36b3fb2c93927e7f95a",
+      "seat": 1,
+      "line": "Live, seat 1 after the heist: Pat's exile reads 1, and a small 'Seek New Knowledge' card with a + mark sits at the top right (the heisted card RudeLeft may play); Pat at 17 from the attack."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/MECH_Heist--after--seat2.png",
+      "sha256": "4a9337c485ed910ef5cc4713e7773e4093612345e5fe0cea6fd0b35266aa6f3a",
+      "seat": 2,
+      "line": "Live, seat 2 after the heist: Pat's own exile reads 1, and the card there shows only as a face-down card back (bottom right), no name."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/MECH_Heist--question--seat1.png",
+      "sha256": "b55417fdc7a699087bd994c4170334efbbad7a6fc929fe4f366cb1ce3eb4ad6f",
+      "seat": 1,
+      "line": "Live, seat 1: Polterheist attacking Pat; its trigger 'heist target opponent's library' ('yours -> Pat') opens 'Polterheist: only you can see these - Choose from these - Choose a card to heist' with Seek New Knowledge, Venser's Diffusion, Ghostly Keybearer tiles."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/MECH_Heist--question--seat2.png",
+      "sha256": "32edaff95944bfc7058f644d3e79d654315c0fd5117310c69e0399c3ba9db3a5",
+      "seat": 2,
+      "line": "Live, seat 2's page at the same moment: the trigger ('RudeLeft's -> you') on the stack and 'RudeLeft's move - Making a choice for their Polterheist'; none of Pat's three library cards is shown."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -767,11 +962,18 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/MECH_Incubate--after--seat1.png",
+      "sha256": "2b337240bff43c85a8fdf7735ccef355a0df6078a7ae19c50d3a713d6915d8f4",
+      "seat": 1,
+      "line": "Live, after Opt with Chrome Host Seedshark out: an 'Incubator Token' artifact with a green +1/+1 counter badge '1' sits at seat 1's battlefield right; Opt in the graveyard (1)."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -804,11 +1006,18 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/MECH_Investigate--after--seat1.png",
+      "sha256": "2d09cb7b6b065e56828a452acfa1a09c23e555b35ad76438c67da02a0c524b0c",
+      "seat": 1,
+      "line": "Live, after Thraben Inspector entered: a 'Clue Token' artifact on seat 1's battlefield right, Thraben Inspector 1/2 in the middle."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -837,11 +1046,24 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/MECH_Learn--after--seat1.png",
+      "sha256": "1a096956d5191a628384a18d5053aef4b7265c108fe4406b0a0f82fa3b03ca15",
+      "seat": 1,
+      "line": "Live, after discarding Island to Learn: seat 1's graveyard 1 and a newly drawn Forest (lit) at the end of the hand."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/MECH_Learn--question--seat1.png",
+      "sha256": "e4ab5bec4b36be0a74c26a565cc970049b7676172f43e8792c9315e5c8124005",
+      "seat": 1,
+      "line": "Live: Professor of Symbology's Learn trigger asks 'Choose one - Learn a Lesson - Only these can be chosen' with a Pass button; the choosable hand cards are lit in the hand row."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -870,11 +1092,24 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/MECH_MakeCard--after--seat1.png",
+      "sha256": "1c499303425f27662300e561768e76c68a128f714f4d5e03be8293adb3358e7d",
+      "seat": 1,
+      "line": "Live, after naming Snow-Covered Plains: a new 'Snow-Covered P...' card (with the seen-eye mark) is at the end of seat 1's hand; Booster Tutor in the graveyard (1)."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/MECH_MakeCard--question--seat1.png",
+      "sha256": "472f7f34055cf8357234ae7a7893893e7a06edddfa5e5cc04c2117d67ea1c5f1",
+      "seat": 1,
+      "line": "Live: Booster Tutor on the stack asks 'Name a card - Choose a card from Booster Tutor's spellbook' with a search box and 15 names (Snow-Covered Plains, Ronom Hulk, Thermal Flux, ...)."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -911,7 +1146,7 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": "Browser shots read but none shows the effect: Live, after Step Right Up: Step Right Up is in seat 1's graveyard (1) but no Attraction is shown anywhere - the browser deck has no Attraction deck, so nothing was opened (the Lab's deck had one)."
   },
   "MECH:Planeswalk": {
    "bg": "BG-308",
@@ -937,7 +1172,7 @@
    "proposedDisposition": "excluded-unreachable",
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": "Not run: no accounted card with a printing (the plan's proposal kept)."
   },
   "MECH:PutSticker": {
    "bg": "BG-309",
@@ -963,7 +1198,7 @@
    "proposedDisposition": "unsupported-pending-stickers",
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": "Not run: stickers are not supported yet (the plan's proposal kept)."
   },
   "MECH:Recruit": {
    "bg": "BG-310",
@@ -988,11 +1223,24 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/MECH_Recruit--after--seat1.png",
+      "sha256": "23c6da4727bda028e4b2b15185cac0c64670c11bfc004a1b52c1f5dbe719f97c",
+      "seat": 1,
+      "line": "Live, after discarding Grizzly Bears (a nonland card): a 1/1 'Human Soldier Token' creature is on seat 1's battlefield; graveyard 3."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/MECH_Recruit--question--seat1.png",
+      "sha256": "e26d756d1e6a35601fb4620f1048db071a8d1a4d8daa407f4242d70bd8d03ff5",
+      "seat": 1,
+      "line": "Live: Shock killed Lake-town Lookout (graveyard 2); its recruit trigger (draw a card, then discard a card) asks 'Choose from these - Discard one card from your hand', hand cards lit."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -1022,7 +1270,7 @@
    "proposedDisposition": "excluded-unreachable",
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": "Not run: no accounted card with a printing (the plan's proposal kept)."
   },
   "MECH:RunChaos": {
    "bg": "BG-312",
@@ -1048,7 +1296,7 @@
    "proposedDisposition": "excluded-unreachable",
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": "Not run: no accounted card with a printing (the plan's proposal kept)."
   },
   "MECH:Seek": {
    "bg": "BG-313",
@@ -1073,14 +1321,39 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/MECH_Seek--after--seat1.png",
+      "sha256": "f9220ee9c458c0bf996a9911a988673a36344ed80ab3168ae173adca7a223178",
+      "seat": 1,
+      "line": "Live, seat 1 after the spell: library 81 (one card put back), Seek New Knowledge in the graveyard (1); the two sought cards are in hand."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/MECH_Seek--after--seat2.png",
+      "sha256": "b7a5de45916ec2443da173493c274a1717f70606bc2c3581b78a103195500371",
+      "seat": 2,
+      "line": "Live, seat 2: the report 'RudeLeft - Seek New Knowledge: Put a card from their hand on top of their library' shows a face-down card '-> top of library' - but the card went to the BOTTOM (B5-D2). The card itself stays hidden (face-down)."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/MECH_Seek--question--seat1.png",
+      "sha256": "d69f9472f09b6e0314bac3d55f3d5ab996f495b886182a139bfe5c77eda841b7",
+      "seat": 1,
+      "line": "Live: Seek New Knowledge ('Seek two nonland cards, then put a card from your hand on the bottom of your library') asks 'Choose one - Only these can be chosen'; seat 1's hand cards lit."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/MECH_Seek--question--seat2.png",
+      "sha256": "ed87840cfb00b68034c61d50be387a79a07a1895f6cb230655c41701d50fd491",
+      "seat": 2,
+      "line": "Live, seat 2's page at the same moment: the spell on the stack and 'RudeLeft's move - Making a choice for their Seek New Knowledge'; no card of RudeLeft's is named."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "defect",
    "proposedDisposition": null,
    "decisionRef": null,
-   "defectRef": null,
+   "defectRef": "B5-D2",
    "notes": ""
   },
   "MECH:SetInMotion": {
@@ -1107,7 +1380,7 @@
    "proposedDisposition": "excluded-unreachable",
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": "Not run: no accounted card with a printing (the plan's proposal kept)."
   },
   "MECH:UnlockDoor": {
    "bg": "BG-315",
@@ -1132,14 +1405,27 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/MECH_UnlockDoor--after--seat1.png",
+      "sha256": "4725325881bd9e2b73881e12c6ab4a4a8a7af198b401e707ab7becbb1970e33d",
+      "seat": 1,
+      "line": "Live, after choosing Locker Room: seat 1's Room card at the battlefield right shows Bottomless Pool still locked (keyhole) and Locker Room unlocked (lit green)."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/MECH_UnlockDoor--question--seat1.png",
+      "sha256": "5ecbb3de8cd94e31d76359126247eeb03b4d416a16f6c8240abc253b7b414028",
+      "seat": 1,
+      "line": "Live: Ghostly Keybearer hit Pat (17); its trigger asks 'Choose a door - Ghostly Keybearer: choose a door to unlock' with Locker Room (locked) / Bottomless Pool (locked). The trigger's target line reads 'yours -> Face-down' and 'Next: your trigger, at Face-down' although the Room is face up (B5-D3)."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "defect",
    "proposedDisposition": null,
    "decisionRef": null,
-   "defectRef": null,
+   "defectRef": "B5-D3",
    "notes": ""
   },
   "ZM:Battlefield>Ante": {
@@ -1163,10 +1449,10 @@
     "shots": []
    },
    "disposition": null,
-   "proposedDisposition": "run-first",
+   "proposedDisposition": "excluded-unreachable",
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": "Not run: ante. Open Format takes ante cards out of the decks at game start (spec 0124, ActionReports ANTE), and a Lab deal of an ante card ends GAME_START_FAILED (IllegalArgumentException). No game can reach this move."
   },
   "ZM:Battlefield>Command": {
    "bg": "BG-317",
@@ -1189,12 +1475,25 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/ZM_Battlefield_Command--after--seat1.png",
+      "sha256": "c39e3e5805dfefde9067991a4baf56fbd3151b4e9ab3eb8b7775dfa21e7389a4",
+      "seat": 1,
+      "line": "Live, turn 4: Raffine, Scheming Seer is back in the command zone (the 'Raffine, Scheming Seer' chip by RudeLeft's panel) after Hellkite Courser's end-step return; Hellkite Courser 6/5 on the battlefield."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/ZM_Battlefield_Command--question--seat1.png",
+      "sha256": "bdd853f3c913b74ac512b7d253dda4bd5e30eb447038a31e0169c3b26d992477",
+      "seat": 1,
+      "line": "Live, turn 3: Hellkite Courser's enter trigger asks 'Choose one - put a commander you own from the command zone onto the battlefield' offering 'Raffine, Scheming Seer'; Raffine's chip shows by RudeLeft's panel (the command zone)."
+     }
+    ]
    },
-   "disposition": null,
-   "proposedDisposition": "run-first",
+   "disposition": "verified",
+   "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
    "notes": ""
@@ -1223,11 +1522,24 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/ZM_Battlefield_Exile--after--seat1.png",
+      "sha256": "548b8065aa95af9f21892324d29c14e3c1d8165739db72301b54c57e4742c755",
+      "seat": 1,
+      "line": "Live, after the vote: the report 'You - Council's Judgment: Pat voted for Grizzly Bears. Votes so far: Grizzly Bears, two (RudeLeft and Pat).' and Pat's exile reads 1; the Bears is gone."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/ZM_Battlefield_Exile--question--seat1.png",
+      "sha256": "01682c0378ffe05b7d4514e120f9ab4cbda6ee042927640b73662ac03a9e28d6",
+      "seat": 1,
+      "line": "Live: Council's Judgment asks 'Choose one - Council's Judgment: vote for one'; Pat's Grizzly Bears is lit as the choice."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -1254,10 +1566,10 @@
     "shots": []
    },
    "disposition": null,
-   "proposedDisposition": null,
+   "proposedDisposition": "excluded-unreachable",
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": "Not run: the group's only card, Timmerian Fiends, moves a card to the graveyard only from ante; Open Format takes ante cards out at game start (spec 0124) and the Lab deal ends GAME_START_FAILED."
   },
   "ZM:Battlefield>Hand": {
    "bg": "BG-320",
@@ -1282,11 +1594,18 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/ZM_Battlefield_Hand--after--seat1.png",
+      "sha256": "9bdd4b58a66204c54e26baae09b3f8d50db7dc42b09b8531676a9f3c9cd67655",
+      "seat": 1,
+      "line": "Live, after Capsize (no buyback): Pat's Grizzly Bears is gone from the battlefield (returned to its owner's hand), Capsize in seat 1's graveyard (1)."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -1315,11 +1634,18 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/ZM_Battlefield_Library--after--seat1.png",
+      "sha256": "6ff665595090b8567ce3998e72f47a8301c4fc7cf72d8be57448d9c857c2dd1a",
+      "seat": 1,
+      "line": "Live, after Mystic Repeal: Pat's Manabond is gone from the battlefield and Pat's library went from 83 to 84 (put on the bottom); Mystic Repeal in seat 1's graveyard."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -1349,11 +1675,18 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/ZM_Chosen_Battlefield--after--seat1.png",
+      "sha256": "b127f73e818b247b8c216cf3ccece6c753fa3101bf759cd87a82e30b14a6803c",
+      "seat": 1,
+      "line": "Live, after Shock killed the Ghostform-ed Bears: Grizzly Bears is back on seat 1's battlefield as a new object (summoning-sick 'zz' mark); graveyard 2 (Kaya's Ghostform, Shock)."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -1379,11 +1712,18 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/ZM_Chosen_Exile--after--seat1.png",
+      "sha256": "bd645d62c8e0219c5f3b05ea6c97ae1b8f1aa4c86e55e915e57acc71334dfce9",
+      "seat": 1,
+      "line": "Live, after Suspend Aggression: Pat's Grizzly Bears is in Pat's exile (1, top right, with the + mark) and seat 1's top card Lake-town Lookout in seat 1's exile (1, bottom right, + mark)."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -1409,11 +1749,18 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/ZM_Chosen_Hand--after--seat1.png",
+      "sha256": "55be86648671ece42b6db2346bfd3055ab36786d708b99b8b30cf059d16766b3",
+      "seat": 1,
+      "line": "Live, after Venser's Diffusion: Pat's Grizzly Bears is gone from the battlefield and Pat's hand grew from 7 to 8 card backs; Venser's Diffusion in seat 1's graveyard (1)."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -1443,11 +1790,18 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/ZM_Chosen_Library--after--seat1.png",
+      "sha256": "a74cf8c2302b6f0969ce945ba7e2caf876b3e4f6373d15526b2aa75c6c4b316e",
+      "seat": 1,
+      "line": "Live, after Shock killed Saiba Syphoner: seat 1's graveyard 1 (the Syphoner) and library 83 - its death trigger put the Shock back on top of the library."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -1476,12 +1830,19 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/ZM_Command_Battlefield--question--seat1.png",
+      "sha256": "81c81961a5e73191839562d406d6c917a2bd54999194398424c72d514c959c46",
+      "seat": 1,
+      "line": "Live: Hellkite Courser's trigger asks 'Choose one - put a commander you own from the command zone onto the battlefield' offering 'Raffine, Scheming Seer'; Raffine's chip by RudeLeft's panel (command zone)."
+     }
+    ]
    },
-   "disposition": null,
-   "proposedDisposition": "run-first",
+   "disposition": "verified",
+   "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
    "notes": " The recipe plays Hellkite Courser (picked: Derevi, Empyrial Tactician)."
@@ -1510,12 +1871,19 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/ZM_Command_Exile--after--seat1.png",
+      "sha256": "afb610a25d532f32f03441d3ef4ff9e913ceceabb4d06e79eaf65a087bfe7112",
+      "seat": 1,
+      "line": "Live, after Palace Jailer (trigger order taken): Pat's exile 1 (Grizzly Bears exiled), Palace Jailer on the battlefield, RudeLeft wears the monarch's crown."
+     }
+    ]
    },
-   "disposition": null,
-   "proposedDisposition": "run-first",
+   "disposition": "verified",
+   "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
    "notes": ""
@@ -1544,12 +1912,25 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/ZM_Command_Hand--after--seat1.png",
+      "sha256": "90742a29e713d21dbc30bb5c8a7ff8b3ba6649657c030c18fd8bbba3f6fbd2d3",
+      "seat": 1,
+      "line": "Live, after No: 'Raffine, Scheming Seer' (seen-eye mark) is the last card in seat 1's hand and the command-zone chip is gone."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/ZM_Command_Hand--question--seat1.png",
+      "sha256": "44d7c81bc0616a84e4261f4eedd6fd3020ae0e775d24be8a93ac6129ac5af2df",
+      "seat": 1,
+      "line": "Live, turn 3: Command Beacon's ability (put your commander into your hand) asks 'Apply replacement effect of Commander Effect? If a commander would be put into its owner's hand or library from anywhere, its owner may put it into the command zone instead.' No / Yes."
+     }
+    ]
    },
-   "disposition": null,
-   "proposedDisposition": "run-first",
+   "disposition": "verified",
+   "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
    "notes": ""
@@ -1578,11 +1959,18 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/ZM_Exile_Battlefield--after--seat1.png",
+      "sha256": "34f39ccfefbc6435bbc81c6dcceb7f16f985a171a0bf3f55a85fe42d351f70e9",
+      "seat": 1,
+      "line": "Live, turn 2: Flickerwisp 3/1 and Grizzly Bears back on the battlefield - the Bears was exiled by Flickerwisp and returned at the end step."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -1611,11 +1999,18 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/ZM_Exile_Graveyard--after--seat1.png",
+      "sha256": "d7d250e757d5ad20e77b6d4c5b1add56fd26bd209c7d09b4a89371b6cc7922f0",
+      "seat": 1,
+      "line": "Live, after Pull from Eternity: Pat's exile 0 and Pat's graveyard 1 - the exiled Bears went to its owner's graveyard."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -1645,11 +2040,30 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/ZM_Exile_Hand--after--seat1.png",
+      "sha256": "ef1dbc4b4788c2e7977c0b49d95d653f73c60e6c883e78efef8ec60775798d12",
+      "seat": 1,
+      "line": "Live, after Pat's answer: seat 1's exile 0 and the exiled card is back in seat 1's hand; Distant Memories in the graveyard (1)."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/ZM_Exile_Hand--choice--seat2.png",
+      "sha256": "2099352f5f8bd0eab8a33bad4f3b374b0e6b764c59d102d6fcd2cee875d09afc",
+      "seat": 2,
+      "line": "Live, seat 2: Pat is asked 'Distant Memories - Choose what it does - Have them put the card in their hand?' Yes / No; RudeLeft's exile reads 1 (the card exiled face up)."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/ZM_Exile_Hand--question--seat1.png",
+      "sha256": "249f6fd6a1fc1ea0f90fd9586ce1d834916cec7d6d33e9f5a50517944fd47c94",
+      "seat": 1,
+      "line": "Live, seat 1: Distant Memories opens 'Distant Memories: only you can see these - Search your library' with All/Spells/Lands filters and card tiles (Aether Searcher, Airbending Lesson, ...)."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -1678,11 +2092,18 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/ZM_Exile_Library--after--seat1.png",
+      "sha256": "5d3eee546d2a80fc9629cd5f95d91795199c55e7f50f5f086e40468f3914b6dd",
+      "seat": 1,
+      "line": "Live, after Riftsweeper's trigger: Pat's exile 0 and Pat's library 84 - the face-up exiled card was shuffled into its owner's library."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -1711,11 +2132,18 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/ZM_Graveyard_Battlefield--after--seat1.png",
+      "sha256": "3c3e5eb096d7ce9708411faae96305e853f3e760fa8f2acad8e4fa4a01820de9",
+      "seat": 1,
+      "line": "Live, after Reanimate: Grizzly Bears is on seat 1's battlefield (summoning-sick mark) and RudeLeft lost 2 life (18) for its mana value."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -1744,11 +2172,18 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/ZM_Graveyard_Exile--after--seat1.png",
+      "sha256": "75ca3ec1eaa8d0667c95d0a38c5d4f0185ad8492d63493c9fe747c23ca7e47ed",
+      "seat": 1,
+      "line": "Live, after Coffin Purge: seat 1's exile 1 (the targeted graveyard card) and Coffin Purge itself in the graveyard with its flashback strip."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -1777,11 +2212,24 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/ZM_Graveyard_Hand--after--seat1.png",
+      "sha256": "90323255ccd36321c543fcceef1286b6da724aeebf77c6f81c9edfad6c9bb53b",
+      "seat": 1,
+      "line": "Live, after Yes: Gravedigger 2/2 on the battlefield and seat 1's graveyard down to 1 - the Bears went back to hand."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/ZM_Graveyard_Hand--target--seat1.png",
+      "sha256": "a23db8c59c4991bb62ce1cfd184f20e5ea9334f55428650ec891c3dc5415857d",
+      "seat": 1,
+      "line": "Live: Gravedigger's enter trigger asks 'Use Gravedigger's triggered ability? Targeting Grizzly Bears - You may return target creature card from your graveyard to your hand' No / Yes; the stack shows 'yours -> Grizzly Bears'."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -1810,11 +2258,18 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/ZM_Graveyard_Library--after--seat1.png",
+      "sha256": "b83d4ac565564f9d57f4790df6aed38d57ebb254a9bae4fdc64f45899e432ed4",
+      "seat": 1,
+      "line": "Live, after False Mourning: seat 1's library 82 (one card put on top from the graveyard) and graveyard 2 (False Mourning and the discarded land)."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -1844,11 +2299,24 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/ZM_Hand_Battlefield--after--seat1.png",
+      "sha256": "3fd4490428836716db78ae6a87fa68885eb7e5166668b310f9c2483c809072b9",
+      "seat": 1,
+      "line": "Live, after choosing a Forest: seat 1's Forest pile grew (+2) - the land went from hand onto the battlefield; Elvish Pioneer 1/1 in the middle."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/ZM_Hand_Battlefield--question--seat1.png",
+      "sha256": "e4a804aab69513cc03eb508a2f796796ad85d66bca1dbacfaf08b28a199d3bae",
+      "seat": 1,
+      "line": "Live: Elvish Pioneer's enter trigger asks 'Choose one - Elvish Pioneer: You may put a basic land card from your hand onto the battlefield tapped' with Pass; the hand's basic lands are lit."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -1883,7 +2351,7 @@
    "proposedDisposition": "run-first",
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": "Machine-only here: the browser run of this recipe was not reached (held while the Join the Group deal was reworked); the hand-to-command move is visible indirectly in ZMALL:Battlefield>Command's shots (Raffine in the command zone after Join the Group)."
   },
   "ZM:Hand>Exile": {
    "bg": "BG-339",
@@ -1909,11 +2377,24 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/ZM_Hand_Exile--after--seat1.png",
+      "sha256": "9346ee8e1858dcfddd5edae442cd2d881ccd0306b942e3b523dd74f9c4d60796",
+      "seat": 1,
+      "line": "Live, after the imprint: Chrome Mox on seat 1's battlefield right with the imprinted card tucked under it, and seat 1's exile reads 1."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/ZM_Hand_Exile--question--seat1.png",
+      "sha256": "1ca8d8067d8bf0f5dc3f0c6f3512d378ab168632a0889604a1b7a9081c8bb29f",
+      "seat": 1,
+      "line": "Live: Chrome Mox's imprint trigger asks 'Choose one - Chrome Mox Imprint: you may exile a nonartifact, nonland card from your hand' with Pass; hand cards lit."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -1943,11 +2424,24 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/ZM_Hand_Graveyard--after--seat1.png",
+      "sha256": "84a032ac626acdc15fd9d1a6d1025714feb91bf8cfa0815693ba46e174b06ad3",
+      "seat": 1,
+      "line": "Live, after the choice: a Forest (lit) entered seat 1's battlefield and seat 1's graveyard reads 2 (the rest of the hand put into the graveyard by Song of Seasons)."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/ZM_Hand_Graveyard--question--seat1.png",
+      "sha256": "e79d8f1b727445e3733debc6c0e5f8542a22d0e8b9ba3bb71ba282f3899d186b",
+      "seat": 1,
+      "line": "Live: Song of Seasons asks 'Choose one - Choose a card to put onto the battlefield - Only these can be chosen'; the hand's lands are lit."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -1974,10 +2468,10 @@
     "shots": []
    },
    "disposition": null,
-   "proposedDisposition": null,
+   "proposedDisposition": "excluded-unreachable",
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": "Lab FAIL, not a defect: Aether Searcher reveals and takes cards noted during a Conspiracy draft; with no draft nothing is noted, so the Lab game moves nothing (trace local/notes/phase-12/gate-9/b5-repro/groups-5-ZM_Hand_Hand.jsonl). No other card in the group can be played in Open Format."
   },
   "ZM:Hand>Library": {
    "bg": "BG-342",
@@ -2002,11 +2496,30 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/ZM_Hand_Library--after--seat1.png",
+      "sha256": "3fe2a07e9c13e017456a0c5c994c4307aebf8a0bb7aeff9afd65d127183c96c0",
+      "seat": 1,
+      "line": "Live, seat 1 after Brainstorm: library 82 (drew three, put two back), Brainstorm in the graveyard (1)."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/ZM_Hand_Library--after--seat2.png",
+      "sha256": "fb63f7c639b7562ea07ba912cb6444e18a19172cebf1c2afeaf7cfdcd4e9e6a5",
+      "seat": 2,
+      "line": "Live, seat 2: the report 'RudeLeft - Brainstorm: Drew three cards, then put two cards from their hand on top of their library' shows two face-down cards '-> top of library' (no names)."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/ZM_Hand_Library--question--seat2.png",
+      "sha256": "ea4f087cd28d80316a7e6e12ae7faba8dde29179f325f22de5dfb908590876c4",
+      "seat": 2,
+      "line": "Live, seat 2's page while RudeLeft casts Brainstorm: the spell is drawn as a card back at the casting spot and 'RudeLeft's move - Making a choice'; nothing of RudeLeft's hand is named."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -2033,10 +2546,10 @@
     "shots": []
    },
    "disposition": null,
-   "proposedDisposition": "run-first",
+   "proposedDisposition": "excluded-unreachable",
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": "Run in the Lab only to see it does nothing: Open Format has no sideboard, so the card resolves and no card moves. No game can reach this move."
   },
   "ZM:Library>Ante": {
    "bg": "BG-344",
@@ -2059,10 +2572,10 @@
     "shots": []
    },
    "disposition": null,
-   "proposedDisposition": "run-first",
+   "proposedDisposition": "excluded-unreachable",
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": "Not run: ante. Open Format takes ante cards out of the decks at game start (spec 0124, ActionReports ANTE), and a Lab deal of an ante card ends GAME_START_FAILED (IllegalArgumentException). No game can reach this move."
   },
   "ZM:Library>Battlefield": {
    "bg": "BG-345",
@@ -2088,11 +2601,36 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/ZM_Library_Battlefield--after--seat1.png",
+      "sha256": "c013b0e1a6f69ef4b732df0bcf49a3265f9ce22ecb1d59c6d1dc9c9560ccbeb3",
+      "seat": 1,
+      "line": "Live, seat 1 after the search: a tapped Forest on seat 1's battlefield, Evolving Wilds in the graveyard (1), library 82."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/ZM_Library_Battlefield--after--seat2.png",
+      "sha256": "c240b7a851718dbff6acd9e179dca8da695ed87fb654c9773d304a7e2a765475",
+      "seat": 2,
+      "line": "Live, seat 2: the report 'RudeLeft - Evolving Wilds: Searched their library, putting a Forest onto the battlefield, then shuffled' with the Forest '-> battlefield' (public, now on the battlefield)."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/ZM_Library_Battlefield--question--seat1.png",
+      "sha256": "74313e1c6406aff87416fbe5b750cc7242641f0e5b933c10874f7e4a3f5f82ce",
+      "seat": 1,
+      "line": "Live: Evolving Wilds' ability asks 'Sacrifice Evolving Wilds? Search your library for a basic land card, put it onto the battlefield tapped, then shuffle' Cancel / Sacrifice."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/ZM_Library_Battlefield--question--seat2.png",
+      "sha256": "f419904985bc462db437b7a4a00361e4359a5d52bef70cbf92a49cbb14677deb",
+      "seat": 2,
+      "line": "Live, seat 2's page: RudeLeft's Evolving Wilds outlined red and 'RudeLeft's move - Making a choice for their Evolving Wilds'; no library card named."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -2122,11 +2660,24 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/ZM_Library_Exile--after--seat1.png",
+      "sha256": "e0f1b9eb835e40decb0dc38e81586dcbfaa7662c15652d69746d3a9b5531907e",
+      "seat": 1,
+      "line": "Live, after Bitter Ordeal: Pat's library 83 and Pat's exile 1 - the searched card was exiled from Pat's library; Bitter Ordeal in seat 1's graveyard (1)."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/ZM_Library_Exile--question--seat1.png",
+      "sha256": "f3a25a676a0b7cc001639226e897035f6d2d8b11505205a395d7cbcd9b8a5959",
+      "seat": 1,
+      "line": "Live: Bitter Ordeal ('yours -> Pat') opens 'Bitter Ordeal: only you can see these - Search your library - Search target player's library for a card and exile it' with Pat's library tiles and Find nothing; Pat's library pile shows its top card while seat 1 searches it."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -2156,11 +2707,36 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/ZM_Library_Graveyard--after--seat1.png",
+      "sha256": "c13fb80101c3f65a48ccfe70c1dd6b7f3f5b0130abdab9b7a51274e639402467",
+      "seat": 1,
+      "line": "Live, seat 1 after Entomb: graveyard 2 (Entomb and the chosen card) and library 82."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/ZM_Library_Graveyard--after--seat2.png",
+      "sha256": "d3eaa7eee4389cd1b9fe53dc34a730f1f297da9a635ea78077da57215e6b884a",
+      "seat": 2,
+      "line": "Live, seat 2: the report 'RudeLeft - Entomb: Searched their library, putting Aether Searcher into their graveyard, then shuffled' with Aether Searcher '-> graveyard' (public, now in the graveyard)."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/ZM_Library_Graveyard--question--seat1.png",
+      "sha256": "4ecc0479a15a788e3de444432523ca4375ab293307e02d799e4435f6c19f0e3c",
+      "seat": 1,
+      "line": "Live, seat 1: Entomb opens 'Entomb: only you can see these - Search your library - put that card into your graveyard, then shuffle' with All/Spells/Lands and seat 1's library tiles."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/ZM_Library_Graveyard--question--seat2.png",
+      "sha256": "6408c7ad343d9c4c72c3c5fe69b95e8f705369da279b3da6d2564ecb2bffcb0c",
+      "seat": 2,
+      "line": "Live, seat 2's page: Entomb on the stack and 'RudeLeft's move - Making a choice for their Entomb'; none of RudeLeft's library is shown."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -2190,11 +2766,36 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/ZM_Library_Hand--after--seat1.png",
+      "sha256": "f997be612b51039c1c93cb88a3b5d19bb70152a5875b386dbe53f596d38ea4c4",
+      "seat": 1,
+      "line": "Live, seat 1 after Demonic Tutor: library 81, the searched card at the end of the hand (lit), Demonic Tutor in the graveyard (1)."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/ZM_Library_Hand--after--seat2.png",
+      "sha256": "c6e66f463e45e1936252cff8cedc3110682a6f147ddc599d0db01815bea15d26",
+      "seat": 2,
+      "line": "Live, seat 2: the report 'RudeLeft - Demonic Tutor: Searched their library, putting a card into their hand, then shuffled' shows a face-down card '-> hand' (the card stays hidden)."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/ZM_Library_Hand--question--seat1.png",
+      "sha256": "d00d3b3937b874c2589153546722c55bb5560e705dbe58a1b6381bfb072628bd",
+      "seat": 1,
+      "line": "Live, seat 1: Demonic Tutor opens 'Demonic Tutor: only you can see these - Search your library - put that card into your hand, then shuffle' with seat 1's library tiles."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/ZM_Library_Hand--question--seat2.png",
+      "sha256": "e818981f58010a7cd500f53e807222196ff9b6934988179e09cd0869e409a54e",
+      "seat": 2,
+      "line": "Live, seat 2's page: Demonic Tutor on the stack and 'RudeLeft's move - Making a choice for their Demonic Tutor'; no library card shown."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -2224,11 +2825,24 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/ZM_Library_Library--after--seat1.png",
+      "sha256": "ed6ec2239cbd29ea0101db907deecd37dfd6d95a42786fb86e1850b82281b3f9",
+      "seat": 1,
+      "line": "Live, after Mystical Tutor: seat 1's library 83 (the card put back on top after the shuffle), Mystical Tutor in the graveyard (1)."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/ZM_Library_Library--question--seat1.png",
+      "sha256": "ff501801a15e2e4a0ff56b20a92ce154ed7e440e108f135e316a33b3a0d3a638",
+      "seat": 1,
+      "line": "Live, seat 1: Mystical Tutor opens 'Mystical Tutor: only you can see these - Search your library for an instant or sorcery card, reveal it, then shuffle and put that card on top' with 28 instant/sorcery tiles and Find nothing."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -2257,11 +2871,18 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/ZM_Several_Battlefield--after--seat1.png",
+      "sha256": "6a9737285ff609479ea1f1ee215578c4bec6d65d91a2408ef3b91e384fa7129a",
+      "seat": 1,
+      "line": "Live, after Cloudshift: Grizzly Bears is back on seat 1's battlefield as a new object (summoning-sick mark); Cloudshift in the graveyard (1)."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -2291,11 +2912,18 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/ZM_Several_Exile--after--seat1.png",
+      "sha256": "467a068628a77b40732ad32b13f17a85dc7b25c6ed6e87f0fd8df3bc9e2321f2",
+      "seat": 1,
+      "line": "Live, after Rest in Peace entered: Rest in Peace on the battlefield (right), seat 1's graveyard 0 and exile 2 - the graveyard was exiled."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -2325,11 +2953,24 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/ZM_Several_Graveyard--after--seat1.png",
+      "sha256": "ae4cd6bad86fa342adab4a5ce127a2190f0b6f02859ef3f3e8841248d7c6dee3",
+      "seat": 1,
+      "line": "Live, after passing Mox Diamond's discard: Mox Diamond is not on the battlefield - it went to seat 1's graveyard (1)."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/ZM_Several_Graveyard--question--seat1.png",
+      "sha256": "431c8f782d5b3196a58d2ecae9cde234e8166e27364240370e33fb6a306f0eeb",
+      "seat": 1,
+      "line": "Live: Mox Diamond asks 'Choose from these - Discard up to one card from your hand (up to one, or pass)' with Pass."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -2358,11 +2999,18 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/ZM_Several_Hand--after--seat1.png",
+      "sha256": "fc971730bcae9564cb26361f314c1015040c959fe06e16a50995b4f9ca011f49",
+      "seat": 1,
+      "line": "Live, after Unsubstantiate: Pat's Grizzly Bears is gone from the battlefield (returned to its owner's hand); Unsubstantiate in seat 1's graveyard (1)."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -2391,11 +3039,18 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/ZM_Several_Library--after--seat1.png",
+      "sha256": "95a1b2b1744922bfa00256c501780c336dc4a9fabf77bbe4ee2ab84cc8347ea9",
+      "seat": 1,
+      "line": "Live, after Commit: Pat's Grizzly Bears is gone and Pat's library went 83 -> 84 (put second from the top); Commit in seat 1's graveyard (1)."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -2425,10 +3080,10 @@
     "shots": []
    },
    "disposition": null,
-   "proposedDisposition": "run-first",
+   "proposedDisposition": "excluded-unreachable",
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": "Run in the Lab only to see it does nothing: Open Format has no sideboard, so the card resolves and no card moves. No game can reach this move."
   },
   "ZM:Sideboard>Hand": {
    "bg": "BG-356",
@@ -2454,10 +3109,10 @@
     "shots": []
    },
    "disposition": null,
-   "proposedDisposition": "run-first",
+   "proposedDisposition": "excluded-unreachable",
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": "Run in the Lab only to see it does nothing: Open Format has no sideboard, so the card resolves and no card moves. No game can reach this move."
   },
   "ZM:Sideboard>Library": {
    "bg": "BG-357",
@@ -2482,10 +3137,10 @@
     "shots": []
    },
    "disposition": null,
-   "proposedDisposition": "run-first",
+   "proposedDisposition": "excluded-unreachable",
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": "Run in the Lab only to see it does nothing: Open Format has no sideboard, so the card resolves and no card moves. No game can reach this move."
   },
   "ZM:Stack>Exile": {
    "bg": "BG-358",
@@ -2511,11 +3166,18 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/ZM_Stack_Exile--after--seat1.png",
+      "sha256": "33196a51be11c8cd0bc16e9eba35a019f903325728c1cc249eae412182cea0d3",
+      "seat": 1,
+      "line": "Live, after the spell was exiled from the stack: seat 1's exile 1 and graveyard 0 (it did not go to the graveyard)."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -2545,11 +3207,24 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/ZM_Stack_Hand--after--seat1.png",
+      "sha256": "85e61ae5ae22fc2e098c031ab4bd4c928cbd065d103128e8855f60b32d05f261",
+      "seat": 1,
+      "line": "Live, after Petals of Insight: the report shows the three cards '-> bottom of library', Petals of Insight back at the end of seat 1's hand (lit), graveyard 0."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/ZM_Stack_Hand--question--seat1.png",
+      "sha256": "6f63e95450643d2646bdad912e5ebde540a4a99b5080cbd180d3ce1c1f3f37d2",
+      "seat": 1,
+      "line": "Live: Petals of Insight's 'Revealed by Petals of Insight' (three cards) and 'Choose what it does' - 'You may put those cards on the bottom ... If you do, return CARDNAME to its owner's hand' / 'Otherwise, draw three cards' (CARDNAME not replaced: observation)."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -2579,11 +3254,36 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/ZM_Stack_Library--after--seat1.png",
+      "sha256": "2eb0ddf5df5d4a17111b8c2da4dfe935f1c81be03fe0b2bb27c422ba031f38fe",
+      "seat": 1,
+      "line": "Live, after Green Sun's Zenith found nothing: it was shuffled into seat 1's library (82) - graveyard 0, not in the graveyard."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/ZM_Stack_Library--after--seat2.png",
+      "sha256": "85fb5c7d888ff1794ed212ce7f6976b5516c82709ddaddc89a5443424629623c",
+      "seat": 2,
+      "line": "Live, seat 2: the report 'RudeLeft - Green Sun's Zenith: Searched their library and found nothing, then shuffled'; RudeLeft's graveyard 0."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/ZM_Stack_Library--question--seat1.png",
+      "sha256": "5fdebae245aa49ea52fc26713cca677793fef5b9db7cd0206a846554e39f94b0",
+      "seat": 1,
+      "line": "Live: Green Sun's Zenith 'Choose X' window (X 2, 'Most you can pay: 2', Cast with X = 2 / Pass)."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/ZM_Stack_Library--question--seat2.png",
+      "sha256": "c9489d7dc9e7aec4f606e4ce83cc65d43f9f7719ac4d02287e49203db4497a10",
+      "seat": 2,
+      "line": "Live, seat 2's page while RudeLeft chooses: the spell is drawn as a card back on the stack with 'RudeLeft's move - Making a choice' (the casting card before it is cast; observation, as noted)."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -2610,10 +3310,10 @@
     "shots": []
    },
    "disposition": null,
-   "proposedDisposition": "run-first",
+   "proposedDisposition": "excluded-unreachable",
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": "Not run: ante. Open Format takes ante cards out of the decks at game start (spec 0124, ActionReports ANTE), and a Lab deal of an ante card ends GAME_START_FAILED (IllegalArgumentException). No game can reach this move."
   },
   "ZMALL:Battlefield>Command": {
    "bg": "BG-362",
@@ -2635,12 +3335,25 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/ZMALL_Battlefield_Command--after--seat1.png",
+      "sha256": "50f5bbfe6b379417a28b67cee36395df3207cc3845a32326e0b759733af0bee4",
+      "seat": 1,
+      "line": "Live, after Leadership Vacuum: Raffine is gone from the battlefield and offered again from the command zone ('Your move: Raffine, Scheming Seer ... not enough mana right now'); the command chip names Raffine."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/ZMALL_Battlefield_Command--question--seat1.png",
+      "sha256": "3028f55caceee7ae422b22d369a25e13389c1c03a7fc10dbe10c548318bd478d",
+      "seat": 1,
+      "line": "Live: Hellkite Courser's trigger 'Choose one - put a commander you own from the command zone onto the battlefield' offering Raffine, Scheming Seer."
+     }
+    ]
    },
-   "disposition": null,
-   "proposedDisposition": "run-first",
+   "disposition": "verified",
+   "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
    "notes": ""
@@ -2669,11 +3382,18 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/ZMALL_Battlefield_Exile--after--seat1.png",
+      "sha256": "523da99e31d2f936bbca02ff97d8301c70e8adf68718eef07bd59d79269b0395",
+      "seat": 1,
+      "line": "Live, after Ravnica at War: Pat's exile 1 (the multicoloured permanent was exiled), only lands left on the board; Ravnica at War in seat 1's graveyard."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -2703,11 +3423,18 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/ZMALL_Battlefield_Hand--after--seat1.png",
+      "sha256": "1168bc1dd72f53c8644789785a9a4cafd26180c04896f8f449292284f9015e4e",
+      "seat": 1,
+      "line": "Live, after Crush of Tentacles: no nonland permanent is left on the battlefield (returned to hands), only Island; Crush in seat 1's graveyard (1)."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -2737,11 +3464,18 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/ZMALL_Battlefield_Library--after--seat1.png",
+      "sha256": "7832100b1c66bc4acad47f21fc11006ad20bf50f9def7ac4f8609296f30fe3bf",
+      "seat": 1,
+      "line": "Live, after Harmonic Convergence: the enchantments are gone from the board and Pat's library went up to 59 (put on top of the owners' libraries)."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -2768,12 +3502,19 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/ZMALL_Command_Battlefield--after--seat1.png",
+      "sha256": "3d4d8199cddbf969550cfedd10c03497689b69b93ca05bcea5442f9ddfbe22c5",
+      "seat": 1,
+      "line": "Live, turn 7 after Tevesh Szat's ability: Raffine, Scheming Seer is on the battlefield from the command zone beside a Thrull token."
+     }
+    ]
    },
-   "disposition": null,
-   "proposedDisposition": "run-first",
+   "disposition": "verified",
+   "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
    "notes": ""
@@ -2802,7 +3543,7 @@
    "proposedDisposition": "excluded-unreachable",
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": "Not run: no accounted card with a printing (the plan's proposal kept)."
   },
   "ZMALL:Exile>Battlefield": {
    "bg": "BG-368",
@@ -2828,11 +3569,18 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/ZMALL_Exile_Battlefield--after--seat1.png",
+      "sha256": "2786610854edc5b6201731ae636015b68b5aeceda2bbac1d7025331516bf0b5d",
+      "seat": 1,
+      "line": "Live, after Lightning Bolt killed Faceless Butcher: Pat's Grizzly Bears is back on the battlefield from exile; Butcher and Bolt in seat 1's graveyard (2)."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -2862,11 +3610,18 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/ZMALL_Exile_Graveyard--after--seat1.png",
+      "sha256": "fe015c824f0cba0214cd4265972b7a4d87295b23e2ee422be6bfbf62a10d6d97",
+      "seat": 1,
+      "line": "Live, after Epic Experiment (X = 2): the exiled cards not cast went to seat 1's graveyard (3), exile 0."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -2891,14 +3646,39 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/ZMALL_Exile_Hand--after--seat1.png",
+      "sha256": "a6881eb2343a8adc30addc5678ae96e5587e4f5cffaf012966871096b6a774f0",
+      "seat": 1,
+      "line": "Live, seat 1 (turn 4, its upkeep): Bottled Cloister returned the face-down cards to RudeLeft's hand (exile 0)."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/ZMALL_Exile_Hand--after--seat2.png",
+      "sha256": "70e55f1c34013c40aba685d95e513ba0137f78974a31778baae2542658fbc551",
+      "seat": 2,
+      "line": "DEFECT B5-D1, seat 2 (the opponent): the report 'RudeLeft - Bottled Cloister: Returned Grizzly Bears, two Mountains, two Forests and Memory Jar to their hand' names and pictures the face-down cards going to a hidden hand."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/ZMALL_Exile_Hand--exiled--seat1.png",
+      "sha256": "970675c26ef5555d83c9ae76edd9d89cde878ee471f950f2a7a9f8db05106419",
+      "seat": 1,
+      "line": "Live, seat 1 (turn 2, Pat's upkeep): Bottled Cloister exiled RudeLeft's hand face down - six cards stacked under the Cloister, exile 6."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/ZMALL_Exile_Hand--exiled--seat2.png",
+      "sha256": "9b53f9bc55ca4cc1cfdce9897cc7e41437deafb5f5b9ae5d05e612c4be5da755",
+      "seat": 2,
+      "line": "Live, seat 2: RudeLeft's exile 6, the six cards drawn face down under Bottled Cloister; no names shown."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "defect",
    "proposedDisposition": null,
    "decisionRef": null,
-   "defectRef": null,
+   "defectRef": "B5-D1",
    "notes": ""
   },
   "ZMALL:Exile>Library": {
@@ -2925,11 +3705,18 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/ZMALL_Exile_Library--after--seat1.png",
+      "sha256": "9415b1b265f9feab1e7e31d35152f07a39063619632477f48d6c2f64afebbe57",
+      "seat": 1,
+      "line": "Live, after Collected Conjuring: exile 0 (the cards not cast went to the bottom of the library, 55), Collected Conjuring in the graveyard (1)."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -2959,11 +3746,18 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/ZMALL_Graveyard_Battlefield--after--seat1.png",
+      "sha256": "36758b195b2a671710d31af09bebe636a73aa102ed39408e0238f41afd258624",
+      "seat": 1,
+      "line": "Live, after Myr Servitor's upkeep trigger: two Myr Servitors on the battlefield - the one Shock killed came back from the graveyard."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -2993,11 +3787,18 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/ZMALL_Graveyard_Exile--after--seat1.png",
+      "sha256": "753dc7643d57dc8561812bd5513f876180c9127a4dff86577d3f3aadadbc312c",
+      "seat": 1,
+      "line": "Live, after Living Death: the Grizzly Bears Shock killed is back on the battlefield (exiled from the graveyard, then returned)."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -3027,11 +3828,24 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/ZMALL_Graveyard_Hand--after--seat1.png",
+      "sha256": "5913b5329d832ea24e7267dc5b7cdbf9c325ce8db93f8fe31c9ee848f3e4df58",
+      "seat": 1,
+      "line": "Live, after Creeping Renaissance (Creature): Grizzly Bears is back at the end of seat 1's hand; graveyard 2 (Shock, Creeping Renaissance)."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/ZMALL_Graveyard_Hand--question--seat1.png",
+      "sha256": "ce2cc8eb95231e83c434c517e73bcee15d8bea5f1c81b39dcdfaf0acab75ca5a",
+      "seat": 1,
+      "line": "Live: Creeping Renaissance's 'Choose a type - Choose a card type' with 13 types (Creature among them)."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -3061,11 +3875,18 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/ZMALL_Graveyard_Library--after--seat1.png",
+      "sha256": "08918c721fa6d3ce4d354c59a273600911d7b38dad45222d8db6367a1fb42fbb",
+      "seat": 1,
+      "line": "Live, after Elixir of Immortality: RudeLeft's life 20 -> 25, graveyard 0 (shuffled into the library, 57)."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -3094,11 +3915,24 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/ZMALL_Hand_Battlefield--after--seat1.png",
+      "sha256": "67f881103dcdccb3bdc382d67f7e8f72a61399080f9b8c2f254e60931bb4bd0d",
+      "seat": 1,
+      "line": "Live, after Manabond: Mountain, Island and Forest put onto the battlefield from the hand; the rest discarded (graveyard 3)."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/ZMALL_Hand_Battlefield--before--seat1.png",
+      "sha256": "69cad47dc46b71b4b000632bfccfe870a216325e08a2d473e2fd116d5e42c3ab",
+      "seat": 1,
+      "line": "Live, end step: Manabond's trigger 'Use Manabond's triggered ability? You may reveal your hand and put all land cards from it onto the battlefield' (No / Yes)."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -3128,11 +3962,24 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/ZMALL_Hand_Exile--after--seat1.png",
+      "sha256": "7deaaeecf005ec34729c035898ce549e55417b89dc8abae5261fb2ffb426e290",
+      "seat": 1,
+      "line": "Live, after Memory Jar's ability: both hands exiled - Pat's exile 7 and RudeLeft's exile 7, Memory Jar in the graveyard (1)."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/ZMALL_Hand_Exile--after--seat2.png",
+      "sha256": "dc0496189df87d34e9f121b32460f24878856f948f7fe10b9928dcdb8d44d4ac",
+      "seat": 2,
+      "line": "Live, seat 2: the same counts from Pat's side - exile 7 each; no exiled card is named."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -3159,11 +4006,18 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/ZMALL_Hand_Graveyard--after--seat1.png",
+      "sha256": "3c2f11e29ac55606e651194cd50173a72fff3fe430df8750618e69d19a4761b1",
+      "seat": 1,
+      "line": "Live, after Harness Infinity: the hand went to RudeLeft's graveyard (5) and Harness Infinity exiled itself (exile 1); Pat at 18 from the Shock."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -3193,11 +4047,18 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/ZMALL_Hand_Library--after--seat1.png",
+      "sha256": "83df29aa89899f39332a1efb1c02139e78dc29a5074bfd74c7c7299f9f8ab517",
+      "seat": 1,
+      "line": "Live, after Winds of Change: the hands were shuffled into the libraries and redrawn (RudeLeft's library 58), Winds of Change in the graveyard (1)."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -3235,7 +4096,7 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": "Browser shots read but none shows the effect: Live, turn 2 cleanup: Game Preserve is on the battlefield but no creature put onto the battlefield from a library is shown."
   },
   "ZMALL:Library>Exile": {
    "bg": "BG-381",
@@ -3261,11 +4122,18 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/ZMALL_Library_Exile--after--seat1.png",
+      "sha256": "f4662ecf22d93ff535938d2ed5e31e22ac48c264dd8608fb67f2d2bcb1d4f21e",
+      "seat": 1,
+      "line": "Live, after Paradigm Shift: RudeLeft's library exiled (exile 57) and only the graveyard shuffled back (library 0, 'Empty: you lose if you have to draw')."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -3295,11 +4163,18 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/ZMALL_Library_Graveyard--after--seat1.png",
+      "sha256": "540c019cc74552d9652324a1dad43c60352687c03691260794ab995b755406b9",
+      "seat": 1,
+      "line": "Live, after Intuition: seat 1's graveyard 3 (Intuition and the two cards the opponent did not give), library 53."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -3329,11 +4204,30 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/ZMALL_Library_Hand--after--seat1.png",
+      "sha256": "930fc769826fbe1742ecce371c3ccef4437578db42861f3ebb07b068eb7764ac",
+      "seat": 1,
+      "line": "Live, after Moonlight Bargain: RudeLeft at 10 life (five cards kept) and the hand grown; library 49."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/ZMALL_Library_Hand--after--seat2.png",
+      "sha256": "4026bd1cfd33f00a41994c18ff97e6f016fe8cd40511777717e00653cfaea00e",
+      "seat": 2,
+      "line": "Live, seat 2: the report 'RudeLeft - Moonlight Bargain: Searched their library, putting five cards into their hand' with five face-down cards '-> hand' (hidden)."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/ZMALL_Library_Hand--question--seat2.png",
+      "sha256": "0fbd2f3a23b5e47d5c0636da9b078dadeb7ef348ef031d9649e0a55e0b2f6c55",
+      "seat": 2,
+      "line": "Live, seat 2's page while RudeLeft looks: the spell is drawn as a card back on the stack, 'RudeLeft's move - Making a choice'; no library card shown."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -3363,11 +4257,24 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/ZMALL_Library_Library--after--seat1.png",
+      "sha256": "1e4fc6da3854818b717d4f5c99302f4636038ee5db3525d606acffd610b588bd",
+      "seat": 1,
+      "line": "Live, after Manifold Insights: the rest went to the bottom (library 55), Manifold Insights in the graveyard (1)."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/ZMALL_Library_Library--question--seat2.png",
+      "sha256": "a43268a5be9fe1579fc8f3c044bee38eeafba28af9495a90c664eac4fb143016",
+      "seat": 2,
+      "line": "Live, seat 2 (the opponent chooses): Manifold Insights' 'Choose from these - ... each opponent chooses a different nonland card ... Put the chosen cards into your hand and the rest on the bottom' with the revealed cards."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -3402,7 +4309,7 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": "Browser shots read but none shows the effect: Live, after Random Encounter: no creature shown entering the battlefield; RudeLeft's graveyard 5."
   },
   "ZMALL:Several>Exile": {
    "bg": "BG-386",
@@ -3428,11 +4335,18 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/ZMALL_Several_Exile--after--seat1.png",
+      "sha256": "99876fa5a23379c3a6e5d833390876217fb8230efa6c324f2051173607087af1",
+      "seat": 1,
+      "line": "Live, after Identity Crisis: Pat's hand and graveyard exiled - Pat's exile 7."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -3470,7 +4384,7 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": "Browser shots read but none shows the effect: Live, turn 2: Cantankerous Keepers on the battlefield and RudeLeft's graveyard 4, but which cards went to a hand is not shown."
   },
   "ZMALL:Several>Library": {
    "bg": "BG-388",
@@ -3496,11 +4410,18 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/ZMALL_Several_Library--after--seat1.png",
+      "sha256": "fff9ba61439234a93f0fe356e2e66d19ab014578c2d978679af8c21a4080796c",
+      "seat": 1,
+      "line": "Live, after Day's Undoing: hands and graveyards shuffled into the libraries (graveyard 0, library 55), Day's Undoing exiled (1), turn ended."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -3527,11 +4448,18 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/ZMALL_Stack_Exile--after--seat1.png",
+      "sha256": "853ae2bfc8218759e29a9574707cdb2312122da2da9a551858d42eb6c458b98e",
+      "seat": 1,
+      "line": "Live: the report 'Pat - Summary Dismissal: Countered your Shock' with Shock '-> exile'; RudeLeft's exile 1."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
