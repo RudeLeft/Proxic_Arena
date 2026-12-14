@@ -674,7 +674,8 @@
     },
     {
      "block": [
-      "Serene Master"
+      "Serene Master",
+      "Grizzly Bears"
      ]
     },
     {
@@ -1543,6 +1544,11 @@
    "steps": [
     {
      "cast": "Palace Jailer"
+    },
+    {
+     "custom": "answerButton",
+     "label": "Done",
+     "browser": true
     },
     {
      "target": "Grizzly Bears"
@@ -2735,6 +2741,8 @@
      "Mountain",
      "Mountain",
      "Mountain",
+     "Island",
+     "Island",
      "Island",
      "Island",
      "Island"
