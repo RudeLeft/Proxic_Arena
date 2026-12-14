@@ -38,6 +38,8 @@ const page = (element: ReactNode) => <Suspense fallback={null}>{element}</Suspen
 // on demand so the board's code and fonts are not in every page's bundle.
 const DevBoardPage = lazy(() => import("./battlefield/DevBoardPage"));
 const DevBenchPage = lazy(() => import("./battlefield/DevBenchPage"));
+// Spec 0198 -- the component catalog: every battlefield piece, drawn by the game's own code.
+const DevCatalogPage = lazy(() => import("./battlefield/catalog/DevCatalogPage"));
 
 /**
  * The address everyone types (the canvas's note f1): the Lobby when
@@ -116,6 +118,18 @@ export function AppRoutes() {
           <RequireAuth>
             <Suspense fallback={null}>
               <DevBoardPage />
+            </Suspense>
+          </RequireAuth>
+        }
+      />
+      {/* Spec 0198 (Phase 12 Decision 68) -- the component catalog, beside
+          the two above: unlinked, signed-in only, labelled "not a game". */}
+      <Route
+        path="/dev/catalog"
+        element={
+          <RequireAuth>
+            <Suspense fallback={null}>
+              <DevCatalogPage />
             </Suspense>
           </RequireAuth>
         }

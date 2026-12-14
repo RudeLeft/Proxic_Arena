@@ -42,8 +42,11 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const SRC = join(root, "frontend", "src");
 const BATTLEFIELD = join(SRC, "battlefield");
 const EXTRA = ["matchText.tsx"].map((f) => join(SRC, f));
+// Spec 0198: the component catalog (battlefield/catalog/) is a dev page like
+// /dev/board and /dev/bench: its describing lines and made-up cards are not
+// player text (the pieces it draws are the game's own, checked where they live).
 const SKIP =
-    /(?:\.test\.tsx?|[\\/]Dev(?:Board|Bench)Page\.tsx|[\\/]benchScenes\.ts|[\\/]fixture\.ts|[\\/]colours\.ts|[\\/]layers\.ts)$/;
+    /(?:\.test\.tsx?|[\\/]Dev(?:Board|Bench)Page\.tsx|[\\/]benchScenes\.ts|[\\/]fixture\.ts|[\\/]colours\.ts|[\\/]layers\.ts|[\\/]catalog[\\/][^\\/]+)$/;
 const WORKER_DIR = join(
     root,
     "forge-worker",

@@ -1,0 +1,2272 @@
+// Spec 0198 (Decision 68, Canvas 22) -- every entry of the component catalog,
+// family by family, in the standards' order. Each entry draws its piece with
+// the game's own component (named in `file` and `component`) fed the made-up
+// cards in madeUp.ts and fixture.ts. What governs it and whether it meets its
+// standard are NOT here: they are the entry's row in the compliance matrix
+// (docs/phase-12/register/compliance-matrix.json, scripts/phase12/matrix.py).
+//
+// Every entry's id is written out as `id: "..."` (the matrix script reads
+// them from this file); a new piece on the game screen needs an entry here
+// and a row in the matrix, or `matrix.py --check` fails.
+
+import type { ReactNode } from "react";
+import { COLOUR, type ColourName } from "../colours";
+import {
+  ESCAPE_ORDER,
+  ENTER_ORDER,
+  INSIDE,
+  LAYER,
+  LEVEL,
+  SPACE_ORDER,
+  type LayerName,
+} from "../layers";
+import { SIGILS, type SigilId } from "../sigils";
+import { SigilTile } from "../SigilTile";
+import {
+  HasteSigil,
+  HASTE_MARK,
+  Sigil,
+  SigilNote,
+  StateStrip,
+  noteOf,
+  sigilClass,
+  sigilH,
+} from "../SigilParts";
+import type { CardMark } from "../marks";
+import { GemTone, PickGem } from "../PickGem";
+import { PaySign } from "../PaySign";
+import { PAY_TONES } from "../payPicks";
+import { TargetPointer } from "../TargetPointer";
+import { AimPointer } from "../AimPointer";
+import {
+  ChoiceWindow,
+  ListTray,
+  NameWindow,
+  NumberWindow,
+  PassButton,
+  TableQuestionWindow,
+} from "../QuestionWindows";
+import { DiceWindow, ModesWindow } from "../DiceWindows";
+import { ConfirmWindow, CopyTargetWindow, OrderTray } from "../TriggerWindows";
+import { Bubble, PeekButton } from "../GameWindow";
+import { RevealTray } from "../RevealTray";
+import {
+  PlateNote,
+  PlayerSigilFace,
+  PLAYER_SIGILS,
+  holderNote,
+  type PlayerSigilId,
+} from "../PlayerSigils";
+import { ABILITY_PAY_SCALE } from "../leaving";
+import { AbilityPaying } from "../AbilityPaying";
+import { CastingCard, castingStackBox } from "../CastingCard";
+import { CloseMark } from "../CloseMark";
+import {
+  ATTACK_ALL_WORDS,
+  CAST_PLACE,
+  Coin,
+  DiscardAct,
+  Inspect,
+  NothingNote,
+  Rail,
+  SPECTATE_LOADING_WORDS,
+  StackInspect,
+  WrongNote,
+} from "../GameScreen";
+import { RESTING_WORDS } from "../stops";
+import { NOTHING_NOW, WAIT_YOUR_TURN } from "../choosing";
+import { NO_LABEL } from "../QuestionWindows";
+import type { CombatView, StackView, BoardCard } from "../Board";
+import type { Snapshot, SnapshotPlayer } from "../../match";
+import {
+  BoardStage,
+  Felt,
+  NoLobby,
+  ScreenStage,
+  WithAnchor,
+  asIs,
+  useCtx,
+  type Ctx,
+} from "./stage";
+import {
+  common,
+  decision,
+  lands,
+  option,
+  player,
+  snapCard,
+  snapshot,
+  stackEntry,
+  stackItem,
+  tableCard,
+} from "./madeUp";
+
+export type FamilyId =
+  | "colours"
+  | "layers"
+  | "sigils"
+  | "card-marks"
+  | "arrows"
+  | "windows"
+  | "stack"
+  | "player-plate"
+  | "buttons"
+  | "words";
+
+type Draw = (ctx: Ctx) => ReactNode;
+
+export interface EntryDef {
+  id: string;
+  name: string;
+  /** One line: what it is and what it means. */
+  what: string;
+  /** The file under frontend/src/ and the component that draws it. */
+  file: string;
+  component: string;
+  /** The made-up example it is fed. */
+  example: string;
+  draw: Draw;
+  /** Its states, each drawn live; a state it can't have is not listed. */
+  states?: readonly { label: string; draw: Draw }[];
+  /** Pieces with no owner look the same for both players (the seat switch changes nothing). */
+  same?: boolean;
+}
+
+export interface FamilyDef {
+  fid: FamilyId;
+  name: string;
+  blurb: string;
+  entries: readonly EntryDef[];
+}
+
+// ---------------------------------------------------------------- helpers
+
+/** A component used as an entry's drawing, so hooks run inside React. */
+function D({ draw }: { draw: Draw }) {
+  return <>{draw(useCtx())}</>;
+}
+export const Drawn = D;
+
+// ------------------------------------------------------ 1. colours and tokens
+
+/** The meanings (Standard 2 item 4) are the names before the palette's first ("black"). */
+const NAMES = Object.keys(COLOUR) as ColourName[];
+export const MEANING_NAMES: readonly ColourName[] = NAMES.slice(0, NAMES.indexOf("black"));
+const PALETTE_NAMES: readonly ColourName[] = NAMES.slice(NAMES.indexOf("black"));
+
+function Swatches({ names }: { names: readonly ColourName[] }) {
+  return (
+    <div className="ct-swatches">
+      {names.map((n) => (
+        <span key={n} className="ct-swatch" data-colour={n}>
+          <i style={{ background: COLOUR[n] }} />
+          <b>{n}</b>
+          <code>{COLOUR[n]}</code>
+        </span>
+      ))}
+    </div>
+  );
+}
+
+function colourEntry(
+  id: string,
+  name: string,
+  what: string,
+  pick: (n: ColourName) => boolean,
+  from: readonly ColourName[],
+): EntryDef {
+  const names = from.filter(pick);
+  COLOUR_PICKS.set(id, names);
+  return {
+    id,
+    name,
+    what,
+    file: "battlefield/colours.ts",
+    component: "COLOUR",
+    example: `${names.length} names`,
+    same: true,
+    draw: () => <Swatches names={names} />,
+  };
+}
+
+const COLOUR_PICKS = new Map<string, readonly ColourName[]>();
+
+const starts = (prefix: string) => (n: ColourName) =>
+  n === prefix || (n.startsWith(prefix) && /^[A-Z0-9]/.test(n.slice(prefix.length)));
+const family = (prefix: string) => (n: ColourName) =>
+  n.startsWith(prefix) && /^[0-9]/.test(n.slice(prefix.length));
+
+const COLOURS: EntryDef[] = [
+  colourEntry(
+    "colour-gold",
+    "Gold: you can choose it",
+    "Choosable and playable cards, your aim, your turn, the step now.",
+    starts("gold"),
+    MEANING_NAMES,
+  ),
+  colourEntry(
+    "colour-main-button",
+    "The main button",
+    "The one gold button set: top, bottom, edge, ink.",
+    starts("main"),
+    MEANING_NAMES,
+  ),
+  colourEntry(
+    "colour-attack",
+    "Orange: attack and damage",
+    "Attackers, the attack blade, damage.",
+    starts("attack"),
+    MEANING_NAMES,
+  ),
+  colourEntry(
+    "colour-block",
+    "Blue: block",
+    "Blockers, the block tether and its shield.",
+    starts("block"),
+    MEANING_NAMES,
+  ),
+  colourEntry(
+    "colour-theirs",
+    "Dark red: the other player's",
+    "Their stack edge, their pointer, their names (Decision 64).",
+    starts("theirs"),
+    MEANING_NAMES,
+  ),
+  colourEntry(
+    "colour-lose",
+    "Dark violet: something you lose",
+    "Sacrifice, discard, can't / must sigils (Decision 64).",
+    starts("lose"),
+    MEANING_NAMES,
+  ),
+  colourEntry(
+    "colour-gain",
+    "Green: gains and growth",
+    "Life gained, counters added.",
+    starts("gain"),
+    MEANING_NAMES,
+  ),
+  colourEntry(
+    "colour-ice",
+    "Ice: protection",
+    "Protection sigils' rims.",
+    starts("ice"),
+    MEANING_NAMES,
+  ),
+  colourEntry(
+    "colour-bone",
+    "Bone: everything else",
+    "The rest of the sigils' rims.",
+    starts("bone"),
+    MEANING_NAMES,
+  ),
+  colourEntry(
+    "colour-sigil",
+    "The sigil tile",
+    "The tile's metal, face, bevel and ivory (spec 0193).",
+    starts("sigil"),
+    MEANING_NAMES,
+  ),
+  colourEntry(
+    "colour-focus",
+    "The keyboard focus ring",
+    "White ring and dark halo: keyboard focus only.",
+    starts("focus"),
+    MEANING_NAMES,
+  ),
+  colourEntry(
+    "colour-bubble",
+    "The number bubble",
+    "The one number bubble.",
+    starts("bubble"),
+    MEANING_NAMES,
+  ),
+  colourEntry("colour-hover", "Hover", "A light edge, never gold.", starts("hover"), MEANING_NAMES),
+  colourEntry(
+    "colour-window",
+    "The window family",
+    "Surface, edge, inner line, title, body, raised controls (Decision 24).",
+    starts("window"),
+    MEANING_NAMES,
+  ),
+  colourEntry(
+    "colour-off",
+    "Unavailable",
+    "A dim word and edge, never a faded gold.",
+    starts("off"),
+    MEANING_NAMES,
+  ),
+  colourEntry(
+    "colour-pay-hand",
+    "Paying from your hand",
+    "Teal, a colour with no other meaning.",
+    starts("payHand"),
+    MEANING_NAMES,
+  ),
+  ...(
+    [
+      ["black", "Black"],
+      ["white", "White"],
+      ["grey", "Grey"],
+      ["slate", "Slate (grey-blue)"],
+      ["moss", "Moss (grey-green)"],
+      ["sand", "Sand (grey-gold)"],
+      ["rose", "Rose (grey-red)"],
+      ["mauve", "Mauve (grey-violet)"],
+      ["navy", "Navy"],
+      ["red", "Red"],
+      ["orange", "Orange"],
+      ["gold", "Gold (palette)"],
+      ["green", "Green"],
+      ["teal", "Teal"],
+      ["blue", "Blue"],
+      ["violet", "Violet"],
+    ] as const
+  ).map(([f, name]) =>
+    colourEntry(
+      `colour-palette-${f}`,
+      `Palette: ${name}`,
+      "Named by family and lightness (CIE L*).",
+      (n) => n === f || family(f)(n),
+      PALETTE_NAMES,
+    ),
+  ),
+  colourEntry(
+    "colour-palette-frames",
+    "Palette: card frames",
+    "The made-up card frames' colours by kind.",
+    (n) => /(?:Frame|Text|Bar)$/.test(n),
+    PALETTE_NAMES,
+  ),
+  colourEntry(
+    "colour-palette-lights",
+    "Palette: mana and mutate lights",
+    "The lights mana and a mutate merge glow with.",
+    (n) => /Light/.test(n),
+    PALETTE_NAMES,
+  ),
+];
+// Written out for the matrix script (the ids above are built from these):
+// id: "colour-gold" id: "colour-main-button" id: "colour-attack" id: "colour-block"
+// id: "colour-theirs" id: "colour-lose" id: "colour-gain" id: "colour-ice" id: "colour-bone"
+// id: "colour-sigil" id: "colour-focus" id: "colour-bubble" id: "colour-hover"
+// id: "colour-window" id: "colour-off" id: "colour-pay-hand"
+// id: "colour-palette-black" id: "colour-palette-white" id: "colour-palette-grey"
+// id: "colour-palette-slate" id: "colour-palette-moss" id: "colour-palette-sand"
+// id: "colour-palette-rose" id: "colour-palette-mauve" id: "colour-palette-navy"
+// id: "colour-palette-red" id: "colour-palette-orange" id: "colour-palette-gold"
+// id: "colour-palette-green" id: "colour-palette-teal" id: "colour-palette-blue"
+// id: "colour-palette-violet" id: "colour-palette-frames" id: "colour-palette-lights"
+
+/** Which colour names each colour entry shows (every name in exactly one: the unit test holds it). */
+export const COLOUR_ENTRY_NAMES: ReadonlyMap<string, readonly ColourName[]> = COLOUR_PICKS;
+
+// ----------------------------------------------------------------- 2. layers
+
+const LAYER_NAMES = Object.keys(LAYER) as LayerName[];
+
+function LayerTower({ name }: { name: LayerName }) {
+  const i = LAYER_NAMES.indexOf(name);
+  const near = LAYER_NAMES.slice(Math.max(0, i - 1), i + 2);
+  return (
+    <div className="ct-tower" data-layer={name}>
+      {near.map((n, k) => (
+        <div
+          key={n}
+          className={`ct-tower-box${n === name ? " ct-tower-this" : ""}`}
+          style={{ zIndex: LAYER[n], left: k * 46, top: k * 26 }}
+        >
+          <b>{n}</b>
+          <code>{LAYER[n]}</code>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+const LAYER_WHAT: Partial<Record<LayerName, string>> = {
+  table: "The felt, zones and divider.",
+  rail: "Player plates, life shields, pile tiles, the act button.",
+  cards: "Battlefield cards.",
+  arrows: "The one arrow drawing: over every card, under windows (Decision 21).",
+  chat: "Chat, over the game.",
+  closeups: "A card's close-up.",
+  dev: "The dev pages' own notes.",
+};
+
+const LAYERS: EntryDef[] = [
+  ...LAYER_NAMES.map((n): EntryDef => ({
+    id: `layer-${n.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}`,
+    name: `Layer: ${n}`,
+    what: LAYER_WHAT[n] ?? `The ${n} layer, at ${LAYER[n]}, between its neighbours.`,
+    file: "battlefield/layers.ts",
+    component: `LAYER.${n}`,
+    example: "the layer and its neighbours, drawn at their real z-index",
+    same: true,
+    draw: () => <LayerTower name={n} />,
+  })),
+  {
+    id: "layer-levels",
+    name: "Levels inside the table",
+    what: "The named steps inside a layer (marked cards, the dim, the stack caption...).",
+    file: "battlefield/layers.ts",
+    component: "LEVEL",
+    example: "every LEVEL name",
+    same: true,
+    draw: () => <NumberList values={LEVEL} />,
+  },
+  {
+    id: "layer-inside",
+    name: "Inside a piece",
+    what: "The order of parts inside one piece (behind, base, top, hover).",
+    file: "battlefield/layers.ts",
+    component: "INSIDE",
+    example: "every INSIDE name",
+    same: true,
+    draw: () => <NumberList values={INSIDE} />,
+  },
+  {
+    id: "layer-keys",
+    name: "Key owners: Escape, Enter, Space",
+    what: "One key, one owner (Decision 22): who gets Escape, Enter and Space first.",
+    file: "battlefield/layers.ts",
+    component: "ESCAPE_ORDER, ENTER_ORDER, SPACE_ORDER",
+    example: "the three orders",
+    same: true,
+    draw: () => (
+      <div className="ct-row">
+        <NumberList values={ESCAPE_ORDER} title="Escape" />
+        <NumberList values={ENTER_ORDER} title="Enter" />
+        <NumberList values={SPACE_ORDER} title="Space" />
+      </div>
+    ),
+  },
+];
+// id: "layer-table" id: "layer-rail" id: "layer-cards" id: "layer-light" id: "layer-raised"
+// id: "layer-stack" id: "layer-fans" id: "layer-hand" id: "layer-arrows" id: "layer-effects"
+// id: "layer-marks" id: "layer-popouts" id: "layer-casting" id: "layer-notices"
+// id: "layer-prompts" id: "layer-replay" id: "layer-reports" id: "layer-decision"
+// id: "layer-state" id: "layer-gear" id: "layer-chat" id: "layer-closeups" id: "layer-loading"
+// id: "layer-dev"
+
+function NumberList({
+  values,
+  title,
+}: {
+  values: Readonly<Record<string, number>>;
+  title?: string;
+}) {
+  return (
+    <ol className="ct-numbers">
+      {title && <li className="ct-numbers-title">{title}</li>}
+      {Object.entries(values)
+        .sort((a, b) => a[1] - b[1])
+        .map(([k, v]) => (
+          <li key={k}>
+            <code>{v}</code> {k}
+          </li>
+        ))}
+    </ol>
+  );
+}
+
+// ----------------------------------------------------------------- 3. sigils
+
+/** What a made-up mark carries for the sigils that show a letter, colour or number. */
+const SAMPLE: Partial<Record<SigilId, Partial<CardMark>>> = {
+  protection: { colours: ["R"] },
+  sector: { letter: "A" },
+  sprocket: { n: 2 },
+  classlevel: { n: 2 },
+  more: { n: 3 },
+  used: { n: 2 },
+};
+
+export function markOf(id: SigilId): CardMark {
+  return {
+    key: `ct:${id}`,
+    sigil: id,
+    words: SIGILS[id].name,
+    meaning: SIGILS[id].meaning,
+    ...SAMPLE[id],
+  };
+}
+
+/** A sigil at card size (this screen's) and full size (52 px, the close-up's large note). */
+function SigilPair({ id }: { id: SigilId }) {
+  const mark = markOf(id);
+  return (
+    <Felt>
+      <span className="ct-sigil-card" data-sigil-card={id}>
+        <Sigil mark={mark} />
+      </span>
+      <span className={`${sigilClass(mark)} ct-sigil-full`} data-sigil-full={id}>
+        <SigilTile mode="full" id={id} colours={mark.colours} letter={mark.letter} />
+      </span>
+    </Felt>
+  );
+}
+
+function SigilNoteShown({ mark }: { mark: CardMark }) {
+  return (
+    <ScreenStage height={150} width={380}>
+      <div className="ct-note-at" style={{ left: 30, top: 50 }}>
+        <WithAnchor
+          anchor={<Sigil mark={mark} />}
+          render={(el) => <SigilNote anchor={el} note={noteOf(mark)} />}
+        />
+      </div>
+    </ScreenStage>
+  );
+}
+
+const SIGIL_ENTRIES: EntryDef[] = (Object.keys(SIGILS) as SigilId[]).map((id) => ({
+  id: `sigil-${id}`,
+  name: SIGILS[id].name,
+  what: SIGILS[id].meaning,
+  file: "battlefield/SigilTile.tsx, battlefield/SigilParts.tsx",
+  component: '<Sigil> (card tile), <SigilTile mode="full">',
+  example: `markOf("${id}")`,
+  same: true,
+  draw: () => <SigilPair id={id} />,
+  states: [{ label: "pointed at: its note", draw: () => <SigilNoteShown mark={markOf(id)} /> }],
+}));
+// id: "sigil-hexproof" id: "sigil-shroud" id: "sigil-protection" id: "sigil-ward"
+// id: "sigil-indestructible" id: "sigil-umbra" id: "sigil-absorb" id: "sigil-regen"
+// id: "sigil-prevent" id: "sigil-phased" id: "sigil-noattack" id: "sigil-noblock"
+// id: "sigil-noboth" id: "sigil-mustattack" id: "sigil-lure" id: "sigil-decayed"
+// id: "sigil-goaded" id: "sigil-detained" id: "sigil-nountap" id: "sigil-exerted"
+// id: "sigil-lost" id: "sigil-borrowed" id: "sigil-flying" id: "sigil-menace" id: "sigil-fear"
+// id: "sigil-intimidate" id: "sigil-shadow" id: "sigil-horsemanship" id: "sigil-skulk"
+// id: "sigil-mountainwalk" id: "sigil-forestwalk" id: "sigil-islandwalk"
+// id: "sigil-swampwalk" id: "sigil-plainswalk" id: "sigil-unblockable"
+// id: "sigil-firststrike" id: "sigil-doublestrike" id: "sigil-deathtouch" id: "sigil-trample"
+// id: "sigil-lifelink" id: "sigil-infect" id: "sigil-wither" id: "sigil-toxic" id: "sigil-haste"
+// id: "sigil-vigilance" id: "sigil-reach" id: "sigil-defender" id: "sigil-banding"
+// id: "sigil-bandswith" id: "sigil-flanking" id: "sigil-paired" id: "sigil-copy" id: "sigil-ring"
+// id: "sigil-prepared" id: "sigil-leaves" id: "sigil-classlevel" id: "sigil-chosen"
+// id: "sigil-monstrous" id: "sigil-renowned" id: "sigil-suspected" id: "sigil-saddled"
+// id: "sigil-casesolved" id: "sigil-harnessed" id: "sigil-used" id: "sigil-protector"
+// id: "sigil-sector" id: "sigil-sprocket" id: "sigil-more" id: "sigil-attacking"
+// id: "sigil-blocking" id: "sigil-tapped"
+
+const SIGILS_FAMILY: EntryDef[] = [
+  ...SIGIL_ENTRIES,
+  {
+    id: "sigil-column",
+    name: "The sigil column on a card",
+    what: "A card's sigils up its left column, by group, folding into \"+N\" when they don't fit.",
+    file: "battlefield/Board.tsx, battlefield/marks.tsx",
+    component: "<Board> (columnSigils)",
+    example: "a creature with flying, first strike, trample, hexproof, vigilance and lifelink",
+    same: true,
+    draw: () => (
+      <BoardStage
+        focus='[data-object-id="card:101"]'
+        battlefield={[
+          ...lands(),
+          tableCard("card:101", 1, "Serra Angel", {
+            power: 4,
+            toughness: 4,
+            keywords: [
+              "Flying",
+              "First strike",
+              "Trample",
+              "Hexproof",
+              "Vigilance",
+              "Lifelink",
+              "Deathtouch",
+              "Reach",
+            ],
+          }),
+        ]}
+      />
+    ),
+  },
+  {
+    id: "sigil-state-strip",
+    name: "The state strip",
+    what: "Attacking, blocking and tapped, side by side across the middle of the card.",
+    file: "battlefield/SigilParts.tsx",
+    component: "<StateStrip>",
+    example: "attacking + tapped",
+    same: true,
+    draw: (ctx) => (
+      <Felt>
+        <span className="ct-card-box" style={{ height: ctx.cardH, width: ctx.cardH * 0.7143 }}>
+          <StateStrip marks={[markOf("attacking"), markOf("tapped")]} h={sigilH(ctx.cardH)} />
+        </span>
+      </Felt>
+    ),
+  },
+  {
+    id: "sigil-haste-now",
+    name: "Haste, on the turn it matters",
+    what: "Where the zZz would be: the bone-rimmed bolt.",
+    file: "battlefield/SigilParts.tsx",
+    component: "<HasteSigil>",
+    example: "HASTE_MARK",
+    same: true,
+    draw: (ctx) => (
+      <Felt>
+        <span className="ct-card-box" style={{ height: ctx.cardH, width: ctx.cardH * 0.7143 }}>
+          <HasteSigil h={sigilH(ctx.cardH)} />
+        </span>
+      </Felt>
+    ),
+  },
+  {
+    id: "sigil-note",
+    name: "The sigil note",
+    what: "Pointing at a sigil: its full tile, name and one line.",
+    file: "battlefield/SigilParts.tsx",
+    component: "<SigilNote>",
+    example: "haste",
+    same: true,
+    draw: () => <SigilNoteShown mark={HASTE_MARK} />,
+  },
+];
+
+// -------------------------------------------------------- 4. card marks and badges
+
+/** One creature (yours, or theirs with the seat switch), on a table. */
+function oneCard(over: Partial<BoardCard>, extra: Partial<Parameters<typeof BoardStage>[0]> = {}) {
+  return (
+    <BoardStage
+      focus='[data-object-id="card:101"]'
+      battlefield={[...lands(), tableCard("card:101", 1, "Grizzly Bears", over)]}
+      {...extra}
+    />
+  );
+}
+
+const MARKS: EntryDef[] = [
+  {
+    id: "marks-counters",
+    name: "Counters as pictures",
+    what: "A card's counters as pictured badges, the count beside each.",
+    file: "battlefield/CardBadges.tsx",
+    component: "<CardBadges> (through Board)",
+    example: "three +1/+1 counters and two shield counters",
+    draw: () =>
+      oneCard({
+        counters: [
+          { name: "P1P1", count: 3 },
+          { name: "SHIELD", count: 2 },
+        ],
+      }),
+  },
+  {
+    id: "marks-counter-word",
+    name: "A rare counter as a word",
+    what: "A counter kind with no picture: its name in a badge.",
+    file: "battlefield/CardBadges.tsx",
+    component: "<CardBadges> (counterWord)",
+    example: "two velocity counters",
+    draw: () => oneCard({ counters: [{ name: "VELOCITY", count: 2 }] }),
+  },
+  {
+    id: "marks-damage",
+    name: "Damage marked on a creature",
+    what: 'Power and toughness with the damage taken: "4/3" in orange.',
+    file: "battlefield/SizeFigure.tsx",
+    component: "<SizeFigure> (through Board)",
+    example: "a 4/5 with 2 damage",
+    draw: () => oneCard({ power: 4, toughness: 5, damage: 2 }),
+  },
+  {
+    id: "marks-given",
+    name: 'Given, not printed: the "+" corner',
+    what: 'An ability another card gave: its sigil wears a "+".',
+    file: "battlefield/marks.tsx, battlefield/SigilParts.tsx",
+    component: "<Sigil> (given)",
+    example: "flying given by an Aura",
+    same: true,
+    draw: () => (
+      <Felt>
+        <Sigil
+          mark={{ ...markOf("flying"), given: { by: ["card:7"], line: "Given by Arcane Flight." } }}
+        />
+      </Felt>
+    ),
+  },
+  {
+    id: "marks-pick-gem",
+    name: "The gold pick gem",
+    what: "Chosen, and in what order: a cut gold gem with its number, or a tick.",
+    file: "battlefield/PickGem.tsx",
+    component: "<PickGem>",
+    example: "1, 2 and a tick",
+    same: true,
+    draw: () => (
+      <Felt>
+        <PickGem n={1} />
+        <PickGem n={2} />
+        <PickGem />
+      </Felt>
+    ),
+  },
+  {
+    id: "marks-damage-gem",
+    name: "The orange damage gem",
+    what: 'Damage you assign, on its creature: orange, with a "−" to take one back.',
+    file: "battlefield/PickGem.tsx",
+    component: '<PickGem> in GemTone "damage"',
+    example: "3 damage",
+    same: true,
+    draw: () => (
+      <Felt>
+        <GemTone.Provider value="damage">
+          <PickGem n={3} />
+        </GemTone.Provider>
+      </Felt>
+    ),
+  },
+  {
+    id: "marks-gem-on-card",
+    name: "A gem on its card",
+    what: "A chosen card on the table wears its gem at the top left.",
+    file: "battlefield/Board.tsx",
+    component: "<Board gems>",
+    example: "chosen first",
+    draw: () => oneCard({}, { gems: new Map([["card:101", 1]]), choosable: new Set(["card:101"]) }),
+  },
+  {
+    id: "marks-pay-signs",
+    name: "Pay signs",
+    what: "A cost's corner sign in its colour: tap, untap, sacrifice, exile, hand, library, discard, reveal.",
+    file: "battlefield/PaySign.tsx",
+    component: "<PaySign>",
+    example: "every tone",
+    same: true,
+    draw: () => (
+      <Felt>
+        {PAY_TONES.map((t) => (
+          <span key={t} className="ct-sign" title={t}>
+            <PaySign tone={t} />
+            <small>{t}</small>
+          </span>
+        ))}
+      </Felt>
+    ),
+  },
+  {
+    id: "marks-seen-sign",
+    name: 'The "seen" eye',
+    what: "A hand card the other player has seen.",
+    file: "battlefield/PaySign.tsx",
+    component: "<PaySign seen>",
+    example: "seen",
+    same: true,
+    draw: () => (
+      <Felt>
+        <span className="ct-sign">
+          <PaySign tone="reveal" seen />
+        </span>
+      </Felt>
+    ),
+  },
+  {
+    id: "marks-pay-on-card",
+    name: "A pay sign on its card",
+    what: "A card picked to pay a cost: the sign at its top right and a thin outline.",
+    file: "battlefield/Board.tsx",
+    component: "<Board payPicks>",
+    example: "tapped to pay",
+    draw: () =>
+      oneCard(
+        {},
+        {
+          payPicks: new Map([
+            ["card:101", { word: "Tap", tone: "tap", lean: false, actionId: "pay:1" }],
+          ]),
+        },
+      ),
+  },
+  {
+    id: "marks-choosable",
+    name: "The choosable gold glow",
+    what: "A card you can choose breathes gold.",
+    file: "battlefield/Breath.tsx",
+    component: "<Breath> (through Board choosable)",
+    example: "one choosable creature",
+    draw: () => oneCard({}, { choosable: new Set(["card:101"]) }),
+  },
+  {
+    id: "marks-attacker",
+    name: "An attacker",
+    what: "A creature attacking: turned to the attack, orange.",
+    file: "battlefield/Board.tsx",
+    component: "<Board combat>",
+    example: "attacking the other player",
+    draw: (ctx) =>
+      oneCard(
+        { attacking: true, tapped: true },
+        {
+          combat: {
+            attackers: [{ id: "card:101", target: { player: ctx.viewer === 1 ? 2 : 1 } }],
+            blocks: [],
+          },
+        },
+      ),
+  },
+  {
+    id: "marks-marked",
+    name: "Selected to attack or block (the check)",
+    what: "A creature chosen to attack or block, not yet sent: a check mark, and on a pile how many.",
+    file: "battlefield/Board.tsx",
+    component: "<Board marked>",
+    example: "one creature selected to attack",
+    draw: () => oneCard({}, { marked: ["card:101"] }),
+  },
+  {
+    id: "marks-prevent",
+    name: "Prevent the next N damage (card)",
+    what: "The pale round shield square with N.",
+    file: "battlefield/CardBadges.tsx",
+    component: "<CardBadges> (preventNext)",
+    example: "prevent the next 3",
+    draw: () => oneCard({ preventNext: 3 }),
+  },
+  {
+    id: "marks-sick",
+    name: "Came in this turn (zZz)",
+    what: "A creature that can't attack yet this turn.",
+    file: "battlefield/Board.tsx",
+    component: "<Board> (sick)",
+    example: "sick",
+    draw: () => oneCard({ sick: true }),
+  },
+  {
+    id: "marks-tapped",
+    name: "A tapped card",
+    what: "Turned sideways, its tapped sigil in the strip.",
+    file: "battlefield/Board.tsx",
+    component: "<Board> (tapped)",
+    example: "tapped",
+    draw: () => oneCard({ tapped: true }),
+  },
+];
+
+// --------------------------------------------------------- 5. arrows and pointers
+
+const COMBAT: CombatView = {
+  attackers: [{ id: "card:201", target: { player: 1 } }],
+  blocks: [{ blocker: "card:101", attacker: "card:201" }],
+};
+
+/** Their attacker and your blocker (the seat switch turns the table round). */
+function combatTable(blocked: boolean): BoardCard[] {
+  return [
+    ...lands(),
+    tableCard("card:201", 2, "Hill Giant", {
+      power: 3,
+      toughness: 3,
+      attacking: true,
+      tapped: true,
+    }),
+    tableCard("card:101", 1, "Grizzly Bears", { blocking: blocked }),
+  ];
+}
+
+/** Pointing at a piece with a made-up mouse: what pointing in a game draws. */
+function pointAt(selector: string) {
+  return (table: HTMLElement) => {
+    const el = table.querySelector<HTMLElement>(selector);
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    const at = { bubbles: true, clientX: r.left + r.width / 2, clientY: r.top + r.height / 2 };
+    for (const type of ["pointerover", "pointerenter", "mouseover", "pointermove"])
+      el.dispatchEvent(
+        typeof PointerEvent === "function" ? new PointerEvent(type, at) : new MouseEvent(type, at),
+      );
+  };
+}
+
+const ARROWS: EntryDef[] = [
+  {
+    id: "attack-blade",
+    name: "Attack blade",
+    what: "The molten blade from an attacker to what it attacks, shown when the attacker is pointed at.",
+    file: "battlefield/Arrows.tsx",
+    component: "<AttackBlade> (through Board)",
+    example: "Hill Giant attacks you",
+    draw: () => (
+      <BoardStage
+        focus='[data-object-id="card:201"]'
+        battlefield={combatTable(false)}
+        combat={{ attackers: COMBAT.attackers, blocks: [] }}
+        after={pointAt('[data-object-id="card:201"]')}
+      />
+    ),
+  },
+  {
+    id: "block-tether",
+    name: "Block tether",
+    what: "A short blue line from each blocker's foot to a small blue shield above its attacker (Decision 56).",
+    file: "battlefield/Arrows.tsx, battlefield/layout.ts",
+    component: "<Board combat> (block lines)",
+    example: "Grizzly Bears blocks Hill Giant",
+    draw: () => (
+      <BoardStage
+        focus='[data-object-id="card:101"]'
+        battlefield={combatTable(true)}
+        combat={COMBAT}
+      />
+    ),
+  },
+  {
+    id: "target-pointer",
+    name: "Target pointer",
+    what: "A small glowing arrow above what a stack item targets, in the item owner's colour (Decision 62).",
+    file: "battlefield/TargetPointer.tsx",
+    component: "<TargetPointer>",
+    example: "Lightning Bolt at Grizzly Bears",
+    draw: (ctx) => (
+      <BoardStage
+        focus='[data-object-id="card:101"]'
+        battlefield={[...lands(), tableCard("card:101", 1, "Grizzly Bears")]}
+        stack={[
+          stackItem("stack:1", ctx.viewer === 1 ? 2 : 1, "Lightning Bolt", {
+            targets: [{ object: "card:101" }],
+          }),
+        ]}
+      />
+    ),
+    states: [
+      {
+        label: "yours",
+        draw: () => (
+          <Felt>
+            <span className="ct-pointer">
+              <TargetPointer />
+            </span>
+          </Felt>
+        ),
+      },
+      {
+        label: "theirs",
+        draw: () => (
+          <Felt>
+            <span className="ct-pointer">
+              <TargetPointer theirs />
+            </span>
+          </Felt>
+        ),
+      },
+      {
+        label: "with a share of damage",
+        draw: () => (
+          <Felt>
+            <span className="ct-pointer">
+              <TargetPointer share={2} />
+            </span>
+          </Felt>
+        ),
+      },
+    ],
+  },
+  {
+    id: "aim-beam",
+    name: "Aim beam while choosing",
+    what: "While you choose a target, a gold beam from the card to where you point.",
+    file: "battlefield/AimPointer.tsx",
+    component: "<AimPointer>",
+    example: "your Shock, pointing at their Hill Giant",
+    draw: () => (
+      <BoardStage
+        focus='[data-object-id="card:201"]'
+        battlefield={[
+          ...lands(),
+          tableCard("card:201", 2, "Hill Giant", { power: 3, toughness: 3 }),
+          tableCard("card:101", 1, "Prodigal Pyromancer", { power: 1, toughness: 1 }),
+        ]}
+        choosable={new Set(["card:201"])}
+        overlay={(at, g) => <AimPointer geometry={g} from={at("card:101")} attach={null} />}
+        after={pointAt('[data-object-id="card:201"]')}
+      />
+    ),
+  },
+];
+
+// ----------------------------------------------------------------- 6. windows
+
+/** A table to hold a window, the window drawn where the game draws it (its `top` layer). */
+function WindowTable({
+  focus,
+  win,
+  cards = [],
+  height = 460,
+}: {
+  focus: string;
+  win: (
+    anchor: {
+      x: number;
+      y: number;
+      w: number;
+      h: number;
+      scale: number;
+      rotation: number;
+      z: number;
+    },
+    ctx: Ctx,
+  ) => ReactNode;
+  cards?: BoardCard[];
+  height?: number;
+}) {
+  const ctx = useCtx();
+  return (
+    <BoardStage
+      focus={focus}
+      height={height}
+      battlefield={[
+        ...lands(),
+        tableCard("card:101", 1, "Grizzly Bears"),
+        tableCard("card:201", 2, "Hill Giant", { power: 3, toughness: 3 }),
+        ...cards,
+      ]}
+      overlay={(at, g) => {
+        const box = at("card:101") ?? {
+          x: g.play.w / 2,
+          y: g.height / 2,
+          w: g.cardW,
+          h: g.cardH,
+          scale: 1,
+          rotation: 0,
+          z: 0,
+        };
+        return (
+          // The table's height, as the game's window holder has: a tray stands
+          // on the table's bottom edge (GameWindow.tsx Tray), a bubble by its card.
+          <div
+            className="bf-top"
+            style={{
+              width: g.play.w,
+              height: g.height,
+              ["--rail-scale" as string]: String(g.height / 900),
+            }}
+          >
+            {win({ ...box, scale: 1, rotation: 0, z: 0 }, ctx)}
+          </div>
+        );
+      }}
+    />
+  );
+}
+
+function orderWindow(_ctx: Ctx, focus = ".gs-win, .gs-tray"): ReactNode {
+  return (
+    <WindowTable
+      focus={focus}
+      win={(_, ctx) => (
+        <OrderTray
+          decision={decision({
+            kind: "orderSimultaneousAbilities",
+            options: [
+              option("o:1", { label: "Soul Warden: gain 1 life" }),
+              option("o:2", { label: "Ajani's Pridemate: put a counter" }),
+              option("o:3", { label: "Goblin Arsonist: deal 1 damage" }),
+            ],
+          })}
+          board={snapshot()}
+          geometry={ctx.g}
+          busy={false}
+          artUrl={asIs}
+          onDone={() => {}}
+        />
+      )}
+    />
+  );
+}
+
+const TABLE = snapshot({
+  battlefield: [
+    snapCard("card:101", "Grizzly Bears"),
+    snapCard("card:201", "Hill Giant", { seat: 2 }),
+  ],
+});
+
+const WINDOWS: EntryDef[] = [
+  {
+    id: "win-choice",
+    name: "Choose a target",
+    what: "The question window that asks for targets, pointing at its card; Done with the count.",
+    file: "battlefield/QuestionWindows.tsx",
+    component: "<ChoiceWindow>",
+    example: "Lightning Bolt: choose a target",
+    same: true,
+    draw: () => (
+      <WindowTable
+        focus=".gs-win"
+        win={(a, ctx) => (
+          <ChoiceWindow
+            {...common(
+              decision({
+                kind: "chooseTargetsFor",
+                about: { name: "Lightning Bolt", kind: "spell" },
+                options: [
+                  option("t:1", { objectId: "card:201", label: "Hill Giant" }),
+                  option("t:2", { objectId: "player:2", label: "RudeLeft" }),
+                ],
+                arrange: { targets: { chosen: [], max: 1, min: 1 } },
+              }),
+              TABLE,
+              ctx.g,
+              a,
+              "Choose a target",
+            )}
+          />
+        )}
+      />
+    ),
+  },
+  {
+    id: "win-table-question",
+    name: "A question answered on the battlefield",
+    what: "A short window that says what to click on the battlefield.",
+    file: "battlefield/QuestionWindows.tsx",
+    component: "<TableQuestionWindow>",
+    example: "Pacifism: choose a creature",
+    same: true,
+    draw: () => (
+      <WindowTable
+        focus=".gs-win, .gs-bubble"
+        win={(a, ctx) => (
+          <TableQuestionWindow
+            {...common(
+              decision({
+                kind: "chooseSingleEntityForEffect",
+                about: { name: "Pacifism", kind: "spell" },
+                options: [option("c:1", { objectId: "card:201", label: "Hill Giant" })],
+              }),
+              TABLE,
+              ctx.g,
+              a,
+              "Choose a creature",
+            )}
+          />
+        )}
+      />
+    ),
+  },
+  {
+    id: "win-list",
+    name: "The choices list",
+    what: "Choices no card on the battlefield can show, listed so every one stays reachable.",
+    file: "battlefield/QuestionWindows.tsx",
+    component: "<ListTray>",
+    example: "Forgotten Cave: cycle or play",
+    same: true,
+    draw: () => (
+      <WindowTable
+        focus=".gs-win, .gs-tray"
+        win={(a, ctx) => (
+          <ListTray
+            {...common(
+              decision({
+                kind: "chooseSpellAbilityToPlay",
+                options: [
+                  option("play:1", { objectId: "card:101", label: "Grizzly Bears · Cast it" }),
+                  option("play:2", {
+                    objectId: "card:101",
+                    label: "Grizzly Bears · Cycling {2}",
+                    payable: false,
+                  }),
+                ],
+              }),
+              TABLE,
+              ctx.g,
+              a,
+              "Choose one",
+            )}
+            onClose={() => {}}
+          />
+        )}
+      />
+    ),
+  },
+  {
+    id: "win-number",
+    name: "Choose a number",
+    what: "The number dial, with what each number costs.",
+    file: "battlefield/QuestionWindows.tsx",
+    component: "<NumberWindow>",
+    example: "Fireball: X",
+    same: true,
+    draw: () => (
+      <WindowTable
+        focus=".gs-win"
+        win={(a, ctx) => (
+          <NumberWindow
+            {...common(
+              decision({
+                kind: "announceRequirements",
+                about: { name: "Fireball", kind: "spell" },
+                options: [0, 1, 2, 3].map((n) => option(`n:${n}`, { label: String(n) })),
+                arrange: { number: { values: [0, 1, 2, 3], canMake: 3, says: null } },
+              }),
+              TABLE,
+              ctx.g,
+              a,
+              "Choose X",
+            )}
+          />
+        )}
+      />
+    ),
+  },
+  {
+    id: "win-name",
+    name: "Name a card",
+    what: "The name window: type, see the cards that match.",
+    file: "battlefield/QuestionWindows.tsx",
+    component: "<NameWindow>",
+    example: "Pithing Needle",
+    same: true,
+    draw: () => (
+      <WindowTable
+        focus=".gs-win"
+        win={(a, ctx) => (
+          <NameWindow
+            {...common(
+              decision({
+                kind: "chooseCardName",
+                about: { name: "Pithing Needle", kind: "trigger" },
+                arrange: { name: { title: "Name a card", says: null, objects: [] } },
+                results: { query: "", total: 0, options: [] },
+              }),
+              TABLE,
+              ctx.g,
+              a,
+              "Name a card",
+            )}
+            onSearch={() => {}}
+            naming={null}
+          />
+        )}
+      />
+    ),
+  },
+  {
+    id: "win-confirm",
+    name: "Use it? (a trigger's yes or no)",
+    what: 'A trigger\'s yes / no, with "Yes to all" for copies.',
+    file: "battlefield/TriggerWindows.tsx",
+    component: "<ConfirmWindow>",
+    example: "Goblin Arsonist",
+    same: true,
+    draw: () => (
+      <WindowTable
+        focus=".gs-win, .gs-bubble"
+        win={(a, ctx) => (
+          <ConfirmWindow
+            decision={decision({
+              kind: "confirmTrigger",
+              about: { name: "Goblin Arsonist", kind: "trigger" },
+              options: [
+                option("yes", { label: "Yes", role: "yes" } as never),
+                option("no", { label: "No", role: "no" } as never),
+              ],
+            })}
+            board={snapshot({
+              stack: [stackEntry("stack:1", "Goblin Arsonist", 1, { kind: "trigger" })],
+            })}
+            anchor={a}
+            geometry={ctx.g}
+            busy={false}
+            artUrl={asIs}
+            onAnswer={() => {}}
+            onYesToAll={() => {}}
+            onSkipAll={() => {}}
+          />
+        )}
+      />
+    ),
+  },
+  {
+    id: "win-copy-target",
+    name: "New targets for a copy",
+    what: "A copy may choose new targets: change them or keep them.",
+    file: "battlefield/TriggerWindows.tsx",
+    component: "<CopyTargetWindow>",
+    example: "a copied Lightning Bolt",
+    same: true,
+    draw: () => (
+      <WindowTable
+        focus=".gs-win, .gs-bubble"
+        win={(a, ctx) => (
+          <CopyTargetWindow
+            decision={decision({
+              kind: "confirmCopyTargets",
+              about: { name: "Lightning Bolt", kind: "spell" },
+              options: [option("yes", { label: "Yes" }), option("no", { label: "No" })],
+            })}
+            board={snapshot({
+              stack: [stackEntry("stack:1", "Lightning Bolt", 1, { targets: [{ player: 2 }] })],
+            })}
+            anchor={a}
+            geometry={ctx.g}
+            busy={false}
+            each={false}
+            artUrl={asIs}
+            onEach={() => {}}
+            onAnswer={() => {}}
+            onDeclineAll={() => {}}
+          />
+        )}
+      />
+    ),
+  },
+  {
+    id: "win-order",
+    name: "Order your triggers",
+    what: 'Triggers at once: numbered in a sensible order, Done "3 of 3".',
+    file: "battlefield/TriggerWindows.tsx",
+    component: "<OrderTray>",
+    example: "three triggers",
+    same: true,
+    draw: (ctx) => orderWindow(ctx),
+  },
+  {
+    id: "win-modes",
+    name: "Choose modes",
+    what: "A spell's modes: choose as many as it allows.",
+    file: "battlefield/DiceWindows.tsx",
+    component: "<ModesWindow>",
+    example: "Cryptic Command",
+    same: true,
+    draw: () => (
+      <WindowTable
+        focus=".gs-win"
+        win={(a, ctx) => (
+          <ModesWindow
+            {...common(
+              decision({
+                kind: "chooseModeForAbility",
+                mandatory: true,
+                about: { name: "Cryptic Command", kind: "spell" },
+                prompt: "Choose a mode for Cryptic Command.",
+                options: [
+                  { actionId: "mode:0", label: "Counter target spell." },
+                  { actionId: "mode:1", label: "Return target permanent to its owner's hand." },
+                  { actionId: "mode:2", label: "Tap all creatures your opponents control." },
+                  { actionId: "mode:3", label: "Draw a card." },
+                ],
+                arrange: {
+                  modes: {
+                    num: 2,
+                    min: 2,
+                    repeat: false,
+                    budget: null,
+                    spent: null,
+                    chosen: [],
+                    paws: [0, 0, 0, 0],
+                    escalate: null,
+                  },
+                },
+              }),
+              snapshot(),
+              ctx.g,
+              a,
+              "Choose two",
+            )}
+            onDone={() => {}}
+          />
+        )}
+      />
+    ),
+  },
+  {
+    id: "win-dice",
+    name: "Dice",
+    what: "The dice window: each die in its own shape, the choice beside it.",
+    file: "battlefield/DiceWindows.tsx",
+    component: "<DiceWindow>",
+    example: "ignore one of two rolls",
+    same: true,
+    draw: () => (
+      <WindowTable
+        focus=".gs-win"
+        win={(a, ctx) => (
+          <DiceWindow
+            {...common(
+              decision({
+                kind: "chooseRollToIgnore",
+                mandatory: true,
+                options: [
+                  { actionId: "i:0", label: "Roll: 4" },
+                  { actionId: "i:1", label: "Roll: 5" },
+                ],
+                arrange: {
+                  dice: {
+                    how: "ignore",
+                    sides: 6,
+                    rolls: [4, 5],
+                    by: [],
+                    price: null,
+                    power: null,
+                    toughness: null,
+                  },
+                },
+              }),
+              snapshot(),
+              ctx.g,
+              a,
+              "Choose a roll to ignore",
+            )}
+          />
+        )}
+      />
+    ),
+  },
+  {
+    id: "win-pop-up",
+    name: "The action pop-up (a pointing window)",
+    what: "A window beside its card with the pointing notch (Decision 43, UI-012).",
+    file: "battlefield/GameWindow.tsx",
+    component: "<Bubble>",
+    example: "Sacrifice Elvish Eulogist?",
+    same: true,
+    draw: () => (
+      <WindowTable
+        focus=".gs-bubble"
+        win={(a, ctx) => (
+          <Bubble
+            anchor={a}
+            geometry={ctx.g}
+            label="Sacrifice"
+            from="Elvish Eulogist"
+            title="Sacrifice Elvish Eulogist?"
+            actions={<PassButton word="Don't sacrifice" busy={false} onPass={() => {}} />}
+          />
+        )}
+      />
+    ),
+  },
+  {
+    id: "win-report-column",
+    name: "The report column",
+    what: "Reports wait for CLOSE in a column at the top left, 440 px wide, cards centred (Decisions 30, 63).",
+    file: "battlefield/RevealTray.tsx",
+    component: "<RevealTray>",
+    example: "RudeLeft searched their library",
+    same: true,
+    draw: () => (
+      <WindowTable
+        focus=".gs-report-column"
+        win={(_, ctx) => (
+          <RevealTray
+            reveal={{
+              key: "action:1",
+              title: "RudeLeft used Many Partings.",
+              said: "RudeLeft searched their library, putting a Forest into their hand.",
+              stamp: 1,
+              by: 2,
+              source: "Many Partings",
+              cards: [
+                snapCard("card:301", "Forest", {
+                  seat: 2,
+                  kind: "land",
+                  types: "Basic Land — Forest",
+                  power: null,
+                  toughness: null,
+                }),
+              ],
+            }}
+            geometry={ctx.g}
+            atTop={false}
+            artUrl={asIs}
+            onClose={() => {}}
+          />
+        )}
+      />
+    ),
+  },
+  {
+    id: "win-closeup",
+    name: "The close-up",
+    what: "A card's close-up: the big picture, its power and toughness rows, sigils, counters and links.",
+    file: "battlefield/GameScreen.tsx, battlefield/CloseUpSections.tsx",
+    component: "<Inspect>",
+    example: "Grizzly Bears with a counter",
+    same: true,
+    draw: () => (
+      <ScreenStage height={560}>
+        <Inspect
+          card={snapCard("card:101", "Grizzly Bears", {
+            counters: [{ name: "P1P1", count: 1 }],
+            keywords: ["Trample"],
+          })}
+          name="Grizzly Bears"
+          costNow={null}
+          artUrl={asIs}
+          board={snapshot({
+            battlefield: [
+              snapCard("card:101", "Grizzly Bears", {
+                counters: [{ name: "P1P1", count: 1 }],
+                keywords: ["Trample"],
+              }),
+            ],
+          })}
+          mySeat={1}
+          onClose={() => {}}
+        />
+      </ScreenStage>
+    ),
+  },
+  {
+    id: "win-stack-inspect",
+    name: "A stack card opened",
+    what: "Clicking a stack card: whose, what it does, at what.",
+    file: "battlefield/GameScreen.tsx",
+    component: "<StackInspect>",
+    example: "RudeLeft's Lightning Bolt at Grizzly Bears",
+    draw: (ctx) => (
+      <ScreenStage height={520}>
+        <StackInspect
+          board={snapshot({
+            battlefield: [snapCard("card:101", "Grizzly Bears")],
+            stack: [
+              stackEntry("stack:1", "Lightning Bolt", ctx.viewer === 1 ? 2 : 1, {
+                targets: [{ object: "card:101" }],
+              }),
+            ],
+          })}
+          id="stack:1"
+          mySeat={1}
+          artUrl={asIs}
+          onClose={() => {}}
+        />
+      </ScreenStage>
+    ),
+  },
+  {
+    id: "win-sigil-note",
+    name: "The sigil note",
+    what: "Pointing at a card's sigil: the full tile, its name and one line.",
+    file: "battlefield/SigilParts.tsx",
+    component: "<SigilNote>",
+    example: "trample",
+    same: true,
+    draw: () => <SigilNoteShown mark={markOf("trample")} />,
+  },
+  {
+    id: "win-player-note",
+    name: "The player note",
+    what: "Pointing at a player sigil: its picture, name and where it came from.",
+    file: "battlefield/PlayerSigils.tsx",
+    component: "<PlateNote>",
+    example: "the monarch",
+    same: true,
+    draw: () => (
+      <ScreenStage height={170}>
+        <div className="ct-note-at" style={{ left: 30, top: 60 }}>
+          <WithAnchor
+            anchor={
+              <span className={`gs-psigil bf-rim-${PLAYER_SIGILS.monarch.rim}`}>
+                <PlayerSigilFace id="monarch" />
+              </span>
+            }
+            render={(el) => (
+              <PlateNote
+                anchor={el}
+                note={holderNote("monarch", { you: true, name: "Alice", mine: true } as never)}
+              />
+            )}
+          />
+        </div>
+      </ScreenStage>
+    ),
+  },
+  {
+    id: "win-wrong-note",
+    name: "The wrong-click note",
+    what: "A wrong click shakes, then says why, at the card (Decision 40).",
+    file: "battlefield/GameScreen.tsx",
+    component: "<WrongNote>",
+    example: '"Wait for your turn to act"',
+    same: true,
+    draw: () => (
+      <ScreenStage height={160}>
+        <WrongNote
+          box={{ x: 220, y: 90, w: 60, h: 84, scale: 1, rotation: 0, z: 0 }}
+          text={WAIT_YOUR_TURN}
+        />
+      </ScreenStage>
+    ),
+  },
+  {
+    id: "win-nothing-note",
+    name: "The nothing-to-do note",
+    what: "A clicked card that can't do anything says so (Decision 59).",
+    file: "battlefield/GameScreen.tsx",
+    component: "<NothingNote>",
+    example: '"This card can\'t do anything right now"',
+    same: true,
+    draw: () => (
+      <ScreenStage height={160}>
+        <NothingNote
+          box={{ x: 260, y: 90, w: 60, h: 84, scale: 1, rotation: 0, z: 0 }}
+          text={NOTHING_NOW}
+          onDone={() => {}}
+        />
+      </ScreenStage>
+    ),
+  },
+];
+
+// ------------------------------------------------------------------ 7. stack
+
+function stackOf(n: number, theirs: boolean): StackView[] {
+  const names = [
+    "Lightning Bolt",
+    "Shock",
+    "Counterspell",
+    "Opt",
+    "Giant Growth",
+    "Duress",
+    "Ponder",
+    "Brainstorm",
+    "Mana Leak",
+  ];
+  return Array.from({ length: n }, (_, i) => names[i % names.length]!).map((name, i) =>
+    stackItem(
+      `stack:${i + 1}`,
+      (i % 2 === 0) === theirs ? 2 : 1,
+      name,
+      i === 0 ? { targets: [{ object: "card:101" }] } : {},
+    ),
+  );
+}
+
+const STACK: EntryDef[] = [
+  {
+    id: "stack-card",
+    name: "A stack card",
+    what: "A spell or ability on the stack: gold edge yours, dark red theirs; its numbered badge and caster.",
+    file: "battlefield/Board.tsx",
+    component: "<Board stack>",
+    example: "Lightning Bolt",
+    draw: (ctx) => (
+      <BoardStage
+        focus=".bf-stack-card"
+        battlefield={[...lands(), tableCard("card:101", 1, "Grizzly Bears")]}
+        stack={stackOf(1, ctx.theirs)}
+      />
+    ),
+  },
+  {
+    id: "stack-strip",
+    name: "The stack card's strip",
+    what: 'Under its name bar: whose it is and what it aims at ("→ Grizzly Bears").',
+    file: "battlefield/Board.tsx",
+    component: "<Board stack> (bf-stack-aim)",
+    example: "Lightning Bolt at Grizzly Bears",
+    draw: (ctx) => (
+      <BoardStage
+        focus="[data-stack-aim]"
+        battlefield={[...lands(), tableCard("card:101", 1, "Grizzly Bears")]}
+        stack={stackOf(2, ctx.theirs)}
+      />
+    ),
+  },
+  {
+    id: "stack-fold",
+    name: 'The folded stack ("+N")',
+    what: "The oldest, past what fits, counted on the last badge: never silently gone.",
+    file: "battlefield/Board.tsx",
+    component: "<Board stack> (bf-stack-more)",
+    example: "twenty-four spells",
+    draw: (ctx) => (
+      <BoardStage
+        focus=".bf-stack-more"
+        height={560}
+        battlefield={[...lands(), tableCard("card:101", 1, "Grizzly Bears")]}
+        stack={stackOf(24, ctx.theirs)}
+      />
+    ),
+  },
+  {
+    id: "stack-plaque",
+    name: "The plaque",
+    what: "Under the stack: what resolves next and at what; then whose move it is (Decision 47).",
+    file: "battlefield/Board.tsx",
+    component: "<Board stack stackMove> (bf-stack-caption)",
+    example: "Next: Lightning Bolt, at Grizzly Bears",
+    draw: (ctx) => (
+      <BoardStage
+        focus=".bf-stack-caption"
+        battlefield={[...lands(), tableCard("card:101", 1, "Grizzly Bears")]}
+        stack={stackOf(1, ctx.theirs)}
+        stackMove={{ mine: !ctx.theirs, name: ctx.theirs ? "RudeLeft" : null, countdown: null }}
+      />
+    ),
+  },
+  {
+    id: "stack-casting-card",
+    name: "The card being cast",
+    what: "Your spell raised beside the stack while you pay and choose, its cost under it.",
+    file: "battlefield/CastingCard.tsx",
+    component: "<CastingCard>",
+    example: "Lightning Bolt, owing {R}",
+    same: true,
+    draw: () => (
+      <BoardStage
+        focus=".gs-cast, [data-casting]"
+        battlefield={[...lands(), tableCard("card:101", 1, "Grizzly Bears")]}
+        overlay={(_, g) => (
+          <CastingCard
+            card={snapCard("card:401", "Lightning Bolt", {
+              kind: "other",
+              types: "Instant",
+              power: null,
+              toughness: null,
+              manaCost: "{R}",
+            })}
+            geometry={g}
+            box={castingStackBox(g, 0, CAST_PLACE)}
+            from={null}
+            owing={["R"]}
+            artUrl={asIs}
+          />
+        )}
+      />
+    ),
+  },
+  {
+    id: "stack-ability-paying",
+    name: "An ability being paid",
+    what: "An activated ability's card raised while its cost is paid.",
+    file: "battlefield/AbilityPaying.tsx",
+    component: "<AbilityPaying>",
+    example: "Bonesplitter's equip",
+    same: true,
+    draw: (ctx) => (
+      <ScreenStage height={Math.ceil(ctx.g.cardH * ABILITY_PAY_SCALE) + 60}>
+        {/* The game's own slot for it (Board.tsx bf-stack-paying): a card's
+            box at the table's size, raised to ABILITY_PAY_SCALE. Its cost
+            pill (Board's OwePill) is drawn by the Board, not here. */}
+        <div
+          className="ct-note-at"
+          style={{
+            left: 40,
+            top: 20,
+            width: ctx.g.cardW,
+            height: ctx.g.cardH,
+            transformOrigin: "0 0",
+            transform: `scale(${ABILITY_PAY_SCALE})`,
+          }}
+        >
+          <AbilityPaying
+            ability={{
+              id: "card:216",
+              name: "Bonesplitter",
+              art: snapCard("card:216", "Bonesplitter").art,
+              manaCost: "{1}",
+              does: "Attach to target creature you control.",
+            }}
+            artUrl={asIs}
+            face={null}
+            pips={null}
+          />
+        </div>
+      </ScreenStage>
+    ),
+  },
+];
+
+// ------------------------------------------------------------ 8. player plate
+
+/** Both plates in the game's own rail, on a table at this size. */
+function PlateTable({
+  focus,
+  me = {},
+  them = {},
+  combat = null,
+  battlefield = [],
+}: {
+  focus: string;
+  me?: Partial<SnapshotPlayer>;
+  them?: Partial<SnapshotPlayer>;
+  combat?: CombatView | null;
+  battlefield?: BoardCard[];
+}) {
+  const ctx = useCtx();
+  const board = snapshot({ seat: ctx.viewer, players: [player(1, me), player(2, them)] });
+  return (
+    <NoLobby>
+      <BoardStage
+        focus={focus}
+        height={420}
+        battlefield={[...lands(), ...battlefield]}
+        combat={combat}
+        rail={<RailOf board={board} />}
+      />
+    </NoLobby>
+  );
+}
+
+function RailOf({
+  board,
+  question = null,
+  asking = null,
+  countdown = null,
+  cancel = null,
+  discard = null,
+}: {
+  board: Snapshot;
+  question?: Parameters<typeof Rail>[0]["question"];
+  asking?: { seat: number | null } | null;
+  countdown?: number | null;
+  cancel?: { word: string; sub: string; answer: string | null } | null;
+  discard?: { heading: string; word: string; sub: string; ready: boolean } | null;
+}) {
+  const ctx = useCtx();
+  return (
+    <Rail
+      board={board}
+      question={question}
+      mySeat={ctx.viewer}
+      asking={asking}
+      busy={false}
+      onPick={() => {}}
+      onPass={() => {}}
+      combat={null}
+      cancel={cancel}
+      onAnswer={() => {}}
+      countdown={countdown}
+      onResolveAll={() => {}}
+      onView={() => {}}
+      over={null}
+      onLeave={() => {}}
+      discard={discard}
+      onDiscard={() => {}}
+    />
+  );
+}
+
+const PLATE: EntryDef[] = [
+  {
+    id: "plate-life-shield",
+    name: "The life shield",
+    what: "Your life in its shield on your plate; the gold ring on the shield of the player whose turn it is.",
+    file: "battlefield/GameScreen.tsx",
+    component: "<Rail> (SeatBlock, gs-life)",
+    example: "Alice at 20, RudeLeft at 14",
+    draw: () => <PlateTable focus=".gs-seat-viewer .gs-life" them={{ life: 14 }} />,
+  },
+  {
+    id: "plate-attack-glow",
+    name: "Attack the player: the shield's glow",
+    what: "A player being attacked: the life shield glows in its own shape and breathes (Decision 60).",
+    file: "battlefield/Board.tsx",
+    component: "<Board combat> (bf-attacked-life)",
+    example: "Hill Giant attacks the player",
+    draw: (ctx) => (
+      <PlateTable
+        focus=".bf-attacked-life"
+        battlefield={[
+          tableCard("card:201", ctx.viewer === 1 ? 1 : 2, "Hill Giant", {
+            power: 3,
+            toughness: 3,
+            attacking: true,
+            tapped: true,
+          }),
+        ]}
+        combat={{
+          attackers: [{ id: "card:201", target: { player: ctx.viewer === 1 ? 2 : 1 } }],
+          blocks: [],
+        }}
+      />
+    ),
+  },
+  {
+    id: "plate-sigils",
+    name: "Player sigils",
+    what: "Along the plate's top edge: can't be targeted (ice shield), can't lose (lock), life can't change (ice heart).",
+    file: "battlefield/PlayerSigils.tsx",
+    component: "<PlateSigils>",
+    example: "hexproof, can't lose, life can't change",
+    draw: () => (
+      <PlateTable
+        focus=".gs-plate-sigils"
+        me={{
+          states: [
+            { kind: "hexproof", from: "Leyline of Sanctity", how: "while" },
+            { kind: "cantLose", from: "Platinum Angel", how: "while" },
+            { kind: "lifeCantChange", from: "Platinum Emperion", how: "while" },
+          ] as never,
+        }}
+      />
+    ),
+    states: (
+      ["target", "cantLose", "lifeCantChange", "monarch", "initiative"] as PlayerSigilId[]
+    ).map((id) => ({
+      label: PLAYER_SIGILS[id].name,
+      draw: () => (
+        <Felt>
+          <span className={`gs-psigil bf-rim-${PLAYER_SIGILS[id].rim}`}>
+            <PlayerSigilFace id={id} />
+          </span>
+        </Felt>
+      ),
+    })),
+  },
+  {
+    id: "plate-holder-marks",
+    name: "The monarch and the initiative",
+    what: "The crown on the monarch's picture, the initiative on its corner.",
+    file: "battlefield/playerMarks.tsx",
+    component: "<FaceMarks>",
+    example: "Alice is the monarch and has the initiative",
+    draw: () => (
+      <PlateTable
+        focus=".gs-seat-viewer .gs-life-face"
+        me={{ designations: ["monarch", "initiative"] }}
+      />
+    ),
+  },
+  {
+    id: "plate-poison",
+    name: "Poison",
+    what: "A round badge touching the shield's lower left, ten notches.",
+    file: "battlefield/PoisonBadge.tsx",
+    component: "<PoisonBadge>",
+    example: "three poison counters",
+    draw: () => (
+      <PlateTable
+        focus=".gs-seat-viewer .gs-life"
+        me={{ counters: [{ name: "POISON", count: 3 }] as never }}
+      />
+    ),
+  },
+  {
+    id: "plate-prevent",
+    name: "Prevent the next N damage (player)",
+    what: "The pale badge at the shield's lower right.",
+    file: "battlefield/PreventBadge.tsx",
+    component: "<PreventBadge>",
+    example: "prevent the next 3",
+    draw: () => <PlateTable focus=".gs-seat-viewer .gs-life" me={{ preventNext: 3 }} />,
+  },
+  {
+    id: "plate-zones",
+    name: "Library, graveyard and exile tiles",
+    what: "The counts under the plate; the library gold when nearly empty, red when empty.",
+    file: "battlefield/GameScreen.tsx",
+    component: "<Rail> (SeatBlock, gs-zones)",
+    example: "3 cards left in the library",
+    draw: () => <PlateTable focus=".gs-seat-viewer .gs-zones" me={{ libraryCount: 3 }} />,
+  },
+];
+
+// ------------------------------------------------------- 9. buttons and act bar
+
+function ActTable(props: Omit<Parameters<typeof RailOf>[0], "board"> & { stack?: number }) {
+  const ctx = useCtx();
+  const { stack = 0, ...rest } = props;
+  const board = snapshot({
+    seat: ctx.viewer,
+    activeSeat: ctx.viewer,
+    prioritySeat: ctx.viewer,
+    stack: stack ? [stackEntry("stack:1", "Lightning Bolt", ctx.viewer)] : [],
+  });
+  return (
+    <NoLobby>
+      <BoardStage
+        focus=".gs-act, .gs-waiting"
+        height={300}
+        battlefield={lands()}
+        rail={<RailOf board={board} {...rest} />}
+      />
+    </NoLobby>
+  );
+}
+
+const PRIORITY = {
+  context: "priority",
+  onBoard: new Map(),
+  listed: [],
+  canPass: true,
+  cancel: null,
+  chosen: [],
+} as unknown as NonNullable<Parameters<typeof Rail>[0]["question"]>;
+
+const COINS = [
+  "next",
+  "end",
+  "resolve",
+  "sword",
+  "shield",
+  "cancel",
+  "wait",
+  "flag",
+  "ask",
+  "leave",
+  "pause",
+  "play",
+] as const;
+
+const BUTTONS: EntryDef[] = [
+  {
+    id: "act-pass",
+    name: "The act button: pass",
+    what: 'Your move: what passing does next, in words, with its coin ("To combat", "Resolve").',
+    file: "battlefield/GameScreen.tsx",
+    component: "<Rail> (gs-act)",
+    example: "your main phase, nothing on the stack",
+    draw: () => <ActTable question={PRIORITY} />,
+  },
+  {
+    id: "act-countdown",
+    name: "The act button: the countdown",
+    what: "Your own spell on top: it resolves when the ring runs out; click to resolve now (Decision 41).",
+    file: "battlefield/GameScreen.tsx",
+    component: "<Rail> (gs-act-window)",
+    example: "Lightning Bolt, 5 seconds",
+    draw: () => <ActTable question={PRIORITY} countdown={5} stack={1} />,
+  },
+  {
+    id: "act-waiting",
+    name: "The act bar: their move",
+    what: "Nothing asked of you: whose move it is, in plain letters.",
+    file: "battlefield/GameScreen.tsx",
+    component: "<Rail> (gs-waiting)",
+    example: "RudeLeft's move",
+    draw: (ctx) => <ActTable asking={{ seat: ctx.viewer === 1 ? 2 : 1 }} />,
+  },
+  {
+    id: "act-cancel",
+    name: "The act button: cancel",
+    what: "Backing out where it is legal: Cancel, with what it undoes.",
+    file: "battlefield/GameScreen.tsx",
+    component: "<Rail> (cancel)",
+    example: "Cancel Lightning Bolt",
+    draw: () => <ActTable cancel={{ word: "Cancel", sub: "Lightning Bolt", answer: null }} />,
+  },
+  {
+    id: "act-discard",
+    name: "The Discard act",
+    what: "Discarding to hand size: the violet Discard act.",
+    file: "battlefield/GameScreen.tsx",
+    component: "<DiscardAct>",
+    example: "discard two",
+    same: true,
+    draw: () => (
+      <ScreenStage height={110}>
+        <div className="gs-rail ct-rail ct-rail-act">
+          <DiscardAct
+            discard={{
+              heading: "Discard to seven",
+              word: "Discard",
+              sub: "Two cards",
+              ready: true,
+            }}
+            busy={false}
+            onDiscard={() => {}}
+          />
+        </div>
+      </ScreenStage>
+    ),
+    states: [
+      {
+        label: "not ready",
+        draw: () => (
+          <ScreenStage height={110}>
+            <div className="gs-rail ct-rail ct-rail-act">
+              <DiscardAct
+                discard={{
+                  heading: "Discard to seven",
+                  word: "Discard",
+                  sub: "Choose two cards",
+                  ready: false,
+                }}
+                busy={false}
+              />
+            </div>
+          </ScreenStage>
+        ),
+      },
+    ],
+  },
+  {
+    id: "act-coins",
+    name: "The act button's coins",
+    what: "The coin's emblem says what the button does.",
+    file: "battlefield/GameScreen.tsx",
+    component: "<Coin>",
+    example: "every emblem",
+    same: true,
+    draw: () => (
+      <ScreenStage height={90}>
+        <div className="ct-coins">
+          {COINS.map((c) => (
+            <span key={c} className="ct-coin">
+              <Coin emblem={c} />
+              <small>{c}</small>
+            </span>
+          ))}
+        </div>
+      </ScreenStage>
+    ),
+  },
+  {
+    id: "btn-window-quiet",
+    name: "A window's second button",
+    what: 'The quiet button beside the gold one ("Pass", "Don\'t …").',
+    file: "battlefield/QuestionWindows.tsx",
+    component: "<PassButton>",
+    example: "Pass",
+    same: true,
+    draw: () => (
+      <ScreenStage height={80}>
+        <div className="ct-buttons">
+          <PassButton word="Pass" busy={false} onPass={() => {}} />
+          <PassButton word="Don't sacrifice" busy={true} onPass={() => {}} />
+        </div>
+      </ScreenStage>
+    ),
+  },
+  {
+    id: "btn-done-count",
+    name: "The gold button with its count",
+    what: 'The window\'s main gold button: Done "3 of 3"; unavailable until enough are chosen.',
+    file: "battlefield/TriggerWindows.tsx",
+    component: "<OrderTray> (gs-win-btn-main)",
+    example: "three triggers",
+    same: true,
+    draw: (ctx) => orderWindow(ctx, ".gs-win-btn-main"),
+  },
+  {
+    id: "btn-peek",
+    name: "Peek",
+    what: "Hold to fade every window and see the battlefield (or hold Space).",
+    file: "battlefield/GameWindow.tsx",
+    component: "<PeekButton>",
+    example: "Peek",
+    same: true,
+    draw: () => (
+      <ScreenStage height={80}>
+        <div className="ct-buttons">
+          <PeekButton />
+        </div>
+      </ScreenStage>
+    ),
+  },
+  {
+    id: "btn-close",
+    name: "CLOSE and the one close mark",
+    what: "The one close mark; a report window closes only with CLOSE.",
+    file: "battlefield/CloseMark.tsx",
+    component: "<CloseMark>",
+    example: "the mark in a window button",
+    same: true,
+    draw: () => (
+      <ScreenStage height={80}>
+        <div className="ct-buttons">
+          <button type="button" className="gs-win-btn" aria-label="Close">
+            <CloseMark />
+          </button>
+        </div>
+      </ScreenStage>
+    ),
+  },
+];
+
+// ------------------------------------------------------------------ 10. words
+
+const SENTENCES: readonly [string, string][] = [
+  ["a card that can't act now", NOTHING_NOW],
+  ["the other player's turn", WAIT_YOUR_TURN],
+  ["nothing can answer the stack", RESTING_WORDS],
+  ["the attack-all button", ATTACK_ALL_WORDS],
+  ["a choice with no words", NO_LABEL],
+  ["a spectator's page loading", SPECTATE_LOADING_WORDS],
+];
+
+const WORDS: EntryDef[] = [
+  {
+    id: "words-list",
+    name: "The word list",
+    what: '"Choose" for every decision, "battlefield" for the zone, names never "Seat N", straight apostrophes, one middle dot (Decision 29). The retired words are ci/check-words.mjs RULES.',
+    file: "battlefield/choosing.ts, battlefield/stops.ts, battlefield/GameScreen.tsx, battlefield/QuestionWindows.tsx",
+    component: "the fixed sentences",
+    example: "every fixed sentence, read from the code",
+    same: true,
+    draw: () => (
+      <dl className="ct-words">
+        {SENTENCES.map(([when, said]) => (
+          <div key={when}>
+            <dt>{when}</dt>
+            <dd>{said}</dd>
+          </div>
+        ))}
+      </dl>
+    ),
+  },
+];
+
+// --------------------------------------------------------------- the families
+
+export const FAMILIES: readonly FamilyDef[] = [
+  {
+    fid: "colours",
+    name: "Colours and tokens",
+    blurb: "The one named colour list: meanings first, then the palette.",
+    entries: COLOURS,
+  },
+  {
+    fid: "layers",
+    name: "Layers",
+    blurb: "The layer list bottom to top, each at its real z-index; the key owners.",
+    entries: LAYERS,
+  },
+  {
+    fid: "sigils",
+    name: "Sigils",
+    blurb: "Every sigil, card tile and full tile; the column, the strip, haste and the note.",
+    entries: SIGILS_FAMILY,
+  },
+  {
+    fid: "card-marks",
+    name: "Card marks and badges",
+    blurb: 'Counters, damage, the given "+", gems, pay signs and the glows.',
+    entries: MARKS,
+  },
+  {
+    fid: "arrows",
+    name: "Arrows and pointers",
+    blurb: "Attack blade, block tether, target pointer and aim beam.",
+    entries: ARROWS,
+  },
+  {
+    fid: "windows",
+    name: "Windows",
+    blurb: "Question windows, the report column, the close-up and the notes.",
+    entries: WINDOWS,
+  },
+  {
+    fid: "stack",
+    name: "Stack",
+    blurb: "Stack cards, the strip, the fold, the plaque, the casting card.",
+    entries: STACK,
+  },
+  {
+    fid: "player-plate",
+    name: "Player plate",
+    blurb: "The life shield and its glow, player sigils, poison, prevent, the tiles.",
+    entries: PLATE,
+  },
+  {
+    fid: "buttons",
+    name: "Buttons and act bar",
+    blurb: "The act button's states and coins, the Discard act, window buttons, Peek, CLOSE.",
+    entries: BUTTONS,
+  },
+  {
+    fid: "words",
+    name: "Words",
+    blurb: "The word list and the fixed sentences the screen uses.",
+    entries: WORDS,
+  },
+];

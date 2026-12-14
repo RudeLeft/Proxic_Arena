@@ -1,0 +1,2842 @@
+{
+ "families": [
+  {
+   "id": "colours",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "ci/check-colours.mjs",
+    "frontend/src/battlefield/fixes0178.test.tsx",
+    "frontend/src/battlefield/fixes0193.test.tsx",
+    "frontend/src/battlefield/look.test.ts"
+   ],
+   "standard": "Standard 2 items 4-6",
+   "decisions": "Decisions 24-26, 64",
+   "spec": "spec 0171",
+   "note": "34 of 34 entries meet their standard."
+  },
+  {
+   "id": "layers",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "ci/check-layers.mjs",
+    "frontend/src/battlefield/fixes0176screen.test.tsx",
+    "frontend/src/battlefield/layers.test.tsx"
+   ],
+   "standard": "Standard 1",
+   "decisions": "Decisions 18-22",
+   "spec": "spec 0170",
+   "note": "27 of 27 entries meet their standard."
+  },
+  {
+   "id": "sigils",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/e2e/match-sigil-tiles.spec.ts",
+    "frontend/e2e/match-sigils.spec.ts",
+    "frontend/src/battlefield/fixes0178.test.tsx",
+    "frontend/src/battlefield/fixes0193.test.tsx",
+    "frontend/src/battlefield/fixes0196.test.tsx",
+    "frontend/src/battlefield/fixes0197.test.tsx"
+   ],
+   "standard": "Standard 6 items 2-4, 8",
+   "decisions": "Decisions 49-51, 65, 69",
+   "spec": "specs 0178, 0193",
+   "note": "75 of 75 entries meet their standard."
+  },
+  {
+   "id": "card-marks",
+   "meets": "not yet",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/e2e/match-choosing.spec.ts",
+    "frontend/e2e/match-clicks-0177.spec.ts",
+    "frontend/e2e/match-given.spec.ts",
+    "frontend/e2e/match-private-attack.spec.ts",
+    "frontend/e2e/match-sigils.spec.ts",
+    "frontend/e2e/match-states.spec.ts",
+    "frontend/src/battlefield/clicks0177.test.tsx",
+    "frontend/src/battlefield/fixes0070.test.tsx",
+    "frontend/src/battlefield/fixes0071.test.tsx",
+    "frontend/src/battlefield/fixes0076.test.tsx",
+    "frontend/src/battlefield/fixes0090.test.tsx",
+    "frontend/src/battlefield/fixes0125.test.tsx",
+    "frontend/src/battlefield/fixes0175screen.test.tsx",
+    "frontend/src/battlefield/fixes0178.test.tsx",
+    "frontend/src/battlefield/fixes0182.test.tsx",
+    "frontend/src/battlefield/look.test.ts"
+   ],
+   "standard": "Standard 4 items 2, 4; Standard 6 items 4-5",
+   "decisions": "Decisions 36, 38, 50",
+   "spec": "specs 0175, 0177, 0182",
+   "note": "14 of 16 entries meet their standard."
+  },
+  {
+   "id": "arrows",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/e2e/match-stack-read.spec.ts",
+    "frontend/e2e/match-states.spec.ts",
+    "frontend/src/battlefield/fixes0069.test.tsx",
+    "frontend/src/battlefield/fixes0181.test.tsx",
+    "frontend/src/battlefield/fixes0186.test.tsx",
+    "frontend/src/battlefield/fixes0190.test.tsx",
+    "frontend/src/battlefield/layers.test.tsx",
+    "frontend/src/battlefield/layout.test.ts"
+   ],
+   "standard": "Standard 1 item 4; Standard 5 items 3, 5; Standard 6 item 9",
+   "decisions": "Decisions 21, 56, 62, 64",
+   "spec": "specs 0170, 0188, 0190",
+   "note": "4 of 4 entries meet their standard."
+  },
+  {
+   "id": "windows",
+   "meets": "not yet",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/e2e/match-clicks.spec.ts",
+    "frontend/e2e/match-closeup.spec.ts",
+    "frontend/e2e/match-player-sigils.spec.ts",
+    "frontend/e2e/match-sigils.spec.ts",
+    "frontend/e2e/report-window.spec.ts",
+    "frontend/src/battlefield/DiceWindows.test.tsx",
+    "frontend/src/battlefield/choosing0176.test.ts",
+    "frontend/src/battlefield/clicks0177.test.tsx",
+    "frontend/src/battlefield/fixes0057.test.tsx",
+    "frontend/src/battlefield/fixes0058.test.tsx",
+    "frontend/src/battlefield/fixes0176screen.test.tsx",
+    "frontend/src/battlefield/fixes0178.test.tsx",
+    "frontend/src/battlefield/fixes0185.test.tsx",
+    "frontend/src/battlefield/fixes0187.test.tsx",
+    "frontend/src/battlefield/fixes0189screen.test.tsx",
+    "frontend/src/battlefield/fixes0191.test.tsx",
+    "frontend/src/battlefield/fixes0193.test.tsx",
+    "frontend/src/battlefield/layers.test.tsx",
+    "frontend/src/battlefield/pointing.test.ts",
+    "frontend/src/battlefield/wording0113a.test.tsx",
+    "frontend/src/battlefield/wording0113b.test.tsx"
+   ],
+   "standard": "Standard 2 items 1-3; Standard 3; Standard 4 items 1, 5-6",
+   "decisions": "Decisions 30, 35, 40, 59, 63",
+   "spec": "specs 0172, 0173, 0176, 0189, 0191",
+   "note": "17 of 18 entries meet their standard."
+  },
+  {
+   "id": "stack",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/e2e/match-stack-leave.spec.ts",
+    "frontend/e2e/match-stack-read.spec.ts",
+    "frontend/src/battlefield/CastingCard.test.ts",
+    "frontend/src/battlefield/fixes0089.test.tsx",
+    "frontend/src/battlefield/fixes0174screen.test.tsx",
+    "frontend/src/battlefield/fixes0181.test.tsx",
+    "frontend/src/battlefield/fixes0181b.test.tsx",
+    "frontend/src/battlefield/fixes0184.test.tsx"
+   ],
+   "standard": "Standard 5",
+   "decisions": "Decisions 45-48, 58, 61, 64",
+   "spec": "specs 0174, 0179, 0181, 0184",
+   "note": "6 of 6 entries meet their standard."
+  },
+  {
+   "id": "player-plate",
+   "meets": "not yet",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/e2e/match-player-sigils.spec.ts",
+    "frontend/src/battlefield/SeeingWhatHappened.test.ts",
+    "frontend/src/battlefield/fixes0077.test.tsx",
+    "frontend/src/battlefield/fixes0086.test.tsx",
+    "frontend/src/battlefield/fixes0089screen.test.tsx",
+    "frontend/src/battlefield/fixes0125screen.test.tsx",
+    "frontend/src/battlefield/fixes0175screen.test.tsx",
+    "frontend/src/battlefield/fixes0185.test.tsx",
+    "frontend/src/battlefield/fixes0189screen.test.tsx"
+   ],
+   "standard": "Standard 4 item 2; Standard 6 item 7",
+   "decisions": "Decisions 50, 60",
+   "spec": "specs 0185, 0189",
+   "note": "6 of 7 entries meet their standard."
+  },
+  {
+   "id": "buttons",
+   "meets": "not yet",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/e2e/match-stack-read.spec.ts",
+    "frontend/src/battlefield/clicks0177.test.tsx",
+    "frontend/src/battlefield/fixes0057.test.tsx",
+    "frontend/src/battlefield/fixes0061.test.tsx",
+    "frontend/src/battlefield/fixes0124screen.test.tsx",
+    "frontend/src/battlefield/fixes0174screen.test.tsx",
+    "frontend/src/battlefield/fixes0176screen.test.tsx",
+    "frontend/src/battlefield/fixes0189screen.test.tsx",
+    "frontend/src/battlefield/layers.test.tsx",
+    "frontend/src/battlefield/look.test.ts"
+   ],
+   "standard": "Standard 2 items 3-4; Standard 4 items 3, 7",
+   "decisions": "Decisions 37, 41",
+   "spec": "specs 0171, 0176",
+   "note": "9 of 10 entries meet their standard."
+  },
+  {
+   "id": "words",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "ci/check-words.mjs",
+    "frontend/src/battlefield/wording0113a.test.tsx",
+    "frontend/src/targetWords.test.ts"
+   ],
+   "standard": "Standard 3 items 1-2, 6",
+   "decisions": "Decision 29",
+   "spec": "spec 0172",
+   "note": "1 of 1 entries meet their standard."
+  }
+ ],
+ "entries": [
+  {
+   "id": "colour-gold",
+   "family": "colours",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/look.test.ts",
+    "ci/check-colours.mjs"
+   ],
+   "standard": "Standard 2 items 4-6",
+   "decisions": "Decisions 24-26, 64",
+   "spec": "spec 0171"
+  },
+  {
+   "id": "colour-main-button",
+   "family": "colours",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/look.test.ts",
+    "ci/check-colours.mjs"
+   ],
+   "standard": "Standard 2 items 4-6",
+   "decisions": "Decisions 24-26, 64",
+   "spec": "spec 0171"
+  },
+  {
+   "id": "colour-attack",
+   "family": "colours",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/look.test.ts",
+    "ci/check-colours.mjs"
+   ],
+   "standard": "Standard 2 items 4-6",
+   "decisions": "Decisions 24-26, 64",
+   "spec": "spec 0171"
+  },
+  {
+   "id": "colour-block",
+   "family": "colours",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/look.test.ts",
+    "ci/check-colours.mjs"
+   ],
+   "standard": "Standard 2 items 4-6",
+   "decisions": "Decisions 24-26, 64",
+   "spec": "spec 0171"
+  },
+  {
+   "id": "colour-theirs",
+   "family": "colours",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/look.test.ts",
+    "ci/check-colours.mjs"
+   ],
+   "standard": "Standard 2 items 4-6",
+   "decisions": "Decisions 24-26, 64",
+   "spec": "spec 0171"
+  },
+  {
+   "id": "colour-lose",
+   "family": "colours",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/look.test.ts",
+    "ci/check-colours.mjs"
+   ],
+   "standard": "Standard 2 items 4-6",
+   "decisions": "Decisions 24-26, 64",
+   "spec": "spec 0171"
+  },
+  {
+   "id": "colour-gain",
+   "family": "colours",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/look.test.ts",
+    "ci/check-colours.mjs"
+   ],
+   "standard": "Standard 2 items 4-6",
+   "decisions": "Decisions 24-26, 64",
+   "spec": "spec 0171"
+  },
+  {
+   "id": "colour-ice",
+   "family": "colours",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/fixes0178.test.tsx",
+    "frontend/src/battlefield/look.test.ts",
+    "ci/check-colours.mjs"
+   ],
+   "standard": "Standard 2 items 4-6",
+   "decisions": "Decisions 24-26, 64",
+   "spec": "spec 0171"
+  },
+  {
+   "id": "colour-bone",
+   "family": "colours",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/fixes0178.test.tsx",
+    "frontend/src/battlefield/look.test.ts",
+    "ci/check-colours.mjs"
+   ],
+   "standard": "Standard 2 items 4-6",
+   "decisions": "Decisions 24-26, 64",
+   "spec": "spec 0171"
+  },
+  {
+   "id": "colour-sigil",
+   "family": "colours",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/fixes0193.test.tsx",
+    "frontend/src/battlefield/look.test.ts",
+    "ci/check-colours.mjs"
+   ],
+   "standard": "Standard 2 items 4-6",
+   "decisions": "Decisions 24-26, 64",
+   "spec": "spec 0171"
+  },
+  {
+   "id": "colour-focus",
+   "family": "colours",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/look.test.ts",
+    "ci/check-colours.mjs"
+   ],
+   "standard": "Standard 2 items 4-6",
+   "decisions": "Decisions 24-26, 64",
+   "spec": "spec 0171"
+  },
+  {
+   "id": "colour-bubble",
+   "family": "colours",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/look.test.ts",
+    "ci/check-colours.mjs"
+   ],
+   "standard": "Standard 2 items 4-6",
+   "decisions": "Decisions 24-26, 64",
+   "spec": "spec 0171"
+  },
+  {
+   "id": "colour-hover",
+   "family": "colours",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/look.test.ts",
+    "ci/check-colours.mjs"
+   ],
+   "standard": "Standard 2 items 4-6",
+   "decisions": "Decisions 24-26, 64",
+   "spec": "spec 0171"
+  },
+  {
+   "id": "colour-window",
+   "family": "colours",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/look.test.ts",
+    "ci/check-colours.mjs"
+   ],
+   "standard": "Standard 2 items 4-6",
+   "decisions": "Decisions 24-26, 64",
+   "spec": "spec 0171"
+  },
+  {
+   "id": "colour-off",
+   "family": "colours",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/look.test.ts",
+    "ci/check-colours.mjs"
+   ],
+   "standard": "Standard 2 items 4-6",
+   "decisions": "Decisions 24-26, 64",
+   "spec": "spec 0171"
+  },
+  {
+   "id": "colour-pay-hand",
+   "family": "colours",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/look.test.ts",
+    "ci/check-colours.mjs"
+   ],
+   "standard": "Standard 2 items 4-6",
+   "decisions": "Decisions 24-26, 64",
+   "spec": "spec 0171"
+  },
+  {
+   "id": "colour-palette-black",
+   "family": "colours",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/look.test.ts",
+    "ci/check-colours.mjs"
+   ],
+   "standard": "Standard 2 items 4-6",
+   "decisions": "Decisions 24-26, 64",
+   "spec": "spec 0171"
+  },
+  {
+   "id": "colour-palette-white",
+   "family": "colours",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/look.test.ts",
+    "ci/check-colours.mjs"
+   ],
+   "standard": "Standard 2 items 4-6",
+   "decisions": "Decisions 24-26, 64",
+   "spec": "spec 0171"
+  },
+  {
+   "id": "colour-palette-grey",
+   "family": "colours",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/look.test.ts",
+    "ci/check-colours.mjs"
+   ],
+   "standard": "Standard 2 items 4-6",
+   "decisions": "Decisions 24-26, 64",
+   "spec": "spec 0171"
+  },
+  {
+   "id": "colour-palette-slate",
+   "family": "colours",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/look.test.ts",
+    "ci/check-colours.mjs"
+   ],
+   "standard": "Standard 2 items 4-6",
+   "decisions": "Decisions 24-26, 64",
+   "spec": "spec 0171"
+  },
+  {
+   "id": "colour-palette-moss",
+   "family": "colours",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/look.test.ts",
+    "ci/check-colours.mjs"
+   ],
+   "standard": "Standard 2 items 4-6",
+   "decisions": "Decisions 24-26, 64",
+   "spec": "spec 0171"
+  },
+  {
+   "id": "colour-palette-sand",
+   "family": "colours",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/look.test.ts",
+    "ci/check-colours.mjs"
+   ],
+   "standard": "Standard 2 items 4-6",
+   "decisions": "Decisions 24-26, 64",
+   "spec": "spec 0171"
+  },
+  {
+   "id": "colour-palette-rose",
+   "family": "colours",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/look.test.ts",
+    "ci/check-colours.mjs"
+   ],
+   "standard": "Standard 2 items 4-6",
+   "decisions": "Decisions 24-26, 64",
+   "spec": "spec 0171"
+  },
+  {
+   "id": "colour-palette-mauve",
+   "family": "colours",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/look.test.ts",
+    "ci/check-colours.mjs"
+   ],
+   "standard": "Standard 2 items 4-6",
+   "decisions": "Decisions 24-26, 64",
+   "spec": "spec 0171"
+  },
+  {
+   "id": "colour-palette-navy",
+   "family": "colours",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/look.test.ts",
+    "ci/check-colours.mjs"
+   ],
+   "standard": "Standard 2 items 4-6",
+   "decisions": "Decisions 24-26, 64",
+   "spec": "spec 0171"
+  },
+  {
+   "id": "colour-palette-red",
+   "family": "colours",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/look.test.ts",
+    "ci/check-colours.mjs"
+   ],
+   "standard": "Standard 2 items 4-6",
+   "decisions": "Decisions 24-26, 64",
+   "spec": "spec 0171"
+  },
+  {
+   "id": "colour-palette-orange",
+   "family": "colours",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/look.test.ts",
+    "ci/check-colours.mjs"
+   ],
+   "standard": "Standard 2 items 4-6",
+   "decisions": "Decisions 24-26, 64",
+   "spec": "spec 0171"
+  },
+  {
+   "id": "colour-palette-gold",
+   "family": "colours",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/look.test.ts",
+    "ci/check-colours.mjs"
+   ],
+   "standard": "Standard 2 items 4-6",
+   "decisions": "Decisions 24-26, 64",
+   "spec": "spec 0171"
+  },
+  {
+   "id": "colour-palette-green",
+   "family": "colours",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/look.test.ts",
+    "ci/check-colours.mjs"
+   ],
+   "standard": "Standard 2 items 4-6",
+   "decisions": "Decisions 24-26, 64",
+   "spec": "spec 0171"
+  },
+  {
+   "id": "colour-palette-teal",
+   "family": "colours",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/look.test.ts",
+    "ci/check-colours.mjs"
+   ],
+   "standard": "Standard 2 items 4-6",
+   "decisions": "Decisions 24-26, 64",
+   "spec": "spec 0171"
+  },
+  {
+   "id": "colour-palette-blue",
+   "family": "colours",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/look.test.ts",
+    "ci/check-colours.mjs"
+   ],
+   "standard": "Standard 2 items 4-6",
+   "decisions": "Decisions 24-26, 64",
+   "spec": "spec 0171"
+  },
+  {
+   "id": "colour-palette-violet",
+   "family": "colours",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/look.test.ts",
+    "ci/check-colours.mjs"
+   ],
+   "standard": "Standard 2 items 4-6",
+   "decisions": "Decisions 24-26, 64",
+   "spec": "spec 0171"
+  },
+  {
+   "id": "colour-palette-frames",
+   "family": "colours",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/look.test.ts",
+    "ci/check-colours.mjs"
+   ],
+   "standard": "Standard 2 items 4-6",
+   "decisions": "Decisions 24-26, 64",
+   "spec": "spec 0171"
+  },
+  {
+   "id": "colour-palette-lights",
+   "family": "colours",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/look.test.ts",
+    "ci/check-colours.mjs"
+   ],
+   "standard": "Standard 2 items 4-6",
+   "decisions": "Decisions 24-26, 64",
+   "spec": "spec 0171"
+  },
+  {
+   "id": "layer-levels",
+   "family": "layers",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/layers.test.tsx",
+    "ci/check-layers.mjs"
+   ],
+   "standard": "Standard 1",
+   "decisions": "Decisions 18-22",
+   "spec": "spec 0170"
+  },
+  {
+   "id": "layer-inside",
+   "family": "layers",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/layers.test.tsx",
+    "ci/check-layers.mjs"
+   ],
+   "standard": "Standard 1",
+   "decisions": "Decisions 18-22",
+   "spec": "spec 0170"
+  },
+  {
+   "id": "layer-keys",
+   "family": "layers",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/layers.test.tsx",
+    "frontend/src/battlefield/fixes0176screen.test.tsx"
+   ],
+   "standard": "Standard 1",
+   "decisions": "Decisions 18-22",
+   "spec": "spec 0170"
+  },
+  {
+   "id": "layer-table",
+   "family": "layers",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/layers.test.tsx",
+    "ci/check-layers.mjs"
+   ],
+   "standard": "Standard 1",
+   "decisions": "Decisions 18-22",
+   "spec": "spec 0170"
+  },
+  {
+   "id": "layer-rail",
+   "family": "layers",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/layers.test.tsx",
+    "ci/check-layers.mjs"
+   ],
+   "standard": "Standard 1",
+   "decisions": "Decisions 18-22",
+   "spec": "spec 0170"
+  },
+  {
+   "id": "layer-cards",
+   "family": "layers",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/layers.test.tsx",
+    "ci/check-layers.mjs"
+   ],
+   "standard": "Standard 1",
+   "decisions": "Decisions 18-22",
+   "spec": "spec 0170"
+  },
+  {
+   "id": "layer-light",
+   "family": "layers",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/layers.test.tsx",
+    "ci/check-layers.mjs"
+   ],
+   "standard": "Standard 1",
+   "decisions": "Decisions 18-22",
+   "spec": "spec 0170"
+  },
+  {
+   "id": "layer-raised",
+   "family": "layers",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/layers.test.tsx",
+    "ci/check-layers.mjs"
+   ],
+   "standard": "Standard 1",
+   "decisions": "Decisions 18-22",
+   "spec": "spec 0170"
+  },
+  {
+   "id": "layer-stack",
+   "family": "layers",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/layers.test.tsx",
+    "ci/check-layers.mjs"
+   ],
+   "standard": "Standard 1",
+   "decisions": "Decisions 18-22",
+   "spec": "spec 0170"
+  },
+  {
+   "id": "layer-fans",
+   "family": "layers",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/layers.test.tsx",
+    "ci/check-layers.mjs"
+   ],
+   "standard": "Standard 1",
+   "decisions": "Decisions 18-22",
+   "spec": "spec 0170"
+  },
+  {
+   "id": "layer-hand",
+   "family": "layers",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/layers.test.tsx",
+    "ci/check-layers.mjs"
+   ],
+   "standard": "Standard 1",
+   "decisions": "Decisions 18-22",
+   "spec": "spec 0170"
+  },
+  {
+   "id": "layer-arrows",
+   "family": "layers",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/layers.test.tsx",
+    "ci/check-layers.mjs"
+   ],
+   "standard": "Standard 1",
+   "decisions": "Decisions 18-22",
+   "spec": "spec 0170"
+  },
+  {
+   "id": "layer-effects",
+   "family": "layers",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/layers.test.tsx",
+    "ci/check-layers.mjs"
+   ],
+   "standard": "Standard 1",
+   "decisions": "Decisions 18-22",
+   "spec": "spec 0170"
+  },
+  {
+   "id": "layer-marks",
+   "family": "layers",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/layers.test.tsx",
+    "ci/check-layers.mjs"
+   ],
+   "standard": "Standard 1",
+   "decisions": "Decisions 18-22",
+   "spec": "spec 0170"
+  },
+  {
+   "id": "layer-popouts",
+   "family": "layers",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/layers.test.tsx",
+    "ci/check-layers.mjs"
+   ],
+   "standard": "Standard 1",
+   "decisions": "Decisions 18-22",
+   "spec": "spec 0170"
+  },
+  {
+   "id": "layer-casting",
+   "family": "layers",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/layers.test.tsx",
+    "ci/check-layers.mjs"
+   ],
+   "standard": "Standard 1",
+   "decisions": "Decisions 18-22",
+   "spec": "spec 0170"
+  },
+  {
+   "id": "layer-notices",
+   "family": "layers",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/layers.test.tsx",
+    "ci/check-layers.mjs"
+   ],
+   "standard": "Standard 1",
+   "decisions": "Decisions 18-22",
+   "spec": "spec 0170"
+  },
+  {
+   "id": "layer-prompts",
+   "family": "layers",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/layers.test.tsx",
+    "ci/check-layers.mjs"
+   ],
+   "standard": "Standard 1",
+   "decisions": "Decisions 18-22",
+   "spec": "spec 0170"
+  },
+  {
+   "id": "layer-replay",
+   "family": "layers",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/layers.test.tsx",
+    "ci/check-layers.mjs"
+   ],
+   "standard": "Standard 1",
+   "decisions": "Decisions 18-22",
+   "spec": "spec 0170"
+  },
+  {
+   "id": "layer-reports",
+   "family": "layers",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/layers.test.tsx",
+    "ci/check-layers.mjs"
+   ],
+   "standard": "Standard 1",
+   "decisions": "Decisions 18-22",
+   "spec": "spec 0170"
+  },
+  {
+   "id": "layer-decision",
+   "family": "layers",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/layers.test.tsx",
+    "ci/check-layers.mjs"
+   ],
+   "standard": "Standard 1",
+   "decisions": "Decisions 18-22",
+   "spec": "spec 0170"
+  },
+  {
+   "id": "layer-state",
+   "family": "layers",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/layers.test.tsx",
+    "ci/check-layers.mjs"
+   ],
+   "standard": "Standard 1",
+   "decisions": "Decisions 18-22",
+   "spec": "spec 0170"
+  },
+  {
+   "id": "layer-gear",
+   "family": "layers",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/layers.test.tsx",
+    "ci/check-layers.mjs"
+   ],
+   "standard": "Standard 1",
+   "decisions": "Decisions 18-22",
+   "spec": "spec 0170"
+  },
+  {
+   "id": "layer-chat",
+   "family": "layers",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/layers.test.tsx",
+    "ci/check-layers.mjs"
+   ],
+   "standard": "Standard 1",
+   "decisions": "Decisions 18-22",
+   "spec": "spec 0170"
+  },
+  {
+   "id": "layer-closeups",
+   "family": "layers",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/layers.test.tsx",
+    "ci/check-layers.mjs"
+   ],
+   "standard": "Standard 1",
+   "decisions": "Decisions 18-22",
+   "spec": "spec 0170"
+  },
+  {
+   "id": "layer-loading",
+   "family": "layers",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/layers.test.tsx",
+    "ci/check-layers.mjs"
+   ],
+   "standard": "Standard 1",
+   "decisions": "Decisions 18-22",
+   "spec": "spec 0170"
+  },
+  {
+   "id": "layer-dev",
+   "family": "layers",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/layers.test.tsx",
+    "ci/check-layers.mjs"
+   ],
+   "standard": "Standard 1",
+   "decisions": "Decisions 18-22",
+   "spec": "spec 0170"
+  },
+  {
+   "id": "sigil-hexproof",
+   "family": "sigils",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/fixes0178.test.tsx",
+    "frontend/src/battlefield/fixes0193.test.tsx",
+    "frontend/e2e/match-sigil-tiles.spec.ts"
+   ],
+   "standard": "Standard 6 items 2-4, 8",
+   "decisions": "Decisions 49-51, 65, 69",
+   "spec": "specs 0178, 0193"
+  },
+  {
+   "id": "sigil-shroud",
+   "family": "sigils",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/fixes0178.test.tsx",
+    "frontend/src/battlefield/fixes0193.test.tsx",
+    "frontend/e2e/match-sigil-tiles.spec.ts"
+   ],
+   "standard": "Standard 6 items 2-4, 8",
+   "decisions": "Decisions 49-51, 65, 69",
+   "spec": "specs 0178, 0193"
+  },
+  {
+   "id": "sigil-protection",
+   "family": "sigils",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/fixes0178.test.tsx",
+    "frontend/src/battlefield/fixes0193.test.tsx",
+    "frontend/e2e/match-sigil-tiles.spec.ts"
+   ],
+   "standard": "Standard 6 items 2-4, 8",
+   "decisions": "Decisions 49-51, 65, 69",
+   "spec": "specs 0178, 0193"
+  },
+  {
+   "id": "sigil-ward",
+   "family": "sigils",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/fixes0178.test.tsx",
+    "frontend/src/battlefield/fixes0193.test.tsx",
+    "frontend/e2e/match-sigil-tiles.spec.ts"
+   ],
+   "standard": "Standard 6 items 2-4, 8",
+   "decisions": "Decisions 49-51, 65, 69",
+   "spec": "specs 0178, 0193"
+  },
+  {
+   "id": "sigil-indestructible",
+   "family": "sigils",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/fixes0178.test.tsx",
+    "frontend/src/battlefield/fixes0193.test.tsx",
+    "frontend/e2e/match-sigil-tiles.spec.ts"
+   ],
+   "standard": "Standard 6 items 2-4, 8",
+   "decisions": "Decisions 49-51, 65, 69",
+   "spec": "specs 0178, 0193"
+  },
+  {
+   "id": "sigil-umbra",
+   "family": "sigils",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/fixes0178.test.tsx",
+    "frontend/src/battlefield/fixes0193.test.tsx",
+    "frontend/e2e/match-sigil-tiles.spec.ts"
+   ],
+   "standard": "Standard 6 items 2-4, 8",
+   "decisions": "Decisions 49-51, 65, 69",
+   "spec": "specs 0178, 0193"
+  },
+  {
+   "id": "sigil-absorb",
+   "family": "sigils",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/fixes0178.test.tsx",
+    "frontend/src/battlefield/fixes0193.test.tsx",
+    "frontend/e2e/match-sigil-tiles.spec.ts"
+   ],
+   "standard": "Standard 6 items 2-4, 8",
+   "decisions": "Decisions 49-51, 65, 69",
+   "spec": "specs 0178, 0193"
+  },
+  {
+   "id": "sigil-regen",
+   "family": "sigils",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/fixes0178.test.tsx",
+    "frontend/src/battlefield/fixes0193.test.tsx",
+    "frontend/e2e/match-sigil-tiles.spec.ts"
+   ],
+   "standard": "Standard 6 items 2-4, 8",
+   "decisions": "Decisions 49-51, 65, 69",
+   "spec": "specs 0178, 0193"
+  },
+  {
+   "id": "sigil-prevent",
+   "family": "sigils",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/fixes0178.test.tsx",
+    "frontend/src/battlefield/fixes0193.test.tsx",
+    "frontend/e2e/match-sigil-tiles.spec.ts"
+   ],
+   "standard": "Standard 6 items 2-4, 8",
+   "decisions": "Decisions 49-51, 65, 69",
+   "spec": "specs 0178, 0193"
+  },
+  {
+   "id": "sigil-phased",
+   "family": "sigils",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/fixes0178.test.tsx",
+    "frontend/src/battlefield/fixes0193.test.tsx",
+    "frontend/e2e/match-sigil-tiles.spec.ts"
+   ],
+   "standard": "Standard 6 items 2-4, 8",
+   "decisions": "Decisions 49-51, 65, 69",
+   "spec": "specs 0178, 0193"
+  },
+  {
+   "id": "sigil-noattack",
+   "family": "sigils",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/fixes0178.test.tsx",
+    "frontend/src/battlefield/fixes0193.test.tsx",
+    "frontend/e2e/match-sigil-tiles.spec.ts"
+   ],
+   "standard": "Standard 6 items 2-4, 8",
+   "decisions": "Decisions 49-51, 65, 69",
+   "spec": "specs 0178, 0193"
+  },
+  {
+   "id": "sigil-noblock",
+   "family": "sigils",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/fixes0178.test.tsx",
+    "frontend/src/battlefield/fixes0193.test.tsx",
+    "frontend/e2e/match-sigil-tiles.spec.ts"
+   ],
+   "standard": "Standard 6 items 2-4, 8",
+   "decisions": "Decisions 49-51, 65, 69",
+   "spec": "specs 0178, 0193"
+  },
+  {
+   "id": "sigil-noboth",
+   "family": "sigils",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/fixes0178.test.tsx",
+    "frontend/src/battlefield/fixes0193.test.tsx",
+    "frontend/e2e/match-sigil-tiles.spec.ts"
+   ],
+   "standard": "Standard 6 items 2-4, 8",
+   "decisions": "Decisions 49-51, 65, 69",
+   "spec": "specs 0178, 0193"
+  },
+  {
+   "id": "sigil-mustattack",
+   "family": "sigils",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/fixes0178.test.tsx",
+    "frontend/src/battlefield/fixes0193.test.tsx",
+    "frontend/e2e/match-sigil-tiles.spec.ts"
+   ],
+   "standard": "Standard 6 items 2-4, 8",
+   "decisions": "Decisions 49-51, 65, 69",
+   "spec": "specs 0178, 0193"
+  },
+  {
+   "id": "sigil-lure",
+   "family": "sigils",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/fixes0178.test.tsx",
+    "frontend/src/battlefield/fixes0193.test.tsx",
+    "frontend/e2e/match-sigil-tiles.spec.ts"
+   ],
+   "standard": "Standard 6 items 2-4, 8",
+   "decisions": "Decisions 49-51, 65, 69",
+   "spec": "specs 0178, 0193"
+  },
+  {
+   "id": "sigil-decayed",
+   "family": "sigils",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/fixes0178.test.tsx",
+    "frontend/src/battlefield/fixes0193.test.tsx",
+    "frontend/e2e/match-sigil-tiles.spec.ts"
+   ],
+   "standard": "Standard 6 items 2-4, 8",
+   "decisions": "Decisions 49-51, 65, 69",
+   "spec": "specs 0178, 0193"
+  },
+  {
+   "id": "sigil-goaded",
+   "family": "sigils",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/fixes0178.test.tsx",
+    "frontend/src/battlefield/fixes0193.test.tsx",
+    "frontend/e2e/match-sigil-tiles.spec.ts"
+   ],
+   "standard": "Standard 6 items 2-4, 8",
+   "decisions": "Decisions 49-51, 65, 69",
+   "spec": "specs 0178, 0193"
+  },
+  {
+   "id": "sigil-detained",
+   "family": "sigils",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/fixes0178.test.tsx",
+    "frontend/src/battlefield/fixes0193.test.tsx",
+    "frontend/e2e/match-sigil-tiles.spec.ts"
+   ],
+   "standard": "Standard 6 items 2-4, 8",
+   "decisions": "Decisions 49-51, 65, 69",
+   "spec": "specs 0178, 0193"
+  },
+  {
+   "id": "sigil-nountap",
+   "family": "sigils",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/fixes0178.test.tsx",
+    "frontend/src/battlefield/fixes0193.test.tsx",
+    "frontend/e2e/match-sigil-tiles.spec.ts"
+   ],
+   "standard": "Standard 6 items 2-4, 8",
+   "decisions": "Decisions 49-51, 65, 69",
+   "spec": "specs 0178, 0193"
+  },
+  {
+   "id": "sigil-exerted",
+   "family": "sigils",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/fixes0178.test.tsx",
+    "frontend/src/battlefield/fixes0193.test.tsx",
+    "frontend/e2e/match-sigil-tiles.spec.ts"
+   ],
+   "standard": "Standard 6 items 2-4, 8",
+   "decisions": "Decisions 49-51, 65, 69",
+   "spec": "specs 0178, 0193"
+  },
+  {
+   "id": "sigil-lost",
+   "family": "sigils",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/fixes0178.test.tsx",
+    "frontend/src/battlefield/fixes0193.test.tsx",
+    "frontend/e2e/match-sigil-tiles.spec.ts"
+   ],
+   "standard": "Standard 6 items 2-4, 8",
+   "decisions": "Decisions 49-51, 65, 69",
+   "spec": "specs 0178, 0193"
+  },
+  {
+   "id": "sigil-borrowed",
+   "family": "sigils",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/fixes0178.test.tsx",
+    "frontend/src/battlefield/fixes0193.test.tsx",
+    "frontend/e2e/match-sigil-tiles.spec.ts"
+   ],
+   "standard": "Standard 6 items 2-4, 8",
+   "decisions": "Decisions 49-51, 65, 69",
+   "spec": "specs 0178, 0193"
+  },
+  {
+   "id": "sigil-flying",
+   "family": "sigils",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/fixes0178.test.tsx",
+    "frontend/src/battlefield/fixes0193.test.tsx",
+    "frontend/e2e/match-sigil-tiles.spec.ts"
+   ],
+   "standard": "Standard 6 items 2-4, 8",
+   "decisions": "Decisions 49-51, 65, 69",
+   "spec": "specs 0178, 0193"
+  },
+  {
+   "id": "sigil-menace",
+   "family": "sigils",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/fixes0178.test.tsx",
+    "frontend/src/battlefield/fixes0193.test.tsx",
+    "frontend/e2e/match-sigil-tiles.spec.ts"
+   ],
+   "standard": "Standard 6 items 2-4, 8",
+   "decisions": "Decisions 49-51, 65, 69",
+   "spec": "specs 0178, 0193"
+  },
+  {
+   "id": "sigil-fear",
+   "family": "sigils",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/fixes0178.test.tsx",
+    "frontend/src/battlefield/fixes0193.test.tsx",
+    "frontend/e2e/match-sigil-tiles.spec.ts"
+   ],
+   "standard": "Standard 6 items 2-4, 8",
+   "decisions": "Decisions 49-51, 65, 69",
+   "spec": "specs 0178, 0193"
+  },
+  {
+   "id": "sigil-intimidate",
+   "family": "sigils",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/fixes0178.test.tsx",
+    "frontend/src/battlefield/fixes0193.test.tsx",
+    "frontend/e2e/match-sigil-tiles.spec.ts"
+   ],
+   "standard": "Standard 6 items 2-4, 8",
+   "decisions": "Decisions 49-51, 65, 69",
+   "spec": "specs 0178, 0193"
+  },
+  {
+   "id": "sigil-shadow",
+   "family": "sigils",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/fixes0178.test.tsx",
+    "frontend/src/battlefield/fixes0193.test.tsx",
+    "frontend/e2e/match-sigil-tiles.spec.ts"
+   ],
+   "standard": "Standard 6 items 2-4, 8",
+   "decisions": "Decisions 49-51, 65, 69",
+   "spec": "specs 0178, 0193"
+  },
+  {
+   "id": "sigil-horsemanship",
+   "family": "sigils",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/fixes0178.test.tsx",
+    "frontend/src/battlefield/fixes0193.test.tsx",
+    "frontend/e2e/match-sigil-tiles.spec.ts"
+   ],
+   "standard": "Standard 6 items 2-4, 8",
+   "decisions": "Decisions 49-51, 65, 69",
+   "spec": "specs 0178, 0193"
+  },
+  {
+   "id": "sigil-skulk",
+   "family": "sigils",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/fixes0178.test.tsx",
+    "frontend/src/battlefield/fixes0193.test.tsx",
+    "frontend/e2e/match-sigil-tiles.spec.ts"
+   ],
+   "standard": "Standard 6 items 2-4, 8",
+   "decisions": "Decisions 49-51, 65, 69",
+   "spec": "specs 0178, 0193"
+  },
+  {
+   "id": "sigil-mountainwalk",
+   "family": "sigils",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/fixes0178.test.tsx",
+    "frontend/src/battlefield/fixes0193.test.tsx",
+    "frontend/e2e/match-sigil-tiles.spec.ts"
+   ],
+   "standard": "Standard 6 items 2-4, 8",
+   "decisions": "Decisions 49-51, 65, 69",
+   "spec": "specs 0178, 0193"
+  },
+  {
+   "id": "sigil-forestwalk",
+   "family": "sigils",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/fixes0178.test.tsx",
+    "frontend/src/battlefield/fixes0193.test.tsx",
+    "frontend/e2e/match-sigil-tiles.spec.ts"
+   ],
+   "standard": "Standard 6 items 2-4, 8",
+   "decisions": "Decisions 49-51, 65, 69",
+   "spec": "specs 0178, 0193"
+  },
+  {
+   "id": "sigil-islandwalk",
+   "family": "sigils",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/fixes0178.test.tsx",
+    "frontend/src/battlefield/fixes0193.test.tsx",
+    "frontend/e2e/match-sigil-tiles.spec.ts"
+   ],
+   "standard": "Standard 6 items 2-4, 8",
+   "decisions": "Decisions 49-51, 65, 69",
+   "spec": "specs 0178, 0193"
+  },
+  {
+   "id": "sigil-swampwalk",
+   "family": "sigils",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/fixes0178.test.tsx",
+    "frontend/src/battlefield/fixes0193.test.tsx",
+    "frontend/e2e/match-sigil-tiles.spec.ts"
+   ],
+   "standard": "Standard 6 items 2-4, 8",
+   "decisions": "Decisions 49-51, 65, 69",
+   "spec": "specs 0178, 0193"
+  },
+  {
+   "id": "sigil-plainswalk",
+   "family": "sigils",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/fixes0178.test.tsx",
+    "frontend/src/battlefield/fixes0193.test.tsx",
+    "frontend/e2e/match-sigil-tiles.spec.ts"
+   ],
+   "standard": "Standard 6 items 2-4, 8",
+   "decisions": "Decisions 49-51, 65, 69",
+   "spec": "specs 0178, 0193"
+  },
+  {
+   "id": "sigil-unblockable",
+   "family": "sigils",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/fixes0178.test.tsx",
+    "frontend/src/battlefield/fixes0193.test.tsx",
+    "frontend/e2e/match-sigil-tiles.spec.ts"
+   ],
+   "standard": "Standard 6 items 2-4, 8",
+   "decisions": "Decisions 49-51, 65, 69",
+   "spec": "specs 0178, 0193"
+  },
+  {
+   "id": "sigil-firststrike",
+   "family": "sigils",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/fixes0178.test.tsx",
+    "frontend/src/battlefield/fixes0193.test.tsx",
+    "frontend/e2e/match-sigil-tiles.spec.ts"
+   ],
+   "standard": "Standard 6 items 2-4, 8",
+   "decisions": "Decisions 49-51, 65, 69",
+   "spec": "specs 0178, 0193"
+  },
+  {
+   "id": "sigil-doublestrike",
+   "family": "sigils",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/fixes0178.test.tsx",
+    "frontend/src/battlefield/fixes0193.test.tsx",
+    "frontend/e2e/match-sigil-tiles.spec.ts"
+   ],
+   "standard": "Standard 6 items 2-4, 8",
+   "decisions": "Decisions 49-51, 65, 69",
+   "spec": "specs 0178, 0193"
+  },
+  {
+   "id": "sigil-deathtouch",
+   "family": "sigils",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/fixes0178.test.tsx",
+    "frontend/src/battlefield/fixes0193.test.tsx",
+    "frontend/e2e/match-sigil-tiles.spec.ts"
+   ],
+   "standard": "Standard 6 items 2-4, 8",
+   "decisions": "Decisions 49-51, 65, 69",
+   "spec": "specs 0178, 0193"
+  },
+  {
+   "id": "sigil-trample",
+   "family": "sigils",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/fixes0178.test.tsx",
+    "frontend/src/battlefield/fixes0193.test.tsx",
+    "frontend/e2e/match-sigil-tiles.spec.ts"
+   ],
+   "standard": "Standard 6 items 2-4, 8",
+   "decisions": "Decisions 49-51, 65, 69",
+   "spec": "specs 0178, 0193"
+  },
+  {
+   "id": "sigil-lifelink",
+   "family": "sigils",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/fixes0178.test.tsx",
+    "frontend/src/battlefield/fixes0193.test.tsx",
+    "frontend/e2e/match-sigil-tiles.spec.ts"
+   ],
+   "standard": "Standard 6 items 2-4, 8",
+   "decisions": "Decisions 49-51, 65, 69",
+   "spec": "specs 0178, 0193"
+  },
+  {
+   "id": "sigil-infect",
+   "family": "sigils",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/fixes0178.test.tsx",
+    "frontend/src/battlefield/fixes0193.test.tsx",
+    "frontend/e2e/match-sigil-tiles.spec.ts"
+   ],
+   "standard": "Standard 6 items 2-4, 8",
+   "decisions": "Decisions 49-51, 65, 69",
+   "spec": "specs 0178, 0193"
+  },
+  {
+   "id": "sigil-wither",
+   "family": "sigils",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/fixes0178.test.tsx",
+    "frontend/src/battlefield/fixes0193.test.tsx",
+    "frontend/e2e/match-sigil-tiles.spec.ts"
+   ],
+   "standard": "Standard 6 items 2-4, 8",
+   "decisions": "Decisions 49-51, 65, 69",
+   "spec": "specs 0178, 0193"
+  },
+  {
+   "id": "sigil-toxic",
+   "family": "sigils",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/fixes0178.test.tsx",
+    "frontend/src/battlefield/fixes0193.test.tsx",
+    "frontend/e2e/match-sigil-tiles.spec.ts"
+   ],
+   "standard": "Standard 6 items 2-4, 8",
+   "decisions": "Decisions 49-51, 65, 69",
+   "spec": "specs 0178, 0193"
+  },
+  {
+   "id": "sigil-haste",
+   "family": "sigils",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/fixes0178.test.tsx",
+    "frontend/src/battlefield/fixes0193.test.tsx",
+    "frontend/e2e/match-sigil-tiles.spec.ts"
+   ],
+   "standard": "Standard 6 items 2-4, 8",
+   "decisions": "Decisions 49-51, 65, 69",
+   "spec": "specs 0178, 0193"
+  },
+  {
+   "id": "sigil-vigilance",
+   "family": "sigils",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/fixes0178.test.tsx",
+    "frontend/src/battlefield/fixes0193.test.tsx",
+    "frontend/e2e/match-sigil-tiles.spec.ts"
+   ],
+   "standard": "Standard 6 items 2-4, 8",
+   "decisions": "Decisions 49-51, 65, 69",
+   "spec": "specs 0178, 0193"
+  },
+  {
+   "id": "sigil-reach",
+   "family": "sigils",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/fixes0178.test.tsx",
+    "frontend/src/battlefield/fixes0193.test.tsx",
+    "frontend/e2e/match-sigil-tiles.spec.ts"
+   ],
+   "standard": "Standard 6 items 2-4, 8",
+   "decisions": "Decisions 49-51, 65, 69",
+   "spec": "specs 0178, 0193"
+  },
+  {
+   "id": "sigil-defender",
+   "family": "sigils",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/fixes0178.test.tsx",
+    "frontend/src/battlefield/fixes0193.test.tsx",
+    "frontend/e2e/match-sigil-tiles.spec.ts"
+   ],
+   "standard": "Standard 6 items 2-4, 8",
+   "decisions": "Decisions 49-51, 65, 69",
+   "spec": "specs 0178, 0193"
+  },
+  {
+   "id": "sigil-banding",
+   "family": "sigils",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/fixes0178.test.tsx",
+    "frontend/src/battlefield/fixes0193.test.tsx",
+    "frontend/e2e/match-sigil-tiles.spec.ts"
+   ],
+   "standard": "Standard 6 items 2-4, 8",
+   "decisions": "Decisions 49-51, 65, 69",
+   "spec": "specs 0178, 0193"
+  },
+  {
+   "id": "sigil-bandswith",
+   "family": "sigils",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/fixes0178.test.tsx",
+    "frontend/src/battlefield/fixes0193.test.tsx",
+    "frontend/e2e/match-sigil-tiles.spec.ts"
+   ],
+   "standard": "Standard 6 items 2-4, 8",
+   "decisions": "Decisions 49-51, 65, 69",
+   "spec": "specs 0178, 0193"
+  },
+  {
+   "id": "sigil-flanking",
+   "family": "sigils",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/fixes0178.test.tsx",
+    "frontend/src/battlefield/fixes0193.test.tsx",
+    "frontend/e2e/match-sigil-tiles.spec.ts"
+   ],
+   "standard": "Standard 6 items 2-4, 8",
+   "decisions": "Decisions 49-51, 65, 69",
+   "spec": "specs 0178, 0193"
+  },
+  {
+   "id": "sigil-paired",
+   "family": "sigils",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/fixes0178.test.tsx",
+    "frontend/src/battlefield/fixes0193.test.tsx",
+    "frontend/e2e/match-sigil-tiles.spec.ts"
+   ],
+   "standard": "Standard 6 items 2-4, 8",
+   "decisions": "Decisions 49-51, 65, 69",
+   "spec": "specs 0178, 0193"
+  },
+  {
+   "id": "sigil-copy",
+   "family": "sigils",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/fixes0178.test.tsx",
+    "frontend/src/battlefield/fixes0193.test.tsx",
+    "frontend/e2e/match-sigil-tiles.spec.ts"
+   ],
+   "standard": "Standard 6 items 2-4, 8",
+   "decisions": "Decisions 49-51, 65, 69",
+   "spec": "specs 0178, 0193"
+  },
+  {
+   "id": "sigil-ring",
+   "family": "sigils",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/fixes0178.test.tsx",
+    "frontend/src/battlefield/fixes0193.test.tsx",
+    "frontend/e2e/match-sigil-tiles.spec.ts"
+   ],
+   "standard": "Standard 6 items 2-4, 8",
+   "decisions": "Decisions 49-51, 65, 69",
+   "spec": "specs 0178, 0193"
+  },
+  {
+   "id": "sigil-prepared",
+   "family": "sigils",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/fixes0178.test.tsx",
+    "frontend/src/battlefield/fixes0193.test.tsx",
+    "frontend/e2e/match-sigil-tiles.spec.ts"
+   ],
+   "standard": "Standard 6 items 2-4, 8",
+   "decisions": "Decisions 49-51, 65, 69",
+   "spec": "specs 0178, 0193"
+  },
+  {
+   "id": "sigil-leaves",
+   "family": "sigils",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/fixes0178.test.tsx",
+    "frontend/src/battlefield/fixes0193.test.tsx",
+    "frontend/e2e/match-sigil-tiles.spec.ts"
+   ],
+   "standard": "Standard 6 items 2-4, 8",
+   "decisions": "Decisions 49-51, 65, 69",
+   "spec": "specs 0178, 0193"
+  },
+  {
+   "id": "sigil-classlevel",
+   "family": "sigils",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/fixes0178.test.tsx",
+    "frontend/src/battlefield/fixes0193.test.tsx",
+    "frontend/e2e/match-sigil-tiles.spec.ts"
+   ],
+   "standard": "Standard 6 items 2-4, 8",
+   "decisions": "Decisions 49-51, 65, 69",
+   "spec": "specs 0178, 0193"
+  },
+  {
+   "id": "sigil-chosen",
+   "family": "sigils",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/fixes0178.test.tsx",
+    "frontend/src/battlefield/fixes0193.test.tsx",
+    "frontend/e2e/match-sigil-tiles.spec.ts",
+    "frontend/src/battlefield/fixes0196.test.tsx"
+   ],
+   "standard": "Standard 6 items 2-4, 8",
+   "decisions": "Decisions 49-51, 65, 69",
+   "spec": "spec 0196"
+  },
+  {
+   "id": "sigil-monstrous",
+   "family": "sigils",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/fixes0178.test.tsx",
+    "frontend/src/battlefield/fixes0193.test.tsx",
+    "frontend/e2e/match-sigil-tiles.spec.ts"
+   ],
+   "standard": "Standard 6 items 2-4, 8",
+   "decisions": "Decisions 49-51, 65, 69",
+   "spec": "specs 0178, 0193"
+  },
+  {
+   "id": "sigil-renowned",
+   "family": "sigils",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/fixes0178.test.tsx",
+    "frontend/src/battlefield/fixes0193.test.tsx",
+    "frontend/e2e/match-sigil-tiles.spec.ts"
+   ],
+   "standard": "Standard 6 items 2-4, 8",
+   "decisions": "Decisions 49-51, 65, 69",
+   "spec": "specs 0178, 0193"
+  },
+  {
+   "id": "sigil-suspected",
+   "family": "sigils",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/fixes0178.test.tsx",
+    "frontend/src/battlefield/fixes0193.test.tsx",
+    "frontend/e2e/match-sigil-tiles.spec.ts"
+   ],
+   "standard": "Standard 6 items 2-4, 8",
+   "decisions": "Decisions 49-51, 65, 69",
+   "spec": "specs 0178, 0193"
+  },
+  {
+   "id": "sigil-saddled",
+   "family": "sigils",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/fixes0178.test.tsx",
+    "frontend/src/battlefield/fixes0193.test.tsx",
+    "frontend/e2e/match-sigil-tiles.spec.ts"
+   ],
+   "standard": "Standard 6 items 2-4, 8",
+   "decisions": "Decisions 49-51, 65, 69",
+   "spec": "specs 0178, 0193"
+  },
+  {
+   "id": "sigil-casesolved",
+   "family": "sigils",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/fixes0178.test.tsx",
+    "frontend/src/battlefield/fixes0193.test.tsx",
+    "frontend/e2e/match-sigil-tiles.spec.ts",
+    "frontend/src/battlefield/fixes0197.test.tsx"
+   ],
+   "standard": "Standard 6 items 2-4, 8",
+   "decisions": "Decision 69",
+   "spec": "spec 0197"
+  },
+  {
+   "id": "sigil-harnessed",
+   "family": "sigils",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/fixes0178.test.tsx",
+    "frontend/src/battlefield/fixes0193.test.tsx",
+    "frontend/e2e/match-sigil-tiles.spec.ts",
+    "frontend/src/battlefield/fixes0197.test.tsx"
+   ],
+   "standard": "Standard 6 items 2-4, 8",
+   "decisions": "Decision 69",
+   "spec": "spec 0197"
+  },
+  {
+   "id": "sigil-used",
+   "family": "sigils",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/fixes0178.test.tsx",
+    "frontend/src/battlefield/fixes0193.test.tsx",
+    "frontend/e2e/match-sigil-tiles.spec.ts",
+    "frontend/src/battlefield/fixes0197.test.tsx"
+   ],
+   "standard": "Standard 6 items 2-4, 8",
+   "decisions": "Decision 69",
+   "spec": "spec 0197"
+  },
+  {
+   "id": "sigil-protector",
+   "family": "sigils",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/fixes0178.test.tsx",
+    "frontend/src/battlefield/fixes0193.test.tsx",
+    "frontend/e2e/match-sigil-tiles.spec.ts",
+    "frontend/src/battlefield/fixes0197.test.tsx"
+   ],
+   "standard": "Standard 6 items 2-4, 8",
+   "decisions": "Decision 69",
+   "spec": "spec 0197"
+  },
+  {
+   "id": "sigil-sector",
+   "family": "sigils",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/fixes0178.test.tsx",
+    "frontend/src/battlefield/fixes0193.test.tsx",
+    "frontend/e2e/match-sigil-tiles.spec.ts"
+   ],
+   "standard": "Standard 6 items 2-4, 8",
+   "decisions": "Decisions 49-51, 65, 69",
+   "spec": "specs 0178, 0193"
+  },
+  {
+   "id": "sigil-sprocket",
+   "family": "sigils",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/fixes0178.test.tsx",
+    "frontend/src/battlefield/fixes0193.test.tsx",
+    "frontend/e2e/match-sigil-tiles.spec.ts"
+   ],
+   "standard": "Standard 6 items 2-4, 8",
+   "decisions": "Decisions 49-51, 65, 69",
+   "spec": "specs 0178, 0193"
+  },
+  {
+   "id": "sigil-more",
+   "family": "sigils",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/fixes0178.test.tsx",
+    "frontend/src/battlefield/fixes0193.test.tsx",
+    "frontend/e2e/match-sigil-tiles.spec.ts"
+   ],
+   "standard": "Standard 6 items 2-4, 8",
+   "decisions": "Decisions 49-51, 65, 69",
+   "spec": "specs 0178, 0193"
+  },
+  {
+   "id": "sigil-attacking",
+   "family": "sigils",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/fixes0178.test.tsx",
+    "frontend/src/battlefield/fixes0193.test.tsx",
+    "frontend/e2e/match-sigil-tiles.spec.ts"
+   ],
+   "standard": "Standard 6 items 2-4, 8",
+   "decisions": "Decisions 49-51, 65, 69",
+   "spec": "specs 0178, 0193"
+  },
+  {
+   "id": "sigil-blocking",
+   "family": "sigils",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/fixes0178.test.tsx",
+    "frontend/src/battlefield/fixes0193.test.tsx",
+    "frontend/e2e/match-sigil-tiles.spec.ts"
+   ],
+   "standard": "Standard 6 items 2-4, 8",
+   "decisions": "Decisions 49-51, 65, 69",
+   "spec": "specs 0178, 0193"
+  },
+  {
+   "id": "sigil-tapped",
+   "family": "sigils",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/fixes0178.test.tsx",
+    "frontend/src/battlefield/fixes0193.test.tsx",
+    "frontend/e2e/match-sigil-tiles.spec.ts"
+   ],
+   "standard": "Standard 6 items 2-4, 8",
+   "decisions": "Decisions 49-51, 65, 69",
+   "spec": "specs 0178, 0193"
+  },
+  {
+   "id": "sigil-column",
+   "family": "sigils",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/fixes0178.test.tsx",
+    "frontend/e2e/match-sigils.spec.ts"
+   ],
+   "standard": "Standard 6 items 2-4, 8",
+   "decisions": "Decisions 49-51, 65, 69",
+   "spec": "specs 0178, 0193"
+  },
+  {
+   "id": "sigil-state-strip",
+   "family": "sigils",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/fixes0178.test.tsx",
+    "frontend/e2e/match-sigils.spec.ts"
+   ],
+   "standard": "Standard 6 items 2-4, 8",
+   "decisions": "Decision 51",
+   "spec": "specs 0178, 0193"
+  },
+  {
+   "id": "sigil-haste-now",
+   "family": "sigils",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/fixes0178.test.tsx"
+   ],
+   "standard": "Standard 6 items 2-4, 8",
+   "decisions": "Decisions 49-51, 65, 69",
+   "spec": "specs 0178, 0193"
+  },
+  {
+   "id": "sigil-note",
+   "family": "sigils",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/fixes0178.test.tsx",
+    "frontend/src/battlefield/fixes0193.test.tsx",
+    "frontend/e2e/match-sigils.spec.ts"
+   ],
+   "standard": "Standard 6 items 2-4, 8",
+   "decisions": "Decisions 49-51, 65, 69",
+   "spec": "specs 0178, 0193"
+  },
+  {
+   "id": "marks-counters",
+   "family": "card-marks",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/fixes0076.test.tsx",
+    "frontend/src/battlefield/fixes0178.test.tsx"
+   ],
+   "standard": "Standard 6 item 4",
+   "decisions": "Decisions 36, 38, 50",
+   "spec": "spec 0076"
+  },
+  {
+   "id": "marks-counter-word",
+   "family": "card-marks",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/fixes0076.test.tsx",
+    "frontend/src/battlefield/fixes0182.test.tsx"
+   ],
+   "standard": "Standard 6 item 4",
+   "decisions": "Decisions 36, 38, 50",
+   "spec": "spec 0182"
+  },
+  {
+   "id": "marks-damage",
+   "family": "card-marks",
+   "meets": "not yet",
+   "checked": "2026-12-13",
+   "tests": [],
+   "standard": "Standard 4 items 2, 4; Standard 6 items 4-5",
+   "decisions": "Decisions 36, 38, 50",
+   "spec": "specs 0175, 0177, 0182",
+   "note": "No test holds the damage figure to Standard 6 item 5 yet (it is drawn by SizeFigure; no assertion of its look)."
+  },
+  {
+   "id": "marks-given",
+   "family": "card-marks",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/fixes0182.test.tsx",
+    "frontend/e2e/match-given.spec.ts"
+   ],
+   "standard": "Standard 6 item 4",
+   "decisions": "Decision 50",
+   "spec": "spec 0182"
+  },
+  {
+   "id": "marks-pick-gem",
+   "family": "card-marks",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/fixes0175screen.test.tsx"
+   ],
+   "standard": "Standard 4 item 2",
+   "decisions": "Decision 36",
+   "spec": "spec 0175"
+  },
+  {
+   "id": "marks-damage-gem",
+   "family": "card-marks",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/clicks0177.test.tsx",
+    "frontend/e2e/match-clicks-0177.spec.ts"
+   ],
+   "standard": "Standard 4 item 4",
+   "decisions": "Decision 38",
+   "spec": "spec 0177"
+  },
+  {
+   "id": "marks-gem-on-card",
+   "family": "card-marks",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/fixes0175screen.test.tsx",
+    "frontend/e2e/match-choosing.spec.ts"
+   ],
+   "standard": "Standard 4 item 2",
+   "decisions": "Decision 36",
+   "spec": "spec 0175"
+  },
+  {
+   "id": "marks-pay-signs",
+   "family": "card-marks",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/fixes0070.test.tsx"
+   ],
+   "standard": "Standard 4 items 2, 4; Standard 6 items 4-5",
+   "decisions": "Decisions 36, 38, 50",
+   "spec": "spec 0070"
+  },
+  {
+   "id": "marks-seen-sign",
+   "family": "card-marks",
+   "meets": "not yet",
+   "checked": "2026-12-13",
+   "tests": [],
+   "standard": "Standard 4 items 2, 4; Standard 6 items 4-5",
+   "decisions": "Decisions 36, 38, 50",
+   "spec": "specs 0175, 0177, 0182",
+   "note": "No test checks the seen eye's look or placement."
+  },
+  {
+   "id": "marks-pay-on-card",
+   "family": "card-marks",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/fixes0070.test.tsx",
+    "frontend/src/battlefield/fixes0071.test.tsx"
+   ],
+   "standard": "Standard 4 items 2, 4; Standard 6 items 4-5",
+   "decisions": "Decisions 36, 38, 50",
+   "spec": "spec 0070"
+  },
+  {
+   "id": "marks-choosable",
+   "family": "card-marks",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/fixes0090.test.tsx",
+    "frontend/src/battlefield/look.test.ts"
+   ],
+   "standard": "Standard 4 items 2, 4; Standard 6 items 4-5",
+   "decisions": "Decision 26",
+   "spec": "spec 0090"
+  },
+  {
+   "id": "marks-attacker",
+   "family": "card-marks",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/fixes0178.test.tsx",
+    "frontend/e2e/match-states.spec.ts"
+   ],
+   "standard": "Standard 4 items 2, 4; Standard 6 items 4-5",
+   "decisions": "Decision 51",
+   "spec": "specs 0175, 0177, 0182"
+  },
+  {
+   "id": "marks-marked",
+   "family": "card-marks",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/fixes0090.test.tsx",
+    "frontend/e2e/match-private-attack.spec.ts"
+   ],
+   "standard": "Standard 4 item 2",
+   "decisions": "Decision 36",
+   "spec": "spec 0177"
+  },
+  {
+   "id": "marks-prevent",
+   "family": "card-marks",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/fixes0125.test.tsx"
+   ],
+   "standard": "Standard 4 items 2, 4; Standard 6 items 4-5",
+   "decisions": "Decisions 36, 38, 50",
+   "spec": "spec 0101"
+  },
+  {
+   "id": "marks-sick",
+   "family": "card-marks",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/fixes0178.test.tsx"
+   ],
+   "standard": "Standard 4 items 2, 4; Standard 6 items 4-5",
+   "decisions": "Decisions 36, 38, 50",
+   "spec": "spec 0092"
+  },
+  {
+   "id": "marks-tapped",
+   "family": "card-marks",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/fixes0178.test.tsx",
+    "frontend/e2e/match-sigils.spec.ts"
+   ],
+   "standard": "Standard 4 items 2, 4; Standard 6 items 4-5",
+   "decisions": "Decision 51",
+   "spec": "specs 0175, 0177, 0182"
+  },
+  {
+   "id": "attack-blade",
+   "family": "arrows",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/fixes0069.test.tsx",
+    "frontend/src/battlefield/layers.test.tsx"
+   ],
+   "standard": "Standard 1 item 4",
+   "decisions": "Decision 21",
+   "spec": "specs 0069, 0170"
+  },
+  {
+   "id": "block-tether",
+   "family": "arrows",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/fixes0186.test.tsx",
+    "frontend/src/battlefield/layout.test.ts",
+    "frontend/e2e/match-states.spec.ts"
+   ],
+   "standard": "Standard 6 item 9",
+   "decisions": "Decision 56",
+   "spec": "spec 0188"
+  },
+  {
+   "id": "target-pointer",
+   "family": "arrows",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/fixes0190.test.tsx",
+    "frontend/src/battlefield/fixes0181.test.tsx",
+    "frontend/e2e/match-stack-read.spec.ts"
+   ],
+   "standard": "Standard 5 item 5",
+   "decisions": "Decisions 62, 64",
+   "spec": "spec 0190"
+  },
+  {
+   "id": "aim-beam",
+   "family": "arrows",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/layers.test.tsx",
+    "frontend/src/battlefield/fixes0069.test.tsx"
+   ],
+   "standard": "Standard 5 item 3",
+   "decisions": "Decision 21",
+   "spec": "spec 0170"
+  },
+  {
+   "id": "win-choice",
+   "family": "windows",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/wording0113a.test.tsx",
+    "frontend/src/battlefield/pointing.test.ts"
+   ],
+   "standard": "Standard 4 item 1",
+   "decisions": "Decision 35",
+   "spec": "spec 0173"
+  },
+  {
+   "id": "win-table-question",
+   "family": "windows",
+   "meets": "not yet",
+   "checked": "2026-12-13",
+   "tests": [],
+   "standard": "Standard 2 items 1-3; Standard 3; Standard 4 items 1, 5-6",
+   "decisions": "Decisions 30, 35, 40, 59, 63",
+   "spec": "specs 0172, 0173, 0176, 0189, 0191",
+   "note": "No test renders TableQuestionWindow on its own; its words and pointing are only covered through the game screen's flows."
+  },
+  {
+   "id": "win-list",
+   "family": "windows",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/wording0113a.test.tsx"
+   ],
+   "standard": "Standard 3",
+   "decisions": "Decisions 30, 35, 40, 59, 63",
+   "spec": "spec 0172"
+  },
+  {
+   "id": "win-number",
+   "family": "windows",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/wording0113a.test.tsx"
+   ],
+   "standard": "Standard 3",
+   "decisions": "Decisions 30, 35, 40, 59, 63",
+   "spec": "spec 0172"
+  },
+  {
+   "id": "win-name",
+   "family": "windows",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/wording0113a.test.tsx"
+   ],
+   "standard": "Standard 3",
+   "decisions": "Decisions 30, 35, 40, 59, 63",
+   "spec": "spec 0172"
+  },
+  {
+   "id": "win-confirm",
+   "family": "windows",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/wording0113a.test.tsx",
+    "frontend/src/battlefield/fixes0057.test.tsx"
+   ],
+   "standard": "Standard 3",
+   "decisions": "Decisions 30, 35, 40, 59, 63",
+   "spec": "spec 0172"
+  },
+  {
+   "id": "win-copy-target",
+   "family": "windows",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/wording0113a.test.tsx"
+   ],
+   "standard": "Standard 3",
+   "decisions": "Decisions 30, 35, 40, 59, 63",
+   "spec": "spec 0172"
+  },
+  {
+   "id": "win-order",
+   "family": "windows",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/clicks0177.test.tsx",
+    "frontend/src/battlefield/fixes0058.test.tsx",
+    "frontend/src/battlefield/wording0113a.test.tsx"
+   ],
+   "standard": "Standard 4 item 5",
+   "decisions": "Decision 42",
+   "spec": "spec 0177"
+  },
+  {
+   "id": "win-modes",
+   "family": "windows",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/DiceWindows.test.tsx"
+   ],
+   "standard": "Standard 3",
+   "decisions": "Decisions 30, 35, 40, 59, 63",
+   "spec": "spec 0172"
+  },
+  {
+   "id": "win-dice",
+   "family": "windows",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/DiceWindows.test.tsx"
+   ],
+   "standard": "Standard 3",
+   "decisions": "Decisions 30, 35, 40, 59, 63",
+   "spec": "spec 0172"
+  },
+  {
+   "id": "win-pop-up",
+   "family": "windows",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/fixes0057.test.tsx",
+    "frontend/src/battlefield/pointing.test.ts"
+   ],
+   "standard": "Standard 4 item 6",
+   "decisions": "Decisions 35, 43",
+   "spec": "spec 0173"
+  },
+  {
+   "id": "win-report-column",
+   "family": "windows",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/fixes0191.test.tsx",
+    "frontend/e2e/report-window.spec.ts"
+   ],
+   "standard": "Standard 2 item 1",
+   "decisions": "Decisions 30, 63",
+   "spec": "spec 0191"
+  },
+  {
+   "id": "win-closeup",
+   "family": "windows",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/fixes0187.test.tsx",
+    "frontend/src/battlefield/fixes0193.test.tsx",
+    "frontend/e2e/match-closeup.spec.ts"
+   ],
+   "standard": "Standard 6",
+   "decisions": "Decisions 50-52",
+   "spec": "specs 0186, 0187"
+  },
+  {
+   "id": "win-stack-inspect",
+   "family": "windows",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/fixes0057.test.tsx",
+    "frontend/src/battlefield/wording0113b.test.tsx"
+   ],
+   "standard": "Standard 5",
+   "decisions": "Decisions 30, 35, 40, 59, 63",
+   "spec": "spec 0057"
+  },
+  {
+   "id": "win-sigil-note",
+   "family": "windows",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/fixes0178.test.tsx",
+    "frontend/src/battlefield/fixes0193.test.tsx",
+    "frontend/e2e/match-sigils.spec.ts"
+   ],
+   "standard": "Standard 6 item 3",
+   "decisions": "Decision 50",
+   "spec": "specs 0178, 0193"
+  },
+  {
+   "id": "win-player-note",
+   "family": "windows",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/fixes0185.test.tsx",
+    "frontend/e2e/match-player-sigils.spec.ts"
+   ],
+   "standard": "Standard 6 item 7",
+   "decisions": "Decision 50",
+   "spec": "spec 0185"
+  },
+  {
+   "id": "win-wrong-note",
+   "family": "windows",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/choosing0176.test.ts",
+    "frontend/src/battlefield/fixes0176screen.test.tsx",
+    "frontend/e2e/match-clicks.spec.ts"
+   ],
+   "standard": "Standard 4 item 6",
+   "decisions": "Decision 40",
+   "spec": "specs 0176, 0177"
+  },
+  {
+   "id": "win-nothing-note",
+   "family": "windows",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/fixes0189screen.test.tsx",
+    "frontend/src/battlefield/layers.test.tsx"
+   ],
+   "standard": "Standard 2 items 1-3; Standard 3; Standard 4 items 1, 5-6",
+   "decisions": "Decision 59",
+   "spec": "spec 0189"
+  },
+  {
+   "id": "stack-card",
+   "family": "stack",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/fixes0181.test.tsx",
+    "frontend/src/battlefield/fixes0089.test.tsx"
+   ],
+   "standard": "Standard 5",
+   "decisions": "Decisions 46, 64",
+   "spec": "spec 0181"
+  },
+  {
+   "id": "stack-strip",
+   "family": "stack",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/fixes0181.test.tsx",
+    "frontend/e2e/match-stack-read.spec.ts"
+   ],
+   "standard": "Standard 5",
+   "decisions": "Decisions 46, 58",
+   "spec": "specs 0181, 0189"
+  },
+  {
+   "id": "stack-fold",
+   "family": "stack",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/fixes0181.test.tsx"
+   ],
+   "standard": "Standard 5",
+   "decisions": "Decision 46",
+   "spec": "spec 0181"
+  },
+  {
+   "id": "stack-plaque",
+   "family": "stack",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/fixes0181.test.tsx",
+    "frontend/src/battlefield/fixes0181b.test.tsx",
+    "frontend/e2e/match-stack-read.spec.ts"
+   ],
+   "standard": "Standard 5",
+   "decisions": "Decision 47",
+   "spec": "specs 0181, 0181b"
+  },
+  {
+   "id": "stack-casting-card",
+   "family": "stack",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/CastingCard.test.ts",
+    "frontend/src/battlefield/fixes0174screen.test.tsx"
+   ],
+   "standard": "Standard 5",
+   "decisions": "Decision 45",
+   "spec": "spec 0174"
+  },
+  {
+   "id": "stack-ability-paying",
+   "family": "stack",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/fixes0184.test.tsx",
+    "frontend/e2e/match-stack-leave.spec.ts"
+   ],
+   "standard": "Standard 5",
+   "decisions": "Decision 47",
+   "spec": "spec 0184"
+  },
+  {
+   "id": "plate-life-shield",
+   "family": "player-plate",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/fixes0089screen.test.tsx",
+    "frontend/src/battlefield/fixes0175screen.test.tsx"
+   ],
+   "standard": "Standard 4 item 2",
+   "decisions": "Decisions 50, 60",
+   "spec": "spec 0089"
+  },
+  {
+   "id": "plate-attack-glow",
+   "family": "player-plate",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/fixes0189screen.test.tsx"
+   ],
+   "standard": "Standard 4 item 2; Standard 6 item 7",
+   "decisions": "Decision 60",
+   "spec": "spec 0189"
+  },
+  {
+   "id": "plate-sigils",
+   "family": "player-plate",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/fixes0185.test.tsx",
+    "frontend/e2e/match-player-sigils.spec.ts"
+   ],
+   "standard": "Standard 6 item 7",
+   "decisions": "Decision 50",
+   "spec": "spec 0185"
+  },
+  {
+   "id": "plate-holder-marks",
+   "family": "player-plate",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/fixes0086.test.tsx",
+    "frontend/src/battlefield/fixes0185.test.tsx"
+   ],
+   "standard": "Standard 6 item 7",
+   "decisions": "Decisions 50, 60",
+   "spec": "specs 0086, 0185"
+  },
+  {
+   "id": "plate-poison",
+   "family": "player-plate",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/fixes0077.test.tsx"
+   ],
+   "standard": "Standard 4 item 2; Standard 6 item 7",
+   "decisions": "Decisions 50, 60",
+   "spec": "spec 0077"
+  },
+  {
+   "id": "plate-prevent",
+   "family": "player-plate",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/fixes0125screen.test.tsx"
+   ],
+   "standard": "Standard 4 item 2; Standard 6 item 7",
+   "decisions": "Decisions 50, 60",
+   "spec": "spec 0125"
+  },
+  {
+   "id": "plate-zones",
+   "family": "player-plate",
+   "meets": "not yet",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/SeeingWhatHappened.test.ts"
+   ],
+   "standard": "Standard 4 item 2; Standard 6 item 7",
+   "decisions": "Decisions 50, 60",
+   "spec": "specs 0185, 0189",
+   "note": "The library warning's words are tested (SeeingWhatHappened.test.ts), but no test holds the tiles' look to a standard."
+  },
+  {
+   "id": "act-pass",
+   "family": "buttons",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/fixes0174screen.test.tsx",
+    "frontend/src/battlefield/fixes0176screen.test.tsx"
+   ],
+   "standard": "Standard 4 item 7",
+   "decisions": "Decision 41",
+   "spec": "spec 0176"
+  },
+  {
+   "id": "act-countdown",
+   "family": "buttons",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/fixes0174screen.test.tsx",
+    "frontend/e2e/match-stack-read.spec.ts"
+   ],
+   "standard": "Standard 5",
+   "decisions": "Decisions 41, 47",
+   "spec": "specs 0174, 0181"
+  },
+  {
+   "id": "act-waiting",
+   "family": "buttons",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/fixes0124screen.test.tsx",
+    "frontend/src/battlefield/fixes0189screen.test.tsx"
+   ],
+   "standard": "Standard 4 item 7",
+   "decisions": "Decisions 37, 41",
+   "spec": "spec 0124"
+  },
+  {
+   "id": "act-cancel",
+   "family": "buttons",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/fixes0176screen.test.tsx"
+   ],
+   "standard": "Standard 4 item 7",
+   "decisions": "Decision 41",
+   "spec": "spec 0176"
+  },
+  {
+   "id": "act-discard",
+   "family": "buttons",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/fixes0061.test.tsx",
+    "frontend/src/battlefield/look.test.ts"
+   ],
+   "standard": "Standard 2 item 4",
+   "decisions": "Decision 64",
+   "spec": "spec 0192"
+  },
+  {
+   "id": "act-coins",
+   "family": "buttons",
+   "meets": "not yet",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/look.test.ts"
+   ],
+   "standard": "Standard 2 item 3",
+   "decisions": "Decisions 37, 41",
+   "spec": "spec 0171",
+   "note": "Only the cancel coin's close mark is held (look.test.ts); no test checks the other emblems."
+  },
+  {
+   "id": "btn-window-quiet",
+   "family": "buttons",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/look.test.ts"
+   ],
+   "standard": "Standard 2 item 3",
+   "decisions": "Decision 37",
+   "spec": "spec 0171"
+  },
+  {
+   "id": "btn-done-count",
+   "family": "buttons",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/clicks0177.test.tsx",
+    "frontend/src/battlefield/look.test.ts"
+   ],
+   "standard": "Standard 2 item 3; Standard 4 item 3",
+   "decisions": "Decision 37",
+   "spec": "spec 0177"
+  },
+  {
+   "id": "btn-peek",
+   "family": "buttons",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/fixes0057.test.tsx",
+    "frontend/src/battlefield/layers.test.tsx"
+   ],
+   "standard": "Standard 2 item 3",
+   "decisions": "Decisions 37, 41",
+   "spec": "spec 0057"
+  },
+  {
+   "id": "btn-close",
+   "family": "buttons",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "frontend/src/battlefield/look.test.ts"
+   ],
+   "standard": "Standard 2 item 3",
+   "decisions": "Decisions 37, 41",
+   "spec": "spec 0171"
+  },
+  {
+   "id": "words-list",
+   "family": "words",
+   "meets": "yes",
+   "checked": "2026-12-13",
+   "tests": [
+    "ci/check-words.mjs",
+    "frontend/src/targetWords.test.ts",
+    "frontend/src/battlefield/wording0113a.test.tsx"
+   ],
+   "standard": "Standard 3 items 1-2, 6",
+   "decisions": "Decision 29",
+   "spec": "spec 0172"
+  }
+ ]
+}

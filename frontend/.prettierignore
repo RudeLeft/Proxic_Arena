@@ -1,2 +1,4 @@
 dist
 node_modules
+# Spec 0198: written by scripts/phase12/matrix.py; its --check compares it byte for byte.
+src/battlefield/catalog/compliance-matrix.gen.json

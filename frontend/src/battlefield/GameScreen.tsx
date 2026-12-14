@@ -5211,7 +5211,7 @@ function CoinView({ emblem, seconds }: { emblem: keyof typeof EMBLEM; seconds?: 
 }
 
 /** P11-C4 -- the act button's coin, drawn again only when it changes. */
-const Coin = memo(CoinView);
+export const Coin = memo(CoinView);
 
 /** Spec 0002 — how long nobody must be asked before the rail says "Resolving…". */
 const RESOLVING_AFTER_MS = 500; // not paced: a wait (spec 0106)
@@ -5422,7 +5422,7 @@ function useLastAsked(asking: { seat: number | null } | null): number | null {
   return seat ?? last;
 }
 
-function Rail({
+export function Rail({
   catchingUp = null,
   link = () => null,
   pauseAct = null,

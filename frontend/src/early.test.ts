@@ -443,7 +443,8 @@ describe("the build's list of each page's files", () => {
     const routes = readFileSync(join(__dirname, "routes.tsx"), "utf8");
     const lazy = [...routes.matchAll(/lazy\(\(\) => import\("\.\/([\w/]+)"\)/g)]
       .map((m) => `${m[1]}.tsx`)
-      .filter((m) => !m.startsWith("battlefield/Dev"));
+      // The dev pages (/dev/board, /dev/bench, spec 0198's /dev/catalog) load nothing early.
+      .filter((m) => !m.startsWith("battlefield/Dev") && !m.startsWith("battlefield/catalog/Dev"));
     const listed = new Set(EARLY_PAGES.flatMap((p) => p.modules));
     expect(lazy.length).toBeGreaterThan(5);
     for (const module of lazy) expect(listed, module).toContain(module);

@@ -24,13 +24,13 @@ import { PAGE_RECONNECTED } from "../avatars";
 import { learnAvatars } from "../knownAvatars";
 import { lobbyUrl, takeEarlySocket } from "../early";
 
-interface LobbyConnectionValue {
+export interface LobbyConnectionValue {
   lobby: LobbyState;
   setLobby: (next: (previous: LobbyState) => LobbyState) => void;
   send: (message: Record<string, unknown>) => void;
 }
 
-const LobbyConnectionContext = createContext<LobbyConnectionValue | null>(null);
+export const LobbyConnectionContext = createContext<LobbyConnectionValue | null>(null);
 
 export function LobbyConnectionProvider({ children }: { children: ReactNode }) {
   const [lobby, setLobbyState] = useState<LobbyState>(EMPTY_LOBBY);

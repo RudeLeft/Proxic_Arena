@@ -307,6 +307,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # (App.tsx) is admin-only since spec 0114 (W2-082).
 PAGE_EXEMPT = re.compile(r"(^|/)(Admin(?!Only)[A-Za-z]*\.tsx|admin\.ts|App\.tsx|Dev[A-Za-z]*Page\.tsx|bench[A-Za-z]*\.ts"
                          r"|battlefield/fixture\.ts|battlefield/scenarios\.ts"
+                         # Spec 0198: the component catalog, /dev/catalog, a development page.
+                         r"|battlefield/catalog/[^/]+"
                          r"|test-setup\.ts|[^/]*\.test\.tsx?|[^/]*\.d\.ts)$")
 # A string held by one of these is code, not words.
 PAGE_CODE_HOLDERS = re.compile(
