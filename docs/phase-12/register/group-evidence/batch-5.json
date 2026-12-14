@@ -239,15 +239,28 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/MECH_Assimilate--target--seat1.png",
+      "sha256": "2de1d5e171bc01f7282e1d4b3da54e58833f31c5b0b47ad0b63f07ec8ab18710",
+      "seat": 1,
+      "line": "Live, turn 1 main 1: Shock has killed Pat's Grizzly Bears (Pat's graveyard 1); RudeLeft casts Assimilate the Wounded, its target (the Bears' card in Pat's graveyard) already picked in the target tray, and pays with three Swamps ('Pay the mana', two coins and a black one under the casting card)."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/MECH_Assimilate--after--seat1.png",
+      "sha256": "633895aa19c0f5530a30a92253eaa28055879254d63172b5c4745d243dca1300",
+      "seat": 1,
+      "line": "Live, after it resolved: the Bears are on RudeLeft's side as a 3/3 Artifact Creature with a +1/+1 counter (green 1 tile), the control-changed sigil and summoning sickness; Pat's graveyard 0, RudeLeft's graveyard 2 (Shock, Assimilate)."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": "Machine-only: the browser could not answer Assimilate the Wounded's target, a creature card in the opponent's graveyard (no board card, list line or tray tile offered it to the driver; three runs on stack E stopped at that step). Open for a driver that opens the graveyard to target."
+   "notes": "Gate 9 closure (2026-12-14, stack B): a driver gap, not a UI gap. The page asks this target in a card tray ('Choose up to one target creature card', the Bears' tile, 'Done with no target') and lists it in List choices; the driver's step picks it there. The three earlier runs on stack E never reached that question: the driver's {\"pass\": \"resolved\"} after Shock passed RudeLeft's next priority on the already empty stack (the page still drew the leaving Shock), on through combat into turn 2, so the Bears had not left the battlefield 'this turn' and Forge skipped the up-to-one target (TargetMin 0). groups-driver.ts now stops a 'resolved' pass once the stack it saw is empty. The tray: local/notes/phase-12/shots/gate-9-closure/assimilate/target-tray-seat1.png."
   },
   "MECH:Balance": {
    "bg": "BG-287",

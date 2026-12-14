@@ -3,14 +3,14 @@
  "rule": "verified + defect + dispositions + open = groups; verified only with a machine PASS and a seen shot",
  "totals": {
   "groups": 389,
-  "verified": 344,
+  "verified": 345,
   "defect": 1,
   "dispositions": 0,
-  "open": 44,
+  "open": 43,
   "machinePass": 366,
   "machineFail": 1,
-  "seen": 354,
-  "seenLive": 320,
+  "seen": 355,
+  "seenLive": 321,
   "seenReplay": 34
  },
  "byBatch": {
@@ -75,8 +75,8 @@
    "stack": "B (8081), in turns with batch 1",
    "groups": 110,
    "machinePass": 91,
-   "seen": 82,
-   "verified": 82
+   "seen": 83,
+   "verified": 83
   }
  },
  "byFamily": {
@@ -143,8 +143,8 @@
   "MECH": {
    "groups": 36,
    "machinePass": 27,
-   "seen": 22,
-   "verified": 22
+   "seen": 23,
+   "verified": 23
   },
   "RP": {
    "groups": 14,
@@ -197,9 +197,9 @@
  },
  "cards": {
   "source": "local/notes/phase-12/register/coverage-register.jsonl",
-  "evidenceDigest": "95cb6064f7fc0dd214424a7a2faffc49d568d34b29cf061831cb91c942055c5d",
+  "evidenceDigest": "53a6ce01837345e8fe3fdf5ab51049b5766504728eac018f6017e0fb48c24aa4",
   "accounted": 33942,
-  "verified": 27937,
+  "verified": 27940,
   "byStatus": {
    "accounted": 33942,
    "excluded": 406,
@@ -5348,13 +5348,13 @@
    "machine": "PASS",
    "lab": "groups-5",
    "e2e": null,
-   "screen": "NOT_RUN",
-   "kind": null,
-   "shots": 0,
+   "screen": "SEEN",
+   "kind": "live",
+   "shots": 2,
    "representative": "Assimilate the Wounded",
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
-   "state": "open"
+   "state": "verified"
   },
   {
    "code": "MECH:Balance",

@@ -2,9 +2,9 @@
 
 Made by `scripts/phase12/evidence.py` from `docs/phase-12/register/group-evidence/batch-N.json` (Phase 12 Decisions 8, 66 and 67). Do not edit by hand.
 
-**389 groups:** 344 verified, 1 defects, 0 with an owner's disposition, 44 open. Machine PASS 366 (FAIL 1); seen on screen 354 (320 live, 34 replay).
+**389 groups:** 345 verified, 1 defects, 0 with an owner's disposition, 43 open. Machine PASS 366 (FAIL 1); seen on screen 355 (321 live, 34 replay).
 
-**Cards** (accounted, from the card-to-group register): 27937 of 33942 verified (a card counts only when all its groups are).
+**Cards** (accounted, from the card-to-group register): 27940 of 33942 verified (a card counts only when all its groups are).
 
 | Batch | Families | Stack | Groups | Machine PASS | Seen | Verified |
 |---|---|---|---|---|---|---|
@@ -12,7 +12,7 @@ Made by `scripts/phase12/evidence.py` from `docs/phase-12/register/group-evidenc
 | 2 | TGT CH TR | C (8082) | 60 | 59 | 58 | 58 |
 | 3 | EF | D (8083) | 76 | 75 | 73 | 71 |
 | 4 | SA RP ST CNT DUR GRANT | E (8084) | 67 | 65 | 65 | 61 |
-| 5 | ZM ZMALL MECH | B (8081), in turns with batch 1 | 110 | 91 | 82 | 82 |
+| 5 | ZM ZMALL MECH | B (8081), in turns with batch 1 | 110 | 91 | 83 | 83 |
 
 | Family | Groups | Machine PASS | Seen | Verified |
 |---|---|---|---|---|
@@ -26,7 +26,7 @@ Made by `scripts/phase12/evidence.py` from `docs/phase-12/register/group-evidenc
 | FACE | 11 | 11 | 11 | 10 |
 | GRANT | 2 | 2 | 2 | 2 |
 | KW | 28 | 28 | 28 | 26 |
-| MECH | 36 | 27 | 22 | 22 |
+| MECH | 36 | 27 | 23 | 23 |
 | RP | 14 | 13 | 13 | 12 |
 | SA | 25 | 25 | 25 | 24 |
 | SPELL | 1 | 1 | 1 | 1 |
@@ -325,7 +325,7 @@ Made by `scripts/phase12/evidence.py` from `docs/phase-12/register/group-evidenc
 | BG-283 | MECH:Airbend | Named mechanic: Airbend (exile; its owner may recast for {2}) | 5 | PASS | groups-5 | SEEN (live) | Airbending Lesson | verified |  |
 | BG-284 | MECH:Amass | Named mechanic: Amass (grow or create an Army token) | 5 | PASS | groups-5 | SEEN (live) | Lazotep Reaver | verified |  |
 | BG-285 | MECH:AssembleContraption | Named mechanic: Assemble a Contraption | 5 | PASS | groups-5 | NOT_RUN | Wrench-Rigger | open |  |
-| BG-286 | MECH:Assimilate | Named mechanic: Assimilate | 5 | PASS | groups-5 | NOT_RUN | Assimilate the Wounded | open |  |
+| BG-286 | MECH:Assimilate | Named mechanic: Assimilate | 5 | PASS | groups-5 | SEEN (live) | Assimilate the Wounded | verified |  |
 | BG-287 | MECH:Balance | Named mechanic: Balance (each player evens out lands, hands, creatures) | 5 | PASS | groups-5 | SEEN (live) | Balance | verified |  |
 | BG-288 | MECH:Blight | Named mechanic: Blight (put a -1/-1 counter on a creature you control) | 5 | PASS | groups-5 | SEEN (live) | Sinister Gnarlbark | verified |  |
 | BG-289 | MECH:ChaosEnsues | Named mechanic: Chaos ensues (Planechase) | 5 | NOT_RUN |  | NOT_RUN |  | open | excluded-unreachable |

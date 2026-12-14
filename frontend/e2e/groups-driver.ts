@@ -813,6 +813,26 @@ export async function playLive(
         moved = true;
         break;
       }
+      // Gate 9 closure (MECH:Assimilate): "resolved" stops once the stack it saw is resolved.
+      // The page's stack card is still leaving while Forge has already given the active seat
+      // priority again on an empty stack; passing that priority went on into combat and the
+      // next turn, so "this turn" was over (Assimilate the Wounded then had no legal target and
+      // its target step waited for ever). This page's stack drawn empty, or its act button
+      // saying anything but "Resolve" (stops.ts: that word only while the board's stack holds
+      // something), with only priority asked (chooseSpellAbilityToPlay), is the empty stack: the seat is left alone for the
+      // check at the top to move on. (The button's word can lag the board by a moment, so
+      // the stack drawn on the page is read first.)
+      if (step.pass === "resolved" && seenStack && !(await paying(pages))) {
+        const word = (
+          (await passButton(page)
+            .first()
+            .textContent({ timeout: 1_000 })
+            .catch(() => null)) ?? ""
+        ).trim();
+        const empty = (await stackCount(page)) === 0 || (word !== "" && !/^Resolve/i.test(word));
+        const now = await askedKind(page);
+        if (empty && (now === "" || now === "chooseSpellAbilityToPlay")) continue;
+      }
       if (step.pass && !(await paying(pages))) passed = true;
       // Never answer the very question the next step is about (nor the one being waited for).
       const kind = await askedKind(page);
