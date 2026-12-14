@@ -7049,8 +7049,11 @@ html[data-focus-by="key"] .gs-screen :is(input, textarea, [contenteditable="true
   gap: 8px;
   overflow: visible;
 }
+/* The slot is the picture's 84 px, or wider when its place tag needs it, so
+   "→ battlefield" stays on one line; a longer place still wraps at 140 px. */
 .gs-report-column .gs-reveal-card {
-  width: 84px;
+  width: auto;
+  min-width: 84px;
   cursor: pointer;
 }
 .gs-report-column .gs-reveal-card .gs-win-bigcard,
@@ -7067,7 +7070,7 @@ html[data-focus-by="key"] .gs-screen :is(input, textarea, [contenteditable="true
 /* The place is never cut short ("→ top of library" read "→ top of..."): it wraps
    under the small picture instead. */
 .gs-report-column .gs-reveal-to {
-  max-width: 112px;
+  max-width: 140px;
   padding: 2px 8px;
   border-radius: 8px;
   white-space: normal;
