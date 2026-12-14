@@ -289,6 +289,24 @@ async function pickListed(
   return answer(options.nth(i));
 }
 
+/**
+ * A card picked in a card tray (a target in a graveyard, a card from a hand or a search):
+ * the tile whose name holds [name] (any tile when none), then the tray's Done when it has
+ * one to press. Real clicks, as every step.
+ */
+async function pickTile(page: Page, name?: string): Promise<boolean> {
+  const tray = matchPanel(page).locator(".gs-win.gs-tray").first();
+  if ((await tray.count()) === 0) return false;
+  let tile = tray.locator("button.gs-win-tile:not(:disabled)");
+  if (name) tile = tile.filter({ has: page.locator(".gs-win-tile-name", { hasText: name }) });
+  if ((await tile.count()) === 0) return false;
+  if (!(await answer(tile.first()))) return false;
+  await page.waitForTimeout(300);
+  const done = tray.locator("button.gs-win-btn-main:not(:disabled)");
+  if ((await done.count()) > 0) await answer(done.first());
+  return true;
+}
+
 /** The step for this seat's page, if the page shows its moment; true when it was done. */
 async function act(ctx: Ctx, seat: 1 | 2, step: Step): Promise<boolean> {
   const page = ctx.pages[seat];
@@ -311,7 +329,8 @@ async function act(ctx: Ctx, seat: 1 | 2, step: Step): Promise<boolean> {
       .filter({ hasText: step.target })
       .first();
     if ((await card.count()) > 0 && (await realClick(page, card))) return true;
-    return pickListed(page, step.target, () => true);
+    if (await pickListed(page, step.target, () => true)) return true;
+    return pickTile(page, step.target);
   }
   if (step.pay) {
     if ((await page.locator(PAYING).count()) === 0) return false;
@@ -329,7 +348,11 @@ async function act(ctx: Ctx, seat: 1 | 2, step: Step): Promise<boolean> {
         : step.answer === "last"
           ? labels.length - 1
           : labels.findIndex((l) => l.includes(step.answer!));
-    if (i < 0 || labels.length === 0) return false;
+    if (i < 0 || labels.length === 0) {
+      // No line in the choices list: a card tray asks (a card from a hand, a search).
+      const named = step.answer === "first" || step.answer === "last" ? undefined : step.answer;
+      return pickTile(page, named);
+    }
     return answer(options.nth(i));
   }
   if (step.attack) {
