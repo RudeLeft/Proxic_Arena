@@ -1100,6 +1100,7 @@ jobs:
           node scripts/make-ci-deck.mjs "Test Deck/groups-3-deck.zip" protocol/fixtures/groups-3
           node scripts/make-ci-deck.mjs "Test Deck/groups-4-deck.zip" protocol/fixtures/groups-4
           node scripts/make-ci-deck.mjs "Test Deck/groups-5-deck.zip" protocol/fixtures/groups-5
+          node scripts/make-ci-deck.mjs "Test Deck/groups-5b-deck.zip" protocol/fixtures/groups-5b
 
       # Spec 0095 -- the owner's mono-green deck on both seats, for the
       # real-game speed test (match-speed.spec.ts).

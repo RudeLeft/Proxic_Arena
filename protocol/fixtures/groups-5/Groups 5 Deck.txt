@@ -1,2 +1,70 @@
-30 Island
-30 Forest
+6 Forest
+5 Island
+4 Mountain
+7 Plains
+4 Swamp
+1 Aether Searcher
+1 Airbending Lesson
+1 Assimilate the Wounded
+1 Balance
+1 Bitter Ordeal
+1 Booster Tutor
+1 Bottomless Pool // Locker Room
+1 Brainstorm
+1 Capsize
+1 Chrome Host Seedshark
+1 Chrome Mox
+1 Clock of DOOOOOOOOOOOOM!
+1 Cloudshift
+1 Coffin Purge
+1 Commit // Memory
+1 Council's Judgment
+1 Cursebound Witch
+1 Demonic Tutor
+1 Distant Memories
+1 Dusyut Earthcarver
+1 Earthbending Lesson
+1 Elvish Pioneer
+1 Entomb
+1 Evolving Wilds
+1 Falling Star
+1 False Mourning
+1 Flickerwisp
+1 Geological Appraiser
+1 Ghostly Keybearer
+1 Gravedigger
+1 Green Sun's Zenith
+1 Grizzly Bears
+1 Kaya's Ghostform
+1 Lake-town Lookout
+1 Lazotep Reaver
+1 Manabond
+1 Merfolk Branchwalker
+1 Mox Diamond
+1 Mystic Repeal
+1 Mystical Tutor
+1 Opt
+1 Palace Jailer
+1 Petals of Insight
+1 Polterheist
+1 Professor of Symbology
+1 Protege's Awakening
+1 Pull from Eternity
+1 Raffine, Scheming Seer
+1 Reanimate
+1 Rest in Peace
+1 Riftsweeper
+1 Saiba Syphoner
+1 Seek New Knowledge
+1 Serene Master
+1 Shock
+1 Sinister Gnarlbark
+1 Song of Seasons
+1 Space Beleren
+1 Step Right Up
+1 Suspend Aggression
+1 Teferi's Protection
+1 Thraben Inspector
+1 Unsubstantiate
+1 Venser's Diffusion
+1 Wrench-Rigger

@@ -1,4 +1,3877 @@
 {
  "batch": 5,
- "recipes": []
+ "recipes": [
+  {
+   "group": "MECH:AdvanceCrank",
+   "card": "Clock of DOOOOOOOOOOOOM!",
+   "seat1": {
+    "battlefield": [
+     "Clock of DOOOOOOOOOOOOM!",
+     "Mountain",
+     "Mountain",
+     "Mountain",
+     "Mountain"
+    ],
+    "deck": [
+     [
+      "Clock of DOOOOOOOOOOOOM!",
+      1
+     ],
+     [
+      "Mountain",
+      59
+     ],
+     [
+      "Goblin Slingshot",
+      15
+     ]
+    ]
+   },
+   "steps": [
+    {
+     "activate": "Clock of DOOOOOOOOOOOOM!"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "stack": "stack"
+   }
+  },
+  {
+   "group": "MECH:Airbend",
+   "card": "Airbending Lesson",
+   "seat1": {
+    "hand": [
+     "Airbending Lesson"
+    ],
+    "battlefield": [
+     "Plains",
+     "Plains",
+     "Plains"
+    ],
+    "fill": "Plains"
+   },
+   "seat2": {
+    "battlefield": [
+     "Grizzly Bears"
+    ],
+    "fill": "Forest"
+   },
+   "steps": [
+    {
+     "cast": "Airbending Lesson"
+    },
+    {
+     "target": "Grizzly Bears"
+    },
+    {
+     "shoot": "target"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "stack": "stack+targets",
+    "move": "Battlefield>Exile"
+   }
+  },
+  {
+   "group": "MECH:Amass",
+   "card": "Lazotep Reaver",
+   "seat1": {
+    "hand": [
+     "Lazotep Reaver"
+    ],
+    "battlefield": [
+     "Swamp",
+     "Swamp"
+    ],
+    "fill": "Swamp"
+   },
+   "steps": [
+    {
+     "cast": "Lazotep Reaver"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "field": "counters:P1P1",
+    "card": "Zombie Army Token"
+   }
+  },
+  {
+   "group": "MECH:AssembleContraption",
+   "card": "Wrench-Rigger",
+   "seat1": {
+    "hand": [
+     "Wrench-Rigger"
+    ],
+    "battlefield": [
+     "Mountain"
+    ],
+    "deck": [
+     [
+      "Wrench-Rigger",
+      1
+     ],
+     [
+      "Mountain",
+      59
+     ],
+     [
+      "Goblin Slingshot",
+      15
+     ]
+    ]
+   },
+   "steps": [
+    {
+     "cast": "Wrench-Rigger"
+    },
+    {
+     "shoot": "question"
+    },
+    {
+     "answer": "first"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "question": "chooseSprocket"
+   }
+  },
+  {
+   "group": "MECH:Assimilate",
+   "card": "Assimilate the Wounded",
+   "seat1": {
+    "hand": [
+     "Shock",
+     "Assimilate the Wounded"
+    ],
+    "battlefield": [
+     "Mountain",
+     "Swamp",
+     "Swamp",
+     "Swamp"
+    ],
+    "fill": "Swamp"
+   },
+   "seat2": {
+    "battlefield": [
+     "Grizzly Bears"
+    ],
+    "fill": "Forest"
+   },
+   "steps": [
+    {
+     "cast": "Shock"
+    },
+    {
+     "target": "Grizzly Bears"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "cast": "Assimilate the Wounded"
+    },
+    {
+     "target": "Grizzly Bears"
+    },
+    {
+     "shoot": "target"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "stack": "stack+targets"
+   }
+  },
+  {
+   "group": "MECH:Balance",
+   "card": "Balance",
+   "seat1": {
+    "hand": [
+     "Balance"
+    ],
+    "battlefield": [
+     "Plains",
+     "Plains"
+    ],
+    "fill": "Plains"
+   },
+   "seat2": {
+    "hand": [
+     "Grizzly Bears"
+    ],
+    "battlefield": [
+     "Forest",
+     "Forest",
+     "Forest",
+     "Forest"
+    ],
+    "fill": "Forest"
+   },
+   "steps": [
+    {
+     "cast": "Balance"
+    },
+    {
+     "shoot": "question",
+     "seat": 2
+    },
+    {
+     "answer": "first",
+     "seat": 2
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "question": "choosePermanentsToSacrifice"
+   }
+  },
+  {
+   "group": "MECH:Blight",
+   "card": "Sinister Gnarlbark",
+   "seat1": {
+    "hand": [
+     "Swamp"
+    ],
+    "battlefield": [
+     "Sinister Gnarlbark",
+     "Grizzly Bears",
+     "Swamp"
+    ],
+    "fill": "Swamp"
+   },
+   "maxTurn": 3,
+   "steps": [
+    {
+     "play": "Swamp"
+    },
+    {
+     "shoot": "question"
+    },
+    {
+     "answer": "Grizzly Bears"
+    },
+    {
+     "pass": "turn"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "question": "chooseSingleEntityForEffect",
+    "field": "counters:M1M1",
+    "card": "Grizzly Bears"
+   }
+  },
+  {
+   "group": "MECH:ChooseSector",
+   "card": "Space Beleren",
+   "seat1": {
+    "hand": [
+     "Space Beleren"
+    ],
+    "battlefield": [
+     "Grizzly Bears",
+     "Plains",
+     "Plains",
+     "Island",
+     "Island"
+    ],
+    "fill": "Plains"
+   },
+   "steps": [
+    {
+     "cast": "Space Beleren"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "activate": "Space Beleren",
+     "contains": "sector of your choice"
+    },
+    {
+     "shoot": "question"
+    },
+    {
+     "answer": "first"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "question": "chooseSector"
+   }
+  },
+  {
+   "group": "MECH:ClaimThePrize",
+   "card": "Pick-a-Beeble",
+   "seat1": {
+    "hand": [
+     "Step Right Up"
+    ],
+    "battlefield": [
+     "Swamp",
+     "Swamp",
+     "Swamp",
+     "Swamp"
+    ],
+    "deck": [
+     [
+      "Step Right Up",
+      1
+     ],
+     [
+      "Swamp",
+      59
+     ],
+     [
+      "Pick-a-Beeble",
+      10
+     ]
+    ]
+   },
+   "maxTurn": 16,
+   "steps": [
+    {
+     "cast": "Step Right Up"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "pass": "turn"
+    },
+    {
+     "pass": "turn"
+    },
+    {
+     "pass": "turn"
+    },
+    {
+     "pass": "turn"
+    },
+    {
+     "pass": "turn"
+    },
+    {
+     "pass": "turn"
+    },
+    {
+     "pass": "turn"
+    },
+    {
+     "pass": "turn"
+    },
+    {
+     "pass": "turn"
+    },
+    {
+     "pass": "turn"
+    },
+    {
+     "pass": "turn"
+    },
+    {
+     "pass": "turn"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "move": "Battlefield>Other",
+    "moved": "Pick-a-Beeble"
+   },
+   "notes": "Attractions are visited on die rolls: the prize is claimed once Pick-a-Beeble has six luck counters, so the game runs long."
+  },
+  {
+   "group": "MECH:Connive",
+   "card": "Raffine, Scheming Seer",
+   "seat1": {
+    "battlefield": [
+     "Raffine, Scheming Seer",
+     "Grizzly Bears",
+     "Plains"
+    ],
+    "fill": "Plains"
+   },
+   "steps": [
+    {
+     "attack": [
+      "Raffine, Scheming Seer",
+      "Grizzly Bears"
+     ]
+    },
+    {
+     "target": "Grizzly Bears"
+    },
+    {
+     "shoot": "question"
+    },
+    {
+     "answer": "first"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "question": "chooseEntitiesForEffect"
+   }
+  },
+  {
+   "group": "MECH:Discover",
+   "card": "Geological Appraiser",
+   "seat1": {
+    "hand": [
+     "Geological Appraiser"
+    ],
+    "top": [
+     "Shock"
+    ],
+    "battlefield": [
+     "Mountain",
+     "Mountain",
+     "Mountain",
+     "Mountain"
+    ],
+    "fill": "Mountain"
+   },
+   "steps": [
+    {
+     "cast": "Geological Appraiser"
+    },
+    {
+     "shoot": "question"
+    },
+    {
+     "answer": "first"
+    },
+    {
+     "target": "opponent"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "question": "confirmAction"
+   }
+  },
+  {
+   "group": "MECH:Draft",
+   "card": "Cursebound Witch",
+   "seat1": {
+    "hand": [
+     "Shock"
+    ],
+    "battlefield": [
+     "Cursebound Witch",
+     "Mountain"
+    ],
+    "fill": "Mountain"
+   },
+   "steps": [
+    {
+     "cast": "Shock"
+    },
+    {
+     "target": "Cursebound Witch"
+    },
+    {
+     "shoot": "question"
+    },
+    {
+     "answer": "first"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "question": "chooseSingleEntityForEffect",
+    "hidden": "seat2"
+   }
+  },
+  {
+   "group": "MECH:Earthbend",
+   "card": "Earthbending Lesson",
+   "seat1": {
+    "hand": [
+     "Earthbending Lesson"
+    ],
+    "battlefield": [
+     "Forest",
+     "Forest",
+     "Forest",
+     "Forest"
+    ],
+    "fill": "Forest"
+   },
+   "steps": [
+    {
+     "cast": "Earthbending Lesson"
+    },
+    {
+     "target": "Forest"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "field": "counters:P1P1",
+    "card": "Forest"
+   }
+  },
+  {
+   "group": "MECH:Empower",
+   "card": "Protege's Awakening",
+   "seat1": {
+    "hand": [
+     "Protege's Awakening"
+    ],
+    "battlefield": [
+     "Island",
+     "Island",
+     "Island",
+     "Island"
+    ],
+    "fill": "Island"
+   },
+   "steps": [
+    {
+     "cast": "Protege's Awakening"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "question": "chooseSingleEntityForEffect",
+    "field": "counters:LOYALTY",
+    "card": "Jace Token"
+   }
+  },
+  {
+   "group": "MECH:Endure",
+   "card": "Dusyut Earthcarver",
+   "seat1": {
+    "hand": [
+     "Dusyut Earthcarver"
+    ],
+    "battlefield": [
+     "Forest",
+     "Forest",
+     "Forest",
+     "Forest",
+     "Forest",
+     "Forest"
+    ],
+    "fill": "Forest"
+   },
+   "steps": [
+    {
+     "cast": "Dusyut Earthcarver"
+    },
+    {
+     "shoot": "question"
+    },
+    {
+     "answer": "first"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "question": "confirmAction"
+   }
+  },
+  {
+   "group": "MECH:ExchangePower",
+   "card": "Serene Master",
+   "seat1": {
+    "battlefield": [
+     "Serene Master",
+     "Plains"
+    ],
+    "fill": "Plains"
+   },
+   "seat2": {
+    "battlefield": [
+     "Grizzly Bears"
+    ],
+    "fill": "Forest"
+   },
+   "maxTurn": 4,
+   "steps": [
+    {
+     "pass": "turn"
+    },
+    {
+     "attack": [
+      "Grizzly Bears"
+     ],
+     "seat": 2
+    },
+    {
+     "block": [
+      "Serene Master"
+     ]
+    },
+    {
+     "target": "Grizzly Bears"
+    },
+    {
+     "shoot": "trigger"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "stack": "stack+targets"
+   }
+  },
+  {
+   "group": "MECH:Explore",
+   "card": "Merfolk Branchwalker",
+   "seat1": {
+    "hand": [
+     "Merfolk Branchwalker"
+    ],
+    "top": [
+     "Grizzly Bears"
+    ],
+    "battlefield": [
+     "Forest",
+     "Forest"
+    ],
+    "fill": "Forest"
+   },
+   "steps": [
+    {
+     "cast": "Merfolk Branchwalker"
+    },
+    {
+     "shoot": "question"
+    },
+    {
+     "answer": "first"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "question": "confirmAction"
+   }
+  },
+  {
+   "group": "MECH:FlipOntoBattlefield",
+   "card": "Falling Star",
+   "seat1": {
+    "hand": [
+     "Falling Star"
+    ],
+    "battlefield": [
+     "Mountain",
+     "Mountain",
+     "Mountain"
+    ],
+    "fill": "Mountain"
+   },
+   "seat2": {
+    "battlefield": [
+     "Grizzly Bears"
+    ],
+    "fill": "Forest"
+   },
+   "steps": [
+    {
+     "cast": "Falling Star"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "stack": "stack"
+   }
+  },
+  {
+   "group": "MECH:Heist",
+   "card": "Polterheist",
+   "seat1": {
+    "battlefield": [
+     "Polterheist",
+     "Swamp"
+    ],
+    "fill": "Swamp"
+   },
+   "seat2": {
+    "fill": "Forest",
+    "deck": [
+     [
+      "Grizzly Bears",
+      4
+     ],
+     [
+      "Forest",
+      56
+     ]
+    ]
+   },
+   "steps": [
+    {
+     "attack": [
+      "Polterheist"
+     ]
+    },
+    {
+     "target": "opponent"
+    },
+    {
+     "shoot": "question"
+    },
+    {
+     "answer": "first"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "question": "chooseSingleEntityForEffect",
+    "hidden": "seat2"
+   }
+  },
+  {
+   "group": "MECH:Incubate",
+   "card": "Chrome Host Seedshark",
+   "seat1": {
+    "hand": [
+     "Opt"
+    ],
+    "battlefield": [
+     "Chrome Host Seedshark",
+     "Island"
+    ],
+    "fill": "Island"
+   },
+   "steps": [
+    {
+     "cast": "Opt"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "field": "counters:P1P1",
+    "card": "Incubator Token"
+   }
+  },
+  {
+   "group": "MECH:Investigate",
+   "card": "Thraben Inspector",
+   "seat1": {
+    "hand": [
+     "Thraben Inspector"
+    ],
+    "battlefield": [
+     "Plains"
+    ],
+    "fill": "Plains"
+   },
+   "steps": [
+    {
+     "cast": "Thraben Inspector"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "field": "token",
+    "card": "Clue Token"
+   }
+  },
+  {
+   "group": "MECH:Learn",
+   "card": "Professor of Symbology",
+   "seat1": {
+    "hand": [
+     "Professor of Symbology",
+     "Island"
+    ],
+    "battlefield": [
+     "Plains",
+     "Plains"
+    ],
+    "fill": "Plains"
+   },
+   "steps": [
+    {
+     "cast": "Professor of Symbology"
+    },
+    {
+     "shoot": "question"
+    },
+    {
+     "answer": "Island"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "question": "chooseSingleEntityForEffect"
+   }
+  },
+  {
+   "group": "MECH:MakeCard",
+   "card": "Booster Tutor",
+   "seat1": {
+    "hand": [
+     "Booster Tutor"
+    ],
+    "battlefield": [
+     "Swamp"
+    ],
+    "fill": "Swamp"
+   },
+   "steps": [
+    {
+     "cast": "Booster Tutor"
+    },
+    {
+     "shoot": "question"
+    },
+    {
+     "answer": "first"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "stack": "stack"
+   }
+  },
+  {
+   "group": "MECH:OpenAttraction",
+   "card": "Step Right Up",
+   "seat1": {
+    "hand": [
+     "Step Right Up"
+    ],
+    "battlefield": [
+     "Swamp",
+     "Swamp",
+     "Swamp",
+     "Swamp"
+    ],
+    "deck": [
+     [
+      "Step Right Up",
+      1
+     ],
+     [
+      "Swamp",
+      59
+     ],
+     [
+      "Pick-a-Beeble",
+      10
+     ]
+    ]
+   },
+   "steps": [
+    {
+     "cast": "Step Right Up"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "stack": "stack"
+   }
+  },
+  {
+   "group": "MECH:Recruit",
+   "card": "Lake-town Lookout",
+   "seat1": {
+    "hand": [
+     "Shock"
+    ],
+    "top": [
+     "Grizzly Bears"
+    ],
+    "battlefield": [
+     "Lake-town Lookout",
+     "Mountain"
+    ],
+    "fill": "Mountain"
+   },
+   "steps": [
+    {
+     "cast": "Shock"
+    },
+    {
+     "target": "Lake-town Lookout"
+    },
+    {
+     "shoot": "question"
+    },
+    {
+     "answer": "Grizzly Bears"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "question": "chooseEntitiesForEffect"
+   }
+  },
+  {
+   "group": "MECH:Seek",
+   "card": "Seek New Knowledge",
+   "seat1": {
+    "hand": [
+     "Seek New Knowledge"
+    ],
+    "battlefield": [
+     "Island",
+     "Island"
+    ],
+    "fill": "Island",
+    "deck": [
+     [
+      "Seek New Knowledge",
+      1
+     ],
+     [
+      "Opt",
+      6
+     ],
+     [
+      "Island",
+      53
+     ]
+    ]
+   },
+   "steps": [
+    {
+     "cast": "Seek New Knowledge"
+    },
+    {
+     "shoot": "question"
+    },
+    {
+     "answer": "first"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "question": "chooseSingleEntityForEffect",
+    "report": "PUT_BACK",
+    "hidden": "seat2"
+   }
+  },
+  {
+   "group": "MECH:UnlockDoor",
+   "card": "Ghostly Keybearer",
+   "seat1": {
+    "battlefield": [
+     "Ghostly Keybearer",
+     "Bottomless Pool // Locker Room",
+     "Island"
+    ],
+    "fill": "Island"
+   },
+   "steps": [
+    {
+     "attack": [
+      "Ghostly Keybearer"
+     ]
+    },
+    {
+     "answer": "first"
+    },
+    {
+     "shoot": "question"
+    },
+    {
+     "answer": "first"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "question": "chooseSingleCardState"
+   }
+  },
+  {
+   "group": "ZM:Battlefield>Command",
+   "card": "Hellkite Courser",
+   "fixture": "groups-5b",
+   "seat1": {
+    "hand": [
+     "Champions of Archery",
+     "Raffine, Scheming Seer",
+     "Hellkite Courser"
+    ],
+    "battlefield": [
+     "Mountain",
+     "Mountain",
+     "Mountain",
+     "Mountain",
+     "Mountain",
+     "Mountain",
+     "Mountain",
+     "Mountain",
+     "Mountain"
+    ],
+    "fill": "Mountain"
+   },
+   "maxTurn": 3,
+   "steps": [
+    {
+     "cast": "Join the Group"
+    },
+    {
+     "answer": "first"
+    },
+    {
+     "answer": "Raffine, Scheming Seer"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "cast": "Hellkite Courser"
+    },
+    {
+     "answer": "first"
+    },
+    {
+     "shoot": "question"
+    },
+    {
+     "answer": "Raffine, Scheming Seer"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "pass": "turn"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "move": "Battlefield>Command",
+    "moved": "Raffine, Scheming Seer"
+   }
+  },
+  {
+   "group": "ZM:Battlefield>Exile",
+   "card": "Council's Judgment",
+   "seat1": {
+    "hand": [
+     "Council's Judgment"
+    ],
+    "battlefield": [
+     "Plains",
+     "Plains",
+     "Plains"
+    ],
+    "fill": "Plains"
+   },
+   "seat2": {
+    "battlefield": [
+     "Grizzly Bears"
+    ],
+    "fill": "Forest"
+   },
+   "steps": [
+    {
+     "cast": "Council's Judgment"
+    },
+    {
+     "shoot": "question"
+    },
+    {
+     "answer": "Grizzly Bears"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "move": "Battlefield>Exile"
+   }
+  },
+  {
+   "group": "ZM:Battlefield>Hand",
+   "card": "Capsize",
+   "seat1": {
+    "hand": [
+     "Capsize"
+    ],
+    "battlefield": [
+     "Island",
+     "Island",
+     "Island"
+    ],
+    "fill": "Island"
+   },
+   "seat2": {
+    "battlefield": [
+     "Grizzly Bears"
+    ],
+    "fill": "Forest"
+   },
+   "steps": [
+    {
+     "cast": "Capsize"
+    },
+    {
+     "target": "Grizzly Bears"
+    },
+    {
+     "shoot": "target"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "stack": "stack+targets",
+    "move": "Battlefield>Hand"
+   }
+  },
+  {
+   "group": "ZM:Battlefield>Library",
+   "card": "Mystic Repeal",
+   "seat1": {
+    "hand": [
+     "Mystic Repeal"
+    ],
+    "battlefield": [
+     "Forest"
+    ],
+    "fill": "Forest"
+   },
+   "seat2": {
+    "battlefield": [
+     "Manabond"
+    ],
+    "fill": "Forest"
+   },
+   "steps": [
+    {
+     "cast": "Mystic Repeal"
+    },
+    {
+     "target": "Manabond"
+    },
+    {
+     "shoot": "target"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "stack": "stack+targets",
+    "move": "Battlefield>Library"
+   }
+  },
+  {
+   "group": "ZM:Chosen>Battlefield",
+   "card": "Kaya's Ghostform",
+   "seat1": {
+    "hand": [
+     "Kaya's Ghostform",
+     "Shock"
+    ],
+    "battlefield": [
+     "Grizzly Bears",
+     "Mountain",
+     "Swamp"
+    ],
+    "fill": "Swamp"
+   },
+   "steps": [
+    {
+     "cast": "Kaya's Ghostform"
+    },
+    {
+     "target": "Grizzly Bears"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "cast": "Shock"
+    },
+    {
+     "target": "Grizzly Bears"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "move": "Graveyard>Battlefield"
+   }
+  },
+  {
+   "group": "ZM:Chosen>Exile",
+   "card": "Suspend Aggression",
+   "seat1": {
+    "hand": [
+     "Suspend Aggression"
+    ],
+    "battlefield": [
+     "Mountain",
+     "Mountain",
+     "Plains"
+    ],
+    "fill": "Plains"
+   },
+   "seat2": {
+    "battlefield": [
+     "Grizzly Bears"
+    ],
+    "fill": "Forest"
+   },
+   "steps": [
+    {
+     "cast": "Suspend Aggression"
+    },
+    {
+     "target": "Grizzly Bears"
+    },
+    {
+     "shoot": "target"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "stack": "stack+targets",
+    "move": "Battlefield>Exile"
+   }
+  },
+  {
+   "group": "ZM:Chosen>Hand",
+   "card": "Venser's Diffusion",
+   "seat1": {
+    "hand": [
+     "Venser's Diffusion"
+    ],
+    "battlefield": [
+     "Island",
+     "Island",
+     "Island"
+    ],
+    "fill": "Island"
+   },
+   "seat2": {
+    "battlefield": [
+     "Grizzly Bears"
+    ],
+    "fill": "Forest"
+   },
+   "steps": [
+    {
+     "cast": "Venser's Diffusion"
+    },
+    {
+     "target": "Grizzly Bears"
+    },
+    {
+     "shoot": "target"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "stack": "stack+targets",
+    "move": "Battlefield>Hand"
+   }
+  },
+  {
+   "group": "ZM:Chosen>Library",
+   "card": "Saiba Syphoner",
+   "seat1": {
+    "hand": [
+     "Shock"
+    ],
+    "battlefield": [
+     "Saiba Syphoner",
+     "Mountain"
+    ],
+    "fill": "Mountain"
+   },
+   "steps": [
+    {
+     "cast": "Shock"
+    },
+    {
+     "target": "Saiba Syphoner"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "move": "Chosen>Library",
+    "card": "Shock",
+    "moved": "*"
+   },
+   "notes": "Saiba Syphoner, killed by Shock, is shuffled into the library instead (its own replacement); the library names no card, so moved is any card."
+  },
+  {
+   "group": "ZM:Command>Battlefield",
+   "card": "Hellkite Courser",
+   "fixture": "groups-5b",
+   "seat1": {
+    "hand": [
+     "Champions of Archery",
+     "Raffine, Scheming Seer",
+     "Hellkite Courser"
+    ],
+    "battlefield": [
+     "Mountain",
+     "Mountain",
+     "Mountain",
+     "Mountain",
+     "Mountain",
+     "Mountain",
+     "Mountain",
+     "Mountain",
+     "Mountain"
+    ],
+    "fill": "Mountain"
+   },
+   "maxTurn": 2,
+   "steps": [
+    {
+     "cast": "Join the Group"
+    },
+    {
+     "answer": "first"
+    },
+    {
+     "answer": "Raffine, Scheming Seer"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "cast": "Hellkite Courser"
+    },
+    {
+     "answer": "first"
+    },
+    {
+     "shoot": "question"
+    },
+    {
+     "answer": "Raffine, Scheming Seer"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "move": "Command>Battlefield",
+    "moved": "Raffine, Scheming Seer"
+   }
+  },
+  {
+   "group": "ZM:Command>Exile",
+   "card": "Palace Jailer",
+   "seat1": {
+    "hand": [
+     "Palace Jailer"
+    ],
+    "battlefield": [
+     "Plains",
+     "Plains",
+     "Plains",
+     "Plains"
+    ],
+    "fill": "Plains"
+   },
+   "seat2": {
+    "battlefield": [
+     "Grizzly Bears"
+    ],
+    "fill": "Forest"
+   },
+   "steps": [
+    {
+     "cast": "Palace Jailer"
+    },
+    {
+     "target": "Grizzly Bears"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "move": "Battlefield>Exile"
+   }
+  },
+  {
+   "group": "ZM:Command>Hand",
+   "card": "Command Beacon",
+   "fixture": "groups-5b",
+   "seat1": {
+    "hand": [
+     "Champions of Archery",
+     "Raffine, Scheming Seer"
+    ],
+    "battlefield": [
+     "Command Beacon",
+     "Mountain",
+     "Mountain",
+     "Mountain"
+    ],
+    "fill": "Mountain"
+   },
+   "maxTurn": 4,
+   "steps": [
+    {
+     "cast": "Join the Group"
+    },
+    {
+     "answer": "first"
+    },
+    {
+     "answer": "Raffine, Scheming Seer"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "pass": "turn"
+    },
+    {
+     "pass": "turn"
+    },
+    {
+     "activate": "Command Beacon",
+     "contains": "ommander"
+    },
+    {
+     "answer": "Raffine, Scheming Seer"
+    },
+    {
+     "shoot": "question"
+    },
+    {
+     "answer": "No"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "move": "Command>Hand",
+    "moved": "Raffine, Scheming Seer"
+   }
+  },
+  {
+   "group": "ZM:Exile>Battlefield",
+   "card": "Flickerwisp",
+   "seat1": {
+    "hand": [
+     "Flickerwisp"
+    ],
+    "battlefield": [
+     "Plains",
+     "Plains",
+     "Plains"
+    ],
+    "fill": "Plains"
+   },
+   "seat2": {
+    "battlefield": [
+     "Grizzly Bears"
+    ],
+    "fill": "Forest"
+   },
+   "steps": [
+    {
+     "cast": "Flickerwisp"
+    },
+    {
+     "target": "Grizzly Bears"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "pass": "turn"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "move": "Exile>Battlefield"
+   }
+  },
+  {
+   "group": "ZM:Exile>Graveyard",
+   "card": "Pull from Eternity",
+   "seat1": {
+    "hand": [
+     "Airbending Lesson",
+     "Pull from Eternity"
+    ],
+    "battlefield": [
+     "Plains",
+     "Plains",
+     "Plains",
+     "Plains"
+    ],
+    "fill": "Plains"
+   },
+   "seat2": {
+    "battlefield": [
+     "Grizzly Bears"
+    ],
+    "fill": "Forest"
+   },
+   "steps": [
+    {
+     "cast": "Airbending Lesson"
+    },
+    {
+     "target": "Grizzly Bears"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "cast": "Pull from Eternity"
+    },
+    {
+     "target": "Grizzly Bears"
+    },
+    {
+     "shoot": "target"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "stack": "stack+targets",
+    "move": "Exile>Graveyard"
+   }
+  },
+  {
+   "group": "ZM:Exile>Hand",
+   "card": "Distant Memories",
+   "seat1": {
+    "hand": [
+     "Distant Memories"
+    ],
+    "battlefield": [
+     "Island",
+     "Island",
+     "Island",
+     "Island"
+    ],
+    "deck": [
+     [
+      "Distant Memories",
+      1
+     ],
+     [
+      "Grizzly Bears",
+      4
+     ],
+     [
+      "Island",
+      55
+     ]
+    ]
+   },
+   "steps": [
+    {
+     "cast": "Distant Memories"
+    },
+    {
+     "shoot": "question"
+    },
+    {
+     "answer": "Grizzly Bears"
+    },
+    {
+     "shoot": "choice",
+     "seat": 2
+    },
+    {
+     "answer": "Yes",
+     "seat": 2
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "move": "Exile>Hand",
+    "moved": "Grizzly Bears"
+   }
+  },
+  {
+   "group": "ZM:Exile>Library",
+   "card": "Riftsweeper",
+   "seat1": {
+    "hand": [
+     "Airbending Lesson",
+     "Riftsweeper"
+    ],
+    "battlefield": [
+     "Plains",
+     "Plains",
+     "Plains",
+     "Forest",
+     "Forest"
+    ],
+    "fill": "Forest"
+   },
+   "seat2": {
+    "battlefield": [
+     "Grizzly Bears"
+    ],
+    "fill": "Forest"
+   },
+   "steps": [
+    {
+     "cast": "Airbending Lesson"
+    },
+    {
+     "target": "Grizzly Bears"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "cast": "Riftsweeper"
+    },
+    {
+     "target": "Grizzly Bears"
+    },
+    {
+     "shoot": "target"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "stack": "stack+targets",
+    "move": "Exile>Library"
+   }
+  },
+  {
+   "group": "ZM:Graveyard>Battlefield",
+   "card": "Reanimate",
+   "seat1": {
+    "hand": [
+     "Shock",
+     "Reanimate"
+    ],
+    "battlefield": [
+     "Grizzly Bears",
+     "Mountain",
+     "Swamp"
+    ],
+    "fill": "Swamp"
+   },
+   "steps": [
+    {
+     "cast": "Shock"
+    },
+    {
+     "target": "Grizzly Bears"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "cast": "Reanimate"
+    },
+    {
+     "target": "Grizzly Bears"
+    },
+    {
+     "shoot": "target"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "stack": "stack+targets",
+    "move": "Graveyard>Battlefield"
+   }
+  },
+  {
+   "group": "ZM:Graveyard>Exile",
+   "card": "Coffin Purge",
+   "seat1": {
+    "hand": [
+     "Shock",
+     "Coffin Purge"
+    ],
+    "battlefield": [
+     "Grizzly Bears",
+     "Mountain",
+     "Swamp"
+    ],
+    "fill": "Swamp"
+   },
+   "steps": [
+    {
+     "cast": "Shock"
+    },
+    {
+     "target": "Grizzly Bears"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "cast": "Coffin Purge"
+    },
+    {
+     "target": "Grizzly Bears"
+    },
+    {
+     "shoot": "target"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "stack": "stack+targets",
+    "move": "Graveyard>Exile",
+    "moved": "Grizzly Bears"
+   }
+  },
+  {
+   "group": "ZM:Graveyard>Hand",
+   "card": "Gravedigger",
+   "seat1": {
+    "hand": [
+     "Shock",
+     "Gravedigger"
+    ],
+    "battlefield": [
+     "Grizzly Bears",
+     "Mountain",
+     "Swamp",
+     "Swamp",
+     "Swamp",
+     "Swamp"
+    ],
+    "fill": "Swamp"
+   },
+   "steps": [
+    {
+     "cast": "Shock"
+    },
+    {
+     "target": "Grizzly Bears"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "cast": "Gravedigger"
+    },
+    {
+     "target": "Grizzly Bears"
+    },
+    {
+     "shoot": "target"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "stack": "stack+targets",
+    "move": "Graveyard>Hand"
+   }
+  },
+  {
+   "group": "ZM:Graveyard>Library",
+   "card": "False Mourning",
+   "seat1": {
+    "hand": [
+     "Shock",
+     "False Mourning"
+    ],
+    "battlefield": [
+     "Grizzly Bears",
+     "Mountain",
+     "Forest"
+    ],
+    "fill": "Forest"
+   },
+   "steps": [
+    {
+     "cast": "Shock"
+    },
+    {
+     "target": "Grizzly Bears"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "cast": "False Mourning"
+    },
+    {
+     "target": "Grizzly Bears"
+    },
+    {
+     "shoot": "target"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "stack": "stack+targets",
+    "move": "Graveyard>Library"
+   }
+  },
+  {
+   "group": "ZM:Hand>Battlefield",
+   "card": "Elvish Pioneer",
+   "seat1": {
+    "hand": [
+     "Elvish Pioneer",
+     "Forest"
+    ],
+    "battlefield": [
+     "Forest"
+    ],
+    "fill": "Forest"
+   },
+   "steps": [
+    {
+     "cast": "Elvish Pioneer"
+    },
+    {
+     "answer": "first"
+    },
+    {
+     "shoot": "question"
+    },
+    {
+     "answer": "Forest"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "move": "Hand>Battlefield",
+    "moved": "Forest"
+   }
+  },
+  {
+   "group": "ZM:Hand>Command",
+   "card": "Champions of Archery",
+   "fixture": "groups-5b",
+   "seat1": {
+    "hand": [
+     "Champions of Archery",
+     "Raffine, Scheming Seer"
+    ],
+    "battlefield": [
+     "Mountain",
+     "Mountain",
+     "Mountain"
+    ],
+    "fill": "Mountain"
+   },
+   "maxTurn": 2,
+   "steps": [
+    {
+     "cast": "Join the Group"
+    },
+    {
+     "answer": "first"
+    },
+    {
+     "shoot": "question"
+    },
+    {
+     "answer": "Raffine, Scheming Seer"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "move": "Hand>Command",
+    "card": "Join the Group",
+    "moved": "Raffine, Scheming Seer"
+   },
+   "notes": "Join the Group (Champions of Archery's adventure) makes a legendary creature a commander in Open Format."
+  },
+  {
+   "group": "ZM:Hand>Exile",
+   "card": "Chrome Mox",
+   "seat1": {
+    "hand": [
+     "Chrome Mox",
+     "Grizzly Bears"
+    ],
+    "fill": "Forest"
+   },
+   "steps": [
+    {
+     "cast": "Chrome Mox"
+    },
+    {
+     "answer": "first"
+    },
+    {
+     "shoot": "question"
+    },
+    {
+     "answer": "Grizzly Bears"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "move": "Hand>Exile",
+    "moved": "Grizzly Bears"
+   }
+  },
+  {
+   "group": "ZM:Hand>Graveyard",
+   "card": "Song of Seasons",
+   "seat1": {
+    "hand": [
+     "Song of Seasons"
+    ],
+    "battlefield": [
+     "Mountain",
+     "Forest",
+     "Forest"
+    ],
+    "deck": [
+     [
+      "Song of Seasons",
+      1
+     ],
+     [
+      "Mountain",
+      20
+     ],
+     [
+      "Forest",
+      20
+     ],
+     [
+      "Plains",
+      19
+     ]
+    ]
+   },
+   "steps": [
+    {
+     "cast": "Song of Seasons"
+    },
+    {
+     "shoot": "question"
+    },
+    {
+     "answer": "first"
+    },
+    {
+     "answer": "first"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "move": "Hand>Graveyard"
+   }
+  },
+  {
+   "group": "ZM:Hand>Library",
+   "card": "Brainstorm",
+   "seat1": {
+    "hand": [
+     "Brainstorm",
+     "Grizzly Bears"
+    ],
+    "battlefield": [
+     "Island"
+    ],
+    "fill": "Island"
+   },
+   "steps": [
+    {
+     "cast": "Brainstorm"
+    },
+    {
+     "shoot": "question"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "question": "orderMoveToZoneList",
+    "hidden": "seat2"
+   }
+  },
+  {
+   "group": "ZM:Library>Battlefield",
+   "card": "Evolving Wilds",
+   "seat1": {
+    "battlefield": [
+     "Evolving Wilds"
+    ],
+    "fill": "Forest"
+   },
+   "steps": [
+    {
+     "activate": "Evolving Wilds"
+    },
+    {
+     "shoot": "question"
+    },
+    {
+     "answer": "first"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "move": "Library>Battlefield",
+    "hidden": "seat2"
+   }
+  },
+  {
+   "group": "ZM:Library>Exile",
+   "card": "Bitter Ordeal",
+   "seat1": {
+    "hand": [
+     "Bitter Ordeal"
+    ],
+    "battlefield": [
+     "Swamp",
+     "Swamp",
+     "Swamp"
+    ],
+    "fill": "Swamp"
+   },
+   "seat2": {
+    "fill": "Forest"
+   },
+   "steps": [
+    {
+     "cast": "Bitter Ordeal"
+    },
+    {
+     "target": "opponent"
+    },
+    {
+     "shoot": "question"
+    },
+    {
+     "answer": "first"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "move": "Library>Exile"
+   }
+  },
+  {
+   "group": "ZM:Library>Graveyard",
+   "card": "Entomb",
+   "seat1": {
+    "hand": [
+     "Entomb"
+    ],
+    "battlefield": [
+     "Swamp"
+    ],
+    "fill": "Swamp"
+   },
+   "steps": [
+    {
+     "cast": "Entomb"
+    },
+    {
+     "shoot": "question"
+    },
+    {
+     "answer": "first"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "move": "Library>Graveyard",
+    "hidden": "seat2"
+   }
+  },
+  {
+   "group": "ZM:Library>Hand",
+   "card": "Demonic Tutor",
+   "seat1": {
+    "hand": [
+     "Demonic Tutor"
+    ],
+    "battlefield": [
+     "Swamp",
+     "Swamp"
+    ],
+    "fill": "Swamp"
+   },
+   "steps": [
+    {
+     "cast": "Demonic Tutor"
+    },
+    {
+     "shoot": "question"
+    },
+    {
+     "answer": "first"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "move": "Library>Hand",
+    "hidden": "seat2"
+   }
+  },
+  {
+   "group": "ZM:Library>Library",
+   "card": "Mystical Tutor",
+   "seat1": {
+    "hand": [
+     "Mystical Tutor"
+    ],
+    "battlefield": [
+     "Island"
+    ],
+    "deck": [
+     [
+      "Mystical Tutor",
+      1
+     ],
+     [
+      "Shock",
+      2
+     ],
+     [
+      "Island",
+      57
+     ]
+    ]
+   },
+   "steps": [
+    {
+     "cast": "Mystical Tutor"
+    },
+    {
+     "shoot": "question"
+    },
+    {
+     "answer": "Shock"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "move": "Library>Library",
+    "moved": "*"
+   }
+  },
+  {
+   "group": "ZM:Several>Battlefield",
+   "card": "Cloudshift",
+   "seat1": {
+    "hand": [
+     "Cloudshift"
+    ],
+    "battlefield": [
+     "Grizzly Bears",
+     "Plains"
+    ],
+    "fill": "Plains"
+   },
+   "steps": [
+    {
+     "cast": "Cloudshift"
+    },
+    {
+     "target": "Grizzly Bears"
+    },
+    {
+     "shoot": "target"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "stack": "stack+targets",
+    "move": "Several>Battlefield",
+    "moved": "Grizzly Bears"
+   }
+  },
+  {
+   "group": "ZM:Several>Exile",
+   "card": "Rest in Peace",
+   "seat1": {
+    "hand": [
+     "Shock",
+     "Rest in Peace"
+    ],
+    "battlefield": [
+     "Grizzly Bears",
+     "Mountain",
+     "Plains",
+     "Plains"
+    ],
+    "fill": "Plains"
+   },
+   "steps": [
+    {
+     "cast": "Shock"
+    },
+    {
+     "target": "Grizzly Bears"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "cast": "Rest in Peace"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "move": "Several>Exile"
+   }
+  },
+  {
+   "group": "ZM:Several>Graveyard",
+   "card": "Mox Diamond",
+   "seat1": {
+    "hand": [
+     "Mox Diamond",
+     "Grizzly Bears"
+    ],
+    "fill": "Plains"
+   },
+   "steps": [
+    {
+     "cast": "Mox Diamond"
+    },
+    {
+     "shoot": "question"
+    },
+    {
+     "answer": "none"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "move": "Several>Graveyard",
+    "moved": "Mox Diamond"
+   }
+  },
+  {
+   "group": "ZM:Several>Hand",
+   "card": "Unsubstantiate",
+   "seat1": {
+    "hand": [
+     "Unsubstantiate"
+    ],
+    "battlefield": [
+     "Island",
+     "Island"
+    ],
+    "fill": "Island"
+   },
+   "seat2": {
+    "battlefield": [
+     "Grizzly Bears"
+    ],
+    "fill": "Forest"
+   },
+   "steps": [
+    {
+     "cast": "Unsubstantiate"
+    },
+    {
+     "target": "Grizzly Bears"
+    },
+    {
+     "shoot": "target"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "stack": "stack+targets",
+    "move": "Several>Hand"
+   }
+  },
+  {
+   "group": "ZM:Several>Library",
+   "card": "Commit",
+   "seat1": {
+    "hand": [
+     "Commit // Memory"
+    ],
+    "battlefield": [
+     "Island",
+     "Island",
+     "Island",
+     "Island"
+    ],
+    "fill": "Island"
+   },
+   "seat2": {
+    "battlefield": [
+     "Grizzly Bears"
+    ],
+    "fill": "Forest"
+   },
+   "steps": [
+    {
+     "cast": "Commit"
+    },
+    {
+     "target": "Grizzly Bears"
+    },
+    {
+     "shoot": "target"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "stack": "stack+targets",
+    "move": "Several>Library"
+   }
+  },
+  {
+   "group": "ZM:Stack>Exile",
+   "card": "Teferi's Protection",
+   "seat1": {
+    "hand": [
+     "Teferi's Protection"
+    ],
+    "battlefield": [
+     "Plains",
+     "Plains",
+     "Plains"
+    ],
+    "fill": "Plains"
+   },
+   "steps": [
+    {
+     "cast": "Teferi's Protection"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "move": "Stack>Exile"
+   }
+  },
+  {
+   "group": "ZM:Stack>Hand",
+   "card": "Petals of Insight",
+   "seat1": {
+    "hand": [
+     "Petals of Insight"
+    ],
+    "battlefield": [
+     "Island",
+     "Island",
+     "Island",
+     "Island",
+     "Island"
+    ],
+    "fill": "Island"
+   },
+   "steps": [
+    {
+     "cast": "Petals of Insight"
+    },
+    {
+     "shoot": "question"
+    },
+    {
+     "answer": "first"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "move": "Stack>Hand"
+   }
+  },
+  {
+   "group": "ZM:Stack>Library",
+   "card": "Green Sun's Zenith",
+   "seat1": {
+    "hand": [
+     "Green Sun's Zenith"
+    ],
+    "battlefield": [
+     "Forest",
+     "Forest",
+     "Forest"
+    ],
+    "fill": "Forest",
+    "deck": [
+     [
+      "Green Sun's Zenith",
+      1
+     ],
+     [
+      "Grizzly Bears",
+      4
+     ],
+     [
+      "Forest",
+      55
+     ]
+    ]
+   },
+   "steps": [
+    {
+     "cast": "Green Sun's Zenith"
+    },
+    {
+     "shoot": "question"
+    },
+    {
+     "answer": "first"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "move": "Stack>Library",
+    "hidden": "seat2"
+   }
+  },
+  {
+   "group": "ZMALL:Battlefield>Command",
+   "card": "Leadership Vacuum",
+   "fixture": "groups-5b",
+   "seat1": {
+    "hand": [
+     "Champions of Archery",
+     "Raffine, Scheming Seer",
+     "Hellkite Courser",
+     "Leadership Vacuum"
+    ],
+    "battlefield": [
+     "Mountain",
+     "Mountain",
+     "Mountain",
+     "Mountain",
+     "Mountain",
+     "Mountain",
+     "Mountain",
+     "Mountain",
+     "Mountain",
+     "Island",
+     "Island",
+     "Island"
+    ],
+    "fill": "Island"
+   },
+   "maxTurn": 2,
+   "steps": [
+    {
+     "cast": "Join the Group"
+    },
+    {
+     "answer": "first"
+    },
+    {
+     "answer": "Raffine, Scheming Seer"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "cast": "Hellkite Courser"
+    },
+    {
+     "answer": "first"
+    },
+    {
+     "shoot": "question"
+    },
+    {
+     "answer": "Raffine, Scheming Seer"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "cast": "Leadership Vacuum"
+    },
+    {
+     "target": "you"
+    },
+    {
+     "shoot": "target"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "stack": "stack+targets",
+    "move": "Battlefield>Command",
+    "moved": "Raffine, Scheming Seer"
+   }
+  },
+  {
+   "group": "ZMALL:Battlefield>Exile",
+   "card": "Ravnica at War",
+   "fixture": "groups-5b",
+   "seat1": {
+    "hand": [
+     "Ravnica at War"
+    ],
+    "battlefield": [
+     "Plains",
+     "Plains",
+     "Plains",
+     "Plains"
+    ],
+    "fill": "Plains"
+   },
+   "seat2": {
+    "battlefield": [
+     "Raffine, Scheming Seer"
+    ],
+    "fill": "Plains"
+   },
+   "steps": [
+    {
+     "cast": "Ravnica at War"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "move": "Battlefield>Exile",
+    "moved": "Raffine, Scheming Seer"
+   }
+  },
+  {
+   "group": "ZMALL:Battlefield>Hand",
+   "card": "Crush of Tentacles",
+   "fixture": "groups-5b",
+   "seat1": {
+    "hand": [
+     "Crush of Tentacles"
+    ],
+    "battlefield": [
+     "Island",
+     "Island",
+     "Island",
+     "Island",
+     "Island",
+     "Island"
+    ],
+    "fill": "Island"
+   },
+   "seat2": {
+    "battlefield": [
+     "Grizzly Bears"
+    ],
+    "fill": "Forest"
+   },
+   "steps": [
+    {
+     "cast": "Crush of Tentacles"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "move": "Battlefield>Hand",
+    "moved": "Grizzly Bears"
+   }
+  },
+  {
+   "group": "ZMALL:Battlefield>Library",
+   "card": "Harmonic Convergence",
+   "fixture": "groups-5b",
+   "seat1": {
+    "hand": [
+     "Harmonic Convergence"
+    ],
+    "battlefield": [
+     "Forest",
+     "Forest",
+     "Forest"
+    ],
+    "fill": "Forest"
+   },
+   "seat2": {
+    "battlefield": [
+     "Manabond"
+    ],
+    "fill": "Forest"
+   },
+   "steps": [
+    {
+     "cast": "Harmonic Convergence"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "move": "Battlefield>Library",
+    "moved": "*"
+   }
+  },
+  {
+   "group": "ZMALL:Command>Battlefield",
+   "card": "Tevesh Szat, Doom of Fools",
+   "fixture": "groups-5b",
+   "seat1": {
+    "hand": [
+     "Champions of Archery",
+     "Raffine, Scheming Seer",
+     "Tevesh Szat, Doom of Fools"
+    ],
+    "battlefield": [
+     "Mountain",
+     "Mountain",
+     "Mountain",
+     "Swamp",
+     "Swamp",
+     "Swamp",
+     "Swamp",
+     "Swamp"
+    ],
+    "fill": "Swamp"
+   },
+   "maxTurn": 8,
+   "steps": [
+    {
+     "cast": "Join the Group"
+    },
+    {
+     "answer": "first"
+    },
+    {
+     "answer": "Raffine, Scheming Seer"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "cast": "Tevesh Szat, Doom of Fools"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "activate": "Tevesh Szat, Doom of Fools",
+     "contains": "Thrull"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "pass": "turn"
+    },
+    {
+     "pass": "turn"
+    },
+    {
+     "activate": "Tevesh Szat, Doom of Fools",
+     "contains": "Thrull"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "pass": "turn"
+    },
+    {
+     "pass": "turn"
+    },
+    {
+     "activate": "Tevesh Szat, Doom of Fools",
+     "contains": "Thrull"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "pass": "turn"
+    },
+    {
+     "pass": "turn"
+    },
+    {
+     "activate": "Tevesh Szat, Doom of Fools",
+     "contains": "commanders"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "move": "Command>Battlefield",
+    "moved": "Raffine, Scheming Seer"
+   }
+  },
+  {
+   "group": "ZMALL:Exile>Battlefield",
+   "card": "Faceless Butcher",
+   "fixture": "groups-5b",
+   "seat1": {
+    "hand": [
+     "Faceless Butcher",
+     "Lightning Bolt"
+    ],
+    "battlefield": [
+     "Swamp",
+     "Swamp",
+     "Swamp",
+     "Swamp",
+     "Mountain"
+    ],
+    "fill": "Swamp"
+   },
+   "seat2": {
+    "battlefield": [
+     "Grizzly Bears"
+    ],
+    "fill": "Forest"
+   },
+   "steps": [
+    {
+     "cast": "Faceless Butcher"
+    },
+    {
+     "target": "Grizzly Bears"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "cast": "Lightning Bolt"
+    },
+    {
+     "target": "Faceless Butcher"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "move": "Exile>Battlefield",
+    "moved": "Grizzly Bears"
+   }
+  },
+  {
+   "group": "ZMALL:Exile>Graveyard",
+   "card": "Epic Experiment",
+   "fixture": "groups-5b",
+   "seat1": {
+    "hand": [
+     "Epic Experiment"
+    ],
+    "battlefield": [
+     "Island",
+     "Mountain",
+     "Mountain",
+     "Mountain"
+    ],
+    "top": [
+     "Shock",
+     "Grizzly Bears"
+    ],
+    "fill": "Mountain"
+   },
+   "steps": [
+    {
+     "cast": "Epic Experiment"
+    },
+    {
+     "answer": "X = 2"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "move": "Exile>Graveyard",
+    "moved": "Grizzly Bears"
+   }
+  },
+  {
+   "group": "ZMALL:Exile>Library",
+   "card": "Collected Conjuring",
+   "fixture": "groups-5b",
+   "seat1": {
+    "hand": [
+     "Collected Conjuring"
+    ],
+    "battlefield": [
+     "Island",
+     "Mountain",
+     "Mountain",
+     "Mountain"
+    ],
+    "fill": "Mountain"
+   },
+   "steps": [
+    {
+     "cast": "Collected Conjuring"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "move": "Exile>Library"
+   }
+  },
+  {
+   "group": "ZMALL:Graveyard>Battlefield",
+   "card": "Myr Servitor",
+   "fixture": "groups-5b",
+   "seat1": {
+    "hand": [
+     "Shock",
+     "Plains"
+    ],
+    "battlefield": [
+     "Myr Servitor",
+     "Myr Servitor",
+     "Mountain"
+    ],
+    "fill": "Plains"
+   },
+   "maxTurn": 4,
+   "steps": [
+    {
+     "cast": "Shock"
+    },
+    {
+     "target": "Myr Servitor"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "pass": "turn"
+    },
+    {
+     "pass": "turn"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "move": "Graveyard>Battlefield",
+    "moved": "Myr Servitor"
+   }
+  },
+  {
+   "group": "ZMALL:Graveyard>Exile",
+   "card": "Living Death",
+   "fixture": "groups-5b",
+   "seat1": {
+    "hand": [
+     "Shock",
+     "Living Death"
+    ],
+    "battlefield": [
+     "Grizzly Bears",
+     "Mountain",
+     "Swamp",
+     "Swamp",
+     "Swamp",
+     "Swamp",
+     "Swamp"
+    ],
+    "fill": "Swamp"
+   },
+   "steps": [
+    {
+     "cast": "Shock"
+    },
+    {
+     "target": "Grizzly Bears"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "cast": "Living Death"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "move": "Graveyard>Exile",
+    "moved": "Grizzly Bears"
+   }
+  },
+  {
+   "group": "ZMALL:Graveyard>Hand",
+   "card": "Creeping Renaissance",
+   "fixture": "groups-5b",
+   "seat1": {
+    "hand": [
+     "Shock",
+     "Creeping Renaissance"
+    ],
+    "battlefield": [
+     "Grizzly Bears",
+     "Mountain",
+     "Forest",
+     "Forest",
+     "Forest",
+     "Forest",
+     "Forest"
+    ],
+    "fill": "Forest"
+   },
+   "steps": [
+    {
+     "cast": "Shock"
+    },
+    {
+     "target": "Grizzly Bears"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "cast": "Creeping Renaissance"
+    },
+    {
+     "shoot": "question"
+    },
+    {
+     "answer": "Creature"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "move": "Graveyard>Hand",
+    "moved": "Grizzly Bears"
+   }
+  },
+  {
+   "group": "ZMALL:Graveyard>Library",
+   "card": "Elixir of Immortality",
+   "fixture": "groups-5b",
+   "seat1": {
+    "hand": [
+     "Shock"
+    ],
+    "battlefield": [
+     "Elixir of Immortality",
+     "Mountain",
+     "Plains",
+     "Plains"
+    ],
+    "fill": "Plains"
+   },
+   "steps": [
+    {
+     "cast": "Shock"
+    },
+    {
+     "target": "opponent"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "activate": "Elixir of Immortality"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "move": "Graveyard>Library",
+    "moved": "*"
+   }
+  },
+  {
+   "group": "ZMALL:Hand>Battlefield",
+   "card": "Manabond",
+   "fixture": "groups-5b",
+   "seat1": {
+    "hand": [
+     "Forest",
+     "Forest",
+     "Grizzly Bears"
+    ],
+    "battlefield": [
+     "Manabond",
+     "Forest"
+    ],
+    "fill": "Forest"
+   },
+   "maxTurn": 3,
+   "steps": [
+    {
+     "shoot": "before"
+    },
+    {
+     "answer": "first"
+    },
+    {
+     "pass": "turn"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "move": "Hand>Battlefield",
+    "moved": "Forest"
+   }
+  },
+  {
+   "group": "ZMALL:Hand>Exile",
+   "card": "Memory Jar",
+   "fixture": "groups-5b",
+   "seat1": {
+    "hand": [
+     "Grizzly Bears"
+    ],
+    "battlefield": [
+     "Memory Jar"
+    ],
+    "fill": "Plains"
+   },
+   "steps": [
+    {
+     "activate": "Memory Jar"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "move": "Hand>Exile",
+    "moved": "*",
+    "hidden": "seat2"
+   }
+  },
+  {
+   "group": "ZMALL:Hand>Graveyard",
+   "card": "Harness Infinity",
+   "fixture": "groups-5b",
+   "seat1": {
+    "hand": [
+     "Shock",
+     "Harness Infinity",
+     "Grizzly Bears"
+    ],
+    "battlefield": [
+     "Mountain",
+     "Swamp",
+     "Swamp",
+     "Swamp",
+     "Forest",
+     "Forest",
+     "Forest",
+     "Plains"
+    ],
+    "fill": "Forest"
+   },
+   "steps": [
+    {
+     "cast": "Shock"
+    },
+    {
+     "target": "opponent"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "cast": "Harness Infinity"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "move": "Hand>Graveyard",
+    "moved": "Grizzly Bears"
+   }
+  },
+  {
+   "group": "ZMALL:Hand>Library",
+   "card": "Winds of Change",
+   "fixture": "groups-5b",
+   "seat1": {
+    "hand": [
+     "Winds of Change",
+     "Grizzly Bears"
+    ],
+    "battlefield": [
+     "Mountain"
+    ],
+    "fill": "Mountain"
+   },
+   "steps": [
+    {
+     "cast": "Winds of Change"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "move": "Hand>Library",
+    "moved": "*"
+   }
+  },
+  {
+   "group": "ZMALL:Library>Battlefield",
+   "card": "Game Preserve",
+   "fixture": "groups-5b",
+   "seat1": {
+    "hand": [
+     "Plains"
+    ],
+    "battlefield": [
+     "Game Preserve"
+    ],
+    "top": [
+     "Grizzly Bears"
+    ],
+    "fill": "Plains"
+   },
+   "seat2": {
+    "top": [
+     "Forest",
+     "Grizzly Bears"
+    ],
+    "fill": "Forest"
+   },
+   "maxTurn": 4,
+   "steps": [
+    {
+     "play": "Plains"
+    },
+    {
+     "pass": "turn"
+    },
+    {
+     "pass": "turn"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "move": "Library>Battlefield",
+    "moved": "*"
+   }
+  },
+  {
+   "group": "ZMALL:Library>Exile",
+   "card": "Paradigm Shift",
+   "fixture": "groups-5b",
+   "seat1": {
+    "hand": [
+     "Paradigm Shift"
+    ],
+    "battlefield": [
+     "Island",
+     "Island"
+    ],
+    "fill": "Island"
+   },
+   "steps": [
+    {
+     "cast": "Paradigm Shift"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "move": "Library>Exile"
+   }
+  },
+  {
+   "group": "ZMALL:Library>Graveyard",
+   "card": "Intuition",
+   "fixture": "groups-5b",
+   "seat1": {
+    "hand": [
+     "Intuition"
+    ],
+    "battlefield": [
+     "Island",
+     "Island",
+     "Island"
+    ],
+    "fill": "Island",
+    "deck": [
+     [
+      "Intuition",
+      1
+     ],
+     [
+      "Grizzly Bears",
+      4
+     ],
+     [
+      "Shock",
+      4
+     ],
+     [
+      "Island",
+      51
+     ]
+    ]
+   },
+   "steps": [
+    {
+     "cast": "Intuition"
+    },
+    {
+     "shoot": "question"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "move": "Library>Graveyard"
+   }
+  },
+  {
+   "group": "ZMALL:Library>Hand",
+   "card": "Moonlight Bargain",
+   "fixture": "groups-5b",
+   "seat1": {
+    "hand": [
+     "Moonlight Bargain"
+    ],
+    "battlefield": [
+     "Swamp",
+     "Swamp",
+     "Swamp",
+     "Swamp",
+     "Swamp"
+    ],
+    "fill": "Swamp"
+   },
+   "steps": [
+    {
+     "cast": "Moonlight Bargain"
+    },
+    {
+     "shoot": "question"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "move": "Library>Hand",
+    "hidden": "seat2"
+   }
+  },
+  {
+   "group": "ZMALL:Library>Library",
+   "card": "Manifold Insights",
+   "fixture": "groups-5b",
+   "seat1": {
+    "hand": [
+     "Manifold Insights"
+    ],
+    "battlefield": [
+     "Island",
+     "Island",
+     "Island"
+    ],
+    "top": [
+     "Grizzly Bears",
+     "Shock",
+     "Opt"
+    ],
+    "fill": "Island"
+   },
+   "steps": [
+    {
+     "cast": "Manifold Insights"
+    },
+    {
+     "shoot": "question",
+     "seat": 2
+    },
+    {
+     "answer": "first",
+     "seat": 2
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "move": "Library>Library"
+   }
+  },
+  {
+   "group": "ZMALL:Several>Battlefield",
+   "card": "Random Encounter",
+   "fixture": "groups-5b",
+   "seat1": {
+    "hand": [
+     "Random Encounter"
+    ],
+    "battlefield": [
+     "Mountain",
+     "Mountain",
+     "Mountain",
+     "Mountain",
+     "Mountain",
+     "Mountain"
+    ],
+    "deck": [
+     [
+      "Random Encounter",
+      1
+     ],
+     [
+      "Mountain",
+      6
+     ],
+     [
+      "Grizzly Bears",
+      53
+     ]
+    ]
+   },
+   "steps": [
+    {
+     "cast": "Random Encounter"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "move": "Several>Battlefield",
+    "moved": "Grizzly Bears"
+   }
+  },
+  {
+   "group": "ZMALL:Several>Exile",
+   "card": "Identity Crisis",
+   "fixture": "groups-5b",
+   "seat1": {
+    "hand": [
+     "Identity Crisis"
+    ],
+    "battlefield": [
+     "Plains",
+     "Plains",
+     "Plains",
+     "Swamp",
+     "Swamp",
+     "Swamp"
+    ],
+    "fill": "Swamp"
+   },
+   "seat2": {
+    "hand": [
+     "Grizzly Bears"
+    ],
+    "fill": "Forest"
+   },
+   "steps": [
+    {
+     "cast": "Identity Crisis"
+    },
+    {
+     "target": "opponent"
+    },
+    {
+     "shoot": "target"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "move": "Several>Exile",
+    "moved": "Grizzly Bears"
+   }
+  },
+  {
+   "group": "ZMALL:Several>Hand",
+   "card": "Cantankerous Keepers",
+   "fixture": "groups-5b",
+   "seat1": {
+    "hand": [
+     "Cantankerous Keepers"
+    ],
+    "battlefield": [
+     "Forest",
+     "Forest",
+     "Forest",
+     "Forest",
+     "Forest",
+     "Forest"
+    ],
+    "deck": [
+     [
+      "Cantankerous Keepers",
+      1
+     ],
+     [
+      "Forest",
+      6
+     ],
+     [
+      "Llanowar Elves",
+      53
+     ]
+    ]
+   },
+   "steps": [
+    {
+     "cast": "Cantankerous Keepers"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "move": "Several>Hand",
+    "moved": "Llanowar Elves"
+   }
+  },
+  {
+   "group": "ZMALL:Several>Library",
+   "card": "Day's Undoing",
+   "fixture": "groups-5b",
+   "seat1": {
+    "hand": [
+     "Day's Undoing",
+     "Grizzly Bears"
+    ],
+    "battlefield": [
+     "Island",
+     "Island",
+     "Island"
+    ],
+    "fill": "Island"
+   },
+   "steps": [
+    {
+     "cast": "Day's Undoing"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "move": "Several>Library",
+    "moved": "*"
+   }
+  },
+  {
+   "group": "ZMALL:Stack>Exile",
+   "card": "Summary Dismissal",
+   "fixture": "groups-5b",
+   "seat1": {
+    "hand": [
+     "Shock"
+    ],
+    "battlefield": [
+     "Mountain"
+    ],
+    "fill": "Mountain"
+   },
+   "seat2": {
+    "hand": [
+     "Summary Dismissal"
+    ],
+    "battlefield": [
+     "Island",
+     "Island",
+     "Island",
+     "Island"
+    ],
+    "fill": "Island"
+   },
+   "steps": [
+    {
+     "cast": "Shock"
+    },
+    {
+     "target": "opponent"
+    },
+    {
+     "cast": "Summary Dismissal",
+     "seat": 2
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "move": "Stack>Exile",
+    "moved": "Shock"
+   }
+  }
+ ]
 }

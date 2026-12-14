@@ -70,11 +70,15 @@
    "reason": "no Lab corpus card; 4 groups; mana value 4",
    "spotChecks": [],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-5",
+    "recipe": "MECH:AdvanceCrank",
+    "witness": {
+     "type": "K",
+     "key": "stack",
+     "card": "Clock of DOOOOOOOOOOOOM!"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -99,11 +103,15 @@
     "Airbender's Reversal"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-5",
+    "recipe": "MECH:Airbend",
+    "witness": {
+     "type": "K",
+     "key": "stack+targets",
+     "card": "Airbending Lesson"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -128,11 +136,19 @@
     "Bolg of the North"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-5",
+    "recipe": "MECH:Amass",
+    "witness": {
+     "type": "F",
+     "key": "counters:P1P1",
+     "card": "Zombie Army Token",
+     "seats": [
+      1,
+      2
+     ]
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -150,17 +166,17 @@
   "MECH:AssembleContraption": {
    "bg": "BG-285",
    "name": "Named mechanic: Assemble a Contraption",
-   "representative": "Incite Insight",
-   "reason": "no Lab corpus card; 2 groups; mana value 2",
+   "representative": "Wrench-Rigger",
+   "reason": "the recipe's card",
    "spotChecks": [
     "Work a Double",
     "Steamflogger Service Rep"
    ],
    "machine": {
     "status": "PASS",
-    "source": "local",
-    "lab": "unset",
-    "recipe": null,
+    "source": "lab-recipe",
+    "lab": "groups-5",
+    "recipe": "MECH:AssembleContraption",
     "witness": {
      "type": "Q",
      "key": "chooseSprocket",
@@ -178,7 +194,7 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": " The recipe plays Wrench-Rigger (picked: Incite Insight)."
   },
   "MECH:Assimilate": {
    "bg": "BG-286",
@@ -190,11 +206,15 @@
     "Assimilation Assessor"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-5",
+    "recipe": "MECH:Assimilate",
+    "witness": {
+     "type": "K",
+     "key": "stack+targets",
+     "card": "Assimilate the Wounded"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -219,11 +239,15 @@
     "Balancing Act"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-5",
+    "recipe": "MECH:Balance",
+    "witness": {
+     "type": "Q",
+     "key": "choosePermanentsToSacrifice",
+     "card": "Balance"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -248,11 +272,15 @@
     "Chaos Spewer"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-5",
+    "recipe": "MECH:Blight",
+    "witness": {
+     "type": "Q",
+     "key": "chooseSingleEntityForEffect",
+     "card": "Grizzly Bears"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -301,9 +329,9 @@
    "spotChecks": [],
    "machine": {
     "status": "PASS",
-    "source": "local",
-    "lab": "unset",
-    "recipe": null,
+    "source": "lab-recipe",
+    "lab": "groups-5",
+    "recipe": "MECH:ChooseSector",
     "witness": {
      "type": "Q",
      "key": "chooseSector",
@@ -330,11 +358,16 @@
    "reason": "no Lab corpus card; 11 groups; mana value 0",
    "spotChecks": [],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-5",
+    "recipe": "MECH:ClaimThePrize",
+    "witness": {
+     "type": "M",
+     "key": "Battlefield>other",
+     "card": "Pick-a-Beeble",
+     "note": "co-occurrence: a card moved this way in a game where this card was played"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -359,11 +392,15 @@
     "Change of Plans"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-5",
+    "recipe": "MECH:Connive",
+    "witness": {
+     "type": "Q",
+     "key": "chooseEntitiesForEffect",
+     "card": "Raffine, Scheming Seer"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -388,11 +425,15 @@
     "Ellie and Alan, Paleontologists"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-5",
+    "recipe": "MECH:Discover",
+    "witness": {
+     "type": "Q",
+     "key": "confirmAction",
+     "card": "Geological Appraiser"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -417,11 +458,15 @@
     "Ishkanah, Broodmother"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-5",
+    "recipe": "MECH:Draft",
+    "witness": {
+     "type": "Q",
+     "key": "chooseSingleEntityForEffect",
+     "card": "Cursebound Witch"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -446,11 +491,19 @@
     "Earthshape"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-5",
+    "recipe": "MECH:Earthbend",
+    "witness": {
+     "type": "F",
+     "key": "counters:P1P1",
+     "card": "Forest",
+     "seats": [
+      1,
+      2
+     ]
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -475,11 +528,15 @@
     "No Admittance"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-5",
+    "recipe": "MECH:Empower",
+    "witness": {
+     "type": "Q",
+     "key": "chooseSingleEntityForEffect",
+     "card": "Jace Token"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -504,11 +561,15 @@
     "Krumar Initiate"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-5",
+    "recipe": "MECH:Endure",
+    "witness": {
+     "type": "Q",
+     "key": "confirmAction",
+     "card": "Dusyut Earthcarver"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -532,11 +593,15 @@
     "High Fae Prankster"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-5",
+    "recipe": "MECH:ExchangePower",
+    "witness": {
+     "type": "K",
+     "key": "stack+targets",
+     "card": "Serene Master"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -587,11 +652,15 @@
     "Over the Edge"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-5",
+    "recipe": "MECH:Explore",
+    "witness": {
+     "type": "Q",
+     "key": "confirmAction",
+     "card": "Merfolk Branchwalker"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -615,11 +684,15 @@
     "Chaos Orb"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-5",
+    "recipe": "MECH:FlipOntoBattlefield",
+    "witness": {
+     "type": "K",
+     "key": "stack",
+     "card": "Falling Star"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -644,11 +717,15 @@
     "Grave Expectations"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-5",
+    "recipe": "MECH:Heist",
+    "witness": {
+     "type": "Q",
+     "key": "chooseSingleEntityForEffect",
+     "card": "Polterheist"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -673,11 +750,19 @@
     "Norn's Inquisitor"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-5",
+    "recipe": "MECH:Incubate",
+    "witness": {
+     "type": "F",
+     "key": "counters:P1P1",
+     "card": "Incubator Token",
+     "seats": [
+      1,
+      2
+     ]
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -702,11 +787,19 @@
     "Lavinia, Foil to Conspiracy"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-5",
+    "recipe": "MECH:Investigate",
+    "witness": {
+     "type": "F",
+     "key": "token",
+     "card": "Clue Token",
+     "seats": [
+      1,
+      2
+     ]
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -731,11 +824,15 @@
     "Academic Dispute"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-5",
+    "recipe": "MECH:Learn",
+    "witness": {
+     "type": "Q",
+     "key": "chooseSingleEntityForEffect",
+     "card": "Professor of Symbology"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -760,11 +857,15 @@
     "Infestation"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-5",
+    "recipe": "MECH:MakeCard",
+    "witness": {
+     "type": "K",
+     "key": "stack",
+     "card": "Booster Tutor"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -789,11 +890,15 @@
     "Petting Zookeeper"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-5",
+    "recipe": "MECH:OpenAttraction",
+    "witness": {
+     "type": "K",
+     "key": "stack",
+     "card": "Step Right Up"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -870,11 +975,15 @@
     "The Mountain-king's Return"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-5",
+    "recipe": "MECH:Recruit",
+    "witness": {
+     "type": "Q",
+     "key": "chooseEntitiesForEffect",
+     "card": "Lake-town Lookout"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -951,11 +1060,15 @@
     "Yuan-Ti Scaleshield"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-5",
+    "recipe": "MECH:Seek",
+    "witness": {
+     "type": "Q",
+     "key": "chooseSingleEntityForEffect",
+     "card": "Seek New Knowledge"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -1007,13 +1120,13 @@
    ],
    "machine": {
     "status": "PASS",
-    "source": "local",
-    "lab": "you-choose",
-    "recipe": null,
+    "source": "lab-recipe",
+    "lab": "groups-5",
+    "recipe": "MECH:UnlockDoor",
     "witness": {
      "type": "Q",
      "key": "chooseSingleCardState",
-     "card": "Keys to the House"
+     "card": "Ghostly Keybearer"
     },
     "ciRun": null,
     "e2e": null
@@ -1062,11 +1175,16 @@
    "reason": "no Lab corpus card; 12 groups; mana value 6",
    "spotChecks": [],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-5",
+    "recipe": "ZM:Battlefield>Command",
+    "witness": {
+     "type": "M",
+     "key": "Battlefield>Command",
+     "card": "Hellkite Courser",
+     "note": "co-occurrence: a card moved this way in a game where this card was played"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -1091,11 +1209,16 @@
     "Xho Cai, Flickering Talon"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-5",
+    "recipe": "ZM:Battlefield>Exile",
+    "witness": {
+     "type": "M",
+     "key": "Battlefield>Exile",
+     "card": "Council's Judgment",
+     "note": "co-occurrence: a card moved this way in a game where this card was played"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -1146,11 +1269,15 @@
     "Storm of Forms"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-5",
+    "recipe": "ZM:Battlefield>Hand",
+    "witness": {
+     "type": "K",
+     "key": "stack+targets",
+     "card": "Capsize"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -1175,11 +1302,15 @@
     "Soaring Hope"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-5",
+    "recipe": "ZM:Battlefield>Library",
+    "witness": {
+     "type": "K",
+     "key": "stack+targets",
+     "card": "Mystic Repeal"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -1204,11 +1335,16 @@
     "Chief Montgomery Scott"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-5",
+    "recipe": "ZM:Chosen>Battlefield",
+    "witness": {
+     "type": "M",
+     "key": "Graveyard>Battlefield",
+     "card": "Kaya's Ghostform",
+     "note": "co-occurrence: a card moved this way in a game where this card was played"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -1230,11 +1366,15 @@
    "reason": "no Lab corpus card; 7 groups; mana value 3",
    "spotChecks": [],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-5",
+    "recipe": "ZM:Chosen>Exile",
+    "witness": {
+     "type": "K",
+     "key": "stack+targets",
+     "card": "Suspend Aggression"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -1256,11 +1396,15 @@
    "reason": "no Lab corpus card; 3 groups; mana value 3",
    "spotChecks": [],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-5",
+    "recipe": "ZM:Chosen>Hand",
+    "witness": {
+     "type": "K",
+     "key": "stack+targets",
+     "card": "Venser's Diffusion"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -1278,18 +1422,23 @@
   "ZM:Chosen>Library": {
    "bg": "BG-325",
    "name": "Move chosen cards: a card the effect names to library",
-   "representative": "Bringer of Green Zenith's Twilight",
-   "reason": "no Lab corpus card; 5 groups; mana value 2",
+   "representative": "Saiba Syphoner",
+   "reason": "the recipe's card",
    "spotChecks": [
     "Underdark Rift",
     "God-Eternal Bontu"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-5",
+    "recipe": "ZM:Chosen>Library",
+    "witness": {
+     "type": "M",
+     "key": "Battlefield>Library",
+     "card": "Shock",
+     "note": "co-occurrence: a card moved this way in a game where this card was played"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -1302,22 +1451,27 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": " The recipe plays Saiba Syphoner (picked: Bringer of Green Zenith's Twilight)."
   },
   "ZM:Command>Battlefield": {
    "bg": "BG-326",
    "name": "Move chosen cards: command to battlefield",
-   "representative": "Derevi, Empyrial Tactician",
-   "reason": "no Lab corpus card; 10 groups; mana value 3",
+   "representative": "Hellkite Courser",
+   "reason": "the recipe's card",
    "spotChecks": [
     "Hellkite Courser"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-5",
+    "recipe": "ZM:Command>Battlefield",
+    "witness": {
+     "type": "M",
+     "key": "Command>Battlefield",
+     "card": "Hellkite Courser",
+     "note": "co-occurrence: a card moved this way in a game where this card was played"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -1330,7 +1484,7 @@
    "proposedDisposition": "run-first",
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": " The recipe plays Hellkite Courser (picked: Derevi, Empyrial Tactician)."
   },
   "ZM:Command>Exile": {
    "bg": "BG-327",
@@ -1342,11 +1496,16 @@
     "Trench Behemoth"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-5",
+    "recipe": "ZM:Command>Exile",
+    "witness": {
+     "type": "M",
+     "key": "Battlefield>Exile",
+     "card": "Palace Jailer",
+     "note": "co-occurrence: a card moved this way in a game where this card was played"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -1371,11 +1530,16 @@
     "Road of Return"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-5",
+    "recipe": "ZM:Command>Hand",
+    "witness": {
+     "type": "M",
+     "key": "Command>Hand",
+     "card": "Command Beacon",
+     "note": "co-occurrence: a card moved this way in a game where this card was played"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -1393,18 +1557,23 @@
   "ZM:Exile>Battlefield": {
    "bg": "BG-329",
    "name": "Move chosen cards: exile to battlefield",
-   "representative": "Living Death",
-   "reason": "Lab corpus card; 5 groups; mana value 5",
+   "representative": "Flickerwisp",
+   "reason": "the recipe's card",
    "spotChecks": [
     "Roll-Roll-Roll-Roll",
     "Housemeld"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-5",
+    "recipe": "ZM:Exile>Battlefield",
+    "witness": {
+     "type": "M",
+     "key": "Exile>Battlefield",
+     "card": "Flickerwisp",
+     "note": "co-occurrence: a card moved this way in a game where this card was played"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -1417,7 +1586,7 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": " The recipe plays Flickerwisp (picked: Living Death)."
   },
   "ZM:Exile>Graveyard": {
    "bg": "BG-330",
@@ -1429,11 +1598,15 @@
     "Hostile Negotiations"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-5",
+    "recipe": "ZM:Exile>Graveyard",
+    "witness": {
+     "type": "K",
+     "key": "stack+targets",
+     "card": "Pull from Eternity"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -1451,18 +1624,23 @@
   "ZM:Exile>Hand": {
    "bg": "BG-331",
    "name": "Move chosen cards: exile to hand",
-   "representative": "Runic Repetition",
-   "reason": "no Lab corpus card; 3 groups; mana value 3",
+   "representative": "Distant Memories",
+   "reason": "the recipe's card",
    "spotChecks": [
     "Ugin, the Ineffable",
     "Frogkin Kidnapper"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-5",
+    "recipe": "ZM:Exile>Hand",
+    "witness": {
+     "type": "M",
+     "key": "Exile>Hand",
+     "card": "Distant Memories",
+     "note": "co-occurrence: a card moved this way in a game where this card was played"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -1475,7 +1653,7 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": " The recipe plays Distant Memories (picked: Runic Repetition)."
   },
   "ZM:Exile>Library": {
    "bg": "BG-332",
@@ -1487,11 +1665,15 @@
     "Storybook Ride"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-5",
+    "recipe": "ZM:Exile>Library",
+    "witness": {
+     "type": "K",
+     "key": "stack+targets",
+     "card": "Riftsweeper"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -1516,11 +1698,15 @@
     "Myojin of Night's Reach and Grim Betrayal"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-5",
+    "recipe": "ZM:Graveyard>Battlefield",
+    "witness": {
+     "type": "K",
+     "key": "stack+targets",
+     "card": "Reanimate"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -1538,18 +1724,22 @@
   "ZM:Graveyard>Exile": {
    "bg": "BG-334",
    "name": "Move chosen cards: graveyard to exile",
-   "representative": "Dawnhand Dissident",
-   "reason": "Lab corpus card; 7 groups; mana value 1",
+   "representative": "Coffin Purge",
+   "reason": "the recipe's card",
    "spotChecks": [
     "Nashi, Moon's Legacy",
     "Tasha, the Witch Queen"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-5",
+    "recipe": "ZM:Graveyard>Exile",
+    "witness": {
+     "type": "K",
+     "key": "stack+targets",
+     "card": "Coffin Purge"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -1562,23 +1752,27 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": " The recipe plays Coffin Purge (picked: Dawnhand Dissident)."
   },
   "ZM:Graveyard>Hand": {
    "bg": "BG-335",
    "name": "Move chosen cards: graveyard to hand",
-   "representative": "Den Protector",
-   "reason": "Lab corpus card; 6 groups; mana value 2",
+   "representative": "Gravedigger",
+   "reason": "the recipe's card",
    "spotChecks": [
     "Vineweft",
     "Verdant Eidolon"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-5",
+    "recipe": "ZM:Graveyard>Hand",
+    "witness": {
+     "type": "K",
+     "key": "stack+targets",
+     "card": "Gravedigger"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -1591,7 +1785,7 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": " The recipe plays Gravedigger (picked: Den Protector)."
   },
   "ZM:Graveyard>Library": {
    "bg": "BG-336",
@@ -1603,11 +1797,15 @@
     "Meldweb Curator"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-5",
+    "recipe": "ZM:Graveyard>Library",
+    "witness": {
+     "type": "K",
+     "key": "stack+targets",
+     "card": "False Mourning"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -1625,18 +1823,23 @@
   "ZM:Hand>Battlefield": {
    "bg": "BG-337",
    "name": "Move chosen cards: hand to battlefield",
-   "representative": "Leyline of the Void",
-   "reason": "Lab corpus card; 6 groups; mana value 4",
+   "representative": "Elvish Pioneer",
+   "reason": "the recipe's card",
    "spotChecks": [
     "Retraced Image",
     "The Ur-Dragon"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-5",
+    "recipe": "ZM:Hand>Battlefield",
+    "witness": {
+     "type": "M",
+     "key": "Hand>Battlefield",
+     "card": "Elvish Pioneer",
+     "note": "co-occurrence: a card moved this way in a game where this card was played"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -1649,7 +1852,7 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": " The recipe plays Elvish Pioneer (picked: Leyline of the Void)."
   },
   "ZM:Hand>Command": {
    "bg": "BG-338",
@@ -1658,11 +1861,16 @@
    "reason": "no Lab corpus card; 9 groups; mana value 4",
    "spotChecks": [],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-5",
+    "recipe": "ZM:Hand>Command",
+    "witness": {
+     "type": "M",
+     "key": "Hand>Command",
+     "card": "Join the Group",
+     "note": "co-occurrence: a card moved this way in a game where this card was played"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -1680,18 +1888,23 @@
   "ZM:Hand>Exile": {
    "bg": "BG-339",
    "name": "Move chosen cards: hand to exile",
-   "representative": "Karn Liberated",
-   "reason": "Lab corpus card; 9 groups; mana value 7",
+   "representative": "Chrome Mox",
+   "reason": "the recipe's card",
    "spotChecks": [
     "Slaughter Games",
     "Grizzled Huntmaster"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-5",
+    "recipe": "ZM:Hand>Exile",
+    "witness": {
+     "type": "M",
+     "key": "Hand>Exile",
+     "card": "Chrome Mox",
+     "note": "co-occurrence: a card moved this way in a game where this card was played"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -1704,7 +1917,7 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": " The recipe plays Chrome Mox (picked: Karn Liberated)."
   },
   "ZM:Hand>Graveyard": {
    "bg": "BG-340",
@@ -1716,11 +1929,16 @@
     "Sarevok the Usurper"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-5",
+    "recipe": "ZM:Hand>Graveyard",
+    "witness": {
+     "type": "M",
+     "key": "Hand>Graveyard",
+     "card": "Song of Seasons",
+     "note": "co-occurrence: a card moved this way in a game where this card was played"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -1742,10 +1960,10 @@
    "reason": "no Lab corpus card; 9 groups; mana value 7",
    "spotChecks": [],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
+    "status": "FAIL",
+    "source": "lab-recipe",
+    "lab": "groups-5",
+    "recipe": "ZM:Hand>Hand",
     "witness": null,
     "ciRun": null,
     "e2e": null
@@ -1772,9 +1990,9 @@
    ],
    "machine": {
     "status": "PASS",
-    "source": "local",
-    "lab": "card-trays",
-    "recipe": null,
+    "source": "lab-recipe",
+    "lab": "groups-5",
+    "recipe": "ZM:Hand>Library",
     "witness": {
      "type": "Q",
      "key": "orderMoveToZoneList",
@@ -1849,18 +2067,23 @@
   "ZM:Library>Battlefield": {
    "bg": "BG-345",
    "name": "Move chosen cards: library to battlefield",
-   "representative": "Roamer's Routine",
-   "reason": "Lab corpus card; 4 groups; mana value 3",
+   "representative": "Evolving Wilds",
+   "reason": "the recipe's card",
    "spotChecks": [
     "Rocco, Cabaretti Caterer",
     "Fugitive of the Judoon"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-5",
+    "recipe": "ZM:Library>Battlefield",
+    "witness": {
+     "type": "M",
+     "key": "Library>Battlefield",
+     "card": "Evolving Wilds",
+     "note": "co-occurrence: a card moved this way in a game where this card was played"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -1873,7 +2096,7 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": " The recipe plays Evolving Wilds (picked: Roamer's Routine)."
   },
   "ZM:Library>Exile": {
    "bg": "BG-346",
@@ -1885,11 +2108,16 @@
     "Cranial Extraction"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-5",
+    "recipe": "ZM:Library>Exile",
+    "witness": {
+     "type": "M",
+     "key": "Library>Exile",
+     "card": "Bitter Ordeal",
+     "note": "co-occurrence: a card moved this way in a game where this card was played"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -1914,11 +2142,16 @@
     "Steam Augury"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-5",
+    "recipe": "ZM:Library>Graveyard",
+    "witness": {
+     "type": "M",
+     "key": "Library>Graveyard",
+     "card": "Entomb",
+     "note": "co-occurrence: a card moved this way in a game where this card was played"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -1943,11 +2176,16 @@
     "Central Elevator"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-5",
+    "recipe": "ZM:Library>Hand",
+    "witness": {
+     "type": "M",
+     "key": "Library>Hand",
+     "card": "Demonic Tutor",
+     "note": "co-occurrence: a card moved this way in a game where this card was played"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -1965,18 +2203,23 @@
   "ZM:Library>Library": {
    "bg": "BG-349",
    "name": "Move chosen cards: library to library",
-   "representative": "Enlightened Tutor",
-   "reason": "no Lab corpus card; 3 groups; mana value 1",
+   "representative": "Mystical Tutor",
+   "reason": "the recipe's card",
    "spotChecks": [
     "Gifts Ungiven",
     "Sterling Grove"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-5",
+    "recipe": "ZM:Library>Library",
+    "witness": {
+     "type": "M",
+     "key": "Library>Library",
+     "card": "Mystical Tutor",
+     "note": "co-occurrence: a card moved this way in a game where this card was played"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -1989,23 +2232,27 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": " The recipe plays Mystical Tutor (picked: Enlightened Tutor)."
   },
   "ZM:Several>Battlefield": {
    "bg": "BG-350",
    "name": "Move chosen cards: several zones to battlefield",
-   "representative": "The Mind Stone",
-   "reason": "Lab corpus card; 11 groups; mana value 2",
+   "representative": "Cloudshift",
+   "reason": "the recipe's card",
    "spotChecks": [
     "Emiel the Blessed",
     "Illusionist's Stratagem"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-5",
+    "recipe": "ZM:Several>Battlefield",
+    "witness": {
+     "type": "K",
+     "key": "stack+targets",
+     "card": "Cloudshift"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -2018,7 +2265,7 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": " The recipe plays Cloudshift (picked: The Mind Stone)."
   },
   "ZM:Several>Exile": {
    "bg": "BG-351",
@@ -2030,11 +2277,16 @@
     "Vren, the Relentless"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-5",
+    "recipe": "ZM:Several>Exile",
+    "witness": {
+     "type": "M",
+     "key": "Graveyard>Exile",
+     "card": "Rest in Peace",
+     "note": "co-occurrence: a card moved this way in a game where this card was played"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -2052,18 +2304,23 @@
   "ZM:Several>Graveyard": {
    "bg": "BG-352",
    "name": "Move chosen cards: several zones to graveyard",
-   "representative": "Frankenstein's Monster",
-   "reason": "no Lab corpus card; 7 groups; mana value 2",
+   "representative": "Mox Diamond",
+   "reason": "the recipe's card",
    "spotChecks": [
     "Balduvian Trading Post",
     "Tempest Efreet"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-5",
+    "recipe": "ZM:Several>Graveyard",
+    "witness": {
+     "type": "M",
+     "key": "Stack>Graveyard",
+     "card": "Mox Diamond",
+     "note": "co-occurrence: a card moved this way in a game where this card was played"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -2076,7 +2333,7 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": " The recipe plays Mox Diamond (picked: Frankenstein's Monster)."
   },
   "ZM:Several>Hand": {
    "bg": "BG-353",
@@ -2088,11 +2345,15 @@
     "Fallaji Archaeologist"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-5",
+    "recipe": "ZM:Several>Hand",
+    "witness": {
+     "type": "K",
+     "key": "stack+targets",
+     "card": "Unsubstantiate"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -2117,11 +2378,15 @@
     "Progenitus"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-5",
+    "recipe": "ZM:Several>Library",
+    "witness": {
+     "type": "K",
+     "key": "stack+targets",
+     "card": "Commit"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -2225,18 +2490,23 @@
   "ZM:Stack>Exile": {
    "bg": "BG-358",
    "name": "Move chosen cards: stack to exile",
-   "representative": "Expropriate",
-   "reason": "Lab corpus card; 6 groups; mana value 9",
+   "representative": "Teferi's Protection",
+   "reason": "the recipe's card",
    "spotChecks": [
     "Praetor's Counsel",
     "Rousing Refrain"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-5",
+    "recipe": "ZM:Stack>Exile",
+    "witness": {
+     "type": "M",
+     "key": "Stack>Exile",
+     "card": "Teferi's Protection",
+     "note": "co-occurrence: a card moved this way in a game where this card was played"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -2249,23 +2519,28 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": " The recipe plays Teferi's Protection (picked: Expropriate)."
   },
   "ZM:Stack>Hand": {
    "bg": "BG-359",
    "name": "Move chosen cards: stack to hand",
-   "representative": "Krark, the Thumbless",
-   "reason": "Lab corpus card; 6 groups; mana value 2",
+   "representative": "Petals of Insight",
+   "reason": "the recipe's card",
    "spotChecks": [
     "Pulse of the Forge",
     "Obscura Interceptor"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-5",
+    "recipe": "ZM:Stack>Hand",
+    "witness": {
+     "type": "M",
+     "key": "Stack>Hand",
+     "card": "Petals of Insight",
+     "note": "co-occurrence: a card moved this way in a game where this card was played"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -2278,23 +2553,28 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": " The recipe plays Petals of Insight (picked: Krark, the Thumbless)."
   },
   "ZM:Stack>Library": {
    "bg": "BG-360",
    "name": "Move chosen cards: stack to library",
-   "representative": "Sanguine Sacrament",
-   "reason": "no Lab corpus card; 3 groups; mana value 2",
+   "representative": "Green Sun's Zenith",
+   "reason": "the recipe's card",
    "spotChecks": [
     "Beacon of Creation",
     "Subtlety"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-5",
+    "recipe": "ZM:Stack>Library",
+    "witness": {
+     "type": "M",
+     "key": "Stack>Library",
+     "card": "Green Sun's Zenith",
+     "note": "co-occurrence: a card moved this way in a game where this card was played"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -2307,7 +2587,7 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": " The recipe plays Green Sun's Zenith (picked: Sanguine Sacrament)."
   },
   "ZMALL:Ante>Graveyard": {
    "bg": "BG-361",
@@ -2342,11 +2622,15 @@
    "reason": "no Lab corpus card; 4 groups; mana value 3",
    "spotChecks": [],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-5",
+    "recipe": "ZMALL:Battlefield>Command",
+    "witness": {
+     "type": "K",
+     "key": "stack+targets",
+     "card": "Leadership Vacuum"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -2371,11 +2655,16 @@
     "Angel of Glory's Rise"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-5",
+    "recipe": "ZMALL:Battlefield>Exile",
+    "witness": {
+     "type": "M",
+     "key": "Battlefield>Exile",
+     "card": "Ravnica at War",
+     "note": "co-occurrence: a card moved this way in a game where this card was played"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -2400,11 +2689,16 @@
     "Time of Ice"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-5",
+    "recipe": "ZMALL:Battlefield>Hand",
+    "witness": {
+     "type": "M",
+     "key": "Battlefield>Hand",
+     "card": "Crush of Tentacles",
+     "note": "co-occurrence: a card moved this way in a game where this card was played"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -2429,11 +2723,16 @@
     "Collision of Realms"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-5",
+    "recipe": "ZMALL:Battlefield>Library",
+    "witness": {
+     "type": "M",
+     "key": "Battlefield>Library",
+     "card": "Harmonic Convergence",
+     "note": "co-occurrence: a card moved this way in a game where this card was played"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -2455,11 +2754,16 @@
    "reason": "no Lab corpus card; 8 groups; mana value 5",
    "spotChecks": [],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-5",
+    "recipe": "ZMALL:Command>Battlefield",
+    "witness": {
+     "type": "M",
+     "key": "Command>Battlefield",
+     "card": "Tevesh Szat, Doom of Fools",
+     "note": "co-occurrence: a card moved this way in a game where this card was played"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -2503,18 +2807,23 @@
   "ZMALL:Exile>Battlefield": {
    "bg": "BG-368",
    "name": "Move every card of a kind: exile to battlefield",
-   "representative": "Karn Liberated",
-   "reason": "Lab corpus card; 9 groups; mana value 7",
+   "representative": "Faceless Butcher",
+   "reason": "the recipe's card",
    "spotChecks": [
     "Portcullis",
     "Underworld Sentinel"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-5",
+    "recipe": "ZMALL:Exile>Battlefield",
+    "witness": {
+     "type": "M",
+     "key": "Exile>Battlefield",
+     "card": "Faceless Butcher",
+     "note": "co-occurrence: a card moved this way in a game where this card was played"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -2527,7 +2836,7 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": " The recipe plays Faceless Butcher (picked: Karn Liberated)."
   },
   "ZMALL:Exile>Graveyard": {
    "bg": "BG-369",
@@ -2539,11 +2848,16 @@
     "Valakut Exploration"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-5",
+    "recipe": "ZMALL:Exile>Graveyard",
+    "witness": {
+     "type": "M",
+     "key": "Exile>Graveyard",
+     "card": "Epic Experiment",
+     "note": "co-occurrence: a card moved this way in a game where this card was played"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -2568,10 +2882,10 @@
     "Fear of Abduction"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
+    "status": "FAIL",
+    "source": "lab-recipe",
+    "lab": "groups-5",
+    "recipe": "ZMALL:Exile>Hand",
     "witness": null,
     "ciRun": null,
     "e2e": null
@@ -2597,11 +2911,16 @@
     "The Day of the Doctor"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-5",
+    "recipe": "ZMALL:Exile>Library",
+    "witness": {
+     "type": "M",
+     "key": "Exile>Library",
+     "card": "Collected Conjuring",
+     "note": "co-occurrence: a card moved this way in a game where this card was played"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -2619,18 +2938,23 @@
   "ZMALL:Graveyard>Battlefield": {
    "bg": "BG-372",
    "name": "Move every card of a kind: graveyard to battlefield",
-   "representative": "Planar Birth",
-   "reason": "no Lab corpus card; 2 groups; mana value 2",
+   "representative": "Myr Servitor",
+   "reason": "the recipe's card",
    "spotChecks": [
     "Hedge Shredder",
     "Titania, Voice of Gaea"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-5",
+    "recipe": "ZMALL:Graveyard>Battlefield",
+    "witness": {
+     "type": "M",
+     "key": "Graveyard>Battlefield",
+     "card": "Myr Servitor",
+     "note": "co-occurrence: a card moved this way in a game where this card was played"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -2643,7 +2967,7 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": " The recipe plays Myr Servitor (picked: Planar Birth)."
   },
   "ZMALL:Graveyard>Exile": {
    "bg": "BG-373",
@@ -2655,11 +2979,16 @@
     "Rakdos Charm"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-5",
+    "recipe": "ZMALL:Graveyard>Exile",
+    "witness": {
+     "type": "M",
+     "key": "Graveyard>Exile",
+     "card": "Living Death",
+     "note": "co-occurrence: a card moved this way in a game where this card was played"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -2677,18 +3006,23 @@
   "ZMALL:Graveyard>Hand": {
    "bg": "BG-374",
    "name": "Move every card of a kind: graveyard to hand",
-   "representative": "Shadow of the Grave",
-   "reason": "no Lab corpus card; 2 groups; mana value 2",
+   "representative": "Creeping Renaissance",
+   "reason": "the recipe's card",
    "spotChecks": [
     "Metallurgic Summonings",
     "Creeping Renaissance"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-5",
+    "recipe": "ZMALL:Graveyard>Hand",
+    "witness": {
+     "type": "M",
+     "key": "Graveyard>Hand",
+     "card": "Creeping Renaissance",
+     "note": "co-occurrence: a card moved this way in a game where this card was played"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -2701,23 +3035,28 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": " The recipe plays Creeping Renaissance (picked: Shadow of the Grave)."
   },
   "ZMALL:Graveyard>Library": {
    "bg": "BG-375",
    "name": "Move every card of a kind: graveyard to library",
-   "representative": "Mnemonic Nexus",
-   "reason": "no Lab corpus card; 2 groups; mana value 4",
+   "representative": "Elixir of Immortality",
+   "reason": "the recipe's card",
    "spotChecks": [
     "Lich's Mirror",
     "Primal Command"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-5",
+    "recipe": "ZMALL:Graveyard>Library",
+    "witness": {
+     "type": "M",
+     "key": "Graveyard>Library",
+     "card": "Elixir of Immortality",
+     "note": "co-occurrence: a card moved this way in a game where this card was played"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -2730,7 +3069,7 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": " The recipe plays Elixir of Immortality (picked: Mnemonic Nexus)."
   },
   "ZMALL:Hand>Battlefield": {
    "bg": "BG-376",
@@ -2741,11 +3080,16 @@
     "Stronghold Gambit"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-5",
+    "recipe": "ZMALL:Hand>Battlefield",
+    "witness": {
+     "type": "M",
+     "key": "Hand>Battlefield",
+     "card": "Manabond",
+     "note": "co-occurrence: a card moved this way in a game where this card was played"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -2763,18 +3107,23 @@
   "ZMALL:Hand>Exile": {
    "bg": "BG-377",
    "name": "Move every card of a kind: hand to exile",
-   "representative": "Hour of Glory",
-   "reason": "no Lab corpus card; 5 groups; mana value 4",
+   "representative": "Memory Jar",
+   "reason": "the recipe's card",
    "spotChecks": [
     "Magus of the Jar",
     "Invasion of Kaldheim"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-5",
+    "recipe": "ZMALL:Hand>Exile",
+    "witness": {
+     "type": "M",
+     "key": "Hand>Exile",
+     "card": "Memory Jar",
+     "note": "co-occurrence: a card moved this way in a game where this card was played"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -2787,7 +3136,7 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": " The recipe plays Memory Jar (picked: Hour of Glory)."
   },
   "ZMALL:Hand>Graveyard": {
    "bg": "BG-378",
@@ -2796,11 +3145,16 @@
    "reason": "no Lab corpus card; 5 groups; mana value 7",
    "spotChecks": [],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-5",
+    "recipe": "ZMALL:Hand>Graveyard",
+    "witness": {
+     "type": "M",
+     "key": "Hand>Graveyard",
+     "card": "Harness Infinity",
+     "note": "co-occurrence: a card moved this way in a game where this card was played"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -2825,11 +3179,16 @@
     "Arjun, the Shifting Flame"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-5",
+    "recipe": "ZMALL:Hand>Library",
+    "witness": {
+     "type": "M",
+     "key": "Hand>Library",
+     "card": "Winds of Change",
+     "note": "co-occurrence: a card moved this way in a game where this card was played"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -2854,11 +3213,16 @@
     "Glimpse of Tomorrow"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-5",
+    "recipe": "ZMALL:Library>Battlefield",
+    "witness": {
+     "type": "M",
+     "key": "Library>Battlefield",
+     "card": "Game Preserve",
+     "note": "co-occurrence: a card moved this way in a game where this card was played"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -2883,11 +3247,16 @@
     "Inverter of Truth"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-5",
+    "recipe": "ZMALL:Library>Exile",
+    "witness": {
+     "type": "M",
+     "key": "Library>Exile",
+     "card": "Paradigm Shift",
+     "note": "co-occurrence: a card moved this way in a game where this card was played"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -2905,18 +3274,23 @@
   "ZMALL:Library>Graveyard": {
    "bg": "BG-382",
    "name": "Move every card of a kind: library to graveyard",
-   "representative": "Morality Shift",
-   "reason": "no Lab corpus card; 4 groups; mana value 7",
+   "representative": "Intuition",
+   "reason": "the recipe's card",
    "spotChecks": [
     "Riddles in the Dark",
     "Intuition"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-5",
+    "recipe": "ZMALL:Library>Graveyard",
+    "witness": {
+     "type": "M",
+     "key": "Library>Graveyard",
+     "card": "Intuition",
+     "note": "co-occurrence: a card moved this way in a game where this card was played"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -2929,7 +3303,7 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": " The recipe plays Intuition (picked: Morality Shift)."
   },
   "ZMALL:Library>Hand": {
    "bg": "BG-383",
@@ -2941,11 +3315,16 @@
     "Threats Undetected"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-5",
+    "recipe": "ZMALL:Library>Hand",
+    "witness": {
+     "type": "M",
+     "key": "Library>Hand",
+     "card": "Moonlight Bargain",
+     "note": "co-occurrence: a card moved this way in a game where this card was played"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -2963,21 +3342,22 @@
   "ZMALL:Library>Library": {
    "bg": "BG-384",
    "name": "Move every card of a kind: library to library",
-   "representative": "Aetherworks Marvel",
-   "reason": "Lab corpus card; 11 groups; mana value 4",
+   "representative": "Manifold Insights",
+   "reason": "the recipe's card",
    "spotChecks": [
     "Treasure Keeper",
     "Whiskervale Forerunner"
    ],
    "machine": {
     "status": "PASS",
-    "source": "local",
-    "lab": "tracked-state",
-    "recipe": null,
+    "source": "lab-recipe",
+    "lab": "groups-5",
+    "recipe": "ZMALL:Library>Library",
     "witness": {
-     "type": "R",
-     "key": "SEARCH",
-     "card": "Aetherworks Marvel"
+     "type": "M",
+     "key": "Library>Library",
+     "card": "Manifold Insights",
+     "note": "co-occurrence: a card moved this way in a game where this card was played"
     },
     "ciRun": null,
     "e2e": null
@@ -2991,7 +3371,7 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": " The recipe plays Manifold Insights (picked: Aetherworks Marvel)."
   },
   "ZMALL:Several>Battlefield": {
    "bg": "BG-385",
@@ -3000,11 +3380,16 @@
    "reason": "no Lab corpus card; 11 groups; mana value 6",
    "spotChecks": [],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-5",
+    "recipe": "ZMALL:Several>Battlefield",
+    "witness": {
+     "type": "M",
+     "key": "Graveyard>Battlefield",
+     "card": "Random Encounter",
+     "note": "co-occurrence: a card moved this way in a game where this card was played"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -3029,11 +3414,16 @@
     "Doomsday"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-5",
+    "recipe": "ZMALL:Several>Exile",
+    "witness": {
+     "type": "M",
+     "key": "Hand>Exile",
+     "card": "Identity Crisis",
+     "note": "co-occurrence: a card moved this way in a game where this card was played"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -3058,11 +3448,16 @@
     "Grub's Command"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-5",
+    "recipe": "ZMALL:Several>Hand",
+    "witness": {
+     "type": "M",
+     "key": "Graveyard>Hand",
+     "card": "Cantankerous Keepers",
+     "note": "co-occurrence: a card moved this way in a game where this card was played"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -3080,18 +3475,23 @@
   "ZMALL:Several>Library": {
    "bg": "BG-388",
    "name": "Move every card of a kind: several zones to library",
-   "representative": "Commit",
-   "reason": "Lab corpus card; 7 groups; mana value 4",
+   "representative": "Day's Undoing",
+   "reason": "the recipe's card",
    "spotChecks": [
     "Temporal Cascade",
     "Sway of the Stars"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-5",
+    "recipe": "ZMALL:Several>Library",
+    "witness": {
+     "type": "M",
+     "key": "Hand>Library",
+     "card": "Day's Undoing",
+     "note": "co-occurrence: a card moved this way in a game where this card was played"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -3104,7 +3504,7 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": " The recipe plays Day's Undoing (picked: Commit)."
   },
   "ZMALL:Stack>Exile": {
    "bg": "BG-389",
@@ -3113,11 +3513,16 @@
    "reason": "no Lab corpus card; 3 groups; mana value 4",
    "spotChecks": [],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-5",
+    "recipe": "ZMALL:Stack>Exile",
+    "witness": {
+     "type": "M",
+     "key": "Stack>Exile",
+     "card": "Summary Dismissal",
+     "note": "co-occurrence: a card moved this way in a game where this card was played"
+    },
     "ciRun": null,
     "e2e": null
    },
