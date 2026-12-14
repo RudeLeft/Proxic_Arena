@@ -62,6 +62,27 @@
   },
   "ACT-LIMIT": {
    "marksOrState": "playable, why; exhaust / power-up battery, used or not (spec 0197)"
+  },
+  "ST-NO-UNTAP": {
+   "marksOrState": "doesn't-untap sigil while tapped, 'next' or 'always' (spec 0186)"
+  },
+  "ST-MONSTROUS": {
+   "marksOrState": "counters; monstrous and renowned sigils (spec 0186)"
+  },
+  "SA-MUST-COMBAT": {
+   "marksOrState": "must-attack and must-be-blocked (lure) sigils (spec 0186); must block not marked"
+  },
+  "SA-TARGET-RULE": {
+   "marksOrState": "player hexproof / shroud / protection sigils on the plate (spec 0185)"
+  },
+  "RP-GAME-END": {
+   "marksOrState": "can't-lose player sigil on the plate (spec 0185)"
+  },
+  "SA-PLAYER-LIFE": {
+   "marksOrState": "life-can't-change player sigil on the plate (spec 0185); can't gain / can't pay not marked"
+  },
+  "ST-LEAVES-EOT": {
+   "marksOrState": "leaves-at-end-of-turn sigil for unearth, dash, blitz, warp and its own end-step trigger (spec 0186); another card's delayed exile not marked"
   }
  }
 }

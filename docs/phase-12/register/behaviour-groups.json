@@ -4302,7 +4302,7 @@
    "name": "Monstrosity / adapt / renown style one-time growth with a lasting status",
    "screen": {
     "questionOrWindow": "",
-    "marksOrState": "counters; monstrous/renowned not sent",
+    "marksOrState": "counters; monstrous and renowned sigils (spec 0186)",
     "report": "",
     "arrow": ""
    },
@@ -4349,7 +4349,7 @@
    "name": "Doesn't untap during its controller's untap step",
    "screen": {
     "questionOrWindow": "",
-    "marksOrState": "not marked",
+    "marksOrState": "doesn't-untap sigil while tapped, 'next' or 'always' (spec 0186)",
     "report": "",
     "arrow": ""
    },
@@ -4372,7 +4372,7 @@
    "name": "Leaves at end of turn (unearth, dash, blitz, 'exile it at the next end step')",
    "screen": {
     "questionOrWindow": "",
-    "marksOrState": "not marked",
+    "marksOrState": "leaves-at-end-of-turn sigil for unearth, dash, blitz, warp and its own end-step trigger (spec 0186); another card's delayed exile not marked",
     "report": "",
     "arrow": ""
    },
@@ -5254,7 +5254,7 @@
    "name": "Must attack or must block",
    "screen": {
     "questionOrWindow": "",
-    "marksOrState": "not marked",
+    "marksOrState": "must-attack and must-be-blocked (lure) sigils (spec 0186); must block not marked",
     "report": "",
     "arrow": ""
    },
@@ -5446,7 +5446,7 @@
    "name": "Rules about targeting (can't be the target, must target, ignore hexproof)",
    "screen": {
     "questionOrWindow": "selectTargets candidates",
-    "marksOrState": "player hexproof not sent",
+    "marksOrState": "player hexproof / shroud / protection sigils on the plate (spec 0185)",
     "report": "",
     "arrow": ""
    },
@@ -5469,7 +5469,7 @@
    "name": "A player's life total can't change, or they can't gain, lose or pay life",
    "screen": {
     "questionOrWindow": "",
-    "marksOrState": "not marked",
+    "marksOrState": "life-can't-change player sigil on the plate (spec 0185); can't gain / can't pay not marked",
     "report": "",
     "arrow": ""
    },
@@ -5757,7 +5757,7 @@
    "name": "A player can't lose or can't win the game",
    "screen": {
     "questionOrWindow": "",
-    "marksOrState": "not marked",
+    "marksOrState": "can't-lose player sigil on the plate (spec 0185)",
     "report": "",
     "arrow": ""
    },
