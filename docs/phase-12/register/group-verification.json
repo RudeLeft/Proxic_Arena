@@ -3,8 +3,8 @@
  "rule": "verified + defect + dispositions + open = groups; verified only with a machine PASS and a seen shot",
  "totals": {
   "groups": 389,
-  "verified": 332,
-  "defect": 13,
+  "verified": 331,
+  "defect": 14,
   "dispositions": 0,
   "open": 44,
   "machinePass": 364,
@@ -49,7 +49,7 @@
    "groups": 76,
    "machinePass": 75,
    "seen": 73,
-   "verified": 71
+   "verified": 70
   },
   "4": {
    "families": [
@@ -120,7 +120,7 @@
    "groups": 76,
    "machinePass": 75,
    "seen": 73,
-   "verified": 71
+   "verified": 70
   },
   "FACE": {
    "groups": 11,
@@ -197,9 +197,9 @@
  },
  "cards": {
   "source": "local/notes/phase-12/register/coverage-register.jsonl",
-  "evidenceDigest": "f4025c8997e6e1def01575ce197914e9da9a6485901097eb15f9e72468598856",
+  "evidenceDigest": "3914d0302ee4fee043380fe06926c334c1961b807f59a27671149cb196926e1a",
   "accounted": 33942,
-  "verified": 27086,
+  "verified": 27027,
   "byStatus": {
    "accounted": 33942,
    "excluded": 406,
@@ -1840,11 +1840,11 @@
    "e2e": null,
    "screen": "SEEN",
    "kind": "live",
-   "shots": 2,
+   "shots": 3,
    "representative": "One with Nothing",
-   "disposition": "verified",
+   "disposition": "defect",
    "proposedDisposition": null,
-   "state": "verified"
+   "state": "defect"
   },
   {
    "code": "EF-DISCARD-UNLESS",

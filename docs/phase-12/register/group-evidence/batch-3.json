@@ -239,14 +239,20 @@
       "sha256": "ec8c0e0bcf95f1ca9b81ee7afd1e911220f41a3f705eec70ad435ede2de72a11",
       "seat": 2,
       "line": "Seat 2 report 'RudeLeft - One with Nothing: Discarded an Island, a Mountain, Invoke Calamity, Dismal Backwater, Dismember and Contagion Clasp.' (six cards, '-> graveyard'); RudeLeft's hand still shows one card back at the top (G9-B3-D02, suspected)."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/EF-DISCARD-ALL--second--seat1.png",
+      "sha256": "744a08fdc8486363f1e3fc1bbdce65e5727b19893ee4e92203ef603e27d15cc2",
+      "seat": 1,
+      "line": "Batch 5 re-run (stack E, caster going second, the driver's hand-count check): turn 2 after One with Nothing resolved, RudeLeft's graveyard 7 and one card (a Swamp) still in his hand - handCount 1 held for 15 s where 0 is wanted (G9-B3-D02 confirmed)."
      }
     ]
    },
-   "disposition": "verified",
+   "disposition": "defect",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": "G9-B3-D02",
-   "notes": " The recipe plays One with Nothing (picked: Ox of Agonas)."
+   "notes": " The recipe plays One with Nothing (picked: Ox of Agonas). Batch 5 (2026-12-14): re-run live with the caster going second (recipe \"first\": 2, no playFirst) and the driver's new hand-count check: it failed with seat 1's handCount 1, wanted 0, held for 15 s (graveyard 7 = the spell and six cards, after a hand of eight). G9-B3-D02 is real; disposition defect. The Lab does not see it because its seat 1 casts the instant in seat 2's upkeep, before any draw (hand 7 -> 0, graveyard 7)."
   },
   "EF-DISCARD-UNLESS": {
    "bg": "BG-092",
