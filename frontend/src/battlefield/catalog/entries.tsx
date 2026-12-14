@@ -94,6 +94,7 @@ import {
   lands,
   option,
   player,
+  question,
   snapCard,
   snapshot,
   stackEntry,
@@ -1131,21 +1132,21 @@ const WINDOWS: EntryDef[] = [
     draw: () => (
       <WindowTable
         focus=".gs-win, .gs-bubble"
-        win={(a, ctx) => (
-          <TableQuestionWindow
-            {...common(
-              decision({
-                kind: "chooseSingleEntityForEffect",
-                about: { name: "Pacifism", kind: "spell" },
-                options: [option("c:1", { objectId: "card:201", label: "Hill Giant" })],
-              }),
-              TABLE,
-              ctx.g,
-              a,
-              "Choose a creature",
-            )}
-          />
-        )}
+        win={(a, ctx) => {
+          const d = decision({
+            kind: "chooseSingleEntityForEffect",
+            about: { name: "Pacifism", kind: "spell" },
+            options: [option("c:1", { objectId: "card:201", label: "Hill Giant" })],
+          });
+          // As the game asks it: the creature is on the table, so it is
+          // chosen there (Standard 4 item 4), never listed in the window.
+          return (
+            <TableQuestionWindow
+              {...common(d, TABLE, ctx.g, a, "Choose a creature")}
+              question={question(d, { listed: [], onBoard: new Map([["card:201", d.options]]) })}
+            />
+          );
+        }}
       />
     ),
   },
@@ -1952,7 +1953,7 @@ const PLATE: EntryDef[] = [
   {
     id: "plate-zones",
     name: "Library, graveyard and exile tiles",
-    what: "The counts under the plate; the library gold when nearly empty, red when empty.",
+    what: "The counts under the plate; the library gold when nearly empty, violet when empty.",
     file: "battlefield/GameScreen.tsx",
     component: "<Rail> (SeatBlock, gs-zones)",
     example: "3 cards left in the library",

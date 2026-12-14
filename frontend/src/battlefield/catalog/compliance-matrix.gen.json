@@ -48,8 +48,8 @@
   },
   {
    "id": "card-marks",
-   "meets": "not yet",
-   "checked": "2026-12-13",
+   "meets": "yes",
+   "checked": "2026-12-14",
    "tests": [
     "frontend/e2e/match-choosing.spec.ts",
     "frontend/e2e/match-clicks-0177.spec.ts",
@@ -57,6 +57,7 @@
     "frontend/e2e/match-private-attack.spec.ts",
     "frontend/e2e/match-sigils.spec.ts",
     "frontend/e2e/match-states.spec.ts",
+    "frontend/src/battlefield/catalog/catalogGaps.test.tsx",
     "frontend/src/battlefield/clicks0177.test.tsx",
     "frontend/src/battlefield/fixes0070.test.tsx",
     "frontend/src/battlefield/fixes0071.test.tsx",
@@ -71,7 +72,7 @@
    "standard": "Standard 4 items 2, 4; Standard 6 items 4-5",
    "decisions": "Decisions 36, 38, 50",
    "spec": "specs 0175, 0177, 0182",
-   "note": "14 of 16 entries meet their standard."
+   "note": "16 of 16 entries meet their standard."
   },
   {
    "id": "arrows",
@@ -94,8 +95,8 @@
   },
   {
    "id": "windows",
-   "meets": "not yet",
-   "checked": "2026-12-13",
+   "meets": "yes",
+   "checked": "2026-12-14",
    "tests": [
     "frontend/e2e/match-clicks.spec.ts",
     "frontend/e2e/match-closeup.spec.ts",
@@ -103,6 +104,7 @@
     "frontend/e2e/match-sigils.spec.ts",
     "frontend/e2e/report-window.spec.ts",
     "frontend/src/battlefield/DiceWindows.test.tsx",
+    "frontend/src/battlefield/catalog/catalogGaps.test.tsx",
     "frontend/src/battlefield/choosing0176.test.ts",
     "frontend/src/battlefield/clicks0177.test.tsx",
     "frontend/src/battlefield/fixes0057.test.tsx",
@@ -122,7 +124,7 @@
    "standard": "Standard 2 items 1-3; Standard 3; Standard 4 items 1, 5-6",
    "decisions": "Decisions 30, 35, 40, 59, 63",
    "spec": "specs 0172, 0173, 0176, 0189, 0191",
-   "note": "17 of 18 entries meet their standard."
+   "note": "18 of 18 entries meet their standard."
   },
   {
    "id": "stack",
@@ -146,7 +148,7 @@
   {
    "id": "player-plate",
    "meets": "not yet",
-   "checked": "2026-12-13",
+   "checked": "2026-12-14",
    "tests": [
     "frontend/e2e/match-player-sigils.spec.ts",
     "frontend/src/battlefield/SeeingWhatHappened.test.ts",
@@ -156,7 +158,8 @@
     "frontend/src/battlefield/fixes0125screen.test.tsx",
     "frontend/src/battlefield/fixes0175screen.test.tsx",
     "frontend/src/battlefield/fixes0185.test.tsx",
-    "frontend/src/battlefield/fixes0189screen.test.tsx"
+    "frontend/src/battlefield/fixes0189screen.test.tsx",
+    "frontend/src/battlefield/look.test.ts"
    ],
    "standard": "Standard 4 item 2; Standard 6 item 7",
    "decisions": "Decisions 50, 60",
@@ -165,10 +168,11 @@
   },
   {
    "id": "buttons",
-   "meets": "not yet",
-   "checked": "2026-12-13",
+   "meets": "yes",
+   "checked": "2026-12-14",
    "tests": [
     "frontend/e2e/match-stack-read.spec.ts",
+    "frontend/src/battlefield/catalog/catalogGaps.test.tsx",
     "frontend/src/battlefield/clicks0177.test.tsx",
     "frontend/src/battlefield/fixes0057.test.tsx",
     "frontend/src/battlefield/fixes0061.test.tsx",
@@ -182,7 +186,7 @@
    "standard": "Standard 2 items 3-4; Standard 4 items 3, 7",
    "decisions": "Decisions 37, 41",
    "spec": "specs 0171, 0176",
-   "note": "9 of 10 entries meet their standard."
+   "note": "10 of 10 entries meet their standard."
   },
   {
    "id": "words",
@@ -2076,13 +2080,15 @@
   {
    "id": "marks-damage",
    "family": "card-marks",
-   "meets": "not yet",
-   "checked": "2026-12-13",
-   "tests": [],
+   "meets": "yes",
+   "checked": "2026-12-14",
+   "tests": [
+    "frontend/src/battlefield/catalog/catalogGaps.test.tsx",
+    "frontend/src/battlefield/fixes0182.test.tsx"
+   ],
    "standard": "Standard 4 items 2, 4; Standard 6 items 4-5",
    "decisions": "Decisions 36, 38, 50",
-   "spec": "specs 0175, 0177, 0182",
-   "note": "No test holds the damage figure to Standard 6 item 5 yet (it is drawn by SizeFigure; no assertion of its look)."
+   "spec": "specs 0175, 0177, 0182"
   },
   {
    "id": "marks-given",
@@ -2150,13 +2156,16 @@
   {
    "id": "marks-seen-sign",
    "family": "card-marks",
-   "meets": "not yet",
-   "checked": "2026-12-13",
-   "tests": [],
+   "meets": "yes",
+   "checked": "2026-12-14",
+   "tests": [
+    "frontend/src/battlefield/catalog/catalogGaps.test.tsx",
+    "frontend/src/battlefield/fixes0070.test.tsx",
+    "frontend/src/battlefield/fixes0071.test.tsx"
+   ],
    "standard": "Standard 4 items 2, 4; Standard 6 items 4-5",
    "decisions": "Decisions 36, 38, 50",
-   "spec": "specs 0175, 0177, 0182",
-   "note": "No test checks the seen eye's look or placement."
+   "spec": "specs 0175, 0177, 0182"
   },
   {
    "id": "marks-pay-on-card",
@@ -2317,13 +2326,15 @@
   {
    "id": "win-table-question",
    "family": "windows",
-   "meets": "not yet",
-   "checked": "2026-12-13",
-   "tests": [],
+   "meets": "yes",
+   "checked": "2026-12-14",
+   "tests": [
+    "frontend/src/battlefield/catalog/catalogGaps.test.tsx",
+    "frontend/src/battlefield/pointing.test.ts"
+   ],
    "standard": "Standard 2 items 1-3; Standard 3; Standard 4 items 1, 5-6",
    "decisions": "Decisions 30, 35, 40, 59, 63",
-   "spec": "specs 0172, 0173, 0176, 0189, 0191",
-   "note": "No test renders TableQuestionWindow on its own; its words and pointing are only covered through the game screen's flows."
+   "spec": "specs 0172, 0173, 0176, 0189, 0191"
   },
   {
    "id": "win-list",
@@ -2688,14 +2699,15 @@
    "id": "plate-zones",
    "family": "player-plate",
    "meets": "not yet",
-   "checked": "2026-12-13",
+   "checked": "2026-12-14",
    "tests": [
-    "frontend/src/battlefield/SeeingWhatHappened.test.ts"
+    "frontend/src/battlefield/SeeingWhatHappened.test.ts",
+    "frontend/src/battlefield/look.test.ts"
    ],
    "standard": "Standard 4 item 2; Standard 6 item 7",
    "decisions": "Decisions 50, 60",
    "spec": "specs 0185, 0189",
-   "note": "The library warning's words are tested (SeeingWhatHappened.test.ts), but no test holds the tiles' look to a standard."
+   "note": "The library warning's words are tested (SeeingWhatHappened.test.ts) and the empty library's violet (look.test.ts), but the nearly-empty library glows gold: Standard 2 item 4 gives gold only to what you can click or choose, the library tile is not clickable, and no Decision keeps or moves that gold. The owner's call before it can say yes."
   },
   {
    "id": "act-pass",
@@ -2764,15 +2776,15 @@
   {
    "id": "act-coins",
    "family": "buttons",
-   "meets": "not yet",
-   "checked": "2026-12-13",
+   "meets": "yes",
+   "checked": "2026-12-14",
    "tests": [
+    "frontend/src/battlefield/catalog/catalogGaps.test.tsx",
     "frontend/src/battlefield/look.test.ts"
    ],
    "standard": "Standard 2 item 3",
    "decisions": "Decisions 37, 41",
-   "spec": "spec 0171",
-   "note": "Only the cancel coin's close mark is held (look.test.ts); no test checks the other emblems."
+   "spec": "spec 0171"
   },
   {
    "id": "btn-window-quiet",
