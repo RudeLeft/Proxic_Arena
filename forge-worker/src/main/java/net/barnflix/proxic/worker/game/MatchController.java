@@ -1190,6 +1190,7 @@ public final class MatchController extends GeneratedControllerBase {
             prompt = PlainWords.countedX(prompt, x, false); // Spec 0058, item 3
         }
         if (!cost.isEmpty() && choosesForCost(ability)) {
+            cost = PlainWords.named(cost, name); // Spec 0205: "Sacrifice CARDNAME" (Sinister Concoction)
             prompt += " Next, you'll pay its cost: " + Character.toLowerCase(cost.charAt(0)) + cost.substring(1) + ".";
         }
         return prompt;
