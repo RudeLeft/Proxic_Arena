@@ -27,8 +27,10 @@ import { expect, type Locator, type Page, type WebSocketRoute } from "@playwrigh
 import { WholeBoards } from "../src/delta";
 import {
   answer,
+  answerCardTray,
   choices,
   clickNow,
+  discardIfAsked,
   isAsked,
   matchPanel,
   PAYING,
@@ -75,6 +77,8 @@ export type Recipe = {
     field?: string;
     stack?: string;
     player?: string;
+    move?: string;
+    moved?: string;
     card?: string;
     hidden?: "seat1" | "seat2";
   };
@@ -110,7 +114,7 @@ export const SHOTS =
 export const MOMENTS = process.env.PROXIC_GROUP_MOMENTS ?? "";
 
 const RECIPES = join(process.cwd(), "..", "scripts", "phase12", "recipes");
-const ROUTINE = new Set([
+export const ROUTINE = new Set([
   "mulliganKeepHand",
   "chooseStartingPlayer",
   "applyManaToCost",
@@ -119,7 +123,12 @@ const ROUTINE = new Set([
   "chooseSpellAbilityToPlay",
   "declareAttackers",
   "declareBlockers",
+  "chooseCardsToDiscardToMaximumHandSize",
 ]);
+/** A window the page draws with no data-kind ("weren't blocked", optional costs): never routine. */
+export const UNKINDED = "window";
+/** Discarding to hand size (spec 0061): the act button, its group carrying the kind. */
+const DISCARDING = "chooseCardsToDiscardToMaximumHandSize";
 const TARGETS =
   '[data-kind="chooseTargetsFor"], [data-kind="chooseSingleEntityForEffect"], [data-kind="chooseEntitiesForEffect"], [data-kind="chooseCardsForEffect"]';
 
@@ -238,15 +247,30 @@ function shotSeats(recipe: Recipe, step: Step): (1 | 2)[] {
   return recipe.witness.hidden ? [first, first === 1 ? 2 : 1] : [first];
 }
 
-/** The kind of the question on this page now, or "" (priority, nothing asked). */
-async function askedKind(page: Page): Promise<string> {
+/**
+ * The kind of the question on this page now, or "" (priority, nothing asked). A window
+ * with no data-kind (a yes/no with no card to know it by: "weren't blocked", optional
+ * costs) is [UNKINDED]; the trigger-order tray, which has none either, is answered by
+ * answerCardTray and so is not counted here.
+ */
+export async function askedKind(page: Page): Promise<string> {
   const kinds = await page
     .locator(
       ".gs-question[data-kind], .gs-win[data-kind], .gs-your-move[data-kind], .gs-combat[data-kind]",
     )
     .evaluateAll((els) => els.map((e) => e.getAttribute("data-kind") ?? ""));
-  return kinds[0] ?? "";
+  if (kinds[0]) return kinds[0];
+  if ((await page.locator("button.gs-act-discard").count()) > 0) return DISCARDING;
+  const bare = page.locator(
+    '.gs-win:not([data-kind]):not([aria-label="Choose the order your triggers resolve in"])',
+  );
+  if ((await bare.count()) > 0) return UNKINDED;
+  return "";
 }
+
+/** Whether a spell or ability is being paid for on either page (pass "resolved" waits it out). */
+const paying = async (pages: Pages) =>
+  (await pages[1].locator(PAYING).count()) + (await pages[2].locator(PAYING).count()) > 0;
 
 const stackCount = (page: Page) => page.locator('[data-zone="stack"]').count();
 
@@ -326,21 +350,60 @@ async function act(ctx: Ctx, seat: 1 | 2, step: Step): Promise<boolean> {
   return false;
 }
 
-/** What nobody's step is about: no attack or block, pay the first way, else pass. */
-async function routine(page: Page) {
+/**
+ * What nobody's step is about: no attack or block, discard to hand size (the first cards),
+ * pay the first way and say yes to a payment's confirmation, the first answer to any other
+ * question (as the Lab's DEFAULT gives a mandatory one), else pass.
+ */
+export async function routine(page: Page) {
   const panel = matchPanel(page);
   if ((await panel.locator("button.gs-act-combat").count()) > 0) return passCombat(page);
+  if (await discardIfAsked(page)) return;
   if ((await page.locator(PAYING).count()) > 0) {
     const options = await choices(page);
     if (await answer(options.first())) return;
   }
   const kind = await askedKind(page);
-  if (kind && !ROUTINE.has(kind)) {
-    // A question no step is about: the first answer, as the Lab's DEFAULT gives a mandatory one.
+  if (kind === "confirmPayment" || kind === UNKINDED || (kind && !ROUTINE.has(kind))) {
+    if (await answerCardTray(page)) return;
     const options = await choices(page);
     if ((await options.count()) > 0 && (await answer(options.first()))) return;
+    const main = page.locator(".gs-win button.gs-win-btn-main:not(:disabled)");
+    if ((await main.count()) > 0 && (await answer(main.first()))) return;
   }
   await answer(passButton(page).first());
+}
+
+/**
+ * The pregame, with the recipe's seat 1 (the host) playing first, as in the Lab: whoever
+ * wins the roll is asked "Play or draw" -- the host answers "Play first", the guest
+ * "Draw first". Every hand is kept; the other pregame questions take their first answer.
+ */
+export async function groupPregame(host: Page, guest: Page, ms = 300_000) {
+  const pregame = /Keep or mulligan|Play or draw|Put a card back|Begin with it on the battlefield/;
+  const deadline = Date.now() + ms;
+  while (Date.now() < deadline) {
+    if (
+      (await matchPanel(host)
+        .getByText(/The game is running/)
+        .count()) > 0
+    )
+      return;
+    let acted = false;
+    for (const page of [host, guest]) {
+      const heading = matchPanel(page).getByRole("heading", { name: pregame });
+      if ((await heading.count()) === 0) continue;
+      const options = await choices(page);
+      const labels = (await options.allTextContents()).map((l) => l.trim());
+      if (labels.length === 0) continue;
+      const want = page === host ? "Play first" : "Draw first";
+      const i = labels.findIndex((l) => l.startsWith(want));
+      acted = await answer(options.nth(i >= 0 ? i : 0));
+      break;
+    }
+    await host.waitForTimeout(acted ? 60 : 100);
+  }
+  throw new Error("the pregame did not end within its time");
 }
 
 /**
@@ -388,7 +451,13 @@ export async function playLive(
     if (step.pass) {
       const stacks = [await stackCount(pages[1]), await stackCount(pages[2])];
       if (stacks.some((n) => n > 0)) seenStack = true;
-      if (step.pass === "resolved" && (seenStack || passed) && stacks.every((n) => n === 0)) {
+      // Never while a spell is still being paid for: it is not on the stack yet.
+      if (
+        step.pass === "resolved" &&
+        (seenStack || passed) &&
+        stacks.every((n) => n === 0) &&
+        !(await paying(pages))
+      ) {
         i += 1;
         seenStack = passed = false;
         continue;
@@ -423,7 +492,7 @@ export async function playLive(
         moved = true;
         break;
       }
-      if (step.pass) passed = true;
+      if (step.pass && !(await paying(pages))) passed = true;
       // Never answer the very question the next step is about (nor the one being waited for).
       const kind = await askedKind(page);
       const theirs = recipe.steps[i + 1]?.answer !== undefined || step.answer !== undefined;
@@ -444,16 +513,28 @@ export async function playLive(
 
 // ------------------------------------------------------------------ replay
 
-/** A page's socket, said again: its own boards held while [holding] (match-given.spec.ts). */
+/**
+ * A page's socket, said again: its own boards held while [holding] (match-given.spec.ts).
+ * Every picture the server put on a card this page was shown is kept by the card's name
+ * ([art]), so a replayed card wears its own picture even when the real board holds it no
+ * longer (a spell resolved, a card drawn and played).
+ */
 export function relay(page: Page) {
   const r = {
     client: null as WebSocketRoute | null,
     lastSnap: "",
     seat: 0,
     holding: false,
+    art: new Map<string, Card>(),
     send: (frame: unknown) => r.client?.send(JSON.stringify(frame)),
   };
   const whole = new WholeBoards();
+  const learn = (snap: string) => {
+    const state = (JSON.parse(snap) as { state: Board }).state;
+    for (const z of ZONES)
+      for (const c of (state[z] as Card[] | undefined) ?? [])
+        if (c.name && c.art && !c["token"]) r.art.set(c.name, pictureOf(c));
+  };
   return page
     .routeWebSocket("**/ws/matches/**", (ws) => {
       r.client = ws;
@@ -463,6 +544,7 @@ export function relay(page: Page) {
         if (/"MATCH_(SNAPSHOT|DELTA)"/.test(m)) {
           r.lastSnap = whole.take(m);
           r.seat = (JSON.parse(r.lastSnap) as { state: { seat: number } }).state.seat;
+          learn(r.lastSnap);
           if (!r.holding) ws.send(r.lastSnap);
           return;
         }
@@ -478,6 +560,13 @@ export type Relay = Awaited<ReturnType<typeof relay>>;
 type Card = Record<string, unknown> & { name?: string; art?: string };
 type Board = Record<string, unknown>;
 const ZONES = ["battlefield", "stack", "graveyard", "exile", "hand"] as const;
+/** The picture fields the server puts on a card (MatchArt.wearing). */
+const PICTURE = ["art", "crop", "backArt"] as const;
+const pictureOf = (c: Card): Card => {
+  const out: Card = {};
+  for (const k of PICTURE) if (c[k]) (out as Record<string, unknown>)[k] = c[k];
+  return out;
+};
 
 /** The recorded Lab boards of a replay recipe (scripts/lab_groups.py's moments file). */
 export function momentsOf(
@@ -497,23 +586,47 @@ export function momentsOf(
 }
 
 /**
- * The Lab board for one seat, put over that page's real board: the table, stack and piles
- * the Lab recorded, each card wearing the real game's picture of the same name; the real
- * page's own hand, players and names kept, the Lab's life, counters and states on them.
+ * The Lab's card ids moved out of the real game's way ("card:58" -> "card:900058"): the
+ * page keeps what it knows of a card by its id, so a Lab card that shared an id with a
+ * real one was drawn with the real card's picture (Blood Moon as Raise the Alarm).
  */
-export function replayBoard(real: string, lab: Board, revision: number): unknown {
+export const LAB_ID_OFFSET = 900_000;
+export function labIds<T>(lab: T): T {
+  return JSON.parse(
+    JSON.stringify(lab).replace(
+      /"card:(\d+)"/g,
+      (_, n: string) => `"card:${Number(n) + LAB_ID_OFFSET}"`,
+    ),
+  ) as T;
+}
+
+/**
+ * The Lab board for one seat, put over that page's real board: the table, stack and piles
+ * the Lab recorded, each card wearing the real game's picture of the same name (every
+ * picture this page was shown, [art]; none when it never saw one -- never another card's);
+ * the real page's own hand, players and names kept, the Lab's life, counters and states on them.
+ */
+export function replayBoard(
+  real: string,
+  lab: Board,
+  revision: number,
+  art: Map<string, Card> = new Map(),
+): unknown {
   const snap = JSON.parse(real) as { state: Board };
-  const art = new Map<string, string>();
+  const seen = new Map(art);
   for (const z of ZONES)
     for (const c of (snap.state[z] as Card[] | undefined) ?? [])
-      if (c.name && c.art) art.set(c.name, c.art);
+      if (c.name && c.art && !c["token"]) seen.set(c.name, pictureOf(c));
+  const ours = labIds(lab);
   const dress = (cards: unknown) =>
-    ((cards as Card[] | undefined) ?? []).map((c) =>
-      c.art || !c.name ? c : { ...c, art: art.get(c.name) },
-    );
+    ((cards as Card[] | undefined) ?? []).map((c) => {
+      const bare: Card = { ...c };
+      for (const k of PICTURE) delete bare[k];
+      return c.name && seen.has(c.name) ? { ...bare, ...seen.get(c.name) } : bare;
+    });
   for (const z of ["battlefield", "stack", "graveyard", "exile"] as const)
-    snap.state[z] = dress(lab[z]);
-  const labPlayers = (lab["players"] as Board[] | undefined) ?? [];
+    snap.state[z] = dress(ours[z]);
+  const labPlayers = (ours["players"] as Board[] | undefined) ?? [];
   snap.state["players"] = ((snap.state["players"] as Board[] | undefined) ?? []).map((p) => {
     const l = labPlayers.find((x) => x["seat"] === p["seat"]) ?? {};
     return {
@@ -524,9 +637,29 @@ export function replayBoard(real: string, lab: Board, revision: number): unknown
     };
   });
   for (const key of ["phase", "turn", "activeSeat", "action"])
-    if (key in lab) snap.state[key] = lab[key];
+    if (key in ours) snap.state[key] = ours[key];
+  // Nobody holds priority on a replayed board: the real game's "Your move" is not drawn over it.
+  snap.state["prioritySeat"] = null;
   snap.state["stateRevision"] = revision;
   return snap;
+}
+
+/** The frames that take the real game's question off a page (MatchHub's clearedMessage, MATCH_ASKING nobody). */
+const quiet = (r: Relay) => {
+  r.send({ protocolVersion: 1, type: "DECISION_CLEARED", messageId: `replay-${Date.now()}` });
+  r.send({
+    protocolVersion: 1,
+    type: "MATCH_ASKING",
+    seat: null,
+    messageId: `replay-a-${Date.now()}`,
+  });
+};
+
+/** Where a recorded board holds the card: a zone the page draws ("battlefield", "stack"), or null. */
+function zoneOf(lab: Board | undefined, name: string): string | null {
+  for (const z of ["battlefield", "stack"] as const)
+    if (((lab?.[z] as Card[] | undefined) ?? []).some((c) => c.name === name)) return z;
+  return null;
 }
 
 /** Push each recorded moment into both real pages and shoot it, labelled replay. */
@@ -540,13 +673,24 @@ export async function playReplay(
   expect(relays[1].seat, "replay: the host must be seat 1, as in the Lab").toBe(1);
   relays[1].holding = relays[2].holding = true;
   let revision = 4_000_000;
+  const name = recipe.witness.card ?? recipe.card;
   for (const moment of momentsOf(batch, recipe)) {
     for (const seat of [1, 2] as const) {
       const lab = moment.boards[String(seat)];
-      if (lab) relays[seat].send(replayBoard(relays[seat].lastSnap, lab, ++revision));
+      quiet(relays[seat]);
+      if (lab)
+        relays[seat].send(replayBoard(relays[seat].lastSnap, lab, ++revision, relays[seat].art));
     }
-    const name = recipe.witness.card ?? recipe.card;
-    await expect(tableCard(pages[1], name)).toBeVisible({ timeout: 10_000 });
+    // The card is waited for only where this moment's board holds it: a spell that has
+    // resolved by the moment is in no drawn zone, and the shot is of the board as it is.
+    const where = zoneOf(moment.boards["1"], name);
+    if (where === "battlefield")
+      await expect(tableCard(pages[1], name)).toBeVisible({ timeout: 10_000 });
+    else if (where === "stack")
+      await expect(
+        pages[1].locator('[data-zone="stack"]').filter({ hasText: name }).first(),
+      ).toBeVisible({ timeout: 10_000 });
+    else await pages[1].waitForTimeout(1_500);
     const seats: (1 | 2)[] = recipe.witness.hidden ? [1, 2] : [1];
     for (const seat of seats)
       shots.push(await shoot(pages[seat], recipe, moment.name, seat, "replay"));

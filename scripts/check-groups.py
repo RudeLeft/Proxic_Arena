@@ -119,6 +119,13 @@ def record(batch, results_path):
         if entry is None:
             sys.exit(f"--record: {r['group']} is not in batch-{batch}.json")
         m = entry["machine"]
+        old = m.get("witness") or {}
+        if r["status"] == "PASS" and r.get("witness") and r["witness"].get("type") == "P" \
+                and r["witness"].get("card") == "-" and old.get("type") == "P" \
+                and old.get("key") == r["witness"].get("key") and old.get("card") not in (None, "-"):
+            # A player witness keeps the card it was credited under (a rerun from an older
+            # results file, written before lab_groups read it from the trace, says "-").
+            r = dict(r, witness=dict(r["witness"], card=old["card"]))
         if r["status"] == "PASS":
             m.update(status="PASS", source="lab-recipe", lab=f"groups-{batch}", recipe=r["group"], witness=r["witness"])
         elif r["status"] == "WRONG":

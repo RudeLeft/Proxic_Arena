@@ -62,6 +62,9 @@ const expectStep: StepHandler = async (ctx: Ctx, step: Step) => {
   if ((s as Batch4Step & { board?: boolean }).board) return true;
   // So is a mana pool: passing on would empty it.
   if (s.path?.startsWith("manaPool")) return true;
+  // And marked damage: the routine passing on lets the turn go by, and damage wears off.
+  // The driver's "pass resolved" before it already waits out payments and both stacks.
+  if (s.path === "damage") return true;
   return settledStep(ctx, step);
 };
 

@@ -81,10 +81,14 @@ def validate(recipe, custom=()):
         elif kind == "custom" and step["custom"] not in custom:
             out.append(f"step {i + 1}: custom step {step['custom']!r} is in no steps_batchN.py")
     w = recipe.get("witness") or {}
-    if not any(w.get(k) for k in ("question", "report", "field", "stack", "player")):
+    if not any(w.get(k) for k in ("question", "report", "field", "stack", "player", "move")):
         out.append("the witness names nothing to find")
     out += [f"witness: unknown field {k}" for k in w if k not in ("question", "report", "field", "stack", "player",
-                                                                  "card", "hidden")]
+                                                                  "move", "moved", "card", "hidden")]
+    if w.get("moved") and not w.get("move"):
+        out.append("witness moved names the card a move witness moves: it needs move")
+    if w.get("move") and not re.fullmatch(r"[A-Z][a-z]+>[A-Z][a-z]+", w["move"]):
+        out.append(f"witness move {w['move']!r} is not From>To (zones as in ZM codes)")
     return out
 
 
@@ -245,8 +249,11 @@ class Runner:
             self.mark.setdefault(self.i, {"turn": game.turn, "passed": False})["passed"] = True
             return None
         if kind == "chooseStartingPlayer":
-            # Seat 1 plays first: a recipe's turn 1 is seat 1's.
-            return game.option(frame, contains="play") or DEFAULT
+            # Seat 1 plays first: a recipe's turn 1 is seat 1's. Whoever wins the roll is
+            # asked, so seat 2 draws first ("start:draw"). (The label is "Play first": the
+            # old contains="play" never matched it, and seat 2 played first when it won.)
+            want = "start:play" if seat == 1 else "start:draw"
+            return next((o["actionId"] for o in frame.get("options", []) if o.get("actionId") == want), DEFAULT)
         return DEFAULT
 
 
@@ -277,6 +284,10 @@ def witness_problems(recipe, trace):
         out.append(f"{card} never on the stack as {w['stack']}")
     if w.get("player") and not has("P", w["player"]):
         out.append(f"no player {w['player']}")
+    if w.get("move") and not move_key(facts, w["move"], card):
+        out.append(f"no card moved {w['move']} in {card}'s game")
+    if w.get("moved") and w.get("move") and not moved_in_play(trace, w["move"], w["moved"]):
+        out.append(f"{w['moved']} never moved {w['move']} once the game was under way")
     if w.get("hidden"):
         hidden = int(w["hidden"][-1])
         if w.get("question") and any(t == "Q" and k == w["question"] and hidden in seats
@@ -295,13 +306,77 @@ def witness_problems(recipe, trace):
     return out
 
 
-def witness_of(recipe):
-    """The one fact the evidence records credit (machine.witness), from the recipe's witness."""
+def player_card(facts, key, card):
+    """The card a player fact is filed under (check-group-witness.py: the state's `from`, else "-"):
+    the recipe's card when the trace holds it so, else the first one found, else "-"."""
+    found = [c for (_, t, k, c) in facts if t == "P" and k == key]
+    if card in found:
+        return card
+    named = sorted(c for c in found if c != "-")
+    return named[0] if named else "-"
+
+
+def move_key(facts, want, card):
+    """The zone-move fact (check-group-witness.py "M", a card moved From>To in a game where
+    [card] was played) a "move" witness names, as the trace files it: "Several>" and
+    "Chosen>" take any zone the card came from (as the witness job's credit does)."""
+    f, t = want.split(">")
+    keys = sorted(k for (_, typ, k, c) in facts if typ == "M" and c == card)
+    for k in keys:
+        mf, mt = k.split(">")
+        if mt == t and (mf == f or f in ("Several", "Chosen")):
+            return k
+    return None
+
+
+ZONE_OF = {"Battlefield": "battlefield", "Graveyard": "graveyard", "Exile": "exile", "Hand": "hand",
+           "Library": "library", "Stack": "stack", "Command": "command", "Sideboard": "sideboard", "Ante": "ante"}
+
+
+def moved_in_play(trace, want, name):
+    """Whether the card [name] itself moved From>To after the deal (once the mulligans were
+    over: the first question that is not the roll or a keep): the M fact counts any move in the game, and the deal's own moves
+    (library to battlefield and hand) and the draws would otherwise pass for one. A
+    Lab-only check on top of the credited M witness."""
+    f, t = (ZONE_OF.get(z, z.lower()) for z in want.split(">"))
+    named, started = {}, False
+    for line in open(trace, encoding="utf-8"):
+        frame = (json.loads(line).get("frame") or {})
+        if frame.get("type") == "DECISION_REQUEST" and frame.get("kind") not in ("chooseStartingPlayer",
+                                                                                 "mulliganKeepHand"):
+            started = True
+        if frame.get("type") != "MATCH_SNAPSHOT":
+            continue
+        s = frame.get("state") or {}
+        for z in ("hand", "battlefield", "graveyard", "exile", "stack"):
+            for c in s.get(z) or []:
+                if c.get("id") and c.get("name"):
+                    named[c["id"]] = c["name"]
+        if not started:
+            continue
+        for m in s.get("moves") or []:
+            mf, mt = (m.get("from") or {}).get("zone"), (m.get("to") or {}).get("zone")
+            if mt == t and (mf == f or want.split(">")[0] in ("Several", "Chosen")) and named.get(m.get("card")) == name:
+                return True
+    return False
+
+
+def witness_of(recipe, facts=None):
+    """The one fact the evidence records credit (machine.witness), from the recipe's witness.
+    A player fact keeps the card it is filed under in the trace ([facts]), so CI's witness
+    job, which matches the card too, finds it; "-" only when it has none (a counter)."""
     w = recipe["witness"]
     card = w.get("card") or recipe["card"]
-    for typ, key in (("Q", "question"), ("R", "report"), ("F", "field"), ("K", "stack"), ("P", "player")):
+    for typ, key in (("Q", "question"), ("R", "report"), ("F", "field"), ("K", "stack"), ("P", "player"),
+                     ("M", "move")):
         if w.get(key):
-            out = {"type": typ, "key": w[key], "card": card if typ != "P" else "-"}
+            if typ == "M":
+                found = move_key(facts, w[key], card) if facts is not None else None
+                return {"type": "M", "key": found or w[key], "card": card,
+                        "note": "co-occurrence: a card moved this way in a game where this card was played"}
+            if typ == "P":
+                card = player_card(facts, w[key], card) if facts is not None else "-"
+            out = {"type": typ, "key": w[key], "card": card}
             if typ == "F":
                 out["seats"] = [1, 2]
             return out
@@ -335,7 +410,8 @@ def play(recipe, jar, res, trace=None, custom=None):
                       problems=[f"reached step {runner.i + 1} of {len(runner.steps)}: {runner.step}"])
     else:
         problems = witness_problems(recipe, trace)
-        result.update(status="WRONG" if problems else "PASS", problems=problems, witness=witness_of(recipe))
+        facts = _witness_module().facts_of(trace) if trace and os.path.exists(trace) else None
+        result.update(status="WRONG" if problems else "PASS", problems=problems, witness=witness_of(recipe, facts))
     return result
 
 
@@ -358,6 +434,16 @@ def self_test():
     deck = dict(deck_of({"hand": ["Opt", "Opt"], "battlefield": ["Island"]}))
     assert deck == {"Opt": 2, "Island": 58}, deck
     assert witness_of(good) == {"type": "Q", "key": "willPutCardOnTop", "card": "Opt"}
+    lose = dict(good, card="Platinum Angel", witness={"player": "state:cantLose"})
+    facts = {("s", "P", "state:cantLose", "Platinum Angel"): {1, 2}, ("s", "P", "counter:POISON", "-"): {1}}
+    assert witness_of(lose, facts)["card"] == "Platinum Angel", "a player state lost the card it is filed under"
+    assert witness_of(dict(lose, witness={"player": "counter:POISON"}), facts)["card"] == "-"
+    moved = dict(good, witness={"move": "Several>Library"})
+    assert not validate(moved), validate(moved)
+    assert validate(dict(good, witness={"move": "library to hand"})), "a bad move witness passed"
+    mf = {("s", "M", "Hand>Library", "Opt"): {0}, ("s", "M", "Library>Hand", "Brainstorm"): {0}}
+    assert witness_of(moved, mf)["key"] == "Hand>Library", "Several> did not take the zone the card came from"
+    assert move_key(mf, "Library>Hand", "Opt") is None, "another card's game was credited"
     print(f"lab_groups self-test passed: {len(bites)} bad recipes refused")
 
 
