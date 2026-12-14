@@ -1,6 +1,6 @@
 # The Gate 9 batch 1 second deck
 
-The browser half of three batch 1 recipes cannot use the main deck (`../groups-1/`):
+The browser half of four batch 1 recipes cannot use the main deck (`../groups-1/`):
 
 - BASE-ATTRACTION and BASE-CONTRAPTION need an Attraction deck and a Contraption deck, and Open
   Format refuses an Attraction deck of fewer than ten Attractions or a Contraption deck of fewer
@@ -10,11 +10,11 @@ The browser half of three batch 1 recipes cannot use the main deck (`../groups-1
   "Do you want to play Panglacial Wurm?", which the other recipes' searches (Invasion of
   Zendikar, Evolving Wilds...) do not expect. So the Wurm, and the Evolving Wilds that finds
   it, live here.
-- Skanos, Dragon Vassal, for the browser repro of the Specialize defect (FACE-SPECIALIZE, whose
-  recipe is kept out of `groups-1.json` while its game fails: `defects-batch1.md`, B1-D1).
+- Skanos, Dragon Vassal and two Plains, for FACE-SPECIALIZE (spec 0199: Specialize asks its
+  colour; White discards a Plains, Black finds no card of its colour and is taken back).
 
 ```text
-Groups 1 Second Deck.txt   61 main (20 Forest, 18 Mountain, 18 Island, Coming Attraction,
+Groups 1 Second Deck.txt   61 main (20 Forest, 16 Mountain, 18 Island, 2 Plains, Coming Attraction,
                            Wrench-Rigger, Panglacial Wurm, Evolving Wilds, Skanos), ten different
                            Attractions (Clown Extruder among them) and fifteen different
                            Contraptions (Dispatch Dispensary among them)

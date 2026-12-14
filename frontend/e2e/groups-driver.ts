@@ -450,11 +450,26 @@ async function counted(combat: Locator, words: RegExp) {
   await expect(combat.first()).toBeEnabled({ timeout: 10_000 });
 }
 
+/**
+ * The words of each listed choice: its text, else its accessible name -- a colour choice is a
+ * mana symbol with no text, named by its aria-label ("white"), spec 0199's Specialize colour.
+ */
+export async function labelsOf(options: Locator): Promise<string[]> {
+  return options.evaluateAll((els) =>
+    els.map((e) => (e.textContent ?? "").trim() || (e.getAttribute("aria-label") ?? "")),
+  );
+}
+
 /** The step for this seat's page, if the page shows its moment; true when it was done. */
 async function act(ctx: Ctx, seat: 1 | 2, step: Step): Promise<boolean> {
   const page = ctx.pages[seat];
   if ((step.seat ?? 1) !== seat) return false;
   const kind = await askedKind(page);
+  // Spec 0199: a combat declaration is no moment to cast or use a card, and opening "List
+  // choices" over it hid the routine's "No attacks", so a card used again in the second main
+  // phase (Specialize, taken back in the first) waited at combat for ever.
+  if ((step.cast || step.activate || step.play) && /^declare(Attackers|Blockers)$/.test(kind))
+    return false;
   if (step.cast) return pickListed(page, step.cast, (l) => !/Play land/.test(l));
   if (step.activate)
     return pickListed(page, step.activate, (l) => !step.contains || l.includes(step.contains));
@@ -490,7 +505,7 @@ async function act(ctx: Ctx, seat: 1 | 2, step: Step): Promise<boolean> {
       return answer(((await own.count()) > 0 ? own : passButton(page)).first());
     }
     const options = await choices(page);
-    const labels = await options.allTextContents();
+    const labels = await labelsOf(options);
     const i =
       step.answer === "first"
         ? 0

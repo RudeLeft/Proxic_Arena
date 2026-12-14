@@ -29,6 +29,15 @@
 //     The step's seat declares those attackers, each pointed at the other player (or those
 //     blockers, each then its attacker: [blocker, attacker, ...]), waiting for the page to
 //     take each click before the next, then confirms.
+//   {"custom": "refunded", "what": <card>, "lands": n}
+//     Spec 0199: an activation that could not be finished was taken back whole -- nothing
+//     cast or paid for, the stack empty, `what` on the table, none of the step's seat's
+//     lands tapped (the mana came back; the Lab counts `n` untapped, the page piles them).
+//   {"custom": "became", "what": <new name>}
+//     Spec 0199: a card named `what` on both seats' tables (Skanos, White Dragon Vassal).
+//   {"custom": "close-up", "what": <card>, "moment": <shot>}
+//     Spec 0199: `what`'s close-up opened on each seat's page (a right click on the table
+//     card), shot as `moment`, then shut.
 
 import { expect, type Page } from "@playwright/test";
 import {
@@ -40,7 +49,7 @@ import {
   passButton,
   realClick,
 } from "./match-helpers";
-import { shoot, tableCard, type Ctx, type Step, type StepHandler } from "./groups-driver";
+import { labelsOf, shoot, tableCard, type Ctx, type Step, type StepHandler } from "./groups-driver";
 
 type Custom = Step & {
   what?: string;
@@ -152,7 +161,7 @@ async function pickAnswer(page: Page, kind: string, pick: string): Promise<boole
     return answer((takeYes ? yes : no).first());
   }
   const options = await choices(page);
-  const labels = await options.allTextContents();
+  const labels = await labelsOf(options);
   if (labels.length === 0) return false;
   if (pick === "none") return answer(passButton(page).first());
   const i =
@@ -344,6 +353,50 @@ const declare =
     return true;
   };
 
+/**
+ * Spec 0199: the cancelled activation left nothing behind (the mana back, the card unchanged).
+ * The page piles like lands into one card ("+5"), so the browser reads "none of the seat's
+ * lands tapped" where the Lab counts `lands` untapped cards.
+ */
+const refunded: StepHandler = async (ctx: Ctx, step: Step) => {
+  const s = step as Custom;
+  const page = ctx.pages[s.seat ?? 1];
+  if (await busy(page)) return false;
+  if ((await tableCard(page, s.what ?? "").count()) === 0) return false;
+  const lands = (tapped: boolean) =>
+    page
+      .locator(
+        `.bf-cards button[data-object-id][data-zone^="viewer:land"][data-tapped="${tapped}"]`,
+      )
+      .count();
+  return (await lands(true)) === 0 && (await lands(false)) > 0;
+};
+
+/** Spec 0199: the new face on both seats' tables. */
+const became: StepHandler = async (ctx: Ctx, step: Step) => {
+  const s = step as Custom;
+  for (const seat of [1, 2] as const)
+    if ((await tableCard(ctx.pages[seat], s.what ?? "").count()) === 0) return false;
+  return true;
+};
+
+/** Spec 0199: the card's close-up, from both seats, shot, then shut. */
+const closeUp: StepHandler = async (ctx: Ctx, step: Step) => {
+  const s = step as Custom;
+  for (const seat of [1, 2] as const) {
+    const page = ctx.pages[seat];
+    const card = tableCard(page, s.what ?? "");
+    if ((await card.count()) === 0) return false;
+    const inspect = page.locator(".gs-inspect");
+    await card.click({ button: "right" });
+    await expect(inspect, `${s.what}'s close-up opens`).toBeVisible({ timeout: 10_000 });
+    ctx.shots.push(await shoot(page, ctx.recipe, s.moment ?? "close-up", seat, "live"));
+    await page.keyboard.press("Escape");
+    await expect(inspect, "the close-up shuts").toHaveCount(0, { timeout: 10_000 });
+  }
+  return true;
+};
+
 export const STEPS: Record<string, StepHandler> = {
   "pay-asked": payAskedStep,
   "cast-from": castFrom,
@@ -354,4 +407,7 @@ export const STEPS: Record<string, StepHandler> = {
   "turn-over": turnOver,
   "attack-with": declare("declareAttackers"),
   "block-with": declare("declareBlockers"),
+  refunded,
+  became,
+  "close-up": closeUp,
 };

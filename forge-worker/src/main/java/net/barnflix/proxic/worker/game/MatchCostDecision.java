@@ -946,6 +946,27 @@ final class MatchCostDecision extends GeneratedCostDecisionBase {
         return choice == null ? null : PaymentDecision.type(choice);
     }
 
+    /**
+     * Spec 0199 -- choose a colour as a cost: Specialize (Skanos, Dragon
+     * Vassal and the other 18 Alchemy Baldur's Gate cards). Forge builds
+     * the cost from the keyword (CardFactoryUtil, "ChooseColor<1>"), not
+     * from a card script. Asked as Forge's own human path asks it
+     * (HumanCostDecision): exactly N of the five colours, through the
+     * controller's colour question, the same window effect colour choices
+     * use. The discard that follows is the ordinary CostDiscard; with no
+     * card of that colour in hand it returns null and Forge cancels the
+     * activation and refunds it (CostChooseColor#refund clears the colour).
+     */
+    @Override
+    public PaymentDecision visit(forge.game.cost.CostChooseColor cost) {
+        int n = cost.getAbilityAmount(ability);
+        // The window points at the card being specialized (spec 0173).
+        host.offerSubject(ability);
+        forge.card.ColorSet picked = player.getController().chooseColors(
+                source.getName() + ": choose a color.", ability, n, n, forge.card.ColorSet.WUBRG);
+        return picked == null || picked.countColors() < n ? null : PaymentDecision.colors(picked);
+    }
+
     /** One of these texts, by index, or -1 when passed (cancels the cost). */
     private int pickText(java.util.List<String> texts, String kind, String prompt) {
         java.util.LinkedHashMap<String, String> labels = new java.util.LinkedHashMap<>();

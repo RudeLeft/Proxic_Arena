@@ -65,17 +65,11 @@ class UnreachableQuestionsTest {
 
     private static Path cardsFolder;
 
-    /**
-     * No card pays a cost of choosing a colour (CostChooseColor, script
-     * "ChooseColor<"): in every card script Forge has at the pin, joke
-     * sets included, none uses it, so Forge never asks it. (Choosing a
-     * colour as an EFFECT is another question, chooseColor, built.)
-     */
-    @Test
-    void noCardPaysTheChooseAColourCost() throws Exception {
-        assertTrue(cardsUsing("ChooseColor<").isEmpty(),
-                "a card now pays ChooseColor<...> as a cost -- build CostChooseColor: " + cardsUsing("ChooseColor<"));
-    }
+    // Spec 0199 -- noCardPaysTheChooseAColourCost was here and proved the
+    // wrong thing: it searched the card scripts for "ChooseColor<", found
+    // none, and called the cost unreachable, while Forge builds that cost in
+    // Java from the Specialize keyword (CardFactoryUtil) for 19 cards. The
+    // cost is now asked; Specialize0199Test finds Specialize as its source.
 
     /** A search that finds nothing proves nothing: the same search finds a cost that is used. */
     @Test

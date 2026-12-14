@@ -40,6 +40,22 @@ The step's seat attacks with those cards (blocks with every other one, the block
 before the attacker it blocks), as the standard attack/block steps; the browser half waits
 for the page to take each click.
 
+    {"custom": "refunded", "what": "<card>", "lands": n}
+
+Spec 0199: an activation the player could not finish was taken back whole -- on the step's
+seat's next chance to act, no stack, `what` still on the table as it was, and `n` untapped
+lands (the mana paid for it came back). Not done (so the recipe stops INCONCLUSIVE at it)
+when anything was kept.
+
+    {"custom": "became", "what": "<new name>", "keyword": "<keyword>"}
+
+Spec 0199: a card turned into another face -- a card named `what` on BOTH seats' tables,
+with `keyword` among its keywords when given (Skanos, White Dragon Vassal's lifelink).
+
+    {"custom": "close-up", "what": "<card>", "moment": "<shot>"}
+
+Spec 0199: browser only -- the card's close-up opened on each page and shot. Done here.
+
 Read by scripts/lab_groups.py (load_steps(1)); the browser half is
 frontend/e2e/groups-steps-1.ts, the same names.
 """
@@ -126,6 +142,34 @@ def declare(kind):
     return handler
 
 
+def refunded(runner, game, frame, step):
+    """Spec 0199: the cancelled activation left nothing behind -- checked when the seat may act again."""
+    seat = step.get("seat", 1)
+    if frame.get("kind") != "chooseSpellAbilityToPlay" or frame["authorisedSeat"] != seat:
+        return NOT_MINE
+    board = game.state.get(seat) or {}
+    lands = [c for c in game.mine(seat) if c.get("kind") == "land"]
+    untapped = [c for c in lands if not c.get("tapped")]
+    if board.get("stack") or not game.mine(seat, name=step["what"]) or len(untapped) != step["lands"]:
+        return NOT_MINE
+    runner.done(step)
+    return runner.policy(game, frame)
+
+
+def became(runner, game, frame, step):
+    """Spec 0199: the new face, on both seats' tables (with its keyword)."""
+    for s in (1, 2):
+        found = [c for c in (game.state.get(s) or {}).get("battlefield") or [] if c.get("name") == step["what"]]
+        if not found:
+            return NOT_MINE
+        if step.get("keyword") and not any(step["keyword"].lower() in str(c.get("keywords") or "").lower()
+                                           for c in found):
+            return NOT_MINE
+    runner.done(step)
+    return runner.policy(game, frame)
+
+
 STEPS = {"cast-from": cast_from, "answer-kind": answer_kind, "answer-any": answer_any, "settle": settle, "stacked": settle,
          "pay-asked": pay_asked, "turn-over": turn_over,
-         "attack-with": declare("declareAttackers"), "block-with": declare("declareBlockers")}
+         "attack-with": declare("declareAttackers"), "block-with": declare("declareBlockers"),
+         "refunded": refunded, "became": became, "close-up": settle}

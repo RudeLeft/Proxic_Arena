@@ -1,5 +1,6 @@
 20 Forest
-18 Mountain
+16 Mountain
+2 Plains
 18 Island
 1 Coming Attraction
 1 Wrench-Rigger

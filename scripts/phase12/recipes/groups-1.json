@@ -996,6 +996,81 @@
    "notes": "Gisela and Bruna meld at the end step into Brisela, Voice of Nightmares."
   },
   {
+   "group": "FACE-SPECIALIZE",
+   "card": "Skanos, Dragon Vassal",
+   "seat1": {
+    "hand": [
+     "Plains",
+     "Forest"
+    ],
+    "battlefield": [
+     "Skanos, Dragon Vassal",
+     "Forest",
+     "Forest",
+     "Forest",
+     "Forest"
+    ],
+    "fill": "Forest"
+   },
+   "steps": [
+    {
+     "play": "Forest"
+    },
+    {
+     "activate": "Skanos, Dragon Vassal",
+     "contains": "pecialize"
+    },
+    {
+     "answer": "black"
+    },
+    {
+     "custom": "refunded",
+     "what": "Skanos, Dragon Vassal",
+     "lands": 5
+    },
+    {
+     "shoot": "cancelled"
+    },
+    {
+     "activate": "Skanos, Dragon Vassal",
+     "contains": "pecialize"
+    },
+    {
+     "shoot": "colour"
+    },
+    {
+     "answer": "white"
+    },
+    {
+     "answer": "Plains"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "custom": "settle"
+    },
+    {
+     "custom": "became",
+     "what": "Skanos, White Dragon Vassal",
+     "keyword": "lifelink"
+    },
+    {
+     "shoot": "specialized"
+    },
+    {
+     "custom": "close-up",
+     "what": "Skanos, White Dragon Vassal",
+     "moment": "close-up"
+    }
+   ],
+   "witness": {
+    "question": "chooseColors",
+    "hidden": "seat2"
+   },
+   "notes": "Spec 0199: Specialize {4} twice (a Forest played first, so the land drop never takes the Plains). First Black, with no black card or Swamp in hand (nor in the browser's second deck), so the activation is taken back and the five Forests untap. Then White: the colour asked of seat 1 only, the Plains discarded, and Skanos becomes Skanos, White Dragon Vassal (lifelink) on both seats' tables."
+  },
+  {
    "group": "FACE-PREPARE",
    "card": "Studious First-Year",
    "seat1": {

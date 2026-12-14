@@ -1107,24 +1107,65 @@
     "Lulu, Forgetful Hollyphant"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-1",
+    "recipe": "FACE-SPECIALIZE",
+    "witness": {
+     "type": "Q",
+     "key": "chooseColors",
+     "card": "Skanos, Dragon Vassal"
+    },
     "ciRun": null,
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/FACE-SPECIALIZE--cancelled--seat1.png",
+      "sha256": "e3788cfd3d54e0843bee6ddd2f02545fb3c0f2c3b340fb8b2dd06fd064286a0e",
+      "seat": 1,
+      "line": "Black chosen with no black card or Swamp in hand: the Specialize is taken back -- Skanos, Dragon Vassal unchanged, the Forest pile untapped (the {4} back), the Plains still in hand; the game goes on."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/FACE-SPECIALIZE--colour--seat1.png",
+      "sha256": "7c1c902810dd54d277a556de6178dc6eeaa73a93c443725ee40df55db4d2485a",
+      "seat": 1,
+      "line": "The colour window points at Skanos: 'Choose a color', 'Skanos, Dragon Vassal: choose a color.', five mana-symbol buttons, no Cancel; main 2 (a taken-back action is offered again once the step changes)."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/FACE-SPECIALIZE--colour--seat2.png",
+      "sha256": "ddf6badf6d94a5141911e6873bd17d17dd8c22443990c7797559712cf9f826f8",
+      "seat": 2,
+      "line": "The other seat gets no window: only 'RudeLeft's move -- Making a choice for their Skanos, Dragon Vassal' and the ring on Skanos."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/FACE-SPECIALIZE--specialized--seat1.png",
+      "sha256": "9d9536faab32da176a6529c62e5ec432f52377270ec1b7cf86d5ffa2c16b01d2",
+      "seat": 1,
+      "line": "Skanos, White Dragon Vassal on the table, 4/4 with the lifelink sigil; the Plains in the graveyard (1). The specialized face shows no picture (the mountain placeholder), where the front showed the package's picture."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/FACE-SPECIALIZE--close-up--seat1.png",
+      "sha256": "27504ffae898c9518e803e56ee29437b82890fb6d53f1fe6519cffa745ba5f23",
+      "seat": 1,
+      "line": "The close-up: Skanos, White Dragon Vassal, {4}{G}{W}, Legendary Creature - Dragon Ranger, Printed/Total 4/4, Printed abilities Lifelink, the lifelink sigil, Owner Yours; 'No picture'."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/FACE-SPECIALIZE--close-up--seat2.png",
+      "sha256": "11193f937728c7a3355bba90486f00d35de621a2720c550edf3079b7300c61e6",
+      "seat": 2,
+      "line": "The other seat's close-up says the same with Owner RudeLeft's. Behind it, seat 2's report 'Revealed by Skanos, White Dragon Vassal' (the engine reveals the new face) shows the card with '-> battlefield', its no-picture tile's name drawn over its type line."
+     }
+    ]
    },
-   "disposition": "defect",
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
-   "defectRef": "defects-batch1.md#B1-D1",
-   "notes": "Specialize ends the game at its cost (worker cost adapter has no CostChooseColor): Lab and browser (second deck) both reproduce it; recipe kept out of groups-1.json while it fails."
+   "defectRef": null,
+   "notes": "B1-D1 resolved by spec 0199 (docs/features/0199-specialize-asks-its-colour.md): the worker asks Specialize's colour (chooseColors) instead of ending the game; Lab and real clicks on stack B (second deck, 2 Plains added). Found on the specialized face, recorded for the owner, not fixed: no picture for the specialized face; seat 2's 'Revealed by' report for the new face, its no-picture tile's words overlapping."
   },
   "FACE-PREPARE": {
    "bg": "BG-027",

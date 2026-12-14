@@ -2,13 +2,13 @@
 
 Made by `scripts/phase12/evidence.py` from `docs/phase-12/register/group-evidence/batch-N.json` (Phase 12 Decisions 8, 66 and 67). Do not edit by hand.
 
-**389 groups:** 331 verified, 14 defects, 0 with an owner's disposition, 44 open. Machine PASS 364 (FAIL 2); seen on screen 353 (319 live, 34 replay).
+**389 groups:** 332 verified, 13 defects, 0 with an owner's disposition, 44 open. Machine PASS 365 (FAIL 2); seen on screen 354 (320 live, 34 replay).
 
-**Cards** (accounted, from the card-to-group register): 27027 of 33942 verified (a card counts only when all its groups are).
+**Cards** (accounted, from the card-to-group register): 27029 of 33942 verified (a card counts only when all its groups are).
 
 | Batch | Families | Stack | Groups | Machine PASS | Seen | Verified |
 |---|---|---|---|---|---|---|
-| 1 | BASE FACE COST SPELL ACT KW | B (8081) | 76 | 75 | 75 | 71 |
+| 1 | BASE FACE COST SPELL ACT KW | B (8081) | 76 | 76 | 76 | 72 |
 | 2 | TGT CH TR | C (8082) | 60 | 59 | 58 | 52 |
 | 3 | EF | D (8083) | 76 | 75 | 73 | 70 |
 | 4 | SA RP ST CNT DUR GRANT | E (8084) | 67 | 65 | 65 | 59 |
@@ -23,7 +23,7 @@ Made by `scripts/phase12/evidence.py` from `docs/phase-12/register/group-evidenc
 | COST | 16 | 16 | 16 | 16 |
 | DUR | 5 | 5 | 5 | 4 |
 | EF | 76 | 75 | 73 | 70 |
-| FACE | 11 | 10 | 10 | 9 |
+| FACE | 11 | 11 | 11 | 10 |
 | GRANT | 2 | 2 | 2 | 2 |
 | KW | 28 | 28 | 28 | 26 |
 | MECH | 36 | 27 | 22 | 20 |
@@ -65,7 +65,7 @@ Made by `scripts/phase12/evidence.py` from `docs/phase-12/register/group-evidenc
 | BG-023 | FACE-OMEN | Omen card: cast the omen half, it is shuffled into the library | 1 | PASS | groups-1 | SEEN (live) | Dirgur Island Dragon | verified |  |
 | BG-024 | FACE-FLIP | Flip card (Kamigawa): turns upside down to its other half | 1 | PASS | groups-1 | SEEN (live) | Bushi Tenderfoot | verified |  |
 | BG-025 | FACE-MELD | Meld pair: two cards become one oversized permanent | 1 | PASS | groups-1 | SEEN (live) | Gisela, the Broken Blade | verified |  |
-| BG-026 | FACE-SPECIALIZE | Specialize (digital): becomes one of five colour versions | 1 | NOT_RUN |  | NOT_RUN | Skanos, Dragon Vassal | defect |  |
+| BG-026 | FACE-SPECIALIZE | Specialize (digital): becomes one of five colour versions | 1 | PASS | groups-1 | SEEN (live) | Skanos, Dragon Vassal | verified |  |
 | BG-027 | FACE-PREPARE | Prepare card: becomes prepared, then its spell half may be cast as a copy | 1 | PASS | groups-1 | SEEN (live) | Studious First-Year | verified |  |
 | BG-028 | FACE-VENGEANCE | Vengeance card: second half cast only from the graveyard | 1 | PASS | groups-1 | SEEN (live) | Hela, Mistress of Darkness | verified |  |
 | BG-029 | FACE-VARIANT | Printing changes what the card does (Forge functional variants) | 1 | PASS | groups-1 | SEEN (live) | Spider-Man, Web-Slinger | open | indirect-showable |

@@ -3,14 +3,14 @@
  "rule": "verified + defect + dispositions + open = groups; verified only with a machine PASS and a seen shot",
  "totals": {
   "groups": 389,
-  "verified": 331,
-  "defect": 14,
+  "verified": 332,
+  "defect": 13,
   "dispositions": 0,
   "open": 44,
-  "machinePass": 364,
+  "machinePass": 365,
   "machineFail": 2,
-  "seen": 353,
-  "seenLive": 319,
+  "seen": 354,
+  "seenLive": 320,
   "seenReplay": 34
  },
  "byBatch": {
@@ -25,9 +25,9 @@
    ],
    "stack": "B (8081)",
    "groups": 76,
-   "machinePass": 75,
-   "seen": 75,
-   "verified": 71
+   "machinePass": 76,
+   "seen": 76,
+   "verified": 72
   },
   "2": {
    "families": [
@@ -124,9 +124,9 @@
   },
   "FACE": {
    "groups": 11,
-   "machinePass": 10,
-   "seen": 10,
-   "verified": 9
+   "machinePass": 11,
+   "seen": 11,
+   "verified": 10
   },
   "GRANT": {
    "groups": 2,
@@ -197,9 +197,9 @@
  },
  "cards": {
   "source": "local/notes/phase-12/register/coverage-register.jsonl",
-  "evidenceDigest": "3914d0302ee4fee043380fe06926c334c1961b807f59a27671149cb196926e1a",
+  "evidenceDigest": "033a63edec470616cf2553a7b61a770df2a5d6c6ce4ff9b54f7d841de9a678fb",
   "accounted": 33942,
-  "verified": 27027,
+  "verified": 27029,
   "byStatus": {
    "accounted": 33942,
    "excluded": 406,
@@ -665,16 +665,16 @@
    "batch": 1,
    "family": "FACE",
    "noChoice": false,
-   "machine": "NOT_RUN",
-   "lab": null,
+   "machine": "PASS",
+   "lab": "groups-1",
    "e2e": null,
-   "screen": "NOT_RUN",
-   "kind": null,
-   "shots": 0,
+   "screen": "SEEN",
+   "kind": "live",
+   "shots": 6,
    "representative": "Skanos, Dragon Vassal",
-   "disposition": "defect",
+   "disposition": "verified",
    "proposedDisposition": null,
-   "state": "defect"
+   "state": "verified"
   },
   {
    "code": "FACE-PREPARE",
