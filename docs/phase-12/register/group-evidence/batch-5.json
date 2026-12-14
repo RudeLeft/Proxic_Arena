@@ -3637,11 +3637,16 @@
     "Fear of Abduction"
    ],
    "machine": {
-    "status": "FAIL",
+    "status": "PASS",
     "source": "lab-recipe",
     "lab": "groups-5",
     "recipe": "ZMALL:Exile>Hand",
-    "witness": null,
+    "witness": {
+     "type": "M",
+     "key": "Exile>Hand",
+     "card": "Bottled Cloister",
+     "note": "co-occurrence: a card moved this way in a game where this card was played"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -3651,35 +3656,35 @@
     "shots": [
      {
       "path": "local/notes/phase-12/shots/gate-9-groups/ZMALL_Exile_Hand--after--seat1.png",
-      "sha256": "a6881eb2343a8adc30addc5678ae96e5587e4f5cffaf012966871096b6a774f0",
+      "sha256": "f77d7731e9e5d0f7acee32bbe52f3a7342f5c74df7be812c8ffa011f70974c69",
       "seat": 1,
-      "line": "Live, seat 1 (turn 4, its upkeep): Bottled Cloister returned the face-down cards to RudeLeft's hand (exile 0)."
+      "line": "Live, seat 1 (turn 3, RudeLeft's main 1, stack B, spec 0200 worker): the cards Bottled Cloister exiled face down are back in RudeLeft's hand, named to RudeLeft (Grizzly Bears, Memory Jar, Mountain...); the returned Mountain played; exile 0; no report window for the player whose cards they are."
      },
      {
       "path": "local/notes/phase-12/shots/gate-9-groups/ZMALL_Exile_Hand--after--seat2.png",
-      "sha256": "70e55f1c34013c40aba685d95e513ba0137f78974a31778baae2542658fbc551",
+      "sha256": "73242d4880cc0577fa55c9b8f507c35e0eff6a5476f549fe54eedf8eb9b45396",
       "seat": 2,
-      "line": "DEFECT B5-D1, seat 2 (the opponent): the report 'RudeLeft - Bottled Cloister: Returned Grizzly Bears, two Mountains, two Forests and Memory Jar to their hand' names and pictures the face-down cards going to a hidden hand."
+      "line": "Live, seat 2 (the opponent), B5-D1 resolved by spec 0200: the report 'RudeLeft - Bottled Cloister: Returned six cards to their hand.' shows six face-down card backs, each '-> hand', and names none of them."
      },
      {
       "path": "local/notes/phase-12/shots/gate-9-groups/ZMALL_Exile_Hand--exiled--seat1.png",
-      "sha256": "970675c26ef5555d83c9ae76edd9d89cde878ee471f950f2a7a9f8db05106419",
+      "sha256": "a6ed511812cfb8b6943ee04bb66ff2f2d8a59177394f5719655ff1e0c6934aef",
       "seat": 1,
-      "line": "Live, seat 1 (turn 2, Pat's upkeep): Bottled Cloister exiled RudeLeft's hand face down - six cards stacked under the Cloister, exile 6."
+      "line": "Live, seat 1 (turn 2, Pat's main 1): Bottled Cloister exiled RudeLeft's hand face down - six cards stacked under the Cloister, exile 6."
      },
      {
       "path": "local/notes/phase-12/shots/gate-9-groups/ZMALL_Exile_Hand--exiled--seat2.png",
-      "sha256": "9b53f9bc55ca4cc1cfdce9897cc7e41437deafb5f5b9ae5d05e612c4be5da755",
+      "sha256": "dce34ec478b4c771afa5199242cf83bf0caed5c708afaa4903647eaf933f8485",
       "seat": 2,
       "line": "Live, seat 2: RudeLeft's exile 6, the six cards drawn face down under Bottled Cloister; no names shown."
      }
     ]
    },
-   "disposition": "defect",
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
-   "defectRef": "B5-D1",
-   "notes": ""
+   "defectRef": null,
+   "notes": "B5-D1 resolved by spec 0200 (docs/features/0200-face-down-cards-stay-hidden.md): the cards Bottled Cloister exiled face down come back to their owner's hand as backs to the other player, in the report window and the play log; the owner still reads their names. Lab (secret witness: Grizzly Bears never named to seat 2) and real clicks on stack B, both seats."
   },
   "ZMALL:Exile>Library": {
    "bg": "BG-371",

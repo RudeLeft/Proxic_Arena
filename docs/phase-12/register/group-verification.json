@@ -3,12 +3,12 @@
  "rule": "verified + defect + dispositions + open = groups; verified only with a machine PASS and a seen shot",
  "totals": {
   "groups": 389,
-  "verified": 332,
-  "defect": 13,
+  "verified": 333,
+  "defect": 12,
   "dispositions": 0,
   "open": 44,
-  "machinePass": 365,
-  "machineFail": 2,
+  "machinePass": 366,
+  "machineFail": 1,
   "seen": 354,
   "seenLive": 320,
   "seenReplay": 34
@@ -74,9 +74,9 @@
    ],
    "stack": "B (8081), in turns with batch 1",
    "groups": 110,
-   "machinePass": 90,
+   "machinePass": 91,
    "seen": 82,
-   "verified": 79
+   "verified": 80
   }
  },
  "byFamily": {
@@ -190,16 +190,16 @@
   },
   "ZMALL": {
    "groups": 29,
-   "machinePass": 26,
+   "machinePass": 27,
    "seen": 24,
-   "verified": 23
+   "verified": 24
   }
  },
  "cards": {
   "source": "local/notes/phase-12/register/coverage-register.jsonl",
-  "evidenceDigest": "033a63edec470616cf2553a7b61a770df2a5d6c6ce4ff9b54f7d841de9a678fb",
+  "evidenceDigest": "8925c3fd9130cf87bc612d782c3adf325583eecf82112b2e84633cbe5f500889",
   "accounted": 33942,
-  "verified": 27029,
+  "verified": 27038,
   "byStatus": {
    "accounted": 33942,
    "excluded": 406,
@@ -6857,16 +6857,16 @@
    "batch": 5,
    "family": "ZMALL",
    "noChoice": true,
-   "machine": "FAIL",
+   "machine": "PASS",
    "lab": "groups-5",
    "e2e": null,
    "screen": "SEEN",
    "kind": "live",
    "shots": 4,
    "representative": "Bottled Cloister",
-   "disposition": "defect",
+   "disposition": "verified",
    "proposedDisposition": null,
-   "state": "defect"
+   "state": "verified"
   },
   {
    "code": "ZMALL:Exile>Library",

@@ -11,7 +11,15 @@ applied (HID-001, HID-002):
   names     every card a line names is a name that seat's own snapshots
             have named by then (any zone, its own hand, otherHands, the
             stack, the card being cast, what Forge showed it in a reveal
-            or a report) -- the log can't be the first to name a card
+            or a report) -- the log can't be the first to name a card.
+            One exception (spec 0200): a card put into a graveyard and
+            out again in the same revision (Cantankerous Keepers mills
+            four and takes the Elves back) was public in between, yet no
+            snapshot showed it there. It may be named when, in that
+            revision, a seat's own board names the card whose move into a
+            graveyard its `moves` list, and this seat's own `moves` show
+            a card going into that graveyard too. Graveyards only: a
+            face-down exile is not public (Bottled Cloister, B5-D1)
   ids       every card a line points at (`id`) is a card the board it is
             sent with shows (the name is history; an id is a live handle,
             and a card named while public may be in a hand by now -- Krark,
@@ -82,10 +90,30 @@ def own_name(name):
     return name[: -len(" (face down)")] if name.endswith(" (face down)") else name
 
 
+def through_graveyard(boards, seat):
+    """Spec 0200 -- names of cards that went into a graveyard in this revision (public there,
+    CR 400.2), each as a board of the revision names the card its own `moves` put there, while
+    [seat]'s own `moves` show a card going into that same graveyard. Cantankerous Keepers mills
+    four and takes the Elves back in one revision: no snapshot shows them in the graveyard."""
+    own = boards.get(seat) or {}
+    into = {(m.get("to") or {}).get("seat") for m in own.get("moves") or []
+            if (m.get("to") or {}).get("zone") == "graveyard"}
+    names = set()
+    for board in boards.values():
+        by_id = {c.get("id"): c.get("name") for zone in ZONES for c in board.get(zone, []) or []
+                 if isinstance(c, dict) and c.get("id") and c.get("name") and c.get("known", True)}
+        for m in board.get("moves") or []:
+            to = m.get("to") or {}
+            if to.get("zone") == "graveyard" and to.get("seat") in into and by_id.get(m.get("card")):
+                names.add(own_name(by_id[m["card"]]))
+    return names
+
+
 def check(path, totals, problems):
     known = {}        # seat -> names its snapshots have named so far
     numbers = {}      # seat -> last line number
     rounds = {}       # revision -> seat -> state
+    unseen = []       # names no snapshot of the seat named: judged once every board of the revision is read
     for number, raw in enumerate(open(path, encoding="utf-8"), 1):
         entry = json.loads(raw)
         if entry.get("dir") != "in":
@@ -119,8 +147,7 @@ def check(path, totals, problems):
                     continue
                 totals["cards named"] += 1
                 if part["name"] not in names:
-                    problems.append(f"{path}:{number}: seat {seat} line {n} names {part['name']!r}, which "
-                                    f"no snapshot of seat {seat} has named: {line}")
+                    unseen.append((number, seat, rev, n, part["name"], line))
                 if part.get("id") is not None and part["id"] not in on_board:
                     problems.append(f"{path}:{number}: seat {seat} line {n} points at {part['id']}, which "
                                     f"this seat's board of the same revision does not show: {line}")
@@ -145,6 +172,10 @@ def check(path, totals, problems):
                             # the line keeps its name, never its id (2026-11-08).
                             problems.append(f"{path}:{number}: seat {viewer} line {line.get('n')} points "
                                             f"at {part['id']}, in seat {other}'s hand: {line}")
+    for number, seat, rev, n, name, line in unseen:
+        if name not in through_graveyard(rounds.get(rev) or {}, seat):
+            problems.append(f"{path}:{number}: seat {seat} line {n} names {name!r}, which "
+                            f"no snapshot of seat {seat} has named: {line}")
 
 
 def main():

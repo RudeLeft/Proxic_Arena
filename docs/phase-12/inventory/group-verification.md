@@ -2,9 +2,9 @@
 
 Made by `scripts/phase12/evidence.py` from `docs/phase-12/register/group-evidence/batch-N.json` (Phase 12 Decisions 8, 66 and 67). Do not edit by hand.
 
-**389 groups:** 332 verified, 13 defects, 0 with an owner's disposition, 44 open. Machine PASS 365 (FAIL 2); seen on screen 354 (320 live, 34 replay).
+**389 groups:** 333 verified, 12 defects, 0 with an owner's disposition, 44 open. Machine PASS 366 (FAIL 1); seen on screen 354 (320 live, 34 replay).
 
-**Cards** (accounted, from the card-to-group register): 27029 of 33942 verified (a card counts only when all its groups are).
+**Cards** (accounted, from the card-to-group register): 27038 of 33942 verified (a card counts only when all its groups are).
 
 | Batch | Families | Stack | Groups | Machine PASS | Seen | Verified |
 |---|---|---|---|---|---|---|
@@ -12,7 +12,7 @@ Made by `scripts/phase12/evidence.py` from `docs/phase-12/register/group-evidenc
 | 2 | TGT CH TR | C (8082) | 60 | 59 | 58 | 52 |
 | 3 | EF | D (8083) | 76 | 75 | 73 | 70 |
 | 4 | SA RP ST CNT DUR GRANT | E (8084) | 67 | 65 | 65 | 59 |
-| 5 | ZM ZMALL MECH | B (8081), in turns with batch 1 | 110 | 90 | 82 | 79 |
+| 5 | ZM ZMALL MECH | B (8081), in turns with batch 1 | 110 | 91 | 82 | 80 |
 
 | Family | Groups | Machine PASS | Seen | Verified |
 |---|---|---|---|---|
@@ -34,7 +34,7 @@ Made by `scripts/phase12/evidence.py` from `docs/phase-12/register/group-evidenc
 | TGT | 10 | 10 | 10 | 10 |
 | TR | 22 | 21 | 20 | 20 |
 | ZM | 45 | 37 | 36 | 36 |
-| ZMALL | 29 | 26 | 24 | 23 |
+| ZMALL | 29 | 27 | 24 | 24 |
 
 ## Every group
 
@@ -409,7 +409,7 @@ Made by `scripts/phase12/evidence.py` from `docs/phase-12/register/group-evidenc
 | BG-367 | ZMALL:Command>Exile | Move every card of a kind: command to exile | 5 | NOT_RUN |  | NOT_RUN |  | open | excluded-unreachable |
 | BG-368 | ZMALL:Exile>Battlefield | Move every card of a kind: exile to battlefield | 5 | PASS | groups-5 | SEEN (live) | Faceless Butcher | verified |  |
 | BG-369 | ZMALL:Exile>Graveyard | Move every card of a kind: exile to graveyard | 5 | PASS | groups-5 | SEEN (live) | Epic Experiment | verified |  |
-| BG-370 | ZMALL:Exile>Hand | Move every card of a kind: exile to hand | 5 | FAIL | groups-5 | SEEN (live) | Bottled Cloister | defect |  |
+| BG-370 | ZMALL:Exile>Hand | Move every card of a kind: exile to hand | 5 | PASS | groups-5 | SEEN (live) | Bottled Cloister | verified |  |
 | BG-371 | ZMALL:Exile>Library | Move every card of a kind: exile to library | 5 | PASS | groups-5 | SEEN (live) | Collected Conjuring | verified |  |
 | BG-372 | ZMALL:Graveyard>Battlefield | Move every card of a kind: graveyard to battlefield | 5 | PASS | groups-5 | SEEN (live) | Myr Servitor | verified |  |
 | BG-373 | ZMALL:Graveyard>Exile | Move every card of a kind: graveyard to exile | 5 | PASS | groups-5 | SEEN (live) | Living Death | verified |  |

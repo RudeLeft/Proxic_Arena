@@ -556,6 +556,8 @@ final class PlayLog {
                     if (card == null || !card.isFaceDown()) {
                         continue;
                     }
+                    // Spec 0200 -- and its name is no longer every seat's.
+                    publicNames.remove(card.getId());
                     boolean may = readerSeat == PUBLIC_SEAT
                             ? isPublic(card, card.getView())
                             : reader != null && maySee(card.getView(), reader.getView());
@@ -1220,7 +1222,10 @@ final class PlayLog {
         Integer fromSeat = moved.from() == null ? null : seat(moved.from().player());
         Integer toSeat = moved.to() == null ? null : seat(moved.to().player());
         // What every seat knew of it where it was: a public card stays named.
-        JsonObject wasPublic = PUBLIC_ZONES.contains(from) ? publicNames.get(id) : null;
+        // Spec 0200 -- never a card face down where it was: Forge turns a card
+        // face down AFTER exiling it (Bottled Cloister, Necropotence), so the
+        // name kept as it arrived was never public there (HID-001).
+        JsonObject wasPublic = PUBLIC_ZONES.contains(from) && !view.isFaceDown() ? publicNames.get(id) : null;
         Fact fact = fact("move");
         for (Player viewer : readers()) {
             JsonObject now = cardFor(card, view, viewer);

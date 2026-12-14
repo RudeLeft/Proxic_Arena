@@ -3755,6 +3755,66 @@
    }
   },
   {
+   "group": "ZMALL:Exile>Hand",
+   "card": "Bottled Cloister",
+   "seat1": {
+    "hand": [
+     "Bottled Cloister",
+     "Grizzly Bears",
+     "Mountain"
+    ],
+    "battlefield": [
+     "Plains",
+     "Plains",
+     "Plains",
+     "Plains"
+    ],
+    "fill": "Plains"
+   },
+   "steps": [
+    {
+     "cast": "Bottled Cloister"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "pass": "turn"
+    },
+    {
+     "play": "Plains",
+     "seat": 2
+    },
+    {
+     "shoot": "exiled"
+    },
+    {
+     "pass": "turn"
+    },
+    {
+     "play": "Mountain"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "move": "Exile>Hand",
+    "moved": "*",
+    "hidden": "seat2",
+    "secret": "Grizzly Bears"
+   },
+   "maxTurn": 4,
+   "seat2": {
+    "hand": [
+     "Plains"
+    ],
+    "fill": "Plains"
+   },
+   "fixture": "groups-5b",
+   "notes": "Spec 0200 (B5-D1): the cards Bottled Cloister exiled face down come back to Alice's hand; Bob's report, play log and board never name Grizzly Bears, Alice's log does. The Mountain dealt to the hand comes back with them and is played once they are back (the second deck's four Plains are all on the table)."
+  },
+  {
    "group": "ZMALL:Several>Hand",
    "card": "Cantankerous Keepers",
    "fixture": "groups-5b",

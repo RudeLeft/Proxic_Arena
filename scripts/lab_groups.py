@@ -117,7 +117,9 @@ def validate(recipe, custom=()):
     if not any(w.get(k) for k in ("question", "report", "field", "stack", "player", "move")):
         out.append("the witness names nothing to find")
     out += [f"witness: unknown field {k}" for k in w if k not in ("question", "report", "field", "stack", "player",
-                                                                  "move", "moved", "card", "hidden")]
+                                                                  "move", "moved", "card", "hidden", "secret")]
+    if w.get("secret") and not w.get("hidden"):
+        out.append("witness secret names a card the hidden seat is never told: it needs hidden")
     if w.get("moved") and not w.get("move"):
         out.append("witness moved names the card a move witness moves: it needs move")
     if w.get("move") and not re.fullmatch(r"[A-Z][a-z]+>[A-Z][a-z]+", w["move"]):
@@ -344,6 +346,45 @@ def witness_problems(recipe, trace):
                 if named:
                     out.append(f"seat {hidden} saw the report's private cards: {named}")
                     break
+    if w.get("secret") and w.get("hidden"):
+        out += secret_problems(trace, w["secret"], int(w["hidden"][-1]))
+    return out
+
+
+def _named_in(node, name):
+    """Whether [name] is a card name anywhere in this part of a board (a `name` field)."""
+    if isinstance(node, dict):
+        return node.get("name") == name or any(_named_in(v, name) for v in node.values())
+    if isinstance(node, list):
+        return any(_named_in(v, name) for v in node)
+    return False
+
+
+def secret_problems(trace, name, hidden):
+    """Spec 0200 -- the witness's `secret`: a card seat [hidden] is never told the name of, on its
+    boards, in its report windows or in its play log (Bottled Cloister's face-down exile and back,
+    B5-D1), while the other seat, whose card it is, reads its name in its own play log (HID-003)."""
+    out, owner_told, boards = [], False, 0
+    for raw in open(trace, encoding="utf-8"):
+        frame = (json.loads(raw).get("frame") or {})
+        if frame.get("type") != "MATCH_SNAPSHOT":
+            continue
+        s = frame.get("state") or {}
+        if s.get("seat") == hidden:
+            boards += 1
+            for key in ("action", "playLog", "reveal"):
+                if _named_in(s.get(key), name) and f"its {key}" not in out:
+                    out.append(f"its {key}")
+            board = {k: v for k, v in s.items() if k not in ("action", "playLog", "reveal")}
+            if _named_in(board, name) and "its board" not in out:
+                out.append("its board")
+        elif s.get("seat") in (1, 2) and _named_in(s.get("playLog"), name):
+            owner_told = True
+    out = [f"seat {hidden} was told {name!r} in {where}" for where in out]
+    if not boards:
+        out.append(f"no board of seat {hidden} to read")
+    if not owner_told:
+        out.append(f"the other seat's play log never named its own {name!r}")
     return out
 
 
@@ -512,6 +553,28 @@ def self_test():
         assert not ask(["Plains"]), "seat 2's own Plains counted as a sight of the card"
         assert ask(["Willbender"]), "seat 2 asked about the card was not caught"
         assert ask([]), "seat 2 asked about no card was not caught"
+    assert validate(dict(good, witness={"report": "SCRY", "secret": "Opt"})), "a secret with no hidden seat passed"
+    assert not validate(dict(good, witness={"report": "SCRY", "hidden": "seat2", "secret": "Opt"}))
+    import tempfile
+    def board(seat, **parts):
+        return json.dumps({"dir": "in", "frame": {"type": "MATCH_SNAPSHOT", "state": dict(seat=seat, **parts)}})
+    bears = {"parts": [{"name": "Grizzly Bears", "known": True}, " was put into ", {"player": 1}, "'s hand"]}
+    back = {"parts": ["A card was put into ", {"player": 1}, "'s hand"]}
+    with tempfile.TemporaryDirectory() as tmp:
+        for label, seat2, problems in (
+                ("kept", {"playLog": [back], "action": {"cards": [{"known": False}]}}, 0),
+                ("log leak", {"playLog": [bears]}, 1),
+                ("report leak", {"action": {"cards": [{"name": "Grizzly Bears", "known": True}]}}, 1),
+                ("board leak", {"otherHands": [{"name": "Grizzly Bears"}]}, 1)):
+            t = os.path.join(tmp, label + ".jsonl")
+            with open(t, "w", encoding="utf-8") as fh:
+                fh.write(board(1, playLog=[bears]) + "\n" + board(2, **seat2) + "\n")
+            got = secret_problems(t, "Grizzly Bears", 2)
+            assert len(got) == problems, f"secret {label}: {got}"
+        t = os.path.join(tmp, "owner.jsonl")
+        with open(t, "w", encoding="utf-8") as fh:
+            fh.write(board(1, playLog=[back]) + "\n" + board(2, playLog=[back]) + "\n")
+        assert secret_problems(t, "Grizzly Bears", 2), "an owner never told its own card passed (HID-003)"
     print(f"lab_groups self-test passed: {len(bites)} bad recipes refused")
 
 

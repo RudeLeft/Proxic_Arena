@@ -806,6 +806,18 @@ final class ActionReports {
     }
 
     /** Spec 0109, item 7, test 2 -- a place every player sees a card land in, face up. */
+    /**
+     * Spec 0200 -- a card returned out of a graveyard, or out of exile while
+     * face up there, was public as it left. Asked of the move as it happened
+     * ([faceDownThere], the moving card's own view), never of the card now:
+     * back in a hand it is a new, face-up object (Bottled Cloister,
+     * Necropotence and every card that exiles face down and gives the cards
+     * back named them to the other player, HID-001).
+     */
+    static boolean returnedInSight(ZoneType from, boolean faceDownThere) {
+        return from == ZoneType.Graveyard || (from == ZoneType.Exile && !faceDownThere);
+    }
+
     static boolean landsInSight(ZoneType to, boolean faceDown) {
         return !faceDown && (to == ZoneType.Hand || to == ZoneType.Graveyard || to == ZoneType.Battlefield
                 || to == ZoneType.Exile);
@@ -1972,8 +1984,7 @@ final class ActionReports {
             // Spec 0074, Amendment 1: out of a graveyard or face-up exile, a
             // card was public as it moved -- shown as it was there, never by
             // its id (into the other player's hand it is hidden from now on).
-            boolean wasPublic = report.kind == Kind.RETURN && card != null
-                    && (move.from() == ZoneType.Graveyard || (move.from() == ZoneType.Exile && !card.isFaceDown()));
+            boolean wasPublic = report.kind == Kind.RETURN && card != null && returnedInSight(move.from(), move.faceDown());
             // Spec 0075: off the table or the stack face up, a bounced card was
             // public as it left -- shown as it was, under the report's own id.
             if (report.kind == Kind.BOUNCE && card != null && !move.faceDown()) {
