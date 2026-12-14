@@ -22,23 +22,30 @@
    ],
    "machine": {
     "status": "PASS",
-    "source": "local",
-    "lab": "agent-of-kotis",
-    "recipe": null,
+    "source": "lab-recipe",
+    "lab": "groups-1",
+    "recipe": "BASE-LAND",
     "witness": {
      "type": "Q",
      "key": "chooseSpellAbilityToPlay",
-     "card": "Island"
+     "card": "Forest"
     },
     "ciRun": null,
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/BASE-LAND--played--seat1.png",
+      "sha256": "ef654c12c3de86118c839281276b55fa3951feff328c04e3a7b16a81a3e257fd",
+      "seat": 1,
+      "line": "RudeLeft's Forest on the land row (the land played), untapped with its tap and mana marks; Llanowar Elves (dealt) in the creature row; turn 3, Pat's Main 1."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -55,23 +62,34 @@
    ],
    "machine": {
     "status": "PASS",
-    "source": "local",
-    "lab": "agent-of-kotis",
-    "recipe": null,
+    "source": "lab-recipe",
+    "lab": "groups-1",
+    "recipe": "BASE-CREATURE",
     "witness": {
-     "type": "Q",
-     "key": "declareAttackers",
-     "card": "Agent of Kotis"
+     "type": "F",
+     "key": "attacking",
+     "card": "Isamaru, Hound of Konda",
+     "seats": [
+      1,
+      2
+     ]
     },
     "ciRun": null,
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/BASE-CREATURE--attacking--seat1.png",
+      "sha256": "b19e555c182aa3ec4ddac5dfc6dd8d7f045f903a6b2074dbc3bff81d3b9ae296",
+      "seat": 1,
+      "line": "After combat, Main 2: Isamaru, Hound of Konda tapped from attacking and Pat dropped 20 -> 18; Plains untapped; turn 1."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -88,23 +106,36 @@
    ],
    "machine": {
     "status": "PASS",
-    "source": "local",
-    "lab": "always-choose",
-    "recipe": null,
+    "source": "lab-recipe",
+    "lab": "groups-1",
+    "recipe": "BASE-PERMANENT",
     "witness": {
-     "type": "Q",
-     "key": "chooseSpellAbilityToPlay",
-     "card": "Shardless Agent"
+     "type": "K",
+     "key": "stack",
+     "card": "Blood Moon"
     },
     "ciRun": null,
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/BASE-PERMANENT--cast--seat1.png",
+      "sha256": "f6b7ced3215fa9210a5d338bacb3d6c26360bf1a89837379cf710beef9d4c691",
+      "seat": 1,
+      "line": "Blood Moon on the stack, big, 'Next: your Blood Moon -- Resolving. Nobody can respond.'; two Mountains paid (x2 badge, one tapped)."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/BASE-PERMANENT--on-board--seat1.png",
+      "sha256": "0cda791a96770723d9ef5b79e42c704b37e243e85eb72a41011ae12a0ab92d4d",
+      "seat": 1,
+      "line": "After it resolves: Blood Moon sits in RudeLeft's enchantment place at the right of the land row; the stack is empty."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -121,23 +152,36 @@
    ],
    "machine": {
     "status": "PASS",
-    "source": "local",
-    "lab": "agent-of-kotis",
-    "recipe": null,
+    "source": "lab-recipe",
+    "lab": "groups-1",
+    "recipe": "BASE-SPELL",
     "witness": {
-     "type": "Q",
-     "key": "chooseSpellAbilityToPlay",
-     "card": "Village Rites"
+     "type": "K",
+     "key": "stack",
+     "card": "Fog"
     },
     "ciRun": null,
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/BASE-SPELL--after--seat1.png",
+      "sha256": "ea60c28aadddf40def62ec1c6f0884b65d2e2c78ce945746b290e46983a3f4a6",
+      "seat": 1,
+      "line": "After it resolves: the stack is empty and RudeLeft's graveyard reads 1 (the Fog); Main 1 continues."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/BASE-SPELL--stack--seat1.png",
+      "sha256": "ee05f6a83db284f142bfdb07c4fa4c6e953d7062f431a03b68c49963b0ecf012",
+      "seat": 1,
+      "line": "Fog (instant) on the stack, big, 'Next: your Fog -- Resolving. Nobody can respond.'; the Forest that paid for it tapped."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -154,23 +198,34 @@
    ],
    "machine": {
     "status": "PASS",
-    "source": "local",
-    "lab": "combat-choices",
-    "recipe": null,
+    "source": "lab-recipe",
+    "lab": "groups-1",
+    "recipe": "BASE-PLANESWALKER",
     "witness": {
-     "type": "Q",
-     "key": "chooseSpellAbilityToPlay",
-     "card": "Liliana of the Veil"
+     "type": "F",
+     "key": "counters:LOYALTY",
+     "card": "Narset, Parter of Veils",
+     "seats": [
+      1,
+      2
+     ]
     },
     "ciRun": null,
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/BASE-PLANESWALKER--loyalty--seat1.png",
+      "sha256": "ec4376adccab381378c4feae92f9db4eb64402d09f03878dc1d7ca14a6eb8efe",
+      "seat": 1,
+      "line": "Narset, Parter of Veils on RudeLeft's battlefield at the right, its footer reading '5 Legendary Planeswalker' (loyalty 5); three Islands paid (x3 badge)."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -187,23 +242,34 @@
    ],
    "machine": {
     "status": "PASS",
-    "source": "local",
-    "lab": "shapes",
-    "recipe": null,
+    "source": "lab-recipe",
+    "lab": "groups-1",
+    "recipe": "BASE-BATTLE",
     "witness": {
-     "type": "Q",
-     "key": "chooseSingleEntityForEffect",
-     "card": "Invasion of Zendikar"
+     "type": "F",
+     "key": "counters:DEFENSE",
+     "card": "Invasion of Zendikar",
+     "seats": [
+      1,
+      2
+     ]
     },
     "ciRun": null,
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/BASE-BATTLE--on-board--seat1.png",
+      "sha256": "82b0aa407f86c114e0b982f16be1d7d6d3380ed350111aff5ce674191640a749",
+      "seat": 1,
+      "line": "Invasion of Zendikar on the battlefield at the right, footer '3 Battle - Siege' (defence 3) with its shield sigil; the two basic lands it found added to the land row (Forest x4, Island x2)."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -220,23 +286,36 @@
    ],
    "machine": {
     "status": "PASS",
-    "source": "local",
-    "lab": "attachments",
-    "recipe": null,
+    "source": "lab-recipe",
+    "lab": "groups-1",
+    "recipe": "BASE-AURA",
     "witness": {
      "type": "Q",
      "key": "chooseTargetsFor",
-     "card": "Control Magic"
+     "card": "Pacifism"
     },
     "ciRun": null,
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/BASE-AURA--aimed--seat1.png",
+      "sha256": "f7d527b6cf7508df39f16d6a0955965388e222c18bc31c5b7a68516f17050224",
+      "seat": 1,
+      "line": "Pacifism already attached: Pat's Grizzly Bears carries a 'Pacifism' tab on its right edge (the aura held by the creature), RudeLeft's Plains tapped for it."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/BASE-AURA--attached--seat1.png",
+      "sha256": "c7c6955a0d411a75dc5f3f5079afcdb3e84048738428c35996a6f21f86d22fc7",
+      "seat": 1,
+      "line": "Main 2, same table: Pat's Grizzly Bears with the Pacifism tab attached; the stack empty."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -252,20 +331,31 @@
     "Magebane Armor"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-1",
+    "recipe": "BASE-EQUIPMENT",
+    "witness": {
+     "type": "Q",
+     "key": "chooseTargetsFor",
+     "card": "Bonesplitter"
+    },
     "ciRun": null,
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/BASE-EQUIPMENT--equipped--seat1.png",
+      "sha256": "8461b6b104f39d3730c0c6a3234a46344e448ce9b74bedbca637bb533284cbb7",
+      "seat": 1,
+      "line": "RudeLeft's Grizzly Bears reads 4/2 with a 'Bonesplitter' tab on its right edge (equipped, +2/+0); the Mountain that paid tapped."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -281,20 +371,31 @@
     "Waterlogged Hulk"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-1",
+    "recipe": "BASE-VEHICLE",
+    "witness": {
+     "type": "Q",
+     "key": "CostTapType",
+     "card": "Smuggler's Copter"
+    },
     "ciRun": null,
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/BASE-VEHICLE--crewed--seat1.png",
+      "sha256": "f6ed2e2a9ed1ec4ccbc4c6fe526426fbda85f95220357caf1c20d86c707bdc38",
+      "seat": 1,
+      "line": "Smuggler's Copter crewed: its footer reads '3/3 Artifact Creature' beside the Grizzly Bears that crewed it; Main 1."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -310,20 +411,35 @@
     "Inventive Iteration"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-1",
+    "recipe": "BASE-SAGA",
+    "witness": {
+     "type": "F",
+     "key": "counters:LORE",
+     "card": "History of Benalia",
+     "seats": [
+      1,
+      2
+     ]
+    },
     "ciRun": null,
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/BASE-SAGA--chapter-1--seat1.png",
+      "sha256": "7ba1c61f1649af9aa3d568da91e3df3bd0cfbc76f7c9b598962bf1613fbc581c",
+      "seat": 1,
+      "line": "History of Benalia in RudeLeft's enchantment place with a lore sigil reading 1; chapter I made the 2/2 Knight Token (vigilance eye) now in the creature row (BASE-TOKEN)."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -340,23 +456,34 @@
    ],
    "machine": {
     "status": "PASS",
-    "source": "local",
-    "lab": "moments",
-    "recipe": null,
+    "source": "lab-recipe",
+    "lab": "groups-1",
+    "recipe": "BASE-CLASS",
     "witness": {
-     "type": "Q",
-     "key": "chooseSpellAbilityToPlay",
-     "card": "Ranger Class"
+     "type": "F",
+     "key": "states:classLevel",
+     "card": "Ranger Class",
+     "seats": [
+      1,
+      2
+     ]
     },
     "ciRun": null,
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/BASE-CLASS--level-2--seat1.png",
+      "sha256": "166f09368de42bf14a97bd685b7f29b1204fb22fcc2763484775e3bac1cec7a6",
+      "seat": 1,
+      "line": "Ranger Class at the right with its level sigil at the lower left (raised to level 2); the 2/2 Wolf Token from entering in the creature row."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -365,17 +492,17 @@
   "BASE-CASE": {
    "bg": "BG-012",
    "name": "Case: 'to solve' condition and a solved state",
-   "representative": "Case of the Gateway Express",
-   "reason": "Lab corpus card; 8 groups; mana value 2",
+   "representative": "Case of the Locked Hothouse",
+   "reason": "the recipe's card",
    "spotChecks": [
     "Case of the Ransacked Lab",
     "Case of the Trampled Garden"
    ],
    "machine": {
     "status": "PASS",
-    "source": "local",
-    "lab": "states",
-    "recipe": null,
+    "source": "lab-recipe",
+    "lab": "groups-1",
+    "recipe": "BASE-CASE",
     "witness": {
      "type": "F",
      "key": "states:solved",
@@ -389,15 +516,22 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/BASE-CASE--solved--seat1.png",
+      "sha256": "d7ceece438de1572063562fb6ee99ef5abb1246a847b8321c117adff209d49f1",
+      "seat": 1,
+      "line": "Case of the Locked Hothouse (no picture) in RudeLeft's enchantment place with the solved (ticked box) sigil, after RudeLeft's end step with seven lands; turn 3, Pat's Main 1 (a hovered hand card, History of Benalia, shows enlarged over the lands)."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": " The recipe plays Case of the Locked Hothouse (picked: Case of the Gateway Express)."
   },
   "BASE-ROOM": {
    "bg": "BG-013",
@@ -410,23 +544,36 @@
    ],
    "machine": {
     "status": "PASS",
-    "source": "local",
-    "lab": "shapes",
-    "recipe": null,
+    "source": "lab-recipe",
+    "lab": "groups-1",
+    "recipe": "BASE-ROOM",
     "witness": {
      "type": "Q",
      "key": "chooseSpellAbilityToPlay",
-     "card": "Bottomless Pool"
+     "card": "Dollmaker's Shop"
     },
     "ciRun": null,
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/BASE-ROOM--door--seat1.png",
+      "sha256": "952e3bdccf70d94340ec63728fb0b0fab60bec39de9c854655311e73da61d922",
+      "seat": 1,
+      "line": "Dollmaker's Shop // Porcelain Gallery in RudeLeft's enchantment place, the upper door Dollmaker's Shop open, the lower door Porcelain Gallery locked (gold keyhole); two Plains tapped for it, Forest x3 and Plains x3 untapped; turn 1, Main 1."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/BASE-ROOM--unlocked--seat1.png",
+      "sha256": "d0ceb7edc8498043907cd769258e519eee12672fa2fff03cfd4e3638472f23dd",
+      "seat": 1,
+      "line": "After the unlock resolved: both doors of the Room drawn open (Dollmaker's Shop and Porcelain Gallery, no keyhole), every land now tapped (Forest x3, Plains x5); turn 1, Main 1."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -435,28 +582,39 @@
   "BASE-DUNGEON": {
    "bg": "BG-014",
    "name": "Dungeon card: not in a deck, entered by venturing",
-   "representative": "Dungeon Master",
-   "reason": "no Lab corpus card; 9 groups; mana value 4",
+   "representative": "Lost Mine of Phandelver",
+   "reason": "the recipe's card",
    "spotChecks": [],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-1",
+    "recipe": "BASE-DUNGEON",
+    "witness": {
+     "type": "K",
+     "key": "stack",
+     "card": "Lost Mine of Phandelver"
+    },
     "ciRun": null,
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/BASE-DUNGEON--ventured--seat1.png",
+      "sha256": "a8748d5fcb5d2c091cedaee90e1b004f451d2b39982e70ff1cd1d52d3dbdaa38",
+      "seat": 1,
+      "line": "After Fates' Reversal (graveyard 1) ventured: a dungeon tracker appears under the move button, Lost Mine of Phandelver's room map with the gold marker on its first room."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": " The recipe plays Lost Mine of Phandelver (picked: Dungeon Master)."
   },
   "BASE-ATTRACTION": {
    "bg": "BG-015",
@@ -468,20 +626,37 @@
     "Spinny Ride"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-1",
+    "recipe": "BASE-ATTRACTION",
+    "witness": {
+     "type": "K",
+     "key": "stack",
+     "card": "Coming Attraction"
+    },
     "ciRun": null,
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/BASE-ATTRACTION--later--seat1.png",
+      "sha256": "4c78502f09187d51ab7cc7f5dc7495d23b71c11795b464ae8d02b6b51a6bf918",
+      "seat": 1,
+      "line": "Two turns later (turn 3, Main 1) Balloon Stand is still in RudeLeft's artifact place: the opened Attraction stays on the battlefield."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/BASE-ATTRACTION--opened--seat1.png",
+      "sha256": "85199d765d838d2e613a1abda6d9cedeb474f093db0093a79f614dcbb9b58a93",
+      "seat": 1,
+      "line": "Coming Attraction resolved (Graveyard 1): the opened Attraction, Balloon Stand (Artifact - Attraction, no picture), in RudeLeft's artifact place; Forest tapped; turn 1, Main 1. Second deck (groups-1-second); the shuffled Attraction deck gave Balloon Stand, not the recipe's named Clown Extruder."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -498,23 +673,30 @@
    ],
    "machine": {
     "status": "PASS",
-    "source": "local",
-    "lab": "unset",
-    "recipe": null,
+    "source": "lab-recipe",
+    "lab": "groups-1",
+    "recipe": "BASE-CONTRAPTION",
     "witness": {
      "type": "Q",
-     "key": "chooseContraptionsToCrank",
-     "card": "Goblin Slingshot"
+     "key": "chooseSprocket",
+     "card": "Wrench-Rigger"
     },
     "ciRun": null,
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/BASE-CONTRAPTION--assembled--seat1.png",
+      "sha256": "94b8fd887cde31089d0f40702a4968ff999391320c0c13e9b73d78b872678241",
+      "seat": 1,
+      "line": "Wrench-Rigger (no picture, 1/1, summoning-sick) on the battlefield and the assembled Contraption, Dogsnail Engine (Artifact - Contraption), in RudeLeft's artifact place with its sprocket sigil; Mountain tapped; Pat's turn 3, Main 2. Second deck (groups-1-second)."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -523,31 +705,46 @@
   "BASE-SPACECRAFT": {
    "bg": "BG-017",
    "name": "Spacecraft or Planet: station it with creatures, abilities switch on at charge levels",
-   "representative": "Uthros, Titanic Godcore",
-   "reason": "Lab corpus card; 9 groups; mana value 0",
+   "representative": "Atmospheric Greenhouse",
+   "reason": "the recipe's card",
    "spotChecks": [
     "Inspirit, Flagship Vessel",
     "Susurian Dirgecraft"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-1",
+    "recipe": "BASE-SPACECRAFT",
+    "witness": {
+     "type": "F",
+     "key": "counters:CHARGE",
+     "card": "Atmospheric Greenhouse",
+     "seats": [
+      1,
+      2
+     ]
+    },
     "ciRun": null,
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/BASE-SPACECRAFT--stationed--seat1.png",
+      "sha256": "c4d14da7f82ac9629bab783b8a0ccd614571c24220c1e42159c25f16cbdb6ff2",
+      "seat": 1,
+      "line": "Atmospheric Greenhouse (Artifact - Spacecraft) at the right with a charge sigil reading 2 after the station ability; the Grizzly Bears that stationed it in the creature row."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": " The recipe plays Atmospheric Greenhouse (picked: Uthros, Titanic Godcore)."
   },
   "BASE-TOKEN": {
    "bg": "BG-018",
@@ -573,9 +770,16 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/BASE-SAGA--chapter-1--seat1.png",
+      "sha256": "7ba1c61f1649af9aa3d568da91e3df3bd0cfbc76f7c9b598962bf1613fbc581c",
+      "seat": 1,
+      "line": "History of Benalia in RudeLeft's enchantment place with a lore sigil reading 1; chapter I made the 2/2 Knight Token (vigilance eye) now in the creature row (BASE-TOKEN)."
+     }
+    ]
    },
    "disposition": null,
    "proposedDisposition": "indirect-showable",
@@ -593,20 +797,35 @@
     "Spring-Loaded Sawblades"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-1",
+    "recipe": "FACE-TRANSFORM",
+    "witness": {
+     "type": "F",
+     "key": "keywords",
+     "card": "Insectile Aberration",
+     "seats": [
+      1,
+      2
+     ]
+    },
     "ciRun": null,
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/FACE-TRANSFORM--transformed--seat1.png",
+      "sha256": "6da6f14f20b86bf2e69954f2e12e46b92843c0c2c848af653e8ac1e0606e51e3",
+      "seat": 1,
+      "line": "Delver transformed: the tile now reads Insectile Aberration (back face, no picture), 3/2 with the flying sigil; the 'Revealed by Delver of Secrets' report shows Opt going back to the top of the library; turn 1, combat."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -622,20 +841,31 @@
     "Cragcrown Pathway"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-1",
+    "recipe": "FACE-MODAL",
+    "witness": {
+     "type": "Q",
+     "key": "chooseSpellAbilityToPlay",
+     "card": "Bala Ged Recovery"
+    },
     "ciRun": null,
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/FACE-MODAL--land-face--seat1.png",
+      "sha256": "035ab1d48a0e1405cd2c75aa4b597f0c56c31dff13c8a67b656337859dbdf610",
+      "seat": 1,
+      "line": "Bala Ged Recovery played as its land face: 'Bala Ged Sanctuary' (Land) on RudeLeft's land row; the move panel reads 'a land already played this turn'."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -652,23 +882,36 @@
    ],
    "machine": {
     "status": "PASS",
-    "source": "local",
-    "lab": "shapes",
-    "recipe": null,
+    "source": "lab-recipe",
+    "lab": "groups-1",
+    "recipe": "FACE-SPLIT",
     "witness": {
      "type": "Q",
-     "key": "chooseSpellAbilityToPlay",
-     "card": "Bottomless Pool"
+     "key": "chooseTargetsFor",
+     "card": "Wear"
     },
     "ciRun": null,
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/FACE-SPLIT--after--seat1.png",
+      "sha256": "988d0edae78912b625b86abb54f216cd33f83bbc0a22d34dee47672fdb5f08dd",
+      "seat": 1,
+      "line": "After Wear resolves: Pat's Bonesplitter is gone (Pat's graveyard 1) and Wear // Tear is in RudeLeft's graveyard (1)."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/FACE-SPLIT--aimed--seat1.png",
+      "sha256": "fe513fcf3efac2a1004602a792bfe7ae6c220d0681ebfcc5daab2e76d76ea79b",
+      "seat": 1,
+      "line": "The split card on the stack showing both halves (Tear above, Wear below), tagged 'yours -> Bonesplitter'; the stack note reads 'Next: your Wear, at Bonesplitter'; Pat's Bonesplitter marked at the top right."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -685,23 +928,36 @@
    ],
    "machine": {
     "status": "PASS",
-    "source": "local",
-    "lab": "always-choose",
-    "recipe": null,
+    "source": "lab-recipe",
+    "lab": "groups-1",
+    "recipe": "FACE-ADVENTURE",
     "witness": {
      "type": "Q",
-     "key": "chooseSpellAbilityToPlay",
-     "card": "Giant Killer"
+     "key": "chooseTargetsFor",
+     "card": "Stomp"
     },
     "ciRun": null,
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/FACE-ADVENTURE--after--seat1.png",
+      "sha256": "3c657d97bb2820a3c21a0b830540af275c0fe75ed507ea874898a889c4df89d0",
+      "seat": 1,
+      "line": "Main 2: Pat at 18, Bonecrusher Giant still in RudeLeft's exile (1), castable later as the creature."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/FACE-ADVENTURE--stack--seat1.png",
+      "sha256": "840804eaaa9cd645287ed31b0bc5536376c265237bc9e3e4fe4aebc6b9bb907b",
+      "seat": 1,
+      "line": "Stomp has already resolved (shot a moment late): Pat at 18 (Stomp's 2 damage) and Bonecrusher Giant waiting in exile 'on an adventure' (RudeLeft's exile 1, its card shown by the exile pile)."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -717,20 +973,37 @@
     "Stonehide Ancient"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-1",
+    "recipe": "FACE-OMEN",
+    "witness": {
+     "type": "K",
+     "key": "stack",
+     "card": "Skimming Strike"
+    },
     "ciRun": null,
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/FACE-OMEN--after--seat1.png",
+      "sha256": "5c618915f702cdc93e4ae942979427b82e0ef0028841caf1c31da023ce3f4cbe",
+      "seat": 1,
+      "line": "After it resolves: the stack is empty and nothing went to RudeLeft's graveyard (0) -- the omen card was shuffled into the library instead; a card drawn (Plains, new in hand)."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/FACE-OMEN--stack--seat1.png",
+      "sha256": "a05250d05ef8cc0c70a3740b03a7dce5cdc8707ad7cc2fdc5b46d8e671f03f85",
+      "seat": 1,
+      "line": "The omen half on the stack: 'Skimming Strike' {1}{U}, Spell (a colour block: no picture for the half), 'Next: your Skimming Strike -- Resolving'."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -746,20 +1019,35 @@
     "Rune-Tail, Kitsune Ascendant"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-1",
+    "recipe": "FACE-FLIP",
+    "witness": {
+     "type": "F",
+     "key": "keywords",
+     "card": "Kenzo the Hardhearted",
+     "seats": [
+      1,
+      2
+     ]
+    },
     "ciRun": null,
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/FACE-FLIP--flipped--seat1.png",
+      "sha256": "5a1b39f2f14652e9b5d07e68ccc7a528f0cb90a4cc8e78758ed1bb173fb6dd24",
+      "seat": 1,
+      "line": "Bushi Tenderfoot flipped: the card now reads 'Kenzo the Hardhearted', 3/4 Legendary Creature, with its sigils; Wild Cantor in Pat's graveyard (1), Giant Growth in RudeLeft's (1)."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -775,20 +1063,35 @@
     "Everquill Phoenix"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-1",
+    "recipe": "FACE-MELD",
+    "witness": {
+     "type": "F",
+     "key": "keywords",
+     "card": "Brisela, Voice of Nightmares",
+     "seats": [
+      1,
+      2
+     ]
+    },
     "ciRun": null,
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/FACE-MELD--melded--seat1.png",
+      "sha256": "6d49b3d547c700b8dc3d3bd85127baa963ef2b78226091356a2af59cc5975322",
+      "seat": 1,
+      "line": "Melded: one card 'Brisela, Voice of Nightmares' 9/10 Legendary in RudeLeft's creature row (summoning sick, flying sigil, +2 marker); a Tormenting Voice close-up is open over the hand at the left (the pointer resting on it)."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -817,11 +1120,11 @@
     "kind": null,
     "shots": []
    },
-   "disposition": null,
+   "disposition": "defect",
    "proposedDisposition": null,
    "decisionRef": null,
-   "defectRef": null,
-   "notes": ""
+   "defectRef": "defects-batch1.md#B1-D1",
+   "notes": "Specialize ends the game at its cost (worker cost adapter has no CostChooseColor): Lab and browser (second deck) both reproduce it; recipe kept out of groups-1.json while it fails."
   },
   "FACE-PREPARE": {
    "bg": "BG-027",
@@ -834,23 +1137,34 @@
    ],
    "machine": {
     "status": "PASS",
-    "source": "local",
-    "lab": "shapes",
-    "recipe": null,
+    "source": "lab-recipe",
+    "lab": "groups-1",
+    "recipe": "FACE-PREPARE",
     "witness": {
-     "type": "Q",
-     "key": "chooseSpellAbilityToPlay",
-     "card": "Emeritus of Ideation"
+     "type": "F",
+     "key": "prepared",
+     "card": "Studious First-Year",
+     "seats": [
+      1,
+      2
+     ]
     },
     "ciRun": null,
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/FACE-PREPARE--prepared--seat1.png",
+      "sha256": "59a66b3d36cbfcc5db0b4a54af4ef06d848bf99ec98fade20918000cd3c8d356",
+      "seat": 1,
+      "line": "Studious First-Year in the creature row with the 'prepared' sigil at its lower left (its spell side ready to cast); Pat's turn 2."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -863,20 +1177,37 @@
    "reason": "no Lab corpus card; 9 groups; mana value 6",
    "spotChecks": [],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-1",
+    "recipe": "FACE-VENGEANCE",
+    "witness": {
+     "type": "K",
+     "key": "stack",
+     "card": "Dark Tutor"
+    },
     "ciRun": null,
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/FACE-VENGEANCE--after--seat1.png",
+      "sha256": "bfca6fdafa9b7e1c34e5e90b1dd9c2e59a3c89dfa11e09fad919fc46c31db4de",
+      "seat": 1,
+      "line": "After it resolves: RudeLeft at 17, the library down one (81, the card tutored to hand), and the card exiled (exile 1) rather than back in the graveyard."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/FACE-VENGEANCE--stack--seat1.png",
+      "sha256": "c3356d40a8f54a80ef6b9bb60603e7c5e8e84c2f481d5ee39e68c5aaeab4b072",
+      "seat": 1,
+      "line": "The vengeance half cast from the graveyard: 'Dark Tutor' {1}{B}{B} Spell on the stack (colour block, no picture for the half), 'Next: your Dark Tutor -- Resolving'."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -892,18 +1223,29 @@
     "Spider-Suit"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-1",
+    "recipe": "FACE-VARIANT",
+    "witness": {
+     "type": "Q",
+     "key": "chooseSpellAbilityToPlay",
+     "card": "Spider-Man, Web-Slinger"
+    },
     "ciRun": null,
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/FACE-VARIANT--on-board--seat1.png",
+      "sha256": "306b34b0565d4c90a4e9ce2a82d59a85ae66899d07fa53e32091e030ab59e8d7",
+      "seat": 1,
+      "line": "Spider-Man, Web-Slinger (a variant card, colour block) on RudeLeft's battlefield as a 3/3 Legendary Creature, summoning sick; the Plains that paid tapped."
+     }
+    ]
    },
    "disposition": null,
    "proposedDisposition": "indirect-showable",
@@ -914,35 +1256,42 @@
   "COST-TAP": {
    "bg": "BG-068",
    "name": "Activated ability paid by tapping itself",
-   "representative": "Wastes",
-   "reason": "Lab corpus card; 3 groups; mana value 0",
+   "representative": "Millstone",
+   "reason": "the recipe's card",
    "spotChecks": [
     "Timber Gorge",
     "Tolarian Sentinel"
    ],
    "machine": {
     "status": "PASS",
-    "source": "local",
-    "lab": "always-choose",
-    "recipe": null,
+    "source": "lab-recipe",
+    "lab": "groups-1",
+    "recipe": "COST-TAP",
     "witness": {
      "type": "Q",
-     "key": "chooseSpellAbilityToPlay",
-     "card": "Giant Killer"
+     "key": "chooseTargetsFor",
+     "card": "Millstone"
     },
     "ciRun": null,
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/COST-TAP--tapped--seat1.png",
+      "sha256": "8e3fce2ce169c6c93fab9975d841326cdd4f8cbdab79e004467878dd61010138",
+      "seat": 1,
+      "line": "Millstone tapped for its cost at the right of RudeLeft's land row; Pat's library down to 86 and the two milled cards in Pat's exile (2) -- RudeLeft's Leyline of the Void sends them there."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": " The recipe plays Millstone (picked: Wastes)."
   },
   "COST-UNTAP": {
    "bg": "BG-069",
@@ -955,23 +1304,36 @@
    ],
    "machine": {
     "status": "PASS",
-    "source": "local",
-    "lab": "cost-kinds",
-    "recipe": null,
+    "source": "lab-recipe",
+    "lab": "groups-1",
+    "recipe": "COST-UNTAP",
     "witness": {
-     "type": "Q",
-     "key": "chooseSpellAbilityToPlay",
+     "type": "K",
+     "key": "stack",
      "card": "Patrol Signaler"
     },
     "ciRun": null,
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/COST-UNTAP--after--seat1.png",
+      "sha256": "a5143bef495547b21e4d0dae5f1bf3609c79069f335f80948c53380c50290a7c",
+      "seat": 1,
+      "line": "After it resolves: the 1/1 Kithkin Soldier Token beside Patrol Signaler (untapped again by its cost); Pat at 19 from the attack."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/COST-UNTAP--stack--seat1.png",
+      "sha256": "8b4f04806145bf75ad919dd825c0d86136589e80ce389ea4bc7c0141f22c1750",
+      "seat": 1,
+      "line": "Patrol Signaler's untap-symbol ability on the stack after it attacked: the ability card reads 'RudeLeft creates a 1/1 white Kithkin Soldier creature token.'"
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -987,20 +1349,35 @@
     "Vedalken Shackles"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-1",
+    "recipe": "COST-MANA",
+    "witness": {
+     "type": "F",
+     "key": "shields",
+     "card": "River Boa",
+     "seats": [
+      1,
+      2
+     ]
+    },
     "ciRun": null,
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/COST-MANA--shield--seat1.png",
+      "sha256": "4b859374daebfb54f757244711f6f4cec8ffe58451f35fa4b82bd6bcad4e5ef8",
+      "seat": 1,
+      "line": "River Boa with a regeneration-shield sigil at its lower left after its {G} ability was paid; the Forest that paid tapped."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -1016,20 +1393,31 @@
     "Belbe's Armor"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-1",
+    "recipe": "COST-X",
+    "witness": {
+     "type": "Q",
+     "key": "announceRequirements",
+     "card": "Polukranos, World Eater"
+    },
     "ciRun": null,
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/COST-X--monstrous--seat1.png",
+      "sha256": "6f79e938402c56f58c42ee87f616369e4ce285a446ed14ec890976f967a780e7",
+      "seat": 1,
+      "line": "Polukranos, World Eater made monstrous with X=1: a +1/+1 counter sigil reading 1 on it (6/6), and its monstrous trigger asking 'Choose a target' among the creatures Pat controls (Pat's Grizzly Bears ringed as choosable)."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -1045,20 +1433,37 @@
     "Phyrexian Vault"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-1",
+    "recipe": "COST-SAC",
+    "witness": {
+     "type": "K",
+     "key": "stack",
+     "card": "Village Rites"
+    },
     "ciRun": null,
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/COST-SAC--after--seat1.png",
+      "sha256": "9c134ac523d07b6a55d5ab33f4c6e348c250927662ca509ad4d7632461d5d8fe",
+      "seat": 1,
+      "line": "After it resolves: two cards drawn (library 87 -> 85) and Village Rites in the graveyard beside the sacrificed creature (2)."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/COST-SAC--stack--seat1.png",
+      "sha256": "8aa3d991b848e91715f5f927bf4dcb34d38c1d2eedd9cdce4c0700bc9f33634f",
+      "seat": 1,
+      "line": "Village Rites (instant) on the stack, 'Next: your Village Rites -- Resolving'; the creature sacrificed as its extra cost already in RudeLeft's graveyard (1)."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -1074,20 +1479,37 @@
     "Land's Edge"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-1",
+    "recipe": "COST-DISCARD",
+    "witness": {
+     "type": "K",
+     "key": "stack",
+     "card": "Tormenting Voice"
+    },
     "ciRun": null,
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/COST-DISCARD--after--seat1.png",
+      "sha256": "086c4d65a10458893c057aa7abcc15244328e50b89fe41ba09b0016af42edeb8",
+      "seat": 1,
+      "line": "After it resolves: two cards drawn (library 86 -> 84, Plains and Forest new at the right of the hand), graveyard 2."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/COST-DISCARD--stack--seat1.png",
+      "sha256": "91032b1190d8089fff021e88f135ac1940715aac487e526696459f6c379e1b7c",
+      "seat": 1,
+      "line": "Tormenting Voice (sorcery) on the stack, 'Next: your Tormenting Voice -- Resolving'; the card discarded as its extra cost already in RudeLeft's graveyard (1)."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -1104,23 +1526,36 @@
    ],
    "machine": {
     "status": "PASS",
-    "source": "local",
-    "lab": "anywhere",
-    "recipe": null,
+    "source": "lab-recipe",
+    "lab": "groups-1",
+    "recipe": "COST-LIFE",
     "witness": {
      "type": "Q",
      "key": "confirmPayment",
-     "card": "Flooded Strand"
+     "card": "Call of the Ring"
     },
     "ciRun": null,
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/COST-LIFE--paid--seat1.png",
+      "sha256": "e1203b54307fe2f57f0e3b9a19f988fe49e6d40c7a9d70fa2ad167f7e27735c6",
+      "seat": 1,
+      "line": "After paying: RudeLeft's life 20 -> 18, library 87 -> 86 (a card drawn); Grizzly Bears still the Ring-bearer; turn 1, Main 1."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/COST-LIFE--pay-life-asked--seat1.png",
+      "sha256": "23e1c9ac868be9a7e6494776fe4b7d204e50f77f1fde2cbd633591b90d472193",
+      "seat": 1,
+      "line": "Upkeep: Call of the Ring's trigger risen on the stack and the bubble 'Pay 2 life? You have 20.' with Cancel and 'Pay 2 life'; Grizzly Bears carries the Ring-bearer sigil; the Ring's level-1 medallion beside RudeLeft."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -1136,20 +1571,37 @@
     "Geistblast"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-1",
+    "recipe": "COST-EXILE",
+    "witness": {
+     "type": "Q",
+     "key": "chooseTargetsFor",
+     "card": "Agent of Kotis"
+    },
     "ciRun": null,
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/COST-EXILE--after--seat1.png",
+      "sha256": "ed6042c7384df165c13bae4aeb6345536a038448adff91cb67d7f305dd817e5d",
+      "seat": 1,
+      "line": "Same board at combat: Grizzly Bears 4/4 with two +1/+1 counters, RudeLeft's Exile 1 (Agent of Kotis exiled from the graveyard as Renew's cost), Graveyard 1; Islands and Mountains tapped."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/COST-EXILE--stack--seat1.png",
+      "sha256": "332853276d6bc30c30a7098812f4bb1fb0901075af41098e76a15f64d63ff913",
+      "seat": 1,
+      "line": "Taken after the Renew ability had already resolved (no stack left by the shot's wait): Grizzly Bears 4/4 with a +1/+1 counter badge (2); Agent of Kotis gone from the graveyard to exile (Exile 1), Tormenting Voice in the graveyard (1); turn 1, Main 1."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -1158,31 +1610,58 @@
   "COST-COUNTERS": {
    "bg": "BG-076",
    "name": "Remove or add counters as a cost",
-   "representative": "Hopeful Initiate",
-   "reason": "Lab corpus card; 6 groups; mana value 1",
+   "representative": "Pentad Prism",
+   "reason": "the recipe's card",
    "spotChecks": [
     "Shichifukujin Dragon",
     "Otherworldly Escort"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-1",
+    "recipe": "COST-COUNTERS",
+    "witness": {
+     "type": "F",
+     "key": "counters:CHARGE",
+     "card": "Pentad Prism",
+     "seats": [
+      1,
+      2
+     ]
+    },
     "ciRun": null,
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/COST-COUNTERS--counters--seat1.png",
+      "sha256": "d41d17e19388a6561cef686133be6ec29c1127a07ef36f55e1df15e23de638cf",
+      "seat": 1,
+      "line": "Pentad Prism in RudeLeft's artifact place with its charge counter badge (2), entered via sunburst; Island and Forest tapped; turn 2, Main 1."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/COST-COUNTERS--remove-asked--seat1.png",
+      "sha256": "94efe01ad7009352046d71172bbb4f59618c2bf47ecc7347d11049151b8471a1",
+      "seat": 1,
+      "line": "The bubble 'Remove a charge counter from Pentad Prism?' (Add one mana of any color) with Cancel / Remove, pointing at the Prism showing 2 counters."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/COST-COUNTERS--removed--seat1.png",
+      "sha256": "e6041ac3abc2a82a93d7a35cd74c0dc2555ec320d14a52b30fe30cb2de26abd4",
+      "seat": 1,
+      "line": "Cost paid: the Prism's charge badge drops 2 -> 1 and the 'Choose a color' window offers the five mana symbols for the mana it makes."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": " The recipe plays Pentad Prism (picked: Hopeful Initiate)."
   },
   "COST-TAP-OTHERS": {
    "bg": "BG-077",
@@ -1194,20 +1673,31 @@
     "Dune Diviner"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-1",
+    "recipe": "COST-TAP-OTHERS",
+    "witness": {
+     "type": "Q",
+     "key": "CostTapType",
+     "card": "Heritage Druid"
+    },
     "ciRun": null,
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/COST-TAP-OTHERS--tapped--seat1.png",
+      "sha256": "fe1b840674ce5d69f1be58ca9b8ffa3f642780ce6a51a90d6b90dec3fff248c5",
+      "seat": 1,
+      "line": "Heritage Druid's cost being paid by tapping others: the window 'Choose what to tap -- Heritage Druid: tap three Elves to pay its cost. (2 of 3)', '1 of 3' chosen (gold marker on the first Elf), the Llanowar Elves (x2) still offered."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -1223,20 +1713,37 @@
     "Soratami Savant"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-1",
+    "recipe": "COST-RETURN",
+    "witness": {
+     "type": "K",
+     "key": "stack",
+     "card": "Attunement"
+    },
     "ciRun": null,
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/COST-RETURN--after--seat1.png",
+      "sha256": "6655dc8726dba8aa8c249734b5f824f2725c10266bf8ed494e2a747e332d139e",
+      "seat": 1,
+      "line": "Resolved: RudeLeft's graveyard 0 -> 4 (four discarded), library 88 -> 87 by the next draw, Attunement in hand ready to be cast again; turn 2, Main 1 (a hovered hand card, Delver of Secrets, shows enlarged)."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/COST-RETURN--stack--seat1.png",
+      "sha256": "c782c8cdee37d968fb1ad7d1ae513c8f51e81dc9e92065fadb5e8c5b461b6169",
+      "seat": 1,
+      "line": "Attunement's ability (draw three, discard four) on the stack, resolving into the 'Choose from these: Discard four cards (0 of 4)' window; Attunement already back in RudeLeft's hand (the return cost paid) with the three cards drawn; Pat's turn 1, end step."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -1252,20 +1759,37 @@
     "Disaster Radius"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-1",
+    "recipe": "COST-REVEAL",
+    "witness": {
+     "type": "K",
+     "key": "stack",
+     "card": "Living Destiny"
+    },
     "ciRun": null,
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/COST-REVEAL--after--seat1.png",
+      "sha256": "6cb8fbf9357914325eee13e29bc413b4f13014473a6bd2c6bfed45af5f69a788",
+      "seat": 1,
+      "line": "After it resolves: RudeLeft at 22 (life equal to the revealed Bears' mana value), Living Destiny in the graveyard (1), the Bears still in hand with its eye mark."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/COST-REVEAL--stack--seat1.png",
+      "sha256": "1766cad942cb4bff1aad95b792b56aa8e8d5a92f254b251ad266f5f52bcb3cac",
+      "seat": 1,
+      "line": "Living Destiny on the stack (a colour block, no picture), 'Next: your Living Destiny -- Resolving'; the Grizzly Bears revealed as its cost wears the 'seen' eye mark in RudeLeft's hand."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -1282,23 +1806,30 @@
    ],
    "machine": {
     "status": "PASS",
-    "source": "local",
-    "lab": "player-state",
-    "recipe": null,
+    "source": "lab-recipe",
+    "lab": "groups-1",
+    "recipe": "COST-ENERGY",
     "witness": {
-     "type": "Q",
-     "key": "confirmPayment",
-     "card": "Aether Hub"
+     "type": "P",
+     "key": "counter:ENERGY",
+     "card": "-"
     },
     "ciRun": null,
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/COST-ENERGY--paid--seat1.png",
+      "sha256": "c22678dd5cbde6d03ace89f98ebd58dfca5071bebc06bd7dcf8f8444f6ffad50",
+      "seat": 1,
+      "line": "Isamaru, Hound of Konda on the battlefield, paid for by the tapped Aether Hub's white mana; RudeLeft's energy counter in the player strip back to 0 (the 1 energy paid); Pat's turn 2, Main 1."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -1307,31 +1838,46 @@
   "COST-LIBRARY": {
    "bg": "BG-081",
    "name": "Mill, draw or put cards into the library as a cost",
-   "representative": "Smuggler's Copter",
-   "reason": "Lab corpus card; 7 groups; mana value 2",
+   "representative": "Deranged Assistant",
+   "reason": "the recipe's card",
    "spotChecks": [
     "Baral, Chief of Compliance",
     "Jeskai Ascendancy"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-1",
+    "recipe": "COST-LIBRARY",
+    "witness": {
+     "type": "F",
+     "key": "tapped",
+     "card": "Deranged Assistant",
+     "seats": [
+      1,
+      2
+     ]
+    },
     "ciRun": null,
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/COST-LIBRARY--milled--seat1.png",
+      "sha256": "32b21a3d8c3536ec8b2ebe57cb0d9ebe0cbf55ac39862eb89ad7281965d0b286",
+      "seat": 1,
+      "line": "Deranged Assistant (no picture, 1/1) tapped for its mana; RudeLeft's graveyard 0 -> 1 (the milled card), library 87; Pat's turn 2, Main 1."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": " The recipe plays Deranged Assistant (picked: Smuggler's Copter)."
   },
   "COST-NAMED": {
    "bg": "BG-082",
@@ -1343,20 +1889,31 @@
     "Yue, the Moon Spirit"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-1",
+    "recipe": "COST-NAMED",
+    "witness": {
+     "type": "K",
+     "key": "stack",
+     "card": "Dawnhand Dissident"
+    },
     "ciRun": null,
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/COST-NAMED--blighted--seat1.png",
+      "sha256": "0152924a8bf58d54051e5aa6eb7fb008dec8c9c3524771bc0a5b38b29bff8604",
+      "seat": 1,
+      "line": "Dawnhand Dissident on RudeLeft's battlefield with a -1/-1 counter badge (1) and its stats shown 0/1, Grizzly Bears untouched 2/2 beside it; the blight paid; turn 2, Main 1."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -1373,23 +1930,36 @@
    ],
    "machine": {
     "status": "PASS",
-    "source": "local",
-    "lab": "tracked-state",
-    "recipe": null,
+    "source": "lab-recipe",
+    "lab": "groups-1",
+    "recipe": "COST-FREE",
     "witness": {
-     "type": "Q",
-     "key": "chooseSpellAbilityToPlay",
-     "card": "Karlov's Crossbow"
+     "type": "K",
+     "key": "stack",
+     "card": "Blinking Spirit"
     },
     "ciRun": null,
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/COST-FREE--after--seat1.png",
+      "sha256": "38240abfd3375d0c0db2709e2124e593244c197a14eb0265ec4b8f83eb504d56",
+      "seat": 1,
+      "line": "Main 2: battlefield empty, Blinking Spirit in RudeLeft's hand (rightmost), no mana spent (lands untouched, none on board): the {0} return paid nothing."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/COST-FREE--stack--seat1.png",
+      "sha256": "a5f07b95f0eb60e2f436ec8d289e0687e862678709986c3da88917a084c7d970",
+      "seat": 1,
+      "line": "Taken after the {0} ability already resolved (the server passed during the shot's wait): RudeLeft's battlefield empty, Blinking Spirit back in hand at the right end; no stack visible."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -1418,11 +1988,24 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/COST-SAC--after--seat1.png",
+      "sha256": "9c134ac523d07b6a55d5ab33f4c6e348c250927662ca509ad4d7632461d5d8fe",
+      "seat": 1,
+      "line": "After it resolves: two cards drawn (library 87 -> 85) and Village Rites in the graveyard beside the sacrificed creature (2)."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/COST-SAC--stack--seat1.png",
+      "sha256": "8aa3d991b848e91715f5f927bf4dcb34d38c1d2eedd9cdce4c0700bc9f33634f",
+      "seat": 1,
+      "line": "Village Rites (instant) on the stack, 'Next: your Village Rites -- Resolving'; the creature sacrificed as its extra cost already in RudeLeft's graveyard (1)."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -1451,11 +2034,24 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/COST-EXILE--after--seat1.png",
+      "sha256": "ed6042c7384df165c13bae4aeb6345536a038448adff91cb67d7f305dd817e5d",
+      "seat": 1,
+      "line": "Same board at combat: Grizzly Bears 4/4 with two +1/+1 counters, RudeLeft's Exile 1 (Agent of Kotis exiled from the graveyard as Renew's cost), Graveyard 1; Islands and Mountains tapped."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/COST-EXILE--stack--seat1.png",
+      "sha256": "332853276d6bc30c30a7098812f4bb1fb0901075af41098e76a15f64d63ff913",
+      "seat": 1,
+      "line": "Taken after the Renew ability had already resolved (no stack left by the shot's wait): Grizzly Bears 4/4 with a +1/+1 counter badge (2); Agent of Kotis gone from the graveyard to exile (Exile 1), Tormenting Voice in the graveyard (1); turn 1, Main 1."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -1464,17 +2060,17 @@
   "ACT-LIMIT": {
    "bg": "BG-086",
    "name": "Ability with a use limit or timing rule (once a turn, sorcery speed, your turn only)",
-   "representative": "Agent of Kotis",
-   "reason": "Lab corpus card; 8 groups; mana value 2",
+   "representative": "Aerial Doombot",
+   "reason": "the recipe's card",
    "spotChecks": [
     "Temur Devotee",
     "Brain Weevil"
    ],
    "machine": {
     "status": "PASS",
-    "source": "local",
-    "lab": "states",
-    "recipe": null,
+    "source": "lab-recipe",
+    "lab": "groups-1",
+    "recipe": "ACT-LIMIT",
     "witness": {
      "type": "F",
      "key": "states:onceOnly",
@@ -1488,34 +2084,41 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/ACT-LIMIT--powered-up--seat1.png",
+      "sha256": "f49f0ae19173cd380c1fe467a064ee7e1970e986984bac547516e24cb9e01126",
+      "seat": 1,
+      "line": "Aerial Doombot after its power-up resolved: three +1/+1 counters (green 3 badge), 4/4, the battery sigil (used-once) and flying sigil on its tile; lands still on the land row; turn 2, Main 1."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": " The recipe plays Aerial Doombot (picked: Agent of Kotis)."
   },
   "KW-COMBAT": {
    "bg": "BG-246",
    "name": "Printed combat keyword shown as a keyword mark (flying, trample, deathtouch...)",
-   "representative": "Glistener Elf",
-   "reason": "Lab corpus card; 2 groups; mana value 1",
+   "representative": "Vampire Nighthawk",
+   "reason": "the recipe's card",
    "spotChecks": [
     "Liliana's Specter",
     "Apothecary White"
    ],
    "machine": {
     "status": "PASS",
-    "source": "local",
-    "lab": "attachments",
-    "recipe": null,
+    "source": "lab-recipe",
+    "lab": "groups-1",
+    "recipe": "KW-COMBAT",
     "witness": {
      "type": "F",
      "key": "keywords",
-     "card": "Rabbit Battery",
+     "card": "Vampire Nighthawk",
      "seats": [
       1,
       2
@@ -1525,15 +2128,22 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/KW-COMBAT--on-board--seat1.png",
+      "sha256": "f822dfd092138f8e7cf826b8405c8d2c167d203f9038226be0f5d97e85026b35",
+      "seat": 1,
+      "line": "Vampire Nighthawk on RudeLeft's battlefield, 2/3, with three keyword sigils down its left edge: lifelink (heart), deathtouch (skull), flying (wing)."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": " The recipe plays Vampire Nighthawk (picked: Glistener Elf)."
   },
   "KW-PROTECT": {
    "bg": "BG-247",
@@ -1545,20 +2155,35 @@
     "Scythe Tiger"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-1",
+    "recipe": "KW-PROTECT",
+    "witness": {
+     "type": "F",
+     "key": "keywords",
+     "card": "Hand of Honor",
+     "seats": [
+      1,
+      2
+     ]
+    },
     "ciRun": null,
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/KW-PROTECT--aimed--seat1.png",
+      "sha256": "e6bef03b64eefd8af332755fc222cf37d8755ce57a63dcca35318b8e66e09b29",
+      "seat": 1,
+      "line": "Pat's Doom Blade on the stack, 'Resolving... Doom Blade'; Hand of Honor carries its protection shield sigil and stays untargeted while Grizzly Bears is the only legal target; Pat's two Swamps tapped."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -1574,20 +2199,37 @@
     "Cetacean Ops"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-1",
+    "recipe": "KW-WARD",
+    "witness": {
+     "type": "Q",
+     "key": "confirmPayment",
+     "card": "Sire of Seven Deaths"
+    },
     "ciRun": null,
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/KW-WARD--countered--seat1.png",
+      "sha256": "bf1a8a795fe990f2a90908699dda9fb5cb860983b3fbc64e978525ec6d4fe6fb",
+      "seat": 1,
+      "line": "RudeLeft's view after Pat declined: Sire of Seven Deaths still on the battlefield 7/7, Doom Blade countered into Pat's graveyard (1), Pat's life still 20; turn 1, combat."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/KW-WARD--ward-asked--seat2.png",
+      "sha256": "167304c99f27663a37ce15ef07571e4dc2c9dc69b483a3e89d081a948092b7e1",
+      "seat": 2,
+      "line": "Pat's view: Doom Blade aimed at Sire of Seven Deaths ('yours -> Sire of Seven D...') with the Sire's Ward trigger over it, and the bubble 'Pay 7 life? You have 20.' with Cancel / Pay 7 life; the Sire shows its ward sigil."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -1603,20 +2245,35 @@
     "Kjeldoran Skycaptain"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-1",
+    "recipe": "KW-BANDING",
+    "witness": {
+     "type": "F",
+     "key": "keywords",
+     "card": "Benalish Hero",
+     "seats": [
+      1,
+      2
+     ]
+    },
     "ciRun": null,
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/KW-BANDING--attacking--seat1.png",
+      "sha256": "9bca304078261153db6c4912f35e461667a9ae96f431e147f879bc2e313bea34",
+      "seat": 1,
+      "line": "After combat, Main 2: Benalish Hero (banding flag sigil, 1/1) and Grizzly Bears both tapped from attacking; Pat dropped 20 to 17 (1 + 2 damage)."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -1632,20 +2289,37 @@
     "Solitude"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-1",
+    "recipe": "KW-TIMING",
+    "witness": {
+     "type": "K",
+     "key": "stack",
+     "card": "Cuboid Colony"
+    },
     "ciRun": null,
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/KW-TIMING--after--seat1.png",
+      "sha256": "93f73ffa63b6ef6fd92b1f6f77dd63214ad0eea5709215a58aa7c275eb548cc0",
+      "seat": 1,
+      "line": "Cuboid Colony on RudeLeft's battlefield, 1/1 with flying sigil, now Pat's turn 2 Main 1; stack empty."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/KW-TIMING--stack--seat1.png",
+      "sha256": "2c6c92b788e9d68f81389e31d9c361fe0632272733e679b479ad3206f8c62976",
+      "seat": 1,
+      "line": "Cuboid Colony (Flash, Flying, trample, Increment) big on the stack, 'Next: your Cuboid Colony -- Resolving. Nobody can respond.'; Island and Forest tapped for it; turn 1, Main 1 (cast at main-phase timing here, flash not exercised at instant speed)."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -1661,20 +2335,35 @@
     "Grip of Desolation"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-1",
+    "recipe": "KW-CHARACTER",
+    "witness": {
+     "type": "F",
+     "key": "keywords",
+     "card": "Sizzling Changeling",
+     "seats": [
+      1,
+      2
+     ]
+    },
     "ciRun": null,
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/KW-CHARACTER--on-board--seat1.png",
+      "sha256": "5a629954f47f838d72c3dd49d8b155b9e2924f72b586c26d2e4a79373f40bf39",
+      "seat": 1,
+      "line": "Sizzling Changeling on the battlefield, 3/2, no sigil on its tile: changeling is an Inspect keyword under the Gate 7 card-info standard (types shown on inspection, not marked)."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -1690,20 +2379,35 @@
     "Taniwha"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-1",
+    "recipe": "KW-PHASING",
+    "witness": {
+     "type": "F",
+     "key": "phasedOut",
+     "card": "Sandbar Crocodile",
+     "seats": [
+      1,
+      2
+     ]
+    },
     "ciRun": null,
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/KW-PHASING--phased--seat1.png",
+      "sha256": "309965ad4590044f46e4ce5ee58498c165726bb1568356b9192069417021380f",
+      "seat": 1,
+      "line": "Turn 2, RudeLeft's cleanup: Sandbar Crocodile drawn as a faded glass ghost (phased out) with its phasing sigil and a (1) mark; art hidden, 6/5 still readable."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -1719,20 +2423,37 @@
     "Fire Sages"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-1",
+    "recipe": "KW-TRIGGER",
+    "witness": {
+     "type": "K",
+     "key": "stack",
+     "card": "Akrasan Squire"
+    },
     "ciRun": null,
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/KW-TRIGGER--after--seat1.png",
+      "sha256": "bb7845389a57533c0ed2cc63c242f1841d6a10a155755c8e22d8380aa6d7cb4c",
+      "seat": 1,
+      "line": "After combat: Akrasan Squire reads 2/2 (exalted +1/+1), tapped; Pat 20 -> 18; turn 2 cleanup asking RudeLeft to discard one."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/KW-TRIGGER--trigger--seat1.png",
+      "sha256": "1b708068cb0c5b6d996a6a3bf7c934d576d9448820785d93c7ab923e7364fee3",
+      "seat": 1,
+      "line": "Akrasan Squire attacking alone (tapped), its Exalted trigger risen big on the stack with the TRIGGER text 'Whenever a creature you control attacks alone...'; turn 2, combat."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -1748,20 +2469,37 @@
     "Thundertrap Trainer"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-1",
+    "recipe": "KW-TRIGGER-CHOICE",
+    "witness": {
+     "type": "Q",
+     "key": "confirmPayment",
+     "card": "Weaponcraft Enthusiast"
+    },
     "ciRun": null,
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/KW-TRIGGER-CHOICE--fabricate-asked--seat1.png",
+      "sha256": "16c5e7aca12de0e0a137b87b034b72b4080019171d593ee14b7a38c11f2ada4d",
+      "seat": 1,
+      "line": "Weaponcraft Enthusiast's Fabricate 2 trigger on the stack and the bubble 'Put two +1/+1 counters on Weaponcraft Enthusiast?' (else two Servo tokens) with Cancel / Put; the creature 0/1; turn 2, Main 1."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/KW-TRIGGER-CHOICE--fabricated--seat1.png",
+      "sha256": "f20661fa1e84ced141809f039d1a3898f7cb76a2a38f168cee2d98668890ae18",
+      "seat": 1,
+      "line": "Counters chosen: Weaponcraft Enthusiast now 2/3 with a green +1/+1 counter badge (2), no Servo tokens; Main 2."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -1778,23 +2516,36 @@
    ],
    "machine": {
     "status": "PASS",
-    "source": "local",
-    "lab": "always-choose",
-    "recipe": null,
+    "source": "lab-recipe",
+    "lab": "groups-1",
+    "recipe": "KW-ALT-CAST",
     "witness": {
      "type": "Q",
      "key": "chooseSpellAbilityToPlay",
-     "card": "Divine Reckoning"
+     "card": "Mardu Scout"
     },
     "ciRun": null,
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/KW-ALT-CAST--after--seat1.png",
+      "sha256": "f646b0310c5c92b02cb752b0717bdc510cb107bb46554b804a139eae36675793",
+      "seat": 1,
+      "line": "Mardu Scout on RudeLeft's battlefield, 3/1, with the haste (lightning) sigil it gains from being dashed; stack empty, Main 1."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/KW-ALT-CAST--stack--seat1.png",
+      "sha256": "118153fca7f618dea698a7ef095e5345fe5af5da2c48e603e66ac315218ee168",
+      "seat": 1,
+      "line": "Mardu Scout (Dash {1}{R}) big on the stack, 'Next: your Mardu Scout -- Resolving. Nobody can respond.'; the two Mountains paid; turn 2, Main 1."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -1803,35 +2554,48 @@
   "KW-EXTRA-COST": {
    "bg": "BG-256",
    "name": "Keyword adding an optional or repeatable cost as you cast (kicker, buyback, bargain, spree...)",
-   "representative": "Glacial Ray",
-   "reason": "Lab corpus card; 4 groups; mana value 2",
+   "representative": "Burst Lightning",
+   "reason": "the recipe's card",
    "spotChecks": [
     "Lava-Field Overlord",
     "Ultramarines Honour Guard"
    ],
    "machine": {
     "status": "PASS",
-    "source": "local",
-    "lab": "cost-kinds",
-    "recipe": null,
+    "source": "lab-recipe",
+    "lab": "groups-1",
+    "recipe": "KW-EXTRA-COST",
     "witness": {
      "type": "Q",
-     "key": "chooseNumberForKeywordCost",
-     "card": "Bushy Bodyguard"
+     "key": "chooseOptionalCosts",
+     "card": "-"
     },
     "ciRun": null,
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/KW-EXTRA-COST--after--seat1.png",
+      "sha256": "aae9dfd2f7ee9ea40942dae3c96a37a4c6e2b8aebaff86bfce958627c78ec474",
+      "seat": 1,
+      "line": "Turn 2: Pat's life 20 -> 16 (the kicked 4 damage); Burst Lightning in RudeLeft's graveyard (1)."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/KW-EXTRA-COST--stack--seat1.png",
+      "sha256": "eb78b6fa3dd7d20675d4a6c57eed0569d7252cce54ef600c66db58e180cc20df",
+      "seat": 1,
+      "line": "Burst Lightning (no real picture, plain tile) on the stack 'yours -> Pat', 'Next: your Burst Lightning, at Pat'; all five lands tapped (Forest x2, Mountain x3): kicked, {R}+{4}; turn 1 end step."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": " The recipe plays Burst Lightning (picked: Glacial Ray)."
   },
   "KW-COST-HELP": {
    "bg": "BG-257",
@@ -1843,20 +2607,37 @@
     "Soulflayer"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-1",
+    "recipe": "KW-COST-HELP",
+    "witness": {
+     "type": "Q",
+     "key": "chooseCardsForConvokeOrImprovise",
+     "card": "Bonesplitter"
+    },
     "ciRun": null,
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/KW-COST-HELP--after--seat1.png",
+      "sha256": "55834bd88e854e1998bcb39475597e01ead662ffafdcb6fba19497b09ac754d8",
+      "seat": 1,
+      "line": "Resolved: RudeLeft's library 84 -> 81 (three drawn), Reverse Engineer in the graveyard (1), the three artifacts still tapped from improvise."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/KW-COST-HELP--stack--seat1.png",
+      "sha256": "eca48c7f7a4878f022f2227568c384c09ae851820e6ecce33c407c7e35eba0b6",
+      "seat": 1,
+      "line": "Reverse Engineer (Improvise, draw three) big on the stack; Bonesplitter, Millstone and Pentad Prism all tapped for it beside the tapped Islands (x2); turn 1, Main 1."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -1885,11 +2666,18 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/BASE-EQUIPMENT--equipped--seat1.png",
+      "sha256": "8461b6b104f39d3730c0c6a3234a46344e448ce9b74bedbca637bb533284cbb7",
+      "seat": 1,
+      "line": "RudeLeft's Grizzly Bears reads 4/2 with a 'Bonesplitter' tab on its right edge (equipped, +2/+0); the Mountain that paid tapped."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -1906,23 +2694,48 @@
    ],
    "machine": {
     "status": "PASS",
-    "source": "local",
-    "lab": "anywhere",
-    "recipe": null,
+    "source": "lab-recipe",
+    "lab": "groups-1",
+    "recipe": "KW-ACTIVATED-ZONE",
     "witness": {
-     "type": "Q",
-     "key": "chooseSpellAbilityToPlay",
-     "card": "Dregscape Zombie"
+     "type": "K",
+     "key": "stack",
+     "card": "Shoreline Ranger"
     },
     "ciRun": null,
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/KW-ACTIVATED-ZONE--after--seat1.png",
+      "sha256": "90684e91dad503de202e3ec0f94da0d724c2376c8c793ae89fcd460f36e385c0",
+      "seat": 1,
+      "line": "Resolved: the found Island in RudeLeft's hand at the right with the revealed (eye) mark; library 87 -> 86, Shoreline Ranger in the graveyard (1)."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/KW-ACTIVATED-ZONE--after--seat2.png",
+      "sha256": "e0d40ce8af57eaeb5e9a64555aa1d824953e1fee6ea65189c0d9abec5d9ea6bb",
+      "seat": 2,
+      "line": "Pat's view after: the report 'Searched their library, putting an Island into their hand, then shuffled' shows only the revealed Island, and that card sits face up with the eye mark in RudeLeft's otherwise hidden hand."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/KW-ACTIVATED-ZONE--stack--seat1.png",
+      "sha256": "d864d6fb44ead852624018e7374443a282c57bbd9c5ae845b6db0df778bfde8e",
+      "seat": 1,
+      "line": "Shoreline Ranger's islandcycling ability on the stack (ABILITY: search for an Island, reveal, to hand) with the private 'Choose from these' search window offering two Islands; Ranger already in the graveyard (1); Islands tapped (x2)."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/KW-ACTIVATED-ZONE--stack--seat2.png",
+      "sha256": "216aefac9c29012ccbd0478a514b7de20be3caa874d97a4500bd98b999468299",
+      "seat": 2,
+      "line": "Pat's view of the islandcycling: the ability on the stack ('Next: RudeLeft's ability') and 'RudeLeft's move: Making a choice for their Shoreline Ranger' -- no search window and no library cards shown to Pat."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -1938,20 +2751,35 @@
     "Summon: Ixion"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-1",
+    "recipe": "KW-ENTERS",
+    "witness": {
+     "type": "F",
+     "key": "counters:P1P1",
+     "card": "Simic Initiate",
+     "seats": [
+      1,
+      2
+     ]
+    },
     "ciRun": null,
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/KW-ENTERS--on-board--seat1.png",
+      "sha256": "1f8641871cb1229d6b2cb811ecfad7584949d93e4c5c8aa6f6619880695db386",
+      "seat": 1,
+      "line": "Simic Initiate just entered (summoning-sick Zzz): a green +1/+1 counter badge (1) from graft and a keyword sigil with (1), reading 1/1; Forest tapped; turn 2, Main 1."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -1968,9 +2796,9 @@
    ],
    "machine": {
     "status": "PASS",
-    "source": "local",
-    "lab": "board-data",
-    "recipe": null,
+    "source": "lab-recipe",
+    "lab": "groups-1",
+    "recipe": "KW-FACE-DOWN",
     "witness": {
      "type": "Q",
      "key": "chooseSpellAbilityToPlay",
@@ -1980,11 +2808,36 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/KW-FACE-DOWN--face-down--seat1.png",
+      "sha256": "f6cbfbdc709ca1e303af100e68ba8546521a51434ef89b67590a80698c361dc2",
+      "seat": 1,
+      "line": "RudeLeft's view: the face-down creature on the battlefield as a card back, its tile labelled 'Willbender' and '2/2 face down' (the owner may see it)."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/KW-FACE-DOWN--face-down--seat2.png",
+      "sha256": "807fd5f3802eaffad136b91978a29ba0731a3949916140eb4d45414f97383838",
+      "seat": 2,
+      "line": "Pat's view: the same permanent as a card back labelled only '2/2 face down', no name -- Willbender stays hidden from the opponent."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/KW-FACE-DOWN--stack--seat1.png",
+      "sha256": "dcdde0ecb8fda7493616c434d7f972500cf75dad1713efa3c5369667bd400703",
+      "seat": 1,
+      "line": "RudeLeft's view: the spell on the stack titled 'Willbender (face down)', a plain 'Spell' card, 'Resolving. Nobody can respond.'; Islands tapped (x3); turn 1, Main 1."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/KW-FACE-DOWN--stack--seat2.png",
+      "sha256": "67e4c5fa476997107d738639cd94e413ac7c0997de9e979c281f8281cdfe681d",
+      "seat": 2,
+      "line": "Pat's view of the same moment ('Resolving...'): the card arriving as a Proxic card back labelled only '2/2 Face down' -- no name, no picture."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -2001,23 +2854,30 @@
    ],
    "machine": {
     "status": "PASS",
-    "source": "local",
-    "lab": "always-choose",
-    "recipe": null,
+    "source": "lab-recipe",
+    "lab": "groups-1",
+    "recipe": "KW-COPIES",
     "witness": {
      "type": "Q",
      "key": "confirmAction",
-     "card": "Shardless Agent"
+     "card": "Bloodbraid Elf"
     },
     "ciRun": null,
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/KW-COPIES--cascaded--seat1.png",
+      "sha256": "4fa82b07d0fc9d71124c67a232afc73ffa09ed90f821561977e269c0c316aee7",
+      "seat": 1,
+      "line": "Bloodbraid Elf on the battlefield (haste sigil, 3/2) after cascading: the free Lightning Bolt hit Pat (20 -> 17) and is in RudeLeft's graveyard (1); Forest and Mountain stacks tapped; turn 2, combat."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -2033,20 +2893,35 @@
     "Timbermare"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-1",
+    "recipe": "KW-UPKEEP-COST",
+    "witness": {
+     "type": "F",
+     "key": "counters:FADE",
+     "card": "Blastoderm",
+     "seats": [
+      1,
+      2
+     ]
+    },
     "ciRun": null,
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/KW-UPKEEP-COST--fading--seat1.png",
+      "sha256": "eeffb2d16ff57b69be0e3849fa3a60abbb860a0b939b23936b464ea9467a4634",
+      "seat": 1,
+      "line": "Blastoderm on RudeLeft's battlefield, 5/5, summoning-sick Zzz, with a 'fade 3' counter badge (fading 3) and a +2 sigil group; four Forests tapped (x4); Pat's turn 2, Main 1."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -2055,17 +2930,17 @@
   "KW-DECK": {
    "bg": "BG-264",
    "name": "Deck-building or before-the-game keyword (partner, companion, commander text, deck limits, opening-hand cards)",
-   "representative": "Krark, the Thumbless",
-   "reason": "Lab corpus card; 6 groups; mana value 2",
+   "representative": "Leyline of the Void",
+   "reason": "the recipe's card",
    "spotChecks": [
     "Leela, Sevateem Warrior",
     "Kediss, Emberclaw Familiar"
    ],
    "machine": {
     "status": "PASS",
-    "source": "local",
-    "lab": "leyline",
-    "recipe": null,
+    "source": "lab-recipe",
+    "lab": "groups-1",
+    "recipe": "KW-DECK",
     "witness": {
      "type": "Q",
      "key": "chooseSaToActivateFromOpeningHand",
@@ -2075,15 +2950,22 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/KW-DECK--leyline--seat1.png",
+      "sha256": "ae22a5bb927a32cdefeb740684c9cefdd82a17092bcafa53b98f7ebb62115132",
+      "seat": 1,
+      "line": "Turn 1 (Pat's), Main 1: Leyline of the Void already in RudeLeft's enchantment place, begun on the battlefield from the opening hand; RudeLeft has six cards in hand (seven dealt, the Leyline out) and nothing else in play."
+     }
+    ]
    },
    "disposition": null,
    "proposedDisposition": "no-screen-piece",
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": " The recipe plays Leyline of the Void (picked: Krark, the Thumbless)."
   },
   "KW-DAYNIGHT": {
    "bg": "BG-265",
@@ -2095,20 +2977,41 @@
     "Arlinn, the Pack's Hope"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-1",
+    "recipe": "KW-DAYNIGHT",
+    "witness": {
+     "type": "F",
+     "key": "keywords",
+     "card": "Storm-Charged Slasher",
+     "seats": [
+      1,
+      2
+     ]
+    },
     "ciRun": null,
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/KW-DAYNIGHT--day--seat1.png",
+      "sha256": "406994d4591cc3f5dd1453c0e4bef322594dca1b14e92b71ab734c15ae41254f",
+      "seat": 1,
+      "line": "Turn header reads 'TURN 1 - DAY' with the sun medallion; Reckless Stormseeker on the battlefield, its attack-trigger target window open ('Choose a target', +1/+0 and haste); combat."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/KW-DAYNIGHT--night--seat1.png",
+      "sha256": "7516e0fe82682f8197149e10afda4f99ed09f880883e27fb2b7df64cbf5cf613",
+      "seat": 1,
+      "line": "Turn header reads 'TURN 3 - NIGHT' with the moon medallion; the card transformed to its night face Storm-Charged Slasher (no picture, 3/4); RudeLeft's Main 1."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -2124,20 +3027,35 @@
     "Orcish Conscripts"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-1",
+    "recipe": "KW-COMBAT-RULE",
+    "witness": {
+     "type": "F",
+     "key": "attacking",
+     "card": "Jackal Familiar",
+     "seats": [
+      1,
+      2
+     ]
+    },
     "ciRun": null,
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/KW-COMBAT-RULE--attacking--seat1.png",
+      "sha256": "d9b1ef7eec1646bb247d87c79d6ec96448f6d6871ded7f4f1940da23f58e2a6b",
+      "seat": 1,
+      "line": "After combat, Main 2: Jackal Familiar and Grizzly Bears both tapped, having attacked together (the Familiar not alone); Pat 20 -> 16; turn 2."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -2153,20 +3071,41 @@
     "Glittering Lion"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-1",
+    "recipe": "KW-PREVENT",
+    "witness": {
+     "type": "F",
+     "key": "blocking",
+     "card": "Everdawn Champion",
+     "seats": [
+      1,
+      2
+     ]
+    },
     "ciRun": null,
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/KW-PREVENT--after-damage--seat1.png",
+      "sha256": "96fa3620eb830a6bfbb79e24bc4d3e3f4afa50459a138ee93fb47a11e7796567",
+      "seat": 1,
+      "line": "Turn 3: Everdawn Champion alive and undamaged after blocking the 2/2 Bears (its damage prevented, no mark), Pat's graveyard holds the Bears (1); life totals unchanged at 20."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/KW-PREVENT--blocking--seat1.png",
+      "sha256": "c25f404e92566596ea4add375ffdbc55554da1bf5e17c1146c76ff168794e252",
+      "seat": 1,
+      "line": "Taken once the block had already resolved (combat ends with no choice left): Pat's Main 2, Everdawn Champion (no picture) still on RudeLeft's battlefield 2/2 with no damage, the attacking Grizzly Bears gone to Pat's graveyard (1)."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -2182,20 +3121,31 @@
     "Phyrexian Gremlins"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-1",
+    "recipe": "KW-UNTAP-CHOICE",
+    "witness": {
+     "type": "Q",
+     "key": "chooseBinary",
+     "card": "-"
+    },
     "ciRun": null,
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/KW-UNTAP-CHOICE--kept-tapped--seat1.png",
+      "sha256": "f6023e2f4e925f8dc136919a2617b187510c4897fde201170548743854fc61c3",
+      "seat": 1,
+      "line": "Turn 2, RudeLeft's Main 1 after the untap step: Old Man of the Sea still tapped (kept tapped by choice) and Grizzly Bears beside it on RudeLeft's side with the control-changed (swap) mark."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -2204,35 +3154,42 @@
   "KW-PAIR": {
    "bg": "BG-269",
    "name": "Pairing keywords (soulbond, partner-style in play)",
-   "representative": "Soldiers of the Watch",
-   "reason": "no Lab corpus card; 3 groups; mana value 2",
+   "representative": "Trusted Forcemage",
+   "reason": "the recipe's card",
    "spotChecks": [
     "Warriors of Tiamat",
     "Great Fang Chroniclers"
    ],
    "machine": {
     "status": "PASS",
-    "source": "local",
-    "lab": "soulbond",
-    "recipe": null,
+    "source": "lab-recipe",
+    "lab": "groups-1",
+    "recipe": "KW-PAIR",
     "witness": {
-     "type": "Q",
-     "key": "chooseSingleEntityForEffect",
-     "card": "Tandem Lookout"
+     "type": "K",
+     "key": "stack",
+     "card": "Trusted Forcemage"
     },
     "ciRun": null,
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/KW-PAIR--paired--seat1.png",
+      "sha256": "f9188c73dc7d0731815b44b129598e4dd1de63ab6eac6648e750aa851bc96412",
+      "seat": 1,
+      "line": "Grizzly Bears and Trusted Forcemage side by side, each with the paired (link) sigil and each 3/3 (soulbond +1/+1); Forests tapped (x3); turn 1, Main 2."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": " The recipe plays Trusted Forcemage (picked: Soldiers of the Watch)."
   },
   "KW-UNSET": {
    "bg": "BG-270",
@@ -2244,18 +3201,33 @@
     "Drop Tower"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-1",
+    "recipe": "KW-UNSET",
+    "witness": {
+     "type": "F",
+     "key": "counters:P1P1",
+     "card": "Xenosquirrels",
+     "seats": [
+      1,
+      2
+     ]
+    },
     "ciRun": null,
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/KW-UNSET--on-board--seat1.png",
+      "sha256": "7c30f0174358c0801bbde44c1f43efc69b18b18fd4b39d8d737a2b5a7fd8915e",
+      "seat": 1,
+      "line": "Xenosquirrels (no picture) just entered, summoning-sick Zzz, with a green +1/+1 counter badge (2), 2/2; Swamps tapped (x2); turn 2, Main 1. No dice-modifier mark shown (its rule acts only on a die roll)."
+     }
+    ]
    },
    "disposition": null,
    "proposedDisposition": "unsupported-pending-stickers",
@@ -2273,20 +3245,37 @@
     "Chittering Skullspeaker"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-1",
+    "recipe": "KW-DIGITAL",
+    "witness": {
+     "type": "K",
+     "key": "stack",
+     "card": "Soldiers of the Watch"
+    },
     "ciRun": null,
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/KW-DIGITAL--after--seat1.png",
+      "sha256": "d2199a7c0f66bc2041c04961066b8f5aea853926f0204b36470edf47b5a3a5c1",
+      "seat": 1,
+      "line": "Turn 2 cleanup: Pat 20 -> 18; the conjured duplicate Soldiers of the Watch in RudeLeft's hand (rightmost); the original on the board no longer shows its double-team sigil (lost perpetually)."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/KW-DIGITAL--trigger--seat1.png",
+      "sha256": "2006671d7088de577a749de7d0115472aa0cfd417499d432e232f8871cf717a7",
+      "seat": 1,
+      "line": "Soldiers of the Watch attacked (tapped, sigil showing); its Double team trigger shown big (TRIGGER text: conjure a duplicate into your hand, both lose double team) with the board dimmed behind; the conjured Soldiers of the Watch already rising at the hand's right end."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -2302,20 +3291,35 @@
     "Temur Elevator"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-1",
+    "recipe": "KW-ASCEND",
+    "witness": {
+     "type": "F",
+     "key": "keywords",
+     "card": "Snubhorn Sentry",
+     "seats": [
+      1,
+      2
+     ]
+    },
     "ciRun": null,
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/KW-ASCEND--blessing--seat1.png",
+      "sha256": "12aacaaf7cef1e727b954964ef17f77ee2f49244555b70969add6d7b680dfcc1",
+      "seat": 1,
+      "line": "RudeLeft has ten-plus permanents (Snubhorn Sentry, nine lands stacked Mountain/Island x4/Forest x4, Leyline of the Void): the city's blessing crown sits in RudeLeft's player strip and Snubhorn Sentry reads 3/3 (blessed); turn 1, Main 1."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -2331,20 +3335,31 @@
     "Emblazoned Golem"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-1",
+    "recipe": "KW-ONE-OFF",
+    "witness": {
+     "type": "K",
+     "key": "stack",
+     "card": "Panglacial Wurm"
+    },
     "ciRun": null,
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/KW-ONE-OFF--cast-from-library--seat1.png",
+      "sha256": "47d4073a471cc3069c6d207d8b5dc91cab2d360c8e82bcb4662c43a44adef82c",
+      "seat": 1,
+      "line": "Panglacial Wurm (9/5, with its sigil) on the battlefield, cast from the library during Evolving Wilds' search; Evolving Wilds in the graveyard (1), the fetched Forest joins the Forest pile (+5), lands tapped; turn 2, Cleanup with 'Discard one' asked. Second deck (groups-1-second)."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,

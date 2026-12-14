@@ -2,13 +2,13 @@
 
 Made by `scripts/phase12/evidence.py` from `docs/phase-12/register/group-evidence/batch-N.json` (Phase 12 Decisions 8, 66 and 67). Do not edit by hand.
 
-**389 groups:** 126 verified, 3 defects, 0 with an owner's disposition, 260 open. Machine PASS 197 (FAIL 0); seen on screen 135 (102 live, 33 replay).
+**389 groups:** 197 verified, 4 defects, 0 with an owner's disposition, 188 open. Machine PASS 240 (FAIL 0); seen on screen 210 (177 live, 33 replay).
 
-**Cards** (accounted, from the card-to-group register): 0 of 33942 verified (a card counts only when all its groups are).
+**Cards** (accounted, from the card-to-group register): 8254 of 33942 verified (a card counts only when all its groups are).
 
 | Batch | Families | Stack | Groups | Machine PASS | Seen | Verified |
 |---|---|---|---|---|---|---|
-| 1 | BASE FACE COST SPELL ACT KW | B (8081) | 76 | 32 | 0 | 0 |
+| 1 | BASE FACE COST SPELL ACT KW | B (8081) | 76 | 75 | 75 | 71 |
 | 2 | TGT CH TR | C (8082) | 60 | 20 | 1 | 0 |
 | 3 | EF | D (8083) | 76 | 75 | 73 | 71 |
 | 4 | SA RP ST CNT DUR GRANT | E (8084) | 67 | 65 | 61 | 55 |
@@ -16,20 +16,20 @@ Made by `scripts/phase12/evidence.py` from `docs/phase-12/register/group-evidenc
 
 | Family | Groups | Machine PASS | Seen | Verified |
 |---|---|---|---|---|
-| ACT | 2 | 2 | 0 | 0 |
-| BASE | 18 | 12 | 0 | 0 |
+| ACT | 2 | 2 | 2 | 2 |
+| BASE | 18 | 18 | 18 | 17 |
 | CH | 28 | 18 | 0 | 0 |
 | CNT | 8 | 8 | 8 | 8 |
-| COST | 16 | 5 | 0 | 0 |
+| COST | 16 | 16 | 16 | 16 |
 | DUR | 5 | 5 | 5 | 4 |
 | EF | 76 | 75 | 73 | 71 |
-| FACE | 11 | 3 | 0 | 0 |
+| FACE | 11 | 10 | 10 | 9 |
 | GRANT | 2 | 2 | 2 | 2 |
-| KW | 28 | 9 | 0 | 0 |
+| KW | 28 | 28 | 28 | 26 |
 | MECH | 36 | 3 | 0 | 0 |
 | RP | 14 | 13 | 12 | 11 |
 | SA | 25 | 25 | 23 | 20 |
-| SPELL | 1 | 1 | 0 | 0 |
+| SPELL | 1 | 1 | 1 | 1 |
 | ST | 13 | 12 | 11 | 10 |
 | TGT | 10 | 2 | 1 | 0 |
 | TR | 22 | 0 | 0 | 0 |
@@ -40,35 +40,35 @@ Made by `scripts/phase12/evidence.py` from `docs/phase-12/register/group-evidenc
 
 | Group | Code | Name | Batch | Machine | Lab / e2e | Screen | Representative | State | Proposed |
 |---|---|---|---|---|---|---|---|---|---|
-| BG-001 | BASE-LAND | Play a land | 1 | PASS | agent-of-kotis | NOT_RUN | Forest | open |  |
-| BG-002 | BASE-CREATURE | Creature on the board: cast, attack, block, deal and take combat damage | 1 | PASS | agent-of-kotis | NOT_RUN | Isamaru, Hound of Konda | open |  |
-| BG-003 | BASE-PERMANENT | Artifact or enchantment that is cast and stays on the board | 1 | PASS | always-choose | NOT_RUN | Blood Moon | open |  |
-| BG-004 | BASE-SPELL | Instant or sorcery: cast, sits on the stack, resolves, goes to the graveyard | 1 | PASS | agent-of-kotis | NOT_RUN | Fog | open |  |
-| BG-005 | BASE-PLANESWALKER | Planeswalker: loyalty counters, one loyalty ability a turn, can be attacked | 1 | PASS | combat-choices | NOT_RUN | Narset, Parter of Veils | open |  |
-| BG-006 | BASE-BATTLE | Battle: defense counters, a protector, can be attacked | 1 | PASS | shapes | NOT_RUN | Invasion of Zendikar | open |  |
-| BG-007 | BASE-AURA | Aura: choose what it enchants as it is cast, shown attached | 1 | PASS | attachments | NOT_RUN | Pacifism | open |  |
-| BG-008 | BASE-EQUIPMENT | Equipment or Fortification: equip moves it onto a creature or land | 1 | NOT_RUN |  | NOT_RUN | Bonesplitter | open |  |
-| BG-009 | BASE-VEHICLE | Vehicle or Mount: tap creatures to crew or saddle it | 1 | NOT_RUN |  | NOT_RUN | Smuggler's Copter | open |  |
-| BG-010 | BASE-SAGA | Saga: lore counters and chapter abilities | 1 | NOT_RUN |  | NOT_RUN | History of Benalia | open |  |
-| BG-011 | BASE-CLASS | Class: level-up ability, level 2 and 3 text switches on | 1 | PASS | moments | NOT_RUN | Ranger Class | open |  |
-| BG-012 | BASE-CASE | Case: 'to solve' condition and a solved state | 1 | PASS | states | NOT_RUN | Case of the Gateway Express | open |  |
-| BG-013 | BASE-ROOM | Room: two doors, unlock a door | 1 | PASS | shapes | NOT_RUN | Dollmaker's Shop | open |  |
-| BG-014 | BASE-DUNGEON | Dungeon card: not in a deck, entered by venturing | 1 | NOT_RUN |  | NOT_RUN | Dungeon Master | open |  |
-| BG-015 | BASE-ATTRACTION | Attraction: its own deck, opened and visited by die roll | 1 | NOT_RUN |  | NOT_RUN | Clown Extruder | open |  |
-| BG-016 | BASE-CONTRAPTION | Contraption: its own deck, assembled onto sprockets and cranked | 1 | PASS | unset | NOT_RUN | Dispatch Dispensary | open |  |
-| BG-017 | BASE-SPACECRAFT | Spacecraft or Planet: station it with creatures, abilities switch on at charge levels | 1 | NOT_RUN |  | NOT_RUN | Uthros, Titanic Godcore | open |  |
-| BG-018 | BASE-TOKEN | Token script: an object another card creates | 1 | PASS | board-data | NOT_RUN |  | open | indirect-showable |
-| BG-019 | FACE-TRANSFORM | Two-faced card that transforms (front and back on one card) | 1 | NOT_RUN |  | NOT_RUN | Delver of Secrets | open |  |
-| BG-020 | FACE-MODAL | Modal two-faced card: choose which face to cast or play | 1 | NOT_RUN |  | NOT_RUN | Bala Ged Recovery | open |  |
-| BG-021 | FACE-SPLIT | Split card: choose a half (or both, with fuse) | 1 | PASS | shapes | NOT_RUN | Wear | open |  |
-| BG-022 | FACE-ADVENTURE | Adventure card: cast the adventure, then the creature from exile | 1 | PASS | always-choose | NOT_RUN | Bonecrusher Giant | open |  |
-| BG-023 | FACE-OMEN | Omen card: cast the omen half, it is shuffled into the library | 1 | NOT_RUN |  | NOT_RUN | Dirgur Island Dragon | open |  |
-| BG-024 | FACE-FLIP | Flip card (Kamigawa): turns upside down to its other half | 1 | NOT_RUN |  | NOT_RUN | Bushi Tenderfoot | open |  |
-| BG-025 | FACE-MELD | Meld pair: two cards become one oversized permanent | 1 | NOT_RUN |  | NOT_RUN | Gisela, the Broken Blade | open |  |
-| BG-026 | FACE-SPECIALIZE | Specialize (digital): becomes one of five colour versions | 1 | NOT_RUN |  | NOT_RUN | Skanos, Dragon Vassal | open |  |
-| BG-027 | FACE-PREPARE | Prepare card: becomes prepared, then its spell half may be cast as a copy | 1 | PASS | shapes | NOT_RUN | Studious First-Year | open |  |
-| BG-028 | FACE-VENGEANCE | Vengeance card: second half cast only from the graveyard | 1 | NOT_RUN |  | NOT_RUN | Hela, Mistress of Darkness | open |  |
-| BG-029 | FACE-VARIANT | Printing changes what the card does (Forge functional variants) | 1 | NOT_RUN |  | NOT_RUN | Spider-Man, Web-Slinger | open | indirect-showable |
+| BG-001 | BASE-LAND | Play a land | 1 | PASS | groups-1 | SEEN (live) | Forest | verified |  |
+| BG-002 | BASE-CREATURE | Creature on the board: cast, attack, block, deal and take combat damage | 1 | PASS | groups-1 | SEEN (live) | Isamaru, Hound of Konda | verified |  |
+| BG-003 | BASE-PERMANENT | Artifact or enchantment that is cast and stays on the board | 1 | PASS | groups-1 | SEEN (live) | Blood Moon | verified |  |
+| BG-004 | BASE-SPELL | Instant or sorcery: cast, sits on the stack, resolves, goes to the graveyard | 1 | PASS | groups-1 | SEEN (live) | Fog | verified |  |
+| BG-005 | BASE-PLANESWALKER | Planeswalker: loyalty counters, one loyalty ability a turn, can be attacked | 1 | PASS | groups-1 | SEEN (live) | Narset, Parter of Veils | verified |  |
+| BG-006 | BASE-BATTLE | Battle: defense counters, a protector, can be attacked | 1 | PASS | groups-1 | SEEN (live) | Invasion of Zendikar | verified |  |
+| BG-007 | BASE-AURA | Aura: choose what it enchants as it is cast, shown attached | 1 | PASS | groups-1 | SEEN (live) | Pacifism | verified |  |
+| BG-008 | BASE-EQUIPMENT | Equipment or Fortification: equip moves it onto a creature or land | 1 | PASS | groups-1 | SEEN (live) | Bonesplitter | verified |  |
+| BG-009 | BASE-VEHICLE | Vehicle or Mount: tap creatures to crew or saddle it | 1 | PASS | groups-1 | SEEN (live) | Smuggler's Copter | verified |  |
+| BG-010 | BASE-SAGA | Saga: lore counters and chapter abilities | 1 | PASS | groups-1 | SEEN (live) | History of Benalia | verified |  |
+| BG-011 | BASE-CLASS | Class: level-up ability, level 2 and 3 text switches on | 1 | PASS | groups-1 | SEEN (live) | Ranger Class | verified |  |
+| BG-012 | BASE-CASE | Case: 'to solve' condition and a solved state | 1 | PASS | groups-1 | SEEN (live) | Case of the Locked Hothouse | verified |  |
+| BG-013 | BASE-ROOM | Room: two doors, unlock a door | 1 | PASS | groups-1 | SEEN (live) | Dollmaker's Shop | verified |  |
+| BG-014 | BASE-DUNGEON | Dungeon card: not in a deck, entered by venturing | 1 | PASS | groups-1 | SEEN (live) | Lost Mine of Phandelver | verified |  |
+| BG-015 | BASE-ATTRACTION | Attraction: its own deck, opened and visited by die roll | 1 | PASS | groups-1 | SEEN (live) | Clown Extruder | verified |  |
+| BG-016 | BASE-CONTRAPTION | Contraption: its own deck, assembled onto sprockets and cranked | 1 | PASS | groups-1 | SEEN (live) | Dispatch Dispensary | verified |  |
+| BG-017 | BASE-SPACECRAFT | Spacecraft or Planet: station it with creatures, abilities switch on at charge levels | 1 | PASS | groups-1 | SEEN (live) | Atmospheric Greenhouse | verified |  |
+| BG-018 | BASE-TOKEN | Token script: an object another card creates | 1 | PASS | board-data | SEEN (live) |  | open | indirect-showable |
+| BG-019 | FACE-TRANSFORM | Two-faced card that transforms (front and back on one card) | 1 | PASS | groups-1 | SEEN (live) | Delver of Secrets | verified |  |
+| BG-020 | FACE-MODAL | Modal two-faced card: choose which face to cast or play | 1 | PASS | groups-1 | SEEN (live) | Bala Ged Recovery | verified |  |
+| BG-021 | FACE-SPLIT | Split card: choose a half (or both, with fuse) | 1 | PASS | groups-1 | SEEN (live) | Wear | verified |  |
+| BG-022 | FACE-ADVENTURE | Adventure card: cast the adventure, then the creature from exile | 1 | PASS | groups-1 | SEEN (live) | Bonecrusher Giant | verified |  |
+| BG-023 | FACE-OMEN | Omen card: cast the omen half, it is shuffled into the library | 1 | PASS | groups-1 | SEEN (live) | Dirgur Island Dragon | verified |  |
+| BG-024 | FACE-FLIP | Flip card (Kamigawa): turns upside down to its other half | 1 | PASS | groups-1 | SEEN (live) | Bushi Tenderfoot | verified |  |
+| BG-025 | FACE-MELD | Meld pair: two cards become one oversized permanent | 1 | PASS | groups-1 | SEEN (live) | Gisela, the Broken Blade | verified |  |
+| BG-026 | FACE-SPECIALIZE | Specialize (digital): becomes one of five colour versions | 1 | NOT_RUN |  | NOT_RUN | Skanos, Dragon Vassal | defect |  |
+| BG-027 | FACE-PREPARE | Prepare card: becomes prepared, then its spell half may be cast as a copy | 1 | PASS | groups-1 | SEEN (live) | Studious First-Year | verified |  |
+| BG-028 | FACE-VENGEANCE | Vengeance card: second half cast only from the graveyard | 1 | PASS | groups-1 | SEEN (live) | Hela, Mistress of Darkness | verified |  |
+| BG-029 | FACE-VARIANT | Printing changes what the card does (Forge functional variants) | 1 | PASS | groups-1 | SEEN (live) | Spider-Man, Web-Slinger | open | indirect-showable |
 | BG-030 | TGT-PERM-1 | Choose one target permanent on the board | 2 | PASS | groups-2 | SEEN (live) | Giant Growth | open |  |
 | BG-031 | TGT-PERM-N | Choose a fixed number (2+) of target permanents | 2 | NOT_RUN |  | NOT_RUN | Curtains' Call | open |  |
 | BG-032 | TGT-UPTO | Choose 'up to' N targets (zero allowed) | 2 | NOT_RUN |  | NOT_RUN | Fireball | open |  |
@@ -107,25 +107,25 @@ Made by `scripts/phase12/evidence.py` from `docs/phase-12/register/group-evidenc
 | BG-065 | CH-OTHER-CHOOSER | A player other than the controller makes the choice | 2 | NOT_RUN |  | NOT_RUN | Solemn Simulacrum | open |  |
 | BG-066 | CH-PROTECTION | Choose what to gain protection from | 2 | PASS | marks | NOT_RUN | Brave the Elements | open |  |
 | BG-067 | CH-KEYWORD | Choose which keyword a creature gains | 2 | PASS | you-choose | NOT_RUN | Alchemist's Gift | open |  |
-| BG-068 | COST-TAP | Activated ability paid by tapping itself | 1 | PASS | always-choose | NOT_RUN | Wastes | open |  |
-| BG-069 | COST-UNTAP | Activated ability paid by untapping itself | 1 | PASS | cost-kinds | NOT_RUN | Patrol Signaler | open |  |
-| BG-070 | COST-MANA | Activated ability paid with mana | 1 | NOT_RUN |  | NOT_RUN | River Boa | open |  |
-| BG-071 | COST-X | A cost with X in it: choose X, then pay | 1 | NOT_RUN |  | NOT_RUN | Polukranos, World Eater | open |  |
-| BG-072 | COST-SAC | Sacrifice as a cost | 1 | NOT_RUN |  | NOT_RUN | Village Rites | open |  |
-| BG-073 | COST-DISCARD | Discard as a cost | 1 | NOT_RUN |  | NOT_RUN | Tormenting Voice | open |  |
-| BG-074 | COST-LIFE | Pay life as a cost | 1 | PASS | anywhere | NOT_RUN | Call of the Ring | open |  |
-| BG-075 | COST-EXILE | Exile cards as a cost (from the board, hand, graveyard, library or stack) | 1 | NOT_RUN |  | NOT_RUN | Agent of Kotis | open |  |
-| BG-076 | COST-COUNTERS | Remove or add counters as a cost | 1 | NOT_RUN |  | NOT_RUN | Hopeful Initiate | open |  |
-| BG-077 | COST-TAP-OTHERS | Tap or untap other permanents as a cost | 1 | NOT_RUN |  | NOT_RUN | Heritage Druid | open |  |
-| BG-078 | COST-RETURN | Return a permanent to hand as a cost | 1 | NOT_RUN |  | NOT_RUN | Attunement | open |  |
-| BG-079 | COST-REVEAL | Reveal cards as a cost | 1 | NOT_RUN |  | NOT_RUN | Living Destiny | open |  |
-| BG-080 | COST-ENERGY | Pay energy as a cost | 1 | PASS | player-state | NOT_RUN | Aether Hub | open |  |
-| BG-081 | COST-LIBRARY | Mill, draw or put cards into the library as a cost | 1 | NOT_RUN |  | NOT_RUN | Smuggler's Copter | open |  |
-| BG-082 | COST-NAMED | A named-mechanic cost: collect evidence, waterbend, blight, behold, exert, unattach, roll dice, choose a creature type | 1 | NOT_RUN |  | NOT_RUN | Dawnhand Dissident | open |  |
-| BG-083 | COST-FREE | An ability with a cost of zero | 1 | PASS | tracked-state | NOT_RUN | Blinking Spirit | open |  |
-| BG-084 | SPELL-EXTRA-COST | Spell with a non-mana cost written into it (sacrifice, discard, life...): the cast button must name it | 1 | PASS | agent-of-kotis | NOT_RUN | Village Rites | open |  |
-| BG-085 | ACT-ZONE | Ability used from a zone other than the board (hand, graveyard, exile, command) | 1 | PASS | agent-of-kotis | NOT_RUN | Agent of Kotis | open |  |
-| BG-086 | ACT-LIMIT | Ability with a use limit or timing rule (once a turn, sorcery speed, your turn only) | 1 | PASS | states | NOT_RUN | Agent of Kotis | open |  |
+| BG-068 | COST-TAP | Activated ability paid by tapping itself | 1 | PASS | groups-1 | SEEN (live) | Millstone | verified |  |
+| BG-069 | COST-UNTAP | Activated ability paid by untapping itself | 1 | PASS | groups-1 | SEEN (live) | Patrol Signaler | verified |  |
+| BG-070 | COST-MANA | Activated ability paid with mana | 1 | PASS | groups-1 | SEEN (live) | River Boa | verified |  |
+| BG-071 | COST-X | A cost with X in it: choose X, then pay | 1 | PASS | groups-1 | SEEN (live) | Polukranos, World Eater | verified |  |
+| BG-072 | COST-SAC | Sacrifice as a cost | 1 | PASS | groups-1 | SEEN (live) | Village Rites | verified |  |
+| BG-073 | COST-DISCARD | Discard as a cost | 1 | PASS | groups-1 | SEEN (live) | Tormenting Voice | verified |  |
+| BG-074 | COST-LIFE | Pay life as a cost | 1 | PASS | groups-1 | SEEN (live) | Call of the Ring | verified |  |
+| BG-075 | COST-EXILE | Exile cards as a cost (from the board, hand, graveyard, library or stack) | 1 | PASS | groups-1 | SEEN (live) | Agent of Kotis | verified |  |
+| BG-076 | COST-COUNTERS | Remove or add counters as a cost | 1 | PASS | groups-1 | SEEN (live) | Pentad Prism | verified |  |
+| BG-077 | COST-TAP-OTHERS | Tap or untap other permanents as a cost | 1 | PASS | groups-1 | SEEN (live) | Heritage Druid | verified |  |
+| BG-078 | COST-RETURN | Return a permanent to hand as a cost | 1 | PASS | groups-1 | SEEN (live) | Attunement | verified |  |
+| BG-079 | COST-REVEAL | Reveal cards as a cost | 1 | PASS | groups-1 | SEEN (live) | Living Destiny | verified |  |
+| BG-080 | COST-ENERGY | Pay energy as a cost | 1 | PASS | groups-1 | SEEN (live) | Aether Hub | verified |  |
+| BG-081 | COST-LIBRARY | Mill, draw or put cards into the library as a cost | 1 | PASS | groups-1 | SEEN (live) | Deranged Assistant | verified |  |
+| BG-082 | COST-NAMED | A named-mechanic cost: collect evidence, waterbend, blight, behold, exert, unattach, roll dice, choose a creature type | 1 | PASS | groups-1 | SEEN (live) | Dawnhand Dissident | verified |  |
+| BG-083 | COST-FREE | An ability with a cost of zero | 1 | PASS | groups-1 | SEEN (live) | Blinking Spirit | verified |  |
+| BG-084 | SPELL-EXTRA-COST | Spell with a non-mana cost written into it (sacrifice, discard, life...): the cast button must name it | 1 | PASS | agent-of-kotis | SEEN (live) | Village Rites | verified |  |
+| BG-085 | ACT-ZONE | Ability used from a zone other than the board (hand, graveyard, exile, command) | 1 | PASS | agent-of-kotis | SEEN (live) | Agent of Kotis | verified |  |
+| BG-086 | ACT-LIMIT | Ability with a use limit or timing rule (once a turn, sorcery speed, your turn only) | 1 | PASS | groups-1 | SEEN (live) | Aerial Doombot | verified |  |
 | BG-087 | EF-DRAW | Draw cards | 3 | PASS | groups-3 | SEEN (live) | Divination | verified |  |
 | BG-088 | EF-DISCARD-CHOOSE | Discard: the discarding player chooses | 3 | PASS | groups-3 | SEEN (live) | Mind Rot | verified |  |
 | BG-089 | EF-DISCARD-LOOK | Discard: another player looks at the hand and chooses | 3 | PASS | groups-3 | SEEN (live) | Thoughtseize | verified |  |
@@ -285,34 +285,34 @@ Made by `scripts/phase12/evidence.py` from `docs/phase-12/register/group-evidenc
 | BG-243 | RP-MANA | Mana produced or lost is changed | 4 | PASS | groups-4 | SEEN (live) | Mana Reflection | verified |  |
 | BG-244 | RP-ACTION | A named game action is replaced (destroy, turn face up, roll, mill, scry, explore, transform...) | 4 | PASS | groups-4 | SEEN (live) | Bruvac the Grandiloquent | verified |  |
 | BG-245 | RP-UNSET-PLANAR | Replacements for contraptions, the planar die and schemes | 4 | NOT_RUN |  | NOT_RUN | Ichor Elixir | open | excluded-unreachable |
-| BG-246 | KW-COMBAT | Printed combat keyword shown as a keyword mark (flying, trample, deathtouch...) | 1 | PASS | attachments | NOT_RUN | Glistener Elf | open |  |
-| BG-247 | KW-PROTECT | Hexproof, shroud, protection: limits what can target, block, damage or attach | 1 | NOT_RUN |  | NOT_RUN | Hand of Honor | open |  |
-| BG-248 | KW-WARD | Ward: the opponent pays or the spell is countered | 1 | NOT_RUN |  | NOT_RUN | Sire of Seven Deaths | open |  |
-| BG-249 | KW-BANDING | Banding | 1 | NOT_RUN |  | NOT_RUN | Benalish Hero | open |  |
-| BG-250 | KW-TIMING | Timing keyword (flash, split second) | 1 | NOT_RUN |  | NOT_RUN | Cuboid Colony | open |  |
-| BG-251 | KW-CHARACTER | Keyword that only sets characteristics (changeling, devoid) | 1 | NOT_RUN |  | NOT_RUN | Sizzling Changeling | open |  |
-| BG-252 | KW-PHASING | Phasing keyword | 1 | NOT_RUN |  | NOT_RUN | Sandbar Crocodile | open |  |
-| BG-253 | KW-TRIGGER | Keyword that is a trigger with no choice (exalted, prowess, undying, storm...) | 1 | NOT_RUN |  | NOT_RUN | Akrasan Squire | open |  |
-| BG-254 | KW-TRIGGER-CHOICE | Keyword that is a trigger with a choice, a target or a payment (extort, exploit, mentor, annihilator...) | 1 | NOT_RUN |  | NOT_RUN | Weaponcraft Enthusiast | open |  |
-| BG-255 | KW-ALT-CAST | Keyword giving another way or place to cast (flashback, madness, evoke, escape, foretell, plot, warp...) | 1 | PASS | always-choose | NOT_RUN | Mardu Scout | open |  |
-| BG-256 | KW-EXTRA-COST | Keyword adding an optional or repeatable cost as you cast (kicker, buyback, bargain, spree...) | 1 | PASS | cost-kinds | NOT_RUN | Glacial Ray | open |  |
-| BG-257 | KW-COST-HELP | Keyword that pays part of the cost another way (convoke, improvise, delve, affinity, assist) | 1 | NOT_RUN |  | NOT_RUN | Reverse Engineer | open |  |
-| BG-258 | KW-ACTIVATED | Keyword that is an activated ability on the board (level up, outlast, reconfigure, craft...) | 1 | PASS | attachments | NOT_RUN | Bonesplitter | open |  |
-| BG-259 | KW-ACTIVATED-ZONE | Keyword activated from hand or graveyard (cycling, ninjutsu, unearth, embalm, scavenge...) | 1 | PASS | anywhere | NOT_RUN | Shoreline Ranger | open |  |
-| BG-260 | KW-ENTERS | Keyword that changes how the card enters (counters, a choice, a reveal, a sacrifice) | 1 | NOT_RUN |  | NOT_RUN | Simic Initiate | open |  |
-| BG-261 | KW-FACE-DOWN | Face-down keywords (morph, megamorph, disguise) | 1 | PASS | board-data | NOT_RUN | Willbender | open |  |
-| BG-262 | KW-COPIES | Keyword that copies the spell or casts more for free (storm, cascade, replicate, rebound, cipher...) | 1 | PASS | always-choose | NOT_RUN | Bloodbraid Elf | open |  |
-| BG-263 | KW-UPKEEP-COST | Keyword with a recurring payment or a countdown (cumulative upkeep, echo, fading, vanishing, suspend) | 1 | NOT_RUN |  | NOT_RUN | Blastoderm | open |  |
-| BG-264 | KW-DECK | Deck-building or before-the-game keyword (partner, companion, commander text, deck limits, opening-hand cards) | 1 | PASS | leyline | NOT_RUN | Krark, the Thumbless | open | no-screen-piece |
-| BG-265 | KW-DAYNIGHT | Daybound / nightbound | 1 | NOT_RUN |  | NOT_RUN | Reckless Stormseeker | open |  |
-| BG-266 | KW-COMBAT-RULE | Printed attack or block rule (can't attack alone, must be blocked, all able must block) | 1 | NOT_RUN |  | NOT_RUN | Jackal Familiar | open |  |
-| BG-267 | KW-PREVENT | Printed 'prevent all damage that would be dealt to it' | 1 | NOT_RUN |  | NOT_RUN | Everdawn Champion | open |  |
-| BG-268 | KW-UNTAP-CHOICE | May choose not to untap during the untap step | 1 | NOT_RUN |  | NOT_RUN | Old Man of the Sea | open |  |
-| BG-269 | KW-PAIR | Pairing keywords (soulbond, partner-style in play) | 1 | PASS | soulbond | NOT_RUN | Soldiers of the Watch | open |  |
-| BG-270 | KW-UNSET | Un-set keywords (visit, sticker sheet, dice modifiers, space sculptor) | 1 | NOT_RUN |  | NOT_RUN | Xenosquirrels | open | unsupported-pending-stickers |
-| BG-271 | KW-DIGITAL | Digital-only keywords (starting intensity, specialize, double team) | 1 | NOT_RUN |  | NOT_RUN | Soldiers of the Watch | open |  |
-| BG-272 | KW-ASCEND | Ascend: the city's blessing, kept for the rest of the game | 1 | NOT_RUN |  | NOT_RUN | Snubhorn Sentry | open |  |
-| BG-273 | KW-ONE-OFF | One-card keyword lines written as a sentence | 1 | NOT_RUN |  | NOT_RUN | Panglacial Wurm | open |  |
+| BG-246 | KW-COMBAT | Printed combat keyword shown as a keyword mark (flying, trample, deathtouch...) | 1 | PASS | groups-1 | SEEN (live) | Vampire Nighthawk | verified |  |
+| BG-247 | KW-PROTECT | Hexproof, shroud, protection: limits what can target, block, damage or attach | 1 | PASS | groups-1 | SEEN (live) | Hand of Honor | verified |  |
+| BG-248 | KW-WARD | Ward: the opponent pays or the spell is countered | 1 | PASS | groups-1 | SEEN (live) | Sire of Seven Deaths | verified |  |
+| BG-249 | KW-BANDING | Banding | 1 | PASS | groups-1 | SEEN (live) | Benalish Hero | verified |  |
+| BG-250 | KW-TIMING | Timing keyword (flash, split second) | 1 | PASS | groups-1 | SEEN (live) | Cuboid Colony | verified |  |
+| BG-251 | KW-CHARACTER | Keyword that only sets characteristics (changeling, devoid) | 1 | PASS | groups-1 | SEEN (live) | Sizzling Changeling | verified |  |
+| BG-252 | KW-PHASING | Phasing keyword | 1 | PASS | groups-1 | SEEN (live) | Sandbar Crocodile | verified |  |
+| BG-253 | KW-TRIGGER | Keyword that is a trigger with no choice (exalted, prowess, undying, storm...) | 1 | PASS | groups-1 | SEEN (live) | Akrasan Squire | verified |  |
+| BG-254 | KW-TRIGGER-CHOICE | Keyword that is a trigger with a choice, a target or a payment (extort, exploit, mentor, annihilator...) | 1 | PASS | groups-1 | SEEN (live) | Weaponcraft Enthusiast | verified |  |
+| BG-255 | KW-ALT-CAST | Keyword giving another way or place to cast (flashback, madness, evoke, escape, foretell, plot, warp...) | 1 | PASS | groups-1 | SEEN (live) | Mardu Scout | verified |  |
+| BG-256 | KW-EXTRA-COST | Keyword adding an optional or repeatable cost as you cast (kicker, buyback, bargain, spree...) | 1 | PASS | groups-1 | SEEN (live) | Burst Lightning | verified |  |
+| BG-257 | KW-COST-HELP | Keyword that pays part of the cost another way (convoke, improvise, delve, affinity, assist) | 1 | PASS | groups-1 | SEEN (live) | Reverse Engineer | verified |  |
+| BG-258 | KW-ACTIVATED | Keyword that is an activated ability on the board (level up, outlast, reconfigure, craft...) | 1 | PASS | attachments | SEEN (live) | Bonesplitter | verified |  |
+| BG-259 | KW-ACTIVATED-ZONE | Keyword activated from hand or graveyard (cycling, ninjutsu, unearth, embalm, scavenge...) | 1 | PASS | groups-1 | SEEN (live) | Shoreline Ranger | verified |  |
+| BG-260 | KW-ENTERS | Keyword that changes how the card enters (counters, a choice, a reveal, a sacrifice) | 1 | PASS | groups-1 | SEEN (live) | Simic Initiate | verified |  |
+| BG-261 | KW-FACE-DOWN | Face-down keywords (morph, megamorph, disguise) | 1 | PASS | groups-1 | SEEN (live) | Willbender | verified |  |
+| BG-262 | KW-COPIES | Keyword that copies the spell or casts more for free (storm, cascade, replicate, rebound, cipher...) | 1 | PASS | groups-1 | SEEN (live) | Bloodbraid Elf | verified |  |
+| BG-263 | KW-UPKEEP-COST | Keyword with a recurring payment or a countdown (cumulative upkeep, echo, fading, vanishing, suspend) | 1 | PASS | groups-1 | SEEN (live) | Blastoderm | verified |  |
+| BG-264 | KW-DECK | Deck-building or before-the-game keyword (partner, companion, commander text, deck limits, opening-hand cards) | 1 | PASS | groups-1 | SEEN (live) | Leyline of the Void | open | no-screen-piece |
+| BG-265 | KW-DAYNIGHT | Daybound / nightbound | 1 | PASS | groups-1 | SEEN (live) | Reckless Stormseeker | verified |  |
+| BG-266 | KW-COMBAT-RULE | Printed attack or block rule (can't attack alone, must be blocked, all able must block) | 1 | PASS | groups-1 | SEEN (live) | Jackal Familiar | verified |  |
+| BG-267 | KW-PREVENT | Printed 'prevent all damage that would be dealt to it' | 1 | PASS | groups-1 | SEEN (live) | Everdawn Champion | verified |  |
+| BG-268 | KW-UNTAP-CHOICE | May choose not to untap during the untap step | 1 | PASS | groups-1 | SEEN (live) | Old Man of the Sea | verified |  |
+| BG-269 | KW-PAIR | Pairing keywords (soulbond, partner-style in play) | 1 | PASS | groups-1 | SEEN (live) | Trusted Forcemage | verified |  |
+| BG-270 | KW-UNSET | Un-set keywords (visit, sticker sheet, dice modifiers, space sculptor) | 1 | PASS | groups-1 | SEEN (live) | Xenosquirrels | open | unsupported-pending-stickers |
+| BG-271 | KW-DIGITAL | Digital-only keywords (starting intensity, specialize, double team) | 1 | PASS | groups-1 | SEEN (live) | Soldiers of the Watch | verified |  |
+| BG-272 | KW-ASCEND | Ascend: the city's blessing, kept for the rest of the game | 1 | PASS | groups-1 | SEEN (live) | Snubhorn Sentry | verified |  |
+| BG-273 | KW-ONE-OFF | One-card keyword lines written as a sentence | 1 | PASS | groups-1 | SEEN (live) | Panglacial Wurm | verified |  |
 | BG-274 | DUR-TURN | Effect that lasts until end of turn | 4 | PASS | groups-4 | SEEN (replay) | Sure Strike | verified |  |
 | BG-275 | DUR-NEXT-TURN | Effect that lasts into a later turn (until your next turn, your next end step...) | 4 | PASS | groups-4 | SEEN (live) | Light Up the Stage | verified |  |
 | BG-276 | DUR-COMBAT | Effect that lasts until end of combat | 4 | PASS | groups-4 | SEEN (replay) | Legion Warboss | verified |  |
