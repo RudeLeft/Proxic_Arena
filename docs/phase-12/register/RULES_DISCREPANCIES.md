@@ -80,7 +80,10 @@ They are recorded below.
   Cancel at the mode step, and spec 0180b, which names the card less to an opponent choosing its mode
   (Library of Lat-Nam) than the CR would allow. Naming less is safe; the opponent still reads the
   modes.
-- **Status**: recorded, no action proposed. Guarded by `check-modes.py`.
+- **Coverage records**: specs 0180 and 0180b; the Lab's `check-modes.py` scenarios;
+  `docs/architecture/PHASE_00_ACCEPTED_DECISIONS.md`.
+- **Status**: **open: recorded, no action proposed** (not yet put to the owner). Guarded by
+  `check-modes.py`.
 
 ## RD-003 — Convenience reversals: Cancel during a cast, and taking back one land
 
@@ -103,6 +106,8 @@ They are recorded below.
   rules deviation.
 - **Impact**: none on the game's result; the other player sees nothing of a cancelled cast
   (specs 0174, 0179). Every digital Magic client works this way.
+- **Coverage records**: specs 0176 (the Cancel's words), 0180 and 0183; the Lab's
+  `check-modes.py` and `check-mana-take-back.py`; Decisions 54, 55 and 78.
 - **Status**: **accepted by name** (owner, 2026-12-15, Phase 12 Decision 78): kept as deliberate
   exceptions, and listed with the patches in `forge_patches/README.md` ("Proxic's rule exceptions")
   so a question about patches includes them.

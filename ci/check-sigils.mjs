@@ -1,0 +1,768 @@
+// Spec 0209 (Phase 12 Decision 80; AGENTS UI-014, Standard 6) -- the sigils
+// keep their one language: Decisions 49-52 (sigils, rims by group, never under
+// 20 px, no words across a card) and 57-65 (the tile, Decision 65; the lose
+// violet, Decision 64).
+//
+// Fails the build when, under frontend/src/battlefield:
+//
+//   RIMS (never gold, never theirs; gold means "you can choose")
+//   - `SigilRim` (sigils.tsx) names a rim outside the six: ice, orange,
+//     violet, bone, block, tapped;
+//   - `RIM_COLOUR` gives a rim any colour but its own (ice = COLOUR.ice,
+//     orange = COLOUR.attack, violet = COLOUR.lose, bone = COLOUR.bone,
+//     block = COLOUR.block, tapped = COLOUR.grey62);
+//   - a sigil in `SIGILS` wears a rim its group does not have (2 ice,
+//     3 violet, 4 orange or bone, 5 and 6 bone, the middle strip orange,
+//     block or tapped);
+//   - a `.bf-rim-<rim>` rule sets `--rim` to another colour;
+//   - a sigil file (sigils.tsx, SigilTile.tsx, SigilParts.tsx,
+//     sigilEmblems.tsx, PlayerSigils.tsx) or a sigil rule in a style sheet
+//     reads a gold or theirs colour.
+//   SIZE (they grow with the card, never under 20 px)
+//   - `SIGIL_MIN_PX` (SigilParts.tsx) is under 20, or `sigilH` does not
+//     floor the share with it;
+//   - `.bf-mark` is not sized by `--sigil-h`, or a `--sigil-h` is set in the
+//     code from anything but `sigilH(...)` (or a value it made);
+//   - a sigil rule sizes a sigil under 20 px.
+//   THE TILE (Decision 65)
+//   - SigilTile.tsx's card or full tile lacks its frame, face or rim light,
+//     drawn on the cut-corner `oct()` shapes, or the card emblem is not 80%;
+//   - a sigil in `SIGILS` has no emblem in `EMBLEMS` (protection is drawn
+//     apart, in sigils.tsx);
+//   - an emblem has a ring round its middle (a circle of radius 10 or more
+//     at 12,12 on its 24-unit box): "without the circle in the middle";
+//   - a file draws a card sigil (`bf-mark bf-sigil`) without `<SigilTile`.
+//   NO WORDS ACROSS A CARD (Decision 51 D8a)
+//   - a string or JSX text in the battlefield code is a state word in
+//     capitals (ATTACKING, BLOCKING, TAPPED, TARGET, CHOSEN ...), a style
+//     sheet writes one with `content:`, or the old word tags (`bf-state`,
+//     `bf-zone`) come back.
+//   FROM THE GAME (Standard 6 item 11)
+//   - a sigil file reads a card's rules text (`oracle`, `rulesText`, `.text`).
+//
+// The unit tests (fixes0178, fixes0193 and the rest) hold what is drawn;
+// this scan holds the source, so a new sigil, rim or style sheet rule meets
+// the standard before anything draws it.
+//
+//   node ci/check-sigils.mjs              over the repository
+//   node ci/check-sigils.mjs --self-test  planted faults are caught, the clean text passes
+import { readdirSync, readFileSync, statSync } from "node:fs";
+import { dirname, join, relative } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+const BATTLEFIELD = join(root, "frontend", "src", "battlefield");
+const SKIP =
+    /(?:\.test\.tsx?|[\\/]Dev(?:Board|Bench)Page\.tsx|[\\/]fixture\.ts)$/;
+
+export const MIN_PX = 20;
+/** Each rim and the one colour it may be (colours.ts name, CSS name). */
+export const RIMS = Object.freeze({
+    ice: ["ice", "ice"],
+    orange: ["attack", "attack"],
+    violet: ["lose", "lose"],
+    bone: ["bone", "bone"],
+    block: ["block", "block"],
+    tapped: ["grey62", "grey-62"],
+});
+/** The rims each group may wear ("null" is the middle strip). */
+export const GROUP_RIMS = Object.freeze({
+    2: ["ice"],
+    3: ["violet"],
+    4: ["orange", "bone"],
+    5: ["bone"],
+    6: ["bone"],
+    null: ["orange", "block", "tapped"],
+});
+const SIGIL_FILES = [
+    "sigils.tsx",
+    "SigilTile.tsx",
+    "SigilParts.tsx",
+    "sigilEmblems.tsx",
+    "PlayerSigils.tsx",
+];
+/** A style rule about a sigil: the card sigil, its tile, its rim, its note, a player sigil. */
+const SIGIL_SELECTOR =
+    /\.(?:bf-mark\b|bf-tile\b|bf-tile-|bf-rim-|bf-sigil\b|bf-sigil-|bf-gl\b|bf-gl-|bf-strip\b|bf-badge-more\b|gs-psigil\b|gs-psigil-|gs-sigil-key)/;
+const GOLD_OR_THEIRS = /\bCOLOUR\.(?:gold|theirs)\w*|--c-(?:gold|theirs)[\w-]*/;
+const STATE_WORDS =
+    "ATTACKING|BLOCKING|BLOCKED|TAPPED|UNTAPPED|TARGET|TARGETED|CHOSEN|GOADED|DETAINED|EXERTED|BORROWED|MONSTROUS|RENOWNED|SUSPECTED|SADDLED|SICK|PHASED|FACE DOWN|ATTACKS|BLOCKS";
+
+/** Code with its comments blanked (line numbers kept). */
+export function stripCode(text) {
+    return text
+        .replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, " "))
+        .replace(/(^|[^:"'`\\])\/\/[^\n]*/g, (m, a) => a);
+}
+export function stripCss(text) {
+    return text.replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, " "));
+}
+const lineOf = (text, index) => text.slice(0, index).split("\n").length;
+
+/** Every innermost `selector { body }` of a style sheet, with its line. */
+export function cssRules(text) {
+    const t = stripCss(text);
+    const out = [];
+    for (const m of t.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+        out.push({
+            selector: m[1].trim().replace(/\s+/g, " "),
+            body: m[2],
+            line: lineOf(t, m.index + m[0].length - m[2].length - 1),
+        });
+    }
+    return out;
+}
+
+// --- the checks, each on text so the self-test can plant faults --------------
+
+/** sigils.tsx: the rim list, the rim colours, each sigil's rim by its group. */
+export function checkSigilsSource(file, text) {
+    const faults = [];
+    const code = stripCode(text);
+    const union = /export type SigilRim\s*=\s*([^;]+);/.exec(code);
+    if (!union)
+        faults.push({ file, line: 1, why: "no `export type SigilRim`" });
+    else
+        for (const m of union[1].matchAll(/"([^"]+)"/g))
+            if (!(m[1] in RIMS))
+                faults.push({
+                    file,
+                    line: lineOf(code, union.index),
+                    why: `rim "${m[1]}" is not one of ${Object.keys(RIMS).join(", ")} (a new rim needs the owner's approval)`,
+                });
+    const colours = /export const RIM_COLOUR[^=]*=\s*\{([^}]*)\}/.exec(code);
+    if (!colours) faults.push({ file, line: 1, why: "no `RIM_COLOUR`" });
+    else
+        for (const m of colours[1].matchAll(/(\w+)\s*:\s*([^,\n]+)/g)) {
+            const want = RIMS[m[1]];
+            const got = m[2].trim();
+            if (!want || got !== `COLOUR.${want[0]}`)
+                faults.push({
+                    file,
+                    line: lineOf(code, colours.index + m.index),
+                    why: `RIM_COLOUR.${m[1]} is ${got}, not ${want ? `COLOUR.${want[0]}` : "a rim"}`,
+                });
+        }
+    const block = /export const SIGILS = Object\.freeze\(\{([\s\S]*?)\n\}/.exec(
+        code,
+    );
+    if (!block) faults.push({ file, line: 1, why: "no `SIGILS`" });
+    else
+        for (const m of block[1].matchAll(
+            /^\s*(\w+):\s*k\(\s*(\d|null)\s*,\s*"(\w+)"/gm,
+        )) {
+            const allowed = GROUP_RIMS[m[2]] ?? [];
+            if (!allowed.includes(m[3]))
+                faults.push({
+                    file,
+                    line: lineOf(code, block.index + m.index),
+                    why: `sigil "${m[1]}" in group ${m[2]} wears the ${m[3]} rim (group ${m[2]}: ${allowed.join(" or ")})`,
+                });
+        }
+    return faults;
+}
+
+/** A sigil file: no gold or theirs colour; no rules text read. */
+export function checkSigilFile(file, text) {
+    const faults = [];
+    // Protection's mana rounds (sigils.tsx `MANA`) are the mana symbol's own
+    // colour where no mana picture is found -- white mana is a pale gold on
+    // the list -- not a rim or a meaning.
+    const code = stripCode(text).replace(
+        /const MANA: Record<string, string> = \{[^}]*\};/,
+        (m) => m.replace(/[^\n]/g, " "),
+    );
+    code.split("\n").forEach((line, i) => {
+        const g = GOLD_OR_THEIRS.exec(line);
+        if (g)
+            faults.push({
+                file,
+                line: i + 1,
+                why: `a sigil reads ${g[0]} (sigils are never gold or theirs)`,
+            });
+        const r =
+            /\b(?:oracle\w*|rulesText|oracleText|cardText)\b|\.text\b(?!\s*\()/i.exec(
+                line,
+            );
+        if (r)
+            faults.push({
+                file,
+                line: i + 1,
+                why: `a sigil file reads a card's rules text (${r[0]}); sigils come from what the game sent`,
+            });
+    });
+    return faults;
+}
+
+/** A style sheet: sigil rules never gold or theirs, never under 20 px; rims; `.bf-mark` grows; no word tags. */
+export function checkSheet(file, text) {
+    const faults = [];
+    for (const r of cssRules(text)) {
+        const at = { file, line: r.line };
+        const sigil = SIGIL_SELECTOR.test(r.selector);
+        if (sigil) {
+            const g = GOLD_OR_THEIRS.exec(r.body);
+            if (g)
+                faults.push({
+                    ...at,
+                    why: `sigil rule "${r.selector}" uses ${g[0]} (never gold, never theirs)`,
+                });
+            for (const m of r.body.matchAll(
+                /(?:^|[;\s])((?:min-|max-)?(?:width|height|inline-size|block-size))\s*:\s*(\d+(?:\.\d+)?)px/g,
+            ))
+                if (Number(m[2]) > 0 && Number(m[2]) < MIN_PX)
+                    faults.push({
+                        ...at,
+                        why: `sigil rule "${r.selector}" sets ${m[1]} ${m[2]}px (never under ${MIN_PX} px)`,
+                    });
+        }
+        const rim = /^\.bf-rim-([a-z]+)$/.exec(r.selector);
+        if (rim) {
+            const want = RIMS[rim[1]];
+            const got = /--rim\s*:\s*([^;]+)/.exec(r.body)?.[1].trim();
+            if (!want)
+                faults.push({ ...at, why: `.bf-rim-${rim[1]} is not a rim` });
+            else if (got !== `var(--c-${want[1]})`)
+                faults.push({
+                    ...at,
+                    why: `.bf-rim-${rim[1]} sets --rim to ${got}, not var(--c-${want[1]})`,
+                });
+        }
+        if (r.selector === ".bf-mark") {
+            for (const prop of ["width", "height"]) {
+                const v = new RegExp(
+                    `(?:^|[;\\s])${prop}\\s*:\\s*([^;]+)`,
+                ).exec(r.body)?.[1];
+                if (!v || !v.includes("var(--sigil-h"))
+                    faults.push({
+                        ...at,
+                        why: `.bf-mark's ${prop} is not grown with the card by --sigil-h (${v ?? "none"})`,
+                    });
+            }
+        }
+        if (/\.bf-(?:state|zone)\b/.test(r.selector))
+            faults.push({
+                ...at,
+                why: `"${r.selector}": the old word tags across a card are gone (Decision 51 D8a)`,
+            });
+        const content = new RegExp(
+            `content\\s*:\\s*["'](?:${STATE_WORDS})["']`,
+            "i",
+        ).exec(r.body);
+        if (content)
+            faults.push({
+                ...at,
+                why: `"${r.selector}" writes ${content[0]}: no words across a card (Decision 51 D8a)`,
+            });
+    }
+    return faults;
+}
+
+/** SigilParts.tsx: the 20 px floor and sigilH using it. */
+export function checkSigilParts(file, text) {
+    const faults = [];
+    const code = stripCode(text);
+    const min = /export const SIGIL_MIN_PX\s*=\s*(\d+(?:\.\d+)?)/.exec(code);
+    if (!min || Number(min[1]) < MIN_PX)
+        faults.push({
+            file,
+            line: min ? lineOf(code, min.index) : 1,
+            why: `SIGIL_MIN_PX is ${min?.[1] ?? "missing"} (never under ${MIN_PX} px)`,
+        });
+    const fn = /export function sigilH\([^)]*\)[^{]*\{([\s\S]*?)\n\}/.exec(
+        code,
+    );
+    if (
+        !fn ||
+        !/Math\.max\(\s*SIGIL_H\s*,\s*SIGIL_MIN_PX\s*\/\s*\w+\s*\)/.test(fn[1])
+    )
+        faults.push({
+            file,
+            line: fn ? lineOf(code, fn.index) : 1,
+            why: "sigilH does not floor the share at SIGIL_MIN_PX (Math.max(SIGIL_H, SIGIL_MIN_PX / drawnH))",
+        });
+    return faults;
+}
+
+/** SigilTile.tsx: the frame, the face and the rim light on the cut-corner shapes; the card emblem 80%. */
+export function checkTile(file, text) {
+    const faults = [];
+    const code = stripCode(text);
+    const card = /if \(mode === "card"\)\s*return \(([\s\S]*?)\n\s*\);/.exec(
+        code,
+    );
+    const full =
+        /<svg className="bf-tile" data-tile="full"[\s\S]*?<\/svg>/.exec(code);
+    for (const [name, m, parts] of [
+        ["card", card, ["bf-tile-metal", "bf-tile-face", "bf-tile-rim"]],
+        [
+            "full",
+            full,
+            ["bf-tile-metal", "bf-tile-bevel", "bf-tile-face", "bf-tile-rim"],
+        ],
+    ]) {
+        if (!m) {
+            faults.push({ file, line: 1, why: `no ${name} tile` });
+            continue;
+        }
+        for (const part of parts)
+            if (
+                !new RegExp(
+                    `className="${part}(?: [^"]*)?" d=\\{O\\d+\\}`,
+                ).test(m[0])
+            )
+                faults.push({
+                    file,
+                    line: lineOf(code, m.index),
+                    why: `the ${name} tile has no ${part} on a cut-corner oct() shape (Decision 65)`,
+                });
+    }
+    for (const m of code.matchAll(/^const (O\d+) = ([^;]+);$/gm))
+        if (!/^oct\(/.test(m[2]))
+            faults.push({
+                file,
+                line: lineOf(code, m.index),
+                why: `${m[1]} is not a cut-corner oct() shape`,
+            });
+    const e = /card:\s*\{\s*at:\s*([\d.]+),\s*scale:\s*([\d.]+)/.exec(code);
+    if (
+        !e ||
+        Math.abs((Number(e[2]) * 24) / 120 - 0.8) > 0.001 ||
+        Number(e[1]) * 2 + Number(e[2]) * 24 !== 120
+    )
+        faults.push({
+            file,
+            line: e ? lineOf(code, e.index) : 1,
+            why: "the card tile's emblem is not 80% of the tile, centred (EMBLEM.card)",
+        });
+    return faults;
+}
+
+/** sigilEmblems.tsx against sigils.tsx: every sigil has an emblem; no ring round the middle. */
+export function checkEmblems(file, text, sigilsText) {
+    const faults = [];
+    const code = stripCode(text);
+    const ids = [...stripCode(sigilsText).matchAll(/^\s{2}(\w+):\s*k\(/gm)].map(
+        (m) => m[1],
+    );
+    const have = new Set(
+        [...code.matchAll(/^\s{2}(\w+):\s*[(<]/gm)].map((m) => m[1]),
+    );
+    for (const id of ids)
+        if (id !== "protection" && !have.has(id))
+            faults.push({
+                file,
+                line: 1,
+                why: `sigil "${id}" has no emblem in EMBLEMS (one picture family)`,
+            });
+    for (const m of code.matchAll(/<circle\b[^>]*>/g)) {
+        const at = (n) =>
+            Number(new RegExp(`\\b${n}="([\\d.]+)"`).exec(m[0])?.[1]);
+        if (at("cx") === 12 && at("cy") === 12 && at("r") >= 10)
+            faults.push({
+                file,
+                line: lineOf(code, m.index),
+                why: `a ring round the emblem's middle (r ${at("r")}): no ring (Decision 65)`,
+            });
+    }
+    return faults;
+}
+
+/** Any battlefield code file: no state word in capitals as text; card sigils drawn as tiles; --sigil-h from sigilH. */
+export function checkCode(file, text) {
+    const faults = [];
+    const code = stripCode(text);
+    const word = new RegExp(
+        `(?:["'\`]|>)\\s*(${STATE_WORDS})\\b[^"'\`<\\n]*(?:["'\`]|<)`,
+        "g",
+    );
+    for (const m of code.matchAll(word))
+        faults.push({
+            file,
+            line: lineOf(code, m.index),
+            why: `"${m[1]}" written as words: no words across a card; a state is a sigil (Decision 51 D8a)`,
+        });
+    for (const m of code.matchAll(/\bbf-(?:state|zone)\b/g))
+        faults.push({
+            file,
+            line: lineOf(code, m.index),
+            why: `the old word tag "${m[0]}" (Decision 51 D8a)`,
+        });
+    if (
+        /["'`][^"'`]*\bbf-mark bf-sigil\b/.test(code) &&
+        !code.includes("<SigilTile")
+    )
+        faults.push({
+            file,
+            line: lineOf(code, code.search(/\bbf-mark bf-sigil\b/)),
+            why: "draws a card sigil (bf-mark bf-sigil) without <SigilTile> (Decision 65's tile)",
+        });
+    for (const m of code.matchAll(
+        /\["--sigil-h" as string\]\s*:\s*([^,}\n]+)/g,
+    )) {
+        const v = m[1].trim();
+        if (!/^(?:sigilH\(|h\b|h\.toFixed)/.test(v))
+            faults.push({
+                file,
+                line: lineOf(code, m.index),
+                why: `--sigil-h set from ${v}, not from sigilH(...) (never under ${MIN_PX} px)`,
+            });
+        else if (
+            /^h\b/.test(v) &&
+            !/\bsigilH\(|\bh: number\b|\bh\s*=\s*sigilH\(/.test(code)
+        )
+            faults.push({
+                file,
+                line: lineOf(code, m.index),
+                why: "--sigil-h set from h, but nothing here makes h with sigilH(...)",
+            });
+    }
+    return faults;
+}
+
+// --- over the repository ------------------------------------------------------
+
+function* files(dir) {
+    for (const name of readdirSync(dir)) {
+        const p = join(dir, name);
+        if (statSync(p).isDirectory()) yield* files(p);
+        else if (/\.(css|tsx?)$/.test(name) && !SKIP.test(p)) yield p;
+    }
+}
+
+const rel = (p) => relative(root, p).replace(/\\/g, "/");
+const read = (name) => readFileSync(join(BATTLEFIELD, name), "utf8");
+
+export function checkRepo() {
+    const faults = [];
+    faults.push(
+        ...checkSigilsSource(
+            rel(join(BATTLEFIELD, "sigils.tsx")),
+            read("sigils.tsx"),
+        ),
+    );
+    faults.push(
+        ...checkSigilParts(
+            rel(join(BATTLEFIELD, "SigilParts.tsx")),
+            read("SigilParts.tsx"),
+        ),
+    );
+    faults.push(
+        ...checkTile(
+            rel(join(BATTLEFIELD, "SigilTile.tsx")),
+            read("SigilTile.tsx"),
+        ),
+    );
+    faults.push(
+        ...checkEmblems(
+            rel(join(BATTLEFIELD, "sigilEmblems.tsx")),
+            read("sigilEmblems.tsx"),
+            read("sigils.tsx"),
+        ),
+    );
+    for (const name of SIGIL_FILES)
+        faults.push(
+            ...checkSigilFile(rel(join(BATTLEFIELD, name)), read(name)),
+        );
+    for (const p of files(BATTLEFIELD)) {
+        const text = readFileSync(p, "utf8");
+        if (p.endsWith(".css")) faults.push(...checkSheet(rel(p), text));
+        // The rule that sizes every card sigil must be there to be held.
+        if (
+            p.endsWith("battlefield.css") &&
+            !cssRules(text).some((r) => r.selector === ".bf-mark")
+        )
+            faults.push({
+                file: rel(p),
+                line: 1,
+                why: "no `.bf-mark` rule sizing the sigils",
+            });
+        else faults.push(...checkCode(rel(p), text));
+    }
+    return faults;
+}
+
+function selfTest() {
+    let cases = 0;
+    const expect = (got, n, what) => {
+        cases += 1;
+        if (got.length !== n) {
+            console.error(
+                `self-test: ${what}: expected ${n} fault(s), got ${got.length}`,
+                got,
+            );
+            process.exit(1);
+        }
+    };
+    const sigils = read("sigils.tsx");
+    const parts = read("SigilParts.tsx");
+    const tile = read("SigilTile.tsx");
+    const emblems = read("sigilEmblems.tsx");
+    const sheet = read("battlefield.css");
+    // The real files are clean ...
+    expect(checkSigilsSource("s", sigils), 0, "sigils.tsx as it is");
+    expect(checkSigilParts("p", parts), 0, "SigilParts.tsx as it is");
+    expect(checkTile("t", tile), 0, "SigilTile.tsx as it is");
+    expect(checkEmblems("e", emblems, sigils), 0, "sigilEmblems.tsx as it is");
+    // ... and each planted fault is caught.
+    expect(
+        checkSigilsSource(
+            "s",
+            sigils.replace(
+                '"block" | "tapped";',
+                '"block" | "tapped" | "gold";',
+            ),
+        ),
+        1,
+        "a gold rim in SigilRim",
+    );
+    expect(
+        checkSigilsSource(
+            "s",
+            sigils.replace("bone: COLOUR.bone,", "bone: COLOUR.gold,"),
+        ),
+        1,
+        "a rim coloured gold",
+    );
+    expect(
+        checkSigilsSource(
+            "s",
+            sigils.replace('flying: k(4, "orange"', 'flying: k(4, "violet"'),
+        ),
+        1,
+        "a combat sigil on the violet rim",
+    );
+    expect(
+        checkSigilsSource(
+            "s",
+            sigils.replace(
+                'hexproof: k(\n    2,\n    "ice"',
+                'hexproof: k(\n    2,\n    "bone"',
+            ),
+        ),
+        1,
+        "a protection sigil on the bone rim",
+    );
+    expect(
+        checkSigilFile("f", "const c = COLOUR.gold;\n"),
+        1,
+        "gold read in a sigil file",
+    );
+    expect(
+        checkSigilFile("f", 'const c = "var(--c-theirs-text)";\n'),
+        1,
+        "theirs read in a sigil file",
+    );
+    expect(
+        checkSigilFile("f", "// COLOUR.gold in a comment\n"),
+        0,
+        "gold in a comment",
+    );
+    expect(
+        checkSigilFile(
+            "f",
+            "const MANA: Record<string, string> = {\n  W: COLOUR.gold88d,\n};\nconst r = COLOUR.gold;\n",
+        ),
+        1,
+        "protection's white mana passes, a gold beside it does not",
+    );
+    expect(
+        checkSigilFile("f", "const k = card.oracleText;\n"),
+        1,
+        "rules text read",
+    );
+    expect(
+        checkSigilFile("f", "const k = card.text;\n"),
+        1,
+        "a card's .text read",
+    );
+    expect(
+        checkSigilParts(
+            "p",
+            parts.replace("SIGIL_MIN_PX = 20", "SIGIL_MIN_PX = 16"),
+        ),
+        1,
+        "a 16 px floor",
+    );
+    expect(
+        checkSigilParts(
+            "p",
+            parts.replace(
+                "Math.max(SIGIL_H, SIGIL_MIN_PX / drawnH)",
+                "SIGIL_H",
+            ),
+        ),
+        1,
+        "sigilH without the floor",
+    );
+    expect(checkSheet("a.css", sheet), 0, "battlefield.css as it is");
+    expect(
+        checkSheet(
+            "a.css",
+            ".bf-mark {\n  width: 18px;\n  height: calc(var(--card-h) * var(--sigil-h, 0.17));\n}\n",
+        ),
+        2,
+        "a sigil 18 px wide, not grown with the card",
+    );
+    expect(
+        checkSheet("a.css", ".gs-psigil {\n  width: 16px;\n}\n"),
+        1,
+        "a player sigil 16 px",
+    );
+    expect(
+        checkSheet("a.css", ".bf-tile-rim {\n  stroke: var(--c-gold);\n}\n"),
+        1,
+        "a gold tile rim",
+    );
+    expect(
+        checkSheet(
+            "a.css",
+            ".bf-mark[data-lit] {\n  outline: 2px solid var(--c-theirs);\n}\n",
+        ),
+        1,
+        "a theirs ring on a sigil",
+    );
+    expect(
+        checkSheet("a.css", ".bf-rim-bone {\n  --rim: var(--c-gold-81);\n}\n"),
+        2,
+        "the bone rim made gold (a gold in a sigil rule, not its own colour)",
+    );
+    expect(
+        checkSheet("a.css", ".bf-rim-gold {\n  --rim: var(--c-gold);\n}\n"),
+        2,
+        "a gold rim class (gold, and not a rim)",
+    );
+    expect(
+        checkSheet("a.css", ".bf-state {\n  top: 40%;\n}\n"),
+        1,
+        "the old word tag back",
+    );
+    expect(
+        checkSheet("a.css", '.bf-card::after {\n  content: "TAPPED";\n}\n'),
+        1,
+        "a word written by a sheet",
+    );
+    expect(
+        checkSheet(
+            "a.css",
+            ".bf-gem {\n  background: var(--c-gold);\n  width: 12px;\n}\n",
+        ),
+        0,
+        "a gold gem is an aim mark, not a sigil",
+    );
+    expect(
+        checkTile(
+            "t",
+            tile.replace('<path className="bf-tile-rim" d={O19} />', ""),
+        ),
+        1,
+        "a card tile without its rim light",
+    );
+    expect(
+        checkTile(
+            "t",
+            tile.replace("const O9 = oct(9);", "const O9 = round(9);"),
+        ),
+        1,
+        "a round face",
+    );
+    expect(
+        checkTile(
+            "t",
+            tile.replace(
+                "card: { at: 12, scale: 4",
+                "card: { at: 24, scale: 3",
+            ),
+        ),
+        1,
+        "a 60% emblem",
+    );
+    expect(
+        checkEmblems(
+            "e",
+            emblems.replace("  sprocket: (", "  sprocketx: ("),
+            sigils,
+        ),
+        1,
+        "a sigil with no emblem",
+    );
+    expect(
+        checkEmblems(
+            "e",
+            emblems.replace(
+                '<circle className="f" cx="12" cy="12" r="4" />',
+                '<circle className="s" cx="12" cy="12" r="11" />',
+            ),
+            sigils,
+        ),
+        1,
+        "a ring round the emblem",
+    );
+    expect(
+        checkCode(
+            "a.tsx",
+            'const w = <span className="bf-word">TAPPED</span>;\n',
+        ),
+        1,
+        "TAPPED across a card",
+    );
+    expect(
+        checkCode("a.tsx", 'const label = "TARGET";\n'),
+        1,
+        "TARGET as a string",
+    );
+    expect(
+        checkCode("a.tsx", "// the old TARGET tag\nconst x = LEVEL.target;\n"),
+        0,
+        "a comment and a name",
+    );
+    expect(
+        checkCode("a.tsx", 'const c = "bf-state";\n'),
+        1,
+        "the old word tag's class",
+    );
+    expect(
+        checkCode("a.tsx", "const c = `bf-mark bf-sigil bf-rim-${r}`;\n"),
+        1,
+        "a card sigil with no tile",
+    );
+    expect(
+        checkCode("a.tsx", 'const s = { ["--sigil-h" as string]: "0.10" };\n'),
+        1,
+        "--sigil-h set to a number",
+    );
+    expect(
+        checkCode(
+            "a.tsx",
+            'const h = sigilH(d);\nconst s = { ["--sigil-h" as string]: h.toFixed(4) };\n',
+        ),
+        0,
+        "--sigil-h from sigilH",
+    );
+    const live = checkRepo();
+    if (live.length > 0) {
+        console.error("self-test: the repository itself has faults:", live);
+        process.exit(1);
+    }
+    console.log(
+        `check-sigils self-test: OK (${cases} cases, repository clean)`,
+    );
+}
+
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+    if (process.argv.includes("--self-test")) selfTest();
+    else {
+        const faults = checkRepo();
+        if (faults.length > 0) {
+            for (const f of faults)
+                console.error(`${f.file}:${f.line}: ${f.why}`);
+            console.error(
+                `\ncheck-sigils: ${faults.length} fault(s). Sigils keep one language: rims by group, never gold or theirs, never under 20 px, the cut-corner tile, no words across a card, read from the game (spec 0209, AGENTS UI-014).`,
+            );
+            process.exit(1);
+        }
+        console.log(
+            "check-sigils: every sigil keeps its rim, its 20 px floor and its tile; no words across a card",
+        );
+    }
+}

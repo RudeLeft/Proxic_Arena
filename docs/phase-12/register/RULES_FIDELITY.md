@@ -2,8 +2,12 @@
 
 Written 2026-12-14 for Gate 9 (master prompt §1A Rule 2; §12 completion bullet 10). One row per
 Phase 12 spec, 0169 to 0206, with the fix records kept inside a spec (0180b, 0181c, 0184b, 0184c)
-and 0181b. Each row names the Magic Comprehensive Rules (CR) the spec touches, or says
-**presentation only** when it changes how something looks or is worded and no rule's meaning.
+and 0181b. **From spec 0209 on (AGENTS ARCH-007), every spec numbered 0169 or later adds its row
+here** in the same change; `scripts/check-rules-fidelity.py` (CI) fails a spec with no row, a row
+naming neither a CR rule nor "Presentation only", and a cited rule number not in the dated rules
+(`CR_RULE_NUMBERS.txt`, numbers only, generated from the copy below). Each row names the Magic
+Comprehensive Rules (CR) the spec touches, or says **presentation only** when it changes how
+something looks or is worded and no rule's meaning.
 
 **Rules version.** The Comprehensive Rules of 2026-11-06, on the owner's PC in
 `local/notes/phase-12/rules/` (not in git). Every rule number below was read there, not recalled.
@@ -75,7 +79,7 @@ legal action.** Mana abilities resolve at once and do not use the stack (605.3a,
 | 0195 | Test games may start with chosen cards on the battlefield | 103 (the start of a game) is not followed, on purpose | **Test only**: behind spec 0098's locks (`--lab-deal`, `PROXIC_TEST_DEALS`); a real game cannot use it |
 | 0196 | A chosen card name on the chosen sigil and in the close-up | 708.2, 708.5 (a face-down card's choice stays secret) | Faithful |
 | 0197 | Case solved, exhaust / power-up used, harnessed, a battle's protector | 720.3a-b (solved), 702.177a (exhaust: activate only once), 207.2c (power-up is an ability word), 701.64a (harness), 310.9 (protector); 400.7 (a card that leaves and returns starts fresh) | Faithful |
-| 0198 | The component catalog `/dev/catalog` | None (a dev page, not a game) | Test only |
+| 0198 | The component catalog `/dev/catalog` | Presentation only (a dev page, not a game) | Test only |
 | 0199 | Specialize asks its colour instead of ending the game | Not in the CR: Specialize is an Alchemy (digital-only) mechanic, so Forge's script is the reference; 118 (costs) | Faithful to the card; fixed a game-ending gap |
 | 0200 | Face-down cards stay hidden when they come back | 406.3 (face-down exile), 400.2, 402.3 | **Fixed toward the rules**: a hidden-information leak (HID-001) |
 | 0201 | Pain's Reward's starting bid can't be passed | 608.2d (a choice made while resolving); the card's own text ("You start the bidding") | **Fixed toward the rules**: the caster must open the bid; topping it stays optional |
@@ -84,6 +88,7 @@ legal action.** Mana abilities resolve at once and do not use the stack (605.3a,
 | 0204 | The extra-cost dial; clash says it is a clash | 118.8a-b, 601.2b, 601.2f (an optional additional cost paid any number of times); 701.30a (a clash reveals) | **Fixed toward the rules** (words): the dial looked like an X (107.3), and the clash said "only you can see these" for revealed cards |
 | 0205 | Wording fixes; a locked Room named; dash / blitz hourglass | 709.5 (a Room with both doors locked has no name for the rules: the card face is still public, 400.2); 401.4 and 701.20 (the put-back report); 702.109a, 702.152a | Faithful; naming the locked Room by its printed card is presentation, not a rules name (noted in the register, no discrepancy) |
 | 0206 | Must target a Flagbearer; "a source of your choice" without headings | 601.2c with the Flagbearer cards' text; 609.7a and 120.7 (choosing a source) | **Fixed toward the rules** (offer): the targets offered are Forge's own filtered list, and Forge still decides (`SpellAbility.setupTargets`) |
+| 0209 | AGENTS UI-013, UI-014 and ARCH-007 with their gates (`check-sigils`, `check-stack-fades`, `check-rules-fidelity`) | Presentation only (rules and checks for the code and the registers; no game change) | Faithful |
 
 ## Summary
 

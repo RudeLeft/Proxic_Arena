@@ -258,6 +258,15 @@ jobs:
       # Spec 0171 (Phase 12 Standard 2, AGENTS UI-010): every colour on the game
       # screen is a name from frontend/src/battlefield/colours.ts; a loose colour fails.
       - run: node ci/check-colours.mjs --self-test && node ci/check-colours.mjs
+      # Spec 0209 (Phase 12 Decision 80, AGENTS UI-014): the sigils keep one language --
+      # rims by group, never gold or theirs, never under 20 px, the tile, no words across a card.
+      - run: node ci/check-sigils.mjs --self-test && node ci/check-sigils.mjs
+      # Spec 0209 (AGENTS UI-013, Standard 5): no stack card or casting card fades; the
+      # fades found when it was written are listed as pending the owner and only shrink.
+      - run: node ci/check-stack-fades.mjs --self-test && node ci/check-stack-fades.mjs
+      # Spec 0209 (AGENTS ARCH-007): every spec from 0169 has its rules-fidelity row, every
+      # cited Comprehensive Rules number exists (CR_RULE_NUMBERS.txt), every RD entry is whole.
+      - run: python3 -I -X utf8 scripts/check-rules-fidelity.py --self-test && python3 -I -X utf8 scripts/check-rules-fidelity.py
       # Spec 0152 Amendment 1: the Lab and the page specs are dealt by measured
       # time, every scenario and every page spec to exactly one machine.
       - run: python3 -I ci/lab-shard.py --self-test
