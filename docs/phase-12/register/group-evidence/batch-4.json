@@ -1813,24 +1813,36 @@
     "kind": "live",
     "shots": [
      {
-      "path": "local/notes/phase-12/shots/gate-9-groups/SA-TARGET-RULE--after--seat1.png",
-      "sha256": "8ac17d54aa4ce5702b4dc67f9b1c30df95e9ebb3739c5f1c2ad7829335b16387",
+      "path": "local/notes/phase-12/shots/gate-9-groups/SA-TARGET-RULE--question--seat1.png",
+      "sha256": "f934939cbe732ceec527ca8ffe1520e8d7193493fde5c5c45f491117d42dec93",
       "seat": 1,
-      "line": "Standard Bearer chosen and gone (Pat's graveyard 1); Grizzly Bears untouched."
+      "line": "Live, seat 1 (RudeLeft, turn 1, main 1, stack D, spec 0206 worker), B4-D4 resolved by spec 0206: Shock 'Deal 2 damage - Choose any target' with only Pat's Standard Bearer lit; Grizzly Bears and both life panels unlit; List choices (1); act button 'Cancel Shock'."
      },
      {
-      "path": "local/notes/phase-12/shots/gate-9-groups/SA-TARGET-RULE--question--seat1.png",
-      "sha256": "351fc6acd84ca4fd43bbe070ca1e63c0b9841f38627d469f7bc77abc2c96e129",
+      "path": "local/notes/phase-12/shots/gate-9-groups/SA-TARGET-RULE--wrong--seat1.png",
+      "sha256": "7caccff0f302ad2c67e1dd971b3d63cae11ca0e89099d89b06efe67f68d4cf5e",
       "seat": 1,
-      "line": "Shock 'Deal 2 damage - Choose any target' with Pat's Standard Bearer and Grizzly Bears both lit as targets: nothing marks the flagbearer rule, and the Bears are offered too (the worker's options list all four targets)."
+      "line": "The same question after a real click on the unlit Grizzly Bears: the wrong-click note 'You must choose Standard Bearer if you can.' above the Bears (spec 0176 look); Shock still asking."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/SA-TARGET-RULE--question--seat2.png",
+      "sha256": "3b6b0dd2de1e940714cbd369f05104fe283f2f8ff1360553f1b8c43b1e891946",
+      "seat": 2,
+      "line": "Live, seat 2 (Pat) at the same moment: no window, nothing lit; Shock face down on the stack area as RudeLeft's spell, action button 'RudeLeft's move / Choosing a target'."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/SA-TARGET-RULE--after--seat1.png",
+      "sha256": "982b245ebd1b499f96003fb9b046a37ffedc920c0ad49227506b35aeb6220f71",
+      "seat": 1,
+      "line": "After: Standard Bearer chosen and gone; Pat's Grizzly Bears untouched; Shock in RudeLeft's graveyard (1); both at 20 life; the game goes on."
      }
     ]
    },
-   "disposition": "defect",
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
-   "defectRef": "B4-D4",
-   "notes": "Not verified: the flagbearer rule is neither shown nor enforced (B4-D4)."
+   "defectRef": null,
+   "notes": "B4-D4 resolved by spec 0206 (docs/features/0206-must-target-and-choose-a-source.md): the worker applies the engine's must-target filter (a Flagbearer must be chosen if able), so only Standard Bearer is offered; a click on another creature shows the wrong-click note naming the rule; a refused target list is told to the player. Lab: mustTarget step (offered targets are exactly Standard Bearer) is INCONCLUSIVE on the unfixed worker; real clicks on stack D, both seats."
   },
   "SA-PLAYER-LIFE": {
    "bg": "BG-228",

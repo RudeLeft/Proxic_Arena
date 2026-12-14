@@ -1420,6 +1420,7 @@ public final class MatchController extends GeneratedControllerBase {
         if (!ability.usesTargeting()) {
             return true;
         }
+        lastTargeted = ability.getRootAbility();
         forge.game.spellability.TargetRestrictions restrictions =
                 ability.getTargetRestrictions();
         int min = ability.getMinTargets();
@@ -1501,6 +1502,22 @@ public final class MatchController extends GeneratedControllerBase {
                     }
                 }
             }
+            // Spec 0206 (Gate 9 B4-D4) -- "must target a Flagbearer if able"
+            // (Standard Bearer, Coalition Flag, Coalition Honor Guard): the
+            // engine's own filter, under the engine's own client's condition
+            // (PlayerControllerHuman.chooseTargetsForStep), so only the cards it
+            // allows are offered. When it filtered, its client offers no player
+            // and no spell either (InputSelectTargets with mustTargetFiltered).
+            java.util.List<forge.game.GameEntity> leftOut = mustTargetFilter(ability, candidates);
+            if (leftOut != null) {
+                onStack.clear();
+                if (candidates.isEmpty() && ability.getTargets().size() < min) {
+                    // The engine's client cancels here (TargetSelection: "the spell
+                    // can't be cast"); the player is told why, never left guessing.
+                    host.offerRefused(actedForSeat, mustTargetRefused(ability));
+                    return false;
+                }
+            }
             if (candidates.isEmpty() && onStack.isEmpty()) {
                 full = true;
                 continue;
@@ -1557,7 +1574,21 @@ public final class MatchController extends GeneratedControllerBase {
             }
             // Spec 0176 (Decision 40) -- why each card on the battlefield and
             // each player not offered can't be chosen, for a wrong click's note.
-            host.offerUnavailable(targetWhy(ability, byId.values()));
+            java.util.Map<String, String> why = targetWhy(ability, byId.values());
+            // Spec 0206 -- a card or player left out only by the must-target rule
+            // says so at a wrong click (Decision 40's note), not "can't target it".
+            if (leftOut != null && !leftOut.isEmpty()) {
+                why = new java.util.HashMap<>(why);
+                String must = mustChooseNote(candidates);
+                for (forge.game.GameEntity entity : leftOut) {
+                    String id = entity instanceof forge.game.card.Card card ? "card:" + card.getId()
+                            : host.objectIdOf("target:player:" + entity.getId());
+                    if (id != null && why.containsKey(id)) {
+                        why.put(id, must);
+                    }
+                }
+            }
+            host.offerUnavailable(why);
             com.google.gson.JsonObject before = host.arrange();
             host.arranging(how);
             try {
@@ -1727,6 +1758,117 @@ public final class MatchController extends GeneratedControllerBase {
             }
         }
         return why;
+    }
+
+    /**
+     * Spec 0206 (Gate 9 B4-D4) -- the last spell or ability whose targets this
+     * controller chose (its root): the engine's "Not all target requirements
+     * are met." names no ability ({@link #notifyOfValue}), and this is the one
+     * it checked (SpellAbility.setupTargets runs right after the choosing).
+     */
+    private SpellAbility lastTargeted;
+
+    /**
+     * Spec 0206 -- whether the engine's own client applies the must-target
+     * filter to [ability]'s choosing: not when a parent or a sub-ability also
+     * targets (PlayerControllerHuman.chooseTargetsForStep's condition, copied
+     * as a condition and nothing more: the filter itself is the engine's).
+     */
+    static boolean canFilterMustTarget(SpellAbility ability) {
+        for (SpellAbility up = ability.getParent(); up != null; up = up.getParent()) {
+            if (up.usesTargeting()) {
+                return false;
+            }
+        }
+        for (SpellAbility down = ability.getSubAbility(); down != null; down = down.getSubAbility()) {
+            if (down.usesTargeting()) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /**
+     * Spec 0206 (Gate 9 B4-D4) -- applies the engine's
+     * StaticAbilityMustTarget.filterMustTargetCards to [candidates] (cards
+     * the engine does not allow, and every player and spell, are removed, as
+     * its own client offers them); returns what was left out, or null when
+     * the engine did not filter.
+     */
+    java.util.List<forge.game.GameEntity> mustTargetFilter(SpellAbility ability,
+            java.util.List<forge.game.GameEntity> candidates) {
+        if (ability.getHostCard() == null || !canFilterMustTarget(ability)) {
+            return null;
+        }
+        java.util.List<forge.game.card.Card> cards = new java.util.ArrayList<>();
+        for (forge.game.GameEntity entity : candidates) {
+            if (entity instanceof forge.game.card.Card card) {
+                cards.add(card);
+            }
+        }
+        if (!forge.game.staticability.StaticAbilityMustTarget.filterMustTargetCards(player, cards, ability)) {
+            return null;
+        }
+        java.util.List<forge.game.GameEntity> leftOut = new java.util.ArrayList<>();
+        candidates.removeIf(entity -> {
+            boolean out = !(entity instanceof forge.game.card.Card card && cards.contains(card));
+            if (out) {
+                leftOut.add(entity);
+            }
+            return out;
+        });
+        return leftOut;
+    }
+
+    /** Spec 0206 -- a wrong click's note: "You must choose Standard Bearer if you can." */
+    private String mustChooseNote(java.util.List<forge.game.GameEntity> offered) {
+        java.util.List<String> names = new java.util.ArrayList<>();
+        for (forge.game.GameEntity entity : offered) {
+            if (entity instanceof forge.game.card.Card card) {
+                String name = ViewerSnapshot.nameFor(card, player.getView());
+                if (!names.contains(name)) {
+                    names.add(name);
+                }
+            }
+        }
+        return names.isEmpty() ? "Not all of the targets are allowed." : mustChooseWords(names);
+    }
+
+    static String mustChooseWords(java.util.List<String> names) {
+        return "You must choose " + PlainWords.or(names) + " if you can.";
+    }
+
+    /**
+     * Spec 0206 (Gate 9 B4-D4) -- why [ability] was not cast or used: a
+     * must-target rule it broke. The kinds the rule names are read off the
+     * engine's own MustTarget statics that apply to it ("Flagbearer"):
+     * "Shock wasn't cast: you must choose a Flagbearer if you can."
+     */
+    String mustTargetRefused(SpellAbility ability) {
+        java.util.List<String> kinds = new java.util.ArrayList<>();
+        if (ability != null) {
+            for (forge.game.card.Card card : player.getGame().getCardsIn(
+                    forge.game.zone.ZoneType.STATIC_ABILITIES_SOURCE_ZONES)) {
+                for (forge.game.staticability.StaticAbility st : card.getStaticAbilities()) {
+                    if (st.checkConditions(forge.game.staticability.StaticAbilityMode.MustTarget)
+                            && st.matchesValidParam("ValidSA", ability) && st.hasParam("ValidTarget")) {
+                        String kind = PlainWords.withArticle(st.getParam("ValidTarget"));
+                        if (!kinds.contains(kind)) {
+                            kinds.add(kind);
+                        }
+                    }
+                }
+            }
+        }
+        return mustTargetRefused(ability == null || ability.getHostCard() == null ? null
+                : ViewerSnapshot.nameFor(ability.getHostCard(), player.getView()),
+                ability != null && ability.isSpell(), kinds);
+    }
+
+    static String mustTargetRefused(String card, boolean spell, java.util.List<String> kinds) {
+        String what = card == null ? "That spell" : spell ? card + " wasn't cast" : card + "'s ability wasn't used";
+        return kinds.isEmpty() ? what + ": not all of its targets were allowed."
+                : what + ": you must choose " + PlainWords.or(kinds) + " if you can.";
     }
 
     /**
@@ -6193,6 +6335,16 @@ public final class MatchController extends GeneratedControllerBase {
         }
         java.util.List<T> candidates = new java.util.ArrayList<>();
         optionList.forEach(candidates::add);
+        // Spec 0206 (Gate 9 G9-B2-D02) -- the engine's source chooser
+        // (ChooseSourceEffect: Harm's Way, the Circles of Protection) puts its
+        // list's section headings in as fake cards ("--PERMANENTS:--"), which
+        // it never accepts as an answer (it asks again). They are never
+        // offered: the engine's own test, a name starting "--"
+        // (ChooseSourceEffect.hasSourceLeft).
+        candidates.removeIf(MatchController::isListHeading);
+        if (candidates.isEmpty()) {
+            return null;
+        }
 
         // WHAT ELSE THE PLAYER IS LOOKING AT.
         //
@@ -6284,6 +6436,12 @@ public final class MatchController extends GeneratedControllerBase {
             Thread.currentThread().interrupt();
             return isOptional ? null : candidates.get(0);
         }
+    }
+
+    /** Spec 0206 -- one of the engine's list headings, a fake card named "--...". */
+    static boolean isListHeading(Object candidate) {
+        return candidate instanceof forge.game.card.Card card && card.getName() != null
+                && card.getName().startsWith("--");
     }
 
     /**
@@ -7271,6 +7429,16 @@ public final class MatchController extends GeneratedControllerBase {
         // Nothing here has one to cancel.
     }
 
+    /**
+     * Spec 0206 -- the engine's own "targets refused" message
+     * (lblInvalidTargetSpecification, which SpellAbility.setupTargets sends
+     * with no ability), matched against the engine's own localised text.
+     */
+    static boolean isTargetsRefused(SpellAbility sa, String value) {
+        return sa == null && value != null
+                && value.equals(forge.util.Localizer.getInstance().getMessage("lblInvalidTargetSpecification"));
+    }
+
     /** Spec 0092 -- a value Forge announces from a mana ability or a mana spell. */
     static boolean isManaValue(forge.game.spellability.SpellAbility sa) {
         return sa != null && (sa.isManaAbility() || sa.getApi() == forge.game.ability.ApiType.Mana);
@@ -7297,6 +7465,14 @@ public final class MatchController extends GeneratedControllerBase {
         // never a window or a notice for anyone: Forge's own client only logs
         // it. Real choices (Voice of All's colour, a flip, a name) still are.
         if (isManaValue(sa)) {
+            return;
+        }
+        // Spec 0206 (Gate 9 B4-D4) -- the engine refused the targets just chosen
+        // (SpellAbility.setupTargets: a "must target ... if able" rule broken)
+        // and takes the spell back. Never dropped: said on this seat's next
+        // question, as every other refused answer is (decision.refused).
+        if (isTargetsRefused(sa, value)) {
+            host.offerRefused(actedForSeat, mustTargetRefused(lastTargeted));
             return;
         }
         // Forge's own wording (forge-game's MessageUtil, which its

@@ -3293,6 +3293,7 @@ export function GameScreen({
                 end={end}
                 board={board}
                 question={question}
+                refused={question?.context === "priority" ? (decision?.refused ?? null) : null}
                 aim={aimAt}
                 dealGems={dealing ? (dealGems ?? null) : null}
                 dealable={dealing && dealClicks.length < dealing.total ? dealIds(dealing) : null}
@@ -5456,6 +5457,7 @@ export function Rail({
   end = null,
   board,
   question,
+  refused = null,
   aim = null,
   dealGems = null,
   dealable = null,
@@ -5494,6 +5496,12 @@ export function Rail({
   stackHidden?: string | null;
   board: Snapshot;
   question: Question | null;
+  /**
+   * Spec 0206 -- why the game took back the spell just cast (a "must target
+   * ... if able" rule broken): on your next priority, in the combat button's
+   * note (spec 0097's refusal, the same look).
+   */
+  refused?: string | null;
   /** W-14 -- what the selected creatures can be pointed at. */
   aim?: ReadonlySet<string> | null;
   /** Spec 0177 -- dealing damage: the points each life total has (orange gems). */
@@ -5721,6 +5729,13 @@ export function Rail({
     </button>
   ) : myPriority ? (
     <div className="gs-act-group">
+      {/* Spec 0206 -- a spell the game took back says why, where the
+              player acts (the combat button's note, spec 0097). */}
+      {refused && (
+        <p className="gs-combat-notice" role="alert">
+          {refused}
+        </p>
+      )}
       {/* The same pass whatever it says (§7.53 extra): the words say
               what happens next, as MTG Arena's button does. Named "Pass"
               for a screen reader, whatever it shows. */}

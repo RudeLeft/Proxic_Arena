@@ -3,8 +3,8 @@
  "rule": "verified + defect + dispositions + open = groups; verified only with a machine PASS and a seen shot",
  "totals": {
   "groups": 389,
-  "verified": 338,
-  "defect": 7,
+  "verified": 340,
+  "defect": 5,
   "dispositions": 0,
   "open": 44,
   "machinePass": 366,
@@ -39,7 +39,7 @@
    "groups": 60,
    "machinePass": 59,
    "seen": 58,
-   "verified": 56
+   "verified": 57
   },
   "3": {
    "families": [
@@ -64,7 +64,7 @@
    "groups": 67,
    "machinePass": 65,
    "seen": 65,
-   "verified": 60
+   "verified": 61
   },
   "5": {
    "families": [
@@ -96,7 +96,7 @@
    "groups": 28,
    "machinePass": 28,
    "seen": 28,
-   "verified": 26
+   "verified": 27
   },
   "CNT": {
    "groups": 8,
@@ -156,7 +156,7 @@
    "groups": 25,
    "machinePass": 25,
    "seen": 25,
-   "verified": 23
+   "verified": 24
   },
   "SPELL": {
    "groups": 1,
@@ -197,9 +197,9 @@
  },
  "cards": {
   "source": "local/notes/phase-12/register/coverage-register.jsonl",
-  "evidenceDigest": "72a1f767d3399f5171b16758c981a7307b2b5dd4d158c504bc8e66d75e6441da",
+  "evidenceDigest": "239238450b5ddcef5ec13988bc5f2745324d3e69de71fceb1cf9dfc819de420d",
   "accounted": 33942,
-  "verified": 27647,
+  "verified": 27679,
   "byStatus": {
    "accounted": 33942,
    "excluded": 406,
@@ -1174,11 +1174,11 @@
    "e2e": null,
    "screen": "SEEN",
    "kind": "live",
-   "shots": 2,
+   "shots": 3,
    "representative": "Harm's Way",
-   "disposition": "defect",
+   "disposition": "verified",
    "proposedDisposition": null,
-   "state": "defect"
+   "state": "verified"
   },
   {
    "code": "CH-DIRECTION",
@@ -4288,11 +4288,11 @@
    "e2e": null,
    "screen": "SEEN",
    "kind": "live",
-   "shots": 2,
+   "shots": 4,
    "representative": "Standard Bearer",
-   "disposition": "defect",
+   "disposition": "verified",
    "proposedDisposition": null,
-   "state": "defect"
+   "state": "verified"
   },
   {
    "code": "SA-PLAYER-LIFE",

@@ -1181,24 +1181,30 @@
     "kind": "live",
     "shots": [
      {
-      "path": "local/notes/phase-12/shots/gate-9-groups/CH-SOURCE--after--seat1.png",
-      "sha256": "45509bbec782ed964ce077dbb41289171821c6b780f3de9c18ea6bf8a54ddd32",
+      "path": "local/notes/phase-12/shots/gate-9-groups/CH-SOURCE--question--seat1.png",
+      "sha256": "70019a8855ee045ee41895cc59a75285a59c3a1a9ce5088ca8c69cd4225df2f3",
       "seat": 1,
-      "line": "After: Harm's Way resolved to seat 1's graveyard (1); opponent's Bears still on the battlefield, both at 20 life, Main 2"
+      "line": "Live, seat 1 (RudeLeft, turn 1, main 1, stack D, spec 0206 worker), G9-B2-D02 resolved by spec 0206: Harm's Way at Pat resolving, 'Choose one - Choose a source' window lists only Harm's Way; no '--PERMANENTS:--' or '--SPELLS ON THE STACK:--' buttons; Pat's Grizzly Bears is lit on the board (List choices (3))."
      },
      {
-      "path": "local/notes/phase-12/shots/gate-9-groups/CH-SOURCE--question--seat1.png",
-      "sha256": "e97eb4f9b7aed97928b045a16296c055bb338ca4a5669513a9f96ca9f8ecd244",
+      "path": "local/notes/phase-12/shots/gate-9-groups/CH-SOURCE--question--seat2.png",
+      "sha256": "75b253cd31ecf49520142db3b63ee06b2349ba62b2dd0614baea95b1cf0bf9be",
+      "seat": 2,
+      "line": "Live, seat 2 (Pat) at the same moment: no window; the stack card 'RudeLeft's -> you' in dark red, 'Next: RudeLeft's Harm's Way, at you / RudeLeft is choosing', action button 'RudeLeft's move / Making a choice for their Harm's Way'."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/CH-SOURCE--after--seat1.png",
+      "sha256": "370f6fad19d79b699bfab5bd5a455040faba02a88b96c7c5b9de792bd350788c",
       "seat": 1,
-      "line": "Harm's Way at Pat resolving: 'Choose one - Choose a source' window lists '--PERMANENTS:--', '--SPELLS ON THE STACK:--' and Harm's Way as buttons; the opponent's Grizzly Bears is lit on the board (defect D02: header lines offered as choices)"
+      "line": "After RudeLeft chose Grizzly Bears: Harm's Way in RudeLeft's graveyard (1), Pat's Bears still on the battlefield, both at 20 life; the game goes on (Next, main 1)."
      }
     ]
    },
-   "disposition": "defect",
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
-   "defectRef": "G9-B2-D02",
-   "notes": "The source chooser offers Forge's separators '--PERMANENTS:--' / '--SPELLS ON THE STACK:--' as choices (browser shot); in the Lab the default first answer loops forever. defects-batch2.md D02."
+   "defectRef": null,
+   "notes": "G9-B2-D02 resolved by spec 0206 (docs/features/0206-must-target-and-choose-a-source.md): the worker no longer offers the engine's list headings ('--PERMANENTS:--', '--SPELLS ON THE STACK:--') as choices. Lab: the recipe's noHeadings step refuses any option starting '--' (INCONCLUSIVE on the unfixed worker); real clicks on stack D, both seats."
   },
   "CH-DIRECTION": {
    "bg": "BG-055",

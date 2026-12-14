@@ -33,6 +33,10 @@
 //   {"custom": "clash"[, "seat": N]}
 //       spec 0204: a clash's tray reads "Clash: top or bottom?" and "both players saw these
 //       cards", never "Scry" or "only you can see"; Done (the card stays on top).
+//   {"custom": "noHeadings", "kind": "<question kind>", "name": "<card>"}
+//       spec 0206: the source chooser's window (Harm's Way) has no button starting "--" (the
+//       engine's list headings) and the card is offered (lit on the battlefield, or a button);
+//       not done while a heading shows (the recipe stalls and fails). The next step answers it.
 
 import { PAYING, answer, choices, isAsked, matchPanel, realClick } from "./match-helpers";
 import type { Ctx, Step, StepHandler } from "./groups-driver";
@@ -198,7 +202,22 @@ async function clash(ctx: Ctx, step: Batch2Step): Promise<boolean> {
   return answer(tray.getByRole("button", { name: "Done" }));
 }
 
+async function noHeadings(ctx: Ctx, step: Batch2Step): Promise<boolean> {
+  const page = ctx.pages[step.seat ?? 1];
+  const win = page.locator(`.gs-win[data-kind="${step.kind ?? ""}"]`);
+  if ((await win.count()) === 0) return false;
+  const labels = (await win.first().getByRole("button").allTextContents()).map((l) => l.trim());
+  if (labels.some((l) => l.startsWith("--"))) return false;
+  // A card on the battlefield is chosen there (lit), the rest in the window.
+  const name = step.name ?? ctx.recipe.card;
+  const lit = page
+    .locator('.bf-cards button.bf-card[data-choosable="true"]')
+    .filter({ hasText: name });
+  return labels.some((l) => l.includes(name)) || (await lit.count()) > 0;
+}
+
 export const STEPS: Record<string, StepHandler> = {
+  noHeadings,
   bid,
   extra,
   clash,

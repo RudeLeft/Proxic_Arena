@@ -1534,7 +1534,20 @@
      "cast": "Shock"
     },
     {
+     "custom": "mustTarget",
+     "name": "Standard Bearer"
+    },
+    {
      "shoot": "question"
+    },
+    {
+     "seat": 2,
+     "shoot": "question"
+    },
+    {
+     "custom": "wrongClick",
+     "name": "Grizzly Bears",
+     "contains": "You must choose Standard Bearer if you can."
     },
     {
      "target": "Standard Bearer"
@@ -1551,7 +1564,8 @@
    ],
    "witness": {
     "question": "chooseTargetsFor"
-   }
+   },
+   "notes": "Standard Bearer: Shock may target Standard Bearer only (spec 0206, B4-D4): no Grizzly Bears, no player; a click on the Bears says 'You must choose Standard Bearer if you can.'"
   },
   {
    "group": "SA-PLAYER-LIFE",

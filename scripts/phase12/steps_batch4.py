@@ -39,6 +39,15 @@ recipe's routine. The browser half has the same names in frontend/e2e/groups-ste
     {"custom": "neverPhase", "phase": "UPKEEP", "untilTurn": 3}
         Over at that turn when no board was ever in that phase (a skipped step).
     "board": true with "path" reads the board itself (e.g. combat.blocks, with "length").
+    {"custom": "mustTarget", "name": "Standard Bearer"}
+        Spec 0206 -- a target question that offers that card alone (no other card, no player,
+        no spell): done there, the question handed on to the next step. Anything else offered:
+        never done (the recipe fails); the page checks the same on the board (only that card
+        lit, no life total).
+    {"custom": "wrongClick", "name": "Grizzly Bears", "contains": "You must choose ..."}
+        Spec 0206 -- the target question's reason for that card holds the words (the note a
+        wrong click shows); the page clicks the card for real, waits for the note and shoots it
+        there ("wrong": the note fades before a "shoot" step's wait for a still page ends).
 """
 import os
 import sys
@@ -207,5 +216,41 @@ def say(runner, game, frame, step):
     return NOT_MINE
 
 
-STEPS = {"askedText": asked_text, "say": say, "settled": settled, "payWith": pay_with, "expect": expect, "castWith": cast_with, "castOnTurn": cast_on_turn, "asked": asked,
+def _hand_on(runner, game, frame, step):
+    """Done at this question, which goes on to the next step (the runner asks one step per frame)."""
+    runner.done(step)
+    runner.on_board(game)
+    return runner.policy(game, frame)
+
+
+def _targets(frame):
+    return [o for o in frame.get("options") or []
+            if (o.get("actionId") or "").startswith("target:") and o.get("actionId") != "target:cancel"]
+
+
+def must_target(runner, game, frame, step):
+    """Spec 0206: the target question offers the named card and nothing else."""
+    seat = step.get("seat", 1)
+    if frame.get("kind") != "chooseTargetsFor" or frame["authorisedSeat"] != seat:
+        return NOT_MINE
+    names = runner.names(game, seat)
+    offered = [names.get(o.get("objectId")) or o.get("label") for o in _targets(frame)]
+    if offered != [step["name"]]:
+        return NOT_MINE
+    return _hand_on(runner, game, frame, step)
+
+
+def wrong_click(runner, game, frame, step):
+    """Spec 0206: the reason the target question gives for the named card holds the words."""
+    seat = step.get("seat", 1)
+    if frame.get("kind") != "chooseTargetsFor" or frame["authorisedSeat"] != seat:
+        return NOT_MINE
+    ids = {i for i, n in runner.names(game, seat).items() if n == step["name"]}
+    why = frame.get("unavailable") or {}
+    if not any(step["contains"] in (why.get(i) or "") for i in ids):
+        return NOT_MINE
+    return _hand_on(runner, game, frame, step)
+
+
+STEPS = {"mustTarget": must_target, "wrongClick": wrong_click, "askedText": asked_text, "say": say, "settled": settled, "payWith": pay_with, "expect": expect, "castWith": cast_with, "castOnTurn": cast_on_turn, "asked": asked,
          "offered": offered, "whyNot": why_not, "neverPhase": never_phase}

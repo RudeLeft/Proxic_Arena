@@ -309,16 +309,21 @@ export async function still(page: Page) {
 const sha = (file: string) => createHash("sha256").update(readFileSync(file)).digest("hex");
 const safe = (code: string) => code.replace(/[^A-Za-z0-9-]+/g, "_");
 
-/** The shot, its card crop and its sidecar. */
+/**
+ * The shot, its card crop and its sidecar. [settle] false (spec 0206): taken as it stands, for
+ * a moment that lasts only while its own animation runs (a wrong click's note fades in about
+ * three seconds, and waiting for the page to be still waits it out).
+ */
 export async function shoot(
   page: Page,
   recipe: Recipe,
   moment: string,
   seat: 1 | 2,
   kind: "live" | "replay",
+  settle = true,
 ): Promise<Shot> {
   mkdirSync(SHOTS, { recursive: true });
-  await still(page);
+  if (settle) await still(page);
   const base = join(SHOTS, `${safe(recipe.group)}--${safe(moment)}--seat${seat}`);
   const file = `${base}.png`;
   await page.screenshot({ path: file });

@@ -688,7 +688,11 @@ decision.refused          spec 0097, items 5-6: why the game refused the
                           allowed: ..."; the combat button's note), a name
                           the card won't take ("Forest can't be named
                           here. Try another card."; red in the naming
-                          window). These are no longer grey notices
+                          window); spec 0206: a spell or ability the game
+                          took back for its targets ("Shock wasn't cast:
+                          you must choose a Flagbearer if you can."), on
+                          the caster's next priority (the act button's
+                          note). These are no longer grey notices
 arrange.number            on a number question (announceRequirements,
                           chooseNumberForKeywordCost, chooseNumber): values
                           (each option's number, in the options' order),

@@ -1342,6 +1342,15 @@
      "pay": true
     },
     {
+     "custom": "noHeadings",
+     "kind": "chooseSingleEntityForEffect",
+     "name": "Grizzly Bears"
+    },
+    {
+     "shoot": "question"
+    },
+    {
+     "seat": 2,
      "shoot": "question"
     },
     {
@@ -1357,7 +1366,7 @@
    "witness": {
     "question": "chooseSingleEntityForEffect"
    },
-   "notes": "Harm's Way: the source of damage (the opponent's Bears) chosen as it resolves."
+   "notes": "Harm's Way: the source of damage (the opponent's Bears) chosen as it resolves. Spec 0206: the window offers real sources only, never the engine's '--PERMANENTS:--' headings (G9-B2-D02)."
   },
   {
    "group": "CH-DIRECTION",

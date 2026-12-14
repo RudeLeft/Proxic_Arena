@@ -2,23 +2,23 @@
 
 Made by `scripts/phase12/evidence.py` from `docs/phase-12/register/group-evidence/batch-N.json` (Phase 12 Decisions 8, 66 and 67). Do not edit by hand.
 
-**389 groups:** 338 verified, 7 defects, 0 with an owner's disposition, 44 open. Machine PASS 366 (FAIL 1); seen on screen 354 (320 live, 34 replay).
+**389 groups:** 340 verified, 5 defects, 0 with an owner's disposition, 44 open. Machine PASS 366 (FAIL 1); seen on screen 354 (320 live, 34 replay).
 
-**Cards** (accounted, from the card-to-group register): 27647 of 33942 verified (a card counts only when all its groups are).
+**Cards** (accounted, from the card-to-group register): 27679 of 33942 verified (a card counts only when all its groups are).
 
 | Batch | Families | Stack | Groups | Machine PASS | Seen | Verified |
 |---|---|---|---|---|---|---|
 | 1 | BASE FACE COST SPELL ACT KW | B (8081) | 76 | 76 | 76 | 72 |
-| 2 | TGT CH TR | C (8082) | 60 | 59 | 58 | 56 |
+| 2 | TGT CH TR | C (8082) | 60 | 59 | 58 | 57 |
 | 3 | EF | D (8083) | 76 | 75 | 73 | 70 |
-| 4 | SA RP ST CNT DUR GRANT | E (8084) | 67 | 65 | 65 | 60 |
+| 4 | SA RP ST CNT DUR GRANT | E (8084) | 67 | 65 | 65 | 61 |
 | 5 | ZM ZMALL MECH | B (8081), in turns with batch 1 | 110 | 91 | 82 | 80 |
 
 | Family | Groups | Machine PASS | Seen | Verified |
 |---|---|---|---|---|
 | ACT | 2 | 2 | 2 | 2 |
 | BASE | 18 | 18 | 18 | 17 |
-| CH | 28 | 28 | 28 | 26 |
+| CH | 28 | 28 | 28 | 27 |
 | CNT | 8 | 8 | 8 | 8 |
 | COST | 16 | 16 | 16 | 16 |
 | DUR | 5 | 5 | 5 | 4 |
@@ -28,7 +28,7 @@ Made by `scripts/phase12/evidence.py` from `docs/phase-12/register/group-evidenc
 | KW | 28 | 28 | 28 | 26 |
 | MECH | 36 | 27 | 22 | 20 |
 | RP | 14 | 13 | 13 | 12 |
-| SA | 25 | 25 | 25 | 23 |
+| SA | 25 | 25 | 25 | 24 |
 | SPELL | 1 | 1 | 1 | 1 |
 | ST | 13 | 12 | 12 | 11 |
 | TGT | 10 | 10 | 10 | 10 |
@@ -93,7 +93,7 @@ Made by `scripts/phase12/evidence.py` from `docs/phase-12/register/group-evidenc
 | BG-051 | CH-NUMBER | Choose a number | 2 | PASS | groups-2 | SEEN (live) | Harnessed Lightning | verified |  |
 | BG-052 | CH-PLAYER | Choose a player (not a target) | 2 | PASS | groups-2 | SEEN (live) | Sylvan Offering | verified |  |
 | BG-053 | CH-GENERIC | Choose one of several written options | 2 | PASS | groups-2 | SEEN (live) | Mind Bend | verified |  |
-| BG-054 | CH-SOURCE | Choose a source of damage | 2 | PASS | groups-2 | SEEN (live) | Harm's Way | defect |  |
+| BG-054 | CH-SOURCE | Choose a source of damage | 2 | PASS | groups-2 | SEEN (live) | Harm's Way | verified |  |
 | BG-055 | CH-DIRECTION | Choose left or right | 2 | PASS | groups-2 | SEEN (live) | Order of Succession | verified |  |
 | BG-056 | CH-EVENODD | Choose odd or even | 2 | PASS | groups-2 | SEEN (live) | Extinction Event | verified |  |
 | BG-057 | CH-VOTE | Vote (each player chooses) | 2 | PASS | groups-2 | SEEN (live) | Council's Judgment | verified |  |
@@ -266,7 +266,7 @@ Made by `scripts/phase12/evidence.py` from `docs/phase-12/register/group-evidenc
 | BG-224 | SA-OPT-COST | Static optional extra cost | 4 | PASS | groups-4 | SEEN (live) | Scaleguard Sentinels | verified |  |
 | BG-225 | SA-CANT-CAST | Can't cast, play, activate or copy | 4 | PASS | groups-4 | SEEN (live) | Steel Golem | verified |  |
 | BG-226 | SA-FLASH | May cast as though it had flash / activate as though it had haste | 4 | PASS | groups-4 | SEEN (live) | Vedalken Orrery | verified |  |
-| BG-227 | SA-TARGET-RULE | Rules about targeting (can't be the target, must target, ignore hexproof) | 4 | PASS | groups-4 | SEEN (live) | Standard Bearer | defect |  |
+| BG-227 | SA-TARGET-RULE | Rules about targeting (can't be the target, must target, ignore hexproof) | 4 | PASS | groups-4 | SEEN (live) | Standard Bearer | verified |  |
 | BG-228 | SA-PLAYER-LIFE | A player's life total can't change, or they can't gain, lose or pay life | 4 | PASS | groups-4 | SEEN (replay) | Platinum Emperion | verified |  |
 | BG-229 | SA-CANT-ACTION | A game action can't happen (draw, discard, sacrifice, exile, attach, transform, phase...) | 4 | PASS | groups-4 | SEEN (live) | Solemnity | verified |  |
 | BG-230 | SA-MANA-RULE | Rules about mana (spend as though any colour, doesn't empty, restrictions) | 4 | PASS | groups-4 | SEEN (live) | Upwelling | verified |  |

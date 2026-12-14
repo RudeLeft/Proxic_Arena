@@ -43,6 +43,12 @@ The browser half of each is in frontend/e2e/groups-steps-2.ts, by the same name.
         spec 0204 -- a clash's top or bottom (willPutCardOnTop marked `clash`), answered Top; a
         scry of one card is not taken. The page reads "Clash: top or bottom?" and "both players
         saw these cards" (no "Scry", no "only you can see") and clicks Done.
+    {"custom": "noHeadings", "kind": "<question kind>", "name": "<card>"}
+        spec 0206 -- a source chooser (Harm's Way) offers real cards only: done at that question
+        when no option's label starts "--" (the engine's list headings) and one is the card, the
+        question handed on to the next step. With a heading offered, the card is answered (so the
+        engine's re-asking never loops) but the step is never done: the recipe fails. The page
+        waits for the window and reads its buttons the same way.
 """
 import importlib.util
 import json
@@ -263,4 +269,20 @@ def clash(runner, game, frame, step):
     return frame["options"][0]["actionId"]
 
 
-STEPS = {"bid": bid, "extra": extra, "clash": clash, "onStack": on_stack, "confirm": confirm, "doneTargets": done_targets, "paid": paid, "castWith": cast_with, "nameCard": name_card, "asked": asked}
+def no_headings(runner, game, frame, step):
+    """Spec 0206: the engine's "--PERMANENTS:--" list headings are never offered as choices."""
+    if frame.get("kind") != step["kind"] or frame["authorisedSeat"] != step.get("seat", 1):
+        return _not_mine()
+    options = frame.get("options", [])
+    names = runner.names(game, frame["authorisedSeat"])
+    card = next((o["actionId"] for o in options
+                 if names.get(o.get("objectId")) == step["name"] or (o.get("label") or "") == step["name"]), None)
+    if any((o.get("label") or "").startswith("--") for o in options):
+        # The old worker: answered with the real card, so the engine does not ask again forever.
+        return card if card else _not_mine()
+    if card is None:
+        return _not_mine()
+    return _done_and_hand_on(runner, game, frame, step)
+
+
+STEPS = {"noHeadings": no_headings, "bid": bid, "extra": extra, "clash": clash, "onStack": on_stack, "confirm": confirm, "doneTargets": done_targets, "paid": paid, "castWith": cast_with, "nameCard": name_card, "asked": asked}

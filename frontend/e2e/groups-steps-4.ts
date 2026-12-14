@@ -5,7 +5,7 @@
 // real clicks, so the next "shoot" takes it. Each returns true when its step is over.
 
 import type { Page } from "@playwright/test";
-import type { Ctx, Step, StepHandler } from "./groups-driver";
+import { shoot, type Ctx, type Step, type StepHandler } from "./groups-driver";
 import { PAYING, answer, choices, matchPanel, realClick } from "./match-helpers";
 
 type Batch4Step = Step & {
@@ -224,10 +224,48 @@ const castOnTurn: StepHandler = async (ctx: Ctx, step: Step) => {
 /** A skipped step: nothing to bring about on the page; the Lab watched the phases. */
 const neverPhase: StepHandler = () => Promise.resolve(true);
 
+/**
+ * Spec 0206 -- Shock's target question with an opponent's Standard Bearer: that card alone is
+ * lit (data-choosable), and no life total is. Not done otherwise (the recipe stalls and fails).
+ */
+const mustTarget: StepHandler = async (ctx: Ctx, step: Step) => {
+  const s = step as Batch4Step;
+  const page = ctx.pages[s.seat ?? 1];
+  if ((await page.locator('[data-kind="chooseTargetsFor"]').count()) === 0) return false;
+  const lit = (
+    await page.locator('.bf-cards button.bf-card[data-choosable="true"]').allTextContents()
+  ).map((l) => l.trim());
+  if (lit.length !== 1 || !lit[0]!.includes(s.name!)) return false;
+  return (await page.locator(".gs-life.gs-choosable").count()) === 0;
+};
+
+/**
+ * Spec 0206 -- a real click on a card the rule leaves out (Grizzly Bears) shows the wrong-click
+ * note at it with the rule's words (Decision 40's note), shot here as it shows ("wrong"): the
+ * note fades in about three seconds, before a "shoot" step's wait for a still page ends.
+ */
+const wrongClick: StepHandler = async (ctx: Ctx, step: Step) => {
+  const s = step as Batch4Step;
+  const page = ctx.pages[s.seat ?? 1];
+  const note = page.locator(".gs-wrong-note").filter({ hasText: s.contains! });
+  const card = page
+    .locator('.bf-cards button.bf-card:not([data-choosable="true"])')
+    .filter({ hasText: s.name! })
+    .first();
+  if ((await card.count()) === 0 || !(await realClick(page, card))) return false;
+  if (!(await waitFor(async () => (await note.count()) > 0, 2_000, page))) return false;
+  // Faded in after the shake (0.32 s, then 8% of 3.2 s): shot while fully shown.
+  await page.waitForTimeout(1_000);
+  ctx.shots.push(await shoot(page, ctx.recipe, "wrong", s.seat ?? 1, "live", false));
+  return true;
+};
+
 export const STEPS: Record<string, StepHandler> = {
   expect: expectStep,
   askedText,
   say,
+  mustTarget,
+  wrongClick,
   settled: settledStep,
   payWith,
   castWith,
