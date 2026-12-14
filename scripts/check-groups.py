@@ -85,8 +85,32 @@ def run(batch, jar, res, trace):
     return 0
 
 
+def members_of(cards):
+    """card name -> its groups, from the local card-to-group register (None when there is none here)."""
+    from importlib import import_module
+    sys.path.insert(0, os.path.join(HERE, "phase12"))
+    reg = import_module("evidence").local_root(__import__("pathlib").Path(ROOT))
+    reg = reg / "notes" / "phase-12" / "register" / "coverage-register.jsonl"
+    if not reg.exists():
+        return None
+    found = {}
+    for line in open(reg, encoding="utf-8"):
+        r = json.loads(line)
+        if r.get("name") in cards:
+            found[r["name"]] = set(r.get("groups") or [])
+    return found
+
+
 def record(batch, results_path):
     results = json.load(open(results_path, encoding="utf-8"))["results"]
+    # A PASS is the group's only when the recipe's card is one of its members.
+    members = members_of({r["card"] for r in results})
+    if members is None:
+        sys.exit("--record: no local card-to-group register to check the recipes' cards against")
+    strangers = [f"{r['card']} is not in {r['group']}" for r in results
+                 if r["group"] not in members.get(r["card"], set())]
+    if strangers:
+        sys.exit("--record: " + "; ".join(strangers))
     path = os.path.join(EVIDENCE, f"batch-{batch}.json")
     doc = json.load(open(path, encoding="utf-8"))
     changed = 0
@@ -101,8 +125,13 @@ def record(batch, results_path):
             m.update(status="FAIL", source="lab-recipe", lab=f"groups-{batch}", recipe=r["group"], witness=None)
         else:
             continue
-        if not entry.get("representative"):
+        if entry.get("representative") != r["card"]:
+            entry["notes"] = (entry.get("notes") or "") + (
+                f" The recipe plays {r['card']} (picked: {entry.get('representative')})."
+                if entry.get("representative") else "")
             entry["representative"] = r["card"]
+            entry["reason"] = None
+        entry["reason"] = entry.get("reason") or "the recipe's card"
         changed += 1
     with open(path, "w", encoding="utf-8", newline="\n") as fh:
         json.dump(doc, fh, indent=1, ensure_ascii=False)

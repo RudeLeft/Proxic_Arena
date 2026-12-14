@@ -188,6 +188,12 @@ jobs:
       # evidence batch, no "verified" without a machine PASS and a seen shot, no
       # disposition without the owner's decisionRef, the generated files current.
       - run: python3 -I -X utf8 scripts/phase12/evidence.py --self-test && python3 -I -X utf8 scripts/phase12/evidence.py --check
+      # Gate 9's tools: the recipe runner refuses bad recipes (and every committed
+      # one is valid), the witness gate refuses a wrong witness, the picker its rules.
+      - run: |
+          python3 -I -X utf8 scripts/check-groups.py --self-test
+          python3 -I -X utf8 scripts/check-group-witness.py --self-test
+          python3 -I -X utf8 scripts/phase12/pick-representatives.py --self-test
 
       # PHASE_08 P8-C, P8-D: every piece of evidence the record of Forge's
       # questions names exists and runs in CI. (The worker's own build holds
