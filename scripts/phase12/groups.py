@@ -859,6 +859,17 @@ def main():
     notes_path = os.path.join(here, "group-notes.json")
     if os.path.exists(notes_path):
         NOTES.update(json.load(open(notes_path, encoding="utf-8")))
+    # Gate 9 Batch 0: group-notes.json's "_screen" corrects a group's screen
+    # column once its piece is built (the defaults above predate specs 0185/0186).
+    screen_fixes = {k: v for k, v in NOTES.pop("_screen", {}).items() if not k.startswith("_")}
+    for code, fix in screen_fixes.items():
+        if code not in G:
+            sys.exit(f"group-notes.json _screen names an unknown group: {code}")
+        for key, value in fix.items():
+            field = {"questionOrWindow": "ask", "marksOrState": "marks", "report": "report", "arrow": "arrow"}.get(key)
+            if field is None:
+                sys.exit(f"group-notes.json _screen {code}: unknown screen field {key}")
+            G[code][field] = value
     API_QUESTIONS.update(forge_questions(src))
     lab_path = os.path.join(here, "..", "..", "docs", "testing", "mechanics-lab-status.json")
     lab = json.load(open(lab_path, encoding="utf-8"))["cards"] if os.path.exists(lab_path) else {}

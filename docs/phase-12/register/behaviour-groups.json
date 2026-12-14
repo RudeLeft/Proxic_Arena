@@ -207,7 +207,7 @@
    "name": "Vehicle or Mount: tap creatures to crew or saddle it",
    "screen": {
     "questionOrWindow": "chooseCardsForCost (tap creatures by power)",
-    "marksOrState": "tapped; crewed/saddled not sent",
+    "marksOrState": "tapped; saddled sigil (spec 0186); crewed not sent",
     "report": "",
     "arrow": ""
    },
@@ -255,7 +255,7 @@
    "name": "Class: level-up ability, level 2 and 3 text switches on",
    "screen": {
     "questionOrWindow": "chooseSpellAbilityToPlay (level up)",
-    "marksOrState": "class level not sent",
+    "marksOrState": "Class level sigil with its number (spec 0186)",
     "report": "",
     "arrow": ""
    },
@@ -1130,7 +1130,7 @@
    "name": "Choose a colour",
    "screen": {
     "questionOrWindow": "chooseColor / chooseColors",
-    "marksOrState": "chosen colour not sent",
+    "marksOrState": "chosen colour sigil, 'Chosen: ...' (spec 0186)",
     "report": "CHOICE",
     "arrow": ""
    },
@@ -1154,7 +1154,7 @@
    "name": "Choose a card type or creature type",
    "screen": {
     "questionOrWindow": "chooseSomeType",
-    "marksOrState": "chosen type not sent",
+    "marksOrState": "chosen type sigil, 'Chosen: ...' (spec 0186)",
     "report": "CHOICE",
     "arrow": ""
    },
@@ -4099,7 +4099,7 @@
    "name": "Goad: must attack, and not its goader",
    "screen": {
     "questionOrWindow": "",
-    "marksOrState": "goaded not sent",
+    "marksOrState": "goaded sigil, 'Goaded by ...' (spec 0186)",
     "report": "",
     "arrow": ""
    },
@@ -4123,7 +4123,7 @@
    "name": "Detain: can't attack, block or use abilities until your next turn",
    "screen": {
     "questionOrWindow": "",
-    "marksOrState": "detained not sent",
+    "marksOrState": "detained sigil (spec 0186)",
     "report": "",
     "arrow": ""
    },
@@ -4147,7 +4147,7 @@
    "name": "Suspect a creature (menace, can't block)",
    "screen": {
     "questionOrWindow": "",
-    "marksOrState": "suspected not sent",
+    "marksOrState": "suspected sigil (spec 0186)",
     "report": "",
     "arrow": ""
    },
@@ -4216,7 +4216,7 @@
    "name": "A Mount becomes saddled by an effect",
    "screen": {
     "questionOrWindow": "",
-    "marksOrState": "saddled not sent",
+    "marksOrState": "saddled sigil (spec 0186)",
     "report": "",
     "arrow": ""
    },
@@ -4326,7 +4326,7 @@
    "name": "Exert: tapped now, won't untap next untap step",
    "screen": {
     "questionOrWindow": "exertAttackers",
-    "marksOrState": "exerted not sent",
+    "marksOrState": "exerted sigil (spec 0186)",
     "report": "",
     "arrow": ""
    },
