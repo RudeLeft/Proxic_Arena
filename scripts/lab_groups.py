@@ -223,7 +223,12 @@ class Runner:
             answer = self.custom[step["custom"]](self, game, frame, step)
             if answer is not NOT_MINE:
                 return answer
-            return DEFAULT
+            # The roll is answered below, as for every other step: returned DEFAULT here,
+            # it took "Play first" for whoever won it, so when seat 2 won, a recipe whose
+            # first step is a custom one had seat 2 play first (KW-FACE-DOWN's flake: seat 2
+            # played a Plains and was then asked to play on, 2026-12-14).
+            if kind != "chooseStartingPlayer":
+                return DEFAULT
         if sk == "cast" and mine and kind == "chooseSpellAbilityToPlay":
             o = game.option(frame, name=step["cast"], zone="hand", land=False)
             if o:
@@ -324,8 +329,10 @@ def witness_problems(recipe, trace):
         out.append(f"{w['moved']} never moved {w['move']} once the game was under way")
     if w.get("hidden"):
         hidden = int(w["hidden"][-1])
-        if w.get("question") and any(t == "Q" and k == w["question"] and hidden in seats
-                                     for (_, t, k, _c), seats in facts.items()):
+        # About the card (or about no card at all), as the question above is: a routine
+        # chooseSpellAbilityToPlay about seat 2's own Plains is no sight of seat 1's card.
+        if w.get("question") and any(t == "Q" and k == w["question"] and hidden in seats and c in (card, "-")
+                                     for (_, t, k, c), seats in facts.items()):
             out.append(f"seat {hidden} was asked {w['question']}")
         for line in open(trace, encoding="utf-8"):
             frame = (json.loads(line).get("frame") or {})
@@ -481,6 +488,30 @@ def self_test():
     mf = {("s", "M", "Hand>Library", "Opt"): {0}, ("s", "M", "Library>Hand", "Brainstorm"): {0}}
     assert witness_of(moved, mf)["key"] == "Hand>Library", "Several> did not take the zone the card came from"
     assert move_key(mf, "Library>Hand", "Opt") is None, "another card's game was credited"
+    # KW-FACE-DOWN's flake (2026-12-14): a custom first step still lets seat 1 play first.
+    roll = {"kind": "chooseStartingPlayer", "authorisedSeat": 2,
+            "options": [{"actionId": "start:play"}, {"actionId": "start:draw"}]}
+    runner = Runner(dict(good, steps=[{"custom": "mine"}]), {"mine": lambda *a: NOT_MINE})
+    assert runner.policy(None, roll) == "start:draw", "seat 2 won the roll and played first"
+    # ... and the hidden seat's question counts only about the card (or none).
+    import tempfile
+    with tempfile.TemporaryDirectory() as tmp:
+        trace = os.path.join(tmp, "groups-1-KW-FACE-DOWN.jsonl")
+
+        def ask(names, about=None):
+            with open(trace, "w", encoding="utf-8") as fh:
+                for i, name in enumerate(names):
+                    fh.write(json.dumps({"dir": "in", "frame": {"type": "MATCH_SNAPSHOT", "state": {
+                        "seat": 1, "battlefield": [{"id": f"card:{i}", "name": name}]}}}) + "\n")
+                fh.write(json.dumps({"dir": "in", "frame": {
+                    "type": "DECISION_REQUEST", "authorisedSeat": 2, "kind": "chooseSpellAbilityToPlay",
+                    "about": about, "options": [{"actionId": f"a{i}", "objectId": f"card:{i}"}
+                                                for i in range(len(names))]}}) + "\n")
+            hid = dict(good, card="Willbender", witness={"hidden": "seat2", "question": "chooseSpellAbilityToPlay"})
+            return [p for p in witness_problems(hid, trace) if "was asked" in p]
+        assert not ask(["Plains"]), "seat 2's own Plains counted as a sight of the card"
+        assert ask(["Willbender"]), "seat 2 asked about the card was not caught"
+        assert ask([]), "seat 2 asked about no card was not caught"
     print(f"lab_groups self-test passed: {len(bites)} bad recipes refused")
 
 
