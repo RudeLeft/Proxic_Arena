@@ -1,0 +1,1991 @@
+{
+ "batch": 1,
+ "families": [
+  "BASE",
+  "FACE",
+  "COST",
+  "SPELL",
+  "ACT",
+  "KW"
+ ],
+ "stack": "B (8081)",
+ "what": "Gate 9 evidence, one entry per behaviour group of these families. Hand-kept (the batch's builder and its tools write it); scripts/phase12/evidence.py --check guards it.",
+ "groups": {
+  "BASE-LAND": {
+   "bg": "BG-001",
+   "name": "Play a land",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "BASE-CREATURE": {
+   "bg": "BG-002",
+   "name": "Creature on the board: cast, attack, block, deal and take combat damage",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "BASE-PERMANENT": {
+   "bg": "BG-003",
+   "name": "Artifact or enchantment that is cast and stays on the board",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "BASE-SPELL": {
+   "bg": "BG-004",
+   "name": "Instant or sorcery: cast, sits on the stack, resolves, goes to the graveyard",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "BASE-PLANESWALKER": {
+   "bg": "BG-005",
+   "name": "Planeswalker: loyalty counters, one loyalty ability a turn, can be attacked",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "BASE-BATTLE": {
+   "bg": "BG-006",
+   "name": "Battle: defense counters, a protector, can be attacked",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": "partial-backlog",
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "BASE-AURA": {
+   "bg": "BG-007",
+   "name": "Aura: choose what it enchants as it is cast, shown attached",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "BASE-EQUIPMENT": {
+   "bg": "BG-008",
+   "name": "Equipment or Fortification: equip moves it onto a creature or land",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "BASE-VEHICLE": {
+   "bg": "BG-009",
+   "name": "Vehicle or Mount: tap creatures to crew or saddle it",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "BASE-SAGA": {
+   "bg": "BG-010",
+   "name": "Saga: lore counters and chapter abilities",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "BASE-CLASS": {
+   "bg": "BG-011",
+   "name": "Class: level-up ability, level 2 and 3 text switches on",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "BASE-CASE": {
+   "bg": "BG-012",
+   "name": "Case: 'to solve' condition and a solved state",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": "partial-backlog",
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "BASE-ROOM": {
+   "bg": "BG-013",
+   "name": "Room: two doors, unlock a door",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "BASE-DUNGEON": {
+   "bg": "BG-014",
+   "name": "Dungeon card: not in a deck, entered by venturing",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "BASE-ATTRACTION": {
+   "bg": "BG-015",
+   "name": "Attraction: its own deck, opened and visited by die roll",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "BASE-CONTRAPTION": {
+   "bg": "BG-016",
+   "name": "Contraption: its own deck, assembled onto sprockets and cranked",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "BASE-SPACECRAFT": {
+   "bg": "BG-017",
+   "name": "Spacecraft or Planet: station it with creatures, abilities switch on at charge levels",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "BASE-TOKEN": {
+   "bg": "BG-018",
+   "name": "Token script: an object another card creates",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": "indirect-showable",
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "FACE-TRANSFORM": {
+   "bg": "BG-019",
+   "name": "Two-faced card that transforms (front and back on one card)",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "FACE-MODAL": {
+   "bg": "BG-020",
+   "name": "Modal two-faced card: choose which face to cast or play",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "FACE-SPLIT": {
+   "bg": "BG-021",
+   "name": "Split card: choose a half (or both, with fuse)",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "FACE-ADVENTURE": {
+   "bg": "BG-022",
+   "name": "Adventure card: cast the adventure, then the creature from exile",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "FACE-OMEN": {
+   "bg": "BG-023",
+   "name": "Omen card: cast the omen half, it is shuffled into the library",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "FACE-FLIP": {
+   "bg": "BG-024",
+   "name": "Flip card (Kamigawa): turns upside down to its other half",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "FACE-MELD": {
+   "bg": "BG-025",
+   "name": "Meld pair: two cards become one oversized permanent",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "FACE-SPECIALIZE": {
+   "bg": "BG-026",
+   "name": "Specialize (digital): becomes one of five colour versions",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "FACE-PREPARE": {
+   "bg": "BG-027",
+   "name": "Prepare card: becomes prepared, then its spell half may be cast as a copy",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "FACE-VENGEANCE": {
+   "bg": "BG-028",
+   "name": "Vengeance card: second half cast only from the graveyard",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "FACE-VARIANT": {
+   "bg": "BG-029",
+   "name": "Printing changes what the card does (Forge functional variants)",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": "indirect-showable",
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "COST-TAP": {
+   "bg": "BG-068",
+   "name": "Activated ability paid by tapping itself",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "COST-UNTAP": {
+   "bg": "BG-069",
+   "name": "Activated ability paid by untapping itself",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "COST-MANA": {
+   "bg": "BG-070",
+   "name": "Activated ability paid with mana",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "COST-X": {
+   "bg": "BG-071",
+   "name": "A cost with X in it: choose X, then pay",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "COST-SAC": {
+   "bg": "BG-072",
+   "name": "Sacrifice as a cost",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "COST-DISCARD": {
+   "bg": "BG-073",
+   "name": "Discard as a cost",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "COST-LIFE": {
+   "bg": "BG-074",
+   "name": "Pay life as a cost",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "COST-EXILE": {
+   "bg": "BG-075",
+   "name": "Exile cards as a cost (from the board, hand, graveyard, library or stack)",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "COST-COUNTERS": {
+   "bg": "BG-076",
+   "name": "Remove or add counters as a cost",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "COST-TAP-OTHERS": {
+   "bg": "BG-077",
+   "name": "Tap or untap other permanents as a cost",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "COST-RETURN": {
+   "bg": "BG-078",
+   "name": "Return a permanent to hand as a cost",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "COST-REVEAL": {
+   "bg": "BG-079",
+   "name": "Reveal cards as a cost",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "COST-ENERGY": {
+   "bg": "BG-080",
+   "name": "Pay energy as a cost",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "COST-LIBRARY": {
+   "bg": "BG-081",
+   "name": "Mill, draw or put cards into the library as a cost",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "COST-NAMED": {
+   "bg": "BG-082",
+   "name": "A named-mechanic cost: collect evidence, waterbend, blight, behold, exert, unattach, roll dice, choose a creature type",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "COST-FREE": {
+   "bg": "BG-083",
+   "name": "An ability with a cost of zero",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "SPELL-EXTRA-COST": {
+   "bg": "BG-084",
+   "name": "Spell with a non-mana cost written into it (sacrifice, discard, life...): the cast button must name it",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "ACT-ZONE": {
+   "bg": "BG-085",
+   "name": "Ability used from a zone other than the board (hand, graveyard, exile, command)",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "ACT-LIMIT": {
+   "bg": "BG-086",
+   "name": "Ability with a use limit or timing rule (once a turn, sorcery speed, your turn only)",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": "partial-backlog",
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "KW-COMBAT": {
+   "bg": "BG-246",
+   "name": "Printed combat keyword shown as a keyword mark (flying, trample, deathtouch...)",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "KW-PROTECT": {
+   "bg": "BG-247",
+   "name": "Hexproof, shroud, protection: limits what can target, block, damage or attach",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "KW-WARD": {
+   "bg": "BG-248",
+   "name": "Ward: the opponent pays or the spell is countered",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "KW-BANDING": {
+   "bg": "BG-249",
+   "name": "Banding",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "KW-TIMING": {
+   "bg": "BG-250",
+   "name": "Timing keyword (flash, split second)",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "KW-CHARACTER": {
+   "bg": "BG-251",
+   "name": "Keyword that only sets characteristics (changeling, devoid)",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "KW-PHASING": {
+   "bg": "BG-252",
+   "name": "Phasing keyword",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "KW-TRIGGER": {
+   "bg": "BG-253",
+   "name": "Keyword that is a trigger with no choice (exalted, prowess, undying, storm...)",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "KW-TRIGGER-CHOICE": {
+   "bg": "BG-254",
+   "name": "Keyword that is a trigger with a choice, a target or a payment (extort, exploit, mentor, annihilator...)",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "KW-ALT-CAST": {
+   "bg": "BG-255",
+   "name": "Keyword giving another way or place to cast (flashback, madness, evoke, escape, foretell, plot, warp...)",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "KW-EXTRA-COST": {
+   "bg": "BG-256",
+   "name": "Keyword adding an optional or repeatable cost as you cast (kicker, buyback, bargain, spree...)",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "KW-COST-HELP": {
+   "bg": "BG-257",
+   "name": "Keyword that pays part of the cost another way (convoke, improvise, delve, affinity, assist)",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "KW-ACTIVATED": {
+   "bg": "BG-258",
+   "name": "Keyword that is an activated ability on the board (level up, outlast, reconfigure, craft...)",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "KW-ACTIVATED-ZONE": {
+   "bg": "BG-259",
+   "name": "Keyword activated from hand or graveyard (cycling, ninjutsu, unearth, embalm, scavenge...)",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "KW-ENTERS": {
+   "bg": "BG-260",
+   "name": "Keyword that changes how the card enters (counters, a choice, a reveal, a sacrifice)",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "KW-FACE-DOWN": {
+   "bg": "BG-261",
+   "name": "Face-down keywords (morph, megamorph, disguise)",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "KW-COPIES": {
+   "bg": "BG-262",
+   "name": "Keyword that copies the spell or casts more for free (storm, cascade, replicate, rebound, cipher...)",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "KW-UPKEEP-COST": {
+   "bg": "BG-263",
+   "name": "Keyword with a recurring payment or a countdown (cumulative upkeep, echo, fading, vanishing, suspend)",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "KW-DECK": {
+   "bg": "BG-264",
+   "name": "Deck-building or before-the-game keyword (partner, companion, commander text, deck limits, opening-hand cards)",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": "no-screen-piece",
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "KW-DAYNIGHT": {
+   "bg": "BG-265",
+   "name": "Daybound / nightbound",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "KW-COMBAT-RULE": {
+   "bg": "BG-266",
+   "name": "Printed attack or block rule (can't attack alone, must be blocked, all able must block)",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "KW-PREVENT": {
+   "bg": "BG-267",
+   "name": "Printed 'prevent all damage that would be dealt to it'",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "KW-UNTAP-CHOICE": {
+   "bg": "BG-268",
+   "name": "May choose not to untap during the untap step",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "KW-PAIR": {
+   "bg": "BG-269",
+   "name": "Pairing keywords (soulbond, partner-style in play)",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "KW-UNSET": {
+   "bg": "BG-270",
+   "name": "Un-set keywords (visit, sticker sheet, dice modifiers, space sculptor)",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": "unsupported-pending-stickers",
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "KW-DIGITAL": {
+   "bg": "BG-271",
+   "name": "Digital-only keywords (starting intensity, specialize, double team)",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "KW-ASCEND": {
+   "bg": "BG-272",
+   "name": "Ascend: the city's blessing, kept for the rest of the game",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "KW-ONE-OFF": {
+   "bg": "BG-273",
+   "name": "One-card keyword lines written as a sentence",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  }
+ }
+}

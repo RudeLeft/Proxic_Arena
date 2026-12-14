@@ -1,0 +1,2872 @@
+{
+ "batch": 5,
+ "families": [
+  "ZM",
+  "ZMALL",
+  "MECH"
+ ],
+ "stack": "B (8081), in turns with batch 1",
+ "what": "Gate 9 evidence, one entry per behaviour group of these families. Hand-kept (the batch's builder and its tools write it); scripts/phase12/evidence.py --check guards it.",
+ "groups": {
+  "MECH-PLUMBING": {
+   "bg": "BG-184",
+   "name": "Internal step of a script with no screen piece of its own (remember, branch, repeat, clean up)",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": "no-screen-piece",
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "MECH:Abandon": {
+   "bg": "BG-281",
+   "name": "Named mechanic: Abandon a scheme (Archenemy)",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": "excluded-unreachable",
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "MECH:AdvanceCrank": {
+   "bg": "BG-282",
+   "name": "Named mechanic: Advance the crank counter",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "MECH:Airbend": {
+   "bg": "BG-283",
+   "name": "Named mechanic: Airbend (exile; its owner may recast for {2})",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "MECH:Amass": {
+   "bg": "BG-284",
+   "name": "Named mechanic: Amass (grow or create an Army token)",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "MECH:AssembleContraption": {
+   "bg": "BG-285",
+   "name": "Named mechanic: Assemble a Contraption",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "MECH:Assimilate": {
+   "bg": "BG-286",
+   "name": "Named mechanic: Assimilate",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "MECH:Balance": {
+   "bg": "BG-287",
+   "name": "Named mechanic: Balance (each player evens out lands, hands, creatures)",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "MECH:Blight": {
+   "bg": "BG-288",
+   "name": "Named mechanic: Blight (put a -1/-1 counter on a creature you control)",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "MECH:ChaosEnsues": {
+   "bg": "BG-289",
+   "name": "Named mechanic: Chaos ensues (Planechase)",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": "excluded-unreachable",
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "MECH:ChooseSector": {
+   "bg": "BG-290",
+   "name": "Named mechanic: Choose a sector (Space sculptor)",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "MECH:ClaimThePrize": {
+   "bg": "BG-291",
+   "name": "Named mechanic: Claim the prize (Attraction)",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "MECH:Connive": {
+   "bg": "BG-292",
+   "name": "Named mechanic: Connive (draw, discard, maybe a counter)",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "MECH:Discover": {
+   "bg": "BG-293",
+   "name": "Named mechanic: Discover (exile from the top until a hit; cast free or to hand)",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "MECH:Draft": {
+   "bg": "BG-294",
+   "name": "Named mechanic: Draft from a spellbook (digital)",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "MECH:Earthbend": {
+   "bg": "BG-295",
+   "name": "Named mechanic: Earthbend (a land becomes a creature with counters; returns if it dies)",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "MECH:Empower": {
+   "bg": "BG-296",
+   "name": "Named mechanic: Empower",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "MECH:Endure": {
+   "bg": "BG-297",
+   "name": "Named mechanic: Endure (counters or a Spirit token)",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "MECH:ExchangePower": {
+   "bg": "BG-298",
+   "name": "Named mechanic: Exchange power between creatures",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "MECH:ExchangeZone": {
+   "bg": "BG-299",
+   "name": "Named mechanic: Exchange two zones (hand and graveyard)",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "MECH:Explore": {
+   "bg": "BG-300",
+   "name": "Named mechanic: Explore (reveal the top card; land to hand or a counter and a choice)",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "MECH:FlipOntoBattlefield": {
+   "bg": "BG-301",
+   "name": "Named mechanic: Flip a card onto the battlefield (dexterity)",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "MECH:Heist": {
+   "bg": "BG-302",
+   "name": "Named mechanic: Heist (digital: look at an opponent's library cards, take one)",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "MECH:Incubate": {
+   "bg": "BG-303",
+   "name": "Named mechanic: Incubate (an Incubator token that transforms)",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "MECH:Investigate": {
+   "bg": "BG-304",
+   "name": "Named mechanic: Investigate (create a Clue)",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "MECH:Learn": {
+   "bg": "BG-305",
+   "name": "Named mechanic: Learn (discard to draw, or fetch a Lesson from outside the game)",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "MECH:MakeCard": {
+   "bg": "BG-306",
+   "name": "Named mechanic: Conjure (digital: make a card)",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "MECH:OpenAttraction": {
+   "bg": "BG-307",
+   "name": "Named mechanic: Open an Attraction",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "MECH:Planeswalk": {
+   "bg": "BG-308",
+   "name": "Named mechanic: Planeswalk (Planechase)",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": "excluded-unreachable",
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "MECH:PutSticker": {
+   "bg": "BG-309",
+   "name": "Named mechanic: Put a sticker on a permanent",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": "unsupported-pending-stickers",
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "MECH:Recruit": {
+   "bg": "BG-310",
+   "name": "Named mechanic: Recruit",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "MECH:RollPlanarDice": {
+   "bg": "BG-311",
+   "name": "Named mechanic: Roll the planar die (Planechase)",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": "excluded-unreachable",
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "MECH:RunChaos": {
+   "bg": "BG-312",
+   "name": "Named mechanic: Run chaos (Planechase)",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": "excluded-unreachable",
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "MECH:Seek": {
+   "bg": "BG-313",
+   "name": "Named mechanic: Seek (digital: a random card from the library)",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "MECH:SetInMotion": {
+   "bg": "BG-314",
+   "name": "Named mechanic: Set a scheme in motion (Archenemy)",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": "excluded-unreachable",
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "MECH:UnlockDoor": {
+   "bg": "BG-315",
+   "name": "Named mechanic: Unlock or lock a Room door",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "ZM:Battlefield>Ante": {
+   "bg": "BG-316",
+   "name": "Move chosen cards: battlefield to ante",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": "run-first",
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "ZM:Battlefield>Command": {
+   "bg": "BG-317",
+   "name": "Move chosen cards: battlefield to command",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": "run-first",
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "ZM:Battlefield>Exile": {
+   "bg": "BG-318",
+   "name": "Move chosen cards: battlefield to exile",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "ZM:Battlefield>Graveyard": {
+   "bg": "BG-319",
+   "name": "Move chosen cards: battlefield to graveyard",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "ZM:Battlefield>Hand": {
+   "bg": "BG-320",
+   "name": "Move chosen cards: battlefield to hand",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "ZM:Battlefield>Library": {
+   "bg": "BG-321",
+   "name": "Move chosen cards: battlefield to library",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "ZM:Chosen>Battlefield": {
+   "bg": "BG-322",
+   "name": "Move chosen cards: a card the effect names to battlefield",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "ZM:Chosen>Exile": {
+   "bg": "BG-323",
+   "name": "Move chosen cards: a card the effect names to exile",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "ZM:Chosen>Hand": {
+   "bg": "BG-324",
+   "name": "Move chosen cards: a card the effect names to hand",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "ZM:Chosen>Library": {
+   "bg": "BG-325",
+   "name": "Move chosen cards: a card the effect names to library",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "ZM:Command>Battlefield": {
+   "bg": "BG-326",
+   "name": "Move chosen cards: command to battlefield",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": "run-first",
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "ZM:Command>Exile": {
+   "bg": "BG-327",
+   "name": "Move chosen cards: command to exile",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": "run-first",
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "ZM:Command>Hand": {
+   "bg": "BG-328",
+   "name": "Move chosen cards: command to hand",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": "run-first",
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "ZM:Exile>Battlefield": {
+   "bg": "BG-329",
+   "name": "Move chosen cards: exile to battlefield",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "ZM:Exile>Graveyard": {
+   "bg": "BG-330",
+   "name": "Move chosen cards: exile to graveyard",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "ZM:Exile>Hand": {
+   "bg": "BG-331",
+   "name": "Move chosen cards: exile to hand",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "ZM:Exile>Library": {
+   "bg": "BG-332",
+   "name": "Move chosen cards: exile to library",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "ZM:Graveyard>Battlefield": {
+   "bg": "BG-333",
+   "name": "Move chosen cards: graveyard to battlefield",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "ZM:Graveyard>Exile": {
+   "bg": "BG-334",
+   "name": "Move chosen cards: graveyard to exile",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "ZM:Graveyard>Hand": {
+   "bg": "BG-335",
+   "name": "Move chosen cards: graveyard to hand",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "ZM:Graveyard>Library": {
+   "bg": "BG-336",
+   "name": "Move chosen cards: graveyard to library",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "ZM:Hand>Battlefield": {
+   "bg": "BG-337",
+   "name": "Move chosen cards: hand to battlefield",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "ZM:Hand>Command": {
+   "bg": "BG-338",
+   "name": "Move chosen cards: hand to command",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": "run-first",
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "ZM:Hand>Exile": {
+   "bg": "BG-339",
+   "name": "Move chosen cards: hand to exile",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "ZM:Hand>Graveyard": {
+   "bg": "BG-340",
+   "name": "Move chosen cards: hand to graveyard",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "ZM:Hand>Hand": {
+   "bg": "BG-341",
+   "name": "Move chosen cards: hand to hand",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "ZM:Hand>Library": {
+   "bg": "BG-342",
+   "name": "Move chosen cards: hand to library",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "ZM:Hand>Sideboard": {
+   "bg": "BG-343",
+   "name": "Move chosen cards: hand to sideboard",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": "run-first",
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "ZM:Library>Ante": {
+   "bg": "BG-344",
+   "name": "Move chosen cards: library to ante",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": "run-first",
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "ZM:Library>Battlefield": {
+   "bg": "BG-345",
+   "name": "Move chosen cards: library to battlefield",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "ZM:Library>Exile": {
+   "bg": "BG-346",
+   "name": "Move chosen cards: library to exile",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "ZM:Library>Graveyard": {
+   "bg": "BG-347",
+   "name": "Move chosen cards: library to graveyard",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "ZM:Library>Hand": {
+   "bg": "BG-348",
+   "name": "Move chosen cards: library to hand",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "ZM:Library>Library": {
+   "bg": "BG-349",
+   "name": "Move chosen cards: library to library",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "ZM:Several>Battlefield": {
+   "bg": "BG-350",
+   "name": "Move chosen cards: several zones to battlefield",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "ZM:Several>Exile": {
+   "bg": "BG-351",
+   "name": "Move chosen cards: several zones to exile",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "ZM:Several>Graveyard": {
+   "bg": "BG-352",
+   "name": "Move chosen cards: several zones to graveyard",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "ZM:Several>Hand": {
+   "bg": "BG-353",
+   "name": "Move chosen cards: several zones to hand",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "ZM:Several>Library": {
+   "bg": "BG-354",
+   "name": "Move chosen cards: several zones to library",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "ZM:Sideboard>Exile": {
+   "bg": "BG-355",
+   "name": "Move chosen cards: sideboard to exile",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": "run-first",
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "ZM:Sideboard>Hand": {
+   "bg": "BG-356",
+   "name": "Move chosen cards: sideboard to hand",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": "run-first",
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "ZM:Sideboard>Library": {
+   "bg": "BG-357",
+   "name": "Move chosen cards: sideboard to library",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": "run-first",
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "ZM:Stack>Exile": {
+   "bg": "BG-358",
+   "name": "Move chosen cards: stack to exile",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "ZM:Stack>Hand": {
+   "bg": "BG-359",
+   "name": "Move chosen cards: stack to hand",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "ZM:Stack>Library": {
+   "bg": "BG-360",
+   "name": "Move chosen cards: stack to library",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "ZMALL:Ante>Graveyard": {
+   "bg": "BG-361",
+   "name": "Move every card of a kind: ante to graveyard",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": "run-first",
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "ZMALL:Battlefield>Command": {
+   "bg": "BG-362",
+   "name": "Move every card of a kind: battlefield to command",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": "run-first",
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "ZMALL:Battlefield>Exile": {
+   "bg": "BG-363",
+   "name": "Move every card of a kind: battlefield to exile",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "ZMALL:Battlefield>Hand": {
+   "bg": "BG-364",
+   "name": "Move every card of a kind: battlefield to hand",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "ZMALL:Battlefield>Library": {
+   "bg": "BG-365",
+   "name": "Move every card of a kind: battlefield to library",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "ZMALL:Command>Battlefield": {
+   "bg": "BG-366",
+   "name": "Move every card of a kind: command to battlefield",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": "run-first",
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "ZMALL:Command>Exile": {
+   "bg": "BG-367",
+   "name": "Move every card of a kind: command to exile",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": "excluded-unreachable",
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "ZMALL:Exile>Battlefield": {
+   "bg": "BG-368",
+   "name": "Move every card of a kind: exile to battlefield",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "ZMALL:Exile>Graveyard": {
+   "bg": "BG-369",
+   "name": "Move every card of a kind: exile to graveyard",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "ZMALL:Exile>Hand": {
+   "bg": "BG-370",
+   "name": "Move every card of a kind: exile to hand",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "ZMALL:Exile>Library": {
+   "bg": "BG-371",
+   "name": "Move every card of a kind: exile to library",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "ZMALL:Graveyard>Battlefield": {
+   "bg": "BG-372",
+   "name": "Move every card of a kind: graveyard to battlefield",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "ZMALL:Graveyard>Exile": {
+   "bg": "BG-373",
+   "name": "Move every card of a kind: graveyard to exile",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "ZMALL:Graveyard>Hand": {
+   "bg": "BG-374",
+   "name": "Move every card of a kind: graveyard to hand",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "ZMALL:Graveyard>Library": {
+   "bg": "BG-375",
+   "name": "Move every card of a kind: graveyard to library",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "ZMALL:Hand>Battlefield": {
+   "bg": "BG-376",
+   "name": "Move every card of a kind: hand to battlefield",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "ZMALL:Hand>Exile": {
+   "bg": "BG-377",
+   "name": "Move every card of a kind: hand to exile",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "ZMALL:Hand>Graveyard": {
+   "bg": "BG-378",
+   "name": "Move every card of a kind: hand to graveyard",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "ZMALL:Hand>Library": {
+   "bg": "BG-379",
+   "name": "Move every card of a kind: hand to library",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "ZMALL:Library>Battlefield": {
+   "bg": "BG-380",
+   "name": "Move every card of a kind: library to battlefield",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "ZMALL:Library>Exile": {
+   "bg": "BG-381",
+   "name": "Move every card of a kind: library to exile",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "ZMALL:Library>Graveyard": {
+   "bg": "BG-382",
+   "name": "Move every card of a kind: library to graveyard",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "ZMALL:Library>Hand": {
+   "bg": "BG-383",
+   "name": "Move every card of a kind: library to hand",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "ZMALL:Library>Library": {
+   "bg": "BG-384",
+   "name": "Move every card of a kind: library to library",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "ZMALL:Several>Battlefield": {
+   "bg": "BG-385",
+   "name": "Move every card of a kind: several zones to battlefield",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "ZMALL:Several>Exile": {
+   "bg": "BG-386",
+   "name": "Move every card of a kind: several zones to exile",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "ZMALL:Several>Hand": {
+   "bg": "BG-387",
+   "name": "Move every card of a kind: several zones to hand",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "ZMALL:Several>Library": {
+   "bg": "BG-388",
+   "name": "Move every card of a kind: several zones to library",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "ZMALL:Stack>Exile": {
+   "bg": "BG-389",
+   "name": "Move every card of a kind: stack to exile",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  }
+ }
+}

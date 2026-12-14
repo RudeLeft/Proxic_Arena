@@ -184,6 +184,11 @@ jobs:
       # edited without regenerating, and the ledger is lying.
       - run: python3 scripts/mechanics-lab-ledger.py --check
 
+      # Phase 12 Gate 9 (Decisions 66, 67): every behaviour group in exactly one
+      # evidence batch, no "verified" without a machine PASS and a seen shot, no
+      # disposition without the owner's decisionRef, the generated files current.
+      - run: python3 -I -X utf8 scripts/phase12/evidence.py --self-test && python3 -I -X utf8 scripts/phase12/evidence.py --check
+
       # PHASE_08 P8-C, P8-D: every piece of evidence the record of Forge's
       # questions names exists and runs in CI. (The worker's own build holds
       # the record to the compiled code: ForgeQuestionRecordTest.)

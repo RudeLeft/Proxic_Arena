@@ -1,0 +1,1986 @@
+{
+ "batch": 3,
+ "families": [
+  "EF"
+ ],
+ "stack": "D (8083)",
+ "what": "Gate 9 evidence, one entry per behaviour group of these families. Hand-kept (the batch's builder and its tools write it); scripts/phase12/evidence.py --check guards it.",
+ "groups": {
+  "EF-DRAW": {
+   "bg": "BG-087",
+   "name": "Draw cards",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "EF-DISCARD-CHOOSE": {
+   "bg": "BG-088",
+   "name": "Discard: the discarding player chooses",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "EF-DISCARD-LOOK": {
+   "bg": "BG-089",
+   "name": "Discard: another player looks at the hand and chooses",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "EF-DISCARD-RANDOM": {
+   "bg": "BG-090",
+   "name": "Discard at random",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "EF-DISCARD-ALL": {
+   "bg": "BG-091",
+   "name": "Discard a whole hand or a defined card",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "EF-DISCARD-UNLESS": {
+   "bg": "BG-092",
+   "name": "Discard unless a card of a type is discarded",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "EF-MILL": {
+   "bg": "BG-093",
+   "name": "Mill cards",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "EF-LOOK-TOP": {
+   "bg": "BG-094",
+   "name": "Look at or reveal top cards and choose where they go",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "EF-DIG-UNTIL": {
+   "bg": "BG-095",
+   "name": "Reveal cards from the top until one fits",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "EF-SCRY": {
+   "bg": "BG-096",
+   "name": "Scry",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "EF-SURVEIL": {
+   "bg": "BG-097",
+   "name": "Surveil",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "EF-REORDER": {
+   "bg": "BG-098",
+   "name": "Put cards back in an order you choose",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "EF-REVEAL": {
+   "bg": "BG-099",
+   "name": "Reveal cards or a hand",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "EF-SHUFFLE": {
+   "bg": "BG-100",
+   "name": "Shuffle a library",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "EF-SEARCH": {
+   "bg": "BG-101",
+   "name": "Search a hidden zone and choose cards",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "EF-TOKEN": {
+   "bg": "BG-102",
+   "name": "Create tokens",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "EF-COPY-PERM": {
+   "bg": "BG-103",
+   "name": "Create a token copy of a permanent",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "EF-CLONE": {
+   "bg": "BG-104",
+   "name": "A permanent becomes a copy of another",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "EF-COPY-SPELL": {
+   "bg": "BG-105",
+   "name": "Copy a spell or ability on the stack (may choose new targets)",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "EF-COUNTERSPELL": {
+   "bg": "BG-106",
+   "name": "Counter a spell or ability",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "EF-RETARGET": {
+   "bg": "BG-107",
+   "name": "Change the targets of a spell or ability",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "EF-PLAY": {
+   "bg": "BG-108",
+   "name": "Cast or play a card from an effect (often free, often from another zone)",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "EF-EFFECT": {
+   "bg": "BG-109",
+   "name": "A lasting effect with no permanent behind it (lives in the command zone)",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "EF-DELAYED": {
+   "bg": "BG-110",
+   "name": "Sets up a delayed trigger ('at the beginning of the next end step...')",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": "indirect-showable",
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "EF-REFLEXIVE": {
+   "bg": "BG-111",
+   "name": "'When you do' follow-up trigger",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "EF-COUNTERS-PUT": {
+   "bg": "BG-112",
+   "name": "Put counters on a permanent or player",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "EF-COUNTERS-ALL": {
+   "bg": "BG-113",
+   "name": "Put or remove counters on everything of a kind",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "EF-COUNTERS-REMOVE": {
+   "bg": "BG-114",
+   "name": "Remove counters",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "EF-COUNTERS-MOVE": {
+   "bg": "BG-115",
+   "name": "Move counters between permanents",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "EF-COUNTERS-MULTIPLY": {
+   "bg": "BG-116",
+   "name": "Double or multiply counters",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "EF-PROLIFERATE": {
+   "bg": "BG-117",
+   "name": "Proliferate: choose any number of permanents and players with counters",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "EF-TIMETRAVEL": {
+   "bg": "BG-118",
+   "name": "Time travel: add or remove a time counter on each chosen card",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "EF-DAMAGE": {
+   "bg": "BG-127",
+   "name": "Deal damage to a chosen permanent or player",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "EF-DAMAGE-ALL": {
+   "bg": "BG-128",
+   "name": "Deal damage to each of a kind",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "EF-FIGHT": {
+   "bg": "BG-129",
+   "name": "Fight or bite",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "EF-PREVENT": {
+   "bg": "BG-130",
+   "name": "Prevent damage (a shield, a fog)",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "EF-REGEN": {
+   "bg": "BG-131",
+   "name": "Regenerate",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "EF-LIFE-GAIN": {
+   "bg": "BG-132",
+   "name": "Gain life",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "EF-LIFE-LOSE": {
+   "bg": "BG-133",
+   "name": "Lose life",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "EF-LIFE-SET": {
+   "bg": "BG-134",
+   "name": "Set or exchange life totals",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "EF-POISON": {
+   "bg": "BG-135",
+   "name": "Give poison or rad counters",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "EF-DESTROY": {
+   "bg": "BG-136",
+   "name": "Destroy a permanent",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "EF-DESTROY-ALL": {
+   "bg": "BG-137",
+   "name": "Destroy each of a kind",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "EF-SAC": {
+   "bg": "BG-138",
+   "name": "A player sacrifices permanents of their choice",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "EF-SAC-ALL": {
+   "bg": "BG-139",
+   "name": "Sacrifice each of a kind",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "EF-TAP": {
+   "bg": "BG-140",
+   "name": "Tap or untap permanents",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "EF-TAP-CHOICE": {
+   "bg": "BG-141",
+   "name": "Choose to tap or untap",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "EF-PHASE-OUT": {
+   "bg": "BG-142",
+   "name": "Phase out / phase in",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "EF-PUMP": {
+   "bg": "BG-143",
+   "name": "Power and toughness change for a time",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "EF-PUMP-ALL": {
+   "bg": "BG-144",
+   "name": "Power/toughness or keywords for each of a kind, for a time",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "EF-DEBUFF": {
+   "bg": "BG-145",
+   "name": "A permanent loses keywords for a time",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "EF-ANIMATE": {
+   "bg": "BG-146",
+   "name": "A permanent becomes something else for a time (types, colours, base stats, new abilities)",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "EF-TEXT": {
+   "bg": "BG-147",
+   "name": "Words on a card change (colour words, land types, text boxes swapped)",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "EF-PERPETUAL": {
+   "bg": "BG-148",
+   "name": "Perpetual change (digital): follows the card between zones",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": "partial-backlog",
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "EF-TRANSFORM": {
+   "bg": "BG-149",
+   "name": "Transform a two-faced permanent",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "EF-FLIP": {
+   "bg": "BG-150",
+   "name": "Flip a flip card",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "EF-FACE-UP": {
+   "bg": "BG-151",
+   "name": "Turn a face-down permanent face up",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "EF-FACE-DOWN": {
+   "bg": "BG-152",
+   "name": "Put or turn a card face down (manifest, cloak, turn face down)",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "EF-MELD": {
+   "bg": "BG-153",
+   "name": "Meld two cards",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "EF-CONTROL": {
+   "bg": "BG-154",
+   "name": "Gain or exchange control of a permanent or spell",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "EF-CONTROL-PLAYER": {
+   "bg": "BG-155",
+   "name": "Control another player's turn",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "EF-ATTACH": {
+   "bg": "BG-156",
+   "name": "Attach or unattach an Aura or Equipment by an effect",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "EF-TURNS": {
+   "bg": "BG-157",
+   "name": "Extra or skipped turns, phases and steps; end the turn",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "EF-COMBAT-CHANGE": {
+   "bg": "BG-158",
+   "name": "Change combat after it is declared (remove from combat, new blocker, becomes blocked)",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "EF-MUST-BLOCK": {
+   "bg": "BG-159",
+   "name": "A creature must block or be blocked this turn",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "EF-MANA-FIXED": {
+   "bg": "BG-160",
+   "name": "Add a fixed kind of mana",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "EF-MANA-CHOICE": {
+   "bg": "BG-161",
+   "name": "Add mana of a chosen colour or combination",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "EF-MANA-OTHER": {
+   "bg": "BG-162",
+   "name": "Mana effects on a pool (drain, reflected colours)",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "EF-GAME-END": {
+   "bg": "BG-163",
+   "name": "A player wins or loses the game by an effect; a draw",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "EF-RESTART": {
+   "bg": "BG-164",
+   "name": "Restart the game or play a subgame; remove a card from the game or match",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "EF-MONARCH": {
+   "bg": "BG-165",
+   "name": "Become the monarch",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "EF-INITIATIVE": {
+   "bg": "BG-166",
+   "name": "Take the initiative",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "EF-RING": {
+   "bg": "BG-167",
+   "name": "The Ring tempts you: choose a Ring-bearer",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "EF-DAYNIGHT": {
+   "bg": "BG-168",
+   "name": "Day and night",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "EF-SPEED": {
+   "bg": "BG-169",
+   "name": "Player speed (Start your engines)",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": "partial-backlog",
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "EF-VENTURE": {
+   "bg": "BG-170",
+   "name": "Venture into the dungeon: choose a dungeon, then the next room",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  }
+ }
+}

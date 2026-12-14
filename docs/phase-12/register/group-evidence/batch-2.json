@@ -1,0 +1,1572 @@
+{
+ "batch": 2,
+ "families": [
+  "TGT",
+  "CH",
+  "TR"
+ ],
+ "stack": "C (8082)",
+ "what": "Gate 9 evidence, one entry per behaviour group of these families. Hand-kept (the batch's builder and its tools write it); scripts/phase12/evidence.py --check guards it.",
+ "groups": {
+  "TGT-PERM-1": {
+   "bg": "BG-030",
+   "name": "Choose one target permanent on the board",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "TGT-PERM-N": {
+   "bg": "BG-031",
+   "name": "Choose a fixed number (2+) of target permanents",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "TGT-UPTO": {
+   "bg": "BG-032",
+   "name": "Choose 'up to' N targets (zero allowed)",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "TGT-VARIABLE": {
+   "bg": "BG-033",
+   "name": "Choose a variable number of targets (X, or one for each ...)",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "TGT-PLAYER": {
+   "bg": "BG-034",
+   "name": "Choose a target player or opponent",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "TGT-ANY": {
+   "bg": "BG-035",
+   "name": "Choose a target that may be a permanent or a player ('any target')",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "TGT-STACK": {
+   "bg": "BG-036",
+   "name": "Choose a target spell or ability on the stack",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "TGT-ZONECARD": {
+   "bg": "BG-037",
+   "name": "Choose a target card in a graveyard or in exile",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "TGT-DIVIDE": {
+   "bg": "BG-038",
+   "name": "Divide an amount among the targets as you choose",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "TGT-RELATION": {
+   "bg": "BG-039",
+   "name": "Targets with a rule between them (different controllers, one per player, no repeats)",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "CH-MODE-ONE": {
+   "bg": "BG-040",
+   "name": "Modal: choose one mode",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "CH-MODE-MANY": {
+   "bg": "BG-041",
+   "name": "Modal: choose two or more, 'one or more', or 'up to' modes",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "CH-OPTIONAL": {
+   "bg": "BG-042",
+   "name": "'You may' on an effect: yes or no as it resolves",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "CH-OPT-TRIGGER": {
+   "bg": "BG-043",
+   "name": "Optional trigger: yes or no",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "CH-OPT-REPLACE": {
+   "bg": "BG-044",
+   "name": "Optional replacement: apply it or not",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "CH-UNLESS-PAY": {
+   "bg": "BG-045",
+   "name": "'Unless you pay': pay a cost or the effect happens",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "CH-ANNOUNCE": {
+   "bg": "BG-046",
+   "name": "Announce a number (X, times, targets) before paying",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "CH-CARD": {
+   "bg": "BG-047",
+   "name": "Choose a card or permanent that is not a target",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "CH-COLOR": {
+   "bg": "BG-048",
+   "name": "Choose a colour",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "CH-TYPE": {
+   "bg": "BG-049",
+   "name": "Choose a card type or creature type",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "CH-NAME": {
+   "bg": "BG-050",
+   "name": "Name a card",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": "partial-backlog",
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "CH-NUMBER": {
+   "bg": "BG-051",
+   "name": "Choose a number",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "CH-PLAYER": {
+   "bg": "BG-052",
+   "name": "Choose a player (not a target)",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "CH-GENERIC": {
+   "bg": "BG-053",
+   "name": "Choose one of several written options",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "CH-SOURCE": {
+   "bg": "BG-054",
+   "name": "Choose a source of damage",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "CH-DIRECTION": {
+   "bg": "BG-055",
+   "name": "Choose left or right",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "CH-EVENODD": {
+   "bg": "BG-056",
+   "name": "Choose odd or even",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "CH-VOTE": {
+   "bg": "BG-057",
+   "name": "Vote (each player chooses)",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "CH-PILES": {
+   "bg": "BG-058",
+   "name": "Separate cards into piles, a player chooses a pile",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "CH-CLASH": {
+   "bg": "BG-059",
+   "name": "Clash: both reveal the top card, each may put it on the bottom",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "CH-COIN": {
+   "bg": "BG-060",
+   "name": "Flip a coin (may call heads or tails)",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "CH-DICE": {
+   "bg": "BG-061",
+   "name": "Roll dice (results, rerolls, modifiers)",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "CH-BID": {
+   "bg": "BG-062",
+   "name": "Bid life",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "CH-VILLAIN": {
+   "bg": "BG-063",
+   "name": "Villainous choice: an opponent picks one of two outcomes",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "CH-RANDOM": {
+   "bg": "BG-064",
+   "name": "Something chosen at random (no question; the result must be shown)",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "CH-OTHER-CHOOSER": {
+   "bg": "BG-065",
+   "name": "A player other than the controller makes the choice",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "CH-PROTECTION": {
+   "bg": "BG-066",
+   "name": "Choose what to gain protection from",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "CH-KEYWORD": {
+   "bg": "BG-067",
+   "name": "Choose which keyword a creature gains",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "TR-ETB": {
+   "bg": "BG-185",
+   "name": "Triggers when something enters the battlefield",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "TR-LEAVES": {
+   "bg": "BG-186",
+   "name": "Triggers when something dies or leaves the battlefield",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "TR-ZONE-OTHER": {
+   "bg": "BG-187",
+   "name": "Triggers on a card moving between other zones",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "TR-PHASE": {
+   "bg": "BG-188",
+   "name": "Triggers at the beginning of a step or phase",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "TR-COMBAT": {
+   "bg": "BG-189",
+   "name": "Triggers on attacking, blocking or being blocked",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "TR-DAMAGE": {
+   "bg": "BG-190",
+   "name": "Triggers on damage dealt",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "TR-CAST": {
+   "bg": "BG-191",
+   "name": "Triggers on a spell or ability being cast, copied, activated or countered",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "TR-TARGETED": {
+   "bg": "BG-192",
+   "name": "Triggers on becoming a target",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "TR-STATE": {
+   "bg": "BG-193",
+   "name": "State trigger (fires whenever a condition is true)",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "TR-TAP": {
+   "bg": "BG-194",
+   "name": "Triggers on tapping, untapping or tapping for mana",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "TR-COUNTERS": {
+   "bg": "BG-195",
+   "name": "Triggers on counters put or removed",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "TR-LIFE": {
+   "bg": "BG-196",
+   "name": "Triggers on life gained, lost or paid",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "TR-CARDFLOW": {
+   "bg": "BG-197",
+   "name": "Triggers on drawing, discarding, milling, cycling, scrying, searching, shuffling",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "TR-SACRIFICE": {
+   "bg": "BG-198",
+   "name": "Triggers on a sacrifice, a destruction or an exploit",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "TR-FACE": {
+   "bg": "BG-199",
+   "name": "Triggers on turning face up, transforming, phasing or mutating",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "TR-ATTACH": {
+   "bg": "BG-200",
+   "name": "Triggers on attaching or unattaching",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "TR-CONTROL": {
+   "bg": "BG-201",
+   "name": "Triggers on a change of control",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "TR-LAND": {
+   "bg": "BG-202",
+   "name": "Triggers on a land being played (landfall is an enters trigger)",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "TR-TOKEN": {
+   "bg": "BG-203",
+   "name": "Triggers on a token being created",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "TR-MECHANIC": {
+   "bg": "BG-204",
+   "name": "Triggers on a named game action (monstrous, crewed, explored, voted, rolled a die, completed a dungeon...)",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "TR-UNSET": {
+   "bg": "BG-205",
+   "name": "Triggers of the Un-set subgames (contraptions, attractions, stickers, prizes)",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  },
+  "TR-PLANAR": {
+   "bg": "BG-206",
+   "name": "Planechase / Archenemy triggers (planeswalk, chaos, set a scheme in motion)",
+   "representative": null,
+   "reason": null,
+   "spotChecks": [],
+   "machine": {
+    "status": "NOT_RUN",
+    "source": null,
+    "lab": null,
+    "recipe": null,
+    "witness": null,
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": "excluded-unreachable",
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": ""
+  }
+ }
+}
