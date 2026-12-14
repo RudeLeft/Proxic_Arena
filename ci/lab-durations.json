@@ -83,6 +83,11 @@
     "mulligan": 10,
     "multiface": 10,
     "states": 60,
-    "battlefield-deal": 15
+    "battlefield-deal": 15,
+    "groups-1": 5,
+    "groups-2": 10,
+    "groups-3": 10,
+    "groups-4": 10,
+    "groups-5": 5
   }
 }

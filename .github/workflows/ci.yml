@@ -443,19 +443,22 @@ jobs:
 
 
   mechanics-lab:
-    name: Mechanics Lab (${{ matrix.shard }}/3)
+    name: Mechanics Lab (${{ matrix.shard }}/4)
     runs-on: ubuntu-26.04
     needs: [changes, build]
     if: needs.changes.outputs.code == 'true'
     # Its own job since 2026-10-20: fifteen scenario games after the
     # server suite ran the Server tests job into its 45-minute limit.
-    # Two machines since 2026-10-21, three since 2026-11-05; dealt by
+    # Two machines since 2026-10-21, three since 2026-11-05, four since
+    # 2026-12-13 (Phase 12 Gate 9: the five groups-N scenarios, one game per
+    # behaviour group, about 390 games when the batches are full; added once in
+    # Batch 0 so the batches never edit this job); dealt by
     # measured time since spec 0152 Amendment 1 (see the list below).
     timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3]
+        shard: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@v7.0.1
       # Spec 0130 step 2: the Forge worker runs on Java 25, as in the image;
@@ -539,9 +542,10 @@ jobs:
               tracked-state text-effects coin-flip board-data concede mana-cost \
               library-order bottom-order search-words mana-pool mulligan unreachable dice unset \
               take-backs trigger-costs land-mana spectator moves thrown-away mana-balls               play-log pay-picks seen-hands life-changes pt-changes copies survivors wipes polish spent marks players piles anywhere game-flow top-goes-home spell-choices survive-rows didnt-happen turn-ends known-top always-choose stack-rests no-target quiet-reports soulbond card-owner semantic-choices moments trample-walkers player-sigils states battlefield-deal \
-            | python3 -I ci/lab-shard.py "$shard" 3 \
+              groups-1 groups-2 groups-3 groups-4 groups-5 \
+            | python3 -I ci/lab-shard.py "$shard" 4 \
             | xargs -n 1 -P 3 sh -c \
-              'limit=300; case $0 in you-choose|cost-kinds|who-did-it|card-actions|shapes|always-choose|stops|stack-rests|combat-choices) limit=900;; esac;
+              'limit=300; case $0 in you-choose|cost-kinds|who-did-it|card-actions|shapes|always-choose|stops|stack-rests|combat-choices) limit=900;; groups-*) limit=1200;; esac;
                run() { timeout $limit python3 -I "scripts/check-$0.py" "$jar" "$res" "$traces/$0.jsonl" > "$traces/$0.log" 2>&1; };
                run; s=$?;
                if [ $s = 2 ]; then
@@ -617,6 +621,10 @@ jobs:
           # PHASE_08: every question these games asked, for the job below,
           # which reads all three parts of the Lab together.
           python3 -I scripts/check-questions-asked.py --summarise "$traces"/*.jsonl             > "$RUNNER_TEMP/questions-asked-$shard.txt"
+          # Phase 12 Gate 9: what each behaviour group showed in these games, for
+          # the witness job below (every credited group still witnessed).
+          python3 -I -X utf8 scripts/check-group-witness.py --summarise "$traces"/*.jsonl \
+            > "$RUNNER_TEMP/group-witness-$shard.txt"
 
       - uses: actions/upload-artifact@v7.0.2
         if: failure() || cancelled()
@@ -629,6 +637,11 @@ jobs:
         with:
           name: questions-asked-${{ matrix.shard }}
           path: ${{ runner.temp }}/questions-asked-${{ matrix.shard }}.txt
+          retention-days: 7
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          name: group-witness-${{ matrix.shard }}
+          path: ${{ runner.temp }}/group-witness-${{ matrix.shard }}.txt
           retention-days: 7
       - name: Sign out of ghcr.io
         if: always()
@@ -652,6 +665,25 @@ jobs:
           merge-multiple: true
           path: asked
       - run: python3 -I scripts/check-questions-asked.py asked/*.txt
+
+  # Phase 12 Gate 9 (Decisions 66, 67): a behaviour group the evidence records
+  # credit to a Lab scenario must still be witnessed by that scenario's games in
+  # this run -- all four parts. A scenario that stops showing its group fails
+  # here instead of keeping a machine PASS it no longer earns.
+  group-witness:
+    name: Every credited behaviour group was witnessed
+    runs-on: ubuntu-26.04
+    needs: [changes, mechanics-lab]
+    if: needs.changes.outputs.code == 'true'
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/download-artifact@v8.0.2
+        with:
+          pattern: group-witness-*
+          merge-multiple: true
+          path: witness
+      - run: python3 -I -X utf8 scripts/check-group-witness.py witness/*.txt
 
   browser-tests:
     name: Browser tests (${{ matrix.part }})
@@ -1046,6 +1078,16 @@ jobs:
         run: |
           node scripts/make-ci-deck.mjs "Test Deck/moments-deck.zip" protocol/fixtures/moments-deck
 
+      # Phase 12 Gate 9 (Decisions 66, 67) -- one deck per behaviour-group batch,
+      # holding every card its recipes deal (match-groups.spec.ts, PROXIC_GROUP_BATCH).
+      - name: Build the Gate 9 group deck packages
+        run: |
+          node scripts/make-ci-deck.mjs "Test Deck/groups-1-deck.zip" protocol/fixtures/groups-1
+          node scripts/make-ci-deck.mjs "Test Deck/groups-2-deck.zip" protocol/fixtures/groups-2
+          node scripts/make-ci-deck.mjs "Test Deck/groups-3-deck.zip" protocol/fixtures/groups-3
+          node scripts/make-ci-deck.mjs "Test Deck/groups-4-deck.zip" protocol/fixtures/groups-4
+          node scripts/make-ci-deck.mjs "Test Deck/groups-5-deck.zip" protocol/fixtures/groups-5
+
       # Spec 0095 -- the owner's mono-green deck on both seats, for the
       # real-game speed test (match-speed.spec.ts).
       - name: Build the green deck package
@@ -1349,7 +1391,7 @@ jobs:
   publish:
     name: Promote to main
     runs-on: ubuntu-26.04
-    needs: [changes, build, checks, server-tests, mechanics-lab, questions-asked, browser-tests]
+    needs: [changes, build, checks, server-tests, mechanics-lab, questions-asked, group-witness, browser-tests]
     # Only main publishes. A pull request gets the full gate and
     # changes nothing anyone can deploy. A documentation-only push tests
     # no image, so it promotes none; success() keeps a skipped or failed

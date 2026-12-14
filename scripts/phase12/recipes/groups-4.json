@@ -1,0 +1,39 @@
+{
+ "batch": 4,
+ "recipes": [
+  {
+   "group": "CNT-P1P1",
+   "card": "Battlegrowth",
+   "seat1": {
+    "hand": [
+     "Battlegrowth"
+    ],
+    "battlefield": [
+     "Grizzly Bears",
+     "Forest"
+    ],
+    "fill": "Forest"
+   },
+   "screen": "replay",
+   "steps": [
+    {
+     "cast": "Battlegrowth"
+    },
+    {
+     "target": "Grizzly Bears"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "counter"
+    }
+   ],
+   "witness": {
+    "field": "counters:P1P1",
+    "card": "Grizzly Bears"
+   },
+   "notes": "Gate 9 Batch 0 sample: the +1/+1 counter on the Bears, seen through a replay of this board (no choice in the group itself)."
+  }
+ ]
+}

@@ -1,0 +1,132 @@
+"""Phase 12 Gate 9 -- a batch's group recipes, each a Mechanics Lab game (GROUP_VERIFICATION_PLAN.md).
+
+    python -I scripts/check-groups.py <batch> <worker.jar> <res> [trace.jsonl]
+    python -I scripts/check-groups-<batch>.py <worker.jar> <res> [trace.jsonl]     (CI's Lab list: groups-1..5)
+    python -I scripts/check-groups.py --record <batch> <results.json>             machine PASS into the evidence
+    python -I scripts/check-groups.py --self-test
+
+Reads scripts/phase12/recipes/groups-<batch>.json ({"recipes": [...]}, the schema beside it)
+and the batch's own steps (scripts/phase12/steps_batch<batch>.py). Each recipe is one game
+(scripts/lab_groups.py), its trace beside the one named: groups-1.jsonl -> groups-1-EF-SCRY.jsonl,
+its recorded boards -> groups-1-EF-SCRY.moments.json, and every result in groups-1.results.json.
+GROUPS_ONLY=<code,code> plays only those.
+
+Exit 0 when every recipe passes (or the batch has none yet), 1 when one is WRONG, 2 when
+one never reached its steps (INCONCLUSIVE), as every Lab check does.
+
+--record writes each PASS into docs/phase-12/register/group-evidence/batch-<batch>.json:
+machine PASS, source "lab-recipe", lab "groups-<batch>", the recipe's witness -- and a
+WRONG as machine FAIL. CI's witness job then holds every credited group to its witness.
+"""
+import json
+import os
+import re
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import lab_groups  # noqa: E402
+
+ROOT = os.path.dirname(HERE)
+RECIPES = os.path.join(HERE, "phase12", "recipes")
+EVIDENCE = os.path.join(ROOT, "docs", "phase-12", "register", "group-evidence")
+
+
+def safe(code):
+    return re.sub(r"[^A-Za-z0-9-]+", "_", code)
+
+
+def recipes_of(batch):
+    path = os.path.join(RECIPES, f"groups-{batch}.json")
+    if not os.path.exists(path):
+        return []
+    return json.load(open(path, encoding="utf-8")).get("recipes", [])
+
+
+def run(batch, jar, res, trace):
+    custom = lab_groups.load_steps(batch)
+    recipes = recipes_of(batch)
+    only = {c for c in os.environ.get("GROUPS_ONLY", "").split(",") if c}
+    if only:
+        recipes = [r for r in recipes if r.get("group") in only]
+    bad = {r.get("group"): lab_groups.validate(r, custom) for r in recipes}
+    bad = {k: v for k, v in bad.items() if v}
+    if bad:
+        print(json.dumps(bad, indent=2))
+        print(f"WRONG: {len(bad)} recipes are not valid")
+        return 1
+    seen = [r["group"] for r in recipes]
+    if len(set(seen)) != len(seen):
+        print("WRONG: a group has two recipes")
+        return 1
+    if not recipes:
+        print(f"OK: batch {batch} has no recipes yet (scripts/phase12/recipes/groups-{batch}.json)")
+        return 0
+    base = trace[: -len(".jsonl")] if trace and trace.endswith(".jsonl") else trace
+    results = []
+    for recipe in recipes:
+        t = f"{base}-{safe(recipe['group'])}.jsonl" if base else None
+        result = lab_groups.play(recipe, jar, res, t, custom)
+        results.append(result)
+        print(f"{recipe['group']} ({recipe['card']}): {result['status']}"
+              + (f" -- {'; '.join(result['problems'])}" if result.get("problems") else ""))
+    if base:
+        with open(base + ".results.json", "w", encoding="utf-8") as fh:
+            json.dump({"batch": batch, "results": results}, fh, indent=1)
+    statuses = {r["status"] for r in results}
+    passed = sum(1 for r in results if r["status"] == "PASS")
+    if "WRONG" in statuses:
+        print(f"WRONG: {len(results) - passed} of {len(results)} recipes did not pass")
+        return 1
+    if "INCONCLUSIVE" in statuses:
+        print(f"INCONCLUSIVE: {len(results) - passed} of {len(results)} recipes never reached their steps")
+        return 2
+    print(f"OK: all {len(results)} recipes of batch {batch} passed with their witness")
+    return 0
+
+
+def record(batch, results_path):
+    results = json.load(open(results_path, encoding="utf-8"))["results"]
+    path = os.path.join(EVIDENCE, f"batch-{batch}.json")
+    doc = json.load(open(path, encoding="utf-8"))
+    changed = 0
+    for r in results:
+        entry = doc["groups"].get(r["group"])
+        if entry is None:
+            sys.exit(f"--record: {r['group']} is not in batch-{batch}.json")
+        m = entry["machine"]
+        if r["status"] == "PASS":
+            m.update(status="PASS", source="lab-recipe", lab=f"groups-{batch}", recipe=r["group"], witness=r["witness"])
+        elif r["status"] == "WRONG":
+            m.update(status="FAIL", source="lab-recipe", lab=f"groups-{batch}", recipe=r["group"], witness=None)
+        else:
+            continue
+        if not entry.get("representative"):
+            entry["representative"] = r["card"]
+        changed += 1
+    with open(path, "w", encoding="utf-8", newline="\n") as fh:
+        json.dump(doc, fh, indent=1, ensure_ascii=False)
+        fh.write("\n")
+    print(f"recorded {changed} results into batch-{batch}.json")
+    return 0
+
+
+def main(argv):
+    if argv[:1] == ["--self-test"]:
+        lab_groups.self_test()
+        for n in range(1, 6):
+            for r in recipes_of(n):
+                problems = lab_groups.validate(r, lab_groups.load_steps(n))
+                assert not problems, f"groups-{n}.json {r.get('group')}: {problems}"
+        print("check-groups self-test passed (every committed recipe is valid)")
+        return 0
+    if argv[:1] == ["--record"]:
+        return record(int(argv[1]), argv[2])
+    batch, rest = int(argv[0]), argv[1:]
+    jar, res = rest[0], rest[1]
+    trace = rest[2] if len(rest) > 2 else None
+    return run(batch, jar, res, trace)
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

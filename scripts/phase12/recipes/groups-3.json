@@ -1,0 +1,37 @@
+{
+ "batch": 3,
+ "recipes": [
+  {
+   "group": "EF-SCRY",
+   "card": "Opt",
+   "seat1": {
+    "hand": [
+     "Opt"
+    ],
+    "battlefield": [
+     "Island"
+    ]
+   },
+   "steps": [
+    {
+     "cast": "Opt"
+    },
+    {
+     "answer": "first"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "question": "willPutCardOnTop",
+    "report": "SCRY",
+    "hidden": "seat2"
+   },
+   "notes": "Gate 9 Batch 0 sample. Scry 1 is Forge's willPutCardOnTop, not arrangeForScry (the group's screen column names the scry-2 question): the batch adds a scry-2 card (Preordain)."
+  }
+ ]
+}

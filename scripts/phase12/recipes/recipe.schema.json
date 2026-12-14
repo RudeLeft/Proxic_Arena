@@ -1,0 +1,67 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "proxic/phase12/gate9/group-recipe",
+ "title": "Gate 9 group recipe (GROUP_VERIFICATION_PLAN.md): one per behaviour group, read by both drivers",
+ "description": "The Lab half (scripts/lab_groups.py, run by scripts/check-groups.py <batch>) plays it against the worker and checks the witness in the trace; the browser half (frontend/e2e/groups-driver.ts, match-groups.spec.ts with PROXIC_GROUP_BATCH) plays it in a real game with real clicks and takes the shots. A batch's recipes are scripts/phase12/recipes/groups-N.json: {\"recipes\": [recipe, ...]}. Validated by scripts/lab_groups.py (validate) and its --self-test.",
+ "type": "object",
+ "required": ["group", "card", "steps", "witness"],
+ "additionalProperties": false,
+ "properties": {
+  "group": {"type": "string", "description": "the behaviour group's code (behaviour-groups.json)"},
+  "also": {"type": "array", "items": {"type": "string"}, "description": "other state-only groups this same board shows (each named in the shot's sidecar)"},
+  "card": {"type": "string", "description": "the representative card (pick-representatives.py)"},
+  "seat1": {"$ref": "#/$defs/seat"},
+  "seat2": {"$ref": "#/$defs/seat"},
+  "screen": {"enum": ["live", "replay"], "default": "live", "description": "replay only for a group with no question, target, cost or click (Decision 67)"},
+  "maxTurn": {"type": "integer", "minimum": 1, "default": 8},
+  "steps": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/step"}},
+  "witness": {
+   "type": "object",
+   "additionalProperties": false,
+   "description": "what the trace must hold (each given part); the card is the recipe's card unless named",
+   "properties": {
+    "question": {"type": "string", "description": "a DECISION_REQUEST kind about the card"},
+    "report": {"type": "string", "description": "an action report kind (check-group-witness.py REPORT_VERBS) whose source is the card"},
+    "field": {"type": "string", "description": "a card field on both seats' boards: counters, counters:P1P1, states:goaded, tapped, attachedTo ..."},
+    "stack": {"enum": ["stack", "stack+targets"]},
+    "player": {"type": "string", "description": "a player state or counter: state:cantLose, counter:POISON"},
+    "card": {"type": "string"},
+    "hidden": {"enum": ["seat1", "seat2"], "description": "this seat is never asked the question and sees the report's cards nameless"}
+   }
+  },
+  "notes": {"type": "string"}
+ },
+ "$defs": {
+  "seat": {
+   "type": "object",
+   "additionalProperties": false,
+   "properties": {
+    "deck": {"type": "array", "items": {"type": "array", "prefixItems": [{"type": "string"}, {"type": "integer"}]}, "description": "[[name, quantity]]; default: what the deal names plus fill"},
+    "fill": {"type": "string", "default": "Island", "description": "the basic land that makes the deck up to 60"},
+    "hand": {"type": "array", "items": {"type": "string"}, "maxItems": 7},
+    "top": {"type": "array", "items": {"type": "string"}},
+    "battlefield": {"type": "array", "items": {"type": "string"}, "maxItems": 40, "description": "spec 0195: on the battlefield before turn 1"}
+   }
+  },
+  "step": {
+   "type": "object",
+   "minProperties": 1,
+   "description": "one key is the step kind; 'seat' (default 1) says who does it. A batch's own steps come from scripts/phase12/steps_batchN.py (STEPS) and frontend/e2e/groups-steps-N.ts.",
+   "properties": {
+    "seat": {"enum": [1, 2]},
+    "cast": {"type": "string", "description": "cast this card from hand"},
+    "activate": {"type": "string", "description": "use this permanent's ability (with 'contains' for which)"},
+    "contains": {"type": "string"},
+    "play": {"type": "string", "description": "play this land"},
+    "target": {"type": "string", "description": "pick this card (by name) or 'opponent' / 'you' as the target"},
+    "answer": {"type": "string", "description": "the next question that is not routine: 'first', 'last', 'none', or a label it contains"},
+    "pay": {"const": true, "description": "pay the cost the usual way (the harness's default)"},
+    "attack": {"type": "array", "items": {"type": "string"}},
+    "block": {"type": "array", "items": {"type": "string"}},
+    "pass": {"enum": ["resolved", "turn"], "description": "pass until the stack is empty / until the next turn"},
+    "shoot": {"type": "string", "description": "a moment to shoot: the Lab records both boards (the replay source); the browser takes the shot"},
+    "custom": {"type": "string", "description": "a batch's own step, by name"}
+   }
+  }
+ }
+}

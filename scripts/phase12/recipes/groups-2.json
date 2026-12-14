@@ -1,0 +1,41 @@
+{
+ "batch": 2,
+ "recipes": [
+  {
+   "group": "TGT-PERM-1",
+   "card": "Giant Growth",
+   "seat1": {
+    "hand": [
+     "Giant Growth"
+    ],
+    "battlefield": [
+     "Grizzly Bears",
+     "Forest"
+    ],
+    "fill": "Forest"
+   },
+   "steps": [
+    {
+     "cast": "Giant Growth"
+    },
+    {
+     "target": "Grizzly Bears"
+    },
+    {
+     "shoot": "aimed"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "question": "chooseTargetsFor",
+    "stack": "stack+targets"
+   },
+   "notes": "Gate 9 Batch 0 sample: one target permanent, yours; the batch adds the opponent's and either (group note)."
+  }
+ ]
+}
