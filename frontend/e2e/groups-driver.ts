@@ -22,14 +22,16 @@
 
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { basename, extname, join } from "node:path";
 import { expect, type Locator, type Page, type WebSocketRoute } from "@playwright/test";
 import { WholeBoards } from "../src/delta";
 import {
   answer,
   answerCardTray,
   choices,
+  clearEverything,
   clickNow,
+  csrfOf,
   discardIfAsked,
   isAsked,
   matchPanel,
@@ -289,7 +291,16 @@ export async function still(page: Page) {
     .catch(() => undefined);
   await page
     .waitForFunction(
-      () => document.getAnimations().filter((a) => a.playState === "running").length === 0,
+      () =>
+        document.getAnimations().filter((a) => {
+          if (a.playState !== "running") return false;
+          // Batches 1-2: the act button's countdown ring (and the stack's move ring) runs
+          // for the whole priority clock, and breathing glows never end: neither is motion
+          // a shot waits for.
+          const name = (a as CSSAnimation).animationName ?? "";
+          if (name === "gs-coin-drain" || name === "bf-countdown") return false;
+          return a.effect?.getTiming().iterations !== Infinity;
+        }).length === 0,
       undefined,
       { timeout: 8_000 },
     )
@@ -417,6 +428,30 @@ async function pickTile(page: Page, name?: string): Promise<boolean> {
   return true;
 }
 
+/**
+ * A tray that takes several cards (Intuition's "up to three ... two more needed"): once one
+ * is picked, Done when it can be pressed, else the next card not picked yet. (The helpers'
+ * answerCardTray clicks the first tile each time, which takes the picked one back.)
+ */
+async function trayMore(page: Page): Promise<boolean> {
+  const tray = matchPanel(page).locator(".gs-win.gs-tray:has(.gs-win-tile-picked)").first();
+  if ((await tray.count()) === 0) return false;
+  const done = tray.locator("button.gs-win-btn-main:not(:disabled)");
+  if ((await done.count()) > 0) return answer(done.first());
+  const next = tray.locator('button.gs-win-tile:not(:disabled):not([aria-pressed="true"])');
+  return (await next.count()) > 0 && answer(next.first());
+}
+
+/**
+ * Batches 1-2: the combat button was clicked before the page had counted the attackers
+ * ("No attacks" still on it), and the attack went through empty. It is clicked once it
+ * says "Attack with one" / "Block with one" and is not waiting for a target (W-14).
+ */
+async function counted(combat: Locator, words: RegExp) {
+  await expect(combat.first()).toHaveText(words, { timeout: 10_000 });
+  await expect(combat.first()).toBeEnabled({ timeout: 10_000 });
+}
+
 /** The step for this seat's page, if the page shows its moment; true when it was done. */
 async function act(ctx: Ctx, seat: 1 | 2, step: Step): Promise<boolean> {
   const page = ctx.pages[seat];
@@ -477,6 +512,7 @@ async function act(ctx: Ctx, seat: 1 | 2, step: Step): Promise<boolean> {
     for (const name of step.attack) await realClick(page, tableCard(page, name));
     const life = page.locator(".gs-seat-opponent .gs-life.gs-choosable");
     if ((await life.count()) > 0) await realClick(page, life.first());
+    await counted(combat, /Attack with/);
     await clickNow(combat);
     return true;
   }
@@ -485,6 +521,7 @@ async function act(ctx: Ctx, seat: 1 | 2, step: Step): Promise<boolean> {
     const combat = matchPanel(page).locator("button.gs-act-combat");
     if ((await combat.count()) === 0) return false;
     for (const name of step.block) await realClick(page, tableCard(page, name));
+    await counted(combat, /Block with/);
     await clickNow(combat);
     return true;
   }
@@ -510,24 +547,108 @@ async function declineOptionalCost(page: Page): Promise<boolean> {
   return answer(no.first());
 }
 
-export async function routine(page: Page) {
+export async function routine(page: Page, mayPass = true): Promise<"answered" | "passed" | ""> {
   const panel = matchPanel(page);
-  if ((await panel.locator("button.gs-act-combat").count()) > 0) return passCombat(page);
-  if (await discardIfAsked(page)) return;
+  if ((await panel.locator("button.gs-act-combat").count()) > 0) {
+    await passCombat(page);
+    return "passed";
+  }
+  if (await discardIfAsked(page)) return "answered";
   if ((await page.locator(PAYING).count()) > 0) {
     const options = await choices(page);
-    if (await answer(options.first())) return;
+    if (await answer(options.first())) return "answered";
   }
   const kind = await askedKind(page);
-  if (kind === UNKINDED && (await declineOptionalCost(page))) return;
+  if (kind === UNKINDED && (await declineOptionalCost(page))) return "answered";
   if (kind === "confirmPayment" || kind === UNKINDED || (kind && !ROUTINE.has(kind))) {
-    if (await answerCardTray(page)) return;
+    if ((await trayMore(page)) || (await answerCardTray(page))) return "answered";
     const options = await choices(page);
-    if ((await options.count()) > 0 && (await answer(options.first()))) return;
+    if ((await options.count()) > 0 && (await answer(options.first()))) return "answered";
     const main = page.locator(".gs-win button.gs-win-btn-main:not(:disabled)");
-    if ((await main.count()) > 0 && (await answer(main.first()))) return;
+    if ((await main.count()) > 0 && (await answer(main.first()))) return "answered";
   }
+  if (!mayPass) return "";
   await answer(passButton(page).first());
+  return "passed";
+}
+
+/**
+ * Batches 1-2: after the last mana is paid or a trigger's target answered, the page still
+ * shows the Pass of a moment ago, and the next round passed it -- the spell or trigger not
+ * yet on the stack, the seat's priority gone with it. A seat that has just answered is not
+ * passed until its page has had [SETTLE_MS] to catch up.
+ */
+const SETTLE_MS = 900;
+const settled = (ctx: Ctx, seat: 1 | 2) =>
+  Date.now() >= ((ctx.mark[`settle${seat}`] as number | undefined) ?? 0);
+const answered = (ctx: Ctx, seat: 1 | 2) => {
+  ctx.mark[`settle${seat}`] = Date.now() + SETTLE_MS;
+};
+
+/**
+ * Batches 1-2: a match that fails at startup (LAB_DEAL_REFUSED, GAME_START_FAILED) shows
+ * no pregame at all, and the test sat until the 15-minute kill. The host's current match
+ * is read every few seconds: gone (a failed match is no longer current) for [goneMs], or
+ * FAILED_*, and it is thrown at once, saying so ("startup:" -- not worth a retry).
+ */
+async function failedAtStartup(host: Page, since: { gone: number | null }, goneMs = 20_000) {
+  const res = await host.request.get("/api/matches/current").catch(() => null);
+  if (!res?.ok()) return;
+  const body = (await res.json().catch(() => null)) as {
+    match: { status: string; failureCode?: string | null } | null;
+  } | null;
+  if (!body) return;
+  const m = body.match;
+  if (m && (m.status.startsWith("FAILED") || m.failureCode))
+    throw new Error(`startup: the match failed (${m.status} ${m.failureCode ?? ""})`);
+  if (m) {
+    since.gone = null;
+    return;
+  }
+  since.gone ??= Date.now();
+  if (Date.now() - since.gone > goneMs)
+    throw new Error("startup: no match is running (it failed at startup: see the server log)");
+}
+
+/** Batches 1-2: a call that flakes under load (clearEverything's JSON, rooms/current), again with backoff. */
+export async function withRetry<T>(what: string, fn: () => Promise<T>, tries = 4): Promise<T> {
+  let last: unknown = null;
+  for (let n = 0; n < tries; n++) {
+    try {
+      return await fn();
+    } catch (e) {
+      last = e;
+      console.log(`gate 9: ${what} failed (try ${n + 1}): ${String(e).slice(0, 200)}`);
+      await new Promise((r) => setTimeout(r, 1000 * 2 ** n));
+    }
+  }
+  throw last;
+}
+
+/** clearEverything, retried with backoff. */
+export const clearAll = (page: Page) => withRetry("clearEverything", () => clearEverything(page));
+
+/**
+ * Batches 1-2: sharedDeck reuses the host's deck of the package's name, so a fixture that
+ * changed was never imported again. The package's sha256 is kept per stack in
+ * test-results/gate-9-decks/; when it differs (or on a run's first use, test-results being
+ * cleared), the host's decks of that name are deleted first, and sharedDeck imports anew.
+ */
+export async function freshDeck(host: Page, pkg: string) {
+  const name = basename(pkg, extname(pkg));
+  const dir = join(process.cwd(), "test-results", "gate-9-decks");
+  const stack = new URL(host.url() || "http://x").port || "default";
+  const mark = join(dir, `${stack}-${name}.sha256`);
+  const now = sha(pkg);
+  if (existsSync(mark) && readFileSync(mark, "utf8") === now) return;
+  const headers = { "X-CSRF-Token": await csrfOf(host) };
+  const library = (await (await host.request.get("/api/decks")).json()) as {
+    mine: { deckId: string; displayName: string }[];
+  };
+  for (const deck of library.mine.filter((d) => d.displayName === name))
+    await host.request.delete(`/api/decks/${deck.deckId}`, { headers });
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(mark, now);
 }
 
 /**
@@ -538,6 +659,8 @@ export async function routine(page: Page) {
 export async function groupPregame(host: Page, guest: Page, first: 1 | 2 = 1, ms = 300_000) {
   const pregame = /Keep or mulligan|Play or draw|Put a card back|Begin with it on the battlefield/;
   const deadline = Date.now() + ms;
+  const since = { gone: null as number | null };
+  let asked = 0;
   while (Date.now() < deadline) {
     if (
       (await matchPanel(host)
@@ -545,6 +668,10 @@ export async function groupPregame(host: Page, guest: Page, first: 1 | 2 = 1, ms
         .count()) > 0
     )
       return;
+    if (Date.now() - asked > 3_000) {
+      asked = Date.now();
+      await failedAtStartup(host, since);
+    }
     let acted = false;
     for (const page of [host, guest]) {
       const heading = matchPanel(page).getByRole("heading", { name: pregame });
@@ -580,11 +707,13 @@ export async function playLive(
   let seenStack = false;
   let passed = false;
   let turnAt: string | null = null;
+  // Batches 1-2: the rolling number's text holds the old digits while it rolls, and a
+  // [data-turn] elsewhere can be stale; the header's aria-label is the turn now.
   const turnOf = async () =>
     (await pages[1]
-      .locator(".gs-turn, [data-turn]")
+      .locator(".gs-turn[aria-label]")
       .first()
-      .textContent()
+      .getAttribute("aria-label")
       .catch(() => null)) ?? "";
   while (i < recipe.steps.length) {
     expect(
@@ -647,6 +776,7 @@ export async function playLive(
         (await matchPanel(page).getByRole("button", { name: "Pass" }).count()) > 0;
       if (!asking) continue;
       if (!step.pass && !step.custom && (await act(ctx, seat, step))) {
+        answered(ctx, seat);
         i += 1;
         moved = true;
         break;
@@ -663,8 +793,9 @@ export async function playLive(
       )
         break;
       if (await holdsAttackPriority(ctx, i, seat)) continue;
-      await routine(page);
-      moved = true;
+      const did = await routine(page, settled(ctx, seat));
+      if (did === "answered") answered(ctx, seat);
+      moved = did !== "";
     }
     await pages[1].waitForTimeout(moved ? 60 : 150);
   }

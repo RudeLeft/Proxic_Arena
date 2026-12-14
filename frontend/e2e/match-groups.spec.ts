@@ -23,10 +23,12 @@ import { expect, test, type Browser, type BrowserContext, type Page } from "@pla
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { secondPassword, secondUser, signIn, signInAs } from "./helpers";
-import { clearEverything, matchPanel, sharedDeck, startAMatch } from "./match-helpers";
+import { matchPanel, sharedDeck, startAMatch } from "./match-helpers";
 import {
   contactSheet,
   dealOf,
+  clearAll,
+  freshDeck,
   groupPregame,
   loadSteps,
   playLive,
@@ -85,11 +87,12 @@ async function sitDown(browser: Browser, recipe: Recipe): Promise<Table> {
     const guest = await contexts[1]!.newPage();
     try {
       await signIn(host);
-      await clearEverything(host);
+      await clearAll(host);
       await signInAs(guest, secondUser, secondPassword);
-      await clearEverything(guest);
+      await clearAll(guest);
       const relays =
         recipe.screen === "replay" ? { 1: await relay(host), 2: await relay(guest) } : null;
+      await freshDeck(host, pkgOf(recipe));
       const deckName = await sharedDeck(host, guest, pkgOf(recipe));
       await startAMatch(host, guest, deckName, { deal: dealOf(recipe), settle: false });
       await groupPregame(host, guest, recipe.first ?? 1);
@@ -101,6 +104,9 @@ async function sitDown(browser: Browser, recipe: Recipe): Promise<Table> {
       last = e;
       console.log(`gate 9 ${recipe.group}: room setup failed (attempt ${attempt}): ${String(e)}`);
       for (const c of contexts) await c.close().catch(() => undefined);
+      // A match that failed at startup fails the same way again: said at once.
+      if (String(e).includes("startup:")) break;
+      await new Promise((r) => setTimeout(r, 2_000 * attempt));
     }
   }
   throw last;
