@@ -538,13 +538,16 @@ async function act(ctx: Ctx, seat: 1 | 2, step: Step): Promise<boolean> {
  * Lab's DEFAULT does: its window's "No" casts the spell without it (spec 0042). Paying the
  * first one instead can make the spell unaffordable (Capsize's buyback with three Islands).
  */
-async function declineOptionalCost(page: Page): Promise<boolean> {
-  // The window has no data-kind; it is asked while the spell is being cast (spec 0044's
-  // casting card is up), which the other kind-less yes/no ("weren't blocked") never is.
-  if ((await page.locator(".gs-cast:not(.gs-cast-leaving)").count()) === 0) return false;
+async function declineOptionalCost(page: Page, kinded = false): Promise<boolean> {
+  // Its window carries data-kind "chooseOptionalCosts" (the rerun's Capsize: the routine
+  // took that for any question and paid the buyback); a kind-less one is known by being
+  // asked while the spell is cast (spec 0044's casting card is up), which the other
+  // kind-less yes/no ("weren't blocked") never is.
+  if (!kinded && (await page.locator(".gs-cast:not(.gs-cast-leaving)").count()) === 0) return false;
   const no = page.locator(".gs-win").getByRole("button", { name: "No", exact: true });
-  if ((await no.count()) === 0) return false;
-  return answer(no.first());
+  if ((await no.count()) > 0) return answer(no.first());
+  // Spec 0042: the window's pass word is "No"; it may be the act button's.
+  return kinded && answer(passButton(page).first());
 }
 
 export async function routine(page: Page, mayPass = true): Promise<"answered" | "passed" | ""> {
@@ -559,7 +562,11 @@ export async function routine(page: Page, mayPass = true): Promise<"answered" | 
     if (await answer(options.first())) return "answered";
   }
   const kind = await askedKind(page);
-  if (kind === UNKINDED && (await declineOptionalCost(page))) return "answered";
+  if (
+    (kind === UNKINDED || kind === "chooseOptionalCosts") &&
+    (await declineOptionalCost(page, kind === "chooseOptionalCosts"))
+  )
+    return "answered";
   if (kind === "confirmPayment" || kind === UNKINDED || (kind && !ROUTINE.has(kind))) {
     if ((await trayMore(page)) || (await answerCardTray(page))) return "answered";
     const options = await choices(page);
@@ -579,6 +586,7 @@ export async function routine(page: Page, mayPass = true): Promise<"answered" | 
  * passed until its page has had [SETTLE_MS] to catch up.
  */
 const SETTLE_MS = 900;
+const ORDER_TRAY = '.gs-win.gs-tray[aria-label="Choose the order your triggers resolve in"]';
 const settled = (ctx: Ctx, seat: 1 | 2) =>
   Date.now() >= ((ctx.mark[`settle${seat}`] as number | undefined) ?? 0);
 const answered = (ctx: Ctx, seat: 1 | 2) => {
@@ -771,9 +779,13 @@ export async function playLive(
     let moved = false;
     for (const seat of [1, 2] as const) {
       const page = pages[seat];
+      // The trigger-order tray ("Which resolves first?") is neither a question nor has a
+      // Pass: it was never answered (Palace Jailer, Batches 1-2). It counts as asked, and the
+      // routine's answerCardTray takes the suggested order.
       const asking =
         (await isAsked(page)) ||
-        (await matchPanel(page).getByRole("button", { name: "Pass" }).count()) > 0;
+        (await matchPanel(page).getByRole("button", { name: "Pass" }).count()) > 0 ||
+        (await page.locator(ORDER_TRAY).count()) > 0;
       if (!asking) continue;
       if (!step.pass && !step.custom && (await act(ctx, seat, step))) {
         answered(ctx, seat);
