@@ -245,14 +245,32 @@
       "sha256": "744a08fdc8486363f1e3fc1bbdce65e5727b19893ee4e92203ef603e27d15cc2",
       "seat": 1,
       "line": "Batch 5 re-run (stack E, caster going second, the driver's hand-count check): turn 2 after One with Nothing resolved, RudeLeft's graveyard 7 and one card (a Swamp) still in his hand - handCount 1 held for 15 s where 0 is wanted (G9-B3-D02 confirmed)."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/EF-DISCARD-ALL--owncheck-casting--seat1.png",
+      "sha256": "65fd0bce0af29430d26ea5a2a4f02d0305392959e9beb8b8b8e77bb7b192a2e2",
+      "seat": 1,
+      "line": "Own check (stack E, 1.101.0, RudeLeft second): One with Nothing cast at the END STEP of Pat's turn 1 -- it is an Instant (type line \"Instant\"); his hand 6 before the draw."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/EF-DISCARD-ALL--owncheck-casting--seat2.png",
+      "sha256": "d0d1f2fb33e0dd83b0662d406cf7649b9ce680e0d68f0d1438c7a0015600b2a6",
+      "seat": 2,
+      "line": "Own check, seat 2 at the same moment: RudeLeft's One with Nothing on the stack in Pat's end step."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/EF-DISCARD-ALL--owncheck-after--seat1.png",
+      "sha256": "9eed4074c847b24ed38402db863f125182cb9201b77020d95f6b04250b3365c7",
+      "seat": 1,
+      "line": "Own check after it resolves: RudeLeft's graveyard 7 (the spell + all six), log \"RudeLeft discarded Mind Rot, Inspired Charge, Contagion Clasp, an Island, Ponder and a Mountain.\" -- the whole hand."
      }
     ]
    },
-   "disposition": "defect",
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
-   "defectRef": "G9-B3-D02",
-   "notes": " The recipe plays One with Nothing (picked: Ox of Agonas). Batch 5 (2026-12-14): re-run live with the caster going second (recipe \"first\": 2, no playFirst) and the driver's new hand-count check: it failed with seat 1's handCount 1, wanted 0, held for 15 s (graveyard 7 = the spell and six cards, after a hand of eight). G9-B3-D02 is real; disposition defect. The Lab does not see it because its seat 1 casts the instant in seat 2's upkeep, before any draw (hand 7 -> 0, graveyard 7)."
+   "defectRef": null,
+   "notes": "G9-B3-D02 closed 2026-12-14: not a defect. One with Nothing is an Instant; in the live runs it was cast in the opponent's end step before the caster's own draw, so the one card in hand afterwards was the next turn's draw (own check on 1.101.0, game log names the whole hand discarded; no sorcery offered off-timing in 362 Lab traces). See local/notes/phase-12/gate-9/defects-batch3.md."
   },
   "EF-DISCARD-UNLESS": {
    "bg": "BG-092",

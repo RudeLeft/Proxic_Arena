@@ -2,15 +2,15 @@
 
 Made by `scripts/phase12/evidence.py` from `docs/phase-12/register/group-evidence/batch-N.json` (Phase 12 Decisions 8, 66 and 67). Do not edit by hand.
 
-**389 groups:** 343 verified, 2 defects, 0 with an owner's disposition, 44 open. Machine PASS 366 (FAIL 1); seen on screen 354 (320 live, 34 replay).
+**389 groups:** 344 verified, 1 defects, 0 with an owner's disposition, 44 open. Machine PASS 366 (FAIL 1); seen on screen 354 (320 live, 34 replay).
 
-**Cards** (accounted, from the card-to-group register): 27873 of 33942 verified (a card counts only when all its groups are).
+**Cards** (accounted, from the card-to-group register): 27937 of 33942 verified (a card counts only when all its groups are).
 
 | Batch | Families | Stack | Groups | Machine PASS | Seen | Verified |
 |---|---|---|---|---|---|---|
 | 1 | BASE FACE COST SPELL ACT KW | B (8081) | 76 | 76 | 76 | 72 |
 | 2 | TGT CH TR | C (8082) | 60 | 59 | 58 | 58 |
-| 3 | EF | D (8083) | 76 | 75 | 73 | 70 |
+| 3 | EF | D (8083) | 76 | 75 | 73 | 71 |
 | 4 | SA RP ST CNT DUR GRANT | E (8084) | 67 | 65 | 65 | 61 |
 | 5 | ZM ZMALL MECH | B (8081), in turns with batch 1 | 110 | 91 | 82 | 82 |
 
@@ -22,7 +22,7 @@ Made by `scripts/phase12/evidence.py` from `docs/phase-12/register/group-evidenc
 | CNT | 8 | 8 | 8 | 8 |
 | COST | 16 | 16 | 16 | 16 |
 | DUR | 5 | 5 | 5 | 4 |
-| EF | 76 | 75 | 73 | 70 |
+| EF | 76 | 75 | 73 | 71 |
 | FACE | 11 | 11 | 11 | 10 |
 | GRANT | 2 | 2 | 2 | 2 |
 | KW | 28 | 28 | 28 | 26 |
@@ -130,7 +130,7 @@ Made by `scripts/phase12/evidence.py` from `docs/phase-12/register/group-evidenc
 | BG-088 | EF-DISCARD-CHOOSE | Discard: the discarding player chooses | 3 | PASS | groups-3 | SEEN (live) | Mind Rot | verified |  |
 | BG-089 | EF-DISCARD-LOOK | Discard: another player looks at the hand and chooses | 3 | PASS | groups-3 | SEEN (live) | Thoughtseize | verified |  |
 | BG-090 | EF-DISCARD-RANDOM | Discard at random | 3 | PASS | groups-3 | SEEN (live) | Burning Inquiry | verified |  |
-| BG-091 | EF-DISCARD-ALL | Discard a whole hand or a defined card | 3 | PASS | groups-3 | SEEN (live) | One with Nothing | defect |  |
+| BG-091 | EF-DISCARD-ALL | Discard a whole hand or a defined card | 3 | PASS | groups-3 | SEEN (live) | One with Nothing | verified |  |
 | BG-092 | EF-DISCARD-UNLESS | Discard unless a card of a type is discarded | 3 | PASS | groups-3 | SEEN (live) | Thirst for Knowledge | verified |  |
 | BG-093 | EF-MILL | Mill cards | 3 | PASS | groups-3 | SEEN (live) | Millstone | verified |  |
 | BG-094 | EF-LOOK-TOP | Look at or reveal top cards and choose where they go | 3 | PASS | groups-3 | SEEN (live) | Impulse | verified |  |
