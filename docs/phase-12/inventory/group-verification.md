@@ -2,22 +2,22 @@
 
 Made by `scripts/phase12/evidence.py` from `docs/phase-12/register/group-evidence/batch-N.json` (Phase 12 Decisions 8, 66 and 67). Do not edit by hand.
 
-**389 groups:** 0 verified, 0 defects, 0 with an owner's disposition, 389 open. Machine PASS 84 (FAIL 0); seen on screen 0 (0 live, 0 replay).
+**389 groups:** 0 verified, 0 defects, 0 with an owner's disposition, 389 open. Machine PASS 88 (FAIL 0); seen on screen 0 (0 live, 0 replay).
 
 **Cards** (accounted, from the card-to-group register): 0 of 33942 verified (a card counts only when all its groups are).
 
 | Batch | Families | Stack | Groups | Machine PASS | Seen | Verified |
 |---|---|---|---|---|---|---|
-| 1 | BASE FACE COST SPELL ACT KW | B (8081) | 76 | 30 | 0 | 0 |
+| 1 | BASE FACE COST SPELL ACT KW | B (8081) | 76 | 32 | 0 | 0 |
 | 2 | TGT CH TR | C (8082) | 60 | 20 | 0 | 0 |
 | 3 | EF | D (8083) | 76 | 22 | 0 | 0 |
-| 4 | SA RP ST CNT DUR GRANT | E (8084) | 67 | 7 | 0 | 0 |
+| 4 | SA RP ST CNT DUR GRANT | E (8084) | 67 | 9 | 0 | 0 |
 | 5 | ZM ZMALL MECH | B (8081), in turns with batch 1 | 110 | 5 | 0 | 0 |
 
 | Family | Groups | Machine PASS | Seen | Verified |
 |---|---|---|---|---|
-| ACT | 2 | 1 | 0 | 0 |
-| BASE | 18 | 11 | 0 | 0 |
+| ACT | 2 | 2 | 0 | 0 |
+| BASE | 18 | 12 | 0 | 0 |
 | CH | 28 | 18 | 0 | 0 |
 | CNT | 8 | 1 | 0 | 0 |
 | COST | 16 | 5 | 0 | 0 |
@@ -30,7 +30,7 @@ Made by `scripts/phase12/evidence.py` from `docs/phase-12/register/group-evidenc
 | RP | 14 | 1 | 0 | 0 |
 | SA | 25 | 2 | 0 | 0 |
 | SPELL | 1 | 1 | 0 | 0 |
-| ST | 13 | 2 | 0 | 0 |
+| ST | 13 | 4 | 0 | 0 |
 | TGT | 10 | 2 | 0 | 0 |
 | TR | 22 | 0 | 0 | 0 |
 | ZM | 45 | 1 | 0 | 0 |
@@ -51,7 +51,7 @@ Made by `scripts/phase12/evidence.py` from `docs/phase-12/register/group-evidenc
 | BG-009 | BASE-VEHICLE | Vehicle or Mount: tap creatures to crew or saddle it | 1 | NOT_RUN |  | NOT_RUN | Smuggler's Copter | open |  |
 | BG-010 | BASE-SAGA | Saga: lore counters and chapter abilities | 1 | NOT_RUN |  | NOT_RUN | History of Benalia | open |  |
 | BG-011 | BASE-CLASS | Class: level-up ability, level 2 and 3 text switches on | 1 | PASS | moments | NOT_RUN | Ranger Class | open |  |
-| BG-012 | BASE-CASE | Case: 'to solve' condition and a solved state | 1 | NOT_RUN |  | NOT_RUN | Case of the Gateway Express | open |  |
+| BG-012 | BASE-CASE | Case: 'to solve' condition and a solved state | 1 | PASS | states | NOT_RUN | Case of the Gateway Express | open |  |
 | BG-013 | BASE-ROOM | Room: two doors, unlock a door | 1 | PASS | shapes | NOT_RUN | Dollmaker's Shop | open |  |
 | BG-014 | BASE-DUNGEON | Dungeon card: not in a deck, entered by venturing | 1 | NOT_RUN |  | NOT_RUN | Dungeon Master | open |  |
 | BG-015 | BASE-ATTRACTION | Attraction: its own deck, opened and visited by die roll | 1 | NOT_RUN |  | NOT_RUN | Clown Extruder | open |  |
@@ -125,7 +125,7 @@ Made by `scripts/phase12/evidence.py` from `docs/phase-12/register/group-evidenc
 | BG-083 | COST-FREE | An ability with a cost of zero | 1 | PASS | tracked-state | NOT_RUN | Blinking Spirit | open |  |
 | BG-084 | SPELL-EXTRA-COST | Spell with a non-mana cost written into it (sacrifice, discard, life...): the cast button must name it | 1 | PASS | agent-of-kotis | NOT_RUN | Village Rites | open |  |
 | BG-085 | ACT-ZONE | Ability used from a zone other than the board (hand, graveyard, exile, command) | 1 | PASS | agent-of-kotis | NOT_RUN | Agent of Kotis | open |  |
-| BG-086 | ACT-LIMIT | Ability with a use limit or timing rule (once a turn, sorcery speed, your turn only) | 1 | NOT_RUN |  | NOT_RUN | Agent of Kotis | open |  |
+| BG-086 | ACT-LIMIT | Ability with a use limit or timing rule (once a turn, sorcery speed, your turn only) | 1 | PASS | states | NOT_RUN | Agent of Kotis | open |  |
 | BG-087 | EF-DRAW | Draw cards | 3 | NOT_RUN |  | NOT_RUN | Brainstorm | open |  |
 | BG-088 | EF-DISCARD-CHOOSE | Discard: the discarding player chooses | 3 | NOT_RUN |  | NOT_RUN | Smuggler's Copter | open |  |
 | BG-089 | EF-DISCARD-LOOK | Discard: another player looks at the hand and chooses | 3 | NOT_RUN |  | NOT_RUN | Thoughtseize | open |  |
@@ -213,10 +213,10 @@ Made by `scripts/phase12/evidence.py` from `docs/phase-12/register/group-evidenc
 | BG-171 | ST-GOAD | Goad: must attack, and not its goader | 4 | NOT_RUN |  | NOT_RUN | Disrupt Decorum | open |  |
 | BG-172 | ST-DETAIN | Detain: can't attack, block or use abilities until your next turn | 4 | NOT_RUN |  | NOT_RUN | Lyev Decree | open |  |
 | BG-173 | ST-ATTR-SUSPECTED | Suspect a creature (menace, can't block) | 4 | NOT_RUN |  | NOT_RUN | Person of Interest | open |  |
-| BG-174 | ST-ATTR-SOLVED | Solve a Case | 4 | NOT_RUN |  | NOT_RUN | Case of the Gateway Express | open |  |
+| BG-174 | ST-ATTR-SOLVED | Solve a Case | 4 | PASS | states | NOT_RUN | Case of the Gateway Express | open |  |
 | BG-175 | ST-ATTR-PLOTTED | A card becomes plotted by an effect | 4 | NOT_RUN |  | NOT_RUN | Tumbleweed Rising | open |  |
 | BG-176 | ST-ATTR-SADDLED | A Mount becomes saddled by an effect | 4 | NOT_RUN |  | NOT_RUN | Venomsac Lagac | open |  |
-| BG-177 | ST-ATTR-HARNESSED | A permanent becomes harnessed | 4 | NOT_RUN |  | NOT_RUN | The Mind Stone | open |  |
+| BG-177 | ST-ATTR-HARNESSED | A permanent becomes harnessed | 4 | PASS | states | NOT_RUN | The Mind Stone | open |  |
 | BG-178 | ST-ATTR-PREPARED | A creature becomes prepared or unprepared | 4 | NOT_RUN |  | NOT_RUN | Studious First-Year | open |  |
 | BG-179 | ST-ATTR-COMMANDER | A card becomes a commander by an effect | 4 | NOT_RUN |  | NOT_RUN | You're in Command | open | no-screen-piece |
 | BG-180 | ST-MONSTROUS | Monstrosity / adapt / renown style one-time growth with a lasting status | 4 | PASS | cost-kinds | NOT_RUN | Growth-Chamber Guardian | open |  |

@@ -348,11 +348,19 @@
     "Case of the Ransacked Lab"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
+    "status": "PASS",
+    "source": "local",
+    "lab": "states",
     "recipe": null,
-    "witness": null,
+    "witness": {
+     "type": "F",
+     "key": "states:solved",
+     "card": "Case of the Locked Hothouse",
+     "seats": [
+      1,
+      2
+     ]
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -434,11 +442,19 @@
     "The Soul Stone"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
+    "status": "PASS",
+    "source": "local",
+    "lab": "states",
     "recipe": null,
-    "witness": null,
+    "witness": {
+     "type": "F",
+     "key": "states:harnessed",
+     "card": "The Mind Stone",
+     "seats": [
+      1,
+      2
+     ]
+    },
     "ciRun": null,
     "e2e": null
    },
