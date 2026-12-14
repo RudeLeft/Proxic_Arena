@@ -520,15 +520,22 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "replay",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/ST-ATTR-SOLVED--solved--seat1--b5.png",
+      "sha256": "c47c5d05e85dfedae22cb707d53f8d7ef2be65007ce235588009fb653d9f17fc",
+      "seat": 1,
+      "line": "Replay, turn 2 upkeep: Case of the Locked Hothouse (colour tile) on seat 1's battlefield with the solved sigil (a tick in a box) at its lower left; no window covers it."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": " The recipe plays Case of the Locked Hothouse (picked: Case of the Gateway Express)."
+   "notes": " The recipe plays Case of the Locked Hothouse (picked: Case of the Gateway Express). Seen by Batch 5 with the fixed driver (Gate 9 Batch 5)."
   },
   "ST-ATTR-PLOTTED": {
    "bg": "BG-175",
@@ -1018,15 +1025,22 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/SA-ABILITY--offered--seat1--b5.png",
+      "sha256": "9814cdaa381bcbaabe3102d438fd7a976f1b64cc5233e2cbad06e57ea27a77fc",
+      "seat": 1,
+      "line": "Live, turn 1 main 1: seat 1's 'Everything you can do' list offers ': Add one mana of any color.' on Grizzly Bears (pale colour tile, first row) - the ability Cryptolith Rite (tile, seat 1's battlefield right) gives it; the board marks no given ability."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": " The recipe plays Cryptolith Rite (picked: Streaking Oilgorger)."
+   "notes": " The recipe plays Cryptolith Rite (picked: Streaking Oilgorger). Seen by Batch 5 with the fixed driver (Gate 9 Batch 5)."
   },
   "SA-TYPE": {
    "bg": "BG-210",
@@ -1305,15 +1319,22 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/SA-BLOCK-EXTRA--blocks--seat1--b5.png",
+      "sha256": "46d85656e50c496a8a07a7301a94fff8109f207dd3b2f093ef7dbb9df08d8b9d",
+      "seat": 1,
+      "line": "Live, turn 2 combat damage: seat 1's Craw Wurm blocks both attackers, Savannah Lions and Elite Vanguard (block line runs to each); its 'Assign 6 damage' window is open; Brave the Sands on seat 1's battlefield."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": " Seen by Batch 5 with the fixed driver (Gate 9 Batch 5)."
   },
   "SA-DECLARES": {
    "bg": "BG-217",
@@ -2076,15 +2097,22 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/RP-DAMAGE--damage--seat1--b5.png",
+      "sha256": "37267d2ccb7239f3080e3f2ac908eaa5fb234339eb7dd792148f65a548f1001d",
+      "seat": 1,
+      "line": "Live, turn 1 main 1 after Shock resolved at Craw Wurm: the Wurm reads 6/3 with the 3 in red (1 damage marked - Benevolent Unicorn, seat 1's side, cut Shock's 2 to 1); Shock in seat 1's graveyard (1)."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": " The recipe plays Benevolent Unicorn (picked: Wolverine, Fierce Fighter)."
+   "notes": " The recipe plays Benevolent Unicorn (picked: Wolverine, Fierce Fighter). Seen by Batch 5 with the fixed driver (Gate 9 Batch 5)."
   },
   "RP-UNTAP": {
    "bg": "BG-235",
