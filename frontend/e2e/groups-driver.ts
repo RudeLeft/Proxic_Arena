@@ -35,6 +35,7 @@ import {
   passButton,
   passCombat,
   realClick,
+  type SeatDeal,
 } from "./match-helpers";
 
 export type SeatRecipe = {
@@ -140,8 +141,13 @@ export async function loadSteps(batch: string): Promise<Record<string, StepHandl
 }
 
 /** The deal startAMatch queues: seat 1 is the host. */
-export function dealOf(recipe: Recipe) {
-  const seat = (s?: SeatRecipe) => ({ hand: s?.hand, top: s?.top, battlefield: s?.battlefield });
+export function dealOf(recipe: Recipe): { host: SeatDeal; guest: SeatDeal } {
+  // Only the parts a recipe names: the e2e tsconfig has exactOptionalPropertyTypes on.
+  const seat = (s?: SeatRecipe): SeatDeal => ({
+    ...(s?.hand ? { hand: s.hand } : {}),
+    ...(s?.top ? { top: s.top } : {}),
+    ...(s?.battlefield ? { battlefield: s.battlefield } : {}),
+  });
   return { host: seat(recipe.seat1), guest: seat(recipe.seat2) };
 }
 
