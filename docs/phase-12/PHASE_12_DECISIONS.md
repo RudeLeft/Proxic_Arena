@@ -788,3 +788,12 @@ texture) and in the close-up and key (full). A protection-from-a-colour sigil is
 that colour's mana symbol. Hexproof is a hexagon with a crossed-out aim mark (H1); ward is a dome
 barrier with a coin (W1). Supersedes the sigil look of Decision 50 (the groups and meanings stay). Built
 as spec 0193.
+
+## Decision 66 — Gate 9 scope: all 389 behaviour groups checked, a catalog drawn by the game, the pointer overlap kept
+
+**Owner, by prompt, 2026-12-12, after the Gate 9 audit:** "All 389 groups" (every behaviour group in
+`register/behaviour-groups.json` is checked by machine and one card from each is seen on screen, with a
+screenshot, before the Gate 10 play-through); "Build it from the game itself" (the component reference
+is a dev page that draws every on-screen piece with the real code, its layout canvassed first as Canvas
+22); and, for the stack-pile pointer that can sit on the strip text of the card behind (spec 0190, As
+built / open), "Leave it".
