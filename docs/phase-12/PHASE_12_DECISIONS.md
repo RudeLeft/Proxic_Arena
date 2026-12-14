@@ -825,3 +825,18 @@ note name which ability), and Harnessed (an infinity sign with an over-under cro
 sigils in the card's left column in the 0193 tile style, with a line in the close-up; and for a battle's
 protector **"A: a helm sigil"** (a knight's helm with a T-shaped slit, its note naming the protector).
 Resolves the Gate 7 / Standard 6 item 8 contradiction for these five. Built as spec 0197.
+
+## Decision 70 — "Is choosing" on the stack plaque while someone answers mid-spell
+
+**Owner, by prompt, 2026-12-14, Canvas 24:** "A: \"is choosing\"". While a spell or ability is resolving
+and a player is answering its question (scry, discard, search...), the stack plaque's second line reads
+"You are choosing" / "<name> is choosing", the same words as the side panel, instead of naming whoever
+passed priority last ("<name> may respond", Gate 9 defect G9-B3-D01).
+
+## Decision 71 — Pain's Reward's starting bid can't be passed
+
+**Owner, by prompt, 2026-12-14, Canvas 26:** "I'm fine with this release", asking whether it follows the
+rules. It does: the card says "You start the bidding with a bid of any number", so the caster must open
+(0 is allowed); only topping the bid is optional. The starting-bid question has no Pass while the spell
+resolves, reads "Your starting bid", opens at 0 and confirms "Bid N life" (Canvas 26 section A). Fixes
+Gate 9 defect G9-B2-D03 (passing ended the game). Released with specs 0199 and 0200.
