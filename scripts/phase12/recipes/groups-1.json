@@ -22,6 +22,9 @@
      "pass": "resolved"
     },
     {
+     "custom": "settle"
+    },
+    {
      "shoot": "played"
     }
    ],
@@ -43,7 +46,8 @@
    },
    "steps": [
     {
-     "attack": [
+     "custom": "attack-with",
+     "cards": [
       "Isamaru, Hound of Konda"
      ]
     },
@@ -51,7 +55,7 @@
      "shoot": "attacking"
     },
     {
-     "pass": "turn"
+     "custom": "turn-over"
     }
    ],
    "witness": {
@@ -78,10 +82,16 @@
      "cast": "Blood Moon"
     },
     {
+     "custom": "stacked"
+    },
+    {
      "shoot": "cast"
     },
     {
      "pass": "resolved"
+    },
+    {
+     "custom": "settle"
     },
     {
      "shoot": "on-board"
@@ -109,10 +119,16 @@
      "cast": "Fog"
     },
     {
+     "custom": "stacked"
+    },
+    {
      "shoot": "stack"
     },
     {
      "pass": "resolved"
+    },
+    {
+     "custom": "settle"
     },
     {
      "shoot": "after"
@@ -144,10 +160,13 @@
      "pass": "resolved"
     },
     {
+     "custom": "settle"
+    },
+    {
      "shoot": "loyalty"
     },
     {
-     "pass": "turn"
+     "custom": "turn-over"
     }
    ],
    "witness": {
@@ -178,10 +197,13 @@
      "pass": "resolved"
     },
     {
+     "custom": "settle"
+    },
+    {
      "shoot": "on-board"
     },
     {
-     "pass": "turn"
+     "custom": "turn-over"
     }
    ],
    "witness": {
@@ -216,16 +238,22 @@
      "target": "Grizzly Bears"
     },
     {
+     "custom": "stacked"
+    },
+    {
      "shoot": "aimed"
     },
     {
      "pass": "resolved"
     },
     {
+     "custom": "settle"
+    },
+    {
      "shoot": "attached"
     },
     {
-     "pass": "turn"
+     "custom": "turn-over"
     }
    ],
    "witness": {
@@ -259,10 +287,13 @@
      "pass": "resolved"
     },
     {
+     "custom": "settle"
+    },
+    {
      "shoot": "equipped"
     },
     {
-     "pass": "turn"
+     "custom": "turn-over"
     }
    ],
    "witness": {
@@ -287,16 +318,20 @@
      "contains": "Crew"
     },
     {
-     "answer": "first"
+     "custom": "answer-any",
+     "pick": "first"
     },
     {
      "pass": "resolved"
     },
     {
+     "custom": "settle"
+    },
+    {
      "shoot": "crewed"
     },
     {
-     "pass": "turn"
+     "custom": "turn-over"
     }
    ],
    "witness": {
@@ -329,10 +364,13 @@
      "pass": "resolved"
     },
     {
+     "custom": "settle"
+    },
+    {
      "shoot": "chapter-1"
     },
     {
-     "pass": "turn"
+     "custom": "turn-over"
     }
    ],
    "witness": {
@@ -369,10 +407,13 @@
      "pass": "resolved"
     },
     {
+     "custom": "settle"
+    },
+    {
      "shoot": "level-2"
     },
     {
-     "pass": "turn"
+     "custom": "turn-over"
     }
    ],
    "witness": {
@@ -398,16 +439,19 @@
    },
    "steps": [
     {
-     "pass": "turn"
+     "custom": "turn-over"
     },
     {
-     "pass": "turn"
+     "custom": "turn-over"
+    },
+    {
+     "custom": "settle"
     },
     {
      "shoot": "solved"
     },
     {
-     "pass": "turn"
+     "custom": "turn-over"
     }
    ],
    "witness": {
@@ -426,11 +470,11 @@
      "Plains",
      "Plains",
      "Plains",
+     "Plains",
+     "Plains",
      "Forest",
      "Forest",
-     "Forest",
-     "Forest",
-     "Island"
+     "Forest"
     ],
     "fill": "Plains"
    },
@@ -440,6 +484,9 @@
     },
     {
      "pass": "resolved"
+    },
+    {
+     "custom": "settle"
     },
     {
      "shoot": "door"
@@ -452,10 +499,13 @@
      "pass": "resolved"
     },
     {
+     "custom": "settle"
+    },
+    {
      "shoot": "unlocked"
     },
     {
-     "pass": "turn"
+     "custom": "turn-over"
     }
    ],
    "witness": {
@@ -482,16 +532,20 @@
      "cast": "Fates' Reversal"
     },
     {
-     "answer": "Lost Mine"
+     "custom": "answer-any",
+     "pick": "Lost Mine"
     },
     {
      "pass": "resolved"
     },
     {
+     "custom": "settle"
+    },
+    {
      "shoot": "ventured"
     },
     {
-     "pass": "turn"
+     "custom": "turn-over"
     }
    ],
    "witness": {
@@ -534,19 +588,25 @@
      "pass": "resolved"
     },
     {
+     "custom": "settle"
+    },
+    {
      "shoot": "opened"
     },
     {
-     "pass": "turn"
+     "custom": "turn-over"
     },
     {
-     "pass": "turn"
+     "custom": "turn-over"
+    },
+    {
+     "custom": "settle"
     },
     {
      "shoot": "later"
     },
     {
-     "pass": "turn"
+     "custom": "turn-over"
     }
    ],
    "witness": {
@@ -585,16 +645,20 @@
      "cast": "Wrench-Rigger"
     },
     {
-     "answer": "first"
+     "custom": "answer-any",
+     "pick": "first"
     },
     {
      "pass": "resolved"
     },
     {
+     "custom": "settle"
+    },
+    {
      "shoot": "assembled"
     },
     {
-     "pass": "turn"
+     "custom": "turn-over"
     }
    ],
    "witness": {
@@ -619,16 +683,20 @@
      "contains": "Station"
     },
     {
-     "answer": "first"
+     "custom": "answer-any",
+     "pick": "first"
     },
     {
      "pass": "resolved"
     },
     {
+     "custom": "settle"
+    },
+    {
      "shoot": "stationed"
     },
     {
-     "pass": "turn"
+     "custom": "turn-over"
     }
    ],
    "witness": {
@@ -650,16 +718,20 @@
    },
    "steps": [
     {
-     "answer": "first"
+     "custom": "answer-any",
+     "pick": "first"
     },
     {
      "pass": "resolved"
     },
     {
+     "custom": "settle"
+    },
+    {
      "shoot": "transformed"
     },
     {
-     "pass": "turn"
+     "custom": "turn-over"
     }
    ],
    "witness": {
@@ -682,10 +754,13 @@
      "play": "Bala Ged Recovery"
     },
     {
+     "custom": "settle"
+    },
+    {
      "shoot": "land-face"
     },
     {
-     "pass": "turn"
+     "custom": "turn-over"
     }
    ],
    "witness": {
@@ -719,10 +794,16 @@
      "target": "Bonesplitter"
     },
     {
+     "custom": "stacked"
+    },
+    {
      "shoot": "aimed"
     },
     {
      "pass": "resolved"
+    },
+    {
+     "custom": "settle"
     },
     {
      "shoot": "after"
@@ -755,16 +836,22 @@
      "target": "opponent"
     },
     {
+     "custom": "stacked"
+    },
+    {
      "shoot": "stack"
     },
     {
      "pass": "resolved"
     },
     {
+     "custom": "settle"
+    },
+    {
      "shoot": "after"
     },
     {
-     "pass": "turn"
+     "custom": "turn-over"
     }
    ],
    "witness": {
@@ -792,10 +879,16 @@
      "cast": "Skimming Strike"
     },
     {
+     "custom": "stacked"
+    },
+    {
      "shoot": "stack"
     },
     {
      "pass": "resolved"
+    },
+    {
+     "custom": "settle"
     },
     {
      "shoot": "after"
@@ -828,14 +921,17 @@
    },
    "steps": [
     {
-     "attack": [
+     "custom": "attack-with",
+     "cards": [
       "Bushi Tenderfoot"
      ]
     },
     {
      "seat": 2,
-     "block": [
-      "Wild Cantor"
+     "custom": "block-with",
+     "cards": [
+      "Wild Cantor",
+      "Bushi Tenderfoot"
      ]
     },
     {
@@ -851,10 +947,13 @@
      "pass": "resolved"
     },
     {
+     "custom": "settle"
+    },
+    {
      "shoot": "flipped"
     },
     {
-     "pass": "turn"
+     "custom": "turn-over"
     }
    ],
    "witness": {
@@ -875,16 +974,19 @@
    },
    "steps": [
     {
-     "pass": "turn"
+     "custom": "turn-over"
     },
     {
-     "pass": "turn"
+     "custom": "turn-over"
+    },
+    {
+     "custom": "settle"
     },
     {
      "shoot": "melded"
     },
     {
-     "pass": "turn"
+     "custom": "turn-over"
     }
    ],
    "witness": {
@@ -913,10 +1015,13 @@
      "pass": "resolved"
     },
     {
+     "custom": "settle"
+    },
+    {
      "shoot": "prepared"
     },
     {
-     "pass": "turn"
+     "custom": "turn-over"
     }
    ],
    "witness": {
@@ -946,7 +1051,8 @@
      "cast": "Tormenting Voice"
     },
     {
-     "answer": "Hela"
+     "custom": "answer-any",
+     "pick": "Hela"
     },
     {
      "pass": "resolved"
@@ -957,10 +1063,16 @@
      "contains": "Dark Tutor"
     },
     {
+     "custom": "stacked"
+    },
+    {
      "shoot": "stack"
     },
     {
      "pass": "resolved"
+    },
+    {
+     "custom": "settle"
     },
     {
      "shoot": "after"
@@ -994,10 +1106,13 @@
      "pass": "resolved"
     },
     {
+     "custom": "settle"
+    },
+    {
      "shoot": "on-board"
     },
     {
-     "pass": "turn"
+     "custom": "turn-over"
     }
    ],
    "witness": {
@@ -1028,10 +1143,13 @@
      "pass": "resolved"
     },
     {
+     "custom": "settle"
+    },
+    {
      "shoot": "tapped"
     },
     {
-     "pass": "turn"
+     "custom": "turn-over"
     }
    ],
    "witness": {
@@ -1053,12 +1171,16 @@
    },
    "steps": [
     {
-     "attack": [
+     "custom": "attack-with",
+     "cards": [
       "Patrol Signaler"
      ]
     },
     {
      "activate": "Patrol Signaler"
+    },
+    {
+     "custom": "stacked"
     },
     {
      "shoot": "stack"
@@ -1067,10 +1189,13 @@
      "pass": "resolved"
     },
     {
+     "custom": "settle"
+    },
+    {
      "shoot": "after"
     },
     {
-     "pass": "turn"
+     "custom": "turn-over"
     }
    ],
    "witness": {
@@ -1096,10 +1221,13 @@
      "pass": "resolved"
     },
     {
+     "custom": "settle"
+    },
+    {
      "shoot": "shield"
     },
     {
-     "pass": "turn"
+     "custom": "turn-over"
     }
    ],
    "witness": {
@@ -1130,16 +1258,20 @@
      "activate": "Polukranos, World Eater"
     },
     {
-     "answer": "1"
+     "custom": "answer-any",
+     "pick": "1"
     },
     {
      "pass": "resolved"
     },
     {
+     "custom": "settle"
+    },
+    {
      "shoot": "monstrous"
     },
     {
-     "pass": "turn"
+     "custom": "turn-over"
     }
    ],
    "witness": {
@@ -1168,13 +1300,20 @@
      "cast": "Village Rites"
     },
     {
-     "answer": "first"
+     "custom": "answer-any",
+     "pick": "first"
+    },
+    {
+     "custom": "stacked"
     },
     {
      "shoot": "stack"
     },
     {
      "pass": "resolved"
+    },
+    {
+     "custom": "settle"
     },
     {
      "shoot": "after"
@@ -1204,13 +1343,20 @@
      "cast": "Tormenting Voice"
     },
     {
-     "answer": "first"
+     "custom": "answer-any",
+     "pick": "first"
+    },
+    {
+     "custom": "stacked"
     },
     {
      "shoot": "stack"
     },
     {
      "pass": "resolved"
+    },
+    {
+     "custom": "settle"
     },
     {
      "shoot": "after"
@@ -1233,7 +1379,8 @@
    },
    "steps": [
     {
-     "answer": "first"
+     "custom": "answer-any",
+     "pick": "first"
     },
     {
      "custom": "answer-kind",
@@ -1245,10 +1392,13 @@
      "pass": "resolved"
     },
     {
+     "custom": "settle"
+    },
+    {
      "shoot": "paid"
     },
     {
-     "pass": "turn"
+     "custom": "turn-over"
     }
    ],
    "witness": {
@@ -1283,7 +1433,8 @@
      "cast": "Tormenting Voice"
     },
     {
-     "answer": "Agent of Kotis"
+     "custom": "answer-any",
+     "pick": "Agent of Kotis"
     },
     {
      "pass": "resolved"
@@ -1294,7 +1445,13 @@
      "contains": "Renew"
     },
     {
+     "custom": "pay-asked"
+    },
+    {
      "target": "Grizzly Bears"
+    },
+    {
+     "custom": "stacked"
     },
     {
      "shoot": "stack"
@@ -1303,10 +1460,13 @@
      "pass": "resolved"
     },
     {
+     "custom": "settle"
+    },
+    {
      "shoot": "after"
     },
     {
-     "pass": "turn"
+     "custom": "turn-over"
     }
    ],
    "witness": {
@@ -1336,16 +1496,28 @@
      "pass": "resolved"
     },
     {
+     "custom": "settle"
+    },
+    {
      "shoot": "counters"
     },
     {
      "activate": "Pentad Prism"
     },
     {
+     "custom": "answer-kind",
+     "kind": "confirmPayment",
+     "pick": "first",
+     "moment": "remove-asked"
+    },
+    {
+     "custom": "settle"
+    },
+    {
      "shoot": "removed"
     },
     {
-     "pass": "turn"
+     "custom": "turn-over"
     }
    ],
    "witness": {
@@ -1369,13 +1541,17 @@
      "activate": "Heritage Druid"
     },
     {
-     "answer": "first"
+     "custom": "answer-any",
+     "pick": "first"
+    },
+    {
+     "custom": "settle"
     },
     {
      "shoot": "tapped"
     },
     {
-     "pass": "turn"
+     "custom": "turn-over"
     }
    ],
    "witness": {
@@ -1397,10 +1573,16 @@
      "activate": "Attunement"
     },
     {
+     "custom": "stacked"
+    },
+    {
      "shoot": "stack"
     },
     {
      "pass": "resolved"
+    },
+    {
+     "custom": "settle"
     },
     {
      "shoot": "after"
@@ -1433,13 +1615,20 @@
      "cast": "Living Destiny"
     },
     {
-     "answer": "first"
+     "custom": "answer-any",
+     "pick": "first"
+    },
+    {
+     "custom": "stacked"
     },
     {
      "shoot": "stack"
     },
     {
      "pass": "resolved"
+    },
+    {
+     "custom": "settle"
     },
     {
      "shoot": "after"
@@ -1474,10 +1663,13 @@
      "pass": "resolved"
     },
     {
+     "custom": "settle"
+    },
+    {
      "shoot": "paid"
     },
     {
-     "pass": "turn"
+     "custom": "turn-over"
     }
    ],
    "witness": {
@@ -1499,10 +1691,13 @@
      "activate": "Deranged Assistant"
     },
     {
+     "custom": "settle"
+    },
+    {
      "shoot": "milled"
     },
     {
-     "pass": "turn"
+     "custom": "turn-over"
     }
    ],
    "witness": {
@@ -1526,16 +1721,20 @@
      "contains": "Surveil"
     },
     {
-     "answer": "first"
+     "custom": "answer-any",
+     "pick": "first"
     },
     {
      "pass": "resolved"
     },
     {
+     "custom": "settle"
+    },
+    {
      "shoot": "blighted"
     },
     {
-     "pass": "turn"
+     "custom": "turn-over"
     }
    ],
    "witness": {
@@ -1557,10 +1756,16 @@
      "activate": "Blinking Spirit"
     },
     {
+     "custom": "stacked"
+    },
+    {
      "shoot": "stack"
     },
     {
      "pass": "resolved"
+    },
+    {
+     "custom": "settle"
     },
     {
      "shoot": "after"
@@ -1594,10 +1799,13 @@
      "pass": "resolved"
     },
     {
+     "custom": "settle"
+    },
+    {
      "shoot": "powered-up"
     },
     {
-     "pass": "turn"
+     "custom": "turn-over"
     }
    ],
    "witness": {
@@ -1616,10 +1824,13 @@
    },
    "steps": [
     {
+     "custom": "settle"
+    },
+    {
      "shoot": "on-board"
     },
     {
-     "pass": "turn"
+     "custom": "turn-over"
     }
    ],
    "witness": {
@@ -1638,10 +1849,13 @@
    },
    "steps": [
     {
+     "custom": "settle"
+    },
+    {
      "shoot": "on-board"
     },
     {
-     "pass": "turn"
+     "custom": "turn-over"
     }
    ],
    "witness": {
@@ -1667,14 +1881,20 @@
    "steps": [
     {
      "seat": 2,
-     "attack": [
+     "custom": "attack-with",
+     "cards": [
       "Grizzly Bears"
      ]
     },
     {
-     "block": [
-      "Everdawn Champion"
+     "custom": "block-with",
+     "cards": [
+      "Everdawn Champion",
+      "Grizzly Bears"
      ]
+    },
+    {
+     "custom": "settle"
     },
     {
      "shoot": "blocking"
@@ -1683,10 +1903,13 @@
      "pass": "resolved"
     },
     {
+     "custom": "settle"
+    },
+    {
      "shoot": "after-damage"
     },
     {
-     "pass": "turn"
+     "custom": "turn-over"
     }
    ],
    "witness": {
@@ -1706,7 +1929,8 @@
    },
    "steps": [
     {
-     "attack": [
+     "custom": "attack-with",
+     "cards": [
       "Jackal Familiar",
       "Grizzly Bears"
      ]
@@ -1715,7 +1939,7 @@
      "shoot": "attacking"
     },
     {
-     "pass": "turn"
+     "custom": "turn-over"
     }
    ],
    "witness": {
@@ -1753,13 +1977,16 @@
      "seat": 2
     },
     {
+     "custom": "stacked"
+    },
+    {
      "shoot": "aimed"
     },
     {
      "pass": "resolved"
     },
     {
-     "pass": "turn"
+     "custom": "turn-over"
     }
    ],
    "witness": {
@@ -1806,10 +2033,13 @@
      "pass": "resolved"
     },
     {
+     "custom": "settle"
+    },
+    {
      "shoot": "countered"
     },
     {
-     "pass": "turn"
+     "custom": "turn-over"
     }
    ],
    "witness": {
@@ -1830,7 +2060,8 @@
    },
    "steps": [
     {
-     "attack": [
+     "custom": "attack-with",
+     "cards": [
       "Benalish Hero",
       "Grizzly Bears"
      ]
@@ -1839,7 +2070,7 @@
      "shoot": "attacking"
     },
     {
-     "pass": "turn"
+     "custom": "turn-over"
     }
    ],
    "witness": {
@@ -1865,16 +2096,22 @@
      "cast": "Cuboid Colony"
     },
     {
+     "custom": "stacked"
+    },
+    {
      "shoot": "stack"
     },
     {
      "pass": "resolved"
     },
     {
+     "custom": "settle"
+    },
+    {
      "shoot": "after"
     },
     {
-     "pass": "turn"
+     "custom": "turn-over"
     }
    ],
    "witness": {
@@ -1893,16 +2130,19 @@
    },
    "steps": [
     {
-     "pass": "turn"
+     "custom": "turn-over"
+    },
+    {
+     "custom": "settle"
     },
     {
      "shoot": "phased"
     },
     {
-     "pass": "turn"
+     "custom": "turn-over"
     },
     {
-     "pass": "turn"
+     "custom": "turn-over"
     }
    ],
    "witness": {
@@ -1921,9 +2161,13 @@
    },
    "steps": [
     {
-     "attack": [
+     "custom": "attack-with",
+     "cards": [
       "Akrasan Squire"
      ]
+    },
+    {
+     "custom": "stacked"
     },
     {
      "shoot": "trigger"
@@ -1932,10 +2176,13 @@
      "pass": "resolved"
     },
     {
+     "custom": "settle"
+    },
+    {
      "shoot": "after"
     },
     {
-     "pass": "turn"
+     "custom": "turn-over"
     }
    ],
    "witness": {
@@ -1971,10 +2218,13 @@
      "pass": "resolved"
     },
     {
+     "custom": "settle"
+    },
+    {
      "shoot": "fabricated"
     },
     {
-     "pass": "turn"
+     "custom": "turn-over"
     }
    ],
    "witness": {
@@ -2003,16 +2253,22 @@
      "contains": "ash"
     },
     {
+     "custom": "stacked"
+    },
+    {
      "shoot": "stack"
     },
     {
      "pass": "resolved"
     },
     {
+     "custom": "settle"
+    },
+    {
      "shoot": "after"
     },
     {
-     "pass": "turn"
+     "custom": "turn-over"
     }
    ],
    "witness": {
@@ -2042,16 +2298,23 @@
      "cast": "Burst Lightning"
     },
     {
-     "answer": "first"
+     "custom": "answer-any",
+     "pick": "first"
     },
     {
      "target": "opponent"
+    },
+    {
+     "custom": "stacked"
     },
     {
      "shoot": "stack"
     },
     {
      "pass": "resolved"
+    },
+    {
+     "custom": "settle"
     },
     {
      "shoot": "after"
@@ -2084,19 +2347,28 @@
      "cast": "Reverse Engineer"
     },
     {
-     "answer": "first"
+     "custom": "answer-any",
+     "pick": "first"
     },
     {
-     "answer": "first"
+     "custom": "answer-any",
+     "pick": "first"
     },
     {
-     "answer": "first"
+     "custom": "answer-any",
+     "pick": "first"
+    },
+    {
+     "custom": "stacked"
     },
     {
      "shoot": "stack"
     },
     {
      "pass": "resolved"
+    },
+    {
+     "custom": "settle"
     },
     {
      "shoot": "after"
@@ -2128,19 +2400,26 @@
      "contains": "ycling"
     },
     {
+     "custom": "stacked"
+    },
+    {
      "shoot": "stack"
     },
     {
      "pass": "resolved"
     },
     {
+     "custom": "settle"
+    },
+    {
      "shoot": "after"
     }
    ],
    "witness": {
-    "stack": "stack"
+    "stack": "stack",
+    "hidden": "seat2"
    },
-   "notes": "Islandcycling from the hand."
+   "notes": "Islandcycling from the hand; the search is seat 1's alone."
   },
   {
    "group": "KW-ENTERS",
@@ -2162,10 +2441,13 @@
      "pass": "resolved"
     },
     {
+     "custom": "settle"
+    },
+    {
      "shoot": "on-board"
     },
     {
-     "pass": "turn"
+     "custom": "turn-over"
     }
    ],
    "witness": {
@@ -2194,22 +2476,29 @@
      "contains": "ace down"
     },
     {
+     "custom": "stacked"
+    },
+    {
      "shoot": "stack"
     },
     {
      "pass": "resolved"
     },
     {
+     "custom": "settle"
+    },
+    {
      "shoot": "face-down"
     },
     {
-     "pass": "turn"
+     "custom": "turn-over"
     }
    ],
    "witness": {
-    "question": "chooseSpellAbilityToPlay"
+    "question": "chooseSpellAbilityToPlay",
+    "hidden": "seat2"
    },
-   "notes": "Morph: Willbender cast face down."
+   "notes": "Morph: Willbender cast face down; seat 2 sees only a 2/2 face-down card."
   },
   {
    "group": "KW-COPIES",
@@ -2219,6 +2508,7 @@
      "Bloodbraid Elf"
     ],
     "top": [
+     "Lightning Bolt",
      "Lightning Bolt"
     ],
     "battlefield": [
@@ -2234,10 +2524,12 @@
      "cast": "Bloodbraid Elf"
     },
     {
-     "answer": "first"
+     "custom": "answer-any",
+     "pick": "first"
     },
     {
-     "answer": "first"
+     "custom": "answer-any",
+     "pick": "first"
     },
     {
      "target": "opponent"
@@ -2246,10 +2538,13 @@
      "pass": "resolved"
     },
     {
+     "custom": "settle"
+    },
+    {
      "shoot": "cascaded"
     },
     {
-     "pass": "turn"
+     "custom": "turn-over"
     }
    ],
    "witness": {
@@ -2280,10 +2575,13 @@
      "pass": "resolved"
     },
     {
+     "custom": "settle"
+    },
+    {
      "shoot": "fading"
     },
     {
-     "pass": "turn"
+     "custom": "turn-over"
     }
    ],
    "witness": {
@@ -2302,13 +2600,18 @@
    },
    "steps": [
     {
-     "answer": "first"
+     "custom": "answer-any",
+     "pick": "first",
+     "what": "Leyline of the Void"
+    },
+    {
+     "custom": "settle"
     },
     {
      "shoot": "leyline"
     },
     {
-     "pass": "turn"
+     "custom": "turn-over"
     }
    ],
    "witness": {
@@ -2338,19 +2641,25 @@
      "pass": "resolved"
     },
     {
+     "custom": "settle"
+    },
+    {
      "shoot": "day"
     },
     {
-     "pass": "turn"
+     "custom": "turn-over"
     },
     {
-     "pass": "turn"
+     "custom": "turn-over"
+    },
+    {
+     "custom": "settle"
     },
     {
      "shoot": "night"
     },
     {
-     "pass": "turn"
+     "custom": "turn-over"
     }
    ],
    "witness": {
@@ -2385,16 +2694,20 @@
      "pass": "resolved"
     },
     {
-     "pass": "turn"
+     "custom": "turn-over"
     },
     {
-     "answer": "last"
+     "custom": "answer-any",
+     "pick": "last"
+    },
+    {
+     "custom": "settle"
     },
     {
      "shoot": "kept-tapped"
     },
     {
-     "pass": "turn"
+     "custom": "turn-over"
     }
    ],
    "witness": {
@@ -2423,16 +2736,20 @@
      "cast": "Trusted Forcemage"
     },
     {
-     "answer": "first"
+     "custom": "answer-any",
+     "pick": "first"
     },
     {
      "pass": "resolved"
     },
     {
+     "custom": "settle"
+    },
+    {
      "shoot": "paired"
     },
     {
-     "pass": "turn"
+     "custom": "turn-over"
     }
    ],
    "witness": {
@@ -2461,10 +2778,13 @@
      "pass": "resolved"
     },
     {
+     "custom": "settle"
+    },
+    {
      "shoot": "on-board"
     },
     {
-     "pass": "turn"
+     "custom": "turn-over"
     }
    ],
    "witness": {
@@ -2483,9 +2803,13 @@
    },
    "steps": [
     {
-     "attack": [
+     "custom": "attack-with",
+     "cards": [
       "Soldiers of the Watch"
      ]
+    },
+    {
+     "custom": "stacked"
     },
     {
      "shoot": "trigger"
@@ -2494,10 +2818,13 @@
      "pass": "resolved"
     },
     {
+     "custom": "settle"
+    },
+    {
      "shoot": "after"
     },
     {
-     "pass": "turn"
+     "custom": "turn-over"
     }
    ],
    "witness": {
@@ -2525,10 +2852,13 @@
    },
    "steps": [
     {
+     "custom": "settle"
+    },
+    {
      "shoot": "blessing"
     },
     {
-     "pass": "turn"
+     "custom": "turn-over"
     }
    ],
    "witness": {
@@ -2560,16 +2890,23 @@
      "activate": "Evolving Wilds"
     },
     {
-     "answer": "Panglacial"
+     "custom": "pay-asked"
+    },
+    {
+     "custom": "answer-any",
+     "pick": "Panglacial"
     },
     {
      "pass": "resolved"
     },
     {
+     "custom": "settle"
+    },
+    {
      "shoot": "cast-from-library"
     },
     {
-     "pass": "turn"
+     "custom": "turn-over"
     }
    ],
    "witness": {
