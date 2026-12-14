@@ -134,17 +134,64 @@ export interface StackMove {
    * Nobody can respond." comes from (GameScreen `restingNow`).
    */
   resting?: boolean;
+  /**
+   * Spec 0202 (Decision 70) -- the top of the stack is resolving and asks a
+   * player its question (scry, search, discard...): "You are choosing" on
+   * their screen (`mine`), "<name> is choosing" on the other. Null when
+   * nobody is asked a resolve-time question.
+   */
+  choosing?: Choosing | null;
+}
+
+/** Spec 0202 -- who is answering the resolving stack card's question. */
+export interface Choosing {
+  /** The viewer is the one choosing. */
+  mine: boolean;
+  /** The chooser's name, when it is someone else. */
+  name: string | null;
+}
+
+/** Spec 0202 -- the plaque's words for a choosing player. */
+export const choosingSaid = (choosing: Choosing): string | null =>
+  choosing.mine ? "You are choosing" : choosing.name ? `${choosing.name} is choosing` : null;
+
+/**
+ * Spec 0202 (Decision 70) -- who is choosing for the resolving stack card,
+ * from the facts the side panel reads: the server's "who is being asked"
+ * (`MATCH_ASKING`: a seat, its `doing`, null only for a priority question,
+ * and its `subject`, "stack:N" only for a question asked while that entry
+ * resolves) and, on the asked player's own screen, the question itself
+ * (its `resolving` entry, and not a priority question). Never the board's
+ * priority seat: Forge leaves that on whoever passed last for the whole
+ * resolution. Null when nobody is choosing for a resolving entry.
+ */
+export function whoIsChoosing(
+  viewerSeat: number | null,
+  asking: { seat: number | null; doing?: string | null; subject?: string | null } | null,
+  own: { resolving?: string | null | undefined; priority: boolean } | null,
+  nameOf: (seat: number) => string | null,
+): Choosing | null {
+  if (viewerSeat !== null && own && !own.priority && own.resolving?.startsWith("stack:")) {
+    return { mine: true, name: null };
+  }
+  const seat = asking?.seat ?? null;
+  if (seat === null || !asking?.doing || !asking.subject?.startsWith("stack:")) return null;
+  if (seat === viewerSeat) return { mine: true, name: null };
+  const name = nameOf(seat);
+  return name ? { mine: false, name } : null;
 }
 
 /**
  * Item 6 (E4 a) -- the plaque's second line: "Your turn to respond" (with
  * " · 4" while the countdown runs) or "Pat may respond"; nothing when no
- * one is known to have the move.
+ * one is known to have the move. Spec 0202 -- "You are choosing" / "Pat is
+ * choosing" while the resolving entry's question is out.
  */
 export function moveSaid(move: StackMove | null | undefined): string | null {
   if (!move) return null;
   // Spec 0181b -- never "Pat may respond" while the button says nobody can.
   if (move.resting) return RESTING_WORDS;
+  if (move.choosing) return choosingSaid(move.choosing);
   if (move.mine) {
     return move.countdown !== null
       ? `Your turn to respond · ${move.countdown}`

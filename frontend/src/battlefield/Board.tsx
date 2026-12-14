@@ -10556,9 +10556,15 @@ export function Board({
             </span>
             {moveSaid(stackMove) !== null && (
               <span
-                className={`bf-stack-move${stackMove?.mine && !stackMove.resting ? " bf-stack-move-mine" : ""}`}
+                className={`bf-stack-move${stackMove?.mine && !stackMove.resting && !stackMove.choosing ? " bf-stack-move-mine" : ""}`}
                 data-stack-move={
-                  stackMove?.resting ? "resting" : stackMove?.mine ? "mine" : "theirs"
+                  stackMove?.resting
+                    ? "resting"
+                    : stackMove?.choosing
+                      ? "choosing"
+                      : stackMove?.mine
+                        ? "mine"
+                        : "theirs"
                 }
               >
                 {/* Spec 0181 (owner 2026-12-11) -- the one countdown: the
@@ -10566,6 +10572,7 @@ export function Board({
                     (E0 0.2): only once the front card has landed. */}
                 {stackMove?.mine &&
                   !stackMove.resting &&
+                  !stackMove.choosing &&
                   stackMove.countdown !== null &&
                   clock &&
                   clockMs !== undefined &&

@@ -101,8 +101,8 @@
    "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
-   "defectRef": "G9-B3-D01",
-   "notes": " The recipe plays Mind Rot (picked: Smuggler's Copter)."
+   "defectRef": null,
+   "notes": " The recipe plays Mind Rot (picked: Smuggler's Copter). G9-B3-D01 (the plaque's 'may respond' while the resolving spell's question is out) is fixed by spec 0202 (Decision 70, built on main, not released): the plaque reads 'You are choosing' / '<name> is choosing' from the server's asking message; the rest of this group's evidence holds as seen. Not re-shot: the same plaque code path, held by fixes0202screen.test.tsx (F-0202-A..C) and EF-SCRY's live shots."
   },
   "EF-DISCARD-LOOK": {
    "bg": "BG-089",
@@ -303,8 +303,8 @@
    "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
-   "defectRef": "G9-B3-D01",
-   "notes": " The recipe plays Thirst for Knowledge (picked: Wrench Mind)."
+   "defectRef": null,
+   "notes": " The recipe plays Thirst for Knowledge (picked: Wrench Mind). G9-B3-D01 (the plaque's 'may respond' while the resolving spell's question is out) is fixed by spec 0202 (Decision 70, built on main, not released): the plaque reads 'You are choosing' / '<name> is choosing' from the server's asking message; the rest of this group's evidence holds as seen. Not re-shot: the same plaque code path, held by fixes0202screen.test.tsx (F-0202-A..C) and EF-SCRY's live shots."
   },
   "EF-MILL": {
    "bg": "BG-093",
@@ -523,14 +523,26 @@
       "sha256": "348bdc221c947836ae5bfb48b96aa48b4ef1236288b52396c303515ec4b9a8aa",
       "seat": 2,
       "line": "Seat 2's report 'RudeLeft - Preordain: Scried 2 and put both on the bottom.' with two face-down cards (-> bottom of library): the cards are not named."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/EF-SCRY--p0202-question--seat1.png",
+      "sha256": "8785f6f35aa8ef836ffd2a1f41575a7dfa1586dbef5c7402e36c1155ccc54700",
+      "seat": 1,
+      "line": "Spec 0202, stack C, real clicks: seat 1's Preordain resolving with its 'Scry 2' window open; the plaque under it reads 'Next: your Preordain / You are choosing' (no 'may respond')."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/EF-SCRY--p0202-question--seat2.png",
+      "sha256": "438ec7e2d768b80a0cfbc7768575212253b0a72af4924e575ced49be09d9eb78",
+      "seat": 2,
+      "line": "Spec 0202, same moment on seat 2: side panel 'RudeLeft's move - Making a choice for their Preordain' and the plaque 'Next: RudeLeft's Preordain / RudeLeft is choosing': the two agree."
      }
     ]
    },
    "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
-   "defectRef": "G9-B3-D01",
-   "notes": "The recipe now plays Preordain (scry 2: arrangeForScry, the group's named window). The first three shots are Batch 0's sample, Opt (scry 1: willPutCardOnTop), kept as they were.  The recipe plays Preordain (picked: Opt)."
+   "defectRef": null,
+   "notes": "The recipe now plays Preordain (scry 2: arrangeForScry, the group's named window). The first three shots are Batch 0's sample, Opt (scry 1: willPutCardOnTop), kept as they were.  The recipe plays Preordain (picked: Opt). G9-B3-D01 (the plaque's 'may respond' while the resolving spell's question is out) is fixed by spec 0202 (Decision 70, built on main, not released): the plaque reads 'You are choosing' / '<name> is choosing' from the server's asking message; the rest of this group's evidence holds as seen. Re-shot from both seats on stack C (the two EF-SCRY--p0202-question shots)."
   },
   "EF-SURVEIL": {
    "bg": "BG-097",
@@ -587,8 +599,8 @@
    "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
-   "defectRef": "G9-B3-D01",
-   "notes": " The recipe plays Consider (picked: Thought Erasure)."
+   "defectRef": null,
+   "notes": " The recipe plays Consider (picked: Thought Erasure). G9-B3-D01 (the plaque's 'may respond' while the resolving spell's question is out) is fixed by spec 0202 (Decision 70, built on main, not released): the plaque reads 'You are choosing' / '<name> is choosing' from the server's asking message; the rest of this group's evidence holds as seen. Not re-shot: the same plaque code path, held by fixes0202screen.test.tsx (F-0202-A..C) and EF-SCRY's live shots."
   },
   "EF-REORDER": {
    "bg": "BG-098",
@@ -645,8 +657,8 @@
    "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
-   "defectRef": "G9-B3-D01",
-   "notes": " The recipe plays Ponder (picked: Index)."
+   "defectRef": null,
+   "notes": " The recipe plays Ponder (picked: Index). G9-B3-D01 (the plaque's 'may respond' while the resolving spell's question is out) is fixed by spec 0202 (Decision 70, built on main, not released): the plaque reads 'You are choosing' / '<name> is choosing' from the server's asking message; the rest of this group's evidence holds as seen. Not re-shot: the same plaque code path, held by fixes0202screen.test.tsx (F-0202-A..C) and EF-SCRY's live shots."
   },
   "EF-REVEAL": {
    "bg": "BG-099",
@@ -801,8 +813,8 @@
    "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
-   "defectRef": "G9-B3-D01",
-   "notes": ""
+   "defectRef": null,
+   "notes": " G9-B3-D01 (the plaque's 'may respond' while the resolving spell's question is out) is fixed by spec 0202 (Decision 70, built on main, not released): the plaque reads 'You are choosing' / '<name> is choosing' from the server's asking message; the rest of this group's evidence holds as seen. Not re-shot: the same plaque code path, held by fixes0202screen.test.tsx (F-0202-A..C) and EF-SCRY's live shots."
   },
   "EF-TOKEN": {
    "bg": "BG-102",
@@ -1119,8 +1131,8 @@
    "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
-   "defectRef": "G9-B3-D01",
-   "notes": " The recipe plays Invoke Calamity (picked: Creative Technique)."
+   "defectRef": null,
+   "notes": " The recipe plays Invoke Calamity (picked: Creative Technique). G9-B3-D01 (the plaque's 'may respond' while the resolving spell's question is out) is fixed by spec 0202 (Decision 70, built on main, not released): the plaque reads 'You are choosing' / '<name> is choosing' from the server's asking message; the rest of this group's evidence holds as seen. Not re-shot: the same plaque code path, held by fixes0202screen.test.tsx (F-0202-A..C) and EF-SCRY's live shots."
   },
   "EF-EFFECT": {
    "bg": "BG-109",
@@ -1296,8 +1308,8 @@
    "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
-   "defectRef": "G9-B3-D01",
-   "notes": " The recipe plays Harnessed Lightning (picked: Anafenza, Kin-Tree Spirit)."
+   "defectRef": null,
+   "notes": " The recipe plays Harnessed Lightning (picked: Anafenza, Kin-Tree Spirit). G9-B3-D01 (the plaque's 'may respond' while the resolving spell's question is out) is fixed by spec 0202 (Decision 70, built on main, not released): the plaque reads 'You are choosing' / '<name> is choosing' from the server's asking message; the rest of this group's evidence holds as seen. Not re-shot: the same plaque code path, held by fixes0202screen.test.tsx (F-0202-A..C) and EF-SCRY's live shots."
   },
   "EF-COUNTERS-ALL": {
    "bg": "BG-113",
@@ -1520,8 +1532,8 @@
    "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
-   "defectRef": "G9-B3-D01",
-   "notes": " The recipe plays Grim Affliction (picked: Contagion Clasp). The recipe plays Contagion Clasp (picked: Grim Affliction)."
+   "defectRef": null,
+   "notes": " The recipe plays Grim Affliction (picked: Contagion Clasp). The recipe plays Contagion Clasp (picked: Grim Affliction). G9-B3-D01 (the plaque's 'may respond' while the resolving spell's question is out) is fixed by spec 0202 (Decision 70, built on main, not released): the plaque reads 'You are choosing' / '<name> is choosing' from the server's asking message; the rest of this group's evidence holds as seen. Not re-shot: the same plaque code path, held by fixes0202screen.test.tsx (F-0202-A..C) and EF-SCRY's live shots."
   },
   "EF-TIMETRAVEL": {
    "bg": "BG-118",
@@ -2522,8 +2534,8 @@
    "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
-   "defectRef": "G9-B3-D01",
-   "notes": ""
+   "defectRef": null,
+   "notes": " G9-B3-D01 (the plaque's 'may respond' while the resolving spell's question is out) is fixed by spec 0202 (Decision 70, built on main, not released): the plaque reads 'You are choosing' / '<name> is choosing' from the server's asking message; the rest of this group's evidence holds as seen. Not re-shot: the same plaque code path, held by fixes0202screen.test.tsx (F-0202-A..C) and EF-SCRY's live shots."
   },
   "EF-PERPETUAL": {
    "bg": "BG-148",

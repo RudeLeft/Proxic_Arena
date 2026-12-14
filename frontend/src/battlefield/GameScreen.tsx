@@ -293,6 +293,7 @@ import {
   unblockedPower,
   waitingLine,
 } from "./stops";
+import { whoIsChoosing } from "./stackRead";
 import { groupCopies, zoneNotes, type ZoneName } from "./zoneTray";
 import { OpeningHand, OPENING_KINDS, optionFor } from "./OpeningHand";
 import { KEEP_MS } from "./opening";
@@ -3179,6 +3180,17 @@ export function GameScreen({
                   : null,
               countdown,
               resting: restingNow,
+              // Spec 0202 (Decision 70) -- while the resolving entry asks its
+              // question, who is choosing (the side panel's fact), not who
+              // passed last.
+              choosing: whoIsChoosing(
+                board.spectator ? null : board.seat,
+                game.asking,
+                decision
+                  ? { resolving: decision.resolving, priority: question?.context === "priority" }
+                  : null,
+                (seat) => board.players.find((p) => p.seat === seat)?.name ?? null,
+              ),
             }}
             onFrontArriving={setFrontArriving}
             clockMs={RESPONSE_WINDOW_MS}
