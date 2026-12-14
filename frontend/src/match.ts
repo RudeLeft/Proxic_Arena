@@ -559,7 +559,26 @@ export interface DecisionAbout {
    */
   untap?: boolean;
   kept?: string[];
-  cancel?: "stop" | "cast";
+  cancel?: "stop" | "cast" | "decline";
+  /**
+   * Spec 0203 (Decision 72) -- an attack or block tax (`kind` "tax"):
+   * "attack" or "block", the creature paid for (its name; `card` is its id),
+   * the first source's card ("card:N", the window's picture) and every
+   * source on the battlefield (lit in its controller's colour). `name` is the
+   * source(s), the from-line: "Propaganda and Ghostly Prison".
+   */
+  tax?: "attack" | "block";
+  creature?: string;
+  source?: string;
+  sources?: string[];
+  /**
+   * Spec 0203 (Decision 73) -- paying for an "unless" (`cancel` "decline"):
+   * what the payment keeps from happening to ("Giant Growth", for the title
+   * "Pay {2} for Giant Growth?"; absent when it is no one card), and what
+   * passing does ("Giant Growth is countered.").
+   */
+  unless?: string;
+  decline?: string;
 }
 
 /** What one search matched: the best few, and how many there were. */
@@ -3419,6 +3438,16 @@ function asAbout(value: unknown): DecisionAbout | null {
     ...(pairs["cancel"] === "stop" ? { cancel: "stop" as const } : {}),
     // Spec 0180 -- Cancel at a spell's first "Choose one".
     ...(pairs["cancel"] === "cast" ? { cancel: "cast" as const } : {}),
+    // Spec 0203 -- a tax, and an "unless".
+    ...(pairs["cancel"] === "decline" ? { cancel: "decline" as const } : {}),
+    ...(pairs["tax"] === "attack" || pairs["tax"] === "block" ? { tax: pairs["tax"] } : {}),
+    ...(pairs["creature"] ? { creature: pairs["creature"] } : {}),
+    ...(pairs["source"] ? { source: pairs["source"] } : {}),
+    ...(pairs["sources"]
+      ? { sources: pairs["sources"].split("\n").filter((n) => n.length > 0) }
+      : {}),
+    ...(pairs["unless"] ? { unless: pairs["unless"] } : {}),
+    ...(pairs["decline"] ? { decline: pairs["decline"] } : {}),
   };
 }
 

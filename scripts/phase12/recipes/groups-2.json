@@ -913,10 +913,20 @@
     {
      "custom": "asked",
      "seat": 2,
-     "kind": "applyManaToCost"
+     "kind": "applyManaToCost",
+     "about": {
+      "cancel": "decline",
+      "unless": "Giant Growth",
+      "decline": "Giant Growth is countered."
+     },
+     "contains": "Make Disappear: counter Giant Growth unless its controller pays"
     },
     {
      "seat": 2,
+     "shoot": "question"
+    },
+    {
+     "seat": 1,
      "shoot": "question"
     },
     {
@@ -933,7 +943,7 @@
    "witness": {
     "question": "applyManaToCost"
    },
-   "notes": "Counter target spell unless its controller pays {2}: the opponent's Giant Growth (cast in the caster's turn) is countered unless they pay; they are asked to pay for Make Disappear (casualty declined)."
+   "notes": "Counter target spell unless its controller pays {2}: the opponent's Giant Growth (cast in the caster's turn) is countered unless they pay; they are asked to pay for Make Disappear (casualty declined). Spec 0203 (Decision 73): the payment says what it is for -- the asking spell's sentence, 'Pay {2} for Giant Growth?', and 'Don't pay / Giant Growth is countered.' (the asked step holds the subject's cancel/unless/decline and the prompt)."
   },
   {
    "group": "CH-ANNOUNCE",

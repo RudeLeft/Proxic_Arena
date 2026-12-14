@@ -3163,6 +3163,21 @@ export function GameScreen({
             stackPayLive={owingNow !== null}
             // Spec 0184 (E7 b) -- an activated ability, paid like a spell.
             stackPayCard={payingAbility(owingNow !== null, decision?.about)}
+            // Spec 0203 (Decision 72) -- a tax: its coins at the creature's foot
+            // (the payer's question, or the other player's payment as it flies),
+            // and its source lit.
+            stackPayAt={
+              owingNow !== null && decision?.about?.kind === "tax"
+                ? (decision.about.card ?? null)
+                : owingNow === null && abilityPay?.kind === "tax"
+                  ? abilityPay.for
+                  : null
+            }
+            sourceLight={
+              owingNow !== null && decision?.about?.kind === "tax"
+                ? (decision.about.sources ?? null)
+                : null
+            }
             quietStack={quietStack.current}
             combat={data.combat}
             stack={stackShown}

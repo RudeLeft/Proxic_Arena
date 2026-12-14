@@ -18,9 +18,10 @@
 //   {"custom": "confirm", "label": "<button>"[, "kind": "<question kind>"]}
 //       a confirmation the routine leaves alone (a payment's "Pay", "Top the bid?" No) clicked
 //       by its whole name, any case.
-//   {"custom": "asked", "seat": N, "kind": "<question kind>"[, "label": "<button>"]}
+//   {"custom": "asked", "seat": N, "kind": "<question kind>"[, "label": "<button>"][, "contains": "<words>"]}
 //       true once that seat's page shows a question of that kind (a payment the routine would
-//       otherwise answer before the shot that follows), or a button of that name (any case).
+//       otherwise answer before the shot that follows), or a button of that name (any case);
+//       with "contains" (spec 0203), only once its window says those words.
 //   {"custom": "bid", "n": N}
 //       spec 0201: Pain's Reward's starting bid -- the window reads "Your starting bid", opens
 //       at 0 with "Bid 0 life" and has no Pass; "+" clicked N times, then "Bid N life". Not done
@@ -127,7 +128,12 @@ async function asked(ctx: Ctx, step: Batch2Step): Promise<boolean> {
   const kinds = await page
     .locator(".gs-question[data-kind], .gs-win[data-kind], .gs-your-move[data-kind]")
     .evaluateAll((els) => els.map((e) => e.getAttribute("data-kind") ?? ""));
-  if (kinds.includes(step.kind ?? "")) return true;
+  if (kinds.includes(step.kind ?? "")) {
+    // Spec 0203 -- with "contains", only once a window says those words.
+    if (!step.contains) return true;
+    const said = new RegExp(step.contains.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i");
+    return (await page.locator(".gs-win, .gs-question").filter({ hasText: said }).count()) > 0;
+  }
   // A yes/no window may carry no kind: its button, when the step names one.
   if (!step.label) return false;
   return (await page.getByRole("button", { name: new RegExp(`^${step.label}$`, "i") }).count()) > 0;

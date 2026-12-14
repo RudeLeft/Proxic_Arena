@@ -1313,8 +1313,24 @@
 /* Landed on the stack, its last ball still flying: the pips at the card's
    foot, where the pill was -- spec 0181's plaque is under the card. */
 .bf-pay-ability .bf-stack-owe-word,
-.bf-owe-quiet .bf-stack-owe-word {
+.bf-owe-quiet .bf-stack-owe-word,
+.bf-owe-foot .bf-stack-owe-word {
   display: none;
+}
+/* Spec 0203 (Phase 12 Decision 72, Canvas 25 v2 A) -- a tax's coins at the
+   foot of the creature paid for, centred under it; the window points at the
+   creature beside them. */
+.bf-owe-foot {
+  position: absolute;
+  height: 0;
+  pointer-events: none;
+}
+.bf-owe-foot > .bf-stack-owe {
+  top: calc(var(--card-h) * 0.05);
+  bottom: auto;
+  /* Side by side, as on the canvas: never squeezed to the card's half width. */
+  width: max-content;
+  max-width: none;
 }
 
 /* Spec 0062 -- every symbol of the cost kept, each lit as it is paid (look C):

@@ -21,10 +21,13 @@ The browser half of each is in frontend/e2e/groups-steps-2.ts, by the same name.
     {"custom": "confirm", "label": "<button>"[, "kind": "<question kind>"]}
         the page's confirmation (a payment's "Pay") clicked; the Lab answers it as routine. With
         a kind, the Lab answers that question by the option of that label (any case).
-    {"custom": "asked", "seat": N, "kind": "<question kind>"[, "label": "<button>"]}
+    {"custom": "asked", "seat": N, "kind": "<question kind>"[, "label": "<button>"]
+     [, "about": {"<key>": "<value>", ...}][, "contains": "<words>"]}
         wait until the seat is asked that kind of question (then answered the usual way): the
         moment for a shot of a question the harness answers itself, such as a payment. The label
-        is for the page only (a yes/no window found by its button).
+        is for the page only (a yes/no window found by its button). "about" (Lab, spec 0203):
+        only a question whose subject holds those values ("cancel": "decline"); "contains"
+        (spec 0203): its prompt holds the words (Lab), its window does (page).
     {"custom": "bid", "n": N}
         spec 0201 -- Pain's Reward's starting bid (announceRequirements as the spell resolves):
         answered N only when it is asked as the bid it is -- mandatory (no Pass) and counting
@@ -161,9 +164,19 @@ def name_card(runner, game, frame, step):
 def asked(runner, game, frame, step):
     """Done when the seat is asked a question of this kind (left to the usual answer): the moment a
     shot that follows waits for, when the question is one the harness answers (a payment)."""
-    if frame.get("kind") == step["kind"] and frame["authorisedSeat"] == step.get("seat", 1):
+    if frame.get("kind") == step["kind"] and frame["authorisedSeat"] == step.get("seat", 1) \
+            and says(frame, step):
         return _done_and_hand_on(runner, game, frame, step)
     return _not_mine()
+
+
+def says(frame, step):
+    """Spec 0203 -- the question's subject holds the step's "about" values and its prompt the
+    step's "contains" words (each when given)."""
+    about = frame.get("about") or {}
+    if any(about.get(k) != v for k, v in (step.get("about") or {}).items()):
+        return False
+    return step.get("contains", "").lower() in (frame.get("prompt") or "").lower()
 
 
 def done_targets(runner, game, frame, step):

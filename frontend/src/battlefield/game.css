@@ -926,11 +926,12 @@ button.gs-zone:not(:disabled):hover .gs-zone-art {
   white-space: nowrap;
 }
 /* "Cancel Lightning Bolt" (owner 2026-10-22): a spell's name can be long,
- * so it may take two lines. */
+ * so it may take two lines. Spec 0203 (Canvas 25 v2 A): three, so "Don't
+ * attack with Grizzly Bears" is read whole. */
 .gs-act-cancel .gs-act-word {
   white-space: normal;
   display: -webkit-box;
-  -webkit-line-clamp: 2;
+  -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
 }
 /* Spec 0061, item 3 -- "Discard Elvish Warrior" may take two lines too. */

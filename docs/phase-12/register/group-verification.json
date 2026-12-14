@@ -3,8 +3,8 @@
  "rule": "verified + defect + dispositions + open = groups; verified only with a machine PASS and a seen shot",
  "totals": {
   "groups": 389,
-  "verified": 334,
-  "defect": 11,
+  "verified": 336,
+  "defect": 9,
   "dispositions": 0,
   "open": 44,
   "machinePass": 366,
@@ -39,7 +39,7 @@
    "groups": 60,
    "machinePass": 59,
    "seen": 58,
-   "verified": 53
+   "verified": 54
   },
   "3": {
    "families": [
@@ -64,7 +64,7 @@
    "groups": 67,
    "machinePass": 65,
    "seen": 65,
-   "verified": 59
+   "verified": 60
   },
   "5": {
    "families": [
@@ -96,7 +96,7 @@
    "groups": 28,
    "machinePass": 28,
    "seen": 28,
-   "verified": 23
+   "verified": 24
   },
   "CNT": {
    "groups": 8,
@@ -156,7 +156,7 @@
    "groups": 25,
    "machinePass": 25,
    "seen": 25,
-   "verified": 22
+   "verified": 23
   },
   "SPELL": {
    "groups": 1,
@@ -197,9 +197,9 @@
  },
  "cards": {
   "source": "local/notes/phase-12/register/coverage-register.jsonl",
-  "evidenceDigest": "2506efd030820ff45bc57ab6ec64314a742826462dcbc0147cd90028c487cb49",
+  "evidenceDigest": "55cc783c01f1d0f488c52da8e9be5af9f870dda0db5aa750b6c1d597fcae1bf9",
   "accounted": 33942,
-  "verified": 27041,
+  "verified": 27604,
   "byStatus": {
    "accounted": 33942,
    "excluded": 406,
@@ -1012,11 +1012,11 @@
    "e2e": null,
    "screen": "SEEN",
    "kind": "live",
-   "shots": 2,
+   "shots": 3,
    "representative": "Make Disappear",
-   "disposition": "defect",
+   "disposition": "verified",
    "proposedDisposition": null,
-   "state": "defect"
+   "state": "verified"
   },
   {
    "code": "CH-ANNOUNCE",
@@ -4162,11 +4162,11 @@
    "e2e": null,
    "screen": "SEEN",
    "kind": "live",
-   "shots": 2,
+   "shots": 3,
    "representative": "Propaganda",
-   "disposition": "defect",
+   "disposition": "verified",
    "proposedDisposition": null,
-   "state": "defect"
+   "state": "verified"
   },
   {
    "code": "SA-DAMAGE-RULE",

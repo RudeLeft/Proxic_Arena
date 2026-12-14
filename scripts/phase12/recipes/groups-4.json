@@ -1219,9 +1219,20 @@
     {
      "custom": "asked",
      "kind": "applyManaToCost",
-     "seat": 1
+     "seat": 1,
+     "about": {
+      "name": "Propaganda",
+      "kind": "tax",
+      "tax": "attack",
+      "creature": "Grizzly Bears"
+     },
+     "contains": "Propaganda: pay it, or pass and Grizzly Bears doesn't attack"
     },
     {
+     "shoot": "question"
+    },
+    {
+     "seat": 2,
      "shoot": "question"
     },
     {
@@ -1234,10 +1245,9 @@
     }
    ],
    "witness": {
-    "question": "applyManaToCost",
-    "card": "Grizzly Bears"
+    "question": "applyManaToCost"
    },
-   "notes": "Forge asks the attack cost as a payment about the attacker ('Grizzly Bears attacks: pay its cost'), not payCombatCost."
+   "notes": "Spec 0203 (Decision 72): Propaganda's tax is asked as a payment about Propaganda (its from-line, picture and light), pointing at the attacking Grizzly Bears: 'Pay {2} for Grizzly Bears to attack', 'Propaganda: pay it, or pass and Grizzly Bears doesn't attack.', the coins at the Bears' foot; no ABILITY card. (Before: a payment about the attacker, 'Grizzly Bears attacks: pay its cost', B4-D3.)"
   },
   {
    "group": "SA-DAMAGE-RULE",

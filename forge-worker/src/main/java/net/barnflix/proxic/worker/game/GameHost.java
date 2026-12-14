@@ -519,6 +519,8 @@ public final class GameHost {
         }
         String kind = beingCast ? "cast"
                 : paidFor == null ? "ability"
+                // Spec 0203 -- an attack or block tax: its coins go with the creature.
+                : payingTax(paidFor) ? "tax"
                 : paidFor.isTrigger() ? "trigger"
                 : paidFor.isSpell() ? "spell"
                 : "ability";
@@ -2824,6 +2826,93 @@ public final class GameHost {
             about.addProperty("seen", seen);
         }
         subject = about;
+    }
+
+    /**
+     * Spec 0203 (Decisions 72 and 73) -- a payment Forge asks for on an
+     * ability that does not say what it is for: an attack or block tax (an
+     * empty ability hosted by the creature) or an "unless" paid for another
+     * player's spell. While [sa] is paid, its question's subject is dressed
+     * with [facts]: replaced whole for a tax ([replaces]: the tax's sources,
+     * pointing at the creature), added to for an "unless". Set for the
+     * length of the payment by MatchController; null ends it.
+     */
+    private volatile forge.game.spellability.SpellAbility dressedFor = null;
+    private volatile com.google.gson.JsonObject dress = null;
+    private volatile boolean dressReplaces = false;
+
+    private volatile forge.game.player.Player dressPayer = null;
+
+    void payingAbout(forge.game.spellability.SpellAbility sa, com.google.gson.JsonObject facts, boolean replaces) {
+        payingAbout(sa, facts, replaces, null);
+    }
+
+    /**
+     * As above, [payer] the player paying an "unless": what backing out
+     * gives back is only what they tapped -- the asking spell's own mana
+     * (its caster's lands, on the same ability) is not theirs to untap.
+     */
+    void payingAbout(forge.game.spellability.SpellAbility sa, com.google.gson.JsonObject facts, boolean replaces,
+            forge.game.player.Player payer) {
+        dressedFor = facts == null ? null : sa;
+        dress = sa == null ? null : facts;
+        dressReplaces = replaces;
+        dressPayer = facts == null ? null : payer;
+    }
+
+    /** Spec 0203 -- [paidFor]'s payment is a tax (its payments say `kind` "tax"). */
+    boolean payingTax(forge.game.spellability.SpellAbility paidFor) {
+        return paidFor != null && paidFor == dressedFor && dress != null && dressReplaces;
+    }
+
+    /** Spec 0203 -- dress the subject of [paidFor]'s payment question. Set after offerSubject and offerPurpose. */
+    void dressPayment(forge.game.spellability.SpellAbility paidFor) {
+        com.google.gson.JsonObject facts = dress;
+        if (facts == null || paidFor == null || paidFor != dressedFor) {
+            return;
+        }
+        com.google.gson.JsonObject now = subject;
+        if (dressReplaces || now == null) {
+            com.google.gson.JsonObject about = facts.deepCopy();
+            // What backing out gives back stays the payment's own (spec 0176).
+            if (now != null) {
+                for (String key : new String[] {"untap", "kept"}) {
+                    if (now.has(key)) {
+                        about.add(key, now.get(key).deepCopy());
+                    }
+                }
+            }
+            subject = about;
+            subjectAbility = null;
+            return;
+        }
+        for (java.util.Map.Entry<String, com.google.gson.JsonElement> e : facts.entrySet()) {
+            now.add(e.getKey(), e.getValue().deepCopy());
+        }
+        forge.game.player.Player payer = dressPayer;
+        if (payer != null) {
+            now.remove("untap");
+            now.remove("kept");
+            boolean untap = false;
+            java.util.List<String> kept = new java.util.ArrayList<>();
+            for (forge.game.spellability.SpellAbility paid : paidFor.getRootAbility().getPayingManaAbilities()) {
+                if (paid.getActivatingPlayer() != payer) {
+                    continue;
+                }
+                forge.game.card.Card from = paid.getHostCard();
+                if (paid.isUndoable()) {
+                    untap = true;
+                } else if (from != null && !kept.contains(from.getName())) {
+                    kept.add(from.getName());
+                }
+            }
+            if (untap) {
+                now.addProperty("untap", "true");
+            }
+            if (!kept.isEmpty()) {
+                now.addProperty("kept", String.join("\n", kept));
+            }
+        }
     }
 
     /**

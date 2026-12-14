@@ -749,24 +749,30 @@
     "kind": "live",
     "shots": [
      {
-      "path": "local/notes/phase-12/shots/gate-9-groups/CH-UNLESS-PAY--after--seat1.png",
-      "sha256": "1bf10e98b31be6c4a6a0bbf48c86e9b5f56b544d2e2d5b3d510b999acf0ce107",
-      "seat": 1,
-      "line": "After Pat paid: Grizzly Bears a 5/5 (Giant Growth resolved), one card in each graveyard (Giant Growth, Make Disappear)"
+      "path": "local/notes/phase-12/shots/gate-9-groups/CH-UNLESS-PAY--question--seat2.png",
+      "sha256": "f1a7c3cfe9b0dce46d5b9b5ddbee1a0bb600b0276baff62ef42d2ebca7c619dd",
+      "seat": 2,
+      "line": "Live, Pat paying for RudeLeft's Make Disappear (spec 0203), one Forest already tapped: 'MAKE DISAPPEAR / Pay (1) for Giant Growth?', 'Make Disappear: counter Giant Growth unless its controller pays (2).', no corner picture, the window pointing at Make Disappear's stack card with 'Still to pay' on it; the escape reads 'Don't pay / Giant Growth is countered. What you tapped untaps.'"
      },
      {
-      "path": "local/notes/phase-12/shots/gate-9-groups/CH-UNLESS-PAY--question--seat2.png",
-      "sha256": "2837e0fddb2ff9aedbb157db5e1352ebc91c2145a18fbb4a377939b785812476",
-      "seat": 2,
-      "line": "Pat (Giant Growth on Grizzly Bears, countered by RudeLeft's Make Disappear unless paid): 'MAKE DISAPPEAR / Pay the mana', Still to pay two generic; button wrongly reads 'Cancel Make Disappear ... goes back to your hand' (G9-B2-D06)"
+      "path": "local/notes/phase-12/shots/gate-9-groups/CH-UNLESS-PAY--question--seat1.png",
+      "sha256": "1022e307e62498d8416ef143555f53824085346c98ec4a1dbae888f55233f31a",
+      "seat": 1,
+      "line": "Live, the caster (RudeLeft): no window; 'Pat's move -- Making a choice for your Make Disappear', Make Disappear on the stack over Pat's Giant Growth."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/CH-UNLESS-PAY--after--seat1.png",
+      "sha256": "fdad251b64a233489fe2e0b823e50951d794c928a542df9acfe2e1eb2d78d17e",
+      "seat": 1,
+      "line": "After Pat paid: Giant Growth resolved (turn 2, one card in each graveyard: Giant Growth, Make Disappear)."
      }
     ]
    },
-   "disposition": "defect",
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
-   "defectRef": "G9-B2-D06",
-   "notes": "Paying for the opponent's 'unless you pay' shows 'Cancel Make Disappear - it goes back to your hand' and never says what the payment is for. defects-batch2.md D06."
+   "defectRef": null,
+   "notes": "G9-B2-D06 resolved by spec 0203 (docs/features/0203-paying-says-what-it-is-for.md, Decision 73 first bullet): paying for an opponent's 'unless' says what it is for ('Pay {2} for Giant Growth?', the asking spell's sentence) and its escape says what passing does ('Don't pay / Giant Growth is countered.'). Lab (the asked step holds cancel/unless/decline and the sentence) and real clicks on stack D, both seats."
   },
   "CH-ANNOUNCE": {
    "bg": "BG-046",

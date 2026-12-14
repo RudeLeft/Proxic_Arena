@@ -2,23 +2,23 @@
 
 Made by `scripts/phase12/evidence.py` from `docs/phase-12/register/group-evidence/batch-N.json` (Phase 12 Decisions 8, 66 and 67). Do not edit by hand.
 
-**389 groups:** 334 verified, 11 defects, 0 with an owner's disposition, 44 open. Machine PASS 366 (FAIL 1); seen on screen 354 (320 live, 34 replay).
+**389 groups:** 336 verified, 9 defects, 0 with an owner's disposition, 44 open. Machine PASS 366 (FAIL 1); seen on screen 354 (320 live, 34 replay).
 
-**Cards** (accounted, from the card-to-group register): 27041 of 33942 verified (a card counts only when all its groups are).
+**Cards** (accounted, from the card-to-group register): 27604 of 33942 verified (a card counts only when all its groups are).
 
 | Batch | Families | Stack | Groups | Machine PASS | Seen | Verified |
 |---|---|---|---|---|---|---|
 | 1 | BASE FACE COST SPELL ACT KW | B (8081) | 76 | 76 | 76 | 72 |
-| 2 | TGT CH TR | C (8082) | 60 | 59 | 58 | 53 |
+| 2 | TGT CH TR | C (8082) | 60 | 59 | 58 | 54 |
 | 3 | EF | D (8083) | 76 | 75 | 73 | 70 |
-| 4 | SA RP ST CNT DUR GRANT | E (8084) | 67 | 65 | 65 | 59 |
+| 4 | SA RP ST CNT DUR GRANT | E (8084) | 67 | 65 | 65 | 60 |
 | 5 | ZM ZMALL MECH | B (8081), in turns with batch 1 | 110 | 91 | 82 | 80 |
 
 | Family | Groups | Machine PASS | Seen | Verified |
 |---|---|---|---|---|
 | ACT | 2 | 2 | 2 | 2 |
 | BASE | 18 | 18 | 18 | 17 |
-| CH | 28 | 28 | 28 | 23 |
+| CH | 28 | 28 | 28 | 24 |
 | CNT | 8 | 8 | 8 | 8 |
 | COST | 16 | 16 | 16 | 16 |
 | DUR | 5 | 5 | 5 | 4 |
@@ -28,7 +28,7 @@ Made by `scripts/phase12/evidence.py` from `docs/phase-12/register/group-evidenc
 | KW | 28 | 28 | 28 | 26 |
 | MECH | 36 | 27 | 22 | 20 |
 | RP | 14 | 13 | 13 | 12 |
-| SA | 25 | 25 | 25 | 22 |
+| SA | 25 | 25 | 25 | 23 |
 | SPELL | 1 | 1 | 1 | 1 |
 | ST | 13 | 12 | 12 | 11 |
 | TGT | 10 | 10 | 10 | 10 |
@@ -84,7 +84,7 @@ Made by `scripts/phase12/evidence.py` from `docs/phase-12/register/group-evidenc
 | BG-042 | CH-OPTIONAL | 'You may' on an effect: yes or no as it resolves | 2 | PASS | groups-2 | SEEN (live) | Ebony Fly | verified |  |
 | BG-043 | CH-OPT-TRIGGER | Optional trigger: yes or no | 2 | PASS | groups-2 | SEEN (live) | Curiosity | verified |  |
 | BG-044 | CH-OPT-REPLACE | Optional replacement: apply it or not | 2 | PASS | groups-2 | SEEN (live) | Obstinate Familiar | verified |  |
-| BG-045 | CH-UNLESS-PAY | 'Unless you pay': pay a cost or the effect happens | 2 | PASS | groups-2 | SEEN (live) | Make Disappear | defect |  |
+| BG-045 | CH-UNLESS-PAY | 'Unless you pay': pay a cost or the effect happens | 2 | PASS | groups-2 | SEEN (live) | Make Disappear | verified |  |
 | BG-046 | CH-ANNOUNCE | Announce a number (X, times, targets) before paying | 2 | PASS | groups-2 | SEEN (live) | Taste of Paradise | defect |  |
 | BG-047 | CH-CARD | Choose a card or permanent that is not a target | 2 | PASS | groups-2 | SEEN (live) | Clone | verified |  |
 | BG-048 | CH-COLOR | Choose a colour | 2 | PASS | groups-2 | SEEN (live) | Voice of All | verified |  |
@@ -259,7 +259,7 @@ Made by `scripts/phase12/evidence.py` from `docs/phase-12/register/group-evidenc
 | BG-217 | SA-DECLARES | Another player chooses how your creatures attack or block | 4 | PASS | groups-4 | SEEN (live) | Invasion Plans | verified |  |
 | BG-218 | SA-CANT-COMBAT | Can't attack or block, or limits on who may block or be attacked | 4 | PASS | groups-4 | SEEN (live) | Pacifism | verified |  |
 | BG-219 | SA-MUST-COMBAT | Must attack or must block | 4 | PASS | groups-4 | SEEN (replay) | Dauthi Slayer | verified |  |
-| BG-220 | SA-ATTACK-COST | A cost to attack or block (pay or it can't) | 4 | PASS | groups-4 | SEEN (live) | Propaganda | defect |  |
+| BG-220 | SA-ATTACK-COST | A cost to attack or block (pay or it can't) | 4 | PASS | groups-4 | SEEN (live) | Propaganda | verified |  |
 | BG-221 | SA-DAMAGE-RULE | A rule about combat damage (assigns as though unblocked, toughness as damage, can't be prevented) | 4 | PASS | groups-4 | SEEN (live) | Thorn Elemental | verified |  |
 | BG-222 | SA-COST-CHANGE | Costs more or less to cast or activate | 4 | PASS | groups-4 | SEEN (live) | Goblin Electromancer | verified |  |
 | BG-223 | SA-ALT-COST | Static alternative cost ('you may pay X rather than') | 4 | PASS | groups-4 | SEEN (live) | Fireblast | verified |  |

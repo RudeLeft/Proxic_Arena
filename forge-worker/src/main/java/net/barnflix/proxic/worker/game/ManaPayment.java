@@ -151,6 +151,8 @@ final class ManaPayment {
 
             host.offerSubject(paidFor);
             offerPurpose(paidFor);
+            // Spec 0203 -- a tax or an "unless": what the payment is for.
+            host.dressPayment(paidFor);
             host.offerOwing(toPay.toString());
             // Spec 0183 -- what was tapped for this payment and can be taken
             // back wears the TAP sign, and a click on it takes it back; a
@@ -511,6 +513,7 @@ final class ManaPayment {
             labels.put(id, card.getName() + " · " + ability);
         }
         host.offerSubject(paidFor);
+        host.dressPayment(paidFor);
         String choice =
                 host.gate().ask(
                         actedForSeat,

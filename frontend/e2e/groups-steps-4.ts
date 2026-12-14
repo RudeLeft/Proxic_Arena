@@ -147,7 +147,14 @@ const say: StepHandler = async (ctx: Ctx, step: Step) => {
 const asked: StepHandler = async (ctx: Ctx, step: Step) => {
   const s = step as Batch4Step;
   const page = ctx.pages[s.seat ?? 1];
-  return waitFor(async () => (await askedKind(page)) === s.kind, 4_000, page);
+  // Spec 0203 -- with "contains", only a window that says those words.
+  const says = async () =>
+    !s.contains ||
+    (await page
+      .locator(WINDOW)
+      .filter({ hasText: words(s.contains) })
+      .count()) > 0;
+  return waitFor(async () => (await askedKind(page)) === s.kind && (await says()), 4_000, page);
 };
 
 /** On this page's own move, the act button up (not one held between questions). */

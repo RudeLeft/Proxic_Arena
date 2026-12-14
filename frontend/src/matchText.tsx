@@ -610,7 +610,23 @@ export function cancelWords(about: DecisionAbout | null): { word: string; sub: s
   // Spec 0176 -- what was paid comes first: the act button shows one line
   // (the whole sentence is its tooltip and its spoken name).
   const paid = about.untap || (about.kept ?? []).length > 0;
+  // Spec 0203 (Decision 73) -- paying for an "unless": not paying is a
+  // choice, and the line says what then happens ("Giant Growth is countered.").
+  if (about.cancel === "decline") {
+    const happens = about.decline ?? null;
+    return {
+      word: "Don't pay",
+      sub: happens ? (paid ? `${happens} ${spent}` : happens) : spent,
+    };
+  }
   switch (about.kind) {
+    // Spec 0203 (Decision 72) -- an attack or block tax: passing keeps the
+    // creature out ("Don't attack with Grizzly Bears / Nothing is spent.").
+    case "tax":
+      return {
+        word: `Don't ${about.tax === "block" ? "block" : "attack"} with ${about.creature ?? "it"}`,
+        sub: spent,
+      };
     case "spell":
       return {
         word: `Cancel ${about.name}`,

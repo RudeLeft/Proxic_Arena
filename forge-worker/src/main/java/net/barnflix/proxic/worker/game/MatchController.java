@@ -3580,6 +3580,19 @@ public final class MatchController extends GeneratedControllerBase {
             prompt = "Echo for " + card + ": pay it, or pass and " + card + " is sacrificed.";
         } else if (sa.isKeyword(forge.game.keyword.Keyword.CUMULATIVE_UPKEEP)) {
             prompt = "Cumulative upkeep for " + card + ": pay all of it, or pass and " + card + " is sacrificed.";
+        } else if (sa.hasParam("UnlessCost") && cost.isOnlyManaCost()) {
+            // Spec 0203 (Decision 73) -- an "unless" (Make Disappear, Mana
+            // Leak): the asking ability's sentence, what paying is for, and
+            // what passing does. Mana only: a confirm for another kind of
+            // cost keeps Forge's own "(or: ...)" words, which a prompt drops.
+            PayingFor.Unless unless = PayingFor.unless(sa, cost, player.getView());
+            host.payingAbout(sa, unless.facts(), false, player);
+            try {
+                return forge.game.player.PlaySpellAbility.payCostDuringAbilityResolve(
+                        this, player, cost, sa, unless.line());
+            } finally {
+                host.payingAbout(null, null, false);
+            }
         }
         return forge.game.player.PlaySpellAbility.payCostDuringAbilityResolve(this, player, cost, sa, prompt);
     }
@@ -3595,7 +3608,22 @@ public final class MatchController extends GeneratedControllerBase {
     @Override
     public boolean payCombatCost(forge.game.card.Card card, forge.game.cost.Cost cost, SpellAbility sa, String prompt) {
         String name = ViewerSnapshot.nameFor(card, player.getView());
-        String asked = prompt != null && prompt.contains("blocker")
+        boolean blocks = prompt != null && prompt.contains("blocker");
+        // Spec 0203 (Decision 72) -- a tax (Propaganda, Ghostly Prison, War
+        // Cadence) is not the creature's ability: the window comes from its
+        // source(s), found by Forge's own getAttackCost / getBlockCost loop.
+        List<forge.game.card.Card> sources = PayingFor.taxSources(card, blocks);
+        if (!sources.isEmpty()) {
+            PayingFor.Tax tax = PayingFor.tax(card, sources, blocks, player.getView());
+            host.payingAbout(sa, tax.about(), true);
+            try {
+                return forge.game.player.PlaySpellAbility.payCostDuringAbilityResolve(
+                        this, player, cost, sa, tax.line());
+            } finally {
+                host.payingAbout(null, null, false);
+            }
+        }
+        String asked = blocks
                 ? name + " blocks: pay its cost, or pass and it doesn't block."
                 : name + " attacks: pay its cost, or pass and it doesn't attack.";
         return forge.game.player.PlaySpellAbility.payCostDuringAbilityResolve(this, player, cost, sa, asked);

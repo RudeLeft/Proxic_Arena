@@ -877,6 +877,18 @@ interface BoardBaseProps {
    * spell. Null for anything else (a trigger's payment keeps "Still to pay").
    */
   stackPayCard?: { id: string; name: string; does: string | null } | null;
+  /**
+   * Spec 0203 (Decision 72) -- an attack or block tax: the card being paid
+   * for ("card:N"). Its "Still to pay" coins sit at its foot (spec 0066: the
+   * coins go with their card), not at the stack's next spot.
+   */
+  stackPayAt?: string | null;
+  /**
+   * Spec 0203 (Decision 72) -- the permanents a payment comes from (a tax's
+   * Propaganda), lit as a pointed stack card's source is (Decision 61): gold
+   * when yours, the other player's colour when theirs.
+   */
+  sourceLight?: readonly string[] | null;
   /** The newest damage dealt: played once per `key`. */
   damage?: DamageWave | null;
   /** Spec 0077 -- the round's life and poison changes: played once per `key`. */
@@ -3594,6 +3606,8 @@ export function Board({
   stackPay = null,
   stackPayLive = false,
   stackPayCard = null,
+  stackPayAt = null,
+  sourceLight = null,
   combat,
   stack,
   copying = NO_STACK,
@@ -4035,13 +4049,15 @@ export function Board({
   const lifted = useMemo(() => {
     const out = new Set<string>();
     if (pairPartner && byId.has(pairPartner)) out.add(pairPartner);
+    // Spec 0203 -- a payment's sources (a tax's Propaganda), lit while it is asked.
+    for (const id of sourceLight ?? []) if (byId.has(id)) out.add(id);
     if (pointedOnStack === null) return out;
     const s = (stack ?? []).find((e) => e.id === pointedOnStack);
     if (!s) return out;
     if (s.source) out.add(s.source);
     for (const t of s.targets) if ("object" in t) out.add(t.object);
     return out;
-  }, [stack, pointedOnStack, pairPartner, byId]);
+  }, [stack, pointedOnStack, pairPartner, byId, sourceLight]);
   // Spec 0189 (Decision 61) -- the pointed stack item's source lights in the
   // item's owner's colour, as its stack edge (spec 0181, the same rule for a
   // spectator): red when theirs; yours stays gold.
@@ -4050,6 +4066,17 @@ export function Board({
     const s = (stack ?? []).find((e) => e.id === pointedOnStack);
     return s?.source && s.seat !== undefined && s.seat !== viewerSeat ? s.source : null;
   }, [stack, pointedOnStack, viewerSeat]);
+  // Spec 0203 -- the lit sources the other player controls, in their colour.
+  const sourceTheirs = useMemo(
+    () =>
+      new Set(
+        (sourceLight ?? []).filter((id) => {
+          const seat = byId.get(id)?.seat;
+          return seat !== undefined && seat !== viewerSeat;
+        }),
+      ),
+    [sourceLight, byId, viewerSeat],
+  );
   const act = useMemo(() => {
     const pickOf = (ids: readonly string[]) => ids.find((id) => choosable?.has(id)) ?? ids[0]!;
     return (ids: readonly string[], inHand = false) => {
@@ -4068,7 +4095,9 @@ export function Board({
       const isSelected = ids.some((one) => one === selected);
       const isTargeted = ids.some((one) => targeted.has(one));
       const isLifted = ids.some((one) => lifted.has(one));
-      const liftedTheirsHere = liftedTheirs !== null && ids.includes(liftedTheirs);
+      const liftedTheirsHere =
+        (liftedTheirs !== null && ids.includes(liftedTheirs)) ||
+        ids.some((one) => sourceTheirs.has(one));
       const isChosen = ids.some((one) => chosenTargets?.has(one));
       const isLit = ids.some((one) => lit?.has(one));
       const isPairPointed = pointedPair !== null && ids.includes(pointedPair);
@@ -4150,6 +4179,7 @@ export function Board({
     focusTheirs,
     lifted,
     liftedTheirs,
+    sourceTheirs,
     pointedPair,
     onPick,
     onInspect,
@@ -4627,6 +4657,8 @@ export function Board({
       heldPayCard.current = null;
   }
   const payHeld = heldPayCard.current;
+  // Spec 0203 -- a tax's card, where it is drawn now (none: the stack spot, as before).
+  const payFoot = stackPayAt ? (positions.get(stackPayAt)?.box ?? null) : null;
   const payCard = stackPayCard ?? payHeld?.card ?? null;
   const payUntil = payHeld?.until ?? null;
   useEffect(() => {
@@ -10218,7 +10250,25 @@ export function Board({
             onOpen={onFanMore ? (m) => onFanMore(m.side, m.zone) : undefined}
           />
         ))}
+        {/* Spec 0203 (Decision 72) -- a tax's "still to pay" at the foot of the
+            creature paid for: the coins go with their card (spec 0066). */}
+        {payFoot && !!stackPay && stackPay.length > 0 && (
+          <div
+            key="pay-foot"
+            className="bf-owe-foot"
+            data-pay-for={stackPayAt ?? undefined}
+            style={{
+              left: payFoot.x,
+              top: payFoot.y + payFoot.h,
+              width: payFoot.w,
+              zIndex: LEVEL.stackSplit,
+            }}
+          >
+            <OwePill pips={stackPay} />
+          </div>
+        )}
         {(stack ?? []).length === 0 &&
+          !payFoot &&
           ((stackPayLive && !!stackPay && stackPay.length > 0) ||
             (!!payCard && !!payHeld && payHeld.pips.length > 0)) &&
           (() => {

@@ -462,7 +462,9 @@ payments                  spec 0062: what each payment step paid, the last
                           24, every seat: {n (only grows), seat (who paid),
                           payment (shared by one payment's steps), for
                           "card:N" (the card paid for), kind
-                          cast|spell|ability|trigger, cost? "{2}{B}{B}" (when
+                          cast|spell|ability|trigger|tax (spec 0203: an
+                          attack or block tax, `for` the creature), cost?
+                          "{2}{B}{B}" (when
                           it began), owing? (after this step), mana [{colour
                           W|U|B|R|G|C, shard? "1"|"B"|"B/G"|"B/P" (the symbol
                           it paid), from "card:N"|"pool"|"life"}]}. A spell
@@ -657,6 +659,21 @@ decision.about.then       ability (applyManaToCost): what it is for, after
                           "Pay {R}" ("to cycle Forgotten Cave"), and the
                           line under it ("Then Forgotten Cave goes to your
                           graveyard and you draw a card.")
+decision.about (tax)      spec 0203, an attack or block tax (applyManaToCost):
+                          kind "tax", name the source(s) ("Propaganda and
+                          Ghostly Prison"), tax attack|block, creature (its
+                          name), card and seen the creature ("card:N"),
+                          source (the first source on the battlefield, the
+                          window's picture), sources (every source on the
+                          battlefield, one "card:N" per line, lit), pay ("for
+                          Grizzly Bears to attack"); the prompt is "Propaganda:
+                          pay it, or pass and Grizzly Bears doesn't attack."
+decision.about (unless)   spec 0203, paying for an "unless" (applyManaToCost):
+                          cancel "decline" (the Esc button is "Don't pay"),
+                          unless (what is paid for: "Giant Growth"; absent
+                          when no one card), decline (what passing does:
+                          "Giant Growth is countered."); the prompt is the
+                          asking card's sentence
 decision.owing            on a payment question (applyManaToCost): the mana
                           still due, "{1}{R}"; the buttons no longer repeat
                           it (Phase 9 Amendment 13, item 9)

@@ -106,6 +106,9 @@ function cardOf(board: Snapshot, id: string | null): SnapshotCard | null {
  */
 export function sourceOf(board: Snapshot, decision: Decision): SnapshotCard | null {
   const cards = [...board.hand, ...board.battlefield];
+  // Spec 0203 (Decision 72) -- a tax's window shows its (first) source, by id.
+  const source = decision.about?.source;
+  if (source) return cardOf(board, source);
   const name = decision.about?.name ?? null;
   // Spec 0042: the card being cast first -- a second Sinew Sliver's
   // payment showed the first one, already on the battlefield.
@@ -293,8 +296,15 @@ function OptionButton({
  * due). Null for anything else: a spell's payment stays "Pay the mana".
  */
 export function payTitle(decision: Decision): string | null {
+  if (decision.kind !== "applyManaToCost") return null;
+  // Spec 0203 (Decision 73) -- paying for an "unless" is a question: "Pay
+  // {2} for Giant Growth?" ("Pay {1}?" when it is no one card).
+  if (decision.about?.cancel === "decline") {
+    const owing = decision.owing ? ` ${decision.owing}` : "";
+    return decision.about.unless ? `Pay${owing} for ${decision.about.unless}?` : `Pay${owing}?`;
+  }
   const pay = decision.about?.pay;
-  if (decision.kind !== "applyManaToCost" || !pay) return null;
+  if (!pay) return null;
   return decision.owing ? `Pay ${decision.owing} ${pay}` : `Pay ${pay}`;
 }
 
@@ -582,7 +592,9 @@ export function TableQuestionWindow(props: Common) {
       titleClass="gs-question-title"
       kind={decision.kind}
       picture={
-        source && !beingCast(board, decision, source) ? (
+        // Spec 0203 (Decision 73) -- an "unless" has no corner picture: the
+        // window points at the asking spell's stack card.
+        source && decision.about?.cancel !== "decline" && !beingCast(board, decision, source) ? (
           <Picture card={source} artUrl={artUrl} onInspect={props.onInspect ?? null} />
         ) : null
       }

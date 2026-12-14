@@ -29,7 +29,9 @@ recipe's routine. The browser half has the same names in frontend/e2e/groups-ste
     {"custom": "castOnTurn", "name": "Grizzly Bears", "active": 2}
         Cast from hand only while that seat's turn is on (flash given by another card).
     {"custom": "asked", "kind": "declareBlockers", "seat": 1}
-        Over when that seat is asked that question (answered the routine way).
+        Over when that seat is asked that question (answered the routine way). Spec 0203:
+        with "about": {"<key>": "<value>"} only a question whose subject holds those values
+        (Lab), with "contains" only one whose prompt (Lab) or window (page) holds the words.
     {"custom": "offered", "name": "Grizzly Bears", "contains": "Add one mana"}
         Over when the seat is offered that ability of that permanent (one another card gave it).
     {"custom": "whyNot", "name": "Grizzly Bears", "contains": "can't be cast"}
@@ -120,9 +122,19 @@ def cast_on_turn(runner, game, frame, step):
 
 
 def asked(runner, game, frame, step):
-    if frame.get("kind") == step["kind"] and frame["authorisedSeat"] == step.get("seat", 1):
+    if frame.get("kind") == step["kind"] and frame["authorisedSeat"] == step.get("seat", 1) \
+            and says(frame, step):
         runner.done(step)
     return NOT_MINE
+
+
+def says(frame, step):
+    """Spec 0203 -- the question's subject holds the step's "about" values and its prompt the
+    step's "contains" words (each when given)."""
+    about = frame.get("about") or {}
+    if any(about.get(k) != v for k, v in (step.get("about") or {}).items()):
+        return False
+    return step.get("contains", "").lower() in (frame.get("prompt") or "").lower()
 
 
 def offered(runner, game, frame, step):

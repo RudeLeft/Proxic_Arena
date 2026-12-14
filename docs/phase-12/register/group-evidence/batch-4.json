@@ -1481,7 +1481,7 @@
     "witness": {
      "type": "Q",
      "key": "applyManaToCost",
-     "card": "Grizzly Bears"
+     "card": "Propaganda"
     },
     "ciRun": null,
     "e2e": null
@@ -1491,24 +1491,30 @@
     "kind": "live",
     "shots": [
      {
-      "path": "local/notes/phase-12/shots/gate-9-groups/SA-ATTACK-COST--after--seat1.png",
-      "sha256": "45cb3660ab1449cd9d27d8510ac1129574364dc93a8cd4386e11abc27200cff0",
+      "path": "local/notes/phase-12/shots/gate-9-groups/SA-ATTACK-COST--question--seat1.png",
+      "sha256": "6bc96a0eeaa8ee7e58def526d82a8a81e97148ba131578ed4863f61005930e01",
       "seat": 1,
-      "line": "Cost paid: Grizzly Bears attacked and is tapped, Pat at 18, Propaganda on Pat's side."
+      "line": "Live, RudeLeft attacking with Grizzly Bears under Pat's Propaganda (spec 0203): the window comes from Propaganda -- its small picture, from-line PROPAGANDA, 'Pay (2) for Grizzly Bears to attack', 'Propaganda: pay it, or pass and Grizzly Bears doesn't attack.' -- pointing at the Bears, the two 'still to pay' coins at the Bears' foot, Propaganda lit in Pat's red; the escape reads 'Don't attack with Grizzly Bears / Nothing is spent.'; no ABILITY card."
      },
      {
-      "path": "local/notes/phase-12/shots/gate-9-groups/SA-ATTACK-COST--question--seat1.png",
-      "sha256": "d4ccf0c2a4e4526f2bac0dc0c57b6b080d6f0db3fb29707089d82631566b4463",
+      "path": "local/notes/phase-12/shots/gate-9-groups/SA-ATTACK-COST--question--seat2.png",
+      "sha256": "361d77c18cce445c88fe53cf401acf3e5dc52fbafe40a9f571a020927b93efd4",
+      "seat": 2,
+      "line": "Live, the other seat (Pat, Propaganda's controller): no window; 'RudeLeft's move -- Making a choice for their Grizzly Bears' and the ring on the attacking Bears."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/SA-ATTACK-COST--after--seat1.png",
+      "sha256": "d6f62cda74cfc93d91ad03ea05019e71c4f0e7fd8531a4aa89eb682bd7c1183a",
       "seat": 1,
-      "line": "Grizzly Bears declared attacking under Propaganda; window 'Pay (2) for Grizzly Bears's ability' - 'Grizzly Bears attacks: pay its cost, or pass and it doesn't attack', two generic mana slots; Propaganda is not named (B4-D3)."
+      "line": "Tax paid: Grizzly Bears attacked, Pat at 18, Propaganda on Pat's side."
      }
     ]
    },
-   "disposition": "defect",
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
-   "defectRef": "B4-D3",
-   "notes": ""
+   "defectRef": null,
+   "notes": "B4-D3 resolved by spec 0203 (docs/features/0203-paying-says-what-it-is-for.md, Decision 72): an attack or block tax names its source (from-line, picture, light), says what paying is for and what passing does, with the coins at the creature's foot and no ABILITY card. Lab (witness: the payment question about Propaganda, its line) and real clicks on stack D, both seats."
   },
   "SA-DAMAGE-RULE": {
    "bg": "BG-221",
