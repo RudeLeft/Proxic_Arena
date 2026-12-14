@@ -43,13 +43,13 @@
     "shots": [
      {
       "path": "local/notes/phase-12/shots/gate-9-groups/CNT-P1P1--counter--seat1.png",
-      "sha256": "c31939d7e8e7c358814447baa034f58615ce5303d4dd87d69a0997e6d647f3c9",
+      "sha256": "42b1dfa1ec65f99952a24e905b816141b185f472698428e3487a0e53c32b2b14",
       "seat": 1,
-      "line": "Replayed Lab board: Grizzly Bears shows a green +1/+1 counter badge with 1 and reads 3/3. Replay: the real page's own hand (Battlegrowth still in it) and a question window stay over the pushed board."
+      "line": "Replay: Grizzly Bears 3/3 with the green +1/+1 counter badge '1'; the real page's 'Your move' window covers the card's top half (name hidden)."
      }
     ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -82,11 +82,18 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "replay",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/CNT-M1M1--counter--seat1.png",
+      "sha256": "04e4898b4faf4ee89aa56a5d57b648e9463fee03ed15a42c86de09edcefd0c45",
+      "seat": 1,
+      "line": "Replay: Craw Wurm 5/3 with the red -1/-1 counter badge '1' after Grim Affliction."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -119,11 +126,18 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "replay",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/CNT-PT-OTHER--counter--seat1.png",
+      "sha256": "36c489d5762792eed2225e9c298fbcd18f861be69008a8d0fc611e83fb22f2f0",
+      "seat": 1,
+      "line": "Replay: Grizzly Bears 3/4 with a '+1/+2' counter badge '1' from Armor Thrull."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -156,11 +170,18 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "replay",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/CNT-KEYWORD--counter--seat1.png",
+      "sha256": "1416b2028b6eb3bca7760191cb0430374b16750cf312f83b7ede4f4e0c89b908",
+      "seat": 1,
+      "line": "Replay: Boot Nipper 2/1, summoning sick, with the deathtouch-counter skull sigil."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -193,11 +214,18 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "replay",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/CNT-STUN-SHIELD--counter--seat1.png",
+      "sha256": "fa69f64e7d4d4f59c398b295aecc76af28b3c2bd809fe9198757e930e9a151e3",
+      "seat": 1,
+      "line": "Replay: Craw Wurm 6/4 tapped with the stun counter badge '3' (Impede Momentum)."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -226,11 +254,18 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "replay",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/CNT-PLAYER--energy--seat1.png",
+      "sha256": "3960e53e17cdd12e2e4e93fc6e91e02dea3b2bc99b3e928eda248db81a3e888e",
+      "seat": 1,
+      "line": "Replay: a gold energy medallion '1' in the counter row above RudeLeft's plate after playing Aether Hub."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -263,11 +298,18 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "replay",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/CNT-NAMED--counter--seat1.png",
+      "sha256": "0db51333d9d9274a0716f35bc52b1934977a17dfa6d069bb72467255117a3afe",
+      "seat": 1,
+      "line": "Replay: Gemstone Array with a charge-counter badge '1'."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -296,11 +338,24 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/CNT-ANY--after--seat1.png",
+      "sha256": "86c21193efe619aede557326db964b7bd435727eaf236b9daa2d4e26d25b524b",
+      "seat": 1,
+      "line": "Boot Nipper keeps only its +1/+1 counter (deathtouch counter gone), Thrull Parasite tapped, life 18 after paying 2."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/CNT-ANY--question--seat1.png",
+      "sha256": "a5282a4b66af84cc3663b30deef826448dbe97f22830a412a7831ff916aabf44",
+      "seat": 1,
+      "line": "Thrull Parasite's 'Choose a kind of counter' window offers 'deathtouch counter' and '+1/+1 counter', pointing at Boot Nipper; stack card reads 'Remove a counter fromBoot Nipper.' (missing space, B4-D2)."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -333,11 +388,18 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "replay",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/ST-GOAD--goaded--seat1.png",
+      "sha256": "97fcc30a0185d686825797952724a96267546d7108c686c648e1e0d3cbb1b723",
+      "seat": 1,
+      "line": "Replay: Grizzly Bears with the goaded (crosshair) sigil after Disrupt Decorum."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -370,11 +432,18 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/ST-DETAIN--detained--seat1.png",
+      "sha256": "bb7429d3ad31c99c0c60ac581bfbecf5c046b58f571da6be281de032040f877f",
+      "seat": 1,
+      "line": "Live: Lyev Decree resolved (graveyard 1); the opponent's Grizzly Bears carries the detain sigil (hand-in-hexagon)."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -407,11 +476,18 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "replay",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/ST-ATTR-SUSPECTED--suspected--seat1.png",
+      "sha256": "195bda48915f2f29a2262996884a6dac299a8cb317903a966ea18a87c2d7389f",
+      "seat": 1,
+      "line": "Replay: Person of Interest 2/2 with the suspected sigil, its Detective token beside it."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -477,11 +553,18 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "replay",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/ST-ATTR-PLOTTED--plotted--seat1.png",
+      "sha256": "3ad7f275d378117debeb0845839edd7394f70f0ed159b6e4c0fd77fb6d30967b",
+      "seat": 1,
+      "line": "Replay: Tumbleweed Rising in RudeLeft's exile with the plotted marks; the real page's 'Your move' window sits mid-board."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -514,11 +597,18 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "replay",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/ST-ATTR-SADDLED--saddled--seat1.png",
+      "sha256": "cf6e05a49e167e00a9b474329a39926c876203e4afb92360d144e40701cd33a2",
+      "seat": 1,
+      "line": "Replay: Gilded Ghoda 2/2 with the saddled sigil, the tapped Grizzly Bears that saddled it beside."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -550,11 +640,18 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "replay",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/ST-ATTR-HARNESSED--harnessed--seat1.png",
+      "sha256": "caee7153c0a20e0ac1fc1ecae0d818313d08f97fcb35cd06741c242f6b0dcb5f",
+      "seat": 1,
+      "line": "Replay: The Mind Stone (real picture) tapped with the harnessed (infinity) sigil."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -587,11 +684,18 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "replay",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/ST-ATTR-PREPARED--prepared--seat1.png",
+      "sha256": "0532dfd8e76fcce1cd9479f99e76dae3aad1a27d3c25e011d3e968150fef068a",
+      "seat": 1,
+      "line": "Replay: Studious First-Year (real picture) 1/1 with the prepared (sprout) sigil."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -652,11 +756,18 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "replay",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/ST-MONSTROUS--monstrous--seat1.png",
+      "sha256": "c4ba2e9f70e009286e8a799ed3aa58ae58b7b39e0f22d0c300f0104918117be5",
+      "seat": 1,
+      "line": "Replay: Fleecemane Lion 4/4 with its +1/+1 counter '1' and the monstrous sigil."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -685,11 +796,24 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/ST-EXERT--exerted--seat1.png",
+      "sha256": "9f9c8f122f39f75ac5be7f45fe351c712a44e805e11a378bc714cb8b4a6b7ee4",
+      "seat": 1,
+      "line": "After combat Watchful Naga is tapped (tilted) with the exerted sigil at its lower left; Pat took 2 (18)."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/ST-EXERT--question--seat1.png",
+      "sha256": "6d95494ba6049892f1df999d3c84e5e66fc3c9ec6065bf73909bac4c3e5d5f1b",
+      "seat": 1,
+      "line": "'Exert attackers' window as Watchful Naga attacks (attacking sword sigil on it, '1 attacking' on Pat's plate), explaining an exerted creature doesn't untap next untap step."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -722,11 +846,18 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "replay",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/ST-NO-UNTAP--noUntap--seat1.png",
+      "sha256": "624b6b619e2a5a3b14b2854bbee8c793f09591f34c2869e830106f9bd5574427",
+      "seat": 1,
+      "line": "Replay: Grizzly Bears tapped with the doesn't-untap sigil after Frost Breath."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -759,9 +890,16 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "replay",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/ST-LEAVES-EOT--leaves--seat1.png",
+      "sha256": "7b9f369dfad6c7f1ee662d60b00d571590d779bcd28d3e00f85aad5926191535",
+      "seat": 1,
+      "line": "Replay: Hellspark Elemental (real picture) 3/1 with haste and trample sigils and the hourglass leaves-at-end-of-turn sigil."
+     }
+    ]
    },
    "disposition": "defect",
    "proposedDisposition": "partial-backlog",
@@ -796,11 +934,18 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "replay",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/SA-PT--anthem--seat1.png",
+      "sha256": "2d17d4561034d9964a062a8f351f5b5d0d6578da028940602c1af7d7a8e2743b",
+      "seat": 1,
+      "line": "Replay: Grizzly Bears shown 3/3 under Glorious Anthem; nothing on the Bears names the source."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -833,11 +978,18 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "replay",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/SA-KEYWORD--flying--seat1.png",
+      "sha256": "13c824e12963831a40b6626d03f4e6ced0d7e4de6fe016e991672898ab2ae0bc",
+      "seat": 1,
+      "line": "Replay: Grizzly Bears with the flying sigil carrying the 'given' plus mark (Levitation)."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -899,11 +1051,18 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/SA-TYPE--mountain--seat1.png",
+      "sha256": "8fc416811c6eb127fe09a0fc1fed8558391566888dd0d4ed3262b069f692d6e9",
+      "seat": 1,
+      "line": "With Blood Moon out, Tropical Island's type line reads 'Land - Mountain' and its mana icon is red."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -932,11 +1091,18 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "replay",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/SA-LOSE-ALL--humbled--seat1.png",
+      "sha256": "ed753532c48c69c8bfd846f26fb842576e7605c734c39d24c1ce38e543e6929e",
+      "seat": 1,
+      "line": "Replay: Serra Angel shown 1/1 under Humility (real picture) with a single sigil and no flying or vigilance sigils."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -965,11 +1131,24 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/SA-MAYPLAY--after--seat1.png",
+      "sha256": "dfcf148f37b67ce761674de617aa3a733c42706f8fd64a598692478e214f4791",
+      "seat": 1,
+      "line": "Not the group's moment: seat 1 went second and drew the dealt Grizzly Bears, so the Bears cast here come from hand ('Pay the mana'); the may-play is shown in the 'offered' shot."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/SA-MAYPLAY--offered--seat1.png",
+      "sha256": "240c4dfacf32f9549fafcfd517e4316e0e29e65561446bea4f0f8c910af6204c",
+      "seat": 1,
+      "line": "Future Sight on the battlefield, the library's top card (Island) shown face up on the library, and 'Everything you can do' lists 'Island - no cost - Play this land from the top of your library (Future Sight)'."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -998,15 +1177,22 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "replay",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/SA-PLAYER--hexproof--seat1.png",
+      "sha256": "1b2aa5e70cd212c123040ca9e9598c322a08966a081b168db70e98b1ba2a2bab",
+      "seat": 1,
+      "line": "Replay: the player hexproof shield sigil on RudeLeft's plate (Leyline of Sanctity)."
+     }
+    ]
    },
    "disposition": null,
    "proposedDisposition": "partial-backlog",
    "decisionRef": null,
    "defectRef": null,
-   "notes": "The recipe plays Leyline of Sanctity (picked: Dryad of the Ilysian Grove). Proposed partial-backlog: the player keywords hexproof, shroud and protection are sent and shown since spec 0185 (Leyline of Sanctity witnessed); extra land plays and hand-size changes (Dryad of the Ilysian Grove, Reliquary Tower) are still not shown."
+   "notes": "The recipe plays Leyline of Sanctity (picked: Dryad of the Ilysian Grove). Proposed partial-backlog: the player keywords hexproof, shroud and protection are sent and shown since spec 0185 (Leyline of Sanctity witnessed); extra land plays and hand-size changes (Dryad of the Ilysian Grove, Reliquary Tower) are still not shown. Not verified: only the hexproof player status is shown; the plan's partial-backlog stands."
   },
   "SA-CONTROL": {
    "bg": "BG-214",
@@ -1035,11 +1221,18 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "replay",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/SA-CONTROL--controlled--seat1.png",
+      "sha256": "3b2a162a6478a47a19ec4104da537664c80cbc0fab012206454d2ea4c48e3ae5",
+      "seat": 1,
+      "line": "Replay: Pat's Grizzly Bears on RudeLeft's side with Control Magic attached and the borrowed (arrows) sigil, summoning sick."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -1068,11 +1261,18 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "replay",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/SA-CDA--goyf--seat1.png",
+      "sha256": "1267aa23d779dccebbc022933d614933cdd6d29c3920f77bf4cde1208a607139",
+      "seat": 1,
+      "line": "Replay: Tarmogoyf shown 1/2 with Shock in a graveyard (an instant)."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -1138,11 +1338,18 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/SA-DECLARES--question--seat1.png",
+      "sha256": "0827214c679076eb5b28b368314d9c0c55861e987eb2d4dd14604386c0b7669e",
+      "seat": 1,
+      "line": "Invasion Plans out; on RudeLeft's own turn, with Grizzly Bears attacking, RudeLeft is the one asked 'No blocks - Choose blockers, then what they block', Pat's Hill Giant lit as the blocker to pick (Invasion Plans itself not named)."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -1175,11 +1382,18 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/SA-CANT-COMBAT--pacified--seat1.png",
+      "sha256": "eacb18852254b0c749e7de03c3b5427368b51be87310d946bce22f4abc135ece",
+      "seat": 1,
+      "line": "Pat's Grizzly Bears with Pacifism attached (its strip at the Bears' right edge) and the can't-attack/can't-block sigil on the Bears, in Pat's own turn 3."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -1212,11 +1426,18 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "replay",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/SA-MUST-COMBAT--mustAttack--seat1.png",
+      "sha256": "5315e9749596e3373e1dc2384be6fcf49c4a31a908793c21323683a1837e4dba",
+      "seat": 1,
+      "line": "Replay: Dauthi Slayer (real picture) with the shadow sigil and the must-attack sigil."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -1245,14 +1466,27 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/SA-ATTACK-COST--after--seat1.png",
+      "sha256": "45cb3660ab1449cd9d27d8510ac1129574364dc93a8cd4386e11abc27200cff0",
+      "seat": 1,
+      "line": "Cost paid: Grizzly Bears attacked and is tapped, Pat at 18, Propaganda on Pat's side."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/SA-ATTACK-COST--question--seat1.png",
+      "sha256": "d4ccf0c2a4e4526f2bac0dc0c57b6b080d6f0db3fb29707089d82631566b4463",
+      "seat": 1,
+      "line": "Grizzly Bears declared attacking under Propaganda; window 'Pay (2) for Grizzly Bears's ability' - 'Grizzly Bears attacks: pay its cost, or pass and it doesn't attack', two generic mana slots; Propaganda is not named (B4-D3)."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "defect",
    "proposedDisposition": null,
    "decisionRef": null,
-   "defectRef": null,
+   "defectRef": "B4-D3",
    "notes": ""
   },
   "SA-DAMAGE-RULE": {
@@ -1278,11 +1512,24 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/SA-DAMAGE-RULE--after--seat1.png",
+      "sha256": "fc01e9b09c9ab81852783a046bd48bdceb9c156a46abd7b2037d7273bcca99c9",
+      "seat": 1,
+      "line": "Yes chosen: Pat took all 7 (life 13) and Grizzly Bears survived the combat."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/SA-DAMAGE-RULE--question--seat1.png",
+      "sha256": "a124f98bbf4e5c447e107a8a0ca1aa4f04e5bd9c0d729f0021dd29524d045334",
+      "seat": 1,
+      "line": "Thorn Elemental attacking, blocked by Grizzly Bears (shield sigils, Bears facing it); RudeLeft is asked 'Do you want to assign its combat damage as though it weren't blocked?' with No / Yes (the card is not named in the window)."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -1311,11 +1558,24 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/SA-COST-CHANGE--after--seat1.png",
+      "sha256": "a6448f6b754ba52b4aaf9948cc2e31c5eab88bffef0083172219d6e713ba25c1",
+      "seat": 1,
+      "line": "Divination resolved: graveyard 1, library 86 to 84 (two cards drawn), Goblin Electromancer still on the battlefield."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/SA-COST-CHANGE--paying--seat1.png",
+      "sha256": "9531ffcfc0ceb55814ffd8b0735a1164237e58315b633ece367dfcd4f84b198d",
+      "seat": 1,
+      "line": "Goblin Electromancer on the battlefield; 'Pay the mana' for Divination shows two mana slots, one generic and one blue ({1}{U}, one less than its printed {2}{U})."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -1344,11 +1604,24 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/SA-ALT-COST--after--seat1.png",
+      "sha256": "eb03270ca58a12f613e4992473acd87f660b208cc2e91c9edcda808459e6d643",
+      "seat": 1,
+      "line": "Fireblast cast for its alternative cost: both Mountains gone, graveyard 3, Pat at 16."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/SA-ALT-COST--offered--seat1.png",
+      "sha256": "ec3d4893b77c0b4004bb5b77ad967df867223a62ee74c67b1d1abb1104861643",
+      "seat": 1,
+      "line": "'Everything you can do' lists Fireblast twice: dimmed {4}{R}{R} 'deals 4 damage to any target' (not enough mana) and 'Sacrifice two Mountains instead of paying {4}{R}{R}'."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -1377,11 +1650,24 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/SA-OPT-COST--after--seat1.png",
+      "sha256": "ccc143c4ad7625b013aec28b5936af7c374f832edaef1263591a6aae88344232",
+      "seat": 1,
+      "line": "Optional cost paid: Scaleguard Sentinels enters 3/4 with a +1/+1 counter; the revealed Shivan Dragon in hand carries the 'seen' eye mark."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/SA-OPT-COST--question--seat1.png",
+      "sha256": "6b1a770dfb2ce5d7b1f5d2337e55fda4e017caad9536cafc1b1dfcae68cc4c84",
+      "seat": 1,
+      "line": "Casting Scaleguard Sentinels asks 'Reveal a Dragon card from your hand?' - 'Pay any optional costs for Scaleguard Sentinels?' with the option 'Reveal a Dragon card from your hand' and No."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -1410,11 +1696,18 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/SA-CANT-CAST--why--seat1.png",
+      "sha256": "756f606f41159f02e6b9933f2396785092b4f8a561a718f285f33e56e7d1d7e5",
+      "seat": 1,
+      "line": "Steel Golem (3/4 artifact creature) on the battlefield; the Grizzly Bears in hand, clicked in main 1 with three Forests untapped, says 'Not now. It can't be cast right now.' (generic, Steel Golem not named)."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -1443,11 +1736,24 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/SA-FLASH--after--seat1.png",
+      "sha256": "a8ab2f36540276ddd442f46e9a22e9ebe83a28c1992740d6e8768e8c4c054aab",
+      "seat": 1,
+      "line": "Grizzly Bears on seat 1's table (summoning-sick zzz) during the opponent's turn 2 cleanup."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/SA-FLASH--flashed--seat1.png",
+      "sha256": "eb63e064ce83682f5424b9ce8bd02ab5e5d463f8a09decf1689d5046fe04feea",
+      "seat": 1,
+      "line": "Live: on the opponent's END step seat 1 casts Grizzly Bears (flash from Vedalken Orrery); the 'Pay the mana' window names Grizzly Bears."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -1476,15 +1782,28 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/SA-TARGET-RULE--after--seat1.png",
+      "sha256": "8ac17d54aa4ce5702b4dc67f9b1c30df95e9ebb3739c5f1c2ad7829335b16387",
+      "seat": 1,
+      "line": "Standard Bearer chosen and gone (Pat's graveyard 1); Grizzly Bears untouched."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/SA-TARGET-RULE--question--seat1.png",
+      "sha256": "351fc6acd84ca4fd43bbe070ca1e63c0b9841f38627d469f7bc77abc2c96e129",
+      "seat": 1,
+      "line": "Shock 'Deal 2 damage - Choose any target' with Pat's Standard Bearer and Grizzly Bears both lit as targets: nothing marks the flagbearer rule, and the Bears are offered too (the worker's options list all four targets)."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "defect",
    "proposedDisposition": null,
    "decisionRef": null,
-   "defectRef": null,
-   "notes": ""
+   "defectRef": "B4-D4",
+   "notes": "Not verified: the flagbearer rule is neither shown nor enforced (B4-D4)."
   },
   "SA-PLAYER-LIFE": {
    "bg": "BG-228",
@@ -1509,11 +1828,18 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "replay",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/SA-PLAYER-LIFE--lifeLocked--seat1.png",
+      "sha256": "a66390bb6807285764a92acbd622d822d6ab42d399bc02c2cb1c95b377373a70",
+      "seat": 1,
+      "line": "Replay: the life-can't-change sigil on RudeLeft's plate (Platinum Emperion)."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -1542,11 +1868,18 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/SA-CANT-ACTION--noCounter--seat1.png",
+      "sha256": "1f8a75637a272ae9e34768d55611a440287b912a801cc887c459bda6a8af863e",
+      "seat": 1,
+      "line": "Battlegrowth resolved (graveyard 1) but Grizzly Bears has no +1/+1 counter badge, with Solemnity on the table."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -1575,11 +1908,18 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/SA-MANA-RULE--kept--seat1.png",
+      "sha256": "13eb587a216dedff17492fe5081e48b35679d2a9aff628af7d08fb9da895f9ba",
+      "seat": 1,
+      "line": "Upwelling out; in the opponent's turn 2 cleanup RudeLeft's mana pool row above the plate still shows one green mana, made from the tapped Forest in turn 1."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -1612,12 +1952,19 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "replay",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/SA-RULE-CHANGE--twoLegends--seat1.png",
+      "sha256": "159a50c7e49f9d22ce26a258d582e75edff73dd491b04638e599c712d42a221b",
+      "seat": 1,
+      "line": "Replay: two Bruvac the Grandiloquent in one pile (x2 badge), each 3/6 with Mirror Box's +1/+1; no legend rule applied."
+     }
+    ]
    },
-   "disposition": null,
-   "proposedDisposition": "indirect-showable",
+   "disposition": "verified",
+   "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
    "notes": "Recipe played and witnessed: two copies of a legend stay (Mirror Box), each with Mirror Box's +1/+1 named. The indirect-showable proposal stands for the owner."
@@ -1649,11 +1996,18 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/RP-ETB--tapped--seat1.png",
+      "sha256": "63d79031640c53bfc75498e836e202d227e0b9092f7604af879ead7478f119de",
+      "seat": 1,
+      "line": "Diregraf Ghoul cast by RudeLeft lies tapped (tilted) with the summoning-sick zzz, still tapped in Pat's following turn: it entered tapped."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -1682,11 +2036,18 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/RP-MOVE-ELSE--exiled--seat1.png",
+      "sha256": "4692ecaf4d0d81775842bb1777b141f8494650cf6cc6ffa8eae88b9f23e77f0d",
+      "seat": 1,
+      "line": "With Rest in Peace out, Shock and the killed Grizzly Bears went to exile (both Exile counts 1, both Graveyards 0)."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -1752,11 +2113,18 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "replay",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/RP-UNTAP--noUntap--seat1.png",
+      "sha256": "481b5fed309b48b3cb85e1f6c856379c16f6bbedba282fb0e9071e670acf811e",
+      "seat": 1,
+      "line": "Replay: Hill Giant attacking and tapped with the doesn't-untap sigil under Meekstone."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -1785,11 +2153,18 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/RP-CANT-COUNTER--stack--seat1.png",
+      "sha256": "effb046c23b99d82f236c5d0744a7839db70ac2cbc19f6500002b8927073c064",
+      "seat": 1,
+      "line": "Abrupt Decay (real picture) on the stack 'yours -> Grizzly Bears', Pat may respond; the gold can't-be-countered seal (spec 0083) sits on the card, over the left of its rules text."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -1818,11 +2193,18 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/RP-DRAW--drew--seat1.png",
+      "sha256": "b5755fb95ce22e31ab145a063672668e0dc82ff1c191e48d452debc0c94cc7ed",
+      "seat": 1,
+      "line": "Teferi's Ageless Insight out; Divination resolved (graveyard 1), RudeLeft's library 81 against Pat's 90 and eleven cards in hand: the draws came in doubled, but nothing on screen names the replacement."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -1855,11 +2237,18 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "replay",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/RP-COUNTERS--doubled--seat1.png",
+      "sha256": "59463ff9a05d7b365ddf3a276d121740f9633199baba333bae7d874ce69475c2",
+      "seat": 1,
+      "line": "Replay: Grizzly Bears 4/4 with the +1/+1 counter badge '2' from one Battlegrowth under Doubling Season."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -1888,11 +2277,18 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/RP-TOKEN--tokens--seat1.png",
+      "sha256": "6e356e60e2913cc4ab82ee1eb6ab09d926a88c30c366e33101f7d9a7679f8087",
+      "seat": 1,
+      "line": "Raise the Alarm under Parallel Lives: one Soldier Token stack with a x4 badge (2 doubled to 4)."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -1921,11 +2317,18 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "replay",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/RP-GAME-END--cantLose--seat1.png",
+      "sha256": "2fcdea19a172465a598cd821b05dc83ed57c48ba25850ceac304d169c29f63f2",
+      "seat": 1,
+      "line": "Replay: the can't-lose (padlock) sigil on RudeLeft's plate (Platinum Angel)."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -1954,11 +2357,18 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/RP-LIFE--lost--seat1.png",
+      "sha256": "edca582364670ace7ebdd369b8e55392f6655a04eb53ba8295b5c32bd9ff3435",
+      "seat": 1,
+      "line": "Natural Spring under Rain of Gore: seat 1's life is 12 (the 8 gain became a loss)."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -1987,15 +2397,22 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "replay",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/RP-TURN--skipped--seat1.png",
+      "sha256": "7f40d57a2467a59d41f0149d936b73334d16c2df333bc354f32aca1dbb9edc11",
+      "seat": 1,
+      "line": "Replay: turn 3 at the draw step with Eon Hub out; nothing on screen says the upkeep was skipped."
+     }
+    ]
    },
    "disposition": null,
    "proposedDisposition": "partial-backlog",
    "decisionRef": null,
    "defectRef": null,
-   "notes": "Proposed partial-backlog: the skip happens (no board is ever in an upkeep under Eon Hub, turns 2-3) but nothing on screen says so; the register's SKIP report is not sent."
+   "notes": "Proposed partial-backlog: the skip happens (no board is ever in an upkeep under Eon Hub, turns 2-3) but nothing on screen says so; the register's SKIP report is not sent. Not verified: nothing on screen says the upkeep was skipped."
   },
   "RP-MANA": {
    "bg": "BG-243",
@@ -2020,11 +2437,18 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/RP-MANA--doubled--seat1.png",
+      "sha256": "dc14b7efda6396cc5080cdf63faad74bd380dda13b9a22a9f4e51c26bab52885",
+      "seat": 1,
+      "line": "Live: one Forest tapped (tilted) under Mana Reflection and the mana pool bar shows green 2."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -2053,11 +2477,18 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/RP-ACTION--milled--seat1.png",
+      "sha256": "878071c9e677b4d78889a87e3957412a9e65c2028f9cd956bbf9f6c93328d17e",
+      "seat": 1,
+      "line": "Thought Scour with Bruvac out: the opponent's graveyard shows 4 and library 86 (mill 2 doubled to 4)."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -2118,11 +2549,18 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "replay",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/DUR-TURN--pumped--seat1.png",
+      "sha256": "ea011155c7a073f2e6f243f80de3b2185525d8efeb7cfa9bbbef6bb9594c931a",
+      "seat": 1,
+      "line": "Replay: Grizzly Bears 5/2 with the first-strike sigil marked as given (Sure Strike)."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -2151,12 +2589,19 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/DUR-NEXT-TURN--exiled--seat1.png",
+      "sha256": "f747d28cbaef2fcd0e44f6f5e84b4f1cd6333a42e02a374307c0854dba3e3060",
+      "seat": 1,
+      "line": "After Light Up the Stage: Exile 2 highlighted, the two exiled cards (Control Magic, Humility) beside it with the blue playable mark."
+     }
+    ]
    },
-   "disposition": null,
-   "proposedDisposition": "indirect-showable",
+   "disposition": "verified",
+   "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
    "notes": "Recipe played and witnessed: the exiled cards are shown playable from the exile pile. The indirect-showable proposal stands for the owner."
@@ -2188,12 +2633,19 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "replay",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/DUR-COMBAT--goblin--seat1.png",
+      "sha256": "565457debb50450ce30b0ce358544a48e804f2d2994ba993e6d9850763654135",
+      "seat": 1,
+      "line": "Replay: Legion Warboss's Goblin token 1/1 with the haste and must-attack sigils."
+     }
+    ]
    },
-   "disposition": null,
-   "proposedDisposition": "indirect-showable",
+   "disposition": "verified",
+   "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
    "notes": "Recipe played and witnessed: Legion Warboss's goblin carries the must-attack sigil for the combat. The indirect-showable proposal stands for the owner."
@@ -2221,12 +2673,19 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/DUR-WHILE--held--seat1.png",
+      "sha256": "5898747773b4ca2bf0f5455f1e6598a3acf25d2634a36bb647a4df46d168db1a",
+      "seat": 1,
+      "line": "Temporary Lockdown on RudeLeft's side with Pat's exiled Grizzly Bears held behind it (its name strip at the card's right edge); Pat's exile 1. (Leyline of Sanctity, started from the opening hand, puts the hexproof sigil on RudeLeft's plate.)"
+     }
+    ]
    },
-   "disposition": null,
-   "proposedDisposition": "indirect-showable",
+   "disposition": "verified",
+   "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
    "notes": "Recipe played and witnessed: Temporary Lockdown holds the exiled Bears. The indirect-showable proposal stands for the owner."
@@ -2254,15 +2713,22 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/DUR-PERMANENT--bent--seat1.png",
+      "sha256": "3d4b71f3eeaddbc30f1eaf6cc875bfae6bd740a75c3abb88ce1b0ba6b35b1d43",
+      "seat": 1,
+      "line": "Mind Bend resolved on Craw Wurm; the Wurm has no colour or land words, so nothing on the board shows a change or its permanent duration."
+     }
+    ]
    },
    "disposition": null,
    "proposedDisposition": "indirect-showable",
    "decisionRef": null,
    "defectRef": null,
-   "notes": "Recipe played and witnessed: Mind Bend's lasting change is played; nothing says how long. The indirect-showable proposal stands for the owner."
+   "notes": "Recipe played and witnessed: Mind Bend's lasting change is played; nothing says how long. The indirect-showable proposal stands for the owner. Not verified: nothing on the board shows Mind Bend's change or that it lasts."
   },
   "GRANT-KW-TEMP": {
    "bg": "BG-279",
@@ -2291,11 +2757,18 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "replay",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/GRANT-KW-TEMP--flying--seat1.png",
+      "sha256": "4a8d09e57423f1841ec8c7ea6e897aa16f089961541dc6edd3d8b140c75871ba",
+      "seat": 1,
+      "line": "Replay: Grizzly Bears with the flying sigil marked as given (Jump)."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -2328,11 +2801,18 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "replay",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/GRANT-KW-STATIC--vigilance--seat1.png",
+      "sha256": "ffbc40a8192c0ed85d09494eb9be5af4601eb61ffca65ff919e478f777b4e94c",
+      "seat": 1,
+      "line": "Replay: Grizzly Bears with the vigilance (eye) sigil and its 'given' plus mark (Brave the Sands)."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,

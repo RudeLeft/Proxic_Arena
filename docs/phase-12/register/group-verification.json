@@ -3,15 +3,15 @@
  "rule": "verified + defect + dispositions + open = groups; verified only with a machine PASS and a seen shot",
  "totals": {
   "groups": 389,
-  "verified": 0,
-  "defect": 1,
+  "verified": 55,
+  "defect": 3,
   "dispositions": 0,
-  "open": 388,
+  "open": 331,
   "machinePass": 144,
   "machineFail": 0,
-  "seen": 3,
-  "seenLive": 2,
-  "seenReplay": 1
+  "seen": 63,
+  "seenLive": 30,
+  "seenReplay": 33
  },
  "byBatch": {
   "1": {
@@ -63,8 +63,8 @@
    "stack": "E (8084)",
    "groups": 67,
    "machinePass": 65,
-   "seen": 1,
-   "verified": 0
+   "seen": 61,
+   "verified": 55
   },
   "5": {
    "families": [
@@ -101,8 +101,8 @@
   "CNT": {
    "groups": 8,
    "machinePass": 8,
-   "seen": 1,
-   "verified": 0
+   "seen": 8,
+   "verified": 8
   },
   "COST": {
    "groups": 16,
@@ -113,8 +113,8 @@
   "DUR": {
    "groups": 5,
    "machinePass": 5,
-   "seen": 0,
-   "verified": 0
+   "seen": 5,
+   "verified": 4
   },
   "EF": {
    "groups": 76,
@@ -131,8 +131,8 @@
   "GRANT": {
    "groups": 2,
    "machinePass": 2,
-   "seen": 0,
-   "verified": 0
+   "seen": 2,
+   "verified": 2
   },
   "KW": {
    "groups": 28,
@@ -149,14 +149,14 @@
   "RP": {
    "groups": 14,
    "machinePass": 13,
-   "seen": 0,
-   "verified": 0
+   "seen": 12,
+   "verified": 11
   },
   "SA": {
    "groups": 25,
    "machinePass": 25,
-   "seen": 0,
-   "verified": 0
+   "seen": 23,
+   "verified": 20
   },
   "SPELL": {
    "groups": 1,
@@ -167,8 +167,8 @@
   "ST": {
    "groups": 13,
    "machinePass": 12,
-   "seen": 0,
-   "verified": 0
+   "seen": 11,
+   "verified": 10
   },
   "TGT": {
    "groups": 10,
@@ -197,7 +197,7 @@
  },
  "cards": {
   "source": "local/notes/phase-12/register/coverage-register.jsonl",
-  "evidenceDigest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "evidenceDigest": "04ef16a3a0d3cf9341ff09cb78f9199733f13167b5273904703ffa64e1001dc2",
   "accounted": 33942,
   "verified": 0,
   "byStatus": {
@@ -2346,9 +2346,9 @@
    "kind": "replay",
    "shots": 1,
    "representative": "Battlegrowth",
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
-   "state": "open"
+   "state": "verified"
   },
   {
    "code": "CNT-M1M1",
@@ -2360,13 +2360,13 @@
    "machine": "PASS",
    "lab": "groups-4",
    "e2e": null,
-   "screen": "NOT_RUN",
-   "kind": null,
-   "shots": 0,
+   "screen": "SEEN",
+   "kind": "replay",
+   "shots": 1,
    "representative": "Grim Affliction",
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
-   "state": "open"
+   "state": "verified"
   },
   {
    "code": "CNT-PT-OTHER",
@@ -2378,13 +2378,13 @@
    "machine": "PASS",
    "lab": "groups-4",
    "e2e": null,
-   "screen": "NOT_RUN",
-   "kind": null,
-   "shots": 0,
+   "screen": "SEEN",
+   "kind": "replay",
+   "shots": 1,
    "representative": "Armor Thrull",
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
-   "state": "open"
+   "state": "verified"
   },
   {
    "code": "CNT-KEYWORD",
@@ -2396,13 +2396,13 @@
    "machine": "PASS",
    "lab": "groups-4",
    "e2e": null,
-   "screen": "NOT_RUN",
-   "kind": null,
-   "shots": 0,
+   "screen": "SEEN",
+   "kind": "replay",
+   "shots": 1,
    "representative": "Boot Nipper",
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
-   "state": "open"
+   "state": "verified"
   },
   {
    "code": "CNT-STUN-SHIELD",
@@ -2414,13 +2414,13 @@
    "machine": "PASS",
    "lab": "groups-4",
    "e2e": null,
-   "screen": "NOT_RUN",
-   "kind": null,
-   "shots": 0,
+   "screen": "SEEN",
+   "kind": "replay",
+   "shots": 1,
    "representative": "Impede Momentum",
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
-   "state": "open"
+   "state": "verified"
   },
   {
    "code": "CNT-PLAYER",
@@ -2432,13 +2432,13 @@
    "machine": "PASS",
    "lab": "groups-4",
    "e2e": null,
-   "screen": "NOT_RUN",
-   "kind": null,
-   "shots": 0,
+   "screen": "SEEN",
+   "kind": "replay",
+   "shots": 1,
    "representative": "Aether Hub",
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
-   "state": "open"
+   "state": "verified"
   },
   {
    "code": "CNT-NAMED",
@@ -2450,13 +2450,13 @@
    "machine": "PASS",
    "lab": "groups-4",
    "e2e": null,
-   "screen": "NOT_RUN",
-   "kind": null,
-   "shots": 0,
+   "screen": "SEEN",
+   "kind": "replay",
+   "shots": 1,
    "representative": "Gemstone Array",
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
-   "state": "open"
+   "state": "verified"
   },
   {
    "code": "CNT-ANY",
@@ -2468,13 +2468,13 @@
    "machine": "PASS",
    "lab": "groups-4",
    "e2e": null,
-   "screen": "NOT_RUN",
-   "kind": null,
-   "shots": 0,
+   "screen": "SEEN",
+   "kind": "live",
+   "shots": 2,
    "representative": "Thrull Parasite",
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
-   "state": "open"
+   "state": "verified"
   },
   {
    "code": "EF-DAMAGE",
@@ -3278,13 +3278,13 @@
    "machine": "PASS",
    "lab": "groups-4",
    "e2e": null,
-   "screen": "NOT_RUN",
-   "kind": null,
-   "shots": 0,
+   "screen": "SEEN",
+   "kind": "replay",
+   "shots": 1,
    "representative": "Disrupt Decorum",
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
-   "state": "open"
+   "state": "verified"
   },
   {
    "code": "ST-DETAIN",
@@ -3296,13 +3296,13 @@
    "machine": "PASS",
    "lab": "groups-4",
    "e2e": null,
-   "screen": "NOT_RUN",
-   "kind": null,
-   "shots": 0,
+   "screen": "SEEN",
+   "kind": "live",
+   "shots": 1,
    "representative": "Lyev Decree",
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
-   "state": "open"
+   "state": "verified"
   },
   {
    "code": "ST-ATTR-SUSPECTED",
@@ -3314,13 +3314,13 @@
    "machine": "PASS",
    "lab": "groups-4",
    "e2e": null,
-   "screen": "NOT_RUN",
-   "kind": null,
-   "shots": 0,
+   "screen": "SEEN",
+   "kind": "replay",
+   "shots": 1,
    "representative": "Person of Interest",
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
-   "state": "open"
+   "state": "verified"
   },
   {
    "code": "ST-ATTR-SOLVED",
@@ -3350,13 +3350,13 @@
    "machine": "PASS",
    "lab": "groups-4",
    "e2e": null,
-   "screen": "NOT_RUN",
-   "kind": null,
-   "shots": 0,
+   "screen": "SEEN",
+   "kind": "replay",
+   "shots": 1,
    "representative": "Tumbleweed Rising",
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
-   "state": "open"
+   "state": "verified"
   },
   {
    "code": "ST-ATTR-SADDLED",
@@ -3368,13 +3368,13 @@
    "machine": "PASS",
    "lab": "groups-4",
    "e2e": null,
-   "screen": "NOT_RUN",
-   "kind": null,
-   "shots": 0,
+   "screen": "SEEN",
+   "kind": "replay",
+   "shots": 1,
    "representative": "Gilded Ghoda",
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
-   "state": "open"
+   "state": "verified"
   },
   {
    "code": "ST-ATTR-HARNESSED",
@@ -3386,13 +3386,13 @@
    "machine": "PASS",
    "lab": "groups-4",
    "e2e": null,
-   "screen": "NOT_RUN",
-   "kind": null,
-   "shots": 0,
+   "screen": "SEEN",
+   "kind": "replay",
+   "shots": 1,
    "representative": "The Mind Stone",
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
-   "state": "open"
+   "state": "verified"
   },
   {
    "code": "ST-ATTR-PREPARED",
@@ -3404,13 +3404,13 @@
    "machine": "PASS",
    "lab": "groups-4",
    "e2e": null,
-   "screen": "NOT_RUN",
-   "kind": null,
-   "shots": 0,
+   "screen": "SEEN",
+   "kind": "replay",
+   "shots": 1,
    "representative": "Studious First-Year",
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
-   "state": "open"
+   "state": "verified"
   },
   {
    "code": "ST-ATTR-COMMANDER",
@@ -3440,13 +3440,13 @@
    "machine": "PASS",
    "lab": "groups-4",
    "e2e": null,
-   "screen": "NOT_RUN",
-   "kind": null,
-   "shots": 0,
+   "screen": "SEEN",
+   "kind": "replay",
+   "shots": 1,
    "representative": "Fleecemane Lion",
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
-   "state": "open"
+   "state": "verified"
   },
   {
    "code": "ST-EXERT",
@@ -3458,13 +3458,13 @@
    "machine": "PASS",
    "lab": "groups-4",
    "e2e": null,
-   "screen": "NOT_RUN",
-   "kind": null,
-   "shots": 0,
+   "screen": "SEEN",
+   "kind": "live",
+   "shots": 2,
    "representative": "Watchful Naga",
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
-   "state": "open"
+   "state": "verified"
   },
   {
    "code": "ST-NO-UNTAP",
@@ -3476,13 +3476,13 @@
    "machine": "PASS",
    "lab": "groups-4",
    "e2e": null,
-   "screen": "NOT_RUN",
-   "kind": null,
-   "shots": 0,
+   "screen": "SEEN",
+   "kind": "replay",
+   "shots": 1,
    "representative": "Frost Breath",
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
-   "state": "open"
+   "state": "verified"
   },
   {
    "code": "ST-LEAVES-EOT",
@@ -3494,9 +3494,9 @@
    "machine": "PASS",
    "lab": "groups-4",
    "e2e": null,
-   "screen": "NOT_RUN",
-   "kind": null,
-   "shots": 0,
+   "screen": "SEEN",
+   "kind": "replay",
+   "shots": 1,
    "representative": "Hellspark Elemental",
    "disposition": "defect",
    "proposedDisposition": "partial-backlog",
@@ -3926,13 +3926,13 @@
    "machine": "PASS",
    "lab": "groups-4",
    "e2e": null,
-   "screen": "NOT_RUN",
-   "kind": null,
-   "shots": 0,
+   "screen": "SEEN",
+   "kind": "replay",
+   "shots": 1,
    "representative": "Glorious Anthem",
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
-   "state": "open"
+   "state": "verified"
   },
   {
    "code": "SA-KEYWORD",
@@ -3944,13 +3944,13 @@
    "machine": "PASS",
    "lab": "groups-4",
    "e2e": null,
-   "screen": "NOT_RUN",
-   "kind": null,
-   "shots": 0,
+   "screen": "SEEN",
+   "kind": "replay",
+   "shots": 1,
    "representative": "Levitation",
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
-   "state": "open"
+   "state": "verified"
   },
   {
    "code": "SA-ABILITY",
@@ -3980,13 +3980,13 @@
    "machine": "PASS",
    "lab": "groups-4",
    "e2e": null,
-   "screen": "NOT_RUN",
-   "kind": null,
-   "shots": 0,
+   "screen": "SEEN",
+   "kind": "live",
+   "shots": 1,
    "representative": "Blood Moon",
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
-   "state": "open"
+   "state": "verified"
   },
   {
    "code": "SA-LOSE-ALL",
@@ -3998,13 +3998,13 @@
    "machine": "PASS",
    "lab": "groups-4",
    "e2e": null,
-   "screen": "NOT_RUN",
-   "kind": null,
-   "shots": 0,
+   "screen": "SEEN",
+   "kind": "replay",
+   "shots": 1,
    "representative": "Humility",
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
-   "state": "open"
+   "state": "verified"
   },
   {
    "code": "SA-MAYPLAY",
@@ -4016,13 +4016,13 @@
    "machine": "PASS",
    "lab": "groups-4",
    "e2e": null,
-   "screen": "NOT_RUN",
-   "kind": null,
-   "shots": 0,
+   "screen": "SEEN",
+   "kind": "live",
+   "shots": 2,
    "representative": "Future Sight",
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
-   "state": "open"
+   "state": "verified"
   },
   {
    "code": "SA-PLAYER",
@@ -4034,9 +4034,9 @@
    "machine": "PASS",
    "lab": "groups-4",
    "e2e": null,
-   "screen": "NOT_RUN",
-   "kind": null,
-   "shots": 0,
+   "screen": "SEEN",
+   "kind": "replay",
+   "shots": 1,
    "representative": "Leyline of Sanctity",
    "disposition": null,
    "proposedDisposition": "partial-backlog",
@@ -4052,13 +4052,13 @@
    "machine": "PASS",
    "lab": "groups-4",
    "e2e": null,
-   "screen": "NOT_RUN",
-   "kind": null,
-   "shots": 0,
+   "screen": "SEEN",
+   "kind": "replay",
+   "shots": 1,
    "representative": "Control Magic",
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
-   "state": "open"
+   "state": "verified"
   },
   {
    "code": "SA-CDA",
@@ -4070,13 +4070,13 @@
    "machine": "PASS",
    "lab": "groups-4",
    "e2e": null,
-   "screen": "NOT_RUN",
-   "kind": null,
-   "shots": 0,
+   "screen": "SEEN",
+   "kind": "replay",
+   "shots": 1,
    "representative": "Tarmogoyf",
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
-   "state": "open"
+   "state": "verified"
   },
   {
    "code": "SA-BLOCK-EXTRA",
@@ -4106,13 +4106,13 @@
    "machine": "PASS",
    "lab": "groups-4",
    "e2e": null,
-   "screen": "NOT_RUN",
-   "kind": null,
-   "shots": 0,
+   "screen": "SEEN",
+   "kind": "live",
+   "shots": 1,
    "representative": "Invasion Plans",
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
-   "state": "open"
+   "state": "verified"
   },
   {
    "code": "SA-CANT-COMBAT",
@@ -4124,13 +4124,13 @@
    "machine": "PASS",
    "lab": "groups-4",
    "e2e": null,
-   "screen": "NOT_RUN",
-   "kind": null,
-   "shots": 0,
+   "screen": "SEEN",
+   "kind": "live",
+   "shots": 1,
    "representative": "Pacifism",
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
-   "state": "open"
+   "state": "verified"
   },
   {
    "code": "SA-MUST-COMBAT",
@@ -4142,13 +4142,13 @@
    "machine": "PASS",
    "lab": "groups-4",
    "e2e": null,
-   "screen": "NOT_RUN",
-   "kind": null,
-   "shots": 0,
+   "screen": "SEEN",
+   "kind": "replay",
+   "shots": 1,
    "representative": "Dauthi Slayer",
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
-   "state": "open"
+   "state": "verified"
   },
   {
    "code": "SA-ATTACK-COST",
@@ -4160,13 +4160,13 @@
    "machine": "PASS",
    "lab": "groups-4",
    "e2e": null,
-   "screen": "NOT_RUN",
-   "kind": null,
-   "shots": 0,
+   "screen": "SEEN",
+   "kind": "live",
+   "shots": 2,
    "representative": "Propaganda",
-   "disposition": null,
+   "disposition": "defect",
    "proposedDisposition": null,
-   "state": "open"
+   "state": "defect"
   },
   {
    "code": "SA-DAMAGE-RULE",
@@ -4178,13 +4178,13 @@
    "machine": "PASS",
    "lab": "groups-4",
    "e2e": null,
-   "screen": "NOT_RUN",
-   "kind": null,
-   "shots": 0,
+   "screen": "SEEN",
+   "kind": "live",
+   "shots": 2,
    "representative": "Thorn Elemental",
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
-   "state": "open"
+   "state": "verified"
   },
   {
    "code": "SA-COST-CHANGE",
@@ -4196,13 +4196,13 @@
    "machine": "PASS",
    "lab": "groups-4",
    "e2e": null,
-   "screen": "NOT_RUN",
-   "kind": null,
-   "shots": 0,
+   "screen": "SEEN",
+   "kind": "live",
+   "shots": 2,
    "representative": "Goblin Electromancer",
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
-   "state": "open"
+   "state": "verified"
   },
   {
    "code": "SA-ALT-COST",
@@ -4214,13 +4214,13 @@
    "machine": "PASS",
    "lab": "groups-4",
    "e2e": null,
-   "screen": "NOT_RUN",
-   "kind": null,
-   "shots": 0,
+   "screen": "SEEN",
+   "kind": "live",
+   "shots": 2,
    "representative": "Fireblast",
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
-   "state": "open"
+   "state": "verified"
   },
   {
    "code": "SA-OPT-COST",
@@ -4232,13 +4232,13 @@
    "machine": "PASS",
    "lab": "groups-4",
    "e2e": null,
-   "screen": "NOT_RUN",
-   "kind": null,
-   "shots": 0,
+   "screen": "SEEN",
+   "kind": "live",
+   "shots": 2,
    "representative": "Scaleguard Sentinels",
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
-   "state": "open"
+   "state": "verified"
   },
   {
    "code": "SA-CANT-CAST",
@@ -4250,13 +4250,13 @@
    "machine": "PASS",
    "lab": "groups-4",
    "e2e": null,
-   "screen": "NOT_RUN",
-   "kind": null,
-   "shots": 0,
+   "screen": "SEEN",
+   "kind": "live",
+   "shots": 1,
    "representative": "Steel Golem",
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
-   "state": "open"
+   "state": "verified"
   },
   {
    "code": "SA-FLASH",
@@ -4268,13 +4268,13 @@
    "machine": "PASS",
    "lab": "groups-4",
    "e2e": null,
-   "screen": "NOT_RUN",
-   "kind": null,
-   "shots": 0,
+   "screen": "SEEN",
+   "kind": "live",
+   "shots": 2,
    "representative": "Vedalken Orrery",
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
-   "state": "open"
+   "state": "verified"
   },
   {
    "code": "SA-TARGET-RULE",
@@ -4286,13 +4286,13 @@
    "machine": "PASS",
    "lab": "groups-4",
    "e2e": null,
-   "screen": "NOT_RUN",
-   "kind": null,
-   "shots": 0,
+   "screen": "SEEN",
+   "kind": "live",
+   "shots": 2,
    "representative": "Standard Bearer",
-   "disposition": null,
+   "disposition": "defect",
    "proposedDisposition": null,
-   "state": "open"
+   "state": "defect"
   },
   {
    "code": "SA-PLAYER-LIFE",
@@ -4304,13 +4304,13 @@
    "machine": "PASS",
    "lab": "groups-4",
    "e2e": null,
-   "screen": "NOT_RUN",
-   "kind": null,
-   "shots": 0,
+   "screen": "SEEN",
+   "kind": "replay",
+   "shots": 1,
    "representative": "Platinum Emperion",
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
-   "state": "open"
+   "state": "verified"
   },
   {
    "code": "SA-CANT-ACTION",
@@ -4322,13 +4322,13 @@
    "machine": "PASS",
    "lab": "groups-4",
    "e2e": null,
-   "screen": "NOT_RUN",
-   "kind": null,
-   "shots": 0,
+   "screen": "SEEN",
+   "kind": "live",
+   "shots": 1,
    "representative": "Solemnity",
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
-   "state": "open"
+   "state": "verified"
   },
   {
    "code": "SA-MANA-RULE",
@@ -4340,13 +4340,13 @@
    "machine": "PASS",
    "lab": "groups-4",
    "e2e": null,
-   "screen": "NOT_RUN",
-   "kind": null,
-   "shots": 0,
+   "screen": "SEEN",
+   "kind": "live",
+   "shots": 1,
    "representative": "Upwelling",
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
-   "state": "open"
+   "state": "verified"
   },
   {
    "code": "SA-RULE-CHANGE",
@@ -4358,13 +4358,13 @@
    "machine": "PASS",
    "lab": "groups-4",
    "e2e": null,
-   "screen": "NOT_RUN",
-   "kind": null,
-   "shots": 0,
+   "screen": "SEEN",
+   "kind": "replay",
+   "shots": 1,
    "representative": "Mirror Box",
-   "disposition": null,
-   "proposedDisposition": "indirect-showable",
-   "state": "open"
+   "disposition": "verified",
+   "proposedDisposition": null,
+   "state": "verified"
   },
   {
    "code": "RP-ETB",
@@ -4376,13 +4376,13 @@
    "machine": "PASS",
    "lab": "groups-4",
    "e2e": null,
-   "screen": "NOT_RUN",
-   "kind": null,
-   "shots": 0,
+   "screen": "SEEN",
+   "kind": "live",
+   "shots": 1,
    "representative": "Diregraf Ghoul",
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
-   "state": "open"
+   "state": "verified"
   },
   {
    "code": "RP-MOVE-ELSE",
@@ -4394,13 +4394,13 @@
    "machine": "PASS",
    "lab": "groups-4",
    "e2e": null,
-   "screen": "NOT_RUN",
-   "kind": null,
-   "shots": 0,
+   "screen": "SEEN",
+   "kind": "live",
+   "shots": 1,
    "representative": "Rest in Peace",
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
-   "state": "open"
+   "state": "verified"
   },
   {
    "code": "RP-DAMAGE",
@@ -4430,13 +4430,13 @@
    "machine": "PASS",
    "lab": "groups-4",
    "e2e": null,
-   "screen": "NOT_RUN",
-   "kind": null,
-   "shots": 0,
+   "screen": "SEEN",
+   "kind": "replay",
+   "shots": 1,
    "representative": "Meekstone",
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
-   "state": "open"
+   "state": "verified"
   },
   {
    "code": "RP-CANT-COUNTER",
@@ -4448,13 +4448,13 @@
    "machine": "PASS",
    "lab": "groups-4",
    "e2e": null,
-   "screen": "NOT_RUN",
-   "kind": null,
-   "shots": 0,
+   "screen": "SEEN",
+   "kind": "live",
+   "shots": 1,
    "representative": "Abrupt Decay",
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
-   "state": "open"
+   "state": "verified"
   },
   {
    "code": "RP-DRAW",
@@ -4466,13 +4466,13 @@
    "machine": "PASS",
    "lab": "groups-4",
    "e2e": null,
-   "screen": "NOT_RUN",
-   "kind": null,
-   "shots": 0,
+   "screen": "SEEN",
+   "kind": "live",
+   "shots": 1,
    "representative": "Teferi's Ageless Insight",
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
-   "state": "open"
+   "state": "verified"
   },
   {
    "code": "RP-COUNTERS",
@@ -4484,13 +4484,13 @@
    "machine": "PASS",
    "lab": "groups-4",
    "e2e": null,
-   "screen": "NOT_RUN",
-   "kind": null,
-   "shots": 0,
+   "screen": "SEEN",
+   "kind": "replay",
+   "shots": 1,
    "representative": "Doubling Season",
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
-   "state": "open"
+   "state": "verified"
   },
   {
    "code": "RP-TOKEN",
@@ -4502,13 +4502,13 @@
    "machine": "PASS",
    "lab": "groups-4",
    "e2e": null,
-   "screen": "NOT_RUN",
-   "kind": null,
-   "shots": 0,
+   "screen": "SEEN",
+   "kind": "live",
+   "shots": 1,
    "representative": "Parallel Lives",
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
-   "state": "open"
+   "state": "verified"
   },
   {
    "code": "RP-GAME-END",
@@ -4520,13 +4520,13 @@
    "machine": "PASS",
    "lab": "groups-4",
    "e2e": null,
-   "screen": "NOT_RUN",
-   "kind": null,
-   "shots": 0,
+   "screen": "SEEN",
+   "kind": "replay",
+   "shots": 1,
    "representative": "Platinum Angel",
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
-   "state": "open"
+   "state": "verified"
   },
   {
    "code": "RP-LIFE",
@@ -4538,13 +4538,13 @@
    "machine": "PASS",
    "lab": "groups-4",
    "e2e": null,
-   "screen": "NOT_RUN",
-   "kind": null,
-   "shots": 0,
+   "screen": "SEEN",
+   "kind": "live",
+   "shots": 1,
    "representative": "Rain of Gore",
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
-   "state": "open"
+   "state": "verified"
   },
   {
    "code": "RP-TURN",
@@ -4556,9 +4556,9 @@
    "machine": "PASS",
    "lab": "groups-4",
    "e2e": null,
-   "screen": "NOT_RUN",
-   "kind": null,
-   "shots": 0,
+   "screen": "SEEN",
+   "kind": "replay",
+   "shots": 1,
    "representative": "Eon Hub",
    "disposition": null,
    "proposedDisposition": "partial-backlog",
@@ -4574,13 +4574,13 @@
    "machine": "PASS",
    "lab": "groups-4",
    "e2e": null,
-   "screen": "NOT_RUN",
-   "kind": null,
-   "shots": 0,
+   "screen": "SEEN",
+   "kind": "live",
+   "shots": 1,
    "representative": "Mana Reflection",
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
-   "state": "open"
+   "state": "verified"
   },
   {
    "code": "RP-ACTION",
@@ -4592,13 +4592,13 @@
    "machine": "PASS",
    "lab": "groups-4",
    "e2e": null,
-   "screen": "NOT_RUN",
-   "kind": null,
-   "shots": 0,
+   "screen": "SEEN",
+   "kind": "live",
+   "shots": 1,
    "representative": "Bruvac the Grandiloquent",
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
-   "state": "open"
+   "state": "verified"
   },
   {
    "code": "RP-UNSET-PLANAR",
@@ -5132,13 +5132,13 @@
    "machine": "PASS",
    "lab": "groups-4",
    "e2e": null,
-   "screen": "NOT_RUN",
-   "kind": null,
-   "shots": 0,
+   "screen": "SEEN",
+   "kind": "replay",
+   "shots": 1,
    "representative": "Sure Strike",
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
-   "state": "open"
+   "state": "verified"
   },
   {
    "code": "DUR-NEXT-TURN",
@@ -5150,13 +5150,13 @@
    "machine": "PASS",
    "lab": "groups-4",
    "e2e": null,
-   "screen": "NOT_RUN",
-   "kind": null,
-   "shots": 0,
+   "screen": "SEEN",
+   "kind": "live",
+   "shots": 1,
    "representative": "Light Up the Stage",
-   "disposition": null,
-   "proposedDisposition": "indirect-showable",
-   "state": "open"
+   "disposition": "verified",
+   "proposedDisposition": null,
+   "state": "verified"
   },
   {
    "code": "DUR-COMBAT",
@@ -5168,13 +5168,13 @@
    "machine": "PASS",
    "lab": "groups-4",
    "e2e": null,
-   "screen": "NOT_RUN",
-   "kind": null,
-   "shots": 0,
+   "screen": "SEEN",
+   "kind": "replay",
+   "shots": 1,
    "representative": "Legion Warboss",
-   "disposition": null,
-   "proposedDisposition": "indirect-showable",
-   "state": "open"
+   "disposition": "verified",
+   "proposedDisposition": null,
+   "state": "verified"
   },
   {
    "code": "DUR-WHILE",
@@ -5186,13 +5186,13 @@
    "machine": "PASS",
    "lab": "groups-4",
    "e2e": null,
-   "screen": "NOT_RUN",
-   "kind": null,
-   "shots": 0,
+   "screen": "SEEN",
+   "kind": "live",
+   "shots": 1,
    "representative": "Temporary Lockdown",
-   "disposition": null,
-   "proposedDisposition": "indirect-showable",
-   "state": "open"
+   "disposition": "verified",
+   "proposedDisposition": null,
+   "state": "verified"
   },
   {
    "code": "DUR-PERMANENT",
@@ -5204,9 +5204,9 @@
    "machine": "PASS",
    "lab": "groups-4",
    "e2e": null,
-   "screen": "NOT_RUN",
-   "kind": null,
-   "shots": 0,
+   "screen": "SEEN",
+   "kind": "live",
+   "shots": 1,
    "representative": "Mind Bend",
    "disposition": null,
    "proposedDisposition": "indirect-showable",
@@ -5222,13 +5222,13 @@
    "machine": "PASS",
    "lab": "groups-4",
    "e2e": null,
-   "screen": "NOT_RUN",
-   "kind": null,
-   "shots": 0,
+   "screen": "SEEN",
+   "kind": "replay",
+   "shots": 1,
    "representative": "Jump",
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
-   "state": "open"
+   "state": "verified"
   },
   {
    "code": "GRANT-KW-STATIC",
@@ -5240,13 +5240,13 @@
    "machine": "PASS",
    "lab": "groups-4",
    "e2e": null,
-   "screen": "NOT_RUN",
-   "kind": null,
-   "shots": 0,
+   "screen": "SEEN",
+   "kind": "replay",
+   "shots": 1,
    "representative": "Brave the Sands",
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
-   "state": "open"
+   "state": "verified"
   },
   {
    "code": "MECH:Abandon",

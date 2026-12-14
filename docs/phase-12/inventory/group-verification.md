@@ -2,7 +2,7 @@
 
 Made by `scripts/phase12/evidence.py` from `docs/phase-12/register/group-evidence/batch-N.json` (Phase 12 Decisions 8, 66 and 67). Do not edit by hand.
 
-**389 groups:** 0 verified, 1 defects, 0 with an owner's disposition, 388 open. Machine PASS 144 (FAIL 0); seen on screen 3 (2 live, 1 replay).
+**389 groups:** 55 verified, 3 defects, 0 with an owner's disposition, 331 open. Machine PASS 144 (FAIL 0); seen on screen 63 (30 live, 33 replay).
 
 **Cards** (accounted, from the card-to-group register): 0 of 33942 verified (a card counts only when all its groups are).
 
@@ -11,7 +11,7 @@ Made by `scripts/phase12/evidence.py` from `docs/phase-12/register/group-evidenc
 | 1 | BASE FACE COST SPELL ACT KW | B (8081) | 76 | 32 | 0 | 0 |
 | 2 | TGT CH TR | C (8082) | 60 | 20 | 1 | 0 |
 | 3 | EF | D (8083) | 76 | 22 | 1 | 0 |
-| 4 | SA RP ST CNT DUR GRANT | E (8084) | 67 | 65 | 1 | 0 |
+| 4 | SA RP ST CNT DUR GRANT | E (8084) | 67 | 65 | 61 | 55 |
 | 5 | ZM ZMALL MECH | B (8081), in turns with batch 1 | 110 | 5 | 0 | 0 |
 
 | Family | Groups | Machine PASS | Seen | Verified |
@@ -19,18 +19,18 @@ Made by `scripts/phase12/evidence.py` from `docs/phase-12/register/group-evidenc
 | ACT | 2 | 2 | 0 | 0 |
 | BASE | 18 | 12 | 0 | 0 |
 | CH | 28 | 18 | 0 | 0 |
-| CNT | 8 | 8 | 1 | 0 |
+| CNT | 8 | 8 | 8 | 8 |
 | COST | 16 | 5 | 0 | 0 |
-| DUR | 5 | 5 | 0 | 0 |
+| DUR | 5 | 5 | 5 | 4 |
 | EF | 76 | 22 | 1 | 0 |
 | FACE | 11 | 3 | 0 | 0 |
-| GRANT | 2 | 2 | 0 | 0 |
+| GRANT | 2 | 2 | 2 | 2 |
 | KW | 28 | 9 | 0 | 0 |
 | MECH | 36 | 3 | 0 | 0 |
-| RP | 14 | 13 | 0 | 0 |
-| SA | 25 | 25 | 0 | 0 |
+| RP | 14 | 13 | 12 | 11 |
+| SA | 25 | 25 | 23 | 20 |
 | SPELL | 1 | 1 | 0 | 0 |
-| ST | 13 | 12 | 0 | 0 |
+| ST | 13 | 12 | 11 | 10 |
 | TGT | 10 | 2 | 1 | 0 |
 | TR | 22 | 0 | 0 | 0 |
 | ZM | 45 | 1 | 0 | 0 |
@@ -158,14 +158,14 @@ Made by `scripts/phase12/evidence.py` from `docs/phase-12/register/group-evidenc
 | BG-116 | EF-COUNTERS-MULTIPLY | Double or multiply counters | 3 | NOT_RUN |  | NOT_RUN | Chief Miles O'Brien | open |  |
 | BG-117 | EF-PROLIFERATE | Proliferate: choose any number of permanents and players with counters | 3 | NOT_RUN |  | NOT_RUN | Contagion Clasp | open |  |
 | BG-118 | EF-TIMETRAVEL | Time travel: add or remove a time counter on each chosen card | 3 | NOT_RUN |  | NOT_RUN | Wibbly-wobbly, Timey-wimey | open |  |
-| BG-119 | CNT-P1P1 | +1/+1 counters | 4 | PASS | groups-4 | SEEN (replay) | Battlegrowth | open |  |
-| BG-120 | CNT-M1M1 | -1/-1 counters | 4 | PASS | groups-4 | NOT_RUN | Grim Affliction | open |  |
-| BG-121 | CNT-PT-OTHER | Other power/toughness counters (+1/+0, +2/+2, -0/-1...) | 4 | PASS | groups-4 | NOT_RUN | Armor Thrull | open |  |
-| BG-122 | CNT-KEYWORD | Keyword counters (flying, lifelink...) | 4 | PASS | groups-4 | NOT_RUN | Boot Nipper | open |  |
-| BG-123 | CNT-STUN-SHIELD | Counters with a rules meaning: stun, shield, finality | 4 | PASS | groups-4 | NOT_RUN | Impede Momentum | open |  |
-| BG-124 | CNT-PLAYER | Counters on a player: energy, poison, experience, rad, ticket | 4 | PASS | groups-4 | NOT_RUN | Aether Hub | open |  |
-| BG-125 | CNT-NAMED | Named counters that only the card's own text reads (charge, time, quest, lore, oil...) | 4 | PASS | groups-4 | NOT_RUN | Gemstone Array | open |  |
-| BG-126 | CNT-ANY | Counter kind decided in play (any kind, a kind already there, each kind from a source) | 4 | PASS | groups-4 | NOT_RUN | Thrull Parasite | open |  |
+| BG-119 | CNT-P1P1 | +1/+1 counters | 4 | PASS | groups-4 | SEEN (replay) | Battlegrowth | verified |  |
+| BG-120 | CNT-M1M1 | -1/-1 counters | 4 | PASS | groups-4 | SEEN (replay) | Grim Affliction | verified |  |
+| BG-121 | CNT-PT-OTHER | Other power/toughness counters (+1/+0, +2/+2, -0/-1...) | 4 | PASS | groups-4 | SEEN (replay) | Armor Thrull | verified |  |
+| BG-122 | CNT-KEYWORD | Keyword counters (flying, lifelink...) | 4 | PASS | groups-4 | SEEN (replay) | Boot Nipper | verified |  |
+| BG-123 | CNT-STUN-SHIELD | Counters with a rules meaning: stun, shield, finality | 4 | PASS | groups-4 | SEEN (replay) | Impede Momentum | verified |  |
+| BG-124 | CNT-PLAYER | Counters on a player: energy, poison, experience, rad, ticket | 4 | PASS | groups-4 | SEEN (replay) | Aether Hub | verified |  |
+| BG-125 | CNT-NAMED | Named counters that only the card's own text reads (charge, time, quest, lore, oil...) | 4 | PASS | groups-4 | SEEN (replay) | Gemstone Array | verified |  |
+| BG-126 | CNT-ANY | Counter kind decided in play (any kind, a kind already there, each kind from a source) | 4 | PASS | groups-4 | SEEN (live) | Thrull Parasite | verified |  |
 | BG-127 | EF-DAMAGE | Deal damage to a chosen permanent or player | 3 | NOT_RUN |  | NOT_RUN | Guttersnipe | open |  |
 | BG-128 | EF-DAMAGE-ALL | Deal damage to each of a kind | 3 | NOT_RUN |  | NOT_RUN | Case of the Gateway Express | open |  |
 | BG-129 | EF-FIGHT | Fight or bite | 3 | NOT_RUN |  | NOT_RUN | Prey Upon | open |  |
@@ -210,19 +210,19 @@ Made by `scripts/phase12/evidence.py` from `docs/phase-12/register/group-evidenc
 | BG-168 | EF-DAYNIGHT | Day and night | 3 | NOT_RUN |  | NOT_RUN | Celestus Sanctifier | open |  |
 | BG-169 | EF-SPEED | Player speed (Start your engines) | 3 | NOT_RUN |  | NOT_RUN | Streaking Oilgorger | open | partial-backlog |
 | BG-170 | EF-VENTURE | Venture into the dungeon: choose a dungeon, then the next room | 3 | PASS | players | NOT_RUN | Nadaar, Selfless Paladin | open |  |
-| BG-171 | ST-GOAD | Goad: must attack, and not its goader | 4 | PASS | groups-4 | NOT_RUN | Disrupt Decorum | open |  |
-| BG-172 | ST-DETAIN | Detain: can't attack, block or use abilities until your next turn | 4 | PASS | groups-4 | NOT_RUN | Lyev Decree | open |  |
-| BG-173 | ST-ATTR-SUSPECTED | Suspect a creature (menace, can't block) | 4 | PASS | groups-4 | NOT_RUN | Person of Interest | open |  |
+| BG-171 | ST-GOAD | Goad: must attack, and not its goader | 4 | PASS | groups-4 | SEEN (replay) | Disrupt Decorum | verified |  |
+| BG-172 | ST-DETAIN | Detain: can't attack, block or use abilities until your next turn | 4 | PASS | groups-4 | SEEN (live) | Lyev Decree | verified |  |
+| BG-173 | ST-ATTR-SUSPECTED | Suspect a creature (menace, can't block) | 4 | PASS | groups-4 | SEEN (replay) | Person of Interest | verified |  |
 | BG-174 | ST-ATTR-SOLVED | Solve a Case | 4 | PASS | groups-4 | NOT_RUN | Case of the Locked Hothouse | open |  |
-| BG-175 | ST-ATTR-PLOTTED | A card becomes plotted by an effect | 4 | PASS | groups-4 | NOT_RUN | Tumbleweed Rising | open |  |
-| BG-176 | ST-ATTR-SADDLED | A Mount becomes saddled by an effect | 4 | PASS | groups-4 | NOT_RUN | Gilded Ghoda | open |  |
-| BG-177 | ST-ATTR-HARNESSED | A permanent becomes harnessed | 4 | PASS | groups-4 | NOT_RUN | The Mind Stone | open |  |
-| BG-178 | ST-ATTR-PREPARED | A creature becomes prepared or unprepared | 4 | PASS | groups-4 | NOT_RUN | Studious First-Year | open |  |
+| BG-175 | ST-ATTR-PLOTTED | A card becomes plotted by an effect | 4 | PASS | groups-4 | SEEN (replay) | Tumbleweed Rising | verified |  |
+| BG-176 | ST-ATTR-SADDLED | A Mount becomes saddled by an effect | 4 | PASS | groups-4 | SEEN (replay) | Gilded Ghoda | verified |  |
+| BG-177 | ST-ATTR-HARNESSED | A permanent becomes harnessed | 4 | PASS | groups-4 | SEEN (replay) | The Mind Stone | verified |  |
+| BG-178 | ST-ATTR-PREPARED | A creature becomes prepared or unprepared | 4 | PASS | groups-4 | SEEN (replay) | Studious First-Year | verified |  |
 | BG-179 | ST-ATTR-COMMANDER | A card becomes a commander by an effect | 4 | NOT_RUN |  | NOT_RUN | You're in Command | open | no-screen-piece |
-| BG-180 | ST-MONSTROUS | Monstrosity / adapt / renown style one-time growth with a lasting status | 4 | PASS | groups-4 | NOT_RUN | Fleecemane Lion | open |  |
-| BG-181 | ST-EXERT | Exert: tapped now, won't untap next untap step | 4 | PASS | groups-4 | NOT_RUN | Watchful Naga | open |  |
-| BG-182 | ST-NO-UNTAP | Doesn't untap during its controller's untap step | 4 | PASS | groups-4 | NOT_RUN | Frost Breath | open |  |
-| BG-183 | ST-LEAVES-EOT | Leaves at end of turn (unearth, dash, blitz, 'exile it at the next end step') | 4 | PASS | groups-4 | NOT_RUN | Hellspark Elemental | defect | partial-backlog |
+| BG-180 | ST-MONSTROUS | Monstrosity / adapt / renown style one-time growth with a lasting status | 4 | PASS | groups-4 | SEEN (replay) | Fleecemane Lion | verified |  |
+| BG-181 | ST-EXERT | Exert: tapped now, won't untap next untap step | 4 | PASS | groups-4 | SEEN (live) | Watchful Naga | verified |  |
+| BG-182 | ST-NO-UNTAP | Doesn't untap during its controller's untap step | 4 | PASS | groups-4 | SEEN (replay) | Frost Breath | verified |  |
+| BG-183 | ST-LEAVES-EOT | Leaves at end of turn (unearth, dash, blitz, 'exile it at the next end step') | 4 | PASS | groups-4 | SEEN (replay) | Hellspark Elemental | defect | partial-backlog |
 | BG-184 | MECH-PLUMBING | Internal step of a script with no screen piece of its own (remember, branch, repeat, clean up) | 5 | NOT_RUN |  | NOT_RUN | Doubling Season | open | no-screen-piece |
 | BG-185 | TR-ETB | Triggers when something enters the battlefield | 2 | NOT_RUN |  | NOT_RUN | Anafenza, Kin-Tree Spirit | open |  |
 | BG-186 | TR-LEAVES | Triggers when something dies or leaves the battlefield | 2 | NOT_RUN |  | NOT_RUN | Lake-town Lookout | open |  |
@@ -246,44 +246,44 @@ Made by `scripts/phase12/evidence.py` from `docs/phase-12/register/group-evidenc
 | BG-204 | TR-MECHANIC | Triggers on a named game action (monstrous, crewed, explored, voted, rolled a die, completed a dungeon...) | 2 | NOT_RUN |  | NOT_RUN | Scrabbling Skullcrab | open |  |
 | BG-205 | TR-UNSET | Triggers of the Un-set subgames (contraptions, attractions, stickers, prizes) | 2 | NOT_RUN |  | NOT_RUN | Dispatch Dispensary | open |  |
 | BG-206 | TR-PLANAR | Planechase / Archenemy triggers (planeswalk, chaos, set a scheme in motion) | 2 | NOT_RUN |  | NOT_RUN |  | open | excluded-unreachable |
-| BG-207 | SA-PT | Static power/toughness change (lords, Auras, Equipment) | 4 | PASS | groups-4 | NOT_RUN | Glorious Anthem | open |  |
-| BG-208 | SA-KEYWORD | Static grant or removal of a keyword | 4 | PASS | groups-4 | NOT_RUN | Levitation | open |  |
+| BG-207 | SA-PT | Static power/toughness change (lords, Auras, Equipment) | 4 | PASS | groups-4 | SEEN (replay) | Glorious Anthem | verified |  |
+| BG-208 | SA-KEYWORD | Static grant or removal of a keyword | 4 | PASS | groups-4 | SEEN (replay) | Levitation | verified |  |
 | BG-209 | SA-ABILITY | Static grant of an ability, trigger or other text | 4 | PASS | groups-4 | NOT_RUN | Cryptolith Rite | open |  |
-| BG-210 | SA-TYPE | Static change of types, colours or name | 4 | PASS | groups-4 | NOT_RUN | Blood Moon | open |  |
-| BG-211 | SA-LOSE-ALL | Static 'loses all abilities' | 4 | PASS | groups-4 | NOT_RUN | Humility | open |  |
-| BG-212 | SA-MAYPLAY | Permission to play, cast or look at cards from another zone | 4 | PASS | groups-4 | NOT_RUN | Future Sight | open |  |
-| BG-213 | SA-PLAYER | Static change to a player (hand size, land plays, a keyword on the player) | 4 | PASS | groups-4 | NOT_RUN | Leyline of Sanctity | open | partial-backlog |
-| BG-214 | SA-CONTROL | Static control change ('you control enchanted creature') | 4 | PASS | groups-4 | NOT_RUN | Control Magic | open |  |
-| BG-215 | SA-CDA | Characteristic-defining ability (power/toughness or colour set by a count) | 4 | PASS | groups-4 | NOT_RUN | Tarmogoyf | open |  |
+| BG-210 | SA-TYPE | Static change of types, colours or name | 4 | PASS | groups-4 | SEEN (live) | Blood Moon | verified |  |
+| BG-211 | SA-LOSE-ALL | Static 'loses all abilities' | 4 | PASS | groups-4 | SEEN (replay) | Humility | verified |  |
+| BG-212 | SA-MAYPLAY | Permission to play, cast or look at cards from another zone | 4 | PASS | groups-4 | SEEN (live) | Future Sight | verified |  |
+| BG-213 | SA-PLAYER | Static change to a player (hand size, land plays, a keyword on the player) | 4 | PASS | groups-4 | SEEN (replay) | Leyline of Sanctity | open | partial-backlog |
+| BG-214 | SA-CONTROL | Static control change ('you control enchanted creature') | 4 | PASS | groups-4 | SEEN (replay) | Control Magic | verified |  |
+| BG-215 | SA-CDA | Characteristic-defining ability (power/toughness or colour set by a count) | 4 | PASS | groups-4 | SEEN (replay) | Tarmogoyf | verified |  |
 | BG-216 | SA-BLOCK-EXTRA | Can block an additional creature, or any number | 4 | PASS | groups-4 | NOT_RUN | Brave the Sands | open |  |
-| BG-217 | SA-DECLARES | Another player chooses how your creatures attack or block | 4 | PASS | groups-4 | NOT_RUN | Invasion Plans | open |  |
-| BG-218 | SA-CANT-COMBAT | Can't attack or block, or limits on who may block or be attacked | 4 | PASS | groups-4 | NOT_RUN | Pacifism | open |  |
-| BG-219 | SA-MUST-COMBAT | Must attack or must block | 4 | PASS | groups-4 | NOT_RUN | Dauthi Slayer | open |  |
-| BG-220 | SA-ATTACK-COST | A cost to attack or block (pay or it can't) | 4 | PASS | groups-4 | NOT_RUN | Propaganda | open |  |
-| BG-221 | SA-DAMAGE-RULE | A rule about combat damage (assigns as though unblocked, toughness as damage, can't be prevented) | 4 | PASS | groups-4 | NOT_RUN | Thorn Elemental | open |  |
-| BG-222 | SA-COST-CHANGE | Costs more or less to cast or activate | 4 | PASS | groups-4 | NOT_RUN | Goblin Electromancer | open |  |
-| BG-223 | SA-ALT-COST | Static alternative cost ('you may pay X rather than') | 4 | PASS | groups-4 | NOT_RUN | Fireblast | open |  |
-| BG-224 | SA-OPT-COST | Static optional extra cost | 4 | PASS | groups-4 | NOT_RUN | Scaleguard Sentinels | open |  |
-| BG-225 | SA-CANT-CAST | Can't cast, play, activate or copy | 4 | PASS | groups-4 | NOT_RUN | Steel Golem | open |  |
-| BG-226 | SA-FLASH | May cast as though it had flash / activate as though it had haste | 4 | PASS | groups-4 | NOT_RUN | Vedalken Orrery | open |  |
-| BG-227 | SA-TARGET-RULE | Rules about targeting (can't be the target, must target, ignore hexproof) | 4 | PASS | groups-4 | NOT_RUN | Standard Bearer | open |  |
-| BG-228 | SA-PLAYER-LIFE | A player's life total can't change, or they can't gain, lose or pay life | 4 | PASS | groups-4 | NOT_RUN | Platinum Emperion | open |  |
-| BG-229 | SA-CANT-ACTION | A game action can't happen (draw, discard, sacrifice, exile, attach, transform, phase...) | 4 | PASS | groups-4 | NOT_RUN | Solemnity | open |  |
-| BG-230 | SA-MANA-RULE | Rules about mana (spend as though any colour, doesn't empty, restrictions) | 4 | PASS | groups-4 | NOT_RUN | Upwelling | open |  |
-| BG-231 | SA-RULE-CHANGE | A game rule is changed (triggers twice, legend rule off, extra loyalty uses, untap in other turns) | 4 | PASS | groups-4 | NOT_RUN | Mirror Box | open | indirect-showable |
-| BG-232 | RP-ETB | Enters-the-battlefield replacement (tapped, with counters, as a copy, with a choice) | 4 | PASS | groups-4 | NOT_RUN | Diregraf Ghoul | open |  |
-| BG-233 | RP-MOVE-ELSE | 'If it would go to a zone, it goes elsewhere instead' | 4 | PASS | groups-4 | NOT_RUN | Rest in Peace | open |  |
+| BG-217 | SA-DECLARES | Another player chooses how your creatures attack or block | 4 | PASS | groups-4 | SEEN (live) | Invasion Plans | verified |  |
+| BG-218 | SA-CANT-COMBAT | Can't attack or block, or limits on who may block or be attacked | 4 | PASS | groups-4 | SEEN (live) | Pacifism | verified |  |
+| BG-219 | SA-MUST-COMBAT | Must attack or must block | 4 | PASS | groups-4 | SEEN (replay) | Dauthi Slayer | verified |  |
+| BG-220 | SA-ATTACK-COST | A cost to attack or block (pay or it can't) | 4 | PASS | groups-4 | SEEN (live) | Propaganda | defect |  |
+| BG-221 | SA-DAMAGE-RULE | A rule about combat damage (assigns as though unblocked, toughness as damage, can't be prevented) | 4 | PASS | groups-4 | SEEN (live) | Thorn Elemental | verified |  |
+| BG-222 | SA-COST-CHANGE | Costs more or less to cast or activate | 4 | PASS | groups-4 | SEEN (live) | Goblin Electromancer | verified |  |
+| BG-223 | SA-ALT-COST | Static alternative cost ('you may pay X rather than') | 4 | PASS | groups-4 | SEEN (live) | Fireblast | verified |  |
+| BG-224 | SA-OPT-COST | Static optional extra cost | 4 | PASS | groups-4 | SEEN (live) | Scaleguard Sentinels | verified |  |
+| BG-225 | SA-CANT-CAST | Can't cast, play, activate or copy | 4 | PASS | groups-4 | SEEN (live) | Steel Golem | verified |  |
+| BG-226 | SA-FLASH | May cast as though it had flash / activate as though it had haste | 4 | PASS | groups-4 | SEEN (live) | Vedalken Orrery | verified |  |
+| BG-227 | SA-TARGET-RULE | Rules about targeting (can't be the target, must target, ignore hexproof) | 4 | PASS | groups-4 | SEEN (live) | Standard Bearer | defect |  |
+| BG-228 | SA-PLAYER-LIFE | A player's life total can't change, or they can't gain, lose or pay life | 4 | PASS | groups-4 | SEEN (replay) | Platinum Emperion | verified |  |
+| BG-229 | SA-CANT-ACTION | A game action can't happen (draw, discard, sacrifice, exile, attach, transform, phase...) | 4 | PASS | groups-4 | SEEN (live) | Solemnity | verified |  |
+| BG-230 | SA-MANA-RULE | Rules about mana (spend as though any colour, doesn't empty, restrictions) | 4 | PASS | groups-4 | SEEN (live) | Upwelling | verified |  |
+| BG-231 | SA-RULE-CHANGE | A game rule is changed (triggers twice, legend rule off, extra loyalty uses, untap in other turns) | 4 | PASS | groups-4 | SEEN (replay) | Mirror Box | verified |  |
+| BG-232 | RP-ETB | Enters-the-battlefield replacement (tapped, with counters, as a copy, with a choice) | 4 | PASS | groups-4 | SEEN (live) | Diregraf Ghoul | verified |  |
+| BG-233 | RP-MOVE-ELSE | 'If it would go to a zone, it goes elsewhere instead' | 4 | PASS | groups-4 | SEEN (live) | Rest in Peace | verified |  |
 | BG-234 | RP-DAMAGE | Damage prevented, changed or redirected | 4 | PASS | groups-4 | NOT_RUN | Benevolent Unicorn | open |  |
-| BG-235 | RP-UNTAP | Doesn't untap (untap step replaced) | 4 | PASS | groups-4 | NOT_RUN | Meekstone | open |  |
-| BG-236 | RP-CANT-COUNTER | Can't be countered | 4 | PASS | groups-4 | NOT_RUN | Abrupt Decay | open |  |
-| BG-237 | RP-DRAW | A draw is replaced | 4 | PASS | groups-4 | NOT_RUN | Teferi's Ageless Insight | open |  |
-| BG-238 | RP-COUNTERS | Counters placed or removed are changed (doubling, one more, one fewer) | 4 | PASS | groups-4 | NOT_RUN | Doubling Season | open |  |
-| BG-239 | RP-TOKEN | Tokens created are changed (doubling, different tokens) | 4 | PASS | groups-4 | NOT_RUN | Parallel Lives | open |  |
-| BG-240 | RP-GAME-END | A player can't lose or can't win the game | 4 | PASS | groups-4 | NOT_RUN | Platinum Angel | open |  |
-| BG-241 | RP-LIFE | Life gain, life loss or life payment is replaced | 4 | PASS | groups-4 | NOT_RUN | Rain of Gore | open |  |
-| BG-242 | RP-TURN | A step, phase or turn is skipped or replaced | 4 | PASS | groups-4 | NOT_RUN | Eon Hub | open | partial-backlog |
-| BG-243 | RP-MANA | Mana produced or lost is changed | 4 | PASS | groups-4 | NOT_RUN | Mana Reflection | open |  |
-| BG-244 | RP-ACTION | A named game action is replaced (destroy, turn face up, roll, mill, scry, explore, transform...) | 4 | PASS | groups-4 | NOT_RUN | Bruvac the Grandiloquent | open |  |
+| BG-235 | RP-UNTAP | Doesn't untap (untap step replaced) | 4 | PASS | groups-4 | SEEN (replay) | Meekstone | verified |  |
+| BG-236 | RP-CANT-COUNTER | Can't be countered | 4 | PASS | groups-4 | SEEN (live) | Abrupt Decay | verified |  |
+| BG-237 | RP-DRAW | A draw is replaced | 4 | PASS | groups-4 | SEEN (live) | Teferi's Ageless Insight | verified |  |
+| BG-238 | RP-COUNTERS | Counters placed or removed are changed (doubling, one more, one fewer) | 4 | PASS | groups-4 | SEEN (replay) | Doubling Season | verified |  |
+| BG-239 | RP-TOKEN | Tokens created are changed (doubling, different tokens) | 4 | PASS | groups-4 | SEEN (live) | Parallel Lives | verified |  |
+| BG-240 | RP-GAME-END | A player can't lose or can't win the game | 4 | PASS | groups-4 | SEEN (replay) | Platinum Angel | verified |  |
+| BG-241 | RP-LIFE | Life gain, life loss or life payment is replaced | 4 | PASS | groups-4 | SEEN (live) | Rain of Gore | verified |  |
+| BG-242 | RP-TURN | A step, phase or turn is skipped or replaced | 4 | PASS | groups-4 | SEEN (replay) | Eon Hub | open | partial-backlog |
+| BG-243 | RP-MANA | Mana produced or lost is changed | 4 | PASS | groups-4 | SEEN (live) | Mana Reflection | verified |  |
+| BG-244 | RP-ACTION | A named game action is replaced (destroy, turn face up, roll, mill, scry, explore, transform...) | 4 | PASS | groups-4 | SEEN (live) | Bruvac the Grandiloquent | verified |  |
 | BG-245 | RP-UNSET-PLANAR | Replacements for contraptions, the planar die and schemes | 4 | NOT_RUN |  | NOT_RUN | Ichor Elixir | open | excluded-unreachable |
 | BG-246 | KW-COMBAT | Printed combat keyword shown as a keyword mark (flying, trample, deathtouch...) | 1 | PASS | attachments | NOT_RUN | Glistener Elf | open |  |
 | BG-247 | KW-PROTECT | Hexproof, shroud, protection: limits what can target, block, damage or attach | 1 | NOT_RUN |  | NOT_RUN | Hand of Honor | open |  |
@@ -313,13 +313,13 @@ Made by `scripts/phase12/evidence.py` from `docs/phase-12/register/group-evidenc
 | BG-271 | KW-DIGITAL | Digital-only keywords (starting intensity, specialize, double team) | 1 | NOT_RUN |  | NOT_RUN | Soldiers of the Watch | open |  |
 | BG-272 | KW-ASCEND | Ascend: the city's blessing, kept for the rest of the game | 1 | NOT_RUN |  | NOT_RUN | Snubhorn Sentry | open |  |
 | BG-273 | KW-ONE-OFF | One-card keyword lines written as a sentence | 1 | NOT_RUN |  | NOT_RUN | Panglacial Wurm | open |  |
-| BG-274 | DUR-TURN | Effect that lasts until end of turn | 4 | PASS | groups-4 | NOT_RUN | Sure Strike | open |  |
-| BG-275 | DUR-NEXT-TURN | Effect that lasts into a later turn (until your next turn, your next end step...) | 4 | PASS | groups-4 | NOT_RUN | Light Up the Stage | open | indirect-showable |
-| BG-276 | DUR-COMBAT | Effect that lasts until end of combat | 4 | PASS | groups-4 | NOT_RUN | Legion Warboss | open | indirect-showable |
-| BG-277 | DUR-WHILE | Effect that lasts 'for as long as' (the source stays, stays tapped, stays attached) | 4 | PASS | groups-4 | NOT_RUN | Temporary Lockdown | open | indirect-showable |
-| BG-278 | DUR-PERMANENT | Effect with no end (the rest of the game) | 4 | PASS | groups-4 | NOT_RUN | Mind Bend | open | indirect-showable |
-| BG-279 | GRANT-KW-TEMP | Keyword granted for a time by a spell or ability | 4 | PASS | groups-4 | NOT_RUN | Jump | open |  |
-| BG-280 | GRANT-KW-STATIC | Keyword granted by a static ability (lord, Aura, Equipment) | 4 | PASS | groups-4 | NOT_RUN | Brave the Sands | open |  |
+| BG-274 | DUR-TURN | Effect that lasts until end of turn | 4 | PASS | groups-4 | SEEN (replay) | Sure Strike | verified |  |
+| BG-275 | DUR-NEXT-TURN | Effect that lasts into a later turn (until your next turn, your next end step...) | 4 | PASS | groups-4 | SEEN (live) | Light Up the Stage | verified |  |
+| BG-276 | DUR-COMBAT | Effect that lasts until end of combat | 4 | PASS | groups-4 | SEEN (replay) | Legion Warboss | verified |  |
+| BG-277 | DUR-WHILE | Effect that lasts 'for as long as' (the source stays, stays tapped, stays attached) | 4 | PASS | groups-4 | SEEN (live) | Temporary Lockdown | verified |  |
+| BG-278 | DUR-PERMANENT | Effect with no end (the rest of the game) | 4 | PASS | groups-4 | SEEN (live) | Mind Bend | open | indirect-showable |
+| BG-279 | GRANT-KW-TEMP | Keyword granted for a time by a spell or ability | 4 | PASS | groups-4 | SEEN (replay) | Jump | verified |  |
+| BG-280 | GRANT-KW-STATIC | Keyword granted by a static ability (lord, Aura, Equipment) | 4 | PASS | groups-4 | SEEN (replay) | Brave the Sands | verified |  |
 | BG-281 | MECH:Abandon | Named mechanic: Abandon a scheme (Archenemy) | 5 | NOT_RUN |  | NOT_RUN |  | open | excluded-unreachable |
 | BG-282 | MECH:AdvanceCrank | Named mechanic: Advance the crank counter | 5 | NOT_RUN |  | NOT_RUN | Clock of DOOOOOOOOOOOOM! | open |  |
 | BG-283 | MECH:Airbend | Named mechanic: Airbend (exile; its owner may recast for {2}) | 5 | NOT_RUN |  | NOT_RUN | Airbending Lesson | open |  |
