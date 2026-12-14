@@ -255,7 +255,10 @@ class Game:
                 return
             yield line
 
-    def run(self, policy, until=lambda g: False, max_turn=20):
+    def run(self, policy, until=lambda g: False, max_turn=20, on_options=None):
+        """[on_options](game, frame), when given, hears each DECISION_OPTIONS
+        frame (a search's answer, spec 0196's chosen name): it may answer the
+        question it searched for with Game.answer."""
         if self.stderr_file.closed:
             # A Game plays once: run() ends by killing the worker and closing
             # the trace. A second run() read the dead worker's last queued
@@ -309,6 +312,9 @@ class Game:
                         self.notices[s.get("seat")].append(text)
                 if until(self) or self.turn > max_turn:
                     break
+                continue
+            if kind == "DECISION_OPTIONS" and on_options:
+                on_options(self, frame)
                 continue
             if kind == "GAME_ENDED":
                 self.ended = frame

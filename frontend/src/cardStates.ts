@@ -24,6 +24,8 @@ export interface CardStates {
   classLevel?: number;
   chosenColors?: string[];
   chosenType?: string;
+  /** Spec 0196: the card names it named (Pithing Needle, Meddling Mage). */
+  chosenNames?: string[];
   /** When it leaves and where to. */
   leaves?: { at: string; to: string };
 }
@@ -78,6 +80,12 @@ export function asStates(value: unknown): CardStates | undefined {
       (s): s is string => typeof s === "string",
     );
   if (typeof v["chosenType"] === "string") out.chosenType = v["chosenType"];
+  if (Array.isArray(v["chosenNames"])) {
+    const names = (v["chosenNames"] as unknown[]).filter(
+      (s): s is string => typeof s === "string" && s.length > 0,
+    );
+    if (names.length > 0) out.chosenNames = names;
+  }
   const l = v["leaves"];
   if (l && typeof l === "object" && !Array.isArray(l)) {
     const ll = l as Record<string, unknown>;

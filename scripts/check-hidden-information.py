@@ -22,7 +22,7 @@ rules that need no other seat's board to check:
               rules text, a base P/T, faces or a picture's owner. A new key
               on such a card fails here until someone decides it is public.
               Spec 0186 (Gate 9, 2026-12-12): its `states` only the public
-              ones (UNKNOWN_STATES: never a chosen colour or type, never a
+              ones (UNKNOWN_STATES: never a chosen colour, type or name, never a
               Class level), its `keywords` only a face-down creature's titles,
               never one naming how it turns face up
   typed ids   every object a board lists has a typed id (§6.46): `card:` in
@@ -68,8 +68,8 @@ UNKNOWN_KEYS = {
 # The states a card the viewer may not identify may carry (States.of with
 # `known` false): each is announced or seen as it happens to a permanent on
 # the battlefield (Standard 6 item 11). Not here, so failing: a Class's level,
-# a chosen colour or creature type (sent only to who may look at the card,
-# HID-003), and any new state until someone decides it is public.
+# a chosen colour, creature type or card name (spec 0196) (sent only to who
+# may look at the card, HID-003), and any new state until someone decides it is public.
 UNKNOWN_STATES = {
     "cantAttack", "cantBlock", "mustAttack", "lure", "goadedBy", "detained",
     "exerted", "noUntap", "borrowed", "monstrous", "renowned", "suspected",
@@ -247,6 +247,11 @@ def self_test():
         "a face-down card's chosen colour fails": fails(1, battlefield=[
             dict(disguised, states=dict(disguised["states"], chosenColors=["red"]))]),
         "a face-down card's chosen type fails": fails(1, battlefield=[dict(morph, states={"chosenType": "Elf"})]),
+        # Spec 0196: the card name it named (Meddling Mage) is a choice made for it.
+        "a face-down card's chosen name fails": fails(1, battlefield=[
+            dict(morph, states={"chosenNames": ["Counterspell"]})]),
+        "a face-down card's chosen name in the public view fails": fails(0, battlefield=[
+            dict(disguised, states=dict(disguised["states"], chosenNames=["Counterspell"]))]),
         "a face-down card's Class level fails": fails(1, battlefield=[dict(morph, states={"classLevel": 2})]),
         "a state nobody called public fails": fails(1, battlefield=[dict(morph, states={"realName": "Serra Angel"})]),
         "states that are not an object fail": fails(1, battlefield=[dict(morph, states=["cantAttack"])]),

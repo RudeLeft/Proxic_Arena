@@ -252,10 +252,14 @@ export function linkLines(
 /**
  * Decision 49 D7 (Reading 1) -- the mark key: every sigil on the card, in the
  * column's order, then haste and the middle strip, as the board draws them.
+ * Spec 0196: the game's states too (spec 0186's state sigils: a chosen
+ * colour, type or name, goaded, borrowed...), with who is who for their
+ * words, as the board's column has them; [mySeat] is the viewer ("you").
  */
 export function cardSigils(
   card: SnapshotCard,
-  board: Pick<Snapshot, "battlefield" | "exile">,
+  board: Pick<Snapshot, "battlefield" | "exile"> & Partial<Pick<Snapshot, "players">>,
+  mySeat?: number,
 ): CardMark[] {
   const partner = card.pairedWith
     ? board.battlefield.find((c) => c.id === card.pairedWith)
@@ -281,6 +285,15 @@ export function cardSigils(
     prepared: card.prepared ? { name: prepared?.name ?? "a spell" } : undefined,
     sector: card.sector,
     sprocket: card.sprocket,
+    states: card.states,
+    statePeople: card.states
+      ? {
+          viewer: mySeat ?? -1,
+          owner: card.owner ?? card.seat,
+          controller: card.seat,
+          names: Object.fromEntries((board.players ?? []).map((p) => [p.seat, p.name])),
+        }
+      : undefined,
   };
   const out = columnSigils(facts);
   if (card.hasty) out.push(HASTE_MARK);

@@ -59,7 +59,7 @@ export function CloseUpSections({
   const given = onTable ? givenAbilities(card, board) : [];
   const counters = counterLines(card);
   const links = onTable ? linkLines(card, board) : { attached: [], on: null, paired: null };
-  const sigils = onTable ? cardSigils(card, board) : [];
+  const sigils = onTable ? cardSigils(card, board, mySeat) : [];
   return (
     <div className="gs-cu" data-closeup-sections="">
       {rows && (

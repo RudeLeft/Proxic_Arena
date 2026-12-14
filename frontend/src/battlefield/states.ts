@@ -11,8 +11,8 @@
 //     owner and how long ("Owned by Pat. Yours until end of turn (Act of
 //     Treason)."). The card already crosses to its controller's side and back
 //     (spec 0109); the owner's row closes the gap as before (no ghost).
-//   - monstrous, renowned, suspected, saddled, a Class level, a chosen colour
-//     or type, leaves at end of turn: group 5, bone.
+//   - monstrous, renowned, suspected, saddled, a Class level, a chosen colour,
+//     type or card name (spec 0196), leaves at end of turn: group 5, bone.
 
 import { SIGILS, type SigilId } from "./sigils";
 import type { CardMark } from "./marks";
@@ -145,6 +145,9 @@ export function stateMarks(states: CardStates | undefined, people?: StatePeople)
   const chosen = [
     ...(states.chosenColors ?? []).map((c) => c.toLowerCase()),
     ...(states.chosenType ? [states.chosenType] : []),
+    // Spec 0196: a named card on the same sigil (the sheet's "Chosen colour,
+    // type or name"), as the game spelled it.
+    ...(states.chosenNames ?? []),
   ];
   if (chosen.length > 0)
     add("chosen", `Chosen: ${chosen.join(" and ")}`, "The choice made for it.");

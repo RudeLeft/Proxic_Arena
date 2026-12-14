@@ -17,6 +17,9 @@ never inferred:
              then attacks; gone two turns later (F-0186-B)
   lightning  Alice's Ball Lightning: `leaves` {at "end", to "sacrifice"},
              both seats (F-0186-D)
+  needle     Spec 0196: Alice's Pithing Needle, naming Grim Lavamancer
+             through the name search: `chosenNames` ["Grim Lavamancer"],
+             both seats (F-0196-A)
 
 Exit 0 when every scenario held, 1 when one did not, 2 when one never
 reached its point.
@@ -24,9 +27,10 @@ reached its point.
 import json
 import os
 import sys
+import uuid
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from lab import DEFAULT, Game, card_of  # noqa: E402
+from lab import DEFAULT, HOLD, Game, card_of  # noqa: E402
 
 JAR, RES = sys.argv[1], sys.argv[2]
 ARG = sys.argv[3] if len(sys.argv) > 3 else ""
@@ -241,11 +245,78 @@ def lightning():
     return result(problems, "Ball Lightning: leaves at the end step, sacrificed, both seats", found)
 
 
+def needle():
+    """Spec 0196: the name a Pithing Needle named, on both seats' boards."""
+    want = "Grim Lavamancer"
+    st = {"turn": None, "asked": None, "named": None, "results": []}
+
+    def policy(g, f):
+        kind, seat = f.get("kind"), f["authorisedSeat"]
+        if kind == "chooseCardName" and seat == 1 and st["asked"] is None:
+            # Forge's names come by search (P6-AG): ask for the one we want.
+            st["asked"] = f
+            g.send({"protocolVersion": 1, "type": "DECISION_SEARCH", "messageId": str(uuid.uuid4()),
+                    "decisionId": f["decisionId"], "seat": seat, "query": want})
+            return HOLD
+        if kind != "chooseSpellAbilityToPlay":
+            return DEFAULT
+        land = g.play_land(f)
+        if land:
+            return land
+        if seat == 1 and st["turn"] is None and not stack_of(g, 1):
+            o = named(g, f, "Pithing Needle")
+            if o:
+                st["turn"] = g.turn
+            return o
+        return None
+
+    def on_options(g, frame):
+        q = st["asked"]
+        if q is None or st["named"] or frame.get("decisionId") != q["decisionId"]:
+            return
+        st["results"] = [o.get("label") for o in frame.get("options", [])][:5]
+        pick = next((o["actionId"] for o in frame.get("options", []) if o.get("label") == want), None)
+        if pick:
+            st["named"] = want
+            g.answer(q, pick)
+
+    deal = {1: {"hand": ["Mountain", "Pithing Needle", "Mountain", "Mountain", "Mountain", "Mountain", "Mountain"],
+                "top": ["Mountain"] * 8},
+            2: {"hand": ["Swamp"] * 7, "top": ["Swamp"] * 8}}
+    g = game("needle", [("Mountain", 40), ("Pithing Needle", 20)], [("Swamp", 60)], deal=deal)
+    w = Watch(g)
+
+    def seen_both():
+        return all(any((c.get("states") or {}).get("chosenNames") for b in w.boards(seat)
+                       for c in owned(b, "Pithing Needle", 1)) for seat in (1, 2))
+
+    g.run(policy, until=lambda g: (w.see(), seen_both() or (st["turn"] is not None and g.turn >= st["turn"] + 1))[1],
+          max_turn=8, on_options=on_options)
+    w.see()
+    found = {"stopped": g.stopped_badly(), "cast on turn": st["turn"], "named": st["named"],
+             "search": st["results"]}
+    if st["turn"] is None:
+        return "inconclusive", "Pithing Needle was never cast", found
+    if st["named"] is None:
+        return "wrong", f"the name search did not offer {want}", found
+    problems = [found["stopped"]] if found["stopped"] else []
+    for seat in (1, 2):
+        cards = [c for b in w.boards(seat) for c in owned(b, "Pithing Needle", 1)]
+        if not cards:
+            return "inconclusive", f"seat {seat} never saw the Needle", found
+        names = [(c.get("states") or {}).get("chosenNames") for c in cards]
+        found[f"seen{seat}"] = names[-3:]
+        if [want] not in names:
+            problems.append(f"seat {seat}: the Needle's chosenNames is never [{want!r}]: {names[-3:]}")
+    return result(problems, f"Pithing Needle named {want}: chosenNames on both seats", found)
+
+
 SCENARIOS = {
     "pacifism": pacifism,
     "treason": treason,
     "goad": goad,
     "lightning": lightning,
+    "needle": needle,
 }
 
 if __name__ == "__main__":

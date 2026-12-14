@@ -11,7 +11,10 @@
 //    each blocker's foot to one small blue shield just above the attacker,
 //    never over a card's name, on both pages (each sees the fight from its
 //    own side); pointing at an attacker brightens its tether and dims the
-//    other; no clasp, no shield-and-swords mark anywhere.
+//    other; no clasp, no shield-and-swords mark anywhere;
+//  - spec 0196: a permanent that named a card (Pithing Needle) wears the bone
+//    "chosen" sigil; pointing at it says the name on both pages, and the
+//    close-up's "Sigils on this card" lists it (a real right-click).
 //
 // What the worker sends was proven by its own tests (States0186Test) and the
 // Mechanics Lab (check-states.py: Pacifism, Act of Treason, a goad and its
@@ -27,6 +30,7 @@ import { WholeBoards } from "../src/delta";
 
 type Frame = Record<string, unknown>;
 const SHOTS = join(process.cwd(), "test-results", "seen", "0186");
+const SHOTS_0196 = join(process.cwd(), "test-results", "seen", "0196");
 const QUICK = { timeout: 5_000 };
 
 async function still(page: Page) {
@@ -75,7 +79,7 @@ function relay(page: Page) {
     .then(() => r);
 }
 
-test("0186: states as sigils with their notes; 0188: the blue block tether", async ({
+test("0186: states as sigils with their notes; 0188: the blue block tether; 0196: a chosen name", async ({
   browser,
 }) => {
   test.setTimeout(240_000);
@@ -138,6 +142,7 @@ test("0186: states as sigils with their notes; 0188: the blue block tether", asy
     const PACIFIED = "card:9611";
     const CLASS = "card:9612";
     const GOADED = "card:9710";
+    const NEEDLE = "card:9711"; // spec 0196: theirs, naming a card
     const table: Frame[] = [
       creature(0, A1, you, { attacking: true, tapped: true }),
       creature(1, A2, you, { attacking: true, tapped: true }),
@@ -158,6 +163,13 @@ test("0186: states as sigils with their notes; 0188: the blue block tether", asy
       creature(6, B2, them, { blocking: true, blocks: A1 }),
       creature(7, B3, them, { blocking: true, blocks: A2 }),
       creature(8, GOADED, them, { states: { goadedBy: [you] } }),
+      creature(9, NEEDLE, them, {
+        kind: "artifact",
+        types: "Artifact",
+        power: null,
+        toughness: null,
+        states: { chosenNames: ["Grim Lavamancer"] },
+      }),
     ];
     let revision = 3_000_000;
     const board = (r: typeof g, calm = false) => {
@@ -235,6 +247,11 @@ test("0186: states as sigils with their notes; 0188: the blue block tether", asy
       expect(await sigils(page, PACIFIED)).toEqual(expect.arrayContaining(["noboth", "leaves"]));
       expect(await sigils(page, CLASS)).toContain("classlevel");
       expect(await sigils(page, GOADED)).toContain("goaded");
+      expect(await sigils(page, NEEDLE)).toContain("chosen");
+      await expect(card(page, NEEDLE).locator('[data-sigil="chosen"]')).toHaveAttribute(
+        "data-rim",
+        "bone",
+      );
       await expect(card(page, BORROWED).locator('[data-sigil="borrowed"]')).toHaveAttribute(
         "data-rim",
         "violet",
@@ -354,6 +371,32 @@ test("0186: states as sigils with their notes; 0188: the blue block tether", asy
     await expect(note(host)).toContainText(`Goaded by ${yourName}`, QUICK);
     await guest.mouse.move(5, 5);
     await host.mouse.move(5, 5);
+
+    // Spec 0196: the name the Needle named, pointed at on both pages, then
+    // in each page's close-up (a real right-click), under "Sigils on this card".
+    for (const [page, who] of [
+      [guest, "guest"],
+      [host, "host"],
+    ] as const) {
+      await point(page, NEEDLE, "chosen");
+      await expect(note(page)).toContainText("Chosen: Grim Lavamancer", QUICK);
+      await expect(note(page)).toContainText("The choice made for it.");
+      await still(page);
+      await page.screenshot({ path: join(SHOTS_0196, `1-${who}-chosen-name-note.png`) });
+      await page.mouse.move(5, 5);
+      const closeUp = page.locator(".gs-inspect");
+      await card(page, NEEDLE).click({ button: "right" });
+      await expect(closeUp).toBeVisible(QUICK);
+      const line = closeUp.locator(
+        '.gs-cu-section[aria-label="Sigils on this card"] [data-sigil-key="state:chosen"]',
+      );
+      await expect(line).toContainText("Chosen: Grim Lavamancer", QUICK);
+      await expect(line.locator('[data-sigil="chosen"]')).toHaveAttribute("data-rim", "bone");
+      await still(page);
+      await page.screenshot({ path: join(SHOTS_0196, `2-${who}-chosen-name-closeup.png`) });
+      await page.keyboard.press("Escape");
+      await expect(closeUp).toHaveCount(0, QUICK);
+    }
 
     // After combat (spec 0188): the tethers fade and the fight glides back
     // together -- the gap is the table's own again.

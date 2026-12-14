@@ -2,6 +2,7 @@ package net.barnflix.proxic.worker.game;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
+import com.google.gson.JsonPrimitive;
 import forge.game.Game;
 import forge.game.GameEntity;
 import forge.game.StaticEffect;
@@ -42,8 +43,8 @@ import java.util.Set;
  * and from what, only when the worker saw the effect that did it resolve, or
  * a lasting effect (Control Magic) gives it now -- never guessed;</li>
  * <li>monstrous, renowned, suspected, saddled;</li>
- * <li>a Class's level, a chosen colour or creature type (known cards
- * only);</li>
+ * <li>a Class's level, a chosen colour or creature type, a chosen card
+ * name (spec 0196) (known cards only);</li>
  * <li>leaves at a set time: unearthed, cast for dash, blitz or warp, or its
  * own end-step trigger that sacrifices or exiles it with no condition.</li>
  * </ul>
@@ -51,8 +52,8 @@ import java.util.Set;
  * All of it is public (Standard 6 item 11): each state is announced or seen
  * as it happens, on a permanent on the battlefield. The face-down branch of
  * the snapshot gets only the ones that say nothing of what the card is
- * ({@link #of} with {@code known} false: no Class level, no chosen colour or
- * type). Sent as one {@code states} object, only when the card has one, so
+ * ({@link #of} with {@code known} false: no Class level, no chosen colour,
+ * type or name). Sent as one {@code states} object, only when the card has one, so
  * the per-card update (P11-D4) sends it only when it changes.
  */
 final class States {
@@ -131,6 +132,21 @@ final class States {
                 String type = card.getChosenType();
                 if (type != null && !type.isBlank()) {
                     out.addProperty("chosenType", type);
+                }
+                // Spec 0196: the card name it named (Pithing Needle, Meddling
+                // Mage), announced as it was chosen; known cards only, like the
+                // chosen colour and type.
+                JsonArray names = new JsonArray();
+                List<String> named = card.getNamedCards();
+                if (named != null) {
+                    for (String n : named) {
+                        if (n != null && !n.isBlank() && !names.contains(new JsonPrimitive(n))) {
+                            names.add(n);
+                        }
+                    }
+                }
+                if (names.size() > 0) {
+                    out.add("chosenNames", names);
                 }
             }
         } catch (RuntimeException e) {

@@ -370,8 +370,8 @@ test("0193: sigil tiles -- group rims, no gold, emblem 80% on cards, full tiles 
     await guest.keyboard.press("Escape");
     await expect(closeUp).toHaveCount(0, QUICK);
 
-    // An orange group in the close-up (the Raider; its states -- goaded -- are
-    // the close-up's own lines, not sigils there).
+    // An orange group in the close-up (the Raider; since spec 0196 its
+    // goaded state is listed there too, as on the card).
     const cuRims: string[] = [];
     for (const [id, name] of [[RAIDER, "4b-closeup-raider"]] as const) {
       // A flyer bobs: never "stable", so the click is forced.
