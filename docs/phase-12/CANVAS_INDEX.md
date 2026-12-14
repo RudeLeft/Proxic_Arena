@@ -45,6 +45,9 @@ Canvas files are on the owner's PC in `local/notes/phase-12/canvases/` (Decision
 | Canvas 28 | v2 | `canvas-28-v2-extra-cost-dial.html`, link https://claude.ai/artifact/MS8xZQ7A795oz9YZtYbE31 (pictures: `canvas-28-v2-today.png`, `-a`) | v1 A's words with the window's top-left picture (Taste of Paradise) | asked |
 | Canvas 29 | v1 | `canvas-29-clash.html`, link https://claude.ai/artifact/GqLKas9EEgtBP67irCa4Qj (pictures: `canvas-29-today.png`, `-a`) | G9-B2-D05: clash top or bottom: A "Clash: top or bottom?", "both players saw these cards", both seats | asked again on v2 (owner: keep the window picture) |
 | Canvas 29 | v2 | `canvas-29-v2-clash.html`, link https://claude.ai/artifact/RMyCFys8hsmULmKBL6SekG (pictures: `canvas-29-v2-today.png`, `-a`) | v1 A's words with the window's top-left picture (Lash Out), both seats | asked |
+| Canvas 30 | v1 | `canvas-30-trigger-cause-words/index.html`, link https://claude.ai/artifact/1KDLDU2J44QFYwNnx4AkeH (pictures: `c30-today.png`, `c30-a`, `c30-b`, `c30-c`) | G9 item 2, Extort's stack text: the engine's bracketed note on triggers (Raffine's attacker list shows today); A drop the note everywhere, B short keyword lines, C A plus a cause line | asked |
+| Canvas 31 | v1 | `canvas-31-specialize-face/index.html`, link https://claude.ai/artifact/5W4nujCe3vD6D6cTFcJyaw (pictures: `c31-today.png`, `c31-pic`, `c31-window`, `c31-sigil`) | G9 item 2, Specialize follow-ups: the face's picture (own / front / tile), the other player's window (report / none), a chosen-colour sigil (Chosen sigil / none) | asked |
+| Canvas 32 | v1 | `canvas-32-cant-pay-yet/index.html`, link https://claude.ai/artifact/WtGrW3ARKTNzuPV9zuoivs (pictures: `c32-today.png`, `c32-a`, `c32-b`, `c32-c`) | G9 item 2, the 17 refused-cost cards (Arc-Slogger): A take it back with a report, B grey it out in the card's menu, C support all 17 plus A as the net | asked |
 
-Next free number: Canvas 30. Numbers are never reused; a revised canvas is "Canvas N v2" and the
+Next free number: Canvas 33. Numbers are never reused; a revised canvas is "Canvas N v2" and the
 old version is kept.
