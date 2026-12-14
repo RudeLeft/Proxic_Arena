@@ -138,6 +138,21 @@ export function sourceOf(board: Snapshot, decision: Decision): SnapshotCard | nu
   );
 }
 
+/**
+ * Spec 0205 (Gate 9 G9-B2-D04) -- "Choose a type" lists its types A to Z (the
+ * game sends them in its own order). Only the order: every option is kept,
+ * by its own words and answer (UI-002). Any other question keeps the game's order.
+ */
+export function sortedChoices(
+  decision: Pick<Decision, "kind">,
+  listed: readonly DecisionOption[],
+): readonly DecisionOption[] {
+  if (decision.kind !== "chooseSomeType") return listed;
+  return [...listed].sort((a, b) =>
+    (a.label ?? "").localeCompare(b.label ?? "", "en", { sensitivity: "base" }),
+  );
+}
+
 /** At most this long, every choice is a chip in a row ("X = 3"). */
 const CHIP = 12;
 
@@ -753,7 +768,10 @@ export function ChoiceWindow(props: Common) {
   // Amendment 20: when the question doesn't say, the card resolving on the stack.
   const name = decision.about?.name ?? source?.name ?? board.stack[0]?.name ?? null;
   const title = props.heading;
-  const choices = question.listed;
+  const choices = useMemo(
+    () => sortedChoices(decision, question.listed),
+    [decision, question.listed],
+  );
   const shown = useMemo(() => {
     const q = query.trim().toLowerCase();
     return q ? choices.filter((o) => (o.label ?? "").toLowerCase().includes(q)) : choices;

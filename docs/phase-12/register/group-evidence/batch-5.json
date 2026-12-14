@@ -1325,36 +1325,36 @@
     "kind": "live",
     "shots": [
      {
-      "path": "local/notes/phase-12/shots/gate-9-groups/MECH_Seek--after--seat1.png",
-      "sha256": "f9220ee9c458c0bf996a9911a988673a36344ed80ab3168ae173adca7a223178",
-      "seat": 1,
-      "line": "Live, seat 1 after the spell: library 81 (one card put back), Seek New Knowledge in the graveyard (1); the two sought cards are in hand."
-     },
-     {
-      "path": "local/notes/phase-12/shots/gate-9-groups/MECH_Seek--after--seat2.png",
-      "sha256": "b7a5de45916ec2443da173493c274a1717f70606bc2c3581b78a103195500371",
-      "seat": 2,
-      "line": "Live, seat 2: the report 'RudeLeft - Seek New Knowledge: Put a card from their hand on top of their library' shows a face-down card '-> top of library' - but the card went to the BOTTOM (B5-D2). The card itself stays hidden (face-down)."
-     },
-     {
       "path": "local/notes/phase-12/shots/gate-9-groups/MECH_Seek--question--seat1.png",
-      "sha256": "d69f9472f09b6e0314bac3d55f3d5ab996f495b886182a139bfe5c77eda841b7",
+      "sha256": "78a6898bb1c641ddbed721ba01b18832fd54a7f6e44162ba9d183949b1441682",
       "seat": 1,
-      "line": "Live: Seek New Knowledge ('Seek two nonland cards, then put a card from your hand on the bottom of your library') asks 'Choose one - Only these can be chosen'; seat 1's hand cards lit."
+      "line": "Live, seat 1 (live, stack C, spec 0205 worker): Seek New Knowledge asks 'Choose one - Only these can be chosen', its line '... put a card from your hand on the bottom of your library'; seat 1's hand cards lit."
      },
      {
       "path": "local/notes/phase-12/shots/gate-9-groups/MECH_Seek--question--seat2.png",
-      "sha256": "ed87840cfb00b68034c61d50be387a79a07a1895f6cb230655c41701d50fd491",
+      "sha256": "ea1016b29e4b19d07e421ff4b51f7c43a490532fc8583f6bd09f0db0e789a7f7",
       "seat": 2,
-      "line": "Live, seat 2's page at the same moment: the spell on the stack and 'RudeLeft's move - Making a choice for their Seek New Knowledge'; no card of RudeLeft's is named."
+      "line": "Live, seat 2 at the same moment: the spell on the stack and 'RudeLeft's move - Making a choice for their Seek New Knowledge'; no card of RudeLeft's is named."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/MECH_Seek--after--seat1.png",
+      "sha256": "d0cfb4d4463c548cb4a3b5b40391be0bd7c5af6f641d7466c49bc7faffb061cf",
+      "seat": 1,
+      "line": "Live, seat 1 after the spell: library 81 (one card put back), Seek New Knowledge in the graveyard (1); the sought cards in hand."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/MECH_Seek--after--seat2.png",
+      "sha256": "b4572dfb5768af480bd076505d6839192aa0807ff918dc70b6aeecff4f7b3f78",
+      "seat": 2,
+      "line": "Live, seat 2, B5-D2 resolved: the report 'RudeLeft - Seek New Knowledge: Put a card from their hand on the bottom of their library.' shows one face-down card '-> bottom of library'; the card stays hidden."
      }
     ]
    },
-   "disposition": "defect",
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
-   "defectRef": "B5-D2",
-   "notes": ""
+   "defectRef": null,
+   "notes": "B5-D2 resolved by spec 0205 (docs/features/0205-gate-9-word-window-mark-fixes.md): the put-back report reads its place from the ability (ActionReports.putBackPlace: bottom, shuffled or top). Lab (scripts/check-fixes-0205.py seek: said and to \"bottom\") and real clicks on stack C, both seats."
   },
   "MECH:SetInMotion": {
    "bg": "BG-314",
@@ -1409,24 +1409,36 @@
     "kind": "live",
     "shots": [
      {
-      "path": "local/notes/phase-12/shots/gate-9-groups/MECH_UnlockDoor--after--seat1.png",
-      "sha256": "4725325881bd9e2b73881e12c6ab4a4a8a7af198b401e707ab7becbb1970e33d",
+      "path": "local/notes/phase-12/shots/gate-9-groups/MECH_UnlockDoor--question--seat1.png",
+      "sha256": "1a1fbf2c6406c1a40168e94670fc6ab1a2f79687842174f5c23c7c0d4bfb7a8f",
       "seat": 1,
-      "line": "Live, after choosing Locker Room: seat 1's Room card at the battlefield right shows Bottomless Pool still locked (keyhole) and Locker Room unlocked (lit green)."
+      "line": "Live, seat 1 (live, stack C, spec 0205 worker): Ghostly Keybearer hit Pat (17); 'Choose a door - Ghostly Keybearer: choose a door to unlock', Bottomless Pool (locked) / Locker Room (locked); the trigger's target line reads 'yours -> Bottomless Poo...' and 'Next: your trigger, at Bottomless Pool // Locker Room' (B5-D3 resolved: never 'Face-down')."
      },
      {
-      "path": "local/notes/phase-12/shots/gate-9-groups/MECH_UnlockDoor--question--seat1.png",
-      "sha256": "5ecbb3de8cd94e31d76359126247eeb03b4d416a16f6c8240abc253b7b414028",
+      "path": "local/notes/phase-12/shots/gate-9-groups/MECH_UnlockDoor--question--seat2.png",
+      "sha256": "5155041ff53b0803cd798e65bf82118352123168bddb731ccbcde4bec9dd535c",
+      "seat": 2,
+      "line": "Live, seat 2 at the same moment: 'RudeLeft's -> Bottomles...' and 'Next: RudeLeft's trigger, at Bottomless Pool // Locker Room'; the Room, both doors locked, on RudeLeft's side, lit as the target."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/MECH_UnlockDoor--after--seat1.png",
+      "sha256": "f4952096a402f3518584e56228520ef69745cace9529323e8e88f6aac7733f97",
       "seat": 1,
-      "line": "Live: Ghostly Keybearer hit Pat (17); its trigger asks 'Choose a door - Ghostly Keybearer: choose a door to unlock' with Locker Room (locked) / Bottomless Pool (locked). The trigger's target line reads 'yours -> Face-down' and 'Next: your trigger, at Face-down' although the Room is face up (B5-D3)."
+      "line": "Live, seat 1 after choosing: the Room shows Bottomless Pool still locked (keyhole) and Locker Room unlocked (lit green)."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/MECH_UnlockDoor--after--seat2.png",
+      "sha256": "4897c3b1ceb333d8074f99be79b623c5fd89ca6df043839c09a6ea81f059f544",
+      "seat": 2,
+      "line": "Live, seat 2 after: the same Room on RudeLeft's side, Locker Room unlocked, Bottomless Pool locked."
      }
     ]
    },
-   "disposition": "defect",
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
-   "defectRef": "B5-D3",
-   "notes": ""
+   "defectRef": null,
+   "notes": "B5-D3 resolved by spec 0205 (docs/features/0205-gate-9-word-window-mark-fixes.md): a face-up Room with both doors locked is named by its Original state (ViewerSnapshot.cardName), never \"Face-down\"; real face-down cards stay hidden (WordFixes0205Test.aFaceDownCardIsStillHidden). Lab (scripts/check-fixes-0205.py room, both seats) and real clicks on stack C, both seats (seat 2 shot with a run-only witness.hidden so the driver shot both pages; the recipe is unchanged)."
   },
   "ZM:Battlefield>Ante": {
    "bg": "BG-316",
@@ -3211,16 +3223,16 @@
     "kind": "live",
     "shots": [
      {
-      "path": "local/notes/phase-12/shots/gate-9-groups/ZM_Stack_Hand--after--seat1.png",
-      "sha256": "85e61ae5ae22fc2e098c031ab4bd4c928cbd065d103128e8855f60b32d05f261",
+      "path": "local/notes/phase-12/shots/gate-9-groups/ZM_Stack_Hand--question--seat1.png",
+      "sha256": "4c3d4759bb36c4aae1785d0e43da6c4649992fea9b66f98420c9621685c7d1e0",
       "seat": 1,
-      "line": "Live, after Petals of Insight: the report shows the three cards '-> bottom of library', Petals of Insight back at the end of seat 1's hand (lit), graveyard 0."
+      "line": "Live, seat 1 (live, stack C, spec 0205 worker): 'Revealed by Petals of Insight' (three cards) and 'Choose what it does' - 'You may put those cards on the bottom ... If you do, return Petals of Insight to its owner's hand.' / 'Otherwise, draw three cards.' (CARDNAME replaced, spec 0205)."
      },
      {
-      "path": "local/notes/phase-12/shots/gate-9-groups/ZM_Stack_Hand--question--seat1.png",
-      "sha256": "6f63e95450643d2646bdad912e5ebde540a4a99b5080cbd180d3ce1c1f3f37d2",
+      "path": "local/notes/phase-12/shots/gate-9-groups/ZM_Stack_Hand--after--seat1.png",
+      "sha256": "1af61089670689648f42129495403871f1d1448758d49c72576147101d30fb60",
       "seat": 1,
-      "line": "Live: Petals of Insight's 'Revealed by Petals of Insight' (three cards) and 'Choose what it does' - 'You may put those cards on the bottom ... If you do, return CARDNAME to its owner's hand' / 'Otherwise, draw three cards' (CARDNAME not replaced: observation)."
+      "line": "Live, after: the report shows the three cards '-> bottom of library', Petals of Insight back in seat 1's hand, graveyard 0."
      }
     ]
    },

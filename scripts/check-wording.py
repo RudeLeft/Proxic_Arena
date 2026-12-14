@@ -37,6 +37,11 @@ with card and player names replaced by placeholders first, and fails on
   raw      Forge's own search prefix, "Looking at cards in" (2026-12-07:
            a library search said "Evolving Wilds: Looking at cards in
            Island, ..."; ours is "You are looking at Island, ...")
+  placeholder  Forge's "CARDNAME" or "NICKNAME" left in (spec 0205: Petals of
+           Insight's choices said "return CARDNAME to its owner's hand"),
+           read in EVERY string of those frames, names and printed text too
+  glued    a word glued to "from" ("Remove a counter fromBoot Nipper.",
+           spec 0205), read in every string as well
 
 Each hit is printed with its trace, frame and field. Exit 0 when there
 are none (or with --report-only), 1 when there are, 2 when the traces
@@ -195,6 +200,7 @@ def check_frames(frames, cards, label="trace"):
     """[frames]: (line number, frame). Returns (hits, strings read)."""
     names = set()
     found = []
+    placeholder_hits = []
     for number, frame in frames:
         t = frame.get("type")
         if t == "START_GAME":
@@ -213,6 +219,12 @@ def check_frames(frames, cards, label="trace"):
         cards.printed |= printed
         for path, text in out:
             found.append((number, path, text))
+        # Spec 0205: Forge's placeholders and a glued "from" in ANY string sent to a
+        # seat -- names and printed text included (a mode's "text" is printed text,
+        # and was where a raw CARDNAME would hide).
+        for path, text in every_string(frame, t):
+            for rule, detail in raw_rules(text):
+                placeholder_hits.append((label, number, path, rule, detail, text))
     names = sorted((n for n in names if n and len(n) > 1), key=len, reverse=True)
     rx = re.compile("|".join(re.escape(n) for n in names)) if names else None
     hits = []
@@ -221,7 +233,35 @@ def check_frames(frames, cards, label="trace"):
         quoted = lambda s, at: cards.quoted(s, at, names)  # noqa: E731
         for rule, detail in rules(swapped, text, quoted):
             hits.append((label, number, path, rule, detail, text))
-    return hits, len(found)
+    return hits + placeholder_hits, len(found)
+
+
+# Spec 0205 (Gate 9): Forge's own placeholders for a card's name, and Forge's stack words
+# gluing a name to "from" ("Remove a counter fromBoot Nipper.").
+PLACEHOLDER = re.compile(r"\b(CARDNAME|NICKNAME)\b")
+GLUED = re.compile(r"\bfrom[A-Z]")
+
+
+def every_string(value, path):
+    if isinstance(value, dict):
+        for k, v in value.items():
+            yield from every_string(v, f"{path}.{k}")
+    elif isinstance(value, list):
+        for v in value:
+            yield from every_string(v, f"{path}[]")
+    elif isinstance(value, str):
+        yield path, value
+
+
+def raw_rules(text):
+    hits = []
+    m = PLACEHOLDER.search(text)
+    if m:
+        hits.append(("placeholder", m.group(1)))
+    m = GLUED.search(text)
+    if m:
+        hits.append(("glued", m.group(0)))
+    return hits
 
 
 def frames_of(path):
@@ -278,7 +318,15 @@ def self_test():
                                       "Island and 40 more."), ["raw"]),
         ("our own search words", ask("Evolving Wilds: Search your library. You are looking at Island and 40 more."),
          []),
-        ("GAME_LOG is not read", {"type": "GAME_LOG", "entries": ["Forge - colour (s)"]}, []),
+        ("GAME_LOG is not read", {"type": "GAME_LOG", "entries": ["Forge - colour (s) CARDNAME fromBoot"]}, []),
+        # Spec 0205: placeholders and a glued "from", in any field, printed text and names too.
+        ("CARDNAME in a choice", ask("Choose what it does.", ["If you do, return CARDNAME to its owner's hand."]),
+         ["placeholder"]),
+        ("NICKNAME in a mode's printed text", {"type": "MATCH_SNAPSHOT", "state": {"stack": [
+            {"modes": [{"text": "NICKNAME deals 2 damage to any target."}]}]}}, ["placeholder"]),
+        ("a glued from on the stack", {"type": "MATCH_SNAPSHOT", "state": {"stack": [
+            {"description": "Remove a counter fromBoot Nipper."}]}}, ["glued"]),
+        ("from spaced, and inside a word", ask("Remove a counter from Boot Nipper. Fromage, therefrom Island."), []),
     ]
     failed = 0
     for name, frame, want in cases:

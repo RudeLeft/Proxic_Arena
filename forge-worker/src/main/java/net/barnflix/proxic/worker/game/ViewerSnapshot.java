@@ -657,7 +657,7 @@ final class ViewerSnapshot {
      */
     static String nameFor(Card card, PlayerView viewer) {
         if (!card.isFaceDown()) {
-            return card.getName();
+            return cardName(card);
         }
         CardView view = card.getView();
         if (viewer == null || !(view.canBeShownTo(viewer) && view.canFaceDownBeShownTo(viewer))) {
@@ -665,6 +665,41 @@ final class ViewerSnapshot {
         }
         String real = card.getState(forge.card.CardStateName.Original).getName();
         return real == null || real.isEmpty() ? "Face-down" : real + " (face down)";
+    }
+
+    /**
+     * Spec 0205 (Gate 9 B5-D3) -- a face-up card's name. A Room with both
+     * doors locked wears Forge's EmptyRoom state, whose name is EMPTY
+     * (CardUtil#getEmptyRoomCharacteristic) though the card is face up
+     * (`faceDown` false); it is the Room's own name, "Bottomless Pool //
+     * Locker Room", never "Face-down" -- an empty name never means face
+     * down (the P6-I / §6.44 trap). Face-down cards are named by
+     * {@link #nameFor}, never by this.
+     */
+    static String cardName(Card card) {
+        if (card.getCurrentStateName() == forge.card.CardStateName.EmptyRoom) {
+            String room = card.getState(forge.card.CardStateName.Original).getName();
+            if (room != null && !room.isEmpty()) {
+                return room;
+            }
+        }
+        return card.getName();
+    }
+
+    /**
+     * Spec 0205 -- the same for a face-up card's view (a reveal, a move):
+     * a locked Room's two door names, as Forge's own card panel draws it.
+     */
+    static String cardName(CardView view) {
+        if (view.getCurrentState() != null
+                && view.getCurrentState().getState() == forge.card.CardStateName.EmptyRoom) {
+            CardView.CardStateView left = view.getLeftSplitState();
+            CardView.CardStateView right = view.getRightSplitState();
+            if (left != null && right != null && !left.getName().isEmpty() && !right.getName().isEmpty()) {
+                return left.getName() + " // " + right.getName();
+            }
+        }
+        return view.getName();
     }
 
     /**
@@ -953,7 +988,7 @@ final class ViewerSnapshot {
         return describe(card, owner, seatOf, true);
     }
 
-    private static JsonObject describe(Card card, PlayerView viewer, Map<Player, Integer> seatOf) {
+    static JsonObject describe(Card card, PlayerView viewer, Map<Player, Integer> seatOf) {
         return describe(card, viewer, seatOf, false);
     }
 
@@ -1121,7 +1156,8 @@ final class ViewerSnapshot {
         }
 
         CardView.CardStateView state = view.getCurrentState();
-        String name = state.getName();
+        // Spec 0205: a locked Room by its own name (only face-up cards reach here).
+        String name = view.isFaceDown() ? state.getName() : cardName(card);
         // §6.44's second measured failure: a face-down card's
         // name comes back EMPTY, and code that treated an empty
         // name as "hidden" blanked cards for their OWN

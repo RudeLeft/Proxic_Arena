@@ -80,8 +80,12 @@ Spec 0115 applies them to the admin pages, the Admin API's sentences and
   "colour" and "Forge", and on Forge's raw search words "Looking at cards
   in" (2026-12-07: a library search was asked "Evolving Wilds: Looking at
   cards in Island, ..."; the worker says W1-189's "You are looking at
-  Island, ..." instead, `scripts/check-search-words.py`). `--self-test`
-  has one case per rule.
+  Island, ..." instead, `scripts/check-search-words.py`). Since spec 0205
+  it also fails on Forge's placeholders "CARDNAME" and "NICKNAME" and on a
+  word glued to "from" ("fromBoot Nipper"), read in every string of those
+  frames, names and printed text included; the worker substitutes the
+  placeholders in one place, `PlainWords.named`. `--self-test` has one
+  case per rule.
 - **Safety net 3, the source sweep** (spec 0114). `scripts/check-wording.py
   --source`, run in ci.yml's checks job: every string of the player pages
   (`frontend/src`, read with the frontend's own TypeScript by

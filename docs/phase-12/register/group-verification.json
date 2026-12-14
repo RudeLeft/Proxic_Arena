@@ -3,8 +3,8 @@
  "rule": "verified + defect + dispositions + open = groups; verified only with a machine PASS and a seen shot",
  "totals": {
   "groups": 389,
-  "verified": 340,
-  "defect": 5,
+  "verified": 343,
+  "defect": 2,
   "dispositions": 0,
   "open": 44,
   "machinePass": 366,
@@ -39,7 +39,7 @@
    "groups": 60,
    "machinePass": 59,
    "seen": 58,
-   "verified": 57
+   "verified": 58
   },
   "3": {
    "families": [
@@ -76,7 +76,7 @@
    "groups": 110,
    "machinePass": 91,
    "seen": 82,
-   "verified": 80
+   "verified": 82
   }
  },
  "byFamily": {
@@ -96,7 +96,7 @@
    "groups": 28,
    "machinePass": 28,
    "seen": 28,
-   "verified": 27
+   "verified": 28
   },
   "CNT": {
    "groups": 8,
@@ -144,7 +144,7 @@
    "groups": 36,
    "machinePass": 27,
    "seen": 22,
-   "verified": 20
+   "verified": 22
   },
   "RP": {
    "groups": 14,
@@ -197,9 +197,9 @@
  },
  "cards": {
   "source": "local/notes/phase-12/register/coverage-register.jsonl",
-  "evidenceDigest": "239238450b5ddcef5ec13988bc5f2745324d3e69de71fceb1cf9dfc819de420d",
+  "evidenceDigest": "6053688e47860a2f497dc65daa561a2313da4b7ad500d1f6b3458d2490bbe81d",
   "accounted": 33942,
-  "verified": 27679,
+  "verified": 27873,
   "byStatus": {
    "accounted": 33942,
    "excluded": 406,
@@ -1086,9 +1086,9 @@
    "kind": "live",
    "shots": 2,
    "representative": "Adaptive Automaton",
-   "disposition": "defect",
+   "disposition": "verified",
    "proposedDisposition": null,
-   "state": "defect"
+   "state": "verified"
   },
   {
    "code": "CH-NAME",
@@ -4792,7 +4792,7 @@
    "e2e": null,
    "screen": "SEEN",
    "kind": "live",
-   "shots": 2,
+   "shots": 4,
    "representative": "Mardu Scout",
    "disposition": "verified",
    "proposedDisposition": null,
@@ -5838,9 +5838,9 @@
    "kind": "live",
    "shots": 4,
    "representative": "Seek New Knowledge",
-   "disposition": "defect",
+   "disposition": "verified",
    "proposedDisposition": null,
-   "state": "defect"
+   "state": "verified"
   },
   {
    "code": "MECH:SetInMotion",
@@ -5872,11 +5872,11 @@
    "e2e": null,
    "screen": "SEEN",
    "kind": "live",
-   "shots": 2,
+   "shots": 4,
    "representative": "Ghostly Keybearer",
-   "disposition": "defect",
+   "disposition": "verified",
    "proposedDisposition": null,
-   "state": "defect"
+   "state": "verified"
   },
   {
    "code": "ZM:Battlefield>Ante",

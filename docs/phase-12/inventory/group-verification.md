@@ -2,23 +2,23 @@
 
 Made by `scripts/phase12/evidence.py` from `docs/phase-12/register/group-evidence/batch-N.json` (Phase 12 Decisions 8, 66 and 67). Do not edit by hand.
 
-**389 groups:** 340 verified, 5 defects, 0 with an owner's disposition, 44 open. Machine PASS 366 (FAIL 1); seen on screen 354 (320 live, 34 replay).
+**389 groups:** 343 verified, 2 defects, 0 with an owner's disposition, 44 open. Machine PASS 366 (FAIL 1); seen on screen 354 (320 live, 34 replay).
 
-**Cards** (accounted, from the card-to-group register): 27679 of 33942 verified (a card counts only when all its groups are).
+**Cards** (accounted, from the card-to-group register): 27873 of 33942 verified (a card counts only when all its groups are).
 
 | Batch | Families | Stack | Groups | Machine PASS | Seen | Verified |
 |---|---|---|---|---|---|---|
 | 1 | BASE FACE COST SPELL ACT KW | B (8081) | 76 | 76 | 76 | 72 |
-| 2 | TGT CH TR | C (8082) | 60 | 59 | 58 | 57 |
+| 2 | TGT CH TR | C (8082) | 60 | 59 | 58 | 58 |
 | 3 | EF | D (8083) | 76 | 75 | 73 | 70 |
 | 4 | SA RP ST CNT DUR GRANT | E (8084) | 67 | 65 | 65 | 61 |
-| 5 | ZM ZMALL MECH | B (8081), in turns with batch 1 | 110 | 91 | 82 | 80 |
+| 5 | ZM ZMALL MECH | B (8081), in turns with batch 1 | 110 | 91 | 82 | 82 |
 
 | Family | Groups | Machine PASS | Seen | Verified |
 |---|---|---|---|---|
 | ACT | 2 | 2 | 2 | 2 |
 | BASE | 18 | 18 | 18 | 17 |
-| CH | 28 | 28 | 28 | 27 |
+| CH | 28 | 28 | 28 | 28 |
 | CNT | 8 | 8 | 8 | 8 |
 | COST | 16 | 16 | 16 | 16 |
 | DUR | 5 | 5 | 5 | 4 |
@@ -26,7 +26,7 @@ Made by `scripts/phase12/evidence.py` from `docs/phase-12/register/group-evidenc
 | FACE | 11 | 11 | 11 | 10 |
 | GRANT | 2 | 2 | 2 | 2 |
 | KW | 28 | 28 | 28 | 26 |
-| MECH | 36 | 27 | 22 | 20 |
+| MECH | 36 | 27 | 22 | 22 |
 | RP | 14 | 13 | 13 | 12 |
 | SA | 25 | 25 | 25 | 24 |
 | SPELL | 1 | 1 | 1 | 1 |
@@ -88,7 +88,7 @@ Made by `scripts/phase12/evidence.py` from `docs/phase-12/register/group-evidenc
 | BG-046 | CH-ANNOUNCE | Announce a number (X, times, targets) before paying | 2 | PASS | groups-2 | SEEN (live) | Taste of Paradise | verified |  |
 | BG-047 | CH-CARD | Choose a card or permanent that is not a target | 2 | PASS | groups-2 | SEEN (live) | Clone | verified |  |
 | BG-048 | CH-COLOR | Choose a colour | 2 | PASS | groups-2 | SEEN (live) | Voice of All | verified |  |
-| BG-049 | CH-TYPE | Choose a card type or creature type | 2 | PASS | groups-2 | SEEN (live) | Adaptive Automaton | defect |  |
+| BG-049 | CH-TYPE | Choose a card type or creature type | 2 | PASS | groups-2 | SEEN (live) | Adaptive Automaton | verified |  |
 | BG-050 | CH-NAME | Name a card | 2 | PASS | groups-2 | SEEN (live) | Pithing Needle | verified |  |
 | BG-051 | CH-NUMBER | Choose a number | 2 | PASS | groups-2 | SEEN (live) | Harnessed Lightning | verified |  |
 | BG-052 | CH-PLAYER | Choose a player (not a target) | 2 | PASS | groups-2 | SEEN (live) | Sylvan Offering | verified |  |
@@ -352,9 +352,9 @@ Made by `scripts/phase12/evidence.py` from `docs/phase-12/register/group-evidenc
 | BG-310 | MECH:Recruit | Named mechanic: Recruit | 5 | PASS | groups-5 | SEEN (live) | Lake-town Lookout | verified |  |
 | BG-311 | MECH:RollPlanarDice | Named mechanic: Roll the planar die (Planechase) | 5 | NOT_RUN |  | NOT_RUN |  | open | excluded-unreachable |
 | BG-312 | MECH:RunChaos | Named mechanic: Run chaos (Planechase) | 5 | NOT_RUN |  | NOT_RUN |  | open | excluded-unreachable |
-| BG-313 | MECH:Seek | Named mechanic: Seek (digital: a random card from the library) | 5 | PASS | groups-5 | SEEN (live) | Seek New Knowledge | defect |  |
+| BG-313 | MECH:Seek | Named mechanic: Seek (digital: a random card from the library) | 5 | PASS | groups-5 | SEEN (live) | Seek New Knowledge | verified |  |
 | BG-314 | MECH:SetInMotion | Named mechanic: Set a scheme in motion (Archenemy) | 5 | NOT_RUN |  | NOT_RUN |  | open | excluded-unreachable |
-| BG-315 | MECH:UnlockDoor | Named mechanic: Unlock or lock a Room door | 5 | PASS | groups-5 | SEEN (live) | Ghostly Keybearer | defect |  |
+| BG-315 | MECH:UnlockDoor | Named mechanic: Unlock or lock a Room door | 5 | PASS | groups-5 | SEEN (live) | Ghostly Keybearer | verified |  |
 | BG-316 | ZM:Battlefield>Ante | Move chosen cards: battlefield to ante | 5 | NOT_RUN |  | NOT_RUN | Jeweled Bird | open | excluded-unreachable |
 | BG-317 | ZM:Battlefield>Command | Move chosen cards: battlefield to command | 5 | PASS | groups-5 | SEEN (live) | Hellkite Courser | verified |  |
 | BG-318 | ZM:Battlefield>Exile | Move chosen cards: battlefield to exile | 5 | PASS | groups-5 | SEEN (live) | Council's Judgment | verified |  |

@@ -154,7 +154,46 @@ public final class PlainWords {
         if (creature.matches()) {
             return creature.group(2) + "/" + creature.group(3) + " " + creature.group(1).toLowerCase(Locale.ROOT);
         }
-        return s;
+        return tidyJoins(s);
+    }
+
+    /** "counter from" / "counters from" glued to the name after it. */
+    private static final Pattern GLUED_FROM = Pattern.compile("\\b(counters?) from(?=[A-Z0-9])");
+
+    /**
+     * Spec 0205 (Gate 9 B4-D2) -- Forge's generated stack words for removing
+     * counters glue the target to "from" and write "2" then two spaces
+     * (CountersRemoveEffect#getStackDescription: "Remove a counter fromBoot
+     * Nipper.", "Remove 2  counters fromBoot Nipper."). Forge's generated
+     * text, not a card's rules text: the space goes back and a double space
+     * becomes one.
+     */
+    static String tidyJoins(String text) {
+        if (text == null) {
+            return null;
+        }
+        String s = GLUED_FROM.matcher(text).replaceAll("$1 from ");
+        return s.replaceAll(" {2,}", " ");
+    }
+
+    /**
+     * Spec 0205 -- Forge's placeholders for the card's own name in text sent
+     * to players: "CARDNAME" is [name], "NICKNAME" its short name as Forge
+     * says it (Lang#getNickName: "Raffine" for "Raffine, Scheming Seer"),
+     * as Forge's own SpellAbilityEffect does. Null text stays null; a null
+     * name leaves the text as it is.
+     */
+    public static String named(String text, String name) {
+        if (text == null || name == null || (!text.contains("CARDNAME") && !text.contains("NICKNAME"))) {
+            return text;
+        }
+        String nick;
+        try {
+            nick = forge.util.Lang.getInstance().getNickName(name);
+        } catch (RuntimeException e) {
+            nick = name;
+        }
+        return text.replace("CARDNAME", name).replace("NICKNAME", nick == null || nick.isEmpty() ? name : nick);
     }
 
     /** The index of the bracket closing the "(" at [open], counting nested ones; -1 if none. */
@@ -337,7 +376,7 @@ public final class PlainWords {
         }
         String d = description.trim();
         if (cardName != null) {
-            d = d.replace("CARDNAME", cardName).replace("NICKNAME", cardName);
+            d = named(d, cardName);
         }
         if (d.startsWith("(") && d.endsWith(")")) {
             d = d.substring(1, d.length() - 1).trim();

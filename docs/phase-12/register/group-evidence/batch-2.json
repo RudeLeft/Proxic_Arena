@@ -951,24 +951,24 @@
     "kind": "live",
     "shots": [
      {
-      "path": "local/notes/phase-12/shots/gate-9-groups/CH-TYPE--after--seat1.png",
-      "sha256": "3babb13909a96641ae10125b9c20883f9912c5aaecd1c5ea8f410fadf9085c5e",
+      "path": "local/notes/phase-12/shots/gate-9-groups/CH-TYPE--question--seat1.png",
+      "sha256": "4304ff3967cf6d435291da7ea91150d341ea74202c6969acf38ab2a6919abcc2",
       "seat": 1,
-      "line": "After: Adaptive Automaton (2/2, summoning-sick) on the caster's side with a tag sigil for the chosen creature type."
+      "line": "Live, seat 1 (live, stack C, spec 0205 worker): Adaptive Automaton resolving; the 'Choose a type' window's title 'ADAPTIVE AUTOMATON / Choose a type' and 'Search 382 choices' box sit inside the table at 1920x1080, three columns sorted A to Z (Advisor, Aenar, Aetherborn, Alien ...) (G9-B2-D04 resolved)."
      },
      {
-      "path": "local/notes/phase-12/shots/gate-9-groups/CH-TYPE--question--seat1.png",
-      "sha256": "7e13e5799806d0a4a4ad6c36676f4c7508c2a1244d1615d2449bd7aab1aca596",
+      "path": "local/notes/phase-12/shots/gate-9-groups/CH-TYPE--after--seat1.png",
+      "sha256": "909c64c075c7d02e4a95b2fed9b493c1cd2ef6611dd6ad094da01c6b21f11437",
       "seat": 1,
-      "line": "Adaptive Automaton (real picture) resolving; a 'Choose a type' window with a 'Search 382 choices' box and three columns of creature-type buttons in no sorted order, Dragon highlighted; the window's top runs off the screen, cutting the card-name label (defect G9-B2-D04)."
+      "line": "Live, after: Adaptive Automaton (2/2, summoning-sick) on the caster's side with the tag sigil for the chosen type."
      }
     ]
    },
-   "disposition": "defect",
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
-   "defectRef": "G9-B2-D04",
-   "notes": "The Choose-a-type window (382 unsorted types) is taller than a 1920x1080 screen; its heading is cut off. defects-batch2.md D04."
+   "defectRef": null,
+   "notes": "G9-B2-D04 resolved by spec 0205 (docs/features/0205-gate-9-word-window-mark-fixes.md): a tray lifted above the corner buttons is cut to the room left (GameWindow.tsx liftedStyle), and \"Choose a type\" is sorted A to Z (QuestionWindows.tsx sortedChoices). Unit tests (tray0205.test.tsx) and real clicks on stack C."
   },
   "CH-NAME": {
    "bg": "BG-050",

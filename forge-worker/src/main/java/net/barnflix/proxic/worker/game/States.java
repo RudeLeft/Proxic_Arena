@@ -71,9 +71,13 @@ final class States {
             return null;
         }
         JsonObject out = new JsonObject();
-        try {
-            if (card.isCreature()) {
-                combat(card, out);
+        // Spec 0205 (B4-D1) -- each state read on its own: one read Forge
+        // can't answer loses only its own sigil, said loudly (STUB-002),
+        // never every sigil of the card silently, as one catch around them
+        // all did.
+        if (card.isCreature()) {
+            read("combat", card, () -> combat(card, out));
+            read("goaded", card, () -> {
                 if (card.isGoaded()) {
                     JsonArray by = new JsonArray();
                     for (Player p : card.getGoaded()) {
@@ -81,26 +85,35 @@ final class States {
                     }
                     out.add("goadedBy", by);
                 }
-            }
+            });
+        }
+        read("detained", card, () -> {
             if (card.isDetained()) {
                 out.addProperty("detained", true);
             }
-            Player controller = card.getController();
-            boolean exerted = false;
+        });
+        boolean[] exerted = {false};
+        read("exerted", card, () -> {
             for (Player p : seatOf.keySet()) {
-                exerted |= card.isExertedBy(p);
+                exerted[0] |= card.isExertedBy(p);
             }
-            if (exerted) {
+            if (exerted[0]) {
                 out.addProperty("exerted", true);
             }
-            String noUntap = noUntap(card, controller, exerted);
+        });
+        read("noUntap", card, () -> {
+            String noUntap = noUntap(card, card.getController(), exerted[0]);
             if (noUntap != null) {
                 out.addProperty("noUntap", noUntap);
             }
+        });
+        read("borrowed", card, () -> {
             JsonObject borrowed = borrowed(card, seatOf);
             if (borrowed != null) {
                 out.add("borrowed", borrowed);
             }
+        });
+        read("monstrous", card, () -> {
             if (card.isMonstrous()) {
                 out.addProperty("monstrous", true);
             }
@@ -113,14 +126,20 @@ final class States {
             if (card.isSaddled()) {
                 out.addProperty("saddled", true);
             }
+        });
+        read("leaves", card, () -> {
             JsonObject leaves = leaves(card);
             if (leaves != null) {
                 out.add("leaves", leaves);
             }
-            if (known) {
+        });
+        if (known) {
+            read("classLevel", card, () -> {
                 if (card.getType().hasSubtype("Class") && card.getClassLevel() > 0) {
                     out.addProperty("classLevel", card.getClassLevel());
                 }
+            });
+            read("chosen", card, () -> {
                 JsonArray colours = new JsonArray();
                 for (String c : card.getChosenColors()) {
                     if (c != null && !c.isBlank()) {
@@ -149,14 +168,18 @@ final class States {
                 if (names.size() > 0) {
                     out.add("chosenNames", names);
                 }
-                // Spec 0197 (Decision 69, Canvas 23): a solved Case, a harnessed
-                // card, a battle's protector, and the once-only abilities used.
+            });
+            // Spec 0197 (Decision 69, Canvas 23): a solved Case, a harnessed
+            // card, a battle's protector, and the once-only abilities used.
+            read("solved", card, () -> {
                 if (card.isSolved()) {
                     out.addProperty("solved", true);
                 }
                 if (card.isHarnessed()) {
                     out.addProperty("harnessed", true);
                 }
+            });
+            read("protector", card, () -> {
                 if (card.isBattle()) {
                     Player protector = card.getProtectingPlayer();
                     Integer seat = protector == null ? null : seatOf.get(protector);
@@ -164,16 +187,38 @@ final class States {
                         out.addProperty("protector", seat);
                     }
                 }
+            });
+            read("onceOnly", card, () -> {
                 JsonArray once = onceOnly(card);
                 if (once != null) {
                     out.add("onceOnly", once);
                 }
-            }
-        } catch (RuntimeException e) {
-            // A sigil is presentation: if Forge's state can't be read, none.
-            return null;
+            });
         }
         return out.size() == 0 ? null : out;
+    }
+
+    /** Each state read that failed, said once per kind of failure (not once per board). */
+    private static final Set<String> SAID = java.util.concurrent.ConcurrentHashMap.newKeySet();
+
+    /** How many state reads have failed (tests read it). */
+    static final java.util.concurrent.atomic.AtomicInteger FAILED = new java.util.concurrent.atomic.AtomicInteger();
+
+    /**
+     * Spec 0205 -- one state read; if Forge can't answer it, that sigil is
+     * left out (a sigil is presentation) and the failure is said on the
+     * worker's log, once per state and error, with the card.
+     */
+    static void read(String what, Card card, Runnable reading) {
+        try {
+            reading.run();
+        } catch (RuntimeException e) {
+            FAILED.incrementAndGet();
+            if (SAID.add(what + "|" + e.getClass().getName() + "|" + e.getMessage())) {
+                System.err.println("States: the " + what + " state of " + card + " could not be read: " + e);
+                e.printStackTrace();
+            }
+        }
     }
 
     // --- once-only abilities (spec 0197) ----------------------------------------
@@ -212,7 +257,7 @@ final class States {
     /** "{2}{R}: Discard up to two cards, ..." -- the ability's own words, its keyword and reminder left out. */
     static String onceText(SpellAbility sa, Card card) {
         String text = sa.getDescription() == null ? "" : sa.getDescription().trim();
-        text = text.replace("CARDNAME", card.getName());
+        text = PlainWords.named(text, card.getName());
         text = text.replaceFirst("^(?:Exhaust|Power-[Uu]p)\\s*[\u2014-]+\\s*", "");
         text = ONCE_REMINDER.matcher(text).replaceAll("").trim();
         return PlainWords.tidy(text);
@@ -530,7 +575,7 @@ final class States {
         if (card.isUnearthed()) {
             to = "exile";
         } else {
-            String cast = card.getSVar("EndOfTurnLeavePlay");
+            String cast = castFor(card);
             if ("Dash".equals(cast)) {
                 to = "hand";
             } else if ("Blitz".equals(cast)) {
@@ -548,6 +593,32 @@ final class States {
         out.addProperty("at", "end");
         out.addProperty("to", to);
         return out;
+    }
+
+    /**
+     * Spec 0205 (B4-D1) -- "Dash", "Blitz" or "Warp" when the card was cast
+     * that way, else Forge's SVar. Measured with a real dash and blitz cast
+     * (Gate 9 b4-dash.py): Forge's PermanentEffect first registers the
+     * delayed trigger, which marks the card "EndOfTurnLeavePlay" = "AtEOT"
+     * at one timestamp, then marks it "Dash" at a later one, and
+     * Card#getSVar answers the EARLIEST mark -- "AtEOT" -- so the sigil never
+     * came. The spell it was cast with is Forge's own fact (CardProperty's
+     * "dashed" and "blitzed" read it the same way).
+     */
+    static String castFor(Card card) {
+        SpellAbility cast = card.getCastSA();
+        if (cast != null) {
+            if (cast.isDash()) {
+                return "Dash";
+            }
+            if (cast.isBlitz()) {
+                return "Blitz";
+            }
+            if (cast.isWarp()) {
+                return "Warp";
+            }
+        }
+        return card.getSVar("EndOfTurnLeavePlay");
     }
 
     /** The trigger params an unconditional end-step "sacrifice / exile it" may carry. */

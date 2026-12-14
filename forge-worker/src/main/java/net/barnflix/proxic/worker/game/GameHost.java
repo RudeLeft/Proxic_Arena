@@ -1245,12 +1245,12 @@ public final class GameHost {
                 // graveyard; exile, cast with flashback): said so. The report
                 // window explains it, so no tag rides on the card.
                 if ("stack".equals(from) && fizzling.remove(card.getId())) {
-                    move = move.withWhy("fizzled", card.getName());
+                    move = move.withWhy("fizzled", ViewerSnapshot.cardName(card));
                 } else if ("graveyard".equals(to)) {
                     // Spec 0061, item 4 -- why it went there, said on its way.
                     String reason = Moves.graveReason(graveFacts(card, from, moved.from(), why));
                     if (reason != null) {
-                        move = move.withWhy(reason, card.getName());
+                        move = move.withWhy(reason, ViewerSnapshot.cardName(card));
                     }
                 }
                 movesMade.add(move);

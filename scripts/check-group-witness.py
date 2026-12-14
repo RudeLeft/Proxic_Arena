@@ -55,7 +55,7 @@ REPORT_VERBS = [
     ("CHOOSE_DISCARD", r"\bchose .* to discard\b"), ("DISCARD", r"\bdiscarded\b"),
     ("CYCLE", r"\bcycled\b"), ("COUNTER", r"\bcountered\b"), ("FIZZLE", r"\bdid nothing\b|\bno target\b"),
     ("EXTRA_TURN", r"\bextra turn\b"), ("PHASE", r"\bphased\b"), ("REVEAL_TOP", r"\brevealed the top\b"),
-    ("REVEAL", r"\brevealed\b"), ("DIG", r"\blooked at the top\b"), ("PUT_BACK", r"\bput .* on (?:top|the bottom)\b"),
+    ("REVEAL", r"\brevealed\b"), ("DIG", r"\blooked at the top\b"), ("PUT_BACK", r"\bput .* on (?:top|the bottom)\b|\bshuffled .* hand into\b"),
     ("RETURN", r"\breturned\b"), ("CHOICE", r"\bchose\b"), ("COIN", r"\bflipped a coin\b"), ("DICE", r"\brolled\b"),
     ("DUNGEON", r"\bventured\b|\bdungeon\b"), ("DRAW", r"\bdrew\b"),
 ]
@@ -444,6 +444,9 @@ def self_test():
         bites["field on one seat"] = "CNT-P1P1" not in credit(one_seat, groups, members, None)
         bites["scenario that failed"] = not credit(facts, groups, members, set())
         assert report_kind("Alice surveilled 2 and kept both on top.") == "SURVEIL"
+        # Spec 0205: a put-back to the bottom or shuffled in is still PUT_BACK.
+        assert report_kind("Alice put a card from their hand on the bottom of their library.") == "PUT_BACK"
+        assert report_kind("Bob shuffled a card from your hand into your library.") == "PUT_BACK"
         assert scenario_of("x/cost-kinds-reveal-chosen.jsonl", {"cost-kinds", "cost"}) == "cost-kinds"
     failed = [k for k, v in bites.items() if not v]
     assert not failed, f"bites not caught: {failed}"

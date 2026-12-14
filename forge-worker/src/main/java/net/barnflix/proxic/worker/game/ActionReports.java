@@ -982,9 +982,12 @@ final class ActionReports {
             default -> mine.size();
         };
         java.util.Map<Integer, String> where = new java.util.HashMap<>();
+        // Spec 0205 (Gate 9 B5-D2) -- put back where the ability puts them.
+        String putBack = kind == Kind.PUT_BACK ? putBackPlace(which, chain) : null;
         for (Move move : mine) {
-            // Put back on top together: each is "on top", wherever in the pile.
-            String place = kind == Kind.PUT_BACK ? "top" : whereIs(move.cardId());
+            // Put back together: each is "on top" (or "on the bottom", or
+            // shuffled in), wherever in the pile, as the ability says.
+            String place = kind == Kind.PUT_BACK ? putBack : whereIs(move.cardId());
             // Spec 0075 -- bounced into a library that was then shuffled (Chaos Warp).
             if (kind == Kind.BOUNCE && place != null && move.to() == ZoneType.Library && shuffled.contains(move.owner())) {
                 place = "shuffled";
@@ -1811,6 +1814,44 @@ final class ActionReports {
         return out;
     }
 
+    /**
+     * Spec 0205 (Gate 9 B5-D2) -- where a hand-to-library ability puts the
+     * cards, from its own script: "shuffled" when it shuffles them in (its
+     * Shuffle$ True, or a shuffle right after it: Winds of Change, Perish the
+     * Thought), "bottom" for LibraryPosition$ -1 (Seek New Knowledge), else
+     * "top" (Brainstorm). Was "top" for every one of them (about 45 cards).
+     */
+    static String putBackPlace(SpellAbility which, List<SpellAbility> chain) {
+        if (which == null) {
+            return "top";
+        }
+        boolean shuffles = "True".equalsIgnoreCase(which.getParamOrDefault("Shuffle", ""));
+        int at = chain.indexOf(which);
+        if (!shuffles && at >= 0 && at + 1 < chain.size()) {
+            SpellAbility next = chain.get(at + 1);
+            shuffles = next.getApi() == ApiType.Shuffle;
+        }
+        if (shuffles) {
+            return "shuffled";
+        }
+        return "-1".equals(which.getParamOrDefault("LibraryPosition", "").trim()) ? "bottom" : "top";
+    }
+
+    /**
+     * Spec 0205 -- "Alice put a card from their hand on the bottom of their
+     * library.", "Alice shuffled two cards from their hand into their
+     * library.", and on top as before.
+     */
+    static String putBackWords(String who, String its, String cards, int drew, String place) {
+        String first = drew > 0 ? " drew " + PlainWords.some(drew, "card") + ", then " : " ";
+        return switch (place == null ? "top" : place) {
+            case "shuffled" -> who + first + "shuffled " + cards + " from " + its + " hand into " + its + " library.";
+            case "bottom" -> who + first + "put " + cards + " from " + its + " hand on the bottom of " + its
+                    + " library.";
+            default -> who + first + "put " + cards + " from " + its + " hand on top of " + its + " library.";
+        };
+    }
+
     /** Where a card is now, as the tray says it: a zone, or a library's top or bottom. */
     private String whereIs(int id) {
         Card card = game.findById(id);
@@ -2160,8 +2201,8 @@ final class ActionReports {
             case SCRY -> scryWords(who, r.count, r.top, r.bottom);
             case SURVEIL -> surveilWords(who, its, r.count, r.moves.isEmpty() ? null : cards,
                     r.count - r.moves.size());
-            case PUT_BACK -> who + (r.drew > 0 ? " drew " + PlainWords.some(r.drew, "card") + ", then put " : " put ")
-                    + cards + " from " + its + " hand on top of " + its + " library.";
+            case PUT_BACK -> putBackWords(who, its, cards, r.drew, r.moves.isEmpty() ? "top"
+                    : r.where.getOrDefault(r.moves.get(0).cardId(), "top"));
             case LOOK_HAND -> who + " looked at " + its + " hand." + (r.emptyHand ? " It has no cards." : "");
             case CHOOSE_DISCARD -> r.emptyHand ? who + " looked at " + its + " hand. It has no cards."
                     : r.moves.isEmpty()

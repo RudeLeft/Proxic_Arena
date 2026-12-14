@@ -342,16 +342,16 @@
     "kind": "live",
     "shots": [
      {
-      "path": "local/notes/phase-12/shots/gate-9-groups/CNT-ANY--after--seat1.png",
-      "sha256": "86c21193efe619aede557326db964b7bd435727eaf236b9daa2d4e26d25b524b",
+      "path": "local/notes/phase-12/shots/gate-9-groups/CNT-ANY--question--seat1.png",
+      "sha256": "64e70bf3705926d8c4351896ad27bcfcd904407fd62be0f47e6c31e0d2686f4c",
       "seat": 1,
-      "line": "Boot Nipper keeps only its +1/+1 counter (deathtouch counter gone), Thrull Parasite tapped, life 18 after paying 2."
+      "line": "Live, seat 1 (live, stack C, spec 0205 worker): Thrull Parasite's 'Choose a kind of counter' window offers 'deathtouch counter' and '+1/+1 counter', pointing at Boot Nipper; the stack card reads 'Remove a counter from Boot Nipper.' with its space (B4-D2 resolved)."
      },
      {
-      "path": "local/notes/phase-12/shots/gate-9-groups/CNT-ANY--question--seat1.png",
-      "sha256": "a5282a4b66af84cc3663b30deef826448dbe97f22830a412a7831ff916aabf44",
+      "path": "local/notes/phase-12/shots/gate-9-groups/CNT-ANY--after--seat1.png",
+      "sha256": "1716c58a43ec2089f090e2b8f798cdfe8f23812bb1ad33cba359ffb1dfc4c5c1",
       "seat": 1,
-      "line": "Thrull Parasite's 'Choose a kind of counter' window offers 'deathtouch counter' and '+1/+1 counter', pointing at Boot Nipper; stack card reads 'Remove a counter fromBoot Nipper.' (missing space, B4-D2)."
+      "line": "Live, seat 1 after: Boot Nipper keeps only its +1/+1 counter (deathtouch counter gone), RudeLeft at 18 after paying 2."
      }
     ]
    },
@@ -359,7 +359,7 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": " The recipe plays Thrull Parasite (picked: Fate Transfer)."
+   "notes": "The recipe plays Thrull Parasite (picked: Fate Transfer). B4-D2 resolved by spec 0205 (docs/features/0205-gate-9-word-window-mark-fixes.md): the engine's glued \"fromBoot Nipper\" is mended in the stack words (PlainWords.tidyJoins). Lab (scripts/check-fixes-0205.py counter) and real clicks on stack C."
   },
   "ST-GOAD": {
    "bg": "BG-171",
@@ -912,7 +912,7 @@
    "proposedDisposition": "partial-backlog",
    "decisionRef": null,
    "defectRef": "B4-D1",
-   "notes": "The recipe plays Hellspark Elemental (picked: Mardu Scout). Defect B4-D1 (local/notes/phase-12/gate-9/defects-batch4.md): a dashed Mardu Scout and a blitzed Riveteers Requisitioner never get the leaves sigil (no states.leaves on either seat, Lab 2026-12-13); Hellspark Elemental's own end-step sacrifice does. Proposed partial-backlog for the rest: another card's delayed 'exile it at the next end step' is not marked."
+   "notes": "The recipe plays Hellspark Elemental (picked: Mardu Scout). B4-D1 resolved by spec 0205 (docs/features/0205-gate-9-word-window-mark-fixes.md): the engine marks a dashed creature \"AtEOT\" before \"Dash\"/\"Blitz\" and the worker read the first mark; States now reads the way the card was cast (getCastSA isDash/isBlitz/isWarp). Lab: a dashed Mardu Scout leaves to the hand and a blitzed Riveteers Requisitioner is sacrificed, both seats (scripts/check-fixes-0205.py dash, blitz; local b4-dash.py PASS); real clicks: KW-ALT-CAST's shots (batch 1) show the dashed Mardu Scout with the hourglass on both seats. The other cards' delayed \"exile it at the next end step\" stays proposed partial-backlog. Still open: another card's delayed \"exile it at the next end step\" is not marked (proposed partial-backlog, owner to decide), so the group stays a defect under B4-D1 until then."
   },
   "SA-PT": {
    "bg": "BG-207",

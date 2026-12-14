@@ -320,6 +320,33 @@ export function Bubble({
 }
 
 /** A big question, many cards: a tray from the bottom of the table. */
+/** The tray's gap to the table's top and bottom edges (game.css .gs-tray). */
+export const TRAY_EDGE = 12;
+
+/**
+ * Amendment 22's lift: how far above the table's bottom a tray must sit to
+ * clear the corner buttons (`dock`), or null when it doesn't reach under
+ * them. Sideways only: lifted, it no longer overlaps upwards, and must stay
+ * lifted.
+ */
+export function trayLift(
+  tray: Pick<DOMRect, "left">,
+  frame: Pick<DOMRect, "bottom">,
+  dock: Pick<DOMRect, "top" | "right">,
+): number | null {
+  return tray.left < dock.right ? Math.round(frame.bottom - dock.top + 8) : null;
+}
+
+/**
+ * Spec 0205 (Gate 9 G9-B2-D04) -- a lifted tray's place: raised by the lift,
+ * and its tallest made shorter by the same amount, so its top stays
+ * TRAY_EDGE inside the table. It once kept its full height and a long list
+ * ("Choose a type", 382 types) pushed its title off the screen.
+ */
+export function liftedStyle(lift: number | null): { bottom?: number; maxHeight?: string } {
+  return lift === null ? {} : { bottom: lift, maxHeight: `calc(100% - ${lift + TRAY_EDGE}px)` };
+}
+
 export function Tray({
   geometry,
   label,
@@ -363,9 +390,7 @@ export function Tray({
     const frame = (self.current?.offsetParent as HTMLElement | null)?.getBoundingClientRect();
     const dock = document.querySelector(".gs-dock-anchor")?.getBoundingClientRect();
     if (!tray || !frame || !dock || dock.width === 0) return;
-    // Sideways only: lifted, it no longer overlaps upwards, and must stay lifted.
-    const under = tray.left < dock.right;
-    const to = under ? Math.round(frame.bottom - dock.top + 8) : null;
+    const to = trayLift(tray, frame, dock);
     setLift((now) => (now === to ? now : to));
     // Again whenever the table's size or the tray's contents change; the
     // equality above stops a loop.
@@ -377,7 +402,7 @@ export function Tray({
       role="dialog"
       data-kind={kind}
       aria-label={label}
-      style={{ left: centre, maxWidth, ...(lift !== null ? { bottom: lift } : {}) }}
+      style={{ left: centre, maxWidth, ...liftedStyle(lift) }}
     >
       <div className="gs-win-words gs-tray-body">
         <span className="gs-win-from">{from}</span>

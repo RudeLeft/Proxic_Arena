@@ -214,8 +214,7 @@ public final class MatchController extends GeneratedControllerBase {
                 }
                 byId.put(id, sa);
                 labels.put(id, sa.getHostCard().getName() + " · "
-                        + forge.util.TextUtil.fastReplace(
-                                String.valueOf(sa.getDescription()), "CARDNAME", sa.getHostCard().getName()));
+                        + PlainWords.named(String.valueOf(sa.getDescription()), sa.getHostCard().getName()));
             }
             String prompt = chosen.isEmpty()
                     ? "Begin the game with any of these on the battlefield? Choose them in the order they happen."
@@ -1184,7 +1183,7 @@ public final class MatchController extends GeneratedControllerBase {
         // Amendment 17: Forge's "CARDNAME" is the card's own name. A
         // sentence that now starts with it needs no "Name: " before it.
         String name = ability.getHostCard().getName();
-        effect = plainSubject(effect.replace("CARDNAME", name), name);
+        effect = plainSubject(PlainWords.named(effect, name), name);
         String prompt = effect.startsWith(name) ? effect : name + ": " + effect;
         Integer x = countedX(ability);
         if (x != null) {
@@ -1221,7 +1220,7 @@ public final class MatchController extends GeneratedControllerBase {
         if (stop > 0) {
             text = text.substring(0, stop + 1);
         }
-        text = text.replace("CARDNAME", name);
+        text = PlainWords.named(text, name);
         text = text.replaceFirst("^you may have " + java.util.regex.Pattern.quote(name) + " ", name + " may ");
         // Spec 0058, item 3: Gempalm Incinerator's "you may have it deal ...".
         text = text.replaceFirst("^you may have it ", java.util.regex.Matcher.quoteReplacement(name) + " may ");
@@ -3048,13 +3047,28 @@ public final class MatchController extends GeneratedControllerBase {
      * Empty when there is nothing to show, which is the common
      * case: most choices have no reveal attached.
      */
+    /**
+     * Spec 0205 -- a revealed card's name: a face-down card stays "Face-down
+     * card"; a face-up one is named, a locked Room by its own name (its
+     * current name is empty, which once read as "face down").
+     */
+    static String revealName(forge.game.card.CardView card) {
+        if (card.isFaceDown()) {
+            return "Face-down card";
+        }
+        String name = ViewerSnapshot.cardName(card);
+        return name == null || name.isEmpty() ? "Face-down card" : name;
+    }
+
     private static String revealed(forge.game.player.DelayedReveal reveal) {
         if (reveal == null || reveal.getCards() == null || reveal.getCards().isEmpty()) {
             return "";
         }
         java.util.List<String> names = new java.util.ArrayList<>();
         // Shown to this player, so the name -- without Forge's internal number.
-        reveal.getCards().forEach(card -> names.add(card.getName().isEmpty() ? "Face-down card" : card.getName()));
+        // Spec 0205: an empty name is not "face down" (a locked Room's is
+        // empty); a face-down card is named only as this player may know it.
+        reveal.getCards().forEach(card -> names.add(revealName(card)));
 
         // CAPPED, and says when it is capping.
         //
@@ -4812,7 +4826,7 @@ public final class MatchController extends GeneratedControllerBase {
         if (ability && colon > 0 && colon < effect.length() - 2) {
             effect = effect.substring(colon + 2).trim();
         }
-        effect = plainSubject(effect.replace("CARDNAME", name), name);
+        effect = plainSubject(PlainWords.named(effect, name), name);
         if (effect.isEmpty()) {
             return null;
         }
@@ -4823,11 +4837,15 @@ public final class MatchController extends GeneratedControllerBase {
     }
 
     /** What a player reads for each ability: its own description. */
-    private static java.util.List<String> describe(java.util.List<SpellAbility> spells) {
+    static java.util.List<String> describe(java.util.List<SpellAbility> spells) {
         java.util.List<String> texts = new java.util.ArrayList<>();
         for (SpellAbility spell : spells) {
             String text = spell.getDescription();
             text = text == null || text.isBlank() ? spell.toString() : text;
+            // Spec 0205 -- Forge's "CARDNAME" / "NICKNAME" as the card's name
+            // (Petals of Insight's "return CARDNAME to its owner's hand").
+            text = PlainWords.named(text, spell.getHostCard() == null ? null
+                    : ViewerSnapshot.cardName(spell.getHostCard()));
             // Phase 9 Amendment 20: a dungeon room, named ("Forge: Put two...").
             if (spell.hasParam("RoomName") && !text.startsWith(spell.getParam("RoomName"))) {
                 // Spec 0113 (W1-197) -- "Trapped Entry: Each player loses 1 life.", no dash.
@@ -6735,7 +6753,7 @@ public final class MatchController extends GeneratedControllerBase {
                 }
                 parts.add(m.toString());
             } else {
-                parts.add(forge.util.TextUtil.fastReplace(part.toString(), "CARDNAME", host));
+                parts.add(PlainWords.named(part.toString(), host));
             }
         }
         forge.card.mana.ManaCost printed = sa.getCardState() != null
@@ -6964,8 +6982,7 @@ public final class MatchController extends GeneratedControllerBase {
                 // own card says "CARDNAME", which Forge substitutes
                 // when it shows it. Seen on a graveyard ability as
                 // "{3}{U}, Exile CARDNAME from your graveyard".
-                return forge.util.TextUtil.fastReplace(
-                        text.trim(), "CARDNAME", sa.getHostCard().getName());
+                return PlainWords.named(text.trim(), sa.getHostCard().getName());
             }
             // Some abilities carry a mana cost whose TEXT is blank -- a
             // Room's "Unlock Locker Room" costs {4}{U}, and fell through to

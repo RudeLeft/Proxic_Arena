@@ -78,7 +78,7 @@ final class SpellChoices {
         for (AbilitySub mode : all) {
             String said = mode.getDescription();
             JsonObject one = new JsonObject();
-            one.addProperty("text", PlainWords.humanise(String.valueOf(said).replace("CARDNAME", host)));
+            one.addProperty("text", PlainWords.humanise(PlainWords.named(String.valueOf(said), host)));
             one.addProperty("chosen", chained.remove(said));
             out.add(one);
         }

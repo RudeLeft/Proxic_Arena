@@ -2573,16 +2573,28 @@
     "kind": "live",
     "shots": [
      {
-      "path": "local/notes/phase-12/shots/gate-9-groups/KW-ALT-CAST--after--seat1.png",
-      "sha256": "f646b0310c5c92b02cb752b0717bdc510cb107bb46554b804a139eae36675793",
+      "path": "local/notes/phase-12/shots/gate-9-groups/KW-ALT-CAST--stack--seat1.png",
+      "sha256": "08fd4149011a40d0dbee78df80753749530fd391971d442b5dfdea17120f7e0d",
       "seat": 1,
-      "line": "Mardu Scout on RudeLeft's battlefield, 3/1, with the haste (lightning) sigil it gains from being dashed; stack empty, Main 1."
+      "line": "Live, seat 1 (live, stack C, spec 0205 worker): Mardu Scout (Dash) on the stack, the two Mountains paid."
      },
      {
-      "path": "local/notes/phase-12/shots/gate-9-groups/KW-ALT-CAST--stack--seat1.png",
-      "sha256": "118153fca7f618dea698a7ef095e5345fe5af5da2c48e603e66ac315218ee168",
+      "path": "local/notes/phase-12/shots/gate-9-groups/KW-ALT-CAST--stack--seat2.png",
+      "sha256": "442fc92caf406cf107596bd6006710debe844ac7a72c5fe6dae76887cf6890fe",
+      "seat": 2,
+      "line": "Live, seat 2: the dashed Mardu Scout resolved on RudeLeft's side, 3/1, haste sigil and the hourglass leaves-at-end-of-turn sigil."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/KW-ALT-CAST--after--seat1.png",
+      "sha256": "c4a0636de46182f836307a699acff7c1fca001782f612381b9ec3746dde73d43",
       "seat": 1,
-      "line": "Mardu Scout (Dash {1}{R}) big on the stack, 'Next: your Mardu Scout -- Resolving. Nobody can respond.'; the two Mountains paid; turn 2, Main 1."
+      "line": "Live, seat 1 after: Mardu Scout on RudeLeft's battlefield, 3/1, with the haste sigil and the hourglass (B4-D1 resolved by spec 0205), stack empty, Main 1."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/KW-ALT-CAST--after--seat2.png",
+      "sha256": "0a761dea09f26e59f7069738e95fb7fd1d35782432812ed850ac049b052ba2cb",
+      "seat": 2,
+      "line": "Live, seat 2 after: the same dashed Mardu Scout with haste and the hourglass, RudeLeft choosing attackers."
      }
     ]
    },
