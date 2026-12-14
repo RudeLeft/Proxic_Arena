@@ -2,14 +2,14 @@
 
 Made by `scripts/phase12/evidence.py` from `docs/phase-12/register/group-evidence/batch-N.json` (Phase 12 Decisions 8, 66 and 67). Do not edit by hand.
 
-**389 groups:** 197 verified, 4 defects, 0 with an owner's disposition, 188 open. Machine PASS 240 (FAIL 0); seen on screen 210 (177 live, 33 replay).
+**389 groups:** 249 verified, 10 defects, 0 with an owner's disposition, 130 open. Machine PASS 279 (FAIL 0); seen on screen 267 (234 live, 33 replay).
 
-**Cards** (accounted, from the card-to-group register): 8254 of 33942 verified (a card counts only when all its groups are).
+**Cards** (accounted, from the card-to-group register): 22000 of 33942 verified (a card counts only when all its groups are).
 
 | Batch | Families | Stack | Groups | Machine PASS | Seen | Verified |
 |---|---|---|---|---|---|---|
 | 1 | BASE FACE COST SPELL ACT KW | B (8081) | 76 | 75 | 75 | 71 |
-| 2 | TGT CH TR | C (8082) | 60 | 20 | 1 | 0 |
+| 2 | TGT CH TR | C (8082) | 60 | 59 | 58 | 52 |
 | 3 | EF | D (8083) | 76 | 75 | 73 | 71 |
 | 4 | SA RP ST CNT DUR GRANT | E (8084) | 67 | 65 | 61 | 55 |
 | 5 | ZM ZMALL MECH | B (8081), in turns with batch 1 | 110 | 5 | 0 | 0 |
@@ -18,7 +18,7 @@ Made by `scripts/phase12/evidence.py` from `docs/phase-12/register/group-evidenc
 |---|---|---|---|---|
 | ACT | 2 | 2 | 2 | 2 |
 | BASE | 18 | 18 | 18 | 17 |
-| CH | 28 | 18 | 0 | 0 |
+| CH | 28 | 28 | 28 | 22 |
 | CNT | 8 | 8 | 8 | 8 |
 | COST | 16 | 16 | 16 | 16 |
 | DUR | 5 | 5 | 5 | 4 |
@@ -31,8 +31,8 @@ Made by `scripts/phase12/evidence.py` from `docs/phase-12/register/group-evidenc
 | SA | 25 | 25 | 23 | 20 |
 | SPELL | 1 | 1 | 1 | 1 |
 | ST | 13 | 12 | 11 | 10 |
-| TGT | 10 | 2 | 1 | 0 |
-| TR | 22 | 0 | 0 | 0 |
+| TGT | 10 | 10 | 10 | 10 |
+| TR | 22 | 21 | 20 | 20 |
 | ZM | 45 | 1 | 0 | 0 |
 | ZMALL | 29 | 1 | 0 | 0 |
 
@@ -69,44 +69,44 @@ Made by `scripts/phase12/evidence.py` from `docs/phase-12/register/group-evidenc
 | BG-027 | FACE-PREPARE | Prepare card: becomes prepared, then its spell half may be cast as a copy | 1 | PASS | groups-1 | SEEN (live) | Studious First-Year | verified |  |
 | BG-028 | FACE-VENGEANCE | Vengeance card: second half cast only from the graveyard | 1 | PASS | groups-1 | SEEN (live) | Hela, Mistress of Darkness | verified |  |
 | BG-029 | FACE-VARIANT | Printing changes what the card does (Forge functional variants) | 1 | PASS | groups-1 | SEEN (live) | Spider-Man, Web-Slinger | open | indirect-showable |
-| BG-030 | TGT-PERM-1 | Choose one target permanent on the board | 2 | PASS | groups-2 | SEEN (live) | Giant Growth | open |  |
-| BG-031 | TGT-PERM-N | Choose a fixed number (2+) of target permanents | 2 | NOT_RUN |  | NOT_RUN | Curtains' Call | open |  |
-| BG-032 | TGT-UPTO | Choose 'up to' N targets (zero allowed) | 2 | NOT_RUN |  | NOT_RUN | Fireball | open |  |
-| BG-033 | TGT-VARIABLE | Choose a variable number of targets (X, or one for each ...) | 2 | NOT_RUN |  | NOT_RUN | Fireball | open |  |
-| BG-034 | TGT-PLAYER | Choose a target player or opponent | 2 | NOT_RUN |  | NOT_RUN | Thoughtseize | open |  |
-| BG-035 | TGT-ANY | Choose a target that may be a permanent or a player ('any target') | 2 | NOT_RUN |  | NOT_RUN | Flame Jab | open |  |
-| BG-036 | TGT-STACK | Choose a target spell or ability on the stack | 2 | NOT_RUN |  | NOT_RUN | Counterspell | open |  |
-| BG-037 | TGT-ZONECARD | Choose a target card in a graveyard or in exile | 2 | NOT_RUN |  | NOT_RUN | Reanimate | open |  |
-| BG-038 | TGT-DIVIDE | Divide an amount among the targets as you choose | 2 | PASS | numbers | NOT_RUN | Fire | open |  |
-| BG-039 | TGT-RELATION | Targets with a rule between them (different controllers, one per player, no repeats) | 2 | NOT_RUN |  | NOT_RUN | Run Away Together | open |  |
-| BG-040 | CH-MODE-ONE | Modal: choose one mode | 2 | PASS | always-choose | NOT_RUN | Tooth and Nail | open |  |
-| BG-041 | CH-MODE-MANY | Modal: choose two or more, 'one or more', or 'up to' modes | 2 | PASS | modes | NOT_RUN | Murdock's Crusade | open |  |
-| BG-042 | CH-OPTIONAL | 'You may' on an effect: yes or no as it resolves | 2 | PASS | dice | NOT_RUN | Narset, Parter of Veils | open |  |
-| BG-043 | CH-OPT-TRIGGER | Optional trigger: yes or no | 2 | PASS | anywhere | NOT_RUN | Curiosity | open |  |
-| BG-044 | CH-OPT-REPLACE | Optional replacement: apply it or not | 2 | NOT_RUN |  | NOT_RUN | Obstinate Familiar | open |  |
-| BG-045 | CH-UNLESS-PAY | 'Unless you pay': pay a cost or the effect happens | 2 | PASS | cost-kinds | NOT_RUN | Minds Aglow | open |  |
-| BG-046 | CH-ANNOUNCE | Announce a number (X, times, targets) before paying | 2 | NOT_RUN |  | NOT_RUN | Captain America, First Avenger | open |  |
-| BG-047 | CH-CARD | Choose a card or permanent that is not a target | 2 | PASS | always-choose | NOT_RUN | Clone | open |  |
-| BG-048 | CH-COLOR | Choose a colour | 2 | PASS | card-actions | NOT_RUN | Brave the Elements | open |  |
-| BG-049 | CH-TYPE | Choose a card type or creature type | 2 | PASS | semantic-choices | NOT_RUN | Adaptive Automaton | open |  |
-| BG-050 | CH-NAME | Name a card | 2 | PASS | always-choose | NOT_RUN | Pithing Needle | open |  |
-| BG-051 | CH-NUMBER | Choose a number | 2 | PASS | numbers | NOT_RUN | Minds Aglow | open |  |
-| BG-052 | CH-PLAYER | Choose a player (not a target) | 2 | PASS | always-choose | NOT_RUN | Sylvan Offering | open |  |
-| BG-053 | CH-GENERIC | Choose one of several written options | 2 | NOT_RUN |  | NOT_RUN | Mind Bend | open |  |
-| BG-054 | CH-SOURCE | Choose a source of damage | 2 | PASS | you-choose | NOT_RUN | Pay No Heed | open |  |
-| BG-055 | CH-DIRECTION | Choose left or right | 2 | NOT_RUN |  | NOT_RUN | Order of Succession | open |  |
-| BG-056 | CH-EVENODD | Choose odd or even | 2 | NOT_RUN |  | NOT_RUN | Extinction Event | open |  |
-| BG-057 | CH-VOTE | Vote (each player chooses) | 2 | NOT_RUN |  | NOT_RUN | Council's Judgment | open |  |
-| BG-058 | CH-PILES | Separate cards into piles, a player chooses a pile | 2 | PASS | card-trays | NOT_RUN | Whims of the Fates | open |  |
-| BG-059 | CH-CLASH | Clash: both reveal the top card, each may put it on the bottom | 2 | NOT_RUN |  | NOT_RUN | Lash Out | open |  |
-| BG-060 | CH-COIN | Flip a coin (may call heads or tails) | 2 | PASS | card-actions | NOT_RUN | Krark, the Thumbless | open |  |
-| BG-061 | CH-DICE | Roll dice (results, rerolls, modifiers) | 2 | PASS | dice | NOT_RUN | Delina, Wild Mage | open |  |
-| BG-062 | CH-BID | Bid life | 2 | PASS | you-choose | NOT_RUN | Pain's Reward | open |  |
-| BG-063 | CH-VILLAIN | Villainous choice: an opponent picks one of two outcomes | 2 | NOT_RUN |  | NOT_RUN | This Is How It Ends | open |  |
-| BG-064 | CH-RANDOM | Something chosen at random (no question; the result must be shown) | 2 | NOT_RUN |  | NOT_RUN | Burning Inquiry | open |  |
-| BG-065 | CH-OTHER-CHOOSER | A player other than the controller makes the choice | 2 | NOT_RUN |  | NOT_RUN | Solemn Simulacrum | open |  |
-| BG-066 | CH-PROTECTION | Choose what to gain protection from | 2 | PASS | marks | NOT_RUN | Brave the Elements | open |  |
-| BG-067 | CH-KEYWORD | Choose which keyword a creature gains | 2 | PASS | you-choose | NOT_RUN | Alchemist's Gift | open |  |
+| BG-030 | TGT-PERM-1 | Choose one target permanent on the board | 2 | PASS | groups-2 | SEEN (live) | Giant Growth | verified |  |
+| BG-031 | TGT-PERM-N | Choose a fixed number (2+) of target permanents | 2 | PASS | groups-2 | SEEN (live) | Curtains' Call | verified |  |
+| BG-032 | TGT-UPTO | Choose 'up to' N targets (zero allowed) | 2 | PASS | groups-2 | SEEN (live) | Amphin Mutineer | verified |  |
+| BG-033 | TGT-VARIABLE | Choose a variable number of targets (X, or one for each ...) | 2 | PASS | groups-2 | SEEN (live) | Fireball | verified |  |
+| BG-034 | TGT-PLAYER | Choose a target player or opponent | 2 | PASS | groups-2 | SEEN (live) | Thoughtseize | verified |  |
+| BG-035 | TGT-ANY | Choose a target that may be a permanent or a player ('any target') | 2 | PASS | groups-2 | SEEN (live) | Flame Jab | verified |  |
+| BG-036 | TGT-STACK | Choose a target spell or ability on the stack | 2 | PASS | groups-2 | SEEN (live) | Counterspell | verified |  |
+| BG-037 | TGT-ZONECARD | Choose a target card in a graveyard or in exile | 2 | PASS | groups-2 | SEEN (live) | Reanimate | verified |  |
+| BG-038 | TGT-DIVIDE | Divide an amount among the targets as you choose | 2 | PASS | groups-2 | SEEN (live) | Arc Lightning | verified |  |
+| BG-039 | TGT-RELATION | Targets with a rule between them (different controllers, one per player, no repeats) | 2 | PASS | groups-2 | SEEN (live) | Run Away Together | verified |  |
+| BG-040 | CH-MODE-ONE | Modal: choose one mode | 2 | PASS | groups-2 | SEEN (live) | Izzet Charm | verified |  |
+| BG-041 | CH-MODE-MANY | Modal: choose two or more, 'one or more', or 'up to' modes | 2 | PASS | groups-2 | SEEN (live) | Cryptic Command | verified |  |
+| BG-042 | CH-OPTIONAL | 'You may' on an effect: yes or no as it resolves | 2 | PASS | groups-2 | SEEN (live) | Ebony Fly | verified |  |
+| BG-043 | CH-OPT-TRIGGER | Optional trigger: yes or no | 2 | PASS | groups-2 | SEEN (live) | Curiosity | verified |  |
+| BG-044 | CH-OPT-REPLACE | Optional replacement: apply it or not | 2 | PASS | groups-2 | SEEN (live) | Obstinate Familiar | verified |  |
+| BG-045 | CH-UNLESS-PAY | 'Unless you pay': pay a cost or the effect happens | 2 | PASS | groups-2 | SEEN (live) | Make Disappear | defect |  |
+| BG-046 | CH-ANNOUNCE | Announce a number (X, times, targets) before paying | 2 | PASS | groups-2 | SEEN (live) | Taste of Paradise | defect |  |
+| BG-047 | CH-CARD | Choose a card or permanent that is not a target | 2 | PASS | groups-2 | SEEN (live) | Clone | verified |  |
+| BG-048 | CH-COLOR | Choose a colour | 2 | PASS | groups-2 | SEEN (live) | Voice of All | verified |  |
+| BG-049 | CH-TYPE | Choose a card type or creature type | 2 | PASS | groups-2 | SEEN (live) | Adaptive Automaton | defect |  |
+| BG-050 | CH-NAME | Name a card | 2 | PASS | groups-2 | SEEN (live) | Pithing Needle | verified |  |
+| BG-051 | CH-NUMBER | Choose a number | 2 | PASS | groups-2 | SEEN (live) | Harnessed Lightning | verified |  |
+| BG-052 | CH-PLAYER | Choose a player (not a target) | 2 | PASS | groups-2 | SEEN (live) | Sylvan Offering | verified |  |
+| BG-053 | CH-GENERIC | Choose one of several written options | 2 | PASS | groups-2 | SEEN (live) | Mind Bend | verified |  |
+| BG-054 | CH-SOURCE | Choose a source of damage | 2 | PASS | groups-2 | SEEN (live) | Harm's Way | defect |  |
+| BG-055 | CH-DIRECTION | Choose left or right | 2 | PASS | groups-2 | SEEN (live) | Order of Succession | verified |  |
+| BG-056 | CH-EVENODD | Choose odd or even | 2 | PASS | groups-2 | SEEN (live) | Extinction Event | verified |  |
+| BG-057 | CH-VOTE | Vote (each player chooses) | 2 | PASS | groups-2 | SEEN (live) | Council's Judgment | verified |  |
+| BG-058 | CH-PILES | Separate cards into piles, a player chooses a pile | 2 | PASS | groups-2 | SEEN (live) | Fact or Fiction | verified |  |
+| BG-059 | CH-CLASH | Clash: both reveal the top card, each may put it on the bottom | 2 | PASS | groups-2 | SEEN (live) | Lash Out | defect |  |
+| BG-060 | CH-COIN | Flip a coin (may call heads or tails) | 2 | PASS | groups-2 | SEEN (live) | Stitch in Time | verified |  |
+| BG-061 | CH-DICE | Roll dice (results, rerolls, modifiers) | 2 | PASS | groups-2 | SEEN (live) | Ebony Fly | verified |  |
+| BG-062 | CH-BID | Bid life | 2 | PASS | groups-2 | SEEN (live) | Pain's Reward | defect |  |
+| BG-063 | CH-VILLAIN | Villainous choice: an opponent picks one of two outcomes | 2 | PASS | groups-2 | SEEN (live) | This Is How It Ends | verified |  |
+| BG-064 | CH-RANDOM | Something chosen at random (no question; the result must be shown) | 2 | PASS | groups-2 | SEEN (live) | Burning Inquiry | verified |  |
+| BG-065 | CH-OTHER-CHOOSER | A player other than the controller makes the choice | 2 | PASS | groups-2 | SEEN (live) | Karn Liberated | verified |  |
+| BG-066 | CH-PROTECTION | Choose what to gain protection from | 2 | PASS | groups-2 | SEEN (live) | Mother of Runes | verified |  |
+| BG-067 | CH-KEYWORD | Choose which keyword a creature gains | 2 | PASS | groups-2 | SEEN (live) | Alchemist's Gift | verified |  |
 | BG-068 | COST-TAP | Activated ability paid by tapping itself | 1 | PASS | groups-1 | SEEN (live) | Millstone | verified |  |
 | BG-069 | COST-UNTAP | Activated ability paid by untapping itself | 1 | PASS | groups-1 | SEEN (live) | Patrol Signaler | verified |  |
 | BG-070 | COST-MANA | Activated ability paid with mana | 1 | PASS | groups-1 | SEEN (live) | River Boa | verified |  |
@@ -224,27 +224,27 @@ Made by `scripts/phase12/evidence.py` from `docs/phase-12/register/group-evidenc
 | BG-182 | ST-NO-UNTAP | Doesn't untap during its controller's untap step | 4 | PASS | groups-4 | SEEN (replay) | Frost Breath | verified |  |
 | BG-183 | ST-LEAVES-EOT | Leaves at end of turn (unearth, dash, blitz, 'exile it at the next end step') | 4 | PASS | groups-4 | SEEN (replay) | Hellspark Elemental | defect | partial-backlog |
 | BG-184 | MECH-PLUMBING | Internal step of a script with no screen piece of its own (remember, branch, repeat, clean up) | 5 | NOT_RUN |  | NOT_RUN | Doubling Season | open | no-screen-piece |
-| BG-185 | TR-ETB | Triggers when something enters the battlefield | 2 | NOT_RUN |  | NOT_RUN | Anafenza, Kin-Tree Spirit | open |  |
-| BG-186 | TR-LEAVES | Triggers when something dies or leaves the battlefield | 2 | NOT_RUN |  | NOT_RUN | Lake-town Lookout | open |  |
-| BG-187 | TR-ZONE-OTHER | Triggers on a card moving between other zones | 2 | NOT_RUN |  | NOT_RUN | Planar Void | open |  |
-| BG-188 | TR-PHASE | Triggers at the beginning of a step or phase | 2 | NOT_RUN |  | NOT_RUN | Wilderness Reclamation | open |  |
-| BG-189 | TR-COMBAT | Triggers on attacking, blocking or being blocked | 2 | NOT_RUN |  | NOT_RUN | Hero of Bladehold | open |  |
-| BG-190 | TR-DAMAGE | Triggers on damage dealt | 2 | NOT_RUN |  | NOT_RUN | Curiosity | open |  |
-| BG-191 | TR-CAST | Triggers on a spell or ability being cast, copied, activated or countered | 2 | NOT_RUN |  | NOT_RUN | Guttersnipe | open |  |
-| BG-192 | TR-TARGETED | Triggers on becoming a target | 2 | NOT_RUN |  | NOT_RUN | Seedglaive Mentor | open |  |
-| BG-193 | TR-STATE | State trigger (fires whenever a condition is true) | 2 | NOT_RUN |  | NOT_RUN | Barbarian Outcast | open |  |
-| BG-194 | TR-TAP | Triggers on tapping, untapping or tapping for mana | 2 | NOT_RUN |  | NOT_RUN | Darksteel Garrison | open |  |
-| BG-195 | TR-COUNTERS | Triggers on counters put or removed | 2 | NOT_RUN |  | NOT_RUN | Growth-Chamber Guardian | open |  |
-| BG-196 | TR-LIFE | Triggers on life gained, lost or paid | 2 | NOT_RUN |  | NOT_RUN | The Master of Lake-town | open |  |
-| BG-197 | TR-CARDFLOW | Triggers on drawing, discarding, milling, cycling, scrying, searching, shuffling | 2 | NOT_RUN |  | NOT_RUN | Renewed Faith | open |  |
-| BG-198 | TR-SACRIFICE | Triggers on a sacrifice, a destruction or an exploit | 2 | NOT_RUN |  | NOT_RUN | Vengeful Tracker | open |  |
-| BG-199 | TR-FACE | Triggers on turning face up, transforming, phasing or mutating | 2 | NOT_RUN |  | NOT_RUN | Willbender | open |  |
-| BG-200 | TR-ATTACH | Triggers on attaching or unattaching | 2 | NOT_RUN |  | NOT_RUN | Brood Keeper | open |  |
-| BG-201 | TR-CONTROL | Triggers on a change of control | 2 | NOT_RUN |  | NOT_RUN | Zidane, Tantalus Thief | open |  |
-| BG-202 | TR-LAND | Triggers on a land being played (landfall is an enters trigger) | 2 | NOT_RUN |  | NOT_RUN | Horn of Greed | open |  |
-| BG-203 | TR-TOKEN | Triggers on a token being created | 2 | NOT_RUN |  | NOT_RUN | Mirkwood Bats | open |  |
-| BG-204 | TR-MECHANIC | Triggers on a named game action (monstrous, crewed, explored, voted, rolled a die, completed a dungeon...) | 2 | NOT_RUN |  | NOT_RUN | Scrabbling Skullcrab | open |  |
-| BG-205 | TR-UNSET | Triggers of the Un-set subgames (contraptions, attractions, stickers, prizes) | 2 | NOT_RUN |  | NOT_RUN | Dispatch Dispensary | open |  |
+| BG-185 | TR-ETB | Triggers when something enters the battlefield | 2 | PASS | groups-2 | SEEN (live) | Anafenza, Kin-Tree Spirit | verified |  |
+| BG-186 | TR-LEAVES | Triggers when something dies or leaves the battlefield | 2 | PASS | groups-2 | SEEN (live) | Blood Artist | verified |  |
+| BG-187 | TR-ZONE-OTHER | Triggers on a card moving between other zones | 2 | PASS | groups-2 | SEEN (live) | Planar Void | verified |  |
+| BG-188 | TR-PHASE | Triggers at the beginning of a step or phase | 2 | PASS | groups-2 | SEEN (live) | Wilderness Reclamation | verified |  |
+| BG-189 | TR-COMBAT | Triggers on attacking, blocking or being blocked | 2 | PASS | groups-2 | SEEN (live) | Hero of Bladehold | verified |  |
+| BG-190 | TR-DAMAGE | Triggers on damage dealt | 2 | PASS | groups-2 | SEEN (live) | Ninja of the Deep Hours | verified |  |
+| BG-191 | TR-CAST | Triggers on a spell or ability being cast, copied, activated or countered | 2 | PASS | groups-2 | SEEN (live) | Guttersnipe | verified |  |
+| BG-192 | TR-TARGETED | Triggers on becoming a target | 2 | PASS | groups-2 | SEEN (live) | Seedglaive Mentor | verified |  |
+| BG-193 | TR-STATE | State trigger (fires whenever a condition is true) | 2 | PASS | groups-2 | SEEN (live) | Barbarian Outcast | verified |  |
+| BG-194 | TR-TAP | Triggers on tapping, untapping or tapping for mana | 2 | PASS | groups-2 | SEEN (live) | Manabarbs | verified |  |
+| BG-195 | TR-COUNTERS | Triggers on counters put or removed | 2 | PASS | groups-2 | SEEN (live) | Growth-Chamber Guardian | verified |  |
+| BG-196 | TR-LIFE | Triggers on life gained, lost or paid | 2 | PASS | groups-2 | SEEN (live) | The Master of Lake-town | verified |  |
+| BG-197 | TR-CARDFLOW | Triggers on drawing, discarding, milling, cycling, scrying, searching, shuffling | 2 | PASS | groups-2 | SEEN (live) | Renewed Faith | verified |  |
+| BG-198 | TR-SACRIFICE | Triggers on a sacrifice, a destruction or an exploit | 2 | PASS | groups-2 | SEEN (live) | Forge Boss | verified |  |
+| BG-199 | TR-FACE | Triggers on turning face up, transforming, phasing or mutating | 2 | PASS | groups-2 | SEEN (live) | Den Protector | verified |  |
+| BG-200 | TR-ATTACH | Triggers on attaching or unattaching | 2 | PASS | groups-2 | SEEN (live) | Brood Keeper | verified |  |
+| BG-201 | TR-CONTROL | Triggers on a change of control | 2 | PASS | groups-2 | SEEN (live) | Zidane, Tantalus Thief | verified |  |
+| BG-202 | TR-LAND | Triggers on a land being played (landfall is an enters trigger) | 2 | PASS | groups-2 | SEEN (live) | Horn of Greed | verified |  |
+| BG-203 | TR-TOKEN | Triggers on a token being created | 2 | PASS | groups-2 | SEEN (live) | Mirkwood Bats | verified |  |
+| BG-204 | TR-MECHANIC | Triggers on a named game action (monstrous, crewed, explored, voted, rolled a die, completed a dungeon...) | 2 | PASS | groups-2 | SEEN (live) | Scrabbling Skullcrab | verified |  |
+| BG-205 | TR-UNSET | Triggers of the Un-set subgames (contraptions, attractions, stickers, prizes) | 2 | PASS | groups-2 | NOT_RUN | Goblin Slingshot | open |  |
 | BG-206 | TR-PLANAR | Planechase / Archenemy triggers (planeswalk, chaos, set a scheme in motion) | 2 | NOT_RUN |  | NOT_RUN |  | open | excluded-unreachable |
 | BG-207 | SA-PT | Static power/toughness change (lords, Auras, Equipment) | 4 | PASS | groups-4 | SEEN (replay) | Glorious Anthem | verified |  |
 | BG-208 | SA-KEYWORD | Static grant or removal of a keyword | 4 | PASS | groups-4 | SEEN (replay) | Levitation | verified |  |

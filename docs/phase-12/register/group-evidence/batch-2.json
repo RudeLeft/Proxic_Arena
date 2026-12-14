@@ -35,20 +35,20 @@
     "kind": "live",
     "shots": [
      {
-      "path": "local/notes/phase-12/shots/gate-9-groups/TGT-PERM-1--aimed--seat1.png",
-      "sha256": "02a791e1e0d489cbbcab7fbf74055f41677a09eba8e092e1d446f0ed1295adb8",
+      "path": "local/notes/phase-12/shots/gate-9-groups/TGT-PERM-1--after--seat1.png",
+      "sha256": "1b56bbeb95c387d9210851fc9e3804a9a4b8cdaaf851d3c14a4588643f917d77",
       "seat": 1,
-      "line": "Giant Growth on the stack tagged 'yours -> Grizzly Bears'; the target pointer sits above the gold-ringed Bears and the stack note reads 'Next: your Giant Growth, at Grizzly Bears'."
+      "line": "After it resolves: the Bears read 5/5, the stack is empty, the caster's graveyard shows 1 and combat has begun."
      },
      {
-      "path": "local/notes/phase-12/shots/gate-9-groups/TGT-PERM-1--after--seat1.png",
-      "sha256": "60cbf51ae27f3d02bccc6d5bb40fb39d04a3193f56c7376b027fe95cd2c65989",
+      "path": "local/notes/phase-12/shots/gate-9-groups/TGT-PERM-1--aimed--seat1.png",
+      "sha256": "8e86d511ec4fc95b7d3270577cb7d4690189a4a26f19aa3615223a4cef5bb9eb",
       "seat": 1,
-      "line": "After it resolves: the Bears read 5/5 (2/2 +3/+3), Giant Growth in the graveyard (1)."
+      "line": "Giant Growth (a green colour block, no picture) on the stack tagged 'yours -> Grizzly Bears'; the target pointer sits over the gold-ringed Bears and the note reads 'Next: your Giant Growth, at Grizzly Bears'."
      }
     ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -64,20 +64,37 @@
     "Resounding Wave"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-2",
+    "recipe": "TGT-PERM-N",
+    "witness": {
+     "type": "Q",
+     "key": "chooseTargetsFor",
+     "card": "Curtains' Call"
+    },
     "ciRun": null,
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/TGT-PERM-N--after--seat1.png",
+      "sha256": "e19550ff735540fc61e2476d31f8e50b599373309b244a712406a24cb739e134",
+      "seat": 1,
+      "line": "After Curtains' Call resolved: both Grizzly Bears gone to Pat's graveyard (2), only Mother of Runes left, the spell in RudeLeft's graveyard (1)"
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/TGT-PERM-N--aimed--seat1.png",
+      "sha256": "2ed7030ef30dc236b895f3d4ef23a982df98472b60e4b22433781db09cf6e21d",
+      "seat": 1,
+      "line": "Curtains' Call (destroy two target creatures) on the stack 'at Grizzly Bears (and one more)': Pat's pile of two Grizzly Bears (x2) pointed at, Pat (holding Mother of Runes) may respond"
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -86,31 +103,48 @@
   "TGT-UPTO": {
    "bg": "BG-032",
    "name": "Choose 'up to' N targets (zero allowed)",
-   "representative": "Fireball",
-   "reason": "Lab corpus card; 6 groups; mana value 1",
+   "representative": "Amphin Mutineer",
+   "reason": "the recipe's card",
    "spotChecks": [
     "Covetous Castaway",
     "Joshua, Phoenix's Dominant"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-2",
+    "recipe": "TGT-UPTO",
+    "witness": {
+     "type": "Q",
+     "key": "chooseTargetsFor",
+     "card": "Amphin Mutineer"
+    },
     "ciRun": null,
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/TGT-UPTO--after--seat1.png",
+      "sha256": "a263888f8e42acf82bf08703cc529d7e9aa159ead8493c825546e34e4a7c24ff",
+      "seat": 1,
+      "line": "After: the opponent's Bears gone (their Exile shows 1), a 4/3 Salamander Warrior token in its place; the Mutineer carries a side tab naming Grizzly Bears."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/TGT-UPTO--question--seat1.png",
+      "sha256": "2924ea6129d897ce2fc85c00f9ee258607bfb41f7c987ed31bc5222d24f0f387",
+      "seat": 1,
+      "line": "Amphin Mutineer's enters trigger window 'Exile up' ('Choose up to one target creature that isn't a Salamander') with 'Done with no target' offered; the opponent's Bears is gold-ringed as the one legal target."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": " The recipe plays Amphin Mutineer (picked: Fireball)."
   },
   "TGT-VARIABLE": {
    "bg": "BG-033",
@@ -122,20 +156,43 @@
     "Ureni, the Song Unending"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-2",
+    "recipe": "TGT-VARIABLE",
+    "witness": {
+     "type": "Q",
+     "key": "chooseTargetsFor",
+     "card": "Fireball"
+    },
     "ciRun": null,
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/TGT-VARIABLE--after--seat1.png",
+      "sha256": "cc201eedd1a9aaa6d38f57f92b54c3dcf60e107a61d5a987d7e57116d2800d64",
+      "seat": 1,
+      "line": "After Fireball resolved: 2 damage split evenly, Grizzly Bears marked 2/1 (one damage) and Pat at 19, Fireball in RudeLeft's graveyard (1)"
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/TGT-VARIABLE--aimed--seat1.png",
+      "sha256": "f7d2b25d13c2dd50a9a3494095640af34b7f58beaa2be2ac5690082ae1cf9cff",
+      "seat": 1,
+      "line": "Fireball X=2 on the stack 'at Grizzly Bears (and one more)': pointers over Pat's Grizzly Bears and Pat's life badge, Pat may respond"
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/TGT-VARIABLE--question--seat1.png",
+      "sha256": "6e6ecacfacb0ed8d2153b81f5d0a9832939abfa015cedd7fd41715a0791a16c7",
+      "seat": 1,
+      "line": "Fireball (X chosen) asking 'Choose a target' with '0 of 4' and 'Done with no target': any number of targets, Pat's Grizzly Bears and Mother of Runes outlined as choosable"
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -151,20 +208,37 @@
     "Divest"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-2",
+    "recipe": "TGT-PLAYER",
+    "witness": {
+     "type": "Q",
+     "key": "chooseTargetsFor",
+     "card": "Thoughtseize"
+    },
     "ciRun": null,
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/TGT-PLAYER--after--seat1.png",
+      "sha256": "508f07021685484131dd9d39cab54e3c2a9ac04776c023b5e39763269783edaf",
+      "seat": 1,
+      "line": "After: Pat's hand shown face up with an eye on each revealed card, Pat's graveyard 1 (the discarded card), the caster at 18 life (lost 2) with Thoughtseize in their graveyard."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/TGT-PLAYER--aimed--seat1.png",
+      "sha256": "b0f9557d945f9a9086453c854046f9a6a97eb73b28fddaf0d4c153f1df4060f5",
+      "seat": 1,
+      "line": "Thoughtseize (real picture) on the stack tagged 'yours -> Pat'; a target marker hangs over Pat's life shield and the note reads 'Next: your Thoughtseize, at Pat'."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -180,20 +254,37 @@
     "Geistblast"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-2",
+    "recipe": "TGT-ANY",
+    "witness": {
+     "type": "Q",
+     "key": "chooseTargetsFor",
+     "card": "Flame Jab"
+    },
     "ciRun": null,
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/TGT-ANY--after--seat1.png",
+      "sha256": "d4eb7ac91afd84c28a14d7bea4312274ee1551a00d4cee8a53c8231a60d74e18",
+      "seat": 1,
+      "line": "After: Pat at 19, Flame Jab in the caster's graveyard; a 'Your move' window lists Flame Jab's retrace from the graveyard as 'not enough mana right now'."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/TGT-ANY--aimed--seat1.png",
+      "sha256": "bcf1b7c4ecf9066e7ac0aefdf6a433678f3cc4e602e76409122b75748b7be79a",
+      "seat": 1,
+      "line": "Flame Jab (real picture) on the stack tagged 'yours -> Pat' with the Bears also on the table; the note reads 'Next: your Flame Jab, at Pat' and a marker sits on Pat's life shield."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -209,20 +300,37 @@
     "Perplex"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-2",
+    "recipe": "TGT-STACK",
+    "witness": {
+     "type": "Q",
+     "key": "chooseTargetsFor",
+     "card": "Counterspell"
+    },
     "ciRun": null,
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/TGT-STACK--after--seat1.png",
+      "sha256": "8791ba8f48c5f8a199df85a6b73d7c5c525b88b580860c275a7f702f57e5675f",
+      "seat": 1,
+      "line": "After: stack empty, both spells in the caster's graveyard (2), no Bears on the battlefield"
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/TGT-STACK--aimed--seat1.png",
+      "sha256": "b0aa5ab9b6604167c318f14c7bf3c00e9b6ed39f126d9480e46b0002aceec953",
+      "seat": 1,
+      "line": "Stack of two: the caster's own Grizzly Bears spell (2, colour block) under Counterspell (1) tagged 'yours -> your Grizzly Bears', the target pointer above the Bears spell; plaque 'Next: your Counterspell, at your Grizzly Bears'"
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -238,20 +346,37 @@
     "Propagator Primordium"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-2",
+    "recipe": "TGT-ZONECARD",
+    "witness": {
+     "type": "Q",
+     "key": "chooseTargetsFor",
+     "card": "Reanimate"
+    },
     "ciRun": null,
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/TGT-ZONECARD--after--seat1.png",
+      "sha256": "ae06a4286b104a91fceb84c78754f8ed2a65f356cb8f6a6469bc43ffecd34da4",
+      "seat": 1,
+      "line": "After: Blood Artist (0/1, summoning-sick mark) on the caster's battlefield; caster at 17 (Reanimate's life loss), opponent's graveyard 0"
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/TGT-ZONECARD--aimed--seat1.png",
+      "sha256": "548ce23ed2be9f52e7aba3e0c4642170b1be4e6e098b8e1e5db9d6c91f85607b",
+      "seat": 1,
+      "line": "Reanimate on the stack tagged 'yours -> Blood Artist'; the target pointer over the Blood Artist card in the opponent's graveyard pile (top right, gold-ringed)"
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -260,17 +385,17 @@
   "TGT-DIVIDE": {
    "bg": "BG-038",
    "name": "Divide an amount among the targets as you choose",
-   "representative": "Fire",
-   "reason": "Lab corpus card; 9 groups; mana value 2",
+   "representative": "Arc Lightning",
+   "reason": "the recipe's card",
    "spotChecks": [
     "Myojin of Towering Might",
     "Samut, the Tested"
    ],
    "machine": {
     "status": "PASS",
-    "source": "local",
-    "lab": "numbers",
-    "recipe": null,
+    "source": "lab-recipe",
+    "lab": "groups-2",
+    "recipe": "TGT-DIVIDE",
     "witness": {
      "type": "Q",
      "key": "divideAsYouChoose",
@@ -280,15 +405,34 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/TGT-DIVIDE--after--seat1.png",
+      "sha256": "b72b65e41ffb8ca5c488ef9d9a59216cb2a168ed9df3fbf949249af65be6d1ad",
+      "seat": 1,
+      "line": "After it resolved: Grizzly Bears 2/1 (1 damage), Pat at 18 (2 damage), Arc Lightning in the graveyard"
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/TGT-DIVIDE--aimed--seat1.png",
+      "sha256": "c50e9241fa3920ad142dc6e873d1ba8f8ae2009264153c775f8e13c01451a52b",
+      "seat": 1,
+      "line": "Arc Lightning on the stack 'at Grizzly Bears (and one more)': a 1 marker over Pat's Grizzly Bears and a 2 marker over Pat's plate, Pat holding priority"
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/TGT-DIVIDE--question--seat1.png",
+      "sha256": "2b35c222768d6948c6698e3d74cb69778fc8909bdcb83539d61926c6342ca620",
+      "seat": 1,
+      "line": "Arc Lightning: 'ARC LIGHTNING / Divide 3 damage - choose a target to give it 1 damage; 3 left', Start over / Done greyed, Pat's Grizzly Bears lit"
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": " The recipe plays Arc Lightning (picked: Fire)."
   },
   "TGT-RELATION": {
    "bg": "BG-039",
@@ -300,20 +444,37 @@
     "Long Rest"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-2",
+    "recipe": "TGT-RELATION",
+    "witness": {
+     "type": "Q",
+     "key": "chooseTargetsFor",
+     "card": "Run Away Together"
+    },
     "ciRun": null,
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/TGT-RELATION--after--seat1.png",
+      "sha256": "61ff36f6824ef242715e4b76f06dd7795ddd02d5a207b681bb96795f325912f5",
+      "seat": 1,
+      "line": "After it resolved: both Grizzly Bears gone back to their owners' hands (RudeLeft's hand shows Grizzly Bears, Pat's hand eight backs), only Pat's Mother of Runes left"
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/TGT-RELATION--aimed--seat1.png",
+      "sha256": "9a7a59c179dbb227c94de6754c781b8ca905cf3a9501100f3a7beac6f84846f9",
+      "seat": 1,
+      "line": "Run Away Together on the stack 'at Grizzly Bears (and one more)': target pointers over Pat's Grizzly Bears and RudeLeft's Grizzly Bears (two creatures controlled by different players), Pat holding priority"
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -322,17 +483,17 @@
   "CH-MODE-ONE": {
    "bg": "BG-040",
    "name": "Modal: choose one mode",
-   "representative": "Tooth and Nail",
-   "reason": "Lab corpus card; 6 groups; mana value 7",
+   "representative": "Izzet Charm",
+   "reason": "the recipe's card",
    "spotChecks": [
     "Witherbloom Charm",
     "Culber and Stamets, Star-Crossed"
    ],
    "machine": {
     "status": "PASS",
-    "source": "local",
-    "lab": "always-choose",
-    "recipe": null,
+    "source": "lab-recipe",
+    "lab": "groups-2",
+    "recipe": "CH-MODE-ONE",
     "witness": {
      "type": "Q",
      "key": "chooseModeForAbility",
@@ -342,63 +503,101 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/CH-MODE-ONE--after--seat1.png",
+      "sha256": "135728972302e80fa38fff159f6b97882e36ad908eac440aa6c09122fc07fa97",
+      "seat": 1,
+      "line": "After: the opponent's Bears gone to their graveyard (1), Izzet Charm in the caster's graveyard (1), the table empty."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/CH-MODE-ONE--aimed--seat1.png",
+      "sha256": "23acd63215c78e0efdf264584628151d4841b420ab20832d4a9ac9d951ce4db3",
+      "seat": 1,
+      "line": "Izzet Charm on the stack tagged 'yours -> Grizzly Bears', its plate listing the three modes with the damage mode lit and the other two struck through; note 'Next: your Izzet Charm, at Grizzly Bears'."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/CH-MODE-ONE--question--seat1.png",
+      "sha256": "ec842cf6f8a3da5b9b3d758a888bcba127b02bd39999b5abcefbd89a02372837",
+      "seat": 1,
+      "line": "Izzet Charm (yellow colour block) 'Choose one' window with two modes offered, 'deals 2 damage to target creature' and 'Draw two cards, then discard two cards' (the counter mode, with no spell to target, not offered)."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": " The recipe plays Izzet Charm (picked: Tooth and Nail)."
   },
   "CH-MODE-MANY": {
    "bg": "BG-041",
    "name": "Modal: choose two or more, 'one or more', or 'up to' modes",
-   "representative": "Murdock's Crusade",
-   "reason": "Lab corpus card; 5 groups; mana value 2",
+   "representative": "Cryptic Command",
+   "reason": "the recipe's card",
    "spotChecks": [
     "Obscura Confluence",
     "Jailbreak Scheme"
    ],
    "machine": {
     "status": "PASS",
-    "source": "local",
-    "lab": "modes",
-    "recipe": null,
+    "source": "lab-recipe",
+    "lab": "groups-2",
+    "recipe": "CH-MODE-MANY",
     "witness": {
      "type": "Q",
      "key": "chooseModeForAbility",
-     "card": "Collective Brutality"
+     "card": "Cryptic Command"
     },
     "ciRun": null,
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/CH-MODE-MANY--after--seat1.png",
+      "sha256": "dbd7772098d7dd2d7cec3c9e538b9edc32ec6b2352f56eb0a46a91922fd9b3fd",
+      "seat": 1,
+      "line": "After: the opponent's Bears tapped (turned, untap mark on it), the caster's library down one (76 to 75) and Cryptic Command in their graveyard."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/CH-MODE-MANY--cast--seat1.png",
+      "sha256": "26d670f74ca29b3cc551d651f7b722dc7741aa4fc88c3618a8fe6172e08e2580",
+      "seat": 1,
+      "line": "Cryptic Command on the stack, its plate with 'Tap all creatures your opponents control' and 'Draw a card' lit and the other two modes struck through; note 'Next: your Cryptic Command'."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/CH-MODE-MANY--question--seat1.png",
+      "sha256": "c34e4cb8a41626d880f10d8bbec27502997222d0f781263fe536207f4b152856",
+      "seat": 1,
+      "line": "Cryptic Command (real picture) 'Choose two' window with three checkboxes (return a permanent, tap all opponents' creatures, draw a card; the counter mode not offered) and a greyed 'Choose two more' button."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": " The recipe plays Cryptic Command (picked: Murdock's Crusade)."
   },
   "CH-OPTIONAL": {
    "bg": "BG-042",
    "name": "'You may' on an effect: yes or no as it resolves",
-   "representative": "Narset, Parter of Veils",
-   "reason": "Lab corpus card; 4 groups; mana value 3",
+   "representative": "Ebony Fly",
+   "reason": "the recipe's card",
    "spotChecks": [
     "Gift of Doom",
     "Indominus Rex, Alpha"
    ],
    "machine": {
     "status": "PASS",
-    "source": "local",
-    "lab": "dice",
-    "recipe": null,
+    "source": "lab-recipe",
+    "lab": "groups-2",
+    "recipe": "CH-OPTIONAL",
     "witness": {
      "type": "Q",
      "key": "confirmAction",
@@ -408,15 +607,28 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/CH-OPTIONAL--after--seat1.png",
+      "sha256": "4f6a57823f151ec09c0edf97ce456779f33b3ad77d2a87c47a4e411f41267c45",
+      "seat": 1,
+      "line": "After Yes: Ebony Fly on the battlefield as a 2/2 Artifact Creature with a flying mark"
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/CH-OPTIONAL--question--seat1.png",
+      "sha256": "1a5fa4c3f40acc8e4fd28fd5b2e256deb038f414055fdb9f83314ea5d4f2aa30",
+      "seat": 1,
+      "line": "Ebony Fly's roll ability resolving (a die rolled 2 beside it): 'Make Ebony Fly a 2/2 Insect artifact creature with flying until end of turn?' No / Yes"
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": " The recipe plays Ebony Fly (picked: Narset, Parter of Veils)."
   },
   "CH-OPT-TRIGGER": {
    "bg": "BG-043",
@@ -429,23 +641,36 @@
    ],
    "machine": {
     "status": "PASS",
-    "source": "local",
-    "lab": "anywhere",
-    "recipe": null,
+    "source": "lab-recipe",
+    "lab": "groups-2",
+    "recipe": "CH-OPT-TRIGGER",
     "witness": {
      "type": "Q",
      "key": "confirmTrigger",
-     "card": "Gempalm Incinerator"
+     "card": "Curiosity"
     },
     "ciRun": null,
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/CH-OPT-TRIGGER--after--seat1.png",
+      "sha256": "5f5dc03074f46b53f7feaefe5f2a71c0b91f46c28030492ec6f0314b3a0cb8d0",
+      "seat": 1,
+      "line": "After Yes: RudeLeft's library 78 -> 77 and a seventh card (Make Disappear) in hand; Grizzly Bears with Curiosity still on the battlefield"
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/CH-OPT-TRIGGER--question--seat1.png",
+      "sha256": "3fb94120f15d89ee978457e4053f9b66fe85396e9a9b22f900c4f515f2a76940",
+      "seat": 1,
+      "line": "Combat damage step after Grizzly Bears (enchanted with Curiosity) hit Pat to 18: 'Use Curiosity's triggered ability? You may draw a card.' No / Yes, Curiosity's trigger shown on the stack"
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -461,20 +686,37 @@
     "Fasting"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-2",
+    "recipe": "CH-OPT-REPLACE",
+    "witness": {
+     "type": "Q",
+     "key": "confirmReplacementEffect",
+     "card": "Burning Inquiry"
+    },
     "ciRun": null,
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/CH-OPT-REPLACE--after--seat1.png",
+      "sha256": "03d75d9a8c91d358f6d32ef40041d96952b5cae04742d7c7dd30c65f4875f761",
+      "seat": 1,
+      "line": "After Burning Inquiry: the caster's library still 78 (all three draws skipped with Yes), graveyard 4 (three discards + the spell), Pat drew 3 (library 77) and discarded 3; Obstinate Familiar still on the board"
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/CH-OPT-REPLACE--question--seat1.png",
+      "sha256": "77a6ad65353700bc6b6e736c69490f3668e33accc4af2f203a8b59e50d759419",
+      "seat": 1,
+      "line": "Burning Inquiry about to resolve: 'Your answer' window asks 'Apply replacement effect of Obstinate Familiar? If you would draw a card, you may skip that draw instead.' with No / Yes, Obstinate Familiar on the board"
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -483,64 +725,100 @@
   "CH-UNLESS-PAY": {
    "bg": "BG-045",
    "name": "'Unless you pay': pay a cost or the effect happens",
-   "representative": "Minds Aglow",
-   "reason": "Lab corpus card; 5 groups; mana value 1",
+   "representative": "Make Disappear",
+   "reason": "the recipe's card",
    "spotChecks": [
     "Knight of the Mists",
     "Spectral Denial"
    ],
    "machine": {
     "status": "PASS",
-    "source": "local",
-    "lab": "cost-kinds",
-    "recipe": null,
+    "source": "lab-recipe",
+    "lab": "groups-2",
+    "recipe": "CH-UNLESS-PAY",
     "witness": {
      "type": "Q",
-     "key": "confirmPayment",
-     "card": "Blazing Salvo"
+     "key": "applyManaToCost",
+     "card": "Make Disappear"
     },
     "ciRun": null,
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/CH-UNLESS-PAY--after--seat1.png",
+      "sha256": "1bf10e98b31be6c4a6a0bbf48c86e9b5f56b544d2e2d5b3d510b999acf0ce107",
+      "seat": 1,
+      "line": "After Pat paid: Grizzly Bears a 5/5 (Giant Growth resolved), one card in each graveyard (Giant Growth, Make Disappear)"
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/CH-UNLESS-PAY--question--seat2.png",
+      "sha256": "2837e0fddb2ff9aedbb157db5e1352ebc91c2145a18fbb4a377939b785812476",
+      "seat": 2,
+      "line": "Pat (Giant Growth on Grizzly Bears, countered by RudeLeft's Make Disappear unless paid): 'MAKE DISAPPEAR / Pay the mana', Still to pay two generic; button wrongly reads 'Cancel Make Disappear ... goes back to your hand' (G9-B2-D06)"
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "defect",
    "proposedDisposition": null,
    "decisionRef": null,
-   "defectRef": null,
-   "notes": ""
+   "defectRef": "G9-B2-D06",
+   "notes": "Paying for the opponent's 'unless you pay' shows 'Cancel Make Disappear - it goes back to your hand' and never says what the payment is for. defects-batch2.md D06."
   },
   "CH-ANNOUNCE": {
    "bg": "BG-046",
    "name": "Announce a number (X, times, targets) before paying",
-   "representative": "Captain America, First Avenger",
-   "reason": "Lab corpus card; 11 groups; mana value 3",
+   "representative": "Taste of Paradise",
+   "reason": "the recipe's card",
    "spotChecks": [
     "Explosive Singularity",
     "Primitive Justice"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-2",
+    "recipe": "CH-ANNOUNCE",
+    "witness": {
+     "type": "Q",
+     "key": "announceRequirements",
+     "card": "Taste of Paradise"
+    },
     "ciRun": null,
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/CH-ANNOUNCE--after--seat1.png",
+      "sha256": "b4ed0f852b47f60ea62e773adf45a538e87e0f4e92bf90fd40f18003bfe69852",
+      "seat": 1,
+      "line": "After: the caster at 26 life (+6: 3, plus 3 for the one extra payment announced), Taste of Paradise in their graveyard."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/CH-ANNOUNCE--cast--seat1.png",
+      "sha256": "a9a4de95858529073dfea596c568e06d91e6908dc5a816505c6aadc5ed1481a5",
+      "seat": 1,
+      "line": "Taste of Paradise on the stack, note 'Next: your Taste of Paradise'; the plate does not say how many times the extra cost was paid."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/CH-ANNOUNCE--question--seat1.png",
+      "sha256": "24be453cb0e8dde1c2e92b3295ff3e5b5f61af4cac1a157f6bfc8409c17f453c",
+      "seat": 1,
+      "line": "Taste of Paradise (pink colour block) asks 'Choose X' with 9 preset and the + greyed, 'Cast Taste of Paradise with X = 9' and Pass; the card has no X (it is 'pay {1}{G} any number of times') and only one extra payment is affordable (defect G9-B2-D01)."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "defect",
    "proposedDisposition": null,
    "decisionRef": null,
-   "defectRef": null,
-   "notes": ""
+   "defectRef": "G9-B2-D01",
+   "notes": "Machine PASS and shots seen, but the announce window says 'Choose X' for Taste of Paradise (no X) and presets 9, more than can be paid. local/notes/phase-12/gate-9/defects-batch2.md D01."
   },
   "CH-CARD": {
    "bg": "BG-047",
@@ -553,23 +831,36 @@
    ],
    "machine": {
     "status": "PASS",
-    "source": "local",
-    "lab": "always-choose",
-    "recipe": null,
+    "source": "lab-recipe",
+    "lab": "groups-2",
+    "recipe": "CH-CARD",
     "witness": {
      "type": "Q",
      "key": "chooseSingleEntityForEffect",
-     "card": "Anointed Peacekeeper"
+     "card": "Clone"
     },
     "ciRun": null,
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/CH-CARD--after--seat1.png",
+      "sha256": "ffc415267db1b441f04765d5700d6a9ad42e5104298d3a4143ae515fa349703e",
+      "seat": 1,
+      "line": "After choosing: RudeLeft has a second Grizzly Bears (Clone, a 2/2 with a copy mark and summoning-sick marks) facing Pat's Grizzly Bears"
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/CH-CARD--question--seat1.png",
+      "sha256": "201b5d3a3ccfed3a25ccbb949faafd302be1ecc0ed7de402a301a4f63a5778c6",
+      "seat": 1,
+      "line": "Clone entering (after Yes to copy): 'CLONE / Choose one - Choose a card', Pat's Grizzly Bears lit as the only choice, Clone shown at the right"
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -578,17 +869,17 @@
   "CH-COLOR": {
    "bg": "BG-048",
    "name": "Choose a colour",
-   "representative": "Brave the Elements",
-   "reason": "no Lab corpus card; 3 groups; mana value 1",
+   "representative": "Voice of All",
+   "reason": "the recipe's card",
    "spotChecks": [
     "Chromatic Armor",
     "Shimmerwilds Growth"
    ],
    "machine": {
     "status": "PASS",
-    "source": "local",
-    "lab": "card-actions",
-    "recipe": null,
+    "source": "lab-recipe",
+    "lab": "groups-2",
+    "recipe": "CH-COLOR",
     "witness": {
      "type": "Q",
      "key": "chooseColors",
@@ -598,15 +889,28 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/CH-COLOR--after--seat1.png",
+      "sha256": "4000d4955fb3d4b0cc37bcdb8dd0a301bbb0ae2b4be1b2bf887b72b41ec2ad1b",
+      "seat": 1,
+      "line": "After: Voice of All (2/2, summoning-sick) on the caster's side with a white-symbol sigil marking the colour chosen (white, the first offered) for its protection."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/CH-COLOR--question--seat1.png",
+      "sha256": "3a696bd4c5851810510fea6b8325cd72a1c52d1ce36e9d97bef2cd340a6cc7fd",
+      "seat": 1,
+      "line": "Voice of All (colour block) on the stack resolving; its 'Choose a color' window offers the five mana-symbol buttons, with 'None of them is a card on the battlefield'."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": " The recipe plays Voice of All (picked: Brave the Elements)."
   },
   "CH-TYPE": {
    "bg": "BG-049",
@@ -619,9 +923,9 @@
    ],
    "machine": {
     "status": "PASS",
-    "source": "local",
-    "lab": "semantic-choices",
-    "recipe": null,
+    "source": "lab-recipe",
+    "lab": "groups-2",
+    "recipe": "CH-TYPE",
     "witness": {
      "type": "Q",
      "key": "chooseSomeType",
@@ -631,15 +935,28 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/CH-TYPE--after--seat1.png",
+      "sha256": "3babb13909a96641ae10125b9c20883f9912c5aaecd1c5ea8f410fadf9085c5e",
+      "seat": 1,
+      "line": "After: Adaptive Automaton (2/2, summoning-sick) on the caster's side with a tag sigil for the chosen creature type."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/CH-TYPE--question--seat1.png",
+      "sha256": "7e13e5799806d0a4a4ad6c36676f4c7508c2a1244d1615d2449bd7aab1aca596",
+      "seat": 1,
+      "line": "Adaptive Automaton (real picture) resolving; a 'Choose a type' window with a 'Search 382 choices' box and three columns of creature-type buttons in no sorted order, Dragon highlighted; the window's top runs off the screen, cutting the card-name label (defect G9-B2-D04)."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "defect",
    "proposedDisposition": null,
    "decisionRef": null,
-   "defectRef": null,
-   "notes": ""
+   "defectRef": "G9-B2-D04",
+   "notes": "The Choose-a-type window (382 unsorted types) is taller than a 1920x1080 screen; its heading is cut off. defects-batch2.md D04."
   },
   "CH-NAME": {
    "bg": "BG-050",
@@ -652,23 +969,36 @@
    ],
    "machine": {
     "status": "PASS",
-    "source": "local",
-    "lab": "always-choose",
-    "recipe": null,
+    "source": "lab-recipe",
+    "lab": "groups-2",
+    "recipe": "CH-NAME",
     "witness": {
      "type": "Q",
      "key": "chooseCardName",
-     "card": "Anointed Peacekeeper"
+     "card": "Pithing Needle"
     },
     "ciRun": null,
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/CH-NAME--after--seat1.png",
+      "sha256": "f8a3bca23df9c7033919dad7c053bcdc2866687c6d10563d71fbe35b625147c9",
+      "seat": 1,
+      "line": "After: Pithing Needle on the caster's artifact row wearing a tag sigil for the named card (Grizzly Bears, typed and picked from the search)."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/CH-NAME--question--seat1.png",
+      "sha256": "8fcf6b4e59a79f08ef28c0ef5573632ccdb7905f51160d4e447da4e464a71edc",
+      "seat": 1,
+      "line": "Pithing Needle (real picture) resolving; its 'Name a card' window explains the effect and offers 'Choose a card on the battlefield, or search for any other name' with an empty 'Type any card's name' search box."
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -677,17 +1007,17 @@
   "CH-NUMBER": {
    "bg": "BG-051",
    "name": "Choose a number",
-   "representative": "Minds Aglow",
-   "reason": "Lab corpus card; 5 groups; mana value 1",
+   "representative": "Harnessed Lightning",
+   "reason": "the recipe's card",
    "spotChecks": [
     "Saji's Torrent",
     "Ominous Lockbox"
    ],
    "machine": {
     "status": "PASS",
-    "source": "local",
-    "lab": "numbers",
-    "recipe": null,
+    "source": "lab-recipe",
+    "lab": "groups-2",
+    "recipe": "CH-NUMBER",
     "witness": {
      "type": "Q",
      "key": "chooseNumber",
@@ -697,15 +1027,28 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/CH-NUMBER--after--seat1.png",
+      "sha256": "444680c5a4f94b6f3ebb777b158ccf1ee11d079edefa31a1fc7bd712dea6de7c",
+      "seat": 1,
+      "line": "After paying three: Pat's Grizzly Bears gone (Pat's graveyard 1), Harnessed Lightning in RudeLeft's graveyard, RudeLeft's energy back to 0"
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/CH-NUMBER--question--seat1.png",
+      "sha256": "a421af94fe6becfd2bb852f36a9e1ee528d76cf83ffe67aec75d169d6090119d",
+      "seat": 1,
+      "line": "Harnessed Lightning resolving at Pat's Grizzly Bears: 'Pay how much energy? You have three energy', a 3 with -/+ and None, 'Pay three energy' button; plaque says 'Pat may respond' (G9-B3-D01)"
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": " The recipe plays Harnessed Lightning (picked: Minds Aglow)."
   },
   "CH-PLAYER": {
    "bg": "BG-052",
@@ -718,23 +1061,36 @@
    ],
    "machine": {
     "status": "PASS",
-    "source": "local",
-    "lab": "always-choose",
-    "recipe": null,
+    "source": "lab-recipe",
+    "lab": "groups-2",
+    "recipe": "CH-PLAYER",
     "witness": {
      "type": "Q",
      "key": "chooseSingleEntityForEffect",
-     "card": "Anointed Peacekeeper"
+     "card": "Sylvan Offering"
     },
     "ciRun": null,
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/CH-PLAYER--after--seat1.png",
+      "sha256": "d440ecfe0b892da28cde14070d9ff9d6ff8e33937cbc94968113f34fb5ee5168",
+      "seat": 1,
+      "line": "After choosing Pat: each player has a 1/1 Treefolk token and a 1/1 Elf Warrior token, all summoning-sick"
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/CH-PLAYER--question--seat1.png",
+      "sha256": "a2451ae042459884fab23c916d469c496eecc3f442c3ed537ceb1b402efd5f98",
+      "seat": 1,
+      "line": "Sylvan Offering (X=1, both modes) resolving: 'SYLVAN OFFERING / Choose one - Choose an opponent...', Pat's life shield glowing as the only choice"
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -750,20 +1106,37 @@
     "Tundra Kavu"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-2",
+    "recipe": "CH-GENERIC",
+    "witness": {
+     "type": "Q",
+     "key": "chooseSpellAbilitiesForEffect",
+     "card": "Mind Bend"
+    },
     "ciRun": null,
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/CH-GENERIC--after--seat1.png",
+      "sha256": "b24e7a575cc490180539fa41159338616d2335a66d19ded3ae9e86b7f6ffc639",
+      "seat": 1,
+      "line": "After: Mind Bend resolved into seat 1's graveyard (1), Mirkwood Bats still on the battlefield, turn 2"
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/CH-GENERIC--question--seat1.png",
+      "sha256": "33d05da0edaa6e368b54d95594e7166eae80607cda133eb179aafbde9b5ae86a",
+      "seat": 1,
+      "line": "Mind Bend aimed at the opponent's Mirkwood Bats; window 'Choose what it does' offers Change color / Change type"
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -772,17 +1145,17 @@
   "CH-SOURCE": {
    "bg": "BG-054",
    "name": "Choose a source of damage",
-   "representative": "Pay No Heed",
-   "reason": "no Lab corpus card; 6 groups; mana value 1",
+   "representative": "Harm's Way",
+   "reason": "the recipe's card",
    "spotChecks": [
     "Reflect Damage",
     "Seasoned Tactician"
    ],
    "machine": {
     "status": "PASS",
-    "source": "local",
-    "lab": "you-choose",
-    "recipe": null,
+    "source": "lab-recipe",
+    "lab": "groups-2",
+    "recipe": "CH-SOURCE",
     "witness": {
      "type": "Q",
      "key": "chooseSingleEntityForEffect",
@@ -792,15 +1165,28 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/CH-SOURCE--after--seat1.png",
+      "sha256": "45509bbec782ed964ce077dbb41289171821c6b780f3de9c18ea6bf8a54ddd32",
+      "seat": 1,
+      "line": "After: Harm's Way resolved to seat 1's graveyard (1); opponent's Bears still on the battlefield, both at 20 life, Main 2"
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/CH-SOURCE--question--seat1.png",
+      "sha256": "e97eb4f9b7aed97928b045a16296c055bb338ca4a5669513a9f96ca9f8ecd244",
+      "seat": 1,
+      "line": "Harm's Way at Pat resolving: 'Choose one - Choose a source' window lists '--PERMANENTS:--', '--SPELLS ON THE STACK:--' and Harm's Way as buttons; the opponent's Grizzly Bears is lit on the board (defect D02: header lines offered as choices)"
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "defect",
    "proposedDisposition": null,
    "decisionRef": null,
-   "defectRef": null,
-   "notes": ""
+   "defectRef": "G9-B2-D02",
+   "notes": "The source chooser offers Forge's separators '--PERMANENTS:--' / '--SPELLS ON THE STACK:--' as choices (browser shot); in the Lab the default first answer loops forever. defects-batch2.md D02."
   },
   "CH-DIRECTION": {
    "bg": "BG-055",
@@ -812,20 +1198,37 @@
     "Mystic Barrier"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-2",
+    "recipe": "CH-DIRECTION",
+    "witness": {
+     "type": "Q",
+     "key": "chooseBinary",
+     "card": "Order of Succession"
+    },
     "ciRun": null,
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/CH-DIRECTION--after--seat1.png",
+      "sha256": "23fbe785e1d1ce99a87f3135532f144099dc6063aadb0769ea270c9f590d64bc",
+      "seat": 1,
+      "line": "After Left: Pat's Grizzly Bears now on RudeLeft's side with a control-changed mark and summoning-sick marks; Order of Succession in RudeLeft's graveyard"
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/CH-DIRECTION--question--seat1.png",
+      "sha256": "d8642de2ff8a3679ab01fb50ac63d0a50f894ba84a38b174f4948b4c8ab4dbd9",
+      "seat": 1,
+      "line": "Order of Succession resolving: 'ORDER OF SUCCESSION / Left or right - Choose a direction' with Left and Right buttons; Pat's Grizzly Bears on the battlefield"
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -841,20 +1244,37 @@
     "Lavabrink Venturer"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-2",
+    "recipe": "CH-EVENODD",
+    "witness": {
+     "type": "Q",
+     "key": "chooseBinary",
+     "card": "Extinction Event"
+    },
     "ciRun": null,
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/CH-EVENODD--after--seat1.png",
+      "sha256": "7a39fe867fa1e57fb79e9cd1adc4dbc197132a514f53c03a04755b3195d6fe2c",
+      "seat": 1,
+      "line": "After Odds: Pat's Grizzly Bears (even) still on the battlefield, nothing exiled; Extinction Event in RudeLeft's graveyard"
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/CH-EVENODD--question--seat1.png",
+      "sha256": "5dff9f2701cc75602ed0b13f74d90cad5fcf1d9eb0cfe8ba1f8de131d2f3a6e3",
+      "seat": 1,
+      "line": "Extinction Event resolving: 'EXTINCTION EVENT / Odd or even' with Odds and Evens buttons; Pat's Grizzly Bears (mana value 2) on the battlefield"
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -870,20 +1290,43 @@
     "Custodi Squire"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-2",
+    "recipe": "CH-VOTE",
+    "witness": {
+     "type": "Q",
+     "key": "chooseSingleEntityForEffect",
+     "card": "Council's Judgment"
+    },
     "ciRun": null,
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/CH-VOTE--after--seat1.png",
+      "sha256": "4c7cfc89d422c1d46ee77ea3528e04924aebd9e5f60e160b6c82f24dc1aa195b",
+      "seat": 1,
+      "line": "After: report 'Pat voted for Grizzly Bears. Votes so far: Grizzly Bears, two (RudeLeft and Pat)'; Bears exiled (Exile 1), spell in graveyard"
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/CH-VOTE--question--seat1.png",
+      "sha256": "7283d08d92c31cc74dabc035bab61bfcb8303753dbb497878096f172c81b924f",
+      "seat": 1,
+      "line": "Caster's view: Council's Judgment resolving, 'Choose one - vote for one' window; the opponent's Grizzly Bears lit on the board as the only choice"
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/CH-VOTE--question--seat2.png",
+      "sha256": "5c96e8b6dac8449b026c55f4fae08af8a4d00a92700e41852815a05936dad34a",
+      "seat": 2,
+      "line": "Opponent's view: the same vote window on their own screen, their Grizzly Bears lit as the only choice, the spell framed red as theirs"
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -892,17 +1335,17 @@
   "CH-PILES": {
    "bg": "BG-058",
    "name": "Separate cards into piles, a player chooses a pile",
-   "representative": "Whims of the Fates",
-   "reason": "no Lab corpus card; 3 groups; mana value 6",
+   "representative": "Fact or Fiction",
+   "reason": "the recipe's card",
    "spotChecks": [
     "Steam Augury",
     "Liliana of the Veil"
    ],
    "machine": {
     "status": "PASS",
-    "source": "local",
-    "lab": "card-trays",
-    "recipe": null,
+    "source": "lab-recipe",
+    "lab": "groups-2",
+    "recipe": "CH-PILES",
     "witness": {
      "type": "Q",
      "key": "chooseCardsPile",
@@ -912,15 +1355,28 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/CH-PILES--after--seat1.png",
+      "sha256": "47accf05c4a83ebb43b8bbed2034342379a5ee8c6ab38b734be52d29bfa8c674",
+      "seat": 1,
+      "line": "After taking pile 1: RudeLeft's hand holds the five (Forest, Scrabbling Skullcrab, Swamp, Sylvan Offering, Thoughtseize among ten), library 71, Fact or Fiction in the graveyard"
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/CH-PILES--question--seat1.png",
+      "sha256": "92f56a8e541e4e6d152f2f9a32d06bb5a50dec4e1e909a01674c0ccc5e523f18",
+      "seat": 1,
+      "line": "Fact or Fiction resolving after Pat split the five: 'FACT OR FICTION / Choose a pile' - Pile 1 five cards (Thoughtseize, Forest, Sylvan Offering, Scrabbling Skullcrab, Swamp), Pile 2 empty, a Take this pile button under each"
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": " The recipe plays Fact or Fiction (picked: Whims of the Fates)."
   },
   "CH-CLASH": {
    "bg": "BG-059",
@@ -932,72 +1388,102 @@
     "Paperfin Rascal"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-2",
+    "recipe": "CH-CLASH",
+    "witness": {
+     "type": "Q",
+     "key": "willPutCardOnTop",
+     "card": "Lash Out"
+    },
     "ciRun": null,
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/CH-CLASH--after--seat1.png",
+      "sha256": "e25b434db1fcb63ed84a20cbedc0825eadf6a81afa49694169c269c935111b35",
+      "seat": 1,
+      "line": "After: Bears died, Lash Out in graveyard; the reveal window now marks both cards '-> top of library'"
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/CH-CLASH--question--seat1.png",
+      "sha256": "0389cc40fee0a22288e38ecacbb72ff0648c5949a219850a1719c7e925ce9b7f",
+      "seat": 1,
+      "line": "Caster's view: Lash Out resolving at the Bears (2/-1 after 3 damage); 'Revealed by Lash Out' shows both clash cards (Order of Succession, Curtains' Call) while the top/bottom question is titled 'Scry 1 - Lash Out: only you can see these' (defect D05)"
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/CH-CLASH--question--seat2.png",
+      "sha256": "ad0cf3e855590533adb97d5fd342096436dd0e7bb0dd50a0b34460a5af2888ff",
+      "seat": 2,
+      "line": "Opponent's view: same 'Revealed by Lash Out' window and their own top/bottom question for Curtains' Call, also titled 'Scry 1 - only you can see these' though both cards are revealed"
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "defect",
    "proposedDisposition": null,
    "decisionRef": null,
-   "defectRef": null,
-   "notes": ""
+   "defectRef": "G9-B2-D05",
+   "notes": "A clash's top/bottom question is titled 'Scry 1 - only you can see these' though both cards were revealed to both players. defects-batch2.md D05."
   },
   "CH-COIN": {
    "bg": "BG-060",
    "name": "Flip a coin (may call heads or tails)",
-   "representative": "Krark, the Thumbless",
-   "reason": "Lab corpus card; 6 groups; mana value 2",
+   "representative": "Stitch in Time",
+   "reason": "the recipe's card",
    "spotChecks": [
     "Boompile",
     "Game of Chaos"
    ],
    "machine": {
     "status": "PASS",
-    "source": "local",
-    "lab": "card-actions",
-    "recipe": null,
+    "source": "lab-recipe",
+    "lab": "groups-2",
+    "recipe": "CH-COIN",
     "witness": {
-     "type": "Q",
-     "key": "chooseBinary",
+     "type": "R",
+     "key": "COIN",
      "card": "Stitch in Time"
     },
     "ciRun": null,
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/CH-COIN--after--seat1.png",
+      "sha256": "99f8b37fbe06faff7065132d95b5724f8e5697c4c123ccc02b3f25640c4790ca",
+      "seat": 1,
+      "line": "After: report 'You - Stitch in Time: Flipped a coin and lost.' with the spell and a coin tile marked Lost; spell in the graveyard, still turn 1 (no extra turn)"
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": " The recipe plays Stitch in Time (picked: Krark, the Thumbless)."
   },
   "CH-DICE": {
    "bg": "BG-061",
    "name": "Roll dice (results, rerolls, modifiers)",
-   "representative": "Delina, Wild Mage",
-   "reason": "Lab corpus card; 9 groups; mana value 4",
+   "representative": "Ebony Fly",
+   "reason": "the recipe's card",
    "spotChecks": [
     "Ancient Silver Dragon",
     "Thunderwave"
    ],
    "machine": {
     "status": "PASS",
-    "source": "local",
-    "lab": "dice",
-    "recipe": null,
+    "source": "lab-recipe",
+    "lab": "groups-2",
+    "recipe": "CH-DICE",
     "witness": {
      "type": "Q",
      "key": "chooseDiceToReroll",
@@ -1007,15 +1493,28 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/CH-DICE--after--seat1.png",
+      "sha256": "3ce8fcaa2e31e1fea912d389ffcddf3cc7ec8d546da1ee87de0daeb412e31aca",
+      "seat": 1,
+      "line": "After it resolved and the turn moved on (turn 2, main 1): stack empty, Ebony Fly back to a plain Artifact (its X/X lasted until end of turn), lands untapped, Monitor Monitor out; the shot cannot show which way the roll went"
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/CH-DICE--question--seat1.png",
+      "sha256": "e3b355af01573805220db77e9eaad07d834ef1a8f7564955256f0660b7b5bab6",
+      "seat": 1,
+      "line": "Ebony Fly's roll ability (activated in Pat's end step) on the stack: window 'Ebony Fly rolled 3 - Reroll the 3 for {1}?' with a 3D die, 'Monitor Monitor lets you reroll for {1}', Keep the 3 / Reroll for {1}, Monitor Monitor shown on the window"
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": " The recipe plays Ebony Fly (picked: Delina, Wild Mage)."
   },
   "CH-BID": {
    "bg": "BG-062",
@@ -1028,27 +1527,46 @@
    ],
    "machine": {
     "status": "PASS",
-    "source": "local",
-    "lab": "you-choose",
-    "recipe": null,
+    "source": "lab-recipe",
+    "lab": "groups-2",
+    "recipe": "CH-BID",
     "witness": {
      "type": "Q",
-     "key": "chooseNumber",
-     "card": "Mages' Contest"
+     "key": "confirmBidAction",
+     "card": "Pain's Reward"
     },
     "ciRun": null,
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/CH-BID--after--seat1.png",
+      "sha256": "738bd4bba570283a21ef8134927c3f9b43a8265a754e5d495cf4df3334217f79",
+      "seat": 1,
+      "line": "After Pat declined: RudeLeft at 19 life (bid 1 paid), library 77 -> 73 (four cards drawn, eleven in hand), Pain's Reward in the graveyard"
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/CH-BID--question--seat1.png",
+      "sha256": "2cbd783b49762ea343538d5685c61beb2af9b6198b03e4f6695335de7fffc4b9",
+      "seat": 1,
+      "line": "Pain's Reward's starting bid on the caster's screen: a 'Choose X' window (9, None chip) with 'Cast Pain's Reward with X = 9' and 'Pass' buttons - wrong words and a game-ending Pass (G9-B2-D03)"
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/CH-BID--question--seat2.png",
+      "sha256": "5488dd285c707461cc8f069633ac51213dbbec7066e910098fd63783904daf9c",
+      "seat": 2,
+      "line": "Pat's screen: 'YOUR ANSWER / Top the bid? RudeLeft's bid is 1 life.' No / Yes; plaque 'RudeLeft may respond' (G9-B3-D01)"
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "defect",
    "proposedDisposition": null,
    "decisionRef": null,
-   "defectRef": null,
-   "notes": ""
+   "defectRef": "G9-B2-D03",
+   "notes": "Lab: passing the starting-bid question (sent not mandatory) throws a NullPointerException and fails the match. Browser: that question offers a Pass button, and is worded 'Choose X' / 'Cast Pain's Reward with X = 9' (see D01). defects-batch2.md D03."
   },
   "CH-VILLAIN": {
    "bg": "BG-063",
@@ -1060,20 +1578,37 @@
     "Damocles Base, Sword of Kang"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-2",
+    "recipe": "CH-VILLAIN",
+    "witness": {
+     "type": "Q",
+     "key": "chooseSpellAbilitiesForEffect",
+     "card": "This Is How It Ends"
+    },
     "ciRun": null,
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/CH-VILLAIN--after--seat1.png",
+      "sha256": "9c3e8d13bff82c54c2fd60052c8dcf1b165b617553c5f6f63a30f1a6be16a2e5",
+      "seat": 1,
+      "line": "After (caster): the opponent took the 5 life loss (Pat 15); the targeted Bears is gone, one Bears left; spell in the graveyard"
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/CH-VILLAIN--question--seat2.png",
+      "sha256": "12986b2da64e5890d0d8a17c1c19a8f994fc70a0f89bfaa44cc9287e56100c11",
+      "seat": 2,
+      "line": "Opponent's view: This Is How It Ends on their targeted Bears (ghosted); 'Choose what it does - Villainous Choice by RudeLeft' offers 'owner loses 5 life' or 'owner shuffles another creature they own into their library'"
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -1089,20 +1624,31 @@
     "Magus of the Scroll"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-2",
+    "recipe": "CH-RANDOM",
+    "witness": {
+     "type": "R",
+     "key": "DISCARD",
+     "card": "Burning Inquiry"
+    },
     "ciRun": null,
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/CH-RANDOM--after--seat1.png",
+      "sha256": "66898e132a6bd2738ed2fe8a75d6df10a3b1692317634b93543c3946c9204a36",
+      "seat": 1,
+      "line": "After: Burning Inquiry resolved: caster's graveyard 4 (spell + 3 discards), opponent's graveyard 3, libraries 76/77 after three draws each; no report window on the caster's screen"
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -1111,46 +1657,69 @@
   "CH-OTHER-CHOOSER": {
    "bg": "BG-065",
    "name": "A player other than the controller makes the choice",
-   "representative": "Solemn Simulacrum",
-   "reason": "Lab corpus card; 9 groups; mana value 4",
+   "representative": "Karn Liberated",
+   "reason": "the recipe's card",
    "spotChecks": [
     "Fiend of the Shadows",
     "Intrude on the Mind"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-2",
+    "recipe": "CH-OTHER-CHOOSER",
+    "witness": {
+     "type": "Q",
+     "key": "chooseSingleEntityForEffect",
+     "card": "Karn Liberated"
+    },
     "ciRun": null,
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/CH-OTHER-CHOOSER--after--seat1.png",
+      "sha256": "cb6e59b603707d400b29ab3df7b4b079cb49546b95be0b3448b7ef5a08326565",
+      "seat": 1,
+      "line": "After: Pat's Exile 1; the exiled card (Anafenza, Kin-Tree Spirit) tucked under the caster's Karn Liberated (loyalty 10)"
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/CH-OTHER-CHOOSER--question--seat1.png",
+      "sha256": "d50aeee34b474cc9896752027e7bba442f6757f20091de52b06b76dda23cb308",
+      "seat": 1,
+      "line": "Caster's view: Karn Liberated +4 at Pat resolving, ability plaque 'Pat exiles from their hand'; side panel 'Pat's move - making a choice for your Karn Liberated'; none of Pat's hand shown"
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/CH-OTHER-CHOOSER--question--seat2.png",
+      "sha256": "a3084d19dcdb81b6a2530dffdcc0f155d58164e7f5a7bcbd5b40bd9852459638",
+      "seat": 2,
+      "line": "Chooser's view (Pat): 'Choose one - Karn Liberated: target player exiles a card from their hand', choices are their own hand cards (List choices 7)"
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": " The recipe plays Karn Liberated (picked: Solemn Simulacrum)."
   },
   "CH-PROTECTION": {
    "bg": "BG-066",
    "name": "Choose what to gain protection from",
-   "representative": "Brave the Elements",
-   "reason": "no Lab corpus card; 3 groups; mana value 1",
+   "representative": "Mother of Runes",
+   "reason": "the recipe's card",
    "spotChecks": [
     "Bathe in Light",
     "Jareth, Leonine Titan"
    ],
    "machine": {
     "status": "PASS",
-    "source": "local",
-    "lab": "marks",
-    "recipe": null,
+    "source": "lab-recipe",
+    "lab": "groups-2",
+    "recipe": "CH-PROTECTION",
     "witness": {
      "type": "Q",
      "key": "chooseProtectionType",
@@ -1160,15 +1729,28 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/CH-PROTECTION--after--seat1.png",
+      "sha256": "07047074c98db39f7c1e261d23e00f0f8fb825a1b51f6ef4777d6d46041c3bb1",
+      "seat": 1,
+      "line": "After: next turn's combat; Mother of Runes and the Bears on the battlefield, the protection already ended with that turn (no mark left to show)"
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/CH-PROTECTION--question--seat1.png",
+      "sha256": "bffec5991fece3e2bd5cd62aba0dc6d2a82536e7d13a85aef101ff971c34f967",
+      "seat": 1,
+      "line": "Mother of Runes (tapped) ability at the caster's Grizzly Bears resolving in the opponent's end step: 'Choose protection - Protection from what?' with the five colour symbols"
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": " The recipe plays Mother of Runes (picked: Brave the Elements)."
   },
   "CH-KEYWORD": {
    "bg": "BG-067",
@@ -1181,9 +1763,9 @@
    ],
    "machine": {
     "status": "PASS",
-    "source": "local",
-    "lab": "you-choose",
-    "recipe": null,
+    "source": "lab-recipe",
+    "lab": "groups-2",
+    "recipe": "CH-KEYWORD",
     "witness": {
      "type": "Q",
      "key": "chooseKeywordForPump",
@@ -1193,11 +1775,24 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/CH-KEYWORD--after--seat1.png",
+      "sha256": "7d73f9e6b04a295393a43b715c5c886d5f60d87de710a5ec632ffda6aaa1ff6c",
+      "seat": 1,
+      "line": "After: next turn's combat; spell in the graveyard (1), Bears 2/2 again (the until-end-of-turn gift already over)"
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/CH-KEYWORD--question--seat1.png",
+      "sha256": "6132a528728821f5fb1f8471d4aa4c6c7282b01b9d4d4dd694fdf551431788f5",
+      "seat": 1,
+      "line": "Alchemist's Gift at the caster's Grizzly Bears resolving (opponent's end step): 'Choose what it gains' with Deathtouch / Lifelink"
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -1213,20 +1808,37 @@
     "Glint-Sleeve Siphoner"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-2",
+    "recipe": "TR-ETB",
+    "witness": {
+     "type": "K",
+     "key": "stack",
+     "card": "Anafenza, Kin-Tree Spirit"
+    },
     "ciRun": null,
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/TR-ETB--after--seat1.png",
+      "sha256": "7183df4a7e6b6e14ce79107803f3e49a9e334d713507ba718df0362c66389174",
+      "seat": 1,
+      "line": "After the trigger resolved: bolster put a +1/+1 counter on Anafenza (now 3/3, counter badge 1), Grizzly Bears 2/2 beside it, stack empty"
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/TR-ETB--trigger--seat1.png",
+      "sha256": "578f28c461aa992a4e4ad4300aec653adb89247008233051b26fa3f02c62937e",
+      "seat": 1,
+      "line": "Grizzly Bears just entered: Anafenza, Kin-Tree Spirit's trigger on the stack shown as a TRIGGER card with its bolster text, 'Next: your trigger', Pat (holding Mother of Runes) may respond"
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -1235,31 +1847,48 @@
   "TR-LEAVES": {
    "bg": "BG-186",
    "name": "Triggers when something dies or leaves the battlefield",
-   "representative": "Lake-town Lookout",
-   "reason": "Lab corpus card; 3 groups; mana value 1",
+   "representative": "Blood Artist",
+   "reason": "the recipe's card",
    "spotChecks": [
     "Carom",
     "Lembas"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-2",
+    "recipe": "TR-LEAVES",
+    "witness": {
+     "type": "K",
+     "key": "stack",
+     "card": "Blood Artist"
+    },
     "ciRun": null,
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/TR-LEAVES--after--seat1.png",
+      "sha256": "b165d3a9a8ca9c8ef6a5ebbd42625a714f64389c6c5af02d44a6e5e300b2b549",
+      "seat": 1,
+      "line": "After the trigger resolved: Pat 20 to 19, RudeLeft 20 to 21 (+1 gained); the retrace 'Your move' window offers Flame Jab from the graveyard (not enough mana)"
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/TR-LEAVES--trigger--seat1.png",
+      "sha256": "db2f52e905c8785d2b1abc6b8b5bbea8abcd953b8b0860602d89622a077d9020",
+      "seat": 1,
+      "line": "Blood Artist died to Flame Jab (both in the graveyard, 2): its TRIGGER card on the stack 'yours -> Pat', 'Next: your trigger, at Pat', Pat (holding Mother of Runes) may respond"
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": " The recipe plays Blood Artist (picked: Lake-town Lookout)."
   },
   "TR-ZONE-OTHER": {
    "bg": "BG-187",
@@ -1271,20 +1900,37 @@
     "Circle of Confinement"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-2",
+    "recipe": "TR-ZONE-OTHER",
+    "witness": {
+     "type": "K",
+     "key": "stack",
+     "card": "Planar Void"
+    },
     "ciRun": null,
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/TR-ZONE-OTHER--after--seat1.png",
+      "sha256": "196b1636ebb73b68880c428fef8bc4f63992ce773f75d25672a330a12c831a1c",
+      "seat": 1,
+      "line": "After the trigger resolved: Flame Jab moved from RudeLeft's graveyard (0) to exile (1), Planar Void still out"
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/TR-ZONE-OTHER--trigger--seat1.png",
+      "sha256": "b286284aae9396c83e8ded26d877d84d030e006106a34bae44dfff2da6e873ab",
+      "seat": 1,
+      "line": "Flame Jab hit Pat (19) and went to the graveyard (1): Planar Void's TRIGGER card ('exile that card') on the stack, 'Next: your trigger', Pat (holding Mother of Runes) may respond; Planar Void on RudeLeft's side"
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -1300,20 +1946,37 @@
     "Child of the Volcano"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-2",
+    "recipe": "TR-PHASE",
+    "witness": {
+     "type": "K",
+     "key": "stack",
+     "card": "Wilderness Reclamation"
+    },
     "ciRun": null,
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/TR-PHASE--after--seat1.png",
+      "sha256": "75863bc20d67f8943e6be889fbd0552e4488eab81cc9f833583cb019e3dfd15c",
+      "seat": 1,
+      "line": "After: the trigger resolved, turn moved on to Cleanup (discard to hand size asked); Wilderness Reclamation still on the battlefield"
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/TR-PHASE--trigger--seat1.png",
+      "sha256": "e61bf3abdc44d2706932ca72bf36a7ffe22f28876891bbc2c1b90201f5104153",
+      "seat": 1,
+      "line": "End step: Wilderness Reclamation's trigger on the stack, plaque 'TRIGGER - At the beginning of your end step, untap all lands you control', 'Resolving. Nobody can respond.'"
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -1329,20 +1992,37 @@
     "Town Sentry"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-2",
+    "recipe": "TR-COMBAT",
+    "witness": {
+     "type": "K",
+     "key": "stack",
+     "card": "Hero of Bladehold"
+    },
     "ciRun": null,
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/TR-COMBAT--after--seat1.png",
+      "sha256": "c8e4781372ecbb4bbb7e231b06043293c1c0e4ebcaff7c8951d83a5e66d4a9bf",
+      "seat": 1,
+      "line": "After both triggers resolved: '3 attacking', Hero of Bladehold plus a stacked pair of Soldier Tokens (x2) tapped and attacking at 2/1 from battle cry"
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/TR-COMBAT--trigger--seat1.png",
+      "sha256": "beadfa11aa524219cac254afccea42021af81df7b6eb365bdf29b817a0dc26e5",
+      "seat": 1,
+      "line": "Hero of Bladehold attacking (1 attacking): its two attack triggers on the stack (two Hero of Bladehold cards, the top one a TRIGGER card with the Soldier token text), Pat (holding Mother of Runes) may respond; a hand-card hover preview (Ninja of the Deep Hours) overlaps the board"
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -1351,31 +2031,48 @@
   "TR-DAMAGE": {
    "bg": "BG-190",
    "name": "Triggers on damage dealt",
-   "representative": "Curiosity",
-   "reason": "Lab corpus card; 5 groups; mana value 1",
+   "representative": "Ninja of the Deep Hours",
+   "reason": "the recipe's card",
    "spotChecks": [
     "Stick, Fearless Mentor",
     "Invasion of Kamigawa"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-2",
+    "recipe": "TR-DAMAGE",
+    "witness": {
+     "type": "K",
+     "key": "stack",
+     "card": "Ninja of the Deep Hours"
+    },
     "ciRun": null,
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/TR-DAMAGE--after--seat1.png",
+      "sha256": "763b8b4cb324b16637d492db2063951e3974b7a9ba5ac638974f649b6b765fc1",
+      "seat": 1,
+      "line": "After the trigger resolved with Yes: RudeLeft's library 78 to 77 (one card drawn, nine in hand), Pat at 18, game moved on to cleanup asking 'Discard two' (hand over seven)"
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/TR-DAMAGE--trigger--seat1.png",
+      "sha256": "44ae2c49ec79170875166dcbbc640d3fe6296a9c8ae71353d6455b2ad780f750",
+      "seat": 1,
+      "line": "Ninja of the Deep Hours hit Pat (20 to 18) in combat damage: its 'may draw a card' TRIGGER card on the stack, 'Next: your trigger', Pat (holding Mother of Runes) may respond"
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": " The recipe plays Ninja of the Deep Hours (picked: Curiosity)."
   },
   "TR-CAST": {
    "bg": "BG-191",
@@ -1387,20 +2084,37 @@
     "Skybeast Tracker"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-2",
+    "recipe": "TR-CAST",
+    "witness": {
+     "type": "K",
+     "key": "stack",
+     "card": "Guttersnipe"
+    },
     "ciRun": null,
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/TR-CAST--after--seat1.png",
+      "sha256": "18ea1db8aae231c7ef4dc46e51246e39416bacd7253718f619900473bb2ea811",
+      "seat": 1,
+      "line": "After both resolved: Pat at 17 (Flame Jab 1 + Guttersnipe 2), Flame Jab in RudeLeft's graveyard with its retrace 'Your move' window up"
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/TR-CAST--trigger--seat1.png",
+      "sha256": "a23e9d7506c74b88f0730ce28bc82a52bafc92b0563d2f5703a4844ee23af852",
+      "seat": 1,
+      "line": "Flame Jab cast at Pat: Guttersnipe's trigger (2 damage to each opponent) on the stack above it, Pat holding priority ('Pat may respond', 'Pat's move')"
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -1416,20 +2130,37 @@
     "Gargos, Vicious Watcher"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-2",
+    "recipe": "TR-TARGETED",
+    "witness": {
+     "type": "K",
+     "key": "stack",
+     "card": "Seedglaive Mentor"
+    },
     "ciRun": null,
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/TR-TARGETED--after--seat1.png",
+      "sha256": "a239471acc5c8abdf52a8c90bd5d17715c5065b824d9f57ae4a1421d15c133e6",
+      "seat": 1,
+      "line": "After both resolved: Seedglaive Mentor a 7/6 with one +1/+1 counter (Giant Growth +3/+3), Giant Growth in the graveyard"
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/TR-TARGETED--trigger--seat1.png",
+      "sha256": "0d9927c22a3343248be678e424a676558e098b024a6b01108b1e78bd9a59515a",
+      "seat": 1,
+      "line": "Giant Growth aimed at Seedglaive Mentor ('yours -> Seedglaive Mentor'): the Mentor's valiant trigger (+1/+1 counter) on the stack above it, Pat holding priority"
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -1445,20 +2176,37 @@
     "Lurebound Scarecrow"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-2",
+    "recipe": "TR-STATE",
+    "witness": {
+     "type": "K",
+     "key": "stack",
+     "card": "Barbarian Outcast"
+    },
     "ciRun": null,
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/TR-STATE--after--seat1.png",
+      "sha256": "d4e5816168395ed75fd077a4db7907680dc9e786797c0de56cc02efe8cacc3bb",
+      "seat": 1,
+      "line": "After it resolved: Barbarian Outcast gone from RudeLeft's side, RudeLeft's graveyard 1"
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/TR-STATE--trigger--seat1.png",
+      "sha256": "0c38f2f46bc1986c38636cd7eeb5b322a39c44f9e428d9340dd8728e55492560",
+      "seat": 1,
+      "line": "Pat's upkeep, RudeLeft controls no Swamp: Barbarian Outcast's state trigger ('When you control no Swamps, sacrifice Barbarian Outcast') on the stack, Pat holding priority"
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -1467,31 +2215,48 @@
   "TR-TAP": {
    "bg": "BG-194",
    "name": "Triggers on tapping, untapping or tapping for mana",
-   "representative": "Darksteel Garrison",
-   "reason": "Lab corpus card; 9 groups; mana value 2",
+   "representative": "Manabarbs",
+   "reason": "the recipe's card",
    "spotChecks": [
     "Trace of Abundance",
     "Roxanne, Starfall Savant"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-2",
+    "recipe": "TR-TAP",
+    "witness": {
+     "type": "K",
+     "key": "stack",
+     "card": "Manabarbs"
+    },
     "ciRun": null,
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/TR-TAP--after--seat1.png",
+      "sha256": "325994a475b4ce01cd60bf95dc3eee6c6b548f33f55065d001bdb9e6d164e715",
+      "seat": 1,
+      "line": "After both resolved: RudeLeft 19 (Manabarbs), Pat 19 (Flame Jab), Flame Jab in the graveyard, Manabarbs on the battlefield"
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/TR-TAP--trigger--seat1.png",
+      "sha256": "a4a1fbccc9834c453652eedd5a9901d17aafb0a64e7cc7f9d2482b95fd9f431b",
+      "seat": 1,
+      "line": "Mountain tapped for Flame Jab (aimed at Pat): Manabarbs' trigger ('deals 1 damage to that player') on the stack above Flame Jab, Pat holding priority"
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": " The recipe plays Manabarbs (picked: Darksteel Garrison)."
   },
   "TR-COUNTERS": {
    "bg": "BG-195",
@@ -1503,20 +2268,37 @@
     "All Will Be One"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-2",
+    "recipe": "TR-COUNTERS",
+    "witness": {
+     "type": "K",
+     "key": "stack",
+     "card": "Growth-Chamber Guardian"
+    },
     "ciRun": null,
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/TR-COUNTERS--after--seat1.png",
+      "sha256": "a1c401f4e260fa216ffb9db647ad0f2a089493784f1510d5a55185bd3b9cc8e3",
+      "seat": 1,
+      "line": "After Yes and the trigger resolved: stack empty, Guardian 4/4 with two counters, library still 76 and the same seven hand cards (no other Growth-Chamber Guardian was found)"
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/TR-COUNTERS--trigger--seat1.png",
+      "sha256": "9172c2213311a1cd1cc71a77b3bd30ee6b55307bdbd4c2da10d9abf31fd07d56",
+      "seat": 1,
+      "line": "Growth-Chamber Guardian adapted (4/4, counter badge 2): its TRIGGER card on the stack ('Next: your trigger') with the 'Use Growth-Chamber Guardian's triggered ability?' No / Yes window"
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -1532,20 +2314,37 @@
     "Sphinx of the Revelation"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-2",
+    "recipe": "TR-LIFE",
+    "witness": {
+     "type": "K",
+     "key": "stack",
+     "card": "The Master of Lake-town"
+    },
     "ciRun": null,
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/TR-LIFE--after--seat1.png",
+      "sha256": "e0a96551fc9df08dc96bc0fd7b63dea5a6e9440e93a16c615ed591fe0286091f",
+      "seat": 1,
+      "line": "After it resolved: Pat milled one (library 79 -> 78, graveyard 1)"
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/TR-LIFE--trigger--seat1.png",
+      "sha256": "12b4d6f5d40f625389d08fa0d75513e3ef102efb42d95d60e9ea1564b39b7bab",
+      "seat": 1,
+      "line": "Flame Jab took Pat to 19: The Master of Lake-town's trigger (that player mills that many cards) on the stack, Pat holding priority"
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -1561,20 +2360,37 @@
     "Troi, Winging It"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-2",
+    "recipe": "TR-CARDFLOW",
+    "witness": {
+     "type": "K",
+     "key": "stack",
+     "card": "Renewed Faith"
+    },
     "ciRun": null,
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/TR-CARDFLOW--after--seat1.png",
+      "sha256": "66f9414aaff8d5890969645142f699231b7fdd0116d0ab87444d966aaf6a83ae",
+      "seat": 1,
+      "line": "After Yes: RudeLeft at 22 (+2 gained this turn), Renewed Faith in the graveyard, a card drawn (library 77)"
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/TR-CARDFLOW--trigger--seat1.png",
+      "sha256": "7326ea2b2a47703cb183d2808835364fa755c884336b84dc7d15de23168a9811",
+      "seat": 1,
+      "line": "Renewed Faith cycled (in Pat's combat): its 'When you cycle Renewed Faith, you may gain 2 life' trigger on the stack above the cycling, Pat holding priority with Mother of Runes ('Pat may respond')"
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -1583,60 +2399,94 @@
   "TR-SACRIFICE": {
    "bg": "BG-198",
    "name": "Triggers on a sacrifice, a destruction or an exploit",
-   "representative": "Vengeful Tracker",
-   "reason": "no Lab corpus card; 3 groups; mana value 2",
+   "representative": "Forge Boss",
+   "reason": "the recipe's card",
    "spotChecks": [
     "Writhing Chrysalis",
     "Evendo Brushrazer"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-2",
+    "recipe": "TR-SACRIFICE",
+    "witness": {
+     "type": "K",
+     "key": "stack",
+     "card": "Forge Boss"
+    },
     "ciRun": null,
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/TR-SACRIFICE--after--seat1.png",
+      "sha256": "86b551ef687c59bb90e10a891dd1b6c70547fe318f920eecf87d7867dee3a208",
+      "seat": 1,
+      "line": "After it resolved: Pat at 18, Forge Boss still on the battlefield, Barbarian Outcast in the graveyard"
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/TR-SACRIFICE--trigger--seat1.png",
+      "sha256": "cfc65053900c38b97b64cf730b1e088842d05fc48c6b7ae926546e44d03ef961",
+      "seat": 1,
+      "line": "RudeLeft's upkeep, Barbarian Outcast sacrificed (graveyard 1): Forge Boss's trigger (2 damage to each opponent) on the stack, Pat holding priority"
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": " The recipe plays Forge Boss (picked: Vengeful Tracker)."
   },
   "TR-FACE": {
    "bg": "BG-199",
    "name": "Triggers on turning face up, transforming, phasing or mutating",
-   "representative": "Willbender",
-   "reason": "Lab corpus card; 5 groups; mana value 2",
+   "representative": "Den Protector",
+   "reason": "the recipe's card",
    "spotChecks": [
     "Thing in the Ice",
     "Warping Wurm"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-2",
+    "recipe": "TR-FACE",
+    "witness": {
+     "type": "K",
+     "key": "stack",
+     "card": "Den Protector"
+    },
     "ciRun": null,
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/TR-FACE--after--seat1.png",
+      "sha256": "3f3816a5c0476a7541ff1f4a37dbbe287cc07413b4882f480224e2b23a8239a1",
+      "seat": 1,
+      "line": "After the trigger resolved: Flame Jab back in RudeLeft's hand (rightmost hand card), graveyard 0, Den Protector face up 3/2 with its +1/+1 counter"
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/TR-FACE--trigger--seat1.png",
+      "sha256": "3b26049ea8348909532844b65542e38f5cdcb33951976f8d1cea1e88b3d31261",
+      "seat": 1,
+      "line": "Den Protector turned face up (megamorph counter, 3/2): its TRIGGER card on the stack 'yours -> Flame Jab', pointer to Flame Jab in the graveyard pile (1), Pat (holding Mother of Runes) may respond"
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": " The recipe plays Den Protector (picked: Willbender)."
   },
   "TR-ATTACH": {
    "bg": "BG-200",
@@ -1648,20 +2498,37 @@
     "Eriette, the Beguiler"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-2",
+    "recipe": "TR-ATTACH",
+    "witness": {
+     "type": "K",
+     "key": "stack",
+     "card": "Brood Keeper"
+    },
     "ciRun": null,
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/TR-ATTACH--after--seat1.png",
+      "sha256": "f4ff8dd795f09c14290dc97e15237247c5c718059dfd2ffe526604aaba0ee2cc",
+      "seat": 1,
+      "line": "After it resolved: a 2/2 Dragon token with flying (summoning-sick) beside Brood Keeper wearing Curiosity"
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/TR-ATTACH--trigger--seat1.png",
+      "sha256": "c10d3aafc7e01aa6c95b1c9619b79cd51eb4770b10872dc0a1b08682d219369b",
+      "seat": 1,
+      "line": "Curiosity attached to Brood Keeper (its tab on the card): Brood Keeper's trigger (create a 2/2 red Dragon with flying) on the stack, Pat holding priority"
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -1677,20 +2544,37 @@
     "Duplicity"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-2",
+    "recipe": "TR-CONTROL",
+    "witness": {
+     "type": "K",
+     "key": "stack",
+     "card": "Zidane, Tantalus Thief"
+    },
     "ciRun": null,
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/TR-CONTROL--after--seat1.png",
+      "sha256": "9f1495cf62c2dc2801352e065bb645338ee89c786293a0e9c13c5f358556e28a",
+      "seat": 1,
+      "line": "After it resolved: a Treasure token on Pat's side, the Bears still RudeLeft's"
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/TR-CONTROL--trigger--seat1.png",
+      "sha256": "3724497ba6feb8a2b201ff78df8902c7124accc8c2f99f6ac27f6c7da87ceee6",
+      "seat": 1,
+      "line": "Act of Treason took Pat's Grizzly Bears (control-changed and haste marks on RudeLeft's side): Pat's Zidane trigger (create a Treasure) on the stack in red, 'Your turn to respond', Resolve button"
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -1706,20 +2590,37 @@
     "Fire Lord Ozai"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-2",
+    "recipe": "TR-LAND",
+    "witness": {
+     "type": "K",
+     "key": "stack",
+     "card": "Horn of Greed"
+    },
     "ciRun": null,
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/TR-LAND--after--seat1.png",
+      "sha256": "6451f52e685ca0147c37ff2ab13d1d6e87e4a1e8c7fe7ab6c41bf5237d23a0f3",
+      "seat": 1,
+      "line": "After it resolved: RudeLeft's library 79 -> 78 (a card drawn), the Forest and Horn of Greed on the battlefield"
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/TR-LAND--trigger--seat1.png",
+      "sha256": "4479d493f4ecd37f7f744e7d1a99dc41bb1fd6c28db801f2e4fe2a26e887aa28",
+      "seat": 1,
+      "line": "A Forest played: Horn of Greed's trigger ('that player draws a card') on the stack, Pat holding priority"
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -1735,20 +2636,37 @@
     "Rosie Cotton of South Lane"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-2",
+    "recipe": "TR-TOKEN",
+    "witness": {
+     "type": "K",
+     "key": "stack",
+     "card": "Mirkwood Bats"
+    },
     "ciRun": null,
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/TR-TOKEN--after--seat1.png",
+      "sha256": "a5a0176608f25a48cd6dab9ccde7a7fab7dfe59ab70223e87ba1e45598f03a9d",
+      "seat": 1,
+      "line": "After both resolved: Pat at 18, Mirkwood Bats beside a stack of two 1/1 Soldier tokens"
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/TR-TOKEN--trigger--seat1.png",
+      "sha256": "001b0d22623b249c621515879d5387ab0d066442d17132bb9fee5beb3bb36072",
+      "seat": 1,
+      "line": "Raise the Alarm made two Soldier tokens (in Pat's combat): Mirkwood Bats' two triggers shown as one stack card 'x2' (each opponent loses 1 life), Pat holding priority"
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -1764,20 +2682,37 @@
     "Artificer Class"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-2",
+    "recipe": "TR-MECHANIC",
+    "witness": {
+     "type": "K",
+     "key": "stack",
+     "card": "Scrabbling Skullcrab"
+    },
     "ciRun": null,
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/TR-MECHANIC--after--seat1.png",
+      "sha256": "2cfe75deb2d404b414d765215763f6d08bbc83a5b7688c7adb165b73feb2d38e",
+      "seat": 1,
+      "line": "After it resolved: RudeLeft milled two (library 78 -> 76, graveyard 2)"
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/TR-MECHANIC--trigger--seat1.png",
+      "sha256": "93d73117255f5cd7b6c1c95d0f26a4a0138bb4d0029226621be08cd4f50f6cf8",
+      "seat": 1,
+      "line": "Curiosity entered on Scrabbling Skullcrab: its eerie trigger (target player mills two) on the stack aimed at RudeLeft ('yours -> you'), Pat holding priority"
+     }
+    ]
    },
-   "disposition": null,
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
@@ -1786,18 +2721,22 @@
   "TR-UNSET": {
    "bg": "BG-205",
    "name": "Triggers of the Un-set subgames (contraptions, attractions, stickers, prizes)",
-   "representative": "Dispatch Dispensary",
-   "reason": "no Lab corpus card; 4 groups; mana value 0",
+   "representative": "Goblin Slingshot",
+   "reason": "the recipe's card",
    "spotChecks": [
     "Gift Horse",
     "Pet Project"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-2",
+    "recipe": "TR-UNSET",
+    "witness": {
+     "type": "K",
+     "key": "stack",
+     "card": "Goblin Slingshot"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -1810,7 +2749,7 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": "Lab PASS (groups-2 TR-UNSET: Wrench-Rigger with a 15-card Goblin Slingshot contraption deck, the crank trigger seen on the stack). No browser shot: the recipe needs its own seat-1 deck with a Contraption sideboard, which no group deck package can carry. Machine only; open for the owner (a disposition or a browser path for Un-set decks)."
   },
   "TR-PLANAR": {
    "bg": "BG-206",
@@ -1836,7 +2775,7 @@
    "proposedDisposition": "excluded-unreachable",
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": "Planechase / Archenemy triggers need planes or schemes; Open Format (two players, a 60-100 card deck) has neither, and no accounted card has a printing. Proposed excluded-unreachable; decisionRef stays empty until the owner decides."
   }
  }
 }
