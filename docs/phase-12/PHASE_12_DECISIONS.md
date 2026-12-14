@@ -806,3 +806,22 @@ battlefield before turn 1, behind the same switch as today's test deals (`--lab-
 ones" -- a group with no question, target, cost or click may be seen on screen through a recorded Lab
 board replayed into the real game page, labelled "replay"; every other group gets a live real-click
 game. Plan: `local/notes/phase-12/gate-9/GROUP_VERIFICATION_PLAN.md`.
+
+## Decision 68 — The component catalog: one long page, a standard box per entry, the matrix in a doc
+
+**Owner, by prompt, 2026-12-13, Canvas 22:** "Yes, as recommended". The catalog is a dev page in the game
+(`/dev/catalog`, beside `/dev/board` and `/dev/bench`) drawing every on-screen piece with the game's own
+components: one long page with the ten families' index pinned on the left (A); a top bar switching size
+(1920 / 2560 / 3840), seat (yours / theirs) and reduced motion; each entry shows the live piece, its
+states, what governs it (standard, Decisions, spec) and the file that draws it, with a small "meets its
+standard" box (C) read from the matrix, never typed into the page. The family-level compliance matrix
+lives in a doc (`docs/phase-12/register/compliance-matrix.json`, CI-checked, with a generated `.md`).
+
+## Decision 69 — Five more card statuses: four sigils and a helm for a battle's protector
+
+**Owner, by prompt, 2026-12-13, Canvas 23:** "All four as sigils" -- Case solved (a case-file folder with
+a tick), Exhaust used and Power-up used (one shared empty-battery sigil, one per card; the close-up and
+note name which ability), and Harnessed (an infinity sign with an over-under crossing) are bone-rimmed
+sigils in the card's left column in the 0193 tile style, with a line in the close-up; and for a battle's
+protector **"A: a helm sigil"** (a knight's helm with a T-shaped slit, its note naming the protector).
+Resolves the Gate 7 / Standard 6 item 8 contradiction for these five. Built as spec 0197.

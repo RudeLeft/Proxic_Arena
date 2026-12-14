@@ -33,6 +33,8 @@ Canvas files are on the owner's PC in `local/notes/phase-12/canvases/` (Decision
 | Canvas 19 | v1 | `canvas-19-report-window.html`, link https://claude.ai/artifact/PuCaCHBQNz5tD2m7mgozWK | The report window: width, words, centred cards | **B, 440 px; and no ×** (Decision 63) |
 | Canvas 20 | v2 | `canvas-20-sigil-style.html`, `canvas-20-v2-sigil-style.html`, link https://claude.ai/artifact/XCJHZvqrhvqL9PpxMWDncS | The sigils in the owner's tile style | **no ring, group colours, pair 1; build** (Decision 65) |
 | Canvas 21 | v2 | `canvas-21-their-colour.html`, `canvas-21-v2-their-colour.html`, link https://claude.ai/artifact/Mx59Cp3kjw4khjZvTCmBFB | Theirs dark red; a new colour for lose | **theirs dark red; lose violet A, darker** (Decision 64) |
+| Canvas 22 | v1 | `canvas-22-catalog.html`, link https://claude.ai/artifact/Vag66pGYVuxjtbdUGngCrR | The component catalog page | **A + C, matrix in a doc** (Decision 68) |
+| Canvas 23 | v1 | `canvas-23-five-statuses.html`, link https://claude.ai/artifact/1gJgyx7wjLUufSXBwcC2AP | Case solved, exhaust/power-up used, harnessed, battle protector | **four sigils; helm sigil** (Decision 69) |
 
-Next free number: Canvas 22. Numbers are never reused; a revised canvas is "Canvas N v2" and the
+Next free number: Canvas 24. Numbers are never reused; a revised canvas is "Canvas N v2" and the
 old version is kept.
