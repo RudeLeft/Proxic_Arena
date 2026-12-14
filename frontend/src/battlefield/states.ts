@@ -13,6 +13,9 @@
 //     (spec 0109); the owner's row closes the gap as before (no ghost).
 //   - monstrous, renowned, suspected, saddled, a Class level, a chosen colour,
 //     type or card name (spec 0196), leaves at end of turn: group 5, bone.
+//   - spec 0197 (Decision 69, Canvas 23): Case solved, harnessed, an exhaust
+//     or power-up ability used (one sigil per card, its note naming which),
+//     a battle's protector (a helm; the name in their colour): group 5, bone.
 
 import { SIGILS, type SigilId } from "./sigils";
 import type { CardMark } from "./marks";
@@ -151,5 +154,45 @@ export function stateMarks(states: CardStates | undefined, people?: StatePeople)
   ];
   if (chosen.length > 0)
     add("chosen", `Chosen: ${chosen.join(" and ")}`, "The choice made for it.");
+  // Spec 0197 (Decision 69, Canvas 23): Case solved, harnessed, the once-only
+  // abilities spent (one sigil per card, naming which), a battle's protector.
+  if (states.solved) plain("casesolved");
+  if (states.harnessed) plain("harnessed");
+  const used = (states.onceOnly ?? []).filter((o) => o.used);
+  if (used.length > 0) {
+    const kinds = new Set(used.map((o) => o.kind));
+    const title =
+      kinds.size > 1
+        ? "Exhaust and power-up used"
+        : kinds.has("exhaust")
+          ? "Exhaust used"
+          : "Power-up used";
+    const sentence = (t: string) => `${t.replace(/[.\s]+$/, "")}.`;
+    const left = (states.onceOnly ?? [])
+      .filter((o) => !o.used)
+      .map((o) => {
+        const cost = o.text.includes(": ") ? o.text.slice(0, o.text.indexOf(": ")) : "";
+        return cost ? `The ${cost} one is not used yet.` : "Another is not used yet.";
+      });
+    add(
+      "used",
+      title,
+      [
+        ...used.map((o) => sentence(o.text)),
+        used.length > 1 ? "They can't be used again." : "It can't be used again.",
+        ...left,
+      ].join(" "),
+      used.length > 1 ? { n: used.length } : {},
+    );
+  }
+  if (states.protector !== undefined) {
+    const by = who(people, states.protector);
+    add(
+      "protector",
+      `Protected by ${by}`,
+      by === "you" ? "You defend it." : `${by} defends it.`,
+      by === "you" ? {} : { theirs: by },
+    );
+  }
   return out;
 }

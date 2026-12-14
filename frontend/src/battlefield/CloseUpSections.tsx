@@ -15,6 +15,7 @@ import {
   type LinkLine,
 } from "./closeUpLines";
 import { SIGILS } from "./sigils";
+import { SaidWords } from "./SigilParts";
 import { SigilTile } from "./SigilTile";
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
@@ -143,7 +144,10 @@ export function CloseUpSections({
                   />
                 </span>
                 <span>
-                  <b>{mark.words}.</b> {mark.meaning}
+                  <b>
+                    <SaidWords text={mark.words} theirs={mark.theirs} />.
+                  </b>{" "}
+                  <SaidWords text={mark.meaning} theirs={mark.theirs} />
                   {mark.given && <span className="gs-cu-gives"> {mark.given.line}</span>}
                 </span>
               </li>

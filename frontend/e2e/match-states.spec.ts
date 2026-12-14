@@ -14,7 +14,12 @@
 //    other; no clasp, no shield-and-swords mark anywhere;
 //  - spec 0196: a permanent that named a card (Pithing Needle) wears the bone
 //    "chosen" sigil; pointing at it says the name on both pages, and the
-//    close-up's "Sigils on this card" lists it (a real right-click).
+//    close-up's "Sigils on this card" lists it (a real right-click);
+//  - spec 0197 (Decision 69, Canvas 23): a solved Case, a harnessed card, a
+//    used exhaust ability and a battle's protector wear their bone sigils on
+//    both pages; each note says it (the protector "Protected by you" on its
+//    protector's page, the other's name in their colour on the other), and
+//    the close-ups list them.
 //
 // What the worker sends was proven by its own tests (States0186Test) and the
 // Mechanics Lab (check-states.py: Pacifism, Act of Treason, a goad and its
@@ -31,6 +36,7 @@ import { WholeBoards } from "../src/delta";
 type Frame = Record<string, unknown>;
 const SHOTS = join(process.cwd(), "test-results", "seen", "0186");
 const SHOTS_0196 = join(process.cwd(), "test-results", "seen", "0196");
+const SHOTS_0197 = join(process.cwd(), "test-results", "seen", "0197");
 const QUICK = { timeout: 5_000 };
 
 async function still(page: Page) {
@@ -79,10 +85,10 @@ function relay(page: Page) {
     .then(() => r);
 }
 
-test("0186: states as sigils with their notes; 0188: the blue block tether; 0196: a chosen name", async ({
+test("0186: states as sigils with their notes; 0188: the blue block tether; 0196: a chosen name; 0197: five statuses", async ({
   browser,
 }) => {
-  test.setTimeout(240_000);
+  test.setTimeout(420_000);
   const hostContext = await browser.newContext({ viewport: { width: 1920, height: 1080 } });
   const host = await hostContext.newPage();
   await signIn(host);
@@ -143,6 +149,10 @@ test("0186: states as sigils with their notes; 0188: the blue block tether; 0196
     const CLASS = "card:9612";
     const GOADED = "card:9710";
     const NEEDLE = "card:9711"; // spec 0196: theirs, naming a card
+    const CASE = "card:9620"; // spec 0197: yours, solved
+    const STONE = "card:9621"; // spec 0197: yours, harnessed
+    const GOBLIN = "card:9720"; // spec 0197: theirs, its exhaust used
+    const BATTLE = "card:9622"; // spec 0197: yours, protected by them
     const table: Frame[] = [
       creature(0, A1, you, { attacking: true, tapped: true }),
       creature(1, A2, you, { attacking: true, tapped: true }),
@@ -169,6 +179,39 @@ test("0186: states as sigils with their notes; 0188: the blue block tether; 0196
         power: null,
         toughness: null,
         states: { chosenNames: ["Grim Lavamancer"] },
+      }),
+      creature(10, CASE, you, {
+        kind: "enchantment",
+        types: "Enchantment — Case",
+        power: null,
+        toughness: null,
+        states: { solved: true },
+      }),
+      creature(11, STONE, you, {
+        kind: "artifact",
+        types: "Legendary Artifact — Infinity Stone",
+        power: null,
+        toughness: null,
+        states: { harnessed: true },
+      }),
+      creature(12, GOBLIN, them, {
+        states: {
+          onceOnly: [
+            {
+              kind: "exhaust",
+              text: "{2}{R}: Discard up to two cards, then draw that many cards. Put a +1/+1 counter on this creature.",
+              used: true,
+            },
+          ],
+        },
+      }),
+      creature(13, BATTLE, you, {
+        kind: "battle",
+        types: "Battle — Siege",
+        power: null,
+        toughness: null,
+        counters: [{ name: "DEFENSE", count: 5 }],
+        states: { protector: them },
       }),
     ];
     let revision = 3_000_000;
@@ -248,6 +291,20 @@ test("0186: states as sigils with their notes; 0188: the blue block tether; 0196
       expect(await sigils(page, CLASS)).toContain("classlevel");
       expect(await sigils(page, GOADED)).toContain("goaded");
       expect(await sigils(page, NEEDLE)).toContain("chosen");
+      expect(await sigils(page, CASE)).toContain("casesolved");
+      expect(await sigils(page, STONE)).toContain("harnessed");
+      expect(await sigils(page, GOBLIN)).toContain("used");
+      expect(await sigils(page, BATTLE)).toContain("protector");
+      for (const [id, sigil] of [
+        [CASE, "casesolved"],
+        [STONE, "harnessed"],
+        [GOBLIN, "used"],
+        [BATTLE, "protector"],
+      ] as const)
+        await expect(card(page, id).locator(`[data-sigil="${sigil}"]`)).toHaveAttribute(
+          "data-rim",
+          "bone",
+        );
       await expect(card(page, NEEDLE).locator('[data-sigil="chosen"]')).toHaveAttribute(
         "data-rim",
         "bone",
@@ -396,6 +453,60 @@ test("0186: states as sigils with their notes; 0188: the blue block tether; 0196
       await page.screenshot({ path: join(SHOTS_0196, `2-${who}-chosen-name-closeup.png`) });
       await page.keyboard.press("Escape");
       await expect(closeUp).toHaveCount(0, QUICK);
+    }
+
+    // Spec 0197: each of the five pointed at on both pages, and in the close-up.
+    const theirsColour = (page: Page) =>
+      note(page)
+        .locator(".bf-said-theirs")
+        .evaluateAll((els) => els.map((e) => getComputedStyle(e).color));
+    for (const [page, who] of [
+      [guest, "guest"],
+      [host, "host"],
+    ] as const) {
+      const said: [string, string, string[]][] = [
+        [
+          CASE,
+          "casesolved",
+          ["Case solved", 'Its "Solved" ability works for the rest of the game.'],
+        ],
+        [STONE, "harnessed", ["Harnessed", "Its ∞ ability works for the rest of the game."]],
+        [
+          GOBLIN,
+          "used",
+          ["Exhaust used", "{2}{R}: Discard up to two cards", "It can't be used again."],
+        ],
+        [
+          BATTLE,
+          "protector",
+          page === host
+            ? ["Protected by you", "You defend it."]
+            : [`Protected by ${theirName}`, `${theirName} defends it.`],
+        ],
+      ];
+      for (const [id, sigil, words] of said) {
+        await point(page, id, sigil);
+        for (const w of words) await expect(note(page)).toContainText(w, QUICK);
+        if (sigil === "protector")
+          // The other player's name in their words' colour (spec 0192), only on the other page.
+          expect(await theirsColour(page)).toEqual(page === guest ? ["rgb(244, 120, 112)"] : []);
+        await still(page);
+        await page.screenshot({ path: join(SHOTS_0197, `1-${who}-${sigil}-note.png`) });
+        await page.mouse.move(5, 5);
+      }
+      const closeUp = page.locator(".gs-inspect");
+      for (const [id, sigil, words] of said) {
+        await card(page, id).click({ button: "right" });
+        await expect(closeUp).toBeVisible(QUICK);
+        const line = closeUp.locator(
+          `.gs-cu-section[aria-label="Sigils on this card"] [data-sigil-key="state:${sigil}"]`,
+        );
+        for (const w of words) await expect(line).toContainText(w, QUICK);
+        await still(page);
+        await page.screenshot({ path: join(SHOTS_0197, `2-${who}-${sigil}-closeup.png`) });
+        await page.keyboard.press("Escape");
+        await expect(closeUp).toHaveCount(0, QUICK);
+      }
     }
 
     // After combat (spec 0188): the tethers fade and the fight glides back

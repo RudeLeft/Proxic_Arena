@@ -6335,6 +6335,10 @@ public final class MatchController extends GeneratedControllerBase {
         String other = host != null && host.isAdventureCard()
                 ? host.getState(forge.card.CardStateName.Secondary).getName() : null;
         what = actionWords(what, zone, other);
+        // Spec 0197 -- Forge writes the power-up keyword "Power-Up" before its
+        // dash; the card prints "Power-up" (as exhaust's "Exhaust" is printed),
+        // so the label says it the card's way and its dash is the card's own.
+        what = what.replace("Power-Up \u2014", "Power-up \u2014");
 
         StringBuilder label = new StringBuilder(name);
         if (!cost.isEmpty()) {

@@ -68,8 +68,9 @@ UNKNOWN_KEYS = {
 # The states a card the viewer may not identify may carry (States.of with
 # `known` false): each is announced or seen as it happens to a permanent on
 # the battlefield (Standard 6 item 11). Not here, so failing: a Class's level,
-# a chosen colour, creature type or card name (spec 0196) (sent only to who
-# may look at the card, HID-003), and any new state until someone decides it is public.
+# a chosen colour, creature type or card name (spec 0196), a Case solved,
+# harnessed, a battle's protector or a used exhaust / power-up (spec 0197)
+# (sent only to who may look at the card, HID-003), and any new state until someone decides it is public.
 UNKNOWN_STATES = {
     "cantAttack", "cantBlock", "mustAttack", "lure", "goadedBy", "detained",
     "exerted", "noUntap", "borrowed", "monstrous", "renowned", "suspected",
@@ -250,6 +251,14 @@ def self_test():
         # Spec 0196: the card name it named (Meddling Mage) is a choice made for it.
         "a face-down card's chosen name fails": fails(1, battlefield=[
             dict(morph, states={"chosenNames": ["Counterspell"]})]),
+        # Spec 0197: a face-down card carries none of the five (a Case solved,
+        # harnessed, a battle's protector, a used exhaust or power-up): the
+        # worker sends them only to who may identify the card.
+        "a face-down card's solved Case fails": fails(1, battlefield=[dict(morph, states={"solved": True})]),
+        "a face-down card's harnessed fails": fails(1, battlefield=[dict(morph, states={"harnessed": True})]),
+        "a face-down card's protector fails": fails(1, battlefield=[dict(morph, states={"protector": 2})]),
+        "a face-down card's used ability fails": fails(0, battlefield=[dict(morph, states={
+            "onceOnly": [{"kind": "exhaust", "text": "{2}{R}: Draw a card.", "used": True}]})]),
         "a face-down card's chosen name in the public view fails": fails(0, battlefield=[
             dict(disguised, states=dict(disguised["states"], chosenNames=["Counterspell"]))]),
         "a face-down card's Class level fails": fails(1, battlefield=[dict(morph, states={"classLevel": 2})]),

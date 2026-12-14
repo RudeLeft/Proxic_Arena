@@ -500,6 +500,43 @@ export const EMBLEMS: Record<string, ReactNode> = {
       <path className="s" d="M7 16v4M17 16v4" />
     </>
   ),
+  // Spec 0197 (Decision 69) -- lifted from Canvas 23 (canvas-23-five-statuses.html,
+  // its `G` additions): Case solved a case file with a tick; used (exhaust or
+  // power-up) an empty battery; harnessed the card's own ∞ with an over-under
+  // crossing; a battle's protector a knight's helm with a T-shaped slit.
+  casesolved: (
+    <>
+      <path className="f" d="M2.2 6.2h7.2l2.1 2.4h10.3v12H2.2z" />
+      <path className="k" d="M6.9 14.3l3.4 3.3 6.8-6.8" strokeWidth="2.6" />
+    </>
+  ),
+  used: (
+    <>
+      <path className="f" d="M1.8 6.6h17.6v10.8H1.8z" />
+      <path className="f" d="M19.4 9.6h2.8v4.8h-2.8z" />
+      <path className="kf" d="M4.1 8.9h13v6.2h-13z" strokeWidth=".2" />
+      <path className="d" d="M5.3 10.1h2.3v3.8H5.3z" />
+    </>
+  ),
+  harnessed: (
+    <>
+      <path
+        className="s"
+        strokeWidth="3"
+        d="M12 12c-2.2-3.1-3.9-4.6-6-4.6a4.6 4.6 0 0 0 0 9.2c2.1 0 3.8-1.5 6-4.6s3.9-4.6 6-4.6a4.6 4.6 0 0 1 0 9.2c-2.1 0-3.8-1.5-6-4.6z"
+      />
+      <path className="k" d="M10.5 9.95L13.5 14.05" strokeWidth="5.4" strokeLinecap="butt" />
+      <path className="s" strokeWidth="3" strokeLinecap="butt" d="M10.1 9.4L13.9 14.6" />
+    </>
+  ),
+  protector: (
+    <>
+      <path className="f" d="M4.5 10.5C4.5 5.8 7.8 3 12 3s7.5 2.8 7.5 7.5V18l-3.2 3H7.7l-3.2-3z" />
+      <path className="kf" d="M6.4 9.6h11.2v2.5h-4.3v6.3h-2.6v-6.3H6.4z" strokeWidth=".2" />
+      <circle className="kd" cx="8.2" cy="15.6" r=".9" />
+      <circle className="kd" cx="15.8" cy="15.6" r=".9" />
+    </>
+  ),
   sector: (
     <>
       <circle className="s" cx="12" cy="12" r="9" />

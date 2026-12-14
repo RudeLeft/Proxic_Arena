@@ -48,6 +48,11 @@ export interface CardMark {
   colours?: readonly string[];
   /** A number drawn on the sigil: the "more abilities" count, a sprocket. */
   n?: number;
+  /**
+   * Spec 0197 -- a name inside [words] that is the other player's, drawn in
+   * their words' colour (`theirsText`) in the note and the close-up.
+   */
+  theirs?: string;
   /** A sector's Greek letter, drawn in place of a picture. */
   letter?: string;
   /** Spec 0101 item 3's in-place pop; no sigil sets it since spec 0178 (they show all the time). */

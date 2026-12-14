@@ -20,6 +20,18 @@ never inferred:
   needle     Spec 0196: Alice's Pithing Needle, naming Grim Lavamancer
              through the name search: `chosenNames` ["Grim Lavamancer"],
              both seats (F-0196-A)
+  hothouse   Spec 0197: Alice's Case of the Locked Hothouse, solved at her
+             end step with seven lands: `solved`, both seats (F-0197-A)
+  mindstone  Spec 0197: Alice harnesses The Mind Stone: `harnessed`, both
+             seats (F-0197-A)
+  exhaust    Spec 0197: Alice's Greasewrench Goblin uses its exhaust:
+             `onceOnly` [{kind "exhaust", used true}] with its words, both
+             seats, and still used two turns later -- Forge counts it for the
+             game, not the turn (F-0197-C)
+  powerup    Spec 0197: Alice's Aerial Doombot powers up: `onceOnly`
+             [{kind "powerUp", used true}], both seats (F-0197-C)
+  invasion   Spec 0197: Alice's Invasion of Ravnica: `protector` 2 (Bob),
+             both seats (F-0197-B)
 
 Exit 0 when every scenario held, 1 when one did not, 2 when one never
 reached its point.
@@ -311,12 +323,147 @@ def needle():
     return result(problems, f"Pithing Needle named {want}: chosenNames on both seats", found)
 
 
+def own_card(g, seat, name):
+    mine = g.zone(seat, "battlefield", name=name)
+    return mine[0]["id"] if mine else None
+
+
+def act_on(g, f, card_id, avoid=("Add {",)):
+    """An option that uses an ability of [card_id] (not casting it, not its mana)."""
+    for o in f["options"]:
+        label = o.get("label") or ""
+        if o.get("payable") is False or card_of(o.get("actionId")) != card_id:
+            continue
+        if any(a in label for a in avoid):
+            continue
+        return o["actionId"]
+    return None
+
+
+def lasting(name, card, lands, check, act=None, keep_turns=0, max_turn=20, extra=None):
+    """Alice casts [card] (then uses its ability once when [act]); every seat's
+    boards are read until [check](state-of-card) holds on both, and, with
+    [keep_turns], still holds that many turns later."""
+    st = {"cast": None, "acted": None, "held": None}
+
+    def policy(g, f):
+        kind, seat = f.get("kind"), f["authorisedSeat"]
+        if kind != "chooseSpellAbilityToPlay":
+            return DEFAULT
+        land = g.play_land(f)
+        if land:
+            return land
+        if seat != 1 or stack_of(g, 1):
+            return None
+        mine = own_card(g, 1, card)
+        if mine is None and st["cast"] is None:
+            o = named(g, f, card)
+            if o:
+                st["cast"] = g.turn
+            return o
+        if act and mine and st["acted"] is None:
+            o = act_on(g, f, mine)
+            if o:
+                st["acted"] = g.turn
+            return o
+        return None
+
+    deal = {1: {"hand": [lands] * 3 + [card] + [lands] * 3, "top": [lands] * 12},
+            2: {"hand": ["Swamp"] * 7, "top": ["Swamp"] * 12}}
+    g = game(name, [(lands, 40), (card, 20)], [("Swamp", 60)], deal=deal)
+    w = Watch(g)
+
+    def holds(seat, board):
+        return any(check(states(c)) for c in owned(board, card, 1))
+
+    def done(g):
+        w.see()
+        if st["held"] is None and all(any(holds(seat, b) for b in w.boards(seat)) for seat in (1, 2)):
+            st["held"] = g.turn
+        return st["held"] is not None and g.turn >= st["held"] + keep_turns and \
+            (g.state.get(1) or {}).get("phase") not in ("UNTAP", "UPKEEP", "DRAW")
+
+    g.run(policy, until=done, max_turn=max_turn)
+    w.see()
+    found = {"stopped": g.stopped_badly(), "cast on turn": st["cast"], "acted on turn": st["acted"],
+             "held on turn": st["held"]}
+    for seat in (1, 2):
+        found[f"seen{seat}"] = [states(c) for c in owned(w.boards(seat)[-1], card, 1)] if w.boards(seat) else []
+    if st["cast"] is None:
+        return "inconclusive", f"{card} was never cast", found
+    if act and st["acted"] is None:
+        return "inconclusive", f"{card}'s ability was never used", found
+    problems = [found["stopped"]] if found["stopped"] else []
+    if st["held"] is None:
+        if not found["stopped"] and g.turn > max_turn and not act:
+            return "inconclusive", f"{card}'s state never came by turn {max_turn}", found
+        problems.append(f"{card}: the state never showed on both seats")
+    elif keep_turns:
+        for seat in (1, 2):
+            last = owned(w.boards(seat)[-1], card, 1)
+            if not last or not check(states(last[0])):
+                problems.append(f"seat {seat}: gone {keep_turns} turns later: {found[f'seen{seat}']}")
+    if extra and not problems:
+        problems += extra(found)
+    return problems, found
+
+
+def as_result(out, ok):
+    if isinstance(out[0], str):
+        return out
+    problems, found = out
+    return result(problems, ok, found)
+
+
+def hothouse():
+    return as_result(lasting("hothouse", "Case of the Locked Hothouse", "Forest",
+                             lambda s: s.get("solved") is True, max_turn=24),
+                     "Case of the Locked Hothouse solved: `solved` on both seats")
+
+
+def mindstone():
+    return as_result(lasting("mindstone", "The Mind Stone", "Plains",
+                             lambda s: s.get("harnessed") is True, act=True, max_turn=24),
+                     "The Mind Stone harnessed: `harnessed` on both seats")
+
+
+def used(kind, start):
+    def check(s):
+        once = s.get("onceOnly") or []
+        return any(o.get("kind") == kind and o.get("used") is True and (o.get("text") or "").startswith(start)
+                   for o in once)
+    return check
+
+
+def exhaust():
+    return as_result(lasting("exhaust", "Greasewrench Goblin", "Mountain",
+                             used("exhaust", "{2}{R}: Discard up to two cards"), act=True, keep_turns=2),
+                     "Greasewrench Goblin's exhaust used, with its words, on both seats; still used two turns "
+                     "later (counted for the game)")
+
+
+def powerup():
+    return as_result(lasting("powerup", "Aerial Doombot", "Island",
+                             used("powerUp", "{5}{U}: Put three +1/+1 counters"), act=True),
+                     "Aerial Doombot powered up: `onceOnly` power-up used, on both seats")
+
+
+def invasion():
+    return as_result(lasting("invasion", "Invasion of Ravnica", "Plains", lambda s: s.get("protector") == 2),
+                     "Invasion of Ravnica protected by Bob: `protector` 2 on both seats")
+
+
 SCENARIOS = {
     "pacifism": pacifism,
     "treason": treason,
     "goad": goad,
     "lightning": lightning,
     "needle": needle,
+    "hothouse": hothouse,
+    "mindstone": mindstone,
+    "exhaust": exhaust,
+    "powerup": powerup,
+    "invasion": invasion,
 }
 
 if __name__ == "__main__":

@@ -26,8 +26,23 @@ export interface CardStates {
   chosenType?: string;
   /** Spec 0196: the card names it named (Pithing Needle, Meddling Mage). */
   chosenNames?: string[];
+  /** Spec 0197 (Decision 69): a Case solved. */
+  solved?: true;
+  /** Spec 0197: harnessed (its ∞ ability works). */
+  harnessed?: true;
+  /** Spec 0197: the seat that protects this battle. */
+  protector?: number;
+  /** Spec 0197: its exhaust and power-up abilities, sent once one is used. */
+  onceOnly?: OnceOnly[];
   /** When it leaves and where to. */
   leaves?: { at: string; to: string };
+}
+
+/** Spec 0197 -- one exhaust or power-up ability: its words, and whether it is spent. */
+export interface OnceOnly {
+  kind: "exhaust" | "powerUp";
+  text: string;
+  used: boolean;
 }
 
 /** Who is who, for the notes: the viewer, the card's owner and controller, and each seat's name. */
@@ -56,6 +71,8 @@ export function asStates(value: unknown): CardStates | undefined {
     "renowned",
     "suspected",
     "saddled",
+    "solved",
+    "harnessed",
   ] as const)
     flag(key);
   if (typeof v["lure"] === "string") out.lure = v["lure"];
@@ -85,6 +102,19 @@ export function asStates(value: unknown): CardStates | undefined {
       (s): s is string => typeof s === "string" && s.length > 0,
     );
     if (names.length > 0) out.chosenNames = names;
+  }
+  if (typeof v["protector"] === "number") out.protector = v["protector"];
+  if (Array.isArray(v["onceOnly"])) {
+    const once = (v["onceOnly"] as unknown[]).flatMap((o): OnceOnly[] => {
+      if (!o || typeof o !== "object") return [];
+      const r = o as Record<string, unknown>;
+      return (r["kind"] === "exhaust" || r["kind"] === "powerUp") &&
+        typeof r["text"] === "string" &&
+        typeof r["used"] === "boolean"
+        ? [{ kind: r["kind"], text: r["text"], used: r["used"] }]
+        : [];
+    });
+    if (once.length > 0) out.onceOnly = once;
   }
   const l = v["leaves"];
   if (l && typeof l === "object" && !Array.isArray(l)) {

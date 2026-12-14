@@ -15,6 +15,7 @@ import forge.game.keyword.KeywordInterface;
 import forge.game.player.Player;
 import forge.game.spellability.SpellAbility;
 import forge.game.staticability.StaticAbility;
+import forge.game.staticability.StaticAbilityAdditionalActivations;
 import forge.game.staticability.StaticAbilityCantAttackBlock;
 import forge.game.staticability.StaticAbilityMode;
 import forge.game.staticability.StaticAbilityMustAttack;
@@ -148,12 +149,73 @@ final class States {
                 if (names.size() > 0) {
                     out.add("chosenNames", names);
                 }
+                // Spec 0197 (Decision 69, Canvas 23): a solved Case, a harnessed
+                // card, a battle's protector, and the once-only abilities used.
+                if (card.isSolved()) {
+                    out.addProperty("solved", true);
+                }
+                if (card.isHarnessed()) {
+                    out.addProperty("harnessed", true);
+                }
+                if (card.isBattle()) {
+                    Player protector = card.getProtectingPlayer();
+                    Integer seat = protector == null ? null : seatOf.get(protector);
+                    if (seat != null) {
+                        out.addProperty("protector", seat);
+                    }
+                }
+                JsonArray once = onceOnly(card);
+                if (once != null) {
+                    out.add("onceOnly", once);
+                }
             }
         } catch (RuntimeException e) {
             // A sigil is presentation: if Forge's state can't be read, none.
             return null;
         }
         return out.size() == 0 ? null : out;
+    }
+
+    // --- once-only abilities (spec 0197) ----------------------------------------
+
+    /** The reminder Forge's scripts put after an exhaust or power-up ability. */
+    private static final java.util.regex.Pattern ONCE_REMINDER = java.util.regex.Pattern.compile(
+            "\\s*\\((?:Activate|Use) each (?:exhaust|power-up)[^)]*\\)", java.util.regex.Pattern.CASE_INSENSITIVE);
+
+    /**
+     * Spec 0197 (Decision 69): the card's exhaust and power-up abilities, each
+     * {kind, text, used}, or null when none of them is used. Used is Forge's own
+     * test for activating it again (SpellAbilityRestriction): its activations
+     * this game -- the count lives on this card object, so it starts again when
+     * the card changes zone -- against the limit any static allows
+     * (StaticAbilityAdditionalActivations, 1 by default). Never per turn.
+     */
+    static JsonArray onceOnly(Card card) {
+        JsonArray all = new JsonArray();
+        boolean anyUsed = false;
+        for (SpellAbility sa : card.getSpellAbilities()) {
+            if (sa == null || !sa.isActivatedAbility() || !(sa.isExhaust() || sa.isPowerUp())) {
+                continue;
+            }
+            int limit = StaticAbilityAdditionalActivations.getLimit(card, sa, card.getController());
+            boolean used = sa.getActivationsThisGame() >= limit;
+            anyUsed |= used;
+            JsonObject one = new JsonObject();
+            one.addProperty("kind", sa.isExhaust() ? "exhaust" : "powerUp");
+            one.addProperty("text", onceText(sa, card));
+            one.addProperty("used", used);
+            all.add(one);
+        }
+        return anyUsed ? all : null;
+    }
+
+    /** "{2}{R}: Discard up to two cards, ..." -- the ability's own words, its keyword and reminder left out. */
+    static String onceText(SpellAbility sa, Card card) {
+        String text = sa.getDescription() == null ? "" : sa.getDescription().trim();
+        text = text.replace("CARDNAME", card.getName());
+        text = text.replaceFirst("^(?:Exhaust|Power-[Uu]p)\\s*[\u2014-]+\\s*", "");
+        text = ONCE_REMINDER.matcher(text).replaceAll("").trim();
+        return PlainWords.tidy(text);
     }
 
     // --- can't / must ---------------------------------------------------------

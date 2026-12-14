@@ -147,6 +147,22 @@ export interface NoteText {
   list?: readonly string[] | undefined;
 }
 
+/**
+ * Spec 0197 (Canvas 23) -- [text] with the other player's name in it drawn in
+ * their words' colour (`bf-said-theirs`, spec 0192); plain text otherwise.
+ */
+export function SaidWords({ text, theirs }: { text: string; theirs?: string | undefined }) {
+  const at = theirs ? text.indexOf(theirs) : -1;
+  if (!theirs || at < 0) return <>{text}</>;
+  return (
+    <>
+      {text.slice(0, at)}
+      <span className="bf-said-theirs">{theirs}</span>
+      {text.slice(at + theirs.length)}
+    </>
+  );
+}
+
 /** The pointing note of [mark]: its name and one line (the approved sheet's words). */
 export function noteOf(mark: CardMark): NoteText {
   // Spec 0182 -- a given one says where it came from, under its line.
@@ -283,7 +299,9 @@ export function SigilNote({ anchor, note }: { anchor: HTMLElement; note: NoteTex
         </span>
       )}
       <span className="bf-sigil-note-words">
-        <b>{note.title}</b>
+        <b>
+          <SaidWords text={note.title} theirs={note.mark?.theirs} />
+        </b>
         {note.line && <span>{note.line}</span>}
         {note.list?.map((l) => (
           <span key={l}>{l}</span>

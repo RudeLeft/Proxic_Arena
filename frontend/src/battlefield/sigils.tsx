@@ -298,6 +298,23 @@ export const SIGILS = Object.freeze({
     'Saddled this turn: its "while saddled" abilities work until end of turn.',
     "state",
   ),
+  // Spec 0197 (Decision 69, Canvas 23): bone, what it is.
+  casesolved: k(
+    5,
+    "bone",
+    "Case solved",
+    'Its "Solved" ability works for the rest of the game.',
+    "state",
+  ),
+  harnessed: k(5, "bone", "Harnessed", "Its ∞ ability works for the rest of the game.", "state"),
+  used: k(
+    5,
+    "bone",
+    "Used",
+    "Its exhaust or power-up ability is spent: it can't be used again.",
+    "state",
+  ),
+  protector: k(5, "bone", "Protector", "The player who defends this battle.", "state"),
   sector: k(5, "bone", "Sector", "The sector it's in.", "state"),
   sprocket: k(5, "bone", "Sprocket", "The sprocket the Contraption is on.", "state"),
   // 6 -- more abilities (bone)
