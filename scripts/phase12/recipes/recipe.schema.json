@@ -14,6 +14,7 @@
   "seat2": {"$ref": "#/$defs/seat"},
   "screen": {"enum": ["live", "replay"], "default": "live", "description": "replay only for a group with no question, target, cost or click (Decision 67)"},
   "maxTurn": {"type": "integer", "minimum": 1, "default": 8},
+  "fixture": {"type": "string", "pattern": "^groups-[0-9]+[a-z]?$", "description": "the deck fixture both seats bring in the browser (protocol/fixtures/<fixture>), when the batch's cards do not fit one deck; default groups-N"},
   "steps": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/step"}},
   "witness": {
    "type": "object",
@@ -26,7 +27,7 @@
     "stack": {"enum": ["stack", "stack+targets"]},
     "player": {"type": "string", "description": "a player state or counter: state:cantLose, counter:POISON"},
     "move": {"type": "string", "pattern": "^[A-Z][a-z]+>[A-Z][a-z]+$", "description": "a zone move From>To (as in ZM codes; Several/Chosen take any from-zone) in a game where the card was played: check-group-witness.py's M fact, the weakest witness, so a ZM recipe names a question or report too where it has one"},
-    "moved": {"type": "string", "description": "with move: the card that itself moves so, after the deal (lab_groups.py moved_in_play; Lab only, on top of the credited M fact)"},
+    "moved": {"type": "string", "description": "with move: the card that itself moves so, after the deal (lab_groups.py moved_in_play; Lab only, on top of the credited M fact; \"*\": any card, for a hidden zone, where the trace names none)"},
     "card": {"type": "string"},
     "hidden": {"enum": ["seat1", "seat2"], "description": "this seat is never asked the question and sees the report's cards nameless"}
    }

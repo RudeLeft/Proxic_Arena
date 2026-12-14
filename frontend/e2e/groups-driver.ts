@@ -70,6 +70,8 @@ export type Recipe = {
   seat2?: SeatRecipe;
   screen?: "live" | "replay";
   maxTurn?: number;
+  /** The deck fixture both seats bring when the batch's cards do not fit one deck. */
+  fixture?: string;
   steps: Step[];
   witness: {
     question?: string;

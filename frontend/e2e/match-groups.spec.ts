@@ -49,9 +49,13 @@ const recipes = BATCH
 // Its own name, because sharedDeck reuses a deck the host already has by name, and a
 // stack that ran the batch before holds "groups-N-deck" with colour blocks.
 // Off by default: the CI-built package in Test Deck/.
-const pkg = process.env.PROXIC_GROUP_DECKS
-  ? join(process.env.PROXIC_GROUP_DECKS, `groups-${BATCH}-pictures.zip`)
-  : join(process.cwd(), "..", "Test Deck", `groups-${BATCH}-deck.zip`);
+// A recipe's "fixture" (groups-5b) names a second deck, for a batch whose cards do not fit one.
+const pkgOf = (recipe: Recipe) => {
+  const fixture = recipe.fixture ?? `groups-${BATCH}`;
+  return process.env.PROXIC_GROUP_DECKS
+    ? join(process.env.PROXIC_GROUP_DECKS, `${fixture}-pictures.zip`)
+    : join(process.cwd(), "..", "Test Deck", `${fixture}-deck.zip`);
+};
 const taken: Shot[] = [];
 
 // One test per group and not serial: a group that fails (a stuck step, a flaky room) is
@@ -86,7 +90,7 @@ async function sitDown(browser: Browser, recipe: Recipe): Promise<Table> {
       await clearEverything(guest);
       const relays =
         recipe.screen === "replay" ? { 1: await relay(host), 2: await relay(guest) } : null;
-      const deckName = await sharedDeck(host, guest, pkg);
+      const deckName = await sharedDeck(host, guest, pkgOf(recipe));
       await startAMatch(host, guest, deckName, { deal: dealOf(recipe), settle: false });
       await groupPregame(host, guest);
       await expect(matchPanel(guest).getByText(/The game is running/)).toBeAttached({
@@ -106,6 +110,7 @@ for (const recipe of recipes) {
   test(`group ${recipe.group}: ${recipe.card} (${recipe.screen ?? "live"})`, async ({
     browser,
   }) => {
+    const pkg = pkgOf(recipe);
     if (!existsSync(pkg)) throw new Error(`no deck package ${pkg}: build it with make-ci-deck.mjs`);
     const custom = await loadSteps(BATCH);
     const table = await sitDown(browser, recipe);

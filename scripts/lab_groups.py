@@ -65,8 +65,10 @@ def validate(recipe, custom=()):
     for key in ("group", "card", "steps", "witness"):
         if not recipe.get(key):
             out.append(f"no {key}")
-    allowed = {"group", "also", "card", "seat1", "seat2", "screen", "maxTurn", "steps", "witness", "notes"}
+    allowed = {"group", "also", "card", "seat1", "seat2", "screen", "maxTurn", "steps", "witness", "notes", "fixture"}
     out += [f"unknown field {k}" for k in recipe if k not in allowed]
+    if "fixture" in recipe and not re.fullmatch(r"groups-\d+[a-z]?", str(recipe["fixture"])):
+        out.append(f"fixture {recipe['fixture']!r} is not groups-N or groups-Nb")
     for n in (1, 2):
         seat = recipe.get(f"seat{n}") or {}
         out += [f"seat{n}: unknown field {k}" for k in seat if k not in ("deck", "fill", "hand", "top", "battlefield")]
@@ -324,20 +326,22 @@ def move_key(facts, want, card):
     keys = sorted(k for (_, typ, k, c) in facts if typ == "M" and c == card)
     for k in keys:
         mf, mt = k.split(">")
-        if mt == t and (mf == f or f in ("Several", "Chosen")):
+        if mt.lower() == t.lower() and (mf.lower() == f.lower() or f in ("Several", "Chosen")):
             return k
     return None
 
 
 ZONE_OF = {"Battlefield": "battlefield", "Graveyard": "graveyard", "Exile": "exile", "Hand": "hand",
-           "Library": "library", "Stack": "stack", "Command": "command", "Sideboard": "sideboard", "Ante": "ante"}
+           "Library": "library", "Stack": "stack", "Command": "command", "Sideboard": "sideboard", "Ante": "ante",
+           "Other": "other"}
 
 
 def moved_in_play(trace, want, name):
-    """Whether the card [name] itself moved From>To after the deal (once the mulligans were
-    over: the first question that is not the roll or a keep): the M fact counts any move in the game, and the deal's own moves
-    (library to battlefield and hand) and the draws would otherwise pass for one. A
-    Lab-only check on top of the credited M witness."""
+    """Whether the card [name] itself moved From>To after the deal (from the first question
+    that is not the roll or a keep): the M fact counts any move in the game, and the deal's
+    own moves (library to battlefield and hand) would otherwise pass for one. A Lab-only
+    check on top of the credited M witness. [name] "*": any card, for a move into or out of a
+    hidden zone (library, a hand, face-down exile), where the trace names no card."""
     f, t = (ZONE_OF.get(z, z.lower()) for z in want.split(">"))
     named, started = {}, False
     for line in open(trace, encoding="utf-8"):
@@ -356,7 +360,8 @@ def moved_in_play(trace, want, name):
             continue
         for m in s.get("moves") or []:
             mf, mt = (m.get("from") or {}).get("zone"), (m.get("to") or {}).get("zone")
-            if mt == t and (mf == f or want.split(">")[0] in ("Several", "Chosen")) and named.get(m.get("card")) == name:
+            if mt == t and (mf == f or want.split(">")[0] in ("Several", "Chosen")) and (
+                    name == "*" or named.get(m.get("card")) == name):
                 return True
     return False
 
