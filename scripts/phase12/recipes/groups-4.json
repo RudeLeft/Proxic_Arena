@@ -262,10 +262,10 @@
      "target": "Boot Nipper"
     },
     {
-     "pass": "resolved"
-    },
-    {
-     "activate": "Thrull Parasite"
+     "custom": "castWith",
+     "name": "Thrull Parasite",
+     "contains": "Remove a counter",
+     "settle": true
     },
     {
      "target": "Boot Nipper"

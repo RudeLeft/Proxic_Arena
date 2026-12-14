@@ -66,14 +66,23 @@ const expectStep: StepHandler = async (ctx: Ctx, step: Step) => {
   return true;
 };
 
-/** Cast from hand the way whose "List choices" line holds the words (Dash, an alternative cost). */
+/**
+ * Cast from hand the way whose "List choices" line holds the words (Dash, an alternative
+ * cost), or activate a permanent's ability so named. With "settle", only once the stack is
+ * empty: the page can still show a resolved spell for a moment, and the routine would then
+ * pass the priority it came back with (the turn going by), so it waits here for the stack.
+ */
 const castWith: StepHandler = async (ctx: Ctx, step: Step) => {
-  const s = step as Batch4Step;
+  const s = step as Batch4Step & { settle?: boolean };
   const page = ctx.pages[s.seat ?? 1];
   const options = await choices(page);
   const labels = (await options.allTextContents()).map((l) => l.trim());
   const i = labels.findIndex((l) => l.startsWith(s.name!) && l.includes(s.contains!));
   if (i < 0) return false;
+  if (s.settle) {
+    const stack = page.locator('[data-zone="stack"]');
+    if (!(await waitFor(async () => (await stack.count()) === 0, 2_500, page))) return false;
+  }
   return answer(options.nth(i));
 };
 

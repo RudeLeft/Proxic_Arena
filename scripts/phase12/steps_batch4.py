@@ -13,7 +13,10 @@ recipe's routine. The browser half has the same names in frontend/e2e/groups-ste
         A field the witness mapper (check-group-witness.py) does not read is held this
         way: the recipe never finishes without it, so the Lab scenario exits 2.
     {"custom": "castWith", "name": "Mardu Scout", "contains": "Dash"}
-        Cast from hand the way whose label contains the words (an alternative cost, plot).
+        Cast from hand the way whose label contains the words (an alternative cost, plot), or
+        activate a permanent's ability so named; with "settle": true, only once the stack is
+        empty (the browser has no "pass resolved" step before it: there the pass outran the
+        page and gave the turn away).
     {"custom": "castOnTurn", "name": "Grizzly Bears", "active": 2}
         Cast from hand only while that seat's turn is on (flash given by another card).
     {"custom": "asked", "kind": "declareBlockers", "seat": 1}
@@ -84,6 +87,8 @@ def expect(runner, game, frame, step):
 
 def cast_with(runner, game, frame, step):
     if frame.get("kind") != "chooseSpellAbilityToPlay" or frame["authorisedSeat"] != step.get("seat", 1):
+        return NOT_MINE
+    if step.get("settle") and (game.state.get(step.get("seat", 1)) or {}).get("stack"):
         return NOT_MINE
     o = game.option(frame, name=step["name"], contains=step["contains"], land=False)
     if o:
