@@ -24,7 +24,10 @@ A check is one dict:
     {"card": "Hill Giant", "zone": "battlefield", "lacks": "Flying"}  its keywords miss one
     {"absent": "Hill Giant", "zone": "battlefield"}              no card of that name there
     {"top": "dayTime", "value": "day"}        a field of the board itself (value omitted: non-empty)
-    {"stack": "Blessed Wine", "turnAtLeast": 2}   on the stack, from that turn on
+    {"stack": "Blessed Wine", "turnAtLeast": 2}   on the stack, from that turn on -- or was, since
+                                              the check last held: the worker passes the caster's
+                                              priority itself, so a spell can come and go between
+                                              two questions (the browser waits for it on screen)
     {"action": "Time Warp", "seat": 2}        that seat's board carries a report whose source is the card
     any check + "seat": 1                     on that seat's board only (a private card)
     any check + "op": "ge" | "le"             a number at least / at most
@@ -96,15 +99,48 @@ def holds_on(board, check, turn=0):
     return False
 
 
+class Seen(dict):
+    """game.state that remembers, per seat, each name seen on the stack and the turn it was seen."""
+
+    def __init__(self, *a):
+        super().__init__(*a)
+        self.stack_seen = {}
+
+    def __setitem__(self, seat, board):
+        super().__setitem__(seat, board)
+        for e in (board or {}).get("stack") or []:
+            self.stack_seen.setdefault(seat, {})[e.get("name")] = (board or {}).get("turn") or 0  # the latest turn
+
+
+def watch(game):
+    if not isinstance(game.state, Seen):
+        game.state = Seen(game.state)
+
+
+def seen_on_stack(game, seat, check):
+    turn = ((getattr(game.state, "stack_seen", {}) or {}).get(seat) or {}).get(check["stack"])
+    return turn is not None and turn >= check.get("turnAtLeast", 0)
+
+
 def holds(game, check):
     seats = [check["seat"]] if check.get("seat") else [1, 2]
+    if "stack" in check and len(check) - ("seat" in check) - ("turnAtLeast" in check) == 1:
+        return all(holds_on(game.state.get(s), check, game.turn) or seen_on_stack(game, s, check) for s in seats)
     return all(holds_on(game.state.get(s), check, game.turn) for s in seats)
 
 
 def expect(runner, game, frame, step):
+    watch(game)
     checks = step.get("check") or []
     if all(holds(game, c) for c in checks):
+        for c in checks:
+            if "stack" in c:
+                for seen in getattr(game.state, "stack_seen", {}).values():
+                    seen.pop(c["stack"], None)
         runner.done(step)
+        # The question in hand belongs to the next step (a trigger's target, a cast with
+        # the pool still full): answering it with the default would skip that step.
+        return runner.policy(game, frame)
     return NOT_MINE
 
 
@@ -127,6 +163,7 @@ def controlled(runner, game, frame, step):
 
 
 def play_first(runner, game, frame, step):
+    watch(game)
     if frame.get("kind") != "chooseStartingPlayer":
         return NOT_MINE
     want = "Play" if frame["authorisedSeat"] == 1 else "Draw"
@@ -154,6 +191,14 @@ def self_test():
         assert holds_on(board, c, 2), c
     for c in bad:
         assert not holds_on(board, c, 2), c
+    class G:
+        state, turn = {}, 2
+    g = G()
+    watch(g)
+    g.state[1] = g.state[2] = {"turn": 2, "stack": [{"name": "Millstone"}]}
+    g.state[1] = g.state[2] = {"turn": 2, "stack": []}
+    assert holds(g, {"stack": "Millstone"}) and not holds(g, {"stack": "Millstone", "turnAtLeast": 3})
+    assert not holds(g, {"stack": "Fireball"})
     print(f"steps_batch3 self-test passed: {len(good)} checks held, {len(bad)} refused")
 
 

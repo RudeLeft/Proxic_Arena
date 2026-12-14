@@ -128,11 +128,11 @@ Made by `scripts/phase12/evidence.py` from `docs/phase-12/register/group-evidenc
 | BG-086 | ACT-LIMIT | Ability with a use limit or timing rule (once a turn, sorcery speed, your turn only) | 1 | PASS | states | NOT_RUN | Agent of Kotis | open |  |
 | BG-087 | EF-DRAW | Draw cards | 3 | PASS | groups-3 | NOT_RUN | Divination | open |  |
 | BG-088 | EF-DISCARD-CHOOSE | Discard: the discarding player chooses | 3 | PASS | groups-3 | NOT_RUN | Mind Rot | open |  |
-| BG-089 | EF-DISCARD-LOOK | Discard: another player looks at the hand and chooses | 3 | PASS | groups-3 | NOT_RUN | Duress | open |  |
+| BG-089 | EF-DISCARD-LOOK | Discard: another player looks at the hand and chooses | 3 | PASS | groups-3 | NOT_RUN | Thoughtseize | open |  |
 | BG-090 | EF-DISCARD-RANDOM | Discard at random | 3 | PASS | groups-3 | NOT_RUN | Burning Inquiry | open |  |
 | BG-091 | EF-DISCARD-ALL | Discard a whole hand or a defined card | 3 | PASS | groups-3 | NOT_RUN | One with Nothing | open |  |
 | BG-092 | EF-DISCARD-UNLESS | Discard unless a card of a type is discarded | 3 | PASS | groups-3 | NOT_RUN | Thirst for Knowledge | open |  |
-| BG-093 | EF-MILL | Mill cards | 3 | PASS | groups-3 | NOT_RUN | Thought Scour | open |  |
+| BG-093 | EF-MILL | Mill cards | 3 | PASS | groups-3 | NOT_RUN | Millstone | open |  |
 | BG-094 | EF-LOOK-TOP | Look at or reveal top cards and choose where they go | 3 | PASS | groups-3 | NOT_RUN | Impulse | open |  |
 | BG-095 | EF-DIG-UNTIL | Reveal cards from the top until one fits | 3 | PASS | groups-3 | NOT_RUN | Abundant Harvest | open |  |
 | BG-096 | EF-SCRY | Scry | 3 | PASS | groups-3 | SEEN (live) | Preordain | open |  |
@@ -141,7 +141,7 @@ Made by `scripts/phase12/evidence.py` from `docs/phase-12/register/group-evidenc
 | BG-099 | EF-REVEAL | Reveal cards or a hand | 3 | PASS | groups-3 | NOT_RUN | Armored Kincaller | open |  |
 | BG-100 | EF-SHUFFLE | Shuffle a library | 3 | PASS | groups-3 | NOT_RUN | Elixir of Immortality | open |  |
 | BG-101 | EF-SEARCH | Search a hidden zone and choose cards | 3 | PASS | groups-3 | NOT_RUN | Demonic Tutor | open |  |
-| BG-102 | EF-TOKEN | Create tokens | 3 | PASS | groups-3 | NOT_RUN | Raise the Alarm | open |  |
+| BG-102 | EF-TOKEN | Create tokens | 3 | PASS | groups-3 | NOT_RUN | History of Benalia | open |  |
 | BG-103 | EF-COPY-PERM | Create a token copy of a permanent | 3 | PASS | groups-3 | NOT_RUN | Cackling Counterpart | open |  |
 | BG-104 | EF-CLONE | A permanent becomes a copy of another | 3 | PASS | groups-3 | NOT_RUN | Clone | open |  |
 | BG-105 | EF-COPY-SPELL | Copy a spell or ability on the stack (may choose new targets) | 3 | PASS | groups-3 | NOT_RUN | Twincast | open |  |
@@ -156,7 +156,7 @@ Made by `scripts/phase12/evidence.py` from `docs/phase-12/register/group-evidenc
 | BG-114 | EF-COUNTERS-REMOVE | Remove counters | 3 | PASS | groups-3 | NOT_RUN | Price of Betrayal | open |  |
 | BG-115 | EF-COUNTERS-MOVE | Move counters between permanents | 3 | PASS | groups-3 | NOT_RUN | Fate Transfer | open |  |
 | BG-116 | EF-COUNTERS-MULTIPLY | Double or multiply counters | 3 | PASS | groups-3 | NOT_RUN | Invigorating Surge | open |  |
-| BG-117 | EF-PROLIFERATE | Proliferate: choose any number of permanents and players with counters | 3 | PASS | groups-3 | NOT_RUN | Grim Affliction | open |  |
+| BG-117 | EF-PROLIFERATE | Proliferate: choose any number of permanents and players with counters | 3 | PASS | groups-3 | NOT_RUN | Contagion Clasp | open |  |
 | BG-118 | EF-TIMETRAVEL | Time travel: add or remove a time counter on each chosen card | 3 | PASS | groups-3 | NOT_RUN | All of History, All at Once | open |  |
 | BG-119 | CNT-P1P1 | +1/+1 counters | 4 | PASS | groups-4 | SEEN (replay) | Battlegrowth | verified |  |
 | BG-120 | CNT-M1M1 | -1/-1 counters | 4 | PASS | groups-4 | SEEN (replay) | Grim Affliction | verified |  |
@@ -166,23 +166,23 @@ Made by `scripts/phase12/evidence.py` from `docs/phase-12/register/group-evidenc
 | BG-124 | CNT-PLAYER | Counters on a player: energy, poison, experience, rad, ticket | 4 | PASS | groups-4 | SEEN (replay) | Aether Hub | verified |  |
 | BG-125 | CNT-NAMED | Named counters that only the card's own text reads (charge, time, quest, lore, oil...) | 4 | PASS | groups-4 | SEEN (replay) | Gemstone Array | verified |  |
 | BG-126 | CNT-ANY | Counter kind decided in play (any kind, a kind already there, each kind from a source) | 4 | PASS | groups-4 | SEEN (live) | Thrull Parasite | verified |  |
-| BG-127 | EF-DAMAGE | Deal damage to a chosen permanent or player | 3 | PASS | groups-3 | NOT_RUN | Lightning Bolt | open |  |
+| BG-127 | EF-DAMAGE | Deal damage to a chosen permanent or player | 3 | PASS | groups-3 | NOT_RUN | Fiery Temper | open |  |
 | BG-128 | EF-DAMAGE-ALL | Deal damage to each of a kind | 3 | PASS | groups-3 | NOT_RUN | Pyroclasm | open |  |
 | BG-129 | EF-FIGHT | Fight or bite | 3 | PASS | groups-3 | NOT_RUN | Prey Upon | open |  |
 | BG-130 | EF-PREVENT | Prevent damage (a shield, a fog) | 3 | PASS | groups-3 | NOT_RUN | Healing Salve | open |  |
 | BG-131 | EF-REGEN | Regenerate | 3 | PASS | groups-3 | NOT_RUN | River Boa | open |  |
-| BG-132 | EF-LIFE-GAIN | Gain life | 3 | PASS | groups-3 | NOT_RUN | Revitalize | open |  |
-| BG-133 | EF-LIFE-LOSE | Lose life | 3 | PASS | groups-3 | NOT_RUN | Bump in the Night | open |  |
+| BG-132 | EF-LIFE-GAIN | Gain life | 3 | PASS | groups-3 | NOT_RUN | Renewed Faith | open |  |
+| BG-133 | EF-LIFE-LOSE | Lose life | 3 | PASS | groups-3 | NOT_RUN | Gray Merchant of Asphodel | open |  |
 | BG-134 | EF-LIFE-SET | Set or exchange life totals | 3 | PASS | groups-3 | NOT_RUN | Repay in Kind | open |  |
 | BG-135 | EF-POISON | Give poison or rad counters | 3 | PASS | groups-3 | NOT_RUN | Prologue to Phyresis | open |  |
-| BG-136 | EF-DESTROY | Destroy a permanent | 3 | PASS | groups-3 | NOT_RUN | Murder | open |  |
+| BG-136 | EF-DESTROY | Destroy a permanent | 3 | PASS | groups-3 | NOT_RUN | Abrupt Decay | open |  |
 | BG-137 | EF-DESTROY-ALL | Destroy each of a kind | 3 | PASS | groups-3 | NOT_RUN | Wrath of God | open |  |
 | BG-138 | EF-SAC | A player sacrifices permanents of their choice | 3 | PASS | groups-3 | NOT_RUN | Innocent Blood | open |  |
-| BG-139 | EF-SAC-ALL | Sacrifice each of a kind | 3 | PASS | groups-3 | NOT_RUN | All Is Dust | open |  |
+| BG-139 | EF-SAC-ALL | Sacrifice each of a kind | 3 | PASS | groups-3 | NOT_RUN | Living Death | open |  |
 | BG-140 | EF-TAP | Tap or untap permanents | 3 | PASS | groups-3 | NOT_RUN | Dismal Backwater | open |  |
 | BG-141 | EF-TAP-CHOICE | Choose to tap or untap | 3 | PASS | groups-3 | NOT_RUN | Twiddle | open |  |
 | BG-142 | EF-PHASE-OUT | Phase out / phase in | 3 | PASS | groups-3 | NOT_RUN | Teferi's Protection | open |  |
-| BG-143 | EF-PUMP | Power and toughness change for a time | 3 | PASS | groups-3 | NOT_RUN | Giant Growth | open |  |
+| BG-143 | EF-PUMP | Power and toughness change for a time | 3 | PASS | groups-3 | NOT_RUN | Dismember | open |  |
 | BG-144 | EF-PUMP-ALL | Power/toughness or keywords for each of a kind, for a time | 3 | PASS | groups-3 | NOT_RUN | Inspired Charge | open |  |
 | BG-145 | EF-DEBUFF | A permanent loses keywords for a time | 3 | PASS | groups-3 | NOT_RUN | Canopy Claws | open |  |
 | BG-146 | EF-ANIMATE | A permanent becomes something else for a time (types, colours, base stats, new abilities) | 3 | PASS | groups-3 | NOT_RUN | Mutavault | open |  |
@@ -209,7 +209,7 @@ Made by `scripts/phase12/evidence.py` from `docs/phase-12/register/group-evidenc
 | BG-167 | EF-RING | The Ring tempts you: choose a Ring-bearer | 3 | PASS | groups-3 | NOT_RUN | Call of the Ring | open |  |
 | BG-168 | EF-DAYNIGHT | Day and night | 3 | PASS | groups-3 | NOT_RUN | Brimstone Vandal | open |  |
 | BG-169 | EF-SPEED | Player speed (Start your engines) | 3 | NOT_RUN |  | NOT_RUN | Streaking Oilgorger | open | partial-backlog |
-| BG-170 | EF-VENTURE | Venture into the dungeon: choose a dungeon, then the next room | 3 | PASS | groups-3 | NOT_RUN | Fates' Reversal | open |  |
+| BG-170 | EF-VENTURE | Venture into the dungeon: choose a dungeon, then the next room | 3 | PASS | groups-3 | NOT_RUN | Nadaar, Selfless Paladin | open |  |
 | BG-171 | ST-GOAD | Goad: must attack, and not its goader | 4 | PASS | groups-4 | SEEN (replay) | Disrupt Decorum | verified |  |
 | BG-172 | ST-DETAIN | Detain: can't attack, block or use abilities until your next turn | 4 | PASS | groups-4 | SEEN (live) | Lyev Decree | verified |  |
 | BG-173 | ST-ATTR-SUSPECTED | Suspect a creature (menace, can't block) | 4 | PASS | groups-4 | SEEN (replay) | Person of Interest | verified |  |

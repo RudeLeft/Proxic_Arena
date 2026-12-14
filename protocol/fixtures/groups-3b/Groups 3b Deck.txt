@@ -11,31 +11,27 @@
 1 Delver of Secrets
 1 Exalted Angel
 1 Exotic Orchard
-1 Fates' Reversal
 1 Gisela, the Broken Blade
 1 Grizzly Bears
 1 Hill Giant
 1 Hunt Down
-1 Inspired Charge
 1 Karn Liberated
 1 Manamorphose
 1 Mind Bend
 1 Mindslaver
-1 Mutavault
+1 Nadaar, Selfless Paladin
 1 Opt
 1 Palace Jailer
 1 Phage the Untouchable
 1 Phyrexian Rager
 1 Reconnaissance
-1 Savannah Lions
 1 Skirk Alarmist
 1 Soul Summons
-1 Teferi's Protection
 1 Time Warp
 1 White Plume Adventurer
 1 Wind Drake
 4 Forest
-5 Island
+9 Island
 4 Mountain
 7 Plains
 4 Swamp

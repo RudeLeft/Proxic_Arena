@@ -1,38 +1,43 @@
+1 Abrupt Decay
 1 Abundant Harvest
-1 All Is Dust
 1 All of History, All at Once
 1 Angel's Grace
 2 Armored Kincaller
 1 Basri's Solidarity
 1 Blessed Wine
-1 Bump in the Night
 1 Burning Inquiry
 1 Cackling Counterpart
 1 Chronozoa
 1 Clone
 1 Consider
+1 Contagion Clasp
 1 Counterspell
 1 Demonic Tutor
 1 Dismal Backwater
+1 Dismember
 1 Divination
-1 Duress
 1 Elixir of Immortality
 1 Fate Transfer
+1 Fiery Temper
 1 Giant Growth
-1 Grim Affliction
+1 Gray Merchant of Asphodel
 1 Grizzly Bears
 1 Harnessed Lightning
 1 Healing Salve
 1 Hill Giant
+1 History of Benalia
 1 Hypothesizzle
 1 Impulse
 1 Innocent Blood
+1 Inspired Charge
 1 Invigorating Surge
 1 Invoke Calamity
 1 Lightning Bolt
+1 Living Death
+1 Millstone
 1 Mind Bend
 1 Mind Rot
-1 Murder
+1 Mutavault
 1 One with Nothing
 1 Opt
 1 Ponder
@@ -41,21 +46,20 @@
 1 Price of Betrayal
 1 Prologue to Phyresis
 1 Pyroclasm
-1 Raise the Alarm
+1 Renewed Faith
 1 Repay in Kind
-1 Revitalize
 1 River Boa
 1 Savannah Lions
 1 Servant of the Scale
 1 Spellskite
+1 Teferi's Protection
 1 Thirst for Knowledge
-1 Thought Scour
+1 Thoughtseize
 1 Twiddle
 1 Twincast
 1 Wrath of God
 4 Forest
 8 Island
-6 Mountain
+8 Mountain
 4 Plains
 7 Swamp
-7 Wastes

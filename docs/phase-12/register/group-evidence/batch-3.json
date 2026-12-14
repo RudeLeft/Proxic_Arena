@@ -75,7 +75,7 @@
   "EF-DISCARD-LOOK": {
    "bg": "BG-089",
    "name": "Discard: another player looks at the hand and chooses",
-   "representative": "Duress",
+   "representative": "Thoughtseize",
    "reason": "the recipe's card",
    "spotChecks": [
     "Last Rites",
@@ -89,7 +89,7 @@
     "witness": {
      "type": "Q",
      "key": "chooseEntitiesForEffect",
-     "card": "Duress"
+     "card": "Thoughtseize"
     },
     "ciRun": null,
     "e2e": null
@@ -103,7 +103,7 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": " The recipe plays Duress (picked: Thoughtseize)."
+   "notes": " The recipe plays Duress (picked: Thoughtseize). The recipe plays Thoughtseize (picked: Duress)."
   },
   "EF-DISCARD-RANDOM": {
    "bg": "BG-090",
@@ -207,7 +207,7 @@
   "EF-MILL": {
    "bg": "BG-093",
    "name": "Mill cards",
-   "representative": "Thought Scour",
+   "representative": "Millstone",
    "reason": "the recipe's card",
    "spotChecks": [
     "Rainveil Rejuvenator",
@@ -221,7 +221,7 @@
     "witness": {
      "type": "R",
      "key": "MILL",
-     "card": "Thought Scour"
+     "card": "Millstone"
     },
     "ciRun": null,
     "e2e": null
@@ -235,7 +235,7 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": " The recipe plays Thought Scour (picked: Scrabbling Skullcrab)."
+   "notes": " The recipe plays Thought Scour (picked: Scrabbling Skullcrab). The recipe plays Millstone (picked: Thought Scour)."
   },
   "EF-LOOK-TOP": {
    "bg": "BG-094",
@@ -523,7 +523,7 @@
   "EF-TOKEN": {
    "bg": "BG-102",
    "name": "Create tokens",
-   "representative": "Raise the Alarm",
+   "representative": "History of Benalia",
    "reason": "the recipe's card",
    "spotChecks": [
     "Imaginary Friends",
@@ -537,7 +537,7 @@
     "witness": {
      "type": "F",
      "key": "token",
-     "card": "Soldier Token",
+     "card": "Knight Token",
      "seats": [
       1,
       2
@@ -555,7 +555,7 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": " The recipe plays Raise the Alarm (picked: Galactic Wayfarer)."
+   "notes": " The recipe plays Raise the Alarm (picked: Galactic Wayfarer). The recipe plays History of Benalia (picked: Raise the Alarm)."
   },
   "EF-COPY-PERM": {
    "bg": "BG-103",
@@ -1038,7 +1038,7 @@
   "EF-PROLIFERATE": {
    "bg": "BG-117",
    "name": "Proliferate: choose any number of permanents and players with counters",
-   "representative": "Grim Affliction",
+   "representative": "Contagion Clasp",
    "reason": "the recipe's card",
    "spotChecks": [
     "Mutational Advantage",
@@ -1052,7 +1052,7 @@
     "witness": {
      "type": "Q",
      "key": "chooseEntitiesForEffect",
-     "card": "Grim Affliction"
+     "card": "Contagion Clasp"
     },
     "ciRun": null,
     "e2e": null
@@ -1066,7 +1066,7 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": " The recipe plays Grim Affliction (picked: Contagion Clasp)."
+   "notes": " The recipe plays Grim Affliction (picked: Contagion Clasp). The recipe plays Contagion Clasp (picked: Grim Affliction)."
   },
   "EF-TIMETRAVEL": {
    "bg": "BG-118",
@@ -1104,7 +1104,7 @@
   "EF-DAMAGE": {
    "bg": "BG-127",
    "name": "Deal damage to a chosen permanent or player",
-   "representative": "Lightning Bolt",
+   "representative": "Fiery Temper",
    "reason": "the recipe's card",
    "spotChecks": [
     "Smiting Helix",
@@ -1118,7 +1118,7 @@
     "witness": {
      "type": "K",
      "key": "stack+targets",
-     "card": "Lightning Bolt"
+     "card": "Fiery Temper"
     },
     "ciRun": null,
     "e2e": null
@@ -1132,7 +1132,7 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": " The recipe plays Lightning Bolt (picked: Guttersnipe)."
+   "notes": " The recipe plays Lightning Bolt (picked: Guttersnipe). The recipe plays Fiery Temper (picked: Lightning Bolt)."
   },
   "EF-DAMAGE-ALL": {
    "bg": "BG-128",
@@ -1273,7 +1273,7 @@
   "EF-LIFE-GAIN": {
    "bg": "BG-132",
    "name": "Gain life",
-   "representative": "Revitalize",
+   "representative": "Renewed Faith",
    "reason": "the recipe's card",
    "spotChecks": [
     "Hill Giant Herdgorger",
@@ -1287,7 +1287,7 @@
     "witness": {
      "type": "K",
      "key": "stack",
-     "card": "Revitalize"
+     "card": "Renewed Faith"
     },
     "ciRun": null,
     "e2e": null
@@ -1301,12 +1301,12 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": " The recipe plays Revitalize (picked: Kitchen Finks)."
+   "notes": " The recipe plays Revitalize (picked: Kitchen Finks). The recipe plays Renewed Faith (picked: Revitalize)."
   },
   "EF-LIFE-LOSE": {
    "bg": "BG-133",
    "name": "Lose life",
-   "representative": "Bump in the Night",
+   "representative": "Gray Merchant of Asphodel",
    "reason": "the recipe's card",
    "spotChecks": [
     "Angrath, the Flame-Chained",
@@ -1319,8 +1319,8 @@
     "recipe": "EF-LIFE-LOSE",
     "witness": {
      "type": "K",
-     "key": "stack+targets",
-     "card": "Bump in the Night"
+     "key": "stack",
+     "card": "Gray Merchant of Asphodel"
     },
     "ciRun": null,
     "e2e": null
@@ -1334,7 +1334,7 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": " The recipe plays Bump in the Night (picked: Thoughtseize)."
+   "notes": " The recipe plays Bump in the Night (picked: Thoughtseize). The recipe plays Gray Merchant of Asphodel (picked: Bump in the Night)."
   },
   "EF-LIFE-SET": {
    "bg": "BG-134",
@@ -1405,7 +1405,7 @@
   "EF-DESTROY": {
    "bg": "BG-136",
    "name": "Destroy a permanent",
-   "representative": "Murder",
+   "representative": "Abrupt Decay",
    "reason": "the recipe's card",
    "spotChecks": [
     "Depressurize",
@@ -1419,7 +1419,7 @@
     "witness": {
      "type": "K",
      "key": "stack+targets",
-     "card": "Murder"
+     "card": "Abrupt Decay"
     },
     "ciRun": null,
     "e2e": null
@@ -1433,7 +1433,7 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": " The recipe plays Murder (picked: Unwanted Remake)."
+   "notes": " The recipe plays Murder (picked: Unwanted Remake). The recipe plays Abrupt Decay (picked: Murder)."
   },
   "EF-DESTROY-ALL": {
    "bg": "BG-137",
@@ -1504,7 +1504,7 @@
   "EF-SAC-ALL": {
    "bg": "BG-139",
    "name": "Sacrifice each of a kind",
-   "representative": "All Is Dust",
+   "representative": "Living Death",
    "reason": "the recipe's card",
    "spotChecks": [
     "Necromancy",
@@ -1518,7 +1518,7 @@
     "witness": {
      "type": "K",
      "key": "stack",
-     "card": "All Is Dust"
+     "card": "Living Death"
     },
     "ciRun": null,
     "e2e": null
@@ -1532,7 +1532,7 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": " The recipe plays All Is Dust (picked: Living Death)."
+   "notes": " The recipe plays All Is Dust (picked: Living Death). The recipe plays Living Death (picked: All Is Dust)."
   },
   "EF-TAP": {
    "bg": "BG-140",
@@ -1640,7 +1640,7 @@
   "EF-PUMP": {
    "bg": "BG-143",
    "name": "Power and toughness change for a time",
-   "representative": "Giant Growth",
+   "representative": "Dismember",
    "reason": "the recipe's card",
    "spotChecks": [
     "Touch of Vitae",
@@ -1654,7 +1654,7 @@
     "witness": {
      "type": "K",
      "key": "stack+targets",
-     "card": "Giant Growth"
+     "card": "Dismember"
     },
     "ciRun": null,
     "e2e": null
@@ -1668,7 +1668,7 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": " The recipe plays Giant Growth (picked: Dismember)."
+   "notes": " The recipe plays Giant Growth (picked: Dismember). The recipe plays Dismember (picked: Giant Growth)."
   },
   "EF-PUMP-ALL": {
    "bg": "BG-144",
@@ -2535,7 +2535,7 @@
   "EF-VENTURE": {
    "bg": "BG-170",
    "name": "Venture into the dungeon: choose a dungeon, then the next room",
-   "representative": "Fates' Reversal",
+   "representative": "Nadaar, Selfless Paladin",
    "reason": "the recipe's card",
    "spotChecks": [
     "Ellywick Tumblestrum",
@@ -2549,7 +2549,7 @@
     "witness": {
      "type": "Q",
      "key": "chooseSingleCardFace",
-     "card": "Fates' Reversal"
+     "card": "Nadaar, Selfless Paladin"
     },
     "ciRun": null,
     "e2e": null
@@ -2563,7 +2563,7 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": " The recipe plays Fates' Reversal (picked: Nadaar, Selfless Paladin)."
+   "notes": " The recipe plays Fates' Reversal (picked: Nadaar, Selfless Paladin). The recipe plays Nadaar, Selfless Paladin (picked: Fates' Reversal)."
   }
  }
 }

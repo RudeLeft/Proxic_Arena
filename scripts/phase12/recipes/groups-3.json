@@ -22,6 +22,17 @@
      "cast": "Divination"
     },
     {
+     "custom": "expect",
+     "check": [
+      {
+       "stack": "Divination"
+      }
+     ]
+    },
+    {
+     "shoot": "stack"
+    },
+    {
      "pass": "resolved"
     },
     {
@@ -40,7 +51,15 @@
    "witness": {
     "stack": "stack"
    },
-   "notes": "Two cards drawn: seat 1's library 50 -> 48 on both seats' boards (expect); the stack entry is the witness."
+   "seat2": {
+    "hand": [
+     "Opt"
+    ],
+    "battlefield": [
+     "Island"
+    ]
+   },
+   "notes": "Two cards drawn: seat 1's library 50 -> 48 on both seats' boards (expect); the stack entry is the witness. Seat 2 holds Opt and an Island: the game skips a seat with nothing to do, so without them the spell would resolve before the stack could be shot."
   },
   {
    "group": "EF-DISCARD-CHOOSE",
@@ -92,10 +111,10 @@
   },
   {
    "group": "EF-DISCARD-LOOK",
-   "card": "Duress",
+   "card": "Thoughtseize",
    "seat1": {
     "hand": [
-     "Duress"
+     "Thoughtseize"
     ],
     "battlefield": [
      "Swamp"
@@ -113,7 +132,7 @@
      "custom": "playFirst"
     },
     {
-     "cast": "Duress"
+     "cast": "Thoughtseize"
     },
     {
      "target": "opponent"
@@ -157,6 +176,14 @@
      "cast": "Burning Inquiry"
     },
     {
+     "custom": "expect",
+     "check": [
+      {
+       "stack": "Burning Inquiry"
+      }
+     ]
+    },
+    {
      "pass": "resolved"
     },
     {
@@ -185,6 +212,14 @@
     },
     {
      "cast": "One with Nothing"
+    },
+    {
+     "custom": "expect",
+     "check": [
+      {
+       "stack": "One with Nothing"
+      }
+     ]
     },
     {
      "pass": "resolved"
@@ -246,12 +281,11 @@
   },
   {
    "group": "EF-MILL",
-   "card": "Thought Scour",
+   "card": "Millstone",
    "seat1": {
-    "hand": [
-     "Thought Scour"
-    ],
     "battlefield": [
+     "Millstone",
+     "Island",
      "Island"
     ]
    },
@@ -263,10 +297,18 @@
      "custom": "playFirst"
     },
     {
-     "cast": "Thought Scour"
+     "activate": "Millstone"
     },
     {
      "target": "opponent"
+    },
+    {
+     "custom": "expect",
+     "check": [
+      {
+       "stack": "Millstone"
+      }
+     ]
     },
     {
      "pass": "resolved"
@@ -550,6 +592,17 @@
      "activate": "Elixir of Immortality"
     },
     {
+     "custom": "expect",
+     "check": [
+      {
+       "stack": "Elixir of Immortality"
+      }
+     ]
+    },
+    {
+     "shoot": "stack"
+    },
+    {
      "pass": "resolved"
     },
     {
@@ -572,7 +625,15 @@
    "witness": {
     "stack": "stack"
    },
-   "notes": "Elixir and the graveyard shuffled into the library (Elixir gone from the table, life 25); the shuffle itself shows as the library card count."
+   "seat2": {
+    "hand": [
+     "Opt"
+    ],
+    "battlefield": [
+     "Island"
+    ]
+   },
+   "notes": "Elixir and the graveyard shuffled into the library (Elixir gone from the table, life 25); the shuffle itself shows as the library card count. Seat 2 holds Opt and an Island: the game skips a seat with nothing to do, so without them the spell would resolve before the stack could be shot."
   },
   {
    "group": "EF-SEARCH",
@@ -615,12 +676,13 @@
   },
   {
    "group": "EF-TOKEN",
-   "card": "Raise the Alarm",
+   "card": "History of Benalia",
    "seat1": {
     "hand": [
-     "Raise the Alarm"
+     "History of Benalia"
     ],
     "battlefield": [
+     "Plains",
      "Plains",
      "Plains"
     ],
@@ -631,10 +693,27 @@
      "custom": "playFirst"
     },
     {
-     "cast": "Raise the Alarm"
+     "cast": "History of Benalia"
+    },
+    {
+     "custom": "expect",
+     "check": [
+      {
+       "stack": "History of Benalia"
+      }
+     ]
     },
     {
      "pass": "resolved"
+    },
+    {
+     "custom": "expect",
+     "check": [
+      {
+       "card": "Knight Token",
+       "token": true
+      }
+     ]
     },
     {
      "shoot": "after"
@@ -642,8 +721,9 @@
    ],
    "witness": {
     "field": "token",
-    "card": "Soldier Token"
-   }
+    "card": "Knight Token"
+   },
+   "notes": "Chapter I makes a 2/2 Knight token."
   },
   {
    "group": "EF-COPY-PERM",
@@ -668,6 +748,14 @@
     },
     {
      "target": "Grizzly Bears"
+    },
+    {
+     "custom": "expect",
+     "check": [
+      {
+       "stack": "Cackling Counterpart"
+      }
+     ]
     },
     {
      "pass": "resolved"
@@ -730,10 +818,12 @@
    "card": "Twincast",
    "seat1": {
     "hand": [
-     "Lightning Bolt",
+     "Fiery Temper",
      "Twincast"
     ],
     "battlefield": [
+     "Mountain",
+     "Mountain",
      "Mountain",
      "Island",
      "Island"
@@ -744,7 +834,7 @@
      "custom": "playFirst"
     },
     {
-     "cast": "Lightning Bolt"
+     "cast": "Fiery Temper"
     },
     {
      "target": "opponent"
@@ -753,7 +843,7 @@
      "cast": "Twincast"
     },
     {
-     "target": "Lightning Bolt"
+     "target": "Fiery Temper"
     },
     {
      "shoot": "question"
@@ -780,25 +870,29 @@
    "witness": {
     "stack": "stack+targets"
    },
-   "notes": "Twincast copies seat 1's Bolt (may choose new targets); both hit: seat 2 at 14."
+   "notes": "Twincast copies seat 1's Fiery Temper (may choose new targets); both hit: seat 2 at 14."
   },
   {
    "group": "EF-COUNTERSPELL",
    "card": "Counterspell",
    "seat1": {
     "hand": [
-     "Lightning Bolt"
+     "Fiery Temper"
     ],
     "battlefield": [
+     "Mountain",
+     "Mountain",
      "Mountain"
     ],
     "fill": "Mountain"
    },
    "seat2": {
     "hand": [
-     "Counterspell"
+     "Counterspell",
+     "Opt"
     ],
     "battlefield": [
+     "Island",
      "Island",
      "Island"
     ]
@@ -808,7 +902,7 @@
      "custom": "playFirst"
     },
     {
-     "cast": "Lightning Bolt"
+     "cast": "Fiery Temper"
     },
     {
      "target": "opponent"
@@ -818,8 +912,16 @@
      "seat": 2
     },
     {
-     "target": "Lightning Bolt",
+     "target": "Fiery Temper",
      "seat": 2
+    },
+    {
+     "custom": "expect",
+     "check": [
+      {
+       "stack": "Counterspell"
+      }
+     ]
     },
     {
      "shoot": "countering"
@@ -835,7 +937,7 @@
        "life": 20
       },
       {
-       "card": "Lightning Bolt",
+       "card": "Fiery Temper",
        "zone": "graveyard"
       }
      ]
@@ -847,16 +949,19 @@
    "witness": {
     "stack": "stack+targets",
     "card": "Counterspell"
-   }
+   },
+   "notes": "Seat 2 holds Opt and an Island: the game skips a seat with nothing to do, so without them the spell would resolve before the stack could be shot."
   },
   {
    "group": "EF-RETARGET",
    "card": "Spellskite",
    "seat1": {
     "hand": [
-     "Lightning Bolt"
+     "Fiery Temper"
     ],
     "battlefield": [
+     "Mountain",
+     "Mountain",
      "Mountain"
     ],
     "fill": "Mountain"
@@ -864,7 +969,11 @@
    "seat2": {
     "battlefield": [
      "Spellskite",
+     "Island",
      "Island"
+    ],
+    "hand": [
+     "Opt"
     ]
    },
    "steps": [
@@ -872,7 +981,7 @@
      "custom": "playFirst"
     },
     {
-     "cast": "Lightning Bolt"
+     "cast": "Fiery Temper"
     },
     {
      "target": "opponent"
@@ -882,8 +991,16 @@
      "seat": 2
     },
     {
-     "target": "Lightning Bolt",
+     "target": "Fiery Temper",
      "seat": 2
+    },
+    {
+     "custom": "expect",
+     "check": [
+      {
+       "stack": "Spellskite"
+      }
+     ]
     },
     {
      "shoot": "aimed"
@@ -899,17 +1016,19 @@
     "question": "chooseTarget",
     "card": "Spellskite"
    },
-   "notes": "Seat 2's Spellskite takes seat 1's Bolt; seat 1 (the Bolt's controller) is told."
+   "notes": "Seat 2's Spellskite takes seat 1's Fiery Temper; seat 1 (the Fiery Temper's controller) is told. Seat 2 holds Opt and an Island: the game skips a seat with nothing to do, so without them the spell would resolve before the stack could be shot."
   },
   {
    "group": "EF-PLAY",
    "card": "Invoke Calamity",
    "seat1": {
     "hand": [
-     "Lightning Bolt",
+     "Fiery Temper",
      "Invoke Calamity"
     ],
     "battlefield": [
+     "Mountain",
+     "Mountain",
      "Mountain",
      "Mountain",
      "Mountain",
@@ -924,10 +1043,18 @@
      "custom": "playFirst"
     },
     {
-     "cast": "Lightning Bolt"
+     "cast": "Fiery Temper"
     },
     {
      "target": "opponent"
+    },
+    {
+     "custom": "expect",
+     "check": [
+      {
+       "stack": "Fiery Temper"
+      }
+     ]
     },
     {
      "pass": "resolved"
@@ -963,7 +1090,7 @@
    "witness": {
     "question": "chooseSingleEntityForEffect"
    },
-   "notes": "The Bolt cast again from the graveyard for free: seat 2 at 14."
+   "notes": "The Fiery Temper cast again from the graveyard for free: seat 2 at 14."
   },
   {
    "group": "EF-EFFECT",
@@ -983,6 +1110,14 @@
     },
     {
      "cast": "Angel's Grace"
+    },
+    {
+     "custom": "expect",
+     "check": [
+      {
+       "stack": "Angel's Grace"
+      }
+     ]
     },
     {
      "pass": "resolved"
@@ -1018,6 +1153,17 @@
      "cast": "Blessed Wine"
     },
     {
+     "custom": "expect",
+     "check": [
+      {
+       "stack": "Blessed Wine"
+      }
+     ]
+    },
+    {
+     "shoot": "stack"
+    },
+    {
      "pass": "resolved"
     },
     {
@@ -1042,7 +1188,15 @@
    "witness": {
     "stack": "stack"
    },
-   "notes": "The delayed draw goes on the stack at the next turn's upkeep (turn 2): shown then, not before."
+   "seat2": {
+    "hand": [
+     "Opt"
+    ],
+    "battlefield": [
+     "Island"
+    ]
+   },
+   "notes": "The delayed draw goes on the stack at the next turn's upkeep (turn 2): shown then, not before. Seat 2 holds Opt and an Island: the game skips a seat with nothing to do, so without them the spell would resolve before the stack could be shot."
   },
   {
    "group": "EF-REFLEXIVE",
@@ -1173,6 +1327,14 @@
      "cast": "Basri's Solidarity"
     },
     {
+     "custom": "expect",
+     "check": [
+      {
+       "stack": "Basri's Solidarity"
+      }
+     ]
+    },
+    {
      "pass": "resolved"
     },
     {
@@ -1204,6 +1366,14 @@
     },
     {
      "cast": "Servant of the Scale"
+    },
+    {
+     "custom": "expect",
+     "check": [
+      {
+       "stack": "Servant of the Scale"
+      }
+     ]
     },
     {
      "pass": "resolved"
@@ -1266,6 +1436,14 @@
      "cast": "Servant of the Scale"
     },
     {
+     "custom": "expect",
+     "check": [
+      {
+       "stack": "Servant of the Scale"
+      }
+     ]
+    },
+    {
      "pass": "resolved"
     },
     {
@@ -1276,6 +1454,14 @@
     },
     {
      "target": "Grizzly Bears"
+    },
+    {
+     "custom": "expect",
+     "check": [
+      {
+       "stack": "Fate Transfer"
+      }
+     ]
     },
     {
      "pass": "resolved"
@@ -1315,6 +1501,14 @@
      "target": "Grizzly Bears"
     },
     {
+     "custom": "expect",
+     "check": [
+      {
+       "stack": "Invigorating Surge"
+      }
+     ]
+    },
+    {
      "pass": "resolved"
     },
     {
@@ -1338,12 +1532,15 @@
   },
   {
    "group": "EF-PROLIFERATE",
-   "card": "Grim Affliction",
+   "card": "Contagion Clasp",
    "seat1": {
     "hand": [
-     "Grim Affliction"
+     "Contagion Clasp"
     ],
     "battlefield": [
+     "Swamp",
+     "Swamp",
+     "Swamp",
      "Swamp",
      "Swamp",
      "Swamp"
@@ -1361,10 +1558,19 @@
      "custom": "playFirst"
     },
     {
-     "cast": "Grim Affliction"
+     "cast": "Contagion Clasp"
+    },
+    {
+     "pass": "resolved"
     },
     {
      "target": "Hill Giant"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "activate": "Contagion Clasp"
     },
     {
      "shoot": "question"
@@ -1374,6 +1580,15 @@
     },
     {
      "pass": "resolved"
+    },
+    {
+     "custom": "expect",
+     "check": [
+      {
+       "card": "Hill Giant",
+       "toughness": 1
+      }
+     ]
     },
     {
      "shoot": "after"
@@ -1410,6 +1625,14 @@
      "cast": "Chronozoa"
     },
     {
+     "custom": "expect",
+     "check": [
+      {
+       "stack": "Chronozoa"
+      }
+     ]
+    },
+    {
      "pass": "resolved"
     },
     {
@@ -1435,12 +1658,14 @@
   },
   {
    "group": "EF-DAMAGE",
-   "card": "Lightning Bolt",
+   "card": "Fiery Temper",
    "seat1": {
     "hand": [
-     "Lightning Bolt"
+     "Fiery Temper"
     ],
     "battlefield": [
+     "Mountain",
+     "Mountain",
      "Mountain"
     ],
     "fill": "Mountain"
@@ -1450,10 +1675,18 @@
      "custom": "playFirst"
     },
     {
-     "cast": "Lightning Bolt"
+     "cast": "Fiery Temper"
     },
     {
      "target": "opponent"
+    },
+    {
+     "custom": "expect",
+     "check": [
+      {
+       "stack": "Fiery Temper"
+      }
+     ]
     },
     {
      "shoot": "aimed"
@@ -1476,7 +1709,16 @@
    ],
    "witness": {
     "stack": "stack+targets"
-   }
+   },
+   "seat2": {
+    "hand": [
+     "Opt"
+    ],
+    "battlefield": [
+     "Island"
+    ]
+   },
+   "notes": "Seat 2 holds Opt and an Island: the game skips a seat with nothing to do, so without them the spell would resolve before the stack could be shot."
   },
   {
    "group": "EF-DAMAGE-ALL",
@@ -1493,9 +1735,13 @@
    },
    "seat2": {
     "battlefield": [
-     "Hill Giant"
+     "Hill Giant",
+     "Island"
     ],
-    "fill": "Mountain"
+    "fill": "Mountain",
+    "hand": [
+     "Opt"
+    ]
    },
    "steps": [
     {
@@ -1503,6 +1749,17 @@
     },
     {
      "cast": "Pyroclasm"
+    },
+    {
+     "custom": "expect",
+     "check": [
+      {
+       "stack": "Pyroclasm"
+      }
+     ]
+    },
+    {
+     "shoot": "stack"
     },
     {
      "pass": "resolved"
@@ -1522,7 +1779,8 @@
    ],
    "witness": {
     "stack": "stack"
-   }
+   },
+   "notes": "Seat 2 holds Opt and an Island: the game skips a seat with nothing to do, so without them the spell would resolve before the stack could be shot."
   },
   {
    "group": "EF-FIGHT",
@@ -1539,9 +1797,13 @@
    },
    "seat2": {
     "battlefield": [
-     "Grizzly Bears"
+     "Grizzly Bears",
+     "Island"
     ],
-    "fill": "Forest"
+    "fill": "Forest",
+    "hand": [
+     "Opt"
+    ]
    },
    "steps": [
     {
@@ -1555,6 +1817,14 @@
     },
     {
      "target": "Grizzly Bears"
+    },
+    {
+     "custom": "expect",
+     "check": [
+      {
+       "stack": "Prey Upon"
+      }
+     ]
     },
     {
      "shoot": "aimed"
@@ -1580,7 +1850,8 @@
    ],
    "witness": {
     "stack": "stack+targets"
-   }
+   },
+   "notes": "Seat 2 holds Opt and an Island: the game skips a seat with nothing to do, so without them the spell would resolve before the stack could be shot."
   },
   {
    "group": "EF-PREVENT",
@@ -1647,6 +1918,14 @@
      "activate": "River Boa"
     },
     {
+     "custom": "expect",
+     "check": [
+      {
+       "stack": "River Boa"
+      }
+     ]
+    },
+    {
      "pass": "resolved"
     },
     {
@@ -1660,12 +1939,14 @@
   },
   {
    "group": "EF-LIFE-GAIN",
-   "card": "Revitalize",
+   "card": "Renewed Faith",
    "seat1": {
     "hand": [
-     "Revitalize"
+     "Renewed Faith"
     ],
     "battlefield": [
+     "Plains",
+     "Plains",
      "Plains",
      "Plains"
     ],
@@ -1676,7 +1957,18 @@
      "custom": "playFirst"
     },
     {
-     "cast": "Revitalize"
+     "cast": "Renewed Faith"
+    },
+    {
+     "custom": "expect",
+     "check": [
+      {
+       "stack": "Renewed Faith"
+      }
+     ]
+    },
+    {
+     "shoot": "stack"
     },
     {
      "pass": "resolved"
@@ -1686,7 +1978,7 @@
      "check": [
       {
        "player": 1,
-       "life": 23
+       "life": 26
       }
      ]
     },
@@ -1696,16 +1988,29 @@
    ],
    "witness": {
     "stack": "stack"
-   }
+   },
+   "seat2": {
+    "hand": [
+     "Opt"
+    ],
+    "battlefield": [
+     "Island"
+    ]
+   },
+   "notes": "Seat 2 holds Opt and an Island: the game skips a seat with nothing to do, so without them the spell would resolve before the stack could be shot."
   },
   {
    "group": "EF-LIFE-LOSE",
-   "card": "Bump in the Night",
+   "card": "Gray Merchant of Asphodel",
    "seat1": {
     "hand": [
-     "Bump in the Night"
+     "Gray Merchant of Asphodel"
     ],
     "battlefield": [
+     "Swamp",
+     "Swamp",
+     "Swamp",
+     "Swamp",
      "Swamp"
     ],
     "fill": "Swamp"
@@ -1715,10 +2020,18 @@
      "custom": "playFirst"
     },
     {
-     "cast": "Bump in the Night"
+     "cast": "Gray Merchant of Asphodel"
     },
     {
-     "target": "opponent"
+     "custom": "expect",
+     "check": [
+      {
+       "stack": "Gray Merchant of Asphodel"
+      }
+     ]
+    },
+    {
+     "shoot": "stack"
     },
     {
      "pass": "resolved"
@@ -1728,7 +2041,7 @@
      "check": [
       {
        "player": 2,
-       "life": 17
+       "life": 18
       }
      ]
     },
@@ -1737,18 +2050,29 @@
     }
    ],
    "witness": {
-    "stack": "stack+targets"
-   }
+    "stack": "stack"
+   },
+   "seat2": {
+    "hand": [
+     "Opt"
+    ],
+    "battlefield": [
+     "Island"
+    ]
+   },
+   "notes": "Devotion to black 2 (its own {B}{B}): seat 2 loses 2, seat 1 gains 2. Seat 2 holds Opt and an Island: the game skips a seat with nothing to do, so without them the spell would resolve before the stack could be shot."
   },
   {
    "group": "EF-LIFE-SET",
    "card": "Repay in Kind",
    "seat1": {
     "hand": [
-     "Lightning Bolt",
+     "Fiery Temper",
      "Repay in Kind"
     ],
     "battlefield": [
+     "Mountain",
+     "Mountain",
      "Mountain",
      "Swamp",
      "Swamp",
@@ -1765,16 +2089,35 @@
      "custom": "playFirst"
     },
     {
-     "cast": "Lightning Bolt"
+     "cast": "Fiery Temper"
     },
     {
      "target": "opponent"
+    },
+    {
+     "custom": "expect",
+     "check": [
+      {
+       "stack": "Fiery Temper"
+      }
+     ]
+    },
+    {
+     "shoot": "stack"
     },
     {
      "pass": "resolved"
     },
     {
      "cast": "Repay in Kind"
+    },
+    {
+     "custom": "expect",
+     "check": [
+      {
+       "stack": "Repay in Kind"
+      }
+     ]
     },
     {
      "pass": "resolved"
@@ -1795,7 +2138,15 @@
    "witness": {
     "stack": "stack"
    },
-   "notes": "Seat 2 at 17 after a Bolt; Repay in Kind sets every life total to the lowest: seat 1 to 17."
+   "seat2": {
+    "hand": [
+     "Opt"
+    ],
+    "battlefield": [
+     "Island"
+    ]
+   },
+   "notes": "Seat 2 at 17 after a Fiery Temper; Repay in Kind sets every life total to the lowest: seat 1 to 17. Seat 2 holds Opt and an Island: the game skips a seat with nothing to do, so without them the spell would resolve before the stack could be shot."
   },
   {
    "group": "EF-POISON",
@@ -1817,6 +2168,14 @@
      "cast": "Prologue to Phyresis"
     },
     {
+     "custom": "expect",
+     "check": [
+      {
+       "stack": "Prologue to Phyresis"
+      }
+     ]
+    },
+    {
      "pass": "resolved"
     },
     {
@@ -1829,33 +2188,44 @@
   },
   {
    "group": "EF-DESTROY",
-   "card": "Murder",
+   "card": "Abrupt Decay",
    "seat1": {
     "hand": [
-     "Murder"
+     "Abrupt Decay"
     ],
     "battlefield": [
      "Swamp",
-     "Swamp",
-     "Swamp"
+     "Forest"
     ],
     "fill": "Swamp"
    },
    "seat2": {
     "battlefield": [
-     "Hill Giant"
+     "Grizzly Bears",
+     "Island"
     ],
-    "fill": "Mountain"
+    "fill": "Forest",
+    "hand": [
+     "Opt"
+    ]
    },
    "steps": [
     {
      "custom": "playFirst"
     },
     {
-     "cast": "Murder"
+     "cast": "Abrupt Decay"
     },
     {
-     "target": "Hill Giant"
+     "target": "Grizzly Bears"
+    },
+    {
+     "custom": "expect",
+     "check": [
+      {
+       "stack": "Abrupt Decay"
+      }
+     ]
     },
     {
      "shoot": "aimed"
@@ -1867,10 +2237,10 @@
      "custom": "expect",
      "check": [
       {
-       "absent": "Hill Giant"
+       "absent": "Grizzly Bears"
       },
       {
-       "card": "Hill Giant",
+       "card": "Grizzly Bears",
        "zone": "graveyard"
       }
      ]
@@ -1881,7 +2251,8 @@
    ],
    "witness": {
     "stack": "stack+targets"
-   }
+   },
+   "notes": "Seat 2 holds Opt and an Island: the game skips a seat with nothing to do, so without them the spell would resolve before the stack could be shot."
   },
   {
    "group": "EF-DESTROY-ALL",
@@ -1901,9 +2272,13 @@
    },
    "seat2": {
     "battlefield": [
-     "Hill Giant"
+     "Hill Giant",
+     "Island"
     ],
-    "fill": "Mountain"
+    "fill": "Mountain",
+    "hand": [
+     "Opt"
+    ]
    },
    "steps": [
     {
@@ -1911,6 +2286,17 @@
     },
     {
      "cast": "Wrath of God"
+    },
+    {
+     "custom": "expect",
+     "check": [
+      {
+       "stack": "Wrath of God"
+      }
+     ]
+    },
+    {
+     "shoot": "stack"
     },
     {
      "pass": "resolved"
@@ -1932,7 +2318,8 @@
    ],
    "witness": {
     "stack": "stack"
-   }
+   },
+   "notes": "Seat 2 holds Opt and an Island: the game skips a seat with nothing to do, so without them the spell would resolve before the stack could be shot."
   },
   {
    "group": "EF-SAC",
@@ -1980,35 +2367,48 @@
   },
   {
    "group": "EF-SAC-ALL",
-   "card": "All Is Dust",
+   "card": "Living Death",
    "seat1": {
     "hand": [
-     "All Is Dust"
+     "Living Death"
     ],
     "battlefield": [
      "Grizzly Bears",
-     "Wastes",
-     "Wastes",
-     "Wastes",
-     "Wastes",
-     "Wastes",
-     "Wastes",
-     "Wastes"
+     "Swamp",
+     "Swamp",
+     "Swamp",
+     "Swamp",
+     "Swamp"
     ],
-    "fill": "Wastes"
+    "fill": "Swamp"
    },
    "seat2": {
     "battlefield": [
-     "Hill Giant"
+     "Hill Giant",
+     "Island"
     ],
-    "fill": "Mountain"
+    "fill": "Mountain",
+    "hand": [
+     "Opt"
+    ]
    },
    "steps": [
     {
      "custom": "playFirst"
     },
     {
-     "cast": "All Is Dust"
+     "cast": "Living Death"
+    },
+    {
+     "custom": "expect",
+     "check": [
+      {
+       "stack": "Living Death"
+      }
+     ]
+    },
+    {
+     "shoot": "stack"
     },
     {
      "pass": "resolved"
@@ -2030,7 +2430,8 @@
    ],
    "witness": {
     "stack": "stack"
-   }
+   },
+   "notes": "Seat 2 holds Opt and an Island: the game skips a seat with nothing to do, so without them the spell would resolve before the stack could be shot."
   },
   {
    "group": "EF-TAP",
@@ -2127,6 +2528,14 @@
      "cast": "Teferi's Protection"
     },
     {
+     "custom": "expect",
+     "check": [
+      {
+       "stack": "Teferi's Protection"
+      }
+     ]
+    },
+    {
      "pass": "resolved"
     },
     {
@@ -2139,26 +2548,48 @@
   },
   {
    "group": "EF-PUMP",
-   "card": "Giant Growth",
+   "card": "Dismember",
    "seat1": {
     "hand": [
-     "Giant Growth"
+     "Dismember"
     ],
     "battlefield": [
-     "Grizzly Bears",
-     "Forest"
+     "Swamp",
+     "Swamp",
+     "Swamp"
     ],
-    "fill": "Forest"
+    "fill": "Swamp"
+   },
+   "seat2": {
+    "battlefield": [
+     "Hill Giant",
+     "Island"
+    ],
+    "fill": "Mountain",
+    "hand": [
+     "Opt"
+    ]
    },
    "steps": [
     {
      "custom": "playFirst"
     },
     {
-     "cast": "Giant Growth"
+     "cast": "Dismember"
     },
     {
-     "target": "Grizzly Bears"
+     "target": "Hill Giant"
+    },
+    {
+     "custom": "expect",
+     "check": [
+      {
+       "stack": "Dismember"
+      }
+     ]
+    },
+    {
+     "shoot": "aimed"
     },
     {
      "pass": "resolved"
@@ -2167,8 +2598,7 @@
      "custom": "expect",
      "check": [
       {
-       "card": "Grizzly Bears",
-       "power": 5
+       "absent": "Hill Giant"
       }
      ]
     },
@@ -2178,7 +2608,8 @@
    ],
    "witness": {
     "stack": "stack+targets"
-   }
+   },
+   "notes": "-5/-5 until end of turn: Hill Giant (3/3) dies. Seat 2 holds Opt and an Island: the game skips a seat with nothing to do, so without them the spell would resolve before the stack could be shot."
   },
   {
    "group": "EF-PUMP-ALL",
@@ -2205,6 +2636,17 @@
      "cast": "Inspired Charge"
     },
     {
+     "custom": "expect",
+     "check": [
+      {
+       "stack": "Inspired Charge"
+      }
+     ]
+    },
+    {
+     "shoot": "stack"
+    },
+    {
      "pass": "resolved"
     },
     {
@@ -2222,7 +2664,16 @@
    ],
    "witness": {
     "stack": "stack"
-   }
+   },
+   "seat2": {
+    "hand": [
+     "Opt"
+    ],
+    "battlefield": [
+     "Island"
+    ]
+   },
+   "notes": "Seat 2 holds Opt and an Island: the game skips a seat with nothing to do, so without them the spell would resolve before the stack could be shot."
   },
   {
    "group": "EF-DEBUFF",
@@ -2238,7 +2689,11 @@
    },
    "seat2": {
     "battlefield": [
-     "Wind Drake"
+     "Wind Drake",
+     "Island"
+    ],
+    "hand": [
+     "Opt"
     ]
    },
    "steps": [
@@ -2250,6 +2705,17 @@
     },
     {
      "target": "Wind Drake"
+    },
+    {
+     "custom": "expect",
+     "check": [
+      {
+       "stack": "Canopy Claws"
+      }
+     ]
+    },
+    {
+     "shoot": "stack"
     },
     {
      "pass": "resolved"
@@ -2269,7 +2735,8 @@
    ],
    "witness": {
     "stack": "stack+targets"
-   }
+   },
+   "notes": "Seat 2 holds Opt and an Island: the game skips a seat with nothing to do, so without them the spell would resolve before the stack could be shot."
   },
   {
    "group": "EF-ANIMATE",
@@ -2289,6 +2756,17 @@
      "contains": "becomes"
     },
     {
+     "custom": "expect",
+     "check": [
+      {
+       "stack": "Mutavault"
+      }
+     ]
+    },
+    {
+     "shoot": "stack"
+    },
+    {
      "pass": "resolved"
     },
     {
@@ -2306,7 +2784,16 @@
    ],
    "witness": {
     "stack": "stack"
-   }
+   },
+   "seat2": {
+    "hand": [
+     "Opt"
+    ],
+    "battlefield": [
+     "Island"
+    ]
+   },
+   "notes": "Seat 2 holds Opt and an Island: the game skips a seat with nothing to do, so without them the spell would resolve before the stack could be shot."
   },
   {
    "group": "EF-TEXT",
@@ -2366,9 +2853,13 @@
    },
    "seat2": {
     "battlefield": [
-     "Hill Giant"
+     "Hill Giant",
+     "Island"
     ],
-    "fill": "Mountain"
+    "fill": "Mountain",
+    "hand": [
+     "Opt"
+    ]
    },
    "steps": [
     {
@@ -2379,6 +2870,17 @@
     },
     {
      "target": "Hill Giant"
+    },
+    {
+     "custom": "expect",
+     "check": [
+      {
+       "stack": "Davriel's Withering"
+      }
+     ]
+    },
+    {
+     "shoot": "stack"
     },
     {
      "pass": "resolved"
@@ -2399,7 +2901,7 @@
    "witness": {
     "stack": "stack+targets"
    },
-   "notes": "Machine half only while the perpetual mark is unbuilt (proposed partial-backlog): the 2/1 shows, 'perpetual' does not."
+   "notes": "Machine half only while the perpetual mark is unbuilt (proposed partial-backlog): the 2/1 shows, 'perpetual' does not. Seat 2 holds Opt and an Island: the game skips a seat with nothing to do, so without them the spell would resolve before the stack could be shot."
   },
   {
    "group": "EF-TRANSFORM",
@@ -2511,6 +3013,14 @@
      "target": "Exalted Angel"
     },
     {
+     "custom": "expect",
+     "check": [
+      {
+       "stack": "Skirk Alarmist"
+      }
+     ]
+    },
+    {
      "shoot": "aimed"
     },
     {
@@ -2531,7 +3041,16 @@
    ],
    "witness": {
     "stack": "stack+targets"
-   }
+   },
+   "seat2": {
+    "hand": [
+     "Opt"
+    ],
+    "battlefield": [
+     "Island"
+    ]
+   },
+   "notes": "Seat 2 holds Opt and an Island: the game skips a seat with nothing to do, so without them the spell would resolve before the stack could be shot."
   },
   {
    "group": "EF-FACE-DOWN",
@@ -2557,6 +3076,17 @@
      "cast": "Soul Summons"
     },
     {
+     "custom": "expect",
+     "check": [
+      {
+       "stack": "Soul Summons"
+      }
+     ]
+    },
+    {
+     "shoot": "stack"
+    },
+    {
      "pass": "resolved"
     },
     {
@@ -2566,7 +3096,15 @@
    "witness": {
     "stack": "stack"
    },
-   "notes": "Manifest: a face-down 2/2; seat 2 sees no name."
+   "seat2": {
+    "hand": [
+     "Opt"
+    ],
+    "battlefield": [
+     "Island"
+    ]
+   },
+   "notes": "Manifest: a face-down 2/2; seat 2 sees no name. Seat 2 holds Opt and an Island: the game skips a seat with nothing to do, so without them the spell would resolve before the stack could be shot."
   },
   {
    "group": "EF-MELD",
@@ -2630,6 +3168,14 @@
      "target": "Hill Giant"
     },
     {
+     "custom": "expect",
+     "check": [
+      {
+       "stack": "Act of Treason"
+      }
+     ]
+    },
+    {
      "pass": "resolved"
     },
     {
@@ -2665,6 +3211,17 @@
      "target": "opponent"
     },
     {
+     "custom": "expect",
+     "check": [
+      {
+       "stack": "Mindslaver"
+      }
+     ]
+    },
+    {
+     "shoot": "stack"
+    },
+    {
      "pass": "resolved"
     },
     {
@@ -2677,7 +3234,15 @@
    "witness": {
     "stack": "stack+targets"
    },
-   "notes": "Seat 1 then answers seat 2's questions in turn 2 (actedForSeat 2)."
+   "seat2": {
+    "hand": [
+     "Opt"
+    ],
+    "battlefield": [
+     "Island"
+    ]
+   },
+   "notes": "Seat 1 then answers seat 2's questions in turn 2 (actedForSeat 2). Seat 2 holds Opt and an Island: the game skips a seat with nothing to do, so without them the spell would resolve before the stack could be shot."
   },
   {
    "group": "EF-ATTACH",
@@ -2701,6 +3266,14 @@
     },
     {
      "target": "Grizzly Bears"
+    },
+    {
+     "custom": "expect",
+     "check": [
+      {
+       "stack": "Brass Squire"
+      }
+     ]
     },
     {
      "pass": "resolved"
@@ -2739,6 +3312,14 @@
     },
     {
      "target": "you"
+    },
+    {
+     "custom": "expect",
+     "check": [
+      {
+       "stack": "Time Warp"
+      }
+     ]
     },
     {
      "pass": "resolved"
@@ -2791,6 +3372,17 @@
      "target": "Grizzly Bears"
     },
     {
+     "custom": "expect",
+     "check": [
+      {
+       "stack": "Reconnaissance"
+      }
+     ]
+    },
+    {
+     "shoot": "stack"
+    },
+    {
      "pass": "resolved"
     },
     {
@@ -2808,7 +3400,16 @@
    ],
    "witness": {
     "stack": "stack+targets"
-   }
+   },
+   "seat2": {
+    "hand": [
+     "Opt"
+    ],
+    "battlefield": [
+     "Island"
+    ]
+   },
+   "notes": "Seat 2 holds Opt and an Island: the game skips a seat with nothing to do, so without them the spell would resolve before the stack could be shot."
   },
   {
    "group": "EF-MUST-BLOCK",
@@ -2825,7 +3426,11 @@
    },
    "seat2": {
     "battlefield": [
-     "Wind Drake"
+     "Wind Drake",
+     "Island"
+    ],
+    "hand": [
+     "Opt"
     ]
    },
    "steps": [
@@ -2842,6 +3447,14 @@
      "target": "Grizzly Bears"
     },
     {
+     "custom": "expect",
+     "check": [
+      {
+       "stack": "Hunt Down"
+      }
+     ]
+    },
+    {
      "shoot": "aimed"
     },
     {
@@ -2854,7 +3467,7 @@
    "witness": {
     "stack": "stack+targets"
    },
-   "notes": "Nothing marks the must-block (group screen: not marked); the aimed spell is what shows."
+   "notes": "Nothing marks the must-block (group screen: not marked); the aimed spell is what shows. Seat 2 holds Opt and an Island: the game skips a seat with nothing to do, so without them the spell would resolve before the stack could be shot."
   },
   {
    "group": "EF-MANA-FIXED",
@@ -3018,7 +3631,16 @@
    ],
    "witness": {
     "stack": "stack"
-   }
+   },
+   "seat2": {
+    "hand": [
+     "Opt"
+    ],
+    "battlefield": [
+     "Island"
+    ]
+   },
+   "notes": "Seat 2 holds Opt and an Island: the game skips a seat with nothing to do, so without them the spell would resolve before the stack could be shot."
   },
   {
    "group": "EF-RESTART",
@@ -3039,7 +3661,13 @@
     "fill": "Plains"
    },
    "seat2": {
-    "fill": "Plains"
+    "fill": "Plains",
+    "hand": [
+     "Opt"
+    ],
+    "battlefield": [
+     "Island"
+    ]
    },
    "maxTurn": 7,
    "steps": [
@@ -3057,6 +3685,17 @@
      "target": "opponent"
     },
     {
+     "custom": "expect",
+     "check": [
+      {
+       "stack": "Karn Liberated"
+      }
+     ]
+    },
+    {
+     "shoot": "stack"
+    },
+    {
      "pass": "resolved"
     },
     {
@@ -3073,6 +3712,14 @@
      "target": "opponent"
     },
     {
+     "custom": "expect",
+     "check": [
+      {
+       "stack": "Karn Liberated"
+      }
+     ]
+    },
+    {
      "pass": "resolved"
     },
     {
@@ -3084,6 +3731,14 @@
     {
      "activate": "Karn Liberated",
      "contains": "-14"
+    },
+    {
+     "custom": "expect",
+     "check": [
+      {
+       "stack": "Karn Liberated"
+      }
+     ]
     },
     {
      "pass": "resolved"
@@ -3114,7 +3769,7 @@
    "witness": {
     "stack": "stack"
    },
-   "notes": "The restart is held by the expects: game 2 begins (gameEpoch 2) and seat 2's board carries Karn's report ('Alice restarted the game. This is game 2.'). check-group-witness.py reads no RESTART verb, so the recorded witness is Karn on the stack."
+   "notes": "The restart is held by the expects: game 2 begins (gameEpoch 2) and seat 2's board carries Karn's report ('Alice restarted the game. This is game 2.'). check-group-witness.py reads no RESTART verb, so the recorded witness is Karn on the stack. Seat 2 holds Opt and an Island: the game skips a seat with nothing to do, so without them the spell would resolve before the stack could be shot."
   },
   {
    "group": "EF-MONARCH",
@@ -3192,6 +3847,14 @@
     },
     {
      "cast": "White Plume Adventurer"
+    },
+    {
+     "custom": "expect",
+     "check": [
+      {
+       "stack": "White Plume Adventurer"
+      }
+     ]
     },
     {
      "pass": "resolved"
@@ -3276,6 +3939,17 @@
      "cast": "Brimstone Vandal"
     },
     {
+     "custom": "expect",
+     "check": [
+      {
+       "stack": "Brimstone Vandal"
+      }
+     ]
+    },
+    {
+     "shoot": "stack"
+    },
+    {
      "pass": "resolved"
     },
     {
@@ -3292,27 +3966,38 @@
    ],
    "witness": {
     "stack": "stack"
-   }
+   },
+   "seat2": {
+    "hand": [
+     "Opt"
+    ],
+    "battlefield": [
+     "Island"
+    ]
+   },
+   "notes": "Seat 2 holds Opt and an Island: the game skips a seat with nothing to do, so without them the spell would resolve before the stack could be shot."
   },
   {
    "group": "EF-VENTURE",
-   "card": "Fates' Reversal",
+   "card": "Nadaar, Selfless Paladin",
    "seat1": {
     "hand": [
-     "Fates' Reversal"
+     "Nadaar, Selfless Paladin"
     ],
     "battlefield": [
-     "Swamp",
-     "Swamp"
+     "Plains",
+     "Plains",
+     "Plains",
+     "Plains"
     ],
-    "fill": "Swamp"
+    "fill": "Plains"
    },
    "steps": [
     {
      "custom": "playFirst"
     },
     {
-     "cast": "Fates' Reversal"
+     "cast": "Nadaar, Selfless Paladin"
     },
     {
      "shoot": "question"

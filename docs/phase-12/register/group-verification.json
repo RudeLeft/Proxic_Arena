@@ -1805,7 +1805,7 @@
    "screen": "NOT_RUN",
    "kind": null,
    "shots": 0,
-   "representative": "Duress",
+   "representative": "Thoughtseize",
    "disposition": null,
    "proposedDisposition": null,
    "state": "open"
@@ -1877,7 +1877,7 @@
    "screen": "NOT_RUN",
    "kind": null,
    "shots": 0,
-   "representative": "Thought Scour",
+   "representative": "Millstone",
    "disposition": null,
    "proposedDisposition": null,
    "state": "open"
@@ -2039,7 +2039,7 @@
    "screen": "NOT_RUN",
    "kind": null,
    "shots": 0,
-   "representative": "Raise the Alarm",
+   "representative": "History of Benalia",
    "disposition": null,
    "proposedDisposition": null,
    "state": "open"
@@ -2309,7 +2309,7 @@
    "screen": "NOT_RUN",
    "kind": null,
    "shots": 0,
-   "representative": "Grim Affliction",
+   "representative": "Contagion Clasp",
    "disposition": null,
    "proposedDisposition": null,
    "state": "open"
@@ -2489,7 +2489,7 @@
    "screen": "NOT_RUN",
    "kind": null,
    "shots": 0,
-   "representative": "Lightning Bolt",
+   "representative": "Fiery Temper",
    "disposition": null,
    "proposedDisposition": null,
    "state": "open"
@@ -2579,7 +2579,7 @@
    "screen": "NOT_RUN",
    "kind": null,
    "shots": 0,
-   "representative": "Revitalize",
+   "representative": "Renewed Faith",
    "disposition": null,
    "proposedDisposition": null,
    "state": "open"
@@ -2597,7 +2597,7 @@
    "screen": "NOT_RUN",
    "kind": null,
    "shots": 0,
-   "representative": "Bump in the Night",
+   "representative": "Gray Merchant of Asphodel",
    "disposition": null,
    "proposedDisposition": null,
    "state": "open"
@@ -2651,7 +2651,7 @@
    "screen": "NOT_RUN",
    "kind": null,
    "shots": 0,
-   "representative": "Murder",
+   "representative": "Abrupt Decay",
    "disposition": null,
    "proposedDisposition": null,
    "state": "open"
@@ -2705,7 +2705,7 @@
    "screen": "NOT_RUN",
    "kind": null,
    "shots": 0,
-   "representative": "All Is Dust",
+   "representative": "Living Death",
    "disposition": null,
    "proposedDisposition": null,
    "state": "open"
@@ -2777,7 +2777,7 @@
    "screen": "NOT_RUN",
    "kind": null,
    "shots": 0,
-   "representative": "Giant Growth",
+   "representative": "Dismember",
    "disposition": null,
    "proposedDisposition": null,
    "state": "open"
@@ -3263,7 +3263,7 @@
    "screen": "NOT_RUN",
    "kind": null,
    "shots": 0,
-   "representative": "Fates' Reversal",
+   "representative": "Nadaar, Selfless Paladin",
    "disposition": null,
    "proposedDisposition": null,
    "state": "open"
