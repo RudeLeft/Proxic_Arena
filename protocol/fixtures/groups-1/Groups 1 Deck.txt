@@ -1,7 +1,7 @@
 4 Forest
 4 Island
 3 Mountain
-3 Plains
+6 Plains
 3 Swamp
 1 Aerial Doombot
 1 Aether Hub
@@ -22,18 +22,15 @@
 1 Bushi Tenderfoot
 1 Call of the Ring
 1 Case of the Locked Hothouse
-1 Clown Extruder
 1 Coming Attraction
 1 Cuboid Colony
 1 Dawnhand Dissident
 1 Delver of Secrets
 1 Deranged Assistant
 1 Dirgur Island Dragon
-1 Dispatch Dispensary
 1 Dollmaker's Shop // Porcelain Gallery
 1 Doom Blade
 1 Everdawn Champion
-1 Evolving Wilds
 1 Fates' Reversal
 1 Fog
 1 Giant Growth
@@ -47,7 +44,7 @@
 1 Isamaru, Hound of Konda
 1 Jackal Familiar
 1 Leyline of the Void
-1 Lightning Bolt
+2 Lightning Bolt
 1 Living Destiny
 2 Llanowar Elves
 1 Mardu Scout
@@ -56,7 +53,6 @@
 1 Old Man of the Sea
 1 Opt
 1 Pacifism
-1 Panglacial Wurm
 1 Patrol Signaler
 1 Pentad Prism
 1 Polukranos, World Eater
