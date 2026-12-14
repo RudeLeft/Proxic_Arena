@@ -2531,6 +2531,14 @@ public final class MatchController extends GeneratedControllerBase {
         // opening bid -- topping the bid is confirmBidAction (a yes/no,
         // optional as the card says) and then chooseNumber.
         boolean bid = isStartingBid(ability);
+        // Spec 0204 (Decision 73, Canvas 28 A) -- an optional extra cost paid
+        // any number of times (Taste of Paradise's {1}{G}, the Adversaries'
+        // "you may pay {1}{W} any number of times"): the engine's own
+        // variable name for it says so. Its words, its price per count, and
+        // the dial opening at 0; the Pass stays (the cast can still be
+        // taken back).
+        String extraEach = isExtraCost(announce) ? extraEach(ability, announce) : null;
+        boolean extra = isExtraCost(announce);
 
         int ceiling = ceilingFor(min, max);
         java.util.LinkedHashMap<String, Integer> byId = new java.util.LinkedHashMap<>();
@@ -2540,7 +2548,8 @@ public final class MatchController extends GeneratedControllerBase {
             // card id that happens to look like one.
             String id = "number:" + value;
             byId.put(id, value);
-            labels.put(id, bid ? "Bid " + value + " life" : announce + " = " + value);
+            labels.put(id, bid ? "Bid " + value + " life"
+                    : extra ? extraLabel(value) : announce + " = " + value);
         }
         // Phase 9 Amendment 14 -- the dial: what each X costs, which of
         // them the mana that can be made covers (the rest stay choosable,
@@ -2550,11 +2559,17 @@ public final class MatchController extends GeneratedControllerBase {
         int canMake = availableMana();
         java.util.Map<String, String> costs = new java.util.HashMap<>();
         java.util.Set<String> unpayable = new java.util.HashSet<>();
+        // Spec 0204 -- an extra cost: the spell's own mana (none for a
+        // triggered "you may pay", whose whole cost is the extra) plus the
+        // extra that many times, and the other extra costs already chosen
+        // (Primitive Justice's {1}{R} times, when its {1}{G} is asked).
+        String extraBase = extraEach == null ? null : extraBase(ability, announce, manaCost);
         byId.forEach((id, value) -> {
-            if (priced) {
-                String each = NumberCosts.withX(manaCost, value);
-                costs.put(id, each);
-                if (NumberCosts.manaValue(each) > canMake) {
+            String whole = priced ? NumberCosts.withX(manaCost, value)
+                    : extraEach != null ? NumberCosts.plus(extraBase, extraEach, value) : null;
+            if (whole != null) {
+                costs.put(id, whole);
+                if (NumberCosts.manaValue(whole) > canMake) {
                     unpayable.add(id);
                 }
             }
@@ -2563,13 +2578,18 @@ public final class MatchController extends GeneratedControllerBase {
         host.offerCosts(costs);
         host.offerUnpayable(unpayable);
         String oracle = ability.getHostCard().getOracleText();
-        com.google.gson.JsonObject how = numberLayout(byId.values(), priced ? canMake : null, null, null,
+        com.google.gson.JsonObject how = numberLayout(byId.values(),
+                priced || extraEach != null ? canMake : null, null, extra ? extraEach : null,
                 bid ? bidSentence(oracle)
+                        : extra ? NumberCosts.sentence(oracle, "\\bany number of times\\b|\\bup to \\w+ times\\b")
                         : NumberCosts.sentence(oracle, "\\b" + java.util.regex.Pattern.quote(announce) + "\\b"));
         if (bid) {
             // What is being counted, for the page's words (spec 0201):
             // "Your starting bid", "Bid N life", opening at 0.
             how.getAsJsonObject("number").addProperty("counts", "bid");
+        } else if (extra) {
+            // Spec 0204: "Pay the extra cost how many times?", opening at 0.
+            how.getAsJsonObject("number").addProperty("counts", "extra");
         }
 
         // Forge's own split: a mandatory cost gets a prompt that
@@ -2581,6 +2601,7 @@ public final class MatchController extends GeneratedControllerBase {
                 : ability.getParamOrDefault("AnnounceTitle", announce);
         String prompt = bid
                 ? "Your starting bid for " + ability.getHostCard().getName() + "."
+                : extra ? "Pay the extra cost for " + ability.getHostCard().getName() + " how many times?"
                 : "Choose " + title + " for " + ability.getHostCard().getName() + ".";
 
         try {
@@ -2608,6 +2629,96 @@ public final class MatchController extends GeneratedControllerBase {
      */
     static boolean isStartingBid(SpellAbility ability) {
         return ability != null && ability.getApi() == forge.game.ability.ApiType.BidLife;
+    }
+
+    /**
+     * Spec 0204 -- is this announce an optional extra cost paid any number of
+     * times? The engine's own variable names for one, at the pin:
+     * PseudoKicker (Taste of Paradise), NumTimes (the Adversaries, Hawkeye,
+     * Tranquil Frillback: a mana cost marked "pay any number of times") and
+     * AdditionalCostPayTimes* (Primitive Justice, one per colour). The name
+     * is the fact; no rules are worked out here.
+     */
+    static boolean isExtraCost(String announce) {
+        return announce != null && ("PseudoKicker".equals(announce) || "NumTimes".equals(announce)
+                || announce.startsWith("AdditionalCostPayTimes"));
+    }
+
+    /** Spec 0204 -- an extra-cost option's words: "None", "Pay it once", "Pay it twice", "Pay it three times". */
+    static String extraLabel(int times) {
+        return times == 0 ? "None"
+                : times == 1 ? "Pay it once"
+                : times == 2 ? "Pay it twice"
+                : "Pay it " + PlainWords.number(times) + " times";
+    }
+
+    /**
+     * Spec 0204 -- the extra cost paid once, as the engine has it: the card's
+     * RaiseCost ability whose amount is this announce (Taste of Paradise's
+     * {1}{G}), else the ability's own mana marked "any number of times" (an
+     * Adversary's {1}{W}). Words for the page only: the engine prices and
+     * pays the real cost. Null when neither is found.
+     */
+    static String extraEach(SpellAbility ability, String announce) {
+        forge.game.staticability.StaticAbility raise = raiseFor(ability, announce);
+        if (raise != null) {
+            String cost = raise.getParam("Cost");
+            try {
+                return cost == null ? null : new forge.game.cost.Cost(cost, false).getTotalMana().toString();
+            } catch (RuntimeException e) {
+                return null; // not a mana cost: unpriced, as before
+            }
+        }
+        forge.game.cost.Cost own = ability.getPayCosts();
+        if ("NumTimes".equals(announce) && own != null) {
+            return own.getTotalMana().toString();
+        }
+        return null;
+    }
+
+    /**
+     * Spec 0204 -- what is paid besides the extra cost asked now: the spell's
+     * own mana when the extra is a RaiseCost on top of it (none for an
+     * ability whose whole cost is the extra), plus every other extra cost of
+     * this ability already chosen, that many times.
+     */
+    private static String extraBase(SpellAbility ability, String announce, String manaCost) {
+        if (raiseFor(ability, announce) == null) {
+            return "";
+        }
+        java.util.List<String> parts = new java.util.ArrayList<>();
+        parts.add(manaCost == null || "no cost".equals(manaCost) ? "" : manaCost);
+        for (String other : ability.getParamOrDefault("Announce", "").split(",")) {
+            String name = other.trim();
+            if (name.equals(announce) || !isExtraCost(name) || !ability.hasSVar(name)) {
+                continue;
+            }
+            String each = extraEach(ability, name);
+            int times;
+            try {
+                times = Integer.parseInt(ability.getSVar(name).trim());
+            } catch (NumberFormatException e) {
+                continue;
+            }
+            if (each != null) {
+                parts.add(NumberCosts.plus("", each, times));
+            }
+        }
+        return NumberCosts.plus(String.join("", parts), null, 0);
+    }
+
+    /** Spec 0204 -- the host card's RaiseCost ability counted by [announce] (its Amount$), or null. */
+    private static forge.game.staticability.StaticAbility raiseFor(SpellAbility ability, String announce) {
+        if (ability == null || ability.getHostCard() == null) {
+            return null;
+        }
+        for (forge.game.staticability.StaticAbility st : ability.getHostCard().getStaticAbilities()) {
+            if (st.checkMode(forge.game.staticability.StaticAbilityMode.RaiseCost)
+                    && announce.equals(st.getParam("Amount"))) {
+                return st;
+            }
+        }
+        return null;
     }
 
     /**
@@ -4224,7 +4335,7 @@ public final class MatchController extends GeneratedControllerBase {
     public org.apache.commons.lang3.tuple.ImmutablePair<forge.game.card.CardCollection, forge.game.card.CardCollection>
             arrangeForScry(forge.game.card.CardCollection topN) {
         if (topN.size() == 1) {
-            return willPutCardOnTop(topN.get(0))
+            return topOrBottom(topN.get(0), false)
                     ? org.apache.commons.lang3.tuple.ImmutablePair.of(topN, null)
                     : org.apache.commons.lang3.tuple.ImmutablePair.of(null, topN);
         }
@@ -4233,12 +4344,28 @@ public final class MatchController extends GeneratedControllerBase {
                 "Scry " + topN.size() + ": choose any cards to put on the bottom of your library."));
     }
 
-    /** Top or bottom of the library, for one card -- Forge's own question. */
+    /**
+     * Top or bottom of the library, for one card -- Forge's own question.
+     * At the pin the engine asks it only from ClashEffect, after revealing
+     * both players' top cards to both (spec 0204): the tray says so. A
+     * scry of one card asks it too, from {@link #arrangeForScry}, through
+     * {@link #topOrBottom} with no clash.
+     */
     @Override
     public boolean willPutCardOnTop(forge.game.card.Card card) {
+        return topOrBottom(card, true);
+    }
+
+    private boolean topOrBottom(forge.game.card.Card card, boolean clash) {
         java.util.List<forge.game.card.Card> one = java.util.List.of(card);
         // Phase 9 W-08 -- the tray's two rows: top, and the bottom.
-        boolean top = looking(one, () -> arranged(layout("to", "bottom"), () -> askIndex("willPutCardOnTop", java.util.List.of("Top", "Bottom"), true,
+        com.google.gson.JsonObject how = layout("to", "bottom");
+        if (clash) {
+            // Spec 0204 (Decision 73, Canvas 29 A): "Clash: top or bottom?",
+            // "both players saw these cards".
+            how.addProperty("clash", true);
+        }
+        boolean top = looking(one, () -> arranged(how, () -> askIndex("willPutCardOnTop", java.util.List.of("Top", "Bottom"), true,
                 "Put " + ViewerSnapshot.nameFor(card, player.getView())
                         + " on the top or the bottom of your library?"))) != 1;
         if (top) {

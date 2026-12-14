@@ -2,14 +2,14 @@
 
 Made by `scripts/phase12/evidence.py` from `docs/phase-12/register/group-evidence/batch-N.json` (Phase 12 Decisions 8, 66 and 67). Do not edit by hand.
 
-**389 groups:** 336 verified, 9 defects, 0 with an owner's disposition, 44 open. Machine PASS 366 (FAIL 1); seen on screen 354 (320 live, 34 replay).
+**389 groups:** 338 verified, 7 defects, 0 with an owner's disposition, 44 open. Machine PASS 366 (FAIL 1); seen on screen 354 (320 live, 34 replay).
 
-**Cards** (accounted, from the card-to-group register): 27604 of 33942 verified (a card counts only when all its groups are).
+**Cards** (accounted, from the card-to-group register): 27647 of 33942 verified (a card counts only when all its groups are).
 
 | Batch | Families | Stack | Groups | Machine PASS | Seen | Verified |
 |---|---|---|---|---|---|---|
 | 1 | BASE FACE COST SPELL ACT KW | B (8081) | 76 | 76 | 76 | 72 |
-| 2 | TGT CH TR | C (8082) | 60 | 59 | 58 | 54 |
+| 2 | TGT CH TR | C (8082) | 60 | 59 | 58 | 56 |
 | 3 | EF | D (8083) | 76 | 75 | 73 | 70 |
 | 4 | SA RP ST CNT DUR GRANT | E (8084) | 67 | 65 | 65 | 60 |
 | 5 | ZM ZMALL MECH | B (8081), in turns with batch 1 | 110 | 91 | 82 | 80 |
@@ -18,7 +18,7 @@ Made by `scripts/phase12/evidence.py` from `docs/phase-12/register/group-evidenc
 |---|---|---|---|---|
 | ACT | 2 | 2 | 2 | 2 |
 | BASE | 18 | 18 | 18 | 17 |
-| CH | 28 | 28 | 28 | 24 |
+| CH | 28 | 28 | 28 | 26 |
 | CNT | 8 | 8 | 8 | 8 |
 | COST | 16 | 16 | 16 | 16 |
 | DUR | 5 | 5 | 5 | 4 |
@@ -85,7 +85,7 @@ Made by `scripts/phase12/evidence.py` from `docs/phase-12/register/group-evidenc
 | BG-043 | CH-OPT-TRIGGER | Optional trigger: yes or no | 2 | PASS | groups-2 | SEEN (live) | Curiosity | verified |  |
 | BG-044 | CH-OPT-REPLACE | Optional replacement: apply it or not | 2 | PASS | groups-2 | SEEN (live) | Obstinate Familiar | verified |  |
 | BG-045 | CH-UNLESS-PAY | 'Unless you pay': pay a cost or the effect happens | 2 | PASS | groups-2 | SEEN (live) | Make Disappear | verified |  |
-| BG-046 | CH-ANNOUNCE | Announce a number (X, times, targets) before paying | 2 | PASS | groups-2 | SEEN (live) | Taste of Paradise | defect |  |
+| BG-046 | CH-ANNOUNCE | Announce a number (X, times, targets) before paying | 2 | PASS | groups-2 | SEEN (live) | Taste of Paradise | verified |  |
 | BG-047 | CH-CARD | Choose a card or permanent that is not a target | 2 | PASS | groups-2 | SEEN (live) | Clone | verified |  |
 | BG-048 | CH-COLOR | Choose a colour | 2 | PASS | groups-2 | SEEN (live) | Voice of All | verified |  |
 | BG-049 | CH-TYPE | Choose a card type or creature type | 2 | PASS | groups-2 | SEEN (live) | Adaptive Automaton | defect |  |
@@ -98,7 +98,7 @@ Made by `scripts/phase12/evidence.py` from `docs/phase-12/register/group-evidenc
 | BG-056 | CH-EVENODD | Choose odd or even | 2 | PASS | groups-2 | SEEN (live) | Extinction Event | verified |  |
 | BG-057 | CH-VOTE | Vote (each player chooses) | 2 | PASS | groups-2 | SEEN (live) | Council's Judgment | verified |  |
 | BG-058 | CH-PILES | Separate cards into piles, a player chooses a pile | 2 | PASS | groups-2 | SEEN (live) | Fact or Fiction | verified |  |
-| BG-059 | CH-CLASH | Clash: both reveal the top card, each may put it on the bottom | 2 | PASS | groups-2 | SEEN (live) | Lash Out | defect |  |
+| BG-059 | CH-CLASH | Clash: both reveal the top card, each may put it on the bottom | 2 | PASS | groups-2 | SEEN (live) | Lash Out | verified |  |
 | BG-060 | CH-COIN | Flip a coin (may call heads or tails) | 2 | PASS | groups-2 | SEEN (live) | Stitch in Time | verified |  |
 | BG-061 | CH-DICE | Roll dice (results, rerolls, modifiers) | 2 | PASS | groups-2 | SEEN (live) | Ebony Fly | verified |  |
 | BG-062 | CH-BID | Bid life | 2 | PASS | groups-2 | SEEN (live) | Pain's Reward | verified |  |

@@ -1078,6 +1078,17 @@ export function dialWords(
       button: (n) => `Bid ${n} life`,
     };
   }
+  if (decision.kind === "announceRequirements" && layout?.counts === "extra") {
+    // Spec 0204 (Decision 73, Canvas 28 A) -- an optional extra cost paid
+    // any number of times (Taste of Paradise): not an X. At 0 a spell is
+    // cast as it is; an ability (an Adversary's "you may pay") pays nothing.
+    const spell = decision.about?.kind !== "ability";
+    return {
+      title: "Pay the extra cost how many times?",
+      says: said.trim(),
+      button: (n) => (n === 0 ? (spell ? `Cast ${card}` : "Don't pay") : `Pay it ${timesWord(n)}`),
+    };
+  }
   if (decision.kind === "announceRequirements") {
     const spell = decision.about?.kind !== "ability";
     return {
@@ -1135,12 +1146,12 @@ export function NumberWindow(props: Common) {
     if (payable(i)) most = i;
   });
   // Starts at the most that can be paid (a kicker: none; a bid, spec 0201:
-  // 0, as a bid has no "most you can pay"); when nothing can be paid, at
-  // the least.
+  // 0, as a bid has no "most you can pay"; an extra cost, spec 0204: none,
+  // what can always be afforded); when nothing can be paid, at the least.
   const bid = layout.counts === "bid";
-  const [at, setAt] = useState(() =>
-    decision.kind === "chooseNumberForKeywordCost" || bid ? 0 : Math.max(0, most),
-  );
+  const fromNone =
+    decision.kind === "chooseNumberForKeywordCost" || bid || layout.counts === "extra";
+  const [at, setAt] = useState(() => (fromNone ? 0 : Math.max(0, most)));
   const option = decision.options[at];
   const n = values[at] ?? 0;
   const cost = option?.cost ?? null;

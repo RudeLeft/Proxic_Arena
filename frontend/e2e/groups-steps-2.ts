@@ -26,6 +26,13 @@
 //       spec 0201: Pain's Reward's starting bid -- the window reads "Your starting bid", opens
 //       at 0 with "Bid 0 life" and has no Pass; "+" clicked N times, then "Bid N life". Not done
 //       (the recipe stalls and fails) while any of that is not so.
+//   {"custom": "extra", "n": N}
+//       spec 0204: an optional extra cost paid N times -- the window reads "Pay the extra cost
+//       how many times?", opens at 0 with "Cast <card>" and keeps its Pass; "+" clicked N times,
+//       then "Pay it once" / "Pay it twice". Not done while any of that is not so.
+//   {"custom": "clash"[, "seat": N]}
+//       spec 0204: a clash's tray reads "Clash: top or bottom?" and "both players saw these
+//       cards", never "Scry" or "only you can see"; Done (the card stays on top).
 
 import { PAYING, answer, choices, isAsked, matchPanel, realClick } from "./match-helpers";
 import type { Ctx, Step, StepHandler } from "./groups-driver";
@@ -157,8 +164,44 @@ async function bid(ctx: Ctx, step: Batch2Step & { n?: number }): Promise<boolean
   return answer(go);
 }
 
+const EXTRA_WORDS: Record<number, string> = { 1: "Pay it once", 2: "Pay it twice" };
+
+async function extra(ctx: Ctx, step: Batch2Step & { n?: number }): Promise<boolean> {
+  const page = ctx.pages[step.seat ?? 1];
+  const win = page.locator(".gs-win").filter({ has: page.locator(".gs-dial") });
+  if ((await win.count()) === 0) return false;
+  const n = step.n ?? 0;
+  const go = win.locator(".gs-dial-go");
+  const title = (await win.locator(".gs-win-title").textContent())?.trim();
+  if (title !== "Pay the extra cost how many times?") return false;
+  if ((await win.locator(".gs-dial-n").textContent())?.trim() !== "0") return false;
+  if ((await go.textContent())?.trim() !== `Cast ${ctx.recipe.card}`) return false;
+  // The Pass is kept: the spell is still being cast.
+  if ((await win.getByRole("button", { name: /^Pass$/ }).count()) === 0) return false;
+  const more = win.getByRole("button", { name: "One more" });
+  for (let i = 0; i < n; i++) await realClick(page, more);
+  const want = EXTRA_WORDS[n];
+  if (want && (await go.textContent())?.trim() !== want) return false;
+  return answer(go);
+}
+
+async function clash(ctx: Ctx, step: Batch2Step): Promise<boolean> {
+  const page = ctx.pages[step.seat ?? 1];
+  const tray = page.locator('.gs-tray[data-kind="willPutCardOnTop"]');
+  if ((await tray.count()) === 0) return false;
+  if ((await tray.locator(".gs-win-title").textContent())?.trim() !== "Clash: top or bottom?") {
+    return false;
+  }
+  const words = (await tray.textContent()) ?? "";
+  if (!words.includes("both players saw these cards")) return false;
+  if (/scry|only you can see/i.test(words)) return false;
+  return answer(tray.getByRole("button", { name: "Done" }));
+}
+
 export const STEPS: Record<string, StepHandler> = {
   bid,
+  extra,
+  clash,
   onStack,
   paid,
   castWith,

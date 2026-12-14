@@ -214,7 +214,11 @@ arrangeForScry            scry N: both steps are kind arrangeForScry,
                           a time. Scry 1 is not arrangeForScry: it asks
                           willPutCardOnTop (corrected 2026-11-18;
                           MatchController.java, arrangeForScry)
-willPutCardOnTop          one card: "Top" or "Bottom"
+willPutCardOnTop          one card: "Top" or "Bottom"; arrange.to
+                          "bottom", and arrange.clash true when it is
+                          the engine's clash (both top cards revealed to
+                          both players; spec 0204), absent for a scry of
+                          one card
 ```
 
 A cost paid while something resolves ("unless you pay", paying
@@ -692,7 +696,13 @@ arrange.number            on a number question (announceRequirements,
                           mana is asked), keyword and each (multikicker,
                           "{2}"), says (the card's sentence), counts ("bid":
                           Pain's Reward's starting bid, asked as the spell
-                          resolves, mandatory; absent for an X; spec 0201).
+                          resolves, mandatory; spec 0201; "extra": an
+                          optional extra cost paid that many times, Taste
+                          of Paradise, the Adversaries, Primitive Justice,
+                          options "None" / "Pay it once" / "Pay it twice"
+                          / "Pay it three times", each priced, its pass
+                          kept, `each` the cost paid once; spec 0204;
+                          absent for an X).
                           Each option's cost and payable say what it costs
                           and whether it can be paid (Phase 9 Amendment 14)
 arrange.name              on the name-a-card question (chooseCardName,

@@ -133,6 +133,22 @@ describe("the dial's words", () => {
     );
   });
 
+  it("spec 0204: an extra cost says what it counts, never X", () => {
+    const says =
+      "As an additional cost to cast this spell, you may pay {1}{G} any number of times.";
+    const words = dialWords(
+      ask("announceRequirements", { says, counts: "extra" }),
+      "Taste of Paradise",
+      null,
+    );
+    expect(words.title).toBe("Pay the extra cost how many times?");
+    expect(words.says).toBe(says);
+    expect(words.button(0)).toBe("Cast Taste of Paradise");
+    expect(words.button(1)).toBe("Pay it once");
+    expect(words.button(2)).toBe("Pay it twice");
+    expect(words.button(4)).toBe("Pay it four times");
+  });
+
   it("multikicker: how many times, what each time costs", () => {
     const words = dialWords(
       ask("chooseNumberForKeywordCost", { keyword: "Multikicker", each: "{2}", canMake: 5 }),

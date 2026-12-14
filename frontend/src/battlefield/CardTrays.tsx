@@ -28,7 +28,7 @@
 import { useMemo, useState } from "react";
 import type { Decision, Snapshot, SnapshotCard } from "../match";
 import { Tray } from "./GameWindow";
-import { countWords, numberWord } from "../words";
+import { capital, countWords, numberWord } from "../words";
 import type { Geometry } from "./layout";
 import { BigCard, PickedTile } from "./QuestionWindows";
 import { payMarks } from "./payPicks";
@@ -301,7 +301,11 @@ export function RowsTray(props: TrayProps) {
   const other = surveil ? "Graveyard" : "Bottom of library";
   const name = askingName(board, decision);
   const count = cards.length;
-  const title = `${surveil ? "Surveil" : "Scry"} ${count}`;
+  // Spec 0204 (Decision 73, Canvas 29 A) -- a clash's top or bottom: both
+  // players saw the revealed cards, and the line is the game's own question.
+  const clash = decision.kind === "willPutCardOnTop" && decision.arrange?.clash === true;
+  const title = clash ? "Clash: top or bottom?" : `${surveil ? "Surveil" : "Scry"} ${count}`;
+  const seen = clash ? "both players saw these cards" : "only you can see these";
   const byId = (id: string) => cards.find((c) => c.id === id)!;
   const move = (id: string) => {
     if (top.includes(id)) {
@@ -332,10 +336,14 @@ export function RowsTray(props: TrayProps) {
     <Tray
       geometry={props.geometry}
       label={title}
-      from={name ? `${name}: only you can see these` : "Only you can see these"}
+      from={name ? `${name}: ${seen}` : capital(seen)}
       title={title}
       kind={decision.kind}
-      prompt={`Choose a card to move it to the other row.${top.length > 1 ? " In the top row, card 1 is drawn first. Sooner moves a card up." : ""}`}
+      prompt={
+        clash
+          ? decision.prompt
+          : `Choose a card to move it to the other row.${top.length > 1 ? " In the top row, card 1 is drawn first. Sooner moves a card up." : ""}`
+      }
       actions={
         <MainButton busy={busy} onClick={finish}>
           Done

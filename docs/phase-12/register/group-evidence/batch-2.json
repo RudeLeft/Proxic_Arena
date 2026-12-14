@@ -801,30 +801,36 @@
     "kind": "live",
     "shots": [
      {
-      "path": "local/notes/phase-12/shots/gate-9-groups/CH-ANNOUNCE--after--seat1.png",
-      "sha256": "b4ed0f852b47f60ea62e773adf45a538e87e0f4e92bf90fd40f18003bfe69852",
+      "path": "local/notes/phase-12/shots/gate-9-groups/CH-ANNOUNCE--question--seat1.png",
+      "sha256": "41713ad1c4a7d1ab3728184fdc2c6f8012bbe43a7c16b55cb7394b5a0c7a388d",
       "seat": 1,
-      "line": "After: the caster at 26 life (+6: 3, plus 3 for the one extra payment announced), Taste of Paradise in their graveyard."
+      "line": "Live, seat 1 (turn 1, RudeLeft's main 1, stack B, spec 0204 worker), G9-B2-D01 resolved by spec 0204: beside the card being cast the dial reads 'TASTE OF PARADISE / Pay the extra cost how many times?', the card's own line 'As an additional cost to cast this spell, you may pay {1}{G} any number of times.', the dial at 0 with None and 'Most you can pay: 1', 'Costs {3}{G}', and the buttons 'CAST TASTE OF PARADISE' and Pass (Canvas 28 A; no 'Choose X', no 9)."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/CH-ANNOUNCE--question--seat2.png",
+      "sha256": "e6ca14fe6b2d55ba31348a5aaced902b972a5d71a345e87887ee716569251dfa",
+      "seat": 2,
+      "line": "Live, seat 2 (Pat) at the same moment: no window; the spell being cast shows as a card back and the action button reads 'RudeLeft's move / Making a choice'; nothing of the count is shown to Pat."
      },
      {
       "path": "local/notes/phase-12/shots/gate-9-groups/CH-ANNOUNCE--cast--seat1.png",
-      "sha256": "a9a4de95858529073dfea596c568e06d91e6908dc5a816505c6aadc5ed1481a5",
+      "sha256": "af84738d003e575ab4f7c7063fc8f73785299bb307a6cf11a5b49dfdc11d7671",
       "seat": 1,
-      "line": "Taste of Paradise on the stack, note 'Next: your Taste of Paradise'; the plate does not say how many times the extra cost was paid."
+      "line": "After + once and 'Pay it once' and the payment: all six Forests tapped ({4}{G}{G}), Taste of Paradise on the stack, 'Next: your Taste of Paradise / Resolving. Nobody can respond.'"
      },
      {
-      "path": "local/notes/phase-12/shots/gate-9-groups/CH-ANNOUNCE--question--seat1.png",
-      "sha256": "24be453cb0e8dde1c2e92b3295ff3e5b5f61af4cac1a157f6bfc8409c17f453c",
+      "path": "local/notes/phase-12/shots/gate-9-groups/CH-ANNOUNCE--after--seat1.png",
+      "sha256": "0832c089641a4341bfe369567658c392aa543dfd5a25146760f243eee5e89288",
       "seat": 1,
-      "line": "Taste of Paradise (pink colour block) asks 'Choose X' with 9 preset and the + greyed, 'Cast Taste of Paradise with X = 9' and Pass; the card has no X (it is 'pay {1}{G} any number of times') and only one extra payment is affordable (defect G9-B2-D01)."
+      "line": "After: RudeLeft at 26 life (+6: 3, plus 3 for the one extra payment), Taste of Paradise in the graveyard, Pat at 20."
      }
     ]
    },
-   "disposition": "defect",
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
-   "defectRef": "G9-B2-D01",
-   "notes": "Machine PASS and shots seen, but the announce window says 'Choose X' for Taste of Paradise (no X) and presets 9, more than can be paid. local/notes/phase-12/gate-9/defects-batch2.md D01."
+   "defectRef": null,
+   "notes": "G9-B2-D01 resolved by spec 0204 (docs/features/0204-extra-cost-dial-and-clash-say-what-they-are.md, Decision 73): the extra cost is asked as one -- the worker counts 'extra' and prices each count; 'Pay the extra cost how many times?', the card's own line, opening at 0 with 'Cast Taste of Paradise', 'Pay it once' / 'Pay it twice', Pass kept. Lab: the recipe's extra step answers only a question counting 'extra' with its Pass (never reached on a worker without the field); real clicks on stack B, both seats."
   },
   "CH-CARD": {
    "bg": "BG-047",
@@ -1411,30 +1417,30 @@
     "kind": "live",
     "shots": [
      {
-      "path": "local/notes/phase-12/shots/gate-9-groups/CH-CLASH--after--seat1.png",
-      "sha256": "e25b434db1fcb63ed84a20cbedc0825eadf6a81afa49694169c269c935111b35",
-      "seat": 1,
-      "line": "After: Bears died, Lash Out in graveyard; the reveal window now marks both cards '-> top of library'"
-     },
-     {
       "path": "local/notes/phase-12/shots/gate-9-groups/CH-CLASH--question--seat1.png",
-      "sha256": "0389cc40fee0a22288e38ecacbb72ff0648c5949a219850a1719c7e925ce9b7f",
+      "sha256": "bc30c47b460cb44ca267889ed3f8d446f32212b818cf2bc6408c4ef716360458",
       "seat": 1,
-      "line": "Caster's view: Lash Out resolving at the Bears (2/-1 after 3 damage); 'Revealed by Lash Out' shows both clash cards (Order of Succession, Curtains' Call) while the top/bottom question is titled 'Scry 1 - Lash Out: only you can see these' (defect D05)"
+      "line": "Live, seat 1 (stack B, spec 0204 worker), G9-B2-D05 resolved by spec 0204: 'Revealed by Lash Out' shows both clash cards (Swamp, Scrabbling Skullcrab); the tray reads 'LASH OUT: BOTH PLAYERS SAW THESE CARDS / Clash: top or bottom?' with the game's own line 'Put Swamp on the top or the bottom of your library?', the two rows and Done (Canvas 29 A); no 'Scry', no 'only you can see'; the plaque 'You are choosing'."
      },
      {
       "path": "local/notes/phase-12/shots/gate-9-groups/CH-CLASH--question--seat2.png",
-      "sha256": "ad0cf3e855590533adb97d5fd342096436dd0e7bb0dd50a0b34460a5af2888ff",
+      "sha256": "ccecd31bf472d26d9b4fff976559a899cd274d7d436af40d7d3e69fa0c99553e",
       "seat": 2,
-      "line": "Opponent's view: same 'Revealed by Lash Out' window and their own top/bottom question for Curtains' Call, also titled 'Scry 1 - only you can see these' though both cards are revealed"
+      "line": "Live, seat 2 (Pat): the same header and title, 'Put Scrabbling Skullcrab on the top or the bottom of your library?', Scrabbling Skullcrab in the top row, Done; the plaque 'You are choosing'."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/CH-CLASH--after--seat1.png",
+      "sha256": "c5d28c7a20e848957e1341d09de8cc4530e7f71f12348a153d8dd5c47c942128",
+      "seat": 1,
+      "line": "After both kept their card on top: the reveal window marks Swamp and Scrabbling Skullcrab '-> top of library'; Grizzly Bears died, Lash Out in the graveyard, main 2."
      }
     ]
    },
-   "disposition": "defect",
+   "disposition": "verified",
    "proposedDisposition": null,
    "decisionRef": null,
-   "defectRef": "G9-B2-D05",
-   "notes": "A clash's top/bottom question is titled 'Scry 1 - only you can see these' though both cards were revealed to both players. defects-batch2.md D05."
+   "defectRef": null,
+   "notes": "G9-B2-D05 resolved by spec 0204 (Decision 73): the worker marks the engine's clash question (`clash`), and the tray says 'Clash: top or bottom?' and '<card>: both players saw these cards' with the game's own line, on both seats; a scry of one card keeps its scry words. Lab: the recipe's clash step answers only a question marked clash; real clicks on stack B, both seats."
   },
   "CH-COIN": {
    "bg": "BG-060",

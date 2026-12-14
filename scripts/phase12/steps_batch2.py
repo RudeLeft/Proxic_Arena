@@ -33,6 +33,16 @@ The browser half of each is in frontend/e2e/groups-steps-2.ts, by the same name.
         answered N only when it is asked as the bid it is -- mandatory (no Pass) and counting
         "bid"; otherwise left to the usual answer and the step never done (the recipe fails). The
         page reads "Your starting bid", clicks + N times and "Bid N life".
+    {"custom": "extra", "n": N}
+        spec 0204 -- an optional extra cost paid N times (Taste of Paradise): answered N only when
+        it is asked as the extra cost it is -- counting "extra", with its Pass (the cast can still
+        be taken back) and the option worded "Pay it once" / "Pay it twice" / ...; otherwise the
+        step is never done (the recipe fails). The page reads "Pay the extra cost how many
+        times?", opens at 0 with "Cast <card>", clicks + N times and its "Pay it ..." button.
+    {"custom": "clash"[, "seat": N]}
+        spec 0204 -- a clash's top or bottom (willPutCardOnTop marked `clash`), answered Top; a
+        scry of one card is not taken. The page reads "Clash: top or bottom?" and "both players
+        saw these cards" (no "Scry", no "only you can see") and clicks Done.
 """
 import importlib.util
 import json
@@ -224,4 +234,33 @@ def bid(runner, game, frame, step):
     return want
 
 
-STEPS = {"bid": bid, "onStack": on_stack, "confirm": confirm, "doneTargets": done_targets, "paid": paid, "castWith": cast_with, "nameCard": name_card, "asked": asked}
+EXTRA_WORDS = {1: "Pay it once", 2: "Pay it twice"}
+
+
+def extra(runner, game, frame, step):
+    """Spec 0204: the extra cost, asked as one (counting "extra", Pass kept), answered N."""
+    if frame.get("kind") != "announceRequirements" or frame["authorisedSeat"] != step.get("seat", 1):
+        return _not_mine()
+    number = ((frame.get("arrange") or {}).get("number") or {})
+    if frame.get("mandatory") or number.get("counts") != "extra":
+        return _not_mine()
+    want = f"number:{step['n']}"
+    label = EXTRA_WORDS.get(step["n"], "None" if step["n"] == 0 else None)
+    if not any(o.get("actionId") == want and (label is None or o.get("label") == label)
+               for o in frame.get("options", [])):
+        return _not_mine()
+    runner.done(step)
+    return want
+
+
+def clash(runner, game, frame, step):
+    """Spec 0204: a clash's top or bottom (marked `clash`), answered Top."""
+    if frame.get("kind") != "willPutCardOnTop" or frame["authorisedSeat"] != step.get("seat", 1):
+        return _not_mine()
+    if (frame.get("arrange") or {}).get("clash") is not True or not frame.get("options"):
+        return _not_mine()
+    runner.done(step)
+    return frame["options"][0]["actionId"]
+
+
+STEPS = {"bid": bid, "extra": extra, "clash": clash, "onStack": on_stack, "confirm": confirm, "doneTargets": done_targets, "paid": paid, "castWith": cast_with, "nameCard": name_card, "asked": asked}

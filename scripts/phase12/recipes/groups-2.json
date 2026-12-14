@@ -967,10 +967,19 @@
      "cast": "Taste of Paradise"
     },
     {
+     "custom": "asked",
+     "kind": "announceRequirements"
+    },
+    {
      "shoot": "question"
     },
     {
-     "answer": "= 1"
+     "seat": 2,
+     "shoot": "question"
+    },
+    {
+     "custom": "extra",
+     "n": 1
     },
     {
      "pay": true
@@ -992,7 +1001,7 @@
    "witness": {
     "question": "announceRequirements"
    },
-   "notes": "As an additional cost, pay {1}{G} any number of times: the number announced before paying (one extra)."
+   "notes": "As an additional cost, pay {1}{G} any number of times: the number announced before paying (one extra). Spec 0204 (Decision 73, Canvas 28 A): asked as the extra cost it is -- \"Pay the extra cost how many times?\", the dial at 0 with \"Cast Taste of Paradise\" and its Pass, + once, \"Pay it once\"; shot from both seats."
   },
   {
    "group": "CH-CARD",
@@ -1576,15 +1585,20 @@
      "shoot": "question"
     },
     {
-     "answer": "first"
+     "custom": "clash"
+    },
+    {
+     "custom": "asked",
+     "seat": 2,
+     "kind": "willPutCardOnTop"
     },
     {
      "seat": 2,
      "shoot": "question"
     },
     {
-     "seat": 2,
-     "answer": "first"
+     "custom": "clash",
+     "seat": 2
     },
     {
      "pass": "resolved"
@@ -1596,7 +1610,7 @@
    "witness": {
     "question": "willPutCardOnTop"
    },
-   "notes": "Lash Out clashes: each player puts the revealed top card on top or bottom."
+   "notes": "Lash Out clashes: each player puts the revealed top card on top or bottom. Spec 0204 (Decision 73, Canvas 29 A): each seat's tray reads \"Clash: top or bottom?\" and \"Lash Out: both players saw these cards\" with the game's own line (never Scry or only you can see); both keep their card on top."
   },
   {
    "group": "CH-COIN",

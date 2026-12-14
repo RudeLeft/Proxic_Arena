@@ -3,8 +3,8 @@
  "rule": "verified + defect + dispositions + open = groups; verified only with a machine PASS and a seen shot",
  "totals": {
   "groups": 389,
-  "verified": 336,
-  "defect": 9,
+  "verified": 338,
+  "defect": 7,
   "dispositions": 0,
   "open": 44,
   "machinePass": 366,
@@ -39,7 +39,7 @@
    "groups": 60,
    "machinePass": 59,
    "seen": 58,
-   "verified": 54
+   "verified": 56
   },
   "3": {
    "families": [
@@ -96,7 +96,7 @@
    "groups": 28,
    "machinePass": 28,
    "seen": 28,
-   "verified": 24
+   "verified": 26
   },
   "CNT": {
    "groups": 8,
@@ -197,9 +197,9 @@
  },
  "cards": {
   "source": "local/notes/phase-12/register/coverage-register.jsonl",
-  "evidenceDigest": "55cc783c01f1d0f488c52da8e9be5af9f870dda0db5aa750b6c1d597fcae1bf9",
+  "evidenceDigest": "72a1f767d3399f5171b16758c981a7307b2b5dd4d158c504bc8e66d75e6441da",
   "accounted": 33942,
-  "verified": 27604,
+  "verified": 27647,
   "byStatus": {
    "accounted": 33942,
    "excluded": 406,
@@ -1030,11 +1030,11 @@
    "e2e": null,
    "screen": "SEEN",
    "kind": "live",
-   "shots": 3,
+   "shots": 4,
    "representative": "Taste of Paradise",
-   "disposition": "defect",
+   "disposition": "verified",
    "proposedDisposition": null,
-   "state": "defect"
+   "state": "verified"
   },
   {
    "code": "CH-CARD",
@@ -1266,9 +1266,9 @@
    "kind": "live",
    "shots": 3,
    "representative": "Lash Out",
-   "disposition": "defect",
+   "disposition": "verified",
    "proposedDisposition": null,
-   "state": "defect"
+   "state": "verified"
   },
   {
    "code": "CH-COIN",

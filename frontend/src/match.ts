@@ -309,6 +309,11 @@ export interface DecisionArrange {
   sources?: Record<string, TriggerSource> | null;
   /** Spec 0061, item 3 -- discarding to hand size: how many cards are still to go. */
   discard?: number | null;
+  /**
+   * Spec 0204 -- on willPutCardOnTop: the game's clash (both players' top
+   * cards were revealed to both), not a scry of one card.
+   */
+  clash?: boolean;
 }
 
 /** Spec 0058, item 8 -- the card of a mutated creature a trigger came from. */
@@ -502,7 +507,9 @@ export interface NumberLayout {
   says: string | null;
   /**
    * Spec 0201 -- what the number counts, when it is not an X: "bid" (Pain's
-   * Reward's starting bid, asked while the spell resolves). Absent: an X.
+   * Reward's starting bid, asked while the spell resolves); spec 0204:
+   * "extra" (an optional extra cost paid that many times, Taste of
+   * Paradise). Absent: an X.
    */
   counts?: string | null;
 }
@@ -3162,6 +3169,7 @@ function asArrange(value: unknown): DecisionArrange | null {
     modes: asModes(v["modes"]),
     sources: asSources(v["sources"]),
     discard: asNumber(v["discard"]),
+    clash: v["clash"] === true,
   };
 }
 
