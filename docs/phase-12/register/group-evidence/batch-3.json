@@ -9,18 +9,22 @@
   "EF-DRAW": {
    "bg": "BG-087",
    "name": "Draw cards",
-   "representative": "Brainstorm",
-   "reason": "Lab corpus card; 3 groups; mana value 1",
+   "representative": "Divination",
+   "reason": "the recipe's card",
    "spotChecks": [
     "Insidious Fungus",
     "Phyrexian Vault"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-3",
+    "recipe": "EF-DRAW",
+    "witness": {
+     "type": "K",
+     "key": "stack",
+     "card": "Divination"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -33,23 +37,27 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": " The recipe plays Divination (picked: Brainstorm)."
   },
   "EF-DISCARD-CHOOSE": {
    "bg": "BG-088",
    "name": "Discard: the discarding player chooses",
-   "representative": "Smuggler's Copter",
-   "reason": "Lab corpus card; 7 groups; mana value 2",
+   "representative": "Mind Rot",
+   "reason": "the recipe's card",
    "spotChecks": [
     "Orzhov Racketeers",
     "Teferi's Imp"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-3",
+    "recipe": "EF-DISCARD-CHOOSE",
+    "witness": {
+     "type": "Q",
+     "key": "chooseEntitiesForEffect",
+     "card": "Mind Rot"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -62,23 +70,27 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": " The recipe plays Mind Rot (picked: Smuggler's Copter)."
   },
   "EF-DISCARD-LOOK": {
    "bg": "BG-089",
    "name": "Discard: another player looks at the hand and chooses",
-   "representative": "Thoughtseize",
-   "reason": "Lab corpus card; 4 groups; mana value 1",
+   "representative": "Duress",
+   "reason": "the recipe's card",
    "spotChecks": [
     "Last Rites",
     "Solve for Disappointment"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-3",
+    "recipe": "EF-DISCARD-LOOK",
+    "witness": {
+     "type": "Q",
+     "key": "chooseEntitiesForEffect",
+     "card": "Duress"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -91,7 +103,7 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": " The recipe plays Duress (picked: Thoughtseize)."
   },
   "EF-DISCARD-RANDOM": {
    "bg": "BG-090",
@@ -103,11 +115,15 @@
     "Sanity Gnawers"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-3",
+    "recipe": "EF-DISCARD-RANDOM",
+    "witness": {
+     "type": "R",
+     "key": "DISCARD",
+     "card": "Burning Inquiry"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -125,18 +141,22 @@
   "EF-DISCARD-ALL": {
    "bg": "BG-091",
    "name": "Discard a whole hand or a defined card",
-   "representative": "Ox of Agonas",
-   "reason": "Lab corpus card; 6 groups; mana value 5",
+   "representative": "One with Nothing",
+   "reason": "the recipe's card",
    "spotChecks": [
     "Clive, Ifrit's Dominant",
     "Hearth Elemental"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-3",
+    "recipe": "EF-DISCARD-ALL",
+    "witness": {
+     "type": "R",
+     "key": "DISCARD",
+     "card": "One with Nothing"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -149,22 +169,22 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": " The recipe plays One with Nothing (picked: Ox of Agonas)."
   },
   "EF-DISCARD-UNLESS": {
    "bg": "BG-092",
    "name": "Discard unless a card of a type is discarded",
-   "representative": "Wrench Mind",
-   "reason": "no Lab corpus card; 4 groups; mana value 2",
+   "representative": "Thirst for Knowledge",
+   "reason": "the recipe's card",
    "spotChecks": [
     "Practical Research",
     "Bandit's Talent"
    ],
    "machine": {
     "status": "PASS",
-    "source": "local",
-    "lab": "you-choose",
-    "recipe": null,
+    "source": "lab-recipe",
+    "lab": "groups-3",
+    "recipe": "EF-DISCARD-UNLESS",
     "witness": {
      "type": "Q",
      "key": "chooseCardsToDiscardUnlessType",
@@ -182,22 +202,22 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": " The recipe plays Thirst for Knowledge (picked: Wrench Mind)."
   },
   "EF-MILL": {
    "bg": "BG-093",
    "name": "Mill cards",
-   "representative": "Scrabbling Skullcrab",
-   "reason": "Lab corpus card; 5 groups; mana value 1",
+   "representative": "Thought Scour",
+   "reason": "the recipe's card",
    "spotChecks": [
     "Rainveil Rejuvenator",
     "Trenchpost"
    ],
    "machine": {
     "status": "PASS",
-    "source": "local",
-    "lab": "card-actions",
-    "recipe": null,
+    "source": "lab-recipe",
+    "lab": "groups-3",
+    "recipe": "EF-MILL",
     "witness": {
      "type": "R",
      "key": "MILL",
@@ -215,25 +235,25 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": " The recipe plays Thought Scour (picked: Scrabbling Skullcrab)."
   },
   "EF-LOOK-TOP": {
    "bg": "BG-094",
    "name": "Look at or reveal top cards and choose where they go",
-   "representative": "Narset, Parter of Veils",
-   "reason": "Lab corpus card; 4 groups; mana value 3",
+   "representative": "Impulse",
+   "reason": "the recipe's card",
    "spotChecks": [
     "Superior Foes of Spider-Man",
     "Hellcarver Demon"
    ],
    "machine": {
     "status": "PASS",
-    "source": "local",
-    "lab": "card-trays",
-    "recipe": null,
+    "source": "lab-recipe",
+    "lab": "groups-3",
+    "recipe": "EF-LOOK-TOP",
     "witness": {
      "type": "Q",
-     "key": "orderMoveToZoneList",
+     "key": "chooseEntitiesForEffect",
      "card": "Impulse"
     },
     "ciRun": null,
@@ -248,23 +268,27 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": " The recipe plays Impulse (picked: Narset, Parter of Veils)."
   },
   "EF-DIG-UNTIL": {
    "bg": "BG-095",
    "name": "Reveal cards from the top until one fits",
-   "representative": "Creative Technique",
-   "reason": "Lab corpus card; 7 groups; mana value 5",
+   "representative": "Abundant Harvest",
+   "reason": "the recipe's card",
    "spotChecks": [
     "Jace, Multiverse Architect",
     "Codie, Vociferous Codex"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-3",
+    "recipe": "EF-DIG-UNTIL",
+    "witness": {
+     "type": "Q",
+     "key": "chooseSpellAbilitiesForEffect",
+     "card": "Abundant Harvest"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -277,12 +301,12 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": " The recipe plays Abundant Harvest (picked: Creative Technique)."
   },
   "EF-SCRY": {
    "bg": "BG-096",
    "name": "Scry",
-   "representative": "Opt",
+   "representative": "Preordain",
    "reason": "the recipe's card",
    "spotChecks": [
     "Stormchaser Chimera",
@@ -295,8 +319,8 @@
     "recipe": "EF-SCRY",
     "witness": {
      "type": "Q",
-     "key": "willPutCardOnTop",
-     "card": "Opt"
+     "key": "arrangeForScry",
+     "card": "Preordain"
     },
     "ciRun": null,
     "e2e": null
@@ -329,22 +353,22 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": "The recipe now plays Preordain (scry 2: arrangeForScry, the group's named window). The first three shots are Batch 0's sample, Opt (scry 1: willPutCardOnTop), kept as they were.  The recipe plays Preordain (picked: Opt)."
   },
   "EF-SURVEIL": {
    "bg": "BG-097",
    "name": "Surveil",
-   "representative": "Thought Erasure",
-   "reason": "Lab corpus card; 4 groups; mana value 2",
+   "representative": "Consider",
+   "reason": "the recipe's card",
    "spotChecks": [
     "Sinister Starfish",
     "Vanish from Sight"
    ],
    "machine": {
     "status": "PASS",
-    "source": "local",
-    "lab": "anywhere",
-    "recipe": null,
+    "source": "lab-recipe",
+    "lab": "groups-3",
+    "recipe": "EF-SURVEIL",
     "witness": {
      "type": "Q",
      "key": "arrangeForSurveil",
@@ -362,22 +386,22 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": " The recipe plays Consider (picked: Thought Erasure)."
   },
   "EF-REORDER": {
    "bg": "BG-098",
    "name": "Put cards back in an order you choose",
-   "representative": "Index",
-   "reason": "no Lab corpus card; 2 groups; mana value 1",
+   "representative": "Ponder",
+   "reason": "the recipe's card",
    "spotChecks": [
     "Fossil Find",
     "Omen"
    ],
    "machine": {
     "status": "PASS",
-    "source": "local",
-    "lab": "card-trays",
-    "recipe": null,
+    "source": "lab-recipe",
+    "lab": "groups-3",
+    "recipe": "EF-REORDER",
     "witness": {
      "type": "Q",
      "key": "orderMoveToZoneList",
@@ -395,22 +419,22 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": " The recipe plays Ponder (picked: Index)."
   },
   "EF-REVEAL": {
    "bg": "BG-099",
    "name": "Reveal cards or a hand",
-   "representative": "Port Inspector",
-   "reason": "no Lab corpus card; 3 groups; mana value 2",
+   "representative": "Armored Kincaller",
+   "reason": "the recipe's card",
    "spotChecks": [
     "Breathstealer's Crypt",
     "Wu Scout"
    ],
    "machine": {
     "status": "PASS",
-    "source": "local",
-    "lab": "card-actions",
-    "recipe": null,
+    "source": "lab-recipe",
+    "lab": "groups-3",
+    "recipe": "EF-REVEAL",
     "witness": {
      "type": "Q",
      "key": "chooseCardsToRevealFromHand",
@@ -428,23 +452,27 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": " The recipe plays Armored Kincaller (picked: Port Inspector)."
   },
   "EF-SHUFFLE": {
    "bg": "BG-100",
    "name": "Shuffle a library",
-   "representative": "Creative Technique",
-   "reason": "Lab corpus card; 7 groups; mana value 5",
+   "representative": "Elixir of Immortality",
+   "reason": "the recipe's card",
    "spotChecks": [
     "Madblind Mountain",
     "Prophecy"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-3",
+    "recipe": "EF-SHUFFLE",
+    "witness": {
+     "type": "K",
+     "key": "stack",
+     "card": "Elixir of Immortality"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -457,7 +485,7 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": " The recipe plays Elixir of Immortality (picked: Creative Technique)."
   },
   "EF-SEARCH": {
    "bg": "BG-101",
@@ -469,11 +497,15 @@
     "Relic Seeker"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-3",
+    "recipe": "EF-SEARCH",
+    "witness": {
+     "type": "Q",
+     "key": "chooseSingleEntityForEffect",
+     "card": "Demonic Tutor"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -491,21 +523,21 @@
   "EF-TOKEN": {
    "bg": "BG-102",
    "name": "Create tokens",
-   "representative": "Galactic Wayfarer",
-   "reason": "Lab corpus card; 3 groups; mana value 3",
+   "representative": "Raise the Alarm",
+   "reason": "the recipe's card",
    "spotChecks": [
     "Imaginary Friends",
     "Michelangelo, Mutant BFF"
    ],
    "machine": {
     "status": "PASS",
-    "source": "local",
-    "lab": "game-flow",
-    "recipe": null,
+    "source": "lab-recipe",
+    "lab": "groups-3",
+    "recipe": "EF-TOKEN",
     "witness": {
      "type": "F",
      "key": "token",
-     "card": "Scute Swarm",
+     "card": "Soldier Token",
      "seats": [
       1,
       2
@@ -523,23 +555,31 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": " The recipe plays Raise the Alarm (picked: Galactic Wayfarer)."
   },
   "EF-COPY-PERM": {
    "bg": "BG-103",
    "name": "Create a token copy of a permanent",
-   "representative": "Rootborn Defenses",
-   "reason": "Lab corpus card; 5 groups; mana value 3",
+   "representative": "Cackling Counterpart",
+   "reason": "the recipe's card",
    "spotChecks": [
     "Stormsplitter",
     "Jace, Cunning Castaway"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-3",
+    "recipe": "EF-COPY-PERM",
+    "witness": {
+     "type": "F",
+     "key": "copy",
+     "card": "Grizzly Bears",
+     "seats": [
+      1,
+      2
+     ]
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -552,7 +592,7 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": " The recipe plays Cackling Counterpart (picked: Rootborn Defenses)."
   },
   "EF-CLONE": {
    "bg": "BG-104",
@@ -565,9 +605,9 @@
    ],
    "machine": {
     "status": "PASS",
-    "source": "local",
-    "lab": "copies",
-    "recipe": null,
+    "source": "lab-recipe",
+    "lab": "groups-3",
+    "recipe": "EF-CLONE",
     "witness": {
      "type": "Q",
      "key": "chooseSingleEntityForEffect",
@@ -590,18 +630,22 @@
   "EF-COPY-SPELL": {
    "bg": "BG-105",
    "name": "Copy a spell or ability on the stack (may choose new targets)",
-   "representative": "Krark, the Thumbless",
-   "reason": "Lab corpus card; 6 groups; mana value 2",
+   "representative": "Twincast",
+   "reason": "the recipe's card",
    "spotChecks": [
     "Twinning Staff",
     "Odds"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-3",
+    "recipe": "EF-COPY-SPELL",
+    "witness": {
+     "type": "K",
+     "key": "stack+targets",
+     "card": "Twincast"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -614,7 +658,7 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": " The recipe plays Twincast (picked: Krark, the Thumbless)."
   },
   "EF-COUNTERSPELL": {
    "bg": "BG-106",
@@ -627,13 +671,13 @@
    ],
    "machine": {
     "status": "PASS",
-    "source": "local",
-    "lab": "didnt-happen",
-    "recipe": null,
+    "source": "lab-recipe",
+    "lab": "groups-3",
+    "recipe": "EF-COUNTERSPELL",
     "witness": {
-     "type": "R",
-     "key": "COUNTER",
-     "card": "Stifle"
+     "type": "K",
+     "key": "stack+targets",
+     "card": "Counterspell"
     },
     "ciRun": null,
     "e2e": null
@@ -652,20 +696,20 @@
   "EF-RETARGET": {
    "bg": "BG-107",
    "name": "Change the targets of a spell or ability",
-   "representative": "Willbender",
-   "reason": "Lab corpus card; 5 groups; mana value 2",
+   "representative": "Spellskite",
+   "reason": "the recipe's card",
    "spotChecks": [
     "Wyll's Reversal",
     "Chef's Kiss"
    ],
    "machine": {
     "status": "PASS",
-    "source": "local",
-    "lab": "always-choose",
-    "recipe": null,
+    "source": "lab-recipe",
+    "lab": "groups-3",
+    "recipe": "EF-RETARGET",
     "witness": {
      "type": "Q",
-     "key": "chooseTargetsFor",
+     "key": "chooseTarget",
      "card": "Spellskite"
     },
     "ciRun": null,
@@ -680,23 +724,27 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": " The recipe plays Spellskite (picked: Willbender)."
   },
   "EF-PLAY": {
    "bg": "BG-108",
    "name": "Cast or play a card from an effect (often free, often from another zone)",
-   "representative": "Creative Technique",
-   "reason": "Lab corpus card; 7 groups; mana value 5",
+   "representative": "Invoke Calamity",
+   "reason": "the recipe's card",
    "spotChecks": [
     "Descendants' Path",
     "Kaya the Inexorable"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-3",
+    "recipe": "EF-PLAY",
+    "witness": {
+     "type": "Q",
+     "key": "chooseSingleEntityForEffect",
+     "card": "Invoke Calamity"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -709,7 +757,7 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": " The recipe plays Invoke Calamity (picked: Creative Technique)."
   },
   "EF-EFFECT": {
    "bg": "BG-109",
@@ -721,11 +769,15 @@
     "Laelia, the Blade Reforged"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-3",
+    "recipe": "EF-EFFECT",
+    "witness": {
+     "type": "P",
+     "key": "state:cantLose",
+     "card": "Angel's Grace"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -738,23 +790,27 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": "Witness card set by hand to the state's source (Angel's Grace): lab_groups.witness_of writes '-' for a player fact, but check-group-witness.py files a player STATE under the card that gave it (a counter under '-')."
   },
   "EF-DELAYED": {
    "bg": "BG-110",
    "name": "Sets up a delayed trigger ('at the beginning of the next end step...')",
-   "representative": "Pact of Negation",
-   "reason": "Lab corpus card; 6 groups; mana value 0",
+   "representative": "Blessed Wine",
+   "reason": "the recipe's card",
    "spotChecks": [
     "The Locust God",
     "Ritual of Steel"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-3",
+    "recipe": "EF-DELAYED",
+    "witness": {
+     "type": "K",
+     "key": "stack",
+     "card": "Blessed Wine"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -767,23 +823,27 @@
    "proposedDisposition": "indirect-showable",
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": " The recipe plays Blessed Wine (picked: Pact of Negation)."
   },
   "EF-REFLEXIVE": {
    "bg": "BG-111",
    "name": "'When you do' follow-up trigger",
-   "representative": "Doom Reigns Supreme",
-   "reason": "Lab corpus card; 14 groups; mana value 2",
+   "representative": "Hypothesizzle",
+   "reason": "the recipe's card",
    "spotChecks": [
     "Mount Velus Manticore",
     "Hans Eriksson"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-3",
+    "recipe": "EF-REFLEXIVE",
+    "witness": {
+     "type": "K",
+     "key": "stack+targets",
+     "card": "Hypothesizzle"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -796,22 +856,22 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": " The recipe plays Hypothesizzle (picked: Doom Reigns Supreme)."
   },
   "EF-COUNTERS-PUT": {
    "bg": "BG-112",
    "name": "Put counters on a permanent or player",
-   "representative": "Anafenza, Kin-Tree Spirit",
-   "reason": "Lab corpus card; 3 groups; mana value 2",
+   "representative": "Harnessed Lightning",
+   "reason": "the recipe's card",
    "spotChecks": [
     "Gwen Stacy",
     "Untethered Express"
    ],
    "machine": {
     "status": "PASS",
-    "source": "local",
-    "lab": "numbers",
-    "recipe": null,
+    "source": "lab-recipe",
+    "lab": "groups-3",
+    "recipe": "EF-COUNTERS-PUT",
     "witness": {
      "type": "Q",
      "key": "chooseNumber",
@@ -829,26 +889,96 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": " The recipe plays Harnessed Lightning (picked: Anafenza, Kin-Tree Spirit)."
   },
   "EF-COUNTERS-ALL": {
    "bg": "BG-113",
    "name": "Put or remove counters on everything of a kind",
-   "representative": "Dwalin, Weaponmaster",
-   "reason": "Lab corpus card; 6 groups; mana value 2",
+   "representative": "Basri's Solidarity",
+   "reason": "the recipe's card",
    "spotChecks": [
     "Titans' Vanguard",
     "General Chang, Cold Warrior"
    ],
    "machine": {
     "status": "PASS",
-    "source": "local",
-    "lab": "moments",
-    "recipe": null,
+    "source": "lab-recipe",
+    "lab": "groups-3",
+    "recipe": "EF-COUNTERS-ALL",
     "witness": {
      "type": "F",
-     "key": "counters",
-     "card": "Wolf Token",
+     "key": "counters:P1P1",
+     "card": "Grizzly Bears",
+     "seats": [
+      1,
+      2
+     ]
+    },
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": " The recipe plays Basri's Solidarity (picked: Dwalin, Weaponmaster)."
+  },
+  "EF-COUNTERS-REMOVE": {
+   "bg": "BG-114",
+   "name": "Remove counters",
+   "representative": "Price of Betrayal",
+   "reason": "the recipe's card",
+   "spotChecks": [
+    "Discordant Spirit",
+    "Heirloom Auntie"
+   ],
+   "machine": {
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-3",
+    "recipe": "EF-COUNTERS-REMOVE",
+    "witness": {
+     "type": "Q",
+     "key": "chooseNumber",
+     "card": "Price of Betrayal"
+    },
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": " The recipe plays Price of Betrayal (picked: Ugin's Conjurant)."
+  },
+  "EF-COUNTERS-MOVE": {
+   "bg": "BG-115",
+   "name": "Move counters between permanents",
+   "representative": "Fate Transfer",
+   "reason": "no Lab corpus card; 4 groups; mana value 2",
+   "spotChecks": [
+    "Gatewatch Beacon",
+    "Resourceful Defense"
+   ],
+   "machine": {
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-3",
+    "recipe": "EF-COUNTERS-MOVE",
+    "witness": {
+     "type": "F",
+     "key": "counters:P1P1",
+     "card": "Grizzly Bears",
      "seats": [
       1,
       2
@@ -868,79 +998,29 @@
    "defectRef": null,
    "notes": ""
   },
-  "EF-COUNTERS-REMOVE": {
-   "bg": "BG-114",
-   "name": "Remove counters",
-   "representative": "Ugin's Conjurant",
-   "reason": "no Lab corpus card; 5 groups; mana value 0",
-   "spotChecks": [
-    "Discordant Spirit",
-    "Heirloom Auntie"
-   ],
-   "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
-    "ciRun": null,
-    "e2e": null
-   },
-   "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
-   },
-   "disposition": null,
-   "proposedDisposition": null,
-   "decisionRef": null,
-   "defectRef": null,
-   "notes": ""
-  },
-  "EF-COUNTERS-MOVE": {
-   "bg": "BG-115",
-   "name": "Move counters between permanents",
-   "representative": "Fate Transfer",
-   "reason": "no Lab corpus card; 4 groups; mana value 2",
-   "spotChecks": [
-    "Gatewatch Beacon",
-    "Resourceful Defense"
-   ],
-   "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
-    "ciRun": null,
-    "e2e": null
-   },
-   "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
-   },
-   "disposition": null,
-   "proposedDisposition": null,
-   "decisionRef": null,
-   "defectRef": null,
-   "notes": ""
-  },
   "EF-COUNTERS-MULTIPLY": {
    "bg": "BG-116",
    "name": "Double or multiply counters",
-   "representative": "Chief Miles O'Brien",
-   "reason": "no Lab corpus card; 4 groups; mana value 3",
+   "representative": "Invigorating Surge",
+   "reason": "the recipe's card",
    "spotChecks": [
     "Biogenic Upgrade",
     "Big Mother Mouser"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-3",
+    "recipe": "EF-COUNTERS-MULTIPLY",
+    "witness": {
+     "type": "F",
+     "key": "counters:P1P1",
+     "card": "Grizzly Bears",
+     "seats": [
+      1,
+      2
+     ]
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -953,23 +1033,27 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": " The recipe plays Invigorating Surge (picked: Chief Miles O'Brien)."
   },
   "EF-PROLIFERATE": {
    "bg": "BG-117",
    "name": "Proliferate: choose any number of permanents and players with counters",
-   "representative": "Contagion Clasp",
-   "reason": "Lab corpus card; 8 groups; mana value 2",
+   "representative": "Grim Affliction",
+   "reason": "the recipe's card",
    "spotChecks": [
     "Mutational Advantage",
     "Venomous Brutalizer"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-3",
+    "recipe": "EF-PROLIFERATE",
+    "witness": {
+     "type": "Q",
+     "key": "chooseEntitiesForEffect",
+     "card": "Grim Affliction"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -982,23 +1066,27 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": " The recipe plays Grim Affliction (picked: Contagion Clasp)."
   },
   "EF-TIMETRAVEL": {
    "bg": "BG-118",
    "name": "Time travel: add or remove a time counter on each chosen card",
-   "representative": "Wibbly-wobbly, Timey-wimey",
-   "reason": "no Lab corpus card; 3 groups; mana value 2",
+   "representative": "All of History, All at Once",
+   "reason": "the recipe's card",
    "spotChecks": [
     "The Tenth Doctor",
     "Time Beetle"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-3",
+    "recipe": "EF-TIMETRAVEL",
+    "witness": {
+     "type": "Q",
+     "key": "chooseEntitiesForEffect",
+     "card": "All of History, All at Once"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -1011,23 +1099,27 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": " The recipe plays All of History, All at Once (picked: Wibbly-wobbly, Timey-wimey)."
   },
   "EF-DAMAGE": {
    "bg": "BG-127",
    "name": "Deal damage to a chosen permanent or player",
-   "representative": "Guttersnipe",
-   "reason": "Lab corpus card; 3 groups; mana value 3",
+   "representative": "Lightning Bolt",
+   "reason": "the recipe's card",
    "spotChecks": [
     "Smiting Helix",
     "Mindstorm Crown"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-3",
+    "recipe": "EF-DAMAGE",
+    "witness": {
+     "type": "K",
+     "key": "stack+targets",
+     "card": "Lightning Bolt"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -1040,23 +1132,27 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": " The recipe plays Lightning Bolt (picked: Guttersnipe)."
   },
   "EF-DAMAGE-ALL": {
    "bg": "BG-128",
    "name": "Deal damage to each of a kind",
-   "representative": "Case of the Gateway Express",
-   "reason": "Lab corpus card; 8 groups; mana value 2",
+   "representative": "Pyroclasm",
+   "reason": "the recipe's card",
    "spotChecks": [
     "Smash to Dust",
     "Spear Spewer"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-3",
+    "recipe": "EF-DAMAGE-ALL",
+    "witness": {
+     "type": "K",
+     "key": "stack",
+     "card": "Pyroclasm"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -1069,7 +1165,7 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": " The recipe plays Pyroclasm (picked: Case of the Gateway Express)."
   },
   "EF-FIGHT": {
    "bg": "BG-129",
@@ -1081,11 +1177,15 @@
     "Sawblade Slinger"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-3",
+    "recipe": "EF-FIGHT",
+    "witness": {
+     "type": "K",
+     "key": "stack+targets",
+     "card": "Prey Upon"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -1103,18 +1203,22 @@
   "EF-PREVENT": {
    "bg": "BG-130",
    "name": "Prevent damage (a shield, a fog)",
-   "representative": "Fog",
-   "reason": "Lab corpus card; 2 groups; mana value 1",
+   "representative": "Healing Salve",
+   "reason": "the recipe's card",
    "spotChecks": [
     "Dawnstrider",
     "Revered Elder"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-3",
+    "recipe": "EF-PREVENT",
+    "witness": {
+     "type": "K",
+     "key": "stack+targets",
+     "card": "Healing Salve"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -1127,7 +1231,7 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": " The recipe plays Healing Salve (picked: Fog)."
   },
   "EF-REGEN": {
    "bg": "BG-131",
@@ -1140,9 +1244,9 @@
    ],
    "machine": {
     "status": "PASS",
-    "source": "local",
-    "lab": "survivors",
-    "recipe": null,
+    "source": "lab-recipe",
+    "lab": "groups-3",
+    "recipe": "EF-REGEN",
     "witness": {
      "type": "F",
      "key": "shields",
@@ -1169,18 +1273,22 @@
   "EF-LIFE-GAIN": {
    "bg": "BG-132",
    "name": "Gain life",
-   "representative": "Kitchen Finks",
-   "reason": "Lab corpus card; 4 groups; mana value 3",
+   "representative": "Revitalize",
+   "reason": "the recipe's card",
    "spotChecks": [
     "Hill Giant Herdgorger",
     "Colossal Badger"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-3",
+    "recipe": "EF-LIFE-GAIN",
+    "witness": {
+     "type": "K",
+     "key": "stack",
+     "card": "Revitalize"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -1193,23 +1301,27 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": " The recipe plays Revitalize (picked: Kitchen Finks)."
   },
   "EF-LIFE-LOSE": {
    "bg": "BG-133",
    "name": "Lose life",
-   "representative": "Thoughtseize",
-   "reason": "Lab corpus card; 4 groups; mana value 1",
+   "representative": "Bump in the Night",
+   "reason": "the recipe's card",
    "spotChecks": [
     "Angrath, the Flame-Chained",
     "Death Watch"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-3",
+    "recipe": "EF-LIFE-LOSE",
+    "witness": {
+     "type": "K",
+     "key": "stack+targets",
+     "card": "Bump in the Night"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -1222,7 +1334,7 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": " The recipe plays Bump in the Night (picked: Thoughtseize)."
   },
   "EF-LIFE-SET": {
    "bg": "BG-134",
@@ -1234,11 +1346,15 @@
     "Rebirth"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-3",
+    "recipe": "EF-LIFE-SET",
+    "witness": {
+     "type": "K",
+     "key": "stack",
+     "card": "Repay in Kind"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -1263,11 +1379,15 @@
     "Suq'Ata Assassin"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-3",
+    "recipe": "EF-POISON",
+    "witness": {
+     "type": "P",
+     "key": "counter:POISON",
+     "card": "-"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -1285,18 +1405,22 @@
   "EF-DESTROY": {
    "bg": "BG-136",
    "name": "Destroy a permanent",
-   "representative": "Unwanted Remake",
-   "reason": "Lab corpus card; 4 groups; mana value 1",
+   "representative": "Murder",
+   "reason": "the recipe's card",
    "spotChecks": [
     "Depressurize",
     "Dwarven Landslide"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-3",
+    "recipe": "EF-DESTROY",
+    "witness": {
+     "type": "K",
+     "key": "stack+targets",
+     "card": "Murder"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -1309,7 +1433,7 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": " The recipe plays Murder (picked: Unwanted Remake)."
   },
   "EF-DESTROY-ALL": {
    "bg": "BG-137",
@@ -1321,11 +1445,15 @@
     "Split Up"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-3",
+    "recipe": "EF-DESTROY-ALL",
+    "witness": {
+     "type": "K",
+     "key": "stack",
+     "card": "Wrath of God"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -1343,17 +1471,17 @@
   "EF-SAC": {
    "bg": "BG-138",
    "name": "A player sacrifices permanents of their choice",
-   "representative": "Hellspark Elemental",
-   "reason": "Lab corpus card; 6 groups; mana value 2",
+   "representative": "Innocent Blood",
+   "reason": "the recipe's card",
    "spotChecks": [
     "Tremble",
     "Pick Your Poison"
    ],
    "machine": {
     "status": "PASS",
-    "source": "local",
-    "lab": "moves",
-    "recipe": null,
+    "source": "lab-recipe",
+    "lab": "groups-3",
+    "recipe": "EF-SAC",
     "witness": {
      "type": "Q",
      "key": "choosePermanentsToSacrifice",
@@ -1371,23 +1499,27 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": " The recipe plays Innocent Blood (picked: Hellspark Elemental)."
   },
   "EF-SAC-ALL": {
    "bg": "BG-139",
    "name": "Sacrifice each of a kind",
-   "representative": "Living Death",
-   "reason": "Lab corpus card; 5 groups; mana value 5",
+   "representative": "All Is Dust",
+   "reason": "the recipe's card",
    "spotChecks": [
     "Necromancy",
     "Keldon Firebombers"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-3",
+    "recipe": "EF-SAC-ALL",
+    "witness": {
+     "type": "K",
+     "key": "stack",
+     "card": "All Is Dust"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -1400,22 +1532,22 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": " The recipe plays All Is Dust (picked: Living Death)."
   },
   "EF-TAP": {
    "bg": "BG-140",
    "name": "Tap or untap permanents",
-   "representative": "Wilderness Reclamation",
-   "reason": "Lab corpus card; 3 groups; mana value 4",
+   "representative": "Dismal Backwater",
+   "reason": "the recipe's card",
    "spotChecks": [
     "Akoum Refuge",
     "Immersturm Skullcairn"
    ],
    "machine": {
     "status": "PASS",
-    "source": "local",
-    "lab": "card-actions",
-    "recipe": null,
+    "source": "lab-recipe",
+    "lab": "groups-3",
+    "recipe": "EF-TAP",
     "witness": {
      "type": "F",
      "key": "tapped",
@@ -1437,7 +1569,7 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": " The recipe plays Dismal Backwater (picked: Wilderness Reclamation)."
   },
   "EF-TAP-CHOICE": {
    "bg": "BG-141",
@@ -1449,11 +1581,15 @@
     "Retreat to Coralhelm"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-3",
+    "recipe": "EF-TAP-CHOICE",
+    "witness": {
+     "type": "Q",
+     "key": "chooseBinary",
+     "card": "Twiddle"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -1479,9 +1615,9 @@
    ],
    "machine": {
     "status": "PASS",
-    "source": "local",
-    "lab": "player-sigils",
-    "recipe": null,
+    "source": "lab-recipe",
+    "lab": "groups-3",
+    "recipe": "EF-PHASE-OUT",
     "witness": {
      "type": "R",
      "key": "PHASE",
@@ -1504,18 +1640,22 @@
   "EF-PUMP": {
    "bg": "BG-143",
    "name": "Power and toughness change for a time",
-   "representative": "Dismember",
-   "reason": "Lab corpus card; 4 groups; mana value 3",
+   "representative": "Giant Growth",
+   "reason": "the recipe's card",
    "spotChecks": [
     "Touch of Vitae",
     "Kashi-Tribe Elite"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-3",
+    "recipe": "EF-PUMP",
+    "witness": {
+     "type": "K",
+     "key": "stack+targets",
+     "card": "Giant Growth"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -1528,23 +1668,27 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": " The recipe plays Giant Growth (picked: Dismember)."
   },
   "EF-PUMP-ALL": {
    "bg": "BG-144",
    "name": "Power/toughness or keywords for each of a kind, for a time",
-   "representative": "Rootborn Defenses",
-   "reason": "Lab corpus card; 5 groups; mana value 3",
+   "representative": "Inspired Charge",
+   "reason": "the recipe's card",
    "spotChecks": [
     "Ivory Charm",
     "The Eleventh Doctor"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-3",
+    "recipe": "EF-PUMP-ALL",
+    "witness": {
+     "type": "K",
+     "key": "stack",
+     "card": "Inspired Charge"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -1557,23 +1701,27 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": " The recipe plays Inspired Charge (picked: Rootborn Defenses)."
   },
   "EF-DEBUFF": {
    "bg": "BG-145",
    "name": "A permanent loses keywords for a time",
-   "representative": "Gravity Well",
-   "reason": "no Lab corpus card; 4 groups; mana value 3",
+   "representative": "Canopy Claws",
+   "reason": "the recipe's card",
    "spotChecks": [
     "Mu Yanling, Sky Dancer",
     "Torpid Moloch"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-3",
+    "recipe": "EF-DEBUFF",
+    "witness": {
+     "type": "K",
+     "key": "stack+targets",
+     "card": "Canopy Claws"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -1586,23 +1734,27 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": " The recipe plays Canopy Claws (picked: Gravity Well)."
   },
   "EF-ANIMATE": {
    "bg": "BG-146",
    "name": "A permanent becomes something else for a time (types, colours, base stats, new abilities)",
-   "representative": "Sudden Spoiling",
-   "reason": "Lab corpus card; 5 groups; mana value 3",
+   "representative": "Mutavault",
+   "reason": "the recipe's card",
    "spotChecks": [
     "Creeperhulk",
     "Hostile Desert"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-3",
+    "recipe": "EF-ANIMATE",
+    "witness": {
+     "type": "K",
+     "key": "stack",
+     "card": "Mutavault"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -1615,7 +1767,7 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": " The recipe plays Mutavault (picked: Sudden Spoiling)."
   },
   "EF-TEXT": {
    "bg": "BG-147",
@@ -1628,9 +1780,9 @@
    ],
    "machine": {
     "status": "PASS",
-    "source": "local",
-    "lab": "text-effects",
-    "recipe": null,
+    "source": "lab-recipe",
+    "lab": "groups-3",
+    "recipe": "EF-TEXT",
     "witness": {
      "type": "Q",
      "key": "chooseColor",
@@ -1660,11 +1812,15 @@
     "Zimone the Calculating"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-3",
+    "recipe": "EF-PERPETUAL",
+    "witness": {
+     "type": "K",
+     "key": "stack+targets",
+     "card": "Davriel's Withering"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -1689,11 +1845,15 @@
     "Sygg, Wanderwine Wisdom"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-3",
+    "recipe": "EF-TRANSFORM",
+    "witness": {
+     "type": "K",
+     "key": "stack",
+     "card": "Delver of Secrets"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -1711,18 +1871,22 @@
   "EF-FLIP": {
    "bg": "BG-150",
    "name": "Flip a flip card",
-   "representative": "Bushi Tenderfoot",
-   "reason": "no Lab corpus card; 5 groups; mana value 1",
+   "representative": "Akki Lavarunner",
+   "reason": "the recipe's card",
    "spotChecks": [
     "Kuon, Ogre Ascendant",
     "Nezumi Graverobber"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-3",
+    "recipe": "EF-FLIP",
+    "witness": {
+     "type": "K",
+     "key": "stack",
+     "card": "Akki Lavarunner"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -1735,23 +1899,27 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": " The recipe plays Akki Lavarunner (picked: Bushi Tenderfoot)."
   },
   "EF-FACE-UP": {
    "bg": "BG-151",
    "name": "Turn a face-down permanent face up",
-   "representative": "Break Open",
-   "reason": "no Lab corpus card; 3 groups; mana value 2",
+   "representative": "Skirk Alarmist",
+   "reason": "the recipe's card",
    "spotChecks": [
     "Etrata, Deadly Fugitive",
     "Skirk Alarmist"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-3",
+    "recipe": "EF-FACE-UP",
+    "witness": {
+     "type": "K",
+     "key": "stack+targets",
+     "card": "Skirk Alarmist"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -1764,23 +1932,27 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": " The recipe plays Skirk Alarmist (picked: Break Open)."
   },
   "EF-FACE-DOWN": {
    "bg": "BG-152",
    "name": "Put or turn a card face down (manifest, cloak, turn face down)",
-   "representative": "Unwanted Remake",
-   "reason": "Lab corpus card; 4 groups; mana value 1",
+   "representative": "Soul Summons",
+   "reason": "the recipe's card",
    "spotChecks": [
     "Mischievous Quanar",
     "Write into Being"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-3",
+    "recipe": "EF-FACE-DOWN",
+    "witness": {
+     "type": "K",
+     "key": "stack",
+     "card": "Soul Summons"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -1793,7 +1965,7 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": " The recipe plays Soul Summons (picked: Unwanted Remake)."
   },
   "EF-MELD": {
    "bg": "BG-153",
@@ -1805,11 +1977,15 @@
     "Hanweir Battlements"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-3",
+    "recipe": "EF-MELD",
+    "witness": {
+     "type": "K",
+     "key": "stack",
+     "card": "Gisela, the Broken Blade"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -1827,18 +2003,26 @@
   "EF-CONTROL": {
    "bg": "BG-154",
    "name": "Gain or exchange control of a permanent or spell",
-   "representative": "Expropriate",
-   "reason": "Lab corpus card; 6 groups; mana value 9",
+   "representative": "Act of Treason",
+   "reason": "the recipe's card",
    "spotChecks": [
     "Vislor Turlough",
     "Spreading Insurrection"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-3",
+    "recipe": "EF-CONTROL",
+    "witness": {
+     "type": "F",
+     "key": "states:borrowed",
+     "card": "Hill Giant",
+     "seats": [
+      1,
+      2
+     ]
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -1851,7 +2035,7 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": " The recipe plays Act of Treason (picked: Expropriate)."
   },
   "EF-CONTROL-PLAYER": {
    "bg": "BG-155",
@@ -1863,11 +2047,15 @@
     "Secret of Bloodbending"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-3",
+    "recipe": "EF-CONTROL-PLAYER",
+    "witness": {
+     "type": "K",
+     "key": "stack+targets",
+     "card": "Mindslaver"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -1885,18 +2073,26 @@
   "EF-ATTACH": {
    "bg": "BG-156",
    "name": "Attach or unattach an Aura or Equipment by an effect",
-   "representative": "Sting, Bilbo's Sword",
-   "reason": "Lab corpus card; 10 groups; mana value 2",
+   "representative": "Brass Squire",
+   "reason": "the recipe's card",
    "spotChecks": [
     "Inventory Management",
     "Breath of Fury"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-3",
+    "recipe": "EF-ATTACH",
+    "witness": {
+     "type": "F",
+     "key": "attachedTo",
+     "card": "Bonesplitter",
+     "seats": [
+      1,
+      2
+     ]
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -1909,22 +2105,22 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": " The recipe plays Brass Squire (picked: Sting, Bilbo's Sword)."
   },
   "EF-TURNS": {
    "bg": "BG-157",
    "name": "Extra or skipped turns, phases and steps; end the turn",
-   "representative": "Time Stop",
-   "reason": "Lab corpus card; 2 groups; mana value 6",
+   "representative": "Time Warp",
+   "reason": "the recipe's card",
    "spotChecks": [
     "Overpowering Attack",
     "Molten Firebird"
    ],
    "machine": {
     "status": "PASS",
-    "source": "local",
-    "lab": "players",
-    "recipe": null,
+    "source": "lab-recipe",
+    "lab": "groups-3",
+    "recipe": "EF-TURNS",
     "witness": {
      "type": "R",
      "key": "EXTRA_TURN",
@@ -1942,23 +2138,27 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": " The recipe plays Time Warp (picked: Time Stop)."
   },
   "EF-COMBAT-CHANGE": {
    "bg": "BG-158",
    "name": "Change combat after it is declared (remove from combat, new blocker, becomes blocked)",
-   "representative": "Fog Patch",
-   "reason": "no Lab corpus card; 2 groups; mana value 2",
+   "representative": "Reconnaissance",
+   "reason": "the recipe's card",
    "spotChecks": [
     "Choking Vines",
     "Portal Manipulator"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-3",
+    "recipe": "EF-COMBAT-CHANGE",
+    "witness": {
+     "type": "K",
+     "key": "stack+targets",
+     "card": "Reconnaissance"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -1971,23 +2171,27 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": " The recipe plays Reconnaissance (picked: Fog Patch)."
   },
   "EF-MUST-BLOCK": {
    "bg": "BG-159",
    "name": "A creature must block or be blocked this turn",
-   "representative": "Maraleaf Rider",
-   "reason": "no Lab corpus card; 4 groups; mana value 2",
+   "representative": "Hunt Down",
+   "reason": "the recipe's card",
    "spotChecks": [
     "Sisters of Stone Death",
     "Burning-Tree Bloodscale"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-3",
+    "recipe": "EF-MUST-BLOCK",
+    "witness": {
+     "type": "K",
+     "key": "stack+targets",
+     "card": "Hunt Down"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -2000,23 +2204,27 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": " The recipe plays Hunt Down (picked: Maraleaf Rider)."
   },
   "EF-MANA-FIXED": {
    "bg": "BG-160",
    "name": "Add a fixed kind of mana",
-   "representative": "Wastes",
-   "reason": "Lab corpus card; 3 groups; mana value 0",
+   "representative": "Dark Ritual",
+   "reason": "the recipe's card",
    "spotChecks": [
     "Memorial to War",
     "Hengegate Pathway"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-3",
+    "recipe": "EF-MANA-FIXED",
+    "witness": {
+     "type": "K",
+     "key": "stack",
+     "card": "Dark Ritual"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -2029,22 +2237,22 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": " The recipe plays Dark Ritual (picked: Wastes)."
   },
   "EF-MANA-CHOICE": {
    "bg": "BG-161",
    "name": "Add mana of a chosen colour or combination",
-   "representative": "Chromatic Sphere",
-   "reason": "Lab corpus card; 6 groups; mana value 1",
+   "representative": "Manamorphose",
+   "reason": "the recipe's card",
    "spotChecks": [
     "Tanglepool Bridge",
     "Haven of the Spirit Dragon"
    ],
    "machine": {
     "status": "PASS",
-    "source": "local",
-    "lab": "cost-kinds",
-    "recipe": null,
+    "source": "lab-recipe",
+    "lab": "groups-3",
+    "recipe": "EF-MANA-CHOICE",
     "witness": {
      "type": "Q",
      "key": "specifyManaCombo",
@@ -2062,7 +2270,7 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": " The recipe plays Manamorphose (picked: Chromatic Sphere)."
   },
   "EF-MANA-OTHER": {
    "bg": "BG-162",
@@ -2074,11 +2282,15 @@
     "Quirion Explorer"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-3",
+    "recipe": "EF-MANA-OTHER",
+    "witness": {
+     "type": "Q",
+     "key": "chooseColor",
+     "card": "-"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -2096,18 +2308,22 @@
   "EF-GAME-END": {
    "bg": "BG-163",
    "name": "A player wins or loses the game by an effect; a draw",
-   "representative": "Laboratory Maniac",
-   "reason": "Lab corpus card; 3 groups; mana value 3",
+   "representative": "Phage the Untouchable",
+   "reason": "the recipe's card",
    "spotChecks": [
     "Halo Fountain",
     "Near-Death Experience"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-3",
+    "recipe": "EF-GAME-END",
+    "witness": {
+     "type": "K",
+     "key": "stack",
+     "card": "Phage the Untouchable"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -2120,7 +2336,7 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": " The recipe plays Phage the Untouchable (picked: Laboratory Maniac)."
   },
   "EF-RESTART": {
    "bg": "BG-164",
@@ -2132,11 +2348,15 @@
     "AWOL"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-3",
+    "recipe": "EF-RESTART",
+    "witness": {
+     "type": "K",
+     "key": "stack",
+     "card": "Karn Liberated"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -2161,11 +2381,15 @@
     "Crown-Hunter Hireling"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-3",
+    "recipe": "EF-MONARCH",
+    "witness": {
+     "type": "K",
+     "key": "stack",
+     "card": "Palace Jailer"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -2190,11 +2414,15 @@
     "Explore the Underdark"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-3",
+    "recipe": "EF-INITIATIVE",
+    "witness": {
+     "type": "R",
+     "key": "SEARCH",
+     "card": "Undercity"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -2220,9 +2448,9 @@
    ],
    "machine": {
     "status": "PASS",
-    "source": "local",
-    "lab": "tracked-state",
-    "recipe": null,
+    "source": "lab-recipe",
+    "lab": "groups-3",
+    "recipe": "EF-RING",
     "witness": {
      "type": "Q",
      "key": "chooseSingleEntityForEffect",
@@ -2245,18 +2473,22 @@
   "EF-DAYNIGHT": {
    "bg": "BG-168",
    "name": "Day and night",
-   "representative": "Celestus Sanctifier",
-   "reason": "no Lab corpus card; 5 groups; mana value 3",
+   "representative": "Brimstone Vandal",
+   "reason": "the recipe's card",
    "spotChecks": [
     "Into the Night",
     "Obsessive Astronomer"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-3",
+    "recipe": "EF-DAYNIGHT",
+    "witness": {
+     "type": "K",
+     "key": "stack",
+     "card": "Brimstone Vandal"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -2269,7 +2501,7 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": " The recipe plays Brimstone Vandal (picked: Celestus Sanctifier)."
   },
   "EF-SPEED": {
    "bg": "BG-169",
@@ -2303,17 +2535,17 @@
   "EF-VENTURE": {
    "bg": "BG-170",
    "name": "Venture into the dungeon: choose a dungeon, then the next room",
-   "representative": "Nadaar, Selfless Paladin",
-   "reason": "Lab corpus card; 6 groups; mana value 3",
+   "representative": "Fates' Reversal",
+   "reason": "the recipe's card",
    "spotChecks": [
     "Ellywick Tumblestrum",
     "Clattering Skeletons"
    ],
    "machine": {
     "status": "PASS",
-    "source": "local",
-    "lab": "players",
-    "recipe": null,
+    "source": "lab-recipe",
+    "lab": "groups-3",
+    "recipe": "EF-VENTURE",
     "witness": {
      "type": "Q",
      "key": "chooseSingleCardFace",
@@ -2331,7 +2563,7 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": " The recipe plays Fates' Reversal (picked: Nadaar, Selfless Paladin)."
   }
  }
 }

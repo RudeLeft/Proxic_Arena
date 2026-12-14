@@ -2,19 +2,121 @@
  "batch": 3,
  "recipes": [
   {
-   "group": "EF-SCRY",
-   "card": "Opt",
+   "group": "EF-DRAW",
+   "card": "Divination",
    "seat1": {
     "hand": [
-     "Opt"
+     "Divination"
     ],
     "battlefield": [
+     "Island",
+     "Island",
      "Island"
     ]
    },
    "steps": [
     {
-     "cast": "Opt"
+     "custom": "playFirst"
+    },
+    {
+     "cast": "Divination"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "custom": "expect",
+     "check": [
+      {
+       "player": 1,
+       "libraryCount": 48
+      }
+     ]
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "stack": "stack"
+   },
+   "notes": "Two cards drawn: seat 1's library 50 -> 48 on both seats' boards (expect); the stack entry is the witness."
+  },
+  {
+   "group": "EF-DISCARD-CHOOSE",
+   "card": "Mind Rot",
+   "seat1": {
+    "hand": [
+     "Mind Rot"
+    ],
+    "battlefield": [
+     "Swamp",
+     "Swamp",
+     "Swamp"
+    ],
+    "fill": "Swamp"
+   },
+   "seat2": {
+    "fill": "Plains"
+   },
+   "steps": [
+    {
+     "custom": "playFirst"
+    },
+    {
+     "cast": "Mind Rot"
+    },
+    {
+     "target": "opponent"
+    },
+    {
+     "shoot": "question",
+     "seat": 2
+    },
+    {
+     "answer": "first",
+     "seat": 2
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "question": "chooseEntitiesForEffect",
+    "report": "DISCARD"
+   },
+   "notes": "The discarding player (seat 2) is asked which two to discard."
+  },
+  {
+   "group": "EF-DISCARD-LOOK",
+   "card": "Duress",
+   "seat1": {
+    "hand": [
+     "Duress"
+    ],
+    "battlefield": [
+     "Swamp"
+    ],
+    "fill": "Swamp"
+   },
+   "seat2": {
+    "hand": [
+     "Lightning Bolt"
+    ],
+    "fill": "Mountain"
+   },
+   "steps": [
+    {
+     "custom": "playFirst"
+    },
+    {
+     "cast": "Duress"
+    },
+    {
+     "target": "opponent"
     },
     {
      "shoot": "question"
@@ -30,11 +132,3204 @@
     }
    ],
    "witness": {
-    "question": "willPutCardOnTop",
+    "question": "chooseEntitiesForEffect",
+    "report": "LOOK_HAND"
+   },
+   "notes": "Seat 1 sees seat 2's hand and picks the Lightning Bolt; seat 2 is never asked."
+  },
+  {
+   "group": "EF-DISCARD-RANDOM",
+   "card": "Burning Inquiry",
+   "seat1": {
+    "hand": [
+     "Burning Inquiry"
+    ],
+    "battlefield": [
+     "Mountain"
+    ],
+    "fill": "Mountain"
+   },
+   "steps": [
+    {
+     "custom": "playFirst"
+    },
+    {
+     "cast": "Burning Inquiry"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "report": "DISCARD"
+   }
+  },
+  {
+   "group": "EF-DISCARD-ALL",
+   "card": "One with Nothing",
+   "seat1": {
+    "hand": [
+     "One with Nothing"
+    ],
+    "battlefield": [
+     "Swamp"
+    ],
+    "fill": "Swamp"
+   },
+   "steps": [
+    {
+     "custom": "playFirst"
+    },
+    {
+     "cast": "One with Nothing"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "custom": "expect",
+     "check": [
+      {
+       "player": 1,
+       "handCount": 0
+      }
+     ]
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "report": "DISCARD"
+   }
+  },
+  {
+   "group": "EF-DISCARD-UNLESS",
+   "card": "Thirst for Knowledge",
+   "seat1": {
+    "hand": [
+     "Thirst for Knowledge"
+    ],
+    "battlefield": [
+     "Island",
+     "Island",
+     "Island"
+    ]
+   },
+   "steps": [
+    {
+     "custom": "playFirst"
+    },
+    {
+     "cast": "Thirst for Knowledge"
+    },
+    {
+     "shoot": "question"
+    },
+    {
+     "answer": "first"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "question": "chooseCardsToDiscardUnlessType",
+    "report": "DISCARD"
+   }
+  },
+  {
+   "group": "EF-MILL",
+   "card": "Thought Scour",
+   "seat1": {
+    "hand": [
+     "Thought Scour"
+    ],
+    "battlefield": [
+     "Island"
+    ]
+   },
+   "seat2": {
+    "fill": "Plains"
+   },
+   "steps": [
+    {
+     "custom": "playFirst"
+    },
+    {
+     "cast": "Thought Scour"
+    },
+    {
+     "target": "opponent"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "report": "MILL"
+   }
+  },
+  {
+   "group": "EF-LOOK-TOP",
+   "card": "Impulse",
+   "seat1": {
+    "hand": [
+     "Impulse"
+    ],
+    "top": [
+     "Opt",
+     "Divination",
+     "Mind Bend",
+     "Ponder"
+    ],
+    "battlefield": [
+     "Island",
+     "Island"
+    ]
+   },
+   "steps": [
+    {
+     "custom": "playFirst"
+    },
+    {
+     "cast": "Impulse"
+    },
+    {
+     "shoot": "question"
+    },
+    {
+     "answer": "first"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "question": "chooseEntitiesForEffect",
+    "hidden": "seat2"
+   }
+  },
+  {
+   "group": "EF-DIG-UNTIL",
+   "card": "Abundant Harvest",
+   "seat1": {
+    "hand": [
+     "Abundant Harvest"
+    ],
+    "top": [
+     "Forest",
+     "Forest",
+     "Giant Growth"
+    ],
+    "battlefield": [
+     "Forest"
+    ],
+    "fill": "Forest"
+   },
+   "steps": [
+    {
+     "custom": "playFirst"
+    },
+    {
+     "cast": "Abundant Harvest"
+    },
+    {
+     "shoot": "question"
+    },
+    {
+     "answer": "first"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "question": "chooseSpellAbilitiesForEffect"
+   }
+  },
+  {
+   "group": "EF-SCRY",
+   "card": "Preordain",
+   "seat1": {
+    "hand": [
+     "Preordain"
+    ],
+    "top": [
+     "Opt",
+     "Divination",
+     "Ponder"
+    ],
+    "battlefield": [
+     "Island"
+    ]
+   },
+   "steps": [
+    {
+     "custom": "playFirst"
+    },
+    {
+     "cast": "Preordain"
+    },
+    {
+     "shoot": "scry2-question"
+    },
+    {
+     "answer": "first"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "scry2-after"
+    }
+   ],
+   "witness": {
+    "question": "arrangeForScry",
     "report": "SCRY",
     "hidden": "seat2"
    },
-   "notes": "Gate 9 Batch 0 sample. Scry 1 is Forge's willPutCardOnTop, not arrangeForScry (the group's screen column names the scry-2 question): the batch adds a scry-2 card (Preordain)."
+   "notes": "Scry 2 (Preordain) asks arrangeForScry, the group's named window; the Batch 0 sample's Opt (scry 1) asks willPutCardOnTop. The sample's shots stay beside these."
+  },
+  {
+   "group": "EF-SURVEIL",
+   "card": "Consider",
+   "seat1": {
+    "hand": [
+     "Consider"
+    ],
+    "top": [
+     "Opt"
+    ],
+    "battlefield": [
+     "Island"
+    ]
+   },
+   "steps": [
+    {
+     "custom": "playFirst"
+    },
+    {
+     "cast": "Consider"
+    },
+    {
+     "shoot": "question"
+    },
+    {
+     "answer": "first"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "question": "arrangeForSurveil",
+    "report": "SURVEIL",
+    "hidden": "seat2"
+   }
+  },
+  {
+   "group": "EF-REORDER",
+   "card": "Ponder",
+   "seat1": {
+    "hand": [
+     "Ponder"
+    ],
+    "top": [
+     "Opt",
+     "Divination",
+     "Preordain"
+    ],
+    "battlefield": [
+     "Island"
+    ]
+   },
+   "steps": [
+    {
+     "custom": "playFirst"
+    },
+    {
+     "cast": "Ponder"
+    },
+    {
+     "shoot": "question"
+    },
+    {
+     "answer": "first"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "question": "orderMoveToZoneList",
+    "hidden": "seat2"
+   }
+  },
+  {
+   "group": "EF-REVEAL",
+   "card": "Armored Kincaller",
+   "seat1": {
+    "hand": [
+     "Armored Kincaller",
+     "Armored Kincaller"
+    ],
+    "battlefield": [
+     "Forest",
+     "Forest",
+     "Forest",
+     "Forest"
+    ],
+    "fill": "Forest"
+   },
+   "steps": [
+    {
+     "custom": "playFirst"
+    },
+    {
+     "cast": "Armored Kincaller"
+    },
+    {
+     "shoot": "question"
+    },
+    {
+     "answer": "first"
+    },
+    {
+     "shoot": "revealed",
+     "seat": 2
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "question": "chooseCardsToRevealFromHand"
+   },
+   "notes": "Seat 1 reveals the second Kincaller from hand; seat 2 sees the revealed card."
+  },
+  {
+   "group": "EF-SHUFFLE",
+   "card": "Elixir of Immortality",
+   "seat1": {
+    "battlefield": [
+     "Elixir of Immortality",
+     "Island",
+     "Island"
+    ]
+   },
+   "steps": [
+    {
+     "custom": "playFirst"
+    },
+    {
+     "activate": "Elixir of Immortality"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "custom": "expect",
+     "check": [
+      {
+       "absent": "Elixir of Immortality",
+       "zone": "battlefield"
+      },
+      {
+       "player": 1,
+       "life": 25
+      }
+     ]
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "stack": "stack"
+   },
+   "notes": "Elixir and the graveyard shuffled into the library (Elixir gone from the table, life 25); the shuffle itself shows as the library card count."
+  },
+  {
+   "group": "EF-SEARCH",
+   "card": "Demonic Tutor",
+   "seat1": {
+    "hand": [
+     "Demonic Tutor"
+    ],
+    "battlefield": [
+     "Swamp",
+     "Swamp"
+    ],
+    "fill": "Swamp"
+   },
+   "steps": [
+    {
+     "custom": "playFirst"
+    },
+    {
+     "cast": "Demonic Tutor"
+    },
+    {
+     "shoot": "question"
+    },
+    {
+     "answer": "first"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "question": "chooseSingleEntityForEffect",
+    "report": "SEARCH",
+    "hidden": "seat2"
+   }
+  },
+  {
+   "group": "EF-TOKEN",
+   "card": "Raise the Alarm",
+   "seat1": {
+    "hand": [
+     "Raise the Alarm"
+    ],
+    "battlefield": [
+     "Plains",
+     "Plains"
+    ],
+    "fill": "Plains"
+   },
+   "steps": [
+    {
+     "custom": "playFirst"
+    },
+    {
+     "cast": "Raise the Alarm"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "field": "token",
+    "card": "Soldier Token"
+   }
+  },
+  {
+   "group": "EF-COPY-PERM",
+   "card": "Cackling Counterpart",
+   "seat1": {
+    "hand": [
+     "Cackling Counterpart"
+    ],
+    "battlefield": [
+     "Grizzly Bears",
+     "Island",
+     "Island",
+     "Island"
+    ]
+   },
+   "steps": [
+    {
+     "custom": "playFirst"
+    },
+    {
+     "cast": "Cackling Counterpart"
+    },
+    {
+     "target": "Grizzly Bears"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "field": "copy",
+    "card": "Grizzly Bears"
+   }
+  },
+  {
+   "group": "EF-CLONE",
+   "card": "Clone",
+   "seat1": {
+    "hand": [
+     "Clone"
+    ],
+    "battlefield": [
+     "Island",
+     "Island",
+     "Island",
+     "Island"
+    ]
+   },
+   "seat2": {
+    "battlefield": [
+     "Hill Giant"
+    ],
+    "fill": "Mountain"
+   },
+   "steps": [
+    {
+     "custom": "playFirst"
+    },
+    {
+     "cast": "Clone"
+    },
+    {
+     "shoot": "question"
+    },
+    {
+     "answer": "Hill Giant"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "question": "chooseSingleEntityForEffect"
+   }
+  },
+  {
+   "group": "EF-COPY-SPELL",
+   "card": "Twincast",
+   "seat1": {
+    "hand": [
+     "Lightning Bolt",
+     "Twincast"
+    ],
+    "battlefield": [
+     "Mountain",
+     "Island",
+     "Island"
+    ]
+   },
+   "steps": [
+    {
+     "custom": "playFirst"
+    },
+    {
+     "cast": "Lightning Bolt"
+    },
+    {
+     "target": "opponent"
+    },
+    {
+     "cast": "Twincast"
+    },
+    {
+     "target": "Lightning Bolt"
+    },
+    {
+     "shoot": "question"
+    },
+    {
+     "answer": "Bob"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "custom": "expect",
+     "check": [
+      {
+       "player": 2,
+       "life": 14
+      }
+     ]
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "stack": "stack+targets"
+   },
+   "notes": "Twincast copies seat 1's Bolt (may choose new targets); both hit: seat 2 at 14."
+  },
+  {
+   "group": "EF-COUNTERSPELL",
+   "card": "Counterspell",
+   "seat1": {
+    "hand": [
+     "Lightning Bolt"
+    ],
+    "battlefield": [
+     "Mountain"
+    ],
+    "fill": "Mountain"
+   },
+   "seat2": {
+    "hand": [
+     "Counterspell"
+    ],
+    "battlefield": [
+     "Island",
+     "Island"
+    ]
+   },
+   "steps": [
+    {
+     "custom": "playFirst"
+    },
+    {
+     "cast": "Lightning Bolt"
+    },
+    {
+     "target": "opponent"
+    },
+    {
+     "cast": "Counterspell",
+     "seat": 2
+    },
+    {
+     "target": "Lightning Bolt",
+     "seat": 2
+    },
+    {
+     "shoot": "countering"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "custom": "expect",
+     "check": [
+      {
+       "player": 2,
+       "life": 20
+      },
+      {
+       "card": "Lightning Bolt",
+       "zone": "graveyard"
+      }
+     ]
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "stack": "stack+targets",
+    "card": "Counterspell"
+   }
+  },
+  {
+   "group": "EF-RETARGET",
+   "card": "Spellskite",
+   "seat1": {
+    "hand": [
+     "Lightning Bolt"
+    ],
+    "battlefield": [
+     "Mountain"
+    ],
+    "fill": "Mountain"
+   },
+   "seat2": {
+    "battlefield": [
+     "Spellskite",
+     "Island"
+    ]
+   },
+   "steps": [
+    {
+     "custom": "playFirst"
+    },
+    {
+     "cast": "Lightning Bolt"
+    },
+    {
+     "target": "opponent"
+    },
+    {
+     "activate": "Spellskite",
+     "seat": 2
+    },
+    {
+     "target": "Lightning Bolt",
+     "seat": 2
+    },
+    {
+     "shoot": "aimed"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "question": "chooseTarget",
+    "card": "Spellskite"
+   },
+   "notes": "Seat 2's Spellskite takes seat 1's Bolt; seat 1 (the Bolt's controller) is told."
+  },
+  {
+   "group": "EF-PLAY",
+   "card": "Invoke Calamity",
+   "seat1": {
+    "hand": [
+     "Lightning Bolt",
+     "Invoke Calamity"
+    ],
+    "battlefield": [
+     "Mountain",
+     "Mountain",
+     "Mountain",
+     "Mountain",
+     "Mountain",
+     "Mountain"
+    ],
+    "fill": "Mountain"
+   },
+   "steps": [
+    {
+     "custom": "playFirst"
+    },
+    {
+     "cast": "Lightning Bolt"
+    },
+    {
+     "target": "opponent"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "cast": "Invoke Calamity"
+    },
+    {
+     "shoot": "question"
+    },
+    {
+     "answer": "first"
+    },
+    {
+     "target": "opponent"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "custom": "expect",
+     "check": [
+      {
+       "player": 2,
+       "life": 14
+      }
+     ]
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "question": "chooseSingleEntityForEffect"
+   },
+   "notes": "The Bolt cast again from the graveyard for free: seat 2 at 14."
+  },
+  {
+   "group": "EF-EFFECT",
+   "card": "Angel's Grace",
+   "seat1": {
+    "hand": [
+     "Angel's Grace"
+    ],
+    "battlefield": [
+     "Plains"
+    ],
+    "fill": "Plains"
+   },
+   "steps": [
+    {
+     "custom": "playFirst"
+    },
+    {
+     "cast": "Angel's Grace"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "player": "state:cantLose"
+   },
+   "notes": "The lasting effect sits in seat 1's command words on both boards (expect)."
+  },
+  {
+   "group": "EF-DELAYED",
+   "card": "Blessed Wine",
+   "seat1": {
+    "hand": [
+     "Blessed Wine"
+    ],
+    "battlefield": [
+     "Plains",
+     "Plains"
+    ],
+    "fill": "Plains"
+   },
+   "maxTurn": 4,
+   "steps": [
+    {
+     "custom": "playFirst"
+    },
+    {
+     "cast": "Blessed Wine"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "custom": "expect",
+     "check": [
+      {
+       "stack": "Blessed Wine",
+       "turnAtLeast": 2
+      }
+     ]
+    },
+    {
+     "shoot": "trigger"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "stack": "stack"
+   },
+   "notes": "The delayed draw goes on the stack at the next turn's upkeep (turn 2): shown then, not before."
+  },
+  {
+   "group": "EF-REFLEXIVE",
+   "card": "Hypothesizzle",
+   "seat1": {
+    "hand": [
+     "Hypothesizzle",
+     "Lightning Bolt"
+    ],
+    "battlefield": [
+     "Island",
+     "Island",
+     "Island",
+     "Mountain",
+     "Mountain"
+    ]
+   },
+   "seat2": {
+    "battlefield": [
+     "Hill Giant"
+    ],
+    "fill": "Mountain"
+   },
+   "steps": [
+    {
+     "custom": "playFirst"
+    },
+    {
+     "cast": "Hypothesizzle"
+    },
+    {
+     "answer": "Lightning Bolt"
+    },
+    {
+     "target": "Hill Giant"
+    },
+    {
+     "shoot": "trigger"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "custom": "expect",
+     "check": [
+      {
+       "absent": "Hill Giant",
+       "zone": "battlefield"
+      }
+     ]
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "stack": "stack+targets"
+   },
+   "notes": "Discard the Bolt; 'when you do' aims 4 damage at Hill Giant (the trigger with its target is the witness)."
+  },
+  {
+   "group": "EF-COUNTERS-PUT",
+   "card": "Harnessed Lightning",
+   "seat1": {
+    "hand": [
+     "Harnessed Lightning"
+    ],
+    "battlefield": [
+     "Mountain",
+     "Mountain"
+    ],
+    "fill": "Mountain"
+   },
+   "seat2": {
+    "battlefield": [
+     "Hill Giant"
+    ],
+    "fill": "Mountain"
+   },
+   "steps": [
+    {
+     "custom": "playFirst"
+    },
+    {
+     "cast": "Harnessed Lightning"
+    },
+    {
+     "target": "Hill Giant"
+    },
+    {
+     "shoot": "question"
+    },
+    {
+     "answer": "last"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "question": "chooseNumber"
+   },
+   "notes": "Three energy counters on seat 1, then how many to pay (up to)."
+  },
+  {
+   "group": "EF-COUNTERS-ALL",
+   "card": "Basri's Solidarity",
+   "seat1": {
+    "hand": [
+     "Basri's Solidarity"
+    ],
+    "battlefield": [
+     "Grizzly Bears",
+     "Savannah Lions",
+     "Plains",
+     "Plains"
+    ],
+    "fill": "Plains"
+   },
+   "steps": [
+    {
+     "custom": "playFirst"
+    },
+    {
+     "cast": "Basri's Solidarity"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "field": "counters:P1P1",
+    "card": "Grizzly Bears"
+   }
+  },
+  {
+   "group": "EF-COUNTERS-REMOVE",
+   "card": "Price of Betrayal",
+   "seat1": {
+    "hand": [
+     "Servant of the Scale",
+     "Price of Betrayal"
+    ],
+    "battlefield": [
+     "Forest",
+     "Swamp"
+    ],
+    "fill": "Swamp"
+   },
+   "steps": [
+    {
+     "custom": "playFirst"
+    },
+    {
+     "cast": "Servant of the Scale"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "cast": "Price of Betrayal"
+    },
+    {
+     "target": "Servant of the Scale"
+    },
+    {
+     "shoot": "question"
+    },
+    {
+     "answer": "last"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "custom": "expect",
+     "check": [
+      {
+       "absent": "Servant of the Scale"
+      },
+      {
+       "card": "Servant of the Scale",
+       "zone": "graveyard"
+      }
+     ]
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "question": "chooseNumber"
+   }
+  },
+  {
+   "group": "EF-COUNTERS-MOVE",
+   "card": "Fate Transfer",
+   "seat1": {
+    "hand": [
+     "Servant of the Scale",
+     "Fate Transfer"
+    ],
+    "battlefield": [
+     "Grizzly Bears",
+     "Forest",
+     "Island",
+     "Island"
+    ]
+   },
+   "steps": [
+    {
+     "custom": "playFirst"
+    },
+    {
+     "cast": "Servant of the Scale"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "cast": "Fate Transfer"
+    },
+    {
+     "target": "Servant of the Scale"
+    },
+    {
+     "target": "Grizzly Bears"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "field": "counters:P1P1",
+    "card": "Grizzly Bears"
+   }
+  },
+  {
+   "group": "EF-COUNTERS-MULTIPLY",
+   "card": "Invigorating Surge",
+   "seat1": {
+    "hand": [
+     "Invigorating Surge"
+    ],
+    "battlefield": [
+     "Grizzly Bears",
+     "Forest",
+     "Forest",
+     "Forest"
+    ],
+    "fill": "Forest"
+   },
+   "steps": [
+    {
+     "custom": "playFirst"
+    },
+    {
+     "cast": "Invigorating Surge"
+    },
+    {
+     "target": "Grizzly Bears"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "custom": "expect",
+     "check": [
+      {
+       "card": "Grizzly Bears",
+       "power": 4
+      }
+     ]
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "field": "counters:P1P1",
+    "card": "Grizzly Bears"
+   },
+   "notes": "One +1/+1 counter, then doubled: two, a 4/4."
+  },
+  {
+   "group": "EF-PROLIFERATE",
+   "card": "Grim Affliction",
+   "seat1": {
+    "hand": [
+     "Grim Affliction"
+    ],
+    "battlefield": [
+     "Swamp",
+     "Swamp",
+     "Swamp"
+    ],
+    "fill": "Swamp"
+   },
+   "seat2": {
+    "battlefield": [
+     "Hill Giant"
+    ],
+    "fill": "Mountain"
+   },
+   "steps": [
+    {
+     "custom": "playFirst"
+    },
+    {
+     "cast": "Grim Affliction"
+    },
+    {
+     "target": "Hill Giant"
+    },
+    {
+     "shoot": "question"
+    },
+    {
+     "answer": "first"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "question": "chooseEntitiesForEffect"
+   }
+  },
+  {
+   "group": "EF-TIMETRAVEL",
+   "card": "All of History, All at Once",
+   "seat1": {
+    "hand": [
+     "Chronozoa",
+     "All of History, All at Once"
+    ],
+    "battlefield": [
+     "Island",
+     "Island",
+     "Island",
+     "Island",
+     "Island",
+     "Island",
+     "Island",
+     "Island"
+    ]
+   },
+   "steps": [
+    {
+     "custom": "playFirst"
+    },
+    {
+     "cast": "Chronozoa"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "cast": "All of History, All at Once"
+    },
+    {
+     "shoot": "question"
+    },
+    {
+     "answer": "first"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "question": "chooseEntitiesForEffect"
+   },
+   "notes": "Chronozoa enters with three time counters; time travel picks it, then add or remove."
+  },
+  {
+   "group": "EF-DAMAGE",
+   "card": "Lightning Bolt",
+   "seat1": {
+    "hand": [
+     "Lightning Bolt"
+    ],
+    "battlefield": [
+     "Mountain"
+    ],
+    "fill": "Mountain"
+   },
+   "steps": [
+    {
+     "custom": "playFirst"
+    },
+    {
+     "cast": "Lightning Bolt"
+    },
+    {
+     "target": "opponent"
+    },
+    {
+     "shoot": "aimed"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "custom": "expect",
+     "check": [
+      {
+       "player": 2,
+       "life": 17
+      }
+     ]
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "stack": "stack+targets"
+   }
+  },
+  {
+   "group": "EF-DAMAGE-ALL",
+   "card": "Pyroclasm",
+   "seat1": {
+    "hand": [
+     "Pyroclasm"
+    ],
+    "battlefield": [
+     "Mountain",
+     "Mountain"
+    ],
+    "fill": "Mountain"
+   },
+   "seat2": {
+    "battlefield": [
+     "Hill Giant"
+    ],
+    "fill": "Mountain"
+   },
+   "steps": [
+    {
+     "custom": "playFirst"
+    },
+    {
+     "cast": "Pyroclasm"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "custom": "expect",
+     "check": [
+      {
+       "card": "Hill Giant",
+       "damage": 2
+      }
+     ]
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "stack": "stack"
+   }
+  },
+  {
+   "group": "EF-FIGHT",
+   "card": "Prey Upon",
+   "seat1": {
+    "hand": [
+     "Prey Upon"
+    ],
+    "battlefield": [
+     "Hill Giant",
+     "Forest"
+    ],
+    "fill": "Forest"
+   },
+   "seat2": {
+    "battlefield": [
+     "Grizzly Bears"
+    ],
+    "fill": "Forest"
+   },
+   "steps": [
+    {
+     "custom": "playFirst"
+    },
+    {
+     "cast": "Prey Upon"
+    },
+    {
+     "target": "Hill Giant"
+    },
+    {
+     "target": "Grizzly Bears"
+    },
+    {
+     "shoot": "aimed"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "custom": "expect",
+     "check": [
+      {
+       "card": "Hill Giant",
+       "damage": 2
+      },
+      {
+       "absent": "Grizzly Bears"
+      }
+     ]
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "stack": "stack+targets"
+   }
+  },
+  {
+   "group": "EF-PREVENT",
+   "card": "Healing Salve",
+   "seat1": {
+    "hand": [
+     "Healing Salve"
+    ],
+    "battlefield": [
+     "Grizzly Bears",
+     "Plains"
+    ],
+    "fill": "Plains"
+   },
+   "steps": [
+    {
+     "custom": "playFirst"
+    },
+    {
+     "cast": "Healing Salve"
+    },
+    {
+     "answer": "Prevent"
+    },
+    {
+     "target": "Grizzly Bears"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "custom": "expect",
+     "check": [
+      {
+       "card": "Grizzly Bears",
+       "has": "preventNext"
+      }
+     ]
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "stack": "stack+targets"
+   },
+   "notes": "The prevent-3 mode on Grizzly Bears: its preventNext shield on both boards."
+  },
+  {
+   "group": "EF-REGEN",
+   "card": "River Boa",
+   "seat1": {
+    "battlefield": [
+     "River Boa",
+     "Forest"
+    ],
+    "fill": "Forest"
+   },
+   "steps": [
+    {
+     "custom": "playFirst"
+    },
+    {
+     "activate": "River Boa"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "field": "shields",
+    "card": "River Boa"
+   }
+  },
+  {
+   "group": "EF-LIFE-GAIN",
+   "card": "Revitalize",
+   "seat1": {
+    "hand": [
+     "Revitalize"
+    ],
+    "battlefield": [
+     "Plains",
+     "Plains"
+    ],
+    "fill": "Plains"
+   },
+   "steps": [
+    {
+     "custom": "playFirst"
+    },
+    {
+     "cast": "Revitalize"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "custom": "expect",
+     "check": [
+      {
+       "player": 1,
+       "life": 23
+      }
+     ]
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "stack": "stack"
+   }
+  },
+  {
+   "group": "EF-LIFE-LOSE",
+   "card": "Bump in the Night",
+   "seat1": {
+    "hand": [
+     "Bump in the Night"
+    ],
+    "battlefield": [
+     "Swamp"
+    ],
+    "fill": "Swamp"
+   },
+   "steps": [
+    {
+     "custom": "playFirst"
+    },
+    {
+     "cast": "Bump in the Night"
+    },
+    {
+     "target": "opponent"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "custom": "expect",
+     "check": [
+      {
+       "player": 2,
+       "life": 17
+      }
+     ]
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "stack": "stack+targets"
+   }
+  },
+  {
+   "group": "EF-LIFE-SET",
+   "card": "Repay in Kind",
+   "seat1": {
+    "hand": [
+     "Lightning Bolt",
+     "Repay in Kind"
+    ],
+    "battlefield": [
+     "Mountain",
+     "Swamp",
+     "Swamp",
+     "Swamp",
+     "Swamp",
+     "Swamp",
+     "Swamp",
+     "Swamp"
+    ],
+    "fill": "Swamp"
+   },
+   "steps": [
+    {
+     "custom": "playFirst"
+    },
+    {
+     "cast": "Lightning Bolt"
+    },
+    {
+     "target": "opponent"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "cast": "Repay in Kind"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "custom": "expect",
+     "check": [
+      {
+       "player": 1,
+       "life": 17
+      }
+     ]
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "stack": "stack"
+   },
+   "notes": "Seat 2 at 17 after a Bolt; Repay in Kind sets every life total to the lowest: seat 1 to 17."
+  },
+  {
+   "group": "EF-POISON",
+   "card": "Prologue to Phyresis",
+   "seat1": {
+    "hand": [
+     "Prologue to Phyresis"
+    ],
+    "battlefield": [
+     "Island",
+     "Island"
+    ]
+   },
+   "steps": [
+    {
+     "custom": "playFirst"
+    },
+    {
+     "cast": "Prologue to Phyresis"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "player": "counter:POISON"
+   }
+  },
+  {
+   "group": "EF-DESTROY",
+   "card": "Murder",
+   "seat1": {
+    "hand": [
+     "Murder"
+    ],
+    "battlefield": [
+     "Swamp",
+     "Swamp",
+     "Swamp"
+    ],
+    "fill": "Swamp"
+   },
+   "seat2": {
+    "battlefield": [
+     "Hill Giant"
+    ],
+    "fill": "Mountain"
+   },
+   "steps": [
+    {
+     "custom": "playFirst"
+    },
+    {
+     "cast": "Murder"
+    },
+    {
+     "target": "Hill Giant"
+    },
+    {
+     "shoot": "aimed"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "custom": "expect",
+     "check": [
+      {
+       "absent": "Hill Giant"
+      },
+      {
+       "card": "Hill Giant",
+       "zone": "graveyard"
+      }
+     ]
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "stack": "stack+targets"
+   }
+  },
+  {
+   "group": "EF-DESTROY-ALL",
+   "card": "Wrath of God",
+   "seat1": {
+    "hand": [
+     "Wrath of God"
+    ],
+    "battlefield": [
+     "Grizzly Bears",
+     "Plains",
+     "Plains",
+     "Plains",
+     "Plains"
+    ],
+    "fill": "Plains"
+   },
+   "seat2": {
+    "battlefield": [
+     "Hill Giant"
+    ],
+    "fill": "Mountain"
+   },
+   "steps": [
+    {
+     "custom": "playFirst"
+    },
+    {
+     "cast": "Wrath of God"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "custom": "expect",
+     "check": [
+      {
+       "absent": "Hill Giant"
+      },
+      {
+       "absent": "Grizzly Bears"
+      }
+     ]
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "stack": "stack"
+   }
+  },
+  {
+   "group": "EF-SAC",
+   "card": "Innocent Blood",
+   "seat1": {
+    "hand": [
+     "Innocent Blood"
+    ],
+    "battlefield": [
+     "Grizzly Bears",
+     "Savannah Lions",
+     "Swamp"
+    ],
+    "fill": "Swamp"
+   },
+   "seat2": {
+    "battlefield": [
+     "Hill Giant"
+    ],
+    "fill": "Mountain"
+   },
+   "steps": [
+    {
+     "custom": "playFirst"
+    },
+    {
+     "cast": "Innocent Blood"
+    },
+    {
+     "shoot": "question"
+    },
+    {
+     "answer": "first"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "question": "choosePermanentsToSacrifice"
+   }
+  },
+  {
+   "group": "EF-SAC-ALL",
+   "card": "All Is Dust",
+   "seat1": {
+    "hand": [
+     "All Is Dust"
+    ],
+    "battlefield": [
+     "Grizzly Bears",
+     "Wastes",
+     "Wastes",
+     "Wastes",
+     "Wastes",
+     "Wastes",
+     "Wastes",
+     "Wastes"
+    ],
+    "fill": "Wastes"
+   },
+   "seat2": {
+    "battlefield": [
+     "Hill Giant"
+    ],
+    "fill": "Mountain"
+   },
+   "steps": [
+    {
+     "custom": "playFirst"
+    },
+    {
+     "cast": "All Is Dust"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "custom": "expect",
+     "check": [
+      {
+       "absent": "Hill Giant"
+      },
+      {
+       "absent": "Grizzly Bears"
+      }
+     ]
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "stack": "stack"
+   }
+  },
+  {
+   "group": "EF-TAP",
+   "card": "Dismal Backwater",
+   "seat1": {
+    "hand": [
+     "Dismal Backwater"
+    ]
+   },
+   "steps": [
+    {
+     "custom": "playFirst"
+    },
+    {
+     "play": "Dismal Backwater"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "field": "tapped",
+    "card": "Dismal Backwater"
+   },
+   "notes": "Enters tapped (and its gain-1 trigger resolves)."
+  },
+  {
+   "group": "EF-TAP-CHOICE",
+   "card": "Twiddle",
+   "seat1": {
+    "hand": [
+     "Twiddle"
+    ],
+    "battlefield": [
+     "Island"
+    ]
+   },
+   "seat2": {
+    "battlefield": [
+     "Hill Giant"
+    ],
+    "fill": "Mountain"
+   },
+   "steps": [
+    {
+     "custom": "playFirst"
+    },
+    {
+     "cast": "Twiddle"
+    },
+    {
+     "target": "Hill Giant"
+    },
+    {
+     "shoot": "question"
+    },
+    {
+     "answer": "Tap"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "question": "chooseBinary"
+   }
+  },
+  {
+   "group": "EF-PHASE-OUT",
+   "card": "Teferi's Protection",
+   "seat1": {
+    "hand": [
+     "Teferi's Protection"
+    ],
+    "battlefield": [
+     "Grizzly Bears",
+     "Plains",
+     "Plains",
+     "Plains"
+    ],
+    "fill": "Plains"
+   },
+   "steps": [
+    {
+     "custom": "playFirst"
+    },
+    {
+     "cast": "Teferi's Protection"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "report": "PHASE"
+   }
+  },
+  {
+   "group": "EF-PUMP",
+   "card": "Giant Growth",
+   "seat1": {
+    "hand": [
+     "Giant Growth"
+    ],
+    "battlefield": [
+     "Grizzly Bears",
+     "Forest"
+    ],
+    "fill": "Forest"
+   },
+   "steps": [
+    {
+     "custom": "playFirst"
+    },
+    {
+     "cast": "Giant Growth"
+    },
+    {
+     "target": "Grizzly Bears"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "custom": "expect",
+     "check": [
+      {
+       "card": "Grizzly Bears",
+       "power": 5
+      }
+     ]
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "stack": "stack+targets"
+   }
+  },
+  {
+   "group": "EF-PUMP-ALL",
+   "card": "Inspired Charge",
+   "seat1": {
+    "hand": [
+     "Inspired Charge"
+    ],
+    "battlefield": [
+     "Grizzly Bears",
+     "Savannah Lions",
+     "Plains",
+     "Plains",
+     "Plains",
+     "Plains"
+    ],
+    "fill": "Plains"
+   },
+   "steps": [
+    {
+     "custom": "playFirst"
+    },
+    {
+     "cast": "Inspired Charge"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "custom": "expect",
+     "check": [
+      {
+       "card": "Grizzly Bears",
+       "power": 4
+      }
+     ]
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "stack": "stack"
+   }
+  },
+  {
+   "group": "EF-DEBUFF",
+   "card": "Canopy Claws",
+   "seat1": {
+    "hand": [
+     "Canopy Claws"
+    ],
+    "battlefield": [
+     "Forest"
+    ],
+    "fill": "Forest"
+   },
+   "seat2": {
+    "battlefield": [
+     "Wind Drake"
+    ]
+   },
+   "steps": [
+    {
+     "custom": "playFirst"
+    },
+    {
+     "cast": "Canopy Claws"
+    },
+    {
+     "target": "Wind Drake"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "custom": "expect",
+     "check": [
+      {
+       "card": "Wind Drake",
+       "lacks": "Flying"
+      }
+     ]
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "stack": "stack+targets"
+   }
+  },
+  {
+   "group": "EF-ANIMATE",
+   "card": "Mutavault",
+   "seat1": {
+    "battlefield": [
+     "Mutavault",
+     "Island"
+    ]
+   },
+   "steps": [
+    {
+     "custom": "playFirst"
+    },
+    {
+     "activate": "Mutavault",
+     "contains": "becomes"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "custom": "expect",
+     "check": [
+      {
+       "card": "Mutavault",
+       "power": 2
+      }
+     ]
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "stack": "stack"
+   }
+  },
+  {
+   "group": "EF-TEXT",
+   "card": "Mind Bend",
+   "seat1": {
+    "hand": [
+     "Mind Bend"
+    ],
+    "battlefield": [
+     "Island"
+    ]
+   },
+   "seat2": {
+    "battlefield": [
+     "Wind Drake"
+    ]
+   },
+   "steps": [
+    {
+     "custom": "playFirst"
+    },
+    {
+     "cast": "Mind Bend"
+    },
+    {
+     "target": "Wind Drake"
+    },
+    {
+     "shoot": "question"
+    },
+    {
+     "answer": "first"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "question": "chooseColor"
+   },
+   "notes": "Mind Bend on a blue card: which colour word replaces 'blue'."
+  },
+  {
+   "group": "EF-PERPETUAL",
+   "card": "Davriel's Withering",
+   "seat1": {
+    "hand": [
+     "Davriel's Withering"
+    ],
+    "battlefield": [
+     "Swamp"
+    ],
+    "fill": "Swamp"
+   },
+   "seat2": {
+    "battlefield": [
+     "Hill Giant"
+    ],
+    "fill": "Mountain"
+   },
+   "steps": [
+    {
+     "custom": "playFirst"
+    },
+    {
+     "cast": "Davriel's Withering"
+    },
+    {
+     "target": "Hill Giant"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "custom": "expect",
+     "check": [
+      {
+       "card": "Hill Giant",
+       "toughness": 1
+      }
+     ]
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "stack": "stack+targets"
+   },
+   "notes": "Machine half only while the perpetual mark is unbuilt (proposed partial-backlog): the 2/1 shows, 'perpetual' does not."
+  },
+  {
+   "group": "EF-TRANSFORM",
+   "card": "Delver of Secrets",
+   "seat1": {
+    "top": [
+     "Opt"
+    ],
+    "battlefield": [
+     "Delver of Secrets"
+    ]
+   },
+   "steps": [
+    {
+     "custom": "playFirst"
+    },
+    {
+     "answer": "first"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "custom": "expect",
+     "check": [
+      {
+       "card": "Insectile Aberration"
+      }
+     ]
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "stack": "stack"
+   },
+   "notes": "Turn 1 upkeep: Delver reveals Opt and transforms."
+  },
+  {
+   "group": "EF-FLIP",
+   "card": "Akki Lavarunner",
+   "seat1": {
+    "battlefield": [
+     "Akki Lavarunner"
+    ],
+    "fill": "Mountain"
+   },
+   "steps": [
+    {
+     "custom": "playFirst"
+    },
+    {
+     "attack": [
+      "Akki Lavarunner"
+     ]
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "custom": "expect",
+     "check": [
+      {
+       "card": "Tok-Tok, Volcano Born"
+      }
+     ]
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "stack": "stack"
+   },
+   "notes": "Damage to seat 2 flips it into Tok-Tok, Volcano Born."
+  },
+  {
+   "group": "EF-FACE-UP",
+   "card": "Skirk Alarmist",
+   "seat1": {
+    "hand": [
+     "Exalted Angel"
+    ],
+    "battlefield": [
+     "Skirk Alarmist",
+     "Plains",
+     "Plains",
+     "Plains"
+    ],
+    "fill": "Plains"
+   },
+   "steps": [
+    {
+     "custom": "playFirst"
+    },
+    {
+     "custom": "castWith",
+     "name": "Exalted Angel",
+     "contains": "face down"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "activate": "Skirk Alarmist"
+    },
+    {
+     "target": "Exalted Angel"
+    },
+    {
+     "shoot": "aimed"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "custom": "expect",
+     "check": [
+      {
+       "card": "Exalted Angel",
+       "faceDown": false
+      }
+     ]
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "stack": "stack+targets"
+   }
+  },
+  {
+   "group": "EF-FACE-DOWN",
+   "card": "Soul Summons",
+   "seat1": {
+    "hand": [
+     "Soul Summons"
+    ],
+    "top": [
+     "Grizzly Bears"
+    ],
+    "battlefield": [
+     "Plains",
+     "Plains"
+    ],
+    "fill": "Plains"
+   },
+   "steps": [
+    {
+     "custom": "playFirst"
+    },
+    {
+     "cast": "Soul Summons"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "stack": "stack"
+   },
+   "notes": "Manifest: a face-down 2/2; seat 2 sees no name."
+  },
+  {
+   "group": "EF-MELD",
+   "card": "Gisela, the Broken Blade",
+   "seat1": {
+    "battlefield": [
+     "Gisela, the Broken Blade",
+     "Bruna, the Fading Light"
+    ],
+    "fill": "Plains"
+   },
+   "steps": [
+    {
+     "custom": "playFirst"
+    },
+    {
+     "custom": "expect",
+     "check": [
+      {
+       "card": "Brisela, Voice of Nightmares"
+      }
+     ]
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "stack": "stack"
+   },
+   "notes": "At seat 1's end step the two meld into Brisela."
+  },
+  {
+   "group": "EF-CONTROL",
+   "card": "Act of Treason",
+   "seat1": {
+    "hand": [
+     "Act of Treason"
+    ],
+    "battlefield": [
+     "Mountain",
+     "Mountain",
+     "Mountain"
+    ],
+    "fill": "Mountain"
+   },
+   "seat2": {
+    "battlefield": [
+     "Hill Giant"
+    ],
+    "fill": "Mountain"
+   },
+   "steps": [
+    {
+     "custom": "playFirst"
+    },
+    {
+     "cast": "Act of Treason"
+    },
+    {
+     "target": "Hill Giant"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "field": "states:borrowed",
+    "card": "Hill Giant"
+   }
+  },
+  {
+   "group": "EF-CONTROL-PLAYER",
+   "card": "Mindslaver",
+   "seat1": {
+    "battlefield": [
+     "Mindslaver",
+     "Island",
+     "Island",
+     "Island",
+     "Island"
+    ]
+   },
+   "maxTurn": 3,
+   "steps": [
+    {
+     "custom": "playFirst"
+    },
+    {
+     "activate": "Mindslaver"
+    },
+    {
+     "target": "opponent"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "custom": "controlled"
+    },
+    {
+     "shoot": "controlling"
+    }
+   ],
+   "witness": {
+    "stack": "stack+targets"
+   },
+   "notes": "Seat 1 then answers seat 2's questions in turn 2 (actedForSeat 2)."
+  },
+  {
+   "group": "EF-ATTACH",
+   "card": "Brass Squire",
+   "seat1": {
+    "battlefield": [
+     "Brass Squire",
+     "Bonesplitter",
+     "Grizzly Bears"
+    ]
+   },
+   "steps": [
+    {
+     "custom": "playFirst"
+    },
+    {
+     "activate": "Brass Squire"
+    },
+    {
+     "target": "Bonesplitter"
+    },
+    {
+     "target": "Grizzly Bears"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "field": "attachedTo",
+    "card": "Bonesplitter"
+   }
+  },
+  {
+   "group": "EF-TURNS",
+   "card": "Time Warp",
+   "seat1": {
+    "hand": [
+     "Time Warp"
+    ],
+    "battlefield": [
+     "Island",
+     "Island",
+     "Island",
+     "Island",
+     "Island"
+    ]
+   },
+   "maxTurn": 4,
+   "steps": [
+    {
+     "custom": "playFirst"
+    },
+    {
+     "cast": "Time Warp"
+    },
+    {
+     "target": "you"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "pass": "turn"
+    },
+    {
+     "custom": "expect",
+     "check": [
+      {
+       "action": "Time Warp",
+       "seat": 2
+      }
+     ]
+    },
+    {
+     "shoot": "extra",
+     "seat": 2
+    }
+   ],
+   "witness": {
+    "report": "EXTRA_TURN"
+   },
+   "notes": "The extra turn's report goes to seat 2 only."
+  },
+  {
+   "group": "EF-COMBAT-CHANGE",
+   "card": "Reconnaissance",
+   "seat1": {
+    "battlefield": [
+     "Reconnaissance",
+     "Grizzly Bears"
+    ],
+    "fill": "Plains"
+   },
+   "steps": [
+    {
+     "custom": "playFirst"
+    },
+    {
+     "attack": [
+      "Grizzly Bears"
+     ]
+    },
+    {
+     "activate": "Reconnaissance"
+    },
+    {
+     "target": "Grizzly Bears"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "custom": "expect",
+     "check": [
+      {
+       "card": "Grizzly Bears",
+       "attacking": false
+      }
+     ]
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "stack": "stack+targets"
+   }
+  },
+  {
+   "group": "EF-MUST-BLOCK",
+   "card": "Hunt Down",
+   "seat1": {
+    "hand": [
+     "Hunt Down"
+    ],
+    "battlefield": [
+     "Grizzly Bears",
+     "Forest"
+    ],
+    "fill": "Forest"
+   },
+   "seat2": {
+    "battlefield": [
+     "Wind Drake"
+    ]
+   },
+   "steps": [
+    {
+     "custom": "playFirst"
+    },
+    {
+     "cast": "Hunt Down"
+    },
+    {
+     "target": "Wind Drake"
+    },
+    {
+     "target": "Grizzly Bears"
+    },
+    {
+     "shoot": "aimed"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "stack": "stack+targets"
+   },
+   "notes": "Nothing marks the must-block (group screen: not marked); the aimed spell is what shows."
+  },
+  {
+   "group": "EF-MANA-FIXED",
+   "card": "Dark Ritual",
+   "seat1": {
+    "hand": [
+     "Dark Ritual",
+     "Phyrexian Rager"
+    ],
+    "battlefield": [
+     "Swamp"
+    ],
+    "fill": "Swamp"
+   },
+   "steps": [
+    {
+     "custom": "playFirst"
+    },
+    {
+     "custom": "castWith",
+     "name": "Dark Ritual",
+     "phase": "MAIN1"
+    },
+    {
+     "shoot": "cast"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "cast": "Phyrexian Rager"
+    },
+    {
+     "shoot": "paying"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "custom": "expect",
+     "check": [
+      {
+       "card": "Phyrexian Rager"
+      }
+     ]
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "stack": "stack"
+   },
+   "notes": "Dark Ritual's three black pay for Phyrexian Rager ({2}{B}) with one Swamp on the table: the mana was in the pool."
+  },
+  {
+   "group": "EF-MANA-CHOICE",
+   "card": "Manamorphose",
+   "seat1": {
+    "hand": [
+     "Manamorphose"
+    ],
+    "battlefield": [
+     "Mountain",
+     "Mountain"
+    ],
+    "fill": "Mountain"
+   },
+   "steps": [
+    {
+     "custom": "playFirst"
+    },
+    {
+     "cast": "Manamorphose"
+    },
+    {
+     "shoot": "question"
+    },
+    {
+     "answer": "first"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "question": "specifyManaCombo"
+   }
+  },
+  {
+   "group": "EF-MANA-OTHER",
+   "card": "Exotic Orchard",
+   "seat1": {
+    "battlefield": [
+     "Exotic Orchard"
+    ],
+    "fill": "Island"
+   },
+   "seat2": {
+    "battlefield": [
+     "Forest",
+     "Island"
+    ],
+    "fill": "Forest"
+   },
+   "steps": [
+    {
+     "custom": "playFirst"
+    },
+    {
+     "activate": "Exotic Orchard"
+    },
+    {
+     "shoot": "question"
+    },
+    {
+     "answer": "first"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "question": "chooseColor",
+    "card": "-"
+   },
+   "notes": "Exotic Orchard: one mana of a colour a land seat 2 controls could make (green or blue). A mana ability asks about no card (its question names none), so the witness is the game's only chooseColor question."
+  },
+  {
+   "group": "EF-GAME-END",
+   "card": "Phage the Untouchable",
+   "seat1": {
+    "battlefield": [
+     "Phage the Untouchable"
+    ],
+    "fill": "Swamp"
+   },
+   "steps": [
+    {
+     "custom": "playFirst"
+    },
+    {
+     "attack": [
+      "Phage the Untouchable"
+     ]
+    },
+    {
+     "custom": "expect",
+     "check": [
+      {
+       "stack": "Phage the Untouchable"
+      }
+     ]
+    },
+    {
+     "shoot": "trigger"
+    }
+   ],
+   "witness": {
+    "stack": "stack"
+   }
+  },
+  {
+   "group": "EF-RESTART",
+   "card": "Karn Liberated",
+   "seat1": {
+    "hand": [
+     "Karn Liberated"
+    ],
+    "battlefield": [
+     "Plains",
+     "Plains",
+     "Plains",
+     "Plains",
+     "Plains",
+     "Plains",
+     "Plains"
+    ],
+    "fill": "Plains"
+   },
+   "seat2": {
+    "fill": "Plains"
+   },
+   "maxTurn": 7,
+   "steps": [
+    {
+     "custom": "playFirst"
+    },
+    {
+     "cast": "Karn Liberated"
+    },
+    {
+     "activate": "Karn Liberated",
+     "contains": "+4"
+    },
+    {
+     "target": "opponent"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "pass": "turn"
+    },
+    {
+     "pass": "turn"
+    },
+    {
+     "activate": "Karn Liberated",
+     "contains": "+4"
+    },
+    {
+     "target": "opponent"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "pass": "turn"
+    },
+    {
+     "pass": "turn"
+    },
+    {
+     "activate": "Karn Liberated",
+     "contains": "-14"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "custom": "expect",
+     "check": [
+      {
+       "top": "gameEpoch",
+       "value": 2
+      }
+     ]
+    },
+    {
+     "custom": "expect",
+     "check": [
+      {
+       "action": "Karn Liberated",
+       "seat": 2
+      }
+     ]
+    },
+    {
+     "shoot": "restarted",
+     "seat": 2
+    }
+   ],
+   "witness": {
+    "stack": "stack"
+   },
+   "notes": "The restart is held by the expects: game 2 begins (gameEpoch 2) and seat 2's board carries Karn's report ('Alice restarted the game. This is game 2.'). check-group-witness.py reads no RESTART verb, so the recorded witness is Karn on the stack."
+  },
+  {
+   "group": "EF-MONARCH",
+   "card": "Palace Jailer",
+   "seat1": {
+    "hand": [
+     "Palace Jailer"
+    ],
+    "battlefield": [
+     "Plains",
+     "Plains",
+     "Plains",
+     "Plains"
+    ],
+    "fill": "Plains"
+   },
+   "seat2": {
+    "battlefield": [
+     "Hill Giant"
+    ],
+    "fill": "Mountain"
+   },
+   "steps": [
+    {
+     "custom": "playFirst"
+    },
+    {
+     "cast": "Palace Jailer"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "target": "Hill Giant"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "custom": "expect",
+     "check": [
+      {
+       "player": 1,
+       "designations": [
+        "monarch"
+       ]
+      }
+     ]
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "stack": "stack"
+   }
+  },
+  {
+   "group": "EF-INITIATIVE",
+   "card": "White Plume Adventurer",
+   "seat1": {
+    "hand": [
+     "White Plume Adventurer"
+    ],
+    "battlefield": [
+     "Plains",
+     "Plains",
+     "Plains"
+    ],
+    "fill": "Plains"
+   },
+   "steps": [
+    {
+     "custom": "playFirst"
+    },
+    {
+     "cast": "White Plume Adventurer"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "answer": "first"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "custom": "expect",
+     "check": [
+      {
+       "player": 1,
+       "designations": [
+        "initiative"
+       ]
+      }
+     ]
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "report": "SEARCH",
+    "card": "Undercity"
+   }
+  },
+  {
+   "group": "EF-RING",
+   "card": "Call of the Ring",
+   "seat1": {
+    "battlefield": [
+     "Call of the Ring",
+     "Grizzly Bears"
+    ],
+    "fill": "Swamp"
+   },
+   "steps": [
+    {
+     "custom": "playFirst"
+    },
+    {
+     "shoot": "question"
+    },
+    {
+     "answer": "first"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "question": "chooseSingleEntityForEffect"
+   },
+   "notes": "Turn 1 upkeep: the Ring tempts seat 1, who picks Grizzly Bears as Ring-bearer."
+  },
+  {
+   "group": "EF-DAYNIGHT",
+   "card": "Brimstone Vandal",
+   "seat1": {
+    "hand": [
+     "Brimstone Vandal"
+    ],
+    "battlefield": [
+     "Mountain",
+     "Mountain",
+     "Mountain"
+    ],
+    "fill": "Mountain"
+   },
+   "steps": [
+    {
+     "custom": "playFirst"
+    },
+    {
+     "cast": "Brimstone Vandal"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "custom": "expect",
+     "check": [
+      {
+       "top": "dayTime"
+      }
+     ]
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "stack": "stack"
+   }
+  },
+  {
+   "group": "EF-VENTURE",
+   "card": "Fates' Reversal",
+   "seat1": {
+    "hand": [
+     "Fates' Reversal"
+    ],
+    "battlefield": [
+     "Swamp",
+     "Swamp"
+    ],
+    "fill": "Swamp"
+   },
+   "steps": [
+    {
+     "custom": "playFirst"
+    },
+    {
+     "cast": "Fates' Reversal"
+    },
+    {
+     "shoot": "question"
+    },
+    {
+     "answer": "first"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "question": "chooseSingleCardFace"
+   }
   }
  ]
 }
