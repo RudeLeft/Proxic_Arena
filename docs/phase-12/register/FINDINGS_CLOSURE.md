@@ -1,0 +1,175 @@
+# Phase 12 — Gate 2 findings closure
+
+Written 2026-12-14 for Gate 9 (master prompt §12, completion bullet 1: "every finding closed or
+open"). One row per Gate 2 inventory finding, all 94, saying how it ended: fixed by a spec, kept by
+an owner decision, deferred, or still open. Nothing here is a new decision; where no record closes a
+finding, the row says **Open** and what is missing.
+
+**Sources.** The findings: `docs/phase-12/inventory/card-and-player-state.json` (F-CARD, 24),
+`layers-and-input.json` (F-LAY, 15), `look.json` (L, 17), `on-screen.json` (F-SCR, 11),
+`windows-and-messages.json` (F-WIN, 27). The closures: the specs in `docs/features/` (0169-0206),
+`docs/phase-12/PHASE_12_DECISIONS.md`, `PHASE_12_APPROVED_STANDARDS.md`, the proposals in
+`docs/phase-12/standards/`, and `ROADMAP.md`. Most specs cite a standard, not a finding ID, so a row
+is closed by tracing finding → proposal item → Decision → spec, and for the less certain ones by
+reading today's code (named by file and symbol).
+
+**Kinds.**
+- **Fixed**: a released spec changed it (the spec named).
+- **Partly fixed**: a spec fixed part; the rest is named and is open or deferred.
+- **Kept**: an owner decision (Phase 12, or an earlier spec the owner approved) keeps it as it is.
+- **Deferred**: a spec named it as later work. None of the three is an owner deferral, and none has
+  a ROADMAP row: each was deferred by spec 0172's "Decided here" list to "the later words spec".
+- **Open**: no spec, decision or deferral closes it.
+- **Clean**: the finding was a check that found nothing wrong.
+
+**Counts (94).**
+
+| Kind | F-CARD | F-LAY | L | F-SCR | F-WIN | All |
+|---|---|---|---|---|---|---|
+| Fixed | 17 | 10 | 13 | 6 | 12 | **58** |
+| Partly fixed | 2 | 1 | 2 | 0 | 5 | **10** |
+| Kept | 2 | 2 | 0 | 1 | 2 | **7** |
+| Deferred | 0 | 0 | 0 | 0 | 3 | **3** |
+| Open | 3 | 2 | 2 | 4 | 4 | **15** |
+| Clean | 0 | 0 | 0 | 0 | 1 | **1** |
+| Total | 24 | 15 | 17 | 11 | 27 | **94** |
+
+The 36 findings the Gate 9 audit found cited nowhere were checked first; 21 of them turned out to be
+fixed or kept (19 fixed by a spec that cites the standard instead of the ID, such as L-01 to L-10,
+L-12, L-13 and L-17 by spec 0171; F-CARD-08 and F-LAY-06 kept by a Decision); 5 are partly fixed
+and 10 open.
+
+---
+
+## Card and player state (F-CARD, Gate 7 / Standard 6)
+
+| ID | What it was | Closure |
+|---|---|---|
+| F-CARD-01 | Printed deathtouch, first strike, trample and the like showed nothing while attackers were chosen | **Fixed** by spec 0178 (Decision 49 D1: every combat ability shows all the time, printed or given) |
+| F-CARD-02 | The close-up did not say what was gained, from where, or until when | **Fixed** by specs 0182 (`givenBy`, the "+" corner, Decision 50 D3) and 0187 (given abilities with source and how long, Decision 50 D5) |
+| F-CARD-03 | No mark key; one browser tooltip for the whole mark column | **Fixed** by specs 0178 (a note per sigil when pointed at) and 0187 ("Sigils on this card", Decision 49 D7) |
+| F-CARD-04 | Eight states drawn on the card (can't be blocked, lost all abilities, a copy, phased out, shields, prevent-next, prepared, held in exile) were missing from the close-up | **Fixed** by spec 0187 (the close-up's sections) and spec 0196 (the close-up lists every state sigil) |
+| F-CARD-05 | Marks that never fold ran out of room and were drawn on top of each other | **Fixed** by spec 0178 (one column, a fixed order, overflow into "+N"; Decision 50 D2) |
+| F-CARD-06 | On a busy card counters and gained marks collapsed into one "··· N" | **Fixed** by spec 0178 (counters never fold; the "+N" note lists what folded) |
+| F-CARD-07 | Only ten gained keywords had a mark (infect, wither, fear, shadow ... showed nothing) | **Fixed** by spec 0178 (a sigil per glance kind, the "more abilities" sigil for the 37 moment-only kinds) |
+| F-CARD-08 | Playable, attacker-pickable and legal-target cards all breathe the same gold | **Kept** by Decision 26 (gold = "you can click or choose it", whatever the kind) and Decision 36 (one choosing look) |
+| F-CARD-09 | Gold meant too many things; TARGET and ATTACKING were the same colour | **Fixed** by spec 0171 (Decision 26: ATTACKING orange) and specs 0178 / 0193 (sigil rims never gold) |
+| F-CARD-10 | Several meanings rested on colour alone (P/T up or down, whose stack card, whose aim, three blues) | **Kept** by Decisions 26 and 50 D4 (the owner chose the colours; damage is the orange toughness). Spec 0171 made focus a white ring and block one blue; the close-up says each in words (spec 0187) |
+| F-CARD-11 | One word slot: one state word hid another | **Fixed** by spec 0178 (Decision 51 D8a: attacking, blocking, tapped as state sigils side by side) |
+| F-CARD-12 | A blocked attacker had no state of its own | **Fixed** by spec 0186 (the clasp, Decision 51 D8b), replaced by spec 0188 (the blue tether, Decision 56) |
+| F-CARD-13 | Different protections shared one picture | **Partly fixed** by spec 0193 (protection from a colour holds that colour's mana symbol; hexproof H1, ward W1; Decision 65). **Open:** "hexproof from black" still uses the hexproof sigil and protection from creatures, artifacts or everything the plain shield (`marks.tsx` `protectionColours`); the difference is in the pointing note's words only |
+| F-CARD-14 | The owner of a controlled card was never shown | **Fixed** by specs 0186 (the borrowed sigil names the owner and how long, Decision 51 D8c) and 0187 (the owner line) |
+| F-CARD-15 | Dungeons completed were sent and shown nowhere | **Open.** Listed in the Gate 7 proposal's D6 (tray list); no Decision or spec built it. `dungeonsCompleted` is read in `match.ts` and drawn only by the catalog's made-up board (`battlefield/catalog/madeUp.ts`) |
+| F-CARD-16 | The regeneration shield count was not drawn | **Partly fixed** by specs 0178 / 0187: the count is in the sigil's note ("Two regeneration shields", `marks.tsx` `columnSigils`) and the close-up. **Open:** no number on the sigil itself, as prevention and ward have |
+| F-CARD-17 | Counters without a picture read as two letters ("DE", "Fl") | **Fixed** by spec 0182 (rare kinds as a word, a battle's defense in its bottom bar, one keyword counter shown once; Decision 50 D4) |
+| F-CARD-18 | Three icon families and three picture boxes for one job | **Fixed** for card sigils by specs 0178 and 0193 (one tile family, Decisions 50 D2 and 65). Player sigils keep their own look by Standard 6 item 3 (spec 0193 kept them) |
+| F-CARD-19 | Game-screen colours were almost all raw values | **Fixed** by spec 0171 (one named colour list, `colours.ts` `COLOUR`; AGENTS UI-010 with `ci/check-colours.mjs`) |
+| F-CARD-20 | "Inter" named for mark numbers but never shipped | **Fixed** by spec 0171 (Standard 2 item 6: "Inter" removed; F-0171-F) |
+| F-CARD-21 | Mark and badge sizes had no named token and no minimum | **Fixed** by spec 0178 (sigils grow with the card, never under 20 px; F-0178-D). Not an AGENTS gate |
+| F-CARD-22 | The other face of a two-faced card could not be inspected in a game | **Fixed** by spec 0187 (Turn over in the close-up; Decision 49 D8) |
+| F-CARD-23 | The mulligan count disappeared after the opening hand | **Open.** Cited by no proposal, decision or spec; still shown only before turn 1 (`stops.ts`, `OpeningHand.tsx`) |
+| F-CARD-24 | No rules text is sent; a card with no picture shows none | **Open.** Asked on Canvas 12 (D5 sub-question 5b, recommended "only for cards with no picture and tokens"); Decisions 49-52 do not answer it and no spec built it |
+
+## Layers and input (F-LAY, Gate 4 / Standard 1)
+
+| ID | What it was | Closure |
+|---|---|---|
+| F-LAY-01 | No one list of layers: 81 style rules and 50 inline numbers | **Fixed** by spec 0170 (`layers.ts`, AGENTS UI-009 with `ci/check-layers.mjs`; Decision 18) |
+| F-LAY-02 | Everything competed in one flat list; the arrows sat at one fixed place among card families | **Fixed** by spec 0170 (the arrows' place over every card, Decision 21) |
+| F-LAY-03 | The aiming beam and the settled beam were drawn on two levels | **Fixed** by spec 0170 (one arrow drawing) |
+| F-LAY-04 | Pop-outs from the player plates could not rise above cards, the stack or arrows | **Fixed** by spec 0170 (`PopOut.tsx`, a portal at the rail pop-outs layer) |
+| F-LAY-05 | Pause, notices and game-end sat under the question windows | **Fixed** by spec 0170 (game-state windows above decisions), after spec 0169 B4 |
+| F-LAY-06 | Some arrows were routed round the stack, others not | **Kept** by Decision 21 (spec 0066's routing round the stack stays; arrows are now over the stack, so none is hidden). Spec 0190 later removed the stack's own beams |
+| F-LAY-07 | The "nothing to do" note (40) and the turn sweep (3) came out under most cards | **Fixed** by spec 0170 (both at the notices layer) |
+| F-LAY-08 | Dead or misleading numbers (5004-5006, `.bf-peek`, `.gs-banner`, a 99 !important) | **Fixed** by spec 0170 ("Dead numbers" removed) |
+| F-LAY-09 | The Report dialog opened inside the gear's box, under the chat | **Fixed** by spec 0170 (the dialog mounts at the close-ups) |
+| F-LAY-10 | Ties settled by which piece was written later | **Fixed** by spec 0170 (no two families on one number), with one stated tie left for the owner (table light and raised cards at 4400, spec 0170 "Not done" item 1) |
+| F-LAY-11 | What you see and what takes the click did not match (a peeked window, a stack card under its flight) | **Fixed** by spec 0170 (the input rule, Standard 1 item 6) |
+| F-LAY-12 | No window traps focus; Escape had several independent listeners | **Partly fixed** by spec 0170 (one key, one owner: `keys.ts` `ESCAPE_ORDER` and `SPACE_ORDER`, Decision 22). **Open:** windows still do not trap focus or make the table inert (only the replay is inert) |
+| F-LAY-13 | The "attacker pointed at" state outlived a card that left under the pointer | **Open.** Named in the Gate 4 proposal's lifetime paragraph; spec 0170 does not mention it and no test covers it. Not re-checked in code |
+| F-LAY-14 | Some overlay lifetimes ran on script timers beside animation clocks | **Open.** The Gate 4 proposal kept the 160 ms fade; no spec ties these lifetimes to state. Not re-checked in code |
+| F-LAY-15 | The chat sat above every question window, never decided | **Kept** by Decision 20 (the chat stays on top) |
+
+## The look (L, Gate 3 / Standard 2)
+
+| ID | What it was | Closure |
+|---|---|---|
+| L-01 | Gold meant almost everything | **Fixed** by spec 0171 (Decision 26, one colour one meaning) |
+| L-02 | Two window looks for one job (green and slate) | **Fixed** by spec 0171 (Decision 24, one green window family) |
+| L-03 | ATTACKING and TARGET tags looked the same | **Fixed** by spec 0171 (ATTACKING orange); the tags became sigils and gems in spec 0178 |
+| L-04 | The WHO line had two styles | **Fixed** by spec 0171 (one gold WHO line; F-0171-C) |
+| L-05 | Window titles were sized and coloured five ways | **Fixed** by spec 0171 (titles in the card face at one size) |
+| L-06 | Five gold main-button recipes | **Fixed** by spec 0171 (one button set; F-0171-D) |
+| L-07 | Ten count bubbles | **Fixed** by spec 0171 (one light bubble; F-0171-F) |
+| L-08 | Colour tokens existed but the game screen ignored them | **Fixed** by spec 0171 (`colours.ts` `COLOUR` and `ensureColourStyles`, `ci/check-colours.mjs`) |
+| L-09 | Near-duplicate colours everywhere | **Fixed** by spec 0171 (near-duplicates merged under one name in the colour list) |
+| L-10 | Keyboard focus looked seven ways, 11 controls by colour only | **Fixed** by spec 0171 (one white ring with a dark halo; F-0171-E) |
+| L-11 | Mixed icon styles; close drawn five ways | **Partly fixed**: close drawn one way by spec 0171 (`CloseMark.tsx`), card sigils one family by specs 0178 / 0193. **Open:** painted zone tiles, the mana pictures and other glyphs were not put to the owner (Standard 2 item 8 sent icons to Gate 7, which covered sigils only) |
+| L-12 | Board text outside the type rules (11 px, "Inter") | **Fixed** by spec 0171 (`typeScale.test.ts` reads `battlefield.css` and `font:` shorthands; "Inter" removed) |
+| L-13 | Pills: one shape, many corner recipes | **Fixed** by spec 0171 (corners from a short list, 14 px and up became pills; colours from the list) |
+| L-14 | Mana colours drawn three ways | **Open.** Spec 0171 named the three palettes in the colour list but kept their looks; not offered on Canvas 6 and no Decision covers it |
+| L-15 | Shadows, corners and paddings were one-offs | **Partly fixed** by spec 0171 (corners from the list; one window shadow). **Open:** the other shadows and the paddings were not reduced |
+| L-16 | Motion timings close but not shared | **Open.** Not on Canvas 6; Standard 2 item 7 keeps match speed and reduced motion but no Decision or spec shares the timings |
+| L-17 | Disabled looked five ways | **Fixed** by spec 0171 (one "unavailable" look without opacity; F-0171-D) |
+
+## Seen on the real screen (F-SCR, Gate 2 real-screen check)
+
+| ID | What it was | Closure |
+|---|---|---|
+| F-SCR-01 | An attack at a player draws no blade unless the attacker is pointed at | **Kept**: this is spec 0069's owner-approved design ("Attack A2": at a player only when pointed at), kept by Decision 7. The finding was the inventory's wording, not a fault |
+| F-SCR-02 | A report left open was drawn over the "You won" banner | **Fixed** by spec 0169 B4 (Decision 17) |
+| F-SCR-03 | The fight caption is a visible gold box on `/dev/board` though screen-reader only in a game | **Open** (dev page only). No spec or decision |
+| F-SCR-04 | Equipping asked a second, empty question | **Fixed** by spec 0169 B5 |
+| F-SCR-05 | The mode bubble's passing hint showed when passing was impossible | **Fixed** by spec 0169 B6 |
+| F-SCR-06 | "YOUR OPPONENT'S TURN" clipped in the turn header | **Fixed** by spec 0169 B1 ("Opponent's turn") |
+| F-SCR-07 | Floating mana with the stack non-empty showed as a ball row and no status chip | **Open.** Recorded as THINK in spec 0170's evidence; whether floating mana should be a chip was never decided |
+| F-SCR-08 | One trigger showed three different "no" words at once | **Fixed** by spec 0172 (Decision 29: one word per idea) and spec 0175 (the duplicate "no" removed; Decision 53) |
+| F-SCR-09 | On `/dev/board?script=combat` every stack object wore seat 1's face | **Open** (dev page only). No spec or decision |
+| F-SCR-10 | "Your choice is above the board" was false for the bubbles beside the stack | **Fixed** by spec 0172 (the words retired, `ci/check-words.mjs`) and spec 0173 (Decision 41 D7) |
+| F-SCR-11 | Act-button sub-lines cut with an ellipsis ("It goes back to your han...") | **Open.** The sub-lines are still written in `matchText.tsx`; no spec measured or changed their fit |
+
+## Windows and messages (F-WIN, Gate 5 / Standard 3)
+
+| ID | What it was | Closure |
+|---|---|---|
+| F-WIN-01 | Things that ask or tell used at least nine frames | **Fixed** by spec 0171 (one window family, Decision 24) |
+| F-WIN-02 | The "no" button had at least twelve words | **Fixed** by spec 0172 (Pass / Cancel {card} / Don't {action} / Done / No, Decision 29) and specs 0175-0176 (one decline, Cancel only where legal, Decision 37) |
+| F-WIN-03 | Engine text still reached the player | **Deferred**: spec 0172 built the safe fallbacks (proposal 3d rules 2, 4, 5: every fallback logged) and spec 0205 removed CARDNAME and NICKNAME; the full engine-text mapping (3d rules 1 and 3) is "a later spec" (Standard 3, spec 0172) |
+| F-WIN-04 | The page decided yes/no and built titles by reading English | **Deferred**: yes and no now come from the worker as roles (spec 0172, F-0172-F); building titles and target sentences from card text is the same later engine-text spec |
+| F-WIN-05 | The old question bar was still a live fallback with its own Pass and raw hint | **Open.** Spec 0171 gave it the window look; it is still drawn (`GameScreen.tsx` `QuestionBar`) and no spec retires it |
+| F-WIN-06 | Many question kinds had no window of their own; titles like "Choose from these", "Confirm" | **Open.** Those titles are still in `matchText.tsx` `headingFor`; no spec gave the kinds their own windows |
+| F-WIN-07 | Hints talked about the screen or filled space | **Fixed** by spec 0172 (proposal 3c rows 10-12; "the line above" retired by `ci/check-words.mjs`) |
+| F-WIN-08 | Five verbs for selecting | **Fixed** by spec 0172 ("Choose"; pick / select / tick retired by the word check) |
+| F-WIN-09 | Four words for the battlefield | **Partly fixed** by spec 0172 ("battlefield"; "in play" and "on the board" retired). **Open:** Peek's label and tooltip still say "hold to see the table" (`GameWindow.tsx` `PeekButton`) and the missed-moves window "Your table is up to date"; the word check does not retire "table" |
+| F-WIN-10 | The other player had six names | **Fixed** by spec 0172 (their name or "your opponent"; "Seat " retired) |
+| F-WIN-11 | The source line was not one pattern | **Fixed** by spec 0172 (WHO · CARD) |
+| F-WIN-12 | Close and main buttons used four button families | **Fixed** by spec 0171 (one button set) |
+| F-WIN-13 | Windows that only ask for an acknowledgement (pause OK, missed moves, reports) | **Kept** for reports by Decisions 30 and 33 (every report waits for CLOSE). The pause window's OK and the missed-moves window (proposal W1, W2) are unchanged; moving missed moves to the play log was deferred by spec 0172 (row 21) |
+| F-WIN-14 | The target window repeated the card's rules text | **Fixed** by spec 0172 (Decision 31) |
+| F-WIN-15 | Word tags on cards (TARGET, ATTACKING, BLOCKING, TAPPED) | **Fixed** by spec 0178 (Decision 51 D8a: state sigils and gold gems; no word across a card) |
+| F-WIN-16 | Small notices tied to card actions | **Partly fixed**: the block refusal in our words (spec 0172 row 15), a wrong click shakes and says why (spec 0176, Decision 40), the "nothing to do" words (spec 0189, Decision 59). **Deferred:** the attack refusal naming the rule and card (row 14, Mogg Flunkies) waits for the engine-text spec |
+| F-WIN-17 | Titles mixed questions, commands and bare nouns | **Open.** Decision 29 set the rule (a command when you must, a question when you may), but `headingFor` still has "Keep or mulligan", "Play or draw", "Top or bottom", "Call it" |
+| F-WIN-18 | The page passes priority for the player in two cases | **Kept** by Decision 33 ("Resolves in 5" and "Passing. Nothing to play" kept) |
+| F-WIN-19 | "Your choice is above the board" was not where the window is | **Fixed** by spec 0172 (row 9) and spec 0173 (Decision 41 D7) |
+| F-WIN-20 | Counts sometimes digits, sometimes words | **Partly fixed** by spec 0172 (Decision 33: counts in words, progress in digits, "both"). **Open:** `MissedWindow.tsx` still writes "You missed {n} moves" in digits |
+| F-WIN-21 | The middle dot used three ways | **Fixed** by spec 0172 (only in WHO · CARD; row 19) |
+| F-WIN-22 | Fallback words that say nothing ("somewhere", "This choice", "a card") | **Partly fixed**: the equip case by spec 0169 B5; "somewhere" and "effect's value for" are guarded in the worker (`ActionReports.java`, `MatchController.java`, since spec 0113). **Open:** "This choice" is still the fallback for an option with no label (`QuestionWindows.tsx` `NO_LABEL`, spec 0113 W1-298), typed in four files |
+| F-WIN-23 | The same helper written more than once | **Open.** `targetName`, `Picture` and `BigCard` are still in both `QuestionWindows.tsx` and `TriggerWindows.tsx`; "or hold Space" is still hand-copied |
+| F-WIN-24 | Combat had two sets of words for one act | **Partly fixed** by spec 0172 (row 13: the act button says "Choose attackers, then what they attack", `GameScreen.tsx` `combatWords`). **Open:** the declare-attackers hint in `matchText.tsx` still reads "Choose attackers one at a time. Pass when you are done attacking." |
+| F-WIN-25 | Passive wording in reports and the play log | **Deferred**: proposal row 18 (the play log in active voice) was not built by spec 0172 and named for the next words spec |
+| F-WIN-26 | The word "Forge" in player text: none found on the game screen | **Clean.** Held since by `ci/check-words.mjs` (spec 0172), which fails on "Forge" |
+| F-WIN-27 | A failed game gave no reason the player could act on | **Fixed** by spec 0172 (Decision 33: "Something went wrong, so this game has no winner. The admins have the details." and the Admin page's failure record) |
+
+---
+
+## What this table leaves for the owner
+
+- **Deferred without the owner (3, plus parts of F-WIN-13 and F-WIN-16):** the "later words spec"
+  (engine-text mapping, the play log in active voice, the attack refusal's words, missed moves into
+  the play log) is named only inside spec 0172. It has no number and no ROADMAP row. Either it gets
+  a row, or the owner defers it to a named phase.
+- **Open (15, plus the open parts of the 10 partly fixed):** most are small (dev-page faults
+  F-SCR-03 and F-SCR-09, a duplicate helper F-WIN-23, word leftovers F-WIN-09, F-WIN-20, F-WIN-24).
+  Four need an owner answer: rules text for cards with no picture (F-CARD-24, asked on Canvas 12 and
+  never answered), dungeons completed and the mulligan count on the plate (F-CARD-15, F-CARD-23),
+  and whether mana colours, shadows and motion timings (L-14, L-15, L-16) are in Phase 12's scope.
