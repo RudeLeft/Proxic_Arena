@@ -43,15 +43,44 @@ def _witness_module():
     return mod
 
 
+def answer_button(runner, game, frame, step):
+    """{"custom": "answerButton", "label": "No"} -- a yes/no question answered by its button's word
+    (any question kind, the routine ones too), or by the option's "role" when the step gives one.
+    With "browser": true it is a window only the real client opens (the order of two triggers, a
+    "Pay 2 life?" offer), which the Lab's worker answers by itself: the step is done here.
+    Made standard from Batch 3's own step (frontend/e2e/groups-driver.ts has the browser half)."""
+    if step.get("browser"):
+        runner.done(step)
+        return runner.policy(game, frame)  # this question belongs to the next step
+    if frame["authorisedSeat"] != step.get("seat", 1):
+        return NOT_MINE
+    want = step["label"].lower()
+
+    def says(o):  # "No", or "Yes: Apply replacement effect of Clone?..." (role "yes")
+        label = (o.get("label") or "").strip().lower()
+        return (label == want or label.startswith((want + ":", want + ",")) or o.get("role") == want
+                or (step.get("role") is not None and o.get("role") == step["role"]))
+
+    o = next((o["actionId"] for o in frame.get("options", []) if says(o)), None)
+    if o is None:
+        return NOT_MINE
+    runner.done(step)
+    return o
+
+
+# The steps every batch may use; a batch's own steps_batchN.py may still define its own.
+BUILTIN = {"answerButton": answer_button}
+
+
 def load_steps(batch):
-    """scripts/phase12/steps_batchN.py's STEPS, or {} when the batch has none."""
+    """The standard steps and scripts/phase12/steps_batchN.py's STEPS (which win on a name)."""
     path = os.path.join(HERE, "phase12", f"steps_batch{batch}.py")
     if not os.path.exists(path):
-        return {}
+        return dict(BUILTIN)
     spec = importlib.util.spec_from_file_location(f"steps_batch{batch}", path)
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
-    return dict(getattr(mod, "STEPS", {}))
+    return {**BUILTIN, **dict(getattr(mod, "STEPS", {}))}
 
 
 def step_kind(step):
@@ -65,8 +94,10 @@ def validate(recipe, custom=()):
     for key in ("group", "card", "steps", "witness"):
         if not recipe.get(key):
             out.append(f"no {key}")
-    allowed = {"group", "also", "card", "seat1", "seat2", "screen", "maxTurn", "steps", "witness", "notes", "fixture"}
+    allowed = {"group", "also", "card", "seat1", "seat2", "screen", "maxTurn", "steps", "witness", "notes", "fixture", "first"}
     out += [f"unknown field {k}" for k in recipe if k not in allowed]
+    if recipe.get("first", 1) not in (1, 2):
+        out.append("first must be 1 or 2")
     if "fixture" in recipe and not re.fullmatch(r"groups-\d+[a-z]?", str(recipe["fixture"])):
         out.append(f"fixture {recipe['fixture']!r} is not groups-N or groups-Nb")
     for n in (1, 2):
@@ -254,7 +285,8 @@ class Runner:
             # Seat 1 plays first: a recipe's turn 1 is seat 1's. Whoever wins the roll is
             # asked, so seat 2 draws first ("start:draw"). (The label is "Play first": the
             # old contains="play" never matched it, and seat 2 played first when it won.)
-            want = "start:play" if seat == 1 else "start:draw"
+            # A recipe's "first": 2 makes seat 2 play first (a card cast by the seat that went second).
+            want = "start:play" if seat == self.recipe.get("first", 1) else "start:draw"
             return next((o["actionId"] for o in frame.get("options", []) if o.get("actionId") == want), DEFAULT)
         return DEFAULT
 

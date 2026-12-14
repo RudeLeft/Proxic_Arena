@@ -48,6 +48,8 @@ GROUPS = ROOT / "docs" / "phase-12" / "register" / "behaviour-groups.json"
 
 # The report's verb -> ActionReports.Kind (forge-worker .../ActionReports.java, enum Kind).
 REPORT_VERBS = [
+    # Specs 0100 and 0097: "Bob changed your Lightning Bolt's target to Spellskite.", "Bob restarted the game."
+    ("RETARGET", r"\bchanged your .*'s target to\b"), ("RESTART", r"\brestarted the game\b"),
     ("SCRY", r"\bscried\b"), ("SURVEIL", r"\bsurveilled\b"), ("MILL", r"\bmilled\b"),
     ("SEARCH", r"\bsearched\b"), ("LOOK_HAND", r"\blooked at (?:your|their|\w+'s) hand\b"),
     ("CHOOSE_DISCARD", r"\bchose .* to discard\b"), ("DISCARD", r"\bdiscarded\b"),

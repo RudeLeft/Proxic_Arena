@@ -15,6 +15,7 @@
   "screen": {"enum": ["live", "replay"], "default": "live", "description": "replay only for a group with no question, target, cost or click (Decision 67)"},
   "maxTurn": {"type": "integer", "minimum": 1, "default": 8},
   "fixture": {"type": "string", "pattern": "^groups-[0-9]+[a-z]?$", "description": "the deck fixture both seats bring in the browser (protocol/fixtures/<fixture>), when the batch's cards do not fit one deck; default groups-N"},
+  "first": {"type": "integer", "enum": [1, 2], "default": 1, "description": "the seat that plays first (2: a card cast by the seat that went second, after its draw)"},
   "steps": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/step"}},
   "witness": {
    "type": "object",

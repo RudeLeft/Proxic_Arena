@@ -61,7 +61,16 @@ export type Step = {
   pass?: "resolved" | "turn";
   shoot?: string;
   custom?: string;
+  /** A custom step's checks (Batch 3's "expect"); the live ones are read by liveChecks. */
+  check?: LiveCheck[];
 };
+/**
+ * One check, in the Lab's words (scripts/phase12/steps_batch3.py): {"player": 1,
+ * "handCount": 0}, {"player": 2, "life": 17}, {"player": 1, "graveyardCount": 3},
+ * {"card": "Hill Giant", "zone": "battlefield", "power": 5}, {"absent": "Hill Giant"},
+ * any of them with "op": "ge" | "le". Other keys are the batch's own (stack, turnAtLeast...).
+ */
+export type LiveCheck = { [key: string]: string | number | boolean | undefined };
 export type Recipe = {
   group: string;
   also?: string[];
@@ -72,6 +81,8 @@ export type Recipe = {
   maxTurn?: number;
   /** The deck fixture both seats bring when the batch's cards do not fit one deck. */
   fixture?: string;
+  /** The seat that plays first (default 1). */
+  first?: 1 | 2;
   steps: Step[];
   witness: {
     question?: string;
@@ -141,14 +152,111 @@ export function recipesOf(batch: string): Recipe[] {
   return (JSON.parse(readFileSync(file, "utf8")) as { recipes: Recipe[] }).recipes;
 }
 
-/** A batch's own steps, from groups-steps-N.ts (by naming convention), or none. */
+/** The standard steps, and a batch's own from groups-steps-N.ts (by naming convention). */
 export async function loadSteps(batch: string): Promise<Record<string, StepHandler>> {
   const file = join(process.cwd(), "e2e", `groups-steps-${batch}.ts`);
-  if (!existsSync(file)) return {};
+  if (!existsSync(file)) return { ...BUILTIN };
   const mod = (await import(`./groups-steps-${batch}.ts`)) as {
     STEPS?: Record<string, StepHandler>;
   };
-  return mod.STEPS ?? {};
+  return { ...BUILTIN, ...(mod.STEPS ?? {}) };
+}
+
+/**
+ * {"custom": "answerButton", "label": "No"}: a yes/no question answered by its button's
+ * word -- a confirm the routine would answer the first way, or a window only the real
+ * client opens ("browser": true, the order of two triggers, a "Pay 2 life?" offer, which
+ * the Lab's worker answers by itself). Made standard from Batch 3's own step; the Lab half
+ * is scripts/lab_groups.py's answer_button.
+ */
+const answerButton: StepHandler = async (ctx, step) => {
+  const label = (step as Step & { label?: string }).label ?? "";
+  const page = ctx.pages[step.seat ?? 1];
+  const button = page
+    .locator(".gs-win button, .gs-question button")
+    .filter({ hasText: new RegExp(`^\\s*${label}\\s*$`, "i") });
+  if ((await button.count()) === 0) return false;
+  return realClick(page, button.first());
+};
+
+const BUILTIN: Record<string, StepHandler> = { answerButton };
+
+const same = (have: number, want: number, op: unknown) =>
+  op === "ge" ? have >= want : op === "le" ? have <= want : have === want;
+
+const numberIn = async (where: Locator): Promise<number | null> => {
+  if ((await where.count()) === 0) return null;
+  const n = /-?\d+/.exec((await where.first().textContent()) ?? "");
+  return n ? Number(n[0]) : null;
+};
+
+/**
+ * What the page shows against one check: null when it holds, else what it shows instead;
+ * "unread" for a check this driver does not read on screen (the batch's own step does).
+ * A player's own numbers are read from that player's page (the viewer's side).
+ */
+async function liveCheck(pages: Pages, c: LiveCheck): Promise<string | null> {
+  const op = c["op"];
+  if (typeof c["player"] === "number") {
+    const page = pages[c["player"] === 2 ? 2 : 1];
+    const fields: [string, () => Promise<number | null>][] = [
+      ["handCount", async () => page.locator('[data-zone="viewer:hand"]').count()],
+      ["life", () => numberIn(page.locator(".gs-seat-viewer .gs-life-n"))],
+      ...(["library", "graveyard", "exile"] as const).map(
+        (z): [string, () => Promise<number | null>] => [
+          `${z}Count`,
+          () =>
+            numberIn(page.locator(`[data-zone-tile="viewer:${z}"] .gs-zone-n:not(.gs-zone-was)`)),
+        ],
+      ),
+    ];
+    const read = fields.filter(([key]) => typeof c[key] === "number");
+    if (read.length === 0) return "unread";
+    for (const [key, get] of read) {
+      const have = await get();
+      if (have === null || !same(have, c[key] as number, op))
+        return `seat ${c["player"]}'s ${key} is ${have ?? "not shown"}, wanted ${String(op ?? "")}${String(c[key])}`;
+    }
+    return null;
+  }
+  const zone = c["zone"] ?? "battlefield";
+  if (typeof c["absent"] === "string" && zone === "battlefield") {
+    const n = await tableCards(pages[1], c["absent"]).count();
+    return n === 0 ? null : `${c["absent"]} is still on the battlefield`;
+  }
+  if (typeof c["card"] === "string" && zone === "battlefield") {
+    const cards = tableCards(pages[1], c["card"]);
+    if ((await cards.count()) === 0) return `${c["card"]} is not on the battlefield`;
+    const want = (["power", "toughness"] as const).filter((k) => typeof c[k] === "number");
+    if (want.length === 0) return null;
+    const pts = await cards.locator(".bf-pt").allTextContents();
+    for (const pt of pts) {
+      const [p, t] = pt.split("/").map((x) => Number(x.trim()));
+      if (want.every((k) => same(k === "power" ? p! : t!, c[k] as number, op))) return null;
+    }
+    return `${c["card"]} shows ${pts.join(", ") || "no power"}, wanted ${want.map((k) => `${k} ${String(op ?? "")}${String(c[k])}`).join(", ")}`;
+  }
+  return "unread";
+}
+
+/**
+ * The checks a step names that the page can show, held within [ms]; fails the test saying
+ * what the page shows instead (a hand count of 1 where the Lab held 0 is a finding, not a
+ * flake). The unread ones are left to the batch's own step.
+ */
+export async function liveChecks(pages: Pages, checks: LiveCheck[], ms = 15_000) {
+  const until = Date.now() + ms;
+  let wrong: string[];
+  for (;;) {
+    wrong = [];
+    for (const c of checks) {
+      const seen = await liveCheck(pages, c);
+      if (seen !== null && seen !== "unread") wrong.push(seen);
+    }
+    if (wrong.length === 0 || Date.now() > until) break;
+    await pages[1].waitForTimeout(250);
+  }
+  expect(wrong, `the page does not show the step's checks: ${wrong.join("; ")}`).toEqual([]);
 }
 
 /** The deal startAMatch queues: seat 1 is the host. */
@@ -162,12 +270,14 @@ export function dealOf(recipe: Recipe): { host: SeatDeal; guest: SeatDeal } {
   return { host: seat(recipe.seat1), guest: seat(recipe.seat2) };
 }
 
-/** A card on the table (not in a hand), by name. */
-export const tableCard = (page: Page, name: string): Locator =>
+/** The cards on the table (not in a hand, not on the stack), by name. */
+const tableCards = (page: Page, name: string): Locator =>
   page
-    .locator('.bf-cards button.bf-card:not([data-zone$=":hand"])')
-    .filter({ hasText: name })
-    .first();
+    .locator('.bf-cards button.bf-card:not([data-zone$=":hand"]):not([data-zone="stack"])')
+    .filter({ hasText: name });
+
+/** A card on the table (not in a hand, not on the stack: Batch 3), by name. */
+export const tableCard = (page: Page, name: string): Locator => tableCards(page, name).first();
 
 /** The page still: its pictures fetched and drawn, no animation running, then a beat. */
 export async function still(page: Page) {
@@ -339,7 +449,13 @@ async function act(ctx: Ctx, seat: 1 | 2, step: Step): Promise<boolean> {
   }
   if (step.answer) {
     if (!kind || ROUTINE.has(kind)) return false;
-    if (step.answer === "none") return answer(passButton(page).first());
+    if (step.answer === "none") {
+      // The window's own Pass (Mox Diamond's "up to one, or pass"), else the act button's.
+      const own = page
+        .locator(".gs-win button, .gs-question button")
+        .filter({ hasText: /^\s*(Pass|No)\s*$/i });
+      return answer(((await own.count()) > 0 ? own : passButton(page)).first());
+    }
     const options = await choices(page);
     const labels = await options.allTextContents();
     const i =
@@ -380,6 +496,20 @@ async function act(ctx: Ctx, seat: 1 | 2, step: Step): Promise<boolean> {
  * pay the first way and say yes to a payment's confirmation, the first answer to any other
  * question (as the Lab's DEFAULT gives a mandatory one), else pass.
  */
+/**
+ * An optional cost (buyback, kicker, bargain) no step is about is not paid, as the
+ * Lab's DEFAULT does: its window's "No" casts the spell without it (spec 0042). Paying the
+ * first one instead can make the spell unaffordable (Capsize's buyback with three Islands).
+ */
+async function declineOptionalCost(page: Page): Promise<boolean> {
+  // The window has no data-kind; it is asked while the spell is being cast (spec 0044's
+  // casting card is up), which the other kind-less yes/no ("weren't blocked") never is.
+  if ((await page.locator(".gs-cast:not(.gs-cast-leaving)").count()) === 0) return false;
+  const no = page.locator(".gs-win").getByRole("button", { name: "No", exact: true });
+  if ((await no.count()) === 0) return false;
+  return answer(no.first());
+}
+
 export async function routine(page: Page) {
   const panel = matchPanel(page);
   if ((await panel.locator("button.gs-act-combat").count()) > 0) return passCombat(page);
@@ -389,6 +519,7 @@ export async function routine(page: Page) {
     if (await answer(options.first())) return;
   }
   const kind = await askedKind(page);
+  if (kind === UNKINDED && (await declineOptionalCost(page))) return;
   if (kind === "confirmPayment" || kind === UNKINDED || (kind && !ROUTINE.has(kind))) {
     if (await answerCardTray(page)) return;
     const options = await choices(page);
@@ -404,7 +535,7 @@ export async function routine(page: Page) {
  * wins the roll is asked "Play or draw" -- the host answers "Play first", the guest
  * "Draw first". Every hand is kept; the other pregame questions take their first answer.
  */
-export async function groupPregame(host: Page, guest: Page, ms = 300_000) {
+export async function groupPregame(host: Page, guest: Page, first: 1 | 2 = 1, ms = 300_000) {
   const pregame = /Keep or mulligan|Play or draw|Put a card back|Begin with it on the battlefield/;
   const deadline = Date.now() + ms;
   while (Date.now() < deadline) {
@@ -421,7 +552,8 @@ export async function groupPregame(host: Page, guest: Page, ms = 300_000) {
       const options = await choices(page);
       const labels = (await options.allTextContents()).map((l) => l.trim());
       if (labels.length === 0) continue;
-      const want = page === host ? "Play first" : "Draw first";
+      // The recipe's "first" seat plays first, whoever won the roll (seat 1 is the host).
+      const want = (page === host) === (first === 1) ? "Play first" : "Draw first";
       const i = labels.findIndex((l) => l.startsWith(want));
       acted = await answer(options.nth(i >= 0 ? i : 0));
       break;
@@ -501,6 +633,8 @@ export async function playLive(
       const handler = custom[step.custom];
       expect(handler, `custom step ${step.custom} is in no groups-steps-${batch}.ts`).toBeTruthy();
       if (await handler!(ctx, step)) {
+        // The numbers the batch's step does not read (Batch 3: hand count, life, power).
+        if (step.check) await liveChecks(pages, step.check);
         i += 1;
         continue;
       }
@@ -528,12 +662,36 @@ export async function playLive(
         seat === (recipe.steps[i + 1]?.seat ?? step.seat ?? 1)
       )
         break;
+      if (await holdsAttackPriority(ctx, i, seat)) continue;
       await routine(page);
       moved = true;
     }
     await pages[1].waitForTimeout(moved ? 60 : 150);
   }
   return ctx.shots;
+}
+
+/**
+ * Batch 3 (EF-COMBAT-CHANGE): a step that acts right after its seat's attack (Reconnaissance
+ * on an attacker) is done in the declare-attackers step, where that seat gets priority once
+ * the attackers are declared. The routine would pass that priority at once, before the
+ * action's line is in "List choices"; so the seat is not passed for up to 10 s while it is
+ * its turn's combat, and the step's act is tried again.
+ */
+async function holdsAttackPriority(ctx: Ctx, i: number, seat: 1 | 2): Promise<boolean> {
+  const step = ctx.recipe.steps[i]!;
+  const before = ctx.recipe.steps[i - 1];
+  const acts = step.cast ?? step.activate ?? (step.custom === "castWith" ? "castWith" : undefined);
+  if (!acts || !before?.attack || (step.seat ?? 1) !== seat || (before.seat ?? 1) !== seat)
+    return false;
+  const page = ctx.pages[seat];
+  const combat =
+    (await page.locator('.gs-steps[data-step="Combat"]').count()) > 0 &&
+    (await page.locator(".gs-whose-mine").count()) > 0;
+  if (!combat) return false;
+  const key = `hold${i}`;
+  if (ctx.mark[key] === undefined) ctx.mark[key] = Date.now() + 10_000;
+  return Date.now() < (ctx.mark[key] as number);
 }
 
 // ------------------------------------------------------------------ replay

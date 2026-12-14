@@ -92,7 +92,7 @@ async function sitDown(browser: Browser, recipe: Recipe): Promise<Table> {
         recipe.screen === "replay" ? { 1: await relay(host), 2: await relay(guest) } : null;
       const deckName = await sharedDeck(host, guest, pkgOf(recipe));
       await startAMatch(host, guest, deckName, { deal: dealOf(recipe), settle: false });
-      await groupPregame(host, guest);
+      await groupPregame(host, guest, recipe.first ?? 1);
       await expect(matchPanel(guest).getByText(/The game is running/)).toBeAttached({
         timeout: 120_000,
       });
