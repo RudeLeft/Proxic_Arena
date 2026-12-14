@@ -82,6 +82,7 @@
     "leyline": 10,
     "mulligan": 10,
     "multiface": 10,
-    "states": 60
+    "states": 60,
+    "battlefield-deal": 15
   }
 }

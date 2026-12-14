@@ -62,6 +62,34 @@ class LabDealTest {
         assertEquals(shuffled.size(), out.size());
     }
 
+    /** Spec 0195 -- a seat whose deal is only a battlefield still carries a deal, so a worker without --lab-deal refuses it. */
+    @Test
+    void aBattlefieldOnlyDealIsStillADeal() {
+        LabDeal deal = LabDeal.read(seat("{\"labDeal\":{\"battlefield\":[\"Grizzly Bears\"]}}"));
+        assertNotNull(deal, "a battlefield-only deal must reach WorkerMain's LAB_DEAL_REFUSED check");
+        assertEquals(List.of("Grizzly Bears"), deal.battlefield);
+        assertEquals(List.of(), deal.hand);
+        // A server seat (no labDeal) has no battlefield either.
+        assertNull(LabDeal.read(seat(SERVER_SEAT)));
+    }
+
+    /** Spec 0195 -- the battlefield cards leave the library before the hand is dealt from it. */
+    @Test
+    void theBattlefieldCardsLeaveTheLibrary() {
+        List<String> shuffled = new java.util.ArrayList<>(List.of("I1", "B1", "I2", "S1", "B2", "I3"));
+        LabDeal deal = new LabDeal(List.of("I"), List.of(), List.of("B", "S"));
+        List<String> placed = deal.takeBattlefield(shuffled, s -> s.substring(0, 1));
+        assertEquals(List.of("B1", "S1"), placed);
+        assertEquals(List.of("I1", "I2", "B2", "I3"), shuffled);
+        assertEquals(List.of("I1", "I2", "B2"), deal.arrange(shuffled, s -> s.substring(0, 1), 3).subList(0, 3));
+        // Counted with the hand and the top: two Bears named, the deck holds one.
+        assertNotNull(new LabDeal(List.of("B"), List.of(), List.of("B")).problem(Map.of("B", 1), 7));
+        assertNull(new LabDeal(List.of("B"), List.of(), List.of("B")).problem(Map.of("B", 2), 7));
+        assertThrows(IllegalArgumentException.class,
+                () -> new LabDeal(List.of(), List.of(), List.of("Z")).takeBattlefield(
+                        new java.util.ArrayList<>(List.of("I1")), s -> s.substring(0, 1)));
+    }
+
     @Test
     void aCardTheDeckDoesNotHoldIsRefusedBeforeTheGame() {
         LabDeal deal = new LabDeal(List.of("Sol Ring", "Sol Ring"), List.of("Island"));

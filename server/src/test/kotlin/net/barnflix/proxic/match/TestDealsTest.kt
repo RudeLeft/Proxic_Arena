@@ -99,4 +99,33 @@ class TestDealsTest {
         )
         assertNull((players[1] as JsonObject)["labDeal"])
     }
+
+    /** Spec 0195 -- the battlefield travels in labDeal only when named, and is held to its own limits. */
+    @Test
+    fun `a dealt battlefield reaches the worker's labDeal, within its limits`() {
+        val cards =
+            listOf(
+                DeckEntry(56, "Plains", null, null, "56 Plains", 1),
+                DeckEntry(4, "Grizzly Bears", null, null, "4 Grizzly Bears", 2),
+            )
+        val frame =
+            startGameFrame(
+                UUID.randomUUID(),
+                listOf(
+                    WorkerSeat("RudeLeft", 1, cards, deal = SeatDeal(battlefield = listOf("Grizzly Bears", "Plains"))),
+                    WorkerSeat("Pat", 2, cards),
+                ),
+            )
+        val players = frame.getValue("players") as JsonArray
+        assertEquals(
+            """{"hand":[],"top":[],"battlefield":["Grizzly Bears","Plains"]}""",
+            (players[0] as JsonObject)["labDeal"].toString(),
+        )
+        val pat = TestDealSeat("Pat")
+        val forty = TestDealSeat("RudeLeft", battlefield = List(40) { "Plains" })
+        val fortyOne = TestDealSeat("RudeLeft", battlefield = List(41) { "Plains" })
+        assertNull(testDealProblem(TestDealRequest(listOf(forty, pat))))
+        assertNotNull(testDealProblem(TestDealRequest(listOf(fortyOne, pat))))
+        assertNotNull(testDealProblem(TestDealRequest(listOf(TestDealSeat("RudeLeft", battlefield = listOf("")), pat))))
+    }
 }

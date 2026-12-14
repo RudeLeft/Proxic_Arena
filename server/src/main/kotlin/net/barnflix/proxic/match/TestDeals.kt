@@ -41,14 +41,19 @@ import java.util.concurrent.ConcurrentHashMap
 // that is not mounted is no API surface at all.
 //
 // Hidden information is unchanged (HID-001..005): the deal only orders a
-// library before the opening hand is drawn; what each seat is then sent is
+// library before the opening hand is drawn (and, spec 0195, puts named cards
+// onto the battlefield, which both seats see anyway); what each seat is then sent is
 // Forge's per-viewer answer, as in every game.
 
-/** One seat's deal, by card name: the opening hand, then the draws after it, in order. */
+/**
+ * One seat's deal, by card name: the opening hand, then the draws after it, in order;
+ * and (spec 0195, Phase 12 Decision 67) the cards on its battlefield before turn 1.
+ */
 @Serializable
 data class SeatDeal(
     val hand: List<String> = emptyList(),
     val top: List<String> = emptyList(),
+    val battlefield: List<String> = emptyList(),
 )
 
 @Serializable
@@ -57,6 +62,8 @@ data class TestDealSeat(
     val email: String = "",
     val hand: List<String> = emptyList(),
     val top: List<String> = emptyList(),
+    /** Spec 0195 -- put onto the battlefield before turn 1 (the worker's labDeal.battlefield). */
+    val battlefield: List<String> = emptyList(),
 )
 
 @Serializable
@@ -100,6 +107,7 @@ class TestDeals(
         const val MAX_PENDING = 64
         const val MAX_HAND = 7
         const val MAX_TOP = 60
+        const val MAX_BATTLEFIELD = 40
         const val MAX_NAME = 200
         const val SEATS = 2
     }
@@ -125,8 +133,12 @@ internal fun testDealProblem(request: TestDealRequest): String? {
             "At most sixty cards for the top."
         }
 
+        request.players.any { it.battlefield.size > TestDeals.MAX_BATTLEFIELD } -> {
+            "At most forty cards for the battlefield."
+        }
+
         request.players.any { seat ->
-            (seat.hand + seat.top).any { it.isBlank() || it.length > TestDeals.MAX_NAME }
+            (seat.hand + seat.top + seat.battlefield).any { it.isBlank() || it.length > TestDeals.MAX_NAME }
         } -> {
             "Every card is named."
         }
@@ -171,7 +183,11 @@ fun Route.testDealRoute(
                     ErrorResponse("NOT_YOUR_MATCH", "A test deal is for a match you play in.", call.callId),
                 )
             }
-            deals.queue(body.players.zip(ids).associate { (seat, id) -> id!! to SeatDeal(seat.hand, seat.top) })
+            deals.queue(
+                body.players.zip(ids).associate { (seat, id) ->
+                    id!! to SeatDeal(seat.hand, seat.top, seat.battlefield)
+                },
+            )
             call.respond(HttpStatusCode.NoContent)
         }
     }

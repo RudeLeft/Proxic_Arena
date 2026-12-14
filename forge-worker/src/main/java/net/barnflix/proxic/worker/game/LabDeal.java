@@ -22,6 +22,15 @@ import java.util.function.Function;
  * BEFORE the opening hand is drawn; everything else stays as Forge
  * shuffled it.
  *
+ * Spec 0195 (Phase 12 Decisions 66 and 67) adds {@code battlefield}: cards
+ * put onto the battlefield before turn 1, as if they had always been there
+ * (no enters-the-battlefield triggers, no summoning sickness), taken from
+ * the library after the shuffle like the rest. A Gate 9 check needs a board
+ * that already holds, say, the creature an Aura goes on; playing it out
+ * first costs turns and a shuffle. Placed by {@link GameHost}'s dealer
+ * through Forge's public game actions (GameAction.moveTo with the trigger
+ * handler's suppression, as Forge's own puzzle mode does); no Forge patch.
+ *
  * Two locks keep it out of real games. The worker accepts the field only
  * when it was started with {@link #FLAG}, which the server's command line
  * carries only with spec 0098's test switch on (PROXIC_TEST_DEALS=true;
@@ -45,9 +54,17 @@ public final class LabDeal {
     /** The cards drawn after the opening hand, in order, by name. */
     public final List<String> top;
 
+    /** Spec 0195 -- cards put onto the battlefield before turn 1, by name. */
+    public final List<String> battlefield;
+
     public LabDeal(List<String> hand, List<String> top) {
+        this(hand, top, List.of());
+    }
+
+    public LabDeal(List<String> hand, List<String> top, List<String> battlefield) {
         this.hand = List.copyOf(hand);
         this.top = List.copyOf(top);
+        this.battlefield = List.copyOf(battlefield);
     }
 
     /** Whether the worker's arguments switch the Lab's deal on. */
@@ -66,7 +83,7 @@ public final class LabDeal {
             return null;
         }
         JsonObject deal = seat.getAsJsonObject(FIELD);
-        return new LabDeal(names(deal, "hand"), names(deal, "top"));
+        return new LabDeal(names(deal, "hand"), names(deal, "top"), names(deal, "battlefield"));
     }
 
     private static List<String> names(JsonObject deal, String key) {
@@ -95,6 +112,9 @@ public final class LabDeal {
         for (String name : top) {
             wanted.merge(name, 1, Integer::sum);
         }
+        for (String name : battlefield) {
+            wanted.merge(name, 1, Integer::sum);
+        }
         for (Map.Entry<String, Integer> e : wanted.entrySet()) {
             int have = countsByName.getOrDefault(e.getKey(), 0);
             if (have < e.getValue()) {
@@ -102,6 +122,17 @@ public final class LabDeal {
             }
         }
         return null;
+    }
+
+    /**
+     * Spec 0195 -- the cards to put onto the battlefield, taken out of
+     * {@code library} (which loses them): the first card of each name, in
+     * the order named.
+     *
+     * @throws IllegalArgumentException when a named card is not there
+     */
+    public <T> List<T> takeBattlefield(List<T> library, Function<T, String> nameOf) {
+        return take(library, battlefield, nameOf);
     }
 
     /**

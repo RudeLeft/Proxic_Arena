@@ -1074,7 +1074,8 @@ export async function startAMatch(
     // tests that need the two seats to bring different cards.
     guestDeck = deckName,
     // Spec 0098 -- each seat's opening hand and the draws after it, by
-    // card name (TEST ONLY: the stack must run with PROXIC_TEST_DEALS).
+    // card name (TEST ONLY: the stack must run with PROXIC_TEST_DEALS);
+    // spec 0195 -- and its battlefield before turn 1.
     deal,
   }: {
     settle?: boolean;
@@ -1138,8 +1139,12 @@ export async function startAMatch(
   });
 }
 
-/** Spec 0098 -- one seat's deal: its opening hand, then the draws after it, in order. */
-export type SeatDeal = { hand?: string[]; top?: string[] };
+/**
+ * Spec 0098 -- one seat's deal: its opening hand, then the draws after it, in order;
+ * spec 0195 (Phase 12 Decision 67) -- and the cards on its battlefield before turn 1
+ * (taken from its deck, untapped, no summoning sickness, no enters triggers).
+ */
+export type SeatDeal = { hand?: string[]; top?: string[]; battlefield?: string[] };
 
 /**
  * Spec 0098 -- queue a deal for the next match between these two players
@@ -1155,6 +1160,7 @@ export async function queueDeal(page: Page, seats: Record<string, SeatDeal>) {
         email: emailOf(name),
         hand: d.hand ?? [],
         top: d.top ?? [],
+        battlefield: d.battlefield ?? [],
       })),
     },
   });

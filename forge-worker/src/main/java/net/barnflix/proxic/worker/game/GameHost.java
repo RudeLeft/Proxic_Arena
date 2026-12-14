@@ -1646,12 +1646,42 @@ public final class GameHost {
                     }
                     forge.game.zone.PlayerZone library = player.getZone(forge.game.zone.ZoneType.Library);
                     List<forge.game.card.Card> now = new ArrayList<>(library.getCards());
+                    // Spec 0195 -- the battlefield cards leave the library first.
+                    List<forge.game.card.Card> onTable = deal.takeBattlefield(now, forge.game.card.Card::getName);
                     library.setCards(deal.arrange(now, forge.game.card.Card::getName,
                             player.getStartingHandSize()));
+                    putOntoBattlefield(onTable);
                 }
             } catch (RuntimeException e) {
                 // Guava swallows a subscriber's exception; this fails the start.
                 failure.compareAndSet(null, e);
+            }
+        }
+
+        /**
+         * Spec 0195 -- the dealt cards onto their owner's battlefield before
+         * the opening hands, as if they had been there all along: Forge's
+         * public GameAction.moveTo with every trigger suppressed (no
+         * enters-the-battlefield triggers; what Forge's own puzzle mode,
+         * forge.game.GameState.applyToGame, does), untapped and without
+         * summoning sickness. Forge applies the static abilities at its
+         * first state check, which GameAction.startGame runs before turn 1.
+         */
+        private void putOntoBattlefield(List<forge.game.card.Card> cards) {
+            if (cards.isEmpty()) {
+                return;
+            }
+            forge.game.trigger.TriggerHandler triggers = game.getTriggerHandler();
+            triggers.setSuppressAllTriggers(true);
+            try {
+                for (forge.game.card.Card card : cards) {
+                    forge.game.card.Card placed =
+                            game.getAction().moveTo(forge.game.zone.ZoneType.Battlefield, card, null, null);
+                    placed.setTapped(false);
+                    placed.setSickness(false);
+                }
+            } finally {
+                triggers.setSuppressAllTriggers(false);
             }
         }
     }

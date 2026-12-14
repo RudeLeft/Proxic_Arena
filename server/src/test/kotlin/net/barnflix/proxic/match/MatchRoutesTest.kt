@@ -602,6 +602,14 @@ class MatchRoutesTest {
                     setBody(dealBody)
                 }
             assertEquals(HttpStatusCode.NotFound, refused.status, refused.bodyAsText())
+            // Spec 0195 -- a battlefield deal is no different: no route, nothing queued.
+            val battlefield =
+                client.post("/api/matches/test-deal") {
+                    signedBy(host)
+                    contentType(ContentType.Application.Json)
+                    setBody(dealBody.replace("\"hand\":[\"Mountain\"]", "\"battlefield\":[\"Mountain\"]"))
+                }
+            assertEquals(HttpStatusCode.NotFound, battlefield.status, battlefield.bodyAsText())
         }
 
     /** Switch on: queued for the two players named, and only by one of them. */

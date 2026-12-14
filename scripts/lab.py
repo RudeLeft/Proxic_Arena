@@ -80,6 +80,8 @@ class Game:
         # opening hand holds `hand` (the rest of it from the shuffle) and
         # the draws after it are `top`, in order. A scenario names what
         # its moment needs, so the shuffle cannot leave it INCONCLUSIVE.
+        # Spec 0195: "battlefield": [names] puts those cards onto the seat's
+        # battlefield before turn 1 (untapped, no sickness, no enters triggers).
         self.deal = deal or {}
         self.state = {}            # seat -> latest snapshot, that seat's view
         self.ended = None          # the GAME_ENDED frame

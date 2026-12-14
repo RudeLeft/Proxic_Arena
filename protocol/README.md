@@ -1565,6 +1565,14 @@ players[i].labDeal   {"hand": [names], "top": [names]}, both optional.
                      draws after the opening hand are `top`, in order.
                      Everything else stays as Forge shuffled it. Names
                      are the deck's own, each copy named once.
+players[i].labDeal.battlefield   [names], optional (spec 0195, Phase 12
+                     Decision 67). Taken out of the library after the
+                     shuffle, before the hand, and put onto that seat's
+                     battlefield before turn 1, as if always there:
+                     Forge's GameAction.moveTo with triggers suppressed
+                     (no enters triggers), untapped, no summoning
+                     sickness. Counted with `hand` and `top` against the
+                     deck. Behind the same two locks as the rest.
 ```
 
 Why a player cannot use it:
@@ -1595,14 +1603,15 @@ With the switch on (only then):
 
 ```text
 POST /api/matches/test-deal        signed in + CSRF, like every /api/matches route
-  {"players": [{"email": "<RudeLeft's>", "hand": [names], "top": [names]},
+  {"players": [{"email": "<RudeLeft's>", "hand": [names], "top": [names],
+                "battlefield": [names]},     (battlefield: spec 0195, optional)
                {"email": "<Pat's>", ...}]}
         (each player by the email it signs in with since spec 0154,
         `TestDealSeat.email`; it was `username` before; 2026-12-06)
   204   queued for the NEXT match between exactly these two accounts
         (taken once; forgotten after 10 minutes)
   400   not two different players, more than 7 for a hand, 60 for the top,
-        or a blank or over-200-character card name
+        40 for the battlefield, or a blank or over-200-character card name
   403   NOT_YOUR_MATCH -- the caller is not one of the two
   422   NO_SUCH_PLAYER
 ```

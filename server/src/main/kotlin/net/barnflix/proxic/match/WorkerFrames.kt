@@ -187,6 +187,10 @@ fun startGameFrame(
                                 buildJsonObject {
                                     putJsonArray("hand") { deal.hand.forEach { add(it) } }
                                     putJsonArray("top") { deal.top.forEach { add(it) } }
+                                    // Spec 0195 -- only when named, so an older worker's deal is unchanged.
+                                    if (deal.battlefield.isNotEmpty()) {
+                                        putJsonArray("battlefield") { deal.battlefield.forEach { add(it) } }
+                                    }
                                 },
                             )
                         }
