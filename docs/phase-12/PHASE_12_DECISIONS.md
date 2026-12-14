@@ -797,3 +797,12 @@ screenshot, before the Gate 10 play-through); "Build it from the game itself" (t
 is a dev page that draws every on-screen piece with the real code, its layout canvassed first as Canvas
 22); and, for the stack-pile pointer that can sit on the strip text of the card behind (spec 0190, As
 built / open), "Leave it".
+
+## Decision 67 — How the 389 groups are checked: a test-only battlefield deal, replay shots for no-choice groups
+
+**Owner, by prompt, 2026-12-13:** "Yes, test-only" -- test games may put chosen cards onto the
+battlefield before turn 1, behind the same switch as today's test deals (`--lab-deal`,
+`PROXIC_TEST_DEALS`); real games cannot use it and Forge's own files are not changed. "Yes, for no-choice
+ones" -- a group with no question, target, cost or click may be seen on screen through a recorded Lab
+board replayed into the real game page, labelled "replay"; every other group gets a live real-click
+game. Plan: `local/notes/phase-12/gate-9/GROUP_VERIFICATION_PLAN.md`.
