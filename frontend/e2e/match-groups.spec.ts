@@ -4,6 +4,7 @@
 //   PROXIC_GROUP_SHOTS=<main checkout>/local/notes/phase-12/shots/gate-9-groups \
 //   PROXIC_GROUP_MOMENTS=<the traces folder check-groups.py wrote> \
 //   PROXIC_E2E_URL=http://127.0.0.1:8081 PROXIC_E2E_CONTAINER=proxic-arena-b-arena-server-1 \
+//   [PROXIC_GROUP_DECKS=<main checkout>/local/group-decks] \
 //   npx playwright test e2e/match-groups.spec.ts
 //
 // One real game per recipe (scripts/phase12/recipes/groups-N.json), both seats bringing
@@ -40,7 +41,14 @@ const ONLY = (process.env.PROXIC_GROUP_ONLY ?? "").split(",").filter(Boolean);
 const recipes = BATCH
   ? recipesOf(BATCH).filter((r) => ONLY.length === 0 || ONLY.includes(r.group))
   : [];
-const pkg = join(process.cwd(), "..", "Test Deck", `groups-${BATCH}-deck.zip`);
+// PROXIC_GROUP_DECKS: the folder holding groups-N-pictures.zip, a package built with real
+// pictures (make-ci-deck.mjs --pictures, local only: docs/testing/GATE_9_REAL_PICTURES.md).
+// Its own name, because sharedDeck reuses a deck the host already has by name, and a
+// stack that ran the batch before holds "groups-N-deck" with colour blocks.
+// Off by default: the CI-built package in Test Deck/.
+const pkg = process.env.PROXIC_GROUP_DECKS
+  ? join(process.env.PROXIC_GROUP_DECKS, `groups-${BATCH}-pictures.zip`)
+  : join(process.cwd(), "..", "Test Deck", `groups-${BATCH}-deck.zip`);
 const taken: Shot[] = [];
 
 test.describe.configure({ timeout: 900_000, mode: "serial" });

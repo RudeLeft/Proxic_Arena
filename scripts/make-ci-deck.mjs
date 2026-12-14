@@ -2,7 +2,11 @@
 //
 //   node scripts/make-ci-deck.mjs [outputPath] [fixtureDir] [face...] [--crops]
 //                                 [--printings] [--not-a-picture=<Name>...]
-//                                 [--old-pictures]
+//                                 [--old-pictures] [--pictures <dir>]
+//
+// --pictures <dir> is LOCAL ONLY (Phase 12 Gate 9): real pictures from the
+// owner's corpus, written under local/, never committed, never in ci.yml.
+// See docs/testing/GATE_9_REAL_PICTURES.md.
 //
 // --crops, --printings, --not-a-picture= and --old-pictures are described
 // where they are read below (specs 0051, 0053, 0114 and 0165). Every
@@ -30,15 +34,40 @@
 // trade than 60 lines of the format. Entries are stored, not
 // deflated: a basics decklist compresses to nothing worth the code.
 
-import { readFileSync, writeFileSync, mkdirSync, readdirSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { readFileSync, writeFileSync, mkdirSync, readdirSync, mkdtempSync, rmSync, existsSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { tmpdir } from "node:os";
+import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { deflateSync } from "node:zlib";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const out = process.argv[2] ?? join(here, "..", "frontend", "build", "ci-deck.zip");
+
+// Phase 12 Gate 9 -- LOCAL ONLY: --pictures <dir> (or --pictures=<dir>) gives
+// every card whose name has a picture in <dir> ("Opt [J25].png", the Mechanics
+// Lab corpus's naming) that real picture instead of its colour block, so the
+// owner can read a screenshot. Wizards artwork: such a package is written under
+// local/ and never committed (GIT-001), and no ci.yml line may use it
+// (ci/ci-decks.mjs --self-test). Taken out of the arguments before anything
+// else reads them, so without it every other argument means what it always did.
+const args = process.argv.slice(2);
+let picturesDir = null;
+for (let i = 0; i < args.length; i++) {
+  if (args[i] === "--pictures") {
+    picturesDir = args[i + 1];
+    if (!picturesDir) throw new Error("--pictures needs a folder");
+    args.splice(i, 2);
+    i--;
+  } else if (args[i].startsWith("--pictures=")) {
+    picturesDir = args[i].slice("--pictures=".length);
+    args.splice(i, 1);
+    i--;
+  }
+}
+
+const out = args[0] ?? join(here, "..", "frontend", "build", "ci-deck.zip");
 const fixtureDir =
-  process.argv[3] ?? join(here, "..", "protocol", "fixtures", "ci-deck");
+  args[1] ?? join(here, "..", "protocol", "fixtures", "ci-deck");
 
 // CRC-32, because a zip entry carries one and readers check it.
 const table = Array.from({ length: 256 }, (_, n) => {
@@ -221,7 +250,7 @@ if (members.length !== 1) {
 //
 // The colours exist only so a person looking at an imported deck
 // sees different cards rather than identical grey rectangles.
-const extra = process.argv.slice(4);
+const extra = args.slice(2);
 const withCrops = extra.includes("--crops");
 const withPrintings = extra.includes("--printings");
 // Spec 0165 -- with --old-pictures, the card pictures are PNGs, as Deck
@@ -264,7 +293,74 @@ const cardNames = [
 ];
 
 
+/**
+ * --pictures: the real picture of each name that has one in `dir`, as a WebP
+ * made the Deck Builder's way (Proxic_Deck_Builder mtgdb/arena/pictures.py,
+ * Arena spec 0147/0165): full size, see-through corners filled with the
+ * border's colour, quality 90, method 4. Arena keeps a WebP as it came and
+ * makes its own table copy, so nothing is resized (the 745x1040 scans are
+ * inside ArtStore's 50..4000). The match is on the name before " [SET]"; a
+ * two-faced card's file is its front face's, as the exporter names it. Pillow
+ * does the encoding (node has no WebP encoder, and the hand writer above draws
+ * two values a channel). Returns Map name -> { set, data }.
+ */
+function realPictures(dir, names) {
+  const files = new Map();
+  for (const file of readdirSync(dir).sort()) {
+    const match = file.match(/^(.+?) \[([^\]]+)\]\.(png|webp)$/i);
+    if (!match) continue;
+    const name = match[1].split(" // ")[0].trim();
+    if (names.includes(name) && !files.has(name))
+      files.set(name, { set: match[2], path: resolve(dir, file), webp: match[3].toLowerCase() === "webp" });
+  }
+  const found = new Map();
+  const scratch = mkdtempSync(join(tmpdir(), "make-ci-deck-"));
+  try {
+    const jobs = [];
+    for (const [name, f] of files) {
+      if (f.webp) found.set(name, { set: f.set, data: readFileSync(f.path) });
+      else jobs.push([f.path, join(scratch, `${jobs.length}.webp`), name]);
+    }
+    if (jobs.length) {
+      const python = [
+        "import json, sys",
+        "from PIL import Image",
+        "for source, target in json.loads(sys.argv[1]):",
+        "    with Image.open(source) as image:",
+        "        picture = image.convert('RGBA')",
+        "    width, height = picture.size",
+        "    r, g, b, _ = picture.getpixel((int(width * 0.02), height // 2))",
+        "    opaque = Image.new('RGB', picture.size, (r, g, b))",
+        "    opaque.paste(picture, mask=picture.getchannel('A'))",
+        "    opaque.save(target, 'WEBP', quality=90, method=4)",
+      ].join("\n");
+      const run = spawnSync(
+        process.env.PROXIC_PYTHON ?? "python",
+        ["-I", "-c", python, JSON.stringify(jobs.map(([s, t]) => [s, t]))],
+        { encoding: "utf8" },
+      );
+      if (run.status !== 0)
+        throw new Error(`--pictures: Pillow could not make the WebPs (${run.error ?? run.stderr})`);
+      for (const [, target, name] of jobs)
+        found.set(name, { set: files.get(name).set, data: readFileSync(target) });
+    }
+  } finally {
+    rmSync(scratch, { recursive: true, force: true });
+  }
+  return found;
+}
+
+if (picturesDir && oldPictures) throw new Error("--pictures makes WebPs; it cannot go with --old-pictures");
+if (picturesDir && !existsSync(picturesDir)) throw new Error(`--pictures: no folder ${picturesDir}`);
+const real = picturesDir
+  ? realPictures(picturesDir, cardNames.filter((name) => !notPictures.has(name)))
+  : new Map();
+if (picturesDir) console.log(`--pictures: ${real.size} of ${cardNames.length} names have a real picture`);
+
 const artwork = cardNames.map((name) => {
+  const picked = real.get(name);
+  // The real picture under its own set, as the exporter names it.
+  if (picked) return { name: `real_cards/${name} [${picked.set}].webp`, data: picked.data };
   // A colour from the name, so it is stable across runs and
   // distinct between cards without a table to maintain.
   let hash = 0;
@@ -309,7 +405,9 @@ if (withCrops) {
   const yellow = [240, 200, 40];
   const blue = [40, 80, 200];
   const crop = webp(96, 72, (x, y) => ((Math.floor(x / 12) + Math.floor(y / 12)) % 2 ? blue : yellow));
-  members.push(...cardNames.map((name) => ({ name: `art_crops/${name} [CI].webp`, data: crop })));
+  members.push(
+    ...cardNames.map((name) => ({ name: `art_crops/${name} [${real.get(name)?.set ?? "CI"}].webp`, data: crop })),
+  );
 }
 
 
