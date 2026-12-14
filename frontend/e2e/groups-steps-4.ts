@@ -1,0 +1,133 @@
+// Phase 12 Gate 9, Batch 4 (SA, RP, ST, CNT, DUR, GRANT) -- this batch's own recipe steps
+// for the browser half (groups-driver.ts loads STEPS by name). The Lab half has the same
+// names in scripts/phase12/steps_batch4.py; there they also hold the machine check (a field
+// the witness mapper does not read). Here a step only brings the page to its moment, by
+// real clicks, so the next "shoot" takes it. Each returns true when its step is over.
+
+import type { Page } from "@playwright/test";
+import type { Ctx, Step, StepHandler } from "./groups-driver";
+import { answer, choices, realClick } from "./match-helpers";
+
+type Batch4Step = Step & {
+  name?: string;
+  kind?: string;
+  on?: string;
+  zone?: string;
+  path?: string;
+};
+
+const QUESTION =
+  ".gs-question[data-kind], .gs-win[data-kind], .gs-your-move[data-kind], .gs-combat[data-kind]";
+
+async function askedKind(page: Page): Promise<string> {
+  const kinds = await page
+    .locator(QUESTION)
+    .evaluateAll((els) => els.map((e) => e.getAttribute("data-kind") ?? ""));
+  return kinds[0] ?? "";
+}
+
+/** The labels "List choices" offers this page now (the list opened, as a player opens it). */
+async function listed(page: Page): Promise<string[]> {
+  const options = await choices(page);
+  return (await options.allTextContents()).map((l) => l.trim());
+}
+
+/** Wait up to [ms] for [ok], without acting: the step's moment is not passed by the routine. */
+async function waitFor(ok: () => Promise<boolean>, ms: number, page: Page): Promise<boolean> {
+  const until = Date.now() + ms;
+  while (Date.now() < until) {
+    if (await ok()) return true;
+    await page.waitForTimeout(150);
+  }
+  return false;
+}
+
+/**
+ * The Lab's field checks are the machine half; here "expect" waits for the page to settle
+ * on it: a card on the stack (zone "stack") is waited for, without acting; anything else
+ * lets the routine run on (payments, passes) for a few seconds until both stacks are empty.
+ */
+const expectStep: StepHandler = async (ctx: Ctx, step: Step) => {
+  const s = step as Batch4Step;
+  const page = ctx.pages[1];
+  if (s.zone === "stack" && s.on)
+    return waitFor(
+      async () =>
+        (await page.locator('[data-zone="stack"]').filter({ hasText: s.on! }).count()) > 0,
+      8_000,
+      page,
+    );
+  const key = `expect:${ctx.recipe.steps.indexOf(step)}`;
+  const since = (ctx.mark[key] as number | undefined) ?? Date.now();
+  ctx.mark[key] = since;
+  if (Date.now() - since < 3_000) return false;
+  for (const p of [ctx.pages[1], ctx.pages[2]])
+    if ((await p.locator('[data-zone="stack"]').count()) > 0) return false;
+  return true;
+};
+
+/** Cast from hand the way whose "List choices" line holds the words (Dash, an alternative cost). */
+const castWith: StepHandler = async (ctx: Ctx, step: Step) => {
+  const s = step as Batch4Step;
+  const page = ctx.pages[s.seat ?? 1];
+  const options = await choices(page);
+  const labels = (await options.allTextContents()).map((l) => l.trim());
+  const i = labels.findIndex((l) => l.startsWith(s.name!) && l.includes(s.contains!));
+  if (i < 0) return false;
+  return answer(options.nth(i));
+};
+
+/** Over when that seat is asked that question: it waits a little, not acting, so the shot follows. */
+const asked: StepHandler = async (ctx: Ctx, step: Step) => {
+  const s = step as Batch4Step;
+  const page = ctx.pages[s.seat ?? 1];
+  return waitFor(async () => (await askedKind(page)) === s.kind, 4_000, page);
+};
+
+/** Over when "List choices" shows the card's ability holding the words, the list left open. */
+const offered: StepHandler = async (ctx: Ctx, step: Step) => {
+  const s = step as Batch4Step;
+  const page = ctx.pages[s.seat ?? 1];
+  const labels = await listed(page);
+  return labels.some((l) => l.startsWith(s.name!) && l.includes(s.contains!));
+};
+
+/** The card in hand that can't be cast, pointed at and clicked as a player would: its "why not" shows. */
+const whyNot: StepHandler = async (ctx: Ctx, step: Step) => {
+  const s = step as Batch4Step;
+  const page = ctx.pages[s.seat ?? 1];
+  if ((await page.locator('[data-zone="stack"]').count()) > 0) return false;
+  const card = page
+    .locator('.bf-cards button.bf-card[data-zone$=":hand"], button.bf-card[data-zone$=":hand"]')
+    .filter({ hasText: s.name! })
+    .first();
+  if ((await card.count()) === 0) return false;
+  return realClick(page, card);
+};
+
+/**
+ * Cast from hand while the other seat's turn is on (flash given by another card). Only a
+ * replay recipe uses it today (SA-FLASH), so the Lab plays it; here it casts when offered.
+ */
+const castOnTurn: StepHandler = async (ctx: Ctx, step: Step) => {
+  const s = step as Batch4Step;
+  const page = ctx.pages[s.seat ?? 1];
+  const options = await choices(page);
+  const labels = (await options.allTextContents()).map((l) => l.trim());
+  const i = labels.findIndex((l) => l.startsWith(s.name!) && !/Play land/.test(l));
+  if (i < 0) return false;
+  return answer(options.nth(i));
+};
+
+/** A skipped step: nothing to bring about on the page; the Lab watched the phases. */
+const neverPhase: StepHandler = () => Promise.resolve(true);
+
+export const STEPS: Record<string, StepHandler> = {
+  expect: expectStep,
+  castWith,
+  castOnTurn,
+  asked,
+  offered,
+  whyNot,
+  neverPhase,
+};

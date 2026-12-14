@@ -34,6 +34,2346 @@
     "card": "Grizzly Bears"
    },
    "notes": "Gate 9 Batch 0 sample: the +1/+1 counter on the Bears, seen through a replay of this board (no choice in the group itself)."
+  },
+  {
+   "group": "CNT-M1M1",
+   "card": "Grim Affliction",
+   "seat1": {
+    "hand": [
+     "Grim Affliction"
+    ],
+    "battlefield": [
+     "Swamp",
+     "Swamp",
+     "Swamp"
+    ],
+    "fill": "Swamp"
+   },
+   "seat2": {
+    "battlefield": [
+     "Craw Wurm"
+    ],
+    "fill": "Forest"
+   },
+   "screen": "replay",
+   "steps": [
+    {
+     "cast": "Grim Affliction"
+    },
+    {
+     "target": "Craw Wurm"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "counter"
+    }
+   ],
+   "witness": {
+    "field": "counters:M1M1",
+    "card": "Craw Wurm"
+   }
+  },
+  {
+   "group": "CNT-PT-OTHER",
+   "card": "Armor Thrull",
+   "seat1": {
+    "battlefield": [
+     "Armor Thrull",
+     "Grizzly Bears",
+     "Swamp"
+    ],
+    "fill": "Swamp"
+   },
+   "screen": "replay",
+   "steps": [
+    {
+     "activate": "Armor Thrull"
+    },
+    {
+     "target": "Grizzly Bears"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "counter"
+    }
+   ],
+   "witness": {
+    "field": "counters:P1P2",
+    "card": "Grizzly Bears"
+   }
+  },
+  {
+   "group": "CNT-KEYWORD",
+   "card": "Boot Nipper",
+   "seat1": {
+    "hand": [
+     "Boot Nipper"
+    ],
+    "battlefield": [
+     "Swamp",
+     "Swamp"
+    ],
+    "fill": "Swamp"
+   },
+   "screen": "replay",
+   "steps": [
+    {
+     "cast": "Boot Nipper"
+    },
+    {
+     "answer": "first"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "counter"
+    }
+   ],
+   "witness": {
+    "field": "counters"
+   }
+  },
+  {
+   "group": "CNT-STUN-SHIELD",
+   "card": "Impede Momentum",
+   "seat1": {
+    "hand": [
+     "Impede Momentum"
+    ],
+    "battlefield": [
+     "Island",
+     "Island"
+    ]
+   },
+   "seat2": {
+    "battlefield": [
+     "Craw Wurm"
+    ],
+    "fill": "Forest"
+   },
+   "screen": "replay",
+   "steps": [
+    {
+     "cast": "Impede Momentum"
+    },
+    {
+     "target": "Craw Wurm"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "counter"
+    }
+   ],
+   "witness": {
+    "field": "counters:STUN",
+    "card": "Craw Wurm"
+   }
+  },
+  {
+   "group": "CNT-PLAYER",
+   "card": "Aether Hub",
+   "seat1": {
+    "hand": [
+     "Aether Hub"
+    ]
+   },
+   "screen": "replay",
+   "steps": [
+    {
+     "play": "Aether Hub"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "energy"
+    }
+   ],
+   "witness": {
+    "player": "counter:ENERGY"
+   }
+  },
+  {
+   "group": "CNT-NAMED",
+   "card": "Gemstone Array",
+   "seat1": {
+    "battlefield": [
+     "Gemstone Array",
+     "Mountain",
+     "Mountain"
+    ],
+    "fill": "Mountain"
+   },
+   "screen": "replay",
+   "steps": [
+    {
+     "activate": "Gemstone Array",
+     "contains": "charge"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "counter"
+    }
+   ],
+   "witness": {
+    "field": "counters:CHARGE"
+   }
+  },
+  {
+   "group": "CNT-ANY",
+   "card": "Thrull Parasite",
+   "seat1": {
+    "hand": [
+     "Boot Nipper",
+     "Battlegrowth"
+    ],
+    "battlefield": [
+     "Thrull Parasite",
+     "Swamp",
+     "Swamp",
+     "Forest"
+    ],
+    "fill": "Swamp"
+   },
+   "screen": "live",
+   "steps": [
+    {
+     "cast": "Boot Nipper"
+    },
+    {
+     "answer": "first"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "cast": "Battlegrowth"
+    },
+    {
+     "target": "Boot Nipper"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "activate": "Thrull Parasite"
+    },
+    {
+     "target": "Boot Nipper"
+    },
+    {
+     "shoot": "question"
+    },
+    {
+     "answer": "first"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "question": "chooseCounterType"
+   }
+  },
+  {
+   "group": "ST-GOAD",
+   "card": "Disrupt Decorum",
+   "seat1": {
+    "hand": [
+     "Disrupt Decorum"
+    ],
+    "battlefield": [
+     "Mountain",
+     "Mountain",
+     "Mountain",
+     "Mountain"
+    ],
+    "fill": "Mountain"
+   },
+   "seat2": {
+    "battlefield": [
+     "Grizzly Bears"
+    ],
+    "fill": "Forest"
+   },
+   "screen": "replay",
+   "steps": [
+    {
+     "cast": "Disrupt Decorum"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "goaded"
+    }
+   ],
+   "witness": {
+    "field": "states:goadedBy",
+    "card": "Grizzly Bears"
+   }
+  },
+  {
+   "group": "ST-DETAIN",
+   "card": "Lyev Decree",
+   "seat1": {
+    "hand": [
+     "Lyev Decree"
+    ],
+    "battlefield": [
+     "Plains",
+     "Plains"
+    ],
+    "fill": "Plains"
+   },
+   "seat2": {
+    "battlefield": [
+     "Grizzly Bears"
+    ],
+    "fill": "Forest"
+   },
+   "screen": "replay",
+   "steps": [
+    {
+     "cast": "Lyev Decree"
+    },
+    {
+     "target": "Grizzly Bears"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "detained"
+    }
+   ],
+   "witness": {
+    "field": "states:detained",
+    "card": "Grizzly Bears"
+   }
+  },
+  {
+   "group": "ST-ATTR-SUSPECTED",
+   "card": "Person of Interest",
+   "seat1": {
+    "hand": [
+     "Person of Interest"
+    ],
+    "battlefield": [
+     "Mountain",
+     "Mountain",
+     "Mountain",
+     "Mountain"
+    ],
+    "fill": "Mountain"
+   },
+   "screen": "replay",
+   "steps": [
+    {
+     "cast": "Person of Interest"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "custom": "expect",
+     "on": "Person of Interest",
+     "path": "states.suspected"
+    },
+    {
+     "shoot": "suspected"
+    }
+   ],
+   "witness": {
+    "field": "states:suspected"
+   }
+  },
+  {
+   "group": "ST-ATTR-SOLVED",
+   "card": "Case of the Locked Hothouse",
+   "seat1": {
+    "battlefield": [
+     "Case of the Locked Hothouse",
+     "Forest",
+     "Forest",
+     "Forest",
+     "Forest",
+     "Forest",
+     "Forest",
+     "Forest"
+    ],
+    "fill": "Forest"
+   },
+   "screen": "replay",
+   "steps": [
+    {
+     "pass": "turn"
+    },
+    {
+     "custom": "expect",
+     "on": "Case of the Locked Hothouse",
+     "path": "states.solved"
+    },
+    {
+     "shoot": "solved"
+    }
+   ],
+   "witness": {
+    "field": "states:solved"
+   }
+  },
+  {
+   "group": "ST-ATTR-HARNESSED",
+   "card": "The Mind Stone",
+   "seat1": {
+    "battlefield": [
+     "The Mind Stone",
+     "Plains",
+     "Forest",
+     "Forest",
+     "Forest",
+     "Forest",
+     "Forest"
+    ],
+    "fill": "Plains"
+   },
+   "screen": "replay",
+   "steps": [
+    {
+     "activate": "The Mind Stone",
+     "contains": "Harness"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "custom": "expect",
+     "on": "The Mind Stone",
+     "path": "states.harnessed"
+    },
+    {
+     "shoot": "harnessed"
+    }
+   ],
+   "witness": {
+    "field": "states:harnessed"
+   }
+  },
+  {
+   "group": "ST-ATTR-PREPARED",
+   "card": "Studious First-Year",
+   "seat1": {
+    "hand": [
+     "Studious First-Year"
+    ],
+    "battlefield": [
+     "Forest"
+    ],
+    "fill": "Forest"
+   },
+   "screen": "replay",
+   "steps": [
+    {
+     "cast": "Studious First-Year"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "custom": "expect",
+     "on": "Studious First-Year",
+     "path": "prepared"
+    },
+    {
+     "shoot": "prepared"
+    }
+   ],
+   "witness": {
+    "field": "prepared"
+   }
+  },
+  {
+   "group": "ST-ATTR-SADDLED",
+   "card": "Gilded Ghoda",
+   "seat1": {
+    "battlefield": [
+     "Gilded Ghoda",
+     "Grizzly Bears"
+    ],
+    "fill": "Mountain"
+   },
+   "screen": "replay",
+   "steps": [
+    {
+     "activate": "Gilded Ghoda",
+     "contains": "Saddle"
+    },
+    {
+     "answer": "Grizzly Bears"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "custom": "expect",
+     "on": "Gilded Ghoda",
+     "path": "states.saddled"
+    },
+    {
+     "shoot": "saddled"
+    }
+   ],
+   "witness": {
+    "field": "states:saddled"
+   }
+  },
+  {
+   "group": "ST-MONSTROUS",
+   "card": "Fleecemane Lion",
+   "seat1": {
+    "battlefield": [
+     "Fleecemane Lion",
+     "Forest",
+     "Forest",
+     "Forest",
+     "Plains",
+     "Plains"
+    ],
+    "fill": "Forest"
+   },
+   "screen": "replay",
+   "steps": [
+    {
+     "activate": "Fleecemane Lion",
+     "contains": "{3}"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "custom": "expect",
+     "on": "Fleecemane Lion",
+     "path": "states.monstrous"
+    },
+    {
+     "shoot": "monstrous"
+    }
+   ],
+   "witness": {
+    "field": "states:monstrous"
+   }
+  },
+  {
+   "group": "ST-EXERT",
+   "card": "Watchful Naga",
+   "seat1": {
+    "battlefield": [
+     "Watchful Naga"
+    ],
+    "fill": "Forest"
+   },
+   "screen": "live",
+   "steps": [
+    {
+     "attack": [
+      "Watchful Naga"
+     ]
+    },
+    {
+     "shoot": "question"
+    },
+    {
+     "answer": "first"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "custom": "expect",
+     "on": "Watchful Naga",
+     "path": "states.exerted"
+    },
+    {
+     "shoot": "exerted"
+    }
+   ],
+   "witness": {
+    "question": "exertAttackers"
+   }
+  },
+  {
+   "group": "ST-NO-UNTAP",
+   "card": "Frost Breath",
+   "seat1": {
+    "hand": [
+     "Frost Breath"
+    ],
+    "battlefield": [
+     "Island",
+     "Forest",
+     "Forest"
+    ]
+   },
+   "seat2": {
+    "battlefield": [
+     "Grizzly Bears"
+    ],
+    "fill": "Forest"
+   },
+   "screen": "replay",
+   "steps": [
+    {
+     "cast": "Frost Breath"
+    },
+    {
+     "target": "Grizzly Bears"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "custom": "expect",
+     "on": "Grizzly Bears",
+     "path": "states.noUntap"
+    },
+    {
+     "shoot": "noUntap"
+    }
+   ],
+   "witness": {
+    "field": "states:noUntap",
+    "card": "Grizzly Bears"
+   }
+  },
+  {
+   "group": "ST-LEAVES-EOT",
+   "card": "Hellspark Elemental",
+   "seat1": {
+    "hand": [
+     "Hellspark Elemental"
+    ],
+    "battlefield": [
+     "Mountain",
+     "Mountain"
+    ],
+    "fill": "Mountain"
+   },
+   "screen": "replay",
+   "steps": [
+    {
+     "cast": "Hellspark Elemental"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "custom": "expect",
+     "on": "Hellspark Elemental",
+     "path": "states.leaves"
+    },
+    {
+     "shoot": "leaves"
+    }
+   ],
+   "witness": {
+    "field": "states:leaves"
+   },
+   "notes": "Its own end-step sacrifice. A dashed Mardu Scout shows no leaves sigil (defect B4-D1); another card's delayed exile is not marked (BG-183 partial-backlog)."
+  },
+  {
+   "group": "SA-PT",
+   "card": "Glorious Anthem",
+   "seat1": {
+    "battlefield": [
+     "Glorious Anthem",
+     "Grizzly Bears"
+    ],
+    "fill": "Plains"
+   },
+   "screen": "replay",
+   "steps": [
+    {
+     "custom": "expect",
+     "on": "Grizzly Bears",
+     "path": "givenBy"
+    },
+    {
+     "shoot": "anthem"
+    }
+   ],
+   "witness": {
+    "field": "givenBy",
+    "card": "Grizzly Bears"
+   }
+  },
+  {
+   "group": "SA-KEYWORD",
+   "card": "Levitation",
+   "seat1": {
+    "battlefield": [
+     "Levitation",
+     "Grizzly Bears"
+    ]
+   },
+   "screen": "replay",
+   "steps": [
+    {
+     "custom": "expect",
+     "on": "Grizzly Bears",
+     "path": "givenBy"
+    },
+    {
+     "shoot": "flying"
+    }
+   ],
+   "witness": {
+    "field": "givenBy",
+    "card": "Grizzly Bears"
+   }
+  },
+  {
+   "group": "GRANT-KW-STATIC",
+   "card": "Brave the Sands",
+   "seat1": {
+    "battlefield": [
+     "Brave the Sands",
+     "Grizzly Bears"
+    ],
+    "fill": "Plains"
+   },
+   "screen": "replay",
+   "steps": [
+    {
+     "custom": "expect",
+     "on": "Grizzly Bears",
+     "path": "givenBy"
+    },
+    {
+     "shoot": "vigilance"
+    }
+   ],
+   "witness": {
+    "field": "givenBy",
+    "card": "Grizzly Bears"
+   }
+  },
+  {
+   "group": "SA-ABILITY",
+   "card": "Cryptolith Rite",
+   "seat1": {
+    "battlefield": [
+     "Cryptolith Rite",
+     "Grizzly Bears"
+    ],
+    "fill": "Forest"
+   },
+   "screen": "live",
+   "steps": [
+    {
+     "custom": "offered",
+     "name": "Grizzly Bears",
+     "contains": "Add one mana"
+    },
+    {
+     "shoot": "offered"
+    }
+   ],
+   "witness": {
+    "question": "chooseSpellAbilityToPlay",
+    "card": "Grizzly Bears"
+   },
+   "notes": "The given ability is offered on the Bears (its choices); the board marks no given non-keyword ability."
+  },
+  {
+   "group": "SA-TYPE",
+   "card": "Blood Moon",
+   "seat1": {
+    "hand": [
+     "Blood Moon"
+    ],
+    "battlefield": [
+     "Mountain",
+     "Mountain",
+     "Mountain",
+     "Tropical Island"
+    ],
+    "fill": "Mountain"
+   },
+   "screen": "replay",
+   "steps": [
+    {
+     "cast": "Blood Moon"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "custom": "expect",
+     "on": "Tropical Island",
+     "path": "types",
+     "contains": "Mountain"
+    },
+    {
+     "shoot": "mountain"
+    }
+   ],
+   "witness": {
+    "stack": "stack"
+   }
+  },
+  {
+   "group": "SA-LOSE-ALL",
+   "card": "Humility",
+   "seat1": {
+    "hand": [
+     "Humility"
+    ],
+    "battlefield": [
+     "Plains",
+     "Plains",
+     "Forest",
+     "Forest"
+    ],
+    "fill": "Plains"
+   },
+   "seat2": {
+    "battlefield": [
+     "Serra Angel"
+    ]
+   },
+   "screen": "replay",
+   "steps": [
+    {
+     "cast": "Humility"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "custom": "expect",
+     "on": "Serra Angel",
+     "path": "lostAbilities"
+    },
+    {
+     "shoot": "humbled"
+    }
+   ],
+   "witness": {
+    "stack": "stack"
+   }
+  },
+  {
+   "group": "SA-MAYPLAY",
+   "card": "Future Sight",
+   "seat1": {
+    "top": [
+     "Grizzly Bears"
+    ],
+    "battlefield": [
+     "Future Sight",
+     "Forest",
+     "Forest"
+    ],
+    "fill": "Island"
+   },
+   "screen": "live",
+   "steps": [
+    {
+     "custom": "offered",
+     "name": "Grizzly Bears",
+     "contains": "{1}{G}",
+     "zone": null
+    },
+    {
+     "shoot": "offered"
+    },
+    {
+     "custom": "castWith",
+     "name": "Grizzly Bears",
+     "contains": "{1}{G}"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "stack": "stack",
+    "card": "Grizzly Bears"
+   },
+   "notes": "Grizzly Bears is only ever on top of the library (dealt there): offered and cast from it."
+  },
+  {
+   "group": "SA-PLAYER",
+   "card": "Leyline of Sanctity",
+   "seat1": {
+    "battlefield": [
+     "Leyline of Sanctity"
+    ],
+    "fill": "Plains"
+   },
+   "screen": "replay",
+   "steps": [
+    {
+     "custom": "expect",
+     "on": "-",
+     "who": 1,
+     "path": "states",
+     "contains": "hexproof"
+    },
+    {
+     "shoot": "hexproof"
+    }
+   ],
+   "witness": {
+    "player": "state:hexproof"
+   }
+  },
+  {
+   "group": "SA-CONTROL",
+   "card": "Control Magic",
+   "seat1": {
+    "hand": [
+     "Control Magic"
+    ],
+    "battlefield": [
+     "Island",
+     "Island",
+     "Mountain",
+     "Mountain"
+    ]
+   },
+   "seat2": {
+    "battlefield": [
+     "Grizzly Bears"
+    ],
+    "fill": "Forest"
+   },
+   "screen": "replay",
+   "steps": [
+    {
+     "cast": "Control Magic"
+    },
+    {
+     "target": "Grizzly Bears"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "controlled"
+    }
+   ],
+   "witness": {
+    "field": "states:borrowed",
+    "card": "Grizzly Bears"
+   }
+  },
+  {
+   "group": "SA-CDA",
+   "card": "Tarmogoyf",
+   "seat1": {
+    "hand": [
+     "Tarmogoyf",
+     "Shock"
+    ],
+    "battlefield": [
+     "Forest",
+     "Forest",
+     "Mountain"
+    ],
+    "fill": "Forest"
+   },
+   "screen": "replay",
+   "steps": [
+    {
+     "cast": "Tarmogoyf"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "cast": "Shock"
+    },
+    {
+     "target": "opponent"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "custom": "expect",
+     "on": "Tarmogoyf",
+     "path": "power",
+     "value": 1
+    },
+    {
+     "shoot": "goyf"
+    }
+   ],
+   "witness": {
+    "stack": "stack"
+   }
+  },
+  {
+   "group": "SA-BLOCK-EXTRA",
+   "card": "Brave the Sands",
+   "seat1": {
+    "battlefield": [
+     "Brave the Sands",
+     "Craw Wurm"
+    ],
+    "fill": "Plains"
+   },
+   "seat2": {
+    "battlefield": [
+     "Savannah Lions",
+     "Elite Vanguard"
+    ]
+   },
+   "screen": "live",
+   "steps": [
+    {
+     "pass": "turn"
+    },
+    {
+     "seat": 2,
+     "attack": [
+      "Savannah Lions",
+      "Elite Vanguard"
+     ]
+    },
+    {
+     "block": [
+      "Craw Wurm",
+      "Savannah Lions",
+      "Craw Wurm",
+      "Elite Vanguard"
+     ]
+    },
+    {
+     "custom": "expect",
+     "on": "-",
+     "board": true,
+     "path": "combat.blocks",
+     "length": 2
+    },
+    {
+     "shoot": "blocks"
+    }
+   ],
+   "witness": {
+    "field": "blocking",
+    "card": "Craw Wurm"
+   }
+  },
+  {
+   "group": "SA-DECLARES",
+   "card": "Invasion Plans",
+   "seat1": {
+    "battlefield": [
+     "Invasion Plans",
+     "Grizzly Bears"
+    ],
+    "fill": "Mountain"
+   },
+   "seat2": {
+    "battlefield": [
+     "Hill Giant"
+    ]
+   },
+   "screen": "live",
+   "steps": [
+    {
+     "attack": [
+      "Grizzly Bears"
+     ]
+    },
+    {
+     "custom": "asked",
+     "kind": "declareBlockers",
+     "seat": 1
+    },
+    {
+     "shoot": "question"
+    }
+   ],
+   "witness": {
+    "question": "declareBlockers",
+    "card": "Hill Giant"
+   }
+  },
+  {
+   "group": "SA-CANT-COMBAT",
+   "card": "Pacifism",
+   "seat1": {
+    "hand": [
+     "Pacifism"
+    ],
+    "battlefield": [
+     "Plains",
+     "Plains"
+    ]
+   },
+   "seat2": {
+    "battlefield": [
+     "Grizzly Bears"
+    ],
+    "fill": "Forest"
+   },
+   "screen": "live",
+   "steps": [
+    {
+     "cast": "Pacifism"
+    },
+    {
+     "target": "Grizzly Bears"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "pacified"
+    }
+   ],
+   "witness": {
+    "field": "states:cantAttack",
+    "card": "Grizzly Bears"
+   }
+  },
+  {
+   "group": "SA-MUST-COMBAT",
+   "card": "Dauthi Slayer",
+   "seat1": {
+    "battlefield": [
+     "Dauthi Slayer"
+    ],
+    "fill": "Swamp"
+   },
+   "screen": "replay",
+   "steps": [
+    {
+     "custom": "expect",
+     "on": "Dauthi Slayer",
+     "path": "states.mustAttack"
+    },
+    {
+     "shoot": "mustAttack"
+    }
+   ],
+   "witness": {
+    "field": "states:mustAttack"
+   }
+  },
+  {
+   "group": "SA-ATTACK-COST",
+   "card": "Propaganda",
+   "seat1": {
+    "battlefield": [
+     "Grizzly Bears",
+     "Forest",
+     "Forest"
+    ],
+    "fill": "Forest"
+   },
+   "seat2": {
+    "battlefield": [
+     "Propaganda"
+    ],
+    "fill": "Island"
+   },
+   "screen": "live",
+   "steps": [
+    {
+     "attack": [
+      "Grizzly Bears"
+     ]
+    },
+    {
+     "custom": "asked",
+     "kind": "applyManaToCost",
+     "seat": 1
+    },
+    {
+     "shoot": "question"
+    },
+    {
+     "custom": "expect",
+     "on": "Grizzly Bears",
+     "path": "attacking"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "question": "applyManaToCost",
+    "card": "Grizzly Bears"
+   },
+   "notes": "Forge asks the attack cost as a payment about the attacker ('Grizzly Bears attacks: pay its cost'), not payCombatCost."
+  },
+  {
+   "group": "SA-DAMAGE-RULE",
+   "card": "Thorn Elemental",
+   "seat1": {
+    "battlefield": [
+     "Thorn Elemental"
+    ],
+    "fill": "Forest"
+   },
+   "seat2": {
+    "battlefield": [
+     "Grizzly Bears"
+    ],
+    "fill": "Forest"
+   },
+   "screen": "live",
+   "steps": [
+    {
+     "attack": [
+      "Thorn Elemental"
+     ]
+    },
+    {
+     "seat": 2,
+     "block": [
+      "Grizzly Bears",
+      "Thorn Elemental"
+     ]
+    },
+    {
+     "shoot": "question"
+    },
+    {
+     "answer": "first"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "question": "confirmStaticApplication",
+    "card": "-"
+   },
+   "notes": "The question names no card (no 'about', no prompt): the Lab fact is card-less."
+  },
+  {
+   "group": "SA-COST-CHANGE",
+   "card": "Goblin Electromancer",
+   "seat1": {
+    "hand": [
+     "Divination"
+    ],
+    "battlefield": [
+     "Goblin Electromancer",
+     "Island",
+     "Island"
+    ]
+   },
+   "screen": "live",
+   "steps": [
+    {
+     "cast": "Divination"
+    },
+    {
+     "shoot": "paying"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "stack": "stack",
+    "card": "Divination"
+   }
+  },
+  {
+   "group": "SA-ALT-COST",
+   "card": "Fireblast",
+   "seat1": {
+    "hand": [
+     "Fireblast"
+    ],
+    "battlefield": [
+     "Mountain",
+     "Mountain"
+    ],
+    "fill": "Mountain"
+   },
+   "screen": "live",
+   "steps": [
+    {
+     "custom": "offered",
+     "name": "Fireblast",
+     "contains": "acrifice",
+     "zone": "hand"
+    },
+    {
+     "shoot": "offered"
+    },
+    {
+     "custom": "castWith",
+     "name": "Fireblast",
+     "contains": "acrifice"
+    },
+    {
+     "target": "opponent"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "question": "chooseSpellAbilityToPlay"
+   }
+  },
+  {
+   "group": "SA-OPT-COST",
+   "card": "Scaleguard Sentinels",
+   "seat1": {
+    "hand": [
+     "Scaleguard Sentinels",
+     "Shivan Dragon"
+    ],
+    "battlefield": [
+     "Forest",
+     "Forest"
+    ],
+    "fill": "Forest"
+   },
+   "screen": "live",
+   "steps": [
+    {
+     "cast": "Scaleguard Sentinels"
+    },
+    {
+     "shoot": "question"
+    },
+    {
+     "answer": "first"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "question": "chooseOptionalCosts",
+    "card": "-"
+   },
+   "notes": "The question has no 'about' (its prompt names the card): the Lab fact is card-less."
+  },
+  {
+   "group": "SA-CANT-CAST",
+   "card": "Steel Golem",
+   "seat1": {
+    "hand": [
+     "Steel Golem",
+     "Grizzly Bears"
+    ],
+    "battlefield": [
+     "Forest",
+     "Forest",
+     "Forest",
+     "Forest",
+     "Forest"
+    ],
+    "fill": "Forest"
+   },
+   "screen": "live",
+   "steps": [
+    {
+     "cast": "Steel Golem"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "custom": "whyNot",
+     "name": "Grizzly Bears",
+     "contains": "can't be cast"
+    },
+    {
+     "shoot": "why"
+    }
+   ],
+   "witness": {
+    "stack": "stack"
+   }
+  },
+  {
+   "group": "SA-FLASH",
+   "card": "Vedalken Orrery",
+   "seat1": {
+    "hand": [
+     "Grizzly Bears"
+    ],
+    "battlefield": [
+     "Vedalken Orrery",
+     "Forest",
+     "Forest"
+    ],
+    "fill": "Forest"
+   },
+   "screen": "replay",
+   "steps": [
+    {
+     "custom": "castOnTurn",
+     "name": "Grizzly Bears",
+     "active": 2
+    },
+    {
+     "shoot": "flashed"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "stack": "stack",
+    "card": "Grizzly Bears"
+   }
+  },
+  {
+   "group": "SA-TARGET-RULE",
+   "card": "Standard Bearer",
+   "seat1": {
+    "hand": [
+     "Shock"
+    ],
+    "battlefield": [
+     "Mountain"
+    ],
+    "fill": "Mountain"
+   },
+   "seat2": {
+    "battlefield": [
+     "Standard Bearer",
+     "Grizzly Bears"
+    ]
+   },
+   "screen": "live",
+   "steps": [
+    {
+     "cast": "Shock"
+    },
+    {
+     "shoot": "question"
+    },
+    {
+     "target": "Standard Bearer"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "after"
+    }
+   ],
+   "witness": {
+    "question": "chooseTargetsFor"
+   }
+  },
+  {
+   "group": "SA-PLAYER-LIFE",
+   "card": "Platinum Emperion",
+   "seat1": {
+    "battlefield": [
+     "Platinum Emperion"
+    ]
+   },
+   "screen": "replay",
+   "steps": [
+    {
+     "custom": "expect",
+     "on": "-",
+     "who": 1,
+     "path": "states",
+     "contains": "lifeCantChange"
+    },
+    {
+     "shoot": "lifeLocked"
+    }
+   ],
+   "witness": {
+    "player": "state:lifeCantChange"
+   }
+  },
+  {
+   "group": "SA-CANT-ACTION",
+   "card": "Solemnity",
+   "seat1": {
+    "hand": [
+     "Battlegrowth"
+    ],
+    "battlefield": [
+     "Solemnity",
+     "Grizzly Bears",
+     "Forest"
+    ],
+    "fill": "Forest"
+   },
+   "screen": "replay",
+   "steps": [
+    {
+     "cast": "Battlegrowth"
+    },
+    {
+     "target": "Grizzly Bears"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "custom": "expect",
+     "on": "Grizzly Bears",
+     "path": "counters",
+     "absent": true,
+     "after": "Battlegrowth"
+    },
+    {
+     "shoot": "noCounter"
+    }
+   ],
+   "witness": {
+    "stack": "stack+targets",
+    "card": "Battlegrowth"
+   }
+  },
+  {
+   "group": "SA-MANA-RULE",
+   "card": "Upwelling",
+   "seat1": {
+    "hand": [
+     "Forest"
+    ],
+    "battlefield": [
+     "Upwelling",
+     "Forest"
+    ],
+    "fill": "Forest"
+   },
+   "screen": "live",
+   "steps": [
+    {
+     "play": "Forest"
+    },
+    {
+     "activate": "Forest",
+     "contains": "Add"
+    },
+    {
+     "pass": "turn"
+    },
+    {
+     "custom": "expect",
+     "on": "-",
+     "who": 1,
+     "path": "manaPool"
+    },
+    {
+     "shoot": "kept"
+    }
+   ],
+   "witness": {
+    "question": "chooseSpellAbilityToPlay",
+    "card": "Forest"
+   }
+  },
+  {
+   "group": "RP-ETB",
+   "card": "Diregraf Ghoul",
+   "seat1": {
+    "hand": [
+     "Diregraf Ghoul"
+    ],
+    "battlefield": [
+     "Swamp"
+    ],
+    "fill": "Swamp"
+   },
+   "screen": "live",
+   "steps": [
+    {
+     "cast": "Diregraf Ghoul"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "tapped"
+    }
+   ],
+   "witness": {
+    "field": "tapped"
+   }
+  },
+  {
+   "group": "RP-MOVE-ELSE",
+   "card": "Rest in Peace",
+   "seat1": {
+    "hand": [
+     "Shock"
+    ],
+    "battlefield": [
+     "Rest in Peace",
+     "Mountain"
+    ],
+    "fill": "Mountain"
+   },
+   "seat2": {
+    "battlefield": [
+     "Grizzly Bears"
+    ],
+    "fill": "Forest"
+   },
+   "screen": "replay",
+   "steps": [
+    {
+     "cast": "Shock"
+    },
+    {
+     "target": "Grizzly Bears"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "custom": "expect",
+     "on": "Grizzly Bears",
+     "zone": "exile",
+     "count": 1
+    },
+    {
+     "shoot": "exiled"
+    }
+   ],
+   "witness": {
+    "stack": "stack+targets",
+    "card": "Shock"
+   }
+  },
+  {
+   "group": "RP-DAMAGE",
+   "card": "Benevolent Unicorn",
+   "seat1": {
+    "hand": [
+     "Shock"
+    ],
+    "battlefield": [
+     "Benevolent Unicorn",
+     "Mountain"
+    ],
+    "fill": "Mountain"
+   },
+   "seat2": {
+    "battlefield": [
+     "Craw Wurm"
+    ],
+    "fill": "Forest"
+   },
+   "screen": "replay",
+   "steps": [
+    {
+     "cast": "Shock"
+    },
+    {
+     "target": "Craw Wurm"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "custom": "expect",
+     "on": "Craw Wurm",
+     "path": "damage",
+     "value": 1
+    },
+    {
+     "shoot": "damage"
+    }
+   ],
+   "witness": {
+    "stack": "stack+targets",
+    "card": "Shock"
+   }
+  },
+  {
+   "group": "RP-UNTAP",
+   "card": "Meekstone",
+   "seat1": {
+    "battlefield": [
+     "Meekstone",
+     "Hill Giant"
+    ],
+    "fill": "Mountain"
+   },
+   "screen": "replay",
+   "steps": [
+    {
+     "attack": [
+      "Hill Giant"
+     ]
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "custom": "expect",
+     "on": "Hill Giant",
+     "path": "states.noUntap"
+    },
+    {
+     "shoot": "noUntap"
+    }
+   ],
+   "witness": {
+    "field": "states:noUntap",
+    "card": "Hill Giant"
+   }
+  },
+  {
+   "group": "RP-CANT-COUNTER",
+   "card": "Abrupt Decay",
+   "seat1": {
+    "hand": [
+     "Abrupt Decay"
+    ],
+    "battlefield": [
+     "Swamp",
+     "Forest"
+    ],
+    "fill": "Swamp"
+   },
+   "seat2": {
+    "hand": [
+     "Giant Growth"
+    ],
+    "battlefield": [
+     "Grizzly Bears",
+     "Forest"
+    ],
+    "fill": "Forest"
+   },
+   "screen": "live",
+   "steps": [
+    {
+     "cast": "Abrupt Decay"
+    },
+    {
+     "target": "Grizzly Bears"
+    },
+    {
+     "custom": "expect",
+     "on": "Abrupt Decay",
+     "path": "cantBeCountered",
+     "zone": "stack"
+    },
+    {
+     "shoot": "stack"
+    },
+    {
+     "pass": "resolved"
+    }
+   ],
+   "witness": {
+    "stack": "stack+targets"
+   },
+   "notes": "Seat 2 holds Giant Growth so it is asked while Abrupt Decay is on the stack: the moment the stack entry says it can't be countered."
+  },
+  {
+   "group": "RP-DRAW",
+   "card": "Teferi's Ageless Insight",
+   "seat1": {
+    "hand": [
+     "Divination"
+    ],
+    "battlefield": [
+     "Teferi's Ageless Insight",
+     "Island",
+     "Mountain",
+     "Mountain"
+    ]
+   },
+   "screen": "live",
+   "steps": [
+    {
+     "cast": "Divination"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "custom": "expect",
+     "on": "-",
+     "who": 1,
+     "path": "handCount",
+     "value": 10
+    },
+    {
+     "shoot": "drew"
+    }
+   ],
+   "witness": {
+    "stack": "stack",
+    "card": "Divination"
+   },
+   "notes": "Divination draws four (hand 6 to 10); the draw makes no report, so the witness is the spell and the hand count."
+  },
+  {
+   "group": "RP-COUNTERS",
+   "card": "Doubling Season",
+   "seat1": {
+    "hand": [
+     "Battlegrowth"
+    ],
+    "battlefield": [
+     "Doubling Season",
+     "Grizzly Bears",
+     "Forest"
+    ],
+    "fill": "Forest"
+   },
+   "screen": "replay",
+   "steps": [
+    {
+     "cast": "Battlegrowth"
+    },
+    {
+     "target": "Grizzly Bears"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "custom": "expect",
+     "on": "Grizzly Bears",
+     "path": "counters.0.count",
+     "value": 2
+    },
+    {
+     "shoot": "doubled"
+    }
+   ],
+   "witness": {
+    "field": "counters:P1P1",
+    "card": "Grizzly Bears"
+   }
+  },
+  {
+   "group": "RP-TOKEN",
+   "card": "Parallel Lives",
+   "seat1": {
+    "hand": [
+     "Raise the Alarm"
+    ],
+    "battlefield": [
+     "Parallel Lives",
+     "Plains",
+     "Plains"
+    ],
+    "fill": "Plains"
+   },
+   "screen": "replay",
+   "steps": [
+    {
+     "cast": "Raise the Alarm"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "tokens"
+    }
+   ],
+   "witness": {
+    "stack": "stack",
+    "card": "Raise the Alarm"
+   }
+  },
+  {
+   "group": "RP-GAME-END",
+   "card": "Platinum Angel",
+   "seat1": {
+    "battlefield": [
+     "Platinum Angel"
+    ]
+   },
+   "screen": "replay",
+   "steps": [
+    {
+     "custom": "expect",
+     "on": "-",
+     "who": 1,
+     "path": "states",
+     "contains": "cantLose"
+    },
+    {
+     "shoot": "cantLose"
+    }
+   ],
+   "witness": {
+    "player": "state:cantLose"
+   }
+  },
+  {
+   "group": "RP-LIFE",
+   "card": "Rain of Gore",
+   "seat1": {
+    "hand": [
+     "Natural Spring"
+    ],
+    "battlefield": [
+     "Rain of Gore",
+     "Forest",
+     "Forest",
+     "Forest",
+     "Forest",
+     "Forest"
+    ],
+    "fill": "Forest"
+   },
+   "screen": "replay",
+   "steps": [
+    {
+     "cast": "Natural Spring"
+    },
+    {
+     "target": "you"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "custom": "expect",
+     "on": "-",
+     "who": 1,
+     "path": "life",
+     "value": 12
+    },
+    {
+     "shoot": "lost"
+    }
+   ],
+   "witness": {
+    "stack": "stack+targets",
+    "card": "Natural Spring"
+   }
+  },
+  {
+   "group": "RP-TURN",
+   "card": "Eon Hub",
+   "seat1": {
+    "hand": [
+     "Eon Hub"
+    ],
+    "battlefield": [
+     "Forest",
+     "Forest",
+     "Forest",
+     "Forest",
+     "Forest"
+    ],
+    "fill": "Forest"
+   },
+   "screen": "replay",
+   "steps": [
+    {
+     "cast": "Eon Hub"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "custom": "neverPhase",
+     "phase": "UPKEEP",
+     "untilTurn": 3
+    },
+    {
+     "shoot": "skipped"
+    }
+   ],
+   "witness": {
+    "stack": "stack"
+   },
+   "notes": "No board is ever in an upkeep; nothing on screen says it was skipped (the register's SKIP report is not sent)."
+  },
+  {
+   "group": "RP-MANA",
+   "card": "Mana Reflection",
+   "seat1": {
+    "hand": [
+     "Forest"
+    ],
+    "battlefield": [
+     "Mana Reflection",
+     "Forest"
+    ],
+    "fill": "Forest"
+   },
+   "screen": "replay",
+   "steps": [
+    {
+     "play": "Forest"
+    },
+    {
+     "activate": "Forest",
+     "contains": "Add"
+    },
+    {
+     "custom": "expect",
+     "on": "-",
+     "who": 1,
+     "path": "manaPool.G",
+     "value": 2
+    },
+    {
+     "shoot": "doubled"
+    }
+   ],
+   "witness": {
+    "question": "chooseSpellAbilityToPlay",
+    "card": "Forest"
+   }
+  },
+  {
+   "group": "RP-ACTION",
+   "card": "Bruvac the Grandiloquent",
+   "seat1": {
+    "hand": [
+     "Thought Scour"
+    ],
+    "battlefield": [
+     "Bruvac the Grandiloquent",
+     "Island"
+    ]
+   },
+   "screen": "replay",
+   "steps": [
+    {
+     "cast": "Thought Scour"
+    },
+    {
+     "target": "opponent"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "milled"
+    }
+   ],
+   "witness": {
+    "report": "MILL",
+    "card": "Thought Scour"
+   }
+  },
+  {
+   "group": "SA-RULE-CHANGE",
+   "card": "Mirror Box",
+   "seat1": {
+    "battlefield": [
+     "Mirror Box",
+     "Bruvac the Grandiloquent",
+     "Bruvac the Grandiloquent"
+    ],
+    "fill": "Island"
+   },
+   "screen": "replay",
+   "steps": [
+    {
+     "custom": "expect",
+     "on": "Bruvac the Grandiloquent",
+     "count": 2
+    },
+    {
+     "custom": "expect",
+     "on": "Bruvac the Grandiloquent",
+     "path": "givenBy"
+    },
+    {
+     "shoot": "twoLegends"
+    }
+   ],
+   "witness": {
+    "field": "givenBy",
+    "card": "Bruvac the Grandiloquent"
+   },
+   "notes": "Two copies of one legend stay on the battlefield (the legend rule is off) and each gets +1/+1 from Mirror Box."
+  },
+  {
+   "group": "DUR-TURN",
+   "card": "Sure Strike",
+   "seat1": {
+    "hand": [
+     "Sure Strike"
+    ],
+    "battlefield": [
+     "Grizzly Bears",
+     "Mountain",
+     "Mountain"
+    ],
+    "fill": "Mountain"
+   },
+   "screen": "replay",
+   "steps": [
+    {
+     "cast": "Sure Strike"
+    },
+    {
+     "target": "Grizzly Bears"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "pumped"
+    }
+   ],
+   "witness": {
+    "field": "keywords",
+    "card": "Grizzly Bears"
+   }
+  },
+  {
+   "group": "GRANT-KW-TEMP",
+   "card": "Jump",
+   "seat1": {
+    "hand": [
+     "Jump"
+    ],
+    "battlefield": [
+     "Grizzly Bears",
+     "Island"
+    ]
+   },
+   "screen": "replay",
+   "steps": [
+    {
+     "cast": "Jump"
+    },
+    {
+     "target": "Grizzly Bears"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "flying"
+    }
+   ],
+   "witness": {
+    "field": "keywords",
+    "card": "Grizzly Bears"
+   }
+  },
+  {
+   "group": "DUR-NEXT-TURN",
+   "card": "Light Up the Stage",
+   "seat1": {
+    "hand": [
+     "Light Up the Stage"
+    ],
+    "battlefield": [
+     "Mountain",
+     "Mountain",
+     "Mountain"
+    ],
+    "fill": "Mountain"
+   },
+   "screen": "replay",
+   "steps": [
+    {
+     "cast": "Light Up the Stage"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "custom": "expect",
+     "on": "Mountain",
+     "path": "playable",
+     "zone": "exile",
+     "seats": [
+      1
+     ]
+    },
+    {
+     "shoot": "exiled"
+    }
+   ],
+   "witness": {
+    "stack": "stack"
+   }
+  },
+  {
+   "group": "DUR-COMBAT",
+   "card": "Legion Warboss",
+   "seat1": {
+    "battlefield": [
+     "Legion Warboss"
+    ],
+    "fill": "Mountain"
+   },
+   "screen": "replay",
+   "steps": [
+    {
+     "custom": "expect",
+     "on": "Goblin Token",
+     "path": "states.mustAttack"
+    },
+    {
+     "shoot": "goblin"
+    }
+   ],
+   "witness": {
+    "field": "states:mustAttack",
+    "card": "Goblin Token"
+   }
+  },
+  {
+   "group": "DUR-WHILE",
+   "card": "Temporary Lockdown",
+   "seat1": {
+    "hand": [
+     "Temporary Lockdown"
+    ],
+    "battlefield": [
+     "Plains",
+     "Plains",
+     "Forest"
+    ],
+    "fill": "Plains"
+   },
+   "seat2": {
+    "battlefield": [
+     "Grizzly Bears"
+    ],
+    "fill": "Forest"
+   },
+   "screen": "live",
+   "steps": [
+    {
+     "cast": "Temporary Lockdown"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "custom": "expect",
+     "on": "Grizzly Bears",
+     "zone": "exile",
+     "count": 1
+    },
+    {
+     "shoot": "held"
+    }
+   ],
+   "witness": {
+    "stack": "stack"
+   }
+  },
+  {
+   "group": "DUR-PERMANENT",
+   "card": "Mind Bend",
+   "seat1": {
+    "hand": [
+     "Mind Bend"
+    ],
+    "battlefield": [
+     "Island"
+    ]
+   },
+   "seat2": {
+    "battlefield": [
+     "Craw Wurm"
+    ],
+    "fill": "Forest"
+   },
+   "screen": "replay",
+   "steps": [
+    {
+     "cast": "Mind Bend"
+    },
+    {
+     "target": "Craw Wurm"
+    },
+    {
+     "pass": "resolved"
+    },
+    {
+     "shoot": "bent"
+    }
+   ],
+   "witness": {
+    "stack": "stack+targets"
+   }
+  },
+  {
+   "group": "ST-ATTR-PLOTTED",
+   "card": "Tumbleweed Rising",
+   "seat1": {
+    "hand": [
+     "Tumbleweed Rising"
+    ],
+    "battlefield": [
+     "Forest",
+     "Forest",
+     "Forest"
+    ],
+    "fill": "Forest"
+   },
+   "screen": "replay",
+   "steps": [
+    {
+     "custom": "castWith",
+     "name": "Tumbleweed Rising",
+     "contains": "Plot"
+    },
+    {
+     "custom": "expect",
+     "on": "Tumbleweed Rising",
+     "zone": "exile",
+     "count": 1,
+     "seats": [
+      1
+     ]
+    },
+    {
+     "shoot": "plotted"
+    }
+   ],
+   "witness": {
+    "question": "chooseSpellAbilityToPlay"
+   }
   }
  ]
 }

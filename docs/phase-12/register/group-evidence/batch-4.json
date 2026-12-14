@@ -58,18 +58,26 @@
   "CNT-M1M1": {
    "bg": "BG-120",
    "name": "-1/-1 counters",
-   "representative": "Contagion Clasp",
-   "reason": "Lab corpus card; 8 groups; mana value 2",
+   "representative": "Grim Affliction",
+   "reason": "the recipe's card",
    "spotChecks": [
     "Nightmare Sower",
     "Grief Tyrant"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-4",
+    "recipe": "CNT-M1M1",
+    "witness": {
+     "type": "F",
+     "key": "counters:M1M1",
+     "card": "Craw Wurm",
+     "seats": [
+      1,
+      2
+     ]
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -82,23 +90,31 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": " The recipe plays Grim Affliction (picked: Contagion Clasp)."
   },
   "CNT-PT-OTHER": {
    "bg": "BG-121",
    "name": "Other power/toughness counters (+1/+0, +2/+2, -0/-1...)",
-   "representative": "Greater Werewolf",
-   "reason": "no Lab corpus card; 4 groups; mana value 5",
+   "representative": "Armor Thrull",
+   "reason": "the recipe's card",
    "spotChecks": [
     "Scars of the Veteran",
     "Ebon Praetor"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-4",
+    "recipe": "CNT-PT-OTHER",
+    "witness": {
+     "type": "F",
+     "key": "counters:P1P2",
+     "card": "Grizzly Bears",
+     "seats": [
+      1,
+      2
+     ]
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -111,23 +127,31 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": " The recipe plays Armor Thrull (picked: Greater Werewolf)."
   },
   "CNT-KEYWORD": {
    "bg": "BG-122",
    "name": "Keyword counters (flying, lifelink...)",
-   "representative": "Acrobatic Cheerleader",
-   "reason": "no Lab corpus card; 4 groups; mana value 2",
+   "representative": "Boot Nipper",
+   "reason": "the recipe's card",
    "spotChecks": [
     "Vivien, Monsters' Advocate",
     "Grimdancer"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-4",
+    "recipe": "CNT-KEYWORD",
+    "witness": {
+     "type": "F",
+     "key": "counters",
+     "card": "Boot Nipper",
+     "seats": [
+      1,
+      2
+     ]
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -140,7 +164,7 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": " The recipe plays Boot Nipper (picked: Acrobatic Cheerleader)."
   },
   "CNT-STUN-SHIELD": {
    "bg": "BG-123",
@@ -152,11 +176,19 @@
     "Involuntary Cooldown"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-4",
+    "recipe": "CNT-STUN-SHIELD",
+    "witness": {
+     "type": "F",
+     "key": "counters:STUN",
+     "card": "Craw Wurm",
+     "seats": [
+      1,
+      2
+     ]
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -181,11 +213,15 @@
     "Demon of Dark Schemes"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-4",
+    "recipe": "CNT-PLAYER",
+    "witness": {
+     "type": "P",
+     "key": "counter:ENERGY",
+     "card": "-"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -203,18 +239,26 @@
   "CNT-NAMED": {
    "bg": "BG-125",
    "name": "Named counters that only the card's own text reads (charge, time, quest, lore, oil...)",
-   "representative": "Dwalin, Weaponmaster",
-   "reason": "Lab corpus card; 6 groups; mana value 2",
+   "representative": "Gemstone Array",
+   "reason": "the recipe's card",
    "spotChecks": [
     "Deadly Designs",
     "Ludevic's Test Subject"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-4",
+    "recipe": "CNT-NAMED",
+    "witness": {
+     "type": "F",
+     "key": "counters:CHARGE",
+     "card": "Gemstone Array",
+     "seats": [
+      1,
+      2
+     ]
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -227,23 +271,27 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": " The recipe plays Gemstone Array (picked: Dwalin, Weaponmaster)."
   },
   "CNT-ANY": {
    "bg": "BG-126",
    "name": "Counter kind decided in play (any kind, a kind already there, each kind from a source)",
-   "representative": "Fate Transfer",
-   "reason": "no Lab corpus card; 4 groups; mana value 2",
+   "representative": "Thrull Parasite",
+   "reason": "the recipe's card",
    "spotChecks": [
     "Goldberry, River-Daughter",
     "Zack Fair"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-4",
+    "recipe": "CNT-ANY",
+    "witness": {
+     "type": "Q",
+     "key": "chooseCounterType",
+     "card": "Thrull Parasite"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -256,7 +304,7 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": " The recipe plays Thrull Parasite (picked: Fate Transfer)."
   },
   "ST-GOAD": {
    "bg": "BG-171",
@@ -268,11 +316,19 @@
     "Taunting Kobold"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-4",
+    "recipe": "ST-GOAD",
+    "witness": {
+     "type": "F",
+     "key": "states:goadedBy",
+     "card": "Grizzly Bears",
+     "seats": [
+      1,
+      2
+     ]
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -297,11 +353,19 @@
     "Martial Law"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-4",
+    "recipe": "ST-DETAIN",
+    "witness": {
+     "type": "F",
+     "key": "states:detained",
+     "card": "Grizzly Bears",
+     "seats": [
+      1,
+      2
+     ]
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -326,11 +390,19 @@
     "It Doesn't Add Up"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-4",
+    "recipe": "ST-ATTR-SUSPECTED",
+    "witness": {
+     "type": "F",
+     "key": "states:suspected",
+     "card": "Person of Interest",
+     "seats": [
+      1,
+      2
+     ]
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -348,17 +420,17 @@
   "ST-ATTR-SOLVED": {
    "bg": "BG-174",
    "name": "Solve a Case",
-   "representative": "Case of the Gateway Express",
-   "reason": "Lab corpus card; 8 groups; mana value 2",
+   "representative": "Case of the Locked Hothouse",
+   "reason": "the recipe's card",
    "spotChecks": [
     "Case of the Crimson Pulse",
     "Case of the Ransacked Lab"
    ],
    "machine": {
     "status": "PASS",
-    "source": "local",
-    "lab": "states",
-    "recipe": null,
+    "source": "lab-recipe",
+    "lab": "groups-4",
+    "recipe": "ST-ATTR-SOLVED",
     "witness": {
      "type": "F",
      "key": "states:solved",
@@ -380,7 +452,7 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": " The recipe plays Case of the Locked Hothouse (picked: Case of the Gateway Express)."
   },
   "ST-ATTR-PLOTTED": {
    "bg": "BG-175",
@@ -392,11 +464,15 @@
     "Aven Interrupter"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-4",
+    "recipe": "ST-ATTR-PLOTTED",
+    "witness": {
+     "type": "Q",
+     "key": "chooseSpellAbilityToPlay",
+     "card": "Tumbleweed Rising"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -414,18 +490,26 @@
   "ST-ATTR-SADDLED": {
    "bg": "BG-176",
    "name": "A Mount becomes saddled by an effect",
-   "representative": "Venomsac Lagac",
-   "reason": "Lab corpus card; 9 groups; mana value 2",
+   "representative": "Gilded Ghoda",
+   "reason": "the recipe's card",
    "spotChecks": [
     "Kolodin, Triumph Caster",
     "Brightfield Glider"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-4",
+    "recipe": "ST-ATTR-SADDLED",
+    "witness": {
+     "type": "F",
+     "key": "states:saddled",
+     "card": "Gilded Ghoda",
+     "seats": [
+      1,
+      2
+     ]
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -438,7 +522,7 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": " The recipe plays Gilded Ghoda (picked: Venomsac Lagac)."
   },
   "ST-ATTR-HARNESSED": {
    "bg": "BG-177",
@@ -450,9 +534,9 @@
    ],
    "machine": {
     "status": "PASS",
-    "source": "local",
-    "lab": "states",
-    "recipe": null,
+    "source": "lab-recipe",
+    "lab": "groups-4",
+    "recipe": "ST-ATTR-HARNESSED",
     "witness": {
      "type": "F",
      "key": "states:harnessed",
@@ -486,11 +570,19 @@
     "Vigorbloom Vanguard"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-4",
+    "recipe": "ST-ATTR-PREPARED",
+    "witness": {
+     "type": "F",
+     "key": "prepared",
+     "card": "Studious First-Year",
+     "seats": [
+      1,
+      2
+     ]
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -531,26 +623,26 @@
    "proposedDisposition": "no-screen-piece",
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": "Not run: no commander in Open Format (plan's no-screen-piece proposal kept)."
   },
   "ST-MONSTROUS": {
    "bg": "BG-180",
    "name": "Monstrosity / adapt / renown style one-time growth with a lasting status",
-   "representative": "Growth-Chamber Guardian",
-   "reason": "Lab corpus card; 8 groups; mana value 2",
+   "representative": "Fleecemane Lion",
+   "reason": "the recipe's card",
    "spotChecks": [
     "War Oracle",
     "Rhox Maulers"
    ],
    "machine": {
     "status": "PASS",
-    "source": "local",
-    "lab": "cost-kinds",
-    "recipe": null,
+    "source": "lab-recipe",
+    "lab": "groups-4",
+    "recipe": "ST-MONSTROUS",
     "witness": {
      "type": "F",
      "key": "states:monstrous",
-     "card": "Clay Golem",
+     "card": "Fleecemane Lion",
      "seats": [
       1,
       2
@@ -568,7 +660,7 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": " The recipe plays Fleecemane Lion (picked: Growth-Chamber Guardian)."
   },
   "ST-EXERT": {
    "bg": "BG-181",
@@ -581,13 +673,13 @@
    ],
    "machine": {
     "status": "PASS",
-    "source": "local",
-    "lab": "combat-choices",
-    "recipe": null,
+    "source": "lab-recipe",
+    "lab": "groups-4",
+    "recipe": "ST-EXERT",
     "witness": {
      "type": "Q",
      "key": "exertAttackers",
-     "card": "Glory-Bound Initiate"
+     "card": "Watchful Naga"
     },
     "ciRun": null,
     "e2e": null
@@ -606,18 +698,26 @@
   "ST-NO-UNTAP": {
    "bg": "BG-182",
    "name": "Doesn't untap during its controller's untap step",
-   "representative": "Cleric of Chill Depths",
-   "reason": "no Lab corpus card; 6 groups; mana value 2",
+   "representative": "Frost Breath",
+   "reason": "the recipe's card",
    "spotChecks": [
     "Junk Winder",
     "Kashi-Tribe Warriors"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-4",
+    "recipe": "ST-NO-UNTAP",
+    "witness": {
+     "type": "F",
+     "key": "states:noUntap",
+     "card": "Grizzly Bears",
+     "seats": [
+      1,
+      2
+     ]
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -630,23 +730,31 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": " The recipe plays Frost Breath (picked: Cleric of Chill Depths)."
   },
   "ST-LEAVES-EOT": {
    "bg": "BG-183",
    "name": "Leaves at end of turn (unearth, dash, blitz, 'exile it at the next end step')",
-   "representative": "Mardu Scout",
-   "reason": "Lab corpus card; 3 groups; mana value 2",
+   "representative": "Hellspark Elemental",
+   "reason": "the recipe's card",
    "spotChecks": [
     "D-7 Battle Cruiser",
     "Royal Warden"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-4",
+    "recipe": "ST-LEAVES-EOT",
+    "witness": {
+     "type": "F",
+     "key": "states:leaves",
+     "card": "Hellspark Elemental",
+     "seats": [
+      1,
+      2
+     ]
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -655,27 +763,35 @@
     "kind": null,
     "shots": []
    },
-   "disposition": null,
+   "disposition": "defect",
    "proposedDisposition": "partial-backlog",
    "decisionRef": null,
-   "defectRef": null,
-   "notes": ""
+   "defectRef": "B4-D1",
+   "notes": "The recipe plays Hellspark Elemental (picked: Mardu Scout). Defect B4-D1 (local/notes/phase-12/gate-9/defects-batch4.md): a dashed Mardu Scout and a blitzed Riveteers Requisitioner never get the leaves sigil (no states.leaves on either seat, Lab 2026-12-13); Hellspark Elemental's own end-step sacrifice does. Proposed partial-backlog for the rest: another card's delayed 'exile it at the next end step' is not marked."
   },
   "SA-PT": {
    "bg": "BG-207",
    "name": "Static power/toughness change (lords, Auras, Equipment)",
-   "representative": "Mirror Box",
-   "reason": "Lab corpus card; 3 groups; mana value 3",
+   "representative": "Glorious Anthem",
+   "reason": "the recipe's card",
    "spotChecks": [
     "Volcanic Strength",
     "Foul Presence"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-4",
+    "recipe": "SA-PT",
+    "witness": {
+     "type": "F",
+     "key": "givenBy",
+     "card": "Grizzly Bears",
+     "seats": [
+      1,
+      2
+     ]
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -688,23 +804,31 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": " The recipe plays Glorious Anthem (picked: Mirror Box)."
   },
   "SA-KEYWORD": {
    "bg": "BG-208",
    "name": "Static grant or removal of a keyword",
-   "representative": "Brave the Sands",
-   "reason": "Lab corpus card; 4 groups; mana value 2",
+   "representative": "Levitation",
+   "reason": "the recipe's card",
    "spotChecks": [
     "The Tarrasque",
     "Gimli, Mournful Avenger"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-4",
+    "recipe": "SA-KEYWORD",
+    "witness": {
+     "type": "F",
+     "key": "givenBy",
+     "card": "Grizzly Bears",
+     "seats": [
+      1,
+      2
+     ]
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -717,23 +841,27 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": " The recipe plays Levitation (picked: Brave the Sands)."
   },
   "SA-ABILITY": {
    "bg": "BG-209",
    "name": "Static grant of an ability, trigger or other text",
-   "representative": "Streaking Oilgorger",
-   "reason": "Lab corpus card; 7 groups; mana value 5",
+   "representative": "Cryptolith Rite",
+   "reason": "the recipe's card",
    "spotChecks": [
     "Tocasia, Dig Site Mentor",
     "Phenomenon Investigators"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-4",
+    "recipe": "SA-ABILITY",
+    "witness": {
+     "type": "Q",
+     "key": "chooseSpellAbilityToPlay",
+     "card": "Grizzly Bears"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -746,7 +874,7 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": " The recipe plays Cryptolith Rite (picked: Streaking Oilgorger)."
   },
   "SA-TYPE": {
    "bg": "BG-210",
@@ -758,11 +886,15 @@
     "Kruphix, God of Horizons"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-4",
+    "recipe": "SA-TYPE",
+    "witness": {
+     "type": "K",
+     "key": "stack",
+     "card": "Blood Moon"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -787,11 +919,15 @@
     "Quantum Reduction"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-4",
+    "recipe": "SA-LOSE-ALL",
+    "witness": {
+     "type": "K",
+     "key": "stack",
+     "card": "Humility"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -817,13 +953,13 @@
    ],
    "machine": {
     "status": "PASS",
-    "source": "local",
-    "lab": "anywhere",
-    "recipe": null,
+    "source": "lab-recipe",
+    "lab": "groups-4",
+    "recipe": "SA-MAYPLAY",
     "witness": {
-     "type": "Q",
-     "key": "chooseSpellAbilityToPlay",
-     "card": "Bolas's Citadel"
+     "type": "K",
+     "key": "stack",
+     "card": "Grizzly Bears"
     },
     "ciRun": null,
     "e2e": null
@@ -842,18 +978,22 @@
   "SA-PLAYER": {
    "bg": "BG-213",
    "name": "Static change to a player (hand size, land plays, a keyword on the player)",
-   "representative": "Dryad of the Ilysian Grove",
-   "reason": "Lab corpus card; 4 groups; mana value 3",
+   "representative": "Leyline of Sanctity",
+   "reason": "the recipe's card",
    "spotChecks": [
     "Shadow of Doubt",
     "Thalia and The Gitrog Monster"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-4",
+    "recipe": "SA-PLAYER",
+    "witness": {
+     "type": "P",
+     "key": "state:hexproof",
+     "card": "Leyline of Sanctity"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -866,7 +1006,7 @@
    "proposedDisposition": "partial-backlog",
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": "The recipe plays Leyline of Sanctity (picked: Dryad of the Ilysian Grove). Proposed partial-backlog: the player keywords hexproof, shroud and protection are sent and shown since spec 0185 (Leyline of Sanctity witnessed); extra land plays and hand-size changes (Dryad of the Ilysian Grove, Reliquary Tower) are still not shown."
   },
   "SA-CONTROL": {
    "bg": "BG-214",
@@ -878,11 +1018,19 @@
     "Dream Leash"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-4",
+    "recipe": "SA-CONTROL",
+    "witness": {
+     "type": "F",
+     "key": "states:borrowed",
+     "card": "Grizzly Bears",
+     "seats": [
+      1,
+      2
+     ]
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -900,18 +1048,22 @@
   "SA-CDA": {
    "bg": "BG-215",
    "name": "Characteristic-defining ability (power/toughness or colour set by a count)",
-   "representative": "Slag Fiend",
-   "reason": "no Lab corpus card; 2 groups; mana value 1",
+   "representative": "Tarmogoyf",
+   "reason": "the recipe's card",
    "spotChecks": [
     "Renata, Called to the Hunt",
     "The Mycotyrant"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-4",
+    "recipe": "SA-CDA",
+    "witness": {
+     "type": "K",
+     "key": "stack",
+     "card": "Tarmogoyf"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -924,7 +1076,7 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": " The recipe plays Tarmogoyf (picked: Slag Fiend)."
   },
   "SA-BLOCK-EXTRA": {
    "bg": "BG-216",
@@ -936,11 +1088,19 @@
     "Tangleclaw Werewolf"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-4",
+    "recipe": "SA-BLOCK-EXTRA",
+    "witness": {
+     "type": "F",
+     "key": "blocking",
+     "card": "Craw Wurm",
+     "seats": [
+      1,
+      2
+     ]
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -965,11 +1125,15 @@
     "Berserker's Frenzy"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-4",
+    "recipe": "SA-DECLARES",
+    "witness": {
+     "type": "Q",
+     "key": "declareBlockers",
+     "card": "Hill Giant"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -987,18 +1151,26 @@
   "SA-CANT-COMBAT": {
    "bg": "BG-218",
    "name": "Can't attack or block, or limits on who may block or be attacked",
-   "representative": "Invisible Stalker",
-   "reason": "Lab corpus card; 3 groups; mana value 2",
+   "representative": "Pacifism",
+   "reason": "the recipe's card",
    "spotChecks": [
     "Triton Shorestalker",
     "Storied Veteran"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-4",
+    "recipe": "SA-CANT-COMBAT",
+    "witness": {
+     "type": "F",
+     "key": "states:cantAttack",
+     "card": "Grizzly Bears",
+     "seats": [
+      1,
+      2
+     ]
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -1011,7 +1183,7 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": " The recipe plays Pacifism (picked: Invisible Stalker)."
   },
   "SA-MUST-COMBAT": {
    "bg": "BG-219",
@@ -1023,11 +1195,19 @@
     "Ravener"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-4",
+    "recipe": "SA-MUST-COMBAT",
+    "witness": {
+     "type": "F",
+     "key": "states:mustAttack",
+     "card": "Dauthi Slayer",
+     "seats": [
+      1,
+      2
+     ]
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -1052,11 +1232,15 @@
     "Archon of Absolution"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-4",
+    "recipe": "SA-ATTACK-COST",
+    "witness": {
+     "type": "Q",
+     "key": "applyManaToCost",
+     "card": "Grizzly Bears"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -1074,18 +1258,22 @@
   "SA-DAMAGE-RULE": {
    "bg": "BG-221",
    "name": "A rule about combat damage (assigns as though unblocked, toughness as damage, can't be prevented)",
-   "representative": "Questing Beast",
-   "reason": "Lab corpus card; 7 groups; mana value 4",
+   "representative": "Thorn Elemental",
+   "reason": "the recipe's card",
    "spotChecks": [
     "Bonecrusher Giant",
     "Imaryll, Elfhame Elite"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-4",
+    "recipe": "SA-DAMAGE-RULE",
+    "witness": {
+     "type": "Q",
+     "key": "confirmStaticApplication",
+     "card": "-"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -1098,7 +1286,7 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": "The recipe plays Thorn Elemental (picked: Questing Beast). The question has no prompt and no card: its only words are 'Yes, do you want to assign its combat damage as though it weren't blocked' / 'No'."
   },
   "SA-COST-CHANGE": {
    "bg": "BG-222",
@@ -1110,11 +1298,15 @@
     "Pearl of Wisdom"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-4",
+    "recipe": "SA-COST-CHANGE",
+    "witness": {
+     "type": "K",
+     "key": "stack",
+     "card": "Divination"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -1132,21 +1324,21 @@
   "SA-ALT-COST": {
    "bg": "BG-223",
    "name": "Static alternative cost ('you may pay X rather than')",
-   "representative": "Force of Will",
-   "reason": "Lab corpus card; 4 groups; mana value 5",
+   "representative": "Fireblast",
+   "reason": "the recipe's card",
    "spotChecks": [
     "Force of Rowan",
     "Fist of Suns"
    ],
    "machine": {
     "status": "PASS",
-    "source": "local",
-    "lab": "cost-kinds",
-    "recipe": null,
+    "source": "lab-recipe",
+    "lab": "groups-4",
+    "recipe": "SA-ALT-COST",
     "witness": {
      "type": "Q",
      "key": "chooseSpellAbilityToPlay",
-     "card": "Gush"
+     "card": "Fireblast"
     },
     "ciRun": null,
     "e2e": null
@@ -1160,7 +1352,7 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": " The recipe plays Fireblast (picked: Force of Will)."
   },
   "SA-OPT-COST": {
    "bg": "BG-224",
@@ -1172,11 +1364,15 @@
     "Deadly Cover-Up"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-4",
+    "recipe": "SA-OPT-COST",
+    "witness": {
+     "type": "Q",
+     "key": "chooseOptionalCosts",
+     "card": "-"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -1194,18 +1390,22 @@
   "SA-CANT-CAST": {
    "bg": "BG-225",
    "name": "Can't cast, play, activate or copy",
-   "representative": "Pithing Needle",
-   "reason": "Lab corpus card; 4 groups; mana value 1",
+   "representative": "Steel Golem",
+   "reason": "the recipe's card",
    "spotChecks": [
     "Detainment Spell",
     "Firestorm Phoenix"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-4",
+    "recipe": "SA-CANT-CAST",
+    "witness": {
+     "type": "K",
+     "key": "stack",
+     "card": "Steel Golem"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -1218,23 +1418,27 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": "The recipe plays Steel Golem (picked: Pithing Needle). The why-not text Forge gives is generic: 'It can't be cast right now.' (it does not name Steel Golem)."
   },
   "SA-FLASH": {
    "bg": "BG-226",
    "name": "May cast as though it had flash / activate as though it had haste",
-   "representative": "Leonin Shikari",
-   "reason": "no Lab corpus card; 2 groups; mana value 2",
+   "representative": "Vedalken Orrery",
+   "reason": "the recipe's card",
    "spotChecks": [
     "Swift Reckoning",
     "Hypersonic Dragon"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-4",
+    "recipe": "SA-FLASH",
+    "witness": {
+     "type": "K",
+     "key": "stack",
+     "card": "Grizzly Bears"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -1247,7 +1451,7 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": " The recipe plays Vedalken Orrery (picked: Leonin Shikari)."
   },
   "SA-TARGET-RULE": {
    "bg": "BG-227",
@@ -1259,11 +1463,15 @@
     "Dennick, Pious Apprentice"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-4",
+    "recipe": "SA-TARGET-RULE",
+    "witness": {
+     "type": "Q",
+     "key": "chooseTargetsFor",
+     "card": "Standard Bearer"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -1288,11 +1496,15 @@
     "Mornsong Aria"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-4",
+    "recipe": "SA-PLAYER-LIFE",
+    "witness": {
+     "type": "P",
+     "key": "state:lifeCantChange",
+     "card": "Platinum Emperion"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -1317,101 +1529,14 @@
     "Blightbeetle"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
-    "ciRun": null,
-    "e2e": null
-   },
-   "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
-   },
-   "disposition": null,
-   "proposedDisposition": null,
-   "decisionRef": null,
-   "defectRef": null,
-   "notes": ""
-  },
-  "SA-MANA-RULE": {
-   "bg": "BG-230",
-   "name": "Rules about mana (spend as though any colour, doesn't empty, restrictions)",
-   "representative": "Sunglasses of Urza",
-   "reason": "no Lab corpus card; 2 groups; mana value 3",
-   "spotChecks": [
-    "Quicksilver Elemental",
-    "Agatha's Soul Cauldron"
-   ],
-   "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
-    "ciRun": null,
-    "e2e": null
-   },
-   "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
-   },
-   "disposition": null,
-   "proposedDisposition": null,
-   "decisionRef": null,
-   "defectRef": null,
-   "notes": ""
-  },
-  "SA-RULE-CHANGE": {
-   "bg": "BG-231",
-   "name": "A game rule is changed (triggers twice, legend rule off, extra loyalty uses, untap in other turns)",
-   "representative": "Mirror Box",
-   "reason": "Lab corpus card; 3 groups; mana value 3",
-   "spotChecks": [
-    "Hotshot Mechanic",
-    "Torpor Orb"
-   ],
-   "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
-    "ciRun": null,
-    "e2e": null
-   },
-   "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
-   },
-   "disposition": null,
-   "proposedDisposition": "indirect-showable",
-   "decisionRef": null,
-   "defectRef": null,
-   "notes": ""
-  },
-  "RP-ETB": {
-   "bg": "BG-232",
-   "name": "Enters-the-battlefield replacement (tapped, with counters, as a copy, with a choice)",
-   "representative": "Uthros, Titanic Godcore",
-   "reason": "Lab corpus card; 9 groups; mana value 0",
-   "spotChecks": [
-    "Ishgard, the Holy See",
-    "Scabland"
-   ],
-   "machine": {
     "status": "PASS",
-    "source": "local",
-    "lab": "dice",
-    "recipe": null,
+    "source": "lab-recipe",
+    "lab": "groups-4",
+    "recipe": "SA-CANT-ACTION",
     "witness": {
-     "type": "Q",
-     "key": "chooseSingleEntityForEffect",
-     "card": "Ebony Fly"
+     "type": "K",
+     "key": "stack+targets",
+     "card": "Battlegrowth"
     },
     "ciRun": null,
     "e2e": null
@@ -1425,7 +1550,114 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": "Witnessed by absence: Solemnity stops Battlegrowth's counter (the Bears carry none once it resolves); nothing marks the rule itself."
+  },
+  "SA-MANA-RULE": {
+   "bg": "BG-230",
+   "name": "Rules about mana (spend as though any colour, doesn't empty, restrictions)",
+   "representative": "Upwelling",
+   "reason": "the recipe's card",
+   "spotChecks": [
+    "Quicksilver Elemental",
+    "Agatha's Soul Cauldron"
+   ],
+   "machine": {
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-4",
+    "recipe": "SA-MANA-RULE",
+    "witness": {
+     "type": "Q",
+     "key": "chooseSpellAbilityToPlay",
+     "card": "Forest"
+    },
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": " The recipe plays Upwelling (picked: Sunglasses of Urza)."
+  },
+  "SA-RULE-CHANGE": {
+   "bg": "BG-231",
+   "name": "A game rule is changed (triggers twice, legend rule off, extra loyalty uses, untap in other turns)",
+   "representative": "Mirror Box",
+   "reason": "Lab corpus card; 3 groups; mana value 3",
+   "spotChecks": [
+    "Hotshot Mechanic",
+    "Torpor Orb"
+   ],
+   "machine": {
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-4",
+    "recipe": "SA-RULE-CHANGE",
+    "witness": {
+     "type": "F",
+     "key": "givenBy",
+     "card": "Bruvac the Grandiloquent",
+     "seats": [
+      1,
+      2
+     ]
+    },
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": "indirect-showable",
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": "Recipe played and witnessed: two copies of a legend stay (Mirror Box), each with Mirror Box's +1/+1 named. The indirect-showable proposal stands for the owner."
+  },
+  "RP-ETB": {
+   "bg": "BG-232",
+   "name": "Enters-the-battlefield replacement (tapped, with counters, as a copy, with a choice)",
+   "representative": "Diregraf Ghoul",
+   "reason": "the recipe's card",
+   "spotChecks": [
+    "Ishgard, the Holy See",
+    "Scabland"
+   ],
+   "machine": {
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-4",
+    "recipe": "RP-ETB",
+    "witness": {
+     "type": "F",
+     "key": "tapped",
+     "card": "Diregraf Ghoul",
+     "seats": [
+      1,
+      2
+     ]
+    },
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": null,
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": " The recipe plays Diregraf Ghoul (picked: Uthros, Titanic Godcore)."
   },
   "RP-MOVE-ELSE": {
    "bg": "BG-233",
@@ -1437,11 +1669,15 @@
     "Sins of the Past"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-4",
+    "recipe": "RP-MOVE-ELSE",
+    "witness": {
+     "type": "K",
+     "key": "stack+targets",
+     "card": "Shock"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -1459,18 +1695,22 @@
   "RP-DAMAGE": {
    "bg": "BG-234",
    "name": "Damage prevented, changed or redirected",
-   "representative": "Wolverine, Fierce Fighter",
-   "reason": "Lab corpus card; 7 groups; mana value 4",
+   "representative": "Benevolent Unicorn",
+   "reason": "the recipe's card",
    "spotChecks": [
     "Energy Storm",
     "Wall of Shadows"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-4",
+    "recipe": "RP-DAMAGE",
+    "witness": {
+     "type": "K",
+     "key": "stack+targets",
+     "card": "Shock"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -1483,7 +1723,7 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": " The recipe plays Benevolent Unicorn (picked: Wolverine, Fierce Fighter)."
   },
   "RP-UNTAP": {
    "bg": "BG-235",
@@ -1495,11 +1735,19 @@
     "Time Vault"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-4",
+    "recipe": "RP-UNTAP",
+    "witness": {
+     "type": "F",
+     "key": "states:noUntap",
+     "card": "Hill Giant",
+     "seats": [
+      1,
+      2
+     ]
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -1524,11 +1772,15 @@
     "Fry"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-4",
+    "recipe": "RP-CANT-COUNTER",
+    "witness": {
+     "type": "K",
+     "key": "stack+targets",
+     "card": "Abrupt Decay"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -1546,18 +1798,22 @@
   "RP-DRAW": {
    "bg": "BG-237",
    "name": "A draw is replaced",
-   "representative": "Laboratory Maniac",
-   "reason": "Lab corpus card; 3 groups; mana value 3",
+   "representative": "Teferi's Ageless Insight",
+   "reason": "the recipe's card",
    "spotChecks": [
     "Booby Trap",
     "Plagiarize"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-4",
+    "recipe": "RP-DRAW",
+    "witness": {
+     "type": "K",
+     "key": "stack",
+     "card": "Divination"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -1570,7 +1826,7 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": " The recipe plays Teferi's Ageless Insight (picked: Laboratory Maniac)."
   },
   "RP-COUNTERS": {
    "bg": "BG-238",
@@ -1582,11 +1838,19 @@
     "Branching Evolution"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-4",
+    "recipe": "RP-COUNTERS",
+    "witness": {
+     "type": "F",
+     "key": "counters:P1P1",
+     "card": "Grizzly Bears",
+     "seats": [
+      1,
+      2
+     ]
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -1604,18 +1868,22 @@
   "RP-TOKEN": {
    "bg": "BG-239",
    "name": "Tokens created are changed (doubling, different tokens)",
-   "representative": "Doubling Season",
-   "reason": "Lab corpus card; 4 groups; mana value 5",
+   "representative": "Parallel Lives",
+   "reason": "the recipe's card",
    "spotChecks": [
     "Jolene, the Plunder Queen",
     "Stridehangar Automaton"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-4",
+    "recipe": "RP-TOKEN",
+    "witness": {
+     "type": "K",
+     "key": "stack",
+     "card": "Raise the Alarm"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -1628,7 +1896,7 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": " The recipe plays Parallel Lives (picked: Doubling Season)."
   },
   "RP-GAME-END": {
    "bg": "BG-240",
@@ -1640,11 +1908,15 @@
     "Lich"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-4",
+    "recipe": "RP-GAME-END",
+    "witness": {
+     "type": "P",
+     "key": "state:cantLose",
+     "card": "Platinum Angel"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -1662,18 +1934,22 @@
   "RP-LIFE": {
    "bg": "BG-241",
    "name": "Life gain, life loss or life payment is replaced",
-   "representative": "Angel's Grace",
-   "reason": "Lab corpus card; 7 groups; mana value 1",
+   "representative": "Rain of Gore",
+   "reason": "the recipe's card",
    "spotChecks": [
     "Pest Rescuer",
     "Fortune Thief"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-4",
+    "recipe": "RP-LIFE",
+    "witness": {
+     "type": "K",
+     "key": "stack+targets",
+     "card": "Natural Spring"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -1686,7 +1962,7 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": " The recipe plays Rain of Gore (picked: Angel's Grace)."
   },
   "RP-TURN": {
    "bg": "BG-242",
@@ -1698,11 +1974,15 @@
     "Sands of Time"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-4",
+    "recipe": "RP-TURN",
+    "witness": {
+     "type": "K",
+     "key": "stack",
+     "card": "Eon Hub"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -1712,26 +1992,30 @@
     "shots": []
    },
    "disposition": null,
-   "proposedDisposition": null,
+   "proposedDisposition": "partial-backlog",
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": "Proposed partial-backlog: the skip happens (no board is ever in an upkeep under Eon Hub, turns 2-3) but nothing on screen says so; the register's SKIP report is not sent."
   },
   "RP-MANA": {
    "bg": "BG-243",
    "name": "Mana produced or lost is changed",
-   "representative": "Pulse of Llanowar",
-   "reason": "no Lab corpus card; 3 groups; mana value 4",
+   "representative": "Mana Reflection",
+   "reason": "the recipe's card",
    "spotChecks": [
     "Deep Water",
     "Horizon Stone"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-4",
+    "recipe": "RP-MANA",
+    "witness": {
+     "type": "Q",
+     "key": "chooseSpellAbilityToPlay",
+     "card": "Forest"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -1744,7 +2028,7 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": " The recipe plays Mana Reflection (picked: Pulse of Llanowar)."
   },
   "RP-ACTION": {
    "bg": "BG-244",
@@ -1756,11 +2040,15 @@
     "Hooded Hydra"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-4",
+    "recipe": "RP-ACTION",
+    "witness": {
+     "type": "R",
+     "key": "MILL",
+     "card": "Thought Scour"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -1798,26 +2086,34 @@
     "shots": []
    },
    "disposition": null,
-   "proposedDisposition": null,
+   "proposedDisposition": "excluded-unreachable",
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": "Proposed excluded-unreachable: its two members replace a planar-die roll (Ichor Elixir; no planar die in a two-player Open Format game) and a Contraption assembly by a Rigger (Steamflogger Boss; needs a Contraption deck). Not run."
   },
   "DUR-TURN": {
    "bg": "BG-274",
    "name": "Effect that lasts until end of turn",
-   "representative": "Dismember",
-   "reason": "Lab corpus card; 4 groups; mana value 3",
+   "representative": "Sure Strike",
+   "reason": "the recipe's card",
    "spotChecks": [
     "Deluge of Doom",
     "Candlekeep Inspiration"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-4",
+    "recipe": "DUR-TURN",
+    "witness": {
+     "type": "F",
+     "key": "keywords",
+     "card": "Grizzly Bears",
+     "seats": [
+      1,
+      2
+     ]
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -1830,7 +2126,7 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": " The recipe plays Sure Strike (picked: Dismember)."
   },
   "DUR-NEXT-TURN": {
    "bg": "BG-275",
@@ -1842,72 +2138,14 @@
     "For the Common Good"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
-    "ciRun": null,
-    "e2e": null
-   },
-   "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
-   },
-   "disposition": null,
-   "proposedDisposition": "indirect-showable",
-   "decisionRef": null,
-   "defectRef": null,
-   "notes": ""
-  },
-  "DUR-COMBAT": {
-   "bg": "BG-276",
-   "name": "Effect that lasts until end of combat",
-   "representative": "Legion Warboss",
-   "reason": "Lab corpus card; 8 groups; mana value 3",
-   "spotChecks": [
-    "Knight Rampager",
-    "Boros Battleshaper"
-   ],
-   "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
-    "ciRun": null,
-    "e2e": null
-   },
-   "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
-   },
-   "disposition": null,
-   "proposedDisposition": "indirect-showable",
-   "decisionRef": null,
-   "defectRef": null,
-   "notes": ""
-  },
-  "DUR-WHILE": {
-   "bg": "BG-277",
-   "name": "Effect that lasts 'for as long as' (the source stays, stays tapped, stays attached)",
-   "representative": "Temporary Lockdown",
-   "reason": "no Lab corpus card; 4 groups; mana value 3",
-   "spotChecks": [
-    "Gollum, Scheming Guide",
-    "Neko-Te"
-   ],
-   "machine": {
     "status": "PASS",
-    "source": "local",
-    "lab": "marks",
-    "recipe": null,
+    "source": "lab-recipe",
+    "lab": "groups-4",
+    "recipe": "DUR-NEXT-TURN",
     "witness": {
      "type": "K",
-     "key": "stack+targets",
-     "card": "Banishing Light"
+     "key": "stack",
+     "card": "Light Up the Stage"
     },
     "ciRun": null,
     "e2e": null
@@ -1921,23 +2159,31 @@
    "proposedDisposition": "indirect-showable",
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": "Recipe played and witnessed: the exiled cards are shown playable from the exile pile. The indirect-showable proposal stands for the owner."
   },
-  "DUR-PERMANENT": {
-   "bg": "BG-278",
-   "name": "Effect with no end (the rest of the game)",
-   "representative": "Mind Bend",
-   "reason": "Lab corpus card; 5 groups; mana value 1",
+  "DUR-COMBAT": {
+   "bg": "BG-276",
+   "name": "Effect that lasts until end of combat",
+   "representative": "Legion Warboss",
+   "reason": "Lab corpus card; 8 groups; mana value 3",
    "spotChecks": [
-    "Apes of Rath",
-    "Enraging Licid"
+    "Knight Rampager",
+    "Boros Battleshaper"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-4",
+    "recipe": "DUR-COMBAT",
+    "witness": {
+     "type": "F",
+     "key": "states:mustAttack",
+     "card": "Goblin Token",
+     "seats": [
+      1,
+      2
+     ]
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -1950,23 +2196,97 @@
    "proposedDisposition": "indirect-showable",
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": "Recipe played and witnessed: Legion Warboss's goblin carries the must-attack sigil for the combat. The indirect-showable proposal stands for the owner."
+  },
+  "DUR-WHILE": {
+   "bg": "BG-277",
+   "name": "Effect that lasts 'for as long as' (the source stays, stays tapped, stays attached)",
+   "representative": "Temporary Lockdown",
+   "reason": "no Lab corpus card; 4 groups; mana value 3",
+   "spotChecks": [
+    "Gollum, Scheming Guide",
+    "Neko-Te"
+   ],
+   "machine": {
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-4",
+    "recipe": "DUR-WHILE",
+    "witness": {
+     "type": "K",
+     "key": "stack",
+     "card": "Temporary Lockdown"
+    },
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": "indirect-showable",
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": "Recipe played and witnessed: Temporary Lockdown holds the exiled Bears. The indirect-showable proposal stands for the owner."
+  },
+  "DUR-PERMANENT": {
+   "bg": "BG-278",
+   "name": "Effect with no end (the rest of the game)",
+   "representative": "Mind Bend",
+   "reason": "Lab corpus card; 5 groups; mana value 1",
+   "spotChecks": [
+    "Apes of Rath",
+    "Enraging Licid"
+   ],
+   "machine": {
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-4",
+    "recipe": "DUR-PERMANENT",
+    "witness": {
+     "type": "K",
+     "key": "stack+targets",
+     "card": "Mind Bend"
+    },
+    "ciRun": null,
+    "e2e": null
+   },
+   "screen": {
+    "status": "NOT_RUN",
+    "kind": null,
+    "shots": []
+   },
+   "disposition": null,
+   "proposedDisposition": "indirect-showable",
+   "decisionRef": null,
+   "defectRef": null,
+   "notes": "Recipe played and witnessed: Mind Bend's lasting change is played; nothing says how long. The indirect-showable proposal stands for the owner."
   },
   "GRANT-KW-TEMP": {
    "bg": "BG-279",
    "name": "Keyword granted for a time by a spell or ability",
-   "representative": "Temur Battle Rage",
-   "reason": "Lab corpus card; 5 groups; mana value 2",
+   "representative": "Jump",
+   "reason": "the recipe's card",
    "spotChecks": [
     "Woodcloaker",
     "Down in the Valley"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-4",
+    "recipe": "GRANT-KW-TEMP",
+    "witness": {
+     "type": "F",
+     "key": "keywords",
+     "card": "Grizzly Bears",
+     "seats": [
+      1,
+      2
+     ]
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -1979,7 +2299,7 @@
    "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
-   "notes": ""
+   "notes": " The recipe plays Jump (picked: Temur Battle Rage)."
   },
   "GRANT-KW-STATIC": {
    "bg": "BG-280",
@@ -1991,11 +2311,19 @@
     "Fishliver Oil"
    ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-4",
+    "recipe": "GRANT-KW-STATIC",
+    "witness": {
+     "type": "F",
+     "key": "givenBy",
+     "card": "Grizzly Bears",
+     "seats": [
+      1,
+      2
+     ]
+    },
     "ciRun": null,
     "e2e": null
    },
