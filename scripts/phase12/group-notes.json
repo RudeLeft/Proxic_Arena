@@ -17,7 +17,7 @@
  "TR-PHASE": "Beginning-of-step triggers. The step is not split here (upkeep, end step, combat).",
  "EF-DAMAGE": "Damage to a chosen target or a defined object; divided damage is also in the divide group.",
  "_screen": {
-  "_what": "Corrections to a group's screen column (behaviour-groups.json) once its piece is built; groups.py applies them over its own defaults. Gate 9 Batch 0, 2026-12-13: specs 0185/0186 built these states as sigils (released in 1.97.0).",
+  "_what": "Corrections to a group's screen column (behaviour-groups.json) once its piece is built; groups.py applies them over its own defaults. Gate 9 Batch 0, 2026-12-13: specs 0185/0186 built these states as sigils (released in 1.97.0). Specs 0196/0197 (2026-12-13, on main, not released): chosen name, Case solved, exhaust/power-up used, harnessed, a battle's protector.",
   "ST-GOAD": {
    "marksOrState": "goaded sigil, 'Goaded by ...' (spec 0186)"
   },
@@ -44,6 +44,24 @@
   },
   "CH-TYPE": {
    "marksOrState": "chosen type sigil, 'Chosen: ...' (spec 0186)"
+  },
+  "BASE-BATTLE": {
+   "marksOrState": "counters (defense); protector sigil (spec 0197)"
+  },
+  "BASE-CASE": {
+   "marksOrState": "Case solved sigil (spec 0197)"
+  },
+  "ST-ATTR-SOLVED": {
+   "marksOrState": "Case solved sigil (spec 0197)"
+  },
+  "ST-ATTR-HARNESSED": {
+   "marksOrState": "harnessed sigil (spec 0197)"
+  },
+  "CH-NAME": {
+   "marksOrState": "chosen name on the card, 'Named: ...' (spec 0196)"
+  },
+  "ACT-LIMIT": {
+   "marksOrState": "playable, why; exhaust / power-up battery, used or not (spec 0197)"
   }
  }
 }

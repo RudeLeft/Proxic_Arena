@@ -63,10 +63,12 @@ ZONES = {"battlefield": "Battlefield", "graveyard": "Graveyard", "exile": "Exile
          "library": "Library", "stack": "Stack", "command": "Command", "sideboard": "Sideboard", "ante": "Ante"}
 # A mark named in a group's screen column -> the card field that shows it.
 MARKS = [
-    # The states sent since spec 0186 (forge-worker .../game/States.java), named first.
+    # The states sent since specs 0186, 0196 and 0197 (forge-worker .../game/States.java), named first.
     (r"goad", "states:goadedBy"), (r"detain", "states:detained"), (r"exert", "states:exerted"),
     (r"suspect", "states:suspected"), (r"saddled", "states:saddled"), (r"monstrous", "states:monstrous"),
     (r"renown", "states:renowned"), (r"class level", "states:classLevel"), (r"chosen colou?r", "states:chosenColors"),
+    (r"chosen name", "states:chosenNames"), (r"case solved", "states:solved"), (r"harnessed", "states:harnessed"),
+    (r"protector", "states:protector"), (r"battery", "states:onceOnly"),
     (r"chosen type", "states:chosenType"), (r"untap", "states:noUntap"), (r"leaves at end", "states:leaves"),
     (r"borrow|control", "states:borrowed"), (r"can't attack", "states:cantAttack"),
     (r"cantbecountered", "cantBeCountered"), (r"split ?second", "splitSecond"),

@@ -204,7 +204,7 @@
     "shots": []
    },
    "disposition": null,
-   "proposedDisposition": "partial-backlog",
+   "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
    "notes": ""
@@ -386,7 +386,7 @@
     "shots": []
    },
    "disposition": null,
-   "proposedDisposition": "partial-backlog",
+   "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
    "notes": ""
@@ -1477,7 +1477,7 @@
     "shots": []
    },
    "disposition": null,
-   "proposedDisposition": "partial-backlog",
+   "proposedDisposition": null,
    "decisionRef": null,
    "defectRef": null,
    "notes": ""

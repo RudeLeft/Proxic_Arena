@@ -135,7 +135,7 @@
    "name": "Battle: defense counters, a protector, can be attacked",
    "screen": {
     "questionOrWindow": "chooseSingleEntityForEffect (protector)",
-    "marksOrState": "counters (defense); protector not sent",
+    "marksOrState": "counters (defense); protector sigil (spec 0197)",
     "report": "",
     "arrow": "combat arrow to the battle"
    },
@@ -278,7 +278,7 @@
    "name": "Case: 'to solve' condition and a solved state",
    "screen": {
     "questionOrWindow": "",
-    "marksOrState": "solved not sent",
+    "marksOrState": "Case solved sigil (spec 0197)",
     "report": "",
     "arrow": ""
    },
@@ -1179,7 +1179,7 @@
    "name": "Name a card",
    "screen": {
     "questionOrWindow": "chooseCardName",
-    "marksOrState": "named card not sent",
+    "marksOrState": "chosen name on the card, 'Named: ...' (spec 0196)",
     "report": "CHOICE",
     "arrow": ""
    },
@@ -2038,7 +2038,7 @@
    "name": "Ability with a use limit or timing rule (once a turn, sorcery speed, your turn only)",
    "screen": {
     "questionOrWindow": "why-not text when not offered",
-    "marksOrState": "playable, why",
+    "marksOrState": "playable, why; exhaust / power-up battery, used or not (spec 0197)",
     "report": "",
     "arrow": ""
    },
@@ -4170,7 +4170,7 @@
    "name": "Solve a Case",
    "screen": {
     "questionOrWindow": "",
-    "marksOrState": "solved not sent",
+    "marksOrState": "Case solved sigil (spec 0197)",
     "report": "",
     "arrow": ""
    },
@@ -4239,7 +4239,7 @@
    "name": "A permanent becomes harnessed",
    "screen": {
     "questionOrWindow": "",
-    "marksOrState": "harnessed not sent",
+    "marksOrState": "harnessed sigil (spec 0197)",
     "report": "",
     "arrow": ""
    },

@@ -313,7 +313,7 @@
    "shots": 0,
    "representative": "Invasion of Zendikar",
    "disposition": null,
-   "proposedDisposition": "partial-backlog",
+   "proposedDisposition": null,
    "state": "open"
   },
   {
@@ -421,7 +421,7 @@
    "shots": 0,
    "representative": "Case of the Gateway Express",
    "disposition": null,
-   "proposedDisposition": "partial-backlog",
+   "proposedDisposition": null,
    "state": "open"
   },
   {
@@ -1105,7 +1105,7 @@
    "shots": 0,
    "representative": "Pithing Needle",
    "disposition": null,
-   "proposedDisposition": "partial-backlog",
+   "proposedDisposition": null,
    "state": "open"
   },
   {
@@ -1753,7 +1753,7 @@
    "shots": 0,
    "representative": "Agent of Kotis",
    "disposition": null,
-   "proposedDisposition": "partial-backlog",
+   "proposedDisposition": null,
    "state": "open"
   },
   {
@@ -3337,7 +3337,7 @@
    "shots": 0,
    "representative": "Case of the Gateway Express",
    "disposition": null,
-   "proposedDisposition": "partial-backlog",
+   "proposedDisposition": null,
    "state": "open"
   },
   {
@@ -3391,7 +3391,7 @@
    "shots": 0,
    "representative": "The Mind Stone",
    "disposition": null,
-   "proposedDisposition": "partial-backlog",
+   "proposedDisposition": null,
    "state": "open"
   },
   {

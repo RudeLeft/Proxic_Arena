@@ -45,13 +45,13 @@ Made by `scripts/phase12/evidence.py` from `docs/phase-12/register/group-evidenc
 | BG-003 | BASE-PERMANENT | Artifact or enchantment that is cast and stays on the board | 1 | PASS | always-choose | NOT_RUN | Blood Moon | open |  |
 | BG-004 | BASE-SPELL | Instant or sorcery: cast, sits on the stack, resolves, goes to the graveyard | 1 | PASS | agent-of-kotis | NOT_RUN | Fog | open |  |
 | BG-005 | BASE-PLANESWALKER | Planeswalker: loyalty counters, one loyalty ability a turn, can be attacked | 1 | PASS | combat-choices | NOT_RUN | Narset, Parter of Veils | open |  |
-| BG-006 | BASE-BATTLE | Battle: defense counters, a protector, can be attacked | 1 | PASS | shapes | NOT_RUN | Invasion of Zendikar | open | partial-backlog |
+| BG-006 | BASE-BATTLE | Battle: defense counters, a protector, can be attacked | 1 | PASS | shapes | NOT_RUN | Invasion of Zendikar | open |  |
 | BG-007 | BASE-AURA | Aura: choose what it enchants as it is cast, shown attached | 1 | PASS | attachments | NOT_RUN | Pacifism | open |  |
 | BG-008 | BASE-EQUIPMENT | Equipment or Fortification: equip moves it onto a creature or land | 1 | NOT_RUN |  | NOT_RUN | Bonesplitter | open |  |
 | BG-009 | BASE-VEHICLE | Vehicle or Mount: tap creatures to crew or saddle it | 1 | NOT_RUN |  | NOT_RUN | Smuggler's Copter | open |  |
 | BG-010 | BASE-SAGA | Saga: lore counters and chapter abilities | 1 | NOT_RUN |  | NOT_RUN | History of Benalia | open |  |
 | BG-011 | BASE-CLASS | Class: level-up ability, level 2 and 3 text switches on | 1 | PASS | moments | NOT_RUN | Ranger Class | open |  |
-| BG-012 | BASE-CASE | Case: 'to solve' condition and a solved state | 1 | NOT_RUN |  | NOT_RUN | Case of the Gateway Express | open | partial-backlog |
+| BG-012 | BASE-CASE | Case: 'to solve' condition and a solved state | 1 | NOT_RUN |  | NOT_RUN | Case of the Gateway Express | open |  |
 | BG-013 | BASE-ROOM | Room: two doors, unlock a door | 1 | PASS | shapes | NOT_RUN | Dollmaker's Shop | open |  |
 | BG-014 | BASE-DUNGEON | Dungeon card: not in a deck, entered by venturing | 1 | NOT_RUN |  | NOT_RUN | Dungeon Master | open |  |
 | BG-015 | BASE-ATTRACTION | Attraction: its own deck, opened and visited by die roll | 1 | NOT_RUN |  | NOT_RUN | Clown Extruder | open |  |
@@ -89,7 +89,7 @@ Made by `scripts/phase12/evidence.py` from `docs/phase-12/register/group-evidenc
 | BG-047 | CH-CARD | Choose a card or permanent that is not a target | 2 | PASS | always-choose | NOT_RUN | Clone | open |  |
 | BG-048 | CH-COLOR | Choose a colour | 2 | PASS | card-actions | NOT_RUN | Brave the Elements | open |  |
 | BG-049 | CH-TYPE | Choose a card type or creature type | 2 | PASS | semantic-choices | NOT_RUN | Adaptive Automaton | open |  |
-| BG-050 | CH-NAME | Name a card | 2 | PASS | always-choose | NOT_RUN | Pithing Needle | open | partial-backlog |
+| BG-050 | CH-NAME | Name a card | 2 | PASS | always-choose | NOT_RUN | Pithing Needle | open |  |
 | BG-051 | CH-NUMBER | Choose a number | 2 | PASS | numbers | NOT_RUN | Minds Aglow | open |  |
 | BG-052 | CH-PLAYER | Choose a player (not a target) | 2 | PASS | always-choose | NOT_RUN | Sylvan Offering | open |  |
 | BG-053 | CH-GENERIC | Choose one of several written options | 2 | NOT_RUN |  | NOT_RUN | Mind Bend | open |  |
@@ -125,7 +125,7 @@ Made by `scripts/phase12/evidence.py` from `docs/phase-12/register/group-evidenc
 | BG-083 | COST-FREE | An ability with a cost of zero | 1 | PASS | tracked-state | NOT_RUN | Blinking Spirit | open |  |
 | BG-084 | SPELL-EXTRA-COST | Spell with a non-mana cost written into it (sacrifice, discard, life...): the cast button must name it | 1 | PASS | agent-of-kotis | NOT_RUN | Village Rites | open |  |
 | BG-085 | ACT-ZONE | Ability used from a zone other than the board (hand, graveyard, exile, command) | 1 | PASS | agent-of-kotis | NOT_RUN | Agent of Kotis | open |  |
-| BG-086 | ACT-LIMIT | Ability with a use limit or timing rule (once a turn, sorcery speed, your turn only) | 1 | NOT_RUN |  | NOT_RUN | Agent of Kotis | open | partial-backlog |
+| BG-086 | ACT-LIMIT | Ability with a use limit or timing rule (once a turn, sorcery speed, your turn only) | 1 | NOT_RUN |  | NOT_RUN | Agent of Kotis | open |  |
 | BG-087 | EF-DRAW | Draw cards | 3 | NOT_RUN |  | NOT_RUN | Brainstorm | open |  |
 | BG-088 | EF-DISCARD-CHOOSE | Discard: the discarding player chooses | 3 | NOT_RUN |  | NOT_RUN | Smuggler's Copter | open |  |
 | BG-089 | EF-DISCARD-LOOK | Discard: another player looks at the hand and chooses | 3 | NOT_RUN |  | NOT_RUN | Thoughtseize | open |  |
@@ -213,10 +213,10 @@ Made by `scripts/phase12/evidence.py` from `docs/phase-12/register/group-evidenc
 | BG-171 | ST-GOAD | Goad: must attack, and not its goader | 4 | NOT_RUN |  | NOT_RUN | Disrupt Decorum | open |  |
 | BG-172 | ST-DETAIN | Detain: can't attack, block or use abilities until your next turn | 4 | NOT_RUN |  | NOT_RUN | Lyev Decree | open |  |
 | BG-173 | ST-ATTR-SUSPECTED | Suspect a creature (menace, can't block) | 4 | NOT_RUN |  | NOT_RUN | Person of Interest | open |  |
-| BG-174 | ST-ATTR-SOLVED | Solve a Case | 4 | NOT_RUN |  | NOT_RUN | Case of the Gateway Express | open | partial-backlog |
+| BG-174 | ST-ATTR-SOLVED | Solve a Case | 4 | NOT_RUN |  | NOT_RUN | Case of the Gateway Express | open |  |
 | BG-175 | ST-ATTR-PLOTTED | A card becomes plotted by an effect | 4 | NOT_RUN |  | NOT_RUN | Tumbleweed Rising | open |  |
 | BG-176 | ST-ATTR-SADDLED | A Mount becomes saddled by an effect | 4 | NOT_RUN |  | NOT_RUN | Venomsac Lagac | open |  |
-| BG-177 | ST-ATTR-HARNESSED | A permanent becomes harnessed | 4 | NOT_RUN |  | NOT_RUN | The Mind Stone | open | partial-backlog |
+| BG-177 | ST-ATTR-HARNESSED | A permanent becomes harnessed | 4 | NOT_RUN |  | NOT_RUN | The Mind Stone | open |  |
 | BG-178 | ST-ATTR-PREPARED | A creature becomes prepared or unprepared | 4 | NOT_RUN |  | NOT_RUN | Studious First-Year | open |  |
 | BG-179 | ST-ATTR-COMMANDER | A card becomes a commander by an effect | 4 | NOT_RUN |  | NOT_RUN | You're in Command | open | no-screen-piece |
 | BG-180 | ST-MONSTROUS | Monstrosity / adapt / renown style one-time growth with a lasting status | 4 | PASS | cost-kinds | NOT_RUN | Growth-Chamber Guardian | open |  |
