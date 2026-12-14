@@ -4,6 +4,18 @@ What changed for players and for whoever runs the server, in plain
 words, newest first. Each release on GitHub carries the same notes
 (1.43.0 was not published on its own: its notes are in 1.44.0's).
 
+## 1.101.0 — 2026-12-14
+
+Fixes from checking every kind of card on screen: two ways a game could end by itself, a hidden-card leak, and clearer payment windows.
+
+- **Specialize no longer ends the game.** Specializing a card (Skanos, Dragon Vassal, Karlach, Shadowheart and the other 16) now asks "Choose a color" with the colour buttons, then the discard, and the card becomes that colour's version. Before, paying for it ended the game.
+- **Face-down cards stay hidden when they come back.** When the other player's Bottled Cloister (or Necropotence, Memory Jar and about 25 more) returns face-down exiled cards to their hand, you are told only how many cards went back, not which. Before, the report and the game log named them.
+- **Pain's Reward's starting bid can't be passed.** The caster opens the bidding, as the card says: the window reads "Your starting bid", starts at 0 and confirms "Bid 3 life". Before, pressing Pass ended the game. Topping a bid is still optional.
+- **Who is choosing.** While a spell is waiting on someone's choice (a scry, a discard, a search), the note under the stack says "You are choosing" or "RudeLeft is choosing", not "may respond".
+- **Taxes say where they come from.** Attacking into Propaganda or Ghostly Prison shows a window from that card, with its picture: "Pay 2 for Grizzly Bears to attack", the button "Don't attack with Grizzly Bears", and the coins under the attacker. Block taxes work the same way.
+- **Paying for an opponent's "unless".** When the other player's Make Disappear asks you to pay, the window reads "Pay 2 for Giant Growth?" and the button "Don't pay: Giant Growth is countered."
+- **For whoever runs the server:** new testing tools (a test-only starting deal and a component catalog page for developers); nothing changed for players.
+
 ## 1.100.0 — 2026-12-13
 
 Six more card statuses on the table, and two small fixes.
