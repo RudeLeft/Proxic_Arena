@@ -152,8 +152,14 @@ export const tableCard = (page: Page, name: string): Locator =>
     .filter({ hasText: name })
     .first();
 
-/** The page still: no animation running, then a beat. */
+/** The page still: its pictures fetched and drawn, no animation running, then a beat. */
 export async function still(page: Page) {
+  await page.waitForLoadState("networkidle", { timeout: 8_000 }).catch(() => undefined);
+  await page
+    .waitForFunction(() => [...document.images].every((i) => i.complete), undefined, {
+      timeout: 8_000,
+    })
+    .catch(() => undefined);
   await page
     .waitForFunction(
       () => document.getAnimations().filter((a) => a.playState === "running").length === 0,
@@ -360,7 +366,14 @@ export async function playLive(
       `${recipe.group}: stuck at step ${i + 1} ${JSON.stringify(recipe.steps[i])}`,
     ).toBe(true);
     const step = recipe.steps[i]!;
-    if (step.shoot) {
+    // A shot just before an "answer" is the question's own moment: it waits, the routine
+    // (paying, passing) going on, until the answering seat is asked a question that is not.
+    const next = recipe.steps[i + 1];
+    const waitsForQuestion =
+      step.shoot !== undefined &&
+      next?.answer !== undefined &&
+      !(await askedKind(pages[next.seat ?? 1]).then((k) => k !== "" && !ROUTINE.has(k)));
+    if (step.shoot && !waitsForQuestion) {
       for (const seat of shotSeats(recipe, step))
         ctx.shots.push(await shoot(pages[seat], recipe, step.shoot, seat, "live"));
       i += 1;
@@ -405,6 +418,16 @@ export async function playLive(
         break;
       }
       if (step.pass) passed = true;
+      // Never answer the very question the next step is about (nor the one being waited for).
+      const kind = await askedKind(page);
+      const theirs = recipe.steps[i + 1]?.answer !== undefined || step.answer !== undefined;
+      if (
+        theirs &&
+        kind !== "" &&
+        !ROUTINE.has(kind) &&
+        seat === (recipe.steps[i + 1]?.seat ?? step.seat ?? 1)
+      )
+        break;
       await routine(page);
       moved = true;
     }

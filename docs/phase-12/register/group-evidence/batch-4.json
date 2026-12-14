@@ -38,9 +38,16 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "replay",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/CNT-P1P1--counter--seat1.png",
+      "sha256": "c31939d7e8e7c358814447baa034f58615ce5303d4dd87d69a0997e6d647f3c9",
+      "seat": 1,
+      "line": "Replayed Lab board: Grizzly Bears shows a green +1/+1 counter badge with 1 and reads 3/3. Replay: the real page's own hand (Battlegrowth still in it) and a question window stay over the pushed board."
+     }
+    ]
    },
    "disposition": null,
    "proposedDisposition": null,

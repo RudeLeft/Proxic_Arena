@@ -9,9 +9,9 @@
   "open": 389,
   "machinePass": 88,
   "machineFail": 0,
-  "seen": 0,
-  "seenLive": 0,
-  "seenReplay": 0
+  "seen": 3,
+  "seenLive": 2,
+  "seenReplay": 1
  },
  "byBatch": {
   "1": {
@@ -38,7 +38,7 @@
    "stack": "C (8082)",
    "groups": 60,
    "machinePass": 20,
-   "seen": 0,
+   "seen": 1,
    "verified": 0
   },
   "3": {
@@ -48,7 +48,7 @@
    "stack": "D (8083)",
    "groups": 76,
    "machinePass": 22,
-   "seen": 0,
+   "seen": 1,
    "verified": 0
   },
   "4": {
@@ -63,7 +63,7 @@
    "stack": "E (8084)",
    "groups": 67,
    "machinePass": 9,
-   "seen": 0,
+   "seen": 1,
    "verified": 0
   },
   "5": {
@@ -101,7 +101,7 @@
   "CNT": {
    "groups": 8,
    "machinePass": 1,
-   "seen": 0,
+   "seen": 1,
    "verified": 0
   },
   "COST": {
@@ -119,7 +119,7 @@
   "EF": {
    "groups": 76,
    "machinePass": 22,
-   "seen": 0,
+   "seen": 1,
    "verified": 0
   },
   "FACE": {
@@ -173,7 +173,7 @@
   "TGT": {
    "groups": 10,
    "machinePass": 2,
-   "seen": 0,
+   "seen": 1,
    "verified": 0
   },
   "TR": {
@@ -740,9 +740,9 @@
    "machine": "PASS",
    "lab": "groups-2",
    "e2e": null,
-   "screen": "NOT_RUN",
-   "kind": null,
-   "shots": 0,
+   "screen": "SEEN",
+   "kind": "live",
+   "shots": 2,
    "representative": "Giant Growth",
    "disposition": null,
    "proposedDisposition": null,
@@ -1928,9 +1928,9 @@
    "machine": "PASS",
    "lab": "groups-3",
    "e2e": null,
-   "screen": "NOT_RUN",
-   "kind": null,
-   "shots": 0,
+   "screen": "SEEN",
+   "kind": "live",
+   "shots": 3,
    "representative": "Opt",
    "disposition": null,
    "proposedDisposition": null,
@@ -2342,9 +2342,9 @@
    "machine": "PASS",
    "lab": "groups-4",
    "e2e": null,
-   "screen": "NOT_RUN",
-   "kind": null,
-   "shots": 0,
+   "screen": "SEEN",
+   "kind": "replay",
+   "shots": 1,
    "representative": "Battlegrowth",
    "disposition": null,
    "proposedDisposition": null,

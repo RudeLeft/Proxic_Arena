@@ -31,9 +31,22 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/TGT-PERM-1--aimed--seat1.png",
+      "sha256": "02a791e1e0d489cbbcab7fbf74055f41677a09eba8e092e1d446f0ed1295adb8",
+      "seat": 1,
+      "line": "Giant Growth on the stack tagged 'yours -> Grizzly Bears'; the target pointer sits above the gold-ringed Bears and the stack note reads 'Next: your Giant Growth, at Grizzly Bears'."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/TGT-PERM-1--after--seat1.png",
+      "sha256": "60cbf51ae27f3d02bccc6d5bb40fb39d04a3193f56c7376b027fe95cd2c65989",
+      "seat": 1,
+      "line": "After it resolves: the Bears read 5/5 (2/2 +3/+3), Giant Growth in the graveyard (1)."
+     }
+    ]
    },
    "disposition": null,
    "proposedDisposition": null,

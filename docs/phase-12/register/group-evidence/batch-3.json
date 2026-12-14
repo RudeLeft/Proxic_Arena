@@ -302,9 +302,28 @@
     "e2e": null
    },
    "screen": {
-    "status": "NOT_RUN",
-    "kind": null,
-    "shots": []
+    "status": "SEEN",
+    "kind": "live",
+    "shots": [
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/EF-SCRY--question--seat1.png",
+      "sha256": "63834fbe2875c104adc2b521972a1de09db779418d1f69fa92d1601da67858e3",
+      "seat": 1,
+      "line": "Seat 1, its own main 1, Opt on the stack: the 'Scry 1' window, headed 'Opt: only you can see these', shows the top card (Island) in a Top of library row beside an empty Bottom row, with Done. The stack card is the CI deck's plain-colour picture, so Opt's name shows only in 'Next: your Opt'."
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/EF-SCRY--question--seat2.png",
+      "sha256": "8e89716874a0b8e6373ef226f6998cb6199dc04bc882272c6d755b5e690d620f",
+      "seat": 2,
+      "line": "Seat 2 at the same moment: no library card shown anywhere; 'RudeLeft's move: Making a choice for their Opt'. (The stack note under it still says 'RudeLeft may respond' -- for batch 3 to look at.)"
+     },
+     {
+      "path": "local/notes/phase-12/shots/gate-9-groups/EF-SCRY--after--seat1.png",
+      "sha256": "64131fca21561139dd4ca42507a0d7ace50554ce00785dda6a6dda6b373689d5",
+      "seat": 1,
+      "line": "After Opt resolves: seat 1's graveyard 1, library 51 (the drawn card in hand), the board back to priority in main 2."
+     }
+    ]
    },
    "disposition": null,
    "proposedDisposition": null,

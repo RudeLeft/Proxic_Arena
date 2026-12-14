@@ -2,16 +2,16 @@
 
 Made by `scripts/phase12/evidence.py` from `docs/phase-12/register/group-evidence/batch-N.json` (Phase 12 Decisions 8, 66 and 67). Do not edit by hand.
 
-**389 groups:** 0 verified, 0 defects, 0 with an owner's disposition, 389 open. Machine PASS 88 (FAIL 0); seen on screen 0 (0 live, 0 replay).
+**389 groups:** 0 verified, 0 defects, 0 with an owner's disposition, 389 open. Machine PASS 88 (FAIL 0); seen on screen 3 (2 live, 1 replay).
 
 **Cards** (accounted, from the card-to-group register): 0 of 33942 verified (a card counts only when all its groups are).
 
 | Batch | Families | Stack | Groups | Machine PASS | Seen | Verified |
 |---|---|---|---|---|---|---|
 | 1 | BASE FACE COST SPELL ACT KW | B (8081) | 76 | 32 | 0 | 0 |
-| 2 | TGT CH TR | C (8082) | 60 | 20 | 0 | 0 |
-| 3 | EF | D (8083) | 76 | 22 | 0 | 0 |
-| 4 | SA RP ST CNT DUR GRANT | E (8084) | 67 | 9 | 0 | 0 |
+| 2 | TGT CH TR | C (8082) | 60 | 20 | 1 | 0 |
+| 3 | EF | D (8083) | 76 | 22 | 1 | 0 |
+| 4 | SA RP ST CNT DUR GRANT | E (8084) | 67 | 9 | 1 | 0 |
 | 5 | ZM ZMALL MECH | B (8081), in turns with batch 1 | 110 | 5 | 0 | 0 |
 
 | Family | Groups | Machine PASS | Seen | Verified |
@@ -19,10 +19,10 @@ Made by `scripts/phase12/evidence.py` from `docs/phase-12/register/group-evidenc
 | ACT | 2 | 2 | 0 | 0 |
 | BASE | 18 | 12 | 0 | 0 |
 | CH | 28 | 18 | 0 | 0 |
-| CNT | 8 | 1 | 0 | 0 |
+| CNT | 8 | 1 | 1 | 0 |
 | COST | 16 | 5 | 0 | 0 |
 | DUR | 5 | 1 | 0 | 0 |
-| EF | 76 | 22 | 0 | 0 |
+| EF | 76 | 22 | 1 | 0 |
 | FACE | 11 | 3 | 0 | 0 |
 | GRANT | 2 | 0 | 0 | 0 |
 | KW | 28 | 9 | 0 | 0 |
@@ -31,7 +31,7 @@ Made by `scripts/phase12/evidence.py` from `docs/phase-12/register/group-evidenc
 | SA | 25 | 2 | 0 | 0 |
 | SPELL | 1 | 1 | 0 | 0 |
 | ST | 13 | 4 | 0 | 0 |
-| TGT | 10 | 2 | 0 | 0 |
+| TGT | 10 | 2 | 1 | 0 |
 | TR | 22 | 0 | 0 | 0 |
 | ZM | 45 | 1 | 0 | 0 |
 | ZMALL | 29 | 1 | 0 | 0 |
@@ -69,7 +69,7 @@ Made by `scripts/phase12/evidence.py` from `docs/phase-12/register/group-evidenc
 | BG-027 | FACE-PREPARE | Prepare card: becomes prepared, then its spell half may be cast as a copy | 1 | PASS | shapes | NOT_RUN | Studious First-Year | open |  |
 | BG-028 | FACE-VENGEANCE | Vengeance card: second half cast only from the graveyard | 1 | NOT_RUN |  | NOT_RUN | Hela, Mistress of Darkness | open |  |
 | BG-029 | FACE-VARIANT | Printing changes what the card does (Forge functional variants) | 1 | NOT_RUN |  | NOT_RUN | Spider-Man, Web-Slinger | open | indirect-showable |
-| BG-030 | TGT-PERM-1 | Choose one target permanent on the board | 2 | PASS | groups-2 | NOT_RUN | Giant Growth | open |  |
+| BG-030 | TGT-PERM-1 | Choose one target permanent on the board | 2 | PASS | groups-2 | SEEN (live) | Giant Growth | open |  |
 | BG-031 | TGT-PERM-N | Choose a fixed number (2+) of target permanents | 2 | NOT_RUN |  | NOT_RUN | Curtains' Call | open |  |
 | BG-032 | TGT-UPTO | Choose 'up to' N targets (zero allowed) | 2 | NOT_RUN |  | NOT_RUN | Fireball | open |  |
 | BG-033 | TGT-VARIABLE | Choose a variable number of targets (X, or one for each ...) | 2 | NOT_RUN |  | NOT_RUN | Fireball | open |  |
@@ -135,7 +135,7 @@ Made by `scripts/phase12/evidence.py` from `docs/phase-12/register/group-evidenc
 | BG-093 | EF-MILL | Mill cards | 3 | PASS | card-actions | NOT_RUN | Scrabbling Skullcrab | open |  |
 | BG-094 | EF-LOOK-TOP | Look at or reveal top cards and choose where they go | 3 | PASS | card-trays | NOT_RUN | Narset, Parter of Veils | open |  |
 | BG-095 | EF-DIG-UNTIL | Reveal cards from the top until one fits | 3 | NOT_RUN |  | NOT_RUN | Creative Technique | open |  |
-| BG-096 | EF-SCRY | Scry | 3 | PASS | groups-3 | NOT_RUN | Opt | open |  |
+| BG-096 | EF-SCRY | Scry | 3 | PASS | groups-3 | SEEN (live) | Opt | open |  |
 | BG-097 | EF-SURVEIL | Surveil | 3 | PASS | anywhere | NOT_RUN | Thought Erasure | open |  |
 | BG-098 | EF-REORDER | Put cards back in an order you choose | 3 | PASS | card-trays | NOT_RUN | Index | open |  |
 | BG-099 | EF-REVEAL | Reveal cards or a hand | 3 | PASS | card-actions | NOT_RUN | Port Inspector | open |  |
@@ -158,7 +158,7 @@ Made by `scripts/phase12/evidence.py` from `docs/phase-12/register/group-evidenc
 | BG-116 | EF-COUNTERS-MULTIPLY | Double or multiply counters | 3 | NOT_RUN |  | NOT_RUN | Chief Miles O'Brien | open |  |
 | BG-117 | EF-PROLIFERATE | Proliferate: choose any number of permanents and players with counters | 3 | NOT_RUN |  | NOT_RUN | Contagion Clasp | open |  |
 | BG-118 | EF-TIMETRAVEL | Time travel: add or remove a time counter on each chosen card | 3 | NOT_RUN |  | NOT_RUN | Wibbly-wobbly, Timey-wimey | open |  |
-| BG-119 | CNT-P1P1 | +1/+1 counters | 4 | PASS | groups-4 | NOT_RUN | Battlegrowth | open |  |
+| BG-119 | CNT-P1P1 | +1/+1 counters | 4 | PASS | groups-4 | SEEN (replay) | Battlegrowth | open |  |
 | BG-120 | CNT-M1M1 | -1/-1 counters | 4 | NOT_RUN |  | NOT_RUN | Contagion Clasp | open |  |
 | BG-121 | CNT-PT-OTHER | Other power/toughness counters (+1/+0, +2/+2, -0/-1...) | 4 | NOT_RUN |  | NOT_RUN | Greater Werewolf | open |  |
 | BG-122 | CNT-KEYWORD | Keyword counters (flying, lifelink...) | 4 | NOT_RUN |  | NOT_RUN | Acrobatic Cheerleader | open |  |
