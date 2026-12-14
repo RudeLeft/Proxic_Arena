@@ -9,9 +9,12 @@
   "EF-DRAW": {
    "bg": "BG-087",
    "name": "Draw cards",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Brainstorm",
+   "reason": "Lab corpus card; 3 groups; mana value 1",
+   "spotChecks": [
+    "Insidious Fungus",
+    "Phyrexian Vault"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -35,9 +38,12 @@
   "EF-DISCARD-CHOOSE": {
    "bg": "BG-088",
    "name": "Discard: the discarding player chooses",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Smuggler's Copter",
+   "reason": "Lab corpus card; 7 groups; mana value 2",
+   "spotChecks": [
+    "Orzhov Racketeers",
+    "Teferi's Imp"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -61,9 +67,12 @@
   "EF-DISCARD-LOOK": {
    "bg": "BG-089",
    "name": "Discard: another player looks at the hand and chooses",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Thoughtseize",
+   "reason": "Lab corpus card; 4 groups; mana value 1",
+   "spotChecks": [
+    "Last Rites",
+    "Solve for Disappointment"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -87,9 +96,12 @@
   "EF-DISCARD-RANDOM": {
    "bg": "BG-090",
    "name": "Discard at random",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Burning Inquiry",
+   "reason": "no Lab corpus card; 4 groups; mana value 1",
+   "spotChecks": [
+    "Fervent Mastery",
+    "Sanity Gnawers"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -113,9 +125,12 @@
   "EF-DISCARD-ALL": {
    "bg": "BG-091",
    "name": "Discard a whole hand or a defined card",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Ox of Agonas",
+   "reason": "Lab corpus card; 6 groups; mana value 5",
+   "spotChecks": [
+    "Clive, Ifrit's Dominant",
+    "Hearth Elemental"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -139,15 +154,22 @@
   "EF-DISCARD-UNLESS": {
    "bg": "BG-092",
    "name": "Discard unless a card of a type is discarded",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Wrench Mind",
+   "reason": "no Lab corpus card; 4 groups; mana value 2",
+   "spotChecks": [
+    "Practical Research",
+    "Bandit's Talent"
+   ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
+    "status": "PASS",
+    "source": "local",
+    "lab": "you-choose",
     "recipe": null,
-    "witness": null,
+    "witness": {
+     "type": "Q",
+     "key": "chooseCardsToDiscardUnlessType",
+     "card": "Thirst for Knowledge"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -165,15 +187,22 @@
   "EF-MILL": {
    "bg": "BG-093",
    "name": "Mill cards",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Scrabbling Skullcrab",
+   "reason": "Lab corpus card; 5 groups; mana value 1",
+   "spotChecks": [
+    "Rainveil Rejuvenator",
+    "Trenchpost"
+   ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
+    "status": "PASS",
+    "source": "local",
+    "lab": "card-actions",
     "recipe": null,
-    "witness": null,
+    "witness": {
+     "type": "R",
+     "key": "MILL",
+     "card": "Thought Scour"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -191,15 +220,22 @@
   "EF-LOOK-TOP": {
    "bg": "BG-094",
    "name": "Look at or reveal top cards and choose where they go",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Narset, Parter of Veils",
+   "reason": "Lab corpus card; 4 groups; mana value 3",
+   "spotChecks": [
+    "Superior Foes of Spider-Man",
+    "Hellcarver Demon"
+   ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
+    "status": "PASS",
+    "source": "local",
+    "lab": "card-trays",
     "recipe": null,
-    "witness": null,
+    "witness": {
+     "type": "Q",
+     "key": "orderMoveToZoneList",
+     "card": "Impulse"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -217,9 +253,12 @@
   "EF-DIG-UNTIL": {
    "bg": "BG-095",
    "name": "Reveal cards from the top until one fits",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Creative Technique",
+   "reason": "Lab corpus card; 7 groups; mana value 5",
+   "spotChecks": [
+    "Jace, Multiverse Architect",
+    "Codie, Vociferous Codex"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -243,15 +282,22 @@
   "EF-SCRY": {
    "bg": "BG-096",
    "name": "Scry",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Opt",
+   "reason": "the recipe's card",
+   "spotChecks": [
+    "Stormchaser Chimera",
+    "Preordain"
+   ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-3",
+    "recipe": "EF-SCRY",
+    "witness": {
+     "type": "Q",
+     "key": "willPutCardOnTop",
+     "card": "Opt"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -269,15 +315,22 @@
   "EF-SURVEIL": {
    "bg": "BG-097",
    "name": "Surveil",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Thought Erasure",
+   "reason": "Lab corpus card; 4 groups; mana value 2",
+   "spotChecks": [
+    "Sinister Starfish",
+    "Vanish from Sight"
+   ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
+    "status": "PASS",
+    "source": "local",
+    "lab": "anywhere",
     "recipe": null,
-    "witness": null,
+    "witness": {
+     "type": "Q",
+     "key": "arrangeForSurveil",
+     "card": "Consider"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -295,15 +348,22 @@
   "EF-REORDER": {
    "bg": "BG-098",
    "name": "Put cards back in an order you choose",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Index",
+   "reason": "no Lab corpus card; 2 groups; mana value 1",
+   "spotChecks": [
+    "Fossil Find",
+    "Omen"
+   ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
+    "status": "PASS",
+    "source": "local",
+    "lab": "card-trays",
     "recipe": null,
-    "witness": null,
+    "witness": {
+     "type": "Q",
+     "key": "orderMoveToZoneList",
+     "card": "Ponder"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -321,15 +381,22 @@
   "EF-REVEAL": {
    "bg": "BG-099",
    "name": "Reveal cards or a hand",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Port Inspector",
+   "reason": "no Lab corpus card; 3 groups; mana value 2",
+   "spotChecks": [
+    "Breathstealer's Crypt",
+    "Wu Scout"
+   ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
+    "status": "PASS",
+    "source": "local",
+    "lab": "card-actions",
     "recipe": null,
-    "witness": null,
+    "witness": {
+     "type": "Q",
+     "key": "chooseCardsToRevealFromHand",
+     "card": "Armored Kincaller"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -347,9 +414,12 @@
   "EF-SHUFFLE": {
    "bg": "BG-100",
    "name": "Shuffle a library",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Creative Technique",
+   "reason": "Lab corpus card; 7 groups; mana value 5",
+   "spotChecks": [
+    "Madblind Mountain",
+    "Prophecy"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -373,9 +443,12 @@
   "EF-SEARCH": {
    "bg": "BG-101",
    "name": "Search a hidden zone and choose cards",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Demonic Tutor",
+   "reason": "Lab corpus card; 3 groups; mana value 2",
+   "spotChecks": [
+    "Final Frontier",
+    "Relic Seeker"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -399,15 +472,26 @@
   "EF-TOKEN": {
    "bg": "BG-102",
    "name": "Create tokens",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Galactic Wayfarer",
+   "reason": "Lab corpus card; 3 groups; mana value 3",
+   "spotChecks": [
+    "Imaginary Friends",
+    "Michelangelo, Mutant BFF"
+   ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
+    "status": "PASS",
+    "source": "local",
+    "lab": "game-flow",
     "recipe": null,
-    "witness": null,
+    "witness": {
+     "type": "F",
+     "key": "token",
+     "card": "Scute Swarm",
+     "seats": [
+      1,
+      2
+     ]
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -425,9 +509,12 @@
   "EF-COPY-PERM": {
    "bg": "BG-103",
    "name": "Create a token copy of a permanent",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Rootborn Defenses",
+   "reason": "Lab corpus card; 5 groups; mana value 3",
+   "spotChecks": [
+    "Stormsplitter",
+    "Jace, Cunning Castaway"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -451,15 +538,22 @@
   "EF-CLONE": {
    "bg": "BG-104",
    "name": "A permanent becomes a copy of another",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Clone",
+   "reason": "Lab corpus card; 4 groups; mana value 4",
+   "spotChecks": [
+    "Brudiclad, Telchor Engineer",
+    "Dominion Saboteur"
+   ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
+    "status": "PASS",
+    "source": "local",
+    "lab": "copies",
     "recipe": null,
-    "witness": null,
+    "witness": {
+     "type": "Q",
+     "key": "chooseSingleEntityForEffect",
+     "card": "Clone"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -477,9 +571,12 @@
   "EF-COPY-SPELL": {
    "bg": "BG-105",
    "name": "Copy a spell or ability on the stack (may choose new targets)",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Krark, the Thumbless",
+   "reason": "Lab corpus card; 6 groups; mana value 2",
+   "spotChecks": [
+    "Twinning Staff",
+    "Odds"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -503,15 +600,22 @@
   "EF-COUNTERSPELL": {
    "bg": "BG-106",
    "name": "Counter a spell or ability",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Counterspell",
+   "reason": "Lab corpus card; 3 groups; mana value 2",
+   "spotChecks": [
+    "Stratus Dancer",
+    "Psychic Strike"
+   ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
+    "status": "PASS",
+    "source": "local",
+    "lab": "didnt-happen",
     "recipe": null,
-    "witness": null,
+    "witness": {
+     "type": "R",
+     "key": "COUNTER",
+     "card": "Stifle"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -529,15 +633,22 @@
   "EF-RETARGET": {
    "bg": "BG-107",
    "name": "Change the targets of a spell or ability",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Willbender",
+   "reason": "Lab corpus card; 5 groups; mana value 2",
+   "spotChecks": [
+    "Wyll's Reversal",
+    "Chef's Kiss"
+   ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
+    "status": "PASS",
+    "source": "local",
+    "lab": "always-choose",
     "recipe": null,
-    "witness": null,
+    "witness": {
+     "type": "Q",
+     "key": "chooseTargetsFor",
+     "card": "Spellskite"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -555,9 +666,12 @@
   "EF-PLAY": {
    "bg": "BG-108",
    "name": "Cast or play a card from an effect (often free, often from another zone)",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Creative Technique",
+   "reason": "Lab corpus card; 7 groups; mana value 5",
+   "spotChecks": [
+    "Descendants' Path",
+    "Kaya the Inexorable"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -581,9 +695,12 @@
   "EF-EFFECT": {
    "bg": "BG-109",
    "name": "A lasting effect with no permanent behind it (lives in the command zone)",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Angel's Grace",
+   "reason": "Lab corpus card; 7 groups; mana value 1",
+   "spotChecks": [
+    "Farrel's Zealot",
+    "Laelia, the Blade Reforged"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -607,9 +724,12 @@
   "EF-DELAYED": {
    "bg": "BG-110",
    "name": "Sets up a delayed trigger ('at the beginning of the next end step...')",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Pact of Negation",
+   "reason": "Lab corpus card; 6 groups; mana value 0",
+   "spotChecks": [
+    "The Locust God",
+    "Ritual of Steel"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -633,9 +753,12 @@
   "EF-REFLEXIVE": {
    "bg": "BG-111",
    "name": "'When you do' follow-up trigger",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Doom Reigns Supreme",
+   "reason": "Lab corpus card; 14 groups; mana value 2",
+   "spotChecks": [
+    "Mount Velus Manticore",
+    "Hans Eriksson"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -659,15 +782,22 @@
   "EF-COUNTERS-PUT": {
    "bg": "BG-112",
    "name": "Put counters on a permanent or player",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Anafenza, Kin-Tree Spirit",
+   "reason": "Lab corpus card; 3 groups; mana value 2",
+   "spotChecks": [
+    "Gwen Stacy",
+    "Untethered Express"
+   ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
+    "status": "PASS",
+    "source": "local",
+    "lab": "numbers",
     "recipe": null,
-    "witness": null,
+    "witness": {
+     "type": "Q",
+     "key": "chooseNumber",
+     "card": "Harnessed Lightning"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -685,15 +815,26 @@
   "EF-COUNTERS-ALL": {
    "bg": "BG-113",
    "name": "Put or remove counters on everything of a kind",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Dwalin, Weaponmaster",
+   "reason": "Lab corpus card; 6 groups; mana value 2",
+   "spotChecks": [
+    "Titans' Vanguard",
+    "General Chang, Cold Warrior"
+   ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
+    "status": "PASS",
+    "source": "local",
+    "lab": "moments",
     "recipe": null,
-    "witness": null,
+    "witness": {
+     "type": "F",
+     "key": "counters",
+     "card": "Wolf Token",
+     "seats": [
+      1,
+      2
+     ]
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -711,9 +852,12 @@
   "EF-COUNTERS-REMOVE": {
    "bg": "BG-114",
    "name": "Remove counters",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Ugin's Conjurant",
+   "reason": "no Lab corpus card; 5 groups; mana value 0",
+   "spotChecks": [
+    "Discordant Spirit",
+    "Heirloom Auntie"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -737,9 +881,12 @@
   "EF-COUNTERS-MOVE": {
    "bg": "BG-115",
    "name": "Move counters between permanents",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Fate Transfer",
+   "reason": "no Lab corpus card; 4 groups; mana value 2",
+   "spotChecks": [
+    "Gatewatch Beacon",
+    "Resourceful Defense"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -763,9 +910,12 @@
   "EF-COUNTERS-MULTIPLY": {
    "bg": "BG-116",
    "name": "Double or multiply counters",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Chief Miles O'Brien",
+   "reason": "no Lab corpus card; 4 groups; mana value 3",
+   "spotChecks": [
+    "Biogenic Upgrade",
+    "Big Mother Mouser"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -789,9 +939,12 @@
   "EF-PROLIFERATE": {
    "bg": "BG-117",
    "name": "Proliferate: choose any number of permanents and players with counters",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Contagion Clasp",
+   "reason": "Lab corpus card; 8 groups; mana value 2",
+   "spotChecks": [
+    "Mutational Advantage",
+    "Venomous Brutalizer"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -815,9 +968,12 @@
   "EF-TIMETRAVEL": {
    "bg": "BG-118",
    "name": "Time travel: add or remove a time counter on each chosen card",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Wibbly-wobbly, Timey-wimey",
+   "reason": "no Lab corpus card; 3 groups; mana value 2",
+   "spotChecks": [
+    "The Tenth Doctor",
+    "Time Beetle"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -841,9 +997,12 @@
   "EF-DAMAGE": {
    "bg": "BG-127",
    "name": "Deal damage to a chosen permanent or player",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Guttersnipe",
+   "reason": "Lab corpus card; 3 groups; mana value 3",
+   "spotChecks": [
+    "Smiting Helix",
+    "Mindstorm Crown"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -867,9 +1026,12 @@
   "EF-DAMAGE-ALL": {
    "bg": "BG-128",
    "name": "Deal damage to each of a kind",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Case of the Gateway Express",
+   "reason": "Lab corpus card; 8 groups; mana value 2",
+   "spotChecks": [
+    "Smash to Dust",
+    "Spear Spewer"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -893,9 +1055,12 @@
   "EF-FIGHT": {
    "bg": "BG-129",
    "name": "Fight or bite",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Prey Upon",
+   "reason": "Lab corpus card; 5 groups; mana value 1",
+   "spotChecks": [
+    "Hunt the Weak",
+    "Sawblade Slinger"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -919,9 +1084,12 @@
   "EF-PREVENT": {
    "bg": "BG-130",
    "name": "Prevent damage (a shield, a fog)",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Fog",
+   "reason": "Lab corpus card; 2 groups; mana value 1",
+   "spotChecks": [
+    "Dawnstrider",
+    "Revered Elder"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -945,15 +1113,26 @@
   "EF-REGEN": {
    "bg": "BG-131",
    "name": "Regenerate",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "River Boa",
+   "reason": "Lab corpus card; 4 groups; mana value 2",
+   "spotChecks": [
+    "Niall Silvain",
+    "Mad Auntie"
+   ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
+    "status": "PASS",
+    "source": "local",
+    "lab": "survivors",
     "recipe": null,
-    "witness": null,
+    "witness": {
+     "type": "F",
+     "key": "shields",
+     "card": "River Boa",
+     "seats": [
+      1,
+      2
+     ]
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -971,9 +1150,12 @@
   "EF-LIFE-GAIN": {
    "bg": "BG-132",
    "name": "Gain life",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Kitchen Finks",
+   "reason": "Lab corpus card; 4 groups; mana value 3",
+   "spotChecks": [
+    "Hill Giant Herdgorger",
+    "Colossal Badger"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -997,9 +1179,12 @@
   "EF-LIFE-LOSE": {
    "bg": "BG-133",
    "name": "Lose life",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Thoughtseize",
+   "reason": "Lab corpus card; 4 groups; mana value 1",
+   "spotChecks": [
+    "Angrath, the Flame-Chained",
+    "Death Watch"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -1023,9 +1208,12 @@
   "EF-LIFE-SET": {
    "bg": "BG-134",
    "name": "Set or exchange life totals",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Repay in Kind",
+   "reason": "no Lab corpus card; 2 groups; mana value 7",
+   "spotChecks": [
+    "Form of the Dragon",
+    "Rebirth"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -1049,9 +1237,12 @@
   "EF-POISON": {
    "bg": "BG-135",
    "name": "Give poison or rad counters",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Prologue to Phyresis",
+   "reason": "no Lab corpus card; 3 groups; mana value 2",
+   "spotChecks": [
+    "Megaton's Fate",
+    "Suq'Ata Assassin"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -1075,9 +1266,12 @@
   "EF-DESTROY": {
    "bg": "BG-136",
    "name": "Destroy a permanent",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Unwanted Remake",
+   "reason": "Lab corpus card; 4 groups; mana value 1",
+   "spotChecks": [
+    "Depressurize",
+    "Dwarven Landslide"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -1101,9 +1295,12 @@
   "EF-DESTROY-ALL": {
    "bg": "BG-137",
    "name": "Destroy each of a kind",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Wrath of God",
+   "reason": "Lab corpus card; 2 groups; mana value 4",
+   "spotChecks": [
+    "Root Greevil",
+    "Split Up"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -1127,15 +1324,22 @@
   "EF-SAC": {
    "bg": "BG-138",
    "name": "A player sacrifices permanents of their choice",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Hellspark Elemental",
+   "reason": "Lab corpus card; 6 groups; mana value 2",
+   "spotChecks": [
+    "Tremble",
+    "Pick Your Poison"
+   ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
+    "status": "PASS",
+    "source": "local",
+    "lab": "moves",
     "recipe": null,
-    "witness": null,
+    "witness": {
+     "type": "Q",
+     "key": "choosePermanentsToSacrifice",
+     "card": "Innocent Blood"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -1153,9 +1357,12 @@
   "EF-SAC-ALL": {
    "bg": "BG-139",
    "name": "Sacrifice each of a kind",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Living Death",
+   "reason": "Lab corpus card; 5 groups; mana value 5",
+   "spotChecks": [
+    "Necromancy",
+    "Keldon Firebombers"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -1179,15 +1386,26 @@
   "EF-TAP": {
    "bg": "BG-140",
    "name": "Tap or untap permanents",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Wilderness Reclamation",
+   "reason": "Lab corpus card; 3 groups; mana value 4",
+   "spotChecks": [
+    "Akoum Refuge",
+    "Immersturm Skullcairn"
+   ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
+    "status": "PASS",
+    "source": "local",
+    "lab": "card-actions",
     "recipe": null,
-    "witness": null,
+    "witness": {
+     "type": "F",
+     "key": "tapped",
+     "card": "Dismal Backwater",
+     "seats": [
+      1,
+      2
+     ]
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -1205,9 +1423,12 @@
   "EF-TAP-CHOICE": {
    "bg": "BG-141",
    "name": "Choose to tap or untap",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Twiddle",
+   "reason": "no Lab corpus card; 3 groups; mana value 1",
+   "spotChecks": [
+    "Granite Witness",
+    "Retreat to Coralhelm"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -1231,15 +1452,22 @@
   "EF-PHASE-OUT": {
    "bg": "BG-142",
    "name": "Phase out / phase in",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Teferi's Protection",
+   "reason": "Lab corpus card; 8 groups; mana value 3",
+   "spotChecks": [
+    "Guardian of Faith",
+    "Disciple of Caelus Nin"
+   ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
+    "status": "PASS",
+    "source": "local",
+    "lab": "player-sigils",
     "recipe": null,
-    "witness": null,
+    "witness": {
+     "type": "R",
+     "key": "PHASE",
+     "card": "Teferi's Protection"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -1257,9 +1485,12 @@
   "EF-PUMP": {
    "bg": "BG-143",
    "name": "Power and toughness change for a time",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Dismember",
+   "reason": "Lab corpus card; 4 groups; mana value 3",
+   "spotChecks": [
+    "Touch of Vitae",
+    "Kashi-Tribe Elite"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -1283,9 +1514,12 @@
   "EF-PUMP-ALL": {
    "bg": "BG-144",
    "name": "Power/toughness or keywords for each of a kind, for a time",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Rootborn Defenses",
+   "reason": "Lab corpus card; 5 groups; mana value 3",
+   "spotChecks": [
+    "Ivory Charm",
+    "The Eleventh Doctor"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -1309,9 +1543,12 @@
   "EF-DEBUFF": {
    "bg": "BG-145",
    "name": "A permanent loses keywords for a time",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Gravity Well",
+   "reason": "no Lab corpus card; 4 groups; mana value 3",
+   "spotChecks": [
+    "Mu Yanling, Sky Dancer",
+    "Torpid Moloch"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -1335,9 +1572,12 @@
   "EF-ANIMATE": {
    "bg": "BG-146",
    "name": "A permanent becomes something else for a time (types, colours, base stats, new abilities)",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Sudden Spoiling",
+   "reason": "Lab corpus card; 5 groups; mana value 3",
+   "spotChecks": [
+    "Creeperhulk",
+    "Hostile Desert"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -1361,15 +1601,22 @@
   "EF-TEXT": {
    "bg": "BG-147",
    "name": "Words on a card change (colour words, land types, text boxes swapped)",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Mind Bend",
+   "reason": "Lab corpus card; 5 groups; mana value 1",
+   "spotChecks": [
+    "Deadpool, Trading Card",
+    "Balduvian Shaman"
+   ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
+    "status": "PASS",
+    "source": "local",
+    "lab": "text-effects",
     "recipe": null,
-    "witness": null,
+    "witness": {
+     "type": "Q",
+     "key": "chooseColor",
+     "card": "Mind Bend"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -1387,9 +1634,12 @@
   "EF-PERPETUAL": {
    "bg": "BG-148",
    "name": "Perpetual change (digital): follows the card between zones",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Davriel's Withering",
+   "reason": "no Lab corpus card; 4 groups; mana value 1",
+   "spotChecks": [
+    "Veko, Death's Doorkeeper",
+    "Zimone the Calculating"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -1413,9 +1663,12 @@
   "EF-TRANSFORM": {
    "bg": "BG-149",
    "name": "Transform a two-faced permanent",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Delver of Secrets",
+   "reason": "Lab corpus card; 7 groups; mana value 1",
+   "spotChecks": [
+    "Ulvenwald Captive",
+    "Sygg, Wanderwine Wisdom"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -1439,9 +1692,12 @@
   "EF-FLIP": {
    "bg": "BG-150",
    "name": "Flip a flip card",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Bushi Tenderfoot",
+   "reason": "no Lab corpus card; 5 groups; mana value 1",
+   "spotChecks": [
+    "Kuon, Ogre Ascendant",
+    "Nezumi Graverobber"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -1465,9 +1721,12 @@
   "EF-FACE-UP": {
    "bg": "BG-151",
    "name": "Turn a face-down permanent face up",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Break Open",
+   "reason": "no Lab corpus card; 3 groups; mana value 2",
+   "spotChecks": [
+    "Etrata, Deadly Fugitive",
+    "Skirk Alarmist"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -1491,9 +1750,12 @@
   "EF-FACE-DOWN": {
    "bg": "BG-152",
    "name": "Put or turn a card face down (manifest, cloak, turn face down)",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Unwanted Remake",
+   "reason": "Lab corpus card; 4 groups; mana value 1",
+   "spotChecks": [
+    "Mischievous Quanar",
+    "Write into Being"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -1517,9 +1779,12 @@
   "EF-MELD": {
    "bg": "BG-153",
    "name": "Meld two cards",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Gisela, the Broken Blade",
+   "reason": "Lab corpus card; 6 groups; mana value 4",
+   "spotChecks": [
+    "Vanille, Cheerful l'Cie",
+    "Hanweir Battlements"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -1543,9 +1808,12 @@
   "EF-CONTROL": {
    "bg": "BG-154",
    "name": "Gain or exchange control of a permanent or spell",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Expropriate",
+   "reason": "Lab corpus card; 6 groups; mana value 9",
+   "spotChecks": [
+    "Vislor Turlough",
+    "Spreading Insurrection"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -1569,9 +1837,12 @@
   "EF-CONTROL-PLAYER": {
    "bg": "BG-155",
    "name": "Control another player's turn",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Mindslaver",
+   "reason": "Lab corpus card; 6 groups; mana value 6",
+   "spotChecks": [
+    "Cruel Entertainment",
+    "Secret of Bloodbending"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -1595,9 +1866,12 @@
   "EF-ATTACH": {
    "bg": "BG-156",
    "name": "Attach or unattach an Aura or Equipment by an effect",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Sting, Bilbo's Sword",
+   "reason": "Lab corpus card; 10 groups; mana value 2",
+   "spotChecks": [
+    "Inventory Management",
+    "Breath of Fury"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -1621,15 +1895,22 @@
   "EF-TURNS": {
    "bg": "BG-157",
    "name": "Extra or skipped turns, phases and steps; end the turn",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Time Stop",
+   "reason": "Lab corpus card; 2 groups; mana value 6",
+   "spotChecks": [
+    "Overpowering Attack",
+    "Molten Firebird"
+   ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
+    "status": "PASS",
+    "source": "local",
+    "lab": "players",
     "recipe": null,
-    "witness": null,
+    "witness": {
+     "type": "R",
+     "key": "EXTRA_TURN",
+     "card": "Time Warp"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -1647,9 +1928,12 @@
   "EF-COMBAT-CHANGE": {
    "bg": "BG-158",
    "name": "Change combat after it is declared (remove from combat, new blocker, becomes blocked)",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Fog Patch",
+   "reason": "no Lab corpus card; 2 groups; mana value 2",
+   "spotChecks": [
+    "Choking Vines",
+    "Portal Manipulator"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -1673,9 +1957,12 @@
   "EF-MUST-BLOCK": {
    "bg": "BG-159",
    "name": "A creature must block or be blocked this turn",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Maraleaf Rider",
+   "reason": "no Lab corpus card; 4 groups; mana value 2",
+   "spotChecks": [
+    "Sisters of Stone Death",
+    "Burning-Tree Bloodscale"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -1699,9 +1986,12 @@
   "EF-MANA-FIXED": {
    "bg": "BG-160",
    "name": "Add a fixed kind of mana",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Wastes",
+   "reason": "Lab corpus card; 3 groups; mana value 0",
+   "spotChecks": [
+    "Memorial to War",
+    "Hengegate Pathway"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -1725,15 +2015,22 @@
   "EF-MANA-CHOICE": {
    "bg": "BG-161",
    "name": "Add mana of a chosen colour or combination",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Chromatic Sphere",
+   "reason": "Lab corpus card; 6 groups; mana value 1",
+   "spotChecks": [
+    "Tanglepool Bridge",
+    "Haven of the Spirit Dragon"
+   ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
+    "status": "PASS",
+    "source": "local",
+    "lab": "cost-kinds",
     "recipe": null,
-    "witness": null,
+    "witness": {
+     "type": "Q",
+     "key": "specifyManaCombo",
+     "card": "Manamorphose"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -1751,9 +2048,12 @@
   "EF-MANA-OTHER": {
    "bg": "BG-162",
    "name": "Mana effects on a pool (drain, reflected colours)",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Exotic Orchard",
+   "reason": "no Lab corpus card; 3 groups; mana value 0",
+   "spotChecks": [
+    "Zhur-Taa Ancient",
+    "Quirion Explorer"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -1777,9 +2077,12 @@
   "EF-GAME-END": {
    "bg": "BG-163",
    "name": "A player wins or loses the game by an effect; a draw",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Laboratory Maniac",
+   "reason": "Lab corpus card; 3 groups; mana value 3",
+   "spotChecks": [
+    "Halo Fountain",
+    "Near-Death Experience"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -1803,9 +2106,12 @@
   "EF-RESTART": {
    "bg": "BG-164",
    "name": "Restart the game or play a subgame; remove a card from the game or match",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Karn Liberated",
+   "reason": "Lab corpus card; 9 groups; mana value 7",
+   "spotChecks": [
+    "Shahrazad",
+    "AWOL"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -1829,9 +2135,12 @@
   "EF-MONARCH": {
    "bg": "BG-165",
    "name": "Become the monarch",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Palace Jailer",
+   "reason": "Lab corpus card; 10 groups; mana value 4",
+   "spotChecks": [
+    "Court of Garenbrig",
+    "Crown-Hunter Hireling"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -1855,9 +2164,12 @@
   "EF-INITIATIVE": {
    "bg": "BG-166",
    "name": "Take the initiative",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "White Plume Adventurer",
+   "reason": "Lab corpus card; 6 groups; mana value 3",
+   "spotChecks": [
+    "Loot Dispute",
+    "Explore the Underdark"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -1881,15 +2193,22 @@
   "EF-RING": {
    "bg": "BG-167",
    "name": "The Ring tempts you: choose a Ring-bearer",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Call of the Ring",
+   "reason": "Lab corpus card; 6 groups; mana value 2",
+   "spotChecks": [
+    "There and Back Again",
+    "Samwise the Stouthearted"
+   ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
+    "status": "PASS",
+    "source": "local",
+    "lab": "tracked-state",
     "recipe": null,
-    "witness": null,
+    "witness": {
+     "type": "Q",
+     "key": "chooseSingleEntityForEffect",
+     "card": "Call of the Ring"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -1907,9 +2226,12 @@
   "EF-DAYNIGHT": {
    "bg": "BG-168",
    "name": "Day and night",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Celestus Sanctifier",
+   "reason": "no Lab corpus card; 5 groups; mana value 3",
+   "spotChecks": [
+    "Into the Night",
+    "Obsessive Astronomer"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -1933,9 +2255,12 @@
   "EF-SPEED": {
    "bg": "BG-169",
    "name": "Player speed (Start your engines)",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Streaking Oilgorger",
+   "reason": "Lab corpus card; 7 groups; mana value 5",
+   "spotChecks": [
+    "Muraganda Raceway",
+    "Nesting Bot"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -1959,15 +2284,22 @@
   "EF-VENTURE": {
    "bg": "BG-170",
    "name": "Venture into the dungeon: choose a dungeon, then the next room",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Nadaar, Selfless Paladin",
+   "reason": "Lab corpus card; 6 groups; mana value 3",
+   "spotChecks": [
+    "Ellywick Tumblestrum",
+    "Clattering Skeletons"
+   ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
+    "status": "PASS",
+    "source": "local",
+    "lab": "players",
     "recipe": null,
-    "witness": null,
+    "witness": {
+     "type": "Q",
+     "key": "chooseSingleCardFace",
+     "card": "Fates' Reversal"
+    },
     "ciRun": null,
     "e2e": null
    },

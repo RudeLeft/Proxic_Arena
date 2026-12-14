@@ -14,15 +14,26 @@
   "CNT-P1P1": {
    "bg": "BG-119",
    "name": "+1/+1 counters",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Battlegrowth",
+   "reason": "the recipe's card",
+   "spotChecks": [
+    "Scavenging Ooze",
+    "Give"
+   ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-4",
+    "recipe": "CNT-P1P1",
+    "witness": {
+     "type": "F",
+     "key": "counters:P1P1",
+     "card": "Grizzly Bears",
+     "seats": [
+      1,
+      2
+     ]
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -40,9 +51,12 @@
   "CNT-M1M1": {
    "bg": "BG-120",
    "name": "-1/-1 counters",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Contagion Clasp",
+   "reason": "Lab corpus card; 8 groups; mana value 2",
+   "spotChecks": [
+    "Nightmare Sower",
+    "Grief Tyrant"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -66,9 +80,12 @@
   "CNT-PT-OTHER": {
    "bg": "BG-121",
    "name": "Other power/toughness counters (+1/+0, +2/+2, -0/-1...)",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Greater Werewolf",
+   "reason": "no Lab corpus card; 4 groups; mana value 5",
+   "spotChecks": [
+    "Scars of the Veteran",
+    "Ebon Praetor"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -92,9 +109,12 @@
   "CNT-KEYWORD": {
    "bg": "BG-122",
    "name": "Keyword counters (flying, lifelink...)",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Acrobatic Cheerleader",
+   "reason": "no Lab corpus card; 4 groups; mana value 2",
+   "spotChecks": [
+    "Vivien, Monsters' Advocate",
+    "Grimdancer"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -118,9 +138,12 @@
   "CNT-STUN-SHIELD": {
    "bg": "BG-123",
    "name": "Counters with a rules meaning: stun, shield, finality",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Impede Momentum",
+   "reason": "Lab corpus card; 6 groups; mana value 2",
+   "spotChecks": [
+    "Enterprise NX-01",
+    "Involuntary Cooldown"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -144,9 +167,12 @@
   "CNT-PLAYER": {
    "bg": "BG-124",
    "name": "Counters on a player: energy, poison, experience, rad, ticket",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Aether Hub",
+   "reason": "Lab corpus card; 8 groups; mana value 0",
+   "spotChecks": [
+    "Woodweaver's Puzzleknot",
+    "Demon of Dark Schemes"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -170,9 +196,12 @@
   "CNT-NAMED": {
    "bg": "BG-125",
    "name": "Named counters that only the card's own text reads (charge, time, quest, lore, oil...)",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Dwalin, Weaponmaster",
+   "reason": "Lab corpus card; 6 groups; mana value 2",
+   "spotChecks": [
+    "Deadly Designs",
+    "Ludevic's Test Subject"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -196,9 +225,12 @@
   "CNT-ANY": {
    "bg": "BG-126",
    "name": "Counter kind decided in play (any kind, a kind already there, each kind from a source)",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Fate Transfer",
+   "reason": "no Lab corpus card; 4 groups; mana value 2",
+   "spotChecks": [
+    "Goldberry, River-Daughter",
+    "Zack Fair"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -222,9 +254,12 @@
   "ST-GOAD": {
    "bg": "BG-171",
    "name": "Goad: must attack, and not its goader",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Disrupt Decorum",
+   "reason": "Lab corpus card; 2 groups; mana value 4",
+   "spotChecks": [
+    "Balefang the Unslayable",
+    "Taunting Kobold"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -248,9 +283,12 @@
   "ST-DETAIN": {
    "bg": "BG-172",
    "name": "Detain: can't attack, block or use abilities until your next turn",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Lyev Decree",
+   "reason": "no Lab corpus card; 3 groups; mana value 2",
+   "spotChecks": [
+    "Isperia's Skywatch",
+    "Martial Law"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -274,9 +312,12 @@
   "ST-ATTR-SUSPECTED": {
    "bg": "BG-173",
    "name": "Suspect a creature (menace, can't block)",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Person of Interest",
+   "reason": "no Lab corpus card; 4 groups; mana value 4",
+   "spotChecks": [
+    "Frantic Scapegoat",
+    "It Doesn't Add Up"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -300,9 +341,12 @@
   "ST-ATTR-SOLVED": {
    "bg": "BG-174",
    "name": "Solve a Case",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Case of the Gateway Express",
+   "reason": "Lab corpus card; 8 groups; mana value 2",
+   "spotChecks": [
+    "Case of the Crimson Pulse",
+    "Case of the Ransacked Lab"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -326,9 +370,12 @@
   "ST-ATTR-PLOTTED": {
    "bg": "BG-175",
    "name": "A card becomes plotted by an effect",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Tumbleweed Rising",
+   "reason": "no Lab corpus card; 4 groups; mana value 2",
+   "spotChecks": [
+    "Pyretic Charge",
+    "Aven Interrupter"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -352,9 +399,12 @@
   "ST-ATTR-SADDLED": {
    "bg": "BG-176",
    "name": "A Mount becomes saddled by an effect",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Venomsac Lagac",
+   "reason": "Lab corpus card; 9 groups; mana value 2",
+   "spotChecks": [
+    "Kolodin, Triumph Caster",
+    "Brightfield Glider"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -378,9 +428,11 @@
   "ST-ATTR-HARNESSED": {
    "bg": "BG-177",
    "name": "A permanent becomes harnessed",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "The Mind Stone",
+   "reason": "Lab corpus card; 11 groups; mana value 2",
+   "spotChecks": [
+    "The Soul Stone"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -404,9 +456,12 @@
   "ST-ATTR-PREPARED": {
    "bg": "BG-178",
    "name": "A creature becomes prepared or unprepared",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Studious First-Year",
+   "reason": "Lab corpus card; 7 groups; mana value 1",
+   "spotChecks": [
+    "Biblioplex Tomekeeper",
+    "Vigorbloom Vanguard"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -430,9 +485,11 @@
   "ST-ATTR-COMMANDER": {
    "bg": "BG-179",
    "name": "A card becomes a commander by an effect",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "You're in Command",
+   "reason": "no Lab corpus card; 4 groups; mana value 2",
+   "spotChecks": [
+    "Champions of Archery"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -456,15 +513,26 @@
   "ST-MONSTROUS": {
    "bg": "BG-180",
    "name": "Monstrosity / adapt / renown style one-time growth with a lasting status",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Growth-Chamber Guardian",
+   "reason": "Lab corpus card; 8 groups; mana value 2",
+   "spotChecks": [
+    "War Oracle",
+    "Rhox Maulers"
+   ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
+    "status": "PASS",
+    "source": "local",
+    "lab": "cost-kinds",
     "recipe": null,
-    "witness": null,
+    "witness": {
+     "type": "F",
+     "key": "states:monstrous",
+     "card": "Clay Golem",
+     "seats": [
+      1,
+      2
+     ]
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -482,15 +550,22 @@
   "ST-EXERT": {
    "bg": "BG-181",
    "name": "Exert: tapped now, won't untap next untap step",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Watchful Naga",
+   "reason": "no Lab corpus card; 4 groups; mana value 3",
+   "spotChecks": [
+    "Ahn-Crop Champion",
+    "Trueheart Twins"
+   ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
+    "status": "PASS",
+    "source": "local",
+    "lab": "combat-choices",
     "recipe": null,
-    "witness": null,
+    "witness": {
+     "type": "Q",
+     "key": "exertAttackers",
+     "card": "Glory-Bound Initiate"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -508,9 +583,12 @@
   "ST-NO-UNTAP": {
    "bg": "BG-182",
    "name": "Doesn't untap during its controller's untap step",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Cleric of Chill Depths",
+   "reason": "no Lab corpus card; 6 groups; mana value 2",
+   "spotChecks": [
+    "Junk Winder",
+    "Kashi-Tribe Warriors"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -534,9 +612,12 @@
   "ST-LEAVES-EOT": {
    "bg": "BG-183",
    "name": "Leaves at end of turn (unearth, dash, blitz, 'exile it at the next end step')",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Mardu Scout",
+   "reason": "Lab corpus card; 3 groups; mana value 2",
+   "spotChecks": [
+    "D-7 Battle Cruiser",
+    "Royal Warden"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -560,9 +641,12 @@
   "SA-PT": {
    "bg": "BG-207",
    "name": "Static power/toughness change (lords, Auras, Equipment)",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Mirror Box",
+   "reason": "Lab corpus card; 3 groups; mana value 3",
+   "spotChecks": [
+    "Volcanic Strength",
+    "Foul Presence"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -586,9 +670,12 @@
   "SA-KEYWORD": {
    "bg": "BG-208",
    "name": "Static grant or removal of a keyword",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Brave the Sands",
+   "reason": "Lab corpus card; 4 groups; mana value 2",
+   "spotChecks": [
+    "The Tarrasque",
+    "Gimli, Mournful Avenger"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -612,9 +699,12 @@
   "SA-ABILITY": {
    "bg": "BG-209",
    "name": "Static grant of an ability, trigger or other text",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Streaking Oilgorger",
+   "reason": "Lab corpus card; 7 groups; mana value 5",
+   "spotChecks": [
+    "Tocasia, Dig Site Mentor",
+    "Phenomenon Investigators"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -638,9 +728,12 @@
   "SA-TYPE": {
    "bg": "BG-210",
    "name": "Static change of types, colours or name",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Blood Moon",
+   "reason": "Lab corpus card; 2 groups; mana value 3",
+   "spotChecks": [
+    "Wurmwall Sweeper",
+    "Kruphix, God of Horizons"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -664,9 +757,12 @@
   "SA-LOSE-ALL": {
    "bg": "BG-211",
    "name": "Static 'loses all abilities'",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Humility",
+   "reason": "Lab corpus card; 3 groups; mana value 4",
+   "spotChecks": [
+    "Tamiyo's Compleation",
+    "Quantum Reduction"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -690,15 +786,22 @@
   "SA-MAYPLAY": {
    "bg": "BG-212",
    "name": "Permission to play, cast or look at cards from another zone",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Future Sight",
+   "reason": "Lab corpus card; 2 groups; mana value 5",
+   "spotChecks": [
+    "Monastery Raid",
+    "Molly Hayes, Runaway"
+   ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
+    "status": "PASS",
+    "source": "local",
+    "lab": "anywhere",
     "recipe": null,
-    "witness": null,
+    "witness": {
+     "type": "Q",
+     "key": "chooseSpellAbilityToPlay",
+     "card": "Bolas's Citadel"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -716,9 +819,12 @@
   "SA-PLAYER": {
    "bg": "BG-213",
    "name": "Static change to a player (hand size, land plays, a keyword on the player)",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Dryad of the Ilysian Grove",
+   "reason": "Lab corpus card; 4 groups; mana value 3",
+   "spotChecks": [
+    "Shadow of Doubt",
+    "Thalia and The Gitrog Monster"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -742,9 +848,12 @@
   "SA-CONTROL": {
    "bg": "BG-214",
    "name": "Static control change ('you control enchanted creature')",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Control Magic",
+   "reason": "Lab corpus card; 3 groups; mana value 4",
+   "spotChecks": [
+    "Lay Claim",
+    "Dream Leash"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -768,9 +877,12 @@
   "SA-CDA": {
    "bg": "BG-215",
    "name": "Characteristic-defining ability (power/toughness or colour set by a count)",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Slag Fiend",
+   "reason": "no Lab corpus card; 2 groups; mana value 1",
+   "spotChecks": [
+    "Renata, Called to the Hunt",
+    "The Mycotyrant"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -794,9 +906,12 @@
   "SA-BLOCK-EXTRA": {
    "bg": "BG-216",
    "name": "Can block an additional creature, or any number",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Brave the Sands",
+   "reason": "Lab corpus card; 4 groups; mana value 2",
+   "spotChecks": [
+    "Trueheart Duelist",
+    "Tangleclaw Werewolf"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -820,9 +935,12 @@
   "SA-DECLARES": {
    "bg": "BG-217",
    "name": "Another player chooses how your creatures attack or block",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Invasion Plans",
+   "reason": "no Lab corpus card; 3 groups; mana value 3",
+   "spotChecks": [
+    "Brutal Hordechief",
+    "Berserker's Frenzy"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -846,9 +964,12 @@
   "SA-CANT-COMBAT": {
    "bg": "BG-218",
    "name": "Can't attack or block, or limits on who may block or be attacked",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Invisible Stalker",
+   "reason": "Lab corpus card; 3 groups; mana value 2",
+   "spotChecks": [
+    "Triton Shorestalker",
+    "Storied Veteran"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -872,9 +993,12 @@
   "SA-MUST-COMBAT": {
    "bg": "BG-219",
    "name": "Must attack or must block",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Dauthi Slayer",
+   "reason": "Lab corpus card; 3 groups; mana value 2",
+   "spotChecks": [
+    "Ruhan of the Fomori",
+    "Ravener"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -898,9 +1022,12 @@
   "SA-ATTACK-COST": {
    "bg": "BG-220",
    "name": "A cost to attack or block (pay or it can't)",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Propaganda",
+   "reason": "Lab corpus card; 2 groups; mana value 3",
+   "spotChecks": [
+    "Rhonas's Stalwart",
+    "Archon of Absolution"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -924,9 +1051,12 @@
   "SA-DAMAGE-RULE": {
    "bg": "BG-221",
    "name": "A rule about combat damage (assigns as though unblocked, toughness as damage, can't be prevented)",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Questing Beast",
+   "reason": "Lab corpus card; 7 groups; mana value 4",
+   "spotChecks": [
+    "Bonecrusher Giant",
+    "Imaryll, Elfhame Elite"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -950,9 +1080,12 @@
   "SA-COST-CHANGE": {
    "bg": "BG-222",
    "name": "Costs more or less to cast or activate",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Goblin Electromancer",
+   "reason": "Lab corpus card; 2 groups; mana value 2",
+   "spotChecks": [
+    "Fuel Tank Feaster",
+    "Pearl of Wisdom"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -976,15 +1109,22 @@
   "SA-ALT-COST": {
    "bg": "BG-223",
    "name": "Static alternative cost ('you may pay X rather than')",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Force of Will",
+   "reason": "Lab corpus card; 4 groups; mana value 5",
+   "spotChecks": [
+    "Force of Rowan",
+    "Fist of Suns"
+   ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
+    "status": "PASS",
+    "source": "local",
+    "lab": "cost-kinds",
     "recipe": null,
-    "witness": null,
+    "witness": {
+     "type": "Q",
+     "key": "chooseSpellAbilityToPlay",
+     "card": "Gush"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -1002,9 +1142,12 @@
   "SA-OPT-COST": {
    "bg": "BG-224",
    "name": "Static optional extra cost",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Scaleguard Sentinels",
+   "reason": "no Lab corpus card; 3 groups; mana value 2",
+   "spotChecks": [
+    "Defiler of Faith",
+    "Deadly Cover-Up"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -1028,9 +1171,12 @@
   "SA-CANT-CAST": {
    "bg": "BG-225",
    "name": "Can't cast, play, activate or copy",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Pithing Needle",
+   "reason": "Lab corpus card; 4 groups; mana value 1",
+   "spotChecks": [
+    "Detainment Spell",
+    "Firestorm Phoenix"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -1054,9 +1200,12 @@
   "SA-FLASH": {
    "bg": "BG-226",
    "name": "May cast as though it had flash / activate as though it had haste",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Leonin Shikari",
+   "reason": "no Lab corpus card; 2 groups; mana value 2",
+   "spotChecks": [
+    "Swift Reckoning",
+    "Hypersonic Dragon"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -1080,9 +1229,12 @@
   "SA-TARGET-RULE": {
    "bg": "BG-227",
    "name": "Rules about targeting (can't be the target, must target, ignore hexproof)",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Standard Bearer",
+   "reason": "no Lab corpus card; 2 groups; mana value 2",
+   "spotChecks": [
+    "Karplusan Strider",
+    "Dennick, Pious Apprentice"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -1106,9 +1258,12 @@
   "SA-PLAYER-LIFE": {
    "bg": "BG-228",
    "name": "A player's life total can't change, or they can't gain, lose or pay life",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Platinum Emperion",
+   "reason": "Lab corpus card; 3 groups; mana value 8",
+   "spotChecks": [
+    "Kevin, Questing Dragon",
+    "Mornsong Aria"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -1132,9 +1287,12 @@
   "SA-CANT-ACTION": {
    "bg": "BG-229",
    "name": "A game action can't happen (draw, discard, sacrifice, exile, attach, transform, phase...)",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Solemnity",
+   "reason": "Lab corpus card; 2 groups; mana value 3",
+   "spotChecks": [
+    "Faerie Dragon",
+    "Blightbeetle"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -1158,9 +1316,12 @@
   "SA-MANA-RULE": {
    "bg": "BG-230",
    "name": "Rules about mana (spend as though any colour, doesn't empty, restrictions)",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Sunglasses of Urza",
+   "reason": "no Lab corpus card; 2 groups; mana value 3",
+   "spotChecks": [
+    "Quicksilver Elemental",
+    "Agatha's Soul Cauldron"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -1184,9 +1345,12 @@
   "SA-RULE-CHANGE": {
    "bg": "BG-231",
    "name": "A game rule is changed (triggers twice, legend rule off, extra loyalty uses, untap in other turns)",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Mirror Box",
+   "reason": "Lab corpus card; 3 groups; mana value 3",
+   "spotChecks": [
+    "Hotshot Mechanic",
+    "Torpor Orb"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -1210,15 +1374,22 @@
   "RP-ETB": {
    "bg": "BG-232",
    "name": "Enters-the-battlefield replacement (tapped, with counters, as a copy, with a choice)",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Uthros, Titanic Godcore",
+   "reason": "Lab corpus card; 9 groups; mana value 0",
+   "spotChecks": [
+    "Ishgard, the Holy See",
+    "Scabland"
+   ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
+    "status": "PASS",
+    "source": "local",
+    "lab": "dice",
     "recipe": null,
-    "witness": null,
+    "witness": {
+     "type": "Q",
+     "key": "chooseSingleEntityForEffect",
+     "card": "Ebony Fly"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -1236,9 +1407,12 @@
   "RP-MOVE-ELSE": {
    "bg": "BG-233",
    "name": "'If it would go to a zone, it goes elsewhere instead'",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Rest in Peace",
+   "reason": "Lab corpus card; 6 groups; mana value 2",
+   "spotChecks": [
+    "Nemata, Primeval Warden",
+    "Sins of the Past"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -1262,9 +1436,12 @@
   "RP-DAMAGE": {
    "bg": "BG-234",
    "name": "Damage prevented, changed or redirected",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Wolverine, Fierce Fighter",
+   "reason": "Lab corpus card; 7 groups; mana value 4",
+   "spotChecks": [
+    "Energy Storm",
+    "Wall of Shadows"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -1288,9 +1465,12 @@
   "RP-UNTAP": {
    "bg": "BG-235",
    "name": "Doesn't untap (untap step replaced)",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Meekstone",
+   "reason": "no Lab corpus card; 2 groups; mana value 1",
+   "spotChecks": [
+    "Veldt",
+    "Time Vault"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -1314,9 +1494,12 @@
   "RP-CANT-COUNTER": {
    "bg": "BG-236",
    "name": "Can't be countered",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Abrupt Decay",
+   "reason": "Lab corpus card; 4 groups; mana value 2",
+   "spotChecks": [
+    "Guile",
+    "Fry"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -1340,9 +1523,12 @@
   "RP-DRAW": {
    "bg": "BG-237",
    "name": "A draw is replaced",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Laboratory Maniac",
+   "reason": "Lab corpus card; 3 groups; mana value 3",
+   "spotChecks": [
+    "Booby Trap",
+    "Plagiarize"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -1366,9 +1552,12 @@
   "RP-COUNTERS": {
    "bg": "BG-238",
    "name": "Counters placed or removed are changed (doubling, one more, one fewer)",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Doubling Season",
+   "reason": "Lab corpus card; 4 groups; mana value 5",
+   "spotChecks": [
+    "Prairie Dog",
+    "Branching Evolution"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -1392,9 +1581,12 @@
   "RP-TOKEN": {
    "bg": "BG-239",
    "name": "Tokens created are changed (doubling, different tokens)",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Doubling Season",
+   "reason": "Lab corpus card; 4 groups; mana value 5",
+   "spotChecks": [
+    "Jolene, the Plunder Queen",
+    "Stridehangar Automaton"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -1418,9 +1610,12 @@
   "RP-GAME-END": {
    "bg": "BG-240",
    "name": "A player can't lose or can't win the game",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Platinum Angel",
+   "reason": "Lab corpus card; 4 groups; mana value 7",
+   "spotChecks": [
+    "Darksteel Angel",
+    "Lich"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -1444,9 +1639,12 @@
   "RP-LIFE": {
    "bg": "BG-241",
    "name": "Life gain, life loss or life payment is replaced",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Angel's Grace",
+   "reason": "Lab corpus card; 7 groups; mana value 1",
+   "spotChecks": [
+    "Pest Rescuer",
+    "Fortune Thief"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -1470,9 +1668,12 @@
   "RP-TURN": {
    "bg": "BG-242",
    "name": "A step, phase or turn is skipped or replaced",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Eon Hub",
+   "reason": "no Lab corpus card; 2 groups; mana value 5",
+   "spotChecks": [
+    "Taigam, Sidisi's Hand",
+    "Sands of Time"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -1496,9 +1697,12 @@
   "RP-MANA": {
    "bg": "BG-243",
    "name": "Mana produced or lost is changed",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Pulse of Llanowar",
+   "reason": "no Lab corpus card; 3 groups; mana value 4",
+   "spotChecks": [
+    "Deep Water",
+    "Horizon Stone"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -1522,9 +1726,12 @@
   "RP-ACTION": {
    "bg": "BG-244",
    "name": "A named game action is replaced (destroy, turn face up, roll, mill, scry, explore, transform...)",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Bruvac the Grandiloquent",
+   "reason": "no Lab corpus card; 3 groups; mana value 3",
+   "spotChecks": [
+    "Vedalken Squirrel-Whacker",
+    "Hooded Hydra"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -1548,9 +1755,11 @@
   "RP-UNSET-PLANAR": {
    "bg": "BG-245",
    "name": "Replacements for contraptions, the planar die and schemes",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Ichor Elixir",
+   "reason": "no Lab corpus card; 5 groups; mana value 4",
+   "spotChecks": [
+    "Steamflogger Boss"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -1574,9 +1783,12 @@
   "DUR-TURN": {
    "bg": "BG-274",
    "name": "Effect that lasts until end of turn",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Dismember",
+   "reason": "Lab corpus card; 4 groups; mana value 3",
+   "spotChecks": [
+    "Deluge of Doom",
+    "Candlekeep Inspiration"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -1600,9 +1812,12 @@
   "DUR-NEXT-TURN": {
    "bg": "BG-275",
    "name": "Effect that lasts into a later turn (until your next turn, your next end step...)",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Light Up the Stage",
+   "reason": "Lab corpus card; 7 groups; mana value 3",
+   "spotChecks": [
+    "The Animus",
+    "For the Common Good"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -1626,9 +1841,12 @@
   "DUR-COMBAT": {
    "bg": "BG-276",
    "name": "Effect that lasts until end of combat",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Legion Warboss",
+   "reason": "Lab corpus card; 8 groups; mana value 3",
+   "spotChecks": [
+    "Knight Rampager",
+    "Boros Battleshaper"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -1652,15 +1870,22 @@
   "DUR-WHILE": {
    "bg": "BG-277",
    "name": "Effect that lasts 'for as long as' (the source stays, stays tapped, stays attached)",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Temporary Lockdown",
+   "reason": "no Lab corpus card; 4 groups; mana value 3",
+   "spotChecks": [
+    "Gollum, Scheming Guide",
+    "Neko-Te"
+   ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
+    "status": "PASS",
+    "source": "local",
+    "lab": "marks",
     "recipe": null,
-    "witness": null,
+    "witness": {
+     "type": "K",
+     "key": "stack+targets",
+     "card": "Banishing Light"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -1678,9 +1903,12 @@
   "DUR-PERMANENT": {
    "bg": "BG-278",
    "name": "Effect with no end (the rest of the game)",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Mind Bend",
+   "reason": "Lab corpus card; 5 groups; mana value 1",
+   "spotChecks": [
+    "Apes of Rath",
+    "Enraging Licid"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -1704,9 +1932,12 @@
   "GRANT-KW-TEMP": {
    "bg": "BG-279",
    "name": "Keyword granted for a time by a spell or ability",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Temur Battle Rage",
+   "reason": "Lab corpus card; 5 groups; mana value 2",
+   "spotChecks": [
+    "Woodcloaker",
+    "Down in the Valley"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -1730,9 +1961,12 @@
   "GRANT-KW-STATIC": {
    "bg": "BG-280",
    "name": "Keyword granted by a static ability (lord, Aura, Equipment)",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Brave the Sands",
+   "reason": "Lab corpus card; 4 groups; mana value 2",
+   "spotChecks": [
+    "Furious Strength",
+    "Fishliver Oil"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,

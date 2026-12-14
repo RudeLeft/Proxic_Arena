@@ -14,15 +14,22 @@
   "BASE-LAND": {
    "bg": "BG-001",
    "name": "Play a land",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Forest",
+   "reason": "Lab corpus card; 1 groups; mana value 0",
+   "spotChecks": [
+    "Haven of the Spirit Dragon",
+    "Tinder Farm"
+   ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
+    "status": "PASS",
+    "source": "local",
+    "lab": "agent-of-kotis",
     "recipe": null,
-    "witness": null,
+    "witness": {
+     "type": "Q",
+     "key": "chooseSpellAbilityToPlay",
+     "card": "Island"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -40,15 +47,22 @@
   "BASE-CREATURE": {
    "bg": "BG-002",
    "name": "Creature on the board: cast, attack, block, deal and take combat damage",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Isamaru, Hound of Konda",
+   "reason": "Lab corpus card; 1 groups; mana value 1",
+   "spotChecks": [
+    "Psychic Frog",
+    "Spellgorger Barbarian"
+   ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
+    "status": "PASS",
+    "source": "local",
+    "lab": "agent-of-kotis",
     "recipe": null,
-    "witness": null,
+    "witness": {
+     "type": "Q",
+     "key": "declareAttackers",
+     "card": "Agent of Kotis"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -66,15 +80,22 @@
   "BASE-PERMANENT": {
    "bg": "BG-003",
    "name": "Artifact or enchantment that is cast and stays on the board",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Blood Moon",
+   "reason": "Lab corpus card; 2 groups; mana value 3",
+   "spotChecks": [
+    "Hologram Janeway",
+    "Herald of Torment"
+   ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
+    "status": "PASS",
+    "source": "local",
+    "lab": "always-choose",
     "recipe": null,
-    "witness": null,
+    "witness": {
+     "type": "Q",
+     "key": "chooseSpellAbilityToPlay",
+     "card": "Shardless Agent"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -92,15 +113,22 @@
   "BASE-SPELL": {
    "bg": "BG-004",
    "name": "Instant or sorcery: cast, sits on the stack, resolves, goes to the graveyard",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Fog",
+   "reason": "Lab corpus card; 2 groups; mana value 1",
+   "spotChecks": [
+    "Leave in the Dust",
+    "Witherbloom Command"
+   ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
+    "status": "PASS",
+    "source": "local",
+    "lab": "agent-of-kotis",
     "recipe": null,
-    "witness": null,
+    "witness": {
+     "type": "Q",
+     "key": "chooseSpellAbilityToPlay",
+     "card": "Village Rites"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -118,15 +146,22 @@
   "BASE-PLANESWALKER": {
    "bg": "BG-005",
    "name": "Planeswalker: loyalty counters, one loyalty ability a turn, can be attacked",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Narset, Parter of Veils",
+   "reason": "Lab corpus card; 4 groups; mana value 3",
+   "spotChecks": [
+    "Tamiyo, Field Researcher",
+    "Elspeth Tirel"
+   ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
+    "status": "PASS",
+    "source": "local",
+    "lab": "combat-choices",
     "recipe": null,
-    "witness": null,
+    "witness": {
+     "type": "Q",
+     "key": "chooseSpellAbilityToPlay",
+     "card": "Liliana of the Veil"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -144,15 +179,22 @@
   "BASE-BATTLE": {
    "bg": "BG-006",
    "name": "Battle: defense counters, a protector, can be attacked",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Invasion of Zendikar",
+   "reason": "Lab corpus card; 10 groups; mana value 4",
+   "spotChecks": [
+    "Invasion of Karsus",
+    "Invasion of Arcavios"
+   ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
+    "status": "PASS",
+    "source": "local",
+    "lab": "shapes",
     "recipe": null,
-    "witness": null,
+    "witness": {
+     "type": "Q",
+     "key": "chooseSingleEntityForEffect",
+     "card": "Invasion of Zendikar"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -170,15 +212,22 @@
   "BASE-AURA": {
    "bg": "BG-007",
    "name": "Aura: choose what it enchants as it is cast, shown attached",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Pacifism",
+   "reason": "Lab corpus card; 3 groups; mana value 2",
+   "spotChecks": [
+    "Tightening Coils",
+    "Angelic Reward"
+   ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
+    "status": "PASS",
+    "source": "local",
+    "lab": "attachments",
     "recipe": null,
-    "witness": null,
+    "witness": {
+     "type": "Q",
+     "key": "chooseTargetsFor",
+     "card": "Control Magic"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -196,9 +245,12 @@
   "BASE-EQUIPMENT": {
    "bg": "BG-008",
    "name": "Equipment or Fortification: equip moves it onto a creature or land",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Bonesplitter",
+   "reason": "Lab corpus card; 4 groups; mana value 1",
+   "spotChecks": [
+    "Skinwing",
+    "Magebane Armor"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -222,9 +274,12 @@
   "BASE-VEHICLE": {
    "bg": "BG-009",
    "name": "Vehicle or Mount: tap creatures to crew or saddle it",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Smuggler's Copter",
+   "reason": "Lab corpus card; 7 groups; mana value 2",
+   "spotChecks": [
+    "Brightfield Mustang",
+    "Waterlogged Hulk"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -248,9 +303,12 @@
   "BASE-SAGA": {
    "bg": "BG-010",
    "name": "Saga: lore counters and chapter abilities",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "History of Benalia",
+   "reason": "Lab corpus card; 6 groups; mana value 3",
+   "spotChecks": [
+    "Huatli, Poet of Unity",
+    "Inventive Iteration"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -274,15 +332,22 @@
   "BASE-CLASS": {
    "bg": "BG-011",
    "name": "Class: level-up ability, level 2 and 3 text switches on",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Ranger Class",
+   "reason": "Lab corpus card; 10 groups; mana value 2",
+   "spotChecks": [
+    "Stormchaser's Talent",
+    "Alchemist's Talent"
+   ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
+    "status": "PASS",
+    "source": "local",
+    "lab": "moments",
     "recipe": null,
-    "witness": null,
+    "witness": {
+     "type": "Q",
+     "key": "chooseSpellAbilityToPlay",
+     "card": "Ranger Class"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -300,9 +365,12 @@
   "BASE-CASE": {
    "bg": "BG-012",
    "name": "Case: 'to solve' condition and a solved state",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Case of the Gateway Express",
+   "reason": "Lab corpus card; 8 groups; mana value 2",
+   "spotChecks": [
+    "Case of the Ransacked Lab",
+    "Case of the Trampled Garden"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -326,15 +394,22 @@
   "BASE-ROOM": {
    "bg": "BG-013",
    "name": "Room: two doors, unlock a door",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Dollmaker's Shop",
+   "reason": "Lab corpus card; 6 groups; mana value 2",
+   "spotChecks": [
+    "Cramped Vents",
+    "Bottomless Pool"
+   ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
+    "status": "PASS",
+    "source": "local",
+    "lab": "shapes",
     "recipe": null,
-    "witness": null,
+    "witness": {
+     "type": "Q",
+     "key": "chooseSpellAbilityToPlay",
+     "card": "Bottomless Pool"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -352,8 +427,8 @@
   "BASE-DUNGEON": {
    "bg": "BG-014",
    "name": "Dungeon card: not in a deck, entered by venturing",
-   "representative": null,
-   "reason": null,
+   "representative": "Dungeon Master",
+   "reason": "no Lab corpus card; 9 groups; mana value 4",
    "spotChecks": [],
    "machine": {
     "status": "NOT_RUN",
@@ -378,9 +453,12 @@
   "BASE-ATTRACTION": {
    "bg": "BG-015",
    "name": "Attraction: its own deck, opened and visited by die roll",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Clown Extruder",
+   "reason": "no Lab corpus card; 5 groups; mana value 0",
+   "spotChecks": [
+    "Hall of Mirrors",
+    "Spinny Ride"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -404,15 +482,22 @@
   "BASE-CONTRAPTION": {
    "bg": "BG-016",
    "name": "Contraption: its own deck, assembled onto sprockets and cranked",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Dispatch Dispensary",
+   "reason": "no Lab corpus card; 4 groups; mana value 0",
+   "spotChecks": [
+    "Twiddlestick Charger",
+    "Refibrillator"
+   ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
+    "status": "PASS",
+    "source": "local",
+    "lab": "unset",
     "recipe": null,
-    "witness": null,
+    "witness": {
+     "type": "Q",
+     "key": "chooseContraptionsToCrank",
+     "card": "Goblin Slingshot"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -430,9 +515,12 @@
   "BASE-SPACECRAFT": {
    "bg": "BG-017",
    "name": "Spacecraft or Planet: station it with creatures, abilities switch on at charge levels",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Uthros, Titanic Godcore",
+   "reason": "Lab corpus card; 9 groups; mana value 0",
+   "spotChecks": [
+    "Inspirit, Flagship Vessel",
+    "Susurian Dirgecraft"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -457,14 +545,22 @@
    "bg": "BG-018",
    "name": "Token script: an object another card creates",
    "representative": null,
-   "reason": null,
+   "reason": "no accounted card with a printing",
    "spotChecks": [],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
+    "status": "PASS",
+    "source": "local",
+    "lab": "board-data",
     "recipe": null,
-    "witness": null,
+    "witness": {
+     "type": "F",
+     "key": "token",
+     "card": "Soldier Token",
+     "seats": [
+      1,
+      2
+     ]
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -482,9 +578,12 @@
   "FACE-TRANSFORM": {
    "bg": "BG-019",
    "name": "Two-faced card that transforms (front and back on one card)",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Delver of Secrets",
+   "reason": "Lab corpus card; 7 groups; mana value 1",
+   "spotChecks": [
+    "Ojer Axonil, Deepest Might",
+    "Spring-Loaded Sawblades"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -508,9 +607,12 @@
   "FACE-MODAL": {
    "bg": "BG-020",
    "name": "Modal two-faced card: choose which face to cast or play",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Bala Ged Recovery",
+   "reason": "Lab corpus card; 9 groups; mana value 3",
+   "spotChecks": [
+    "Emeria's Call",
+    "Cragcrown Pathway"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -534,15 +636,22 @@
   "FACE-SPLIT": {
    "bg": "BG-021",
    "name": "Split card: choose a half (or both, with fuse)",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Wear",
+   "reason": "Lab corpus card; 5 groups; mana value 2",
+   "spotChecks": [
+    "Pain",
+    "Assure"
+   ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
+    "status": "PASS",
+    "source": "local",
+    "lab": "shapes",
     "recipe": null,
-    "witness": null,
+    "witness": {
+     "type": "Q",
+     "key": "chooseSpellAbilityToPlay",
+     "card": "Bottomless Pool"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -560,15 +669,22 @@
   "FACE-ADVENTURE": {
    "bg": "BG-022",
    "name": "Adventure card: cast the adventure, then the creature from exile",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Bonecrusher Giant",
+   "reason": "Lab corpus card; 9 groups; mana value 3",
+   "spotChecks": [
+    "Smaug, the Great Calamity",
+    "Vantress Transmuter"
+   ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
+    "status": "PASS",
+    "source": "local",
+    "lab": "always-choose",
     "recipe": null,
-    "witness": null,
+    "witness": {
+     "type": "Q",
+     "key": "chooseSpellAbilityToPlay",
+     "card": "Giant Killer"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -586,9 +702,12 @@
   "FACE-OMEN": {
    "bg": "BG-023",
    "name": "Omen card: cast the omen half, it is shuffled into the library",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Dirgur Island Dragon",
+   "reason": "Lab corpus card; 8 groups; mana value 6",
+   "spotChecks": [
+    "Disruptive Stormbrood",
+    "Stonehide Ancient"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -612,9 +731,12 @@
   "FACE-FLIP": {
    "bg": "BG-024",
    "name": "Flip card (Kamigawa): turns upside down to its other half",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Bushi Tenderfoot",
+   "reason": "no Lab corpus card; 5 groups; mana value 1",
+   "spotChecks": [
+    "Cunning Bandit",
+    "Rune-Tail, Kitsune Ascendant"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -638,9 +760,12 @@
   "FACE-MELD": {
    "bg": "BG-025",
    "name": "Meld pair: two cards become one oversized permanent",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Gisela, the Broken Blade",
+   "reason": "Lab corpus card; 6 groups; mana value 4",
+   "spotChecks": [
+    "Hanweir Garrison",
+    "Everquill Phoenix"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -664,9 +789,12 @@
   "FACE-SPECIALIZE": {
    "bg": "BG-026",
    "name": "Specialize (digital): becomes one of five colour versions",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Skanos, Dragon Vassal",
+   "reason": "no Lab corpus card; 11 groups; mana value 5",
+   "spotChecks": [
+    "Gut, Fanatical Priestess",
+    "Lulu, Forgetful Hollyphant"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -690,15 +818,22 @@
   "FACE-PREPARE": {
    "bg": "BG-027",
    "name": "Prepare card: becomes prepared, then its spell half may be cast as a copy",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Studious First-Year",
+   "reason": "Lab corpus card; 7 groups; mana value 1",
+   "spotChecks": [
+    "Eiganjo Dynastorian",
+    "Pyre Rhymer"
+   ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
+    "status": "PASS",
+    "source": "local",
+    "lab": "shapes",
     "recipe": null,
-    "witness": null,
+    "witness": {
+     "type": "Q",
+     "key": "chooseSpellAbilityToPlay",
+     "card": "Emeritus of Ideation"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -716,8 +851,8 @@
   "FACE-VENGEANCE": {
    "bg": "BG-028",
    "name": "Vengeance card: second half cast only from the graveyard",
-   "representative": null,
-   "reason": null,
+   "representative": "Hela, Mistress of Darkness",
+   "reason": "no Lab corpus card; 9 groups; mana value 6",
    "spotChecks": [],
    "machine": {
     "status": "NOT_RUN",
@@ -742,9 +877,12 @@
   "FACE-VARIANT": {
    "bg": "BG-029",
    "name": "Printing changes what the card does (Forge functional variants)",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Spider-Man, Web-Slinger",
+   "reason": "no Lab corpus card; 3 groups; mana value 3",
+   "spotChecks": [
+    "Dhalsim, Pliable Pacifist",
+    "Spider-Suit"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -768,15 +906,22 @@
   "COST-TAP": {
    "bg": "BG-068",
    "name": "Activated ability paid by tapping itself",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Wastes",
+   "reason": "Lab corpus card; 3 groups; mana value 0",
+   "spotChecks": [
+    "Timber Gorge",
+    "Tolarian Sentinel"
+   ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
+    "status": "PASS",
+    "source": "local",
+    "lab": "always-choose",
     "recipe": null,
-    "witness": null,
+    "witness": {
+     "type": "Q",
+     "key": "chooseSpellAbilityToPlay",
+     "card": "Giant Killer"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -794,15 +939,22 @@
   "COST-UNTAP": {
    "bg": "BG-069",
    "name": "Activated ability paid by untapping itself",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Patrol Signaler",
+   "reason": "no Lab corpus card; 4 groups; mana value 2",
+   "spotChecks": [
+    "Pale Wayfarer",
+    "Order of Whiteclay"
+   ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
+    "status": "PASS",
+    "source": "local",
+    "lab": "cost-kinds",
     "recipe": null,
-    "witness": null,
+    "witness": {
+     "type": "Q",
+     "key": "chooseSpellAbilityToPlay",
+     "card": "Patrol Signaler"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -820,9 +972,12 @@
   "COST-MANA": {
    "bg": "BG-070",
    "name": "Activated ability paid with mana",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "River Boa",
+   "reason": "Lab corpus card; 4 groups; mana value 2",
+   "spotChecks": [
+    "Mystic Archaeologist",
+    "Vedalken Shackles"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -846,9 +1001,12 @@
   "COST-X": {
    "bg": "BG-071",
    "name": "A cost with X in it: choose X, then pay",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Polukranos, World Eater",
+   "reason": "Lab corpus card; 11 groups; mana value 4",
+   "spotChecks": [
+    "Karn's Sylex",
+    "Belbe's Armor"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -872,9 +1030,12 @@
   "COST-SAC": {
    "bg": "BG-072",
    "name": "Sacrifice as a cost",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Village Rites",
+   "reason": "Lab corpus card; 4 groups; mana value 1",
+   "spotChecks": [
+    "Krark-Clan Ogre",
+    "Phyrexian Vault"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -898,9 +1059,12 @@
   "COST-DISCARD": {
    "bg": "BG-073",
    "name": "Discard as a cost",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Tormenting Voice",
+   "reason": "Lab corpus card; 4 groups; mana value 2",
+   "spotChecks": [
+    "Common Iguana",
+    "Land's Edge"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -924,15 +1088,22 @@
   "COST-LIFE": {
    "bg": "BG-074",
    "name": "Pay life as a cost",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Call of the Ring",
+   "reason": "Lab corpus card; 6 groups; mana value 2",
+   "spotChecks": [
+    "Savra, Queen of the Golgari",
+    "Hazel of the Rootbloom"
+   ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
+    "status": "PASS",
+    "source": "local",
+    "lab": "anywhere",
     "recipe": null,
-    "witness": null,
+    "witness": {
+     "type": "Q",
+     "key": "confirmPayment",
+     "card": "Flooded Strand"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -950,9 +1121,12 @@
   "COST-EXILE": {
    "bg": "BG-075",
    "name": "Exile cards as a cost (from the board, hand, graveyard, library or stack)",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Agent of Kotis",
+   "reason": "Lab corpus card; 8 groups; mana value 2",
+   "spotChecks": [
+    "Graveyard Marshal",
+    "Geistblast"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -976,9 +1150,12 @@
   "COST-COUNTERS": {
    "bg": "BG-076",
    "name": "Remove or add counters as a cost",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Hopeful Initiate",
+   "reason": "Lab corpus card; 6 groups; mana value 1",
+   "spotChecks": [
+    "Shichifukujin Dragon",
+    "Otherworldly Escort"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -1002,9 +1179,12 @@
   "COST-TAP-OTHERS": {
    "bg": "BG-077",
    "name": "Tap or untap other permanents as a cost",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Heritage Druid",
+   "reason": "no Lab corpus card; 3 groups; mana value 1",
+   "spotChecks": [
+    "Spring-Loaded Sawblades",
+    "Dune Diviner"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -1028,9 +1208,12 @@
   "COST-RETURN": {
    "bg": "BG-078",
    "name": "Return a permanent to hand as a cost",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Attunement",
+   "reason": "no Lab corpus card; 4 groups; mana value 3",
+   "spotChecks": [
+    "Aetherplasm",
+    "Soratami Savant"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -1054,9 +1237,12 @@
   "COST-REVEAL": {
    "bg": "BG-079",
    "name": "Reveal cards as a cost",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Living Destiny",
+   "reason": "no Lab corpus card; 4 groups; mana value 4",
+   "spotChecks": [
+    "Paladin of Prahv",
+    "Disaster Radius"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -1080,15 +1266,22 @@
   "COST-ENERGY": {
    "bg": "BG-080",
    "name": "Pay energy as a cost",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Aether Hub",
+   "reason": "Lab corpus card; 8 groups; mana value 0",
+   "spotChecks": [
+    "Consulate Turret",
+    "Shipwreck Moray"
+   ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
+    "status": "PASS",
+    "source": "local",
+    "lab": "player-state",
     "recipe": null,
-    "witness": null,
+    "witness": {
+     "type": "Q",
+     "key": "confirmPayment",
+     "card": "Aether Hub"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -1106,9 +1299,12 @@
   "COST-LIBRARY": {
    "bg": "BG-081",
    "name": "Mill, draw or put cards into the library as a cost",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Smuggler's Copter",
+   "reason": "Lab corpus card; 7 groups; mana value 2",
+   "spotChecks": [
+    "Baral, Chief of Compliance",
+    "Jeskai Ascendancy"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -1132,9 +1328,12 @@
   "COST-NAMED": {
    "bg": "BG-082",
    "name": "A named-mechanic cost: collect evidence, waterbend, blight, behold, exert, unattach, roll dice, choose a creature type",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Dawnhand Dissident",
+   "reason": "Lab corpus card; 7 groups; mana value 1",
+   "spotChecks": [
+    "Hedge Whisperer",
+    "Yue, the Moon Spirit"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -1158,15 +1357,22 @@
   "COST-FREE": {
    "bg": "BG-083",
    "name": "An ability with a cost of zero",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Blinking Spirit",
+   "reason": "no Lab corpus card; 3 groups; mana value 4",
+   "spotChecks": [
+    "Gaea's Touch",
+    "Touch of Vitae"
+   ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
+    "status": "PASS",
+    "source": "local",
+    "lab": "tracked-state",
     "recipe": null,
-    "witness": null,
+    "witness": {
+     "type": "Q",
+     "key": "chooseSpellAbilityToPlay",
+     "card": "Karlov's Crossbow"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -1184,15 +1390,22 @@
   "SPELL-EXTRA-COST": {
    "bg": "BG-084",
    "name": "Spell with a non-mana cost written into it (sacrifice, discard, life...): the cast button must name it",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Village Rites",
+   "reason": "Lab corpus card; 4 groups; mana value 1",
+   "spotChecks": [
+    "Devour in Flames",
+    "Sacrifice"
+   ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
+    "status": "PASS",
+    "source": "local",
+    "lab": "agent-of-kotis",
     "recipe": null,
-    "witness": null,
+    "witness": {
+     "type": "Q",
+     "key": "chooseSpellAbilityToPlay",
+     "card": "Village Rites"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -1210,15 +1423,22 @@
   "ACT-ZONE": {
    "bg": "BG-085",
    "name": "Ability used from a zone other than the board (hand, graveyard, exile, command)",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Agent of Kotis",
+   "reason": "Lab corpus card; 8 groups; mana value 2",
+   "spotChecks": [
+    "Ghoulsteed",
+    "Touch the Spirit Realm"
+   ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
+    "status": "PASS",
+    "source": "local",
+    "lab": "agent-of-kotis",
     "recipe": null,
-    "witness": null,
+    "witness": {
+     "type": "Q",
+     "key": "chooseSpellAbilityToPlay",
+     "card": "Agent of Kotis"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -1236,9 +1456,12 @@
   "ACT-LIMIT": {
    "bg": "BG-086",
    "name": "Ability with a use limit or timing rule (once a turn, sorcery speed, your turn only)",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Agent of Kotis",
+   "reason": "Lab corpus card; 8 groups; mana value 2",
+   "spotChecks": [
+    "Temur Devotee",
+    "Brain Weevil"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -1262,15 +1485,26 @@
   "KW-COMBAT": {
    "bg": "BG-246",
    "name": "Printed combat keyword shown as a keyword mark (flying, trample, deathtouch...)",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Glistener Elf",
+   "reason": "Lab corpus card; 2 groups; mana value 1",
+   "spotChecks": [
+    "Liliana's Specter",
+    "Apothecary White"
+   ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
+    "status": "PASS",
+    "source": "local",
+    "lab": "attachments",
     "recipe": null,
-    "witness": null,
+    "witness": {
+     "type": "F",
+     "key": "keywords",
+     "card": "Rabbit Battery",
+     "seats": [
+      1,
+      2
+     ]
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -1288,9 +1522,12 @@
   "KW-PROTECT": {
    "bg": "BG-247",
    "name": "Hexproof, shroud, protection: limits what can target, block, damage or attach",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Hand of Honor",
+   "reason": "Lab corpus card; 3 groups; mana value 2",
+   "spotChecks": [
+    "Elusive Tormentor",
+    "Scythe Tiger"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -1314,9 +1551,12 @@
   "KW-WARD": {
    "bg": "BG-248",
    "name": "Ward: the opponent pays or the spell is countered",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Sire of Seven Deaths",
+   "reason": "Lab corpus card; 3 groups; mana value 7",
+   "spotChecks": [
+    "Summon: Leviathan",
+    "Cetacean Ops"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -1340,9 +1580,12 @@
   "KW-BANDING": {
    "bg": "BG-249",
    "name": "Banding",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Benalish Hero",
+   "reason": "Lab corpus card; 2 groups; mana value 1",
+   "spotChecks": [
+    "Shield Bearer",
+    "Kjeldoran Skycaptain"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -1366,9 +1609,12 @@
   "KW-TIMING": {
    "bg": "BG-250",
    "name": "Timing keyword (flash, split second)",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Cuboid Colony",
+   "reason": "Lab corpus card; 4 groups; mana value 2",
+   "spotChecks": [
+    "Soaring Thought-Thief",
+    "Solitude"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -1392,9 +1638,12 @@
   "KW-CHARACTER": {
    "bg": "BG-251",
    "name": "Keyword that only sets characteristics (changeling, devoid)",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Sizzling Changeling",
+   "reason": "Lab corpus card; 8 groups; mana value 3",
+   "spotChecks": [
+    "Chitinous Graspling",
+    "Grip of Desolation"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -1418,9 +1667,12 @@
   "KW-PHASING": {
    "bg": "BG-252",
    "name": "Phasing keyword",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Sandbar Crocodile",
+   "reason": "no Lab corpus card; 2 groups; mana value 5",
+   "spotChecks": [
+    "Merfolk Raiders",
+    "Taniwha"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -1444,9 +1696,12 @@
   "KW-TRIGGER": {
    "bg": "BG-253",
    "name": "Keyword that is a trigger with no choice (exalted, prowess, undying, storm...)",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Akrasan Squire",
+   "reason": "Lab corpus card; 2 groups; mana value 1",
+   "spotChecks": [
+    "Hound of Griselbrand",
+    "Fire Sages"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -1470,9 +1725,12 @@
   "KW-TRIGGER-CHOICE": {
    "bg": "BG-254",
    "name": "Keyword that is a trigger with a choice, a target or a payment (extort, exploit, mentor, annihilator...)",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Weaponcraft Enthusiast",
+   "reason": "Lab corpus card; 3 groups; mana value 3",
+   "spotChecks": [
+    "Treasury Thrull",
+    "Thundertrap Trainer"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -1496,15 +1754,22 @@
   "KW-ALT-CAST": {
    "bg": "BG-255",
    "name": "Keyword giving another way or place to cast (flashback, madness, evoke, escape, foretell, plot, warp...)",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Mardu Scout",
+   "reason": "Lab corpus card; 3 groups; mana value 2",
+   "spotChecks": [
+    "Breaking Wave",
+    "All-Fates Stalker"
+   ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
+    "status": "PASS",
+    "source": "local",
+    "lab": "always-choose",
     "recipe": null,
-    "witness": null,
+    "witness": {
+     "type": "Q",
+     "key": "chooseSpellAbilityToPlay",
+     "card": "Divine Reckoning"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -1522,15 +1787,22 @@
   "KW-EXTRA-COST": {
    "bg": "BG-256",
    "name": "Keyword adding an optional or repeatable cost as you cast (kicker, buyback, bargain, spree...)",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Glacial Ray",
+   "reason": "Lab corpus card; 4 groups; mana value 2",
+   "spotChecks": [
+    "Lava-Field Overlord",
+    "Ultramarines Honour Guard"
+   ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
+    "status": "PASS",
+    "source": "local",
+    "lab": "cost-kinds",
     "recipe": null,
-    "witness": null,
+    "witness": {
+     "type": "Q",
+     "key": "chooseNumberForKeywordCost",
+     "card": "Bushy Bodyguard"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -1548,9 +1820,12 @@
   "KW-COST-HELP": {
    "bg": "BG-257",
    "name": "Keyword that pays part of the cost another way (convoke, improvise, delve, affinity, assist)",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Reverse Engineer",
+   "reason": "Lab corpus card; 3 groups; mana value 5",
+   "spotChecks": [
+    "Banquet Guests",
+    "Soulflayer"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -1574,15 +1849,22 @@
   "KW-ACTIVATED": {
    "bg": "BG-258",
    "name": "Keyword that is an activated ability on the board (level up, outlast, reconfigure, craft...)",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Bonesplitter",
+   "reason": "Lab corpus card; 4 groups; mana value 1",
+   "spotChecks": [
+    "Rocket-Powered Goblin Glider",
+    "Swashbuckler's Whip"
+   ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
+    "status": "PASS",
+    "source": "local",
+    "lab": "attachments",
     "recipe": null,
-    "witness": null,
+    "witness": {
+     "type": "Q",
+     "key": "chooseSpellAbilityToPlay",
+     "card": "Bonesplitter"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -1600,15 +1882,22 @@
   "KW-ACTIVATED-ZONE": {
    "bg": "BG-259",
    "name": "Keyword activated from hand or graveyard (cycling, ninjutsu, unearth, embalm, scavenge...)",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Shoreline Ranger",
+   "reason": "Lab corpus card; 3 groups; mana value 6",
+   "spotChecks": [
+    "Drownyard Lurker",
+    "Tri-Sentinel, Act of Vengeance"
+   ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
+    "status": "PASS",
+    "source": "local",
+    "lab": "anywhere",
     "recipe": null,
-    "witness": null,
+    "witness": {
+     "type": "Q",
+     "key": "chooseSpellAbilityToPlay",
+     "card": "Dregscape Zombie"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -1626,9 +1915,12 @@
   "KW-ENTERS": {
    "bg": "BG-260",
    "name": "Keyword that changes how the card enters (counters, a choice, a reveal, a sacrifice)",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Simic Initiate",
+   "reason": "Lab corpus card; 2 groups; mana value 1",
+   "spotChecks": [
+    "Orcish Mine",
+    "Summon: Ixion"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -1652,15 +1944,22 @@
   "KW-FACE-DOWN": {
    "bg": "BG-261",
    "name": "Face-down keywords (morph, megamorph, disguise)",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Willbender",
+   "reason": "Lab corpus card; 5 groups; mana value 2",
+   "spotChecks": [
+    "Fledgling Mawcor",
+    "Marsh Hulk"
+   ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
+    "status": "PASS",
+    "source": "local",
+    "lab": "board-data",
     "recipe": null,
-    "witness": null,
+    "witness": {
+     "type": "Q",
+     "key": "chooseSpellAbilityToPlay",
+     "card": "Willbender"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -1678,15 +1977,22 @@
   "KW-COPIES": {
    "bg": "BG-262",
    "name": "Keyword that copies the spell or casts more for free (storm, cascade, replicate, rebound, cipher...)",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Bloodbraid Elf",
+   "reason": "Lab corpus card; 3 groups; mana value 4",
+   "spotChecks": [
+    "Etherium-Horn Sorcerer",
+    "Light 'Em Up"
+   ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
+    "status": "PASS",
+    "source": "local",
+    "lab": "always-choose",
     "recipe": null,
-    "witness": null,
+    "witness": {
+     "type": "Q",
+     "key": "confirmAction",
+     "card": "Shardless Agent"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -1704,9 +2010,12 @@
   "KW-UPKEEP-COST": {
    "bg": "BG-263",
    "name": "Keyword with a recurring payment or a countdown (cumulative upkeep, echo, fading, vanishing, suspend)",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Blastoderm",
+   "reason": "Lab corpus card; 4 groups; mana value 4",
+   "spotChecks": [
+    "Omenpath to Naya",
+    "Timbermare"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -1730,15 +2039,22 @@
   "KW-DECK": {
    "bg": "BG-264",
    "name": "Deck-building or before-the-game keyword (partner, companion, commander text, deck limits, opening-hand cards)",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Krark, the Thumbless",
+   "reason": "Lab corpus card; 6 groups; mana value 2",
+   "spotChecks": [
+    "Leela, Sevateem Warrior",
+    "Kediss, Emberclaw Familiar"
+   ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
+    "status": "PASS",
+    "source": "local",
+    "lab": "leyline",
     "recipe": null,
-    "witness": null,
+    "witness": {
+     "type": "Q",
+     "key": "chooseSaToActivateFromOpeningHand",
+     "card": "Leyline of the Void"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -1756,9 +2072,12 @@
   "KW-DAYNIGHT": {
    "bg": "BG-265",
    "name": "Daybound / nightbound",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Reckless Stormseeker",
+   "reason": "Lab corpus card; 8 groups; mana value 3",
+   "spotChecks": [
+    "Weary Prisoner",
+    "Arlinn, the Pack's Hope"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -1782,9 +2101,12 @@
   "KW-COMBAT-RULE": {
    "bg": "BG-266",
    "name": "Printed attack or block rule (can't attack alone, must be blocked, all able must block)",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Jackal Familiar",
+   "reason": "no Lab corpus card; 2 groups; mana value 1",
+   "spotChecks": [
+    "Master of Cruelties",
+    "Orcish Conscripts"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -1808,9 +2130,12 @@
   "KW-PREVENT": {
    "bg": "BG-267",
    "name": "Printed 'prevent all damage that would be dealt to it'",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Everdawn Champion",
+   "reason": "no Lab corpus card; 2 groups; mana value 3",
+   "spotChecks": [
+    "Glittering Lynx",
+    "Glittering Lion"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -1834,9 +2159,12 @@
   "KW-UNTAP-CHOICE": {
    "bg": "BG-268",
    "name": "May choose not to untap during the untap step",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Old Man of the Sea",
+   "reason": "no Lab corpus card; 5 groups; mana value 3",
+   "spotChecks": [
+    "Whip Vine",
+    "Phyrexian Gremlins"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -1860,15 +2188,22 @@
   "KW-PAIR": {
    "bg": "BG-269",
    "name": "Pairing keywords (soulbond, partner-style in play)",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Soldiers of the Watch",
+   "reason": "no Lab corpus card; 3 groups; mana value 2",
+   "spotChecks": [
+    "Warriors of Tiamat",
+    "Great Fang Chroniclers"
+   ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
+    "status": "PASS",
+    "source": "local",
+    "lab": "soulbond",
     "recipe": null,
-    "witness": null,
+    "witness": {
+     "type": "Q",
+     "key": "chooseSingleEntityForEffect",
+     "card": "Tandem Lookout"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -1886,9 +2221,12 @@
   "KW-UNSET": {
    "bg": "BG-270",
    "name": "Un-set keywords (visit, sticker sheet, dice modifiers, space sculptor)",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Xenosquirrels",
+   "reason": "no Lab corpus card; 3 groups; mana value 2",
+   "spotChecks": [
+    "Hall of Mirrors",
+    "Drop Tower"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -1912,9 +2250,12 @@
   "KW-DIGITAL": {
    "bg": "BG-271",
    "name": "Digital-only keywords (starting intensity, specialize, double team)",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Soldiers of the Watch",
+   "reason": "no Lab corpus card; 3 groups; mana value 2",
+   "spotChecks": [
+    "Gale, Conduit of the Arcane",
+    "Chittering Skullspeaker"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -1938,9 +2279,12 @@
   "KW-ASCEND": {
    "bg": "BG-272",
    "name": "Ascend: the city's blessing, kept for the rest of the game",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Snubhorn Sentry",
+   "reason": "no Lab corpus card; 3 groups; mana value 1",
+   "spotChecks": [
+    "Tilonalli's Summoner",
+    "Temur Elevator"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -1964,9 +2308,12 @@
   "KW-ONE-OFF": {
    "bg": "BG-273",
    "name": "One-card keyword lines written as a sentence",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Panglacial Wurm",
+   "reason": "Lab corpus card; 3 groups; mana value 7",
+   "spotChecks": [
+    "B.O.B. (Bevy of Beebles)",
+    "Emblazoned Golem"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,

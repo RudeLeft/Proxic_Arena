@@ -11,9 +11,12 @@
   "MECH-PLUMBING": {
    "bg": "BG-184",
    "name": "Internal step of a script with no screen piece of its own (remember, branch, repeat, clean up)",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Doubling Season",
+   "reason": "Lab corpus card; 4 groups; mana value 5",
+   "spotChecks": [
+    "Will of the Abzan",
+    "Undying Flames"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -38,7 +41,7 @@
    "bg": "BG-281",
    "name": "Named mechanic: Abandon a scheme (Archenemy)",
    "representative": null,
-   "reason": null,
+   "reason": "no accounted card with a printing",
    "spotChecks": [],
    "machine": {
     "status": "NOT_RUN",
@@ -63,8 +66,8 @@
   "MECH:AdvanceCrank": {
    "bg": "BG-282",
    "name": "Named mechanic: Advance the crank counter",
-   "representative": null,
-   "reason": null,
+   "representative": "Clock of DOOOOOOOOOOOOM!",
+   "reason": "no Lab corpus card; 4 groups; mana value 4",
    "spotChecks": [],
    "machine": {
     "status": "NOT_RUN",
@@ -89,9 +92,12 @@
   "MECH:Airbend": {
    "bg": "BG-283",
    "name": "Named mechanic: Airbend (exile; its owner may recast for {2})",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Airbending Lesson",
+   "reason": "no Lab corpus card; 4 groups; mana value 3",
+   "spotChecks": [
+    "Glider Staff",
+    "Airbender's Reversal"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -115,9 +121,12 @@
   "MECH:Amass": {
    "bg": "BG-284",
    "name": "Named mechanic: Amass (grow or create an Army token)",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Lazotep Reaver",
+   "reason": "Lab corpus card; 4 groups; mana value 2",
+   "spotChecks": [
+    "Dreadhorde Twins",
+    "Bolg of the North"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -141,15 +150,22 @@
   "MECH:AssembleContraption": {
    "bg": "BG-285",
    "name": "Named mechanic: Assemble a Contraption",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Incite Insight",
+   "reason": "no Lab corpus card; 2 groups; mana value 2",
+   "spotChecks": [
+    "Work a Double",
+    "Steamflogger Service Rep"
+   ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
+    "status": "PASS",
+    "source": "local",
+    "lab": "unset",
     "recipe": null,
-    "witness": null,
+    "witness": {
+     "type": "Q",
+     "key": "chooseSprocket",
+     "card": "Wrench-Rigger"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -167,9 +183,12 @@
   "MECH:Assimilate": {
    "bg": "BG-286",
    "name": "Named mechanic: Assimilate",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Assimilate the Wounded",
+   "reason": "no Lab corpus card; 6 groups; mana value 3",
+   "spotChecks": [
+    "The Best of Both Worlds",
+    "Assimilation Assessor"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -193,9 +212,12 @@
   "MECH:Balance": {
    "bg": "BG-287",
    "name": "Named mechanic: Balance (each player evens out lands, hands, creatures)",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Balance",
+   "reason": "no Lab corpus card; 2 groups; mana value 2",
+   "spotChecks": [
+    "Restore Balance",
+    "Balancing Act"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -219,9 +241,12 @@
   "MECH:Blight": {
    "bg": "BG-288",
    "name": "Named mechanic: Blight (put a -1/-1 counter on a creature you control)",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Sinister Gnarlbark",
+   "reason": "no Lab corpus card; 4 groups; mana value 3",
+   "spotChecks": [
+    "Dose of Dawnglow",
+    "Chaos Spewer"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -246,7 +271,7 @@
    "bg": "BG-289",
    "name": "Named mechanic: Chaos ensues (Planechase)",
    "representative": null,
-   "reason": null,
+   "reason": "no accounted card with a printing",
    "spotChecks": [],
    "machine": {
     "status": "NOT_RUN",
@@ -271,15 +296,19 @@
   "MECH:ChooseSector": {
    "bg": "BG-290",
    "name": "Named mechanic: Choose a sector (Space sculptor)",
-   "representative": null,
-   "reason": null,
+   "representative": "Space Beleren",
+   "reason": "no Lab corpus card; 9 groups; mana value 4",
    "spotChecks": [],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
+    "status": "PASS",
+    "source": "local",
+    "lab": "unset",
     "recipe": null,
-    "witness": null,
+    "witness": {
+     "type": "Q",
+     "key": "chooseSector",
+     "card": "Space Beleren"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -297,8 +326,8 @@
   "MECH:ClaimThePrize": {
    "bg": "BG-291",
    "name": "Named mechanic: Claim the prize (Attraction)",
-   "representative": null,
-   "reason": null,
+   "representative": "Pick-a-Beeble",
+   "reason": "no Lab corpus card; 11 groups; mana value 0",
    "spotChecks": [],
    "machine": {
     "status": "NOT_RUN",
@@ -323,9 +352,12 @@
   "MECH:Connive": {
    "bg": "BG-292",
    "name": "Named mechanic: Connive (draw, discard, maybe a counter)",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Raffine, Scheming Seer",
+   "reason": "Lab corpus card; 6 groups; mana value 3",
+   "spotChecks": [
+    "Kamiz, Obscura Oculus",
+    "Change of Plans"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -349,9 +381,12 @@
   "MECH:Discover": {
    "bg": "BG-293",
    "name": "Named mechanic: Discover (exile from the top until a hit; cast free or to hand)",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Geological Appraiser",
+   "reason": "Lab corpus card; 3 groups; mana value 4",
+   "spotChecks": [
+    "Dinosaur Egg",
+    "Ellie and Alan, Paleontologists"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -375,9 +410,12 @@
   "MECH:Draft": {
    "bg": "BG-294",
    "name": "Named mechanic: Draft from a spellbook (digital)",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Cursebound Witch",
+   "reason": "no Lab corpus card; 3 groups; mana value 1",
+   "spotChecks": [
+    "Big Spender",
+    "Ishkanah, Broodmother"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -401,9 +439,12 @@
   "MECH:Earthbend": {
    "bg": "BG-295",
    "name": "Named mechanic: Earthbend (a land becomes a creature with counters; returns if it dies)",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Earthbending Lesson",
+   "reason": "no Lab corpus card; 2 groups; mana value 4",
+   "spotChecks": [
+    "Earth Village Ruffians",
+    "Earthshape"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -427,9 +468,12 @@
   "MECH:Empower": {
    "bg": "BG-296",
    "name": "Named mechanic: Empower",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Protege's Awakening",
+   "reason": "Lab corpus card; 3 groups; mana value 4",
+   "spotChecks": [
+    "Way of the Wildspeaker",
+    "No Admittance"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -453,9 +497,12 @@
   "MECH:Endure": {
    "bg": "BG-297",
    "name": "Named mechanic: Endure (counters or a Spirit token)",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Dusyut Earthcarver",
+   "reason": "Lab corpus card; 4 groups; mana value 6",
+   "spotChecks": [
+    "Amber-Plate Ainok",
+    "Krumar Initiate"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -479,9 +526,11 @@
   "MECH:ExchangePower": {
    "bg": "BG-298",
    "name": "Named mechanic: Exchange power between creatures",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Serene Master",
+   "reason": "no Lab corpus card; 5 groups; mana value 2",
+   "spotChecks": [
+    "High Fae Prankster"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -505,8 +554,8 @@
   "MECH:ExchangeZone": {
    "bg": "BG-299",
    "name": "Named mechanic: Exchange two zones (hand and graveyard)",
-   "representative": null,
-   "reason": null,
+   "representative": "Darkpact",
+   "reason": "no Lab corpus card; 5 groups; mana value 3",
    "spotChecks": [],
    "machine": {
     "status": "NOT_RUN",
@@ -531,9 +580,12 @@
   "MECH:Explore": {
    "bg": "BG-300",
    "name": "Named mechanic: Explore (reveal the top card; land to hand or a counter and a choice)",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Merfolk Branchwalker",
+   "reason": "Lab corpus card; 3 groups; mana value 2",
+   "spotChecks": [
+    "Kinjalli's Dawnrunner",
+    "Over the Edge"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -557,9 +609,11 @@
   "MECH:FlipOntoBattlefield": {
    "bg": "BG-301",
    "name": "Named mechanic: Flip a card onto the battlefield (dexterity)",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Falling Star",
+   "reason": "no Lab corpus card; 5 groups; mana value 3",
+   "spotChecks": [
+    "Chaos Orb"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -583,9 +637,12 @@
   "MECH:Heist": {
    "bg": "BG-302",
    "name": "Named mechanic: Heist (digital: look at an opponent's library cards, take one)",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Polterheist",
+   "reason": "no Lab corpus card; 5 groups; mana value 3",
+   "spotChecks": [
+    "Thieving Aven",
+    "Grave Expectations"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -609,9 +666,12 @@
   "MECH:Incubate": {
    "bg": "BG-303",
    "name": "Named mechanic: Incubate (an Incubator token that transforms)",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Chrome Host Seedshark",
+   "reason": "Lab corpus card; 5 groups; mana value 3",
+   "spotChecks": [
+    "Tiller of Flesh",
+    "Norn's Inquisitor"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -635,9 +695,12 @@
   "MECH:Investigate": {
    "bg": "BG-304",
    "name": "Named mechanic: Investigate (create a Clue)",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Thraben Inspector",
+   "reason": "Lab corpus card; 4 groups; mana value 1",
+   "spotChecks": [
+    "Jake Sisko, War Correspondent",
+    "Lavinia, Foil to Conspiracy"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -661,9 +724,12 @@
   "MECH:Learn": {
    "bg": "BG-305",
    "name": "Named mechanic: Learn (discard to draw, or fetch a Lesson from outside the game)",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Professor of Symbology",
+   "reason": "Lab corpus card; 3 groups; mana value 2",
+   "spotChecks": [
+    "Igneous Inspiration",
+    "Academic Dispute"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -687,9 +753,12 @@
   "MECH:MakeCard": {
    "bg": "BG-306",
    "name": "Named mechanic: Conjure (digital: make a card)",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Booster Tutor",
+   "reason": "no Lab corpus card; 2 groups; mana value 1",
+   "spotChecks": [
+    "Form of the Stax Player",
+    "Infestation"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -713,9 +782,12 @@
   "MECH:OpenAttraction": {
    "bg": "BG-307",
    "name": "Named mechanic: Open an Attraction",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Step Right Up",
+   "reason": "no Lab corpus card; 2 groups; mana value 4",
+   "spotChecks": [
+    "Pick-a-Beeble",
+    "Petting Zookeeper"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -740,7 +812,7 @@
    "bg": "BG-308",
    "name": "Named mechanic: Planeswalk (Planechase)",
    "representative": null,
-   "reason": null,
+   "reason": "no accounted card with a printing",
    "spotChecks": [],
    "machine": {
     "status": "NOT_RUN",
@@ -766,7 +838,7 @@
    "bg": "BG-309",
    "name": "Named mechanic: Put a sticker on a permanent",
    "representative": null,
-   "reason": null,
+   "reason": "no accounted card with a printing",
    "spotChecks": [],
    "machine": {
     "status": "NOT_RUN",
@@ -791,9 +863,12 @@
   "MECH:Recruit": {
    "bg": "BG-310",
    "name": "Named mechanic: Recruit",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Lake-town Lookout",
+   "reason": "Lab corpus card; 3 groups; mana value 1",
+   "spotChecks": [
+    "Long Lake Nuisance",
+    "The Mountain-king's Return"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -818,7 +893,7 @@
    "bg": "BG-311",
    "name": "Named mechanic: Roll the planar die (Planechase)",
    "representative": null,
-   "reason": null,
+   "reason": "no accounted card with a printing",
    "spotChecks": [],
    "machine": {
     "status": "NOT_RUN",
@@ -844,7 +919,7 @@
    "bg": "BG-312",
    "name": "Named mechanic: Run chaos (Planechase)",
    "representative": null,
-   "reason": null,
+   "reason": "no accounted card with a printing",
    "spotChecks": [],
    "machine": {
     "status": "NOT_RUN",
@@ -869,9 +944,12 @@
   "MECH:Seek": {
    "bg": "BG-313",
    "name": "Named mechanic: Seek (digital: a random card from the library)",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Seek New Knowledge",
+   "reason": "no Lab corpus card; 3 groups; mana value 2",
+   "spotChecks": [
+    "Soulstealer Axe",
+    "Yuan-Ti Scaleshield"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -896,7 +974,7 @@
    "bg": "BG-314",
    "name": "Named mechanic: Set a scheme in motion (Archenemy)",
    "representative": null,
-   "reason": null,
+   "reason": "no accounted card with a printing",
    "spotChecks": [],
    "machine": {
     "status": "NOT_RUN",
@@ -921,15 +999,22 @@
   "MECH:UnlockDoor": {
    "bg": "BG-315",
    "name": "Named mechanic: Unlock or lock a Room door",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Ghostly Keybearer",
+   "reason": "no Lab corpus card; 5 groups; mana value 4",
+   "spotChecks": [
+    "Marina Vendrell",
+    "Ghostly Dancers"
+   ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
+    "status": "PASS",
+    "source": "local",
+    "lab": "you-choose",
     "recipe": null,
-    "witness": null,
+    "witness": {
+     "type": "Q",
+     "key": "chooseSingleCardState",
+     "card": "Keys to the House"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -947,8 +1032,8 @@
   "ZM:Battlefield>Ante": {
    "bg": "BG-316",
    "name": "Move chosen cards: battlefield to ante",
-   "representative": null,
-   "reason": null,
+   "representative": "Jeweled Bird",
+   "reason": "no Lab corpus card; 7 groups; mana value 1",
    "spotChecks": [],
    "machine": {
     "status": "NOT_RUN",
@@ -973,8 +1058,8 @@
   "ZM:Battlefield>Command": {
    "bg": "BG-317",
    "name": "Move chosen cards: battlefield to command",
-   "representative": null,
-   "reason": null,
+   "representative": "Hellkite Courser",
+   "reason": "no Lab corpus card; 12 groups; mana value 6",
    "spotChecks": [],
    "machine": {
     "status": "NOT_RUN",
@@ -999,9 +1084,12 @@
   "ZM:Battlefield>Exile": {
    "bg": "BG-318",
    "name": "Move chosen cards: battlefield to exile",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Council's Judgment",
+   "reason": "Lab corpus card; 3 groups; mana value 3",
+   "spotChecks": [
+    "Journey to Oblivion",
+    "Xho Cai, Flickering Talon"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -1025,8 +1113,8 @@
   "ZM:Battlefield>Graveyard": {
    "bg": "BG-319",
    "name": "Move chosen cards: battlefield to graveyard",
-   "representative": null,
-   "reason": null,
+   "representative": "Timmerian Fiends",
+   "reason": "no Lab corpus card; 13 groups; mana value 3",
    "spotChecks": [],
    "machine": {
     "status": "NOT_RUN",
@@ -1051,9 +1139,12 @@
   "ZM:Battlefield>Hand": {
    "bg": "BG-320",
    "name": "Move chosen cards: battlefield to hand",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Capsize",
+   "reason": "Lab corpus card; 4 groups; mana value 3",
+   "spotChecks": [
+    "Neurok Prodigy",
+    "Storm of Forms"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -1077,9 +1168,12 @@
   "ZM:Battlefield>Library": {
    "bg": "BG-321",
    "name": "Move chosen cards: battlefield to library",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Mystic Repeal",
+   "reason": "no Lab corpus card; 3 groups; mana value 1",
+   "spotChecks": [
+    "Sensei's Divining Top",
+    "Soaring Hope"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -1103,9 +1197,12 @@
   "ZM:Chosen>Battlefield": {
    "bg": "BG-322",
    "name": "Move chosen cards: a card the effect names to battlefield",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Kaya's Ghostform",
+   "reason": "no Lab corpus card; 4 groups; mana value 1",
+   "spotChecks": [
+    "Cosmic Intervention",
+    "Chief Montgomery Scott"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -1129,8 +1226,8 @@
   "ZM:Chosen>Exile": {
    "bg": "BG-323",
    "name": "Move chosen cards: a card the effect names to exile",
-   "representative": null,
-   "reason": null,
+   "representative": "Suspend Aggression",
+   "reason": "no Lab corpus card; 7 groups; mana value 3",
    "spotChecks": [],
    "machine": {
     "status": "NOT_RUN",
@@ -1155,8 +1252,8 @@
   "ZM:Chosen>Hand": {
    "bg": "BG-324",
    "name": "Move chosen cards: a card the effect names to hand",
-   "representative": null,
-   "reason": null,
+   "representative": "Venser's Diffusion",
+   "reason": "no Lab corpus card; 3 groups; mana value 3",
    "spotChecks": [],
    "machine": {
     "status": "NOT_RUN",
@@ -1181,9 +1278,12 @@
   "ZM:Chosen>Library": {
    "bg": "BG-325",
    "name": "Move chosen cards: a card the effect names to library",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Bringer of Green Zenith's Twilight",
+   "reason": "no Lab corpus card; 5 groups; mana value 2",
+   "spotChecks": [
+    "Underdark Rift",
+    "God-Eternal Bontu"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -1207,9 +1307,11 @@
   "ZM:Command>Battlefield": {
    "bg": "BG-326",
    "name": "Move chosen cards: command to battlefield",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Derevi, Empyrial Tactician",
+   "reason": "no Lab corpus card; 10 groups; mana value 3",
+   "spotChecks": [
+    "Hellkite Courser"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -1233,9 +1335,12 @@
   "ZM:Command>Exile": {
    "bg": "BG-327",
    "name": "Move chosen cards: command to exile",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Palace Jailer",
+   "reason": "Lab corpus card; 10 groups; mana value 4",
+   "spotChecks": [
+    "Pilgrim of Justice",
+    "Trench Behemoth"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -1259,9 +1364,12 @@
   "ZM:Command>Hand": {
    "bg": "BG-328",
    "name": "Move chosen cards: command to hand",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Command Beacon",
+   "reason": "no Lab corpus card; 6 groups; mana value 0",
+   "spotChecks": [
+    "Netherborn Altar",
+    "Road of Return"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -1285,9 +1393,12 @@
   "ZM:Exile>Battlefield": {
    "bg": "BG-329",
    "name": "Move chosen cards: exile to battlefield",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Living Death",
+   "reason": "Lab corpus card; 5 groups; mana value 5",
+   "spotChecks": [
+    "Roll-Roll-Roll-Roll",
+    "Housemeld"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -1311,9 +1422,12 @@
   "ZM:Exile>Graveyard": {
    "bg": "BG-330",
    "name": "Move chosen cards: exile to graveyard",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Pull from Eternity",
+   "reason": "no Lab corpus card; 3 groups; mana value 1",
+   "spotChecks": [
+    "Hofri Ghostforge",
+    "Hostile Negotiations"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -1337,9 +1451,12 @@
   "ZM:Exile>Hand": {
    "bg": "BG-331",
    "name": "Move chosen cards: exile to hand",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Runic Repetition",
+   "reason": "no Lab corpus card; 3 groups; mana value 3",
+   "spotChecks": [
+    "Ugin, the Ineffable",
+    "Frogkin Kidnapper"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -1363,9 +1480,12 @@
   "ZM:Exile>Library": {
    "bg": "BG-332",
    "name": "Move chosen cards: exile to library",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Riftsweeper",
+   "reason": "no Lab corpus card; 4 groups; mana value 2",
+   "spotChecks": [
+    "Emergent Ultimatum",
+    "Storybook Ride"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -1389,9 +1509,12 @@
   "ZM:Graveyard>Battlefield": {
    "bg": "BG-333",
    "name": "Move chosen cards: graveyard to battlefield",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Reanimate",
+   "reason": "Lab corpus card; 5 groups; mana value 1",
+   "spotChecks": [
+    "Sudden Salvation",
+    "Myojin of Night's Reach and Grim Betrayal"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -1415,9 +1538,12 @@
   "ZM:Graveyard>Exile": {
    "bg": "BG-334",
    "name": "Move chosen cards: graveyard to exile",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Dawnhand Dissident",
+   "reason": "Lab corpus card; 7 groups; mana value 1",
+   "spotChecks": [
+    "Nashi, Moon's Legacy",
+    "Tasha, the Witch Queen"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -1441,9 +1567,12 @@
   "ZM:Graveyard>Hand": {
    "bg": "BG-335",
    "name": "Move chosen cards: graveyard to hand",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Den Protector",
+   "reason": "Lab corpus card; 6 groups; mana value 2",
+   "spotChecks": [
+    "Vineweft",
+    "Verdant Eidolon"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -1467,9 +1596,12 @@
   "ZM:Graveyard>Library": {
    "bg": "BG-336",
    "name": "Move chosen cards: graveyard to library",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "False Mourning",
+   "reason": "no Lab corpus card; 3 groups; mana value 1",
+   "spotChecks": [
+    "Gaea's Blessing",
+    "Meldweb Curator"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -1493,9 +1625,12 @@
   "ZM:Hand>Battlefield": {
    "bg": "BG-337",
    "name": "Move chosen cards: hand to battlefield",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Leyline of the Void",
+   "reason": "Lab corpus card; 6 groups; mana value 4",
+   "spotChecks": [
+    "Retraced Image",
+    "The Ur-Dragon"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -1519,8 +1654,8 @@
   "ZM:Hand>Command": {
    "bg": "BG-338",
    "name": "Move chosen cards: hand to command",
-   "representative": null,
-   "reason": null,
+   "representative": "Champions of Archery",
+   "reason": "no Lab corpus card; 9 groups; mana value 4",
    "spotChecks": [],
    "machine": {
     "status": "NOT_RUN",
@@ -1545,9 +1680,12 @@
   "ZM:Hand>Exile": {
    "bg": "BG-339",
    "name": "Move chosen cards: hand to exile",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Karn Liberated",
+   "reason": "Lab corpus card; 9 groups; mana value 7",
+   "spotChecks": [
+    "Slaughter Games",
+    "Grizzled Huntmaster"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -1571,9 +1709,12 @@
   "ZM:Hand>Graveyard": {
    "bg": "BG-340",
    "name": "Move chosen cards: hand to graveyard",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Song of Seasons",
+   "reason": "no Lab corpus card; 5 groups; mana value 3",
+   "spotChecks": [
+    "Archaeomancer's Spade",
+    "Sarevok the Usurper"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -1597,8 +1738,8 @@
   "ZM:Hand>Hand": {
    "bg": "BG-341",
    "name": "Move chosen cards: hand to hand",
-   "representative": null,
-   "reason": null,
+   "representative": "Aether Searcher",
+   "reason": "no Lab corpus card; 9 groups; mana value 7",
    "spotChecks": [],
    "machine": {
     "status": "NOT_RUN",
@@ -1623,15 +1764,22 @@
   "ZM:Hand>Library": {
    "bg": "BG-342",
    "name": "Move chosen cards: hand to library",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Brainstorm",
+   "reason": "Lab corpus card; 3 groups; mana value 1",
+   "spotChecks": [
+    "Prying Questions",
+    "Urza, Academy Headmaster"
+   ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
+    "status": "PASS",
+    "source": "local",
+    "lab": "card-trays",
     "recipe": null,
-    "witness": null,
+    "witness": {
+     "type": "Q",
+     "key": "orderMoveToZoneList",
+     "card": "Brainstorm"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -1649,8 +1797,8 @@
   "ZM:Hand>Sideboard": {
    "bg": "BG-343",
    "name": "Move chosen cards: hand to sideboard",
-   "representative": null,
-   "reason": null,
+   "representative": "Wizened Arbiter",
+   "reason": "no Lab corpus card; 6 groups; mana value 2",
    "spotChecks": [],
    "machine": {
     "status": "NOT_RUN",
@@ -1675,8 +1823,8 @@
   "ZM:Library>Ante": {
    "bg": "BG-344",
    "name": "Move chosen cards: library to ante",
-   "representative": null,
-   "reason": null,
+   "representative": "Contract from Below",
+   "reason": "no Lab corpus card; 5 groups; mana value 1",
    "spotChecks": [],
    "machine": {
     "status": "NOT_RUN",
@@ -1701,9 +1849,12 @@
   "ZM:Library>Battlefield": {
    "bg": "BG-345",
    "name": "Move chosen cards: library to battlefield",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Roamer's Routine",
+   "reason": "Lab corpus card; 4 groups; mana value 3",
+   "spotChecks": [
+    "Rocco, Cabaretti Caterer",
+    "Fugitive of the Judoon"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -1727,9 +1878,12 @@
   "ZM:Library>Exile": {
    "bg": "BG-346",
    "name": "Move chosen cards: library to exile",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Bitter Ordeal",
+   "reason": "Lab corpus card; 5 groups; mana value 3",
+   "spotChecks": [
+    "Sowing Salt",
+    "Cranial Extraction"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -1753,9 +1907,12 @@
   "ZM:Library>Graveyard": {
    "bg": "BG-347",
    "name": "Move chosen cards: library to graveyard",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Entomb",
+   "reason": "no Lab corpus card; 3 groups; mana value 1",
+   "spotChecks": [
+    "Vizier of the Anointed",
+    "Steam Augury"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -1779,9 +1936,12 @@
   "ZM:Library>Hand": {
    "bg": "BG-348",
    "name": "Move chosen cards: library to hand",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Demonic Tutor",
+   "reason": "Lab corpus card; 3 groups; mana value 2",
+   "spotChecks": [
+    "The Biblioplex",
+    "Central Elevator"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -1805,9 +1965,12 @@
   "ZM:Library>Library": {
    "bg": "BG-349",
    "name": "Move chosen cards: library to library",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Enlightened Tutor",
+   "reason": "no Lab corpus card; 3 groups; mana value 1",
+   "spotChecks": [
+    "Gifts Ungiven",
+    "Sterling Grove"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -1831,9 +1994,12 @@
   "ZM:Several>Battlefield": {
    "bg": "BG-350",
    "name": "Move chosen cards: several zones to battlefield",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "The Mind Stone",
+   "reason": "Lab corpus card; 11 groups; mana value 2",
+   "spotChecks": [
+    "Emiel the Blessed",
+    "Illusionist's Stratagem"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -1857,9 +2023,12 @@
   "ZM:Several>Exile": {
    "bg": "BG-351",
    "name": "Move chosen cards: several zones to exile",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Rest in Peace",
+   "reason": "Lab corpus card; 6 groups; mana value 2",
+   "spotChecks": [
+    "Abandoned Sarcophagus",
+    "Vren, the Relentless"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -1883,9 +2052,12 @@
   "ZM:Several>Graveyard": {
    "bg": "BG-352",
    "name": "Move chosen cards: several zones to graveyard",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Frankenstein's Monster",
+   "reason": "no Lab corpus card; 7 groups; mana value 2",
+   "spotChecks": [
+    "Balduvian Trading Post",
+    "Tempest Efreet"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -1909,9 +2081,12 @@
   "ZM:Several>Hand": {
    "bg": "BG-353",
    "name": "Move chosen cards: several zones to hand",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Unsubstantiate",
+   "reason": "no Lab corpus card; 3 groups; mana value 2",
+   "spotChecks": [
+    "Oko, Lorwyn Liege",
+    "Fallaji Archaeologist"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -1935,9 +2110,12 @@
   "ZM:Several>Library": {
    "bg": "BG-354",
    "name": "Move chosen cards: several zones to library",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Commit",
+   "reason": "Lab corpus card; 7 groups; mana value 4",
+   "spotChecks": [
+    "Yawgmoth's Testament",
+    "Progenitus"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -1961,9 +2139,12 @@
   "ZM:Sideboard>Exile": {
    "bg": "BG-355",
    "name": "Move chosen cards: sideboard to exile",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Mountain Mover",
+   "reason": "no Lab corpus card; 10 groups; mana value 3",
+   "spotChecks": [
+    "Caller of the Untamed",
+    "Volatile Chimera"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -1987,9 +2168,12 @@
   "ZM:Sideboard>Hand": {
    "bg": "BG-356",
    "name": "Move chosen cards: sideboard to hand",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Burning Wish",
+   "reason": "no Lab corpus card; 4 groups; mana value 2",
+   "spotChecks": [
+    "Death Wish",
+    "Wizened Arbiter"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -2013,9 +2197,11 @@
   "ZM:Sideboard>Library": {
    "bg": "BG-357",
    "name": "Move chosen cards: sideboard to library",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Research",
+   "reason": "no Lab corpus card; 7 groups; mana value 2",
+   "spotChecks": [
+    "The Raven's Warning"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -2039,9 +2225,12 @@
   "ZM:Stack>Exile": {
    "bg": "BG-358",
    "name": "Move chosen cards: stack to exile",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Expropriate",
+   "reason": "Lab corpus card; 6 groups; mana value 9",
+   "spotChecks": [
+    "Praetor's Counsel",
+    "Rousing Refrain"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -2065,9 +2254,12 @@
   "ZM:Stack>Hand": {
    "bg": "BG-359",
    "name": "Move chosen cards: stack to hand",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Krark, the Thumbless",
+   "reason": "Lab corpus card; 6 groups; mana value 2",
+   "spotChecks": [
+    "Pulse of the Forge",
+    "Obscura Interceptor"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -2091,9 +2283,12 @@
   "ZM:Stack>Library": {
    "bg": "BG-360",
    "name": "Move chosen cards: stack to library",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Sanguine Sacrament",
+   "reason": "no Lab corpus card; 3 groups; mana value 2",
+   "spotChecks": [
+    "Beacon of Creation",
+    "Subtlety"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -2117,8 +2312,8 @@
   "ZMALL:Ante>Graveyard": {
    "bg": "BG-361",
    "name": "Move every card of a kind: ante to graveyard",
-   "representative": null,
-   "reason": null,
+   "representative": "Jeweled Bird",
+   "reason": "no Lab corpus card; 7 groups; mana value 1",
    "spotChecks": [],
    "machine": {
     "status": "NOT_RUN",
@@ -2143,8 +2338,8 @@
   "ZMALL:Battlefield>Command": {
    "bg": "BG-362",
    "name": "Move every card of a kind: battlefield to command",
-   "representative": null,
-   "reason": null,
+   "representative": "Leadership Vacuum",
+   "reason": "no Lab corpus card; 4 groups; mana value 3",
    "spotChecks": [],
    "machine": {
     "status": "NOT_RUN",
@@ -2169,9 +2364,12 @@
   "ZMALL:Battlefield>Exile": {
    "bg": "BG-363",
    "name": "Move every card of a kind: battlefield to exile",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Ravnica at War",
+   "reason": "no Lab corpus card; 2 groups; mana value 4",
+   "spotChecks": [
+    "Detention Sphere",
+    "Angel of Glory's Rise"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -2195,9 +2393,12 @@
   "ZMALL:Battlefield>Hand": {
    "bg": "BG-364",
    "name": "Move every card of a kind: battlefield to hand",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Crush of Tentacles",
+   "reason": "Lab corpus card; 4 groups; mana value 6",
+   "spotChecks": [
+    "Thing in the Ice",
+    "Time of Ice"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -2221,9 +2422,12 @@
   "ZMALL:Battlefield>Library": {
    "bg": "BG-365",
    "name": "Move every card of a kind: battlefield to library",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Harmonic Convergence",
+   "reason": "no Lab corpus card; 2 groups; mana value 3",
+   "spotChecks": [
+    "Teferi, Temporal Pilgrim",
+    "Collision of Realms"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -2247,8 +2451,8 @@
   "ZMALL:Command>Battlefield": {
    "bg": "BG-366",
    "name": "Move every card of a kind: command to battlefield",
-   "representative": null,
-   "reason": null,
+   "representative": "Tevesh Szat, Doom of Fools",
+   "reason": "no Lab corpus card; 8 groups; mana value 5",
    "spotChecks": [],
    "machine": {
     "status": "NOT_RUN",
@@ -2274,7 +2478,7 @@
    "bg": "BG-367",
    "name": "Move every card of a kind: command to exile",
    "representative": null,
-   "reason": null,
+   "reason": "no accounted card with a printing",
    "spotChecks": [],
    "machine": {
     "status": "NOT_RUN",
@@ -2299,9 +2503,12 @@
   "ZMALL:Exile>Battlefield": {
    "bg": "BG-368",
    "name": "Move every card of a kind: exile to battlefield",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Karn Liberated",
+   "reason": "Lab corpus card; 9 groups; mana value 7",
+   "spotChecks": [
+    "Portcullis",
+    "Underworld Sentinel"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -2325,9 +2532,12 @@
   "ZMALL:Exile>Graveyard": {
    "bg": "BG-369",
    "name": "Move every card of a kind: exile to graveyard",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Epic Experiment",
+   "reason": "no Lab corpus card; 6 groups; mana value 2",
+   "spotChecks": [
+    "Free-for-All",
+    "Valakut Exploration"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -2351,9 +2561,12 @@
   "ZMALL:Exile>Hand": {
    "bg": "BG-370",
    "name": "Move every card of a kind: exile to hand",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Bottled Cloister",
+   "reason": "no Lab corpus card; 6 groups; mana value 4",
+   "spotChecks": [
+    "Knowledge Vault",
+    "Fear of Abduction"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -2377,9 +2590,12 @@
   "ZMALL:Exile>Library": {
    "bg": "BG-371",
    "name": "Move every card of a kind: exile to library",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Collected Conjuring",
+   "reason": "no Lab corpus card; 6 groups; mana value 4",
+   "spotChecks": [
+    "Jodah, the Unifier",
+    "The Day of the Doctor"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -2403,9 +2619,12 @@
   "ZMALL:Graveyard>Battlefield": {
    "bg": "BG-372",
    "name": "Move every card of a kind: graveyard to battlefield",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Planar Birth",
+   "reason": "no Lab corpus card; 2 groups; mana value 2",
+   "spotChecks": [
+    "Hedge Shredder",
+    "Titania, Voice of Gaea"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -2429,9 +2648,12 @@
   "ZMALL:Graveyard>Exile": {
    "bg": "BG-373",
    "name": "Move every card of a kind: graveyard to exile",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Living Death",
+   "reason": "Lab corpus card; 5 groups; mana value 5",
+   "spotChecks": [
+    "Callous Bloodmage",
+    "Rakdos Charm"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -2455,9 +2677,12 @@
   "ZMALL:Graveyard>Hand": {
    "bg": "BG-374",
    "name": "Move every card of a kind: graveyard to hand",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Shadow of the Grave",
+   "reason": "no Lab corpus card; 2 groups; mana value 2",
+   "spotChecks": [
+    "Metallurgic Summonings",
+    "Creeping Renaissance"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -2481,9 +2706,12 @@
   "ZMALL:Graveyard>Library": {
    "bg": "BG-375",
    "name": "Move every card of a kind: graveyard to library",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Mnemonic Nexus",
+   "reason": "no Lab corpus card; 2 groups; mana value 4",
+   "spotChecks": [
+    "Lich's Mirror",
+    "Primal Command"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -2507,9 +2735,11 @@
   "ZMALL:Hand>Battlefield": {
    "bg": "BG-376",
    "name": "Move every card of a kind: hand to battlefield",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Manabond",
+   "reason": "no Lab corpus card; 5 groups; mana value 1",
+   "spotChecks": [
+    "Stronghold Gambit"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -2533,9 +2763,12 @@
   "ZMALL:Hand>Exile": {
    "bg": "BG-377",
    "name": "Move every card of a kind: hand to exile",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Hour of Glory",
+   "reason": "no Lab corpus card; 5 groups; mana value 4",
+   "spotChecks": [
+    "Magus of the Jar",
+    "Invasion of Kaldheim"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -2559,8 +2792,8 @@
   "ZMALL:Hand>Graveyard": {
    "bg": "BG-378",
    "name": "Move every card of a kind: hand to graveyard",
-   "representative": null,
-   "reason": null,
+   "representative": "Harness Infinity",
+   "reason": "no Lab corpus card; 5 groups; mana value 7",
    "spotChecks": [],
    "machine": {
     "status": "NOT_RUN",
@@ -2585,9 +2818,12 @@
   "ZMALL:Hand>Library": {
    "bg": "BG-379",
    "name": "Move every card of a kind: hand to library",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Winds of Change",
+   "reason": "no Lab corpus card; 4 groups; mana value 1",
+   "spotChecks": [
+    "Jester's Mask",
+    "Arjun, the Shifting Flame"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -2611,9 +2847,12 @@
   "ZMALL:Library>Battlefield": {
    "bg": "BG-380",
    "name": "Move every card of a kind: library to battlefield",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Game Preserve",
+   "reason": "no Lab corpus card; 5 groups; mana value 3",
+   "spotChecks": [
+    "Thunderous Debut",
+    "Glimpse of Tomorrow"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -2637,9 +2876,12 @@
   "ZMALL:Library>Exile": {
    "bg": "BG-381",
    "name": "Move every card of a kind: library to exile",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Paradigm Shift",
+   "reason": "no Lab corpus card; 3 groups; mana value 2",
+   "spotChecks": [
+    "Thought Lash",
+    "Inverter of Truth"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -2663,9 +2905,12 @@
   "ZMALL:Library>Graveyard": {
    "bg": "BG-382",
    "name": "Move every card of a kind: library to graveyard",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Morality Shift",
+   "reason": "no Lab corpus card; 4 groups; mana value 7",
+   "spotChecks": [
+    "Riddles in the Dark",
+    "Intuition"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -2689,9 +2934,12 @@
   "ZMALL:Library>Hand": {
    "bg": "BG-383",
    "name": "Move every card of a kind: library to hand",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Moonlight Bargain",
+   "reason": "no Lab corpus card; 6 groups; mana value 5",
+   "spotChecks": [
+    "Urza, Academy Headmaster",
+    "Threats Undetected"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -2715,15 +2963,22 @@
   "ZMALL:Library>Library": {
    "bg": "BG-384",
    "name": "Move every card of a kind: library to library",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Aetherworks Marvel",
+   "reason": "Lab corpus card; 11 groups; mana value 4",
+   "spotChecks": [
+    "Treasure Keeper",
+    "Whiskervale Forerunner"
+   ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
+    "status": "PASS",
+    "source": "local",
+    "lab": "tracked-state",
     "recipe": null,
-    "witness": null,
+    "witness": {
+     "type": "R",
+     "key": "SEARCH",
+     "card": "Aetherworks Marvel"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -2741,8 +2996,8 @@
   "ZMALL:Several>Battlefield": {
    "bg": "BG-385",
    "name": "Move every card of a kind: several zones to battlefield",
-   "representative": null,
-   "reason": null,
+   "representative": "Random Encounter",
+   "reason": "no Lab corpus card; 11 groups; mana value 6",
    "spotChecks": [],
    "machine": {
     "status": "NOT_RUN",
@@ -2767,9 +3022,12 @@
   "ZMALL:Several>Exile": {
    "bg": "BG-386",
    "name": "Move every card of a kind: several zones to exile",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Identity Crisis",
+   "reason": "no Lab corpus card; 3 groups; mana value 6",
+   "spotChecks": [
+    "Moratorium Stone",
+    "Doomsday"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -2793,9 +3051,12 @@
   "ZMALL:Several>Hand": {
    "bg": "BG-387",
    "name": "Move every card of a kind: several zones to hand",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Cantankerous Keepers",
+   "reason": "no Lab corpus card; 6 groups; mana value 6",
+   "spotChecks": [
+    "Glamdring, Foe-hammer",
+    "Grub's Command"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -2819,9 +3080,12 @@
   "ZMALL:Several>Library": {
    "bg": "BG-388",
    "name": "Move every card of a kind: several zones to library",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Commit",
+   "reason": "Lab corpus card; 7 groups; mana value 4",
+   "spotChecks": [
+    "Temporal Cascade",
+    "Sway of the Stars"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -2845,8 +3109,8 @@
   "ZMALL:Stack>Exile": {
    "bg": "BG-389",
    "name": "Move every card of a kind: stack to exile",
-   "representative": null,
-   "reason": null,
+   "representative": "Summary Dismissal",
+   "reason": "no Lab corpus card; 3 groups; mana value 4",
    "spotChecks": [],
    "machine": {
     "status": "NOT_RUN",

@@ -11,15 +11,22 @@
   "TGT-PERM-1": {
    "bg": "BG-030",
    "name": "Choose one target permanent on the board",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Giant Growth",
+   "reason": "the recipe's card",
+   "spotChecks": [
+    "Cradle of Vitality",
+    "Mirrorform"
+   ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
-    "recipe": null,
-    "witness": null,
+    "status": "PASS",
+    "source": "lab-recipe",
+    "lab": "groups-2",
+    "recipe": "TGT-PERM-1",
+    "witness": {
+     "type": "Q",
+     "key": "chooseTargetsFor",
+     "card": "Giant Growth"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -37,9 +44,12 @@
   "TGT-PERM-N": {
    "bg": "BG-031",
    "name": "Choose a fixed number (2+) of target permanents",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Curtains' Call",
+   "reason": "Lab corpus card; 4 groups; mana value 6",
+   "spotChecks": [
+    "Noggle Hedge-Mage",
+    "Resounding Wave"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -63,9 +73,12 @@
   "TGT-UPTO": {
    "bg": "BG-032",
    "name": "Choose 'up to' N targets (zero allowed)",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Fireball",
+   "reason": "Lab corpus card; 6 groups; mana value 1",
+   "spotChecks": [
+    "Covetous Castaway",
+    "Joshua, Phoenix's Dominant"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -89,9 +102,12 @@
   "TGT-VARIABLE": {
    "bg": "BG-033",
    "name": "Choose a variable number of targets (X, or one for each ...)",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Fireball",
+   "reason": "Lab corpus card; 6 groups; mana value 1",
+   "spotChecks": [
+    "Ancient Brass Dragon",
+    "Ureni, the Song Unending"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -115,9 +131,12 @@
   "TGT-PLAYER": {
    "bg": "BG-034",
    "name": "Choose a target player or opponent",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Thoughtseize",
+   "reason": "Lab corpus card; 4 groups; mana value 1",
+   "spotChecks": [
+    "Etched Monstrosity",
+    "Divest"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -141,9 +160,12 @@
   "TGT-ANY": {
    "bg": "BG-035",
    "name": "Choose a target that may be a permanent or a player ('any target')",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Flame Jab",
+   "reason": "Lab corpus card; 4 groups; mana value 1",
+   "spotChecks": [
+    "Firemane Avenger",
+    "Geistblast"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -167,9 +189,12 @@
   "TGT-STACK": {
    "bg": "BG-036",
    "name": "Choose a target spell or ability on the stack",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Counterspell",
+   "reason": "Lab corpus card; 3 groups; mana value 2",
+   "spotChecks": [
+    "Absorb Energy",
+    "Perplex"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -193,9 +218,12 @@
   "TGT-ZONECARD": {
    "bg": "BG-037",
    "name": "Choose a target card in a graveyard or in exile",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Reanimate",
+   "reason": "Lab corpus card; 5 groups; mana value 1",
+   "spotChecks": [
+    "Elder Owyn Lyons",
+    "Propagator Primordium"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -219,15 +247,22 @@
   "TGT-DIVIDE": {
    "bg": "BG-038",
    "name": "Divide an amount among the targets as you choose",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Fire",
+   "reason": "Lab corpus card; 9 groups; mana value 2",
+   "spotChecks": [
+    "Myojin of Towering Might",
+    "Samut, the Tested"
+   ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
+    "status": "PASS",
+    "source": "local",
+    "lab": "numbers",
     "recipe": null,
-    "witness": null,
+    "witness": {
+     "type": "Q",
+     "key": "divideAsYouChoose",
+     "card": "Arc Lightning"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -245,9 +280,12 @@
   "TGT-RELATION": {
    "bg": "BG-039",
    "name": "Targets with a rule between them (different controllers, one per player, no repeats)",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Run Away Together",
+   "reason": "no Lab corpus card; 4 groups; mana value 2",
+   "spotChecks": [
+    "Purifying Dragon",
+    "Long Rest"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -271,15 +309,22 @@
   "CH-MODE-ONE": {
    "bg": "BG-040",
    "name": "Modal: choose one mode",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Tooth and Nail",
+   "reason": "Lab corpus card; 6 groups; mana value 7",
+   "spotChecks": [
+    "Witherbloom Charm",
+    "Culber and Stamets, Star-Crossed"
+   ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
+    "status": "PASS",
+    "source": "local",
+    "lab": "always-choose",
     "recipe": null,
-    "witness": null,
+    "witness": {
+     "type": "Q",
+     "key": "chooseModeForAbility",
+     "card": "Izzet Charm"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -297,15 +342,22 @@
   "CH-MODE-MANY": {
    "bg": "BG-041",
    "name": "Modal: choose two or more, 'one or more', or 'up to' modes",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Murdock's Crusade",
+   "reason": "Lab corpus card; 5 groups; mana value 2",
+   "spotChecks": [
+    "Obscura Confluence",
+    "Jailbreak Scheme"
+   ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
+    "status": "PASS",
+    "source": "local",
+    "lab": "modes",
     "recipe": null,
-    "witness": null,
+    "witness": {
+     "type": "Q",
+     "key": "chooseModeForAbility",
+     "card": "Collective Brutality"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -323,15 +375,22 @@
   "CH-OPTIONAL": {
    "bg": "BG-042",
    "name": "'You may' on an effect: yes or no as it resolves",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Narset, Parter of Veils",
+   "reason": "Lab corpus card; 4 groups; mana value 3",
+   "spotChecks": [
+    "Gift of Doom",
+    "Indominus Rex, Alpha"
+   ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
+    "status": "PASS",
+    "source": "local",
+    "lab": "dice",
     "recipe": null,
-    "witness": null,
+    "witness": {
+     "type": "Q",
+     "key": "confirmAction",
+     "card": "Ebony Fly"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -349,15 +408,22 @@
   "CH-OPT-TRIGGER": {
    "bg": "BG-043",
    "name": "Optional trigger: yes or no",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Curiosity",
+   "reason": "Lab corpus card; 5 groups; mana value 1",
+   "spotChecks": [
+    "Aurochs Herd",
+    "Kinsbaile Balloonist"
+   ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
+    "status": "PASS",
+    "source": "local",
+    "lab": "anywhere",
     "recipe": null,
-    "witness": null,
+    "witness": {
+     "type": "Q",
+     "key": "confirmTrigger",
+     "card": "Gempalm Incinerator"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -375,9 +441,12 @@
   "CH-OPT-REPLACE": {
    "bg": "BG-044",
    "name": "Optional replacement: apply it or not",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Obstinate Familiar",
+   "reason": "no Lab corpus card; 3 groups; mana value 1",
+   "spotChecks": [
+    "Time Vault",
+    "Fasting"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -401,15 +470,22 @@
   "CH-UNLESS-PAY": {
    "bg": "BG-045",
    "name": "'Unless you pay': pay a cost or the effect happens",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Minds Aglow",
+   "reason": "Lab corpus card; 5 groups; mana value 1",
+   "spotChecks": [
+    "Knight of the Mists",
+    "Spectral Denial"
+   ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
+    "status": "PASS",
+    "source": "local",
+    "lab": "cost-kinds",
     "recipe": null,
-    "witness": null,
+    "witness": {
+     "type": "Q",
+     "key": "confirmPayment",
+     "card": "Blazing Salvo"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -427,9 +503,12 @@
   "CH-ANNOUNCE": {
    "bg": "BG-046",
    "name": "Announce a number (X, times, targets) before paying",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Captain America, First Avenger",
+   "reason": "Lab corpus card; 11 groups; mana value 3",
+   "spotChecks": [
+    "Explosive Singularity",
+    "Primitive Justice"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -453,15 +532,22 @@
   "CH-CARD": {
    "bg": "BG-047",
    "name": "Choose a card or permanent that is not a target",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Clone",
+   "reason": "Lab corpus card; 4 groups; mana value 4",
+   "spotChecks": [
+    "Mockingbird",
+    "Circle of Protection: Red"
+   ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
+    "status": "PASS",
+    "source": "local",
+    "lab": "always-choose",
     "recipe": null,
-    "witness": null,
+    "witness": {
+     "type": "Q",
+     "key": "chooseSingleEntityForEffect",
+     "card": "Anointed Peacekeeper"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -479,15 +565,22 @@
   "CH-COLOR": {
    "bg": "BG-048",
    "name": "Choose a colour",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Brave the Elements",
+   "reason": "no Lab corpus card; 3 groups; mana value 1",
+   "spotChecks": [
+    "Chromatic Armor",
+    "Shimmerwilds Growth"
+   ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
+    "status": "PASS",
+    "source": "local",
+    "lab": "card-actions",
     "recipe": null,
-    "witness": null,
+    "witness": {
+     "type": "Q",
+     "key": "chooseColors",
+     "card": "Voice of All"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -505,15 +598,22 @@
   "CH-TYPE": {
    "bg": "BG-049",
    "name": "Choose a card type or creature type",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Adaptive Automaton",
+   "reason": "Lab corpus card; 6 groups; mana value 3",
+   "spotChecks": [
+    "Blood Oath",
+    "Tribal Forcemage"
+   ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
+    "status": "PASS",
+    "source": "local",
+    "lab": "semantic-choices",
     "recipe": null,
-    "witness": null,
+    "witness": {
+     "type": "Q",
+     "key": "chooseSomeType",
+     "card": "Adaptive Automaton"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -531,15 +631,22 @@
   "CH-NAME": {
    "bg": "BG-050",
    "name": "Name a card",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Pithing Needle",
+   "reason": "Lab corpus card; 4 groups; mana value 1",
+   "spotChecks": [
+    "Garth One-Eye",
+    "Council of the Absolute"
+   ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
+    "status": "PASS",
+    "source": "local",
+    "lab": "always-choose",
     "recipe": null,
-    "witness": null,
+    "witness": {
+     "type": "Q",
+     "key": "chooseCardName",
+     "card": "Anointed Peacekeeper"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -557,15 +664,22 @@
   "CH-NUMBER": {
    "bg": "BG-051",
    "name": "Choose a number",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Minds Aglow",
+   "reason": "Lab corpus card; 5 groups; mana value 1",
+   "spotChecks": [
+    "Saji's Torrent",
+    "Ominous Lockbox"
+   ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
+    "status": "PASS",
+    "source": "local",
+    "lab": "numbers",
     "recipe": null,
-    "witness": null,
+    "witness": {
+     "type": "Q",
+     "key": "chooseNumber",
+     "card": "Harnessed Lightning"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -583,15 +697,22 @@
   "CH-PLAYER": {
    "bg": "BG-052",
    "name": "Choose a player (not a target)",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Sylvan Offering",
+   "reason": "no Lab corpus card; 4 groups; mana value 1",
+   "spotChecks": [
+    "Abby, Merciless Soldier",
+    "Cruel Entertainment"
+   ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
+    "status": "PASS",
+    "source": "local",
+    "lab": "always-choose",
     "recipe": null,
-    "witness": null,
+    "witness": {
+     "type": "Q",
+     "key": "chooseSingleEntityForEffect",
+     "card": "Anointed Peacekeeper"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -609,9 +730,12 @@
   "CH-GENERIC": {
    "bg": "BG-053",
    "name": "Choose one of several written options",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Mind Bend",
+   "reason": "Lab corpus card; 5 groups; mana value 1",
+   "spotChecks": [
+    "Abundant Harvest",
+    "Tundra Kavu"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -635,15 +759,22 @@
   "CH-SOURCE": {
    "bg": "BG-054",
    "name": "Choose a source of damage",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Pay No Heed",
+   "reason": "no Lab corpus card; 6 groups; mana value 1",
+   "spotChecks": [
+    "Reflect Damage",
+    "Seasoned Tactician"
+   ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
+    "status": "PASS",
+    "source": "local",
+    "lab": "you-choose",
     "recipe": null,
-    "witness": null,
+    "witness": {
+     "type": "Q",
+     "key": "chooseSingleEntityForEffect",
+     "card": "Harm's Way"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -661,9 +792,12 @@
   "CH-DIRECTION": {
    "bg": "BG-055",
    "name": "Choose left or right",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Order of Succession",
+   "reason": "no Lab corpus card; 3 groups; mana value 4",
+   "spotChecks": [
+    "Teyo, Geometric Tactician",
+    "Mystic Barrier"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -687,9 +821,12 @@
   "CH-EVENODD": {
    "bg": "BG-056",
    "name": "Choose odd or even",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Extinction Event",
+   "reason": "no Lab corpus card; 3 groups; mana value 4",
+   "spotChecks": [
+    "Mutinous Massacre",
+    "Lavabrink Venturer"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -713,9 +850,12 @@
   "CH-VOTE": {
    "bg": "BG-057",
    "name": "Vote (each player chooses)",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Council's Judgment",
+   "reason": "Lab corpus card; 3 groups; mana value 3",
+   "spotChecks": [
+    "Plea for Power",
+    "Custodi Squire"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -739,15 +879,22 @@
   "CH-PILES": {
    "bg": "BG-058",
    "name": "Separate cards into piles, a player chooses a pile",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Whims of the Fates",
+   "reason": "no Lab corpus card; 3 groups; mana value 6",
+   "spotChecks": [
+    "Steam Augury",
+    "Liliana of the Veil"
+   ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
+    "status": "PASS",
+    "source": "local",
+    "lab": "card-trays",
     "recipe": null,
-    "witness": null,
+    "witness": {
+     "type": "Q",
+     "key": "chooseCardsPile",
+     "card": "Fact or Fiction"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -765,9 +912,12 @@
   "CH-CLASH": {
    "bg": "BG-059",
    "name": "Clash: both reveal the top card, each may put it on the bottom",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Lash Out",
+   "reason": "no Lab corpus card; 4 groups; mana value 2",
+   "spotChecks": [
+    "Ringskipper",
+    "Paperfin Rascal"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -791,15 +941,22 @@
   "CH-COIN": {
    "bg": "BG-060",
    "name": "Flip a coin (may call heads or tails)",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Krark, the Thumbless",
+   "reason": "Lab corpus card; 6 groups; mana value 2",
+   "spotChecks": [
+    "Boompile",
+    "Game of Chaos"
+   ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
+    "status": "PASS",
+    "source": "local",
+    "lab": "card-actions",
     "recipe": null,
-    "witness": null,
+    "witness": {
+     "type": "Q",
+     "key": "chooseBinary",
+     "card": "Stitch in Time"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -817,15 +974,22 @@
   "CH-DICE": {
    "bg": "BG-061",
    "name": "Roll dice (results, rerolls, modifiers)",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Delina, Wild Mage",
+   "reason": "Lab corpus card; 9 groups; mana value 4",
+   "spotChecks": [
+    "Ancient Silver Dragon",
+    "Thunderwave"
+   ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
+    "status": "PASS",
+    "source": "local",
+    "lab": "dice",
     "recipe": null,
-    "witness": null,
+    "witness": {
+     "type": "Q",
+     "key": "chooseDiceToReroll",
+     "card": "Ebony Fly"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -843,15 +1007,22 @@
   "CH-BID": {
    "bg": "BG-062",
    "name": "Bid life",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Pain's Reward",
+   "reason": "no Lab corpus card; 4 groups; mana value 3",
+   "spotChecks": [
+    "Illicit Auction",
+    "Mages' Contest"
+   ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
+    "status": "PASS",
+    "source": "local",
+    "lab": "you-choose",
     "recipe": null,
-    "witness": null,
+    "witness": {
+     "type": "Q",
+     "key": "chooseNumber",
+     "card": "Mages' Contest"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -869,9 +1040,12 @@
   "CH-VILLAIN": {
    "bg": "BG-063",
    "name": "Villainous choice: an opponent picks one of two outcomes",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "This Is How It Ends",
+   "reason": "no Lab corpus card; 7 groups; mana value 4",
+   "spotChecks": [
+    "Sycorax Commander",
+    "Damocles Base, Sword of Kang"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -895,9 +1069,12 @@
   "CH-RANDOM": {
    "bg": "BG-064",
    "name": "Something chosen at random (no question; the result must be shown)",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Burning Inquiry",
+   "reason": "no Lab corpus card; 4 groups; mana value 1",
+   "spotChecks": [
+    "Trash Bin",
+    "Magus of the Scroll"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -921,9 +1098,12 @@
   "CH-OTHER-CHOOSER": {
    "bg": "BG-065",
    "name": "A player other than the controller makes the choice",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Solemn Simulacrum",
+   "reason": "Lab corpus card; 9 groups; mana value 4",
+   "spotChecks": [
+    "Fiend of the Shadows",
+    "Intrude on the Mind"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -947,15 +1127,22 @@
   "CH-PROTECTION": {
    "bg": "BG-066",
    "name": "Choose what to gain protection from",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Brave the Elements",
+   "reason": "no Lab corpus card; 3 groups; mana value 1",
+   "spotChecks": [
+    "Bathe in Light",
+    "Jareth, Leonine Titan"
+   ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
+    "status": "PASS",
+    "source": "local",
+    "lab": "marks",
     "recipe": null,
-    "witness": null,
+    "witness": {
+     "type": "Q",
+     "key": "chooseProtectionType",
+     "card": "Mother of Runes"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -973,15 +1160,22 @@
   "CH-KEYWORD": {
    "bg": "BG-067",
    "name": "Choose which keyword a creature gains",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Alchemist's Gift",
+   "reason": "no Lab corpus card; 5 groups; mana value 1",
+   "spotChecks": [
+    "Smogbelcher Chariot",
+    "Shifting Ceratops"
+   ],
    "machine": {
-    "status": "NOT_RUN",
-    "source": null,
-    "lab": null,
+    "status": "PASS",
+    "source": "local",
+    "lab": "you-choose",
     "recipe": null,
-    "witness": null,
+    "witness": {
+     "type": "Q",
+     "key": "chooseKeywordForPump",
+     "card": "Alchemist's Gift"
+    },
     "ciRun": null,
     "e2e": null
    },
@@ -999,9 +1193,12 @@
   "TR-ETB": {
    "bg": "BG-185",
    "name": "Triggers when something enters the battlefield",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Anafenza, Kin-Tree Spirit",
+   "reason": "Lab corpus card; 3 groups; mana value 2",
+   "spotChecks": [
+    "Party Dude",
+    "Glint-Sleeve Siphoner"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -1025,9 +1222,12 @@
   "TR-LEAVES": {
    "bg": "BG-186",
    "name": "Triggers when something dies or leaves the battlefield",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Lake-town Lookout",
+   "reason": "Lab corpus card; 3 groups; mana value 1",
+   "spotChecks": [
+    "Carom",
+    "Lembas"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -1051,9 +1251,12 @@
   "TR-ZONE-OTHER": {
    "bg": "BG-187",
    "name": "Triggers on a card moving between other zones",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Planar Void",
+   "reason": "no Lab corpus card; 3 groups; mana value 1",
+   "spotChecks": [
+    "Lupine Harbingers",
+    "Circle of Confinement"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -1077,9 +1280,12 @@
   "TR-PHASE": {
    "bg": "BG-188",
    "name": "Triggers at the beginning of a step or phase",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Wilderness Reclamation",
+   "reason": "Lab corpus card; 3 groups; mana value 4",
+   "spotChecks": [
+    "Thorn Thallid",
+    "Child of the Volcano"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -1103,9 +1309,12 @@
   "TR-COMBAT": {
    "bg": "BG-189",
    "name": "Triggers on attacking, blocking or being blocked",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Hero of Bladehold",
+   "reason": "Lab corpus card; 4 groups; mana value 4",
+   "spotChecks": [
+    "Jaya, Fiery Negotiator",
+    "Town Sentry"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -1129,9 +1338,12 @@
   "TR-DAMAGE": {
    "bg": "BG-190",
    "name": "Triggers on damage dealt",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Curiosity",
+   "reason": "Lab corpus card; 5 groups; mana value 1",
+   "spotChecks": [
+    "Stick, Fearless Mentor",
+    "Invasion of Kamigawa"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -1155,9 +1367,12 @@
   "TR-CAST": {
    "bg": "BG-191",
    "name": "Triggers on a spell or ability being cast, copied, activated or countered",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Guttersnipe",
+   "reason": "Lab corpus card; 3 groups; mana value 3",
+   "spotChecks": [
+    "Roughshod Duo",
+    "Skybeast Tracker"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -1181,9 +1396,12 @@
   "TR-TARGETED": {
    "bg": "BG-192",
    "name": "Triggers on becoming a target",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Seedglaive Mentor",
+   "reason": "Lab corpus card; 5 groups; mana value 3",
+   "spotChecks": [
+    "Agrus Kos, Eternal Soldier",
+    "Gargos, Vicious Watcher"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -1207,9 +1425,12 @@
   "TR-STATE": {
    "bg": "BG-193",
    "name": "State trigger (fires whenever a condition is true)",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Barbarian Outcast",
+   "reason": "no Lab corpus card; 3 groups; mana value 2",
+   "spotChecks": [
+    "Porphyry Nodes",
+    "Lurebound Scarecrow"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -1233,9 +1454,12 @@
   "TR-TAP": {
    "bg": "BG-194",
    "name": "Triggers on tapping, untapping or tapping for mana",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Darksteel Garrison",
+   "reason": "Lab corpus card; 9 groups; mana value 2",
+   "spotChecks": [
+    "Trace of Abundance",
+    "Roxanne, Starfall Savant"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -1259,9 +1483,12 @@
   "TR-COUNTERS": {
    "bg": "BG-195",
    "name": "Triggers on counters put or removed",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Growth-Chamber Guardian",
+   "reason": "Lab corpus card; 8 groups; mana value 2",
+   "spotChecks": [
+    "Aether Revolt",
+    "All Will Be One"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -1285,9 +1512,12 @@
   "TR-LIFE": {
    "bg": "BG-196",
    "name": "Triggers on life gained, lost or paid",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "The Master of Lake-town",
+   "reason": "Lab corpus card; 6 groups; mana value 3",
+   "spotChecks": [
+    "Cleric Class",
+    "Sphinx of the Revelation"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -1311,9 +1541,12 @@
   "TR-CARDFLOW": {
    "bg": "BG-197",
    "name": "Triggers on drawing, discarding, milling, cycling, scrying, searching, shuffling",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Renewed Faith",
+   "reason": "Lab corpus card; 5 groups; mana value 3",
+   "spotChecks": [
+    "Human Torch, Johnny Storm",
+    "Troi, Winging It"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -1337,9 +1570,12 @@
   "TR-SACRIFICE": {
    "bg": "BG-198",
    "name": "Triggers on a sacrifice, a destruction or an exploit",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Vengeful Tracker",
+   "reason": "no Lab corpus card; 3 groups; mana value 2",
+   "spotChecks": [
+    "Writhing Chrysalis",
+    "Evendo Brushrazer"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -1363,9 +1599,12 @@
   "TR-FACE": {
    "bg": "BG-199",
    "name": "Triggers on turning face up, transforming, phasing or mutating",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Willbender",
+   "reason": "Lab corpus card; 5 groups; mana value 2",
+   "spotChecks": [
+    "Thing in the Ice",
+    "Warping Wurm"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -1389,9 +1628,12 @@
   "TR-ATTACH": {
    "bg": "BG-200",
    "name": "Triggers on attaching or unattaching",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Brood Keeper",
+   "reason": "no Lab corpus card; 3 groups; mana value 4",
+   "spotChecks": [
+    "Inchblade Companion",
+    "Eriette, the Beguiler"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -1415,9 +1657,12 @@
   "TR-CONTROL": {
    "bg": "BG-201",
    "name": "Triggers on a change of control",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Zidane, Tantalus Thief",
+   "reason": "no Lab corpus card; 6 groups; mana value 5",
+   "spotChecks": [
+    "Gustha's Scepter",
+    "Duplicity"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -1441,9 +1686,12 @@
   "TR-LAND": {
    "bg": "BG-202",
    "name": "Triggers on a land being played (landfall is an enters trigger)",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Horn of Greed",
+   "reason": "no Lab corpus card; 3 groups; mana value 3",
+   "spotChecks": [
+    "Pangosaur",
+    "Fire Lord Ozai"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -1467,9 +1715,12 @@
   "TR-TOKEN": {
    "bg": "BG-203",
    "name": "Triggers on a token being created",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Mirkwood Bats",
+   "reason": "no Lab corpus card; 5 groups; mana value 4",
+   "spotChecks": [
+    "Akim, the Soaring Wind",
+    "Rosie Cotton of South Lane"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -1493,9 +1744,12 @@
   "TR-MECHANIC": {
    "bg": "BG-204",
    "name": "Triggers on a named game action (monstrous, crewed, explored, voted, rolled a die, completed a dungeon...)",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Scrabbling Skullcrab",
+   "reason": "Lab corpus card; 5 groups; mana value 1",
+   "spotChecks": [
+    "Erestor of the Council",
+    "Artificer Class"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -1519,9 +1773,12 @@
   "TR-UNSET": {
    "bg": "BG-205",
    "name": "Triggers of the Un-set subgames (contraptions, attractions, stickers, prizes)",
-   "representative": null,
-   "reason": null,
-   "spotChecks": [],
+   "representative": "Dispatch Dispensary",
+   "reason": "no Lab corpus card; 4 groups; mana value 0",
+   "spotChecks": [
+    "Gift Horse",
+    "Pet Project"
+   ],
    "machine": {
     "status": "NOT_RUN",
     "source": null,
@@ -1546,7 +1803,7 @@
    "bg": "BG-206",
    "name": "Planechase / Archenemy triggers (planeswalk, chaos, set a scheme in motion)",
    "representative": null,
-   "reason": null,
+   "reason": "no accounted card with a printing",
    "spotChecks": [],
    "machine": {
     "status": "NOT_RUN",
