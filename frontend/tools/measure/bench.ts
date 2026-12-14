@@ -38,19 +38,54 @@ export async function twoPlayers(browser: Browser, pkg: string, init = true, tap
   return { host, guest, deck, done, taps };
 }
 
-/** Wait until nothing that ends is still moving on [page] (looping glows don't count). */
+/**
+ * How long nothing that ends must stay still before [still] trusts it. Spec
+ * 0194: a board just sent may not have started moving at the first look (the
+ * page renders it a few hundred ms later on a big table), so one quiet look
+ * is not enough -- the busy board's idle stretch used to begin before the
+ * 100-a-side table's 1,700 leaving motes had even started.
+ */
+export const QUIET_MS = 1_000;
+
+/** Wait until nothing that ends is still moving on [page], and stays so (looping glows don't count). */
 export async function still(page: Page) {
+  await page.evaluate(() => {
+    (window as unknown as { __proxicQuietSince?: number | null }).__proxicQuietSince = null;
+  });
   await page
     .waitForFunction(
-      () =>
-        document
+      (quietMs) => {
+        const w = window as unknown as { __proxicQuietSince?: number | null };
+        const quiet = document
           .getAnimations()
-          .every((a) => a.playState !== "running" || a.effect?.getTiming().iterations === Infinity),
-      undefined,
+          .every((a) => a.playState !== "running" || a.effect?.getTiming().iterations === Infinity);
+        if (!quiet) {
+          w.__proxicQuietSince = null;
+          return false;
+        }
+        w.__proxicQuietSince ??= performance.now();
+        return performance.now() - w.__proxicQuietSince >= quietMs;
+      },
+      QUIET_MS,
       { timeout: 15_000, polling: 100 },
     )
     .catch(() => undefined);
   await page.waitForTimeout(500);
+}
+
+/**
+ * The looping animations running on [page] (iterations Infinity), by name.
+ * Spec 0194: an idle stretch is only idle if none runs but the ones the
+ * moment is meant to show (the busy board's flyers).
+ */
+export async function loops(page: Page): Promise<string[]> {
+  return page.evaluate(() =>
+    document
+      .getAnimations()
+      .filter((a) => a.playState === "running" && a.effect?.getTiming().iterations === Infinity)
+      .map((a) => (a as CSSAnimation).animationName ?? "script")
+      .sort(),
+  );
 }
 
 export type Card = Record<string, unknown> & { id: string };
@@ -110,7 +145,18 @@ export function bigTable(base: State, side = 40, flyers = 0): State {
       });
     }
   }
-  return { ...base, battlefield, stack: [], casting: [], payments: [] };
+  // Spec 0194: the host's turn and the host to act, whoever the real game
+  // let go first (takeOver tells the page the host is the one asked), so
+  // every run measures the same screen.
+  return {
+    ...base,
+    activeSeat: base.seat,
+    prioritySeat: base.seat,
+    battlefield,
+    stack: [],
+    casting: [],
+    payments: [],
+  };
 }
 
 /** The busy table's k-th change, made on [s] (k from 0). */
@@ -162,6 +208,8 @@ export interface Bench {
   now: () => State;
   /** Send [s] as the next board (a new revision; whole, or a delta as the server would). */
   send: (s: State) => void;
+  /** Say [frame] to the page as the server would (a question, an "asking"), the protocol version added. */
+  say: (frame: Record<string, unknown>) => void;
 }
 
 /**
@@ -218,9 +266,43 @@ export async function takeOver(
   let rev = b.state.stateRevision + 1_000;
   let now = b.state;
   const stream = new DeltaStream();
+  // Spec 0194: the bench's own beat, as the server beats a quiet line
+  // (P11-D6, every 2 s), naming the board the bench sent last (so the page
+  // asks for nothing). Without it the page heard nothing for 5 s in an idle
+  // stretch and said "Reconnecting to the game…" in the middle of it.
+  const beat = setInterval(() => {
+    try {
+      client!.send(
+        JSON.stringify({
+          protocolVersion: b.message["protocolVersion"],
+          type: "MATCH_BEAT",
+          gameEpoch: now["gameEpoch"],
+          stateRevision: now.stateRevision,
+        }),
+      );
+    } catch {
+      clearInterval(beat);
+    }
+  }, 2_000);
+  host.once("close", () => clearInterval(beat));
+  // Spec 0194: the host is the one asked, whoever the real game let go
+  // first (bigTable makes it the host's turn too). Asked before the
+  // take-over, the guest would stay "deciding" on the host's page, whose
+  // plate glow (Phase 9 W-25) then drew every frame of every stretch: the
+  // idle rows measured a coin flip, 0 layers or about 40.
+  if (b.state.prioritySeat !== b.state.seat)
+    client!.send(
+      JSON.stringify({
+        protocolVersion: b.message["protocolVersion"],
+        type: "MATCH_ASKING",
+        seat: b.state.seat,
+      }),
+    );
   return {
     base: b.state,
     now: () => now,
+    say: (frame) =>
+      client!.send(JSON.stringify({ protocolVersion: b.message["protocolVersion"], ...frame })),
     send: (s: State) => {
       now = { ...s, stateRevision: ++rev };
       const out = whole ? { type: "MATCH_SNAPSHOT", body: now } : stream.step(now);

@@ -38,6 +38,7 @@ import {
   casts,
   combatStep,
   handBears,
+  loops,
   still,
   tapLand,
   takeOver,
@@ -109,6 +110,9 @@ test("repaint: what one update draws again, at 10, 40 and 100 a side, and the bu
       await expect(host.locator(".bf-cards [data-zone^='viewer:']").first()).toBeVisible();
       await still(host);
       const cards = await tableSize(host);
+      // Spec 0194: an idle game screen with nothing asked, nothing on the
+      // stack and no attackers picked runs no looping animation.
+      expect(await loops(host), `${side} a side: looping while idle`).toEqual([]);
       const idle = await probe.time(
         () => host.waitForTimeout(5_000),
         () => [],
@@ -131,6 +135,11 @@ test("repaint: what one update draws again, at 10, 40 and 100 a side, and the bu
     bench.send({ ...bigTable(bench.base, 40, FLYERS), hand: [] });
     await still(host);
     const cards = await tableSize(host);
+    // Spec 0194: on the busy board only the flyers loop (spec 0090's flight).
+    expect(
+      (await loops(host)).filter((n) => n !== "bf-fly" && n !== "bf-fly-shadow"),
+      "busy board: looping while idle besides the flyers",
+    ).toEqual([]);
     keep(
       "b2 idle",
       cards,
