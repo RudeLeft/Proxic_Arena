@@ -984,7 +984,8 @@ def prison(pay):
     if not st["prompts"] or st["after"] is None:
         return "inconclusive", "a Bears never attacked into Ghostly Prison", found
     problems = []
-    if not st["prompts"][0].startswith("Grizzly Bears attacks: pay its cost, or pass and it doesn't attack."):
+    # Spec 0203 / Decision 72: the tax names its source and says what passing does.
+    if not st["prompts"][0].startswith("Ghostly Prison: pay it, or pass and Grizzly Bears doesn't attack."):
         problems.append(f"the payment should name the attacker and say what passing does: {st['prompts'][0]!r}")
     lost = st["life"] - st["after"]
     if lost != (2 if pay else 0):
