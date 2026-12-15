@@ -946,3 +946,11 @@ reproduces. Proposal: `local/notes/phase-12/gate-9/rd-001-proposal.md`. Ships af
 **Owner, by prompt, 2026-12-15: "Accept it, recorded".** RD-002 (Forge asks a modal spell's mode before moving
 it to the stack; CR 601.2a-b moves it first) changes no result. Accepted with no change, and listed with the
 patches in `forge_patches/README.md` under "Proxic's rule exceptions".
+
+## Decision 84 — Creatures and artifacts tapped to help pay show no number
+
+**Owner, by prompt, 2026-12-15, Canvas 33 option B: "tap sign, no number".** A creature or artifact tapped to
+help pay a cost's mana (Convoke, Improvise, Waterbend) looks exactly like a land paying mana: the tap sign and
+no numbered pick gem. The order of tapping means nothing and the cost still to pay shows progress. The Done
+button stays. The numbered gem (Decision 36) stays only where order or count matters: targets, sacrifice and
+discard picks, attackers and blockers being chosen, ordering windows, damage. In 1.103.0 with spec 0210.
