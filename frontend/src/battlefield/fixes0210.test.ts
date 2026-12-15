@@ -2,7 +2,8 @@
 // wears the numbered gem. The mark itself says it was a mana payment, so the
 // held marks (PAY_HOLD_MS) keep the fact after the question is gone.
 //
-// F-0210-A  payMarks flags the mana payment's picks, and only that question's.
+// F-0210-A  payMarks flags the mana payment's picks, and since spec 0210b
+//           (Decision 84) Convoke, Improvise and Waterbend's; never a cost pick's.
 // F-0210-B  the flag survives withPick (the card just clicked), and withoutPick.
 
 import { describe, expect, it } from "vitest";
@@ -24,8 +25,14 @@ describe("F-0210-A · the payment's picks are flagged", () => {
     expect(payMarks(decision).get("card:4")?.mana).toBe(true);
   });
 
-  it("Convoke, Improvise and other cost picks: not flagged", () => {
-    for (const kind of ["chooseCardsForConvokeOrImprovise", "CostSacrifice", "CostTapType"]) {
+  it("spec 0210b (Decision 84): Convoke, Improvise and Waterbend picks: flagged", () => {
+    const decision = asked("chooseCardsForConvokeOrImprovise");
+    expect(paysMana(decision)).toBe(true);
+    expect(payMarks(decision).get("card:4")?.mana).toBe(true);
+  });
+
+  it("cost picks (sacrifice, discard, tap an untapped creature): not flagged", () => {
+    for (const kind of ["CostSacrifice", "CostDiscard", "CostTapType"]) {
       expect(paysMana(asked(kind))).toBe(false);
       expect(payMarks(asked(kind)).get("card:4")?.mana).toBe(false);
     }

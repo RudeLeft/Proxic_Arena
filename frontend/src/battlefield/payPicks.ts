@@ -22,7 +22,9 @@ export interface PayMark {
   actionId: string;
   /**
    * Spec 0210 -- picked for a mana payment (a land, mana rock or mana
-   * creature tapped while "Pay the mana" is asked). Spec 0183's call: such a
+   * creature tapped while "Pay the mana" is asked; since spec 0210b a
+   * creature or artifact tapped for Convoke, Improvise or Waterbend). Spec
+   * 0183's call (Decision 84 for the convoked): such a
    * card wears its TAP sign and never a numbered gem. Kept on the mark, so
    * it holds while the answer travels and through PAY_HOLD_MS, when there is
    * no question left to read it from.
@@ -66,12 +68,18 @@ export function payMarks(decision: Decision | null | undefined): ReadonlyMap<str
 }
 
 /**
- * Spec 0210 -- whether [decision] is the mana payment ("Pay the mana"). Only
- * that question: Convoke, Improvise and Waterbend picks are their own
- * question and keep their gems (the owner has not decided them).
+ * Spec 0210 -- whether [decision] pays a cost's mana: the mana payment ("Pay
+ * the mana") or, since spec 0210b (Decision 84), the creatures and artifacts
+ * tapped to help pay it (Convoke, Improvise, Waterbend: the worker's
+ * `chooseCardsForConvokeOrImprovise`, asked for nothing else). Their picks
+ * wear the TAP sign and no numbered gem. A cost that taps as a cost
+ * ("Tap an untapped creature you control", `CostTapType`) is a counted pick
+ * and keeps its gems.
  */
 export function paysMana(decision: Decision | null | undefined): boolean {
-  return decision?.kind === "applyManaToCost";
+  return (
+    decision?.kind === "applyManaToCost" || decision?.kind === "chooseCardsForConvokeOrImprovise"
+  );
 }
 
 /** What a screen reader hears on a picked card. */

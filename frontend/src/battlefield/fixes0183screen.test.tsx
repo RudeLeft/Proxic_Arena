@@ -9,6 +9,8 @@
 // F-0183-E  the Cancel's whole sentence is on the act button (fix b).
 // F-0183-C2 (spec 0210) no land paying mana is numbered after the receipt
 //           either: not at once, not 1000 ms later (the 1.5 s hold).
+// F-0210b-A (spec 0210b, Decision 84) no creature tapped for Convoke is
+//           numbered either, asked or held; a sacrifice pick still is.
 
 import { act, fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -250,16 +252,98 @@ describe("F-0183-C2 · spec 0210: no numbered gem on lands while the answer trav
     });
     expect(gemmed(c)).toEqual([]);
   });
+});
 
-  it("a cost picked by its own question (Convoke) still numbers its picks", () => {
-    const c = open();
-    send(board());
-    ask({
-      ...paying,
-      kind: "chooseCardsForConvokeOrImprovise",
-      prompt: "Choose creatures to tap for convoke.",
+// Spec 0210b (Decision 84) -- creatures tapped to help pay (Convoke) look as
+// lands paying mana do: TAP, no number, while asked and while the answer
+// travels. A cost pick (sacrifice) is still numbered.
+const bear = (id: string) => ({
+  id,
+  seat: 1,
+  owner: 1,
+  name: "Grizzly Bears",
+  kind: "creature",
+  types: "Creature - Bear",
+  power: 2,
+  toughness: 2,
+  tapped: false,
+  faceDown: false,
+  known: true,
+});
+const loxodon = {
+  ...strike,
+  name: "Venerated Loxodon",
+  kind: "creature",
+  types: "Creature - Elephant Cleric",
+  manaCost: "{4}{W}",
+};
+/** The worker's Convoke question after card:7 was tapped for Venerated Loxodon. */
+const convoking = {
+  kind: "chooseCardsForConvokeOrImprovise",
+  prompt: "Choose a creature to tap for Convoke. Still owed: {3}{W} (or pass when done).",
+  mandatory: false,
+  about: { name: "Venerated Loxodon", kind: "spell", from: "hand", card: "card:9" },
+  options: [{ actionId: "card:8", label: "Grizzly Bears", objectId: "card:8" }],
+  picking: {
+    word: "TAP",
+    tone: "tap",
+    lean: true,
+    picked: [{ objectId: "card:7", actionId: "unpick:card:7", label: "Grizzly Bears" }],
+  },
+};
+
+describe("F-0210b-A · spec 0210b: no numbered gem on creatures tapped for Convoke", () => {
+  const convokeBoard = () =>
+    board({
+      battlefield: [land("card:4", false), bear("card:7"), bear("card:8")],
+      casting: [loxodon],
     });
-    expect(cardOf(c, "card:4").getAttribute("data-gem")).toBe("1");
+  const gemmed = (c: HTMLElement) =>
+    ["card:4", "card:7", "card:8"].filter((id) => cardOf(c, id).getAttribute("data-gem") !== null);
+
+  it("while asked: the convoked creature wears TAP and no gem; Done stays", () => {
+    const c = open();
+    send(convokeBoard());
+    ask(convoking);
+    expect(cardOf(c, "card:7").className).toContain("bf-pay-tap");
+    expect(gemmed(c)).toEqual([]);
+    // The Done stays (Decision 84).
+    const done = [...c.querySelectorAll("button")].map((b) => b.textContent);
+    expect(done).toContain("Done with one card");
+  });
+
+  it("a second creature clicked, the receipt in: no gem, at once and 1000 ms later", () => {
+    const c = open();
+    send(convokeBoard());
+    ask(convoking);
+    fireEvent.click(cardOf(c, "card:8"));
+    expect(socket.answers).toEqual(["card:8"]);
+    expect(gemmed(c)).toEqual([]);
+    act(() =>
+      socket.onState!((previous) =>
+        reduceMatch(previous, { type: "DECISION_ACCEPTED", decisionId }),
+      ),
+    );
+    // Both TAP signs held (spec 0070): the check is not empty for lack of marks.
+    expect(cardOf(c, "card:7").className).toContain("bf-pay-tap");
+    expect(cardOf(c, "card:8").className).toContain("bf-pay-tap");
+    expect(gemmed(c)).toEqual([]);
+    act(() => {
+      vi.advanceTimersByTime(1000);
+    });
+    expect(gemmed(c)).toEqual([]);
+  });
+
+  it("a sacrifice pick still numbers its picks", () => {
+    const c = open();
+    send(convokeBoard());
+    ask({
+      ...convoking,
+      kind: "CostSacrifice",
+      prompt: "Sacrifice a creature.",
+      picking: { ...convoking.picking, word: "SACRIFICE", tone: "sacrifice", lean: false },
+    });
+    expect(cardOf(c, "card:7").getAttribute("data-gem")).toBe("1");
   });
 });
 

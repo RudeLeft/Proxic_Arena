@@ -78,3 +78,45 @@ sent the picks).
     counts.
   - `match-mana-take-back.spec.ts` passed with its new gem count (`"gems":0`). Its gem check was
     not run against the old code live; the bite is F-0183-C2's.
+
+## 0210b -- Convoke, Improvise and Waterbend (Phase 12 Decision 84)
+
+**Approved by the owner 2026-12-15 (by prompt, Canvas 33 option B: "tap sign, no number").**
+**Built (on main), not released.** In 1.103.0 with 0210.
+
+### What the player sees
+
+RudeLeft casts Venerated Loxodon ({4}{W}, Convoke) and clicks two Grizzly Bears to help pay. Each
+Bear leans with its TAP sign, exactly as a land paying mana: **no numbered gold gem**, not while
+asked, not while the answer travels, not in the 1.5-second hold. The cost still owed shows the
+progress, and "Done with ..." stays to stop tapping. The same for an artifact tapped for Improvise
+and anything tapped for Waterbend.
+
+The numbered gem stays wherever order or count matters: targets; sacrifice, discard and "tap an
+untapped creature you control" cost picks (Springleaf Drum: `CostTapType`, a counted pick);
+attackers and blockers being chosen; ordering; damage. This replaces the "Out" paragraph's
+Convoke, Improvise and Waterbend sentence above.
+
+### How the page tells
+
+The worker asks Convoke, Improvise and Waterbend through one question kind,
+`chooseCardsForConvokeOrImprovise` (`MatchController.chooseCardsForConvokeOrImprovise`, the
+keyword chosen from Forge's own `artifacts` / `creatures` flags), and asks nothing else with it.
+`payPicks.ts` `paysMana` now answers yes for that kind as well as `applyManaToCost`, so each mark
+carries `mana` as 0210 built; `GameScreen.tsx` `gems` already leaves such marks out. No worker,
+server or protocol change: the question kind is already sent (UI-001: the question the game
+asked, never the card's type or words).
+
+### Acceptance tests
+
+| ID | Test | Evidence |
+|---|---|---|
+| F-0210-A (changed) | `paysMana` and `payMarks` flag `chooseCardsForConvokeOrImprovise`; `CostSacrifice`, `CostDiscard` and `CostTapType` stay unflagged | `frontend/src/battlefield/fixes0210.test.ts` |
+| F-0210b-A | On the real game screen: a Convoke question with one Bear tapped: TAP sign, no `data-gem`, "Done with one card" there; a second Bear clicked and the server's `DECISION_ACCEPTED` in: both TAP signs held, no `data-gem` at once and 1000 ms later; a `CostSacrifice` pick still shows gem 1. Replaces F-0183-C2's "Convoke still numbers its picks" | `frontend/src/battlefield/fixes0183screen.test.tsx` |
+
+### As built (2026-12-15) -- what was built, not a change to the spec
+
+- **Frontend.** `payPicks.ts` `paysMana` only (and its comments); the tests above.
+- **Bite (TEST-004).** With origin/main's `payPicks.ts` put back, three tests failed: F-0210-A's
+  Convoke case and both F-0210b-A screen checks ("while asked" and "the receipt in"); the
+  sacrifice check passed, as it should. Restored, all pass.
