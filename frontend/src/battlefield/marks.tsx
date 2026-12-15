@@ -404,7 +404,7 @@ export function columnSigils(card: ColumnFacts): CardMark[] {
   return sortMarks(out);
 }
 
-/** The middle strip (Decision 51 D8a): attacking, blocking and tapped, side by side. */
+/** The state sigils (Decision 51 D8a): attacking or blocking, and tapped (the close-up lists all; the card's middle strip is `middleSigils`). */
 export function stripSigils(card: {
   attacking?: boolean;
   blocking?: boolean;
@@ -422,6 +422,20 @@ export function stripSigils(card: {
   else if (card.blocking) add("blocking");
   if (card.tapped) add("tapped");
   return out;
+}
+
+/**
+ * Spec 0211 (Decision 85, Canvas 34 A) -- what the card's middle strip shows:
+ * attacking or blocking only. Tapped is the tap mark on the top-left corner
+ * (SigilParts' `TapMark`); `stripSigils` still lists all three for the
+ * close-up's list of states.
+ */
+export function middleSigils(card: {
+  attacking?: boolean;
+  blocking?: boolean;
+  tapped?: boolean;
+}): CardMark[] {
+  return stripSigils(card).filter((m) => m.sigil !== "tapped");
 }
 
 /** Indestructible as a mark, for its icon rising and shrinking away (the Board's 0085 motion). */

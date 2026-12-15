@@ -314,7 +314,7 @@ import { GHOST_AT as UMBRA_GHOST_AT, umbraGhostBox, umbraMarks, umbraTimes } fro
 import { payWords, type PayMark, type PayTone } from "./payPicks";
 import { PaySign } from "./PaySign";
 import { PickGem } from "./PickGem";
-import { HasteSigil, lightGiven, sigilH, StateStrip } from "./SigilParts";
+import { HasteSigil, lightGiven, sigilH, StateStrip, TapMark, tapPlace } from "./SigilParts";
 import {
   BADGE_FLOOR,
   CardBadges,
@@ -325,7 +325,7 @@ import {
   TWIN,
   type GoneMark,
 } from "./CardBadges";
-import { cardMarks, HEX_MARK, MarkIcon, stripSigils, type CardMark } from "./marks";
+import { cardMarks, HEX_MARK, MarkIcon, middleSigils, type CardMark } from "./marks";
 import { stateMarks } from "./states";
 import {
   FREED_WAIT_MS,
@@ -2486,9 +2486,20 @@ function tableCard(k: TableCardKey): { drawn: Drawn; content: ReactNode } {
   const pt = figure(lead);
   // Spec 0085 (4 A) -- the cards it holds in exile, each a picture tab.
   const holding = lead.holding ?? [];
-  // Spec 0178 -- the middle strip: attacking or blocking, and tapped.
-  const strip = stripSigils(lead);
+  // Spec 0178 -- the middle strip: attacking or blocking. Spec 0211
+  // (Decision 85): tapped is the tap mark on the top-left corner instead.
+  const strip = middleSigils(lead);
   const handlers = actHandlers(k.act.pickId, [...k.ids], k.onPick, k.onInspect);
+  // Spec 0211 -- the tap mark, just right of a gem when one holds the corner
+  // (the gem is drawn on the same terms below), and the name starting after it.
+  const gemShown =
+    (k.act.gem !== undefined && !(k.act.marks > 0 && count > 1)) ||
+    (k.act.chosen && k.act.gem === undefined);
+  const tapH = sigilH(k.drawnH);
+  // A card picked to tap but not tapped yet (spec 0070 item 2: Convoke, a
+  // "tap an untapped creature" cost) leans as a tapped card does; it wears
+  // the same tap mark, the TAP badge it wore before being gone.
+  const tapMarked = lead.tapped || Boolean(k.act.pay?.lean);
   // Spec 0090 (2): its glow, and (3) a flyer's hover classes. Spec 0108,
   // items 8/9: the classes and the clock are its wrapper's (`.bf-flight`),
   // which carries the card, its glow, tabs and marks as one piece; the
@@ -2546,6 +2557,17 @@ function tableCard(k: TableCardKey): { drawn: Drawn; content: ReactNode } {
             data-zone={k.row}
             data-controller={side}
             data-tapped={String(lead.tapped)}
+            data-tap-mark={tapMarked ? "true" : undefined}
+            // Spec 0211 -- the name starts after the tap mark (never under it).
+            style={
+              tapMarked
+                ? {
+                    ["--tap-clear" as string]: tapPlace(tapH, Boolean(gemShown)).nameClear.toFixed(
+                      4,
+                    ),
+                  }
+                : undefined
+            }
             data-attacking={lead.attacking ? "true" : undefined}
             // Spec 0080 (Q2 A): a ghost in its place -- see-through and
             // grey, shimmering; never clicked or aimed at (battlefield.css).
@@ -2596,11 +2618,12 @@ function tableCard(k: TableCardKey): { drawn: Drawn; content: ReactNode } {
                 state: strip.length > 0,
                 stripN: strip.length,
                 zzz: sick(lead) || hasty(lead),
+                tapped: tapMarked,
               }}
             />
-            {/* Spec 0178 (Decision 51 D8a) -- attacking, blocking and tapped as
-              state sigils in the middle strip, side by side: no word is
-              written across the card. */}
+            {/* Spec 0178 (Decision 51 D8a) -- attacking or blocking as a state
+              sigil in the middle strip: no word is written across the card.
+              Tapped is the corner's tap mark since spec 0211. */}
             <StateStrip marks={strip} h={sigilH(k.drawnH)} />
             {shownCount > 1 && <span className="bf-pile">×{shownCount}</span>}
             {/* Spec 0046 -- what a land makes, as mana symbols. */}
@@ -2641,10 +2664,23 @@ function tableCard(k: TableCardKey): { drawn: Drawn; content: ReactNode } {
           </button>
           {/* Spec 0090 (2): its glow, over its edge, as its shadow was. */}
           {breathes && <Breath style={breathStyle(lead.id, flies(lead))} />}
-          {k.act.pay && (
+          {k.act.pay && k.act.pay.tone !== "tap" && (
             // Spec 0070, Amendment 1: picked to pay -- the cost's sign on the
             // card's corner (beside the card, which clips its edge); no words.
+            // Spec 0211 (Decision 85): no TAP sign -- the gold edge says it is
+            // in the payment and the tap mark that it is tapped.
             <PaySign tone={k.act.pay.tone} />
+          )}
+          {/* Spec 0211 (Decision 85, Canvas 34 A) -- the one tap mark: the grey
+            tapped sigil on the top-left corner, however the card was tapped;
+            beside the card (which clips its edge), its clicks the card's. */}
+          {tapMarked && (
+            <TapMark
+              h={tapH}
+              gem={Boolean(gemShown)}
+              onClick={handlers.onClick}
+              onContextMenu={handlers.onContextMenu}
+            />
           )}
           {/* Spec 0175 (Decision 36) -- chosen: the gold gem with its number,
             beside the card on its top left, as the pay sign is. Spec 0176: a

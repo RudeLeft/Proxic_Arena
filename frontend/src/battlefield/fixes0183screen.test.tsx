@@ -11,6 +11,10 @@
 //           either: not at once, not 1000 ms later (the 1.5 s hold).
 // F-0210b-A (spec 0210b, Decision 84) no creature tapped for Convoke is
 //           numbered either, asked or held; a sacrifice pick still is.
+// F-0211-T (spec 0211, Decision 85) the land in the payment wears no gold TAP
+//           corner sign, only its gold edge and the one tap mark on its
+//           top-left corner; a click on the card or on the tap mark still
+//           sends its take-back.
 
 import { act, fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -251,6 +255,43 @@ describe("F-0183-C2 · spec 0210: no numbered gem on lands while the answer trav
       vi.advanceTimersByTime(1000);
     });
     expect(gemmed(c)).toEqual([]);
+  });
+});
+
+describe("F-0211-T · spec 0211: one tap mark, no TAP badge, the take-back kept", () => {
+  const placeOf = (c: HTMLElement, id: string) => cardOf(c, id).parentElement!;
+
+  it("the paying land: gold edge, the tap mark top-left, no corner sign, nothing in the middle", () => {
+    const c = open();
+    send(board());
+    ask(paying);
+    const land = cardOf(c, "card:4");
+    expect(land.className).toContain("bf-pay-tap");
+    expect(land.dataset["tapped"]).toBe("true");
+    expect(placeOf(c, "card:4").querySelector(":scope > .bf-pay-sign")).toBeNull();
+    expect(c.querySelector('.bf-pay-sign[data-sign="tap"]')).toBeNull();
+    const mark = placeOf(c, "card:4").querySelector<HTMLElement>(":scope > .bf-tap")!;
+    expect(mark.dataset["tapAt"]).toBe("corner");
+    expect(mark.querySelector("[data-sigil='tapped']")).not.toBeNull();
+    expect(land.querySelector(".bf-strip")).toBeNull();
+    // The untapped lands wear none.
+    expect(placeOf(c, "card:5").querySelector(".bf-tap")).toBeNull();
+  });
+
+  it("a click on the card takes it back", () => {
+    const c = open();
+    send(board());
+    ask(paying);
+    fireEvent.click(cardOf(c, "card:4"));
+    expect(socket.answers).toEqual(["unpick:card:4"]);
+  });
+
+  it("a click on its tap mark is the card's click: the take-back too", () => {
+    const c = open();
+    send(board());
+    ask(paying);
+    fireEvent.click(placeOf(c, "card:4").querySelector<HTMLElement>(":scope > .bf-tap")!);
+    expect(socket.answers).toEqual(["unpick:card:4"]);
   });
 });
 

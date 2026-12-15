@@ -710,9 +710,10 @@
   padding: 0.22em 0.4em;
   pointer-events: none;
 }
-/* Spec 0178 (Decision 51 D8a) -- the middle strip: attacking (orange sword),
-   blocking (blue shield) and tapped (grey turned arrow) as state sigils,
-   side by side, centred on the card. No word is written across a card: the
+/* Spec 0178 (Decision 51 D8a) -- the middle strip: attacking (orange sword)
+   or blocking (blue shield) as a state sigil, centred on the card (tapped,
+   the grey turned arrow, stood beside them until spec 0211 moved it to the
+   top-left corner, .bf-tap below). No word is written across a card: the
    ATTACKING / BLOCKING / TAPPED / TARGET tags are gone (TARGET is the gold
    gem with a tick, PickGem). */
 .bf-strip {
@@ -725,6 +726,28 @@
   display: flex;
   gap: calc(var(--card-h) * 0.03);
   pointer-events: none;
+}
+/* Spec 0211 (Phase 12 Decision 85, Canvas 34 A) -- the one tap mark: the grey
+   tapped sigil on a tapped card's top-left corner, however it was tapped
+   (SigilParts.tapPlace: inside the name bar's band, its left edge on the
+   left column's, rising at most 0.068 above the card; just right of a pick
+   gem when one holds the corner). It stands beside the card, which clips
+   its edge, and over it; its clicks are the card's. The name starts after
+   it (--tap-clear), so it never covers the name, nor any other mark. */
+.bf-tap {
+  position: absolute;
+  left: calc(var(--card-h) * var(--tap-left, 0.03));
+  top: calc(var(--card-h) * var(--tap-top, -0.038));
+  z-index: var(--inside-mid);
+  display: block;
+  cursor: help;
+}
+.bf-card.bf-marked ~ .bf-tap {
+  translate: 0 calc(var(--card-h) * -0.06);
+}
+.bf-card[data-tap-mark="true"] .bf-bar-top,
+.bf-card[data-tap-mark="true"] .bf-room-top .bf-room-bar {
+  padding-left: calc(var(--card-h) * var(--tap-clear, 0.22));
 }
 .bf-strip-at,
 .bf-haste {

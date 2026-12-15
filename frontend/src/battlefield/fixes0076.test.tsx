@@ -313,9 +313,8 @@ describe("spec 0076 -- counters and the Ring-bearer as pictures", () => {
       ],
     });
     const attacking = cardOf(draw([corpse]), corpse.id);
-    expect(attacking.querySelector(".bf-strip")!.getAttribute("data-strip")).toBe(
-      "attacking tapped",
-    );
+    // Spec 0211 (Decision 85): tapped is the corner's tap mark; the strip holds attacking.
+    expect(attacking.querySelector(".bf-strip")!.getAttribute("data-strip")).toBe("attacking");
     const placed = clear(attacking, [STATE_BAND], BADGE_FLOOR, BADGE_ROOF);
     expect(placed).toHaveLength(2);
     expect(placed.map((b) => b.column)).toEqual([0, 0]);
@@ -333,9 +332,10 @@ describe("spec 0076 -- counters and the Ring-bearer as pictures", () => {
     const s = cardOf(draw([sick]), sick.id);
     expect(s.querySelector(".bf-zz")).not.toBeNull();
     // Spec 0092: the zZz's box sits above the strip. Spec 0178's one column:
-    // a counter at its foot, then a sigil-wide square level with the strip
-    // (one tapped sigil, centred, clears it), below the zZz; nothing covered.
-    expect(clear(s, [STATE_BAND, ZZZ_BAND], BADGE_FLOOR, BADGE_ROOF)).toHaveLength(2);
+    // a counter at its foot, then a sigil-wide square, below the zZz; nothing
+    // covered. Spec 0211: tapped is the corner's tap mark, so no strip here.
+    expect(s.querySelector(".bf-strip")).toBeNull();
+    expect(clear(s, [ZZZ_BAND], BADGE_FLOOR, BADGE_ROOF)).toHaveLength(2);
     // A pile: below its x N; a land: above its mana symbols.
     clear(lead, [], BADGE_FLOOR, BADGE_ROOF_PILE);
     clear(land, [], BADGE_FLOOR_MANA, BADGE_ROOF);
@@ -355,7 +355,7 @@ describe("spec 0076 -- counters and the Ring-bearer as pictures", () => {
         ],
       });
     const tight = draw([crowd(), crowd()]).querySelector<HTMLElement>('button[data-pile="2"]')!;
-    clear(tight, [STATE_BAND, ZZZ_BAND], BADGE_FLOOR, BADGE_ROOF_PILE);
+    clear(tight, [ZZZ_BAND], BADGE_FLOOR, BADGE_ROOF_PILE);
     expect(tight.querySelector(".bf-badge-more .bf-badge-n")!.textContent).toMatch(/^\+[1-4]$/);
     expect(
       placeBadges([BADGE_H, BADGE_H, BADGE_H], {

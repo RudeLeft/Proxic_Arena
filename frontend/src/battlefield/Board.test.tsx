@@ -95,7 +95,9 @@ describe("Board", () => {
     expect(attacker.querySelector(".bf-strip")!.getAttribute("data-strip")).toMatch(/^attacking/);
     expect(attacker.querySelector(".bf-strip")!.textContent).toBe("");
     const tapped = container.querySelector('.bf-card[data-tapped="true"]:not([data-attacking])')!;
-    expect(tapped.querySelector(".bf-strip")!.getAttribute("data-strip")).toBe("tapped");
+    // Spec 0211 (Decision 85): tapped is the tap mark on the top-left corner, not the strip.
+    expect(tapped.querySelector(".bf-strip")).toBeNull();
+    expect(tapped.parentElement!.querySelector(".bf-tap [data-sigil='tapped']")).toBeTruthy();
     expect(container.querySelector(".bf-state")).toBeNull();
   });
 

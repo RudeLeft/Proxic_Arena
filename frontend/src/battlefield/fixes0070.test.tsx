@@ -9,6 +9,10 @@
 // anywhere on the card (the worded Ribbon is gone): `ribbonOf` and the
 // older tests' names ("Ribbon", "its word") read the sign's kind, upper-
 // cased. Amendment 1 also adds the seen eye, both ways (F-0070-F..H).
+// Spec 0211 (Phase 12 Decision 85): a card picked to TAP wears no corner sign
+// any more -- its gold edge (`data-pay-picked`, `bf-pay-tap`) says it is in the
+// payment and, once tapped, the tap mark on its top-left corner says so;
+// `payPickedOf` reads that edge. The other costs keep their signs.
 // The real game screen, its socket
 // replaced: the test hands it the server's messages itself. The worker side
 // is CostPicksTest and scripts/check-pay-picks.py.
@@ -199,6 +203,9 @@ const ribbonOf = (c: ParentNode, id: string) => {
   return sign ? { textContent: (sign.dataset["sign"] ?? "").toUpperCase(), sign } : null;
 };
 
+/** Spec 0211 -- the cost a card is picked for, from its gold edge (TAP has no corner sign). */
+const payPickedOf = (c: ParentNode, id: string) => cardOnBoard(c, id).dataset["payPicked"];
+
 function open(me = "u-1") {
   return render(<GameScreen match={match} me={me} onLeave={() => {}} />).container;
 }
@@ -216,7 +223,8 @@ describe("each card chosen to tap is marked at once and leans (F-0070-A)", () =>
     expect(picked.getAttribute("aria-label")).toContain(
       "chosen to tap. Click again to take it back.",
     );
-    expect(ribbonOf(c, "card:10")?.textContent).toBe("TAP");
+    // Spec 0211: no TAP sign; the gold edge carries it.
+    expect(ribbonOf(c, "card:10")).toBeNull();
     // Leans as a tapped card does -- never sideways -- and is not tapped yet.
     expect(placeOf(c, "card:10").style.transform).toContain(`rotate(${TAPPED_TILT}deg)`);
     expect(TAPPED_TILT).toBe(5);
@@ -229,7 +237,8 @@ describe("each card chosen to tap is marked at once and leans (F-0070-A)", () =>
     expect(ribbonOf(c, "card:11")).toBeNull();
     // A second pick: both marked.
     askPick("CostTapType", ["card:12"], ["card:10", "card:11"], "TAP", "tap", true);
-    expect(c.querySelectorAll(".bf-pay-sign")).toHaveLength(2);
+    expect(c.querySelectorAll('[data-pay-picked="TAP"]')).toHaveLength(2);
+    expect(c.querySelectorAll(".bf-pay-sign")).toHaveLength(0);
   });
 
   it("paid: the marks go, and the Elves are tapped (the game's snapshot)", () => {
@@ -239,7 +248,7 @@ describe("each card chosen to tap is marked at once and leans (F-0070-A)", () =>
     send({ type: "DECISION_ACCEPTED", decisionId: asked });
     board({ battlefield: ELVES.map((e) => ({ ...e, tapped: e.id !== "card:12" })) });
     // Held until the game's next question: nothing flickers off between.
-    expect(c.querySelectorAll(".bf-pay-sign")).toHaveLength(2);
+    expect(c.querySelectorAll('[data-pay-picked="TAP"]')).toHaveLength(2);
     asked += 1;
     send({
       type: "DECISION_REQUEST",
@@ -249,8 +258,10 @@ describe("each card chosen to tap is marked at once and leans (F-0070-A)", () =>
       kind: "chooseSpellAbilityToPlay",
       options: [],
     });
-    expect(c.querySelectorAll(".bf-pay-sign")).toHaveLength(0);
+    expect(c.querySelectorAll("[data-pay-picked]")).toHaveLength(0);
     expect(cardOnBoard(c, "card:10").dataset["tapped"]).toBe("true");
+    // Spec 0211: tapped, it wears the one tap mark on its corner.
+    expect(placeOf(c, "card:10").querySelector(":scope > .bf-tap")).not.toBeNull();
     expect(placeOf(c, "card:10").style.transform).toContain(`rotate(${TAPPED_TILT}deg)`);
   });
 });
@@ -264,15 +275,15 @@ describe("between a pick and the next question (no flicker)", () => {
       askPick("CostTapType", ["card:11", "card:12"], ["card:10"], "TAP", "tap", true);
       fireEvent.click(cardOnBoard(c, "card:11"));
       expect(socket.answers.at(-1)).toEqual([asked, "cost:card:11"]);
-      expect(ribbonOf(c, "card:11")?.textContent).toBe("TAP");
+      expect(payPickedOf(c, "card:11")).toBe("TAP");
       send({ type: "DECISION_ACCEPTED", decisionId: asked });
-      expect(ribbonOf(c, "card:10")?.textContent).toBe("TAP");
-      expect(ribbonOf(c, "card:11")?.textContent).toBe("TAP");
+      expect(payPickedOf(c, "card:10")).toBe("TAP");
+      expect(payPickedOf(c, "card:11")).toBe("TAP");
       expect(placeOf(c, "card:11").style.transform).toContain(`rotate(${TAPPED_TILT}deg)`);
       act(() => {
         vi.advanceTimersByTime(PAY_HOLD_MS + 10);
       });
-      expect(c.querySelectorAll(".bf-pay-sign")).toHaveLength(0);
+      expect(c.querySelectorAll("[data-pay-picked]")).toHaveLength(0);
     } finally {
       vi.useRealTimers();
     }
@@ -289,7 +300,7 @@ describe("a picked card clicked again is taken back (F-0070-B)", () => {
     // The game asks again without it: no mark, upright, choosable.
     askPick("CostTapType", ["card:10", "card:11", "card:12"], [], "TAP", "tap", true);
     expect(cardOnBoard(c, "card:10").dataset["payPicked"]).toBeUndefined();
-    expect(c.querySelectorAll(".bf-pay-sign")).toHaveLength(0);
+    expect(c.querySelectorAll("[data-pay-picked]")).toHaveLength(0);
     // A click on it now picks it again.
     fireEvent.click(cardOnBoard(c, "card:10"));
     expect(socket.answers.at(-1)).toEqual([asked, "cost:card:10"]);
@@ -412,7 +423,7 @@ describe("Reduce motion (F-0070-E)", () => {
     board({});
     askPick("CostTapType", ["card:10", "card:11", "card:12"], [], "TAP", "tap", true);
     askPick("CostTapType", ["card:11", "card:12"], ["card:10"], "TAP", "tap", true);
-    expect(ribbonOf(c, "card:10")?.textContent).toBe("TAP");
+    expect(payPickedOf(c, "card:10")).toBe("TAP");
     expect(placeOf(c, "card:10").style.transform).toContain(`rotate(${TAPPED_TILT}deg)`);
     expect(leanAnimations(c)).toHaveLength(0);
     document.body.innerHTML = "";
@@ -436,9 +447,9 @@ describe("no words on a picked card: a corner sign (F-0070-F)", () => {
     const c = open();
     board({ battlefield: [...ELVES, mountain(30), mountain(31)] });
     askPick("CostTapType", ["card:11"], ["card:10"], "TAP", "tap", true);
-    const sign = placeOf(c, "card:10").querySelector<HTMLElement>(":scope > .bf-pay-sign")!;
-    expect(sign.dataset["sign"]).toBe("tap");
-    expect(sign.style.color).toBe("rgb(244, 194, 94)");
+    // Spec 0211 (Decision 85): no TAP sign on the table; the gold edge only.
+    expect(placeOf(c, "card:10").querySelector(":scope > .bf-pay-sign")).toBeNull();
+    expect(cardOnBoard(c, "card:10").className).toContain("bf-pay-tap");
     expect(placeOf(c, "card:10").textContent).not.toMatch(/TAP/);
     askPick("CostSacrifice", ["card:31"], ["card:30"], "SACRIFICE", "sacrifice", false);
     expect(ribbonOf(c, "card:30")?.textContent).toBe("SACRIFICE");

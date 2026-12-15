@@ -39,6 +39,15 @@
 //     `bf-zone`) come back.
 //   FROM THE GAME (Standard 6 item 11)
 //   - a sigil file reads a card's rules text (`oracle`, `rulesText`, `.text`).
+//   ONE TAP MARK (spec 0211, Decision 85, Canvas 34 A)
+//   - the card's middle strip may hold tapped again: Board.tsx draws the
+//     strip from anything but `middleSigils(...)`, or marks.tsx's
+//     `middleSigils` no longer leaves "tapped" out;
+//   - the tap mark is not drawn: no `<TapMark` in Board.tsx, or no `.bf-tap`
+//     rule placed by `--tap-left` / `--tap-top` (never the middle's 50%);
+//   - the gold TAP corner sign comes back on the table: Board.tsx draws the
+//     table card's `<PaySign tone={k.act.pay.tone} />` without leaving the
+//     "tap" tone out.
 //
 // The unit tests (fixes0178, fixes0193 and the rest) hold what is drawn;
 // this scan holds the source, so a new sigil, rim or style sheet rule meets
@@ -65,7 +74,7 @@ export const RIMS = Object.freeze({
     block: ["block", "block"],
     tapped: ["grey62", "grey-62"],
 });
-/** The rims each group may wear ("null" is the middle strip). */
+/** The rims each group may wear ("null" is the state sigils: the middle strip's and, spec 0211, the tap mark). */
 export const GROUP_RIMS = Object.freeze({
     2: ["ice"],
     3: ["violet"],
@@ -83,7 +92,7 @@ const SIGIL_FILES = [
 ];
 /** A style rule about a sigil: the card sigil, its tile, its rim, its note, a player sigil. */
 const SIGIL_SELECTOR =
-    /\.(?:bf-mark\b|bf-tile\b|bf-tile-|bf-rim-|bf-sigil\b|bf-sigil-|bf-gl\b|bf-gl-|bf-strip\b|bf-badge-more\b|gs-psigil\b|gs-psigil-|gs-sigil-key)/;
+    /\.(?:bf-mark\b|bf-tile\b|bf-tile-|bf-rim-|bf-sigil\b|bf-sigil-|bf-gl\b|bf-gl-|bf-strip\b|bf-tap\b|bf-badge-more\b|gs-psigil\b|gs-psigil-|gs-sigil-key)/;
 const GOLD_OR_THEIRS = /\bCOLOUR\.(?:gold|theirs)\w*|--c-(?:gold|theirs)[\w-]*/;
 const STATE_WORDS =
     "ATTACKING|BLOCKING|BLOCKED|TAPPED|UNTAPPED|TARGET|TARGETED|CHOSEN|GOADED|DETAINED|EXERTED|BORROWED|MONSTROUS|RENOWNED|SUSPECTED|SADDLED|SICK|PHASED|FACE DOWN|ATTACKS|BLOCKS";
@@ -420,6 +429,62 @@ export function checkCode(file, text) {
     return faults;
 }
 
+/**
+ * Spec 0211 (Decision 85) -- one tap mark on the top-left corner: the middle
+ * strip never holds tapped, the tap mark is drawn and placed by its own
+ * rule, and the table has no gold TAP corner sign.
+ */
+export function checkTapMark(board, marks, sheet) {
+    const faults = [];
+    const b = stripCode(board.text);
+    const strip = /<StateStrip marks=\{(\w+)\}/.exec(b);
+    const made = strip
+        ? new RegExp(`const ${strip[1]}\\s*=\\s*(\\w+)\\(`).exec(b)
+        : null;
+    if (!strip || !made || made[1] !== "middleSigils")
+        faults.push({
+            file: board.file,
+            line: strip ? lineOf(b, strip.index) : 1,
+            why: "the middle strip is not drawn from middleSigils(...): tapped is the corner's tap mark (Decision 85)",
+        });
+    const m = stripCode(marks.text);
+    const fn = /export function middleSigils\([\s\S]*?\n\}(?=\r?\n|$)/.exec(m);
+    if (!fn || !/!==\s*"tapped"/.test(fn[0]))
+        faults.push({
+            file: marks.file,
+            line: fn ? lineOf(m, fn.index) : 1,
+            why: "middleSigils does not leave \"tapped\" out of the middle strip (Decision 85)",
+        });
+    if (!/<TapMark\b/.test(b))
+        faults.push({
+            file: board.file,
+            line: 1,
+            why: "no <TapMark>: a tapped card wears the one tap mark on its top-left corner (Decision 85)",
+        });
+    for (const pay of b.matchAll(/<PaySign tone=\{k\.act\.pay\.tone\} \/>/g)) {
+        const before = b.slice(Math.max(0, pay.index - 200), pay.index);
+        if (!/k\.act\.pay\.tone !== "tap"/.test(before))
+            faults.push({
+                file: board.file,
+                line: lineOf(b, pay.index),
+                why: "the table's pay sign does not leave the TAP tone out: the gold TAP corner badge is gone (Decision 85)",
+            });
+    }
+    const tap = cssRules(sheet.text).find((r) => r.selector === ".bf-tap");
+    if (
+        !tap ||
+        !/left:\s*calc\(var\(--card-h\)\s*\*\s*var\(--tap-left/.test(tap.body) ||
+        !/top:\s*calc\(var\(--card-h\)\s*\*\s*var\(--tap-top/.test(tap.body) ||
+        /top:\s*50%/.test(tap.body)
+    )
+        faults.push({
+            file: sheet.file,
+            line: tap ? tap.line : 1,
+            why: "no `.bf-tap` rule placing the tap mark at --tap-left / --tap-top (the top-left corner, Decision 85)",
+        });
+    return faults;
+}
+
 // --- over the repository ------------------------------------------------------
 
 function* files(dir) {
@@ -464,6 +529,16 @@ export function checkRepo() {
         faults.push(
             ...checkSigilFile(rel(join(BATTLEFIELD, name)), read(name)),
         );
+    faults.push(
+        ...checkTapMark(
+            { file: rel(join(BATTLEFIELD, "Board.tsx")), text: read("Board.tsx") },
+            { file: rel(join(BATTLEFIELD, "marks.tsx")), text: read("marks.tsx") },
+            {
+                file: rel(join(BATTLEFIELD, "battlefield.css")),
+                text: read("battlefield.css"),
+            },
+        ),
+    );
     for (const p of files(BATTLEFIELD)) {
         const text = readFileSync(p, "utf8");
         if (p.endsWith(".css")) faults.push(...checkSheet(rel(p), text));
@@ -738,6 +813,56 @@ function selfTest() {
         ),
         0,
         "--sigil-h from sigilH",
+    );
+    // Spec 0211 -- one tap mark.
+    const tapCase = (board, marks, css) =>
+        checkTapMark(
+            { file: "Board.tsx", text: board },
+            { file: "marks.tsx", text: marks },
+            { file: "battlefield.css", text: css },
+        );
+    const boardText = read("Board.tsx");
+    const marksText = read("marks.tsx");
+    expect(tapCase(boardText, marksText, sheet), 0, "the tap mark as it is");
+    expect(
+        tapCase(
+            boardText.replace("const strip = middleSigils(lead);", "const strip = stripSigils(lead);"),
+            marksText,
+            sheet,
+        ),
+        1,
+        "the strip drawn with tapped in it",
+    );
+    expect(
+        tapCase(boardText, marksText.replace('m.sigil !== "tapped"', 'm.sigil !== "none"'), sheet),
+        1,
+        "middleSigils keeping tapped",
+    );
+    expect(
+        tapCase(boardText.replace(/<TapMark\b/g, "<Nothing"), marksText, sheet),
+        1,
+        "no tap mark drawn",
+    );
+    expect(
+        tapCase(
+            boardText.replace('k.act.pay && k.act.pay.tone !== "tap" &&', "k.act.pay &&"),
+            marksText,
+            sheet,
+        ),
+        1,
+        "the gold TAP corner sign back",
+    );
+    expect(
+        tapCase(
+            boardText,
+            marksText,
+            sheet.replace(
+                "top: calc(var(--card-h) * var(--tap-top, -0.038));",
+                "top: 50%;",
+            ),
+        ),
+        1,
+        "the tap mark back in the middle",
     );
     const live = checkRepo();
     if (live.length > 0) {

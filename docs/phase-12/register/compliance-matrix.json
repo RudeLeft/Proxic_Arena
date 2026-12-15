@@ -2017,14 +2017,40 @@
       "id": "sigil-state-strip",
       "family": "sigils",
       "meets": "yes",
-      "checked": "2026-12-13",
+      "checked": "2026-12-15",
       "tests": [
         "frontend/src/battlefield/fixes0178.test.tsx",
-        "frontend/e2e/match-sigils.spec.ts"
+        "frontend/e2e/match-sigils.spec.ts",
+        "frontend/src/battlefield/fixes0211.test.tsx"
       ],
       "standard": "Standard 6 items 2-4, 8",
-      "decisions": "Decision 51",
-      "spec": "specs 0178, 0193"
+      "decisions": "Decisions 51, 85",
+      "spec": "specs 0178, 0193, 0211"
+    },
+    {
+      "id": "sigil-tap-mark",
+      "family": "sigils",
+      "meets": "yes",
+      "checked": "2026-12-15",
+      "tests": [
+        "frontend/src/battlefield/fixes0211.test.tsx",
+        "frontend/src/battlefield/fixes0183screen.test.tsx"
+      ],
+      "standard": "Standard 6 items 2-4, 8",
+      "decisions": "Decisions 51, 85",
+      "spec": "spec 0211"
+    },
+    {
+      "id": "sigil-tap-mark-gem",
+      "family": "sigils",
+      "meets": "yes",
+      "checked": "2026-12-15",
+      "tests": [
+        "frontend/src/battlefield/fixes0211.test.tsx"
+      ],
+      "standard": "Standard 4 item 2; Standard 6 items 2-4, 8",
+      "decisions": "Decisions 36, 85",
+      "spec": "spec 0211"
     },
     {
       "id": "sigil-haste-now",
@@ -2146,13 +2172,14 @@
       "id": "marks-pay-signs",
       "family": "card-marks",
       "meets": "yes",
-      "checked": "2026-12-13",
+      "checked": "2026-12-15",
       "tests": [
-        "frontend/src/battlefield/fixes0070.test.tsx"
+        "frontend/src/battlefield/fixes0070.test.tsx",
+        "frontend/src/battlefield/fixes0211.test.tsx"
       ],
       "standard": "Standard 4 items 2, 4; Standard 6 items 4-5",
-      "decisions": "Decisions 36, 38, 50",
-      "spec": "spec 0070"
+      "decisions": "Decisions 36, 38, 50, 85",
+      "spec": "specs 0070, 0211"
     },
     {
       "id": "marks-seen-sign",
@@ -2172,14 +2199,15 @@
       "id": "marks-pay-on-card",
       "family": "card-marks",
       "meets": "yes",
-      "checked": "2026-12-13",
+      "checked": "2026-12-15",
       "tests": [
         "frontend/src/battlefield/fixes0070.test.tsx",
-        "frontend/src/battlefield/fixes0071.test.tsx"
+        "frontend/src/battlefield/fixes0071.test.tsx",
+        "frontend/src/battlefield/fixes0211.test.tsx"
       ],
       "standard": "Standard 4 items 2, 4; Standard 6 items 4-5",
-      "decisions": "Decisions 36, 38, 50",
-      "spec": "spec 0070"
+      "decisions": "Decisions 36, 38, 50, 85",
+      "spec": "specs 0070, 0211"
     },
     {
       "id": "marks-choosable",

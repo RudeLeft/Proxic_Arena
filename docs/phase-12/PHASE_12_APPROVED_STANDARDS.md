@@ -252,8 +252,11 @@ Amended by Decisions 56, 64 and 65 (specs 0188, 0192, 0193).
 7. **Players** (D6): an ice shield on the plate for can't be targeted, a lock for can't lose, the crown
    as today; each plate icon explains itself when pointed at; the tray list is the key, with source and
    how long.
-8. **No words across cards** (D8a): attacking, blocking and tapped are state sigils where the word
-   was; every other state is a sigil in the left column; TARGET and CHOSEN are gold gems.
+8. **No words across cards** (D8a): attacking and blocking are state sigils where the word was;
+   every other state is a sigil in the left column; TARGET and CHOSEN are gold gems. **Tapped
+   (Decision 85, Canvas 34 A, spec 0211; was a state sigil in the middle strip):** one grey tap
+   mark on the top-left corner of every tapped card, however it was tapped, just right of the gem
+   when both are there, never over another mark; no gold TAP sign on a table card.
 9. **Blocks** (D8b): blockers line up with their attacker. **The blue tether (Decision 56, Canvas 14
    A, spec 0188; was "a blue clasp ties each pair, forked for two blockers"):** a short blue line from
    the foot of each blocker curving to its attacker, the lines of one fight meeting at one small blue

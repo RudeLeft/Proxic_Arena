@@ -587,18 +587,40 @@ const SIGILS_FAMILY: EntryDef[] = [
   {
     id: "sigil-state-strip",
     name: "The state strip",
-    what: "Attacking, blocking and tapped, side by side across the middle of the card.",
+    what: "Attacking or blocking across the middle of the card (tapped is the tap mark on the top-left corner since spec 0211).",
     file: "battlefield/SigilParts.tsx",
     component: "<StateStrip>",
-    example: "attacking + tapped",
+    example: "attacking",
     same: true,
     draw: (ctx) => (
       <Felt>
         <span className="ct-card-box" style={{ height: ctx.cardH, width: ctx.cardH * 0.7143 }}>
-          <StateStrip marks={[markOf("attacking"), markOf("tapped")]} h={sigilH(ctx.cardH)} />
+          <StateStrip marks={[markOf("attacking")]} h={sigilH(ctx.cardH)} />
         </span>
       </Felt>
     ),
+  },
+  {
+    id: "sigil-tap-mark",
+    name: "The tap mark",
+    what: "Spec 0211 (Decision 85): every tapped card, however it was tapped, wears the grey tapped sigil on its top-left corner; the name starts after it.",
+    file: "battlefield/SigilParts.tsx",
+    component: "<TapMark> (through Board)",
+    example: "a tapped creature",
+    draw: () => oneCard({ tapped: true }),
+  },
+  {
+    id: "sigil-tap-mark-gem",
+    name: "The tap mark beside a gem",
+    what: "A tapped card that is also picked: the gem keeps the corner and the tap mark stands just right of it, never on top.",
+    file: "battlefield/SigilParts.tsx",
+    component: "<TapMark gem> (through Board gems)",
+    example: "a tapped creature chosen first as a target",
+    draw: () =>
+      oneCard(
+        { tapped: true },
+        { gems: new Map([["card:101", 1]]), chosenTargets: new Set(["card:101"]) },
+      ),
   },
   {
     id: "sigil-haste-now",
@@ -735,7 +757,7 @@ const MARKS: EntryDef[] = [
   {
     id: "marks-pay-signs",
     name: "Pay signs",
-    what: "A cost's corner sign in its colour: tap, untap, sacrifice, exile, hand, library, discard, reveal.",
+    what: "A cost's corner sign in its colour: tap, untap, sacrifice, exile, hand, library, discard, reveal. On the table a card tapped to pay wears no tap sign since spec 0211 (its gold edge and the tap mark); the tap sign stays in windows.",
     file: "battlefield/PaySign.tsx",
     component: "<PaySign>",
     example: "every tone",
@@ -770,13 +792,13 @@ const MARKS: EntryDef[] = [
   {
     id: "marks-pay-on-card",
     name: "A pay sign on its card",
-    what: "A card picked to pay a cost: the sign at its top right and a thin outline.",
+    what: "A card picked to pay a cost: the sign at its top right and a thin outline. Tapped to pay (spec 0211): no sign, the gold edge and the tap mark.",
     file: "battlefield/Board.tsx",
     component: "<Board payPicks>",
     example: "tapped to pay",
     draw: () =>
       oneCard(
-        {},
+        { tapped: true },
         {
           payPicks: new Map([
             ["card:101", { word: "Tap", tone: "tap", lean: false, actionId: "pay:1", mana: true }],

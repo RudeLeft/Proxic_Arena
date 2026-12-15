@@ -10,9 +10,11 @@
 //     pop-out layer's portal (Standard 1: over cards and arrows, under
 //     windows). It replaces the one browser tooltip for the whole column. It
 //     never takes the pointer.
-//   - `StateStrip`: attacking, blocking and tapped as state sigils where the
-//     words were, side by side when two apply (Decision 51 D8a): no word is
-//     written across a card's picture.
+//   - `StateStrip`: attacking and blocking as state sigils where the words
+//     were (Decision 51 D8a): no word is written across a card's picture.
+//     Tapped stood beside them until spec 0211 (Decision 85).
+//   - `TapMark`: spec 0211 (Decision 85, Canvas 34 A) -- the one tap mark,
+//     the grey tapped sigil on the card's top-left corner (`tapPlace`).
 //   - `HasteSigil`: haste only on the turn it matters, where the zZz would
 //     be (Decision 49 D1 (ii)).
 //   - Spec 0182 (Decision 50 D3): a given sigil wears a plain "+" corner (a
@@ -69,6 +71,45 @@ export function stripPlace(n: number, h: number): { left: number; clears: boolea
   if (centred >= want - 1e-9) return { left: centred, clears: true };
   if (want + w <= CARD_W - COLUMN_LEFT + 1e-9) return { left: want, clears: true };
   return { left: centred, clears: false };
+}
+
+/**
+ * Spec 0211 (Phase 12 Decision 85, Canvas 34 A) -- the ONE tap mark: the grey
+ * tapped sigil on the card's top-left corner (was the middle strip), however
+ * the card was tapped. The owner's condition: it never covers another sigil
+ * or icon, nor the card's name. So it stands inside the name bar's band (its
+ * foot on the bar's foot, poking at most TAP_POKE above the card), its left
+ * edge on the left column's; the name starts after it (`nameClear`); and
+ * where a pick gem holds the corner it stands just right of the gem. Every
+ * box here is in card heights from the card's top-left corner, the numbers
+ * the style sheets use (battlefield.css `.bf-tap`, `.bf-bar`; game.css
+ * `.bf-gem`), held by fixes0211.test.tsx.
+ */
+/** The name bar's height (battlefield.css .bf-bar). */
+export const NAME_BAR_H = 0.132;
+/** The pick gem's box (game.css .bf-gem): its left and top, and its side. */
+export const GEM_AT = -0.12;
+export const GEM_SIZE = 0.34;
+/** Between the tap mark and what it stands beside (the gem; the name after it). */
+export const TAP_GAP = 0.02;
+/**
+ * The most the tap mark rises above the card: clear of the target pointer
+ * (its foot 0.078 of the card above it, at most 160 px of card) and, tilted,
+ * of the size on the bottom bar of a card in the line above. On a card under
+ * 116 px the 20 px sigil is taller than the bar and this much above it: on
+ * the smallest card drawn (90 px, 1920x947 Compact) its foot stays above the
+ * zZz, the pile's count and the column (fixes0211.test.tsx F-0211-B).
+ */
+export const TAP_POKE = 0.068;
+
+/** Where the tap mark stands on a card whose sigils are [h] of its height, with or without a gem. */
+export function tapPlace(
+  h: number,
+  gem: boolean,
+): { left: number; top: number; size: number; nameClear: number } {
+  const left = gem ? GEM_AT + GEM_SIZE + TAP_GAP : COLUMN_LEFT;
+  const top = Math.max(NAME_BAR_H - h, -TAP_POKE);
+  return { left, top, size: h, nameClear: left + h + TAP_GAP };
 }
 
 /** The older class each sigil kept from the spec that first drew it (tests and motion find them). */
@@ -313,8 +354,9 @@ export function SigilNote({ anchor, note }: { anchor: HTMLElement; note: NoteTex
 }
 
 /**
- * The middle strip: attacking, blocking and tapped, side by side, where the
- * words were. [h] is the sigils' share of the card's height (`sigilH`).
+ * The middle strip: attacking or blocking, where the words were (tapped is
+ * the corner's tap mark since spec 0211). [h] is the sigils' share of the
+ * card's height (`sigilH`).
  */
 export function StateStrip({ marks, h }: { marks: readonly CardMark[]; h: number }) {
   const { pointed, on } = useSigilPointing();
@@ -334,6 +376,53 @@ export function StateStrip({ marks, h }: { marks: readonly CardMark[]; h: number
           <Sigil mark={m} />
         </span>
       ))}
+      {pointed && <SigilNote anchor={pointed.el} note={pointed.note} />}
+    </span>
+  );
+}
+
+/** Spec 0211 -- the tapped sigil, as the tap mark wears it. */
+export const TAPPED_MARK: CardMark = {
+  key: "tapped",
+  sigil: "tapped",
+  words: SIGILS.tapped.name,
+  meaning: SIGILS.tapped.meaning,
+};
+
+/**
+ * Spec 0211 (Decision 85) -- the tap mark on a tapped card's top-left corner
+ * (tapPlace), just right of the gem when one is there. It stands beside the
+ * card (the card clips its edge, as the gem's), so a click or a right click
+ * on it is the card's own (spec 0183's take-back works through it); pointing
+ * at it shows its note.
+ */
+export function TapMark({
+  h,
+  gem,
+  onClick,
+  onContextMenu,
+}: {
+  h: number;
+  gem: boolean;
+  onClick?: (() => void) | undefined;
+  onContextMenu?: ((event: { preventDefault: () => void }) => void) | undefined;
+}) {
+  const { pointed, on } = useSigilPointing();
+  const at = tapPlace(h, gem);
+  return (
+    <span
+      className="bf-tap"
+      data-tap-at={gem ? "after-gem" : "corner"}
+      style={{
+        ["--sigil-h" as string]: h.toFixed(4),
+        ["--tap-left" as string]: at.left.toFixed(4),
+        ["--tap-top" as string]: at.top.toFixed(4),
+      }}
+      onClick={onClick}
+      onContextMenu={onContextMenu}
+      {...on(noteOf(TAPPED_MARK))}
+    >
+      <Sigil mark={TAPPED_MARK} />
       {pointed && <SigilNote anchor={pointed.el} note={pointed.note} />}
     </span>
   );

@@ -13,8 +13,9 @@
 // F-0178-D  size: 0.17 of the card (23 px on Normal), never under 20 px.
 // F-0178-E  too many fold into one "+N" at the top: more abilities first,
 //           then what it is, combat, counters, can't / must; protection last.
-// F-0178-F  the middle strip: attacking, blocking and tapped as sigils, side
-//           by side; no word across a card (no TAPPED, no TARGET).
+// F-0178-F  the middle strip: attacking or blocking as sigils (tapped is the
+//           corner's tap mark since spec 0211, Decision 85); no word across
+//           a card (no TAPPED, no TARGET).
 // F-0178-G  haste only on the turn it matters, where the zZz would be.
 // F-0178-H  pointing at a sigil: its own note (picture, name, one line), in
 //           the pop-out layer, beside it; "+N" lists what folded.
@@ -35,7 +36,7 @@ import {
   FOLD_RANK,
   MARK_H,
 } from "./CardBadges";
-import { cardMarks, columnSigils, keywordSigil, stripSigils } from "./marks";
+import { cardMarks, columnSigils, keywordSigil, middleSigils, stripSigils } from "./marks";
 import { PickGem } from "./PickGem";
 import {
   CARD_W,
@@ -415,7 +416,8 @@ describe("F-0178-E · too many fold into one '+N' at the top", () => {
     });
     for (const drawnH of [137, 102]) {
       const h = sigilH(drawnH);
-      // The strip makes way: two sigils, moved right of a sigil-wide column.
+      // The strip makes way: two sigils, moved right of a sigil-wide column
+      // (stripPlace's rule; since spec 0211 the strip holds one, below).
       const at = stripPlace(2, h);
       expect(at.clears).toBe(true);
       expect(at.left).toBeGreaterThanOrEqual(COLUMN_LEFT + h + STRIP_CLEAR - 1e-9);
@@ -424,7 +426,7 @@ describe("F-0178-E · too many fold into one '+N' at the top", () => {
         <CardBadges
           card={hawk}
           pile={false}
-          room={{ ...room, state: true, stripN: stripSigils(hawk).length }}
+          room={{ ...room, state: true, stripN: middleSigils(hawk).length }}
           drawnH={drawnH}
         />,
       );
@@ -436,13 +438,15 @@ describe("F-0178-E · too many fold into one '+N' at the top", () => {
       expect(view.container.querySelector(".bf-badge-more")).toBeNull();
       view.unmount();
     }
-    // On the board: the strip stands where stripPlace says, the column shows all three.
+    // On the board: the strip stands where stripPlace says, the column shows
+    // all three; tapped is the corner's tap mark (spec 0211).
     const board = draw([hawk]);
     const strip = board.querySelector<HTMLElement>(".bf-strip")!;
-    expect(strip.dataset["strip"]).toBe("attacking tapped");
+    expect(strip.dataset["strip"]).toBe("attacking");
+    expect(board.querySelector(".bf-tap [data-sigil='tapped']")).toBeTruthy();
     const drawn = Number(strip.style.getPropertyValue("--sigil-h"));
     expect(Number(strip.style.getPropertyValue("--strip-left"))).toBeCloseTo(
-      stripPlace(2, drawn).left,
+      stripPlace(1, drawn).left,
       3,
     );
     expect(cardOf(board, hawk.id).querySelectorAll(".bf-badges [data-sigil]")).toHaveLength(3);
@@ -454,7 +458,7 @@ describe("F-0178-E · too many fold into one '+N' at the top", () => {
 });
 
 describe("F-0178-F · the middle strip: state sigils, no words across a card", () => {
-  it("attacking and tapped side by side; blocking blue; tapped alone", () => {
+  it("the close-up's states: attacking and tapped; blocking blue; tapped alone", () => {
     expect(stripSigils({ attacking: true, tapped: true }).map((m) => m.sigil)).toEqual([
       "attacking",
       "tapped",
@@ -462,6 +466,11 @@ describe("F-0178-F · the middle strip: state sigils, no words across a card", (
     expect(stripSigils({ blocking: true }).map((m) => m.sigil)).toEqual(["blocking"]);
     expect(stripSigils({ tapped: true }).map((m) => m.sigil)).toEqual(["tapped"]);
     expect(stripSigils({})).toEqual([]);
+    // Spec 0211 (Decision 85): the card's middle strip never holds tapped.
+    expect(middleSigils({ attacking: true, tapped: true }).map((m) => m.sigil)).toEqual([
+      "attacking",
+    ]);
+    expect(middleSigils({ tapped: true })).toEqual([]);
   });
 
   it("on the board: no TAPPED, ATTACKING, BLOCKING or TARGET words; the strip holds the sigils", () => {
@@ -471,14 +480,17 @@ describe("F-0178-F · the middle strip: state sigils, no words across a card", (
     const c = draw([attacker, blocker, tapped]);
     expect(c.querySelector(".bf-state, .bf-zone")).toBeNull();
     const strip = (id: string) =>
-      cardOf(c, id).querySelector<HTMLElement>(".bf-strip")!.dataset.strip;
-    expect(strip(attacker.id)).toBe("attacking tapped");
+      cardOf(c, id).querySelector<HTMLElement>(".bf-strip")?.dataset.strip;
+    expect(strip(attacker.id)).toBe("attacking");
     expect(strip(blocker.id)).toBe("blocking");
-    expect(strip(tapped.id)).toBe("tapped");
-    for (const id of [attacker.id, blocker.id, tapped.id]) {
+    // Spec 0211 (Decision 85): tapped is the corner's tap mark, no strip.
+    expect(strip(tapped.id)).toBeUndefined();
+    for (const id of [attacker.id, blocker.id]) {
       const words = cardOf(c, id).querySelector(".bf-strip")!.textContent;
       expect(words).toBe("");
     }
+    for (const id of [attacker.id, tapped.id])
+      expect(cardOf(c, id).parentElement!.querySelector(".bf-tap")!.textContent).toBe("");
   });
 });
 

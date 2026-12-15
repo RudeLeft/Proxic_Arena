@@ -20,6 +20,7 @@ import {
   SigilNote,
   sigilH,
   stripPlace,
+  tapPlace,
   useSigilPointing,
   type NoteText,
 } from "./SigilParts";
@@ -321,6 +322,21 @@ export function badgeRoof(drawnH: number | undefined): number {
   if (drawnH === undefined || !(drawnH > 0)) return BADGE_ROOF;
   return Math.min(BADGE_ROOF, 1 - 0.132 - 2 / drawnH);
 }
+/**
+ * Spec 0211 (Decision 85) -- the roof on a tapped card drawn [drawnH] px
+ * tall: below the tap mark's foot (SigilParts.tapPlace). On a card 100 px
+ * and taller that foot is on the name bar's, so badgeRoof already keeps
+ * below it; on a smaller one (90 px, 1920x947 Compact) the 20 px sigil
+ * reaches up to 2 px lower, and the column's top steps down with it.
+ */
+export function tapRoof(drawnH: number | undefined): number {
+  if (drawnH === undefined || !(drawnH > 0)) return 1;
+  const h = sigilH(drawnH);
+  const at = tapPlace(h, false);
+  // The column stands in the padding box (1 px border): its top in the
+  // card's box is drawnH - 1 - roof * drawnH.
+  return 1 - 1 / drawnH - (at.top + h);
+}
 /** Below a pile's x N (top 0.155, about 0.12 tall at the smallest card). */
 export const BADGE_ROOF_PILE = 0.72;
 /** Spec 0178 -- the middle strip, centred: a sigil's height (badges keep BADGE_GAP above). */
@@ -355,6 +371,8 @@ export interface BadgeRoom {
   zzz: boolean;
   /** A sector or sprocket word (none since spec 0178). */
   zone?: boolean;
+  /** Spec 0211 -- tapped: the column's top keeps below the tap mark (tapRoof). */
+  tapped?: boolean;
   /** The sigils' share of the card's height (sigilH), for the middle strip's band. */
   sigilH?: number;
   /** The column's top on this card (badgeRoof); BADGE_ROOF when not known. */
@@ -549,7 +567,11 @@ function CardBadgesView({
   const sigils = sortMarks([...now, ...ending.map((g) => g.mark)]);
   if (kinds.length === 0 && sigils.length === 0) return null;
   const h = sigilH(drawnH);
-  const place: BadgeRoom = { ...room, sigilH: h, roof: badgeRoof(drawnH) };
+  const place: BadgeRoom = {
+    ...room,
+    sigilH: h,
+    roof: Math.min(badgeRoof(drawnH), room.tapped ? tapRoof(drawnH) : 1),
+  };
   const counterWordsOf = (c: Counter) =>
     counterWords({ name: card.name, counters: [c], counterFrom: card.counterFrom }, pile).join(
       ". ",
