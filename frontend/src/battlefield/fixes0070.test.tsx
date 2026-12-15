@@ -335,7 +335,13 @@ describe("every card-by-card cost shows its word (F-0070-C)", () => {
         picked: [{ objectId: "card:1", actionId: "x", label: "" }],
       },
     } as never);
-    expect(odd.get("card:1")).toEqual({ word: "PAY", tone: "other", lean: false, actionId: "x" });
+    expect(odd.get("card:1")).toEqual({
+      word: "PAY",
+      tone: "other",
+      lean: false,
+      actionId: "x",
+      mana: false,
+    });
     expect(payMarks(null).size).toBe(0);
     // Each tone has its sign (Amendment 1): a colour and an icon, no words.
     for (const tone of PAY_TONES) {

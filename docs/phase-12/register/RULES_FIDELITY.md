@@ -91,6 +91,7 @@ legal action.** Mana abilities resolve at once and do not use the stack (605.3a,
 | 0207 | Trigger text without the engine's bracketed note; the other player's report when a card specializes, flips or is turned face up | 603.2 (the trigger's own text is unchanged); 710.1 (flip cards); 708.8 (turned face up); 400.2 (no hidden card named in a cause line). Specialize is Alchemy, outside the CR: the card script is the reference | Faithful; presentation of what the engine already did |
 | 0208 | The 17 costs that ended the game now ask their question; an unsupported cost on a player's own spell or ability is taken back with a note | 601.2h and 118.3 (paying a cost; a cost that can't be paid isn't paid); 702.24a (cumulative upkeep, Jotun Grunt); 702.138a (escape, Nethergoyf); 734.1 (the take-back ends as a reversed illegal action would) | **Fixed toward the rules** (the costs); the safety net is a convenience reversal like RD-003 |
 | 0209 | AGENTS UI-013, UI-014 and ARCH-007 with their gates (`check-sigils`, `check-stack-fades`, `check-rules-fidelity`) | Presentation only (rules and checks for the code and the registers; no game change) | Faithful |
+| 0210 | No numbered gem on a card tapped to pay mana (spec 0183's call kept while the answer travels and after the payment) | Presentation only | Faithful |
 
 ## Summary
 

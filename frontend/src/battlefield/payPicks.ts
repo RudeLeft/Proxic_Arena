@@ -20,6 +20,14 @@ export interface PayMark {
   lean: boolean;
   /** The answer that un-picks it ("unpick:card:12"). */
   actionId: string;
+  /**
+   * Spec 0210 -- picked for a mana payment (a land, mana rock or mana
+   * creature tapped while "Pay the mana" is asked). Spec 0183's call: such a
+   * card wears its TAP sign and never a numbered gem. Kept on the mark, so
+   * it holds while the answer travels and through PAY_HOLD_MS, when there is
+   * no question left to read it from.
+   */
+  mana: boolean;
 }
 
 /** The Ribbon's colours (game.css `bf-pay-<tone>`), by what the cost does. */
@@ -48,12 +56,22 @@ export function payMarks(decision: Decision | null | undefined): ReadonlyMap<str
   const picking = decision?.picking;
   if (!picking || picking.picked.length === 0) return NO_MARKS;
   const tone = toneOf(picking.tone);
+  const mana = paysMana(decision);
   return new Map(
     picking.picked.map((p) => [
       p.objectId,
-      { word: picking.word, tone, lean: picking.lean, actionId: p.actionId },
+      { word: picking.word, tone, lean: picking.lean, actionId: p.actionId, mana },
     ]),
   );
+}
+
+/**
+ * Spec 0210 -- whether [decision] is the mana payment ("Pay the mana"). Only
+ * that question: Convoke, Improvise and Waterbend picks are their own
+ * question and keep their gems (the owner has not decided them).
+ */
+export function paysMana(decision: Decision | null | undefined): boolean {
+  return decision?.kind === "applyManaToCost";
 }
 
 /** What a screen reader hears on a picked card. */
@@ -70,11 +88,15 @@ export function payWords(mark: PayMark): string {
  */
 export const PAY_HOLD_MS = 1500; // not paced: a wait (spec 0106)
 
-/** The marks with [objectId] picked for the cost [picking] describes. */
+/**
+ * The marks with [objectId] picked for the cost [picking] describes; [mana]
+ * when the question answered is the mana payment (spec 0210, `paysMana`).
+ */
 export function withPick(
   marks: ReadonlyMap<string, PayMark>,
   picking: NonNullable<Decision["picking"]>,
   objectId: string,
+  mana: boolean,
 ): ReadonlyMap<string, PayMark> {
   const out = new Map(marks);
   out.set(objectId, {
@@ -82,6 +104,7 @@ export function withPick(
     tone: toneOf(picking.tone),
     lean: picking.lean,
     actionId: `unpick:${objectId}`,
+    mana,
   });
   return out;
 }

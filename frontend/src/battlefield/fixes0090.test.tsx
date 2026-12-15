@@ -223,6 +223,7 @@ describe("F-0090-B · the glow is a soft layer whose opacity alone animates", ()
       tone: "tap",
       lean: true,
       actionId: "unpick:card:3",
+      mana: false,
     };
     const view = render(
       draw([bears, lions, giant], {

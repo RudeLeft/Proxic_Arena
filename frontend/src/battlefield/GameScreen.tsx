@@ -102,7 +102,15 @@ import { sameProps } from "./sameProps";
 import { preparedMarkBox } from "./copies";
 import { clickOn, PRIORITY_KIND, questionOf, type Question } from "./interaction";
 import { DISCARD_KIND, discardCount, discardWords, togglePick } from "./discard";
-import { NO_MARKS, PAY_HOLD_MS, payMarks, withPick, withoutPick, type PayMark } from "./payPicks";
+import {
+  NO_MARKS,
+  PAY_HOLD_MS,
+  payMarks,
+  paysMana,
+  withPick,
+  withoutPick,
+  type PayMark,
+} from "./payPicks";
 import { GemTone, PickGem } from "./PickGem";
 import { DealWindow } from "./DealWindow";
 import {
@@ -2073,19 +2081,20 @@ export function GameScreen({
   // and the cards picked to discard, numbered in the order chosen. Spec 0176
   // (Standard 4 item 2) -- and the attackers or blockers selected, not yet
   // sent (combat keeps its own gold ring; Board draws no gold edge on them).
-  const payingMana = decision?.kind === "applyManaToCost";
   const gems = useMemo(
     () =>
       // Spec 0177 -- while damage is dealt, the gems are its points (orange).
       // Spec 0183 -- lands tapped for mana (TAP, a click takes one back) are not numbered.
+      // Spec 0210 -- read from each mark, not the question on screen: the held
+      // marks keep it while the answer travels and after the payment ends.
       dealGems ??
       gemNumbers([
         ...chosenTargets,
-        ...(payingMana ? [] : payPicks.keys()),
+        ...[...payPicks].filter(([, mark]) => !mark.mana).map(([id]) => id),
         ...discardPick,
         ...marked,
       ]),
-    [dealGems, chosenTargets, payPicks, payingMana, discardPick, marked],
+    [dealGems, chosenTargets, payPicks, discardPick, marked],
   );
   const discardButton =
     discarding && board && !answeredForYou
@@ -2222,7 +2231,7 @@ export function GameScreen({
         // Spec 0070: the card picked is marked at once, before the game asks again.
         const pickedId = decision?.options.find((o) => o.actionId === result.actionId)?.objectId;
         if (decision?.picking && pickedId) {
-          setHeldPicks(withPick(payPicks, decision.picking, pickedId));
+          setHeldPicks(withPick(payPicks, decision.picking, pickedId, paysMana(decision)));
         }
         answer(result.actionId);
         return;

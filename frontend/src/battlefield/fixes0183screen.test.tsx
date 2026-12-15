@@ -7,6 +7,8 @@
 //           sends its take-back ("unpick:card:N"), never a payment.
 // F-0183-D  a "Choose one" with ONE legal mode lists it as a button.
 // F-0183-E  the Cancel's whole sentence is on the act button (fix b).
+// F-0183-C2 (spec 0210) no land paying mana is numbered after the receipt
+//           either: not at once, not 1000 ms later (the 1.5 s hold).
 
 import { act, fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -219,6 +221,45 @@ describe("F-0183-C · a land tapped for the payment is taken back by a click", (
     ask(paying);
     expect(c.textContent).not.toMatch(/Done with/);
     expect(cardOf(c, "card:4").getAttribute("data-gem")).toBeNull();
+  });
+});
+
+describe("F-0183-C2 · spec 0210: no numbered gem on lands while the answer travels", () => {
+  const gemmed = (c: HTMLElement) =>
+    ["card:4", "card:5", "card:6"].filter((id) => cardOf(c, id).getAttribute("data-gem") !== null);
+
+  it("a land clicked, the receipt in: no land has a gem, at once and 1000 ms later", () => {
+    const c = open();
+    send(board());
+    ask(paying);
+    fireEvent.click(cardOf(c, "card:5"));
+    expect(socket.answers).toEqual(["mana:card:5"]);
+    expect(gemmed(c)).toEqual([]);
+    // The server's receipt clears the question until the next one comes.
+    act(() =>
+      socket.onState!((previous) =>
+        reduceMatch(previous, { type: "DECISION_ACCEPTED", decisionId }),
+      ),
+    );
+    // The TAP signs are still held (spec 0070), so the check is not empty for lack of marks.
+    expect(cardOf(c, "card:4").className).toContain("bf-pay-tap");
+    expect(cardOf(c, "card:5").className).toContain("bf-pay-tap");
+    expect(gemmed(c)).toEqual([]);
+    act(() => {
+      vi.advanceTimersByTime(1000);
+    });
+    expect(gemmed(c)).toEqual([]);
+  });
+
+  it("a cost picked by its own question (Convoke) still numbers its picks", () => {
+    const c = open();
+    send(board());
+    ask({
+      ...paying,
+      kind: "chooseCardsForConvokeOrImprovise",
+      prompt: "Choose creatures to tap for convoke.",
+    });
+    expect(cardOf(c, "card:4").getAttribute("data-gem")).toBe("1");
   });
 });
 

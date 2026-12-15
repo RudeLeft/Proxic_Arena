@@ -14,6 +14,8 @@
 //    symbol goes dark (the symbols count back down). The Cancel's 0176
 //    sentence ("What you tapped untaps...") is whole while a land is tapped.
 // 4. The host pays with two Mountains: the Goblin dies.
+// Spec 0210: no Mountain paying mana ever wears a numbered gem -- counted at
+// once after every payment click, and once Abrade has resolved.
 //
 // Every wait is on a state, never an animation's length. The deck is
 // protocol/fixtures/stack-hand-off-deck. CI builds it; locally:
@@ -116,6 +118,9 @@ const cancelFit = (page: Page) =>
     });
 const paidPips = (page: Page) => page.locator(".gs-cast-cost .gs-cast-pip-paid").count();
 const cardById = (page: Page, id: string) => page.locator(`button.bf-card[data-object-id="${id}"]`);
+/** Spec 0210 -- the host's cards wearing a numbered gem. */
+const gemsOnMine = (page: Page) =>
+  page.locator('button.bf-card[data-controller="viewer"][data-gem]').count();
 
 test("take back one Mountain tapped for Abrade; every mode a button; Cancel says it all", async ({
   browser,
@@ -139,6 +144,7 @@ test("take back one Mountain tapped for Abrade; every mode a button; Cancel says
     wrong: null as null | string,
     tapped: null as null | { sign: string | null; pips: number; fit: Fit },
     back: null as null | { tapped: string | null; sign: string | null; pips: number },
+    gems: 0,
     done: false,
   };
   try {
@@ -212,6 +218,7 @@ test("take back one Mountain tapped for Abrade; every mode a button; Cancel says
               st.wrong = id;
               const wrong = cardById(host, id);
               await expect(wrong).toHaveAttribute("data-pay-picked", "TAP", { timeout: 15_000 });
+              st.gems = Math.max(st.gems, await gemsOnMine(host));
               await still(host);
               st.tapped = {
                 sign: await wrong.getAttribute("data-pay-picked"),
@@ -236,7 +243,8 @@ test("take back one Mountain tapped for Abrade; every mode a button; Cancel says
             continue;
           }
           if ((await land.count()) > 0) {
-            await realClickIf(page, land.first(), PAYING);
+            if ((await realClickIf(page, land.first(), PAYING)) && isHost)
+              st.gems = Math.max(st.gems, await gemsOnMine(host));
             continue;
           }
         }
@@ -244,6 +252,7 @@ test("take back one Mountain tapped for Abrade; every mode a button; Cancel says
         // --- the end: Abrade resolved, the Goblin gone.
         if (st.back && (await stackCount(host)) === 0) {
           if ((await onBoard(host, "opponent", /Raging Goblin/).count()) === 0) {
+            st.gems = Math.max(st.gems, await gemsOnMine(host));
             await still(host);
             await host.screenshot({ path: join(SHOTS, "0183-4-abrade-resolved.png") });
             st.done = true;
@@ -316,6 +325,8 @@ test("take back one Mountain tapped for Abrade; every mode a button; Cancel says
     expect(st.back!.pips, "the symbols count back down").toBe(0);
     // 4. Paid again: the Goblin dies.
     expect(st.done, "Abrade resolved: the Goblin is gone").toBe(true);
+    // Spec 0210: no numbered gem on a Mountain paying mana, during or after.
+    expect(st.gems, "no gem on the host's lands paying mana").toBe(0);
   } finally {
     console.log(`0183 game: ${JSON.stringify(st)}`);
     await host.screenshot({ path: join(SHOTS, "0183-last-host.png") }).catch(() => undefined);

@@ -779,7 +779,7 @@ const MARKS: EntryDef[] = [
         {},
         {
           payPicks: new Map([
-            ["card:101", { word: "Tap", tone: "tap", lean: false, actionId: "pay:1" }],
+            ["card:101", { word: "Tap", tone: "tap", lean: false, actionId: "pay:1", mana: true }],
           ]),
         },
       ),

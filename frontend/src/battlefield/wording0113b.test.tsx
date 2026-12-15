@@ -461,9 +461,9 @@ describe("the board's words", () => {
   });
 
   it("W1-103: a card chosen to pay", () => {
-    expect(payWords({ word: "Tap", tone: "tap", lean: true, actionId: "unpick:card:1" })).toBe(
-      "chosen to tap. Click again to take it back.",
-    );
+    expect(
+      payWords({ word: "Tap", tone: "tap", lean: true, actionId: "unpick:card:1", mana: false }),
+    ).toBe("chosen to tap. Click again to take it back.");
   });
 
   it("W1-104 and W1-107: the extra costs", () => {
