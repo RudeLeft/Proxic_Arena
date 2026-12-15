@@ -954,3 +954,13 @@ help pay a cost's mana (Convoke, Improvise, Waterbend) looks exactly like a land
 no numbered pick gem. The order of tapping means nothing and the cost still to pay shows progress. The Done
 button stays. The numbered gem (Decision 36) stays only where order or count matters: targets, sacrifice and
 discard picks, attackers and blockers being chosen, ordering windows, damage. In 1.103.0 with spec 0210.
+
+## Decision 85 — One tap mark, top-left, never over another mark
+
+**Owner, by prompt, 2026-12-15, Canvas 34 option A: "Option A works but let's make sure it doesn't cover other
+sigils or icons."** Every tapped card wears one tap mark, the grey tapped-state sigil (Decision 51 D8a), in its
+top-left corner, however it was tapped. The middle tap sign and the gold TAP pay badge (Decision 54) go. While
+paying, the card's gold edge says it is in the payment, and clicking it takes it back as before. The numbered
+pick gem stays only where order or count matters. The tap mark never covers another sigil, gem, counter, badge,
+mana symbol or the name strip; where the corner is shared (a tapped card that is also picked) it sits beside
+the gem, to its right. Spec 0211.
