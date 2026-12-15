@@ -534,6 +534,48 @@ class DeckImportTest {
         assertEquals(listOf("insectile aberration"), faces, "only the face no entry names, by its name")
     }
 
+    /**
+     * Spec 0207 (Phase 12 Decision 75, F-0207-G) -- a Specialize card's five
+     * faces, sent by the Deck Builder as pictures no line names, are kept by
+     * their names as any other face (MatchArtSpecialized0207Test shows them
+     * worn): no import change.
+     */
+    @Test
+    fun `a Specialize card's faces are kept by their names`() {
+        val withFaces = File("build/with-specialize-faces.zip")
+        val names =
+            listOf("White", "Blue", "Black", "Red", "Green").map { "Skanos, $it Dragon Vassal" }
+        java.util.zip.ZipFile(realExport).use { source ->
+            ZipOutputStream(withFaces.outputStream()).use { out ->
+                var firstImage: ByteArray? = null
+                for (entry in source.entries()) {
+                    out.putNextEntry(ZipEntry(entry.name))
+                    val bytes = source.getInputStream(entry).use { it.readBytes() }
+                    if (firstImage == null && entry.name.endsWith(".webp")) firstImage = bytes
+                    out.write(bytes)
+                    out.closeEntry()
+                }
+                names.forEachIndexed { n, face ->
+                    out.putNextEntry(ZipEntry("real_cards/$face [HBG].webp"))
+                    // Different bytes from every other picture, so each face is its own asset.
+                    out.write(firstImage!! + ByteArray(n + 1))
+                    out.closeEntry()
+                }
+            }
+        }
+
+        val result = importer.import(withFaces, withFaces.name, owner)
+        assertTrue(result is ImportResult.Imported, "a package with Specialize faces imports: $result")
+        val faces =
+            database!!.dataSource().connection.use { connection ->
+                connection
+                    .createStatement()
+                    .executeQuery("SELECT face_name FROM deck_face_art ORDER BY face_name")
+                    .use { rows -> buildList { while (rows.next()) add(rows.getString(1)) } }
+            }
+        assertEquals(names.map { it.lowercase() }.sorted(), faces, "each face by its own name")
+    }
+
     /** §2.38 — staging is cleaned up whatever happened. */
     @Test
     fun `no staging directory survives an import`() {

@@ -52,6 +52,13 @@ when anything was kept.
 Spec 0199: a card turned into another face -- a card named `what` on BOTH seats' tables,
 with `keyword` among its keywords when given (Skanos, White Dragon Vassal's lifelink).
 
+    {"custom": "reported", "seat": 2, "said": "<sentence>", "mark": "<color>"}
+
+Spec 0207 (Phase 12 Decision 76): a card that changed in place (specialized, flipped,
+turned face up) is the standard report on the step's seat (the other player): its
+reveal says `said`, carries the color plate `mark` when given (none when not), and no
+card in it has a "where it went" tag; the other seat, who did it, has no such report.
+
     {"custom": "close-up", "what": "<card>", "moment": "<shot>"}
 
 Spec 0199: browser only -- the card's close-up opened on each page and shot. Done here.
@@ -169,7 +176,25 @@ def became(runner, game, frame, step):
     return runner.policy(game, frame)
 
 
+def reported(runner, game, frame, step):
+    """Spec 0207: the other player's report of a card changed in place; none for the one who did it."""
+    seat = step.get("seat", 2)
+    shown = (game.state.get(seat) or {}).get("reveal") or {}
+    if shown.get("said") != step["said"]:
+        return NOT_MINE
+    marks = [m.get("color") for m in shown.get("marks") or [] if m.get("kind") == "color"]
+    if marks != ([step["mark"]] if step.get("mark") else []):
+        return NOT_MINE
+    if any("to" in c for c in shown.get("cards") or []):
+        return NOT_MINE
+    other = (game.state.get(3 - seat) or {}).get("reveal") or {}
+    if other.get("said") == step["said"]:
+        return NOT_MINE
+    runner.done(step)
+    return runner.policy(game, frame)
+
+
 STEPS = {"cast-from": cast_from, "answer-kind": answer_kind, "answer-any": answer_any, "settle": settle, "stacked": settle,
          "pay-asked": pay_asked, "turn-over": turn_over,
          "attack-with": declare("declareAttackers"), "block-with": declare("declareBlockers"),
-         "refunded": refunded, "became": became, "close-up": settle}
+         "refunded": refunded, "became": became, "close-up": settle, "reported": reported}

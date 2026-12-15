@@ -950,6 +950,11 @@
      "custom": "settle"
     },
     {
+     "custom": "reported",
+     "seat": 2,
+     "said": "Bushi Tenderfoot flipped into Kenzo the Hardhearted."
+    },
+    {
      "shoot": "flipped"
     },
     {
@@ -1054,6 +1059,12 @@
      "custom": "became",
      "what": "Skanos, White Dragon Vassal",
      "keyword": "lifelink"
+    },
+    {
+     "custom": "reported",
+     "seat": 2,
+     "said": "Skanos, Dragon Vassal specialized into Skanos, White Dragon Vassal.",
+     "mark": "white"
     },
     {
      "shoot": "specialized"

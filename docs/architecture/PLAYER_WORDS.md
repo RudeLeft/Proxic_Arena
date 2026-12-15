@@ -84,8 +84,12 @@ Spec 0115 applies them to the admin pages, the Admin API's sentences and
   it also fails on Forge's placeholders "CARDNAME" and "NICKNAME" and on a
   word glued to "from" ("fromBoot Nipper"), read in every string of those
   frames, names and printed text included; the worker substitutes the
-  placeholders in one place, `PlainWords.named`. `--self-test` has one
-  case per rule.
+  placeholders in one place, `PlainWords.named`. Since spec 0207 (Phase 12
+  Decision 74) it also fails on the engine's note after a trigger's words,
+  "[Label: value]" ("[Number Attackers: [Raffine, Scheming Seer, Grizzly
+  Bears]]"), read in every string as well; the worker cuts it where the
+  words are made, `PlainWords.withoutNote` (a card's own brackets, "[+1]:",
+  are no label). `--self-test` has one case per rule.
 - **Safety net 3, the source sweep** (spec 0114). `scripts/check-wording.py
   --source`, run in ci.yml's checks job: every string of the player pages
   (`frontend/src`, read with the frontend's own TypeScript by

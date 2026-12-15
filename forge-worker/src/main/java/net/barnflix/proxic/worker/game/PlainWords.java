@@ -115,7 +115,47 @@ public final class PlainWords {
         return out.toString().trim();
     }
 
-    private static final Pattern SOURCE_ARROW = Pattern.compile("^[^\\n]*?\\(\\d+\\)\\s*->\\s*");
+    /** The start of the engine's note on a trigger: "[Number Attackers: ", "[Zone Changer: ", "[Room: ". */
+    private static final Pattern NOTE_LABEL = Pattern.compile("^\\[[A-Z][A-Za-z' ]*: ");
+
+    /**
+     * Spec 0207 (Phase 12 Decision 74) -- a trigger's words without the
+     * engine's note after them: {@code WrappedAbility.getStackDescription}
+     * appends " [" + the trigger's {@code getImportantStackObjects} + "]",
+     * "[Number Attackers: [Raffine, Scheming Seer, Grizzly Bears]]" or
+     * "[Zone Changer: Goblin Token (155)]". Only a trailing bracket whose
+     * brackets balance (the list inside included) and which starts with a
+     * label is the note; a card's own brackets ("Hazmat Suit (Used)",
+     * "[+1]: ...") are left as they are. The card's words stay. The page
+     * no longer relies on its own cut (triggers.ts {@code withoutNote}, kept
+     * as a second guard).
+     */
+    public static String withoutNote(String text) {
+        if (text == null) {
+            return null;
+        }
+        String s = text.stripTrailing();
+        while (s.endsWith("]")) {
+            int depth = 0;
+            int open = -1;
+            for (int i = s.length() - 1; i >= 0; i--) {
+                char c = s.charAt(i);
+                if (c == ']') {
+                    depth++;
+                } else if (c == '[' && --depth == 0) {
+                    open = i;
+                    break;
+                }
+            }
+            if (open < 0 || !NOTE_LABEL.matcher(s.substring(open)).find()) {
+                break;
+            }
+            s = s.substring(0, open).stripTrailing();
+        }
+        return s.length() == text.stripTrailing().length() ? text : s;
+    }
+
+    private static final Pattern SOURCE_ARROW =Pattern.compile("^[^\\n]*?\\(\\d+\\)\\s*->\\s*");
     private static final Pattern BARE_CREATURE = Pattern.compile(
             "^((?:Legendary |Snow |Artifact |Enchantment |Kindred |Tribal )*Creature)(?: [A-Z][A-Za-z' ]*?)?"
                     + " (\\d+|\\*) / (\\d+|\\*)$");
@@ -126,8 +166,9 @@ public final class PlainWords {
      * Spec 0113 (W1-249) -- a stack entry's words, after {@link #stackText}:
      * without Forge's "Name (115)->" source mark, without the
      * card's own name repeated before " - ", a dungeon room's "[Room: ...]"
-     * label folded in ("Lost Well: Scry 2."), and a creature spell's "Creature
-     * 2 / 1" as "2/1 creature". [name] the card's name, or null.
+     * label folded in ("Lost Well: Scry 2."), no other note the engine
+     * appends to a trigger (spec 0207, {@link #withoutNote}), and a creature
+     * spell's "Creature 2 / 1" as "2/1 creature". [name] the card's name, or null.
      */
     public static String stackDescription(String text, String name) {
         if (text == null) {
@@ -150,6 +191,9 @@ public final class PlainWords {
         if (room.matches()) {
             s = room.group(1) + ": " + room.group(2);
         }
+        // Spec 0207 (Decision 74) -- never the engine's note after a trigger's words
+        // (the room's, above, is folded in first).
+        s = withoutNote(s);
         Matcher creature = BARE_CREATURE.matcher(s);
         if (creature.matches()) {
             return creature.group(2) + "/" + creature.group(3) + " " + creature.group(1).toLowerCase(Locale.ROOT);
@@ -718,6 +762,26 @@ public final class PlainWords {
             "^(.+?) leaves (?:the )?(.+?)'s ([A-Za-z]+):\\s*(.+?)\\s*$");
     private static final Pattern SUSPENDED = Pattern.compile(
             "^(.+?) is suspended with (\\d+) time counters? in\\s*(.*?)\\s*$");
+
+    /** Spec 0207 -- whether a reveal is the engine's "Transformed cards in" (a card changed in place). */
+    static boolean changedReveal(String message, boolean addSuffix) {
+        return addSuffix && message != null && TRANSFORMED.matcher(message.replaceAll("\\s+", " ").trim()).matches();
+    }
+
+    /** Spec 0207 (Decision 76) -- "Skanos, Dragon Vassal specialized into Skanos, White Dragon Vassal." */
+    static String specializedInto(String before, String now) {
+        return before + " specialized into " + now + ".";
+    }
+
+    /** Spec 0207 (Decision 76) -- "Bushi Tenderfoot flipped into Kenzo the Hardhearted." */
+    static String flippedInto(String before, String now) {
+        return before + " flipped into " + now + ".";
+    }
+
+    /** Spec 0207 (Decision 76) -- "A face-down card was turned face up: Grizzly Bears." */
+    static String turnedFaceUp(String now) {
+        return "A face-down card was turned face up: " + now + ".";
+    }
 
     /**
      * Spec 0113 (W1-161, W1-328..W1-330, W1-366, W1-367) -- the title of a

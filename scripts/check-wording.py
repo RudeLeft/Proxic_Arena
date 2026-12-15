@@ -42,6 +42,12 @@ with card and player names replaced by placeholders first, and fails on
            read in EVERY string of those frames, names and printed text too
   glued    a word glued to "from" ("Remove a counter fromBoot Nipper.",
            spec 0205), read in every string as well
+  note     the engine's note after a trigger's words, "[Label: value]"
+           ("[Number Attackers: [Raffine, Scheming Seer, Grizzly Bears]]",
+           "[Zone Changer: Goblin Token]"; spec 0207, Phase 12 Decision 74:
+           the worker cuts it where the words are made), read in every
+           string as well; a card's own brackets ("[+1]: Draw a card.") are
+           not a label
 
 Each hit is printed with its trace, frame and field. Exit 0 when there
 are none (or with --report-only), 1 when there are, 2 when the traces
@@ -240,6 +246,8 @@ def check_frames(frames, cards, label="trace"):
 # gluing a name to "from" ("Remove a counter fromBoot Nipper.").
 PLACEHOLDER = re.compile(r"\b(CARDNAME|NICKNAME)\b")
 GLUED = re.compile(r"\bfrom[A-Z]")
+# Spec 0207 (Decision 74): the engine's note on a trigger, "[Number Attackers: ...]".
+NOTE = re.compile(r"\[[A-Z][A-Za-z' ]*: ")
 
 
 def every_string(value, path):
@@ -261,6 +269,9 @@ def raw_rules(text):
     m = GLUED.search(text)
     if m:
         hits.append(("glued", m.group(0)))
+    m = NOTE.search(text)
+    if m:
+        hits.append(("note", m.group(0).strip()))
     return hits
 
 
@@ -327,6 +338,15 @@ def self_test():
         ("a glued from on the stack", {"type": "MATCH_SNAPSHOT", "state": {"stack": [
             {"description": "Remove a counter fromBoot Nipper."}]}}, ["glued"]),
         ("from spaced, and inside a word", ask("Remove a counter from Boot Nipper. Fromage, therefrom Island."), []),
+        # Spec 0207 (Decision 74): the engine's note after a trigger's words, never sent.
+        ("a note holding a list on the stack", {"type": "MATCH_SNAPSHOT", "state": {"stack": [
+            {"description": "Whenever you attack, target attacking creature connives X. "
+                            "[Number Attackers: [Raffine, Scheming Seer, Grizzly Bears]]"}]}}, ["note"]),
+        ("a note in an order question's choice", ask("Choose which resolves first.", [
+            "Blood Artist · Whenever Blood Artist or another creature dies, target player loses 1 life. "
+            "[Zone Changer: Goblin Token]"]), ["note"]),
+        ("a card's own brackets are no note", ask("Choose an ability.", [
+            "Ajani Goldmane · [+1]: You gain 2 life.", "Hazmat Suit (Used) · Equip {2}"]), []),
     ]
     failed = 0
     for name, frame, want in cases:

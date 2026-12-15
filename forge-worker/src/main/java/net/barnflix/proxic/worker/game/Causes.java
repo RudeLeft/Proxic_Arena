@@ -95,8 +95,16 @@ final class Causes {
      * revealed, the card it was for, "Pat revealed Llanowar Elves from their
      * hand", and why ("to cast Wren's Run Vanquisher for {1}{G} instead of
      * {4}{G}"). The page shows it as a report (Phase 9 Amendment 12).
+     * Spec 0207 (Decision 76): [colour] a colour the report shows as its
+     * plate ("white", a Specialize card's chosen colour), or null; [inPlace]
+     * the cards changed where they are (specialized, flipped, turned face
+     * up), so no card carries a "where it went" tag.
      */
-    record Told(int by, String source, String said, String why) {}
+    record Told(int by, String source, String said, String why, String colour, boolean inPlace) {
+        Told(int by, String source, String said, String why) {
+            this(by, source, said, why, null, false);
+        }
+    }
 
     private final java.util.Map<Integer, Reveal> reveals = new java.util.concurrent.ConcurrentHashMap<>();
     private final java.util.concurrent.atomic.AtomicLong revealKeys = new java.util.concurrent.atomic.AtomicLong();
@@ -300,6 +308,14 @@ final class Causes {
         try {
             Object player = sa.getTriggeringObject(AbilityKey.Player);
             Object card = sa.getTriggeringObject(AbilityKey.Card);
+            // Spec 0207 (Decision 74's open point) -- a move into a hand or a
+            // library, or of a face-down card, is no one else's to read: the
+            // engine's note names the card ("Zone Changer: ..."), and this
+            // sentence is sent to both seats. Said not at all.
+            if (hiddenMove(sa.getTrigger().getMode(), sa.getTrigger().getParam("Destination"), card,
+                    sa.getTriggeringObject(AbilityKey.Origin))) {
+                return null;
+            }
             switch (sa.getTrigger().getMode()) {
                 case LifeGained -> {
                     Object amount = sa.getTriggeringObject(AbilityKey.LifeAmount);
@@ -358,6 +374,39 @@ final class Causes {
             // rather than something wrong.
             return null;
         }
+    }
+
+    /**
+     * Spec 0207 -- whether a zone-change trigger's cause would name a card
+     * that is hidden from someone: the card ([moved], the trigger's
+     * Card object) face down, as it moved or now, or now in a hand or a
+     * library having come from a zone nobody else sees ([origin], the
+     * engine's zone name; a card bounced from the battlefield was public);
+     * for a trigger on several cards (ChangesZoneAll), a [destination] that
+     * is a hand or a library, or none given. Any other kind of trigger: false.
+     */
+    boolean hiddenMove(forge.game.trigger.TriggerType mode, String destination, Object moved, Object origin) {
+        if (mode != forge.game.trigger.TriggerType.ChangesZone && mode != forge.game.trigger.TriggerType.ChangesZoneAll) {
+            return false;
+        }
+        if (mode == forge.game.trigger.TriggerType.ChangesZoneAll) {
+            return destination == null || destination.contains("Hand") || destination.contains("Library");
+        }
+        if (!(moved instanceof Card card)) {
+            return destination == null || destination.contains("Hand") || destination.contains("Library");
+        }
+        Card now = game.getCardState(card, null);
+        if (card.isFaceDown() || (now != null && now.isFaceDown())) {
+            return true;
+        }
+        String from = origin == null ? "" : String.valueOf(origin);
+        if (from.equals("Battlefield") || from.equals("Graveyard") || from.equals("Stack")
+                || (from.equals("Exile") && !card.isFaceDown())) {
+            return false;
+        }
+        Card where = now != null ? now : card;
+        return where.getZone() != null
+                && (where.getZone().is(ZoneType.Hand) || where.getZone().is(ZoneType.Library));
     }
 
     /** Spec 0113 (W1-160) -- a reveal tray's title: "Revealed by Goblin Ringleader". */
@@ -678,7 +727,17 @@ final class Causes {
             if (reveal.told.why() != null) {
                 out.addProperty("why", reveal.told.why());
             }
+            // Spec 0207 (Decision 76) -- the chosen colour's plate (spec 0075's picture).
+            if (reveal.told.colour() != null) {
+                JsonArray marks = new JsonArray();
+                JsonObject mark = new JsonObject();
+                mark.addProperty("kind", "color");
+                mark.addProperty("color", reveal.told.colour());
+                marks.add(mark);
+                out.add("marks", marks);
+            }
         }
+        boolean inPlace = reveal.told != null && reveal.told.inPlace();
         JsonArray cards = new JsonArray();
         int n = 0;
         for (int id : reveal.cards) {
@@ -692,7 +751,8 @@ final class Causes {
             // (the hidden-hand gate caught it, 2026-10-31). The tray needs
             // only its face and where it went.
             entry.addProperty("id", "revealed:" + reveal.key + ":" + n++);
-            String to = reveal.settled == null ? null : reveal.settled.get(id);
+            // Spec 0207 -- a card that changed in place went nowhere: no "-> battlefield".
+            String to = reveal.settled == null || inPlace ? null : reveal.settled.get(id);
             if (to != null) {
                 entry.addProperty("to", to);
             }

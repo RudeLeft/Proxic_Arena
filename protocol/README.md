@@ -1095,7 +1095,15 @@ at ..." notice either; since spec 0097 (item 9) a reveal with no window
 Spec 0083 (17): a card revealed from an opening hand before the game
 began (Chancellor of the Annex) is the other player's `reveal`, with `by`,
 `source` (the card) and `said` ("Bob revealed Chancellor of the Annex from
-their opening hand."); it lasts through the first turn. Identical
+their opening hand."); it lasts through the first turn. Spec 0207 (Phase
+12 Decision 76): a card that specialized, flipped or was turned face up
+(the engine's "Transformed cards in" reveal, never shown to the player
+who did it) is the other player's `reveal` with `by`, `source` (the card
+as it was, or the face-up card's name), `said` ("Skanos, Dragon Vassal
+specialized into Skanos, White Dragon Vassal.", "Bushi Tenderfoot flipped
+into Kenzo the Hardhearted.", "A face-down card was turned face up:
+Grizzly Bears."), the chosen colour's plate in `marks` for a Specialize
+card, and no card `to` (nothing moved). Identical
 replacement effects applied without a question (two Leylines of the Void)
 are no notice ("they do the same thing here...") but `pulse`: {key
 "pulse:N", cards ["card:N", ...]}, their permanents face up on the

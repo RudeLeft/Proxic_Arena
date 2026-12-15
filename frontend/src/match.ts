@@ -2255,6 +2255,8 @@ function asReveal(value: unknown): SnapshotReveal | null {
   if (!key || cards.length === 0) return null;
   const said = asString(row["said"]);
   const why = asString(row["why"]);
+  // Spec 0207 (Decision 76) -- a card that specialized: the chosen colour's plate.
+  const marks = asMarks(row["marks"]);
   return {
     key,
     title: asString(row["title"]) ?? "Revealed:",
@@ -2267,6 +2269,7 @@ function asReveal(value: unknown): SnapshotReveal | null {
           by: asNumber(row["by"]) ?? 0,
           source: asString(row["source"]) ?? "",
           ...(why ? { why } : {}),
+          ...(marks.length ? { marks } : {}),
         }
       : {}),
   };

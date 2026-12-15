@@ -6062,9 +6062,13 @@ public final class MatchController extends GeneratedControllerBase {
         return out;
     }
 
-    /** An ability's description without the cause Forge ends it with: "[Zone Changer: ...]". */
+    /**
+     * An ability's description without the cause the engine ends it with: "[Zone Changer: ...]".
+     * Spec 0207: the one cut (PlainWords#withoutNote), so a note holding a list
+     * ("[Number Attackers: [A, B]]") goes too; the old pattern stopped at its first "]".
+     */
     private static String withoutCause(SpellAbility ability) {
-        return String.valueOf(ability).replaceFirst("\\s*\\[[^\\]]*\\]\\s*$", "").trim();
+        return PlainWords.withoutNote(String.valueOf(ability)).trim();
     }
 
     /**
@@ -6692,7 +6696,8 @@ public final class MatchController extends GeneratedControllerBase {
             return name + " · " + instead;
         }
         String cost = costOf(sa);
-        String what = String.valueOf(sa).trim();
+        // Spec 0207 (Decision 74) -- a trigger's words without the engine's note after them.
+        String what = PlainWords.withoutNote(String.valueOf(sa)).trim();
 
         // Forge's own description often repeats the card name
         // ("Hellspark Elemental - Creature 3 / 1") and, for a
@@ -7336,6 +7341,16 @@ public final class MatchController extends GeneratedControllerBase {
             // Vanquisher's Elf): who, what and why, as a report.
             GameHost.CostReveal paid = own ? null : host.costRevealOf(ids);
             Causes.Told told = paid == null ? null : toldOf(paid, names, zone);
+            // Spec 0207 (Phase 12 Decision 76) -- a card that specialized, flipped or
+            // was turned face up: the engine shows it to the other player as
+            // "Transformed cards in ...". The standard report instead, "Skanos,
+            // Dragon Vassal specialized into Skanos, White Dragon Vassal.", with the
+            // chosen colour's plate and no "where it went" (nothing moved). The
+            // engine never shows it to the player who did it (GameAction#reveal's
+            // dontRevealToOwner), so that player gets no window.
+            if (told == null && !own && PlainWords.changedReveal(message, addSuffix)) {
+                told = changedInPlace(ids, owner);
+            }
             // Spec 0083 (17, owner) -- a card revealed from an opening hand
             // before the game began (Chancellor of the Annex): the report
             // window, with who and which card, as every other reveal --
@@ -7405,6 +7420,71 @@ public final class MatchController extends GeneratedControllerBase {
         }
         String why = PlainWords.revealWhy(spell.getName(), sa.isSpell(), paidPrice, instead);
         return new Causes.Told(seatOfPlayer(paid.payer()), spell.getName(), said, why);
+    }
+
+    /**
+     * Spec 0207 (Decision 76) -- the report for cards the engine changed in
+     * place, or null (the old reveal) for anything it can't say plainly: a card
+     * now face down, a card back to its first face. Each card's sentence from
+     * its state as the engine has it -- a Specialize face (the chosen colour,
+     * its plate when there is one card), the flipped face, or a face-down card
+     * turned face up this turn -- never guessed from names.
+     */
+    private Causes.Told changedInPlace(java.util.List<Integer> ids, Player owner) {
+        java.util.List<String> said = new java.util.ArrayList<>();
+        String source = null;
+        String colour = null;
+        Player by = owner;
+        for (int id : ids) {
+            forge.game.card.Card card = player.getGame().findById(id);
+            if (card == null || card.isFaceDown()) {
+                return null;
+            }
+            forge.card.CardStateName state = card.getCurrentStateName();
+            String before = card.getState(forge.card.CardStateName.Original).getName();
+            String now = card.getName();
+            String sentence;
+            String from;
+            if (card.isSpecialized() && specializedColour(state) != null) {
+                sentence = PlainWords.specializedInto(before, now);
+                from = before;
+                colour = ids.size() == 1 ? specializedColour(state) : null;
+            } else if (state == forge.card.CardStateName.Flipped) {
+                sentence = PlainWords.flippedInto(before, now);
+                from = before;
+            } else if (state == forge.card.CardStateName.Original && card.wasTurnedFaceUpThisTurn()) {
+                sentence = PlainWords.turnedFaceUp(now);
+                from = now;
+            } else {
+                return null;
+            }
+            said.add(sentence);
+            if (source == null) {
+                source = from;
+            }
+            if (by == null) {
+                by = card.getController();
+            }
+        }
+        if (said.isEmpty()) {
+            return null;
+        }
+        return new Causes.Told(by == null ? 0 : seatOfPlayer(by), source, String.join(" ", said), null, colour, true);
+    }
+
+    /** Spec 0207 -- a Specialize face's colour, as the colour question words it ("white"); null for any other state. */
+    static String specializedColour(forge.card.CardStateName state) {
+        if (state == null) {
+            return null;
+        }
+        return switch (state) {
+            case SpecializeW -> "white";
+            case SpecializeU -> "blue";
+            case SpecializeB -> "black";
+            case SpecializeR -> "red";
+            case SpecializeG -> "green";
+            default -> null;
+        };
     }
 
     /** The game's player for a Forge player view, or null. */

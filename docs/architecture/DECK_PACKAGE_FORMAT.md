@@ -305,6 +305,25 @@ e.g. real_cards/Storm-Charged Slasher [MID].webp
 Implemented by the owner in Proxic Deck Builder; Arena imports it
 (`deck_face_art`, `V015`) and shows it while that face is up.
 
+**Specialize faces (spec 0207, Phase 12 Decision 75).** A Specialize
+card (the 19 Alchemy Baldur's Gate cards, Skanos, Dragon Vassal among
+them) has five specialized faces, each its own Scryfall card (HBG 18w,
+18u, 18b, 18r, 18g for Skanos). The Deck Builder sends them the same way,
+one picture per face named as the engine names it:
+
+```text
+real_cards/Skanos, White Dragon Vassal [HBG].webp   (and Blue, Black, Red, Green)
+```
+
+Arena needs nothing new: no deck line names these faces, so the import
+keeps each as a face picture by its lowercase name, and a specialized
+card wears it (`MatchArt`: its printing is filed under the front face's
+name and never matches a specialized face; then its name; then
+`face:<name>`). A deck sent before the Deck Builder sends them shows the
+name tile, never the front's picture. Proof:
+`MatchArtSpecialized0207Test`, `DeckImportTest` ("a Specialize card's
+faces are kept by their names").
+
 ### 5.1 Artwork is optional
 
 A card whose art could not be fetched is **omitted, and the export

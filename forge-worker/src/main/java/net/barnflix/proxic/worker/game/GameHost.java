@@ -186,11 +186,7 @@ public final class GameHost {
         this.seen = new SeenHands();
         // Spec 0103, item 4 -- what each player knows of its library's top: a new game, nothing.
         this.knownTops = new KnownTops();
-        Causes found = new Causes(created);
-        this.causes = found;
-        created.subscribeToEvents(found.new Listener());
-        // Phase 9 Amendment 12 -- who did it, and what they did.
-        created.subscribeToEvents(found.actions().new Listener());
+        watchCauses(created);
         // §7.61 B13 -- damage as Forge dealt it, for the board's impact
         // and numbers (PHASE 7 AMENDMENT 4).
         created.subscribeToEvents(new DamageLog());
@@ -549,6 +545,20 @@ public final class GameHost {
      * Spec 0075: true when the cards are in that seat's report window (so no
      * "Looking at ..." line need repeat them).
      */
+    /**
+     * Spec 0045 -- counters' origins, triggers' causes, reveals; Phase 9
+     * Amendment 12 -- who did it, and what they did: both listening to
+     * [created]. Start's own step; spec 0207's tests call it on a game of
+     * their own.
+     */
+    Causes watchCauses(Game created) {
+        Causes found = new Causes(created);
+        this.causes = found;
+        created.subscribeToEvents(found.new Listener());
+        created.subscribeToEvents(found.actions().new Listener());
+        return found;
+    }
+
     boolean revealed(int seat, java.util.List<Integer> cardIds, String forgeWords, Causes.Told told) {
         return revealed(seat, cardIds, forgeWords, told, false);
     }

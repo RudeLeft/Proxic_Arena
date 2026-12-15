@@ -87,13 +87,39 @@ export function confirmTitle(yesLabel: string): string {
 }
 
 /**
+ * Spec 0207 (Phase 12 Decision 74) -- a trigger's words without the note the
+ * engine appends ("[Zone Changer: Goblin Token (155)]", "[Number Attackers:
+ * [Raffine, Scheming Seer, Grizzly Bears]]"): the trailing bracket whose
+ * brackets balance and which starts with a label. The worker now cuts it
+ * where the words are made (PlainWords.withoutNote); this stays as a second
+ * guard, the same rule, so a list inside the note no longer beats it (the
+ * old pattern stopped at the first "]"). A card's own brackets stay.
+ */
+export function withoutNote(words: string): string {
+  let s = words.trimEnd();
+  while (s.endsWith("]")) {
+    let depth = 0;
+    let open = -1;
+    for (let i = s.length - 1; i >= 0; i--) {
+      if (s[i] === "]") depth++;
+      else if (s[i] === "[" && --depth === 0) {
+        open = i;
+        break;
+      }
+    }
+    if (open < 0 || !/^\[[A-Z][A-Za-z' ]*: /.test(s.slice(open))) break;
+    s = s.slice(0, open).trimEnd();
+  }
+  return s.length === words.trimEnd().length ? words : s;
+}
+
+/**
  * The words copies share: Forge's description without its cause ("...
  * [Zone Changer: Goblin Token (155)]") and without its card numbers
  * ("Goblin Arsonist (65)"), so copies of one card's trigger, or of other
  * copies of that card, read the same (owner 2026-10-30).
  */
-const copyWords = (words: string) =>
-  words.replace(/\s*\[[^\]]*\]\s*$/, "").replace(/\s*\(\d+\)/g, "");
+const copyWords = (words: string) => withoutNote(words).replace(/\s*\(\d+\)/g, "");
 
 /**
  * Spec 0043 -- two stack objects that read the same: triggers of one
@@ -192,7 +218,7 @@ export function endsCopies(decision: Decision, copies: Copies | null): boolean {
  * becomes "Whenever Blood Artist or another creature dies, ...".
  */
 export function abilityWords(label: string, name: string): string {
-  let words = label.replace(/\s*\[[^\]]*\]\s*$/, "").trim();
+  let words = withoutNote(label).trim();
   if (words.startsWith(name)) words = words.slice(name.length).replace(/^\s*[—·]\s*/, "");
   // A cost ("{0} ·", or "{0} —" from an older worker) before the words.
   words = words.replace(/^\{[^}]*\}(?:\{[^}]*\})*\s*[—·]\s*/, "");

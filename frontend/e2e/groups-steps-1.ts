@@ -35,6 +35,10 @@
 //     lands tapped (the mana came back; the Lab counts `n` untapped, the page piles them).
 //   {"custom": "became", "what": <new name>}
 //     Spec 0199: a card named `what` on both seats' tables (Skanos, White Dragon Vassal).
+//   {"custom": "reported", "seat": 2, "said": <sentence>, "mark": <color>}
+//     Spec 0207 (Phase 12 Decision 76): the step's seat (the other player) shows the
+//     standard report saying `said` -- the color's plate when `mark` is given, no
+//     "where it went" tag on its card -- and the seat who did it shows no such report.
 //   {"custom": "close-up", "what": <card>, "moment": <shot>}
 //     Spec 0199: `what`'s close-up opened on each seat's page (a right click on the table
 //     card), shot as `moment`, then shut.
@@ -57,6 +61,8 @@ type Custom = Step & {
   pick?: string;
   moment?: string;
   cards?: string[];
+  said?: string;
+  mark?: string;
 };
 
 const castFrom: StepHandler = async (ctx: Ctx, step: Step) => {
@@ -380,6 +386,25 @@ const became: StepHandler = async (ctx: Ctx, step: Step) => {
   return true;
 };
 
+/** Spec 0207: the other player's report of a card that changed in place; none for the one who did it. */
+const reported: StepHandler = async (ctx: Ctx, step: Step) => {
+  const s = step as Custom;
+  const seat = s.seat ?? 2;
+  const report = ctx.pages[seat]
+    .locator(".gs-reveal")
+    .filter({ has: ctx.pages[seat].locator(".gs-reveal-said", { hasText: s.said ?? "" }) });
+  if ((await report.count()) === 0) return false;
+  await expect(
+    report.locator("[data-revealed-id] .gs-reveal-to"),
+    "no place tag on the card: nothing moved",
+  ).toHaveCount(0);
+  if (s.mark)
+    await expect(report.locator(`.gs-reveal-mark-${s.mark}`), "the color's plate").toHaveCount(1);
+  const other = ctx.pages[seat === 1 ? 2 : 1].locator(".gs-reveal-said", { hasText: s.said ?? "" });
+  await expect(other, "the player who did it gets no window").toHaveCount(0);
+  return true;
+};
+
 /** Spec 0199: the card's close-up, from both seats, shot, then shut. */
 const closeUp: StepHandler = async (ctx: Ctx, step: Step) => {
   const s = step as Custom;
@@ -410,4 +435,5 @@ export const STEPS: Record<string, StepHandler> = {
   refunded,
   became,
   "close-up": closeUp,
+  reported,
 };

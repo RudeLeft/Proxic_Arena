@@ -13,6 +13,8 @@ import {
   orderOf,
   sameTrigger,
   sensibleOrder,
+  stackWords,
+  withoutNote,
   yesNo,
   type Copies,
 } from "./triggers";
@@ -291,5 +293,32 @@ describe("the yes answer, as the worker now writes it", () => {
       "Use Boggart Shenanigans's triggered ability?",
     );
     expect(confirmTitle("Yes: Mages' Contest: top the bid?")).toBe("Mages' Contest: top the bid?");
+  });
+});
+
+// Spec 0207 (Phase 12 Decision 74, F-0207-E) -- the engine's note never reaches a player.
+describe("a trigger's words without the engine's note (spec 0207)", () => {
+  it("cuts a note holding a list, which the old pattern left half on screen", () => {
+    const raffine =
+      "Raffine, Scheming Seer - Whenever you attack, target attacking creature connives X, where X is the number of attacking creatures. [Number Attackers: [Raffine, Scheming Seer, Grizzly Bears]]";
+    expect(stackWords(raffine, "Raffine, Scheming Seer")).toBe(
+      "Whenever you attack, target attacking creature connives X, where X is the number of attacking creatures.",
+    );
+    expect(abilityWords(raffine, "Raffine, Scheming Seer")).not.toContain("[");
+  });
+
+  it("cuts a plain note, and the words the worker already cut are unchanged", () => {
+    expect(withoutNote("Deal 1 damage. [Zone Changer: Goblin Token (155)]")).toBe("Deal 1 damage.");
+    const clean = "Whenever you attack, target attacking creature connives X.";
+    expect(withoutNote(clean)).toBe(clean);
+  });
+
+  it("keeps a card's own brackets", () => {
+    for (const own of [
+      "Hazmat Suit (Used) enters the battlefield.",
+      "[+1]: Draw a card.",
+      "Gain 3 life. [x]",
+    ])
+      expect(withoutNote(own)).toBe(own);
   });
 });
