@@ -69,7 +69,8 @@ They are recorded below.
 - **Impact**: the common case (one taxed creature, or paying for some and not others with nothing
   else forcing an attack) ends where a legal redeclaration would. Only the restart case loses mana or
   other payments. Rare.
-- **Status**: **open: reproduced; Forge patch proposal to the owner** (spec 0208, 2026-12-14). Phase 12
+- **Status**: **Forge patch proposed and approved** (owner, 2026-12-15, Phase 12 Decision 82: "Patch the
+  engine"; reproduced by spec 0208, 2026-12-14). Phase 12
   Decision 79 asked to prove it first: the Lab game above keeps the tax. The proposal, in VEND-002's
   form, is `local/notes/phase-12/gate-9/rd-001-proposal.md`; nothing is patched until the owner
   decides (VEND-002). No page or worker workaround (ARCH-002). The blocks half (`payRequiredBlockCosts`)
@@ -92,8 +93,8 @@ They are recorded below.
   modes.
 - **Coverage records**: specs 0180 and 0180b; the Lab's `check-modes.py` scenarios;
   `docs/architecture/PHASE_00_ACCEPTED_DECISIONS.md`.
-- **Status**: **open: recorded, no action proposed** (not yet put to the owner). Guarded by
-  `check-modes.py`.
+- **Status**: **accepted by name** (owner, 2026-12-15, Phase 12 Decision 83): no change; listed with
+  the patches in `forge_patches/README.md` ("Proxic's rule exceptions"). Guarded by `check-modes.py`.
 
 ## RD-003 — Convenience reversals: Cancel during a cast, and taking back one land
 

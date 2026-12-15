@@ -931,3 +931,18 @@ the game already knows how to ask, with a Lab game per cost. Safety net A stays 
 own spell or ability with a cost Proxic can't pay yet is taken back with the report "Proxic can't do this
 yet: ... Nothing happened, and your {R} is back." instead of ending the game. A cost the game itself asks
 for keeps failing loudly (not paying there has consequences).
+
+## Decision 82 — Patch the engine so a declined attack or block tax refunds what was paid
+
+**Owner, by prompt, 2026-12-15: "Patch the engine".** RD-001 is reproduced (spec 0208's Lab game: Propaganda,
+two attackers, the first tax paid, the second declined, the declaration restarts and the {2} stays spent).
+A Forge patch (the second, after 0001) is written under VEND-002: the patch file in `forge_patches/`, the
+owner decision recorded there, the exact upstream commit, why it cannot be done outside Forge, and a Lab
+regression test that fails without it. The block half (`payRequiredBlockCosts`) is covered the same way if it
+reproduces. Proposal: `local/notes/phase-12/gate-9/rd-001-proposal.md`. Ships after 1.103.0.
+
+## Decision 83 — The engine's mode-before-stack order is accepted by name
+
+**Owner, by prompt, 2026-12-15: "Accept it, recorded".** RD-002 (Forge asks a modal spell's mode before moving
+it to the stack; CR 601.2a-b moves it first) changes no result. Accepted with no change, and listed with the
+patches in `forge_patches/README.md` under "Proxic's rule exceptions".
