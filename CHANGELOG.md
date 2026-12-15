@@ -4,6 +4,17 @@ What changed for players and for whoever runs the server, in plain
 words, newest first. Each release on GitHub carries the same notes
 (1.43.0 was not published on its own: its notes are in 1.44.0's).
 
+## 1.103.0 — 2026-12-15
+
+Seventeen cards that used to end the game now work, cleaner trigger text, and no more numbers on lands you tap to pay.
+
+- **Seventeen cards work instead of ending the game.** Arc-Slogger asks "Exile the top ten cards of your library?" and does it; so do Phyrexian Devourer, Royal Herbalist, Storm Elemental and the others that exile from a library, plus Night Soil, Spinning Darkness, Fabrication Foundry, The Capitoline Triad, Baron Helmut Zemo, Eye of Ojer Taq, Nethergoyf's escape, Transmutation Font, Sphinx of the Chimes and Jotun Grunt. Before, using them ended the game with no winner.
+- **A safety net.** If a card ever has a cost the game can't pay yet, you get "Proxic can't do this yet... Nothing happened, and your mana is back." and the game goes on, instead of ending.
+- **Trigger text is just the card's words.** Raffine, Scheming Seer and about 260 other cards no longer show a note like "[Number Attackers: ...]" on the stack.
+- **Specialize and flip cards are reported.** When your opponent's Skanos specializes, you see "Skanos, Dragon Vassal specialized into Skanos, White Dragon Vassal." with the new card and its colour, instead of a confusing "Revealed by" window. Flip cards (Bushi Tenderfoot) and cards turned face up work the same way.
+- **No numbers on cards tapped to pay.** Lands, mana rocks and mana creatures you tap to pay, and creatures tapped for Convoke or Improvise, show only the tap sign. The numbered diamond stays for real choices like targets and sacrifices.
+- **For whoever runs the server:** new automatic checks for the stack, card marks and rules records.
+
 ## 1.102.0 — 2026-12-14
 
 Clearer windows for extra costs and clashes, fixed wording, and two rules fixes.
