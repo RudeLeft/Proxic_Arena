@@ -120,3 +120,13 @@ asked, never the card's type or words).
 - **Bite (TEST-004).** With origin/main's `payPicks.ts` put back, three tests failed: F-0210-A's
   Convoke case and both F-0210b-A screen checks ("while asked" and "the receipt in"); the
   sacrifice check passed, as it should. Restored, all pass.
+- **Real clicks (stack E, 8084, rebuilt from this branch).** A scratch probe (kept in the
+  scratchpad, not committed; Canvas 33's deck `local/group-decks/p0210/convoke2-pictures.zip`):
+  the host cast Venerated Loxodon by really clicking Benalish Hero and Thraben Inspector for
+  Convoke, then "Done with two cards", then three Plains. A page recorder watching every
+  `data-gem` for the whole game saw **none**; the gem count was 0 after each Convoke click (at
+  once, 120 ms, 720 ms), after Done and after each Plains. Shots read, in
+  `local/notes/phase-12/shots/0210b/`: `convoke-2-b-120ms.png` (both creatures picked with their
+  TAP signs, no number, "DONE WITH TWO CARDS"), `convoke-after-done-120ms.png` ("Pay the mana",
+  both creatures tapped, no number) and `after-resolved.png` (the Loxodon in play, each convoked
+  creature +1/+1, no gem).
