@@ -61,203 +61,213 @@ public abstract class GeneratedCostDecisionBase extends CostDecisionMakerBase {
                 "Proxic does not implement the cost " + asked);
     }
 
+    /**
+     * Spec 0208 (Phase 12 Decision 81) -- every cost this adapter does not
+     * answer comes here, by name. The base refuses it loudly (above); a
+     * subclass may take a player's own spell or ability back instead (the
+     * safety net), and must still call loud() for a cost paid as an effect.
+     */
+    protected PaymentDecision refuse(String costType) {
+        return loud(costType, source);
+    }
+
     @Override
     public PaymentDecision visit(CostBehold cost) {
-        return loud("CostBehold", source);
+        return refuse("CostBehold");
     }
 
     @Override
     public PaymentDecision visit(CostBeholdExile cost) {
-        return loud("CostBeholdExile", source);
+        return refuse("CostBeholdExile");
     }
 
     @Override
     public PaymentDecision visit(CostGainControl cost) {
-        return loud("CostGainControl", source);
+        return refuse("CostGainControl");
     }
 
     @Override
     public PaymentDecision visit(CostChooseColor cost) {
-        return loud("CostChooseColor", source);
+        return refuse("CostChooseColor");
     }
 
     @Override
     public PaymentDecision visit(CostChooseCreatureType cost) {
-        return loud("CostChooseCreatureType", source);
+        return refuse("CostChooseCreatureType");
     }
 
     @Override
     public PaymentDecision visit(CostCollectEvidence cost) {
-        return loud("CostCollectEvidence", source);
+        return refuse("CostCollectEvidence");
     }
 
     @Override
     public PaymentDecision visit(CostDiscard cost) {
-        return loud("CostDiscard", source);
+        return refuse("CostDiscard");
     }
 
     @Override
     public PaymentDecision visit(CostDamage cost) {
-        return loud("CostDamage", source);
+        return refuse("CostDamage");
     }
 
     @Override
     public PaymentDecision visit(CostDraw cost) {
-        return loud("CostDraw", source);
+        return refuse("CostDraw");
     }
 
     @Override
     public PaymentDecision visit(CostExile cost) {
-        return loud("CostExile", source);
+        return refuse("CostExile");
     }
 
     @Override
     public PaymentDecision visit(CostExileFromStack cost) {
-        return loud("CostExileFromStack", source);
+        return refuse("CostExileFromStack");
     }
 
     @Override
     public PaymentDecision visit(CostExiledMoveToGrave cost) {
-        return loud("CostExiledMoveToGrave", source);
+        return refuse("CostExiledMoveToGrave");
     }
 
     @Override
     public PaymentDecision visit(CostExert cost) {
-        return loud("CostExert", source);
+        return refuse("CostExert");
     }
 
     @Override
     public PaymentDecision visit(CostEnlist cost) {
-        return loud("CostEnlist", source);
+        return refuse("CostEnlist");
     }
 
     @Override
     public PaymentDecision visit(CostFlipCoin cost) {
-        return loud("CostFlipCoin", source);
+        return refuse("CostFlipCoin");
     }
 
     @Override
     public PaymentDecision visit(CostForage cost) {
-        return loud("CostForage", source);
+        return refuse("CostForage");
     }
 
     @Override
     public PaymentDecision visit(CostRollDice cost) {
-        return loud("CostRollDice", source);
+        return refuse("CostRollDice");
     }
 
     @Override
     public PaymentDecision visit(CostMill cost) {
-        return loud("CostMill", source);
+        return refuse("CostMill");
     }
 
     @Override
     public PaymentDecision visit(CostAddMana cost) {
-        return loud("CostAddMana", source);
+        return refuse("CostAddMana");
     }
 
     @Override
     public PaymentDecision visit(CostPayLife cost) {
-        return loud("CostPayLife", source);
+        return refuse("CostPayLife");
     }
 
     @Override
     public PaymentDecision visit(CostPayEnergy cost) {
-        return loud("CostPayEnergy", source);
+        return refuse("CostPayEnergy");
     }
 
     @Override
     public PaymentDecision visit(CostGainLife cost) {
-        return loud("CostGainLife", source);
+        return refuse("CostGainLife");
     }
 
     @Override
     public PaymentDecision visit(CostPartMana cost) {
-        return loud("CostPartMana", source);
+        return refuse("CostPartMana");
     }
 
     @Override
     public PaymentDecision visit(CostPromiseGift cost) {
-        return loud("CostPromiseGift", source);
+        return refuse("CostPromiseGift");
     }
 
     @Override
     public PaymentDecision visit(CostPutCardToLib cost) {
-        return loud("CostPutCardToLib", source);
+        return refuse("CostPutCardToLib");
     }
 
     @Override
     public PaymentDecision visit(CostTap cost) {
-        return loud("CostTap", source);
+        return refuse("CostTap");
     }
 
     @Override
     public PaymentDecision visit(CostSacrifice cost) {
-        return loud("CostSacrifice", source);
+        return refuse("CostSacrifice");
     }
 
     @Override
     public PaymentDecision visit(CostReturn cost) {
-        return loud("CostReturn", source);
+        return refuse("CostReturn");
     }
 
     @Override
     public PaymentDecision visit(CostReveal cost) {
-        return loud("CostReveal", source);
+        return refuse("CostReveal");
     }
 
     @Override
     public PaymentDecision visit(CostRevealChosen cost) {
-        return loud("CostRevealChosen", source);
+        return refuse("CostRevealChosen");
     }
 
     @Override
     public PaymentDecision visit(CostRemoveAnyCounter cost) {
-        return loud("CostRemoveAnyCounter", source);
+        return refuse("CostRemoveAnyCounter");
     }
 
     @Override
     public PaymentDecision visit(CostRemoveCounter cost) {
-        return loud("CostRemoveCounter", source);
+        return refuse("CostRemoveCounter");
     }
 
     @Override
     public PaymentDecision visit(CostPutCounter cost) {
-        return loud("CostPutCounter", source);
+        return refuse("CostPutCounter");
     }
 
     @Override
     public PaymentDecision visit(CostPutCounterYou cost) {
-        return loud("CostPutCounterYou", source);
+        return refuse("CostPutCounterYou");
     }
 
     @Override
     public PaymentDecision visit(CostUntapType cost) {
-        return loud("CostUntapType", source);
+        return refuse("CostUntapType");
     }
 
     @Override
     public PaymentDecision visit(CostUntap cost) {
-        return loud("CostUntap", source);
+        return refuse("CostUntap");
     }
 
     @Override
     public PaymentDecision visit(CostUnattach cost) {
-        return loud("CostUnattach", source);
+        return refuse("CostUnattach");
     }
 
     @Override
     public PaymentDecision visit(CostTapType cost) {
-        return loud("CostTapType", source);
+        return refuse("CostTapType");
     }
 
     @Override
     public PaymentDecision visit(CostPayShards cost) {
-        return loud("CostPayShards", source);
+        return refuse("CostPayShards");
     }
 
     @Override
     public PaymentDecision visit(CostBlight cost) {
-        return loud("CostBlight", source);
+        return refuse("CostBlight");
     }
 }

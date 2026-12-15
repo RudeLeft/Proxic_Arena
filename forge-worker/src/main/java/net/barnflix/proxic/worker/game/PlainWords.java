@@ -394,6 +394,11 @@ public final class PlainWords {
         if (pay.find()) {
             return "Pay " + pay.group(1) + " " + pay.group(2);
         }
+        // Spec 0208 (Canvas 32 v2) -- "Exile the top ten cards of your library?": "Exile ten".
+        Matcher top = Pattern.compile("^Exile the top (\\w+) cards of your library\\?").matcher(q);
+        if (top.find()) {
+            return "Exile " + top.group(1);
+        }
         Matcher damage = Pattern.compile("^Have .+ deal (\\d+|X) damage to you\\?").matcher(q);
         if (damage.find()) {
             return "Take " + damage.group(1) + " damage";
@@ -1045,6 +1050,7 @@ public final class PlainWords {
             }
         }
         s = CARD_NUMBER.matcher(s).replaceAll("$1");
+        s = costFilters(s);
         s = maybePlurals(s);
         s = dashes(s);
         s = s.replaceAll("[ \\t\\u00a0]{2,}", " ").replaceAll(" +\\n", "\n").replaceAll("\\n +", "\n")
@@ -1054,6 +1060,26 @@ public final class PlainWords {
         }
         return s;
     }
+
+    /**
+     * Spec 0208 -- the engine's selection rules left inside a cost's words
+     * ("Exile 1+ black cardwithTotalManaSymbols_Black_GE15 cards", "three
+     * black FromTopGrave cards"): taken out, "1+" said as "one or more",
+     * and the "card cards" they leave made one word. The question that pays
+     * the cost says the rule in full ("... with 15 or more black mana symbols").
+     */
+    static String costFilters(String s) {
+        if (s == null || !COST_FILTER.matcher(s).find()) {
+            return s;
+        }
+        String out = COST_FILTER.matcher(s).replaceAll("");
+        out = out.replaceAll("\\bcard cards\\b", "cards").replaceAll("\\b1\\+ ", "one or more ");
+        return out;
+    }
+
+    private static final Pattern COST_FILTER = Pattern.compile(
+            "\\s?(?:with(?:TotalManaSymbols_[A-Za-z]+_(?:GE|LE|EQ|GT|LT)\\d+|TotalCMC(?:EQ|GE|LE|GT|LT)[A-Za-z0-9]+"
+                    + "|SharedCardType|TypesGE\\d+)|FromTopGrave|WithDifferentNames|WithSameName)(?![A-Za-z])");
 
     /** {@link #tidy(String, java.util.Collection)} with no card names to keep apart. */
     public static String tidy(String text) {

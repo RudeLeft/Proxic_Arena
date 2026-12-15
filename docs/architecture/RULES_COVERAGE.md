@@ -80,7 +80,17 @@ own human screen or a rule that leaves no choice:
 
 Every other question is asked of the player Forge names, and a question
 Proxic cannot answer stops the game loudly, naming the card (Phase 8
-P8-G), never guessing.
+P8-G), never guessing. One exception, for costs (spec 0208, Phase 12
+Decision 81 A): a cost Proxic can't pay yet, on the player's **own** spell
+or activated ability, is answered "not paid" -- Forge takes the action back
+and refunds it, the player alone is told "Proxic can't do this yet: ...
+Nothing happened, and your {R} is back.", and admins still get the loud log
+line and the reached-costs record. A cost asked of an effect or a trigger
+still stops the game loudly. Since spec 0208 every cost form found in the
+pool is asked (the 17 the Gate 9 research listed: exile from the top of a
+library or a single graveyard, totals, shared type, different or same
+names, Jotun Grunt's upkeep), so the net is a backstop
+(`CantPayYet0208Test`, Lab `check-cost-forms.py`).
 
 ## Known limits
 

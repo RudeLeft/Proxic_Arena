@@ -106,6 +106,8 @@ final class ActionReports {
          * could not pay for: the mana it cost ("{1}"); null for a fizzled spell.
          */
         String unpaid;
+        /** Spec 0208 -- the whole sentence of a CANT_PAY_YET report. */
+        String cantPay;
         /**
          * Spec 0100, item 8 -- the spell whose target changed, and its new
          * target (a Card, a Player or a SpellAbility). Spec 0101, item 2
@@ -237,7 +239,15 @@ final class ActionReports {
          * that deck's owner only, once the opening hands are kept. Was the
          * last grey "GAME" notice.
          */
-        ANTE }
+        ANTE,
+        /**
+         * Spec 0208 (Phase 12 Decision 81, safety net A) -- a player's own
+         * spell or ability was taken back because its cost can't be paid in
+         * Proxic yet: "Proxic can't do this yet: exile the top ten cards of
+         * your library. Nothing happened, and your {R} is back.", with the
+         * card, told to that player alone (the other player is told nothing).
+         */
+        CANT_PAY_YET }
 
     /**
      * Spec 0074, Amendment 1 -- the kinds that hide nothing Forge shows (a
@@ -1625,6 +1635,47 @@ final class ActionReports {
     }
 
     /**
+     * Spec 0208 (Phase 12 Decision 81, safety net A) -- [reader]'s own spell
+     * or ability from [source] was taken back: a report for that reader
+     * alone (ReportBook's onlyFor, as an empty look), the card where it is
+     * now, its sentence [said]. The other player is told nothing.
+     */
+    void cantPayYet(Player reader, Card source, String said) {
+        if (reader == null || said == null) {
+            return;
+        }
+        List<Move> shown = new ArrayList<>();
+        String name = "";
+        if (source != null) {
+            ZoneType zone = source.getZone() == null ? ZoneType.Hand : source.getZone().getZoneType();
+            shown.add(new Move(source.getId(), source.getOwner(), zone, zone, source.isFaceDown()));
+            name = source.isFaceDown() ? "a face-down card" : source.getName();
+        }
+        Report report = new Report(keys.incrementAndGet(), reader, name, Kind.CANT_PAY_YET, reader, 0, shown,
+                new java.util.HashMap<>(), false, -1, 0);
+        report.chooser = reader;
+        report.cantPay = said;
+        if (source != null) {
+            report.cards.put(source.getId(), source);
+        }
+        book.add(report.key, reader, report);
+    }
+
+    /**
+     * Spec 0208, Canvas 32 v2 -- "Proxic can't do this yet: [cost]. Nothing
+     * happened, and your [mana] is back." ([mana] empty: no mana was paid,
+     * "Nothing happened.").
+     */
+    static String cantPayYetWords(String cost, String mana) {
+        String what = cost == null || cost.isBlank() ? "pay this cost" : cost.trim();
+        if (what.endsWith(".")) {
+            what = what.substring(0, what.length() - 1);
+        }
+        return "Proxic can't do this yet: " + what + ". Nothing happened"
+                + (mana == null || mana.isBlank() ? "." : ", and your " + mana + " is back.");
+    }
+
+    /**
      * Spec 0104 -- the stack entries (Forge's own objects, by identity, held
      * weakly: gone once resolved) whose hand-exile had a card to choose.
      */
@@ -2225,6 +2276,8 @@ final class ActionReports {
             case PHASE -> phasedWords(r, w, named, hidden) + (r.lifeHeld
                     ? " " + lifeWords(r.subject == w.reader ? null : r.subject.getName()) : "");
             case EMPTY_LOOK -> who + " looked at " + its + " " + r.zone + ". It has no cards.";
+            // Spec 0208, Canvas 32 v2 (A, the backstop of C), its own reader only.
+            case CANT_PAY_YET -> r.cantPay;
             // Spec 0086 (10 B), the canvas's words.
             case EXTRA_TURN -> extraTurnWords(r.actor == w.reader ? null : r.actor.getName());
             case DUNGEON -> who + " completed " + r.source + ".";
@@ -2377,7 +2430,7 @@ final class ActionReports {
             case BOUNCE -> reader == subject && reader != actor;
             // Spec 0075: choices are told by their values (each reader the other player's); the
             // empty look only to the one who looked (ActionReports#emptyLook).
-            case CHOICE, EMPTY_LOOK -> false;
+            case CHOICE, EMPTY_LOOK, CANT_PAY_YET -> false;
             // Spec 0079 (owner, Q4 A): a fizzle is told to both players, its caster too.
             case FIZZLE -> true;
             // Spec 0086 (10 B), Amendment 4 (owner 2026-11-15): all but whoever played the card.

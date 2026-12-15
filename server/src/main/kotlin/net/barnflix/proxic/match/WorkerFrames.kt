@@ -191,6 +191,10 @@ fun startGameFrame(
                                     if (deal.battlefield.isNotEmpty()) {
                                         putJsonArray("battlefield") { deal.battlefield.forEach { add(it) } }
                                     }
+                                    // Spec 0208 -- the same: only when named.
+                                    if (deal.cantPayYet.isNotEmpty()) {
+                                        putJsonArray("cantPayYet") { deal.cantPayYet.forEach { add(it) } }
+                                    }
                                 },
                             )
                         }

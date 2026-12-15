@@ -61,10 +61,22 @@ public final class LabDeal {
         this(hand, top, List.of());
     }
 
+    /**
+     * Spec 0208 -- cards, by name, whose exile cost the safety net takes
+     * back as one Proxic can't pay yet, so the net can be seen in a game
+     * while no real card reaches it (MatchCostDecision.refuse).
+     */
+    public final List<String> cantPayYet;
+
     public LabDeal(List<String> hand, List<String> top, List<String> battlefield) {
+        this(hand, top, battlefield, List.of());
+    }
+
+    public LabDeal(List<String> hand, List<String> top, List<String> battlefield, List<String> cantPayYet) {
         this.hand = List.copyOf(hand);
         this.top = List.copyOf(top);
         this.battlefield = List.copyOf(battlefield);
+        this.cantPayYet = List.copyOf(cantPayYet);
     }
 
     /** Whether the worker's arguments switch the Lab's deal on. */
@@ -83,7 +95,8 @@ public final class LabDeal {
             return null;
         }
         JsonObject deal = seat.getAsJsonObject(FIELD);
-        return new LabDeal(names(deal, "hand"), names(deal, "top"), names(deal, "battlefield"));
+        return new LabDeal(names(deal, "hand"), names(deal, "top"), names(deal, "battlefield"),
+                names(deal, "cantPayYet"));
     }
 
     private static List<String> names(JsonObject deal, String key) {

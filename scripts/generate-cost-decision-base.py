@@ -38,7 +38,7 @@ methods = "\n".join(
     f"""
     @Override
     public PaymentDecision visit({cost} cost) {{
-        return loud("{cost}", source);
+        return refuse("{cost}");
     }}"""
     for cost in seen
 )
@@ -104,6 +104,16 @@ public abstract class GeneratedCostDecisionBase extends CostDecisionMakerBase {{
         GeneratedControllerBase.notifyStubReached("cost " + asked);
         throw new UnsupportedOperationException(
                 "Proxic does not implement the cost " + asked);
+    }}
+
+    /**
+     * Spec 0208 (Phase 12 Decision 81) -- every cost this adapter does not
+     * answer comes here, by name. The base refuses it loudly (above); a
+     * subclass may take a player's own spell or ability back instead (the
+     * safety net), and must still call loud() for a cost paid as an effect.
+     */
+    protected PaymentDecision refuse(String costType) {{
+        return loud(costType, source);
     }}
 {methods}
 }}

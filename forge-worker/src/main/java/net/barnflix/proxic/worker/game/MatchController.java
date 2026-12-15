@@ -3438,6 +3438,15 @@ public final class MatchController extends GeneratedControllerBase {
             return null;
         }
         host.offerSubject(sa, player.getView());
+        // Spec 0208 -- Jotun Grunt's cumulative upkeep (two cards from a
+        // single graveyard): the player says no at "from whose graveyard?",
+        // which Forge asks first. Here Forge's own code cannot take a pass
+        // (PlaySpellAbility hands the null straight to
+        // GameActionUtil.orderCardsByTheirOwners -- a NullPointerException
+        // that ended the match, Lab cost-forms cumulative, 2026-12-14), so
+        // once a graveyard is chosen the cards are required.
+        boolean mayPass = isOptional
+                && !(cost instanceof forge.game.cost.CostPutCardToLib put && put.isSameZone());
         // Forge's template leaves "%d" for its own screen to fill, and names
         // cards with their ids ("Coral Atoll (7)"): filled, and taken out.
         String what = prompt == null || prompt.isBlank() ? "Choose cards to pay with"
@@ -3470,8 +3479,8 @@ public final class MatchController extends GeneratedControllerBase {
             host.offerPicking(CostPicks.picking(pay, chosen, player.getView()));
             try {
                 String choice = host.gate().ask(actedForSeat, authorisedSeat, "chooseCardsForCost",
-                        CostPicks.answers(byId.keySet(), picked), !isOptional,
-                        line + count + (isOptional && !saysOr ? " Or pass and don't pay." : ""),
+                        CostPicks.answers(byId.keySet(), picked), !mayPass,
+                        line + count + (mayPass && !saysOr ? " Or pass and don't pay." : ""),
                         pending -> host.publishDecision(pending, labels));
                 forge.game.card.Card back = CostPicks.taken(choice, chosen);
                 if (back != null) {

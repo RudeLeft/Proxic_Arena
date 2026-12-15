@@ -49,6 +49,15 @@ class PlainWordsTest {
     void theButtonIsTheCostsAction() {
         assertEquals("Sacrifice", PlainWords.costAct("Sacrifice Elvish Eulogist?"));
         assertEquals("Exile", PlainWords.costAct("Exile Grizzly Bears?"));
+        // Spec 0208 (Canvas 32 v2): Arc-Slogger's yes is "Exile ten".
+        assertEquals("Exile ten", PlainWords.costAct("Exile the top ten cards of your library?"));
+        assertEquals("Exile", PlainWords.costAct("Exile the top card of your library?"));
+        // Spec 0208 -- the engine's selection rules never reach a label.
+        assertEquals("Exile one or more black cards from your graveyard",
+                PlainWords.tidy("Exile 1+ black cardwithTotalManaSymbols_Black_GE15 cards from your graveyard"));
+        assertEquals("Exile three black cards from your graveyard instead of paying {4}{B}{B}",
+                PlainWords.tidy("Exile three black FromTopGrave cards from your graveyard instead of paying {4}{B}{B}"));
+        assertEquals("Sacrifice three artifact tokens", PlainWords.tidy("Sacrifice three artifact tokens"));
         assertEquals("Discard", PlainWords.costAct("Discard your hand (3 cards)?"));
         assertEquals("Pay 2 life", PlainWords.costAct("Pay 2 life? You have 20."));
         assertEquals("Pay 3 energy", PlainWords.costAct("Pay 3 energy? You have 4."));

@@ -128,4 +128,31 @@ class TestDealsTest {
         assertNotNull(testDealProblem(TestDealRequest(listOf(fortyOne, pat))))
         assertNotNull(testDealProblem(TestDealRequest(listOf(TestDealSeat("RudeLeft", battlefield = listOf("")), pat))))
     }
+
+    /** Spec 0208 -- cantPayYet travels in labDeal only when named, at most ten names. */
+    @Test
+    fun `cards that can't pay yet reach the worker's labDeal, within their limit`() {
+        val cards = listOf(DeckEntry(60, "Plains", null, null, "60 Plains", 1))
+        val frame =
+            startGameFrame(
+                UUID.randomUUID(),
+                listOf(
+                    WorkerSeat("RudeLeft", 1, cards, deal = SeatDeal(cantPayYet = listOf("Royal Herbalist"))),
+                    WorkerSeat("Pat", 2, cards, deal = SeatDeal()),
+                ),
+            )
+        val players = frame.getValue("players") as JsonArray
+        assertEquals(
+            """{"hand":[],"top":[],"cantPayYet":["Royal Herbalist"]}""",
+            (players[0] as JsonObject)["labDeal"].toString(),
+        )
+        assertEquals("""{"hand":[],"top":[]}""", (players[1] as JsonObject)["labDeal"].toString())
+        val pat = TestDealSeat("Pat")
+        val ten = TestDealSeat("RudeLeft", cantPayYet = List(10) { "Opt" })
+        assertNull(testDealProblem(TestDealRequest(listOf(ten, pat))))
+        assertNotNull(
+            testDealProblem(TestDealRequest(listOf(TestDealSeat("RudeLeft", cantPayYet = List(11) { "Opt" }), pat))),
+        )
+        assertNotNull(testDealProblem(TestDealRequest(listOf(TestDealSeat("RudeLeft", cantPayYet = listOf(" ")), pat))))
+    }
 }

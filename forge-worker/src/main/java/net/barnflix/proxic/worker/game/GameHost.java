@@ -211,6 +211,11 @@ public final class GameHost {
         if (!deals.isEmpty()) {
             created.subscribeToEvents(new LabDealer(deals));
         }
+        // TEST ONLY (spec 0208) -- the cards whose cost the safety net takes
+        // back, named by a deal; empty in every real game.
+        java.util.Set<String> cantPay = new java.util.HashSet<>();
+        deals.values().forEach(deal -> cantPay.addAll(deal.cantPayYet));
+        labCantPayYet(cantPay);
 
         // NOTHING installs controllers here, deliberately. Forge
         // builds its own Player objects during createGame through
@@ -585,6 +590,65 @@ public final class GameHost {
         Causes now = causes;
         if (now != null) {
             now.sameReplaced(hosts);
+        }
+    }
+
+    /** TEST ONLY (spec 0208) -- see {@link #labCantPayYet(forge.game.card.Card)}. */
+    private volatile java.util.Set<String> labCantPayYet = java.util.Set.of();
+
+    /**
+     * TEST ONLY (spec 0208) -- whether a Lab or browser-test deal named
+     * [card] as one whose cost the safety net takes back (LabDeal
+     * cantPayYet, accepted only behind spec 0098's switch). Always false in
+     * a real game.
+     */
+    boolean labCantPayYet(forge.game.card.Card card) {
+        return card != null && !labCantPayYet.isEmpty() && labCantPayYet.contains(card.getName());
+    }
+
+    /** TEST ONLY (spec 0208) -- the deal's cantPayYet names (start sets them; the unit test too). */
+    void labCantPayYet(java.util.Set<String> names) {
+        this.labCantPayYet = java.util.Set.copyOf(names);
+    }
+
+    /** Spec 0208 -- who was last told "can't do this yet", and the words; for the admin log and tests. */
+    record TakenBack(Player player, forge.game.card.Card source, String said) {
+    }
+
+    private volatile TakenBack lastTakenBack;
+
+    /** Spec 0208 -- the last take-back of this match, or null. */
+    TakenBack lastTakenBack() {
+        return lastTakenBack;
+    }
+
+    /** "{W}{W}": the mana paid so far for [ability], which Forge's take-back refunds. */
+    static String paidMana(forge.game.spellability.SpellAbility ability) {
+        StringBuilder mana = new StringBuilder();
+        if (ability != null) {
+            for (forge.game.mana.Mana paid : ability.getPayingMana()) {
+                mana.append(forge.card.MagicColor.toSymbol(paid.getColor()));
+            }
+        }
+        return mana.toString();
+    }
+
+    /**
+     * Spec 0208 (Phase 12 Decision 81, safety net A) -- [player]'s own
+     * [ability] was taken back because its cost can't be paid yet: the
+     * report window for that player alone, "Proxic can't do this yet:
+     * [cost]. Nothing happened, and your {R} is back."
+     */
+    void cantPayYet(Player player, forge.game.spellability.SpellAbility ability, forge.game.card.Card source,
+            String cost) {
+        if (player == null) {
+            return;
+        }
+        String said = ActionReports.cantPayYetWords(cost, paidMana(ability));
+        lastTakenBack = new TakenBack(player, source, said);
+        ActionReports reports = actions();
+        if (reports != null) {
+            reports.cantPayYet(player, source, said);
         }
     }
 

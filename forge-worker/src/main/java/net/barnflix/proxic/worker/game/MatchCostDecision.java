@@ -257,12 +257,47 @@ final class MatchCostDecision extends GeneratedCostDecisionBase {
             return null;
         }
 
-        for (String variant : new String[] {
-                "FromTopGrave", "+withTotalCMCEQ", "+withTotalCMCGE",
-                "+withTotalManaSymbols_", "+withSharedCardType", "+withTypesGE"}) {
-            if (type.contains(variant)) {
-                return loud("CostExile " + variant, source);
-            }
+        // TEST ONLY (spec 0208) -- the Lab's or a browser test's deal may name
+        // a card whose cost the safety net then takes back, so the net can be
+        // seen in a real game while no real card reaches it (LabDeal, behind
+        // spec 0098's switch; never set in a real game).
+        if (host.labCantPayYet(source)) {
+            return refuse("CostExile (a test deal's cantPayYet)");
+        }
+
+        // Spec 0208 (Decision 81) -- the rarer selection rules, each as
+        // Forge's human path (HumanCostDecision.visit(CostExile)) strips it
+        // from the type before building the list, and asks it afterwards.
+        boolean fromTopGrave = false;
+        if (type.contains("FromTopGrave")) {
+            type = type.replace("FromTopGrave", "");
+            fromTopGrave = true;
+        }
+        Total total = null;
+        if (type.contains("+withTotalCMCEQ")) {
+            String n = type.split("withTotalCMCEQ")[1];
+            type = type.replace("+withTotalCMCEQ" + n, "");
+            total = Total.manaValue(n, false);
+        }
+        if (type.contains("+withTotalCMCGE")) {
+            String n = type.split("withTotalCMCGE")[1];
+            type = type.replace("+withTotalCMCGE" + n, "");
+            total = Total.manaValue(n, true);
+        }
+        if (type.contains("+withTotalManaSymbols_")) {
+            String[] details = type.split("withTotalManaSymbols_")[1].split("_");
+            type = type.replace("+withTotalManaSymbols_" + details[0] + "_" + details[1], "");
+            total = Total.symbols(details[0], details[1]);
+        }
+        boolean sharedType = false;
+        if (type.contains("+withSharedCardType")) {
+            type = type.replace("+withSharedCardType", "");
+            sharedType = true;
+        }
+        if (type.contains("+withTypesGE")) {
+            String n = type.split("withTypesGE")[1];
+            type = type.replace("+withTypesGE" + n, "");
+            total = Total.types(Integer.parseInt(n));
         }
 
         final forge.game.Game game = player.getGame();
@@ -284,6 +319,13 @@ final class MatchCostDecision extends GeneratedCostDecisionBase {
                 forge.game.card.CardLists.filter(
                         list, forge.game.card.CardPredicates.canExiledBy(ability, isEffect())));
 
+        if (total != null) {
+            // Forge: at least the amount's leading number of cards (types:
+            // at least one), then the total is checked once they are chosen.
+            int least = total.kind == Total.Kind.TYPES ? 1 : Integer.parseInt(cost.getAmount().split("\\+")[0]);
+            return exileToTotal(list, least, total.resolved(source, ability));
+        }
+
         final int needed = cost.getAbilityAmount(ability);
         if (list.size() < needed) {
             return null;
@@ -303,13 +345,52 @@ final class MatchCostDecision extends GeneratedCostDecisionBase {
                 return chosen == null ? null : PaymentDecision.card(chosen);
             }
             if (zone == forge.game.zone.ZoneType.Library) {
-                return loud("CostExile from the top of a library", source);
+                // Spec 0208 -- Forge's exileFromTop: a yes or no, then the top
+                // N cards of the library, whatever they are (Arc-Slogger).
+                if (!confirm("Exile the top " + (needed == 1 ? "card" : PlainWords.number(needed) + " cards")
+                        + " of your library?")) {
+                    return null;
+                }
+                return PaymentDecision.card(player.getCardsIn(forge.game.zone.ZoneType.Library, needed));
             }
+        }
+        if (fromTopGrave) {
+            // Spec 0208 -- Forge's exileFromTopGraveType: the topmost cards of
+            // the kind, nothing asked (Spinning Darkness, chosen as the
+            // alternative cost when it was cast).
+            java.util.List<Card> top = new java.util.ArrayList<>(list);
+            java.util.Collections.reverse(top);
+            return PaymentDecision.card(top.subList(0, needed));
         }
 
         if (cost.zoneRestriction == 0) {
-            // Forge first asks WHOSE zone, then which cards in it.
-            return loud("CostExile from any player's zone", source);
+            // Spec 0208 -- Forge's exileFromSame (Night Soil): first WHOSE
+            // graveyard, among those holding enough, then exactly that many
+            // cards from it.
+            java.util.List<forge.game.player.Player> payable = new java.util.ArrayList<>();
+            for (forge.game.player.Player p : game.getPlayers()) {
+                if (forge.game.card.CardLists.filter(list, forge.game.card.CardPredicates.isOwner(p)).size() >= needed) {
+                    payable.add(p);
+                }
+            }
+            String zoneWords = ActionReports.zoneWords(cost.from.get(0));
+            String kindWord = cost.getDescriptiveType();
+            // In a graveyard they are cards: "two creature cards".
+            if (!kindWord.toLowerCase(java.util.Locale.ROOT).contains("card")) {
+                kindWord = kindWord + " card";
+            }
+            String what = PlainWords.counted(needed, kindWord);
+            forge.game.player.Player whose = pickPlayer(payable, "CostExile",
+                    source.getName() + ": exile " + what + " from whose " + zoneWords + "?");
+            if (whose == null) {
+                return null;
+            }
+            forge.game.card.CardCollection theirs =
+                    forge.game.card.CardLists.filter(list, forge.game.card.CardPredicates.isOwner(whose));
+            java.util.List<Card> chosen = pickCards(CostPicks.EXILE, theirs, needed, "CostExile",
+                    "Exile " + what + " from " + (whose == player ? "your" : whose.getName() + "'s") + " "
+                            + zoneWords + ".");
+            return chosen == null ? null : PaymentDecision.card(chosen);
         }
 
         // exileFromMiscZone: a triggered ability exiling its one
@@ -318,6 +399,11 @@ final class MatchCostDecision extends GeneratedCostDecisionBase {
             return confirm("Exile " + list.getFirst().getName() + "?")
                     ? PaymentDecision.card(list.getFirst())
                     : null;
+        }
+        if (sharedType) {
+            // Spec 0208 -- Eye of Ojer Taq's craft: Forge's input refuses a
+            // card that shares no card type with the first one chosen.
+            return exileSharingAType(list, needed);
         }
         java.util.List<Card> chosen =
                 player.getController().chooseCardsForZoneChange(
@@ -363,15 +449,14 @@ final class MatchCostDecision extends GeneratedCostDecisionBase {
             }
             return null;
         }
-        if (type.contains("+WithDifferentNames")) {
-            return loud("CostSacrifice +WithDifferentNames", source);
-        }
+        boolean differentNames = type.contains("+WithDifferentNames");
+        String validType = type.replace("+WithDifferentNames", "");
 
         forge.game.card.CardCollectionView list =
                 forge.game.card.CardLists.filter(
                         player.getCardsIn(forge.game.zone.ZoneType.Battlefield),
                         forge.game.card.CardPredicates.canBeSacrificedBy(ability, isEffect()));
-        list = forge.game.card.CardLists.getValidCards(list, type.split(";"), player, source, ability);
+        list = forge.game.card.CardLists.getValidCards(list, validType.split(";"), player, source, ability);
 
         if ("All".equals(amount)) {
             return PaymentDecision.card(list);
@@ -379,6 +464,13 @@ final class MatchCostDecision extends GeneratedCostDecisionBase {
         final int needed = cost.getAbilityAmount(ability);
         if (needed == 0) {
             return PaymentDecision.number(0);
+        }
+        if (differentNames) {
+            // Spec 0208 (Decision 81) -- Transmutation Font: as Forge's human
+            // path, one at a time, each later choice among the names not yet
+            // chosen; the rest are refused with the reason.
+            return paid(oneNameEach(list, needed, CostPicks.SACRIFICE, "CostSacrifice",
+                    "Sacrifice " + PlainWords.counted(needed, cost.getDescriptiveType())));
         }
         if (list.size() < needed) {
             return null;
@@ -748,8 +840,15 @@ final class MatchCostDecision extends GeneratedCostDecisionBase {
      * Put cards on top of your library as a cost -- Leashling and Hidden
      * Retreat (from hand), the graveyard ones (Reito Lantern-style). A port
      * of Forge's human path for the card itself (a yes or no), the hand and
-     * your graveyard: exactly that many, one click each. The one "from the
-     * same graveyard" card stays the loud stub. Was a loud stub.
+     * your graveyard: exactly that many, one click each. Was a loud stub.
+     *
+     * Spec 0208 (Decision 81) -- "from a single graveyard" (Jotun Grunt) is
+     * Forge's putFromSame: whose graveyard, among those holding enough, then
+     * that many cards from it. Jotun Grunt's only such cost is its cumulative
+     * upkeep, which Forge pays in PlaySpellAbility.payCostDuringAbilityResolve
+     * with its own two questions (chooseSingleEntityForEffect, then
+     * chooseCardsForCost) and never through here; this branch is for a card
+     * that would pay it as an activation.
      */
     @Override
     public PaymentDecision visit(forge.game.cost.CostPutCardToLib cost) {
@@ -759,7 +858,30 @@ final class MatchCostDecision extends GeneratedCostDecisionBase {
                     ? PaymentDecision.card(source) : null;
         }
         if (cost.isSameZone()) {
-            return super.visit(cost);
+            int needed = cost.getAbilityAmount(ability);
+            if (needed == 0) {
+                return PaymentDecision.number(0);
+            }
+            forge.game.card.CardCollection all = forge.game.card.CardLists.getValidCards(
+                    player.getGame().getCardsIn(cost.getFrom()), cost.getType().split(";"), player, source, ability);
+            java.util.List<forge.game.player.Player> payable = new java.util.ArrayList<>();
+            for (forge.game.player.Player p : player.getGame().getPlayers()) {
+                if (forge.game.card.CardLists.filter(all, forge.game.card.CardPredicates.isOwner(p)).size() >= needed) {
+                    payable.add(p);
+                }
+            }
+            String place = "-1".equals(cost.getLibPos()) ? "on the bottom of" : "on top of";
+            forge.game.player.Player whose = pickPlayer(payable, "CostPutCardToLib", source.getName() + ": put "
+                    + PlainWords.some(needed, "card") + " from whose graveyard " + place + " their owner's library?");
+            if (whose == null) {
+                return null;
+            }
+            java.util.List<Card> chosen = pickCards(CostPicks.TO_LIBRARY,
+                    forge.game.card.CardLists.filter(all, forge.game.card.CardPredicates.isOwner(whose)), needed,
+                    "CostPutCardToLib", "Put " + PlainWords.some(needed, "card") + " from "
+                            + (whose == player ? "your" : whose.getName() + "'s") + " graveyard " + place + " "
+                            + (whose == player ? "your" : "their") + " library.");
+            return chosen == null ? null : PaymentDecision.card(chosen);
         }
         int needed = cost.getAbilityAmount(ability);
         forge.game.card.CardCollection list = forge.game.card.CardLists.getValidCards(
@@ -965,6 +1087,332 @@ final class MatchCostDecision extends GeneratedCostDecisionBase {
         forge.card.ColorSet picked = player.getController().chooseColors(
                 source.getName() + ": choose a color.", ability, n, n, forge.card.ColorSet.WUBRG);
         return picked == null || picked.countColors() < n ? null : PaymentDecision.colors(picked);
+    }
+
+    // --- spec 0208 (Phase 12 Decision 81): the selection rules ---------------------------
+
+    /** Cards chosen, or null (the cost backed out of) as Forge's "could not pay". */
+    private static PaymentDecision paid(java.util.List<Card> chosen) {
+        return chosen == null ? null : PaymentDecision.card(chosen);
+    }
+
+    /**
+     * Exactly [needed] cards out of [cards], one at a time; [whyNot] says,
+     * given the cards chosen so far, why a card may not be chosen next (null:
+     * it may). Those it refuses are not offered and carry their reason (a
+     * click on one shakes and says it, spec 0176); a card taken back is
+     * offered again; several wait for Done at the count (Decision 37).
+     */
+    private java.util.List<Card> pickByRule(forge.game.card.CardCollectionView cards, int needed,
+            CostPicks.Pay pay, String kind, String said,
+            java.util.function.BiFunction<java.util.List<Card>, Card, String> whyNot) {
+        String prompt = costPrompt(said);
+        java.util.List<Card> chosen = new java.util.ArrayList<>();
+        while (true) {
+            if (chosen.size() >= needed) {
+                if (!CostPicks.waitsForDone(needed, chosen.size(), true)) {
+                    return chosen;
+                }
+                Pick last = pick(new forge.game.card.CardCollection(), chosen, pay, kind, prompt, true, needed,
+                        java.util.Map.of());
+                if (last.back() != null) {
+                    chosen.remove(last.back());
+                    continue;
+                }
+                return last.done() ? chosen : null;
+            }
+            forge.game.card.CardCollection open = new forge.game.card.CardCollection();
+            java.util.Map<String, String> why = new java.util.LinkedHashMap<>();
+            for (Card card : cards) {
+                if (chosen.contains(card)) {
+                    continue;
+                }
+                String no = whyNot.apply(chosen, card);
+                if (no == null) {
+                    open.add(card);
+                } else {
+                    why.put("card:" + card.getId(), no);
+                }
+            }
+            String remaining = needed > 1 ? " (" + (chosen.size() + 1) + " of " + needed + ")" : "";
+            Pick next = pick(open, chosen, pay, kind, prompt + remaining, false, needed, why);
+            if (next.back() != null) {
+                chosen.remove(next.back());
+                continue;
+            }
+            if (next.card() == null) {
+                return null;
+            }
+            chosen.add(next.card());
+        }
+    }
+
+    /** Transmutation Font -- each card's name differs from every one chosen before it. */
+    private java.util.List<Card> oneNameEach(forge.game.card.CardCollectionView cards, int needed, CostPicks.Pay pay,
+            String kind, String said) {
+        return pickByRule(cards, needed, pay, kind, said, (chosen, card) -> {
+            for (Card one : chosen) {
+                if (one.sharesNameWith(card)) {
+                    return "You already chose " + ViewerSnapshot.nameFor(one, player.getView())
+                            + ": the names must be different.";
+                }
+            }
+            return null;
+        });
+    }
+
+    /** Sphinx of the Chimes -- every card has the first one's name ([cards]: those with a namesake). */
+    private java.util.List<Card> sameName(forge.game.card.CardCollectionView cards, int needed, String said) {
+        return pickByRule(cards, needed, CostPicks.DISCARD, "CostDiscard", said, (chosen, card) ->
+                chosen.isEmpty() || chosen.get(0).getName().equals(card.getName()) ? null
+                        : "It doesn't have the same name as " + ViewerSnapshot.nameFor(chosen.get(0), player.getView())
+                                + ".");
+    }
+
+    /** Eye of Ojer Taq's craft -- every card shares a card type with the first one chosen. */
+    private PaymentDecision exileSharingAType(forge.game.card.CardCollectionView cards, int needed) {
+        if (cards.size() < needed) {
+            return null;
+        }
+        return paid(pickByRule(cards, needed, CostPicks.EXILE, "CostExile",
+                "Exile " + PlainWords.counted(needed, "card") + " that share a card type",
+                (chosen, card) -> chosen.isEmpty() || chosen.get(0).sharesCardTypeWith(card) ? null
+                        : "It shares no card type with " + ViewerSnapshot.nameFor(chosen.get(0), player.getView())
+                                + "."));
+    }
+
+    /**
+     * A total the cards chosen must reach -- Forge's three counted inputs
+     * (InputSelectCardsFromList "CMC", "ManaSymbols", "Types") and the check
+     * HumanCostDecision.visit(CostExile) makes once they are chosen
+     * (Expressions.compare). Nothing here decides what a card is worth:
+     * Forge's own counts (CardLists.getTotalCMC, CardLists.getTotalChroma,
+     * AbilityUtils.countCardTypesFromList) measure every choice.
+     */
+    static final class Total {
+        enum Kind { MANA_VALUE, SYMBOLS, TYPES }
+
+        final Kind kind;
+        /** Forge's comparison: EQ, GE (LE, LT, GT for the mana symbols' form). */
+        final String compare;
+        /** The amount, as the card writes it ("X", "30", "15"). */
+        final String amount;
+        /** The mana symbols' colour, as the card names it ("Black"). */
+        final String color;
+        /** The amount worked out for this payment. */
+        final int target;
+
+        private Total(Kind kind, String compare, String amount, String color, int target) {
+            this.kind = kind;
+            this.compare = compare;
+            this.amount = amount;
+            this.color = color;
+            this.target = target;
+        }
+
+        static Total manaValue(String amount, boolean orMore) {
+            return new Total(Kind.MANA_VALUE, orMore ? "GE" : "EQ", amount, null, 0);
+        }
+
+        /** "Black", "GE15": fifteen or more black mana symbols. */
+        static Total symbols(String color, String compareAndAmount) {
+            return new Total(Kind.SYMBOLS, compareAndAmount.substring(0, 2), compareAndAmount.substring(2), color, 0);
+        }
+
+        static Total types(int n) {
+            return new Total(Kind.TYPES, "GE", String.valueOf(n), null, n);
+        }
+
+        /** The amount worked out as Forge works it out (an announced X included). */
+        Total resolved(Card source, SpellAbility sa) {
+            int n = kind == Kind.TYPES ? target
+                    : forge.game.ability.AbilityUtils.calculateAmount(source, amount, sa);
+            return new Total(kind, compare, amount, color, n);
+        }
+
+        int measure(java.util.Collection<Card> cards) {
+            return switch (kind) {
+                case MANA_VALUE -> forge.game.card.CardLists.getTotalCMC(cards);
+                case SYMBOLS -> forge.game.card.CardLists.getTotalChroma(cards, forge.card.MagicColor.fromName(color));
+                case TYPES -> forge.game.ability.AbilityUtils.countCardTypesFromList(cards, false);
+            };
+        }
+
+        boolean reached(int have) {
+            return forge.util.Expressions.compare(have, compare, target);
+        }
+
+        /**
+         * No card can lower a total, so once over an "exactly" or "at most"
+         * total nothing chosen after can reach it: such a choice is refused
+         * at the click, where Forge's input would let it through and then
+         * not pay.
+         */
+        boolean overshoots(int have) {
+            return switch (compare) {
+                case "EQ", "LE" -> have > target;
+                case "LT" -> have >= target;
+                default -> false;
+            };
+        }
+
+        /** "total mana value 3", "15 or more black mana symbols among their mana costs". */
+        String goal() {
+            String more = "GE".equals(compare) ? " or more" : "GT".equals(compare) ? " or more than that" : "";
+            return switch (kind) {
+                case MANA_VALUE -> "total mana value " + target + more;
+                case SYMBOLS -> target + more + " " + color.toLowerCase(java.util.Locale.ROOT)
+                        + " mana symbols among their mana costs";
+                case TYPES -> target + more + " card types among them";
+            };
+        }
+
+        /** "Mana value so far: 2 of 3." */
+        String soFar(int have) {
+            String what = switch (kind) {
+                case MANA_VALUE -> "Mana value";
+                case SYMBOLS -> capital(color.toLowerCase(java.util.Locale.ROOT)) + " mana symbols";
+                case TYPES -> "Card types";
+            };
+            return what + " so far: " + have + " of " + target + ".";
+        }
+
+        /** Why a card is refused: "That would make the total mana value 5; it must be 3." */
+        String tooMuch(int then) {
+            return switch (kind) {
+                case MANA_VALUE -> "That would make the total mana value " + then + "; it must be " + target + ".";
+                case SYMBOLS -> "That would make " + then + " " + color.toLowerCase(java.util.Locale.ROOT)
+                        + " mana symbols; the most is " + target + ".";
+                case TYPES -> "That would make " + then + " card types; the most is " + target + ".";
+            };
+        }
+
+        private static String capital(String s) {
+            return s.isEmpty() ? s : Character.toUpperCase(s.charAt(0)) + s.substring(1);
+        }
+    }
+
+    /**
+     * Picking to a total (Fabrication Foundry, The Capitoline Triad, Baron
+     * Helmut Zemo, Nethergoyf's escape): one card at a time, the count kept
+     * in the question, a card that would go past an exact total refused with
+     * the reason, and Done once Forge's own check holds -- at least [least]
+     * cards and the total reached. A pass backs out, as everywhere.
+     */
+    private PaymentDecision exileToTotal(forge.game.card.CardCollection list, int least, Total total) {
+        forge.game.card.CardCollection chosen = new forge.game.card.CardCollection();
+        String where = cardsWord(list);
+        while (true) {
+            int have = total.measure(chosen);
+            boolean enough = chosen.size() >= least && total.reached(have);
+            forge.game.card.CardCollection open = new forge.game.card.CardCollection();
+            java.util.Map<String, String> why = new java.util.LinkedHashMap<>();
+            for (Card card : list) {
+                if (chosen.contains(card)) {
+                    continue;
+                }
+                java.util.List<Card> with = new java.util.ArrayList<>(chosen);
+                with.add(card);
+                int then = total.measure(with);
+                if (total.overshoots(then)) {
+                    why.put("card:" + card.getId(), total.tooMuch(then));
+                } else {
+                    open.add(card);
+                }
+            }
+            if (open.isEmpty() && chosen.isEmpty()) {
+                return null;
+            }
+            Pick next = pick(open, chosen, CostPicks.EXILE, "CostExile",
+                    source.getName() + ": exile " + where + " with " + total.goal() + ". " + total.soFar(have)
+                            + (enough ? " Choose Done to pay." : ""),
+                    enough, 0, why);
+            if (next.back() != null) {
+                chosen.remove(next.back());
+                continue;
+            }
+            if (next.done()) {
+                return enough ? PaymentDecision.card(chosen) : null;
+            }
+            if (next.card() == null) {
+                return null;
+            }
+            chosen.add(next.card());
+        }
+    }
+
+    /** "cards from your graveyard", "permanents you control": where a total's cards come from. */
+    private String cardsWord(forge.game.card.CardCollectionView list) {
+        boolean field = !list.isEmpty() && list.getFirst().isInZone(forge.game.zone.ZoneType.Battlefield);
+        return field ? "permanents you control" : "cards from your graveyard";
+    }
+
+    /**
+     * Phase 9 Amendment 13 (item 3) -- the question names whose cost it is:
+     * "Wirewood Symbiote: return an Elf to its owner's hand to pay its cost."
+     */
+    private String costPrompt(String prompt) {
+        Card host = ability == null ? null : ability.getHostCard();
+        if (host == null || prompt == null || prompt.isBlank()) {
+            return prompt;
+        }
+        String said = prompt.endsWith(".") ? prompt.substring(0, prompt.length() - 1) : prompt;
+        // Forge's "Forage: exile three cards ..." -- the card's name
+        // takes the keyword's place, so no "Bushy Bodyguard: forage: ...".
+        said = said.replaceFirst("^[A-Z][a-z]+( [a-z]+)?: (?=.)", "");
+        return host.getName() + ": " + Character.toLowerCase(said.charAt(0)) + said.substring(1) + " to pay its cost.";
+    }
+
+    /**
+     * Spec 0208 (Phase 12 Decision 81, safety net A) -- a cost this adapter
+     * cannot answer yet. On a player's own spell or ability (not an effect,
+     * not a trigger) not paying is always a legal answer: it returns null,
+     * as a Cancel does, so Forge takes the spell or ability back and refunds
+     * what was paid (PlaySpellAbility.playAbility, GameActionUtil
+     * .rollbackAbility). The player is told in the standard report window;
+     * the other player is told nothing; admins get the loud line and the
+     * REACHED_COSTS record. A cost paid as an effect or a trigger (an
+     * "unless", cumulative upkeep) still stops the match loudly: there, not
+     * paying has consequences the player did not choose (§6.105, STUB-002).
+     */
+    @Override
+    protected PaymentDecision refuse(String costType) {
+        if (!takesBack(ability, player, isEffect())) {
+            return loud(costType, source);
+        }
+        REACHED_COSTS.merge(costType, 1, Integer::sum);
+        System.err.println("[COST TAKEN BACK] " + costType + GeneratedControllerBase.about(source)
+                + " -- not built yet; the player's spell or ability was taken back and refunded"
+                + " (spec 0208), the match goes on");
+        host.cantPayYet(player, ability, source, cantPayWords(ability, costType));
+        return null;
+    }
+
+    /** Whether a refused cost is taken back (the safety net) rather than stopping the match. */
+    static boolean takesBack(SpellAbility ability, Player player, boolean effect) {
+        return ability != null && !effect && !ability.isTrigger() && ability.getActivatingPlayer() == player;
+    }
+
+    /** The cost in plain words, from Forge's own description of it, else "pay this cost". */
+    static String cantPayWords(SpellAbility ability, String costType) {
+        if (ability != null && ability.getPayCosts() != null) {
+            for (forge.game.cost.CostPart part : ability.getPayCosts().getCostParts()) {
+                if (costType.startsWith(part.getClass().getSimpleName())) {
+                    if (part instanceof forge.game.cost.CostExile exile && exile.from.size() == 1 && exile.zoneRestriction == 1
+                            && exile.from.get(0) == forge.game.zone.ZoneType.Library) {
+                        // Forge's own words say "a card from your library"; it is the top one(s).
+                        Integer n = exile.convertAmount();
+                        return "exile the top " + (n == null || n == 1 ? "card" : PlainWords.number(n) + " cards")
+                                + " of your library";
+                    }
+                    String said = PlainWords.tidy(String.valueOf(part));
+                    if (!said.isBlank()) {
+                        return Character.toLowerCase(said.charAt(0)) + said.substring(1);
+                    }
+                }
+            }
+        }
+        return "pay this cost";
     }
 
     /** One of these texts, by index, or -1 when passed (cancels the cost). */
@@ -1254,6 +1702,15 @@ final class MatchCostDecision extends GeneratedCostDecisionBase {
      */
     private Pick pick(forge.game.card.CardCollectionView cards, java.util.List<Card> chosen, CostPicks.Pay pay,
             String kind, String prompt, boolean done, int needed) {
+        return pick(cards, chosen, pay, kind, prompt, done, needed, java.util.Map.of());
+    }
+
+    /**
+     * The same; spec 0208 -- [why]: the cards a selection rule refuses now,
+     * by object id, with the reason (a click on one shakes and says it).
+     */
+    private Pick pick(forge.game.card.CardCollectionView cards, java.util.List<Card> chosen, CostPicks.Pay pay,
+            String kind, String prompt, boolean done, int needed, java.util.Map<String, String> why) {
         java.util.LinkedHashMap<String, Card> byId = new java.util.LinkedHashMap<>();
         java.util.LinkedHashMap<String, String> labels = new java.util.LinkedHashMap<>();
         for (Card card : cards) {
@@ -1272,6 +1729,9 @@ final class MatchCostDecision extends GeneratedCostDecisionBase {
         if (pay != null) {
             host.offerPicking(needed > 0 ? CostPicks.picking(pay, chosen, player.getView(), needed, needed)
                     : CostPicks.picking(pay, chosen, player.getView()));
+        }
+        if (!why.isEmpty()) {
+            host.offerUnavailable(why);
         }
         try {
             String choice = host.gate().ask(
@@ -1342,15 +1802,7 @@ final class MatchCostDecision extends GeneratedCostDecisionBase {
         // Phase 9 Amendment 13 (item 3) -- say whose cost this is and that it
         // is one: "Wirewood Symbiote: return an Elf to its owner's hand to
         // pay its cost." A target asked just before was for something else.
-        Card host = ability == null ? null : ability.getHostCard();
-        if (host != null && prompt != null && !prompt.isBlank()) {
-            String said = prompt.endsWith(".") ? prompt.substring(0, prompt.length() - 1) : prompt;
-            // Forge's "Forage: exile three cards ..." -- the card's name
-            // takes the keyword's place, so no "Bushy Bodyguard: forage: ...".
-            said = said.replaceFirst("^[A-Z][a-z]+( [a-z]+)?: (?=.)", "");
-            prompt = host.getName() + ": " + Character.toLowerCase(said.charAt(0)) + said.substring(1)
-                    + " to pay its cost.";
-        }
+        prompt = costPrompt(prompt);
         java.util.List<Card> chosen = new java.util.ArrayList<>();
         while (true) {
             while (chosen.size() < needed) {
@@ -1492,7 +1944,25 @@ final class MatchCostDecision extends GeneratedCostDecisionBase {
             return PaymentDecision.card(new forge.game.card.CardCollection(forge.util.Aggregates.random(hand, count)));
         }
         if (type.contains("+WithSameName")) {
-            return loud("CostDiscard+WithSameName", source);
+            // Spec 0208 (Decision 81) -- Sphinx of the Chimes: Forge's human
+            // path offers the hand's cards of the kind that have a namesake,
+            // then only the first one's namesakes; the rest are refused with
+            // the reason.
+            forge.game.card.CardCollectionView valid = forge.game.card.CardLists.getValidCards(
+                    hand, type.replace("+WithSameName", "").split(";"), player, source, ability);
+            final forge.game.card.CardCollectionView kind = valid;
+            forge.game.card.CardCollectionView paired = forge.game.card.CardLists.filter(valid, c1 -> {
+                for (Card card : kind) {
+                    if (!card.equals(c1) && card.getName().equals(c1.getName())) {
+                        return true;
+                    }
+                }
+                return false;
+            });
+            if (count == 0) {
+                return PaymentDecision.card(new forge.game.card.CardCollection());
+            }
+            return paid(sameName(paired, count, "Discard " + PlainWords.counted(count, cost.getDescriptiveType())));
         }
         if (type.contains("+WithDifferentNames")) {
             forge.game.card.CardCollection chosen = new forge.game.card.CardCollection();

@@ -253,7 +253,10 @@ function ReportRow({
         <span className="gs-report-row-words">
           <span className="gs-reveal-by">{by.line}</span>
           <span className="gs-report-row-said">
-            {saidWithoutWho(report.said, report.byWords ? null : who?.name, report.source)}
+            {/* Spec 0208 -- "your {R} is back": mana in a report's words is drawn as symbols. */}
+            <ManaText
+              text={saidWithoutWho(report.said, report.byWords ? null : who?.name, report.source)}
+            />
           </span>
         </span>
       </button>
@@ -598,7 +601,13 @@ function ReportBody({
             <div>
               <span className="gs-reveal-by">{reportWho(reveal, who).line}</span>
               <h2 className="gs-reveal-title gs-reveal-said">
-                {saidWithoutWho(reveal.said, reveal.byWords ? null : who?.name, reveal.source)}
+                <ManaText
+                  text={saidWithoutWho(
+                    reveal.said,
+                    reveal.byWords ? null : who?.name,
+                    reveal.source,
+                  )}
+                />
               </h2>
               {/* Spec 0057, item 7 -- why: a reveal paid as a cost. */}
               {reveal.why && (

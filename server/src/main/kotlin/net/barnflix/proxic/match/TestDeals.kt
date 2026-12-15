@@ -54,6 +54,11 @@ data class SeatDeal(
     val hand: List<String> = emptyList(),
     val top: List<String> = emptyList(),
     val battlefield: List<String> = emptyList(),
+    /**
+     * Spec 0208 -- cards whose costs the worker treats as not built yet, so a
+     * browser test can show the "can't do this yet" safety net on a real card.
+     */
+    val cantPayYet: List<String> = emptyList(),
 )
 
 @Serializable
@@ -64,6 +69,8 @@ data class TestDealSeat(
     val top: List<String> = emptyList(),
     /** Spec 0195 -- put onto the battlefield before turn 1 (the worker's labDeal.battlefield). */
     val battlefield: List<String> = emptyList(),
+    /** Spec 0208 -- the worker's labDeal.cantPayYet. */
+    val cantPayYet: List<String> = emptyList(),
 )
 
 @Serializable
@@ -108,6 +115,7 @@ class TestDeals(
         const val MAX_HAND = 7
         const val MAX_TOP = 60
         const val MAX_BATTLEFIELD = 40
+        const val MAX_CANT_PAY_YET = 10
         const val MAX_NAME = 200
         const val SEATS = 2
     }
@@ -137,8 +145,14 @@ internal fun testDealProblem(request: TestDealRequest): String? {
             "At most forty cards for the battlefield."
         }
 
+        request.players.any { it.cantPayYet.size > TestDeals.MAX_CANT_PAY_YET } -> {
+            "At most ten cards that can't pay yet."
+        }
+
         request.players.any { seat ->
-            (seat.hand + seat.top + seat.battlefield).any { it.isBlank() || it.length > TestDeals.MAX_NAME }
+            (seat.hand + seat.top + seat.battlefield + seat.cantPayYet).any {
+                it.isBlank() || it.length > TestDeals.MAX_NAME
+            }
         } -> {
             "Every card is named."
         }
@@ -185,7 +199,7 @@ fun Route.testDealRoute(
             }
             deals.queue(
                 body.players.zip(ids).associate { (seat, id) ->
-                    id!! to SeatDeal(seat.hand, seat.top, seat.battlefield)
+                    id!! to SeatDeal(seat.hand, seat.top, seat.battlefield, seat.cantPayYet)
                 },
             )
             call.respond(HttpStatusCode.NoContent)

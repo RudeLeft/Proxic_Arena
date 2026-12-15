@@ -51,8 +51,16 @@ They are recorded below.
   refunding** the taxes already paid for earlier attackers; its own source comment says so ("currently
   doesn't refund previous attackers"). For blocks, removing an unpaid blocker can then remove others
   (a "can't block alone" creature) after their tax was paid, with no refund and no new declaration.
-- **Evidence**: SOURCE (pinned Forge 2.0.16, `PhaseHandler` and `CombatUtil`, read 2026-12-14).
-  Not reproduced in a game.
+- **Evidence**: SOURCE (pinned Forge 2.0.16, `PhaseHandler` and `CombatUtil`, read 2026-12-14),
+  and **RUN** (spec 0208, Lab `scripts/check-cost-forms.py rd-001`, three games on 2026-12-14, the
+  same every time): seat 2 has Propaganda; seat 1 has Mogg Flunkies ("can't attack or block alone"),
+  Grizzly Bears and five Mountains. Seat 1 declares both. Forge asks the Flunkies' {2} first: paid,
+  two Mountains tapped. It asks the Bears' {2}: declined. The Bears leave the attack, the Flunkies
+  would attack alone, so Forge starts the declaration again: both creatures untapped, **the two
+  Mountains still tapped**, and the declaration offered again with the Flunkies still marked to
+  attack. Seat 1 takes the Flunkies out and attacks with nobody; the turn goes on to its end with the
+  two Mountains tapped and nothing attacking: the {2} is lost. Declaring both again would ask the
+  Flunkies' {2} a second time.
 - **Where it comes from**: Forge. Pre-dates Phase 12. Spec 0203 changed only the words of this
   payment (it names the tax's source); the worker answers Forge's per-creature question
   (`MatchController.payCombatCost`) as asked.
@@ -61,9 +69,11 @@ They are recorded below.
 - **Impact**: the common case (one taxed creature, or paying for some and not others with nothing
   else forcing an attack) ends where a legal redeclaration would. Only the restart case loses mana or
   other payments. Rare.
-- **Status**: **open: prove it first** (owner, 2026-12-15, Phase 12 Decision 79). A Lab game
-  reproduces the restart case; if the tax is really kept, a Forge patch proposal (VEND-002) goes to
-  the owner. No page or worker workaround (ARCH-002).
+- **Status**: **reproduced; Forge patch proposal to the owner** (spec 0208, 2026-12-14). Phase 12
+  Decision 79 asked to prove it first: the Lab game above keeps the tax. The proposal, in VEND-002's
+  form, is `local/notes/phase-12/gate-9/rd-001-proposal.md`; nothing is patched until the owner
+  decides (VEND-002). No page or worker workaround (ARCH-002). The blocks half (`payRequiredBlockCosts`)
+  is not yet reproduced in a game (SOURCE only).
 
 ## RD-002 — Forge asks a spell's modes before moving it to the stack
 
