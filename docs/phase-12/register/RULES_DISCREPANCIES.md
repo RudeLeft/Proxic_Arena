@@ -69,7 +69,7 @@ They are recorded below.
 - **Impact**: the common case (one taxed creature, or paying for some and not others with nothing
   else forcing an attack) ends where a legal redeclaration would. Only the restart case loses mana or
   other payments. Rare.
-- **Status**: **reproduced; Forge patch proposal to the owner** (spec 0208, 2026-12-14). Phase 12
+- **Status**: **open: reproduced; Forge patch proposal to the owner** (spec 0208, 2026-12-14). Phase 12
   Decision 79 asked to prove it first: the Lab game above keeps the tax. The proposal, in VEND-002's
   form, is `local/notes/phase-12/gate-9/rd-001-proposal.md`; nothing is patched until the owner
   decides (VEND-002). No page or worker workaround (ARCH-002). The blocks half (`payRequiredBlockCosts`)

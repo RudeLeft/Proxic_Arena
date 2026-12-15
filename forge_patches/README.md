@@ -140,3 +140,4 @@ owner by name as a deliberate exception (Phase 12 Decision 78,
 | Cancel during a cast | Back out at the target or payment step; the card goes back, nothing is paid | CR 734.1 undoes only illegal actions | Phase 9, words in 0176 | Lab `check-modes.py` |
 | Cancel at "Choose one" | Back out at a spell's first mode pick | CR 734.1 | 0180 (Decision 55) | Lab `check-modes.py` |
 | Take back a land | Untap one permanent just tapped for mana, only when nothing else happened (no trigger, mana not spent elsewhere) | CR 605.3b, 734.1 | 0183 (Decision 54) | Lab `check-mana-take-back.py` |
+| Take back a cost Proxic can't pay yet | A player's own spell or ability whose cost Proxic can't pay yet is taken back, mana returned, with "Proxic can't do this yet: ..." | CR 734.1 (reversal) applied to a cost the rules allow but Proxic can't ask yet | 0208 (Decision 81) | `CantPayYet0208Test`, Lab `check-cost-forms.py` |
