@@ -138,6 +138,12 @@ class MatchArt(
                             zone(key)
                         }
 
+                        // Spec 0215 -- your own sideboard (sent to its owner alone) and
+                        // each chosen companion beside its plate (public): their pictures.
+                        "sideboard", "companions" -> {
+                            zone(key)
+                        }
+
                         // Spec 0082 -- a copy on its way onto the stack wears its picture as it will there.
                         "stack", "copying" -> {
                             (value as? JsonArray)?.map { stackArt(it.jsonObject, allowed) }?.let(::JsonArray)

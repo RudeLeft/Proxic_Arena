@@ -25,7 +25,8 @@ import java.util.zip.GZIPOutputStream
 // so a Forge update here reaches the Deck Builder with no release of its
 // own. Two halves, from their two owners:
 //
-//   format  -- OpenFormat's own constants and its basic-land list, so this
+//   format  -- OpenFormat's own constants and its basic-land list (and, spec
+//              0215, its sideboard rules), so this
 //              document and import can never disagree (FMT-002, FMT-004);
 //   cards, editions, setCodes -- the Forge worker's CARD_POOL answer, the
 //              cards and printings this Forge loaded and the set codes its
@@ -140,9 +141,10 @@ class DeckRules(
          * 3: each edition's own type, so that order is real (spec 0023), and
          * `printingMatters` on a card whose printing changes it (spec 0024).
          * Neither changes the Forge commit, so without this the kept pool and
-         * the ETag would never refresh.
+         * the ETag would never refresh. 4: `sideboard` (USES or COMPANION) on a
+         * card that uses one (spec 0215).
          */
-        const val POOL_REVISION = 3
+        const val POOL_REVISION = 4
 
         private val POOL_PARTS = listOf("cards", "editions", "setCodes")
         private val JSON = kotlinx.serialization.json.Json { ignoreUnknownKeys = true }
@@ -160,7 +162,22 @@ class DeckRules(
                     "unlimitedCopies",
                     buildJsonArray { OpenFormat.BASIC_LAND_NAMES.sorted().forEach { add(it) } },
                 )
-                put("sideboard", false)
+                // Spec 0215 (Phase 12 Decision 90): an optional sideboard, after a
+                // `// Sideboard` line, of up to `maxCards` (a companion one of
+                // them), with at most `maxCopies` of a card in the deck and
+                // sideboard together (`unlimitedCopies` exempt). Kept only when
+                // something in the deck uses it: a card the pool marks
+                // `sideboard` "USES" in the deck, or one marked "COMPANION" in
+                // the sideboard; otherwise left out at import, no pictures kept.
+                // Was `false` (no sideboard) until this spec.
+                putJsonObject("sideboard") {
+                    put("maxCards", OpenFormat.MAX_SIDEBOARD)
+                    put("copiesCountWithMain", true)
+                    put("companionCounts", true)
+                    put("marker", DeckListParser.SIDEBOARD_MARKER)
+                    put("onlyWhenUsed", true)
+                    put("leftOutNote", SIDEBOARD_LEFT_OUT)
+                }
                 // Spec 0024: import keeps any printing of a listed card, so
                 // the Deck Builder need not swap one -- except a card marked
                 // `printingMatters`, which must be a printing listed for it.

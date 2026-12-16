@@ -12,9 +12,16 @@ import net.barnflix.proxic.PlayerWords
  * 60–100 cards (60–65 until spec 0051, owner 2026-11-01)
  * at most 4 copies of any one card
  * basic lands unlimited
- * no sideboard
+ * an optional sideboard of up to 15 (spec 0215)
  * 2 players
  * ```
+ *
+ * Spec 0215 (Phase 12 Decision 90, "the official set"; supersedes the owner's
+ * 2026-10-15 "no sideboard"): R1 a sideboard holds at most 15 cards; R2 at
+ * most four copies of a card in the deck and sideboard together (basic lands
+ * unlimited); R3 a companion is a sideboard card, so it counts in the 15. A
+ * sideboard nothing in the deck can use is left out at import (DeckImporter),
+ * never refused.
  *
  * Phase 8 Amendment 3 (owner, 2026-10-23): Contraptions and Attractions
  * (the Un-sets) go to their own small decks, sorted by card type -- as
@@ -43,6 +50,9 @@ object OpenFormat {
     const val MIN_CARDS = 60
     const val MAX_CARDS = 100
     const val MAX_COPIES = 4
+
+    /** Spec 0215 (Decision 90 R1) -- the most cards a sideboard may hold. */
+    const val MAX_SIDEBOARD = 15
 
     /** Phase 8 Amendment 3 — the side decks, and the least each may hold. */
     val SIDE_DECKS = mapOf("CONTRAPTIONS" to 15, "ATTRACTIONS" to 10)
@@ -88,11 +98,15 @@ object OpenFormat {
      * Taking cards out to a contraption or attraction deck only makes the
      * main deck smaller, so "too few" stands; more than 4 copies breaks
      * the main deck's limit and the side decks' one-of alike. Only "too
-     * many" waits for Forge: those extra cards may be Contraptions.
+     * many" waits for Forge: those extra cards may be Contraptions. So does
+     * every sideboard rule (spec 0215): whether the sideboard is kept at all
+     * is Forge's reading of the deck's cards.
      */
     fun certainViolations(deck: ParsedDeck): List<DeckViolation> {
         val forgeDecides = "DECK_TOO_LARGE"
-        return validate(deck).filterNot { it.code == forgeDecides }
+        // Spec 0215 -- the sideboard's rules wait for Forge too: a sideboard
+        // nothing in the deck can use is left out, never refused (DeckImporter).
+        return validate(deck.copy(sideboard = emptyList())).filterNot { it.code == forgeDecides }
     }
 
     /**
@@ -154,25 +168,49 @@ object OpenFormat {
                 )
         }
 
-        // Copies are counted across LINES, not per line: the same card
-        // can legitimately appear twice with different printings, and
-        // three plus two is still five copies.
-        mainEntries
-            .filterNot { isBasicLand(it.name) }
-            .groupBy { it.name.lowercase() }
-            .forEach { (_, sameCard) ->
-                val copies = sameCard.sumOf { it.quantity }
-                if (copies > MAX_COPIES) {
-                    violations +=
-                        DeckViolation(
-                            "TOO_MANY_COPIES",
-                            "Open Format allows at most ${PlayerWords.number(MAX_COPIES)} copies of " +
-                                "\"${sameCard.first().name}\". This deck has ${PlayerWords.number(copies)}.",
-                            sameCard.first().lineNumber,
-                        )
-                }
-            }
+        // Spec 0215 (Decision 90 R1) -- the sideboard's size, a companion included (R3).
+        val sideboardTotal = deck.sideboardCards
+        if (sideboardTotal > MAX_SIDEBOARD) {
+            violations +=
+                DeckViolation(
+                    "SIDEBOARD_TOO_LARGE",
+                    "A sideboard can have at most ${PlayerWords.number(MAX_SIDEBOARD)} cards. " +
+                        "This one has ${PlayerWords.number(sideboardTotal)}.",
+                )
+        }
 
+        violations += copyViolations(mainEntries, deck.sideboard)
         return violations
     }
+
+    /**
+     * Copies are counted across LINES, not per line: the same card can
+     * legitimately appear twice with different printings, and three plus two
+     * is still five copies. Spec 0215 (Decision 90 R2): the deck and its
+     * sideboard together.
+     */
+    private fun copyViolations(
+        mainEntries: List<DeckEntry>,
+        sideboard: List<DeckEntry>,
+    ): List<DeckViolation> =
+        (mainEntries + sideboard)
+            .filterNot { isBasicLand(it.name) }
+            .groupBy { it.name.lowercase() }
+            .mapNotNull { (_, sameCard) ->
+                val copies = sameCard.sumOf { it.quantity }
+                if (copies <= MAX_COPIES) return@mapNotNull null
+                val inSideboard = sameCard.filter { it.sideboard }.sumOf { it.quantity }
+                val name = sameCard.first().name
+                val line = (sameCard.firstOrNull { !it.sideboard } ?: sameCard.first()).lineNumber
+                val detail =
+                    if (inSideboard == 0) {
+                        "Open Format allows at most ${PlayerWords.number(MAX_COPIES)} copies of " +
+                            "\"$name\". This deck has ${PlayerWords.number(copies)}."
+                    } else {
+                        "Open Format allows at most ${PlayerWords.number(MAX_COPIES)} copies of \"$name\" in the " +
+                            "deck and sideboard together. This deck has ${PlayerWords.number(copies - inSideboard)} " +
+                            "in the deck and ${PlayerWords.number(inSideboard)} in the sideboard."
+                    }
+                DeckViolation("TOO_MANY_COPIES", detail, line)
+            }
 }

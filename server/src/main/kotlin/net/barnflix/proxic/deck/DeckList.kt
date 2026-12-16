@@ -26,6 +26,18 @@ import net.barnflix.proxic.PlayerWords
 // 1 Ape [TMH1:2]
 // ```
 //
+// Spec 0215 (Phase 12 Decision 90) -- a `// Sideboard` line starts the
+// optional sideboard: every card line after it (until `// Tokens`) is a
+// sideboard card, up to 15, kept only when something in the deck can use it.
+// Until this spec it was an ordinary comment and its cards counted as the
+// main deck.
+//
+// ```text
+// // Sideboard
+// 1 Lava Axe [M19:150]
+// 1 Lurrus of the Dream-Den [IKO:226]
+// ```
+//
 
 /** One parsed line. [sourceText] is kept verbatim (§2.42). */
 data class DeckEntry(
@@ -35,6 +47,8 @@ data class DeckEntry(
     val collectorNumber: String?,
     val sourceText: String,
     val lineNumber: Int,
+    /** Spec 0215 -- a card of the deck's sideboard (Phase 12 Decision 90), not the deck itself. */
+    val sideboard: Boolean = false,
 ) {
     /**
      * The face the artwork is filed under.
@@ -57,8 +71,29 @@ data class ParsedDeck(
      * counted, never in legality, so nothing that reads [entries] sees them.
      */
     val tokens: List<DeckEntry> = emptyList(),
+    /**
+     * Spec 0215 (Phase 12 Decision 90) -- the optional sideboard: cards outside
+     * the game a wish or a companion can use. Never in [entries], so the deck's
+     * size and everything that reads the deck alone never sees them; each
+     * entry has [DeckEntry.sideboard] set.
+     */
+    val sideboard: List<DeckEntry> = emptyList(),
 ) {
     val totalCards: Int get() = entries.sumOf { it.quantity }
+
+    /** Spec 0215 -- how many cards the sideboard holds. */
+    val sideboardCards: Int get() = sideboard.sumOf { it.quantity }
+
+    /** Spec 0215 -- the deck's lines and its sideboard's, as stored together. */
+    val allEntries: List<DeckEntry> get() = entries + sideboard
+
+    companion object {
+        /** Spec 0215 -- a deck read back from storage: its lines split into the deck and its sideboard. */
+        fun of(stored: List<DeckEntry>): ParsedDeck {
+            val (side, main) = stored.partition { it.sideboard }
+            return ParsedDeck(null, main, sideboard = side)
+        }
+    }
 }
 
 sealed interface DeckParseResult {
@@ -93,6 +128,9 @@ object DeckListParser {
     /** Spec 0022 -- the comment that starts the token section. */
     const val TOKENS_MARKER = "// Tokens"
 
+    /** Spec 0215 -- the comment that starts the sideboard section. */
+    const val SIDEBOARD_MARKER = "// Sideboard"
+
     /**
      * Parse decklist text. Never throws; a bad file is a result.
      *
@@ -111,7 +149,9 @@ object DeckListParser {
         var declaredName: String? = null
         val entries = mutableListOf<DeckEntry>()
         val tokens = mutableListOf<DeckEntry>()
+        val sideboard = mutableListOf<DeckEntry>()
         var inTokens = false
+        var inSideboard = false
 
         lines.forEachIndexed { index, raw ->
             val lineNumber = index + 1
@@ -125,6 +165,13 @@ object DeckListParser {
                 // never takes "Tokens" as its name.
                 line.equals(TOKENS_MARKER, ignoreCase = true) -> {
                     inTokens = true
+                    inSideboard = false
+                }
+
+                // Spec 0215 -- likewise checked before the name.
+                line.equals(SIDEBOARD_MARKER, ignoreCase = true) -> {
+                    inSideboard = true
+                    inTokens = false
                 }
 
                 line.startsWith("//") -> {
@@ -171,7 +218,13 @@ object DeckListParser {
                     if (name.isEmpty()) {
                         return DeckParseResult.Invalid("This line has no card name.", lineNumber)
                     }
-                    (if (inTokens) tokens else entries) +=
+                    val into =
+                        when {
+                            inTokens -> tokens
+                            inSideboard -> sideboard
+                            else -> entries
+                        }
+                    into +=
                         DeckEntry(
                             quantity = quantity,
                             name = name,
@@ -179,6 +232,7 @@ object DeckListParser {
                             collectorNumber = match.groupValues[4].takeIf { it.isNotEmpty() },
                             sourceText = raw,
                             lineNumber = lineNumber,
+                            sideboard = inSideboard,
                         )
                 }
             }
@@ -187,6 +241,6 @@ object DeckListParser {
         if (entries.isEmpty()) {
             return DeckParseResult.Invalid("The deck list has no cards in it.", 0)
         }
-        return DeckParseResult.Ok(ParsedDeck(declaredName, entries, tokens))
+        return DeckParseResult.Ok(ParsedDeck(declaredName, entries, tokens, sideboard))
     }
 }

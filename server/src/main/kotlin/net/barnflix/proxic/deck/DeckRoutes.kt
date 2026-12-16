@@ -46,6 +46,10 @@ data class ImportAcceptedResponse(
     val entriesWithoutArt: Int,
     /** Spec 0022 -- the token cards that brought a picture. */
     val tokenPictures: Int = 0,
+    /** Spec 0215 -- the cards the deck's sideboard holds (0: none, or left out). */
+    val sideboardCards: Int = 0,
+    /** Spec 0215 -- sentences for the sender beside "added": "Sideboard left out: nothing in this deck uses it." */
+    val notes: List<String> = emptyList(),
 )
 
 @Serializable
@@ -165,6 +169,8 @@ data class DeckEntryView(
     /** Spec 0008 — the face it turns over to, when the deck has that face's picture. */
     val backFaceName: String? = null,
     val backArtUrl: String? = null,
+    /** Spec 0215 -- a line of the deck's sideboard (Phase 12 Decision 90), not of the deck. */
+    val sideboard: Boolean = false,
 )
 
 /** Spec 0022 — a token card the deck brought for its picture. */
@@ -472,7 +478,7 @@ private fun deckDetail(
                     """
                     SELECT e.line_number, e.quantity, e.card_name, e.set_code, e.collector_number,
                            e.resolution_status, e.art_sha256, e.card_category,
-                           e.back_face_name, f.art_sha256
+                           e.back_face_name, f.art_sha256, e.section
                       FROM deck_entry e
                       LEFT JOIN deck_face_art f
                         ON f.deck_id = e.deck_id AND f.face_name = lower(e.back_face_name)
@@ -497,6 +503,7 @@ private fun deckDetail(
                                         category = rows.getString(8),
                                         backFaceName = backArt?.let { rows.getString(9) },
                                         backArtUrl = backArt?.let { "/api/pictures/$it" },
+                                        sideboard = rows.getString(11) == "SIDEBOARD",
                                     ),
                                 )
                             }
@@ -727,6 +734,8 @@ private suspend fun ImportContext.importAndRespond(
                     artStored = result.artStored,
                     entriesWithoutArt = result.entriesWithoutArt,
                     tokenPictures = result.tokenPictures,
+                    sideboardCards = result.sideboardCards,
+                    notes = result.notes,
                 ),
             )
         }

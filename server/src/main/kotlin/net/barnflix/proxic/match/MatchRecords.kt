@@ -290,7 +290,7 @@ internal class MatchRecords(
             .prepareStatement(
                 """
                 SELECT quantity, card_name, resolved_set, resolved_number,
-                       source_text, line_number
+                       source_text, line_number, section
                   FROM deck_entry
                  WHERE deck_id = ?
                  ORDER BY line_number
@@ -308,6 +308,8 @@ internal class MatchRecords(
                                     collectorNumber = rows.getString(4),
                                     sourceText = rows.getString(5),
                                     lineNumber = rows.getInt(6),
+                                    // Spec 0215 -- a sideboard line goes to the engine's sideboard.
+                                    sideboard = rows.getString(7) == "SIDEBOARD",
                                 ),
                             )
                         }

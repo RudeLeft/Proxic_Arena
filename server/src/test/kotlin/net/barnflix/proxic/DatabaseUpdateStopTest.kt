@@ -56,7 +56,7 @@ class DatabaseUpdateStopTest {
         requireDocker()
         val fresh = TestPostgres.fresh().also { db = it }
         // Forget the newest update in Flyway's history, so the next start
-        // runs it again against tables it already made: it fails, as a
+        // runs it again against what it already made: it fails, as a
         // broken update would.
         val script =
             DriverManager.getConnection(fresh.jdbcUrl, fresh.username, fresh.password).use { conn ->
@@ -101,9 +101,13 @@ class DatabaseUpdateStopTest {
 
         val errors = appender.list.filter { it.level == Level.ERROR }
         val line = errors.single { it.formattedMessage.startsWith("Database update failed:") }
+        // The replayed update finds what it made already there: a table
+        // (42P07) or, for an update that adds a column (V049), a column
+        // (42701). Either way the line is the same shape.
+        val state = if ("42701" in line.formattedMessage) "42701" else "42P07"
         assertEquals(
             "Database update failed: the update $script could not be applied " +
-                "(FlywayMigrateException (SQL state 42P07; caused by PSQLException)). " +
+                "(FlywayMigrateException (SQL state $state; caused by PSQLException)). " +
                 "The Arena will not start until this is fixed.",
             line.formattedMessage,
         )

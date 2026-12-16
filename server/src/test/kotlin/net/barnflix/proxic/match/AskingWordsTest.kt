@@ -54,6 +54,23 @@ class AskingWordsTest {
     }
 
     @Test
+    fun `F-0215-R a wish choosing from a sideboard says so, never what is there or a companion`() {
+        val wish = buildJsonObject { put("zone", "sideboard") }
+        assertEquals(
+            "Choosing a card from outside the game",
+            doingWord(question("chooseSingleEntityForEffect", wish), 1),
+        )
+        // The companion choice before the opening hands: the plain word, so a
+        // declined companion is never told to the other player.
+        val companion =
+            buildJsonObject {
+                put("zone", "sideboard")
+                put("companion", true)
+            }
+        assertEquals("Choosing", doingWord(question("chooseSingleEntityForEffect", companion), 1))
+    }
+
+    @Test
     fun `an each-player sacrifice tells the next chooser, and only them`() {
         // Spec 0112: Alice (seat 2 here) chooses first; Bob (seat 1) is next.
         val asked = question("choosePermanentsToSacrifice").copy(nextSeats = listOf(1))

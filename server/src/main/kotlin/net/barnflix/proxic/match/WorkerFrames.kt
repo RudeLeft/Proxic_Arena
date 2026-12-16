@@ -213,6 +213,8 @@ private fun cardsOf(seat: WorkerSeat): JsonArray =
                     card.setCode?.let { put("set", it) }
                     card.collectorNumber?.let { put("number", it) }
                     put("quantity", card.quantity)
+                    // Spec 0215 -- a sideboard card is dealt to the player's sideboard.
+                    if (card.sideboard) put("section", "SIDEBOARD")
                 },
             )
         }

@@ -31,6 +31,10 @@ sealed interface ImportResult {
         val entriesWithoutArt: Int,
         /** Spec 0022 -- the token cards that brought a picture. */
         val tokenPictures: Int = 0,
+        /** Spec 0215 -- the cards the deck's sideboard holds (0 when it has none, or it was left out). */
+        val sideboardCards: Int = 0,
+        /** Spec 0215 -- what the sender is told beside "added": "Sideboard left out: nothing in this deck uses it." */
+        val notes: List<String> = emptyList(),
     ) : ImportResult
 
     /** One reason, or many: a player fixing one problem per upload is worse. */
@@ -71,6 +75,8 @@ private data class PreparedImport(
     val art: Map<String, StoredArt>,
     /** Spec 0051 -- each picture's art crop, by the same name. */
     val crops: Map<String, StoredArt> = emptyMap(),
+    /** Spec 0215 -- what the sender is told beside "added". */
+    val notes: List<String> = emptyList(),
 )
 
 class DeckImporter(
@@ -174,7 +180,7 @@ class DeckImporter(
                 bytes.toString(Charsets.UTF_8)
             }
 
-        val deck =
+        val sent =
             when (val parsed = DeckListParser.parse(deckText)) {
                 is DeckParseResult.Invalid -> return ImportResult.Rejected(
                     "INVALID_DECK_LIST",
@@ -189,7 +195,7 @@ class DeckImporter(
         // §2.44, §2.45 — Open Format legality, the part that needs no
         // Forge: resolving 100 cards costs a worker; refusing a 40-card
         // deck costs nothing.
-        val certain = OpenFormat.certainViolations(deck)
+        val certain = OpenFormat.certainViolations(sent)
         if (certain.isNotEmpty()) {
             return notLegal(certain)
         }
@@ -198,7 +204,7 @@ class DeckImporter(
         // before Forge and the artwork, so a clash costs nothing;
         // asked again under the owner's lock when the row is written.
         val displayName =
-            requestedName ?: DeckNames.derived(deck.declaredName ?: originalFilename.removeSuffix(".zip"))
+            requestedName ?: DeckNames.derived(sent.declaredName ?: originalFilename.removeSuffix(".zip"))
         if (DeckNames.taken(dataSource, ownerUserId, displayName)) {
             return ImportResult.NameTaken(displayName)
         }
@@ -209,17 +215,28 @@ class DeckImporter(
         // of the card.
         // Spec 0053 — by card AND printing: four Mountain printings are four
         // answers, so each line keeps the printing Forge plays for it.
-        val resolutions = resolver.resolve(deck.entries).associateBy { it.key }
+        val resolutions = resolver.resolve(sent.allEntries).associateBy { it.key }
+        // Spec 0215 (Phase 12 Decision 90, "Leave them out") -- a sideboard
+        // nothing in the deck can use is dropped here, before its rules are
+        // checked: no lines, no pictures, and the sender is told.
+        val sideboard = SideboardUse.of(sent, resolutions)
+        val deck = sideboard.deck
         val violations = legalityByForge(deck, resolutions.values)
         if (violations.isNotEmpty()) {
             return notLegal(violations)
         }
         cardsRefused(deck, resolutions)?.let { return it }
 
-        // 8. Artwork.
+        // 8. Artwork. Spec 0215 -- none for a sideboard left out.
         val artByFrontName = mutableMapOf<String, StoredArt>()
         val cropsByName = mutableMapOf<String, StoredArt>()
-        artwork(upload, inspected, staging, ownerUserId, Artwork(artByFrontName, cropsByName))?.let { return it }
+        artwork(
+            upload,
+            inspected,
+            staging,
+            ownerUserId,
+            Artwork(artByFrontName, cropsByName, sideboard.skippedPictures),
+        )?.let { return it }
 
         // 9-10. One transaction. Either the whole deck exists or
         // none of it does (§2.18).
@@ -235,6 +252,7 @@ class DeckImporter(
                 resolutions = resolutions,
                 art = artByFrontName,
                 crops = cropsByName,
+                notes = sideboard.notes,
             ),
         )
     }
@@ -277,6 +295,8 @@ class DeckImporter(
         val problems = mutableListOf<String>()
         ZipFile(upload).use { zip ->
             for (member in inspected.imageEntries + inspected.cropEntries) {
+                // Spec 0215 -- a picture only a left-out sideboard card wears is not kept.
+                if (frontNameOf(member) in into.skipped) continue
                 val extracted = File(staging, "art-${into.pictures.size + into.crops.size}")
                 // At most one byte past the limit, so ArtStore refuses an
                 // entry that inflates past the size its zip header claimed
@@ -370,6 +390,8 @@ class DeckImporter(
         val held = ownedPictures(dataSource, ownerUserId, named.values.toSet())
         val problems = mutableListOf<String>()
         for ((member, sha) in named) {
+            // Spec 0215 -- nor one named for it.
+            if (frontNameOf(member) in into.skipped) continue
             val face = pictureKeyOf(member)
             val map = into.mapFor(member)
             // A picture sent in full wins over one named.
@@ -423,7 +445,11 @@ class DeckImporter(
                         statement.setInt(7, manifestSchemaVersion)
                         statement.setObject(8, prepared.ownerUserId)
                         // Spec 0012 — for the icon the Deck Depot suggests.
-                        statement.setString(9, DeckIcons.deckColors(resolutions.values))
+                        // Spec 0215 -- the deck's own cards: a sideboard's do not colour it.
+                        statement.setString(
+                            9,
+                            DeckIcons.deckColors(deck.entries.mapNotNull { resolutions[it.resolutionKey] }),
+                        )
                         statement.executeUpdate()
                     }
 
@@ -443,7 +469,7 @@ class DeckImporter(
                         }
                 }
 
-                for (entry in deck.entries) {
+                for (entry in deck.allEntries) {
                     val resolution = resolutions[entry.resolutionKey]
                     connection
                         .prepareStatement(
@@ -452,8 +478,8 @@ class DeckImporter(
                               (deck_id, line_number, quantity, card_name, set_code,
                                collector_number, source_text, resolution_status,
                                resolved_set, resolved_number, art_sha256, card_category,
-                               back_face_name)
-                            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                               back_face_name, section)
+                            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                             """.trimIndent(),
                         ).use { statement ->
                             statement.setObject(1, deckId)
@@ -469,6 +495,8 @@ class DeckImporter(
                             statement.setString(11, pictureFor(art, entry)?.sha256)
                             statement.setString(12, resolution?.category)
                             statement.setString(13, resolution?.backFace)
+                            // Spec 0215 -- the deck's own line, or its sideboard's.
+                            statement.setString(14, if (entry.sideboard) "SIDEBOARD" else "MAIN")
                             statement.executeUpdate()
                         }
                 }
@@ -508,6 +536,8 @@ class DeckImporter(
             artStored = art.size,
             entriesWithoutArt = deck.entries.count { pictureFor(art, it) == null },
             tokenPictures = deck.tokens.count { art[it.frontFaceName.lowercase()] != null },
+            sideboardCards = deck.sideboardCards,
+            notes = prepared.notes,
         )
     }
 
@@ -686,7 +716,7 @@ private fun cardsRefused(
     }
     // Spec 0024: a card Forge knows in another printing is kept in the
     // player's, unless its printing changes what it does.
-    val unresolved = deck.entries.filter { resolutions[it.resolutionKey]?.playable != true }
+    val unresolved = deck.allEntries.filter { resolutions[it.resolutionKey]?.playable != true }
     if (unresolved.isEmpty()) return null
     // Owner decision D2: one unresolvable card rejects the
     // whole import. Never a degraded or flagged deck, and
@@ -739,6 +769,8 @@ internal fun pictureName(member: String): String =
 private class Artwork(
     val pictures: MutableMap<String, StoredArt>,
     val crops: MutableMap<String, StoredArt>,
+    /** Spec 0215 -- the names (front and back faces, lowercase) whose pictures are not kept. */
+    val skipped: Set<String> = emptySet(),
 ) {
     fun mapFor(member: String): MutableMap<String, StoredArt> {
         val crop = member.startsWith(PackageInspector.CROP_DIRECTORY)
@@ -757,7 +789,7 @@ private fun insertFaceArt(
     deck: ParsedDeck,
     art: Map<String, StoredArt>,
 ) {
-    val fronts = (deck.entries + deck.tokens).map { it.frontFaceName.lowercase() }.toSet()
+    val fronts = (deck.allEntries + deck.tokens).map { it.frontFaceName.lowercase() }.toSet()
     for ((face, stored) in art.filterKeys { it !in fronts && !isPrintingKey(it) }) {
         connection
             .prepareStatement(

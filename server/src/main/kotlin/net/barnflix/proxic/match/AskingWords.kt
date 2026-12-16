@@ -93,6 +93,15 @@ fun doingWord(
             "Choosing from your hand"
         }
 
+        // Spec 0215 (Phase 12 Decision 90) -- a wish choosing from its player's
+        // own sideboard: the same words whatever the sideboard holds, never a
+        // card. The companion choice before the opening hands stays plain
+        // "Choosing": saying "companion" would tell the other player one is
+        // possible even when it is declined.
+        zone == "sideboard" && arrange?.containsKey("companion") != true -> {
+            "Choosing a card from outside the game"
+        }
+
         else -> {
             "Choosing"
         }

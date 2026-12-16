@@ -30,6 +30,9 @@ private val COLOR_LETTERS = Regex("^W?U?B?R?G?$")
 /** The worker's " (NOT_FOUND)" after an unresolved name in BUILD_DECK's reply. */
 private val STATUS_SUFFIX = Regex("""\s*\([A-Z_]+\)$""")
 
+/** Spec 0215 -- a deck line's section word for the worker: a sideboard card. */
+internal const val SIDEBOARD_SECTION = "SIDEBOARD"
+
 /** Spec 0129 -- the worker's status for a card that uses stickers, after its name in BUILD_DECK's reply. */
 private const val STICKERS_SUFFIX = " (USES_STICKERS)"
 
@@ -63,6 +66,12 @@ data class CardResolution(
      */
     val requestedSet: String? = null,
     val requestedNumber: String? = null,
+    /**
+     * Spec 0215 -- how the card uses a sideboard, as Forge's script reads it:
+     * [USES_SIDEBOARD] (it reaches outside the game, or puts a card there) or
+     * [COMPANION]; null for neither.
+     */
+    val sideboard: String? = null,
 ) {
     /** Spec 0053 — the key the asking deck line finds this answer by. */
     val key: String get() = resolutionKey(name, requestedSet, requestedNumber)
@@ -110,6 +119,12 @@ data class CardResolution(
         fun stickerWords(name: String): String = "$name $STICKER_WORDS"
 
         private const val STICKER_WORDS = "uses stickers, which aren't playable yet. Take it out to play this deck."
+
+        /** Spec 0215 -- the worker's word for a card that reaches outside the game or puts a card there. */
+        const val USES_SIDEBOARD = "USES"
+
+        /** Spec 0215 -- the worker's word for a companion. */
+        const val COMPANION = "COMPANION"
     }
 }
 
@@ -238,6 +253,8 @@ class CardResolver(
                                     entry.setCode?.let { put("set", it) }
                                     entry.collectorNumber?.let { put("number", it) }
                                     put("quantity", entry.quantity)
+                                    // Spec 0215 -- a sideboard card goes to Forge's sideboard.
+                                    if (entry.sideboard) put("section", SIDEBOARD_SECTION)
                                 },
                             )
                         }
@@ -437,6 +454,10 @@ class CardResolver(
                         ?.content
                         ?.takeIf { it in OpenFormat.SIDE_DECKS },
                 printingMatters = (card["printingMatters"] as? JsonPrimitive)?.booleanOrNull == true,
+                sideboard =
+                    (card["sideboard"] as? JsonPrimitive)
+                        ?.content
+                        ?.takeIf { it == CardResolution.USES_SIDEBOARD || it == CardResolution.COMPANION },
             )
         }
     }

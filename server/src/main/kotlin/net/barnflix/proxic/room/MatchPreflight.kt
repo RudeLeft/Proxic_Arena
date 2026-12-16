@@ -102,7 +102,9 @@ class MatchPreflight(
 
         // Proxic's free half first: a deck illegal whatever Forge says
         // does not need a JVM to be told so.
-        OpenFormat.certainViolations(ParsedDeck(null, entries)).takeIf { it.isNotEmpty() }?.let { certain ->
+        // Spec 0215 -- the stored lines split into the deck and its sideboard.
+        val deck = ParsedDeck.of(entries)
+        OpenFormat.certainViolations(deck).takeIf { it.isNotEmpty() }?.let { certain ->
             return DeckCheck(DeckVerdict.INVALID_FOR_PRESET, sentences(certain))
         }
 
@@ -113,7 +115,7 @@ class MatchPreflight(
         // not forwarded.
         val built = buildWithOneRetry(deckId, entries) ?: return notChecked()
 
-        val violations = OpenFormat.validate(ParsedDeck(null, entries), built.sections)
+        val violations = OpenFormat.validate(deck, built.sections)
         if (violations.isNotEmpty()) {
             return DeckCheck(
                 DeckVerdict.INVALID_FOR_PRESET,
@@ -216,7 +218,7 @@ class MatchPreflight(
                 .prepareStatement(
                     """
                     SELECT quantity, card_name, resolved_set, resolved_number,
-                           source_text, line_number
+                           source_text, line_number, section
                       FROM deck_entry
                      WHERE deck_id = ?
                      ORDER BY line_number
@@ -234,6 +236,8 @@ class MatchPreflight(
                                         collectorNumber = rows.getString(4),
                                         sourceText = rows.getString(5),
                                         lineNumber = rows.getInt(6),
+                                        // Spec 0215 -- a sideboard line goes to the engine's sideboard.
+                                        sideboard = rows.getString(7) == "SIDEBOARD",
                                     ),
                                 )
                             }
